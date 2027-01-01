@@ -36,7 +36,7 @@ theorem atom_cases (ok : x ∈ eligible none) : x = a ∨ x = b := by
   simpa using ok
 
 theorem observed {s : Frame} {bs ms z : Bindings} {l r : Pattern} {c : Call}
-    {E : RelationEnv} {L : LanguageDef} {v : Native.View}
+    {E : RelationEnv} {L : LanguageDef.Source} {v : Native.View}
     (depth : schematic.level s (.congruence l r) = c.depth)
     (req : schematic.request? s bs c.depth l z = some c.start)
     (out : schematic.outputs s c.depth r c.finish (schematic.enter? bs l z) = [ms])

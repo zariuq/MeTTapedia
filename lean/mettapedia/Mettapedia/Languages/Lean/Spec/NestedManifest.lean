@@ -44,7 +44,7 @@ structure Trace (E : Env) (fuel : Nat) (src : InductDecl) (ext : Bool)
     d.row.name = r.temporary ∧ Installed E src d.copy d.row) rs ds
   written : List.Forall₂ (Written E src rs ((inputs src ds).map Row.name)
     (fieldSorts E fuel src ext safety eqL pg ds)
-    (fieldWhnf E fuel src ext safety eqL pg ds) fuel) (inputs src ds) p.auxiliary.types
+    (fieldWhnf E fuel src ext safety eqL pg ds) (decide (safety = .unsafe)) fuel) (inputs src ds) p.auxiliary.types
 
 variable {E : Env} {fuel : Nat} {src : InductDecl} {ext : Bool}
     {safety : Lean.DefinitionSafety} {eqL : List Equation} {pg : ProjGuardPolicy}
@@ -101,11 +101,11 @@ would change this statement. -/
 theorem split :
     List.Forall₂ (fun t => Written E src rs ((inputs src ds).map Row.name)
       (fieldSorts E fuel src ext safety eqL pg ds)
-      (fieldWhnf E fuel src ext safety eqL pg ds) fuel (sourceRow src t))
+      (fieldWhnf E fuel src ext safety eqL pg ds) (decide (safety = .unsafe)) fuel (sourceRow src t))
       src.types (p.auxiliary.types.take src.ntypes) ∧
     List.Forall₂ (fun d => Written E src rs ((inputs src ds).map Row.name)
       (fieldSorts E fuel src ext safety eqL pg ds)
-      (fieldWhnf E fuel src ext safety eqL pg ds) fuel d.row)
+      (fieldWhnf E fuel src ext safety eqL pg ds) (decide (safety = .unsafe)) fuel d.row)
       ds (p.auxiliary.types.drop src.ntypes) := by
   have eq := h.written
   rw [← List.take_append_drop src.ntypes p.auxiliary.types] at eq

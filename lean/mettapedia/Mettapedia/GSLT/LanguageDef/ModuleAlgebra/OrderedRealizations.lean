@@ -57,7 +57,7 @@ def occurrenceReadout (run : RecordedRuleRun) : RuleEmission Nat :=
 /-- Each compiled query and continuation agrees with the original premise
 syntax and its recorded provider events, including equal tuple occurrences. -/
 theorem premise_receipts_recorded (relations : Engine.RelationEnv)
-    (language : LanguageDef) (plans : List PremisePlan)
+    (language : LanguageDef.Source) (plans : List PremisePlan)
     (explicit : ∀ plan ∈ plans, plan.relation ≠ "eq")
     (position : Nat) (initial : Bindings) :
     runPremiseReceipts relations language plans initial =
@@ -79,7 +79,7 @@ theorem premise_receipts_recorded (relations : Engine.RelationEnv)
 /-- The residual matcher, query operations and instantiator reproduce the
 full original rule occurrence, rather than just its resulting term. -/
 theorem rule_emissions_recorded (relations : Engine.RelationEnv)
-    (language : LanguageDef) (plan : RulePlan)
+    (language : LanguageDef.Source) (plan : RulePlan)
     (explicit : ∀ query ∈ plan.premises, query.relation ≠ "eq")
     (ordinal : Nat) (subject : Pattern) :
     plan.runEmissions relations language ordinal subject =
@@ -104,7 +104,7 @@ private theorem zipIdx_finRange {α : Type} (items : List α) :
 /-- The independently authored rule order is the compiled occurrence order.
 The supplied premise restriction is local syntax, not an assumed run law. -/
 theorem program_emissions_recorded (relations : Engine.RelationEnv)
-    (language : LanguageDef) (program : RuleProgram language.rewrites)
+    (language : LanguageDef.Source) (program : RuleProgram language.rewrites)
     (explicit : ∀ occurrence, ∀ query ∈ (program.planAt occurrence).premises,
       query.relation ≠ "eq") (subject : Pattern) :
     (List.finRange language.rewrites.length).flatMap
@@ -122,7 +122,7 @@ theorem program_emissions_recorded (relations : Engine.RelationEnv)
 /-- Invocation selection filters candidates at their original ordinals. It
 does not renumber the successful rules or the occurrences they produce. -/
 theorem guarded_program_emissions_recorded (relations : Engine.RelationEnv)
-    (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+    (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (program : RuleProgram language.rewrites)
     (explicit : ∀ occurrence, ∀ query ∈ (program.planAt occurrence).premises,
       query.relation ≠ "eq") (type : TypeExpr) (subject : Pattern) :
@@ -143,19 +143,19 @@ theorem guarded_program_emissions_recorded (relations : Engine.RelationEnv)
 
 /-- The common occurrence observation retains the original source witness
 and its agreement with the actual scoped stores and provider event history. -/
-def SameOccurrence (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def SameOccurrence (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (raw : RootReadout) (emission : RuleEmission Nat) : Prop :=
   ∃ recorded, RuleRunAgreement language provider raw recorded ∧
     occurrenceReadout recorded = emission
 
-theorem SameOccurrence.ordinal {language : LanguageDef}
+theorem SameOccurrence.ordinal {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} {raw : RootReadout}
     {emission : RuleEmission Nat} (same : SameOccurrence language provider raw emission) :
     raw.ordinal = emission.origin := by
   obtain ⟨recorded, ⟨rule, _, agreement⟩, rfl⟩ := same
   exact agreement.ordinal
 
-theorem SameOccurrence.target {language : LanguageDef}
+theorem SameOccurrence.target {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} {raw : RootReadout}
     {emission : RuleEmission Nat} (same : SameOccurrence language provider raw emission) :
     raw.target = emission.target := by
@@ -194,7 +194,7 @@ theorem SameOccurrence.origin_exists {source : OrderedFirstOrderAdmission.Source
 
 /-- The actual authored completed job receipts have the independent guarded
 source observation, including their logical bindings and selected query rows. -/
-theorem authored_recorded_observation {language : LanguageDef}
+theorem authored_recorded_observation {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} (facts : QueryProfileFacts language provider)
     {bound : List TypeExpr} {type : TypeExpr} {subject : Pattern}
     (shape : GeneralFirstOrderProjection.FirstOrder subject)
@@ -649,7 +649,7 @@ theorem authoredDrain_target_firstOrder {source : OrderedFirstOrderAdmission.Sou
 /-- At a source boundary the term stays in the checked carrier, while its
 entire occurrence history survives. The two executors keep their own event
 representations rather than quotienting histories by target equality. -/
-structure Boundary (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+structure Boundary (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (type : TypeExpr) (Event : Type) where
   subject : Pattern
   shape : GeneralFirstOrderProjection.FirstOrder subject
@@ -657,14 +657,14 @@ structure Boundary (language : LanguageDef) (provider : GeneralPremise.ProviderS
     (environment language provider).free [] type subject
   history : List Event
 
-def Boundary.start {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+def Boundary.start {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
     {type : TypeExpr} {subject : Pattern} (Event : Type)
     (shape : GeneralFirstOrderProjection.FirstOrder subject)
     (typed : OpenPatternWellSorted (environment language provider).language
       (environment language provider).free [] type subject) : Boundary language provider type Event :=
   ⟨subject, shape, typed, []⟩
 
-def SameBoundary {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+def SameBoundary {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
     {type : TypeExpr} (authored : Boundary language provider type RootReadout)
     (fused : Boundary language provider type (RuleEmission Nat)) : Prop :=
   authored.subject = fused.subject ∧

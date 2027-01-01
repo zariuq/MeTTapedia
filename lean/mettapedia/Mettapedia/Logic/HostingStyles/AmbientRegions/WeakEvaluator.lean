@@ -68,7 +68,7 @@ the bindings, to each pattern of a list computed from the two, and changes
 nothing else. -/
 def AnswersAmbientBy (base : BasePremiseEvaluator) (ambientSpace : Pattern)
     (answers : Pattern → Pattern → List Pattern) : Prop :=
-  ∀ (lang : LanguageDef) (bindings : Bindings),
+  ∀ (lang : LanguageDef.Source) (bindings : Bindings),
     base lang bindings rootPremise =
       (answers ambientSpace (applyBindings bindings (.fvar "subject"))).map
         fun result => ("answer", result) :: bindings

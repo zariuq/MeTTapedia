@@ -51,7 +51,7 @@ def hidden : Equation :=
    some ⟨[("y",[])],[⟨"y",.left,[1],[]⟩]⟩⟩
 
 def language :=
-  LanguageDef.ofCore "Sorts" [.plain "Item",.plain "Other"]
+  LanguageDef.Source.ofRows "Sorts" [.plain "Item",.plain "Other"]
     [atom "A",atom "B",{atom "O" with category := "Other"}] [pick,gate,aliasLaw,localLaw,hidden] [consume]
 
 def service : Engine.RelationEnv :=

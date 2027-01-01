@@ -19,7 +19,7 @@ theorem specification_canonical (context : List (String × TypeExpr)) (rows : Li
     GeneralEquationCanonicalTemplates.checkBinding (specification context rows) = true := by
   simp [GeneralEquationCanonicalTemplates.checkBinding, specification, Pattern.hasCanonicalBinderMetadata]
 
-theorem infer_binding_canonical (language : LanguageDef) (rule : RewriteRule) (result : Inference)
+theorem infer_binding_canonical (language : LanguageDef.Source) (rule : RewriteRule) (result : Inference)
     (inferred : infer? language rule = some result) :
     GeneralEquationCanonicalTemplates.checkBinding result.spec = true := by
   simp only [infer?, Option.bind_eq_bind, Option.bind_eq_some_iff] at inferred
@@ -35,7 +35,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 open Syntax
 
-theorem omitted_binding_canonical (language : LanguageDef) (rule : RewriteRule) (binding : BindingPlan)
+theorem omitted_binding_canonical (language : LanguageDef.Source) (rule : RewriteRule) (binding : BindingPlan)
     (omitted : rule.bindings = none) (compiled : compile? language rule = some binding) :
     GeneralEquationCanonicalTemplates.checkBinding binding.spec = true := by
   rcases compile_origin compiled with authored | root | grammar

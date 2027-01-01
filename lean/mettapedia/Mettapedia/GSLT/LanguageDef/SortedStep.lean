@@ -109,7 +109,7 @@ def relationArgTypes? (signatures : List LogicRelationDecl) (relation : String) 
 
 /-- **A typing of a step premise** `source ~> target` at the binders `bound`
 above both endpoints and at one type. -/
-structure StepPremiseTyping (language : LanguageDef) (scope : BinderScope)
+structure StepPremiseTyping (language : LanguageDef.Source) (scope : BinderScope)
     (typeContext : List (String × TypeExpr)) (bound : List TypeExpr) (type : TypeExpr)
     (source target : Pattern) : Prop where
   sourceTyped : ScopedHasType language (captureContext scope typeContext) bound source type
@@ -124,7 +124,7 @@ result sort. The root-only sorted judgment below runs it when its local binder
 list is empty.  A universal premise over a
 collection declared at `.collection kind elementType` types its body with the
 parameter declared at `elementType`, its scope that of the collection. -/
-inductive PremiseTyping (language : LanguageDef) (signatures : List LogicRelationDecl)
+inductive PremiseTyping (language : LanguageDef.Source) (signatures : List LogicRelationDecl)
     (scope : BinderScope) :
     List (String × TypeExpr) → List TypeExpr → Premise → Prop where
   | congruence {typeContext : List (String × TypeExpr)} {bound : List TypeExpr}
@@ -175,14 +175,14 @@ def CollectionFree (free : FreeTypeContext) (bound : List TypeExpr) : Prop :=
 
 /-- In the context, every object term of a collection type is a collection
 value. -/
-def SplicesIn (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) :
+def SplicesIn (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) :
     Prop :=
   ∀ {kind : CollType} {elementType : TypeExpr} {value : Pattern},
     OpenPatternWellSorted language free bound (.collection kind elementType) value →
       ∃ elements, value = .collection kind elements none
 
 /-- **Without variables of a collection type, collection values splice.** -/
-theorem splicesIn_of_collectionFree {language : LanguageDef} {free : FreeTypeContext}
+theorem splicesIn_of_collectionFree {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} (closed : CollectionFree free bound) :
     SplicesIn language free bound := by
   intro kind elementType value carrier
@@ -231,14 +231,14 @@ theorem collectionFreeContexts_append {free : FreeTypeContext} {binders : List T
 
 /-- Collection values splice under binders of no collection type over a
 collection-free context. -/
-theorem collectionFreeContexts_splices {language : LanguageDef} {free : FreeTypeContext}
+theorem collectionFreeContexts_splices {language : LanguageDef.Source} {free : FreeTypeContext}
     {binders : List TypeExpr} (binderTypes : ∀ type ∈ binders, isCollectionType type = false) :
     ∀ ambient ∈ collectionFreeContexts free, SplicesIn language free (binders ++ ambient) :=
   fun _ closed => splicesIn_of_collectionFree (collectionFree_append binderTypes closed)
 
 /-- A variable captured under no binder splices over every collection-free
 context. -/
-theorem emptyScope_splices {language : LanguageDef} {free : FreeTypeContext} (name : String) :
+theorem emptyScope_splices {language : LanguageDef.Source} {free : FreeTypeContext} (name : String) :
     ∀ ambient ∈ collectionFreeContexts free,
       SplicesIn language free (BinderScope.empty name ++ ambient) :=
   collectionFreeContexts_splices fun _ inside => by simp [BinderScope.empty] at inside
@@ -257,7 +257,7 @@ theorem exists_apply_of_constructorHeaded {pattern : Pattern}
 collection type and its scope over the ambient context has no variable of a
 collection type.  A variable bound as a whole value, not matched as a rest,
 splices so. -/
-theorem restsSpliced_of_collectionFree {language : LanguageDef} {free : FreeTypeContext}
+theorem restsSpliced_of_collectionFree {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
     {bindings : Bindings} {pattern : Pattern}
     (sorted : SortedBindings language free bound scope typeContext bindings)
@@ -275,7 +275,7 @@ theorem restsSpliced_of_collectionFree {language : LanguageDef} {free : FreeType
 
 section Instantiation
 
-variable {language : LanguageDef} {free : FreeTypeContext} {ambient : List TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {ambient : List TypeExpr}
   {lhs : Pattern} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
   {bindings : Bindings}
 
@@ -617,7 +617,7 @@ end Instantiation
 /-- **Preservation for one instance.**  The scope-correct reduct of a typed rule,
 under sorted bindings whose rests are collection values, is an object term of
 the rule's type in the ambient context of the instance. -/
-theorem applyBindingsForRule_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem applyBindingsForRule_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {rule : RewriteRule} {scope : BinderScope} {type : TypeExpr}
     {bindings : Bindings} (typed : RuleTyping language rule scope type)
     (sorted : SortedBindings language free ambient scope (instanceContext rule) bindings)
@@ -635,7 +635,7 @@ mutual
   premise recurses into the sorted step, at the binders and type of its own
   instance; a universal premise holds when its body does at each element of the
   collection, as in the raw step. -/
-  inductive SortedPremiseAt (base : BasePremiseEvaluator) (language : LanguageDef)
+  inductive SortedPremiseAt (base : BasePremiseEvaluator) (language : LanguageDef.Source)
       (free : FreeTypeContext) : Nat → Bindings → Premise → Bindings → Prop where
     | freshness {fuel : Nat} {bindings result : Bindings} {condition : FreshnessCondition} :
         result ∈ base language bindings (.freshness condition) →
@@ -670,7 +670,7 @@ mutual
 
   /-- Evidence for the body of a universal premise of a sorted step at each
   element of the collection, in order, with the parameter bound to the element. -/
-  inductive SortedForAllAt (base : BasePremiseEvaluator) (language : LanguageDef)
+  inductive SortedForAllAt (base : BasePremiseEvaluator) (language : LanguageDef.Source)
       (free : FreeTypeContext) : Nat → Bindings → String → Premise → List Pattern → Prop where
     | nil {fuel : Nat} {bindings : Bindings} {parameter : String} {body : Premise} :
         SortedForAllAt base language free fuel bindings parameter body []
@@ -683,7 +683,7 @@ mutual
         SortedForAllAt base language free fuel bindings parameter body (element :: elements)
 
   /-- Evidence for an ordered list of premises of a sorted step. -/
-  inductive SortedPremisesAt (base : BasePremiseEvaluator) (language : LanguageDef)
+  inductive SortedPremisesAt (base : BasePremiseEvaluator) (language : LanguageDef.Source)
       (free : FreeTypeContext) : Nat → Bindings → List Premise → Bindings → Prop where
     | nil {fuel : Nat} (bindings : Bindings) :
         SortedPremisesAt base language free fuel bindings [] bindings
@@ -698,7 +698,7 @@ mutual
   case, read at a typing of the rule, with final bindings that respect the
   rule's instance variables in their scopes and bind its rests to collection
   values. -/
-  inductive SortedStepAt (base : BasePremiseEvaluator) (language : LanguageDef)
+  inductive SortedStepAt (base : BasePremiseEvaluator) (language : LanguageDef.Source)
       (free : FreeTypeContext) : Nat → List TypeExpr → TypeExpr → Pattern → Pattern → Prop where
     | rule {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
         {rule : RewriteRule} {scope : BinderScope} {initialBindings finalBindings : Bindings} :
@@ -713,12 +713,12 @@ mutual
 end
 
 /-- A sorted step has some finite contextual depth. -/
-def SortedStep (base : BasePremiseEvaluator) (language : LanguageDef) (free : FreeTypeContext)
+def SortedStep (base : BasePremiseEvaluator) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) (source target : Pattern) : Prop :=
   ∃ fuel, SortedStepAt base language free fuel bound type source target
 
 /-- **Evidence for a sorted universal body** is sorted evidence at each element. -/
-theorem sortedForAllAt_iff {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedForAllAt_iff {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {fuel : Nat} {bindings : Bindings} {parameter : String}
     {body : Premise} :
     ∀ {elements : List Pattern},
@@ -742,7 +742,7 @@ theorem sortedForAllAt_iff {base : BasePremiseEvaluator} {language : LanguageDef
           holds other (List.mem_cons_of_mem _ inside))
 
 /-- **The discipline only removes steps.** -/
-theorem SortedStepAt.stepAt {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem SortedStepAt.stepAt {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern}
     (step : SortedStepAt base language free fuel bound type source target) :
@@ -795,7 +795,7 @@ theorem SortedStepAt.stepAt {base : BasePremiseEvaluator} {language : LanguageDe
           exact .rule member matched (premises evidence) applied
 
 /-- **Containment in the raw step.** -/
-theorem step_of_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem step_of_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (step : SortedStep base language free bound type source target) :
     Step base language source target :=
@@ -806,7 +806,7 @@ theorem step_of_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef
 step's type under the step's binders.  No hypothesis on the source or on the
 base premise evaluator is needed: premise outputs reach the target only through
 the final bindings, and the step checks those. -/
-theorem sortedStepAt_preserves {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedStepAt_preserves {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern}
     (step : SortedStepAt base language free fuel bound type source target) :
@@ -816,7 +816,7 @@ theorem sortedStepAt_preserves {base : BasePremiseEvaluator} {language : Languag
       rw [← applied]
       exact applyBindingsForRule_typed typed sorted spliced
 
-theorem sortedStep_preserves {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedStep_preserves {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (step : SortedStep base language free bound type source target) :
     OpenPatternWellSorted language free bound type target :=
@@ -825,7 +825,7 @@ theorem sortedStep_preserves {base : BasePremiseEvaluator} {language : LanguageD
 
 /-- **Every rule that fires sortedly passes the static check**: the rule of a
 sorted step has the rest-aware schema typing of both sides at the step's type. -/
-theorem sortedStepAt_rule_rewriteHasType {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedStepAt_rule_rewriteHasType {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern}
     (step : SortedStepAt base language free fuel bound type source target) :
@@ -840,7 +840,7 @@ theorem sortedStepAt_rule_rewriteHasType {base : BasePremiseEvaluator} {language
 target is a variable binds that variable to the target of its sorted step, which
 is an object term of the step's type under the step's binders. -/
 theorem SortedPremiseAt.congruence_answer {base : BasePremiseEvaluator}
-    {language : LanguageDef} {free : FreeTypeContext} {fuel : Nat} {bindings result : Bindings}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {fuel : Nat} {bindings result : Bindings}
     {source : Pattern} {name : String}
     (evidence : SortedPremiseAt base language free fuel bindings
       (.congruence source (.fvar name)) result) :
@@ -900,7 +900,7 @@ presentation, a sorted step of a constructor-headed rule from a source of type
 `sourceType` is a step at `sourceType`: labels are unique, so the head decides
 the sort.  Bare collections and binders carry several types, and there the
 index of the step is the only sort a step can promise (see the controls). -/
-theorem sortedStepAt_type_eq_of_headed {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedStepAt_type_eq_of_headed {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (valid : language.validate = []) {free : FreeTypeContext} {fuel : Nat}
     {bound : List TypeExpr} {type sourceType : TypeExpr} {source target : Pattern}
     (headed : ∀ rule ∈ language.rewrites, ∃ label arguments, rule.left = .apply label arguments)
@@ -920,14 +920,14 @@ theorem sortedStepAt_type_eq_of_headed {base : BasePremiseEvaluator} {language :
         declared_constructor_of_hasType_apply sourceTyped
       have same : sourceRule = leftRule :=
         List.inj_on_of_nodup_map
-          (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+          (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
           sourceMember leftMember (sourceLabel.trans leftLabel.symm)
       rw [sourceTypeEq, leftType, same]
 
 /-- With every rule constructor-headed, a source of type `T` steps only to
 object terms of type `T`. -/
 theorem sortedStepAt_preserves_source_type {base : BasePremiseEvaluator}
-    {language : LanguageDef} (valid : language.validate = []) {free : FreeTypeContext}
+    {language : LanguageDef.Source} (valid : language.validate = []) {free : FreeTypeContext}
     {fuel : Nat} {bound : List TypeExpr} {type sourceType : TypeExpr} {source target : Pattern}
     (headed : ∀ rule ∈ language.rewrites, ∃ label arguments, rule.left = .apply label arguments)
     (step : SortedStepAt base language free fuel bound type source target)
@@ -962,7 +962,7 @@ theorem checkScopedRestHasType_sound {metaContext : MetaContext} {bound : List T
 mutual
   /-- Check a schema against one expected type in a metavariable context.  The
   search for an explicit substitution's domain is the rest-aware checker's. -/
-  def checkScopedHasType (language : LanguageDef) (metaContext : MetaContext)
+  def checkScopedHasType (language : LanguageDef.Source) (metaContext : MetaContext)
       (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Bool :=
     match pattern with
     | .bvar index => bound[index]? == some expected
@@ -1006,7 +1006,7 @@ mutual
         direct || authored
 
   /-- Check an ordered constructor argument spine. -/
-  def checkScopedArguments (language : LanguageDef) (metaContext : MetaContext)
+  def checkScopedArguments (language : LanguageDef.Source) (metaContext : MetaContext)
       (bound : List TypeExpr) : List Pattern → List TermParam → Bool
     | [], [] => true
     | argument :: arguments, parameter :: parameters =>
@@ -1019,7 +1019,7 @@ mutual
     | _, _ => false
 
   /-- Check every element at the same declared element type. -/
-  def checkScopedElements (language : LanguageDef) (metaContext : MetaContext)
+  def checkScopedElements (language : LanguageDef.Source) (metaContext : MetaContext)
       (bound : List TypeExpr) : List Pattern → TypeExpr → Bool
     | [], _ => true
     | element :: elements, elementType =>
@@ -1028,7 +1028,7 @@ mutual
 end
 
 theorem checkScopedArguments_sound_of
-    {language : LanguageDef} {metaContext : MetaContext}
+    {language : LanguageDef.Source} {metaContext : MetaContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (argumentSound : ∀ argument ∈ arguments, ∀ expected,
@@ -1064,7 +1064,7 @@ theorem checkScopedArguments_sound_of
                   argumentsChecked)
 
 theorem checkScopedElements_sound_of
-    {language : LanguageDef} {metaContext : MetaContext}
+    {language : LanguageDef.Source} {metaContext : MetaContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (elementSound : ∀ element ∈ elements,
@@ -1085,7 +1085,7 @@ theorem checkScopedElements_sound_of
 
 /-- A successful scoped check produces the scoped derivation. -/
 theorem checkScopedHasType_sound
-    {language : LanguageDef} {metaContext : MetaContext}
+    {language : LanguageDef.Source} {metaContext : MetaContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (checked : checkScopedHasType language metaContext bound pattern expected = true) :
     ScopedHasType language metaContext bound pattern expected := by
@@ -1175,14 +1175,14 @@ theorem checkScopedHasType_sound
 
 
 /-- Check a typing of a rule at a type and a scope. -/
-def checkRuleTyping (language : LanguageDef) (rule : RewriteRule) (scope : BinderScope)
+def checkRuleTyping (language : LanguageDef.Source) (rule : RewriteRule) (scope : BinderScope)
     (type : TypeExpr) : Bool :=
   checkScopedHasType language (captureContext scope (instanceContext rule)) [] rule.left type &&
     checkScopedHasType language (ruleUseContext rule.left scope (instanceContext rule)) []
       rule.right type &&
     rule.right.hasCanonicalBinderMetadata
 
-theorem ruleTyping_of_check {language : LanguageDef} {rule : RewriteRule}
+theorem ruleTyping_of_check {language : LanguageDef.Source} {rule : RewriteRule}
     {scope : BinderScope} {type : TypeExpr}
     (checked : checkRuleTyping language rule scope type = true) :
     RuleTyping language rule scope type := by
@@ -1192,14 +1192,14 @@ theorem ruleTyping_of_check {language : LanguageDef} {rule : RewriteRule}
 
 /-- Check a typing of an equation at one type and binder scope: both sides in
 the weakening context, both canonical. -/
-def checkEquationTyping (language : LanguageDef) (equation : Equation) (scope : BinderScope)
+def checkEquationTyping (language : LanguageDef.Source) (equation : Equation) (scope : BinderScope)
     (type : TypeExpr) : Bool :=
   checkScopedHasType language (weakeningContext scope equation.typeContext) [] equation.left type &&
     checkScopedHasType language (weakeningContext scope equation.typeContext) [] equation.right
       type &&
     equation.left.hasCanonicalBinderMetadata && equation.right.hasCanonicalBinderMetadata
 
-theorem equationTyping_of_check {language : LanguageDef} {equation : Equation}
+theorem equationTyping_of_check {language : LanguageDef.Source} {equation : Equation}
     {scope : BinderScope} {type : TypeExpr}
     (checked : checkEquationTyping language equation scope type = true) :
     EquationSemantics.EquationTyping language equation scope type := by
@@ -1209,7 +1209,7 @@ theorem equationTyping_of_check {language : LanguageDef} {equation : Equation}
 
 /-- Check a relation query's arguments, outside every binder, against the
 declared argument types in order. -/
-def checkRelationArguments (language : LanguageDef) (metaContext : MetaContext) :
+def checkRelationArguments (language : LanguageDef.Source) (metaContext : MetaContext) :
     List Pattern → List TypeExpr → Bool
   | [], [] => true
   | argument :: arguments, type :: types =>
@@ -1217,7 +1217,7 @@ def checkRelationArguments (language : LanguageDef) (metaContext : MetaContext) 
         checkRelationArguments language metaContext arguments types
   | _, _ => false
 
-theorem relationArguments_of_check {language : LanguageDef} {metaContext : MetaContext} :
+theorem relationArguments_of_check {language : LanguageDef.Source} {metaContext : MetaContext} :
     ∀ {arguments : List Pattern} {types : List TypeExpr},
       checkRelationArguments language metaContext arguments types = true →
         List.Forall₂ (ScopedHasType language metaContext []) arguments types
@@ -1230,7 +1230,7 @@ theorem relationArguments_of_check {language : LanguageDef} {metaContext : MetaC
 
 /-- Check a typing of a premise.  A step premise is checked at the supplied
 binders and type; the other premises do not read them. -/
-def checkPremiseTyping (language : LanguageDef) (signatures : List LogicRelationDecl)
+def checkPremiseTyping (language : LanguageDef.Source) (signatures : List LogicRelationDecl)
     (scope : BinderScope) (typeContext : List (String × TypeExpr)) (bound : List TypeExpr)
     (type : TypeExpr) : Premise → Bool
   | .congruence source target =>
@@ -1256,7 +1256,7 @@ def checkPremiseTyping (language : LanguageDef) (signatures : List LogicRelation
               bound type body
       | _ => false
 
-theorem premiseTyping_of_check {language : LanguageDef} {signatures : List LogicRelationDecl}
+theorem premiseTyping_of_check {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
     {scope : BinderScope} {typeContext : List (String × TypeExpr)} {bound : List TypeExpr}
     {type : TypeExpr} {premise : Premise}
     (checked : checkPremiseTyping language signatures scope typeContext bound type premise =
@@ -1288,7 +1288,7 @@ theorem premiseTyping_of_check {language : LanguageDef} {signatures : List Logic
       · cases checked
 
 /-- **A premise's typing survives a context with more lookups.** -/
-theorem PremiseTyping.mono {language : LanguageDef} {signatures : List LogicRelationDecl}
+theorem PremiseTyping.mono {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
     {scope : BinderScope} :
     ∀ {first : List (String × TypeExpr)} {binders : List TypeExpr} {premise : Premise},
       PremiseTyping language signatures scope first binders premise →
@@ -1323,14 +1323,14 @@ theorem PremiseTyping.mono {language : LanguageDef} {signatures : List LogicRela
 
 /-- Check sorted bindings: each declared value is an object term of its declared
 type in its scope and the ambient binders. -/
-def checkSortedBindings (language : LanguageDef) (free : FreeTypeContext)
+def checkSortedBindings (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (scope : BinderScope) (typeContext : List (String × TypeExpr))
     (bindings : Bindings) : Bool :=
   typeContext.all fun entry =>
     checkOpenPatternWellSorted language free (scope entry.1 ++ bound) entry.2
       (applyBindings bindings (.fvar entry.1))
 
-theorem checkSortedBindings_eq_true_iff {language : LanguageDef} {free : FreeTypeContext}
+theorem checkSortedBindings_eq_true_iff {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
     {bindings : Bindings} :
     checkSortedBindings language free bound scope typeContext bindings = true ↔
@@ -1342,7 +1342,7 @@ theorem checkSortedBindings_eq_true_iff {language : LanguageDef} {free : FreeTyp
   · intro sorted entry member
     exact checkOpenPatternWellSorted_complete (sorted entry.1 entry.2 member)
 
-theorem sortedBindings_of_check {language : LanguageDef} {free : FreeTypeContext}
+theorem sortedBindings_of_check {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
     {bindings : Bindings}
     (checked : checkSortedBindings language free bound scope typeContext bindings = true) :
@@ -1430,7 +1430,7 @@ to an object term. -/
 
 /-- The values that `bindings` gives `names`: each declared name's value is an
 object term of its declared type, in its scope and the ambient binders. -/
-def ScopedValues (language : LanguageDef) (free : FreeTypeContext) (ambient : List TypeExpr)
+def ScopedValues (language : LanguageDef.Source) (free : FreeTypeContext) (ambient : List TypeExpr)
     (scope : BinderScope) (typeContext : List (String × TypeExpr)) (bindings : Bindings)
     (names : List String) : Prop :=
   ∀ name ∈ names, ∀ type, FreeTypeContext.ofList typeContext name = some type →
@@ -1439,7 +1439,7 @@ def ScopedValues (language : LanguageDef) (free : FreeTypeContext) (ambient : Li
 
 section ScopedInstantiation
 
-variable {language : LanguageDef} {free : FreeTypeContext} {ambient : List TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {ambient : List TypeExpr}
   {scope : BinderScope} {typeContext : List (String × TypeExpr)} {bindings : Bindings}
 
 /-- A rest used in its scope and bound to a collection value resolves to the
@@ -1659,7 +1659,7 @@ open EquationSemantics (SortedEquationInstance SortedEquationInstanceAt SortedDe
 target of an instance at a typed place is an object term of the place: a value
 captured outside a binder and used under it is lifted across it, and a declared
 occurrence renames the binders of its value as its declaration states. -/
-theorem sortedEquationInstance_produces {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedEquationInstance_produces {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (sorted : SortedEquationInstance base language bound type source target) :
     OpenPatternWellSorted language FreeTypeContext.empty bound type target := by
@@ -1675,7 +1675,7 @@ theorem sortedEquationInstance_produces {base : BasePremiseEvaluator} {language 
 
 /-- **A generator at a typed place keeps the type of its place.** -/
 theorem sortedEquationGenerator_target_typed {base : BasePremiseEvaluator}
-    {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
+    {language : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (generator : SortedEquationGenerator base language bound type source target)
     (typed : HasType language FreeTypeContext.empty bound source type) :
     HasType language FreeTypeContext.empty bound target type :=
@@ -1687,7 +1687,7 @@ patterns, and canonically bound patterns exactly to canonically bound
 patterns.**  An authored instance relates object terms of its place; a derived
 law moves elements between collections without changing them. -/
 theorem sortedEquationGenerator_profile {base : BasePremiseEvaluator}
-    {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
+    {language : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (generator : SortedEquationGenerator base language bound type source target) :
     (isObjectPattern source = true ↔ isObjectPattern target = true) ∧
       (source.hasCanonicalBinderMetadata = true ↔ target.hasCanonicalBinderMetadata = true) := by
@@ -1703,7 +1703,7 @@ descent types the source, the replacement types the target at the same binder
 context and type, and the generator keeps the object form and the binder
 metadata of the hole, so of the whole term. -/
 theorem sortedEquationContextStep_carrier_iff {base : BasePremiseEvaluator}
-    {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr} {left right : Pattern}
+    {language : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr} {left right : Pattern}
     (step : SortedEquationContextStep base language bound type left right) :
     OpenPatternWellSorted language FreeTypeContext.empty bound type left ↔
       OpenPatternWellSorted language FreeTypeContext.empty bound type right := by
@@ -1727,7 +1727,7 @@ theorem sortedEquationContextStep_carrier_iff {base : BasePremiseEvaluator}
 
 /-- **A sorted path from an object term stays among the object terms** of its
 binder context and type. -/
-theorem sortedPath_carrier_iff {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedPath_carrier_iff {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {left right : Pattern}
     (path : Relation.EqvGen (SortedEquationContextStep base language bound type) left right) :
     OpenPatternWellSorted language FreeTypeContext.empty bound type left ↔
@@ -1750,17 +1750,17 @@ carrier. -/
 
 /-- The object terms of one type under one binder context, closed in free
 atoms: the carrier of the sorted theory. -/
-abbrev ObjectTerm (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr) :=
+abbrev ObjectTerm (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr) :=
   OpenPattern language FreeTypeContext.empty bound type
 
 /-- One typed step between two carrier terms. -/
-def ObjectEquationStep (base : BasePremiseEvaluator) (language : LanguageDef)
+def ObjectEquationStep (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) (left right : ObjectTerm language bound type) :
     Prop :=
   SortedEquationContextStep base language bound type left.1 right.1
 
 /-- The equational theory of the carrier. -/
-def objectEquations (base : BasePremiseEvaluator) (language : LanguageDef)
+def objectEquations (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) : Setoid (ObjectTerm language bound type) where
   r := Relation.EqvGen (ObjectEquationStep base language bound type)
   iseqv :=
@@ -1771,7 +1771,7 @@ def objectEquations (base : BasePremiseEvaluator) (language : LanguageDef)
 /-- **Restricting the generators to the carrier loses no path.**  A typed path
 between two carrier terms runs through carrier terms only, so it is a path of
 the carrier's theory. -/
-theorem objectEquations_iff {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem objectEquations_iff {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} (left right : ObjectTerm language bound type) :
     (objectEquations base language bound type).r left right ↔
       Relation.EqvGen (SortedEquationContextStep base language bound type) left.1 right.1 := by
@@ -1812,7 +1812,7 @@ theorem objectEquations_iff {base : BasePremiseEvaluator} {language : LanguageDe
 /-- At the empty binder context the carrier's theory is contained in the
 disciplined theory of closed terms. -/
 theorem sortedEquationEquiv_of_objectEquations {base : BasePremiseEvaluator}
-    {language : LanguageDef} {type : TypeExpr} {left right : ObjectTerm language [] type}
+    {language : LanguageDef.Source} {type : TypeExpr} {left right : ObjectTerm language [] type}
     (equivalent : (objectEquations base language [] type).r left right) :
     SortedEquationEquiv base language left.1 right.1 := by
   induction equivalent with
@@ -1825,7 +1825,7 @@ theorem sortedEquationEquiv_of_objectEquations {base : BasePremiseEvaluator}
 
 /-- One sorted rewrite between carrier terms, with changes of representative in
 the carrier's equational theory at both ends. -/
-def ObjectStep (base : BasePremiseEvaluator) (language : LanguageDef)
+def ObjectStep (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) (source target : ObjectTerm language bound type) :
     Prop :=
   ∃ redex contractum : ObjectTerm language bound type,
@@ -1836,7 +1836,7 @@ def ObjectStep (base : BasePremiseEvaluator) (language : LanguageDef)
 /-- **The sorted GSLT of a presentation** at one type and binder context: the
 object terms of the type, the carrier's equational theory, and the sorted step
 modulo it. -/
-def objectGSLT (base : BasePremiseEvaluator) (language : LanguageDef)
+def objectGSLT (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) : Mettapedia.GSLT.GSLT where
   Term := ObjectTerm language bound type
   equations := objectEquations base language bound type
@@ -1856,7 +1856,7 @@ def objectGSLT (base : BasePremiseEvaluator) (language : LanguageDef)
 
 /-- **The carrier loses no sorted step**: every sorted step from a carrier term
 is a rewrite of the sorted GSLT, its target being a carrier term. -/
-theorem objectGSLT_step_of_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem objectGSLT_step_of_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} (source : ObjectTerm language bound type)
     {target : Pattern}
     (step : SortedStep base language FreeTypeContext.empty bound type source.1 target) :
@@ -1869,7 +1869,7 @@ theorem objectGSLT_step_of_sortedStep {base : BasePremiseEvaluator} {language : 
 the underlying patterns: its rewrites are rewrites of
 `gsltModuloSortedEquations`. -/
 theorem stepModuloSortedEquations_of_objectStep {base : BasePremiseEvaluator}
-    {language : LanguageDef} {type : TypeExpr} {source target : ObjectTerm language [] type}
+    {language : LanguageDef.Source} {type : TypeExpr} {source target : ObjectTerm language [] type}
     (step : (objectGSLT base language [] type).Step source target) :
     EquationSemantics.StepModuloSortedEquations base language source.1 target.1 := by
   obtain ⟨redex, contractum, redexEquivalent, sortedStep, targetEquivalent⟩ := step
@@ -1878,7 +1878,7 @@ theorem stepModuloSortedEquations_of_objectStep {base : BasePremiseEvaluator}
 
 section CaptureKeeping
 
-variable {language : LanguageDef} {lhs : Pattern} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
+variable {language : LanguageDef.Source} {lhs : Pattern} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
 
 /-- A use the scope-correct applier's binder convention permits stands under at least the binders its metavariable is
 captured under. -/
@@ -1992,7 +1992,7 @@ end CaptureKeeping
 
 /-- **A typed rule without premises uses every value under at least its capture binders**, so the scope-correct
 applier never needs to lower one. -/
-theorem RuleTyping.keepsCaptures {language : LanguageDef} {rule : RewriteRule} {scope : BinderScope} {type : TypeExpr}
+theorem RuleTyping.keepsCaptures {language : LanguageDef.Source} {rule : RewriteRule} {scope : BinderScope} {type : TypeExpr}
     (typed : RuleTyping language rule scope type) (quiet : rule.premises = []) :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures (Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites rule)
       rule.right = true := by

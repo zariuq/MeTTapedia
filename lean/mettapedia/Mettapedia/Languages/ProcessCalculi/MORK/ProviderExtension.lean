@@ -186,8 +186,8 @@ def layer (Fault : Type) : CoGSLTLayer (SemanticCatalog Fault) where
 /-! ## Oracle-interface projection -/
 
 /-- The small type vocabulary exposed by the generated provider ABI. -/
-def providerAbiLanguage : LanguageDef :=
-  { LanguageDef.empty "mm2-provider-abi" with
+def providerAbiLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "mm2-provider-abi" with
     types := ["Atom", "Substitution", "Space", "Rows"] }
 
 def providerOracleName (declaration : ProviderDecl) : String :=
@@ -221,7 +221,7 @@ theorem toOracleDecl_admissible (declaration : ProviderDecl) :
         simp [ProviderDecl.toOracleDecl, providerOracleName,
           Mettapedia.GSLT.LanguageDef.OracleExtension.OracleDecl.admissibleFor,
           TypeDeclaredBy, providerAbiLanguage, TypeExpr.baseNames,
-          LanguageDef.typeNames, TypeDecl.plain]
+          LanguageDef.Source.typeNames, TypeDecl.plain]
 
 /-! ## Law-bearing native realizations -/
 

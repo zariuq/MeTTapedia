@@ -34,7 +34,7 @@ profile selects no canonical-equality generators.  This is the exact positive
 boundary paired with counterexamples showing that nonempty reflection does
 not preserve typed fibres automatically. -/
 theorem ReflectiveOpenEquationFiberStable.of_presentations_empty
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (empty : profile.presentations = [])
     (stable : OpenEquationFiberStable language) :
     ReflectiveOpenEquationFiberStable
@@ -145,7 +145,7 @@ namespace EquationSemantics
 passing through the contextual-equivalence closure. -/
 private theorem equationContextStep_fillDirect
     {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
-    {language : LanguageDef} (context : OneHoleContext)
+    {language : LanguageDef.Source} (context : OneHoleContext)
     {left right : Pattern}
     (step : ReflectiveEquationContextStep profile base language left right) :
     ReflectiveEquationContextStep profile base language (context.fill left) (context.fill right) := by
@@ -170,7 +170,7 @@ laws the presentation derives.
 The transported context retains the exact quote-aware depth at its hole. -/
 theorem equationContextStep_substituteAt_of_generatorRoots
     {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {support : ContextSupport.Support}
     {assignment : ContextSupport.Assignment}
     (generatorPreserves : ∀ availableDepth {left right},
@@ -222,7 +222,7 @@ every quotation-aware depth, contextual closure survives automatically.  The str
 assumed. -/
 theorem equationContextStep_substituteAt_of_root
     {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {support : ContextSupport.Support}
     {assignment : ContextSupport.Assignment}
     (generatorPreserves : ∀ availableDepth {left right},
@@ -273,7 +273,7 @@ theorem equationContextStep_substituteAt_of_root
 least contextual equivalence at that depth. -/
 theorem equationEquiv_substituteAt_of_root
     {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {support : ContextSupport.Support}
     {assignment : ContextSupport.Assignment}
     (generatorPreserves : ∀ availableDepth {left right},
@@ -313,7 +313,7 @@ theorem equationEquiv_substituteAt_of_root
 with another syntax-derived context. -/
 theorem reflectiveEquationContextStep_fill
     {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
-    {language : LanguageDef} (context : OneHoleContext)
+    {language : LanguageDef.Source} (context : OneHoleContext)
     {left right : Pattern}
     (step : ReflectiveEquationContextStep profile base language left right) :
     ReflectiveEquationContextStep profile base language (context.fill left) (context.fill right) := by
@@ -330,7 +330,7 @@ mutual
   free parameter independent of surrounding binders.  This is shared
   support infrastructure, not a Cost-specific fact. -/
   theorem HasType.reflectiveSupportSafeAt_empty
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type)
       (available : List TypeExpr) :
@@ -368,7 +368,7 @@ mutual
 
   /-- Argument-spine companion to empty reflective support. -/
   theorem ArgumentsHaveTypes.reflectiveSupportSafeAt_empty
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -384,7 +384,7 @@ mutual
 
   /-- Collection-spine companion to empty reflective support. -/
   theorem ElementsHaveType.reflectiveSupportSafeAt_empty
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType)
@@ -402,7 +402,7 @@ end
 is the proof-relevant list operation used by one-position congruence; it
 retains the authored parameter order rather than rechecking a raw list. -/
 theorem ArgumentsHaveTypes.append
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr}
     {leftArguments rightArguments : List Pattern}
     {leftParameters rightParameters : List TermParam}
@@ -426,7 +426,7 @@ another inhabitant of the same declared parameter fiber.  Prefix and suffix
 typing derivations are reused verbatim, so the theorem localizes all
 dependent list transport to one position. -/
 theorem HasType.applyUpdateOne
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {rule : GrammarRule}
     {before after : List Pattern}
     {beforeParameters afterParameters : List TermParam}
@@ -457,7 +457,7 @@ This is a structural signature condition, not substitution stability stated
 as an assumption.  It excludes the precise binder-occurrence counterexample
 in which an ordinary constructor returns a name while one of its arguments
 introduces another equal-typed name binder. -/
-def ReflectiveNameResultSealed (language : LanguageDef) : Prop :=
+def ReflectiveNameResultSealed (language : LanguageDef.Source) : Prop :=
   ∀ (declaration : ReflectivePresentationDecl),
     declaration ∈ profile.presentations →
       ∀ (rule : GrammarRule), rule ∈ language.terms →
@@ -473,7 +473,7 @@ This weaker condition is the one stable under the two-colour Cost
 construction: distinct coloured quotation declarations may share the image of
 a non-interacting name sort, while both labels remain genuine quotation
 boundaries. -/
-def ReflectiveNameResultsQuoted (language : LanguageDef) : Prop :=
+def ReflectiveNameResultsQuoted (language : LanguageDef.Source) : Prop :=
   ∀ (declaration : ReflectivePresentationDecl),
     declaration ∈ profile.presentations →
       ∀ (rule : GrammarRule), rule ∈ language.terms →
@@ -484,7 +484,7 @@ def ReflectiveNameResultsQuoted (language : LanguageDef) : Prop :=
 
 /-- Over a valid profile, when every name-result constructor is a quotation
 boundary, each selected presentation's own quotation constructor is one. -/
-theorem ReflectiveNameResultsQuoted.quoteBoundary {language : LanguageDef}
+theorem ReflectiveNameResultsQuoted.quoteBoundary {language : LanguageDef.Source}
     (quotedResults : ReflectiveNameResultsQuoted (profile := profile) language)
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate language profile = [])
     {declaration : ReflectivePresentationDecl}
@@ -493,7 +493,7 @@ theorem ReflectiveNameResultsQuoted.quoteBoundary {language : LanguageDef}
   have declarationValid :=
     presentation_validate_eq_nil_of_validate_eq_nil profileValid declarationMembership
   obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil language declaration
+    LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil language declaration
       declarationValid
   have filtered : witness.quote ∈ language.terms.filter
       (fun candidate => candidate.label == declaration.quoteConstructor) := by
@@ -509,7 +509,7 @@ constructor only with a name argument that remains in the same exact typing
 and reflective-support fiber.  This is the weakest support-preservation fact
 needed by Quote/Drop substitution: it does not require canonicalization to
 preserve arbitrary collection-typed terms. -/
-def ReflectiveDropCanonicalSupportStable (language : LanguageDef) : Prop :=
+def ReflectiveDropCanonicalSupportStable (language : LanguageDef.Source) : Prop :=
   ∀ (declaration : ReflectivePresentationDecl),
     declaration ∈ profile.presentations →
       ∀ {free : FreeTypeContext} {support : ContextSupport.Support}
@@ -531,7 +531,7 @@ sealing condition implies the language-wide quote boundary condition.  A
 reaching presentation's quotation is no boundary
 (`QuoteBoundaryDivergence`), so the closed profile is needed. -/
 theorem ReflectiveNameResultSealed.resultsQuoted
-    {language : LanguageDef} (closed : ReflectiveWellSorted.ClosedProfile profile)
+    {language : LanguageDef.Source} (closed : ReflectiveWellSorted.ClosedProfile profile)
     (sealed : ReflectiveNameResultSealed (profile := profile) language) :
     ReflectiveNameResultsQuoted (profile := profile) language := by
   intro declaration declarationMembership rule ruleMembership categoryEquality
@@ -548,7 +548,7 @@ context, provided every constructor returning that name sort is an authored
 quotation boundary.  This is not unrestricted support weakening: the name
 fibre and quotation-reset hypotheses are essential. -/
 theorem HasType.ReflectiveSupportSafeAt.nameResult_of_nil
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (quotedResults :
       ReflectiveNameResultsQuoted (profile := profile) language)
     (declaration : ReflectivePresentationDecl)
@@ -650,7 +650,7 @@ theorem HasType.ReflectiveSupportSafeAt.nameResult_of_nil
 constructor while keeping its reflective-support witness attached to the
 typing derivation it certifies. -/
 theorem ArgumentsHaveTypes.selectedQuoteArgument
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = [])
     {free : FreeTypeContext} {support : ContextSupport.Support}
@@ -671,7 +671,7 @@ theorem ArgumentsHaveTypes.selectedQuoteArgument
     presentation_validate_eq_nil_of_validate_eq_nil
         profileValid declarationMembership
   obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil language
+    LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil language
       declaration declarationValid
   have quoteFiltered : witness.quote ∈
       language.terms.filter
@@ -684,7 +684,7 @@ theorem ArgumentsHaveTypes.selectedQuoteArgument
     (beq_iff_eq.mp (List.mem_filter.mp quoteFiltered).2).trans selected.symm
   have ruleEquality : witness.quote = rule :=
     List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
       quoteMembership membership quoteLabel
   have argumentsLength : arguments.length = 1 := by
     calc
@@ -729,7 +729,7 @@ dependent elimination on its typing derivation.  The argument is checked
 beneath the quotation reset, so its support witness is returned at the empty
 available context. -/
 theorem HasType.selectedQuoteArgument
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = [])
     {free : FreeTypeContext} {support : ContextSupport.Support}
@@ -820,7 +820,7 @@ theorem HasType.selectedQuoteArgument
 constructor while keeping its reflective-support witness attached to the
 typing derivation it certifies. -/
 theorem ArgumentsHaveTypes.selectedDropArgument
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = [])
     {free : FreeTypeContext} {support : ContextSupport.Support}
@@ -841,7 +841,7 @@ theorem ArgumentsHaveTypes.selectedDropArgument
     presentation_validate_eq_nil_of_validate_eq_nil
         profileValid declarationMembership
   obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil language
+    LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil language
       declaration declarationValid
   have dropFiltered : witness.drop ∈
       language.terms.filter
@@ -854,7 +854,7 @@ theorem ArgumentsHaveTypes.selectedDropArgument
     (beq_iff_eq.mp (List.mem_filter.mp dropFiltered).2).trans selected.symm
   have ruleEquality : witness.drop = rule :=
     List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
       dropMembership membership dropLabel
   have argumentsLength : arguments.length = 1 := by
     calc
@@ -898,7 +898,7 @@ performing dependent elimination on its typing derivation.  The explicit
 ordinary-constructor premise records the only fact needed to retain the
 ambient available context while descending to the Drop argument. -/
 theorem HasType.selectedOrdinaryDropArgument
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = [])
     {free : FreeTypeContext} {support : ContextSupport.Support}
@@ -990,7 +990,7 @@ boundary is insensitive to the ambient substitution depth immediately below
 a quote.  The particular quote declaration is irrelevant to this depth law:
 all authored quote constructors reset reflective substitution uniformly. -/
 theorem nameResult_substituteAt_eq_of_safeAt_zero_of_resultsQuoted
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {resultType : TypeExpr}
     {binderImage : TypeExpr → TypeExpr}
@@ -1060,7 +1060,7 @@ closed profile, so both substitutions recurse at depth zero.  Below a reaching
 quotation the support is not reset, and a parameter supported by binders of
 the quoted code is lifted by the ambient depth. -/
 theorem nameResult_substituteAt_eq_of_safeAt_zero
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {resultType : TypeExpr}
     {binderImage : TypeExpr → TypeExpr}
@@ -1090,7 +1090,7 @@ proof-relevant leaf behind the direct generator theorem below: the declaration
 identity remains explicit rather than being reconstructed from an erased
 contextual-equivalence proof. -/
 theorem quoteDrop_substituteAt_canonicalize_eq_of_resultsQuoted
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {name : Pattern} {resultType : TypeExpr}
     {binderImage : TypeExpr → TypeExpr}
@@ -1142,7 +1142,7 @@ the declaration's name sort is an authored quote boundary.  No global
 canonicalizer-naturality premise is used: support safety at the reset context
 makes the substituted name itself depth-independent. -/
 theorem quoteDrop_substituteAt_equationContextStep_of_resultsQuoted
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {name : Pattern} {resultType : TypeExpr}
     {binderImage : TypeExpr → TypeExpr}
@@ -1171,7 +1171,7 @@ theorem quoteDrop_substituteAt_equationContextStep_of_resultsQuoted
 
 /-- Closure-level form of the direct Quote/Drop substitution generator. -/
 theorem quoteDrop_substituteAt_equationEquiv_of_resultsQuoted
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {name : Pattern} {resultType : TypeExpr}
     {binderImage : TypeExpr → TypeExpr}
@@ -1209,16 +1209,16 @@ commutation with deterministic sorting is neither assumed nor true. -/
 
 namespace ReflectiveParallelSubstitution
 
-private theorem equivalentRefl {language : LanguageDef} (pattern : Pattern) :
+private theorem equivalentRefl {language : LanguageDef.Source} (pattern : Pattern) :
     ReflectiveEquationEquiv profile defaultBasePremises language pattern pattern :=
   Relation.EqvGen.refl pattern
 
-private theorem equivalentSymm {language : LanguageDef} {left right : Pattern}
+private theorem equivalentSymm {language : LanguageDef.Source} {left right : Pattern}
     (equivalent : ReflectiveEquationEquiv profile defaultBasePremises language left right) :
     ReflectiveEquationEquiv profile defaultBasePremises language right left :=
   Relation.EqvGen.symm _ _ equivalent
 
-private theorem equivalentTrans {language : LanguageDef}
+private theorem equivalentTrans {language : LanguageDef.Source}
     {left middle right : Pattern}
     (first : ReflectiveEquationEquiv profile defaultBasePremises language left middle)
     (second : ReflectiveEquationEquiv profile defaultBasePremises language middle right) :
@@ -1226,7 +1226,7 @@ private theorem equivalentTrans {language : LanguageDef}
   Relation.EqvGen.trans _ _ _ first second
 
 private theorem rootEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     {left right : Pattern}
     (representatives :
@@ -1238,7 +1238,7 @@ private theorem rootEquivalent
   reflective_fill_equivalent membership .hole representatives
 
 private theorem permutationEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     {left right : List Pattern} (permutation : left.Perm right) :
     ReflectiveEquationEquiv profile defaultBasePremises language
@@ -1250,7 +1250,7 @@ private theorem permutationEquivalent
       declaration permutation
 
 private theorem flattenEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     (leading nested : List Pattern) :
     ReflectiveEquationEquiv profile defaultBasePremises language
@@ -1264,7 +1264,7 @@ private theorem flattenEquivalent
       declaration leading nested
 
 private theorem collapseEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     (patterns : List Pattern) :
     ReflectiveEquationEquiv profile defaultBasePremises language
@@ -1277,7 +1277,7 @@ private theorem collapseEquivalent
       declaration patterns
 
 private theorem consEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     (head : Pattern) {left right : List Pattern}
     (tailEquivalent : ReflectiveEquationEquiv profile defaultBasePremises language
@@ -1297,7 +1297,7 @@ private theorem consEquivalent
       (by simpa [OneHoleContext.fill] using lifted) flattenRight)
 
 private theorem spliceHeadEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     (nested rest : List Pattern) :
     ReflectiveEquationEquiv profile defaultBasePremises language
@@ -1325,7 +1325,7 @@ private theorem spliceHeadEquivalent
     (equivalentTrans flatten restoreOrder)
 
 private theorem flattenMapEquivalentBetween
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceDeclaration targetDeclaration : ReflectivePresentationDecl}
     (membership : targetDeclaration ∈ profile.presentations)
     (mapPattern : Pattern → Pattern)
@@ -1369,7 +1369,7 @@ private theorem flattenMapEquivalentBetween
         simpa [List.flatMap_cons, singleton] using tailEquivalent
 
 private theorem filterUnitMapEquivalentBetween
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceDeclaration targetDeclaration : ReflectivePresentationDecl}
     (membership : targetDeclaration ∈ profile.presentations)
     (mapPattern : Pattern → Pattern)
@@ -1420,7 +1420,7 @@ private theorem filterUnitMapEquivalentBetween
       · simpa [isUnit] using tailEquivalent
 
 private theorem sortMapEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     (mapPattern : Pattern → Pattern) (patterns : List Pattern) :
     ReflectiveEquationEquiv profile defaultBasePremises language
@@ -1435,7 +1435,7 @@ private theorem sortMapEquivalent
       patterns).map mapPattern).symm
 
 private theorem collapseMapEquivalentBetween
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceDeclaration targetDeclaration : ReflectivePresentationDecl}
     (membership : targetDeclaration ∈ profile.presentations)
     (mapPattern : Pattern → Pattern)
@@ -1478,7 +1478,7 @@ authored reflective equation relation.  Source and target declarations may
 use different constructor names; the two preservation equations are the
 entire interface between them. -/
 theorem normalizationMapEquivalentBetween
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (sourceDeclaration : ReflectivePresentationDecl)
     {targetDeclaration : ReflectivePresentationDecl}
     (membership : targetDeclaration ∈ profile.presentations)
@@ -1805,7 +1805,7 @@ theorem normalizationMapCanonicalizeEqBetween
 /-- Full ACU normalization of one reflective parallel collection is natural
 up to that same authored reflective equation relation. -/
 theorem normalizationMapEquivalent
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : declaration ∈ profile.presentations)
     (mapPattern : Pattern → Pattern)
     (mapParallel : ∀ patterns,
@@ -1829,7 +1829,7 @@ theorem normalizationMapEquivalent
 
 end ReflectiveParallelSubstitution
 
-private theorem equationEquivTrans {language : LanguageDef}
+private theorem equationEquivTrans {language : LanguageDef.Source}
     {left middle right : Pattern}
     (first : ReflectiveEquationEquiv profile defaultBasePremises language left middle)
     (second : ReflectiveEquationEquiv profile defaultBasePremises language middle right) :
@@ -1870,7 +1870,7 @@ equation relation, with respect to any validated reflective canonicalizer
 whose name results are quote-sealed and whose exposed Drop arguments preserve
 their exact support fiber. -/
 theorem substituteAt_canonicalize_equationEquiv_of_resultsQuoted
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = [])
     (quotedResults : ReflectiveNameResultsQuoted (profile := profile) language)
@@ -2225,10 +2225,10 @@ theorem substituteAt_canonicalize_equationEquiv_of_resultsQuoted
 /-- An open object together with the reflective-support certificate for the
 particular structural substitution being considered.  The raw pattern,
 typing judgment, and equation generators remain those of the sole authored
-`LanguageDef`; this structure only prevents an equivalence chain from passing
+`LanguageDef.Source`; this structure only prevents an equivalence chain from passing
 through an intermediate vertex at which that substitution is not licensed. -/
 structure SupportSafeOpenPattern (profile : ReflectionProfile)
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (free : FreeTypeContext) (support : ContextSupport.Support)
     (bound : List TypeExpr) (type : TypeExpr) where
   term : ReflectiveWellSorted.OpenPattern profile language free bound type
@@ -2237,7 +2237,7 @@ structure SupportSafeOpenPattern (profile : ReflectionProfile)
 namespace SupportSafeOpenPattern
 
 /-- One fiber-internal authored equation edge between support-safe vertices. -/
-def equationGenerator {language : LanguageDef}
+def equationGenerator {language : LanguageDef.Source}
     {free : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {type : TypeExpr}
     (left right : SupportSafeOpenPattern profile language free support bound type) : Prop :=
@@ -2245,7 +2245,7 @@ def equationGenerator {language : LanguageDef}
 
 /-- Least authored contextual equivalence whose every intermediate vertex is
 typed and safe for the same support-indexed substitution. -/
-def equationSetoid (language : LanguageDef) (free : FreeTypeContext)
+def equationSetoid (language : LanguageDef.Source) (free : FreeTypeContext)
     (support : ContextSupport.Support) (bound : List TypeExpr)
     (type : TypeExpr) :
     Setoid (SupportSafeOpenPattern profile language free support bound type) where
@@ -2258,7 +2258,7 @@ def equationSetoid (language : LanguageDef) (free : FreeTypeContext)
 /-- Forgetting the support witness maps the restricted relation into the
 ordinary typed open equation relation generated by the same authored edges. -/
 theorem equationSetoid_to_reflectiveOpenPatternEquationSetoid
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     {left right : SupportSafeOpenPattern profile language free support bound type}
@@ -2280,7 +2280,7 @@ theorem equationSetoid_to_reflectiveOpenPatternEquationSetoid
 /-- Forget all proof-relevant fiber data while retaining the exact authored
 raw contextual equivalence. -/
 theorem equationSetoid_to_equationEquiv
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     {left right : SupportSafeOpenPattern profile language free support bound type}
@@ -2291,7 +2291,7 @@ theorem equationSetoid_to_equationEquiv
     (equationSetoid_to_reflectiveOpenPatternEquationSetoid equivalent)
 
 /-- Apply a support-certified structural assignment to the stored open term. -/
-def substitute {language : LanguageDef} {source target : FreeTypeContext}
+def substitute {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (pattern : SupportSafeOpenPattern profile language source support bound type)
@@ -2301,7 +2301,7 @@ def substitute {language : LanguageDef} {source target : FreeTypeContext}
     pattern.term assignment pattern.safe
 
 @[simp]
-theorem substitute_pattern {language : LanguageDef}
+theorem substitute_pattern {language : LanguageDef.Source}
     {source target : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : SupportSafeOpenPattern profile language source support bound type)
@@ -2323,7 +2323,7 @@ type-suffix support discipline do not imply it: a reflective presentation may
 move a free parameter between distinct equal-typed binder occurrences.  Cost
 therefore admits a language only after this law has been proved for its exact
 authored presentation. -/
-def ReflectiveEquationSubstitutionStable (language : LanguageDef) : Prop :=
+def ReflectiveEquationSubstitutionStable (language : LanguageDef.Source) : Prop :=
   ∀ {source target : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {type : TypeExpr}
     (assignment : SupportedOpenAssignment profile language source target support)
@@ -2341,7 +2341,7 @@ def ReflectiveEquationSubstitutionStable (language : LanguageDef) : Prop :=
 /-- Constructor-only presentations satisfy reflective substitution stability
 because they contain no reflective equality generator. -/
 theorem reflectiveEquationSubstitutionStable_of_empty
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (empty : profile.presentations = []) :
     ReflectiveEquationSubstitutionStable (profile := profile) language := by
   intro source target support bound type assignment declaration membership
@@ -2355,7 +2355,7 @@ structural one-hole context.  Premise-freeness, exact matcher reconstruction,
 and schema-instantiation stability are sufficient data from which concrete
 Cost presentations prove this property; none of them is silently built into
 the definition. -/
-def DeclaredEquationSubstitutionStable (language : LanguageDef) : Prop :=
+def DeclaredEquationSubstitutionStable (language : LanguageDef.Source) : Prop :=
   ∀ {source target : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {type : TypeExpr}
     (assignment : SupportedOpenAssignment profile language source target support)
@@ -2371,7 +2371,7 @@ def DeclaredEquationSubstitutionStable (language : LanguageDef) : Prop :=
 support-certified substitution.  This is a separate obligation from authored
 schema stability: a derived generator contains a sorting witness rather than
 matcher bindings. -/
-def DerivedEquationSubstitutionStable (language : LanguageDef) : Prop :=
+def DerivedEquationSubstitutionStable (language : LanguageDef.Source) : Prop :=
   ∀ {source target : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {type : TypeExpr}
     (assignment : SupportedOpenAssignment profile language source target support)
@@ -2387,7 +2387,7 @@ def DerivedEquationSubstitutionStable (language : LanguageDef) : Prop :=
 support-safe contextual equation relation.  The three fields correspond
 exactly to its authored, presentation-derived, and reflective generator
 families. -/
-structure SupportedEquationSubstitutionStable (language : LanguageDef) : Prop where
+structure SupportedEquationSubstitutionStable (language : LanguageDef.Source) : Prop where
   authored : DeclaredEquationSubstitutionStable (profile := profile) language
   derived : DerivedEquationSubstitutionStable (profile := profile) language
   reflective : ReflectiveEquationSubstitutionStable (profile := profile) language
@@ -2896,7 +2896,7 @@ theorem canonicalize_renameAmbientBVarsAt_factor
 /-- Ordinary authored equation instances remain valid, up to the authored
 contextual equation relation, after any order-preserving embedding of the
 ambient binder context. -/
-def DeclaredEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
+def DeclaredEquationAmbientRenamingStable (language : LanguageDef.Source) : Prop :=
   ∀ (rename : Nat → Nat), StrictMono rename → ∀ (depth : Nat)
     (context : OneHoleContext) {redex contractum : Pattern},
     EquationInstance defaultBasePremises language redex contractum →
@@ -2908,7 +2908,7 @@ def DeclaredEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
 
 /-- Presentation-derived collection laws remain valid after an
 order-preserving embedding of the ambient binder context. -/
-def DerivedEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
+def DerivedEquationAmbientRenamingStable (language : LanguageDef.Source) : Prop :=
   ∀ (rename : Nat → Nat), StrictMono rename → ∀ (depth : Nat)
     (context : OneHoleContext) {redex contractum : Pattern},
     DerivedInstance language redex contractum →
@@ -2922,7 +2922,7 @@ def DerivedEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
 up to that same authored equation relation, after an order-preserving ambient
 binder embedding.  This deliberately does not demand equality of the two
 deterministic representatives after embedding. -/
-def ReflectiveEquationAmbientRenamingStable (language : LanguageDef) : Prop :=
+def ReflectiveEquationAmbientRenamingStable (language : LanguageDef.Source) : Prop :=
   ∀ (rename : Nat → Nat), StrictMono rename → ∀ (depth : Nat)
     (context : OneHoleContext) {declaration : ReflectivePresentationDecl}
     {left right : Pattern},
@@ -2942,7 +2942,7 @@ ambient binder embedding.  The transported one-hole context records the
 binder depth at its hole, while the canonical factor law absorbs any change
 in deterministic parallel ordering. -/
 theorem reflectiveEquationContextStep_renameAmbientBVarsAt_of_validate_eq_nil
-    (language : LanguageDef) (_valid : language.validate = [])
+    (language : LanguageDef.Source) (_valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = []) :
     ∀ (rename : Nat → Nat) (depth : Nat) (context : OneHoleContext)
@@ -3000,7 +3000,7 @@ Canonicalization need not commute syntactically with renaming: the factor law
 shows that re-canonicalization absorbs any change in deterministic ordering,
 and transported one-hole contexts supply the contextual closure. -/
 theorem reflectiveEquationAmbientRenamingStable_of_validate_eq_nil
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = []) :
     ReflectiveEquationAmbientRenamingStable (profile := profile) language := by
@@ -3012,7 +3012,7 @@ theorem reflectiveEquationAmbientRenamingStable_of_validate_eq_nil
 
 /-- Exact generator obligations making the contextual equation setoid natural
 under ambient binder embeddings. -/
-structure SupportedEquationAmbientRenamingStable (language : LanguageDef) : Prop where
+structure SupportedEquationAmbientRenamingStable (language : LanguageDef.Source) : Prop where
   authored : DeclaredEquationAmbientRenamingStable (profile := profile) language
   derived : DerivedEquationAmbientRenamingStable (profile := profile) language
   reflective : ReflectiveEquationAmbientRenamingStable (profile := profile) language
@@ -3020,7 +3020,7 @@ structure SupportedEquationAmbientRenamingStable (language : LanguageDef) : Prop
 /-- The two ambient-renaming obligations cover exactly the constructors of
 one authored contextual equation generator. -/
 theorem equationContextStep_renameAmbientBVarsAt
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (stable : SupportedEquationAmbientRenamingStable (profile := profile) language)
     (rename : Nat → Nat) (strict : StrictMono rename) (depth : Nat)
     {left right : Pattern}
@@ -3043,7 +3043,7 @@ theorem equationContextStep_renameAmbientBVarsAt
 /-- The full least authored equation equivalence is natural under every
 certified ambient binder embedding. -/
 theorem equationEquiv_renameAmbientBVarsAt
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (stable : SupportedEquationAmbientRenamingStable (profile := profile) language)
     (rename : Nat → Nat) (strict : StrictMono rename) (depth : Nat)
     {left right : Pattern}
@@ -3062,7 +3062,7 @@ ambient-renaming naturality.  This form is consumed by finite Cost boundary
 assignments, whose semantic agreement must persist under every extra binder
 inserted by a surrounding skeleton. -/
 theorem equationEquiv_liftBVars
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (stable : SupportedEquationAmbientRenamingStable (profile := profile) language)
     (cutoff shift : Nat) {left right : Pattern}
     (equivalent : ReflectiveEquationEquiv profile defaultBasePremises language left right) :
@@ -3087,7 +3087,7 @@ pattern.  De Bruijn indices are shifted by precisely the inserted length;
 locally nameless metadata, the object boundary, and reflective scope are
 transported by the same operation. -/
 def OpenPattern.weakenRoot
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern language free bound type)
     (inner : List TypeExpr) :
@@ -3102,7 +3102,7 @@ def OpenPattern.weakenRoot
 
 @[simp]
 theorem OpenPattern.weakenRoot_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern language free bound type)
     (inner : List TypeExpr) :
@@ -3113,7 +3113,7 @@ theorem OpenPattern.weakenRoot_pattern
 its raw syntax.  Existing de Bruijn indices keep their meaning because the
 new binders are strictly outside the represented term. -/
 def OpenPattern.extendOuter
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern language free bound type)
     (outer : List TypeExpr) :
@@ -3124,7 +3124,7 @@ def OpenPattern.extendOuter
 
 @[simp]
 theorem OpenPattern.extendOuter_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern language free bound type)
     (outer : List TypeExpr) :
@@ -3137,7 +3137,7 @@ authored generator.  This is the carrier-level counterpart of the usual
 and object certificates are retained rather than reconstructed from a raw
 equation path. -/
 theorem openPatternEquationSetoid_map
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr}
     {sourceType targetType : TypeExpr}
@@ -3169,7 +3169,7 @@ packaged in the same typed open fiber.  The endpoint certificates are the
 entire distinction from the false operation that attempts to lift an opaque
 raw equivalence path after the fact. -/
 theorem openPatternEquationSetoid_of_contextStep
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     {left right : OpenPattern language free bound type}
     (step : EquationContextStep defaultBasePremises language left.1 right.1) :
@@ -3182,7 +3182,7 @@ packaging hypothesis is intentionally proof-relevant: it prevents a
 contextual congruence proof from manufacturing ill-typed intermediate
 applications or binder forms. -/
 theorem openPatternEquationSetoid_fill_congr
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr}
     {sourceType targetType : TypeExpr}
@@ -3206,7 +3206,7 @@ theorem openPatternEquationSetoid_fill_congr
 to the correspondingly extended typed fiber.  Raw syntax and authored edges
 are unchanged; only the proof-relevant binder index is enlarged. -/
 theorem openPatternEquationSetoid_extendOuter
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     {left right : OpenPattern language free bound type}
     (equivalent :
@@ -3224,7 +3224,7 @@ possibly sealed outer binder suffix.  `available` is precisely the prefix
 visible since the nearest quote; unlike the root-only operation, this carrier
 therefore also packages recursive substitution below quotation boundaries. -/
 def OpenPattern.substituteReflectiveSupportedAt
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound available sealed : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern language source bound type)
@@ -3242,7 +3242,7 @@ def OpenPattern.substituteReflectiveSupportedAt
 
 @[simp]
 theorem OpenPattern.substituteReflectiveSupportedAt_pattern
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound available sealed : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern language source bound type)
@@ -3259,13 +3259,13 @@ theorem OpenPattern.substituteReflectiveSupportedAt_pattern
 Quotation resets the binder prefix visible to reflective substitution without
 removing the lexically present outer suffix from typing.  `OpenPattern` stores
 only their concatenation; the following proof refinement retains the split.
-Its equation generator is still exactly the authored `LanguageDef` generator.
+Its equation generator is still exactly the authored `LanguageDef.Source` generator.
 -/
 
 /-- A well-sorted open object whose binder context is split into the prefix
 visible since the nearest quote and the sealed outer suffix. -/
 structure AvailableOpenPattern (profile : ReflectionProfile)
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (free : FreeTypeContext) (available outer : List TypeExpr)
     (type : TypeExpr) where
   pattern : Pattern
@@ -3279,7 +3279,7 @@ namespace AvailableOpenPattern
 /-- Package the four independently checked open-object certificates without
 changing their sole authored typing judgment. -/
 def ofCertificates
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free (available ++ outer) pattern type)
     (canonical : pattern.hasCanonicalBinderMetadata = true)
@@ -3291,7 +3291,7 @@ def ofCertificates
 
 @[simp]
 theorem ofCertificates_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free (available ++ outer) pattern type)
     (canonical : pattern.hasCanonicalBinderMetadata = true)
@@ -3304,7 +3304,7 @@ theorem ofCertificates_pattern
 
 @[ext]
 theorem ext
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {type : TypeExpr}
     {left right : AvailableOpenPattern profile language free available outer type}
     (patterns : left.pattern = right.pattern) : left = right := by
@@ -3317,7 +3317,7 @@ theorem ext
 raw pattern, binder split, type, and all four admission certificates are
 unchanged. -/
 def castFree
-    {language : LanguageDef} {sourceFree targetFree : FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree targetFree : FreeTypeContext}
     {available outer : List TypeExpr} {type : TypeExpr}
     (freeEquality : sourceFree = targetFree)
     (term : AvailableOpenPattern profile language sourceFree available outer type) :
@@ -3331,7 +3331,7 @@ The raw pattern is unchanged.  Only propositionally equal available/outer
 contexts and result types are transported, so this operation cannot invent a
 typing derivation or alter reflective scope. -/
 def reindexFiber
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {sourceAvailable targetAvailable sourceOuter targetOuter : List TypeExpr}
     {sourceType targetType : TypeExpr}
     (availableEquality : sourceAvailable = targetAvailable)
@@ -3347,7 +3347,7 @@ def reindexFiber
 
 @[simp]
 theorem reindexFiber_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {sourceAvailable targetAvailable sourceOuter targetOuter : List TypeExpr}
     {sourceType targetType : TypeExpr}
     (availableEquality : sourceAvailable = targetAvailable)
@@ -3364,7 +3364,7 @@ theorem reindexFiber_pattern
 
 @[simp]
 theorem castFree_pattern
-    {language : LanguageDef} {sourceFree targetFree : FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree targetFree : FreeTypeContext}
     {available outer : List TypeExpr} {type : TypeExpr}
     (freeEquality : sourceFree = targetFree)
     (term : AvailableOpenPattern profile language sourceFree available outer type) :
@@ -3375,7 +3375,7 @@ theorem castFree_pattern
 /-- Free-context reindexing preserves the support derivation paired with the
 split-fiber object. -/
 theorem castFree_supportSafe
-    {language : LanguageDef} {sourceFree targetFree : FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree targetFree : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {type : TypeExpr}
     (freeEquality : sourceFree = targetFree)
@@ -3389,7 +3389,7 @@ theorem castFree_supportSafe
 /-- Forget only the binder split.  Reflective scope weakens monotonically
 from the visible prefix to the complete lexical binder context. -/
 def toReflectiveOpenPattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {type : TypeExpr}
     (pattern : AvailableOpenPattern profile language free available outer type) :
     ReflectiveWellSorted.OpenPattern profile language free
@@ -3403,7 +3403,7 @@ def toReflectiveOpenPattern
 
 @[simp]
 theorem toReflectiveOpenPattern_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {type : TypeExpr}
     (pattern : AvailableOpenPattern profile language free available outer type) :
     pattern.toReflectiveOpenPattern.1 = pattern.pattern :=
@@ -3411,7 +3411,7 @@ theorem toReflectiveOpenPattern_pattern
 
 /-- An ordinary open pattern is the specialization with no sealed suffix. -/
 def ofOpenPattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : ReflectiveWellSorted.OpenPattern
       profile language free bound type) :
@@ -3423,7 +3423,7 @@ def ofOpenPattern
 outer suffix.  The raw term is unchanged and the new binders are strictly
 outside every existing de Bruijn occurrence. -/
 def ofOpenPatternWithOuter
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available : List TypeExpr} {type : TypeExpr}
     (pattern : ReflectiveWellSorted.OpenPattern
       profile language free available type)
@@ -3437,7 +3437,7 @@ def ofOpenPatternWithOuter
 
 @[simp]
 theorem ofOpenPatternWithOuter_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available : List TypeExpr} {type : TypeExpr}
     (pattern : ReflectiveWellSorted.OpenPattern
       profile language free available type)
@@ -3447,7 +3447,7 @@ theorem ofOpenPatternWithOuter_pattern
 
 @[simp]
 theorem ofOpenPattern_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : ReflectiveWellSorted.OpenPattern
       profile language free bound type) :
@@ -3456,7 +3456,7 @@ theorem ofOpenPattern_pattern
 
 /-- One authored contextual edge internal to an exact split binder fiber. -/
 def equationGenerator
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {type : TypeExpr}
     (left right : AvailableOpenPattern profile language free available outer type) :
     Prop :=
@@ -3464,7 +3464,7 @@ def equationGenerator
 
 /-- Least authored contextual equivalence retaining the quote-visible binder
 prefix at every intermediate vertex. -/
-def equationSetoid (language : LanguageDef) (free : FreeTypeContext)
+def equationSetoid (language : LanguageDef.Source) (free : FreeTypeContext)
     (available outer : List TypeExpr) (type : TypeExpr) :
     Setoid (AvailableOpenPattern profile language free available outer type) where
   r := Relation.EqvGen equationGenerator
@@ -3476,7 +3476,7 @@ def equationSetoid (language : LanguageDef) (free : FreeTypeContext)
 /-- Forgetting the binder split maps the refined relation into the reflective
 typed-open relation without changing a single authored generator. -/
 theorem equationSetoid_to_reflectiveOpenPatternEquationSetoid
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {type : TypeExpr}
     {left right : AvailableOpenPattern profile language free available outer type}
     (equivalent :
@@ -3497,7 +3497,7 @@ theorem equationSetoid_to_reflectiveOpenPatternEquationSetoid
 /-- Adjoining the same sealed outer suffix maps a reflective typed-open equation path
 into the split binder carrier without altering any authored generator. -/
 theorem reflectiveOpenPatternEquationSetoid_to_availableWithOuter
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available : List TypeExpr} {type : TypeExpr}
     {left right : ReflectiveWellSorted.OpenPattern
       profile language free available type}
@@ -3521,7 +3521,7 @@ theorem reflectiveOpenPatternEquationSetoid_to_availableWithOuter
 /-- Map a split-fiber equation path through an operation preserving each
 authored generator. -/
 theorem equationSetoid_map
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceAvailable sourceOuter targetAvailable targetOuter : List TypeExpr}
     {sourceType targetType : TypeExpr}
@@ -3552,7 +3552,7 @@ theorem equationSetoid_map
 packager is responsible only for typing the enclosing syntax; generator
 composition remains the sole authored contextual relation. -/
 theorem equationSetoid_fill_congr
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceAvailable sourceOuter targetAvailable targetOuter : List TypeExpr}
     {sourceType targetType : TypeExpr}
@@ -3578,7 +3578,7 @@ theorem equationSetoid_fill_congr
 
 /-- Enclose one split-fiber object in an ordinary single binder. -/
 def lambda
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {domain codomain : TypeExpr}
     (binder : Option String) (binderCanonical : binder.isNone = true)
     (body : AvailableOpenPattern profile language free (domain :: available) outer
@@ -3599,7 +3599,7 @@ def lambda
 
 @[simp]
 theorem lambda_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {domain codomain : TypeExpr}
     (binder : Option String) (binderCanonical : binder.isNone = true)
     (body : AvailableOpenPattern profile language free (domain :: available) outer
@@ -3609,7 +3609,7 @@ theorem lambda_pattern
 
 /-- Typed equation congruence beneath one ordinary binder. -/
 theorem equationSetoid_lambda_congr
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {domain codomain : TypeExpr}
     (binder : Option String) (binderCanonical : binder.isNone = true)
     {left right : AvailableOpenPattern profile language free (domain :: available)
@@ -3625,7 +3625,7 @@ theorem equationSetoid_lambda_congr
 
 /-- Enclose one split-fiber object in a fixed-arity multi-binder. -/
 def multiLambda
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {domain codomain : TypeExpr}
     (arity : Nat) (binders : List String) (bindersCanonical : binders = [])
     (body : AvailableOpenPattern profile language free
@@ -3647,7 +3647,7 @@ def multiLambda
 
 @[simp]
 theorem multiLambda_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {domain codomain : TypeExpr}
     (arity : Nat) (binders : List String) (bindersCanonical : binders = [])
     (body : AvailableOpenPattern profile language free
@@ -3658,7 +3658,7 @@ theorem multiLambda_pattern
 
 /-- Typed equation congruence beneath one fixed-arity multi-binder. -/
 theorem equationSetoid_multiLambda_congr
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {domain codomain : TypeExpr}
     (arity : Nat) (binders : List String) (bindersCanonical : binders = [])
     {left right : AvailableOpenPattern profile language free
@@ -3677,7 +3677,7 @@ theorem equationSetoid_multiLambda_congr
 
 /-- Supported substitution acts inside the exact split binder fiber. -/
 def substitute
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {type : TypeExpr}
     (pattern : AvailableOpenPattern profile language source available outer type)
@@ -3699,7 +3699,7 @@ def substitute
 
 @[simp]
 theorem substitute_pattern
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {type : TypeExpr}
     (pattern : AvailableOpenPattern profile language source available outer type)
@@ -3722,7 +3722,7 @@ representation discipline while reusing the same contextual generator.
 
 /-- One typed argument in the exact representation required by an authored
 constructor parameter. -/
-structure AvailableOpenArgument (profile : ReflectionProfile) (language : LanguageDef)
+structure AvailableOpenArgument (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (available outer : List TypeExpr)
     (parameter : TermParam) (expected : TypeExpr) where
   term : AvailableOpenPattern profile language free available outer expected
@@ -3735,7 +3735,7 @@ namespace AvailableOpenArgument
 Concrete binder representation is transported with the term, never
 reconstructed from its raw syntax. -/
 def reindexFiber
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {sourceAvailable targetAvailable sourceOuter targetOuter : List TypeExpr}
     {parameter : TermParam} {sourceExpected targetExpected : TypeExpr}
     (availableEquality : sourceAvailable = targetAvailable)
@@ -3752,7 +3752,7 @@ def reindexFiber
 
 @[simp]
 theorem reindexFiber_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {sourceAvailable targetAvailable sourceOuter targetOuter : List TypeExpr}
     {parameter : TermParam} {sourceExpected targetExpected : TypeExpr}
     (availableEquality : sourceAvailable = targetAvailable)
@@ -3769,7 +3769,7 @@ theorem reindexFiber_pattern
 
 @[ext]
 theorem ext
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {parameter : TermParam}
     {expected : TypeExpr}
     {left right : AvailableOpenArgument profile language free available outer parameter
@@ -3785,7 +3785,7 @@ theorem ext
           rfl
 
 def equationGenerator
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {parameter : TermParam}
     {expected : TypeExpr}
     (left right : AvailableOpenArgument profile language free available outer parameter
@@ -3793,7 +3793,7 @@ def equationGenerator
   ReflectiveEquationContextStep profile defaultBasePremises language
     left.term.pattern right.term.pattern
 
-def equationSetoid (language : LanguageDef) (free : FreeTypeContext)
+def equationSetoid (language : LanguageDef.Source) (free : FreeTypeContext)
     (available outer : List TypeExpr) (parameter : TermParam)
     (expected : TypeExpr) :
     Setoid (AvailableOpenArgument profile language free available outer parameter
@@ -3807,7 +3807,7 @@ def equationSetoid (language : LanguageDef) (free : FreeTypeContext)
 /-- Forget parameter representation while retaining the exact split typed
 equation path. -/
 theorem equationSetoid_to_available
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {parameter : TermParam}
     {expected : TypeExpr}
     {left right : AvailableOpenArgument profile language free available outer parameter
@@ -3830,7 +3830,7 @@ theorem equationSetoid_to_available
 /-- Map a representation-preserving argument path into any split-fiber
 carrier operation that preserves one authored generator. -/
 theorem equationSetoid_mapAvailable
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceAvailable sourceOuter targetAvailable targetOuter : List TypeExpr}
     {parameter : TermParam} {expected targetType : TypeExpr}
@@ -3862,7 +3862,7 @@ operation.  The caller supplies the representation evidence for every
 intermediate vertex, so abstraction parameters cannot be widened to arbitrary
 arrow-typed terms. -/
 theorem equationSetoid_of_term_map
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceAvailable sourceOuter targetAvailable targetOuter : List TypeExpr}
     {parameter : TermParam} {sourceType expected : TypeExpr}
@@ -3892,7 +3892,7 @@ theorem equationSetoid_of_term_map
 /-- Supported substitution preserves an authored parameter's concrete binder
 representation as well as its exact split typed fiber. -/
 def substitute
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {parameter : TermParam}
     {expected : TypeExpr}
@@ -3910,7 +3910,7 @@ def substitute
 
 @[simp]
 theorem substitute_pattern
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {parameter : TermParam}
     {expected : TypeExpr}
@@ -3927,7 +3927,7 @@ end AvailableOpenArgument
 
 /-- An authored constructor argument list whose typing, representation,
 object, metadata, and quote-visible scope certificates travel together. -/
-structure AvailableOpenArguments (profile : ReflectionProfile) (language : LanguageDef)
+structure AvailableOpenArguments (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (available outer : List TypeExpr)
     (parameters : List TermParam) where
   patterns : List Pattern
@@ -3945,7 +3945,7 @@ namespace AvailableOpenArguments
 /-- Package one exact authored argument spine together with its object and
 reflective-scope certificates. -/
 def ofCertificates
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {patterns : List Pattern}
     {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free (available ++ outer) patterns
@@ -3960,7 +3960,7 @@ def ofCertificates
 
 @[simp]
 theorem ofCertificates_patterns
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {patterns : List Pattern}
     {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free (available ++ outer) patterns
@@ -3975,7 +3975,7 @@ theorem ofCertificates_patterns
 
 @[ext]
 theorem ext
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {parameters : List TermParam}
     {left right : AvailableOpenArguments profile language free available outer
       parameters}
@@ -3985,7 +3985,7 @@ theorem ext
   cases patterns
   rfl
 
-def nil (language : LanguageDef) (free : FreeTypeContext)
+def nil (language : LanguageDef.Source) (free : FreeTypeContext)
     (available outer : List TypeExpr) :
     AvailableOpenArguments profile language free available outer [] where
   patterns := []
@@ -3995,13 +3995,13 @@ def nil (language : LanguageDef) (free : FreeTypeContext)
   reflectiveScope := by simp
 
 @[simp]
-theorem nil_patterns (language : LanguageDef) (free : FreeTypeContext)
+theorem nil_patterns (language : LanguageDef.Source) (free : FreeTypeContext)
     (available outer : List TypeExpr) :
     (nil (profile := profile) language free available outer).patterns = [] :=
   rfl
 
 def cons
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr}
     {parameter : TermParam} {parameters : List TermParam}
     {expected : TypeExpr}
@@ -4025,7 +4025,7 @@ def cons
 
 @[simp]
 theorem cons_patterns
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr}
     {parameter : TermParam} {parameters : List TermParam}
     {expected : TypeExpr}
@@ -4071,7 +4071,7 @@ theorem scope_append_true
 
 /-- Concatenate certified argument spines without rechecking their syntax. -/
 def append
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr}
     {leftParameters rightParameters : List TermParam}
     (left : AvailableOpenArguments profile language free available outer leftParameters)
@@ -4093,7 +4093,7 @@ def append
 
 @[simp]
 theorem append_patterns
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr}
     {leftParameters rightParameters : List TermParam}
     (left : AvailableOpenArguments profile language free available outer leftParameters)
@@ -4105,7 +4105,7 @@ theorem append_patterns
 /-- Reindex only the authored parameter-list index.  The raw argument spine
 and every certificate are unchanged. -/
 def reindexParameters
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr}
     {sourceParameters targetParameters : List TermParam}
     (equality : sourceParameters = targetParameters)
@@ -4117,7 +4117,7 @@ def reindexParameters
 
 @[simp]
 theorem reindexParameters_patterns
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr}
     {sourceParameters targetParameters : List TermParam}
     (equality : sourceParameters = targetParameters)
@@ -4132,7 +4132,7 @@ head path lives in the representation-preserving argument carrier; hence
 every hybrid list produced by a one-position proof remains a valid authored
 application. -/
 inductive EquationForall₂
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext)
     (available outer : List TypeExpr) :
     {parameters : List TermParam} →
@@ -4161,7 +4161,7 @@ The prefix accumulator makes every intermediate list differ at exactly one
 position; all dependent typing transport is confined to `append` and
 `reindexParameters`. -/
 theorem EquationForall₂.assembleWithPrefix
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {argumentFree resultFree : FreeTypeContext}
     {argumentAvailable argumentOuter resultAvailable resultOuter :
       List TypeExpr}
@@ -4242,7 +4242,7 @@ theorem EquationForall₂.assembleWithPrefix
 /-- Assemble an ordinary authored application from a spine whose visible
 binder prefix is the application's visible prefix. -/
 def applyOrdinary
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {rule : GrammarRule}
     (membership : rule ∈ language.terms)
     (notBare : ¬ UsesBareCollection rule)
@@ -4272,7 +4272,7 @@ def applyOrdinary
 
 @[simp]
 theorem applyOrdinary_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {rule : GrammarRule}
     (membership : rule ∈ language.terms)
     (notBare : ¬ UsesBareCollection rule)
@@ -4288,7 +4288,7 @@ theorem applyOrdinary_pattern
 checked at visible depth zero while the application's complete lexical
 context remains `available ++ outer`. -/
 def applyQuote
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {rule : GrammarRule}
     (membership : rule ∈ language.terms)
     (notBare : ¬ UsesBareCollection rule)
@@ -4314,7 +4314,7 @@ def applyQuote
 
 @[simp]
 theorem applyQuote_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {rule : GrammarRule}
     (membership : rule ∈ language.terms)
     (notBare : ¬ UsesBareCollection rule)
@@ -4329,7 +4329,7 @@ theorem applyQuote_pattern
 /-- Pointwise authored argument equivalence is a congruence for an ordinary
 authored constructor. -/
 theorem EquationForall₂.assembleOrdinary
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {rule : GrammarRule}
     {left right : AvailableOpenArguments profile language free available outer
       rule.params}
@@ -4352,7 +4352,7 @@ theorem EquationForall₂.assembleOrdinary
 /-- Pointwise authored argument equivalence is a congruence for a quotation
 constructor; the argument paths retain the reset visible prefix. -/
 theorem EquationForall₂.assembleQuote
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {rule : GrammarRule}
     {left right : AvailableOpenArguments profile language free [] (available ++ outer)
       rule.params}
@@ -4377,7 +4377,7 @@ theorem EquationForall₂.assembleQuote
 /-- Apply one support-safe assignment to a certified constructor spine while
 retaining its authored parameter index and quote-visible binder split. -/
 def substitute
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {parameters : List TermParam}
     (arguments : AvailableOpenArguments profile language source available outer
@@ -4401,7 +4401,7 @@ def substitute
 
 @[simp]
 theorem substitute_patterns
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {parameters : List TermParam}
     (arguments : AvailableOpenArguments profile language source available outer
@@ -4418,7 +4418,7 @@ end AvailableOpenArguments
 
 /-- A homogeneous bare-collection spine whose typing and quote-visible scope
 certificates travel with its raw elements. -/
-structure AvailableOpenElements (profile : ReflectionProfile) (language : LanguageDef)
+structure AvailableOpenElements (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (available outer : List TypeExpr)
     (elementType : TypeExpr) where
   patterns : List Pattern
@@ -4435,7 +4435,7 @@ namespace AvailableOpenElements
 
 /-- Package one homogeneous element spine at its exact split binder fiber. -/
 def ofCertificates
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {patterns : List Pattern}
     {elementType : TypeExpr}
     (typed : ElementsHaveType language free (available ++ outer) patterns
@@ -4450,7 +4450,7 @@ def ofCertificates
 
 @[simp]
 theorem ofCertificates_patterns
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {patterns : List Pattern}
     {elementType : TypeExpr}
     (typed : ElementsHaveType language free (available ++ outer) patterns
@@ -4465,7 +4465,7 @@ theorem ofCertificates_patterns
 
 @[ext]
 theorem ext
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     {left right : AvailableOpenElements profile language free available outer
       elementType}
@@ -4475,7 +4475,7 @@ theorem ext
   cases patterns
   rfl
 
-def nil (language : LanguageDef) (free : FreeTypeContext)
+def nil (language : LanguageDef.Source) (free : FreeTypeContext)
     (available outer : List TypeExpr) (elementType : TypeExpr) :
     AvailableOpenElements profile language free available outer elementType where
   patterns := []
@@ -4485,13 +4485,13 @@ def nil (language : LanguageDef) (free : FreeTypeContext)
   reflectiveScope := by simp
 
 @[simp]
-theorem nil_patterns (language : LanguageDef) (free : FreeTypeContext)
+theorem nil_patterns (language : LanguageDef.Source) (free : FreeTypeContext)
     (available outer : List TypeExpr) (elementType : TypeExpr) :
     (nil (profile := profile) language free available outer elementType).patterns = [] :=
   rfl
 
 def cons
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (head : AvailableOpenPattern profile language free available outer elementType)
     (tail : AvailableOpenElements profile language free available outer elementType) :
@@ -4510,7 +4510,7 @@ def cons
 
 @[simp]
 theorem cons_patterns
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (head : AvailableOpenPattern profile language free available outer elementType)
     (tail : AvailableOpenElements profile language free available outer elementType) :
@@ -4519,7 +4519,7 @@ theorem cons_patterns
 
 /-- Concatenate two certified homogeneous element spines. -/
 def append
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (left right : AvailableOpenElements profile language free available outer
       elementType) :
@@ -4540,7 +4540,7 @@ def append
 
 @[simp]
 theorem append_patterns
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (left right : AvailableOpenElements profile language free available outer
       elementType) :
@@ -4549,7 +4549,7 @@ theorem append_patterns
 
 @[simp]
 theorem nil_append
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (elements : AvailableOpenElements profile language free available outer
       elementType) :
@@ -4560,7 +4560,7 @@ theorem nil_append
 
 /-- Package a homogeneous element spine as the corresponding bare collection. -/
 def collection
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (collectionType : CollType)
     (elements : AvailableOpenElements profile language free available outer
@@ -4581,7 +4581,7 @@ def collection
 
 @[simp]
 theorem collection_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (collectionType : CollType)
     (elements : AvailableOpenElements profile language free available outer
@@ -4593,7 +4593,7 @@ theorem collection_pattern
 /-- Package a homogeneous spine through an authored bare-collection
 constructor while retaining the declaration identity in its typing proof. -/
 def collectionConstructor
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     {rule : GrammarRule} {parameterName : String}
     {collectionType : CollType}
@@ -4618,7 +4618,7 @@ def collectionConstructor
 
 @[simp]
 theorem collectionConstructor_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     {rule : GrammarRule} {parameterName : String}
     {collectionType : CollType}
@@ -4633,7 +4633,7 @@ theorem collectionConstructor_pattern
 
 /-- Pointwise authored equation paths through a homogeneous element spine. -/
 inductive EquationForall₂
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext)
     (available outer : List TypeExpr) (elementType : TypeExpr) :
     AvailableOpenElements profile language free available outer elementType →
@@ -4658,7 +4658,7 @@ inductive EquationForall₂
 the same bare collection.  This covers both collection values and authored
 bare-collection constructors without introducing a second equation rule. -/
 theorem EquationForall₂.assembleWithPrefix
-    {language : LanguageDef} {sourceFree targetFree : FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree targetFree : FreeTypeContext}
     {sourceAvailable sourceOuter targetAvailable targetOuter : List TypeExpr}
     {elementType targetType : TypeExpr}
     {left right : AvailableOpenElements profile language sourceFree sourceAvailable
@@ -4725,7 +4725,7 @@ theorem EquationForall₂.assembleWithPrefix
 /-- Pointwise authored element equivalence is a congruence for a bare
 collection. -/
 theorem EquationForall₂.assemble
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     {left right : AvailableOpenElements profile language free available outer
       elementType}
@@ -4743,7 +4743,7 @@ theorem EquationForall₂.assemble
 /-- Pointwise authored element equivalence is a congruence for an authored
 bare-collection constructor. -/
 theorem EquationForall₂.assembleConstructor
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     {rule : GrammarRule} {parameterName : String}
     {collectionType : CollType}
@@ -4766,7 +4766,7 @@ theorem EquationForall₂.assembleConstructor
 /-- Apply one support-safe assignment to a homogeneous collection spine while
 retaining its exact element fiber and quote-visible binder split. -/
 def substitute
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (elements : AvailableOpenElements profile language source available outer
@@ -4790,7 +4790,7 @@ def substitute
 
 @[simp]
 theorem substitute_patterns
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {available outer : List TypeExpr} {elementType : TypeExpr}
     (elements : AvailableOpenElements profile language source available outer
@@ -4808,7 +4808,7 @@ end AvailableOpenElements
 /-- Typed equation naturality under root weakening.  Unlike the raw
 ambient-renaming law, this property certifies every intermediate vertex in
 the exact arbitrary-type open fiber. -/
-def OpenPatternEquationWeakeningStable (language : LanguageDef) : Prop :=
+def OpenPatternEquationWeakeningStable (language : LanguageDef.Source) : Prop :=
   ∀ {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
     {left right : OpenPattern language free bound type},
     (openPatternEquationSetoid language free bound type).r left right →
@@ -4819,7 +4819,7 @@ def OpenPatternEquationWeakeningStable (language : LanguageDef) : Prop :=
 /-- Strong, directly checkable sufficient condition for core typed root
 weakening: each authored equation generator remains one generator after
 inserting binders at the root. -/
-def EquationContextStepRootWeakeningStable (language : LanguageDef) : Prop :=
+def EquationContextStepRootWeakeningStable (language : LanguageDef.Source) : Prop :=
   ∀ {left right : Pattern},
     EquationContextStep defaultBasePremises language left right →
       ∀ shift : Nat,
@@ -4828,7 +4828,7 @@ def EquationContextStepRootWeakeningStable (language : LanguageDef) : Prop :=
 
 /-- Reflection-aware root weakening is a distinct extension obligation. -/
 def ReflectiveEquationContextStepRootWeakeningStable
-    (profile : ReflectionProfile) (language : LanguageDef) : Prop :=
+    (profile : ReflectionProfile) (language : LanguageDef.Source) : Prop :=
   ∀ {left right : Pattern},
     ReflectiveEquationContextStep profile defaultBasePremises language left right →
       ∀ shift : Nat,
@@ -4838,7 +4838,7 @@ def ReflectiveEquationContextStepRootWeakeningStable
 /-- Generator-level root weakening maps the complete least typed equation
 setoid because every intermediate vertex is produced by `weakenRoot`. -/
 theorem EquationContextStepRootWeakeningStable.toOpenPattern
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (stable : EquationContextStepRootWeakeningStable language) :
     OpenPatternEquationWeakeningStable language := by
   intro free bound type left right equivalent inner
@@ -4853,7 +4853,7 @@ theorem EquationContextStepRootWeakeningStable.toOpenPattern
 /-- Weaken one support-indexed assignment value through an exact list of new
 inner binders and retain it in the arbitrary-type open carrier. -/
 def SupportedOpenAssignment.weakenedValue
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (assignment : SupportedOpenAssignment profile language source target support)
     {name : String} {type : TypeExpr} (lookup : source name = some type)
@@ -4880,7 +4880,7 @@ def SupportedOpenAssignment.weakenedValue
 
 @[simp]
 theorem SupportedOpenAssignment.weakenedValue_pattern
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (assignment : SupportedOpenAssignment profile language source target support)
     {name : String} {type : TypeExpr} (lookup : source name = some type)
@@ -4899,7 +4899,7 @@ by each `SupportedOpenAssignment`.  Quantifying the weakening is
 load-bearing: equivalence at the declared support alone does not justify the
 `liftBVars` performed beneath additional binders. -/
 def SupportedOpenAssignment.Equivalent
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (first second : SupportedOpenAssignment profile language source target support) :
     Prop :=
@@ -4911,7 +4911,7 @@ def SupportedOpenAssignment.Equivalent
 namespace SupportedOpenAssignment.Equivalent
 
 theorem refl
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (assignment : SupportedOpenAssignment profile language source target support) :
     assignment.Equivalent assignment := by
@@ -4920,7 +4920,7 @@ theorem refl
     (liftBVars 0 shift (assignment.assignment name))
 
 theorem symm
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {first second : SupportedOpenAssignment profile language source target support}
     (equivalent : first.Equivalent second) : second.Equivalent first := by
@@ -4928,7 +4928,7 @@ theorem symm
   exact Relation.EqvGen.symm _ _ (equivalent lookup shift)
 
 theorem trans
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {first second third : SupportedOpenAssignment profile language source target
       support}
@@ -4944,7 +4944,7 @@ end SupportedOpenAssignment.Equivalent
 pointwise `Equivalent`, this relation keeps every intermediate equation
 vertex in the exact arbitrary-type open carrier after each weakening. -/
 def SupportedOpenAssignment.FiberEquivalent
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (first second : SupportedOpenAssignment profile language source target support) :
     Prop :=
@@ -4957,7 +4957,7 @@ def SupportedOpenAssignment.FiberEquivalent
 namespace SupportedOpenAssignment.FiberEquivalent
 
 theorem refl
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (assignment : SupportedOpenAssignment profile language source target support) :
     assignment.FiberEquivalent assignment := by
@@ -4965,7 +4965,7 @@ theorem refl
   exact Relation.EqvGen.refl _
 
 theorem symm
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {first second : SupportedOpenAssignment profile language source target support}
     (equivalent : first.FiberEquivalent second) :
@@ -4975,7 +4975,7 @@ theorem symm
     target (inner ++ support name) type).iseqv.symm (equivalent lookup inner)
 
 theorem trans
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {first second third : SupportedOpenAssignment profile language source target
       support}
@@ -4990,7 +4990,7 @@ theorem trans
 /-- Fiberwise agreement implies the raw all-weakening relation used by the
 structural congruence theorem. -/
 theorem toEquivalent
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {first second : SupportedOpenAssignment profile language source target support}
     (equivalent : first.FiberEquivalent second) : first.Equivalent second := by
@@ -5038,7 +5038,7 @@ end
 
 mutual
   theorem HasType.ReflectiveSupportSafeAt.availableEquationSetoid_substitute_pointwise
-      {language : LanguageDef} (valid : language.validate = [])
+      {language : LanguageDef.Source} (valid : language.validate = [])
       (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
         language profile = [])
       {source target : FreeTypeContext} {support : ContextSupport.Support}
@@ -5388,7 +5388,7 @@ mutual
     all_goals omega
 
   theorem AvailableOpenArgument.equationSetoid_substitute_pointwise
-      {language : LanguageDef} (valid : language.validate = [])
+      {language : LanguageDef.Source} (valid : language.validate = [])
       (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
         language profile = [])
       {source target : FreeTypeContext} {support : ContextSupport.Support}
@@ -5623,7 +5623,7 @@ mutual
     all_goals omega
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.availableEquationForall₂_substitute_pointwise
-      {language : LanguageDef} (valid : language.validate = [])
+      {language : LanguageDef.Source} (valid : language.validate = [])
       (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
         language profile = [])
       {source target : FreeTypeContext} {support : ContextSupport.Support}
@@ -5748,7 +5748,7 @@ mutual
     all_goals omega
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.availableEquationForall₂_substitute_pointwise
-      {language : LanguageDef} (valid : language.validate = [])
+      {language : LanguageDef.Source} (valid : language.validate = [])
       (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
         language profile = [])
       {source target : FreeTypeContext} {support : ContextSupport.Support}
@@ -5865,7 +5865,7 @@ split-fiber object.  This wrapper keeps the caller's proof-relevant package
 as the endpoints instead of exposing the internally reconstructed
 certificate bundle used by the mutual induction. -/
 theorem AvailableOpenPattern.equationSetoid_substitute_pointwise
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language profile = [])
     {source target : FreeTypeContext} {support : ContextSupport.Support}
@@ -5902,7 +5902,7 @@ mutual
   equivalent instances of one typed structural skeleton at every reflective
   substitution depth. -/
   theorem HasType.equationEquiv_substituteAt_pointwise
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language source bound pattern type)
@@ -5987,7 +5987,7 @@ mutual
   /-- Constructor argument spines inherit the same pointwise substitution
   relation in authored parameter order. -/
   theorem ArgumentsHaveTypes.equationEquiv_substituteAt_pointwise
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -6011,7 +6011,7 @@ mutual
   /-- Collection element spines inherit the same pointwise substitution
   relation without changing their order or multiplicity. -/
   theorem ElementsHaveType.equationEquiv_substituteAt_pointwise
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
@@ -6036,7 +6036,7 @@ end
 /-- Root-level pointwise substitution congruence in the exact authored bound
 fiber. -/
 theorem HasType.equationEquiv_substitute_pointwise
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language source bound pattern type)
@@ -6054,7 +6054,7 @@ theorem HasType.equationEquiv_substitute_pointwise
 /-- Fiberwise-equivalent assignments act identically up to the sole authored
 contextual equation relation on any support-safe open object. -/
 theorem ReflectiveWellSorted.OpenPattern.equationEquiv_substituteReflectiveSupported_pointwise
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (pattern : ReflectiveWellSorted.OpenPattern profile language source bound type)
@@ -6073,7 +6073,7 @@ theorem ReflectiveWellSorted.OpenPattern.equationEquiv_substituteReflectiveSuppo
 namespace SupportSafeOpenPattern
 
 private theorem equationContextStep_substitute_of_eq
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (stable : SupportedEquationSubstitutionStable (profile := profile) language)
@@ -6109,7 +6109,7 @@ private theorem equationContextStep_substitute_of_eq
 exactly the ordinary and reflective constructors of one authored contextual
 equation generator. -/
 theorem equationGenerator_substitute
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (stable : SupportedEquationSubstitutionStable (profile := profile) language)
@@ -6124,7 +6124,7 @@ theorem equationGenerator_substitute
 /-- Supported substitution maps the full least support-safe equation closure
 into the sole authored raw contextual equation relation. -/
 theorem equationSetoid_substitute
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (stable : SupportedEquationSubstitutionStable (profile := profile) language)
@@ -6148,7 +6148,7 @@ theorem equationSetoid_substitute
 representative and the finite boundary assignment independently, then compose
 the two proved congruences. -/
 theorem equationSetoid_substitute_bivariant
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (stable : SupportedEquationSubstitutionStable (profile := profile) language)

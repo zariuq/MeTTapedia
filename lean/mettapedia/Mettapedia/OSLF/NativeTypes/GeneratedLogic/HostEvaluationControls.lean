@@ -60,7 +60,7 @@ def plusRule : GrammarRule :=
     syntaxPattern := [], evalPolicy? := some .fold }
 
 /-- **Numerals with a host-evaluated addition.** -/
-def numerals : LanguageDef :=
+def numerals : LanguageDef.Source :=
   { name := "Numerals", types := ["Nat"], terms := [zeroRule, succRule, plusRule], equations := [], rewrites := [] }
 
 def zero : Pattern := .apply "Z" []

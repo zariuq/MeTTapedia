@@ -78,12 +78,12 @@ def strategy (o : Fields) (d : Demand) : String :=
 open scoped LanguageDef.ModuleSource.ComputedViews
 open Control.AuthoredEvaluation (Spec Machine RuleScanClass deriveModule)
 
-def readings (src : Module) : Option (LanguageDef × List LogicRelationDecl) :=
+def readings (src : Module) : Option (LanguageDef.Source × List LogicRelationDecl) :=
   (ModuleProgram.read [] src).toOption.map (fun entry => (entry.language,entry.signatures))
 
 /-- The reader proposes plain source data. The equality below certifies
 both the language and its relation signature before any use. -/
-def guest : Fields → LanguageDef
+def guest : Fields → LanguageDef.Source
   | .testFirst => module_language_view% ((readings (source .testFirst)).map Prod.fst)
   | .resultFirst => module_language_view% ((readings (source .resultFirst)).map Prod.fst)
 
@@ -95,7 +95,7 @@ theorem readings_staged (src : Module) :
   rw [← ModuleProgram.read_total]
   cases ModuleProgram.read [] src <;> rfl
 
-private def guestRows : Fields → LanguageDef
+private def guestRows : Fields → LanguageDef.Source
   | .testFirst => module_language_view% ((withEntry [] (source .testFirst) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
   | .resultFirst => module_language_view% ((withEntry [] (source .resultFirst) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
 
@@ -133,7 +133,7 @@ theorem admitted (o : Fields) (d : Demand) : RuleScanClass (guest o) (declaratio
 
 def machine (o : Fields) (d : Demand) : Machine := ⟨guest o,declaration o d,admitted o d⟩
 
-theorem read_exists {src : Module} {l : LanguageDef} {sigs : List LogicRelationDecl}
+theorem read_exists {src : Module} {l : LanguageDef.Source} {sigs : List LogicRelationDecl}
     (h : readings src = some (l,sigs)) :
     ∃ e, ModuleProgram.read [] src = .ok e ∧ e.language = l ∧ e.signatures = sigs := by
   unfold readings at h

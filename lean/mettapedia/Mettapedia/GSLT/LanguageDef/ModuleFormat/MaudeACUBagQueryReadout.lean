@@ -41,7 +41,7 @@ theorem parts_partition (parts : List Maude.Term) (name : String)
   simpa only [variable_parts, names, List.map_cons, List.map_nil] using partition
 
 theorem prepare_fields {theory : Maude.Theory} (operation : Maude.ACUOperation theory [])
-    (base : LanguageDef) (target : Maude.Term) {prepared : Prepared}
+    (base : LanguageDef.Source) (target : Maude.Term) {prepared : Prepared}
     (accepted : prepare operation base target = .ok prepared) :
     prepared.heads = (operation.flatten target).filter isHead ∧
       (operation.flatten target).filterMap componentName? = [prepared.variableName] ∧
@@ -135,7 +135,7 @@ theorem residual_authorizes_target {theory : Maude.Theory} (operation : Maude.AC
   exact operation.equivalent_of_flatten_perm checked sourceTyped instanceTyped (sourcePartition.trans instanceParts.symm)
 
 theorem query_match_equivalent {theory : Maude.Theory} (operation : Maude.ACUOperation theory [])
-    (checked : theory.signature.check = true) (base : LanguageDef) (target : Maude.Term)
+    (checked : theory.signature.check = true) (base : LanguageDef.Source) (target : Maude.Term)
     {prepared : Prepared} (accepted : prepare operation base target = .ok prepared)
     {rule : RewriteRule} (member : rule ∈ prepared.language.rewrites)
     {source : Maude.Term} (sourceTyped : Maude.HasSort theory.signature [] source operation.declaration.result)

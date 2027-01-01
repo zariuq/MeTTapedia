@@ -24,13 +24,13 @@ def bc : RuleSchema := ⟨⟨"bc"⟩, [], [b], c, []⟩
 def combine : RuleSchema := ⟨⟨"combine"⟩, [], [a, b], c, []⟩
 
 def presentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "open-rule-programs")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "open-rule-programs")
     { judgments := [⟨"A", 0⟩, ⟨"B", 0⟩, ⟨"C", 0⟩]
       rules := [ab, bc, combine] }
 
-private theorem empty_valid (name : String) : (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+private theorem empty_valid (name : String) : (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem presentation_valid : presentation.isValid = true := by
   simp [presentation, CalculusLanguageDef.extend, CalculusLanguageDef.isValid,

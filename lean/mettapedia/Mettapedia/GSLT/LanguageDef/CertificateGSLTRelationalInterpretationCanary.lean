@@ -42,19 +42,19 @@ def targetRule : RuleSchema :=
     conclusion := judgmentB }
 
 def sourcePresentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "relational-interpretation-source")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "relational-interpretation-source")
     { judgments := [{ head := "rel-canary-A", arity := 0 }]
       rules := [sourceRule] }
 
 def targetPresentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "relational-interpretation-target")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "relational-interpretation-target")
     { judgments := [{ head := "rel-canary-B", arity := 0 }]
       rules := [targetRule] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem sourcePresentation_valid :
     sourcePresentation.isValid = true := by

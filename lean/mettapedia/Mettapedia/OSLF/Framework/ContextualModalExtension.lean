@@ -105,7 +105,7 @@ theorem compiledCarrierName_mem_typeNames
     (required : object ∈
       SelectedNativeTypeFoundation.requiredCarrierRoots typing) :
     compiledCarrierName demand object ∈
-      (SelectedNativeTypeFoundation.definition demand).toLanguageDef.typeNames := by
+      (SelectedNativeTypeFoundation.definition demand).toSource.typeNames := by
   have retained := demand.requiredCarrier_mem_objects typingMembership required
   rw [compiledCarrierName_of_mem demand retained,
     SelectedNativeTypeFoundation.definition_typeNames]
@@ -258,7 +258,7 @@ theorem modalRuleAt_category_mem_typeNames
     (demand : SelectedNativeTypeFoundation.Demand source)
     (slot : Fin demand.typings.length) :
     (modalRuleAt demand slot).category ∈
-      (SelectedNativeTypeFoundation.definition demand).toLanguageDef.typeNames := by
+      (SelectedNativeTypeFoundation.definition demand).toSource.typeNames := by
   apply compiledCarrierName_mem_typeNames demand (typingAt_mem demand slot)
   simp [SelectedNativeTypeFoundation.requiredCarrierRoots]
 
@@ -274,7 +274,7 @@ theorem modalRuleAt_parameter_baseName_mem_typeNames
     (typeNameMembership :
       typeName ∈ (TermParam.typeExpr parameter).baseNames) :
     typeName ∈
-      (SelectedNativeTypeFoundation.definition demand).toLanguageDef.typeNames := by
+      (SelectedNativeTypeFoundation.definition demand).toSource.typeNames := by
   obtain ⟨object, objectMembership, typeNameEquality⟩ :=
     ContextualModalSignature.parameter_baseName_origin
       (compiledCarrierName demand)
@@ -294,16 +294,16 @@ theorem modalRuleAt_validateTerm
     {source : ValidatedLanguageDef}
     (demand : SelectedNativeTypeFoundation.Demand source)
     (slot : Fin demand.typings.length) :
-    LanguageDef.validateTerm
-      (SelectedNativeTypeFoundation.definition demand).toLanguageDef
+    LanguageDef.Source.validateTerm
+      (SelectedNativeTypeFoundation.definition demand).toSource
       (modalRuleAt demand slot) = [] := by
-  simp only [LanguageDef.validateTerm,
+  simp only [LanguageDef.Source.validateTerm,
     modalRuleAt_category_mem_typeNames, ite_eq_left, List.nil_append,
     List.append_eq_nil_iff]
   constructor
   · apply List.flatMap_eq_nil_iff.mpr
     intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro typeName typeNameMembership
     exact modalRuleAt_parameter_baseName_mem_typeNames demand slot
       parameterMembership typeNameMembership
@@ -351,9 +351,9 @@ theorem language_termLabels_nodup
 there is no intermediate public pair or unchecked merged representation. -/
 theorem language_validate {source : ValidatedLanguageDef}
     (demand : SelectedNativeTypeFoundation.Demand source) :
-    (language demand).toLanguageDef.validate = [] := by
+    (language demand).toSource.validate = [] := by
   change ((ConstructorTermExtension.ofList (modalTerms demand)).apply
-    (SelectedNativeTypeFoundation.definition demand)).toLanguageDef.validate = []
+    (SelectedNativeTypeFoundation.definition demand)).toSource.validate = []
   apply ConstructorTermExtension.apply_language_validate
   · exact SelectedNativeTypeFoundation.definition_language_validate demand
   · rfl

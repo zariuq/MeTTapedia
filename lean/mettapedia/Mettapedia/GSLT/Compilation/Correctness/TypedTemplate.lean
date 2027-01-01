@@ -27,7 +27,7 @@ open Mettapedia.GSLT.LanguageDef WellSorted TypedSlots
 open CollectionRun (Run raw pack)
 open ScopedPatterns
 
-variable {α : Type} {l : LanguageDef} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
+variable {α : Type} {l : LanguageDef.Source} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
     {path : List ℕ} {s t : TypeExpr} {p q : Pattern} {i : ℕ} {xs : List Pattern}
     {k : CollType} {tail : Option String} {ps : List TermParam}
     {write : Writer α} {mark : Annotate α}
@@ -41,7 +41,7 @@ variable {ι : Type} {family : ι → Reader}
 
 /-- Reading a slot in the template. The ambient variables are outside
 the binders at the occurrence. -/
-def Supplies (l : LanguageDef) (f : FreeTypeContext) (A : List TypeExpr)
+def Supplies (l : LanguageDef.Source) (f : FreeTypeContext) (A : List TypeExpr)
     (family : ι → Reader) : Test :=
   fun name pos locals sort kind =>
     match kind with

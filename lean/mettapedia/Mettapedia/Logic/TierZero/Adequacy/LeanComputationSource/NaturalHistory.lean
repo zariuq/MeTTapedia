@@ -143,7 +143,7 @@ def proposal : MixedFamily.Input M [] .empty largeNat where
     change ci.name ∈ [natName,natZeroName,natSuccName,Lean4Lean.recName natName] at name
     simp only [List.mem_cons,List.mem_nil_iff,or_false] at name
     rcases name with eq | eq | eq | eq <;> rw [eq,Spec.Check.isQuotFamily_eq] <;> decide +kernel
-  layout := .ordinary (by decide +kernel) (by decide +kernel)
+  layout := .ordinary (by decide +kernel) (by decide +kernel) (by decide +kernel)
   questions := questions
   external := FamilyControls.nat_names
   levels := rfl

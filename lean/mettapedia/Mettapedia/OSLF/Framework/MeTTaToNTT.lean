@@ -30,9 +30,9 @@ open Mettapedia.PLN.WorldModel
 open Mettapedia.CategoryTheory.PLNInstance
 open Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
 
-abbrev mettaFullLegacy : LanguageDef := Mettapedia.OSLF.Framework.MeTTaFullInstance.mettaFullLegacy
+abbrev mettaFullLegacy : LanguageDef.Source := Mettapedia.OSLF.Framework.MeTTaFullInstance.mettaFullLegacy
 /-- Compatibility alias retained for downstream imports during migration. -/
-abbrev mettaFull : LanguageDef := mettaFullLegacy
+abbrev mettaFull : LanguageDef.Source := mettaFullLegacy
 
 /-! ## 1. BinaryEvidence -> StagedReflectivePresentation -/
 

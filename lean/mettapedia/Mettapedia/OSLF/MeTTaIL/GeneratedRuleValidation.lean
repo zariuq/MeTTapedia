@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
 # Validating rules generated from data
 
 A rewrite or equation written out literally is validated by evaluating
-`LanguageDef.validate`.  A rule generated from a table entry mentions
+`LanguageDef.Source.validate`.  A rule generated from a table entry mentions
 numerals of unknown size, so its validation has to be argued instead.  The
 constructor check is the only component that inspects every node of a
 pattern; this module restates it as a condition on the pattern's list of
@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
 /-- A constructor reference is declared exactly once with the referenced
 arity. -/
@@ -64,7 +64,7 @@ theorem validatePatternConstructors_eq_nil_iff
 its two sides mention only declared constructors at their declared arities,
 and the scope and naming checks on its two sides pass. -/
 theorem validateRewrite_eq_nil_of_premiseFree
-    (lang : LanguageDef) (rewrite : RewriteRule)
+    (lang : LanguageDef.Source) (rewrite : RewriteRule)
     (premiseFree : rewrite.premises = [])
     (types : ∀ entry ∈ rewrite.typeContext, ∀ typeName ∈ entry.2.baseNames,
       typeName ∈ lang.typeNames)
@@ -89,7 +89,7 @@ theorem validateRewrite_eq_nil_of_premiseFree
 /-- A rewrite whose only hypothesis is a reduction between two metavariables
 validates under the same conditions on its two sides. -/
 theorem validateRewrite_eq_nil_of_variableCongruence
-    (lang : LanguageDef) (rewrite : RewriteRule) (source target : String)
+    (lang : LanguageDef.Source) (rewrite : RewriteRule) (source target : String)
     (premises : rewrite.premises = [.congruence (.fvar source) (.fvar target)])
     (types : ∀ entry ∈ rewrite.typeContext, ∀ typeName ∈ entry.2.baseNames,
       typeName ∈ lang.typeNames)
@@ -120,7 +120,7 @@ theorem validateRewrite_eq_nil_of_variableCongruence
 
 /-- The same criterion for a premise-free equation. -/
 theorem validateEquation_eq_nil_of_premiseFree
-    (lang : LanguageDef) (equation : Equation)
+    (lang : LanguageDef.Source) (equation : Equation)
     (premiseFree : equation.premises = [])
     (types : ∀ entry ∈ equation.typeContext, ∀ typeName ∈ entry.2.baseNames,
       typeName ∈ lang.typeNames)
@@ -144,7 +144,7 @@ theorem validateEquation_eq_nil_of_premiseFree
 
 /-- Validation of a rewrite reads only the sorts and constructors of the
 language.  Two languages with the same signature validate the same rules. -/
-theorem validateRewrite_congr_signature {first second : LanguageDef}
+theorem validateRewrite_congr_signature {first second : LanguageDef.Source}
     (types : first.types = second.types) (terms : first.terms = second.terms)
     (rewrite : RewriteRule) :
     validateRewrite first rewrite = validateRewrite second rewrite := by
@@ -153,14 +153,14 @@ theorem validateRewrite_congr_signature {first second : LanguageDef}
 
 /-- Validation of an equation reads only the sorts and constructors of the
 language. -/
-theorem validateEquation_congr_signature {first second : LanguageDef}
+theorem validateEquation_congr_signature {first second : LanguageDef.Source}
     (types : first.types = second.types) (terms : first.terms = second.terms)
     (equation : Equation) :
     validateEquation first equation = validateEquation second equation := by
   unfold validateEquation typeNames
   rw [types, terms]
 
-end LanguageDef
+end LanguageDef.Source
 
 /-- Evaluate the scope and naming checks of a rule written out literally,
 after unfolding the listed definitions.  The lemma set is fixed for every
@@ -169,11 +169,11 @@ macro "rule_patterns" "[" definitions:Lean.Parser.Tactic.simpLemma,* "]" : tacti
   `(tactic|
     (intro context
      set_option linter.unusedSimpArgs false in
-     simp [$definitions,*, LanguageDef.validateRulePatterns, Pattern.isWellScoped,
-       Pattern.isWellScopedAt, Pattern.isWellScopedListAt, LanguageDef.patternFvarNames,
-       Pattern.freeFvarNames, LanguageDef.patternBinderNames,
-       LanguageDef.premiseLocallyScoped, LanguageDef.premiseFvarNames,
-       LanguageDef.premisePatterns, LanguageDef.premiseForAllParams,
-       LanguageDef.premiseProducedFvarNames]))
+     simp [$definitions,*, LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped,
+       Pattern.isWellScopedAt, Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames,
+       Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames,
+       LanguageDef.Source.premiseLocallyScoped, LanguageDef.Source.premiseFvarNames,
+       LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseForAllParams,
+       LanguageDef.Source.premiseProducedFvarNames]))
 
 end Mettapedia.OSLF.MeTTaIL.Syntax

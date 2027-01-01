@@ -38,7 +38,7 @@ open Mettapedia.OSLF.Binding.ResultSortedScopedPremises
 occurrence. Its endpoint judgment is the sole canonically sorted child,
 and the child keeps the premise-local binder context and result sort. -/
 theorem RunSkeleton.relationQuery_then_scopedStep_selected_child
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {relation : String} {arguments : List Pattern}
     {step : ScopedStepPremise} {initial final : Assignment}
@@ -96,7 +96,7 @@ theorem RunSkeleton.relationQuery_then_scopedStep_selected_child
 result-sorted child. Its raw rule shape retains the authored rule index and
 the exact oracle-selected recursive occurrence. -/
 theorem RuleConstructorFrame.relationQuery_then_scopedStep_selected_child
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {source : Pattern} {firing : RuleFiring RuleHistory}
     {index fuel : Nat} {relation : String} {arguments : List Pattern}
     {step : ScopedStepPremise}

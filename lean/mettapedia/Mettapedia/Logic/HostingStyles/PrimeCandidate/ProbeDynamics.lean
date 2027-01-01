@@ -65,7 +65,7 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
 /-- **A step fires a rule at the root**: the source matches the left side of
 the rule, its premises hold, and the target is its right side under the
 final bindings. -/
-theorem exists_rule_of_step {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem exists_rule_of_step {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {source target : Pattern} (step : Step base lang source target) :
     ∃ rule ∈ lang.rewrites, ∃ (fuel : Nat) (initial final : Bindings),
       initial ∈ matchPattern rule.left source ∧
@@ -292,7 +292,7 @@ theorem language_request_params :
   decide
 
 /-- A typed application of a declared constructor has typed arguments. -/
-theorem hasType_apply_inv {lang : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem hasType_apply_inv {lang : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {label : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType lang free bound (.apply label arguments) type) :
     ∃ rule ∈ lang.terms, rule.label = label ∧
@@ -416,7 +416,7 @@ theorem reflectedDemand_step (base : BasePremiseEvaluator) (space subject : Patt
 
 /-- **The quotation of a dropping is equal to what was dropped**, in every
 context, in a language with that equation. -/
-theorem quoteDrop_contextStep (base : BasePremiseEvaluator) {lang : LanguageDef}
+theorem quoteDrop_contextStep (base : BasePremiseEvaluator) {lang : LanguageDef.Source}
     (authored : quoteDropEquation ∈ lang.equations) (context : OneHoleContext)
     (name : Pattern) :
     EquationContextStep base lang (context.fill (quoted (dropped name))) (context.fill name) := by

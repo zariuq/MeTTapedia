@@ -93,7 +93,7 @@ mutual
   /-- **The produced side of a rule typed against its declaration**, at the child address `path` and the binders
   `bound` above it: a metavariable at its declared sort, its occurrence supplying typed arguments; every other former
   as the schema typing reads it. An explicit substitution is not a former of a declared produced side. -/
-  inductive DeclaredHasType (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+  inductive DeclaredHasType (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
       List Nat → List TypeExpr → Pattern → TypeExpr → Prop where
     | bvar {path : List Nat} {bound : List TypeExpr} {index : Nat} {type : TypeExpr} :
         bound[index]? = some type →
@@ -138,7 +138,7 @@ mutual
           (.base grammarRule.category)
 
   /-- Ordered constructor arguments, the `index`-th at child address `index`. -/
-  inductive DeclaredArgumentsHaveTypes (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+  inductive DeclaredArgumentsHaveTypes (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
       List Nat → List TypeExpr → Nat → List Pattern → List TermParam → Prop where
     | nil {path : List Nat} {bound : List TypeExpr} {index : Nat} :
         DeclaredArgumentsHaveTypes language rule spec path bound index [] []
@@ -152,7 +152,7 @@ mutual
           (parameter :: parameters)
 
   /-- Collection elements at one element type, the `index`-th at child address `index`. -/
-  inductive DeclaredElementsHaveType (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+  inductive DeclaredElementsHaveType (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
       List Nat → List TypeExpr → Nat → List Pattern → TypeExpr → Prop where
     | nil {path : List Nat} {bound : List TypeExpr} {index : Nat} {elementType : TypeExpr} :
         DeclaredElementsHaveType language rule spec path bound index [] elementType
@@ -181,7 +181,7 @@ the matched side captures every metavariable exactly in its scope; every metavar
 binding occurrence on the matched side, typed against the declaration, and every occurrence there supplies, for each
 dependency, a bound variable of the dependency's sort among the binders of its scope; the produced side is typed
 against the declaration, at canonical binder metadata, as object terms are. -/
-structure DeclaredTyping (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+structure DeclaredTyping (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (scope : BinderScope) (type : TypeExpr) : Prop where
   left : ScopedHasType language (captureContext scope (instanceContext rule)) [] rule.left type
   right : DeclaredHasType language rule spec [] [] rule.right type
@@ -306,7 +306,7 @@ end
 
 section Reduct
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec} {scope : BinderScope}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec} {scope : BinderScope}
   {free : FreeTypeContext} {bound : List TypeExpr} {bindings : Bindings}
 
 /-- The value bindings give a name is its lookup. -/
@@ -340,7 +340,7 @@ theorem representation_of_instantiate {parameter : TermParam} {schema result : P
 
 /-- **What the reduct reads of each metavariable**: its value an object term of its sort in its scope, its binding
 occurrence typed against the declaration, captured in the sites as on the matched side. -/
-structure ValuesRead (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) (scope : BinderScope)
+structure ValuesRead (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) (scope : BinderScope)
     (free : FreeTypeContext) (bound : List TypeExpr) (sites : Pattern) (bindings : Bindings) : Prop where
   sorted : ∀ name sort, (name, sort) ∈ instanceContext rule →
     OpenPatternWellSorted language free (scope name ++ bound) sort (applyBindings bindings (.fvar name))

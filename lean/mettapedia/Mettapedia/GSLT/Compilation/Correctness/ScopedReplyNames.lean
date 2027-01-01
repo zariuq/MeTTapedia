@@ -36,7 +36,7 @@ def lookup (env : RelationEnv) (rows : List Use) : RelationEnv where
   tuples n xs := env.tuples n xs ++ rows.filterMap fun row =>
     if row.relation = n ∧ tuple row.request = tuple xs then some row.result else none
 
-variable {env : RelationEnv} {l : LanguageDef} {s t : Pattern} {w : Witness}
+variable {env : RelationEnv} {l : LanguageDef.Source} {s t : Pattern} {w : Witness}
   {allow : Use → Prop} {T : Setoid Pattern}
 
 theorem lookup_iff (rows : List Use) (u : Use) :
@@ -76,7 +76,7 @@ theorem supported_at_names (stable : Stable allow) :
     exact stable same (permits x h)
 
 theorem lift_named (ok : Independent env) (stable : Stable allow)
-    {k : LanguageDef} (rules : l.rewrites.map rule = k.rewrites.map rule)
+    {k : LanguageDef.Source} (rules : l.rewrites.map rule = k.rewrites.map rule)
     {u : Pattern} (same : s.AlphaEquiv u) (seen : Supplied env allow l ⊥ s w t) :
     ∃ d z, Supplied env allow k ⊥ u d z ∧ witness w = witness d ∧ t.AlphaEquiv z := by
   obtain ⟨rows,permits,step⟩ := (supported_at_names stable).mp seen
@@ -89,7 +89,7 @@ theorem lift_named (ok : Independent env) (stable : Stable allow)
 /-- Equality of the entire set of displayed proof trees and results
 modulo α, even if different finite supports are needed at each spelling. -/
 theorem named_observations (ok : Independent env) (stable : Stable allow)
-    {k : LanguageDef} (rules : l.rewrites.map rule = k.rewrites.map rule)
+    {k : LanguageDef.Source} (rules : l.rewrites.map rule = k.rewrites.map rule)
     {u : Pattern} (same : s.AlphaEquiv u) :
     observations (Supplied env allow l ⊥ s) = observations (Supplied env allow k ⊥ u) := by
   ext pair

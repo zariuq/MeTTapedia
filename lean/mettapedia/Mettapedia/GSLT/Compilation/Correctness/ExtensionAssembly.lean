@@ -486,7 +486,7 @@ concatenation has the original underlying language, and the same raw
 receipt works in both directions. -/
 theorem assemble (L : ValidatedLanguageDef)
     (read : ds.mapM (admit? L.language) = some cs) (pairs : cs.Pairwise Separate) :
-    ∃ F, admit? L.language ds.flatten = some F ∧ F.val.toLanguageDef = L.language ∧
+    ∃ F, admit? L.language ds.flatten = some F ∧ F.val.toSource = L.language ∧
       read? L.language ds.flatten = some (compile F) ∧ F.val.toCalculus = joined cs ∧
       (∀ x p, checkRaw F x p = true ↔ ∃ c ∈ cs, checkRaw c x p = true) ∧
       (∀ x, Answer (compile F) x ↔ ∃ c ∈ cs, Answer (compile c) x) := by

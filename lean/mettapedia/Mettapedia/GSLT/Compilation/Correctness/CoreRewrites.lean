@@ -40,7 +40,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.CoreRewrites
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax (signatureOf)
 open Mettapedia.GSLT.Compilation.ScopedStepInference (Authored Claims stepArity)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Frames (Frame)
@@ -477,7 +477,7 @@ theorem instantiate_extendAmbientJudgment_claim {S : Signature} {V : Type} {Γ :
   rw [← instantiate_extendAmbient, ← instantiate_extendAmbient]
   rfl
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr} {V : Type}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr} {V : Type}
 
 /-- **The conclusion of a rule read at an ambient context**, at lifted bodies: the claim, at that context,
 between the contextual instances of the rule's two sides. -/
@@ -750,13 +750,13 @@ theorem liftBodies_surjective {M : List (MetaArity S)}
 end ClosedInstances
 
 /-- A rewrite rule of the core that reads at a result type. -/
-abbrev ReadRule (language : LanguageDef) : Type :=
+abbrev ReadRule (language : LanguageDef.Source) : Type :=
   {rule : Fin language.rewrites.length × TypeExpr // (Authored.read language rule.1 rule.2).isSome}
 
 /-- **The core's rewrite rules as a presentation**: one site per rule and result type that reads and per ambient
 object context, holding the rule's scoped-step inference read at that context. A premise under binders is a
 judgment at the binders followed by the ambient context, derived by the rules read there. -/
-def presentation (language : LanguageDef) : Presentation (stepArity (S := signatureOf language)) where
+def presentation (language : LanguageDef.Source) : Presentation (stepArity (S := signatureOf language)) where
   Site := ReadRule language × Ctx (signatureOf language)
   rule site := ((Authored.read language site.1.1.1 site.1.1.2).get site.1.2).inferenceAt site.2
 
@@ -771,7 +771,7 @@ open Mettapedia.GSLT.Compilation.ScopedStepInference (ruleFrame extendAmbientJud
 open Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms (Bodies)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration (metaArities)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- **A claim is concluded only by rules read at its context**, at contextual bodies there: it is the instance of
 such a rule's extended conclusion, and the instances of its extended premises hold. -/
@@ -854,7 +854,7 @@ theorem holds_closed_induction
 
 end Derivations
 
-variable (language : LanguageDef) {B : Frame (signatureOf language)}
+variable (language : LanguageDef.Source) {B : Frame (signatureOf language)}
 
 /-- Claims are their own requests; the answer is that they hold. -/
 def label (claim : Claims (signatureOf language) B) (_ : Unit) : Claims (signatureOf language) B := claim

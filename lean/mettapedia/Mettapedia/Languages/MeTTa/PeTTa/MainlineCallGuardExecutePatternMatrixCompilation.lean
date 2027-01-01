@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
 /-!
 # Source-derived decision program for the completed-call executor
 
-The hot executor `LanguageDef` is compiled by the generic ordered
+The hot executor `LanguageDef.Source` is compiled by the generic ordered
 pattern-matrix compiler.  The residual decision program carries exact source
 rewrite indices and performs only constructor dispatch; the canonical MeTTaIL
 matcher, premise evaluator, and right-hand-side instantiator remain the rule
@@ -41,7 +41,7 @@ export Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation.Matrix
 end SourceCompiler
 
 /-- The independently authored and validated executor language. -/
-abbrev sourceLanguage : LanguageDef := validated.language
+abbrev sourceLanguage : LanguageDef.Source := validated.language
 
 /-- Exact source occurrence indices carried by the residual program. -/
 abbrev SourceOccurrence := SourceCompiler.RuleOccurrence sourceLanguage
@@ -96,7 +96,7 @@ theorem mem_compiledReducts_iff_stepAt (recursiveFuel : Nat) (source target : Pa
   exact mem_rewriteAt_iff_stepAt
 
 /-- Reverse adequacy: the residual program cannot invent an executor
-transition absent from the `LanguageDef`. -/
+transition absent from the `LanguageDef.Source`. -/
 theorem compiledReducts_no_invention (recursiveFuel : Nat) {source target : Pattern}
     (member : target ∈ compiledReducts recursiveFuel source) :
     TypeSynthesis.langReducesUsing relationEnv sourceLanguage source target := by

@@ -9,7 +9,7 @@ public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 
 The Formal Ethics communication episode — a message prepared, communicated, and
 completed, with the communicator's belief and the message's truth fixed
-throughout — authored as a `LanguageDef`.  Its GSLT is the one the OSLF
+throughout — authored as a `LanguageDef.Source`.  Its GSLT is the one the OSLF
 construction generates from the definition (`communicationTheory`); the
 observers, bisimulations and concepts of the communication specimen are stated
 over that generated theory.
@@ -66,8 +66,8 @@ def communicationRewrites : List RewriteRule := [
   ]
 
 /-- The communication episode, authored. -/
-def communicationLanguage : LanguageDef :=
-  LanguageDef.ofCore "Communication" ["Phase", "Truth", "Episode"] communicationTerms []
+def communicationLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Communication" ["Phase", "Truth", "Episode"] communicationTerms []
     communicationRewrites
 
 theorem communicationLanguage_rewrites :

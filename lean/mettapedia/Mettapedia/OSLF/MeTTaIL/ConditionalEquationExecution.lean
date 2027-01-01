@@ -36,7 +36,7 @@ open Match
 
 /-- A retained contextual value has its declared sort in its full dependency
 and ambient context. Rule metavariable sorts and object free names are separate. -/
-def AssignmentTyped (language : LanguageDef) (free : FreeTypeContext)
+def AssignmentTyped (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
     (assignment : Assignment) : Prop :=
   ∀ name value, (name, value) ∈ assignment →
@@ -48,7 +48,7 @@ def AssignmentTyped (language : LanguageDef) (free : FreeTypeContext)
 
 /-- Executable checking of the exact stored contextual values, including
 values unused by the next query. -/
-def checkAssignment (language : LanguageDef) (free : FreeTypeContext)
+def checkAssignment (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
     (assignment : Assignment) : Bool :=
   assignment.all fun (name, value) =>
@@ -59,7 +59,7 @@ def checkAssignment (language : LanguageDef) (free : FreeTypeContext)
           checkHasType language free (dependencies ++ bound) value.body expected
     | _, _ => false
 
-theorem checkAssignment_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem checkAssignment_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec}
     {assignment : Assignment}
     (checked : checkAssignment language free bound rule spec assignment = true) :
@@ -87,7 +87,7 @@ open collection tails. -/
 def AssignmentObjects (assignment : Assignment) : Prop :=
   ∀ name value, (name, value) ∈ assignment → isObjectPattern value.body = true
 
-theorem checkAssignment_objects {language : LanguageDef} {free : FreeTypeContext}
+theorem checkAssignment_objects {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec}
     {assignment : Assignment}
     (checked : checkAssignment language free bound rule spec assignment = true) :
@@ -99,7 +99,7 @@ theorem checkAssignment_objects {language : LanguageDef} {free : FreeTypeContext
     simp [dependencies, expected, Bool.and_eq_true] at entry
   exact entry.1.2
 
-theorem checkAssignment_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem checkAssignment_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec}
     {assignment : Assignment}
     (typed : AssignmentTyped language free bound rule spec assignment)
@@ -150,7 +150,7 @@ theorem instantiate_root_readout (value : ContextualValue) (ambient : Nat)
 
 /-- Every actually queried captured input has its authored result sort and
 ordinary scope after focused projection, including an ambient binder. -/
-theorem projected_input_typed (language : LanguageDef) (free : FreeTypeContext)
+theorem projected_input_typed (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
     (assignment : Assignment) (name : String) (value : ContextualValue)
     (result : Pattern)
@@ -171,7 +171,7 @@ theorem projected_input_typed (language : LanguageDef) (free : FreeTypeContext)
 
 /-- Focused projection checks only requested input names, but every retained
 root binding keeps its declared sort and the caller's complete binder context. -/
-theorem projectNames?_typed (language : LanguageDef) (free : FreeTypeContext)
+theorem projectNames?_typed (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
     (assignment : Assignment) (names : List String) (root : Bindings)
     (typed : AssignmentTyped language free bound rule spec assignment)
@@ -211,7 +211,7 @@ theorem projectNames?_typed (language : LanguageDef) (free : FreeTypeContext)
 
 /-- Independent query satisfaction selects an actual row, its matcher
 extension, and the retained contextual reconciliation. -/
-inductive QuerySatisfied (relEnv : RelationEnv) (language : LanguageDef)
+inductive QuerySatisfied (relEnv : RelationEnv) (language : LanguageDef.Source)
     (spec : RuleBindingSpec) (ambient : Nat) (relation : String)
     (arguments : List Pattern) (initial : Assignment) (final : Assignment) : Prop where
   | row (root : Bindings) (tuple : List Pattern) (extension result : Bindings)
@@ -225,7 +225,7 @@ inductive QuerySatisfied (relEnv : RelationEnv) (language : LanguageDef)
       (reconciled : extendRoot? spec ambient initial result = some final) :
       QuerySatisfied relEnv language spec ambient relation arguments initial final
 
-theorem relationQueryStep_readout (relEnv : RelationEnv) (language : LanguageDef)
+theorem relationQueryStep_readout (relEnv : RelationEnv) (language : LanguageDef.Source)
     (root result : Bindings) (relation : String) (arguments : List Pattern)
     (member : result ∈ relationQueryStep relEnv language root relation arguments) :
     ∃ tuple extension,
@@ -237,7 +237,7 @@ theorem relationQueryStep_readout (relEnv : RelationEnv) (language : LanguageDef
   obtain ⟨tuple, provided, extension, matched, merged⟩ := member
   exact ⟨tuple, extension, provided, matched, merged⟩
 
-theorem queryResults_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryResults_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (spec : RuleBindingSpec) (ambient index : Nat) (relation : String)
     (arguments : List Pattern) (initial final : Assignment)
     (event : PremiseEvent Empty)
@@ -266,7 +266,7 @@ def rowAlternatives (root : Bindings) (arguments tuple : List Pattern)
     (mergeBindings root extension).map fun result =>
       { providerIndex, matcherIndex, result }
 
-def queryAlternatives (relEnv : RelationEnv) (language : LanguageDef)
+def queryAlternatives (relEnv : RelationEnv) (language : LanguageDef.Source)
     (root : Bindings) (relation : String) (arguments : List Pattern) : List QueryAlternative :=
   (builtinRelationTuples language relation (arguments.map (applyBindings root)) ++
     relEnv.tuples relation (arguments.map (applyBindings root))).zipIdx.flatMap fun
@@ -292,7 +292,7 @@ theorem rowAlternatives_readout (root : Bindings) (arguments tuple : List Patter
 
 /-- Forgetting the independently retained provider and matcher positions
 recovers the engine's query-result list, including order and duplicates. -/
-theorem queryAlternatives_readout (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryAlternatives_readout (relEnv : RelationEnv) (language : LanguageDef.Source)
     (root : Bindings) (relation : String) (arguments : List Pattern) :
     (queryAlternatives relEnv language root relation arguments).map QueryAlternative.result =
       relationQueryStep relEnv language root relation arguments := by
@@ -327,7 +327,7 @@ theorem rowAlternatives_origin (root : Bindings) (arguments tuple : List Pattern
 
 /-- Every independent query alternative retains actual provider and matcher
 positions, including repeated equal rows. -/
-theorem queryAlternatives_origin (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryAlternatives_origin (relEnv : RelationEnv) (language : LanguageDef.Source)
     (root : Bindings) (relation : String) (arguments : List Pattern)
     (alternative : QueryAlternative)
     (member : alternative ∈ queryAlternatives relEnv language root relation arguments) :
@@ -347,7 +347,7 @@ theorem queryAlternatives_origin (relEnv : RelationEnv) (language : LanguageDef)
 
 /-- The root event's ordinal selects a concrete provider/matcher occurrence
 from the independent candidate presentation; it is not an arbitrary number. -/
-inductive QuerySatisfiedAt (relEnv : RelationEnv) (language : LanguageDef)
+inductive QuerySatisfiedAt (relEnv : RelationEnv) (language : LanguageDef.Source)
     (spec : RuleBindingSpec) (ambient resultIndex : Nat) (relation : String)
     (arguments : List Pattern) (initial final : Assignment) : Prop where
   | selected (root : Bindings) (alternative : QueryAlternative)
@@ -358,7 +358,7 @@ inductive QuerySatisfiedAt (relEnv : RelationEnv) (language : LanguageDef)
       (reconciled : extendRoot? spec ambient initial alternative.result = some final) :
       QuerySatisfiedAt relEnv language spec ambient resultIndex relation arguments initial final
 
-theorem QuerySatisfiedAt.forget {relEnv : RelationEnv} {language : LanguageDef}
+theorem QuerySatisfiedAt.forget {relEnv : RelationEnv} {language : LanguageDef.Source}
     {spec : RuleBindingSpec} {ambient resultIndex : Nat} {relation : String}
     {arguments : List Pattern} {initial final : Assignment}
     (query : QuerySatisfiedAt relEnv language spec ambient resultIndex
@@ -372,7 +372,7 @@ theorem QuerySatisfiedAt.forget {relEnv : RelationEnv} {language : LanguageDef}
       exact .row root tuple extension alternative.result projected
         (List.mem_of_getElem? provided) (List.mem_of_getElem? matched) merged reconciled
 
-theorem queryResults_indexed_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryResults_indexed_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (spec : RuleBindingSpec) (ambient index : Nat) (relation : String)
     (arguments : List Pattern) (initial final : Assignment)
     (event : PremiseEvent Empty)
@@ -393,7 +393,7 @@ theorem queryResults_indexed_sound (relEnv : RelationEnv) (language : LanguageDe
       exact ⟨resultIndex, eventEq,
         .selected root alternative projected alternativeAt (atResult ▸ reconciled)⟩
 
-theorem queryResults_indexed_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryResults_indexed_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (spec : RuleBindingSpec) (ambient index resultIndex : Nat) (relation : String)
     (arguments : List Pattern) (initial final : Assignment)
     (supported : ScopedPremiseExecution.hasOccurrenceAt spec index = false)
@@ -418,7 +418,7 @@ theorem queryResults_indexed_complete (relEnv : RelationEnv) (language : Languag
 
 /-- Every satisfied row is returned by the finite query interpreter, with
 its actual result-list ordinal retained. -/
-theorem queryResults_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryResults_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (spec : RuleBindingSpec) (ambient index : Nat) (relation : String)
     (arguments : List Pattern) (initial final : Assignment)
     (supported : ScopedPremiseExecution.hasOccurrenceAt spec index = false)
@@ -459,7 +459,7 @@ def queriesSupported (spec : RuleBindingSpec) : Nat → List Premise → Bool
       querySupported spec index premise && queriesSupported spec (index + 1) rest
 
 /-- Ordered successful query events with their exact completed assignment. -/
-def typedQueryResults (relEnv : RelationEnv) (language : LanguageDef)
+def typedQueryResults (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (index : Nat) (relation : String)
     (arguments : List Pattern) (initial : Assignment) :
@@ -470,7 +470,7 @@ def typedQueryResults (relEnv : RelationEnv) (language : LanguageDef)
         checkAssignment language free bound rule spec completed
   else []
 
-theorem mem_typedQueryResults_iff (relEnv : RelationEnv) (language : LanguageDef)
+theorem mem_typedQueryResults_iff (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (index : Nat) (relation : String)
     (arguments : List Pattern) (initial final : Assignment) (event : PremiseEvent Empty) :
@@ -484,7 +484,7 @@ theorem mem_typedQueryResults_iff (relEnv : RelationEnv) (language : LanguageDef
   · simp only [typedQueryResults, supported, ite_true, List.mem_filter, true_and]
   · simp [typedQueryResults, supported]
 
-def runQueries (relEnv : RelationEnv) (language : LanguageDef)
+def runQueries (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) :
     Nat → List Premise → Assignment → List (Assignment × List (PremiseEvent Empty))
@@ -498,7 +498,7 @@ def runQueries (relEnv : RelationEnv) (language : LanguageDef)
 
 /-- The semantic premises use actual relation rows, with one occurrence for
 each authored position. The final assignment is typed at every stage. -/
-inductive QueriesSatisfied (relEnv : RelationEnv) (language : LanguageDef)
+inductive QueriesSatisfied (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) :
     Nat → List Premise → Assignment → Assignment → List (PremiseEvent Empty) → Prop where
@@ -517,7 +517,7 @@ inductive QueriesSatisfied (relEnv : RelationEnv) (language : LanguageDef)
         (.relationQuery relation arguments :: rest) initial final
         (.root index resultIndex :: history)
 
-theorem runQueries_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem runQueries_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (index : Nat) (premises : List Premise)
     (initial final : Assignment) (history : List (PremiseEvent Empty))
@@ -555,7 +555,7 @@ theorem runQueries_sound (relEnv : RelationEnv) (language : LanguageDef)
 
 /-- Typed finite-query execution is a witness-preserving restriction of the
 existing focused interpreter. Recursive step queries are outside this profile. -/
-theorem runQueries_forget (relEnv : RelationEnv) (language : LanguageDef)
+theorem runQueries_forget (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (index : Nat) (premises : List Premise)
     (initial final : Assignment) (history : List (PremiseEvent Empty))
@@ -585,7 +585,7 @@ theorem runQueries_forget (relEnv : RelationEnv) (language : LanguageDef)
             FocusedRelationQueryExecution.premiseResults, List.mem_flatMap, List.mem_map]
           exact ⟨(event, completed), queryMember, (next, tail), restMember, rfl⟩
 
-theorem QueriesSatisfied.history_length {relEnv : RelationEnv} {language : LanguageDef}
+theorem QueriesSatisfied.history_length {relEnv : RelationEnv} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : RewriteRule}
     {spec : RuleBindingSpec} {index : Nat} {premises : List Premise}
     {initial final : Assignment} {history : List (PremiseEvent Empty)}
@@ -597,7 +597,7 @@ theorem QueriesSatisfied.history_length {relEnv : RelationEnv} {language : Langu
 
 /-- Semantic query derivations have executable realizations on the checked
 finite-query profile with exactly the same authored/result ordinals. -/
-theorem runQueries_complete {relEnv : RelationEnv} {language : LanguageDef}
+theorem runQueries_complete {relEnv : RelationEnv} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : RewriteRule}
     {spec : RuleBindingSpec} {index : Nat} {premises : List Premise}
     {initial final : Assignment} {history : List (PremiseEvent Empty)}
@@ -625,7 +625,7 @@ theorem runQueries_complete {relEnv : RelationEnv} {language : LanguageDef}
       exact ⟨(.root index resultIndex, completed), typedMember,
         (final, history), tailMember, rfl⟩
 
-theorem QueriesSatisfied.final_typed {relEnv : RelationEnv} {language : LanguageDef}
+theorem QueriesSatisfied.final_typed {relEnv : RelationEnv} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : RewriteRule}
     {spec : RuleBindingSpec} {index : Nat} {premises : List Premise}
     {initial final : Assignment} {history : List (PremiseEvent Empty)}
@@ -661,7 +661,7 @@ def declarationPending (rule : RewriteRule) (spec : RuleBindingSpec) : List Pend
         else some (.unsupportedQueryArguments index arguments)
     | _ => some (.unsupportedPremise index premise)
 
-def queryPending (relEnv : RelationEnv) (language : LanguageDef)
+def queryPending (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) : Nat → List Premise → Assignment → List Pending
   | _, [], _ => []
@@ -701,7 +701,7 @@ structure Outcome where
   pending : List Pending
 deriving Repr, DecidableEq
 
-def finishTyped? (language : LanguageDef) (free : FreeTypeContext)
+def finishTyped? (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (matchIndex : Nat) (captured completed : Assignment)
     (history : List (PremiseEvent Empty)) : Option Receipt := do
@@ -710,7 +710,7 @@ def finishTyped? (language : LanguageDef) (free : FreeTypeContext)
     some { matchIndex, captured, completed, history, target }
   else none
 
-theorem finishTyped?_readout (language : LanguageDef) (free : FreeTypeContext)
+theorem finishTyped?_readout (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (matchIndex : Nat) (captured completed : Assignment)
     (history : List (PremiseEvent Empty)) (receipt : Receipt)
@@ -731,7 +731,7 @@ theorem finishTyped?_readout (language : LanguageDef) (free : FreeTypeContext)
           Mettapedia.GSLT.LanguageDef.WellSorted.checkOpenPatternWellSorted_sound checked⟩
       · simp [readout, checked] at finished
 
-theorem finishTyped?_complete (language : LanguageDef) (free : FreeTypeContext)
+theorem finishTyped?_complete (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (receipt : Receipt)
     (readout : reduct? rule spec bound.length receipt.completed = some receipt.target)
@@ -743,7 +743,7 @@ theorem finishTyped?_complete (language : LanguageDef) (free : FreeTypeContext)
   dsimp only at readout checked ⊢
   simp [finishTyped?, readout, checked]
 
-def receiptsFor (relEnv : RelationEnv) (language : LanguageDef)
+def receiptsFor (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (source : Pattern) : List Receipt :=
   (matchRuleAt rule spec bound.length source).zipIdx.flatMap fun (captured, matchIndex) =>
@@ -753,7 +753,7 @@ def receiptsFor (relEnv : RelationEnv) (language : LanguageDef)
           finishTyped? language free bound expected rule spec matchIndex captured completed history
     else []
 
-def applyRuleAtOutcome (relEnv : RelationEnv) (language : LanguageDef)
+def applyRuleAtOutcome (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (source : Pattern) : Outcome :=
   if checkOpenPatternWellSorted language free bound expected source then
@@ -774,7 +774,7 @@ def applyRuleAtOutcome (relEnv : RelationEnv) (language : LanguageDef)
 /-- Independent typed root instances. Matching and query ordinals select
 the fixed lists at their actual positions; dependent evidence retains the
 complete assignments and the authored reduct. -/
-inductive RuleInstance (relEnv : RelationEnv) (language : LanguageDef)
+inductive RuleInstance (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (source : Pattern) (receipt : Receipt) : Prop where
   | fire (spec : RuleBindingSpec)
@@ -791,7 +791,7 @@ inductive RuleInstance (relEnv : RelationEnv) (language : LanguageDef)
       (targetSorted : OpenPatternWellSorted language free bound expected receipt.target) :
       RuleInstance relEnv language free bound expected rule source receipt
 
-theorem applyRuleAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem applyRuleAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (source : Pattern) (receipt : Receipt)
     (member : receipt ∈ (applyRuleAtOutcome relEnv language free bound expected rule source).receipts) :
@@ -830,7 +830,7 @@ theorem applyRuleAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef)
 
 /-- Completeness is earned for supported finite query profiles and the
 same independent sorted carrier used by soundness. -/
-theorem applyRuleAtOutcome_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem applyRuleAtOutcome_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (source : Pattern) (receipt : Receipt)
     (supported : ∀ spec, rule.bindings = some spec → queriesSupported spec 0 rule.premises = true)
@@ -851,7 +851,7 @@ theorem applyRuleAtOutcome_complete (relEnv : RelationEnv) (language : LanguageD
       simp only [capturedChecked, ite_true, List.mem_filterMap]
       exact ⟨(receipt.completed, receipt.history), queryMember, finished⟩
 
-theorem applyRuleAtOutcome_iff (relEnv : RelationEnv) (language : LanguageDef)
+theorem applyRuleAtOutcome_iff (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (source : Pattern) (receipt : Receipt)
     (supported : ∀ spec, rule.bindings = some spec → queriesSupported spec 0 rule.premises = true) :
@@ -860,7 +860,7 @@ theorem applyRuleAtOutcome_iff (relEnv : RelationEnv) (language : LanguageDef)
   ⟨applyRuleAtOutcome_sound relEnv language free bound expected rule source receipt,
     applyRuleAtOutcome_complete relEnv language free bound expected rule source receipt supported⟩
 
-theorem applyRuleAtOutcome_native_readout (relEnv : RelationEnv) (language : LanguageDef)
+theorem applyRuleAtOutcome_native_readout (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (source : Pattern) (receipt : Receipt)
     (supported : ∀ spec, rule.bindings = some spec → queriesSupported spec 0 rule.premises = true)
@@ -892,7 +892,7 @@ structure EquationOutcome where
   pending : List Pending
 deriving Repr, DecidableEq
 
-def applyAt (relEnv : RelationEnv) (language : LanguageDef)
+def applyAt (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (equationIndex : Nat) (equation : Equation) (orientation : Orientation)
     (source : Pattern) : EquationOutcome :=
@@ -902,7 +902,7 @@ def applyAt (relEnv : RelationEnv) (language : LanguageDef)
       { toReceipt := receipt, equationIndex, orientation }
     pending := outcome.pending }
 
-def EquationInstance (relEnv : RelationEnv) (language : LanguageDef)
+def EquationInstance (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (equationIndex : Nat) (equation : Equation) (orientation : Orientation)
     (source : Pattern) (receipt : EquationReceipt) : Prop :=
@@ -910,7 +910,7 @@ def EquationInstance (relEnv : RelationEnv) (language : LanguageDef)
     RuleInstance relEnv language free bound expected (orientedRule equation orientation)
       source receipt.toReceipt
 
-theorem applyAt_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem applyAt_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (equationIndex : Nat) (equation : Equation) (orientation : Orientation)
     (source : Pattern) (receipt : EquationReceipt)
@@ -923,7 +923,7 @@ theorem applyAt_sound (relEnv : RelationEnv) (language : LanguageDef)
   exact ⟨rfl, rfl, applyRuleAtOutcome_sound relEnv language free bound expected
     (orientedRule equation orientation) source root rootMember⟩
 
-theorem applyAt_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem applyAt_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (equationIndex : Nat) (equation : Equation) (orientation : Orientation)
     (source : Pattern) (receipt : EquationReceipt)
@@ -954,7 +954,7 @@ structure EquationsOutcome where
   pending : List EquationPending
 deriving Repr, DecidableEq
 
-def equationsAtOutcome (relEnv : RelationEnv) (language : LanguageDef)
+def equationsAtOutcome (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) : EquationsOutcome :=
   { receipts := language.equations.zipIdx.flatMap fun (equation, equationIndex) =>
@@ -965,7 +965,7 @@ def equationsAtOutcome (relEnv : RelationEnv) (language : LanguageDef)
         (applyAt relEnv language free bound expected equationIndex equation orientation source).pending.map fun reason =>
           { equationIndex, orientation, reason } }
 
-theorem equationsAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem equationsAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (receipt : EquationReceipt)
     (member : receipt ∈ (equationsAtOutcome relEnv language free bound expected source).receipts) :
@@ -979,7 +979,7 @@ theorem equationsAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef)
     expected equationIndex equation orientation source receipt firing
   exact ⟨equation, equationIndex, declared, origin, rfl, direction ▸ hinstance⟩
 
-theorem equationsAtOutcome_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem equationsAtOutcome_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (receipt : EquationReceipt) (equation : Equation)
     (equationIndex : Nat)
@@ -1010,7 +1010,7 @@ structure RulesOutcome where
   pending : List RulePending
 deriving Repr, DecidableEq
 
-def rulesAtOutcome (relEnv : RelationEnv) (language : LanguageDef)
+def rulesAtOutcome (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) : RulesOutcome :=
   { receipts := language.rewrites.zipIdx.flatMap fun (rule, ruleIndex) =>
@@ -1020,7 +1020,7 @@ def rulesAtOutcome (relEnv : RelationEnv) (language : LanguageDef)
       (applyRuleAtOutcome relEnv language free bound expected rule source).pending.map fun reason =>
         { ruleIndex, reason } }
 
-theorem rulesAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem rulesAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (receipt : LocatedReceipt)
     (member : receipt ∈ (rulesAtOutcome relEnv language free bound expected source).receipts) :
@@ -1033,7 +1033,7 @@ theorem rulesAtOutcome_sound (relEnv : RelationEnv) (language : LanguageDef)
   exact ⟨rule, ruleIndex, declared, rfl,
     applyRuleAtOutcome_sound relEnv language free bound expected rule source original firing⟩
 
-theorem rulesAtOutcome_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem rulesAtOutcome_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (receipt : LocatedReceipt) (rule : RewriteRule)
     (ruleIndex : Nat) (declared : (rule, ruleIndex) ∈ language.rewrites.zipIdx)
@@ -1048,7 +1048,7 @@ theorem rulesAtOutcome_complete (relEnv : RelationEnv) (language : LanguageDef)
   cases receipt
   simp_all
 
-theorem queryPending_forAll (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryPending_forAll (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (index : Nat) (collection parameter : String)
     (body : Premise) (rest : List Premise) (assignment : Assignment) :
@@ -1056,7 +1056,7 @@ theorem queryPending_forAll (relEnv : RelationEnv) (language : LanguageDef)
       (.forAll collection parameter body :: rest) assignment =
         [.unsupportedPremise index (.forAll collection parameter body)] := rfl
 
-theorem queryPending_unavailable (relEnv : RelationEnv) (language : LanguageDef)
+theorem queryPending_unavailable (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (index : Nat) (relation : String)
     (arguments : List Pattern) (rest : List Premise) (assignment : Assignment)
@@ -1070,7 +1070,7 @@ theorem queryPending_unavailable (relEnv : RelationEnv) (language : LanguageDef)
   simp only [queryPending, supported, argumentsSupported, Bool.not_true, Bool.false_eq_true,
     ite_false, unavailable]
 
-theorem applyRuleAtOutcome_source_rejected (relEnv : RelationEnv) (language : LanguageDef)
+theorem applyRuleAtOutcome_source_rejected (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (rule : RewriteRule) (source : Pattern)
     (rejected : checkOpenPatternWellSorted language free bound expected source = false) :
@@ -1094,7 +1094,7 @@ def assignmentFreeNames (assignment : Assignment) : List String :=
 
 /-- Changing the free context away from stored bodies does not change the
 assignment check. The rule and dependency contexts are kept literally. -/
-theorem checkAssignment_congrFree (language : LanguageDef)
+theorem checkAssignment_congrFree (language : LanguageDef.Source)
     (first second : FreeTypeContext) (bound : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (assignment : Assignment)
     (same : ∀ name value, (name, value) ∈ assignment →
@@ -1126,7 +1126,7 @@ theorem checkAssignment_congrFree (language : LanguageDef)
 
 /-- Arbitrary mathematical free contexts have an earned finite representation
 for this particular complete assignment. Unused captures are included. -/
-theorem checkAssignment_finiteFree (language : LanguageDef)
+theorem checkAssignment_finiteFree (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (assignment : Assignment) :
     checkAssignment language
@@ -1140,7 +1140,7 @@ theorem checkAssignment_finiteFree (language : LanguageDef)
   exact List.mem_flatMap.mpr ⟨(name, value), member, variableMember⟩
 
 
-theorem checkAssignment_snapshot (language : LanguageDef) (free : FreeTypeContext)
+theorem checkAssignment_snapshot (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
     (assignment : Assignment) (footprint : List String)
     (covers : ∀ name ∈ assignmentFreeNames assignment, name ∈ footprint) :

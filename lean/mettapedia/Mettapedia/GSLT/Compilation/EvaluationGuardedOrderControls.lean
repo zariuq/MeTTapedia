@@ -21,7 +21,7 @@ private def leaf (name : String) (t : Pattern) : RewriteRule := ⟨name,[],[],t,
 private def twice : RewriteRule :=
   ⟨"Twice",[],[.congruence (.fvar "x") (.fvar "y"),.congruence (.fvar "x") (.fvar "y")],
     pair (.fvar "x") (.fvar "x"),.fvar "y",none⟩
-private def branching := LanguageDef.ofCore "Closed" [] [] []
+private def branching := LanguageDef.Source.ofRows "Closed" [] [] []
   ([leaf "A" x,leaf "B" x,leaf "C" y] ++ (arm? twice).toList.map (emitHit "Stage" "Obj"))
 
 private def receipt (e : Witness × Pattern) :=
@@ -38,7 +38,7 @@ private theorem occurrences :
   decide +kernel
 
 private def row := guardRow "Stage" "Obj" "Pair" ["Obj","Obj"]
-private def guarded := LanguageDef.ofCore "Guard" [] [] [] [row]
+private def guarded := LanguageDef.Source.ofRows "Guard" [] [] [] [row]
 private def echo : Engine.RelationEnv := ⟨fun _ args => [args]⟩
 
 private theorem guard_word (env : Engine.RelationEnv) (enabled : Bool)

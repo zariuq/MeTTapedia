@@ -100,7 +100,7 @@ theorem prepare_source (program : Program) (seeds : List Constraint) (prepared :
         pure (Entry.mk input.1 source.variables.eraseDups compiled)
       simp only [prepare, diagnosed, untyped] at success
       change (((occurrences program).zipIdx.mapM compileEntry).bind fun entries =>
-          let language : LanguageDef := { baseLanguage with
+          let language : LanguageDef.Source := { baseLanguage with
             name := "CHRCompiledMatch"
             terms := baseLanguage.terms ++ (List.range entries.length).map queryDeclaration
             rewrites := entries.map Entry.rule }

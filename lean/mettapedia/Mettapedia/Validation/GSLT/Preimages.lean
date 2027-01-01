@@ -30,11 +30,11 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/examples/TwoProbes.module"
 end
 
-variable {l : LanguageDef} {env : Engine.RelationEnv} {s z x y : Pattern} {w : Witness}
+variable {l : LanguageDef.Source} {env : Engine.RelationEnv} {s z x y : Pattern} {w : Witness}
 
 /-- Use a real occurrence of a declared equation, with its binding
 declaration interpreted at the selected orientation. -/
-def observation (l : LanguageDef) (x y : Pattern) : Bool :=
+def observation (l : LanguageDef.Source) (x y : Pattern) : Bool :=
   l.equations.any fun e => !readsRaw e && [Orientation.forward,.reverse].any fun dir =>
     (applyEquationAt l 0 e dir x).contains y
 
@@ -53,7 +53,7 @@ theorem observed (env : Engine.RelationEnv) (ok : observation l x y) : (equivale
 
 /-- Two forward observations of one proposed term, then exactly one
 directed step. No inverse of the directed step is used. -/
-def accepts (env : Engine.RelationEnv) (l : LanguageDef) (start candidate redex : Pattern) (proof : Witness)
+def accepts (env : Engine.RelationEnv) (l : LanguageDef.Source) (start candidate redex : Pattern) (proof : Witness)
     (target : Pattern) : Bool :=
   observation l candidate start && observation l candidate redex &&
     checkStep env l redex proof == some target
@@ -108,7 +108,7 @@ theorem together (yes : accepts env l input (before true) (probe true) (proof tr
 
 /-- A well-formed proposal can have the correct first image and still
 fail at its second use. Inspect the actual declarations in the file. -/
-def controls (l : LanguageDef) : Bool := Id.run do
+def controls (l : LanguageDef.Source) : Bool := Id.run do
   let some e := l.equations[0]? | return false
   let reversed := orientedRule e .reverse
   let some spec := reversed.bindings | return false
@@ -118,7 +118,7 @@ def controls (l : LanguageDef) : Bool := Id.run do
     (EquationClosure.captures .schematic reversed spec 0 input).isEmpty &&
     observation l wrong input && !observation l wrong (probe true)
 
-def trials (env : Engine.RelationEnv) (l : LanguageDef) : Bool :=
+def trials (env : Engine.RelationEnv) (l : LanguageDef.Source) : Bool :=
   controls l && [true,false].all fun b =>
     accepts env l input (before b) (probe b) (proof b) (outcome b) &&
     !accepts env l input (before b) (probe b) (proof (!b)) (outcome (!b))

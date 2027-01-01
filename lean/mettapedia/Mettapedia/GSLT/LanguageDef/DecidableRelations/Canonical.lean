@@ -127,7 +127,7 @@ theorem counting (signature : List (String × Nat)) (kind : CollType) :
   rw [countingRules,List.all_append]
   exact Bool.and_eq_true_iff.mpr ⟨disequality signature,by cases kind <;> decide +kernel⟩
 
-variable {E : RelationEnv} {L : LanguageDef} {sig : List (String × Nat)}
+variable {E : RelationEnv} {L : LanguageDef.Source} {sig : List (String × Nat)}
   {k : CollType} {x y : Pattern} {xs : List Pattern}
 
 theorem agrees (profile : L.rewrites.all supported) {j : String} {ps : List Pattern}

@@ -34,14 +34,14 @@ open WellFormedCheck (ruleScope ruleSorts checkPremiseTyped checkEquationWellFor
 
 /-- The first use may have extra, more recent binders. Retain the suffix
 at the capture depth. Missing binder types fail the subsequent check. -/
-def siteScope (language : LanguageDef) (rule : RewriteRule) (type : TypeExpr) : BinderScope :=
+def siteScope (language : LanguageDef.Source) (rule : RewriteRule) (type : TypeExpr) : BinderScope :=
   fun name =>
     let atUse := ruleScope language rule type name
     atUse.drop (atUse.length - captureOf rule name)
 
 /-- A declaration in the capture fragment with schema typing and well-typed
 premises at their binding sites. -/
-def checkRuleAt (signatures : List LogicRelationDecl) (language : LanguageDef)
+def checkRuleAt (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (rule : RewriteRule) (type : TypeExpr) : Bool :=
   let scope := siteScope language rule type
   let context := instanceContext rule
@@ -57,7 +57,7 @@ def checkRuleAt (signatures : List LogicRelationDecl) (language : LanguageDef)
 
 /-- At every variable the scope used by the checker has the actual capture
 depth. The right side uses the scopes recorded by the whole rule. -/
-theorem typed_rule {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem typed_rule {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {rule : RewriteRule} {type : TypeExpr}
     (checked : checkRuleAt signatures language rule type = true) :
     let scope := siteScope language rule type
@@ -79,7 +79,7 @@ theorem typed_rule {signatures : List LogicRelationDecl} {language : LanguageDef
 
 /-- Preservation follows from the assignments in their capture contexts.
 In particular, it does not inspect the output for well-sortedness. -/
-theorem typed_result {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem typed_result {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {free : FreeTypeContext} {ambient : List TypeExpr} {rule : RewriteRule} {type : TypeExpr}
     {bindings : Bindings} {target : Pattern}
     (checked : checkRuleAt signatures language rule type = true)
@@ -98,7 +98,7 @@ structure Firing where
   final : Bindings
   target : Pattern
 
-def firings (env : RelationEnv) (lang : LanguageDef) : ℕ → Pattern → List Firing
+def firings (env : RelationEnv) (lang : LanguageDef.Source) : ℕ → Pattern → List Firing
   | 0, _ => []
   | fuel + 1, source =>
     let base := engineBasePremises env
@@ -108,7 +108,7 @@ def firings (env : RelationEnv) (lang : LanguageDef) : ℕ → Pattern → List 
           (captureSites rule) rule.premises initial).filterMap fun final =>
           (ruleReduct? rule final).map (fun target => ⟨rule,final,target⟩)
 
-theorem firings_targets (env : RelationEnv) (lang : LanguageDef) (fuel : ℕ) (source : Pattern) :
+theorem firings_targets (env : RelationEnv) (lang : LanguageDef.Source) (fuel : ℕ) (source : Pattern) :
     (firings env lang fuel source).map Firing.target = ScopedReduction.reductsUsing env lang fuel source := by
   cases fuel with
   | zero => rfl
@@ -117,7 +117,7 @@ theorem firings_targets (env : RelationEnv) (lang : LanguageDef) (fuel : ℕ) (s
     simp only [firings, ScopedReduction.reductsUsing, ScopedReduction.rewriteAt, ScopedReduction.applyRuleUsing,
       List.map_flatMap, List.map_filterMap, Option.map_map, Function.comp_def, forget]
 
-theorem produced_of_firing {env : RelationEnv} {lang : LanguageDef} {fuel : ℕ} {source : Pattern}
+theorem produced_of_firing {env : RelationEnv} {lang : LanguageDef.Source} {fuel : ℕ} {source : Pattern}
     {firing : Firing} (listed : firing ∈ firings env lang fuel source) :
     ruleReduct? firing.rule firing.final = some firing.target := by
   cases fuel with
@@ -127,17 +127,17 @@ theorem produced_of_firing {env : RelationEnv} {lang : LanguageDef} {fuel : ℕ}
     obtain ⟨_,_,_,_,_,_,_,produced,rfl⟩ := listed
     exact produced
 
-def checkLanguage (signatures : List LogicRelationDecl) (language : LanguageDef) : Bool :=
+def checkLanguage (signatures : List LogicRelationDecl) (language : LanguageDef.Source) : Bool :=
   language.validate.isEmpty &&
     language.rewrites.all (fun rule => (ruleSorts language rule).any (checkRuleAt signatures language rule)) &&
     language.equations.all (checkEquationWellFormed signatures language)
 
-def supported (signatures : List LogicRelationDecl) (lang : LanguageDef)
+def supported (signatures : List LogicRelationDecl) (lang : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) (f : Firing) : Bool :=
   checkRuleAt signatures lang f.rule type &&
     RuleInstances.checkedBindings lang free bound (siteScope lang f.rule type) f.rule f.final
 
-def step? (signatures : List LogicRelationDecl) (env : RelationEnv) (lang : LanguageDef)
+def step? (signatures : List LogicRelationDecl) (env : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) (fuel : ℕ)
     (source : Pattern) : Option (List Pattern) :=
   if checkLanguage signatures lang && checkOpenPatternWellSorted lang free bound type source then
@@ -146,7 +146,7 @@ def step? (signatures : List LogicRelationDecl) (env : RelationEnv) (lang : Lang
     else none
   else none
 
-variable {signatures : List LogicRelationDecl} {env : RelationEnv} {lang : LanguageDef}
+variable {signatures : List LogicRelationDecl} {env : RelationEnv} {lang : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {fuel : ℕ}
     {source : Pattern} {results : List Pattern}
 

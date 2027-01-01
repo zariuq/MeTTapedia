@@ -40,7 +40,7 @@ def bagFormer : GrammarRule where
   params := [.simple "items" (.collection .hashBag (.base "Atom"))]
   syntaxPattern := [.terminal "{", .nonTerminal "items", .terminal "}"]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "MeTTaAnswerBag"
   types := ["Atom", "Answers"]
   terms := [bagFormer]

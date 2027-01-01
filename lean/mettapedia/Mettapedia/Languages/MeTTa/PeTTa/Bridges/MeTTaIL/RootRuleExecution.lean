@@ -21,7 +21,7 @@ projection of an admitted language, not a validator of arbitrary languages.
 
 The completed PeTTa observation is exactly the canonical ordered root
 frontier. Preservation and reflection of GSLT steps additionally require
-`LanguageDef.isEquationFree`, which excludes generated equations too.
+`LanguageDef.Source.isEquationFree`, which excludes generated equations too.
 The `Conditional` namespace composes literal finite provider rows and the
 canonical builtin tuples. The earlier premise-free entry is retained as a
 separately checked executor. Scoped provider authority and recursive context
@@ -112,7 +112,7 @@ private theorem root_call (caller : Subst) (state : State) (contexts : RewriteRu
   root_row.returns caller state state [one, two] [rowsValue contexts plans, patternValue subject.erase]
     answer rfl captured returned
 
-private theorem root_body_returns (state : State) (relations : RelationEnv) (language : LanguageDef)
+private theorem root_body_returns (state : State) (relations : RelationEnv) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term) (plans : List RulePlan) (subject : PatternPlan)
     (premiseFree : ∀ plan ∈ plans, plan.premises = []) :
     PureReturns program (rootEnvironment contexts plans subject) state rootEquation.body state
@@ -185,7 +185,7 @@ private theorem root_body_returns (state : State) (relations : RelationEnv) (lan
 /-- Every admitted row is executed once; failed matches contribute no reducts.
 Observation order and duplicate occurrences are retained by actual append. -/
 theorem root_reducts_captured_returns (caller : Subst) (state : State)
-    (relations : RelationEnv) (language : LanguageDef) (contexts : RewriteRule → Term)
+    (relations : RelationEnv) (language : LanguageDef.Source) (contexts : RewriteRule → Term)
     (plans : List RulePlan) (subject : PatternPlan)
     (premiseFree : ∀ plan ∈ plans, plan.premises = []) (one two : Atom)
     (captured : [one, two].map (applySubst caller) = [rowsValue contexts plans, patternValue subject.erase]) :
@@ -194,7 +194,7 @@ theorem root_reducts_captured_returns (caller : Subst) (state : State)
   root_call caller state contexts plans subject one two _ captured
     (root_body_returns state relations language contexts plans subject premiseFree)
 
-theorem root_reducts_returns (state : State) (relations : RelationEnv) (language : LanguageDef)
+theorem root_reducts_returns (state : State) (relations : RelationEnv) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term) (plans : List RulePlan) (subject : PatternPlan)
     (premiseFree : ∀ plan ∈ plans, plan.premises = []) :
     PureReturns program [] state
@@ -205,11 +205,11 @@ theorem root_reducts_returns (state : State) (relations : RelationEnv) (language
 private def languageEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:language-root-reducts")[0]'(by decide +kernel)
 
-abbrev languageValue (language : LanguageDef) (types terms : Term)
+abbrev languageValue (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) : Atom :=
   encoded (matchingProjectionTerm language types terms (.symbol "LNil") contexts noPremises)
 
-private def languageEnvironment (language : LanguageDef) (types terms : Term)
+private def languageEnvironment (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (subject : PatternPlan) : Subst :=
   [("subject", patternValue subject.erase), ("language", languageValue language types terms contexts)]
 
@@ -224,7 +224,7 @@ private theorem language_shape : languageEquation.body =
     a "case" [v "language", .expression (languageCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem language_clause (language : LanguageDef) (types terms : Term)
+private theorem language_clause (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (subject : PatternPlan) :
     clauses program "gslt:rule:language-root-reducts"
       [languageValue language types terms contexts, patternValue subject.erase] =
@@ -236,7 +236,7 @@ private theorem language_clause (language : LanguageDef) (types terms : Term)
   simp [formals, languageEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem language_body_returns (state : State) (relations : RelationEnv) (language : LanguageDef)
+private theorem language_body_returns (state : State) (relations : RelationEnv) (language : LanguageDef.Source)
     (types terms : Term) (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (subject : PatternPlan) (premiseFree : ∀ row ∈ language.rewrites, row.premises = []) :
     PureReturns program (languageEnvironment language types terms contexts subject) state
@@ -263,7 +263,7 @@ private theorem language_body_returns (state : State) (relations : RelationEnv) 
 
 /-- The target input keeps the existing five-field language projection. Source
 admission is supplied separately, rather than inferred from omitted metadata. -/
-def languageRootQuery (language : LanguageDef) (types terms : Term)
+def languageRootQuery (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (subject : PatternPlan) : Atom :=
   a "gslt:rule:language-root-reducts"
     [languageValue language types terms contexts, patternValue subject.erase]
@@ -271,7 +271,7 @@ def languageRootQuery (language : LanguageDef) (types terms : Term)
 /-- The actual language helper produces exactly the canonical ordered root
 frontier. The `RuleProgram` witnesses that no source binding metadata vanished. -/
 theorem language_root_reducts_captured_returns (caller : Subst) (state : State)
-    (relations : RelationEnv) (language : LanguageDef) (types terms : Term)
+    (relations : RelationEnv) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (subject : PatternPlan) (premiseFree : ∀ row ∈ language.rewrites, row.premises = [])
     (one two : Atom) (captured : [one, two].map (applySubst caller) =
@@ -292,7 +292,7 @@ theorem language_root_reducts_captured_returns (caller : Subst) (state : State)
     exact language_clause language types terms contexts subject
 
 theorem language_root_reducts_returns (state : State) (relations : RelationEnv)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : RuleProgram language.rewrites) (subject : PatternPlan)
     (premiseFree : ∀ row ∈ language.rewrites, row.premises = []) :
     PureReturns program [] state (languageRootQuery language types terms contexts subject) state
@@ -301,7 +301,7 @@ theorem language_root_reducts_returns (state : State) (relations : RelationEnv)
     premiseFree _ _ (by simp)
 
 theorem language_root_completed_iff (state : State) (relations : RelationEnv)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : RuleProgram language.rewrites) (subject : PatternPlan)
     (premiseFree : ∀ row ∈ language.rewrites, row.premises = [])
     (after : State) (answers input output : List Atom) :
@@ -315,7 +315,7 @@ theorem language_root_completed_iff (state : State) (relations : RelationEnv)
     after answers input output
 
 theorem language_root_derivation_iff (state : State) (relations : RelationEnv)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : RuleProgram language.rewrites) (subject : PatternPlan)
     (premiseFree : ∀ row ∈ language.rewrites, row.premises = [])
     (after : State) (answers input output : List Atom) :
@@ -330,7 +330,7 @@ theorem language_root_derivation_iff (state : State) (relations : RelationEnv)
 
 /-- A target observation is a completed run and a member of its returned list;
 the result list is not defined by reference to source reduction. -/
-def ObservesRootReduct (state : State) (language : LanguageDef) (types terms : Term)
+def ObservesRootReduct (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (subject : PatternPlan) (target : Pattern) : Prop :=
   ∃ reducts : List Pattern,
     DeclarativeSpec.Runs program
@@ -341,7 +341,7 @@ def ObservesRootReduct (state : State) (language : LanguageDef) (types terms : T
 GSLT step on the admitted equation-free profile. No child rewrite permission
 is inferred from structural matches. -/
 theorem observes_root_iff_gslt_step (state : State) (relations : RelationEnv)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : RuleProgram language.rewrites) (subject : PatternPlan)
     (premiseFree : ∀ row ∈ language.rewrites, row.premises = [])
     (equationFree : language.isEquationFree = true) (target : Pattern) :
@@ -417,7 +417,7 @@ def fixtures : List Fixture :=
    ⟨"language-root-unbound-rhs-retained",
      [row "introduce" (atom "a") (.metavariable "unbound")], atom "a", by decide⟩]
 
-def Fixture.language (fixture : Fixture) : LanguageDef :=
+def Fixture.language (fixture : Fixture) : LanguageDef.Source :=
   { name := fixture.name, types := [], terms := [], equations := [], rewrites := eraseRulePlans fixture.plans }
 
 def Fixture.compiled (fixture : Fixture) : RuleProgram fixture.language.rewrites :=
@@ -567,7 +567,7 @@ def rulesTerm (contexts : RewriteRule → Term) (plans : List RulePlan) : Term :
 
 /-- The target language projection is derived from every compiled authored
 row. Equation-free admission also checks the source's generated equations. -/
-def languageTerm (language : LanguageDef) (types terms : Term)
+def languageTerm (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites) : Term :=
   .application "GSLTLanguageDefWireV1" [.string language.name, types, terms,
     .symbol "LNil", rulesTerm contexts compiled.plans]
@@ -602,7 +602,7 @@ private theorem apply_row : PureData.NamedRawRow program "gslt:rule:apply-condit
     omega
   rcases small with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
-private theorem apply_body_returns (state : State) (language : LanguageDef)
+private theorem apply_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan) :
     PureReturns program (applyEnvironment rows plan subject) state applyEquation.body state
@@ -648,7 +648,7 @@ private theorem apply_body_returns (state : State) (language : LanguageDef)
 
 /-- The actual row call composes canonical matching, the complete ordered
 relation-premise fold and RHS construction. No premise verdict is assumed. -/
-theorem apply_rule_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem apply_rule_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan) (one two three four five : Atom)
     (captured : [one, two, three, four, five].map (applySubst caller) =
@@ -668,7 +668,7 @@ def applyRuleTerm
     [InferenceCettaWire.encodePattern plan.left.erase, InferenceCettaWire.encodePattern plan.right.erase,
      premisesTerm plan.premises, providerRowsTerm rows, InferenceCettaWire.encodePattern subject.erase]
 
-theorem apply_rule_returns (state : State) (language : LanguageDef)
+theorem apply_rule_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan) :
     PureReturns program [] state (encoded (applyRuleTerm rows plan subject)) state
@@ -724,7 +724,7 @@ private theorem root_call (caller : Subst) (state : State) (contexts : RewriteRu
   root_row.returns caller state state [one, two, three]
     [ruleRowsValue contexts plans, providerRowsValue rows, patternValue subject.erase] answer rfl captured returned
 
-private theorem root_body_returns (state : State) (language : LanguageDef)
+private theorem root_body_returns (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term) (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan) :
@@ -786,7 +786,7 @@ private theorem root_body_returns (state : State) (language : LanguageDef)
 
 /-- Conditional root dispatch walks every admitted row in authored order,
 including each duplicate row and every surviving premise witness. -/
-theorem root_reducts_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem root_reducts_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term) (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan) (one two three : Atom)
@@ -803,7 +803,7 @@ def rootQueryTerm (contexts : RewriteRule → Term)
   .application "gslt:rule:conditional-root-reducts"
     [rulesTerm contexts plans, providerRowsTerm rows, InferenceCettaWire.encodePattern subject.erase]
 
-theorem root_reducts_returns (state : State) (language : LanguageDef)
+theorem root_reducts_returns (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term) (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan) :
@@ -814,7 +814,7 @@ theorem root_reducts_returns (state : State) (language : LanguageDef)
 private def languageEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:language-conditional-root-reducts")[0]'(by decide +kernel)
 
-private def languageEnvironment (language : LanguageDef) (types terms : Term)
+private def languageEnvironment (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (subject : PatternPlan) : Subst :=
@@ -829,7 +829,7 @@ private theorem language_shape : languageEquation.body =
     a "case" [v "language", .expression (languageCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem language_clause (language : LanguageDef) (types terms : Term)
+private theorem language_clause (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) :
     clauses program "gslt:rule:language-conditional-root-reducts"
@@ -843,7 +843,7 @@ private theorem language_clause (language : LanguageDef) (types terms : Term)
   simp [formals, languageEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem language_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem language_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) :
     PureReturns program (languageEnvironment language types terms contexts compiled rows subject) state
@@ -866,7 +866,7 @@ private theorem language_body_returns (state : State) (language : LanguageDef) (
       (v "rewrites") (v "rows") (v "subject")
       (by simp [selected, caller, languageEnvironment, applySubst, Subst.lookup])
 
-def languageQueryTerm (language : LanguageDef) (types terms : Term)
+def languageQueryTerm (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) : Term :=
   .application "gslt:rule:language-conditional-root-reducts"
@@ -874,7 +874,7 @@ def languageQueryTerm (language : LanguageDef) (types terms : Term)
      InferenceCettaWire.encodePattern subject.erase]
 
 theorem language_root_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (subject : PatternPlan) (one two three : Atom)
@@ -896,14 +896,14 @@ theorem language_root_captured_returns (caller : Subst) (state : State)
   · rw [captured]
     exact language_clause language types terms contexts compiled rows subject
 
-theorem language_root_returns (state : State) (language : LanguageDef) (types terms : Term)
+theorem language_root_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) :
     PureReturns program [] state (encoded (languageQueryTerm language types terms contexts compiled rows subject)) state
       (patternsValue (rewriteStepWithPremisesUsing (providerEnv rows) language subject.erase)) :=
   language_root_captured_returns [] state language types terms contexts compiled rows subject _ _ _ (by simp)
 
-theorem language_root_completed_iff (state : State) (language : LanguageDef) (types terms : Term)
+theorem language_root_completed_iff (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan)
     (after : State) (answers input output : List Atom) :
@@ -915,7 +915,7 @@ theorem language_root_completed_iff (state : State) (language : LanguageDef) (ty
   pure_returns_completed_iff program [] state state _ _
     (language_root_returns state language types terms contexts compiled rows subject) after answers input output
 
-theorem language_root_derivation_iff (state : State) (language : LanguageDef) (types terms : Term)
+theorem language_root_derivation_iff (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan)
     (after : State) (answers input output : List Atom) :
@@ -929,7 +929,7 @@ theorem language_root_derivation_iff (state : State) (language : LanguageDef) (t
 
 /-- Only an actual completed retained-source execution can supply this
 observation; the source frontier is not its defining result list. -/
-def ObservesRootReduct (state : State) (language : LanguageDef) (types terms : Term)
+def ObservesRootReduct (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (subject : PatternPlan) (target : Pattern) : Prop :=
@@ -941,7 +941,7 @@ def ObservesRootReduct (state : State) (language : LanguageDef) (types terms : T
 /-- Retained conditional execution preserves and reflects equation-free
 GSLT steps with a finite literal provider. Nonrecursive premise support is
 earned from complete compilation, including the actual preceding bindings. -/
-theorem observes_root_iff_gslt_step (state : State) (language : LanguageDef) (types terms : Term)
+theorem observes_root_iff_gslt_step (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan)
     (equationFree : language.isEquationFree = true) (target : Pattern) :
@@ -1031,7 +1031,7 @@ def fixtures : List Fixture :=
      [row "first" (atom "start") (atom "a") [], row "second" (atom "start") (atom "b") []],
      [⟨"irrelevant", [.apply "anything" []]⟩], atom "start"⟩]
 
-def Fixture.language (fixture : Fixture) : LanguageDef :=
+def Fixture.language (fixture : Fixture) : LanguageDef.Source :=
   { name := fixture.name, types := [], terms := [], equations := [], rewrites := eraseRulePlans fixture.plans }
 
 def Fixture.compiled (fixture : Fixture) : RuleProgram fixture.language.rewrites :=
@@ -1117,13 +1117,13 @@ open RelationPremiseExecution (premisesTerm providerRowsTerm providerEnv
 /-- The lowered row continuation uses the matcher-supplied bindings directly.
 It evaluates every guard before constructing the right-hand side. -/
 def runForBindings (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (language : LanguageDef) (plan : RulePlan) (bindings : Bindings) : List Pattern :=
+    (language : LanguageDef.Source) (plan : RulePlan) (bindings : Bindings) : List Pattern :=
   (runPremisePlans (providerEnv rows) language plan.premises bindings).map plan.right.instantiate
 
 /-- Resolve a physical authored occurrence and retain only authorized root
 observations. This does not grant reduction authority to a subterm match. -/
 def runMatch (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (language : LanguageDef) (compiled : RuleProgram language.rewrites) (matched : BoundMatch) : List Pattern :=
+    (language : LanguageDef.Source) (compiled : RuleProgram language.rewrites) (matched : BoundMatch) : List Pattern :=
   if matched.location.position.isEmpty then
     match compiled.plans[matched.location.occurrence]? with
     | none => []
@@ -1131,12 +1131,12 @@ def runMatch (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
   else []
 
 def runMatches (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (language : LanguageDef) (compiled : RuleProgram language.rewrites)
+    (language : LanguageDef.Source) (compiled : RuleProgram language.rewrites)
     (observations : List BoundMatch) : List Pattern :=
   observations.flatMap (runMatch rows language compiled)
 
 theorem runMatch_eq_dispatch (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (language : LanguageDef) (compiled : RuleProgram language.rewrites) (matched : BoundMatch) :
+    (language : LanguageDef.Source) (compiled : RuleProgram language.rewrites) (matched : BoundMatch) :
     runMatch rows language compiled matched =
       if matched.location.position.isEmpty then
         MeTTaILMatchAutomataExecution.dispatchMatch
@@ -1162,7 +1162,7 @@ theorem runMatch_eq_dispatch (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise
   · rfl
 
 theorem runMatches_eq_dispatch (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (language : LanguageDef) (compiled : RuleProgram language.rewrites)
+    (language : LanguageDef.Source) (compiled : RuleProgram language.rewrites)
     (observations : List BoundMatch) :
     runMatches rows language compiled observations =
       MeTTaILMatchAutomataExecution.dispatchRoot
@@ -1196,7 +1196,7 @@ theorem row_at_returns (state : State) (index : Nat) (values : List Term) :
       (optionValue values[index]?) :=
   row_at_captured_returns [] state index values _ _ (by simp)
 
-abbrev compiledRows {language : LanguageDef} (contexts : RewriteRule → Term)
+abbrev compiledRows {language : LanguageDef.Source} (contexts : RewriteRule → Term)
     (compiled : RuleProgram language.rewrites) : Atom :=
   encoded (Conditional.rulesTerm contexts compiled.plans)
 
@@ -1204,7 +1204,7 @@ private abbrev seedValue (seed : Bindings) : Atom := encoded (bindingsTerm seed)
 private abbrev choiceValue (choices : List Bindings) : Atom :=
   encoded (RelationPremiseExecution.bindingResultsTerm choices)
 
-private theorem compiledRows_as_list {language : LanguageDef} (contexts : RewriteRule → Term)
+private theorem compiledRows_as_list {language : LanguageDef.Source} (contexts : RewriteRule → Term)
     (compiled : RuleProgram language.rewrites) :
     compiledRows contexts compiled = listValue (compiled.plans.map (Conditional.ruleTerm contexts)) := by
   simp only [compiledRows, Conditional.rulesTerm, listValue, encodeList_map, Function.comp_def, id_eq]
@@ -1212,7 +1212,7 @@ private theorem compiledRows_as_list {language : LanguageDef} (contexts : Rewrit
 private def applyMatchEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:apply-root-match")[0]'(by decide +kernel)
 
-private def applyMatchEnvironment {language : LanguageDef} (contexts : RewriteRule → Term)
+private def applyMatchEnvironment {language : LanguageDef.Source} (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : RuleProgram language.rewrites) (matched : BoundMatch) : Subst :=
   [("matched", encoded (boundMatchTerm matched)), ("rows", encoded (providerRowsTerm rows)),
@@ -1239,7 +1239,7 @@ private theorem applyMatch_shape : applyMatchEquation.body =
     a "case" [v "matched", .expression (applyMatchCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem applyMatch_clause {language : LanguageDef} (contexts : RewriteRule → Term)
+private theorem applyMatch_clause {language : LanguageDef.Source} (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : RuleProgram language.rewrites) (matched : BoundMatch) :
     clauses program "gslt:rule:apply-root-match"
@@ -1253,7 +1253,7 @@ private theorem applyMatch_clause {language : LanguageDef} (contexts : RewriteRu
   simp [formals, applyMatchEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem applyMatch_body_returns (state : State) (language : LanguageDef)
+private theorem applyMatch_body_returns (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : VariableSourceProgram language.rewrites) (matched : BoundMatch) :
@@ -1345,7 +1345,7 @@ private theorem applyMatch_body_returns (state : State) (language : LanguageDef)
 
 /-- The continuation resolves the matcher's physical row and evaluates its
 guards using the supplied bindings, without matching the LHS a second time. -/
-theorem apply_match_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem apply_match_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : VariableSourceProgram language.rewrites) (matched : BoundMatch) (one two three : Atom)
@@ -1369,7 +1369,7 @@ theorem apply_match_captured_returns (caller : Subst) (state : State) (language 
 private def matchedRootEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:matched-root-reducts")[0]'(by decide +kernel)
 
-private def matchedRootEnvironment {language : LanguageDef} (contexts : RewriteRule → Term)
+private def matchedRootEnvironment {language : LanguageDef.Source} (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : RuleProgram language.rewrites) (observations : List BoundMatch) : Subst :=
   [("matches", encoded (matchesTerm observations)), ("rows", encoded (providerRowsTerm rows)),
@@ -1391,7 +1391,7 @@ private theorem matchedRoot_shape : matchedRootEquation.body =
     a "case" [v "matches", .expression (matchedRootCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem matchedRoot_clause {language : LanguageDef} (contexts : RewriteRule → Term)
+private theorem matchedRoot_clause {language : LanguageDef.Source} (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : RuleProgram language.rewrites) (observations : List BoundMatch) :
     clauses program "gslt:rule:matched-root-reducts"
@@ -1405,7 +1405,7 @@ private theorem matchedRoot_clause {language : LanguageDef} (contexts : RewriteR
   simp [formals, matchedRootEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem matchedRoot_call (caller : Subst) (state : State) (language : LanguageDef)
+private theorem matchedRoot_call (caller : Subst) (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : RuleProgram language.rewrites) (observations : List BoundMatch) (one two three answer : Atom)
@@ -1426,7 +1426,7 @@ private theorem matchedRoot_call (caller : Subst) (state : State) (language : La
   · rw [captured]
     exact matchedRoot_clause contexts rows compiled observations
 
-private theorem matchedRoot_body_returns (state : State) (language : LanguageDef)
+private theorem matchedRoot_body_returns (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : VariableSourceProgram language.rewrites) (observations : List BoundMatch) :
@@ -1481,7 +1481,7 @@ private theorem matchedRoot_body_returns (state : State) (language : LanguageDef
 
 /-- Ordered dispatch consumes both real matcher observations and all surviving
 premise witnesses. It neither sorts nor removes repeated occurrences. -/
-theorem matched_root_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem matched_root_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : VariableSourceProgram language.rewrites) (observations : List BoundMatch) (one two three : Atom)
@@ -1499,7 +1499,7 @@ def premiseFields (rule : RewriteRule) : Term :=
 
 /-- The matcher and dispatcher receive the identical source-derived language
 wire, including its authored premise occurrences and administrative fields. -/
-theorem language_wire_eq_projection (language : LanguageDef) (types terms : Term)
+theorem language_wire_eq_projection (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites) :
     Conditional.languageTerm language types terms contexts compiled =
       matchingProjectionTerm language types terms (.symbol "LNil") contexts premiseFields := by
@@ -1518,14 +1518,14 @@ theorem language_wire_eq_projection (language : LanguageDef) (types terms : Term
       _ = _ := congrArg (rewriteRowsTerm contexts premiseFields) compiled.erase_eq_source
   simp only [Conditional.languageTerm, matchingProjectionTerm, rows]
 
-private theorem compiled_patterns (language : LanguageDef) (compiled : RuleProgram language.rewrites) :
+private theorem compiled_patterns (language : LanguageDef.Source) (compiled : RuleProgram language.rewrites) :
     erasePatterns (compiled.plans.map (·.left)) = MeTTaILSubtermMatchAutomata.languagePatterns language := by
   have same := congrArg (List.map RewriteRule.left) compiled.erase_eq_source
   simpa only [MeTTaILSubtermMatchAutomata.languagePatterns, erasePatterns_eq_map, eraseRulePlans,
     List.map_map, Function.comp_def, RulePlan.erase] using same
 
 theorem run_reference_eq_frontier (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (language : LanguageDef) (compiled : RuleProgram language.rewrites) (subject : PatternPlan) :
+    (language : LanguageDef.Source) (compiled : RuleProgram language.rewrites) (subject : PatternPlan) :
     runMatches rows language compiled
       (MeTTaILSubtermMatchAutomata.reference (MeTTaILSubtermMatchAutomata.languagePatterns language) subject) =
       rewriteStepWithPremisesUsing (providerEnv rows) language subject.erase := by
@@ -1565,7 +1565,7 @@ private theorem matcher_result_shape (strategy : Strategy) (patterns : List Patt
 private def languageEquation (strategy : Strategy) : SpaceSemantics.Equation :=
   (equations (executorHead strategy))[0]'(by cases strategy <;> decide +kernel)
 
-private def languageEnvironment (language : LanguageDef) (types terms : Term)
+private def languageEnvironment (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) : Subst :=
   [("subject", patternValue subject.erase), ("rows", encoded (providerRowsTerm rows)),
@@ -1587,7 +1587,7 @@ private theorem language_shape (strategy : Strategy) : (languageEquation strateg
     a "case" [v "language", .expression ((languageCases strategy).map fun row => .expression [row.1, row.2])] := by
   cases strategy <;> decide +kernel
 
-private theorem language_clause (strategy : Strategy) (language : LanguageDef) (types terms : Term)
+private theorem language_clause (strategy : Strategy) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) :
     clauses program (executorHead strategy)
@@ -1603,7 +1603,7 @@ private theorem language_clause (strategy : Strategy) (language : LanguageDef) (
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
 private theorem language_body_returns (strategy : Strategy) (state : State)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) :
     PureReturns program (languageEnvironment language types terms contexts compiled rows subject) state
@@ -1683,7 +1683,7 @@ private theorem language_body_returns (strategy : Strategy) (state : State)
           (v "rewrites") (v "rows") (v "matches")
           (by simp [matchBound, bound, selected, caller, languageEnvironment, applySubst, Subst.lookup])
 
-def languageQueryTerm (strategy : Strategy) (language : LanguageDef) (types terms : Term)
+def languageQueryTerm (strategy : Strategy) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) : Term :=
   .application (executorHead strategy)
@@ -1693,7 +1693,7 @@ def languageQueryTerm (strategy : Strategy) (language : LanguageDef) (types term
 /-- Both complete native entries execute their shared matcher and its retained
 bindings before the canonical guarded row continuations. -/
 theorem language_captured_returns (strategy : Strategy) (caller : Subst) (state : State)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan)
     (one two three : Atom)
@@ -1716,14 +1716,14 @@ theorem language_captured_returns (strategy : Strategy) (caller : Subst) (state 
   · rw [captured]
     exact language_clause strategy language types terms contexts compiled rows subject
 
-theorem language_returns (strategy : Strategy) (state : State) (language : LanguageDef) (types terms : Term)
+theorem language_returns (strategy : Strategy) (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) :
     PureReturns program [] state (encoded (languageQueryTerm strategy language types terms contexts compiled rows subject)) state
       (patternsValue (rewriteStepWithPremisesUsing (providerEnv rows) language subject.erase)) :=
   language_captured_returns strategy [] state language types terms contexts compiled rows subject _ _ _ (by simp)
 
-theorem language_completed_iff (strategy : Strategy) (state : State) (language : LanguageDef) (types terms : Term)
+theorem language_completed_iff (strategy : Strategy) (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan)
     (after : State) (answers input output : List Atom) :
@@ -1735,7 +1735,7 @@ theorem language_completed_iff (strategy : Strategy) (state : State) (language :
   pure_returns_completed_iff program [] state state _ _
     (language_returns strategy state language types terms contexts compiled rows subject) after answers input output
 
-theorem language_derivation_iff (strategy : Strategy) (state : State) (language : LanguageDef) (types terms : Term)
+theorem language_derivation_iff (strategy : Strategy) (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan)
     (after : State) (answers input output : List Atom) :
@@ -1747,7 +1747,7 @@ theorem language_derivation_iff (strategy : Strategy) (state : State) (language 
   pure_returns_derivation_iff program [] state state _ _
     (language_returns strategy state language types terms contexts compiled rows subject) after answers input output
 
-def ObservesRootReduct (strategy : Strategy) (state : State) (language : LanguageDef) (types terms : Term)
+def ObservesRootReduct (strategy : Strategy) (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : RuleProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan) (target : Pattern) : Prop :=
   ∃ reducts : List Pattern,
@@ -1756,7 +1756,7 @@ def ObservesRootReduct (strategy : Strategy) (state : State) (language : Languag
       (.complete state [patternsValue reducts] [] []) ∧ target ∈ reducts
 
 theorem observes_root_iff_gslt_step (strategy : Strategy) (state : State)
-    (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : VariableSourceProgram language.rewrites)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject : PatternPlan)
     (equationFree : language.isEquationFree = true) (target : Pattern) :
@@ -1796,7 +1796,7 @@ theorem incorrect_observation_refused (strategy : Strategy) (fixture : Condition
 
 /-- A future row occurrence is rejected even if the supplied bindings would
 otherwise satisfy a row's guards. Only a real authored occurrence can run. -/
-theorem future_occurrence_returns_nil (state : State) (language : LanguageDef)
+theorem future_occurrence_returns_nil (state : State) (language : LanguageDef.Source)
     (contexts : RewriteRule → Term) (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (compiled : VariableSourceProgram language.rewrites) (seed : Bindings) :
     PureReturns program [] state
@@ -2153,13 +2153,13 @@ open Mettapedia.OSLF.Binding.ScopedEncoding
 open Mettapedia.CategoryTheory.GroundPath
 open _root_.CategoryTheory
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 local instance : Quiver (Scope (signatureOf language)) := bindingFrameQuiver (signatureOf language)
 
 /-- Source success at an intrinsic context is equivalent to independently
 enabled execution and the existing permitted path, including binder frames
 compressed into authored constructor parameters. -/
-theorem source_path_permission_iff (state : State) (language : LanguageDef)
+theorem source_path_permission_iff (state : State) (language : LanguageDef.Source)
     (ordinal declarationIndex : Nat) (rule : RewriteRule) (permissions : OperationalPermissions) (address : List Nat)
     {sourceScope targetScope : Scope (signatureOf language)}
     (context : BindingContext (signatureOf language) sourceScope targetScope) (source target : Pattern) :
@@ -2339,7 +2339,7 @@ theorem allowed_observation_keeps_target_typing_separate (state : State) :
 
 def unselectedRule : RewriteRule := {outputRule with name := "unselected-scoped-output"}
 
-def filteredLanguage : LanguageDef :=
+def filteredLanguage : LanguageDef.Source :=
   {guardedScopedLanguage with rewrites := unselectedRule :: guardedScopedLanguage.rewrites}
 
 def filteredPermissions : Permissions := {permissionData with ruleIndices := some [1, 2]}

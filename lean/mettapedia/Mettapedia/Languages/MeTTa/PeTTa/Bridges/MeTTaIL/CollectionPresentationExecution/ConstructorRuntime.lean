@@ -101,7 +101,7 @@ private theorem ready_arguments_raw (index : Nat) (within : index < 11) :
 variable (program : SpaceSemantics.Program) (agreement : ProgramAgreementOn proofHeads runtime program)
 
 include agreement in
-theorem ready_returns_in (host : Effects.State) (language : LanguageDef)
+theorem ready_returns_in (host : Effects.State) (language : LanguageDef.Source)
     (free schemaFree : List (String × TypeExpr)) (schemaBound bound : List TypeExpr)
     (expected : TypeExpr) (label : String) (schemas sources : List Pattern) (row : GrammarRule) :
     PureReturns program [] host (readyCall language free schemaFree schemaBound bound expected label schemas sources row)

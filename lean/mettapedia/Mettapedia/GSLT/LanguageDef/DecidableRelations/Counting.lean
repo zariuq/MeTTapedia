@@ -111,13 +111,13 @@ theorem leftByCapture_of_mem_countingRules {signature : List (String × Nat)} {k
   · exact countMissRule_leftByCapture kind
 
 /-- **The language's other rules do not apply to the three judgments.** -/
-def CountingPrivate (language : LanguageDef) (signature : List (String × Nat)) (kind : CollType) : Prop :=
+def CountingPrivate (language : LanguageDef.Source) (signature : List (String × Nat)) (kind : CollType) : Prop :=
   ∀ rule ∈ language.rewrites, rule ∉ countingRules signature kind →
     ∀ judgment ∈ [equalJudgment, unequalJudgment, countJudgment], ∀ arguments,
       matchRule rule (.apply judgment arguments) = []
 
 /-- Privacy of the three judgments gives privacy of equality and disequality. -/
-theorem CountingPrivate.toPrivate {language : LanguageDef} {signature : List (String × Nat)} {kind : CollType}
+theorem CountingPrivate.toPrivate {language : LanguageDef.Source} {signature : List (String × Nat)} {kind : CollType}
     (privacy : CountingPrivate language signature kind) : Private language signature := by
   intro rule member notGenerated arguments
   by_cases inRules : rule ∈ countingRules signature kind
@@ -315,7 +315,7 @@ theorem countMiss_matches (notVector : kind ≠ .vec) (element value counted : P
 
 section Premises
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-- **A premise asking a judgment of instantiated arguments** holds exactly where the language derives it, and binds
 nothing. -/
@@ -404,7 +404,7 @@ theorem instantiate_different {sites : Pattern} {depth : ℕ} {bindings : Bindin
 
 section Judgments
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {signature : List (String × Nat)}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {signature : List (String × Nat)}
 
 /-- The only rules applying to a count judgment are the three counting rules. -/
 theorem eq_countRule {rule : RewriteRule} (privacy : CountingPrivate language signature kind)
@@ -576,7 +576,7 @@ def a : Pattern := .apply "A" []
 def b : Pattern := .apply "B" []
 
 /-- The counting rules over the two constants, for bags. -/
-def language : LanguageDef := ⟨"Counting", [], [], [], countingRules signature .hashBag⟩
+def language : LanguageDef.Source := ⟨"Counting", [], [], [], countingRules signature .hashBag⟩
 
 theorem rules : ∀ rule ∈ countingRules signature .hashBag, rule ∈ language.rewrites := fun _ member => member
 

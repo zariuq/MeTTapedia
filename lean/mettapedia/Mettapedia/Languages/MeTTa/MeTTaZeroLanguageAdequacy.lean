@@ -173,7 +173,7 @@ theorem query_rewrite_bag_adequate (model : Model) (space : model.Space)
     [rewriteStepWithPremisesUsing, applyRuleWithPremisesUsing,
       applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
       builtinRelationTuples, relationEnv, semanticRelationEnv, language,
-      definition, Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef.addLayer,
+      definition, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.addLayer,
       queryRewrite, evaluationRewrite,
       queryRequestPattern, queryAnswerPattern, evaluationRequestPattern,
       evaluationAnswerPattern, metavariable, matchPatternForRule,
@@ -202,7 +202,7 @@ theorem evaluation_rewrite_bag_adequate (model : Model) (space : model.Space)
     [rewriteStepWithPremisesUsing, applyRuleWithPremisesUsing,
       applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
       builtinRelationTuples, relationEnv, semanticRelationEnv, language,
-      definition, Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef.addLayer,
+      definition, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.addLayer,
       queryRewrite, evaluationRewrite,
       queryRequestPattern, queryAnswerPattern, evaluationRequestPattern,
       evaluationAnswerPattern, metavariable, matchPatternForRule,
@@ -886,7 +886,7 @@ def rules : List RuleSchema :=
 root.  `ZeroNativeUnsupported` is declared but intentionally has no rule, so
 an unsupported native former fails closed rather than becoming refutation. -/
 def definition : CalculusLanguageDef :=
-  { toLanguageDef := language
+  { toSource := language
     judgments :=
       [ { head := "ZeroNativeTop", arity := 1 },
         { head := "ZeroNativeEquation", arity := 1 },
@@ -931,7 +931,7 @@ private theorem root_terms : language.terms =
   by decide
 
 theorem definition_valid : definition.isValid = true := by
-  have rootValid : definition.toLanguageDef.validate = [] := by
+  have rootValid : definition.toSource.validate = [] := by
     simpa [definition] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [rootValid]

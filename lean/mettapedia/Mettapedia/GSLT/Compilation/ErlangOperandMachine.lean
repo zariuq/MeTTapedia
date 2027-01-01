@@ -60,7 +60,7 @@ def ListSort.empty (l : ListSort) := app l.nil
     l.encode (x::xs) = l.push x (l.encode xs) := rfl
 
 /-- The list notation carries both its constructor sorts and its field sorts. -/
-def ListSort.declared (l : ListSort) (language : LanguageDef) : Bool :=
+def ListSort.declared (l : ListSort) (language : LanguageDef.Source) : Bool :=
   language.terms.any (fun g => g.label == l.nil && g.category == l.sort && g.params.isEmpty) &&
   language.terms.any (fun g => g.label == l.cons && g.category == l.sort &&
     g.params.map TermParam.typeExpr == [.base l.element,.base l.sort])
@@ -150,16 +150,16 @@ def operandPort : Pattern → Bool
   | .apply "ErReturn" [_,.apply "ErKGather" _] => true
   | _ => false
 
-def install (o : Order) (input : LanguageDef) : LanguageDef :=
+def install (o : Order) (input : LanguageDef.Source) : LanguageDef.Source :=
   {input with
     terms := input.terms ++ constructors o
     «rewrites» := input.rewrites.filter (fun r => !operandPort r.left) ++ rows o}
 
-theorem inherited {input : LanguageDef} {r : RewriteRule} (o : Order)
+theorem inherited {input : LanguageDef.Source} {r : RewriteRule} (o : Order)
     (member : r ∈ input.rewrites) (outside : operandPort r.left = false) :
     r ∈ (install o input).rewrites := List.mem_append_left _ (List.mem_filter.mpr ⟨member,by simp [outside]⟩)
 
-theorem installed {o : Order} {r : RewriteRule} (input : LanguageDef) (member : r ∈ rows o) :
+theorem installed {o : Order} {r : RewriteRule} (input : LanguageDef.Source) (member : r ∈ rows o) :
     r ∈ (install o input).rewrites := List.mem_append_right _ member
 
 /-- The selected ports of the actual file are the two list-entry rows,
@@ -171,14 +171,14 @@ theorem authored_ports :
        "StartEmpty","StartMore","ReverseMore","ReverseDone"] := by decide +kernel
 
 /-- Public input is an assembled Core Erlang program and a strategy text. -/
-def derive (text : String) (program : Program) (initialDepth : Nat := 0) : Except String LanguageDef := do
+def derive (text : String) (program : Program) (initialDepth : Nat := 0) : Except String LanguageDef.Source := do
   let o ← read text
   let prepared ← ErlangCompilation.prepareWith ErlangContinuationRules.instruction program initialDepth
   let machine := install o (ErlangContinuationRules.install prepared.compiled)
   if machine.validate.isEmpty then return machine
   else throw s!"invalid derived machine: {reprStr machine.validate}"
 
-theorem derive_iff (text : String) (program : Program) (depth : Nat) (output : LanguageDef) :
+theorem derive_iff (text : String) (program : Program) (depth : Nat) (output : LanguageDef.Source) :
     derive text program depth = .ok output ↔
       ∃ o prepared, read text = .ok o ∧ ErlangCompilation.prepareWith ErlangContinuationRules.instruction program depth = .ok prepared ∧
         (install o (ErlangContinuationRules.install prepared.compiled)).validate = [] ∧ output = install o (ErlangContinuationRules.install prepared.compiled) := by
@@ -195,7 +195,7 @@ theorem derive_iff (text : String) (program : Program) (depth : Nat) (output : L
         exact eq_comm
       | cons err rest => simp [bind,Except.bind,valid,throw,throwThe,MonadExceptOf.throw]
 
-def asModule (machine : LanguageDef) : LanguageDef.ModuleSource.Module :=
+def asModule (machine : LanguageDef.Source) : LanguageDef.ModuleSource.Module :=
   ⟨[],"ErlangOperandMachine",[⟨"Execution",[],.extend none
     [.types machine.types,.terms machine.terms,.equations machine.equations,.rewrites machine.rewrites]⟩],
     some (["Execution"],[])⟩
@@ -209,7 +209,7 @@ private def checkRow (r : RewriteRule) :=
 
 private theorem checked (o : Order) : (rows o).all checkRow = true := by cases o <;> decide +kernel
 
-private theorem instance_step {lang : LanguageDef} {r : RewriteRule} (member : r ∈ lang.rewrites)
+private theorem instance_step {lang : LanguageDef.Source} {r : RewriteRule} (member : r ∈ lang.rewrites)
     (ok : checkRow r = true) (b : Bindings) (base : BasePremiseEvaluator) :
     Step base lang (applyBindings b r.left) (applyBindings b r.right) := by
   simp only [checkRow,Bool.and_eq_true,List.isEmpty_iff] at ok
@@ -222,12 +222,12 @@ private theorem instance_step {lang : LanguageDef} {r : RewriteRule} (member : r
 
 /-- Every generated rule fires at every substitution in the installed
 language, for any base premise evaluator. -/
-theorem fires {o : Order} (input : LanguageDef) {r : RewriteRule} (member : r ∈ rows o)
+theorem fires {o : Order} (input : LanguageDef.Source) {r : RewriteRule} (member : r ∈ rows o)
     (b : Bindings) (base : BasePremiseEvaluator) :
     Step base (install o input) (applyBindings b r.left) (applyBindings b r.right) :=
   instance_step (installed input member) (List.all_eq_true.mp (checked o) r member) b base
 
-abbrev Runs (base : BasePremiseEvaluator) (o : Order) (input : LanguageDef) :=
+abbrev Runs (base : BasePremiseEvaluator) (o : Order) (input : LanguageDef.Source) :=
   Relation.ReflTransGen (Step base (install o input))
 
 private def held (kind environment rest : Pattern) (more : Bindings) : Bindings :=
@@ -239,7 +239,7 @@ local macro "operand_fields" : tactic => `(tactic|
     Order.gathered,applyBindings,ErlangCompilation.rule,List.find?,ListSort.push,ListSort.empty,codeList,valueList,
     ListSort.encode,ErlangCompilation.linked,ErlangCompilation.node] at *)
 
-private theorem code_reversal (input : LanguageDef) (base : BasePremiseEvaluator) (kind environment rest : Pattern)
+private theorem code_reversal (input : LanguageDef.Source) (base : BasePremiseEvaluator) (kind environment rest : Pattern)
     (xs acc : List Pattern) :
     Runs base .rightToLeft input
       (reverseCodes kind (codeList.encode xs) (codeList.encode acc) environment rest)
@@ -261,7 +261,7 @@ private theorem code_reversal (input : LanguageDef) (base : BasePremiseEvaluator
       exact fire
     simpa [List.reverse_cons,List.append_assoc] using (ih (x::acc)).head step
 
-private theorem values_reversal (input : LanguageDef) (base : BasePremiseEvaluator) (o : Order)
+private theorem values_reversal (input : LanguageDef.Source) (base : BasePremiseEvaluator) (o : Order)
     (kind environment original rest : Pattern) (xs acc : List Pattern) :
     Runs base o input (reverseValues kind (valueList.encode xs) (valueList.encode acc) environment original rest)
       (build kind (valueList.encode (xs.reverse ++ acc)) environment original rest) := by
@@ -283,7 +283,7 @@ private theorem values_reversal (input : LanguageDef) (base : BasePremiseEvaluat
       exact fire
     simpa [List.reverse_cons,List.append_assoc] using (ih (x::acc)).head step
 
-theorem entry_visits (input : LanguageDef) (base : BasePremiseEvaluator) (o : Order)
+theorem entry_visits (input : LanguageDef.Source) (base : BasePremiseEvaluator) (o : Order)
     (kind environment rest : Pattern) (xs : List Pattern) :
     Runs base o input (start kind (codeList.encode xs) environment rest)
       (visit o kind (codeList.encode (o.visit xs)) environment rest) := by
@@ -297,7 +297,7 @@ theorem entry_visits (input : LanguageDef) (base : BasePremiseEvaluator) (o : Or
       exact fire
     simpa [Order.visit] using (code_reversal input base kind environment rest xs []).head step
 
-private theorem last_value (input : LanguageDef) (base : BasePremiseEvaluator) (o : Order)
+private theorem last_value (input : LanguageDef.Source) (base : BasePremiseEvaluator) (o : Order)
     (kind environment rest x : Pattern) (acc : List Pattern) :
     Runs base o input (returned (valueList.encode [x]) (gather kind codeList.empty environment (valueList.encode acc) rest))
       (build kind (valueList.encode (o.gathered (x::acc))) environment (valueList.encode (x::acc)) rest) := by
@@ -317,7 +317,7 @@ private theorem last_value (input : LanguageDef) (base : BasePremiseEvaluator) (
     operand_fields
     exact fire
 
-private theorem gather_all (input : LanguageDef) (base : BasePremiseEvaluator) (o : Order)
+private theorem gather_all (input : LanguageDef.Source) (base : BasePremiseEvaluator) (o : Order)
     (kind environment rest : Pattern) (f : Pattern → Pattern) (x : Pattern) (xs acc : List Pattern)
     (returns : ∀ c ∈ x::xs, ∀ frame, Runs base o input (evalAt c environment frame)
       (returned (valueList.encode [f c]) frame)) :
@@ -344,7 +344,7 @@ the lexical values to the real consumer. The traversal executes the
 installed rows; the hypothesis concerns only evaluation of individual code
 references with the pending continuation. No cost or effect-independence
 claim is made for an arbitrary Erlang operand. -/
-theorem lexical_operands (input : LanguageDef) (base : BasePremiseEvaluator) (o : Order)
+theorem lexical_operands (input : LanguageDef.Source) (base : BasePremiseEvaluator) (o : Order)
     (kind environment rest : Pattern) (f : Pattern → Pattern) (xs : List Pattern)
     (returns : ∀ c ∈ xs, ∀ frame, Runs base o input (evalAt c environment frame)
       (returned (valueList.encode [f c]) frame)) :

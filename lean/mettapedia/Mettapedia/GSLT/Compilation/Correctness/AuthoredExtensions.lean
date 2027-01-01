@@ -74,15 +74,15 @@ def realization : CoGSLTLayer.Realization calculusAdmissionLayer
 
 /-- The declarations and their programs may live in different
 universes, since a program carries a type of sites. -/
-def read? (L : Syntax.LanguageDef) (d : CalculusSyntax) : Option Program :=
+def read? (L : Syntax.LanguageDef.Source) (d : CalculusSyntax) : Option Program :=
   (calculusAdmissionLayer.elaborate L d).map (realization.compile L)
 
-theorem read_eq (L : Syntax.LanguageDef) (d : CalculusSyntax) :
+theorem read_eq (L : Syntax.LanguageDef.Source) (d : CalculusSyntax) :
     read? L d = (admit? L d).map compile := by
   rw [admit?_eq_map_admitCalculus?, Option.map_map]
   rfl
 
-theorem accepted_iff (L : Syntax.LanguageDef) (d : CalculusSyntax) (x : Pattern) :
+theorem accepted_iff (L : Syntax.LanguageDef.Source) (d : CalculusSyntax) (x : Pattern) :
     (∃ p, read? L d = some p ∧ Answer p x) ↔
       ∃ D, admit? L d = some D ∧ ∃ proof, checkRaw D x proof = true := by
   rw [read_eq]
@@ -95,7 +95,7 @@ theorem accepted_iff (L : Syntax.LanguageDef) (d : CalculusSyntax) (x : Pattern)
 
 /-- A change of declaration presentation, by equations and any number
 of authoring rewrites, leaves the entire compiled layer unchanged. -/
-theorem read_congr (L : Syntax.LanguageDef) {a b : CalculusSyntax}
+theorem read_congr (L : Syntax.LanguageDef.Source) {a b : CalculusSyntax}
     (path : calculusSyntaxGSLT.closure.Step a b) : read? L a = read? L b := by
   obtain ⟨c, run, e⟩ := path
   have same := GSLT.MultiStep.rec (S := calculusSyntaxGSLT)
@@ -106,7 +106,7 @@ theorem read_congr (L : Syntax.LanguageDef) {a b : CalculusSyntax}
 
 /-- An ordered list of goals has a Transform answer for each occurrence
 exactly when the proof-search GSLT reaches its empty goal list. -/
-theorem goals_iff (L : Syntax.LanguageDef) (c : AdmittedCalculusAt L) (goals : List Pattern) :
+theorem goals_iff (L : Syntax.LanguageDef.Source) (c : AdmittedCalculusAt L) (goals : List Pattern) :
     (∀ x ∈ goals, Answer (compile (c.checked L)) x) ↔
       proofSearchRealization.compile L c goals := by
   rw [proofSearchRealization_adequate]
@@ -189,7 +189,7 @@ proof. The stability premise can be discharged by `invariant_iff`. -/
 theorem authored_result {d : CalculusSyntax}
     (admitted : admit? A.stage.language d = some D)
     (stable : EquationInvariant (ScopedObservations.steps A) (accepts D J)) (x : Pattern) :
-    D.val.toLanguageDef = A.stage.language ∧ read? A.stage.language d = some (compile D) ∧
+    D.val.toSource = A.stage.language ∧ read? A.stage.language d = some (compile D) ∧
     ((∃ y, A.stage.Run A.select x y ∧ Answer (compile D) (J y)) ↔
       ∃ z, A.stage.source.MultiStep x z ∧ ∃ proof, checkRaw D (J z) proof = true) := by
   refine ⟨admitted_erase_eq admitted, by rw [read_eq, admitted]; rfl, ?_⟩

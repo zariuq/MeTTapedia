@@ -39,7 +39,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 def paperSig : GrammarSig :=
   Algorithms.GF.Generated.PaperAmbiguitySig.sig
 
-def paperSyntaxLang : LanguageDef :=
+def paperSyntaxLang : LanguageDef.Source :=
   gfSyntaxLanguageDef paperSig
 
 def checkedPattern? (t : RawTerm) : Option Pattern :=
@@ -112,7 +112,7 @@ private def ensureBool (label : String) (b : Bool) : IO Unit :=
   ensureEq "term count" (toString paperSyntaxLang.terms.length) "26"
   ensureEq "equation count" (toString paperSyntaxLang.equations.length) "0"
   ensureEq "rewrite count" (toString paperSyntaxLang.rewrites.length) "0"
-  ensureBool "validation clean" (LanguageDef.validate paperSyntaxLang == [])
+  ensureBool "validation clean" (LanguageDef.Source.validate paperSyntaxLang == [])
   ensureEq "type names"
     (toString (paperSyntaxLang.types.map (fun t : TypeDecl => t.name)))
     (toString paperTypeNames)

@@ -51,7 +51,7 @@ def coreModule : Module :=
   {original with theories := [⟨"Scope",[],.extend none
     [.types guest.types,.terms guest.terms,.equations guest.equations,.rewrites guest.rewrites]⟩]}
 
-private def coreRows : LanguageDef := module_language_view% ((withEntry [] coreModule CheckedViews.rows).toOption)
+private def coreRows : LanguageDef.Source := module_language_view% ((withEntry [] coreModule CheckedViews.rows).toOption)
 
 set_option maxHeartbeats 1500000 in
 private theorem core_rows : (withEntry [] coreModule CheckedViews.rows).toOption = some coreRows := by decide_cbv
@@ -63,7 +63,7 @@ private theorem core_infer : CheckedViews.readOutput coreRows = some (guest,[]) 
 The equality is checked on the complete authored signature and all rules. -/
 theorem core_read :
     (elaborate [] coreModule).toOption =
-      DeclaredRewriteRuleControls.PermutingRule.language.toOption.map LanguageDef.eraseBinderMetadata :=
+      DeclaredRewriteRuleControls.PermutingRule.language.toOption.map LanguageDef.Source.eraseBinderMetadata :=
   ((CheckedViews.of_rows core_rows core_infer).1).trans guest_read.symm
 
 theorem core_checked : authoredForwardCheck [] coreModule text = true := by

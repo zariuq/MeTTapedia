@@ -62,8 +62,8 @@ example (rt : RuntimeState) (label : String) :
     simp [RuntimeState.stepSpec?, RuntimeState.step?, RuntimeState.stepNormal, h]
 
 example :
-    LanguageDef.validate metamathLanguageDef = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+    LanguageDef.Source.validate metamathLanguageDef = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   · rfl
   · decide +kernel
   · decide +kernel
@@ -72,9 +72,9 @@ example :
   · decide +kernel
   · decide +kernel
   · intro rewrite membership
-    apply LanguageDef.validateRewrite_eq_nil_of_plainRewriteOk
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_plainRewriteOk
     have rows : metamathLanguageDef.rewrites.all
-        (LanguageDef.plainRewriteOk metamathLanguageDef) = true := by
+        (LanguageDef.Source.plainRewriteOk metamathLanguageDef) = true := by
       decide +kernel
     exact List.all_eq_true.mp rows rewrite membership
 

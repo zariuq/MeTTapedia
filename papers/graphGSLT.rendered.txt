@@ -6,8 +6,8 @@ A Didactic Theory of Graph Representations, Small-Step GSLTs, and Compositional 
                                 September 2026 — working draft
 
 
-                                               Abstract
-         A finite graph may be stored as an edge list, adjacency matrix, family of neighbour rows,
+                                              Abstract
+        A finite graph may be stored as an edge list, adjacency matrix, family of neighbour rows,
     finite neighbour sets, incidence matrix, or compressed sparse row structure. These carriers
     describe the same mathematical object but have different query, revision, conversion, and
     memory behaviour. We present a Lean 4 formalization that keeps those claims separate and then
@@ -15,24 +15,25 @@ A Didactic Theory of Graph Representations, Small-Step GSLTs, and Compositional 
     is a Mathlib SG(Finn). A representation refinement is an actual construction together with a
     commuting theorem. We distinguish such extensional refinements from operational algorithms:
     wrapping an entire conversion function in one rewrite records an itinerary, but does not expose
-    the conversion’s internal computation. The first detailed conversion machine materializes an edge
-    list as an adjacency matrix by consuming one stored edge occurrence per rewrite. Its executable
-    step function is exactly equivalent to its relational semantics, every step preserves an exact
-    completion invariant, and its terminal matrix is proved equal to the independent refinement.
-    The same construction is authored as a nonempty sorted LanguageDef: its generic executor
-    consumes one edge occurrence per Write rule and builds one persistent symmetric-update node,
-    while an independent denotation commutes with the detailed matrix machine. The second
-    detailed LanguageDef moves inside graph mathematics itself. It executes append, reverse, and
-    homomorphic map on finite-graph walks, one edge at a time. Repeated endpoint indices and
-    explicit adjacency queries make malformed joins and forged non-edges fail closed; proof-relevant
-    executions terminate at exactly the corresponding Mathlib walk operations with closed linear
-    step counts. From this same sorted constructor inventory and guarded rewrite relation we
-    generate an endpoint-indexed native walk judgment. Every Mathlib walk inhabits that judgment,
-    canonical encodings are injective, and identity, composition, reversal, and homomorphic map
-    form a certified reachability proof theory whose operations retain exact GSLT executions.
-    Semantic invariants are characterized as realizations into discrete semantic GSLTs. Resource use
-    is additional proof-relevant structure, not something recoverable from a bare rewrite relation:
-    costed GSLTs form a category, writer enrichment is functorial, and cost erasure is natural.
+    the conversion’s internal computation. The first detailed conversion machine materializes an
+    edge list as an adjacency matrix by consuming one stored edge occurrence per rewrite. Its
+    executable step function is exactly equivalent to its relational semantics, every step preserves
+    an exact completion invariant, and its terminal matrix is proved equal to the independent
+    refinement. The same construction is authored as a nonempty sorted LanguageDef.Source:
+    its generic executor consumes one edge occurrence per Write rule and builds one persistent
+    symmetric-update node, while an independent denotation commutes with the detailed matrix
+    machine. The second presentation moves inside graph mathematics itself. It executes append,
+    reverse, and homomorphic map on finite-graph walks, one edge at a time. Repeated endpoint
+    indices and explicit adjacency queries make malformed joins and forged non-edges fail closed;
+    proof-relevant executions terminate at exactly the corresponding Mathlib walk operations with
+    closed linear step counts. From this same sorted constructor inventory and guarded rewrite
+    relation we generate an endpoint-indexed native walk judgment. Every Mathlib walk inhabits
+    that judgment, canonical encodings are injective, and identity, composition, reversal, and
+    homomorphic map form a certified reachability proof theory whose operations retain exact
+    GSLT executions. Semantic invariants are characterized as realizations into discrete semantic
+    GSLTs. Resource use is additional proof-relevant structure, not something recoverable from a
+    bare rewrite relation: costed GSLTs form a category, writer enrichment is functorial, and cost
+    erasure is natural.
         The theory includes positive and negative examples for six ordinary graph representations;
     exact refinement maps through a canonical matrix waist; the first occurrence-level conversion
     GSLT; semantic machines for revision and querying; a bridge to ordinary Mathlib matrices;
@@ -74,10 +75,10 @@ Contents
 4 From refinement specifications to a detailed conversion GSLT                                         6
   4.1 The canonical matrix waist . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         6
   4.2 Occurrence-by-occurrence edge-list materialization . . . . . . . . . . . . . . . . . .           7
-  4.3 The rewrite-bearing LanguageDef . . . . . . . . . . . . . . . . . . . . . . . . . . . .          8
+  4.3 A presentation with rewrite rules . . . . . . . . . . . . . . . . . . . . . . . . . . . .        8
   4.4 Soundness, exactness, and no invention . . . . . . . . . . . . . . . . . . . . . . . . .         9
 
-5 Walk algebra as an operational LanguageDef                                                           9
+5 A language for walk operations                                                                      9
 
 6 Native types and reachability proofs                                                                11
 
@@ -111,7 +112,7 @@ Contents
 13 Transporting ordinary graph theorems                                                                                                 20
    13.1 Hamiltonian cycles, Ore, and Dirac . . . . . . . . . . . . . . . . . . . . . . . . . . .                                        20
 
-14 When a LanguageDef has transformation semantics                                                                                      22
+14 When a presentation specifies transformations                                                                                        22
 
 15 Why this organization scales beyond graphs                                                                                           22
 
@@ -396,18 +397,18 @@ rewrites and contains the cells 0−−1 and 1−−2; the non-edge 0−−2 sta
 containing only a loop materializes to the empty matrix. These examples distinguish occurrence
 consumption, no-invention, and loop erasure.
 
-4.3   The rewrite-bearing LanguageDef
-The detailed state machine also has an authored source in the shared LanguageDef format. It
-declares five sorts and nine sorted constructors:
+4.3   A presentation with rewrite rules
+The detailed state machine also has an authored source in the shared LanguageDef.Source format.
+It declares five sorts and nine sorted constructors:
            VertexZero    :   Vertex                     VertexSucc :              Vertex → Vertex
            EdgeValue     :   Vertex2 → Edge               EdgesNil :              Edges
            EdgesCons     :   Edge × Edges → Edges      MatrixEmpty :              Matrix
   MatrixSetSymmetric     :   Matrix × Vertex2 → Matrix       Active :             Edges × Matrix → State
                 Done     :   Matrix → State.
-The actual definition is assembled as a five-field LanguageDef; the only operational authority is its
-two explicit rewrite rows:
-def language : LanguageDef :=
-  LanguageDef.ofCore "EdgeListToMatrix" types terms []
+The five source fields include two explicit rewrite rows. They determine which transitions are
+possible.
+def language : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "EdgeListToMatrix" types terms []
     [writeRule, finishRule]
 
 Write:
@@ -419,8 +420,8 @@ Finish:
   Active(EdgesNil(), Matrix) ~> Done(Matrix)
 
 There is no constructor named convert, route, or via, and neither rewrite invokes a host conversion
-function. The generic LanguageDef executor matches and instantiates these rows directly. For every
-canonical typed state (s), the formalization proves the exact list equality
+function. The generic LanguageDef.Source executor matches and instantiates these rows directly.
+For every canonical typed state (s), the formalization proves the exact list equality
 
                       rewriteOnce(encode(s)) = map(encode, toList(step?(s))).
 
@@ -454,15 +455,15 @@ denotational theorem and shows that the small-step machine implements the same c
 used by the refinement layer.
 
 
-5     Walk algebra as an operational LanguageDef
+5     A language for walk operations
 Representation conversion is not the only place where graph mathematics has useful operational
 structure. A Mathlib walk is already an indexed object: WalkG (u, v) carries its start and end
 vertices, and every constructor carries evidence that its next pair is adjacent. This makes walk
-append, reverse, and homomorphic map a particularly clean second LanguageDef vertical.
+append, reverse, and homomorphic map a particularly clean second language example.
     The authored language has five sorts, Vertex, WalkNode, Walk, Frames, and State, and thirteen
 rewrite rows. Its definition is not a wrapper around the three Mathlib functions:
-def language : LanguageDef :=
-  LanguageDef.ofCore "FiniteGraphWalkOperations"
+def language : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "FiniteGraphWalkOperations"
     types terms []
     [ AppendStart, AppendScanCons, AppendScanNil,
       AppendRebuildCons, AppendRebuildNil,
@@ -1097,15 +1098,15 @@ than preserving a name without a theorem.
 
 
                                                     21
-14    When a LanguageDef has transformation semantics
-An earlier draft included a validated LanguageDef that declared names for graphs, layouts, routes,
-plans, and commands while providing no equations or rewrites. That declaration has been removed
-from the active graph umbrella and from the claimed formal stack. Validation of a constructor
-vocabulary establishes only that the declaration is internally well formed; it does not determine
-graph payloads, route endpoints, conversion behavior, or execution.
+14    When a presentation specifies transformations
+An earlier draft included a validated LanguageDef.Source that declared names for graphs, layouts,
+routes, plans, and commands while providing no equations or rewrites. That declaration has
+been removed from the active graph umbrella and from the claimed formal stack. Validation of a
+constructor vocabulary establishes only that the declaration is internally well formed; it does not
+determine graph payloads, route endpoints, conversion behavior, or execution.
     The negative criterion is simple. If two incompatible conversion functions can be placed behind
-the same declared route name without changing the LanguageDef, then the declaration is not an
-authority for that conversion. Similarly, a term such as via(plan, graph) has no operational
+the same declared route name without changing the LanguageDef.Source, then the declaration is
+not an authority for that conversion. Similarly, a term such as via(plan, graph) has no operational
 content until its graph encoding, typed plan elaboration, and rewrite behavior are derived from
 inspectable rules.
     Sections 4.3 and 5 supply two positive replacements. The first encodes a complete conversion
@@ -1113,12 +1114,11 @@ state, lets two rewrites determine every successor, and commutes with an indepen
 interpretation. The second gives thirteen local rules for three ordinary walk operations and proves
 exact correspondence with Mathlib. Both are genuine operational language definitions; neither
 delegates its complete operation to an external relation.
-    Section 6 adds a second test: a useful LanguageDef should support derived judgments that
-actually depend on its syntax and dynamics. The walk native type depends simultaneously on
-generated sort checking, constructor fibres, and successful guarded execution. Removing the
-adjacency premise changes the negative theorem, and changing the rewrite table changes the
-behavioral modality. The type theory is therefore downstream of the LanguageDef rather than
-administrative metadata placed beside it.
+    Section 6 adds a second test: a useful presentation should support derived judgments that actually
+depend on its syntax and dynamics. The walk native type depends simultaneously on generated sort
+checking, constructor fibres, and successful guarded execution. Removing the adjacency premise
+changes the negative theorem, and changing the rewrite table changes the behavioral modality. The
+type theory is therefore downstream of the source presentation itself.
     It is not yet a general graph-plan language. Such a language still needs a canonical graph
 payload codec, endpoint-safe typed plan elaboration, local rules for every supported algorithm, and
 a generated runtime realization. Plan composition may then elaborate into the existing indexed
@@ -1133,7 +1133,6 @@ serialized array. These can denote the same syntax while having very different s
 sharing, and query costs. Rewriting the representation is semantically silent only relative to a
 selected meaning; beta reduction or belief revision changes that meaning and needs a semantic step.
     The graph development therefore suggests a reusable recipe:
-
   1. choose an established declarative object;
 
   2. define concrete presentations and independent denotations;
@@ -1145,13 +1144,13 @@ selected meaning; beta reduction or belief revision changes that meaning and nee
   5. map conversion to discrete semantics, revision to semantic dynamics, and queries to semantic
      request/answer machines;
 
-
+  6. add cost only as selected grading over exposed local steps, or label it explicitly as an abstract
+     model over refinement legs;
 
                                                  22
-  6. add cost only as selected grading over exposed local steps, or label it explicitly as an abstract
-     model over refinement legs;
-  7. prove both a useful positive result and a discriminating negative result for every abstraction
+  7. prove both a useful positive result and a discriminating negative result for every abstraction
      boundary.
+
 For world-model calculi, this says that one world may have many physical representations, each
 with distinct revision and extraction behavior. A planner over Bayesian networks or a probabilistic
 logic engine over decision diagrams can then be studied as a representation-sensitive coGSLT-like
@@ -1162,12 +1161,12 @@ interface without turning scheduling, probability tables, or cache layout into s
 Table 3 lists the principal formal components. Module names are given rather than unstable line
 numbers.
     At the formalization snapshot described here, the graph-representation umbrella builds suc-
-cessfully with the operational matrix-construction and walk LanguageDefs included and the earlier
-empty graph vocabulary excluded. Focused audits of this tranche find no proof placeholders, theorem
-wishlists, native-decision shortcuts, or new project axioms. Axiom reports for the selected theorems
-remain within ordinary Lean foundations where required (propositional extensionality, classical
-choice, and quotient soundness). These facts concern the Lean objects above; they do not certify an
-as-yet-unwritten CeTTa runtime or solver connection.
+cessfully with the operational matrix-construction and walk source presentations included and the
+earlier empty graph vocabulary excluded. Focused audits of this tranche find no proof placeholders,
+theorem wishlists, native-decision shortcuts, or new project axioms. Axiom reports for the selected
+theorems remain within ordinary Lean foundations where required (propositional extensionality,
+classical choice, and quotient soundness). These facts concern the Lean objects above; they do not
+certify an as-yet-unwritten CeTTa runtime or solver connection.
 
 
 17    Conclusion
@@ -1176,19 +1175,30 @@ interchangeable.” It is a network of concrete presentations over a shared math
 proof-bearing constructions between them and explicit operational theories for the motions that
 matter.
     In the resulting picture:
+
   • Mathlib graph theory says what a graph and its properties mean;
+
   • refinement functions say which target carriers are constructed and prove what those carriers
     denote;
+
   • detailed GSLTs say how exposed local states transform;
+
   • native types organize constructor shape, endpoint fibres, and behavioral reachability into
     derived mathematical judgments;
+
   • semantic revision and query GSLTs say how graph meaning and observations evolve;
+
   • operational realizations and denotation squares make the entire chain compose;
+
   • costed theories say when a correct representation change is worth its time and space;
+
   • negative theorems say exactly what every forgetful map loses.
+
 That organization is useful for ordinary graph algorithms, but its larger value is methodological. It
 offers a prototype mathematical library in which declarative truth and operational behavior are
 both first-class, cleanly separated, and then reconnected by proofs.
+
+
 
                                                  23
 Module family                        Principal checked content
@@ -1349,8 +1359,8 @@ This boundary is not yet connected to the graph GSLTs and is not part of the pro
                                                        26
   2. add terminating and confluent immediate-backtrack cancellation plus incremental trail/path
      admission;
-  3. generalize the selected operational LanguageDef into a canonical graph-payload codec and
-     endpoint-safe typed plan compiler;
+  3. generalize the selected operational LanguageDef.Source into a canonical graph-payload codec
+     and endpoint-safe typed plan compiler;
   4. connect structural grades to selected physical implementations and measurements;
   5. extend higher graphs from detailed queries to occurrence-preserving revision and construction
      machines;

@@ -25,7 +25,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tcalc", type=Path, default=WORKSPACE / "tcalc")
-    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE / "hyperon/cetta-megalodon-source-20261104")
+    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE / "hyperon/lean-arena")
     parser.add_argument("--megalodon", type=Path, default=WORKSPACE / "Mettapedia/megalodon")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

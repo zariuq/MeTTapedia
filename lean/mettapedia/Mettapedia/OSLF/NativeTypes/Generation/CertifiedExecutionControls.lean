@@ -65,7 +65,7 @@ theorem lambda_firing_rejects_forged_session (installed : BindingPipeline.Instal
   exact ⟨no_forged_session installed betaSource actual session,
     actual_successor_prevents_absence installed betaSource actual session⟩
 
-def originalControls (language : LanguageDef) (source : Installed.Source) (budget : Nat) : Bool :=
+def originalControls (language : LanguageDef.Source) (source : Installed.Source) (budget : Nat) : Bool :=
   match BindingPipeline.Controls.installLanguage language with
   | .error _ => false
   | .ok installed =>

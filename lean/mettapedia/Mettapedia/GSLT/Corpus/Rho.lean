@@ -47,7 +47,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `Rho.module`, read from its module source. -/
-def rho : LanguageDef := module_language_view% RhoCalc.language.toOption
+def rho : LanguageDef.Source := module_language_view% RhoCalc.language.toOption
 
 theorem rho_loaded : RhoCalc.language.toOption = some rho := by decide +kernel
 

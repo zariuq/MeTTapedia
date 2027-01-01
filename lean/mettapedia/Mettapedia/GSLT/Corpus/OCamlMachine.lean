@@ -50,7 +50,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `OCamlMachine.module`, read from its module source. -/
-def ocamlMachine : LanguageDef := module_language_view% OCamlMachine.language.toOption
+def ocamlMachine : LanguageDef.Source := module_language_view% OCamlMachine.language.toOption
 
 theorem ocamlMachine_loaded : OCamlMachine.language.toOption = some ocamlMachine := by decide +kernel
 

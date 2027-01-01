@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Logic.Relation
 public import Mettapedia.Languages.Lean.Spec.Versions.RevisionFamily
+public import Mettapedia.Languages.Lean.Spec.Versions.MarkedTyping
 
 /-!
 # Histories with explicit permissions
@@ -82,7 +83,9 @@ structure Mutual (p : AxiomPolicy) (t : Theory) (U : Nat) (s : DefinitionSafety)
   scope : ∀ d ∈ defs, d.type.LevelWF U ∧ d.value.LevelWF U ∧
     d.value.ClosedN 0 ∧ t.permitted d.value
   domains : ∀ d ∈ defs, Derives t U s [] d.type d.type (.sort d.level)
-  bodies : ∀ d ∈ defs, Derives (t.append (mutualInfos U s defs)) U s [] d.value d.value d.type
+  /-- Peers may unfold while comparing types. Each submitted value
+  still requires introduction by its own syntax. -/
+  bodies : ∀ d ∈ defs, Marked.Body (t.append (mutualInfos U s defs)) U s [] d.value d.type
 
 theorem Mutual.valid (ok : Valid t) (block : Mutual policy t U s defs) :
     Valid (t.append (mutualInfos U s defs)) := by

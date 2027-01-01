@@ -180,17 +180,17 @@ abbrev definition : CalculusLanguageDef :=
         lamCongruenceRule]
     conversion := some conversionDeclaration }
 
-def language : LanguageDef := definition.toLanguageDef
+def language : LanguageDef.Source := definition.toSource
 def calculus := definition.toCalculus
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly language <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly language <;>
     simp [language, lfSortType, lfTermType, lfNameType, lfIndexType,
-      constructor, LanguageDef.typeNames,
+      constructor, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem definition_valid : definition.isValid = true := by
-  have hvalidate : definition.toLanguageDef.validate = [] := by
+  have hvalidate : definition.toSource.validate = [] := by
     simpa [language] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

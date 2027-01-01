@@ -181,7 +181,7 @@ theorem fill_binaryContext {presentation : ValidatedLanguageDef} {rule : Grammar
 /-- **An erasing equation** of a language at a sort: `e(x, y) = x`, authored
 without premise, for a declared constructor `e` of the sort with two plain
 arguments of the sort. -/
-structure ErasingEquation (lang : LanguageDef) (sort : String) (rule : GrammarRule)
+structure ErasingEquation (lang : LanguageDef.Source) (sort : String) (rule : GrammarRule)
     (equation : Equation) : Prop where
   declared : rule ∈ lang.terms
   category : rule.category = sort
@@ -194,7 +194,7 @@ structure ErasingEquation (lang : LanguageDef) (sort : String) (rule : GrammarRu
     equation.left = .apply rule.label [.fvar kept, .fvar erased] ∧ equation.right = .fvar kept
 
 /-- One instance of an erasing equation. -/
-theorem ErasingEquation.generator {lang : LanguageDef} {sort : String} {rule : GrammarRule}
+theorem ErasingEquation.generator {lang : LanguageDef.Source} {sort : String} {rule : GrammarRule}
     {equation : Equation} (erasing : ErasingEquation lang sort rule equation)
     (base : BasePremiseEvaluator) (first second : Pattern) :
     EquationGenerator base lang (.apply rule.label [first, second]) first := by
@@ -233,7 +233,7 @@ theorem ErasingEquation.discards {presentation : ValidatedLanguageDef} {sort : S
 /-- **A copying equation** of a language at a sort: `d(x) = p(x, x)`, authored
 without premise, for declared constructors of the sort, `d` with one and `p`
 with two plain arguments of the sort. -/
-structure CopyingEquation (lang : LanguageDef) (sort : String) (copy pair : GrammarRule)
+structure CopyingEquation (lang : LanguageDef.Source) (sort : String) (copy pair : GrammarRule)
     (equation : Equation) : Prop where
   copyDeclared : copy ∈ lang.terms
   pairDeclared : pair ∈ lang.terms
@@ -249,7 +249,7 @@ structure CopyingEquation (lang : LanguageDef) (sort : String) (copy pair : Gram
     equation.right = .apply pair.label [.fvar copied, .fvar copied]
 
 /-- One instance of a copying equation. -/
-theorem CopyingEquation.generator {lang : LanguageDef} {sort : String} {copy pair : GrammarRule}
+theorem CopyingEquation.generator {lang : LanguageDef.Source} {sort : String} {copy pair : GrammarRule}
     {equation : Equation} (copying : CopyingEquation lang sort copy pair equation)
     (base : BasePremiseEvaluator) (pattern : Pattern) :
     EquationGenerator base lang (.apply copy.label [pattern]) (.apply pair.label [pattern, pattern]) := by
@@ -289,7 +289,7 @@ theorem CopyingEquation.copies {presentation : ValidatedLanguageDef} {sort : Str
 number on patterns that a pattern with holes adds over what fills its holes,
 each as often as its hole occurs, and that every generator of the static
 equivalence keeps. -/
-structure KeptWeight (base : BasePremiseEvaluator) (lang : LanguageDef) where
+structure KeptWeight (base : BasePremiseEvaluator) (lang : LanguageDef.Source) where
   /-- The weight of a pattern. -/
   weight : Pattern → Nat
   /-- The weight of a pattern with holes, its holes not counted. -/
@@ -303,7 +303,7 @@ structure KeptWeight (base : BasePremiseEvaluator) (lang : LanguageDef) where
 
 namespace KeptWeight
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
 
 /-- A context of one hole adds the weight of what fills it. -/
 theorem fill_oneHole (kept : KeptWeight base lang) (context : OneHoleContext) (pattern : Pattern) :
@@ -360,7 +360,7 @@ end KeptWeight
 /-- **Positive**: a language whose one equation is that of quotation and
 dropping keeps the weight that does not count those two. -/
 def _root_.Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.QuoteDropOnly.keptWeight
-    {lang : LanguageDef} (only : QuoteDropOnly lang) (base : BasePremiseEvaluator) :
+    {lang : LanguageDef.Source} (only : QuoteDropOnly lang) (base : BasePremiseEvaluator) :
     KeptWeight base lang where
   weight := weight
   contextWeight := contextWeight
@@ -374,7 +374,7 @@ def _root_.Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.QuoteDropOn
 /-- **Positive**: a language with no equation, no bag, no set and no
 collection algebra keeps that weight too: its static equivalence has no
 generator. -/
-def keptWeight_of_equationFree {lang : LanguageDef} (free : lang.isEquationFree = true)
+def keptWeight_of_equationFree {lang : LanguageDef.Source} (free : lang.isEquationFree = true)
     (base : BasePremiseEvaluator) : KeptWeight base lang where
   weight := weight
   contextWeight := contextWeight
@@ -428,7 +428,7 @@ def firstEquation : Equation :=
 
 /-- **A language with an erasing equation**: one sort, a point, and a
 constructor of two arguments equal to its first. -/
-def erasingLanguage : LanguageDef :=
+def erasingLanguage : LanguageDef.Source :=
   { name := "erasing"
     types := [TypeDecl.plain "Datum"]
     terms := [pointRule, firstRule]
@@ -437,7 +437,7 @@ def erasingLanguage : LanguageDef :=
 
 /-- The language with an erasing equation passes the declaration gate. -/
 theorem erasingLanguage_validate : erasingLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   case htypes => decide +kernel
   case hconstructors => decide +kernel
   case hequations => decide +kernel
@@ -447,10 +447,10 @@ theorem erasingLanguage_validate : erasingLanguage.validate = [] := by
   case hsyntax => decide +kernel
   case hequationValid =>
     intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          erasingLanguage.equations.all (LanguageDef.plainEquationOk erasingLanguage) = true)
+          erasingLanguage.equations.all (LanguageDef.Source.plainEquationOk erasingLanguage) = true)
         equation member)
   case hrewriteValid =>
     intro rewrite member
@@ -506,7 +506,7 @@ def twiceEquation : Equation :=
 
 /-- **A language with a copying equation**: one sort, a point, a pairing and a
 constructor of one argument equal to the pair of its argument with itself. -/
-def copyingLanguage : LanguageDef :=
+def copyingLanguage : LanguageDef.Source :=
   { name := "copying"
     types := [TypeDecl.plain "Datum"]
     terms := [pointRule, twiceRule, pairRule]
@@ -515,7 +515,7 @@ def copyingLanguage : LanguageDef :=
 
 /-- The language with a copying equation passes the declaration gate. -/
 theorem copyingLanguage_validate : copyingLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   case htypes => decide +kernel
   case hconstructors => decide +kernel
   case hequations => decide +kernel
@@ -525,10 +525,10 @@ theorem copyingLanguage_validate : copyingLanguage.validate = [] := by
   case hsyntax => decide +kernel
   case hequationValid =>
     intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          copyingLanguage.equations.all (LanguageDef.plainEquationOk copyingLanguage) = true)
+          copyingLanguage.equations.all (LanguageDef.Source.plainEquationOk copyingLanguage) = true)
         equation member)
   case hrewriteValid =>
     intro rewrite member

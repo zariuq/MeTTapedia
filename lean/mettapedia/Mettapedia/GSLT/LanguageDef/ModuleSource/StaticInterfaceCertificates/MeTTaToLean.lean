@@ -49,11 +49,11 @@ private theorem sourceRead :
   EntryStages.applied_theory Source.library Source.module ["mt","Core"] [input] allTheories target output
     (argument.2+1) opened found runExpr
 
-private def supplied : LanguageDef := compactSignature before
+private def supplied : LanguageDef.Source := compactSignature before
 private theorem supplied_known : suppliedSignature Source.library Source.module ["mt","Core"] [input] = some supplied :=
   signature_of_application Source.library Source.module ["mt","Core"] [input] "MeTTaCore.Core" argument.2 before rs sourceRead rfl rfl
 
-private def required : LanguageDef := module_language_view%
+private def required : LanguageDef.Source := module_language_view%
   ((applyTheory Source.library Source.module ["CoreLeanSig"] []).toOption.map (fun p => represent p.1 p.2))
 private theorem required_known : (applyTheory Source.library Source.module ["CoreLeanSig"] []).toOption.map
     (fun p => represent p.1 p.2) = some required := by decide +kernel

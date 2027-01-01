@@ -20,7 +20,7 @@ still expose ordinary normal forms, but a whole-language normalization
 interface must return an occurrence family or accept an explicit resolution
 observer.
 
-This is a LanguageDef example, not a normalization theorem for cumulative-tower
+This is a LanguageDef.Source example, not a normalization theorem for cumulative-tower
 typing or an adopted language.
 -/
 

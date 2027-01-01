@@ -25,7 +25,7 @@ open RuleSyntax RuleSyntax.Metagraph Publication RuleDomains
 open ClosedValues (ground)
 open ScopedHeapTransfer (coded)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty outer : TypeExpr} (c : Program l n ty)
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty outer : TypeExpr} (c : Program l n ty)
 variable {O : Type} [DecidableEq O]
 
 theorem Program.physical_event (table : List Nat) (s : Object c outer) (at_ : Path) (selected : Pattern)

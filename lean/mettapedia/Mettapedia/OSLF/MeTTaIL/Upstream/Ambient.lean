@@ -37,7 +37,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 
 open LanguageDefDSL in
 /-- Upstream's declaration. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   languageDef! {
     name : "Ambient"
     types {
@@ -74,7 +74,7 @@ def language : LanguageDef :=
   }
 
 /-- The reduced rules and equations, or the declaration itself if it had no core. -/
-def reduced : LanguageDef :=
+def reduced : LanguageDef.Source :=
   match language.toCore with
   | .ok core => core.language
   | .error _ => language
@@ -105,7 +105,7 @@ def reduced : LanguageDef :=
   some ("P", [.base "Name"])
 
 /-- Upstream's literal declaration, with `x # P` in the four restriction equations. -/
-def upstreamLiteral : LanguageDef :=
+def upstreamLiteral : LanguageDef.Source :=
   { language with «equations» := language.equations.map fun equation =>
       if ["InNew", "OutNew", "OpenNew", "AmbNew"].contains equation.name then
         { equation with «premises» := [.freshness ⟨"x", .fvar "P"⟩] }
@@ -122,7 +122,7 @@ def upstreamLiteral : LanguageDef :=
 
 open LanguageDefDSL in
 /-- Negative control: `x` is used outside the binder that names it. -/
-def escaping : LanguageDef :=
+def escaping : LanguageDef.Source :=
   languageDef! {
     name : "Escaping"
     types {

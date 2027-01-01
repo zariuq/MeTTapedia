@@ -12,7 +12,7 @@ public import Mettapedia.Languages.MM0Lite.SpecProfile
 # MM0-Lite
 
 Minimal MM0-inspired proof-checking language:
-- executable `LanguageDef`
+- executable `LanguageDef.Source`
 - OSLF/GSLT synthesis instance
 - kernel-checked positive and negative conformance examples
 -/

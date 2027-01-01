@@ -117,7 +117,7 @@ theorem retains {c : String} (different : c ≠ old.label) (xs : List Pattern) :
     build r.action c xs = .apply c xs := by
   simp [build,lookup,action,rule,Ne.symm different]
 
-theorem arguments {L : Syntax.LanguageDef} {F : LanguageDef.WellSorted.FreeTypeContext}
+theorem arguments {L : Syntax.LanguageDef.Source} {F : LanguageDef.WellSorted.FreeTypeContext}
     {Γ xs} (ok : ArgumentsHaveTypes L F Γ xs old.params) :
     build r.action old.label xs = .apply new.label (r.assign xs) ∧
     ArgumentsHaveTypes L F Γ (r.assign xs) new.params ∧ old.category = new.category :=

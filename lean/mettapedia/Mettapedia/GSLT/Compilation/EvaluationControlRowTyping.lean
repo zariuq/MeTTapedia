@@ -27,7 +27,7 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 open private ordinary_gate from Mettapedia.GSLT.Compilation.EvaluationConstructorTyping
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 
-private theorem fixed_binary {l : LanguageDef} {s : Spec} {ty : String} {free : FreeTypeContext}
+private theorem fixed_binary {l : LanguageDef.Source} {s : Spec} {ty : String} {free : FreeTypeContext}
     (known : ty ∈ l.typeNames) (h : String) (control : h = (layout l).eval ty ∨ h = (layout l).ret ty ∨ h = (layout l).reduce ty)
     {a b : Pattern} (arg : HasType (rowPresentation l s) free [] a (.base ty))
     (context : HasType (rowPresentation l s) free [] b (.base ((layout l).kont ty))) :
@@ -38,7 +38,7 @@ private theorem fixed_binary {l : LanguageDef} {s : Spec} {ty : String} {free : 
   exact .constructor (fixed_member known found) (by simp [row,UsesBareCollection,GrammarRule.bareParams,constructorRow])
     (.cons trivial rfl arg (.cons trivial rfl context .nil))
 
-private theorem selected {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+private theorem selected {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     {g : GrammarRule} (source : g ∈ l.terms) {p : OperandSlot} (inside : p ∈ slots s g) :
     ∃ nm, g.params[p.index]? = some (.simple nm (.base p.sort)) := by
   obtain ⟨i,inOrder,rfl⟩ := List.mem_map.mp inside
@@ -73,7 +73,7 @@ theorem control_witness_at {m : Machine} {c : Code} (em : emit m = .ok c)
   let as_ := List.ofFn (@operands g.params.length n.forbidden)
   let valid := fun x : String => x ∈ Pattern.freeFvarNamesList as_ ∨ x ∈ k.freeFvarNames
   let shape := fun p : Pattern => HasType sig free [] p (.base n.state) ∧ ∀ x, x ∈ p.freeFvarNames ↔ valid x
-  have gKnown := LanguageDef.termCategory_mem_of_validate_eq_nil l m.admitted.valid g source
+  have gKnown := LanguageDef.Source.termCategory_mem_of_validate_eq_nil l m.admitted.valid g source
   change r ∈ controlRules n s g (slots s g) at member
   have both := (ordinary_controls n s g (slots s g) member).2.2
   have whole (h : String) (gate : h = n.eval g.category ∨ h = n.ret g.category ∨ h = n.reduce g.category) :
@@ -85,7 +85,7 @@ theorem control_witness_at {m : Machine} {c : Code} (em : emit m = .ok c)
       shape (.apply h [x p.index,packFrame n g.label j (as_.eraseIdx p.index) k]) := by
     obtain ⟨nm,field⟩ := selected em source (List.mem_iff_getElem?.mpr ⟨j,pos⟩)
     obtain ⟨idx,at_⟩ := List.getElem?_eq_some_iff.mp field
-    have sortKnown := LanguageDef.termParam_baseName_mem_of_validate_eq_nil l m.admitted.valid _ source _
+    have sortKnown := LanguageDef.Source.termParam_baseName_mem_of_validate_eq_nil l m.admitted.valid _ source _
       (List.mem_iff_getElem?.mpr ⟨p.index,field⟩) p.sort (by simp [TermParam.typeExpr,TypeExpr.baseNames])
     have arg := local_operand sig n g ⟨p.index,idx⟩
     simp only [Fin.getElem_fin,at_,TermParam.typeExpr] at arg

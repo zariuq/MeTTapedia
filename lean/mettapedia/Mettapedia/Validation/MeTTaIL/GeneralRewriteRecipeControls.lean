@@ -30,7 +30,7 @@ def a : Pattern := .apply "A" []
 def b : Pattern := .apply "B" []
 def c : Pattern := .apply "C" []
 def d : Pattern := .apply "D" []
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "StepTrace-wire-λ"
     types := ["Term"]
     terms := [
@@ -198,7 +198,7 @@ def successor (value : Pattern) : Pattern := .apply "S" [value]
 def add (left right : Pattern) : Pattern := .apply "Add" [left, right]
 def pair (left right : Pattern) : Pattern := .apply "Pair" [left, right]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "authored-arithmetic-recipes"
   types := ["Nat"]
   terms := [

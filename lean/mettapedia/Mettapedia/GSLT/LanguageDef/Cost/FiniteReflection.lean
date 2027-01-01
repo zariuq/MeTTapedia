@@ -29,7 +29,7 @@ namespace ReflectiveWitnessTransport
 and a name-preserving equation map that retains the quote/drop shape.  The
 constructors the inclusion adds never spell a closure context constructor, so
 that constructor stays outside the larger signature. -/
-def extend {source target : LanguageDef} {declaration : ReflectivePresentationDecl}
+def extend {source target : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (types : ∀ name ∈ source.typeNames, name ∈ target.typeNames)
     (terms : ∀ term ∈ source.terms, term ∈ target.terms)
     (labelsNodup : (target.terms.map (·.label)).Nodup)
@@ -37,19 +37,19 @@ def extend {source target : LanguageDef} {declaration : ReflectivePresentationDe
     (mapEquation : Equation → Equation)
     (equationNames : ∀ equation, (mapEquation equation).name = equation.name)
     (equations : ∀ equation ∈ source.equations, mapEquation equation ∈ target.equations)
-    (shape : ∀ equation, LanguageDef.QuoteDropShape declaration equation →
-      LanguageDef.QuoteDropShape declaration (mapEquation equation))
+    (shape : ∀ equation, LanguageDef.Source.QuoteDropShape declaration equation →
+      LanguageDef.Source.QuoteDropShape declaration (mapEquation equation))
     (addedFresh : ∀ constructor, declaration.quoteScope.contextConstructor? = some constructor →
       ∀ term ∈ target.terms, term.label = constructor → term ∈ source.terms)
-    (witness : LanguageDef.ReflectivePresentationWitness source declaration) :
-    LanguageDef.ReflectivePresentationWitness target declaration := by
+    (witness : LanguageDef.Source.ReflectivePresentationWitness source declaration) :
+    LanguageDef.Source.ReflectivePresentationWitness target declaration := by
   have termUnique (term : GrammarRule) (name : String)
       (unique : source.terms.filter (fun term => term.label == name) = [term]) :
       target.terms.filter (fun term => term.label == name) = [term] := by
     have selected : term ∈ source.terms.filter (fun term => term.label == name) := by
       rw [unique]; exact List.mem_singleton_self _
     have named := beq_iff_eq.mp (List.mem_filter.mp selected).2
-    simpa only [named] using LanguageDef.filter_terms_by_label_eq_singleton
+    simpa only [named] using LanguageDef.Source.filter_terms_by_label_eq_singleton
       target.terms term labelsNodup (terms term (List.mem_filter.mp selected).1)
   have selected : witness.equation ∈ source.equations.filter
       (fun equation => equation.name == declaration.quoteDropEquation) := by
@@ -77,7 +77,7 @@ def extend {source target : LanguageDef} {declaration : ReflectivePresentationDe
     equationUnique := ?_
     equationShape := shape _ witness.equationShape
     contextFresh := ?_ }
-  · simpa only [equationNames, named] using LanguageDef.filter_equations_by_name_eq_singleton
+  · simpa only [equationNames, named] using LanguageDef.Source.filter_equations_by_name_eq_singleton
       target.equations (mapEquation witness.equation) equationNamesNodup
       (equations _ (List.mem_filter.mp selected).1)
   · intro constructor found
@@ -157,13 +157,13 @@ def extendReflectiveWitness (profile : ContinuationDecorationProfile cut)
     (noDuplicates : profile.constructorClosure.Nodup) (declaration : ReflectivePresentationDecl)
     (contextTagged : ∀ constructor, declaration.quoteScope.contextConstructor? = some constructor →
       ∀ suffix, constructor ≠ costApparatusConstructorName suffix)
-    (witness : LanguageDef.ReflectivePresentationWitness
+    (witness : LanguageDef.Source.ReflectivePresentationWitness
       profile.reflectiveRetypingLanguage declaration) :
-    LanguageDef.ReflectivePresentationWitness profile.costWholeLanguage declaration :=
+    LanguageDef.Source.ReflectivePresentationWitness profile.costWholeLanguage declaration :=
   ReflectiveWitnessTransport.extend (source := profile.reflectiveRetypingLanguage)
     profile.generatedTypeNames_mem_costWhole
     profile.generatedTerms_mem_costWhole
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage
       (profile.costCoreLanguage_validate noDuplicates))
     profile.costStaticEquationNames_nodup
     (mapEquationSchemaNames costSourceSchemaName) (fun _ => rfl)
@@ -199,7 +199,7 @@ theorem costInteractionReflectiveRule_validate (profile : ContinuationDecoration
   obtain ⟨original, selected, rfl⟩ := List.mem_map.mp member
   have originalValid := rule_validate_eq_nil_of_validate_eq_nil reflection.2
     (List.mem_filter.mp selected).1
-  obtain ⟨witness⟩ := LanguageDef.reflectiveRuleWitness_of_validate_eq_nil
+  obtain ⟨witness⟩ := LanguageDef.Source.reflectiveRuleWitness_of_validate_eq_nil
     theory.presentation.presentation.language reflection.1.presentations original originalValid
   have matchingSelected : witness.matchingPresentation ∈ reflection.1.presentations.filter
       (fun candidate => candidate.name == original.matchingPresentation) := by
@@ -210,7 +210,7 @@ theorem costInteractionReflectiveRule_validate (profile : ContinuationDecoration
   have matchingName := beq_iff_eq.mp (List.mem_filter.mp matchingSelected).2
   have substitutionName := beq_iff_eq.mp (List.mem_filter.mp substitutionSelected).2
   have names := profile.costStaticReflectivePresentationNames_nodup reflection
-  apply LanguageDef.ReflectiveRuleWitness.validate
+  apply LanguageDef.Source.ReflectiveRuleWitness.validate
     (witness := {
       rewrite := profile.costWholeRedexRewrite
       matchingPresentation := costBaseReflectivePresentationDecl witness.matchingPresentation
@@ -220,7 +220,7 @@ theorem costInteractionReflectiveRule_validate (profile : ContinuationDecoration
         simp [costWholeRedexRewrite, CIGSLT.costInteractionReflectiveRuleDecl]
       matchingUnique := ?_
       substitutionUnique := ?_ })
-  · have unique := LanguageDef.filter_by_string_key_eq_singleton
+  · have unique := LanguageDef.Source.filter_by_string_key_eq_singleton
       (fun candidate : ReflectivePresentationDecl => candidate.name)
       (profile.costStaticReflectivePresentations reflection.1)
       (costBaseReflectivePresentationDecl witness.matchingPresentation) names
@@ -228,7 +228,7 @@ theorem costInteractionReflectiveRule_validate (profile : ContinuationDecoration
         ⟨witness.matchingPresentation, (List.mem_filter.mp matchingSelected).1, rfl⟩))
     simpa [costBaseReflectivePresentationDecl, mapReflectivePresentation,
       costBaseStaticReflectiveSymbols, CIGSLT.costInteractionReflectiveRuleDecl, matchingName] using unique
-  · have unique := LanguageDef.filter_by_string_key_eq_singleton
+  · have unique := LanguageDef.Source.filter_by_string_key_eq_singleton
       (fun candidate : ReflectivePresentationDecl => candidate.name)
       (profile.costStaticReflectivePresentations reflection.1)
       (costWrappedReflectivePresentationDecl theory witness.substitutionPresentation) names
@@ -244,9 +244,9 @@ theorem costWholeReflectionProfile_validate (profile : ContinuationDecorationPro
     (noDuplicates : profile.constructorClosure.Nodup)
     (reflection : AdmittedProfile theory.presentation.presentation.language)
     (retyped : ∀ declaration ∈ reflection.1.presentations,
-      Nonempty (LanguageDef.ReflectivePresentationWitness profile.reflectiveRetypingLanguage
+      Nonempty (LanguageDef.Source.ReflectivePresentationWitness profile.reflectiveRetypingLanguage
         (costBaseReflectivePresentationDecl declaration)) ∧
-      Nonempty (LanguageDef.ReflectivePresentationWitness profile.reflectiveRetypingLanguage
+      Nonempty (LanguageDef.Source.ReflectivePresentationWitness profile.reflectiveRetypingLanguage
         (costWrappedReflectivePresentationDecl theory declaration))) :
     Mettapedia.OSLF.MeTTaIL.Reflection.validate profile.costWholeLanguage
       (profile.costWholeReflectionProfile reflection.1) = [] := by
@@ -336,8 +336,8 @@ the generated contractum. -/
 theorem costWholeRedex_rightFvar_mem_left (source : WrappableIGSLT)
     (name : String)
     (membership :
-      name ∈ LanguageDef.patternFvarNames [] source.costWholeRedexTarget) :
-    name ∈ LanguageDef.patternFvarNames [] source.costWholeRedexSource := by
+      name ∈ LanguageDef.Source.patternFvarNames [] source.costWholeRedexTarget) :
+    name ∈ LanguageDef.Source.patternFvarNames [] source.costWholeRedexSource := by
   rw [patternFvarNames_nil] at membership ⊢
   exact (ofRetypingPlan source.continuationRetyping).costWholeRedex_rightFvar_mem_left
     name membership
@@ -350,13 +350,13 @@ theorem costStaticReflectivePresentation_validate (source : WrappableIGSLT)
     source.costWholeLanguage.validateReflectivePresentation declaration = [] := by
   rcases List.mem_append.mp membership with base | wrapped
   · obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp base
-    obtain ⟨witness⟩ := LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _
+    obtain ⟨witness⟩ := LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil _ _
       (source.reflectivePresentationsRetypable original originalMember).1
     exact ((ofRetypingPlan source.continuationRetyping).extendReflectiveWitness
       source.continuationRetyping.noDuplicates _
       (costBaseReflectivePresentationDecl_context_not_apparatus original) witness).validate
   · obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp wrapped
-    obtain ⟨witness⟩ := LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _
+    obtain ⟨witness⟩ := LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil _ _
       (source.reflectivePresentationsRetypable original originalMember).2
     exact ((ofRetypingPlan source.continuationRetyping).extendReflectiveWitness
       source.continuationRetyping.noDuplicates _
@@ -381,9 +381,9 @@ theorem costWholeReflectionProfile_validate (source : WrappableIGSLT) :
   (ofRetypingPlan source.continuationRetyping).costWholeReflectionProfile_validate
     source.continuationRetyping.noDuplicates source.reflection
     (fun declaration member =>
-      ⟨LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _
+      ⟨LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil _ _
           (source.reflectivePresentationsRetypable declaration member).1,
-        LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _
+        LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil _ _
           (source.reflectivePresentationsRetypable declaration member).2⟩)
 
 /-- The admitted reflection fibre over the generated Cost core. -/

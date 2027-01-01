@@ -6,8 +6,8 @@ public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 /-!
 # Restricting a language definition to some of its rules
 
-A `LanguageDef` restricted to some of its rewrite rules is again a `LanguageDef`
-with the same sorts, constructors and equations (`LanguageDef.restrictRewrites`).
+A `LanguageDef.Source` restricted to some of its rewrite rules is again a `LanguageDef.Source`
+with the same sorts, constructors and equations (`LanguageDef.Source.restrictRewrites`).
 The OSLF construction applies to it unchanged, so every rule has its own generated
 step-future modality: the diamond of the restriction to that rule (`ruleDiamond`).
 Dynamic logic's action-indexed possibility `⟨α⟩` is this modality at the rule `α`.
@@ -31,13 +31,13 @@ set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- The language with only the rewrite rules `keep` accepts. -/
-def LanguageDef.restrictRewrites (language : LanguageDef) (keep : RewriteRule → Bool) : LanguageDef :=
+def LanguageDef.Source.restrictRewrites (language : LanguageDef.Source) (keep : RewriteRule → Bool) : LanguageDef.Source :=
   { language with rewrites := language.rewrites.filter keep }
 
-theorem LanguageDef.restrictRewrites_rewrites (language : LanguageDef) (keep : RewriteRule → Bool) :
+theorem LanguageDef.Source.restrictRewrites_rewrites (language : LanguageDef.Source) (keep : RewriteRule → Bool) :
     (language.restrictRewrites keep).rewrites = language.rewrites.filter keep := rfl
 
-theorem LanguageDef.isEquationFree_restrictRewrites (language : LanguageDef)
+theorem LanguageDef.Source.isEquationFree_restrictRewrites (language : LanguageDef.Source)
     (keep : RewriteRule → Bool) :
     (language.restrictRewrites keep).isEquationFree = language.isEquationFree := rfl
 
@@ -53,7 +53,7 @@ open Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Classical
 
-theorem step_of_restrictRewrites {relEnv : RelationEnv} {language : LanguageDef}
+theorem step_of_restrictRewrites {relEnv : RelationEnv} {language : LanguageDef.Source}
     {keep : RewriteRule → Bool} {source target : Pattern}
     (step : Step (engineBasePremises relEnv) (language.restrictRewrites keep) source target) :
     Step (engineBasePremises relEnv) language source target :=
@@ -61,11 +61,11 @@ theorem step_of_restrictRewrites {relEnv : RelationEnv} {language : LanguageDef}
 
 /-- The generated step-future modality of an equation-free language, on a raw
 predicate. -/
-def generatedDiamond (language : LanguageDef) (equationFree : language.isEquationFree = true)
+def generatedDiamond (language : LanguageDef.Source) (equationFree : language.isEquationFree = true)
     (predicate : Pattern → Prop) : Pattern → Prop :=
   (langDiamond language (equationPredicateUsingOfEquationFree RelationEnv.empty equationFree predicate)).1
 
-theorem generatedDiamond_iff (language : LanguageDef) (equationFree : language.isEquationFree = true)
+theorem generatedDiamond_iff (language : LanguageDef.Source) (equationFree : language.isEquationFree = true)
     (predicate : Pattern → Prop) (world : Pattern) :
     generatedDiamond language equationFree predicate world ↔
       ∃ target, Step (engineBasePremises RelationEnv.empty) language world target ∧ predicate target := by
@@ -76,12 +76,12 @@ theorem generatedDiamond_iff (language : LanguageDef) (equationFree : language.i
 
 /-- The generated step-future modality of one rule: the diamond of the language
 restricted to that rule. -/
-noncomputable def ruleDiamond (language : LanguageDef) (equationFree : language.isEquationFree = true)
+noncomputable def ruleDiamond (language : LanguageDef.Source) (equationFree : language.isEquationFree = true)
     (rule : RewriteRule) (predicate : Pattern → Prop) : Pattern → Prop :=
   generatedDiamond (language.restrictRewrites fun candidate => decide (candidate = rule))
     ((language.isEquationFree_restrictRewrites _).trans equationFree) predicate
 
-theorem ruleDiamond_le_generatedDiamond (language : LanguageDef)
+theorem ruleDiamond_le_generatedDiamond (language : LanguageDef.Source)
     (equationFree : language.isEquationFree = true) (rule : RewriteRule)
     (predicate : Pattern → Prop) {world : Pattern}
     (holds : ruleDiamond language equationFree rule predicate world) :
@@ -97,7 +97,7 @@ def IsUnconditionalAligned (rule : RewriteRule) : Prop :=
 
 /-- **The diamond of an unconditional rule** is a match of its left side whose
 instance of the right side satisfies the predicate. -/
-theorem ruleDiamond_iff (language : LanguageDef) (equationFree : language.isEquationFree = true)
+theorem ruleDiamond_iff (language : LanguageDef.Source) (equationFree : language.isEquationFree = true)
     {rule : RewriteRule} (unconditional : IsUnconditionalAligned rule) (predicate : Pattern → Prop)
     (world : Pattern) :
     ruleDiamond language equationFree rule predicate world ↔
@@ -105,13 +105,13 @@ theorem ruleDiamond_iff (language : LanguageDef) (equationFree : language.isEqua
         ∃ bindings ∈ matchPattern rule.left world, predicate (applyBindings bindings rule.right) := by
   have restricted : isUnconditionalAligned
       (language.restrictRewrites fun candidate => decide (candidate = rule)) = true := by
-    simp only [isUnconditionalAligned, LanguageDef.restrictRewrites_rewrites, List.all_eq_true,
+    simp only [isUnconditionalAligned, LanguageDef.Source.restrictRewrites_rewrites, List.all_eq_true,
       List.mem_filter, decide_eq_true_eq, Bool.and_eq_true, List.isEmpty_iff]
     rintro _ ⟨-, rfl⟩
     exact unconditional
   unfold ruleDiamond
   rw [generatedDiamond_iff]
-  simp only [step_iff_mem_rootReducts _ _ restricted, rootReducts, LanguageDef.restrictRewrites_rewrites,
+  simp only [step_iff_mem_rootReducts _ _ restricted, rootReducts, LanguageDef.Source.restrictRewrites_rewrites,
     List.mem_flatMap, List.mem_filter, decide_eq_true_eq, List.mem_map]
   constructor
   · rintro ⟨_, ⟨_, ⟨member, rfl⟩, bindings, matched, rfl⟩, satisfies⟩
@@ -121,7 +121,7 @@ theorem ruleDiamond_iff (language : LanguageDef) (equationFree : language.isEqua
 
 /-- **The language's diamond is the join of its rules' diamonds**, when every rule
 is unconditional. -/
-theorem generatedDiamond_iff_exists_ruleDiamond (language : LanguageDef)
+theorem generatedDiamond_iff_exists_ruleDiamond (language : LanguageDef.Source)
     (equationFree : language.isEquationFree = true)
     (unconditional : isUnconditionalAligned language = true) (predicate : Pattern → Prop)
     (world : Pattern) :

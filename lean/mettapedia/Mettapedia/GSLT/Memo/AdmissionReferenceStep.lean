@@ -74,7 +74,7 @@ theorem peel_tower : ∀ (c : ℕ) (t : Pattern), peel ctor c (tower ctor c t) =
 
 end Towers
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ)
 
 /-- The successors the executor lists at a fuel. -/
 def targets (p : Pattern) : List Pattern := (stepsAt relEnv language fuel p).map (·.2)
@@ -223,7 +223,7 @@ def coinOne : RewriteRule :=
   { name := "CoinOne", typeContext := [], premises := [], left := coin, right := succ zero }
 
 /-- **The language**: doubling, the congruence of `S`, and a coin. -/
-def dblCoin : LanguageDef :=
+def dblCoin : LanguageDef.Source :=
   { name := "DblCoin", types := ["Nat"], terms := [], equations := [],
     rewrites := [dblZero, dblSucc, succCong, coinZero, coinOne] }
 

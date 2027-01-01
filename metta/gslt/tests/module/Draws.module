@@ -1,0 +1,37 @@
+-- Red can be obtained in two ways. The input positions and the number
+-- of answers requested belong to the caller.
+Module Draws {
+  Theory Jar() {
+    Types { Item; }
+    Terms {
+      Full . |- "full" : Item;
+      Red . |- "red" : Item;
+      Blue . |- "blue" : Item;
+      Box . earlier:Item |- "box" earlier : Item;
+    }
+    Judgments { colour(Item) -> (Item); }
+    Inferences {
+      Ruby . |- colour((Full), (Red));
+      Rose . |- colour((Full), (Red));
+      Sky . |- colour((Full), (Blue));
+    }
+    Rewrites {
+      Unwrap . x:Item |- (Box x) ~> x;
+    }
+  }
+  Theory Other() {
+    Jar()
+    Judgments { empty(Item); }
+    Inferences {
+      colour ::= _ ∈ _;
+      NoColour . j:Item | not colour(j) |- empty(j);
+      NoMember . j:Item | not j ∈ _ |- empty(j);
+    }
+  }
+  Strategy Look for Jar { Given { colour(jar, _); } colour: all; *: first; }
+  Strategy Look for Jar { Value { Full; Red; Blue; } Box: earlier, root; }
+  Strategy One for Jar { Given { colour(jar, _); } *: first; }
+  Strategy Back for Jar { Given { colour(_, shade); } Ruby: 7; *: all; }
+  Strategy Look for Other { Given { colour(jar, _); empty(jar); } *: first; }
+  theory Jar()
+}

@@ -17,7 +17,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 open Syntax Match RuleBinding GeneralRuleBindingGrammar
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem inspect_name_typed {language : LanguageDef} {context : List (String × TypeExpr)} {schema : Pattern}
+theorem inspect_name_typed {language : LanguageDef.Source} {context : List (String × TypeExpr)} {schema : Pattern}
     {expected : TypeExpr} {rows : List Occurrence} (shape : VectorFirstOrder schema)
     (read : inspect language context .left [] expected schema = some rows) (name : String)
     (present : name ∈ schema.freeFvarNames) :
@@ -38,7 +38,7 @@ theorem inspect_name_typed {language : LanguageDef} {context : List (String × T
   rw [← samePath, named] at occurs
   exact ⟨_, rowMember, named, rfl, found, occurs⟩
 
-theorem inferred_input_lookup_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem inferred_input_lookup_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {rule : RewriteRule} {inference : Inference} {assignment : Bindings} {expected : TypeExpr}
     (labels : LabelDeterministic language) (choices : CollectionChoiceDeterministic language)
     (shape : VectorFirstOrder rule.left)
@@ -110,7 +110,7 @@ where
         · exact ⟨firstCanonical.1, firstObjects.1⟩
         · exact ih firstCanonical.2 firstObjects.2 later
 
-theorem inferred_vector_typed_match {language : LanguageDef} {free : FreeTypeContext}
+theorem inferred_vector_typed_match {language : LanguageDef.Source} {free : FreeTypeContext}
     {rule : RewriteRule} {inference : Inference} {assignment : Bindings} {expected : TypeExpr}
     (labels : LabelDeterministic language) (choices : CollectionChoiceDeterministic language)
     (shape : VectorFirstOrder rule.left)

@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open IntrinsicScopedConditionalPresheaf MultiBinderPresheaf
 open BindingFunctionArgumentComparison BindingSemanticAdmission
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem parameterSlotMeaning {parameter : TermParam}
     (admitted : ∃ scope result, ParameterMeaning parameter scope result) :

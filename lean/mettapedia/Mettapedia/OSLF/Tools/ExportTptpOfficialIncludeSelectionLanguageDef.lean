@@ -31,7 +31,7 @@ import all Init.Control.Except
 @[expose] public section
 
 /-!
-# Export the official TPTP include-selection LanguageDef
+# Export the official TPTP include-selection LanguageDef.Source
 
 This tool writes the validated premise-bearing selection language through the
 canonical five-field wire. Unsupported declarations fail closed instead of

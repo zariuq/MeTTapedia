@@ -73,7 +73,7 @@ theorem schemas_readout_complete {plan : Plan} (declaration : RulePlan) (ordinal
 
 /-- The same coverage holds before operational rule filtering, for every
 authored declaration and every independently licensed typed occurrence. -/
-theorem typed_generate_classified_complete {language : LanguageDef}
+theorem typed_generate_classified_complete {language : LanguageDef.Source}
     (rule : RewriteRule) (ordinal : Nat) (declared : (rule, ordinal) ∈ language.rewrites.zipIdx)
     (classified : classifyingSource? language rule = true) (carrier : TypeExpr) (site : SiteData)
     (licensed : Licensed language (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.ruleFree rule) .all [] carrier rule.left site) :
@@ -152,7 +152,7 @@ theorem schemas_program_typedAt_complete {plan : Plan} (declaration : RulePlan) 
     simpa only [contextEq] using licensed.address_eq
   exact positionEq.trans address
 
-theorem typed_generate_program_complete {language : LanguageDef}
+theorem typed_generate_program_complete {language : LanguageDef.Source}
     (rule : RewriteRule) (ordinal : Nat) (declared : (rule, ordinal) ∈ language.rewrites.zipIdx)
     (classified : Mettapedia.OSLF.NativeTypes.Modal.ProgramCarriers.classifyingProgramSource? language rule = true)
     (category : String) (site : SiteData)

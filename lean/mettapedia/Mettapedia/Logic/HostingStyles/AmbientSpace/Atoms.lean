@@ -58,7 +58,7 @@ def atomConstructors : List GrammarRule :=
 
 /-- **A language carries the atoms of λΠ terms and the spaces of rules**: it
 declares their nine constructors as the candidate does. -/
-def CarriesAtoms (lang : LanguageDef) : Prop := ∀ rule ∈ atomConstructors, rule ∈ lang.terms
+def CarriesAtoms (lang : LanguageDef.Source) : Prop := ∀ rule ∈ atomConstructors, rule ∈ lang.terms
 
 /-- **Positive**: the ambient presentation. -/
 theorem ambient_carriesAtoms : CarriesAtoms ambient := by
@@ -75,7 +75,7 @@ theorem probeWithSpace_not_carriesAtoms : ¬ CarriesAtoms probeWithSpace := by
   unfold CarriesAtoms
   decide
 
-variable {lang : LanguageDef}
+variable {lang : LanguageDef.Source}
 
 /-- A numeral is an atom, beneath any binders. -/
 theorem numeral_wellSorted_of (carries : CarriesAtoms lang) (bound : List TypeExpr) (count : Nat) :

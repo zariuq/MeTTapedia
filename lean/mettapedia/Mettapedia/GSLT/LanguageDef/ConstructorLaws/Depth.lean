@@ -26,7 +26,7 @@ open LayeredDefinition (Local asked)
 
 section Complete
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {laws : Laws}
 
 /-! ## It ends -/
 

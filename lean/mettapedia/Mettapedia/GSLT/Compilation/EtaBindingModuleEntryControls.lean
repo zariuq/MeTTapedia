@@ -26,7 +26,7 @@ open EvaluationMachineLowering.BindingSource.EtaControls
 open private exchangeMachine shortRule from Mettapedia.GSLT.Compilation.EvaluationBindingEtaControls
 open private supportedRaw from Mettapedia.GSLT.Compilation.EvaluationBindingEtaCompatibilityControls
 
-private def publicModule (name : String) (l : LanguageDef) : Module :=
+private def publicModule (name : String) (l : LanguageDef.Source) : Module :=
   EvaluationMachineLowering.BlockProvenance.program name "Scope" l.types l.terms l.rewrites
 
 private def diagnosis {α : Type} : Except Error α → Option String

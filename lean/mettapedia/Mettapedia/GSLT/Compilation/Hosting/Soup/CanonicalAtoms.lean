@@ -105,7 +105,7 @@ abbrev filled (reaction : ReactionShape) (bindings : Bindings) (pattern : Patter
   applyBindingsScoped (.collection .hashBag reaction.take none) bindings 0 pattern
 
 /-- **A canonical form of the atoms of a definition**, for its transforms. -/
-structure CanonicalForm (base : BasePremiseEvaluator) (language : LanguageDef) (sort : String)
+structure CanonicalForm (base : BasePremiseEvaluator) (language : LanguageDef.Source) (sort : String)
     (reactions : List ReactionShape) (form : Pattern → Pattern) : Prop where
   equal : ∀ {term : Pattern}, Closed language sort term →
     Closed language sort (form term) ∧ EqualAt base language (.base sort) term (form term)
@@ -135,7 +135,7 @@ def FiresWritten (opened : Pattern → List Pattern) (form : Pattern → Pattern
       after = ↑((made.flatMap opened).map form) + others
 
 /-- What is needed of opening: equal terms have equal parts, and the parts of a closed term are closed. -/
-structure Opening (base : BasePremiseEvaluator) (language : LanguageDef) (sort : String)
+structure Opening (base : BasePremiseEvaluator) (language : LanguageDef.Source) (sort : String)
     (opened : Pattern → List Pattern) : Prop where
   equal : ∀ {first second : Pattern}, Closed language sort first → EqualAt base language (.base sort) first second →
     Same base language sort ↑(opened first) ↑(opened second)
@@ -143,7 +143,7 @@ structure Opening (base : BasePremiseEvaluator) (language : LanguageDef) (sort :
 
 section Theorem
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort : String} {reactions : List ReactionShape}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort : String} {reactions : List ReactionShape}
   {form : Pattern → Pattern} {opened : Pattern → List Pattern}
 
 /-- Equal terms are both closed, or neither is. -/
@@ -254,7 +254,7 @@ end Theorem
 
 /-- **The canonical spaces of a definition**: closed atoms, each in its canonical form. They are equal only if they are
 the same, and their steps are the firings as they are written. -/
-def canonicalTheory (language : LanguageDef) (sort unit : String) (form : Pattern → Pattern)
+def canonicalTheory (language : LanguageDef.Source) (sort unit : String) (form : Pattern → Pattern)
     (reactions : List ReactionShape) : GSLT where
   Term := {space : Multiset Pattern // ∀ atom ∈ space,
     Closed language sort atom ∧ atoms unit atom = [atom] ∧ form atom = atom}
@@ -265,7 +265,7 @@ def canonicalTheory (language : LanguageDef) (sort unit : String) (form : Patter
 
 section Classes
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort unit : String} {reactions : List ReactionShape}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort unit : String} {reactions : List ReactionShape}
   {form : Pattern → Pattern}
 
 /-- Opening a composition into its atoms. -/

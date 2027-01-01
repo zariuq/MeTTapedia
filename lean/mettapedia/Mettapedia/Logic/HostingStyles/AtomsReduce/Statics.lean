@@ -53,7 +53,7 @@ def dropLabel (label : String) : Bool := label == "prime-drop"
 /-- **Names are taken by dropping alone**, among the constructors of some
 sorts: none of them is quotation, and each of them other than dropping takes
 arguments of those sorts. -/
-def NamesOnlyDropped (lang : LanguageDef) (sorts : List String) : Prop :=
+def NamesOnlyDropped (lang : LanguageDef.Source) (sorts : List String) : Prop :=
   ∀ rule ∈ lang.terms, rule.category ∈ sorts →
     rule.label ≠ "prime-quote" ∧
       (rule.label ≠ "prime-drop" →
@@ -100,7 +100,7 @@ theorem language_not_namesOnlyDropped :
 mutual
   /-- **A term of sorts in which names are taken by dropping alone, whose
   contraction has no dropping, is its own contraction.** -/
-  theorem contract_of_dropFree {lang : LanguageDef} {sorts : List String}
+  theorem contract_of_dropFree {lang : LanguageDef.Source} {sorts : List String}
       (only : NamesOnlyDropped lang sorts) (sorted : QuoteDropSorted lang) {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType lang free bound pattern type)
@@ -149,7 +149,7 @@ mutual
           rw [contractList_of_dropFree_elements only sorted elementsTyped
             (by simpa [resultIn] using element) object.2 (by simpa [tokens] using dropFree)]
 
-  theorem contractList_of_dropFree_arguments {lang : LanguageDef} {sorts : List String}
+  theorem contractList_of_dropFree_arguments {lang : LanguageDef.Source} {sorts : List String}
       (only : NamesOnlyDropped lang sorts) (sorted : QuoteDropSorted lang) {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes lang free bound arguments parameters)
@@ -170,7 +170,7 @@ mutual
             (fun parameter member => inSorts parameter (List.mem_cons_of_mem _ member)) object.2
             (by omega)]
 
-  theorem contractList_of_dropFree_elements {lang : LanguageDef} {sorts : List String}
+  theorem contractList_of_dropFree_elements {lang : LanguageDef.Source} {sorts : List String}
       (only : NamesOnlyDropped lang sorts) (sorted : QuoteDropSorted lang) {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType lang free bound elements elementType)

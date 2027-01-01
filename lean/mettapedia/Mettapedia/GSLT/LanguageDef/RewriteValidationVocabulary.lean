@@ -32,25 +32,25 @@ def contextTypes (v : Vocabulary) (rewrite : RewriteRule) : Bool :=
     entry.2.baseNames.all fun name => decide (name ∈ v.types)
 
 def premiseTypes (v : Vocabulary) (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs).all fun type =>
+  (rewrite.premises.flatMap LanguageDef.Source.premiseStepTypeExprs).all fun type =>
     type.baseNames.all fun name => decide (name ∈ v.types)
 
 def patternDeclared (v : Vocabulary) (pattern : Pattern) : Bool :=
   pattern.constructorRefs.all fun signature => decide (signature ∈ v.signatures)
 
 def premisesDeclared (v : Vocabulary) (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premisePatterns).all v.patternDeclared
+  (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).all v.patternDeclared
 
 def fvarsAllowed (v : Vocabulary) (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternFvarNames [] rewrite.left ++
-    LanguageDef.patternFvarNames [] rewrite.right ++
-    rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups).all v.nameAllowed
+  ((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+    LanguageDef.Source.patternFvarNames [] rewrite.right ++
+    rewrite.premises.flatMap (LanguageDef.Source.premiseFvarNames [])).eraseDups).all v.nameAllowed
 
 def bindersAllowed (v : Vocabulary) (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternBinderNames rewrite.left ++
-    LanguageDef.patternBinderNames rewrite.right ++
-    (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap LanguageDef.patternBinderNames ++
-    rewrite.premises.flatMap LanguageDef.premiseForAllParams).eraseDups).all v.nameAllowed
+  ((LanguageDef.Source.patternBinderNames rewrite.left ++
+    LanguageDef.Source.patternBinderNames rewrite.right ++
+    (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap LanguageDef.Source.patternBinderNames ++
+    rewrite.premises.flatMap LanguageDef.Source.premiseForAllParams).eraseDups).all v.nameAllowed
 
 def contextNamesAllowed (v : Vocabulary) (rewrite : RewriteRule) : Bool :=
   rewrite.typeContext.all fun entry => v.nameAllowed entry.1
@@ -66,7 +66,7 @@ def check (v : Vocabulary) (rewrite : RewriteRule) : Bool :=
               (v.bindersAllowed rewrite &&
                 (v.contextNamesAllowed rewrite && rightBoundCheck rewrite))))))))
 
-theorem certificate_of_check (v : Vocabulary) {language : LanguageDef} {rewrite : RewriteRule}
+theorem certificate_of_check (v : Vocabulary) {language : LanguageDef.Source} {rewrite : RewriteRule}
     (typesDeclared : ∀ name ∈ v.types, name ∈ language.typeNames)
     (signaturesDeclared : ∀ signature ∈ v.signatures, signature ∈ constructorSignatures language)
     (allowedFresh : ∀ name, v.nameAllowed name = true → name ∉ constructorLabels language)

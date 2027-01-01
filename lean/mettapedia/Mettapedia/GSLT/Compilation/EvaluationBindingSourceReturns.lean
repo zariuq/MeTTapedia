@@ -21,7 +21,7 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (var_)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (app)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
-theorem represent_halt {l : LanguageDef} (s : Spec) {sort : String} (valid : l.validate = [])
+theorem represent_halt {l : LanguageDef.Source} (s : Spec) {sort : String} (valid : l.validate = [])
     (decl : sort ∈ l.typeNames) :
     representRow (rowPresentation l s) (haltRule (layout l) sort) = haltRule (layout l) sort := by
   let n := layout l
@@ -57,7 +57,7 @@ theorem represent_halt {l : LanguageDef} (s : Spec) {sort : String} (valid : l.v
 /-- At every declared root the original return instruction occurs unchanged
 in the applied reader's table. Its only output at an empty continuation
 is the same guest term with the final tag. -/
-theorem represented_return_fires {l : LanguageDef} {s : Spec} {sort : String}
+theorem represented_return_fires {l : LanguageDef.Source} {s : Spec} {sort : String}
     (valid : l.validate = []) (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
     (arity : BinderArity.first? l = none) (params : ∀ o ∈ l.terms, ∀ q ∈ o.params, BindingParameter q)
     (base : BaseSlotsFor l s) (located : LocatedRootsFor l) (decl : sort ∈ l.typeNames) :

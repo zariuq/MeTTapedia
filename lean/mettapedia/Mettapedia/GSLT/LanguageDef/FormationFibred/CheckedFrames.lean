@@ -68,12 +68,12 @@ theorem isBareCollection_false {rule : GrammarRule} (h : ¬ UsesBareCollection r
 
 /-- **The checked constructor of an application**: the first declaration with its label and the
 occurrence's category that types its actual arguments. -/
-def checkedRule (language : LanguageDef) (s : Index) (c : String) (args : List Pattern) :
+def checkedRule (language : LanguageDef.Source) (s : Index) (c : String) (args : List Pattern) :
     Option GrammarRule :=
   language.terms.find? fun rule => rule.label == c && s.2 == .base rule.category &&
     !isBareCollection rule && checkArgumentsHaveTypes language s.1 [] args rule.params
 
-theorem checkedRule_spec {language : LanguageDef} {s : Index} {c : String} {args : List Pattern}
+theorem checkedRule_spec {language : LanguageDef.Source} {s : Index} {c : String} {args : List Pattern}
     {rule : GrammarRule} (h : checkedRule language s c args = some rule) :
     rule ∈ language.terms ∧ rule.label = c ∧ s.2 = .base rule.category ∧ ¬ UsesBareCollection rule ∧
       ArgumentsHaveTypes language s.1 [] args rule.params := by
@@ -84,7 +84,7 @@ theorem checkedRule_spec {language : LanguageDef} {s : Index} {c : String} {args
     checkArgumentsHaveTypes_sound_of (fun _ _ _ typed => checkHasType_sound typed) checked⟩
 
 /-- A formed application has a checked constructor. -/
-theorem checkedRule_exists {language : LanguageDef} {s : Index} {c : String} {args : List Pattern}
+theorem checkedRule_exists {language : LanguageDef.Source} {s : Index} {c : String} {args : List Pattern}
     (formed : Formed language s (.apply c args)) : ∃ rule, checkedRule language s c args = some rule := by
   obtain ⟨typed, -, object, -⟩ := formed
   obtain ⟨rule, member, label, notBare, category, arguments⟩ := hasType_apply_inversion typed
@@ -93,7 +93,7 @@ theorem checkedRule_exists {language : LanguageDef} {s : Index} {c : String} {ar
       checkArgumentsHaveTypes_complete_of_objects arguments object]⟩)
 
 /-- **The checked argument sort.** -/
-def argumentSortChecked (language : LanguageDef) (s : Index) (c : String) (args : List Pattern)
+def argumentSortChecked (language : LanguageDef.Source) (s : Index) (c : String) (args : List Pattern)
     (i : Nat) : Option Index :=
   (checkedRule language s c args).bind fun rule =>
     match rule.params[i]? with
@@ -101,7 +101,7 @@ def argumentSortChecked (language : LanguageDef) (s : Index) (c : String) (args 
     | _ => none
 
 /-- **The checked port sort.** -/
-def portSortChecked (language : LanguageDef) (s : Index) (c : String) (args : List Pattern)
+def portSortChecked (language : LanguageDef.Source) (s : Index) (c : String) (args : List Pattern)
     (i : Nat) : Option (List String → Index) :=
   (checkedRule language s c args).bind fun rule =>
     (rule.params[i]?.bind binderSorts).map fun sorts names =>
@@ -109,13 +109,13 @@ def portSortChecked (language : LanguageDef) (s : Index) (c : String) (args : Li
 
 /-- **The checked carrier of a bare collection**: the first bare collection constructor of the
 category whose element type types the elements. -/
-def elementRuleChecked (language : LanguageDef) (category : String) (s : Index) (ct : CollType)
+def elementRuleChecked (language : LanguageDef.Source) (category : String) (s : Index) (ct : CollType)
     (elems : List Pattern) : Option GrammarRule :=
   language.terms.find? fun rule => rule.category == category &&
     (bareElement? ct rule).any fun element => checkElementsHaveType language s.1 [] elems element
 
 /-- **The checked element sort.** -/
-def elementSortChecked (language : LanguageDef) (s : Index) (ct : CollType) (elems : List Pattern) :
+def elementSortChecked (language : LanguageDef.Source) (s : Index) (ct : CollType) (elems : List Pattern) :
     Option Index :=
   match s.2 with
   | .collection ct' element => if ct' = ct then some (s.1, element) else none
@@ -125,13 +125,13 @@ def elementSortChecked (language : LanguageDef) (s : Index) (ct : CollType) (ele
   | _ => none
 
 /-- Every bare carrier of a kind at a category has the category for element type. -/
-def ownSortCarriers (language : LanguageDef) (category : String) (ct : CollType) : Bool :=
+def ownSortCarriers (language : LanguageDef.Source) (category : String) (ct : CollType) : Bool :=
   language.terms.all fun rule =>
     rule.category != category || (bareElement? ct rule).all (· == .base category)
 
 /-- **The checked cut sort**: the carrier's own sort, where its members have it, every bare carrier
 of the kind at the category has it, and the unit is formed there. -/
-def cutSortChecked (language : LanguageDef) (s : Index) (ct : CollType) (elems : List Pattern)
+def cutSortChecked (language : LanguageDef.Source) (s : Index) (ct : CollType) (elems : List Pattern)
     (unit : Option String) : Option (Option String × Index) :=
   match s.2 with
   | .base category =>
@@ -143,7 +143,7 @@ def cutSortChecked (language : LanguageDef) (s : Index) (ct : CollType) (elems :
 
 /-- **The checked frames** of an authored language: its declared congruences, at the sorts the
 checked guards read. -/
-def framesChecked (language : LanguageDef) : SortedFrameSet Index where
+def framesChecked (language : LanguageDef.Source) : SortedFrameSet Index where
   argument s c args i := ((FrameSet.declared language).argument () c args i).bind fun _ =>
     argumentSortChecked language s c args i
   port s c args i := ((FrameSet.declared language).port () c args i).bind fun _ =>
@@ -155,7 +155,7 @@ def framesChecked (language : LanguageDef) : SortedFrameSet Index where
 
 /-! ## Specifications -/
 
-theorem framesChecked_argument {language : LanguageDef} {s s' : Index} {c : String}
+theorem framesChecked_argument {language : LanguageDef.Source} {s s' : Index} {c : String}
     {args : List Pattern} {i : Nat} (frame : (framesChecked language).argument s c args i = some s') :
     ∃ rule name type, checkedRule language s c args = some rule ∧
       rule.params[i]? = some (.simple name type) ∧ s' = (s.1, type) := by
@@ -167,7 +167,7 @@ theorem framesChecked_argument {language : LanguageDef} {s s' : Index} {c : Stri
     exact ⟨rule, name, type, found, selected, rfl⟩
   · cases param
 
-theorem framesChecked_port {language : LanguageDef} {s : Index} {c : String} {args : List Pattern}
+theorem framesChecked_port {language : LanguageDef.Source} {s : Index} {c : String} {args : List Pattern}
     {i : Nat} {opened : List String → Index} (frame : (framesChecked language).port s c args i = some opened) :
     ∃ rule parameter domain codomain, checkedRule language s c args = some rule ∧
       rule.params[i]? = some parameter ∧ binderSorts parameter = some (domain, codomain) ∧
@@ -178,7 +178,7 @@ theorem framesChecked_port {language : LanguageDef} {s : Index} {c : String} {ar
   obtain ⟨parameter, selected, sorted⟩ := Option.bind_eq_some_iff.mp sorts
   exact ⟨rule, parameter, domain, codomain, found, selected, sorted, rfl⟩
 
-theorem elementSortChecked_spec {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem elementSortChecked_spec {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} (h : elementSortChecked language s ct elems = some s') :
     ∃ element, s' = (s.1, element) ∧ (s.2 = .collection ct element ∨
       ∃ (rule : GrammarRule) (name : String), rule ∈ language.terms ∧
@@ -206,7 +206,7 @@ theorem elementSortChecked_spec {language : LanguageDef} {s s' : Index} {ct : Co
   | multiBinder _ => simp [elementSortChecked] at h
 
 /-- The elements of a formed collection are typed at the checked element sort. -/
-theorem elements_typed_checked {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem elements_typed_checked {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest : Option String} (formed : Formed language s (.collection ct elems rest))
     (h : elementSortChecked language s ct elems = some s') : ElementsHaveType language s.1 [] elems s'.2 := by
   obtain ⟨element, rfl, carrier⟩ := elementSortChecked_spec h
@@ -223,7 +223,7 @@ theorem elements_typed_checked {language : LanguageDef} {s s' : Index} {ct : Col
 
 /-! ## Content and refilling, with no determinism -/
 
-theorem argument_content_checked {language : LanguageDef} {s s' : Index} {c : String}
+theorem argument_content_checked {language : LanguageDef.Source} {s s' : Index} {c : String}
     {args : List Pattern} {i : Nat} {x : Pattern} (formed : Formed language s (.apply c args))
     (frame : (framesChecked language).argument s c args i = some s') (at' : args[i]? = some x) :
     Formed language s' x := by
@@ -238,7 +238,7 @@ theorem argument_content_checked {language : LanguageDef} {s s' : Index} {c : St
   exact ⟨argumentTyped, canonicalList_iff.mp canonical x inside, objectList_iff.mp object x inside,
     scopedList_iff.mp inScope x inside⟩
 
-theorem argument_refill_checked {language : LanguageDef} {s s' : Index} {c : String}
+theorem argument_refill_checked {language : LanguageDef.Source} {s s' : Index} {c : String}
     {args : List Pattern} {i : Nat} {y : Pattern} (formed : Formed language s (.apply c args))
     (frame : (framesChecked language).argument s c args i = some s') (formedY : Formed language s' y) :
     Formed language s (.apply c (args.set i y)) := by
@@ -252,7 +252,7 @@ theorem argument_refill_checked {language : LanguageDef} {s s' : Index} {c : Str
   rw [category, ← label]
   exact .constructor member notBare (arguments.set param trivial rfl typedY)
 
-theorem element_content_checked {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem element_content_checked {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest : Option String} {i : Nat} {x : Pattern}
     (formed : Formed language s (.collection ct elems rest))
     (frame : (framesChecked language).element s ct elems rest i = some s') (at' : elems[i]? = some x) :
@@ -266,7 +266,7 @@ theorem element_content_checked {language : LanguageDef} {s s' : Index} {ct : Co
   exact ⟨typed.element_at at', canonicalList_iff.mp canonical x inside,
     objectList_iff.mp object.2 x inside, scopedList_iff.mp inScope x inside⟩
 
-theorem element_refill_checked {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem element_refill_checked {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest : Option String} {i : Nat} {y : Pattern}
     (formed : Formed language s (.collection ct elems rest))
     (frame : (framesChecked language).element s ct elems rest i = some s') (formedY : Formed language s' y) :
@@ -287,7 +287,7 @@ theorem element_refill_checked {language : LanguageDef} {s s' : Index} {ct : Col
   · simp only [isObjectPattern, Bool.and_eq_true]
     exact ⟨object.1, objectList_iff.mpr (forall_mem_set (objectList_iff.mp object.2) objectY)⟩
 
-theorem port_content_checked {language : LanguageDef} {s : Index} {opened : List String → Index}
+theorem port_content_checked {language : LanguageDef.Source} {s : Index} {opened : List String → Index}
     {c : String} {args : List Pattern} {i : Nat} {b : Pattern} {n : Nat} {body : Pattern}
     (formed : Formed language s (.apply c args))
     (frame : (framesChecked language).port s c args i = some opened) (at' : args[i]? = some b)
@@ -313,7 +313,7 @@ theorem port_content_checked {language : LanguageDef} {s : Index} {opened : List
   exact ⟨openedTyped, (openNames_shape 0 xs body).2.trans canonicalBody,
     (openNames_shape 0 xs body).1.trans objectBody, openedTyped.isWellScopedAt⟩
 
-theorem port_refill_checked {language : LanguageDef} {s : Index} {opened : List String → Index}
+theorem port_refill_checked {language : LanguageDef.Source} {s : Index} {opened : List String → Index}
     {c : String} {args : List Pattern} {i : Nat} {b : Pattern} {n : Nat} {body body' : Pattern}
     (avoid : List String) (formed : Formed language s (.apply c args))
     (frame : (framesChecked language).port s c args i = some opened) (at' : args[i]? = some b)
@@ -352,7 +352,7 @@ theorem port_refill_checked {language : LanguageDef} {s : Index} {opened : List 
   exact ⟨typedNew, canonicalList_iff.mpr (forall_mem_set (canonicalList_iff.mp canonical) canonicalNew),
     objectList_iff.mpr (forall_mem_set (objectList_iff.mp object) objectNew), typedNew.isWellScopedAt⟩
 
-theorem framesChecked_group {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem framesChecked_group {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest unit : Option String}
     (frame : (framesChecked language).group s ct elems rest = some (unit, s')) :
     s' = s ∧ (∃ category, s.2 = .base category ∧ ownSortCarriers language category ct = true) ∧
@@ -377,7 +377,7 @@ theorem framesChecked_group {language : LanguageDef} {s s' : Index} {ct : CollTy
 
 /-- The members of a collection with a checked cut have the collection's own sort, whatever bare
 carrier types them. -/
-theorem members_own_sort {language : LanguageDef} {s : Index} {ct : CollType} {elems : List Pattern}
+theorem members_own_sort {language : LanguageDef.Source} {s : Index} {ct : CollType} {elems : List Pattern}
     {rest : Option String} {category : String} (sort : s.2 = .base category)
     (own : ownSortCarriers language category ct = true)
     (formed : Formed language s (.collection ct elems rest)) : ∀ e ∈ elems, Formed language s e := by
@@ -400,7 +400,7 @@ theorem members_own_sort {language : LanguageDef} {s : Index} {ct : CollType} {e
       exact formedE
   | _ => exact via.1.elim
 
-theorem cut_content_checked {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem cut_content_checked {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest unit : Option String} {part : List Pattern}
     (formed : Formed language s (.collection ct elems rest))
     (frame : (framesChecked language).group s ct elems rest = some (unit, s'))
@@ -452,7 +452,7 @@ theorem cut_content_checked {language : LanguageDef} {s s' : Index} {ct : CollTy
                   cases bare'
                 · cases bare'
 
-theorem cut_refill_checked {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem cut_refill_checked {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest unit : Option String} {pre post : List Pattern} {y : Pattern}
     (formed : Formed language s (.collection ct elems rest))
     (frame : (framesChecked language).group s ct elems rest = some (unit, s'))
@@ -488,7 +488,7 @@ theorem cut_refill_checked {language : LanguageDef} {s s' : Index} {ct : CollTyp
       exact ⟨object.1, objectList_iff.mpr fun e member' => (all e member').2.2.1⟩
 
 /-- **The checked signature of every authored language**, with no hypothesis. -/
-def signatureChecked (language : LanguageDef) : Signature Index where
+def signatureChecked (language : LanguageDef.Source) : Signature Index where
   frames := framesChecked language
   Formed := Formed language
   dependent _ _ _ _ := false
@@ -503,7 +503,7 @@ def signatureChecked (language : LanguageDef) : Signature Index where
 
 /-! ## Laws and bridge over the checked frames -/
 
-theorem lawsSound_checked (base : BasePremiseEvaluator) (language : LanguageDef) :
+theorem lawsSound_checked (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     (signatureChecked language).LawsSound (laws base language) := by
   rintro R - ⟨s, p⟩ ⟨s', q⟩ ⟨same, formed, step⟩
   change s = s' at same
@@ -511,7 +511,7 @@ theorem lawsSound_checked (base : BasePremiseEvaluator) (language : LanguageDef)
   exact ⟨rfl, formed, sortedStep_preserves step⟩
 
 /-- **The bridge over the checked frames**, for every authored language, with no hypothesis. -/
-theorem bridge_checked (base : BasePremiseEvaluator) (language : LanguageDef) {s : Index}
+theorem bridge_checked (base : BasePremiseEvaluator) (language : LanguageDef.Source) {s : Index}
     {x y : (signatureChecked language).Carrier s} :
     GuardedConversion ((signatureChecked language).extrinsic (laws base language)) (s, x.1) (s, y.1) ↔
       Conversion ((signatureChecked language).declaration
@@ -522,7 +522,7 @@ theorem bridge_checked (base : BasePremiseEvaluator) (language : LanguageDef) {s
 
 section
 
-variable {language : LanguageDef} (check : declaredSortedCheck language = true)
+variable {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
 include check
 
 theorem argument_sorted_checked {s : Index} {c : String} {args : List Pattern} {i : Nat} {x : Pattern}
@@ -753,7 +753,7 @@ end
 /-! ## Under determinism the checked guards are the search guards -/
 
 /-- **The deterministic search is the special case** at an application. -/
-theorem argumentSortChecked_eq {language : LanguageDef} (label : LabelDeterministic language)
+theorem argumentSortChecked_eq {language : LanguageDef.Source} (label : LabelDeterministic language)
     {s : Index} {c : String} {args : List Pattern} (i : Nat) (formed : Formed language s (.apply c args)) :
     argumentSortChecked language s c args i = argumentSort language s c i := by
   obtain ⟨rule, found⟩ := checkedRule_exists formed
@@ -766,7 +766,7 @@ theorem argumentSortChecked_eq {language : LanguageDef} (label : LabelDeterminis
   | some parameter => cases parameter <;> rfl
 
 /-- **The deterministic search is the special case** at a port. -/
-theorem portSortChecked_eq {language : LanguageDef} (label : LabelDeterministic language)
+theorem portSortChecked_eq {language : LanguageDef.Source} (label : LabelDeterministic language)
     {s : Index} {c : String} {args : List Pattern} (i : Nat) (formed : Formed language s (.apply c args)) :
     portSortChecked language s c args i = portSort language s c i := by
   obtain ⟨rule, found⟩ := checkedRule_exists formed
@@ -776,7 +776,7 @@ theorem portSortChecked_eq {language : LanguageDef} (label : LabelDeterministic 
   simp only [portSortChecked, found, Option.bind_some, portSort, located, category, ite_true]
 
 /-- **The deterministic search is the special case** at a collection, at every sort. -/
-theorem elementSortChecked_eq {language : LanguageDef} (choice : CollectionChoiceDeterministic language)
+theorem elementSortChecked_eq {language : LanguageDef.Source} (choice : CollectionChoiceDeterministic language)
     {s : Index} {ct : CollType} {elems : List Pattern} {rest : Option String}
     (formed : Formed language s (.collection ct elems rest)) :
     elementSortChecked language s ct elems = elementSort language s ct := by
@@ -797,7 +797,7 @@ theorem elementSortChecked_eq {language : LanguageDef} (choice : CollectionChoic
 
 /-- **The deterministic search is the special case** at a cut: a deterministic choice gives every
 bare carrier of the kind at the category the one element sort. -/
-theorem cutSortChecked_eq {language : LanguageDef} (choice : CollectionChoiceDeterministic language)
+theorem cutSortChecked_eq {language : LanguageDef.Source} (choice : CollectionChoiceDeterministic language)
     {s : Index} {ct : CollType} {elems : List Pattern} {rest unit : Option String}
     (formed : Formed language s (.collection ct elems rest)) (base : BaseSort s) :
     cutSortChecked language s ct elems unit = cutSort language s ct unit := by
@@ -835,7 +835,7 @@ theorem cutSortChecked_eq {language : LanguageDef} (choice : CollectionChoiceDet
 
 section
 
-variable {language : LanguageDef} (deterministic : Deterministic language)
+variable {language : LanguageDef.Source} (deterministic : Deterministic language)
 include deterministic
 
 theorem framesChecked_argument_eq {s : Index} {c : String} {args : List Pattern} (i : Nat)

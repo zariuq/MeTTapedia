@@ -42,7 +42,7 @@ open RuleSyntax.Machines
 open RootRewritesOnTheStep
 
 /-- A language that grows by rules, as a diagram. -/
-def growing (relEnv : RelationEnv) (stage : ℕ → LanguageDef)
+def growing (relEnv : RelationEnv) (stage : ℕ → LanguageDef.Source)
     (grows : ∀ {first later}, first ≤ later → ∀ rule, rule ∈ (stage first).rewrites → rule ∈ (stage later).rewrites) :
     ℕ ⥤ OperationalTheory.{0} where
   obj index := ⟨sourceSystem relEnv (stage index)⟩
@@ -57,7 +57,7 @@ def growing (relEnv : RelationEnv) (stage : ℕ → LanguageDef)
     apply OperationalTranslation.ext
     rfl
 
-variable {relEnv : RelationEnv} {stage : ℕ → LanguageDef}
+variable {relEnv : RelationEnv} {stage : ℕ → LanguageDef.Source}
   {grows : ∀ {first later}, first ≤ later → ∀ rule, rule ∈ (stage first).rewrites → rule ∈ (stage later).rewrites}
 
 /-- Transport is the identity, so equal images are equal terms. -/
@@ -142,7 +142,7 @@ theorem multiStep_kept {S : GSLT} {kept_ : S.Term → Prop}
   | _, _, .step stepped rest, holds => multiStep_kept kept rest (kept _ _ holds stepped)
 
 /-- No rule at stage 0, both rules of `Choice` from stage 1 on. -/
-def learning : ℕ → LanguageDef
+def learning : ℕ → LanguageDef.Source
   | 0 => { choice with rewrites := [] }
   | _ + 1 => choice
 

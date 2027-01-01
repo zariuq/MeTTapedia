@@ -244,11 +244,11 @@ theorem Arm.fires_iff (a : Arm) (i : Nat) (call : Pattern → Answers) (s t : Pa
       join.reads (fun x hx => by obtain ⟨q,m,rfl⟩ := List.mem_map.mp hx; exact covered _ (a.moded q m)) a.targets,
       (Option.some.inj ((a.outcome last).symm.trans reduct)).trans (Prod.mk.inj eq).2⟩
 
-structure Program (l : LanguageDef) where
+structure Program (l : LanguageDef.Source) where
   arms : List Arm
   inventory : arms.map Arm.rule = l.rewrites
 
-def compile (l : LanguageDef) : Except String (Program l) := do
+def compile (l : LanguageDef.Source) : Except String (Program l) := do
   let arms ← l.rewrites.mapM fun r =>
     match arm? r with
     | some a => pure a
@@ -267,7 +267,7 @@ open private scan_agrees from Mettapedia.GSLT.Compilation.EvaluationPremiseDesce
 open LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (sourceHeight)
 open EvaluationPremiseMachine (table row? run runAt scan stable run_iff)
 
-private theorem full_scan (l : LanguageDef) (s : Pattern) : scan (table l) (run (table l)) s = run (table l) s := by
+private theorem full_scan (l : LanguageDef.Source) (s : Pattern) : scan (table l) (run (table l)) s = run (table l) s := by
   have eq := scan_agrees l (run (table l)) (runAt (table l) (sourceHeight s)) s
     (fun x smaller => stable l _ _ _ (Nat.le_refl _) (by omega))
   exact eq.trans (stable l (sourceHeight s+1) (sourceHeight s) s (by omega) (by omega))
@@ -446,7 +446,7 @@ private theorem next_root {f : Frame} (root : Root f) (i : Inputs) : i.next f = 
   | literal => rfl
   | schematic => cases f; simp [Inputs.next,Root] at *; simp [root.1]
 
-private theorem transfer_calls {env : Engine.RelationEnv} {l m : LanguageDef} {i j : Inputs}
+private theorem transfer_calls {env : Engine.RelationEnv} {l m : LanguageDef.Source} {i j : Inputs}
     {f g : Frame} (first : Root f) (second : Root g)
     {qs : List Request} {b final : Bindings} {ws : List Witness}
     (shapes : ∀ q ∈ qs, FirstOrder q.target) (clean : Canonical.Values b)
@@ -506,7 +506,7 @@ private theorem Arm.presents.read {a : Arm} {r : RewriteRule} (h : a.presents r)
 
 /-- At each subterm reachable by a request, a matching row must have
 the same body at the same ordinal. Unrelated rows need not agree. -/
-theorem transfer {l m : LanguageDef} {env : Engine.RelationEnv}
+theorem transfer {l m : LanguageDef.Source} {env : Engine.RelationEnv}
     {i : Inputs} (j : Inputs) {s t : Pattern} {w : Witness} (clean : s.hasCanonicalBinderMetadata)
     (select : ∀ x, Relation.ReflTransGen Child x s → ∀ (k : Nat) (r : RewriteRule), l.rewrites[k]? = some r →
       ∀ b, b ∈ i.matchLeft r x → ∃ a : Arm, ∃ q, a.presents r ∧ m.rewrites[k]? = some q ∧ a.presents q)

@@ -247,14 +247,14 @@ theorem covers_step (P : Policy (List ℕ × (α ⊕ σ))) {x : α ⊕ σ} {c : 
         rw [List.map_append, List.count_append]
         by_cases pre : w₀ <+: v
         · have same := S.eq_of_answer_prefix answer valid pre
-          rw [if_pos pre] at before
+          rw [ite_eq_left pre] at before
           have : ([(w₀, a)].map Prod.fst).count v = 1 := by
             rw [same]
             exact List.count_singleton_self
           omega
-        · rw [if_neg pre] at before
+        · rw [ite_eq_right pre] at before
           have : ([(w₀, a)].map Prod.fst).count v = 0 := by
-            rw [List.map_singleton, List.count_singleton, if_neg]
+            rw [List.map_singleton, List.count_singleton, ite_eq_right]
             rw [beq_iff_eq]
             rintro rfl
             exact pre (List.prefix_refl _)
@@ -281,8 +281,8 @@ theorem covers_step (P : Policy (List ℕ × (α ⊕ σ))) {x : α ⊕ σ} {c : 
           cases r with
           | nil =>
               rw [List.append_nil] at before valid ⊢
-              rw [if_pos (List.prefix_refl w₀)] at before
-              rw [if_pos (beq_self_eq_true w₀), S.cover_children_self]
+              rw [ite_eq_left (List.prefix_refl w₀)] at before
+              rw [ite_eq_left (beq_self_eq_true w₀), S.cover_children_self]
               omega
           | cons i r =>
               have bound := S.get_of_state_prefix state valid
@@ -291,15 +291,15 @@ theorem covers_step (P : Policy (List ℕ × (α ⊕ σ))) {x : α ⊕ σ} {c : 
                 intro same
                 have := congrArg List.length same
                 simp at this
-              rw [if_pos (List.prefix_append w₀ (i :: r))] at before
-              rw [if_neg differ, S.cover_children_below r bound]
+              rw [ite_eq_left (List.prefix_append w₀ (i :: r))] at before
+              rw [ite_eq_right differ, S.cover_children_below r bound]
               omega
         · have differ : ¬ (w₀ == v) = true := by
             rw [beq_iff_eq]
             rintro rfl
             exact pre (List.prefix_refl _)
-          rw [if_neg pre] at before
-          rw [if_neg differ, S.cover_children_of_not_prefix pre]
+          rw [ite_eq_right pre] at before
+          rw [ite_eq_right differ, S.cover_children_of_not_prefix pre]
           omega
 
 /-- **The invariant holds after every number of steps, for every policy.** -/

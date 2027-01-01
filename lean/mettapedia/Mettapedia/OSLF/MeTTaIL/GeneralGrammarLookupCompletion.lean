@@ -37,12 +37,12 @@ theorem unique?_of_members {α : Type} [DecidableEq α] (items : List α) (actua
             exact False.elim ((List.nodup_cons.mp distinct).1 (secondSame ▸ List.mem_cons_self))
   simp only [unique?, normalized]
 
-theorem constructor?_complete (language : LanguageDef) (declaration : GrammarRule)
+theorem constructor?_complete (language : LanguageDef.Source) (declaration : GrammarRule)
     (labels : (language.terms.map GrammarRule.label).Nodup) (declared : declaration ∈ language.terms) :
     constructor? language declaration.label = some declaration := by
-  simp only [constructor?, LanguageDef.filter_terms_by_label_eq_singleton language.terms declaration labels declared]
+  simp only [constructor?, LanguageDef.Source.filter_terms_by_label_eq_singleton language.terms declaration labels declared]
 
-theorem collectionElement?_complete (language : LanguageDef) (choices : CollectionChoiceDeterministic language)
+theorem collectionElement?_complete (language : LanguageDef.Source) (choices : CollectionChoiceDeterministic language)
     (kind : CollType) (expected elementType : TypeExpr)
     (origin : expected = .collection kind elementType ∨ ∃ declaration ∈ language.terms,
       bareCollectionElementType? declaration kind expected = some elementType) :

@@ -52,7 +52,7 @@ theorem visited (s : Application T) : ∃ n, s ∈ instances T n := by
   obtain ⟨n,h⟩ := ((Motion.Listing.requests T).product (tickets T)).reaches (s.head,s.ticket)
   exact ⟨n,List.mem_filterMap.mpr ⟨_,by simp [h],issued T s⟩⟩
 
-variable (host : LanguageDef) (env : Engine.RelationEnv)
+variable (host : LanguageDef.Source) (env : Engine.RelationEnv)
 
 def offer (γ : Caller T) (u : Use) : Option (Search.Offer (joint T host env) γ) :=
   match found : (Guards.request γ u).map Motion.ask with

@@ -12,7 +12,7 @@ and one recursive position for each premise. The positions retain their list
 indices even when two child judgments happen to be equal.
 
 This is the intrinsic binding-signature interface. Compiling arbitrary
-canonical `LanguageDef` patterns, collection rests, root queries, and
+canonical `LanguageDef.Source` patterns, collection rests, root queries, and
 premise-produced assignments into it is a separate source comparison.
 -/
 

@@ -23,7 +23,7 @@ open ConstructorEquality.Wire (signature)
 open Mettapedia.Data.List (option_mapM_exists option_mapM_forall₂)
 open private arm_read from Mettapedia.GSLT.Compilation.EvaluationGuardedRootEmission
 
-private theorem guard_member {l : LanguageDef} {program : Program l} {links : List Header} {op : Op}
+private theorem guard_member {l : LanguageDef.Source} {program : Program l} {links : List Header} {op : Op}
     (seen : op ∈ Physical.ops program links) {h : Header} (guard : op = .request h ∨ op = .miss h) : h ∈ links := by
   simp only [Physical.ops,List.mem_append,List.mem_map,List.mem_flatMap,List.mem_singleton] at seen
   rcases seen with ((link | closed) | ctor) | clause
@@ -41,7 +41,7 @@ private theorem guard_member {l : LanguageDef} {program : Program l} {links : Li
   · obtain ⟨a,_,same⟩ := clause
     rcases guard with rfl | rfl <;> contradiction
 
-theorem body_of_member {l : LanguageDef} (unique : (l.terms.map GrammarRule.label).Nodup)
+theorem body_of_member {l : LanguageDef.Source} (unique : (l.terms.map GrammarRule.label).Nodup)
     (program : Program l) (links : List Header) (included : links ⊆ Physical.headers l)
     {op : Op} (seen : op ∈ Physical.ops program links) :
     ∃ a, body op = some a ∧ ∀ name, decode l ⟨name,a⟩ = .ok op.schema := by
@@ -66,7 +66,7 @@ private theorem numberRows_unique (bodies : List Atom) : ((numberRows bodies).ma
   intro i j same
   exact Nat.repr_injective ((String.append_right_inj "cek.raw.schema.").mp same)
 
-private theorem decode_numberRows {l : LanguageDef} {ops : List Op} {bodies : List Atom}
+private theorem decode_numberRows {l : LanguageDef.Source} {ops : List Op} {bodies : List Atom}
     (aligned : List.Forall₂ (fun op a => ∀ name, decode l ⟨name,a⟩ = .ok op.schema) ops bodies)
     (start : Nat) : (numberRows bodies start).mapM (decode l) = .ok (ops.map Op.schema) := by
   induction aligned generalizing start with
@@ -97,7 +97,7 @@ theorem withClosedService_layout {p mode program table packet}
       cases emitted
       exact ⟨rfl,rfl⟩
 
-private theorem decoded_bodies {l : LanguageDef} {ops : List Op} {bodies : List Atom}
+private theorem decoded_bodies {l : LanguageDef.Source} {ops : List Op} {bodies : List Atom}
     (code : ops.mapM body = some bodies)
     (covered : ∀ op ∈ ops, ∃ a, body op = some a ∧ ∀ name, decode l ⟨name,a⟩ = .ok op.schema) :
     List.Forall₂ (fun op a => ∀ name, decode l ⟨name,a⟩ = .ok op.schema) ops bodies := by
@@ -110,7 +110,7 @@ private theorem decoded_bodies {l : LanguageDef} {ops : List Op} {bodies : List 
     exact .cons (Option.some.inj (expected.symm.trans read) ▸ decodes)
       (ih (fun q seen => covered q (List.mem_cons_of_mem _ seen)))
 
-protected theorem compile_again {l : LanguageDef} (program : Program l) : ClosedPremises.compile l = .ok program := by
+protected theorem compile_again {l : LanguageDef.Source} (program : Program l) : ClosedPremises.compile l = .ok program := by
   let readArm (r : RewriteRule) : Except String Arm :=
     match arm? r with
     | some a => .ok a

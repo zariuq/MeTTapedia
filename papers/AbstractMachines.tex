@@ -3705,9 +3705,12 @@ an independent source observation; the existence of that path does not by
 itself establish coverage of every binder or premise form.
 
 The presentation and its surface syntax also have different responsibilities.
-The existing five-field \name{LanguageDef} carries sorts, constructors,
-equations and rewrites; \name{ExtendedLanguageDef} attaches independently
-authored dependent layers. A proof calculus is one such layer. Several concrete
+The input \code{LanguageDef.Source} carries a name, sorts, constructors,
+equations and rewrites. A successful read issues a \code{CoreLanguageDef}
+with canonical binders and ordered queries. The family \code{LanguageDef L}
+attaches declarations over a chosen base. For example, a proof calculus
+can decorate a source presentation and a strategy can refer to rule
+positions in a checked core. Several concrete
 syntaxes can elaborate to this shared structure. Upstream syntax is an
 interchange route, not a requirement that every local extension fit a
 historical grammar. Improvements to notation must preserve binding, declaration
@@ -3727,16 +3730,18 @@ A canonical portable surface now establishes
     =\mathsf{some}(P),
 \]
 with a separate elaboration theorem into the existing assembled presentation.
-The character reader uses the existing lexer/parser/atom-reader pipeline;
-the byte reader validates UTF-8. The complete finite \name{LanguageDef}
-codec retains binders, collection metadata, equations and scoped premises.
+The character reader uses the existing lexer, parser and atom reader.
+The byte reader validates UTF-8. The \code{LanguageDef.Source} codec
+retains binders, collection metadata, equations and scoped premises.
+The \code{LanguageDefV3} envelope carries
+the schema, these source rows and the declarations at that source.
 Dependent layers carry an explicit indexed codec; proof calculi, export
 names and products are concrete instances. This does not claim that every
 Lean function or relation has a finite serialization.
 
 The surface is an inert \code{(module:document payload)} declaration.
-Origin-bearing entries survive the text boundary before the existing import
-contract decides sharing or collision. Unknown envelope payloads remain data;
+Origin-bearing entries survive the text boundary until the import rules
+determine which entries can be shared. Unknown envelope payloads remain data;
 a declared layer rejects an incompatible schema. The canonical syntax does
 not implement a historical upstream grammar. Preserving comments, formatting
 and import expressions still requires a separate source representation:
@@ -3807,7 +3812,8 @@ or effects. The existing first-match priority counterexample fails substitution
 stability; ordinary relational rewriting has its own substitution theorem.
 
 \sources{\name{Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Semantics.lean},
-\name{Mettapedia/GSLT/LanguageDef/ExtendedLanguageDef.lean},
+\name{Mettapedia/GSLT/LanguageDef/Authoring.lean},
+\name{Mettapedia/GSLT/LanguageDef/CheckedLayers.lean},
 \name{Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotation.lean},
 \name{Mettapedia/GSLT/LanguageDef/ModuleFormat/Authoring.lean},
 \name{Mettapedia/GSLT/LanguageDef/ModuleFormat/Text.lean},

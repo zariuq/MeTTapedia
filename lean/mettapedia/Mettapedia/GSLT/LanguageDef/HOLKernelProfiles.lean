@@ -9,7 +9,7 @@ public meta import Mettapedia.OSLF.MeTTaIL.ScopedRoot
 /-!
 # HOL Kernel Profiles
 
-This module pins two distinct HOL kernel profiles as `LanguageDef` values:
+This module pins two distinct HOL kernel profiles as `LanguageDef.Source` values:
 
 * `holLightEqKernel`: the HOL Light equality-kernel rule set from
   `repos/itp-curriculum-sources/hol_light/fusion.ml`, with implication and
@@ -76,7 +76,7 @@ def check (name : String) (proof : Pattern) : Pattern :=
 
 /-- Root rule results for these kernel profiles.  The profile rules have no
 contextual premises, so contextual depth one is exact. -/
-private def kernelReducts (relEnv : RelationEnv) (lang : LanguageDef)
+private def kernelReducts (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (term : Pattern) : List Pattern :=
   ScopedReduction.rewriteStepWithPremisesUsing relEnv lang term
 
@@ -317,7 +317,7 @@ def hol4Rewrites : List RewriteRule :=
       (ok "H4Ok" (seq (instTypeHyps ThetaV H1v) (instTypeTerm ThetaV P))) ]
 
 /-- HOL Light equality-kernel profile: `DISCH` and `MP` are not primitive rules. -/
-def holLightEqKernel : LanguageDef :=
+def holLightEqKernel : LanguageDef.Source :=
   { name := "HOLLightEqKernel"
     types := commonTypes
     terms := commonTerms ++ holLightProofTerms
@@ -325,7 +325,7 @@ def holLightEqKernel : LanguageDef :=
     rewrites := holLightProfileRewrites }
 
 /-- HOL4 LCF profile: `DISCH` and `MP` are primitive rules. -/
-def hol4LcfKernel : LanguageDef :=
+def hol4LcfKernel : LanguageDef.Source :=
   { name := "HOL4LcfKernel"
     types := commonTypes
     terms := commonTerms ++ hol4ProofTerms
@@ -338,9 +338,9 @@ def holLightLogic : AdmittedProgram holLightEqKernel :=
 def hol4Logic : AdmittedProgram hol4LcfKernel :=
   ⟨sideConditionLogic, by decide⟩
 
-abbrev holLightNoLogic : LanguageDef := holLightEqKernel
+abbrev holLightNoLogic : LanguageDef.Source := holLightEqKernel
 
-abbrev hol4NoLogic : LanguageDef := hol4LcfKernel
+abbrev hol4NoLogic : LanguageDef.Source := hol4LcfKernel
 
 def holLightLogicRelationEnv : RelationEnv :=
   Mettapedia.OSLF.MeTTaIL.LogicSemantics.logicDatalogRelationEnv holLightLogic.1
@@ -616,7 +616,7 @@ example : holLightProfileRewrites.length = 15 := rfl
 example : hol4LcfKernel.rewrites.length = 8 := by decide
 example : holLightLogic.1.length = 8 := rfl
 example : hol4Logic.1.length = 8 := rfl
-#guard LanguageDef.validate holLightEqKernel == []
-#guard LanguageDef.validate hol4LcfKernel == []
+#guard LanguageDef.Source.validate holLightEqKernel == []
+#guard LanguageDef.Source.validate hol4LcfKernel == []
 
 end Mettapedia.GSLT.LanguageDef.HOLKernelProfiles

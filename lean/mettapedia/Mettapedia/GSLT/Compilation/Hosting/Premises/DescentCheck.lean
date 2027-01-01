@@ -554,7 +554,7 @@ end Check
 
 /-- **The conditions of the run rule by rule are finitely valued**: an environment relation's answers to a request
 are the rows it lists, and a freshness check answers at most once. -/
-theorem premiseRelations_finite (relEnv : RelationEnv) (language : LanguageDef) (name : ℕ)
+theorem premiseRelations_finite (relEnv : RelationEnv) (language : LanguageDef.Source) (name : ℕ)
     (arguments : List Expr) : {value | DemandRules.premiseRelations relEnv language name arguments value}.Finite := by
   classical
   by_cases asked : ∃ relation request, name = RootRewritesOnTheStep.labelCode relation ∧
@@ -576,7 +576,7 @@ theorem premiseRelations_finite (relEnv : RelationEnv) (language : LanguageDef) 
     · rfl
 
 /-- **A passing check saturates the run rule by rule**, at every term, when the settled calls are finite. -/
-theorem perRule_saturates_of_check (relEnv : RelationEnv) (language : LanguageDef) (clauses : List Clause)
+theorem perRule_saturates_of_check (relEnv : RelationEnv) (language : LanguageDef.Source) (clauses : List Clause)
     {fact : ℕ → Option ℤ} {rank : ℕ → ℕ} {path : ℕ → List Bool} {within settled : List ℕ}
     (settledFinite : ∀ relation ∈ settled, ∀ v : Expr, CallFinite (DemandRules.premiseRelations relEnv language)
       (Compiler.perRuleProgram language clauses) (relation, v))

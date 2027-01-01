@@ -56,7 +56,7 @@ def constant (label sort : String) : GrammarRule where
   params := []
   syntaxPattern := []
 
-def language := LanguageDef.ofCore "Application" [.plain "Item",.plain "Request",.plain "Answer"]
+def language := LanguageDef.Source.ofRows "Application" [.plain "Item",.plain "Request",.plain "Answer"]
   [constant "A" "Item",constant "Start" "Request",constant "Done" "Answer"] [] [echo,ask,batch]
 
 def service : RelationEnv :=

@@ -29,14 +29,14 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open CollectionEquationFamily
 
 /-- The actual bare collection row and its exact self-sorted parameter. -/
-structure Row (language : LanguageDef) (kind : CollType) where
+structure Row (language : LanguageDef.Source) (kind : CollType) where
   rule : GrammarRule
   member : rule ∈ language.terms
   parameter : String
   shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))]
 
 /-- Reconstruct the source carrier row from checked finite inventory data. -/
-def Row.ofRule? (language : LanguageDef) (kind : CollType) (rule : GrammarRule)
+def Row.ofRule? (language : LanguageDef.Source) (kind : CollType) (rule : GrammarRule)
     (parameter : String) : Option (Row language kind) :=
   if member : rule ∈ language.terms then
     if shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))] then
@@ -44,12 +44,12 @@ def Row.ofRule? (language : LanguageDef) (kind : CollType) (rule : GrammarRule)
     else none
   else none
 
-theorem Row.ofRule?_complete {language : LanguageDef} {kind : CollType} (row : Row language kind) :
+theorem Row.ofRule?_complete {language : LanguageDef.Source} {kind : CollType} (row : Row language kind) :
     Row.ofRule? language kind row.rule row.parameter = some row := by
   cases row with
   | mk rule member parameter shape => simp only [ofRule?, member, shape, dite_true]
 
-theorem Row.ofRule?_exact (language : LanguageDef) (kind : CollType) (rule : GrammarRule)
+theorem Row.ofRule?_exact (language : LanguageDef.Source) (kind : CollType) (rule : GrammarRule)
     (parameter : String) :
     (∃ row, Row.ofRule? language kind rule parameter = some row) ↔
       rule ∈ language.terms ∧ rule.bareParams = [.simple parameter (.collection kind (.base rule.category))] := by
@@ -60,12 +60,12 @@ theorem Row.ofRule?_exact (language : LanguageDef) (kind : CollType) (rule : Gra
     · simp_all
   · simp_all
 
-abbrev Values {language : LanguageDef} {kind : CollType} (row : Row language kind)
+abbrev Values {language : LanguageDef.Source} {kind : CollType} (row : Row language kind)
     (Γ : List TypeExpr) := List (Term (signatureOf language) Γ (.base row.rule.category))
 
 /-- Only the existing typed producer operations generate this intrinsic
 presentation. Arbitrary contexts, counts and typed child terms are retained. -/
-inductive Generator (language : LanguageDef) : Type where
+inductive Generator (language : LanguageDef.Source) : Type where
   | bagPermutation (row : Row language .hashBag) {Γ : List TypeExpr}
       (first second : Values row Γ) (permutation : first.Perm second)
   | setPermutation (row : Row language .hashSet) {Γ : List TypeExpr}
@@ -88,21 +88,21 @@ inductive Generator (language : LanguageDef) : Type where
 
 /-- Permutation is checked on the actual full intrinsic terms, including
 complete declaring rows; equal raw erasures are not substituted for it. -/
-def Generator.bagPermutation? {language : LanguageDef} (row : Row language .hashBag)
+def Generator.bagPermutation? {language : LanguageDef.Source} (row : Row language .hashBag)
     {Γ : List TypeExpr} (first second : Values row Γ) : Option (Generator language) :=
   if permutation : first.Perm second then some (.bagPermutation row first second permutation) else none
 
-def Generator.setPermutation? {language : LanguageDef} (row : Row language .hashSet)
+def Generator.setPermutation? {language : LanguageDef.Source} (row : Row language .hashSet)
     {Γ : List TypeExpr} (first second : Values row Γ) : Option (Generator language) :=
   if permutation : first.Perm second then some (.setPermutation row first second permutation) else none
 
-theorem Generator.bagPermutation?_exact {language : LanguageDef} (row : Row language .hashBag)
+theorem Generator.bagPermutation?_exact {language : LanguageDef.Source} (row : Row language .hashBag)
     {Γ : List TypeExpr} (first second : Values row Γ) :
     (∃ generator, Generator.bagPermutation? row first second = some generator) ↔ first.Perm second := by
   unfold bagPermutation?
   split <;> simp_all
 
-theorem Generator.setPermutation?_exact {language : LanguageDef} (row : Row language .hashSet)
+theorem Generator.setPermutation?_exact {language : LanguageDef.Source} (row : Row language .hashSet)
     {Γ : List TypeExpr} (first second : Values row Γ) :
     (∃ generator, Generator.setPermutation? row first second = some generator) ↔ first.Perm second := by
   unfold setPermutation?
@@ -110,7 +110,7 @@ theorem Generator.setPermutation?_exact {language : LanguageDef} (row : Row lang
 
 /-- Algebraic source producers reconstruct every declaring-row and enabled-law
 premise before producing an original generator. -/
-def Generator.flattening? {language : LanguageDef} {kind : CollType}
+def Generator.flattening? {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     {Γ : List TypeExpr} (pre inner post : Values row Γ) : Option (Generator language) := do
   let declaration ← checkedAlgebra? language row.rule kind algebra row.parameter
@@ -118,7 +118,7 @@ def Generator.flattening? {language : LanguageDef} {kind : CollType}
     some (.flattening row algebra declaration.down enabled pre inner post)
   else none
 
-def Generator.singletonCollapse? {language : LanguageDef} {kind : CollType}
+def Generator.singletonCollapse? {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     {Γ : List TypeExpr} (value : Term (signatureOf language) Γ (.base row.rule.category)) :
     Option (Generator language) := do
@@ -127,7 +127,7 @@ def Generator.singletonCollapse? {language : LanguageDef} {kind : CollType}
     some (.singletonCollapse row algebra declaration.down enabled value)
   else none
 
-def Generator.unitElimination? {language : LanguageDef} {kind : CollType}
+def Generator.unitElimination? {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra) (unit : String)
     {Γ : List TypeExpr} (pre post : Values row Γ) : Option (Generator language) := do
   let declaration ← checkedAlgebra? language row.rule kind algebra row.parameter
@@ -135,7 +135,7 @@ def Generator.unitElimination? {language : LanguageDef} {kind : CollType}
     some (.unitElimination row algebra declaration.down unit selected pre post)
   else none
 
-def Generator.emptyUnit? {language : LanguageDef} {kind : CollType}
+def Generator.emptyUnit? {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra) (unit : String)
     (Γ : List TypeExpr) : Option (Generator language) := do
   let declaration ← checkedAlgebra? language row.rule kind algebra row.parameter
@@ -143,7 +143,7 @@ def Generator.emptyUnit? {language : LanguageDef} {kind : CollType}
     some (.emptyUnit row algebra declaration.down unit selected Γ)
   else none
 
-theorem Generator.flattening?_complete {language : LanguageDef} {kind : CollType}
+theorem Generator.flattening?_complete {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     (declaration : AlgebraRule language row.rule kind algebra) (enabled : algebra.flatten = true)
     {Γ : List TypeExpr} (pre inner post : Values row Γ) :
@@ -154,7 +154,7 @@ theorem Generator.flattening?_complete {language : LanguageDef} {kind : CollType
   simp only [flattening?, read, enabled, dite_true]
   rfl
 
-theorem Generator.singletonCollapse?_complete {language : LanguageDef} {kind : CollType}
+theorem Generator.singletonCollapse?_complete {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     (declaration : AlgebraRule language row.rule kind algebra) (enabled : algebra.flatten = true)
     {Γ : List TypeExpr} (value : Term (signatureOf language) Γ (.base row.rule.category)) :
@@ -165,7 +165,7 @@ theorem Generator.singletonCollapse?_complete {language : LanguageDef} {kind : C
   simp only [singletonCollapse?, read, enabled, dite_true]
   rfl
 
-theorem Generator.unitElimination?_complete {language : LanguageDef} {kind : CollType}
+theorem Generator.unitElimination?_complete {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     (declaration : AlgebraRule language row.rule kind algebra)
     (unit : String) (selected : algebra.unit = some unit)
@@ -177,7 +177,7 @@ theorem Generator.unitElimination?_complete {language : LanguageDef} {kind : Col
   simp only [unitElimination?, read, selected, dite_true]
   rfl
 
-theorem Generator.emptyUnit?_complete {language : LanguageDef} {kind : CollType}
+theorem Generator.emptyUnit?_complete {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     (declaration : AlgebraRule language row.rule kind algebra)
     (unit : String) (selected : algebra.unit = some unit) (Γ : List TypeExpr) :
@@ -190,7 +190,7 @@ theorem Generator.emptyUnit?_complete {language : LanguageDef} {kind : CollType}
 
 /-- The complete raw witness is produced from the supplied typed inputs,
 rather than used to select arbitrary intrinsic endpoint elaborations. -/
-noncomputable def Generator.declaration {language : LanguageDef} :
+noncomputable def Generator.declaration {language : LanguageDef.Source} :
     Generator language → DeclaredAxiom language
   | .bagPermutation row first second permutation =>
       CollectionEquationFamily.bagPermutation row.rule row.member row.parameter row.shape
@@ -215,14 +215,14 @@ noncomputable def Generator.declaration {language : LanguageDef} :
 
 /-- Unit-using generators retain one actual selected nullary declaration.
 The other generators need no additional choice data. -/
-def Generator.UnitSelection {language : LanguageDef} : Generator language → Type
+def Generator.UnitSelection {language : LanguageDef.Source} : Generator language → Type
   | .unitElimination row _ _ unit _ _ _ => SelectedUnit language row.rule.category unit
   | .emptyUnit row _ _ unit _ _ => SelectedUnit language row.rule.category unit
   | _ => Unit
 
 /-- The seven original producers share their existing operations. Only the
 unit branches now consume explicit, source-checked row selections. -/
-def Generator.declarationWith {language : LanguageDef} :
+def Generator.declarationWith {language : LanguageDef.Source} :
     (generator : Generator language) → generator.UnitSelection → DeclaredAxiom language
   | .bagPermutation row first second permutation, _ =>
       CollectionEquationFamily.bagPermutation row.rule row.member row.parameter row.shape
@@ -247,7 +247,7 @@ def Generator.declarationWith {language : LanguageDef} :
 
 /-- Search the original finite row inventory only when this generator uses a
 unit. Every successful value retains the actual row and its formation data. -/
-def Generator.selection? {language : LanguageDef} :
+def Generator.selection? {language : LanguageDef.Source} :
     (generator : Generator language) → Option generator.UnitSelection
   | .unitElimination row _ _ unit _ _ _ => SelectedUnit.find? language row.rule.category unit
   | .emptyUnit row _ _ unit _ _ => SelectedUnit.find? language row.rule.category unit
@@ -257,7 +257,7 @@ def Generator.selection? {language : LanguageDef} :
   | .flattening _ _ _ _ _ _ _ => some ()
   | .singletonCollapse _ _ _ _ _ => some ()
 
-theorem Generator.selection?_total {language : LanguageDef} (generator : Generator language) :
+theorem Generator.selection?_total {language : LanguageDef.Source} (generator : Generator language) :
     ∃ selected, generator.selection? = some selected := by
   cases generator with
   | unitElimination row algebra declaration unit selected pre post =>
@@ -269,18 +269,18 @@ theorem Generator.selection?_total {language : LanguageDef} (generator : Generat
   | _ => exact ⟨(), rfl⟩
 
 /-- The actual finite computation returns its produced typed declaration. -/
-def Generator.declaration? {language : LanguageDef} (generator : Generator language) :
+def Generator.declaration? {language : LanguageDef.Source} (generator : Generator language) :
     Option (DeclaredAxiom language) :=
   generator.selection?.map generator.declarationWith
 
-theorem Generator.declaration?_total {language : LanguageDef} (generator : Generator language) :
+theorem Generator.declaration?_total {language : LanguageDef.Source} (generator : Generator language) :
     ∃ declaration, generator.declaration? = some declaration := by
   obtain ⟨selected, accepted⟩ := generator.selection?_total
   exact ⟨generator.declarationWith selected, by simp only [declaration?, accepted, Option.map_some]⟩
 
 /-- Original non-effective selection is used only to prove existence of a
 finite exact witness. No runtime search invokes it. -/
-noncomputable def Generator.originalSelection {language : LanguageDef} :
+noncomputable def Generator.originalSelection {language : LanguageDef.Source} :
     (generator : Generator language) → generator.UnitSelection
   | .unitElimination row algebra declaration unit selected _ _ =>
       originalUnit row.rule _ algebra declaration unit selected
@@ -292,18 +292,18 @@ noncomputable def Generator.originalSelection {language : LanguageDef} :
   | .flattening _ _ _ _ _ _ _ => ()
   | .singletonCollapse _ _ _ _ _ => ()
 
-theorem Generator.declarationWith_original {language : LanguageDef} (generator : Generator language) :
+theorem Generator.declarationWith_original {language : LanguageDef.Source} (generator : Generator language) :
     generator.declarationWith generator.originalSelection = generator.declaration := by
   cases generator <;> rfl
 
 /-- This local test concerns only the unit rows this particular generator
 uses. Other constructor inventories are unrestricted. -/
-def Generator.unitUnique? {language : LanguageDef} : Generator language → Bool
+def Generator.unitUnique? {language : LanguageDef.Source} : Generator language → Bool
   | .unitElimination row _ _ unit _ _ _ => SelectedUnit.unique? language row.rule.category unit
   | .emptyUnit row _ _ unit _ _ => SelectedUnit.unique? language row.rule.category unit
   | _ => true
 
-theorem Generator.declarationWith_eq_original {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_eq_original {language : LanguageDef.Source} (generator : Generator language)
     (unique : generator.unitUnique? = true) (selected : generator.UnitSelection) :
     generator.declarationWith selected = generator.declaration := by
   cases generator with
@@ -324,7 +324,7 @@ theorem Generator.declarationWith_eq_original {language : LanguageDef} (generato
 /-- A packet may provide its complete selected unit row. Checking that row
 retains all original source choices even when finite first-match search and
 the old mathematical choice select different metadata. -/
-def Generator.selectionFromRow? {language : LanguageDef} :
+def Generator.selectionFromRow? {language : LanguageDef.Source} :
     (generator : Generator language) → Option GrammarRule → Option generator.UnitSelection
   | .unitElimination row _ _ unit _ _ _, some chosen =>
       SelectedUnit.ofRow? language row.rule.category unit chosen
@@ -337,7 +337,7 @@ def Generator.selectionFromRow? {language : LanguageDef} :
   | .singletonCollapse _ _ _ _ _, none => some ()
   | _, _ => none
 
-def Generator.selectionRow {language : LanguageDef} :
+def Generator.selectionRow {language : LanguageDef.Source} :
     (generator : Generator language) → generator.UnitSelection → Option GrammarRule
   | .unitElimination _ _ _ _ _ _ _, selected => some selected.rule
   | .emptyUnit _ _ _ _ _ _, selected => some selected.rule
@@ -347,7 +347,7 @@ def Generator.selectionRow {language : LanguageDef} :
   | .flattening _ _ _ _ _ _ _, _ => none
   | .singletonCollapse _ _ _ _ _, _ => none
 
-theorem Generator.selectionFromRow?_complete {language : LanguageDef} (generator : Generator language)
+theorem Generator.selectionFromRow?_complete {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     generator.selectionFromRow? (generator.selectionRow selected) = some selected := by
   cases generator with
@@ -355,14 +355,14 @@ theorem Generator.selectionFromRow?_complete {language : LanguageDef} (generator
   | emptyUnit => exact SelectedUnit.ofRow?_complete _
   | _ => cases selected; rfl
 
-def Generator.checkedDeclaration? {language : LanguageDef} (generator : Generator language)
+def Generator.checkedDeclaration? {language : LanguageDef.Source} (generator : Generator language)
     (selectedRow : Option GrammarRule) : Option (DeclaredAxiom language) :=
   (generator.selectionFromRow? selectedRow).map generator.declarationWith
 
 /-- Every original intrinsic generator has an accepted finite selected-row
 packet with exactly its original intrinsic endpoints. This coverage theorem
 requires no uniqueness assumption on the source language. -/
-theorem Generator.checkedDeclaration?_covers_original {language : LanguageDef}
+theorem Generator.checkedDeclaration?_covers_original {language : LanguageDef.Source}
     (generator : Generator language) :
     ∃ selectedRow, generator.checkedDeclaration? selectedRow = some generator.declaration := by
   refine ⟨generator.selectionRow generator.originalSelection, ?_⟩
@@ -371,32 +371,32 @@ theorem Generator.checkedDeclaration?_covers_original {language : LanguageDef}
 
 /-- Selection does not change the source context, category, declaring row or
 raw equation endpoints. Intrinsic full-row equality is a stronger property. -/
-theorem Generator.declarationWith_context {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_context {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     (generator.declarationWith selected).context = generator.declaration.context := by
   cases generator <;> rfl
 
-theorem Generator.declarationWith_category {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_category {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     (generator.declarationWith selected).category = generator.declaration.category := by
   cases generator <;> rfl
 
-theorem Generator.declarationWith_source {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_source {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     (generator.declarationWith selected).source = generator.declaration.source := by
   cases generator <;> rfl
 
-theorem Generator.declarationWith_target {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_target {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     (generator.declarationWith selected).target = generator.declaration.target := by
   cases generator <;> rfl
 
-theorem Generator.declarationWith_declaringRule {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_declaringRule {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     declaringRule (generator.declarationWith selected).witness = declaringRule generator.declaration.witness := by
   cases generator <;> rfl
 
-theorem Generator.declarationWith_erases {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_erases {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     erase (generator.declarationWith selected).left = erase generator.declaration.left ∧
       erase (generator.declarationWith selected).right = erase generator.declaration.right := by
@@ -407,20 +407,20 @@ theorem Generator.declarationWith_erases {language : LanguageDef} (generator : G
 
 /-- Every computed generator is admitted by the existing provenance-bearing
 boundary family; it is not licensed by a generic List representation. -/
-theorem Generator.declarationWith_boundary {language : LanguageDef} (generator : Generator language)
+theorem Generator.declarationWith_boundary {language : LanguageDef.Source} (generator : Generator language)
     (selected : generator.UnitSelection) :
     CollectionEquationFamily.family language (generator.declarationWith selected).toAxiom :=
   declared_admitted _
 
-def family (language : LanguageDef) (equation : EqAxiom (signatureOf language) []) : Prop :=
+def family (language : LanguageDef.Source) (equation : EqAxiom (signatureOf language) []) : Prop :=
   ∃ generator : Generator language, generator.declaration.toAxiom = equation
 
-theorem generated_admitted {language : LanguageDef} (generator : Generator language) :
+theorem generated_admitted {language : LanguageDef.Source} (generator : Generator language) :
     family language generator.declaration.toAxiom := ⟨generator, rfl⟩
 
 /-- Every generated intrinsic law has its already checked declaring-rule and
 raw operational boundary evidence. The converse is not asserted. -/
-theorem included_in_boundary_family {language : LanguageDef}
+theorem included_in_boundary_family {language : LanguageDef.Source}
     {equation : EqAxiom (signatureOf language) []} (admitted : family language equation) :
     CollectionEquationFamily.family language equation := by
   obtain ⟨generator, rfl⟩ := admitted
@@ -428,23 +428,23 @@ theorem included_in_boundary_family {language : LanguageDef}
 
 /-- A finite source producer together with its explicit checked unit row.
 This reuses the original seven-generator syntax. -/
-abbrev SelectedGenerator (language : LanguageDef) :=
+abbrev SelectedGenerator (language : LanguageDef.Source) :=
   (generator : Generator language) × generator.UnitSelection
 
-def SelectedGenerator.declaration {language : LanguageDef} (selected : SelectedGenerator language) :
+def SelectedGenerator.declaration {language : LanguageDef.Source} (selected : SelectedGenerator language) :
     DeclaredAxiom language := selected.1.declarationWith selected.2
 
 /-- One actual root certificate uses a finite substitution vector for every
 ordinary source variable. There are no contextual metavariables in these
 collection laws and no provider callback in this evidence. -/
-def SelectedGenerator.instanceCertificate {language : LanguageDef} (selected : SelectedGenerator language)
+def SelectedGenerator.instanceCertificate {language : LanguageDef.Source} (selected : SelectedGenerator language)
     {Γ : List TypeExpr}
     (environment : EqualityCertificates.Substitution (signatureOf language) selected.declaration.context Γ) :
     EqualityCertificates.Certificate (signatureOf language) [] [selected.declaration.toAxiom]
       Γ (.base selected.declaration.category) :=
   .axiom ⟨0, by simp⟩ (.nil (Θ := [])) .nil environment
 
-theorem SelectedGenerator.instanceCertificate_checked {language : LanguageDef}
+theorem SelectedGenerator.instanceCertificate_checked {language : LanguageDef.Source}
     (selected : SelectedGenerator language) {Γ : List TypeExpr}
     (environment : EqualityCertificates.Substitution (signatureOf language) selected.declaration.context Γ) :
     EqualityCertificates.check (selected.instanceCertificate environment)
@@ -457,17 +457,17 @@ theorem SelectedGenerator.instanceCertificate_checked {language : LanguageDef}
 /-- The constructive intrinsic family permits any checked unit-row selection.
 The older choice-fixed family is included; equality of those intrinsic
 families is not asserted for ambiguous unit metadata. -/
-def selectedFamily (language : LanguageDef) (equation : EqAxiom (signatureOf language) []) : Prop :=
+def selectedFamily (language : LanguageDef.Source) (equation : EqAxiom (signatureOf language) []) : Prop :=
   ∃ selected : SelectedGenerator language, selected.declaration.toAxiom = equation
 
-theorem original_in_selected {language : LanguageDef}
+theorem original_in_selected {language : LanguageDef.Source}
     {equation : EqAxiom (signatureOf language) []} (admitted : family language equation) :
     selectedFamily language equation := by
   obtain ⟨generator, same⟩ := admitted
   exact ⟨⟨generator, generator.originalSelection⟩,
     (congrArg DeclaredAxiom.toAxiom generator.declarationWith_original).trans same⟩
 
-theorem selected_in_boundary {language : LanguageDef}
+theorem selected_in_boundary {language : LanguageDef.Source}
     {equation : EqAxiom (signatureOf language) []} (admitted : selectedFamily language equation) :
     CollectionEquationFamily.family language equation := by
   obtain ⟨selected, rfl⟩ := admitted
@@ -475,11 +475,11 @@ theorem selected_in_boundary {language : LanguageDef}
 
 /-- This finite environment is computed from the source producers and their
 literal unit metadata; checking equality evidence never selects an axiom. -/
-def equations {language : LanguageDef} (selected : List (SelectedGenerator language)) :
+def equations {language : LanguageDef.Source} (selected : List (SelectedGenerator language)) :
     List (EqAxiom (signatureOf language) []) :=
   selected.map (fun item => item.declaration.toAxiom)
 
-theorem equations_supported {language : LanguageDef} (selected : List (SelectedGenerator language)) :
+theorem equations_supported {language : LanguageDef.Source} (selected : List (SelectedGenerator language)) :
     BindingEquationFamilyCongruence.Supported (selectedFamily language) (equations selected) := by
   intro equation member
   obtain ⟨item, _, same⟩ := List.mem_map.mp member
@@ -487,7 +487,7 @@ theorem equations_supported {language : LanguageDef} (selected : List (SelectedG
 
 /-- Every finite supported source fragment has finite producer data. This is
 an evidence-existence result; it introduces no proof-to-runtime choice. -/
-theorem supported_finite {language : LanguageDef}
+theorem supported_finite {language : LanguageDef.Source}
     (fragment : List (EqAxiom (signatureOf language) []))
     (supported : BindingEquationFamilyCongruence.Supported (selectedFamily language) fragment) :
     ∃ selected : List (SelectedGenerator language), equations selected = fragment := by
@@ -501,7 +501,7 @@ theorem supported_finite {language : LanguageDef}
 /-- Actual replay of the existing finite, sorted/scoped equality certificates
 is exact for this generated finite environment. Operator comparison retains
 full source declaration metadata and binding arities. -/
-theorem finite_evidence_exact {language : LanguageDef} (selected : List (SelectedGenerator language))
+theorem finite_evidence_exact {language : LanguageDef.Source} (selected : List (SelectedGenerator language))
     {Γ : List TypeExpr} {sort : TypeExpr}
     (left right : Term (signatureOf language) Γ sort) :
     EqClosure (equations selected) left right ↔
@@ -512,7 +512,7 @@ theorem finite_evidence_exact {language : LanguageDef} (selected : List (Selecte
 /-- The independently generated contextual equation relation and accepted
 finite evidence have the same scope. In particular, arbitrary original
 binder contexts and explicit simultaneous substitutions are retained. -/
-theorem selected_evidence_exact {language : LanguageDef}
+theorem selected_evidence_exact {language : LanguageDef.Source}
     {Γ : List TypeExpr} {sort : TypeExpr} (left right : Term (signatureOf language) Γ sort) :
     BindingEquationFamilyCongruence.Related (selectedFamily language) left right ↔
       ∃ selected : List (SelectedGenerator language),
@@ -529,7 +529,7 @@ theorem selected_evidence_exact {language : LanguageDef}
 
 /-- Original intrinsic source proofs are covered without a global unit
 uniqueness assumption. The constructive selected family remains explicit. -/
-theorem original_evidence_coverage {language : LanguageDef}
+theorem original_evidence_coverage {language : LanguageDef.Source}
     {Γ : List TypeExpr} {sort : TypeExpr} {left right : Term (signatureOf language) Γ sort}
     (derivation : BindingEquationFamilyCongruence.Related (family language) left right) :
     ∃ selected : List (SelectedGenerator language),
@@ -541,7 +541,7 @@ theorem original_evidence_coverage {language : LanguageDef}
 
 /-- Every selected source producer is a root of the existing contextual
 congruence, using its actual computed certificate. -/
-theorem SelectedGenerator.related {language : LanguageDef} (selected : SelectedGenerator language) :
+theorem SelectedGenerator.related {language : LanguageDef.Source} (selected : SelectedGenerator language) :
     BindingEquationFamilyCongruence.Related (selectedFamily language)
       selected.declaration.left selected.declaration.right := by
   let environment := EqualityCertificates.Substitution.quote (S := signatureOf language)
@@ -558,7 +558,7 @@ theorem SelectedGenerator.related {language : LanguageDef} (selected : SelectedG
 /-- At the declared algebraic observer, every checked unit-row selection
 represents the same unit. The complete source metadata remains distinct in
 raw intrinsic syntax; the equality is earned from two empty-unit laws. -/
-theorem selectedUnits_related {language : LanguageDef} {kind : CollType}
+theorem selectedUnits_related {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     (declaration : AlgebraRule language row.rule kind algebra)
     (unit : String) (isUnit : algebra.unit = some unit)
@@ -573,7 +573,7 @@ theorem selectedUnits_related {language : LanguageDef} {kind : CollType}
 
 /-- The comparison survives the original capture-avoiding simultaneous
 substitution, including every declared binder prefix. -/
-theorem selectedUnits_bind_related {language : LanguageDef} {kind : CollType}
+theorem selectedUnits_bind_related {language : LanguageDef.Source} {kind : CollType}
     (row : Row language kind) (algebra : CollectionAlgebra)
     (declaration : AlgebraRule language row.rule kind algebra)
     (unit : String) (isUnit : algebra.unit = some unit)
@@ -586,7 +586,7 @@ theorem selectedUnits_bind_related {language : LanguageDef} {kind : CollType}
 
 /-- Per-used-generator uniqueness is sufficient to stay inside the older
 choice-fixed intrinsic family. No unrelated unit inventory is restricted. -/
-theorem equations_original_supported {language : LanguageDef}
+theorem equations_original_supported {language : LanguageDef.Source}
     (selected : List (SelectedGenerator language))
     (unique : ∀ item ∈ selected, item.1.unitUnique? = true) :
     BindingEquationFamilyCongruence.Supported (family language) (equations selected) := by

@@ -862,7 +862,7 @@ theorem queryRule_computable {ι : Type} [Coded ι] {env : ι → RelationEnv} (
     (list_zipWith (combine := fun (_ : (QueryInput ι × (String × List Pattern)) × Bindings) (a b : Pattern) => (a, b))
       (.bvar 0) (.bvar 0) (tuple.comp base) (presented.comp base) (pair (fst.comp snd) (snd.comp snd))).of_eq
       fun _ => rfl
-  have offeredHere := (provided_computable' relations (fun _ => LanguageDef.empty "")).comp (pair (index.comp base)
+  have offeredHere := (provided_computable' relations (fun _ => LanguageDef.Source.empty "")).comp (pair (index.comp base)
     (pair (sites.comp base) (pair (bindings.comp base) (pair relation arguments))))
   have accepted := readFields_computable'.comp (pair (sites.comp base) (pair (bindings.comp base) (pair (const 0)
     (pair arguments (presented.comp base)))))
@@ -1321,7 +1321,7 @@ theorem certified_enumerable {ι : Type} [Coded ι] {env : ι → RelationEnv}
 enumerable relation lists, for every index and every language, exactly the convertible pairs. -/
 theorem equivalent_enumerable {ι : Type} [Coded ι] {env : ι → RelationEnv}
     (approx : ∀ i, Approximation (env i)) (stages : TuplesComputable fun x : ι × ℕ => (approx x.1).stage x.2) :
-    ∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef) (left right : Pattern),
+    ∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef.Source) (left right : Pattern),
       listed (code (i, dataOf L), code (left, right)) ↔ Equivalent (env i) L left right := by
   obtain ⟨listed, re, agrees⟩ := derivable_enumerable approx stages Decode.convFields convClaim_mk
   exact ⟨listed, re, fun i L left right =>
@@ -1331,7 +1331,7 @@ theorem equivalent_enumerable {ι : Type} [Coded ι] {env : ι → RelationEnv}
 the index of the environment and in the language. -/
 theorem stepValid_enumerable {ι : Type} [Coded ι] {env : ι → RelationEnv}
     (approx : ∀ i, Approximation (env i)) (stages : TuplesComputable fun x : ι × ℕ => (approx x.1).stage x.2) :
-    ∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef) (source : Pattern) (witness : Witness)
+    ∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef.Source) (source : Pattern) (witness : Witness)
       (target : Pattern), listed (code (i, dataOf L), code (source, witness, target)) ↔
         StepValid (env i) L source witness target (declaredBoundaryPolicy (env i) L) := by
   obtain ⟨listed, re, agrees⟩ := derivable_enumerable approx stages Decode.stepFields stepClaim_mk
@@ -1342,7 +1342,7 @@ theorem stepValid_enumerable {ι : Type} [Coded ι] {env : ι → RelationEnv}
 language. -/
 theorem stepModulo_enumerable {ι : Type} [Coded ι] {env : ι → RelationEnv}
     (approx : ∀ i, Approximation (env i)) (stages : TuplesComputable fun x : ι × ℕ => (approx x.1).stage x.2) :
-    ∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef) (source target : Pattern),
+    ∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef.Source) (source target : Pattern),
       listed (code (i, dataOf L), code (source, target)) ↔ StepModulo (env i) L source target := by
   obtain ⟨listed, re, agrees⟩ := derivable_enumerable approx stages Decode.convFields moduloClaim_mk
   exact ⟨listed, re, fun i L source target =>

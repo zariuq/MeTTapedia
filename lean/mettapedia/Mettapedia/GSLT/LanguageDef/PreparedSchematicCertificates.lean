@@ -42,7 +42,7 @@ theorem lookup_install (rules : List Rule) (name : String) :
       simp only [install, List.map_cons, lookup?, lookupRule?, List.find?_cons]
       split <;> simp_all [lookup?, install, lookupRule?]
 
-private theorem apply_compiled {language : LanguageDef} {judgments : List String}
+private theorem apply_compiled {language : LanguageDef.Source} {judgments : List String}
     {rule : Rule} (formed : rule.WellFormed language judgments)
     (context : List TypeExpr) (arguments premises : List Pattern) :
     apply? language context (prepare rule) arguments premises =
@@ -59,7 +59,7 @@ private theorem apply_compiled {language : LanguageDef} {judgments : List String
   · simp [apply?, prepare, arity]
 
 mutual
-  def proof? (language : LanguageDef) (table : Table)
+  def proof? (language : LanguageDef.Source) (table : Table)
       (context : List TypeExpr) (hypotheses : List Pattern) : RawOpenProof → Option Pattern
     | .premise index => hypotheses[index]?
     | .node invocation children => do
@@ -68,7 +68,7 @@ mutual
         apply? language context rule invocation.arguments premises
   termination_by proof => sizeOf proof
 
-  def children? (language : LanguageDef) (table : Table)
+  def children? (language : LanguageDef.Source) (table : Table)
       (context : List TypeExpr) (hypotheses : List Pattern) :
       List RawOpenProof → Option (List Pattern)
     | [] => some []
@@ -81,7 +81,7 @@ end
 
 mutual
   /-- Installation changes the substitution algorithm, not acceptance. -/
-  theorem proof?_agrees {language : LanguageDef} {judgments : List String} {rules : List Rule}
+  theorem proof?_agrees {language : LanguageDef.Source} {judgments : List String} {rules : List Rule}
       (formed : ∀ rule ∈ rules, rule.WellFormed language judgments)
       (context : List TypeExpr) (hypotheses : List Pattern) (proof : RawOpenProof) :
       proof? language (install rules) context hypotheses proof =
@@ -110,7 +110,7 @@ mutual
                   simp [apply_compiled wellFormed, valid]
   termination_by sizeOf proof
 
-  theorem children?_agrees {language : LanguageDef} {judgments : List String} {rules : List Rule}
+  theorem children?_agrees {language : LanguageDef.Source} {judgments : List String} {rules : List Rule}
       (formed : ∀ rule ∈ rules, rule.WellFormed language judgments)
       (context : List TypeExpr) (hypotheses : List Pattern) (children : List RawOpenProof) :
       children? language (install rules) context hypotheses children =
@@ -124,7 +124,7 @@ mutual
   termination_by sizeOf children
 end
 
-theorem check_exact {language : LanguageDef} {judgments : List String} {rules : List Rule}
+theorem check_exact {language : LanguageDef.Source} {judgments : List String} {rules : List Rule}
     (formed : ∀ rule ∈ rules, rule.WellFormed language judgments)
     (context : List TypeExpr) (hypotheses : List Pattern) (proof : RawOpenProof) (claim : Pattern) :
     proof? language (install rules) context hypotheses proof = some claim ↔
@@ -133,7 +133,7 @@ theorem check_exact {language : LanguageDef} {judgments : List String} {rules : 
 
 /-- Every derivation in a well-formed, uniquely named calculus has a prepared
 certificate; every accepted certificate proves that same source derivation. -/
-theorem exists_certificate_iff {language : LanguageDef} {judgments : List String} {rules : List Rule}
+theorem exists_certificate_iff {language : LanguageDef.Source} {judgments : List String} {rules : List Rule}
     (formed : ∀ rule ∈ rules, rule.WellFormed language judgments)
     (distinct : (rules.map fun rule => rule.row.id).Nodup)
     (context : List TypeExpr) (hypotheses : List Pattern) (claim : Pattern) :

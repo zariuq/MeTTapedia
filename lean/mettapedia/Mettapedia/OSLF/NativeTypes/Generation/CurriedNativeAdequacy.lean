@@ -28,9 +28,9 @@ open IntrinsicScopedConditionalPresheaf MultiBinderPresheaf
 open BindingSemanticAdmission
 open Mettapedia.TypeTheory.Calculi.NativeDependent
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
-abbrev algebra (language : LanguageDef) := BindingCloneAlgebra.terms (signature language)
+abbrev algebra (language : LanguageDef.Source) := BindingCloneAlgebra.terms (signature language)
 
 noncomputable def meaning : NativeSignature.Carrier language → Base (algebra language) ⥤ Type
   | .sort position => programs (algebra language) language.types[position.val].name

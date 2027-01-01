@@ -30,7 +30,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
   (partOf Take Address)
 
 variable {allowed : String → Prop} {s t : Pattern}
-  {l : LanguageDef} {frames : FrameSet}
+  {l : LanguageDef.Source} {frames : FrameSet}
 
 private theorem opening (name : String) (d : ℕ) (p : Pattern) (h : ConstructorsWithin allowed p) :
     ConstructorsWithin allowed (Substitution.openBVar d (.fvar name) p) := by
@@ -289,7 +289,7 @@ open ReferenceStep
 /-- Add the equations and rules of the delay language to its syntax.
 The provider stays empty. Both expressions are initially normal, but
 only one of them can still be certified after the extension. -/
-def start : LanguageDef := {deeper with equations := [], rewrites := []}
+def start : LanguageDef.Source := {deeper with equations := [], rewrites := []}
 
 def stage (n : ℕ) := ScopedContexts.source .empty (if n = 0 then start else deeper) .presentation
 

@@ -2521,7 +2521,7 @@ refused, or not computed before the fuel ends, fail the check. -/
 def checkB (ext : Bool) (pg : ProjGuardPolicy) (E ET : Env) (eqL : List Equation)
     (safety : DefinitionSafety) (fuel : Nat) (decl : InductDecl) : Bool :=
   match Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
-      decl with
+      decl (decide (safety = .unsafe)) with
   | .ok (cs, csT) =>
     cs.all (checkClaim ext pg E eqL safety fuel) && csT.all (checkClaim ext pg ET eqL safety fuel)
   | _ => false
@@ -2546,7 +2546,7 @@ theorem allAt_of_check (hL : ∀ df ∈ eqL, eqs df) {cs : List Block.Claim}
 and in `E` extended by the type formers `ET`. -/
 theorem checkB_wf (hL : ∀ df ∈ eqL, eqs df) {ET : Env} {decl : InductDecl}
     (h : checkB ext pg E ET eqL safety fuel decl = true) (inEnv : InductDecl → Prop) :
-    Block.WF (typedJ ext pg E eqs safety) inEnv (typedJ ext pg ET eqs safety) decl := by
+    Block.WF (typedJ ext pg E eqs safety) inEnv (typedJ ext pg ET eqs safety) decl (decide (safety = .unsafe)) := by
   unfold checkB at h
   split at h
   · next cs csT hb =>
@@ -2560,6 +2560,13 @@ theorem checkB_ordinary {ET : Env} {decl : InductDecl}
   unfold checkB at h
   split at h
   · next hb => exact Block.blockClaims_ordinary hb
+  · cases h
+
+theorem checkB_uniform {ET : Env} {decl : InductDecl}
+    (h : checkB ext pg E ET eqL safety fuel decl = true) : Block.RawUniform decl := by
+  unfold checkB at h
+  split at h
+  · next hb => exact Block.blockClaims_uniform hb
   · cases h
 
 /-- **A block that passes the check is admitted** once its parameters are written in the type of its
@@ -2577,8 +2584,9 @@ theorem admit_of_checkB {policy : AxiomPolicy} {isUnsafe : Bool} {decl : InductD
     TypedDeclStep ext pg policy (E, eqs)
       ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe) :=
-  .addInductive isUnsafe decl hpol hnotq hfresh hnodup (checkB_wf hL h _)
-    (.ordinary (checkB_ordinary h) written)
+  .addInductive isUnsafe decl hpol hnotq hfresh hnodup
+    (by cases isUnsafe <;> exact checkB_wf hL h _)
+    (.ordinary (checkB_ordinary h) written (checkB_uniform h))
 
 end BlockSoundness
 
@@ -2609,27 +2617,27 @@ theorem fieldOracle_le (fuel k : Nat) :
 /-- **A block's claims answered with fuel to spare are answered alike at every larger fuel.** -/
 theorem blockClaims_mono {fuel fuel' : Nat} (hle : fuel ≤ fuel')
     (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
-      decl ≠ .out) :
+      decl (decide (safety = .unsafe)) ≠ .out) :
     Block.blockClaims (sortOf ext pg E eqL safety fuel') (fieldOracle ext pg ET eqL safety fuel')
-        decl =
+        decl (decide (safety = .unsafe)) =
       Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
-        decl := by
+        decl (decide (safety = .unsafe)) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hle
   exact (Block.blockClaims_le (sortOf_le fuel k) (fieldOracle_le fuel k) decl).eq h
 
 /-- **A block's claims refused with fuel to spare are refused at every larger fuel.** -/
 theorem blockClaims_no_mono {fuel fuel' : Nat} (hle : fuel ≤ fuel')
     (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
-      decl = .no) :
+      decl (decide (safety = .unsafe)) = .no) :
     Block.blockClaims (sortOf ext pg E eqL safety fuel') (fieldOracle ext pg ET eqL safety fuel')
-      decl = .no :=
+      decl (decide (safety = .unsafe)) = .no :=
   (blockClaims_mono hle (by rw [h]; intro h'; cases h')).trans h
 
 /-- **A block whose claims are refused with fuel to spare fails the check at every larger
 fuel.** -/
 theorem checkB_eq_false_of_no {fuel fuel' : Nat} (hle : fuel ≤ fuel')
     (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
-      decl = .no) :
+      decl (decide (safety = .unsafe)) = .no) :
     checkB ext pg E ET eqL safety fuel' decl = false := by
   unfold checkB
   rw [blockClaims_no_mono hle h]
@@ -2654,7 +2662,7 @@ theorem all_checkClaim_mono {E : Env} {fuel fuel' : Nat} (hle : fuel ≤ fuel') 
 is the check at every larger fuel.** -/
 theorem checkB_mono {fuel fuel' : Nat} (hle : fuel ≤ fuel') {cs csT : List Block.Claim}
     (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
-      decl = .ok (cs, csT))
+      decl (decide (safety = .unsafe)) = .ok (cs, csT))
     (hcs : ∀ c ∈ cs, claimRes ext pg E eqL safety fuel c ≠ .out)
     (hcsT : ∀ c ∈ csT, claimRes ext pg ET eqL safety fuel c ≠ .out) :
     checkB ext pg E ET eqL safety fuel' decl = checkB ext pg E ET eqL safety fuel decl := by

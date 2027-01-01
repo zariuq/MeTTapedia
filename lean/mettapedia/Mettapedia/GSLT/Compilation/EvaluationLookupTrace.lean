@@ -14,7 +14,7 @@ environment, including repeated identical answers. -/
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLookupTrace
 open Mettapedia.OSLF.MeTTaIL
-open Syntax (LanguageDef Pattern Premise)
+open Syntax (LanguageDef.Source Pattern Premise)
 open Match (Bindings applyBindings applyBindingsScoped)
 open Engine (RelationEnv premiseStepWithEnv relationQueryStep)
 open ReferenceStep (bindParameter Witness stepsAt matchRule premiseAtUsing premisesAtUsing bodySites captureSites stepEndpoints stepDepth isBase
@@ -43,13 +43,13 @@ def premise (recur : Pattern → List Request) (sites : Pattern) (b : Bindings) 
     | none => []
     | some (s,_) => (applyBindingsMoved? sites b (stepDepth sites pr) s).toList.flatMap recur
 
-def premises (env : RelationEnv) (l : LanguageDef) (children : Pattern → List (Witness × Pattern))
+def premises (env : RelationEnv) (l : LanguageDef.Source) (children : Pattern → List (Witness × Pattern))
     (recur : Pattern → List Request) (sites : Pattern) : Bindings → List Premise → List Request
   | _,[] => []
   | b,p :: ps => premise recur sites b p ++
       (premiseAtUsing env l children sites b p).flatMap fun entry => premises env l children recur sites entry.2 ps
 
-def requests (env : RelationEnv) (l : LanguageDef) : Nat → Pattern → List Request
+def requests (env : RelationEnv) (l : LanguageDef.Source) : Nat → Pattern → List Request
   | 0,_ => []
   | n+1,s =>
     (List.range l.rewrites.length).flatMap fun i => match l.rewrites[i]? with
@@ -67,7 +67,7 @@ private theorem same_bodies (xs : List Pattern) (a b : Pattern → List (Witness
     simp only [List.foldr_cons]
     rw [eq x List.mem_cons_self,ih (fun y mem => eq y (List.mem_cons_of_mem _ mem))]
 
-private theorem premise_replay {old new_ : RelationEnv} (l : LanguageDef) (left right : Pattern → List (Witness × Pattern))
+private theorem premise_replay {old new_ : RelationEnv} (l : LanguageDef.Source) (left right : Pattern → List (Witness × Pattern))
     (recur : Pattern → List Request) (replay : ∀ s, Agrees old new_ (recur s) → left s = right s) (p : Premise) :
     ∀ sites b, Agrees old new_ (premise recur sites b p) →
       premiseAtUsing old l left sites b p = premiseAtUsing new_ l right sites b p := by
@@ -112,7 +112,7 @@ private theorem premise_replay {old new_ : RelationEnv} (l : LanguageDef) (left 
           intro e member
           exact ih _ _ (fun q found => ok q (List.mem_flatMap.mpr ⟨e,member,found⟩))
 
-private theorem premises_replay {old new_ : RelationEnv} (l : LanguageDef) (left right : Pattern → List (Witness × Pattern))
+private theorem premises_replay {old new_ : RelationEnv} (l : LanguageDef.Source) (left right : Pattern → List (Witness × Pattern))
     (recur : Pattern → List Request) (replay : ∀ s, Agrees old new_ (recur s) → left s = right s)
     (sites : Pattern) (ps : List Premise) : ∀ b, Agrees old new_ (premises old l left recur sites b ps) →
       premisesAtUsing old l left sites b ps = premisesAtUsing new_ l right sites b ps := by
@@ -126,7 +126,7 @@ private theorem premises_replay {old new_ : RelationEnv} (l : LanguageDef) (left
     intro entry available
     rw [ih _ (fun q mem => ok q (List.mem_append_right _ (List.mem_flatMap.mpr ⟨entry,available,mem⟩)))]
 
-theorem replay {old new_ : RelationEnv} (l : LanguageDef) (n : Nat) (s : Pattern)
+theorem replay {old new_ : RelationEnv} (l : LanguageDef.Source) (n : Nat) (s : Pattern)
     (same : Agrees old new_ (requests old l n s)) : stepsAt old l n s = stepsAt new_ l n s := by
   induction n generalizing s with
   | zero => rfl

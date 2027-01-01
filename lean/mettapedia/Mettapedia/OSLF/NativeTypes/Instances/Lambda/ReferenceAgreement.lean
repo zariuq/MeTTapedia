@@ -42,7 +42,7 @@ def selectedRules (selection : Selection) : List RewriteRule :=
     (selection.appCongR, appCongRRule)].filterMap fun entry => if entry.1 then some entry.2 else none
 
 /-- **The authored λ language, restricted to the selected rules.** -/
-def selectedLanguage (selection : Selection) : LanguageDef := {language with rewrites := selectedRules selection}
+def selectedLanguage (selection : Selection) : LanguageDef.Source := {language with rewrites := selectedRules selection}
 
 theorem mem_selectedRules {selection : Selection} {rule : RewriteRule} :
     rule ∈ (selectedLanguage selection).rewrites ↔

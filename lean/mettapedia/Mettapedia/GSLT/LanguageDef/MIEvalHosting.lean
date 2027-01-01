@@ -4,10 +4,10 @@ public import Mettapedia.GSLT.LanguageDef.DerivedHosting
 public import Mettapedia.GSLT.LanguageDef.MIEvalEncoding
 
 /-!
-# MeTTa evaluator tables as hosted LanguageDef reachability inputs
+# MeTTa evaluator tables as hosted LanguageDef.Source reachability inputs
 
 This module is a mechanical adapter from the LeaTTa/MOPS `RewriteDecl` table
-shape used by `MIEvalEncoding` into the `LanguageDef` rewrite table consumed by
+shape used by `MIEvalEncoding` into the `LanguageDef.Source` rewrite table consumed by
 generic derived hosting.  It does not define a checker and it does not validate
 execution traces; it only exposes the same rewrite data to the generic
 table-to-signature lowering.
@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.DerivedHosting
 
 abbrev LDPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 abbrev LDRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-abbrev LDLanguageDef := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev LDLanguageDef := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 abbrev LDGrammarRule := Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule
 
 mutual
@@ -61,7 +61,7 @@ def rewriteDeclToLanguageRewrite?
 def rewriteDeclsToLanguageDefWithTerms
     (langName : String) (termRules : List LDGrammarRule)
     (rws : List MeTTaIL.RewriteDecl) : LDLanguageDef :=
-  LanguageDef.ofCore langName ["MTerm"] termRules []
+  LanguageDef.Source.ofRows langName ["MTerm"] termRules []
     (rws.filterMap rewriteDeclToLanguageRewrite?)
 
 def rewriteDeclsToLanguageDef

@@ -213,20 +213,20 @@ abbrev generatedDefinition : CalculusLanguageDef :=
       assertionRules axiomSyllogism }
 
 /-- The object-language projection used by source validation. -/
-abbrev sourceLanguage : LanguageDef := generatedDefinition.toLanguageDef
+abbrev sourceLanguage : LanguageDef.Source := generatedDefinition.toSource
 
 theorem sourceLanguage_validate : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly sourceLanguage <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly sourceLanguage <;>
     simp [staticConstructors, sourceVocabulary,
       sourceDigest, sourceRevision, constructorRule, dataType,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem generatedDefinition_valid : generatedDefinition.isValid = true := by
   have generatedLanguageValidate :
-      generatedDefinition.toLanguageDef.validate = [] := by
+      generatedDefinition.toSource.validate = [] := by
     exact sourceLanguage_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [generatedLanguageValidate]

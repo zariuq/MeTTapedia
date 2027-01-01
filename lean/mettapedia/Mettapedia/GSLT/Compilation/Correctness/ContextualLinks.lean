@@ -59,7 +59,7 @@ def site (n : Nat) (x : Item × Nat) : Decode (Option Site) := do
 /-- The application still has each constructor label. A second
 operator accepting the same collection kind does not change a
 declared bare collection into an ordinary wrapped argument. -/
-def writtenGrammar (name : String) (value : Value) : LanguageDef :=
+def writtenGrammar (name : String) (value : Value) : LanguageDef.Source :=
   let l := declareAlgebras (presentationGrammar name value) (binaryCollectionLabels value)
   {l with types := l.types ++ implicitSorts l}
 

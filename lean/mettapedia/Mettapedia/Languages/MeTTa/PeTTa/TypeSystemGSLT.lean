@@ -349,7 +349,7 @@ abbrev definition : CalculusLanguageDef :=
         guardPassesRule ] }
 
 /-- The exact five-field language consumed by object-language tooling. -/
-abbrev language : LanguageDef := definition.toLanguageDef
+abbrev language : LanguageDef.Source := definition.toSource
 
 /-- The exact proof calculus consumed by the generic checker. -/
 abbrev calculus : ProofCalculus := definition.toCalculus
@@ -358,12 +358,11 @@ abbrev calculus : ProofCalculus := definition.toCalculus
 extension family.  Its extension index is the canonical calculus-authoring
 layer, so this is a reducible view rather than a second definition. -/
 abbrev extendedDefinition :
-    ExtendedLanguageDef
-      Mettapedia.GSLT.LanguageDef.ExtensionComposition.calculusLayer :=
+    LanguageDef Mettapedia.GSLT.LanguageDef.ExtensionComposition.calculusLayer :=
   definition.toExtended
 
 @[simp] theorem extendedDefinition_language :
-    extendedDefinition.toLanguageDef = language := rfl
+    extendedDefinition.base = language := rfl
 
 @[simp] theorem extendedDefinition_calculus :
     extendedDefinition.extension = calculus := rfl
@@ -385,18 +384,18 @@ input. -/
   exact elaborateDefinition?_quote language calculus
 
 /-- Erasing the calculus fibre recovers the exact five-field object language. -/
-@[simp] theorem definition_language : definition.toLanguageDef = language := rfl
+@[simp] theorem definition_language : definition.toSource = language := rfl
 
 /-! ## Receipts -/
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly language <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly language <;>
     simp [termType, termConstructor,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
 theorem definition_valid : definition.isValid = true := by
-  have hvalidate : definition.toLanguageDef.validate = [] := by
+  have hvalidate : definition.toSource.validate = [] := by
     simpa [definition] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

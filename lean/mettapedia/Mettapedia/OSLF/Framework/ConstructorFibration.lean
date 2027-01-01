@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.Core.ChangeOfBase
 /-!
 # Constructor Fibration + Change-of-Base
 
-Given a `LanguageDef`, this file builds a `SubobjectFibration` and `ChangeOfBase`
+Given a `LanguageDef.Source`, this file builds a `SubobjectFibration` and `ChangeOfBase`
 over the constructor category from `ConstructorCategory.lean`.
 
 ## Construction
@@ -55,7 +55,7 @@ open _root_.Mettapedia.CategoryTheory
     Each sort is assigned the fiber `Pattern → Prop`, which is a Frame
     (complete Heyting algebra). Since the Pattern AST is untyped, all
     fibers are the same type — the sort distinction is structural. -/
-noncomputable def constructorFibration (lang : LanguageDef) :
+noncomputable def constructorFibration (lang : LanguageDef.Source) :
     SubobjectFibration (ConstructorObj lang) where
   Sub := fun _ => Pattern → Prop
   frame := fun _ => Pi.instFrame
@@ -67,7 +67,7 @@ Each constructor path `f : s ⟶ t` has a semantic function
 This induces the adjoint triple `∃f ⊣ f* ⊣ ∀f` via the generic
 Set-level operations from DerivedModalities.lean. -/
 
-variable (lang : LanguageDef)
+variable (lang : LanguageDef.Source)
 
 /-- Pullback along a constructor path: `f*(φ) = φ ∘ pathSem f`.
 
@@ -162,7 +162,7 @@ theorem constructorPullback_top {s t : ConstructorObj lang}
 
     The adjunctions are **proven**, not axiomatized — they follow from
     the generic `di_pb_adj` / `pb_ui_adj` in DerivedModalities.lean. -/
-def constructorChangeOfBase (lang : LanguageDef) :
+def constructorChangeOfBase (lang : LanguageDef.Source) :
     ChangeOfBase (constructorFibration lang) where
   pullback f := constructorPullback lang f
   directImage f := constructorDirectImage lang f

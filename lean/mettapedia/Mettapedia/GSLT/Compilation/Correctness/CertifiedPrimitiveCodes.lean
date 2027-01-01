@@ -30,7 +30,7 @@ scoped instance : Coded Claim := ⟨kind⟩
 theorem kind_computable : CodeComputable kind := code'
 
 variable {ι α : Type} [Coded ι] [Coded α]
-    {env : ι → RelationEnv} {language : ι → LanguageDef}
+    {env : ι → RelationEnv} {language : ι → LanguageDef.Source}
     (relations : TuplesComputable env) (data : CodeComputable fun i => Conversion.dataOf (language i))
 
 def branch (c : Claim) (step equation path apart : Bool) :=

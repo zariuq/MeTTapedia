@@ -148,7 +148,7 @@ def declaration : Symbol → GrammarRule
       params := [.simple "x" (.base "T")]
       syntaxPattern := [.terminal "H"] }
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "FourConstructorInstruments"
   types := [.plain "T"]
   terms := [declaration .c, declaration .d, declaration .e, declaration .hidden]

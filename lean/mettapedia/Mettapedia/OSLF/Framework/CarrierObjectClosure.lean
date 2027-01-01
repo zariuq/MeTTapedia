@@ -364,7 +364,7 @@ namespace Canary
 def carrierA : TypeDecl :=
   TypeDecl.plain "carrier-object-closure-canary:A"
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "carrier-object-closure-canary"
     types := [carrierA]
     terms := []
@@ -372,8 +372,8 @@ def sourceLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [sourceLanguage, LanguageDef.typeNames, carrierA, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [sourceLanguage, LanguageDef.Source.typeNames, carrierA, TypeDecl.plain]
 
 def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
@@ -390,7 +390,7 @@ def request : Request source where
     subst object
     intro name nameMembership
     simpa [arrowToVector, vectorA, baseA, TypeExpr.baseNames, source,
-      sourceLanguage, LanguageDef.typeNames] using nameMembership
+      sourceLanguage, LanguageDef.Source.typeNames] using nameMembership
 
 def baseRequest : Request source where
   roots := [baseA]
@@ -400,7 +400,7 @@ def baseRequest : Request source where
     subst object
     intro name nameMembership
     simpa [baseA, TypeExpr.baseNames, source, sourceLanguage,
-      LanguageDef.typeNames] using nameMembership
+      LanguageDef.Source.typeNames] using nameMembership
 
 /-- One requested arrow retains exactly itself, its base domain, and its
 collection codomain.  The repeated base constituent is stored once. -/
@@ -437,7 +437,7 @@ theorem foreign_base_not_grounded :
   intro grounded
   have membership := grounded "carrier-object-closure-canary:Foreign"
     (by simp [TypeExpr.baseNames])
-  simp [source, sourceLanguage, LanguageDef.typeNames, carrierA,
+  simp [source, sourceLanguage, LanguageDef.Source.typeNames, carrierA,
     TypeDecl.plain] at membership
 
 end Canary

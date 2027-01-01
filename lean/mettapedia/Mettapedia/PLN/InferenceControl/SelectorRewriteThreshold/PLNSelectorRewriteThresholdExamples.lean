@@ -30,7 +30,7 @@ theorem bool_selector_rewrite_threshold_end_to_end_fixture
     {State Srt : Type*} {Query : Srt → Type*}
     [Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType State]
     [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
     (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
       Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
@@ -97,7 +97,7 @@ theorem thresholdAccepted_bool_selector_fixture
     {State Srt : Type*} {Query : Srt → Type*}
     [Mettapedia.PLN.Evidence.EvidenceClass.EvidenceType State]
     [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
     (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
       Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)

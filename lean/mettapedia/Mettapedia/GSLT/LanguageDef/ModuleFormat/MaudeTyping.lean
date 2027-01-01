@@ -26,7 +26,7 @@ private def parameters (sorts : List String) (offset : Nat) : List TermParam :=
   (sorts.zipIdx offset).map fun (sort, index) => .simple ("p" ++ toString index) (.base sort)
 
 theorem typing_preserved {signature : Maude.Signature} {context : Maude.VariableContext}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (declared : ∀ declaration ∈ signature.operators, operator declaration ∈ language.terms)
     {term : Maude.Term} {sort : String} (typed : Maude.HasSort signature context term sort) :
     HasType language (freeContext context) [] (encode term) (.base sort) := by
@@ -52,7 +52,7 @@ theorem typing_preserved {signature : Maude.Signature} {context : Maude.Variable
     exact .cons trivial rfl firstIH (restIH (offset + 1))
 
 theorem typing_reflected {signature : Maude.Signature} {context : Maude.VariableContext}
-    {language : LanguageDef} (declarations : language.terms = signature.operators.map operator)
+    {language : LanguageDef.Source} (declarations : language.terms = signature.operators.map operator)
     (term : Maude.Term) : ∀ sort,
     HasType language (freeContext context) [] (encode term) (.base sort) → Maude.HasSort signature context term sort := by
   refine Maude.Term.rec

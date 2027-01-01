@@ -236,7 +236,7 @@ theorem callCall_match_iff (source : Pattern) (bindings : Bindings) :
 
 /-! ## The body as a relation -/
 
-theorem builtin_body (language : LanguageDef) (request : List Pattern) :
+theorem builtin_body (language : LanguageDef.Source) (request : List Pattern) :
     builtinRelationTuples language "Body" request = [] := rfl
 
 theorem mergeBindings_nil (bindings : Bindings) : mergeBindings bindings [] = some bindings := rfl
@@ -515,13 +515,13 @@ theorem callCallSecond_premise {definitions : List Definition} {channel continua
 
 /-! ## What the call rules leave -/
 
-theorem callTau_apply_exact {language : LanguageDef} (continuation name args : Pattern) (others : List Pattern) :
+theorem callTau_apply_exact {language : LanguageDef.Source} (continuation name args : Pattern) (others : List Pattern) :
     applyBindingsForRule language callTauRewrite
         [("p", continuation), ("m", .collection .hashBag others none), ("A", args), ("K", name)] = continuation := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [callTauRewrite, applyBindings]
 
-theorem callAct_apply_exact {language : LanguageDef} (continuation channel continuation' name args : Pattern)
+theorem callAct_apply_exact {language : LanguageDef.Source} (continuation channel continuation' name args : Pattern)
     (others others' rest : List Pattern) :
     applyBindingsForRule language callActRewrite
         (("p", continuation) :: ("m", .collection .hashBag others none) ::
@@ -530,7 +530,7 @@ theorem callAct_apply_exact {language : LanguageDef} (continuation channel conti
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [callActRewrite, applyBindings, callActBindings]
 
-theorem callCoAct_apply_exact {language : LanguageDef} (continuation' channel continuation name args : Pattern)
+theorem callCoAct_apply_exact {language : LanguageDef.Source} (continuation' channel continuation name args : Pattern)
     (others' others rest : List Pattern) :
     applyBindingsForRule language callCoActRewrite
         (("q", continuation') :: ("n", .collection .hashBag others' none) ::
@@ -539,7 +539,7 @@ theorem callCoAct_apply_exact {language : LanguageDef} (continuation' channel co
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [callCoActRewrite, applyBindings, callCoActBindings]
 
-theorem callCall_apply_exact {language : LanguageDef} (continuation' channel continuation name args name' args' : Pattern)
+theorem callCall_apply_exact {language : LanguageDef.Source} (continuation' channel continuation name args name' args' : Pattern)
     (others' others rest : List Pattern) :
     applyBindingsForRule language callCallRewrite
         (("q", continuation') :: ("n", .collection .hashBag others' none) ::

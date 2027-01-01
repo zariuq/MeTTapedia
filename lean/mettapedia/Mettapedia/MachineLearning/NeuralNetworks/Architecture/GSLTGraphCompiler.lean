@@ -8,7 +8,7 @@ public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.TypedRelati
 /-!
 # Compiling GSLT problem presentations to typed neural graphs
 
-The compiler is indexed by the exact validated `LanguageDef` used by the
+The compiler is indexed by the exact validated `LanguageDef.Source` used by the
 decoder.  A raw problem presentation is first canonicalized; only then is its
 finite typed graph built.  This separates three boundaries that need not
 coincide:

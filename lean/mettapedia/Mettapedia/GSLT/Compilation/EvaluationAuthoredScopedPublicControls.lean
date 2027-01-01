@@ -35,9 +35,9 @@ open Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.QueryControls (pub
 protected def control := "(evaluation (values \"Nu\" \"Result\"))"
 private def spec : Spec := ⟨["Nu","Result"],[]⟩
 
-private def sourceRows : LanguageDef := module_language_view% ((withEntry publicLib CompetingScopes.module CheckedViews.rows).toOption)
-private def source : LanguageDef := module_language_view% ((CheckedViews.readOutput sourceRows).map Prod.fst)
-private def annotated : LanguageDef := module_language_view% (some (effective source))
+private def sourceRows : LanguageDef.Source := module_language_view% ((withEntry publicLib CompetingScopes.module CheckedViews.rows).toOption)
+private def source : LanguageDef.Source := module_language_view% ((CheckedViews.readOutput sourceRows).map Prod.fst)
+private def annotated : LanguageDef.Source := module_language_view% (some (effective source))
 
 set_option maxHeartbeats 1500000 in
 private theorem read_rows : (withEntry publicLib CompetingScopes.module CheckedViews.rows).toOption = some sourceRows := by decide_cbv
@@ -70,7 +70,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 private theorem builds : (buildRows annotated).toOption.isSome = true := by decide +kernel
 
-private def OrderedBuild (l : LanguageDef) :=
+private def OrderedBuild (l : LanguageDef.Source) :=
   ∃ qs : List (Row l), buildRows l = .ok qs ∧ qs.map (·.ordinal.val) = [0,1,2]
 
 /-- This public source admits all its alternatives, including the implicit

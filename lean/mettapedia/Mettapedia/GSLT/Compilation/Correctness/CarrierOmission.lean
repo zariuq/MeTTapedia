@@ -25,7 +25,7 @@ open CollectionViews (Choice candidates kind)
 
 abbrev Position := CollType × Option TypeExpr
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 /-- In an open position no constructor can be inferred from kind alone.
 The structural collection is always an available reading there. -/
@@ -159,7 +159,7 @@ theorem sufficient (sites : List Position)
 
 /-- Decode at the old signature before transporting a choice. The
 target may admit more operations, or identify old ones. -/
-theorem transport {m : LanguageDef} {p q : Position} {c : Choice l}
+theorem transport {m : LanguageDef.Source} {p q : Position} {c : Choice l}
     (f : Choice l → Choice m) (old : possible l p c) (new : possible m q (f c)) :
     (recoverAt l p (tagAt l p c)).bind (fun i => recoverAt m q (tagAt m q (f i))) =
       some (f c) := by

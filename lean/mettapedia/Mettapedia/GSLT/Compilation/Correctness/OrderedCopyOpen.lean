@@ -24,13 +24,13 @@ open Native.Scoped (Application annotate requests)
 open ContextSubstitution (Assignment)
 open EngineCoded.Schematic.Uniform.Conversion (Claim)
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef} {r : Interpretation}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source} {r : Interpretation}
     {d : Phase} {t : Application} {D : Type} {i : Nat} {xs : List (List Mark)}
 
-def Phase.Respects (d : Phase) (K : LanguageDef) (t : Application) :=
+def Phase.Respects (d : Phase) (K : LanguageDef.Source) (t : Application) :=
   annotate K (d.send t.erase) = some (d.scope t)
 
-instance (d : Phase) (K : LanguageDef) (t : Application) : Decidable (d.Respects K t) := by
+instance (d : Phase) (K : LanguageDef.Source) (t : Application) : Decidable (d.Respects K t) := by
   unfold Phase.Respects
   infer_instance
 
@@ -50,8 +50,8 @@ theorem Phase.opened (stored : d.Respects K t)
   exact (Scoped.build (fun δ => d.image.plan.term ∘ σ δ) stored
     (fun δ => read_flatten (read δ))).opened
 
-def Supplied (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (i : Nat) (rows : List (List Mark)) :=
+def Supplied (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (i : Nat) (rows : List (List Mark)) :=
   ∀ (n : Nat) ms, rows[n]? = some ms → ∀ c ∈ calls ms,
     Interpretation.Sends v (r.slot i n) E L F K c
 

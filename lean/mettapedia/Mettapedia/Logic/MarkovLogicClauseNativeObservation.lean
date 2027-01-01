@@ -47,7 +47,7 @@ open Mettapedia.ProbabilityTheory.BayesianNetworks
 
 variable {Atom : Type} {ClauseId : Type*} [DecidableEq Atom] [Fintype Atom]
 
-protected abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+protected abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 abbrev ClauseState (M : GroundMLN Atom ClauseId)

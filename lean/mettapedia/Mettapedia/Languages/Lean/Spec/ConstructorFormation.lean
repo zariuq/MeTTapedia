@@ -1,6 +1,8 @@
 module
 
 public import Mettapedia.Languages.Lean.Spec.ConstructorEvidence
+public import Mettapedia.Languages.Lean.Spec.FieldUniformity
+public import Mettapedia.Languages.Lean.Spec.NestedInput
 
 /-!
 # Forming constructors from the inferred field universes
@@ -109,9 +111,78 @@ theorem fields (src : Source t d) (size : Γ.length = d.nparams + k)
     rw [thisType] at indices ⊢
     exact ih (by simp only [List.length_cons]; omega) ⟨tailType,tailDomain⟩ same indices.2
 
+/-- The immediate constructor syntax determines its raw occurrence
+checks. Parameters precede the family, so their types cannot use it. -/
 structure Pattern (d : InductDecl) (c : Constructor) : Prop where
   parameters : c.params = d.params
+  earlier : d.params.any (·.mentions d.typeNames) = false
   direct : Direct d 0 c.fields
+
+private theorem app_uniform (inside : j < d.norig) {is : List Expr}
+    (clear : ∀ a ∈ is, a.mentions d.typeNames = false) (k : Nat) :
+    Nested.uniform d (d.nparams + k) (d.typeApp j k is) = true := by
+  have bound : j < d.types.length := Nat.lt_of_lt_of_le inside d.norig_le_ntypes
+  have atTy := List.getElem?_eq_getElem bound
+  have member : d.types[j] ∈ d.types.take d.norig := List.mem_of_getElem? (i := j)
+    (by rw [List.getElem?_take,ite_eq_left inside,atTy])
+  have present : d.typeName j ∈ d.typeNames :=
+    List.mem_map.mpr ⟨_,member,by simp [InductDecl.typeName,atTy]⟩
+  rw [InductDecl.typeApp,d.containerOf_of_lt_norig inside,
+    Nested.uniform_spine present _ _ (length_bvarsFrom _ _) is]
+  exact ⟨Nat.le_add_right _ _,rfl,by simp,fun _ m => Nested.uniform_clear _ (clear _ m)⟩
+
+private theorem bind_uniform {k : Nat} {xs : List Expr} {endTy : Expr}
+    (clear : ∀ x ∈ xs, x.mentions d.typeNames = false)
+    (finish : Nested.uniform d (k + xs.length) endTy = true) :
+    Nested.uniform d k (forallTel xs endTy) = true := by
+  induction xs generalizing k with
+  | nil => exact finish
+  | cons x xs ih =>
+    obtain ⟨first,rest⟩ := List.forall_mem_cons.mp clear
+    rw [forallTel,Nested.uniform,Nested.uniform_clear _ first,Bool.true_and]
+    apply ih rest
+    simpa only [List.length_cons,Nat.add_right_comm k 1,Nat.add_assoc] using finish
+
+private theorem input_uniform (plain : d.norig = d.ntypes) {endTy : Expr}
+    (typed : Fields t d k Γ fs us)
+    (finish : Nested.uniform d (d.nparams + (k + fs.length)) endTy = true) :
+    Nested.uniform d (d.nparams + k) (forallTel (domains d k fs) endTy) = true := by
+  induction typed with
+  | empty => exact finish
+  | @next k Γ f fs u us wf ty bound clear tail ih =>
+    rw [domains,forallTel,Nested.uniform,Bool.and_eq_true]
+    constructor
+    · unfold External at clear
+      unfold canonical
+      cases target : f.kind with
+      | nonrecursive =>
+        rw [target] at clear
+        exact Nested.uniform_clear _ clear
+      | recursive xs j is =>
+        rw [target] at clear
+        obtain ⟨inside,args,indices⟩ := clear
+        apply bind_uniform args
+        rw [Nat.add_assoc]
+        exact app_uniform (plain.symm ▸ inside) indices _
+    · apply ih
+      rw [List.length_cons] at finish
+      rw [Nat.add_assoc k 1,Nat.add_comm 1]
+      exact finish
+
+/-- The raw preflight holds for each row reconstructed directly from
+its parameter prefix and external fields, including dependent indices. -/
+theorem Pattern.uniform (pattern : Pattern d c) (plain : d.norig = d.ntypes)
+    (row : Row t d j c us) :
+    Nested.uniform d 0 (d.ctorType j c) = true := by
+  have inside : j < d.norig := plain.symm ▸ row.position
+  rw [ConstructorTelescopes.declared (d.containerOf_of_lt_norig inside),pattern.parameters,
+    pattern.direct.2]
+  apply bind_uniform (by simpa using pattern.earlier)
+  rw [Nat.zero_add]
+  have result := app_uniform inside row.clean c.fields.length
+  have body := input_uniform plain row.fields (endTy := d.typeApp j c.fields.length c.ret)
+    (by simpa only [Nat.zero_add] using result)
+  exact body
 
 structure Indices (t : Theory) (d : InductDecl) (j : Nat) (c : Constructor) : Prop where
   inside : Arguments t d 0 d.params.reverse c.fields
@@ -175,6 +246,7 @@ theorem block (src : Source t d) (nonempty : 0 < d.norig)
     (indexed : ∀ p ∈ d.ctors, Indices (headers t d) d p.1 p.2) (old : InductDecl → Prop) :
     Block.WF (familyJ t .safe) old (familyJ (headers t d) .safe) d ∧ Block.LaidOut old d :=
   PublicFormation.ordinary src.ordinary nonempty src.transparent src.members old
+    (fun p h _ => (shape p h).uniform src.ordinary (rows p h))
     (fun p h => constructorWF src (rows p h) (shape p h) (indexed p h))
 
 end Mettapedia.Languages.Lean.Spec.ConstructorFormation

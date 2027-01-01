@@ -26,9 +26,9 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open NativeReceiptRechecking
 open NativeBindingEventAction (bound)
 
-variable {environment : Environment} {language : LanguageDef}
+variable {environment : Environment} {language : LanguageDef.Source}
 
-structure Point (environment : Environment) (language : LanguageDef)
+structure Point (environment : Environment) (language : LanguageDef.Source)
     (context : List String) (sort : String) where
   source : Term (signature language) context sort
   receipt : Execution.RootAnswer environment (bound context) (.base sort) (toPattern source)

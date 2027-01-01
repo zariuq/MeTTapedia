@@ -83,13 +83,13 @@ def targetRuleBC : RuleSchema :=
 
 def sourceDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "heterogeneous-authority-source")
+    (LanguageDef.Source.empty "heterogeneous-authority-source")
     { judgments :=
         [{ head := "heterogeneous-source-C", arity := 0 },
           { head := "heterogeneous-source-D", arity := 0 }]
       rules := [sourceRuleC] }
 
-def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef.Source :=
   { name := "heterogeneous-authority-target"
     types := [TypeDecl.plain "heterogeneous-embedded-source"]
     terms :=
@@ -120,17 +120,17 @@ def targetDefinition : CalculusLanguageDef :=
       rules := [targetRuleA, targetRuleAB, targetRuleBC] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem emptyLanguage_terms (name : String) :
-    (LanguageDef.empty name).terms = [] :=
+    (LanguageDef.Source.empty name).terms = [] :=
   rfl
 
 private theorem targetLanguage_validate : targetLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly targetLanguage <;>
-    simp [targetLanguage, LanguageDef.typeNames, TypeDecl.plain,
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly targetLanguage <;>
+    simp [targetLanguage, LanguageDef.Source.typeNames, TypeDecl.plain,
       TermParam.typeExpr]
 
 theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
@@ -154,7 +154,7 @@ theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
 
 theorem targetDefinition_valid : targetDefinition.isValid = true := by
   have definitionLanguageValid :
-      targetDefinition.toLanguageDef.validate = [] := by
+      targetDefinition.toSource.validate = [] := by
     simpa [targetDefinition] using targetLanguage_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [definitionLanguageValid]

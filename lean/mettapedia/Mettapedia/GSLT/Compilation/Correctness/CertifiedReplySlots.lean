@@ -19,7 +19,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.CertifiedStages.Inference.Prim
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open AuthoredStages.Derived.Ordered
 
-def Query.Single (q : Query) (l : LanguageDef) (c : Call) : Prop :=
+def Query.Single (q : Query) (l : LanguageDef.Source) (c : Call) : Prop :=
   ∃ (i : Nat) (r : RewriteRule), c.proof = .rule i q.input [.base q.result] ∧
     l.rewrites[i]? = some r ∧ r.premises = [.relationQuery q.name q.arguments] ∧
     q.frame = Inputs.schematic.start r

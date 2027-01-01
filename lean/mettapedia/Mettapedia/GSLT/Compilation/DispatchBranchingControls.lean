@@ -45,7 +45,7 @@ private def second := committed "Offer" "ReadClean" "Written"
 #guard trials "Cycling" both .immediate = none
 
 section Cycling
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open scoped LanguageDef.ModuleSource.ComputedViews
 open DeterministicSegments (successors successors_exact firstReply)
@@ -53,7 +53,7 @@ open DispatchSourceResolution (Source Resolves MustResolve)
 
 def cyclingInput : LanguageDef.ModuleSource.Module :=
   {DispatchRunRefinement.Controls.EffectfulDispatch.module with entry := some (["Cycling"],[])}
-def cyclingLanguage : LanguageDef :=
+def cyclingLanguage : LanguageDef.Source :=
   module_language_view% (LanguageDef.ModuleSource.elaborate [] cyclingInput).toOption
 def src : Source := ⟨cyclingLanguage,RelationEnv.empty,{},.immediate⟩
 def initial := term "Clean"

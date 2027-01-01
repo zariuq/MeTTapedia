@@ -40,7 +40,7 @@ def rule : RewriteRule where
   left := wrap alpha
   right := done
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {Mettapedia.OSLF.NativeTypes.Modal.Counterexamples.language with
     name := "disabled-context-equation-separator"
     terms := Mettapedia.OSLF.NativeTypes.Modal.Counterexamples.language.terms ++

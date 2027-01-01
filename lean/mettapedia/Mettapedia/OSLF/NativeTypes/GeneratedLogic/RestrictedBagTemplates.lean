@@ -47,7 +47,7 @@ structure Site (b : Block) (r : RewriteRule) (input : Bool) (n : ℕ) (ty : Type
   place : ∃ k, captures r key = some k ∧ k ≤ n ∧ (input = true → k = n)
 
 mutual
-  inductive Shape (language : LanguageDef) (b : Block) (r : RewriteRule) (input : Bool) :
+  inductive Shape (language : LanguageDef.Source) (b : Block) (r : RewriteRule) (input : Bool) :
       ℕ → TypeExpr → Pattern → Prop
     | slot {n sort key} : Site b r input n (.base sort) key →
         Shape language b r input n (.base sort) (.fvar key)
@@ -61,7 +61,7 @@ mutual
     | parallel {n xs} : input = false → Terms language b r input n xs →
         Shape language b r input n (.base b.proc) (.collection .hashBag xs none)
 
-  inductive Fields (language : LanguageDef) (b : Block) (r : RewriteRule) (input : Bool) :
+  inductive Fields (language : LanguageDef.Source) (b : Block) (r : RewriteRule) (input : Bool) :
       ℕ → List TermParam → List Pattern → Prop
     | nil {n} : Fields language b r input n [] []
     | cons {n arg args param params ty} : MatchesParameterRepresentation param arg →
@@ -69,14 +69,14 @@ mutual
         Fields language b r input n params args →
         Fields language b r input n (param :: params) (arg :: args)
 
-  inductive Terms (language : LanguageDef) (b : Block) (r : RewriteRule) (input : Bool) :
+  inductive Terms (language : LanguageDef.Source) (b : Block) (r : RewriteRule) (input : Bool) :
       ℕ → List Pattern → Prop
     | nil {n} : Terms language b r input n []
     | cons {n p ps} : Shape language b r input n (.base b.proc) p →
         Terms language b r input n ps → Terms language b r input n (p :: ps)
 end
 
-variable (language : LanguageDef) (b : Block) (r : RewriteRule) (input : Bool)
+variable (language : LanguageDef.Source) (b : Block) (r : RewriteRule) (input : Bool)
 
 def site (n : ℕ) (ty : TypeExpr) (key : String) : Bool :=
   declares r key == some ty && (!relevant r key || ty == .base b.name) &&

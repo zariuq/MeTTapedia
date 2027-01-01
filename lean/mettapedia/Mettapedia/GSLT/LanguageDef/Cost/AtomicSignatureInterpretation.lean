@@ -239,7 +239,7 @@ theorem commitLiteral_object (source : Pattern) : isObjectPattern (commitLiteral
 theorem canonical_object (theory : CIGSLT) (source : theory.CanonicalCarrier) :
     isObjectPattern (canonical theory source) = true := commitLiteral_object _
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
 
 theorem keyLeaf_typed (declared : costKeyLeafConstructor ∈ language.terms) :
     HasSort language free bound (.apply costKeyLeafConstructorName []) costKeySortName := by

@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.Export
 public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
-# Explicit extensions of the canonical rho `LanguageDef`
+# Explicit extensions of the canonical rho `LanguageDef.Source`
 
 `Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc` is the sole authored semantic root.
 It presents the paper calculus: `Comm` is the only primitive computational
@@ -50,8 +50,8 @@ def compose (first second : RhoExtensionDelta) : RhoExtensionDelta where
   rewriteDecls := first.rewriteDecls ++ second.rewriteDecls
 
 /-- Apply a named delta to an already-authored language. -/
-def extend (delta : RhoExtensionDelta) (base : LanguageDef)
-    (extendedName : String) : LanguageDef :=
+def extend (delta : RhoExtensionDelta) (base : LanguageDef.Source)
+    (extendedName : String) : LanguageDef.Source :=
   { base with
       «name» := extendedName
       «types» := base.types ++ delta.typeDecls
@@ -60,12 +60,12 @@ def extend (delta : RhoExtensionDelta) (base : LanguageDef)
       «rewrites» := base.rewrites ++ delta.rewriteDecls }
 
 @[simp] theorem extend_rewrites (delta : RhoExtensionDelta)
-    (base : LanguageDef) (extendedName : String) :
+    (base : LanguageDef.Source) (extendedName : String) :
     (delta.extend base extendedName).rewrites =
       base.rewrites ++ delta.rewriteDecls := rfl
 
 @[simp] theorem extend_equations (delta : RhoExtensionDelta)
-    (base : LanguageDef) (extendedName : String) :
+    (base : LanguageDef.Source) (extendedName : String) :
     (delta.extend base extendedName).equations =
       base.equations ++ delta.equationDecls := rfl
 
@@ -105,7 +105,7 @@ open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 /-- A syntax-only container used to elaborate the bounded reference-encoding
 delta.  It is private and is never consumed as a language; only its new
 declarations are extracted into `referenceEncodingDelta`. -/
-def referenceEncodingDeltaSource : LanguageDef :=
+def referenceEncodingDeltaSource : LanguageDef.Source :=
   languageDef! {
     name : "RhoReferenceEncodingDelta"
     types {
@@ -138,7 +138,7 @@ def referenceEncodingDelta : RhoExtensionDelta where
   rewriteDecls := referenceEncodingDeltaSource.rewrites
 
 /-- A private elaboration container for host-native fold declarations. -/
-def nativeFoldDeltaSource : LanguageDef :=
+def nativeFoldDeltaSource : LanguageDef.Source :=
   languageDef! {
     name : "RhoNativeFoldDelta"
     types {
@@ -164,20 +164,20 @@ def nativeFoldDelta : RhoExtensionDelta where
 /-! ## Derived extension languages -/
 
 /-- Pure rho plus only direct free-drop execution. -/
-def rhoCalcExecExt : LanguageDef :=
+def rhoCalcExecExt : LanguageDef.Source :=
   execDelta.extend rhoCalc "RhoCalcExecExt"
 
 /-- Pure rho plus optional finite-set congruence descent, but no `Exec`. -/
-def rhoCalcSetExt : LanguageDef :=
+def rhoCalcSetExt : LanguageDef.Source :=
   setContextDelta.extend rhoCalc "RhoCalcSetExt"
 
 /-- The generic Lean extended-rho bucket: direct execution plus the bounded
 reference-encoding syntax delta. -/
-def rhoCalcExtended : LanguageDef :=
+def rhoCalcExtended : LanguageDef.Source :=
   (execDelta.compose referenceEncodingDelta).extend rhoCalc "RhoCalcExtended"
 
 /-- `rhoCalcExtended` plus explicitly host-native fold declarations. -/
-def rhoCalcExtendedWithNativeFolds : LanguageDef :=
+def rhoCalcExtendedWithNativeFolds : LanguageDef.Source :=
   nativeFoldDelta.extend rhoCalcExtended "RhoCalcExtendedWithNativeFolds"
 
 /-! ## Pure/extension behavioral boundary -/

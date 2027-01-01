@@ -391,17 +391,17 @@ theorem written_iff {r : Name} (own : r ∉ world) {s : Multiset Fact} {t' : Mul
 /-! ## The four languages -/
 
 /-- A language with some of these rules. -/
-def languageOf (names : List Name) : LanguageDef where
+def languageOf (names : List Name) : LanguageDef.Source where
   name := "Loop"
   types := ["Text", "Step", "Entry", "History", "Reply", "Mode", "Fact", "State"]
   terms := []
   equations := []
   rewrites := names.map written
 
-def coreText : LanguageDef := languageOf [.hear, .ask, .act, .note, .nag, .pause]
-def lazyText : LanguageDef := languageOf [.hear, .ask, .act, .note, .nag, .pause, .doze]
-def sharedText : LanguageDef := languageOf [.hear, .ask, .act, .note, .pause]
-def calmText : LanguageDef := languageOf [.hear, .ask, .act, .note, .pause, .hush]
+def coreText : LanguageDef.Source := languageOf [.hear, .ask, .act, .note, .nag, .pause]
+def lazyText : LanguageDef.Source := languageOf [.hear, .ask, .act, .note, .nag, .pause, .doze]
+def sharedText : LanguageDef.Source := languageOf [.hear, .ask, .act, .note, .pause]
+def calmText : LanguageDef.Source := languageOf [.hear, .ask, .act, .note, .pause, .hush]
 
 /-- **Each rule but those of the world compiles**, and so does each language with such rules. -/
 theorem languageOf_compiles {names : List Name} (own : ∀ r ∈ names, r ∉ world) :
@@ -420,7 +420,7 @@ theorem languageOf_compiles {names : List Name} (own : ∀ r ∈ names, r ∉ wo
             captureDepthList]
         obtain ⟨lowered, isLowered⟩ := one
         exact ⟨lowered :: others, by simp [lowerRules, isLowered, compiled]⟩
-  simpa [compile, languageOf, LanguageDef.hasAlgebraDeclarations] using rules
+  simpa [compile, languageOf, LanguageDef.Source.hasAlgebraDeclarations] using rules
 
 section Verdicts
 
@@ -455,11 +455,11 @@ theorem codeMap_covers (own : ∀ r ∈ names, r ∉ world) : covers (codeMap (r
   exact ⟨t, moved, rfl⟩
 
 /-- Is there a map of rewrite theories from one language to the other that leaves the bag alone? -/
-def TextMap (relEnv : RelationEnv) (L M : LanguageDef) : Prop :=
+def TextMap (relEnv : RelationEnv) (L M : LanguageDef.Source) : Prop :=
   ∃ f : (⟨sourceSystem relEnv L⟩ : OperationalTheory) ⟶ ⟨sourceSystem relEnv M⟩, f.mapTerm = id
 
 /-- The same for maps that may take a step to a run. -/
-def TextRunMap (relEnv : RelationEnv) (L M : LanguageDef) : Prop :=
+def TextRunMap (relEnv : RelationEnv) (L M : LanguageDef.Source) : Prop :=
   ∃ f : (⟨sourceSystem relEnv L⟩ : PathTheory) ⟶ ⟨sourceSystem relEnv M⟩, f.mapTerm = id
 
 /-- A language with more rules. -/

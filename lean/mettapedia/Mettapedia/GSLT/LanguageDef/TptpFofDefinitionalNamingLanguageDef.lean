@@ -33,7 +33,7 @@ import all Init.Data.String.Pattern.Char
 /-!
 # Authored linear definitional naming transformation
 
-This LanguageDef removes only a leading universal prefix and names the
+This LanguageDef.Source removes only a leading universal prefix and names the
 remaining quantifier-free Skolem matrix.  The traversal accumulates definition
 and fresh-predicate rows in reverse postorder, then reverses each ledger once.
 Thus every source node is visited once and no subtree list is repeatedly
@@ -374,7 +374,7 @@ def rewrites : List RewriteRule :=
 
 theorem rewrite_count : rewrites.length = 23 := by decide
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofDefinitionalNaming"
   types := TptpFofDefinitionalCnfLanguageDef.language.types ++ [
     ("TptpFofName:VariablesResult" : TypeDecl),
@@ -563,7 +563,7 @@ private theorem constructorLabels_nodup :
   decide +kernel
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     exact RewriteValidationCertificate.validateRewrite_eq_nil

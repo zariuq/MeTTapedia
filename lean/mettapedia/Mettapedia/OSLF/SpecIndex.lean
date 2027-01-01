@@ -73,7 +73,7 @@ formalization. Serves as a traceability matrix for review.
 - Lean (span construction): `derivedDiamond` (Framework/DerivedModalities.lean)
 - Lean (equation-quotient construction): `semanticDiamond`
   (Framework/GSLTTypeSynthesis.lean)
-- Lean (LanguageDef specialization): `langDiamond`
+- Lean (LanguageDef.Source specialization): `langDiamond`
   (Framework/TypeSynthesis.lean)
 
 ### Step-Past (□)
@@ -81,14 +81,14 @@ formalization. Serves as a traceability matrix for review.
 - Lean (span construction): `derivedBox` (Framework/DerivedModalities.lean)
 - Lean (equation-quotient construction): `semanticBox`
   (Framework/GSLTTypeSynthesis.lean)
-- Lean (LanguageDef specialization): `langBox`
+- Lean (LanguageDef.Source specialization): `langBox`
   (Framework/TypeSynthesis.lean)
 
 ### Galois Connection (◇ ⊣ □)
 - Paper [MS] §4: "The adjoint pair ◇ ⊣ □ forms a Galois connection."
 - Lean (span construction): `derived_galois` (Framework/DerivedModalities.lean)
 - Lean (equation quotient): `semanticGalois` (Framework/GSLTTypeSynthesis.lean)
-- Lean (LanguageDef specialization): `langGalois` (Framework/TypeSynthesis.lean)
+- Lean (LanguageDef.Source specialization): `langGalois` (Framework/TypeSynthesis.lean)
 - Lean (rho specialization): `rho_mathlib_galois` (Framework/RhoInstance.lean)
 
 ## III. ρ-Calculus Concrete Layer
@@ -246,7 +246,7 @@ formalization. Serves as a traceability matrix for review.
 | 1 | `derived_galois` | DerivedModalities.lean | generic ◇ ⊣ □ from span |
 | 2 | `semanticGalois` | GSLTTypeSynthesis.lean | ◇ ⊣ □ on equation-invariant predicates |
 | 3 | `rho_mathlib_galois` | RhoInstance.lean | rho specialization of semantic Galois |
-| 4 | `langGalois` | TypeSynthesis.lean | automatic for any LanguageDef |
+| 4 | `langGalois` | TypeSynthesis.lean | automatic for any LanguageDef.Source |
 | 5 | `langModalAdjunction` | CategoryBridge.lean | Galois → categorical Adjunction |
 | 6 | `mem_rewriteAt_iff_stepAt` | ContextualStep.lean | bounded compiler exactness |
 | 7 | `exists_mem_rewriteAt_iff_step` | ContextualStep.lean | finite compiled witness iff least generated step |

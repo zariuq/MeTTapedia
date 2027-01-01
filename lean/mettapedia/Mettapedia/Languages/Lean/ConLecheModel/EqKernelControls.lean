@@ -79,6 +79,7 @@ theorem eqKernel_of_admitted (pg : ProjGuardPolicy) {D : InductDecl}
     (hv : D = InductDecl.ofV D.eraseV) (hwf : D.eraseV.WF VEnv.empty)
     (hnd : ((blockInfos D false).map ConstInfo.name).Nodup)
     (hq : ∀ n ∈ (blockInfos D false).map ConstInfo.name, isQuotFamily n = false)
+    (all : D.norig = D.types.length) (written : Block.parametersB D = true) (uniform : Block.RawUniform D)
     (hinst : EqInstalled ((blockInfos D false).foldl Env.extend Env.empty)) :
     TypedEnvExt false pg .standard (Env.empty, fun _ => False)
         ((blockInfos D false).foldl Env.extend Env.empty,
@@ -88,7 +89,8 @@ theorem eqKernel_of_admitted (pg : ProjGuardPolicy) {D : InductDecl}
       ∀ venv, IsErasure ((blockInfos D false).foldl Env.extend Env.empty)
         (fun df => (fun _ => False) df ∨ df ∈ blockEqns D false) .safe venv →
         EqKernelInstalled venv := by
-  have h := TypedEnvExt.step (.refl _) (admit_from_empty false pg .standard D D.eraseV hv hwf hnd hq)
+  have h := TypedEnvExt.step (.refl _)
+    (admit_from_empty false pg .standard D D.eraseV hv hwf hnd hq all written uniform)
   exact ⟨h, TypedEnvExt.erasure_safe_of_empty rfl h,
     fun venv he => eqKernelInstalled_of_history rfl h he hinst⟩
 
@@ -255,7 +257,7 @@ theorem leanEq_positive (pg : ProjGuardPolicy) :
       ∀ venv, IsErasure eqEnvI eqEqs .safe venv → EqKernelInstalled venv := by
   obtain ⟨-, he, hk⟩ := eqKernel_of_admitted pg (D := eqDecl) rfl (eqDecl_wf _) eq_nodup
     (by rw [eq_names]; exact eqBlock_names_ok _ eqReflName_ok.1 eqReflName_ok.2)
-    eqEnvI_installed
+    (by decide) (by decide) (by decide +kernel) eqEnvI_installed
   exact ⟨eqEnvI_installed, he, hk⟩
 
 /-- **The diagonal constructor over one parameter.** -/
@@ -272,7 +274,8 @@ theorem diagEq_positive (pg : ProjGuardPolicy) :
     rw [hnames]; exact eqReflName_ok.1
   have hinst := eqInstalled_of_eqBlock (D := diagEqDecl) rfl rfl rfl rfl rfl rfl rfl hnd
   obtain ⟨-, he, hk⟩ := eqKernel_of_admitted pg (D := diagEqDecl) rfl (diagEqDecl_wf _) hnd
-    (by rw [hnames]; exact eqBlock_names_ok _ eqReflName_ok.1 eqReflName_ok.2) hinst
+    (by rw [hnames]; exact eqBlock_names_ok _ eqReflName_ok.1 eqReflName_ok.2) (by decide)
+    (by decide) (by decide +kernel) hinst
   exact ⟨hinst, he, hk⟩
 
 /-- **No parameter and three indices.** -/
@@ -289,7 +292,8 @@ theorem indexEq_positive (pg : ProjGuardPolicy) :
     rw [hnames]; exact eqReflName_ok.1
   have hinst := eqInstalled_of_eqBlock (D := indexEqDecl) rfl rfl rfl rfl rfl rfl rfl hnd
   obtain ⟨-, he, hk⟩ := eqKernel_of_admitted pg (D := indexEqDecl) rfl (indexEqDecl_wf _) hnd
-    (by rw [hnames]; exact eqBlock_names_ok _ eqReflName_ok.1 eqReflName_ok.2) hinst
+    (by rw [hnames]; exact eqBlock_names_ok _ eqReflName_ok.1 eqReflName_ok.2) (by decide)
+    (by decide) (by decide +kernel) hinst
   exact ⟨hinst, he, hk⟩
 
 /-- **The constructor renamed.** -/
@@ -306,7 +310,8 @@ theorem renamedEq_positive (pg : ProjGuardPolicy) :
     rw [hnames]; exact eqSameName_ok.1
   have hinst := eqInstalled_of_eqBlock (D := renamedEqDecl) rfl rfl rfl rfl rfl rfl rfl hnd
   obtain ⟨-, he, hk⟩ := eqKernel_of_admitted pg (D := renamedEqDecl) rfl (renamedEqDecl_wf _) hnd
-    (by rw [hnames]; exact eqBlock_names_ok _ eqSameName_ok.1 eqSameName_ok.2) hinst
+    (by rw [hnames]; exact eqBlock_names_ok _ eqSameName_ok.1 eqSameName_ok.2) (by decide)
+    (by decide) (by decide +kernel) hinst
   exact ⟨hinst, he, hk⟩
 
 end Positive

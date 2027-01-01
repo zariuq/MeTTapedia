@@ -33,7 +33,7 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Full
 
 /-- **The core of the calculus**: the terms and reaction rules of the calculus with communication, and the laws of the
 pure calculus, without the laws of paths. -/
-def ambientCoreCalc : LanguageDef :=
+def ambientCoreCalc : LanguageDef.Source :=
   { name := "MobileAmbientsCore"
     types := ["Proc", "Name", "Cap"]
     terms := terms ++ commTerms

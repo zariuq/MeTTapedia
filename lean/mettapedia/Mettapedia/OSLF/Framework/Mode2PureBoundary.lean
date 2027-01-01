@@ -23,22 +23,22 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
 
-theorem no_pure_to_runtime (L : LanguageDef) :
+theorem no_pure_to_runtime (L : LanguageDef.Source) :
     ModeHom .pure (.runtime L) → False := by
   intro h
   cases h
 
-theorem no_pure_to_behavioral (L : LanguageDef) :
+theorem no_pure_to_behavioral (L : LanguageDef.Source) :
     ModeHom .pure (.behavioral L) → False := by
   intro h
   cases h
 
-theorem no_runtime_to_pure (L : LanguageDef) :
+theorem no_runtime_to_pure (L : LanguageDef.Source) :
     ModeHom (.runtime L) .pure → False := by
   intro h
   cases h
 
-theorem no_behavioral_to_pure (L : LanguageDef) :
+theorem no_behavioral_to_pure (L : LanguageDef.Source) :
     ModeHom (.behavioral L) .pure → False := by
   intro h
   cases h

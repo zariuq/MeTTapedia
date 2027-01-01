@@ -166,6 +166,313 @@ theorem optimal_count (seen : Finset K) (ds : List K) :
   exact List.mem_toFinset.mpr ((schedule.cover x (List.mem_toFinset.mp mem)).resolve_left unknown)
 end BlackBox
 
+/-! A finite batch, with an initially empty table and a proposed key.
+Inspecting the keys can itself be expensive. Before inspection we know
+only the length. After paying for inspection we know the exact number
+of distinct keys. Only then need we decide whether to pay for admission.
+All costs use one unit, with uniform rates within the batch. -/
+
+namespace Batch
+
+structure Prices where
+  setup : ℕ
+  inspect : ℕ
+  body : ℕ
+  keep : ℕ
+  hit : ℕ
+
+inductive Route where
+  | skip | direct | reuse | refused
+  deriving DecidableEq
+
+namespace Prices
+
+variable (p : Prices)
+
+def plain (n : ℕ) := n * p.body
+
+def remaining (n d : ℕ) :=
+  p.setup + d * (p.body + p.keep) + (n - d) * p.hit
+
+/-- The cheaper of the two extremes, all equal and all distinct. -/
+def best (n : ℕ) :=
+  if n = 0 ∨ p.body + p.keep < p.hit then n else 1
+
+def choose (n d : ℕ) (accepted : Bool) : Route :=
+  if n * p.inspect + p.remaining n (p.best n) < p.plain n then
+    if p.remaining n d < p.plain n then
+      if accepted then .reuse else .refused
+    else .direct
+  else .skip
+
+def cost (n d : ℕ) : Route → ℕ
+  | .skip => p.plain n
+  | .direct => n * p.inspect + p.plain n
+  | .reuse => n * p.inspect + p.remaining n d
+  | .refused => n * p.inspect + p.setup + p.plain n
+
+def oracle (n d : ℕ) (accepted : Bool) : ℕ :=
+  if accepted then min (p.plain n) (n * p.inspect + p.remaining n d)
+  else p.plain n
+
+private theorem exchange {n a b : ℕ} (le : a ≤ b) (fits : b ≤ n) :
+    p.remaining n a + (b - a) * (p.body + p.keep) =
+      p.remaining n b + (b - a) * p.hit := by
+  have split : n - a = n - b + (b - a) := by omega
+  have rise : b * (p.body + p.keep) =
+      a * (p.body + p.keep) + (b - a) * (p.body + p.keep) := by
+    rw [← Nat.add_mul, Nat.add_sub_of_le le]
+  unfold remaining
+  rw [split, Nat.add_mul, rise]
+  omega
+
+theorem best_le {n d : ℕ} (fits : d ≤ n) (nonempty : 0 < n → 0 < d) :
+    p.remaining n (p.best n) ≤ p.remaining n d := by
+  unfold best
+  split
+  · next h =>
+      rcases h with rfl | cheaper
+      · have : d = 0 := by omega
+        exact this ▸ Nat.le_refl _
+      · have step := Nat.mul_le_mul_left (n - d) cheaper.le
+        have := p.exchange fits (Nat.le_refl n)
+        omega
+  · next h =>
+      have first : 1 ≤ d := by omega
+      have step := Nat.mul_le_mul_left (d - 1) (show p.hit ≤ p.body + p.keep by omega)
+      have := p.exchange first fits
+      omega
+
+/-- A declined proof can waste both the inspection and the check. Even
+then the total is at most twice the better legal plan in hindsight. -/
+theorem competitive {n d : ℕ} (fits : d ≤ n) (nonempty : 0 < n → 0 < d)
+    (accepted : Bool) :
+    p.cost n d (p.choose n d accepted) ≤ 2 * p.oracle n d accepted := by
+  have best := p.best_le fits nonempty
+  have setup : p.setup ≤ p.remaining n (p.best n) := by unfold remaining; omega
+  cases accepted <;> unfold choose oracle <;> split_ifs <;> simp only [cost] <;> omega
+
+/-- A proof that identifies a single key would save exactly n body
+evaluations on n+1 rows. If their value exceeds the other charges,
+the search is worth trying, whatever its eventual verdict. -/
+theorem one_key (n : ℕ) (accepted : Bool) :
+    p.choose (n + 1) 1 accepted =
+      if p.setup + (n + 1) * p.inspect + p.keep + n * p.hit < n * p.body
+        then if accepted then .reuse else .refused
+        else .skip := by
+  have lower := p.best_le (show 1 ≤ n + 1 by omega) (by omega)
+  have gain : (n + 1) * p.inspect + p.remaining (n + 1) 1 < p.plain (n + 1) ↔
+      p.setup + (n + 1) * p.inspect + p.keep + n * p.hit < n * p.body := by
+    simp only [plain, remaining, Nat.add_sub_cancel, Nat.one_mul, Nat.add_mul]
+    omega
+  have cases' : p.best (n + 1) = 1 ∨
+      p.plain (n + 1) ≤ p.remaining (n + 1) (p.best (n + 1)) := by
+    unfold best
+    split
+    · right
+      simp only [plain, remaining, Nat.mul_add]
+      omega
+    · exact Or.inl rfl
+  simp only [← gain, choose]
+  rcases cases' with eq | full
+  · rw [eq]
+    split_ifs <;> first | rfl | omega
+  · split_ifs <;> first | rfl | omega
+
+/-- With n+2 distinct keys the ratio can be 2 - 1/(n+1).
+Even a perfect decision after inspection cannot recover its cost. -/
+theorem distinct_penalty (n : ℕ) :
+    let q : Prices := ⟨0, n, n + 1, 0, 0⟩
+    q.choose (n + 2) (n + 2) true = .direct ∧
+    q.cost (n + 2) (n + 2) .direct + (n + 2) = 2 * q.oracle (n + 2) (n + 2) true := by
+  simp [choose, best, remaining, plain, cost, oracle, Nat.mul_add]
+  omega
+
+/-! ### Repeated requests for a single factorization
+
+An opportunity is the nonnegative saving of using an already checked
+law once. The caller can still compute directly on an unprofitable
+request. The analysis below prices one attempt per unchanged method,
+with a fixed setup charge, known marginal savings and no partial hits.
+Every request can have a different size. -/
+
+def gain (n : ℕ) :=
+  p.plain n - (n * p.inspect + ({p with setup := 0} : Prices).remaining n (p.best n))
+
+/-- The arithmetic of the split example counts one saved call per cell.
+Even the all-distinct price can be ignored if the hit price is too high. -/
+theorem gain_cuts (n : ℕ) :
+    p.gain (n + 1) = n * p.body - ((n + 1) * p.inspect + p.keep + n * p.hit) := by
+  unfold gain best
+  split
+  · next h =>
+      have hit : p.body ≤ p.hit := by omega
+      have := Nat.mul_le_mul_left n hit
+      simp only [plain, remaining, Nat.mul_add, Nat.add_mul, Nat.one_mul]
+      omega
+  · simp only [plain, remaining, Nat.add_sub_cancel, Nat.one_mul, Nat.add_mul]
+    omega
+
+/-- Some means defer and carry the unspent threshold. None means try
+the proof now, before executing the current request. -/
+def debit (left n : ℕ) : Option ℕ :=
+  let direct := p.plain n
+  let best := n * p.inspect + ({p with setup := left} : Prices).remaining n (p.best n)
+  if direct ≤ best then some (min left (best - direct)) else none
+
+theorem debit_eq (left n : ℕ) :
+    p.debit left n = if p.gain n ≤ left then some (left - p.gain n) else none := by
+  have fill : n * p.inspect + ({p with setup := left} : Prices).remaining n (p.best n) =
+      n * p.inspect + ({p with setup := 0} : Prices).remaining n (p.best n) + left := by
+    simp only [remaining]
+    omega
+  have step (direct cost : ℕ) :
+      (if direct ≤ cost + left then some (min left (cost + left - direct)) else none) =
+      (if direct - cost ≤ left then some (left - (direct - cost)) else none) := by
+    by_cases ok : direct ≤ cost + left
+    · have fits : direct - cost ≤ left := by omega
+      simp only [ok, fits, ↓reduceIte, Option.some.injEq]
+      by_cases helps : direct ≤ cost
+      · rw [min_eq_left (by omega)]
+        omega
+      · rw [min_eq_right (by omega)]
+        omega
+    · have large : ¬direct - cost ≤ left := by omega
+      simp [ok, large]
+  simp only [debit, fill, gain]
+  exact step _ _
+
+/-- Every unfinished prefix has exactly this balance. In particular a
+tie, an empty request or an expensive key cannot by itself trigger work. -/
+theorem balance (left : ℕ) (ns : List ℕ) :
+    ns.foldlM p.debit left =
+      if (ns.map p.gain).sum ≤ left then some (left - (ns.map p.gain).sum) else none := by
+  induction ns generalizing left with
+  | nil => simp
+  | cons n ns ih =>
+    simp only [List.foldlM_cons, debit_eq, List.map_cons, List.sum_cons]
+    split
+    · change ns.foldlM p.debit (left - p.gain n) = _
+      rw [ih]
+      split_ifs <;> first | rfl | omega | exact congrArg some (by omega)
+    · change none = _
+      split <;> first | rfl | omega
+
+/-- Cost above the per-request minimum, with delay counted in requests
+served directly while waiting. A failed attempt pays both setup and
+all direct costs. It is not retried. -/
+def spent (accepted : Bool) (delay left : ℕ) : List ℕ → ℕ
+  | [] => 0
+  | n :: ns =>
+    match p.debit left n with
+    | some rest => p.gain n + spent accepted delay rest ns
+    | none => p.setup + (if accepted then (((n :: ns).take delay).map p.gain).sum
+                          else p.gain n + (ns.map p.gain).sum)
+
+private theorem spent_le (accepted : Bool) (left : ℕ) (ns : List ℕ) :
+    p.spent accepted 0 left ns ≤
+      if accepted then breakEven (ns.map p.gain).sum left p.setup
+      else (ns.map p.gain).sum + (if left < (ns.map p.gain).sum then p.setup else 0) := by
+  induction ns generalizing left with
+  | nil => simp [spent, breakEven]
+  | cons n ns ih =>
+    have step := ih (left - p.gain n)
+    cases accepted <;>
+      simp only [spent, debit_eq, breakEven, List.take_zero, List.map_nil, List.sum_nil,
+        List.map_cons, List.sum_cons,
+        Bool.false_eq_true, ↓reduceIte] at step ⊢ <;>
+      split_ifs at step ⊢ <;> simp only <;> omega
+
+/-- When checking finishes on the triggering request, no forecast of
+the number of requests is needed. Compare with the better feasible
+choice for every finite prefix. -/
+theorem repeated (common : ℕ) (accepted : Bool) (ns : List ℕ) :
+    common + p.spent accepted 0 p.setup ns ≤
+      2 * (common + if accepted then opt (ns.map p.gain).sum p.setup else (ns.map p.gain).sum) := by
+  have bound := p.spent_le accepted p.setup ns
+  cases accepted
+  · simp only [Bool.false_eq_true, ↓reduceIte] at bound ⊢
+    split at bound <;> omega
+  · exact (Nat.add_le_add_left bound common).trans (threshold_two_competitive _ _ _)
+
+/-- The budget crosses on precisely the first request after `early`,
+if any. While a successful proof is pending, the only extra cost is
+the saving forfeited on those requests. All delays have the same cut. -/
+theorem paused_cost (left : ℕ) (ns : List ℕ) :
+    ∃ early later, ns = early ++ later ∧ (early.map p.gain).sum ≤ left ∧
+      (∀ m ms, later = m :: ms → left < (early.map p.gain).sum + p.gain m) ∧
+      ∀ delay, p.spent true delay left ns =
+        p.spent true 0 left ns + ((later.take delay).map p.gain).sum := by
+  induction ns generalizing left with
+  | nil => exact ⟨[], [], by simp [spent]⟩
+  | cons n ns ih =>
+    by_cases small : p.gain n ≤ left
+    · obtain ⟨early, later, eq, low, high, cost⟩ := ih (left - p.gain n)
+      refine ⟨n :: early, later, by rw [eq, List.cons_append], ?_, ?_, ?_⟩
+      · simp only [List.map_cons, List.sum_cons]
+        omega
+      · intro m ms split
+        have := high m ms split
+        simp only [List.map_cons, List.sum_cons]
+        omega
+      · intro delay
+        simp only [spent, debit_eq, small, ↓reduceIte]
+        rw [cost delay, Nat.add_assoc]
+    · refine ⟨[], n :: ns, rfl, by simp, ?_, ?_⟩
+      · rintro m ms eq
+        obtain ⟨rfl, rfl⟩ := List.cons.inj eq
+        simpa using Nat.lt_of_not_ge small
+      · intro delay
+        simp [spent, debit_eq, small]
+
+end Prices
+
+variable {X K O : Type*} [DecidableEq K]
+
+/-- The number priced by the policy is the actual number of cold
+evaluations in ordered sharing, including when inputs repeat. -/
+theorem distinct_count (key : X → K) (obs : X → O) (xs : List X) :
+    (batch key obs Table.empty xs).2.length = (xs.map key).toFinset.card := by
+  have nd : (batch key obs Table.empty xs).2.Nodup := by
+    apply List.nodup_iff_count_le_one.mpr
+    intro k
+    rw [batch_count]
+    split <;> omega
+  rw [← List.toFinset_card_of_nodup nd]
+  congr 1
+  ext k
+  rw [List.mem_toFinset, List.mem_toFinset, ← List.count_pos_iff, batch_count]
+  simp [Table.empty]
+  split <;> simp_all
+
+/-- Permission concerns the observation itself. Even an inaccurate price
+cannot license an unsound key. The cost bound uses the supplied rates. -/
+theorem observations (p : Prices) (key : X → K) (obs : X → O)
+    (accepted : Bool) (permit : accepted = true → SoundKey key obs) (xs : List X) :
+    let d := (xs.map key).toFinset.card
+    let route := p.choose xs.length d accepted
+    (if route = .reuse then (batch key obs Table.empty xs).1 else xs.map obs) = xs.map obs ∧
+      p.cost xs.length d route ≤ 2 * p.oracle xs.length d accepted := by
+  dsimp only
+  constructor
+  · split
+    · next paid =>
+        have yes : accepted = true := by
+          unfold Prices.choose at paid
+          split_ifs at paid
+          simp_all
+        exact batch_observations (permit yes) (coherent_empty key obs) xs
+    · rfl
+  · apply p.competitive
+    · simpa using List.toFinset_card_le (l := xs.map key)
+    · intro h
+      cases xs with
+      | nil => simp at h
+      | cons x xs =>
+        exact Finset.card_pos.mpr ⟨key x, List.mem_toFinset.mpr (List.mem_cons_self ..)⟩
+
+end Batch
+
 /-- For recursive programs the demand trace can change on a hit. Count the
 plain call tree and the actual filled ledger, using exclusive body costs
 and charging lookup on every lookup, not just on hits. -/
@@ -221,6 +528,15 @@ example : ¬ (Interval.mk 10 9 [(10, 2)]).retain < (Interval.mk 10 9 [(10, 2)]).
 #print axioms threshold_two_competitive
 #print axioms first_repeat_unbounded
 #print axioms BlackBox.optimal_count
+#print axioms Batch.Prices.competitive
+#print axioms Batch.Prices.one_key
+#print axioms Batch.Prices.gain_cuts
+#print axioms Batch.Prices.balance
+#print axioms Batch.Prices.repeated
+#print axioms Batch.Prices.paused_cost
+#print axioms Batch.Prices.distinct_penalty
+#print axioms Batch.distinct_count
+#print axioms Batch.observations
 #print axioms recursive_comparison
 #print axioms sound_class_reentered
 end Mettapedia.GSLT.Memo.ReuseEconomics

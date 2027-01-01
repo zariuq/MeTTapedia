@@ -177,6 +177,77 @@ theorem step_iff (j : S.Judgment) (k : Job S α) (is : List L.Site) (a : α) :
   · rintro ⟨r,rest,rfl,later⟩
     exact .cons (fires_iff.mpr ⟨⟨⟨⟨j,r⟩,rfl⟩,k⟩,rfl,rfl⟩) later
 
+/-! ## Suspending a search between direct firings -/
+
+theorem steps_append (first rest : List L.Site) (x z : Job S α) :
+    Run L x (first ++ rest) z ↔ ∃ y, Run L x first y ∧ Run L y rest z := by
+  induction first generalizing x with
+  | nil =>
+    constructor
+    · exact fun path => ⟨_, .nil _, path⟩
+    · rintro ⟨_, head, tail⟩
+      cases head
+      exact tail
+  | cons a first ih =>
+    constructor
+    · intro path
+      cases path with
+      | cons step after =>
+        obtain ⟨y, pre, post⟩ := (ih _).mp after
+        exact ⟨y, .cons step pre, post⟩
+    · rintro ⟨y, pre, post⟩
+      cases pre with
+      | cons step before => exact .cons step ((ih _).mpr ⟨y, before, post⟩)
+
+/-- The successful observations at cost at most n, for an observer
+counting individual firings. No enumeration order is assumed. -/
+def Reached (n : ℕ) (x : Job S α) (a : α) : Prop :=
+  ∃ trace, Run L x trace (.answer a) ∧ trace.length ≤ n
+
+/-- A residual keeps its entire job, including the caller's tail.
+Finished jobs are already accounted for in Reached. -/
+def Residual (n : ℕ) (x : Job S α) (j : S.Judgment) (k : Job S α) : Prop :=
+  ∃ trace, Run L x trace (.goal j k) ∧ trace.length = n
+
+/-- Partition the budget without restarting any unfinished branch. -/
+theorem resumed (n m : ℕ) (x : Job S α) (a : α) :
+    Reached L (n + m) x a ↔ Reached L n x a ∨
+      ∃ j k, Residual L n x j k ∧ Reached L m (.goal j k) a := by
+  constructor
+  · rintro ⟨trace, path, bound⟩
+    by_cases short : trace.length ≤ n
+    · exact .inl ⟨trace, path, short⟩
+    rw [← List.take_append_drop n trace] at path
+    obtain ⟨state, pre, post⟩ := (steps_append L _ _ _ _).mp path
+    cases state with
+    | answer b =>
+      have empty := (explain L post).2
+      have := congrArg List.length empty
+      simp only [List.length_drop, List.length_nil] at this
+      omega
+    | goal j k =>
+      refine .inr ⟨j, k, ⟨_, pre, ?_⟩, ⟨_, post, ?_⟩⟩
+      · rw [List.length_take, Nat.min_eq_left (by omega)]
+      · rw [List.length_drop]
+        omega
+  · rintro (⟨trace, path, bound⟩ | ⟨j,k,⟨xs,pre,cost⟩,⟨ys,post,bound⟩⟩)
+    · exact ⟨trace, path, by omega⟩
+    · exact ⟨_, (steps_append L xs ys x _).mpr ⟨_,pre,post⟩,
+        by rw [List.length_append, cost]; omega⟩
+
+/-- No outstanding goal at this cost means that additional credit
+cannot reveal another answer. All branches at this cut matter. -/
+theorem exhausted (n : ℕ) (x : Job S α) (a : α)
+    (closed : ∀ j k, ¬ Residual L n x j k) :
+    (∃ sites, Run L x sites (.answer a)) ↔ Reached L n x a := by
+  constructor
+  · rintro ⟨sites, path⟩
+    have later : Reached L (n + sites.length) x a := ⟨_, path, by omega⟩
+    rcases (resumed L _ _ _ _).mp later with done | ⟨j,k,more,_⟩
+    · exact done
+    · exact (closed j k more).elim
+  · exact fun ⟨_, path, _⟩ => ⟨_, path⟩
+
 namespace Answers
 
 open Hosting.Premises.CallReturn

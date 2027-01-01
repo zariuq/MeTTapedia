@@ -16,7 +16,7 @@ def parse(text):
     return syntax.frozen(syntax.read_sexpr(text))
 
 
-CETTA = Path(os.environ.get("CETTA", WORKSPACE / "hyperon/cetta-megalodon-source-20261104/cetta"))
+CETTA = Path(os.environ.get("CETTA", WORKSPACE / "hyperon/lean-arena/cetta"))
 
 
 def source_forms(path):

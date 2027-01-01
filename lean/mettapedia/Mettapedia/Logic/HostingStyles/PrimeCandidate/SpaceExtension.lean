@@ -70,7 +70,7 @@ def variableConstructor : GrammarRule :=
   plainConstructor "prime-variable" "Atom" [.simple "index" (.base "Atom")]
 
 /-- **The probe with the run constructor and a space that is a term.** -/
-def probeWithSpace : LanguageDef :=
+def probeWithSpace : LanguageDef.Source :=
   { probeWithRun with
     name := "metta-prime-spec-probe-with-space"
     terms := probeWithRun.terms ++
@@ -128,10 +128,10 @@ theorem probeWithSpace_rewrites_checked :
       MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
       MeTTaZero.evaluationRequestPattern, MeTTaZero.evaluationAnswerPattern,
       MeTTaZero.metavariable,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]

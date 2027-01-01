@@ -33,7 +33,7 @@ def collectorRules : List RewriteRule :=
   (PlainBnfCollectorSourceAdmission.family PlainBnfCollectorSourceAdmission.discoverySource).flatMap
     (fun row => (PlainBnfTrieSourceExecution.trieRule? row.1).toList)
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredIndexedCollector", types := [], terms := [], equations := [],
     rewrites := collectorRules ++ PlainBnfTrieSourceExecution.language.rewrites }
 
@@ -155,7 +155,7 @@ def premiseClosed (names : List String) : Premise → Bool
   | _ => true
 
 private theorem premise_congr (names : List String) (env : RelationEnv)
-    (left right : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
+    (left right : LanguageDef.Source) (executeLeft executeRight : Pattern → List Pattern)
     (recursive : ∀ source, headedBy names source = true → executeLeft source = executeRight source)
     (premise : Premise) (closed : premiseClosed names premise = true) (bindings : Bindings) :
     premiseStepUsing (engineBasePremises env) left executeLeft bindings premise =
@@ -183,7 +183,7 @@ private theorem premise_congr (names : List String) (env : RelationEnv)
     exact bodySame (by simpa only [premiseClosed] using closed) inner
 
 private theorem premises_congr (names : List String) (env : RelationEnv)
-    (left right : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
+    (left right : LanguageDef.Source) (executeLeft executeRight : Pattern → List Pattern)
     (recursive : ∀ source, headedBy names source = true → executeLeft source = executeRight source)
     (premises : List Premise) (closed : ∀ premise ∈ premises, premiseClosed names premise = true)
     (bindings : Bindings) :
@@ -200,7 +200,7 @@ private theorem premises_congr (names : List String) (env : RelationEnv)
     exact ih (fun p member => closed p (List.mem_cons_of_mem _ member)) next
 
 theorem applyRule_congr (names : List String) (env : RelationEnv)
-    (left right : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
+    (left right : LanguageDef.Source) (executeLeft executeRight : Pattern → List Pattern)
     (recursive : ∀ source, headedBy names source = true → executeLeft source = executeRight source)
     (rule : RewriteRule) (closed : ∀ premise ∈ rule.premises, premiseClosed names premise = true)
     (source : Pattern) :
@@ -214,7 +214,7 @@ theorem applyRule_congr (names : List String) (env : RelationEnv)
 /-- Ordered-list conservative extension for this existing contextual
 evaluator. Closure and exclusion are discharged from the actual rows below. -/
 theorem closed_extension (names : List String) (env : RelationEnv)
-    (small large : LanguageDef) (before after : List RewriteRule)
+    (small large : LanguageDef.Source) (before after : List RewriteRule)
     (partition : large.rewrites = before ++ small.rewrites ++ after)
     (closed : ∀ rule ∈ small.rewrites, ∀ premise ∈ rule.premises,
       premiseClosed names premise = true)

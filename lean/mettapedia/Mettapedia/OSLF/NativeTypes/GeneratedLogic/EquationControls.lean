@@ -44,7 +44,7 @@ def termsWithLaws : List GrammarRule :=
 def quoteDrop : Equation :=
   { name := "QuoteDrop", typeContext := [], premises := [], left := quote (drop (.fvar "N")), right := .fvar "N" }
 
-def rhoWithLaws : LanguageDef :=
+def rhoWithLaws : LanguageDef.Source :=
   { name := "RhoWithLaws", types := ["Name", "Proc"], terms := termsWithLaws, equations := [quoteDrop],
     rewrites := [rhoComm] }
 
@@ -88,7 +88,7 @@ theorem leaky_silent : proves rhoCertificate rhoWithLaws neverErrs rhoLeaky = fa
 def quoteDropFresh : Equation :=
   { quoteDrop with name := "QuoteDropFresh", premises := [.freshness { varName := "x", term := .fvar "N" }] }
 
-def rhoConditional : LanguageDef := { rhoWithLaws with name := "RhoConditional", equations := [quoteDropFresh] }
+def rhoConditional : LanguageDef.Source := { rhoWithLaws with name := "RhoConditional", equations := [quoteDropFresh] }
 
 abbrev RhoConditional : NativeStructure Pattern := referenceStructure RelationEnv.empty rhoConditional
 

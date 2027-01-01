@@ -133,7 +133,7 @@ action as guards.
 - **Equations**: restriction of inaction, exchange of restrictions, scope extrusion and the empty sum, besides the
   laws of the parallel bag and of the multiset of summands
 - **Reductions**: React, Tau, ParCong and ResCong -/
-def ccsCalc : LanguageDef := {
+def ccsCalc : LanguageDef.Source := {
   name := "CCS",
   types := ["Proc", "Name", "Guard"],
   terms := [
@@ -183,29 +183,29 @@ theorem ccsCalc_rewrites :
 
 /-! ## Admission -/
 
-theorem ccsReactRewrite_validates : LanguageDef.validateRewrite ccsCalc ccsReactRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem ccsReactRewrite_validates : LanguageDef.Source.validateRewrite ccsCalc ccsReactRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [ccsReactRewrite, ccsCalc]
 
-theorem ccsTauRewrite_validates : LanguageDef.validateRewrite ccsCalc ccsTauRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem ccsTauRewrite_validates : LanguageDef.Source.validateRewrite ccsCalc ccsTauRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [ccsTauRewrite, ccsCalc]
 
-theorem ccsParCongRewrite_validates : LanguageDef.validateRewrite ccsCalc ccsParCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem ccsParCongRewrite_validates : LanguageDef.Source.validateRewrite ccsCalc ccsParCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
       | rule_patterns [ccsParCongRewrite, ccsCalc]
 
-theorem ccsResCongRewrite_validates : LanguageDef.validateRewrite ccsCalc ccsResCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem ccsResCongRewrite_validates : LanguageDef.Source.validateRewrite ccsCalc ccsResCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
@@ -213,7 +213,7 @@ theorem ccsResCongRewrite_validates : LanguageDef.validateRewrite ccsCalc ccsRes
 
 /-- The definition passes the declaration gate. -/
 theorem ccsCalc_validate_eq_nil : ccsCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -224,7 +224,7 @@ theorem ccsCalc_validate_eq_nil : ccsCalc.validate = [] := by
   · intro equation membership
     simp only [ccsCalc, List.mem_cons, List.not_mem_nil, or_false] at membership
     rcases membership with rfl | rfl | rfl | rfl <;>
-      apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+      apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
         first
           | rfl
           | decide
@@ -242,7 +242,7 @@ theorem ccsCalc_validate_eq_nil : ccsCalc.validate = [] := by
 reduction hypotheses, and each law has the same variables on both sides. -/
 theorem ccsCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     ccsCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     rw [ccsCalc_rewrites] at membership
     simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
@@ -273,7 +273,7 @@ theorem ccsCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 
 /-- The definition passes the ordered binding-flow gate with no external relation mode. -/
 theorem ccsCalc_executionAdmissionErrors_eq_nil : ccsCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes ccsCalc ccsCalc_validate_eq_nil
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes ccsCalc ccsCalc_validate_eq_nil
     (ccsCalc_executionFlowErrors_eq_nil [])
 
 /-- The engine with no external relations. -/

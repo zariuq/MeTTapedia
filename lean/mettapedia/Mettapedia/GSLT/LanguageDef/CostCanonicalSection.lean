@@ -13,6 +13,7 @@ public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 public import Mettapedia.OSLF.MeTTaIL.PatternCode
 public import Std.Data.String.ToNat
+import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-!
 # Canonical sections for generated Cost presentations
@@ -556,7 +557,7 @@ theorem mem_costStaticEquations_iff_exists_source
 
 /-- The authored reflective declaration selected by one generated static
 fiber.  This is the same structural image already present in the generated
-`LanguageDef`; it introduces no second reflective theory. -/
+`LanguageDef.Source`; it introduces no second reflective theory. -/
 def costStaticReflectivePresentationDecl (source : CIGSLT)
     (color : CostStaticColor)
     (declaration : ReflectivePresentationDecl) : ReflectivePresentationDecl :=
@@ -782,9 +783,8 @@ mutual
         simpa using mappedMerge
   termination_by 3 * matchPatternMeasure pattern + 2
   decreasing_by
-    all_goals
-      (subst_vars
-       simp [matchPatternMeasure] <;> omega)
+    all_goals subst_vars; simp [matchPatternMeasure]
+    all_goals omega
 
   /-- Pairwise argument matching is preserved by the static Cost embedding. -/
   theorem matchArgsRel_mapCostStatic (source : CIGSLT)
@@ -808,9 +808,8 @@ mutual
         simpa using mappedMerge
   termination_by 3 * matchPatternListMeasure patterns + 1
   decreasing_by
-    all_goals
-      (subst_vars
-       simp [matchPatternListMeasure] <;> omega)
+    all_goals subst_vars; simp [matchPatternListMeasure]
+    omega
 
   /-- Collection matching is preserved without changing its nondeterministic
   choice of an occurrence. -/
@@ -844,9 +843,8 @@ mutual
           (by simpa using mappedMerge)
   termination_by 3 * matchPatternListMeasure patterns
   decreasing_by
-    all_goals
-      (subst_vars
-       simp [matchPatternListMeasure] <;> omega)
+    all_goals subst_vars; simp [matchPatternListMeasure]
+    omega
 end
 
 /-! ## Match coverage of schema metavariables -/
@@ -927,9 +925,8 @@ mutual
               mergeEquality found⟩
   termination_by 3 * matchPatternMeasure pattern + 2
   decreasing_by
-    all_goals
-      (subst_vars
-       simp [matchPatternMeasure] <;> omega)
+    all_goals subst_vars; simp [matchPatternMeasure]
+    all_goals omega
 
   /-- Argument matching covers the flattened free-variable occurrences in
   every pattern argument. -/
@@ -956,9 +953,8 @@ mutual
               mergeEquality found⟩
   termination_by 3 * matchPatternListMeasure patterns + 1
   decreasing_by
-    all_goals
-      (subst_vars
-       simp [matchPatternListMeasure] <;> omega)
+    all_goals subst_vars; simp [matchPatternListMeasure]
+    omega
 
   /-- Bag matching covers both its explicitly matched elements and its open
   tail.  The tail constructor records the unmatched occurrence multiset as
@@ -997,9 +993,8 @@ mutual
               mergeEquality found⟩
   termination_by 3 * matchPatternListMeasure patterns
   decreasing_by
-    all_goals
-      (subst_vars
-       simp [matchPatternListMeasure] <;> omega)
+    all_goals subst_vars; simp [matchPatternListMeasure]
+    omega
 end
 
 /-! ## Instantiation naturality of the stable schema fragment -/
@@ -1271,12 +1266,12 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
               BindingsCoverPattern initialBindings equation.right := by
             intro name rightMembership
             apply leftCovered name
-            simpa [LanguageDef.patternFvarNames_nil] using
+            simpa [LanguageDef.Source.patternFvarNames_nil] using
               rightFvar_mem_left_of_validatedEquation_noPremises
                 source.theory.presentation.presentation.language
                 source.theory.presentation.presentation.valid equation
                 equationMembership retypable.premiseFree name
-                (by simpa [LanguageDef.patternFvarNames_nil] using
+                (by simpa [LanguageDef.Source.patternFvarNames_nil] using
                   rightMembership)
           apply EquationSemantics.EquationInstanceAt.forward
               (equation := costStaticEquationDecl source color equation)
@@ -1330,7 +1325,7 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
               BindingsCoverPattern initialBindings equation.left := by
             intro name leftMembership
             apply rightCovered name
-            exact LanguageDef.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
+            exact LanguageDef.Source.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
               source.theory.presentation.presentation.language
               source.theory.executionProfile.relationModes
               source.sourceExecutionFlowErrors_eq_nil equation
@@ -1460,7 +1455,7 @@ private theorem mapPattern_parallelSplice_costStatic
       Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.parallelSplice
         (costStaticReflectivePresentationDecl source color declaration)
         (mapPattern (color.symbols source) pattern) := by
-  cases pattern <;> try simp [
+  cases pattern <;> simp [
     Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.parallelSplice, mapPattern]
   case collection collectionType elements rest =>
     cases rest with
@@ -2184,7 +2179,7 @@ mutual
 whenever the target context provides the same type at every renamed lookup.
 Constructor declarations and binder contexts are untouched. -/
   theorem WellSorted.HasType.retagCostRegionFreeVariables
-      {language : LanguageDef}
+      {language : LanguageDef.Source}
       {sourceFree targetFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : WellSorted.HasType language sourceFree bound pattern type)
@@ -2217,7 +2212,7 @@ Constructor declarations and binder contexts are untouched. -/
 
   /-- Ordered constructor-argument companion to free-name retagging. -/
   theorem WellSorted.ArgumentsHaveTypes.retagCostRegionFreeVariables
-      {language : LanguageDef}
+      {language : LanguageDef.Source}
       {sourceFree targetFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -2239,7 +2234,7 @@ Constructor declarations and binder contexts are untouched. -/
 
   /-- Collection-element companion to free-name retagging. -/
   theorem WellSorted.ElementsHaveType.retagCostRegionFreeVariables
-      {language : LanguageDef}
+      {language : LanguageDef.Source}
       {sourceFree targetFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
@@ -2263,7 +2258,7 @@ mutual
   free-name retagging used to isolate one Cost normalization stratum.  In
   particular, a bare collection keeps the authored constructor that typed it. -/
   theorem WellSorted.HasTypeWithConstructors.retagCostRegionFreeVariables
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {sourceFree targetFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : WellSorted.HasTypeWithConstructors language allowed sourceFree
@@ -2298,7 +2293,7 @@ mutual
 
   /-- Ordered constructor-argument companion to typed free-name retagging. -/
   theorem WellSorted.ArgumentsHaveTypesWithConstructors.retagCostRegionFreeVariables
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {sourceFree targetFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -2320,7 +2315,7 @@ mutual
 
   /-- Collection-element companion to typed free-name retagging. -/
   theorem WellSorted.ElementsHaveTypeWithConstructors.retagCostRegionFreeVariables
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {sourceFree targetFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
@@ -2636,7 +2631,7 @@ theorem retagCostRegionSupport_source
 across a term, its argument spines, and its collection spines while free
 variable names are retagged. -/
 private theorem retagCostRegionFreeVariablesSupportAux
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {profile : ReflectionProfile}
     {sourceFree targetFree : WellSorted.FreeTypeContext}
     {support : ContextSupport.Support}
@@ -2725,7 +2720,7 @@ private theorem retagCostRegionFreeVariablesSupportAux
 typed source term.  Binder availability and quotation resets are unchanged;
 only the support-map key is transported. -/
 theorem WellSorted.HasType.ReflectiveSupportSafeAt.retagCostRegionFreeVariables
-      {language : LanguageDef}
+      {language : LanguageDef.Source}
       {profile : ReflectionProfile}
       {sourceFree targetFree : WellSorted.FreeTypeContext}
       {support : ContextSupport.Support}
@@ -2743,7 +2738,7 @@ theorem WellSorted.HasType.ReflectiveSupportSafeAt.retagCostRegionFreeVariables
 /-- A typed open source term remains in the same sort and binder fiber after
 the hygienic source-name retagging used by a Cost normalization stratum. -/
 def WellSorted.OpenTerm.retagCostRegionFreeVariables
-    {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
   (term : WellSorted.OpenTerm language sourceFree bound sort) :
     WellSorted.OpenTerm language (retagCostRegionFreeContext sourceFree)
@@ -2760,7 +2755,7 @@ def WellSorted.OpenTerm.retagCostRegionFreeVariables
 
 @[simp]
 theorem WellSorted.OpenTerm.retagCostRegionFreeVariables_pattern
-    {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : WellSorted.OpenTerm language sourceFree bound sort) :
     term.retagCostRegionFreeVariables.1 =
@@ -2770,7 +2765,7 @@ theorem WellSorted.OpenTerm.retagCostRegionFreeVariables_pattern
 /-- The typed open-term retagging transports an existing reflective support
 certificate to the retagged namespace. -/
 theorem WellSorted.OpenTerm.retagCostRegionFreeVariables_reflectiveSupportSafeAt
-    {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
     {profile : ReflectionProfile}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : WellSorted.OpenTerm language sourceFree bound sort)
@@ -2789,7 +2784,7 @@ theorem WellSorted.OpenTerm.retagCostRegionFreeVariables_reflectiveSupportSafeAt
 /-- Hygienic free-name retagging preserves both ordinary typing and every
 quotation boundary selected by the admitted reflection profile. -/
 def ReflectiveWellSorted.OpenTerm.retagCostRegionFreeVariables
-    {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
     {profile : ReflectionProfile}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : ReflectiveWellSorted.OpenTerm profile language sourceFree bound
@@ -2807,7 +2802,7 @@ def ReflectiveWellSorted.OpenTerm.retagCostRegionFreeVariables
 
 @[simp]
 theorem ReflectiveWellSorted.OpenTerm.retagCostRegionFreeVariables_pattern
-    {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
     {profile : ReflectionProfile}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : ReflectiveWellSorted.OpenTerm profile language sourceFree bound
@@ -2995,7 +2990,7 @@ mutual
   successful restoration returns a term in the original free-variable fiber
   with exactly the same authored type. -/
   theorem WellSorted.HasType.restoreCostRegionFreeVariables
-      {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {pattern sourcePattern : Pattern}
       {type : TypeExpr}
       (typed : WellSorted.HasType language
@@ -3132,7 +3127,7 @@ mutual
   /-- Ordered constructor arguments inherit typing through a successful
   hygienic restoration. -/
   theorem WellSorted.ArgumentsHaveTypes.restoreCostRegionFreeVariables
-      {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {arguments sourceArguments : List Pattern}
       {parameters : List TermParam}
       (typed : WellSorted.ArgumentsHaveTypes language
@@ -3172,7 +3167,7 @@ mutual
   /-- Collection elements inherit their common authored type through a
   successful hygienic restoration. -/
   theorem WellSorted.ElementsHaveType.restoreCostRegionFreeVariables
-      {language : LanguageDef} {sourceFree : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {sourceFree : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {elements sourceElements : List Pattern}
       {elementType : TypeExpr}
       (typed : WellSorted.ElementsHaveType language
@@ -5410,7 +5405,7 @@ theorem normalizeCostStaticStratum_retagged
 /-- One source normalization stratum transports both its declaration-aware
 typing derivation and its reflective binder-support certificate into the
 selected Cost static fiber.  This is the typed boundary of the region
-algorithm: normalization remains the sole source `LanguageDef` section, and
+algorithm: normalization remains the sole source `LanguageDef.Source` section, and
 the Cost mapper merely relabels the certified result. -/
 theorem normalizeCostStaticStratum_typedReflectiveSupport
     (source : CIGSLT) (color : CostStaticColor)

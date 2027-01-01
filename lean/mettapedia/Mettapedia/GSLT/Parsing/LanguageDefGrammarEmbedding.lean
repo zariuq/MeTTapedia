@@ -20,13 +20,13 @@ namespace Mettapedia.GSLT.Parsing.LanguageDefGrammarEmbedding
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.GrammarDerives
 
-structure Embedding (source target : LanguageDef) where
+structure Embedding (source target : LanguageDef.Source) where
   index : Fin source.terms.length ↪ Fin target.terms.length
   row : ∀ i, target.terms.get (index i) = source.terms.get i
 
 namespace Embedding
 
-variable {source target : LanguageDef} (embedding : Embedding source target)
+variable {source target : LanguageDef.Source} (embedding : Embedding source target)
 include embedding
 
 theorem mem {rule : GrammarRule} (member : rule ∈ source.terms) : rule ∈ target.terms := by

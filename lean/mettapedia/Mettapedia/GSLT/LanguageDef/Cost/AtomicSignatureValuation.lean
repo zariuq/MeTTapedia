@@ -46,7 +46,7 @@ def Base (other : String → Type) (name : String) : Type :=
 
 /-- Install meanings for the actual apparatus rows, without replacing the
 independent interpretations of any remaining authored constructor. -/
-def constructors {language : LanguageDef} {other : String → Type}
+def constructors {language : LanguageDef.Source} {other : String → Type}
     (remaining : Constructors language (Base other)) : Constructors language (Base other) where
   ordinary := by
     intro rule member ordinary arity scopes args
@@ -93,12 +93,12 @@ abbrev keySort : TypeExpr := .base costKeySortName
 abbrev signatureSort : TypeExpr := .base costSignatureSortName
 
 /-- Actual closed and open key terms share the declaration-derived carrier. -/
-def leaf {language : LanguageDef} (member : costKeyLeafConstructor ∈ language.terms)
+def leaf {language : LanguageDef.Source} (member : costKeyLeafConstructor ∈ language.terms)
     {Γ : List TypeExpr} : Term (signatureOf language) Γ keySort :=
   .op (.constructor costKeyLeafConstructor member
     (CostApparatusConstructor.grammarRule_notBare "" .keyLeaf) .nil) .nil
 
-def branch {language : LanguageDef} (member : costKeyBranchConstructor ∈ language.terms)
+def branch {language : LanguageDef.Source} (member : costKeyBranchConstructor ∈ language.terms)
     {Γ : List TypeExpr} (left right : Term (signatureOf language) Γ keySort) :
     Term (signatureOf language) Γ keySort :=
   .op (.constructor costKeyBranchConstructor member
@@ -106,12 +106,12 @@ def branch {language : LanguageDef} (member : costKeyBranchConstructor ∈ langu
     (.cons (.simple _ _) (.cons (.simple _ _) .nil)))
     (.cons left (.cons right .nil))
 
-def unit {language : LanguageDef} (member : costSignatureUnitConstructor ∈ language.terms)
+def unit {language : LanguageDef.Source} (member : costSignatureUnitConstructor ∈ language.terms)
     {Γ : List TypeExpr} : Term (signatureOf language) Γ signatureSort :=
   .op (.constructor costSignatureUnitConstructor member
     (CostApparatusConstructor.grammarRule_notBare "" .signatureUnit) .nil) .nil
 
-def product {language : LanguageDef} (member : costSignatureProductConstructor ∈ language.terms)
+def product {language : LanguageDef.Source} (member : costSignatureProductConstructor ∈ language.terms)
     {Γ : List TypeExpr} (left right : Term (signatureOf language) Γ signatureSort) :
     Term (signatureOf language) Γ signatureSort :=
   .op (.constructor costSignatureProductConstructor member
@@ -119,36 +119,36 @@ def product {language : LanguageDef} (member : costSignatureProductConstructor �
     (.cons (.simple _ _) (.cons (.simple _ _) .nil)))
     (.cons left (.cons right .nil))
 
-def commit {language : LanguageDef} (member : costSignatureCommitConstructor ∈ language.terms)
+def commit {language : LanguageDef.Source} (member : costSignatureCommitConstructor ∈ language.terms)
     {Γ : List TypeExpr} (key : Term (signatureOf language) Γ keySort) :
     Term (signatureOf language) Γ signatureSort :=
   .op (.constructor costSignatureCommitConstructor member
     (CostApparatusConstructor.grammarRule_notBare "" .signatureCommit)
     (.cons (.simple _ _) .nil)) (.cons key .nil)
 
-theorem erase_leaf {language : LanguageDef} (member : costKeyLeafConstructor ∈ language.terms)
+theorem erase_leaf {language : LanguageDef.Source} (member : costKeyLeafConstructor ∈ language.terms)
     {Γ : List TypeExpr} : erase (leaf (Γ := Γ) member) = encodeKey (.of PUnit.unit) := rfl
 
-theorem erase_commit {language : LanguageDef}
+theorem erase_commit {language : LanguageDef.Source}
     (member : costSignatureCommitConstructor ∈ language.terms) {Γ : List TypeExpr}
     (key : Term (signatureOf language) Γ keySort) :
     erase (commit member key) = .apply costSignatureCommitConstructorName [erase key] := rfl
 
-theorem read_leaf {language : LanguageDef} {other : String → Type}
+theorem read_leaf {language : LanguageDef.Source} {other : String → Type}
     (remaining : Constructors language (Base other))
     (member : costKeyLeafConstructor ∈ language.terms) {Γ : List TypeExpr}
     (assignment : (type : TypeExpr) → Var Γ type → Value (Base other) type) :
     read (constructors remaining) (interpret (constructors remaining) (leaf member)) assignment =
       (FreeMagma.of PUnit.unit : KeyTree) := rfl
 
-theorem read_unit {language : LanguageDef} {other : String → Type}
+theorem read_unit {language : LanguageDef.Source} {other : String → Type}
     (remaining : Constructors language (Base other))
     (member : costSignatureUnitConstructor ∈ language.terms) {Γ : List TypeExpr}
     (assignment : (type : TypeExpr) → Var Γ type → Value (Base other) type) :
     read (constructors remaining) (interpret (constructors remaining) (unit member)) assignment =
       (1 : AtomicSignatureInterpretation.Account) := rfl
 
-theorem read_commit_variable {language : LanguageDef} {other : String → Type}
+theorem read_commit_variable {language : LanguageDef.Source} {other : String → Type}
     (remaining : Constructors language (Base other))
     (member : costSignatureCommitConstructor ∈ language.terms)
     (key : KeyTree) :
@@ -157,7 +157,7 @@ theorem read_commit_variable {language : LanguageDef} {other : String → Type}
         ((key, PUnit.unit) : Context language (Base other) [keySort]) =
       FreeMonoid.of key := rfl
 
-theorem read_signature_variable {language : LanguageDef} {other : String → Type}
+theorem read_signature_variable {language : LanguageDef.Source} {other : String → Type}
     (remaining : Constructors language (Base other))
     (word : AtomicSignatureInterpretation.Account) :
     readContext (constructors remaining)
@@ -166,19 +166,19 @@ theorem read_signature_variable {language : LanguageDef} {other : String → Typ
         ((word, PUnit.unit) : Context language (Base other) [signatureSort]) = word := rfl
 
 /-- The bound key remains an input to the complete signature-valued function. -/
-def commitFunction {language : LanguageDef}
+def commitFunction {language : LanguageDef.Source}
     (member : costSignatureCommitConstructor ∈ language.terms) :
     Term (signatureOf language) [] (.arrow keySort signatureSort) :=
   .op (.lambda keySort signatureSort) (.cons (commit member (.var .zero)) .nil)
 
-theorem read_commitFunction {language : LanguageDef} {other : String → Type}
+theorem read_commitFunction {language : LanguageDef.Source} {other : String → Type}
     (remaining : Constructors language (Base other))
     (member : costSignatureCommitConstructor ∈ language.terms) (key : KeyTree) :
     readContext (constructors remaining)
         (interpret (constructors remaining) (commitFunction member)) PUnit.unit key =
       FreeMonoid.of key := rfl
 
-theorem commitFunction_not_constant {language : LanguageDef} {other : String → Type}
+theorem commitFunction_not_constant {language : LanguageDef.Source} {other : String → Type}
     (remaining : Constructors language (Base other))
     (member : costSignatureCommitConstructor ∈ language.terms) :
     ¬ ∃ word, ∀ key,

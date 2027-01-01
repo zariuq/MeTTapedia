@@ -67,7 +67,7 @@ theorem vector_occurrence_depth {schema : Pattern} (shape : VectorFirstOrder sch
             exact ih (children child (List.mem_of_getElem? selected)) remaining
           next outside => split at found <;> cases found
 
-theorem inspect_address_projection (language : LanguageDef) (context : List (String × TypeExpr))
+theorem inspect_address_projection (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (site : RulePatternSite) (bound : List TypeExpr) (expected : TypeExpr) (schema : Pattern)
     (rows : List Occurrence) (read : inspect language context site bound expected schema = some rows) :
     rows.map Occurrence.toAddress = addresses site [] schema := by
@@ -80,7 +80,7 @@ theorem inspect_address_projection (language : LanguageDef) (context : List (Str
     rfl)
   simpa only [List.map_id] using projected
 
-theorem inspect_origin (language : LanguageDef) (context : List (String × TypeExpr))
+theorem inspect_origin (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (site : RulePatternSite) (bound : List TypeExpr) (expected : TypeExpr) (schema : Pattern)
     (rows : List Occurrence) (read : inspect language context site bound expected schema = some rows)
     (row : Occurrence) (member : row ∈ rows) :

@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 /-!
 # Structural category of interactive language presentations
 
-An interactive presentation selects, from one exact validated `LanguageDef`,
+An interactive presentation selects, from one exact validated `LanguageDef.Source`,
 an interacting carrier sort, a contact constructor on that sort, and an
 authored rewrite whose source is headed by that constructor.  Nothing is
 copied into a second presentation record: every selected item carries its
@@ -123,7 +123,7 @@ def InteractionHeaded
 
 /-- An exact validated operational theory with a selected contact site.
 The selected sort, constructor, and rewrite are subobjects of the sole
-`LanguageDef`; the representation witness only exposes their existing shape.
+`LanguageDef.Source`; the representation witness only exposes their existing shape.
 The selected rewrite may be conditional. `BaseInteraction` specifies the
 additional requirement for an interactive theory. -/
 structure InteractivePresentation where

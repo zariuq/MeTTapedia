@@ -62,7 +62,7 @@ def grammar : List GrammarRule :=
         .nonTerminal "proof"] }
   ]
 
-def common (name : String) (rewrites : List RewriteRule) : LanguageDef :=
+def common (name : String) (rewrites : List RewriteRule) : LanguageDef.Source :=
   { name := name
     types := ["Ty", "Tm"]
     terms := grammar
@@ -88,13 +88,13 @@ def indiscriminateIota : RewriteRule :=
         .fvar "proof"]
     right := .fvar "base" }
 
-def withoutJ : LanguageDef := common "IdentityWithoutJ" []
-def withJ : LanguageDef := common "IdentityWithJ" [properIota]
-def malformedJ : LanguageDef :=
+def withoutJ : LanguageDef.Source := common "IdentityWithoutJ" []
+def withJ : LanguageDef.Source := common "IdentityWithJ" [properIota]
+def malformedJ : LanguageDef.Source :=
   common "IdentityWithIndiscriminateJ" [indiscriminateIota]
 
 /-- The constructor-category input shared by all three presentations. -/
-def constructorReadout (language : LanguageDef) :
+def constructorReadout (language : LanguageDef.Source) :
     List TypeDecl × List GrammarRule :=
   (language.types, language.terms)
 

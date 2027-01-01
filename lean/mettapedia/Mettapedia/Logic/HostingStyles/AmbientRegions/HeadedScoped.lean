@@ -122,7 +122,7 @@ theorem scoped_run_needs_silent :
 
 /-- **The scoped presentation with headed root steps**: the scoped
 presentation, with the eight root steps in place of the ambient root step. -/
-def headedScoped : LanguageDef :=
+def headedScoped : LanguageDef.Source :=
   { name := "metta-prime-ambient-space-scoped-run-headed-roots"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms :=
@@ -203,10 +203,10 @@ theorem headedScoped_rewrites_checked :
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, headedRootRule,
       runRewrite, runAppFunctionRule, runAppArgumentRule, runPiDomainRule, runPiBodyRule,
       runLamDomainRule, runLamBodyRule, runSubjectRule, runPattern,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -985,7 +985,7 @@ function that answers by stored rules; at every ambient space the steps of a
 run are those by the rules of either space; and no space and no name has a
 transition, at every stage and under every evaluator. -/
 theorem headedScoped_weak_scoped_static :
-    (∀ (ambientSpace : Pattern) (lang : LanguageDef) (bindings : Bindings) (subject : Pattern),
+    (∀ (ambientSpace : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern),
         regionEvaluator anySubject ambientSpace lang bindings
             (.relationQuery "AmbientStep" [subject, .fvar "answer"]) =
           (admittedAnswers anySubject ambientSpace (applyBindings bindings subject)).map

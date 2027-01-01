@@ -29,8 +29,8 @@ namespace ErlangCompilation
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def baseLanguage? : Option LanguageDef := ErlangSequentialAuthoring.Machine.language.toOption
-def baseLanguage : LanguageDef := module_language_view% baseLanguage?
+def baseLanguage? : Option LanguageDef.Source := ErlangSequentialAuthoring.Machine.language.toOption
+def baseLanguage : LanguageDef.Source := module_language_view% baseLanguage?
 theorem baseLanguage_exact : baseLanguage? = some baseLanguage := by decide +kernel
 
 #guard baseLanguage.validate.isEmpty

@@ -175,7 +175,7 @@ def probeRule : RewriteRule :=
 def coldEquation : Equation :=
   { name := "ColdAlias", typeContext := [], premises := [], left := cold, right := warm }
 
-def probeLanguage : LanguageDef :=
+def probeLanguage : LanguageDef.Source :=
   { name := "Example", types := ["Key", "Answer"], equations := [], rewrites := [probeRule]
     terms := [
       { label := "Cold", category := "Key", params := [], syntaxPattern := [.terminal "cold"] },
@@ -184,7 +184,7 @@ def probeLanguage : LanguageDef :=
         syntaxPattern := [.terminal "probe", .nonTerminal "value"] },
       { label := "Hit", category := "Answer", params := [], syntaxPattern := [.terminal "hit"] }] }
 
-def withAlias : LanguageDef := { probeLanguage with equations := [coldEquation] }
+def withAlias : LanguageDef.Source := { probeLanguage with equations := [coldEquation] }
 
 def aliasRow : Row := ⟨"Cold", [], warm⟩
 

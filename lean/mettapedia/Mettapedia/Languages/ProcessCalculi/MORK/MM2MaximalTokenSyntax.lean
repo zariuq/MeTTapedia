@@ -12,7 +12,7 @@ enclosing end condition.  Consequently a successful whole-input derivation
 cannot stop a bare token while its next character still belongs to that
 token.
 
-The construction is compiled only through the generic LanguageDef and
+The construction is compiled only through the generic LanguageDef.Source and
 ParserPack compilers.  Its exact CST lowering, UTF-8 boundary, runtime
 agreement, and connection to the MM2 execution GSLT are established in the
 companion modules.
@@ -46,7 +46,7 @@ protected def nonterminal (parameter : String) : SyntaxItem :=
   .nonTerminal parameter
 
 /-- Authored MM2 grammar whose control state enforces maximal bare tokens. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "MM2MaximalTokenSyntaxV1"
   types := [
     "MM2Program", "MM2ProgramAfterOpen", "MM2Atoms",
@@ -286,7 +286,7 @@ theorem parser_pack_source_exact :
         compile_rules_exact
 
 theorem language_valid : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   all_goals decide +kernel
 
 #print axioms compile_rules_exact

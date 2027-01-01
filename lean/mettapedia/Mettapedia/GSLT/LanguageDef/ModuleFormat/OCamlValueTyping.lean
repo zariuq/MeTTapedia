@@ -20,7 +20,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem tag_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem tag_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (typeId constructor : Nat) :
     HasType language free bound (tag typeId constructor) (.base "MlTag") := by
   exact nonbare_constructor_typed terms
@@ -28,7 +28,7 @@ theorem tag_typed (language : LanguageDef) (terms : language.terms = baseLanguag
     _ (by decide +kernel)
     (.cons (digits_typed language terms free bound typeId) (.cons (digits_typed language terms free bound constructor) .nil))
 
-theorem byte_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem byte_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (byte : UInt8) :
     HasType language free bound (byteCode byte) (.base "MlByte") := by
   have limit : byte.toNat < 256 := byte.toNat_lt_size
@@ -37,7 +37,7 @@ theorem byte_typed (language : LanguageDef) (terms : language.terms = baseLangua
     (.cons (nibble_typed language terms free bound (byte.toNat / 16) (by omega))
       (.cons (nibble_typed language terms free bound (byte.toNat % 16) (Nat.mod_lt _ (by decide))) .nil))
 
-theorem literal_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem literal_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (datum : OCaml.Literal) :
     HasType language free bound (literal datum) (.base "MlValue") := by
   cases datum with
@@ -59,7 +59,7 @@ theorem literal_typed (language : LanguageDef) (terms : language.terms = baseLan
       exact nonbare_constructor_typed terms [("bytes", .collection .vec (.base "MlByte"))] _
         (by decide +kernel) (.cons (HasType.collection (collectionType := .vec) (rest := none) elements) .nil)
 
-theorem value_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem value_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (actual : OCaml.Value) :
     HasType language free bound (value actual) (.base "MlValue") := by
   refine OCaml.Value.rec
@@ -103,7 +103,7 @@ theorem value_typed (language : LanguageDef) (terms : language.terms = baseLangu
     · exact nonbare_constructor_typed terms [("head", .base "MlValue"), ("tail", .base "MlEnvironment")] _
         (by decide +kernel) (.cons headTyped (.cons tailTyped.2 .nil))
 
-theorem valueList_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem valueList_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (items : List OCaml.Value) :
     HasType language free bound (valueList items) (.base "MlValues") := by
   induction items with
@@ -113,7 +113,7 @@ theorem valueList_typed (language : LanguageDef) (terms : language.terms = baseL
         (by decide +kernel)
         (.cons (value_typed language terms free bound head) (.cons ih .nil))
 
-theorem environment_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem environment_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (items : List OCaml.Value) :
     HasType language free bound (environment items) (.base "MlEnvironment") := by
   induction items with

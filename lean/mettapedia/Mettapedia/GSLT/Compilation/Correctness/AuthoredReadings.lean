@@ -29,14 +29,14 @@ open ContextualReduction
 
 variable {α : Type}
 
-structure Image (language : α → LanguageDef) where
+structure Image (language : α → LanguageDef.Source) where
   parse : Reader.Parse
   entry : α
   program : PathsModulo.Library (language entry).rewrites.length
 
 variable (env : Engine.RelationEnv) (specification : String)
   (input : Files String) (pick : ApplicationPolicy)
-  (language : α → LanguageDef) (readings : Entry → List α)
+  (language : α → LanguageDef.Source) (readings : Entry → List α)
 
 def present (parse : Reader.Parse) (choice : α) : Image language :=
   ⟨parse,choice,ScopedContexts.compile env (language choice)⟩
@@ -156,12 +156,12 @@ theorem produced_history (a : α) (m : ScopedContexts.Reading) (select : Nat →
 replay. A typed observation additionally retains the requested part of
 the derivation, including repeated uses. -/
 def recorded {n : Nat} (program : PathsModulo.Library n) (select : Nat → Bool)
-    (e : Entry) {l : LanguageDef} (r : TypedOccurrenceReader.Reading l) (keep : Record r)
+    (e : Entry) {l : LanguageDef.Source} (r : TypedOccurrenceReader.Reading l) (keep : Record r)
     (j : Judgment) (s t : Pattern) : Prop :=
   ∃ w data k, keep j w data ∧ ScopedContexts.fires .presentation select program s w t ∧
     ModuleReplay.verifySource r env j.free j.ambient j.input j.output s w t e data k = true
 
-theorem recorded_at {l : LanguageDef} (select : Nat → Bool) (e : Entry)
+theorem recorded_at {l : LanguageDef.Source} (select : Nat → Bool) (e : Entry)
     (r : TypedOccurrenceReader.Reading l) (keep : Record r) :
     recorded env (ScopedContexts.compile env l) select e r keep = sourceDerivation env r e keep := by
   funext j x y

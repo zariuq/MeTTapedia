@@ -11,7 +11,7 @@ not.  This module requests only the family, document, and derivation types
 used at the public boundary.  It does not materialize native predicates for
 the other official abstract-syntax sorts.
 
-Each family fibre is generated from the same `LanguageDef` that contains the
+Each family fibre is generated from the same `LanguageDef.Source` that contains the
 official TPTP AST and the append-only semantic constructors.  Consequently a
 payload-family mismatch is rejected by the generated typing predicate, while
 documents and derivations remain different fibres.  The behavioral one-step
@@ -88,7 +88,7 @@ theorem family_input_admitted_iff (constructor payload : Fin 6) :
     obtain ⟨selected, member, ⟨⟨⟨sameLabel, _⟩, _⟩, arguments⟩⟩ := accepted
     have row : selected = familyInputRule constructor :=
       List.inj_on_of_nodup_map
-        (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language language_validate)
+        (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language language_validate)
         member (familyInputRule_mem_language constructor) sameLabel
     rw [row] at arguments
     change checkArgumentsHaveTypes language

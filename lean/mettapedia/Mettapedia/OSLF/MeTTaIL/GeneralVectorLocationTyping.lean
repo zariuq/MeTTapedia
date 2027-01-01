@@ -19,7 +19,7 @@ open Syntax Match
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open GeneralRuleBindingGrammar
 
-theorem arguments_typed_at {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem arguments_typed_at {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam} {index : Nat} {argument : Pattern}
     {parameter : TermParam} {expected : TypeExpr}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -37,7 +37,7 @@ theorem arguments_typed_at {language : LanguageDef} {free : FreeTypeContext} {bo
       | succ index => exact arguments_typed_at tail argumentAt parameterAt typeAt
 termination_by index
 
-theorem elements_typed_at {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem elements_typed_at {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {elements : List Pattern} {elementType : TypeExpr} {index : Nat} {element : Pattern}
     (typed : ElementsHaveType language free bound elements elementType)
     (selected : elements[index]? = some element) : HasType language free bound element elementType := by
@@ -49,7 +49,7 @@ theorem elements_typed_at {language : LanguageDef} {free : FreeTypeContext} {bou
       | succ index => exact elements_typed_at tail selected
 termination_by index
 
-theorem collection_origin_typed {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem collection_origin_typed {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {kind : CollType} {elements : List Pattern} {type elementType : TypeExpr}
     (choices : CollectionChoiceDeterministic language)
     (origin : type = .collection kind elementType ∨ ∃ declaration ∈ language.terms,
@@ -70,7 +70,7 @@ theorem collection_origin_typed {language : LanguageDef} {free : FreeTypeContext
       have same := choices declared actualMember shape actualShape categories
       exact same ▸ targetElements
 
-theorem vector_occurrence_instance_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem vector_occurrence_instance_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {context : List (String × TypeExpr)} {schema : Pattern} {path : List Nat} {type result : TypeExpr}
     {name : String} {assignment : Bindings}
     (labels : LabelDeterministic language) (choices : CollectionChoiceDeterministic language)

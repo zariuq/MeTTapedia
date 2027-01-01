@@ -25,7 +25,7 @@ def pair : GrammarRule := {
   category := "Term"
   params := [.simple "left" (.base "Term"),.simple "right" (.base "Term")]
   syntaxPattern := [.terminal "(",.nonTerminal "left",.terminal ",",.nonTerminal "right",.terminal ")"] }
-def grammar : LanguageDef := {name := "SourceIO",types := ["Term"],terms := [first,second,pair],equations := [],rewrites := []}
+def grammar : LanguageDef.Source := {name := "SourceIO",types := ["Term"],terms := [first,second,pair],equations := [],rewrites := []}
 def spec : Portable.SyntaxDescription := ⟨grammar,{name := "SourceIO",startSort := "Term",classes := [],states := []}⟩
 def packet (label : String) : SourcePacket.Packet :=
   .expression [.symbol "node",.symbol label,.symbol "nil"]

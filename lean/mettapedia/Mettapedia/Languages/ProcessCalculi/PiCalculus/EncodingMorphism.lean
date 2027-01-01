@@ -21,7 +21,7 @@ morphism, following the LanguageMorphism framework.
 2. **The Encoded grammar** (`Encoded n v P`) — a syntactic characterization of
    the image of `encode`, with a proven `encode_is_Encoded` theorem.
 
-3. **The OSLF framework** (`LanguageMorphism`, `piCalc : LanguageDef`,
+3. **The OSLF framework** (`LanguageMorphism`, `piCalc : LanguageDef.Source`,
    `forward_multi_strong`, `preserves_diamond`) — generic simulation theory.
 
 4. **Bisimilarity infrastructure** (`WeakRestrictedBisim` with refl/symm/trans/

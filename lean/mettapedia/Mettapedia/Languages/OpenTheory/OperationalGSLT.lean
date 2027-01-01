@@ -15,7 +15,7 @@ list of theorems, and one rewrite adds a conclusion whose premises are already
 in the list.
 
 This is the native OpenTheory kernel as a GSLT consumer. It is not a
-LanguageDef, not HOL Light, not HOL4, and not a world-model query machine
+LanguageDef.Source, not HOL Light, not HOL4, and not a world-model query machine
 (`Logic.WorldModel.GSLTRealization`). Those are other GSLTs. A morphism from
 theorems to world-model states would be an interpretation, not an
 identification, and is not claimed here.

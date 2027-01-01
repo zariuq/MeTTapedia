@@ -102,7 +102,7 @@ private theorem subject_term (h : Header) : Encodes ordinalRegister h.subject :=
     obtain ⟨i,_,rfl⟩ := List.mem_map.mp (show x ∈ numbered "" h.arity from slot)
     simpa using ordinal_register i
 
-protected theorem declaration_inj {l : LanguageDef} (unique : (l.terms.map GrammarRule.label).Nodup)
+protected theorem declaration_inj {l : LanguageDef.Source} (unique : (l.terms.map GrammarRule.label).Nodup)
     {a b : String × (String × List String)} (aa : a ∈ declarations l) (bb : b ∈ declarations l)
     (same : a.1 = b.1) : a = b := by
   obtain ⟨g,source,aRead⟩ := List.mem_filterMap.mp aa
@@ -116,7 +116,7 @@ protected theorem declaration_inj {l : LanguageDef} (unique : (l.terms.map Gramm
   exact Option.some.inj (aRead.symm.trans bRead)
 open Mettapedia.GSLT.Compilation.ClosedPremises.Wire (declaration_inj)
 
-theorem header_signature {l : LanguageDef} (unique : (l.terms.map GrammarRule.label).Nodup)
+theorem header_signature {l : LanguageDef.Source} (unique : (l.terms.map GrammarRule.label).Nodup)
     {h : Header} (inside : h ∈ Physical.headers l) :
     ∃ fields, signature l h.label = some (h.sort,fields) ∧ fields.length = h.arity := by
   obtain ⟨⟨label,sort,fs⟩,declared,rfl⟩ := List.mem_map.mp inside
@@ -131,21 +131,21 @@ theorem header_signature {l : LanguageDef} (unique : (l.terms.map GrammarRule.la
       exact congrArg some (declaration_inj unique (List.mem_of_find?_eq_some pick) declared (eq_of_beq label_eq))
   exact ⟨fs,by simp [signature,found],rfl⟩
 
-private def QuerySubject (l : LanguageDef) (rel : String) (p : Pattern) : Prop :=
+private def QuerySubject (l : LanguageDef.Source) (rel : String) (p : Pattern) : Prop :=
   ∃ h args sort fields, p = .apply h args ∧ signature l h = some (sort,fields) ∧ rel = relationName sort
 
-private theorem query_read {l : LanguageDef} {rel : String} {p : Pattern} {wire : Atom}
+private theorem query_read {l : LanguageDef.Source} {rel : String} {p : Pattern} {wire : Atom}
     (read : readTerm wire = .ok p) (declared : QuerySubject l rel p) :
     readQuery l (query rel wire) = .ok p := by
   obtain ⟨h,args,sort,fs,rfl,decl,rfl⟩ := declared
   simp [query,form,sym,str,cell,readQuery,readCells,read,decl,bind,Except.bind,pure,Except.pure]
 
-private def EncodableFact (l : LanguageDef) (regs : String → Atom) (rel : String) : Fact → Prop
+private def EncodableFact (l : LanguageDef.Source) (regs : String → Atom) (rel : String) : Fact → Prop
   | .ask t | .miss t => Encodes regs t ∧ QuerySubject l rel t
   | .need t | .ready t | .closed t | .hit t => Encodes regs t
   | .answer t v => Encodes regs t ∧ Encodes regs v
 
-private theorem encode_fact {l : LanguageDef} {regs : String → Atom} {rel : String} {f : Fact}
+private theorem encode_fact {l : LanguageDef.Source} {regs : String → Atom} {rel : String} {f : Fact}
     (ok : EncodableFact l regs rel f) : ∃ a, fact regs rel f = some a ∧ readFact l a = .ok f := by
   cases f with
   | ask t =>
@@ -173,7 +173,7 @@ private theorem encode_fact {l : LanguageDef} {regs : String → Atom} {rel : St
     exact ⟨form "cek-raw-answer" [a,b],by simp [fact,code,value],
       by simp [form,sym,readFact,read,decodeValue,bind,Except.bind,pure,Except.pure]⟩
 
-private theorem encode_facts (l : LanguageDef) (regs : String → Atom) (rel : String) (fs : List Fact)
+private theorem encode_facts (l : LanguageDef.Source) (regs : String → Atom) (rel : String) (fs : List Fact)
     (ok : ∀ f ∈ fs, EncodableFact l regs rel f) :
     ∃ as, fs.mapM (fact regs rel) = some as ∧ as.mapM (readFact l) = .ok fs := by
   induction fs with
@@ -191,7 +191,7 @@ private theorem items_list (xs : List Atom) : items (list xs) = .ok xs := by
     change items (.expression [.symbol "LCons",x,list xs]) = _
     simp [items,ih,bind,Except.bind,pure,Except.pure]
 
-private theorem schema_body {l : LanguageDef} (op : Op)
+private theorem schema_body {l : LanguageDef.Source} (op : Op)
     (ok : ∀ f ∈ op.schema.reads ++ op.schema.absent ++ op.schema.makes,
       EncodableFact l (serviceRegisters op) (serviceRelation op) f) :
     ∃ a, body op = some a ∧ ∀ name, decode l ⟨name,a⟩ = .ok op.schema := by
@@ -213,7 +213,7 @@ private theorem schema_body {l : LanguageDef} (op : Op)
     intro name
     simp [decode,items_list,form,sym,readRs,readNs,readWs,bind,Except.bind,pure,Except.pure]
 
-private theorem schema_encodes {l : LanguageDef} (op : Op)
+private theorem schema_encodes {l : LanguageDef.Source} (op : Op)
     (guards : ∀ h, op = .request h ∨ op = .miss h → ∃ fields, signature l h.label = some (h.sort,fields)) :
     ∀ f ∈ op.schema.reads ++ op.schema.absent ++ op.schema.makes,
       EncodableFact l (serviceRegisters op) (serviceRelation op) f := by
@@ -271,7 +271,7 @@ private theorem schema_encodes {l : LanguageDef} (op : Op)
 /-- Every generated service body is representable and the actual decoder
 returns the source schema, including the ordered occurrence lists. The
 private rule label does not enter the schema. -/
-theorem body_decodes {l : LanguageDef} (op : Op)
+theorem body_decodes {l : LanguageDef.Source} (op : Op)
     (guards : ∀ h, op = .request h ∨ op = .miss h → ∃ fields, signature l h.label = some (h.sort,fields)) :
     ∃ a, body op = some a ∧ ∀ name, decode l ⟨name,a⟩ = .ok op.schema :=
   schema_body op (schema_encodes op guards)

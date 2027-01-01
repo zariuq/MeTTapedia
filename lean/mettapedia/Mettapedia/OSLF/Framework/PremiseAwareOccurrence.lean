@@ -29,7 +29,7 @@ open Mettapedia.OSLF.Framework.WeightedOccurrence
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-- One authored rule's alternatives in the premise-aware engine. -/
-def ruleOccurrencesAt (base : BasePremiseEvaluator) (lang : LanguageDef)
+def ruleOccurrencesAt (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveFuel ruleIndex : Nat) (rule : RewriteRule) (source : Pattern) :
     List RewriteOccurrence :=
   (applyRuleUsing base lang (rewriteAt base lang recursiveFuel) rule source).zipIdx.map
@@ -39,7 +39,7 @@ def ruleOccurrencesAt (base : BasePremiseEvaluator) (lang : LanguageDef)
 /-- Enumerate authored rule indices without discarding premise-aware
 alternatives. -/
 def rewriteOccurrencesFromAt (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (recursiveFuel ruleIndex : Nat)
+    (lang : LanguageDef.Source) (recursiveFuel ruleIndex : Nat)
     (rules : List RewriteRule) (source : Pattern) : List RewriteOccurrence :=
   match rules with
   | [] => []
@@ -48,7 +48,7 @@ def rewriteOccurrencesFromAt (base : BasePremiseEvaluator)
         rewriteOccurrencesFromAt base lang recursiveFuel (ruleIndex + 1) rest source
 
 /-- The executable rule occurrences at one explicit contextual fuel. -/
-def rewriteAtOccurrences (base : BasePremiseEvaluator) (lang : LanguageDef)
+def rewriteAtOccurrences (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (fuel : Nat) (source : Pattern) : List RewriteOccurrence :=
   match fuel with
   | 0 => []
@@ -56,7 +56,7 @@ def rewriteAtOccurrences (base : BasePremiseEvaluator) (lang : LanguageDef)
       rewriteOccurrencesFromAt base lang recursiveFuel 0 lang.rewrites source
 
 private theorem ruleOccurrencesAt_targets (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (recursiveFuel ruleIndex : Nat)
+    (lang : LanguageDef.Source) (recursiveFuel ruleIndex : Nat)
     (rule : RewriteRule) (source : Pattern) :
     (ruleOccurrencesAt base lang recursiveFuel ruleIndex rule source).map
       RewriteOccurrence.target =
@@ -65,7 +65,7 @@ private theorem ruleOccurrencesAt_targets (base : BasePremiseEvaluator)
     List.zipIdx_map_fst]
 
 private theorem rewriteOccurrencesFromAt_targets (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (recursiveFuel ruleIndex : Nat)
+    (lang : LanguageDef.Source) (recursiveFuel ruleIndex : Nat)
     (rules : List RewriteRule) (source : Pattern) :
     (rewriteOccurrencesFromAt base lang recursiveFuel ruleIndex rules source).map
       RewriteOccurrence.target =
@@ -79,7 +79,7 @@ private theorem rewriteOccurrencesFromAt_targets (base : BasePremiseEvaluator)
 /-- Forgetting occurrence indices recovers the complete premise-aware
 executable reduct list, with its ordering and duplicate multiplicity. -/
 theorem rewriteAtOccurrences_targets (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (fuel : Nat) (source : Pattern) :
+    (lang : LanguageDef.Source) (fuel : Nat) (source : Pattern) :
     (rewriteAtOccurrences base lang fuel source).map RewriteOccurrence.target =
       rewriteAt base lang fuel source := by
   cases fuel with
@@ -91,7 +91,7 @@ theorem rewriteAtOccurrences_targets (base : BasePremiseEvaluator)
 /-- Every alternative contributed by a particular rule retains that rule's
 index and authored name. -/
 theorem ruleOccurrencesAt_identity (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (recursiveFuel ruleIndex : Nat)
+    (lang : LanguageDef.Source) (recursiveFuel ruleIndex : Nat)
     (rule : RewriteRule) (source : Pattern) (occurrence : RewriteOccurrence)
     (member : occurrence ∈
       ruleOccurrencesAt base lang recursiveFuel ruleIndex rule source) :
@@ -104,7 +104,7 @@ theorem ruleOccurrencesAt_identity (base : BasePremiseEvaluator)
 authored rule at this recursive fuel, not merely a value somewhere in its
 result list. -/
 theorem ruleOccurrencesAt_selected
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveFuel ruleIndex : Nat) (rule : RewriteRule) (source : Pattern)
     (occurrence : RewriteOccurrence)
     (member : occurrence ∈
@@ -118,7 +118,7 @@ theorem ruleOccurrencesAt_selected
   exact ⟨rfl, rfl, List.mk_mem_zipIdx_iff_getElem?.mp inZip⟩
 
 private theorem rewriteOccurrencesFromAt_selected
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveFuel : Nat) :
     ∀ (ruleIndex : Nat) (rules : List RewriteRule) (source : Pattern)
       (occurrence : RewriteOccurrence),
@@ -157,7 +157,7 @@ private theorem rewriteOccurrencesFromAt_selected
 rule position and the exact alternative selected from that rule's runtime
 result list. The name alone would not distinguish duplicate rule entries. -/
 theorem rewriteAtOccurrences_selected
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveFuel : Nat) (source : Pattern)
     (occurrence : RewriteOccurrence)
     (member : occurrence ∈ rewriteAtOccurrences base lang
@@ -176,7 +176,7 @@ theorem rewriteAtOccurrences_selected
 /-- A successful authored rule application has an executable occurrence that
 retains its rule identity, rather than merely its target. -/
 theorem ruleOccurrencesAt_named_of_mem (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (recursiveFuel ruleIndex : Nat)
+    (lang : LanguageDef.Source) (recursiveFuel ruleIndex : Nat)
     (rule : RewriteRule) (source target : Pattern)
     (result : target ∈
       applyRuleUsing base lang (rewriteAt base lang recursiveFuel) rule source) :
@@ -197,7 +197,7 @@ theorem ruleOccurrencesAt_named_of_mem (base : BasePremiseEvaluator)
 /-- Searching an authored rule list preserves the name of a selected rule,
 even when other rules can produce the same target. -/
 theorem rewriteOccurrencesFromAt_named_of_mem (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (recursiveFuel ruleIndex : Nat)
+    (lang : LanguageDef.Source) (recursiveFuel ruleIndex : Nat)
     (rules : List RewriteRule) (rule : RewriteRule) (source target : Pattern)
     (ruleMember : rule ∈ rules)
     (result : target ∈
@@ -223,7 +223,7 @@ theorem rewriteOccurrencesFromAt_named_of_mem (base : BasePremiseEvaluator)
 /-- The premise-aware engine exposes a rule-named occurrence at a finite
 contextual depth whenever that rule contributes a target. -/
 theorem rewriteAtOccurrences_named_of_rule_result (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (recursiveFuel : Nat) (rule : RewriteRule)
+    (lang : LanguageDef.Source) (recursiveFuel : Nat) (rule : RewriteRule)
     (source target : Pattern) (ruleMember : rule ∈ lang.rewrites)
     (result : target ∈
       applyRuleUsing base lang (rewriteAt base lang recursiveFuel) rule source) :
@@ -234,7 +234,7 @@ theorem rewriteAtOccurrences_named_of_rule_result (base : BasePremiseEvaluator)
       lang.rewrites rule source target ruleMember result
 
 /-- A scoped rule can use previously proved raw results if every called rule is aligned. -/
-theorem rule_result_of_aligned {lang : LanguageDef} (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang)
+theorem rule_result_of_aligned {lang : LanguageDef.Source} (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang)
     {rule : RewriteRule} (member : rule ∈ lang.rewrites) {base : BasePremiseEvaluator}
     {fuel : ℕ} {source target : Pattern}
     (raw : target ∈ MeTTaIL.ContextualStep.applyRuleUsing base lang
@@ -245,7 +245,7 @@ theorem rule_result_of_aligned {lang : LanguageDef} (aligned : MeTTaIL.Reference
 
 /-- A named executable occurrence is supported by a scoped witness of bounded depth. -/
 theorem occurrence_support_iff_stepAt (env : RelationEnv)
-    (lang : LanguageDef) (fuel : Nat) (source target : Pattern) :
+    (lang : LanguageDef.Source) (fuel : Nat) (source target : Pattern) :
     (∃ occurrence ∈ rewriteAtOccurrences (engineBasePremises env) lang fuel source,
       occurrence.target = target) ↔ MeTTaIL.ScopedReduction.StepAt env lang fuel source target := by
   rw [← MeTTaIL.ScopedReduction.mem_reducts_iff_stepAt, MeTTaIL.ScopedReduction.reductsUsing,
@@ -253,7 +253,7 @@ theorem occurrence_support_iff_stepAt (env : RelationEnv)
   simp
 
 /-- Some finite-fuel executable occurrence exists exactly when the fixed-input reference steps. -/
-theorem occurrence_support_iff_step (env : RelationEnv) (lang : LanguageDef) (source target : Pattern) :
+theorem occurrence_support_iff_step (env : RelationEnv) (lang : LanguageDef.Source) (source target : Pattern) :
     (∃ fuel, ∃ occurrence ∈ rewriteAtOccurrences (engineBasePremises env) lang fuel source,
       occurrence.target = target) ↔ MeTTaIL.ReferenceStep.Fixed.Step env lang source target := by
   rw [MeTTaIL.ScopedReduction.step_iff]
@@ -265,7 +265,7 @@ theorem occurrence_support_iff_step (env : RelationEnv) (lang : LanguageDef) (so
 /-- For any base evaluator, the old bounded judgment still describes all
 occurrences when the language is aligned. -/
 theorem occurrence_support_iff_contextual_of_aligned (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang)
+    (lang : LanguageDef.Source) (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang)
     (fuel : Nat) (source target : Pattern) :
     (∃ occurrence ∈ rewriteAtOccurrences base lang fuel source, occurrence.target = target) ↔
       MeTTaIL.ContextualStep.StepAt base lang fuel source target := by
@@ -275,7 +275,7 @@ theorem occurrence_support_iff_contextual_of_aligned (base : BasePremiseEvaluato
   simp
 
 /-- The empty-environment contextual support theorem on aligned rules. -/
-theorem occurrence_support_iff_langReduces (lang : LanguageDef)
+theorem occurrence_support_iff_langReduces (lang : LanguageDef.Source)
     (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang) (source target : Pattern) :
     (∃ fuel, ∃ occurrence ∈
       rewriteAtOccurrences (engineBasePremises RelationEnv.empty) lang fuel source,

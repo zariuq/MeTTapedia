@@ -21,14 +21,14 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.ConstructorCategory
 
 /-- The executable test for membership in the closed carrier of a sort. -/
-def checkClosedTerm (language : LanguageDef) (sort : LangSort language)
+def checkClosedTerm (language : LanguageDef.Source) (sort : LangSort language)
     (pattern : Pattern) : Bool :=
   checkHasType language FreeTypeContext.empty [] pattern (.base sort.1) &&
     pattern.isGround && pattern.hasCanonicalBinderMetadata &&
     isObjectPattern pattern && pattern.isWellScopedAt 0
 
 /-- A pattern passing the test is a closed term of the sort. -/
-theorem checkClosedTerm_sound {language : LanguageDef} {sort : LangSort language}
+theorem checkClosedTerm_sound {language : LanguageDef.Source} {sort : LangSort language}
     {pattern : Pattern} (checked : checkClosedTerm language sort pattern = true) :
     ClosedTermWellSorted language sort pattern := by
   simp only [checkClosedTerm, Bool.and_eq_true] at checked
@@ -36,12 +36,12 @@ theorem checkClosedTerm_sound {language : LanguageDef} {sort : LangSort language
   exact ⟨checkHasType_sound typed, ground, canonical, object, wellScoped⟩
 
 /-- The closed term whose membership the test establishes. -/
-def ClosedTerm.ofCheck {language : LanguageDef} {sort : LangSort language}
+def ClosedTerm.ofCheck {language : LanguageDef.Source} {sort : LangSort language}
     (pattern : Pattern) (checked : checkClosedTerm language sort pattern = true) :
     ClosedTerm language sort :=
   ⟨pattern, checkClosedTerm_sound checked⟩
 
-@[simp] theorem ClosedTerm.ofCheck_val {language : LanguageDef} {sort : LangSort language}
+@[simp] theorem ClosedTerm.ofCheck_val {language : LanguageDef.Source} {sort : LangSort language}
     (pattern : Pattern) (checked : checkClosedTerm language sort pattern = true) :
     (ClosedTerm.ofCheck pattern checked).1 = pattern := rfl
 

@@ -40,7 +40,7 @@ open Syntax
 
 section Readiness
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] {reading : DataReading decl G}
 
 theorem read_invWord {g : Pattern} {x : G} (gRead : read decl reading.constant g = some x) :
@@ -117,7 +117,7 @@ end Readiness
 
 section Transport
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] {reading : DataReading decl G}
 
 /-- The predicates of a continuation's body at the depth of the process variable: data words, decorated
@@ -293,7 +293,7 @@ end Transport
 
 section Variables
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] [DecidableEq G] {reading : DataReading decl G}
 
 omit [Group G] [DecidableEq G] in
@@ -399,7 +399,7 @@ end Variables
 
 section Continuation
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- **The continuation of a communication**: the receive's body under its two binders, its process
 variable instantiated by the payload, discharging decorations, and its datum by the message's datum. -/

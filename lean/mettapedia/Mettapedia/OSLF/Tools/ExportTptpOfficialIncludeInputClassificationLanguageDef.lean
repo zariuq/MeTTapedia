@@ -31,7 +31,7 @@ import all Init.Control.Except
 @[expose] public section
 
 /-!
-# Export the official TPTP include-input classification LanguageDef
+# Export the official TPTP include-input classification LanguageDef.Source
 
 This tool writes the validated all-family classifier through the canonical
 five-field wire. Unsupported declarations fail closed instead of being

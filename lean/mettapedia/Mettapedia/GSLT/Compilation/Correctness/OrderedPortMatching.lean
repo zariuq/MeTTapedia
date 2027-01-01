@@ -29,7 +29,7 @@ open ConversionReads (Ports)
 
 open Converting (Request Ready)
 
-variable {I J : Type} (L : LanguageDef) (idx : I → Nat)
+variable {I J : Type} (L : LanguageDef.Source) (idx : I → Nat)
 
 def extensionAt (s : Frame) (bs z : Bindings) (args : List Pattern) (q : Query) :=
   (Guard.accept (some s) bs args q.shown).find? fun δ => decide (mergeBindings bs δ = some z)

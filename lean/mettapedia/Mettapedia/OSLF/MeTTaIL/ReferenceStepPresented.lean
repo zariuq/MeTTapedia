@@ -29,7 +29,7 @@ namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 open Syntax Match Engine ContextualStep ReflectiveCanonical ReflectiveSubstitution
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (present : Pattern → List Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (present : Pattern → List Pattern)
 
 /-! ## The executor -/
 

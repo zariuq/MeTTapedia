@@ -310,7 +310,7 @@ mutual
 end
 
 mutual
- theorem scoped_instance {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+ theorem scoped_instance {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : RewriteRule} {site : RulePatternSite} {path : List Nat} {schema : Pattern}
     {environment : Bindings} {initial : ScopedRuleMatching.Assignment}
     (shape : FirstOrder schema) (coherent : NameCoherent rule site path schema)
@@ -338,7 +338,7 @@ mutual
         (.apply label arguments) (.apply label (arguments.map (applyBindings environment))) final)
  termination_by sizeOf schema
 
- theorem scoped_arguments_instance {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+ theorem scoped_arguments_instance {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : RewriteRule} {site : RulePatternSite} {path : List Nat} {index : Nat} {schemas : List Pattern}
     {environment : Bindings} {initial : ScopedRuleMatching.Assignment}
     (shapes : ∀ schema ∈ schemas, FirstOrder schema)
@@ -362,7 +362,7 @@ mutual
  termination_by sizeOf schemas
 end
 
- theorem ScopedCompatible.typed_with_dependencies {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+ theorem ScopedCompatible.typed_with_dependencies {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {environment : Bindings} {assignment : ScopedRuleMatching.Assignment}
     (compatible : ScopedCompatible bound.length environment assignment)
     (typed : CapturesTyped language free bound rule.typeContext environment)
@@ -380,7 +380,7 @@ end
     obtain ⟨_, _, read⟩ := compatible (name, value) member
     exact (typed (name, value.body) (raw_lookup_member read)).choose_spec.2.2.2.1
 
- theorem ScopedCompatible.typed {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+ theorem ScopedCompatible.typed {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : RewriteRule} {environment : Bindings} {assignment : ScopedRuleMatching.Assignment}
     (compatible : ScopedCompatible bound.length environment assignment)
     (typed : CapturesTyped language free bound rule.typeContext environment)
@@ -393,7 +393,7 @@ end
 
 /-- Read the actual admitted specification while retaining every typed body
 and object condition of the ordinary capture store. -/
-theorem ScopedCompatible.typed_admitted {language : LanguageDef} {free : FreeTypeContext}
+theorem ScopedCompatible.typed_admitted {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec}
     {environment : Bindings} {assignment : ScopedRuleMatching.Assignment}
     (compatible : ScopedCompatible bound.length environment assignment)
@@ -407,7 +407,7 @@ theorem ScopedCompatible.typed_admitted {language : LanguageDef} {free : FreeTyp
 #print axioms ScopedCompatible.typed_with_dependencies
 #print axioms ScopedCompatible.typed_admitted
 
- theorem ScopedCompatible.rootValues {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+ theorem ScopedCompatible.rootValues {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : RewriteRule} {environment : Bindings} {assignment : ScopedRuleMatching.Assignment}
     (compatible : ScopedCompatible bound.length environment assignment)
     (typed : CapturesTyped language free bound rule.typeContext environment) :
@@ -959,7 +959,7 @@ private theorem binderFree_representation_target {parameter : TermParam} {schema
   | abstractionNamed => cases schema <;> simp [MatchesParameterRepresentation,binderFree] at represented shape
   | multiAbstractionNamed => cases schema <;> simp [MatchesParameterRepresentation,binderFree] at represented shape
 
-private theorem instantiated_elements_append {language : LanguageDef} {free : FreeTypeContext}
+private theorem instantiated_elements_append {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {first second : List Pattern} {type : TypeExpr}
     (front : ElementsHaveType language free bound first type)
     (back : ElementsHaveType language free bound second type) :

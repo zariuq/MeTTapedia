@@ -34,7 +34,7 @@ def bagType : TypeExpr := .collection .hashBag element
 def seqType : TypeExpr := .collection .vec element
 def srcType : TypeExpr := .arrow A bagType
 def dstType : TypeExpr := .arrow A (.arrow B seqType)
-def lang : LanguageDef := LanguageDef.empty "two scoped collections"
+def lang : LanguageDef.Source := LanguageDef.Source.empty "two scoped collections"
 def free : FreeTypeContext := .empty
 def permission : OperationalPermissions := .all
 

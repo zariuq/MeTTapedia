@@ -46,8 +46,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 /-- A loaded module's language, elaborated to its core. -/
-def core (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef) : LanguageDef :=
-  ((loaded.toOption.getD (LanguageDef.empty "")).toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def core (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef.Source) : LanguageDef.Source :=
+  ((loaded.toOption.getD (LanguageDef.Source.empty "")).toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 
 def constant (label : String) : Pattern := .apply label []
 
@@ -55,7 +55,7 @@ def constant (label : String) : Pattern := .apply label []
 
 section Deciding
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 /-- The front door proves the formula. -/
 def proves (formula : Formula 0) (term : Pattern) : Bool :=
@@ -100,7 +100,7 @@ def oneFinalResult : Formula 0 := .and (Formula.exactlyOne .forward .any) (.nece
 /-! ## Reconciliation -/
 
 /-- The reconciliation table, as the runtime's module reader elaborates it. -/
-def retryWake : LanguageDef :=
+def retryWake : LanguageDef.Source :=
   { «name» := "RetryWake",
     «types» := [⟨"RequestState", .ast⟩, ⟨"CallState", .ast⟩, ⟨"Flag", .ast⟩],
     «terms» := [
@@ -223,7 +223,7 @@ theorem nested_stuck :
 /-! ## Display lifecycle -/
 
 /-- The display lifecycle, as the runtime's module reader elaborates it. -/
-def streamEvents : LanguageDef :=
+def streamEvents : LanguageDef.Source :=
   { «name» := "Canonical",
     «types» := [⟨"DisplayState", .ast⟩, ⟨"DisplayEvent", .ast⟩],
     «terms» := [
@@ -336,7 +336,7 @@ theorem rule_rows : (core RuleRows.language).terms = ruleRows := by cbv
 #module_file "../../../../../../metta/gslt/module/godelclaw/StreamEvents.module"
 
 /-- The read language has the runtime reader's sorts, constructors, equations and rewrites. -/
-def readsAs (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef) (expected : LanguageDef) :
+def readsAs (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef.Source) (expected : LanguageDef.Source) :
     Bool :=
   match loaded with
   | .ok language =>

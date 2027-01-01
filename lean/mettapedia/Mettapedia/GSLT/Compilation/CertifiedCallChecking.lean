@@ -80,7 +80,7 @@ def SortCall.input (c : SortCall) : Expr :=
 
 /-- A decoder or the caller can propose the structured query. Matching its
 encoding to the actual call keeps a mistaken or partial proposal harmless. -/
-def openChecker (L : LanguageDef) (propose : Expr → Option SortCall) : Checker :=
+def openChecker (L : LanguageDef.Source) (propose : Expr → Option SortCall) : Checker :=
   fun r x y => do
     guard (r == typedRelation && y == .sym 0)
     let c ← propose x

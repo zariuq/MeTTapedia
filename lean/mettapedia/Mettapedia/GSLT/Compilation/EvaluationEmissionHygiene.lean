@@ -18,7 +18,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Control.AuthoredEvaluation (Spec)
 open SourceInventory (constructors slots frames constructor_exact)
 
-theorem emitted_constructor_origin {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code}
+theorem emitted_constructor_origin {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code}
     (made : emitFor l s keep = .ok c) {g : GrammarRule} (present : g ∈ constructors c) :
     g ∈ l.terms ∨ ∃ suffix, g.label = (layout l).stem ++ suffix := by
   unfold emitFor at made
@@ -50,7 +50,7 @@ theorem emitted_constructor_origin {l : LanguageDef} {s : Spec} {keep : Bool} {c
         exact Or.inr ⟨"Frame_" ++ original.label ++ "_" ++ toString j,by
           simp [frameCtor,constructorRow,Layout.frame,String.append_assoc]⟩
 
-private theorem absent {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code}
+private theorem absent {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code}
     (made : emitFor l s keep = .ok c) {name : String} (guest : name ∉ l.terms.map GrammarRule.label)
     (control : ∀ suffix, name ≠ (layout l).stem ++ suffix) : name ∉ (constructors c).map GrammarRule.label := by
   rintro member
@@ -59,7 +59,7 @@ private theorem absent {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code}
   · exact guest (List.mem_map_of_mem old)
   · exact control suffix eq
 
-theorem emitted_operand_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
+theorem emitted_operand_fresh {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
     {g : GrammarRule} (source : g ∈ l.terms) (i : Fin g.params.length) :
     register (layout l).forbidden g.params.length (argName i) ∉ (constructors c).map GrammarRule.label := by
   apply absent made (operand_avoids_labels source i)
@@ -67,15 +67,15 @@ theorem emitted_operand_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c : Co
   apply chosen_avoids_control l _ suffix (c := 'o') _ (by decide)
   simp [argName,String.toList_append]
 
-theorem emitted_continuation_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
+theorem emitted_continuation_fresh {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
     (arity : Nat) : register (layout l).forbidden arity "continuation" ∉ (constructors c).map GrammarRule.label :=
   absent made (continuation_avoids_labels l arity) (fun suffix => chosen_avoids_control l _ suffix (c := 'c') rfl (by decide))
 
-theorem emitted_halt_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c) :
+theorem emitted_halt_fresh {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c) :
     (layout l).haltVariable ∉ (constructors c).map GrammarRule.label :=
   absent made (halt_avoids_labels l) (fun suffix => chosen_avoids_control l _ suffix (c := 'v') rfl (by decide))
 
-theorem emitted_wrapper_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
+theorem emitted_wrapper_fresh {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
     {r : RewriteRule} (source : r ∈ l.rewrites) :
     (layout l).wrapperName r ∉ (constructors c).map GrammarRule.label := by
   apply absent made (wrapper_avoids_labels source)
@@ -86,7 +86,7 @@ theorem emitted_wrapper_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c : Co
 
 /-- An original rule identifier already disjoint from the guest constructors
 remains disjoint after adding all controls and suspended frames. -/
-theorem emitted_preserves_guest_identifier {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
+theorem emitted_preserves_guest_identifier {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (made : emitFor l s keep = .ok c)
     {r : RewriteRule} (source : r ∈ l.rewrites) {x : String} (identifier : x ∈ schemaIdentifiers r)
     (original : x ∉ l.terms.map GrammarRule.label) : x ∉ (constructors c).map GrammarRule.label :=
   absent made original (guest_identifier_avoids_control source identifier)
@@ -100,7 +100,7 @@ private theorem clean_list (labels : List String) (ps : List Pattern)
 /-- Ordinary module resolution leaves an operand layout alone, for any
 visible subset of the actual constructor labels. This applies to both sides
 of entry, focus and resume schemas and to any legal argument position. -/
-theorem emitted_schema_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
+theorem emitted_schema_resolves {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     {g : GrammarRule} (source : g ∈ l.terms) (view : Administration.OperandView g.params.length (layout l).forbidden)
     (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label) :
     view.schema.resolveNullary visible [] = view.schema := by
@@ -135,7 +135,7 @@ theorem emitted_schema_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : 
 /-- At the contraction wrapper the module reader resolves exactly the old
 guest syntax. The continuation and its declared occurrence addresses survive
 even when the guest has recursive premises or an explicit binding declaration. -/
-theorem emitted_wrapper_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
+theorem emitted_wrapper_resolves {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     {r : RewriteRule} (source : r ∈ l.rewrites) (i : Nat) (sort : String) (visible : List String)
     (known : visible ⊆ (constructors c).map GrammarRule.label) :
     let n := layout l
@@ -145,7 +145,7 @@ theorem emitted_wrapper_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c :
   simp [contractionRule,wrapRule,RewriteRule.resolveNullary,Pattern.resolveNullary,Pattern.resolveNullaryList,absent, Pattern.resolveNullary_append_of_fresh,
     Premise.resolveNullary_append_of_fresh]
 
-theorem emitted_halt_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
+theorem emitted_halt_resolves {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     (sort : String) (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label) :
     (haltRule (layout l) sort).resolveNullary visible = haltRule (layout l) sort := by
   have absent : (layout l).haltVariable ∉ visible := fun h => emitted_halt_fresh em (known h)

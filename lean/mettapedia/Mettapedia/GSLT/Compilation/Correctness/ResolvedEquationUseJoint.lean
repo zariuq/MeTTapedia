@@ -24,7 +24,7 @@ open ConversionReads (Ports Firing)
 open TypedOccurrences (Typing Sites)
 open AuthoredStages.RuleObservations (sequence)
 
-variable {notationLanguage l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (B : Tables notationLanguage R)
 
 def rewriteVisit (i : Fin B.language.rewrites.length) : ResolvedCollections.Visit notationLanguage R :=

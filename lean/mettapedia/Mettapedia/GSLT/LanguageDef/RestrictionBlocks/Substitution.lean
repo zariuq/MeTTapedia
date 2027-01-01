@@ -29,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationContextStep EquationEquiv)
 open Prenex
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 
 /-! ## Substitution through a context -/
@@ -270,7 +270,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationGenerator)
 
 /-- **An assignment of terms of the sorts of the variables**: every variable of the source context is sent to an
 object of its sort in the target context. -/
-structure SortedAssignment (language : LanguageDef) (free : FreeTypeContext) (bound target : List TypeExpr)
+structure SortedAssignment (language : LanguageDef.Source) (free : FreeTypeContext) (bound target : List TypeExpr)
     (assignment : Assignment) : Prop where
   typed : ∀ index type, bound[index]? = some type → HasType language free target (assignment index) type
   objects : ObjectAssignment assignment

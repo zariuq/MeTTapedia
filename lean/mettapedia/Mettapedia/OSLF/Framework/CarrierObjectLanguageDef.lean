@@ -174,7 +174,7 @@ rules; universe codes and typing rules are added by the existing checked
 per-carrier construction. -/
 def carrierSignature {source : ValidatedLanguageDef}
     {request : CarrierObjectClosure.Request source}
-    (naming : Naming request) : LanguageDef :=
+    (naming : Naming request) : LanguageDef.Source :=
   { name := "$oslf:carrier-objects:" ++ source.language.name
     types := carrierTypes naming
     terms := []
@@ -185,7 +185,7 @@ theorem carrierTypeNames {source : ValidatedLanguageDef}
     {request : CarrierObjectClosure.Request source}
     (naming : Naming request) :
     (carrierSignature naming).typeNames = List.ofFn naming.name := by
-  dsimp only [carrierSignature, LanguageDef.typeNames]
+  dsimp only [carrierSignature, LanguageDef.Source.typeNames]
   simp [carrierTypes, List.map_ofFn,
     Function.comp_def, TypeDecl.plain]
 
@@ -200,7 +200,7 @@ theorem carrierSignature_valid {source : ValidatedLanguageDef}
     {request : CarrierObjectClosure.Request source}
     (naming : Naming request) :
     (carrierSignature naming).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
   · exact carrierTypeNames_nodup naming
@@ -409,7 +409,7 @@ theorem indexedAppendExtension_apply {source : ValidatedLanguageDef}
 theorem length_universeCodes {source : ValidatedLanguageDef}
     {request : CarrierObjectClosure.Request source}
     (naming : Naming request) :
-    (validated naming).1.toLanguageDef.terms.length =
+    (validated naming).1.toSource.terms.length =
       2 * request.objects.length := by
   change (CarrierUniverseSignature.terms
     (validatedCarrierSignature naming)).length = _
@@ -454,7 +454,7 @@ namespace Canary
 def carrierA : TypeDecl :=
   TypeDecl.plain "carrier-object-language-canary:A"
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "carrier-object-language-canary"
     types := [carrierA]
     terms := []
@@ -462,8 +462,8 @@ def sourceLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [sourceLanguage, LanguageDef.typeNames, carrierA, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [sourceLanguage, LanguageDef.Source.typeNames, carrierA, TypeDecl.plain]
 
 def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
@@ -480,7 +480,7 @@ def request : CarrierObjectClosure.Request source where
     subst object
     intro name nameMembership
     simpa [arrowToVector, vectorA, baseA, TypeExpr.baseNames, source,
-      sourceLanguage, LanguageDef.typeNames] using nameMembership
+      sourceLanguage, LanguageDef.Source.typeNames] using nameMembership
 
 def naming : Naming request := Naming.indexed request
 
@@ -488,7 +488,7 @@ def naming : Naming request := Naming.indexed request
 codes, three typing judgments, and three universe axioms. -/
 theorem sparse_generated_counts :
     (carrierTypes naming).length = 3 ∧
-      (validated naming).1.toLanguageDef.terms.length = 6 ∧
+      (validated naming).1.toSource.terms.length = 6 ∧
       (validated naming).1.judgments.length = 3 ∧
       (validated naming).1.rules.length = 3 := by
   decide

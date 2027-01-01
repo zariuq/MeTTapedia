@@ -9,7 +9,7 @@ public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# Binder-resolved semantic FOF LanguageDef
+# Binder-resolved semantic FOF LanguageDef.Source
 
 This inert, validated language is the semantic target of named-variable
 resolution and the source of connective normalization. Bound variables use a
@@ -106,7 +106,7 @@ def ownTypes : List TypeDecl := [
   "TptpResolvedFof:Index", "TptpResolvedFof:Term",
   "TptpResolvedFof:Terms", "TptpResolvedFof:Formula"]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpResolvedFof"
   types := TptpFofSymbolLanguageDef.language.types ++ ownTypes
   terms

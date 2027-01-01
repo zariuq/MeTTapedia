@@ -5,11 +5,11 @@ public import Mettapedia.OSLF.Framework.LanguageMorphism
 public import Mettapedia.ProbabilityTheory.Hypercube.WeaknessOrder
 
 /-!
-# GSLT Hypercube Functor: ProbabilityVertex → LanguageDef → OSLF
+# GSLT Hypercube Functor: ProbabilityVertex → LanguageDef.Source → OSLF
 
 This module connects the 13-axis probability hypercube to the OSLF pipeline:
 
-1. Each `ProbabilityVertex` determines a `LanguageDef` (via `vertexLanguageDef`)
+1. Each `ProbabilityVertex` determines a `LanguageDef.Source` (via `vertexLanguageDef`)
 2. Weakness morphisms (v ≤ w, i.e. w is weaker) induce **forward simulation**:
    reductions in the weaker language lift to reductions in the stronger language
 3. Each vertex gets a full OSLF type system (`vertexOSLF`) with Galois connection
@@ -49,7 +49,7 @@ monotonicity (`activeRules_subset_of_le`). -/
 /-- Core declarative one-step reduction is monotone in the rule set.  This is
 the general version for any `RelationEnv`, with no restriction on premises. -/
 theorem contextualStep_mono_rules
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     {relEnv : RelationEnv} {p q : Pattern}
     (hred : Step (engineBasePremises relEnv) lang₁ p q) :
@@ -105,7 +105,7 @@ the target language has strictly more rewrite rules. -/
 
 /-- A forward simulation morphism between two languages.
     Weaker notion than `LanguageMorphism` — only forward simulation required. -/
-structure ForwardMorphism (L₁ L₂ : LanguageDef) where
+structure ForwardMorphism (L₁ L₂ : LanguageDef.Source) where
   /-- Maps L₁ terms to L₂ terms -/
   mapTerm : Pattern → Pattern
   /-- The term map descends to the semantic equation classes. -/
@@ -143,14 +143,14 @@ def weaknessForwardMorphism {v w : ProbabilityVertex} (h : v ≤ w) :
 
 /-! ## §4: Forward Fiber over the Hypercube
 
-A `ForwardFiber` assigns a LanguageDef to each vertex and provides forward
+A `ForwardFiber` assigns a LanguageDef.Source to each vertex and provides forward
 morphisms along weakness edges.  Unlike `LanguageFiber`, it does not
 require backward simulation. -/
 
 /-- A family of LanguageDefs indexed by a preorder with forward morphisms. -/
 structure ForwardFiber (V : Type*) [Preorder V] where
   /-- Language at each vertex -/
-  lang : V → LanguageDef
+  lang : V → LanguageDef.Source
   /-- Forward morphism along each weakness step -/
   morph : ∀ {v w : V}, v ≤ w → ForwardMorphism (lang w) (lang v)
 

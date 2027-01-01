@@ -33,7 +33,7 @@ def trial := enclosed (sample data)
 def fresh := apart (.fvar "external") b
 def clash := apart (.fvar "external") (.fvar "external")
 
-def each (l k : LanguageDef) (leg : Phase) :=
+def each (l k : LanguageDef.Source) (leg : Phase) :=
   [signature l k (templates leg),
    Native.accepts .rows (image leg) source l target k trial,
    Native.accepts .native (image leg) source l doubled k trial,
@@ -42,12 +42,12 @@ def each (l k : LanguageDef) (leg : Phase) :=
    Native.accepts .rows (image leg) source l target k fresh,
    Native.accepts .native (image leg) source l target k clash]
 
-def pair {α : Type} (inspect : LanguageDef → LanguageDef → α) := do
+def pair {α : Type} (inspect : LanguageDef.Source → LanguageDef.Source → α) := do
   let s ← picked "Source"
   let t ← picked "Target"
   return inspect s.language t.language
 
-theorem pair_eq {α : Type} (inspect : LanguageDef → LanguageDef → α) :
+theorem pair_eq {α : Type} (inspect : LanguageDef.Source → LanguageDef.Source → α) :
     pair inspect = some (inspect input.definition output.definition) := by
   rw [pair,source_eq,target_eq]
   rfl

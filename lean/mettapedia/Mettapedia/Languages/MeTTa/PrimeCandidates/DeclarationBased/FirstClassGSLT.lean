@@ -1528,7 +1528,7 @@ open AuthoredTypeExpressions
 open Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.SourceMetadata
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- The native function type follows the original newest-first binding
 context, using actual arrow types of the declared source sort. -/
@@ -1598,14 +1598,14 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.SourceMetadata
 namespace NativeTemplate
 open Declarations.BindingSignaturePackage
 open SchemaTemplates
-variable {language : LanguageDef} {M : List (MetaArity (sourceSignature language))}
+variable {language : LanguageDef.Source} {M : List (MetaArity (sourceSignature language))}
 variable {source : List (DeclaredSort language)} {sort : DeclaredSort language}
 
-def names (scope : DeclName) (language : LanguageDef) : Names (sourceSignature language) where
+def names (scope : DeclName) (language : LanguageDef.Source) : Names (sourceSignature language) where
   sort := fun selected => BindingSyntax.Wire.sortName scope selected.val
   operator := fun operator => BindingSyntax.Wire.operatorName scope language operator.original
 
-theorem names_injective (scope : DeclName) (language : LanguageDef) :
+theorem names_injective (scope : DeclName) (language : LanguageDef.Source) :
     Function.Injective (declarationName (names scope language)) := by
   intro first second same
   cases first with
@@ -1634,7 +1634,7 @@ theorem names_injective (scope : DeclName) (language : LanguageDef) :
 
 def parameterNamespace (scope : DeclName) : DeclName := .str scope "metavariable"
 
-theorem names_unselected (scope : DeclName) (language : LanguageDef)
+theorem names_unselected (scope : DeclName) (language : LanguageDef.Source)
     (symbol : Symbol (sourceSignature language)) :
     FiniteParameters.indexedPositions (parameterNamespace scope) M.length
       (declarationName (names scope language) symbol) = none := by
@@ -1816,7 +1816,7 @@ open AuthoredTypeExpressions
 open Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.SourceMetadata
 
-protected def baseLanguage : LanguageDef where
+protected def baseLanguage : LanguageDef.Source where
   name := "full-rule-interface"
   types := [⟨"A", .ast⟩, ⟨"B", .ast⟩]
   terms := []
@@ -1847,7 +1847,7 @@ protected def spec : RuleBindingSpec where
   occurrences := [⟨"x", .left, [0,0], [.bvar 1,.bvar 0]⟩, ⟨"x", .right, [0,0], [.bvar 1,.bvar 0]⟩]
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (spec)
 
-protected def language : LanguageDef := {baseLanguage with rewrites := [{rule with bindings := some spec}]}
+protected def language : LanguageDef.Source := {baseLanguage with rewrites := [{rule with bindings := some spec}]}
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (language)
 protected def metadata : Metadata Controls.language rule spec := (metadata? Controls.language rule spec).get (by decide +kernel)
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (metadata)
@@ -1946,7 +1946,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.SourceMetadata
 open Declarations.BindingSignaturePackage
 open SchemaTemplates
 
-protected def language : LanguageDef where
+protected def language : LanguageDef.Source where
   name := "used-native-function-parameters"
   types := [⟨"A", .ast⟩, ⟨"Empty", .ast⟩]
   terms := []

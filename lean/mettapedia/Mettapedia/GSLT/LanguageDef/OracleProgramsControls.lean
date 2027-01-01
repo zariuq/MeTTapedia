@@ -20,7 +20,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Dynamics.ResumptionAlgebra
 open OracleExtension OracleRealization OracleTraces
 
-def language := { LanguageDef.empty "QueueService" with types := [TypeDecl.plain "Message"] }
+def language := { LanguageDef.Source.empty "QueueService" with types := [TypeDecl.plain "Message"] }
 def receiveDecl : OracleDecl := ⟨"receive",[],.base "Message"⟩
 def ackDecl : OracleDecl := ⟨"acknowledge",[.base "Message"],.base "Message"⟩
 def library : AdmittedLibrary language := ⟨[receiveDecl,ackDecl],by decide⟩

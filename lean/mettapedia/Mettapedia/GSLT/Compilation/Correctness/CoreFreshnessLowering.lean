@@ -41,7 +41,7 @@ private theorem capture_clean {name x y : String} {i d : Nat} {b : Binding}
       split <;> rfl
     · simp [capturedStep,valid,bind,Except.bind,throw,throwThe,MonadExceptOf.throw] at h
 
-variable {l : LanguageDef} {r : AuthoredRule} {sorts : List (String × TypeExpr)}
+variable {l : LanguageDef.Source} {r : AuthoredRule} {sorts : List (String × TypeExpr)}
   {expanded : List (String × Nat)} {authored : List Premise} {bound : Anchors}
   {i d : Nat} {known : List Binding} {p : Premise} {ps : List Premise}
 
@@ -90,7 +90,7 @@ private theorem lower_premises {rows : List Lowered}
         cases h
         exact congrArg₂ List.cons (lower_premise head) (ih tail)
 
-theorem by_sort (l : LanguageDef) (expanded : List (String × Nat)) (p : Premise) :
+theorem by_sort (l : LanguageDef.Source) (expanded : List (String × Nat)) (p : Premise) :
     guardFree (corePremise l expanded p) = guardFree p := by
   induction p <;> simp only [corePremise,guardFree, *]
 
@@ -119,11 +119,11 @@ private theorem reduce_flags
     simp only [sorted, Except.mapError, bind, Except.bind] at h
     exact core_flags h
 
-def ruleFlags (g : LanguageDef) (row : RewriteRule) : List Bool :=
+def ruleFlags (g : LanguageDef.Source) (row : RewriteRule) : List Bool :=
   if coreRule g row then row.premises.map guardFree
   else (coreRow g ⟨row.name,row.typeContext,row.premises,row.left,row.right,.rewrite⟩).premises.map guardFree
 
-def lawFlags (g : LanguageDef) (e : Equation) : List Bool :=
+def lawFlags (g : LanguageDef.Source) (e : Equation) : List Bool :=
   if coreEquation g e then e.premises.map guardFree
   else (coreRow g ⟨e.name,e.typeContext,e.premises,e.left,e.right,.equation⟩).premises.map guardFree
 
@@ -181,7 +181,7 @@ theorem equation_flags {law out : Equation} (h : presentEquation l law = .ok out
 
 /-- Compute the guard profile before elaborating a candidate. Existing
 core rows bypass lexical inference, as in the actual reader. -/
-def ready (language : LanguageDef) : Bool :=
+def ready (language : LanguageDef.Source) : Bool :=
   let grammar := canonicalGrammar language
   language.rewrites.all (fun r => (ruleFlags grammar r).all id) &&
     language.equations.all (fun e => (lawFlags grammar e).all id)

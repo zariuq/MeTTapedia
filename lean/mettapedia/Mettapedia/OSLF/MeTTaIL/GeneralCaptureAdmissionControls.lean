@@ -35,7 +35,7 @@ def rule : RewriteRule where
   premises := []
   bindings := some spec
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "capture-boundary"
   types := ["Term", "Name"]
   terms := [

@@ -30,7 +30,7 @@ def good := replace (pack (con "A") (con "B")) rfl
 def bad := replace (pack (con "A") (con "Done")) rfl
 def bare := replace (.collection .hashBag [con "A",con "Done"] none) rfl
 
-def check (r : CollectionRepresentation) (positive negative : Native.Image) (l : LanguageDef) :=
+def check (r : CollectionRepresentation) (positive negative : Native.Image) (l : LanguageDef.Source) :=
   [Native.accepts .rows positive env l env l (parent r),
    Native.accepts .native negative env l env l (parent r),
    Native.accepts .native positive env l .empty l (parent r)]

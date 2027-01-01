@@ -85,7 +85,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- **A module's entry theory read without its binders' reading**: its rows with explicit substitutions and literal
 kinds only, their sorts inferred, as elaboration read them before reading binder names and abstraction slots. -/
-def unboundReading (library : List (String × ModuleData)) (module : ModuleData) : Option LanguageDef :=
+def unboundReading (library : List (String × ModuleData)) (module : ModuleData) : Option LanguageDef.Source :=
   match module.entry with
   | some (path, arguments) =>
       (applyTheory library module path arguments).toOption.bind fun applied =>
@@ -93,10 +93,10 @@ def unboundReading (library : List (String × ModuleData)) (module : ModuleData)
   | none => none
 
 /-- A language with one of its rules. -/
-def only (language : LanguageDef) (rule : RewriteRule) : LanguageDef := { language with «rewrites» := [rule] }
+def only (language : LanguageDef.Source) (rule : RewriteRule) : LanguageDef.Source := { language with «rewrites» := [rule] }
 
 /-- The core context and dependencies of a rule, or why it has none. -/
-def coreOf (language : LanguageDef) (rule : RewriteRule) :
+def coreOf (language : LanguageDef.Source) (rule : RewriteRule) :
     Except Mettapedia.OSLF.MeTTaIL.CoreReduction.Failure
       (List (String × TypeExpr) × Option (List (String × List TypeExpr))) :=
   (reduceRewrite (canonicalGrammar language) rule).map fun core =>
@@ -109,7 +109,7 @@ def termSort : TypeExpr := .base "Term"
 /-! ## A binder's name is the binder -/
 
 /-- `BoundNames`, elaborated. -/
-def boundNames : LanguageDef := module_language_view% BoundNames.language.toOption
+def boundNames : LanguageDef.Source := module_language_view% BoundNames.language.toOption
 
 theorem boundNames_loaded : BoundNames.language.toOption = some boundNames := by decide +kernel
 
@@ -121,14 +121,14 @@ theorem boundNames_elaborated : elaborate BoundNames.library BoundNames.module =
   | ok language => intro loaded; cases loaded; rfl
 
 /-- `BoundNames` as written. -/
-def boundNamesWritten : LanguageDef :=
+def boundNamesWritten : LanguageDef.Source :=
   module_language_view% (writtenLanguage BoundNames.library BoundNames.module)
 
 theorem boundNamesWritten_loaded :
     writtenLanguage BoundNames.library BoundNames.module = some boundNamesWritten := by decide +kernel
 
 /-- `BoundNames` read without bound names. -/
-def boundNamesUnbound : LanguageDef := module_language_view% (unboundReading BoundNames.library BoundNames.module)
+def boundNamesUnbound : LanguageDef.Source := module_language_view% (unboundReading BoundNames.library BoundNames.module)
 
 theorem boundNamesUnbound_loaded :
     unboundReading BoundNames.library BoundNames.module = some boundNamesUnbound := by decide +kernel
@@ -224,7 +224,7 @@ theorem unbound_outer_step :
 /-! ## A metavariable standing for an abstraction -/
 
 /-- `EtaSlots`, elaborated. -/
-def etaSlots : LanguageDef := module_language_view% EtaSlots.language.toOption
+def etaSlots : LanguageDef.Source := module_language_view% EtaSlots.language.toOption
 
 theorem etaSlots_loaded : EtaSlots.language.toOption = some etaSlots := by decide +kernel
 
@@ -236,13 +236,13 @@ theorem etaSlots_elaborated : elaborate EtaSlots.library EtaSlots.module = .ok e
   | ok language => intro loaded; cases loaded; rfl
 
 /-- `EtaSlots` as written. -/
-def etaSlotsWritten : LanguageDef := module_language_view% (writtenLanguage EtaSlots.library EtaSlots.module)
+def etaSlotsWritten : LanguageDef.Source := module_language_view% (writtenLanguage EtaSlots.library EtaSlots.module)
 
 theorem etaSlotsWritten_loaded : writtenLanguage EtaSlots.library EtaSlots.module = some etaSlotsWritten := by
   decide +kernel
 
 /-- `EtaSlots` read without its abstraction slots. -/
-def etaSlotsUnbound : LanguageDef := module_language_view% (unboundReading EtaSlots.library EtaSlots.module)
+def etaSlotsUnbound : LanguageDef.Source := module_language_view% (unboundReading EtaSlots.library EtaSlots.module)
 
 theorem etaSlotsUnbound_loaded : unboundReading EtaSlots.library EtaSlots.module = some etaSlotsUnbound := by
   decide +kernel

@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.ParametricInputs
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.GSLT.LanguageDef
 open ModuleSource
 open ParametricDecode (Rule Hypothesis Goal)
@@ -47,7 +47,7 @@ of the binder constrain the sort of `F` together. For an explicit
 opening the actual argument types the binder and conversely each
 occurrence of the binder constrains the argument. All applications
 in the clause contribute to the same set of equations. -/
-def ordinary (l : LanguageDef) (m : Movements.Movement) (needed : List String) :
+def ordinary (l : LanguageDef.Source) (m : Movements.Movement) (needed : List String) :
     Decode (List (String × TypeExpr)) := do
   let r : Rule TypeExpr :=
     {label := m.label, context := m.context, hypotheses := m.premises,
@@ -63,7 +63,7 @@ def ordinary (l : LanguageDef) (m : Movements.Movement) (needed : List String) :
     let some ty := t.toTypeExpr? | throw "dependent sort for an ordinary declaration"
     return (x,ty)
 
-def grammar (d : ParametricDecode.Context) : LanguageDef :=
+def grammar (d : ParametricDecode.Context) : LanguageDef.Source :=
   let b := ParametricJoins.contents d
   let cs := b.constructors.filterMap fun c => do
     guard c.names.isEmpty
@@ -152,7 +152,7 @@ def forSorts (d : ParametricDecode.Context) (r : Rule S) : Rule S := Id.run do
   let visit := fun p => pure (f := Id) (forFields slots p)
   return {r with hypotheses := ← conditions visit r.hypotheses,goal := ← conclusion visit r.goal}
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 def readings (w : Written Rule) : List (Written Rule) :=
   if l.terms.any (fun c => (CollectionViews.kind c).isSome) then

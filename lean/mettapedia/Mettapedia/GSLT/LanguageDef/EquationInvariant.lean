@@ -95,7 +95,7 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source}
 
 /-- **Invariants.**  A quantity that contexts respect and every generator of
 the equation theory preserves is equal on equivalent terms. -/
@@ -118,7 +118,7 @@ theorem equationEquiv_invariant {α : Type*} (measure : Pattern → α)
 
 /-- The authored equations carry no premise, are matched exactly, and are read by plain substitution: each keeps its
 places (`keepsPlace`). -/
-def PlainEquations (language : LanguageDef) : Prop :=
+def PlainEquations (language : LanguageDef.Source) : Prop :=
   ∀ equation : Equation, List.Mem equation language.equations →
     equation.premises = [] ∧ Pattern.isMatchCorrect equation.left = true ∧
       Pattern.isMatchCorrect equation.right = true ∧ keepsPlace equation = true
@@ -155,7 +155,7 @@ theorem equationInstance_sides (plain : PlainEquations language)
 
 /-- A unit can disappear and so can a retained operation head. Only
 declarations that can remove a head constrain its weight. -/
-def NeutralAlgebras (language : LanguageDef) (weight : String → Nat) : Prop :=
+def NeutralAlgebras (language : LanguageDef.Source) (weight : String → Nat) : Prop :=
   ∀ r ∈ language.terms, ∀ a, r.algebra? = some a →
     (∀ unit, a.unit = some unit → weight unit = 0) ∧
     (r.collectionRepresentation = .wrapped → a.flatten ∨ a.unit.isSome → weight r.label = 0)

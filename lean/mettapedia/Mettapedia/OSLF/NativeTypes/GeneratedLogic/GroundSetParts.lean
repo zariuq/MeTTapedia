@@ -37,7 +37,7 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon canon_collection canon_apply arrange arrange_mem
   arrange_eq_of_presents members_map)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {carrier : GrammarRule} {sort : String}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {carrier : GrammarRule} {sort : String}
 
 /-- **The splits of a canonical ground set**: the canonical forms of the two parts of each covering of its members. -/
 def coveringSplits : Pattern → CollType → List (Pattern × Pattern)

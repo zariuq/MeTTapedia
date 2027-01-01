@@ -18,13 +18,12 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open scoped LanguageDef.ModuleSource.Commands
 #module_tree "../examples/evaluation/PremiseValueRoots.module" as Guest
 #module_tree "../examples/evaluation/GuardedFrames.module" as FramedGuest
-open private readTerm from Mettapedia.GSLT.Compilation.EvaluationClosedPremiseWire
 
 private def expectOk {α} : Except String α → IO α
   | .error msg => throw (IO.userError msg)
   | .ok x => pure x
 
-private def rejectsSortChange (l : LanguageDef) (label : String) (mutate : RewriteRule → RewriteRule) : IO Unit :=
+private def rejectsSortChange (l : LanguageDef.Source) (label : String) (mutate : RewriteRule → RewriteRule) : IO Unit :=
   let rows := l.rewrites.map fun rule => if rule.name == label then mutate rule else rule
   match SourceTyping.check {l with «rewrites» := rows} with
   | .error msg =>
@@ -123,10 +122,10 @@ private def exercise (specification : Atom) : IO Unit := do
       src,target,.grounded (.string packetFile),.grounded (.string programFile),
       .grounded (.string storeFile),.grounded (.string replyFile),.symbol expected] := specification
     | throw (IO.userError "malformed guarded observer case")
-  let s ← expectOk (readTerm src)
+  let s ← expectOk (Wire.readTerm src)
   let goal ← expectOk (match target with
     | .symbol "any-value" => .ok Goal.anyValue
-    | .expression [.symbol "value",a] => Goal.exactValue <$> readTerm a
+    | .expression [.symbol "value",a] => Goal.exactValue <$> Wire.readTerm a
     | _ => .error "expected a value observation")
   let p ← expectOk (if tree = "Framed" then
     EvaluationLocalWords.compileLocal FramedGuest.library FramedGuest.document mode (some tree)

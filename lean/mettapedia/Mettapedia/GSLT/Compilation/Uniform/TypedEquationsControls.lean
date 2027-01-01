@@ -65,13 +65,13 @@ open Mettapedia.GSLT.Corpus (aliased rho univAlg)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- The labels of a presentation's constructors, the supply of its runs. -/
-def labelsOf (language : LanguageDef) : List String := language.terms.map (·.label)
+def labelsOf (language : LanguageDef.Source) : List String := language.terms.map (·.label)
 
-theorem labelsOf_supplied (language : LanguageDef) : ∀ rule ∈ language.terms, rule.label ∈ labelsOf language :=
+theorem labelsOf_supplied (language : LanguageDef.Source) : ∀ rule ∈ language.terms, rule.label ∈ labelsOf language :=
   fun _ member => List.mem_map_of_mem member
 
 /-- A presentation without rewrites types its redexes at every set of sorts. -/
-theorem typesRedexesOn_of_ruleFree {language : LanguageDef} (ruleFree : language.rewrites = [])
+theorem typesRedexesOn_of_ruleFree {language : LanguageDef.Source} (ruleFree : language.rewrites = [])
     (contexts : Set (List TypeExpr)) (sorts : Set TypeExpr) :
     TypesRedexesOn [] language FreeTypeContext.empty contexts sorts := by
   intro rule member
@@ -197,7 +197,7 @@ theorem aliased_reaches : ∃ u, Relation.ReflTransGen
 /-! ## ρ: a bare-variable side read only at its sort -/
 
 /-- ρ's equational presentation: its grammar, with the laws of `PPar`, and `QuoteDrop`. -/
-def rhoEquational : LanguageDef := { rho with «rewrites» := [] }
+def rhoEquational : LanguageDef.Source := { rho with «rewrites» := [] }
 
 def procSort : TypeExpr := .base "Proc"
 def nameSort : TypeExpr := .base "Name"
@@ -209,7 +209,7 @@ def quotedZero : Pattern := .apply "NQuote" [zeroProcess]
 def quotedDropName : Pattern := .apply "NQuote" [.apply "PDrop" [quotedZero]]
 
 /-- `@(*0)` is no term at any sort: `*` asks a name and `0` is a process. -/
-theorem quotedDrop_untyped {language : LanguageDef} (sameTerms : language.terms = rho.terms)
+theorem quotedDrop_untyped {language : LanguageDef.Source} (sameTerms : language.terms = rho.terms)
     (type : TypeExpr) : ¬ HasType language FreeTypeContext.empty [] quotedDrop type := by
   intro typed
   obtain ⟨quote, quoteMember, quoteLabel, -, -, quoteArguments⟩ := hasType_apply_inversion typed
@@ -431,7 +431,7 @@ theorem univAlg_absorbs_one : ∃ program, clausesOf univAlg (labelsOf univAlg) 
 /-! ## A one-sided name chosen by a guarded generator -/
 
 /-- Chaos at a sort: `PChaos` and a wrapped bag of processes. -/
-def chaosLanguage : LanguageDef :=
+def chaosLanguage : LanguageDef.Source :=
   { «name» := "sortedChaos", «types» := ["Proc"]
     «terms» := [{ label := "PChaos", category := "Proc", params := [], syntaxPattern := [] },
       { label := "PPar", category := "Proc", params := [.simple "ps" (.collection .hashBag procSort)],

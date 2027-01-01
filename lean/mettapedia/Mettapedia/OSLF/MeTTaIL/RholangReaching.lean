@@ -99,28 +99,28 @@ def ground (label spelling : String) : GrammarRule :=
   { label, category := "Proc", params := [], syntaxPattern := [.terminal spelling] }
 
 /-- Rho's grammar, equation and COMM, with the ground processes of the example. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { GeneralRho.language with
     name := "RholangCore"
     terms := rhoCalc.terms ++
       [ground "Int0" "int0", ground "Int1" "int1", ground "Int42" "int42", ground "StrIn" "str_in"] }
 
 theorem language_valid : language.validate = [] := by
-  simp [LanguageDef.validate, language, ground, GeneralRho.language, GeneralRho.comm, rhoCalc,
+  simp [LanguageDef.Source.validate, language, ground, GeneralRho.language, GeneralRho.comm, rhoCalc,
     rhoCommRewrite, rhoParCongRewrite, Mettapedia.GSLT.Examples.ScopedRhoBinding.scopedParCongRewrite,
     Mettapedia.GSLT.Examples.RestAwareTyping.declaredParCongRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
     TypeExpr.name, TypeExpr.funType, TypeExpr.bag, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]

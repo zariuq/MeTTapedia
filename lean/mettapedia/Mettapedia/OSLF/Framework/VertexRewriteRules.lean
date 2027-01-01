@@ -6,7 +6,7 @@ public import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
 /-!
 # Vertex-Parameterized PLN Selector Rules
 
-This module assigns a concrete `LanguageDef` rewrite set to each
+This module assigns a concrete `LanguageDef.Source` rewrite set to each
 `ProbabilityVertex` in the 13-axis hypercube.
 
 Design:
@@ -48,8 +48,8 @@ def activeRules (v : ProbabilityVertex) : List RewriteRule :=
     (if familyRuleActive v then [ruleExtBayesFamily] else []) ++
     (if normalizeRuleActive v then [ruleNormalizeStrength] else [])
 
-/-- The per-vertex PLN selector `LanguageDef`. -/
-def vertexLanguageDef (v : ProbabilityVertex) : LanguageDef where
+/-- The per-vertex PLN selector `LanguageDef.Source`. -/
+def vertexLanguageDef (v : ProbabilityVertex) : LanguageDef.Source where
   name := "PLNSelectorVertex"
   types := ["Proc", "Family"]
   terms := []

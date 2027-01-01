@@ -242,7 +242,7 @@ structure FrameSet.Equivariant (F : FrameSet) : Prop where
     F.group () ct (elems.map (renameFVars (swapName a b))) rest = F.group () ct elems rest
 
 /-- **The frames a language declares read no names**: only the arity of an application. -/
-theorem declared_equivariant (lang : LanguageDef) : (FrameSet.declared lang).Equivariant :=
+theorem declared_equivariant (lang : LanguageDef.Source) : (FrameSet.declared lang).Equivariant :=
   ⟨fun _ _ _ _ _ => by simp [FrameSet.declared], fun _ _ _ _ _ => by simp [FrameSet.declared],
     fun _ _ _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
 

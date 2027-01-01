@@ -56,7 +56,7 @@ by, and the two conditions — the instruments' administrative vocabulary is
 fresh, and the authored rules call only within the vocabulary. -/
 structure Setting where
   /-- The authored presentation. -/
-  lang : LanguageDef
+  lang : LanguageDef.Source
   /-- The collection kind the opening request uses. -/
   cut : CollType
   /-- The instrument set: which declared constructors the observer may open. -/
@@ -72,7 +72,7 @@ structure Setting where
 
 /-- The engine's one-step relation at a fixed fuel: a successor is one the
 engine computes. -/
-def computedStep (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+def computedStep (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : Pattern) : Prop :=
   target ∈ rewriteAt base lang fuel source
 
@@ -356,7 +356,7 @@ def abRule : RewriteRule where
   right := .apply "B" []
 
 /-- The presentation. -/
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "AB"
   types := [TypeDecl.plain "P"]
   terms := [aRule, bRule]

@@ -1,12 +1,12 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.TotalGSLT
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.Authoring
 
 /-!
 # A flat calculus language definition
 
-`CalculusLanguageDef` literally extends `LanguageDef` with judgments and
+`CalculusLanguageDef` literally extends `LanguageDef.Source` with judgments and
 inference rules.  The inherited fields remain flat in record syntax, so a
 human authors one definition rather than a language block, a calculus block,
 and a pairing step.
@@ -25,16 +25,11 @@ def myLanguage : CalculusLanguageDef where
 Every field has a default, so an author writes only what the language has, in
 one record — no separate calculus and no pairing step.
 
-The generic extension mechanism is `ExtendedLanguageDef layer`.  This record
-is its proof-calculus-specific flat front end; it is not a closed list of every
-extension a language may ever have.  Logic, oracle, reflection, and future
-layers compose through `CompositionalLayer.product` rather than by adding
-unrelated optional fields here.  A human-facing authoring DSL may flatten
-those products syntactically without changing their canonical meaning.
-
-The five original fields are untouched and remain canonical: `toLanguageDef`
-is a plain field selection.  The checker, totalizer, and downstream compilers
-consume this same flat object; there is no parallel pair representation.
+The flat record specializes `LanguageDef calculusLayer`.
+`toSource` selects its five source fields. To use the declarations
+together with other layers, `toExtended` exposes the same data in the
+dependent total space. `equivExtended` proves that flattening and
+attaching the calculus layer are inverse operations.
 
 `toGSLTUsing` is the general point.  An admitted `CalculusLanguageDef` whose
 reductions respect its equations in an explicit relation environment denotes
@@ -80,16 +75,15 @@ variable (extended : CalculusLanguageDef)
 layer-indexed definition.  This conversion changes no field: it merely exposes
 the canonical `calculusLayer` index that supplies the authored GSLT and its
 concatenation laws. -/
-def toExtended : ExtendedLanguageDef calculusLayer where
-  toLanguageDef := extended.toLanguageDef
-  extension := extended.toCalculus
+def toExtended : LanguageDef calculusLayer :=
+  ⟨extended.toSource, extended.toCalculus⟩
 
 /-- Recover the flat calculus specialization from the generic calculus layer.
 This is field selection in the opposite direction; no validation or semantic
 information is reconstructed. -/
-def ofExtended (definition : ExtendedLanguageDef calculusLayer) :
+def ofExtended (definition : LanguageDef calculusLayer) :
     CalculusLanguageDef where
-  toLanguageDef := definition.toLanguageDef
+  toSource := definition.base
   judgments := definition.extension.judgments
   rules := definition.extension.rules
   conversion := definition.extension.conversion
@@ -101,21 +95,21 @@ def ofExtended (definition : ExtendedLanguageDef calculusLayer) :
 
 /-- A generic calculus-layer definition is recovered exactly after flattening. -/
 @[simp] theorem toExtended_ofExtended
-    (definition : ExtendedLanguageDef calculusLayer) :
+    (definition : LanguageDef calculusLayer) :
     (ofExtended definition).toExtended = definition :=
   rfl
 
 /-- The ergonomic flat record and the generic coGSLT-indexed calculus
 extension are equivalent authoring forms. -/
 def equivExtended :
-    CalculusLanguageDef ≃ ExtendedLanguageDef calculusLayer where
+    CalculusLanguageDef ≃ LanguageDef calculusLayer where
   toFun := toExtended
   invFun := ofExtended
   left_inv := ofExtended_toExtended
   right_inv := toExtended_ofExtended
 
 @[simp] theorem toExtended_language :
-    extended.toExtended.toLanguageDef = extended.toLanguageDef :=
+    extended.toExtended.base = extended.toSource :=
   rfl
 
 @[simp] theorem toExtended_calculus :
@@ -131,7 +125,7 @@ canonical calculus-authoring GSLT. -/
 /-- The human-facing flat fields elaborate through that GSLT to exactly the
 calculus projection. -/
 @[simp] theorem toExtended_elaborate_authoredSource :
-    calculusLayer.elaborate extended.toLanguageDef
+    calculusLayer.elaborate extended.toSource
         extended.toExtended.authoredSource =
       some extended.toCalculus :=
   extended.toExtended.elaborate_authoredSource
@@ -156,13 +150,13 @@ calculus. -/
 def toGSLTUsing (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
     (laws : ReductionRespectsEquationsUsing relations
-      extended.toLanguageDef) : GSLT :=
+      extended.toSource) : GSLT :=
   combinedGSLTUsing relations (extended.validated admitted) laws
 
 /-- Convenient relation-aware totalization for equation-free languages. -/
 def toGSLTUsingOfEquationFree (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
-    (free : extended.toLanguageDef.isEquationFree = true) : GSLT :=
+    (free : extended.toSource.isEquationFree = true) : GSLT :=
   extended.toGSLTUsing relations admitted
     (ReductionRespectsEquationsUsing.of_equation_free relations free)
 
@@ -170,16 +164,16 @@ def toGSLTUsingOfEquationFree (relations : RelationEnv)
 required for authored rewrites to descend through authored equations in the
 empty relation environment. -/
 def toGSLT (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef) : GSLT :=
+    (laws : ReductionRespectsEquations extended.toSource) : GSLT :=
   combinedGSLT (extended.validated admitted) laws
 
 /-- Convenient totalization for languages with no equation generators. -/
 def toGSLTOfEquationFree (admitted : extended.isAdmitted = true)
-    (free : extended.toLanguageDef.isEquationFree = true) : GSLT :=
+    (free : extended.toSource.isEquationFree = true) : GSLT :=
   extended.toGSLT admitted (ReductionRespectsEquations.of_equation_free free)
 
 theorem toGSLT_eq_toGSLTUsing_empty (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef) :
+    (laws : ReductionRespectsEquations extended.toSource) :
     extended.toGSLT admitted laws =
       extended.toGSLTUsing RelationEnv.empty admitted laws :=
   rfl
@@ -189,7 +183,7 @@ state. -/
 theorem toGSLTUsing_Term (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
     (laws : ReductionRespectsEquationsUsing relations
-      extended.toLanguageDef) :
+      extended.toSource) :
     (extended.toGSLTUsing relations admitted laws).Term =
       (Pattern ⊕ GoalState) :=
   rfl
@@ -200,10 +194,10 @@ right. -/
 theorem toGSLTUsing_rewrites (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
     (laws : ReductionRespectsEquationsUsing relations
-      extended.toLanguageDef) :
+      extended.toSource) :
     (extended.toGSLTUsing relations admitted laws).rewrites =
       GSLT.SumStep
-        (languageGSLTUsing relations extended.toLanguageDef laws)
+        (languageGSLTUsing relations extended.toSource laws)
         (proofSearchGSLT (extended.validated admitted)) :=
   rfl
 
@@ -211,11 +205,11 @@ theorem toGSLTUsing_rewrites (relations : RelationEnv)
 theorem toGSLTUsing_object_step (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
     (laws : ReductionRespectsEquationsUsing relations
-      extended.toLanguageDef)
+      extended.toSource)
     (source target : Pattern) :
     (extended.toGSLTUsing relations admitted laws).Step
         (inLanguage source) (inLanguage target) ↔
-      langReducesUsing relations extended.toLanguageDef source target :=
+      langReducesUsing relations extended.toSource source target :=
   combinedGSLTUsing_language_step relations (extended.validated admitted)
     laws source target
 
@@ -223,7 +217,7 @@ theorem toGSLTUsing_object_step (relations : RelationEnv)
 theorem toGSLTUsing_proof_step (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
     (laws : ReductionRespectsEquationsUsing relations
-      extended.toLanguageDef)
+      extended.toSource)
     (source target : GoalState) :
     (extended.toGSLTUsing relations admitted laws).Step
         (inCalculus source) (inCalculus target) ↔
@@ -236,7 +230,7 @@ search. -/
 theorem toGSLTUsing_no_crossing (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
     (laws : ReductionRespectsEquationsUsing relations
-      extended.toLanguageDef)
+      extended.toSource)
     (pattern : Pattern) (state : GoalState) :
     ¬ (extended.toGSLTUsing relations admitted laws).Step
         (inLanguage pattern) (inCalculus state) ∧
@@ -249,7 +243,7 @@ theorem toGSLTUsing_no_crossing (relations : RelationEnv)
 theorem toGSLTUsing_derivability (relations : RelationEnv)
     (admitted : extended.isAdmitted = true)
     (laws : ReductionRespectsEquationsUsing relations
-      extended.toLanguageDef)
+      extended.toSource)
     (goals : GoalState) :
     Nonempty (DerivationList (extended.validated admitted) goals) ↔
       (extended.toGSLTUsing relations admitted laws).MultiStep
@@ -259,30 +253,30 @@ theorem toGSLTUsing_derivability (relations : RelationEnv)
 
 /-- **The carrier**: an object pattern, or a proof-obligation state. -/
 theorem toGSLT_Term (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef) :
+    (laws : ReductionRespectsEquations extended.toSource) :
     (extended.toGSLT admitted laws).Term = (Pattern ⊕ GoalState) := rfl
 
 /-- **The reduction relation**: extended object reduction on one side, backward
 inference-rule application on the other. -/
 theorem toGSLT_rewrites (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef) :
+    (laws : ReductionRespectsEquations extended.toSource) :
     (extended.toGSLT admitted laws).rewrites =
-      GSLT.SumStep (languageGSLT extended.toLanguageDef laws)
+      GSLT.SumStep (languageGSLT extended.toSource laws)
         (proofSearchGSLT (extended.validated admitted)) := rfl
 
 /-- **The object language embeds faithfully.**  Declaring judgments and rules
 changes no object-term reduction, in either direction. -/
 theorem toGSLT_object_step (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef)
+    (laws : ReductionRespectsEquations extended.toSource)
     (source target : Pattern) :
     (extended.toGSLT admitted laws).Step
         (inLanguage source) (inLanguage target) ↔
-      langReducesUsing RelationEnv.empty extended.toLanguageDef source target :=
+      langReducesUsing RelationEnv.empty extended.toSource source target :=
   combinedGSLT_language_step (extended.validated admitted) laws source target
 
 /-- **The calculus embeds faithfully.** -/
 theorem toGSLT_proof_step (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef)
+    (laws : ReductionRespectsEquations extended.toSource)
     (source target : GoalState) :
     (extended.toGSLT admitted laws).Step
         (inCalculus source) (inCalculus target) ↔
@@ -292,7 +286,7 @@ theorem toGSLT_proof_step (admitted : extended.isAdmitted = true)
 /-- **Nothing crosses**, so the object fragment of the theory is exactly the
 extended object language. -/
 theorem toGSLT_no_crossing (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef)
+    (laws : ReductionRespectsEquations extended.toSource)
     (pattern : Pattern) (state : GoalState) :
     ¬ (extended.toGSLT admitted laws).Step
         (inLanguage pattern) (inCalculus state) ∧
@@ -302,7 +296,7 @@ theorem toGSLT_no_crossing (admitted : extended.isAdmitted = true)
 
 /-- **Derivability is reduction**, inside the one theory. -/
 theorem toGSLT_derivability (admitted : extended.isAdmitted = true)
-    (laws : ReductionRespectsEquations extended.toLanguageDef)
+    (laws : ReductionRespectsEquations extended.toSource)
     (goals : GoalState) :
     Nonempty (DerivationList (extended.validated admitted) goals) ↔
       (extended.toGSLT admitted laws).MultiStep
@@ -345,9 +339,9 @@ def evenNumbers : CalculusLanguageDef where
          .apply "Even" [.apply "s" [.apply "s" [.fvar "n"]]] }]
 
 theorem evenNumbers_admitted : evenNumbers.isAdmitted = true := by
-  have validate : evenNumbers.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [evenNumbers, LanguageDef.typeNames, TypeDecl.plain,
+  have validate : evenNumbers.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [evenNumbers, LanguageDef.Source.typeNames, TypeDecl.plain,
         TermParam.typeExpr, TypeExpr.baseNames]
   unfold isAdmitted CalculusLanguageDef.isValid
     CalculusLanguageDef.hasValidLocalRules

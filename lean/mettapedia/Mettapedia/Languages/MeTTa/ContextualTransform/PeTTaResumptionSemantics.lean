@@ -139,18 +139,20 @@ theorem live_resume_eq_fresh_entry (policy : Policy) (observe : World → Key �
       evalAt policy .entry observe other prepare execute := by
   simp
 
-/-- The modes belong to the already entered application. An edit by one
-argument is visible to the remaining source evaluations and later equation
-lookup. The remaining arguments keep the modes picked at entry. -/
+/-- The modes belong to the already entered application, and so does the decision
+that it is a call. An edit by one argument is visible to the remaining source
+evaluations and later equation lookup. The remaining arguments keep the modes
+picked at entry. -/
 theorem argument_edit_keeps_entry_modes {Name Value Edit Candidate : Type}
     (model : Model World Name Value Edit Candidate) (world : World)
     (head : Name) (edit : Edit) (rest : Exprs Name Value Edit)
     (modes : List ArgumentMode)
-    (atEntry : model.argumentModes world head = .evaluate :: modes) :
+    (atEntry : model.argumentModes world head = .evaluate :: modes)
+    (function : model.isFunction world head = true) :
     eval model (.apply head (.cons (.edit edit) rest)) world =
       ((evalArgs model modes rest).bind fun values =>
         invokeAtEntry model head (model.editValue edit :: values)) (model.update edit world) := by
-  simp only [eval, atEntry, evalArgs,
+  simp only [eval, atEntry, function, ite_true, evalArgs,
     Mettapedia.Languages.MeTTa.PeTTa.LibTransform.Search.bind,
     Mettapedia.Languages.MeTTa.PeTTa.LibTransform.Trace.bind, Trace.append_done]
   rw [Trace.bind_assoc]
@@ -210,8 +212,9 @@ theorem live_named_eq_source (boundary : Boundary) (preparedIn : Store) (head : 
   simp only [DecisionStaging.enterLive, run, observe, eval,
     PeTTaWorldSemantics.evalArgs, PeTTaWorldSemantics.Search.pure_bind]
   by_cases empty : equations world head = []
-  · simp [empty, invokeAtEntry, nullaryModel]
-  · simp [empty]
+  · simp [empty, nullaryModel]
+  · have function : nullaryModel.isFunction world head = true := by simp [nullaryModel, empty]
+    simp [empty, function]
 
 theorem forward_edit :
     ((install.bind fun _ => named .editsOnly .afterEdit [] "helper") []).drain.1 = [value] ∧

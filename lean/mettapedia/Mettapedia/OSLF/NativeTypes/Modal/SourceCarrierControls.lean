@@ -47,7 +47,7 @@ def doneGrammar : GrammarRule :=
   {label := "Done", category := "Term", params := [], syntaxPattern := []}
 def wrapGrammar : GrammarRule :=
   {label := "Wrap", category := "Term", params := [.simple "body" carrier], syntaxPattern := []}
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "unclassified-abstraction-source"
   types := ["Term"]
   terms := [doneGrammar, wrapGrammar]

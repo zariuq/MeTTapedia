@@ -108,7 +108,7 @@ def literalScopes : TypedOccurrenceReader.LiteralScopes :=
     ((laws.lookup q.name).map labels).getD []
   { rewrites := rewrites.toArray, equations := equations.toArray, marked := v.declaredBare }
 
-def literals : LanguageDef :=
+def literals : LanguageDef.Source :=
   {e.language with terms := e.language.terms.map (display (literalLabels e.name e.value))}
 
 /-- Resolving every operation as an application gives exactly the
@@ -119,7 +119,7 @@ theorem wrapped :
   simp only [BareCollectionSpelling.wrappedGrammar,literals,List.map_map]
   rfl
 
-theorem execution {p : LanguageDef} (chosen : e.presentation = .ok p) :
+theorem execution {p : LanguageDef.Source} (chosen : e.presentation = .ok p) :
     (CoreReduction.canonicalGrammar p).terms =
       (BareCollectionSpelling.wrappedGrammar e.literals).terms := by
   have kept := (ContextualApplications.preserves e.checked).constructors

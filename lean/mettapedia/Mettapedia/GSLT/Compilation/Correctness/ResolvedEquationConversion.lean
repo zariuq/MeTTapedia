@@ -30,12 +30,12 @@ open Control.FairOccurrenceEnumeration (Enumerates)
 open ConversionReads (Ports Firing)
 open ConditionalGrowth (Extension)
 
-variable {notationLanguage l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
 
 /-- The equality used in a guard can be any current layer. Every
 returned assignment comes with a trace of its relation reads and child
 conversions in the original order. -/
-theorem Visit.ports_iff (v : Visit notationLanguage R) (env : RelationEnv) (lang : LanguageDef)
+theorem Visit.ports_iff (v : Visit notationLanguage R) (env : RelationEnv) (lang : LanguageDef.Source)
     (T : EquationClosure.Theory) (side : Orientation) (depth : Nat) (s t : Pattern) :
     EquationClosure.Instance .schematic env lang T v.law side depth s t ↔
       ∃ p, Nonempty (Firing lang depth s t (v.compiled.atSide side) p) ∧ p.available env lang T := by
@@ -55,7 +55,7 @@ theorem Visit.guards_of_firing (v : Visit notationLanguage R) {lang depth s t si
   generalize v.compiled.atSide side = reading at fire ⊢
   cases fire <;> exact ⟨_,rfl⟩
 
-structure Tables (notationLanguage : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l) where
+structure Tables (notationLanguage : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l) where
   equations : List (Visit notationLanguage R)
   rewrites : List (ResolvedCollections.Visit notationLanguage R)
 
@@ -63,7 +63,7 @@ namespace Tables
 
 variable (B : Tables notationLanguage R)
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {l with equations := B.equations.map Visit.law, rewrites := B.rewrites.map (·.result.source)}
 
 def stage (env : RelationEnv) : FilteredExecution.Stage := ⟨B.language,env,.equational⟩

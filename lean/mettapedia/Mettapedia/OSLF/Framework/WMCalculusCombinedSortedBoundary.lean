@@ -60,7 +60,7 @@ theorem combined_validation :
 constructor lookup by label. -/
 theorem combined_constructor_labels_nodup :
     ((wmExtVertexLanguageDef combinedVertex).terms.map (·.label)).Nodup :=
-  LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ combined_validation
+  LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ combined_validation
 
 private theorem combined_simple_parameter_check :
     (wmExtVertexLanguageDef combinedVertex).terms.all

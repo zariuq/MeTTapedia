@@ -56,7 +56,7 @@ theorem mem_placements (congruences : List Nat) (context : List Nat) (k : Nat) :
       · rintro ⟨⟨mem,all⟩,le⟩
         exact ⟨i,mem,rest,(ih rest).mpr ⟨all,le⟩,rfl,rfl⟩
 
-variable {Kind Label : Type} {L : LanguageDef} {reading : LanguageReading}
+variable {Kind Label : Type} {L : LanguageDef.Source} {reading : LanguageReading}
 
 def Refines (ordinal : Kind → Nat) (congruences : List Nat) (kind : Kind) (label : ReactionLabel) : Prop :=
   ∃ sites ⊆ congruences, label = located (ordinal kind) sites

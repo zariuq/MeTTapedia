@@ -255,7 +255,7 @@ def lowerRules : List RewriteRule → Except Refusal (List SRule)
           | .ok others => .ok (lowered :: others)
 
 /-- **Compile an authored bag language to a transform program.** -/
-def compile (language : LanguageDef) : Except Refusal (List SRule) :=
+def compile (language : LanguageDef.Source) : Except Refusal (List SRule) :=
   if language.equations.isEmpty && !language.hasAlgebraDeclarations then lowerRules language.rewrites
   else .error .staticEquations
 
@@ -315,7 +315,7 @@ theorem lowerRules_origins : ∀ {rules : List RewriteRule} {lowered : List SRul
           exact .cons (lowerRule_origin firstLowered) (lowerRules_origins othersLowered)
 
 /-- **Coverage.** Every authored rewrite has its rule, in order, and no other rule exists. -/
-theorem compile_origins {language : LanguageDef} {program : List SRule}
+theorem compile_origins {language : LanguageDef.Source} {program : List SRule}
     (compiled : compile language = .ok program) : List.Forall₂ Origin language.rewrites program := by
   unfold compile at compiled
   split at compiled
@@ -344,13 +344,13 @@ theorem exists_authored {rules : List RewriteRule} {program : List SRule}
       · obtain ⟨rule, inside, origin⟩ := ih later
         exact ⟨rule, List.mem_cons_of_mem _ inside, origin⟩
 
-theorem compile_plain {language : LanguageDef} {program : List SRule}
+theorem compile_plain {language : LanguageDef.Source} {program : List SRule}
     (compiled : compile language = .ok program) : PlainRules language := fun _ member => by
   obtain ⟨_, _, origin⟩ := exists_lowered (compile_origins compiled) member
   cases origin with
   | intro _ _ _ _ _ premiseFree aligned => exact ⟨premiseFree, aligned⟩
 
-theorem compile_fragment {language : LanguageDef} {program : List SRule}
+theorem compile_fragment {language : LanguageDef.Source} {program : List SRule}
     (compiled : compile language = .ok program) : ∀ rule ∈ program, RangeRestrictedPositive rule := by
   intro lowered member
   obtain ⟨_, _, origin⟩ := exists_authored (compile_origins compiled) member
@@ -370,7 +370,7 @@ theorem compile_fragment {language : LanguageDef} {program : List SRule}
 
 /-! ## Exactness -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {program : List SRule}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List SRule}
 
 /-- The multiset of rows of a bag of members. -/
 def rows (members : List Pattern) : Multiset Expr := (members.map encode : List Expr)
@@ -484,7 +484,7 @@ theorem step_of_rewrites (compiled : compile language = .ok program) {members : 
 
 /-- **The authored reduction read on multisets of members**: some arrangement reduces,
 by the language's own step, to some arrangement of the result. -/
-def BagStep (relEnv : RelationEnv) (language : LanguageDef) (before after : Multiset Pattern) : Prop :=
+def BagStep (relEnv : RelationEnv) (language : LanguageDef.Source) (before after : Multiset Pattern) : Prop :=
   ∃ members members' : List Pattern, (members : Multiset Pattern) = before ∧ (members' : Multiset Pattern) = after ∧
     Step (engineBasePremises relEnv) language (bag members) (bag members')
 
@@ -522,7 +522,7 @@ theorem bagStep_iff_arrangement (compiled : compile language = .ok program) (mem
 /-! ## On the step -/
 
 /-- The authored language on bags of members. -/
-def sourceSystem (relEnv : RelationEnv) (language : LanguageDef) : GSLT :=
+def sourceSystem (relEnv : RelationEnv) (language : LanguageDef.Source) : GSLT :=
   equalityGSLT (Multiset Pattern) (BagStep relEnv language)
 
 /-- A bag of members is hosted by the bag of their rows. -/
@@ -587,7 +587,7 @@ def rewrite (name : String) (takes makes : List Pattern) : RewriteRule where
   right := .collection .hashBag makes (some "rest")
 
 /-- A language of those rewrites. -/
-def languageOf (rewrites : List RewriteRule) : LanguageDef where
+def languageOf (rewrites : List RewriteRule) : LanguageDef.Source where
   name := "Tokens"
   types := ["Member"]
   terms := [token, leftWon, rightWon].filterMap fun
@@ -597,29 +597,29 @@ def languageOf (rewrites : List RewriteRule) : LanguageDef where
   rewrites := rewrites
 
 /-- One token becomes `Left`. -/
-def spend : LanguageDef := languageOf [rewrite "spend" [token] [leftWon]]
+def spend : LanguageDef.Source := languageOf [rewrite "spend" [token] [leftWon]]
 /-- Two rules take the one token. -/
-def race : LanguageDef := languageOf [rewrite "left" [token] [leftWon], rewrite "right" [token] [rightWon]]
+def race : LanguageDef.Source := languageOf [rewrite "left" [token] [leftWon], rewrite "right" [token] [rightWon]]
 /-- One rule takes two tokens. -/
-def join : LanguageDef := languageOf [rewrite "join" [token, token] [leftWon]]
+def join : LanguageDef.Source := languageOf [rewrite "join" [token, token] [leftWon]]
 
 theorem spend_compiles : ∃ program, compile spend = .ok program := by
-  simp [compile, spend, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.hasAlgebraDeclarations, lowerRules,
+  simp [compile, spend, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.Source.hasAlgebraDeclarations, lowerRules,
     lowerRule, lowerEach?, lower?, RootRewritesOnTheStep.lowerList?, freeVars, ruleDepthAligned, depthAligned,
     depthAlignedList, captureDepth, captureDepthList]
 
 theorem race_compiles : ∃ program, compile race = .ok program := by
-  simp [compile, race, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.hasAlgebraDeclarations, lowerRules,
+  simp [compile, race, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.Source.hasAlgebraDeclarations, lowerRules,
     lowerRule, lowerEach?, lower?, RootRewritesOnTheStep.lowerList?, freeVars, ruleDepthAligned, depthAligned,
     depthAlignedList, captureDepth, captureDepthList]
 
 theorem join_compiles : ∃ program, compile join = .ok program := by
-  simp [compile, join, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.hasAlgebraDeclarations, lowerRules,
+  simp [compile, join, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.Source.hasAlgebraDeclarations, lowerRules,
     lowerRule, lowerEach?, lower?, RootRewritesOnTheStep.lowerList?, freeVars, ruleDepthAligned, depthAligned,
     depthAlignedList, captureDepth, captureDepthList]
 
 /-- The engine's successors, one for each match. -/
-def successors (language : LanguageDef) (source : Pattern) : List Pattern :=
+def successors (language : LanguageDef.Source) (source : Pattern) : List Pattern :=
   language.rewrites.flatMap fun rule =>
     (matchPattern rule.left source).map fun bindings => applyBindings bindings rule.right
 
@@ -680,7 +680,7 @@ theorem join_needs_two (target : Pattern) :
 member with the whole frame, which a frame of the step cannot say. -/
 theorem rest_inside_member_refused :
     compile (languageOf [rewrite "self" [.fvar "rest"] [token]]) = .error (.restInsideMember "self") := by
-  simp [compile, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.hasAlgebraDeclarations, lowerRules,
+  simp [compile, languageOf, rewrite, token, leftWon, rightWon, LanguageDef.Source.hasAlgebraDeclarations, lowerRules,
     lowerRule, lowerEach?, lower?, RootRewritesOnTheStep.lowerList?, freeVars, ruleDepthAligned, depthAligned,
     depthAlignedList, captureDepth, captureDepthList]
 

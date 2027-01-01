@@ -24,7 +24,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 
 namespace ResolvedCollections
 
-variable (base : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+variable (base : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
 
 theorem at_origin {i n} {v : Visit base R} (listed : v ∈ atLevel base R i n) :
     v.offer.position = i := by
@@ -41,7 +41,7 @@ theorem at_origin {i n} {v : Visit base R} (listed : v ∈ atLevel base R i n) :
       · obtain ⟨_,_,seen⟩ := List.mem_filterMap.mp bodies
         exact congrArg Offer.position ((accept_iff ..).mp seen)
 
-theorem Visit.name {base : LanguageDef} {R : TypedOccurrenceReader.Reading l} (v : Visit base R) :
+theorem Visit.name {base : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l} (v : Visit base R) :
     v.result.source.name = (l.rewrites.get v.offer.position).name := by
   obtain ⟨_,_,_,src,_,bound,_⟩ := v.reading.origin
   exact bound.shape.1.trans src.placed.name
@@ -93,7 +93,7 @@ private theorem common (recurs : ∀ v, ∃ k, ∀ n ≥ k, v ∈ enum (origin v
 
 end
 
-variable (base : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+variable (base : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
 
 def rewrites (n : Nat) := groups fun i => ResolvedCollections.atLevel base R i n
 def equations (n : Nat) := groups fun i => ResolvedEquations.atLevel base R i n

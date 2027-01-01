@@ -31,7 +31,7 @@ open AuthoredStages.Structural.Table (unrestricted)
 open Control (enabled Selected)
 open Control.OperatorTemplates (term Slices)
 
-variable {old new : GrammarRule} {r : Image old new} {l k : Syntax.LanguageDef}
+variable {old new : GrammarRule} {r : Image old new} {l k : Syntax.LanguageDef.Source}
   {A B : Stage} {env other : Engine.RelationEnv}
 
 namespace Program

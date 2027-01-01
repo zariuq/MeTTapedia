@@ -6,7 +6,7 @@ public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
 /-!
 # WM Calculus ↔ Neighborhood Semantics OSLF Bridge
 
-This module connects the OSLF LanguageDef modal operators (◇, □, ◇ ⊣ □) to the
+This module connects the OSLF LanguageDef.Source modal operators (◇, □, ◇ ⊣ □) to the
 concrete `BinaryWorldModel (Multiset PointedNeighborhood) (LO.Modal.Formula ℕ)` instance from
 neighborhood semantics.
 
@@ -15,10 +15,10 @@ neighborhood semantics.
 A `NeighborhoodValuation` assigns concrete mathematical meaning (pointed
 neighborhood models + modal formulas) to the abstract string names in `WMTerm`.
 This makes the neighborhood BinaryWorldModel instance a *fiber* over the generic
-WM calculus LanguageDef.
+WM calculus LanguageDef.Source.
 
 The bridge proves:
-- **BinaryEvidence-add correspondence**: the LanguageDef reduction
+- **BinaryEvidence-add correspondence**: the LanguageDef.Source reduction
   `Extract(Revise(W₁,W₂), q) → Combine(Extract(W₁,q), Extract(W₂,q))`
   is the syntactic shadow of `crispEvidence PointedNeighborhood.satisfies (W₁+W₂) φ = crispEvidence PointedNeighborhood.satisfies W₁ φ + crispEvidence PointedNeighborhood.satisfies W₂ φ`.
 - **Diamond interpretation**: ◇(isCombined) at decomposable terms means evidence
@@ -66,16 +66,16 @@ structure NeighborhoodValuation where
 
 /-! ## Section 2: BinaryEvidence-Add Correspondence
 
-The core bridge theorem: the LanguageDef reduction and the mathematical identity
+The core bridge theorem: the LanguageDef.Source reduction and the mathematical identity
 are the same fact expressed in two formalisms. -/
 
 /-- The syntactic evidence-add reduction and the semantic evidence additivity
-    are corresponding facts: one is a LanguageDef rewrite step, the other is
+    are corresponding facts: one is a LanguageDef.Source rewrite step, the other is
     the `crispEvidence_add` theorem.  Both express that evidence
     extraction distributes over state composition. -/
 theorem neighborhood_evidence_add_correspondence
     (v : WMExtVertex) (val : NeighborhoodValuation) (s₁ s₂ q : String) :
-    -- Presented semantic side: the LanguageDef reduction fires modulo equations
+    -- Presented semantic side: the LanguageDef.Source reduction fires modulo equations
     langSemanticReduces (wmExtVertexLanguageDef v)
       (pExtract (pRevise (.fvar s₁) (.fvar s₂)) (.fvar q))
       (pCombine (pExtract (.fvar s₁) (.fvar q)) (pExtract (.fvar s₂) (.fvar q))) ∧

@@ -31,7 +31,7 @@ def Formula.finishesIn (label : StepLabel) (goal : Formula n) : ℕ → Formula 
   | 0 => .finishedWith label goal
   | k+1 => .and (.possibly label .top) (.necessarily label (.finishesIn label goal k))
 
-theorem generated_finishesIn {L : LanguageDef} {label : StepLabel} {goal : Formula n}
+theorem generated_finishesIn {L : LanguageDef.Source} {label : StepLabel} {goal : Formula n}
     (admitted : LabelOf L label) (post : GeneratedBy L goal) (k : ℕ) :
     GeneratedBy L (.finishesIn label goal k) := by
   induction k with

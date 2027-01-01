@@ -50,7 +50,7 @@ def flatToken (declaration : Maude.Operator) (term : Maude.Term) : Bool :=
   | .app label [] => label != declaration.id
   | _ => false
 
-def prepare {theory : Maude.Theory} (operation : Maude.ACUOperation theory []) : Except String LanguageDef := do
+def prepare {theory : Maude.Theory} (operation : Maude.ACUOperation theory []) : Except String LanguageDef.Source := do
   unless theory.check do throw "the source theory is ill-sorted"
   unless theory.equations.isEmpty do throw "source equations require their certified equation realizer"
   unless theory.signature.sorts == [operation.declaration.result] do
@@ -67,7 +67,7 @@ def prepare {theory : Maude.Theory} (operation : Maude.ACUOperation theory []) :
       throw "a source row contains a non-token ACU component"
   let tokens := theory.signature.operators.filter (fun declaration =>
     declaration.id != operation.declaration.id && some (.app declaration.id []) != some operation.unit)
-  let language : LanguageDef := {
+  let language : LanguageDef.Source := {
     name := theory.name ++ ":ACU-transitions"
     types := [TypeDecl.plain operation.declaration.result, TypeDecl.plain (tokenSort operation.declaration)]
     terms := wrapperDeclaration operation.declaration :: tokens.map (tokenDeclaration operation.declaration)
@@ -76,7 +76,7 @@ def prepare {theory : Maude.Theory} (operation : Maude.ACUOperation theory []) :
   unless language.validate.isEmpty do throw "the generated ACU bag language is invalid"
   pure language
 
-def plan (language : LanguageDef) : GeneralExecutionAdmission.Plan :=
+def plan (language : LanguageDef.Source) : GeneralExecutionAdmission.Plan :=
   GeneralExecutionAdmission.compile
     ⟨language, [], {signatures := [], rows := []}⟩
     {sites := .rootOnly, includeDerivedEquations := false}

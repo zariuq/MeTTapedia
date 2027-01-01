@@ -90,7 +90,7 @@ theorem change_eq {old new : GrammarRule} (p : ReplacementPlan old new) (n : Nat
   funext t
   cases t <;> rw [specPattern] <;> rfl
 
-def view (next : LanguageDef → Prem → List Prem) (l : LanguageDef) : Prem → List Prem
+def view (next : LanguageDef.Source → Prem → List Prem) (l : LanguageDef.Source) : Prem → List Prem
   | .call c => (JudgmentViews.call l c).map .call
   | .fresh x a body => (body.mapM (next l)).map (.fresh x a)
   | .assuming h body => (JudgmentViews.call l h).flatMap fun c => (body.mapM (next l)).map (.assuming c)

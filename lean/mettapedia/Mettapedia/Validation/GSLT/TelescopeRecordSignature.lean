@@ -38,6 +38,12 @@ def observation : Judgments.Observation → String
   | .ordinary => "ordinary"
   | .step => "step"
   | .equation => "equation"
+  | .path => "path"
+
+/-- The recorded mode keeps a reachability query distinct from a single step. -/
+theorem observation_injective : Function.Injective observation := by
+  intro a b
+  cases a <;> cases b <;> simp [observation]
 
 def profileData (vocabulary : Symbols) (role name : String) (names : List String)
     (binders : Json) (p : Profile Tower.Head) : Decode Json := do

@@ -49,7 +49,7 @@ def MetadataSupported (law : Law) : Prop :=
 
 /-- The source law has a genuine shared formation context and preserves the
 entire formation relation, with its source-support conditions retained. -/
-def SupportedSourceStable (language : LanguageDef) (law : Law)
+def SupportedSourceStable (language : LanguageDef.Source) (law : Law)
     (profile : Profile (signature language)) : Prop :=
   MetadataSupported law ∧ SourceEquationStable language law profile
 
@@ -66,7 +66,7 @@ private theorem metadata_iff (law : Law) :
       simp only [MetadataSupported, binding, Option.some.injEq, forall_eq',
         List.all_eq_true, List.isEmpty_iff]
 
-theorem unresolved_iff_source_support (language : LanguageDef) (law : Law) :
+theorem unresolved_iff_source_support (language : LanguageDef.Source) (law : Law) :
     unresolved language law = [] ↔
       MetadataSupported law ∧
         (encode language (law.context.map Prod.fst) law.left).isSome = true ∧
@@ -77,14 +77,14 @@ theorem unresolved_iff_source_support (language : LanguageDef) (law : Law) :
     cases binding : law.bindings <;>
       simp [unresolved, binding, left, right, Bool.and_eq_true]
 
-private theorem stable_has_encodings (language : LanguageDef) (law : Law)
+private theorem stable_has_encodings (language : LanguageDef.Source) (law : Law)
     (profile : Profile (signature language)) (stable : SourceEquationStable language law profile) :
     (encode language (law.context.map Prod.fst) law.left).isSome = true ∧
       (encode language (law.context.map Prod.fst) law.right).isSome = true := by
   obtain ⟨_, _, left, right, encodedLeft, encodedRight, _, _⟩ := stable.1
   simp [encodedLeft, encodedRight]
 
-theorem compiled_check_exact_supported_source (language : LanguageDef) (laws : List Law)
+theorem compiled_check_exact_supported_source (language : LanguageDef.Source) (laws : List Law)
     (profile : Profile (signature language)) :
     Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkStableCompiled? (compileLaws language laws) profile = some true ↔
       ∀ law ∈ laws, SupportedSourceStable language law profile := by
@@ -331,7 +331,7 @@ theorem metadata_rename (permutation : String ≃ String) (law : Law) :
   rw [renamed_context_names, List.nodup_map_iff permutation.injective]
   rfl
 
-theorem supported_source_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem supported_source_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (law : Law) (profile : Profile (signature language)) :
     SupportedSourceStable language (renameLawVariables permutation law) profile ↔
       SupportedSourceStable language law profile :=

@@ -61,7 +61,7 @@ rule position and the complete ordered alternative list are transported.
 This is a one-way comparison: extra target rules may introduce new events. -/
 theorem mapOccurrence_admitted
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (symbols : LanguageDefSymbolMap) (mapRuleIndex : Nat → Nat)
     (recursiveFuel : Nat) (source : Pattern)
     (rulesAligned : ∀ (index : Nat) (rule : RewriteRule),

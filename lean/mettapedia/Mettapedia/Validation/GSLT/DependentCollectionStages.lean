@@ -46,7 +46,7 @@ def hasCheckSetMember (head : String) : Pattern → Bool
 
 /-- Equation regime where the only equation is the ground type alias `"NatAlias"() = "Nat"()`
 and all constructors have `algebra? = none`. -/
-def AliasOnly (lit l : LanguageDef) (R : TypedOccurrenceReader.Reading l) : Prop :=
+def AliasOnly (lit l : LanguageDef.Source) (R : TypedOccurrenceReader.Reading l) : Prop :=
   l.terms.all (fun g => g.algebra?.isNone) = true ∧
   ∀ i : Fin l.equations.length,
     ∃ rows, DeterminedReadings.equations lit R i = some rows ∧
@@ -54,7 +54,7 @@ def AliasOnly (lit l : LanguageDef) (R : TypedOccurrenceReader.Reading l) : Prop
         v.law.premises = [] ∧ v.law.bindings = some ⟨[], []⟩ ∧
         v.law.left = .apply "NatAlias" [] ∧ v.law.right = .apply "Nat" []
 
-private theorem alias_firing_endpoints {lit l lang : LanguageDef}
+private theorem alias_firing_endpoints {lit l lang : LanguageDef.Source}
     {R : TypedOccurrenceReader.Reading l} {d : Nat} {s t : Pattern}
     {v : ResolvedEquations.Visit lit R} {side : ScopedEquationExecution.Orientation}
     {p : ConversionReads.Ports}
@@ -119,7 +119,7 @@ private theorem alias_firing_endpoints {lit l lang : LanguageDef}
           simp [ReferenceStep.EquationClosure.ordinary, Match.matchPatternReading] at hHit
       | _ => simp [ReferenceStep.EquationClosure.ordinary, Match.matchPatternReading] at hHit
 
-private theorem derived_no_algebra {L : LanguageDef}
+private theorem derived_no_algebra {L : LanguageDef.Source}
     (hNoAlg : L.terms.all (fun g => g.algebra?.isNone) = true)
     {s t : Pattern} (hD : EquationSemantics.DerivedInstance L s t) :
     (∃ xs ys, s = .collection .hashBag xs none ∧ t = .collection .hashBag ys none) ∨
@@ -153,7 +153,7 @@ private theorem fill_ne_const_of_nonhole (c : DerivedContexts.OneHoleContext) (h
 
 /-- Under `AliasOnly`, `ResolvedEquations.equality` preserves `hasCheckSetMember "ZeroAlias"`
 across arbitrary contexts and relation environments. -/
-theorem hasCheckSetMember_invariant {lit l : LanguageDef}
+theorem hasCheckSetMember_invariant {lit l : LanguageDef.Source}
     {R : TypedOccurrenceReader.Reading l} {env : RelationEnv}
     (hAlias : AliasOnly lit l R) {s t : Pattern}
     (hEq : (ResolvedEquations.equality lit R env).r s t) :
@@ -1036,7 +1036,7 @@ private theorem checkAliasEq_spec {e : Equation} (h : checkAliasEq e = true) :
 def checkProp (P : Prop) [Decidable P] (msg : String) : Decode (PLift P) :=
   if h : P then .ok ⟨h⟩ else .error msg
 
-def checkStructUnchanged (l : LanguageDef) (r : RewriteRule) :
+def checkStructUnchanged (l : LanguageDef.Source) (r : RewriteRule) :
     Decode (PLift (CollectionViews.apply (l := l) ⟨r, [], []⟩
       ((CollectionViews.fields ⟨r, [], []⟩).map fun _ => none) = .ok ⟨r, [], []⟩)) :=
   match CollectionViews.apply (l := l) ⟨r, [], []⟩
@@ -1081,7 +1081,7 @@ def stageAllowance (e : DependentJudgments.Entry) : Nat :=
   1 + 16 * e.registration.profiles.length
 
 /-- Computable verifier for `visit_unique_at_ordinal` when `extra` is forced by one of our 3 shapes. -/
-def verifyUniqueVisit (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+def verifyUniqueVisit (lit : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length)
     (choices0 : List (CollectionViews.Choice lit))
     (extra0 : TypedSourceContexts.Context)
@@ -1159,7 +1159,7 @@ def verifyUniqueVisit (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrence
                     | _ => throw "second sort assignment not uniquely determined"
         | _ => throw "sort assignments not uniquely determined"
 
-def verifyUnaryExtra (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+def verifyUnaryExtra (lit : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length) (choices0 : List (CollectionViews.Choice lit))
     (op x : String) (tX : TypeExpr) :
     Decode (PLift (∀ {r : RewriteRule} {extra : TypedSourceContexts.Context}
@@ -1184,7 +1184,7 @@ def verifyUnaryExtra (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceR
         cases Except.ok.inj (hRes'.symm.trans hRes)
         exact extra_forced_unary_fvar hNoCtx hNoBind hLeft hNotEv hMiss hStruct hFields hOrdX hForm⟩
 
-def verifyBinarySpliceNilExtra (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+def verifyBinarySpliceNilExtra (lit : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length) (choices0 : List (CollectionViews.Choice lit))
     (op x z : String) (k : CollType) (tX tElem : TypeExpr) :
     Decode (PLift (∀ {r : RewriteRule} {extra : TypedSourceContexts.Context}
@@ -1221,7 +1221,7 @@ def verifyBinarySpliceNilExtra (lit : LanguageDef) {l : LanguageDef} (R : TypedO
             hRightUses (fun hs' hM => by cases Except.ok.inj (hM.symm.trans hPrems0); exact hPremsUses0) hForm⟩
       | _, _ => throw "ordinarySort failed"
 
-def verifyBinarySpliceOneExtra (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+def verifyBinarySpliceOneExtra (lit : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length) (choices0 : List (CollectionViews.Choice lit))
     (op x y z : String) (k : CollType) (tX tElem : TypeExpr) :
     Decode (PLift (∀ {r : RewriteRule} {extra : TypedSourceContexts.Context}
@@ -1390,7 +1390,7 @@ structure FourRuleStage (f : ModuleGrammar.Files Atom) where
   u2 : ∀ v : S.program.Visit, v.offer.position.val = 2 → v = v2
   u3 : ∀ v : S.program.Visit, v.offer.position.val = 3 → v = v3
 
-def verifyUnaryVisit (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+def verifyUnaryVisit (lit : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length) (op x : String) (tX : TypeExpr) :
     Decode { v0 : ResolvedCollections.Visit lit R // v0.offer.position = i ∧ ∀ v, v.offer.position = i → v = v0 } := do
   let [choices0] := CollectionViews.choices lit (ResolvedCollections.body (l.rewrites.get i))
@@ -1398,7 +1398,7 @@ def verifyUnaryVisit (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceR
   let ⟨hEx⟩ ← verifyUnaryExtra lit R i choices0 op x tX
   verifyUniqueVisit lit R i choices0 [(x, tX)] hEx
 
-def verifyBinarySpliceNilVisit (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+def verifyBinarySpliceNilVisit (lit : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length) (op x z : String) (k : CollType) (tX tElem : TypeExpr) :
     Decode { v0 : ResolvedCollections.Visit lit R // v0.offer.position = i ∧ ∀ v, v.offer.position = i → v = v0 } := do
   let [choices0] := CollectionViews.choices lit (ResolvedCollections.body (l.rewrites.get i))
@@ -1406,7 +1406,7 @@ def verifyBinarySpliceNilVisit (lit : LanguageDef) {l : LanguageDef} (R : TypedO
   let ⟨hEx⟩ ← verifyBinarySpliceNilExtra lit R i choices0 op x z k tX tElem
   verifyUniqueVisit lit R i choices0 [(x, tX), (z, .collection k tElem)] hEx
 
-def verifyBinarySpliceOneVisit (lit : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+def verifyBinarySpliceOneVisit (lit : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length) (op x y z : String) (k : CollType) (tX tElem : TypeExpr) :
     Decode { v0 : ResolvedCollections.Visit lit R // v0.offer.position = i ∧ ∀ v, v.offer.position = i → v = v0 } := do
   let [choices0] := CollectionViews.choices lit (ResolvedCollections.body (l.rewrites.get i))

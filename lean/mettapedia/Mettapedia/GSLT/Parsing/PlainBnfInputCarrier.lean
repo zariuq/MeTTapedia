@@ -26,7 +26,7 @@ import all Init.Data.Int.Repr
 # Structural Integer transport in the authored plain-BNF input carrier
 
 The complete authored data-language wire is decoded into the existing
-`LanguageDef`. The selected decoder rejects unsupported fields rather than
+`LanguageDef.Source`. The selected decoder rejects unsupported fields rather than
 discarding them. Its independent re-encoding check retains every actual
 type, constructor, parameter, field order, and empty operational field.
 
@@ -106,7 +106,7 @@ def rule? : SExpr → Option GrammarRule
       return { label, category, params, syntaxPattern := [] }
   | _ => none
 
-def decodeLanguage? : SExpr → Option LanguageDef
+def decodeLanguage? : SExpr → Option LanguageDef.Source
   | .list [.atom "GSLTLanguageDefWireV1", name, types, terms,
       .atom "LNil", .atom "LNil"] => do
       let name ← name? name
@@ -118,7 +118,7 @@ def decodeLanguage? : SExpr → Option LanguageDef
 theorem wire_decodes : (decodeLanguage? wireSyntax).isSome = true := by
   simp [decodeLanguage?, wireSyntax, rows?, type?, name?, rule?, parameter?]
 
-def language : LanguageDef := (decodeLanguage? wireSyntax).get wire_decodes
+def language : LanguageDef.Source := (decodeLanguage? wireSyntax).get wire_decodes
 
 theorem language_from_wire : decodeLanguage? wireSyntax = some language := by
   exact (Option.some_get wire_decodes).symm
@@ -141,7 +141,7 @@ def encodeRule? (rule : GrammarRule) : Option SExpr := do
   else return .list [.atom "GrammarRule", quotedName rule.label, quotedName rule.category,
     rows id (← rule.params.mapM encodeParameter?), .atom "LNil", .atom "EvalNone"]
 
-def encodeLanguage? (value : LanguageDef) : Option SExpr := do
+def encodeLanguage? (value : LanguageDef.Source) : Option SExpr := do
   if !value.equations.isEmpty || !value.rewrites.isEmpty then none
   else return .list [.atom "GSLTLanguageDefWireV1", quotedName value.name,
     rows id (← value.types.mapM encodeType?), rows id (← value.terms.mapM encodeRule?),

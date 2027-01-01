@@ -62,6 +62,11 @@ namespace Request
 
 def records (r : Request) := r.base ++ r.recs
 def safety (r : Request) : DefinitionSafety := if r.isUnsafe then .unsafe else .safe
+
+theorem marked (r : Request) : decide (r.safety = .unsafe) = r.isUnsafe := by
+  unfold safety
+  cases r.isUnsafe <;> rfl
+
 def before (r : Request) (E : Env) := r.base.foldl Env.extend E
 def after (r : Request) (E : Env) := r.records.foldl Env.extend E
 
@@ -201,7 +206,7 @@ structure Verified (v : Revision) (pg : ProjGuardPolicy) (policy : AxiomPolicy) 
   reserved : ∀ ci ∈ r.records, isQuotFamily ci.name = false
   formed : Formation v (typedJ true pg (v.visible E) eqs r.safety)
     (Resident index v (v.visible E) eqs r.safety)
-    (typedJ true pg ((typeInfos r.d r.isUnsafe).foldl Env.extend (v.visible E)) eqs r.safety) r.d
+    (typedJ true pg ((typeInfos r.d r.isUnsafe).foldl Env.extend (v.visible E)) eqs r.safety) r.d r.isUnsafe
   laid : LaidOut (Resident index v (v.visible E) eqs r.safety) r.d
   recursors : ∀ ci ∈ r.recs, ci.type.LevelWF ci.uvars ∧
     ∃ level, TypedHasType true pg (r.before (v.visible E)) eqs ci.uvars r.safety [] ci.type (.sort level)
@@ -227,8 +232,11 @@ theorem verify_sound (laws : ∀ df ∈ eqL, eqs df)
   refine ⟨agree,fun unsafeMode => allowed.resolve_left (by simp [unsafeMode]),
     fun ci h => (names ci h).2,nodup_of_namesNodupB distinct,
     fun ci h => (isQuotFamily_eq ci.name).trans (names ci h).1,
-    (Formation.ordinary v (ordinary_of_check formation)).mpr (Check.checkB_wf laws formation _),
-    .ordinary (ordinary_of_check formation) written,?_⟩
+    (Formation.ordinary v (ordinary_of_check formation)).mpr
+      (by
+        simpa only [r.marked] using
+          Check.checkB_wf laws formation (Resident (fun _ => none) v (v.visible E) eqs r.safety)),
+    .ordinary (ordinary_of_check formation) written (Check.checkB_uniform formation),?_⟩
   intro ci h
   obtain ⟨scope,u,checked⟩ := recs ci h
   exact ⟨levelWF_of_B scope,u,sortChecked_sound (arithL := []) laws (fun _ m => nomatch m) checked⟩

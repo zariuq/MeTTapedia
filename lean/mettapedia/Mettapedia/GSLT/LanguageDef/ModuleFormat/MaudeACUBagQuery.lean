@@ -23,7 +23,7 @@ def requestName : String := "maude:acu:query"
 def resultName : String := "maude:acu:solution"
 
 structure Prepared where
-  language : LanguageDef
+  language : LanguageDef.Source
   heads : List Maude.Term
   variableName : String
 
@@ -44,7 +44,7 @@ def queryRule (operation : Maude.Operator) (heads : List Maude.Term) (variableNa
   right := .apply resultName [.fvar variableName]
 
 def prepare {theory : Maude.Theory} (operation : Maude.ACUOperation theory [])
-    (base : LanguageDef) (target : Maude.Term) : Except String Prepared := do
+    (base : LanguageDef.Source) (target : Maude.Term) : Except String Prepared := do
   let parts := operation.flatten target
   let names := parts.filterMap componentName?
   let [variableName] := names | throw "this query profile requires one residual bag variable"
@@ -60,7 +60,7 @@ def prepare {theory : Maude.Theory} (operation : Maude.ACUOperation theory [])
     params := [.simple "rest" (.collection .hashBag (.base (ACUBagCompilation.tokenSort operation.declaration)))],
     syntaxPattern := [.terminal resultName, .nonTerminal "rest"], collectionRepresentation := .wrapped }
   let rule := queryRule operation.declaration heads variableName
-  let language : LanguageDef := {base with
+  let language : LanguageDef.Source := {base with
     name := base.name ++ ":query"
     types := base.types ++ [TypeDecl.plain stateSort]
     terms := base.terms ++ [request, result]

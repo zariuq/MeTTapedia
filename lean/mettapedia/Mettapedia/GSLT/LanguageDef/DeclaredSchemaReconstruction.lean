@@ -26,7 +26,7 @@ open EquationSemantics (BinderScope EquationTyping)
 open SortedRewriting
 open DeclaredSchemaTyping
 
-variable {l : LanguageDef} {D : BinderScope} {r : RewriteRule} {spec : RuleBindingSpec}
+variable {l : LanguageDef.Source} {D : BinderScope} {r : RewriteRule} {spec : RuleBindingSpec}
   {Γ : List TypeExpr} {p : Pattern} {s : TypeExpr} {path : List Nat}
 
 abbrev context (r : RewriteRule) := FreeTypeContext.ofList (instanceContext r)

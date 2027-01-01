@@ -146,7 +146,7 @@ def muFold : RuleSchema :=
     conclusion := holds muFormula
     sideConditions := [] }
 
-def cyclicLanguage : LanguageDef :=
+def cyclicLanguage : LanguageDef.Source :=
   { name := "cyclic-fixed-point"
     types := [tmType]
     terms := cyclicTerms
@@ -161,10 +161,10 @@ def cyclicCalculus :
 def cyclic : CalculusLanguageDef :=
   CalculusLanguageDef.extend cyclicLanguage cyclicCalculus
 
-private theorem cyclic_validate : cyclic.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+private theorem cyclic_validate : cyclic.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [cyclic, cyclicLanguage, tmType, cyclicTerms, constructor0,
-      constructor1, LanguageDef.typeNames, TermParam.typeExpr,
+      constructor1, LanguageDef.Source.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
 theorem cyclic_valid : cyclic.isValid = true := by

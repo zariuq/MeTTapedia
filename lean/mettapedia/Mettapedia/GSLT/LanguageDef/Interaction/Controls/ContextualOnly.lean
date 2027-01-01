@@ -47,7 +47,7 @@ def joinLeftRule : RewriteRule where
   right := .apply "Join" [.fvar "T", .fvar "Q"]
 
 /-- A contact whose only rule is contextual. -/
-def contextualOnly : LanguageDef :=
+def contextualOnly : LanguageDef.Source :=
   { name := "ContextualOnly"
     types := ["Proc"]
     terms := contextualOnlyTerms
@@ -55,8 +55,8 @@ def contextualOnly : LanguageDef :=
     rewrites := [joinLeftRule] }
 
 theorem joinLeftRule_validates :
-    LanguageDef.validateRewrite contextualOnly joinLeftRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite contextualOnly joinLeftRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T") <;>
     first
       | rfl
@@ -65,7 +65,7 @@ theorem joinLeftRule_validates :
 
 /-- The language passes the declaration gate. -/
 theorem contextualOnly_validate_eq_nil : contextualOnly.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide

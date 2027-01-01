@@ -8,7 +8,7 @@ public meta import Mettapedia.GSLT.LanguageDef.InferenceExtraction
 /-!
 # Checked admission of generated inference definitions
 
-This is the single generic route from one `LanguageDef` root and one evidence
+This is the single generic route from one `LanguageDef.Source` root and one evidence
 profile to a proof-carrying source package.  The generated definition is not
 accepted as a separate caller-supplied argument: it is recomputed from the root
 immediately before ordinary checked-source admission.
@@ -29,7 +29,7 @@ structure AdmissionInput where
   assumptions : AssumptionLedger
   profiles : ProfileLedger
   evidenceProfile : EvidenceProfile
-  language : LanguageDef
+  language : LanguageDef.Source
 deriving Repr
 
 inductive AdmissionError where
@@ -129,7 +129,7 @@ private def fixtureInput : AdmissionInput :=
              version := "v1"
              payload := .apply "ExactPremises" [] }] }
     evidenceProfile := fixtureEvidenceProfile
-    language := LanguageDef.empty "generated-route-fixture" }
+    language := LanguageDef.Source.empty "generated-route-fixture" }
 
 /- Positive: a definition generated from a valid root is admitted. -/
 #guard admissionAccepted (admit fixtureInput)

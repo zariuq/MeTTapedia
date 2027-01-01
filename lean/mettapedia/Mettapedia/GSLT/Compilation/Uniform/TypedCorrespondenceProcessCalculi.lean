@@ -69,7 +69,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## Compiled steps through the rules -/
 
 /-- The clauses of a presentation's rules are the clauses of the rules of any presentation with the same rules. -/
-theorem ruleClauses_of_rewrites {first second : LanguageDef} {program : List DemandTransformation.Clause}
+theorem ruleClauses_of_rewrites {first second : LanguageDef.Source} {program : List DemandTransformation.Clause}
     (clauses : DemandRules.RuleClauses first program) (same : first.rewrites = second.rewrites) :
     DemandRules.RuleClauses second program where
   collections := clauses.collections
@@ -83,7 +83,7 @@ theorem ruleClauses_of_rewrites {first second : LanguageDef} {program : List Dem
 
 /-- **The compiled step of a calculus typed at the processes** is the reference step, to processes, from every
 process in a context with no variable of a collection type, for a program holding the clauses of its rules. -/
-theorem compiled_at_proc {language : LanguageDef} (valid : language.validate = [])
+theorem compiled_at_proc {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) (aligned : ReferenceProfile language)
     (presentation : TypesRedexesAt [] language FreeTypeContext.empty
       (collectionFreeContexts FreeTypeContext.empty) procSort)
@@ -289,7 +289,7 @@ def unquote : RewriteRule where
   right := .fvar "N"
 
 /-- ρ with a step of names, `unquote`. -/
-def rhoNames : LanguageDef := { rho with «rewrites» := rho.rewrites ++ [unquote] }
+def rhoNames : LanguageDef.Source := { rho with «rewrites» := rho.rewrites ++ [unquote] }
 
 theorem rhoNames_aligned : ReferenceProfile rhoNames := by
   unfold ReferenceProfile

@@ -27,7 +27,7 @@ generic root weakening supplies typing and quote safety; closedness makes
 its de Bruijn lift inert. -/
 theorem ReflectiveWellSorted.OpenPatternWellSorted.extendOuterOfClosed
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {pattern : Pattern} {type : TypeExpr}
     (wellSorted : ReflectiveWellSorted.OpenPatternWellSorted profile language
       free [] type pattern)

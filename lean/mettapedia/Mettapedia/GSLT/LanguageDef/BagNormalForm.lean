@@ -57,7 +57,7 @@ collection. The presentation may author further equations.
 `bag` is the bag constructor and `unit` records its algebra: `none` for a bag
 with no declared algebra, `some name` for the flattening algebra whose unit is
 the nullary constructor `name`. -/
-structure BagPresentation (language : LanguageDef) (bag : GrammarRule)
+structure BagPresentation (language : LanguageDef.Source) (bag : GrammarRule)
     (unit : Option String) : Prop where
   /-- The bag constructor is declared. -/
   bagAuthored : bag ∈ language.terms
@@ -76,14 +76,14 @@ structure BagPresentation (language : LanguageDef) (bag : GrammarRule)
       unitRule.label = name ∧ unitRule.category = bag.category ∧ unitRule.params = []
 
 /-- A presentation whose static laws are those of one bag: a bag presentation authoring no equation. -/
-structure BagTheory (language : LanguageDef) (bag : GrammarRule)
+structure BagTheory (language : LanguageDef.Source) (bag : GrammarRule)
     (unit : Option String) : Prop extends BagPresentation language bag unit where
   /-- No equation is authored. -/
   equationsEmpty : language.equations = []
 
 namespace BagPresentation
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
 
 /-- A declared constructor whose single parameter is a collection is the bag,
 and the collection is a bag over the bag's sort. -/
@@ -186,39 +186,39 @@ end BagPresentation
 /-- Algebraic bag laws together with their bare-collection representation.
 Wrapped algebraic presentations remain covered by `BagTheory`; this extra
 source fact licenses typing-preserving bare-pattern normalization. -/
-structure BareBagTheory (language : LanguageDef) (bag : GrammarRule)
+structure BareBagTheory (language : LanguageDef.Source) (bag : GrammarRule)
     (unit : Option String) : Prop extends BagTheory language bag unit where
   representedBare : bag.collectionRepresentation = .bare
 
 /-- A bag presentation with its actual bare representation. -/
-structure BareBagPresentation (language : LanguageDef) (bag : GrammarRule)
+structure BareBagPresentation (language : LanguageDef.Source) (bag : GrammarRule)
     (unit : Option String) : Prop extends BagPresentation language bag unit where
   representedBare : bag.collectionRepresentation = .bare
 
-instance {language : LanguageDef} {bag : GrammarRule} {unit : Option String} :
+instance {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String} :
     Coe (BareBagTheory language bag unit) (BagTheory language bag unit) :=
   ⟨BareBagTheory.toBagTheory⟩
 
 /-- A bare bag theory is a bare bag presentation. -/
-theorem BareBagTheory.toBareBagPresentation {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem BareBagTheory.toBareBagPresentation {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory language bag unit) : BareBagPresentation language bag unit :=
   ⟨laws.toBagPresentation, laws.representedBare⟩
 
-instance {language : LanguageDef} {bag : GrammarRule} {unit : Option String} :
+instance {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String} :
     Coe (BareBagTheory language bag unit) (BareBagPresentation language bag unit) :=
   ⟨BareBagTheory.toBareBagPresentation⟩
 
 /-- Qualify a bag presentation with its actual representation choice. -/
-theorem BagPresentation.asBare {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem BagPresentation.asBare {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BagPresentation language bag unit) (bare : bag.collectionRepresentation = .bare) :
     BareBagPresentation language bag unit := ⟨laws, bare⟩
 
 /-- Qualify an algebraic theory with its actual representation choice. -/
-theorem BagTheory.asBare {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem BagTheory.asBare {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BagTheory language bag unit) (bare : bag.collectionRepresentation = .bare) :
     BareBagTheory language bag unit := ⟨laws, bare⟩
 
-theorem BareBagPresentation.algebra_bare {language : LanguageDef} {bag : GrammarRule}
+theorem BareBagPresentation.algebra_bare {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagPresentation language bag unit)
     {r : GrammarRule} {k : CollType} {a : CollectionAlgebra} (h : AlgebraRule language r k a) :
     r.collectionRepresentation = .bare := by
@@ -226,28 +226,28 @@ theorem BareBagPresentation.algebra_bare {language : LanguageDef} {bag : Grammar
   exact laws.representedBare
 
 /-- The bare parameter shape combines algebra and representation at the same bag. -/
-theorem BareBagPresentation.bareShape {language : LanguageDef} {bag : GrammarRule}
+theorem BareBagPresentation.bareShape {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagPresentation language bag unit) :
     ∃ parameterName,
       bag.bareParams = [.simple parameterName (.collection .hashBag (.base bag.category))] := by
   obtain ⟨name, shape⟩ := laws.bagShape
   exact ⟨name, by simpa only [GrammarRule.bareParams_of_bare _ laws.representedBare] using shape⟩
 
-theorem BareBagTheory.bareShape {language : LanguageDef} {bag : GrammarRule}
+theorem BareBagTheory.bareShape {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory language bag unit) :
     ∃ parameterName,
       bag.bareParams = [.simple parameterName (.collection .hashBag (.base bag.category))] :=
   laws.toBareBagPresentation.bareShape
 
 /-- A wrapped source declaration cannot supply a bare representation license. -/
-theorem BareBagTheory.not_wrapped {language : LanguageDef} {bag : GrammarRule}
+theorem BareBagTheory.not_wrapped {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory language bag unit) :
     bag.collectionRepresentation ≠ .wrapped := by
   rw [laws.representedBare]
   decide
 
 /-- The executable test for `BagTheory`. -/
-def bagTheoryCheck (language : LanguageDef) (bag : GrammarRule) (unit : Option String) :
+def bagTheoryCheck (language : LanguageDef.Source) (bag : GrammarRule) (unit : Option String) :
     Bool :=
   language.equations.isEmpty &&
     language.terms.contains bag &&
@@ -266,7 +266,7 @@ def bagTheoryCheck (language : LanguageDef) (bag : GrammarRule) (unit : Option S
             rule.label == name && rule.category == bag.category && rule.params.isEmpty)
 
 /-- A presentation passing the test is a bag theory. -/
-theorem bagTheory_of_check {language : LanguageDef} {bag : GrammarRule}
+theorem bagTheory_of_check {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (checked : bagTheoryCheck language bag unit = true) :
     BagTheory language bag unit := by
   simp only [bagTheoryCheck, Bool.and_eq_true] at checked
@@ -548,7 +548,7 @@ theorem normalizeBag_contents_perm (unit : String) {first second : List Pattern}
 
 /-- Every law the presentation derives from its bag preserves the normal
 form. -/
-theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
+theorem normalForm_derived {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory language bag unit)
     {source target : Pattern} (derived : DerivedInstance language source target) :
     normalForm unit source = normalForm unit target := by
@@ -628,7 +628,7 @@ theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
 
 /-- **Completeness.**  Patterns identified by the static equivalence of a bag
 theory have the same normal form. -/
-theorem normalForm_eq_of_equationEquiv {language : LanguageDef} {bag : GrammarRule}
+theorem normalForm_eq_of_equationEquiv {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory language bag unit)
     {base : BasePremiseEvaluator} {left right : Pattern}
     (equivalent : EquationEquiv base language left right) :

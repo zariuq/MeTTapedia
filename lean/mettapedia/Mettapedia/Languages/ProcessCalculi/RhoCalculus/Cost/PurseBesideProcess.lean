@@ -55,7 +55,7 @@ def cost (rewrite : RewriteRule) : ℕ := if rewrite.name = "Comm" then 1 else 0
 def unit : Pattern := .apply "Unit" []
 
 /-- The rho calculus with fuel. -/
-def rhoFuel : LanguageDef :=
+def rhoFuel : LanguageDef.Source :=
   layered fuelPurse (fun rewrite => .price "Coins" (List.replicate (cost rewrite) unit)) rhoCalc
 
 def funded (process fuel : Pattern) : Pattern := .apply "Funded" [process, fuel]

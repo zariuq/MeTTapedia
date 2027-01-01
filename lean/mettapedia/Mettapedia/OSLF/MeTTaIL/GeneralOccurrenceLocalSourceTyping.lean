@@ -21,14 +21,14 @@ open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts
 open WellSorted
 
-theorem focus_object {language : LanguageDef} {free : FreeTypeContext}
+theorem focus_object {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :
     isObjectPattern site.focus = true := by
   induction licensed <;> assumption
 
-theorem focus_open {language : LanguageDef} {free : FreeTypeContext}
+theorem focus_open {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)

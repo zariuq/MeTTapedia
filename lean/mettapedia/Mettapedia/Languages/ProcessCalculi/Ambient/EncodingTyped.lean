@@ -45,7 +45,7 @@ abbrev procType : TypeExpr := .base "Proc"
 structure NameContext (free : FreeTypeContext) : Prop where
   free : ∀ name type, free name = some type → type = nameType
 
-private theorem name_cases_of {lang : LanguageDef} (noNameRule : ∀ r ∈ lang.terms, r.category ≠ "Name")
+private theorem name_cases_of {lang : LanguageDef.Source} (noNameRule : ∀ r ∈ lang.terms, r.category ≠ "Name")
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType lang free bound pattern type) (isName : type = nameType)
     (object : isObjectPattern pattern = true) :

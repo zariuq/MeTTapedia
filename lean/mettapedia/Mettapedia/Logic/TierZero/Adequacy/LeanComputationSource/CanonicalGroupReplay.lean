@@ -1065,7 +1065,7 @@ theorem iff_direct :
     ∀ q ∈ StdAxioms.iffDecl.ctors, Spec.ConstructorFormation.Pattern StdAxioms.iffDecl q.2 := by
   intro q h
   obtain rfl := List.mem_singleton.mp h
-  exact ⟨rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- **Selected-program formation and layout for `Iff` (`StdAxioms.iffDecl`)** via
 `IndexArticle.first`: no formation or index evidence is assumed. -/
@@ -1151,7 +1151,7 @@ theorem nonempty_direct :
       Spec.ConstructorFormation.Pattern CheckDeclControls.nonemptyDecl q.2 := by
   intro q h
   obtain rfl := List.mem_singleton.mp h
-  exact ⟨rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- **Selected-program formation and layout for `Nonempty` (`CheckDeclControls.nonemptyDecl`)**
 via `IndexArticle.first`: no formation or index evidence is assumed. -/

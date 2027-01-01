@@ -192,7 +192,7 @@ theorem generatedScope_le_semEnv_setoid
 
 section Equational
 
-variable (relEnv : RelationEnv) (lang : LanguageDef)
+variable (relEnv : RelationEnv) (lang : LanguageDef.Source)
 
 /-- The part atoms, admitted to the generated logic by saturation. -/
 def equationPartAtoms (atomLeft atomRight : Pred) :

@@ -96,7 +96,7 @@ theorem call {ask : Replies} {q : Question} {k : Response → Continuation} {v :
     v ∈ bodyAnswers ask (.invoke q k) ↔ ∃ r ∈ ask q, v ∈ bodyAnswers ask (k r) := by
   rw [bodyAnswers, List.mem_flatMap]
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 variable (present : Present) (hints : List Pattern) (rank : Nat) (step : Stepper)
 
 abbrev code := RequestInputs.translate .schematic env lang
@@ -149,7 +149,7 @@ theorem query_iff {sites : Frame} {bs : Bindings} {name : String} {args : List P
   · rintro ⟨t,h,u,k,x,b,m⟩
     exact ⟨t,t,h,u,k,x,b,_,m,rfl,rfl⟩
 
-def Valid (env : Engine.RelationEnv) (lang : LanguageDef) (present : Present) (step : Stepper) : Prop :=
+def Valid (env : Engine.RelationEnv) (lang : LanguageDef.Source) (present : Present) (step : Stepper) : Prop :=
   ∀ s w t, (w,t) ∈ step s → StepValid env lang s w t (.presented present)
 
 variable {v : Response} (good : Valid env lang present step)
@@ -200,7 +200,7 @@ theorem premise_sound (good : Valid env lang present step) (sites : Frame) (curr
   cases p with
   | congruence _ _ | scopedStep _ => exact step_sound env lang present hints rank step good rfl ran
   | freshness c =>
-    rw [RequestInputs.readPort, inspect] at ran
+    rw [RequestInputs.readPort, readCall, inspect] at ran
     obtain ⟨reply, found, rest⟩ := call.mp ran
     rw [ask,replies,fresh_exact] at found
     obtain ⟨final,checked,rfl⟩ := List.mem_map.mp found

@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 /-!
 # Admission of the authored regex constructor presentation
 
-The fixed declarations pass the existing LanguageDef validator. Native
+The fixed declarations pass the existing LanguageDef.Source validator. Native
 string letters are checked through the declared Scalar carrier, while regex
 and word structure uses the authored constructor rows. This admits structured
 input values; it is not a regex-text parser.
@@ -25,93 +25,93 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext isObjectPattern isO
 open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 private theorem term_rows_valid :
-    ∀ term ∈ theory.terms, LanguageDef.validateTerm theory term = [] := by
+    ∀ term ∈ theory.terms, LanguageDef.Source.validateTerm theory term = [] := by
   intro term member
   have checked : theory.terms.all (fun term =>
-      (LanguageDef.validateTerm theory term).isEmpty) = true := by decide +kernel
+      (LanguageDef.Source.validateTerm theory term).isEmpty) = true := by decide +kernel
   have valid := List.all_eq_true.mp checked term member
   exact List.isEmpty_iff.mp valid
 
 private theorem valid_orFF :
-    LanguageDef.validateRewrite theory orFF = [] := by cbv
+    LanguageDef.Source.validateRewrite theory orFF = [] := by cbv
 
 private theorem valid_orFT :
-    LanguageDef.validateRewrite theory orFT = [] := by cbv
+    LanguageDef.Source.validateRewrite theory orFT = [] := by cbv
 
 private theorem valid_orTF :
-    LanguageDef.validateRewrite theory orTF = [] := by cbv
+    LanguageDef.Source.validateRewrite theory orTF = [] := by cbv
 
 private theorem valid_orTT :
-    LanguageDef.validateRewrite theory orTT = [] := by cbv
+    LanguageDef.Source.validateRewrite theory orTT = [] := by cbv
 
 private theorem valid_andFF :
-    LanguageDef.validateRewrite theory andFF = [] := by cbv
+    LanguageDef.Source.validateRewrite theory andFF = [] := by cbv
 
 private theorem valid_andFT :
-    LanguageDef.validateRewrite theory andFT = [] := by cbv
+    LanguageDef.Source.validateRewrite theory andFT = [] := by cbv
 
 private theorem valid_andTF :
-    LanguageDef.validateRewrite theory andTF = [] := by cbv
+    LanguageDef.Source.validateRewrite theory andTF = [] := by cbv
 
 private theorem valid_andTT :
-    LanguageDef.validateRewrite theory andTT = [] := by cbv
+    LanguageDef.Source.validateRewrite theory andTT = [] := by cbv
 
 private theorem valid_nullableZero :
-    LanguageDef.validateRewrite theory nullableZero = [] := by cbv
+    LanguageDef.Source.validateRewrite theory nullableZero = [] := by cbv
 
 private theorem valid_nullableEpsilon :
-    LanguageDef.validateRewrite theory nullableEpsilon = [] := by cbv
+    LanguageDef.Source.validateRewrite theory nullableEpsilon = [] := by cbv
 
 private theorem valid_nullableLiteral :
-    LanguageDef.validateRewrite theory nullableLiteral = [] := by cbv
+    LanguageDef.Source.validateRewrite theory nullableLiteral = [] := by cbv
 
 private theorem valid_nullableAny :
-    LanguageDef.validateRewrite theory nullableAny = [] := by cbv
+    LanguageDef.Source.validateRewrite theory nullableAny = [] := by cbv
 
 private theorem valid_nullableUnion :
-    LanguageDef.validateRewrite theory nullableUnion = [] := by cbv
+    LanguageDef.Source.validateRewrite theory nullableUnion = [] := by cbv
 
 private theorem valid_nullableConcat :
-    LanguageDef.validateRewrite theory nullableConcat = [] := by cbv
+    LanguageDef.Source.validateRewrite theory nullableConcat = [] := by cbv
 
 private theorem valid_nullableStar :
-    LanguageDef.validateRewrite theory nullableStar = [] := by cbv
+    LanguageDef.Source.validateRewrite theory nullableStar = [] := by cbv
 
 private theorem valid_derivativeZero :
-    LanguageDef.validateRewrite theory derivativeZero = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeZero = [] := by cbv
 
 private theorem valid_derivativeEpsilon :
-    LanguageDef.validateRewrite theory derivativeEpsilon = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeEpsilon = [] := by cbv
 
 private theorem valid_derivativeLiteralEq :
-    LanguageDef.validateRewrite theory derivativeLiteralEq = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeLiteralEq = [] := by cbv
 
 private theorem valid_derivativeLiteralNe :
-    LanguageDef.validateRewrite theory derivativeLiteralNe = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeLiteralNe = [] := by cbv
 
 private theorem valid_derivativeAny :
-    LanguageDef.validateRewrite theory derivativeAny = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeAny = [] := by cbv
 
 private theorem valid_derivativeUnion :
-    LanguageDef.validateRewrite theory derivativeUnion = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeUnion = [] := by cbv
 
 private theorem valid_derivativeConcatNullable :
-    LanguageDef.validateRewrite theory derivativeConcatNullable = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeConcatNullable = [] := by cbv
 
 private theorem valid_derivativeConcatNonnullable :
-    LanguageDef.validateRewrite theory derivativeConcatNonnullable = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeConcatNonnullable = [] := by cbv
 
 private theorem valid_derivativeStar :
-    LanguageDef.validateRewrite theory derivativeStar = [] := by cbv
+    LanguageDef.Source.validateRewrite theory derivativeStar = [] := by cbv
 
 private theorem valid_matchNil :
-    LanguageDef.validateRewrite theory matchNil = [] := by cbv
+    LanguageDef.Source.validateRewrite theory matchNil = [] := by cbv
 
 private theorem valid_matchCons :
-    LanguageDef.validateRewrite theory matchCons = [] := by cbv
+    LanguageDef.Source.validateRewrite theory matchCons = [] := by cbv
 
 private theorem rewrite_rows_valid :
-    ∀ selected ∈ theory.rewrites, LanguageDef.validateRewrite theory selected = [] := by
+    ∀ selected ∈ theory.rewrites, LanguageDef.Source.validateRewrite theory selected = [] := by
   intro selected member
   simp only [theory, rewrites, List.mem_cons, List.mem_nil_iff, or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -143,7 +143,7 @@ private theorem rewrite_rows_valid :
   · exact valid_matchCons
 
 theorem theory_valid : theory.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide +kernel
   · decide +kernel
   · decide +kernel

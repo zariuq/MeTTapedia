@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.List.OfFn
 public import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
 public import Mettapedia.TypeTheory.IndexedPolynomialInduction
 
@@ -21,7 +22,7 @@ namespace Mettapedia.TypeTheory.IndexedPolynomial.VectorRepresentation
 
 open VectorExample
 
-universe u
+universe u v w
 
 noncomputable section
 
@@ -106,6 +107,81 @@ def listRepresentation (A : Type u) :
     cases shape with
     | nil => rfl
     | cons n a => rfl
+
+/-- Recover exactly one entry per position. -/
+def tabulate {A : Type u} (n : ℕ) : ListVector A n ≃ (Fin n → A) where
+  toFun xs i := xs.val.get (Fin.cast xs.property.symm i)
+  invFun f := ⟨List.ofFn f, List.length_ofFn⟩
+  left_inv := by
+    rintro ⟨xs, rfl⟩
+    exact Subtype.ext (List.ofFn_get xs)
+  right_inv := by
+    intro f
+    funext i
+    simp
+
+
+def entries {A : Type u} (n : ℕ) : VectorP A n ≃ (Fin n → A) :=
+  ((listRepresentation A).toEquiv .star n).trans (tabulate n)
+
+section Mapping
+
+variable {A : Type u} {B : Type v} {K : Type w} {n : ℕ}
+
+/-- The dependent eliminator maps the tail at its own length. -/
+def mapEntries (f : A → B) : ∀ k, VectorP A k → VectorP B k :=
+  eliminate (fun k _ => VectorP B k) nil (fun _ x _ ih => cons (f x) ih)
+
+theorem erase_map (f : A → B) (xs : VectorP A n) :
+    erase n (mapEntries f n xs) = ListExample.map f (erase n xs) := by
+  apply eliminate (motive := fun k a =>
+    erase k (mapEntries f k a) = ListExample.map f (erase k a))
+  · simp [mapEntries]
+  · intro k x a ih
+    simp only [mapEntries, eliminate_cons, erase_cons, ListExample.map_cons] at ih ⊢
+    rw [ih]
+
+theorem length_after_map (f : A → B) (xs : VectorP A n) :
+    ListExample.length (erase n (mapEntries f n xs)) = n := by
+  rw [erase_map, ListExample.length_map, erase_length]
+
+theorem encode_map (f : A → B) (xs : VectorP A n) :
+    (encode n (mapEntries f n xs)).val = (encode n xs).val.map f := by
+  apply eliminate (motive := fun k a =>
+    (encode k (mapEntries f k a)).val = (encode k a).val.map f)
+  · simp [mapEntries, listNil]
+  · intro k x a ih
+    simp only [mapEntries, eliminate_cons, encode_cons, listCons, List.map_cons] at ih ⊢
+    rw [ih]
+
+theorem entry_map (f : A → B) (xs : VectorP A n) (i : Fin n) :
+    entries n (mapEntries f n xs) i = f (entries n xs i) := by
+  change (tabulate n (encode n (mapEntries f n xs))) i = f (tabulate n (encode n xs) i)
+  simp [tabulate, List.get_eq_getElem, encode_map]
+
+/-- A consumer of selected output positions sees identical results
+exactly when its pointwise observations factor through the retained
+input information. To prove necessity it suffices to vary one cell. -/
+theorem read_map_iff (key : A → K) (f : A → B) (keep want : Set (Fin n)) :
+    (∀ x y : VectorP A n, (∀ i ∈ keep, key (entries n x i) = key (entries n y i)) →
+      ∀ i ∈ want, entries n (mapEntries f n x) i = entries n (mapEntries f n y) i) ↔
+    ∀ i ∈ want, ∀ a b, (i ∈ keep → key a = key b) → f a = f b := by
+  simp only [entry_map]
+  constructor
+  · intro h i hi a b agree
+    let x := (entries n).symm (fun _ => a)
+    let y := (entries n).symm (fun j => if j = i then b else a)
+    have seen : ∀ j ∈ keep, key (entries n x j) = key (entries n y j) := by
+      intro j hj
+      by_cases e : j = i
+      · subst j
+        simpa [x, y] using agree hj
+      · simp [x, y, e]
+    simpa [x, y] using h x y seen i hi
+  · intro h x y agree i hi
+    exact h i hi _ _ (agree i)
+
+end Mapping
 
 /-- The generic route-uniqueness theorem eliminates any storage automorphism
 that claims to preserve these constructors. -/

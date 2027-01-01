@@ -98,7 +98,7 @@ def main():
     parser.add_argument(
         "--cetta",
         type=Path,
-        default=PROJECT.parent / "hyperon/cetta-megalodon-source-20261104/cetta",
+        default=PROJECT.parent / "hyperon/lean-arena/cetta",
     )
     args = parser.parse_args()
     build = subprocess.run(

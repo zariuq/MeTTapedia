@@ -31,7 +31,7 @@ def readable (r : RewriteRule) :=
 
 /-- Constructor rows call on captured children. The other rows may
 ask any nonrecursive guards, including at a declared binding site. -/
-def admitted (l : LanguageDef) := l.rewrites.all readable
+def admitted (l : LanguageDef.Source) := l.rewrites.all readable
 
 open Correctness Correctness.PresentedCalls
 open ScopedPremiseCorrespondence hiding replies
@@ -88,12 +88,12 @@ private theorem base (ask : Replies) (f : Frame)
     obtain ⟨one,later⟩ := Bool.and_eq_true_iff.mp valid
     rw [RequestInputs.readPorts]
     cases p <;> try contradiction
-    · simp only [RequestInputs.readPort,inspect,asked,requests,List.nil_append,List.flatMap_eq_nil_iff]
+    · simp only [RequestInputs.readPort,readCall,inspect,asked,requests,List.nil_append,List.flatMap_eq_nil_iff]
       intro resp _
       cases resp
       · rfl
       · exact ih _ _ later _ (fun ws bs => end_ _ bs)
-    · simp only [RequestInputs.readPort,asked,requests,List.nil_append,List.flatMap_eq_nil_iff]
+    · simp only [RequestInputs.readPort,readCall,asked,requests,List.nil_append,List.flatMap_eq_nil_iff]
       intro resp _
       cases resp with
       | inr => rfl
@@ -149,7 +149,7 @@ private theorem child {s : Pattern} (image : Image size) (n : Nat) (call : Stepp
               exact ⟨v,by rw [DeclaredInstantiation.lookup_of_mergeBindingsWith_eq_some merged,hv]; rfl,bound⟩)
               _ (fun ws bs => end_ _ bs) d next
 
-theorem enough_height {l : LanguageDef} (ok : admitted l = true) (env : Engine.RelationEnv)
+theorem enough_height {l : LanguageDef.Source} (ok : admitted l = true) (env : Engine.RelationEnv)
     (n : Nat) (s : Pattern) (fits : height s ≤ n) :
     PresentedCalls.enough (code env l) unchanged [] n s = true := by
   refine enough_of_descent _ _ _ height (fun x => positive _) ?_ n s fits
@@ -176,14 +176,14 @@ theorem enough_height {l : LanguageDef} (ok : admitted l = true) (env : Engine.R
   · erw [base _ _ _ _ guards _ finish] at demand
     cases demand
 
-def menu (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) :=
+def menu (env : Engine.RelationEnv) (l : LanguageDef.Source) (s : Pattern) :=
   explore (code env l) unchanged [] (height s) s
 
-theorem menu_iff {l : LanguageDef} (ok : admitted l = true) (env : Engine.RelationEnv) (s t : Pattern) (w : Witness) :
+theorem menu_iff {l : LanguageDef.Source} (ok : admitted l = true) (env : Engine.RelationEnv) (s t : Pattern) (w : Witness) :
     (w,t) ∈ menu env l s ↔ StepValid env l s w t :=
   exact_at (enough_height ok env _ s le_rfl)
 
-theorem successor_iff {l : LanguageDef} (ok : admitted l = true) (env : Engine.RelationEnv) (s t : Pattern) :
+theorem successor_iff {l : LanguageDef.Source} (ok : admitted l = true) (env : Engine.RelationEnv) (s t : Pattern) :
     t ∈ (menu env l s).map Prod.snd ↔ Step env l s t := by
   constructor
   · intro member
@@ -200,11 +200,11 @@ def accepts (h : Physical.Header) (t : Pattern) : Bool :=
 private theorem accepts_iff (h : Physical.Header) (t : Pattern) : accepts h t = true ↔ h.accepts t := by
   cases t <;> simp [accepts,Physical.Header.accepts]
 
-def serves (l : LanguageDef) (links : List Physical.Header) (rel : String) (t : Pattern) :=
+def serves (l : LanguageDef.Source) (links : List Physical.Header) (rel : String) (t : Pattern) :=
   links.any fun h => (rel == Wire.relationName h.sort && accepts h t) &&
     ConstructorEquality.objectAt (ConstructorEquality.Wire.signature l) h.sort t
 
-theorem serves_iff {l : LanguageDef} {links : List Physical.Header} {rel : String} {t : Pattern} :
+theorem serves_iff {l : LanguageDef.Source} {links : List Physical.Header} {rel : String} {t : Pattern} :
     serves l links rel t = true ↔
       ∃ h ∈ links, rel = Wire.relationName h.sort ∧ h.accepts t ∧
         ConstructorEquality.Object (ConstructorEquality.Wire.signature l) h.sort t := by
@@ -214,12 +214,12 @@ theorem serves_iff {l : LanguageDef} {links : List Physical.Header} {rel : Strin
 /-- An independent executable interpretation of the generated guards. The
 raw guest evaluator calculates the answer without consulting the native
 store. An unrelated or ill-sorted request grants no tuple. -/
-def provider (l : LanguageDef) (links : List Physical.Header) : Engine.RelationEnv :=
+def provider (l : LanguageDef.Source) (links : List Physical.Header) : Engine.RelationEnv :=
   ⟨fun rel args => match args with
     | [t] => if serves l links rel t && (EvaluationPremiseMachine.run (table l) t).isEmpty then [[t]] else []
     | _ => []⟩
 
-private theorem empty_iff {l : LanguageDef} (p : Program l) (t : Pattern)
+private theorem empty_iff {l : LanguageDef.Source} (p : Program l) (t : Pattern)
     (clean : t.hasCanonicalBinderMetadata) :
     (EvaluationPremiseMachine.run (table l) t).isEmpty = true ↔ ¬ ∃ v, Step .empty l t v := by
   simp only [←p.reading .empty clean,List.isEmpty_iff,List.eq_nil_iff_forall_not_mem,Fixed.Step]
@@ -230,7 +230,7 @@ private theorem empty_iff {l : LanguageDef} (p : Program l) (t : Pattern)
   · intro no item mem
     exact no ⟨item.2,item.1,(EvaluationPremiseMachine.run_iff l .empty p.admitted t item.2 item.1).mp mem⟩
 
-theorem provider_exact {l : LanguageDef} (p : Program l) (links : List Physical.Header) (rel : String) (t : Pattern)
+theorem provider_exact {l : LanguageDef.Source} (p : Program l) (links : List Physical.Header) (rel : String) (t : Pattern)
     (licensed : serves l links rel t = true) :
     [t] ∈ (provider l links).tuples rel [t] ↔ ¬∃ v, Step .empty l t v := by
   obtain ⟨_,_,_,_,typed⟩ := serves_iff.mp licensed
@@ -275,7 +275,7 @@ private def project : RewriteRule :=
 private def askBoth : RewriteRule :=
   ⟨"Agree",[],[.congruence (.fvar "x") (.fvar "y")],
     pair (.fvar "x") (.fvar "x"),.fvar "y",none⟩
-private def sample := LanguageDef.ofCore "Agreement" [] [] [] [project,askBoth]
+private def sample := LanguageDef.Source.ofRows "Agreement" [] [] [] [project,askBoth]
 private def subject (p : Pattern) := pair (wrap (fn "left")) (wrap p)
 
 /-- The child receives the first capture, including its display name.

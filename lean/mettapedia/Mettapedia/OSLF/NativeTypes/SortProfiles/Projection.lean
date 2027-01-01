@@ -21,7 +21,7 @@ set_option autoImplicit false
 namespace Mettapedia.OSLF.NativeTypes.SortProfiles.Projection
 
 open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.OSLF.NativeTypes.Generation.Occurrences (Site)
 
 /-- Keep the index coordinates distinct from the retained rely/target block. -/
@@ -78,16 +78,16 @@ theorem forget_injective_iff (indices retained : Nat) :
     | inr retained => exact congrFun equal retained
 
 /-- This coordinate count is derived from the authored site's variable split. -/
-abbrev SiteFull (language : LanguageDef) (site : Site) :=
+abbrev SiteFull (language : LanguageDef.Source) (site : Site) :=
   Full (SiteInterfaces.indexNames site).length (Slots.modalFamily language site).slotCount
 
-theorem site_full_card (language : LanguageDef) (site : Site) :
+theorem site_full_card (language : LanguageDef.Source) (site : Site) :
     Fintype.card (SiteFull language site) = 2 ^ SiteInterfaces.slotCount site := by
   rw [SiteInterfaces.slotCount_eq_family language site]
   simp only [SiteFull, Full, Fintype.card_fun, HSort.card, Fintype.card_sum,
     Fintype.card_fin]
 
-theorem site_forget_injective_iff (language : LanguageDef) (site : Site) :
+theorem site_forget_injective_iff (language : LanguageDef.Source) (site : Site) :
     Function.Injective (@forget (SiteInterfaces.indexNames site).length
       (Slots.modalFamily language site).slotCount) ↔ SiteInterfaces.indexNames site = [] := by
   rw [forget_injective_iff, List.length_eq_zero_iff]

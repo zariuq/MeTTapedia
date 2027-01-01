@@ -300,13 +300,13 @@ theorem checkedCatalog_rejects_catalog_failure {limits : Limits} (snapshot : Sna
 /-- Checked modules and the existing calculus language compose over a common
 context carrying both the registry snapshot and the term-language core. -/
 def checkedModuleCalculusLayer (limits : Limits) :
-    CompositionalLayer (Snapshot limits × Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :=
+    CompositionalLayer (Snapshot limits × Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) :=
   let modules : CompositionalLayer
-      (Snapshot limits × Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) := {
+      (Snapshot limits × Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) := {
     Fiber := fun context => CheckedCatalog context.1
     system := fun context => checkedCatalogSystem context.1 }
   let calculus : CompositionalLayer
-      (Snapshot limits × Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) := {
+      (Snapshot limits × Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) := {
     Fiber := fun context => calculusLayer.Fiber context.2
     system := fun context => calculusLayer.system context.2 }
   modules.product calculus
@@ -314,7 +314,7 @@ def checkedModuleCalculusLayer (limits : Limits) :
 /-- Mixed quotation retains checked dependencies and qualification names as
 well as all independently authored proof declarations. -/
 theorem checkedModuleCalculus_roundtrip (limits : Limits)
-    (snapshot : Snapshot limits) (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (snapshot : Snapshot limits) (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (catalog : CheckedCatalog snapshot)
     (calculus : Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus) :
     (checkedModuleCalculusLayer limits).elaborate (snapshot, language)

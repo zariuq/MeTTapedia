@@ -174,9 +174,9 @@ def evidenceCalculus : CalculusLanguageDef where
   rules := evidenceRules
 
 theorem evidenceCalculus_admitted : evidenceCalculus.isAdmitted = true := by
-  have validate : evidenceCalculus.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [evidenceCalculus, evidenceTerms, term, LanguageDef.typeNames,
+  have validate : evidenceCalculus.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [evidenceCalculus, evidenceTerms, term, LanguageDef.Source.typeNames,
         TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
   unfold isAdmitted CalculusLanguageDef.isValid
     CalculusLanguageDef.hasValidLocalRules

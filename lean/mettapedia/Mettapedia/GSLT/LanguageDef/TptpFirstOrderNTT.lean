@@ -31,8 +31,8 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-- The structural native type at one authored carrier sort.  Both its sort
-and its predicate are generated from the supplied `LanguageDef`. -/
-def carrierNativeType (language : LanguageDef)
+and its predicate are generated from the supplied `LanguageDef.Source`. -/
+def carrierNativeType (language : LanguageDef.Source)
     (equationFree : language.isEquationFree = true) (sort : String) :
     langNativeType language sort where
   sort := sort

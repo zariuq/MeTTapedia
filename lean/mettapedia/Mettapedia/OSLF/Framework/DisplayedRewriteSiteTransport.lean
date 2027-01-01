@@ -34,7 +34,7 @@ duplicate-free. -/
 theorem rewriteRows_nodup (definition : ValidatedLanguageDef) :
     definition.language.rewrites.Nodup :=
   List.Nodup.of_map (fun rewrite : RewriteRule => rewrite.name)
-    (LanguageDef.rewriteNames_nodup_of_validate_eq_nil
+    (LanguageDef.Source.rewriteNames_nodup_of_validate_eq_nil
       definition.language definition.valid)
 
 /-- The unique index of an authored rewrite row in a validated language. -/
@@ -281,14 +281,14 @@ def targetOnly : RewriteRule where
   left := .apply term.label []
   right := .apply term.label []
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "site-transport-canary-source"
     types := [termType]
     terms := [term]
     equations := []
     rewrites := [sourceFirst, sourceSecond] }
 
-def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef.Source :=
   { name := "site-transport-canary-target"
     types := [termType]
     terms := [term]
@@ -296,7 +296,7 @@ def targetLanguage : LanguageDef :=
     rewrites := [targetOnly] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
   case hconstructors => decide
@@ -308,25 +308,25 @@ theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
     intro rule membership
     change List.Mem rule [sourceFirst, sourceSecond] at membership
     rcases List.mem_cons.mp membership with rfl | tailMembership
-    · simp only [LanguageDef.validateRewrite, sourceLanguage, sourceFirst]
+    · simp only [LanguageDef.Source.validateRewrite, sourceLanguage, sourceFirst]
       simp only [List.flatMap_nil, List.nil_append]
-      simp [term, LanguageDef.validatePatternConstructors,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      simp [term, LanguageDef.Source.validatePatternConstructors,
+        LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+        LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
         Pattern.constructorRefsList, Pattern.freeFvarNames,
         Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
     · have equality := List.mem_singleton.mp tailMembership
       subst rule
-      simp only [LanguageDef.validateRewrite, sourceLanguage, sourceSecond]
+      simp only [LanguageDef.Source.validateRewrite, sourceLanguage, sourceSecond]
       simp only [List.flatMap_nil, List.nil_append]
-      simp [term, LanguageDef.validatePatternConstructors,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      simp [term, LanguageDef.Source.validatePatternConstructors,
+        LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+        LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
         Pattern.constructorRefsList, Pattern.freeFvarNames,
         Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
 
 theorem targetLanguage_valid : targetLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
   case hconstructors => decide
@@ -339,11 +339,11 @@ theorem targetLanguage_valid : targetLanguage.validate = [] := by
     change List.Mem rule [targetOnly] at membership
     have equality := List.mem_singleton.mp membership
     subst rule
-    simp only [LanguageDef.validateRewrite, targetLanguage, targetOnly]
+    simp only [LanguageDef.Source.validateRewrite, targetLanguage, targetOnly]
     simp only [List.flatMap_nil, List.nil_append]
-    simp [term, LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+    simp [term, LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
 

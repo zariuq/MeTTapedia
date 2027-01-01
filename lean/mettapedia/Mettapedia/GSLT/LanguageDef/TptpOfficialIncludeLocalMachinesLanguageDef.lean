@@ -53,7 +53,7 @@ import all Init.Control.Except
 public section
 
 /-!
-# One LanguageDef for the local TPTP include machines
+# One LanguageDef.Source for the local TPTP include machines
 
 Recursive include resolution needs four independently qualified operations in
 one contextual rewrite system:
@@ -159,10 +159,10 @@ private def signatureExtension : CalculusLanguageExtension :=
 private def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
-def signatureLanguage : LanguageDef :=
-  signatureCalculusLanguage.toLanguageDef
+def signatureLanguage : LanguageDef.Source :=
+  signatureCalculusLanguage.toSource
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpOfficialIncludeLocalMachinesV1"
   types := signatureLanguage.types
   terms := signatureLanguage.terms
@@ -178,7 +178,7 @@ def language : LanguageDef := {
         addedTypes.map (·.name) := by
   simp [language, signatureLanguage, signatureCalculusLanguage,
     signatureExtension, signatureBase, ConstructorSignatureExtension.ofLists,
-    LanguageDef.typeNames]
+    LanguageDef.Source.typeNames]
 
 @[simp] theorem constructorSignatures_exact :
     RewriteValidationCertificate.constructorSignatures language =
@@ -211,10 +211,10 @@ private def addedTypeNamespace (name : String) : Bool :=
     name.startsWith "TptpIncludeInput:"
 
 private theorem added_type_names_disjoint :
-    List.Disjoint signatureBase.toLanguageDef.typeNames
+    List.Disjoint signatureBase.toSource.typeNames
       (addedTypes.map (·.name)) := by
   have baseSeparate :
-      signatureBase.toLanguageDef.typeNames.all
+      signatureBase.toSource.typeNames.all
         (fun name => !addedTypeNamespace name) = true := by
     decide +kernel
   have addedNamespaced :
@@ -240,10 +240,10 @@ private def addedTermNamespace (label : String) : Bool :=
     label.startsWith "tptp-include-input:"
 
 private theorem added_term_labels_disjoint :
-    List.Disjoint (signatureBase.toLanguageDef.terms.map (·.label))
+    List.Disjoint (signatureBase.toSource.terms.map (·.label))
       (addedTerms.map (·.label)) := by
   have baseSeparate :
-      (signatureBase.toLanguageDef.terms.map (·.label)).all
+      (signatureBase.toSource.terms.map (·.label)).all
         (fun label => !addedTermNamespace label) = true := by
     decide +kernel
   have addedNamespaced :
@@ -286,7 +286,7 @@ theorem signatureLanguage_validate : signatureLanguage.validate = [] := by
 private theorem language_constructor_labels_nodup :
     (language.terms.map (·.label)).Nodup := by
   simpa [language] using
-    LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
 
 def constructorLabelReserved (label : String) : Bool :=
@@ -418,7 +418,7 @@ private theorem classification_signatures_subset :
   aesop
 
 private theorem source_certificate_embeds
-    {source : LanguageDef} {rewrite : RewriteRule}
+    {source : LanguageDef.Source} {rewrite : RewriteRule}
     (sourceCertificate :
       RewriteValidationCertificate.Certificate source rewrite)
     (typesSubset : ∀ name ∈ source.typeNames, name ∈ language.typeNames)
@@ -474,15 +474,15 @@ private theorem rewrite_names_nodup :
   decide +kernel
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
   · simp [language]
   · exact rewrite_names_nodup
   · intro term membership
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate term membership
   · intro equation membership
     simp [language] at membership

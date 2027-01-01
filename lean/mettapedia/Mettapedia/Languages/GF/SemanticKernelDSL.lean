@@ -30,7 +30,7 @@ open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 /-- Authored GF semantic kernel fragment. Terms are intentionally omitted here:
     the full GF constructor inventory is provided dynamically by `GFCore`.
     This fragment is the semantic rule inventory only. -/
-def gfSemanticKernelLanguageDef : LanguageDef :=
+def gfSemanticKernelLanguageDef : LanguageDef.Source :=
   languageDef! {
     name : "GFSemanticKernel"
     types {

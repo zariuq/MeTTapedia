@@ -36,7 +36,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 
 /-- The authored semantic step predicate is a subfunctor of explicit pairs of
 constant program presheaves. -/
-def endpointReduction (relEnv : RelationEnv) (lang : LanguageDef) :
+def endpointReduction (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Subfunctor (FunctorToTypes.prod
       (languageProgramObj lang) (languageProgramObj lang)) where
   obj X := { pair |
@@ -47,7 +47,7 @@ def endpointReduction (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- The chosen categorical product is isomorphic to the pointwise pair
 presheaf used by the operational relation. -/
-noncomputable def pairIso (lang : LanguageDef) :
+noncomputable def pairIso (lang : LanguageDef.Source) :
     languageProgramObj lang ⨯ languageProgramObj lang ≅
       FunctorToTypes.prod (languageProgramObj lang) (languageProgramObj lang) := by
   change patternConstPresheaf (C := ConstructorObj lang) ⨯
@@ -58,14 +58,14 @@ noncomputable def pairIso (lang : LanguageDef) :
 
 /-- Actual reduction subobject of paired authored programs. -/
 noncomputable def reductionSubobject (relEnv : RelationEnv)
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     Subobject (languageProgramObj lang ⨯ languageProgramObj lang) := by
   change Subobject (patternConstPresheaf (C := ConstructorObj lang) ⨯
     patternConstPresheaf (C := ConstructorObj lang))
   exact Subobject.mk ((endpointReduction relEnv lang).ι ≫
     (FunctorToTypes.binaryProductIso _ _).inv)
 
-private theorem productEndpointPair (lang : LanguageDef)
+private theorem productEndpointPair (lang : LanguageDef.Source)
     {test : Opposite (ConstructorObj lang) ⥤ Type}
     (source target : test ⟶ patternConstPresheaf (C := ConstructorObj lang)) :
     prod.lift source target ≫ (pairIso lang).hom =
@@ -105,7 +105,7 @@ private theorem productEndpointPair (lang : LanguageDef)
 
 /-- Full-context representability of the canonical operational relation.
 This is stronger than agreement only on closed or constant program terms. -/
-theorem rewrite_iff_factors (relEnv : RelationEnv) (lang : LanguageDef)
+theorem rewrite_iff_factors (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {test : Opposite (ConstructorObj lang) ⥤ Type}
     (source target : test ⟶ patternConstPresheaf (C := ConstructorObj lang)) :
     (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel source target ↔
@@ -129,7 +129,7 @@ theorem rewrite_iff_factors (relEnv : RelationEnv) (lang : LanguageDef)
 /-- The canonical authored operational lambda theory has the additional
 representation proof required by classifying and NTT consumers. -/
 noncomputable def representation (relEnv : RelationEnv)
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     ReductionRepresentation (languageOperationalLambdaTheoryUsing relEnv lang) where
   subobject := reductionSubobject relEnv lang
   represents := by
@@ -139,13 +139,13 @@ noncomputable def representation (relEnv : RelationEnv)
 /-- The represented interface uses the same actual subobject as the
 pointwise semantic construction, without changing the broad theory. -/
 theorem representation_subobject (relEnv : RelationEnv)
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     (representation relEnv lang).subobject = reductionSubobject relEnv lang := rfl
 
 /-- The represented reduction, now consumed as an element of the canonical
 presheaf predicate fiber at paired programs. Its construction uses the proved
 subobject representation rather than mere substitution stability. -/
-noncomputable def reductionFiber (relEnv : RelationEnv) (lang : LanguageDef) :
+noncomputable def reductionFiber (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     (languagePresheafLambdaTheory lang).Sub
       (languageProgramObj lang ⨯ languageProgramObj lang) := by
   change Subfunctor (patternConstPresheaf (C := ConstructorObj lang) ⨯
@@ -157,7 +157,7 @@ noncomputable def reductionFiber (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- Converting the classifying fiber back to a subobject recovers the exact
 represented operational reduction. -/
-theorem reductionFiber_subobject (relEnv : RelationEnv) (lang : LanguageDef) :
+theorem reductionFiber_subobject (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     (Subfunctor.orderIsoSubobject
       (patternConstPresheaf (C := ConstructorObj lang) ⨯
         patternConstPresheaf (C := ConstructorObj lang))).toEquiv
@@ -168,7 +168,7 @@ theorem reductionFiber_subobject (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- The internal truth-value map classifying the represented reduction. -/
 noncomputable def reductionCharacteristic (relEnv : RelationEnv)
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     (languageProgramObj lang ⨯ languageProgramObj lang) ⟶
       Mettapedia.GSLT.Topos.omegaFunctor (C := ConstructorObj lang) := by
   change (patternConstPresheaf (C := ConstructorObj lang) ⨯
@@ -181,7 +181,7 @@ noncomputable def reductionCharacteristic (relEnv : RelationEnv)
         (reductionFiber relEnv lang)
 
 theorem reductionCharacteristic_classifies (relEnv : RelationEnv)
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     (Mettapedia.GSLT.Topos.natTransEquivSubfunctor
       (C := ConstructorObj lang)
       (P := patternConstPresheaf (C := ConstructorObj lang) ⨯
@@ -195,7 +195,7 @@ theorem reductionCharacteristic_classifies (relEnv : RelationEnv)
 /-- The classifying predicate fiber now consumes only represented reduction:
 its factorization judgment is the original authored operational judgment. -/
 theorem rewrite_iff_fiber_factors (relEnv : RelationEnv)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     {test : Opposite (ConstructorObj lang) ⥤ Type}
     (source target : test ⟶ patternConstPresheaf (C := ConstructorObj lang)) :
     (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel source target ↔
@@ -211,7 +211,7 @@ theorem rewrite_iff_fiber_factors (relEnv : RelationEnv)
 characteristic-map sieve. This connects operational rewriting to the actual
 internal truth-value map, without a separate pointwise relation assumption. -/
 theorem rewrite_iff_characteristic_truth (relEnv : RelationEnv)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     {test : Opposite (ConstructorObj lang) ⥤ Type}
     (source target : test ⟶ patternConstPresheaf (C := ConstructorObj lang)) :
     (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel source target ↔
@@ -232,7 +232,7 @@ theorem rewrite_iff_characteristic_truth (relEnv : RelationEnv)
 
 /-- The represented test on a constant authored program pair is exactly its
 semantic modulo-equations step. -/
-theorem constant_factors_iff (relEnv : RelationEnv) (lang : LanguageDef)
+theorem constant_factors_iff (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (s : LangSort lang) (source target : Pattern) :
     (reductionSubobject relEnv lang).Factors
       (prod.lift (constantProgramEndomorphism lang source)

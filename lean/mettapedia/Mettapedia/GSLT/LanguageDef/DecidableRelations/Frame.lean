@@ -814,7 +814,7 @@ example :
 
 /-- **A local rule's step carries a frame along**: from the bag with extra first-order elements it steps to its result
 with the same extra elements. -/
-theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : RewriteRule} {kind : CollType}
+theorem frame_step {relEnv : RelationEnv} {language : LanguageDef.Source} {rule : RewriteRule} {kind : CollType}
     {rest : String} (local_ : LocalRule rule kind rest) (member : rule ∈ language.rewrites)
     {stored frame : List Pattern} (storedFirst : ∀ x ∈ stored, FirstOrder x) (frameFirst : ∀ x ∈ frame, FirstOrder x)
     {initial : Bindings} (matched : initial ∈ matchRule rule (.collection kind stored none))
@@ -845,7 +845,7 @@ theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : Rewri
   | vectorRest _ _ => exact absurd rfl local_.notVector
 
 /-- The data of a step: a rule of the language matched the term, its premises held, and the target is its right side. -/
-theorem stepValid_rule_cases {relEnv : RelationEnv} {language : LanguageDef} {term target : Pattern}
+theorem stepValid_rule_cases {relEnv : RelationEnv} {language : LanguageDef.Source} {term target : Pattern}
     {witness : Witness} (step : Fixed.StepValid relEnv language term witness target) :
     ∃ rule ∈ language.rewrites, ∃ initial final witnesses, initial ∈ matchRule rule term ∧
       Fixed.PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final ∧
@@ -856,7 +856,7 @@ theorem stepValid_rule_cases {relEnv : RelationEnv} {language : LanguageDef} {te
 
 /-- **A language whose rules are local is frame monotone**: each step from a bag of first-order elements is matched by a
 step from the bag with extra first-order elements to the result with them. -/
-theorem frame_monotone {relEnv : RelationEnv} {language : LanguageDef} {kind : CollType}
+theorem frame_monotone {relEnv : RelationEnv} {language : LanguageDef.Source} {kind : CollType}
     (locals : ∀ rule ∈ language.rewrites, ∃ rest, LocalRule rule kind rest) {stored frame : List Pattern}
     (storedFirst : ∀ x ∈ stored, FirstOrder x) (frameFirst : ∀ x ∈ frame, FirstOrder x) {witness : Witness}
     {target : Pattern} (step : Fixed.StepValid relEnv language (.collection kind stored none) witness target) :
@@ -891,7 +891,7 @@ def copyRule : RewriteRule :=
 theorem copyRule_leftByCapture : leftByCapture copyRule = true := leftByCapture_of_binderFree rfl rfl
 
 /-- The copying rule, with the equality and disequality of its signature. -/
-def language : LanguageDef := ⟨"CopyOnce", [], [], [], disequalityRules signature ++ [copyRule]⟩
+def language : LanguageDef.Source := ⟨"CopyOnce", [], [], [], disequalityRules signature ++ [copyRule]⟩
 
 theorem private_ : Private language signature := by
   intro rule member notGenerated arguments
@@ -973,7 +973,7 @@ theorem not_frame_monotone (relEnv : RelationEnv) :
 /-- **Non-membership needs a premise over the rest**: no language of local rules has the steps of the copying rule on
 bags of first-order terms. -/
 theorem nonMembership_needs_premise (relEnv : RelationEnv) :
-    ¬ ∃ other : LanguageDef, (∀ rule ∈ other.rewrites, ∃ rest, LocalRule rule .hashBag rest) ∧
+    ¬ ∃ other : LanguageDef.Source, (∀ rule ∈ other.rewrites, ∃ rest, LocalRule rule .hashBag rest) ∧
       ∀ stored : List Pattern, (∀ x ∈ stored, FirstOrder x) → ∀ target : Pattern,
         ((∃ witness, Fixed.StepValid relEnv other (.collection .hashBag stored none) witness target) ↔
           (∃ witness, Fixed.StepValid relEnv language (.collection .hashBag stored none) witness target)) := by

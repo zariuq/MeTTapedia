@@ -50,7 +50,7 @@ def mergeSorts (sort : String) : LanguageDefSymbolMap where
   rewrite := id
 
 /-- Merging sorts fixes every unit a collection algebra declares. -/
-theorem mergeSorts_fixesDeclaredUnits (sort : String) (language : LanguageDef) :
+theorem mergeSorts_fixesDeclaredUnits (sort : String) (language : LanguageDef.Source) :
     FixesDeclaredUnits (mergeSorts sort) language :=
   fixesDeclaredUnits_of_constructor_id _ _ fun _ => rfl
 
@@ -126,9 +126,9 @@ when it is declared in the signature, for a map that fixes constructors. -/
 theorem referenceDeclared_map (symbols : LanguageDefSymbolMap)
     (fixed : ∀ label, symbols.constructor label = label) (rules : List GrammarRule)
     (reference : String × Nat) :
-    LanguageDef.referenceDeclared (rules.map (mapGrammarRule symbols)) reference =
-      LanguageDef.referenceDeclared rules reference := by
-  unfold LanguageDef.referenceDeclared
+    LanguageDef.Source.referenceDeclared (rules.map (mapGrammarRule symbols)) reference =
+      LanguageDef.Source.referenceDeclared rules reference := by
+  unfold LanguageDef.Source.referenceDeclared
   have filtered :
       (rules.map (mapGrammarRule symbols)).filter (fun declaration =>
           declaration.label == reference.1) =
@@ -161,51 +161,51 @@ metavariables and not their sorts. -/
 theorem validateRulePatterns_mapTypeContext (symbols : LanguageDefSymbolMap)
     (context : String) (labels : List String) (typeContext : List (String × TypeExpr))
     (premises : List Premise) (left right : Pattern) :
-    LanguageDef.validateRulePatterns context labels (mapTypeContext symbols typeContext)
+    LanguageDef.Source.validateRulePatterns context labels (mapTypeContext symbols typeContext)
         premises left right =
-      LanguageDef.validateRulePatterns context labels typeContext premises left right := by
-  unfold LanguageDef.validateRulePatterns mapTypeContext
+      LanguageDef.Source.validateRulePatterns context labels typeContext premises left right := by
+  unfold LanguageDef.Source.validateRulePatterns mapTypeContext
   simp only [List.filterMap_map,List.map_map,Function.comp_def]
 
 /-- **A premise-free rule that validates against a signature validates, with
 its sorts merged, against the signature with its sorts merged.** -/
-theorem validateRewrite_mergeSorts {source target : LanguageDef} {sort : String}
+theorem validateRewrite_mergeSorts {source target : LanguageDef.Source} {sort : String}
     (types : target.typeNames = [sort])
     (terms : target.terms = source.terms.map (mapGrammarRule (mergeSorts sort)))
     {rule : RewriteRule} (premiseFree : rule.premises = [])
-    (valid : LanguageDef.validateRewrite source rule = []) :
-    LanguageDef.validateRewrite target (mapRewriteRule (mergeSorts sort) rule) = [] := by
+    (valid : LanguageDef.Source.validateRewrite source rule = []) :
+    LanguageDef.Source.validateRewrite target (mapRewriteRule (mergeSorts sort) rule) = [] := by
   have sourceValid := valid
-  unfold LanguageDef.validateRewrite at sourceValid
+  unfold LanguageDef.Source.validateRewrite at sourceValid
   simp only [premiseFree, List.flatMap_nil, List.append_nil, List.append_eq_nil_iff,
     List.flatMap_eq_nil_iff] at sourceValid
   obtain ⟨⟨⟨-, leftValid⟩, rightValid⟩, patterns⟩ := sourceValid
-  unfold LanguageDef.validateRewrite
+  unfold LanguageDef.Source.validateRewrite
   simp only [mapRewriteRule_premises_eq_nil (mergeSorts sort) premiseFree, List.flatMap_nil,
     List.append_nil, List.append_eq_nil_iff, List.flatMap_eq_nil_iff]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · intro entry membership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name nameMember
     obtain ⟨original, -, rfl⟩ := List.mem_map.mp membership
     rw [types]
     exact List.mem_singleton.mpr
       (baseNames_mapTypeExpr_mergeSorts sort original.2 name nameMember)
   · rw [mapRewriteRule_mergeSorts_left, mapRewriteRule_mergeSorts_name]
-    apply (LanguageDef.validatePatternConstructors_eq_nil_iff _ _ _).mpr
+    apply (LanguageDef.Source.validatePatternConstructors_eq_nil_iff _ _ _).mpr
     intro reference membership
     rw [terms, referenceDeclared_map _ (fun _ => rfl)]
-    exact (LanguageDef.validatePatternConstructors_eq_nil_iff _ _ _).mp leftValid reference
+    exact (LanguageDef.Source.validatePatternConstructors_eq_nil_iff _ _ _).mp leftValid reference
       membership
   · rw [mapRewriteRule_mergeSorts_right, mapRewriteRule_mergeSorts_name]
-    apply (LanguageDef.validatePatternConstructors_eq_nil_iff _ _ _).mpr
+    apply (LanguageDef.Source.validatePatternConstructors_eq_nil_iff _ _ _).mpr
     intro reference membership
     rw [terms, referenceDeclared_map _ (fun _ => rfl)]
-    exact (LanguageDef.validatePatternConstructors_eq_nil_iff _ _ _).mp rightValid reference
+    exact (LanguageDef.Source.validatePatternConstructors_eq_nil_iff _ _ _).mp rightValid reference
       membership
   · rw [mapRewriteRule_mergeSorts_left, mapRewriteRule_mergeSorts_right,
       mapRewriteRule_mergeSorts_name, terms, labels_map _ (fun _ => rfl)]
-    show LanguageDef.validateRulePatterns _ _
+    show LanguageDef.Source.validateRulePatterns _ _
       (mapTypeContext (mergeSorts sort) rule.typeContext) [] rule.left rule.right = []
     rw [validateRulePatterns_mapTypeContext]
     exact patterns
@@ -215,7 +215,7 @@ theorem validateRewrite_mergeSorts {source target : LanguageDef} {sort : String}
 /-- **Rules that correspond by merging sorts and carry no premise generate
 the same bounded steps.**  A step reads the two sides of a rule, which the
 merging does not change. -/
-theorem stepAt_iff_of_mergeSorts {base : BasePremiseEvaluator} {source target : LanguageDef}
+theorem stepAt_iff_of_mergeSorts {base : BasePremiseEvaluator} {source target : LanguageDef.Source}
     {sort : String}
     (rules : target.rewrites = source.rewrites.map (mapRewriteRule (mergeSorts sort)))
     (premiseFree : ∀ rule ∈ source.rewrites, rule.premises = [])
@@ -250,7 +250,7 @@ theorem stepAt_iff_of_mergeSorts {base : BasePremiseEvaluator} {source target : 
         · simpa [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings] using built
 
 /-- Such rules generate the same steps. -/
-theorem step_iff_of_mergeSorts {base : BasePremiseEvaluator} {source target : LanguageDef}
+theorem step_iff_of_mergeSorts {base : BasePremiseEvaluator} {source target : LanguageDef.Source}
     {sort : String}
     (rules : target.rewrites = source.rewrites.map (mapRewriteRule (mergeSorts sort)))
     (premiseFree : ∀ rule ∈ source.rewrites, rule.premises = [])

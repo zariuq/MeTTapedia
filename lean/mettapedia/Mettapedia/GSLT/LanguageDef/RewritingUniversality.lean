@@ -372,7 +372,7 @@ def relationRule (c : Code) : RewriteRule :=
 
 /-- The language of a code: the numerals, the codes, the inference rules of partial recursive functions,
 and the relation of the code. -/
-def universal (c : Code) : LanguageDef :=
+def universal (c : Code) : LanguageDef.Source :=
   { language with equations := [], rewrites := generatorRules ++ rules.map judgmentRule ++ [relationRule c] }
 
 /-- The steps of the language, with no relation environment. -/
@@ -1182,7 +1182,7 @@ variable {c}
 /-- **Every recursively enumerable relation on numbers is the step relation of a language on numerals**:
 a numeral steps exactly to the numerals it is related to. -/
 theorem every_re_relation_steps {R : ℕ → ℕ → Prop} (enumerable : REPred fun p : ℕ × ℕ => R p.1 p.2) :
-    ∃ language : LanguageDef, ∀ (m : ℕ) (target : Pattern),
+    ∃ language : LanguageDef.Source, ∀ (m : ℕ) (target : Pattern),
       Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step RelationEnv.empty language (num m) target ↔
         ∃ n, target = num n ∧ R m n := by
   have unpaired : REPred fun k : ℕ => R k.unpair.1 k.unpair.2 :=
@@ -1208,7 +1208,7 @@ theorem num_codeComputable : Mettapedia.Computability.CodeComputable num := by
 the fixed-input step relation of a language on numerals. -/
 theorem re_iff_steps (R : ℕ → ℕ → Prop) :
     REPred (fun p : ℕ × ℕ => R p.1 p.2) ↔
-      ∃ language : LanguageDef, ∀ m n,
+      ∃ language : LanguageDef.Source, ∀ m n,
         Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step RelationEnv.empty language (num m) (num n) ↔ R m n := by
   constructor
   · intro enumerable

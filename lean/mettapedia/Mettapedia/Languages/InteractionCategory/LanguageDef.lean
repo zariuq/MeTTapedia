@@ -88,7 +88,7 @@ def composeRule (reading : Reading) : RewriteRule where
   right := composite reading
 
 /-- Composition in an interaction category, under a reading. -/
-def interactionCategory (reading : Reading) : LanguageDef :=
+def interactionCategory (reading : Reading) : LanguageDef.Source :=
   { name := "InteractionCategory"
     types := ["Proc", "Label"]
     terms := terms
@@ -98,9 +98,9 @@ def interactionCategory (reading : Reading) : LanguageDef :=
 /-! ## Validation -/
 
 theorem composeRule_validates (reading : Reading) :
-    LanguageDef.validateRewrite (interactionCategory reading) (composeRule reading) = [] := by
+    LanguageDef.Source.validateRewrite (interactionCategory reading) (composeRule reading) = [] := by
   cases reading <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -109,7 +109,7 @@ theorem composeRule_validates (reading : Reading) :
 /-- Both readings pass the declaration gate. -/
 theorem interactionCategory_validate_eq_nil (reading : Reading) :
     (interactionCategory reading).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · show (["Proc", "Label"] : List String).Nodup
     decide
@@ -134,7 +134,7 @@ theorem interactionCategory_validate_eq_nil (reading : Reading) :
 /-- The rule binds every variable of its right side on the left. -/
 theorem interactionCategory_executionFlowErrors_eq_nil (reading : Reading) :
     (interactionCategory reading).executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     obtain rfl : rule = composeRule reading := List.mem_singleton.mp membership

@@ -37,14 +37,14 @@ private theorem readable_frame {g : GrammarRule} (ps : List (Physical.Port g)) {
         obtain rfl : Physical.emitResume native g index q next = row := Option.some.inj at_
         exact base_row rfl
 
-private theorem readable_hit {l : LanguageDef} {source : Program l} {stage sort head : String} {row : RewriteRule}
+private theorem readable_hit {l : LanguageDef.Source} {source : Program l} {stage sort head : String} {row : RewriteRule}
     (hit : row ∈ emitRootHits source stage sort head) : Reference.readable row = true := by
   obtain ⟨a,_,rfl⟩ := List.mem_map.mp hit
   have requests : requests? (emitHit stage sort a) = some a.qs := (wrappedArm stage sort a).requests
   have plain : (emitHit stage sort a).bindings = none := (wrappedArm stage sort a).plain
   simp [Reference.readable,requests,plain]
 
-private theorem readable_terminal {l : LanguageDef} {source : Program l} {g : GrammarRule}
+private theorem readable_terminal {l : LanguageDef.Source} {source : Program l} {g : GrammarRule}
     {plan : ConstructorPlan g} {row : RewriteRule} (seen : row ∈ terminalRows source g plan) :
     Reference.readable row = true := by
   cases action : plan.terminal with
@@ -61,7 +61,7 @@ private theorem readable_terminal {l : LanguageDef} {source : Program l} {g : Gr
           Mettapedia.OSLF.MeTTaIL.ReferenceStep.isBase = true := rfl
       simp [Reference.readable,onlyBase]
 
-theorem emitted_reference_admitted {l target : LanguageDef} (source : Program l) (plans : List Entry)
+theorem emitted_reference_admitted {l target : LanguageDef.Source} (source : Program l) (plans : List Entry)
     (rows : target.rewrites = emitRawRows l ++ enclosingRows source plans) : Reference.admitted target = true := by
   unfold Reference.admitted
   apply List.all_eq_true.mpr

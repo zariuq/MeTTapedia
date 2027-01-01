@@ -117,7 +117,7 @@ def takeWhole : RewriteRule where
   left := .apply "Take" [.fvar "x", .fvar "m"]
   right := .fvar "p"
 
-def takingWhole : LanguageDef := { LanguageDef.empty "takingWhole" with rewrites := [takeWhole] }
+def takingWhole : LanguageDef.Source := { LanguageDef.Source.empty "takingWhole" with rewrites := [takeWhole] }
 
 /-- **Positive**: `Take({a, b}, {b})` steps to `a`: the request splices `m`'s elements, and the query matches `m`
 again against the row, so `p` is the element `{b}` leaves; the compiled program derives the step. -/
@@ -145,7 +145,7 @@ def splitVector : RewriteRule where
   left := .apply "Split" [.fvar "x"]
   right := .apply "Pair" [.fvar "h", .fvar "t"]
 
-def splittingVector : LanguageDef := { LanguageDef.empty "splittingVector" with rewrites := [splitVector] }
+def splittingVector : LanguageDef.Source := { LanguageDef.Source.empty "splittingVector" with rewrites := [splitVector] }
 
 /-- The built-in equality, its left side bound, answers data wherever its arguments match. -/
 theorem splittingVector_openRows (relEnv : RelationEnv)
@@ -185,7 +185,7 @@ def underQuery : RewriteRule where
   left := .apply "Under" [.fvar "x"]
   right := .lambda none (.fvar "y")
 
-def askingUnder : LanguageDef := { LanguageDef.empty "askingUnder" with rewrites := [underQuery] }
+def askingUnder : LanguageDef.Source := { LanguageDef.Source.empty "askingUnder" with rewrites := [underQuery] }
 
 /-- **Positive**: `Under(λ.a)` steps to `λ.a`, the binder asked and matched under it; the compiled program derives
 the step. -/
@@ -212,7 +212,7 @@ def hide : RewriteRule where
   left := .apply "Hide" [.fvar "n", .collection .hashBag [] (some "r")]
   right := .collection .hashBag [] (some "r")
 
-def hidingFresh : LanguageDef := { LanguageDef.empty "hidingFresh" with rewrites := [hide] }
+def hidingFresh : LanguageDef.Source := { LanguageDef.Source.empty "hidingFresh" with rewrites := [hide] }
 
 /-- **Positive**: `Hide(m, {a, b})` steps to `{a, b}`, the name `m` fresh in the bag; the compiled program derives the
 step. -/
@@ -241,8 +241,8 @@ def collapse : Equation where
   left := .collection .hashBag [atom "a"] (some "r")
   right := bag []
 
-def collapsingSoups : LanguageDef :=
-  { LanguageDef.empty "collapsingSoups" with
+def collapsingSoups : LanguageDef.Source :=
+  { LanguageDef.Source.empty "collapsingSoups" with
     terms := [constant "a" "Mol", constant "b" "Mol", EquationRules.Controls.soupRule], equations := [collapse] }
 
 /-- **Negative**: the backward orientation alone, which leaves `r` unbound, is refused for its shape. -/
@@ -263,7 +263,7 @@ def substitutingQuery : RewriteRule where
   left := .apply "Sub" [.fvar "x"]
   right := .fvar "b"
 
-def substituting : LanguageDef := { LanguageDef.empty "substituting" with rewrites := [substitutingQuery] }
+def substituting : LanguageDef.Source := { LanguageDef.Source.empty "substituting" with rewrites := [substitutingQuery] }
 
 /-- **Positive**: `Sub(c[a])` steps to `c`: the request instantiates the substitution, as the source's request does,
 and the argument is matched against the row structurally. `b` is captured under the binder of the explicit
@@ -364,8 +364,8 @@ def stepInPlace : RewriteRule where
   left := .apply "Abs" [.lambda none (.fvar "t")]
   right := .apply "Abs" [.lambda none (.fvar "u")]
 
-def steppingInPlace : LanguageDef :=
-  { LanguageDef.empty "steppingInPlace" with
+def steppingInPlace : LanguageDef.Source :=
+  { LanguageDef.Source.empty "steppingInPlace" with
     types := [{ name := "T" }], terms := [absRule, gRule], rewrites := [stepInPlace] }
 
 /-- **Positive**: `Abs(λ.t) ~> Abs(λ.u)` when `t ~> u`. The premise steps where its source `t` was captured, under the
@@ -385,8 +385,8 @@ def stepUnder : RewriteRule where
   left := .apply "Abs" [.lambda none (.apply "G" [.fvar "t"])]
   right := .apply "Abs" [.lambda none (.fvar "u")]
 
-def steppingUnder : LanguageDef :=
-  { LanguageDef.empty "steppingUnder" with
+def steppingUnder : LanguageDef.Source :=
+  { LanguageDef.Source.empty "steppingUnder" with
     types := [{ name := "T" }], terms := [absRule, gRule, hRule], rewrites := [stepUnder, gToH] }
 
 /-- The step of `G(t)` to `u` under one declared binder of sort `T`. -/
@@ -404,8 +404,8 @@ def stepUnderScoped : RewriteRule where
   left := .apply "Abs" [.lambda none (.apply "G" [.fvar "t"])]
   right := .apply "Abs" [.lambda none (.fvar "u")]
 
-def steppingUnderScoped : LanguageDef :=
-  { LanguageDef.empty "steppingUnderScoped" with
+def steppingUnderScoped : LanguageDef.Source :=
+  { LanguageDef.Source.empty "steppingUnderScoped" with
     types := [{ name := "T" }], terms := [absRule, gRule, hRule], rewrites := [stepUnderScoped, gToH] }
 
 /-- **The depths at which the premises step**: `t ~> u` at `t`'s capture under `Abs`'s binder; `G(t) ~> u` at depth
@@ -527,8 +527,8 @@ def restrictionExchange : Equation where
   right := .apply "Nu" [.lambda none (.apply "Nu" [.lambda none (.fvar "P")])]
   bindings := some exchangeDeclaration
 
-def exchangingRestrictions : LanguageDef :=
-  { LanguageDef.empty "exchangingRestrictions" with
+def exchangingRestrictions : LanguageDef.Source :=
+  { LanguageDef.Source.empty "exchangingRestrictions" with
     types := [{ name := "Proc" }, { name := "Name" }], terms := [nuRule], equations := [restrictionExchange] }
 
 /-- **Positive**: the exchange is read under its declaration, outside the ordinary matcher's reading. It is
@@ -560,7 +560,7 @@ def exchangeBesideRest : Equation where
   right := .collection .hashBag [.apply "Nu" [.lambda none (.apply "Nu" [.lambda none (.fvar "P")])]] (some "rest")
   bindings := some besideRestDeclaration
 
-def exchangingBesideRest : LanguageDef :=
+def exchangingBesideRest : LanguageDef.Source :=
   { exchangingRestrictions with name := "exchangingBesideRest", equations := [exchangeBesideRest] }
 
 /-- **Negative**: the exchange beside a rest is typed against its declaration, so its forward orientation has
@@ -591,7 +591,7 @@ def swapRestrictions : RewriteRule where
   right := restrictionExchange.right
   bindings := restrictionExchange.bindings
 
-def swappingRestrictions : LanguageDef :=
+def swappingRestrictions : LanguageDef.Source :=
   { exchangingRestrictions with name := "swappingRestrictions", equations := [], rewrites := [swapRestrictions] }
 
 /-- **Negative**: a rule whose binding declaration is not the capture convention is refused by name, since its
@@ -611,7 +611,7 @@ def declared : Equation where
   right := .apply "nu" [.lambda none (.fvar "M")]
   bindings := some { dependencies := [("M", [.base "T"])] }
 
-def declaring : LanguageDef := { LanguageDef.empty "declaring" with equations := [declared] }
+def declaring : LanguageDef.Source := { LanguageDef.Source.empty "declaring" with equations := [declared] }
 
 /-- **Negative**: over no grammar, the root `nu` of the sides determines no sort, so no orientation of the equation is
 typed: the compiler refuses it as untyped, the presentation does not validate, and it is not compilable. -/
@@ -630,8 +630,8 @@ def binderSides : Equation where
   left := .lambda none (atom "a")
   right := .lambda none (atom "b")
 
-def bindingBoth : LanguageDef :=
-  { LanguageDef.empty "bindingBoth" with
+def bindingBoth : LanguageDef.Source :=
+  { LanguageDef.Source.empty "bindingBoth" with
     types := [{ name := "T" }], terms := [constant "a" "T", constant "b" "T"], equations := [binderSides] }
 
 /-- **Negative**: neither side of `λ.a = λ.b` determines its sort, so no orientation of it is typed at a sort its sides
@@ -655,7 +655,7 @@ def freshWhole : RewriteRule where
   left := .apply "Fresh" [.fvar "n", .fvar "m"]
   right := .fvar "m"
 
-def testingWhole : LanguageDef := { LanguageDef.empty "testingWhole" with rewrites := [freshWhole] }
+def testingWhole : LanguageDef.Source := { LanguageDef.Source.empty "testingWhole" with rewrites := [freshWhole] }
 
 /-- **Negative**: a freshness test splicing a rest bound as a whole value is refused, and it is not compilable: the
 test is not matched again, so the value need not be a bag. -/
@@ -672,7 +672,7 @@ def sourceWhole : RewriteRule where
   left := .apply "Step" [.fvar "m"]
   right := .fvar "y"
 
-def steppingWhole : LanguageDef := { LanguageDef.empty "steppingWhole" with rewrites := [sourceWhole] }
+def steppingWhole : LanguageDef.Source := { LanguageDef.Source.empty "steppingWhole" with rewrites := [sourceWhole] }
 
 /-- **Negative**: a step premise whose source splices a rest bound as a whole value is refused, and it is not
 well-formed: the source reads a rest no matching bound to a bag. -/
@@ -690,7 +690,7 @@ def unboundRest : RewriteRule where
   left := atom "Drop"
   right := .collection .hashBag [] (some "r")
 
-def droppingUnbound : LanguageDef := { LanguageDef.empty "droppingUnbound" with rewrites := [unboundRest] }
+def droppingUnbound : LanguageDef.Source := { LanguageDef.Source.empty "droppingUnbound" with rewrites := [unboundRest] }
 
 /-- **Negative**: a rule whose right side splices a rest nothing binds is refused, and it is not well-formed: no
 instance binds its variable. -/

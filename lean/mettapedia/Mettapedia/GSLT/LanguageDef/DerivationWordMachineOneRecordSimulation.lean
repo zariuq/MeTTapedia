@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFinishSimulation
 # Exact one-record simulation for the derivation-word machine
 
 This module joins the input, inference, drop, root, and finish proofs into one
-operational theorem over the actual authored `LanguageDef`.  The only extra
+operational theorem over the actual authored `LanguageDef.Source`.  The only extra
 admission premise is local representation closure: payloads read by the
 current instruction and values produced by its declared calculus service must
 belong to the proof-local finite arenas.  It is deliberately not a global

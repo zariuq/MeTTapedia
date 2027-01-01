@@ -75,9 +75,9 @@ def proofHeads (head : String) : Bool :=
 def freeTerm (context : List (String × TypeExpr)) : Term :=
   encodeList (fun entry => .application "Binding" [.string entry.1,typeTerm entry.2]) context
 
-def declarationsTerm (language : LanguageDef) : Term := encodeList typingDeclarationTerm language.terms
+def declarationsTerm (language : LanguageDef.Source) : Term := encodeList typingDeclarationTerm language.terms
 
-def sortsTerm (language : LanguageDef) : Term := encodeList (fun row => .string row.name) language.types
+def sortsTerm (language : LanguageDef.Source) : Term := encodeList (fun row => .string row.name) language.types
 
 private theorem typeTerm_injective : Function.Injective typeTerm := by
   intro first second same
@@ -261,7 +261,7 @@ theorem rest_returns (host : Effects.State) (free : List (String × TypeExpr))
 include agreement in
 /-- Ordered schema arguments use genuine recursive checks at the types stored
 in their corresponding parameter declarations. -/
-theorem arguments_returns_of (host : Effects.State) (language : LanguageDef)
+theorem arguments_returns_of (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) :
     ∀ (arguments : List Pattern) (parameters : List TermParam),
     (∀ child ∈ arguments, ∀ expected,
@@ -305,7 +305,7 @@ theorem arguments_returns_of (host : Effects.State) (language : LanguageDef)
                 · schema_eval using (agreement) [parameterResult,represented,checked,later] unfolding [checkSchemaArguments,found,representation,result]
 
 include agreement in
-theorem elements_returns_of (host : Effects.State) (language : LanguageDef)
+theorem elements_returns_of (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (elementType : TypeExpr) :
     ∀ (elements : List Pattern),
     (∀ child ∈ elements, ∀ expected,
@@ -377,7 +377,7 @@ macro_rules
                   typeTerm,parameterTerm,$extra,*]))
 
 include agreement in
-theorem constructors_returns_of (host : Effects.State) (language : LanguageDef)
+theorem constructors_returns_of (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (label : String)
     (arguments : List Pattern) (expected : TypeExpr)
     (children : ∀ child ∈ arguments, ∀ type,
@@ -470,7 +470,7 @@ theorem constructors_returns_of (host : Effects.State) (language : LanguageDef)
               unfolding [List.any_cons,typingDeclarationTerm,beq_as_decide,labelSame]
 
 include agreement in
-theorem substitutions_returns_of (host : Effects.State) (language : LanguageDef)
+theorem substitutions_returns_of (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (body replacement : Pattern) (expected : TypeExpr)
     (bodyReturns : ∀ domain,
@@ -525,7 +525,7 @@ private theorem bareCollectionElementType_multiple (row : GrammarRule) (kind : C
       simp only [shape,List.cons.injEq,List.cons_ne_nil,and_false] at parameters
 
 include agreement in
-theorem collections_returns_of (host : Effects.State) (language : LanguageDef)
+theorem collections_returns_of (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (kind : CollType) (elements : List Pattern) (rest : Option String) (expected : TypeExpr)
     (children : ∀ child ∈ elements, ∀ type,

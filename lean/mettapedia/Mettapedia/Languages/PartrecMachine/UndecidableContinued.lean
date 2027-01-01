@@ -71,7 +71,7 @@ theorem historyMachine_presentations_eq_nil (reflection : AdmittedProfile histor
     Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
       reflection.2 membership
   obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil historyMachine presentation
+    LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil historyMachine presentation
       clean
   have quoteListed : witness.quote ∈ historyMachine.terms.filter
       (fun term => term.label == presentation.quoteConstructor) := by

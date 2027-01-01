@@ -29,7 +29,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile
 
 local macro "publish_native_carrier_encoding" : command => do
   let inst := Lean.mkIdent `instEncodableCarrier
-  `(@[no_expose] instance $inst:ident {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} :
+  `(@[no_expose] instance $inst:ident {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} :
     Encodable (NativeSignature.Carrier language) := CarrierEncoding.instEncodableCarrier)
 
 publish_native_carrier_encoding
@@ -134,7 +134,7 @@ def relyCoordinate (index : Fin installed.modal.length)
     simpa only [SortProfiles.Slots.modalFamily, List.length_map] using
       List.idxOf_lt_length_iff.mpr member⟩
 
-private theorem modalInput_name (source : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+private theorem modalInput_name (source : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (site : Occurrences.Site)
     (coordinate : Fin (SortProfiles.Slots.modalFamily source site).inputs.length) :
     (SortProfiles.Slots.modalFamily source site).inputs[coordinate].1 =

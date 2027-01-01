@@ -97,7 +97,7 @@ theorem deeper_instance :
 def deeperRule : RewriteRule :=
   { name := "Deeper", typeContext := [], premises := [], left := deeperSites, right := deeperRight }
 
-def deeperLanguage : LanguageDef :=
+def deeperLanguage : LanguageDef.Source :=
   { name := "Deeper", types := ["Term"], terms := [], equations := [], rewrites := [deeperRule] }
 
 /-- **The rule-aware applier's reduct is the erased instance.** -/

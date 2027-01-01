@@ -26,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep OccurrenceDependencies
 open Mettapedia.GSLT.LanguageDef WellSorted TypedSlots
 open ScopedPatterns ScopedPremiseCorrespondence ResultDependencies
 
-variable {l : LanguageDef} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
     {s : TypeExpr} {p : Pattern} {bs : Bindings}
     {values : ScopedRuleMatching.Assignment} {fields : Operands}
     {r : RewriteRule} {b : RuleBindingSpec} {frame : Frame}

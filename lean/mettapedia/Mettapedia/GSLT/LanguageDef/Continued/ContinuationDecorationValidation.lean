@@ -33,14 +33,14 @@ theorem generatedLanguage_typeNames (profile : ContinuationDecorationProfile cut
     { declaration with name := costBaseSortName declaration.name }) ++
     [TypeDecl.plain costWrappedSortName]).map TypeDecl.name) = _
   rw [List.map_append, List.map_map]
-  simp only [LanguageDef.typeNames, List.map_map]
+  simp only [LanguageDef.Source.typeNames, List.map_map]
   rfl
 
 theorem generatedTypeNames_nodup (profile : ContinuationDecorationProfile cut) :
     profile.generatedLanguage.typeNames.Nodup := by
   rw [generatedLanguage_typeNames, List.nodup_append]
   refine ⟨?_, by simp, ?_⟩
-  · exact (LanguageDef.typeNames_nodup_of_validate_eq_nil
+  · exact (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       theory.presentation.presentation.language
       theory.presentation.presentation.valid).map costBaseSortName_injective
   · intro generated generatedMember reserved reservedMember
@@ -67,7 +67,7 @@ theorem generatedConstructorLabels_nodup (profile : ContinuationDecorationProfil
     (profile.generatedLanguage.terms.map (·.label)).Nodup := by
   rw [generatedLanguage_constructorLabels, List.nodup_append]
   refine ⟨?_, ?_, ?_⟩
-  · exact (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       theory.presentation.presentation.language
       theory.presentation.presentation.valid).map costBaseConstructorName_injective
   · exact (noDuplicates.map
@@ -95,7 +95,7 @@ theorem generatedTerm_category_mem (profile : ContinuationDecorationProfile cut)
   rcases List.mem_append.mp member with base | wrapped
   · obtain ⟨source, sourceMember, rfl⟩ := List.mem_map.mp base
     exact profile.costBaseSortName_mem_generated
-      (LanguageDef.termCategory_mem_of_validate_eq_nil _
+      (LanguageDef.Source.termCategory_mem_of_validate_eq_nil _
         theory.presentation.presentation.valid source sourceMember)
   · obtain ⟨source, _, rfl⟩ := List.mem_map.mp wrapped
     change (if source.1.category = theory.presentation.interactingSort.1.name
@@ -103,7 +103,7 @@ theorem generatedTerm_category_mem (profile : ContinuationDecorationProfile cut)
     split
     · exact profile.costWrappedSortName_mem_generated
     · exact profile.costBaseSortName_mem_generated
-        (LanguageDef.termCategory_mem_of_validate_eq_nil _
+        (LanguageDef.Source.termCategory_mem_of_validate_eq_nil _
           theory.presentation.presentation.valid source.1 source.2)
 
 private theorem mappedParameter_baseName_mem
@@ -119,7 +119,7 @@ private theorem mappedParameter_baseName_mem
   have sourceNameDeclared (sourceName : String)
       (member : sourceName ∈ parameter.typeExpr.baseNames) :
       sourceName ∈ theory.presentation.presentation.language.typeNames :=
-    LanguageDef.termParam_baseName_mem_of_validate_eq_nil _
+    LanguageDef.Source.termParam_baseName_mem_of_validate_eq_nil _
       theory.presentation.presentation.valid source sourceMember parameter parameterMember
       sourceName member
   cases wrapped with
@@ -170,7 +170,7 @@ its retained constructor closure has no duplicate declarations. -/
 theorem generatedLanguage_validate (profile : ContinuationDecorationProfile cut)
     (noDuplicates : profile.constructorClosure.Nodup) :
     profile.generatedLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
   · exact profile.generatedTypeNames_nodup
@@ -186,7 +186,7 @@ theorem generatedLanguage_validate_iff (profile : ContinuationDecorationProfile 
     profile.generatedLanguage.validate = [] ↔ profile.constructorClosure.Nodup := by
   constructor
   · intro valid
-    have labels := LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ valid
+    have labels := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ valid
     rw [generatedLanguage_constructorLabels] at labels
     exact ((List.nodup_append.mp labels).2.1.of_map _).of_map _
   · exact profile.generatedLanguage_validate
@@ -205,7 +205,7 @@ theorem baseConstructor_filter_generated (profile : ContinuationDecorationProfil
     profile.generatedLanguage.terms.filter
         (fun candidate => candidate.label == (profile.baseConstructor constructor).label) =
       [profile.baseConstructor constructor] :=
-  LanguageDef.filter_terms_by_label_eq_singleton
+  LanguageDef.Source.filter_terms_by_label_eq_singleton
     profile.generatedLanguage.terms (profile.baseConstructor constructor)
     (profile.generatedConstructorLabels_nodup noDuplicates)
     (profile.baseConstructor_mem constructor membership)
@@ -220,7 +220,7 @@ theorem wrappedConstructor_filter_generated (profile : ContinuationDecorationPro
         (fun candidate => candidate.label ==
           (costWrappedConstructor (theory := theory) constructor.1).label) =
       [costWrappedConstructor (theory := theory) constructor.1] :=
-  LanguageDef.filter_terms_by_label_eq_singleton
+  LanguageDef.Source.filter_terms_by_label_eq_singleton
     profile.generatedLanguage.terms
     (costWrappedConstructor (theory := theory) constructor.1)
     (profile.generatedConstructorLabels_nodup noDuplicates)

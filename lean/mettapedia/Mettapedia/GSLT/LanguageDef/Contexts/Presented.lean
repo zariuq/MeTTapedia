@@ -52,10 +52,10 @@ structure Interface where
   stage : List TypeExpr
 
 /-- The terms of an interface. -/
-abbrev Term (language : LanguageDef) (interface : Interface) :=
+abbrev Term (language : LanguageDef.Source) (interface : Interface) :=
   OpenPattern language FreeTypeContext.empty interface.stage interface.type
 
-variable (base : BasePremiseEvaluator) (language : LanguageDef)
+variable (base : BasePremiseEvaluator) (language : LanguageDef.Source)
 
 /-- Static equivalence generated within the terms of one interface. -/
 def termSetoid (interface : Interface) : Setoid (Term language interface) where

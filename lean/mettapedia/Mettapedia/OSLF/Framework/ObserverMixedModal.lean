@@ -31,7 +31,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 abbrev State {I : Type} (At : I → Pattern → Prop) (i : I) := { p : Pattern // At i p }
@@ -64,14 +64,14 @@ abbrev Fields (At : I → Pattern → Prop) (q : Question I) :=
 
 def row {q : Question I} (a : Fields At q) := List.ofFn fun r => (a r).val
 
-def Reads (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+def Reads (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (E : Setoid Pattern) (At : I → Pattern → Prop) (access : Access I)
     {i : I} (q : Question I) (x : State At i) (a : Fields At q) : Prop :=
   access.ask i q ∧ ∃ (source : State At i) (out : Fields At q),
     E.r x.val source.val ∧ Reply base lang cut q.tag source.val (row out) ∧
     ∀ r, E.r (out r).val (a r).val
 
-def system (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+def system (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (E : Setoid Pattern) (At : I → Pattern → Prop) (access : Access I) :
     System (vocabulary I) (State At) where
   Atom _ := Atom

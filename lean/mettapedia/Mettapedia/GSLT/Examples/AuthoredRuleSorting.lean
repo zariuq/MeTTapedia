@@ -15,7 +15,7 @@ A language definition declares its sorts, its constructors, and -- on every rule
 means for a pattern to respect those declarations, and `checkHasType` decides
 it, soundly and completely.  Nothing obliges a language to satisfy either:
 `RewritesWellSorted` is a proposition that no authored language discharges, and
-`LanguageDef.validate` does not ask for it.
+`LanguageDef.Source.validate` does not ask for it.
 
 So the question "do the shipped languages mean what they declare?" has an answer
 and nobody had computed it.  This module computes it, and isolates the cause of

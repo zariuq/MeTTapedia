@@ -7,7 +7,7 @@ import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 # Mutation controls for cold call-guard source authentication
 
 These controls distinguish complete structural decoding from rule-name or
-row-count checks.  Every mutation retains a well-formed `LanguageDef` record;
+row-count checks.  Every mutation retains a well-formed `LanguageDef.Source` record;
 the exact cold decoder is responsible for rejecting the altered schedule or
 row structure.
 -/
@@ -23,20 +23,20 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTransitionFamily
 
-def withRewrites (rewrites : List RewriteRule) : LanguageDef :=
+def withRewrites (rewrites : List RewriteRule) : LanguageDef.Source :=
   { language with rewrites := rewrites }
 
 /-- A missing row must not silently select a smaller compiler. -/
-def omittedLanguage : LanguageDef :=
+def omittedLanguage : LanguageDef.Source :=
   withRewrites transitions.tail
 
 /-- A duplicate row must be rejected even though every row is individually
 known. -/
-def duplicatedLanguage : LanguageDef :=
+def duplicatedLanguage : LanguageDef.Source :=
   withRewrites (finishTransition :: transitions)
 
 /-- Source order is scheduling data, so swapping two known rows is invalid. -/
-def reorderedLanguage : LanguageDef :=
+def reorderedLanguage : LanguageDef.Source :=
   withRewrites
     (skipHeadTransition :: finishTransition :: transitions.drop 2)
 
@@ -45,7 +45,7 @@ def changedPremiseTransition : RewriteRule :=
   { finishTransition with
     premises := [.relationQuery "PeTTaCallGuardCanaryPremise" []] }
 
-def changedPremiseLanguage : LanguageDef :=
+def changedPremiseLanguage : LanguageDef.Source :=
   withRewrites (changedPremiseTransition :: transitions.tail)
 
 /-- Same name, premises, and patterns, but an added metavariable binding. -/
@@ -54,21 +54,21 @@ def changedContextTransition : RewriteRule :=
     typeContext :=
       finishTransition.typeContext ++ [("canary", .base "CGNat")] }
 
-def changedContextLanguage : LanguageDef :=
+def changedContextLanguage : LanguageDef.Source :=
   withRewrites (changedContextTransition :: transitions.tail)
 
 /-- Same name and metadata, but a changed left pattern. -/
 def changedPatternTransition : RewriteRule :=
   { finishTransition with left := finishTransition.right }
 
-def changedPatternLanguage : LanguageDef :=
+def changedPatternLanguage : LanguageDef.Source :=
   withRewrites (changedPatternTransition :: transitions.tail)
 
 /-- A correct rule name alone carries no authority. -/
 def nameOnlySpoofTransition : RewriteRule :=
   { finishTransition with right := finishTransition.left }
 
-def nameOnlySpoofLanguage : LanguageDef :=
+def nameOnlySpoofLanguage : LanguageDef.Source :=
   withRewrites (nameOnlySpoofTransition :: transitions.tail)
 
 /-- Relation identity is part of the ordered premise structure. -/
@@ -77,7 +77,7 @@ def changedRelationTransition : RewriteRule :=
     premises := [.relationQuery "PeTTaCallGuardCanaryNotEqual"
       [.fvar "declarationHead", .fvar "head"]] }
 
-def changedRelationLanguage : LanguageDef :=
+def changedRelationLanguage : LanguageDef.Source :=
   withRewrites
     (finishTransition :: changedRelationTransition :: transitions.drop 2)
 
@@ -85,7 +85,7 @@ def changedRelationLanguage : LanguageDef :=
 def unknownTransition : RewriteRule :=
   { finishTransition with name := "petta-call-guard-compile-unknown" }
 
-def unknownLanguage : LanguageDef :=
+def unknownLanguage : LanguageDef.Source :=
   withRewrites (unknownTransition :: transitions.tail)
 
 theorem live_language_accepted :

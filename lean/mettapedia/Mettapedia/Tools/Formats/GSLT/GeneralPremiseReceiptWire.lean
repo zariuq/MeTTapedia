@@ -110,7 +110,7 @@ def equationPlanCodec : Codec EquationPlan :=
 
 /-- All five original language fields are retained, including complete
 source syntax/algebra metadata and every equation/conditional rewrite. -/
-def languageCodec : Codec LanguageDef :=
+def languageCodec : Codec LanguageDef.Source :=
   (Codec.prod BindingSyntax.Wire.Header.codec (Codec.prod (Codec.list equationCodec) (Codec.list rewriteCodec))).mapped
     (fun language => (BindingSyntax.Wire.Header.value language, language.equations, language.rewrites))
     (fun fields => some ⟨fields.1.1, fields.1.2.1, fields.1.2.2, fields.2.1, fields.2.2⟩)

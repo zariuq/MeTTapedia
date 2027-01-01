@@ -72,7 +72,7 @@ private theorem reading {x k : String} (different : x ≠ k) (label source targe
 
 /-- The lookup is unchanged by the evaluator's generated constructor
 extension and by any representation step preserving its grammar. -/
-theorem guest_lookup {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem guest_lookup {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule} (source : g ∈ l.terms) :
     constructorRule? target g.label = some g := by
   apply find_decl (terms ▸ DeclarationKeys.distinct_term_headers l s valid)
@@ -94,7 +94,7 @@ def Exit.label (e : Exit) (n : Layout) (head : String) := match e with
   | .value => n.stem ++ "Value_" ++ head
   | .ready => n.stem ++ "Ready_" ++ head
 
-protected theorem control_member (exit : Exit) {l : LanguageDef} (s : Spec) {sort : String} (decl : sort ∈ l.typeNames)
+protected theorem control_member (exit : Exit) {l : LanguageDef.Source} (s : Spec) {sort : String} (decl : sort ∈ l.typeNames)
     {h : String} (inside : h ∈ [(layout l).eval sort,exit.target (layout l) sort]) :
     controlCtor (layout l) h sort ∈ (rowPresentation l s).terms := by
   apply fixed_member decl
@@ -103,19 +103,19 @@ protected theorem control_member (exit : Exit) {l : LanguageDef} (s : Spec) {sor
   · obtain rfl := List.mem_singleton.mp rest; cases exit <;> simp [Exit.target,controlCtor,sortCtors]
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts (control_member)
 
-theorem control_lookup_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem control_lookup_for (exit : Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {sort : String} (decl : sort ∈ l.typeNames)
     {h : String} (inside : h ∈ [(layout l).eval sort,exit.target (layout l) sort]) :
     constructorRule? target h = some (controlCtor (layout l) h sort) :=
   find_decl (terms ▸ DeclarationKeys.distinct_term_headers l s valid) (terms ▸ control_member exit s decl inside)
 
-theorem control_lookup {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem control_lookup {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {sort : String} (decl : sort ∈ l.typeNames)
     {h : String} (inside : h ∈ [(layout l).eval sort,(layout l).ret sort]) :
     constructorRule? target h = some (controlCtor (layout l) h sort) :=
   control_lookup_for .value s valid terms decl inside
 
-theorem control_root_sorts_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem control_root_sorts_for (exit : Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {sort : String} (decl : sort ∈ l.typeNames)
     {h : String} (inside : h ∈ [(layout l).eval sort,exit.target (layout l) sort]) (ctx : List (String × TypeExpr)) (args : List Pattern) :
     rootSorts target ctx (.apply h args) = some [.base (layout l).state] := by
@@ -123,7 +123,7 @@ theorem control_root_sorts_for (exit : Exit) {l target : LanguageDef} (s : Spec)
   change rootSorts (rowPresentation l s) ctx (.apply h args) = some [.base (layout l).state] at original
   simpa only [rootSorts,terms] using original
 
-theorem control_root_sorts {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem control_root_sorts {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {sort : String} (decl : sort ∈ l.typeNames)
     {h : String} (inside : h ∈ [(layout l).eval sort,(layout l).ret sort]) (ctx : List (String × TypeExpr)) (args : List Pattern) :
     rootSorts target ctx (.apply h args) = some [.base (layout l).state] :=
@@ -131,24 +131,24 @@ theorem control_root_sorts {l target : LanguageDef} (s : Spec) (valid : l.valida
 
 /-- The order, binder context and sort of every occurrence, independent
 of both the row's label and its supplied context. -/
-theorem side_locations_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem side_locations_for (exit : Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule} (mem : g ∈ l.terms)
     {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr} (arrow : parameterType? p = some (.arrow dom cod))
     {h : String} (ctrl : h ∈ [(layout l).eval g.category,exit.target (layout l) g.category]) (x k : String) :
     occurrences target [] (.base (layout l).state) (side h g.label x k) = [⟨x,[dom],cod⟩,⟨k,[],.base ((layout l).kont g.category)⟩] := by
   have simple (nm t : String) : parameterType? (baseParam nm t) = some (.base t) := rfl
   have found := guest_lookup s valid terms mem
-  have controls := control_lookup_for exit s valid terms (LanguageDef.termCategory_mem_of_validate_eq_nil l valid g mem) ctrl
+  have controls := control_lookup_for exit s valid terms (LanguageDef.Source.termCategory_mem_of_validate_eq_nil l valid g mem) ctrl
   simp [side,occurrences,controls,found,controlCtor,constructorRow,argumentOccurrences,simple,field,arrow]
 
-theorem side_locations {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem side_locations {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule} (mem : g ∈ l.terms)
     {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr} (arrow : parameterType? p = some (.arrow dom cod))
     {h : String} (ctrl : h ∈ [(layout l).eval g.category,(layout l).ret g.category]) (x k : String) :
     occurrences target [] (.base (layout l).state) (side h g.label x k) = [⟨x,[dom],cod⟩,⟨k,[],.base ((layout l).kont g.category)⟩] :=
   side_locations_for .value s valid terms mem field arrow ctrl x k
 
-private theorem unique_read {sig : LanguageDef} {sigs : List LogicRelationDecl} {r : RewriteRule} {ty : TypeExpr}
+private theorem unique_read {sig : LanguageDef.Source} {sigs : List LogicRelationDecl} {r : RewriteRule} {ty : TypeExpr}
     (one : ruleCandidates sig r = [ty]) (quiet : r.premises = []) (result : Except SortInferenceError (List (String × TypeExpr)))
     (read : checkReading (Schema.ofRule r) (pairOccurrences sig r.left r.right ty) = result) :
     inferRuleTypeContext sig sigs r = result := by
@@ -165,7 +165,7 @@ private theorem unique_read {sig : LanguageDef} {sigs : List LogicRelationDecl} 
 
 /-- The public row sorter, including its precise refusal on a conflicting
 written continuation declaration. Relation signatures are unrestricted. -/
-theorem infer_input_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem infer_input_for (exit : Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule}
     (original : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr}
     (arrow : parameterType? p = some (.arrow dom cod)) {x k : String} (different : x ≠ k)
@@ -182,7 +182,7 @@ theorem infer_input_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid
   let b := exit.target n g.category
   let kt := TypeExpr.base (n.kont g.category)
   let r := input label a b g.label x k declared
-  have gsort := LanguageDef.termCategory_mem_of_validate_eq_nil l valid g original
+  have gsort := LanguageDef.Source.termCategory_mem_of_validate_eq_nil l valid g original
   have choices : ruleCandidates target r = [.base n.state] := by
     have result := control_root_sorts_for exit s valid terms gsort (h := a) List.mem_cons_self r.typeContext [.apply g.label [.lambda none (.fvar x)],.fvar k]
     change rootSorts target r.typeContext r.left = some [.base n.state] at result
@@ -199,7 +199,7 @@ theorem infer_input_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid
   · subst declared; simp only [ite_true,eq_self]; rfl
   · simp only [same,ite_false]; rfl
 
-theorem infer_input {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem infer_input {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule}
     (original : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr}
     (arrow : parameterType? p = some (.arrow dom cod)) {x k : String} (different : x ≠ k)
@@ -215,16 +215,16 @@ theorem infer_input {l target : LanguageDef} (s : Spec) (valid : l.validate = []
 
 /-- The canonical grammar consulted by the binding reader has exactly
 the represented constructor list under the source parameter discipline. -/
-theorem canonical_terms {l target : LanguageDef} (s : Spec) (terms : target.terms = (rowPresentation l s).terms)
+theorem canonical_terms {l target : LanguageDef.Source} (s : Spec) (terms : target.terms = (rowPresentation l s).terms)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) :
     (canonicalGrammar target).terms = (rowPresentation l s).terms := by
   change target.terms.map canonicalGrammarRule = _
   rw [terms]
-  exact congrArg LanguageDef.terms (canonical (l := rowPresentation l s) (extended s params))
+  exact congrArg LanguageDef.Source.terms (canonical (l := rowPresentation l s) (extended s params))
 
 /-- The second invocation of sort inference in the named binding reader
 accepts the completed declarations and returns them in the original order. -/
-theorem inferred_context_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem inferred_context_for (exit : Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule} (original : g ∈ l.terms)
     {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr} (arrow : parameterType? p = some (.arrow dom cod))
     {x k : String} (different : x ≠ k) (label : String) (sigs : List LogicRelationDecl) :
@@ -236,7 +236,7 @@ theorem inferred_context_for (exit : Exit) {l target : LanguageDef} (s : Spec) (
   let b := exit.target n g.category
   let kt := TypeExpr.base (n.kont g.category)
   let r := row label a b g.label x k cod kt
-  have gsort := LanguageDef.termCategory_mem_of_validate_eq_nil l valid g original
+  have gsort := LanguageDef.Source.termCategory_mem_of_validate_eq_nil l valid g original
   have candidates := control_root_sorts_for exit s valid terms gsort (h := a) List.mem_cons_self r.typeContext [.apply g.label [.lambda none (.fvar x)],.fvar k]
   have one : ruleCandidates target r = [.base n.state] := by
     change ((rootSorts target r.typeContext (.apply a [.apply g.label [.lambda none (.fvar x)],.fvar k])).getD []).eraseDups = _
@@ -257,7 +257,7 @@ theorem inferred_context_for (exit : Exit) {l target : LanguageDef} (s : Spec) (
     simp only [positions,List.mem_cons,List.mem_nil_iff,or_false] at mem
     rcases mem with rfl | rfl | rfl | rfl <;> simp [r,row,controlRule,context,FreeTypeContext.ofList,Ne.symm different]
 
-theorem inferred_context_fixed {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem inferred_context_fixed {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule} (original : g ∈ l.terms)
     {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr} (arrow : parameterType? p = some (.arrow dom cod))
     {x k : String} (different : x ≠ k) (label : String) (sigs : List LogicRelationDecl) :
@@ -266,7 +266,7 @@ theorem inferred_context_fixed {l target : LanguageDef} (s : Spec) (valid : l.va
     inferRuleTypeContext target sigs r = .ok r.typeContext :=
   inferred_context_for .value s valid terms original field arrow different label sigs
 
-theorem canonical_inferred_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem canonical_inferred_for (exit : Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     {g : GrammarRule} (original : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr}
     (arrow : parameterType? p = some (.arrow dom cod)) {x k : String} (different : x ≠ k)
@@ -276,7 +276,7 @@ theorem canonical_inferred_for (exit : Exit) {l target : LanguageDef} (s : Spec)
     inferRuleTypeContext (canonicalGrammar target) sigs r = .ok r.typeContext :=
   inferred_context_for exit s valid (canonical_terms s terms params) original field arrow different label sigs
 
-theorem canonical_inferred_context {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem canonical_inferred_context {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     {g : GrammarRule} (original : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr}
     (arrow : parameterType? p = some (.arrow dom cod)) {x k : String} (different : x ≠ k)

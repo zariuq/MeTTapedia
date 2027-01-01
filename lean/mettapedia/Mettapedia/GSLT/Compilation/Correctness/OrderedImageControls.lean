@@ -63,7 +63,7 @@ def subject := Pattern.apply "Same" [constant "A"]
 
 /-- Extend the actual bag entry by a ground caller of its Observe
 rule at both orientations. The flag changes the caller's order. -/
-def extension (swap : Bool) : LanguageDef :=
+def extension (swap : Bool) : LanguageDef.Source :=
   let L := language .hashBag
   {L with «rewrites» := L.rewrites ++
     [⟨"Compare",[],[request swap,request (!swap)],subject,done,none⟩]}

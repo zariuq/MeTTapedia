@@ -45,7 +45,7 @@ variable {definitions : List Definition}
 /-! ## Arguments at a hole -/
 
 /-- The argument at a hole of an application with one parameter is its only argument. -/
-theorem one_argument {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem one_argument {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {before after : List Pattern} {middle : Pattern} {parameter : TermParam}
     (arguments : ArgumentsHaveTypes language free bound (before ++ middle :: after) [parameter]) :
     before = [] ∧ after = [] ∧ ∃ expected, parameterType? parameter = some expected ∧
@@ -61,7 +61,7 @@ theorem one_argument {language : LanguageDef} {free : FreeTypeContext} {bound : 
     | cons _ _ _ rest => cases before <;> simp only [List.nil_append, List.cons_append] at rest <;> cases rest
 
 /-- The argument at a hole of an application with two parameters is its first or its second. -/
-theorem two_arguments {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem two_arguments {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {before after : List Pattern} {middle : Pattern} {first second : TermParam}
     (arguments : ArgumentsHaveTypes language free bound (before ++ middle :: after) [first, second]) :
     (before = [] ∧ (∃ last, after = [last]) ∧ ∃ expected, parameterType? first = some expected ∧

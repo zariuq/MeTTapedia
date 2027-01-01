@@ -229,7 +229,10 @@ The [comparison suite](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa7
 [`CoreMain`](CoreMain.lean) collects the core results.
 [`GeneratedLogic`](NativeTypes/GeneratedLogic.lean) collects the executable constructions.
 
-- [`LanguageDef`](MeTTaIL/Syntax.lean) describes sorts, constructors, equations and rewrite rules.
+- [`LanguageDef.Source`](MeTTaIL/Syntax.lean) describes sorts, constructors, equations and rewrite rules.
+- [`LanguageDef.Source.toCore`](MeTTaIL/CoreLanguageDef.lean) returns [`CoreLanguageDef`](MeTTaIL/CoreLanguageDef.lean) after successful validation.
+- [`LanguageDef L`](../GSLT/LanguageDef/Authoring.lean) combines a base with a [layer of declarations](../GSLT/LanguageDef/CheckedLayers.lean).
+- [`StrategyExamples`](../GSLT/Control/StrategyExamples.lean) compares two strategy catalogues on one checked core.
 - [`ContextualStep`](MeTTaIL/ContextualStep.lean) derives contextual steps from declared premises.
 - [`langOSLFUsing`](Framework/TypeSynthesis.lean) uses equation-invariant predicates.
 - [`TinyML`](Framework/TinyMLInstance.lean) illustrates modal typing rules for thunks and injection.

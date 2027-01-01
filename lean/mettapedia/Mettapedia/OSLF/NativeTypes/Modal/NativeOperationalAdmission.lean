@@ -75,7 +75,7 @@ theorem missing_query_refused {provider : ProviderSnapshot} {relation : String}
 
 /-- Provider admission is specified directly by authored signature data and
 the independent heterogeneous row typing judgment. -/
-structure ClosedProvider (language : LanguageDef) (free : FreeTypeContext)
+structure ClosedProvider (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider : ProviderSnapshot) : Prop where
   modeLengths : ∀ signature ∈ provider.signatures,
     signature.argumentTypes.length = signature.modes.length
@@ -85,7 +85,7 @@ structure ClosedProvider (language : LanguageDef) (free : FreeTypeContext)
     signature? provider row.relation row.values.length = some signature ∧
       RowTyped language free [] signature row
 
-theorem closedProvider_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem closedProvider_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {provider : ProviderSnapshot}
     (checked : checkProviderClosed language free provider = true) :
     ClosedProvider language free provider := by
@@ -97,7 +97,7 @@ theorem closedProvider_sound {language : LanguageDef} {free : FreeTypeContext}
   · intro row present
     exact checkProviderClosed_row language free provider checked row present
 
-theorem closedProvider_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem closedProvider_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {provider : ProviderSnapshot} (closed : ClosedProvider language free provider) :
     checkProviderClosed language free provider = true := by
   simp only [checkProviderClosed, Bool.and_eq_true, decide_eq_true_eq]
@@ -110,7 +110,7 @@ theorem closedProvider_complete {language : LanguageDef} {free : FreeTypeContext
     obtain ⟨signature, selected, typed⟩ := closed.rows row present
     simpa only [selected] using checkRow_complete typed
 
-theorem closedProvider_exact (language : LanguageDef) (free : FreeTypeContext)
+theorem closedProvider_exact (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider : ProviderSnapshot) :
     checkProviderClosed language free provider = true ↔ ClosedProvider language free provider :=
   ⟨closedProvider_sound, closedProvider_complete⟩

@@ -26,13 +26,13 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement
 open Mettapedia.OSLF.NativeTypes.Certificates
 
-def generateLanguage (language : LanguageDef) (kind : HSort := .star)
+def generateLanguage (language : LanguageDef.Source) (kind : HSort := .star)
     (fragment : LanguageFragment := BindingPipeline.Controls.fragment)
     (logic : BindingPipeline.Logic := BindingPipeline.Controls.fullLogic) : Except Issue Installed :=
   AuthoredPipeline.generate (BindingPipeline.Controls.snapshot language) fragment logic
     (fun _ => kind, fun _ => kind)
 
-def counts (language : LanguageDef) : Option (Nat × Nat) :=
+def counts (language : LanguageDef.Source) : Option (Nat × Nat) :=
   match generateLanguage language with
   | .error _ => none
   | .ok installed => some (installed.operational.declarations.headers.length,
@@ -45,7 +45,7 @@ def counts (language : LanguageDef) : Option (Nat × Nat) :=
 def unusedConstructor : GrammarRule :=
   {label := "UnusedConstant", category := "Term", params := [], syntaxPattern := []}
 
-def languageWithUnusedConstructor : LanguageDef :=
+def languageWithUnusedConstructor : LanguageDef.Source :=
   {BindingPipeline.Controls.originalLambda with
     terms := unusedConstructor :: BindingPipeline.Controls.originalLambda.terms}
 
@@ -62,7 +62,7 @@ def selectedOrigins : Option (List Nat) :=
 #guard selectedOrigins == some (List.range' 1 BindingPipeline.Controls.originalLambda.terms.length)
 #guard counts languageWithUnusedConstructor != counts BindingPipeline.Controls.originalLambda
 
-def closedConstructorKind (language : LanguageDef) (vertexKind requested : HSort) : Option Bool :=
+def closedConstructorKind (language : LanguageDef.Source) (vertexKind requested : HSort) : Option Bool :=
   match generateLanguage language vertexKind with
   | .error _ => none
   | .ok installed =>
@@ -84,7 +84,7 @@ def closedConstructorKind (language : LanguageDef) (vertexKind requested : HSort
 #guard closedConstructorKind BindingPipeline.Controls.originalLambda .star .box == some false
 #guard closedConstructorKind BindingPipeline.Controls.originalLambda .star .star == some false
 
-def vocabularyResult (language : LanguageDef) (permitTruth : Bool) : Option NativeLogic.CheckResult :=
+def vocabularyResult (language : LanguageDef.Source) (permitTruth : Bool) : Option NativeLogic.CheckResult :=
   let logic := {BindingPipeline.Controls.fullLogic with
     native := ⟨if permitTruth then NativeLogic.full.enabled
       else NativeLogic.full.enabled.filter (· != .truth)⟩}
@@ -98,7 +98,7 @@ def vocabularyResult (language : LanguageDef) (permitTruth : Bool) : Option Nati
 #guard vocabularyResult BindingPipeline.Controls.originalLambda true == some .accepted
 #guard vocabularyResult BindingPipeline.Controls.originalLambda false == some .vocabularyRefused
 
-def runTargets (language : LanguageDef) (source : BindingPipeline.Installed.Source) (budget : Nat) :
+def runTargets (language : LanguageDef.Source) (source : BindingPipeline.Installed.Source) (budget : Nat) :
     Option (List Pattern × Bool) :=
   match generateLanguage language with
   | .error _ => none

@@ -98,11 +98,11 @@ structure Site extends Decomposition where
   deriving Repr
 
 /-- Every original authored rewrite at every one-hole position. -/
-def generate (language : LanguageDef) : List Site :=
+def generate (language : LanguageDef.Source) : List Site :=
   language.rewrites.zipIdx.flatMap fun (rule, index) =>
     (decompositions rule.left).map fun site => ⟨site, index, rule⟩
 
-theorem generate_spec (language : LanguageDef) (site : Site) :
+theorem generate_spec (language : LanguageDef.Source) (site : Site) :
     site ∈ generate language ↔
       (site.rule, site.declaration) ∈ language.rewrites.zipIdx ∧
       Selects site.focus site.context site.rule.left := by
@@ -116,7 +116,7 @@ theorem generate_spec (language : LanguageDef) (site : Site) :
     exact List.mem_flatMap.mpr ⟨(site.rule, site.declaration), origin,
       List.mem_map.mpr ⟨site.toDecomposition, (decompositions_spec _ _).mpr selected, rfl⟩⟩
 
-theorem generated_source_reconstructed {language : LanguageDef} {site : Site}
+theorem generated_source_reconstructed {language : LanguageDef.Source} {site : Site}
     (member : site ∈ generate language) : site.context.fill site.focus = site.rule.left :=
   ((generate_spec _ _).mp member).2.fill_eq
 
@@ -157,7 +157,7 @@ theorem localSlots_length (site : Site) :
     site.localSlots.length = site.relyNames.length + 1 := by
   simp [Site.localSlots]
 
-theorem equations_preserve_generated_sites (language : LanguageDef)
+theorem equations_preserve_generated_sites (language : LanguageDef.Source)
     (equations : List Equation) :
     generate {language with equations := equations} = generate language := rfl
 
@@ -179,7 +179,7 @@ theorem selected_subtermAt {focus host : Pattern} {context : OneHoleContext}
       simpa [subtermAt, childAt, children, contextAddress,
         List.getElem?_append] using ih
 
-theorem generated_focus_readback {language : LanguageDef} {site : Site}
+theorem generated_focus_readback {language : LanguageDef.Source} {site : Site}
     (member : site ∈ generate language) :
     subtermAt site.rule.left site.position = some site.focus :=
   selected_subtermAt ((generate_spec _ _).mp member).2

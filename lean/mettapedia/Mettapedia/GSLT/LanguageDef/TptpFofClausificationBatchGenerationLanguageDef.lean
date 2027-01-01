@@ -130,8 +130,8 @@ def signatureExtension : CalculusLanguageExtension :=
 def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
-def signatureLanguage : LanguageDef :=
-  signatureCalculusLanguage.toLanguageDef
+def signatureLanguage : LanguageDef.Source :=
+  signatureCalculusLanguage.toSource
 
 private theorem added_type_names_nodup :
     (addedTypes.map (·.name)).Nodup := by
@@ -144,7 +144,7 @@ private theorem added_type_names_absent :
   decide +kernel
 
 private theorem added_type_names_disjoint :
-    List.Disjoint signatureBase.toLanguageDef.typeNames
+    List.Disjoint signatureBase.toSource.typeNames
       (addedTypes.map (·.name)) := by
   have absent := added_type_names_absent
   simp only [List.all_eq_true, Bool.not_eq_true', List.any_eq_false] at absent
@@ -209,7 +209,7 @@ theorem signatureLanguage_validate : signatureLanguage.validate = [] := by
   · exact added_term_labels_disjoint
   · exact added_terms_valid
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofClausificationBatchGeneration"
   types := signatureLanguage.types
   terms := signatureLanguage.terms
@@ -228,7 +228,7 @@ carrier. -/
       ["TptpFofBatchGen:Request"] := by
   simp [language, signatureLanguage, signatureCalculusLanguage,
     signatureExtension, signatureBase,
-    ConstructorSignatureExtension.ofLists, LanguageDef.typeNames, addedTypes,
+    ConstructorSignatureExtension.ofLists, LanguageDef.Source.typeNames, addedTypes,
     TypeDecl.plain]
 
 @[simp] theorem constructorSignatures_exact :
@@ -350,14 +350,14 @@ local macro "certify_batch_generation_row" : tactic =>
       TptpFofDefinitionalCnfLanguageDef.cnfOutput,
       TptpFofDefinitionalCnfLanguageDef.clausesNil,
       TptpFofDefinitionalCnfLanguageDef.clausesCons,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
       plainName_not_constructor, constructorLabelNamespaced] <;>
       decide +kernel))
@@ -501,9 +501,9 @@ theorem start_schemaNames_exact :
     request, indexEntries, congruence, a, v,
     TptpFofDefinitionalCnfLanguageDef.cnfOutput,
     TptpFofDefinitionalCnfLanguageDef.a,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    Pattern.freeFvarNames, LanguageDef.premisePatterns]
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    Pattern.freeFvarNames, LanguageDef.Source.premisePatterns]
   decide +kernel
 
 /-- Exact schema support of the empty-list row. -/
@@ -513,7 +513,7 @@ theorem nil_schemaNames_exact :
   simp [RewriteValidationCertificateExtension.schemaNames, nilRule, mkRule,
     indexEntries, a, v, TptpFofDefinitionalCnfLanguageDef.clausesNil,
     TptpFofDefinitionalCnfLanguageDef.a,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.freeFvarNames]
   decide +kernel
 
@@ -525,9 +525,9 @@ theorem cons_schemaNames_exact :
     indexEntries, congruence, a, v,
     TptpFofDefinitionalCnfLanguageDef.clausesCons,
     TptpFofDefinitionalCnfLanguageDef.a,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    Pattern.freeFvarNames, LanguageDef.premisePatterns]
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    Pattern.freeFvarNames, LanguageDef.Source.premisePatterns]
   decide +kernel
 
 /-- Every authored batch-generation row carries a reusable structural
@@ -548,25 +548,25 @@ private theorem rewrites_valid :
   simp only [rewrites, List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl | rfl
   · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
         signatureLanguage signatureLanguage_validate) start_checked
   · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
         signatureLanguage signatureLanguage_validate) nil_checked
   · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
         signatureLanguage signatureLanguage_validate) cons_checked
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
   · simp [language]
   · exact rewrite_names_nodup
   · intro term membership
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate term membership
   · intro equation membership
     simp [language] at membership

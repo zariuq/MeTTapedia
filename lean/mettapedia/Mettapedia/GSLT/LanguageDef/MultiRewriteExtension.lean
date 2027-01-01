@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # Multi-argument rewrites as a coGSLT *declaration* layer
 
-The five-field `LanguageDef` is unchanged.  This layer stores n-ary window
+The five-field `LanguageDef.Source` is unchanged.  This layer stores n-ary window
 declarations; it is not the object-language matcher.
 
 Honest limits of `denotedGSLT` in this file:
@@ -16,7 +16,7 @@ Honest limits of `denotedGSLT` in this file:
   instantiation, no join (shared variables across sources), and no call
   to `mergeBindingsWith`.  A COMM canary on `.fvar "out"` is a fact about
   the declaration syntax, not rho semantics.
-* Unary `LanguageDef.rewrites` are embedded as singleton windows of their
+* Unary `LanguageDef.Source.rewrites` are embedded as singleton windows of their
   `left`/`right` patterns only.  Their `premises` stay the engine's job.
 * The ordered (pre-net) carrier is used.  Rho soups and Petri markings
   are the commutative collapse in `GSLT.Core.MultiRewrite.Comm`, which
@@ -90,7 +90,7 @@ def authoringGSLT : DeclarationAuthoringGSLT MultiRewriteDecl :=
 def documentGSLT : GSLT :=
   authoringGSLT.authoring.theory
 
-def elaborateLibrary? (_language : LanguageDef)
+def elaborateLibrary? (_language : LanguageDef.Source)
     (source : DeclarationDocument MultiRewriteSyntax) :
     Option AdmittedLibrary :=
   let declarations := multiRewriteCodec.elaborate source
@@ -99,7 +99,7 @@ def elaborateLibrary? (_language : LanguageDef)
   else
     none
 
-def quoteLibrary (_language : LanguageDef)
+def quoteLibrary (_language : LanguageDef.Source)
     (library : AdmittedLibrary) :
     DeclarationDocument MultiRewriteSyntax :=
   multiRewriteCodec.quote library.1
@@ -107,7 +107,7 @@ def quoteLibrary (_language : LanguageDef)
 /-- Multi-argument rewrites form a coGSLT-authored dependent layer over the
 five-field term language.  The fibre does not depend on the base sorts: any
 language may attach interaction rules on its patterns. -/
-def layer : CoGSLTLayer LanguageDef where
+def layer : CoGSLTLayer LanguageDef.Source where
   Fiber := fun _ => AdmittedLibrary
   sourceGSLT := fun _ => documentGSLT
   elaborate := elaborateLibrary?
@@ -124,17 +124,17 @@ def layer : CoGSLTLayer LanguageDef where
     intro language source target impossible
     exact False.elim impossible
 
-@[simp] theorem erase_attach (language : LanguageDef)
+@[simp] theorem erase_attach (language : LanguageDef.Source)
     (library : AdmittedLibrary) :
     layer.erase (layer.attach language library) = language :=
   rfl
 
 /-! ## Denotation: one kernel GSLT -/
 
-/-- Unary LanguageDef rewrites as singleton multi-rules, plus authored
+/-- Unary LanguageDef.Source rewrites as singleton multi-rules, plus authored
 n-ary windows.  Side-condition `RewriteRule.premises` stay the engine's
 job; they are not packed into this window. -/
-def denotedTheory (language : LanguageDef)
+def denotedTheory (language : LanguageDef.Source)
     (library : AdmittedLibrary) : MultiRewriteTheory where
   Term := Pattern
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
@@ -153,13 +153,13 @@ def denotedTheory (language : LanguageDef)
     exact rule
 
 /-- The kernel GSLT authors run.  Unary and n-ary rules are both windows. -/
-def denotedGSLT (language : LanguageDef) (library : AdmittedLibrary) : GSLT :=
+def denotedGSLT (language : LanguageDef.Source) (library : AdmittedLibrary) : GSLT :=
   (denotedTheory language library).toGSLT
 
 /-! ## Canaries -/
 
-def exampleLanguage : LanguageDef :=
-  LanguageDef.empty "multi-rewrite-example"
+def exampleLanguage : LanguageDef.Source :=
+  LanguageDef.Source.empty "multi-rewrite-example"
 
 def commDecl : MultiRewriteDecl :=
   { name := "comm"
@@ -190,7 +190,7 @@ theorem comm_is_a_kernel_step :
     (denotedTheory exampleLanguage commLibrary) ?_
   exact Or.inr ⟨commDecl, List.Mem.head [], rfl, rfl⟩
 
-/-- Negative: that step is not a unary LanguageDef rewrite.  The object
+/-- Negative: that step is not a unary LanguageDef.Source rewrite.  The object
 language has no `rewrites` at all. -/
 theorem comm_is_not_a_unary_language_rewrite :
     exampleLanguage.rewrites = [] :=

@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 The existing scoped unconditional rule record induces terms, an equation
 equivalence, and a reduction respecting that equivalence. This adapter makes
 the abstract GSLT results applicable to those closed scoped terms. It is not an
-identification with the canonical LanguageDef: conditional-premise integration
+identification with the canonical LanguageDef.Source: conditional-premise integration
 and its context-indexed assignments remain open.
 
 Each label records which enumerated rule fired. The unlabelled relation is

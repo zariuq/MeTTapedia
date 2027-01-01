@@ -69,7 +69,7 @@ def rewriteAB : RewriteRule :=
     left := termA
     right := termB }
 
-def genLanguage : LanguageDef :=
+def genLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-generated-step-fixture"
     types := [genType]
     terms := [genA, genB, genF, genG]
@@ -94,7 +94,7 @@ def relationPremiseRule : RewriteRule :=
     left := termA
     right := termB }
 
-def unsupportedLanguage : LanguageDef :=
+def unsupportedLanguage : LanguageDef.Source :=
   { genLanguage with rewrites := [relationPremiseRule] }
 
 /-- Unsupported premise kinds fail before a trace definition can be
@@ -111,7 +111,7 @@ def equationAB : Equation where
   left := termA
   right := termB
 
-def equationLanguage : LanguageDef :=
+def equationLanguage : LanguageDef.Source :=
   { genLanguage with equations := [equationAB] }
 
 /-- An authored equation may expose a rewrite redex, so the equation-free
@@ -126,7 +126,7 @@ def genBag : GrammarRule :=
     params := [.simple "items" (.collection .hashBag (.base "GP"))]
     syntaxPattern := [] }
 
-def derivedEquationLanguage : LanguageDef :=
+def derivedEquationLanguage : LanguageDef.Source :=
   { genLanguage with terms := genLanguage.terms ++ [genBag] }
 
 /-- A bag declaration generates permutation equations even when the authored
@@ -142,10 +142,10 @@ private theorem abRule_id_spelling :
     ("step-rewrite-" ++ "ab" : String) = "step-rewrite-ab" := rfl
 
 private theorem genStep_validate :
-    (stepTraceDefinition genTraceLanguage).toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    (stepTraceDefinition genTraceLanguage).toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [stepTraceDefinition, genTraceLanguage, genLanguage, genType, genA, genB, genF, genG,
-      LanguageDef.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
+      LanguageDef.Source.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
       TypeDecl.plain]
 
 theorem generated_step_trace_definition_valid :
@@ -229,14 +229,14 @@ def truthRule : RuleSchema :=
 
 def truthDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "certificate-gslt-truth-fixture")
+    (LanguageDef.Source.empty "certificate-gslt-truth-fixture")
     { judgments := [{ head := "Truth", arity := 0 }]
       rules := [truthRule] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem truthDefinition_valid :
     truthDefinition.isValid = true := by

@@ -28,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 open ScopedEquationExecution (Orientation)
 
 
-def Equation (relEnv : RelationEnv) (language : LanguageDef)
+def Equation (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (origin : ConditionalEquationExecution.EquationReceipt) (source target : Pattern) : Prop :=
   ∃ equation index orientation,
@@ -36,31 +36,31 @@ def Equation (relEnv : RelationEnv) (language : LanguageDef)
       ConditionalEquationExecution.EquationInstance relEnv language free bound expected
         index equation orientation source origin ∧ target = origin.target
 
-def Firing (relEnv : RelationEnv) (language : LanguageDef)
+def Firing (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (origin : AuthoredEquationOccurrenceSearch.RuleOrigin) (target : Pattern) : Prop :=
   ∃ rule, (rule, origin.ruleIndex) ∈ language.rewrites.zipIdx ∧
     ConditionalEquationExecution.RuleInstance relEnv language free bound expected
       rule source origin.toReceipt ∧ target = origin.target
 
-def Conversion (relEnv : RelationEnv) (language : LanguageDef)
+def Conversion (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source target : Pattern) : Prop :=
   ∃ origin, Equation relEnv language free bound expected origin source target
 
-def Primitive (relEnv : RelationEnv) (language : LanguageDef)
+def Primitive (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (answer : AuthoredEquationOccurrenceSearch.RuleOrigin × Pattern) : Prop :=
   Firing relEnv language free bound expected source answer.1 answer.2
 
 /-- The admitted scoped presentation generates an actual equation-saturated GSLT.
 Comparison with an untyped raw presentation is a separate admission theorem. -/
-def gslt (relEnv : RelationEnv) (language : LanguageDef)
+def gslt (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr) :=
   Mettapedia.OSLF.Framework.FiniteEquationCoverage.moduloGSLT (Conversion relEnv language free bound expected)
     (Primitive relEnv language free bound expected) Prod.snd
 
-theorem equations_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem equations_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source target : Pattern) (origin : ConditionalEquationExecution.EquationReceipt)
     (present : (origin, target) ∈
@@ -72,7 +72,7 @@ theorem equations_sound (relEnv : RelationEnv) (language : LanguageDef)
     ConditionalEquationExecution.applyAt_sound relEnv language free bound expected
       index equation orientation source origin actual, readout⟩
 
-theorem firings_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem firings_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source target : Pattern) (origin : AuthoredEquationOccurrenceSearch.RuleOrigin)
     (present : (origin, target) ∈
@@ -85,16 +85,16 @@ theorem firings_sound (relEnv : RelationEnv) (language : LanguageDef)
     ConditionalEquationExecution.applyRuleAtOutcome_sound relEnv language free bound expected
       rule source receipt actual, retained ▸ readout⟩
 
-def RulesSupported (language : LanguageDef) : Prop :=
+def RulesSupported (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, ∀ spec, rule.bindings = some spec →
     ConditionalEquationExecution.queriesSupported spec 0 rule.premises = true
 
-def EquationsSupported (language : LanguageDef) : Prop :=
+def EquationsSupported (language : LanguageDef.Source) : Prop :=
   ∀ equation ∈ language.equations, ∀ orientation spec,
     (ScopedEquationExecution.orientedRule equation orientation).bindings = some spec →
       ConditionalEquationExecution.queriesSupported spec 0 equation.premises = true
 
-theorem firings_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem firings_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (supported : RulesSupported language)
     (source target : Pattern) (origin : AuthoredEquationOccurrenceSearch.RuleOrigin)
@@ -109,7 +109,7 @@ theorem firings_complete (relEnv : RelationEnv) (language : LanguageDef)
   cases origin
   simp_all
 
-theorem equations_complete (relEnv : RelationEnv) (language : LanguageDef)
+theorem equations_complete (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (supported : EquationsSupported language)
     (source target : Pattern) (origin : ConditionalEquationExecution.EquationReceipt)
@@ -126,7 +126,7 @@ theorem equations_complete (relEnv : RelationEnv) (language : LanguageDef)
     origin, actual, by simp [readout]⟩
 
 /-- Soundness does not require an exhausted frontier or an exhaustive provider. -/
-theorem run_sound (relEnv : RelationEnv) (language : LanguageDef)
+theorem run_sound (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (fuel : Nat) :
     Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Snapshot.Valid (Equation relEnv language free bound expected)
@@ -142,7 +142,7 @@ theorem run_sound (relEnv : RelationEnv) (language : LanguageDef)
 
 /-- Every returned receipt supplies an actual step of the independently
 generated scoped GSLT, while its equation trace remains separate. -/
-theorem emitted_gslt_step (relEnv : RelationEnv) (language : LanguageDef)
+theorem emitted_gslt_step (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (fuel : Nat)
     (receipt : Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Receipt Pattern ConditionalEquationExecution.EquationReceipt AuthoredEquationOccurrenceSearch.RuleOrigin)

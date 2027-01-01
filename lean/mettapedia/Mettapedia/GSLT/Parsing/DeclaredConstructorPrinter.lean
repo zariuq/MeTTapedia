@@ -18,13 +18,13 @@ open Mettapedia.OSLF.Framework.GrammarDerives
 
 abbrev LexicalPrinter := String → Option (Pattern → Option (List Nat))
 
-def constructor? (language : LanguageDef) (label sort : String) : Option GrammarRule :=
+def constructor? (language : LanguageDef.Source) (label sort : String) : Option GrammarRule :=
   match language.terms.filter (fun row => row.label == label && row.category == sort) with
   | [row] => some row
   | _ => none
 
 mutual
-  def print? (language : LanguageDef) (literal : String → List Nat)
+  def print? (language : LanguageDef.Source) (literal : String → List Nat)
       (lexical : LexicalPrinter) (sort : String) : Pattern → Option (List Nat)
     | pattern@(.apply label children) =>
       match lexical sort with
@@ -35,7 +35,7 @@ mutual
     | _ => none
     termination_by pattern => (sizeOf pattern, 0)
 
-  def printItems? (language : LanguageDef) (literal : String → List Nat)
+  def printItems? (language : LanguageDef.Source) (literal : String → List Nat)
       (lexical : LexicalPrinter) (rule : GrammarRule)
       (items : List SyntaxItem) (children : List Pattern) : Option (List Nat) :=
     match items, children with
@@ -52,7 +52,7 @@ mutual
     termination_by (sizeOf children, items.length + 1)
 end
 
-theorem print?_lexical (language : LanguageDef) (literal : String → List Nat)
+theorem print?_lexical (language : LanguageDef.Source) (literal : String → List Nat)
     (lexical : LexicalPrinter) (sort label : String) (children : List Pattern)
     (readLeaf : Pattern → Option (List Nat)) (selected : lexical sort = some readLeaf) :
     print? language literal lexical sort (.apply label children) = readLeaf (.apply label children) := by

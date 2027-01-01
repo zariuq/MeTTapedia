@@ -331,7 +331,7 @@ open Mettapedia.GSLT.Compilation.Correctness
 
 /-- **The steps a reading of the rules lists at a term**, with some fuel: the reference relation's witnessed steps, or
 the interpretation's contracta with the witness of no rule. -/
-def ruleSteps (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) :
+def ruleSteps (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) :
     RuleReading → Pattern → List (Witness × Pattern)
   | .reference => ScopedSearch.steps relEnv language fuel
   | .interpreted interpretation base => fun term =>
@@ -344,7 +344,7 @@ def ruleSteps (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) :
 
 /-- **Whether the fuel lists a reading's steps at a term completely**: the reference relation checks it; an
 interpretation claims nothing, and canonical forms coherent for it are coherent at the fuel they list at. -/
-def ruleEnough (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) : RuleReading → Pattern → Bool
+def ruleEnough (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) : RuleReading → Pattern → Bool
   | .reference => ScopedSearch.completeAt relEnv language fuel
   | .interpreted _ _ => fun _ => true
   | .modulo canon presentations => fun shown =>
@@ -354,7 +354,7 @@ def ruleEnough (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) : Ru
       checkPresentedStep relEnv language (listedPresent canon presentations) .schematic shown step.1 == some step.2
 
 /-- **Every listed step is a step of the reading.** -/
-theorem ruleValid_of_mem_ruleSteps {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {rules : RuleReading}
+theorem ruleValid_of_mem_ruleSteps {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ} {rules : RuleReading}
     {source : Pattern} {entry : Witness × Pattern} (member : entry ∈ ruleSteps relEnv language fuel rules source) :
     RuleValid relEnv language rules source entry.1 entry.2 := by
   obtain ⟨witness, target⟩ := entry
@@ -375,7 +375,7 @@ theorem ruleValid_of_mem_ruleSteps {relEnv : RelationEnv} {language : LanguageDe
 
 /-! ## Canonical forms and coherence -/
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (canon : Pattern → Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (canon : Pattern → Pattern)
   (domain : Pattern → Bool) (presentations : Pattern → List Pattern)
 
 /-- **Canonical forms on a domain of admitted terms**, in a reading of the equations: admitted terms are object
@@ -1162,7 +1162,7 @@ theorem identity_coherent (free : language.isEquationFree = true) (reference : r
 
 /-- **Canonical forms with their domain and contract**, in a reading of the equations, which the front door takes for
 a language with equations. -/
-structure CanonicalForms (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) where
+structure CanonicalForms (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) where
   /-- The reading of the equations the forms are canonical for: by default the syntax theory. -/
   reading : LanguageReading := .syntax
   canon : Pattern → Pattern

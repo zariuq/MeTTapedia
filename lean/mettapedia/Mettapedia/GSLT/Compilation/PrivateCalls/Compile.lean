@@ -99,13 +99,13 @@ def index (names : List String) (label role : String) : Except String Nat :=
   | some i => .ok i
   | none => .error s!"unrecognized {role} {label}"
 
-def sortNames (l : LanguageDef) : List String := l.types.map TypeDecl.name
+def sortNames (l : LanguageDef.Source) : List String := l.types.map TypeDecl.name
 
-def sortToken (l : LanguageDef) (sort : String) : Except String String :=
+def sortToken (l : LanguageDef.Source) (sort : String) : Except String String :=
   sortSymbol <$> index (sortNames l) sort "sort"
 
 -- The original one-rule lambda receipts are also consumed by the typed replay.
-def legacyBeta (p : LanguageDef) : Option EvaluationLocalWords.Beta.Names := do
+def legacyBeta (p : LanguageDef.Source) : Option EvaluationLocalWords.Beta.Names := do
   let [rule] := p.rewrites | none
   let beta ← EvaluationLocalWords.Beta.read rule
   let app ← p.terms.find? (·.label == beta.application)
@@ -116,7 +116,7 @@ def legacyBeta (p : LanguageDef) : Option EvaluationLocalWords.Beta.Names := do
   guard (left == app.category && right == app.category && body == app.category)
   return beta
 
-def hasBinders (p : LanguageDef) : Bool :=
+def hasBinders (p : LanguageDef.Source) : Bool :=
   p.terms.any fun g => g.params.any binds
 
 def scopedPort (g : GrammarRule) (name : String) : Except String (Port g) := do
@@ -125,7 +125,7 @@ def scopedPort (g : GrammarRule) (name : String) : Except String (Port g) := do
     | throw s!"{g.label}.{name}: expected a base result sort"
   return ⟨i,sort⟩
 
-def constructorMap {A : Type} (l : LanguageDef) (capture : String → Except String A)
+def constructorMap {A : Type} (l : LanguageDef.Source) (capture : String → Except String A)
     (constructor : Nat → List A → A) (pattern : Pattern) : Except String A :=
   match pattern with
   | .fvar name => capture name
@@ -140,19 +140,19 @@ decreasing_by
   simp_wf
   omega
 
-def encode (l : LanguageDef) (captures : List String) : Pattern → Except String String :=
+def encode (l : LanguageDef.Source) (captures : List String) : Pattern → Except String String :=
   constructorMap l (fun name => do return s!"$g{← index captures name "capture"}")
     (fun i => term (ctorSymbol i))
 
 abbrev rootGroups := Queries.Ordered.RootMenuFrontier.premisedGroups
 
-private def probeRoot (l : LanguageDef) : List Nat → Bool
+private def probeRoot (l : LanguageDef.Source) : List Nat → Bool
   | first :: later =>
     let direct := fun i => l.rewrites[i]?.any (·.premises.isEmpty)
     !direct first && later.any direct
   | [] => false
 
-private def emitDeclaration (l : LanguageDef) (ordinal : Nat) (r : RewriteRule)
+private def emitDeclaration (l : LanguageDef.Source) (ordinal : Nat) (r : RewriteRule)
     (groups : Std.HashMap String (List Nat))
     (clause : String → String → List String → Except String String) : Except String (List String) := do
   let step ← clause (guestRuleLabel ordinal) "guest-step" []
@@ -165,7 +165,7 @@ private def emitDeclaration (l : LanguageDef) (ordinal : Nat) (r : RewriteRule)
     return [step,selected,← clause s!"guest-direct-{ordinal}" "guest-direct" []]
   return [step,selected]
 
-@[no_expose] def emitGuest (l : LanguageDef) (ordinal : Nat) (arm : ClosedPremises.Arm)
+@[no_expose] def emitGuest (l : LanguageDef.Source) (ordinal : Nat) (arm : ClosedPremises.Arm)
     (groups : Std.HashMap String (List Nat)) : Except String (List String) := do
   let r := arm.rule
   let captures := (freeVars r.left ++ arm.qs.flatMap (fun q => q.input :: freeVars q.target) ++ freeVars r.right).eraseDups
@@ -198,7 +198,7 @@ def readyFields (strategy : EvaluationLocalWords.Resolved) (head : String) : Opt
   | some code => code.fields head
 
 structure Emitter where
-  presentation : LanguageDef
+  presentation : LanguageDef.Source
   modes : List String
   main : Nat
   mode : Nat
@@ -450,7 +450,7 @@ private def variableClauses (p : EvaluationLocalWords.Strategies) (main : Nat) (
         (form (evaluationName main id) ["$fuel",sortSymbol sort,subject,subject,"PcEnd","$fuel","PcDone"]))
       else none)
 
-@[no_expose] def rootClauses (presentation : LanguageDef) (withBinders : Bool)
+@[no_expose] def rootClauses (presentation : LanguageDef.Source) (withBinders : Bool)
     (groups : Std.HashMap String (List Nat)) (joinGroups : Std.HashMap String (List Nat) := {})
     (requireDescent : Bool := true) (relations : List LogicRelationDecl := []) :
     Except String (List String × List Nat × List RewriteOrigin) := do
@@ -491,13 +491,13 @@ def rootOnly (p : EvaluationLocalWords.Strategies) (mode : String) : Bool :=
     | [] | [.root] => true
     | _ => false
 
-private def withJoinPlan (presentation : LanguageDef) (ordered : Bool) : Bool :=
+private def withJoinPlan (presentation : LanguageDef.Source) (ordered : Bool) : Bool :=
   ordered && hasBinders presentation && presentation.rewrites.any fun r => !r.premises.isEmpty
 
 private def armSpine (arms : List Nat) : String :=
   arms.foldr (fun i tail => form "PcArms" [proofSymbol i,tail]) "PcEnd"
 
-private def emitGuestRosters (presentation : LanguageDef) (groups : Std.HashMap String (List Nat)) : List String :=
+private def emitGuestRosters (presentation : LanguageDef.Source) (groups : Std.HashMap String (List Nat)) : List String :=
   presentation.terms.zipIdx.filterMap fun (g,i) =>
     let arms := groups.getD g.label []
     if arms.length < 2 then none else
@@ -511,7 +511,7 @@ private structure PaperProgram where
   rootOnly : Bool
   receipts : ReceiptLayout
 
-private def neutralSorts (presentation : LanguageDef) : List Nat :=
+private def neutralSorts (presentation : LanguageDef.Source) : List Nat :=
   (presentation.terms.flatMap fun constructor => constructor.params.filterMap fun parameter =>
     match Source.PortScopes.read? parameter with
     | some ⟨.fixed [.base domain], _⟩ => (sortNames presentation).idxOf? domain
@@ -1029,7 +1029,7 @@ theorem emitted_signature {p : EvaluationLocalWords.Program} {mode : String} {me
 /-- The native input uses the same constructor inventory as the paper
 program. Check the entire source input at its declared sort before
 encoding its constructor ordinals in preorder. -/
-def input (l : LanguageDef) (sort : String) (subject : Pattern) : Except String (Nat × List Nat) := do
+def input (l : LanguageDef.Source) (sort : String) (subject : Pattern) : Except String (Nat × List Nat) := do
   let sortCode ← index (sortNames l) sort "sort"
   unless ConstructorEquality.objectAt (ConstructorEquality.Wire.signature l) sort subject do
     throw s!"expected a closed constructor input at {sort}"
@@ -1037,7 +1037,7 @@ def input (l : LanguageDef) (sort : String) (subject : Pattern) : Except String 
     (fun i children => i :: children.flatten) subject
   return (sortCode,subjectCode)
 
-theorem input_sorted {l : LanguageDef} {sort : String} {subject : Pattern} {word : Nat × List Nat}
+theorem input_sorted {l : LanguageDef.Source} {sort : String} {subject : Pattern} {word : Nat × List Nat}
     (read : input l sort subject = .ok word) :
     ConstructorEquality.Object (ConstructorEquality.Wire.signature l) sort subject := by
   apply (ConstructorEquality.objectAt_iff ..).mp
@@ -1155,7 +1155,7 @@ lexical context are external references. Binder display names are erased. -/
 
 /-- The native input tree before its identifiers are allocated. The
 scoped writer produces its transport tokens and the tree together. -/
-@[no_expose] def inputWire (l : LanguageDef) (artifact : Artifact) (sort : String) (subject : Pattern) :
+@[no_expose] def inputWire (l : LanguageDef.Source) (artifact : Artifact) (sort : String) (subject : Pattern) :
     Except String (Nat × Pattern) := do
   if !(binderSorts artifact.constructors).isEmpty then
     let (ordinal,encoding) ← encodeScoped artifact sort subject

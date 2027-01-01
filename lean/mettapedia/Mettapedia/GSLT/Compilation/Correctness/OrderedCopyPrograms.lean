@@ -28,7 +28,7 @@ open EvaluationScopedValues (scope)
 open Route (observation display)
 
 variable {v : View} {r s : Interpretation} {A B C : Stage} {a : Call}
-    {E F : RelationEnv} {L K : LanguageDef}
+    {E F : RelationEnv} {L K : LanguageDef.Source}
 
 abbrev Related (v : View) (r : Interpretation) (A B : Stage) :=
   Sends v r A.provider A.definition B.provider B.definition

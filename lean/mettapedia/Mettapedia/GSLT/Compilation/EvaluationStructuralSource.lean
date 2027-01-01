@@ -14,17 +14,17 @@ open Control.AuthoredEvaluation (Order)
 open Control.AuthoredEvaluation.Named
 open LanguageDef.ModuleSource (ApplicationPolicy Document UniqueStrategy selectStrategy select_iff elaborate)
 
-def ValueRow (l : LanguageDef) (v : String × List Bool) (out : Order) : Prop :=
+def ValueRow (l : LanguageDef.Source) (v : String × List Bool) (out : Order) : Prop :=
   ValueHead l (v.1,v.2.length) out.head ∧
   out.positions = (List.range v.2.length).filter (fun i => v.2[i]? == some true)
 
-theorem value_required {l : LanguageDef} {v : String × List Bool} {row : Order} (ok : ValueRow l v row) (i : Nat) :
+theorem value_required {l : LanguageDef.Source} {v : String × List Bool} {row : Order} (ok : ValueRow l v row) (i : Nat) :
     i ∈ row.positions ↔ v.2[i]? = some true := by
   rw [ok.2]
   simp only [List.mem_filter,List.mem_range,beq_iff_eq,and_iff_right_iff_imp]
   exact fun found => (List.getElem?_eq_some_iff.mp found).choose
 
-theorem readValue_iff (l : LanguageDef) (v : String × List Bool) (row : Order) :
+theorem readValue_iff (l : LanguageDef.Source) (v : String × List Bool) (row : Order) :
     readValue l v = .ok row ↔ ValueRow l v row := by
   obtain ⟨head,slots⟩ := row
   unfold readValue ValueRow
@@ -34,7 +34,7 @@ theorem readValue_iff (l : LanguageDef) (v : String × List Bool) (row : Order) 
 /-- The orders a block's directives mean. A sequence or a focus layout reads its rows, and the
 orders of the declared values (`values`) are inherited by them; a word table is first expanded by
 its fallback word, then projected. -/
-def OrdersMean (l : LanguageDef) (key : String) (vs : ValuePatterns) (values : List Order) :
+def OrdersMean (l : LanguageDef.Source) (key : String) (vs : ValuePatterns) (values : List Order) :
     Directives → List Order → Prop
   | .questions _, _ => False
   | .seq rs, os => ∃ written, List.Forall₂ (SeqRow l) rs written ∧ inheritValueOrders values written = os
@@ -47,11 +47,11 @@ def OrdersMean (l : LanguageDef) (key : String) (vs : ValuePatterns) (values : L
         seqs ∧
       List.Forall₂ (SeqRow l) (seqs.filter fun row => !row.2.isEmpty) os
 
-def Reads (l : LanguageDef) (target : String) (b : StrategyBlock) (c : Code) :=
+def Reads (l : LanguageDef.Source) (target : String) (b : StrategyBlock) (c : Code) :=
   b.target = target ∧ List.Forall₂ (ValueRow l) b.patterns c.dataRows ∧
     OrdersMean l b.label b.patterns c.dataRows b.directives c.orders
 
-theorem readCode_iff (l : LanguageDef) (target : String) (b : StrategyBlock) (code : Code) :
+theorem readCode_iff (l : LanguageDef.Source) (target : String) (b : StrategyBlock) (code : Code) :
     readCode target l b = .ok code ↔ Reads l target b code := by
   obtain ⟨vs,os⟩ := code
   have values := traversal_iff (readValue l) _ (readValue_iff l) b.patterns vs
@@ -92,7 +92,7 @@ theorem local_coverage (lib : ModuleProgram.Library) (d : Document) (key : Strin
     (target : Option String) (policy : ApplicationPolicy) :
     (∃ p, compileLocal lib d key target policy = .ok p) ↔
       ∃ src l block code, d.atTheory target = some src ∧ elaborate lib src policy = .ok l ∧
-        UniqueStrategy d.strategies ((src.entry.map (String.intercalate "." ·.1)).getD "") key block ∧
+        UniqueStrategy (Control.StrategyRoles.forRole l .evaluation d.strategies) ((src.entry.map (String.intercalate "." ·.1)).getD "") key block ∧
         Reads l ((src.entry.map (String.intercalate "." ·.1)).getD "") block code ∧
         sourceClass l ∧ code.Scoped l ∧ code.Agrees := by
   simp only [←select_iff,←readCode_iff,← coverage]
@@ -103,13 +103,13 @@ theorem local_coverage (lib : ModuleProgram.Library) (d : Document) (key : Strin
     | error err => simp [compileLocal,en,load,Except.mapError,bind,Except.bind]
     | ok l =>
       let name := (src.entry.map (String.intercalate "." ·.1)).getD ""
-      cases sel : selectStrategy d.strategies name key with
+      cases sel : selectStrategy (Control.StrategyRoles.forRole l .evaluation d.strategies) name key with
       | error err =>
         dsimp only [name] at sel
-        simp [compileLocal,en,load,sel,Except.mapError,bind,Except.bind]
+        simp [compileLocal,Control.StrategyRoles.select,en,load,sel,Except.mapError,bind,Except.bind]
       | ok block =>
         cases read : readCode name l block with
-        | error err => simp [compileLocal,en,load,name,sel,read,Except.mapError,bind,Except.bind] at *
-        | ok code => simp [compileLocal,en,load,name,sel,read,Except.mapError,bind,Except.bind] at *
+        | error err => simp [compileLocal,Control.StrategyRoles.select,en,load,name,sel,read,Except.mapError,bind,Except.bind] at *
+        | ok code => simp [compileLocal,Control.StrategyRoles.select,en,load,name,sel,read,Except.mapError,bind,Except.bind] at *
 
 end Mettapedia.GSLT.Compilation.EvaluationStructuralValues

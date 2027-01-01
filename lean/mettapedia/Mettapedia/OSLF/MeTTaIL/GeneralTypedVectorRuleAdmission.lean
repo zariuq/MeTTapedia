@@ -20,7 +20,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
 open Syntax GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem typed_vector_inference (language : LanguageDef) (rule : RewriteRule)
+theorem typed_vector_inference (language : LanguageDef.Source) (rule : RewriteRule)
     (free : FreeTypeContext) (expected : TypeExpr)
     (labels : (language.terms.map GrammarRule.label).Nodup) (choices : CollectionChoiceDeterministic language)
     (empty : rule.typeContext = []) (premiseFree : rule.premises = [])

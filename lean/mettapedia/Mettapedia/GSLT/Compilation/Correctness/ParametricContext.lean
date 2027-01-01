@@ -56,8 +56,8 @@ def operations := d.constructors.filterMap operation
 /-- All operations with an ordinary field profile remain available to
 explicit applications. The declaration scope of a particular rule
 determines which of them can also be used as literal notation. -/
-def literals : LanguageDef :=
-  LanguageDef.ofCore "" (fs.map (·.head)) (operations fs d) [] []
+def literals : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "" (fs.map (·.head)) (operations fs d) [] []
 
 def language := BareCollectionSpelling.wrappedGrammar (literals fs d)
 

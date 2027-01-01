@@ -76,7 +76,7 @@ namespace MM0Proofs
 
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews in
 /-- The definition, as the module states it. -/
-def definition : LanguageDef := module_language_view% MM0Proofs.language.toOption
+def definition : LanguageDef.Source := module_language_view% MM0Proofs.language.toOption
 
 theorem definition_loaded : MM0Proofs.language.toOption = some definition := by decide +kernel
 

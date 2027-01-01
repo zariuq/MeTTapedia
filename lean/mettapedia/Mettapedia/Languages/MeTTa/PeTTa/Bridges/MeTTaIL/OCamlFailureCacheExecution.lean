@@ -36,7 +36,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit
 
-theorem failure_rows_accepted (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem failure_rows_accepted (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : List (String × TypeExpr)) (snapshot : ProviderSnapshot)
     (signatures : snapshot.signatures = provider.signatures) (index : Nat) (argument : OCaml.Value) :
     SnapshotClosureExecution.rowsAccepted language free [] snapshot.signatures [failureRow index argument] = true := by
@@ -53,7 +53,7 @@ theorem failure_rows_accepted (language : LanguageDef) (terms : language.terms =
   simpa only [Bool.and_true] using failure_row_checked language terms
     (Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.ofList free) index argument
 
-theorem failure_append_returns (state : State) (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem failure_append_returns (state : State) (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : List (String × TypeExpr)) (snapshot : ProviderSnapshot) (fields : ProviderCacheExecution.Fields)
     (signatures : snapshot.signatures = provider.signatures) (index : Nat) (argument : OCaml.Value) :
     PureReturns ProviderCacheExecution.runtime [] state

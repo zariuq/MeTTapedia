@@ -46,7 +46,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- An independently licensed inner site transports through the actual outer
 source typing descent, retaining both chosen declaration paths. -/
-theorem compose_at_focus {language : LanguageDef} {free : FreeTypeContext}
+theorem compose_at_focus {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {outer inner : SiteData}
     (outside : Licensed language free permissions bound expected source outer)
@@ -65,7 +65,7 @@ theorem compose_at_focus {language : LanguageDef} {free : FreeTypeContext}
 
 /-- The actual outer parameter representations and actual inner checks
 compose; no global abstraction-shape equivalence is assumed. -/
-theorem acceptsReplacement_compose {language : LanguageDef} {free : FreeTypeContext}
+theorem acceptsReplacement_compose {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {outer : SiteData}
     (outside : Licensed language free permissions bound expected source outer)

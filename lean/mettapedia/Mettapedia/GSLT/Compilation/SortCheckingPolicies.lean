@@ -23,7 +23,7 @@ open Mettapedia.GSLT.Compilation.Uniform.DemandTransformation (Derives)
 open Mettapedia.GSLT.Compilation.Uniform.TypingClauses
 open Mettapedia.GSLT.Compilation.RootRewritesOnTheStep (encode)
 
-theorem compiled_iff_expected_sort {language : LanguageDef} {R} {program}
+theorem compiled_iff_expected_sort {language : LanguageDef.Source} {R} {program}
     (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr)
     (object : isObjectPattern p = true) :
     Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))
@@ -36,7 +36,7 @@ theorem compiled_iff_expected_sort {language : LanguageDef} {R} {program}
 /-- With no free names to infer and every bound index resolved at its site,
 the expected-sort checker decides exactly the compiled type query. This
 includes lambda bodies using the supplied binder context. -/
-theorem direct_iff_compiled {language : LanguageDef} {R} {program}
+theorem direct_iff_compiled {language : LanguageDef.Source} {R} {program}
     (typed : TypedProgram language R program) (free : FreeTypeContext) (bound : List TypeExpr)
     (p : Pattern) (T : TypeExpr) (object : isObjectPattern p = true)
     (scopeSafe : p.isWellScopedAt bound.length = true) (noFree : p.freeFvarNames = []) :
@@ -59,7 +59,7 @@ inductive Strategy where
 
 /-- A returned Boolean settles the compiled query. An absent answer leaves
 the query with the existing inference engine, including its search policy. -/
-def directAnswer? (strategy : Strategy) (language : LanguageDef) (free : FreeTypeContext)
+def directAnswer? (strategy : Strategy) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) : Option Bool :=
   match strategy with
   | .unify => none
@@ -69,7 +69,7 @@ def directAnswer? (strategy : Strategy) (language : LanguageDef) (free : FreeTyp
       some (checkHasType language free bound p T)
     else none
 
-theorem directAnswer?_correct {language : LanguageDef} {R} {program} (typed : TypedProgram language R program)
+theorem directAnswer?_correct {language : LanguageDef.Source} {R} {program} (typed : TypedProgram language R program)
     {strategy free bound p T decision}
     (settled : directAnswer? strategy language free bound p T = some decision) :
     decision = true ↔
@@ -93,7 +93,7 @@ theorem directAnswer?_correct {language : LanguageDef} {R} {program} (typed : Ty
     · simp [directAnswer?, valid] at settled
 
 /-- A variable outside a supplied telescope can be typed in an extension. -/
-example (L : LanguageDef) (T : TypeExpr) :
+example (L : LanguageDef.Source) (T : TypeExpr) :
     checkHasType L FreeTypeContext.empty [] (.bvar 0) T = false ∧
     checkHasType L FreeTypeContext.empty [T] (.bvar 0) T = true := by
   simp [checkHasType]

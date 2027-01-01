@@ -49,7 +49,7 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Decoding (shiftName_eq)
 
 section Blocks
 
-variable {language : LanguageDef} {block : Block} [laws : BlockSignature language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockSignature language block]
 
 omit laws in
 /-- A body uses what one of its members uses. -/

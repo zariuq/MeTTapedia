@@ -37,7 +37,7 @@ def rule : RewriteRule where
   left := pair (.fvar "X") alpha
   right := done
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {Mettapedia.OSLF.NativeTypes.Modal.Counterexamples.language with
     name := "native-full-rely-separator"
     terms := Mettapedia.OSLF.NativeTypes.Modal.Counterexamples.language.terms ++

@@ -120,7 +120,7 @@ def stepRelation : ℕ := 0
 
 /-- **The relations a rule's goals consult**: the queried relations, and freshness: the row of a name and the row
 of a term in which the name does not occur free. The source's own freshness check decides it. -/
-def premiseRelations (relEnv : RelationEnv) (language : LanguageDef) : Relations :=
+def premiseRelations (relEnv : RelationEnv) (language : LanguageDef.Source) : Relations :=
   fun f arguments value =>
     (∃ relation request row, f = labelCode relation ∧ arguments = [encodeList request] ∧ value = encodeList row ∧
       row ∈ queryRows relEnv language relation request) ∨
@@ -1060,7 +1060,7 @@ theorem premiseGoals_scope : ∀ {bound : List String} {premises : List Premise}
 
 end Scope
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {program : List Clause}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List Clause}
 
 /-- **Goals that hold at an instance are premises that hold**, under a witness the instance determines. -/
 theorem goals_sound (collections : CollectionProgram program) (build : BuildClauses program)
@@ -3557,7 +3557,7 @@ end ReadTriple
 /-- **The clauses of a language's rules** in a program: the program has the collection clauses and the clauses an
 instantiation asks, every rule is read at its capture depths and has the shape and its read clause, and every clause
 of the relation of steps is a rule's. -/
-structure RuleClauses (language : LanguageDef) (program : List Clause) : Prop where
+structure RuleClauses (language : LanguageDef.Source) (program : List Clause) : Prop where
   collections : CollectionProgram program
   build : BuildClauses program
   byCapture : ∀ rule ∈ language.rewrites, StepPremises.captureReadable rule = true

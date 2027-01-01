@@ -22,7 +22,7 @@ import all Init.Data.UInt.Basic
 /-!
 # Authored grammar rows as a lowered grammar
 
-A `LanguageDef`'s grammar rows derive text by `GrammarDerives.Derives`:
+A `LanguageDef.Source`'s grammar rows derive text by `GrammarDerives.Derives`:
 terminals and named nonterminal parameters.  Lowering a row gives a
 production of the canonical-grammar model: a terminal is a fixed terminal and
 a parameter is the rule of its sort.  A row with other syntax items has no
@@ -70,7 +70,7 @@ def lowerRule (r : GrammarRule) : Option Production :=
   (lowerItems r r.syntaxPattern).map (fun rhs => ⟨r.label, r.category, rhs⟩)
 
 /-- The lowered grammar of a language's rows.  It has no token classes. -/
-def lower (lang : LanguageDef) : Grammar :=
+def lower (lang : LanguageDef.Source) : Grammar :=
   ⟨lang.terms.filterMap lowerRule, fun _ _ => False⟩
 
 mutual
@@ -104,7 +104,7 @@ theorem lowerItems_cons {r : GrammarRule} {it : SyntaxItem} {rest : List SyntaxI
     lowerItems r (it :: rest) = some (s :: ss) := by
   simp only [lowerItems, hs, hss]
 
-variable {lang : LanguageDef}
+variable {lang : LanguageDef.Source}
 
 /-- A derivation of the rows is a derivation of the lowered grammar, of the
 same text, with the lowered tree. -/
@@ -307,7 +307,7 @@ def addRow : GrammarRule :=
   { label := "S.add", category := "S",
     params := [.simple "a" (.base "S"), .simple "b" (.base "S")],
     syntaxPattern := [.nonTerminal "a", .terminal "+", .nonTerminal "b"] }
-def sumRows : LanguageDef := LanguageDef.ofCore "SumRows" [] [oneRow, addRow] [] []
+def sumRows : LanguageDef.Source := LanguageDef.Source.ofRows "SumRows" [] [oneRow, addRow] [] []
 
 def sumRowsKind (p : Production) : Kind :=
   if p.label = "S.one" then .literal "1" else .constructor "S"
@@ -352,7 +352,7 @@ def uRow : GrammarRule :=
     syntaxPattern := [.nonTerminal "u"] }
 def xT : GrammarRule := { label := "T.x", category := "T", params := [], syntaxPattern := [.terminal "x"] }
 def xU : GrammarRule := { label := "U.x", category := "U", params := [], syntaxPattern := [.terminal "x"] }
-def ambRows : LanguageDef := LanguageDef.ofCore "AmbRows" [] [tRow, uRow, xT, xU] [] []
+def ambRows : LanguageDef.Source := LanguageDef.Source.ofRows "AmbRows" [] [tRow, uRow, xT, xU] [] []
 
 def ambKind (p : Production) : Kind :=
   if p.label = "S.t" ∨ p.label = "S.u" then .transparent else .literal "x"

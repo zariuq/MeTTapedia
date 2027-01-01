@@ -60,7 +60,7 @@ def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 /-- Ground, scoped, source-auditable input to first-order resolution. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "FirstOrderResolutionInput"
   types := [
     { name := "String", carrier := .builtinString },

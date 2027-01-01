@@ -34,7 +34,7 @@ def Maps (s : LanguageDefSymbolMap) (T U : Setoid Pattern) :=
   ∀ ⦃x y⦄, T.r x y → U.r (mapPattern s x) (mapPattern s y)
 
 variable {s : LanguageDefSymbolMap} {f g : Frame} {env other : RelationEnv}
-  {l l' : LanguageDef} {T U : Setoid Pattern}
+  {l l' : LanguageDef.Source} {T U : Setoid Pattern}
 
 theorem Providers.ident (env) : Providers LanguageDefSymbolMap.id env env where
   equality := rfl

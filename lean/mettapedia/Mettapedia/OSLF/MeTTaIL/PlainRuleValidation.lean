@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.Match
 /-!
 # Validating premise-free binder-free rules by evaluation
 
-`LanguageDef.validate` reads the binder names of a rule through
+`LanguageDef.Source.validate` reads the binder names of a rule through
 `patternBinderNames`, a function defined by well-founded recursion, which the
 kernel does not unfold on a literal rule.  For a rule that carries no premise
 and whose two sides contain no binder, the same conditions can be stated with
@@ -27,7 +27,7 @@ namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
 open Mettapedia.OSLF.MeTTaIL.Match
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
 /-- Every member of a list passing the list form of the binder-free test
 passes the test. -/
@@ -111,7 +111,7 @@ theorem validateRulePatterns_eq_nil_of_plainRulePatternsOk
 
 /-- The declaration-gate row of a premise-free equation between binder-free
 sides, as a test the kernel evaluates. -/
-def plainEquationOk (lang : LanguageDef) (equation : Equation) : Bool :=
+def plainEquationOk (lang : LanguageDef.Source) (equation : Equation) : Bool :=
   equation.premises.isEmpty &&
     equation.typeContext.all (fun entry =>
       entry.2.baseNames.all fun typeName => lang.typeNames.contains typeName) &&
@@ -121,7 +121,7 @@ def plainEquationOk (lang : LanguageDef) (equation : Equation) : Bool :=
       equation.left equation.right
 
 /-- An equation passing the test validates. -/
-theorem validateEquation_eq_nil_of_plainEquationOk {lang : LanguageDef}
+theorem validateEquation_eq_nil_of_plainEquationOk {lang : LanguageDef.Source}
     {equation : Equation} (ok : plainEquationOk lang equation = true) :
     validateEquation lang equation = [] := by
   simp only [plainEquationOk, Bool.and_eq_true, List.all_eq_true, List.isEmpty_iff,
@@ -134,7 +134,7 @@ theorem validateEquation_eq_nil_of_plainEquationOk {lang : LanguageDef}
 
 /-- The declaration-gate row of a premise-free rewrite between binder-free
 sides, as a test the kernel evaluates. -/
-def plainRewriteOk (lang : LanguageDef) (rewrite : RewriteRule) : Bool :=
+def plainRewriteOk (lang : LanguageDef.Source) (rewrite : RewriteRule) : Bool :=
   rewrite.premises.isEmpty &&
     rewrite.typeContext.all (fun entry =>
       entry.2.baseNames.all fun typeName => lang.typeNames.contains typeName) &&
@@ -144,7 +144,7 @@ def plainRewriteOk (lang : LanguageDef) (rewrite : RewriteRule) : Bool :=
       rewrite.left rewrite.right
 
 /-- A rewrite passing the test validates. -/
-theorem validateRewrite_eq_nil_of_plainRewriteOk {lang : LanguageDef}
+theorem validateRewrite_eq_nil_of_plainRewriteOk {lang : LanguageDef.Source}
     {rewrite : RewriteRule} (ok : plainRewriteOk lang rewrite = true) :
     validateRewrite lang rewrite = [] := by
   simp only [plainRewriteOk, Bool.and_eq_true, List.all_eq_true, List.isEmpty_iff,
@@ -158,7 +158,7 @@ theorem validateRewrite_eq_nil_of_plainRewriteOk {lang : LanguageDef}
 /-- The binding-flow conditions of a language whose rules and equations
 carry no premise: a rewrite binds every variable of its right side on its
 left, and an equation has the same variables on both sides. -/
-def plainFlowOk (lang : LanguageDef) : Bool :=
+def plainFlowOk (lang : LanguageDef.Source) : Bool :=
   lang.rewrites.all (fun rewrite =>
       rewrite.premises.isEmpty &&
         rewrite.right.freeFvarNames.all fun name =>
@@ -172,7 +172,7 @@ def plainFlowOk (lang : LanguageDef) : Bool :=
 
 /-- A language passing the flow test passes the ordered binding-flow gate
 under every relation-mode table. -/
-theorem executionFlowErrors_eq_nil_of_plainFlowOk {lang : LanguageDef}
+theorem executionFlowErrors_eq_nil_of_plainFlowOk {lang : LanguageDef.Source}
     (ok : plainFlowOk lang = true) (modes : RelationModeTable) :
     lang.executionFlowErrors modes = [] := by
   simp only [plainFlowOk, Bool.and_eq_true, List.all_eq_true, List.isEmpty_iff,
@@ -185,6 +185,6 @@ theorem executionFlowErrors_eq_nil_of_plainFlowOk {lang : LanguageDef}
     (fun equation membership name inRight => (equations equation membership).1.2 name inRight)
     (fun equation membership name inLeft => (equations equation membership).2 name inLeft)
 
-end LanguageDef
+end LanguageDef.Source
 
 end Mettapedia.OSLF.MeTTaIL.Syntax

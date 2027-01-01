@@ -27,7 +27,7 @@ open Mettapedia.OSLF.NativeTypes.Generation.Occurrences
 /-- Constructor results are finite classifying carriers only when their
 actual authored result names are declared in the language's type signature.
 A source variable instead reads its exact declared type expression. -/
-def classifyingSource? (language : LanguageDef) (rule : RewriteRule) : Bool :=
+def classifyingSource? (language : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   match rule.left with
   | .apply label _ =>
       (language.terms.filter fun constructor => constructor.label == label).all fun constructor =>
@@ -42,13 +42,13 @@ inductive CarrierStatus where
   | classified (carriers : List TypeExpr)
   deriving DecidableEq, Repr
 
-def typedCarriers (language : LanguageDef) (rule : RewriteRule) : List TypeExpr :=
+def typedCarriers (language : LanguageDef.Source) (rule : RewriteRule) : List TypeExpr :=
   (sourceCandidates language rule).filter fun carrier =>
     checkHasType language (ruleFree rule) [] rule.left carrier
 
 /-- Unsupported source classification and a checked ill-sorted source are
 distinct outcomes. Neither is a certified empty typed source family. -/
-def carrierStatus (language : LanguageDef) (rule : RewriteRule) : CarrierStatus :=
+def carrierStatus (language : LanguageDef.Source) (rule : RewriteRule) : CarrierStatus :=
   if classifyingSource? language rule then
     if isObjectPattern rule.left then
       let carriers := typedCarriers language rule
@@ -67,7 +67,7 @@ private theorem variable_type_declared {rule : RewriteRule} {name : String} {car
 
 /-- Carrier membership is a theorem of the classifying root and its typing
 derivation; callers do not supply a finite candidate-membership oracle. -/
-theorem classified_type_candidate {language : LanguageDef} {rule : RewriteRule} {carrier : TypeExpr}
+theorem classified_type_candidate {language : LanguageDef.Source} {rule : RewriteRule} {carrier : TypeExpr}
     (classified : classifyingSource? language rule = true)
     (typed : HasType language (ruleFree rule) [] rule.left carrier) :
     carrier ∈ sourceCandidates language rule := by
@@ -104,12 +104,12 @@ theorem classified_type_candidate {language : LanguageDef} {rule : RewriteRule} 
   | subst body replacement => simp [classifyingSource?, left] at classified
   | collection kind elements rest => simp [classifyingSource?, left] at classified
 
-theorem typed_carriers_sound {language : LanguageDef} {rule : RewriteRule} {carrier : TypeExpr}
+theorem typed_carriers_sound {language : LanguageDef.Source} {rule : RewriteRule} {carrier : TypeExpr}
     (member : carrier ∈ typedCarriers language rule) :
     HasType language (ruleFree rule) [] rule.left carrier :=
   checkHasType_sound (List.mem_filter.mp member).2
 
-theorem typed_carriers_complete {language : LanguageDef} {rule : RewriteRule} {carrier : TypeExpr}
+theorem typed_carriers_complete {language : LanguageDef.Source} {rule : RewriteRule} {carrier : TypeExpr}
     (classified : classifyingSource? language rule = true)
     (typed : HasType language (ruleFree rule) [] rule.left carrier)
     (object : isObjectPattern rule.left = true) :
@@ -117,7 +117,7 @@ theorem typed_carriers_complete {language : LanguageDef} {rule : RewriteRule} {c
   List.mem_filter.mpr ⟨classified_type_candidate classified typed,
     checkHasType_complete_of_object typed object⟩
 
-theorem carrier_status_complete {language : LanguageDef} {rule : RewriteRule} {carrier : TypeExpr}
+theorem carrier_status_complete {language : LanguageDef.Source} {rule : RewriteRule} {carrier : TypeExpr}
     (classified : classifyingSource? language rule = true)
     (typed : HasType language (ruleFree rule) [] rule.left carrier)
     (object : isObjectPattern rule.left = true) :
@@ -130,7 +130,7 @@ theorem carrier_status_complete {language : LanguageDef} {rule : RewriteRule} {c
     | cons first rest => rfl
   exact ⟨by simp [carrierStatus, classified, object, nonempty], member⟩
 
-theorem carrier_status_sound {language : LanguageDef} {rule : RewriteRule} {carriers : List TypeExpr}
+theorem carrier_status_sound {language : LanguageDef.Source} {rule : RewriteRule} {carriers : List TypeExpr}
     (accepted : carrierStatus language rule = .classified carriers) :
     classifyingSource? language rule = true ∧ carriers ≠ [] ∧
       ∀ carrier ∈ carriers, HasType language (ruleFree rule) [] rule.left carrier := by
@@ -150,7 +150,7 @@ theorem carrier_status_sound {language : LanguageDef} {rule : RewriteRule} {carr
     · contradiction
   · contradiction
 
-theorem carrier_status_representation {language : LanguageDef} {rule : RewriteRule}
+theorem carrier_status_representation {language : LanguageDef.Source} {rule : RewriteRule}
     {carriers : List TypeExpr}
     (accepted : carrierStatus language rule = .classified carriers) :
     isObjectPattern rule.left = true := by

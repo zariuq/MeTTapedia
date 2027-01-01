@@ -26,17 +26,17 @@ open Match MatchSpec ReferenceStep
 
 /-- Only names can be tested for equality. The outer rest is neither
 a data variable nor an equality test. -/
-def Offered (language : LanguageDef) (b : Block) (r : RewriteRule) (c : Check)
+def Offered (language : LanguageDef.Source) (b : Block) (r : RewriteRule) (c : Check)
     (entry : String × Pattern) : Prop :=
   (∀ sort k, declares r entry.1 = some (.base sort) → captures r entry.1 = some k →
     c.holds language b k (.base sort) entry.2) ∧
   (relevant r entry.1 → ∃ k, c.holds language b k (.base b.name) entry.2)
 
-def Offers (language : LanguageDef) (b : Block) (r : RewriteRule) (c : Check)
+def Offers (language : LanguageDef.Source) (b : Block) (r : RewriteRule) (c : Check)
     (bs : Bindings) : Prop :=
   ∀ entry ∈ bs, Offered language b r c entry
 
-variable {language : LanguageDef} {b : Block} {r : RewriteRule} {c : Check}
+variable {language : LanguageDef.Source} {b : Block} {r : RewriteRule} {c : Check}
     {bs first second : Bindings} {n : ℕ} {p : Pattern}
     {ps ts : List Pattern} {rest : String}
 

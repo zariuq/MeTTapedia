@@ -24,7 +24,7 @@ open Mettapedia.OSLF.Binding
 open BindingFunctionArgumentComparison
 open BindingSemanticAdmission
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 noncomputable def sourceOperation (admitted : Admitted language)
     (labels : (language.terms.map (·.label)).Nodup)

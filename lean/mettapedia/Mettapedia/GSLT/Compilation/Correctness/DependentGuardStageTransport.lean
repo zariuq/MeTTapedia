@@ -692,7 +692,7 @@ theorem judgmentsShifted_readCall {k : Nat} {e0 e1 : DependentJudgments.Entry}
 
 /-! ## Unconditional equation support via `DeterminedReadings.equations` -/
 
-theorem bodyTrace_nil_of_empty {l : LanguageDef} {initial final : Bindings}
+theorem bodyTrace_nil_of_empty {l : LanguageDef.Source} {initial final : Bindings}
     {p : ConversionReads.Ports} (h : ConversionReads.BodyTrace l [] initial final p) :
     final = initial ∧ p = .nil := by
   rcases h with ⟨ev, hRun, hRec, hPairs⟩
@@ -708,7 +708,7 @@ and every such visit maps to a visit in `l1` with identical compiled `EquationFi
 and empty premise tests on both orientations, then `ResolvedEquations.equality` transports
 identically across stages. -/
 theorem resolvedEquality_of_determined_unconditional
-    {lit0 l0 lit1 l1 : LanguageDef}
+    {lit0 l0 lit1 l1 : LanguageDef.Source}
     {R0 : TypedOccurrenceReader.Reading l0} {R1 : TypedOccurrenceReader.Reading l1}
     {env0 env1 : RelationEnv}
     (hTerms : Terms .id l0 l1)
@@ -1333,7 +1333,7 @@ private theorem mapM_ordinarySort_nil {H : Sorts} {out : List (String × Ty H (P
   dsimp only [List.mapM_nil, pure, Except.pure] at h
   cases h; rfl
 
-private theorem specialize_apply_ok {l : LanguageDef} {r : RewriteRule}
+private theorem specialize_apply_ok {l : LanguageDef.Source} {r : RewriteRule}
     {a : TypedOccurrenceReader.Annotations l} {raw spec : DeclaredApplications.Prepared}
     (h : TypedOccurrenceReader.specialize l r a raw = .ok spec) :
     ∃ applied, CollectionViews.apply (l := l) raw a.collections = .ok applied ∧
@@ -1352,7 +1352,7 @@ private theorem specialize_apply_ok {l : LanguageDef} {r : RewriteRule}
 
 /-- Forced `extra` for a unary-constructor rule `left = .apply op [.fvar x]` with
 monomorphic constructor `op` taking `[sX]`, no `typeContext`, no `bindings`, and `missing = [x]`. -/
-theorem extra_forced_unary_fvar {l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+theorem extra_forced_unary_fvar {l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     {r : RewriteRule} {op x : String} {tX : TypeExpr} {sX : Ty (ParametricDecode.heads R.source.families) (Parameter [])}
     (hNoCtx : r.typeContext = []) (hNoBind : r.bindings = none)
     (hLeft : r.left = .apply op [.fvar x])
@@ -1450,7 +1450,7 @@ theorem extra_forced_unary_fvar {l : LanguageDef} {R : TypedOccurrenceReader.Rea
 
 /-- Forced `extra` for a binary-constructor rule `left = .apply op [.fvar x, .collection k [] (some z)]`
 (covers `EachBag` and `EachSet`). -/
-theorem extra_forced_binary_splice_nil {l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+theorem extra_forced_binary_splice_nil {l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     {r : RewriteRule} {op x z : String} {k : CollType}
     {tX tElem : TypeExpr}
     {sX sElem : Ty (ParametricDecode.heads R.source.families) (Parameter [])}
@@ -1600,7 +1600,7 @@ theorem extra_forced_binary_splice_nil {l : LanguageDef} {R : TypedOccurrenceRea
 
 /-- Forced `extra` for a binary-constructor rule `left = .apply op [.fvar x, .collection k [.fvar y] (some z)]`
 (covers `PeelBag`). -/
-theorem extra_forced_binary_splice_one {l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+theorem extra_forced_binary_splice_one {l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     {r : RewriteRule} {op x y z : String} {k : CollType}
     {tX tElem : TypeExpr}
     {sX sElem : Ty (ParametricDecode.heads R.source.families) (Parameter [])}
@@ -1772,7 +1772,7 @@ theorem extra_forced_binary_splice_one {l : LanguageDef} {R : TypedOccurrenceRea
 `exposed` sort assignment is uniquely forced to `exp0` (either `none` when projection leaves
 `raw.source` unchanged, or `some ts1` when the projected rule has a unique second assignment), every
 `ResolvedCollections.Visit` at ordinal `i` equals the unique canonical visit `v0`. -/
-theorem visit_unique_at_ordinal {lit l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+theorem visit_unique_at_ordinal {lit l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     (i : Fin l.rewrites.length)
     (choices0 : List (CollectionViews.Choice lit))
     (extra0 : TypedSourceContexts.Context)

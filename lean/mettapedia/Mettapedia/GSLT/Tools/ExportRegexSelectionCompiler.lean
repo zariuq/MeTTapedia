@@ -44,7 +44,7 @@ def packetEquation? (equation : Equation) : Option String := do
     pure ("    (rule " ++ equation.name ++ " (head (metta-equation " ++
       (← packetPattern? equation.left) ++ " " ++ (← packetPattern? equation.right) ++ ")) (body))")
 
-def equationPacket? (language : LanguageDef) : Option String := do
+def equationPacket? (language : LanguageDef.Source) : Option String := do
   if !language.rewrites.isEmpty then none else do
     let equations ← language.equations.mapM packetEquation?
     let operators := language.terms.map fun rule =>
@@ -93,7 +93,7 @@ def readableEquation? (equation : Equation) : Option String := do
       String.intercalate ", " (← equation.typeContext.mapM readableBinding?) ++ " |- " ++
       (← readablePattern? equation.left) ++ " = " ++ (← readablePattern? equation.right) ++ ";")
 
-def readableModule? (language : LanguageDef) : Option String := do
+def readableModule? (language : LanguageDef.Source) : Option String := do
   if !language.rewrites.isEmpty || language.types != [⟨"ReValue", .builtinString⟩] then none else do
     let terms ← language.terms.mapM readableTerm?
     let equations ← language.equations.mapM readableEquation?

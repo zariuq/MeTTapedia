@@ -109,10 +109,10 @@ namespace Mettapedia.Languages.ProcessCalculi.OrientedRho
 open Mettapedia.OSLF.MeTTaIL Orientation
 
 /-- The elaborated language. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   match _root_.OrientedRho.language with
   | .ok language => language
-  | .error _ => LanguageDef.empty "unelaborated"
+  | .error _ => LanguageDef.Source.empty "unelaborated"
 
 #guard (match _root_.OrientedRho.language with | .ok _ => true | .error _ => false)
 #guard language.types.map (·.name) == ["Proc", "Data", "Name"]
@@ -129,7 +129,7 @@ def language : LanguageDef :=
 #guard language.validate.isEmpty
 
 /-- The core reading of the language. -/
-def core : Option LanguageDef :=
+def core : Option LanguageDef.Source :=
   match language.toCore with
   | .ok core => some core.language
   | .error _ => none
@@ -155,7 +155,7 @@ the stronger variadic distributive normalizer. -/
   none
 
 /-- The core language without its distributivity equation. -/
-def withoutDistributivity (coreLanguage : LanguageDef) : LanguageDef :=
+def withoutDistributivity (coreLanguage : LanguageDef.Source) : LanguageDef.Source :=
   { coreLanguage with «equations» := coreLanguage.equations.filter (·.name != "ChaosSum:equation:4@5") }
 
 /-! **Negative**: without the distributivity equation the language declares no distributive structure. -/

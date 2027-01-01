@@ -8,7 +8,7 @@
 ;
 ; Generated from revDeclsKernelReachabilitySig via the generic LF_signature
 ; renderer.  This is the reverse_table side of the one_table bridge: the
-; self_interpreter table, LanguageDef adapter, and kernel reachability
+; self_interpreter table, source grammar adapter, and kernel reachability
 ; signature share the same source declarations.  This file does not define a
 ; checker and does not validate traces.
 ; =============================================================================
@@ -76,4 +76,3 @@ SNil)))))))))))))))))))))))))))))))))))))))))))))))))
 !(test (sig_has_name name:S (mr_generated_metta_rev_sig)) True)
 !(test (sig_has_name __ldMultiBinder (mr_generated_metta_rev_sig)) False)
 !(test (sig_admitted (mr_generated_metta_rev_sig)) True)
-

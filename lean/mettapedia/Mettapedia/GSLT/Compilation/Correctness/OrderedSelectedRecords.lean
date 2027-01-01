@@ -34,7 +34,7 @@ open ContextualReduction (Judgment)
 open EvaluationScopedValues (scope)
 open Route (observation)
 
-variable {I J : Type} {L K : LanguageDef} {S : Sites L} {T : Sites K}
+variable {I J : Type} {L K : LanguageDef.Source} {S : Sites L} {T : Sites K}
     {E F : RelationEnv} {a : Request S.Site} {q : Judgment} {p : Path S.Site T.Site}
 
 abbrev Ordinals := List (Nat × List Nat)

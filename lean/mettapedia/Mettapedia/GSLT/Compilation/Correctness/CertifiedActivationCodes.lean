@@ -69,13 +69,13 @@ abbrev GateComputable (g : ι → Gate) :=
   CodeComputable fun z : ι × Test =>
     (g z.1).check z.2.1 z.2.2.2.1.1 z.2.2.2.2.1 z.2.2.2.1.2 z.2.2.2.2.2 z.2.2.1
 
-theorem supplied {env : ι → Engine.RelationEnv} {language : ι → LanguageDef}
+theorem supplied {env : ι → Engine.RelationEnv} {language : ι → LanguageDef.Source}
     (relations : TuplesComputable env) (data : CodeComputable fun i => Conversion.dataOf (language i))
     (m : Paths.Mode) : GateComputable (fun z : ι × m.Offers =>
       m.gate (env z.1) (language z.1) z.2) :=
   (Paths.test_computable relations data m).comp (pair (fst.comp fst) (pair (snd.comp fst) snd))
 
-theorem generated {env : ι → Engine.RelationEnv} {language : ι → LanguageDef}
+theorem generated {env : ι → Engine.RelationEnv} {language : ι → LanguageDef.Source}
     (relations : TuplesComputable env) (data : CodeComputable fun i => Conversion.dataOf (language i))
     (m : Paths.Mode) : GateComputable (fun z : ι × Nat =>
       m.gate (env z.1) (language z.1) (m.generate z.2)) :=

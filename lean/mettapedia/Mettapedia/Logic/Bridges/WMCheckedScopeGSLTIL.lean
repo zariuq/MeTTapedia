@@ -39,7 +39,7 @@ theorem checked_premise_receipt {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     (provider : CheckedProvider
       Scope Query reading.inScope)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (scopeHandle worldHandle queryHandle : Pattern)
     (scope : Scope) (query : Query) (state : State)
     (scopeDecode : lookupHandle

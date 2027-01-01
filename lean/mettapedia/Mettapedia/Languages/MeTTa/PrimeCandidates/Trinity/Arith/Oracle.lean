@@ -153,7 +153,7 @@ def numeralCtor (label : String) (fields : List String) : GrammarRule where
   syntaxPattern := [.terminal label]
 
 /-- **The numeral language**: the sort `pos` and its three constructors. -/
-def arithLanguage : LanguageDef where
+def arithLanguage : LanguageDef.Source where
   name := "prime-binary-arithmetic"
   types := ["pos"]
   terms := [numeralCtor "one" [], numeralCtor "bit0" ["p"], numeralCtor "bit1" ["p"]]

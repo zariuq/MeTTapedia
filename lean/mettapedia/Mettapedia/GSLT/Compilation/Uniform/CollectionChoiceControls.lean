@@ -62,8 +62,8 @@ def outer (right : Bool) : GrammarRule :=
 def unitRule (right : Bool) : GrammarRule := Controls.constant (unitName right) (family right)
 
 /-- Two declarations give the same outer bag kind and result sort different element sorts. -/
-def language : LanguageDef :=
-  { LanguageDef.empty "CollectionChoices" with
+def language : LanguageDef.Source :=
+  { LanguageDef.Source.empty "CollectionChoices" with
     types := ["Left", "Right", "Whole"],
     terms := [items false, items true, outer false, outer true, unitRule false, unitRule true] }
 
@@ -159,7 +159,7 @@ private theorem unit_sort (right : Bool) {sort : TypeExpr}
   obtain ⟨rule, member, label, _, result, _⟩ := hasType_apply_inversion typed
   have unitMember : unitRule right ∈ language.terms := by cases right <;> simp [language]
   have valid : language.validate = [] := by decide +kernel
-  have same := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+  have same := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
     member unitMember label.symm
   subst rule
   exact result
@@ -268,7 +268,7 @@ theorem repeated_capture_exceeds_cut_part :
   obtain ⟨code, rfl⟩ := List.length_eq_one_iff.mp cut.length
   cases code <;> simp [partOf] at selected
 
-private def collectionCongruenceLanguage (kind : CollType) : LanguageDef :=
+private def collectionCongruenceLanguage (kind : CollType) : LanguageDef.Source :=
   { language with rewrites := [{
       name := "CollectionMember"
       typeContext := [("before", .base "Left"), ("after", .base "Left"),
@@ -311,7 +311,7 @@ private def joinCut (kind : CollType) : RewriteRule where
   right := .apply "Finish" []
   premises := []
 
-private def cutLanguage (kind : CollType) : LanguageDef :=
+private def cutLanguage (kind : CollType) : LanguageDef.Source :=
   let carrier := { items false with params := [.simple "items" (.collection kind (.base "Left"))] }
   { collectionCongruenceLanguage kind with
       terms := carrier :: (language.terms.drop 1 ++
@@ -462,7 +462,7 @@ def itemRule (right : Bool) : RewriteRule where
   right := .collection .hashBag [.apply (unitName right) []] none
   premises := []
 
-def itemLanguage : LanguageDef :=
+def itemLanguage : LanguageDef.Source :=
   { language with rewrites := [itemRule false, itemRule true] }
 
 section ScopedMatch

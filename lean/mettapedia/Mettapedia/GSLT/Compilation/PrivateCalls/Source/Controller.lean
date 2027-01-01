@@ -160,7 +160,7 @@ theorem compile_spec {p mode sort t b} (compiled : compile p mode sort t = .ok b
   | error msg => simp [compile,read,Except.map] at compiled
   | ok input => exact ⟨input, by simpa [compile,read,Except.map] using compiled⟩
 
-def rootReplies {l : LanguageDef} (qualified : ClosedPremises.Program l) (depth : Nat) (t : Pattern) :
+def rootReplies {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) (depth : Nat) (t : Pattern) :
     List (RuleId × Reply) :=
   match completedAt qualified depth t with
   | none => []
@@ -169,7 +169,7 @@ def rootReplies {l : LanguageDef} (qualified : ClosedPremises.Program l) (depth 
 
 /-- A completed service always sends a reply, including a certified miss.
 A depth cut cannot create that reply. -/
-theorem rootReplies_empty_iff {l : LanguageDef} (qualified : ClosedPremises.Program l) (depth : Nat)
+theorem rootReplies_empty_iff {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) (depth : Nat)
     (t : Pattern) : rootReplies qualified depth t = [] ↔ depth < sourceHeight t := by
   by_cases enough : sourceHeight t ≤ depth
   · have closed : completedAt qualified depth t = some (EvaluationPremiseMachine.run (EvaluationPremiseMachine.table l) t) :=

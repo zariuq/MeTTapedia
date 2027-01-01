@@ -22,7 +22,7 @@ open TypedOccurrences (Sites)
 
 namespace TypedFirings
 
-variable {l : LanguageDef} {env : RelationEnv} {sites : Sites l} {judge : TypedOccurrences.Typing}
+variable {l : LanguageDef.Source} {env : RelationEnv} {sites : Sites l} {judge : TypedOccurrences.Typing}
 
 mutual
 def visits {Γ a b s w t} (trace : TypedOccurrences.WithTyping.Trace env l sites judge Γ a b s w t) : List sites.Site :=
@@ -76,7 +76,7 @@ termination_by structural ds => ds
 end
 
 section Typed
-variable {env : RelationEnv} {l : LanguageDef} {S : Sites l} {F : TypedOccurrences.Typing}
+variable {env : RelationEnv} {l : LanguageDef.Source} {S : Sites l} {F : TypedOccurrences.Typing}
 
 mutual
 theorem ordered {Γ a b x w y} (r : TypedOccurrences.WithTyping.Trace env l S F Γ a b x w y) :
@@ -120,11 +120,11 @@ namespace TypedOccurrences
 
 open AuthoredStages.RuleObservations (positions sequence)
 
-variable {env : RelationEnv} {l : LanguageDef} {sites : Sites l} {free : FreeTypeContext}
+variable {env : RelationEnv} {l : LanguageDef.Source} {sites : Sites l} {free : FreeTypeContext}
 
 /-- A table encodes each usable site. Reading an index recovers both the
 source ordinal and the specified data about the selected formation. -/
-def Sites.represented {l : LanguageDef} (S : Sites l) (rows : List RewriteRule) (origin : Nat → Nat)
+def Sites.represented {l : LanguageDef.Source} (S : Sites l) (rows : List RewriteRule) (origin : Nat → Nat)
     {A : Type} (read : Nat → Option A) (record : S.Site → A) :=
   ∀ i, ∃ n, rows[n]? = some (S.rule i) ∧ origin n = (S.index i).val ∧ read n = some (record i)
 

@@ -38,24 +38,24 @@ def modulo (equations : Setoid Pattern) (primitive : Pattern → Pattern → Pro
     rintro _ _ _ ⟨redex,contractum,before,proof,after⟩ equivalent
     exact ⟨redex,contractum,before,proof,equations.iseqv.trans after equivalent⟩
 
-def scopedGSLTUsing (relations : RelationEnv) (lang : LanguageDef) : Mettapedia.GSLT.GSLT :=
+def scopedGSLTUsing (relations : RelationEnv) (lang : LanguageDef.Source) : Mettapedia.GSLT.GSLT :=
   modulo (langGSLTUsing relations lang).equations (ReferenceStep.Fixed.Step relations lang)
 
-def scopedSemanticReducesUsing (relations : RelationEnv) (lang : LanguageDef) (source target : Pattern) : Prop :=
+def scopedSemanticReducesUsing (relations : RelationEnv) (lang : LanguageDef.Source) (source target : Pattern) : Prop :=
   (scopedGSLTUsing relations lang).Step source target
 
-theorem scoped_step {relations : RelationEnv} {lang : LanguageDef} {s t : Pattern}
+theorem scoped_step {relations : RelationEnv} {lang : LanguageDef.Source} {s t : Pattern}
     (step : ReferenceStep.Fixed.Step relations lang s t) :
     scopedSemanticReducesUsing relations lang s t :=
   ⟨s,t,(langGSLTUsing relations lang).equations.iseqv.refl s,step,
     (langGSLTUsing relations lang).equations.iseqv.refl t⟩
 
-theorem scoped_member {relations : RelationEnv} {lang : LanguageDef} {s t : Pattern} {fuel : ℕ}
+theorem scoped_member {relations : RelationEnv} {lang : LanguageDef.Source} {s t : Pattern} {fuel : ℕ}
     (listed : t ∈ ScopedReduction.reductsUsing relations lang fuel s) :
     scopedSemanticReducesUsing relations lang s t :=
   scoped_step (ScopedReduction.sound lang relations listed)
 
-theorem scopedSemanticReducesUsing_eq_of_aligned (relations : RelationEnv) {lang : LanguageDef}
+theorem scopedSemanticReducesUsing_eq_of_aligned (relations : RelationEnv) {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang) :
     scopedSemanticReducesUsing relations lang = langSemanticReducesUsing relations lang := by
   funext source target
@@ -66,7 +66,7 @@ theorem scopedSemanticReducesUsing_eq_of_aligned (relations : RelationEnv) {lang
   · rintro ⟨a,b,left,step,right⟩
     exact ⟨a,b,left,(ReferenceStep.contextualStep_iff_step relations lang aligned).mp step,right⟩
 
-theorem scopedSemanticReducesUsing_iff_of_equation_free (relations : RelationEnv) {lang : LanguageDef}
+theorem scopedSemanticReducesUsing_iff_of_equation_free (relations : RelationEnv) {lang : LanguageDef.Source}
     (free : lang.isEquationFree = true) (s t : Pattern) :
     scopedSemanticReducesUsing relations lang s t ↔ ReferenceStep.Fixed.Step relations lang s t := by
   constructor
@@ -80,10 +80,10 @@ theorem scopedSemanticReducesUsing_iff_of_equation_free (relations : RelationEnv
   · exact scoped_step
 
 /-- Both predicate modalities and their adjunction are induced by this single scoped step. -/
-def scopedOSLFUsing (relations : RelationEnv) (lang : LanguageDef) (procSort : String := "Proc") :=
+def scopedOSLFUsing (relations : RelationEnv) (lang : LanguageDef.Source) (procSort : String := "Proc") :=
   sortedGSLTOSLF (scopedGSLTUsing relations lang) String procSort
 
-theorem scopedGaloisUsing (relations : RelationEnv) (lang : LanguageDef) :
+theorem scopedGaloisUsing (relations : RelationEnv) (lang : LanguageDef.Source) :
     GaloisConnection (semanticDiamond (scopedGSLTUsing relations lang))
       (semanticBox (scopedGSLTUsing relations lang)) :=
   semanticGalois _

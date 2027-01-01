@@ -172,26 +172,26 @@ theorem restriction_match_inv {source : Pattern} {bindings : Bindings}
 
 /-! ## What the rules leave -/
 
-theorem react_apply_exact {language : LanguageDef} (name continuation continuation' : Pattern) (others others' rest : List Pattern) :
+theorem react_apply_exact {language : LanguageDef.Source} (name continuation continuation' : Pattern) (others others' rest : List Pattern) :
     applyBindingsForRule language ccsReactRewrite
         (reactBindings name continuation continuation' others others' rest) =
       .collection .hashBag (continuation :: continuation' :: rest) none := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [ccsReactRewrite, reactBindings, applyBindings]
 
-theorem tau_apply_exact {language : LanguageDef} (continuation : Pattern) (others : List Pattern) :
+theorem tau_apply_exact {language : LanguageDef.Source} (continuation : Pattern) (others : List Pattern) :
     applyBindingsForRule language ccsTauRewrite (tauBindings continuation others) = continuation := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [ccsTauRewrite, tauBindings, applyBindings]
 
-theorem parCong_apply_exact {language : LanguageDef} (source target : Pattern) (rest : List Pattern) :
+theorem parCong_apply_exact {language : LanguageDef.Source} (source target : Pattern) (rest : List Pattern) :
     applyBindingsForRule language ccsParCongRewrite
       [("T", target), ("rest", .collection .hashBag rest none), ("S", source)] =
       .collection .hashBag (target :: rest) none := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [ccsParCongRewrite, applyBindings]
 
-theorem resCong_apply_exact {language : LanguageDef} (source target : Pattern) :
+theorem resCong_apply_exact {language : LanguageDef.Source} (source target : Pattern) :
     applyBindingsForRule language ccsResCongRewrite [("T", target), ("S", source)] =
       .apply "CNu" [.lambda none target] := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
@@ -201,7 +201,7 @@ theorem resCong_apply_exact {language : LanguageDef} (source target : Pattern) :
 
 section Adequacy
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
   (rewritesIs : language.rewrites = [ccsReactRewrite, ccsTauRewrite, ccsParCongRewrite, ccsResCongRewrite])
 
 include rewritesIs in

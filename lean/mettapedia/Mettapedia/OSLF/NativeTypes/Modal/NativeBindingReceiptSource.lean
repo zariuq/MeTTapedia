@@ -26,7 +26,7 @@ open CurriedBindingLanguage BindingSemanticAdmission
 open NativeReceiptRechecking
 open NativeBindingEventAction (bound)
 
-variable {environment : Environment} {language : LanguageDef}
+variable {environment : Environment} {language : LanguageDef.Source}
 
 def source {context : List String} {sort : String} {pattern : Pattern}
     (grammar : environment.language.terms = language.terms)

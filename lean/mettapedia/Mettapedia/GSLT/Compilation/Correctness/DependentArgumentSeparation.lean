@@ -59,7 +59,7 @@ theorem no_finite_cover {J K : Type*} [Infinite J] [Finite K]
 /-- This applies directly to the core's formation rule. The encodings
 of the individual arguments can be arbitrary, including higher-order
 terms in an open context. -/
-theorem fixed_parameters (l : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+theorem fixed_parameters (l : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (p q : TermParam) (index : I → Pattern) (payload : X → Pattern) :
     Rectangular fun i x => ArgumentsHaveTypes l free bound [index i,payload x] [p,q] := by
   intro i j x y first second
@@ -141,7 +141,7 @@ theorem crossed {R : Pattern → Pattern → Prop} (localChecks : Rectangular R)
   obtain ⟨left,right,_,refused⟩ := controls
   exact ⟨localChecks (keep _ _ right) (keep _ _ left),refused⟩
 
-theorem no_fixed_signature (l : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+theorem no_fixed_signature (l : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (p q : TermParam) (index payload : Pattern → Pattern) :
     ¬ ∀ a xs, accepts a xs ↔
       ArgumentsHaveTypes l free bound [index a,payload xs] [p,q] := by

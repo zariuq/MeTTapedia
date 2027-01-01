@@ -98,7 +98,7 @@ and sorted at the declared type by the presentation's own grammar.  Free
 atoms are typed by `free`; bound variables by the variable's own scope and
 then the ambient binders `bound` of the instance.  With the empty scope and
 no ambient binders every value is closed under binders. -/
-def SortedBindings (language : LanguageDef) (free : WellSorted.FreeTypeContext)
+def SortedBindings (language : LanguageDef.Source) (free : WellSorted.FreeTypeContext)
     (bound : List TypeExpr) (scope : BinderScope)
     (typeContext : List (String × TypeExpr)) (bindings : Bindings) : Prop :=
   ∀ name type, (name, type) ∈ typeContext →
@@ -113,7 +113,7 @@ variable sits under binders that extend its scope, and both sides carry
 canonical binder metadata, as object terms do.  It reads no orientation: the
 typing of the orientation an instance reads is its rule's (`RuleTyping`), and
 it is one of these (`RuleTyping.equationTyping`). -/
-structure EquationTyping (language : LanguageDef) (equation : Equation) (scope : BinderScope)
+structure EquationTyping (language : LanguageDef.Source) (equation : Equation) (scope : BinderScope)
     (type : TypeExpr) : Prop where
   left : ScopedHasType language (weakeningContext scope equation.typeContext) [] equation.left type
   right : ScopedHasType language (weakeningContext scope equation.typeContext) [] equation.right type
@@ -124,7 +124,7 @@ structure EquationTyping (language : LanguageDef) (equation : Equation) (scope :
 side carries canonical binder metadata: a capture is a use without added
 binders, a use the scope-correct applier permits extends the scope, and the
 variables of the orientation's instances are declared by the equation. -/
-theorem RuleTyping.equationTyping {language : LanguageDef} {equation : Equation}
+theorem RuleTyping.equationTyping {language : LanguageDef.Source} {equation : Equation}
     {orientation : Orientation} {scope : BinderScope} {type : TypeExpr}
     (typed : RuleTyping language (orientedRule equation orientation) scope type)
     (matchedCanonical : (orientedRule equation orientation).left.hasCanonicalBinderMetadata = true) :
@@ -171,7 +171,7 @@ variable of its instances an object term of its declared type in its scope over
 target is the produced side under the final bindings, each value lifted from its
 capture depth to its use depth. -/
 inductive SortedEquationInstanceAt
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) :
     Nat → Pattern → Pattern → Prop where
   | oriented
@@ -211,7 +211,7 @@ inductive SortedEquationInstanceAt
 /-- A sorted instance at a typed place has some finite premise-derivation
 depth. -/
 def SortedEquationInstance
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) (source target : Pattern) : Prop :=
   ∃ fuel, SortedEquationInstanceAt base language bound type fuel source target
 
@@ -219,14 +219,14 @@ def SortedEquationInstance
 places, so plain substitution reads it (`keepsPlace`), and each orientation, read
 as a rule, uses every value at the depth where its matched side captures it, so
 the scope-correct applier is the plain one on it. -/
-def EquationsDepthAligned (language : LanguageDef) : Prop :=
+def EquationsDepthAligned (language : LanguageDef.Source) : Prop :=
   ∀ equation ∈ language.equations, keepsPlace equation = true ∧ ∀ orientation,
     ruleDepthAligned (orientedRule equation orientation) = true
 
 /-- **On equations that move no value across a binder, the discipline only
 removes instances.** -/
 theorem equationInstance_of_sortedEquationInstance
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (aligned : EquationsDepthAligned language)
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (sorted : SortedEquationInstance base language bound type source target) :
@@ -245,7 +245,7 @@ theorem equationInstance_of_sortedEquationInstance
 
 /-- The source of a sorted instance is an object term of its place. -/
 theorem SortedEquationInstance.source_object
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (sorted : SortedEquationInstance base language bound type source target) :
     OpenPatternWellSorted language FreeTypeContext.empty bound type source := by
@@ -263,7 +263,7 @@ law of a declared collection algebra is a law of the algebra's category: it is
 read only at a place of that category, through the algebra rule's own
 typing, so the elements it rearranges are terms of the category under the
 place's binders. -/
-inductive SortedDerivedInstance (language : LanguageDef) (bound : List TypeExpr) :
+inductive SortedDerivedInstance (language : LanguageDef.Source) (bound : List TypeExpr) :
     TypeExpr → Pattern → Pattern → Prop where
   | bagPerm {type : TypeExpr} {rule : GrammarRule} {elements elements' : List Pattern} :
       rule ∈ language.terms →
@@ -317,7 +317,7 @@ inductive SortedDerivedInstance (language : LanguageDef) (bound : List TypeExpr)
         (collectionValue rule kind []) (.apply unit [])
 
 /-- A bare algebra rule types a collection of terms of its category. -/
-theorem AlgebraRule.collection_hasType {language : LanguageDef} {rule : GrammarRule}
+theorem AlgebraRule.collection_hasType {language : LanguageDef.Source} {rule : GrammarRule}
     {kind : CollType} {algebra : CollectionAlgebra}
     (algebraRule : AlgebraRule language rule kind algebra)
     (bare : rule.collectionRepresentation = .bare) {bound : List TypeExpr}
@@ -332,7 +332,7 @@ theorem AlgebraRule.collection_hasType {language : LanguageDef} {rule : GrammarR
 
 /-- Both presentations use the same element typing and the same sort.
 The retained head takes the structural collection as its one argument. -/
-theorem AlgebraRule.value_hasType {language : LanguageDef} {rule : GrammarRule}
+theorem AlgebraRule.value_hasType {language : LanguageDef.Source} {rule : GrammarRule}
     {kind : CollType} {algebra : CollectionAlgebra} (h : AlgebraRule language rule kind algebra)
     {bound : List TypeExpr} {xs : List Pattern}
     (typed : ElementsHaveType language FreeTypeContext.empty bound xs (.base rule.category)) :
@@ -350,7 +350,7 @@ theorem AlgebraRule.value_hasType {language : LanguageDef} {rule : GrammarRule}
         (.collection typed) .nil
 
 /-- The unit of an algebra rule is a term of its category. -/
-theorem AlgebraRule.unit_hasType {language : LanguageDef} {rule : GrammarRule}
+theorem AlgebraRule.unit_hasType {language : LanguageDef.Source} {rule : GrammarRule}
     {kind : CollType} {algebra : CollectionAlgebra}
     (algebraRule : AlgebraRule language rule kind algebra) {unit : String}
     (declared : algebra.unit = some unit) (bound : List TypeExpr) :
@@ -368,7 +368,7 @@ theorem AlgebraRule.unit_hasType {language : LanguageDef} {rule : GrammarRule}
 
 /-- **The discipline only removes derived laws.**  The sort premise of an
 algebra law is the algebra rule's own typing of its collection. -/
-theorem derivedInstance_of_sorted {language : LanguageDef} {bound : List TypeExpr}
+theorem derivedInstance_of_sorted {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {source target : Pattern}
     (derived : SortedDerivedInstance language bound type source target) :
     DerivedInstance language source target := by
@@ -405,7 +405,7 @@ theorem derivedInstance_of_sorted {language : LanguageDef} {bound : List TypeExp
 /-- **A derived law keeps the type of its place.**  A law of a collection kind
 keeps the elements' type, whichever typing the place gives the collection; an
 algebra law produces a term of its category by its own typing. -/
-theorem SortedDerivedInstance.target_typed {language : LanguageDef}
+theorem SortedDerivedInstance.target_typed {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (derived : SortedDerivedInstance language bound type source target)
     (typed : HasType language FreeTypeContext.empty bound source type) :
@@ -435,7 +435,7 @@ theorem SortedDerivedInstance.target_typed {language : LanguageDef}
   | emptyUnit algebraRule declared => exact algebraRule.unit_hasType declared bound
 
 /-- **A derived law relates object patterns exactly to object patterns.** -/
-theorem DerivedInstance.isObjectPattern_iff {language : LanguageDef} {source target : Pattern}
+theorem DerivedInstance.isObjectPattern_iff {language : LanguageDef.Source} {source target : Pattern}
     (derived : DerivedInstance language source target) :
     isObjectPattern source = true ↔ isObjectPattern target = true := by
   refine ⟨derived_isObjectPattern derived, fun object => ?_⟩
@@ -480,7 +480,7 @@ theorem DerivedInstance.isObjectPattern_iff {language : LanguageDef} {source tar
 
 /-- **A derived law relates canonically bound patterns exactly to canonically
 bound patterns.** -/
-theorem DerivedInstance.hasCanonicalBinderMetadata_iff {language : LanguageDef}
+theorem DerivedInstance.hasCanonicalBinderMetadata_iff {language : LanguageDef.Source}
     {source target : Pattern} (derived : DerivedInstance language source target) :
     source.hasCanonicalBinderMetadata = true ↔ target.hasCanonicalBinderMetadata = true := by
   refine ⟨derived_hasCanonicalBinderMetadata derived, fun canonical => ?_⟩
@@ -533,7 +533,7 @@ algebra laws apply at every place of the category. -/
 
 section AlgebraAtCategory
 
-variable {language : LanguageDef} {bound : List TypeExpr} {rule : GrammarRule}
+variable {language : LanguageDef.Source} {bound : List TypeExpr} {rule : GrammarRule}
   {kind : CollType} {algebra : CollectionAlgebra}
 
 /-- With deterministic collection choice, a collection of the algebra's kind at
@@ -572,7 +572,7 @@ theorem AlgebraRule.value_elements {free : FreeTypeContext} (valid : language.va
     rw [collectionValue_wrapped mode] at typed
     obtain ⟨r,mem,head,_,_,args⟩ := hasType_apply_inversion typed
     have same : rule = r := List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) h.authored mem head
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid) h.authored mem head
     subst r
     obtain ⟨_,shape⟩ := h.selfSorted
     rw [shape] at args
@@ -644,13 +644,13 @@ end AlgebraAtCategory
 /-- One generator at a typed place: an authored instance or a derived law, both
 read at the place's binder context and type. -/
 def SortedEquationGenerator
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) (source target : Pattern) : Prop :=
   SortedEquationInstance base language bound type source target ∨
     SortedDerivedInstance language bound type source target
 
 theorem equationGenerator_of_sorted
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (aligned : EquationsDepthAligned language)
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (generator : SortedEquationGenerator base language bound type source target) :
@@ -664,7 +664,7 @@ to its hole at the binder context `holeBound` and the type `holeType`, the
 generator is read there, and the replacement keeps the representation each
 authored parameter on the path requires. -/
 inductive SortedEquationContextStep
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (bound : List TypeExpr) (type : TypeExpr) :
     Pattern → Pattern → Prop where
   | inContext (context : OneHoleContext) {redex contractum : Pattern}
@@ -676,7 +676,7 @@ inductive SortedEquationContextStep
         (context.fill redex) (context.fill contractum)
 
 theorem equationContextStep_of_sorted
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (aligned : EquationsDepthAligned language)
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (step : SortedEquationContextStep base language bound type source target) :
@@ -688,7 +688,7 @@ theorem equationContextStep_of_sorted
 /-- The source of a typed step is a term of the step's binder context and
 type. -/
 theorem SortedEquationContextStep.source_typed
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (step : SortedEquationContextStep base language bound type source target) :
     HasType language FreeTypeContext.empty bound source type := by
@@ -733,7 +733,7 @@ theorem representationCompatible_of_not_binder {source : Pattern} (target : Patt
 
 /-- The source of a derived law is a collection, so it can be replaced by its
 target wherever it stands. -/
-theorem SortedDerivedInstance.representationCompatible {language : LanguageDef}
+theorem SortedDerivedInstance.representationCompatible {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (derived : SortedDerivedInstance language bound type source target) :
     RepresentationCompatible source target := by
@@ -748,7 +748,7 @@ theorem SortedDerivedInstance.representationCompatible {language : LanguageDef}
 /-- A typed step stays a typed step inside a further context whose typing
 descends to the step's place. -/
 theorem SortedEquationContextStep.fill
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {outer : OneHoleContext} {bound innerBound : List TypeExpr} {type innerType : TypeExpr}
     {source target : Pattern}
     (selected : TypedAt language FreeTypeContext.empty source outer bound type innerBound
@@ -770,7 +770,7 @@ A pattern records neither a binder context nor a type, so the theory of
 patterns reads each step where a closed term stands; an open pattern is the
 body of a binder, and is equated inside the closed terms that bind it. -/
 def SortedEquationEquiv
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Pattern → Pattern → Prop :=
   Relation.EqvGen fun left right => ∃ type, SortedEquationContextStep base language [] type left right
 
@@ -778,7 +778,7 @@ def SortedEquationEquiv
 generated one**, so a negative about it is a statement about the discipline
 rather than about a different presentation. -/
 theorem equationEquiv_of_sortedEquationEquiv
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (aligned : EquationsDepthAligned language)
     {left right : Pattern}
     (equivalent : SortedEquationEquiv base language left right) :
@@ -795,7 +795,7 @@ theorem equationEquiv_of_sortedEquationEquiv
 a closed term is respected by the whole disciplined theory.  This is what a
 frame of predicates needs, and what the permissive theory does not supply. -/
 theorem sortedEquationEquiv_invariant
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {predicate : Pattern → Prop}
     (respects : ∀ (type : TypeExpr) (left right : Pattern),
       SortedEquationContextStep base language [] type left right →
@@ -858,7 +858,7 @@ theorem headedBy_fill_congr (label : String) :
 
 /-- **A derived law at a closed place is a law of the disciplined theory.** -/
 theorem sortedDerivedInstance_equivalent
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {type : TypeExpr} {source target : Pattern}
     (derivedWitness : SortedDerivedInstance language [] type source target)
     (typed : HasType language FreeTypeContext.empty [] source type) :
@@ -877,7 +877,7 @@ differ in exactly one thing, and the containment theorems say which.
 
 /-- The disciplined equivalence is an equivalence. -/
 def sortedEquationSetoid
-    (base : BasePremiseEvaluator) (language : LanguageDef) : Setoid Pattern where
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) : Setoid Pattern where
   r := SortedEquationEquiv base language
   iseqv :=
     ⟨Relation.EqvGen.refl,
@@ -887,7 +887,7 @@ def sortedEquationSetoid
 /-- One authored rewrite, with disciplined changes of representative at both
 ends. -/
 def StepModuloSortedEquations
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (source target : Pattern) : Prop :=
   ∃ redex contractum : Pattern,
     SortedEquationEquiv base language source redex ∧
@@ -895,7 +895,7 @@ def StepModuloSortedEquations
         SortedEquationEquiv base language contractum target
 
 theorem stepModuloSortedEquations_resp_left
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     ∀ {source source' target : Pattern},
       SortedEquationEquiv base language source source' →
       StepModuloSortedEquations base language source target →
@@ -910,7 +910,7 @@ theorem stepModuloSortedEquations_resp_left
   · exact (sortedEquationSetoid base language).iseqv.refl target
 
 theorem stepModuloSortedEquations_resp_right
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     ∀ {source target target' : Pattern},
       StepModuloSortedEquations base language source target →
       SortedEquationEquiv base language target target' →
@@ -924,7 +924,7 @@ theorem stepModuloSortedEquations_resp_right
 /-- **The disciplined generated theory.**  Same presentation, same authored
 step; the equations are read at the sorts of their places. -/
 def gsltModuloSortedEquations
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Mettapedia.GSLT.GSLT where
   Term := Pattern
   equations := sortedEquationSetoid base language
@@ -935,7 +935,7 @@ def gsltModuloSortedEquations
 /-- On equations that move no value across a binder, the disciplined step is a
 step of the permissive theory. -/
 theorem stepModuloEquations_of_sorted
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (aligned : EquationsDepthAligned language)
     {source target : Pattern}
     (step : StepModuloSortedEquations base language source target) :
@@ -947,7 +947,7 @@ theorem stepModuloEquations_of_sorted
 /-- Every authored step is a disciplined step, so the theory is not empty for
 want of equations. -/
 theorem stepModuloSortedEquations_of_step
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {source target : Pattern}
     (primitive : Step base language source target) :
     StepModuloSortedEquations base language source target :=

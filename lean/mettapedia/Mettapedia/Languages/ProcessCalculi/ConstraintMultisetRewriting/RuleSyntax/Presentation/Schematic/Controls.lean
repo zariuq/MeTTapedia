@@ -47,7 +47,7 @@ open Presentation.Schematic.Examples (x sym app single single_ground single_triv
 def y : Tm := .var 1
 
 /-- Every term. -/
-def everything (relEnv : RelationEnv) (L : LanguageDef) : EquationPredicate (langGSLTUsing relEnv L) :=
+def everything (relEnv : RelationEnv) (L : LanguageDef.Source) : EquationPredicate (langGSLTUsing relEnv L) :=
   ⟨fun _ => True, fun _ _ _ => Iff.rfl⟩
 
 /-- **A bag pattern matches at most as many elements as there are.** -/
@@ -116,7 +116,7 @@ def consumeReproduceRewrite : RewriteRule where
     (some "rest")
 
 /-- The language of that rewrite. -/
-def consumeReproduce : LanguageDef where
+def consumeReproduce : LanguageDef.Source where
   name := "ReadsConsumedAndRemade"
   types := ["Nat", "Row", "Store"]
   terms := rowFormers ++ [storeFormer]

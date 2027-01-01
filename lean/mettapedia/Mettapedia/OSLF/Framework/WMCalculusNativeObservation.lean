@@ -47,7 +47,7 @@ open Mettapedia.GSLT.Topos
 
 /-- The authored contextual WM presentation shared by the operational and
 presheaf constructions. -/
-abbrev wmLanguage : LanguageDef :=
+abbrev wmLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- An observation is insensitive to the behavioral agreement appropriate to

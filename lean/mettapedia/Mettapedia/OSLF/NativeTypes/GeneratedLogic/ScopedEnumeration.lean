@@ -25,7 +25,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedEnumeration
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {L : LanguageDef} {d s : String} {xs : List Pattern}
+variable {L : LanguageDef.Source} {d s : String} {xs : List Pattern}
 
 def fields (visit : String → Option (List Pattern)) :
     List TermParam → Option (List (List Pattern))
@@ -45,20 +45,20 @@ def heads (visit : String → Option (List Pattern)) :
       return (choices args).map (.apply r.label) ++ others
 
 /-- Only references descending within the allowance are admitted. -/
-def bodies (L : LanguageDef) (d : String) : ℕ → String → Option (List Pattern)
+def bodies (L : LanguageDef.Source) (d : String) : ℕ → String → Option (List Pattern)
   | 0, _ => none
   | n+1, t => do
       let terms ← heads (bodies L d n) (L.terms.filter (·.category == t))
       return if d = t then .bvar 0 :: terms else terms
 
-def arrows (L : LanguageDef) (n : ℕ) (d s : String) : Option (List Pattern) :=
+def arrows (L : LanguageDef.Source) (n : ℕ) (d s : String) : Option (List Pattern) :=
   (bodies L d n s).map (List.map (.lambda none))
 
-def Covers (L : LanguageDef) (d : String) (visit : String → Option (List Pattern)) :=
+def Covers (L : LanguageDef.Source) (d : String) (visit : String → Option (List Pattern)) :=
   ∀ ⦃t terms⦄, visit t = some terms → ∀ p,
     p ∈ terms ↔ OpenPatternWellSorted L .empty [.base d] (.base t) p
 
-def Args (L : LanguageDef) (d : String) (params : List TermParam) (args : List Pattern) :=
+def Args (L : LanguageDef.Source) (d : String) (params : List TermParam) (args : List Pattern) :=
   ArgumentsHaveTypes L .empty [.base d] args params ∧
   Pattern.hasCanonicalBinderMetadataList args = true ∧ isObjectPatternList args = true ∧
   Pattern.isWellScopedListAt 1 args = true
@@ -206,7 +206,7 @@ theorem count_exact {K : Type*} [DecidableEq K] {n : ℕ}
 
 namespace Examples
 
-private def gate : LanguageDef := {
+private def gate : LanguageDef.Source := {
   name := "Gate"
   types := ["Gate", "Pair", "Empty"]
   terms := [
@@ -222,7 +222,7 @@ example : (arrows gate 2 "Gate" "Pair").map List.length = some 9 := by decide
 example : (arrows gate 1 "Gate" "Pair").isNone = true := by decide
 example : (arrows gate 1 "Gate" "Empty").map List.length = some 0 := by decide
 example : (arrows gate 1 "Empty" "Empty").map List.length = some 1 := by decide
-private def recursiveGate : LanguageDef :=
+private def recursiveGate : LanguageDef.Source :=
   { gate with terms :=
     { label := "Flip", category := "Gate", params := [.simple "value" (.base "Gate")],
       syntaxPattern := [] } :: gate.terms }

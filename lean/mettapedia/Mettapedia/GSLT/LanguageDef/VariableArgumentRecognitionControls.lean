@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiationControls
 /-!
 # Executable recognition and contextual body recovery controls
 
-All signatures are derived from the existing occurrence-control LanguageDef.
+All signatures are derived from the existing occurrence-control LanguageDef.Source.
 Arguments are authored independently of the recognizer. A repeated-variable
 example is both rejected by the injective profile and genuinely instantiable.
 -/

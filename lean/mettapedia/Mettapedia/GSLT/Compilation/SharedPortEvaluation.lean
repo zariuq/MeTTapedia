@@ -14,7 +14,7 @@ therefore reuses only the matcher output. -/
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (stepsAt Witness)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -23,7 +23,7 @@ open Control.AuthoredEvaluation (Machine Root)
 open EvaluationMetagraphValues (tree term_tree term?)
 
 abbrev Candidates := List (Witness × Pattern)
-def candidates (l : LanguageDef) (env : RelationEnv) (t : Tree) : Candidates :=
+def candidates (l : LanguageDef.Source) (env : RelationEnv) (t : Tree) : Candidates :=
   match term? t with
   | none => []
   | some r => stepsAt env l 1 r

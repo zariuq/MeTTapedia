@@ -30,7 +30,7 @@ private theorem restricted_declared (pools : Join.Pools) (clause : Clause)
       ((BindingContext.context pools clause).lookup name).isSome = true := List.mem_filter.mp member
   exact Option.isSome_iff_exists.mp filtered.2
 
-theorem typed_match (language : LanguageDef) (pools : Join.Pools) (clause : Clause)
+theorem typed_match (language : LanguageDef.Source) (pools : Join.Pools) (clause : Clause)
     (environment : BindingTyping.SourceEnvironment) (chosen : List GroundFact)
     (rule : RewriteRule) (spec : RuleBindingSpec) (extra : List (String × TypeExpr))
     (context : rule.typeContext = BindingContext.context pools clause ++ extra)

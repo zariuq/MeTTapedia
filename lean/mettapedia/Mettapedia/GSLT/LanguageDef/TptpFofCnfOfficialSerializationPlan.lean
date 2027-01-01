@@ -56,7 +56,7 @@ def Table.targets (table : Table) : List Pattern :=
 def Table.lookup? (table : Table) (source : Pattern) : Option Pattern :=
   (table.find? fun row => row.source == source).map (·.target)
 
-def inhabits (language : LanguageDef) (sort : String)
+def inhabits (language : LanguageDef.Source) (sort : String)
     (pattern : Pattern) : Bool :=
   checkHasType language WellSorted.FreeTypeContext.empty [] pattern
     (.base sort)

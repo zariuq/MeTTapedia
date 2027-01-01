@@ -51,8 +51,8 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.Languages.Datalog
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def baseLanguage? : Option LanguageDef := DatalogJoinAuthoring.DatalogIRJoin.language.toOption
-def baseLanguage : LanguageDef := module_language_view% baseLanguage?
+def baseLanguage? : Option LanguageDef.Source := DatalogJoinAuthoring.DatalogIRJoin.language.toOption
+def baseLanguage : LanguageDef.Source := module_language_view% baseLanguage?
 theorem baseLanguage_exact : baseLanguage? = some baseLanguage := by kernel_reflexivity
 
 structure Pools where
@@ -133,7 +133,7 @@ def compileClause? (pools : Pools) (statementIndex : Nat) (clause : Clause) : Op
       left := .apply "Infer" [poolPattern (relationSlots pools),poolPattern (literalSlots pools),.fvar "facts"]
       right }
 
-def language (rules : List RewriteRule) : LanguageDef :=
+def language (rules : List RewriteRule) : LanguageDef.Source :=
   {baseLanguage with name := "DatalogIRJoin",rewrites := baseLanguage.rewrites ++ rules}
 
 theorem unsafe_clause_refused (pools : Pools) (statementIndex : Nat) (clause : Clause)

@@ -132,7 +132,7 @@ theorem oneHoleContext_lensRel
 /-- An authored contextual frame therefore has an exact zipper realization;
 the language rule supplies authority and the zipper supplies representation. -/
 theorem authoredContextFrame_lensRel
-    {lang : LanguageDef} {sourceSort targetSort : String}
+    {lang : LanguageDef.Source} {sourceSort targetSort : String}
     {context : OneHoleContext}
     (authored : AuthoredContextFrame lang sourceSort targetSort context)
     (source target : ILPattern) :
@@ -238,7 +238,7 @@ private theorem compiledContextRule_fires
 /-- Compile exactly the bounded authored contextual reducts of `source` into
 MORK whole-atom replacement rules. -/
 def compiledContextRules
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (fuel : Nat) (source : ILPattern) : List ExecRule :=
   (rewriteAt base lang fuel source).map fun target =>
     compiledContextRule (morkPatternToAtom source) (morkPatternToAtom target)
@@ -246,7 +246,7 @@ def compiledContextRules
 /-- A bounded authored contextual derivation compiles to a MORK rule in the
 generated rule set, and that rule performs the corresponding space update. -/
 theorem stepAt_compiles_to_mork_fire
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {source target : ILPattern}
     (step : StepAt base lang fuel source target)
     (sourceGround : isGroundAtom (morkPatternToAtom source) = true)
@@ -295,7 +295,7 @@ private theorem compiledContextSourceRule_fires
 /-- Compile exactly the bounded authored contextual reducts of `source` into
 source-aware MORK rules. -/
 def compiledContextSourceRules
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (fuel : Nat) (source : ILPattern) : List SourceExecRule :=
   (rewriteAt base lang fuel source).map fun target =>
     compiledContextSourceRule
@@ -305,7 +305,7 @@ def compiledContextSourceRules
 rule and performs the corresponding update in any workspace containing the
 translated source. -/
 theorem stepAt_compiles_to_mork_sourceRule
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {source target : ILPattern}
     (step : StepAt base lang fuel source target)
     (workspace : Space)

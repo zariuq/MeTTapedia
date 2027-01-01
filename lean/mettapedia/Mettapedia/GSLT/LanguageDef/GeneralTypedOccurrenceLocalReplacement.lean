@@ -91,7 +91,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 /-- Local open admission at the actual licensed binding context suffices.
 Typing transports scope at the resulting ambient depth, while the unchanged
 zipper preserves the remaining source-side admission checks. -/
-theorem replace_locally_openPatternWellSorted {language : LanguageDef} {free : FreeTypeContext}
+theorem replace_locally_openPatternWellSorted {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)
@@ -110,7 +110,7 @@ theorem replace_locally_openPatternWellSorted {language : LanguageDef} {free : F
 
 /-- The local executable admission check already earns the filled target's
 open admission; an additional whole-target scan is logically redundant. -/
-theorem checkOpenPatternWellSorted_fill_true {language : LanguageDef} {free : FreeTypeContext}
+theorem checkOpenPatternWellSorted_fill_true {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)

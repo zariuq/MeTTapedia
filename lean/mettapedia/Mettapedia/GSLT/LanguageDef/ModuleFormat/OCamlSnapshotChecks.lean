@@ -34,7 +34,7 @@ theorem initial_reflection_checked (prepared : Prepared) :
 theorem prepared_set_free (program : OCaml.Program) (prepared : Prepared)
     (built : prepare program = .ok prepared) : prepared.compiled.usesCollection .hashSet = false := by
   have terms := (prepare_readback program prepared built).2.2.1
-  unfold LanguageDef.usesCollection
+  unfold LanguageDef.Source.usesCollection
   rw [terms]
   decide +kernel
 

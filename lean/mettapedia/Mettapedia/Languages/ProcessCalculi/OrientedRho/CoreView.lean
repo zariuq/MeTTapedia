@@ -50,11 +50,11 @@ namespace Mettapedia.Languages.ProcessCalculi.OrientedRho.CoreView
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def authored : LanguageDef := module_language_view% _root_.OrientedRho.language.toOption
+def authored : LanguageDef.Source := module_language_view% _root_.OrientedRho.language.toOption
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 
-private def represented : LanguageDef :=
+private def represented : LanguageDef.Source :=
   module_language_view% ((withEntry _root_.OrientedRho.library _root_.OrientedRho.module CheckedViews.rows).toOption)
 
 private theorem represented_read :
@@ -75,7 +75,7 @@ private theorem selected : OrientedRho.language = authored := by
     rw [h] at known
     exact Option.some.inj known
 
-def language : LanguageDef := module_language_view% (authored.toCore.toOption.map (·.language))
+def language : LanguageDef.Source := module_language_view% (authored.toCore.toOption.map (·.language))
 
 theorem lowered : authored.toCore.toOption.map (·.language) = some language := by decide +kernel
 

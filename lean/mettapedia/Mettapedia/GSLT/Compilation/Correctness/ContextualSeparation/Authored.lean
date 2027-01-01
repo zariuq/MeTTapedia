@@ -69,7 +69,7 @@ import all Init.Data.Repr
 The module `CommBasic` below is the module text the runtime observer loads: processes `Nil`, a bag
 `Par` with flattening and unit `Nil`, an output `Out(x, z)`, an input `Inp(x, ^body)` whose body is
 an abstraction over names, two names `A` and `B`, the communication rule `Comm` and the congruence
-`ParCong`. Module elaboration gives its `LanguageDef`; the quoted language is certified against the
+`ParCong`. Module elaboration gives its `LanguageDef.Source`; the quoted language is certified against the
 elaborated value (`language_loaded`) and validated (`language_valid`). With no relation provider and
 the presentation reading it is a stage of the filtered execution (`authored`), so the soundness of
 compiled certificates, `Scoped.compiled_sound`, applies to it as it stands.
@@ -130,7 +130,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## The elaborated language as a stage -/
 
 /-- The language of the entry theory of `CommBasic`, as module elaboration computes it. -/
-def language : LanguageDef := module_language_view% CommBasic.language.toOption
+def language : LanguageDef.Source := module_language_view% CommBasic.language.toOption
 
 /-- **The quoted language is the elaborated one.** -/
 theorem language_loaded : CommBasic.language.toOption = some language := by kernel_reflexivity

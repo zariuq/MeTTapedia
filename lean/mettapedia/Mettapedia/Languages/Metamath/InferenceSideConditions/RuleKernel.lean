@@ -369,7 +369,7 @@ abbrev sideDefinition : CalculusLanguageDef :=
     rules := sideRules }
 
 /-- Five-field object-language view retained for consumers. -/
-abbrev dataLanguage : LanguageDef := sideDefinition.toLanguageDef
+abbrev dataLanguage : LanguageDef.Source := sideDefinition.toSource
 
 /-- Proof-calculus view retained for the generic checker. -/
 abbrev sideCalculus :
@@ -396,10 +396,10 @@ def sourceRuleIdsDisjoint (sourceIds : List RuleId) : Bool :=
   sourceIds.all fun id => !(id.value.startsWith reservedRulePrefix)
 
 theorem dataLanguage_validate : dataLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly dataLanguage <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly dataLanguage <;>
     simp [dataConstructor, dataTypeName, stringHead, nilHead,
       consHead, constSymHead, varSymHead, formulaHead, dvPairHead, frameHead,
-      bindingHead, substitutionHead, LanguageDef.typeNames,
+      bindingHead, substitutionHead, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem sideDefinition_valid : sideDefinition.isValid = true := by

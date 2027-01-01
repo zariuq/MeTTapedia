@@ -758,7 +758,7 @@ structure Keeps (new : List String) (equation : Equation) : Prop extends Ignores
 
 section Instances
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {equation : Equation}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {equation : Equation}
 
 theorem Keeps.oriented (keeps : Keeps new equation) (orientation : Orientation) (name : String) :
     name ∈ (orientedRule equation orientation).left.freeFvarNames ↔
@@ -837,28 +837,28 @@ end Instances
 /-! ## The sorts of the words -/
 
 /-- The sorts of the words: the sorts at which their constructors stand. -/
-def wordSorts (new : List String) (language : LanguageDef) : List String :=
+def wordSorts (new : List String) (language : LanguageDef.Source) : List String :=
   (language.terms.filter fun rule => decide (rule.label ∈ new)).map (·.category)
 
-theorem mem_wordSorts {language : LanguageDef} {rule : GrammarRule} (listed : rule ∈ language.terms)
+theorem mem_wordSorts {language : LanguageDef.Source} {rule : GrammarRule} (listed : rule ∈ language.terms)
     (word : rule.label ∈ new) : rule.category ∈ wordSorts new language :=
   List.mem_map_of_mem (List.mem_filter.mpr ⟨listed, by simpa using word⟩)
 
 /-- A type that mentions no sort of a word. -/
-def Own (new : List String) (language : LanguageDef) (type : TypeExpr) : Prop :=
+def Own (new : List String) (language : LanguageDef.Source) (type : TypeExpr) : Prop :=
   ∀ sort ∈ type.baseNames, sort ∉ wordSorts new language
 
 /-- **Only words are applied to words**: no other constructor takes something of the sort of a word, and no collection
 contains it. -/
-def Apart (new : List String) (language : LanguageDef) : Prop :=
+def Apart (new : List String) (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.terms, ∀ parameter ∈ rule.params,
     (rule.label ∈ new → ∃ kind, parameter.typeExpr.mentionsCollection kind = true) → Own new language parameter.typeExpr
 
-theorem label_of_own {language : LanguageDef} {rule : GrammarRule} (listed : rule ∈ language.terms)
+theorem label_of_own {language : LanguageDef.Source} {rule : GrammarRule} (listed : rule ∈ language.terms)
     (own : Own new language (.base rule.category)) : rule.label ∉ new := fun word =>
   own rule.category (by simp [TypeExpr.baseNames]) (mem_wordSorts listed word)
 
-theorem own_of_occurs {language : LanguageDef} {kind : CollType} {elementType type : TypeExpr}
+theorem own_of_occurs {language : LanguageDef.Source} {kind : CollType} {elementType type : TypeExpr}
     (occurs : CollectionTypeOccurs kind elementType type) (own : Own new language type) :
     Own new language elementType := by
   induction occurs with
@@ -868,7 +868,7 @@ theorem own_of_occurs {language : LanguageDef} {kind : CollType} {elementType ty
   | binder _ inner => exact inner own
   | element _ inner => exact inner own
 
-theorem own_of_parameter {language : LanguageDef} {parameter : TermParam} {type : TypeExpr}
+theorem own_of_parameter {language : LanguageDef.Source} {parameter : TermParam} {type : TypeExpr}
     (expected : parameterType? parameter = some type) (own : Own new language parameter.typeExpr) :
     Own new language type := by
   intro sort inside
@@ -887,7 +887,7 @@ theorem mem_of_bareParams {rule : GrammarRule} {parameter : TermParam} (shape : 
 
 section Typed
 
-variable {R : Replacement} {language : LanguageDef} {free : FreeTypeContext}
+variable {R : Replacement} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 mutual
   /-- **A term of a sort that is not one of the words' has no outermost word**, except in a substitution that is
@@ -939,7 +939,7 @@ end Typed
 
 section Laws
 
-variable {language : LanguageDef} {ruleOf : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+variable {language : LanguageDef.Source} {ruleOf : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
 
 theorem Apart.own_collection (apart : Apart new language) (declared : AlgebraRule language ruleOf kind algebra) :
     Own new language (.base ruleOf.category) := by
@@ -1069,13 +1069,13 @@ end Laws
 
 /-- **The words are free in the language**: each equation ignores them and has the same names on both sides, and only
 words are applied to words. -/
-structure Free (new : List String) (language : LanguageDef) : Prop where
+structure Free (new : List String) (language : LanguageDef.Source) : Prop where
   equations : ∀ equation ∈ language.equations, Keeps new equation
   apart : Apart new language
 
 section Equal
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source}
 
 private theorem marks_fill {first second : Pattern} (same : ∀ word, word ∈ marks new first ↔ word ∈ marks new second) :
     ∀ (context : OneHoleContext) (word : String × ℕ),
@@ -1197,13 +1197,13 @@ theorem keeps_sound {equation : Equation} (checked : keeps new equation = true) 
   exact fun row listed argument inside => List.all_eq_true.mp (List.all_eq_true.mp uses row listed) argument inside
 
 /-- Only words are applied to words. -/
-def apart (new : List String) (language : LanguageDef) : Bool :=
+def apart (new : List String) (language : LanguageDef.Source) : Bool :=
   language.terms.all fun rule => rule.params.all fun parameter =>
     (decide (rule.label ∈ new) &&
       [CollType.vec, .hashBag, .hashSet].all fun kind => !parameter.typeExpr.mentionsCollection kind) ||
     parameter.typeExpr.baseNames.all fun sort => !(wordSorts new language).contains sort
 
-theorem apart_sound {language : LanguageDef} (checked : apart new language = true) : Apart new language := by
+theorem apart_sound {language : LanguageDef.Source} (checked : apart new language = true) : Apart new language := by
   intro rule listed parameter present asks sort inside
   have found := List.all_eq_true.mp (List.all_eq_true.mp checked rule listed) parameter present
   simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.not_eq_true'] at found
@@ -1216,9 +1216,9 @@ theorem apart_sound {language : LanguageDef} (checked : apart new language = tru
     simpa using there
 
 /-- The words are free in the language. -/
-def free (new : List String) (language : LanguageDef) : Bool := language.equations.all (keeps new) && apart new language
+def free (new : List String) (language : LanguageDef.Source) : Bool := language.equations.all (keeps new) && apart new language
 
-theorem free_sound {language : LanguageDef} (checked : free new language = true) : Free new language := by
+theorem free_sound {language : LanguageDef.Source} (checked : free new language = true) : Free new language := by
   simp only [free, Bool.and_eq_true] at checked
   exact ⟨fun equation listed => keeps_sound (List.all_eq_true.mp checked.1 equation listed), apart_sound checked.2⟩
 

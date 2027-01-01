@@ -178,12 +178,12 @@ def asked : Premise → Bool
 /-- **The answers depend only on what a condition mentions**: not on the language, and of the bindings only on those of
 the names in the condition. What is bound stays bound, and no other name is bound. -/
 structure Local (base : BasePremiseEvaluator) : Prop where
-  alike : ∀ {here there : LanguageDef} {condition : Premise} {away : String → Prop} {bindings others result : Bindings},
+  alike : ∀ {here there : LanguageDef.Source} {condition : Premise} {away : String → Prop} {bindings others result : Bindings},
     asked condition = true → (∀ name ∈ conditionNames condition, ¬ away name) → Alike away bindings others →
       result ∈ base here bindings condition → ∃ other ∈ base there others condition, Alike away result other
-  keeps : ∀ {language : LanguageDef} {condition : Premise} {bindings result : Bindings}, asked condition = true →
+  keeps : ∀ {language : LanguageDef.Source} {condition : Premise} {bindings result : Bindings}, asked condition = true →
     result ∈ base language bindings condition → BindingsExtends bindings result
-  elsewhere : ∀ {language : LanguageDef} {condition : Premise} {bindings result : Bindings} {name : String},
+  elsewhere : ∀ {language : LanguageDef.Source} {condition : Premise} {bindings result : Bindings} {name : String},
     asked condition = true → name ∉ conditionNames condition → result ∈ base language bindings condition →
       result.find? (·.1 == name) = bindings.find? (·.1 == name)
 
@@ -276,7 +276,7 @@ private theorem relationArgs_alike {away : String → Prop} : ∀ {arguments val
       exact mem_relationArgs_cons.mpr ⟨head, same ▸ one, other, extends', tail,
         relationArgs_alike (fun name inside => here name (List.mem_append_right _ inside)) alike' more, merged⟩
 
-private theorem mem_relationQueryStep {relations : RelationEnv} {language : LanguageDef} {bindings result : Bindings}
+private theorem mem_relationQueryStep {relations : RelationEnv} {language : LanguageDef.Source} {bindings result : Bindings}
     {relation : String} {arguments : List Pattern} :
     result ∈ relationQueryStep relations language bindings relation arguments ↔
       ∃ tuple ∈ builtinRelationTuples language relation (arguments.map (applyBindings bindings)) ++
@@ -291,7 +291,7 @@ theorem local_engine (relations : RelationEnv) : Local (engineBasePremises relat
     cases condition with
     | freshness fresh =>
       simp only [conditionNames, List.mem_cons, forall_eq_or_imp] at names
-      simp only [engineBasePremises, premiseStepWithEnv] at answered ⊢
+      simp only [engineBasePremises, premiseStepWithEnv, runCall_input] at answered ⊢
       have looked : resolveFreshVarName others fresh.varName = resolveFreshVarName bindings fresh.varName := by
         simp only [resolveFreshVarName, Bindings.lookup]
         rw [alike _ names.1]
@@ -318,13 +318,10 @@ theorem local_engine (relations : RelationEnv) : Local (engineBasePremises relat
     intro language condition bindings result asks answered
     cases condition with
     | freshness fresh =>
-      simp only [engineBasePremises, premiseStepWithEnv] at answered
-      split at answered
-      · split at answered
-        · obtain rfl := List.mem_singleton.mp answered
-          exact fun _ _ found => found
-        · cases answered
-      · cases answered
+      have kept : result = bindings := premiseStepWithEnv_freshness_mem
+        (relEnv := relations) (lang := language) (fc := fresh) answered
+      subst result
+      exact fun _ _ found => found
     | relationQuery relation arguments =>
       obtain ⟨_, _, _, _, merged⟩ := mem_relationQueryStep.mp answered
       exact merge_extends merged
@@ -333,13 +330,9 @@ theorem local_engine (relations : RelationEnv) : Local (engineBasePremises relat
     intro language condition bindings result name asks absent answered
     cases condition with
     | freshness fresh =>
-      simp only [engineBasePremises, premiseStepWithEnv] at answered
-      split at answered
-      · split at answered
-        · obtain rfl := List.mem_singleton.mp answered
-          rfl
-        · cases answered
-      · cases answered
+      have kept : result = bindings := premiseStepWithEnv_freshness_mem
+        (relEnv := relations) (lang := language) (fc := fresh) answered
+      rw [kept]
     | relationQuery relation arguments =>
       obtain ⟨_, _, extra, matched, merged⟩ := mem_relationQueryStep.mp answered
       refine merge_elsewhere extra (fun entry inside same => ?_) merged
@@ -649,7 +642,7 @@ def withPurse (w : Purse) (toll : Toll) (rewrite : RewriteRule) : RewriteRule wh
 
 /-- **A language definition with a purse**: its sorts and words and those of the purse, its equations, and its rewrites
 with a purse. -/
-def layered (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef) : LanguageDef where
+def layered (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef.Source) : LanguageDef.Source where
   name := language.name ++ "/" ++ w.pair
   types := language.types ++ w.types
   terms := language.terms ++ w.terms
@@ -710,10 +703,10 @@ theorem fits_sound {w : Purse} {toll : Toll} {rewrite : RewriteRule} (checked : 
     takes, known, leaves, fun name inside => new (returned name inside), asks⟩
 
 /-- The purse can be written into each rewrite of the language. -/
-def FitsAll (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef) : Prop :=
+def FitsAll (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef.Source) : Prop :=
   ∀ rewrite ∈ language.rewrites, Fits w (toll rewrite) rewrite
 
-theorem fitsAll_of_check {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef}
+theorem fitsAll_of_check {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef.Source}
     (checked : language.rewrites.all (fun rewrite => fits w (toll rewrite) rewrite) = true) : FitsAll w toll language :=
   fun rewrite listed => fits_sound (List.all_eq_true.mp checked rewrite listed)
 
@@ -722,7 +715,7 @@ theorem fitsAll_of_check {w : Purse} {toll : RewriteRule → Toll} {language : L
 /-- **The conditions on the purse hold** for what the left side has matched and for this rest. The answers do not depend
 on the language (`Local`), so it does not matter in which one they are asked. -/
 def Granted (base : BasePremiseEvaluator) (w : Purse) (toll : Toll) (bindings : Bindings) (rest : Pattern) : Prop :=
-  ∀ condition ∈ toll.asks, ∃ (language : LanguageDef) (answer : Bindings),
+  ∀ condition ∈ toll.asks, ∃ (language : LanguageDef.Source) (answer : Bindings),
     answer ∈ base language ((w.var 0, rest) :: bindings) condition
 
 /-- Where nothing is asked, it is granted. -/
@@ -793,7 +786,7 @@ theorem find_extends {bindings result : Bindings} (extension : BindingsExtends b
     result.find? (·.1 == name) = some entry := find_preserved extension found
 
 /-- What is bound before a condition is bound after it. -/
-theorem conditionFires_extends (answers : Local base) {language : LanguageDef} {depth : ℕ} {condition : Premise}
+theorem conditionFires_extends (answers : Local base) {language : LanguageDef.Source} {depth : ℕ} {condition : Premise}
     {bindings result : Bindings} {within : List Firing} :
     ConditionFires base language depth bindings condition result within → BindingsExtends bindings result
   | .freshness answered => answers.keeps rfl answered
@@ -802,7 +795,7 @@ theorem conditionFires_extends (answers : Local base) {language : LanguageDef} {
   | .congruence _ _ merged => merge_extends merged
   | .scopedRoot _ _ _ merged => merge_extends merged
 
-theorem conditionsFire_extends (answers : Local base) {language : LanguageDef} {depth : ℕ} :
+theorem conditionsFire_extends (answers : Local base) {language : LanguageDef.Source} {depth : ℕ} :
     ∀ {conditions : List Premise} {bindings result : Bindings} {within : List Firing},
       ConditionsFire base language depth bindings conditions result within → BindingsExtends bindings result
   | _, _, _, _, .nil _ => fun _ _ found => found
@@ -810,7 +803,7 @@ theorem conditionsFire_extends (answers : Local base) {language : LanguageDef} {
       conditionsFire_extends answers later name value (conditionFires_extends answers first name value found)
 
 /-- A condition without steps binds only names that occur in it. -/
-theorem still_elsewhere (answers : Local base) {language : LanguageDef} {depth : ℕ} {condition : Premise}
+theorem still_elsewhere (answers : Local base) {language : LanguageDef.Source} {depth : ℕ} {condition : Premise}
     {bindings result : Bindings} {within : List Firing} {name : String} (quiet : still condition = true)
     (absent : name ∉ conditionNames condition)
     (fires : ConditionFires base language depth bindings condition result within) :
@@ -822,7 +815,7 @@ theorem still_elsewhere (answers : Local base) {language : LanguageDef} {depth :
   | congruence _ _ _ | scopedRoot _ _ _ _ => cases quiet
 
 /-- A condition without steps holds in one language as in another, for bindings that are alike. -/
-theorem still_alike (answers : Local base) {here there : LanguageDef} {depth deep : ℕ} {away : String → Prop}
+theorem still_alike (answers : Local base) {here there : LanguageDef.Source} {depth deep : ℕ} {away : String → Prop}
     {condition : Premise} : ∀ {bindings others result : Bindings} {within : List Firing}, still condition = true →
       (∀ name ∈ conditionNames condition, ¬ away name) → Alike away bindings others →
         ConditionFires base here depth bindings condition result within →
@@ -870,7 +863,7 @@ theorem still_alike (answers : Local base) {here there : LanguageDef} {depth dee
       exact ⟨nothing, others, .forAll (looked ▸ found) each', alike⟩
 
 /-- Conditions one after the other, in two parts. -/
-theorem conditionsFire_append {language : LanguageDef} {depth : ℕ} : ∀ {first second : List Premise}
+theorem conditionsFire_append {language : LanguageDef.Source} {depth : ℕ} : ∀ {first second : List Premise}
     {bindings result : Bindings} {within : List Firing},
     ConditionsFire base language depth bindings (first ++ second) result within ↔ ∃ middle one two,
       ConditionsFire base language depth bindings first middle one ∧
@@ -895,7 +888,7 @@ theorem conditionsFire_append {language : LanguageDef} {depth : ℕ} : ∀ {firs
           exact .cons one (conditionsFire_append.mpr ⟨middle, _, two, more, rest, rfl⟩)
 
 /-- What is asked is answered by the evaluator, and nothing fires in it. -/
-theorem asked_fires_iff {language : LanguageDef} {depth : ℕ} {condition : Premise} (asks : asked condition = true)
+theorem asked_fires_iff {language : LanguageDef.Source} {depth : ℕ} {condition : Premise} (asks : asked condition = true)
     {bindings result : Bindings} {within : List Firing} :
     ConditionFires base language depth bindings condition result within ↔
       within = [] ∧ result ∈ base language bindings condition := by
@@ -915,7 +908,7 @@ theorem asked_fires_iff {language : LanguageDef} {depth : ℕ} {condition : Prem
 abbrev Same (first second : Bindings) : Prop := Alike (fun _ => False) first second
 
 /-- What is asked of names that are bound binds nothing. -/
-theorem same_of_answer (answers : Local base) {language : LanguageDef} {condition : Premise}
+theorem same_of_answer (answers : Local base) {language : LanguageDef.Source} {condition : Premise}
     (asks : asked condition = true) {bindings result : Bindings}
     (bound : ∀ name ∈ conditionNames condition, ∃ value, bindings.find? (·.1 == name) = some (name, value))
     (answered : result ∈ base language bindings condition) : Same bindings result := by
@@ -927,7 +920,7 @@ theorem same_of_answer (answers : Local base) {language : LanguageDef} {conditio
 
 /-- **Conditions on names that are bound**: they hold together exactly when each one is answered, nothing fires in them,
 and they bind nothing. -/
-theorem asked_all_iff (answers : Local base) {language : LanguageDef} {depth : ℕ} : ∀ {conditions : List Premise}
+theorem asked_all_iff (answers : Local base) {language : LanguageDef.Source} {depth : ℕ} : ∀ {conditions : List Premise}
     {bindings result : Bindings} {within : List Firing}, (∀ condition ∈ conditions, asked condition = true ∧
       ∀ name ∈ conditionNames condition, ∃ value, bindings.find? (·.1 == name) = some (name, value)) →
     (ConditionsFire base language depth bindings conditions result within →
@@ -955,7 +948,7 @@ theorem asked_all_iff (answers : Local base) {language : LanguageDef} {depth : �
             (fun _ _ => id) same.symm answered'
           exact ⟨answer', there⟩
 
-theorem asked_all_hold (answers : Local base) {language : LanguageDef} {depth : ℕ} : ∀ {conditions : List Premise}
+theorem asked_all_hold (answers : Local base) {language : LanguageDef.Source} {depth : ℕ} : ∀ {conditions : List Premise}
     {bindings : Bindings}, (∀ condition ∈ conditions, asked condition = true ∧
       (∀ name ∈ conditionNames condition, ∃ value, bindings.find? (·.1 == name) = some (name, value)) ∧
         ∃ answer, answer ∈ base language bindings condition) →
@@ -1182,7 +1175,7 @@ theorem left_matches (fit : Fits w toll rewrite) {term : Pattern} {bindings : Bi
   exact ⟨others, match_beside.mpr ⟨_, _, _, _, rfl, matched, matchRel_complete taken, merged⟩, carries⟩
 
 /-- **The right side with a purse**: beside what the right side is, what is put back around the last rest. -/
-theorem right_beside (fit : Fits w toll rewrite) (here there : LanguageDef) {rest : Pattern} {bindings others :
+theorem right_beside (fit : Fits w toll rewrite) (here there : LanguageDef.Source) {rest : Pattern} {bindings others :
     Bindings}
     (carries : Carries w (stepCount rewrite.premises) rest bindings others) :
     applyBindingsForRule there (withPurse w toll rewrite) others =
@@ -1213,7 +1206,7 @@ theorem right_beside (fit : Fits w toll rewrite) (here there : LanguageDef) {res
 /-- **The conditions on the purse, in the rewrite with a purse**, are the conditions on the rest and on what the left
 side has matched. -/
 theorem asks_iff {base : BasePremiseEvaluator} (answers : Local base) (fit : Fits w toll rewrite)
-    {language : LanguageDef} {depth : ℕ} {term rest : Pattern} {matched bindings others : Bindings}
+    {language : LanguageDef.Source} {depth : ℕ} {term rest : Pattern} {matched bindings others : Bindings}
     (found : matched ∈ matchPattern rewrite.left term) (extends' : BindingsExtends matched bindings)
     (carries : Carries w 0 rest matched others) :
     (Granted base w toll bindings rest ↔ ∃ more, ConditionsFire base language depth others toll.asks more []) ∧
@@ -1262,7 +1255,7 @@ end Sides
 
 section Steps
 
-variable {base : BasePremiseEvaluator} {w : Purse} {toll : RewriteRule → Toll} {language larger : LanguageDef}
+variable {base : BasePremiseEvaluator} {w : Purse} {toll : RewriteRule → Toll} {language larger : LanguageDef.Source}
 
 /-- What a step hands on, once its result has been matched. -/
 theorem carries_next {i : ℕ} {rest next : Pattern} {bindings others result other found : Bindings} {pattern term :
@@ -1322,14 +1315,14 @@ theorem source_beside {i : ℕ} {rest : Pattern} {bindings others : Bindings} {s
   rw [value]
 
 /-- The steps at a depth that pay are steps with a purse. -/
-def Forward (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language larger : LanguageDef)
+def Forward (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language larger : LanguageDef.Source)
     (depth : ℕ) : Prop :=
   ∀ {term next before after : Pattern} {firing : Firing}, StepFires base language depth term next firing →
     Pays base w toll firing before after → ∃ other, WithPurse w toll firing other ∧
       StepFires base larger depth (w.beside term before) (w.beside next after) other
 
 /-- The steps at a depth with a purse are steps that pay. -/
-def Backward (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language larger : LanguageDef)
+def Backward (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language larger : LanguageDef.Source)
     (depth : ℕ) : Prop :=
   ∀ {source target : Pattern} {other : Firing}, StepFires base larger depth source target other →
     ∃ term next before after firing, source = w.beside term before ∧ target = w.beside next after ∧
@@ -1393,7 +1386,7 @@ theorem step_backward {depth : ℕ} (steps : Backward base w toll language large
       carries_next carries targets founds alike.symm merges, .cons shadow .nil, after, payment, rfl⟩
 
 /-- A condition without steps leaves the purse as it is. -/
-theorem carries_still (answers : Local base) {there : LanguageDef} {depth : ℕ} {condition : Premise}
+theorem carries_still (answers : Local base) {there : LanguageDef.Source} {depth : ℕ} {condition : Premise}
     (quiet : still condition = true) (names : ∀ name ∈ conditionNames condition, ¬ w.Own name) {i : ℕ} {rest : Pattern}
     {bindings others result other : Bindings} {within : List Firing} (carries : Carries w i rest bindings others)
     (holds : ConditionFires base there depth others condition other within) (alike : Alike w.Own result other) :
@@ -1687,7 +1680,7 @@ end
 
 /-- **The steps of a definition with prices.** A term beside a purse has exactly the steps of the term whose bill lies
 on top of the purse, and what is below it is left. -/
-theorem step_priced_iff {language : LanguageDef} (answers : Local base)
+theorem step_priced_iff {language : LanguageDef.Source} (answers : Local base)
     (fit : FitsAll w (fun rewrite => .price coin (price rewrite)) language) {depth : ℕ} {term before target : Pattern} :
     StepAt base (layered w (fun rewrite => .price coin (price rewrite)) language) depth (w.beside term before) target ↔
       ∃ next after firing, target = w.beside next after ∧ StepFires base language depth term next firing ∧
@@ -1730,7 +1723,7 @@ theorem fuel_split {nothing : String} {token rest : Pattern} : ∀ {taken count 
 
 /-- **Where each price is a number of equal tokens**, the steps with a purse are the steps that the number of tokens
 allows, and what has fired is taken from the number: also what has fired inside. -/
-theorem step_counted_iff {language : LanguageDef} {cost : RewriteRule → ℕ}
+theorem step_counted_iff {language : LanguageDef.Source} {cost : RewriteRule → ℕ}
     {nothing : String} {token : Pattern} (answers : Local base) (closed : ∀ bindings,
     applyBindings bindings token = token)
     (fit : FitsAll w (fun rewrite => .price coin (List.replicate (cost rewrite) token)) language) {depth count : ℕ}
@@ -1797,7 +1790,7 @@ end
 /-- **A purse around a purse is two purses.** When what the rewrites do with the second purse depends neither on the
 first nor on its being there, the steps of the definition that has got one purse after the other are the steps of the
 language that pay from both. -/
-theorem step_twice_iff {language : LanguageDef} (answers : Local base)
+theorem step_twice_iff {language : LanguageDef.Source} (answers : Local base)
     (fit : FitsAll w toll language) (fits : FitsAll other second (layered w toll language))
     (same : ∀ rewrite, second (withPurse w (toll rewrite) rewrite) = second rewrite)
     (apart : ∀ rewrite, Apart w (second rewrite)) {depth : ℕ} {term before before' target : Pattern} :
@@ -1822,7 +1815,7 @@ end Two
 
 /-- **A condition for each element hands nothing on**: whatever its body is, it leaves the bindings as they are. So what
 a step of one element leaves of a purse reaches neither the next element nor the right side. -/
-theorem forAll_hands_on_nothing {base : BasePremiseEvaluator} {language : LanguageDef} {depth : ℕ} {body : Premise}
+theorem forAll_hands_on_nothing {base : BasePremiseEvaluator} {language : LanguageDef.Source} {depth : ℕ} {body : Premise}
     {collection parameter : String} {bindings result : Bindings} {within : List Firing}
     (fires : ConditionFires base language depth bindings (.forAll collection parameter body) result within) :
     result = bindings := by
@@ -1853,7 +1846,7 @@ def gas : Purse where
       syntaxPattern := [.terminal "<", .nonTerminal "p", .terminal "|", .nonTerminal "r", .terminal ">"] }]
 
 /-- `a` becomes `b`, also inside `wrap`. -/
-def wrapping : LanguageDef where
+def wrapping : LanguageDef.Source where
   name := "wrapping"
   types := ["T"]
   terms := [
@@ -1867,7 +1860,7 @@ def wrapping : LanguageDef where
 /-- The rewrite `go` costs one coin, and nothing else costs anything. -/
 def price (rewrite : RewriteRule) : List Pattern := if rewrite.name = "go" then [.apply "one" []] else []
 
-def priced (language : LanguageDef) : LanguageDef := layered gas (fun rewrite => .price "coin" (price rewrite)) language
+def priced (language : LanguageDef.Source) : LanguageDef.Source := layered gas (fun rewrite => .price "coin" (price rewrite)) language
 
 def a : Pattern := .apply "a" []
 def b : Pattern := .apply "b" []
@@ -1895,7 +1888,7 @@ theorem inside_pays : rewriteAt base (priced wrapping) 2 (paid (wrap a) (coins 1
     rewriteAt base (priced wrapping) 2 (paid (wrap a) (coins 0)) = [] := by decide +kernel
 
 /-- The same text, but for one letter: what is left inside is forgotten, and the purse on top stays as it was. -/
-def careless : LanguageDef := { priced wrapping with
+def careless : LanguageDef.Source := { priced wrapping with
   rewrites := (priced wrapping).rewrites.map fun rewrite =>
     if rewrite.name = "inside" then { rewrite with right := paid (wrap (.fvar "q")) (.fvar "R") } else rewrite }
 
@@ -1955,7 +1948,7 @@ theorem each_is_not_paid :
   · decide +kernel
 
 /-- The same steps with a rewrite that goes through the elements one by one. -/
-def oneByOne : LanguageDef := { wrapping with
+def oneByOne : LanguageDef.Source := { wrapping with
   rewrites := [go, inside,
     { name := "all-none", typeContext := [], premises := [], left := .apply "all" [.collection .vec [] none],
       right := .apply "done" [] },

@@ -16,7 +16,7 @@ for any predicate, including on infinite-state and branching systems.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
@@ -26,7 +26,7 @@ open Mettapedia.Machines.Refocusing (BranchingStrategy)
 open private fromConfig_readback from Mettapedia.GSLT.Compilation.EvaluationStrictTransitions
 
 namespace Realization
-variable {m : Machine} {layout : Layout} {l : LanguageDef} {sort : String} {env targetEnv : RelationEnv}
+variable {m : Machine} {layout : Layout} {l : LanguageDef.Source} {sort : String} {env targetEnv : RelationEnv}
 variable {view : Rendering m layout sort} (run : Realization m layout l sort env targetEnv view)
 
 /-- The only successful local observation is a published root value. -/

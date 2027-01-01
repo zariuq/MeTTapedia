@@ -33,6 +33,9 @@ travels.
 * **Every network run is an atomic run** (`run_refines`): the commits a network run performs form a
   legal run of the atomic semantics from the initial store, ending at the union of the final
   stores and messages; deliveries are invisible.
+* **Nobody elsewhere can stop a commit that can go** (`stays_enabled`), so a location goes on by itself when another
+  one crashes. A commit that takes from two locations what each of them also wants for itself needs an agreement between
+  them (`JointTakes.Realizes.consensus`).
 
 ## Controls
 
@@ -231,6 +234,48 @@ theorem commit_refines {program : List (Placed O R L)} {net : Net O L} (inv : In
       · by_cases here : home (label o) = p.site
         · exact Or.inl ⟨p.site, by rw [ite_eq_left rfl]; exact Or.inr ⟨made, here⟩⟩
         · exact Or.inr (Or.inr ⟨made, here⟩)
+
+/-- **Nobody elsewhere can stop a commit that can go**: whatever other locations commit, and whatever messages arrive, it
+stays enabled at its own location. So a location goes on by itself when another one crashes. -/
+theorem stays_enabled {program : List (Placed O R L)} {net : Net O L} (inv : Inv label home program net)
+    {p : Placed O R L} (inProgram : p ∈ program) (accepts : Accepts label net p) {e : Event O R L}
+    (elsewhere : ∀ q, e = .commit q → q.site ≠ p.site) :
+    Enabled label ((step label home net e).store p.site) p.commit := by
+  cases e with
+  | commit q =>
+      have apart := elsewhere q rfl
+      simp only [step]
+      split_ifs
+      · simpa [Function.update_of_ne (Ne.symm apart)] using accepts.1
+      · exact accepts.1
+  | deliver o =>
+      simp only [step]
+      split_ifs with flying
+      · by_cases here : p.site = home (label o)
+        · have enabled := accepts.1
+          have old : o ∉ p.commit.made := fun made =>
+            Finset.disjoint_left.mp accepts.2 made (inv.used (mem_whole.mpr (.inr flying)))
+          have unread := inv.unread o flying p inProgram
+          have store : Function.update net.store (home (label o)) (insert o (net.store (home (label o)))) p.site =
+              insert o (net.store p.site) := by rw [← here, Function.update_self]
+          show Enabled label (Function.update net.store (home (label o)) (insert o (net.store (home (label o)))) p.site) _
+          rw [store]
+          refine ⟨enabled.taken_subset.trans (Finset.subset_insert _ _), enabled.kept_subset.trans (Finset.subset_insert _ _),
+            enabled.apart, ?_, fun read member => ?_⟩
+          · exact Finset.disjoint_insert_right.mpr ⟨old, enabled.fresh⟩
+          · have holds := enabled.queries_hold read member
+            unfold PredicateQuery.Holds at holds ⊢
+            rw [← holds]
+            ext x
+            simp only [mem_regionOf, Finset.mem_insert]
+            constructor
+            · rintro ⟨rfl | there, inRegion⟩
+              · rw [unread read member] at inRegion
+                exact absurd inRegion (by decide)
+              · exact ⟨there, inRegion⟩
+            · exact fun ⟨there, inRegion⟩ => ⟨.inr there, inRegion⟩
+        · simpa [Function.update_of_ne here] using accepts.1
+      · exact accepts.1
 
 /-- A commit preserves the network invariant. -/
 theorem inv_commit {program : List (Placed O R L)} (homedAll : ∀ p ∈ program, HomedAt label home p)

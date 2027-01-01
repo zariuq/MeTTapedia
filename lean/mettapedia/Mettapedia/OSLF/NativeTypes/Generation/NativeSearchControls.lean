@@ -31,12 +31,12 @@ def headersAt {installed : Installed} (prepared : installed.PreparedNativeSearch
       (.type (installed.signature.termParameters (.inl constructor))
         (installed.signature.termResult (.inl constructor))) budget).found.isSome
 
-def searchedHeaders (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : Bool :=
+def searchedHeaders (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) : Bool :=
   match installLanguage language with
   | .error _ => false
   | .ok installed => headersAt installed.prepareNativeSearch installed.rawSeeds.length
 
-def nativeAnswers (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
+def nativeAnswers (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) :
     Option (Installed.NativeAnswer × Installed.NativeAnswer × Installed.NativeAnswer) :=
   match installLanguage language with
   | .error _ => none
@@ -45,13 +45,13 @@ def nativeAnswers (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
        installed.queryNative (.context .nil) 1,
        installed.queryNative (.entails .nil .truth) installed.rawSeeds.length)
 
-def withoutFalsehood (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
+def withoutFalsehood (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) :
     Except GenerationIssue Installed :=
   BindingPipeline.generate (snapshot language) fragment
     {fullLogic with native := ⟨NativeLogic.full.enabled.filter (· != .falsehood)⟩}
     (fun _ => .star, fun _ => .star)
 
-def logicControl (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
+def logicControl (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) :
     Option (Installed.NativeAnswer × Installed.NativeAnswer) := do
   let full ← (installLanguage language).toOption
   let selected ← (withoutFalsehood language).toOption
@@ -64,12 +64,12 @@ def rejectsFalsehoodAt (installed : Installed) : NativeLogic.CheckResult :=
     (deriveList (.truthIntroduction .nil) (.cons empty .nil))
   installed.check truthCertificate (.entails .nil .falsehood)
 
-def wrongCertificate (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
+def wrongCertificate (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) :
     Option NativeLogic.CheckResult := do
   let installed ← (installLanguage language).toOption
   return rejectsFalsehoodAt installed
 
-def resumedNative (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : Bool :=
+def resumedNative (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) : Bool :=
   match installLanguage language with
   | .error _ => false
   | .ok installed =>
@@ -79,7 +79,7 @@ def resumedNative (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : Bool
         (installed.searchNative judgment 1)
       direct.cursor == split.cursor && direct.found.isSome == split.found.isSome
 
-abbrev Language := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev Language := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 abbrev Answer := Installed.NativeAnswer
 
 def render (language : Language) (headers : Bool) (answers : Option (Answer × Answer × Answer))

@@ -50,7 +50,7 @@ private theorem single_before {X : Type} {step : X → X → Prop} {hit : X → 
   .progress ⟨t,(exactly t).mpr rfl⟩ (fun u e => (exactly u).mp e ▸ after)
 
 section
-variable {m : Machine} {n : Layout} {target : LanguageDef} {sort : String}
+variable {m : Machine} {n : Layout} {target : LanguageDef.Source} {sort : String}
 variable (checked : check m n target sort = true) (guestEnv targetEnv : RelationEnv) (accept : Pattern → Bool)
 include checked guestEnv
 

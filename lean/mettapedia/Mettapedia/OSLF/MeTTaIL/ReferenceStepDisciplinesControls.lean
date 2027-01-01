@@ -103,7 +103,7 @@ def twiceEquation : Equation where
   right := .apply "G" [twoBinders (.fvar "X")]
   bindings := some twiceSpec
 
-def twiceLanguage : LanguageDef :=
+def twiceLanguage : LanguageDef.Source :=
   { name := "Twice", types := [{ name := "T" }], terms, equations := [twiceEquation], rewrites := [] }
 
 /-- `F(^x.^y. H(#0, #1), ^x.^y. H(#0, #1))` -/
@@ -244,7 +244,7 @@ def strayEquation : Equation where
   right := .apply "G" [twoBinders (.fvar "X")]
   bindings := some straySpec
 
-def strayLanguage : LanguageDef :=
+def strayLanguage : LanguageDef.Source :=
   { name := "Stray", types := [{ name := "T" }], terms, equations := [strayEquation], rewrites := [] }
 
 /-- `G(^x.^y. H(#0, #1))` -/

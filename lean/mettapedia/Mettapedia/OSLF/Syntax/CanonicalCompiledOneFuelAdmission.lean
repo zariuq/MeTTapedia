@@ -35,7 +35,7 @@ open Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise (CanonicalPremise)
 /-- Whole-language compilation certifies the canonical child annotation of
 every complete one-fuel firing, irrespective of its selected rule. -/
 theorem oneFuelCanonical_of_allCompiled
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (ambient : List TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
     (allCompiled :
@@ -53,7 +53,7 @@ theorem oneFuelCanonical_of_allCompiled
 /-- A whole-language compilation and independently established endpoint
 typing lift a complete one-fuel firing to the result-sorted free algebra. -/
 noncomputable def admitOneFuelTreeOfCompiled
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
@@ -76,7 +76,7 @@ noncomputable def admitOneFuelTreeOfCompiled
 /-- Erasure preserves the exact original tree, including its constructor
 label, rather than merely the existence of a firing with the same endpoints. -/
 theorem admitOneFuelTreeOfCompiled_erase
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
@@ -102,7 +102,7 @@ independently checked endpoints has a complete result-sorted firing tree.
 The retained raw tree is certified against the actual evaluator; the typed
 tree erases to exactly its context-sorted lift. -/
 theorem runtime_oneFuel_resultSorted
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))

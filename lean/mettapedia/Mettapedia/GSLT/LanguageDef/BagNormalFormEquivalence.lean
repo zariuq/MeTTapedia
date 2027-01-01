@@ -15,7 +15,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
 
 /-- Two or more surviving components retain their bag wrapper. -/
 theorem collapse_eq_bag_of_length (unit : String) (elements : List Pattern)
@@ -138,7 +138,7 @@ theorem componentMultiset_eq_iff_normalForm_eq (unit : String) (left right : Pat
     simp only [componentMultiset, equal]
 
 /-- Extensional bag values decide the scoped source-equation relation. -/
-theorem equationEquiv_iff_componentMultiset_eq {language : LanguageDef}
+theorem equationEquiv_iff_componentMultiset_eq {language : LanguageDef.Source}
     {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory language bag (some unit))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}

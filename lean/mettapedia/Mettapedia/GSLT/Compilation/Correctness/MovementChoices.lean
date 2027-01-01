@@ -25,13 +25,13 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar.Movements
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.Parametric
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Movements (Movement Section)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open ParametricDecode (Rule Context heads)
 open JudgmentViews (views)
 open CollectionViews (term)
 open SortEnumeration (choices sorts)
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 def written := l.terms.flatMap (fun rule => rule.params.map (·.typeExpr))
 

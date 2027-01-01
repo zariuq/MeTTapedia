@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 
 This module connects the structured plain-BNF denotation to the existing
 language-neutral parser compiler.  It introduces no semantic intermediate
-language.  The public result contains the denoted source `LanguageDef`, the
+language.  The public result contains the denoted source `LanguageDef.Source`, the
 compiled source rows with their exactness witness, and the target
 proof-relevant GSLT with its exact compiler arrow.  Concrete parser tables are
 hidden inside `SemanticCompilation`.
@@ -437,7 +437,7 @@ theorem source_syntax_exact
     compilation.sourceRowsExact
 
 /-- Token-level derivations of the compiled structural rows are exactly the
-derivations of the denoted `LanguageDef`. -/
+derivations of the denoted `LanguageDef.Source`. -/
 theorem structural_derivation_iff
     {document : Document} {authority : GrammarAuthority}
     (compilation : Compilation document authority)
@@ -498,7 +498,7 @@ theorem one_rule_compilation_succeeds :
     (compile? oneRuleDocument oneRuleAuthority).isSome = true := by
   decide +kernel
 
-def unsupportedLanguage : LanguageDef :=
+def unsupportedLanguage : LanguageDef.Source :=
   { name := "UnsupportedPlainBnfMutation"
     types := [{ name := "s" }]
     terms := [{

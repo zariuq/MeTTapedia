@@ -22,7 +22,7 @@ open Pattern (eraseBinderMetadata)
 open MatchProjection (project)
 open Engine (RelationEnv)
 
-variable {env : RelationEnv} {l k : LanguageDef} {E F : Setoid Pattern}
+variable {env : RelationEnv} {l k : LanguageDef.Source} {E F : Setoid Pattern}
 
 theorem matchAt {r r' : RewriteRule} {s s' : Pattern} {a : Bindings}
     (hr : rule r = rule r') (hs : s.eraseBinderMetadata = s'.eraseBinderMetadata)

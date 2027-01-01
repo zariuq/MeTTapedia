@@ -28,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
 
 set_option autoImplicit false
 
-abbrev rawLanguage : LanguageDef :=
+abbrev rawLanguage : LanguageDef.Source :=
   Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.declaredPremiseLanguage
 
 abbrev rawRule : RewriteRule :=
@@ -47,24 +47,24 @@ theorem raw_output_not_typed :
   cases typed
 
 private theorem raw_language_validates : rawLanguage.validate = [] := by
-  simp [LanguageDef.validate, rawLanguage,
+  simp [LanguageDef.Source.validate, rawLanguage,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.declaredPremiseLanguage,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.premiseLanguage,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.premiseRule,
     Mettapedia.OSLF.MeTTaIL.RuleBindingRegression.premiseOutputLanguage,
     Mettapedia.OSLF.MeTTaIL.RuleBindingRegression.premiseOutputRule,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTerm, LanguageDef.validateRewrite,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns, LanguageDef.typeNames,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTerm, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns, LanguageDef.Source.typeNames,
     TypeDecl.plain, TypeExpr.term, TypeExpr.baseType,
     TypeExpr.baseNames, TermParam.bodyName, TermParam.binderNames,
-    TermParam.typeExpr, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames,
-    LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams, Pattern.constructorRefs,
+    TermParam.typeExpr, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseProducedFvarNames,
+    LanguageDef.Source.premiseForAllParams, Pattern.constructorRefs,
     Pattern.constructorRefsList, Pattern.freeFvarNames,
     Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -98,7 +98,7 @@ theorem raw_rule_fires :
 does not have the same result sort. Binding admission alone cannot imply
 result-sort preservation. -/
 theorem binding_admission_does_not_imply_sort_preservation :
-    ∃ (language : LanguageDef) (rule : RewriteRule)
+    ∃ (language : LanguageDef.Source) (rule : RewriteRule)
         (source target : Pattern) (resultType : TypeExpr),
       scopedRewritesExecutable language = true ∧
       rule ∈ language.rewrites ∧

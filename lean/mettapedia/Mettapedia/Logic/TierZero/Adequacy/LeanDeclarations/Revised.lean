@@ -70,7 +70,7 @@ def recursion (p : AxiomPolicy) (t : Theory) (U : Nat) (s : DefinitionSafety)
       d.value.ClosedN 0 ∧ t.permitted d.value
   | "domains" => ∀ d ∈ ds, Revision.Derives t U s [] d.type d.type (.sort d.level)
   | "bodiesUnderHeaders" => ∀ d ∈ ds,
-      Revision.Derives (t.append (mutualInfos U s ds)) U s [] d.value d.value d.type
+      Revision.Marked.Body (t.append (mutualInfos U s ds)) U s [] d.value d.type
   | _ => False
 
 def family (p : AxiomPolicy) (t : Theory) (r : Request) : String → Prop
@@ -82,7 +82,7 @@ def family (p : AxiomPolicy) (t : Theory) (r : Request) : String → Prop
   | "inherited" => r.Inherited t.index
   | "indexed" => r.known (r.extend t.index)
   | "formation" => Formation .v438 (familyJ t r.safety) (Available t r.safety)
-      (familyJ (t.append (Block.typeInfos r.d r.isUnsafe)) r.safety) r.d ∧
+      (familyJ (t.append (Block.typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe ∧
       Block.LaidOut (Available t r.safety) r.d
   | "recursorsBeforeUse" => ∀ ci ∈ r.recs, ci.type.LevelWF ci.uvars ∧
       Classified (t.append r.base) ci.uvars r.safety ci.type

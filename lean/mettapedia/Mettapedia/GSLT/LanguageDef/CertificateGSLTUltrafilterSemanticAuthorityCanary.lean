@@ -51,19 +51,19 @@ def ruleC : RuleSchema :=
 
 def definition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "ultrafilter-semantic-authority-canary")
+    (LanguageDef.Source.empty "ultrafilter-semantic-authority-canary")
     { judgments :=
         [{ head := "ultrafilter-authority-C", arity := 0 },
          { head := "ultrafilter-authority-D", arity := 0 }]
       rules := [ruleC] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem emptyLanguage_terms (name : String) :
-    (LanguageDef.empty name).terms = [] :=
+    (LanguageDef.Source.empty name).terms = [] :=
   rfl
 
 theorem definition_valid : definition.isValid = true := by

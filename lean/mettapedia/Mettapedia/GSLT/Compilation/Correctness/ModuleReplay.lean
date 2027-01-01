@@ -459,7 +459,7 @@ open ModuleGrammar (Reader Entry Files)
 
 section
 
-variable {l : LanguageDef} (r : Reading l)
+variable {l : LanguageDef.Source} (r : Reading l)
 
 /-- Untrusted data for one occurrence. All judgment forms and sorts
 are reconstructed by the declaration reader. -/

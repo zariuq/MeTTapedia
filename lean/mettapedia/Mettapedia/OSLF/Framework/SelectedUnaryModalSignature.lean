@@ -13,7 +13,7 @@ for root or otherwise dependency-free occurrences.  It is not the contextual
 OSLF signature, because a nonempty displayed context requires one rely
 argument per external dependency plus a dependent result family.
 
-The ordinary validated `LanguageDef` output remains useful as a negative
+The ordinary validated `LanguageDef.Source` output remains useful as a negative
 control for the contextual generator and as a minimal compilation fixture.
 No consumer should infer contextual completeness from this skeleton.
 
@@ -118,7 +118,7 @@ theorem modalTermLabels_nodup (siteCount : Nat) :
 
 /-- The selected unary skeleton as an ordinary five-field language
 definition. -/
-def language (request : DisplayedOccurrenceLanguage) : LanguageDef :=
+def language (request : DisplayedOccurrenceLanguage) : LanguageDef.Source :=
   { name := "$oslf:selected-modal:" ++ request.definition.language.name
     types := [TypeDecl.plain formulaSortName]
     terms := modalTerms request
@@ -127,7 +127,7 @@ def language (request : DisplayedOccurrenceLanguage) : LanguageDef :=
 
 theorem language_validate (request : DisplayedOccurrenceLanguage) :
     (language request).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
   · change [formulaSortName].Nodup

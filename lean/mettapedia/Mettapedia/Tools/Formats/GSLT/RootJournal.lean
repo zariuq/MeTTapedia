@@ -77,7 +77,7 @@ def readAnswer (read : Json → Except String Node) (value proof : Json) : Excep
 
 /-- Read the native root journal in its ordinary constructor fragment.
 Shared node identities are resolved once, in allocation order. -/
-def readReport (language : LanguageDef) (packet : Json) : Except String (Nat × Journal) := do
+def readReport (language : LanguageDef.Source) (packet : Json) : Except String (Nat × Journal) := do
   let [status,work,subject,events,answers,dag] := (← packet.getArr?).toList | throw "expected a root-journal report"
   let spent ← work.getNat?
   let closed ← match ← status.getStr? with
@@ -101,7 +101,7 @@ def readReport (language : LanguageDef) (packet : Json) : Except String (Nat × 
     readAnswer read value proof
   return (spent, ⟨root, entries, replies, closed⟩)
 
-def readWire (language : LanguageDef) (packet : Json) : Except String Journal :=
+def readWire (language : LanguageDef.Source) (packet : Json) : Except String Journal :=
   (readReport language packet).map Prod.snd
 
 def readIdentity (identity : Json) : Except String (Nat × Option Nat) := do
@@ -116,7 +116,7 @@ structure ActivationReport where
   events : List PrivateCalls.Schedule.Event
   identities : List (Nat × Option Nat)
 
-def readActivationReport (language : LanguageDef) (wire : Json) : Except String ActivationReport := do
+def readActivationReport (language : LanguageDef.Source) (wire : Json) : Except String ActivationReport := do
   let [indexed,rawEvents] := (← wire.getArr?).toList | throw "expected a root activation journal"
   let [report,attachments] := (← indexed.getArr?).toList | throw "expected a root journal and its identities"
   let (work,journal) ← readReport language report

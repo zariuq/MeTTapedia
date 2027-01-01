@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Framework.WMCalculusExecutableOccurrence
 Each event retains the fuel, authored rule index, rule name, and local
 alternative index returned by the premise-aware interpreter. A trace also
 retains intermediate typed terms. Erasure is exact on support against both
-the typed WM contextual relation and the authored LanguageDef relation, but
+the typed WM contextual relation and the authored LanguageDef.Source relation, but
 is not an isomorphism of proof-relevant execution records.
 -/
 
@@ -107,7 +107,7 @@ theorem executableTrace_typedTrace_support_iff {s : WMSort}
     (trace_support_iff).symm
 
 /-- Engine occurrence traces have exactly the support of the authored
-contextual WM LanguageDef on encoded typed endpoints. -/
+contextual WM LanguageDef.Source on encoded typed endpoints. -/
 theorem executableTrace_authored_iff {s : WMSort}
     (source target : WMTerm s) :
     Nonempty (ExecutableWMTrace source target) ↔

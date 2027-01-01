@@ -20,7 +20,7 @@ end, since such a run has no receipt.  What is trusted: the reading of the progr
 events written below, and Lean's evaluator, which runs this file.
 -/
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (RewriteRule LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (RewriteRule LanguageDef.Source)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Receipts
 
 namespace Mettapedia.Languages.MeTTa.CheckReceipts
@@ -231,7 +231,7 @@ def shownReply (n : Nat) : Closed → String
 
 /-- Whether `rules` are the rules of the theory that a module file names last, with all it is made of, and that theory has
 no equations: the rules that CeTTa compiles, no more and no fewer. -/
-def isTheDefinition (language : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef) (rules : List RewriteRule) : Bool :=
+def isTheDefinition (language : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef.Source) (rules : List RewriteRule) : Bool :=
   match language with
   | .ok l => l.rewrites == rules && l.equations.isEmpty
   | .error _ => false

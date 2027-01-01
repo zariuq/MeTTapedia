@@ -17,7 +17,7 @@ The source GSLT here is exactly the supported head-reduction fragment. It
 does not add environment propagation or reduction beneath lambda guards.
 AuthoredNativeTypes independently identifies the target equations and
 operations with the intrinsically scoped authored classified presentation.
-The legacy LanguageDef engine and the full classifying theories of NTT
+The legacy LanguageDef.Source engine and the full classifying theories of NTT
 Proposition 32 are distinct comparisons. NamePassingSpine supplies two-sided
 returned-function reachability for the environment fragment; unrestricted
 logical preservation needs its own observer obligations.

@@ -22,7 +22,7 @@ theorem ordinary_sound (row : GrammarRule) (checked : ordinary row = true) : ¬ 
   rintro ⟨name, kind, element, shape⟩
   simp only [ordinary, shape, Bool.false_eq_true] at checked
 
-theorem simple_arguments {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem simple_arguments {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     (parameters : List (String × TypeExpr)) (arguments : List Pattern)
     (typed : List.Forall₂ (fun parameter argument => HasType language free bound argument parameter.2) parameters arguments) :
     ArgumentsHaveTypes language free bound arguments (parameters.map fun parameter => .simple parameter.1 parameter.2) := by
@@ -30,7 +30,7 @@ theorem simple_arguments {language : LanguageDef} {free : FreeTypeContext} {boun
   | nil => exact .nil
   | cons head tail ih => exact .cons trivial rfl head ih
 
-theorem simple {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem simple {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {label sort : String} (parameters : List (String × TypeExpr)) (arguments : List Pattern)
     (declared : (language.terms.find? (fun row => row.label == label)).map
       (fun row => (row.category, row.params, ordinary row)) =

@@ -117,7 +117,7 @@ end Components
 
 section Rewrites
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source}
 
 /-- **A bag rewrite fires at a bag that holds instances of its taken members**, in any arrangement, and gives the
 instances of its made members beside an arrangement of the others. -/

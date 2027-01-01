@@ -33,7 +33,7 @@ theorem moved_has_head {names : List String} {source target : Pattern} {bindings
     exact headed
 
 theorem premises_eq_of_callsWithin {names : List String} {base₁ base₂ : BasePremiseEvaluator}
-    {lang₁ lang₂ : LanguageDef} {first second : Pattern → List Pattern}
+    {lang₁ lang₂ : LanguageDef.Source} {first second : Pattern → List Pattern}
     (same : ∀ source, HasOperationHead names source → first source = second source)
     (sites : Pattern) (premises : List Premise) (closed : CallsWithin names premises) (bindings : Bindings) :
     premisesUsing base₁ lang₁ first sites premises bindings =
@@ -52,7 +52,7 @@ theorem premises_eq_of_callsWithin {names : List String} {base₁ base₂ : Base
 
 /-- Disjoint extension preserves every alternative even at small fuel. -/
 theorem rewriteAt_closed_extension
-    (names : List String) (original extended : LanguageDef)
+    (names : List String) (original extended : LanguageDef.Source)
     (extra : List RewriteRule) (base₁ base₂ : BasePremiseEvaluator)
     (rules : extended.rewrites = original.rewrites ++ extra)
     (closed : ∀ rule ∈ original.rewrites, CallsWithin names rule.premises)

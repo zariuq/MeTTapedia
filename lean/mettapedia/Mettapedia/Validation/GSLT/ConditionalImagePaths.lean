@@ -59,12 +59,12 @@ subtree of a claim. This is the same decision at every line. -/
 theorem structural_eq : structural = (inferInstance : DecidableEq Claim) :=
   Subsingleton.elim _ _
 
-def verify (env : Engine.RelationEnv) (lang : LanguageDef)
+def verify (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (lines : Lines) (q : Claim) : Bool :=
   letI : DecidableEq Claim := structural
   certifies (rules env (dataOf lang)) lines q
 
-theorem verify_eq (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem verify_eq (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (lines : Lines) (q : Claim) :
     verify env lang lines q = certifies (rules env (dataOf lang)) lines q := by
   unfold verify

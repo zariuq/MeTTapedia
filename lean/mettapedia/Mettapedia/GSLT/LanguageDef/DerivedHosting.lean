@@ -12,7 +12,7 @@ public meta import Mettapedia.OSLF.MeTTaIL.BinderApplications
 
 This module advances the O2/O5 input leg: LF and HOL are authored as
 `languageDef!` values, the existing ungraded OSLF machinery is run on them, and
-a generic extraction function maps any `LanguageDef` into the small LF signature
+a generic extraction function maps any `LanguageDef.Source` into the small LF signature
 shape used by the pure kernel reference.
 
 It does not discharge O2's graded/bridge obligation, and it does not discharge
@@ -37,13 +37,13 @@ open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-! ## LF as a `languageDef!` input -/
 
-/-- LF (lambda-Pi) term syntax as a `LanguageDef`.
+/-- LF (lambda-Pi) term syntax as a `LanguageDef.Source`.
 
 The constructor set mirrors `LF.Term`: `srt`, `con`, `var`, `pi`, `lam`, and
 `app`.  The equations/rewrites record the alpha/beta syntax at the languageDef
 level; the checked LF type/proof kernel remains the separate `LFTyping` layer.
 -/
-def lfLanguageDef : LanguageDef :=
+def lfLanguageDef : LanguageDef.Source :=
   languageDef! {
     name : "LF"
     types {
@@ -108,7 +108,7 @@ equations below are classical propositional identities, not HOL Light's
 equality-based definitions. This value is an OSLF pressure test and pure-mode
 shadow input, not the faithful HOL-Light hosting target.
 -/
-def holLanguageDef : LanguageDef :=
+def holLanguageDef : LanguageDef.Source :=
   languageDef! {
     name : "HOL"
     types {
@@ -385,12 +385,12 @@ def rewriteListIndexLits : List RewriteRule → List Nat
   | [] => []
   | rw :: rest => rewriteIndexLits rw ++ rewriteListIndexLits rest
 
-def languageNameLits (lang : LanguageDef) : List String :=
+def languageNameLits (lang : LanguageDef.Source) : List String :=
   (grammarRuleListNameLits lang.terms ++
     equationListNameLits lang.equations ++
     rewriteListNameLits lang.rewrites).eraseDups
 
-def languageIndexLits (lang : LanguageDef) : List Nat :=
+def languageIndexLits (lang : LanguageDef.Source) : List Nat :=
   (equationListIndexLits lang.equations ++
     rewriteListIndexLits lang.rewrites).eraseDups
 
@@ -400,7 +400,7 @@ def nameLiteralDecl (s : String) : Decl :=
 def indexLiteralDecl (n : Nat) : Decl :=
   .const ("nat:" ++ toString n) (lfCon "__ldIndex")
 
-def languageLiteralDecls (lang : LanguageDef) : Sig :=
+def languageLiteralDecls (lang : LanguageDef.Source) : Sig :=
   (languageNameLits lang).map nameLiteralDecl ++
     (languageIndexLits lang).map indexLiteralDecl
 
@@ -453,8 +453,8 @@ def extractionScaffold : Sig :=
   , .const "__ldHashSet" (.pi lfType lfType)
   ]
 
-/-- Total generic extraction from one `LanguageDef` value to a pure LF signature. -/
-def languageDefToLFSig (lang : LanguageDef) : Sig :=
+/-- Total generic extraction from one `LanguageDef.Source` value to a pure LF signature. -/
+def languageDefToLFSig (lang : LanguageDef.Source) : Sig :=
   extractionScaffold ++
     lang.types.map typeDeclToLFDecl ++
     lang.terms.map grammarRuleToLFDecl ++
@@ -476,7 +476,7 @@ def kernelExtractionScaffold : Sig :=
 
 /-! ## Generic reachability hosting
 
-This is the generic table-to-signature layer for authored `LanguageDef`
+This is the generic table-to-signature layer for authored `LanguageDef.Source`
 rewrites.  It generates LF constants for a reachability judgment over the
 language-def pattern objects plus one proof constructor per rewrite rule.  The
 kernel still checks ordinary LF proof terms; this layer only lowers rule data to
@@ -583,14 +583,14 @@ def rewriteToReachabilityDecl (langName : String) (rw : RewriteRule) : Decl :=
 
 /-- Generic reachability signature generated from the same authored rewrite
 table that drives `langOSLF`/`langDiamond`. -/
-def languageDefToReachabilityLFSig (lang : LanguageDef) : Sig :=
+def languageDefToReachabilityLFSig (lang : LanguageDef.Source) : Sig :=
   languageDefToLFSig lang ++
     reachabilityScaffold lang.name ++
     lang.rewrites.map (rewriteToReachabilityDecl lang.name)
 
 /-- Kernel-admissible extraction for hosted reachability proof terms.
 
-The full `LanguageDef` extraction includes higher-kinded metadata such as
+The full `LanguageDef.Source` extraction includes higher-kinded metadata such as
 collection type constructors.  The current small LF kernel admits the
 pattern-level reachability slice instead: pattern/name/index constructors,
 language and rule literals, rewrite metadata, and generated reachability proof
@@ -598,7 +598,7 @@ constructors.  This is the generic table-to-kernel-signature path used by
 derived proof-term fixtures; it is not a checker and it carries no execution
 trace data.
 -/
-def languageDefToKernelReachabilityLFSig (lang : LanguageDef) : Sig :=
+def languageDefToKernelReachabilityLFSig (lang : LanguageDef.Source) : Sig :=
   kernelExtractionScaffold ++
     lang.types.map typeDeclToLFDecl ++
     languageLiteralDecls lang ++

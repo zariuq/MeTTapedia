@@ -104,7 +104,7 @@ theorem matchesParameterRepresentation?_same (parameter : TermParam) {left right
   rw [← matchesParameterRepresentation?_canon, same, matchesParameterRepresentation?_canon]
 
 /-- **The replacement check sees only permutation-invariant shape.** -/
-theorem replacementRepresentations?_same {language : LanguageDef} {context context' : OneHoleContext}
+theorem replacementRepresentations?_same {language : LanguageDef.Source} {context context' : OneHoleContext}
     (same : ContextSame context context') :
     ∀ (frames : List TypingFrame) {target target' : Pattern}, Same target target' →
       replacementRepresentations? language context frames target =
@@ -175,7 +175,7 @@ theorem matchesParameterRepresentation_canon {parameter : TermParam} {pattern : 
     rw [canon]; cases parameter <;> cases binders <;> simp_all [MatchesParameterRepresentation]
   | _ => rw [canon]; cases parameter <;> simp_all [MatchesParameterRepresentation]
 
-theorem argumentsHaveTypes_canon {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} :
+theorem argumentsHaveTypes_canon {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ {arguments : List Pattern} {parameters : List TermParam},
       ArgumentsHaveTypes language free bound arguments parameters →
       ArgumentsHaveTypes language free bound (arguments.map canon) parameters
@@ -236,7 +236,7 @@ theorem arrange_select {kind : CollType} (notSet : kind ≠ .hashSet) {elements 
 /-! ## Licensed sites -/
 
 /-- The arranged canonical elements of a typed collection keep the element type. -/
-theorem arrange_canon_typed {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem arrange_canon_typed {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {kind : CollType} {elements : List Pattern} {elementType : TypeExpr}
     (typed : ElementsHaveType language free bound elements elementType) :
     ElementsHaveType language free bound (arrange kind (elements.map canon)) elementType := by
@@ -256,7 +256,7 @@ theorem arrange_canon_objects {kind : CollType} {elements : List Pattern}
 /-- **Every licensed site whose context crosses no set has a licensed counterpart at the
 canonical form**, with the same typing frames and focus typing, the canonical focus, and a
 context equal up to permutation. -/
-theorem licensed_canon {language : LanguageDef} {free : FreeTypeContext} {permissions : OperationalPermissions}
+theorem licensed_canon {language : LanguageDef.Source} {free : FreeTypeContext} {permissions : OperationalPermissions}
     {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)
     (noSet : site.context.setFree = true) :
@@ -339,7 +339,7 @@ theorem licensed_canon {language : LanguageDef} {free : FreeTypeContext} {permis
 def NoSetDescent (permissions : OperationalPermissions) : Prop := CollType.hashSet ∉ permissions.collectionKinds
 
 /-- Without reduction contexts inside sets, every licensed site's context crosses no set. -/
-theorem contextSetFree_of_noSetDescent {language : LanguageDef} {free : FreeTypeContext}
+theorem contextSetFree_of_noSetDescent {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} (noDescent : NoSetDescent permissions)
     {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) : site.context.setFree = true := by

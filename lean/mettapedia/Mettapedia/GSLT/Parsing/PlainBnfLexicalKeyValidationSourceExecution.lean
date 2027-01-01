@@ -111,13 +111,13 @@ def lookupRules : Key → List RewriteRule
 def diagnosticRules (field : Key) : List RewriteRule :=
   ((diagnosticRows field).mapM lowerRule?).get (by cases field <;> rfl)
 
-def lookupLanguage : Key → LanguageDef
+def lookupLanguage : Key → LanguageDef.Source
   | .reference => PlainBnfReferenceCollectionSourceExecution.lookupLanguage
   | field =>
       { name := "PlainBnfAuthoredLexicalKeyLookup", types := [], terms := [], equations := [],
         rewrites := lookupRules field }
 
-def diagnosticLanguage (field : Key) : LanguageDef :=
+def diagnosticLanguage (field : Key) : LanguageDef.Source :=
   { name := "PlainBnfAuthoredLexicalKeyDiagnostic", types := [], terms := [], equations := [],
     rewrites := diagnosticRules field }
 

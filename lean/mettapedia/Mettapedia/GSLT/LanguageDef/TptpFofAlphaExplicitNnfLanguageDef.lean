@@ -70,7 +70,7 @@ def alphaTerms : List GrammarRule := [
     [("binder", "TptpFofAlpha:BinderId"), ("body", "TptpFofAlpha:Formula")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofAlphaExplicitNnf"
   types := TptpFofNnfLanguageDef.language.types ++
     [("TptpFofAlpha:BinderId" : TypeDecl),

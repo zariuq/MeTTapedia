@@ -140,10 +140,10 @@ def compile (r : RewriteRule) : Code :=
 
 /-- The relation service itself. Selecting it must not build the
 template vector of the presentation as a side effect. -/
-def provider (env : Engine.RelationEnv) (l : LanguageDef) : Provider := fun label args =>
+def provider (env : Engine.RelationEnv) (l : LanguageDef.Source) : Provider := fun label args =>
   Engine.builtinRelationTuples l label args ++ env.tuples label args
 
-def translate (env : Engine.RelationEnv) (l : LanguageDef) : Image l.rewrites.length where
+def translate (env : Engine.RelationEnv) (l : LanguageDef.Source) : Image l.rewrites.length where
   rules := Vector.ofFn fun i => compile (width l) (l.rewrites.get i)
   query := table (width l) (provider env l)
 
@@ -216,7 +216,7 @@ def install (env : Engine.RelationEnv) (c : CoreLanguageDef) : Image c.rewrites.
   rules := Vector.ofFn fun i => encode c.namespaceWidth (c.rewrites.get i)
   query := table c.namespaceWidth (provider env c.language)
 
-theorem encoded (k : Nat) {l : LanguageDef} (r : RewriteRule)
+theorem encoded (k : Nat) {l : LanguageDef.Source} (r : RewriteRule)
     (ok : coreRule l r) (safe : ∀ p ∈ r.premises, avoids k p) :
     encode k (OrderedQueries.Clause.ofRule k r) = compile k r := by
   cases found : r.bindings with
@@ -249,7 +249,7 @@ private theorem observed {α : Type} (observe : {n : Nat} → Image n → α) {m
   rfl
 
 theorem installed {α : Type} (observe : {n : Nat} → Image n → α)
-    (env : Engine.RelationEnv) (l : LanguageDef) (ok : isResolved l) :
+    (env : Engine.RelationEnv) (l : LanguageDef.Source) (ok : isResolved l) :
     observe (install env (CoreLanguageDef.ofResolved l ok)) = observe (translate env l) := by
   apply observed
   · apply List.ext_getElem
@@ -312,7 +312,7 @@ theorem noGuard_ports (sites : Frame) (ps : List Premise) :
   | nil => rfl
   | cons p ps ih => simp only [List.map_cons, ports, List.all_cons, noGuard_port, ih, Bool.and_self]
 
-theorem compiled_without_guards (env : Engine.RelationEnv) (l : LanguageDef)
+theorem compiled_without_guards (env : Engine.RelationEnv) (l : LanguageDef.Source)
     (i : Fin l.rewrites.length) :
     ((translate env l).rules.get i).tests.all noGuard = true := by
   simp [translate, Vector.get, compile, rule, noGuard_ports]

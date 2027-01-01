@@ -66,7 +66,7 @@ theorem ccsRec_aligned : ReferenceProfile ccsRec := by
 /-! ## With the declarations of its core rows -/
 
 /-- **The core of CCS with recursion**: its rows, each with the binding declaration its binder names give. -/
-def ccsRecCore : LanguageDef := module_language_view% (ccsRec.toCore.toOption.map (·.language))
+def ccsRecCore : LanguageDef.Source := module_language_view% (ccsRec.toCore.toOption.map (·.language))
 
 theorem ccsRecCore_reduced : ccsRec.toCore.toOption.map (·.language) = some ccsRecCore := by decide_cbv
 
@@ -79,7 +79,7 @@ theorem ccsRecCore_canonical : ∀ e ∈ ccsRecCore.equations, e.bindings.isSome
 /-- **The canonical presentation of CCS with recursion, its equations carrying the declarations of its core rows**,
 the one the compiler reads (`EquationRules.compile`): each equation carries the canonical declaration of its core row
 (`CoreReduction.withCoreDeclarations`), and the binders no display names. -/
-def ccsRecDeclaredCanonical : LanguageDef :=
+def ccsRecDeclaredCanonical : LanguageDef.Source :=
   module_language_view% (some (withCoreDeclarations ccsRec ccsRecCore).eraseBinderMetadata)
 
 theorem ccsRec_coreDeclarations_canonical :

@@ -19,10 +19,10 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax ReferenceStep
 open Uniform.WellFormedCheck (ruleScope ruleSorts)
 
-def written (l : LanguageDef) (r : RewriteRule) (ty : TypeExpr) : RewriteRule :=
+def written (l : LanguageDef.Source) (r : RewriteRule) (ty : TypeExpr) : RewriteRule :=
   {r with bindings := some (CaptureBindingSpec.captureBindingSpec r (ruleScope l r ty))}
 
-def select (l : LanguageDef) (r : RewriteRule) : RewriteRule :=
+def select (l : LanguageDef.Source) (r : RewriteRule) : RewriteRule :=
   match r.bindings with
   | some _ => r
   | none =>
@@ -32,9 +32,9 @@ def select (l : LanguageDef) (r : RewriteRule) : RewriteRule :=
       let q := written l r ty
       if leftByCapture r && leftByCapture q && readsByCapture q then q else r
 
-def language (l : LanguageDef) : LanguageDef := {l with «rewrites» := l.rewrites.map (select l)}
+def language (l : LanguageDef.Source) : LanguageDef.Source := {l with «rewrites» := l.rewrites.map (select l)}
 
-private theorem row_cases (l : LanguageDef) (r : RewriteRule) :
+private theorem row_cases (l : LanguageDef.Source) (r : RewriteRule) :
     select l r = r ∨ ∃ ty, r.bindings = none ∧ select l r = written l r ty ∧
       leftByCapture r = true ∧ leftByCapture (written l r ty) = true ∧ readsByCapture (written l r ty) = true := by
   cases b : r.bindings with
@@ -50,7 +50,7 @@ private theorem row_cases (l : LanguageDef) (r : RewriteRule) :
         exact Or.inr ⟨ty,trivial,rfl,a,c,d⟩
       · exact Or.inl rfl
 
-theorem row_exact (l : LanguageDef) (r : RewriteRule) :
+theorem row_exact (l : LanguageDef.Source) (r : RewriteRule) :
     (select l r).name = r.name ∧ (select l r).premises = r.premises ∧ (select l r).left = r.left ∧
     (select l r).right = r.right ∧ (∀ s,matchRule (select l r) s = matchRule r s) ∧
     (∀ b,ruleReduct? (select l r) b = ruleReduct? r b) := by
@@ -63,7 +63,7 @@ theorem row_exact (l : LanguageDef) (r : RewriteRule) :
 
 section Witnesses
 
-variable (l : LanguageDef) (env : Engine.RelationEnv)
+variable (l : LanguageDef.Source) (env : Engine.RelationEnv)
 
 mutual
 
@@ -138,7 +138,7 @@ theorem witness_exact (s t : Pattern) (w : Witness) :
 end Witnesses
 
 /-- The premise-free case also follows without a restriction on the relation environment. -/
-theorem witness_iff (l : LanguageDef) (_quiet : ∀ r ∈ l.rewrites, r.premises = []) (env : Engine.RelationEnv)
+theorem witness_iff (l : LanguageDef.Source) (_quiet : ∀ r ∈ l.rewrites, r.premises = []) (env : Engine.RelationEnv)
     (s t : Pattern) (w : Witness) :
     Fixed.StepValid env (language l) s w t ↔ Fixed.StepValid env l s w t :=
   witness_exact l env s t w

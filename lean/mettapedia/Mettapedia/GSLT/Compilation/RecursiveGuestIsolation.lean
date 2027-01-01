@@ -77,7 +77,7 @@ private abbrev Runner := Pattern → List (Witness × Pattern)
 
 /-- A sequence of premises has the same ordered evidence against either recursive
 runner. Its substitution constructs a guest result even after several nested calls. -/
-private theorem premises {a : Alphabet} {first second : Runner} (env : RelationEnv) (guest combined : LanguageDef)
+private theorem premises {a : Alphabet} {first second : Runner} (env : RelationEnv) (guest combined : LanguageDef.Source)
     (agree : ∀ s, Ground a s → second s = first s)
     (stays : ∀ s, Ground a s → ∀ e ∈ first s, Ground a e.2)
     (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) :
@@ -189,12 +189,12 @@ private theorem captureDepth_zero_of_closed {a : Alphabet} {r : RewriteRule} (va
     exact fun name depth found =>
       captureDepth_of_binderFree name 0 _ (binderFree_of_isMatchCorrectAux _ pat) depth found)) found
 
-private def outcomes (env : RelationEnv) (lang : LanguageDef) (run : Runner) (i : Nat) (r : RewriteRule) (s : Pattern) :=
+private def outcomes (env : RelationEnv) (lang : LanguageDef.Source) (run : Runner) (i : Nat) (r : RewriteRule) (s : Pattern) :=
   (matchRule r s).flatMap fun b =>
     (premisesAtUsing env lang run (captureSites r) b r.premises).filterMap fun e =>
       (ruleReduct? r e.2).map (fun t => (Witness.rule i b e.1,t))
 
-private theorem closed_row {a : Alphabet} {first second : Runner} (env : RelationEnv) (guest combined : LanguageDef)
+private theorem closed_row {a : Alphabet} {first second : Runner} (env : RelationEnv) (guest combined : LanguageDef.Source)
     (agree : ∀ s, Ground a s → second s = first s) (stays : ∀ s, Ground a s → ∀ e ∈ first s, Ground a e.2)
     (i : Nat) (r : RewriteRule) (valid : ruleClosed a r = true) (s : Pattern) (ground : Ground a s) :
     outcomes env combined second i r s = outcomes env guest first i r s ∧
@@ -229,11 +229,11 @@ private theorem closed_row {a : Alphabet} {first second : Runner} (env : Relatio
 
 /-- Read off the actual prefix, then inspect every remaining rule for interference
 at a guest root. The test compares whole rows, including their premises. -/
-def check (a : Alphabet) (guest combined : LanguageDef) : Bool :=
+def check (a : Alphabet) (guest combined : LanguageDef.Source) : Bool :=
   decide (guest.rewrites <+: combined.rewrites) && guest.rewrites.all (ruleClosed a) &&
     (combined.rewrites.drop guest.rewrites.length).all (disjointHead a)
 
-theorem steps {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
+theorem steps {a : Alphabet} {guest combined : LanguageDef.Source} (ok : check a guest combined = true)
     (env : RelationEnv) (fuel : Nat) : ∀ s, Ground a s →
       stepsAt env combined fuel s = stepsAt env guest fuel s ∧
         ∀ e ∈ stepsAt env guest fuel s, Ground a e.2 := by
@@ -245,8 +245,8 @@ theorem steps {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest 
   | zero => intro s _; exact ⟨rfl,by simp [stepsAt]⟩
   | succ fuel ih =>
     intro s grounded
-    let block (lang : LanguageDef) (i : Nat) := (lang.rewrites[i]?).elim [] (fun r => outcomes env lang (stepsAt env lang fuel) i r s)
-    have read (lang : LanguageDef) : stepsAt env lang (fuel+1) s = (List.range lang.rewrites.length).flatMap (block lang) := by
+    let block (lang : LanguageDef.Source) (i : Nat) := (lang.rewrites[i]?).elim [] (fun r => outcomes env lang (stepsAt env lang fuel) i r s)
+    have read (lang : LanguageDef.Source) : stepsAt env lang (fuel+1) s = (List.range lang.rewrites.length).flatMap (block lang) := by
       rw [stepsAt]
       apply List.flatMap_congr
       intro i _
@@ -282,7 +282,7 @@ theorem steps {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest 
 
 /-- No target witness from a guest object can contain a control rule, even at
 an inner recursive premise. Its exact source witness and ground result persist. -/
-theorem witnesses {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
+theorem witnesses {a : Alphabet} {guest combined : LanguageDef.Source} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) {w : Witness} :
     Fixed.StepValid env combined s w t ↔ Fixed.StepValid env guest s w t := by
   constructor <;> intro valid
@@ -293,22 +293,22 @@ theorem witnesses {a : Alphabet} {guest combined : LanguageDef} (ok : check a gu
     rw [← (steps ok env _ s ground).1] at mem
     exact stepValid_of_mem_stepsAt env combined mem
 
-theorem guest_only {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
+theorem guest_only {a : Alphabet} {guest combined : LanguageDef.Source} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) {w : Witness} (v : Fixed.StepValid env combined s w t) :
     insideRows guest.rewrites.length w = true := by
   obtain ⟨suffix,ht⟩ := of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp ok).1).1
   exact ((guest_witness_iff ht.symm w).mp ((witnesses ok env ground).mp v)).2
 
-theorem move {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
+theorem move {a : Alphabet} {guest combined : LanguageDef.Source} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) :
     Fixed.Step env combined s t ↔ Fixed.Step env guest s t := exists_congr fun _ => witnesses ok env ground
 
-theorem preserves {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
+theorem preserves {a : Alphabet} {guest combined : LanguageDef.Source} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) (h : Fixed.Step env guest s t) : Ground a t := by
   obtain ⟨w,h⟩ := h
   exact (steps ok env w.depth s ground).2 (w,t) (mem_stepsAt_of_stepValid env guest h le_rfl)
 
-theorem paths {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
+theorem paths {a : Alphabet} {guest combined : LanguageDef.Source} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) :
     Relation.ReflTransGen (Fixed.Step env combined) s t ↔ Relation.ReflTransGen (Fixed.Step env guest) s t := by
   constructor <;> intro path

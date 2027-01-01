@@ -381,7 +381,7 @@ end Check
 /-! ## The run rule by rule -/
 
 /-- **A passing staged check saturates the run rule by rule**, at every term, when the settled calls are finite. -/
-theorem perRule_saturates_of_stagesCheck (relEnv : RelationEnv) (language : LanguageDef) (clauses : List Clause)
+theorem perRule_saturates_of_stagesCheck (relEnv : RelationEnv) (language : LanguageDef.Source) (clauses : List Clause)
     {fact : ℕ → Option ℤ} {stages : List Stage} {within settled : List ℕ}
     (settledFinite : ∀ relation ∈ settled, ∀ v : Expr, CallFinite (DemandRules.premiseRelations relEnv language)
       (Compiler.perRuleProgram language clauses) (relation, v))
@@ -394,7 +394,7 @@ theorem perRule_saturates_of_stagesCheck (relEnv : RelationEnv) (language : Lang
 
 /-- **A staged check that passes with the library of unification settled saturates the run rule by rule**, at every
 term. -/
-theorem perRule_saturates_of_libraryStagesCheck (relEnv : RelationEnv) {language : LanguageDef}
+theorem perRule_saturates_of_libraryStagesCheck (relEnv : RelationEnv) {language : LanguageDef.Source}
     {supply : List String} {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program)
     {fact : ℕ → Option ℤ} {stages : List Stage} {within : List ℕ}
     (checked : stagesCheck fact stages within librarySettled (Compiler.perRuleProgram language program) []

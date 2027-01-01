@@ -16,7 +16,7 @@ store of the declared sort, including stores absent from the sample inputs.
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStoreDomain
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern GrammarRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern GrammarRule)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open LanguageDef.WellSorted
 open AuthoredDispatchMachine (Derived)
@@ -24,14 +24,14 @@ open DerivedEvaluator (Output)
 open DispatchRunRefinement (Budget guest)
 open DispatchSourceResolution (Result Resolves MustResolve)
 
-def constructors (language : LanguageDef) (sort : String) : List GrammarRule :=
+def constructors (language : LanguageDef.Source) (sort : String) : List GrammarRule :=
   language.terms.filter (fun row => row.category == sort)
 
-def worlds (language : LanguageDef) (sort : String) : Option (List Pattern) :=
+def worlds (language : LanguageDef.Source) (sort : String) : Option (List Pattern) :=
   let rows := constructors language sort
   if rows.all (fun row => row.params.isEmpty) then some (rows.map (fun row => .apply row.label [])) else none
 
-theorem worlds_defined_iff (language : LanguageDef) (sort : String) :
+theorem worlds_defined_iff (language : LanguageDef.Source) (sort : String) :
     (worlds language sort).isSome = true ↔ ∀ row ∈ language.terms, row.category = sort → row.params = [] := by
   have admitted : (constructors language sort).all (fun row => row.params.isEmpty) = true ↔
       ∀ row ∈ language.terms, row.category = sort → row.params = [] := by
@@ -42,7 +42,7 @@ theorem worlds_defined_iff (language : LanguageDef) (sort : String) :
 private theorem no_bare (row : GrammarRule) (arity : row.params = []) : row.bareParams = [] := by
   cases h : row.collectionRepresentation <;> simp [GrammarRule.bareParams,h,arity]
 
-theorem worlds_exact (language : LanguageDef) (sort : String) {xs : List Pattern} (ok : worlds language sort = some xs)
+theorem worlds_exact (language : LanguageDef.Source) (sort : String) {xs : List Pattern} (ok : worlds language sort = some xs)
     (w : Pattern) : w ∈ xs ↔ OpenPatternWellSorted language FreeTypeContext.empty [] (.base sort) w := by
   simp only [worlds] at ok
   split at ok

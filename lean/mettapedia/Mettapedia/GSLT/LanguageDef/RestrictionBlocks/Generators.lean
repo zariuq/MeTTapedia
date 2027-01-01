@@ -25,7 +25,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn)
 open Prenex
 
-variable {language : LanguageDef} {block : Block} [laws : BlockSignature language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockSignature language block]
 
 /-- The body of a restriction is a process under one more name. -/
 theorem restriction_body {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String} {body : Pattern}

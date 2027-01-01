@@ -38,7 +38,7 @@ def accepts (test : Test) (r : RewriteRule) : Bool :=
     (r.bindings.isNone || covers r (r.premises.foldl after (initial r))) &&
     check test (Inputs.schematic.start r) (initial r) r.premises
 
-variable {test : Test} {r : RewriteRule} {l : LanguageDef} {env : RelationEnv}
+variable {test : Test} {r : RewriteRule} {l : LanguageDef.Source} {env : RelationEnv}
   {i j : Inputs} {s : Pattern} {keys : List Slot} {seed final : Bindings}
   {sites : Pattern} {f : Frame} {ws : List Witness}
 

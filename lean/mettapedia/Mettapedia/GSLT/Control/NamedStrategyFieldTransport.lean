@@ -13,7 +13,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- Both signatures identify one constructor at the head. The translation
 supplies a bijection of its fields preserving each full parameter, including
 its name, type and binder information. -/
-def FieldLayout (src dst : LanguageDef) (head : String) : Prop :=
+def FieldLayout (src dst : LanguageDef.Source) (head : String) : Prop :=
   ∃ ps qs, parameters src head = .ok ps ∧ parameters dst head = .ok qs ∧
     ∃ e : Fin ps.length ≃ Fin qs.length, ∀ i, qs.get (e i) = ps.get i
 
@@ -24,19 +24,19 @@ def moveSlot (head : String) (ps qs : List TermParam) (i : Nat) : Option Nat := 
   guard (old.val == i && decide (qs.get next = p))
   return next.val
 
-def moveOrder (src dst : LanguageDef) (o : Order) : Option Order := do
+def moveOrder (src dst : LanguageDef.Source) (o : Order) : Option Order := do
   let ps ← (parameters src o.head).toOption
   let qs ← (parameters dst o.head).toOption
   return ⟨o.head, ← o.positions.mapM (moveSlot o.head ps qs)⟩
 
-def sameValueArity (src dst : LanguageDef) (head : String) : Bool :=
+def sameValueArity (src dst : LanguageDef.Source) (head : String) : Bool :=
   match parameters src head, parameters dst head with
   | .ok ps, .ok qs => ps.length == qs.length
   | _, _ => false
 
 /-- Rebind a resolved demand table without numeric-position guesses. The
 destination's own validation and placement checks apply when it is compiled. -/
-def rebind (src dst : LanguageDef) (s : Spec) : Option Spec := do
+def rebind (src dst : LanguageDef.Source) (s : Spec) : Option Spec := do
   guard (s.values.all (sameValueArity src dst))
   let orders ← s.orders.mapM (moveOrder src dst)
   return ⟨s.values,orders⟩
@@ -65,7 +65,7 @@ private theorem transfer_fields {head : String} {ps qs : List TermParam} (e : Fi
     simp [List.mapM_cons,(field_reindex e fields i).mp step,slot_moved e fields step,
       read,moved,bind,pure,Except.bind,Except.pure]
 
-private theorem transfer_seq {src dst : LanguageDef} {row : String × List String} {o : Order}
+private theorem transfer_seq {src dst : LanguageDef.Source} {row : String × List String} {o : Order}
     (layout : FieldLayout src dst row.1) (checked : namedOrder src row = .ok o) :
     ∃ next, namedOrder dst row = .ok next ∧ moveOrder src dst o = some next := by
   obtain ⟨ps,qs,left,right,e,fields⟩ := layout
@@ -79,7 +79,7 @@ private theorem transfer_seq {src dst : LanguageDef} {row : String × List Strin
   · simp [namedOrder,right,distinct,target,bind,Except.bind,pure,Except.pure]
   · simp only [moveOrder,headEq,positions,left,right,Except.toOption,bind,Option.bind,rebuilt,pure]
 
-private theorem value_transport {src dst : LanguageDef} {v : String × Nat} {h : String} (ok : ValueHead src v h)
+private theorem value_transport {src dst : LanguageDef.Source} {v : String × Nat} {h : String} (ok : ValueHead src v h)
     (layout : FieldLayout src dst v.1) : ValueHead dst v h := by
   obtain ⟨g,old,size,nameEq⟩ := ok
   obtain ⟨ps,qs,left,right,e,_⟩ := layout
@@ -88,7 +88,7 @@ private theorem value_transport {src dst : LanguageDef} {v : String × Nat} {h :
   have len : ps.length = target.params.length := by simpa using Fintype.card_congr e
   exact ⟨target,found,len ▸ original ▸ size,nameEq⟩
 
-private theorem same_arities {src dst : LanguageDef} {heads : List (String × Nat)} {names : List String}
+private theorem same_arities {src dst : LanguageDef.Source} {heads : List (String × Nat)} {names : List String}
     (read : List.Forall₂ (ValueHead src) heads names)
     (layouts : ∀ h ∈ heads, FieldLayout src dst h.1) : names.all (sameValueArity src dst) = true := by
   induction read with
@@ -103,7 +103,7 @@ private theorem same_arities {src dst : LanguageDef} {heads : List (String × Na
 /-- All named demand rows are transported together. The effective algorithm
 reads its target slots from parameter names. The permutation is needed only
 in the proof. Value-head arities and the order of every row are retained. -/
-theorem rebind_named {src dst : LanguageDef} {b : Block} {s : Spec}
+theorem rebind_named {src dst : LanguageDef.Source} {b : Block} {s : Spec}
     (meaning : SeqSpec src b s)
     (values : ∀ v ∈ b.values, FieldLayout src dst v.1)
     (fields : ∀ row ∈ b.sequences, FieldLayout src dst row.1) :
@@ -132,14 +132,14 @@ theorem rebind_named {src dst : LanguageDef} {b : Block} {s : Spec}
   obtain ⟨os,checked,well⟩ := rows
   exact ⟨⟨s.values,os⟩,by simp [rebind,same_arities vs values,checked,guard],newValues,well⟩
 
-theorem FieldLayout.trans {a b c : LanguageDef} {h : String} (first : FieldLayout a b h)
+theorem FieldLayout.trans {a b c : LanguageDef.Source} {h : String} (first : FieldLayout a b h)
     (second : FieldLayout b c h) : FieldLayout a c h := by
   obtain ⟨ps,qs,left,middle,e,one⟩ := first
   obtain ⟨qs',rs,middle',right,k,two⟩ := second
   obtain rfl : qs' = qs := Except.ok.inj (middle'.symm.trans middle)
   exact ⟨ps,rs,left,right,e.trans k,fun i => (two (e i)).trans (one i)⟩
 
-private theorem fixed_layout {l : LanguageDef} {h : String} {g : GrammarRule}
+private theorem fixed_layout {l : LanguageDef.Source} {h : String} {g : GrammarRule}
     (found : l.terms.filter (fun row => row.label == h) = [g]) : FieldLayout l l h := by
   have ps := (parameters_iff ..).mpr ⟨g,found,rfl⟩
   exact ⟨_,_,ps,ps,Equiv.refl _,fun _ => rfl⟩
@@ -153,12 +153,12 @@ private theorem associated {α β : Type} {rel : α → β → Prop} {as : List 
     · exact ⟨_,h⟩
     · exact ih rest
 
-private theorem unique_spec {l : LanguageDef} {b : Block} {s t : Spec}
+private theorem unique_spec {l : LanguageDef.Source} {b : Block} {s t : Spec}
     (a : SeqSpec l b s) (z : SeqSpec l b t) : s = t :=
   let check := resolve_iff_means b.theoryName l (.named b)
   Except.ok.inj (((check s).mpr ⟨rfl,a⟩).symm.trans ((check t).mpr ⟨rfl,z⟩))
 
-theorem rebind_id {l : LanguageDef} {b : Block} {s : Spec} (source : SeqSpec l b s) :
+theorem rebind_id {l : LanguageDef.Source} {b : Block} {s : Spec} (source : SeqSpec l b s) :
     rebind l l s = some s := by
   have values v (mem : v ∈ b.values) : FieldLayout l l v.1 := by
     obtain ⟨_,g,found,_,_⟩ := associated source.1 mem
@@ -171,7 +171,7 @@ theorem rebind_id {l : LanguageDef} {b : Block} {s : Spec} (source : SeqSpec l b
 
 /-- Transport through two signatures gives the same concrete demand table
 as going directly, for every named strategy in the common layout class. -/
-theorem rebind_comp {a b c : LanguageDef} {block : Block} {s : Spec} (source : SeqSpec a block s)
+theorem rebind_comp {a b c : LanguageDef.Source} {block : Block} {s : Spec} (source : SeqSpec a block s)
     (values : ∀ v ∈ block.values, FieldLayout a b v.1 ∧ FieldLayout b c v.1)
     (fields : ∀ r ∈ block.sequences, FieldLayout a b r.1 ∧ FieldLayout b c r.1) :
     (rebind a b s).bind (rebind b c) = rebind a c s := by

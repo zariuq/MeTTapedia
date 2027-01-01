@@ -94,7 +94,7 @@ theorem satisfies_transfer {X : Type} {first second : ReductionSpan.{0, 0} X} (g
 
 /-! ## The compiled root plan and the reference steps -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {type : TypeExpr}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {type : TypeExpr}
 
 theorem isState_of_sorted {pattern : Pattern} (sorted : Sorted language type pattern) : IsState pattern :=
   ⟨sorted.2.2.2, sorted.2.2.1⟩

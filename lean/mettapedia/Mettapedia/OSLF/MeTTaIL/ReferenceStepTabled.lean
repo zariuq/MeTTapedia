@@ -47,7 +47,7 @@ def Witness.ruleIndex : Witness → Option ℕ
 /-- What a table keeps one entry for: the presentation, the rule and the contractum. -/
 def Entry.key (entry : Entry) : Pattern × Option ℕ × Pattern := (entry.1, entry.2.1.ruleIndex, entry.2.2)
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (present : Pattern → List Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (present : Pattern → List Pattern)
 
 /-! ## One round -/
 

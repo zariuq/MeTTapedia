@@ -31,7 +31,7 @@ open DeclarationFamilies (Formed ready)
 open TypedFirings (Typing Fires compile visits origin)
 open OpenTypingSearch (Test)
 
-variable (base : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+variable (base : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
   (env : RelationEnv) {T : Typing} (inspect : ∀ Δ p u, Test (T Δ p u))
   (Γ : List TypeExpr) (a b : TypeExpr) (s : Pattern)
 

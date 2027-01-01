@@ -112,14 +112,14 @@ def tickSort : TypeExpr := .base "Tick"
 def runSort : TypeExpr := .base "Run"
 
 /-- The refusal of an elaboration by the sorts of a rule, if it is one. -/
-def ruleRefusal : Except Error LanguageDef → Option (String × SortInferenceError)
+def ruleRefusal : Except Error LanguageDef.Source → Option (String × SortInferenceError)
   | .error (.ruleSort rule reason) => some (rule, reason)
   | _ => none
 
 /-! ## An undeclared rule, now typed -/
 
 /-- `Counting`, elaborated. -/
-def counting : LanguageDef := module_language_view% Counting.language.toOption
+def counting : LanguageDef.Source := module_language_view% Counting.language.toOption
 
 theorem counting_loaded : Counting.language.toOption = some counting := by decide +kernel
 
@@ -165,7 +165,7 @@ theorem flipped_refused :
   decide +kernel
 
 /-- `FlippedSorts` as written. -/
-def flipped : LanguageDef := module_language_view% (writtenLanguage FlippedSorts.library FlippedSorts.module)
+def flipped : LanguageDef.Source := module_language_view% (writtenLanguage FlippedSorts.library FlippedSorts.module)
 
 theorem flipped_loaded : writtenLanguage FlippedSorts.library FlippedSorts.module = some flipped := by
   decide +kernel
@@ -195,7 +195,7 @@ theorem misdeclared_refused :
 /-! ## A variable sorted only through a premise -/
 
 /-- `PremiseSorts`, elaborated. -/
-def premiseSorts : LanguageDef := module_language_view% PremiseSorts.language.toOption
+def premiseSorts : LanguageDef.Source := module_language_view% PremiseSorts.language.toOption
 
 theorem premiseSorts_loaded : PremiseSorts.language.toOption = some premiseSorts := by decide +kernel
 

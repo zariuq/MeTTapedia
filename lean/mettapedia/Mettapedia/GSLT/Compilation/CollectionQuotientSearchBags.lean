@@ -217,7 +217,7 @@ component-multiset invariant for its source equations. -/
 def components (unit : String) (p : Pattern) :=
   bagContents unit [normalForm (some unit) p]
 
-theorem authored_equations_preserve_search {language : LanguageDef} {bag : GrammarRule} {unit : String}
+theorem authored_equations_preserve_search {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory language bag (some unit)) (base : BasePremiseEvaluator)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {s t : Pattern}
     (hs : Admissible language free bound type s) (ht : Admissible language free bound type t)

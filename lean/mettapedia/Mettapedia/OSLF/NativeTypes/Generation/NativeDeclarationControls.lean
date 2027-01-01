@@ -28,7 +28,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.NativeSignature.Controls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def headersChecked (language : LanguageDef) : Bool :=
+def headersChecked (language : LanguageDef.Source) : Bool :=
   match install? language with
   | none => false
   | some installed =>
@@ -39,7 +39,7 @@ def headersChecked (language : LanguageDef) : Bool :=
           (.type (installed.signature.termParameters constructor)
             (installed.signature.termResult constructor))
 
-theorem installed_headers_checked (language : LanguageDef) (installed : Installation language)
+theorem installed_headers_checked (language : LanguageDef.Source) (installed : Installation language)
     (generated : install? language = some installed) : headersChecked language = true := by
   simp only [headersChecked, generated]
   apply List.all_eq_true.mpr
@@ -47,11 +47,11 @@ theorem installed_headers_checked (language : LanguageDef) (installed : Installa
   rw [installed.parameterCertificate_checked, installed.resultCertificate_checked]
   rfl
 
-def renderCarrier {language : LanguageDef} : Carrier language → String
+def renderCarrier {language : LanguageDef.Source} : Carrier language → String
   | .sort position => language.types[position.val].name
   | .function domain codomain => "(" ++ renderCarrier domain ++ " -> " ++ renderCarrier codomain ++ ")"
 
-def render (language : LanguageDef) : String :=
+def render (language : LanguageDef.Source) : String :=
   match install? language with
   | none => "Native declarations refused: an undeclared or unsupported parameter/result carrier."
   | some installed =>
@@ -65,7 +65,7 @@ def render (language : LanguageDef) : String :=
 
 /-- Declaration decoding retains repeated headers. This is not an admission
 claim for the entire language, whose validator separately checks labels. -/
-def duplicateLanguage : LanguageDef where
+def duplicateLanguage : LanguageDef.Source where
   name := "DuplicateConstructorOrigins"
   types := ["Value"]
   terms :=
@@ -74,12 +74,12 @@ def duplicateLanguage : LanguageDef where
   equations := []
   rewrites := []
 
-def origins (language : LanguageDef) : Option (List Nat) :=
+def origins (language : LanguageDef.Source) : Option (List Nat) :=
   (install? language).map fun installed => installed.headers.map (fun header => header.origin.val)
 
 theorem duplicate_origins_retained : origins duplicateLanguage = some [0, 1] := by decide
 
-def undeclaredLanguage : LanguageDef where
+def undeclaredLanguage : LanguageDef.Source where
   name := "UndeclaredParameter"
   types := ["Value"]
   terms := [{ label := "Broken", category := "Value", params := [.simple "x" (.base "Other")], syntaxPattern := [] }]

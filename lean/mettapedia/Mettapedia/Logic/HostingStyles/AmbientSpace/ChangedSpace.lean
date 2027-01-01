@@ -98,7 +98,7 @@ at least its answers to every premise. -/
 theorem ambientEvaluator_mono {small large : Pattern}
     (included : ∀ (subject answer : Pattern), answer ∈ matchResults (contract small) subject →
       answer ∈ matchResults (contract large) subject)
-    (lang : LanguageDef) (bindings : Bindings) (premise : Premise) :
+    (lang : LanguageDef.Source) (bindings : Bindings) (premise : Premise) :
     ∀ result ∈ ambientEvaluator small lang bindings premise,
       result ∈ ambientEvaluator large lang bindings premise := by
   unfold ambientEvaluator

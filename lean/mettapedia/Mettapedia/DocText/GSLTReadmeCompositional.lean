@@ -47,9 +47,11 @@ inductive GSLTClaim where
   | grammarSummary
   | patternSummary
   | premiseSummary
-  | fullLanguageDefSummary
+  | sourceFieldsSummary
+  | checkedCoreSummary
+  | layeredDefinitionSummary
   | pipelineEntryPointsSummary
-  | practicalContractSummary
+  | synthesisInputsSummary
   | mustProvideSorts
   | mustProvideConstructors
   | mustProvideEquations
@@ -74,7 +76,7 @@ def renderGSLTClaim : GSLTClaim → String
         (copulaNP (properNameNP "Graph-Structured Lambda Theories in Mettapedia"))
   | .titlePurpose =>
       mkPresPos (properNameNP "This README")
-        (complV2 (mkV2 (regV "specify")) (properNameNP "the formal GSLT contract that OSLF consumes"))
+        (complV2 (mkV2 (regV "specify")) (properNameNP "the language data that OSLF uses"))
   | .whereSpecLives =>
       mkPresPos (properNameNP "The formal specification")
         (copulaNP (properNameNP "the GSLT module family and OSLF MeTTaIL syntax modules"))
@@ -97,8 +99,8 @@ def renderGSLTClaim : GSLTClaim → String
       mkPresPos (properNameNP "LambdaTheoryWithFibration")
         (copulaNP (properNameNP "the bundled core object consumed by later semantics"))
   | .languageDefFrontEndSummary =>
-      mkPresPos (properNameNP "LanguageDef")
-        (copulaNP (properNameNP "the operational front-end for OSLF synthesis"))
+      mkPresPos (properNameNP "LanguageDef.Source")
+        (copulaNP (properNameNP "the input grammar for OSLF synthesis"))
   | .grammarSummary =>
       mkPresPos (properNameNP "TypeExpr, CollType, GrammarRule, and TermParam" .AgP3Pl)
         (copulaNP (properNameNP "the grammar layer"))
@@ -107,16 +109,22 @@ def renderGSLTClaim : GSLTClaim → String
         (copulaNP (properNameNP "the equation and rewrite pattern language with binders and collections"))
   | .premiseSummary =>
       mkPresPos (properNameNP "Premise")
-        (copulaNP (properNameNP "freshness, congruence, and relationQuery constraints"))
-  | .fullLanguageDefSummary =>
-      mkPresPos (properNameNP "LanguageDef")
-        (copulaNP (properNameNP "name, types, terms, equations, rewrites, and reflective presentations"))
+        (copulaNP (properNameNP "a freshness test, a contextual step, a relation query or a quantified condition"))
+  | .sourceFieldsSummary =>
+      mkPresPos (properNameNP "LanguageDef.Source")
+        (complV2 (mkV2 (regV "contain")) (properNameNP "a name, sorts, constructors, equations and rewrite rules"))
+  | .checkedCoreSummary =>
+      mkPresPos (properNameNP "CoreLanguageDef")
+        (copulaNP (properNameNP "the result of a successful source.toCore with binders resolved and queries ordered"))
+  | .layeredDefinitionSummary =>
+      mkPresPos (properNameNP "LanguageDef L")
+        (complV2 (mkV2 (regV "pair")) (properNameNP "a base with the declarations of layer L at that base"))
   | .pipelineEntryPointsSummary =>
       mkPresPos (properNameNP "TypeSynthesis entry points" .AgP3Pl)
         (copulaNP (properNameNP "langRewriteSystem, langDiamond, langBox, langGalois, and langOSLF"))
-  | .practicalContractSummary =>
-      mkPresPos (properNameNP "The practical contract")
-        (copulaNP (properNameNP "LanguageDef plus optional RelationEnv maps to langOSLF"))
+  | .synthesisInputsSummary =>
+      mkPresPos (properNameNP "langOSLFUsing")
+        (complV2 (mkV2 (regV "accept")) (properNameNP "a RelationEnv, a source grammar and a process sort"))
   | .mustProvideSorts =>
       mkPresPos (properNameNP "A new language spec")
         (complV2 (mkV2 (regV "require")) (properNameNP "sort declarations and a process sort designation"))
@@ -151,8 +159,8 @@ def renderGSLTClaim : GSLTClaim → String
       mkPresPos (properNameNP "The codebase")
         (copulaNP (properNameNP "TinyML, MeTTa, and premise-aware demos to copy"))
   | .relationToToposSummary =>
-      mkPresPos (properNameNP "LanguageDef")
-        (copulaNP (properNameNP "the executable ingestion layer, while GSLT Topos modules provide categorical semantics"))
+      mkPresPos (properNameNP "LanguageDef.Source")
+        (copulaNP (properNameNP "a source presentation for the operational semantics"))
   | .nttConnectionSummary =>
       mkPresPos (properNameNP "The GSLT presheaf layer")
         (copulaNP (properNameNP "the direct infrastructure for Native Type Theory formalization"))
@@ -180,9 +188,11 @@ def allGSLTClaims : List GSLTClaim :=
   , .grammarSummary
   , .patternSummary
   , .premiseSummary
-  , .fullLanguageDefSummary
+  , .sourceFieldsSummary
+  , .checkedCoreSummary
+  , .layeredDefinitionSummary
   , .pipelineEntryPointsSummary
-  , .practicalContractSummary
+  , .synthesisInputsSummary
   , .mustProvideSorts
   , .mustProvideConstructors
   , .mustProvideEquations
@@ -280,12 +290,14 @@ def gsltReadmeBlocks : List ReadmeBlock :=
       , claimBullet .grammarSummary
       , claimBullet .patternSummary
       , claimBullet .premiseSummary
-      , claimBullet .fullLanguageDefSummary
+      , claimBullet .sourceFieldsSummary
+      , claimBullet .checkedCoreSummary
+      , claimBullet .layeredDefinitionSummary
       ]
   , .heading 2 (renderGSLTHeading .oslfEntryPoints)
   , .claimBullets
       [ claimBullet .pipelineEntryPointsSummary
-      , claimBullet .practicalContractSummary
+      , claimBullet .synthesisInputsSummary
       ]
   , .pathItems
       [ { path := "langRewriteSystemUsing / langRewriteSystem" }
@@ -304,7 +316,7 @@ def gsltReadmeBlocks : List ReadmeBlock :=
       , claimBullet .relationEnvOptional
       ]
   , .codeBlock "lean"
-      "import Mettapedia.OSLF.MeTTaIL.Syntax\nimport Mettapedia.OSLF.Framework.TypeSynthesis\nimport Mettapedia.OSLF.MeTTaIL.Engine\n\nopen Mettapedia.OSLF.MeTTaIL.Syntax\nopen Mettapedia.OSLF.Framework.TypeSynthesis\nopen Mettapedia.OSLF.MeTTaIL.Engine\n\ndef myLang : LanguageDef := { ... }\ndef myRelEnv : RelationEnv := RelationEnv.empty\n\ndef myOSLF := langOSLF myLang \"Proc\"\ndef myDiamond := langDiamondUsing myRelEnv myLang\ndef myBox := langBoxUsing myRelEnv myLang"
+      "import Mettapedia.OSLF.MeTTaIL.Syntax\nimport Mettapedia.OSLF.Framework.TypeSynthesis\nimport Mettapedia.OSLF.MeTTaIL.Engine\n\nopen Mettapedia.OSLF.MeTTaIL.Syntax\nopen Mettapedia.OSLF.Framework.TypeSynthesis\nopen Mettapedia.OSLF.MeTTaIL.Engine\n\ndef myLang : LanguageDef.Source := rhoCalc\ndef myRelEnv : RelationEnv := RelationEnv.empty\n\ndef myOSLF := langOSLF myLang \"Proc\"\ndef myDiamond := langDiamondUsing myRelEnv myLang\ndef myBox := langBoxUsing myRelEnv myLang"
   , .heading 2 (renderGSLTHeading .anyLanguage)
   , .claimBullets
       [ claimBullet .anyLanguageScope
@@ -366,7 +378,7 @@ def selectedStructuredGSLTLines : List String :=
   claimBulletLines gsltReadmeBlocks ++
   [ ensurePeriod (renderGSLTClaim .titleScope)
   , ensurePeriod (renderGSLTClaim .coreDefinitionSummary)
-  , ensurePeriod (renderGSLTClaim .practicalContractSummary)
+  , ensurePeriod (renderGSLTClaim .synthesisInputsSummary)
   , ensurePeriod (renderGSLTClaim .nttConnectionSummary)
   ]
 

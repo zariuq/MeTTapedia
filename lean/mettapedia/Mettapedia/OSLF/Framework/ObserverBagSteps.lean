@@ -24,7 +24,7 @@ open ObserverReconstruction
 
 namespace Bag
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {sort : String}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {sort : String}
   {xs ys : List Pattern} {item : Pattern}
 
 def bindings (item : Pattern) (rest : List Pattern) : Bindings :=
@@ -98,7 +98,7 @@ theorem step_iff (clear : Isolated lang (select sort) (rule sort))
   · rintro ⟨i,h,rfl⟩
     exact ⟨_, match_at _ _ _ h, delivers _ _ _⟩
 
-def Peels (base : BasePremiseEvaluator) (lang : LanguageDef) (sort : String)
+def Peels (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (sort : String)
     (xs : List Pattern) (item : Pattern) (rest : List Pattern) :=
   Step base lang (request sort xs) (reply sort item rest)
 

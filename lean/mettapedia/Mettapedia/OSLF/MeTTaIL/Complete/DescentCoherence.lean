@@ -113,7 +113,7 @@ theorem matches_constant {rule : RewriteRule} {spec : RuleBindingSpec} {ambient 
 
 /-- A collection of a flattening kind typed at a type typed for the laws exhibits a bare
 constructor of its kind. -/
-theorem lawCollection_witness {language : LanguageDef} {free : FreeTypeContext} {law : CollectionLaws.Laws}
+theorem lawCollection_witness {language : LanguageDef.Source} {free : FreeTypeContext} {law : CollectionLaws.Laws}
     {kind : CollType} (found : CollectionLaws.lawFor (Normalized.laws plan) kind = some law) {bound' : List TypeExpr}
     {elements : List Pattern} {rest : Option String} {type : TypeExpr}
     (typeOk : LawTypeOk (Normalized.laws plan) language type)

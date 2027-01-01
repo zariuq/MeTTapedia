@@ -28,7 +28,7 @@ open LbnfDecode (Decode)
 open CollectionViews (Choice sortSide)
 open ResolvedCollections (body Placement)
 
-variable {l : LanguageDef}
+variable {l : LanguageDef.Source}
 
 private theorem checked_names {c d : ParametricDecode.Context}
     (h : ParametricImports.checkNames c = .ok d) : c = d := by
@@ -77,7 +77,7 @@ theorem signature_at (R : TypedOccurrenceReader.Reading l) (i : Fin l.equations.
 /-- Implicit dependencies use the named equation reader. A written
 application uses the ordinary check on the recovered syntax, including
 the supplied operands and their names in the enclosing binders. -/
-def present (l : LanguageDef) (first : Orientation) (q : Equation) : Decode Equation := do
+def present (l : LanguageDef.Source) (first : Orientation) (q : Equation) : Decode Equation := do
   let r := orientedRule q first
   if ResolvedCollections.addressed l r then
     let _ ← ResolvedCollections.supplied .equation l r
@@ -87,7 +87,7 @@ def present (l : LanguageDef) (first : Orientation) (q : Equation) : Decode Equa
   unless coreEquation l candidate do throw s!"ill-scoped collection reading of equation {q.name}"
   return candidate
 
-inductive Presentation (l : LanguageDef) (first : Orientation) (q : Equation) : Equation → Prop where
+inductive Presentation (l : LanguageDef.Source) (first : Orientation) (q : Equation) : Equation → Prop where
   | applied (needed : ResolvedCollections.addressed l (orientedRule q first))
       (spelling : RewriteRule) (recovered : readback (orientedRule q first) = .ok spelling)
       (scopeOk : bindNamesRule spelling = spelling)
@@ -233,11 +233,11 @@ theorem recovery {source q : Equation} (good : recoverable source q)
   cases Option.some.inj e
   exact ⟨_,atSite,same,_,address,fun h => CanonicalBags.recoverValue?_instantiateValue? spine h⟩
 
-variable (notationLanguage : LanguageDef)
+variable (notationLanguage : LanguageDef.Source)
 
 /-- Choose collection heads once in the written order. Both matchers
 of the resulting equation use those same choices. -/
-def resolve (l : LanguageDef) (q : Equation) (cs : List (Choice notationLanguage)) : Decode Equation := do
+def resolve (l : LanguageDef.Source) (q : Equation) (cs : List (Choice notationLanguage)) : Decode Equation := do
   let row ← ResolvedCollections.select notationLanguage l (orientedRule q .forward) cs
   let t ← present l (sortSide q) (asEquation row .forward)
   unless recoverable q t do throw s!"no binding site determines an implicit argument of {q.name}"

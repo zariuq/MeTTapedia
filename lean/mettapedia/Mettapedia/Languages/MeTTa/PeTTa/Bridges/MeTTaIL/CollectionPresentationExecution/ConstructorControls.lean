@@ -34,7 +34,7 @@ def bagRow (representation : CollectionRepresentation) : GrammarRule :=
   {label := "BagBox", category := "Value", params := [.simple "values" (.collection .hashBag valueType)],
     syntaxPattern := [], collectionRepresentation := representation}
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {name := "ConstructorControls", types := [⟨"Value",.ast⟩],
     terms := [atomRow,constructorRow,bagRow .wrapped], equations := [], rewrites := []}
 

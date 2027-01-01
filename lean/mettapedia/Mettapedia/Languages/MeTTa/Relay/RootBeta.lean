@@ -65,9 +65,9 @@ def definition : CalculusLanguageDef where
   judgments := [⟨"Step",2⟩,⟨"Path",2⟩]
   rules := [beta,single,more]
 
-private theorem language_valid : definition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly definition.toLanguageDef <;>
-    simp [definition, op, LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+private theorem language_valid : definition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly definition.toSource <;>
+    simp [definition, op, LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TermParam.abstractionWithBinder, TypeExpr.baseNames]
 
 set_option maxHeartbeats 1500000 in

@@ -279,7 +279,7 @@ theorem unchanged_exact (x : Pattern) :
 
 /-- The answers obtained by executing the compiled vector are exactly
 the witnesses the independently defined source checker accepts. -/
-theorem discover_iff_checked (mode : Inputs) (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem discover_iff_checked (mode : Inputs) (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (hints : List Pattern) (s t : Pattern) (w : Witness) :
     (∃ n, answer (w,t) ∈ levelWith (ScopedPremiseCorrespondence.RequestInputs.translate mode env lang)
         unchanged hints n (.inl s)) ↔
@@ -335,7 +335,7 @@ def literal (image : Image size) (depth : Nat) (s : Pattern) : List Pattern :=
     | .inl (.reduced (_,t)) => some t
     | _ => none
 
-theorem literal_enumerate (env : Engine.RelationEnv) (lang : LanguageDef) (s : Pattern) :
+theorem literal_enumerate (env : Engine.RelationEnv) (lang : LanguageDef.Source) (s : Pattern) :
     Enumerates (fun n => literal (translate env lang) n s) (Fixed.Step env lang s) := by
   have results (n : Nat) : literal (translate env lang) n s = (stepsAt env lang n s).map Prod.snd := by
     rw [literal, enumerate_exact]

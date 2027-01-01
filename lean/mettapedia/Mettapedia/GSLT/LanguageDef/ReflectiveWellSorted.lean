@@ -101,24 +101,24 @@ theorem ReflectiveScopeSafeAt.congr {profile : ReflectionProfile}
 /-- The core open carrier together with the independently authored reflection
 obligation. -/
 def OpenPatternWellSorted (profile : ReflectionProfile)
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern) : Prop :=
   WellSorted.OpenPatternWellSorted language free bound type pattern ∧
     ReflectiveScopeSafeAt profile bound.length pattern
 
-abbrev OpenPattern (profile : ReflectionProfile) (language : LanguageDef)
+abbrev OpenPattern (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) :=
   { pattern : Pattern //
       OpenPatternWellSorted profile language free bound type pattern }
 
 /-- The reflective open carrier at one authored base sort. -/
 def OpenTermWellSorted (profile : ReflectionProfile)
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (sort : LangSort language)
     (pattern : Pattern) : Prop :=
   OpenPatternWellSorted profile language free bound (.base sort.1) pattern
 
-abbrev OpenTerm (profile : ReflectionProfile) (language : LanguageDef)
+abbrev OpenTerm (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (sort : LangSort language) :=
   { pattern : Pattern //
@@ -127,7 +127,7 @@ abbrev OpenTerm (profile : ReflectionProfile) (language : LanguageDef)
 /-- Transport a reflective open term between propositionally equal typing
 fibres.  The object pattern and its scope evidence are unchanged. -/
 def OpenTerm.reindex {profile : ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr}
     {sourceSort targetSort : LangSort language}
@@ -143,7 +143,7 @@ def OpenTerm.reindex {profile : ReflectionProfile}
 
 @[simp]
 theorem OpenTerm.reindex_pattern {profile : ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr}
     {sourceSort targetSort : LangSort language}
@@ -159,19 +159,19 @@ theorem OpenTerm.reindex_pattern {profile : ReflectionProfile}
 
 /-- The core closed carrier together with top-level quote sealing. -/
 def ClosedTermWellSorted (profile : ReflectionProfile)
-    (language : LanguageDef) (sort : LangSort language)
+    (language : LanguageDef.Source) (sort : LangSort language)
     (pattern : Pattern) : Prop :=
   WellSorted.ClosedTermWellSorted language sort pattern ∧
     ReflectiveScopeSafeAt profile 0 pattern
 
-abbrev ClosedTerm (profile : ReflectionProfile) (language : LanguageDef)
+abbrev ClosedTerm (profile : ReflectionProfile) (language : LanguageDef.Source)
     (sort : LangSort language) :=
   { pattern : Pattern // ClosedTermWellSorted profile language sort pattern }
 
 /-- Forgetting reflection evidence returns exactly the five-field open
 carrier. -/
 def OpenPattern.toCore {profile : ReflectionProfile}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern profile language free bound type) :
     WellSorted.OpenPattern language free bound type :=
@@ -180,7 +180,7 @@ def OpenPattern.toCore {profile : ReflectionProfile}
 /-- Forgetting reflection evidence returns exactly the five-field open term
 carrier at the same sort. -/
 def OpenTerm.toCore {profile : ReflectionProfile}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm profile language free bound sort) :
     WellSorted.OpenTerm language free bound sort :=
@@ -188,7 +188,7 @@ def OpenTerm.toCore {profile : ReflectionProfile}
 
 @[simp]
 theorem OpenTerm.toCore_pattern {profile : ReflectionProfile}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm profile language free bound sort) :
     term.toCore.1 = term.1 :=
@@ -196,7 +196,7 @@ theorem OpenTerm.toCore_pattern {profile : ReflectionProfile}
 
 @[simp]
 theorem OpenTerm.toCore_coe {profile : ReflectionProfile}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm profile language free bound sort) :
     (term.toCore : Pattern) = (term : Pattern) :=
@@ -207,7 +207,7 @@ term.  The five-field typing derivation is recontextualized by the core
 operation, while the reflection certificate is unchanged because the raw
 pattern and binder depth do not change. -/
 def OpenTerm.restrictFreeContext {profile : ReflectionProfile}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm profile language free bound sort) :
     OpenTerm profile language
@@ -217,7 +217,7 @@ def OpenTerm.restrictFreeContext {profile : ReflectionProfile}
 
 @[simp]
 theorem OpenTerm.restrictFreeContext_pattern {profile : ReflectionProfile}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm profile language free bound sort) :
     term.restrictFreeContext.1 = term.1 :=
@@ -226,7 +226,7 @@ theorem OpenTerm.restrictFreeContext_pattern {profile : ReflectionProfile}
 /-- Forgetting reflection evidence returns exactly the five-field closed
 carrier. -/
 def ClosedTerm.toCore {profile : ReflectionProfile}
-    {language : LanguageDef} {sort : LangSort language}
+    {language : LanguageDef.Source} {sort : LangSort language}
     (term : ClosedTerm profile language sort) :
     WellSorted.ClosedTerm language sort :=
   ⟨term.1, term.2.1⟩

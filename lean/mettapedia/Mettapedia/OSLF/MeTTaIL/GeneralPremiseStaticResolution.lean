@@ -118,7 +118,7 @@ def resolvedEvaluate (environment : Environment) (language : checkLanguage envir
             exact .cons (resolvedQuery environment outer request admission
               (Query.start environment request) (Query.start_ready admission) 0 tail continued) (.nil _ _)
         | freshness condition =>
-          simp only [expand, evaluate, evaluatePremise]
+          simp only [expand, evaluate, evaluatePremise, evaluateCall]
           split
           · rename_i missing
             exact False.elim (by

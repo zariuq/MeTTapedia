@@ -92,8 +92,8 @@ def data (name : String) (values : List Pattern) :=
 
 def env : Engine.RelationEnv := ⟨fun rel xs => if rel == "ok" && xs == [a] then [xs] else []⟩
 
-def notation_ := LanguageDef.ofCore "Choices" [.plain "Item"] (constructors .bare) [] []
-def grammar (q : Equation) := LanguageDef.ofCore "Choices" [.plain "Item"] (constructors .wrapped) [q] []
+def notation_ := LanguageDef.Source.ofRows "Choices" [.plain "Item"] (constructors .bare) [] []
+def grammar (q : Equation) := LanguageDef.Source.ofRows "Choices" [.plain "Item"] (constructors .wrapped) [q] []
 
 abbrev red : CollectionViews.Choice notation_ := some ⟨0,by decide⟩
 abbrev blue : CollectionViews.Choice notation_ := some ⟨1,by decide⟩
@@ -104,7 +104,7 @@ def finish (name : String) := Pattern.lambda none (data "Blue" [data name [.bvar
 def supplying := Pattern.lambda (some "u") (data "Red" [.bvar 0,a])
 def receiving := Pattern.lambda (some "bound") (data "Blue" [data "Red" [a]])
 
-def applyLaw (l : LanguageDef) (q : Equation) (dir : Orientation) (x : Pattern) :=
+def applyLaw (l : LanguageDef.Source) (q : Equation) (dir : Orientation) (x : Pattern) :=
   ConditionalSearch.outputs (RelationReads.image env l) [] ScopedSearch.unchanged 1 0 x
     (EquationFormation.atSide q dir)
 

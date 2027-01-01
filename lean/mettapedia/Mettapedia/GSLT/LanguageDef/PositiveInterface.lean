@@ -15,10 +15,10 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.PositiveInterface
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def check (required supplied : LanguageDef) : Bool :=
+def check (required supplied : LanguageDef.Source) : Bool :=
   required.isEquationFree && DeclarationInclusion.check required supplied
 
-theorem check_iff (required supplied : LanguageDef) : check required supplied = true ↔
+theorem check_iff (required supplied : LanguageDef.Source) : check required supplied = true ↔
     required.isEquationFree = true ∧ DeclarationInclusion required supplied := by
   simp only [check,Bool.and_eq_true,DeclarationInclusion.check_iff]
 

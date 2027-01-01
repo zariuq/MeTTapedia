@@ -97,7 +97,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--source", type=Path, help="alternative monomorphic, grant-free stock document")
     parser.add_argument("--megalodon", type=Path, default=PROJECT/"megalodon")
-    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE/"hyperon/cetta-megalodon-source-20261104")
+    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE/"hyperon/lean-arena")
     parser.add_argument("--tcalc", type=Path, default=WORKSPACE/"tcalc")
     args = parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)

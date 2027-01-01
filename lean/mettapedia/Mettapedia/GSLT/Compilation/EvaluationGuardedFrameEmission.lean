@@ -70,7 +70,7 @@ theorem emitTransfer_reads (n : Layout) (g : GrammarRule) (name : String) (s t :
   simp [readsTransfer,emitTransfer,controlRule,Registers.read_pattern,frame_separate,register_pattern_correct]
 
 theorem emitTransfer_select {n : Layout} {g : GrammarRule} (name : String) {s t : View n g}
-    {l : LanguageDef} (only : l.rewrites.filter (fun row => s.shape.admits row.left) =
+    {l : LanguageDef.Source} (only : l.rewrites.filter (fun row => s.shape.admits row.left) =
       [emitTransfer n g name s t]) : transfer l s t = true := by
   have empty : (emitTransfer n g name s t).premises.isEmpty = true := rfl
   simp [transfer,ControlShape.select?,only,empty,emitTransfer_reads]
@@ -225,7 +225,7 @@ structure FrameDisjoint (n : Layout) (g : GrammarRule) (ports : List (Port g)) (
   resume : ∀ {i port}, ports[i]? = some port → rows.filter (fun row =>
     (ControlShape.second (n.ret port.sort) (n.frame g.label i)).admits row.left) = []
 
-theorem resumes_iff (n : Layout) (l : LanguageDef) (g : GrammarRule) (start : Nat) (ports : List (Port g)) :
+theorem resumes_iff (n : Layout) (l : LanguageDef.Source) (g : GrammarRule) (start : Nat) (ports : List (Port g)) :
     resumes n l g start ports = true ↔ ∀ i port, ports[i]? = some port →
       transfer l (child n g (start+i) port n.ret) (focus n g (start+i+1) (ports.drop (i+1))) = true := by
   induction ports generalizing start with
@@ -247,7 +247,7 @@ theorem resumes_iff (n : Layout) (l : LanguageDef) (g : GrammarRule) (start : Na
 rows, under the explicit disjointness condition for adjacent rule groups. -/
 theorem frameInventory_checks {n : Layout} {gs : List GrammarRule} (ports : (g : GrammarRule) → List (Port g))
     (unique : (gs.map GrammarRule.label).Nodup) {g : GrammarRule} (member : g ∈ gs)
-    {l : LanguageDef} {before after_ : List RewriteRule} (rows : l.rewrites = before ++ frameInventory n gs ports ++ after_)
+    {l : LanguageDef.Source} {before after_ : List RewriteRule} (rows : l.rewrites = before ++ frameInventory n gs ports ++ after_)
     (left : FrameDisjoint n g (ports g) before) (right : FrameDisjoint n g (ports g) after_) :
     ((ports g ≠ [] → entry n l g (ports g) = true) ∧ resumes n l g 0 (ports g) = true) := by
   constructor

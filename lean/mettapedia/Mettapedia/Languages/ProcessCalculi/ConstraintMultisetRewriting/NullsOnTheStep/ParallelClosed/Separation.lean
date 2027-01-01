@@ -80,7 +80,7 @@ open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equival
 
 /-- **No uniform translation of the step with an absence-guarded program into any presentation with
 a parallel context rule**, read modulo its equations, for every success term `ω`. -/
-theorem no_uniformTranslation_presentation {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem no_uniformTranslation_presentation {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {kind : CollType} (has : HasParallelContextRule kind language) (ω : Pattern) :
     IsEmpty (UniformTranslation source (presentationCalculus base language kind ω)) :=
   isEmpty_uniformTranslation source_switchable (presentationCalculus_persistent has ω)

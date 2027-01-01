@@ -44,10 +44,10 @@ def scopedRow (ask : Replies) (s : Pattern) (i : Nat) (r : RewriteRule) :=
   (Inputs.schematic.matchLeft r s).flatMap fun b =>
     PresentedCalls.outputs ask (RequestInputs.enter .schematic r i b)
 
-abbrev readAt (env : Engine.RelationEnv) (l : LanguageDef) (n : Nat) :=
+abbrev readAt (env : Engine.RelationEnv) (l : LanguageDef.Source) (n : Nat) :=
   replies (code env l) unchanged [] n (explore (code env l) unchanged [] n)
 
-private theorem round_indices (env : Engine.RelationEnv) (l : LanguageDef) (ask : Replies) (s : Pattern) :
+private theorem round_indices (env : Engine.RelationEnv) (l : LanguageDef.Source) (ask : Replies) (s : Pattern) :
     PresentedCalls.round (code env l) ask s = (List.range l.rewrites.length).flatMap fun i =>
       l.rewrites[i]?.elim [] (scopedRow ask s i) := by
   have indices : (List.finRange l.rewrites.length).map Fin.val = List.range l.rewrites.length := by
@@ -63,7 +63,7 @@ private theorem round_indices (env : Engine.RelationEnv) (l : LanguageDef) (ask 
   rfl
 
 /-- Filtering the outer scan does not filter its recursive calls. -/
-theorem explore_select (env : Engine.RelationEnv) (l : LanguageDef) (n : Nat) (s : Pattern)
+theorem explore_select (env : Engine.RelationEnv) (l : LanguageDef.Source) (n : Nat) (s : Pattern)
     (test : RewriteRule → Bool)
     (keeps : ∀ r b, b ∈ Inputs.schematic.matchLeft r s → test r = true) :
     explore (code env l) unchanged [] (n+1) s =
@@ -187,7 +187,7 @@ private theorem presented {a : Arm} {r : RewriteRule} (h : a.presents r)
   simp only [scopedRow,entry,RequestInputs.enter,frame,h.2.2.2,fun b => (h.read .schematic s b).2.2]
 
 private theorem arm_word {size : Nat} (image : Image size) (n : Nat) (left right : Stepper)
-    (env : Engine.RelationEnv) (l : LanguageDef) (a : Arm) (t : Pattern) (i : Nat)
+    (env : Engine.RelationEnv) (l : LanguageDef.Source) (a : Arm) (t : Pattern) (i : Nat)
     (matches_ : Inputs.schematic.matchLeft a.rule t = matchRule a.rule t)
     (matched : ∀ b ∈ matchPattern a.rule.left t, CanonicalOn b (outputs a.qs) ∧
       ∀ q ∈ a.qs, Agrees left right (lookupOrFvar b q.input)) :
@@ -206,7 +206,7 @@ private theorem arm_word {size : Nat} (image : Image size) (n : Nat) (left right
   simp only [List.filterMap_eq_flatMap_toList,Arm.result,PresentedCalls.outputs,answer,
     bodyAnswers,Option.map_some,Option.toList_some,List.flatMap_singleton]
 
-private theorem captured_ground {l : LanguageDef} {a : Arm} {b : Bindings} {t : Pattern} {q : Request}
+private theorem captured_ground {l : LanguageDef.Source} {a : Arm} {b : Bindings} {t : Pattern} {q : Request}
     (ground : Ground (alphabet l) t) (hit : b ∈ matchPattern a.rule.left t) (needed : q ∈ a.qs) :
     Ground (alphabet l) (lookupOrFvar b q.input) := by
   have below := a.proper b needed

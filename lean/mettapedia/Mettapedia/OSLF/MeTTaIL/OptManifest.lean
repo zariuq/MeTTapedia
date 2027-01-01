@@ -23,7 +23,7 @@ build.rs / CI                      ← Rust consumes at build time
 
 - OptimizationTheorems.lean: core optimization contracts
 - ZamContracts.lean: trie backend transfer
-- Export.lean: existing LanguageDef → Rust export
+- Export.lean: existing LanguageDef.Source → Rust export
 -/
 
 @[expose] public section
@@ -139,7 +139,7 @@ def universalContracts : List OptContract :=
 /-! ## §3: Per-Language Manifest Builder -/
 
 /-- Build an optimization manifest for a given language definition. -/
-def manifestFor (lang : LanguageDef)
+def manifestFor (lang : LanguageDef.Source)
     (specializationPairs : List SpecPair := []) : OptContractManifest :=
   { language := lang.name
     contracts := universalContracts

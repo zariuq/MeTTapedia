@@ -81,7 +81,7 @@ def grammar : List GrammarRule :=
    { label := "Abs", category := "Proc", params := [.abstractionNamed none "body" (.arrow proc proc)],
      syntaxPattern := [] }]
 
-def tiny : LanguageDef :=
+def tiny : LanguageDef.Source :=
   { name := "Tiny", types := ["Proc"], terms := grammar, equations := [], rewrites := [fire, parLeft] }
 
 /-- `Par p q = Par q p`. -/
@@ -89,7 +89,7 @@ def parComm : Equation :=
   { name := "ParComm", typeContext := [], premises := [], left := par (.fvar "p") (.fvar "q"),
     right := par (.fvar "q") (.fvar "p") }
 
-def tinyComm : LanguageDef := { tiny with name := "TinyComm", equations := [parComm] }
+def tinyComm : LanguageDef.Source := { tiny with name := "TinyComm", equations := [parComm] }
 
 abbrev Tiny : NativeStructure Pattern := referenceStructure RelationEnv.empty tiny
 abbrev TinyComm : NativeStructure Pattern := referenceStructure RelationEnv.empty tinyComm
@@ -103,7 +103,7 @@ theorem tiny_equivalent {first second : Pattern} :
   objectEquivalent_iff_eq_of_isEquationFree tiny_equationFree
 
 /-- A listed step between states, whose witness the label admits, is a step of the structure. -/
-theorem step_of_listed {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {source target : Pattern}
+theorem step_of_listed {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ} {source target : Pattern}
     {label : StepLabel} (sourceState : IsState source) (targetState : IsState target)
     (listed : ∃ entry ∈ ScopedSearch.steps relEnv language fuel source, entry.2 = target ∧ label.admits entry.1 = true) :
     (referenceStructure relEnv language).step source label target := by
@@ -255,7 +255,7 @@ def drop : RewriteRule :=
   { name := "Drop", typeContext := [], premises := [], left := .apply "Drop" [.fvar "p", .fvar "q"],
     right := .fvar "p" }
 
-def dropLanguage : LanguageDef :=
+def dropLanguage : LanguageDef.Source :=
   { name := "Drop", types := ["Proc"], terms := [], equations := [], rewrites := [drop] }
 
 /-- A schema pattern: `Drop Nil` applied to a pending substitution. -/
@@ -507,7 +507,7 @@ def soup (elements : List Pattern) : Pattern := .collection .hashBag elements no
 def soupRule : GrammarRule :=
   { label := "Soup", category := "Proc", params := [.simple "ps" (.collection .hashBag proc)], syntaxPattern := [] }
 
-def soupLanguage : LanguageDef :=
+def soupLanguage : LanguageDef.Source :=
   { name := "Soup", types := ["Proc"],
     terms := [{ label := "A", category := "Proc", params := [], syntaxPattern := [] },
       { label := "B", category := "Proc", params := [], syntaxPattern := [] }, soupRule],

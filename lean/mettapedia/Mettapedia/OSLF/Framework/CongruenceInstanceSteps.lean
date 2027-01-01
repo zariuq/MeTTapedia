@@ -35,7 +35,7 @@ open Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances (vectorRests bagRes
 
 /-- **Introduction for a congruence premise**: a step of the premise's instantiated source whose result matches its
 target, followed by premises that hold, gives premises that hold, at the larger of the two depths. -/
-theorem premisesAt_cons_congruence {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem premisesAt_cons_congruence {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {bindings premiseBindings middle final : Bindings} {source target candidate : Pattern} {premises : List Premise}
     (step : Step base lang (applyBindings bindings source) candidate)
     (matched : premiseBindings ∈ matchPattern target candidate)
@@ -48,7 +48,7 @@ theorem premisesAt_cons_congruence {base : BasePremiseEvaluator} {lang : Languag
     (rest.mono_fuel (Nat.le_max_right _ _))⟩
 
 /-- **A matched rule whose premises hold steps**, one level above its premises. -/
-theorem step_of_matched_rule {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+theorem step_of_matched_rule {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {source target : Pattern} {initial final : Bindings}
     (member : rule ∈ lang.rewrites) (matched : initial ∈ matchPatternForRule lang rule source)
     (premises : ∃ fuel, PremisesAt base lang fuel initial rule.premises final)
@@ -83,7 +83,7 @@ def TargetSettled (valuation : Bindings) : Premise → Prop
   | _ => False
 
 /-- The instance of a congruence premise under `valuation` steps. -/
-def InstanceSteps (base : BasePremiseEvaluator) (lang : LanguageDef) (valuation : Bindings) : Premise → Prop
+def InstanceSteps (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (valuation : Bindings) : Premise → Prop
   | .congruence source target => Step base lang (applyBindings valuation source) (applyBindings valuation target)
   | _ => False
 
@@ -97,7 +97,7 @@ theorem applyBindings_eq_of_scoped {bindings valuation : Bindings} {bound : List
 
 /-- **Scoped congruence premises hold** from bindings valued by a valuation and covering the names bound so far,
 when each premise's instance steps; they end at bindings that instantiate the right side as the valuation does. -/
-theorem exists_premisesAt {base : BasePremiseEvaluator} {lang : LanguageDef} {valuation : Bindings}
+theorem exists_premisesAt {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {valuation : Bindings}
     {right : Pattern} : ∀ (premises : List Premise) (bound : List String) (bindings : Bindings),
       ScopedPremises bound premises right = true → BindingsValued bindings (lookupOrFvar valuation) →
       Covers bindings bound → (∀ premise ∈ premises, TargetSettled valuation premise) →
@@ -133,7 +133,7 @@ theorem exists_premisesAt {base : BasePremiseEvaluator} {lang : LanguageDef} {va
 /-- **An admissible rule steps at every instance whose premise instances step**, for every base evaluator: a
 valuation settling the rests of the left side and of the premise targets instantiates the rule, one level of depth
 above its deepest premise. -/
-theorem step_of_admissible_instance {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+theorem step_of_admissible_instance {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) (admissible : Admissible rule = true) {valuation : Bindings}
     (left : RestsSettled valuation rule.left) (targets : ∀ premise ∈ rule.premises, TargetSettled valuation premise)
     (premises : ∀ premise ∈ rule.premises, InstanceSteps base lang valuation premise) :
@@ -157,17 +157,17 @@ abbrev RuleShape := List Premise × Pattern × Pattern
 def RuleShape.of (rule : RewriteRule) : RuleShape := (rule.premises, rule.left, rule.right)
 
 /-- `lang` authors `shape`: one of its rules has that shape and is admissible. -/
-def Authors (lang : LanguageDef) (shape : RuleShape) : Prop :=
+def Authors (lang : LanguageDef.Source) (shape : RuleShape) : Prop :=
   ∃ rule ∈ lang.rewrites, RuleShape.of rule = shape ∧ Admissible rule = true
 
 /-- A language whose rules are all admissible authors the shape of each. -/
-theorem authors_of_mem {lang : LanguageDef} (admissible : lang.rewrites.all Admissible = true) {shape : RuleShape}
+theorem authors_of_mem {lang : LanguageDef.Source} (admissible : lang.rewrites.all Admissible = true) {shape : RuleShape}
     (member : shape ∈ lang.rewrites.map RuleShape.of) : Authors lang shape := by
   obtain ⟨rule, ruleMember, shaped⟩ := List.mem_map.mp member
   exact ⟨rule, ruleMember, shaped, List.all_eq_true.mp admissible rule ruleMember⟩
 
 /-- **An authored shape steps at every instance whose premise instances step** (`step_of_admissible_instance`). -/
-theorem step_of_authors {base : BasePremiseEvaluator} {lang : LanguageDef} {shape : RuleShape}
+theorem step_of_authors {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {shape : RuleShape}
     (authors : Authors lang shape) {valuation : Bindings} (left : RestsSettled valuation shape.2.1)
     (targets : ∀ premise ∈ shape.1, TargetSettled valuation premise)
     (premises : ∀ premise ∈ shape.1, InstanceSteps base lang valuation premise)

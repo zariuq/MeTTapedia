@@ -55,7 +55,7 @@ section Synthesis
 variable (elements : List A) (model : FiniteModel A)
 
 /-- The abstract steps of the rules: the values of each rule's two sides under every table. -/
-def ruleSteps (language : LanguageDef) : List (A × A) :=
+def ruleSteps (language : LanguageDef.Source) : List (A × A) :=
   language.rewrites.flatMap fun rule =>
     (tables elements (ruleSpec rule)).map fun table =>
       (eval model (tableValuation model elements table) [] rule.left,
@@ -84,7 +84,7 @@ def closeRounds (sites : List Site) : ℕ → List (A × A) → List (A × A)
       if next.length == relation.length then relation else closeRounds sites rounds next
 
 /-- The least relation the rules and sites force. -/
-def abstractClosure (language : LanguageDef) (sites : List Site) : List (A × A) :=
+def abstractClosure (language : LanguageDef.Source) (sites : List Site) : List (A × A) :=
   closeRounds elements model sites (elements.length * elements.length + 1) (ruleSteps elements model language).dedup
 
 /-- A relation read reflexively. Kept out of line, so that a relation given to it is computed once and shared by every
@@ -98,7 +98,7 @@ namespace Certificate
 
 /-- **A certificate from a model alone**: its preorder is computed. -/
 def ofModel (elements : List A) (complete : ∀ entry : A, entry ∈ elements) (model : FiniteModel A)
-    (language : LanguageDef) (sites : List Site := []) : Certificate A where
+    (language : LanguageDef.Source) (sites : List Site := []) : Certificate A where
   elements := elements
   complete := complete
   model := model
@@ -179,7 +179,7 @@ def tableChoices (elements : List A) : Signature → List (List (List A))
 def models (elements : List A) (junk : A) (signature : Signature) : List (FiniteModel A) :=
   (tableChoices elements signature).map (tableModel elements junk signature)
 
-variable {language : LanguageDef} {goals : List Pattern}
+variable {language : LanguageDef.Source} {goals : List Pattern}
 
 /-- The values the goal patterns take in a model, under every table: the least set a goal check
 accepts. -/
@@ -191,7 +191,7 @@ def goalValues (elements : List A) (model : FiniteModel A) (goals : List Pattern
 /-- **Search for a certificate**: some model over the elements, with its computed preorder and the goal
 values as accepted set, passes the verdict. -/
 def cannotReachBySearch (elements : List A) (complete : ∀ entry : A, entry ∈ elements) (junk : A)
-    (signature : Signature) (language : LanguageDef) (goals : List Pattern) (state : Pattern) : Bool :=
+    (signature : Signature) (language : LanguageDef.Source) (goals : List Pattern) (state : Pattern) : Bool :=
   (models elements junk signature).any fun model =>
     (Certificate.ofModel elements complete model language).cannotReach language goals
       (fun entry => entry ∈ goalValues elements model goals) state
@@ -207,7 +207,7 @@ namespace Certificate
 
 /-- **A certificate from assigned cells**: the model they give, with its computed preorder. -/
 def ofCells (elements : List A) (complete : ∀ entry : A, entry ∈ elements) (junk : A) (signature : Signature)
-    (cells : Cells A) (language : LanguageDef) (sites : List Site := []) : Certificate A :=
+    (cells : Cells A) (language : LanguageDef.Source) (sites : List Site := []) : Certificate A :=
   ofModel elements complete (sparseModel elements junk signature cells) language sites
 
 /-- The accepted set of a certificate from cells: the values of the goals. -/
@@ -327,7 +327,7 @@ inductive Semantics where
   deriving DecidableEq, Repr
 
 /-- The steps the rules force under every table, for a semantics. -/
-def forcedSteps (language : LanguageDef) : Semantics → List (ForcedStep A)
+def forcedSteps (language : LanguageDef.Source) : Semantics → List (ForcedStep A)
   | .root => language.rewrites.flatMap fun rule =>
       (tables elements (ruleSpec rule)).map fun table =>
         ([], partialEval elements junk signature cells table rule.left,
@@ -348,7 +348,7 @@ def forcedSteps (language : LanguageDef) : Semantics → List (ForcedStep A)
 
 /-- **Analyze assigned cells**: fail when the state already reaches a goal value or a collection join
 already fails to commute, need the first cell some evaluation waits for, or hold. -/
-def analyze (language : LanguageDef) (semantics : Semantics) (sites : List Site) (goals : List Pattern)
+def analyze (language : LanguageDef.Source) (semantics : Semantics) (sites : List Site) (goals : List Pattern)
     (state : Pattern) : Outcome :=
   let start := partialEval elements junk signature cells [] state
   let goalValues := goals.flatMap fun goal =>
@@ -383,7 +383,7 @@ def tryValues (cells : Cells A) : List A :=
   elements.filter fun entry => entry ∈ used || some entry == fresh
 
 /-- **Depth-first search over the cells evaluations reach**, one fresh value at a time. -/
-def explore (language : LanguageDef) (semantics : Semantics) (sites : List Site) (goals : List Pattern)
+def explore (language : LanguageDef.Source) (semantics : Semantics) (sites : List Site) (goals : List Pattern)
     (state : Pattern) : ℕ → Cells A → Option (Cells A)
   | 0, _ => none
   | fuel + 1, cells =>
@@ -396,7 +396,7 @@ def explore (language : LanguageDef) (semantics : Semantics) (sites : List Site)
 end Finder
 
 /-- **Find cells for a certificate**: at most one assignment per cell of the signature. -/
-def findCells (elements : List A) (junk : A) (signature : Signature) (language : LanguageDef)
+def findCells (elements : List A) (junk : A) (signature : Signature) (language : LanguageDef.Source)
     (sites : List Site) (goals : List Pattern) (state : Pattern) (semantics : Semantics := .root) :
     Option (Cells A) :=
   explore elements junk signature language semantics sites goals state
@@ -409,7 +409,7 @@ section ContextualPreorder
 variable (elements : List A) (model : FiniteModel A)
 
 /-- The steps the rules force under every table, with the pairs their congruence premises need. -/
-def contextualSteps (language : LanguageDef) : List (List (A × A) × A × A) :=
+def contextualSteps (language : LanguageDef.Source) : List (List (A × A) × A × A) :=
   language.rewrites.flatMap fun rule =>
     (tables elements (contextualSpec rule)).map fun table =>
       let valuation := outerValuation (fun name => (depthIn rule name).getD 0) (tableValuation model elements table)
@@ -431,7 +431,7 @@ def contextualClosure (steps : List (List (A × A) × A × A)) : ℕ → List (A
       if next.length == relation.length then relation else contextualClosure steps rounds next
 
 /-- The least relation the contextual semantics forces. -/
-def contextualRelation (language : LanguageDef) : List (A × A) :=
+def contextualRelation (language : LanguageDef.Source) : List (A × A) :=
   contextualClosure (contextualSteps elements model language) (elements.length * elements.length + 1) []
 
 end ContextualPreorder
@@ -441,7 +441,7 @@ namespace Certificate
 /-- **A certificate for the contextual semantics from assigned cells**: the model they give, with the
 preorder its rules force. -/
 def ofContextualCells (elements : List A) (complete : ∀ entry : A, entry ∈ elements) (junk : A) (signature : Signature)
-    (cells : Cells A) (language : LanguageDef) : Certificate A where
+    (cells : Cells A) (language : LanguageDef.Source) : Certificate A where
   elements := elements
   complete := complete
   model := sparseModel elements junk signature cells

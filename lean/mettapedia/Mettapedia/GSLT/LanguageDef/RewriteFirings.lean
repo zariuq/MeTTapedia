@@ -50,7 +50,7 @@ inductive Firing where
 
 mutual
   /-- A condition holds, and `within` has fired for it. -/
-  inductive ConditionFires (base : BasePremiseEvaluator) (language : LanguageDef) :
+  inductive ConditionFires (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       ℕ → Bindings → Premise → Bindings → List Firing → Prop where
     | freshness {depth : ℕ} {bindings result : Bindings} {fresh : FreshnessCondition} :
         result ∈ base language bindings (.freshness fresh) →
@@ -78,7 +78,7 @@ mutual
         ConditionFires base language depth bindings (.scopedStep step) result [inner]
 
   /-- A condition holds for each element of a collection. -/
-  inductive ForAllFires (base : BasePremiseEvaluator) (language : LanguageDef) :
+  inductive ForAllFires (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       ℕ → Bindings → String → Premise → List Pattern → List Firing → Prop where
     | nil {depth : ℕ} {bindings : Bindings} {parameter : String} {body : Premise} :
         ForAllFires base language depth bindings parameter body [] []
@@ -90,7 +90,7 @@ mutual
         ForAllFires base language depth bindings parameter body (element :: elements) (first ++ later)
 
   /-- Conditions hold one after the other. -/
-  inductive ConditionsFire (base : BasePremiseEvaluator) (language : LanguageDef) :
+  inductive ConditionsFire (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       ℕ → Bindings → List Premise → Bindings → List Firing → Prop where
     | nil {depth : ℕ} (bindings : Bindings) : ConditionsFire base language depth bindings [] bindings []
     | cons {depth : ℕ} {initial middle final : Bindings} {condition : Premise} {conditions : List Premise}
@@ -100,7 +100,7 @@ mutual
         ConditionsFire base language depth initial (condition :: conditions) final (first ++ later)
 
   /-- **A step from `source` to `target` in which this has fired.** -/
-  inductive StepFires (base : BasePremiseEvaluator) (language : LanguageDef) :
+  inductive StepFires (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       ℕ → Pattern → Pattern → Firing → Prop where
     | rewrite {depth : ℕ} {source target : Pattern} {rewrite : RewriteRule} {matched bindings : Bindings}
         {within : List Firing} :
@@ -111,7 +111,7 @@ mutual
         StepFires base language (depth + 1) source target (.of rewrite bindings within)
 end
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source}
 
 mutual
   theorem ConditionFires.holds {depth : ℕ} {bindings result : Bindings} {condition : Premise} {within : List Firing} :
@@ -266,7 +266,7 @@ def inside : RewriteRule :=
     premises := [.congruence (.fvar "p") (.fvar "q")],
     left := .apply "wrap" [.fvar "p"], right := .apply "wrap" [.fvar "q"] }
 
-def wrapping : LanguageDef :=
+def wrapping : LanguageDef.Source :=
   { name := "wrapping", types := [], terms := [], equations := [], rewrites := [go, inside] }
 
 /-- The rewrite `go` costs one, and to go on inside costs nothing. -/

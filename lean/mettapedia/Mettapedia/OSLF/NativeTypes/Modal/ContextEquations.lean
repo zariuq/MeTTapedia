@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 open Mettapedia.OSLF.NativeTypes.Modal.Rules
 open Mettapedia.OSLF.NativeTypes.Modal.Equations
 
-private theorem typed_lambda {language : LanguageDef} {free : FreeTypeContext}
+private theorem typed_lambda {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {domain codomain : TypeExpr} {body : Pattern}
     (typed : OpenPatternWellSorted language free (domain :: bound) codomain body) :
     OpenPatternWellSorted language free bound (.arrow domain codomain) (.lambda none body) := by

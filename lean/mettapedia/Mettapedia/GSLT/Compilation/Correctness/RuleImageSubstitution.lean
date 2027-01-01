@@ -104,7 +104,7 @@ end ContextualPresentation.Candidate
 
 namespace CoreRewrites
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax (signatureOf)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration (metaArities)
 open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm)
@@ -122,7 +122,7 @@ abbrev opened {S : Signature} {M : List (MetaArity S)} {Δ Ξ : Ctx S} {t : S.Sr
     (fun _ v => .var (weakenVar Ξ v)) (fun _ v => .var (injPrefix Ξ v)) x)
   claim (entry left) (entry right)
 
-variable {L : LanguageDef} {C : Frame (signatureOf L)} {B : ContextualPresentation}
+variable {L : LanguageDef.Source} {C : Frame (signatureOf L)} {B : ContextualPresentation}
 
 abbrev authored (i : ReadRule L) := (Authored.read L i.val.1 i.val.2).get i.property
 

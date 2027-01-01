@@ -28,7 +28,7 @@ open LbnfDecode (Decode)
 open ParametricDecode (Family heads)
 open ScopedEquationExecution (Orientation orientedRule)
 
-variable {l : LanguageDef}
+variable {l : LanguageDef.Source}
 
 /-- A single binder has a fixed one-entry telescope. A multiple
 abstraction's own node supplies the number of binders at the occurrence.
@@ -89,7 +89,7 @@ theorem sortSide_iff (q : Equation) :
 def equationScheme (H : Sorts) (q : Equation) :=
   ParametricImports.ordinaryRule H (orientedRule q (sortSide q)) true
 
-def vocabulary (l : LanguageDef) : Decode ParametricDecode.Context := do
+def vocabulary (l : LanguageDef.Source) : Decode ParametricDecode.Context := do
   let fs := l.types.map (fun d => Family.mk d [])
   unless (ParametricImports.labels fs).Nodup do throw "duplicate sort in the supplying language"
   let H := heads fs
@@ -98,14 +98,14 @@ def vocabulary (l : LanguageDef) : Decode ParametricDecode.Context := do
   let rs ← l.rewrites.mapM (fun r => ParametricImports.ordinaryRule H r)
   ParametricImports.checkNames ⟨fs,⟨cs,[],es ++ rs⟩⟩
 
-abbrev Choice (l : LanguageDef) := Option (Fin l.terms.length)
+abbrev Choice (l : LanguageDef.Source) := Option (Fin l.terms.length)
 
 def kind (r : GrammarRule) : Option CollType :=
   match r.bareParams with
   | [.simple _ (.collection k _)] => some k
   | _ => none
 
-def candidates (l : LanguageDef) (k : CollType) : List (Choice l) :=
+def candidates (l : LanguageDef.Source) (k : CollType) : List (Choice l) :=
   none :: ((List.finRange l.terms.length).filter
     (fun i => kind (l.terms.get i) == some k)).map some
 
@@ -183,12 +183,12 @@ def rule (p : Body) : M Body := do
     return {site with arguments := ← site.arguments.mapM (term w)}
   return ({r with premises := ps, left := a, right := b},rest)
 
-abbrev Read (l : LanguageDef) := StateT (List (Choice l)) (Except String)
+abbrev Read (l : LanguageDef.Source) := StateT (List (Choice l)) (Except String)
 
 /-- The notation supplies the eligible constructors for a literal. The
 execution signature checks already applied heads. When both coincide,
 a bare constructor must already be represented by its collection. -/
-def read (l : LanguageDef) (operations : List GrammarRule) : Walk (Read l) where
+def read (l : LanguageDef.Source) (operations : List GrammarRule) : Walk (Read l) where
   operation label args := do
     if let some r := operations.find? (·.label == label) then
       if (kind r).isSome then

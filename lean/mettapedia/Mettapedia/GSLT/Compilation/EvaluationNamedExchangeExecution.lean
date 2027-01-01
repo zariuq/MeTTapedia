@@ -42,7 +42,7 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPu
 
 protected abbrev authored := DeclaredRewriteRuleControls.PermutingRule.module
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (authored)
-protected def asMachine (l : LanguageDef) (ok : staticOK l = true) (order : issues l strategy = []) : Machine :=
+protected def asMachine (l : LanguageDef.Source) (ok : staticOK l = true) (order : issues l strategy = []) : Machine :=
   ⟨l,strategy,by
     obtain ⟨valid,_,_,_,quiet,_,_⟩ := conditions ok
     have free := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp

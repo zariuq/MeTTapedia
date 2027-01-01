@@ -32,7 +32,7 @@ def closeRootCollectionRest : Pattern → Pattern
   | pattern => pattern
 
 theorem WellSorted.HasType.closeRootCollectionRest
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {term : Pattern} {type : TypeExpr}
     (typed : HasType language free bound term type) :
     HasType language free bound (closeRootCollectionRest term) type := by

@@ -27,7 +27,7 @@ open Syntax CanonicalBags DerivedContexts GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef
 open WellSorted GeneralTypedOccurrence
 
-theorem presents_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem presents_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elementType : TypeExpr} {kind : CollType}
     {left right : List Pattern} (same : Presents kind left right)
     (typed : ElementsHaveType language free bound left elementType) :
@@ -76,7 +76,7 @@ theorem liftResidual_fill (origin : TypingFrame) (kind : CollType) (rest : List 
 
 /-- No typing authority is obtained from equality alone: the supplied inner
 site is already licensed, and the collection keeps its declared element type. -/
-theorem licensed_direct_residual {language : LanguageDef} {free : FreeTypeContext}
+theorem licensed_direct_residual {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {elementType : TypeExpr} {kind : CollType} {items rest : List Pattern}
     {value : Pattern} {inner : SiteData}
@@ -96,7 +96,7 @@ theorem licensed_direct_residual {language : LanguageDef} {free : FreeTypeContex
 
 /-- Authored collection constructors retain the original declaration identity
 and its declared result sort. -/
-theorem licensed_authored_residual {language : LanguageDef} {free : FreeTypeContext}
+theorem licensed_authored_residual {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {elementType : TypeExpr} {kind : CollType} {items rest : List Pattern}
     {value : Pattern} {inner : SiteData} {rule : GrammarRule} {declaration : Nat}
@@ -119,7 +119,7 @@ theorem licensed_authored_residual {language : LanguageDef} {free : FreeTypeCont
 
 /-- Every valid set or bag residual has a finite enumerated, licensed context
 with the same source class and every same replacement class. -/
-theorem direct_residual_coverage {language : LanguageDef} {free : FreeTypeContext}
+theorem direct_residual_coverage {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {elementType : TypeExpr} {kind : CollType} {items rest : List Pattern}
     {selected : Nat} {inner : SiteData}
@@ -153,7 +153,7 @@ theorem direct_residual_coverage {language : LanguageDef} {free : FreeTypeContex
 
 /-- The same finite residual enumeration preserves an authored collection
 constructor's declaration identity and result sort. -/
-theorem authored_residual_coverage {language : LanguageDef} {free : FreeTypeContext}
+theorem authored_residual_coverage {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {elementType : TypeExpr} {kind : CollType} {items rest : List Pattern}
     {selected : Nat} {inner : SiteData} {rule : GrammarRule} {declaration : Nat}
@@ -190,7 +190,7 @@ theorem authored_residual_coverage {language : LanguageDef} {free : FreeTypeCont
     exact canon_collection_of_presents kind none ((presents_cons equal _).map canon)
 
 /-- The executable direct-site family covers every semantic residual class. -/
-theorem direct_site_coverage {language : LanguageDef} {free : FreeTypeContext}
+theorem direct_site_coverage {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {elementType : TypeExpr} {kind : CollType} {items rest : List Pattern}
     {selected : Nat} {inner : SiteData}
@@ -216,7 +216,7 @@ theorem direct_site_coverage {language : LanguageDef} {free : FreeTypeContext}
 
 /-- The executable authored-site family has the same coverage while retaining
 the exact constructor declaration. -/
-theorem authored_site_coverage {language : LanguageDef} {free : FreeTypeContext}
+theorem authored_site_coverage {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {elementType : TypeExpr} {kind : CollType} {items rest : List Pattern}
     {selected : Nat} {inner : SiteData} {rule : GrammarRule} {declaration : Nat}

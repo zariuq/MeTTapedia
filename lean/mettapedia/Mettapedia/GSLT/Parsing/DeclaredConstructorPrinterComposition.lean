@@ -14,7 +14,7 @@ namespace Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.GrammarDerives
 
-theorem print?_structural (language : LanguageDef) (literal : String → List Nat)
+theorem print?_structural (language : LanguageDef.Source) (literal : String → List Nat)
     (lexical : LexicalPrinter) (sort label : String) (children : List Pattern) (row : GrammarRule)
     (structural : lexical sort = none) (selected : constructor? language label sort = some row) :
     print? language literal lexical sort (.apply label children) =
@@ -22,7 +22,7 @@ theorem print?_structural (language : LanguageDef) (literal : String → List Na
   rw [print?,structural,selected]
   rfl
 
-theorem print?_unary (language : LanguageDef) (literal : String → List Nat)
+theorem print?_unary (language : LanguageDef.Source) (literal : String → List Nat)
     (lexical : LexicalPrinter) (sort label parameter childSort : String) (child : Pattern) (row : GrammarRule)
     (structural : lexical sort = none) (selected : constructor? language label sort = some row)
     (layout : row.syntaxPattern = [.nonTerminal parameter])
@@ -31,7 +31,7 @@ theorem print?_unary (language : LanguageDef) (literal : String → List Nat)
   rw [print?_structural _ _ _ _ _ _ _ structural selected,layout]
   simp [printItems?,parameterSort]
 
-theorem print?_binary (language : LanguageDef) (literal : String → List Nat)
+theorem print?_binary (language : LanguageDef.Source) (literal : String → List Nat)
     (lexical : LexicalPrinter) (sort label firstParameter secondParameter firstSort secondSort : String)
     (first second : Pattern) (row : GrammarRule)
     (structural : lexical sort = none) (selected : constructor? language label sort = some row)

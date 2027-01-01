@@ -11,7 +11,7 @@ public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 /-!
 # Authored evidence-bearing FOF Skolemization
 
-This LanguageDef translates canonical prenex FOF into the disjoint Skolem
+This LanguageDef.Source translates canonical prenex FOF into the disjoint Skolem
 signature.  Existential binders allocate generated symbols from an explicit
 frontier and record each introduced identity and arity in the result.  The
 formula traversal consumes only the independently verified term substrate;
@@ -259,7 +259,7 @@ def rewrites : List RewriteRule := matrixRewrites ++ formRewrites
 
 theorem rewrite_count : rewrites.length = 11 := by decide
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofSkolemization"
   types := TptpFofSkolemTermLanguageDef.language.types ++ [
     ("TptpFofSkolemize:MatrixResult" : TypeDecl),
@@ -275,7 +275,7 @@ def language : LanguageDef := {
 @[simp] theorem language_typeNames : language.typeNames =
     TptpFofSkolemTermLanguageDef.language.typeNames ++ [
       "TptpFofSkolemize:MatrixResult", "TptpFofSkolemize:FormResult"] := by
-  simp only [language, LanguageDef.typeNames, List.map_append]
+  simp only [language, LanguageDef.Source.typeNames, List.map_append]
   rfl
 
 @[simp] theorem language_constructorSignatures :
@@ -380,14 +380,14 @@ local macro "certify_skolemization_row" : tactic =>
       TptpFofSkolemLanguageDef.introducedSymbol,
       TptpFofSkolemLanguageDef.introducedNil,
       TptpFofSkolemLanguageDef.introducedCons,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead])
 
 private theorem constructorLabels_nodup :
@@ -599,9 +599,10 @@ private theorem inherited_schema_avoids_added (rewrite : RewriteRule)
       TptpFofSkolemTermLanguageDef.translateTermsRequest,
       TptpFofSkolemTermLanguageDef.translateTermsResult,
       TptpFofSkolemTermLanguageDef.typed,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-      LanguageDef.premiseFvarNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseForAllParams, Pattern.freeFvarNames] <;> aesop
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+      LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premisePatterns,
+      LanguageDef.Source.premiseForAllParams, Pattern.freeFvarNames]
+  all_goals aesop
 
 private def inheritedExtendsFor (rewrite : RewriteRule)
     (membership : rewrite ∈ TptpFofSkolemTermLanguageDef.rewrites) :
@@ -640,7 +641,7 @@ private theorem every_rewrite_certificate (rewrite : RewriteRule)
       (every_authored_rewrite_checked rewrite authored)
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     exact RewriteValidationCertificate.validateRewrite_eq_nil
@@ -674,7 +675,7 @@ def sourceInclusion :
     exact List.mem_append_left _ membership
 
 /-- The complete authored Skolemization presentation belongs to the canonical
-LanguageDef wire fragment. -/
+LanguageDef.Source wire fragment. -/
 theorem language_supported : CanonicalWire.languageSupported language := by
   decide +kernel
 

@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Authoring
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.Authoring
 public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
 public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
 public import Mettapedia.GSLT.LanguageDef.KernelAuthority
@@ -22,10 +22,10 @@ open Mettapedia.GSLT.LanguageDef.ExtensionComposition
 
 /-! ## Portable dependent presentation layers
 
-A portable layer supplies an actual codec for every base language. This is a
-capability of a particular layer, not a claim that arbitrary Lean functions,
-relations or types can be serialized. Products reuse the established dependent
-product layer, and the full core stays the existing five-field LanguageDef.
+A portable layer supplies a codec for every base presentation it supports.
+`LanguageDefV3` stores a schema, the five source fields in `LanguageDefV2`
+and the declarations encoded at that source. Products combine the codecs
+over the same base. Decoding the source does not issue a checked core.
 -/
 
 namespace Portable
@@ -37,24 +37,24 @@ open Mettapedia.GSLT.LanguageDef.CettaWire (Term encodeList decodeList decodeLis
 
 universe u v
 
-abbrev LayerCodec (layerSpec : CompositionalLayer.{0, u} LanguageDef) :=
-  (base : LanguageDef) → PartialCodec (layerSpec.Fiber base) Term
+abbrev LayerCodec (layerSpec : CompositionalLayer.{0, u} LanguageDef.Source) :=
+  (base : LanguageDef.Source) → PartialCodec (layerSpec.Fiber base) Term
 
-def coreCodec : PartialCodec LanguageDef Term where
+def sourceCodec : PartialCodec LanguageDef.Source Term where
   encode := ModuleAlgebra.NativeAuthoring.Wire.language
   decode := ModuleAlgebra.NativeAuthoring.Wire.language?
   decode_encode := ModuleAlgebra.NativeAuthoring.Wire.language_roundtrip
 
 /-! ## Portable authored syntax
 
-The grammar is an ordinary complete five-field core. Its lexical profile is
-retained beside it as data, without adding a field to `LanguageDef` or changing
+The grammar is an five-field source presentation. Its lexical profile is
+retained beside it as data, without adding a field to `LanguageDef.Source` or changing
 the module envelope. Reading this specification does not certify lexical
 admission, packed parsing, ambiguity selection or execution.
 -/
 
 structure SyntaxDescription where
-  grammar : LanguageDef
+  grammar : LanguageDef.Source
   profile : Parsing.ParserProfileSemantics.ParserProfileLayer
   deriving Repr
 
@@ -214,12 +214,12 @@ theorem lexicalData_noncanonical_natural_refused :
 
 def syntaxTerm (description : SyntaxDescription) : Term :=
   .application "GSLTSyntaxV1"
-    [coreCodec.encode description.grammar,
+    [sourceCodec.encode description.grammar,
       Parsing.ParserProfileWire.encode description.profile]
 
 def syntax? : Term → Option SyntaxDescription
   | .application "GSLTSyntaxV1" [grammar, profile] => do
-      let decodedGrammar ← coreCodec.decode grammar
+      let decodedGrammar ← sourceCodec.decode grammar
       let decodedProfile ← Parsing.ParserProfileWire.decode? profile
       pure ⟨decodedGrammar, decodedProfile⟩
   | _ => none
@@ -227,7 +227,7 @@ def syntax? : Term → Option SyntaxDescription
 @[simp] theorem syntax_roundtrip (description : SyntaxDescription) :
     syntax? (syntaxTerm description) = some description := by
   cases description
-  simp [syntax?, syntaxTerm, coreCodec.decode_encode,
+  simp [syntax?, syntaxTerm, sourceCodec.decode_encode,
     Parsing.ParserProfileWire.decode_encode]
 
 def syntaxCodec : PartialCodec SyntaxDescription Term where
@@ -291,8 +291,8 @@ theorem syntax_wrong_arity (grammar profile extra : Term) :
 #print axioms syntaxTerm_injective
 #print axioms syntax_wrong_arity
 
-def productCodec {left : CompositionalLayer.{0, u} LanguageDef}
-    {right : CompositionalLayer.{0, v} LanguageDef}
+def productCodec {left : CompositionalLayer.{0, u} LanguageDef.Source}
+    {right : CompositionalLayer.{0, v} LanguageDef.Source}
     (first : LayerCodec left) (second : LayerCodec right) :
     LayerCodec (left.product right) := fun base => {
   encode := fun value => .application "LayerPair"
@@ -308,74 +308,74 @@ def productCodec {left : CompositionalLayer.{0, u} LanguageDef}
     rcases value with ⟨left, right⟩
     simp [(first base).decode_encode, (second base).decode_encode] }
 
-def theoryTerm {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) (theory : ExtendedLanguageDef layerSpec) : Term :=
-  .application "ExtendedLanguageDefV1"
-    [.string schema, coreCodec.encode theory.toLanguageDef,
-      (codec theory.toLanguageDef).encode theory.extension]
+def theoryTerm {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) (theory : LanguageDef layerSpec) : Term :=
+  .application "LanguageDefV3"
+    [.string schema, sourceCodec.encode theory.base,
+      (codec theory.base).encode theory.extension]
 
-def theory? {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) : Term → Option (ExtendedLanguageDef layerSpec)
-  | .application "ExtendedLanguageDefV1" [.string actual, language, extension] =>
+def theory? {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) : Term → Option (LanguageDef layerSpec)
+  | .application "LanguageDefV3" [.string actual, language, extension] =>
       if actual ≠ schema then none else
-        match coreCodec.decode language with
+        match sourceCodec.decode language with
         | none => none
         | some base => ((codec base).decode extension).map (fun payload => ⟨base, payload⟩)
   | _ => none
 
-@[simp] theorem theory_roundtrip {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) (theory : ExtendedLanguageDef layerSpec) :
+@[simp] theorem theory_roundtrip {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) (theory : LanguageDef layerSpec) :
     theory? schema codec (theoryTerm schema codec theory) = some theory := by
   rcases theory with ⟨base, extension⟩
-  simp [theory?, theoryTerm, coreCodec.decode_encode, (codec base).decode_encode]
+  simp [theory?, theoryTerm, sourceCodec.decode_encode, (codec base).decode_encode]
 
-def theoryCodec {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def theoryCodec {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) :
-    PartialCodec (ExtendedLanguageDef layerSpec) Term where
+    PartialCodec (LanguageDef layerSpec) Term where
   encode := theoryTerm schema codec
   decode := theory? schema codec
   decode_encode := theory_roundtrip schema codec
 
 /-- A portable theory is an ordinary module export specification. -/
-def specification {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) (theory : ExtendedLanguageDef layerSpec) : Value :=
+def specification {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) (theory : LanguageDef layerSpec) : Value :=
   Value.Wire.quoteTerm (theoryTerm schema codec theory)
 
-def admitSpecification? {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def admitSpecification? {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) (value : Value) :
-    Option (ExtendedLanguageDef layerSpec) :=
+    Option (LanguageDef layerSpec) :=
   match Value.Wire.readTerm? value with
   | none => none
   | some term => theory? schema codec term
 
-@[simp] theorem specification_roundtrip {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) (theory : ExtendedLanguageDef layerSpec) :
+@[simp] theorem specification_roundtrip {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) (theory : LanguageDef layerSpec) :
     admitSpecification? schema codec (specification schema codec theory) = some theory := by
   simp [admitSpecification?, specification]
 
-def renderTheory {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) (theory : ExtendedLanguageDef layerSpec) : String :=
+def renderTheory {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) (theory : LanguageDef layerSpec) : String :=
   Text.render (theoryTerm schema codec theory)
 
-def readTheory? {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def readTheory? {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) (source : String) :
-    Option (ExtendedLanguageDef layerSpec) :=
+    Option (LanguageDef layerSpec) :=
   match Text.read? source with
   | none => none
   | some term => theory? schema codec term
 
-@[simp] theorem readTheory_renderTheory {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) (theory : ExtendedLanguageDef layerSpec) :
+@[simp] theorem readTheory_renderTheory {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) (theory : LanguageDef layerSpec) :
     readTheory? schema codec (renderTheory schema codec theory) = some theory := by
   simp [readTheory?, renderTheory]
 
 /-- A reader for another declared layer cannot reinterpret its payload. The
 rejection happens before the dependent extension decoder is invoked. -/
 theorem readTheory_renderTheory_otherSchema
-    {source : CompositionalLayer.{0, u} LanguageDef}
-    {target : CompositionalLayer.{0, v} LanguageDef}
+    {source : CompositionalLayer.{0, u} LanguageDef.Source}
+    {target : CompositionalLayer.{0, v} LanguageDef.Source}
     (sourceSchema targetSchema : String) (sourceCodec : LayerCodec source)
-    (targetCodec : LayerCodec target) (theory : ExtendedLanguageDef source)
+    (targetCodec : LayerCodec target) (theory : LanguageDef source)
     (different : sourceSchema ≠ targetSchema) :
     readTheory? targetSchema targetCodec (renderTheory sourceSchema sourceCodec theory) = none := by
   unfold readTheory? renderTheory
@@ -384,75 +384,75 @@ theorem readTheory_renderTheory_otherSchema
 
 /-- The decoded layer elaborates to exactly the original payload, over the
 same core. This invokes the layer's authored elaborator after the text proof. -/
-theorem readTheory_elaboration {layerSpec : CompositionalLayer.{0, u} LanguageDef}
-    (schema : String) (codec : LayerCodec layerSpec) (theory : ExtendedLanguageDef layerSpec) :
+theorem readTheory_elaboration {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
+    (schema : String) (codec : LayerCodec layerSpec) (theory : LanguageDef layerSpec) :
     (readTheory? schema codec (renderTheory schema codec theory)).bind
-      (fun read => (layerSpec.elaborate read.toLanguageDef read.authoredSource).map
-        (fun payload => (⟨read.toLanguageDef, payload⟩ : Sigma layerSpec.Fiber))) =
-      some ⟨theory.toLanguageDef, theory.extension⟩ := by
+      (fun read => (layerSpec.elaborate read.base read.authoredSource).map
+        (fun payload => (⟨read.base, payload⟩ : Sigma layerSpec.Fiber))) =
+      some ⟨theory.base, theory.extension⟩ := by
   rw [readTheory_renderTheory]
-  simp only [Option.bind_some, ExtendedLanguageDef.elaborate_authoredSource, Option.map_some]
+  simp only [Option.bind_some, LanguageDef.elaborate_authoredSource, Option.map_some]
 
 /-- Origin and label are physical data independent of the body. -/
-def entryTerm {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def entryTerm {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec)
-    (entry : Entry Term Term (ExtendedLanguageDef layerSpec)) : Term :=
+    (entry : Entry Term Term (LanguageDef layerSpec)) : Term :=
   ModuleAlgebra.NativeAuthoring.importEntryTerm
     ⟨entry.origin, entry.label, theoryTerm schema codec entry.body⟩
 
-def entry? {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def entry? {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) (term : Term) :
-    Option (Entry Term Term (ExtendedLanguageDef layerSpec)) :=
+    Option (Entry Term Term (LanguageDef layerSpec)) :=
   match ModuleAlgebra.NativeAuthoring.decodeImportEntry? term with
   | none => none
   | some entry => (theory? schema codec entry.body).map (fun body => ⟨entry.origin, entry.label, body⟩)
 
-@[simp] theorem entry_roundtrip {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+@[simp] theorem entry_roundtrip {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec)
-    (entry : Entry Term Term (ExtendedLanguageDef layerSpec)) :
+    (entry : Entry Term Term (LanguageDef layerSpec)) :
     entry? schema codec (entryTerm schema codec entry) = some entry := by
   cases entry
   simp [entry?, entryTerm]
 
-def renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec)
-    (entries : List (Entry Term Term (ExtendedLanguageDef layerSpec))) : String :=
+    (entries : List (Entry Term Term (LanguageDef layerSpec))) : String :=
   Text.render (encodeList (entryTerm schema codec) entries)
 
-def readEntries? {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def readEntries? {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) (source : String) :
-    Option (List (Entry Term Term (ExtendedLanguageDef layerSpec))) :=
+    Option (List (Entry Term Term (LanguageDef layerSpec))) :=
   match Text.read? source with
   | none => none
   | some term => decodeList (entry? schema codec) term
 
-@[simp] theorem readEntries_renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+@[simp] theorem readEntries_renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec)
-    (entries : List (Entry Term Term (ExtendedLanguageDef layerSpec))) :
+    (entries : List (Entry Term Term (LanguageDef layerSpec))) :
     readEntries? schema codec (renderEntries schema codec entries) = some entries := by
   simp [readEntries?, renderEntries, decodeList_encodeList]
 
 /-- Full entry lists round-trip before import coherence decides whether an
 ancestor is shared. Equal-valued rewrite occurrences inside a body are untouched. -/
-theorem renderEntries_injective {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+theorem renderEntries_injective {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) :
     Function.Injective (renderEntries schema codec) := by
   intro first second same
   have := congrArg (readEntries? schema codec) same
   simpa only [readEntries_renderEntries, Option.some.injEq] using this
 
-def assembleText? {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def assembleText? {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) (name source : String) :
-    Option LanguageDef :=
+    Option LanguageDef.Source :=
   (readEntries? schema codec source).map fun entries =>
-    ModuleAlgebra.NativeAuthoring.assemble name (entries.map fun entry => entry.body.toLanguageDef)
+    ModuleAlgebra.NativeAuthoring.assemble name (entries.map fun entry => entry.body.base)
 
-theorem assembleText_renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+theorem assembleText_renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) (name : String)
-    (entries : List (Entry Term Term (ExtendedLanguageDef layerSpec))) :
+    (entries : List (Entry Term Term (LanguageDef layerSpec))) :
     assembleText? schema codec name (renderEntries schema codec entries) =
       some (ModuleAlgebra.NativeAuthoring.assemble name
-        (entries.map fun entry => entry.body.toLanguageDef)) := by
+        (entries.map fun entry => entry.body.base)) := by
   simp [assembleText?]
 
 /-- Sharing is selected by the established import policy, after inert text
@@ -463,14 +463,14 @@ def checkedEntries? (contract : ModuleAlgebra.NativeAuthoring.ImportContract)
   let entries ← decodeList ModuleAlgebra.NativeAuthoring.decodeImportEntry? term
   contract.check? entries
 
-def rawEntry {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+def rawEntry {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec)
-    (entry : Entry Term Term (ExtendedLanguageDef layerSpec)) : Entry Term Term Term :=
+    (entry : Entry Term Term (LanguageDef layerSpec)) : Entry Term Term Term :=
   ⟨entry.origin, entry.label, theoryTerm schema codec entry.body⟩
 
-private theorem rawEntries_decode {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+private theorem rawEntries_decode {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec)
-    (entries : List (Entry Term Term (ExtendedLanguageDef layerSpec))) :
+    (entries : List (Entry Term Term (LanguageDef layerSpec))) :
     decodeList ModuleAlgebra.NativeAuthoring.decodeImportEntry?
       (encodeList (entryTerm schema codec) entries) =
       some (entries.map (rawEntry schema codec)) := by
@@ -478,15 +478,15 @@ private theorem rawEntries_decode {layerSpec : CompositionalLayer.{0, u} Languag
     (fun entry => ModuleAlgebra.NativeAuthoring.decodeImportEntry_importEntryTerm
       (rawEntry schema codec entry)) entries
 
-theorem checkedEntries_renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+theorem checkedEntries_renderEntries {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (contract : ModuleAlgebra.NativeAuthoring.ImportContract)
     (schema : String) (codec : LayerCodec layerSpec)
-    (entries : List (Entry Term Term (ExtendedLanguageDef layerSpec))) :
+    (entries : List (Entry Term Term (LanguageDef layerSpec))) :
     checkedEntries? contract (renderEntries schema codec entries) =
       contract.check? (entries.map (rawEntry schema codec)) := by
   simp [checkedEntries?, renderEntries, rawEntries_decode]
 
-theorem rawEntry_injective {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+theorem rawEntry_injective {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (schema : String) (codec : LayerCodec layerSpec) :
     Function.Injective (rawEntry schema codec) := by
   intro first second same
@@ -499,10 +499,10 @@ theorem rawEntry_injective {layerSpec : CompositionalLayer.{0, u} LanguageDef}
 
 /-- Text composition joins the original declaration occurrences, before the
 import policy decides which repeated ancestor is one shared declaration. -/
-theorem checkedEntries_append {layerSpec : CompositionalLayer.{0, u} LanguageDef}
+theorem checkedEntries_append {layerSpec : CompositionalLayer.{0, u} LanguageDef.Source}
     (contract : ModuleAlgebra.NativeAuthoring.ImportContract)
     (schema : String) (codec : LayerCodec layerSpec)
-    (first second : List (Entry Term Term (ExtendedLanguageDef layerSpec))) :
+    (first second : List (Entry Term Term (LanguageDef layerSpec))) :
     checkedEntries? contract (renderEntries schema codec (first ++ second)) =
       contract.join? (first.map (rawEntry schema codec)) (second.map (rawEntry schema codec)) := by
   rw [checkedEntries_renderEntries, List.map_append]
@@ -566,8 +566,7 @@ def exportsCodec : LayerCodec ModuleAlgebra.UpstreamTheoryQuotation.exportLayer 
 /-- Independent layer products are genuinely compositional: the canonical
 payload source still uses the existing product GSLT and its elaboration laws. -/
 theorem product_theory_roundtrip
-    (theory : ExtendedLanguageDef
-      (calculusLayer.product ModuleAlgebra.UpstreamTheoryQuotation.exportLayer)) :
+    (theory : LanguageDef (calculusLayer.product ModuleAlgebra.UpstreamTheoryQuotation.exportLayer)) :
     readTheory? "calculus+exports/1" (productCodec calculusCodec exportsCodec)
         (renderTheory "calculus+exports/1" (productCodec calculusCodec exportsCodec) theory) =
       some theory :=

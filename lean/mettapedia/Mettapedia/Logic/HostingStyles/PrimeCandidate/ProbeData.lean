@@ -83,7 +83,7 @@ theorem contract_quoted_numeral (count : Nat) :
 
 /-- **Every numeral is an atom**, beneath any binders, of every language that
 declares the equation constructor and the unit atom. -/
-theorem numeral_wellSorted_in {lang : LanguageDef}
+theorem numeral_wellSorted_in {lang : LanguageDef.Source}
     (equation : MeTTaZero.equationConstructor ∈ lang.terms) (unit : unitConstructor ∈ lang.terms)
     (bound : List TypeExpr) (count : Nat) :
     OpenPatternWellSorted lang FreeTypeContext.empty bound (.base "Atom") (numeral count) := by

@@ -495,7 +495,7 @@ theorem extend_apply_of_notMem (free : FreeTypeContext) (entries : List (String 
 
 /-- Close the finite extension into outer bound slots, leaving the ambient
 lookup available for all other free variables. -/
-theorem closeContext_typed_into {language : LanguageDef} {free : FreeTypeContext}
+theorem closeContext_typed_into {language : LanguageDef.Source} {free : FreeTypeContext}
     (entries : List (String × TypeExpr)) {bound : List TypeExpr}
     {pattern : Pattern} {sort : TypeExpr}
     (typed : HasType language (extend free entries) bound pattern sort) :
@@ -517,7 +517,7 @@ theorem closeContext_typed_into {language : LanguageDef} {free : FreeTypeContext
         List.singleton_append] using ih closed
 
 /-- Closing the entire finite free context yields a term with empty free context. -/
-theorem closeContext_typed {language : LanguageDef}
+theorem closeContext_typed {language : LanguageDef.Source}
     (entries : List (String × TypeExpr)) {bound : List TypeExpr}
     {pattern : Pattern} {sort : TypeExpr}
     (typed : HasType language (FreeTypeContext.ofList entries) bound pattern sort) :
@@ -526,7 +526,7 @@ theorem closeContext_typed {language : LanguageDef}
   closeContext_typed_into entries (by simpa only [extend_empty] using typed)
 
 /-- The executable inverse recovers every independently typed source body. -/
-theorem openContext_closeContext {language : LanguageDef}
+theorem openContext_closeContext {language : LanguageDef.Source}
     (entries : List (String × TypeExpr)) {bound : List TypeExpr}
     {pattern : Pattern} {sort : TypeExpr}
     (typed : HasType language (FreeTypeContext.ofList entries) bound pattern sort) :
@@ -557,7 +557,7 @@ theorem ofList_lookup_of_mem (entries : List (String × TypeExpr))
 /-- Opening consumes the finite bound suffix using the actual free lookup
 at each recorded name. This states the primitive compatibility requirement
 without presuming that duplicate names have equal sorts. -/
-theorem openContext_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem openContext_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     (entries : List (String × TypeExpr))
     (lookups : ∀ entry ∈ entries, free entry.1 = some entry.2)
     {bound : List TypeExpr} {pattern : Pattern} {sort : TypeExpr}
@@ -580,7 +580,7 @@ theorem openContext_typed {language : LanguageDef} {free : FreeTypeContext}
 
 /-- An arbitrary intrinsically typed closed body becomes an independently
 well-sorted open source after the finite context's distinct names are restored. -/
-theorem openContext_typed_of_nodup {language : LanguageDef}
+theorem openContext_typed_of_nodup {language : LanguageDef.Source}
     (entries : List (String × TypeExpr)) (unique : (entries.map Prod.fst).Nodup)
     {bound : List TypeExpr} {pattern : Pattern} {sort : TypeExpr}
     (typed : HasType language FreeTypeContext.empty
@@ -619,7 +619,7 @@ private theorem freeVars_subset_freeFvarNames (pattern : Pattern) : freeVars pat
 /-- A body under the bound suffix has the same type after opening it at
 distinct names fresh for the body. The names need only avoid the body's
 footprint, so the ambient free context need not be finite. -/
-theorem openContext_typed_iff {language : LanguageDef} {free : FreeTypeContext}
+theorem openContext_typed_iff {language : LanguageDef.Source} {free : FreeTypeContext}
     (entries : List (String × TypeExpr)) (distinct : (entries.map Prod.fst).Nodup)
     {bound : List TypeExpr} {pattern : Pattern} {sort : TypeExpr}
     (fresh : ∀ name ∈ entries.map Prod.fst, name ∉ pattern.freeFvarNames) :
@@ -846,13 +846,13 @@ theorem entriesOn_compatible (free : FreeTypeContext) (used : List String) :
 /-- Receipt data reuses the original sorted binding Term. Its finite header
 names exactly the additional bound suffix; the source stays independently
 submitted to the readback checker. -/
-structure SourceReceiptData (language : LanguageDef) (bound : List TypeExpr) (sort : TypeExpr) where
+structure SourceReceiptData (language : LanguageDef.Source) (bound : List TypeExpr) (sort : TypeExpr) where
   entries : List (String × TypeExpr)
   term : Term (signatureOf language) (bound ++ contextSorts entries) sort
 
 /-- Check the finite context, the actual source spine, and exact restoration
 of the submitted source. All proofs are reconstructed from these checks. -/
-def SourceReceiptData.accepts {language : LanguageDef} {bound : List TypeExpr} {sort : TypeExpr}
+def SourceReceiptData.accepts {language : LanguageDef.Source} {bound : List TypeExpr} {sort : TypeExpr}
     (receipt : SourceReceiptData language bound sort) (source : Pattern) : Bool :=
   compatibleHeader receipt.entries &&
     SourceReadback.check receipt.term (closeContext bound.length receipt.entries source) &&
@@ -860,7 +860,7 @@ def SourceReceiptData.accepts {language : LanguageDef} {bound : List TypeExpr} {
 
 /-- Readback restores the original raw source judgment, including its
 substitution and binder/collection metadata domain. -/
-theorem SourceReceiptData.sound {language : LanguageDef} {bound : List TypeExpr} {sort : TypeExpr}
+theorem SourceReceiptData.sound {language : LanguageDef.Source} {bound : List TypeExpr} {sort : TypeExpr}
     (receipt : SourceReceiptData language bound sort) (source : Pattern)
     (accepted : receipt.accepts source = true) :
     HasType language (FreeTypeContext.ofList receipt.entries) bound source sort := by
@@ -877,7 +877,7 @@ theorem SourceReceiptData.sound {language : LanguageDef} {bound : List TypeExpr}
 
 /-- Every independently typed source has finite, checkable receipt data.
 The header preserves all free lookups used by that source. -/
-theorem SourceReceiptData.exists_of_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem SourceReceiptData.exists_of_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {source : Pattern} {sort : TypeExpr}
     (typed : HasType language free bound source sort) :
     ∃ receipt : SourceReceiptData language bound sort,
@@ -909,12 +909,12 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 set_option autoImplicit false
 
 /-- An existing intrinsic term supplies receipt data without proof search. -/
-def SourceReceiptData.ofTerm {language : LanguageDef} {bound : List TypeExpr} {sort : TypeExpr}
+def SourceReceiptData.ofTerm {language : LanguageDef.Source} {bound : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf language) bound sort) : SourceReceiptData language bound sort where
   entries := []
   term := (List.append_nil bound).symm ▸ term
 
-theorem SourceReceiptData.ofTerm_accepts {language : LanguageDef} {bound : List TypeExpr} {sort : TypeExpr}
+theorem SourceReceiptData.ofTerm_accepts {language : LanguageDef.Source} {bound : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf language) bound sort) :
     (SourceReceiptData.ofTerm term).accepts (erase term) = true := by
   have compare : SourceReadback.check (SourceReceiptData.ofTerm term).term (erase term) =

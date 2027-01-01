@@ -43,14 +43,14 @@ open EquationSemantics
 
 /-- Both sides of every authored equation are constructor applications headed
 by something other than `label`. -/
-def EquationHeadsAvoid (language : LanguageDef) (label : String) : Prop :=
+def EquationHeadsAvoid (language : LanguageDef.Source) (label : String) : Prop :=
   ∀ equation : Equation, List.Mem equation language.equations →
     (∃ head arguments, equation.left = .apply head arguments ∧ head ≠ label) ∧
       (∃ head arguments, equation.right = .apply head arguments ∧ head ≠ label)
 
 section Rigidity
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {label : String}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {label : String}
 
 /-- A schema headed by another constructor matches no term headed by `label`. -/
 theorem matchPattern_apply_eq_nil_of_ne {head : String} {schema arguments : List Pattern}

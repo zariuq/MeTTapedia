@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
 # Typed WM steps in the shared operational presheaf lambda theory
 
 The existing language-dependent operational lambda theory uses the same
-internal OSLF reduction subfunctor as the authored `LanguageDef`. On constant
+internal OSLF reduction subfunctor as the authored `LanguageDef.Source`. On constant
 generalized programs, and only after fixing a real sort of the language, its
 rewrite relation reflects the authored semantic one-step relation. Combined
 with WM's typed encoding adequacy, this yields a biconditional on the image
@@ -34,14 +34,14 @@ open Mettapedia.OSLF.Framework.WMCalculusEncoding
 open Mettapedia.OSLF.Framework.WMCalculusContextClosure
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-/-- The core WM LanguageDef has an authored State sort and four typed
+/-- The core WM LanguageDef.Source has an authored State sort and four typed
 constructors. This chosen presheaf sort is still fixed to State. -/
 def wmStateSort : LangSort wmCoreLanguageDef := ⟨"State", by decide⟩
 
 /-- The typed one-step WM relation is exactly reduction of its encoded
 constant programs in the existing operational presheaf lambda theory.
 The restriction to typed images is essential: arbitrary raw patterns of
-the LanguageDef need not decode as sorted WM terms. -/
+the LanguageDef.Source need not decode as sorted WM terms. -/
 theorem wmStep_iff_nativeOperationalRewrite {s : WMSort}
     (source target : WMTerm s) :
     WMStep source target ↔

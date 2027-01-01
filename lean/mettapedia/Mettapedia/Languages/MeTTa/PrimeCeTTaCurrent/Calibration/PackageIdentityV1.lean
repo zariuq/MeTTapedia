@@ -109,7 +109,7 @@ def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
       .simple ("argument" ++ toString index) (.base calibrationCacheProfile.dataSort)
     syntaxPattern := [] }
 
-def cacheLanguage : LanguageDef :=
+def cacheLanguage : LanguageDef.Source :=
   { name := calibrationCacheProfile.cacheName
     types := [TypeDecl.plain calibrationCacheProfile.dataSort]
     terms := [dataConstructor "ppi.A" 0,

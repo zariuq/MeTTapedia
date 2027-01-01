@@ -885,12 +885,12 @@ def Family.Matches (family : Family) (state : Pattern) : Prop :=
 
 /-- The symbolic predecessors of a state: for each rule that runs backward, its left side with the
 values of each backward match of its right side, kept when its bound variables are in scope. -/
-def predecessors (language : LanguageDef) (target : Pattern) : List Family :=
+def predecessors (language : LanguageDef.Source) (target : Pattern) : List Family :=
   (language.rewrites.flatMap fun rule =>
     if ruleBackward rule then (matchBack rule.right target).map (Family.mk rule) else []).filter
       fun family => family.pattern.isWellScopedAt 0
 
-theorem mem_predecessors {language : LanguageDef} {target : Pattern} {family : Family} :
+theorem mem_predecessors {language : LanguageDef.Source} {target : Pattern} {family : Family} :
     family ∈ predecessors language target ↔
       family.rule ∈ language.rewrites ∧ ruleBackward family.rule = true ∧
         family.fixed ∈ matchBack family.rule.right target ∧ family.pattern.isWellScopedAt 0 = true := by
@@ -907,7 +907,7 @@ theorem mem_predecessors {language : LanguageDef} {target : Pattern} {family : F
     exact ⟨⟨rule, member, by simp [backward, fixedMember]⟩, inScope⟩
 
 /-- **Every state a symbolic predecessor stands for steps to the target.** -/
-theorem predecessors_sound {language : LanguageDef} {target : Pattern} {family : Family}
+theorem predecessors_sound {language : LanguageDef.Source} {target : Pattern} {family : Family}
     (member : family ∈ predecessors language target) {state : Pattern} (matches_ : family.Matches state) :
     target ∈ rootReducts language state := by
   obtain ⟨ruleMember, _, fixedMember, _⟩ := mem_predecessors.mp member
@@ -1001,7 +1001,7 @@ theorem scoped_applyBindings (fixed : Bindings) (pattern : Pattern) (free : subs
 
 /-- **Every object state that steps to the target is one a symbolic predecessor stands for**, when every
 rule runs backward. -/
-theorem predecessors_complete {language : LanguageDef}
+theorem predecessors_complete {language : LanguageDef.Source}
     (backward : ∀ rule ∈ language.rewrites, ruleBackward rule = true) {state target : Pattern}
     (object : ObjectState state) (step : target ∈ rootReducts language state) :
     ∃ family ∈ predecessors language target, family.Matches state := by
@@ -1170,7 +1170,7 @@ theorem instance_of_matches {family : Family} (literal : literalRule family.rule
     stateNameless bindings fun _ _ found => found⟩
 
 /-- **Every instance of a literal symbolic predecessor is a state it stands for.** -/
-theorem matches_of_instance {language : LanguageDef} {target : Pattern} {family : Family}
+theorem matches_of_instance {language : LanguageDef.Source} {target : Pattern} {family : Family}
     (member : family ∈ predecessors language target) (literal : literalRule family.rule = true) {state : Pattern}
     (instance_ : family.Instance state) : family.Matches state := by
   obtain ⟨_, backward, fixedMember, _⟩ := mem_predecessors.mp member
@@ -1222,7 +1222,7 @@ def joinCommutes : Bool :=
 
 /-- **The past box at a state**: every unordered collection join commutes, and every symbolic predecessor
 is accepted. -/
-def pastBoxCheck (language : LanguageDef) (accept : A → Bool) (target : Pattern) : Bool :=
+def pastBoxCheck (language : LanguageDef.Source) (accept : A → Bool) (target : Pattern) : Bool :=
   joinCommutes model elements && (predecessors language target).all (familyCheck model elements accept)
 
 variable {model elements}
@@ -1271,7 +1271,7 @@ theorem familyCheck_sound (complete : ∀ entry : A, entry ∈ elements) (comm :
 
 /-- **The past box of a model's native type at a state**: when the check passes, every object state
 stepping to the target in one step has an accepted value. -/
-theorem pastBox_of_check (complete : ∀ entry : A, entry ∈ elements) {language : LanguageDef} {accept : A → Bool}
+theorem pastBox_of_check (complete : ∀ entry : A, entry ∈ elements) {language : LanguageDef.Source} {accept : A → Bool}
     {target : Pattern} (backward : ∀ rule ∈ language.rewrites, ruleBackward rule = true)
     (checked : pastBoxCheck model elements language accept target = true) {state : Pattern}
     (object : ObjectState state) (step : target ∈ rootReducts language state) : accept (value model state) = true := by

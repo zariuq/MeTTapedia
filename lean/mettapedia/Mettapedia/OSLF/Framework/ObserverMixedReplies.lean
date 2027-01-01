@@ -28,7 +28,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 /-- A supply for homogeneous binders. Names are chosen from inside to
@@ -71,14 +71,14 @@ theorem restore_iff {ns : List String} (ok : Supply ns p) :
 def bag (xs : List Pattern) : Pattern := .collection .hashBag xs none
 
 /-- A position is available as ordinary data or a packed abstraction. -/
-def Projectable (lang : LanguageDef) (label : String) (n i : ℕ) : Prop :=
+def Projectable (lang : LanguageDef.Source) (label : String) (n i : ℕ) : Prop :=
   Isolated lang (getLabel label i) (projectionRule label n i) ∨
     ∃ s : Site, s.constructor = label ∧ s.arity = n ∧ s.index = i ∧
       Isolated lang s.take s.projection
 
 /-- A projection read using the generated context, with the packing
 constructor explicit in the binder case. -/
-def Delivered (base : BasePremiseEvaluator) (lang : LanguageDef)
+def Delivered (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (label : String) (args : List Pattern) (i : ℕ) (p : Pattern) : Prop :=
   (Isolated lang (getLabel label i) (projectionRule label args.length i) ∧
     Step base lang (.apply (getLabel label i) [.apply (argsLabel label) args]) p) ∨
@@ -116,7 +116,7 @@ inductive Atom where
   | parameter (x : String)
   | emptyBag (sort : String)
 
-inductive Seen (base : BasePremiseEvaluator) (lang : LanguageDef) :
+inductive Seen (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     Atom → Pattern → Prop where
   | bound (n) : Seen base lang (.bound n) (.bvar n)
   | parameter (x) : Seen base lang (.parameter x) (.fvar x)
@@ -145,7 +145,7 @@ theorem empty_iff {sort : String}
 
 /-- Each observation is an experiment on the generated MeTTaIL presentation.
 The recovered binder body is computed from what the application returns. -/
-inductive Reply (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType) :
+inductive Reply (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType) :
     Tag → Pattern → List Pattern → Prop where
   | constructor {c : String} {n : ℕ} {p : Pattern} {xs ys : List Pattern}
       (ok : Opening lang cut c n) (head : Returns base lang cut c p xs)

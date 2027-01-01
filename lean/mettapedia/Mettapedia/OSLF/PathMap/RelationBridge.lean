@@ -147,7 +147,7 @@ theorem query_comm_bridge {α : Type*} [RelationalSpace α] (a : α) :
 
 /-! ## Backend Preservation: RelationalSpace → OSLF Synthesis -/
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 
 /-- Two `RelationEnv`s with equal `tuples` are equal. -/
 theorem RelationEnv.ext_tuples {env₁ env₂ : RelationEnv}
@@ -172,7 +172,7 @@ theorem langReducesUsing_of_spacesAgree {α β : Type*}
     (a : α) (b : β)
     (hagree : ∀ rel args,
       RelationalSpace.query a rel args = RelationalSpace.query b rel args)
-    (lang : LanguageDef) (p q : Pattern) :
+    (lang : LanguageDef.Source) (p q : Pattern) :
     Mettapedia.OSLF.Framework.TypeSynthesis.langReducesUsing
         (toRelationEnv a) lang p q ↔
       Mettapedia.OSLF.Framework.TypeSynthesis.langReducesUsing
@@ -186,7 +186,7 @@ theorem langDiamondUsing_of_spacesAgree {α β : Type*}
     (a : α) (b : β)
     (hagree : ∀ rel args,
       RelationalSpace.query a rel args = RelationalSpace.query b rel args)
-    (lang : LanguageDef) (φ : Pattern → Prop) (p : Pattern) :
+    (lang : LanguageDef.Source) (φ : Pattern → Prop) (p : Pattern) :
     Mettapedia.OSLF.Framework.TypeSynthesis.langDiamondUsing
         (toRelationEnv a) lang
         (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.saturatePredicate
@@ -206,7 +206,7 @@ theorem langBoxUsing_of_spacesAgree {α β : Type*}
     (a : α) (b : β)
     (hagree : ∀ rel args,
       RelationalSpace.query a rel args = RelationalSpace.query b rel args)
-    (lang : LanguageDef) (φ : Pattern → Prop) (p : Pattern) :
+    (lang : LanguageDef.Source) (φ : Pattern → Prop) (p : Pattern) :
     Mettapedia.OSLF.Framework.TypeSynthesis.langBoxUsing
         (toRelationEnv a) lang
         (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.saturatePredicate

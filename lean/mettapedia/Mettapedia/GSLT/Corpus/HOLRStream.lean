@@ -23,7 +23,7 @@ open Mettapedia.GSLT.LanguageDef
 open ModuleSource
 open scoped ModuleSource.ComputedViews
 
-def holRStream : LanguageDef := module_language_view% HOLRStream.language.toOption
+def holRStream : LanguageDef.Source := module_language_view% HOLRStream.language.toOption
 
 private theorem checkedInference : CheckedViews.readOutput HOLRStream.represented = some (holRStream,[]) := by decide +kernel
 

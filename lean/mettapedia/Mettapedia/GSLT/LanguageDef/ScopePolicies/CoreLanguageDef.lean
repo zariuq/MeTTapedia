@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Core
 /-!
 # The lexical-fresh core as a five-field language definition
 
-`lexicalFreshCore` is a `LanguageDef`: a name, the sorts, the term formers,
+`lexicalFreshCore` is a `LanguageDef.Source`: a name, the sorts, the term formers,
 no equation, and one rewrite.
 
 * **Sorts.**  `Sym` (symbols, as unary numerals), `Tm` (terms), `Store`,
@@ -140,7 +140,7 @@ end LexicalFreshCore
 open LexicalFreshCore
 
 /-- **The lexical-fresh core, as a five-field language definition.** -/
-def lexicalFreshCore : LanguageDef :=
+def lexicalFreshCore : LanguageDef.Source :=
   { name := "LexicalFreshCore"
     types := ["Sym", "Tm", "Store", "Cfg"]
     terms := LexicalFreshCore.terms
@@ -151,7 +151,7 @@ set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 /-- **The definition validates.** -/
 theorem lexicalFreshCore_validate : lexicalFreshCore.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   all_goals decide +kernel
 
 /-- The validated definition. -/

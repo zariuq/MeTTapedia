@@ -33,14 +33,14 @@ def binderOperation (profile : ReflectionProfile) (rule : RewriteRule) :
 
 /-- Execute one authored rule without discarding its captured contexts. -/
 def applyRuleAt (profile : ReflectionProfile) (relEnv : Engine.RelationEnv)
-    (language : LanguageDef) (ambient : Nat) (rule : RewriteRule)
+    (language : LanguageDef.Source) (ambient : Nat) (rule : RewriteRule)
     (term : Pattern) : List Pattern :=
   ScopedRuleExecution.applyRuleWithAt (binderOperation profile rule)
     relEnv language ambient rule term
 
 /-- Unselected rules retain ordinary binder elimination and exact answer lists. -/
 theorem ordinary_of_unselected (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern)
     (unselected : substitutionPresentationForRule? profile rule = none) :
     applyRuleAt profile relEnv language ambient rule term =
@@ -50,7 +50,7 @@ theorem ordinary_of_unselected (profile : ReflectionProfile)
 
 /-- A selected rule uses precisely that declaration's reflective operation. -/
 theorem selected (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern) (declaration : ReflectivePresentationDecl)
     (chosen : substitutionPresentationForRule? profile rule = some declaration) :
     applyRuleAt profile relEnv language ambient rule term =
@@ -61,7 +61,7 @@ theorem selected (profile : ReflectionProfile)
 
 /-- Output membership retains the actual matcher and ordered premise witnesses. -/
 theorem mem_applyRuleAt_iff (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term result : Pattern) :
     result ∈ applyRuleAt profile relEnv language ambient rule term ↔
       ∃ spec captured assignment,
@@ -74,11 +74,11 @@ theorem mem_applyRuleAt_iff (profile : ReflectionProfile)
 
 /-- The authored declaration order and every matching occurrence are retained. -/
 def rewriteStepAt (profile : ReflectionProfile) (relEnv : Engine.RelationEnv)
-    (language : LanguageDef) (ambient : Nat) (term : Pattern) : List Pattern :=
+    (language : LanguageDef.Source) (ambient : Nat) (term : Pattern) : List Pattern :=
   language.rewrites.flatMap fun rule => applyRuleAt profile relEnv language ambient rule term
 
 theorem mem_rewriteStepAt_iff (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (term result : Pattern) :
     result ∈ rewriteStepAt profile relEnv language ambient term ↔
       ∃ rule ∈ language.rewrites,
@@ -88,7 +88,7 @@ theorem mem_rewriteStepAt_iff (profile : ReflectionProfile)
 /-- Use the authored matching presentation for name-valued captures, while
 retaining the independently selected reflective binder operation. -/
 def applyRuleCanonicalAt (profile : ReflectionProfile) (relEnv : Engine.RelationEnv)
-    (language : LanguageDef) (ambient : Nat) (rule : RewriteRule)
+    (language : LanguageDef.Source) (ambient : Nat) (rule : RewriteRule)
     (term : Pattern) : List Pattern :=
   ScopedRuleExecution.applyRuleComparedWithAt
     (ScopedReflectiveComparison.bodyComparison profile rule)
@@ -97,7 +97,7 @@ def applyRuleCanonicalAt (profile : ReflectionProfile) (relEnv : Engine.Relation
 /-- Canonical name comparison retains every literal firing in order,
 including repeated identical results. -/
 theorem literal_sublist_canonical (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern) :
     (applyRuleAt profile relEnv language ambient rule term).Sublist
       (applyRuleCanonicalAt profile relEnv language ambient rule term) := by
@@ -109,7 +109,7 @@ theorem literal_sublist_canonical (profile : ReflectionProfile)
 /-- Both source selections must be absent to recover ordinary execution:
 matching and binder activation are independent declarations. -/
 theorem canonical_ordinary_of_unselected (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern)
     (matchingUnselected : matchingPresentationForRule? profile rule = none)
     (substitutionUnselected : substitutionPresentationForRule? profile rule = none) :
@@ -126,7 +126,7 @@ theorem canonical_ordinary_of_unselected (profile : ReflectionProfile)
 /-- The result is witnessed by the actual contextual capture, ordered
 premise completion and source-selected RHS instantiation. -/
 theorem mem_applyRuleCanonicalAt_iff (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term result : Pattern) :
     result ∈ applyRuleCanonicalAt profile relEnv language ambient rule term ↔
       ∃ spec captured assignment,
@@ -140,12 +140,12 @@ theorem mem_applyRuleCanonicalAt_iff (profile : ReflectionProfile)
 
 /-- Apply canonical name comparison in the authored declaration order. -/
 def rewriteCanonicalStepAt (profile : ReflectionProfile) (relEnv : Engine.RelationEnv)
-    (language : LanguageDef) (ambient : Nat) (term : Pattern) : List Pattern :=
+    (language : LanguageDef.Source) (ambient : Nat) (term : Pattern) : List Pattern :=
   language.rewrites.flatMap fun rule =>
     applyRuleCanonicalAt profile relEnv language ambient rule term
 
 theorem mem_rewriteCanonicalStepAt_iff (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (term result : Pattern) :
     result ∈ rewriteCanonicalStepAt profile relEnv language ambient term ↔
       ∃ rule ∈ language.rewrites,
@@ -153,7 +153,7 @@ theorem mem_rewriteCanonicalStepAt_iff (profile : ReflectionProfile)
   List.mem_flatMap
 
 theorem literal_rewrite_sublist_canonical (profile : ReflectionProfile)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (term : Pattern) :
     (rewriteStepAt profile relEnv language ambient term).Sublist
       (rewriteCanonicalStepAt profile relEnv language ambient term) :=

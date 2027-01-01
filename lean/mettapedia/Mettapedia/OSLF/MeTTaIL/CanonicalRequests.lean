@@ -162,7 +162,7 @@ private theorem asked {sites f keys p s t} (ok : test sites f keys p)
     obtain ⟨a,b⟩ := Bool.and_eq_true_iff.mp ok
     exact ⟨a,b,rfl⟩
 
-variable {l : LanguageDef} {env : RelationEnv} {i : Inputs}
+variable {l : LanguageDef.Source} {env : RelationEnv} {i : Inputs}
   (rules : l.rewrites.all supported) (j : Inputs)
 
 mutual

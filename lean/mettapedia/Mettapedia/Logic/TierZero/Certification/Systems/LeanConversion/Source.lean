@@ -25,7 +25,7 @@ end Source
 
 namespace LeanConversion
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews in
-def definition : LanguageDef := module_language_view% LeanConversion.language.toOption
+def definition : LanguageDef.Source := module_language_view% LeanConversion.language.toOption
 
 theorem loaded : LeanConversion.language.toOption = some definition := by decide +kernel
 

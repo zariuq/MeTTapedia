@@ -19,7 +19,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredStages.Derived.Ordered
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Engine (RelationEnv)
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef} {a : Call}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source} {a : Call}
     {r : Route} {s : Schedule} {i : Nat} {xs : List (List Mark)}
 
 def schedule (r : Route) : Schedule := ⟨r.term,r.natural,r.phases.map Layout.full⟩

@@ -19,7 +19,7 @@ This remains intentionally syntax-only:
 
 - real GF constructors and sorts are present;
 - the larger English/Czech bilingual abstract syntax is available as a
-  theorem-level `LanguageDef`;
+  theorem-level `LanguageDef.Source`;
 - the reduction relation is still empty, so modal structure is honest and
   vacuous until a separate grounded semantic layer exists above the grammar.
 -/
@@ -40,7 +40,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 set_option maxRecDepth 10000
 
 /-- Kernel-reducible syntax-only `project_core` language from the generated function list. -/
-def projectCoreSyntaxLangKR : LanguageDef :=
+def projectCoreSyntaxLangKR : LanguageDef.Source :=
   gfSyntaxLanguageDefFromList "Grammar"
     Algorithms.GF.Generated.ProjectCoreSig.funsList
 

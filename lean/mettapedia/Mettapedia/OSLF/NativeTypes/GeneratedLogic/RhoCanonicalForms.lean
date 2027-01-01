@@ -554,7 +554,7 @@ open Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep (RuleInterpretation rewri
 /-- Every depth-one interpreted derivation remains present at any positive depth.
 The only recursive calls it may have used at depth zero came from the empty relation. -/
 theorem interpreted_root_subset (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
-    (language : LanguageDef) (extra : ℕ) (source : Pattern) :
+    (language : LanguageDef.Source) (extra : ℕ) (source : Pattern) :
     rewriteAt interpretation base language 1 source ⊆
       rewriteAt interpretation base language (extra + 1) source := by
   intro target member
@@ -616,7 +616,7 @@ def executableInterpretation : RuleInterpretation where
   instantiateRule := rhoRuleInterpretation.instantiateRule
 
 theorem executableInterpretation_eq : executableInterpretation = rhoRuleInterpretation := by
-  suffices same : (fun (_ : LanguageDef) rule term =>
+  suffices same : (fun (_ : LanguageDef.Source) rule term =>
       match matchingPresentationForRule? rhoReflectionProfile rule with
       | some _ => matchPatternWith sameName rule.left term
       | none => matchPattern rule.left term) = rhoRuleInterpretation.matchRule by

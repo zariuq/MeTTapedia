@@ -43,7 +43,7 @@ structure Receipt where
 def Receipt.history (receipt : Receipt) : RuleHistory :=
   .fire receipt.ruleIndex receipt.firing.history
 
-def SourceEvent (calculus : LanguageDef) (scope : Scope)
+def SourceEvent (calculus : LanguageDef.Source) (scope : Scope)
     (source : Pattern) (receipt : Receipt) (target : Pattern) : Prop :=
   ∃ rule, (rule, receipt.ruleIndex) ∈ calculus.rewrites.zipIdx ∧
     receipt.firing ∈ applyRuleWithOracle
@@ -52,7 +52,7 @@ def SourceEvent (calculus : LanguageDef) (scope : Scope)
     receipt.firing.target = target
 
 /-- Forgetting the capture record yields an actual source history and reduct. -/
-theorem source_event_executes (calculus : LanguageDef) (scope : Scope)
+theorem source_event_executes (calculus : LanguageDef.Source) (scope : Scope)
     (source : Pattern) (receipt : Receipt) (target : Pattern)
     (event : SourceEvent calculus scope source receipt target) :
     (receipt.history, target) ∈ rewriteAt scope.relations calculus
@@ -64,7 +64,7 @@ theorem source_event_executes (calculus : LanguageDef) (scope : Scope)
 
 /-- Every source result supplies a retained receipt, including the original
 captured and completed contextual assignments. -/
-theorem executed_has_receipt (calculus : LanguageDef) (scope : Scope)
+theorem executed_has_receipt (calculus : LanguageDef.Source) (scope : Scope)
     (depth : Nat) (source target : Pattern) (history : RuleHistory)
     (executed : (history, target) ∈ rewriteAt scope.relations calculus
       (depth + 1) scope.ambient source) :
@@ -75,7 +75,7 @@ theorem executed_has_receipt (calculus : LanguageDef) (scope : Scope)
   exact ⟨⟨depth, index, firing⟩, ⟨rule, located, generated, targetEq.symm⟩,
     rfl, historyEq.symm⟩
 
-theorem receipt_exists_iff_source_reduct (calculus : LanguageDef) (scope : Scope)
+theorem receipt_exists_iff_source_reduct (calculus : LanguageDef.Source) (scope : Scope)
     (source target : Pattern) :
     (∃ receipt, SourceEvent calculus scope source receipt target) ↔
       ∃ depth history, (history, target) ∈
@@ -92,7 +92,7 @@ theorem receipt_exists_iff_source_reduct (calculus : LanguageDef) (scope : Scope
           executed_has_receipt calculus scope depth source target history executed
         exact ⟨receipt, event⟩
 
-theorem source_event_scoped (calculus : LanguageDef) (scope : Scope)
+theorem source_event_scoped (calculus : LanguageDef.Source) (scope : Scope)
     (source : Pattern) (receipt : Receipt) (target : Pattern)
     (event : SourceEvent calculus scope source receipt target) :
     target.isWellScopedAt scope.ambient = true :=
@@ -100,7 +100,7 @@ theorem source_event_scoped (calculus : LanguageDef) (scope : Scope)
     scope.ambient source target receipt.history
     (source_event_executes calculus scope source receipt target event)
 
-def language (calculus : LanguageDef) : Language Atom where
+def language (calculus : LanguageDef.Source) : Language Atom where
   Scope := Scope
   Request := Pattern
   Residual := Pattern
@@ -112,7 +112,7 @@ def language (calculus : LanguageDef) : Language Atom where
     after = before ∧ SourceEvent calculus scope source receipt target
   observes residual current := residual = current
 
-theorem adapter_exact (calculus : LanguageDef) (scope : Scope)
+theorem adapter_exact (calculus : LanguageDef.Source) (scope : Scope)
     (atoms : List Atom) (source target : Pattern) :
     (∃ receipt, (language calculus).advance scope atoms source receipt atoms target) ↔
       ∃ depth history, (history, target) ∈
@@ -121,30 +121,30 @@ theorem adapter_exact (calculus : LanguageDef) (scope : Scope)
   exact ⟨fun ⟨receipt, _, event⟩ => ⟨receipt, event⟩,
     fun ⟨receipt, event⟩ => ⟨receipt, rfl, event⟩⟩
 
-theorem request_admitted (calculus : LanguageDef) (request : Pattern) :
+theorem request_admitted (calculus : LanguageDef.Source) (request : Pattern) :
     (language calculus).admit (ProgrammableSpaceSyntax.encode request) request :=
   ProgrammableSpaceSyntax.decode_encode request
 
-theorem foreign_exec_inert (calculus : LanguageDef) (priority inputs outputs : Atom) :
+theorem foreign_exec_inert (calculus : LanguageDef.Source) (priority inputs outputs : Atom) :
     ¬ ∃ request, (language calculus).admit
       (.expression [.symbol "exec", priority, inputs, outputs]) request := by
   rintro ⟨request, admitted⟩
   change (none : Option Pattern) = some request at admitted
   cases admitted
 
-theorem store_preserved (calculus : LanguageDef) (scope : Scope)
+theorem store_preserved (calculus : LanguageDef.Source) (scope : Scope)
     (before after : List Atom) (source target : Pattern) (receipt : Receipt)
     (event : (language calculus).advance scope before source receipt after target) :
     after = before := event.1
 
 /-- Policy bounds source proof height and accounts for each admitted event.
 The counter records work; it does not decide which source terms are equal. -/
-def depthPolicy (calculus : LanguageDef) (bound : Nat) : Policy (language calculus) where
+def depthPolicy (calculus : LanguageDef.Source) (bound : Nat) : Policy (language calculus) where
   State := Nat
   permits spent _ _ _ receipt _ _ next :=
     receipt.premiseDepth < bound ∧ next = spent + 1
 
-theorem depth_policy_accounts (calculus : LanguageDef) (bound spent next : Nat)
+theorem depth_policy_accounts (calculus : LanguageDef.Source) (bound spent next : Nat)
     (scope : Scope) (before after : List Atom) (source target : Pattern) (receipt : Receipt)
     (permitted : (depthPolicy calculus bound).permits spent scope before source receipt after target next) :
     next = spent + 1 := permitted.2

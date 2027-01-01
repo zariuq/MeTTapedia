@@ -64,7 +64,7 @@ theorem one_commit {O : Type} [DecidableEq O] [Infinite O] (R : RuleSyntax.Compu
   · intro h
     exact .cons ⟨h,rfl⟩ (.nil _)
 
-variable {out : DerivedEvaluator.Output} {ty : TypeExpr} {guest : LanguageDef} {a : Alphabet}
+variable {out : DerivedEvaluator.Output} {ty : TypeExpr} {guest : LanguageDef.Source} {a : Alphabet}
 variable (backend : out.installed.backend = .uniform)
   (ok : CompiledGSLT.sortChecks out.entry.signatures out.entry.language.eraseBinderMetadata ty = true)
   (isolated : check a guest out.entry.language.eraseBinderMetadata = true)
@@ -106,7 +106,7 @@ theorem physical {O : Type} [DecidableEq O] [Infinite O]
   exact (one_commit _ _ moded initial read w).trans (move_rows backend ok isolated free env rows data bound legal s ground w)
 
 /-- A guest object registered in the source alphabet and admitted at the query's sort. -/
-abbrev GuestObject (a : Alphabet) (installed : LanguageDef) (bound : List TypeExpr) (ty : TypeExpr) :=
+abbrev GuestObject (a : Alphabet) (installed : LanguageDef.Source) (bound : List TypeExpr) (ty : TypeExpr) :=
   {s : ObjectTerm installed bound ty // Ground a s.val}
 
 /-- The entire word of visible physical commits decodes along one guest path.

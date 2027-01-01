@@ -25,7 +25,7 @@ open Mettapedia.GSLT.LanguageDef WellSorted
 open RestrictionBlocks
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn)
 
-variable {l : LanguageDef} {F : FreeTypeContext} {Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {F : FreeTypeContext} {Γ : List TypeExpr}
     {p : Pattern} {s t : TypeExpr}
 
 theorem under_one :
@@ -71,7 +71,7 @@ theorem single_checker {σ : Nat → Pattern} :
   · rintro ⟨n,h⟩
     exact (OpenTypingSearch.typed l F Γ (σ 0) s).sound n h
 
-def imported (l : LanguageDef) (label : String) : List (String × List TermParam) :=
+def imported (l : LanguageDef.Source) (label : String) : List (String × List TermParam) :=
   (l.terms.filter (fun r => r.label == label)).map (fun r => (r.category,r.params))
 
 theorem constructor_iff {label cat : String} {ps : List TermParam} {xs : List Pattern}

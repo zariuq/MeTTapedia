@@ -92,7 +92,7 @@ def replicationBlockLaws (block : ReplicationBlock) : List Equation :=
 /-- **What the laws of replication need of a language**: the restriction-block signature with the laws of replication
 among its declared laws, and a replication constructor from processes to processes. A calculus may declare more laws
 than these; the equivalences the laws of replication give hold for it. -/
-class ReplicationSignature (language : LanguageDef) (block : ReplicationBlock) : Prop
+class ReplicationSignature (language : LanguageDef.Source) (block : ReplicationBlock) : Prop
     extends BlockSignature language block.toBlock where
   /-- The laws of replication are declared. -/
   replicationDeclared : ∀ law ∈ replicationLaws block, law ∈ language.equations
@@ -108,7 +108,7 @@ class ReplicationSignature (language : LanguageDef) (block : ReplicationBlock) :
 /-- **What the replication theory needs of a language**: the replication signature, with exactly the laws of
 restriction, of its empty named multisets and of replication declared. Every result of the block theory that reads
 only the signature holds for it. -/
-class ReplicationLanguage (language : LanguageDef) (block : ReplicationBlock) : Prop
+class ReplicationLanguage (language : LanguageDef.Source) (block : ReplicationBlock) : Prop
     extends ReplicationSignature language block where
   /-- Its declared laws are exactly those of restriction, of its empty named multisets and of replication. -/
   equations : language.equations = replicationBlockLaws block

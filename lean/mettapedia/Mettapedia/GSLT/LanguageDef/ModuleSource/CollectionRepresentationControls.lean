@@ -79,8 +79,8 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentationContr
 open Mettapedia.OSLF.MeTTaIL
 open WellSorted
 
-def language : LanguageDef := CollectionIndependentMonoids.language.toOption.getD (LanguageDef.empty "")
-def core : LanguageDef := (language.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def language : LanguageDef.Source := CollectionIndependentMonoids.language.toOption.getD (LanguageDef.Source.empty "")
+def core : LanguageDef.Source := (language.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 
 #guard CollectionIndependentMonoids.language.isOk
 #guard language.toCore.isOk
@@ -107,8 +107,8 @@ def queries : List (String × Pattern × Bool) :=
 
 namespace NamedSets
 
-def language : LanguageDef := CollectionNamedSets.language.toOption.getD (LanguageDef.empty "")
-def core : LanguageDef := (language.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def language : LanguageDef.Source := CollectionNamedSets.language.toOption.getD (LanguageDef.Source.empty "")
+def core : LanguageDef.Source := (language.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 def nodes : List Pattern := [.apply "A" [], .apply "B" []]
 def resultSort : TypeExpr := .base "Graph"
 def queries : List (String × Pattern × Bool) :=
@@ -231,11 +231,11 @@ def arguments : List Expr :=
   [.apply ["u","CommutativeMonoid"] [.apply ["u","Monoid"] [.apply ["u","EmptySet"] []]]]
 def selected : Except Error (String × Value) :=
   applyTheory _root_.OrientedRho.library _root_.OrientedRho.module ["ParMonoid"] arguments
-def authored : LanguageDef :=
-  (selected.map (fun pair => flatten pair.1 pair.2)).toOption.getD (LanguageDef.empty "")
-def core : LanguageDef := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def authored : LanguageDef.Source :=
+  (selected.map (fun pair => flatten pair.1 pair.2)).toOption.getD (LanguageDef.Source.empty "")
+def core : LanguageDef.Source := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 def carrier : GrammarRule := core.terms[1]?.getD {label := "missing",category := "Proc",params := [],syntaxPattern := []}
-def comparison : LanguageDef := {core with «equations» := []}
+def comparison : LanguageDef.Source := {core with «equations» := []}
 def proc : TypeExpr := .base "Proc"
 def zero : Pattern := .apply "PZero" []
 
@@ -415,8 +415,8 @@ def before : Value :=
     let exported ← applyBlock 3 pair.2 (blocks[0]?.getD (.types []))
     elaborateReplacement exported unitReplacement).toOption).getD {entries := []}
 def after : Value := (elaborateReplacement before replacement).toOption.getD {entries := []}
-def source : LanguageDef := flattenRaw "OrientedRho.ParMonoid" before
-def target : LanguageDef := flattenRaw "OrientedRho.ParMonoid" after
+def source : LanguageDef.Source := flattenRaw "OrientedRho.ParMonoid" before
+def target : LanguageDef.Source := flattenRaw "OrientedRho.ParMonoid" after
 def sourceItem : Item :=
   (before.entries.find? (·.label == (.term,replacement.old))).getD
     ⟨⟨0,.term,"missing"⟩,(.term,"missing"),.sort "missing"⟩

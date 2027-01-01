@@ -162,7 +162,7 @@ theorem recoverValue?_uses_only_selected_locals
 /-- A successful partial-spine recovery preserves the captured result sort
 without a caller-supplied support assumption. -/
 theorem recoverValue?_partialSortedSpine_typed_from_success
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (dependencies locals ambient : List TypeExpr)
     (arguments : List Pattern) (indices : List Nat)
     (target : Pattern) (resultType : TypeExpr) (value : ContextualValue)
@@ -183,7 +183,7 @@ theorem recoverValue?_partialSortedSpine_typed_from_success
 /-- A successful executable capture retains every stored assignment's sort
 and contexts on a sort-compatible partial spine. -/
 theorem capture?_partialSortedSpine_preserves_types_from_success
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat)

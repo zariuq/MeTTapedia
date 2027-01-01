@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.InferenceExtension
 # Language definitions with an authored proof calculus
 
 `CalculusLanguageDef` is the canonical flat language object used by the generic
-inference checker.  Its first five fields are an ordinary `LanguageDef`; its
+inference checker.  Its first five fields are an ordinary `LanguageDef.Source`; its
 remaining fields declare judgment forms, inference rules, and an optional
 conversion interface.  Callers author and pass one value.  The coGSLT
 factorization that licenses these fields is exposed by the higher
@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- One flat language definition whose inference layer is authored by the
 calculus coGSLT. -/
-structure CalculusLanguageDef extends LanguageDef where
+structure CalculusLanguageDef extends toSource : LanguageDef.Source where
   /-- Declared judgment forms. -/
   judgments : List JudgmentDecl := []
   /-- Inference rules over those judgments. -/
@@ -60,9 +60,9 @@ theorem ext {first second : CalculusLanguageDef}
 return the canonical flat language object.  This is the specialization of
 coGSLT-layer composition used by elaborators; it does not expose a nested
 checker representation. -/
-def extend (language : LanguageDef) (calculus : ProofCalculus) :
+def extend (language : LanguageDef.Source) (calculus : ProofCalculus) :
     CalculusLanguageDef where
-  toLanguageDef := language
+  toSource := language
   judgments := calculus.judgments
   rules := calculus.rules
   conversion := calculus.conversion
@@ -75,12 +75,12 @@ abbrev toCalculus (definition : CalculusLanguageDef) : ProofCalculus where
   rules := definition.rules
   conversion := definition.conversion
 
-@[simp] theorem extend_toLanguageDef (language : LanguageDef)
+@[simp] theorem extend_toSource (language : LanguageDef.Source)
     (calculus : ProofCalculus) :
-    (extend language calculus).toLanguageDef = language :=
+    (extend language calculus).toSource = language :=
   rfl
 
-@[simp] theorem extend_toCalculus (language : LanguageDef)
+@[simp] theorem extend_toCalculus (language : LanguageDef.Source)
     (calculus : ProofCalculus) :
     (extend language calculus).toCalculus = calculus :=
   rfl
@@ -89,50 +89,50 @@ abbrev toCalculus (definition : CalculusLanguageDef) : ProofCalculus where
 to simplification.  Clients manipulate one flat definition; proofs may still
 recover either authored coordinate without unfolding the record constructor. -/
 
-@[simp] theorem extend_name (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_name (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).name = language.name := rfl
 
-@[simp] theorem extend_types (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_types (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).types = language.types := rfl
 
-@[simp] theorem extend_terms (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_terms (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).terms = language.terms := rfl
 
-@[simp] theorem extend_equations (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_equations (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).equations = language.equations := rfl
 
-@[simp] theorem extend_rewrites (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_rewrites (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).rewrites = language.rewrites := rfl
 
-@[simp] theorem extend_judgments (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_judgments (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).judgments = calculus.judgments := rfl
 
-@[simp] theorem extend_rules (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_rules (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).rules = calculus.rules := rfl
 
-@[simp] theorem extend_conversion (language : LanguageDef) (calculus : ProofCalculus) :
+@[simp] theorem extend_conversion (language : LanguageDef.Source) (calculus : ProofCalculus) :
     (extend language calculus).conversion = calculus.conversion := rfl
 
 /-- Projection followed by extension reconstructs the same flat definition.
 This is the public eta law for the internal coGSLT factorization. -/
 @[simp] theorem extend_eta (definition : CalculusLanguageDef) :
-    extend definition.toLanguageDef definition.toCalculus = definition := by
+    extend definition.toSource definition.toCalculus = definition := by
   cases definition
   rfl
 
 /-- The calculus coordinate is not silently erased by extension. -/
-theorem extend_ne_of_calculus_ne (language : LanguageDef)
+theorem extend_ne_of_calculus_ne (language : LanguageDef.Source)
     {first second : ProofCalculus} (different : first ≠ second) :
     extend language first ≠ extend language second := by
   intro equal
   exact different (congrArg toCalculus equal)
 
 /-- The object-language coordinate is not silently erased by extension. -/
-theorem extend_ne_of_language_ne {first second : LanguageDef}
+theorem extend_ne_of_language_ne {first second : LanguageDef.Source}
     (different : first ≠ second) (calculus : ProofCalculus) :
     extend first calculus ≠ extend second calculus := by
   intro equal
-  exact different (congrArg CalculusLanguageDef.toLanguageDef equal)
+  exact different (congrArg CalculusLanguageDef.toSource equal)
 
 end CalculusLanguageDef
 

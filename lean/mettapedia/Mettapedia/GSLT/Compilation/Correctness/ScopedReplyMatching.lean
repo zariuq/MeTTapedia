@@ -47,18 +47,18 @@ inductive RuleId where
   | rewrite (rule matchOrdinal : Nat)
   | relation (name : String) (tupleOrdinal matchOrdinal : Nat)
 
-def relationTuples (environment : Engine.RelationEnv) (language : LanguageDef)
+def relationTuples (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (known : Bindings) (arguments : List Pattern) : List (List Pattern) :=
   let input := arguments.map (applyBindings known)
   Engine.builtinRelationTuples language name input ++ environment.tuples name input
 
-def relationReplies (environment : Engine.RelationEnv) (language : LanguageDef)
+def relationReplies (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (known : Bindings) (arguments : List Pattern) : List (RuleId × Reply) :=
   (relationTuples environment language name known arguments).zipIdx.flatMap fun (tuple, ordinal) =>
     (Engine.matchRelationArgs known arguments tuple).zipIdx.filterMap fun (extra, matched) =>
       (mergeBindings known extra).map fun final => (.relation name ordinal matched, .related tuple final)
 
-def relationMenu (environment : Engine.RelationEnv) (language : LanguageDef)
+def relationMenu (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (known : Bindings) (arguments : List Pattern) : List Reply :=
   (relationReplies environment language name known arguments).map Prod.snd
 
@@ -121,6 +121,18 @@ def callStep (sites : Pattern) (current : Bindings) (p : Premise)
       | .inl (.reduced answer) => onReply current (outputPattern output) answer next
       | _ => .refuse
 
+/-- Resolve both operands at the caller's frame. The input-only result
+continues with the same assignment. Table answers can extend it. -/
+def readCall (scope : Option Frame) (current : Bindings) :
+    OrderedQueries.Call → (Witness → Bindings → Continuation) → Continuation
+  | .input name term, next =>
+    inspect (.fresh current (Correctness.ScopedPatterns.nameOperand scope name)
+      (Correctness.ScopedPatterns.subject scope term)) fun checked => next (.base checked) checked
+  | .table label args, next =>
+    .invoke (.inl (.relation label current (Correctness.ScopedPatterns.columns scope args))) fun
+      | .inl (.related _ extended) => next (.base extended) extended
+      | _ => .refuse
+
 /-- Each member inherits the incoming bindings, and keeps its extensions
 local. A nested quantifier follows the very same rule. -/
 def readPremise (sites : Pattern) (current : Bindings) :
@@ -133,13 +145,9 @@ def readPremise (sites : Pattern) (current : Bindings) :
           (bindParameter current parameter element) body fun proof _ => more proof)
         members fun proofs => next (.forAll proofs) current
     | _ => .refuse
-  | .freshness condition, next =>
-    inspect (.fresh current (.literal condition.varName) (.literal condition.term)) fun checked => next (.base checked) checked
-  | .relationQuery name arguments, next =>
-    .invoke (.inl (.relation name current (.literal arguments))) fun
-      | .inl (.related _ extended) => next (.base extended) extended
-      | _ => .refuse
-  | p, next => callStep sites current p next
+  | p, next => match OrderedQueries.Call.ofSource? p with
+    | some q => readCall none current q next
+    | none => callStep sites current p next
 
 def readPremises (sites : Pattern) :
     List Premise → Bindings → (List Witness → Bindings → Continuation) → Continuation :=
@@ -164,18 +172,18 @@ def queryResults (query : Provider) (name : String) (known : Bindings) (args : C
 
 end ToTransform
 
-def tableReplies (env : Engine.RelationEnv) (lang : LanguageDef)
+def tableReplies (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (name : String) (known : Bindings) (args : Columns) : List (RuleId × Reply) :=
   ToTransform.queryResults
     (fun n request => Engine.builtinRelationTuples lang n request ++ env.tuples n request) name known args
 
-theorem literal_table (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem literal_table (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (name : String) (known : Bindings) (args : List Pattern) :
     tableReplies env lang name known (.literal args) = relationReplies env lang name known args := by
   simp only [tableReplies, ToTransform.queryResults, Columns.read, Columns.offer, Columns.fields,
     Correctness.ScopedPatterns.tuple_exact, relationReplies, relationTuples]
 
-def alternatives (env : Engine.RelationEnv) (lang : LanguageDef) : Enumeration.Entries Question Response Position
+def alternatives (env : Engine.RelationEnv) (lang : LanguageDef.Source) : Enumeration.Entries Question Response Position
   | .inl (.step subject) => (List.range lang.rewrites.length).flatMap fun index =>
     match lang.rewrites[index]? with
     | none => []
@@ -185,18 +193,18 @@ def alternatives (env : Engine.RelationEnv) (lang : LanguageDef) : Enumeration.E
     (tableReplies env lang name current args).map fun (ordinal, reply) => (.inl ordinal, .yield (.inl reply))
   | .inr op => op.results.zipIdx.map fun (bindings, i) => (.inr i, .yield (.inr bindings))
 
-def scopedCalls (env : Engine.RelationEnv) (lang : LanguageDef) :=
+def scopedCalls (env : Engine.RelationEnv) (lang : LanguageDef.Source) :=
   Enumeration.program (alternatives env lang)
 
-def localReplies (env : Engine.RelationEnv) (lang : LanguageDef) : Question → List Response
+def localReplies (env : Engine.RelationEnv) (lang : LanguageDef.Source) : Question → List Response
   | .inl (.step _) => []
   | .inl (.relation name bs args) => ((tableReplies env lang name bs args).map Prod.snd).map Sum.inl
   | .inr op => op.results.map Sum.inr
 
-def replies (env : Engine.RelationEnv) (lang : LanguageDef) :=
+def replies (env : Engine.RelationEnv) (lang : LanguageDef.Source) :=
   answersFrom (alternatives env lang) (localReplies env lang)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 theorem localReplies_admitted (q : Question) (reply : Response) (found : reply ∈ localReplies env lang q) :
     ∃ id, (id, .yield reply) ∈ alternatives env lang q := by
@@ -258,7 +266,8 @@ theorem readRelation_answers (depth : Nat) (current : Bindings) (name : String) 
     bodyAnswers (replies env lang depth) (readPremise sites current (.relationQuery name arguments) next) =
       (premiseAtUsing env lang (stepsAt env lang depth) sites current (.relationQuery name arguments)).flatMap
         fun (proof, bs) => bodyAnswers (replies env lang depth) (next proof bs) := by
-  simp only [readPremise, bodyAnswers, replies_relation, relationMenu, relationReplies, List.flatMap_map,
+  simp only [readPremise, OrderedQueries.Call.ofSource?, readCall, Correctness.ScopedPatterns.columns,
+    bodyAnswers, replies_relation, relationMenu, relationReplies, List.flatMap_map,
     premiseAtUsing, isBase, ite_true, Engine.premiseStepWithEnv, Engine.relationQueryStep,
     relationTuples, List.flatMap_assoc]
   generalize Engine.builtinRelationTuples lang name (arguments.map (applyBindings current)) ++
@@ -310,10 +319,12 @@ theorem readPremise_answers (sites : Pattern) (current : Bindings) (p : Premise)
         bodyAnswers (replies env lang depth) (next proof bs) := by
   cases p with
   | freshness condition =>
-    simp only [readPremise, inspect_answers, Inspection.results, premiseAtUsing, isBase, ite_true, List.flatMap_map,
-      Engine.premiseStepWithEnv, Subject.offer, NameOperand.read]
+    simp only [readPremise, OrderedQueries.Call.ofSource?, readCall, Correctness.ScopedPatterns.nameOperand,
+      Correctness.ScopedPatterns.subject, inspect_answers, Inspection.results, premiseAtUsing, isBase,
+      ite_true, List.flatMap_map, Engine.premiseStepWithEnv, Engine.runCall, Subject.offer, NameOperand.read]
     cases Engine.resolveFreshVarName current condition.varName <;>
-      simp only [Option.map_none, Option.map_some, Correctness.NameApartness.permits_eq, Guard.independent]
+      simp only [Option.map_none, Option.map_some, Correctness.NameApartness.permits_eq, Guard.independent,
+        OrderedQueries.Call.filter]
   | relationQuery name arguments => exact readRelation_answers env lang depth current name arguments sites next
   | congruence s t => exact callStep_answers env lang depth lower sites current (p := .congruence s t) rfl next
   | scopedStep step => exact callStep_answers env lang depth lower sites current (p := .scopedStep step) rfl next
@@ -419,15 +430,15 @@ def choose : RewriteRule :=
   { name := "Choose", typeContext := [("x", .base "Term"), ("rest", .collection .hashBag (.base "Term"))],
     premises := [.congruence (atom "Menu") selected], left := atom "Choose", right := .fvar "x" }
 
-def selection (a b : Pattern) : LanguageDef :=
-  LanguageDef.ofCore "Selection" [] [] [] [
+def selection (a b : Pattern) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Selection" [] [] [] [
     offer a b, choose,
     { name := "Pass", typeContext := [], premises := [], left := test (atom "B"), right := atom "Ok" },
     { choose with
       name := "Select", left := atom "Eligible",
       premises := choose.premises ++ [.congruence (test (.fvar "x")) (atom "Ok")] }]
 
-def targets (lang : LanguageDef) (subject : Pattern) : List Pattern :=
+def targets (lang : LanguageDef.Source) (subject : Pattern) : List Pattern :=
   (replies Engine.RelationEnv.empty lang 2 (.inl (.step subject))).filterMap fun
     | .inl (.reduced (_, target)) => some target
     | _ => none
@@ -478,6 +489,18 @@ inductive Test where
   | relation (name : String) (fields : Columns)
   | each (depth : Nat) (collection parameter : String) (body : Test)
 
+/-- The two query modes share one compiler for literal and scoped rows. -/
+@[simp] def Test.ofCall (scope : Option Frame) : OrderedQueries.Call → Test
+  | .input name term =>
+    .fresh (Correctness.ScopedPatterns.nameOperand scope name) (Correctness.ScopedPatterns.subject scope term)
+  | .table name args => .relation name (Correctness.ScopedPatterns.columns scope args)
+
+/-- Read a query at the current member frame directly from the issued
+condition. Non-query leaves are handled by the enclosing step compiler. -/
+def Test.ofCondition? (scope : Option Frame) (k : Nat) (condition : OrderedQueries.Condition) :
+    Option Test :=
+  (condition.query? k).map (Test.ofCall scope)
+
 def test (sites : Pattern) : Premise → Test
   | .congruence s t =>
     let d := stepDepth sites (.congruence s t)
@@ -485,8 +508,8 @@ def test (sites : Pattern) : Premise → Test
   | .scopedStep p =>
     let d := stepDepth sites (.scopedStep p)
     .step d (some (p.binders, p.resultType)) (.captured (lowerAt (moved sites) [] d p.source)) (.fixed (outputPattern p.target))
-  | .freshness c => .fresh (.literal c.varName) (.literal c.term)
-  | .relationQuery name args => .relation name (.literal args)
+  | OrderedQueries.Call.source (.input n term) => Test.ofCall none (.input n term)
+  | OrderedQueries.Call.source (.table name args) => Test.ofCall none (.table name args)
   | .forAll c x p => .each ((captureDepth c 0 sites).getD 0) c x (test (bodySites sites c x) p)
 
 def perform : Test → Bindings → (Witness → Bindings → Continuation) → Continuation
@@ -513,13 +536,29 @@ def perform : Test → Bindings → (Witness → Bindings → Continuation) → 
         members fun proofs => next (.forAll proofs) current
     | _ => .refuse
 
+theorem perform_call (scope : Option Frame) (q : OrderedQueries.Call) (current : Bindings)
+    (next : Witness → Bindings → Continuation) :
+    perform (Test.ofCall scope q) current next = readCall scope current q next := by
+  cases q <;> rfl
+
+theorem perform_condition {scope : Option Frame} {k : Nat} {p : Premise}
+    (safe : OrderedQueries.avoids k p) {operation : Test}
+    (compiled : Test.ofCondition? scope k (OrderedQueries.Condition.issue k p) = some operation)
+    (current : Bindings) (next : Witness → Bindings → Continuation) :
+    ∃ call, OrderedQueries.Call.ofSource? p = some call ∧
+      perform operation current next = readCall scope current call next := by
+  rw [Test.ofCondition?, OrderedQueries.Condition.query_issue safe, Option.map_eq_some_iff] at compiled
+  obtain ⟨call,h,rfl⟩ := compiled
+  exact ⟨call,h,perform_call ..⟩
+
 theorem perform_test (sites : Pattern) (p : Premise) (current : Bindings)
     (next : Witness → Bindings → Continuation) :
     perform (test sites p) current next = readPremise sites current p next := by
   induction p generalizing sites current next with
   | freshness _ | relationQuery _ _ => rfl
   | congruence _ _ | scopedStep _ =>
-    simp only [test, perform, Subject.offer, Correctness.ScopedPatterns.build_moved, readPremise, callStep,
+    simp only [test, perform, Subject.offer, Correctness.ScopedPatterns.build_moved, readPremise,
+      OrderedQueries.Call.ofSource?, callStep,
       stepEndpoints, ReturnPattern.ready]
   | forAll c x body ih =>
     simp only [test, perform, readPremise, ih]
@@ -799,7 +838,7 @@ theorem encode_name (r : RewriteRule) (newName : String) :
 /-- Equal vectors of instructions give the same ordered answers, even
 for two different presentations. Only the finite query provider and
 the compiled vector enter this observation. -/
-theorem enumerate_of_same_code (other : LanguageDef)
+theorem enumerate_of_same_code (other : LanguageDef.Source)
     (same : lang.rewrites.map encode = other.rewrites.map encode) :
     enumerate (translate env lang) = enumerate (translate env other) := by
   have lengthEq : lang.rewrites.length = other.rewrites.length := by

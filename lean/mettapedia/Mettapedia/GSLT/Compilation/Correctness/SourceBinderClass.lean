@@ -43,7 +43,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration
 open SchemaElaboration RawInstantiation
 open ScopedStepInference (Authored)
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 private theorem wrap_names {parameter : TermParam} {binders : List TypeExpr} {ty : TypeExpr}
     (scope : ParameterScope parameter binders ty) (body : Pattern) :
@@ -301,7 +301,7 @@ theorem premise_reads_of_sorts {k : Fin (language.rewrites.get n).premises.lengt
 /-- Source checks at the sort of a redex. The left side captures
 variables and the right side may also read results of premises.
 In particular no condition requires *all* variables to occur on the left. -/
-def binderTypingAt (language : LanguageDef) (r : RewriteRule) (binding : RuleBindingSpec)
+def binderTypingAt (language : LanguageDef.Source) (r : RewriteRule) (binding : RuleBindingSpec)
     (scope : BinderScope) (sort : TypeExpr) : Bool :=
   checkScopedHasType language (captureContext scope (instanceContext r)) [] r.left sort &&
   checkLeftOccurrences r binding scope &&
@@ -370,12 +370,12 @@ theorem binder_reads_of_typing {scope : BinderScope}
 
 /-- Read the input scope from each variable's first occurrence at the
 selected sort. Occurrence arguments may permute that scope. -/
-def inputScope (language : LanguageDef) (r : RewriteRule) (sort : TypeExpr) : BinderScope :=
+def inputScope (language : LanguageDef.Source) (r : RewriteRule) (sort : TypeExpr) : BinderScope :=
   Mettapedia.GSLT.LanguageDef.EquationSortInference.scopeOf
     (Mettapedia.GSLT.LanguageDef.EquationSortInference.occurrences language [] sort r.left)
 
 /-- Every constructor-headed rewrite is sorted at the sorts of its head. -/
-def typedBinderRule (language : LanguageDef) (r : RewriteRule) : Bool :=
+def typedBinderRule (language : LanguageDef.Source) (r : RewriteRule) : Bool :=
   match r.bindings, r.left with
   | some binding, .apply label _ =>
     admittedFor r binding && dependencySortsDeclared language binding &&
@@ -386,7 +386,7 @@ def typedBinderRule (language : LanguageDef) (r : RewriteRule) : Bool :=
   | _, _ => false
 
 /-- All checks depend only on the source language. -/
-def typedBinderLanguage (language : LanguageDef) : Bool :=
+def typedBinderLanguage (language : LanguageDef.Source) : Bool :=
   decide (language.terms.map (·.label)).Nodup &&
   (language.terms.all fun declaration =>
     decide ((vectorConstructorCandidates language declaration.category).length ≤ 1)) &&
@@ -460,7 +460,7 @@ open Mettapedia.OSLF.Framework.DerivedModalities
 
 /-- An edge retains the typed terms on both sides of an answered call.
 Its endpoints are observed in the syntax of the reference relation. -/
-structure AnsweredStep (language : LanguageDef) (Γ : List TypeExpr) (ty : TypeExpr) where
+structure AnsweredStep (language : LanguageDef.Source) (Γ : List TypeExpr) (ty : TypeExpr) where
   source : Term (signatureOf language) Γ ty
   target : Term (signatureOf language) Γ ty
   canonical : CanonicalObject source
@@ -469,7 +469,7 @@ structure AnsweredStep (language : LanguageDef) (Γ : List TypeExpr) (ty : TypeE
       (includeTerm (noMetas (signatureOf language)) source)
       (includeTerm (noMetas (signatureOf language)) target)) ()
 
-def answerSpan (language : LanguageDef) (Γ : List TypeExpr) (ty : TypeExpr) : ReductionSpan Pattern where
+def answerSpan (language : LanguageDef.Source) (Γ : List TypeExpr) (ty : TypeExpr) : ReductionSpan Pattern where
   Edge := AnsweredStep language Γ ty
   source e := erase e.source
   target e := erase e.target

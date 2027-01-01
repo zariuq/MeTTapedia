@@ -32,7 +32,7 @@ proof-relevant one-premise results as its canonical scoped representation.
 Both sides retain the oracle occurrence number and completed assignment. -/
 theorem premiseResults_compiled_congruence
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index : Nat)
     (source target : Pattern) (payload : ScopedStepPremise)
@@ -60,7 +60,7 @@ theorem premiseResults_compiled_congruence
 history still consists of the selected occurrence at the author's index. -/
 theorem runPremises_compiled_singleton
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index : Nat)
     (source target : Pattern) (payload : ScopedStepPremise)
@@ -78,7 +78,7 @@ theorem runPremises_compiled_singleton
 /-- Elaboration keeps what the root evaluator answers: a compiled step premise
 and its source are both step premises, which the root evaluator does not
 answer, and a quantified premise's body is compiled alike. -/
-theorem premiseStepWithEnv_compile (relEnv : RelationEnv) (language : LanguageDef)
+theorem premiseStepWithEnv_compile (relEnv : RelationEnv) (language : LanguageDef.Source)
     (ambient : List TypeExpr) :
     ∀ (premise : Premise) {free : FreeTypeContext} {canonical : CanonicalPremise}
       (bindings : Mettapedia.OSLF.MeTTaIL.Match.Bindings),
@@ -136,7 +136,7 @@ list of the current scoped executor. In particular, root-step inference does
 not change selected oracle ordinals or binding assignments. -/
 theorem premiseResults_compile
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index : Nat)
     (premise : Premise) (canonical : CanonicalPremise)
@@ -208,7 +208,7 @@ This covers repeated root occurrences, mixed step/relation premises, and
 quantified premises, read by the root evaluator on both sides. -/
 theorem runPremises_compileList
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index : Nat)
     (premises : List Premise) (canonical : List CanonicalPremise)
@@ -250,7 +250,7 @@ by the bounded authored executor. The comparison ranges over an actual rule
 declaration, rather than an independently supplied premise list. -/
 theorem runPremises_compileRule
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (index : Nat) (canonical : List CanonicalPremise)
     (assignment : Assignment)

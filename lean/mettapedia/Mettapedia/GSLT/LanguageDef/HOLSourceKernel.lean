@@ -301,14 +301,14 @@ def hol4Rewrites : List RewriteRule :=
       (check "H4Check" (app "H4_INST_TYPE" [S, Input, app "ResultThm" [Output]]))
       (ok "H4Ok" Output) ]
 
-def holLightSourceKernel : LanguageDef :=
+def holLightSourceKernel : LanguageDef.Source :=
   { name := "HOLLightSourceKernel"
     types := commonTypes
     terms := commonTerms ++ holLightProofTerms
     equations := []
     rewrites := holLightRewrites }
 
-def hol4SourceKernel : LanguageDef :=
+def hol4SourceKernel : LanguageDef.Source :=
   { name := "HOL4SourceKernel"
     types := commonTypes
     terms := commonTerms ++ hol4ProofTerms
@@ -344,8 +344,8 @@ def holLightSourceDefinition? : Option CalculusLanguageDef :=
 def hol4SourceDefinition? : Option CalculusLanguageDef :=
   rawDefinition? hol4SourceProfile hol4SourceKernel hol4SourceLogic.1
 
-#guard LanguageDef.validate holLightSourceKernel == []
-#guard LanguageDef.validate hol4SourceKernel == []
+#guard LanguageDef.Source.validate holLightSourceKernel == []
+#guard LanguageDef.Source.validate hol4SourceKernel == []
 #guard holLightSourceDefinition?.isSome
 #guard hol4SourceDefinition?.isSome
 #guard holLightSourceDefinition?.map (·.rules.length) == some 13

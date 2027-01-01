@@ -133,7 +133,7 @@ theorem alias_under_binder :
   exact (by decide +kernel : bind.fill (atom "B") ≠ bind.fill (atom "A")) e
 
 abbrev duplicate : Language :=
-  ⟨⟨LanguageDef.ofCore "Repeated" [] [] [] [first, first], Engine.RelationEnv.empty, .presentation⟩,
+  ⟨⟨LanguageDef.Source.ofRows "Repeated" [] [] [] [first, first], Engine.RelationEnv.empty, .presentation⟩,
     fun _ => false⟩
 
 def occurrence : ScopedHistories.Instance := ⟨b, c, [], []⟩

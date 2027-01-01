@@ -38,7 +38,7 @@ open Mettapedia.GSLT.BagHennessyMilner (SaturatedBisimilarIn ImageFinite saturat
 /-- The modal formulas over parallel contexts of tokens. -/
 abbrev NetFormula := Mettapedia.GSLT.BagHennessyMilner.Formula String
 
-variable {language : LanguageDef} (net : TokenNet language) {relEnv : RelationEnv}
+variable {language : LanguageDef.Source} (net : TokenNet language) {relEnv : RelationEnv}
 
 /-- **A bag of the net's tokens**: the net's own contexts. -/
 def TokenBag (tokens : Multiset String) : Prop := ∀ name ∈ tokens, name ∈ net.tokens

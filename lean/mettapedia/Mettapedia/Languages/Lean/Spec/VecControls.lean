@@ -454,7 +454,7 @@ theorem admit_vec (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
       ((blockInfos vecDecl false).foldl Env.extend vecSig,
         fun df => natEqs df ∨ df ∈ blockEqns vecDecl false) :=
   .addInductive false vecDecl (fun h => nomatch h) vec_notQuot vec_fresh vec_nodup (vec_wf pg)
-    (.ordinary rfl rfl)
+    (.ordinary rfl rfl (by decide +kernel))
 
 /-- **`Vec`'s computation rules are among the equations it installs**, and each holds a literal:
 the index of its constructor's result. -/

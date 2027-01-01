@@ -28,7 +28,7 @@ open Mettapedia.Machines
 def term : TypeExpr := .base "Term"
 
 /-- A plan for an authored language: no free variables, no provider, root sites only. -/
-def rootPlan (language : LanguageDef) : Plan :=
+def rootPlan (language : LanguageDef.Source) : Plan :=
   StructuralDescent.Plan.compile ⟨language, [], {signatures := [], rows := []}⟩ Controls.rootPermissions
 
 /-- The logged targets and whether the search is complete, after some rounds. -/

@@ -46,14 +46,14 @@ def NoNested (laws : List Laws) : TypeExpr → Prop
 
 /-- The declared laws are typed: every bare constructor of a flattening kind is homogeneous, and
 no parameter or free name has a type nesting a flattening collection in itself. -/
-structure LawsTyped (laws : List Laws) (language : LanguageDef) (free : FreeTypeContext) : Prop where
+structure LawsTyped (laws : List Laws) (language : LanguageDef.Source) (free : FreeTypeContext) : Prop where
   homogeneous : ∀ law kind, lawFor laws kind = some law → ∀ rule ∈ language.terms, ∀ name element,
     rule.params = [.simple name (.collection kind element)] → element = .base rule.category
   parameters : ∀ rule ∈ language.terms, ∀ parameter ∈ rule.params, ∀ type,
     parameterType? parameter = some type → NoNested laws type
   freeNames : ∀ name type, free name = some type → NoNested laws type
 
-variable {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+variable {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 theorem LawsTyped.homogeneous_bare (admission : LawsTyped laws language free)
     (law : Laws) (kind : CollType) (found : lawFor laws kind = some law)
@@ -335,7 +335,7 @@ theorem normalize_openPatternWellSorted (admission : LawsTyped laws language fre
 
 /-- A type whose collections of a flattening kind have, as element type, the category of a bare
 constructor of that kind. -/
-def LawTypeOk (laws : List Laws) (language : LanguageDef) : TypeExpr → Prop
+def LawTypeOk (laws : List Laws) (language : LanguageDef.Source) : TypeExpr → Prop
   | .base _ => True
   | .arrow domain codomain => LawTypeOk laws language domain ∧ LawTypeOk laws language codomain
   | .multiBinder domain => LawTypeOk laws language domain
@@ -361,7 +361,7 @@ theorem LawTypeOk.lawful {kind : CollType} {law : Laws} {element : TypeExpr} (fo
 /-- **Strictly typed laws**: a collection of a flattening kind is built by a homogeneous bare
 constructor whose category has the declared unit as a nullary constructor, and every declared
 type gives such a collection the category of its constructor as element type. -/
-structure LawsTypedStrict (laws : List Laws) (language : LanguageDef) (free : FreeTypeContext) : Prop where
+structure LawsTypedStrict (laws : List Laws) (language : LanguageDef.Source) (free : FreeTypeContext) : Prop where
   homogeneous : ∀ law kind, lawFor laws kind = some law → ∀ rule ∈ language.terms, ∀ name element,
     rule.params = [.simple name (.collection kind element)] → element = .base rule.category
   units : ∀ law kind, lawFor laws kind = some law → ∀ label, law.unit = some label →
@@ -738,14 +738,14 @@ open Syntax CollectionLaws
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open GeneralPremise.SchemaTyping
 
-def checkBareHomogeneous (laws : List Laws) (language : LanguageDef) : Bool :=
+def checkBareHomogeneous (laws : List Laws) (language : LanguageDef.Source) : Bool :=
   language.terms.all fun rule =>
     match rule.bareParams with
     | [.simple _ (.collection kind element)] =>
         (lawFor laws kind).isNone || element == .base rule.category
     | _ => true
 
-theorem homogeneous_bare_of_checked {laws : List Laws} {language : LanguageDef}
+theorem homogeneous_bare_of_checked {laws : List Laws} {language : LanguageDef.Source}
     (checked : checkBareHomogeneous laws language = true)
     {law : Laws} {kind : CollType} (found : lawFor laws kind = some law)
     {rule : GrammarRule} (member : rule ∈ language.terms)
@@ -755,7 +755,7 @@ theorem homogeneous_bare_of_checked {laws : List Laws} {language : LanguageDef}
   have selected := List.all_eq_true.mp checked rule member
   simpa only [shape,found,Option.isNone_some,Bool.false_or,beq_iff_eq] using selected
 
-theorem checkBareHomogeneous_of_lawsTyped {laws : List Laws} {language : LanguageDef}
+theorem checkBareHomogeneous_of_lawsTyped {laws : List Laws} {language : LanguageDef.Source}
     {free : FreeTypeContext} (admission : LawsTyped laws language free) :
     checkBareHomogeneous laws language = true := by
   apply List.all_eq_true.mpr
@@ -769,7 +769,7 @@ theorem checkBareHomogeneous_of_lawsTyped {laws : List Laws} {language : Languag
         simp [same]
   next => rfl
 
-theorem splice_base_typed {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+theorem splice_base_typed {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
     (checked : checkBareHomogeneous laws language = true)
     {law : Laws} {kind : CollType} (found : lawFor laws kind = some law)
     {bound : List TypeExpr} {category : String} {piece : Pattern}
@@ -818,13 +818,13 @@ theorem splice_base_typed {laws : List Laws} {language : LanguageDef} {free : Fr
     subst item
     exact typed
 
-def applicationRule? (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+def applicationRule? (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (label : String) (arguments : List Pattern) :
     Option GrammarRule :=
   language.terms.find? fun rule => rule.label == label && expected == .base rule.category &&
     !usesBareCollection? rule && checkSchemaArguments domains language free bound arguments rule.params
 
-def collectionRule? (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+def collectionRule? (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (kind : CollType) (elements : List Pattern)
     (rest : Option String) : Option GrammarRule :=
   language.terms.find? fun rule =>
@@ -833,19 +833,19 @@ def collectionRule? (domains : List TypeExpr) (language : LanguageDef) (free : F
         checkSchemaRest free kind element rest
     | none => false
 
-def substitutionDomain? (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+def substitutionDomain? (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (body replacement : Pattern) : Option TypeExpr :=
   domains.find? fun domain =>
     checkSchemaType domains language free (domain :: bound) body expected &&
       checkSchemaType domains language free bound replacement domain
 
-theorem applicationRule_isSome (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+theorem applicationRule_isSome (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (label : String) (arguments : List Pattern) :
     (applicationRule? domains language free bound expected label arguments).isSome =
       checkSchemaType domains language free bound (.apply label arguments) expected := by
   simp only [applicationRule?,List.isSome_find?,checkSchemaType]
 
-theorem collectionRule_base_isSome (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+theorem collectionRule_base_isSome (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (category : String) (kind : CollType) (elements : List Pattern) (rest : Option String) :
     (collectionRule? domains language free bound (.base category) kind elements rest).isSome =
       checkSchemaType domains language free bound (.collection kind elements rest) (.base category) := by
@@ -854,7 +854,7 @@ theorem collectionRule_base_isSome (domains : List TypeExpr) (language : Languag
   funext rule
   cases found : bareCollectionElementType? rule kind (.base category) <;> simp_all
 
-theorem substitutionDomain_isSome (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+theorem substitutionDomain_isSome (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (body replacement : Pattern) :
     (substitutionDomain? domains language free bound expected body replacement).isSome =
       checkSchemaType domains language free bound (.subst body replacement) expected := by
@@ -866,7 +866,7 @@ def finishAlgebra (laws : List Laws) (kind : CollType) (elements : List Pattern)
   | none => elements
 
 mutual
-  def reduceAt (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+  def reduceAt (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Pattern :=
     match pattern with
     | .bvar index => .bvar index
@@ -905,7 +905,7 @@ mutual
                     (finishAlgebra laws kind (reduceElements laws domains language free bound elements element)) rest
   termination_by sizeOf pattern
 
-  def reduceArguments (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+  def reduceArguments (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) : List Pattern → List TermParam → List Pattern
     | [], _ => []
     | argument :: arguments, parameter :: parameters =>
@@ -916,7 +916,7 @@ mutual
     | arguments, [] => arguments
   termination_by arguments _ => sizeOf arguments
 
-  def reduceElements (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+  def reduceElements (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) : List Pattern → TypeExpr → List Pattern
     | [], _ => []
     | element :: elements, expected => reduceAt laws domains language free bound element expected ::
@@ -925,7 +925,7 @@ mutual
 end
 
 theorem reduceAt_parameter_representation (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) {parameter : TermParam} {pattern : Pattern}
     (represented : MatchesParameterRepresentation parameter pattern) :
     MatchesParameterRepresentation parameter (reduceAt laws domains language free bound pattern expected) := by
@@ -940,7 +940,7 @@ theorem reduceAt_parameter_representation (laws : List Laws) (domains : List Typ
       case arrow domain codomain => cases domain <;> simp [reduceAt]
 
 theorem reduceArguments_hasTypes_of (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     {arguments : List Pattern} {parameters : List TermParam}
     (each : ∀ argument ∈ arguments, ∀ expected,
       HasType language free bound argument expected →
@@ -958,7 +958,7 @@ theorem reduceArguments_hasTypes_of (laws : List Laws) (domains : List TypeExpr)
           (ih (fun other member => each other (List.mem_cons_of_mem _ member)) tail)
 
 theorem reduceElements_hasType_of (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     {elements : List Pattern} {expected : TypeExpr}
     (each : ∀ element ∈ elements,
       HasType language free bound element expected →
@@ -973,7 +973,7 @@ theorem reduceElements_hasType_of (laws : List Laws) (domains : List TypeExpr)
         simpa only [reduceElements] using ElementsHaveType.cons (each element List.mem_cons_self head)
           (ih (fun other member => each other (List.mem_cons_of_mem _ member)) tail)
 
-theorem applicationRule_readout {domains : List TypeExpr} {language : LanguageDef}
+theorem applicationRule_readout {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {label : String} {arguments : List Pattern} {rule : GrammarRule}
     (selected : applicationRule? domains language free bound expected label arguments = some rule) :
@@ -990,7 +990,7 @@ theorem applicationRule_readout {domains : List TypeExpr} {language : LanguageDe
     contradiction
   · exact checkSchemaArguments_sound_of (fun _ _ _ input => checkSchemaType_sound input) argumentsChecked
 
-theorem collectionRule_readout {domains : List TypeExpr} {language : LanguageDef}
+theorem collectionRule_readout {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {kind : CollType} {elements : List Pattern} {rest : Option String} {rule : GrammarRule}
     (selected : collectionRule? domains language free bound expected kind elements rest = some rule) :
@@ -1004,7 +1004,7 @@ theorem collectionRule_readout {domains : List TypeExpr} {language : LanguageDef
       simp only [shape,Bool.and_eq_true] at checked
       exact ⟨element,member,rfl,checkSchemaElements_sound checked.1⟩
 
-theorem substitutionDomain_readout {domains : List TypeExpr} {language : LanguageDef}
+theorem substitutionDomain_readout {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {body replacement : Pattern} {domain : TypeExpr}
     (selected : substitutionDomain? domains language free bound expected body replacement = some domain) :
@@ -1015,7 +1015,7 @@ theorem substitutionDomain_readout {domains : List TypeExpr} {language : Languag
   simp only [Bool.and_eq_true] at checked
   exact ⟨member,checkSchemaType_sound checked.1,checkSchemaType_sound checked.2⟩
 
-theorem finishAlgebra_base_typed {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+theorem finishAlgebra_base_typed {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
     (checked : checkBareHomogeneous laws language = true)
     {bound : List TypeExpr} {category : String} {kind : CollType} {elements : List Pattern}
     (typed : ElementsHaveType language free bound elements (.base category)) :
@@ -1029,7 +1029,7 @@ theorem finishAlgebra_base_typed {laws : List Laws} {language : LanguageDef} {fr
       obtain ⟨piece,present,inSplice⟩ := List.mem_flatMap.mp member
       exact splice_base_typed checked found (elementsHaveType_iff.mp typed piece present) item inSplice
 
-theorem reduceAt_hasType {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+theorem reduceAt_hasType {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
     (checked : checkBareHomogeneous laws language = true) (domains : List TypeExpr)
     {bound : List TypeExpr} {expected : TypeExpr} (pattern : Pattern)
     (typed : HasType language free bound pattern expected) :
@@ -1116,13 +1116,13 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 /-- Source authority for the algebra row actually selected at a checked
 base-result occurrence. The existing checkedAlgebra? validator can supply
 each field from its literal row, parameter and authored unit inventory. -/
-def SourceAlgebras (laws : List Laws) (language : LanguageDef) : Prop :=
+def SourceAlgebras (laws : List Laws) (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.terms, ∀ kind parameter law,
     rule.bareParams = [.simple parameter (.collection kind (.base rule.category))] →
     lawFor laws kind = some law →
       AlgebraRule language rule kind ⟨true, law.unit⟩
 
-private theorem equivalent_children {relEnv : Engine.RelationEnv} {language : LanguageDef}
+private theorem equivalent_children {relEnv : Engine.RelationEnv} {language : LanguageDef.Source}
     (node : List Pattern → Pattern) (frame : List Pattern → List Pattern → OneHoleContext)
     (fills : ∀ before item after, (frame before after).fill item = node (before ++ item :: after)) :
     ∀ {first second : List Pattern}, List.Forall₂ (ReferenceStep.OnePass.Equivalent relEnv language) first second →
@@ -1139,7 +1139,7 @@ private theorem equivalent_children {relEnv : Engine.RelationEnv} {language : La
       exact .trans _ _ _ initial later
 
 private theorem reduceArguments_equivalent_of
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (each : ∀ argument ∈ arguments, ∀ expected, HasType language free bound argument expected →
       ReferenceStep.SourceCollections language argument →
@@ -1161,7 +1161,7 @@ private theorem reduceArguments_equivalent_of
             (fun argument member => eligible argument (.tail _ member)) tail)
 
 private theorem reduceElements_equivalent_of
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {expected : TypeExpr}
     (each : ∀ element ∈ elements, HasType language free bound element expected →
       ReferenceStep.SourceCollections language element →
@@ -1182,7 +1182,7 @@ private theorem reduceElements_equivalent_of
             (fun element member typed source => each element (.tail _ member) typed source)
             (fun element member => eligible element (.tail _ member)) tail)
 
-private theorem elements_insert_typed {language : LanguageDef} {free : FreeTypeContext}
+private theorem elements_insert_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr} {before after middle : List Pattern} {item : Pattern}
     (typed : ElementsHaveType language free bound (before ++ item :: after) expected)
     (inserted : ElementsHaveType language free bound middle expected) :
@@ -1217,7 +1217,7 @@ private theorem source_splice_other {law : Laws} {pattern : Pattern}
   | _ => rfl
 
 private theorem splice_source_equivalent
-    {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true)
     {rule : GrammarRule} {kind : CollType} {parameter : String} {law : Laws}
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -1272,7 +1272,7 @@ private theorem splice_source_equivalent
 /-- A base-result splicing operation is licensed by its actual algebra row,
 including the unit inventory; endpoint typing alone is not that authority. -/
 theorem finishAlgebra_source_equivalent
-    {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     {rule : GrammarRule} (member : rule ∈ language.terms) {kind : CollType} {parameter : String}
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -1293,7 +1293,7 @@ The independent source inventory closes collection tails; constructor slots,
 binders and pending substitution scopes retain their real typed contexts.
 Direct collection-data roles preserve their outer container. -/
 theorem reduceAt_source_equivalent
-    {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (domains : List TypeExpr) (pattern : Pattern) :
     ∀ {bound : List TypeExpr} {expected : TypeExpr}, HasType language free bound pattern expected →
@@ -1397,7 +1397,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 /-- The caller's actual type occurrences are licensed by declared parameter
 positions. This speaks about types and declarations, independently of a
 normalizer or any selected output. Vector order needs no equation witness. -/
-def SourceTypeOccurrences (language : LanguageDef) (type : TypeExpr) : Prop :=
+def SourceTypeOccurrences (language : LanguageDef.Source) (type : TypeExpr) : Prop :=
   ∀ kind element, kind ≠ .vec → CollectionTypeOccurs kind element type →
     ∃ rule ∈ language.terms, ∃ parameter ∈ rule.params,
       CollectionTypeOccurs kind element parameter.typeExpr
@@ -1406,12 +1406,12 @@ private theorem collectionTypeOccurs_not_base {kind : CollType} {element : TypeE
     (impossible : CollectionTypeOccurs kind element (.base category)) : False := by
   cases impossible
 
-theorem SourceTypeOccurrences.base (language : LanguageDef) (category : String) :
+theorem SourceTypeOccurrences.base (language : LanguageDef.Source) (category : String) :
     SourceTypeOccurrences language (.base category) := by
   intro kind element unordered impossible
   exact False.elim (collectionTypeOccurs_not_base impossible)
 
-theorem SourceTypeOccurrences.of_parameter {language : LanguageDef} {rule : GrammarRule}
+theorem SourceTypeOccurrences.of_parameter {language : LanguageDef.Source} {rule : GrammarRule}
     (declared : rule ∈ language.terms) {parameter : TermParam} (member : parameter ∈ rule.params)
     {expected : TypeExpr} (actual : parameterType? parameter = some expected) :
     SourceTypeOccurrences language expected := by
@@ -1456,7 +1456,7 @@ theorem SourceTypeOccurrences.of_parameter {language : LanguageDef} {rule : Gram
       | collection actualKind inner => simp only [parameterType?] at actual; cases actual
 
 private theorem reduceArguments_sourceCollections_of
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (each : ∀ argument ∈ arguments, ∀ expected, HasType language free bound argument expected →
       ReferenceStep.SourceCollections language argument → SourceTypeOccurrences language expected →
@@ -1482,7 +1482,7 @@ private theorem reduceArguments_sourceCollections_of
             (fun other member => eligible other (.tail _ member)) tail value member
 
 private theorem reduceElements_sourceCollections_of
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {expected : TypeExpr}
     (each : ∀ element ∈ elements, HasType language free bound element expected →
       ReferenceStep.SourceCollections language element → SourceTypeOccurrences language expected →
@@ -1504,7 +1504,7 @@ private theorem reduceElements_sourceCollections_of
           · exact recurse (fun other member typed source role => each other (.tail _ member) typed source role)
               (fun other member => eligible other (.tail _ member)) tail value member
 
-private theorem splice_sourceCollections {language : LanguageDef} (law : Laws) {source : Pattern}
+private theorem splice_sourceCollections {language : LanguageDef.Source} (law : Laws) {source : Pattern}
     (eligible : ReferenceStep.SourceCollections language source) :
     ∀ item ∈ splice law source, ReferenceStep.SourceCollections language item := by
   cases source with
@@ -1529,7 +1529,7 @@ private theorem splice_sourceCollections {language : LanguageDef} (law : Laws) {
       simp only [splice]
       intro item member; cases List.mem_singleton.mp member; exact eligible
 
-private theorem finishAlgebra_sourceCollections {language : LanguageDef} {laws : List Laws}
+private theorem finishAlgebra_sourceCollections {language : LanguageDef.Source} {laws : List Laws}
     {kind : CollType} {elements : List Pattern}
     (eligible : ∀ item ∈ elements, ReferenceStep.SourceCollections language item) :
     ∀ item ∈ finishAlgebra laws kind elements, ReferenceStep.SourceCollections language item := by
@@ -1546,7 +1546,7 @@ and the selected substitution-domain inventory. Those witnesses are retained
 through constructors and scope extensions; arbitrary existential source
 sorting is not silently reused at a different role. -/
 theorem reduceAt_sourceCollections
-    {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+    {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
     (checked : checkBareHomogeneous laws language = true) (domains : List TypeExpr)
     (domainRoles : ∀ domain ∈ domains, SourceTypeOccurrences language domain) (pattern : Pattern) :
     ∀ {bound : List TypeExpr} {expected : TypeExpr}, HasType language free bound pattern expected →

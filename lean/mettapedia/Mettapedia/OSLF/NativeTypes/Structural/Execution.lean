@@ -27,7 +27,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- Resolve an actual object representative to the introduction and ordered
 arguments of one generated structural former. -/
-def constructorArguments? (language : LanguageDef) (free : FreeTypeContext)
+def constructorArguments? (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (declaration : GrammarRule) : Pattern → Option (List Pattern)
   | .apply label arguments =>
       if label == declaration.label && !usesBareCollection? declaration &&
@@ -43,7 +43,7 @@ def constructorArguments? (language : LanguageDef) (free : FreeTypeContext)
           else none
   | _ => none
 
-theorem constructorArguments?_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem constructorArguments?_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule} {term : Pattern} {arguments : List Pattern}
     (checked : constructorArguments? language free bound declaration term = some arguments) :
     ∃ value : ConstructorValue language free bound declaration,
@@ -87,7 +87,7 @@ theorem constructorArguments?_sound {language : LanguageDef} {free : FreeTypeCon
   | multiLambda count binders body => cases checked
   | subst body replacement => cases checked
 
-theorem constructorArguments?_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem constructorArguments?_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule}
     (value : ConstructorValue language free bound declaration)
     (object : isObjectPattern value.pattern = true) :
@@ -111,12 +111,12 @@ theorem constructorArguments?_complete {language : LanguageDef} {free : FreeType
 
 /-- Query the actual equation-representative list, retaining the declaration
 index check. -/
-def checkStructural (language : LanguageDef) (free : FreeTypeContext)
+def checkStructural (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (former : Former) (representatives : List Pattern) : Bool :=
   (language.terms[former.index]? == some former.declaration) &&
     representatives.any fun term => (constructorArguments? language free bound former.declaration term).isSome
 
-theorem checkStructural_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem checkStructural_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former} {representatives : List Pattern}
     {equation : Pattern → Pattern → Prop} {source : Pattern}
     (represented : ∀ term ∈ representatives, equation source term)
@@ -134,7 +134,7 @@ theorem checkStructural_sound {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Certified representative coverage earns completeness; mere enumeration
 does not. The object condition matches the executor's admitted carrier. -/
-theorem checkStructural_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem checkStructural_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former} {representatives : List Pattern}
     {equation : Pattern → Pattern → Prop} {source : Pattern}
     (covered : ∀ term, equation source term → term ∈ representatives)
@@ -147,7 +147,7 @@ theorem checkStructural_complete {language : LanguageDef} {free : FreeTypeContex
   exact ⟨(mem_structuralFormers_iff language former).mp member,
     value.pattern, covered value.pattern related, by rw [found]; rfl⟩
 
-theorem checkStructural_iff {language : LanguageDef} {free : FreeTypeContext}
+theorem checkStructural_iff {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former} {representatives : List Pattern}
     {equation : Pattern → Pattern → Prop} {source : Pattern}
     (represented : ∀ term ∈ representatives, equation source term)

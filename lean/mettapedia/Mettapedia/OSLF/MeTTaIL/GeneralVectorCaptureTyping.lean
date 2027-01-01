@@ -18,7 +18,7 @@ open Syntax Match MatchSpec RuleBinding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 mutual
-theorem vector_matching_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem vector_matching_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {schema target : Pattern}
     {type : TypeExpr} {bindings : Bindings}
     (labels : LabelDeterministic language) (choices : CollectionChoiceDeterministic language)
@@ -56,7 +56,7 @@ theorem vector_matching_captures_typed {language : LanguageDef} {free : FreeType
           · exact (Bool.and_eq_true_iff.mp targetOpen.2.2.1).2
 termination_by sizeOf schema
 
-theorem vector_arguments_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem vector_arguments_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {schemas targets : List Pattern}
     {parameters : List TermParam} {bindings : Bindings}
     (labels : LabelDeterministic language) (choices : CollectionChoiceDeterministic language)
@@ -86,7 +86,7 @@ theorem vector_arguments_captures_typed {language : LanguageDef} {free : FreeTyp
                       (fun child member => shapes child (List.mem_cons_of_mem _ member)) rest schemasType targetsType canonical.2 objects.2) merged
 termination_by sizeOf schemas
 
-theorem vector_elements_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem vector_elements_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {schemas targets : List Pattern}
     {elementType : TypeExpr} {bindings : Bindings}
     (labels : LabelDeterministic language) (choices : CollectionChoiceDeterministic language)
@@ -115,7 +115,7 @@ theorem vector_elements_captures_typed {language : LanguageDef} {free : FreeType
 termination_by sizeOf schemas
 end
 
-theorem vector_source_typed_match {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem vector_source_typed_match {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {context : List (String × TypeExpr)} {schema source : Pattern} {type : TypeExpr} {assignment : Bindings}
     (labels : LabelDeterministic language) (choices : CollectionChoiceDeterministic language)
     (shape : VectorFirstOrder schema)

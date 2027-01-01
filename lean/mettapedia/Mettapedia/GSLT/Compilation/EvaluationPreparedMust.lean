@@ -25,7 +25,7 @@ open private published_value from Mettapedia.GSLT.Compilation.EvaluationRootMust
 
 /-- A completed result of the finite settled explorer certifies a verdict
 on the actual generated state graph in any realization. -/
-theorem StrictExecution.Realization.decided {m : Machine} {layout : Layout} {l : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+theorem StrictExecution.Realization.decided {m : Machine} {layout : Layout} {l : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     {sort : String} {env targetEnv : RelationEnv} {view : StrictExecution.Rendering m layout sort}
     (sys : StrictExecution.Realization m layout l sort env targetEnv view) (accept : Pattern → Bool) (start : Pattern)
     (inv : sys.Invariant (StrictExecution.initial m start)) (rounds : Nat)

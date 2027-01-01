@@ -25,7 +25,7 @@ namespace Mettapedia.OSLF.MeTTaIL.Orientation
 
 open Syntax
 
-variable (language : LanguageDef) (decl : OrientationDecl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl)
 
 mutual
   /-- **The position predicates and a node predicate**: `dataOk` at data, `variableOk` at occurrences of the

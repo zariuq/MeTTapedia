@@ -41,26 +41,26 @@ open Mettapedia.OSLF.Framework.BackwardSearch (between box_between_transfer)
 /-! ## The sorting of a first-order grammar -/
 
 /-- **The grammar profile**: every constructor is first order, and labels are distinct. -/
-structure Grammar (language : LanguageDef) : Prop where
+structure Grammar (language : LanguageDef.Source) : Prop where
   firstOrder : ∀ rule ∈ language.terms, FirstOrderRule rule
   labels : (language.terms.map (·.label)).Nodup
 
 /-- The grammar profile, decided. -/
-def grammarCheck (language : LanguageDef) : Bool :=
+def grammarCheck (language : LanguageDef.Source) : Bool :=
   language.terms.all (fun rule => rule.params.all fun parameter => (baseSort? parameter).isSome) &&
     decide (language.terms.map (·.label)).Nodup
 
-theorem Grammar.of_check {language : LanguageDef} (checked : grammarCheck language = true) : Grammar language where
+theorem Grammar.of_check {language : LanguageDef.Source} (checked : grammarCheck language = true) : Grammar language where
   firstOrder rule member parameter inside :=
     List.all_eq_true.mp (List.all_eq_true.mp (Bool.and_eq_true_iff.mp checked).1 rule member) parameter inside
   labels := of_decide_eq_true (Bool.and_eq_true_iff.mp checked).2
 
 /-- The first-order constructor of a label at an arity. -/
-def ruleOf (language : LanguageDef) (label : String) (count : ℕ) : Option GrammarRule :=
+def ruleOf (language : LanguageDef.Source) (label : String) (count : ℕ) : Option GrammarRule :=
   (language.terms.find? (·.label == label)).filter fun rule =>
     rule.params.length == count && rule.params.all fun parameter => (baseSort? parameter).isSome
 
-theorem ruleOf_some {language : LanguageDef} {label : String} {count : ℕ} {rule : GrammarRule}
+theorem ruleOf_some {language : LanguageDef.Source} {label : String} {count : ℕ} {rule : GrammarRule}
     (found : ruleOf language label count = some rule) :
     rule ∈ language.terms ∧ rule.label = label ∧ rule.params.length = count ∧ FirstOrderRule rule := by
   obtain ⟨found, kept⟩ := Option.filter_eq_some_iff.mp found
@@ -68,7 +68,7 @@ theorem ruleOf_some {language : LanguageDef} {label : String} {count : ℕ} {rul
   exact ⟨List.mem_of_find?_eq_some found, by simpa using List.find?_some found, beq_iff_eq.mp length,
     fun parameter inside => List.all_eq_true.mp firstOrder parameter inside⟩
 
-theorem ruleOf_rule {language : LanguageDef} (labels : (language.terms.map (·.label)).Nodup)
+theorem ruleOf_rule {language : LanguageDef.Source} (labels : (language.terms.map (·.label)).Nodup)
     {rule : GrammarRule} (member : rule ∈ language.terms) (firstOrder : FirstOrderRule rule) :
     ruleOf language rule.label rule.params.length = some rule := by
   obtain ⟨found, foundIs⟩ : ∃ found, language.terms.find? (·.label == rule.label) = some found := by
@@ -83,7 +83,7 @@ theorem ruleOf_rule {language : LanguageDef} (labels : (language.terms.map (·.l
   exact Option.filter_eq_some_iff.mpr ⟨rfl, by simpa [FirstOrderRule] using firstOrder⟩
 
 /-- **The sorting of a first-order grammar.** -/
-def sortingOf (language : LanguageDef) : Sorting String (String × ℕ) String Prod.snd where
+def sortingOf (language : LanguageDef.Source) : Sorting String (String × ℕ) String Prod.snd where
   constant label := (ruleOf language label 0).map (·.category)
   symbol symbol := if symbol.2 = 0 then none else (ruleOf language symbol.1 symbol.2).map (·.category)
   argument symbol position :=
@@ -106,10 +106,10 @@ def sortingOf (language : LanguageDef) : Sorting String (String × ℕ) String P
 
 /-! ## Herbrand images of the grammar's closed trees -/
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- A closed tree of the grammar's first-order signature. -/
-abbrev Tree (language : LanguageDef) (sort : String) :=
+abbrev Tree (language : LanguageDef.Source) (sort : String) :=
   Mettapedia.OSLF.SortedConstructors.Term (signature language) sort
 
 /-- The Herbrand term of a closed tree. -/

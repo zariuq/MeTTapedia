@@ -55,18 +55,18 @@ open Mettapedia.GSLT.Corpus (micromath micromath_canonical)
 
 /-- **A presentation validates row by row**: its four name families are duplicate-free, its constructor and equation
 rows validate, and its rewrites pass the structural certificate of rewrite validation. -/
-theorem valid_of_rows {language : LanguageDef}
+theorem valid_of_rows {language : LanguageDef.Source}
     (names : language.typeNames.Nodup ∧ (language.terms.map (·.label)).Nodup ∧
       (language.equations.map (·.name)).Nodup ∧ (language.rewrites.map (·.name)).Nodup)
     (rows : (∀ term ∈ language.terms, language.validateTerm term = []) ∧
       ∀ equation ∈ language.equations, language.validateEquation equation = [])
     (rewrites : language.rewrites.all (RewriteValidationCertificate.check language) = true) :
     language.validate = [] :=
-  LanguageDef.validate_eq_nil_of_rows language names.1 names.2.1 names.2.2.1 names.2.2.2 rows.1 rows.2
+  LanguageDef.Source.validate_eq_nil_of_rows language names.1 names.2.1 names.2.2.1 names.2.2.2 rows.1 rows.2
     (RewriteValidationCertificate.validateRewrite_eq_nil_of_all names.2.1 rewrites)
 
 /-- The sorts a presentation declares. -/
-def declaredSorts (language : LanguageDef) : List TypeExpr := language.typeNames.map TypeExpr.base
+def declaredSorts (language : LanguageDef.Source) : List TypeExpr := language.typeNames.map TypeExpr.base
 
 /-- Decide the checks of a presentation that read no sort part by part: validation row by row, the rest by the
 kernel. -/

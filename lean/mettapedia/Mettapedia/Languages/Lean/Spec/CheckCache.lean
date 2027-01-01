@@ -1462,7 +1462,7 @@ theorem checkClaimC_eq :
 /-- **A block checked by the cached search** (`checkB`). -/
 def checkBC (ET : Env) (decl : InductDecl) : Bool :=
   match Block.blockClaims (sortOfC ext pg E eqL safety fuel) (fieldOracleC ext pg ET eqL safety fuel)
-      decl with
+      decl (decide (safety = .unsafe)) with
   | .ok (cs, csT) =>
     cs.all (checkClaimC ext pg E eqL safety fuel) && csT.all (checkClaimC ext pg ET eqL safety fuel)
   | _ => false

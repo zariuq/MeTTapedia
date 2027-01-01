@@ -42,7 +42,7 @@ private theorem beq_as_decide {α : Type} [BEq α] [LawfulBEq α] [DecidableEq �
   apply Bool.eq_iff_iff.mpr
   simp only [beq_iff_eq, decide_eq_true_eq]
 
-def readyCall (language : LanguageDef) (free schemaFree : List (String × TypeExpr))
+def readyCall (language : LanguageDef.Source) (free schemaFree : List (String × TypeExpr))
     (schemaBound bound : List TypeExpr) (expected : TypeExpr) (label : String)
     (schemas sources : List Pattern) (row : GrammarRule) : Atom :=
   apply "gslt:collection-presentation:view-constructor-ready"
@@ -80,7 +80,7 @@ macro_rules
               PremiseOperationsExecution.RestSchema.sortsTerm,typeTerm,
               InferenceCettaWire.encodeList,$extra,*]))
 
-theorem ready_returns (host : Effects.State) (language : LanguageDef)
+theorem ready_returns (host : Effects.State) (language : LanguageDef.Source)
     (free schemaFree : List (String × TypeExpr)) (schemaBound bound : List TypeExpr)
     (expected : TypeExpr) (label : String) (schemas sources : List Pattern) (row : GrammarRule) :
     PureReturns runtime [] host (readyCall language free schemaFree schemaBound bound expected label schemas sources row)

@@ -55,10 +55,10 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## What the module is read as -/
 
 /-- Megalodon's conversion, as its module is read. -/
-def named : LanguageDef := module_language_view% MegalodonConversion.language.toOption
+def named : LanguageDef.Source := module_language_view% MegalodonConversion.language.toOption
 
 /-- Its canonical presentation: binder display names erased, and with them the conditions that name a binder. -/
-def canonical : LanguageDef := module_language_view% (some named.eraseBinderMetadata)
+def canonical : LanguageDef.Source := module_language_view% (some named.eraseBinderMetadata)
 
 /-- `fun x => function x`, over a type. -/
 def expansion (domain function : Pattern) (display : Option String) : Pattern :=
@@ -341,7 +341,7 @@ theorem typeEta_keeps {display : Option String} {premises : List Premise} {orien
     exact (valueAt_typeExpansion free source display).symm
 
 /-- **A language that states the two equations**, under any display names and conditions, and no collection. -/
-structure States (language : LanguageDef) : Prop where
+structure States (language : LanguageDef.Source) : Prop where
   equations : ∃ (display typeDisplay : Option String) (premises typePremises : List Premise),
     language.equations = [eta display premises, typeEta typeDisplay typePremises]
   bags : language.usesCollection .hashBag = false
@@ -360,7 +360,7 @@ theorem canonical_states : States canonical where
   sets := by decide +kernel
   algebras := by decide +kernel
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-- Either orientation of either equation has a single determining occurrence
 for each captured variable. In reverse a premise may still have to supply

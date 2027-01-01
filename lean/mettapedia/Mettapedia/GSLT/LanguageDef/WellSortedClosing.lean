@@ -36,7 +36,7 @@ theorem matchesParameterRepresentation_closeFVar_iff
 mutual
   /-- A typed name can be closed into one additional outer binder. -/
   theorem HasType.closeFVarInto
-      {language : LanguageDef} {free destination : FreeTypeContext}
+      {language : LanguageDef.Source} {free destination : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type)
       (name : String) (binderType : TypeExpr)
@@ -93,7 +93,7 @@ mutual
 
   /-- Closing preserves each constructor argument at its declared type. -/
   theorem ArgumentsHaveTypes.closeFVarInto
-      {language : LanguageDef} {free destination : FreeTypeContext}
+      {language : LanguageDef.Source} {free destination : FreeTypeContext}
       {bound : List TypeExpr} {patterns : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound patterns parameters)
       (name : String) (binderType : TypeExpr)
@@ -112,7 +112,7 @@ mutual
 
   /-- Closing preserves the element type of a collection spine. -/
   theorem ElementsHaveType.closeFVarInto
-      {language : LanguageDef} {free destination : FreeTypeContext}
+      {language : LanguageDef.Source} {free destination : FreeTypeContext}
       {bound : List TypeExpr} {patterns : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound patterns type)
       (name : String) (binderType : TypeExpr)
@@ -131,7 +131,7 @@ end
 /-- Closing in the unchanged ambient free context is the context-preserving
 specialization of the primitive name-removal theorem. -/
 theorem HasType.closeFVar
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
     (name : String) (binderType : TypeExpr) (lookup : free name = some binderType) :
@@ -139,7 +139,7 @@ theorem HasType.closeFVar
   typed.closeFVarInto name binderType lookup (fun _ _ _ present => present)
 
 theorem ArgumentsHaveTypes.closeFVar
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {patterns : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound patterns parameters)
     (name : String) (binderType : TypeExpr) (lookup : free name = some binderType) :
@@ -148,7 +148,7 @@ theorem ArgumentsHaveTypes.closeFVar
   typed.closeFVarInto name binderType lookup (fun _ _ _ present => present)
 
 theorem ElementsHaveType.closeFVar
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {patterns : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType language free bound patterns type)
     (name : String) (binderType : TypeExpr) (lookup : free name = some binderType) :

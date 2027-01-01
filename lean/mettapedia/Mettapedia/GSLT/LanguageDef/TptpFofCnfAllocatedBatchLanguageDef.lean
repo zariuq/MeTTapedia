@@ -85,7 +85,7 @@ def extension : CalculusLanguageExtension :=
 
 def calculusLanguage : CalculusLanguageDef := extension.apply base
 
-def language : LanguageDef := calculusLanguage.toLanguageDef
+def language : LanguageDef.Source := calculusLanguage.toSource
 
 @[simp] theorem typeNames_exact : language.typeNames =
     TptpFofClausificationBatchLanguageDef.language.typeNames ++ [
@@ -95,7 +95,7 @@ def language : LanguageDef := calculusLanguage.toLanguageDef
       "TptpFofCnfAllocated:AllocationResult",
       "TptpFofCnfAllocated:Output"] := by
   simp [language, calculusLanguage, extension, base,
-    ConstructorSignatureExtension.ofLists, LanguageDef.typeNames, addedTypes,
+    ConstructorSignatureExtension.ofLists, LanguageDef.Source.typeNames, addedTypes,
     TypeDecl.plain]
 
 @[simp] theorem constructorSignatures_exact :
@@ -143,7 +143,7 @@ private theorem added_type_names_absent :
   decide +kernel
 
 private theorem added_type_names_disjoint :
-    List.Disjoint base.toLanguageDef.typeNames
+    List.Disjoint base.toSource.typeNames
       (addedTypes.map (·.name)) := by
   have absent := added_type_names_absent
   simp only [List.all_eq_true, Bool.not_eq_true', List.any_eq_false] at absent

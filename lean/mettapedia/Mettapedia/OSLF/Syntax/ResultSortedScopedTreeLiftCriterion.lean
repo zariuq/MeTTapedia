@@ -34,7 +34,7 @@ open Mettapedia.OSLF.Binding.CartesianTreeLiftCriterion
 the author's required result-sort and endpoint typing certificates. The
 predicate examines constructor positions, so equal child endpoints do not
 merge distinct selected firings. -/
-def LocallyResultSorted (relEnv : RelationEnv) (lang : LanguageDef)
+def LocallyResultSorted (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext)
     (judgment : ResultSortedScopedOperationalPresentation.Judgment)
     (tree : (SortIndexedScopedOperationalPresentation.presentation relEnv
@@ -44,7 +44,7 @@ def LocallyResultSorted (relEnv : RelationEnv) (lang : LanguageDef)
 /-- Local result-sort certification is equivalent to an actual typed tree
 whose cartesian erasure is exactly the selected raw tree. -/
 theorem locallyResultSorted_iff_exact_lift
-    (relEnv : RelationEnv) (lang : LanguageDef) (free : FreeTypeContext)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (free : FreeTypeContext)
     (judgment : ResultSortedScopedOperationalPresentation.Judgment)
     (tree : (SortIndexedScopedOperationalPresentation.presentation relEnv
       lang).Derivation () judgment.eraseResult) :
@@ -59,7 +59,7 @@ theorem locallyResultSorted_iff_exact_lift
 its depth-indexed decoder result. In particular, it cannot exchange two
 premise histories with equal endpoint judgments. -/
 theorem locallyResultSorted_preserves_history
-    (relEnv : RelationEnv) (lang : LanguageDef) (free : FreeTypeContext)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (free : FreeTypeContext)
     (judgment : ResultSortedScopedOperationalPresentation.Judgment)
     (tree : (SortIndexedScopedOperationalPresentation.presentation relEnv
       lang).Derivation () judgment.eraseResult)

@@ -70,7 +70,7 @@ theorem relatedList (hosts : ∀ names, Corresponds r r a b names) (args : Opera
   | p :: ps, _, _, h => .cons (relatedValue hosts args p h) (relatedList hosts args ps h)
 end
 
-theorem Positive.scopedRun {covers : A → A → Prop} {d : LanguageDef}
+theorem Positive.scopedRun {covers : A → A → Prop} {d : LanguageDef.Source}
     (positive : Positive covers a) (law : Includes covers a d)
     (shape : d.rewrites.all runs = true) (commutes : LeftCommutes a)
     {source target : Pattern} (steps : Relation.ReflTransGen (Rewrites d) source target)

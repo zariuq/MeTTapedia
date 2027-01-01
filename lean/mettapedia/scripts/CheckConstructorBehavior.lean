@@ -20,7 +20,7 @@ open ConstructorBehavior
 
 def roots : List Key := [("Start",1),("Begin",1),("Middle",1)]
 
-def load (src : Module) (name : String) : IO LanguageDef := do
+def load (src : Module) (name : String) : IO LanguageDef.Source := do
   match elaborateTheoryAuthored [] src [name] with
   | .error e => throw (IO.userError s!"{name} {repr e}")
   | .ok lang => pure lang

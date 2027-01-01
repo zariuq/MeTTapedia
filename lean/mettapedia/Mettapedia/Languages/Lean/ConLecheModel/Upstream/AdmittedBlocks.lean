@@ -8,20 +8,24 @@ public import Mettapedia.Languages.Lean.ConLecheModel.BlockSoundness
 
 The specification's checker admits a stream declaration by declaration (`Check.checkDecl_sound`),
 each step keeping the environment (`TypedDeclStep.le`). An admitted block is safe under the
-standard policy, its names are distinct, it is well formed (`Check.checkB_wf`), and its records
-are found under their names once added (`admitted_blocks`); every record of the admitted
-environment is one of its declarations' (`envs_lookup_mem`).
+standard policy, all its type formers are declared ones, its names are distinct, it is well formed
+(`Check.checkB_wf`), and its records are found under their names once added (`admitted_blocks`);
+every record of the admitted environment is one of its declarations' (`envs_lookup_mem`).
 
 * **A type former's constructors** among its block's (`ctors_filter_eq`), and the records of a
   declared type former and its constructor among the block's (`typeInfo_mem_blockInfos`,
   `ctorInfo_mem_blockInfos`).
-* **A structure-like family of an admitted stream** (`admitted_struct`): the type former and the
+* **A structure-like family of an admitted stream** (`admitted_struct`), whatever its declared
+  type is written as: the type former and the
   constructor the environment records are its block's; the constructor's parameters are the
   block's (by the block's well-formedness, `telDefEq_length`) and its result is the family at
   them alone (`argsWF_nil`), and the block's type formers have distinct names.
 * **The environment an admitted block extends** (`admitted_block_at`): reached by admission from
   the empty environment, the block fresh and well formed over the core there, and admission
   continuing from it to the stream's environment.
+* **An admitted block in a model of the stream** (`admitted_block_model`): the model is a model of
+  the environment the block extends, and of it with the block's type formers, both closed, so it
+  reads the block's well-formedness.
 * **The point of a structure is constructed in every model of an admitted environment**
   (`pointConstructedAt_of_admitted`): the model, restricted to the environment the family's block
   extends, closed there, reads the block's well-formedness (`specBlockInModel_of_wf`); the block,
@@ -123,30 +127,32 @@ theorem envs_le {pg : Spec.ProjGuardPolicy} {fuel : Nat} :
       (Spec.Check.envOf rcis q).LE (Spec.Check.Decl.envs ds (Spec.Check.envOf rcis q, eqs)).1
   | [], _, _, _, _, _, _ => Spec.Env.LE.refl _
   | d :: ds, rcis, q, eqs, eqL, hL, h => by
-    rw [Spec.Check.checkDecls, Bool.and_eq_true] at h
-    have hle := (Spec.Check.checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1).le
+    rw [Spec.Check.checkDecls, Bool.and_eq_true, Bool.and_eq_true] at h
+    have hle := (Spec.Check.checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1.1
+      h.1.2).le
     rw [Spec.Check.Decl.env_envOf] at hle
     rw [Spec.Check.Decl.envs, Spec.Check.Decl.env_envOf]
     exact hle.trans (envs_le (Spec.Check.Decl.eqns_sound hL d) h.2)
 
-/-- **An admitted stream's blocks**: safe, with distinct names, well formed, and their records
-found under their names. -/
+/-- **An admitted stream's blocks**: safe, without auxiliary type formers, with distinct names, well
+formed, and their records found under their names. -/
 theorem admitted_blocks {pg : Spec.ProjGuardPolicy} {fuel : Nat} :
     ∀ {ds : List Spec.Check.Decl} {rcis : List Spec.ConstInfo} {q : Bool}
       {eqs : Spec.Equation → Prop} {eqL : List Spec.Equation},
       (∀ df ∈ eqL, eqs df) → Spec.Check.checkDecls false pg .standard fuel rcis q eqL ds = true →
       ∀ u D, Spec.Check.Decl.inductDecl u D ∈ ds →
-        u = false ∧ ((Spec.Block.blockInfos D u).map Spec.ConstInfo.name).Nodup ∧
+        u = false ∧ D.norig = D.types.length ∧
+        ((Spec.Block.blockInfos D u).map Spec.ConstInfo.name).Nodup ∧
         (∃ J inEnv JT, Spec.Block.WF J inEnv JT D) ∧
         ∀ ci ∈ Spec.Block.blockInfos D u,
           (Spec.Check.Decl.envs ds (Spec.Check.envOf rcis q, eqs)).1.lookup ci.name = some ci
   | [], _, _, _, _, _, _, _, _, h => nomatch h
   | d :: ds, rcis, q, eqs, eqL, hL, h, u, D, hd => by
-    rw [Spec.Check.checkDecls, Bool.and_eq_true] at h
+    rw [Spec.Check.checkDecls, Bool.and_eq_true, Bool.and_eq_true] at h
     have hle := envs_le (Spec.Check.Decl.eqns_sound hL d) h.2
     rw [Spec.Check.Decl.envs, Spec.Check.Decl.env_envOf]
     rcases List.mem_cons.mp hd with rfl | hd
-    · have h1 := h.1
+    · have h1 := h.1.1
       simp only [Spec.Check.checkDecl, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
         Option.isNone_iff_eq_none, Bool.or_eq_true] at h1
       obtain ⟨⟨⟨hu, hn⟩, hnd⟩, hb⟩ := h1
@@ -155,7 +161,8 @@ theorem admitted_blocks {pg : Spec.ProjGuardPolicy} {fuel : Nat} :
         · exact hu
         · cases hu
       have hnd' := Spec.nodup_of_namesNodupB hnd
-      refine ⟨hu', hnd', ⟨_, _, _, Spec.Check.checkB_wf hL hb (fun _ => True)⟩, fun ci hci => ?_⟩
+      refine ⟨hu', Spec.Check.checkB_ordinary hb, hnd',
+        ⟨_, _, _, Spec.Check.checkB_wf hL hb (fun _ => True)⟩, fun ci hci => ?_⟩
       apply hle.lookup
       rw [← Spec.Check.Decl.env_envOf]
       exact Spec.Env.lookup_foldl_extend_of_mem hnd' hci
@@ -181,21 +188,22 @@ theorem argsWF_nil {J : Spec.Block.Judgment} {U : Nat} {Γ : List Spec.Expr} :
   | [], _ => rfl
   | _ :: _, h => h.elim
 
-/-- **A structure-like family of an admitted stream**: its block, the type former and the
-constructor the environment records, the constructor's parameters the block's and its result the
-family at them alone. -/
+/-- **A structure-like family of an admitted stream**: its block, without auxiliary type formers, the
+type former and the constructor the environment records, the constructor's parameters the block's
+and its result the family at them alone. -/
 theorem admitted_struct {pg : Spec.ProjGuardPolicy} {fuel : Nat} {ds : List Spec.Check.Decl}
     (hcheck : Spec.Check.checkDecls false pg .standard fuel [] false [] ds = true)
     {tn ctorNm : Lean.Name} {indU nP nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr}
-    (h1 : (admitted ds).1.lookup tn = some (.inductInfo tn indU (Spec.Expr.forallTel Γ (.sort l))
-      nP 0 nN allNms [ctorNm] isRec isRefl uInd))
+    {isRec isRefl uInd uCtor : Bool} {T : Spec.Expr} {Δ : List Spec.Expr} {B : Spec.Expr}
+    (h1 : (admitted ds).1.lookup tn =
+      some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] isRec isRefl uInd))
     (h2 : (admitted ds).1.lookup ctorNm =
       some (.ctorInfo ctorNm ctorU (Spec.Expr.forallTel Δ B) tn 0 nP nF uCtor)) :
     ∃ (D : Spec.InductDecl) (j : Nat) (t : Spec.InductiveType) (c : Spec.Constructor),
       Spec.Check.Decl.inductDecl false D ∈ ds ∧ j < D.norig ∧ D.types[j]? = some t ∧
-      t.ctors = [c] ∧ t.name = tn ∧ c.name = ctorNm ∧ t.type = Spec.Expr.forallTel Γ (.sort l) ∧
-      D.uvars = indU ∧ D.uvars = ctorU ∧ D.nparams = nP ∧ t.indices = [] ∧
+      t.ctors = [c] ∧ t.name = tn ∧ c.name = ctorNm ∧ t.type = T ∧
+      D.norig = D.types.length ∧ D.uvars = indU ∧ D.uvars = ctorU ∧ D.nparams = nP ∧
+      t.indices = [] ∧
       c.fields.length = nF ∧ D.ctorType j c = Spec.Expr.forallTel Δ B ∧
       c.params.length = nP ∧ c.ret = [] ∧
       ((D.types.take D.norig).map fun t => name t.name).Nodup := by
@@ -203,12 +211,11 @@ theorem admitted_struct {pg : Spec.ProjGuardPolicy} {fuel : Nat} {ds : List Spec
   · exact nomatch h
   cases d with
   | inductDecl u D =>
-    obtain ⟨rfl, hnd, ⟨J, inEnv, JT, hwf⟩, hfound⟩ :=
+    obtain ⟨rfl, hord, hnd, ⟨J, inEnv, JT, hwf⟩, hfound⟩ :=
       admitted_blocks (fun _ h => nomatch h) hcheck u D hd
     -- the record is a type former's
     obtain ⟨t, htmem, hteq⟩ : ∃ t ∈ D.types.take D.norig, Spec.Block.typeInfo D false t =
-        .inductInfo tn indU (Spec.Expr.forallTel Γ (.sort l)) nP 0 nN allNms [ctorNm] isRec isRefl
-          uInd := by
+        .inductInfo tn indU T nP 0 nN allNms [ctorNm] isRec isRefl uInd := by
       simp only [Spec.Check.Decl.infos, Spec.Block.blockInfos, List.mem_append, List.mem_map] at hci
       rcases hci with (⟨t, ht, he⟩ | ⟨p, -, he⟩) | ⟨d', -, he⟩
       · exact ⟨t, ht, he⟩
@@ -251,8 +258,8 @@ theorem admitted_struct {pg : Spec.ProjGuardPolicy} {fuel : Nat} {ds : List Spec
       exact container_of_declared htmem
     simp only [hcon] at hcont
     have hps : c.params.length = D.nparams := telDefEq_length hcont.1
-    refine ⟨D, j, t, c, hd, hj, ht, hc, htn, hcn, hty, hU, hU'.symm, hnP, ?_, hnF.symm, hct.symm,
-      hps.trans hnP, hret, ?_⟩
+    refine ⟨D, j, t, c, hd, hj, ht, hc, htn, hcn, hty, hord, hU, hU'.symm, hnP, ?_, hnF.symm,
+      hct.symm, hps.trans hnP, hret, ?_⟩
     · exact List.length_eq_zero_iff.mp hnI
     · have h := Spec.Block.typeInfos_nodup hnd
       have hmap : (Spec.Block.typeInfos D false).map Spec.ConstInfo.name =
@@ -291,13 +298,13 @@ theorem admitted_block_at {pg : Spec.ProjGuardPolicy} {fuel : Nat} :
           (Spec.Check.Decl.envs ds (Spec.Check.envOf rcis q, eqs))
   | [], _, _, _, _, _, _, _, _, h => nomatch h
   | d :: ds, rcis, q, eqs, eqL, hL, hext, h, D, hd => by
-    rw [Spec.Check.checkDecls, Bool.and_eq_true] at h
-    have hstep := Spec.Check.checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1
+    rw [Spec.Check.checkDecls, Bool.and_eq_true, Bool.and_eq_true] at h
+    have hstep := Spec.Check.checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1.1 h.1.2
     rw [Spec.Check.Decl.env_envOf] at hstep
     have hrest := Spec.Check.checkDecls_sound (Spec.Check.Decl.eqns_sound hL d) h.2
     rw [Spec.Check.Decl.envs, Spec.Check.Decl.env_envOf]
     rcases List.mem_cons.mp hd with rfl | hd
-    · have h1 := h.1
+    · have h1 := h.1.1
       simp only [Spec.Check.checkDecl, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
         Option.isNone_iff_eq_none, Bool.or_eq_true] at h1
       obtain ⟨⟨⟨-, hn⟩, hnd⟩, hb⟩ := h1
@@ -306,6 +313,55 @@ theorem admitted_block_at {pg : Spec.ProjGuardPolicy} {fuel : Nat} :
       refine ⟨_, _, hext, fun ci hci => (hn ci hci).2, Spec.nodup_of_namesNodupB hnd,
         by simpa using hwf, Spec.Check.typedEnvExt_cons hstep hrest⟩
     · exact admitted_block_at (Spec.Check.Decl.eqns_sound hL d) (.step hext hstep) h.2 D hd
+
+/-! ## An admitted block in a model of the stream -/
+
+/-- **What a model of an admitted stream reads of an admitted block**: the block is well formed over
+the environment it extends, the model is a model of that environment and of it with the block's
+type formers, both closed, the block's records are found in the stream's environment, and the
+block, stripped, has no `let` and no projection. -/
+theorem admitted_block_model {V : Type _} [ConLeche.SetTheory V] {pg : Spec.ProjGuardPolicy}
+    {fuel : Nat} {ds : List Spec.Check.Decl}
+    (hcheck : Spec.Check.checkDecls false pg .standard fuel [] false [] ds = true)
+    {M : SModel V} (hM : M.Models (admitted ds).1 (admitted ds).2 .safe)
+    {D : Spec.InductDecl} (hd : Spec.Check.Decl.inductDecl false D ∈ ds) :
+    ∃ (E₀ ET : Spec.Env) (eqs₀ : Spec.Equation → Prop) (inEnv : Spec.InductDecl → Prop),
+      Spec.Block.WF (Spec.typedJ false pg E₀ eqs₀ .safe) inEnv
+        (Spec.typedJ false pg ET eqs₀ .safe) D ∧
+      M.Models E₀ eqs₀ .safe ∧ Spec.EnvClosed E₀ eqs₀ ∧ M.Models ET eqs₀ .safe ∧
+      Spec.EnvClosed ET eqs₀ ∧ blockNoLetProj D.strip = true ∧
+      ∀ ci ∈ Spec.Block.blockInfos D false, (admitted ds).1.lookup ci.name = some ci := by
+  -- the environment the block extends, and the stream's
+  obtain ⟨E₀, eqs₀, hext₀, hfresh, hnodup, hwf, hfin⟩ :=
+    admitted_block_at (pg := pg) (fuel := fuel) (rcis := []) (q := false) (eqs := fun _ => False)
+      (eqL := []) (fun _ h => nomatch h) (.refl _) hcheck D hd
+  obtain ⟨-, -, -, -, hfound⟩ := admitted_blocks (fun _ h => nomatch h) hcheck false D hd
+  have hextF : Spec.TypedEnvExt false pg .standard (Spec.Env.empty, fun _ => False)
+      ((admitted ds).1, (admitted ds).2) :=
+    Spec.Check.checkDecls_sound (fun _ h => nomatch h) hcheck
+  have hEF : Spec.EnvClosed (admitted ds).1 (admitted ds).2 :=
+    Spec.TypedEnvExt.envClosed_of_empty hextF
+  have hle₀ : E₀.LE (admitted ds).1 := hfin.le
+  have heqs₀ : ∀ {df}, eqs₀ df → (admitted ds).2 df := fun h => hfin.eqs_mono h
+  have hE₀ : Spec.EnvClosed E₀ eqs₀ := Spec.TypedEnvExt.envClosed_of_empty hext₀
+  -- the environment with the block's type formers
+  have hleT : ((Spec.Block.typeInfos D false).foldl Spec.Env.extend E₀).LE (admitted ds).1 := by
+    refine ⟨fun {c ci} hl => ?_, fun hq => hle₀.quotInit ?_⟩
+    · rcases Spec.Env.lookup_foldl_extend hl with ⟨hm, rfl⟩ | hl
+      · exact hfound ci (Spec.Block.typeInfos_sublist D false ci hm)
+      · exact hle₀.lookup hl
+    · rwa [Spec.Env.quotInit_foldl_extend] at hq
+  -- the block, stripped, is lean4lean's
+  obtain ⟨venv, he⟩ := Spec.TypedEnvExt.erasure_safe_of_empty (policy := .standard) rfl hext₀
+  obtain ⟨v, hv, -⟩ := (Spec.blockWF_core_iff (isUnsafe := false) he
+    (fun ci hci => hfresh ci (Spec.Block.typeInfos_sublist D false ci hci))
+    (Spec.Block.typeInfos_nodup hnodup)).mp hwf
+  exact ⟨E₀, _, eqs₀, _, hwf, hM.mono hle₀ heqs₀, hE₀, hM.mono hleT heqs₀,
+    Spec.EnvClosed.foldl_extend hE₀
+      (fun ci hci => hEF.type_closed (hfound ci (Spec.Block.typeInfos_sublist D false ci hci)))
+      (fun ci hci => Spec.Block.blockInfos_noDelta D false ci
+        (Spec.Block.typeInfos_sublist D false ci hci)),
+    by rw [hv]; exact blockNoLetProj_ofV v, hfound⟩
 
 /-! ## The point of a structure is constructed, in every model -/
 
@@ -330,51 +386,21 @@ theorem pointConstructedAt_of_admitted {pg : Spec.ProjGuardPolicy} {fuel : Nat}
     (hcheck : Spec.Check.checkDecls false pg .standard fuel [] false [] ds = true)
     {M : SModel V} (hM : M.Models (admitted ds).1 (admitted ds).2 .safe) :
     PointConstructedAt M (admitted ds).1 false := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B h1 h2 hΓ hΔ hix _
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Δ B h1 h2 hΔ hix _
     ls hls us ps is hps his hx
   have hnI : nI = 0 := by simpa using hix
   subst hnI
   obtain rfl : is = [] := List.eq_nil_of_length_eq_zero his
   have hns : (ls.map (VLevel.eval us)).length = ctorU := by rw [List.length_map]; exact hls
   generalize ls.map (VLevel.eval us) = ns at hns hx ⊢
-  obtain ⟨D, j, t, c, hd, hj, ht, hc, rfl, rfl, -, rfl, rfl, rfl, hti, rfl, hct, hps', -, -⟩ :=
+  obtain ⟨D, j, t, c, hd, hj, ht, hc, rfl, rfl, -, -, rfl, rfl, rfl, hti, rfl, hct, hps', -, -⟩ :=
     admitted_struct hcheck h1 h2
   -- the constructor's declared telescope
   have hlenΔ : Δ.length = (c.params ++ c.fields.map (·.dom)).length := by simp [hΔ, hps']
   obtain ⟨rfl, -⟩ := forallTel_inj_of_length hlenΔ (hct.symm.trans rfl)
-  -- the environment the block extends, and the stream's
-  obtain ⟨E₀, eqs₀, hext₀, hfresh, hnodup, hwf, hfin⟩ :=
-    admitted_block_at (pg := pg) (fuel := fuel) (rcis := []) (q := false) (eqs := fun _ => False)
-      (eqL := []) (fun _ h => nomatch h) (.refl _) hcheck D hd
-  obtain ⟨-, -, -, hfound⟩ := admitted_blocks (fun _ h => nomatch h) hcheck false D hd
-  have hextF : Spec.TypedEnvExt false pg .standard (Spec.Env.empty, fun _ => False)
-      ((admitted ds).1, (admitted ds).2) :=
-    Spec.Check.checkDecls_sound (fun _ h => nomatch h) hcheck
-  have hEF : Spec.EnvClosed (admitted ds).1 (admitted ds).2 :=
-    Spec.TypedEnvExt.envClosed_of_empty hextF
-  have hle₀ : E₀.LE (admitted ds).1 := hfin.le
-  have heqs₀ : ∀ {df}, eqs₀ df → (admitted ds).2 df := fun h => hfin.eqs_mono h
-  have hM₀ : M.Models E₀ eqs₀ .safe := hM.mono hle₀ heqs₀
-  have hE₀ : Spec.EnvClosed E₀ eqs₀ := Spec.TypedEnvExt.envClosed_of_empty hext₀
-  -- the environment with the block's type formers
-  have hleT : ((Spec.Block.typeInfos D false).foldl Spec.Env.extend E₀).LE (admitted ds).1 := by
-    refine ⟨fun {c ci} hl => ?_, fun hq => hle₀.quotInit ?_⟩
-    · rcases Spec.Env.lookup_foldl_extend hl with ⟨hm, rfl⟩ | hl
-      · exact hfound ci (Spec.Block.typeInfos_sublist D false ci hm)
-      · exact hle₀.lookup hl
-    · rwa [Spec.Env.quotInit_foldl_extend] at hq
-  have hMT₀ := hM.mono hleT heqs₀
-  have hET₀ : Spec.EnvClosed ((Spec.Block.typeInfos D false).foldl Spec.Env.extend E₀) eqs₀ :=
-    Spec.EnvClosed.foldl_extend hE₀
-      (fun ci hci => hEF.type_closed (hfound ci (Spec.Block.typeInfos_sublist D false ci hci)))
-      (fun ci hci => Spec.Block.blockInfos_noDelta D false ci
-        (Spec.Block.typeInfos_sublist D false ci hci))
-  -- the block, stripped, is lean4lean's
-  obtain ⟨venv, he⟩ := Spec.TypedEnvExt.erasure_safe_of_empty (policy := .standard) rfl hext₀
-  obtain ⟨v, hv, -⟩ := (Spec.blockWF_core_iff (isUnsafe := false) he
-    (fun ci hci => hfresh ci (Spec.Block.typeInfos_sublist D false ci hci))
-    (Spec.Block.typeInfos_nodup hnodup)).mp hwf
-  have hP : blockNoLetProj D.strip = true := by rw [hv]; exact blockNoLetProj_ofV v
+  -- the block's well-formedness, read in the model
+  obtain ⟨E₀, ET, eqs₀, inEnv, hwf, hM₀, hE₀, hMT₀, hET₀, hP, hfound⟩ :=
+    admitted_block_model hcheck hM hd
   -- the stripped block in the model
   have hwfS := Spec.Block.WF.strip_iff.mpr hwf
   have hrecS : ∀ ci ∈ Spec.Block.blockInfos D.strip false,

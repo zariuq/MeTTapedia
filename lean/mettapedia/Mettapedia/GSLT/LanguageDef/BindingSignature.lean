@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.Syntax.BindingSignature
 /-!
 # Binding syntax derived from a language definition
 
-Constructor operators retain their membership in the authored `LanguageDef`.
+Constructor operators retain their membership in the authored `LanguageDef.Source`.
 Binding arities are determined by its existing parameter typing convention:
 an abstraction binds its domain, while a multiple abstraction ranges over the
 finite repetitions of its domain. No second constructor inventory is authored.
@@ -72,7 +72,7 @@ def ParameterScope.wrap {parameter : TermParam} {binders : List TypeExpr}
   | .multiAbstractionBase _ _ _ count => .multiLambda count [] body
 
 theorem ParameterScope.wrap_typed
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {parameter : TermParam} {binders : List TypeExpr} {bodyType : TypeExpr}
     (scope : ParameterScope parameter binders bodyType) {body : Pattern}
     (typed : HasType language free (binders ++ bound) body bodyType) :
@@ -95,7 +95,7 @@ theorem ParameterScope.wrap_typed
 /-- Object operators derived from constructor membership and the existing
 structural representation forms. Binding counts index the multiple-binder
 family; they do not restrict the general parameter declaration. -/
-inductive Operator (language : LanguageDef) : TypeExpr → Type where
+inductive Operator (language : LanguageDef.Source) : TypeExpr → Type where
   | constructor (rule : GrammarRule) (member : rule ∈ language.terms)
       (ordinary : ¬ UsesBareCollection rule)
       {arity : List (List TypeExpr × TypeExpr)}
@@ -114,7 +114,7 @@ inductive Operator (language : LanguageDef) : TypeExpr → Type where
 
 /-- The intrinsic signature of the authored constructor declarations and their
 typed representation forms. Sorts are the existing `TypeExpr` carrier. -/
-abbrev signatureOf (language : LanguageDef) : Signature where
+abbrev signatureOf (language : LanguageDef.Source) : Signature where
   Srt := TypeExpr
   Op := Operator language
   arity := fun {_} operator => match operator with
@@ -139,7 +139,7 @@ theorem variableIndex_lookup {SortType : Type} :
   | _, _, .succ position => variableIndex_lookup position
 
 mutual
-def erase {language : LanguageDef} : {bound : List TypeExpr} → {type : TypeExpr} →
+def erase {language : LanguageDef.Source} : {bound : List TypeExpr} → {type : TypeExpr} →
     Term (signatureOf language) bound type → Pattern
   | _, _, .var position => .bvar (variableIndex position)
   | _, _, .op operator arguments =>
@@ -159,13 +159,13 @@ def erase {language : LanguageDef} : {bound : List TypeExpr} → {type : TypeExp
           | .cons body (.cons replacement .nil) => .subst (erase body) (erase replacement)
       | .collection kind _ _ => .collection kind (eraseArguments arguments) none
 
-def eraseArguments {language : LanguageDef} :
+def eraseArguments {language : LanguageDef.Source} :
     {arity : List (List TypeExpr × TypeExpr)} → {bound : List TypeExpr} →
     Args (signatureOf language) arity bound → List Pattern
   | _, _, .nil => []
   | _, _, .cons head tail => erase head :: eraseArguments tail
 
-def eraseConstructorArguments {language : LanguageDef} :
+def eraseConstructorArguments {language : LanguageDef.Source} :
     {parameters : List TermParam} → {arity : List (List TypeExpr × TypeExpr)} →
     {bound : List TypeExpr} → ParameterScopes parameters arity →
     Args (signatureOf language) arity bound → List Pattern
@@ -175,7 +175,7 @@ def eraseConstructorArguments {language : LanguageDef} :
 end
 
 theorem elements_typed_of_replicate
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {elementType : TypeExpr} : ∀ {count : Nat} {elements : List Pattern},
       List.Forall₂
         (fun (slot : List TypeExpr × TypeExpr) element =>
@@ -189,7 +189,7 @@ theorem elements_typed_of_replicate
 mutual
 /-- Every erased intrinsic term satisfies the original language's typing
 judgment in the same ordered context. -/
-theorem erase_typed {language : LanguageDef} :
+theorem erase_typed {language : LanguageDef.Source} :
     ∀ {bound : List TypeExpr} {type : TypeExpr}
       (term : Term (signatureOf language) bound type),
       HasType language FreeTypeContext.empty bound (erase term) type
@@ -212,7 +212,7 @@ theorem erase_typed {language : LanguageDef} :
   | _, _, .op (.collection _ _ _) arguments =>
       .collection (elements_typed_of_replicate (eraseArguments_typed arguments))
 
-theorem eraseArguments_typed {language : LanguageDef} :
+theorem eraseArguments_typed {language : LanguageDef.Source} :
     ∀ {arity : List (List TypeExpr × TypeExpr)} {bound : List TypeExpr}
       (arguments : Args (signatureOf language) arity bound),
       List.Forall₂
@@ -222,7 +222,7 @@ theorem eraseArguments_typed {language : LanguageDef} :
   | _, _, .nil => .nil
   | _, _, .cons head tail => .cons (erase_typed head) (eraseArguments_typed tail)
 
-theorem eraseConstructorArguments_typed {language : LanguageDef} :
+theorem eraseConstructorArguments_typed {language : LanguageDef.Source} :
     ∀ {parameters : List TermParam} {arity : List (List TypeExpr × TypeExpr)}
       {bound : List TypeExpr} (scopes : ParameterScopes parameters arity)
       (arguments : Args (signatureOf language) arity bound),
@@ -236,7 +236,7 @@ theorem eraseConstructorArguments_typed {language : LanguageDef} :
         (eraseConstructorArguments_typed scopes tail)
 end
 
-theorem erase_wellScoped {language : LanguageDef} {bound : List TypeExpr}
+theorem erase_wellScoped {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} (term : Term (signatureOf language) bound type) :
     (erase term).isWellScopedAt bound.length = true :=
   (erase_typed term).isWellScopedAt
@@ -283,7 +283,7 @@ instance {parameters : List TermParam} {arity : List (List TypeExpr × TypeExpr)
 
 /-- A structural comparison projection; it retains all constructor metadata and
 actual binding arities. No raw erasure or semantic equality is consulted. -/
-def operatorKey {language : LanguageDef} : {sort : TypeExpr} → Operator language sort →
+def operatorKey {language : LanguageDef.Source} : {sort : TypeExpr} → Operator language sort →
     ((GrammarRule × List (List TypeExpr × TypeExpr)) ⊕
       (GrammarRule × String × CollType × TypeExpr × Nat)) ⊕
       (((TypeExpr × TypeExpr) ⊕ (TypeExpr × TypeExpr × Nat)) ⊕
@@ -296,7 +296,7 @@ def operatorKey {language : LanguageDef} : {sort : TypeExpr} → Operator langua
   | _, .subst domain codomain => .inr (.inr (.inl (domain, codomain)))
   | _, .collection kind element count => .inr (.inr (.inr (kind, element, count)))
 
-theorem operatorKey_heq {language : LanguageDef} {firstSort secondSort : TypeExpr}
+theorem operatorKey_heq {language : LanguageDef.Source} {firstSort secondSort : TypeExpr}
     (first : Operator language firstSort) (second : Operator language secondSort)
     (same : operatorKey first = operatorKey second) : HEq first second := by
   cases first <;> cases second <;>
@@ -316,7 +316,7 @@ theorem operatorKey_heq {language : LanguageDef} {firstSort secondSort : TypeExp
   case subst.subst => rcases same with ⟨rfl, rfl⟩; rfl
   case collection.collection => rcases same with ⟨rfl, rfl, rfl⟩; rfl
 
-instance {language : LanguageDef} {sort : TypeExpr} : DecidableEq (Operator language sort) := by
+instance {language : LanguageDef.Source} {sort : TypeExpr} : DecidableEq (Operator language sort) := by
   letI : DecidableEq (GrammarRule × List (List TypeExpr × TypeExpr)) := inferInstance
   letI : DecidableEq (GrammarRule × String × CollType × TypeExpr × Nat) := inferInstance
   letI : DecidableEq (TypeExpr × TypeExpr) := inferInstance
@@ -354,7 +354,7 @@ mutual
 /-- Independent authored typing and object formation supply an intrinsic
 term with the exact original source erasure. No type-inference search is
 assumed; ambiguous constructor declarations retain the supplied witness. -/
-theorem typedObject_exists {language : LanguageDef} {bound : List TypeExpr}
+theorem typedObject_exists {language : LanguageDef.Source} {bound : List TypeExpr}
     {source : Pattern} {sort : TypeExpr}
     (typed : HasType language FreeTypeContext.empty bound source sort)
     (canonical : source.hasCanonicalBinderMetadata = true)
@@ -408,7 +408,7 @@ theorem typedObject_exists {language : LanguageDef} {bound : List TypeExpr}
             congrArg (fun values => Pattern.collection kind values none) readback⟩
 termination_by sizeOf source
 
-theorem typedObjectArguments_exists {language : LanguageDef} {bound : List TypeExpr}
+theorem typedObjectArguments_exists {language : LanguageDef.Source} {bound : List TypeExpr}
     {sources : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language FreeTypeContext.empty bound sources parameters)
     (canonical : Pattern.hasCanonicalBinderMetadataList sources = true)
@@ -498,7 +498,7 @@ theorem typedObjectArguments_exists {language : LanguageDef} {bound : List TypeE
           | collection kind type => cases expectedType
 termination_by sizeOf sources
 
-theorem typedObjectElements_exists {language : LanguageDef} {bound : List TypeExpr}
+theorem typedObjectElements_exists {language : LanguageDef.Source} {bound : List TypeExpr}
     {sources : List Pattern} {sort : TypeExpr}
     (typed : ElementsHaveType language FreeTypeContext.empty bound sources sort)
     (canonical : Pattern.hasCanonicalBinderMetadataList sources = true)
@@ -518,7 +518,7 @@ end
 
 /-- On the independently stated canonical object profile, exact intrinsic
 representability is precisely the original authored sorting judgment. -/
-theorem typedObject_iff_represented {language : LanguageDef} {bound : List TypeExpr}
+theorem typedObject_iff_represented {language : LanguageDef.Source} {bound : List TypeExpr}
     {source : Pattern} {sort : TypeExpr}
     (canonical : source.hasCanonicalBinderMetadata = true)
     (object : isObjectPattern source = true) :
@@ -536,7 +536,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 set_option autoImplicit false
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- Read the body of the actual declared binding slot. A simple slot retains
 its whole source value; binding slots require their established wrapper, with
@@ -557,7 +557,7 @@ def readBody? {parameter : TermParam} {binders : List TypeExpr} {type : TypeExpr
 /-- A source the binding slot reads is represented and typed as the slot's
 wrapper of the body would be: the slot reads no label. -/
 theorem readBody_typed
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {parameter : TermParam} {binders : List TypeExpr} {type : TypeExpr}
     (scope : ParameterScope parameter binders type) {source body : Pattern}
     (readback : readBody? scope source = some body)

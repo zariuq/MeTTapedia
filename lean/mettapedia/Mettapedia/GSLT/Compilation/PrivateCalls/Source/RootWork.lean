@@ -29,7 +29,7 @@ open EvaluationPremiseMachine (Request table run replies)
 open private mergeReply_exact from Mettapedia.GSLT.Compilation.PrivateCalls.Source.RootCalls
 open private next_extends from Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
 
-def plan (language : LanguageDef) : Hosting.Premises.SharedCalls.Effective
+def plan (language : LanguageDef.Source) : Hosting.Premises.SharedCalls.Effective
     (program (EvaluationPremiseMachine.table language)) where
   entries := PrivateCalls.Source.RootCalls.entries _
   entry_iff := Iff.rfl
@@ -111,7 +111,7 @@ private theorem premises_demand_inside {known : Pattern → Answer → Prop} {in
 
 /-- Every request reached by a productive ordinary body is a captured
 subterm of its input, even when a prior reply extended the bindings. -/
-theorem ordinary_requests_in_subterms {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem ordinary_requests_in_subterms {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     (read : Pattern → List Answer) {input asked : Pattern}
     (demanded : asked ∈ (scan (plan language) read input).requests) : asked ∈ subterms input := by
   obtain ⟨site,body,entered,need⟩ := (scan_demand (plan language) read input asked).mp demanded
@@ -132,18 +132,18 @@ theorem ordinary_requests_in_subterms {language : LanguageDef} (source : ClosedP
         exact captured_subterm bindings arm.firstOrder q.input (arm.moded q mentioned))
       (fun receipts bindings => by cases ruleReduct? arm.rule bindings <;> simp [Demands]) need
 
-def answers (language : LanguageDef) (asked : Pattern) : List Answer := run (table language) asked
+def answers (language : LanguageDef.Source) (asked : Pattern) : List Answer := run (table language) asked
 
-def possiblePublications (language : LanguageDef) (asked : Pattern) : List (Pattern × Answer) :=
+def possiblePublications (language : LanguageDef.Source) (asked : Pattern) : List (Pattern × Answer) :=
   (subterms asked).flatMap fun input => (answers language input).map (fun reply => (input,reply))
 
-def activationCap (language : LanguageDef) (asked : Pattern) : Nat :=
+def activationCap (language : LanguageDef.Source) (asked : Pattern) : Nat :=
   ((subterms asked).map (scanWork (plan language) (answers language))).max?.getD 0
 
-def cap (language : LanguageDef) (asked : Pattern) : Nat :=
+def cap (language : LanguageDef.Source) (asked : Pattern) : Nat :=
   (subterms asked).length * ((possiblePublications language asked).length + 1) * activationCap language asked
 
-theorem supported_answer {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem supported_answer {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {snapshot : Snapshot Pattern Answer} (supported : Supported (program (table language)) snapshot)
     {input : Pattern} {answer : Answer} (known : answer ∈ snapshot.read input) :
     answer ∈ answers language input := by

@@ -62,7 +62,7 @@ def Effect {O : Type} [DecidableEq O] (h : Hit O) (store : Store O) (k : Equatio
 
 open LanguageDef.BindingSyntax
 open EvaluationScopedSchemaTerms (toFamily)
-variable {l : LanguageDef} {O : Type} [DecidableEq O]
+variable {l : LanguageDef.Source} {O : Type} [DecidableEq O]
 local instance sessionTreeEq : DecidableEq Tree := Interchange.Ground.structuralEq
 
 private theorem published_effect (ordinal : Nat) (sort : TypeExpr) (targets : Pattern → List (Term (signatureOf l) [] sort))

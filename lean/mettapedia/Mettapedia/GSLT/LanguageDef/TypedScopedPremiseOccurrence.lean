@@ -25,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-- Both endpoints have the stronger rest-aware authored typing judgment in
 the premise's local extension of the caller context. -/
-def ScopedStepHasType (language : LanguageDef) (free : FreeTypeContext)
+def ScopedStepHasType (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (step : ScopedStepPremise) : Prop :=
   HasType language free (step.binders ++ ambient)
       step.source step.resultType ∧
@@ -33,7 +33,7 @@ def ScopedStepHasType (language : LanguageDef) (free : FreeTypeContext)
       step.target step.resultType
 
 /-- The rest-aware checker admits both endpoints at the same declared sort. -/
-def checkScopedStep (language : LanguageDef) (free : FreeTypeContext)
+def checkScopedStep (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (step : ScopedStepPremise) : Bool :=
   checkSchemaHasType language free (step.binders ++ ambient)
       step.source step.resultType &&
@@ -41,7 +41,7 @@ def checkScopedStep (language : LanguageDef) (free : FreeTypeContext)
       step.target step.resultType
 
 theorem checkScopedStep_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {step : ScopedStepPremise}
     (checked : checkScopedStep language free ambient step = true) :
     ScopedStepHasType language free ambient step := by
@@ -52,7 +52,7 @@ theorem checkScopedStep_sound
 /-- Strong premise typing forgets to the existing sorted authoring judgment,
 without changing either endpoint or its binder list. -/
 theorem ScopedStepHasType.forget
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {step : ScopedStepPremise}
     (typed : ScopedStepHasType language free ambient step) :
     Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise.HasType
@@ -62,7 +62,7 @@ theorem ScopedStepHasType.forget
 /-- A typed endpoint occurrence has a binder-sort prefix, and the executable
 site reader adds exactly the premise-local prefix to its depth. -/
 theorem typedOccurrenceAtSite
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {step : ScopedStepPremise}
     {rule : RewriteRule} {row : MetavariableOccurrence}
     {pattern : Pattern}
@@ -90,7 +90,7 @@ theorem typedOccurrenceAtSite
 at the exact total depth of an authored scoped premise. The same argument
 list and `instantiateValue?` call are used by the executable matcher. -/
 theorem instantiateTypedScopedRow
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {step : ScopedStepPremise}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {row : MetavariableOccurrence} {pattern : Pattern}

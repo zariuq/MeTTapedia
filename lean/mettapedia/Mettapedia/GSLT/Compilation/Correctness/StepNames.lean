@@ -47,7 +47,7 @@ termination_by w => sizeOf w
 def Carries (E : Setoid Pattern) : Prop :=
   ∀ x y, E.r x y → E.r (renameFVars σ x) (renameFVars σ y)
 
-variable {σ} {E : Setoid Pattern} {l : LanguageDef} {env : RelationEnv}
+variable {σ} {E : Setoid Pattern} {l : LanguageDef.Source} {env : RelationEnv}
 
 theorem Fixes.head {p : Premise} {s t : Pattern} (h : Fixes σ (ports p))
     (endpoints : stepEndpoints p = some (s,t)) : Fixes σ (freeVars s) := by
@@ -59,7 +59,7 @@ theorem Carries.tuple (h : Carries σ E) {xs ys} (seen : List.Forall₂ E.r xs y
   | nil => exact .nil
   | cons head _ tail => exact .cons (h _ _ head) tail
 
-structure Action (σ : Equiv.Perm String) (env : RelationEnv) (l : LanguageDef)
+structure Action (σ : Equiv.Perm String) (env : RelationEnv) (l : LanguageDef.Source)
     (E : Setoid Pattern) : Prop where
   provider : Offers σ env
   rewrites : Fixes σ (l.rewrites.flatMap literals)
@@ -192,7 +192,7 @@ theorem swapped {a b : String} (x : Pattern) :
     rw [Control.swapName,Equiv.swap_apply_def]
   rw [same]
 
-theorem supported {xs : List String} (service : ProviderSupport env xs) (l : LanguageDef) :
+theorem supported {xs : List String} (service : ProviderSupport env xs) (l : LanguageDef.Source) :
     Control.SupportedBy (xs ++ l.rewrites.flatMap literals) (Step env l) := by
   rintro a b ha hb s t ⟨w,ok⟩
   rw [swapped,swapped]

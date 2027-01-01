@@ -19,10 +19,10 @@ def readsBinderTransfer (src dst head : String) (r : RewriteRule) :=
   (binderRegisters r.left).any fun (x,k) =>
     k != x && (operationalRow r == binderTransfer r.name src dst head x k)
 
-def binderMoves (l : LanguageDef) (src dst head : String) :=
+def binderMoves (l : LanguageDef.Source) (src dst head : String) :=
   ((ControlShape.first src head).select? l).any (readsBinderTransfer src dst head)
 
-theorem binder_reading_iff {mode : Inputs} {l : LanguageDef} {src dst head : String}
+theorem binder_reading_iff {mode : Inputs} {l : LanguageDef.Source} {src dst head : String}
     (ok : binderMoves l src dst head = true) (env : Engine.RelationEnv) (body k out : Pattern) :
     (∃ w, Inputs.StepValid mode env l (.apply src [.apply head [.lambda none body],k]) w out) ↔
       out = .apply dst [.apply head [.lambda none body],k] := by
@@ -62,7 +62,7 @@ theorem binder_reading_iff {mode : Inputs} {l : LanguageDef} {src dst head : Str
       rw [←fires_ignores_context r,eq]
       exact binderTransfer_fires _ _ _ _ _ _ apart body k out
 
-theorem binder_step_iff {l : LanguageDef} {src dst head : String} (ok : binderMoves l src dst head = true)
+theorem binder_step_iff {l : LanguageDef.Source} {src dst head : String} (ok : binderMoves l src dst head = true)
     (env : Engine.RelationEnv) (body k out : Pattern) :
     Step env l (.apply src [.apply head [.lambda none body],k]) out ↔ out = .apply dst [.apply head [.lambda none body],k] :=
   binder_reading_iff (mode := .schematic) ok env body k out
@@ -71,11 +71,11 @@ def haltRegister : Pattern → Option String
   | .apply _ [.fvar x,_] => some x
   | _ => none
 
-def publishes (n : Layout) (l : LanguageDef) (sort : String) :=
+def publishes (n : Layout) (l : LanguageDef.Source) (sort : String) :=
   ((ControlShape.second (n.ret sort) (n.halt sort)).select? l).any fun r =>
     (haltRegister r.left).any fun x => operationalRow r == haltTransfer n sort r.name x []
 
-theorem publish_reading_iff {mode : Inputs} {n : Layout} {l : LanguageDef} {sort : String}
+theorem publish_reading_iff {mode : Inputs} {n : Layout} {l : LanguageDef.Source} {sort : String}
     (ok : publishes n l sort = true) (env : Engine.RelationEnv) (v out : Pattern) :
     (∃ w, Inputs.StepValid mode env l (.apply (n.ret sort) [v,.apply (n.halt sort) []]) w out) ↔ out = value n sort v := by
   cases h : (ControlShape.second (n.ret sort) (n.halt sort)).select? l with
@@ -96,7 +96,7 @@ theorem publish_reading_iff {mode : Inputs} {n : Layout} {l : LanguageDef} {sort
       rw [←fires_ignores_context r,eq]
       exact halt_transfer_fires _ _ _ _ _ _ _
 
-theorem publish_step_iff {n : Layout} {l : LanguageDef} {sort : String} (ok : publishes n l sort = true)
+theorem publish_step_iff {n : Layout} {l : LanguageDef.Source} {sort : String} (ok : publishes n l sort = true)
     (env : Engine.RelationEnv) (v out : Pattern) :
     Step env l (.apply (n.ret sort) [v,.apply (n.halt sort) []]) out ↔ out = value n sort v :=
   publish_reading_iff (mode := .schematic) ok env v out

@@ -28,7 +28,7 @@ open Presheaf CubeEnrichment CubeNativeDeclarations Classifier
 open Mettapedia.TypeTheory Calculi.NativeDependent.Refinement
 open CurriedBindingLanguage
 
-variable {sourceLanguage : MeTTaIL.Syntax.LanguageDef}
+variable {sourceLanguage : MeTTaIL.Syntax.LanguageDef.Source}
 
 noncomputable section
 

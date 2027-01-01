@@ -33,7 +33,7 @@ open ContextualMemberTransfer (Transport)
 open ContainedCollectionMovement (Entry Departure)
 open LiteralTakePlan (Plan)
 
-variable {lang : LanguageDef} {free : FreeTypeContext} {perm : OperationalPermissions}
+variable {lang : LanguageDef.Source} {free : FreeTypeContext} {perm : OperationalPermissions}
   {origin : Store Nat} {C I : Type} {rule : Pattern → List Pattern}
 
 /-- This is a selection, not an already authorized write. A single

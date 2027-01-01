@@ -78,7 +78,7 @@ theorem member {e : Event} (step : Event.program A e) (k : CollType)
   rw [List.set_append_right _ _ le_rfl,Nat.sub_self,List.set_cons_zero] at move
   exact move
 
-theorem compatible (l : LanguageDef) : (ContextualReduction.compatible l).Equivariant :=
+theorem compatible (l : LanguageDef.Source) : (ContextualReduction.compatible l).Equivariant :=
   ⟨fun _ _ _ _ _ => rfl,fun _ _ _ _ _ => rfl,
     fun _ _ _ _ _ _ => rfl,fun _ _ _ _ _ => rfl⟩
 

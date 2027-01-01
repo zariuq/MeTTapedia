@@ -82,11 +82,11 @@ def appendRules : List RewriteRule := (appendRows.mapM lowerRule?).get (by rfl)
 def lookupRules : List RewriteRule := (lookupRows.mapM lowerRule?).get (by rfl)
 def collectionRules : List RewriteRule := (collectionRows.mapM lowerRule?).get (by rfl)
 
-def appendLanguage : LanguageDef :=
+def appendLanguage : LanguageDef.Source :=
   { name := "PlainBnfAuthoredNameAppend", types := [], terms := [], equations := [], rewrites := appendRules }
-def lookupLanguage : LanguageDef :=
+def lookupLanguage : LanguageDef.Source :=
   { name := "PlainBnfAuthoredLexicalReferenceLookup", types := [], terms := [], equations := [], rewrites := lookupRules }
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredReferenceCollection", types := [], terms := [], equations := [],
     rewrites := appendRules ++ lookupRules ++ collectionRules }
 

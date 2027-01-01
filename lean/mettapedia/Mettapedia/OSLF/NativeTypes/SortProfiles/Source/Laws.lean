@@ -25,7 +25,7 @@ open Mettapedia.UniversalAlgebra
 open ModalHypercube (HSort)
 open Mettapedia.OSLF.NativeTypes.Generation
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 def Code.substitute (substitution : Nat → Code language) : Code language → Code language
   | .variableCode index => substitution index

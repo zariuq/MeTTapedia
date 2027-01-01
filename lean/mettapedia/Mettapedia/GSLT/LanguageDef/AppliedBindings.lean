@@ -26,7 +26,7 @@ namespace Mettapedia.GSLT.LanguageDef.TypedSlots
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep RuleBinding OccurrenceDependencies
 open WellSorted CollectionRun
 
-structure Cell (l : LanguageDef) (f : FreeTypeContext) (A Γ : List TypeExpr) (s : TypeExpr) where
+structure Cell (l : LanguageDef.Source) (f : FreeTypeContext) (A Γ : List TypeExpr) (s : TypeExpr) where
   ds : List TypeExpr
   origin : List TypeExpr
   body : OpenPattern l f (ds ++ A) s
@@ -46,7 +46,7 @@ def instanceAt (ambient : ℕ) (values : ScopedRuleMatching.Assignment) (fields 
   let args ← fields x path d
   instantiateValue? body ambient d args
 
-variable {l : LanguageDef} {f : FreeTypeContext} {A Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {A Γ : List TypeExpr}
     {s : TypeExpr} {x : String} {path : List ℕ} {k : CollType}
     {bs : Bindings} {values : ScopedRuleMatching.Assignment} {fields : Operands} {routes : Routes}
 
@@ -143,7 +143,7 @@ end Cell
 
 /-- A typed occurrence may appear in any conclusion or premise.
 An unresolved sequence is distinguished from a supplied empty one. -/
-def Applies (l : LanguageDef) (f : FreeTypeContext) (A : List TypeExpr)
+def Applies (l : LanguageDef.Source) (f : FreeTypeContext) (A : List TypeExpr)
     (bs : Bindings) (values : ScopedRuleMatching.Assignment) (fields : Operands)
     (routes : Routes) : Test :=
   fun x path Γ t kind => ∃ c : Cell l f A Γ t, c.At bs values fields routes x path ∧ c.Exposes kind

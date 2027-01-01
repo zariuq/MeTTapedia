@@ -60,8 +60,8 @@ theorem no_indices {fs : List Spec.Field} (visible : Visible [] fs) (here : f �
     · exact visible.1.resolve_right (by simp)
     · exact ih visible.2 rest
 
-theorem no_return {J JT : Spec.Block.Judgment} {inEnv : InductDecl → Prop}
-    (checked : Spec.Block.WF J inEnv JT d) (member : d.types[j]? = some ty)
+theorem no_return {J JT : Spec.Block.Judgment} {inEnv : InductDecl → Prop} {marked : Bool}
+    (checked : Spec.Block.WF J inEnv JT d marked) (member : d.types[j]? = some ty)
     (none : ty.indices = []) (ctor : c ∈ ty.ctors) : c.ret = [] := by
   have item : (j,c) ∈ d.ctors := InductDecl.mem_ctors.mpr ⟨ty,member,ctor⟩
   have args := (checked.2.2.2.2 _ item).2.1
@@ -98,8 +98,8 @@ theorem recoverable (prop : d.resultLevel ≈ VLevel.zero)
       exact (FieldIndices.fields_iff c).mp large
     | cons => simp [entries] at large
 
-theorem earlier {J JT : Spec.Block.Judgment} {inEnv : InductDecl → Prop}
-    (checked : Spec.Block.WF J inEnv JT d)
+theorem earlier {J JT : Spec.Block.Judgment} {inEnv : InductDecl → Prop} {marked : Bool}
+    (checked : Spec.Block.WF J inEnv JT d marked)
     (member : d.types[j]? = some ty) (sole : ty.ctors = [c])
     (yes : (EarlierFeatures.marking d ty).projections = true) (slot : f ∈ c.fields) :
     Pointwise ty.level f.level := by

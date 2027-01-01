@@ -218,7 +218,7 @@ theorem mem_zip_map {names : List String} (function : String → Pattern) {name 
 
 /-- Every substitution instance of a definition is an instance of its
 authored equation, so the two sides are equal in the equation theory. -/
-theorem instance_equivalent {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem instance_equivalent {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {equation : Equation} {row : Row} (authored : equation ∈ language.equations)
     (defines : Defines equation row) (formed : row.WellFormed) (bindings : Bindings) :
     EquationEquiv base language (applyBindings bindings row.left)
@@ -245,7 +245,7 @@ theorem instance_equivalent {base : BasePremiseEvaluator} {language : LanguageDe
 
 /-- An instance of a definitional equation is its two sides under one
 substitution, in one of the two orientations. -/
-theorem instance_shape {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem instance_shape {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {source target : Pattern}
     (definitional : ∀ equation ∈ language.equations,
       ∃ row : Row, Defines equation row ∧ row.WellFormed)
@@ -463,7 +463,7 @@ section Pass
 
 variable {base : BasePremiseEvaluator}
 
-theorem equationEquiv_lookup {language : LanguageDef} (name : String) :
+theorem equationEquiv_lookup {language : LanguageDef.Source} (name : String) :
     ∀ (names : List String) {first second : List Pattern},
       List.Forall₂ (EquationEquiv base language) first second →
         EquationEquiv base language (applyBindings (names.zip first) (.fvar name))
@@ -500,7 +500,7 @@ theorem equationEquiv_lookup {language : LanguageDef} (name : String) :
         exact equationEquiv_lookup name tail rest
 
 /-- Pointwise equal arguments give equal instances of a schema. -/
-theorem equationEquiv_instantiate {language : LanguageDef} (names : List String)
+theorem equationEquiv_instantiate {language : LanguageDef.Source} (names : List String)
     {first second : List Pattern}
     (pointwise : List.Forall₂ (EquationEquiv base language) first second) :
     ∀ pattern : Pattern, Schema names pattern →
@@ -534,7 +534,7 @@ theorem forall₂_middle {relation : Pattern → Pattern → Prop}
   | head :: tail => .cons (reflexive head) (forall₂_middle reflexive related after tail)
 
 /-- A relation between the unfoldings of two patterns survives every context. -/
-theorem equationEquiv_unfoldOne_fill {language : LanguageDef} {row : Row}
+theorem equationEquiv_unfoldOne_fill {language : LanguageDef.Source} {row : Row}
     (formed : row.WellFormed) {redex contractum : Pattern}
     (related : EquationEquiv base language (unfoldOne row redex) (unfoldOne row contractum)) :
     ∀ context : OneHoleContext,
@@ -574,7 +574,7 @@ theorem equationEquiv_unfoldOne_fill {language : LanguageDef} {row : Row}
           (equationEquiv_unfoldOne_fill formed related inner)
 
 /-- An instance of a definitional equation, read on the equation's own sides. -/
-theorem instance_sides {language : LanguageDef} {source target : Pattern}
+theorem instance_sides {language : LanguageDef.Source} {source target : Pattern}
     (definitional : ∀ equation ∈ language.equations,
       ∃ row : Row, Defines equation row ∧ row.WellFormed)
     (witness : EquationInstance base language source target) :
@@ -593,7 +593,7 @@ theorem instance_sides {language : LanguageDef} {source target : Pattern}
 language into the equation theory of the language without that definition.
 Each other definition must be well formed, have a different head and a body
 that does not mention the unfolded one. -/
-theorem equationEquiv_unfoldOne_pass {larger smaller : LanguageDef} {row : Row}
+theorem equationEquiv_unfoldOne_pass {larger smaller : LanguageDef.Source} {row : Row}
     (noDerived : ∀ source target : Pattern, ¬ DerivedInstance larger source target)
     (formed : row.WellFormed) (ownHead : Avoids row.head row.body)
     (classified : ∀ equation ∈ larger.equations,
@@ -641,7 +641,7 @@ theorem equationEquiv_unfoldOne_pass {larger smaller : LanguageDef} {row : Row}
 
 /-- Every pattern is equal, in the equation theory, to its unfolding by an
 authored definition. -/
-theorem equationEquiv_unfoldOne {language : LanguageDef} {equation : Equation} {row : Row}
+theorem equationEquiv_unfoldOne {language : LanguageDef.Source} {equation : Equation} {row : Row}
     (authored : equation ∈ language.equations) (defines : Defines equation row)
     (formed : row.WellFormed) :
     ∀ pattern : Pattern, EquationEquiv base language pattern (unfoldOne row pattern)

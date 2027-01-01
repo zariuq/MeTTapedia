@@ -94,7 +94,7 @@ def pairBindings (first second : Pattern) : Bindings := [("x", first), ("y", sec
 
 /-- **The freshness premise of the engine, on two names read as free
 variables, holds exactly when the names differ.** -/
-theorem freshness_iff_differ (relations : RelationEnv) (lang : LanguageDef)
+theorem freshness_iff_differ (relations : RelationEnv) (lang : LanguageDef.Source)
     (first second : String) :
     premiseStepWithEnv relations lang (pairBindings (.fvar first) (.fvar second)) differPremise =
       if first = second then [] else [pairBindings (.fvar first) (.fvar second)] := by
@@ -107,7 +107,7 @@ theorem freshness_iff_differ (relations : RelationEnv) (lang : LanguageDef)
 
 /-- **Positive and negative**: the premise holds of `a` and `b`, and not of
 `a` with itself. -/
-theorem freshness_examples (relations : RelationEnv) (lang : LanguageDef) :
+theorem freshness_examples (relations : RelationEnv) (lang : LanguageDef.Source) :
     premiseStepWithEnv relations lang (pairBindings (.fvar "a") (.fvar "b")) differPremise =
         [pairBindings (.fvar "a") (.fvar "b")] ∧
       premiseStepWithEnv relations lang (pairBindings (.fvar "a") (.fvar "a")) differPremise =
@@ -118,7 +118,7 @@ theorem freshness_examples (relations : RelationEnv) (lang : LanguageDef) :
 /-- **Negative**: the engine does not read a name that is written as the
 quotation of its dropping.  The premise fails on it, whatever the other
 name. -/
-theorem freshness_quoted_fails (relations : RelationEnv) (lang : LanguageDef)
+theorem freshness_quoted_fails (relations : RelationEnv) (lang : LanguageDef.Source)
     (first : String) (second : Pattern) :
     premiseStepWithEnv relations lang
       (pairBindings (quoted (dropped (.fvar first))) second) differPremise = [] := by
@@ -129,7 +129,7 @@ theorem freshness_quoted_fails (relations : RelationEnv) (lang : LanguageDef)
 holds of the images exactly when it holds of the names.  A renaming that makes
 two names one does not keep it: the premise holds of `a` and `b` and not of
 `a` with itself (`freshness_examples`). -/
-theorem freshness_injective_iff (relations : RelationEnv) (lang : LanguageDef)
+theorem freshness_injective_iff (relations : RelationEnv) (lang : LanguageDef.Source)
     {naming : String → String} (injective : Function.Injective naming) (first second : String) :
     premiseStepWithEnv relations lang
         (pairBindings (.fvar (naming first)) (.fvar (naming second))) differPremise = [] ↔
@@ -153,7 +153,7 @@ theorem matchPattern_repeated (first second : String) :
   · simp [matchPattern, matchArgs, mergeBindings, same]
 
 /-- **The matching evaluator answers no freshness premise.** -/
-theorem matchingEvaluator_freshness (lang : LanguageDef) (bindings : Bindings)
+theorem matchingEvaluator_freshness (lang : LanguageDef.Source) (bindings : Bindings)
     (condition : FreshnessCondition) :
     matchingEvaluator lang bindings (.freshness condition) = [] := rfl
 
@@ -162,7 +162,7 @@ theorem matchingEvaluator_freshness (lang : LanguageDef) (bindings : Bindings)
 /-- Where the static equivalence is that of quotation and dropping, an
 evaluator respects it when it answers a premise alike, up to contraction, on
 bindings whose values have the same contractions. -/
-theorem respectsStatics_of_contractions {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem respectsStatics_of_contractions {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang)
     (each : ∀ premise ∈ presentedPremises lang, ∀ {first second : Bindings},
       BindingsRelated (fun left right => contract left = contract right) first second →
@@ -175,7 +175,7 @@ theorem respectsStatics_of_contractions {base : BasePremiseEvaluator} {lang : La
   exact ⟨other, found, same.mono fun _ _ equal => only.equationEquiv_iff.mpr equal⟩
 
 /-- And conversely. -/
-theorem contractions_of_respectsStatics {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem contractions_of_respectsStatics {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang) (respects : RespectsStatics base lang) {premise : Premise}
     (member : premise ∈ presentedPremises lang) {first second : Bindings}
     (related : BindingsRelated (fun left right => contract left = contract right) first second)
@@ -206,7 +206,7 @@ def differRewrite : RewriteRule :=
 rewrite more**: the atom that asks whether two names differ, and the rewrite
 of the premise.  It serves as a presentation that hands the premise to its
 evaluator; it is not offered as a candidate. -/
-def withDifferPremise : LanguageDef :=
+def withDifferPremise : LanguageDef.Source :=
   { atomsReduce with
     terms := atomsReduce.terms ++ [differConstructor]
     rewrites := atomsReduce.rewrites ++ [differRewrite] }
@@ -267,10 +267,10 @@ theorem withDifferPremise_rewrites_checked :
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, runSubjectRule,
       runRewrite, runAppFunctionRule, runAppArgumentRule, runPiDomainRule, runPiBodyRule,
       runLamDomainRule, runLamBodyRule, runPattern, differRewrite, differPremise, unitAtom,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -351,7 +351,7 @@ equivalence**, in a language whose static equivalence is that of quotation and
 dropping and that has a rewrite with the premise.  The names `a` and `b`
 differ, and with `a` written as the quotation of its dropping the premise
 fails. -/
-theorem freshnessEvaluator_not_respectsStatics {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem freshnessEvaluator_not_respectsStatics {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (presented : differPremise ∈ presentedPremises lang) :
     ¬ RespectsStatics freshnessEvaluator lang := by
   intro respects
@@ -381,7 +381,7 @@ theorem freshnessEvaluator_not_respectsStatics_withDifferPremise :
 /-- On a premise of the candidate it answers as the matching evaluator
 does. -/
 theorem freshnessEvaluator_eq_matching {premise : Premise}
-    (member : premise ∈ presentedPremises atomsReduce) (lang : LanguageDef) (bindings : Bindings) :
+    (member : premise ∈ presentedPremises atomsReduce) (lang : LanguageDef.Source) (bindings : Bindings) :
     freshnessEvaluator lang bindings premise = matchingEvaluator lang bindings premise := by
   rcases atomsReduce_premises premise member with listed | ⟨source, target, rfl⟩
   · rw [presentedPremises_probeWithRun] at listed
@@ -431,7 +431,7 @@ def contractingEvaluator : BasePremiseEvaluator := fun lang bindings premise =>
 /-- **Positive**: on the name `a`, written as the quotation of its dropping,
 and the name `b` the premise holds.  **Negative**: on `a` written so and `a`
 it does not. -/
-theorem contractingEvaluator_examples (lang : LanguageDef) :
+theorem contractingEvaluator_examples (lang : LanguageDef.Source) :
     contractingEvaluator lang (pairBindings (quoted (dropped (.fvar "a"))) (.fvar "b"))
         differPremise = [pairBindings (quoted (dropped (.fvar "a"))) (.fvar "b")] ∧
       contractingEvaluator lang (pairBindings (quoted (dropped (.fvar "a"))) (.fvar "a"))
@@ -465,7 +465,7 @@ theorem contractingEvaluator_weak :
 /-- On a premise of the candidate it answers as the matching evaluator
 does. -/
 theorem contractingEvaluator_eq_matching {premise : Premise}
-    (member : premise ∈ presentedPremises atomsReduce) (lang : LanguageDef) (bindings : Bindings) :
+    (member : premise ∈ presentedPremises atomsReduce) (lang : LanguageDef.Source) (bindings : Bindings) :
     contractingEvaluator lang bindings premise = matchingEvaluator lang bindings premise := by
   rcases atomsReduce_premises premise member with listed | ⟨source, target, rfl⟩
   · rw [presentedPremises_probeWithRun] at listed
@@ -524,7 +524,7 @@ theorem answersWithTest_examples :
 
 /-- **It respects the static equivalence**: it reads the space and the subject
 through their contractions. -/
-theorem answersWithTest_respectsStatics {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem answersWithTest_respectsStatics {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) :
     RespectsStatics (runEvaluator answersWithTest) lang :=
   runEvaluator_contracting_respectsStatics only rules fun space subject =>

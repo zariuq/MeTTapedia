@@ -22,13 +22,13 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.Binding
 open BindingSemanticAdmission
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
-abbrev Parsed (language : LanguageDef) (context : List String) (sort : String)
+abbrev Parsed (language : LanguageDef.Source) (context : List String) (sort : String)
     (pattern : Pattern) :=
   {term : Term (signature language) context sort // toPattern term = pattern}
 
-abbrev ParsedArgs (language : LanguageDef) (context : List String)
+abbrev ParsedArgs (language : LanguageDef.Source) (context : List String)
     (parameters : List TermParam) (patterns : List Pattern) :=
   {arguments : Args (signature language) (slots parameters) context //
     toPatterns parameters arguments = patterns}

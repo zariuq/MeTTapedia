@@ -7,7 +7,7 @@ import Mettapedia.Languages.OCaml.Examples
 /-! Readable and lossless inputs for a compiler of prepared O0 term regions.
 The rule order, repeated pattern slots and provider requests are retained.
 The `.module` view uses escaped identifiers; the portable wire retains the
-complete five-field LanguageDef, including optional binding metadata.
+complete five-field LanguageDef.Source, including optional binding metadata.
 -/
 
 set_option autoImplicit false
@@ -42,7 +42,7 @@ private def readableRule (row : RewriteRule) : String :=
     left := displayPattern row.left
     right := displayPattern row.right }
 
-private def moduleText (label : String) (language : LanguageDef) : String :=
+private def moduleText (label : String) (language : LanguageDef.Source) : String :=
   "Module " ++ label ++ " {\n  Theory Core() {\n    Types {\n" ++
   String.intercalate "\n" (language.types.map fun row => "      " ++ ModuleSource.Printer.typeRow row) ++
   "\n    }\n    Terms {\n" ++

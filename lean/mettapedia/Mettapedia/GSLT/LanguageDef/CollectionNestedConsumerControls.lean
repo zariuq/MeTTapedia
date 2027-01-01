@@ -51,11 +51,11 @@ open WellSorted CollectionOccurrenceHandoff RecursiveCollectionHandoff
 
 open scoped ModuleSource.ComputedViews
 
-def authored : LanguageDef := module_language_view% CollectionNestedGuardedPetri.language.toOption
+def authored : LanguageDef.Source := module_language_view% CollectionNestedGuardedPetri.language.toOption
 
 theorem authored_loaded : CollectionNestedGuardedPetri.language.toOption = some authored := by decide +kernel
 
-def language : LanguageDef := module_language_view% (authored.toCore.toOption.map (·.language))
+def language : LanguageDef.Source := module_language_view% (authored.toCore.toOption.map (·.language))
 
 theorem core_loaded : (authored.toCore.toOption.map (·.language)) = some language := by decide +kernel
 
@@ -66,7 +66,7 @@ theorem core_loaded : (authored.toCore.toOption.map (·.language)) = some langua
 
 /-- A premise may read an already captured collection; an undeclared query
 variable cannot gain a binding merely by appearing in a query. -/
-def queried (metavariable : String) : LanguageDef :=
+def queried (metavariable : String) : LanguageDef.Source :=
   { authored with «rewrites» := authored.rewrites.map fun rule =>
     { rule with premises := [.relationQuery "inspect" [.fvar metavariable]] } }
 
@@ -1553,7 +1553,7 @@ set_option maxHeartbeats 1600000
 open Mettapedia.OSLF.MeTTaIL Syntax Match Engine CoreReduction ReferenceStep
 
 /-- The module's rules as written, over the elaborated grammar. -/
-def written : LanguageDef :=
+def written : LanguageDef.Source :=
   { authored with «rewrites» := ((ModuleSource.BareCollectionSpelling.writtenLanguage
     CollectionNestedGuardedPetri.library CollectionNestedGuardedPetri.module).map (·.rewrites)).getD [] }
 
@@ -1660,7 +1660,7 @@ theorem source_reduct (rest : List Pattern) :
   rw [source_rule_right]
   simp [applyBindings, marking, wrappedWorkflow, wrappedMarking, token]
 
-theorem permit_query (permitted : Bool) (lang : LanguageDef) (seed : Bindings) :
+theorem permit_query (permitted : Bool) (lang : LanguageDef.Source) (seed : Bindings) :
     premiseStepWithEnv (RootAgreement.relations permitted) lang seed
       (.relationQuery "permit" []) = if permitted then [seed] else [] := by
   cases permitted <;>
@@ -1668,12 +1668,12 @@ theorem permit_query (permitted : Bool) (lang : LanguageDef) (seed : Bindings) :
       RootAgreement.relations, RootAgreement.provider_rows, matchRelationArgs,
       mergeBindings]
 
-theorem permit_premises (permitted : Bool) (lang : LanguageDef) (seed : Bindings) :
+theorem permit_premises (permitted : Bool) (lang : LanguageDef.Source) (seed : Bindings) :
     applyPremisesWithEnv (RootAgreement.relations permitted) lang
       [.relationQuery "permit" []] seed = if permitted then [seed] else [] := by
   simp [applyPremisesWithEnv, permit_query]
 
-theorem guarded_application (permitted : Bool) (lang : LanguageDef)
+theorem guarded_application (permitted : Bool) (lang : LanguageDef.Source)
     (rule : RewriteRule) (source : Pattern)
     (premises : rule.premises = [.relationQuery "permit" []])
     (aligned : ruleDepthAligned rule = true) :
@@ -1770,7 +1770,7 @@ theorem rule_origin_retained : sourceRule.«name» = RootAgreement.rule.«name»
 
 theorem no_equations_discarded : written.equations = [] ∧ language.equations = [] := by cbv
 
-private theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef)
+private theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef.Source)
     (rule : RewriteRule) (source target : Pattern)
     (selected : lang.rewrites = [rule])
     (premises : rule.premises = [.relationQuery "permit" []])

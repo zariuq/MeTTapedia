@@ -30,7 +30,7 @@ open Mettapedia.OSLF.Framework.PremiseAwareOccurrence
 /-- An exact alternative index produces its numbered occurrence for one
 authored rule; this is the converse of `ruleOccurrencesAt_selected`. -/
 theorem ruleOccurrencesAt_mem_of_selected
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveFuel ruleIndex : Nat) (rule : RewriteRule)
     (source target : Pattern) (alternativeIndex : Nat)
     (selected :
@@ -46,7 +46,7 @@ theorem ruleOccurrencesAt_mem_of_selected
 /-- Selecting a rule by its actual list position and a result by its actual
 alternative position reconstructs the occurrence in the ordered traversal. -/
 theorem rewriteOccurrencesFromAt_mem_of_selected
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveFuel startingIndex : Nat) (rules : List RewriteRule)
     (source target : Pattern) (ruleOffset alternativeIndex : Nat)
     (rule : RewriteRule)
@@ -84,7 +84,7 @@ theorem rewriteOccurrencesFromAt_mem_of_selected
 /-- Exact admission of the occurrence named by a rule position and an
 alternative position in the finite-fuel premise-aware engine. -/
 theorem rewriteAtOccurrences_mem_of_selected
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveFuel : Nat) (source target : Pattern)
     (ruleIndex alternativeIndex : Nat) (rule : RewriteRule)
     (ruleAt : language.rewrites[ruleIndex]? = some rule)
@@ -101,7 +101,7 @@ theorem rewriteAtOccurrences_mem_of_selected
 /-- Membership is characterized by the exact authored rule and exact
 runtime alternative, not merely by endpoint support or an authored name. -/
 theorem rewriteAtOccurrences_mem_iff_selected
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveFuel : Nat) (source : Pattern)
     (occurrence : RewriteOccurrence) :
     occurrence ∈ rewriteAtOccurrences base language

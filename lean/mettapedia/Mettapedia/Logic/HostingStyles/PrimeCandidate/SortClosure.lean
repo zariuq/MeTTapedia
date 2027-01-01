@@ -37,7 +37,7 @@ open Mettapedia.Logic.HostingStyles.ContextReadings (sortsClosed takesOnly)
 
 /-- **Sorts closed with plain arguments are sorts whose constructors are those
 of the language itself.** -/
-theorem sortsFrom_self_of_sortsClosed {lang : LanguageDef} {sorts : List String}
+theorem sortsFrom_self_of_sortsClosed {lang : LanguageDef.Source} {sorts : List String}
     (closed : sortsClosed lang sorts = true) : SortsFrom lang lang sorts := by
   intro rule member category
   refine ⟨member, fun parameter inParams expected expectedType => ?_⟩

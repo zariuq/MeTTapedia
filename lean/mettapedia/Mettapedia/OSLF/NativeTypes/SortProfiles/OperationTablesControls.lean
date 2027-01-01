@@ -44,24 +44,24 @@ def directedRule : RewriteRule where
   left := .apply "F" [.fvar "x"]
   right := .apply "G" [.fvar "x"]
 
-def theory : LanguageDef where
+def theory : LanguageDef.Source where
   name := "ProperEquationalCenter"
   types := ["Term"]
   terms := declaredFormers
   equations := [equation]
   rewrites := []
 
-def directedTheory : LanguageDef where
+def directedTheory : LanguageDef.Source where
   name := "DirectedIsNotConversion"
   types := ["Term"]
   terms := declaredFormers
   equations := []
   rewrites := [directedRule]
 
-def allStar (language : LanguageDef) : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language) :=
+def allStar (language : LanguageDef.Source) : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language) :=
   fun _ => .star
 
-def separatedOutputs (language : LanguageDef) : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language) :=
+def separatedOutputs (language : LanguageDef.Source) : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language) :=
   fun entry => if entry.1.val = Key.constructor "F" 1 then .star else .box
 
 def acceptedVertex : CubeVertex theory := (fun _ => .star, allStar theory)
@@ -108,7 +108,7 @@ theorem directed_equality_fails :
     (rewrites directedTheory).check? (separatedOutputs directedTheory) = some false := by decide +kernel
 
 theorem no_equations_do_not_force_rewrite_sort_equality :
-    ∃ language : LanguageDef, ∃ vertex : CubeVertex language,
+    ∃ language : LanguageDef.Source, ∃ vertex : CubeVertex language,
       language.equations = [] ∧ vertex ∈ center language ∧
         (rewrites language).check? vertex.2 = some false := by
   refine ⟨directedTheory, (fun _ => .star, separatedOutputs directedTheory), rfl, ?_,
@@ -116,7 +116,7 @@ theorem no_equations_do_not_force_rewrite_sort_equality :
   rw [entire_directed_cube_survives]
   exact Finset.mem_univ _
 
-theorem corrected_equation_and_directed_contract (language : LanguageDef)
+theorem corrected_equation_and_directed_contract (language : LanguageDef.Source)
     (vertex : CubeVertex language) :
     (vertex ∈ center language ∧ (rewrites language).check? vertex.2 = some true) ↔
       ((equations language).diagnostics = [] ∧
@@ -126,7 +126,7 @@ theorem corrected_equation_and_directed_contract (language : LanguageDef)
   rw [mem_center_iff]
   exact and_congr Iff.rfl (compiled_check_exact_source language (rewriteLaws language) vertex.2)
 
-def conditionalTheory : LanguageDef :=
+def conditionalTheory : LanguageDef.Source :=
   { theory with equations :=
       [{ equation with premises := [.relationQuery "enabled" [.fvar "x"]] }] }
 

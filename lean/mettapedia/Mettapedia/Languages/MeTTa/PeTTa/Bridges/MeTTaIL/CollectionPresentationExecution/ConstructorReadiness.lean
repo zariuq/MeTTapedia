@@ -58,7 +58,7 @@ def representationTerm : CollectionRepresentation → Term
   | .bare => .symbol "ConstructorBare"
   | .wrapped => .symbol "ConstructorWrapped"
 
-theorem parameters_returns (host : Effects.State) (language : LanguageDef)
+theorem parameters_returns (host : Effects.State) (language : LanguageDef.Source)
     (free schemaFree : List (String × TypeExpr)) (schemaBound bound : List TypeExpr)
     (schemas sources : List Pattern) (row : GrammarRule) :
     PureReturns runtime [] host

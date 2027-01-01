@@ -10,7 +10,7 @@ public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 The shared `Pattern` datatype is intentionally larger than the term language
 of any one presentation.  This module derives the admissible, sort-indexed
-fragment from the constructor signatures of an exact `LanguageDef`.
+fragment from the constructor signatures of an exact `LanguageDef.Source`.
 
 Binder and collection nodes remain representation forms rather than becoming
 independent constructors.  A binder is accepted only where an authored
@@ -169,7 +169,7 @@ theorem usesBareCollection_mapGrammarRule_iff
 mutual
   /-- A raw pattern has a type expression by the constructor declarations of
   `language`, in the supplied free- and bound-variable contexts. -/
-  inductive HasType (language : LanguageDef) (free : FreeTypeContext) :
+  inductive HasType (language : LanguageDef.Source) (free : FreeTypeContext) :
       List TypeExpr → Pattern → TypeExpr → Prop where
     | bvar {bound : List TypeExpr} {index : Nat} {type : TypeExpr} :
         bound[index]? = some type →
@@ -221,7 +221,7 @@ mutual
           (.collection collectionType elements rest) (.base rule.category)
 
   /-- Constructor arguments match the authored parameter list in order. -/
-  inductive ArgumentsHaveTypes (language : LanguageDef)
+  inductive ArgumentsHaveTypes (language : LanguageDef.Source)
       (free : FreeTypeContext) :
       List TypeExpr → List Pattern → List TermParam → Prop where
     | nil {bound : List TypeExpr} :
@@ -238,7 +238,7 @@ mutual
           (argument :: arguments) (parameter :: parameters)
 
   /-- Pointwise typing for the contents of a collection value. -/
-  inductive ElementsHaveType (language : LanguageDef)
+  inductive ElementsHaveType (language : LanguageDef.Source)
       (free : FreeTypeContext) :
       List TypeExpr → List Pattern → TypeExpr → Prop where
     | nil (bound : List TypeExpr) (elementType : TypeExpr) :
@@ -252,7 +252,7 @@ end
 
 /-- Constructor-argument typing preserves the exact authored arity. -/
 theorem ArgumentsHaveTypes.length_eq
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -270,7 +270,7 @@ theorem ArgumentsHaveTypes.length_eq
 particular language's declaration list. This is the typed argument premise
 needed when elaborating a supported open first-order pattern. -/
 theorem ArgumentsHaveTypes.simple_cons_inv
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {argument : Pattern} {arguments : List Pattern}
     {name : String} {type : TypeExpr} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound
@@ -284,7 +284,7 @@ theorem ArgumentsHaveTypes.simple_cons_inv
       exact ⟨argumentTyped, argumentsTyped⟩
 
 /-- Base-sort specialization of the generic type-expression judgment. -/
-abbrev HasSort (language : LanguageDef) (free : FreeTypeContext)
+abbrev HasSort (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (pattern : Pattern) (sort : String) : Prop :=
   HasType language free bound pattern (.base sort)
 
@@ -294,7 +294,7 @@ def ScopeSafeAt (depth : Nat) (pattern : Pattern) : Prop :=
 
 /-- Top-level locally nameless scope.  The language parameter records the
 carrier being checked; the law itself is representation-generic. -/
-def ScopeSafe (_language : LanguageDef) (pattern : Pattern) : Prop :=
+def ScopeSafe (_language : LanguageDef.Source) (pattern : Pattern) : Prop :=
   ScopeSafeAt 0 pattern
 
 mutual
@@ -321,7 +321,7 @@ end
 the raw schema carrier, it excludes pending substitutions and open collection
 tails, uses canonical locally nameless binder metadata, and is locally scoped
 at the ambient binder depth. -/
-def OpenPatternWellSorted (language : LanguageDef) (free : FreeTypeContext)
+def OpenPatternWellSorted (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern) : Prop :=
   HasType language free bound pattern type ∧
     pattern.hasCanonicalBinderMetadata = true ∧
@@ -330,26 +330,26 @@ def OpenPatternWellSorted (language : LanguageDef) (free : FreeTypeContext)
 
 /-- The arbitrary-type open object carrier.  `OpenTerm` below is exactly its
 base-sort specialization. -/
-abbrev OpenPattern (language : LanguageDef) (free : FreeTypeContext)
+abbrev OpenPattern (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) :=
   { pattern : Pattern // OpenPatternWellSorted language free bound type pattern }
 
 /-- An open object-language term at one authored carrier sort. -/
-def OpenTermWellSorted (language : LanguageDef) (free : FreeTypeContext)
+def OpenTermWellSorted (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (sort : LangSort language)
     (pattern : Pattern) : Prop :=
   OpenPatternWellSorted language free bound (.base sort.1) pattern
 
 /-- The open, declaration-derived object-language carrier at one authored
 sort and exact pair of free and bound typing contexts. -/
-abbrev OpenTerm (language : LanguageDef) (free : FreeTypeContext)
+abbrev OpenTerm (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (sort : LangSort language) :=
   { pattern : Pattern // OpenTermWellSorted language free bound sort pattern }
 
 /-- Transport an open term between propositionally equal typing fibers of
 the same authored language.  The raw object pattern is unchanged; only its
 proof-relevant context and sort indices move. -/
-def OpenTerm.reindex {language : LanguageDef}
+def OpenTerm.reindex {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr}
     {sourceSort targetSort : LangSort language}
@@ -364,7 +364,7 @@ def OpenTerm.reindex {language : LanguageDef}
   exact term
 
 @[simp]
-theorem OpenTerm.reindex_pattern {language : LanguageDef}
+theorem OpenTerm.reindex_pattern {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr}
     {sourceSort targetSort : LangSort language}
@@ -385,7 +385,7 @@ mutual
   used by one typing derivation.  Unused entries of the source context impose
   no obligation on the target context. -/
   theorem HasType.recontextualizeFree
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language source bound pattern type)
       (preserves : ∀ {name freeType},
@@ -433,7 +433,7 @@ mutual
 
   /-- Argument-list companion to used-lookup recontextualization. -/
   theorem ArgumentsHaveTypes.recontextualizeFree
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language source bound arguments parameters)
@@ -454,7 +454,7 @@ mutual
 
   /-- Collection-element companion to used-lookup recontextualization. -/
   theorem ElementsHaveType.recontextualizeFree
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language source bound elements elementType)
@@ -478,7 +478,7 @@ mutual
   is load-bearing: raw schema collection tails are names but are not term
   occurrences in the typing derivation. -/
   theorem HasType.freeType_of_mem_freeFvarNames_of_isObjectPattern
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type)
       (object : isObjectPattern pattern = true)
@@ -523,7 +523,7 @@ mutual
 
   /-- Argument-list companion to free-variable support of object terms. -/
   theorem ArgumentsHaveTypes.freeType_of_mem_freeFvarNames_of_isObjectPatternList
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -545,7 +545,7 @@ mutual
   /-- Collection-element companion to free-variable support of object
   terms. -/
   theorem ElementsHaveType.freeType_of_mem_freeFvarNames_of_isObjectPatternList
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType)
@@ -569,7 +569,7 @@ end
 every free-variable lookup actually used by the term.  Unused context entries
 carry no syntax or typing authority. -/
 def OpenTerm.recontextualizeFree
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm language source bound sort)
     (preserves : ∀ {name freeType},
@@ -581,7 +581,7 @@ def OpenTerm.recontextualizeFree
 
 @[simp]
 theorem OpenTerm.recontextualizeFree_pattern
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm language source bound sort)
     (preserves : ∀ {name freeType},
@@ -593,7 +593,7 @@ theorem OpenTerm.recontextualizeFree_pattern
 /-- Every open object term can be reindexed by the finite restriction of its
 ambient free context to the names it actually contains. -/
 def OpenTerm.restrictFreeContext
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm language free bound sort) :
     OpenTerm language (free.restrictTo term.1.freeFvarNames) bound sort :=
@@ -604,7 +604,7 @@ def OpenTerm.restrictFreeContext
 
 @[simp]
 theorem OpenTerm.restrictFreeContext_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm language free bound sort) :
     term.restrictFreeContext.1 = term.1 :=
@@ -612,7 +612,7 @@ theorem OpenTerm.restrictFreeContext_pattern
 
 /-- The support bound specialized to the declaration-derived open carrier. -/
 theorem OpenTerm.freeType_of_mem_freeFvarNames
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm language free bound sort)
     {name : String} (membership : name ∈ term.1.freeFvarNames) :
@@ -623,7 +623,7 @@ theorem OpenTerm.freeType_of_mem_freeFvarNames
 /-- An open object term typed in a finitely restricted context can mention
 only names retained by that restriction. -/
 theorem OpenTerm.mem_of_restrictTo_freeFvarNames
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {names : List String} {bound : List TypeExpr}
     {sort : LangSort language}
     (term : OpenTerm language (free.restrictTo names) bound sort)
@@ -637,7 +637,7 @@ the same finite restriction to that object's support.  This is the precise
 context equality behind naturality in unused ambient entries: no global
 extensional equality of the original contexts is required. -/
 theorem OpenTerm.restrictTo_freeFvarNames_eq_of_preserves
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {bound : List TypeExpr} {sort : LangSort language}
     (term : OpenTerm language source bound sort)
     (preserves : ∀ {name freeType},
@@ -659,7 +659,7 @@ theorem OpenTerm.restrictTo_freeFvarNames_eq_of_preserves
 /-- A semantic term at an authored sort: it is sorted from the exact grammar,
 contains no schema metavariables or open collection tails, and respects the
 ordinary locally nameless binder discipline. -/
-def ClosedTermWellSorted (language : LanguageDef) (sort : LangSort language)
+def ClosedTermWellSorted (language : LanguageDef.Source) (sort : LangSort language)
     (pattern : Pattern) : Prop :=
   HasSort language FreeTypeContext.empty [] pattern sort.1 ∧
     pattern.isGround = true ∧
@@ -668,7 +668,7 @@ def ClosedTermWellSorted (language : LanguageDef) (sort : LangSort language)
     ScopeSafe language pattern
 
 /-- The closed, declaration-derived carrier at one authored sort. -/
-abbrev ClosedTerm (language : LanguageDef) (sort : LangSort language) :=
+abbrev ClosedTerm (language : LanguageDef.Source) (sort : LangSort language) :=
   { pattern : Pattern // ClosedTermWellSorted language sort pattern }
 
 /-! ## Ordinary scope derived from sorting -/
@@ -678,7 +678,7 @@ mutual
   context.  Ordinary locally nameless scope is therefore derived data of a
   sorted term rather than another admission predicate. -/
   theorem HasType.isWellScopedAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       pattern.isWellScopedAt bound.length = true := by
@@ -708,7 +708,7 @@ mutual
         simpa [Pattern.isWellScopedAt] using elementsTyped.isWellScopedListAt
 
   theorem ArgumentsHaveTypes.isWellScopedListAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -720,7 +720,7 @@ mutual
           argumentsTyped.isWellScopedListAt]
 
   theorem ElementsHaveType.isWellScopedListAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType) :
@@ -757,7 +757,7 @@ mutual
   This makes `isGround` a theorem about the declaration-derived carrier, not
   an independent admission policy that could drift from sorting. -/
   theorem HasType.empty_isGroundAt
-      {language : LanguageDef} {bound : List TypeExpr}
+      {language : LanguageDef.Source} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language FreeTypeContext.empty bound pattern type)
       (object : isObjectPattern pattern = true)
@@ -813,7 +813,7 @@ mutual
   /-- Ordered constructor arguments inherit the groundness theorem
   pointwise. -/
   theorem ArgumentsHaveTypes.empty_isGroundListAt
-      {language : LanguageDef} {bound : List TypeExpr}
+      {language : LanguageDef.Source} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language FreeTypeContext.empty bound
         arguments parameters)
@@ -831,7 +831,7 @@ mutual
 
   /-- Collection elements inherit the groundness theorem pointwise. -/
   theorem ElementsHaveType.empty_isGroundListAt
-      {language : LanguageDef} {bound : List TypeExpr}
+      {language : LanguageDef.Source} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language FreeTypeContext.empty bound
         elements elementType)
@@ -851,7 +851,7 @@ end
 /-- At top level, groundness follows from declaration typing, object shape,
 and ordinary locally nameless scope. -/
 theorem ground_of_closed_sorting
-    {language : LanguageDef} {sort : LangSort language} {pattern : Pattern}
+    {language : LanguageDef.Source} {sort : LangSort language} {pattern : Pattern}
     (typed : HasSort language FreeTypeContext.empty [] pattern sort.1)
     (object : isObjectPattern pattern = true)
     (safe : ScopeSafe language pattern) :
@@ -1517,7 +1517,7 @@ theorem ClosedTermWellSorted.map
 /-- A constructor application can be sorted only through an authored grammar
 rule with that label and result sort. -/
 theorem declared_constructor_of_hasType_apply
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {constructor : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.apply constructor arguments) type) :
     ∃ rule ∈ language.terms,
@@ -1530,7 +1530,7 @@ theorem declared_constructor_of_hasType_apply
 type.  Constructor labels are unique, so two typing derivations for the same
 raw application necessarily select the same authored declaration. -/
 theorem HasType.apply_type_unique_of_validate_eq_nil
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     {free : FreeTypeContext} {bound : List TypeExpr}
     {constructor : String} {arguments : List Pattern}
     {firstType secondType : TypeExpr}
@@ -1545,7 +1545,7 @@ theorem HasType.apply_type_unique_of_validate_eq_nil
     ⟨secondRule, secondMembership, secondLabel, secondTypeEquation⟩
   have ruleEquality : firstRule = secondRule :=
     List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
       firstMembership secondMembership
       (firstLabel.trans secondLabel.symm)
   calc
@@ -1557,7 +1557,7 @@ theorem HasType.apply_type_unique_of_validate_eq_nil
 /-- A bare collection can inhabit a base sort only through an authored
 single-collection constructor of exactly that collection kind. -/
 theorem declared_collection_constructor_of_hasSort
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {collectionType : CollType} {elements : List Pattern} {rest : Option String}
     {sort : String}
     (typed : HasSort language free bound
@@ -1572,7 +1572,7 @@ theorem declared_collection_constructor_of_hasSort
 
 /-- Negative control: no bound variable is sorted in the empty bound context. -/
 theorem bvar_not_typed_in_empty
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {index : Nat} {type : TypeExpr} :
     ¬ HasType language free [] (.bvar index) type := by
   intro typed
@@ -1581,7 +1581,7 @@ theorem bvar_not_typed_in_empty
 
 /-- Negative control: no free variable is sorted by the empty free context. -/
 theorem fvar_not_typed_in_empty
-    {language : LanguageDef} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {bound : List TypeExpr}
     {name : String} {type : TypeExpr} :
     ¬ HasType language FreeTypeContext.empty bound (.fvar name) type := by
   intro typed
@@ -1797,13 +1797,13 @@ theorem CollectionTypeOccurs.mentions {kind : CollType} {elementType type : Type
 /-- A kind law is used at the collection-data type actually found in a
 parameter of this rule. Grammar membership is retained separately by the
 source generator, so this evidence does not invent an authored declaration. -/
-def CollectionTypedAt (language : LanguageDef) (rule : GrammarRule) (kind : CollType)
+def CollectionTypedAt (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType)
     (elements : List Pattern) : Prop :=
   ∃ parameter ∈ rule.params, ∃ elementType,
     CollectionTypeOccurs kind elementType parameter.typeExpr ∧
       ∃ free bound,HasType language free bound (.collection kind elements none) (.collection kind elementType)
 
-theorem CollectionTypedAt.mentions {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+theorem CollectionTypedAt.mentions {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
     {elements : List Pattern} (typed : CollectionTypedAt language rule kind elements) :
     ∃ parameter ∈ rule.params,parameter.typeExpr.mentionsCollection kind = true := by
   obtain ⟨parameter,member,_,occurs,_⟩ := typed
@@ -1811,7 +1811,7 @@ theorem CollectionTypedAt.mentions {language : LanguageDef} {rule : GrammarRule}
 
 /-- Read the declaration actually used by a bare collection typing. A legacy
 carrier supplied elsewhere need not be this rule, even if its category agrees. -/
-theorem HasType.collection_type_origin {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.collection_type_origin {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {kind : CollType} {elements : List Pattern} {category : String}
     (typed : HasType language free bound (.collection kind elements none) (.base category)) :
     ∃ (index : Nat) (rule : GrammarRule),language.terms[index]? = some rule ∧ rule.category = category ∧
@@ -1826,7 +1826,7 @@ theorem HasType.collection_type_origin {language : LanguageDef} {free : FreeType
 mutual
 /-- Literal grammar inclusion transports the same typed pattern spine. It
 changes neither role, constructor, scope nor contextual free assignment. -/
-theorem HasType.of_terms_subset {source target : LanguageDef} (included : source.terms ⊆ target.terms)
+theorem HasType.of_terms_subset {source target : LanguageDef.Source} (included : source.terms ⊆ target.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType source free bound pattern type) : HasType target free bound pattern type := by
   cases typed with
@@ -1843,7 +1843,7 @@ theorem HasType.of_terms_subset {source target : LanguageDef} (included : source
     exact .collectionConstructor (included declared) shape (ElementsHaveType.of_terms_subset included elements)
 termination_by sizeOf pattern
 
-theorem ArgumentsHaveTypes.of_terms_subset {source target : LanguageDef}
+theorem ArgumentsHaveTypes.of_terms_subset {source target : LanguageDef.Source}
     (included : source.terms ⊆ target.terms) {free : FreeTypeContext} {bound : List TypeExpr}
     {patterns : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes source free bound patterns parameters) :
@@ -1855,7 +1855,7 @@ theorem ArgumentsHaveTypes.of_terms_subset {source target : LanguageDef}
       (ArgumentsHaveTypes.of_terms_subset included tail)
 termination_by sizeOf patterns
 
-theorem ElementsHaveType.of_terms_subset {source target : LanguageDef}
+theorem ElementsHaveType.of_terms_subset {source target : LanguageDef.Source}
     (included : source.terms ⊆ target.terms) {free : FreeTypeContext} {bound : List TypeExpr}
     {patterns : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType source free bound patterns type) :
@@ -1866,7 +1866,7 @@ theorem ElementsHaveType.of_terms_subset {source target : LanguageDef}
 termination_by sizeOf patterns
 end
 
-theorem CollectionTypedAt.of_terms_subset {source target : LanguageDef} {rule : GrammarRule}
+theorem CollectionTypedAt.of_terms_subset {source target : LanguageDef.Source} {rule : GrammarRule}
     {kind : CollType} {elements : List Pattern} (included : source.terms ⊆ target.terms)
     (typed : CollectionTypedAt source rule kind elements) : CollectionTypedAt target rule kind elements := by
   obtain ⟨parameter,member,elementType,occurs,free,bound,body⟩ := typed
@@ -1899,7 +1899,7 @@ theorem matchesParameterRepresentation_eraseBinderMetadata_iff (parameter : Term
 
 mutual
   /-- Typing survives erasing the labels. -/
-  theorem HasType.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+  theorem HasType.eraseBinderMetadata {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       HasType language free bound (pattern.eraseBinderMetadata) type := by
@@ -1916,7 +1916,7 @@ mutual
     | collectionConstructor membership shape elementsTyped =>
         exact .collectionConstructor membership shape (ElementsHaveType.eraseBinderMetadata elementsTyped)
 
-  theorem ArgumentsHaveTypes.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+  theorem ArgumentsHaveTypes.eraseBinderMetadata {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
       ArgumentsHaveTypes language free bound (Pattern.eraseBinderMetadataList arguments) parameters := by
@@ -1926,7 +1926,7 @@ mutual
         exact .cons ((matchesParameterRepresentation_eraseBinderMetadata_iff _ _).mpr represented)
           expected (HasType.eraseBinderMetadata head) (ArgumentsHaveTypes.eraseBinderMetadata tail)
 
-  theorem ElementsHaveType.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+  theorem ElementsHaveType.eraseBinderMetadata {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound elements type) :
       ElementsHaveType language free bound (Pattern.eraseBinderMetadataList elements) type := by
@@ -1937,7 +1937,7 @@ end
 
 mutual
   /-- Typing of the label-erased pattern gives typing of the authored one. -/
-  theorem HasType.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+  theorem HasType.of_eraseBinderMetadata {language : LanguageDef.Source} {free : FreeTypeContext} :
       ∀ {bound : List TypeExpr} {type : TypeExpr} (pattern : Pattern),
         HasType language free bound pattern.eraseBinderMetadata type →
           HasType language free bound pattern type
@@ -1972,7 +1972,7 @@ mutual
             exact .collectionConstructor membership shape
               (ElementsHaveType.of_eraseBinderMetadata elements elementsTyped)
 
-  theorem ArgumentsHaveTypes.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+  theorem ArgumentsHaveTypes.of_eraseBinderMetadata {language : LanguageDef.Source} {free : FreeTypeContext} :
       ∀ {bound : List TypeExpr} {parameters : List TermParam} (arguments : List Pattern),
         ArgumentsHaveTypes language free bound (Pattern.eraseBinderMetadataList arguments) parameters →
           ArgumentsHaveTypes language free bound arguments parameters
@@ -1988,7 +1988,7 @@ mutual
               expected (HasType.of_eraseBinderMetadata argument head)
               (ArgumentsHaveTypes.of_eraseBinderMetadata arguments tail)
 
-  theorem ElementsHaveType.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+  theorem ElementsHaveType.of_eraseBinderMetadata {language : LanguageDef.Source} {free : FreeTypeContext} :
       ∀ {bound : List TypeExpr} {type : TypeExpr} (elements : List Pattern),
         ElementsHaveType language free bound (Pattern.eraseBinderMetadataList elements) type →
           ElementsHaveType language free bound elements type
@@ -2006,7 +2006,7 @@ end
 
 /-- **Typing up to erasure**: a pattern is typed exactly when its label-erased
 form is, at every type. -/
-theorem hasType_eraseBinderMetadata_iff {language : LanguageDef} {free : FreeTypeContext}
+theorem hasType_eraseBinderMetadata_iff {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr} :
     HasType language free bound pattern.eraseBinderMetadata type ↔
       HasType language free bound pattern type :=

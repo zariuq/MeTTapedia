@@ -29,10 +29,10 @@ open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (canonicalDeclaration canonicalD
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
 
 /-- A language with the given equations and rewrites in place of its own. -/
-def withRows (language : LanguageDef) (equations : List Equation) (rewrites : List RewriteRule) : LanguageDef :=
+def withRows (language : LanguageDef.Source) (equations : List Equation) (rewrites : List RewriteRule) : LanguageDef.Source :=
   { language with «equations» := equations, «rewrites» := rewrites }
 
-variable (language : LanguageDef) (equations : List Equation) (rewrites : List RewriteRule)
+variable (language : LanguageDef.Source) (equations : List Equation) (rewrites : List RewriteRule)
 
 @[simp] theorem paramsOf_withRows : paramsOf (withRows language equations rewrites) = paramsOf language := rfl
 
@@ -288,7 +288,7 @@ theorem lowerPremise_withRows (rule : AuthoredRule) (expanded : List (String × 
   | scopedStep step =>
       intro depth known
       have signature :
-          ({ withRows language equations rewrites with equations := [], rewrites := [] } : LanguageDef) =
+          ({ withRows language equations rewrites with equations := [], rewrites := [] } : LanguageDef.Source) =
             { language with equations := [], rewrites := [] } := rfl
       obtain ⟨binders,result,source,target⟩ := step
       simp only [coreAt.lowerPremise,requestBindings,coreSpelling_withRows,bindingAtSort_withRows,signature]
@@ -373,7 +373,7 @@ private theorem mapM_project {α β γ ε : Type} (f : α → Except ε β) (g :
 
 /-- Equality observations may project the named result once at the end
 or take the same projection after each successful declaration. -/
-theorem reduce_eq (authored : LanguageDef) :
+theorem reduce_eq (authored : LanguageDef.Source) :
     reduce authored =
       (do
         let grammar := canonicalGrammar authored
@@ -430,7 +430,7 @@ theorem canonicalGrammarRule_canonicalGrammarRule (rule : GrammarRule) :
   simp [canonicalGrammarRule_eq, canonicalParam_canonicalParam, Function.comp_def, dropped, pruneItems_nil]
 
 /-- **The constructor declarations of a core are their own core.** -/
-theorem canonicalGrammar_canonicalGrammar (language : LanguageDef) :
+theorem canonicalGrammar_canonicalGrammar (language : LanguageDef.Source) :
     canonicalGrammar (canonicalGrammar language) = canonicalGrammar language := by
   simp only [canonicalGrammar, List.map_map]
   congr 1
@@ -563,9 +563,9 @@ theorem mapM_forall₂ {α β ε : Type} (step : α → Except ε β) :
               exact .cons first (mapM_forall₂ step others)
 
 /-- Recover exactly the resolved presentation behind an issued core. -/
-theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef}
+theorem reduce_of_toCore {language : LanguageDef.Source} {core : CoreLanguageDef}
     (cored : language.toCore = .ok core) : reduce language = .ok core.presentation := by
-  unfold LanguageDef.toCore at cored
+  unfold LanguageDef.Source.toCore at cored
   cases reduced : reduce language with
   | error problem => simp only [reduced, bind, Except.bind] at cored; cases cored
   | ok result =>
@@ -574,7 +574,7 @@ theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef}
       · cases cored; simp only [CoreLanguageDef.presentation_ofResolved]
       · cases cored
 
-theorem present_of_toCore {language : LanguageDef} {core : CoreLanguageDef}
+theorem present_of_toCore {language : LanguageDef.Source} {core : CoreLanguageDef}
     (cored : language.toCore = .ok core) :
     ∃ named, present language = .ok named ∧ comparison named = core.presentation := by
   have reduced := reduce_of_toCore cored
@@ -634,7 +634,7 @@ theorem declaration_erase (r : RewriteRule) :
 end Projection
 
 /-- **The core of a core is itself.** -/
-theorem reduce_reduce {authored core : LanguageDef} (reduced : reduce authored = .ok core) :
+theorem reduce_reduce {authored core : LanguageDef.Source} (reduced : reduce authored = .ok core) :
     reduce core = .ok core := by
   rw [reduce_eq] at reduced
   cases rewritten : authored.rewrites.mapM (reduceRewrite (canonicalGrammar authored)) with
@@ -792,7 +792,7 @@ theorem forall₂_imp_of_mem {α β : Type} {related other : α → β → Prop}
 /-- **A language whose rows carry the declarations their binder names give carries its core's declarations**, when
 the core reads every row's sides as they stand: each rule carries the canonical form of its core
 rule's declaration, and each equation that of its core equation's forward rule. -/
-theorem withReadDeclarations_core {core : LanguageDef}
+theorem withReadDeclarations_core {core : LanguageDef.Source}
     (unchangedRules : ∀ rule ∈ language.rewrites, ∀ read, readRewrite (canonicalGrammar language) rule = .ok read →
       read.left = rule.left ∧ read.right = rule.right)
     (unchangedEquations : ∀ equation ∈ language.equations, ∀ read,
@@ -805,8 +805,8 @@ theorem withReadDeclarations_core {core : LanguageDef}
       List.Forall₂ (fun equation reduced => equation.bindings =
         sourceDeclaration (orientedRule equation .forward) (orientedRule reduced .forward))
         language.equations core.equations := by
-  have writes := congrArg LanguageDef.rewrites canonical
-  have laws := congrArg LanguageDef.equations canonical
+  have writes := congrArg LanguageDef.Source.rewrites canonical
+  have laws := congrArg LanguageDef.Source.equations canonical
   simp only [withReadDeclarations,List.map_eq_self_iff] at writes laws
   unfold present at reduced
   cases rewritten : language.rewrites.mapM (presentRewrite (canonicalGrammar language)) with

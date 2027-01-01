@@ -289,7 +289,7 @@ def frameClauses : List Clause := [lambdaClause, multiLambdaClause, collectionCl
 
 /-- **The congruence clauses of a language**: one equation step in the body of a binder, in an element of a collection,
 and in each typed parameter of each constructor, each at the place its grammar gives it. -/
-def congruenceClauses (language : LanguageDef) : List Clause :=
+def congruenceClauses (language : LanguageDef.Source) : List Clause :=
   frameClauses ++ language.terms.flatMap ruleCongruenceClauses
 
 /-- An unknown that a clause does not use. -/
@@ -321,11 +321,11 @@ def sortedConverse (type : TypeExpr) (c : Clause) : Clause :=
 /-- **Whether an orientation of an equation has clauses**: it binds the variables of its instances and is typed at a
 sort its sides determine. An orientation that leaves a variable unbound has no instance whose values are object terms,
 and one typed nowhere has no sorted instance; the compiler reads neither. -/
-def orientationEmitted (language : LanguageDef) (equation : Equation) (orientation : Orientation) : Bool :=
+def orientationEmitted (language : LanguageDef.Source) (equation : Equation) (orientation : Orientation) : Bool :=
   EquationSorts.bindsDeclared (orientedRule equation orientation) &&
     !(EquationSorts.orientationSorts language equation orientation).isEmpty
 
-theorem orientationEmitted_of {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem orientationEmitted_of {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     {type : TypeExpr} (binds : EquationSorts.bindsDeclared (orientedRule equation orientation) = true)
     (member : type ∈ EquationSorts.orientationSorts language equation orientation) :
     orientationEmitted language equation orientation = true := by
@@ -366,7 +366,7 @@ at each sort at which the orientation is typed, for an equation the ordinary mat
 compiler reads them in, for one with a binding declaration read under it when its clauses read it
 (`orientationDeclaredReads`), refused by name (`declaredBinding`) otherwise; none for an orientation without clauses
 (`orientationEmitted`), whose shape is not read. -/
-def orientationClauses (language : LanguageDef) (equation : Equation) (orientation : Orientation) :
+def orientationClauses (language : LanguageDef.Source) (equation : Equation) (orientation : Orientation) :
     Except Refusal (List Clause) :=
   if orientationEmitted language equation orientation then
     if readsRaw equation then
@@ -396,7 +396,7 @@ metavariable is the renaming of its value its arguments give, and the converse r
 Refused by the equation's name when neither side determines its sort, when no orientation is typed at the sorts its
 sides determine, when the shape of an orientation with clauses is outside the compiler, or when each typed orientation
 leaves a variable of its instances unbound: no equation is compiled to no generator. -/
-def equationClauses (language : LanguageDef) (equation : Equation) : Except Refusal (List Clause) :=
+def equationClauses (language : LanguageDef.Source) (equation : Equation) : Except Refusal (List Clause) :=
   if (rootSorts language equation.typeContext equation.left).isNone &&
       (rootSorts language equation.typeContext equation.right).isNone then .error (.equationSort equation.name)
   else if (EquationSorts.orientationSorts language equation .forward).isEmpty &&
@@ -412,7 +412,7 @@ def equationClauses (language : LanguageDef) (equation : Equation) : Except Refu
     | .ok _, .error reason => .error reason
 
 /-- The clauses of some equations, in their order. -/
-def allEquationClauses (language : LanguageDef) : List Equation → Except Refusal (List Clause)
+def allEquationClauses (language : LanguageDef.Source) : List Equation → Except Refusal (List Clause)
   | [] => .ok []
   | equation :: equations =>
       match equationClauses language equation, allEquationClauses language equations with
@@ -428,7 +428,7 @@ def lawStepClause : Clause :=
 
 /-- **The clauses that decide the laws**: typing (with unification and telling unknowns apart), the guards of bags
 and sets, lists, and the laws themselves. -/
-def lawProgramClauses (language : LanguageDef) : List Clause :=
+def lawProgramClauses (language : LanguageDef.Source) : List Clause :=
   TypingClauses.typingClauses ++ TypingClauses.grammarClauses language ++ UnificationClauses.unificationClauses ++
     TypingClauses.differClauses ++ [TypingClauses.typedClause] ++ CollectionLaws.guardClauses language ++
     CollectionLaws.listClauses ++ CollectionLaws.lawClauses language
@@ -451,12 +451,12 @@ def moveClauses : List Clause := [stepMoveClause, equationMoveClause]
 def collectionClauses : List Clause := pickClauses ++ wrapClauses ++ insertClauses ++ unwrapClauses
 
 /-- The clauses of the quantified premises of equations, in each orientation that has clauses. -/
-def equationQuantifiedClauses (language : LanguageDef) (equations : List Equation) : List Clause :=
+def equationQuantifiedClauses (language : LanguageDef.Source) (equations : List Equation) : List Clause :=
   equations.flatMap fun e =>
     (if orientationEmitted language e .forward then quantifiedClauses e.left e.premises else []) ++
       (if orientationEmitted language e .reverse then quantifiedClauses e.right e.premises else [])
 
-theorem mem_equationQuantifiedClauses {language : LanguageDef} {equations : List Equation} {c : Clause} :
+theorem mem_equationQuantifiedClauses {language : LanguageDef.Source} {equations : List Equation} {c : Clause} :
     c ∈ equationQuantifiedClauses language equations ↔ ∃ e ∈ equations, ∃ orientation,
       orientationEmitted language e orientation = true ∧
         c ∈ quantifiedClauses (orientedRule e orientation).left e.premises := by
@@ -480,7 +480,7 @@ orientations of the equations at their sorts, the congruence clauses of its gram
 that decide them, those of object terms, and those of renamings, which the orientations under binding declarations
 ask. The supply is given with a run; it does not change what the compiler
 refuses. -/
-def clausesOf (language : LanguageDef) (supply : List String) : Except Refusal (List Clause) :=
+def clausesOf (language : LanguageDef.Source) (supply : List String) : Except Refusal (List Clause) :=
   match ruleClauses language.rewrites, allEquationClauses language language.equations with
   | .ok rules, .ok equations =>
       .ok (rules ++ collectionClauses ++ ScopeClauses.scopeClauses ++
@@ -497,8 +497,8 @@ def clausesOf (language : LanguageDef) (supply : List String) : Except Refusal (
 def moves : List ℕ := [moveRelation]
 
 /-- **The compiler**: the run of the clauses of the language's canonical presentation, whose binders carry no display
-names (`LanguageDef.eraseBinderMetadata`). -/
-def compile (language : LanguageDef) (supply : List String) :
+names (`LanguageDef.Source.eraseBinderMetadata`). -/
+def compile (language : LanguageDef.Source) (supply : List String) :
     Except Refusal (List (RuleWithCondition ℕ Tm)) :=
   (clausesOf language.eraseBinderMetadata supply).map fun program => runRules program moves
 
@@ -582,7 +582,7 @@ theorem frameClauses_moded : ∀ c ∈ frameClauses, DemandTransformation.Moded 
   simp only [frameClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
   rcases inside with rfl | rfl | rfl | rfl | rfl <;> exact DemandTransformation.moded_of_check (by decide)
 
-theorem congruenceClauses_moded (language : LanguageDef) :
+theorem congruenceClauses_moded (language : LanguageDef.Source) :
     ∀ c ∈ congruenceClauses language, DemandTransformation.Moded c := by
   intro c inside
   rcases List.mem_append.mp inside with inFrames | inRules
@@ -596,7 +596,7 @@ theorem congruenceClauses_moded (language : LanguageDef) :
     · obtain ⟨index, parameter, expected, found, -, rfl⟩ := mem_argumentClauses.mp member
       exact argumentClause_moded rule.label rule.category (List.getElem?_eq_some_iff.mp found).1 parameter expected
 
-theorem congruenceClauses_relation {language : LanguageDef} {c : Clause} (inside : c ∈ congruenceClauses language) :
+theorem congruenceClauses_relation {language : LanguageDef.Source} {c : Clause} (inside : c ∈ congruenceClauses language) :
     c.relation = equationRelation ∨ c.relation = elementRelation := by
   rcases List.mem_append.mp inside with inFrames | inRules
   · simp only [frameClauses, List.mem_cons, List.not_mem_nil, or_false] at inFrames
@@ -733,7 +733,7 @@ theorem moveClauses_moded : ∀ c ∈ moveClauses, DemandTransformation.Moded c 
 
 /-- **A clause of an orientation of an equation**: its triple or its converse at a sort of the orientation, for an
 orientation that binds the variables of its instances. -/
-def OrientationClause (language : LanguageDef) (equation : Equation) (c : Clause) : Prop :=
+def OrientationClause (language : LanguageDef.Source) (equation : Equation) (c : Clause) : Prop :=
   ∃ orientation, EquationSorts.bindsDeclared (orientedRule equation orientation) = true ∧
     ∃ type ∈ EquationSorts.orientationSorts language equation orientation,
       (∃ triple, orientationTriple equation orientation = some triple ∧ c = sortedTriple type triple) ∨
@@ -782,10 +782,10 @@ theorem orientation_match_eq {equation : Equation} {orientation : Orientation}
   · cases reads
 
 /-- **A generator clause**: a clause of an orientation of an equation, or the clause of the laws. -/
-def GeneratorClause (language : LanguageDef) (c : Clause) : Prop :=
+def GeneratorClause (language : LanguageDef.Source) (c : Clause) : Prop :=
   (∃ e ∈ language.equations, OrientationClause language e c) ∨ (c = lawStepClause ∧ language.isEquationFree = false)
 
-theorem GeneratorClause.relation {language : LanguageDef} {c : Clause} (generator : GeneratorClause language c) :
+theorem GeneratorClause.relation {language : LanguageDef.Source} {c : Clause} (generator : GeneratorClause language c) :
     c.relation = equationRelation := by
   rcases generator with ⟨e, -, orientation, -, type, -, ⟨triple, lowered, rfl⟩ | ⟨converse, lowered, rfl⟩⟩ |
     ⟨rfl, -⟩
@@ -827,7 +827,7 @@ theorem orientationConverse_moded {equation : Equation} {orientation : Orientati
     rw [declaredIs] at lowered
     exact DeclaredTriples.declaredConverse_moded reads lowered
 
-theorem orientationClauses_spec {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem orientationClauses_spec {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     {cs : List Clause} (computed : orientationClauses language equation orientation = .ok cs) :
     (orientationEmitted language equation orientation = true →
       (readsRaw equation = true →
@@ -872,7 +872,7 @@ theorem orientationClauses_spec {language : LanguageDef} {equation : Equation} {
     exact ⟨fun emitted => absurd emitted notEmitted, fun _ => rfl⟩
 
 /-- **Where a clause of an orientation comes from**: its triple or its converse at one of its sorts. -/
-theorem orientationClauses_origin {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem orientationClauses_origin {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     {cs : List Clause} (computed : orientationClauses language equation orientation = .ok cs) {c : Clause}
     (member : c ∈ cs) : OrientationClause language equation c := by
   cases emitted : orientationEmitted language equation orientation with
@@ -892,7 +892,7 @@ theorem orientationClauses_origin {language : LanguageDef} {equation : Equation}
       · exact ⟨orientation, binds, type, typeIn, .inr ⟨converse, converseLowered, rfl⟩⟩
 
 /-- **The clauses of a language's equations** in a program. -/
-structure EquationClauses (language : LanguageDef) (program : List Clause) : Prop where
+structure EquationClauses (language : LanguageDef.Source) (program : List Clause) : Prop where
   shape : ∀ e ∈ language.equations, ∀ orientation, readsRaw e = true →
     orientationEmitted language e orientation = true →
       TripleShape (orientedRule e orientation).left (orientedRule e orientation).right e.premises
@@ -921,7 +921,7 @@ structure EquationClauses (language : LanguageDef) (program : List Clause) : Pro
   onlyThese : ∀ c ∈ program, c.relation = equationRelation ∨ c.relation = elementRelation →
     GeneratorClause language c ∨ (c ∈ congruenceClauses language ∧ language.isEquationFree = false)
 
-theorem equationClauses_spec {language : LanguageDef} {equation : Equation} {cs : List Clause}
+theorem equationClauses_spec {language : LanguageDef.Source} {equation : Equation} {cs : List Clause}
     (computed : equationClauses language equation = .ok cs) :
     ((rootSorts language equation.typeContext equation.left).isNone &&
           (rootSorts language equation.typeContext equation.right).isNone) = false ∧
@@ -951,7 +951,7 @@ theorem equationClauses_spec {language : LanguageDef} {equation : Equation} {cs 
       all_goals cases computed
 
 /-- What the compiler checked of each equation, read off its clauses. -/
-theorem equationClauses_checked {language : LanguageDef} {equation : Equation} {cs : List Clause}
+theorem equationClauses_checked {language : LanguageDef.Source} {equation : Equation} {cs : List Clause}
     (computed : equationClauses language equation = .ok cs) :
     (∀ orientation, readsRaw equation = true → orientationEmitted language equation orientation = true →
         TripleShape (orientedRule equation orientation).left (orientedRule equation orientation).right
@@ -989,7 +989,7 @@ theorem equationClauses_checked {language : LanguageDef} {equation : Equation} {
     · exact orientationClauses_origin forwardOk inForward
     · exact orientationClauses_origin reverseOk inReverse
 
-theorem allEquationClauses_spec {language : LanguageDef} : ∀ {equations : List Equation} {cs : List Clause},
+theorem allEquationClauses_spec {language : LanguageDef.Source} : ∀ {equations : List Equation} {cs : List Clause},
     allEquationClauses language equations = .ok cs →
       (∀ e ∈ equations,
         (∀ orientation, readsRaw e = true → orientationEmitted language e orientation = true →
@@ -1038,7 +1038,7 @@ theorem allEquationClauses_spec {language : LanguageDef} : ∀ {equations : List
 
 section Presentations
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- A presentation with an equation is not free of equations. -/
 theorem notFree_of_equation {e : Equation} (member : e ∈ language.equations) : language.isEquationFree = false := by
@@ -1046,7 +1046,7 @@ theorem notFree_of_equation {e : Equation} (member : e ∈ language.equations) :
     cases equationsIs : language.equations with
     | nil => rw [equationsIs] at member; cases member
     | cons _ _ => rfl
-  simp [LanguageDef.isEquationFree, nonempty]
+  simp [LanguageDef.Source.isEquationFree, nonempty]
 
 /-- A presentation with an instance of a law is not free of equations. -/
 theorem notFree_of_derived {s t : Pattern} (derived : DerivedInstance language s t) :
@@ -1054,11 +1054,11 @@ theorem notFree_of_derived {s t : Pattern} (derived : DerivedInstance language s
   cases free : language.isEquationFree with
   | false => rfl
   | true =>
-      simp only [LanguageDef.isEquationFree, Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at free
+      simp only [LanguageDef.Source.isEquationFree, Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at free
       exact absurd derived (no_derivedInstance_of_no_derived_laws free.1.1.2 free.1.2 free.2 s t)
 
 /-- **The source's freshness check tells two names apart.** -/
-theorem premiseRelations_names (relEnv : RelationEnv) (language : LanguageDef) (x y : String) :
+theorem premiseRelations_names (relEnv : RelationEnv) (language : LanguageDef.Source) (x y : String) :
     premiseRelations relEnv language 0 [encode (.fvar x), encode (.fvar y)] (.sym 0) ↔ x ≠ y := by
   constructor
   · rintro (⟨_, _, _, -, many, -⟩ | ⟨name, term, same, -, fresh⟩)
@@ -1142,7 +1142,7 @@ theorem collectionProgram_of {program : List Clause} (included : ∀ c ∈ colle
       | exact absurd (same.symm.trans isR) (by decide)
 
 /-- The relations of the clauses that decide the laws. -/
-theorem lawProgramClauses_relation {language : LanguageDef} {c : Clause} (inside : c ∈ lawProgramClauses language) :
+theorem lawProgramClauses_relation {language : LanguageDef.Source} {c : Clause} (inside : c ∈ lawProgramClauses language) :
     (c ∈ TypingClauses.typingClauses ∧ 17 ≤ c.relation ∧ c.relation ≤ 21) ∨
     (c ∈ TypingClauses.grammarClauses language ∧ c.relation = 17) ∨
     (c ∈ UnificationClauses.unificationClauses ∧ 7 ≤ c.relation ∧ c.relation ≤ 13) ∨
@@ -1162,7 +1162,7 @@ theorem lawProgramClauses_relation {language : LanguageDef} {c : Clause} (inside
   · exact .inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨inLists, CollectionLaws.listClauses_relation inLists⟩))))))
   · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨inLaws, CollectionLaws.lawClauses_relation inLaws⟩))))))
 
-theorem lawProgramClauses_moded (language : LanguageDef) :
+theorem lawProgramClauses_moded (language : LanguageDef.Source) :
     ∀ c ∈ lawProgramClauses language, DemandTransformation.Moded c := by
   intro c inside
   simp only [lawProgramClauses, List.mem_append, List.mem_singleton] at inside
@@ -1178,7 +1178,7 @@ theorem lawProgramClauses_moded (language : LanguageDef) :
 
 /-- **A program holding the clauses that decide the laws, whose other clauses have other relations, is a program of
 the laws.** -/
-theorem lawProgram_of {language : LanguageDef} {program : List Clause} {R : Relations}
+theorem lawProgram_of {language : LanguageDef.Source} {program : List Clause} {R : Relations}
     (included : ∀ c ∈ lawProgramClauses language, c ∈ program) (collections : CollectionProgram program)
     (relations : ∀ c ∈ program, c ∈ lawProgramClauses language ∨ c.relation ≤ 6 ∨ 28 ≤ c.relation)
     (names : ∀ x y : String, R 0 [encode (.fvar x), encode (.fvar y)] (.sym 0) ↔ x ≠ y) :
@@ -1272,7 +1272,7 @@ theorem lawProgram_of {language : LanguageDef} {program : List Clause} {R : Rela
     · exact inW
 
 /-- **The program of a language**, from the clauses of its rules and of its equations. -/
-def programOf (language : LanguageDef) (supply : List String) (rules equations : List Clause) : List Clause :=
+def programOf (language : LanguageDef.Source) (supply : List String) (rules equations : List Clause) : List Clause :=
   rules ++ collectionClauses ++ ScopeClauses.scopeClauses ++
     (ScopeClauses.lowerClauses ++ ScopeClauses.abstractClauses) ++
     (quantifiedPremiseClauses language.rewrites ++ equationQuantifiedClauses language language.equations) ++
@@ -1281,7 +1281,7 @@ def programOf (language : LanguageDef) (supply : List String) (rules equations :
       equations ++ congruenceClauses language ++ lawStepClause :: lawProgramClauses language ++
         ObjectClauses.objectClauses ++ RenamingClauses.renamingClauses
 
-theorem clausesOf_eq {language : LanguageDef} {supply : List String} {program : List Clause}
+theorem clausesOf_eq {language : LanguageDef.Source} {supply : List String} {program : List Clause}
     (computed : clausesOf language supply = .ok program) :
     ∃ rules equations, ruleClauses language.rewrites = .ok rules ∧
       allEquationClauses language language.equations = .ok equations ∧
@@ -1296,7 +1296,7 @@ theorem clausesOf_eq {language : LanguageDef} {supply : List String} {program : 
 
 /-- **An orientation typed at a sort**, at the scope the sort gives it: for an equation the ordinary matcher reads, a
 rule typing; for one with a binding declaration, a typing against the declaration. -/
-def OrientationTyped (language : LanguageDef) (equation : Equation) (orientation : Orientation)
+def OrientationTyped (language : LanguageDef.Source) (equation : Equation) (orientation : Orientation)
     (type : TypeExpr) : Prop :=
   (readsRaw equation = true →
     RuleTyping language (orientedRule equation orientation) (orientationScope language equation orientation type)
@@ -1306,7 +1306,7 @@ def OrientationTyped (language : LanguageDef) (equation : Equation) (orientation
       (orientationScope language equation orientation type) type)
 
 /-- Every computed sort of an orientation types it. -/
-theorem orientationTyped_of_mem {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem orientationTyped_of_mem {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     {type : TypeExpr} (member : type ∈ EquationSorts.orientationSorts language equation orientation) :
     OrientationTyped language equation orientation type :=
   ⟨fun raw => EquationSorts.orientationSorts_sound member raw,
@@ -1314,7 +1314,7 @@ theorem orientationTyped_of_mem {language : LanguageDef} {equation : Equation} {
 
 /-- The clauses of an equation are computed only for an equation an orientation of which is typed at one of its
 sorts. -/
-theorem equationClauses_typed {language : LanguageDef} {equation : Equation} {cs : List Clause}
+theorem equationClauses_typed {language : LanguageDef.Source} {equation : Equation} {cs : List Clause}
     (computed : equationClauses language equation = .ok cs) :
     ∃ orientation, ∃ type ∈ EquationSorts.orientationSorts language equation orientation,
       OrientationTyped language equation orientation type := by
@@ -1325,7 +1325,7 @@ theorem equationClauses_typed {language : LanguageDef} {equation : Equation} {cs
   · obtain ⟨type, member⟩ := List.exists_mem_of_ne_nil _ reverse
     exact ⟨.reverse, type, member, orientationTyped_of_mem member⟩
 
-theorem allEquationClauses_typed {language : LanguageDef} : ∀ {equations : List Equation} {cs : List Clause},
+theorem allEquationClauses_typed {language : LanguageDef.Source} : ∀ {equations : List Equation} {cs : List Clause},
     allEquationClauses language equations = .ok cs → ∀ e ∈ equations,
       ∃ orientation, ∃ type ∈ EquationSorts.orientationSorts language e orientation,
         OrientationTyped language e orientation type
@@ -1344,7 +1344,7 @@ theorem allEquationClauses_typed {language : LanguageDef} : ∀ {equations : Lis
 /-- **Every equation of a compiled language is typed**: an orientation of it at one of its computed sorts, at the
 scope the sort gives it. A language with an equation no orientation of which is typed at the sorts its sides determine
 is refused (`Refusal.equationUntyped`) rather than compiled to no generator for it. -/
-theorem clausesOf_typed {language : LanguageDef} {supply : List String} {program : List Clause}
+theorem clausesOf_typed {language : LanguageDef.Source} {supply : List String} {program : List Clause}
     (computed : clausesOf language supply = .ok program) :
     ∀ e ∈ language.equations, ∃ orientation, ∃ type ∈ EquationSorts.orientationSorts language e orientation,
       OrientationTyped language e orientation type := by
@@ -1353,13 +1353,13 @@ theorem clausesOf_typed {language : LanguageDef} {supply : List String} {program
 
 /-- The clauses of an equation are computed only for an equation with an orientation that binds the variables of its
 instances, at a sort of it, and they hold a generator clause of it. -/
-theorem equationClauses_generates {language : LanguageDef} {equation : Equation} {cs : List Clause}
+theorem equationClauses_generates {language : LanguageDef.Source} {equation : Equation} {cs : List Clause}
     (computed : equationClauses language equation = .ok cs) : ∃ c ∈ cs, OrientationClause language equation c := by
   obtain ⟨-, -, -, nonempty, origin⟩ := equationClauses_checked computed
   obtain ⟨c, member⟩ := List.exists_mem_of_ne_nil cs nonempty
   exact ⟨c, member, origin c member⟩
 
-theorem allEquationClauses_generates {language : LanguageDef} : ∀ {equations : List Equation} {cs : List Clause},
+theorem allEquationClauses_generates {language : LanguageDef.Source} : ∀ {equations : List Equation} {cs : List Clause},
     allEquationClauses language equations = .ok cs → ∀ e ∈ equations, ∃ c ∈ cs, OrientationClause language e c
   | [], _, _ => fun _ inside => absurd inside List.not_mem_nil
   | equation :: equations, cs, computed => by
@@ -1378,7 +1378,7 @@ theorem allEquationClauses_generates {language : LanguageDef} : ∀ {equations :
 
 /-- **No equation of a compiled language is dropped**: each has a generator clause in the program, an orientation of it
 at one of its sorts. -/
-theorem clausesOf_generates {language : LanguageDef} {supply : List String} {program : List Clause}
+theorem clausesOf_generates {language : LanguageDef.Source} {supply : List String} {program : List Clause}
     (computed : clausesOf language supply = .ok program) :
     ∀ e ∈ language.equations, ∃ c ∈ program, OrientationClause language e c := by
   obtain ⟨rules, equations, rulesComputed, equationsComputed, rfl⟩ := clausesOf_eq computed
@@ -1390,7 +1390,7 @@ theorem clausesOf_generates {language : LanguageDef} {supply : List String} {pro
   exact List.mem_append_right _ (by simp [inside])
 
 /-- **Where a clause of a compiled program comes from**, with its relation. -/
-theorem programOf_relation {language : LanguageDef} {supply : List String} {rules equations : List Clause}
+theorem programOf_relation {language : LanguageDef.Source} {supply : List String} {rules equations : List Clause}
     (rulesAt : ∀ c ∈ rules, c.relation = 0) (equationsAt : ∀ c ∈ equations, c.relation = 1) {c : Clause}
     (inside : c ∈ programOf language supply rules equations) :
     (c ∈ rules ∧ c.relation = 0) ∨ (c ∈ collectionClauses ∧ 3 ≤ c.relation ∧ c.relation ≤ 6) ∨
@@ -1465,7 +1465,7 @@ theorem programOf_relation {language : LanguageDef} {supply : List String} {rule
 
 /-- **What the compiler checked**: the clauses of the rules, of collections, of scopes, of lowering, of quantified
 premises, of the moves, of the equations at their sorts, of congruence, of the laws and of object terms, all moded. -/
-theorem clausesOf_spec {language : LanguageDef} {supply : List String} {program : List Clause}
+theorem clausesOf_spec {language : LanguageDef.Source} {supply : List String} {program : List Clause}
     (computed : clausesOf language supply = .ok program) :
     RuleClauses language program ∧ EquationClauses language program ∧ DataClauses.DataProgram supply program ∧
       ∀ c ∈ program, DemandTransformation.Moded c := by
@@ -1738,7 +1738,7 @@ theorem ruleClauses_canonical : ∀ {rules : List RewriteRule},
       generalize ruleClauses rules = second at later
       cases first <;> cases second <;> simp_all
 
-theorem orientationClauses_canonical {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem orientationClauses_canonical {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     (canonical : (orientedRule equation orientation).right.hasCanonicalBinderMetadata = true) (other : String) :
     orientationClauses language equation orientation ≠ .error (.binderNames other) := by
   unfold orientationClauses
@@ -1761,7 +1761,7 @@ theorem orientationClauses_canonical {language : LanguageDef} {equation : Equati
       · simp
   · simp
 
-theorem equationClauses_canonical {language : LanguageDef} {equation : Equation}
+theorem equationClauses_canonical {language : LanguageDef.Source} {equation : Equation}
     (leftCanonical : equation.left.hasCanonicalBinderMetadata = true)
     (rightCanonical : equation.right.hasCanonicalBinderMetadata = true) (other : String) :
     equationClauses language equation ≠ .error (.binderNames other) := by
@@ -1779,7 +1779,7 @@ theorem equationClauses_canonical {language : LanguageDef} {equation : Equation}
       cases r1 <;> cases r2 <;> simp_all
       split <;> simp
 
-theorem allEquationClauses_canonical {language : LanguageDef} : ∀ {equations : List Equation},
+theorem allEquationClauses_canonical {language : LanguageDef.Source} : ∀ {equations : List Equation},
     (∀ e ∈ equations, e.left.hasCanonicalBinderMetadata = true ∧ e.right.hasCanonicalBinderMetadata = true) →
       ∀ other, allEquationClauses language equations ≠ .error (.binderNames other)
   | [], _, _ => by simp [allEquationClauses]
@@ -1794,25 +1794,25 @@ theorem allEquationClauses_canonical {language : LanguageDef} : ∀ {equations :
       cases first <;> cases second <;> simp_all
 
 /-- **The canonical presentation is never refused for binder display names.** -/
-theorem clausesOf_canonical (language : LanguageDef) (supply : List String) (other : String) :
+theorem clausesOf_canonical (language : LanguageDef.Source) (supply : List String) (other : String) :
     clausesOf language.eraseBinderMetadata supply ≠ .error (.binderNames other) := by
   have rules := ruleClauses_canonical (rules := language.eraseBinderMetadata.rewrites)
-    (fun rule inside => (LanguageDef.rule_canonical inside).2.1) other
+    (fun rule inside => (LanguageDef.Source.rule_canonical inside).2.1) other
   have equations := allEquationClauses_canonical (language := language.eraseBinderMetadata)
     (equations := language.eraseBinderMetadata.equations)
-    (fun e inside => LanguageDef.equation_canonical inside) other
+    (fun e inside => LanguageDef.Source.equation_canonical inside) other
   unfold clausesOf
   generalize ruleClauses language.eraseBinderMetadata.rewrites = first at rules
   generalize allEquationClauses language.eraseBinderMetadata language.eraseBinderMetadata.equations = second
     at equations
   cases first <;> cases second <;> simp_all
 
-theorem compile_eq (language : LanguageDef) (supply : List String) :
+theorem compile_eq (language : LanguageDef.Source) (supply : List String) :
     compile language supply = (clausesOf language.eraseBinderMetadata supply).map fun program =>
       runRules program moves := rfl
 
 /-- What the compiler refuses does not depend on the supply. -/
-theorem clausesOf_supply {language : LanguageDef} {supply : List String} {program : List Clause}
+theorem clausesOf_supply {language : LanguageDef.Source} {supply : List String} {program : List Clause}
     (computed : clausesOf language supply = .ok program) (other : List String) :
     ∃ program', clausesOf language other = .ok program' := by
   unfold clausesOf at computed ⊢
@@ -1926,7 +1926,7 @@ theorem representation_row {parameter : TermParam} {argument : Pattern}
         simp [representationTerm, arityIs, bodyIs, encode, namesRow]⟩
 
 /-- Arguments typed around one argument are typed with any argument of the parameter's representation and type. -/
-theorem argumentsHaveTypes_append_cons {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} :
+theorem argumentsHaveTypes_append_cons {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ {before : List Pattern} {beforeParams : List TermParam} {argument : Pattern} {after : List Pattern}
       {parameter : TermParam} {afterParams : List TermParam} {expected : TypeExpr},
       ArgumentsHaveTypes language free bound before beforeParams →
@@ -1941,7 +1941,7 @@ theorem argumentsHaveTypes_append_cons {language : LanguageDef} {free : FreeType
         (argumentsHaveTypes_append_cons rest represented typed argumentTyped afterTyped)
 
 /-- Elements typed around one element are typed with any element of the type. -/
-theorem elementsHaveType_replace {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem elementsHaveType_replace {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {element : TypeExpr} {before after : List Pattern} {old new : Pattern}
     (typed : ElementsHaveType language free bound (before ++ old :: after) element)
     (newTyped : HasType language free bound new element) :
@@ -1952,7 +1952,7 @@ theorem elementsHaveType_replace {language : LanguageDef} {free : FreeTypeContex
 
 section Steps
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {program : List Clause}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List Clause}
 
 /-- The typing clauses of a program with the laws, whatever relations they are asked under. -/
 theorem typingProgram_of (equations : EquationClauses language program) (notFree : language.isEquationFree = false)
@@ -2139,7 +2139,7 @@ theorem derivesAt_inContext (valid : language.validate = []) (choice : Collectio
             obtain ⟨lengthIs, values⟩ := arguments_of_inst argumentsIs
             obtain ⟨other, otherIn, otherLabel, otherNotBare, -, argumentsTyped⟩ := hasType_apply_inversion typed
             obtain rfl : rule = other := (List.inj_on_of_nodup_map
-              (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) otherIn ruleIn otherLabel.symm).symm
+              (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid) otherIn ruleIn otherLabel.symm).symm
             have inBounds : index < arguments.length := by
               rw [lengthIs]
               exact (List.getElem?_eq_some_iff.mp found).1
@@ -2365,7 +2365,7 @@ theorem complete_inContext (valid : language.validate = [])
       obtain ⟨rule', beforeParams', parameter', afterParams', _, member', -, labelIs, -,
         replacedArguments, shape', length', -, innerReplaced⟩ := typedAt_apply_inv replaced
       obtain rfl : rule = rule' := (List.inj_on_of_nodup_map
-        (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) member' member labelIs.symm).symm
+        (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid) member' member labelIs.symm).symm
       obtain ⟨sameBefore, sameTail⟩ := List.append_inj (shape.symm.trans shape') (length.trans length'.symm)
       obtain ⟨sameParameter, sameAfter⟩ := List.cons.inj sameTail
       subst beforeParams' parameter' afterParams'
@@ -2633,7 +2633,7 @@ theorem moveRelation_mem_moves : moveRelation ∈ moves := List.mem_singleton_se
 
 section OpenRows
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 variable (relEnv language) in
 /-- **The rows a language's queries that leave a bag or a set open can match are data** (`StepPremises.OpenRows`):
@@ -2660,7 +2660,7 @@ end OpenRows
 namespace Controls
 
 /-- Without relations of its own, an environment answers data with data. -/
-theorem empty_dataRows (language : LanguageDef) : DataRows RelationEnv.empty language := by
+theorem empty_dataRows (language : LanguageDef.Source) : DataRows RelationEnv.empty language := by
   intro relation asked row offered askedData
   simp only [QueryPremises.queryRows, RelationEnv.empty, List.append_nil, builtinRelationTuples] at offered
   split at offered
@@ -2697,7 +2697,7 @@ def pickZero : RewriteRule where
   right := .fvar "y"
 
 /-- Pairs modulo exchange, without a grammar. -/
-def swapping : LanguageDef := { LanguageDef.empty "swapping" with rewrites := [pickZero], equations := [swap] }
+def swapping : LanguageDef.Source := { LanguageDef.Source.empty "swapping" with rewrites := [pickZero], equations := [swap] }
 
 /-- **Negative**: an equation of a presentation without a grammar is typed at no sort. -/
 theorem swapping_unsorted : EquationSorts.equationSorts swapping swap = some [] := by decide
@@ -2717,8 +2717,8 @@ def termRule (label : String) (params : List TermParam) : GrammarRule :=
 def termParam (name : String) : TermParam := .simple name termSort
 
 /-- Pairs modulo exchange: pairs, a zero and a projection of the sort `T`. -/
-def swappingTyped : LanguageDef :=
-  { LanguageDef.empty "swappingTyped" with
+def swappingTyped : LanguageDef.Source :=
+  { LanguageDef.Source.empty "swappingTyped" with
     «types» := ["T"],
     «terms» := [termRule "pair" [termParam "x", termParam "y"], termRule "zero" [], termRule "pick" [termParam "p"]],
     rewrites := [pickZero], equations := [{ swap with typeContext := [("x", termSort), ("y", termSort)] }] }
@@ -2739,8 +2739,8 @@ def collapse : Equation where
   left := .apply "f" [.fvar "x"]
   right := .apply "c" []
 
-def collapsing : LanguageDef :=
-  { LanguageDef.empty "collapsing" with
+def collapsing : LanguageDef.Source :=
+  { LanguageDef.Source.empty "collapsing" with
     «types» := ["T"], «terms» := [termRule "f" [termParam "x"], termRule "c" []],
     equations := [{ collapse with typeContext := [("x", termSort)] }] }
 
@@ -2757,8 +2757,8 @@ def detach : Equation where
   left := .apply "f" [.fvar "x"]
   right := .apply "g" [.fvar "y"]
 
-def detaching : LanguageDef :=
-  { LanguageDef.empty "detaching" with
+def detaching : LanguageDef.Source :=
+  { LanguageDef.Source.empty "detaching" with
     «types» := ["T"],
     «terms» := [termRule "f" [termParam "x"], termRule "g" [termParam "x"]],
     equations := [detach] }
@@ -2779,8 +2779,8 @@ def chaos : Equation where
   right := .apply "PChaos" []
 
 /-- Chaos at a sort: `PChaos` and a wrapped bag of processes. -/
-def chaotic : LanguageDef :=
-  { LanguageDef.empty "chaotic" with
+def chaotic : LanguageDef.Source :=
+  { LanguageDef.Source.empty "chaotic" with
     «types» := ["Proc"],
     «terms» := [{ label := "PChaos", category := "Proc", params := [], syntaxPattern := [] },
       { label := "PPar", category := "Proc", params := [.simple "ps" (.collection .hashBag (.base "Proc"))],
@@ -2798,8 +2798,8 @@ def stepped : Equation where
   left := .apply "g" [.fvar "x"]
   right := .apply "h" [.fvar "x"]
 
-def stepping : LanguageDef :=
-  { LanguageDef.empty "stepping" with
+def stepping : LanguageDef.Source :=
+  { LanguageDef.Source.empty "stepping" with
     «types» := ["T"],
     «terms» := [termRule "g" [termParam "x"], termRule "h" [termParam "x"]],
     equations := [{ stepped with typeContext := [("x", termSort)] }] }
@@ -2816,7 +2816,7 @@ def finish : RewriteRule where
   left := .fvar "m"
   right := .apply "done" []
 
-def steppingOn : LanguageDef := { LanguageDef.empty "steppingOn" with rewrites := [finish], equations := [stepped] }
+def steppingOn : LanguageDef.Source := { LanguageDef.Source.empty "steppingOn" with rewrites := [finish], equations := [stepped] }
 
 /-- A rule whose premise steps a name no side binds. -/
 def literalStep : RewriteRule where
@@ -2826,7 +2826,7 @@ def literalStep : RewriteRule where
   left := .apply "g" [.fvar "x"]
   right := .apply "h" [.fvar "x"]
 
-def literalStepping : LanguageDef := { LanguageDef.empty "literalStepping" with rewrites := [literalStep] }
+def literalStepping : LanguageDef.Source := { LanguageDef.Source.empty "literalStepping" with rewrites := [literalStep] }
 
 /-- **Negative**: where nothing steps the name `z` itself, the rule does not fire: `g(a)` does not step. -/
 theorem literalStep_needs_the_name {program : List Clause} (computed : clausesOf literalStepping [] = .ok program)
@@ -2870,7 +2870,7 @@ def dropUnused : RewriteRule where
   left := .apply "new" [.fvar "x", .fvar "p"]
   right := .fvar "p"
 
-def restricting : LanguageDef := { LanguageDef.empty "restricting" with rewrites := [dropUnused] }
+def restricting : LanguageDef.Source := { LanguageDef.Source.empty "restricting" with rewrites := [dropUnused] }
 
 /-- **Positive**: a rule with a freshness condition compiles; the condition is the source's own freshness check. -/
 theorem restricting_compiles : (clausesOf restricting []).isOk = true := by decide
@@ -2883,7 +2883,7 @@ def dropUnbound : RewriteRule where
   left := .apply "new" [.fvar "x", .fvar "p"]
   right := .fvar "p"
 
-def unboundFresh : LanguageDef := { LanguageDef.empty "unboundFresh" with rewrites := [dropUnbound] }
+def unboundFresh : LanguageDef.Source := { LanguageDef.Source.empty "unboundFresh" with rewrites := [dropUnbound] }
 
 /-- **Positive**: a freshness condition on a name the rule does not bind compiles: the name is read as itself. -/
 theorem unboundFresh_compiles : (clausesOf unboundFresh []).isOk = true := by decide
@@ -2932,7 +2932,7 @@ def react : RewriteRule where
   left := .collection .hashBag [.apply "a" [], .apply "b" []] (some "rest")
   right := .collection .hashBag [.apply "c" []] (some "rest")
 
-def reacting : LanguageDef := { LanguageDef.empty "reacting" with rewrites := [react] }
+def reacting : LanguageDef.Source := { LanguageDef.Source.empty "reacting" with rewrites := [react] }
 
 /-- **Positive**: a rule that picks elements of a bag and keeps its rest compiles. -/
 theorem reacting_compiles : (clausesOf reacting []).isOk = true := by decide
@@ -2946,8 +2946,8 @@ def unfoldSet : Equation where
   right := .apply "cons" [.fvar "x", .apply "set" [.collection .hashSet [] (some "r")]]
 
 /-- Sets of elements of the sort `E`, as terms of the sort `T`. -/
-def unfolding : LanguageDef :=
-  { LanguageDef.empty "unfolding" with
+def unfolding : LanguageDef.Source :=
+  { LanguageDef.Source.empty "unfolding" with
     «types» := ["E", "T"],
     «terms» := [{ termRule "set" [.simple "xs" (.collection .hashSet (.base "E"))] with
         collectionRepresentation := .wrapped },
@@ -2966,7 +2966,7 @@ def rekind : RewriteRule where
   left := .apply "f" [.collection .hashBag [] (some "r")]
   right := .apply "g" [.collection .hashSet [] (some "r")]
 
-def rekinding : LanguageDef := { LanguageDef.empty "rekinding" with rewrites := [rekind] }
+def rekinding : LanguageDef.Source := { LanguageDef.Source.empty "rekinding" with rewrites := [rekind] }
 
 /-- **Negative**: a rest given back in a collection of another kind is refused by the rule's name. -/
 theorem rekinding_refused : clausesOf rekinding [] = .error (.restOfResult "rekind") :=
@@ -2980,7 +2980,7 @@ def underBinder : RewriteRule where
   left := .lambda none (.apply "a" [])
   right := .apply "b" []
 
-def binding : LanguageDef := { LanguageDef.empty "binding" with rewrites := [underBinder] }
+def binding : LanguageDef.Source := { LanguageDef.Source.empty "binding" with rewrites := [underBinder] }
 
 /-- **Positive**: a rule whose left side holds a binder compiles. -/
 theorem binding_compiles : (clausesOf binding []).isOk = true := by decide
@@ -2993,7 +2993,7 @@ def beta : RewriteRule where
   left := .apply "app" [.lambda none (.fvar "B"), .fvar "A"]
   right := .subst (.fvar "B") (.fvar "A")
 
-def lambdaCalculus : LanguageDef := { LanguageDef.empty "lambda" with rewrites := [beta] }
+def lambdaCalculus : LanguageDef.Source := { LanguageDef.Source.empty "lambda" with rewrites := [beta] }
 
 /-- **Positive**: β compiles; its right side instantiates the bound index of the body with the argument. -/
 theorem beta_compiles : (clausesOf lambdaCalculus []).isOk = true := by decide
@@ -3032,7 +3032,7 @@ def weaken : RewriteRule where
   left := .apply "w" [.fvar "X"]
   right := .lambda (some "x") (.fvar "X")
 
-def weakening : LanguageDef := { LanguageDef.empty "weakening" with rewrites := [weaken] }
+def weakening : LanguageDef.Source := { LanguageDef.Source.empty "weakening" with rewrites := [weaken] }
 
 /-- **Negative**: the clauses of a rule whose right side names its binder are refused by the rule's name: the name
 is display metadata, which the canonical carrier does not hold. -/
@@ -3041,9 +3041,9 @@ theorem weakening_named_refused : clausesOf weakening [] = .error (.binderNames 
 
 /-- The canonical presentation of weakening: its binder carries no name. -/
 theorem weakening_canonical : weakening.eraseBinderMetadata =
-    { LanguageDef.empty "weakening" with rewrites := [{ weaken with right := .lambda none (.fvar "X") }] } := by
-  simp [weakening, weaken, LanguageDef.eraseBinderMetadata, RewriteRule.eraseBinderMetadata,
-    Pattern.eraseBinderMetadata, LanguageDef.empty]
+    { LanguageDef.Source.empty "weakening" with rewrites := [{ weaken with right := .lambda none (.fvar "X") }] } := by
+  simp [weakening, weaken, LanguageDef.Source.eraseBinderMetadata, RewriteRule.eraseBinderMetadata,
+    Pattern.eraseBinderMetadata, LanguageDef.Source.empty]
 
 /-- **Positive**: the compiler compiles the canonical presentation, where the binder carries no name. -/
 theorem weakening_compiles : (compile weakening []).isOk = true := by
@@ -3059,8 +3059,8 @@ def eta : Equation where
   right := .fvar "f"
 
 /-- η over an application of the sort `T` to a function of the sort `T → T`. -/
-def etaLanguage : LanguageDef :=
-  { LanguageDef.empty "eta" with
+def etaLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "eta" with
     «types» := ["T"],
     «terms» := [termRule "app" [.simple "f" (.arrow termSort termSort), termParam "a"]],
     equations := [{ eta with typeContext := [("f", .arrow termSort termSort)] }] }
@@ -3087,8 +3087,8 @@ def wrapUnder : Equation where
   right := .lambda none (.apply "pair" [.fvar "X", .bvar 0])
 
 /-- Wrapping in a constructor of the sort `T`, and abstractions of pairs at the sort `T → T`. -/
-def wrapping : LanguageDef :=
-  { LanguageDef.empty "wrapping" with
+def wrapping : LanguageDef.Source :=
+  { LanguageDef.Source.empty "wrapping" with
     «types» := ["T"],
     «terms» := [termRule "wrap" [termParam "x"], termRule "pair" [termParam "x", termParam "y"]],
     equations := [{ wrapUnder with typeContext := [("X", termSort)] }] }
@@ -3108,8 +3108,8 @@ def betaEquation : Equation where
   right := .subst (.fvar "B") (.fvar "A")
 
 /-- β over an application of the sort `T` to an abstraction of the sort `T → T`. -/
-def betaEquational : LanguageDef :=
-  { LanguageDef.empty "betaEquational" with
+def betaEquational : LanguageDef.Source :=
+  { LanguageDef.Source.empty "betaEquational" with
     «types» := ["T"],
     «terms» := [termRule "app" [.abstraction "b" (.arrow termSort termSort), termParam "a"]],
     equations := [{ betaEquation with typeContext := [("B", termSort), ("A", termSort)] }] }
@@ -3150,8 +3150,8 @@ def everyRest : RewriteRule where
   left := .apply "spread" [.collection .vec [.fvar "h"] (some "t")]
   right := .apply "done" []
 
-def quantifiers : LanguageDef :=
-  { LanguageDef.empty "quantifiers" with rewrites := [partStep, everyPart, everyCell, everyRest] }
+def quantifiers : LanguageDef.Source :=
+  { LanguageDef.Source.empty "quantifiers" with rewrites := [partStep, everyPart, everyCell, everyRest] }
 
 /-- **Positive**: rules with quantified premises compile: over a bound collection, nested, and over a rest. -/
 theorem quantifiers_compile : (clausesOf quantifiers []).isOk = true := by decide
@@ -3270,7 +3270,7 @@ def shadowRest : RewriteRule where
   left := .apply "spread" [.collection .vec [.fvar "h"] (some "t")]
   right := .apply "done" []
 
-def shadowing : LanguageDef := { LanguageDef.empty "shadowing" with rewrites := [partStep, shadowRest] }
+def shadowing : LanguageDef.Source := { LanguageDef.Source.empty "shadowing" with rewrites := [partStep, shadowRest] }
 
 /-- **Positive**: a quantified premise whose parameter has the name of a rest of the left side compiles. -/
 theorem shadowing_compiles : (clausesOf shadowing []).isOk = true := by decide
@@ -3352,7 +3352,7 @@ def everyUnbound : RewriteRule where
   left := .apply "all" [.fvar "xs"]
   right := .apply "done" []
 
-def unboundQuantifier : LanguageDef := { LanguageDef.empty "unbound" with rewrites := [everyUnbound] }
+def unboundQuantifier : LanguageDef.Source := { LanguageDef.Source.empty "unbound" with rewrites := [everyUnbound] }
 
 /-- **Positive**: a rule whose quantified premise ranges over a collection nothing binds compiles. -/
 theorem unboundQuantifier_compiles : (clausesOf unboundQuantifier []).isOk = true := by decide
@@ -3384,7 +3384,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (AlgebraRule)
 /-- A constructor with no parameters. -/
 def constant (label category : String) : GrammarRule := { label, category, params := [], syntaxPattern := [] }
 
-theorem constant_typed {language : LanguageDef} {label category : String}
+theorem constant_typed {language : LanguageDef.Source} {label category : String}
     (member : constant label category ∈ language.terms) :
     HasType language FreeTypeContext.empty [] (.apply label []) (.base category) :=
   .constructor (rule := constant label category) member
@@ -3395,8 +3395,8 @@ def soupRule : GrammarRule :=
   { label := "soup", category := "Soup", params := [.simple "ms" (.collection .hashBag (.base "Mol"))],
     syntaxPattern := [] }
 
-def souping : LanguageDef :=
-  { LanguageDef.empty "souping" with terms := [constant "a" "Mol", constant "b" "Mol", soupRule] }
+def souping : LanguageDef.Source :=
+  { LanguageDef.Source.empty "souping" with terms := [constant "a" "Mol", constant "b" "Mol", soupRule] }
 
 /-- **Positive**: a language with a bag carrier compiles. -/
 theorem souping_compiles : (clausesOf souping []).isOk = true := by decide
@@ -3462,8 +3462,8 @@ def parRule : GrammarRule :=
   { label := "par", category := "Proc", params := [.simple "ps" (.collection .hashBag (.base "Proc"))],
     syntaxPattern := [], algebra? := some { flatten := true, unit := some "zero" } }
 
-def parallel : LanguageDef :=
-  { LanguageDef.empty "parallel" with terms := [constant "zero" "Proc", constant "out" "Proc", parRule] }
+def parallel : LanguageDef.Source :=
+  { LanguageDef.Source.empty "parallel" with terms := [constant "zero" "Proc", constant "out" "Proc", parRule] }
 
 /-- **Positive**: at a place of the category `Proc`, the compiled program absorbs the unit of a parallel composition by
 one equation step. -/
@@ -3487,7 +3487,7 @@ def mixedRule : GrammarRule :=
   { label := "mixed", category := "Proc", params := [.simple "ms" (.collection .hashBag (.base "Mol"))],
     syntaxPattern := [], algebra? := some { flatten := true, unit := none } }
 
-def mixing : LanguageDef := { LanguageDef.empty "mixing" with terms := [constant "a" "Mol", mixedRule] }
+def mixing : LanguageDef.Source := { LanguageDef.Source.empty "mixing" with terms := [constant "a" "Mol", mixedRule] }
 
 /-- **Negative**: an algebra declared on a collection of another category is not lawful, and derives no clauses of
 an algebra. -/
@@ -3503,7 +3503,7 @@ def callTau : RewriteRule where
   left := .apply "CCall" [.fvar "K", .fvar "A"]
   right := .fvar "p"
 
-def calling : LanguageDef := { LanguageDef.empty "calling" with rewrites := [callTau] }
+def calling : LanguageDef.Source := { LanguageDef.Source.empty "calling" with rewrites := [callTau] }
 
 /-- A relation of bodies: the constant `CZ` with no arguments has a sum of the given guards, whatever is asked. -/
 def bodies (guards : List Pattern) : RelationEnv where
@@ -3517,7 +3517,7 @@ def bothGuards : List Pattern := [.apply "CAct" [.apply "a" [], .apply "CNil" []
 def actionGuard : List Pattern := [.apply "CAct" [.apply "a" [], .apply "CNil" []]]
 
 /-- A relation of bodies of data answers data with data. -/
-theorem bodies_dataRows {guards : List Pattern} (data : isDataList guards = true) (language : LanguageDef) :
+theorem bodies_dataRows {guards : List Pattern} (data : isDataList guards = true) (language : LanguageDef.Source) :
     DataRows (bodies guards) language := by
   intro relation asked row offered askedData
   simp only [QueryPremises.queryRows, bodies, builtinRelationTuples, List.mem_append] at offered
@@ -3622,7 +3622,7 @@ def take : RewriteRule where
   left := .apply "Take" [.fvar "S"]
   right := .fvar "r"
 
-def taking : LanguageDef := { LanguageDef.empty "taking" with rewrites := [produce, drain, take] }
+def taking : LanguageDef.Source := { LanguageDef.Source.empty "taking" with rewrites := [produce, drain, take] }
 
 /-- **Positive**: a step premise whose target is a bag with an open rest compiles. -/
 theorem taking_compiles : (clausesOf taking []).isOk = true := by decide
@@ -3711,14 +3711,14 @@ def boundRest : RewriteRule where
   left := .apply "Ask" [.collection .hashBag [] (some "m")]
   right := .fvar "p"
 
-def bounding : LanguageDef := { LanguageDef.empty "bounding" with rewrites := [boundRest] }
+def bounding : LanguageDef.Source := { LanguageDef.Source.empty "bounding" with rewrites := [boundRest] }
 
 /-- A relation of one bag, whatever is asked. -/
 def holding (items : List Pattern) : RelationEnv where
   tuples relation _ := if relation = "Body" then [[.collection .hashBag items none]] else []
 
 /-- A relation of one bag of data answers data with data. -/
-theorem holding_dataRows {items : List Pattern} (data : isDataList items = true) (language : LanguageDef) :
+theorem holding_dataRows {items : List Pattern} (data : isDataList items = true) (language : LanguageDef.Source) :
     DataRows (holding items) language := by
   intro relation asked row offered askedData
   simp only [QueryPremises.queryRows, holding, builtinRelationTuples, List.mem_append] at offered
@@ -3763,7 +3763,7 @@ def strip : RewriteRule where
   left := .apply "Strip" [.fvar "x"]
   right := .fvar "m"
 
-def stripping : LanguageDef := { LanguageDef.empty "stripping" with rewrites := [strip] }
+def stripping : LanguageDef.Source := { LanguageDef.Source.empty "stripping" with rewrites := [strip] }
 
 /-- The built-in equality, its left side bound, answers data wherever its arguments match. -/
 theorem stripping_openRows (relEnv : RelationEnv)
@@ -3806,7 +3806,7 @@ def unboundStrip : RewriteRule where
 /-- **Negative**: with its left side unbound, the built-in equality's echo of the open request matches, binding `x`
 to the open bag, which is no datum: the law fails in every environment, and the theorems promise nothing of the
 rule. -/
-theorem unboundEq_unlawful (relEnv : RelationEnv) (language : LanguageDef) :
+theorem unboundEq_unlawful (relEnv : RelationEnv) (language : LanguageDef.Source) :
     ¬ OpenRows relEnv language (names unboundStrip.left) unboundStrip.premises := by
   intro rows
   have echo := rows ⟨"eq", [.fvar "x", .collection .hashBag [.apply "a" []] (some "m")], []⟩ (by decide) []
@@ -3827,7 +3827,7 @@ def rematch : RewriteRule where
   left := .apply "Pair" []
   right := .apply "Pair" [.fvar "x", .fvar "y"]
 
-def rematching : LanguageDef := { LanguageDef.empty "rematching" with rewrites := [rematch] }
+def rematching : LanguageDef.Source := { LanguageDef.Source.empty "rematching" with rewrites := [rematch] }
 
 /-- **Positive**: a bag rest an earlier query matched is spliced into a later request. -/
 theorem rematching_compiles : (clausesOf rematching []).isOk = true := by decide
@@ -3840,7 +3840,7 @@ def askWhole : RewriteRule where
   left := .apply "Ask" [.fvar "m"]
   right := .fvar "p"
 
-def askingWhole : LanguageDef := { LanguageDef.empty "askingWhole" with rewrites := [askWhole] }
+def askingWhole : LanguageDef.Source := { LanguageDef.Source.empty "askingWhole" with rewrites := [askWhole] }
 
 /-- **Positive**: a bag rest bound before as a whole value is spliced into the request by unwrapping its value, and is
 matched again against the row the query gets, so wherever the query holds it is a closed bag; it compiles. -/
@@ -3856,7 +3856,7 @@ def spliceWhole : RewriteRule where
   left := .apply "Put" [.fvar "x", .fvar "r"]
   right := .apply "Got" [.collection .hashBag [.fvar "x"] (some "r")]
 
-def splicing : LanguageDef := { LanguageDef.empty "splicing" with rewrites := [spliceWhole] }
+def splicing : LanguageDef.Source := { LanguageDef.Source.empty "splicing" with rewrites := [spliceWhole] }
 
 /-- **Positive**: a bag rest that the left side binds whole compiles; it is spliced in by unwrapping its value. -/
 theorem splicing_compiles : (clausesOf splicing []).isOk = true := by decide
@@ -3947,7 +3947,7 @@ def restoreCons : RewriteRule where
     .apply "Store" [.fvar "contents"]]
   right := .apply "Restored" [.apply "Store" [.collection .hashBag [.fvar "head"] (some "result")]]
 
-def restoring : LanguageDef := { LanguageDef.empty "restoring" with rewrites := [restoreNil, restoreCons] }
+def restoring : LanguageDef.Source := { LanguageDef.Source.empty "restoring" with rewrites := [restoreNil, restoreCons] }
 
 /-- **Positive**: a bag rest that a step premise's target binds whole compiles. -/
 theorem restoring_compiles : (clausesOf restoring []).isOk = true := by decide
@@ -4002,7 +4002,7 @@ def applyInstance : RewriteRule where
   left := .apply "Apply" [.fvar "conclusion", .apply "Body" [.fvar "B"], .apply "Store" [.fvar "known"]]
   right := .apply "Applied" [.apply "Store" [.collection .hashSet [.fvar "conclusion"] (some "known")]]
 
-def inferring : LanguageDef := { LanguageDef.empty "inferring" with rewrites := [present, applyInstance] }
+def inferring : LanguageDef.Source := { LanguageDef.Source.empty "inferring" with rewrites := [present, applyInstance] }
 
 /-- **Positive**: a set rest that the left side binds whole, read by a quantified premise, compiles. -/
 theorem inferring_compiles : (clausesOf inferring []).isOk = true := by decide
@@ -4047,7 +4047,7 @@ def readVar : RewriteRule where
     .apply "Foot" [.fvar "rF"]]
   right := .apply "Value" [.fvar "x", .apply "Foot" [.collection .hashSet [.fvar "v"] (some "rF")]]
 
-def reading : LanguageDef := { LanguageDef.empty "reading" with rewrites := [readVar] }
+def reading : LanguageDef.Source := { LanguageDef.Source.empty "reading" with rewrites := [readVar] }
 
 /-- **Positive**: a set rest that the left side binds whole, beside a bag rest the left side matches, compiles. -/
 theorem reading_compiles : (clausesOf reading []).isOk = true := by decide
@@ -4106,8 +4106,8 @@ def lowerMore : RewriteRule where
   left := .apply "Lower" [.apply "More" [.fvar "identifier", .fvar "relations"]]
   right := .apply "Program" [.collection .vec [.apply "Declaration" [.fvar "identifier"]] (some "rest")]
 
-def lowering : LanguageDef :=
-  { LanguageDef.empty "lowering" with rewrites := [lowerNone, lowerOdd, lowerMore] }
+def lowering : LanguageDef.Source :=
+  { LanguageDef.Source.empty "lowering" with rewrites := [lowerNone, lowerOdd, lowerMore] }
 
 /-- **Positive**: a vector rest that a step premise's target binds whole compiles; it is spliced in by unwrapping
 its value. -/

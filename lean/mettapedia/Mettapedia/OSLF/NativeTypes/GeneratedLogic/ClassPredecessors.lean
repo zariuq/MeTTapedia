@@ -23,7 +23,7 @@ open Syntax
 open Engine (RelationEnv)
 open ReferenceStep (Witness)
 
-variable {env : RelationEnv} {L : LanguageDef} {reading : LanguageReading}
+variable {env : RelationEnv} {L : LanguageDef.Source} {reading : LanguageReading}
     {s t : Class env L reading} {l : StepLabel}
 
 def incoming (targets : List State) (find : State → List (State × Witness))

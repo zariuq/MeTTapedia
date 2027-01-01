@@ -21,7 +21,7 @@ namespace Mettapedia.GSLT.Compilation.Uniform.ExecutableGrowth
 
 open _root_.CategoryTheory
 open scoped _root_.CategoryTheory
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern RewriteRule)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions
 open Mettapedia.GSLT.IndexedOperational.OperationalColimits (inject multiStep_from_stage_iff)
@@ -42,7 +42,7 @@ private theorem path_iff (theory : GSLT) {source target : theory.Term} :
     | nil state => exact .refl state
     | cons first _ ih => exact .step first ih
 
-variable {relEnv : RelationEnv} {stage : ℕ → LanguageDef}
+variable {relEnv : RelationEnv} {stage : ℕ → LanguageDef.Source}
   {grows : ∀ {first later}, first ≤ later → ∀ rule : RewriteRule,
     rule ∈ (stage first).rewrites → rule ∈ (stage later).rewrites}
 

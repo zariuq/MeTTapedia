@@ -112,7 +112,7 @@ def stepPremiseAt (recursive : Pattern → List (Witness × Pattern)) (sites : P
       (matchPattern target entry.2).filterMap fun matched =>
         (mergeBindings bindings matched).map fun result => (.premiseStep entry.1 entry.2 matched result, result)
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 theorem premiseAtUsing_congruence (recursive : Pattern → List (Witness × Pattern)) (sites : Pattern)
     (bindings : Bindings) (source target : Pattern) :

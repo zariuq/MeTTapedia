@@ -124,7 +124,7 @@ def EventuallyExact (source result : Pattern) : Prop :=
 fuel.  Multiplicity is deliberately not asserted here; exact singleton output
 comes from the authored transformation agreement. -/
 private theorem mem_rewriteAt_mono_fuel
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {fuel largerFuel : Nat} {source target : Pattern}
     (member : target ∈ rewriteAt base lang fuel source)
     (enough : fuel ≤ largerFuel) :

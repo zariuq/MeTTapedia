@@ -23,7 +23,7 @@ open Structural (Event)
 open Engine (RelationEnv)
 open Mettapedia.GSLT.Core.InteractionComposition (EventPath)
 
-variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef}
+variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef.Source}
     {a : Call} {r s : Route}
 
 theorem factor (first : Sends v r E L F K a) :

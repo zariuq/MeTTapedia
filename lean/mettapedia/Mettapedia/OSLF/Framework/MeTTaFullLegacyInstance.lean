@@ -15,7 +15,7 @@ aliases, while preserving backward compatibility with `MeTTaFullInstance`.
 
 namespace Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
 
-abbrev mettaFullLegacy : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev mettaFullLegacy : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   Mettapedia.OSLF.Framework.MeTTaFullInstance.mettaFullLegacy
 abbrev mettaFullLegacyOSLF :=
   Mettapedia.OSLF.Framework.MeTTaFullInstance.mettaFullLegacyOSLF

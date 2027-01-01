@@ -346,7 +346,7 @@ theorem runRootSubject_matched {spelling : RootSpelling} {constructor : GrammarR
     List.filterMap_cons, List.filterMap_nil, List.mem_filterMap, List.mem_flatMap]
   exact ⟨inner, ⟨inner, member, by simp [mergeBindings]⟩, merged⟩
 
-variable {lang : LanguageDef} {admits : Pattern → Bool}
+variable {lang : LanguageDef.Source} {admits : Pattern → Bool}
 
 /-- **In a language that has the generated root steps, an atom headed by a
 constructor that takes root steps steps to every answer of the ambient space

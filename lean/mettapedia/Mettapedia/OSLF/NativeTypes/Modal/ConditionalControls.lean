@@ -32,7 +32,7 @@ open Mettapedia.OSLF.NativeTypes.Modal.Counterexamples (carrier beta done equati
 def guarded : RewriteRule :=
   {Mettapedia.OSLF.NativeTypes.Modal.Counterexamples.firstRule with premises := [.relationQuery "Enabled" []]}
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {Mettapedia.OSLF.NativeTypes.Modal.Counterexamples.language with rewrites := [guarded]}
 
 def signature : GeneralPremise.Signature := ⟨"Enabled", [], []⟩

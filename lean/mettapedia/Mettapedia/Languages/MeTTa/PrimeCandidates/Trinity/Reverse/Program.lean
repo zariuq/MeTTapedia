@@ -473,14 +473,7 @@ inductive StepsIn : Nat → RevExpr → RevExpr → Prop
 
 /-- A step does not change the number of elements. -/
 theorem length_step {e e' : RevExpr} (step : Step e e') : e.length = e'.length := by
-  induction step with
-  | consTail _ ih => simp only [length, ih]
-  | appendLeft _ ih => simp only [length, ih]
-  | appendRight _ ih => simp only [length, ih]
-  | revArg _ ih => simp only [length, ih]
-  | revOntoAcc _ ih => simp only [length, ih]
-  | revOntoList _ ih => simp only [length, ih]
-  | _ => simp only [length] <;> omega
+  induction step <;> simp only [length] <;> omega
 
 /-- A run does not change the number of elements. -/
 theorem length_reaches {e e' : RevExpr} (h : Relation.ReflTransGen Step e e') :
@@ -503,7 +496,9 @@ theorem cost_step {e e' : RevExpr} (step : Step e e') : e.cost = e'.cost + 1 := 
   | revArg step ih => simp only [cost, length_step step]; omega
   | revOntoAcc _ ih => simp only [cost]; omega
   | revOntoList step ih => simp only [cost, length_step step]; omega
-  | _ => simp only [cost, length, revCost] <;> omega
+  | revNil => rfl
+  | revOntoNil => rfl
+  | _ => simp only [cost, length]; omega
 
 /-- A value costs nothing. -/
 theorem cost_of_isValue {e : RevExpr} (h : e.IsValue) : e.cost = 0 := by

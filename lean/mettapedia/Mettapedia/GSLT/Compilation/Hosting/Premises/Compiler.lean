@@ -189,25 +189,25 @@ theorem placed_moded {c : Clause} (moded : Moded c) : Moded (placedClause c) := 
 
 /-- **The clauses hosted rule by rule**: each clause of the step relation unfolded into the move, and the move by an
 equation step unless the language is equation-free. -/
-def hostedClauses (language : LanguageDef) (program : List Clause) : List Clause :=
+def hostedClauses (language : LanguageDef.Source) (program : List Clause) : List Clause :=
   (program.filter fun c => c.relation == DemandRules.stepRelation).map placedClause ++
     if language.isEquationFree then [] else [equationMoveClause]
 
 /-- The program of the run rule by rule: the compiled clauses, then the hosted ones. -/
-def perRuleProgram (language : LanguageDef) (program : List Clause) : List Clause :=
+def perRuleProgram (language : LanguageDef.Source) (program : List Clause) : List Clause :=
   program ++ hostedClauses language program
 
 /-- The indices of the hosted clauses in the program of the run rule by rule. -/
-def hostedIndices (language : LanguageDef) (program : List Clause) : List ℕ :=
+def hostedIndices (language : LanguageDef.Source) (program : List Clause) : List ℕ :=
   List.range' program.length (hostedClauses language program).length
 
 /-- **The run rule by rule**: the hosted clauses at the current row, nothing seeded. -/
-def perRuleRules (language : LanguageDef) (program : List Clause) : List (RuleWithCondition ℕ Tm) :=
+def perRuleRules (language : LanguageDef.Source) (program : List Clause) : List (RuleWithCondition ℕ Tm) :=
   composedRules (perRuleProgram language program) [] (hostedIndices language program)
 
 section Hosted
 
-variable {language : LanguageDef} {program : List Clause}
+variable {language : LanguageDef.Source} {program : List Clause}
 
 theorem mem_hostedClauses {d : Clause} :
     d ∈ hostedClauses language program ↔
@@ -243,7 +243,7 @@ end Hosted
 
 section Compiled
 
-variable {language : LanguageDef} {supply : List String} {program : List Clause}
+variable {language : LanguageDef.Source} {supply : List String} {program : List Clause}
 
 /-- **An equation-free language has no equation step.** -/
 theorem no_equation_step (computed : EquationRules.clausesOf language supply = .ok program)
@@ -252,7 +252,7 @@ theorem no_equation_step (computed : EquationRules.clausesOf language supply = .
   intro derived
   obtain ⟨c, member, isEquation, -⟩ := derives_cases derived
   have equationsEmpty : language.equations = [] := by
-    unfold LanguageDef.isEquationFree at free
+    unfold LanguageDef.Source.isEquationFree at free
     cases hEmpty : language.equations with
     | nil => rfl
     | cons e es => simp [hEmpty] at free
@@ -360,7 +360,7 @@ end Compiler
 
 /-- **One firing per rule that asks nothing**: a clause of the step relation that asks no question moves the image of a
 term at a place to the image of its successor in one firing. -/
-theorem perRule_direct {language : LanguageDef} {program : List Clause} {c : Clause} (member : c ∈ program)
+theorem perRule_direct {language : LanguageDef.Source} {program : List Clause} {c : Clause} (member : c ∈ program)
     (isStep : c.relation = DemandRules.stepRelation) {conditions : List (Condition ℕ Tm)}
     (asks : conditionsOf c.body = some conditions) {θ : ℕ → Expr}
     (holds : ∀ k ∈ conditions, R k.name (k.arguments.map (inst θ)) (inst θ k.value)) (context sort : Expr) :
@@ -377,7 +377,7 @@ theorem perRule_direct {language : LanguageDef} {program : List Clause} {c : Cla
 
 /-- **Quiet where no rule applies**: in an equation-free language, the image of a term at a place that no clause of the
 step relation matches has no firing. -/
-theorem perRule_quiet {language : LanguageDef} {program : List Clause} (free : language.isEquationFree = true)
+theorem perRule_quiet {language : LanguageDef.Source} {program : List Clause} (free : language.isEquationFree = true)
     {context sort x : Expr}
     (unmatched : ∀ c ∈ program, c.relation = DemandRules.stepRelation → ∀ θ : ℕ → Expr, inst θ c.input ≠ x)
     (next : Multiset Expr) :

@@ -20,7 +20,7 @@ compositions.
   predicate), its native and modal theories, the context-decorated modality,
   and how translation, forgetting and restriction act on them.
 * `Programs.LanguageDefInstance`: the same facts for programs of a
-  `LanguageDef`, with controls (native types finer than modal theories, steps
+  `LanguageDef.Source`, with controls (native types finer than modal theories, steps
   not lifted through contexts, restriction gaining step-past formulas,
   language extension not reflecting steps).
 * `Programs.Completion`: completion as satisfaction; completion spaces,

@@ -178,7 +178,7 @@ open Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
   (EventCalcSort PatternEventQueryFamily)
 open Mettapedia.PLN.InferenceControl.PremiseSelection
   (PriorNBAssumptionChecklist Scorer selectorDefaults_halfGate dependencyCoverage)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.Framework.PLNWMHypercubeBasis (WMIntervalSemantics)
 open Mettapedia.OSLF.Framework.LangMorphism (LanguageMorphism LangReducesStar)
 open Mettapedia.OSLF.Framework.QuantaleCoherence (sourceWeight targetWeight)
@@ -377,7 +377,7 @@ theorem applyITVThreshold_then_queryEq_transport_walley
 abbrev EndToEndQuantaleSelectorRewriteQueryThresholdBundle
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     (W₁ W₂ : State) (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
@@ -403,7 +403,7 @@ proved uniformly over `i : WMIntervalSemantics` without case-splitting. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_of_interval
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -440,7 +440,7 @@ rewrite/query transport + quantale/selector coherence in one call. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bayesExact
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : BinaryContext)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -469,7 +469,7 @@ rewrite/query transport + quantale/selector coherence in one call. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bayesNormal
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : BinaryContext)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -498,7 +498,7 @@ rewrite/query transport + quantale/selector coherence in one call. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_walley
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : IDMPredictiveContext)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -527,7 +527,7 @@ Composes rewrite/query ITV transport and quantale coherence in one theorem. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_of_interval_dep
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -556,7 +556,7 @@ interval-indexed one-call transport from selector + rewrite/query + quantale coh
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -584,7 +584,7 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval_dep
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -613,7 +613,7 @@ selector transport + rewrite/query transport + quantale coherence. -/
 structure EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     (W₁ W₂ : State) (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
@@ -639,7 +639,7 @@ structure EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -669,7 +669,7 @@ def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval_dep
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -700,7 +700,7 @@ OSLF threshold-atom truth after WM rewrite + quantale/coherence transport. -/
 def thresholdAccepted
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     (W₂ : State) (queryOfAtom₂ : String → Pattern → Sigma Query)
@@ -714,7 +714,7 @@ def thresholdAccepted
 theorem thresholdAccepted_of_finalBundle
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     (W₁ W₂ : State) (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
@@ -733,7 +733,7 @@ WM rewrite + OSLF transport + threshold acceptance as one theorem. -/
 theorem wm_rewrite_oslf_threshold_acceptance_of_interval
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -786,7 +786,7 @@ theorem selector_rewrite_threshold_end_to_end_of_interval
     (D : Finset Fact)
     {State Srt : Type*} {Query : Srt → Type*}
     [EvidenceType State] [WorldModelSigma State Srt Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
@@ -1395,7 +1395,7 @@ theorem intensional_mixed_assoc_strength_threshold_atom_of_interval_of_solomonof
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_inheritance_of_interval
     {State : Type*} [EvidenceType State]
     [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
@@ -1427,7 +1427,7 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_inheritance_
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_of_interval
     {State : Type*} [EvidenceType State]
     [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
@@ -1459,7 +1459,7 @@ def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_bayesNormal
     {State : Type*} [EvidenceType State]
     [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : CtxOfInterval .bayesNormal)
     {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
@@ -1490,7 +1490,7 @@ def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_bayesExact
     {State : Type*} [EvidenceType State]
     [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : CtxOfInterval .bayesExact)
     {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
@@ -1521,7 +1521,7 @@ def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_walley
     {State : Type*} [EvidenceType State]
     [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : CtxOfInterval .walleyIDM)
     {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
@@ -1555,7 +1555,7 @@ Composes:
 2. truth transport from the linked semantic Solomonoff theorem family. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linked_of_interval
     {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     (enc : InheritanceQueryBuilder Pattern Query)
@@ -1636,7 +1636,7 @@ Consumes `SolomonoffAssocLinkedModelStrong`, so mixed-channel and positivity
 obligations are internalized in the model object. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_of_interval
     {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     (enc : InheritanceQueryBuilder Pattern Query)
@@ -1680,7 +1680,7 @@ noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBund
 /-- Bayes-normal selector wrapper for strong linked Chapter-12 final-bundle endpoint. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_bayesNormal
     {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : CtxOfInterval .bayesNormal)
     (enc : InheritanceQueryBuilder Pattern Query)
@@ -1722,7 +1722,7 @@ noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBund
 /-- Bayes-exact selector wrapper for strong linked Chapter-12 final-bundle endpoint. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_bayesExact
     {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : CtxOfInterval .bayesExact)
     (enc : InheritanceQueryBuilder Pattern Query)
@@ -1764,7 +1764,7 @@ noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBund
 /-- Walley-IDM selector wrapper for strong linked Chapter-12 final-bundle endpoint. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_walley
     {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
     (ctx : CtxOfInterval .walleyIDM)
     (enc : InheritanceQueryBuilder Pattern Query)
@@ -1809,7 +1809,7 @@ noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBund
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_event_of_interval
     {State : Type*} [EvidenceType State]
     [WorldModelSigma State EventCalcSort PatternEventQueryFamily]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State EventCalcSort PatternEventQueryFamily}
@@ -1841,7 +1841,7 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_event_of_int
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_event_of_interval
     {State : Type*} [EvidenceType State]
     [WorldModelSigma State EventCalcSort PatternEventQueryFamily]
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
     {r : WorldModelSigma.WMRewriteRuleSigma State EventCalcSort PatternEventQueryFamily}

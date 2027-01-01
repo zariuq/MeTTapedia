@@ -15,7 +15,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralPremise.SchemaTyping
 open Syntax Mettapedia.GSLT.LanguageDef.WellSorted
 
 mutual
-theorem checkSchemaType_grammar {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem checkSchemaType_grammar {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (domains : List TypeExpr) (free : FreeTypeContext) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) (occurrence : OccurrenceCheck := fun _ _ _ => true) :
     checkSchemaType domains first free bound pattern expected occurrence = checkSchemaType domains second free bound pattern expected occurrence := by
   cases pattern with
@@ -45,7 +45,7 @@ theorem checkSchemaType_grammar {first second : LanguageDef} (terms : first.term
 termination_by sizeOf pattern
 decreasing_by all_goals sizeOf_pattern_dec
 
-theorem checkSchemaArguments_grammar {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem checkSchemaArguments_grammar {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (domains : List TypeExpr) (free : FreeTypeContext) (bound : List TypeExpr)
     (arguments : List Pattern) (parameters : List TermParam)
     (occurrence : OccurrenceCheck := fun _ _ _ => true) :
@@ -62,7 +62,7 @@ theorem checkSchemaArguments_grammar {first second : LanguageDef} (terms : first
 termination_by sizeOf arguments
 decreasing_by all_goals sizeOf_pattern_dec
 
-theorem checkSchemaElements_grammar {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem checkSchemaElements_grammar {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (domains : List TypeExpr) (free : FreeTypeContext) (bound : List TypeExpr)
     (elements : List Pattern) (expected : TypeExpr) (occurrence : OccurrenceCheck := fun _ _ _ => true) :
     checkSchemaElements domains first free bound elements expected occurrence =
@@ -75,12 +75,12 @@ termination_by sizeOf elements
 decreasing_by all_goals sizeOf_pattern_dec
 end
 
-theorem declaredDomains_grammar {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem declaredDomains_grammar {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (types : first.typeNames = second.typeNames) (rule : RewriteRule) (bound : List TypeExpr) :
     declaredDomains first rule bound = declaredDomains second rule bound := by
   have names : first.types.map (fun category => TypeExpr.base category.name) =
       second.types.map (fun category => TypeExpr.base category.name) := by
-    simpa only [LanguageDef.typeNames, List.map_map, Function.comp_def] using congrArg (List.map TypeExpr.base) types
+    simpa only [LanguageDef.Source.typeNames, List.map_map, Function.comp_def] using congrArg (List.map TypeExpr.base) types
   simp only [declaredDomains, terms, names]
 
 #print axioms checkSchemaType_grammar

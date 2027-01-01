@@ -38,7 +38,7 @@ protected abbrev ILP :=
 protected abbrev ILRRule :=
   Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
 protected abbrev ILDL :=
-  Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+  Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 protected abbrev ILPremise :=
   Mettapedia.OSLF.MeTTaIL.Syntax.Premise
 protected abbrev ILBind :=

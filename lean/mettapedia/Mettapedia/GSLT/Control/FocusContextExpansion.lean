@@ -86,7 +86,7 @@ private theorem display_rows (ps : List TermParam) (prior order : List Nat)
 
 /-- Every distinct sequence of ordinary fields of the indicated constructor
 has a visual spelling. Reading its patterns recovers the original sequence. -/
-theorem expand_order (l : LanguageDef) (head : String) (ps : List TermParam) (order : List Nat)
+theorem expand_order (l : LanguageDef.Source) (head : String) (ps : List TermParam) (order : List Nat)
     (params : parameters l head = .ok ps) (once : order.Nodup) (typed : ∀ i ∈ order, Ordinary ps i) :
     focusOrder l head (expand ps.length order) = .ok ⟨head,order⟩ := by
   obtain ⟨g,found,rfl⟩ := (parameters_iff ..).mp params
@@ -95,7 +95,7 @@ theorem expand_order (l : LanguageDef) (head : String) (ps : List TermParam) (or
 
 /-- An authored named sequence supplies the sorting and uniqueness facts
 for its own visual expansion. Re-reading does not need a validation oracle. -/
-theorem expand_fields (l : LanguageDef) (head : String) (ps : List TermParam)
+theorem expand_fields (l : LanguageDef.Source) (head : String) (ps : List TermParam)
     (names : List String) (slots : List (Fin ps.length)) (params : parameters l head = .ok ps)
     (distinct : names.Nodup) (resolved : names.mapM (field head ps) = .ok slots) :
     focusOrder l head (expand ps.length (slots.map Fin.val)) = .ok ⟨head,slots.map Fin.val⟩ := by

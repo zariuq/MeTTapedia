@@ -25,7 +25,7 @@ theorem inferred_admitted (rule : RewriteRule) (unique : (rule.typeContext.map P
   apply List.any_eq_true.mpr
   exact ⟨(entry.1,[]),List.mem_map.mpr ⟨entry,member,rfl⟩,by simp⟩
 
-theorem inferred_sorts (language : LanguageDef) (rule : RewriteRule) :
+theorem inferred_sorts (language : LanguageDef.Source) (rule : RewriteRule) :
     dependencySortsDeclared language (inferredSpec rule) = true := by
   simp [dependencySortsDeclared,inferredSpec]
 
@@ -91,7 +91,7 @@ theorem vector_binderFree {code : Pattern} (shape : VectorFirstOrder code) : bin
   | constructor _ patterns _ ih => exact binder_free_arguments patterns ih
   | vector patterns _ ih => exact binder_free_arguments patterns ih
 
-theorem compile_root_inputs (language : LanguageDef) (rule : RewriteRule)
+theorem compile_root_inputs (language : LanguageDef.Source) (rule : RewriteRule)
     (omitted : rule.bindings = none) (root : rootInput 0 rule.left = true)
     (declared : rootDeclared rule = true) (unique : (rule.typeContext.map Prod.fst).Nodup) :
     compile? language rule = some ⟨inferredSpec rule,.inferredRootInputs⟩ := by

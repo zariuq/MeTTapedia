@@ -224,7 +224,7 @@ def rewrites {discipline : Discipline} (machine : Machine discipline) : List Rew
     machine.outputs.mapIdx (outputRule discipline)
 
 /-- The presentation of a finite-state transducer. -/
-def transducer {discipline : Discipline} (machine : Machine discipline) : LanguageDef :=
+def transducer {discipline : Discipline} (machine : Machine discipline) : LanguageDef.Source :=
   { name := "Transducer"
     types := ["State", "Input", "Output", "Stream", "Config"]
     terms := terms discipline
@@ -234,7 +234,7 @@ def transducer {discipline : Discipline} (machine : Machine discipline) : Langua
 /-! ## Validation -/
 
 /-- The signature of a discipline, with no rule. -/
-def signature (discipline : Discipline) : LanguageDef :=
+def signature (discipline : Discipline) : LanguageDef.Source :=
   { name := "Transducer"
     types := ["State", "Input", "Output", "Stream", "Config"]
     terms := terms discipline
@@ -249,17 +249,17 @@ def signatureReferences (discipline : Discipline) : List (String × Nat) :=
 
 theorem signatureReferences_declared (discipline : Discipline) :
     ∀ reference ∈ signatureReferences discipline,
-      LanguageDef.referenceDeclared (terms discipline) reference = true := by
+      LanguageDef.Source.referenceDeclared (terms discipline) reference = true := by
   cases discipline <;> decide
 
 /-- Discharge the side conditions of a rule with a reduction hypothesis between
 the metavariables `S` and `T`. -/
 local macro "validate_congruence_rule" definition:ident : tactic =>
   `(tactic|
-    (apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    (apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
        (target := "T")
      · rfl
-     · simp [$definition:ident, transducer, LanguageDef.typeNames, TypeExpr.baseNames,
+     · simp [$definition:ident, transducer, LanguageDef.Source.typeNames, TypeExpr.baseNames,
          TypeDecl.plain]
      · intro reference membership
        apply signatureReferences_declared
@@ -275,33 +275,33 @@ local macro "validate_congruence_rule" definition:ident : tactic =>
        tauto
      · intro context
        simp [$definition:ident, transducer, terms, feed, emit, delta,
-         LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-         Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-         LanguageDef.patternBinderNames, LanguageDef.premiseLocallyScoped,
-         LanguageDef.premiseFvarNames, LanguageDef.premisePatterns,
-         LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames]))
+         LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+         Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+         LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseLocallyScoped,
+         LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premisePatterns,
+         LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames]))
 
 theorem emitValueRule_validates {discipline : Discipline} (machine : Machine discipline) :
-    LanguageDef.validateRewrite (transducer machine) emitValueRule = [] := by
+    LanguageDef.Source.validateRewrite (transducer machine) emitValueRule = [] := by
   validate_congruence_rule emitValueRule
 
 theorem emitRestRule_validates {discipline : Discipline} (machine : Machine discipline) :
-    LanguageDef.validateRewrite (transducer machine) emitRestRule = [] := by
+    LanguageDef.Source.validateRewrite (transducer machine) emitRestRule = [] := by
   validate_congruence_rule emitRestRule
 
 theorem feedControlRule_validates {discipline : Discipline} (machine : Machine discipline) :
-    LanguageDef.validateRewrite (transducer machine) feedControlRule = [] := by
+    LanguageDef.Source.validateRewrite (transducer machine) feedControlRule = [] := by
   validate_congruence_rule feedControlRule
 
 theorem deltaControlRule_validates {discipline : Discipline} (machine : Machine discipline) :
-    LanguageDef.validateRewrite (transducer machine) deltaControlRule = [] := by
+    LanguageDef.Source.validateRewrite (transducer machine) deltaControlRule = [] := by
   validate_congruence_rule deltaControlRule
 
 theorem feedRule_validates {discipline : Discipline} (machine : Machine discipline) :
-    LanguageDef.validateRewrite (transducer machine) (feedRule discipline) = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    LanguageDef.Source.validateRewrite (transducer machine) (feedRule discipline) = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
   · rfl
-  · simp [feedRule, transducer, LanguageDef.typeNames, TypeExpr.baseNames, TypeDecl.plain]
+  · simp [feedRule, transducer, LanguageDef.Source.typeNames, TypeExpr.baseNames, TypeDecl.plain]
   · intro reference membership
     apply signatureReferences_declared
     simp [feedRule, feed, next, Pattern.constructorRefs, Pattern.constructorRefsList]
@@ -319,17 +319,17 @@ theorem feedRule_validates {discipline : Discipline} (machine : Machine discipli
   · intro context
     cases discipline <;>
       simp [feedRule, transducer, terms, feed, next, emit, delta, outputCall,
-        LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-        Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-        LanguageDef.patternBinderNames]
+        LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+        Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+        LanguageDef.Source.patternBinderNames]
 
 theorem outControlRule_validates {discipline : Discipline} (machine : Machine discipline) :
-    LanguageDef.validateRewrite (transducer machine) (outControlRule discipline) = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite (transducer machine) (outControlRule discipline) = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T")
   · rfl
   · cases discipline <;>
-      simp [outControlRule, transducer, LanguageDef.typeNames, TypeExpr.baseNames,
+      simp [outControlRule, transducer, LanguageDef.Source.typeNames, TypeExpr.baseNames,
         TypeDecl.plain]
   · intro reference membership
     apply signatureReferences_declared
@@ -349,17 +349,17 @@ theorem outControlRule_validates {discipline : Discipline} (machine : Machine di
       tauto
   · intro context
     cases discipline <;>
-      simp [outControlRule, transducer, terms, outputCall, LanguageDef.validateRulePatterns,
+      simp [outControlRule, transducer, terms, outputCall, LanguageDef.Source.validateRulePatterns,
         Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-        LanguageDef.patternFvarNames, Pattern.freeFvarNames, LanguageDef.patternBinderNames,
-        LanguageDef.premiseLocallyScoped, LanguageDef.premiseFvarNames,
-        LanguageDef.premisePatterns, LanguageDef.premiseForAllParams,
-        LanguageDef.premiseProducedFvarNames]
+        LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames,
+        LanguageDef.Source.premiseLocallyScoped, LanguageDef.Source.premiseFvarNames,
+        LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseForAllParams,
+        LanguageDef.Source.premiseProducedFvarNames]
 
 /-- The rules shared by every transducer of a discipline validate. -/
 theorem fixedRules_validate {discipline : Discipline} (machine : Machine discipline) :
     ∀ rewrite ∈ fixedRules discipline,
-      LanguageDef.validateRewrite (transducer machine) rewrite = [] := by
+      LanguageDef.Source.validateRewrite (transducer machine) rewrite = [] := by
   intro rewrite membership
   simp only [fixedRules, List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl
@@ -372,8 +372,8 @@ theorem fixedRules_validate {discipline : Discipline} (machine : Machine discipl
 
 theorem transitionRule_validates {discipline : Discipline} (machine : Machine discipline)
     (index : Nat) (entry : Transition) :
-    LanguageDef.validateRewrite (transducer machine) (transitionRule index entry) = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    LanguageDef.Source.validateRewrite (transducer machine) (transitionRule index entry) = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
   · rfl
   · intro entry membership
     cases membership
@@ -389,14 +389,14 @@ theorem transitionRule_validates {discipline : Discipline} (machine : Machine di
     simp only [signatureReferences, List.mem_cons, List.not_mem_nil, or_false]
     tauto
   · intro context
-    simp [transitionRule, delta, stateTerm, inputTerm, LanguageDef.validateRulePatterns,
+    simp [transitionRule, delta, stateTerm, inputTerm, LanguageDef.Source.validateRulePatterns,
       Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-      LanguageDef.patternFvarNames, Pattern.freeFvarNames, LanguageDef.patternBinderNames]
+      LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames]
 
 theorem outputRule_validates {discipline : Discipline} (machine : Machine discipline)
     (index : Nat) (entry : OutputKey discipline × Nat) :
-    LanguageDef.validateRewrite (transducer machine) (outputRule discipline index entry) = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    LanguageDef.Source.validateRewrite (transducer machine) (outputRule discipline index entry) = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
   · rfl
   · intro entry membership
     cases membership
@@ -426,19 +426,19 @@ theorem outputRule_validates {discipline : Discipline} (machine : Machine discip
     · obtain ⟨state, output⟩ := entry
       change Nat at state
       simp [outputRule, outputEntryCall, outputTerm, stateTerm,
-        LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-        Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-        LanguageDef.patternBinderNames]
+        LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+        Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+        LanguageDef.Source.patternBinderNames]
     · obtain ⟨⟨state, input⟩, output⟩ := entry
       simp [outputRule, outputEntryCall, outputTerm, stateTerm, inputTerm,
-        LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-        Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-        LanguageDef.patternBinderNames]
+        LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+        Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+        LanguageDef.Source.patternBinderNames]
 
 /-- Every rewrite of a transducer validates against its presentation. -/
 theorem rewrites_validate {discipline : Discipline} (machine : Machine discipline) :
     ∀ rewrite ∈ (transducer machine).rewrites,
-      LanguageDef.validateRewrite (transducer machine) rewrite = [] := by
+      LanguageDef.Source.validateRewrite (transducer machine) rewrite = [] := by
   intro rewrite membership
   rcases List.mem_append.mp membership with rest | output
   · rcases List.mem_append.mp rest with fixed | transition
@@ -501,7 +501,7 @@ theorem rewrites_names_nodup {discipline : Discipline} (machine : Machine discip
 /-- The presentation of every transducer passes the declaration gate. -/
 theorem transducer_validate_eq_nil {discipline : Discipline} (machine : Machine discipline) :
     (transducer machine).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · show (["State", "Input", "Output", "Stream", "Config"] : List String).Nodup
     decide

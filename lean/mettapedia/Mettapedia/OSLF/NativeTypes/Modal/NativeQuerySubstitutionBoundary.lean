@@ -35,7 +35,7 @@ def rule : RewriteRule := {
   «name» := "PositiveQueryLoop", typeContext := [("X", term)],
   premises := [.relationQuery "known" [.fvar "X"]], left := .fvar "X", right := .fvar "X",
   bindings := some binding }
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   «name» := "PositiveQuerySubstitutionBoundary", types := [{«name» := "Term"}],
   terms := [], equations := [], rewrites := [rule] }
 def free : FreeTypeContext := fun name => if name = "a" then some term else none

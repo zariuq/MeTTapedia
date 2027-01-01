@@ -231,13 +231,13 @@ end NativeStructure
 /-! ## Languages without premises in every relation environment -/
 
 /-- **A language without premises**: neither its rules nor its equations have any. -/
-structure PremiseFree (language : LanguageDef) : Prop where
+structure PremiseFree (language : LanguageDef.Source) : Prop where
   rules : ∀ rule ∈ language.rewrites, rule.premises = []
   equations : ∀ equation ∈ language.equations, equation.premises = []
 
 section Environments
 
-variable {relEnv relEnv' : RelationEnv} {language : LanguageDef}
+variable {relEnv relEnv' : RelationEnv} {language : LanguageDef.Source}
 
 theorem premisesValid_transfer {mode : Inputs} {sites : Frame} {initial final : Bindings} {premises : List Premise}
     {witnesses : List Witness} {policy : InternalBoundaryPolicy} (none : premises = [])

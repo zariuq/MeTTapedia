@@ -50,7 +50,7 @@ def elementsOf : Option Pattern → Option (List Pattern)
 
 section Traces
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-- **The local trace of a premise**: what the public checker computes at a premise when the evidence for every
 step it asks about is taken as recorded, with the claims it makes. -/
@@ -120,7 +120,7 @@ end Traces
 
 section Decomposition
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 theorem holds_nil : Holds relEnv language [] := fun _ member => absurd member List.not_mem_nil
 
@@ -425,7 +425,7 @@ end Decomposition
 
 section Smaller
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 theorem collect_member {traces : List (Option (Bindings × List Claim))} {claims : List Claim}
     (collected : collect traces = some claims) {claim : Claim} (member : claim ∈ claims) :
@@ -588,7 +588,7 @@ end Smaller
 
 section Fuel
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-- The calls of one round: the request and the evidence of every claim of the local trace. -/
 def claimCalls (input : Pattern × Witness) : List (Pattern × Witness) :=

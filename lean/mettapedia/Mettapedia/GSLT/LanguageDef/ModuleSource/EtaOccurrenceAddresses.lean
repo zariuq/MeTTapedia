@@ -52,7 +52,7 @@ private theorem rest_aligned (site : RulePatternSite) (a b : List Nat) {d e : Na
   | none => exact .nil
   | some x => exact .cons ⟨rfl,le⟩ .nil
 
-variable (l : LanguageDef) (expanded : List (String × Nat)) (site : RulePatternSite)
+variable (l : LanguageDef.Source) (expanded : List (String × Nat)) (site : RulePatternSite)
 
 mutual
   /-- The complete ordered occurrence traversal is preserved, including

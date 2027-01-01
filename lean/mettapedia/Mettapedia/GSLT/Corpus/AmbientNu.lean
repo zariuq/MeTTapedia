@@ -60,7 +60,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `AmbientNu.module`, read from its module source. -/
-def ambientNu : LanguageDef := module_language_view% MobileAmbientsNu.language.toOption
+def ambientNu : LanguageDef.Source := module_language_view% MobileAmbientsNu.language.toOption
 
 theorem ambientNu_loaded : MobileAmbientsNu.language.toOption = some ambientNu := by decide +kernel
 
@@ -71,7 +71,7 @@ def ambientNuSignatures : List LogicRelationDecl :=
 theorem ambientNu_signatures : MobileAmbientsNu.relations.toOption = some ambientNuSignatures := by decide +kernel
 
 /-- The canonical presentation of `ambientNu`, its binders' display names erased. -/
-def ambientNuCanonical : LanguageDef := module_language_view% (some ambientNu.eraseBinderMetadata)
+def ambientNuCanonical : LanguageDef.Source := module_language_view% (some ambientNu.eraseBinderMetadata)
 
 theorem ambientNu_canonical : ambientNu.eraseBinderMetadata = ambientNuCanonical := by decide_cbv
 

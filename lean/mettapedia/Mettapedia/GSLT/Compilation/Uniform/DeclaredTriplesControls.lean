@@ -66,8 +66,8 @@ theorem exchange_instantiates :
   decide +kernel
 
 /-- π's grammar with the core exchange as its one equation. -/
-def exchangeLanguage : LanguageDef :=
-  { LanguageDef.empty "pi-exchange" with
+def exchangeLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "pi-exchange" with
     «types» := piCore.types
     «terms» := piCore.terms
     «equations» := [piCoreExchange] }

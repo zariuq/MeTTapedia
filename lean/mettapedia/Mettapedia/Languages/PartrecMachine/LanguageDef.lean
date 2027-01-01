@@ -12,7 +12,7 @@ public import Mathlib.Computability.TuringMachine.Config
 Mathlib's `Turing.ToPartrec` machine evaluates codes for partial recursive
 functions on lists of naturals by a continuation-passing small-step semantics:
 `stepNormal` descends into a code, building a continuation, and `stepRet` hands a
-value to a continuation.  This module authors that machine as a `LanguageDef`,
+value to a continuation.  This module authors that machine as a `LanguageDef.Source`,
 so that computation over it is reduction in an authored language rather than
 evaluation of a Lean function.
 
@@ -214,8 +214,8 @@ def rewrites : List RewriteRule := [
 ]
 
 /-- Mathlib's partial-recursive machine, authored. -/
-def partrecMachine : LanguageDef :=
-  LanguageDef.ofCore "PartrecMachine" ["Nat", "Nats", "Code", "Cont", "Cfg"] terms [] rewrites
+def partrecMachine : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "PartrecMachine" ["Nat", "Nats", "Code", "Cont", "Cfg"] terms [] rewrites
 
 theorem partrecMachine_rewrites : partrecMachine.rewrites = rewrites := rfl
 
@@ -229,7 +229,7 @@ theorem partrecMachine_validate_eq_nil : partrecMachine.validate = [] := by
 /-- No rule needs an external relation mode. -/
 theorem partrecMachine_executionFlowErrors_eq_nil :
     partrecMachine.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     simp only [partrecMachine_rewrites, rewrites, List.mem_cons, List.mem_nil_iff, or_false] at membership
@@ -282,7 +282,7 @@ theorem succ_on_empty_steps : Step base partrecMachine succOnEmptySource succOnE
   exists_mem_rewriteAt_iff_step.mp ⟨1, by decide +kernel⟩
 
 /-- The machine with the empty-list case for `succ` removed. -/
-def withoutSuccOnEmpty : LanguageDef :=
+def withoutSuccOnEmpty : LanguageDef.Source :=
   partrecMachine.restrictRewrites fun rule => rule.name != "SuccOnEmpty"
 
 set_option maxRecDepth 100000 in

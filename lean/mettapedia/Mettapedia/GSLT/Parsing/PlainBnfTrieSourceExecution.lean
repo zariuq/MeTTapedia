@@ -90,7 +90,7 @@ def trieRule? (source : Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT.Rewrite)
 def ruleAt? (index : Nat) : Option RewriteRule :=
   PlainBnfCollectorSourceAdmission.indexSource.rewrites[index]? >>= trieRule?
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredSparseTrie", types := [], terms := [], equations := [],
     rewrites := (List.range 14).flatMap fun index => (ruleAt? index).toList }
 

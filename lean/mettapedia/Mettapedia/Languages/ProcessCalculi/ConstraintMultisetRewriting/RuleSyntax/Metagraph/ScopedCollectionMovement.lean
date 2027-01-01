@@ -34,7 +34,7 @@ open CollectionMovement ContextualMemberTransfer
 def transferAt (tr : Transport) (source target : SiteData) : Pattern → Option Pattern :=
   carry tr source.focusBound.length target.focusBound.length
 
-def contextualMoves (lang : LanguageDef) (free : FreeTypeContext) (tr : Transport)
+def contextualMoves (lang : LanguageDef.Source) (free : FreeTypeContext) (tr : Transport)
     (grant : Pattern → Pattern → Pattern → Pattern → Bool) (source target : SiteData)
     (selector : Selector) (placement : CollectionMovement.Placement) : List Move :=
   if TypedRestFiring.arguments lang free source.focusBound tr.dependencies tr.capture &&
@@ -42,14 +42,14 @@ def contextualMoves (lang : LanguageDef) (free : FreeTypeContext) (tr : Transpor
     moves (transferAt tr source target) grant source.focus target.focus selector placement
   else []
 
-def proposals (lang : LanguageDef) (free : FreeTypeContext) (tr : Transport)
+def proposals (lang : LanguageDef.Source) (free : FreeTypeContext) (tr : Transport)
     (grant : Pattern → Pattern → Pattern → Pattern → Bool) (source target : SiteData)
     (selector : Selector) (placement : CollectionMovement.Placement) : List Move :=
   (contextualMoves lang free tr grant source target selector placement).filter fun m =>
     TypedMemberPublication.allowed lang free source m.remaining &&
     TypedMemberPublication.allowed lang free target m.destination
 
-theorem proposals_exact (lang : LanguageDef) (free : FreeTypeContext) (tr : Transport)
+theorem proposals_exact (lang : LanguageDef.Source) (free : FreeTypeContext) (tr : Transport)
     (grant : Pattern → Pattern → Pattern → Pattern → Bool) (source target : SiteData)
     (selector : Selector) (placement : CollectionMovement.Placement) (m : Move) :
     m ∈ proposals lang free tr grant source target selector placement ↔
@@ -62,7 +62,7 @@ theorem proposals_exact (lang : LanguageDef) (free : FreeTypeContext) (tr : Tran
     by_cases b : TypedRestFiring.arguments lang free target.focusBound tr.dependencies tr.actual = true <;>
     simp [proposals,contextualMoves,a,b,List.mem_filter,Bool.and_eq_true]
 
-theorem refuses_unavailable_binding (lang : LanguageDef) (free : FreeTypeContext) (tr : Transport)
+theorem refuses_unavailable_binding (lang : LanguageDef.Source) (free : FreeTypeContext) (tr : Transport)
     (grant : Pattern → Pattern → Pattern → Pattern → Bool) (source target : SiteData)
     (selector : Selector) (placement : CollectionMovement.Placement)
     (unavailable : ∀ picked ∈ take source.focus selector, transferAt tr source target picked.value = none) :
@@ -74,12 +74,12 @@ theorem refuses_unavailable_binding (lang : LanguageDef) (free : FreeTypeContext
   rw [unavailable _ picked] at imported
   contradiction
 
-variable {O : Type} [DecidableEq O] {lang : LanguageDef} {free : FreeTypeContext}
+variable {O : Type} [DecidableEq O] {lang : LanguageDef.Source} {free : FreeTypeContext}
   {perm : OperationalPermissions} {s : Store O}
 
 /-- A physical address backed by a licensed occurrence of the actual
 entry atom; the scope is not reconstructed from a stored integer. -/
-structure Port (lang : LanguageDef) (free : FreeTypeContext) (perm : OperationalPermissions) (s : Store O) where
+structure Port (lang : LanguageDef.Source) (free : FreeTypeContext) (perm : OperationalPermissions) (s : Store O) where
   root : O
   host : TypedRestFiring.Host
   point : SiteData

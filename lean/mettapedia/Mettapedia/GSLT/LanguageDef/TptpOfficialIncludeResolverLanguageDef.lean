@@ -49,7 +49,7 @@ public section
 /-!
 # Recursive official TPTP include resolver
 
-This `LanguageDef` composes the independently qualified include machines into
+This `LanguageDef.Source` composes the independently qualified include machines into
 one depth-first resolver.  It consumes a finite source environment rather than
 performing file-system effects.  Its rules make active-path cycle rejection,
 source-depth fuel, textual input order, post-expansion selection, and complete
@@ -910,7 +910,7 @@ def addedTypes : List TypeDecl := supportTypes
 def addedTerms : List GrammarRule := supportTerms
 def rewrites : List RewriteRule := Base.rewrites ++ controllerRules
 
-private def signatureBaseLanguage : LanguageDef := {
+private def signatureBaseLanguage : LanguageDef.Source := {
   name := Base.language.name
   types := Base.language.types
   terms := Base.language.terms
@@ -928,10 +928,10 @@ private def signatureExtension : CalculusLanguageExtension :=
 private def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
-def signatureLanguage : LanguageDef :=
-  signatureCalculusLanguage.toLanguageDef
+def signatureLanguage : LanguageDef.Source :=
+  signatureCalculusLanguage.toSource
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpOfficialIncludeResolverV1"
   types := signatureLanguage.types
   terms := signatureLanguage.terms
@@ -943,7 +943,7 @@ def language : LanguageDef := {
     language.typeNames = Base.language.typeNames ++ addedTypes.map (·.name) := by
   simp [language, signatureLanguage, signatureCalculusLanguage,
     signatureExtension, signatureBase, signatureBaseLanguage,
-    ConstructorSignatureExtension.ofLists, LanguageDef.typeNames]
+    ConstructorSignatureExtension.ofLists, LanguageDef.Source.typeNames]
 
 @[simp] theorem constructorSignatures_exact :
     RewriteValidationCertificate.constructorSignatures language =
@@ -960,10 +960,10 @@ private theorem added_type_names_nodup :
   decide +kernel
 
 private theorem added_type_names_disjoint :
-    List.Disjoint signatureBase.toLanguageDef.typeNames
+    List.Disjoint signatureBase.toSource.typeNames
       (addedTypes.map (·.name)) := by
   have baseSeparate :
-      signatureBase.toLanguageDef.typeNames.all
+      signatureBase.toSource.typeNames.all
         (fun name => !(name.startsWith "TptpIncludeResolver:")) = true := by
     decide +kernel
   have addedNamespaced :
@@ -981,10 +981,10 @@ private theorem added_term_labels_nodup :
   decide +kernel
 
 private theorem added_term_labels_disjoint :
-    List.Disjoint (signatureBase.toLanguageDef.terms.map (·.label))
+    List.Disjoint (signatureBase.toSource.terms.map (·.label))
       (addedTerms.map (·.label)) := by
   have baseSeparate :
-      (signatureBase.toLanguageDef.terms.map (·.label)).all
+      (signatureBase.toSource.terms.map (·.label)).all
         (fun label => !(label.startsWith "tptp-include-resolver:")) = true := by
     decide +kernel
   have addedNamespaced :
@@ -1021,20 +1021,20 @@ private theorem added_terms_valid (term : GrammarRule)
 
 private theorem signatureBaseLanguage_validate :
     signatureBaseLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · change Base.language.typeNames.Nodup
-    exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+    exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       Base.language
       TptpOfficialIncludeResolverSupportLanguageDef.language_validate
   · change (Base.language.terms.map (·.label)).Nodup
-    exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       Base.language
       TptpOfficialIncludeResolverSupportLanguageDef.language_validate
   · simp [signatureBaseLanguage]
   · simp [signatureBaseLanguage]
   · intro term membership
     change Base.language.validateTerm term = []
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       Base.language
       TptpOfficialIncludeResolverSupportLanguageDef.language_validate
       term membership
@@ -1059,7 +1059,7 @@ theorem signatureLanguage_validate : signatureLanguage.validate = [] := by
 private theorem language_constructor_labels_nodup :
     (language.terms.map (·.label)).Nodup := by
   simpa [language] using
-    LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
 
 def constructorLabelReserved (label : String) : Bool :=
@@ -1313,14 +1313,14 @@ local macro "certify_controller_rows" : tactic =>
       convertSelection, appendString, appendEdge, appendFormulas,
       appendEdges, file, inputsNil, inputsCons, errorCycle, errorDepth,
       errorSpace, mkRule, congruence, successorQuery, zeroQuery, typed,
-      a, v, LanguageDef.premisePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+      a, v, LanguageDef.Source.premisePatterns,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
       RewriteValidationCertificate.allPatternsScopedCheck,
       RewriteValidationCertificate.rightBoundCheck])
@@ -1578,15 +1578,15 @@ private theorem rewrite_names_nodup :
   decide +kernel
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
   · simp [language]
   · exact rewrite_names_nodup
   · intro term membership
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate term membership
   · intro equation membership
     simp [language] at membership

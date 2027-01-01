@@ -52,15 +52,15 @@ def stepRule : RuleSchema :=
       judgmentPath (.fvar "theory") (.fvar "source") (.fvar "target") }
 
 def corpusDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "generic-inference-corpus"
+  { toSource := LanguageDef.Source.empty "generic-inference-corpus"
     judgments :=
       [judgmentDecl "Fact" 2, judgmentDecl "Edge" 3, judgmentDecl "Path" 3]
     rules := [factRule, edgeRule, stepRule] }
 
 theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem corpusDefinition_valid : corpusDefinition.isValid = true := by
   simp [corpusDefinition, CalculusLanguageDef.isValid,
@@ -448,7 +448,7 @@ def pairConstructor : GrammarRule :=
       , .simple "right" (.base "Datum") ]
     syntaxPattern := [] }
 
-def signatureFixtureLanguage : LanguageDef :=
+def signatureFixtureLanguage : LanguageDef.Source :=
   { name := "inference-signature-fixture"
     types := [TypeDecl.plain "Datum"]
     terms := [pairConstructor]
@@ -466,7 +466,7 @@ def nestedConstructorRule : RuleSchema :=
       judgmentHolds (.apply "Pair" [.fvar "left", .fvar "right"]) }
 
 def nestedConstructorDefinition : CalculusLanguageDef :=
-  { toLanguageDef := signatureFixtureLanguage
+  { toSource := signatureFixtureLanguage
     judgments := [judgmentDecl "Holds" 1]
     rules := [nestedConstructorRule] }
 
@@ -527,7 +527,7 @@ def binderJudgmentRule : RuleSchema :=
     conclusion := .apply "Scoped" [.lambda none (.fvar "body")] }
 
 def binderJudgmentDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "binder-judgment-fixture"
+  { toSource := LanguageDef.Source.empty "binder-judgment-fixture"
     judgments := [judgmentDecl "Scoped" 1]
     rules := [binderJudgmentRule] }
 
@@ -553,7 +553,7 @@ theorem binderJudgment_definition_accepts :
   decide
 
 def constructorCollisionDefinition : CalculusLanguageDef :=
-  { toLanguageDef := signatureFixtureLanguage
+  { toSource := signatureFixtureLanguage
     judgments := [judgmentDecl "Pair" 2] }
 
 theorem constructorJudgmentCollision_reject :
@@ -563,7 +563,7 @@ theorem constructorJudgmentCollision_reject :
     judgmentDecl, signatureFixtureLanguage, pairConstructor]
 
 def duplicateIdDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "duplicate-id"
+  { toSource := LanguageDef.Source.empty "duplicate-id"
     judgments :=
       [judgmentDecl "Fact" 2, judgmentDecl "Edge" 3, judgmentDecl "Path" 3]
     rules := [factRule, factRule] }

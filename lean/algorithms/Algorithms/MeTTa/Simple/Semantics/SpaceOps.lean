@@ -844,7 +844,7 @@ def removeAllAtoms (I : Interface σ) (P : Policy) (s : σ) (space : Pattern)
               []
             else
               (I.bundle s).relationEnv.tuples qRel args }
-      let lang' : LanguageDef :=
+      let lang' : RuntimeGrammar :=
         if P.clearRewritesOnSelfRemoveAll && rel == P.selfRelationName then
           { (I.bundle s).language with rewrites := [] }
         else

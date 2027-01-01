@@ -82,27 +82,27 @@ def focus (n : Layout) (g : GrammarRule) (j : Nat) : List (Port g) → View n g
   | [] => whole (n.reduce g.category) g n.forbidden
   | p :: _ => child n g j p n.eval
 
-def resumes (n : Layout) (l : LanguageDef) (g : GrammarRule) (j : Nat) : List (Port g) → Bool
+def resumes (n : Layout) (l : LanguageDef.Source) (g : GrammarRule) (j : Nat) : List (Port g) → Bool
   | [] => true
   | p :: rest =>
     transfer l
       (child n g j p n.ret) (focus n g (j+1) rest) && resumes n l g (j+1) rest
 
-def entry (n : Layout) (l : LanguageDef) (g : GrammarRule) (ports : List (Port g)) :=
+def entry (n : Layout) (l : LanguageDef.Source) (g : GrammarRule) (ports : List (Port g)) :=
   transfer l (whole (n.eval g.category) g n.forbidden) (focus n g 0 ports)
 
-def exitRow (n : Layout) (l : LanguageDef) (g : GrammarRule) :=
+def exitRow (n : Layout) (l : LanguageDef.Source) (g : GrammarRule) :=
   transfer l (whole (n.reduce g.category) g n.forbidden)
     (whole (n.ret g.category) g n.forbidden)
 
-def wholeMove (n : Layout) (l : LanguageDef) (g : GrammarRule) (src dst : String) :=
+def wholeMove (n : Layout) (l : LanguageDef.Source) (g : GrammarRule) (src dst : String) :=
   transfer l (whole src g n.forbidden) (whole dst g n.forbidden) ||
       (BindingExecution.unaryBinder g.params && binderMoves l src dst g.label)
 
-def shallow (n : Layout) (l : LanguageDef) (g : GrammarRule) :=
+def shallow (n : Layout) (l : LanguageDef.Source) (g : GrammarRule) :=
   wholeMove n l g (n.eval g.category) (n.ret g.category)
 
-def checkRow (n : Layout) (l : LanguageDef) (code : EvaluationStructuralValues.Code) (g : GrammarRule) :=
+def checkRow (n : Layout) (l : LanguageDef.Source) (code : EvaluationStructuralValues.Code) (g : GrammarRule) :=
   match code.fields g.label with
   | none => true
   | some [] => shallow n l g
@@ -110,31 +110,31 @@ def checkRow (n : Layout) (l : LanguageDef) (code : EvaluationStructuralValues.C
     ((code.demand.order g.label).mapM (readPort g)).any fun ports =>
       entry n l g ports && resumes n l g 0 ports && exitRow n l g
 
-def check (p : Program) (n : Layout) (l : LanguageDef) (root : String) :=
+def check (p : Program) (n : Layout) (l : LanguageDef.Source) (root : String) :=
   p.language.terms.all (checkRow n l p.code) && publishes n l root && RootExecution.finishedChecked n l root
 
-private theorem rendered_reading {mode : Inputs} {n : Layout} {g : GrammarRule} {s t : View n g} {l : LanguageDef}
+private theorem rendered_reading {mode : Inputs} {n : Layout} {g : GrammarRule} {s t : View n g} {l : LanguageDef.Source}
     (h : transfer l s t = true) (env : Engine.RelationEnv) (as : Fin g.params.length → Pattern) (k : Pattern) :
     Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b) (s.render as k) 1 (t.render as k) :=
   Forced.one (transfer_reading_iff (mode := mode) h env as k)
 
 /-- All alternatives in the read target, including overlaps from differently
 named rules, are considered at the completed data configuration. -/
-theorem exit_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : exitRow n l g = true)
+theorem exit_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule} (ok : exitRow n l g = true)
     (env : Engine.RelationEnv) (as : Fin g.params.length → Pattern) (k : Pattern) :
     Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b)
       (.apply (n.reduce g.category) [.apply g.label (List.ofFn as),k]) 1
       (.apply (n.ret g.category) [.apply g.label (List.ofFn as),k]) :=
   rendered_reading ok env as k
 
-theorem exit_only {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : exitRow n l g = true)
+theorem exit_only {n : Layout} {l : LanguageDef.Source} {g : GrammarRule} (ok : exitRow n l g = true)
     (env : Engine.RelationEnv) (as : Fin g.params.length → Pattern) (k : Pattern) :
     Forced (Step env l) (.apply (n.reduce g.category) [.apply g.label (List.ofFn as),k]) 1
       (.apply (n.ret g.category) [.apply g.label (List.ofFn as),k]) :=
   exit_only_reading (mode := .schematic) ok env as k
 
-theorem whole_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : String}
-    (ok : wholeMove n l g src dst = true) (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext}
+theorem whole_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule} {src dst : String}
+    (ok : wholeMove n l g src dst = true) (env : Engine.RelationEnv) {guest : LanguageDef.Source} {free : FreeTypeContext}
     {bound args} (typed : ArgumentsHaveTypes guest free bound args g.params)
     (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
     Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b) (.apply src [.apply g.label args,k]) 1
@@ -155,24 +155,24 @@ theorem whole_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : G
       obtain rfl := (lambda_canonical_iff.mp canonical).1
       exact Forced.one (binder_reading_iff (mode := mode) reads env body k)
 
-theorem whole_only {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : String} (ok : wholeMove n l g src dst = true)
-    (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
+theorem whole_only {n : Layout} {l : LanguageDef.Source} {g : GrammarRule} {src dst : String} (ok : wholeMove n l g src dst = true)
+    (env : Engine.RelationEnv) {guest : LanguageDef.Source} {free : FreeTypeContext} {bound args}
     (typed : ArgumentsHaveTypes guest free bound args g.params)
     (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
     Forced (Step env l) (.apply src [.apply g.label args,k]) 1
       (.apply dst [.apply g.label args,k]) :=
   whole_only_reading (mode := .schematic) ok env typed canonical k
 
-theorem shallow_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : GrammarRule}
-    (ok : shallow n l g = true) (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
+theorem shallow_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule}
+    (ok : shallow n l g = true) (env : Engine.RelationEnv) {guest : LanguageDef.Source} {free : FreeTypeContext} {bound args}
     (typed : ArgumentsHaveTypes guest free bound args g.params)
     (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
     Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b) (.apply (n.eval g.category) [.apply g.label args,k]) 1
       (.apply (n.ret g.category) [.apply g.label args,k]) :=
   whole_only_reading (mode := mode) ok env typed canonical k
 
-theorem shallow_only {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : shallow n l g = true)
-    (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
+theorem shallow_only {n : Layout} {l : LanguageDef.Source} {g : GrammarRule} (ok : shallow n l g = true)
+    (env : Engine.RelationEnv) {guest : LanguageDef.Source} {free : FreeTypeContext} {bound args}
     (typed : ArgumentsHaveTypes guest free bound args g.params)
     (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
     Forced (Step env l) (.apply (n.eval g.category) [.apply g.label args,k]) 1

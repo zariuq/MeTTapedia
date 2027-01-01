@@ -95,7 +95,7 @@ def issueSide (k : Nat) (c : OrderedQueries.Clause) (dir : Orientation) : Readin
 def issueLaw (k : Nat) (c : OrderedQueries.Clause) : Law :=
   ⟨issueSide k c .forward,issueSide k c .reverse⟩
 
-theorem issued_side (k : Nat) {l : LanguageDef} (e : Equation) (dir : Orientation)
+theorem issued_side (k : Nat) {l : LanguageDef.Source} (e : Equation) (dir : Orientation)
     (ok : coreEquation l e) (safe : ∀ p ∈ e.premises, avoids k p) :
     issueSide k (OrderedQueries.Clause.ofLaw k e) dir =
       side k e (e.premises.map (lower k)) dir := by
@@ -123,12 +123,12 @@ theorem issued_side (k : Nat) {l : LanguageDef} (e : Equation) (dir : Orientatio
         rfl
       · rfl
 
-theorem issued_law (k : Nat) {l : LanguageDef} (e : Equation)
+theorem issued_law (k : Nat) {l : LanguageDef.Source} (e : Equation)
     (ok : coreEquation l e) (safe : ∀ p ∈ e.premises, avoids k p) :
     issueLaw k (OrderedQueries.Clause.ofLaw k e) = equation k e (e.premises.map (lower k)) := by
   simp only [issueLaw,issued_side k e _ ok safe,equation]
 
-def program (env : Engine.RelationEnv) (l : LanguageDef) : Library l.rewrites.length :=
+def program (env : Engine.RelationEnv) (l : LanguageDef.Source) : Library l.rewrites.length :=
   ⟨translate env l,
     l.equations.map (fun e => equation (width l) e (e.premises.map (lower (width l)))),
     DerivedInstance l⟩
@@ -170,7 +170,7 @@ theorem tests_empty (k : Nat) (sites : Frame) (ps : List Premise) :
     (ports k sites (ps.map (lower k))).isEmpty =
       (RequestInputs.tests .schematic sites ps).isEmpty := by cases ps <;> rfl
 
-variable (T : Setoid Pattern) (env : Engine.RelationEnv) (l : LanguageDef)
+variable (T : Setoid Pattern) (env : Engine.RelationEnv) (l : LanguageDef.Source)
 
 theorem side_eq {e : Equation} (member : e ∈ l.equations) (dir : Orientation)
     (d : Nat) (s t : Pattern) :
@@ -292,7 +292,7 @@ def library : Library c.rewrites.length :=
 
 private theorem structural :
     DerivedInstance c.language = DerivedInstance c.presentation := by
-  have valid {l : LanguageDef} (h : CoreReduction.isResolved l) : l.validate = [] :=
+  have valid {l : LanguageDef.Source} (h : CoreReduction.isResolved l) : l.validate = [] :=
     List.isEmpty_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).1
   let src : ValidatedLanguageDef := ⟨c.presentation,valid c.checked⟩
   let dst : ValidatedLanguageDef := ⟨c.language,valid (CoreReduction.resolved_of_core c.core)⟩

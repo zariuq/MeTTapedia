@@ -112,7 +112,7 @@ theorem ruleId_injective : Function.Injective ruleId := by
 
 @[expose] def compile (inventory : List (Instance space lookup matching)) : CalculusLanguageDef :=
   let judgments := dictionary inventory
-  CalculusLanguageDef.extend (LanguageDef.empty "HE-reference-instances")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "HE-reference-instances")
     { judgments := (judgments.map (judgmentName judgments)).eraseDups.map fun name => ⟨name, 0⟩
       rules := inventory.zipIdx.map fun (entry, position) => schema judgments position entry }
 

@@ -140,24 +140,33 @@ def parents(text):
     return result
 
 
+class RefusedSolution(ValueError):
+    """An explicit refusal from the proof consumer."""
+
+
 def observe(readout, ops, journal):
     count = 0
     last = None
     with readout.open() as f, journal.open("x") as out:
         for line in f:
             line = line.rstrip("\n")
-            if line == "refused" or line.startswith("(verdict refused "):
-                raise ValueError("CeTTa refused the Micromath solution")
+            if line == "refused":
+                if f.readline():
+                    raise ValueError("unexpected output after CeTTa refusal")
+                raise RefusedSolution("CeTTa refused the Micromath solution")
             if m := END.fullmatch(line):
                 root = tuple(map(int, m.groups()[3:]))
                 if (
-                    m[1] not in OUTCOMES
-                    or int(m[2]) != count
+                    int(m[2]) != count
                     or count != len(ops)
                     or root != last
                     or f.readline()
                 ):
                     raise ValueError("invalid CeTTa final observation")
+                if m[1] == "refused":
+                    raise RefusedSolution("CeTTa refused the Micromath solution")
+                if m[1] not in OUTCOMES:
+                    raise ValueError("unknown CeTTa verdict")
                 return OUTCOMES[m[1]], root, int(m[3])
             if count >= len(ops):
                 raise ValueError("unexpected CeTTa proof output")
@@ -286,7 +295,7 @@ def main():
     parser.add_argument("challenge", type=Path)
     parser.add_argument("proof", type=Path)
     parser.add_argument(
-        "--cetta", type=Path, default=WORKSPACE / "hyperon/cetta-megalodon-source-20261104/cetta"
+        "--cetta", type=Path, default=WORKSPACE / "hyperon/lean-arena/cetta"
     )
     parser.add_argument("--upstream", type=Path, default=WORKSPACE / "repos/Micromath")
     parser.add_argument("--output", type=Path, required=True)

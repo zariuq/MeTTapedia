@@ -50,7 +50,7 @@ def ruleCore (rule : RewriteRule) : Pattern × Pattern × List Premise :=
 
 /-- The admitted first-order row facts shared by headed and variable-root
 rules. Selection at an invocation sort is a separate computation. -/
-structure FirstOrderRowFacts (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+structure FirstOrderRowFacts (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (index : Nat) (rule : RewriteRule) : Prop where
   specified : GeneralPremise.specification? (environment language provider) index =
     some (GeneralRuleBindingInference.inferredSpec rule)
@@ -72,14 +72,14 @@ structure FirstOrderRowFacts (language : LanguageDef) (provider : GeneralPremise
 
 /-- The rows of the unguarded canonical comparison retain their constructor
 head restriction. A variable root instead needs the checked sort guard. -/
-structure FirstOrderRow (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+structure FirstOrderRow (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (index : Nat) (rule : RewriteRule) : Prop extends FirstOrderRowFacts language provider index rule where
   headed : ∃ label arguments, rule.left = .apply label arguments
 
 /-- A language whose rules are first-order and typed, and conditioned only on
 first-order congruences, freshness conditions and queries, run at the root over
 a provider whose rows are closed and typed. -/
-structure FirstOrderProfileFacts (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) : Prop where
+structure FirstOrderProfileFacts (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) : Prop where
   valid : (environment language provider).language.validate = []
   providerClosed : GeneralPremise.checkProviderClosed (environment language provider).language
     (environment language provider).free (environment language provider).provider = true
@@ -92,19 +92,19 @@ structure FirstOrderProfileFacts (language : LanguageDef) (provider : GeneralPre
 
 /-- Constructor-headed presentations retain the unguarded canonical theorem.
 The common profile facts also admit checked variable-root rules. -/
-structure FirstOrderProfile (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) : Prop
+structure FirstOrderProfile (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) : Prop
     extends FirstOrderProfileFacts language provider where
   headed : ∀ {index : Nat} {rule : RewriteRule},
     (environment language provider).language.rewrites[index]? = some rule →
       ∃ label arguments, rule.left = .apply label arguments
 
-theorem FirstOrderProfile.rows {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+theorem FirstOrderProfile.rows {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
     (profile : FirstOrderProfile language provider) {index : Nat} {rule : RewriteRule}
     (declared : (environment language provider).language.rewrites[index]? = some rule) :
     FirstOrderRow language provider index rule :=
   ⟨profile.rowFacts declared, profile.headed declared⟩
 
-instance {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot} :
+instance {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot} :
     Coe (FirstOrderProfile language provider) (FirstOrderProfileFacts language provider) :=
   ⟨FirstOrderProfile.toFirstOrderProfileFacts⟩
 
@@ -192,7 +192,7 @@ private theorem constructor_filter_unique (declarations : List GrammarRule) (rul
 
 /-- The actual admission synthesizer recovers the sort of any typed
 first-order schema in the authored context. -/
-theorem sourceType_of_typed_firstOrder {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+theorem sourceType_of_typed_firstOrder {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
     {rule : RewriteRule} {schema : Pattern} {type : TypeExpr}
     (valid : (environment language provider).language.validate = []) (shape : FirstOrder schema)
     (typed : HasType (environment language provider).language (FreeTypeContext.ofList rule.typeContext)
@@ -207,7 +207,7 @@ theorem sourceType_of_typed_firstOrder {language : LanguageDef} {provider : Gene
     cases typed with
     | constructor declared _ _ =>
       rw [GeneralPremise.sourceType?, constructor_filter_unique _ _
-        (LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ valid) declared]
+        (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ valid) declared]
 
 open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
@@ -219,9 +219,9 @@ theorem lookup_eq_none_of_absent {bindings : Bindings} {name : String}
   · intro entry member hit
     exact absent (List.mem_map.mpr ⟨entry, member, by simpa using hit⟩)
 
-variable {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+variable {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
 
-theorem environment_provider (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) :
+theorem environment_provider (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) :
     (environment language provider).provider = provider := rfl
 
 /-- The rule the canonical engine runs at a position of the executed language. -/
@@ -514,7 +514,7 @@ mutual
           simp [literal] at declared
     have holds : bindings ∈ engineBasePremises relEnv language bindings (.freshness condition) := by
       show bindings ∈ Engine.premiseStepWithEnv relEnv language bindings (.freshness condition)
-      simp only [Engine.premiseStepWithEnv, resolved, canonicalSubject]
+      simp only [Engine.premiseStepWithEnv, Engine.runCall_input, resolved, canonicalSubject]
       rw [ite_eq_left (show Substitution.checkFreshness ⟨atom, subject⟩ = true from
         (GeneralPremise.syntactic_freshness_iff atom subject).mpr fresh)]
       exact List.mem_singleton_self _
@@ -573,7 +573,7 @@ end
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- In a valid language an application has one sort, whatever its context. -/
-theorem apply_types_agree {language : LanguageDef} (valid : language.validate = [])
+theorem apply_types_agree {language : LanguageDef.Source} (valid : language.validate = [])
     {firstFree secondFree : FreeTypeContext} {firstBound secondBound : List TypeExpr}
     {label : String} {firstArguments secondArguments : List Pattern}
     {firstType secondType : TypeExpr}
@@ -584,7 +584,7 @@ theorem apply_types_agree {language : LanguageDef} (valid : language.validate = 
   obtain ⟨secondRule, secondMember, secondLabel, secondSort⟩ :=
     declared_constructor_of_hasType_apply second
   have same : firstRule = secondRule :=
-    List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+    List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
       firstMember secondMember (firstLabel.trans secondLabel.symm)
   rw [firstSort, secondSort, same]
 
@@ -1087,7 +1087,7 @@ theorem checkHeaded_sound {pattern : Pattern} (checked : checkHeaded pattern = t
   | apply label arguments => exact ⟨label, arguments, rfl⟩
   | _ => simp [checkHeaded] at checked
 
-def checkRuleTyped (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def checkRuleTyped (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) : Bool :=
   match GeneralPremise.sourceType? (environment language provider).language rule rule.left with
   | some type =>
@@ -1111,7 +1111,7 @@ theorem checkRuleTyped_sound {rule : RewriteRule} (checked : checkRuleTyped lang
 
 /-- A rule's synthesized root sort is retained only after both authored sides
 pass the existing type checker at that same sort. -/
-def checkedRuleSort? (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def checkedRuleSort? (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) : Option TypeExpr :=
   if checkRuleTyped language provider rule then
     GeneralPremise.sourceType? (environment language provider).language rule rule.left
@@ -1153,7 +1153,7 @@ theorem FirstOrderRowFacts.checked_sort {index : Nat} {rule : RewriteRule}
 
 /-- Invocation selection compares the checked authored sort with the caller
 sort. It neither changes declaration indices nor reorders matching results. -/
-def rootSortGuard (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def rootSortGuard (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (type : TypeExpr) : Bool :=
   checkedRuleSort? language provider rule == some type
 
@@ -1176,7 +1176,7 @@ theorem rootSortGuard_iff {rule : RewriteRule} {type : TypeExpr}
   ⟨rootSortGuard_sound, fun typed => beq_iff_eq.mpr
     (checkedRuleSort?_complete valid left right typed.1 typed.2)⟩
 
-def guardedRootMatches (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def guardedRootMatches (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (type : TypeExpr) (source : Pattern) : List Bindings :=
   if rootSortGuard language provider rule type then matchPattern rule.left source else []
 
@@ -1296,7 +1296,7 @@ theorem root_results_eq_nil_of_rootSortGuard_false {index : Nat} {rule : Rewrite
       rw [rejected] at accepted
       cases accepted
 
-def checkFirstOrderRowFacts (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def checkFirstOrderRowFacts (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (entry : RewriteRule × Nat) : Bool :=
   GeneralPremise.specification? (environment language provider) entry.2 ==
       some (GeneralRuleBindingInference.inferredSpec entry.1) &&
@@ -1319,7 +1319,7 @@ theorem FirstOrderRowFacts.of_check {index : Nat} {rule : RewriteRule}
     fun premise member => checkCongruencePremise_sound (premises premise member), flow, unique,
     aligned, checkRuleTyped_sound typed⟩
 
-def checkFirstOrderRow (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def checkFirstOrderRow (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (entry : RewriteRule × Nat) : Bool :=
   checkFirstOrderRowFacts language provider entry && checkHeaded entry.1.left
 
@@ -1330,7 +1330,7 @@ theorem FirstOrderRow.of_check {index : Nat} {rule : RewriteRule}
   exact ⟨FirstOrderRowFacts.of_check checked.1, checkHeaded_sound checked.2⟩
 
 /-- The common first-order profile as one computation, including variable roots. -/
-def checkFirstOrderProfileFacts (language : LanguageDef)
+def checkFirstOrderProfileFacts (language : LanguageDef.Source)
     (provider : GeneralPremise.ProviderSnapshot := { signatures := [], rows := [] }) : Bool :=
   provider.dynamicRelations.isEmpty &&
     (environment language provider).language.validate.isEmpty &&
@@ -1352,7 +1352,7 @@ theorem FirstOrderProfileFacts.of_check (checked : checkFirstOrderProfileFacts l
 
 /-- The legacy unguarded profile additionally requires every root to carry a
 constructor head. -/
-def checkFirstOrderProfile (language : LanguageDef)
+def checkFirstOrderProfile (language : LanguageDef.Source)
     (provider : GeneralPremise.ProviderSnapshot := { signatures := [], rows := [] }) : Bool :=
   checkFirstOrderProfileFacts language provider &&
     (environment language provider).language.rewrites.all (fun rule => checkHeaded rule.left)
@@ -1386,8 +1386,8 @@ def natHead : RewriteRule :=
 
 def natCopy : RewriteRule := {natWildcard with name := "NatCopy"}
 
-def mixedLanguage : LanguageDef :=
-  LanguageDef.ofCore "MixedRootSorts" ["Nat", "Bool"] terms []
+def mixedLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "MixedRootSorts" ["Nat", "Bool"] terms []
     [natWildcard, boolWildcard, natHead, natCopy]
 
 def emptyProvider : GeneralPremise.ProviderSnapshot := { signatures := [], rows := [] }

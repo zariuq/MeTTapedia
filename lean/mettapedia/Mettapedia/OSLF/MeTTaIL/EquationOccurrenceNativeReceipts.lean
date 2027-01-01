@@ -24,7 +24,7 @@ namespace Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts
 open Mettapedia.OSLF.MeTTaIL.Syntax Engine
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
 
 abbrev RuntimeReceipt :=

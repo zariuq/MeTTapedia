@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Control.StrategyBlockMeaning
+public import Mettapedia.GSLT.Control.StrategyRoles
 public import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies
 
@@ -14,6 +15,8 @@ open LanguageDef.ModuleSource (Module Document ApplicationPolicy elaborate Uniqu
 open Control.AuthoredEvaluation (DerivationError)
 open Control.AuthoredEvaluation.Named (StrategyBlock Means resolve_iff_means)
 open EvaluationAuthoredScopedRule (BuildError effective)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
+open Control.StrategyRoles (forRole)
 
 inductive LocalError where
   | selection (why : StrategyError)
@@ -26,7 +29,7 @@ def compileLocal (lib : ModuleProgram.Library) (d : Document) (name : String)
     (theoryName : Option String := none) (policy : ApplicationPolicy := .nominal) : Except LocalError Compiled := do
   let some src := d.atTheory theoryName | throw (.build (.source (.source .noEntry)))
   let lang ← (elaborate lib src policy).mapError (LocalError.build ∘ BuildError.source ∘ DerivationError.source)
-  let block ← (selectStrategy d.strategies (entryName src) name).mapError .selection
+  let block ← (selectStrategy (forRole lang .evaluation d.strategies) (entryName src) name).mapError .selection
   (compileAtLanguage lang (entryName src) block).mapError .build
 
 def compileDocumentTree (lib : ModuleProgram.Library) (tree : Mettapedia.Languages.MeTTa.OSLFCore.Atom) (name : String)
@@ -39,17 +42,19 @@ def compileDocumentTree (lib : ModuleProgram.Library) (tree : Mettapedia.Languag
 including its refusal when the chosen fields or row placements are invalid. -/
 theorem local_eq_inline {lib : ModuleProgram.Library} {d : Document} {name : String} {theoryName : Option String}
     {src : Module} {block : StrategyBlock} (policy : ApplicationPolicy)
-    (entry : d.atTheory theoryName = some src) (unique : UniqueStrategy d.strategies (entryName src) name block) :
+    (entry : d.atTheory theoryName = some src) {l : LanguageDef.Source} (load : elaborate lib src policy = .ok l)
+    (unique : UniqueStrategy (forRole l .evaluation d.strategies) (entryName src) name block) :
     compileLocal lib d name theoryName policy = (compileBlock lib src block policy).mapError .build := by
   have found := (LanguageDef.ModuleSource.select_iff ..).mpr unique
-  cases h : elaborate lib src policy <;> simp [compileLocal,compileBlock,entry,h,found,bind,Except.bind,Except.mapError,Function.comp_def]
+  simp [compileLocal,compileBlock,entry,load,found,bind,Except.bind,Except.mapError]
 
 /-- Selection refers to a unique occurrence, even if an identical declaration
 appears twice. Successful evaluation uses the original elaborated presentation. -/
 theorem local_iff (lib : ModuleProgram.Library) (d : Document) (name : String) (theoryName : Option String)
     (policy : ApplicationPolicy) (p : Compiled) :
     compileLocal lib d name theoryName policy = .ok p ↔
-      ∃ src block, d.atTheory theoryName = some src ∧ UniqueStrategy d.strategies (entryName src) name block ∧
+      ∃ src block, d.atTheory theoryName = some src ∧
+        UniqueStrategy (forRole p.machine.language .evaluation d.strategies) (entryName src) name block ∧
         elaborate lib src policy = .ok p.machine.language ∧ Means (entryName src) p.machine.language block p.machine.spec := by
   constructor
   · intro made
@@ -59,25 +64,27 @@ theorem local_iff (lib : ModuleProgram.Library) (d : Document) (name : String) (
       cases load : elaborate lib src policy with
       | error why => simp [compileLocal,entry,load,Except.mapError,bind,Except.bind] at made
       | ok l =>
-        cases choose : selectStrategy d.strategies (entryName src) name with
+        cases choose : selectStrategy (forRole l .evaluation d.strategies) (entryName src) name with
         | error why => simp [compileLocal,entry,load,choose,Except.mapError,bind,Except.bind] at made
         | ok b =>
           have unique := (LanguageDef.ModuleSource.select_iff ..).mp choose
-          rw [local_eq_inline policy entry unique] at made
+          rw [local_eq_inline policy entry load unique] at made
           cases stand : compileBlock lib src b policy with
           | error why => simp [stand,Except.mapError] at made
           | ok result =>
             have eq : result = p := by simpa [stand,Except.mapError] using made
             subst result
             obtain ⟨source,reading⟩ := (compileBlock_iff ..).mp stand
+            obtain rfl : l = p.machine.language := Except.ok.inj (load.symm.trans source)
             exact ⟨src,b,rfl,unique,source,(resolve_iff_means ..).mp reading⟩
   · rintro ⟨src,b,entry,unique,source,control⟩
-    rw [local_eq_inline policy entry unique,(compileBlock_iff ..).mpr ⟨source,(resolve_iff_means ..).mpr control⟩]; rfl
+    rw [local_eq_inline policy entry source unique,(compileBlock_iff ..).mpr ⟨source,(resolve_iff_means ..).mpr control⟩]; rfl
 
 theorem local_coverage (lib : ModuleProgram.Library) (d : Document) (name : String) (theoryName : Option String)
     (policy : ApplicationPolicy) :
     (∃ p, compileLocal lib d name theoryName policy = .ok p) ↔
-      ∃ src block l s, d.atTheory theoryName = some src ∧ UniqueStrategy d.strategies (entryName src) name block ∧
+      ∃ src block l s, d.atTheory theoryName = some src ∧
+        UniqueStrategy (forRole l .evaluation d.strategies) (entryName src) name block ∧
         elaborate lib src policy = .ok l ∧ Means (entryName src) l block s ∧
         Control.AuthoredEvaluation.RecursiveSearch.Family l s ∧ Covered (effective l) := by
   constructor
@@ -96,7 +103,8 @@ theorem document_tree_iff (lib : ModuleProgram.Library) (tree : Mettapedia.Langu
     (key : String) (theoryName : Option String) (policy : ApplicationPolicy) (p : Compiled) :
     compileDocumentTree lib tree key theoryName policy = .ok p ↔
       ∃ d src block, LanguageDef.ModuleSource.LbnfDecode.decodeDocument tree = .ok d ∧
-        d.atTheory theoryName = some src ∧ UniqueStrategy d.strategies (entryName src) key block ∧
+        d.atTheory theoryName = some src ∧
+        UniqueStrategy (forRole p.machine.language .evaluation d.strategies) (entryName src) key block ∧
         elaborate lib src policy = .ok p.machine.language ∧ Means (entryName src) p.machine.language block p.machine.spec := by
   cases h : LanguageDef.ModuleSource.LbnfDecode.decodeDocument tree with
   | error why => simp [compileDocumentTree,h,Except.mapError,bind,Except.bind]
@@ -107,6 +115,10 @@ theorem local_permute (lib : ModuleProgram.Library) (src : Module) {as bs : List
     (name : String) (overrideName : Option String) (policy : ApplicationPolicy) :
     compileLocal lib ⟨src,as⟩ name overrideName policy = compileLocal lib ⟨src,bs⟩ name overrideName policy := by
   simp only [compileLocal,LanguageDef.ModuleSource.Document.atTheory]
-  simp_rw [LanguageDef.ModuleSource.select_permute perm]
+  have same (l : LanguageDef.Source) (target : String) :
+      selectStrategy (forRole l .evaluation as) target name =
+      selectStrategy (forRole l .evaluation bs) target name :=
+    LanguageDef.ModuleSource.select_permute (perm.filter _) _ _
+  simp_rw [same]
 
 end Mettapedia.GSLT.Compilation.EvaluationAddressedClauses

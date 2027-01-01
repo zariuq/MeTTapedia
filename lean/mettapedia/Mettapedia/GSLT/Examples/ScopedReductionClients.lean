@@ -197,7 +197,7 @@ theorem uniform_scope_boundary :
 open Mettapedia.GSLT.Examples.TypedPremiseOutput (term)
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 
-def checked (lang : LanguageDef) (ambient : List TypeExpr) (fuel : ℕ) (subject : Pattern) :=
+def checked (lang : LanguageDef.Source) (ambient : List TypeExpr) (fuel : ℕ) (subject : Pattern) :=
   Compilation.Uniform.ScopedCheckedStep.step? [{name := "eq", argTypes := [term,term]}]
     RelationEnv.empty lang FreeTypeContext.empty ambient term fuel subject
 
@@ -227,7 +227,7 @@ theorem checked_core : core.bind (fun lang => checked lang [] 2 (lam source)) = 
 def suppliedRule : RewriteRule :=
   { copy with premises := [.relationQuery "Deliver" [.fvar "X",.fvar "Y"]] }
 
-def supplied : LanguageDef := { language with «rewrites» := [suppliedRule] }
+def supplied : LanguageDef.Source := { language with «rewrites» := [suppliedRule] }
 
 def provider (bad : Bool) : RelationEnv where
   tuples key _ := if key == "Deliver" then [[.bvar 0,.bvar 0], [.bvar 0, .bvar (if bad then 1 else 0)]] else []
@@ -273,7 +273,7 @@ def inspectRule : RewriteRule :=
     premises := [.relationQuery "InspectUnder" [lam (.fvar "X")]]
     right := .fvar "X" }
 
-def inspectLanguage : LanguageDef := { language with «rewrites» := [inspectRule, underLam] }
+def inspectLanguage : LanguageDef.Source := { language with «rewrites» := [inspectRule, underLam] }
 
 def inspectEnv (index : Nat) : RelationEnv where
   tuples key args := if key == "InspectUnder" && args == [lam (.bvar index)] then [args] else []

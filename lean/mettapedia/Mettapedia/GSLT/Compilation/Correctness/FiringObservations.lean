@@ -26,7 +26,7 @@ open Mettapedia.GSLT.Core (PolicyFamily)
 
 namespace ScopedContexts
 
-variable {α β : Type} (env : RelationEnv) (l : LanguageDef)
+variable {α β : Type} (env : RelationEnv) (l : LanguageDef.Source)
   (mode : Reading) (select : Nat → Bool)
 
 /-- One coordinate for each observable answer, with the full source of

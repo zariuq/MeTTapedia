@@ -169,7 +169,7 @@ inductive Inner (T : Setoid Pattern) (image : Image size) (R : Pattern → Witne
   | child (p : Passage T) (w : Witness) : R p.redex w p.contractum →
       Inner T image R (.inl (.step p.input)) (answer (w,p.output))
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef) (mode : Inputs)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source) (mode : Inputs)
 
 abbrev Valid (s : Pattern) (w : Witness) (t : Pattern) :=
   Inputs.StepValid mode env lang s w t (.equational T)
@@ -330,12 +330,12 @@ theorem premise_sound (sites : Frame) (current : Bindings) (p : Premise)
   cases p with
   | congruence _ _ | scopedStep _ => exact step_sound rfl ran
   | freshness c =>
-    rw [RequestInputs.readPort, inspect] at ran
+    rw [RequestInputs.readPort, readCall, inspect] at ran
     obtain ⟨reply, found, rest⟩ := invocation_at.mp ran
     obtain ⟨final, checked, rfl⟩ := (fresh_iff T env lang mode sites current c reply).mp found
     exact ⟨_,_,.equationalFreshness checked,rest⟩
   | relationQuery name args =>
-    rw [RequestInputs.readPort] at ran
+    rw [RequestInputs.readPort, readCall] at ran
     obtain ⟨reply, found, rest⟩ := invocation_at.mp ran
     obtain ⟨_,_,checked,rfl⟩ := query_sound T env lang mode sites
       (name := name) (bs := current) (args := args) found
@@ -395,7 +395,7 @@ theorem root_sound (index : Fin lang.rewrites.length) (s : Pattern) (bs : Bindin
 
 /-- All calls of the machine are included in the declared reading.
 The candidate model is built directly from the equational derivations. -/
-theorem sound (T : Setoid Pattern) (env : Engine.RelationEnv) (lang : LanguageDef) (mode : Inputs) :
+theorem sound (T : Setoid Pattern) (env : Engine.RelationEnv) (lang : LanguageDef.Source) (mode : Inputs) :
     (calls T (RequestInputs.translate mode env lang)).leastModel ≤ Meaning T env lang mode := by
   apply Program.leastModel_le
   rintro q v ⟨_,_,⟨idx,p,rfl,rfl,rfl⟩,ran⟩
@@ -416,7 +416,7 @@ theorem sound (T : Setoid Pattern) (env : Engine.RelationEnv) (lang : LanguageDe
 
 #print axioms sound
 
-abbrev Model (T : Setoid Pattern) (env : Engine.RelationEnv) (lang : LanguageDef) (mode : Inputs) :=
+abbrev Model (T : Setoid Pattern) (env : Engine.RelationEnv) (lang : LanguageDef.Source) (mode : Inputs) :=
   (calls T (RequestInputs.translate mode env lang)).leastModel
 
 theorem use_read {q : Question} {k : Response → Continuation}
@@ -522,14 +522,14 @@ theorem complete_port {v : Response} {sites : Frame} {initial final : Bindings} 
     Executes (Model T env lang mode) (RequestInputs.readPort mode sites initial p next) v := by
   cases valid with
   | @equationalFreshness _ _ _ _ c found =>
-    rw [RequestInputs.readPort, inspect]
+    rw [RequestInputs.readPort, readCall, inspect]
     rw [Guard.read_fresh, ← fresh_exact] at found
     exact use_read (.fresh initial _ _ final found) rfl tail
   | @equationalQuery _ _ _ _ name args found =>
     obtain ⟨tuple, original, shown, same, extra, matched, merged⟩ := found
     rw [← ScopedPatterns.accept_exact] at matched
     rw [← ScopedPatterns.provided_exact] at original
-    rw [RequestInputs.readPort]
+    rw [RequestInputs.readPort, readCall]
     exact use_read (.relation name initial _ tuple shown original same extra final matched merged) rfl tail
   | equationalStep endpoints moved before child after matched merged =>
     have ran := use_step endpoints moved before (complete _ child) after matched merged next tail
@@ -653,7 +653,7 @@ def aliasLaw : Equation := ⟨"Alias", [], [], atom "A", atom "B", none⟩
 def first : RewriteRule := ⟨"First", [], [], atom "B", atom "C", none⟩
 def second : RewriteRule :=
   ⟨"Second", [], [.congruence (atom "A") (atom "C")], atom "Ask", atom "Done", none⟩
-def language := LanguageDef.ofCore "Alias" [] [] [aliasLaw] [first, second]
+def language := LanguageDef.Source.ofRows "Alias" [] [] [aliasLaw] [first, second]
 def exampleProof := Witness.rule 1 [] [.premiseStep (.rule 0 [] []) (atom "C") [] []]
 
 /-- At the premise the caller asks for A. The child can only read B. -/

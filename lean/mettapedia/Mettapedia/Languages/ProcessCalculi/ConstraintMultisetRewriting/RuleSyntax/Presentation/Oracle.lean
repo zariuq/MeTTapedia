@@ -57,7 +57,7 @@ def guardedMake (made : List Expr) : RewriteRule where
   right := besideRest made
 
 /-- The language of that one rewrite, over the presentation's sorts and constructors. -/
-def oracleStore (made : List Expr) : LanguageDef where
+def oracleStore (made : List Expr) : LanguageDef.Source where
   name := "GuardedByTheWholeStore"
   types := ["Nat", "Row", "Store"]
   terms := rowFormers ++ [storeFormer]

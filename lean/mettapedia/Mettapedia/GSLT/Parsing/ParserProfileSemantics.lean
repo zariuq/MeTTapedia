@@ -3,7 +3,7 @@ module
 /-!
 # Language-neutral ParserPack lexical profiles
 
-ParserPack extends an authored structural `LanguageDef` only with scalar
+ParserPack extends an authored structural `LanguageDef.Source` only with scalar
 classes and lexical states.  This module gives that extension an exact,
 backend-independent meaning.  Point classes and complement classes are
 distinct constructors; both are restricted to Unicode scalar values.

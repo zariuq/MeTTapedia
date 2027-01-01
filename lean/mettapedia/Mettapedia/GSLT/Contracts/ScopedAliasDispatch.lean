@@ -54,12 +54,12 @@ theorem raw_lookup_iff [DecidableEq K] (norm : K → K) (key : R → K) (rs : Li
 
 /-- Specifications compare by the authored equation relation, independently of
 the key algorithm. The equality is of lists, not just sets of returned values. -/
-noncomputable def moduloRead (base : BasePremiseEvaluator) (lang : LanguageDef)
+noncomputable def moduloRead (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (key : R → Pattern) (q : Pattern) (rs : List R) : List R := by
   classical
   exact rs.filter fun r => decide (EquationEquiv base lang (key r) q)
 
-theorem indexed_eq_modulo (base : BasePremiseEvaluator) {lang : LanguageDef} {defs : List Row}
+theorem indexed_eq_modulo (base : BasePremiseEvaluator) {lang : LanguageDef.Source} {defs : List Row}
     (acyclic : Acyclic defs) (authored : Presents lang defs)
     (noBag : lang.usesCollection .hashBag = false) (noSet : lang.usesCollection .hashSet = false)
     (noAlg : lang.hasAlgebraDeclarations = false)
@@ -77,7 +77,7 @@ inductive Plan (R : Type*) where
   | literal (key : R → Pattern) (rows : List R)
   | keyed (defs : List Row) (entries : List (Pattern × R))
 
-def prepare? (lang : LanguageDef) (key : R → Pattern) (rs : List R) : Option (Plan R) :=
+def prepare? (lang : LanguageDef.Source) (key : R → Pattern) (rs : List R) : Option (Plan R) :=
   if checkDefinitional lang then
     match definitions lang with
     | [] => some (.literal key rs)
@@ -89,7 +89,7 @@ def Plan.answers (p : Plan R) (q : Pattern) : List R :=
   | .literal key rs => rs.filter (fun r => decide (key r = q))
   | .keyed defs ix => lookup (expand defs q) ix
 
-theorem prepare_exact (base : BasePremiseEvaluator) (lang : LanguageDef) (key : R → Pattern)
+theorem prepare_exact (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (key : R → Pattern)
     (rs : List R) (plan : Plan R) (loaded : prepare? lang key rs = some plan) (q : Pattern) :
     plan.answers q = moduloRead base lang key q rs := by
   by_cases h : checkDefinitional lang = true
@@ -113,7 +113,7 @@ theorem prepare_exact (base : BasePremiseEvaluator) (lang : LanguageDef) (key : 
       simpa only [defs, Plan.answers] using exactRead
   · simp [prepare?, h] at loaded
 
-theorem unavailable_iff (lang : LanguageDef) (key : R → Pattern) (rs : List R) :
+theorem unavailable_iff (lang : LanguageDef.Source) (key : R → Pattern) (rs : List R) :
     prepare? lang key rs = none ↔ checkDefinitional lang = false := by
   cases h : checkDefinitional lang <;> cases d : definitions lang <;> simp [prepare?, h, d]
 
@@ -121,7 +121,7 @@ theorem unavailable_iff (lang : LanguageDef) (key : R → Pattern) (rs : List R)
 to use one rigid bucket for an open call it must *also* be fixed by every
 admissible instantiation. These are different obligations. -/
 theorem rigid_bucket_iff {A V : Type*} [DecidableEq V] (base : BasePremiseEvaluator)
-    {lang : LanguageDef} (checked : checkDefinitional lang = true) (project : Pattern → V)
+    {lang : LanguageDef.Source} (checked : checkDefinitional lang = true) (project : Pattern → V)
     (instantiate : A → Pattern) (allowed : A → Prop) (answers : Pattern → List A)
     (sem : ∀ row a, a ∈ answers row ↔ allowed a ∧ EquationEquiv base lang (instantiate a) row)
     (fixed : V) :
@@ -134,11 +134,11 @@ theorem rigid_bucket_iff {A V : Type*} [DecidableEq V] (base : BasePremiseEvalua
 
 /-- The independent quotient step: choose a stored literal rule on a
 representative of the current key, then observe its target up to equality. -/
-def RootStep (base : BasePremiseEvaluator) (lang : LanguageDef) (lhs rhs : R → Pattern)
+def RootStep (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (lhs rhs : R → Pattern)
     (rs : List R) (q y : Pattern) : Prop :=
   ∃ r ∈ rs, EquationEquiv base lang (lhs r) q ∧ EquationEquiv base lang (rhs r) y
 
-theorem root_successors_iff (base : BasePremiseEvaluator) {lang : LanguageDef} {defs : List Row}
+theorem root_successors_iff (base : BasePremiseEvaluator) {lang : LanguageDef.Source} {defs : List Row}
     (acyclic : Acyclic defs) (authored : Presents lang defs)
     (noBag : lang.usesCollection .hashBag = false) (noSet : lang.usesCollection .hashSet = false)
     (noAlg : lang.hasAlgebraDeclarations = false) (lhs rhs : R → Pattern) (rs : List R)

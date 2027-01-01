@@ -62,7 +62,7 @@ def displayed : Equation :=
 
 /-- The authored language with its binders resolved and their written names kept.
 `Upstream.Ambient.reduced` is its comparison view, which erases the names. -/
-def presented : LanguageDef :=
+def presented : LanguageDef.Source :=
   match CoreReduction.present Upstream.Ambient.language with
   | .ok named => named
   | .error _ => Upstream.Ambient.language
@@ -76,7 +76,7 @@ theorem reduced_compared : Upstream.Ambient.reduced.equations[0]? = some newComm
 
 theorem displays_differ : displayed.left ≠ displayed.right := by decide +kernel
 
-def exchange : LanguageDef := { LanguageDef.empty "Exchange" with equations := [newComm] }
+def exchange : LanguageDef.Source := { LanguageDef.Source.empty "Exchange" with equations := [newComm] }
 
 /-- `(νx)(νy) x[y[0]]` -/
 def nested : Pattern := new (new (amb (.bvar 1) (amb (.bvar 0) zero)))

@@ -35,7 +35,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `NetworkBackpressure.module`, read from its module source. -/
-def networkService : LanguageDef := module_language_view% NetworkBackpressure.language.toOption
+def networkService : LanguageDef.Source := module_language_view% NetworkBackpressure.language.toOption
 
 theorem networkService_loaded : NetworkBackpressure.language.toOption = some networkService := by decide +kernel
 

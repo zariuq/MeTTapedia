@@ -29,7 +29,7 @@ open Structural (Event)
 
 namespace Expansion
 
-variable (env : Engine.RelationEnv) (l : LanguageDef) (plan : Plan)
+variable (env : Engine.RelationEnv) (l : LanguageDef.Source) (plan : Plan)
 
 /-- A successful choice is required only when an operation is requested
 at the offered address. -/

@@ -59,7 +59,7 @@ private theorem ok_get {ε α : Type} : ∀ (result : Except ε α) (isSome : re
 
 /-- **The presentation the uniform compiler reads from the retry module**: the five rows of the retry process, under
 the qualified name of its theory (`ModuleProgramControls.source_is_five_rows`). -/
-def machine : LanguageDef := {FiniteInference.RetryProcess.language with name := "RetryProcess.Machine"}
+def machine : LanguageDef.Source := {FiniteInference.RetryProcess.language with name := "RetryProcess.Machine"}
 
 /-- **The output of the uniform compiler on the retry module.** -/
 def output : ModuleProgram.Output stateSort :=
@@ -206,7 +206,7 @@ theorem pool_emitted : ModuleProgram.compileAt [] PoolBeside.module stateSort []
   ok_get _ _
 
 /-- The presentation the field reads from the module with the bag. -/
-abbrev poolLanguage : LanguageDef := poolOutput.entry.language.eraseBinderMetadata
+abbrev poolLanguage : LanguageDef.Source := poolOutput.entry.language.eraseBinderMetadata
 
 /-- The schemas of the root compiler on it. -/
 def poolSchemas : List (Tm × Tm) :=

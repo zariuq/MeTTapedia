@@ -41,7 +41,7 @@ def deep := Pattern.apply "Seal" [Batch.sealedA]
 def provider := Batch.declare "approved" [Batch.a,Batch.sealedA,deep] 1
 def second := more.plan.send first
 def third := more.plan.send last
-def check (l : LanguageDef) (c : Call) :=
+def check (l : LanguageDef.Source) (c : Call) :=
   Schedule.accepts .rows widen Batch.target l provider l c
 def midway : Control.OperatorTemplates.Action :=
   [⟨"A",0,Batch.sealedA,by decide⟩,⟨"Mid",1,.apply "Step" [.bvar 0],by decide⟩]

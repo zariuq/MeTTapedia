@@ -27,13 +27,13 @@ open Syntax ReferenceStep
 open Engine (RelationEnv)
 open Mettapedia.GSLT.Compilation.Correctness
 
-variable {env : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {env : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
     {canon : Pattern → Pattern} {domain : Pattern → Bool} {present : Pattern → List Pattern}
     {labels : StepLabel → Bool}
 
 /-- The proof obligation for one layer of scoped steps. The domain
 test in the conclusion is discharged by the executor at the successor. -/
-def Transfers (env : RelationEnv) (language : LanguageDef) (reading : LanguageReading)
+def Transfers (env : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading)
     (canon : Pattern → Pattern) (domain : Pattern → Bool) (present : Pattern → List Pattern)
     (labels : StepLabel → Bool) : Prop :=
   ∀ {s w t}, domain s = true → StepValid env language s w t →

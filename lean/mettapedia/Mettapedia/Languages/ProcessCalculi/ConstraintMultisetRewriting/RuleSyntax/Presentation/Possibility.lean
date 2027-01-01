@@ -236,7 +236,7 @@ def isTwo (relEnv : RelationEnv) (rules : List (Rule Rows)) :
   saturatePredicate _ fun p => p = storeCode [.sym 2]
 
 /-- Every term. -/
-def everything (relEnv : RelationEnv) (L : LanguageDef) : EquationPredicate (langGSLTUsing relEnv L) :=
+def everything (relEnv : RelationEnv) (L : LanguageDef.Source) : EquationPredicate (langGSLTUsing relEnv L) :=
   ⟨fun _ => True, fun _ _ _ => Iff.rfl⟩
 
 theorem storeOf_oneToken : storeOf Prod.fst oneToken = storeCode [.sym 1] := by

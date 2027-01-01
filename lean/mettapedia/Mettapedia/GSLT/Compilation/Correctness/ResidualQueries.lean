@@ -30,7 +30,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ResidualQueries
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding CoreReduction
 open OrderedQueries
 
-theorem toCore_iff {l : LanguageDef} {core : CoreLanguageDef} (h : l.toCore = .ok core) :
+theorem toCore_iff {l : LanguageDef.Source} {core : CoreLanguageDef} (h : l.toCore = .ok core) :
     core.language = core.presentation ↔ FreshnessLowering.ready l := by
   rw [← FreshnessLowering.presentation_iff h]
   exact ⟨fun eq => eq ▸ core.noPrimitive,

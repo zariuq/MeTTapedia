@@ -45,14 +45,14 @@ def guards : Decode (List LogicRelationDecl) :=
     written.equations.flatMap (fun x => x.premises.flatMap Guards.asked)
   ns.eraseDups.mapM r.guardFields
 
-def objectGrammar : Decode LanguageDef := do
+def objectGrammar : Decode LanguageDef.Source := do
   let syntaxRows ← r.entry.presentation
   Objects.complete r.language.entry syntaxRows
 
 /-- All of the declarations are read from this particular application.
 The grammar supplies addresses and the category of each operand. -/
 structure ObjectProgram where
-  grammar : LanguageDef
+  grammar : LanguageDef.Source
   fromFile : r.objectGrammar = .ok grammar
   reading : TypedOccurrenceReader.Reading (CoreReduction.canonicalGrammar grammar)
   linked : r.guards = .ok reading.relations

@@ -31,7 +31,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
   (EquationInstanceAt EquationInstance EquationEquiv EquationGenerator
    DerivedInstance readsRaw readsRaw_of_none no_derivedInstance_of_no_derived_laws)
 
-variable {source : LanguageDef} {env : RelationEnv} {sort : String}
+variable {source : LanguageDef.Source} {env : RelationEnv} {sort : String}
 
 def law (f sort : String) : Equation where
   name := "cancel"
@@ -40,7 +40,7 @@ def law (f sort : String) : Equation where
   left := wrap f (wrap f (.fvar "x"))
   right := .fvar "x"
 
-structure Isolated (source : LanguageDef) (f sort : String) : Prop where
+structure Isolated (source : LanguageDef.Source) (f sort : String) : Prop where
   single : source.equations = [law f sort]
   bags : source.usesCollection .hashBag = false
   sets : source.usesCollection .hashSet = false

@@ -202,11 +202,11 @@ theorem argument_sort {formal : String} {required supplied : Value}
     {x : String} (used : x ∈ a.typeExpr.baseNames) :
     x ∈ (flattenRaw formal required).typeNames ∨
       x ∈ (flattenRaw formal required).terms.map GrammarRule.category ∨ x ∈ tokenCategories := by
-  have good := LanguageDef.validateTerm_eq_nil_of_validate_eq_nil _ valid.closedSignature r head
-  simp only [LanguageDef.validateTerm,List.append_eq_nil_iff] at good
+  have good := LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil _ valid.closedSignature r head
+  simp only [LanguageDef.Source.validateTerm,List.append_eq_nil_iff] at good
   have ok := List.flatMap_eq_nil_iff.mp good.1.2 a arg
   exact (SortVocabulary.argument head arg used).mp
-    (LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil (interfaceSignature formal required).typeNames _ _ ok used)
+    (LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil (interfaceSignature formal required).typeNames _ _ ok used)
 
 theorem required_metadata {formal : String} {required supplied : Value}
     (h : Satisfies policy formal required supplied) : Metadata formal required supplied := by

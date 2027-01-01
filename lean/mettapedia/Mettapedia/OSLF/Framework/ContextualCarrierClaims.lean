@@ -371,7 +371,7 @@ namespace Canary
 def carrierA : TypeDecl := TypeDecl.plain "$oslf:claim-canary:A"
 def carrierB : TypeDecl := TypeDecl.plain "$oslf:claim-canary:B"
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "$oslf:contextual-claim-canary"
     types := [carrierA, carrierB]
     terms := []
@@ -379,9 +379,9 @@ def sourceLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, carrierA, carrierB,
-      LanguageDef.typeNames, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TypeDecl.plain]
 
 def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩

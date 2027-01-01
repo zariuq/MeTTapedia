@@ -153,17 +153,17 @@ def projection : Files String :=
   Files.mk (docs.library.map fun d => (d.1, Printer.printDocument d.2)) (Printer.printDocument docs.main)
 
 def stages (proposal : Files String) (m : ScopedContexts.Reading) (order : Nat → Bool)
-    (places : LanguageDef → FrameSet) (rounds : Nat) : Option (List Stage) :=
+    (places : LanguageDef.Source → FrameSet) (rounds : Nat) : Option (List Stage) :=
   (Stage.packed env Notation.source proposal .nominal (direct a.family) m order places rounds).map
     (List.filter a.compatible)
 
 theorem retained {proposal : Files String} {m : ScopedContexts.Reading} {order : Nat → Bool}
-    {places : LanguageDef → FrameSet} {rounds : Nat} {output : List Stage}
+    {places : LanguageDef.Source → FrameSet} {rounds : Nat} {output : List Stage}
     (done : a.stages env proposal m order places rounds = some output)
     {b : Stage} (member : b ∈ output) :
     b.provider = env ∧ b.files = proposal ∧ b.entry.source.value = a.family.entry.value ∧
     b.definition = a.definition ∧
-    (⟨b.definition,b.result.program⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length) =
+    (⟨b.definition,b.result.program⟩ : Σ l : LanguageDef.Source, PathsModulo.Library l.rewrites.length) =
       ⟨a.definition,(a.result env).program⟩ := by
   obtain ⟨batch,packed,rfl⟩ := Option.map_eq_some_iff.mp done
   obtain ⟨hit,agrees⟩ := List.mem_filter.mp member
@@ -174,8 +174,8 @@ theorem retained {proposal : Files String} {m : ScopedContexts.Reading} {order :
   obtain rfl := Option.some.inj packed
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hit
   refine ⟨rfl,rfl,value,same,?_⟩
-  exact congrArg (fun l : LanguageDef =>
-    (⟨l,ScopedContexts.compile env l⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length)) same
+  exact congrArg (fun l : LanguageDef.Source =>
+    (⟨l,ScopedContexts.compile env l⟩ : Σ l : LanguageDef.Source, PathsModulo.Library l.rewrites.length)) same
 
 end ModuleAt
 

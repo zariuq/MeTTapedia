@@ -112,7 +112,7 @@ def spin : RewriteRule where
   right := .apply "Loop" []
 
 /-- The language of the two rewrites, with a constant `A` and a unary constructor `S`. -/
-def calls : LanguageDef where
+def calls : LanguageDef.Source where
   name := "Calls"
   types := ["Term"]
   terms := [{ label := "K", category := "Term",
@@ -669,32 +669,32 @@ theorem elaboration_misses :
 /-! ## What the class leaves out -/
 
 /-- Why the flat translation refuses a language, if it does. -/
-def refusal (lang : LanguageDef) : Option Refusal :=
+def refusal (lang : LanguageDef.Source) : Option Refusal :=
   match compile lang with
   | .ok _ => none
   | .error reason => some reason
 
 /-- One rule with a premise. -/
-def withPremise : LanguageDef := { LanguageDef.empty "Premise" with
+def withPremise : LanguageDef.Source := { LanguageDef.Source.empty "Premise" with
   rewrites := [{ name := "p", typeContext := [], premises := [.relationQuery "r" []],
                  left := .apply "A" [], right := .apply "B" [] }] }
 
 /-- One rule with a binder in its left side. -/
-def withBinder : LanguageDef := { LanguageDef.empty "Binder" with
+def withBinder : LanguageDef.Source := { LanguageDef.Source.empty "Binder" with
   rewrites := [{ name := "b", typeContext := [], premises := [],
                  left := .apply "L" [.lambda none (.bvar 0)], right := .apply "B" [] }] }
 
 /-- One rule with a collection in its left side. -/
-def withCollection : LanguageDef := { LanguageDef.empty "Collection" with
+def withCollection : LanguageDef.Source := { LanguageDef.Source.empty "Collection" with
   rewrites := [{ name := "c", typeContext := [], premises := [],
                  left := .apply "L" [.collection .hashBag [] none], right := .apply "B" [] }] }
 
 /-- One equation and no rewrite. -/
-def withEquation : LanguageDef := { LanguageDef.empty "Equation" with
+def withEquation : LanguageDef.Source := { LanguageDef.Source.empty "Equation" with
   equations := [{ name := "e", typeContext := [], premises := [], left := .apply "A" [], right := .apply "B" [] }] }
 
 /-- One rule whose left side is a variable. -/
-def withVariableLeft : LanguageDef := { LanguageDef.empty "VariableLeft" with
+def withVariableLeft : LanguageDef.Source := { LanguageDef.Source.empty "VariableLeft" with
   rewrites := [{ name := "v", typeContext := [], premises := [], left := .fvar "x", right := .apply "B" [] }] }
 
 theorem premise_excluded : refusal withPremise = some (.premises "p") ∧ ¬ Admitted withPremise :=

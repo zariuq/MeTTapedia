@@ -38,7 +38,7 @@ def route : Route :=
 def payload : Call := {sample data with depth := 1}
 def recursive (x : Pattern) : Call := ⟨0,.apply "Step" [x],leaf x,ret x⟩
 
-def hierarchy (l : LanguageDef) :=
+def hierarchy (l : LanguageDef.Source) :=
   [trial,payload,recursive a,recursive b].map (localCalls .rows source l)
 
 section

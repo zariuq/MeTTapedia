@@ -40,7 +40,7 @@ open ScopedPremises (stepTree)
 abbrev Request := RequestFor (List Pattern)
 abbrev Code := Body Request Reply Empty
 
-def initial (environment : Engine.RelationEnv) (language : LanguageDef) : Request → List Reply
+def initial (environment : Engine.RelationEnv) (language : LanguageDef.Source) : Request → List Reply
   | .step _ => []
   | .relation name known arguments => relationMenu environment language name known arguments
 
@@ -132,7 +132,7 @@ def ruleBody (rule : RewriteRule) (ordinal : Nat) (bindings : Bindings) : Code :
     | none => .refuse
     | some target => .yield (.reduced (.rule ordinal bindings proven, target))
 
-def entries (environment : Engine.RelationEnv) (language : LanguageDef) : Request → List (RuleId × Code)
+def entries (environment : Engine.RelationEnv) (language : LanguageDef.Source) : Request → List (RuleId × Code)
   | .step subject => (List.range language.rewrites.length).flatMap fun index =>
       match language.rewrites[index]? with
       | none => []
@@ -142,11 +142,11 @@ def entries (environment : Engine.RelationEnv) (language : LanguageDef) : Reques
     (relationReplies environment language name known arguments).map fun (ordinal, reply) =>
       (ordinal, .yield reply)
 
-def compile (environment : Engine.RelationEnv) (language : LanguageDef) : Program Request Reply Empty RuleId :=
+def compile (environment : Engine.RelationEnv) (language : LanguageDef.Source) : Program Request Reply Empty RuleId :=
   Enumeration.program (entries environment language)
 
 /-- Replay one relation citation at the retained tuple and match ordinals. -/
-def readRelation (environment : Engine.RelationEnv) (language : LanguageDef)
+def readRelation (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (known : Bindings) (arguments : List Pattern) (tuplePos matchPos : Nat) :
     Option (List Pattern × Bindings) := do
   let tuple ← (relationTuples environment language name known arguments)[tuplePos]?
@@ -154,7 +154,7 @@ def readRelation (environment : Engine.RelationEnv) (language : LanguageDef)
   let final ← mergeBindings known extra
   return (tuple, final)
 
-theorem readRelation_exact (environment : Engine.RelationEnv) (language : LanguageDef)
+theorem readRelation_exact (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (known : Bindings) (arguments : List Pattern) (tuplePos matchPos : Nat)
     (tuple : List Pattern) (final : Bindings) :
     (compile environment language).entry (.relation name known arguments) (.relation name tuplePos matchPos)
@@ -175,7 +175,7 @@ theorem readRelation_exact (environment : Engine.RelationEnv) (language : Langua
         (extra, matchPos), List.mk_mem_zipIdx_iff_getElem?.mpr extend, final, merged, rfl⟩
     · exact ⟨rfl, rfl⟩
 
-private theorem initial_admitted (environment : Engine.RelationEnv) (language : LanguageDef)
+private theorem initial_admitted (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (request : Request) (reply : Reply) (found : reply ∈ initial environment language request) :
     ∃ id, (id, .yield reply) ∈ entries environment language request := by
   cases request with
@@ -184,7 +184,7 @@ private theorem initial_admitted (environment : Engine.RelationEnv) (language : 
     obtain ⟨⟨ordinal, reply'⟩, seen, rfl⟩ := List.mem_map.mp found
     exact ⟨ordinal, List.mem_map.mpr ⟨_, seen, rfl⟩⟩
 
-private theorem relation_answers (environment : Engine.RelationEnv) (language : LanguageDef)
+private theorem relation_answers (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (depth : Nat) (name : String) (known : Bindings) (arguments : List Pattern) :
     answersFrom (entries environment language) (initial environment language) depth
       (.relation name known arguments) = relationMenu environment language name known arguments := by
@@ -205,7 +205,7 @@ private theorem receive_exact (known : Bindings) (output : Pattern) (reply : Ans
   | none => rfl
   | some matched => cases merged : mergeBindings known matched <;> simp [merged]
 
-private theorem premise_answers (environment : Engine.RelationEnv) (language : LanguageDef)
+private theorem premise_answers (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (call : Pattern → List Answer) (sites : Pattern) (current : Bindings)
     {premise : Premise} {source output : Pattern} (endpoints : stepEndpoints premise = some (source, output))
     (shape : tree output = true) :
@@ -218,7 +218,7 @@ private theorem premise_answers (environment : Engine.RelationEnv) (language : L
     obtain ⟨rfl, rfl⟩ := endpoints
     simp only [premiseAtUsing, isBase, Bool.false_eq_true, ite_false, stepEndpoints, read]
 
-private theorem stepBody_answers (environment : Engine.RelationEnv) (language : LanguageDef)
+private theorem stepBody_answers (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (call : Request → List Reply) (reduce : Pattern → List Answer)
     (stepReturns : ∀ t, call (.step t) = (reduce t).map Reply.reduced)
     (sites : Pattern) (current : Bindings) {p : Premise}
@@ -239,7 +239,7 @@ private theorem stepBody_answers (environment : Engine.RelationEnv) (language : 
     | none => rfl
     | some proof => simp
 
-private theorem relationBody_answers (environment : Engine.RelationEnv) (language : LanguageDef)
+private theorem relationBody_answers (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (call : Request → List Reply) (reduce : Pattern → List Answer)
     (name : String) (current : Bindings) (arguments : List Pattern) (sites : Pattern)
     (read : call (.relation name current arguments) = relationMenu environment language name current arguments)
@@ -262,13 +262,13 @@ private theorem relationBody_answers (environment : Engine.RelationEnv) (languag
   intro extra _
   cases mergeBindings current extra.1 <;> simp
 
-structure Returns (environment : Engine.RelationEnv) (language : LanguageDef)
+structure Returns (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (call : Request → List Reply) (reduce : Pattern → List Answer) : Prop where
   step : ∀ t, call (.step t) = (reduce t).map Reply.reduced
   relation : ∀ name known arguments,
     call (.relation name known arguments) = relationMenu environment language name known arguments
 
-private theorem premiseBody_answers (environment : Engine.RelationEnv) (language : LanguageDef)
+private theorem premiseBody_answers (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (call : Request → List Reply) (reduce : Pattern → List Answer)
     (returns : Returns environment language call reduce) (sites : Pattern) (current : Bindings) (p : Premise)
     (supported : supportedPremise p = true) (finish : Witness → Bindings → Code) :
@@ -309,7 +309,7 @@ private theorem supported_of_plan {p : Premise} {relations : List LogicRelationD
     supportedPremise p = true := by
   cases p <;> first | exact supported | rfl | simp [ScopedPremises.supported, stepTree, stepEndpoints] at supported
 
-theorem premises_answers (environment : Engine.RelationEnv) (language : LanguageDef)
+theorem premises_answers (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (call : Request → List Reply) (reduce : Pattern → List Answer)
     (returns : Returns environment language call reduce) (sites : Pattern) (goals : List Premise)
     (supported : goals.all supportedPremise = true) (current : Bindings)
@@ -328,7 +328,7 @@ theorem premises_answers (environment : Engine.RelationEnv) (language : Language
     rintro ⟨proof, next⟩ _
     exact ih supported.2 next (fun tail => finish (proof :: tail))
 
-theorem answersAt_eq_stepsAt (environment : Engine.RelationEnv) (language : LanguageDef)
+theorem answersAt_eq_stepsAt (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (supported : ∀ rule ∈ language.rewrites, rule.premises.all supportedPremise = true)
     (depth : Nat) (subject : Pattern) :
     answersFrom (entries environment language) (initial environment language) depth (.step subject) =
@@ -358,7 +358,7 @@ theorem answersAt_eq_stepsAt (environment : Engine.RelationEnv) (language : Lang
 
 /-- Every finite call walk returns an authored proof occurrence, and every
 authored derivation of this fragment returns its witness through calls. -/
-theorem compile_correct (environment : Engine.RelationEnv) (language : LanguageDef)
+theorem compile_correct (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (supported : ∀ rule ∈ language.rewrites, rule.premises.all supportedPremise = true)
     (subject target : Pattern) (proof : Witness) :
     (∃ trace, Walk (compile environment language) ⟨.call (.step subject), []⟩ trace
@@ -370,7 +370,7 @@ theorem compile_correct (environment : Engine.RelationEnv) (language : LanguageD
   exact ⟨fun ⟨_, seen⟩ => stepValid_of_mem_stepsAt environment language seen,
     fun valid => ⟨proof.depth, mem_stepsAt_of_stepValid environment language valid le_rfl⟩⟩
 
-theorem compile_correct_of_plans (environment : Engine.RelationEnv) (language : LanguageDef)
+theorem compile_correct_of_plans (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     {relations : List LogicRelationDecl}
     (plans : (i : Fin language.rewrites.length) → ScopedPremises.Plan language (language.rewrites.get i) relations)
     (subject target : Pattern) (proof : Witness) :
@@ -384,7 +384,7 @@ theorem compile_correct_of_plans (environment : Engine.RelationEnv) (language : 
 
 open Control.LocalStrategy (Evaluates evaluates_withRootMenus_iff)
 
-theorem returns_iff_step (environment : Engine.RelationEnv) (language : LanguageDef)
+theorem returns_iff_step (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     {relations : List LogicRelationDecl}
     (plans : (i : Fin language.rewrites.length) → ScopedPremises.Plan language (language.rewrites.get i) relations)
     (subject : Pattern) (answer : Answer) :
@@ -396,7 +396,7 @@ theorem returns_iff_step (environment : Engine.RelationEnv) (language : Language
 /-- Inferred capture declarations allow a typed compilation to use the
 same complete proof tree, with the original rule ordinals and premise
 witnesses retained. -/
-theorem returns_iff_authored (environment : Engine.RelationEnv) (language : LanguageDef)
+theorem returns_iff_authored (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     {relations : List LogicRelationDecl}
     (plans : (i : Fin (EvaluationImplicitCapture.language language).rewrites.length) →
       ScopedPremises.Plan (EvaluationImplicitCapture.language language)
@@ -439,7 +439,7 @@ theorem strategy_correct (p : EvaluationLocalWords.Strategies) (environment : En
 
 section Comparison
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 /-- On the fragment with single-valued reply matching, preserving the
 ordered answer list also preserves repeated proofs. -/

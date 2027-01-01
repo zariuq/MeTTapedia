@@ -67,7 +67,7 @@ def fire : RewriteRule :=
 
 theorem fire_leftByCapture : leftByCapture fire = true := leftByCapture_of_binderFree rfl rfl
 
-def aliased : LanguageDef :=
+def aliased : LanguageDef.Source :=
   { name := "Aliased", types := ["Term"], terms := [constantRule "A", constantRule "B", constantRule "C"],
     equations := [aliasEquation], rewrites := [fire] }
 
@@ -203,13 +203,13 @@ theorem matchRel_constant {name : String} {term : Pattern} {bindings : Bindings}
 
 /-- **The laws of the language**: the equation `A = B` over the three constants. The canonical forms
 depend only on these, whatever the rules. -/
-structure AliasLaws (language : LanguageDef) : Prop where
+structure AliasLaws (language : LanguageDef.Source) : Prop where
   equations : language.equations = [aliasEquation]
   terms : language.terms = [constantRule "A", constantRule "B", constantRule "C"]
 
 theorem aliased_laws : AliasLaws aliased := ⟨rfl, rfl⟩
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem params_nil (laws : AliasLaws language) {rule : GrammarRule} (member : rule ∈ language.terms) :
     rule.params = [] := by
@@ -555,7 +555,7 @@ def fireA : RewriteRule := { fire with name := "FireA", left := constant "A" }
 
 theorem fireA_leftByCapture : leftByCapture fireA = true := leftByCapture_of_binderFree rfl rfl
 
-def aliasedWrong : LanguageDef := { aliased with name := "AliasedWrong", rewrites := [fireA] }
+def aliasedWrong : LanguageDef.Source := { aliased with name := "AliasedWrong", rewrites := [fireA] }
 
 theorem aliasedWrong_laws : AliasLaws aliasedWrong := ⟨rfl, rfl⟩
 

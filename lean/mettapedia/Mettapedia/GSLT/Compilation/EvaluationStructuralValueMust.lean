@@ -62,7 +62,7 @@ private theorem may_of_must {goal : α → Prop} {a : α} (all : Inevitable R go
     obtain ⟨b,rest,done_⟩ := ih next edge
     exact ⟨b,.head edge rest,done_⟩
 
-theorem must_value_iff {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {sort : String}
+theorem must_value_iff {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv) {sort : String}
     (checked : check p n l sort = true) {t : Pattern}
     (val : Control.StructuralValues.Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : LanguageDef.WellSorted.FreeTypeContext} {bound} (typed : LanguageDef.WellSorted.HasType p.language free bound t (.base sort))

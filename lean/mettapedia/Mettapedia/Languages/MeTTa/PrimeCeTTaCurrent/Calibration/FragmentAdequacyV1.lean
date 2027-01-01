@@ -251,7 +251,7 @@ def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
       .simple ("argument" ++ toString index) (.base calibrationCacheProfile.dataSort)
     syntaxPattern := [] }
 
-def cacheLanguage : LanguageDef :=
+def cacheLanguage : LanguageDef.Source :=
   { name := calibrationCacheProfile.cacheName
     types := [TypeDecl.plain calibrationCacheProfile.dataSort]
     terms := [dataConstructor "wex.add" 2,
@@ -285,9 +285,9 @@ def projectedCache : Except
   RuleSchemaArityProjection.project calibrationCacheProfile
     canonicalRules
 
-private theorem cache_language_valid : cache.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [cache, cacheLanguage, dataConstructor, calibrationCacheProfile, LanguageDef.typeNames,
+private theorem cache_language_valid : cache.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [cache, cacheLanguage, dataConstructor, calibrationCacheProfile, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem cache_is_valid : cache.isValid = true := by

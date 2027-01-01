@@ -29,7 +29,7 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 open Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
 open Mettapedia.OSLF.Framework.WMCalculusReadingCategory
 
-protected abbrev wmLanguage : LanguageDef :=
+protected abbrev wmLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- The native context of state-query requests is natural in a lawful

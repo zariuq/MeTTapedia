@@ -79,23 +79,23 @@ theorem exists_of_isOk {ε α : Type} {r : Except ε α} (ok : r.isOk = true) : 
 
 /-- The elaborated grammar and equations with the rules as written, in the representation of the terms, with their
 inferred sorts. -/
-def beforeRows (elaborated written : LanguageDef) : LanguageDef :=
+def beforeRows (elaborated written : LanguageDef.Source) : LanguageDef.Source :=
   unwrapLanguage { elaborated with
     «rewrites» := written.rewrites.zipWith (fun writtenRule elaboratedRule =>
       { writtenRule with typeContext := elaboratedRule.typeContext }) elaborated.rewrites }
 
 /-! ## Rholang: a communication that produced no term now substitutes -/
 
-def rholang : LanguageDef := module_language_view% Rholang.language.toOption
+def rholang : LanguageDef.Source := module_language_view% Rholang.language.toOption
 
 #guard Rholang.language.toOption == some rholang
 
-def rholangWritten : LanguageDef := module_language_view% (writtenLanguage Rholang.library Rholang.module)
+def rholangWritten : LanguageDef.Source := module_language_view% (writtenLanguage Rholang.library Rholang.module)
 
 #guard writtenLanguage Rholang.library Rholang.module == some rholangWritten
 
 /-- Rholang's rules as elaboration wrote them before their applications were substitutions. -/
-def rholangBefore : LanguageDef := beforeRows rholang rholangWritten
+def rholangBefore : LanguageDef.Source := beforeRows rholang rholangWritten
 
 /-- **The elaborated rules are the rules as written, with explicit substitutions.** -/
 theorem rholang_substitutes_written : rekindLanguage (explicitSubstLanguage rholangBefore) = rholang := by
@@ -114,11 +114,11 @@ theorem rholang_rcomm_right :
   decide_cbv
 
 /-- The canonical presentation, binder metadata erased, as object terms carry it. -/
-def rholangCanonical : LanguageDef := module_language_view% (some rholang.eraseBinderMetadata)
+def rholangCanonical : LanguageDef.Source := module_language_view% (some rholang.eraseBinderMetadata)
 
 theorem rholang_canonical : rholang.eraseBinderMetadata = rholangCanonical := by decide_cbv
 
-def rholangBeforeCanonical : LanguageDef := rholangBefore.eraseBinderMetadata
+def rholangBeforeCanonical : LanguageDef.Source := rholangBefore.eraseBinderMetadata
 
 def zero : Pattern := .apply "PZero" []
 
@@ -194,11 +194,11 @@ theorem rholang_compiled : ∃ program, clausesOf rholangCanonical [] = .ok prog
 
 /-! ## CollectionNamedSets: a dead rule now fires -/
 
-def namedSets : LanguageDef := module_language_view% CollectionNamedSets.language.toOption
+def namedSets : LanguageDef.Source := module_language_view% CollectionNamedSets.language.toOption
 
 theorem namedSets_loaded : CollectionNamedSets.language.toOption = some namedSets := by decide_cbv
 
-def namedSetsWritten : LanguageDef :=
+def namedSetsWritten : LanguageDef.Source :=
   module_language_view% (writtenLanguage CollectionNamedSets.library CollectionNamedSets.module)
 
 theorem namedSetsWritten_loaded :
@@ -206,7 +206,7 @@ theorem namedSetsWritten_loaded :
   decide_cbv
 
 /-- The rules as elaboration wrote them before their literals were read at the kinds of their positions. -/
-def namedSetsBefore : LanguageDef := beforeRows namedSets namedSetsWritten
+def namedSetsBefore : LanguageDef.Source := beforeRows namedSets namedSetsWritten
 
 /-- **The elaborated rules are the rules as written, with their literals at the kinds of their positions.** -/
 theorem namedSets_rekinds_written : rekindLanguage (explicitSubstLanguage namedSetsBefore) = namedSets := by
@@ -313,11 +313,11 @@ theorem namedSetsBefore_steps_kept {free : FreeTypeContext} {bound : List TypeEx
 
 /-! ## OrientedRho: a substitution chain -/
 
-def oriented : LanguageDef := module_language_view% OrientedRho.language.toOption
+def oriented : LanguageDef.Source := module_language_view% OrientedRho.language.toOption
 
 #guard OrientedRho.language.toOption == some oriented
 
-def orientedCanonical : LanguageDef := oriented.eraseBinderMetadata
+def orientedCanonical : LanguageDef.Source := oriented.eraseBinderMetadata
 
 /-- `OrientedRho`'s `RComm`, elaborated: each continuation is the chain `[Q/#0]([D/#0]P)`. -/
 theorem orientedComm_substitutions :

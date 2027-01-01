@@ -25,7 +25,7 @@ open LanguageDef.WellSorted
 open TypedOccurrences (Formation Assigned)
 open Control.OperatorTemplates (slots)
 
-variable {r : RewriteRule} {k : Syntax.LanguageDef} {sets : Bindings}
+variable {r : RewriteRule} {k : Syntax.LanguageDef.Source} {sets : Bindings}
   {F : FreeTypeContext} {Γ : List TypeExpr} {s : Pattern} {profile : Formation}
 
 theorem Shape.assigned (h : Shape r) {args : List Pattern} (len : args.length = h.parameters.length)
@@ -49,11 +49,11 @@ private theorem lookup (g : Pattern → Pattern) (bs : Bindings) (name : String)
     (values g bs).lookup name = (bs.lookup name).map g := by
   simp only [Bindings.lookup,Expansion.values_find,Option.map_map,Function.comp_def]
 
-def acceptsLocal (k : Syntax.LanguageDef) (Δ : List TypeExpr) (formal : Bindings)
+def acceptsLocal (k : Syntax.LanguageDef.Source) (Δ : List TypeExpr) (formal : Bindings)
     (x : String × List TypeExpr × TypeExpr) : Bool :=
   (formal.lookup x.1).any fun p => x.2.1.isEmpty && checkHasType k .empty Δ p x.2.2
 
-def aligned (k : Syntax.LanguageDef) (h : Shape r) (profile : Formation) : Bool :=
+def aligned (k : Syntax.LanguageDef.Source) (h : Shape r) (profile : Formation) : Bool :=
   match Inputs.schematic.matchLeft r h.subject with
   | [formal] =>
     k.terms.all fun op =>

@@ -34,12 +34,12 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
 
 /-! ## Chains of steps -/
 
 /-- A chain of steps of the static equivalence. -/
-abbrev Path (base : BasePremiseEvaluator) (language : LanguageDef) :
+abbrev Path (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Pattern → Pattern → Prop :=
   Relation.ReflTransGen (EquationContextStep base language)
 

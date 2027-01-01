@@ -322,7 +322,7 @@ theorem constructorLabels_disjoint :
 constructor lookup. -/
 theorem generatedConstructorArityRefines :
     ConstructorArityRefines coldSource.language
-      generatedDefinition.toLanguageDef := by
+      generatedDefinition.toSource := by
   intro head arity valid
   have extended := languageHasConstructorArity_withAddedTerms
     coldSource.language generatedTermRows constructorLabels_disjoint valid
@@ -342,7 +342,7 @@ theorem rootTyping_fixedConstructors
 /-- Source-local alpha-renaming plus signature refinement qualifies the exact
 authored left endpoint in the flat target. -/
 theorem authoredSource_fixedConstructors (slot : Occurrence demand) :
-    fixedConstructorsValid generatedDefinition.toLanguageDef
+    fixedConstructorsValid generatedDefinition.toSource
       (authoredSource demand slot) = true := by
   unfold authoredSource authoredPattern
   rw [fixedConstructorsValid_renameFVars, typingAt_eq_rootTyping]
@@ -351,7 +351,7 @@ theorem authoredSource_fixedConstructors (slot : Occurrence demand) :
 
 /-- The exact authored right endpoint is qualified by the same transport. -/
 theorem authoredTarget_fixedConstructors (slot : Occurrence demand) :
-    fixedConstructorsValid generatedDefinition.toLanguageDef
+    fixedConstructorsValid generatedDefinition.toSource
       (authoredTarget demand slot) = true := by
   unfold authoredTarget authoredPattern
   rw [fixedConstructorsValid_renameFVars, typingAt_eq_rootTyping]
@@ -360,7 +360,7 @@ theorem authoredTarget_fixedConstructors (slot : Occurrence demand) :
 
 /-- At a root site the selected focus is the authored left endpoint. -/
 theorem authoredFocus_fixedConstructors (slot : Occurrence demand) :
-    fixedConstructorsValid generatedDefinition.toLanguageDef
+    fixedConstructorsValid generatedDefinition.toSource
       (authoredFocus demand slot) = true := by
   unfold authoredFocus authoredPattern
   rw [fixedConstructorsValid_renameFVars, typingAt_eq_rootTyping]
@@ -369,13 +369,13 @@ theorem authoredFocus_fixedConstructors (slot : Occurrence demand) :
 
 /-- Exact carrier-name factorization of the generated source extension. -/
 theorem generatedDefinition_typeNames :
-    generatedDefinition.toLanguageDef.typeNames =
+    generatedDefinition.toSource.typeNames =
       coldSource.language.typeNames ++
         generatedTypeRows.map TypeDecl.name := by
-  simp [LanguageDef.typeNames, generatedDefinition_types, List.map_append]
+  simp [LanguageDef.Source.typeNames, generatedDefinition_types, List.map_append]
 
 private theorem generatedDefinition_constructorSignatures :
-    constructorSignatures generatedDefinition.toLanguageDef =
+    constructorSignatures generatedDefinition.toSource =
       constructorSignatures coldSource.language ++
         generatedTermRows.map (fun declaration =>
           (declaration.label, declaration.params.length)) := by
@@ -383,7 +383,7 @@ private theorem generatedDefinition_constructorSignatures :
 
 /-- Exact constructor-label factorization of the generated source extension. -/
 theorem generatedDefinition_constructorLabels :
-    constructorLabels generatedDefinition.toLanguageDef =
+    constructorLabels generatedDefinition.toSource =
       constructorLabels coldSource.language ++
         generatedTermRows.map (fun declaration => declaration.label) := by
   simp [constructorLabels, generatedDefinition_terms, List.map_append]
@@ -596,7 +596,7 @@ private theorem generatedDefinition_termLabels_nodup :
 
 private def generatedExtendsFor (rewrite : RewriteRule)
     (membership : rewrite ∈ language.rewrites) :
-    ExtendsFor language generatedDefinition.toLanguageDef rewrite where
+    ExtendsFor language generatedDefinition.toSource rewrite where
   addedTypes := generatedTypeRows.map TypeDecl.name
   addedSignatures := generatedTermRows.map (fun declaration =>
     (declaration.label, declaration.params.length))
@@ -615,7 +615,7 @@ private def generatedExtendsFor (rewrite : RewriteRule)
 
 private theorem generatedDefinition_rewrites_validate :
     ∀ rewrite ∈ generatedDefinition.rewrites,
-      LanguageDef.validateRewrite generatedDefinition.toLanguageDef rewrite =
+      LanguageDef.Source.validateRewrite generatedDefinition.toSource rewrite =
         [] := by
   intro rewrite membership
   rw [generatedDefinition_rewrites] at membership
@@ -627,40 +627,40 @@ private theorem generatedDefinition_rewrites_validate :
 
 private theorem generatedBaseTermRows_category :
     ∀ term ∈ coldSource.language.terms ++ generatedBaseTermRows,
-      term.category ∈ generatedDefinition.toLanguageDef.typeNames := by
+      term.category ∈ generatedDefinition.toSource.typeNames := by
   decide +kernel
 
 private theorem generatedBaseTermRows_parameters :
     ∀ term ∈ coldSource.language.terms ++ generatedBaseTermRows,
       ∀ parameter ∈ term.params,
         ∀ typeName ∈ (TermParam.typeExpr parameter).baseNames,
-      typeName ∈ generatedDefinition.toLanguageDef.typeNames := by
+      typeName ∈ generatedDefinition.toSource.typeNames := by
   decide +kernel
 
 private theorem generatedVariableTerm_category
     (term : GrammarRule)
     (membership : term ∈
       SelectedNativeTypeAuthoredVariableClaim.terms demand) :
-    term.category ∈ generatedDefinition.toLanguageDef.typeNames := by
+    term.category ∈ generatedDefinition.toSource.typeNames := by
   obtain ⟨row, rowMembership, termMembership⟩ :=
     List.mem_flatten.mp membership
   obtain ⟨slot, rfl⟩ := List.mem_ofFn.mp rowMembership
   obtain ⟨binding, rfl⟩ := List.mem_ofFn.mp termMembership
   change ContextualInference.formulaType.name ∈
-    generatedDefinition.toLanguageDef.typeNames
+    generatedDefinition.toSource.typeNames
   decide +kernel
 
 private theorem generatedGuardTerm_category
     (term : GrammarRule)
     (membership : term ∈
       SelectedNativeTypeBoundRelationClaim.terms guardProfile) :
-    term.category ∈ generatedDefinition.toLanguageDef.typeNames := by
+    term.category ∈ generatedDefinition.toSource.typeNames := by
   obtain ⟨row, rowMembership, termMembership⟩ :=
     List.mem_flatten.mp membership
   obtain ⟨slot, rfl⟩ := List.mem_ofFn.mp rowMembership
   obtain ⟨premise, rfl⟩ := List.mem_ofFn.mp termMembership
   change ContextualInference.formulaType.name ∈
-    generatedDefinition.toLanguageDef.typeNames
+    generatedDefinition.toSource.typeNames
   decide +kernel
 
 private theorem retainedCarrierName_mem_generatedTypes
@@ -669,13 +669,13 @@ private theorem retainedCarrierName_mem_generatedTypes
       SelectedNativeTypeFoundation.stableCarrierNames demand.foundation ++
         SelectedNativeTypeSourceIndexedCarrierSupport.additionalCarrierNames
           demand) :
-    carrier ∈ generatedDefinition.toLanguageDef.typeNames := by
+    carrier ∈ generatedDefinition.toSource.typeNames := by
   have checked :
       ∀ candidate ∈
           SelectedNativeTypeFoundation.stableCarrierNames demand.foundation ++
             SelectedNativeTypeSourceIndexedCarrierSupport.additionalCarrierNames
               demand,
-        candidate ∈ generatedDefinition.toLanguageDef.typeNames := by
+        candidate ∈ generatedDefinition.toSource.typeNames := by
     decide +kernel
   exact checked carrier membership
 
@@ -685,7 +685,7 @@ private theorem generatedVariableTerm_parameters
       SelectedNativeTypeAuthoredVariableClaim.terms demand) :
     ∀ parameter ∈ term.params,
       ∀ typeName ∈ (TermParam.typeExpr parameter).baseNames,
-        typeName ∈ generatedDefinition.toLanguageDef.typeNames := by
+        typeName ∈ generatedDefinition.toSource.typeNames := by
   obtain ⟨row, rowMembership, termMembership⟩ :=
     List.mem_flatten.mp membership
   obtain ⟨slot, rfl⟩ := List.mem_ofFn.mp rowMembership
@@ -710,7 +710,7 @@ private theorem generatedGuardTerm_parameters
       SelectedNativeTypeBoundRelationClaim.terms guardProfile) :
     ∀ parameter ∈ term.params,
       ∀ typeName ∈ (TermParam.typeExpr parameter).baseNames,
-        typeName ∈ generatedDefinition.toLanguageDef.typeNames := by
+        typeName ∈ generatedDefinition.toSource.typeNames := by
   obtain ⟨row, rowMembership, termMembership⟩ :=
     List.mem_flatten.mp membership
   obtain ⟨slot, rfl⟩ := List.mem_ofFn.mp rowMembership
@@ -731,7 +731,7 @@ private theorem generatedGuardTerm_parameters
 
 private theorem generatedDefinition_terms_category :
     ∀ term ∈ generatedDefinition.terms,
-      term.category ∈ generatedDefinition.toLanguageDef.typeNames := by
+      term.category ∈ generatedDefinition.toSource.typeNames := by
   intro term membership
   rw [generatedDefinition_terms] at membership
   rcases List.mem_append.mp membership with source | rest
@@ -749,7 +749,7 @@ private theorem generatedDefinition_terms_parameters :
     ∀ term ∈ generatedDefinition.terms,
       ∀ parameter ∈ term.params,
         ∀ typeName ∈ (TermParam.typeExpr parameter).baseNames,
-          typeName ∈ generatedDefinition.toLanguageDef.typeNames := by
+          typeName ∈ generatedDefinition.toSource.typeNames := by
   intro term membership
   rw [generatedDefinition_terms] at membership
   rcases List.mem_append.mp membership with source | rest
@@ -768,7 +768,7 @@ private theorem generatedBaseConcreteSyntaxRowsValid :
       let boundNames := term.params.flatMap fun parameter =>
         TermParam.bodyName parameter :: TermParam.binderNames parameter
       term.syntaxPattern.all
-        (LanguageDef.concreteSyntaxItemAllowed boundNames)) = true := by
+        (LanguageDef.Source.concreteSyntaxItemAllowed boundNames)) = true := by
   decide +kernel
 
 private theorem generatedGuardConcreteSyntaxRowsValid :
@@ -776,7 +776,7 @@ private theorem generatedGuardConcreteSyntaxRowsValid :
       let boundNames := term.params.flatMap fun parameter =>
         TermParam.bodyName parameter :: TermParam.binderNames parameter
       term.syntaxPattern.all
-        (LanguageDef.concreteSyntaxItemAllowed boundNames)) = true := by
+        (LanguageDef.Source.concreteSyntaxItemAllowed boundNames)) = true := by
   apply List.all_eq_true.mpr
   intro term membership
   obtain ⟨row, rowMembership, termMembership⟩ :=
@@ -790,7 +790,7 @@ private theorem generatedVariableConcreteSyntaxRowsValid :
       let boundNames := term.params.flatMap fun parameter =>
         TermParam.bodyName parameter :: TermParam.binderNames parameter
       term.syntaxPattern.all
-        (LanguageDef.concreteSyntaxItemAllowed boundNames)) = true := by
+        (LanguageDef.Source.concreteSyntaxItemAllowed boundNames)) = true := by
   apply List.all_eq_true.mpr
   intro term membership
   obtain ⟨row, rowMembership, termMembership⟩ :=
@@ -800,9 +800,9 @@ private theorem generatedVariableConcreteSyntaxRowsValid :
   rfl
 
 private theorem generatedDefinition_concreteSyntaxRowsValid :
-    LanguageDef.concreteSyntaxRowsValid
-      generatedDefinition.toLanguageDef = true := by
-  unfold LanguageDef.concreteSyntaxRowsValid
+    LanguageDef.Source.concreteSyntaxRowsValid
+      generatedDefinition.toSource = true := by
+  unfold LanguageDef.Source.concreteSyntaxRowsValid
   rw [generatedDefinition_terms, generatedTermRows, List.all_append,
     List.all_append, List.all_append]
   have baseValid := generatedBaseConcreteSyntaxRowsValid
@@ -817,8 +817,8 @@ No proof traverses the complete profile merely to rediscover that every guard
 constructor returns `Formula`, uses retained source carriers, and has no
 concrete syntax. -/
 theorem generatedLanguage_validate :
-    generatedDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+    generatedDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   · simpa [coldSource, language] using generatedDefinition_equations
   · decide +kernel
   · exact generatedDefinition_termLabels_nodup
@@ -831,17 +831,17 @@ theorem generatedLanguage_validate :
 /-- Structural validation exposes duplicate-free carrier names for the exact
 generated target. -/
 theorem generatedDefinition_typeNames_nodup :
-    generatedDefinition.toLanguageDef.typeNames.Nodup :=
-  LanguageDef.typeNames_nodup_of_validate_eq_nil
-    generatedDefinition.toLanguageDef generatedLanguage_validate
+    generatedDefinition.toSource.typeNames.Nodup :=
+  LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
+    generatedDefinition.toSource generatedLanguage_validate
 
 /-- Structural validation exposes duplicate-free constructor labels for the
 exact generated target. -/
 theorem generatedDefinition_constructorLabels_nodup :
-    (generatedDefinition.toLanguageDef.terms.map
+    (generatedDefinition.toSource.terms.map
       (fun term => term.label)).Nodup :=
-  LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-    generatedDefinition.toLanguageDef generatedLanguage_validate
+  LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
+    generatedDefinition.toSource generatedLanguage_validate
 
 /-- Literal authored source, target, and focus patterns are admitted in the
 finished guarded target without consulting the cold compiler result. -/
@@ -882,7 +882,7 @@ theorem targetGuardAdmission (slot : Occurrence demand) :
       simpa [authoredPattern, Pattern.renameFVars] using
         SelectedNativeTypeSourceIndexedValidation.FixedPatternAdmission.fvar
           (SelectedNativeTypeGuardedSourceIndexedValidation.Target
-            demand supportSeparated guardProfile).toLanguageDef
+            demand supportSeparated guardProfile).toSource
           (renameVariable demand slot name)
 
 /-- All source-indexed formation and introduction rows pass the ordinary

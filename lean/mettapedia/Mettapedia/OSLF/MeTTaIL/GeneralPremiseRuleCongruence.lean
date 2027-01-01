@@ -20,12 +20,12 @@ theorem lookup_context_eq {first second : RewriteRule} (same : first.typeContext
   funext name
   simp only [lookupRuleType?,same]
 
-private theorem domains_context_eq (language : LanguageDef) {first second : RewriteRule}
+private theorem domains_context_eq (language : LanguageDef.Source) {first second : RewriteRule}
     (same : first.typeContext = second.typeContext) (bound : List TypeExpr) :
     SchemaTyping.declaredDomains language first bound = SchemaTyping.declaredDomains language second bound := by
   simp only [SchemaTyping.declaredDomains,same]
 
-theorem schemaValuesChecked_context_eq (language : LanguageDef) {first second : RewriteRule}
+theorem schemaValuesChecked_context_eq (language : LanguageDef.Source) {first second : RewriteRule}
     (same : first.typeContext = second.typeContext) (bound : List TypeExpr)
     (patterns : List Pattern) (types : List TypeExpr) :
     schemaValuesChecked language first bound patterns types = schemaValuesChecked language second bound patterns types := by
@@ -37,12 +37,12 @@ theorem schemaValuesChecked_context_eq (language : LanguageDef) {first second : 
     | cons type types =>
       simp only [schemaValuesChecked,domains_context_eq language same,lookup_context_eq same,ih]
 
-theorem sourceType_context_eq (language : LanguageDef) {first second : RewriteRule}
+theorem sourceType_context_eq (language : LanguageDef.Source) {first second : RewriteRule}
     (same : first.typeContext = second.typeContext) (pattern : Pattern) :
     sourceType? language first pattern = sourceType? language second pattern := by
   cases pattern <;> simp only [sourceType?,lookup_context_eq same]
 
-theorem premiseFlow_context_eq (language : LanguageDef) (provider : ProviderSnapshot)
+theorem premiseFlow_context_eq (language : LanguageDef.Source) (provider : ProviderSnapshot)
     {first second : RewriteRule} (same : first.typeContext = second.typeContext)
     (spec : RuleBindingSpec) (available : List String) (premise : Premise) :
     premiseFlow language provider first spec available premise = premiseFlow language provider second spec available premise := by
@@ -56,7 +56,7 @@ theorem premiseFlow_context_eq (language : LanguageDef) (provider : ProviderSnap
   | scopedStep step => simp only [premiseFlow,schemaValuesChecked_context_eq language same]
   | forAll collection parameter body ih => simp only [premiseFlow,ih,lookup_context_eq same]
 
-theorem premisesFlow_context_eq (language : LanguageDef) (provider : ProviderSnapshot)
+theorem premisesFlow_context_eq (language : LanguageDef.Source) (provider : ProviderSnapshot)
     {first second : RewriteRule} (same : first.typeContext = second.typeContext)
     (spec : RuleBindingSpec) (available : List String) (premises : List Premise) :
     premisesFlow language provider first spec available premises = premisesFlow language provider second spec available premises := by
@@ -64,7 +64,7 @@ theorem premisesFlow_context_eq (language : LanguageDef) (provider : ProviderSna
   | nil => rfl
   | cons premise premises ih => simp only [premisesFlow,premiseFlow_context_eq language provider same,ih]
 
-theorem rulePremisesAdmitted_fields_eq (language : LanguageDef) (provider : ProviderSnapshot)
+theorem rulePremisesAdmitted_fields_eq (language : LanguageDef.Source) (provider : ProviderSnapshot)
     {first second : RewriteRule} (same : first.typeContext = second.typeContext)
     (left : first.left = second.left) (right : first.right = second.right)
     (premises : first.premises = second.premises) (spec : RuleBindingSpec) :

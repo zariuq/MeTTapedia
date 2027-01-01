@@ -343,14 +343,14 @@ end Sound
 /-! ## The run rule by rule -/
 
 /-- The conditions of the run rule by rule with two arguments are freshness checks. -/
-theorem premiseRelations_fresh (relEnv : RelationEnv) (language : LanguageDef) :
+theorem premiseRelations_fresh (relEnv : RelationEnv) (language : LanguageDef.Source) :
     Fresh (DemandRules.premiseRelations relEnv language) := by
   rintro name a b value (⟨_, _, _, _, arguments, -, -⟩ | ⟨_, _, _, rfl, _⟩)
   · simp at arguments
   · rfl
 
 /-- **The run rule by rule saturates at a term with a closed table** that holds the calls the term makes first. -/
-theorem perRule_saturates_of_closedTable (relEnv : RelationEnv) {language : LanguageDef} {supply : List String}
+theorem perRule_saturates_of_closedTable (relEnv : RelationEnv) {language : LanguageDef.Source} {supply : List String}
     {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program) {terms : Expr → Prop}
     (tables : ∀ x, terms x → ∃ table, closedTable (Compiler.perRuleProgram language program) table = true ∧
       startsAt (Compiler.perRuleProgram language program) [] (Compiler.hostedIndices language program) table x = true) :

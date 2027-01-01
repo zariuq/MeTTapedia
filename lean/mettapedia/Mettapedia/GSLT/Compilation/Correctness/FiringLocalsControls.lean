@@ -28,7 +28,7 @@ def child : RewriteRule := ⟨"Child",[],[],a,b,none⟩
 def parent (label : String) (locals : List (String × TypeExpr)) : RewriteRule :=
   ⟨label,locals,[.congruence a b],b,a,none⟩
 
-def language := LanguageDef.ofCore "Domain" [.plain "T",.plain "V",.plain "H",.plain "K"]
+def language := LanguageDef.Source.ofRows "Domain" [.plain "T",.plain "V",.plain "H",.plain "K"]
   [constant "A",constant "B"] [] [
     child, parent "Both" [("v",V),("h",H)], parent "Repeat" [("x",H),("y",V),("z",V)],
     parent "Other" [("x",K)]]

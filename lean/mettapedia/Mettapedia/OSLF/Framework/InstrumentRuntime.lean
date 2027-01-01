@@ -41,7 +41,7 @@ universe u
 variable {Symbols : Type u} {arity : Symbols → Nat}
 
 structure Presentation (Symbols : Type u) (arity : Symbols → Nat) where
-  language : LanguageDef
+  language : LanguageDef.Source
   declaration : Symbols → GrammarRule
   declared : ∀ constructor, declaration constructor ∈ language.terms
   arity_eq : ∀ constructor, (declaration constructor).params.length = arity constructor
@@ -129,7 +129,7 @@ theorem lower_injective (presentation : Presentation Symbols arity) :
       funext position
       exact inductionHypothesis position (congrFun entries position)
 
-structure AdministrativeFiring (language : LanguageDef) (rule : RewriteRule)
+structure AdministrativeFiring (language : LanguageDef.Source) (rule : RewriteRule)
     (source target : Pattern) where
   member : rule ∈ language.rewrites
   premiseFree : rule.premises = []
@@ -137,7 +137,7 @@ structure AdministrativeFiring (language : LanguageDef) (rule : RewriteRule)
   matched : bindings ∈ matchPatternForRule language rule source
   delivered : applyBindingsForRule language rule bindings = target
 
-theorem AdministrativeFiring.step {language : LanguageDef} {rule : RewriteRule}
+theorem AdministrativeFiring.step {language : LanguageDef.Source} {rule : RewriteRule}
     {source target : Pattern} (firing : AdministrativeFiring language rule source target)
     (base : BasePremiseEvaluator) : Step base language source target := by
   rw [← firing.delivered]

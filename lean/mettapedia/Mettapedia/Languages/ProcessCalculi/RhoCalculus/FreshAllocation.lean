@@ -27,7 +27,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 #module_tree "../../../../artifacts/oslf-languages/RhoWithNew.module" as Authored
 
-def language : LanguageDef := module_language_view% Authored.language.toOption
+def language : LanguageDef.Source := module_language_view% Authored.language.toOption
 
 theorem valid : language.validate = [] := by decide_cbv
 

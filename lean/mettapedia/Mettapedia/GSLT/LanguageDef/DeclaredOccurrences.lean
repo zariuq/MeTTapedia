@@ -366,7 +366,7 @@ end
 
 /-- **A renaming that keeps the sorts of the binders it moves keeps an object term of a sort**: its typing, its object
 form, its binder metadata and its scope. -/
-theorem renameAmbientBVarsAt_wellSorted {language : LanguageDef} {free : FreeTypeContext}
+theorem renameAmbientBVarsAt_wellSorted {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (sorted : OpenPatternWellSorted language free source type pattern) (rename : ℕ → ℕ)
     (preserves : PreservesBoundTypes source target rename) :

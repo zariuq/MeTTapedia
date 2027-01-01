@@ -18,7 +18,7 @@ a completed move query for every visited row and closure under its answers.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.CompiledObjectRunner
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
@@ -30,23 +30,23 @@ open EquationRules (moves)
 open CompiledMoveObservations.Language (row)
 open CompiledGSLT (RunsAsSortedGSLT)
 
-def ObjectReaches (env : RelationEnv) (canonical : LanguageDef) (bound : List TypeExpr) (type : TypeExpr)
+def ObjectReaches (env : RelationEnv) (canonical : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr)
     (s t : ObjectTerm canonical bound type) : Prop :=
   ∃ u, Relation.ReflTransGen (objectGSLT (engineBasePremises env) canonical bound type).Step s u ∧
     (objectEquations (engineBasePremises env) canonical bound type).r u t
 
-def frontier (env : RelationEnv) (canonical : LanguageDef) (program : List Clause) (input : Expr)
+def frontier (env : RelationEnv) (canonical : LanguageDef.Source) (program : List Clause) (input : Expr)
     (fuel depth : Nat) : List Expr :=
   DemandReachability.explore (DemandPremises.source env canonical) program moves fuel input depth
 
-def classify (env : RelationEnv) (canonical : LanguageDef) (program : List Clause) (input target : Expr)
+def classify (env : RelationEnv) (canonical : LanguageDef.Source) (program : List Clause) (input target : Expr)
     (fuel depth : Nat) : PrefixVerdicts.Verdict :=
   let states := frontier env canonical program input fuel depth
   if target ∈ states then .yes
   else if DemandReachability.graphClosed (DemandPremises.source env canonical) program moves fuel states then .no
   else .pending
 
-theorem classify_reached_iff_mem (env : RelationEnv) (canonical : LanguageDef) (program : List Clause)
+theorem classify_reached_iff_mem (env : RelationEnv) (canonical : LanguageDef.Source) (program : List Clause)
     (input target : Expr) (fuel depth : Nat) :
     classify env canonical program input target fuel depth = .yes ↔ target ∈ frontier env canonical program input fuel depth := by
   by_cases seen : target ∈ frontier env canonical program input fuel depth
@@ -54,7 +54,7 @@ theorem classify_reached_iff_mem (env : RelationEnv) (canonical : LanguageDef) (
   · simp only [classify,seen,↓reduceIte]
     split <;> simp
 
-variable {env : RelationEnv} {authored canonical : LanguageDef} {supply : List String} {type : TypeExpr}
+variable {env : RelationEnv} {authored canonical : LanguageDef.Source} {supply : List String} {type : TypeExpr}
 variable {program : List Clause} {bound : List TypeExpr}
 variable (verified : RunsAsSortedGSLT env authored canonical type supply) (stored : EquationRules.clausesOf canonical supply = .ok program)
 variable (context : bound ∈ collectionFreeContexts FreeTypeContext.empty)
@@ -121,7 +121,7 @@ private theorem retain {input endpoint : Expr} {fuel depth later : Nat}
 omit verified stored context in
 /-- A positive answer at any pair of budgets is eventually present at
 every larger diagonal budget for the same provider. -/
-theorem found_on_diagonal (env : RelationEnv) (canonical : LanguageDef) (program : List Clause)
+theorem found_on_diagonal (env : RelationEnv) (canonical : LanguageDef.Source) (program : List Clause)
     (moded : ∀ c ∈ program, DemandTransformation.Moded c) (input goal : Expr) {fuel depth : Nat}
     (found : classify env canonical program input goal fuel depth = .yes) :
     ∃ k, ∀ n ≥ k, classify env canonical program input goal n n = .yes := by

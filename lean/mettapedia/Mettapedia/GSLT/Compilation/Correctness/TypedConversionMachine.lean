@@ -24,16 +24,16 @@ open RelationReads (image EventAt reads uses)
 open ConversionReads (Ports changes pairs)
 open CallConversion (RequestAt Block calls Read)
 
-def Recorded (env : RelationEnv) (lang : LanguageDef) (T : Theory)
+def Recorded (env : RelationEnv) (lang : LanguageDef.Source) (T : Theory)
     (focus : Control RequestAt Response Empty) (result : Response) (p : Ports) :=
   ∃ trace : List (EventAt T env lang), Evaluation (calls T (image env lang)) focus result trace ∧
     reads trace = p.queries ∧ changes trace = p.equalities
 
-abbrev Resumes (env : RelationEnv) (lang : LanguageDef) (T : Theory)
+abbrev Resumes (env : RelationEnv) (lang : LanguageDef.Source) (T : Theory)
     (k : Continuation) (result : Response) (p : Ports) :=
   Recorded env lang T (.run (CallConversion.nested k)) result p
 
-variable {env : RelationEnv} {l : LanguageDef} {T : Theory} {v : Response} {p rest : Ports}
+variable {env : RelationEnv} {l : LanguageDef.Source} {T : Theory} {v : Response} {p rest : Ports}
 
 namespace Recorded
 
@@ -129,7 +129,7 @@ theorem fresh {site before final c} (next : Witness → Bindings → Continuatio
     (ok : final ∈ Guard.observe (some site) env l before (.freshness c))
     (tail : Resumes env l T (next (.base final) final) v rest) :
     Resumes env l T (RequestInputs.readPort .schematic site before (.freshness c) next) v rest := by
-  rw [RequestInputs.readPort,inspect]
+  rw [RequestInputs.readPort, readCall, inspect]
   rw [Guard.read_fresh,← fresh_exact] at ok
   exact read (.fresh before _ _ final ok) rfl tail
 

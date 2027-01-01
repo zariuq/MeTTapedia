@@ -36,7 +36,7 @@ open Mettapedia.OSLF.Framework.WMCalculusSemantics
 open Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 open Mettapedia.OSLF.PresheafNativeType
 
-abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- State pairs over the same authored-language presheaf base as the other

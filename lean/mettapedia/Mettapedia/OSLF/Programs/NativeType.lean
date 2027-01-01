@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.Scope.Arrows
 
 OSLF generates a type system from a language: native predicates on programs,
 with step modalities.  This module reads that type system at the level of one
-program `P` of a GSLT (in particular of `langGSLT lang` for a `LanguageDef`).
+program `P` of a GSLT (in particular of `langGSLT lang` for a `LanguageDef.Source`).
 
 **The native type of a program** (`nativeTypeOf`) is its equation class, the
 least native predicate it satisfies.

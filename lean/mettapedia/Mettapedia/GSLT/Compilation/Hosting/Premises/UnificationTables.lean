@@ -657,7 +657,7 @@ end Tables
 /-! ## The compiled programs -/
 
 /-- **The source's freshness check holds only of different rows.** -/
-theorem premiseRelations_apart (relEnv : RelationEnv) (language : LanguageDef) :
+theorem premiseRelations_apart (relEnv : RelationEnv) (language : LanguageDef.Source) :
     ∀ a b : Expr, DemandRules.premiseRelations relEnv language 0 [a, b] (.sym 0) → a ≠ b := by
   rintro a b (⟨relation, request, row, -, arguments, -, -⟩ | ⟨name, term, arguments, -, fresh⟩) same
   · simp at arguments
@@ -667,7 +667,7 @@ theorem premiseRelations_apart (relEnv : RelationEnv) (language : LanguageDef) :
     exact Mettapedia.OSLF.MeTTaIL.Substitution.isFresh_fvar_neq fresh rfl
 
 /-- **Every compiled program has only the library's clauses at relations 7 to 16**, and so has its run rule by rule. -/
-theorem compiled_libraryOnly {language : LanguageDef} {supply : List String} {program : List Clause}
+theorem compiled_libraryOnly {language : LanguageDef.Source} {supply : List String} {program : List Clause}
     (computed : EquationRules.clausesOf language supply = .ok program) :
     LibraryOnly (Compiler.perRuleProgram language program) := by
   intro c inside low high
@@ -699,7 +699,7 @@ def librarySettled : List ℕ := [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 /-- **A check that passes with the library settled saturates the run rule by rule**, at every term: the settled calls
 are finite by `library_callFinite`. -/
-theorem perRule_saturates_of_libraryCheck (relEnv : RelationEnv) {language : LanguageDef} {supply : List String}
+theorem perRule_saturates_of_libraryCheck (relEnv : RelationEnv) {language : LanguageDef.Source} {supply : List String}
     {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program)
     {fact : ℕ → Option ℤ} {rank : ℕ → ℕ} {path : ℕ → List Bool} {within : List ℕ}
     (checked : descentCheck fact rank path within librarySettled (Compiler.perRuleProgram language program) []

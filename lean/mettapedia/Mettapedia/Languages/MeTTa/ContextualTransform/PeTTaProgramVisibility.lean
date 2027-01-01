@@ -52,12 +52,12 @@ def staged (grain : Grain) : Policy
 def withViews (model : Model World Name Value Edit Candidate)
     (policy : Policy) (saved : Site World) : Model World Name Value Edit Candidate :=
   { model with
+    isFunction := fun world name =>
+      model.isFunction ((policy .dispatch).sample { saved with reached := world }) name
     argumentModes := fun world name =>
       model.argumentModes ((policy .modes).sample { saved with reached := world }) name
     candidates := fun world name =>
-      let site := { saved with reached := world }
-      if (model.candidates ((policy .dispatch).sample site) name).isEmpty then []
-      else model.candidates ((policy .clauses).sample site) name }
+      model.candidates ((policy .clauses).sample { saved with reached := world }) name }
 
 /-- Run the source using the chosen observations. Effects update the
 current world, including while a search remains suspended. -/
@@ -66,15 +66,7 @@ def evaluate (model : Model World Name Value Edit Candidate)
   eval (withViews model policy saved) body
 
 theorem withViews_live (model : Model World Name Value Edit Candidate) (saved : Site World) :
-    withViews model live saved = model := by
-  have candidates : (fun world name =>
-      if (model.candidates world name).isEmpty then [] else model.candidates world name) =
-      model.candidates := by
-    funext world name
-    cases model.candidates world name <;> rfl
-  change { model with argumentModes := model.argumentModes, candidates := fun world name =>
-    if (model.candidates world name).isEmpty then [] else model.candidates world name } = model
-  rw [candidates]
+    withViews model live saved = model := rfl
 
 theorem evaluate_live (model : Model World Name Value Edit Candidate) (saved : Site World)
     (body : Expr Name Value Edit) :
@@ -135,6 +127,9 @@ theorem entered_call_keeps_alternatives (model : Model World Name Value Edit Can
 implies equality of the evaluators, even when later effects change data. -/
 theorem evaluate_eq_of_views (model : Model World Name Value Edit Candidate)
     (first second : Policy) (older newer : Site World)
+    (dispatch : ∀ world name,
+      (withViews model first older).isFunction world name =
+        (withViews model second newer).isFunction world name)
     (modes : ∀ world name,
       (withViews model first older).argumentModes world name =
         (withViews model second newer).argumentModes world name)
@@ -143,32 +138,28 @@ theorem evaluate_eq_of_views (model : Model World Name Value Edit Candidate)
         (withViews model second newer).candidates world name)
     (body : Expr Name Value Edit) :
     evaluate model first older body = evaluate model second newer body := by
+  have dispatchFunctions := funext fun world => funext (dispatch world)
   have modeFunctions := funext fun world => funext (modes world)
   have selectedFunctions := funext fun world => funext (selection world)
   apply congrArg (fun evaluation => eval evaluation body)
-  dsimp only [withViews] at modeFunctions selectedFunctions
+  dsimp only [withViews] at dispatchFunctions modeFunctions selectedFunctions
   unfold withViews
-  rw [modeFunctions, selectedFunctions]
+  rw [dispatchFunctions, modeFunctions, selectedFunctions]
 
 /-- All policies agree when program observations are constant across the
 available worlds. Edits to data and other effects need not be constant. -/
 theorem evaluate_eq_of_constant_program (model : Model World Name Value Edit Candidate)
     (first second : Policy) (older newer : Site World)
+    (functions : ∀ (before after : World) (name : Name),
+      model.isFunction before name = model.isFunction after name)
     (modes : ∀ (before after : World) (name : Name),
       model.argumentModes before name = model.argumentModes after name)
     (clauses : ∀ (before after : World) (name : Name),
       model.candidates before name = model.candidates after name)
     (body : Expr Name Value Edit) :
     evaluate model first older body = evaluate model second newer body := by
-  apply evaluate_eq_of_views model first second older newer _ _ body
-  · intro world name
-    exact modes _ _ name
-  · intro world name
-    simp only [withViews]
-    rw [clauses ((first .dispatch).sample { older with reached := world })
-      ((second .dispatch).sample { newer with reached := world }) name,
-      clauses ((first .clauses).sample { older with reached := world })
-        ((second .clauses).sample { newer with reached := world }) name]
+  exact evaluate_eq_of_views model first second older newer (fun _ _ => functions _ _ _)
+    (fun _ _ => modes _ _ _) (fun _ _ => clauses _ _ _) body
 
 /-- A unit refreshed by covered edits uses the same plan as a fresh read
 at the next entry. The existing staged semantics supplies the invariant. -/

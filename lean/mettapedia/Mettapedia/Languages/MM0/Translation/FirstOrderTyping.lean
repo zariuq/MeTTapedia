@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
 # Many-sorted first-order declarations compiled to MM0
 
 The source typing judgment is `WellSorted.HasType`, derived from the authored
-`LanguageDef`. This translation admits ordinary parameters at declared base
+`LanguageDef.Source`. This translation admits ordinary parameters at declared base
 sorts. Object binders, function types, and collections require other fragments.
 Declaration names and their authored order remain available beside MM0's
 numeric signature. Context translation uses regular variables with empty
@@ -29,9 +29,9 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
 open Kernel FirstOrderSyntax
 
-def sortNames (language : LanguageDef) : List String := language.types.map (·.name)
+def sortNames (language : LanguageDef.Source) : List String := language.types.map (·.name)
 
-def constructorNames (language : LanguageDef) : List String := language.terms.map (·.label)
+def constructorNames (language : LanguageDef.Source) : List String := language.terms.map (·.label)
 
 /-- Only a declared base sort has a first-order MM0 sort index. -/
 def type? (sorts : List String) : TypeExpr → Option Nat
@@ -69,7 +69,7 @@ theorem type?_reference {localSorts joinedSorts : List String} {type : TypeExpr}
 
 /-- A decidable admission condition on one authored syntax signature. -/
 structure Signature where
-  language : LanguageDef
+  language : LanguageDef.Source
   distinctSorts : (sortNames language).Nodup
   distinctConstructors : (constructorNames language).Nodup
   ordinaryConstructors : ∀ rule ∈ language.terms,
@@ -85,13 +85,13 @@ def termSignature (source : Signature) : TermSignature := fun index => do
   let rule ← source.language.terms[index]?
   declaration? source.sorts rule
 
-def check (language : LanguageDef) : Bool :=
+def check (language : LanguageDef.Source) : Bool :=
   decide (sortNames language).Nodup && decide (constructorNames language).Nodup &&
     language.terms.all (fun rule => (declaration? (sortNames language) rule).isSome)
 
 /-- The source fragment is admitted from its declarations, rather than from
 a caller-supplied semantic correctness certificate. -/
-def admit? (language : LanguageDef) : Option Signature :=
+def admit? (language : LanguageDef.Source) : Option Signature :=
   if sortsDistinct : (sortNames language).Nodup then
     if constructorsDistinct : (constructorNames language).Nodup then
       if ordinary : language.terms.all
@@ -110,7 +110,7 @@ def admit? (language : LanguageDef) : Option Signature :=
     else none
   else none
 
-theorem admit?_isSome_iff (language : LanguageDef) :
+theorem admit?_isSome_iff (language : LanguageDef.Source) :
     (admit? language).isSome = true ↔ check language = true := by
   by_cases sortsDistinct : (sortNames language).Nodup
   · by_cases constructorsDistinct : (constructorNames language).Nodup
@@ -120,7 +120,7 @@ theorem admit?_isSome_iff (language : LanguageDef) :
     · simp [admit?, check, sortsDistinct, constructorsDistinct]
   · simp [admit?, check, sortsDistinct]
 
-theorem admit?_language {language : LanguageDef} {source : Signature}
+theorem admit?_language {language : LanguageDef.Source} {source : Signature}
     (admitted : admit? language = some source) : source.language = language := by
   unfold admit? at admitted
   split at admitted <;> try contradiction

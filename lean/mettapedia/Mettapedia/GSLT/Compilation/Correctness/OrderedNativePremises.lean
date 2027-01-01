@@ -22,7 +22,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredStages.Derived.Ordered
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Engine (RelationEnv)
 
-variable (v : View) (E : RelationEnv) (L : LanguageDef)
+variable (v : View) (E : RelationEnv) (L : LanguageDef.Source)
 
 def query (s : Frame) (bs : Bindings) (label : String) (args : List Pattern)
     (z : Bindings) : Option Mark := do

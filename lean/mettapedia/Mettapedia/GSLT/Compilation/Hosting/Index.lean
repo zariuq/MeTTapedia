@@ -238,33 +238,33 @@ inductive SourceClass
 the language's reduction to the step of its root program, the lift of one to rewriting of rows. -/
 structure FlatRootEntry : Type 1 where
   /-- The hosting on rewriting of rows. -/
-  rows : ∀ (relEnv : RelationEnv) {language : LanguageDef} {schemas : List (Tm × Tm)},
+  rows : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {schemas : List (Tm × Tm)},
     RootRewritesOnTheStep.compile language = .ok schemas →
       WeakCorrespondence (RootRewritesOnTheStep.sourceSystem relEnv language) (rewriting (rootRules schemas))
   /-- The hosting on the step of the program at one frame. -/
-  hosting : ∀ (relEnv : RelationEnv) {language : LanguageDef} {schemas : List (Tm × Tm)},
+  hosting : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {schemas : List (Tm × Tm)},
     RootRewritesOnTheStep.compile language = .ok schemas →
       WeakCorrespondence (RootRewritesOnTheStep.sourceSystem relEnv language) (stepSystem ℕ (rootRules schemas))
   /-- **Strict**: one firing for one source step. -/
-  strict : ∀ (relEnv : RelationEnv) {language : LanguageDef} {schemas : List (Tm × Tm)}
+  strict : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas), Strict (hosting relEnv compiled)
   /-- **State structure**: a term is hosted by the states that read as its one row. -/
-  state : ∀ (relEnv : RelationEnv) {language : LanguageDef} {schemas : List (Tm × Tm)}
+  state : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas) {a : Pattern} {s : SState ℕ},
       (hosting relEnv compiled).related a s ↔ ReadsBag s {encode a}
   /-- **Footprint**: every admitted firing at a hosting state uses the whole configuration, one row. -/
-  wholeFootprint : ∀ (relEnv : RelationEnv) {language : LanguageDef} {schemas : List (Tm × Tm)}
+  wholeFootprint : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas) {a : Pattern} {s : SState ℕ},
       (hosting relEnv compiled).related a s → ∀ g : Firing ℕ E (RuleSyntax.Program.ofList (rootRules schemas)) s.frame,
         (schematicStep ℕ (rootRules schemas)).Admits (s := s) g →
           Hosting.footprint (schematicStep ℕ (rootRules schemas)).toStep g = s.present ∧ s.present.card = 1
   /-- **No residue**, on rows. -/
-  noResidue : ∀ (relEnv : RelationEnv) {language : LanguageDef} {schemas : List (Tm × Tm)}
+  noResidue : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas) {a : Pattern} {M : Multiset Expr},
       (rows relEnv compiled).related a M →
         ¬ HoldsResidue (rows relEnv compiled).related (fun x y : Multiset Expr => x < y) a M
   /-- **Equations are refused** by the compiler. -/
-  equationsRefused : ∀ {language : LanguageDef}, language.equations ≠ [] →
+  equationsRefused : ∀ {language : LanguageDef.Source}, language.equations ≠ [] →
     RootRewritesOnTheStep.compile language = .error .staticEquations
   /-- **On the sorted source**: where the uniform compiler accepts the same presentation and it is equation-free, the
   hosting restricts to a strict weak correspondence from the object terms with the moves of the sorted GSLT. -/
@@ -287,27 +287,27 @@ structure FlatRootEntry : Type 1 where
 is a strict weak correspondence from the language's reduction on multisets of members to the step of its program. -/
 structure BagEntry : Type 1 where
   /-- The hosting on rewriting of rows. -/
-  rows : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule},
+  rows : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule},
     BagRewritesOnTheStep.compile language = .ok program →
       WeakCorrespondence (BagRewritesOnTheStep.sourceSystem relEnv language) (rewriting program)
   /-- The hosting on the step of the program at one frame. -/
-  hosting : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule},
+  hosting : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule},
     BagRewritesOnTheStep.compile language = .ok program →
       WeakCorrespondence (BagRewritesOnTheStep.sourceSystem relEnv language) (stepSystem ℕ program)
   /-- **Strict**: one firing for one source step. -/
-  strict : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule}
+  strict : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule}
     (compiled : BagRewritesOnTheStep.compile language = .ok program), Strict (hosting relEnv compiled)
   /-- **State structure**: a bag of members is hosted by the states that read as the bag of their rows. -/
-  state : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule}
+  state : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule}
     (compiled : BagRewritesOnTheStep.compile language = .ok program) {a : Multiset Pattern} {s : SState ℕ},
       (hosting relEnv compiled).related a s ↔ ReadsBag s (a.map encode)
   /-- **Parallel composition is union** of composable states. -/
-  union : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule}
+  union : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule}
     (compiled : BagRewritesOnTheStep.compile language = .ok program),
       ParallelIsUnion (fun (a : Multiset Pattern) (s : SState ℕ) => (hosting relEnv compiled).related a s)
         (fun a a' => a + a') Scope.beside Bag.Composable
   /-- **Footprint**: the rows of the matched members; the rest of the bag is the frame. -/
-  matchedFootprint : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule}
+  matchedFootprint : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule}
     (compiled : BagRewritesOnTheStep.compile language = .ok program) {a : Multiset Pattern} {s : SState ℕ},
       (hosting relEnv compiled).related a s → ∀ (g : Firing ℕ E (RuleSyntax.Program.ofList program) s.frame)
         (admitted : (schematicStep ℕ program).Admits (s := s) g),
@@ -317,13 +317,13 @@ structure BagEntry : Type 1 where
             BagStep relEnv language a (made + rest) ∧
             (hosting relEnv compiled).related (made + rest) ((schematicStep ℕ program).result g admitted)
   /-- **No residue**, on rows. -/
-  noResidue : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule}
+  noResidue : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule}
     (compiled : BagRewritesOnTheStep.compile language = .ok program) {a : Multiset Pattern} {M : Multiset Expr},
       (rows relEnv compiled).related a M →
         ¬ HoldsResidue (rows relEnv compiled).related (fun x y : Multiset Expr => x < y) a M
   /-- **Interchange preserved**: independent source steps are completed by independent firings on the ground
   first-order step. -/
-  interchange : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule},
+  interchange : ∀ (relEnv : RelationEnv) {language : LanguageDef.Source} {program : List SRule},
     BagRewritesOnTheStep.compile language = .ok program → ∀ {a b b' : Multiset Pattern},
       BagInterchange.IndependentSteps relEnv language a b b' → ∀ {C : Conf}, BagInterchange.Hosts a C →
         PreservesInterchange (AnnotatedRuns.firstOrder ground Prod.fst).toStep BagInterchange.Hosts
@@ -341,7 +341,7 @@ reduction, on a carrier of data closed under its steps, to the step of the compi
 to the evaluation of the compiled rules at the relations. -/
 structure QueryEntry : Type 1 where
   /-- The hosting on the evaluation of the compiled rules at the relations. -/
-  rows : ∀ {relEnv : RelationEnv} {language : LanguageDef} {inputs : String → ℕ → Bool}
+  rows : ∀ {relEnv : RelationEnv} {language : LanguageDef.Source} {inputs : String → ℕ → Bool}
     {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop},
     QueryPremises.Moded relEnv language inputs → DataRows relEnv language →
       QueryRulesOnTheStep.DataCarrier relEnv language carrier →
@@ -349,7 +349,7 @@ structure QueryEntry : Type 1 where
           WeakCorrespondence (RootRewritesOnTheStep.sourceSystem relEnv language)
             (relationEvaluation (QueryRulesOnTheStep.relations relEnv language) {ρ | ρ ∈ program})
   /-- The hosting on the step of the program at the graph, at one frame. -/
-  hosting : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef}
+  hosting : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef.Source}
     {inputs : String → ℕ → Bool} {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop},
     QueryPremises.Moded relEnv language inputs → DataRows relEnv language →
       QueryRulesOnTheStep.DataCarrier relEnv language carrier →
@@ -357,21 +357,21 @@ structure QueryEntry : Type 1 where
           WeakCorrespondence (RootRewritesOnTheStep.sourceSystem relEnv language)
             (programSystem O (Queries.graphProgram relEnv language program))
   /-- **Strict**: one firing for one source step. -/
-  strict : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef}
+  strict : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef.Source}
     {inputs : String → ℕ → Bool} {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop}
     (moded : QueryPremises.Moded relEnv language inputs) (dataRows : DataRows relEnv language)
     (carried : QueryRulesOnTheStep.DataCarrier relEnv language carrier)
     (compiled : QueryRulesOnTheStep.compile inputs language = .ok program),
       Strict (hosting O moded dataRows carried compiled)
   /-- **State structure**: a term of the carrier is hosted by the states that read as its one row. -/
-  state : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef}
+  state : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef.Source}
     {inputs : String → ℕ → Bool} {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop}
     (moded : QueryPremises.Moded relEnv language inputs) (dataRows : DataRows relEnv language)
     (carried : QueryRulesOnTheStep.DataCarrier relEnv language carrier)
     (compiled : QueryRulesOnTheStep.compile inputs language = .ok program) {a : Pattern} {s : SState O},
       (hosting O moded dataRows carried compiled).related a s ↔ carrier a ∧ ReadsBag s {encode a}
   /-- **The relation is the one of the existing correspondence** (`QueryRulesOnTheStep.stepCorrespondence`). -/
-  existing : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef}
+  existing : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef.Source}
     {inputs : String → ℕ → Bool} {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop}
     (moded : QueryPremises.Moded relEnv language inputs) (dataRows : DataRows relEnv language)
     (carried : QueryRulesOnTheStep.DataCarrier relEnv language carrier)
@@ -379,7 +379,7 @@ structure QueryEntry : Type 1 where
       (hosting O moded dataRows carried compiled).related a s ↔
         (QueryRulesOnTheStep.stepCorrespondence (O := O) moded dataRows carried compiled).related a s
   /-- **Footprint**: every admitted firing at a hosting state uses the whole configuration, one row. -/
-  wholeFootprint : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef}
+  wholeFootprint : ∀ (O : Type) [DecidableEq O] [Infinite O] {relEnv : RelationEnv} {language : LanguageDef.Source}
     {inputs : String → ℕ → Bool} {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop}
     (moded : QueryPremises.Moded relEnv language inputs) (dataRows : DataRows relEnv language)
     (carried : QueryRulesOnTheStep.DataCarrier relEnv language carrier)
@@ -390,7 +390,7 @@ structure QueryEntry : Type 1 where
             Hosting.footprint (step X O E (Queries.graphProgram relEnv language program)).toStep g = s.present ∧
               s.present.card = 1
   /-- **No residue**, on rows. -/
-  noResidue : ∀ {relEnv : RelationEnv} {language : LanguageDef} {inputs : String → ℕ → Bool}
+  noResidue : ∀ {relEnv : RelationEnv} {language : LanguageDef.Source} {inputs : String → ℕ → Bool}
     {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop}
     (moded : QueryPremises.Moded relEnv language inputs) (dataRows : DataRows relEnv language)
     (carried : QueryRulesOnTheStep.DataCarrier relEnv language carrier)
@@ -398,10 +398,10 @@ structure QueryEntry : Type 1 where
       (rows moded dataRows carried compiled).related a M →
         ¬ HoldsResidue (rows moded dataRows carried compiled).related (fun x y : Multiset Expr => x < y) a M
   /-- **Equations are refused** by the compiler. -/
-  equationsRefused : ∀ {inputs : String → ℕ → Bool} {language : LanguageDef}, language.equations ≠ [] →
+  equationsRefused : ∀ {inputs : String → ℕ → Bool} {language : LanguageDef.Source}, language.equations ≠ [] →
     QueryRulesOnTheStep.compile inputs language = .error .staticEquations
   /-- **Axis point** of the target step. -/
-  axis : ∀ (relEnv : RelationEnv) (language : LanguageDef) (program : List (RuleWithCondition ℕ Tm)),
+  axis : ∀ (relEnv : RelationEnv) (language : LanguageDef.Source) (program : List (RuleWithCondition ℕ Tm)),
     AxisPoint (Queries.graphProgram relEnv language program)
 
 /-- **The entry of binders and substitution.** It covers one calculus, context-indexed lambda reduction
@@ -885,7 +885,7 @@ structure DemandEntry where
   residue : ∀ (R : Relations) (program : List Clause) {x : Expr} {bag : Multiset Expr}, AtRow R program x bag →
     bag ≠ {current x} → HoldsResidue (AtRow R program) (· < ·) x bag
   /-- **Cost**: a move of the compiler's run costs at least eight firings. -/
-  cost : ∀ {language : LanguageDef} {supply : List String} {program : List Clause},
+  cost : ∀ {language : LanguageDef.Source} {supply : List String} {program : List Clause},
     EquationRules.clausesOf language supply = .ok program → ∀ (R : Relations) {x y : Expr}, y ≠ x →
       CostsAtLeast (source := equalityGSLT Expr (Moves R program EquationRules.moves))
         (target := bagSystem R (runRules program EquationRules.moves)) (AtRow R program) y
@@ -921,17 +921,17 @@ structure EvaluationContextsEntry : Type 1 where
   /-- **One firing per source step**, its successor read at every solution of its knowledge. -/
   firing : type_of% @EvaluationContexts.fired_iff_step
   /-- The hosting on a firing followed by settling. -/
-  hosting : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef}
+  hosting : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source}
     (spec : Control.AuthoredEvaluation.Spec), EvaluationContexts.Admitted lang → O →
       WeakCorrespondence (equalityGSLT Pattern (Control.AuthoredEvaluation.SourceStep env lang spec))
         (equalityGSLT (RuleSyntax.State (@RuleSyntax.Metagraph.RuleDomains.Values Unit) O)
           (EvaluationContexts.SettledStep spec.declaration lang))
   /-- **Strict**: one firing and its settling for one source step. -/
-  strict : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef}
+  strict : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source}
     (spec : Control.AuthoredEvaluation.Spec) (ok : EvaluationContexts.Admitted lang) (o₀ : O),
       Strict (hosting env spec ok o₀)
   /-- **State structure**: a term is hosted by the state with no knowledge whose one occurrence it labels. -/
-  state : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef}
+  state : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source}
     (spec : Control.AuthoredEvaluation.Spec) (ok : EvaluationContexts.Admitted lang) (o₀ : O) {a : Pattern}
     {s : RuleSyntax.State (@RuleSyntax.Metagraph.RuleDomains.Values Unit) O},
       (hosting env spec ok o₀).related a s ↔
@@ -940,7 +940,7 @@ structure EvaluationContextsEntry : Type 1 where
   its contractum, and changes no other occurrence. -/
   write : type_of% @EvaluationContexts.settled_write
   /-- **No residue.** -/
-  noResidue : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef}
+  noResidue : ∀ {O : Type} [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source}
     (spec : Control.AuthoredEvaluation.Spec) (ok : EvaluationContexts.Admitted lang) (o₀ : O) {a : Pattern}
     {s : RuleSyntax.State (@RuleSyntax.Metagraph.RuleDomains.Values Unit) O},
       (hosting env spec ok o₀).related a s →
@@ -1000,7 +1000,7 @@ structure PerRuleEntry : Type 1 where
     Premises.PerRule.composedRules program seeded [] = runRules program seeded
   /-- **One firing per rule that asks nothing**: a clause of the step relation that asks no question moves the image
   of a term at a place to the image of its successor in one firing. -/
-  direct : ∀ {R : Relations} {language : LanguageDef} {program : List Clause} {c : Clause}, c ∈ program →
+  direct : ∀ {R : Relations} {language : LanguageDef.Source} {program : List Clause} {c : Clause}, c ∈ program →
     c.relation = DemandRules.stepRelation → ∀ {conditions : List (Condition ℕ Tm)},
       Premises.PerRule.conditionsOf c.body = some conditions → ∀ {θ : ℕ → Expr},
         (∀ k ∈ conditions, R k.name (k.arguments.map (inst θ)) (inst θ k.value)) → ∀ context sort : Expr,
@@ -1009,7 +1009,7 @@ structure PerRuleEntry : Type 1 where
             ({current (.app context (.app sort (inst θ c.output)))} : Multiset Expr)
   /-- **Quiet where no rule applies**: in an equation-free language, the image of a term at a place that no clause of
   the step relation matches has no firing. -/
-  quiet : ∀ {R : Relations} {language : LanguageDef} {program : List Clause}, language.isEquationFree = true →
+  quiet : ∀ {R : Relations} {language : LanguageDef.Source} {program : List Clause}, language.isEquationFree = true →
     ∀ {context sort x : Expr},
       (∀ c ∈ program, c.relation = DemandRules.stepRelation → ∀ θ : ℕ → Expr, inst θ c.input ≠ x) →
         ∀ next : Multiset Expr, ¬ (bagSystem R (Premises.Compiler.perRuleRules language program)).Step
@@ -1041,7 +1041,7 @@ structure PerRuleEntry : Type 1 where
                   ReadsBag state ({current (EquationRules.placeRow bound type s.1)} : Multiset Expr)
   /-- **First-order rules ask nothing**: the compiled clauses of a language whose rules are first-order, with relation
   queries and freshness conditions as premises, ask nothing. -/
-  firstOrder : ∀ {language : LanguageDef} {supply : List String} {program : List Clause},
+  firstOrder : ∀ {language : LanguageDef.Source} {supply : List String} {program : List Clause},
     EquationRules.clausesOf language supply = .ok program →
       (∀ rule ∈ language.rewrites, Premises.FirstOrder.firstOrderRule rule = true) →
         Premises.FirstOrder.asksNothing program = true
@@ -1050,7 +1050,7 @@ structure PerRuleEntry : Type 1 where
   beyondFirstOrder : type_of% @Premises.FirstOrder.Controls.sameDepth_asksNothing
   /-- **The flat root class lies inside**: every rule of a language that the flat root compiler accepts is
   first-order. -/
-  rootFirstOrder : ∀ {language : LanguageDef} {schemas : List (Tm × Tm)},
+  rootFirstOrder : ∀ {language : LanguageDef.Source} {schemas : List (Tm × Tm)},
     RootRewritesOnTheStep.compile language = .ok schemas →
       ∀ rule ∈ language.rewrites, Premises.FirstOrder.firstOrderRule rule = true
   /-- **Negative control: the move by a step, hosted without unfolding, starts at the image of every place.** -/

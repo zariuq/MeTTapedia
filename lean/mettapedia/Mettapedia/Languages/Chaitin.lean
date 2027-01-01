@@ -17,7 +17,7 @@ public import Mettapedia.Languages.Chaitin.GSLT.CodePreparation
 
 The 1997 values, readers, and streaming evaluator share compositional pure
 semantics. The ordinary recursive table interpreter preserves and reflects
-termination and final configurations. A validated evaluator LanguageDef
+termination and final configurations. A validated evaluator LanguageDef.Source
 generates its pure control steps, with explicit dynamic environments and
 continuations. The existing finite universal table runs through those steps;
 input preparation is primitive recursive and successful return is undecidable

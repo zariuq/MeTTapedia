@@ -41,13 +41,13 @@ theorem constructor_keys (n : Layout) (s : Spec) (g : GrammarRule) (ps : List Op
       change (h :: t).zipIdx.filterMap (fun x => some (f x)) = (h :: t).zipIdx.map f
       rw [List.filterMap_eq_map']
 
-def returnKeys (l : LanguageDef) (s : Spec) : List (String × String) :=
+def returnKeys (l : LanguageDef.Source) (s : Spec) : List (String × String) :=
   let n := layout l
   l.terms.flatMap (fun g => resumeKeys n s g (slots s g)) ++ l.typeNames.map (fun ty => (n.ret ty,n.halt ty))
 
 /-- The proof counts rows with the same key separately. No assumptions on
 guest label encodings or external checks on the target table are used. -/
-theorem emitted_return_keys {l : LanguageDef} {s : Spec} {c : Code} (emitted : emitFor l s false = .ok c) :
+theorem emitted_return_keys {l : LanguageDef.Source} {s : Spec} {c : Code} (emitted : emitFor l s false = .ok c) :
     (rawRows c).filterMap returnKey = returnKeys l s := by
   rw [emitted_rows emitted]
   let n := layout l
@@ -70,7 +70,7 @@ protected theorem reduce_ne_ret (n : Layout) (a b : String) : n.reduce a ≠ n.r
   simp at different
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (reduce_ne_ret)
 
-private theorem select_key (l : LanguageDef) (s : Spec) (r : RewriteRule) (member : r ∈ rows l s false)
+private theorem select_key (l : LanguageDef.Source) (s : Spec) (r : RewriteRule) (member : r ∈ rows l s false)
     (ty label : String) :
     (Administration.ControlShape.second ((layout l).ret ty) label).admits r.left =
       (returnKey r == some ((layout l).ret ty,label)) := by
@@ -107,7 +107,7 @@ private theorem select_key (l : LanguageDef) (s : Spec) (r : RewriteRule) (membe
 
 /-- Every matching continuation candidate is counted by the source key
 catalogue, including halt rows and repeated occurrences. -/
-theorem return_candidate_count {l : LanguageDef} {s : Spec} {c : Code} (emitted : emitFor l s false = .ok c)
+theorem return_candidate_count {l : LanguageDef.Source} {s : Spec} {c : Code} (emitted : emitFor l s false = .ok c)
     (ty label : String) :
     ((rawRows c).filter (fun r => (Administration.ControlShape.second ((layout l).ret ty) label).admits r.left)).length =
       (returnKeys l s).count ((layout l).ret ty,label) := by
@@ -124,7 +124,7 @@ theorem frame_ne_halt (n : Layout) (g : String) (i : Nat) (sort : String) : n.fr
   have different := congrArg (fun s : String => s.toList.head?) rest
   simp at different
 
-private theorem root_count (l : LanguageDef) (s : Spec) (ty : String) (valid : l.validate = [])
+private theorem root_count (l : LanguageDef.Source) (s : Spec) (ty : String) (valid : l.validate = [])
     (member : ty ∈ l.typeNames) : (returnKeys l s).count ((layout l).ret ty,(layout l).halt ty) = 1 := by
   let n := layout l
   let key := (n.ret ty,n.halt ty)
@@ -137,7 +137,7 @@ private theorem root_count (l : LanguageDef) (s : Spec) (ty : String) (valid : l
     · obtain ⟨⟨p,j⟩,_,eq⟩ := List.mem_map.mp ins
       exact frame_ne_halt n g.label j ty (congrArg Prod.snd eq)
   have unique : (l.typeNames.map (fun t => (n.ret t,n.halt t))).Nodup := by
-    apply (LanguageDef.typeNames_nodup_of_validate_eq_nil l valid).map
+    apply (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil l valid).map
     intro x y eq
     simpa only [Layout.ret,String.append_right_inj] using congrArg Prod.fst eq
   have included : key ∈ l.typeNames.map (fun t => (n.ret t,n.halt t)) := List.mem_map_of_mem member
@@ -147,7 +147,7 @@ private theorem root_count (l : LanguageDef) (s : Spec) (ty : String) (valid : l
 /-- At each declared root sort, precisely the emitted root return row
 is selected by the raw evaluator's halt test. This depends on source name
 and sort uniqueness, with no check of the target directory. -/
-theorem halt_checked {l : LanguageDef} {s : Spec} {c : Code} (emitted : emitFor l s false = .ok c)
+theorem halt_checked {l : LanguageDef.Source} {s : Spec} {c : Code} (emitted : emitFor l s false = .ok c)
     {sort : String} (valid : l.validate = []) (decl : sort ∈ l.typeNames) :
     RootExecution.haltChecked (layout l) {l with «rewrites» := rawRows c} sort = true := by
   let n := layout l

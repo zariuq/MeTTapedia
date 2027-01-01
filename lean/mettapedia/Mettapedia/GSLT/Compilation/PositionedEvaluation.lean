@@ -15,7 +15,7 @@ and path remain explicit throughout realization and reflection.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.Machines.Refocusing (Context)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -114,7 +114,7 @@ theorem other_roots {root : Pattern → Pattern → Prop} {w out : World O} {o :
 /-- One source contraction has a selected-occurrence value edit. At a proper
 port this is the graph's inside operation. At the empty path this theorem
 concerns a root value update; a rule-level root commit has its own admission. -/
-theorem authored_step_iff (env : RelationEnv) (lang : LanguageDef) (spec : Spec) (wf : spec.declaration.WellFormed)
+theorem authored_step_iff (env : RelationEnv) (lang : LanguageDef.Source) (spec : Spec) (wf : spec.declaration.WellFormed)
     (w : World O) (o : O) (s v : Pattern) (start : w.sees o = some (tree s)) :
     SourceStep env lang spec s v ↔ ∃ p out, physical spec.declaration (Root env lang spec) w o p out ∧
       out.sees o = some (tree v) := by

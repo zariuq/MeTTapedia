@@ -40,7 +40,7 @@ open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars)
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (PatternLe ser serList ser_prefix)
 open Prenex
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-! ## Sorting forgets the order of the components -/
 

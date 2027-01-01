@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Generation.NativeSignature NativeScopedParameterTypes
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "MixedScopedParameters"
   types := [{ name := "Outer" }, { name := "Inner" }, { name := "Result" }]
   terms :=

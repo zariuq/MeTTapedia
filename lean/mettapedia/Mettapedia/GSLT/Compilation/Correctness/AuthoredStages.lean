@@ -83,7 +83,7 @@ theorem unchanged (a : ModuleGrammar.Resolution) (origin : a.source = A.entry.so
     let plain := AuthoredCompilation.emit A.provider (A.parse,a)
     AuthoredCompilation.Issued A.provider A.grammar A.files A.pick plain ∧
       (⟨A.definition,ResidualQueries.Scoped.issue (OrderedQueries.width A.definition)
-        A.result.program⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length) =
+        A.result.program⟩ : Σ l : LanguageDef.Source, PathsModulo.Library l.rewrites.length) =
         ⟨plain.entry.language,plain.program⟩ := by
   obtain ⟨n,here⟩ := AuthoredCompilation.offered A.choices A.entry A.chosen
   exact AuthoredCompilation.direct A.provider A.grammar A.files A.pick (proposalsAt A.choices n)
@@ -114,7 +114,7 @@ def signaturesOf (offers : Proposals) : Signatures :=
 
 def retain (env : Engine.RelationEnv) (text : String) (files : Files String)
     (pick : ApplicationPolicy) (choices : Signatures) (m : ScopedContexts.Reading)
-    (order : Nat → Bool) (places : LanguageDef → FrameSet)
+    (order : Nat → Bool) (places : LanguageDef.Source → FrameSet)
     (t : DeclaredImage) (h : ReadingOf choices env text files pick t) : Stage :=
   ⟨env,text,files,pick,t.parse,choices,t.entry,h.1,h.2.1,m,order,places t.entry.language⟩
 
@@ -122,7 +122,7 @@ section Readings
 
 variable (env : Engine.RelationEnv) (text : String) (files : Files String)
     (pick : ApplicationPolicy) (offers : Proposals)
-    (m : ScopedContexts.Reading) (order : Nat → Bool) (places : LanguageDef → FrameSet)
+    (m : ScopedContexts.Reading) (order : Nat → Bool) (places : LanguageDef.Source → FrameSet)
 
 theorem extracted {t : DeclaredImage} (h : Compiled env text files pick offers t) :
     ReadingOf (signaturesOf offers) env text files pick t := by

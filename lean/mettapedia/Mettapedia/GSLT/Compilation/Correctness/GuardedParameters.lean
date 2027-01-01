@@ -39,7 +39,7 @@ def sequence (f : Frame) (bs : Bindings) : List Premise → Option (List Witness
   | [] => some []
   | p :: ps => do return (← check f bs p) :: (← sequence (Inputs.schematic.next f) bs ps)
 
-variable {env : Engine.RelationEnv} {l : LanguageDef} {f : Frame} {bs out : Bindings}
+variable {env : Engine.RelationEnv} {l : LanguageDef.Source} {f : Frame} {bs out : Bindings}
   {p : Premise} {d : Witness} {ds : List Witness} {policy : InternalBoundaryPolicy}
 
 theorem fresh (c : FreshnessCondition) :

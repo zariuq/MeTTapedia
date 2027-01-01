@@ -28,7 +28,7 @@ def entry : Option Entry := do
   let [(_,e)] ← Notation.reader.entries 4096 ⟨[],source⟩ .nominal | none
   return e
 
-def step (l : LanguageDef) (e : Equation) (depth n : Nat) (s : Pattern) : List Pattern :=
+def step (l : LanguageDef.Source) (e : Equation) (depth n : Nat) (s : Pattern) : List Pattern :=
   ConditionalSearch.outputs (translate .schematic .empty l) [] ScopedSearch.unchanged n depth s
     (EquationFirings.orient e .forward .schematic)
 

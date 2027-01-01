@@ -128,7 +128,7 @@ def guardedDrop : RewriteRule :=
     name := "GuardedDrop"
     premises := [.relationQuery "eq" [.fvar "P", .fvar "P"]] }
 
-def rhoCalcWithGuardedDrop : LanguageDef :=
+def rhoCalcWithGuardedDrop : LanguageDef.Source :=
   { rhoCalc with rewrites := rhoCalc.rewrites ++ [guardedDrop] }
 
 def guardedEqualityModes : RelationModeTable :=
@@ -138,17 +138,17 @@ def guardedEqualitySignatures : List LogicRelationDecl :=
   [{ name := "eq", argTypes := [TypeExpr.proc, TypeExpr.proc] }]
 
 theorem guardedRho_valid : rhoCalcWithGuardedDrop.validate = [] := by
-  simp [LanguageDef.validate, rhoCalcWithGuardedDrop, rhoCalc,
+  simp [LanguageDef.Source.validate, rhoCalcWithGuardedDrop, rhoCalc,
     guardedDrop, rhoDropRewrite, rhoCommRewrite, rhoParCongRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType,
     TypeExpr.proc, TypeExpr.name, TypeExpr.funType, TypeExpr.bag,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -156,7 +156,7 @@ theorem guardedRho_valid : rhoCalcWithGuardedDrop.validate = [] := by
 
 private theorem guardedRho_flow :
     rhoCalcWithGuardedDrop.executionFlowErrors guardedEqualityModes = [] := by
-  apply LanguageDef.executionFlowErrors_append_binaryInputGuard
+  apply LanguageDef.Source.executionFlowErrors_append_binaryInputGuard
     rhoCalc guardedEqualityModes guardedDrop "eq" (.fvar "P") (.fvar "P")
   · exact rhoCalc_executionFlowErrors_any_modes guardedEqualityModes
   · rfl
@@ -173,7 +173,7 @@ ordered-flow execution-admission gates. -/
 theorem guardedRho_execution_admitted :
     rhoCalcWithGuardedDrop.executionAdmissionErrors
       guardedEqualityModes guardedEqualitySignatures = [] := by
-  apply LanguageDef.executionAdmissionErrors_eq_nil_of_single_mode
+  apply LanguageDef.Source.executionAdmissionErrors_eq_nil_of_single_mode
     rhoCalcWithGuardedDrop
     { relation := "eq", args := [.input, .input] }
     { name := "eq", argTypes := [TypeExpr.proc, TypeExpr.proc] }
@@ -232,7 +232,7 @@ def guardedDropFrame (position : Fin 2) :
     (.nil guardedAssignment)
   result := by decide +kernel
 
-private def firstQueryIndex {lang : LanguageDef} {initial final : Bindings}
+private def firstQueryIndex {lang : LanguageDef.Source} {initial final : Bindings}
     {premises : List Premise}
     (frames : PremiseFrames (engineBasePremises RelationEnv.empty) lang
       initial premises final) : Option Nat :=

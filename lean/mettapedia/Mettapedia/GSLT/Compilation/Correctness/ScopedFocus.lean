@@ -83,7 +83,7 @@ theorem load_iff (mode : Inputs) (sites : Frame) (ps : List Premise) (p : Layer)
       stepEndpoints, ScopedPatterns.request_exact, ScopedPatterns.reply_exact, ScopedPatterns.reply_mode, Inputs.missing,
       Inputs.request?, Inputs.resolve?, Inputs.enter?, assign?, Option.bind_eq_bind]
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 theorem place_iff_at (mode : Inputs) (p : Layer) (s a t : Pattern) :
     Place (RequestInputs.translate mode env lang) p s a t ↔
@@ -293,8 +293,8 @@ def first : RewriteRule where
 
 def redex := Pattern.apply "Test" [atom "B"]
 
-def vectorLanguage : LanguageDef :=
-  LanguageDef.ofCore "Vector" [] [] [] [first, ⟨"Pass", [], [], redex, atom "Ok", none⟩]
+def vectorLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Vector" [] [] [] [first, ⟨"Pass", [], [], redex, atom "Ok", none⟩]
 
 /-- With the context rule selected the hole is at the head. A redex
 in the rest has no authorized step. The negative is exhaustive. -/

@@ -1228,13 +1228,13 @@ theorem installSnapshot_old (before : Snapshot) (rule : RewriteRule) (index : Na
     (earlier : index < before.language.rewrites.length) :
     (installSnapshot before rule).language.rewrites[index]? =
       before.language.rewrites[index]? := by
-  simp only [installSnapshot, LanguageDef.addRewrite]
+  simp only [installSnapshot, LanguageDef.Source.addRewrite]
   exact List.getElem?_append_left earlier
 
 /-- The new declaration has its own position even if its name/body repeats. -/
 @[simp] theorem installSnapshot_new (before : Snapshot) (rule : RewriteRule) :
     (installSnapshot before rule).language.rewrites[before.language.rewrites.length]? = some rule := by
-  simp [installSnapshot, LanguageDef.addRewrite]
+  simp [installSnapshot, LanguageDef.Source.addRewrite]
 
 /-- Original binding elaboration is allowed to add typing information; it
 cannot erase, reorder or replace source premises. -/

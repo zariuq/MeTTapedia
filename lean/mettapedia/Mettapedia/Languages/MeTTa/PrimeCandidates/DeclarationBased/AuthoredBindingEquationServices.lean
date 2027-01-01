@@ -97,7 +97,7 @@ open BindingSyntax CollectionEquationFamily CollectionEquationGenerators
 open AuthoredTypeExpressions
 open Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The source witness occupies a canonical complete binary word. The native
 carrier stores that word as literal string data; it does not evaluate it. -/
@@ -448,7 +448,7 @@ def packet (declarations : List (DeclaredAxiom language)) (proof : List Binary.A
 
 /-- The meaning retains original law authority and source equality, without
 requiring that an implementation has decoded any particular packet. -/
-def Meaning (scope : Lean.Name) (language : LanguageDef)
+def Meaning (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr) (request : Request context.length) : Prop :=
   ∃ declarations : List (DeclaredAxiom language),
     AuthoredBindingEquationServices.Meaning scope declarations context sort request
@@ -456,7 +456,7 @@ def Meaning (scope : Lean.Name) (language : LanguageDef)
 /-- The table decoder constructs the actual original witnesses before the
 existing proof checker runs. Neither component accepts a supplied source
 authorization proof from the caller. -/
-def check (scope : Lean.Name) (language : LanguageDef)
+def check (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr)
     (request : Request context.length) (submitted : Packet) : Bool :=
   match Binary.canonicalDecodeWith (CollectionEquationWire.tableCodec language) submitted.tableWord with
@@ -469,7 +469,7 @@ theorem check_packet (scope : Lean.Name) (declarations : List (DeclaredAxiom lan
       AuthoredBindingEquationServices.check scope declarations context sort request proof := by
   simp only [check, packet, Binary.canonicalDecodeWith_encodeWith]
 
-theorem check_sound (scope : Lean.Name) (language : LanguageDef)
+theorem check_sound (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr) (request : Request context.length) (submitted : Packet)
     (accepted : check scope language context sort request submitted = true) :
     Meaning scope language context sort request := by
@@ -479,7 +479,7 @@ theorem check_sound (scope : Lean.Name) (language : LanguageDef)
       exact ⟨declarations, AuthoredBindingEquationServices.check_sound scope declarations context sort request submitted.proofWord
         (by simpa only [check, decoded] using accepted)⟩
 
-theorem check_complete (scope : Lean.Name) (language : LanguageDef)
+theorem check_complete (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr) (request : Request context.length)
     (meaning : Meaning scope language context sort request) :
     ∃ submitted : Packet, check scope language context sort request submitted = true := by
@@ -487,27 +487,27 @@ theorem check_complete (scope : Lean.Name) (language : LanguageDef)
   obtain ⟨proof, accepted⟩ := AuthoredBindingEquationServices.check_complete scope declarations context sort request source
   exact ⟨packet declarations proof, (check_packet scope declarations context sort request proof).trans accepted⟩
 
-def target (scope : Lean.Name) (language : LanguageDef) (context : List TypeExpr) (sort : TypeExpr) : AdmissionObject where
+def target (scope : Lean.Name) (language : LanguageDef.Source) (context : List TypeExpr) (sort : TypeExpr) : AdmissionObject where
   Carrier := Request context.length
   Meaning := Meaning scope language context sort
 
-def checker (scope : Lean.Name) (language : LanguageDef) (context : List TypeExpr) (sort : TypeExpr) :
+def checker (scope : Lean.Name) (language : LanguageDef.Source) (context : List TypeExpr) (sort : TypeExpr) :
     Checker (Request context.length) Packet := ⟨check scope language context sort⟩
 
-theorem authority (scope : Lean.Name) (language : LanguageDef) (context : List TypeExpr) (sort : TypeExpr) :
+theorem authority (scope : Lean.Name) (language : LanguageDef.Source) (context : List TypeExpr) (sort : TypeExpr) :
     (checker scope language context sort).Authority (Meaning scope language context sort) where
   sound := check_sound scope language context sort
   complete := check_complete scope language context sort
 
-def service (scope : Lean.Name) (language : LanguageDef) (context : List TypeExpr) (sort : TypeExpr) :
+def service (scope : Lean.Name) (language : LanguageDef.Source) (context : List TypeExpr) (sort : TypeExpr) :
     SemanticService.Service (target scope language context sort) :=
   .certificateBoundary Packet (checker scope language context sort) (authority scope language context sort)
 
-def invocation (scope : Lean.Name) (language : LanguageDef) {context : List TypeExpr} {sort : TypeExpr}
+def invocation (scope : Lean.Name) (language : LanguageDef.Source) {context : List TypeExpr} {sort : TypeExpr}
     (request : Request context.length) (submitted : Packet) :
     SemanticServiceInvocation.Request (service scope language context sort) := .certificateBoundary request submitted
 
-theorem invocation_exact (scope : Lean.Name) (language : LanguageDef) {context : List TypeExpr} {sort : TypeExpr}
+theorem invocation_exact (scope : Lean.Name) (language : LanguageDef.Source) {context : List TypeExpr} {sort : TypeExpr}
     (request : Request context.length) (submitted : Packet) :
     (SemanticServiceInvocation.invoke (invocation (sort := sort) scope language request submitted)).acceptedValue = some request ↔
       check scope language context sort request submitted = true := by
@@ -635,7 +635,7 @@ namespace FiniteDeclarations
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations
 
-abbrev Symbol (language : LanguageDef) :=
+abbrev Symbol (language : LanguageDef.Source) :=
   BindingSignaturePackage.Symbol (signatureOf language)
 
 /-- The original equation context and both actual sorted endpoints determine
@@ -713,19 +713,19 @@ theorem inventory_closed {context : List TypeExpr} {sort : TypeExpr}
   ((BindingSignaturePackage.inventory_closed first).append
     (BindingSignaturePackage.inventory_closed second)).append (table_closed declarations)
 
-def signature (scope : Lean.Name) (language : LanguageDef)
+def signature (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language)) : Declaration.Signature Tower.Head :=
   BindingSignaturePackage.signature (Literal.names scope language) (inventory first second declarations)
 
-def rules (scope : Lean.Name) (language : LanguageDef)
+def rules (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language)) : Rules Tower.Head :=
   BindingSignaturePackage.rules (Literal.names scope language) (inventory first second declarations)
 
-theorem wellFormed (scope : Lean.Name) (language : LanguageDef)
+theorem wellFormed (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language)) :
@@ -734,7 +734,7 @@ theorem wellFormed (scope : Lean.Name) (language : LanguageDef)
     (Literal.FiniteDeclarations.declarationName_injective scope language)
     (inventory first second declarations) (inventory_closed first second declarations)
 
-private theorem formed_of_inventory (scope : Lean.Name) (language : LanguageDef)
+private theorem formed_of_inventory (scope : Lean.Name) (language : LanguageDef.Source)
     {context gamma : List TypeExpr} {sort result : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language))
@@ -753,7 +753,7 @@ private theorem formed_of_inventory (scope : Lean.Name) (language : LanguageDef)
   · intro sourceSort present
     exact covered _ (List.mem_append_left _ (List.mem_map.mpr ⟨sourceSort, present, rfl⟩))
 
-theorem first_formed (scope : Lean.Name) (language : LanguageDef)
+theorem first_formed (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language)) :
@@ -764,7 +764,7 @@ theorem first_formed (scope : Lean.Name) (language : LanguageDef)
   formed_of_inventory scope language first second declarations first
     (first_inventory first second declarations)
 
-theorem second_formed (scope : Lean.Name) (language : LanguageDef)
+theorem second_formed (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language)) :
@@ -777,7 +777,7 @@ theorem second_formed (scope : Lean.Name) (language : LanguageDef)
 
 /-- Every retained law endpoint is formed in the same native declaration
 package as the request endpoints, at its own original telescope. -/
-theorem table_formed (scope : Lean.Name) (language : LanguageDef)
+theorem table_formed (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language))
@@ -798,7 +798,7 @@ theorem table_formed (scope : Lean.Name) (language : LanguageDef)
     intro symbol member
     exact table_inventory first second declarations declaration present symbol (List.mem_append_right _ member)
 
-@[simp] theorem computation_empty (scope : Lean.Name) (language : LanguageDef)
+@[simp] theorem computation_empty (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language)) :
@@ -808,7 +808,7 @@ theorem table_formed (scope : Lean.Name) (language : LanguageDef)
 /-- Installing the finite declarations does not turn source collection laws
 into ambient native equations. Native conversion between these literal
 images still reflects original source syntax equality. -/
-theorem conversion_iff_eq (scope : Lean.Name) (language : LanguageDef)
+theorem conversion_iff_eq (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (first second : Term (signatureOf language) context sort)
     (declarations : List (DeclaredAxiom language)) :
@@ -826,7 +826,7 @@ structure Selected (context : List TypeExpr) (sort : TypeExpr) where
   first : Term (signatureOf language) context sort
   second : Term (signatureOf language) context sort
 
-def profile? (scope : Lean.Name) (language : LanguageDef)
+def profile? (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr)
     (request : Request context.length) (submitted : SubmittedTable.Packet) :
     Option (Selected (language := language) context sort) := do
@@ -836,7 +836,7 @@ def profile? (scope : Lean.Name) (language : LanguageDef)
   if SubmittedTable.check scope language context sort request submitted then
     some ⟨declarations, first, second⟩ else none
 
-theorem profile?_exact (scope : Lean.Name) (language : LanguageDef)
+theorem profile?_exact (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr)
     (request : Request context.length) (submitted : SubmittedTable.Packet)
     (selected : Selected (language := language) context sort) :
@@ -853,7 +853,7 @@ theorem profile?_exact (scope : Lean.Name) (language : LanguageDef)
       cases accepted : SubmittedTable.check scope language context sort request submitted <;>
       simp [profile?, tableRead, firstRead, secondRead, accepted, Selected.mk.injEq]
 
-theorem profile?_complete (scope : Lean.Name) (language : LanguageDef)
+theorem profile?_complete (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr)
     (request : Request context.length) (submitted : SubmittedTable.Packet)
     (accepted : SubmittedTable.check scope language context sort request submitted = true) :
@@ -881,7 +881,7 @@ theorem profile?_complete (scope : Lean.Name) (language : LanguageDef)
 /-- The returned profile earns the original equality, actual literal request
 metadata and its checked table. Signature formation is then derived from
 these reconstructed terms, rather than supplied by request data. -/
-theorem profile?_sound (scope : Lean.Name) (language : LanguageDef)
+theorem profile?_sound (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr)
     (request : Request context.length) (submitted : SubmittedTable.Packet)
     (selected : Selected (language := language) context sort)
@@ -913,7 +913,7 @@ def Selected.rules (scope : Lean.Name) {context : List TypeExpr} {sort : TypeExp
 
 /-- The accepted native endpoints and every retained source-law endpoint have
 formed judgments in one computed finite declaration environment. -/
-theorem profile?_formed (scope : Lean.Name) (language : LanguageDef)
+theorem profile?_formed (scope : Lean.Name) (language : LanguageDef.Source)
     (context : List TypeExpr) (sort : TypeExpr)
     (request : Request context.length) (submitted : SubmittedTable.Packet)
     (selected : Selected (language := language) context sort)
@@ -1020,8 +1020,8 @@ rewrite rules are not supplied by this profile format. -/
 def profileCodec : Codec (Lean.Name × (String × List TypeDecl × List GrammarRule)) :=
   Codec.prod Codec.name Wire.Header.codec
 
-def profileLanguage (header : String × List TypeDecl × List GrammarRule) : LanguageDef :=
-  LanguageDef.ofCore header.1 header.2.1 header.2.2 [] []
+def profileLanguage (header : String × List TypeDecl × List GrammarRule) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows header.1 header.2.1 header.2.2 [] []
 
 def encodeRequest (value : Packet) : List Binary.Alphabet := Binary.encodeWith packetCodec value
 def decodeRequest (input : List Binary.Alphabet) : Option Packet := Binary.canonicalDecodeWith packetCodec input
@@ -1038,7 +1038,7 @@ theorem request_trailing_refused (value : Packet) (tail : List Binary.Alphabet)
 
 /-- Table decoding authorizes each original source law. The selected role
 then invokes the corresponding existing service checker. -/
-def respond? (scope : Lean.Name) (language : LanguageDef) : Packet → Option Data
+def respond? (scope : Lean.Name) (language : LanguageDef.Source) : Packet → Option Data
   | ⟨context, sort, .sourceAdmission, request, tableWord⟩ => do
       let declarations ← Binary.canonicalDecodeWith (CollectionEquationWire.tableCodec language) tableWord
       if checkAdmission scope declarations context sort request then some (.atom 0) else none
@@ -1048,7 +1048,7 @@ def respond? (scope : Lean.Name) (language : LanguageDef) : Packet → Option Da
   | ⟨context, sort, .submittedTableEquation, request, submitted⟩ =>
       if SubmittedTable.check scope language context sort request submitted then some (.atom 0) else none
 
-def ReplyMeaning (scope : Lean.Name) (language : LanguageDef) : Packet → Data → Prop
+def ReplyMeaning (scope : Lean.Name) (language : LanguageDef.Source) : Packet → Data → Prop
   | ⟨context, sort, .sourceAdmission, request, _⟩, result =>
       result = .atom 0 ∧ ∃ declarations : List (DeclaredAxiom language),
         AdmissionMeaning scope declarations context sort request
@@ -1057,7 +1057,7 @@ def ReplyMeaning (scope : Lean.Name) (language : LanguageDef) : Packet → Data 
   | ⟨context, sort, .submittedTableEquation, request, _⟩, result =>
       result = .atom 0 ∧ SubmittedTable.Meaning scope language context sort request
 
-theorem respond?_sound (scope : Lean.Name) (language : LanguageDef)
+theorem respond?_sound (scope : Lean.Name) (language : LanguageDef.Source)
     (value : Packet) (result : Data) (accepted : respond? scope language value = some result) :
     ReplyMeaning scope language value result := by
   obtain ⟨context, sort, role, fields⟩ := value
@@ -1095,18 +1095,18 @@ theorem respond?_sound (scope : Lean.Name) (language : LanguageDef)
 
 /-- Successful output binds the original complete request as well as its
 service result. The same whole-word decoder refuses trailing input. -/
-def run (scope : Lean.Name) (language : LanguageDef) (input : List Binary.Alphabet) : Option (List Binary.Alphabet) := do
+def run (scope : Lean.Name) (language : LanguageDef.Source) (input : List Binary.Alphabet) : Option (List Binary.Alphabet) := do
   let request ← decodeRequest input
   let result ← respond? scope language request
   some (Binary.encodeData (.pair (packetCodec.put request) result))
 
-theorem run_encodeRequest (scope : Lean.Name) (language : LanguageDef) (value : Packet)
+theorem run_encodeRequest (scope : Lean.Name) (language : LanguageDef.Source) (value : Packet)
     (result : Data) (accepted : respond? scope language value = some result) :
     run scope language (encodeRequest value) =
       some (Binary.encodeData (.pair (packetCodec.put value) result)) := by
   simp only [run, decodeRequest_encodeRequest, accepted, Bind.bind, Option.bind]
 
-theorem run_sound (scope : Lean.Name) (language : LanguageDef) (input output : List Binary.Alphabet)
+theorem run_sound (scope : Lean.Name) (language : LanguageDef.Source) (input output : List Binary.Alphabet)
     (accepted : run scope language input = some output) :
     ∃ value : Packet, ∃ result : Data,
       encodeRequest value = input ∧ output = Binary.encodeData (.pair (packetCodec.put value) result) ∧
@@ -1121,7 +1121,7 @@ theorem run_sound (scope : Lean.Name) (language : LanguageDef) (input output : L
         (by simpa only [run, read, responded, Bind.bind, Option.bind, Option.some.injEq] using accepted.symm),
         respond?_sound scope language value result responded⟩
 
-theorem run_trailing_refused (scope : Lean.Name) (language : LanguageDef) (value : Packet)
+theorem run_trailing_refused (scope : Lean.Name) (language : LanguageDef.Source) (value : Packet)
     (tail : List Binary.Alphabet) (nonempty : tail.isEmpty = false) :
     run scope language (encodeRequest value ++ tail) = none := by
   simp only [run, request_trailing_refused value tail nonempty, Bind.bind, Option.bind]
@@ -1141,7 +1141,7 @@ theorem full_source_external_complete (scope : Lean.Name)
   refine ⟨declarations, submitted, run_encodeRequest scope language _ (.atom 0) ?_⟩
   simp only [respond?, (SubmittedTable.invocation_exact scope language _ _).mp accepted, ite_true]
 
-theorem run_submitted_accepted_iff (scope : Lean.Name) (language : LanguageDef)
+theorem run_submitted_accepted_iff (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (request : Request context.length) (submitted : SubmittedTable.Packet) :
     (∃ output, run scope language (encodeRequest ⟨context, sort, .submittedTableEquation, request, submitted⟩) = some output) ↔
@@ -1169,7 +1169,7 @@ theorem full_source_iff_external (scope : Lean.Name)
 
 /-- The same accepted complete external request computes the finite profile;
 its formation theorem applies to the physically submitted native fields. -/
-theorem run_submitted_profile (scope : Lean.Name) (language : LanguageDef)
+theorem run_submitted_profile (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (request : Request context.length) (submitted : SubmittedTable.Packet) (output : List Binary.Alphabet)
     (accepted : run scope language (encodeRequest ⟨context, sort, .submittedTableEquation, request, submitted⟩) = some output) :

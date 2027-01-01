@@ -10,7 +10,7 @@ public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# Binder-resolved first-order negation-normal-form LanguageDef
+# Binder-resolved first-order negation-normal-form LanguageDef.Source
 
 This inert, validated language is the literal target carrier of FOF
 normalization and the literal source carrier of the following clausification
@@ -71,7 +71,7 @@ def nnfTerms : List GrammarRule := [
   ctor "tptp-fof-nnf:ex" "NNFFormula" [("body", "NNFFormula")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofNnf"
   types := TptpResolvedFofLanguageDef.language.types ++
     [("NNFFormula" : TypeDecl)]

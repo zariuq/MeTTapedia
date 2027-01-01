@@ -1027,7 +1027,7 @@ def PresentedMatch (theory : Setoid Pattern) (schema value : Pattern) (bindings 
 /-- A relation query takes an actual provider or builtin tuple, chooses an equivalent tuple
 presentation, and uses the ordinary argument matcher and binding merge. Provider dispatch still
 receives the original instantiated request. -/
-def PresentedQuery (theory : Setoid Pattern) (relEnv : RelationEnv) (language : LanguageDef)
+def PresentedQuery (theory : Setoid Pattern) (relEnv : RelationEnv) (language : LanguageDef.Source)
     (bindings : Bindings) (relation : String) (arguments : List Pattern) (result : Bindings)
     (scope : Option Frame := none) : Prop :=
   ∃ tuple ∈ Guard.provided scope relEnv language bindings relation arguments,
@@ -1038,7 +1038,7 @@ def PresentedQuery (theory : Setoid Pattern) (relEnv : RelationEnv) (language : 
 /-- A relation query through listed presentations: the relation is asked about the instantiated
 arguments, and each answer is matched, at listed presentations of its values, by the ordinary argument
 matcher and merged. -/
-def presentedQueryStep (present : Pattern → List Pattern) (relEnv : RelationEnv) (language : LanguageDef)
+def presentedQueryStep (present : Pattern → List Pattern) (relEnv : RelationEnv) (language : LanguageDef.Source)
     (bindings : Bindings) (relation : String) (arguments : List Pattern)
     (scope : Option Frame := none) : List Bindings :=
   (Guard.provided scope relEnv language bindings relation arguments).flatMap fun tuple =>
@@ -1053,7 +1053,7 @@ namespace Inputs
 mutual
 /-- **A valid premise witness**: in a rule with binding sites `sites`, the premise holds from
 `bindings`, producing `result`. -/
-inductive PremiseValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
+inductive PremiseValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef.Source) :
     Frame → Bindings → Premise → Witness → Bindings →
       optParam InternalBoundaryPolicy .presentation → Prop
   | base {sites : Frame} {bindings result : Bindings} {premise : Premise} :
@@ -1134,7 +1134,7 @@ inductive PremiseValid (input : Inputs) (relEnv : RelationEnv) (language : Langu
 
 /-- **Valid evidence for a quantified body at each element**, read at the body's binding sites: the body
 holds once the parameter is bound to the element. What the body binds stays inside it. -/
-inductive ForAllValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
+inductive ForAllValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef.Source) :
     Frame → Bindings → String → Premise → List Pattern → List Witness →
       optParam InternalBoundaryPolicy .presentation → Prop
   | nil {sites : Frame} {bindings : Bindings} {parameter : String} {body : Premise} :
@@ -1168,7 +1168,7 @@ inductive ForAllValid (input : Inputs) (relEnv : RelationEnv) (language : Langua
         (.presented present)
 
 /-- **Valid witnesses for a list of premises**, threading the bindings. -/
-inductive PremisesValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
+inductive PremisesValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef.Source) :
     Frame → Bindings → List Premise → List Witness → Bindings →
       optParam InternalBoundaryPolicy .presentation → Prop
   | nil {sites : Frame} (bindings : Bindings) : PremisesValid input relEnv language sites bindings [] [] bindings
@@ -1196,7 +1196,7 @@ inductive PremisesValid (input : Inputs) (relEnv : RelationEnv) (language : Lang
 
 /-- **A valid step witness**: the rule at `index` matches the source (`matchRule`), its premises hold, and the
 target is its reduct at the final bindings (`ruleReduct?`). -/
-inductive StepValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
+inductive StepValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef.Source) :
     Pattern → Witness → Pattern → optParam InternalBoundaryPolicy .presentation → Prop
   | rule {source target : Pattern} {index : ℕ} {rule : RewriteRule} {initial final : Bindings}
       {witnesses : List Witness} :
@@ -1226,7 +1226,7 @@ end
 end Inputs
 
 def Inputs.StepWith (input : Inputs) (policy : InternalBoundaryPolicy)
-    (relEnv : RelationEnv) (language : LanguageDef) (source target : Pattern) : Prop :=
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (source target : Pattern) : Prop :=
   ∃ witness, input.StepValid relEnv language source witness target policy
 
 /-! The specialization with fixed inputs is used to study the bounded
@@ -1235,15 +1235,15 @@ they can serve as evidence for the reference step. -/
 namespace Fixed
 
 abbrev StepValid := @Inputs.StepValid .literal
-abbrev PremiseValid (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern)
+abbrev PremiseValid (relEnv : RelationEnv) (language : LanguageDef.Source) (sites : Pattern)
     (bs : Bindings) (p : Premise) (w : Witness) (final : Bindings)
     (policy : InternalBoundaryPolicy := .presentation) : Prop :=
   Inputs.PremiseValid .literal relEnv language ⟨sites,none,0⟩ bs p w final policy
-abbrev PremisesValid (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern)
+abbrev PremisesValid (relEnv : RelationEnv) (language : LanguageDef.Source) (sites : Pattern)
     (bs : Bindings) (ps : List Premise) (ws : List Witness) (final : Bindings)
     (policy : InternalBoundaryPolicy := .presentation) : Prop :=
   Inputs.PremisesValid .literal relEnv language ⟨sites,none,0⟩ bs ps ws final policy
-abbrev ForAllValid (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern)
+abbrev ForAllValid (relEnv : RelationEnv) (language : LanguageDef.Source) (sites : Pattern)
     (bs : Bindings) (x : String) (p : Premise) (xs : List Pattern) (ws : List Witness)
     (policy : InternalBoundaryPolicy := .presentation) : Prop :=
   Inputs.ForAllValid .literal relEnv language ⟨sites,none,0⟩ bs x p xs ws policy
@@ -1270,22 +1270,22 @@ abbrev ForAllValid.nil := @Inputs.ForAllValid.nil .schematic
 abbrev ForAllValid.cons := @Inputs.ForAllValid.cons .schematic
 
 /-- The same reference source family with an explicitly selected internal boundary policy. -/
-def StepWith (policy : InternalBoundaryPolicy) (relEnv : RelationEnv) (language : LanguageDef)
+def StepWith (policy : InternalBoundaryPolicy) (relEnv : RelationEnv) (language : LanguageDef.Source)
     (source target : Pattern) : Prop :=
   ∃ witness, StepValid relEnv language source witness target policy
 
 /-- **The reference step relation**: some witness is valid. -/
-def Step (relEnv : RelationEnv) (language : LanguageDef) (source target : Pattern) : Prop :=
+def Step (relEnv : RelationEnv) (language : LanguageDef.Source) (source target : Pattern) : Prop :=
   ∃ witness, StepValid relEnv language source witness target
 
-theorem stepWith_presentation (relEnv : RelationEnv) (language : LanguageDef) (source target : Pattern) :
+theorem stepWith_presentation (relEnv : RelationEnv) (language : LanguageDef.Source) (source target : Pattern) :
     StepWith .presentation relEnv language source target ↔ Step relEnv language source target := Iff.rfl
 
 /-! ## Checking a witness -/
 
 namespace Inputs
 
-variable (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef)
+variable (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 mutual
 /-- Check a step witness at a source, computing its target. -/
@@ -1538,30 +1538,30 @@ end Inputs
 namespace Fixed
 
 abbrev checkStep := Inputs.checkStep .literal
-abbrev checkPremise (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern) :=
+abbrev checkPremise (relEnv : RelationEnv) (language : LanguageDef.Source) (sites : Pattern) :=
   Inputs.checkPremise .literal relEnv language ⟨sites,none,0⟩
-abbrev checkPremises (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern) :=
+abbrev checkPremises (relEnv : RelationEnv) (language : LanguageDef.Source) (sites : Pattern) :=
   Inputs.checkPremises .literal relEnv language ⟨sites,none,0⟩
-abbrev checkForAll (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern) :=
+abbrev checkForAll (relEnv : RelationEnv) (language : LanguageDef.Source) (sites : Pattern) :=
   Inputs.checkForAll .literal relEnv language ⟨sites,none,0⟩
 
 abbrev checkStep_eq_some_iff := @Inputs.checkStep_eq_some_iff .literal
-theorem checkPremise_eq_some_iff (relEnv : RelationEnv) (language : LanguageDef) : ∀ (witness : Witness) {sites : Pattern} {bindings result : Bindings}
+theorem checkPremise_eq_some_iff (relEnv : RelationEnv) (language : LanguageDef.Source) : ∀ (witness : Witness) {sites : Pattern} {bindings result : Bindings}
     {premise : Premise},
     checkPremise relEnv language sites bindings premise witness = some result ↔
       PremiseValid relEnv language sites bindings premise witness result :=
   fun witness {sites} => Inputs.checkPremise_eq_some_iff .literal relEnv language witness (sites := ⟨sites,none,0⟩)
-theorem checkPremises_eq_some_iff (relEnv : RelationEnv) (language : LanguageDef) : ∀ (witnesses : List Witness) {sites : Pattern} {bindings final : Bindings}
+theorem checkPremises_eq_some_iff (relEnv : RelationEnv) (language : LanguageDef.Source) : ∀ (witnesses : List Witness) {sites : Pattern} {bindings final : Bindings}
     {premises : List Premise},
     checkPremises relEnv language sites bindings premises witnesses = some final ↔
       PremisesValid relEnv language sites bindings premises witnesses final :=
   fun witnesses {sites} => Inputs.checkPremises_eq_some_iff .literal relEnv language witnesses (sites := ⟨sites,none,0⟩)
-theorem checkForAll_eq_true_iff (relEnv : RelationEnv) (language : LanguageDef) : ∀ (bodies : List Witness) {sites : Pattern} {bindings : Bindings}
+theorem checkForAll_eq_true_iff (relEnv : RelationEnv) (language : LanguageDef.Source) : ∀ (bodies : List Witness) {sites : Pattern} {bindings : Bindings}
     {parameter : String} {body : Premise} {elements : List Pattern},
     checkForAll relEnv language sites bindings parameter body elements bodies = true ↔
       ForAllValid relEnv language sites bindings parameter body elements bodies :=
   fun bodies {sites} => Inputs.checkForAll_eq_true_iff .literal relEnv language bodies (sites := ⟨sites,none,0⟩)
-theorem step_iff_exists_check (relEnv : RelationEnv) (language : LanguageDef)
+theorem step_iff_exists_check (relEnv : RelationEnv) (language : LanguageDef.Source)
     {source target : Pattern} :
     Step relEnv language source target ↔ ∃ w, checkStep relEnv language source w = some target :=
   Inputs.step_iff_exists_check .literal relEnv language
@@ -1573,7 +1573,7 @@ abbrev checkPremise := Inputs.checkPremise .schematic
 abbrev checkPremises := Inputs.checkPremises .schematic
 abbrev checkForAll := Inputs.checkForAll .schematic
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 theorem checkStep_eq_some_iff : ∀ (witness : Witness) {source target : Pattern},
     checkStep relEnv language source witness = some target ↔ StepValid relEnv language source witness target :=

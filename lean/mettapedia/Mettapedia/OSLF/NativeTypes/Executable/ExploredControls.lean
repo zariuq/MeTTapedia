@@ -49,7 +49,7 @@ def change (name source target : String) : RewriteRule where
 def cycle : List RewriteRule :=
   [change "Go" "Red" "Green", change "Slow" "Green" "Yellow", change "Stop" "Yellow" "Red"]
 
-def language (rewrites : List RewriteRule) : LanguageDef where
+def language (rewrites : List RewriteRule) : LanguageDef.Source where
   name := "TrafficLight"
   types := ["Light"]
   terms := [constant "Red", constant "Green", constant "Yellow", constant "Broken"]

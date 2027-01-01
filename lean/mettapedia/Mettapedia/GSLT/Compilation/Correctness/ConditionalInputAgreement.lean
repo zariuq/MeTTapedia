@@ -24,7 +24,7 @@ open DerivedContexts (OneHoleContext)
 open EquationClosure (Instance Edge equality Below)
 open ConditionalClosure (compile)
 
-variable (E : Engine.RelationEnv) (L : LanguageDef)
+variable (E : Engine.RelationEnv) (L : LanguageDef.Source)
 
 namespace Agreement
 

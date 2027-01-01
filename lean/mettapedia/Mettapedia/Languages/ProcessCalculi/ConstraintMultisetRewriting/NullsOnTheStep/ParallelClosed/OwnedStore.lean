@@ -68,7 +68,7 @@ def storeConstructor : GrammarRule where
   syntaxPattern := [.terminal "[", .nonTerminal "rows", .separator ",", .terminal "]"]
 
 /-- **The owned-store presentation.** -/
-def ownedStore : LanguageDef where
+def ownedStore : LanguageDef.Source where
   name := "OwnedStore"
   types := ["Store", "Row"]
   terms := [storeConstructor]

@@ -41,12 +41,12 @@ open Mettapedia.OSLF.Binding.RestrictionExchangeControls (forward exchangeSource
 def outValue : Pattern := .apply "PiOut" [.bvar 0, .bvar 1]
 
 /-- The exchange, oriented as a rewrite with its binding declaration. -/
-def exchangeLanguage : LanguageDef := { LanguageDef.empty "restriction-exchange" with rewrites := [forward] }
+def exchangeLanguage : LanguageDef.Source := { LanguageDef.Source.empty "restriction-exchange" with rewrites := [forward] }
 
 /-- The same rewrite without a declaration. -/
 def captureRule : RewriteRule := { forward with bindings := none }
 
-def captureLanguage : LanguageDef := { LanguageDef.empty "restriction-capture" with rewrites := [captureRule] }
+def captureLanguage : LanguageDef.Source := { LanguageDef.Source.empty "restriction-capture" with rewrites := [captureRule] }
 
 /-! ## The declared exchange -/
 
@@ -57,7 +57,7 @@ theorem declared_reduct_exchanges :
 
 /-- A premise-free singleton presentation with a unique schematic
 match computes exactly the reduct of that match. -/
-theorem unique_step {l : LanguageDef} {r : RewriteRule} {s t : Pattern}
+theorem unique_step {l : LanguageDef.Source} {r : RewriteRule} {s t : Pattern}
     {bs : Match.Bindings} (only : l.rewrites = [r]) (empty : r.premises = [])
     (one : ReferenceStep.Inputs.schematic.matchLeft r s = [bs])
     (result : ReferenceStep.ruleReduct? r bs .schematic = some t) (u : Pattern) :

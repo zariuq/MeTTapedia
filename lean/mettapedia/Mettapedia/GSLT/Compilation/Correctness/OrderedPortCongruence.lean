@@ -33,7 +33,7 @@ open Mettapedia.OSLF.Framework.RedexPosition (subtermAt plug)
 open EngineCoded.Schematic.Uniform
 open DerivedContexts (OneHoleContext)
 
-variable {E : RelationEnv} {L : LanguageDef} {x y : Pattern}
+variable {E : RelationEnv} {L : LanguageDef.Source} {x y : Pattern}
 
 theorem subterm_append (s : Pattern) (p q : List Nat) :
     subtermAt s (p++q) = (subtermAt s p).bind fun t => subtermAt t q := by

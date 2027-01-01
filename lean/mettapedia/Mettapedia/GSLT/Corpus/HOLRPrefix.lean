@@ -50,7 +50,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `HOLRPrefix.module`, read from its module source. -/
-def holPrefix : LanguageDef := module_language_view% HOLRPrefix.language.toOption
+def holPrefix : LanguageDef.Source := module_language_view% HOLRPrefix.language.toOption
 
 theorem holPrefix_loaded : HOLRPrefix.language.toOption = some holPrefix := by decide +kernel
 

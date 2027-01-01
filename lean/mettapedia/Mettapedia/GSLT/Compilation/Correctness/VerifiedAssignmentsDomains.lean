@@ -35,7 +35,7 @@ def widths : List Pattern → Nat
 termination_by structural xs => xs
 end
 
-variable (l : LanguageDef) (F : FreeTypeContext)
+variable (l : LanguageDef.Source) (F : FreeTypeContext)
 
 mutual
 def read (Γ : List TypeExpr) (x : Pattern) (t : TypeExpr) (ds : List TypeExpr) : Bool :=

@@ -439,7 +439,7 @@ def matchingAnswers (relation : String) (inputs : List Pattern) : List Pattern :
 
 /-- **The matching evaluator answers the queries of `PrimeStep` on two inputs
 by `matchingAnswers`, and nothing else.** -/
-theorem matchingEvaluator_apply (lang : LanguageDef) (bindings : Bindings) (premise : Premise) :
+theorem matchingEvaluator_apply (lang : LanguageDef.Source) (bindings : Bindings) (premise : Premise) :
     matchingEvaluator lang bindings premise =
       match premise with
       | .relationQuery relation arguments =>

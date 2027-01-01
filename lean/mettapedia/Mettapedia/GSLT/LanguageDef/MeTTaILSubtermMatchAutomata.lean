@@ -323,9 +323,9 @@ theorem normalizedTopDown_matching_exact : MatchingExact normalizedTopDown :=
   normalizedTopDown_eq_reference
 
 /-- The matcher face of an authored language uses its exact rewrite list. -/
-def languagePatterns (language : LanguageDef) : List Pattern := language.rewrites.map (·.left)
+def languagePatterns (language : LanguageDef.Source) : List Pattern := language.rewrites.map (·.left)
 
-theorem language_matches_exact (language : LanguageDef) (subject : PatternPlan) :
+theorem language_matches_exact (language : LanguageDef.Source) (subject : PatternPlan) :
     bottomUp (languagePatterns language) subject = reference (languagePatterns language) subject ∧
       topDown (languagePatterns language) subject = reference (languagePatterns language) subject :=
   ⟨bottomUp_eq_reference _ _, topDown_eq_reference _ _⟩

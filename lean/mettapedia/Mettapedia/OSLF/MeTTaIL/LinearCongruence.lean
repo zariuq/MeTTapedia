@@ -38,7 +38,7 @@ def accepts (r : RewriteRule) : Bool :=
     | [.congruence (.fvar x) (.fvar y)] => place r x y
     | _ => false
 
-def checked (l : LanguageDef) : Bool := l.rewrites.all accepts
+def checked (l : LanguageDef.Source) : Bool := l.rewrites.all accepts
 
 variable {r : RewriteRule} {x y : String} {s : Pattern} {bs : Bindings}
 
@@ -140,7 +140,7 @@ theorem read (one : r.premises = [subterm x y]) (pos : place r x y)
 
 /-- Agreement of a local rule instance at a subject. The initial and
 final assignments and the ordered premise witnesses are retained. -/
-def LocalAgreement (env : Engine.RelationEnv) (l : LanguageDef)
+def LocalAgreement (env : Engine.RelationEnv) (l : LanguageDef.Source)
     (r : RewriteRule) (s : Pattern) (input output : Inputs) : Prop :=
   ∀ {initial final : Bindings} {ws : List Witness},
     initial ∈ input.matchLeft r s →
@@ -149,7 +149,7 @@ def LocalAgreement (env : Engine.RelationEnv) (l : LanguageDef)
     output.PremisesValid env l (output.start r) initial r.premises ws final ∧
     ruleReduct? r final input = ruleReduct? r final output
 
-theorem leaf_agreement {env : Engine.RelationEnv} {l : LanguageDef}
+theorem leaf_agreement {env : Engine.RelationEnv} {l : LanguageDef.Source}
     (plain : leftByCapture r) (empty : r.premises = []) (decl : leaf r)
     {input output : Inputs}
     (read : (input.matchLeft r s).Sublist (matchRule r s))
@@ -173,7 +173,7 @@ def SubtermClosed (domain : Pattern → Prop) (r : RewriteRule) : Prop :=
 
 /-- Local comparison suffices on any class closed under the selected
 context transitions, even if some redexes repeat arguments. -/
-theorem moveWithin {l : LanguageDef} {env : Engine.RelationEnv} {input : Inputs} (output : Inputs)
+theorem moveWithin {l : LanguageDef.Source} {env : Engine.RelationEnv} {input : Inputs} (output : Inputs)
     {domain : Pattern → Prop} (profile : ReferenceProfile l)
     (covered : ∀ r ∈ l.rewrites, (∀ s, domain s → LocalAgreement env l r s input output) ∨ SubtermClosed domain r)
     {w : Witness} {a b : Pattern} (inside : domain a)
@@ -212,7 +212,7 @@ theorem moveWithin {l : LanguageDef} {env : Engine.RelationEnv} {input : Inputs}
       cases input <;> cases output <;> simpa only [eq] using out
 termination_by structural w
 
-theorem move {l : LanguageDef} {env : Engine.RelationEnv} {input : Inputs} (output : Inputs)
+theorem move {l : LanguageDef.Source} {env : Engine.RelationEnv} {input : Inputs} (output : Inputs)
     (profile : ReferenceProfile l) (ok : checked l) {w : Witness} {a b : Pattern}
     (valid : input.StepValid env l a w b) : output.StepValid env l a w b := by
   refine moveWithin (domain := fun s => s ∈ (Set.univ : Set Pattern)) output profile ?_ (Set.mem_univ _) valid
@@ -224,14 +224,14 @@ theorem move {l : LanguageDef} {env : Engine.RelationEnv} {input : Inputs} (outp
       rw [identical (s := s) (r := r) (.inr plain) (.inr linear)]
   · exact .inr ⟨x,y,one,pos,linear,fun _ _ _ _ _ _ => Set.mem_univ _⟩
 
-theorem witness_iff (env : Engine.RelationEnv) {l : LanguageDef} {w : Witness} {s t : Pattern}
+theorem witness_iff (env : Engine.RelationEnv) {l : LanguageDef.Source} {w : Witness} {s t : Pattern}
     (profile : ReferenceProfile l) (ok : checked l) :
     Fixed.StepValid env l s w t ↔ StepValid env l s w t :=
   ⟨move .schematic profile ok, move .literal profile ok⟩
 
 /-- Linear heads and in-place congruence replies allow every
 subject, including open terms with arbitrary binder labels. -/
-theorem contextual_iff (env : Engine.RelationEnv) {l : LanguageDef} {s t : Pattern}
+theorem contextual_iff (env : Engine.RelationEnv) {l : LanguageDef.Source} {s t : Pattern}
     (profile : ReferenceProfile l) (ok : checked l) :
     ContextualStep.Step (ContextualStep.engineBasePremises env) l s t ↔ Step env l s t :=
   (contextualStep_iff_step env l profile).trans
@@ -239,15 +239,15 @@ theorem contextual_iff (env : Engine.RelationEnv) {l : LanguageDef} {s t : Patte
 
 /-- A declaration-only test for using the fixed-input matcher on
 arbitrary subjects. No test of a particular term or witness is needed. -/
-def enabled (l : LanguageDef) : Bool := l.rewrites.all ruleAligned && checked l
+def enabled (l : LanguageDef.Source) : Bool := l.rewrites.all ruleAligned && checked l
 
-theorem enabled_iff {l : LanguageDef} : enabled l ↔ ReferenceProfile l ∧ checked l := by
+theorem enabled_iff {l : LanguageDef.Source} : enabled l ↔ ReferenceProfile l ∧ checked l := by
   simp only [enabled, ReferenceProfile, Bool.and_eq_true, List.all_eq_true]
 
-theorem profile {l : LanguageDef} (ok : enabled l) : ReferenceProfile l :=
+theorem profile {l : LanguageDef.Source} (ok : enabled l) : ReferenceProfile l :=
   (enabled_iff.mp ok).1
 
-theorem steps_eq (env : Engine.RelationEnv) {l : LanguageDef} (ok : enabled l) :
+theorem steps_eq (env : Engine.RelationEnv) {l : LanguageDef.Source} (ok : enabled l) :
     Fixed.Step env l = Step env l := by
   funext s t
   exact propext (exists_congr fun _ => witness_iff env (profile ok) (enabled_iff.mp ok).2)

@@ -109,7 +109,7 @@ theorem guard_forAll_stage_transport_bag_vec {α β : Type}
 /-- Under the live equational `ForAllValid` semantics, a quantified collection guard holds on
 `elems` if and only if every element `e ∈ elems` admits a valid equational premise witness. -/
 theorem forAllValid_equational_iff_forall {input : ReferenceStep.Inputs} {env : RelationEnv}
-    {lang : LanguageDef} {T : Setoid Pattern}
+    {lang : LanguageDef.Source} {T : Setoid Pattern}
     {sites : Frame} {bs : Bindings} {param : String} {body : Premise} :
     ∀ (elems : List Pattern),
       (∃ ws : List Witness,
@@ -138,7 +138,7 @@ theorem forAllValid_equational_iff_forall {input : ReferenceStep.Inputs} {env : 
 /-- Permutation and duplicate invariance of live `ForAllValid` when `elems₁` and `elems₂` have
 identical membership sets. -/
 theorem forAllValid_equational_mem_iff {input : ReferenceStep.Inputs} {env : RelationEnv}
-    {lang : LanguageDef} {T : Setoid Pattern}
+    {lang : LanguageDef.Source} {T : Setoid Pattern}
     {sites : Frame} {bs : Bindings} {param : String} {body : Premise}
     {elems₁ elems₂ : List Pattern} (hMem : ∀ e, e ∈ elems₁ ↔ e ∈ elems₂) :
     (∃ ws, ReferenceStep.Inputs.ForAllValid input env lang sites bs param body elems₁ ws (.equational T)) ↔
@@ -163,7 +163,7 @@ theorem unguarded_hashSet_order_dependent {α : Type} (C : Classes α)
 
 section WithTypingTransport
 
-variable {s : LanguageDefSymbolMap} {env next : RelationEnv} {l k : LanguageDef}
+variable {s : LanguageDefSymbolMap} {env next : RelationEnv} {l k : LanguageDef.Source}
   (r : Rules s env next l k)
   {S : TypedOccurrences.Sites l} {T : TypedOccurrences.Sites k}
   {judge₁ judge₂ : TypedOccurrences.Typing}
@@ -349,7 +349,7 @@ end
 end WithTypingTransport
 
 /-- Environment monotonicity of `ResolvedEquations.equality` (via identity `PresentationMap`). -/
-theorem resolvedEquality_mono_env {base l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+theorem resolvedEquality_mono_env {base l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     {env₁ env₂ : RelationEnv}
     (hEnv : ∀ rel req tup, tup ∈ env₁.tuples rel req → tup ∈ env₂.tuples rel req)
     {x y : Pattern}
@@ -375,7 +375,7 @@ theorem resolvedEquality_mono_env {base l : LanguageDef} {R : TypedOccurrenceRea
   exact ⟨B, hConv⟩
 
 /-- Contextual congruence of `ResolvedEquations.equality`. -/
-theorem resolvedEquality_fill {base l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+theorem resolvedEquality_fill {base l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     {env : RelationEnv} {s t : Pattern}
     (h : (ResolvedEquations.equality base R env).r s t)
     (c : DerivedContexts.OneHoleContext) :
@@ -386,7 +386,7 @@ theorem resolvedEquality_fill {base l : LanguageDef} {R : TypedOccurrenceReader.
 /-- Support characterization for `ResolvedEquations.equality` along a symbol map `s`
 preserving constructor declarations (`Terms s l k`), mirroring `FamilyConversion.supported_iff`. -/
 theorem resolvedEquality_supported_iff
-    {baseA baseB lA lB : LanguageDef}
+    {baseA baseB lA lB : LanguageDef.Source}
     {RA : TypedOccurrenceReader.Reading lA} {RB : TypedOccurrenceReader.Reading lB}
     {envA envB : RelationEnv}
     {s : LanguageDefSymbolMap} (hTerms : Terms s lA lB) :
@@ -859,7 +859,7 @@ private theorem extendedRules_carryList (f : SharedStage.Hom A B) (support : Lis
   | d :: ds => congrArg₂ List.cons (extendedRules_carry f support d) (extendedRules_carryList f support ds)
 end
 
-private theorem trace_cast_visits {env₁ env₂ : RelationEnv} {l : LanguageDef} {S : TypedOccurrences.Sites l}
+private theorem trace_cast_visits {env₁ env₂ : RelationEnv} {l : LanguageDef.Source} {S : TypedOccurrences.Sites l}
     {judge : TypedOccurrences.Typing} {Γ₁ Γ₂ : List TypeExpr} {a b : TypeExpr} {s t₁ t₂ : Pattern}
     {w₁ w₂ : Witness}
     (hEnv : env₁ = env₂) (hΓ : Γ₁ = Γ₂) (hW : w₁ = w₂) (hT : t₁ = t₂)

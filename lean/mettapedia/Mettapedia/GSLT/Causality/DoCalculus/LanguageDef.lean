@@ -356,14 +356,14 @@ def definition : CalculusLanguageDef :=
 theorem no_authored_rewrites : definition.rewrites = [] := rfl
 
 theorem definition_valid : definition.isValid = true := by
-  have validate : definition.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  have validate : definition.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [definition, ruleExtension, signature, authoredRules,
         setType, exprType, graphType, formulaType, contextType,
         emptySetTerm, unionSetTerm, queryTerm, obsTerm, sumTerm, prodTerm,
         ratioTerm, deleteIncomingTerm, deleteBothTerm, deleteRule3Term,
         dsepTerm, eqTerm, emptyContextTerm, extendContextTerm,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validate]

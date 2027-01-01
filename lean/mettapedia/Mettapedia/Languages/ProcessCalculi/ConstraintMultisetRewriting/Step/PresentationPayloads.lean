@@ -36,7 +36,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 abbrev ABT := Mettapedia.GSLT.LanguageDef.SignatureIndexedABT.Term
 abbrev ABTFields := Mettapedia.GSLT.LanguageDef.SignatureIndexedABT.Fields
 
-def dataLanguage : LanguageDef :=
+def dataLanguage : LanguageDef.Source :=
   module_language_view% (elaborateTheory Tcalc.library Tcalc.module ["Syntax"]).toOption
 
 set_option maxRecDepth 4096 in

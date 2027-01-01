@@ -175,7 +175,7 @@ def replicationIdempotent : Equation where
     - **Equations**: restriction of inaction, exchange of restrictions and scope extrusion; unfolding, inaction,
       idempotence, distribution and duplication of replication; besides the parallel laws of its bag
     - **Reductions**: COMM, ParCong and ResCong -/
-def piCalc : LanguageDef := {
+def piCalc : LanguageDef.Source := {
   name := "PiCalc",
   types := ["Proc", "Name"],
   terms := [

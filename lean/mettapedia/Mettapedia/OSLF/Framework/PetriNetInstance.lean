@@ -122,7 +122,7 @@ def transitionT2 : RewriteRule :=
       - `T2`: `{C | rest} ~> {A | rest}` (consume C, produce A)
 
     Markings are represented as hash-bags of place tokens. -/
-def petriNet : LanguageDef := {
+def petriNet : LanguageDef.Source := {
   name := "PetriNet",
   types := ["Place", "Marking"],
   terms := [
@@ -141,26 +141,26 @@ def petriNet : LanguageDef := {
 
 private theorem petriNet_rewrites_validate :
     ∀ rewrite ∈ petriNet.rewrites,
-      LanguageDef.validateRewrite petriNet rewrite = [] := by
+      LanguageDef.Source.validateRewrite petriNet rewrite = [] := by
   intro rewrite rewriteMember
   simp [petriNet] at rewriteMember
   rcases rewriteMember with rfl | rfl
   all_goals
-    simp [LanguageDef.validateRewrite, petriNet,
+    simp [LanguageDef.Source.validateRewrite, petriNet,
       transitionT1, transitionT2,
       placeARule, placeBRule, placeCRule, placeDRule, markingRule,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames,
+      LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames]
+      Pattern.isWellScopedListAt, LanguageDef.Source.typeNames]
 
 /-- The equation-bearing Petri presentation passes the ordinary structural
 admission gate before it is interpreted as a GSLT. -/
 theorem petriNet_validate : petriNet.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   · rfl
   · decide
   · decide
@@ -169,12 +169,12 @@ theorem petriNet_validate : petriNet.validate = [] := by
     simp [petriNet] at hterm
     rcases hterm with rfl | rfl | rfl | rfl | rfl <;>
       simp [placeARule, placeBRule, placeCRule, placeDRule, markingRule,
-        petriNet, LanguageDef.typeNames, TypeDecl.plain]
+        petriNet, LanguageDef.Source.typeNames, TypeDecl.plain]
   · intro term hterm param hparam typeName htypeName
     simp [petriNet] at hterm
     rcases hterm with rfl | rfl | rfl | rfl | rfl <;>
       simp_all [placeARule, placeBRule, placeCRule, placeDRule, markingRule,
-        petriNet, LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        petriNet, LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   · decide
   · exact petriNet_rewrites_validate

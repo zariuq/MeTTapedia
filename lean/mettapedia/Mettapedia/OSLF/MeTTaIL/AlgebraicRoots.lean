@@ -75,11 +75,11 @@ end GeneralFirstOrderProjection.FirstOrder
 
 namespace ReferenceStep
 
-def Algebraic (l : LanguageDef) : Prop :=
+def Algebraic (l : LanguageDef.Source) : Prop :=
   ∀ r ∈ l.rewrites, FirstOrder r.left ∧ FirstOrder r.right ∧
     ∀ x ∈ r.right.freeFvarNames, x ∈ r.left.freeFvarNames
 
-theorem Algebraic.direct {l : LanguageDef} (syntaxOk : Algebraic l) (aligned : ReferenceProfile l)
+theorem Algebraic.direct {l : LanguageDef.Source} (syntaxOk : Algebraic l) (aligned : ReferenceProfile l)
     (unconditional : NonrecursiveReduction.isUnconditionalAligned l) : MatchedOccurrences.Direct l := by
   intro r member
   obtain ⟨left,right,bound⟩ := syntaxOk r member

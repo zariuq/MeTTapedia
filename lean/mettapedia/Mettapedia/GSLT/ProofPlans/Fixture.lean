@@ -80,12 +80,12 @@ def groundRule (name : String) (premises : List Pattern) (conclusion : Pattern) 
 def ruleInstance (rule : RuleSchema) : RuleInstance := ⟨rule.id, []⟩
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem isValid_of_validate_nil {P : CalculusLanguageDef}
-    (hval : P.toLanguageDef.validate = [])
+    (hval : P.toSource.validate = [])
     (hrest : (P.rules.all RuleSchema.isLocallyValid &&
       (P.ruleIds.eraseDups.length == P.ruleIds.length) &&
       P.judgmentSignatureValid &&
@@ -165,7 +165,7 @@ def kernelJudgments : List JudgmentDecl :=
     { head := "PP-CastAB", arity := 0 }]
 
 def kernelPresentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "proof-plan-kernel")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "proof-plan-kernel")
     { judgments := kernelJudgments, rules := kernelRules }
 
 theorem kernelPresentation_valid : kernelPresentation.isValid = true :=
@@ -343,7 +343,7 @@ def ruleLibAxA : RuleSchema := groundRule "lib-axA" [] A
 def libraryRules : List RuleSchema := [ruleLibAC, ruleLibAxA]
 
 def libraryPresentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "proof-plan-library")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "proof-plan-library")
     { judgments := [{ head := "PP-A", arity := 0 }, { head := "PP-C", arity := 0 }]
       rules := libraryRules }
 
@@ -407,7 +407,7 @@ def libraryA : Derivation libraryDefinition A :=
 def ruleBogus : RuleSchema := groundRule "lib-bogus" [] G
 
 def badPresentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "proof-plan-bad-library")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "proof-plan-bad-library")
     { judgments := [{ head := "PP-G", arity := 0 }], rules := [ruleBogus] }
 
 theorem badPresentation_valid : badPresentation.isValid = true :=
@@ -455,7 +455,7 @@ def diffFT : RuleSchema := groundRule "sd-diff-ft" [] (diff false true)
 
 def sameDiffRules : List RuleSchema := [sameTT, sameFF, diffTF, diffFT]
 
-def sameDiffLanguage : LanguageDef :=
+def sameDiffLanguage : LanguageDef.Source :=
   { name := "same-diff"
     types := [TypeDecl.plain "SDBit"]
     terms := [bitConstructor "sd-t", bitConstructor "sd-f"]
@@ -467,10 +467,10 @@ def sameDiffPresentation : CalculusLanguageDef :=
     { judgments := [{ head := "SD-Same", arity := 2 }, { head := "SD-Diff", arity := 2 }]
       rules := sameDiffRules }
 
-private theorem sameDiff_validate : sameDiffPresentation.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+private theorem sameDiff_validate : sameDiffPresentation.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [sameDiffPresentation, sameDiffLanguage, bitConstructor,
-      LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
 theorem sameDiffPresentation_valid : sameDiffPresentation.isValid = true :=
   isValid_of_validate_nil sameDiff_validate (by decide +kernel)

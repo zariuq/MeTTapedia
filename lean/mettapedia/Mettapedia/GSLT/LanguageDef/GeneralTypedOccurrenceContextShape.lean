@@ -51,7 +51,7 @@ theorem ContextShape.parameter {context context' : OneHoleContext} (shape : Cont
   | @multiLambda _ binders _ _ _ =>
     cases binders <;> cases parameter <;> rfl
 
-theorem ContextShape.replacementRepresentations {language : LanguageDef} {context context' : OneHoleContext}
+theorem ContextShape.replacementRepresentations {language : LanguageDef.Source} {context context' : OneHoleContext}
     (shape : ContextShape context context') (frames : List TypingFrame) {target target' : Pattern}
     (same : ∀ parameter, matchesParameterRepresentation? parameter target =
       matchesParameterRepresentation? parameter target') :

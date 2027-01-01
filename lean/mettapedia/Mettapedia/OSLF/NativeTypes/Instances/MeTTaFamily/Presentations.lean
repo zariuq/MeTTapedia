@@ -51,7 +51,7 @@ def equationRule (index : Nat) (left right : Atom) : RewriteRule where
   right := schema right
 
 /-- A MeTTa program as an operational presentation over the ground-atom codec. -/
-def programLanguage (name : String) (program : List (Atom × Atom)) : LanguageDef :=
+def programLanguage (name : String) (program : List (Atom × Atom)) : LanguageDef.Source :=
   { Mettapedia.Languages.MeTTa.OSLFCore.Bridge.GroundData.dataLanguage with
     name := name
     rewrites := program.zipIdx.map fun entry => equationRule entry.2 entry.1.1 entry.1.2 }
@@ -89,7 +89,7 @@ def identityComputation : RewriteRule where
 
 open Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core in
 /-- Π-β, the two Σ projections and the computation rule of `J`. -/
-def piSigmaIdShape : LanguageDef where
+def piSigmaIdShape : LanguageDef.Source where
   name := "PiSigmaIdShape"
   types := twoSortDependent.types
   terms := twoSortDependent.terms ++ [identityEliminator]
@@ -125,7 +125,7 @@ def checkingRule (dataSort : String) (rule : RuleSchema) : RewriteRule where
   right := rule.conclusion
 
 /-- An inference calculus read as proof checking. -/
-def checkingLanguage (calculus : CalculusLanguageDef) (dataSort : String) : LanguageDef where
+def checkingLanguage (calculus : CalculusLanguageDef) (dataSort : String) : LanguageDef.Source where
   name := calculus.name ++ "-checking"
   types := calculus.types ++ [TypeDecl.plain "Judgment"]
   terms := calculus.terms ++ calculus.judgments.map (judgmentConstructor dataSort) ++

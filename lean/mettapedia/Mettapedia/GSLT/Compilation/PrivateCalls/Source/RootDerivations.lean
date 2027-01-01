@@ -39,7 +39,7 @@ theorem eval_answer_at_least_trace {code : Table} {t : Pattern} {answer trace}
   exact Enumeration.evaluated_mem_answersAt evaluated bound
 
 /-- Finite return traces agree exactly with the emitted root table. -/
-theorem closed_root_walk_iff {l : LanguageDef} (source : ClosedPremises.Program l) (t : Pattern)
+theorem closed_root_walk_iff {l : LanguageDef.Source} (source : ClosedPremises.Program l) (t : Pattern)
     (answer : Answer) :
     (∃ trace, Walk (program (table l)) ⟨.call t,[]⟩ trace ⟨.returned answer,[]⟩) ↔
       answer ∈ EvaluationPremiseMachine.run (table l) t := by
@@ -58,7 +58,7 @@ theorem closed_root_walk_iff {l : LanguageDef} (source : ClosedPremises.Program 
     obtain ⟨trace,eval⟩ := evaluation_of_mem_at (table l) (sourceHeight t) t answer found
     exact ⟨trace,(walk_iff _).mpr eval⟩
 
-theorem scan_iff_walk {l : LanguageDef} (source : ClosedPremises.Program l) (t out : Pattern)
+theorem scan_iff_walk {l : LanguageDef.Source} (source : ClosedPremises.Program l) (t out : Pattern)
     (proof : Witness) (env : Engine.RelationEnv) :
     (∃ trace, Walk (program (table l)) ⟨.call t,[]⟩ trace ⟨.returned (proof,out),[]⟩) ↔
       Fixed.StepValid env l t proof out :=
@@ -67,7 +67,7 @@ theorem scan_iff_walk {l : LanguageDef} (source : ClosedPremises.Program l) (t o
 
 /-- Constructor subjects have canonical metadata. The very same
 ordered occurrence is valid at the scoped source reading. -/
-theorem source_occurrence_iff_walk {l : LanguageDef} (source : ClosedPremises.Program l) (t out : Pattern)
+theorem source_occurrence_iff_walk {l : LanguageDef.Source} (source : ClosedPremises.Program l) (t out : Pattern)
     (proof : Witness) (env : Engine.RelationEnv) (clean : t.hasCanonicalBinderMetadata) :
     (∃ trace, Walk (program (table l)) ⟨.call t,[]⟩ trace ⟨.returned (proof,out),[]⟩) ↔
       StepValid env l t proof out :=

@@ -33,7 +33,7 @@ set_option autoImplicit false
 mutual
   /-- Render precisely the variable-and-simple-constructor fragment with
   explicit names for the free context positions. -/
-  def namedFirstOrderErase? {language : LanguageDef} {Γ : Ctx (signatureOf language)}
+  def namedFirstOrderErase? {language : LanguageDef.Source} {Γ : Ctx (signatureOf language)}
       (names : (sort : TypeExpr) → Var Γ sort → String) :
       {sort : TypeExpr} → Term (signatureOf language) Γ sort → Option Pattern
     | _, .var position => some (.fvar (names _ position))
@@ -46,7 +46,7 @@ mutual
 
   /-- Render only rows whose original declaration uses ordinary, nonbinding
   parameters. Every argument must itself be in the same first-order fragment. -/
-  def namedFirstOrderEraseArguments? {language : LanguageDef}
+  def namedFirstOrderEraseArguments? {language : LanguageDef.Source}
       {Γ : Ctx (signatureOf language)}
       (names : (sort : TypeExpr) → Var Γ sort → String) :
       {parameters : List TermParam} →
@@ -66,7 +66,7 @@ end
 /-- The generic renderer follows an authored two-slot simple-parameter row
 without inspecting the spelling of either result sort. -/
 theorem namedFirstOrderEraseArguments?_simple_pair
-    {language : LanguageDef} {Γ : Ctx (signatureOf language)}
+    {language : LanguageDef.Source} {Γ : Ctx (signatureOf language)}
     (names : (sort : TypeExpr) → Var Γ sort → String)
     (firstName secondName : String) (firstSort secondSort : TypeExpr)
     (first : Term (signatureOf language) Γ firstSort)
@@ -84,7 +84,7 @@ theorem namedFirstOrderEraseArguments?_simple_pair
 
 /-- The same row calculation for one authored three-slot constructor. -/
 theorem namedFirstOrderEraseArguments?_simple_triple
-    {language : LanguageDef} {Γ : Ctx (signatureOf language)}
+    {language : LanguageDef.Source} {Γ : Ctx (signatureOf language)}
     (names : (sort : TypeExpr) → Var Γ sort → String)
     (firstName secondName thirdName : String)
     (firstSort secondSort thirdSort : TypeExpr)
@@ -108,7 +108,7 @@ theorem namedFirstOrderEraseArguments?_simple_triple
 
 /-- A typed row reconstructed from the existing parameter declarations in
 one arbitrary intrinsic free context. -/
-structure OpenReifiedArguments (language : LanguageDef)
+structure OpenReifiedArguments (language : LanguageDef.Source)
     (Γ : Ctx (signatureOf language)) (parameters : List TermParam) where
   arity : List (List TypeExpr × TypeExpr)
   scopes : ParameterScopes parameters arity
@@ -118,7 +118,7 @@ structure OpenReifiedArguments (language : LanguageDef)
 constructors with nonbinding parameters. This is a syntactic certificate,
 not an interpretation of those constructors in a particular world model. -/
 mutual
-  inductive OpenFirstOrder (language : LanguageDef) :
+  inductive OpenFirstOrder (language : LanguageDef.Source) :
       {Γ : Ctx (signatureOf language)} → {sort : TypeExpr} →
         Term (signatureOf language) Γ sort → Type where
     | variable {Γ : Ctx (signatureOf language)} {sort : TypeExpr}
@@ -135,7 +135,7 @@ mutual
 
   /-- A row contains only ordinary, nonbinding parameters, and each child
 term has the same first-order certificate. -/
-  inductive OpenFirstOrderArguments (language : LanguageDef) :
+  inductive OpenFirstOrderArguments (language : LanguageDef.Source) :
       {Γ : Ctx (signatureOf language)} →
       {parameters : List TermParam} →
       {arity : List (List TypeExpr × TypeExpr)} →
@@ -157,7 +157,7 @@ term has the same first-order certificate. -/
 end
 
 /-- Test a retained authored declaration using recursive argument search. -/
-def openConstructorCandidate? (language : LanguageDef)
+def openConstructorCandidate? (language : LanguageDef.Source)
     {Γ : Ctx (signatureOf language)}
     (label : String) (type : TypeExpr)
     (arguments : ∀ parameters, Option (OpenReifiedArguments language Γ parameters))
@@ -181,7 +181,7 @@ def openConstructorCandidate? (language : LanguageDef)
 mutual
   /-- Compute an intrinsic open first-order term by looking up named free
   positions and searching the original constructor declarations. -/
-  def reifyOpen? (language : LanguageDef)
+  def reifyOpen? (language : LanguageDef.Source)
       (entries : List (String × TypeExpr))
       (pattern : Pattern) (type : TypeExpr) :
       Option (Term (signatureOf language) (contextSorts entries) type) :=
@@ -198,7 +198,7 @@ mutual
 
   /-- Reify a first-order argument row using only simple authored
   parameters; higher-order parameters remain outside this codec. -/
-  def reifyOpenArguments? (language : LanguageDef)
+  def reifyOpenArguments? (language : LanguageDef.Source)
       (entries : List (String × TypeExpr))
       (patterns : List Pattern) (parameters : List TermParam) :
       Option (OpenReifiedArguments language (contextSorts entries) parameters) :=
@@ -216,7 +216,7 @@ mutual
     all_goals omega
 end
 
-theorem namedFirstOrderErase?_sort_cast {language : LanguageDef}
+theorem namedFirstOrderErase?_sort_cast {language : LanguageDef.Source}
     {Γ : Ctx (signatureOf language)}
     (names : (sort : TypeExpr) → Var Γ sort → String)
     {first second : TypeExpr} (same : first = second)
@@ -229,7 +229,7 @@ theorem namedFirstOrderErase?_sort_cast {language : LanguageDef}
 /-- One accepted declaration preserves the exact named constructor pattern
 when its recursively reified arguments do. -/
 theorem openConstructorCandidate?_named
-    {language : LanguageDef} {Γ : Ctx (signatureOf language)}
+    {language : LanguageDef.Source} {Γ : Ctx (signatureOf language)}
     (names : (sort : TypeExpr) → Var Γ sort → String)
     {label : String} {type : TypeExpr} {patterns : List Pattern}
     {arguments : ∀ parameters, Option (OpenReifiedArguments language Γ parameters)}
@@ -264,7 +264,7 @@ theorem openConstructorCandidate?_named
 /-- A successful declaration candidate retains the ordinary-constructor
 certificate supplied by its recursively reified argument row. -/
 def openConstructorCandidate?_supported
-    {language : LanguageDef} {Γ : Ctx (signatureOf language)}
+    {language : LanguageDef.Source} {Γ : Ctx (signatureOf language)}
     (label : String) (type : TypeExpr)
     (arguments : ∀ parameters,
       Option (OpenReifiedArguments language Γ parameters))
@@ -302,7 +302,7 @@ def openConstructorCandidate?_supported
 mutual
   /-- Successful computed open reification renders to the precise input
 pattern, including each authored free-variable name. -/
-  theorem reifyOpen?_named {language : LanguageDef}
+  theorem reifyOpen?_named {language : LanguageDef.Source}
       {entries : List (String × TypeExpr)} {pattern : Pattern}
       {type : TypeExpr}
       {term : Term (signatureOf language) (contextSorts entries) type}
@@ -335,7 +335,7 @@ pattern, including each authored free-variable name. -/
 
   /-- Every argument reconstructed by the open codec renders in its
 original order and with its original free-variable names. -/
-  theorem reifyOpenArguments?_named {language : LanguageDef}
+  theorem reifyOpenArguments?_named {language : LanguageDef.Source}
       {entries : List (String × TypeExpr)}
       {patterns : List Pattern} {parameters : List TermParam}
       {receipt : OpenReifiedArguments language (contextSorts entries) parameters}
@@ -384,7 +384,7 @@ mutual
   declaration-derived search when the finite context covers each used free
   name at the sort assigned by the original typing judgment. -/
   theorem reifyOpen?_complete
-      {language : LanguageDef} {entries : List (String × TypeExpr)}
+      {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
       {free : FreeTypeContext} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free [] pattern type)
       (compiled : compilePattern? pattern ≠ none)
@@ -436,7 +436,7 @@ mutual
   /-- Recursion through an authored simple-parameter row preserves coverage
 of every free name in each child pattern. -/
   theorem reifyOpenArguments?_complete
-      {language : LanguageDef} {entries : List (String × TypeExpr)}
+      {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
       {free : FreeTypeContext} {patterns : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free [] patterns parameters)
@@ -489,7 +489,7 @@ end
 for the computed open codec whenever the original pattern is typed and in
 the existing first-order compiler fragment. -/
 theorem reifyOpen?_fromUsed_complete
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free [] pattern type)
     (compiled : compilePattern? pattern ≠ none) :
@@ -503,7 +503,7 @@ theorem reifyOpen?_fromUsed_complete
 /-- On a checked typed open pattern the computed intrinsic receipt is
 available, with the exact original raw pattern as its named erasure. -/
 theorem reifyOpen?_fromUsed_receipt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free [] pattern type)
     (compiled : compilePattern? pattern ≠ none) :
@@ -522,7 +522,7 @@ theorem reifyOpen?_fromUsed_receipt
 /-- Compute a simultaneous intrinsic substitution for a finite row of raw
 captured images. Unlike a variable-only codec, each image may be an arbitrary
 typed first-order constructor tree searched from the authored declarations. -/
-def reifyOpenImages? (language : LanguageDef)
+def reifyOpenImages? (language : LanguageDef.Source)
     (targetEntries : List (String × TypeExpr)) (bindings : Bindings) :
     (sourceEntries : List (String × TypeExpr)) →
       Option (Sub (signatureOf language) (contextSorts sourceEntries)
@@ -539,7 +539,7 @@ def reifyOpenImages? (language : LanguageDef)
 /-- Every image of a computed open substitution renders to the exact raw
 capture at that source position. This holds for constructor-tree images, not
 only for variable renamings. -/
-theorem reifyOpenImages?_named (language : LanguageDef)
+theorem reifyOpenImages?_named (language : LanguageDef.Source)
     (targetEntries : List (String × TypeExpr)) (bindings : Bindings) :
     ∀ (sourceEntries : List (String × TypeExpr))
       {sigma : Sub (signatureOf language) (contextSorts sourceEntries)
@@ -576,7 +576,7 @@ theorem reifyOpenImages?_named (language : LanguageDef)
 
 /-- The substitution algorithm succeeds exactly when every source-context
 image has a successful computed open reification at its assigned sort. -/
-theorem reifyOpenImages?_complete_of_images (language : LanguageDef)
+theorem reifyOpenImages?_complete_of_images (language : LanguageDef.Source)
     (targetEntries : List (String × TypeExpr)) (bindings : Bindings) :
     ∀ (sourceEntries : List (String × TypeExpr)),
       (∀ sort (position : Var (contextSorts sourceEntries) sort),
@@ -636,7 +636,7 @@ def findSome?_supported {α β : Type} (items : List α)
 mutual
   /-- Computed open reification carries a proof-relevant certificate that
 its result uses only variables and nonbinding authored constructors. -/
-  def reifyOpen?_supported {language : LanguageDef}
+  def reifyOpen?_supported {language : LanguageDef.Source}
       {entries : List (String × TypeExpr)} {pattern : Pattern}
       {type : TypeExpr}
       {term : Term (signatureOf language) (contextSorts entries) type}
@@ -676,7 +676,7 @@ its result uses only variables and nonbinding authored constructors. -/
 
   /-- A computed argument row preserves the corresponding proof-relevant
 ordinary-constructor certificate for each child. -/
-  def reifyOpenArguments?_supported {language : LanguageDef}
+  def reifyOpenArguments?_supported {language : LanguageDef.Source}
       {entries : List (String × TypeExpr)}
       {patterns : List Pattern} {parameters : List TermParam}
       {receipt : OpenReifiedArguments language
@@ -722,7 +722,7 @@ end
 
 /-- Every image in a computed constructor-tree substitution carries the
 proof-relevant ordinary-constructor certificate produced by the same search. -/
-def reifyOpenImages?_supported (language : LanguageDef)
+def reifyOpenImages?_supported (language : LanguageDef.Source)
     (targetEntries : List (String × TypeExpr)) (bindings : Bindings) :
     ∀ (sourceEntries : List (String × TypeExpr))
       {sigma : Sub (signatureOf language) (contextSorts sourceEntries)

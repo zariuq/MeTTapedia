@@ -11,6 +11,11 @@ public import Mettapedia.GSLT.Coordination.Escrow
 public import Mettapedia.GSLT.Coordination.DelegatedBudgets
 public import Mettapedia.GSLT.Coordination.Deduplication
 public import Mettapedia.GSLT.Coordination.MajorityEpochs
+public import Mettapedia.GSLT.Coordination.BallotControls
+public import Mettapedia.GSLT.Coordination.ReplyViews
+public import Mettapedia.GSLT.Coordination.CarriedRevision
+public import Mettapedia.GSLT.Coordination.PeerSupportReview
+public import Mettapedia.GSLT.Coordination.PublicationWave
 public import Mettapedia.GSLT.Coordination.AtomicCommitBlocking
 public import Mettapedia.GSLT.Coordination.AuthorityRoles
 public import Mettapedia.GSLT.Coordination.Declarations
@@ -32,6 +37,8 @@ public import Mettapedia.GSLT.Coordination.ConsensusNumbers
 public import Mettapedia.GSLT.Coordination.CrashAmbiguity
 public import Mettapedia.GSLT.Coordination.Notification
 public import Mettapedia.GSLT.Coordination.InteractionLaws
+public import Mettapedia.GSLT.Coordination.JointTakes
+public import Mettapedia.GSLT.Coordination.NamedTakes
 public import Mettapedia.GSLT.Coordination.StandingAnswers
 
 /-!
@@ -90,6 +97,26 @@ and how a region declares the coordination it needs.
 
 ## Across owners, and owners that fail
 
+* `BallotDelivery` gives exact conflict thresholds with retries and
+  equivocators, including witnesses with a minimum number of deliveries.
+* `ReplySlot` separates the right to publish from the freshness of the
+  job. `ReplySlot.Views` gives the least number of labels for detecting
+  stale work under a bound on intervening edits.
+* `ValidationTickets` characterizes when a shared ticket can authorize
+  an old reply. `CarriedRevision` gives a simulation and a case where
+  returning the revision with the work also prevents a blocked reply.
+* `PeerSupport` characterizes when a locally endorsed claim can be
+  traced to direct evidence and what survives on circular citations.
+* `PublicationWave` uses atomic occurrence commits to isolate an
+  absence race. A reusable right suffices for serial submitters.
+  At a shared snapshot any number of them can publish together.
+
+* `JointTakes` considers deterministic processes with separate initial inputs. With unbounded
+  delays and one possible crash, agreement and a possible joint take prevent guaranteed
+  termination at every surviving participant.
+* `NamedTakes` supplies an agreed initial store to a replicated log. Its chosen commands
+  realize the joint and local takes. Any two of three acceptors can choose a joint take.
+  Two independent logs can both take the same input even when their quorums overlap.
 * `AtomicCommitClass`: every atomic commit protocol blocks, over the whole class of protocols.
 * `ExactClassifier`: the coordination classifier is exact, and every verdict it gives is
   sufficient.

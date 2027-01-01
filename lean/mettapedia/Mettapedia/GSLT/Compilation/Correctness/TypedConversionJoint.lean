@@ -53,7 +53,7 @@ theorem joint_step_iff (S : Sites (G.language γ)) (direct : S.direct)
 
 namespace Law
 
-variable {notationLanguage l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (B : Tables notationLanguage R) (installed : G.language γ = B.language)
   (i : Fin B.language.equations.length) (side : Orientation) (c : OneHoleContext)
   (d : ResolvedEquations.Use.Receipt) (gs : List (Tree B.rules.Site))

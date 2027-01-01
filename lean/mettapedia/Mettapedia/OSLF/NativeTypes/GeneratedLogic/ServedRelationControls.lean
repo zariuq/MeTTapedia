@@ -35,7 +35,7 @@ def doubling : RewriteRule :=
     premises := [.relationQuery "double" [.fvar "x", .fvar "y"]],
     left := .apply "Double" [.fvar "x"], right := .fvar "y" }
 
-def numerals : LanguageDef :=
+def numerals : LanguageDef.Source :=
   { name := "Doubling", types := ["Nat"], terms := [zeroRule, succRule, doubleRule], equations := [],
     rewrites := [doubling] }
 

@@ -133,7 +133,7 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 def goal : Pattern := .apply "ExponentialCanary-A" []
 
 def presentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "no-rules-exponential-canary")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "no-rules-exponential-canary")
     { judgments := [{ head := "ExponentialCanary-A", arity := 0 }]
       rules := [] }
 

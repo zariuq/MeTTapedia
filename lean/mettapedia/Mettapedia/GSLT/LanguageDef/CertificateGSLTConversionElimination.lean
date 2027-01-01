@@ -113,7 +113,7 @@ def castRule : RuleSchema :=
       eqT (.fvar "ceFrom") (.fvar "ceTo")]
     conclusion := typed (castTerm (.fvar "ceTerm")) (.fvar "ceTo") }
 
-def extensionalLanguage : LanguageDef :=
+def extensionalLanguage : LanguageDef.Source :=
   { name := "conversion-elimination-extensional"
     types := [tmType]
     terms := sharedTerms
@@ -125,7 +125,7 @@ def extensionalCalculus :
   { judgments := sharedJudgments
     rules := [axValue, irrelevanceSilent] }
 
-def intensionalLanguage : LanguageDef :=
+def intensionalLanguage : LanguageDef.Source :=
   { name := "conversion-elimination-intensional"
     types := [tmType]
     terms := sharedTerms
@@ -143,17 +143,17 @@ def intensional : CalculusLanguageDef :=
   CalculusLanguageDef.extend intensionalLanguage intensionalCalculus
 
 private theorem extensional_validate :
-    extensional.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    extensional.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [extensional, extensionalLanguage, tmType, sharedTerms,
-      constructor0, constructor1, LanguageDef.typeNames, TermParam.typeExpr,
+      constructor0, constructor1, LanguageDef.Source.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
 private theorem intensional_validate :
-    intensional.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    intensional.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [intensional, intensionalLanguage, tmType, sharedTerms,
-      constructor0, constructor1, LanguageDef.typeNames, TermParam.typeExpr,
+      constructor0, constructor1, LanguageDef.Source.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
 theorem extensional_valid : extensional.isValid = true := by

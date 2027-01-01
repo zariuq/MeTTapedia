@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-- The exact ordered relation table consulted by the engine after applying
 the current assignment to the query arguments. -/
-def relationTuples (relEnv : RelationEnv) (lang : LanguageDef)
+def relationTuples (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (initial : Bindings) (relation : String) (arguments : List Pattern) :
     List (List Pattern) :=
   let instantiated := arguments.map (applyBindings initial)
@@ -39,7 +39,7 @@ def relationTuples (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- One actual relation-query event, retaining both nondeterministic choices
 and the merge equation. -/
-structure Event (relEnv : RelationEnv) (lang : LanguageDef)
+structure Event (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (initial : Bindings) (relation : String) (arguments : List Pattern)
     (final : Bindings) where
   tuple : List Pattern
@@ -61,7 +61,7 @@ structure RecordedEvent where
 
 /-- Enumerate the provenance of every emitted relation-query result. The
 outer and inner `zipIdx` operations retain duplicate rows and matches. -/
-def recordedEvents (relEnv : RelationEnv) (lang : LanguageDef)
+def recordedEvents (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (initial : Bindings) (relation : String) (arguments : List Pattern) :
     List RecordedEvent :=
   (relationTuples relEnv lang initial relation arguments).zipIdx.flatMap
@@ -100,7 +100,7 @@ private theorem zipIdx_flatMap_ignore_position {α β : Type}
 
 /-- The recorded events and the existing engine result list agree in order
 and multiplicity, not merely after conversion to a set or proposition. -/
-theorem recordedEvents_results (relEnv : RelationEnv) (lang : LanguageDef)
+theorem recordedEvents_results (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (initial : Bindings) (relation : String) (arguments : List Pattern) :
     (recordedEvents relEnv lang initial relation arguments).map
       RecordedEvent.final =
@@ -129,7 +129,7 @@ theorem recordedEvents_results (relEnv : RelationEnv) (lang : LanguageDef)
 match event at exactly the same list position. Equal result values do not
 make this provenance ambiguous. -/
 theorem selected_result_has_recorded_event
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (initial : Bindings) (relation : String) (arguments : List Pattern)
     (final : Bindings)
     (selected : ListedWitness
@@ -160,7 +160,7 @@ theorem selected_result_has_recorded_event
 /-- Every member of the computable event enumeration satisfies the dependent
 tuple-selection, match-selection, and merge contract. -/
 theorem recorded_event_valid
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (initial : Bindings) (relation : String) (arguments : List Pattern)
     (recorded : RecordedEvent)
     (member : recorded ∈
@@ -183,7 +183,7 @@ theorem recorded_event_valid
         mergeEq⟩⟩
 
 /-- Every retained event is an output of the executable relation query. -/
-theorem event_mem_result {relEnv : RelationEnv} {lang : LanguageDef}
+theorem event_mem_result {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {initial final : Bindings} {relation : String}
     {arguments : List Pattern}
     (event : Event relEnv lang initial relation arguments final) :
@@ -195,7 +195,7 @@ theorem event_mem_result {relEnv : RelationEnv} {lang : LanguageDef}
 
 /-- Conversely, every executable result has a tuple occurrence and a match
 occurrence that produced it. -/
-theorem result_iff_event {relEnv : RelationEnv} {lang : LanguageDef}
+theorem result_iff_event {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {initial final : Bindings} {relation : String}
     {arguments : List Pattern} :
     final ∈ relationQueryStep relEnv lang initial relation arguments ↔
@@ -217,7 +217,7 @@ theorem result_iff_event {relEnv : RelationEnv} {lang : LanguageDef}
 /-- The engine's existing relation-query frame is inhabited exactly when a
 retained relation event exists. This connects table-row provenance to the
 canonical conditional-rule constructor. -/
-theorem frame_iff_event {relEnv : RelationEnv} {lang : LanguageDef}
+theorem frame_iff_event {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {initial final : Bindings} {relation : String}
     {arguments : List Pattern} :
     Nonempty (PremiseFrame (engineBasePremises relEnv) lang
@@ -241,7 +241,7 @@ theorem frame_iff_event {relEnv : RelationEnv} {lang : LanguageDef}
 recorded tuple and match event at the same output-list position. This is the
 provenance bridge used when a full authored rule frame carries that premise. -/
 theorem selected_frame_has_recorded_event
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {initial final : Bindings} {relation : String}
     {arguments : List Pattern}
     (frame : PremiseFrame (engineBasePremises relEnv) lang
@@ -264,7 +264,7 @@ theorem selected_frame_has_recorded_event
 /-- The selected tuple comes from one of the two declared providers. This
 disjunction does not erase its original position in the event. -/
 theorem tuple_from_builtin_or_environment
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {initial final : Bindings} {relation : String}
     {arguments : List Pattern}
     (event : Event relEnv lang initial relation arguments final) :
@@ -277,7 +277,7 @@ theorem tuple_from_builtin_or_environment
 /-- An equality of events must preserve the selected tuple occurrence, even
 if two table entries and their final assignments are identical. -/
 theorem distinct_tuple_positions
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {initial final : Bindings} {relation : String}
     {arguments : List Pattern}
     (first second : Event relEnv lang initial relation arguments final)

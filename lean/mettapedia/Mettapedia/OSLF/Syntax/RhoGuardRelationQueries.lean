@@ -109,13 +109,13 @@ theorem environment_branch (guard : Name [] → Bool) (branch : Verdict)
     (environment guard).tuples (relationName branch) arguments = rows guard branch arguments := by
   cases branch <;> simp [environment, relationName]
 
-theorem branch_has_no_builtin (language : LanguageDef) (branch : Verdict)
+theorem branch_has_no_builtin (language : LanguageDef.Source) (branch : Verdict)
     (arguments : List Pattern) :
     builtinRelationTuples language (relationName branch) arguments = [] := by
   cases branch <;> rfl
 
 theorem bound_query_exact (guard : Name [] → Bool) (branch : Verdict)
-    (language : LanguageDef) {bindings : Bindings} {slotName : String} {payload : Pattern}
+    (language : LanguageDef.Source) {bindings : Bindings} {slotName : String} {payload : Pattern}
     (found : bindings.lookup slotName = some payload) :
     relationQueryStep (environment guard) language bindings (relationName branch)
       [.fvar slotName] = if enabled guard branch payload then [bindings] else [] := by
@@ -124,14 +124,14 @@ theorem bound_query_exact (guard : Name [] → Bool) (branch : Verdict)
     (by rw [environment_branch]; rfl)
 
 theorem bound_query_present_iff (guard : Name [] → Bool) (branch : Verdict)
-    (language : LanguageDef) {bindings : Bindings} {slotName : String} {payload : Pattern}
+    (language : LanguageDef.Source) {bindings : Bindings} {slotName : String} {payload : Pattern}
     (found : bindings.lookup slotName = some payload) :
     bindings ∈ relationQueryStep (environment guard) language bindings (relationName branch)
       [.fvar slotName] ↔ enabled guard branch payload = true := by
   rw [bound_query_exact guard branch language found]
   by_cases admitted : enabled guard branch payload = true <;> simp [admitted]
 
-theorem bound_queries_do_not_race (guard : Name [] → Bool) (language : LanguageDef)
+theorem bound_queries_do_not_race (guard : Name [] → Bool) (language : LanguageDef.Source)
     {bindings : Bindings} {slotName : String} {payload : Pattern}
     (found : bindings.lookup slotName = some payload) :
     ¬ (bindings ∈ relationQueryStep (environment guard) language bindings (relationName .confirm)

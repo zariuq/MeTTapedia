@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 /-!
 # Source-derived hot StructuredC body for the completed-call executor
 
-The completed-call executor is a LanguageDef of twenty-one rewrite rules.
+The completed-call executor is a LanguageDef.Source of twenty-one rewrite rules.
 This module lowers those rules to StructuredC through the same chain as the
 cold compiler: every rule is compiled by the generic first-order rule
 compiler into a rule plan; the plan's right-hand side is decoded into one hot

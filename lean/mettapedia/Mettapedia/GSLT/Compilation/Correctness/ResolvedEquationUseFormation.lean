@@ -26,7 +26,7 @@ open TypedOccurrenceReader (Reading original)
 open ScopedEquationExecution (Orientation)
 open LbnfDecode (Decode)
 
-variable {notationLanguage l : LanguageDef} {R : Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : Reading l}
 
 private theorem families (r : Reading l) :
     r.source.families = l.types.map fun a => ParametricDecode.Family.mk a [] := by

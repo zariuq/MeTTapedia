@@ -34,7 +34,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `UnivAlg.module`, quoted from its elaborated value. -/
-def univAlg : LanguageDef := module_language_view% UnivAlg.language.toOption
+def univAlg : LanguageDef.Source := module_language_view% UnivAlg.language.toOption
 
 /-- The relation signatures elaboration infers for the queries of `univAlg`. -/
 def univAlgSignatures : List LogicRelationDecl :=
@@ -48,7 +48,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 set_option cbv.maxSteps 8000000
 set_option maxHeartbeats 8000000
 
-private def univAlgRows : LanguageDef :=
+private def univAlgRows : LanguageDef.Source :=
   module_language_view% ((withEntry UnivAlg.library UnivAlg.module CheckedViews.rows).toOption)
 
 private theorem univAlgRows_read :

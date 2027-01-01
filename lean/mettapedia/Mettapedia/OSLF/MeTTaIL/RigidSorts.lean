@@ -27,15 +27,15 @@ def inSorts (sorts : List String) : TypeExpr → Bool
 def rigidParameter (sorts : List String) (p : TermParam) :=
   (parameterType? p).any (inSorts sorts)
 
-def rigid (l : LanguageDef) (sorts : List String) : Bool :=
+def rigid (l : LanguageDef.Source) (sorts : List String) : Bool :=
   l.terms.all fun r => !sorts.contains r.category ||
     (!usesBareCollection? r && r.params.all (rigidParameter sorts))
 
 /-- Require agreement of all declarations with this label. -/
-def positions (l : LanguageDef) (sorts : List String) : Positions :=
+def positions (l : LanguageDef.Source) (sorts : List String) : Positions :=
   fun op => l.terms.all fun r => r.label != op || r.params.head?.any (rigidParameter sorts)
 
-variable {l : LanguageDef} {sorts : List String} {free : FreeTypeContext}
+variable {l : LanguageDef.Source} {sorts : List String} {free : FreeTypeContext}
   {bound : List TypeExpr} {s : Pattern} {ty : TypeExpr}
 
 theorem typed (decl : rigid l sorts) (h : HasType l free bound s ty)
@@ -94,7 +94,7 @@ theorem typed (decl : rigid l sorts) (h : HasType l free bound s ty)
 def acceptsRule (ops : Positions) (r : RewriteRule) : Bool :=
   checks ops r.left && (if r.premises.isEmpty then leaf r else accepts r)
 
-def supported (l : LanguageDef) (sorts : List String) : Bool :=
+def supported (l : LanguageDef.Source) (sorts : List String) : Bool :=
   rigid l sorts && l.rewrites.all (acceptsRule (positions l sorts))
 
 theorem casesOf {input output : Inputs} {ops : Positions} {r : RewriteRule} {env : Engine.RelationEnv}

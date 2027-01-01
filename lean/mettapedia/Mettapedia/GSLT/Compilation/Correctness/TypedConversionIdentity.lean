@@ -194,7 +194,7 @@ theorem expandSequence {Γ locals before cmds ds ws last ids}
 termination_by structural ok
 end
 
-variable {l : LanguageDef} (env : RelationEnv) (S : Sites l) (judge : Typing)
+variable {l : LanguageDef.Source} (env : RelationEnv) (S : Sites l) (judge : Typing)
 
 theorem identity_step (Γ a b s w t ids) :
     (∃ x, Step (source env S) .instantiated judge ⊥ Γ a b s t x ∧

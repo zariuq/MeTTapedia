@@ -4,7 +4,7 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
 
 /-!
-# MeTTa-Calculus Syntax and LanguageDef
+# MeTTa-Calculus Syntax and LanguageDef.Source
 
 Core syntax/rewrites for the symmetric reflective MeTTa-calculus.
 
@@ -98,7 +98,7 @@ def parCongRule : RewriteRule := {
 /-- Authored COMM, REFL and parallel rules. The REFL premise names the
 declared COMM-only query; recursive reflection is a separate comparison
 contract in `ReflectionClosure.lean`. -/
-def mettaCalc : LanguageDef := {
+def mettaCalc : LanguageDef.Source := {
   name := "MeTTaCalc"
   types := ["Proc", "Name", "Term"]
   terms := [
@@ -147,24 +147,24 @@ def mettaCalc : LanguageDef := {
 /-- The authored MeTTa-calculus definition passes the five-field structural
 validation gate. -/
 theorem mettaCalc_validate_eq_nil : mettaCalc.validate = [] := by
-  simp [LanguageDef.validate, mettaCalc, commSymRule, reflRule, parCongRule,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseNames,
+  simp [LanguageDef.Source.validate, mettaCalc, commSymRule, reflRule, parCongRule,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
 
 /-- COMM-only fragment (used to define one-step reflection premises without
 self-reference through REFL). -/
-def mettaCalcCommOnly : LanguageDef :=
+def mettaCalcCommOnly : LanguageDef.Source :=
   { mettaCalc with
       name := "MeTTaCalcCommOnly"
       rewrites := [commSymRule, parCongRule] }

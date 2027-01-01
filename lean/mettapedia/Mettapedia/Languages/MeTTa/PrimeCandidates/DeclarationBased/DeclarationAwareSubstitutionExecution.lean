@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 # Execution of the authored canonical binding rules
 
 The existing substitution calculus is oriented by its input/output modes.
-Its premises become recursive congruence calls in the ordinary `LanguageDef`
+Its premises become recursive congruence calls in the ordinary `LanguageDef.Source`
 interpreter.  There is no substitution callback and no supplied proof tree.
 The term representation remains the existing canonical first-order codec.
 -/
@@ -82,7 +82,7 @@ def orientRule (schema : RuleSchema) : Option RewriteRule := do
 
 def rules : List RewriteRule := allRules.filterMap orientRule
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { DeclarationAwareDataLanguage.language with
     name := "prime-canonical-binding-execution-v1"
     terms := DeclarationAwareDataLanguage.language.terms ++

@@ -26,7 +26,7 @@ open Substitution
 
 namespace Many
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {opened bags : List String} {arities : List ℕ}
 
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -54,13 +54,13 @@ theorem typed (d : ℕ) {body : Pattern} {xs : List Pattern} {free : FreeTypeCon
             (outer := Γ) val
       exact next.instantiateBVar value
 
-structure Available (lang : LanguageDef) (cut : CollType) (f : Field) (n : ℕ) : Prop where
+structure Available (lang : LanguageDef.Source) (cut : CollType) (f : Field) (n : ℕ) : Prop where
   opening : Opening lang cut f.site.constructor f.site.arity
   take : Isolated lang f.site.take f.site.projection
   use : Isolated lang (label f n) (application f n)
   bound : f.site.index < f.site.arity
 
-def Applied (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+def Applied (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (f : Field) (n : ℕ) (subject : Pattern) (values : List Pattern) (result : Pattern) :=
   ∃ args, Returns base lang cut f.site.constructor subject args ∧
     ∃ stored, Step base lang (f.site.project args) stored ∧

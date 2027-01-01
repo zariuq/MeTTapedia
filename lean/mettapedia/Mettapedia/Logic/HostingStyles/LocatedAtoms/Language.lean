@@ -121,7 +121,7 @@ def runRunEquation : Equation :=
 
 /-- **The candidate with located atoms**: the candidate in which atoms
 reduce, with the four equations of a run. -/
-def located : LanguageDef :=
+def located : LanguageDef.Source :=
   { atomsReduce with
     name := "metta-prime-located-atoms"
     equations :=
@@ -159,9 +159,9 @@ def equationAsRewrite (equation : Equation) : RewriteRule :=
     bindings := equation.bindings }
 
 /-- Equation and rewrite diagnostics use the same scope check. -/
-theorem rulePatterns_clean {language : LanguageDef} {rewrite : RewriteRule}
+theorem rulePatterns_clean {language : LanguageDef.Source} {rewrite : RewriteRule}
     (certificate : RewriteValidationCertificate.Certificate language rewrite) (context : String) :
-    LanguageDef.validateRulePatterns context
+    LanguageDef.Source.validateRulePatterns context
       (RewriteValidationCertificate.constructorLabels language) rewrite.typeContext
       rewrite.premises rewrite.left rewrite.right = [] :=
   certificate.patternsClean context
@@ -170,22 +170,22 @@ theorem rulePatterns_clean {language : LanguageDef} {rewrite : RewriteRule}
 row of the declaration gate.**  The two rows run the same checks; the
 certificate of rewrites covers sides with binders, which the test of
 binder-free equations does not. -/
-theorem validateEquation_eq_nil_of_check {language : LanguageDef} {equation : Equation}
+theorem validateEquation_eq_nil_of_check {language : LanguageDef.Source} {equation : Equation}
     (labelsNodup : (language.terms.map (·.label)).Nodup)
     (checked : RewriteValidationCertificate.check language (equationAsRewrite equation) = true) :
     language.validateEquation equation = [] := by
   have certificate := RewriteValidationCertificate.certificate_of_check checked
-  unfold LanguageDef.validateEquation
+  unfold LanguageDef.Source.validateEquation
   simp only [List.append_eq_nil_iff]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · constructor
     · apply List.flatMap_eq_nil_iff.mpr
       intro entry entryMembership
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
       exact certificate.contextTypes entry entryMembership
     · apply List.flatMap_eq_nil_iff.mpr
       intro type typeMembership
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
       exact certificate.premiseTypes type typeMembership
   · exact RewriteValidationCertificate.validatePatternConstructors_eq_nil_of_signatures language
       labelsNodup _ equation.left certificate.leftDeclared
@@ -195,7 +195,7 @@ theorem validateEquation_eq_nil_of_check {language : LanguageDef} {equation : Eq
     intro pattern patternMembership
     exact RewriteValidationCertificate.validatePatternConstructors_eq_nil_of_signatures language
       labelsNodup _ pattern (certificate.premisesDeclared pattern patternMembership)
-  · change LanguageDef.validateRulePatterns _
+  · change LanguageDef.Source.validateRulePatterns _
       (language.terms.map fun declaration => declaration.label) _ _ _ _ = []
     exact rulePatterns_clean certificate _
 
@@ -220,14 +220,14 @@ theorem located_equations_checked :
       atomsReduce_typeNames, atomsReduce_signatures, atomsReduce_labels,
       equationAsRewrite, runApplicationEquation, runAbstractionEquation, runProductEquation,
       runRunEquation, appLeft, piLeft, lamLeft, runPattern,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
 
 /-- **The candidate with located atoms passes the declaration gate.** -/
 theorem located_validate : located.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   case htypes => decide +kernel
   case hconstructors => decide +kernel
   case hequations => decide +kernel
@@ -241,7 +241,7 @@ theorem located_validate : located.validate = [] := by
         [quoteDropEquation, runApplicationEquation, runAbstractionEquation, runProductEquation,
           runRunEquation] := member
     rcases List.mem_cons.mp listed with rfl | others
-    · exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk (by decide +kernel)
+    · exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk (by decide +kernel)
     · exact validateEquation_eq_nil_of_check (language := located) (by decide +kernel)
         (located_equations_checked equation others)
   case hrewriteValid =>

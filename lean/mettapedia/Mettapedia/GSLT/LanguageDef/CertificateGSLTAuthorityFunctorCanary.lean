@@ -62,13 +62,13 @@ def targetRuleBC : RuleSchema :=
 
 def sourceDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "authority-functor-source")
+    (LanguageDef.Source.empty "authority-functor-source")
     { judgments := [{ head := "authority-functor-C", arity := 0 }]
       rules := [sourceRuleC] }
 
 def targetDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "authority-functor-target")
+    (LanguageDef.Source.empty "authority-functor-target")
     { judgments :=
         [{ head := "authority-functor-A", arity := 0 },
          { head := "authority-functor-B", arity := 0 },
@@ -76,12 +76,12 @@ def targetDefinition : CalculusLanguageDef :=
       rules := [targetRuleA, targetRuleAB, targetRuleBC] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem emptyLanguage_terms (name : String) :
-    (LanguageDef.empty name).terms = [] :=
+    (LanguageDef.Source.empty name).terms = [] :=
   rfl
 
 theorem sourceDefinition_valid : sourceDefinition.isValid = true := by

@@ -24,7 +24,7 @@ open GeneralPremise.Controls
 def guarded : RewriteRule := {child with
   premises := [.relationQuery "seen" [.fvar "X"]]}
 
-def language : LanguageDef := {GeneralPremise.Controls.language with
+def language : LanguageDef.Source := {GeneralPremise.Controls.language with
   name := "query-snapshot-replacement", rewrites := [guarded]}
 
 def snapshot (rows : List ProviderRow) (signatures : List Signature := provider.signatures) : Snapshot :=

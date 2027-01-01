@@ -79,8 +79,8 @@ private def rule : RewriteRule where
   right := .fvar "X"
   premises := [.relationQuery "value" [.fvar "X"]]
 
-private def language : LanguageDef :=
-  { LanguageDef.empty "column-scope" with
+private def language : LanguageDef.Source :=
+  { LanguageDef.Source.empty "column-scope" with
     types := ["Term", "Name"]
     terms := [
       { label := "Unit", category := "Term", params := [], syntaxPattern := [] },

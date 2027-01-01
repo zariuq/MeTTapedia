@@ -108,8 +108,8 @@ def choiceRewrites (actionCount : ℕ) : List RewriteRule :=
   rewrites ++ actionRules actionCount ++ [deliberateRule, deliberationStepRule, decidedRule]
 
 /-- Choice points with `actionCount` actions, hosting machine agents. -/
-def choiceLanguage (actionCount : ℕ) : LanguageDef :=
-  LanguageDef.ofCore s!"ChoicePoints{actionCount}" ["Nat", "Nats", "Code", "Cont", "Cfg", "World"]
+def choiceLanguage (actionCount : ℕ) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows s!"ChoicePoints{actionCount}" ["Nat", "Nats", "Code", "Cont", "Cfg", "World"]
     (terms ++ worldTerms) [] (choiceRewrites actionCount)
 
 theorem choiceLanguage_rewrites (actionCount : ℕ) :
@@ -171,7 +171,7 @@ theorem applyBindings_encNat (bindings : Bindings) (n : ℕ) :
   | zero => simp [encNat, applyBindings]
   | succ n ih => simp [encNat, applyBindings, ih]
 
-theorem applyBindingsForRule_eq_of_binderFree (lang : LanguageDef) (rule : RewriteRule)
+theorem applyBindingsForRule_eq_of_binderFree (lang : LanguageDef.Source) (rule : RewriteRule)
     (bindings : Bindings) (left : binderFree rule.left = true) (right : binderFree rule.right = true) :
     applyBindingsForRule lang rule bindings = applyBindings bindings rule.right :=
   applyBindingsForRuleUsing_empty_eq_applyBindings _ _ (ruleDepthAligned_of_binderFree rule left right)
@@ -272,7 +272,7 @@ open Mettapedia.OSLF.Framework.RuleRestriction
 theorem choiceLanguage_equationFree (actionCount : ℕ) :
     (choiceLanguage actionCount).isEquationFree = true := by
   have same : (choiceLanguage actionCount).isEquationFree =
-      (LanguageDef.ofCore "" ["Nat", "Nats", "Code", "Cont", "Cfg", "World"]
+      (LanguageDef.Source.ofRows "" ["Nat", "Nats", "Code", "Cont", "Cfg", "World"]
         (terms ++ worldTerms) [] []).isEquationFree := rfl
   rw [same]
   decide +kernel
@@ -350,7 +350,7 @@ theorem zero'_deliberates_to_zero (actionCount situation : ℕ) :
   deliberation_reaches actionCount (rest := [situation]) (haltsWith_iff.mpr (by simp))
 
 /-- The two-action language without the deliberation congruence rule. -/
-def withoutDeliberationStep : LanguageDef :=
+def withoutDeliberationStep : LanguageDef.Source :=
   (choiceLanguage 2).restrictRewrites fun rule => rule.name != "DeliberationStep"
 
 /-- **The congruence rule is load-bearing.**  Without it, deliberation cannot

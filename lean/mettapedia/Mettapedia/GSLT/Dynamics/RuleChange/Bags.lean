@@ -225,7 +225,7 @@ theorem authored_iff {rule : RewriteRule} {lowered : SRule} (origin : Origin rul
           (Multiset.coe_eq_coe.mpr perm).symm, rfl⟩
 
 /-- **An authored bag language is a theory of this book**, and its rules are the rules of the theory. -/
-theorem step_authored_iff {relEnv : RelationEnv} {language : LanguageDef} {program : List SRule}
+theorem step_authored_iff {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List SRule}
     (compiled : compile language = .ok program) {s t : Multiset Pattern} :
     authored.book.Step {rule | rule ∈ language.rewrites} s t ↔ BagStep relEnv language s t := by
   constructor
@@ -239,7 +239,7 @@ theorem step_authored_iff {relEnv : RelationEnv} {language : LanguageDef} {progr
     exact ⟨rule, member, (authored_iff origin).mpr ⟨members, members', rfl, rfl, found⟩⟩
 
 /-- The same as an equation of rewrite theories. -/
-theorem sourceSystem_eq {relEnv : RelationEnv} {language : LanguageDef} {program : List SRule}
+theorem sourceSystem_eq {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List SRule}
     (compiled : compile language = .ok program) :
     (⟨sourceSystem relEnv language⟩ : OperationalTheory) = authored.book.theory {rule | rule ∈ language.rewrites} := by
   have same : BagStep relEnv language = authored.book.Step {rule | rule ∈ language.rewrites} :=

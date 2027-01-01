@@ -21,10 +21,10 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open RuleBinding (recoverValue? recoverValue?_forward recoverValue?_context variableSpine?)
 open WellSorted CollectionRun
 
-variable {l : LanguageDef} {f : FreeTypeContext} {ds A Δ Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {ds A Δ Γ : List TypeExpr}
     {s : TypeExpr} {xs ys : List Pattern} {p : Pattern}
 
-def object (l : LanguageDef) (f : FreeTypeContext) (Γ : List TypeExpr) (s : TypeExpr)
+def object (l : LanguageDef.Source) (f : FreeTypeContext) (Γ : List TypeExpr) (s : TypeExpr)
     (p : Pattern) : Option (OpenPattern l f Γ s) :=
   if h : checkOpenPatternWellSorted l f Γ s p then some ⟨p,checkOpenPatternWellSorted_sound h⟩
   else none
@@ -40,7 +40,7 @@ theorem object_exact (p : Pattern) (v : OpenPattern l f Γ s) :
   · rintro rfl
     rw [object,dite_eq_left (checkOpenPatternWellSorted_complete v.property)]
 
-def tuple (l : LanguageDef) (f : FreeTypeContext) (ds A Γ : List TypeExpr)
+def tuple (l : LanguageDef.Source) (f : FreeTypeContext) (ds A Γ : List TypeExpr)
     (args : List Pattern) : Option (Ports l f ds A Γ) :=
   if width : args.length = ds.length then
     let field := fun i : Fin ds.length => args[i.val]'(by rw [width]; exact i.isLt)
@@ -83,7 +83,7 @@ theorem tuple_exact (args : List Pattern) (ports : Ports l f ds A Γ) :
 
 /-- An empty collection, an unbound value and a symbolic collection
 are distinct even when there are no explicit members. -/
-def cell (l : LanguageDef) (f : FreeTypeContext) (A Δ Γ : List TypeExpr) (s : TypeExpr)
+def cell (l : LanguageDef.Source) (f : FreeTypeContext) (A Δ Γ : List TypeExpr) (s : TypeExpr)
     (ds : List TypeExpr) (xs ys : List Pattern) (p : Pattern) : Option (Cell l f A Γ s) := do
   let left ← tuple l f ds A Δ xs
   let right ← tuple l f ds A Γ ys

@@ -163,7 +163,7 @@ process, and the only rule declaring a closed name is the quote. -/
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-- The presentation, at the arity the specimens use. -/
-abbrev platform : LanguageDef := rhoPlatform [2]
+abbrev platform : LanguageDef.Source := rhoPlatform [2]
 
 /-- "Is headed by the quote former." -/
 def QuoteHeaded (term : Pattern) : Prop := ∃ inner, term = .apply quoteLabel [inner]

@@ -36,7 +36,7 @@ abbrev State := Option Jobs
 /-- Consult the language about one inference, with no subtree passed
 to the service. In particular the service cannot pick proofs for the
 requested premises. -/
-def book (env : RelationEnv) (lang : LanguageDef) : LiveCalls.Book Request Request Reply :=
+def book (env : RelationEnv) (lang : LanguageDef.Source) : LiveCalls.Book Request Request Reply :=
   fun p => (p,rules env (dataOf lang) p.1 p.2)
 
 def resume (ps : List Proof) (tail : Jobs) : Reply → State
@@ -47,7 +47,7 @@ def view : LiveCalls.View Request Reply State
   | some ((q,.infer l ps)::tail) => some (.inl ((q,l),resume ps tail))
   | _ => none
 
-def advance (env : RelationEnv) (lang : LanguageDef) : State → Option State
+def advance (env : RelationEnv) (lang : LanguageDef.Source) : State → Option State
   | some ((q,.infer l ps)::tail) => some (resume ps tail (rules env (dataOf lang) q l))
   | _ => none
 
@@ -63,7 +63,7 @@ def work : State → ℕ
   | none => 0
   | some xs => nodesList (xs.map Prod.snd)
 
-variable (env : RelationEnv) (lang : LanguageDef)
+variable (env : RelationEnv) (lang : LanguageDef.Source)
 
 def valid : State → Prop
   | none => False

@@ -28,15 +28,15 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.Machines.Refocusing
 open Mettapedia.GSLT.LanguageClasses (NoStepPremises asksStep stepsAt_succ_eq_one stepModulo_iff_step)
 
-def Root (env : RelationEnv) (lang : LanguageDef) (spec : Spec) (t u : Pattern) : Prop :=
+def Root (env : RelationEnv) (lang : LanguageDef.Source) (spec : Spec) (t u : Pattern) : Prop :=
   spec.declaration.isValue t = false ∧ OnePass.StepModulo env lang t u
 
-def SourceStep (env : RelationEnv) (lang : LanguageDef) (spec : Spec) :=
+def SourceStep (env : RelationEnv) (lang : LanguageDef.Source) (spec : Spec) :=
   Declaration.Lowered spec.declaration (Root env lang spec)
 
 /-- Source conditions for the finite reference-rule scan, independent of the
 machine and of its successful derivation. -/
-structure RuleScanClass (lang : LanguageDef) (spec : Spec) : Prop where
+structure RuleScanClass (lang : LanguageDef.Source) (spec : Spec) : Prop where
   valid : lang.validate = []
   strategy : WellScoped lang spec
   equationFree : lang.isEquationFree = true
@@ -51,18 +51,18 @@ inductive DerivationError where
   | recursivePremise (rule : String)
   deriving Repr
 
-def recursive? (lang : LanguageDef) :=
+def recursive? (lang : LanguageDef.Source) :=
   lang.rewrites.find? fun rule => rule.premises.any asksStep
 
-theorem quiet_iff (lang : LanguageDef) : recursive? lang = none ↔ NoStepPremises lang := by
+theorem quiet_iff (lang : LanguageDef.Source) : recursive? lang = none ↔ NoStepPremises lang := by
   simp [recursive?,List.find?_eq_none,NoStepPremises,List.any_eq_true]
 
 structure Machine where
-  language : LanguageDef
+  language : LanguageDef.Source
   spec : Spec
   admitted : RuleScanClass language spec
 
-def derive (lang : LanguageDef) (spec : Spec) : Except DerivationError Machine :=
+def derive (lang : LanguageDef.Source) (spec : Spec) : Except DerivationError Machine :=
   if valid : lang.validate = [] then
     if scopedOk : issues lang spec = [] then
       if eqFree : lang.isEquationFree = true then
@@ -73,7 +73,7 @@ def derive (lang : LanguageDef) (spec : Spec) : Except DerivationError Machine :
     else .error (.strategy (issues lang spec))
   else .error (.invalidPresentation lang.validate)
 
-theorem derive_of_class {lang : LanguageDef} {spec : Spec} (h : RuleScanClass lang spec) :
+theorem derive_of_class {lang : LanguageDef.Source} {spec : Spec} (h : RuleScanClass lang spec) :
     derive lang spec = .ok ⟨lang,spec,h⟩ := by
   unfold derive
   simp only [dite_eq_left h.valid,dite_eq_left ((issues_iff ..).mpr h.strategy),dite_eq_left h.equationFree]
@@ -83,7 +83,7 @@ theorem derive_of_class {lang : LanguageDef} {spec : Spec} (h : RuleScanClass la
     rw [(quiet_iff _).mpr h.noRecursivePremise] at bad
     contradiction
 
-theorem derive_iff (lang : LanguageDef) (spec : Spec) (m : Machine) :
+theorem derive_iff (lang : LanguageDef.Source) (spec : Spec) (m : Machine) :
     derive lang spec = .ok m ↔ m.language = lang ∧ m.spec = spec := by
   constructor
   · unfold derive
@@ -97,7 +97,7 @@ theorem derive_iff (lang : LanguageDef) (spec : Spec) (m : Machine) :
     rintro ⟨rfl,rfl⟩
     exact derive_of_class admitted
 
-theorem coverage (lang : LanguageDef) (spec : Spec) :
+theorem coverage (lang : LanguageDef.Source) (spec : Spec) :
     (∃ m, derive lang spec = .ok m) ↔ RuleScanClass lang spec := by
   constructor
   · rintro ⟨m,returned⟩
@@ -144,7 +144,7 @@ theorem module_coverage (library : List (String × LanguageDef.ModuleSource.Modu
     exact ⟨⟨l,s,admitted⟩,(deriveModule_iff ..).mpr ⟨input,strategy⟩⟩
 
 /-- Try one rule occurrence; keep its premise witnesses until the reduct is constructed. -/
-def attempt (env : RelationEnv) (l : LanguageDef) (redex : Pattern) (i : Nat) : List (Witness × Pattern) :=
+def attempt (env : RelationEnv) (l : LanguageDef.Source) (redex : Pattern) (i : Nat) : List (Witness × Pattern) :=
   match l.rewrites[i]? with
   | none => []
   | some rule =>
@@ -152,12 +152,12 @@ def attempt (env : RelationEnv) (l : LanguageDef) (redex : Pattern) (i : Nat) : 
       (premisesAtUsing env l (fun _ => []) (captureSites rule) initial rule.premises).filterMap fun entry =>
         (ruleReduct? rule entry.2).map fun target => (.rule i initial entry.1,target)
 
-def candidates (l : LanguageDef) (_ : Pattern) := List.range l.rewrites.length
+def candidates (l : LanguageDef.Source) (_ : Pattern) := List.range l.rewrites.length
 
-def targets (env : RelationEnv) (l : LanguageDef) (spec : Spec) (t : Pattern) (i : Nat) : List Pattern :=
+def targets (env : RelationEnv) (l : LanguageDef.Source) (spec : Spec) (t : Pattern) (i : Nat) : List Pattern :=
   if spec.declaration.isValue t then [] else (attempt env l t i).map Prod.snd
 
-theorem scan_order (env : RelationEnv) (l : LanguageDef) (s : Spec) (t : Pattern) :
+theorem scan_order (env : RelationEnv) (l : LanguageDef.Source) (s : Spec) (t : Pattern) :
     Declaration.contracta (V := TermView.ofPattern) (candidates l) (targets env l s) t =
       if s.declaration.isValue t then [] else (stepsAt env l 1 t).map Prod.snd := by
   unfold Declaration.contracta targets candidates

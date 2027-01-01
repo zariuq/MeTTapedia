@@ -596,7 +596,7 @@ section Runs
 variable {σ : Type} [DecidableEq σ] {stages : List (Stage σ)} {within settled : List ℕ}
 
 /-- **A passing weighted check saturates the run rule by rule**, at every term, when the settled calls are finite. -/
-theorem perRule_saturates_of_weightedCheck (relEnv : RelationEnv) (language : LanguageDef) (clauses : List Clause)
+theorem perRule_saturates_of_weightedCheck (relEnv : RelationEnv) (language : LanguageDef.Source) (clauses : List Clause)
     (settledFinite : ∀ relation ∈ settled, ∀ v : Expr, CallFinite (DemandRules.premiseRelations relEnv language)
       (Compiler.perRuleProgram language clauses) (relation, v))
     (checked : weightedCheck stages within settled (Compiler.perRuleProgram language clauses) []
@@ -607,7 +607,7 @@ theorem perRule_saturates_of_weightedCheck (relEnv : RelationEnv) (language : La
     finiteTables_of_weightedCheck (premiseRelations_finite relEnv language) settledFinite checked x
 
 /-- The calls of the library of unification are finite in every compiled program. -/
-theorem librarySettled_finite (relEnv : RelationEnv) {language : LanguageDef} {supply : List String}
+theorem librarySettled_finite (relEnv : RelationEnv) {language : LanguageDef.Source} {supply : List String}
     {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program) :
     ∀ relation ∈ librarySettled, ∀ v : Expr, CallFinite (DemandRules.premiseRelations relEnv language)
       (Compiler.perRuleProgram language program) (relation, v) := by
@@ -620,7 +620,7 @@ theorem librarySettled_finite (relEnv : RelationEnv) {language : LanguageDef} {s
 
 /-- **A weighted check that passes with the library of unification settled saturates the run rule by rule**, at every
 term. -/
-theorem perRule_saturates_of_libraryWeightedCheck (relEnv : RelationEnv) {language : LanguageDef} {supply : List String}
+theorem perRule_saturates_of_libraryWeightedCheck (relEnv : RelationEnv) {language : LanguageDef.Source} {supply : List String}
     {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program)
     (checked : weightedCheck stages within librarySettled (Compiler.perRuleProgram language program) []
       (Compiler.hostedIndices language program) = true) (terms : Expr → Prop) :

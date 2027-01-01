@@ -88,10 +88,10 @@ def structural (rows : List s.Route) := rows.filterMap fun row =>
   | some _ => none
   | none => some row.visit.law
 
-def language (rows : List s.Route) : LanguageDef :=
+def language (rows : List s.Route) : LanguageDef.Source :=
   {s.family.signature with equations := structural rows}
 
-def objects (l : LanguageDef) (c : ParametricDecode.Context) :
+def objects (l : LanguageDef.Source) (c : ParametricDecode.Context) :
     Decode (List (Scheme (heads c.families) ParametricDecode.Rule)) := do
   let H := heads c.families
   let laws ← l.equations.mapM (CollectionViews.equationScheme H)

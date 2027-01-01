@@ -111,13 +111,13 @@ def key (input : String → ℕ → Bool) (call : Condition ℕ Tm) : Option (Co
     { call with arguments := fillOutputs (input (RowReadback.label call.name)) (toTerm (encode blank)) fields }
 
 /-- Executable built-in relations for a declared presentation. -/
-def builtins (relEnv : RelationEnv) (language : LanguageDef) : Executable.Builtins :=
+def builtins (relEnv : RelationEnv) (language : LanguageDef.Source) : Executable.Builtins :=
   fun name arguments =>
     match RowReadback.readArguments arguments with
     | some asked => (queryRows relEnv language (RowReadback.label name) asked).map encodeList
     | none => []
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {input : String → ℕ → Bool}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {input : String → ℕ → Bool}
 
 private theorem key_exact (moded : Moded relEnv language input)
     {call keyed : Condition ℕ Tm} {name : String}
@@ -207,7 +207,7 @@ inductive Refusal where
   deriving Repr
 
 /-- Reuse the relational compiler and extract the executable input fields. -/
-def compile (input : String → ℕ → Bool) (language : LanguageDef) :
+def compile (input : String → ℕ → Bool) (language : LanguageDef.Source) :
     Except Refusal (List Executable.Schema) :=
   match QueryRulesOnTheStep.compile input language with
   | .error reason => .error (.source reason)
@@ -435,7 +435,7 @@ theorem mem_successors (moded : Moded relEnv language input) (dataRows : DataRow
     exact ⟨schema, inSchemas, (keyRule_exact moded origin lowered _ _).mpr fired⟩
 
 /-- Read the successors back as terms of the authored language. -/
-def successorPatterns (relEnv : RelationEnv) (language : LanguageDef)
+def successorPatterns (relEnv : RelationEnv) (language : LanguageDef.Source)
     (schemas : List Executable.Schema) (source : Pattern) : List Pattern :=
   (Executable.successors (builtins relEnv language) schemas (encode source)).filterMap RowReadback.readPattern
 
@@ -501,7 +501,7 @@ private theorem mem_iterate (theory : GSLT.{0}) (next : theory.Term → List the
             omega
 
 /-- Enumerate the configurations at the end of exactly the given number of firings. -/
-def frontier (relEnv : RelationEnv) (language : LanguageDef) (schemas : List Executable.Schema) :
+def frontier (relEnv : RelationEnv) (language : LanguageDef.Source) (schemas : List Executable.Schema) :
     ℕ → Pattern → List Pattern :=
   iterate (successorPatterns relEnv language schemas)
 

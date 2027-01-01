@@ -89,7 +89,7 @@ private theorem resume_agrees {initial : Bindings} {s : Pattern} {f g : Pattern 
     rw [ih env (fun x v h => ext x v (extends_ x v h))
       (fun b' sup p mem => shrink b' sup p (List.mem_cons_of_mem _ mem))]
 
-private theorem scan_agrees (l : LanguageDef) (f g : Pattern → Answers) (s : Pattern)
+private theorem scan_agrees (l : LanguageDef.Source) (f g : Pattern → Answers) (s : Pattern)
     (same : ∀ t, sourceHeight t < sourceHeight s → f t = g t) :
     scan (table l) f s = scan (table l) g s := by
   unfold scan table
@@ -112,7 +112,7 @@ private theorem scan_agrees (l : LanguageDef) (f g : Pattern → Answers) (s : P
 
 private theorem positive (s : Pattern) : 0 < sourceHeight s := by cases s <;> simp [sourceHeight]
 
-theorem stable (l : LanguageDef) (n m : Nat) (s : Pattern) (first : sourceHeight s ≤ n)
+theorem stable (l : LanguageDef.Source) (n m : Nat) (s : Pattern) (first : sourceHeight s ≤ n)
     (second : sourceHeight s ≤ m) : runAt (table l) n s = runAt (table l) m s := by
   induction n generalizing s m with
   | zero => have := positive s; omega
@@ -123,13 +123,13 @@ theorem stable (l : LanguageDef) (n m : Nat) (s : Pattern) (first : sourceHeight
       simp only [runAt]
       exact scan_agrees l _ _ s (fun t smaller => ih m t (by omega) (by omega))
 
-theorem run_word (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (s : Pattern)
+theorem run_word (l : LanguageDef.Source) (env : Engine.RelationEnv) (good : Admitted l) (s : Pattern)
     (fuel : Nat) (enough : sourceHeight s ≤ fuel) : run (table l) s = stepsAt env l fuel s :=
   (stable l _ fuel s (Nat.le_refl _) enough).trans (runAt_eq l env good fuel s)
 
 /-- The selected source ordinal agrees at the individual firing boundary.
 The child service can use its own exact budget at every request. -/
-theorem clause_word (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (r : RewriteRule)
+theorem clause_word (l : LanguageDef.Source) (env : Engine.RelationEnv) (good : Admitted l) (r : RewriteRule)
     (qs : List Request) (ok : requests? r = some qs) (i : Nat) (s : Pattern) :
     (Clause.mk r qs).fire i (run (table l)) s =
       (matchRule r s).flatMap fun initial =>
@@ -147,7 +147,7 @@ theorem clause_word (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitte
 
 /-- Every returned witness is valid and every finite reference derivation
 appears. Two witnesses with the same target remain distinct list occurrences. -/
-theorem run_iff (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (s t : Pattern) (w : Witness) :
+theorem run_iff (l : LanguageDef.Source) (env : Engine.RelationEnv) (good : Admitted l) (s t : Pattern) (w : Witness) :
     (w,t) ∈ run (table l) s ↔ Fixed.StepValid env l s w t := by
   let fuel := max (sourceHeight s) w.depth
   rw [run_word l env good s fuel (Nat.le_max_left ..)]

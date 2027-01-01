@@ -13,7 +13,7 @@ Complements the separate negative result `not_global_hPredFinite_rhoStep`
 predecessor-finiteness fails globally) with a positive characterization for
 the reflection-free generated relation:
 
-A `LanguageDef` is **predecessor-finite-safe** when every rewrite rule has
+A `LanguageDef.Source` is **predecessor-finite-safe** when every rewrite rule has
 `isMatchCorrect` LHS and RHS (no binders, `.subst`, or `.collection` nodes), is
 variable-preserving (every LHS free variable appears in the RHS), and has no
 premises.  The last condition rules out contextual recursion semantically,
@@ -123,13 +123,13 @@ structure RulePredFiniteSafe (r : RewriteRule) : Prop where
 /-- A language definition is predecessor-finite-safe when all of its core
 rewrite rules satisfy the finite-predecessor condition.  Reflective matching
 is a separate interpretation and therefore is not a field or premise here. -/
-structure LangPredFiniteSafe (lang : LanguageDef) : Prop where
+structure LangPredFiniteSafe (lang : LanguageDef.Source) : Prop where
   rulesSafe : ∀ r ∈ lang.rewrites, RulePredFiniteSafe r
 
 /-! ## Structural Decomposition Lemmas -/
 
 theorem step_decomposes_of_langPredFiniteSafe
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (hSafe : LangPredFiniteSafe lang)
     (p q : Pattern)
     (h : Mettapedia.OSLF.MeTTaIL.ContextualStep.Step
@@ -154,12 +154,12 @@ theorem step_decomposes_of_langPredFiniteSafe
     exact ⟨r, hr, initialBindings, hbs, hq⟩
 
 theorem applyPremisesWithEnv_nil
-    (relEnv : RelationEnv) (lang : LanguageDef) (seed : Bindings) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (seed : Bindings) :
     applyPremisesWithEnv relEnv lang [] seed = [seed] := by
   simp [applyPremisesWithEnv]
 
 theorem mem_applyPremisesWithEnv_nil
-    (relEnv : RelationEnv) (lang : LanguageDef) (seed bs : Bindings) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (seed bs : Bindings) :
     bs ∈ applyPremisesWithEnv relEnv lang [] seed ↔ bs = seed := by
   simp [applyPremisesWithEnv_nil]
 
@@ -495,7 +495,7 @@ private theorem predSet_via_rule_finite
   exact ⟨bs', hbs'_mem, by rw [this, hp]⟩
 
 theorem predFinite_langReduces_of_langPredFiniteSafe
-    (lang : LanguageDef) (hSafe : LangPredFiniteSafe lang)
+    (lang : LanguageDef.Source) (hSafe : LangPredFiniteSafe lang)
     (q : Pattern) :
     Set.Finite {p : Pattern | langReduces lang p q} := by
   unfold langReduces langReducesUsing
@@ -512,7 +512,7 @@ theorem predFinite_langReduces_of_langPredFiniteSafe
 /-! ## Theorem 1 Corollary -/
 
 theorem theorem1_substitutability_of_imageFinite_of_langPredFiniteSafe
-    (lang : LanguageDef) (hSafe : LangPredFiniteSafe lang)
+    (lang : LanguageDef.Source) (hSafe : LangPredFiniteSafe lang)
     (hImageFinite : ∀ p : Pattern, Set.Finite {q : Pattern | langReduces lang p q})
     (I : Mettapedia.OSLF.Formula.AtomSem) :
     Mettapedia.OSLF.Framework.Theorem1SubstitutabilityEquiv

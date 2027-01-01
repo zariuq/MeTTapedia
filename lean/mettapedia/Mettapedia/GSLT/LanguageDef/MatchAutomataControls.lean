@@ -117,7 +117,7 @@ open MeTTaILMatchAutomataExecution
 def rule (name : String) (left right : Pattern) (premises : List Premise := []) : RewriteRule :=
   { name, typeContext := [], premises, left, right }
 
-def language (rules : List RewriteRule) : LanguageDef :=
+def language (rules : List RewriteRule) : LanguageDef.Source :=
   { name := "MatchAutomataExecutionControl", types := [], terms := [], equations := [], rewrites := rules }
 
 def replaceA : RewriteRule := rule "replace-a" (pat "a" []) (pat "b" [])

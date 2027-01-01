@@ -38,7 +38,7 @@ def consumer : GrammarRule where
   params := [.simple "function" higher]
   syntaxPattern := []
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "OrdinaryArrowData"
   types := ["A", "B"]
   terms := [consumer]

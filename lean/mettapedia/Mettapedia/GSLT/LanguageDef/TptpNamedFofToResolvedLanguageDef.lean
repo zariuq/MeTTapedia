@@ -26,7 +26,7 @@ private theorem rewrites_checked :
     (by decide +kernel)
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     exact RewriteValidationCertificate.validateRewrite_eq_nil_of_all
       constructorLabels_nodup rewrites_checked

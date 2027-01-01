@@ -87,7 +87,7 @@ theorem step_iff (relEnv : RelationEnv) (selection : Selection) (source target :
       Mettapedia.OSLF.NativeTypes.Instances.Lambda.ReferenceAgreement.complete selection selected⟩
 
 /-- A step with a label of the term's own is a step. -/
-theorem step_any_of_step {relEnv : RelationEnv} {language : LanguageDef} {source : Pattern} {label : StepLabel}
+theorem step_any_of_step {relEnv : RelationEnv} {language : LanguageDef.Source} {source : Pattern} {label : StepLabel}
     (own : label.isContext = false) {target : Pattern}
     (held : (referenceStructure relEnv language).step source label target) :
     (referenceStructure relEnv language).step source .any target := by

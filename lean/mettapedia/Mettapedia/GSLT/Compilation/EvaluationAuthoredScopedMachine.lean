@@ -23,7 +23,7 @@ open RuleSyntax RuleSyntax.Metagraph Publication
 open ScopedHeapTransfer (coded)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 
-structure Row (l : LanguageDef) where
+structure Row (l : LanguageDef.Source) where
   ordinal : Fin l.rewrites.length
   sort : TypeExpr
   code : Program l ordinal sort
@@ -34,21 +34,21 @@ inductive BuildError where
   | row (ordinal : Nat) (sort : TypeExpr) (why : Refusal)
   deriving Repr
 
-def buildRow (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr) : Except BuildError (Row l) :=
+def buildRow (l : LanguageDef.Source) (j : Fin l.rewrites.length) (t : TypeExpr) : Except BuildError (Row l) :=
   ((prepare l j t).mapError (.row j t)).map fun code => ⟨j,t,code⟩
 
 /-- Scan source ordinals and every root sort in authored order. The per-row
 classifier determines the representation carried by a successful table. -/
-abbrev scanSorts {R : Type} (l : LanguageDef) (classify : Fin l.rewrites.length → TypeExpr → Except BuildError R)
+abbrev scanSorts {R : Type} (l : LanguageDef.Source) (classify : Fin l.rewrites.length → TypeExpr → Except BuildError R)
     (j : Fin l.rewrites.length) : Except BuildError (List R) :=
   let sorts := Uniform.WellFormedCheck.ruleSorts l (l.rewrites.get j)
   if sorts = [] then .error (.missingSort j) else sorts.mapM (classify j)
 
-abbrev scanRows {R : Type} (l : LanguageDef) (atRow : Fin l.rewrites.length → Except BuildError (List R)) :=
+abbrev scanRows {R : Type} (l : LanguageDef.Source) (atRow : Fin l.rewrites.length → Except BuildError (List R)) :=
   ((List.finRange l.rewrites.length).mapM atRow).map List.flatten
 
-def atSorts (l : LanguageDef) := scanSorts l (buildRow l)
-def buildRows (l : LanguageDef) := scanRows l (atSorts l)
+def atSorts (l : LanguageDef.Source) := scanSorts l (buildRow l)
+def buildRows (l : LanguageDef.Source) := scanRows l (atSorts l)
 
 structure Compiled where
   machine : Machine
@@ -78,7 +78,7 @@ def selectSpec (spec : Control.AuthoredEvaluation.Spec) (s : Pattern) : Selectio
 
 def select (m : Machine) := selectSpec m.spec
 
-def Row.symbols {l : LanguageDef} (r : Row l) :=
+def Row.symbols {l : LanguageDef.Source} (r : Row l) :=
   EvaluationScopedSchemaTerms.symbols r.code.generated.rule.left ++
     EvaluationScopedSchemaTerms.symbols (EvaluationScopedSchemaTerms.toFamily (outputTerm r.code.input r.code.output))
 
@@ -89,14 +89,14 @@ structure Occurrence (O : Type) where
 
 variable {O : Type} [DecidableEq O]
 
-def Row.atObject {l : LanguageDef} (r : Row l) (table : List Nat) {outer : TypeExpr}
+def Row.atObject {l : LanguageDef.Source} (r : Row l) (table : List Nat) {outer : TypeExpr}
     (obj : Mettapedia.OSLF.Binding.Term (signatureOf l) [] outer)
     (p : Path) (focus : Pattern) (store : Store O) (o : O) (k : EquationStore Tree)
     (can : Write O → Bool) : Option (Occurrence O) := do
   let e ← r.code.fireAt? table (EvaluationScopedSchemaTerms.toFamily (Mettapedia.OSLF.Binding.embed obj)) p focus store o k can
   return ⟨r.ordinal.val,r.sort,e⟩
 
-def Row.tryAt {l : LanguageDef} (r : Row l) (table : List Nat) (outer : TypeExpr) (s : Pattern)
+def Row.tryAt {l : LanguageDef.Source} (r : Row l) (table : List Nat) (outer : TypeExpr) (s : Pattern)
     (p : Path) (focus : Pattern) (store : Store O) (o : O) (k : EquationStore Tree)
     (can : Write O → Bool) : Option (Occurrence O) :=
   (WorldObjects.object? l outer s).bind fun obj => r.atObject table obj p focus store o k can

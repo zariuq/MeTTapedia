@@ -49,12 +49,12 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 section Input
 
-variable {language : LanguageDef} {metaContext : MetaContext} {free : FreeTypeContext}
+variable {language : LanguageDef.Source} {metaContext : MetaContext} {free : FreeTypeContext}
   {ambient localBound : List TypeExpr} {kind : CollType} {type element : TypeExpr}
   {frame : TypingFrame} {schema input : List Pattern} {rest : Option String}
 
 /-- Formation of a schema and its input through the same collection carrier. -/
-structure Formed (language : LanguageDef) (metaContext : MetaContext) (free : FreeTypeContext)
+structure Formed (language : LanguageDef.Source) (metaContext : MetaContext) (free : FreeTypeContext)
     (ambient localBound : List TypeExpr) (kind : CollType) (type : TypeExpr)
     (schema : List Pattern) (rest : Option String) (input : List Pattern)
     (frame : TypingFrame) (element : TypeExpr) : Prop where
@@ -64,7 +64,7 @@ structure Formed (language : LanguageDef) (metaContext : MetaContext) (free : Fr
   inputTyped : ElementsHaveType language free (localBound ++ ambient) input element
 
 /-- Check the schema, rest and input at the carrier's element type. -/
-def checkElements (language : LanguageDef) (metaContext : MetaContext) (free : FreeTypeContext)
+def checkElements (language : LanguageDef.Source) (metaContext : MetaContext) (free : FreeTypeContext)
     (ambient localBound : List TypeExpr) (kind : CollType) (schema : List Pattern)
     (rest : Option String) (input : List Pattern) (element : TypeExpr) : Bool :=
   checkScopedElements language metaContext localBound schema element &&
@@ -87,7 +87,7 @@ theorem formed_iff (plain : allNoExplicitSubst schema = true) (object : isObject
 
 /-- The matching environment and the input context are checked at each
 candidate's element type before enumerating matches. -/
-def formedDeclarations (language : LanguageDef) (metaContext : MetaContext) (free : FreeTypeContext)
+def formedDeclarations (language : LanguageDef.Source) (metaContext : MetaContext) (free : FreeTypeContext)
     (ambient localBound : List TypeExpr) (kind : CollType) (type : TypeExpr)
     (schema : List Pattern) (rest : Option String) (input : List Pattern) :
     List (TypingFrame × TypeExpr) :=
@@ -104,7 +104,7 @@ theorem mem_formedDeclarations (plain : allNoExplicitSubst schema = true)
   rw [formedDeclarations, List.mem_filter, CollectionCarrier.mem_declarations, formed_iff plain object]
 
 /-- Resolve a specified carrier and check both sides at its element type. -/
-def formedAt? (language : LanguageDef) (metaContext : MetaContext) (free : FreeTypeContext)
+def formedAt? (language : LanguageDef.Source) (metaContext : MetaContext) (free : FreeTypeContext)
     (ambient localBound : List TypeExpr) (kind : CollType) (type : TypeExpr)
     (schema : List Pattern) (rest : Option String) (input : List Pattern) (frame : TypingFrame) :
     Option TypeExpr :=
@@ -182,7 +182,7 @@ theorem Formed.allocation_hasType {count : Nat} {allocation : Allocation Pattern
 
 /-- Follow the supplied bag or set decisions at one typed carrier. Indices
 refer to the residual in the given input order. -/
-def readAllocation? (language : LanguageDef) (metaContext : MetaContext) (free : FreeTypeContext)
+def readAllocation? (language : LanguageDef.Source) (metaContext : MetaContext) (free : FreeTypeContext)
     (scope : MatchingScope) (kind : CollType) (schema : List Pattern)
     (rest : Option String) (input : List Pattern) (frame : TypingFrame) (decisions : List Decision) :
     Option (TypeExpr × Allocation Pattern) := do
@@ -358,7 +358,7 @@ end Input
 
 /-- A traced unordered collection match at its chosen declaration. The
 decision trace is read in the scope of the match and at its recorded path. -/
-def UnorderedAt (language : LanguageDef) (metaContext : MetaContext) (free : FreeTypeContext)
+def UnorderedAt (language : LanguageDef.Source) (metaContext : MetaContext) (free : FreeTypeContext)
     (frame : TypingFrame) (scope : MatchingScope) (request : Request) (trace : List Event) : Prop :=
   request.ambient = scope.ambient.length ∧ request.depth = scope.localBound.length ∧
     ∃ (kind : CollType) (schema : List Pattern) (rest : Option String) (input : List Pattern)
@@ -369,7 +369,7 @@ def UnorderedAt (language : LanguageDef) (metaContext : MetaContext) (free : Fre
           frame decisions = some (element, allocation)
 
 /-- Check the recorded allocation at the unordered root of a scoped request. -/
-def checkUnorderedAt (language : LanguageDef) (metaContext : MetaContext) (free : FreeTypeContext)
+def checkUnorderedAt (language : LanguageDef.Source) (metaContext : MetaContext) (free : FreeTypeContext)
     (frame : TypingFrame) (scope : MatchingScope) (request : Request) (trace : List Event) : Bool :=
   request.ambient == scope.ambient.length &&
     request.depth == scope.localBound.length &&
@@ -380,7 +380,7 @@ def checkUnorderedAt (language : LanguageDef) (metaContext : MetaContext) (free 
             frame event.decisions).isSome
     | _, _, _ => false
 
-theorem checkUnorderedAt_eq_true_iff {language : LanguageDef} {metaContext : MetaContext}
+theorem checkUnorderedAt_eq_true_iff {language : LanguageDef.Source} {metaContext : MetaContext}
     {free : FreeTypeContext} {frame : TypingFrame} {scope : MatchingScope}
     {request : Request} {trace : List Event} :
     checkUnorderedAt language metaContext free frame scope request trace = true ↔
@@ -404,7 +404,7 @@ theorem checkUnorderedAt_eq_true_iff {language : LanguageDef} {metaContext : Met
 
 /-- Select the declared carrier for the unordered root of a scoped match.
 The existing matcher supplies the argument matches and the assignment. -/
-def unorderedInterpretation (compare : Comparison) (language : LanguageDef)
+def unorderedInterpretation (compare : Comparison) (language : LanguageDef.Source)
     (metaContext : MetaContext) (free : FreeTypeContext) (frame : TypingFrame) :
     MatchingInterpretation Event where
   InputAt := (matchingInterpretation compare).InputAt

@@ -62,7 +62,7 @@ def labelCtor (label : String) : GrammarRule :=
   ctor ("tptp-cst:label-" ++ label) "NodeLabel"
 
 /-- Lossless closed carrier for the current FOF/CNF parser-tree vocabulary. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofCnfSyntaxTree"
   types := [
     { name := "Integer", carrier := .builtinInt },

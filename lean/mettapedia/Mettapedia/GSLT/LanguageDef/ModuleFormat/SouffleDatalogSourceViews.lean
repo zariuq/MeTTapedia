@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def grammar : LanguageDef := module_language_view% grammar?
+def grammar : LanguageDef.Source := module_language_view% grammar?
 def profile : ParserProfileLayer := module_profile_view% (lexicalReply?.map (·.2))
 
 theorem grammar_exact : grammar? = some grammar := by decide +kernel

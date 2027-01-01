@@ -184,7 +184,7 @@ History: until 2026-07-09 the `languageDef!` elaborator turned bare nullary
 constructor names in rewrite patterns into fvar WILDCARDS — `ReturnDbDone`'s
 `KDone` matched any kont and this very fixture compiled to statement-dropping
 garbage (with a head-only check passing!). Fixed generically by
-`LanguageDef.resolveNullaryPatterns` (applied by the macro); the content
+`LanguageDef.Source.resolveNullaryPatterns` (applied by the macro); the content
 assertion below is the tripwire that keeps it fixed. -/
 #guard (match twoStmtCompileNF with
         | .apply "CompileDone"

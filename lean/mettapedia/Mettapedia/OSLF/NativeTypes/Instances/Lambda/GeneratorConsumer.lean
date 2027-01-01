@@ -32,7 +32,7 @@ open Mettapedia.OSLF.NativeTypes.Modal.Rules (Schema)
 
 def term : TypeExpr := .base "Term"
 
-def language : LanguageDef := {lambdaScoped with rewrites := [betaRule]}
+def language : LanguageDef.Source := {lambdaScoped with rewrites := [betaRule]}
 
 def snapshot : Snapshot :=
   ⟨language, [], {signatures := [], rows := [], dynamicRelations := []}⟩

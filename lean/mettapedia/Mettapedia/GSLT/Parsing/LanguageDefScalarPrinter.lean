@@ -20,7 +20,7 @@ open ParserProfileSemantics PresentationExprSemantics
 open ClassAwareParserPackCorrespondence LanguageDefScalarSyntax
 
 variable {literalScalars? : String → Option (List Nat)} {profile : ParserProfileLayer}
-  {language : LanguageDef} {input : List Nat}
+  {language : LanguageDef.Source} {input : List Nat}
 
 mutual
   def render {sort : String} {start stop : Nat} {tree : CST}

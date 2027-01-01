@@ -9,7 +9,7 @@ public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.Scoped
 
 The actual submitted service request produces its actual indexed response.
 A successful response binds its native payload in the authored scoped body.
-Completion then requires a step of the authored effect-tree LanguageDef; it
+Completion then requires a step of the authored effect-tree LanguageDef.Source; it
 is not defined as the graph of the reference world evaluator. A third step
 emits a precise occurrence from that complete ordered list.
 

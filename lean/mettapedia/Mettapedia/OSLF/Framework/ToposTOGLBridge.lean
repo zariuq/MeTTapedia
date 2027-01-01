@@ -35,7 +35,7 @@ fiber-membership/satisfies equivalence, conjunction/disjunction internalization,
 and graph-object characterizations of `◇` and `□` over the default relation
 environment. -/
 theorem topos_internal_language_bridge_package
-    (lang : LanguageDef) (procSort : String := "Proc")
+    (lang : LanguageDef.Source) (procSort : String := "Proc")
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ ψ : Pattern → Prop)
     (hφ : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality lang s seed φ)
@@ -144,7 +144,7 @@ packages the full presheaf-native restriction/equivalence assumptions/results
 explicitly (via the scoped full-route package), together with the canonical
 fiber/graph bridge facts. -/
 theorem topos_internal_language_full_route_family
-    (lang : LanguageDef) (procSort : String := "Proc")
+    (lang : LanguageDef.Source) (procSort : String := "Proc")
     (A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang)
     (hAInvariant : EquationInvariant (langGSLT lang) A.pred)
     {B C : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang}
@@ -246,7 +246,7 @@ theorem topos_internal_language_full_route_family
 operational `∃/∀` reduction characterizations are equivalent to edge-based
 graph-object characterizations of `◇` and `□`. -/
 theorem togl_graph_modal_bridge_package
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -291,7 +291,7 @@ theorem togl_graph_modal_bridge_package
 internal-subfunctor edge characterizations are equivalent to graph-object edge
 characterizations for both `◇`-style and `□`-style views. -/
 theorem togl_internal_graph_correspondence_layer
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -361,7 +361,7 @@ theorem togl_internal_graph_correspondence_layer
 - `◇` as existence of an outgoing edge from `p`,
 - `□` as a condition over incoming edges into `p`. -/
 theorem togl_graph_algebra_reductionGraphObj_family
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -416,7 +416,7 @@ theorem togl_graph_algebra_reductionGraphObj_family
 
 /-- TOGL-style two-edge composition shape in `reductionGraphObjUsing`. -/
 def graphChain2
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -440,7 +440,7 @@ def graphChain2
 two-edge graph composition is equivalent to relational composition of one-step
 reductions. -/
 theorem togl_graph_composition_reductionGraphObj_family
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -483,7 +483,7 @@ theorem togl_graph_composition_reductionGraphObj_family
 `◇◇χ` coincides with existence of a two-edge graph chain whose endpoint
 satisfies `χ`. -/
 theorem togl_graph_composition_diamond_family
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -540,7 +540,7 @@ transport is `topos_full_internal_logic_piSigma_rule_package` (below).
 This closes the gap between the ∧/∨-only bridge and the paper claim
 that fibers form a "cosmic fibration" with full internal logic (NTT Prop 19). -/
 theorem topos_full_internal_logic_bridge_package
-    (lang : LanguageDef) (procSort : String := "Proc")
+    (lang : LanguageDef.Source) (procSort : String := "Proc")
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ ψ : Pattern → Prop)
     (hφ : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality lang s seed φ)
@@ -611,7 +611,7 @@ for the NativeType `piType/sigmaType` operators, alongside the existing
 top/bot/conj/disj/Heyting clauses.
 -/
 theorem topos_full_internal_logic_piSigma_rule_package
-    (lang : LanguageDef) (procSort : String := "Proc")
+    (lang : LanguageDef.Source) (procSort : String := "Proc")
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ ψ : Pattern → Prop)
     (hφ : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality lang s seed φ)
@@ -684,7 +684,7 @@ theorem topos_full_internal_logic_piSigma_rule_package
 /-- OSLF-facing Topos endpoint exposing the canonical representable Π/Σ
 transport pack routed through Prop-12 predicate-fibration rules. -/
 theorem topos_representable_patternPred_piSigma_transport_pack_via_rulePack
-    (lang : LanguageDef) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
+    (lang : LanguageDef.Source) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       lang s seed φ)
@@ -704,7 +704,7 @@ theorem topos_representable_patternPred_piSigma_transport_pack_via_rulePack
 /-- OSLF-facing Topos endpoint exposing the canonical representable Π/Σ
 transport pack routed through Prop-12 predicate-fibration rules. -/
 theorem topos_representable_patternPred_piSigma_transport_pack_via_prop12
-    (lang : LanguageDef) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
+    (lang : LanguageDef.Source) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       lang s seed φ)
@@ -723,7 +723,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- OSLF-facing Topos endpoint consuming the canonical representable Π/Σ
 transport pack and returning the paired Σ/Π transport equivalences. -/
 theorem topos_representable_patternPred_piSigma_transport_via_rulePack
-    (lang : LanguageDef) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
+    (lang : LanguageDef.Source) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       lang s seed φ)
@@ -769,7 +769,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- OSLF-facing Topos endpoint consuming the canonical representable Π/Σ
 transport pack and returning the paired Σ/Π transport equivalences. -/
 theorem topos_representable_patternPred_piSigma_transport_via_prop12_pack
-    (lang : LanguageDef) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
+    (lang : LanguageDef.Source) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       lang s seed φ)
@@ -812,7 +812,7 @@ theorem topos_representable_patternPred_piSigma_transport_via_prop12_pack
 /-- The Prop-12 transport pack is definitionally the rule-pack transport
 instantiated with `prop12_piSigmaPredicateRulePack`. -/
 theorem topos_transport_pack_via_prop12_eq_via_rulePack
-    (lang : LanguageDef) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
+    (lang : LanguageDef.Source) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       lang s seed φ)
@@ -830,7 +830,7 @@ theorem topos_transport_pack_via_prop12_eq_via_rulePack
 /-- The Prop-12 unpacked transport is definitionally the rule-pack transport
 instantiated with `prop12_piSigmaPredicateRulePack`. -/
 theorem topos_transport_via_prop12_pack_eq_via_rulePack
-    (lang : LanguageDef) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
+    (lang : LanguageDef.Source) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       lang s seed φ)
@@ -856,7 +856,7 @@ This closes the paper-parity gap for the TOGL graph bridge milestone.
 /-- N-step graph chain in `reductionGraphObjUsing`:
 a sequence of n edges connecting `p` to `r` through intermediate vertices. -/
 def graphChainN
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -880,7 +880,7 @@ def graphChainN
 
 /-- N-fold relational composition of one-step reductions. -/
 def relCompN
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (n : Nat) (p r : Pattern) : Prop :=
   Nat.rec
@@ -895,7 +895,7 @@ def relCompN
 
 /-- N-step graph chain corresponds to n-fold relational composition. -/
 theorem graphChainN_iff_relCompN
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -922,7 +922,7 @@ theorem graphChainN_iff_relCompN
 
 /-- `graphChain2` is the special case of `graphChainN` at n=2. -/
 theorem graphChain2_eq_graphChainN_2
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -939,7 +939,7 @@ theorem graphChain2_eq_graphChainN_2
 
 /-- N-fold diamond iteration. -/
 def diamondIterN
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (n : Nat) (χ : EquationPredicate (langGSLTUsing relEnv lang)) :
       EquationPredicate (langGSLTUsing relEnv lang) :=
@@ -953,7 +953,7 @@ def diamondIterN
 
 /-- N-fold diamond iteration corresponds to n-step graph chains. -/
 theorem diamondIterN_iff_graphChainN
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}
@@ -994,7 +994,7 @@ modal iteration, into one theorem-level endpoint.
 This closes the paper-parity gap for the TOGL graph bridge milestone:
 the paper discusses n-step paths, and we now have the full correspondence. -/
 theorem togl_complete_graph_bridge_package
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (C : Type u) [CategoryTheory.Category.{v} C]
     {X : Opposite C}

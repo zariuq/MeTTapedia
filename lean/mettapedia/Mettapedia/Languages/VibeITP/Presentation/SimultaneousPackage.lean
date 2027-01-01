@@ -41,7 +41,7 @@ def definitionV2 (T : Theory) (allocated : Nat) : CalculusLanguageDef :=
   { fixedDefinitionV2 with rules := (rulesV2 ++ theoryRules T allocated).map FORule.toSchema }
 
 theorem constructor_refines_v2 :
-    ConstructorArityRefines kernelDefinition.toLanguageDef fixedDefinitionV2.toLanguageDef :=
+    ConstructorArityRefines kernelDefinition.toSource fixedDefinitionV2.toSource :=
   fun {_ _} accepted => accepted
 
 theorem judgment_valid_v2 (head : String) (arguments : List Pattern)

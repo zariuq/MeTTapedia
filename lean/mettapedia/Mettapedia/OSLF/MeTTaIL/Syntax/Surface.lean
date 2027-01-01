@@ -113,10 +113,8 @@ end TypeExpr
 /-! ## Term Parameters -/
 
 /-- Term parameters for constructor arguments.
-    The single authoritative `LanguageDef` preserves authored binder names when
-    available, while locally nameless patterns still erase them operationally.
-    This keeps the Lean authoring notation close to Rust `language!` without
-    introducing a second syntax tree. -/
+    `LanguageDef.Source` preserves authored binder names when available.
+    Locally nameless patterns erase them during execution. -/
 inductive TermParam where
   | simple : String → TypeExpr → TermParam
   | abstractionNamed : Option String → String → TypeExpr → TermParam
@@ -178,8 +176,7 @@ inductive SyntaxItem where
   | op : SyntaxPatternOp → SyntaxItem
 
 /-- Rust-style compile-time syntax operators authored inside `terms { ... }`
-    syntax patterns. These stay in the single Lean `LanguageDef` rather than
-    being hidden in backend text. -/
+    syntax patterns. These remain inspectable in `LanguageDef.Source`. -/
 inductive SyntaxPatternOp where
   | var : String → SyntaxPatternOp
   | sep : String → String → Option SyntaxPatternOp → SyntaxPatternOp
@@ -399,7 +396,7 @@ end SyntaxItem
 
 /-- Evaluation policy for authored grammar rules.
     - `.rewrite`: pure rewrite-driven term
-    - `.fold`: host-native fold implementation (typed contract in LanguageDef)
+    - `.fold`: host-native fold with a signature in `LanguageDef.Source`
     - `.oracle`: external/host effectful implementation boundary -/
 inductive TermEvalPolicy where
   | rewrite
@@ -476,7 +473,7 @@ theorem bareParams_cons_iff (rule : GrammarRule) (head : TermParam) (tail : List
 
 end GrammarRule
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
 /-- Decide whether a first-order concrete-syntax item uses only literal
 presentation data or a declared constructor parameter. -/
@@ -486,6 +483,6 @@ def concreteSyntaxItemAllowed (boundNames : List String) : SyntaxItem → Bool
   | .separator _ | .delimiter _ _ => true
   | .op _ => false
 
-end LanguageDef
+end LanguageDef.Source
 
 end Mettapedia.OSLF.MeTTaIL.Syntax

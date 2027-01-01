@@ -117,7 +117,7 @@ theorem equationFree (names : List String) (rules : List DkRule) :
     decide +kernel
   have algebra : (Mettapedia.GSLT.LanguageDef.DerivedHosting.lfLanguageDef.terms.any fun rule =>
       rule.algebra?.isSome) = false := by decide +kernel
-  simp only [LanguageDef.isEquationFree, LanguageDef.usesCollection, LanguageDef.hasAlgebraDeclarations,
+  simp only [LanguageDef.Source.isEquationFree, LanguageDef.Source.usesCollection, LanguageDef.Source.hasAlgebraDeclarations,
     Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_iff]
   refine ⟨⟨⟨rfl, ?_⟩, ?_⟩, ?_⟩
   · rw [show (dkLanguage names rules).terms = _ ++ names.map nameRule from rfl, List.any_append, bags]

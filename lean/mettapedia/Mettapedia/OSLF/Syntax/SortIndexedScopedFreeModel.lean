@@ -33,13 +33,13 @@ open Mettapedia.OSLF.Binding.SortIndexedScopedOperationalPresentation
 
 /-- Closure under each sorted authored constructor, with all recursive
 premise positions supplied in their full binder contexts. -/
-def AuthoredRuleClosed (relEnv : RelationEnv) (lang : LanguageDef)
+def AuthoredRuleClosed (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (predicate : Judgment → Prop) : Prop :=
   (presentation relEnv lang).RuleClosed (fun _ => predicate)
 
 /-- The free sorted derivations form the least predicate closed under the
 authored scoped constructors. -/
-theorem derivation_least (relEnv : RelationEnv) (lang : LanguageDef)
+theorem derivation_least (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (predicate : Judgment → Prop)
     (closed : AuthoredRuleClosed relEnv lang predicate)
     (judgment : Judgment)
@@ -50,20 +50,20 @@ theorem derivation_least (relEnv : RelationEnv) (lang : LanguageDef)
     closed () judgment tree
 
 /-- The authored rule presentation with full sort contexts at each premise. -/
-def authoredRules (relEnv : RelationEnv) (lang : LanguageDef) :
+def authoredRules (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Presentation Unit where
   Judgment := fun _ => Judgment
   rules := (presentation relEnv lang).polynomial
 
 /-- Its least proof-relevant model retains each constructor occurrence and
 each ordered recursive premise. -/
-def freeAuthoredRules (relEnv : RelationEnv) (lang : LanguageDef) :
+def freeAuthoredRules (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Equipped Unit :=
   free (authoredRules relEnv lang)
 
 /-- Erasing sort names from judgments is cartesian: no rule constructor or
 recursive firing position is removed or duplicated. -/
-def toDepthPresentation (relEnv : RelationEnv) (lang : LanguageDef) :
+def toDepthPresentation (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     authoredRules relEnv lang ⟶
       ScopedOperationalFreeModel.authoredRules relEnv lang where
   judgment := fun _ judgment => judgment.depth
@@ -71,14 +71,14 @@ def toDepthPresentation (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- The rule-presentation map acts on complete free firing trees. -/
 noncomputable def toDepthFreeModel (relEnv : RelationEnv)
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     freeAuthoredRules relEnv lang ⟶
       ScopedOperationalFreeModel.freeAuthoredRules relEnv lang :=
   freeMap (toDepthPresentation relEnv lang)
 
 /-- On each sorted judgment, the categorical evidence map is the
 previously constructed recursive sort-erasure map. -/
-theorem toDepthFreeModel_tree (relEnv : RelationEnv) (lang : LanguageDef)
+theorem toDepthFreeModel_tree (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (tree : (presentation relEnv lang).Derivation () judgment) :
     (toDepthFreeModel relEnv lang).toFun () judgment tree =
@@ -89,7 +89,7 @@ theorem toDepthFreeModel_tree (relEnv : RelationEnv) (lang : LanguageDef)
 fibre. Different sorted root judgments may still have the same depth image,
 so this does not assert a global equivalence of rule presentations. -/
 theorem toDepthFreeModel_fibre_bijective (relEnv : RelationEnv)
-    (lang : LanguageDef) (judgment : Judgment) :
+    (lang : LanguageDef.Source) (judgment : Judgment) :
     Function.Bijective
       ((toDepthFreeModel relEnv lang).toFun () judgment) := by
   change Function.Bijective (eraseTree relEnv lang judgment)
@@ -97,7 +97,7 @@ theorem toDepthFreeModel_fibre_bijective (relEnv : RelationEnv)
 
 /-- A map out of the free sorted rule algebra is exactly a cartesian
 interpretation of its authored rule presentation in the target. -/
-noncomputable def freeHomEquiv (relEnv : RelationEnv) (lang : LanguageDef)
+noncomputable def freeHomEquiv (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (target : Equipped Unit) :
     (freeAuthoredRules relEnv lang ⟶ target) ≃
       (authoredRules relEnv lang ⟶ target.presentation) :=
@@ -108,7 +108,7 @@ noncomputable def freeHomEquiv (relEnv : RelationEnv) (lang : LanguageDef)
 the sort-erasure map. The equality includes maps between rule models,
 not only endpoint predicates. -/
 theorem interpretation_restricts (relEnv : RelationEnv)
-    (lang : LanguageDef) (target : Equipped Unit)
+    (lang : LanguageDef.Source) (target : Equipped Unit)
     (interpretation : ScopedOperationalFreeModel.freeAuthoredRules
       relEnv lang ⟶ target) :
     freeHomEquiv relEnv lang target
@@ -122,7 +122,7 @@ theorem interpretation_restricts (relEnv : RelationEnv)
 erasing its sort annotations, then applying the original interpretation.
 The action still retains the individual firing tree as evidence. -/
 theorem restricted_interpretation_tree (relEnv : RelationEnv)
-    (lang : LanguageDef) (target : Equipped Unit)
+    (lang : LanguageDef.Source) (target : Equipped Unit)
     (interpretation : ScopedOperationalFreeModel.freeAuthoredRules
       relEnv lang ⟶ target)
     (judgment : Judgment)
@@ -135,7 +135,7 @@ theorem restricted_interpretation_tree (relEnv : RelationEnv)
 /-- Any interpretation of the depth-indexed free rule algebra evaluates a
 sort-annotated lift exactly as it evaluates the original firing history. -/
 theorem restricted_interpretation_lift (relEnv : RelationEnv)
-    (lang : LanguageDef) (target : Equipped Unit)
+    (lang : LanguageDef.Source) (target : Equipped Unit)
     (interpretation : ScopedOperationalFreeModel.freeAuthoredRules
       relEnv lang ⟶ target)
     (judgment : Judgment)
@@ -155,7 +155,7 @@ theorem restricted_interpretation_lift (relEnv : RelationEnv)
 /-- No constructor of the authored scoped rule presentation concludes at
 zero fuel, including when a full sort context is retained. -/
 theorem no_zero_fuel_derivation (relEnv : RelationEnv)
-    (lang : LanguageDef) (ambient : List TypeExpr)
+    (lang : LanguageDef.Source) (ambient : List TypeExpr)
     (source target : Pattern) :
     ¬ Nonempty ((presentation relEnv lang).Derivation ()
       ⟨0, ambient, source, target⟩) := by
@@ -168,7 +168,7 @@ theorem no_zero_fuel_derivation (relEnv : RelationEnv)
 /-- The zero-fuel exclusion also applies when the judgment is supplied as
 data rather than written as a constructor expression. -/
 theorem no_derivation_of_zero_fuel (relEnv : RelationEnv)
-    (lang : LanguageDef) (judgment : Judgment)
+    (lang : LanguageDef.Source) (judgment : Judgment)
     (zero : judgment.fuel = 0) :
     ¬ Nonempty ((presentation relEnv lang).Derivation () judgment) := by
   cases judgment with
@@ -182,7 +182,7 @@ theorem no_derivation_of_zero_fuel (relEnv : RelationEnv)
 such premise would have fuel zero, where no authored constructor exists.
 The result identifies the actual premise-position type as empty. -/
 theorem one_fuel_shape_nullary (relEnv : RelationEnv)
-    (lang : LanguageDef) (ambient : List TypeExpr)
+    (lang : LanguageDef.Source) (ambient : List TypeExpr)
     (source target : Pattern)
     (shape : (presentation relEnv lang).polynomial.Shape ()
       ⟨1, ambient, source, target⟩)

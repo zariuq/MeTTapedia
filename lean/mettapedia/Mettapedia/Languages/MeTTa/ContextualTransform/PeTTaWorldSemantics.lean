@@ -8,10 +8,13 @@ public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaLiveCallabilit
 This file gives the control-flow foundation behind P-DEF-4. Sequenced
 fragments, `let` bodies, branches and function bodies all use the same
 state-threaded search. The program world is outside nondeterminism, so effects
-survive backtracking. An application first reads its argument modes, then
-evaluates or holds its arguments in order, and finally fixes its equation candidates. Thus
-an argument's effects cannot retroactively change whether that argument was
-held, while those effects are visible to candidate selection.
+survive backtracking. An application is reached before its arguments, which are
+inside it. It first reads whether its head is a function and which arguments to
+evaluate, then evaluates or holds its arguments in order, and finally fixes its
+equation candidates. Thus an argument's effects cannot retroactively change
+whether that argument was held, nor whether the application is a call or data,
+while those effects are visible to candidate selection. The head of an
+application is a name here; an application of a variable is not in this fragment.
 
 ## The rules
 
@@ -27,10 +30,12 @@ left it.
                                              -- the previous branch's consumer left
 ⟦(collapse e)⟧          = all answers of ⟦e⟧, in the current world
 ⟦(= l r)⟧, add-atom, remove-atom, import!  : the only operations that change the world
-⟦(f e₁ … eₙ)⟧           = read f's declarations (they say which arguments to evaluate);
+⟦(f e₁ … eₙ)⟧           = read whether f is a function, and its declarations
+                          (they say which arguments to evaluate);
                           evaluate the arguments in order;
-                          read f's equations now and fix them for this call;
-                          none → the data (f v₁ … vₙ);
+                          f was no function → the data (f v₁ … vₙ);
+                          otherwise read f's equations now and fix them for this call;
+                          none is left → the data (f v₁ … vₙ);
                           otherwise each candidate in order, in the current world
 ```
 
@@ -275,6 +280,9 @@ structure Model (World Name Value Edit Candidate : Type) where
   data : Name → List Value → Value
   candidates : World → Name → List Candidate
   runCandidate : Candidate → List Value → Search World Value
+  /-- Whether the head is a function, so that its applications are calls and not
+  data. It is one if it has an equation, unless a model says otherwise. -/
+  isFunction : World → Name → Bool := fun world head => !(candidates world head).isEmpty
 
 variable {World Name Value Edit Candidate : Type}
 
@@ -319,8 +327,10 @@ mutual
     | .apply head arguments =>
         fun world =>
           let modes := model.argumentModes world head
+          let isFunction := model.isFunction world head
           ((evalArgs model modes arguments).bind fun values =>
-            invokeAtEntry model head values) world
+            if isFunction then invokeAtEntry model head values
+            else Search.pure (model.data head values)) world
 
   def evalArgs (model : Model World Name Value Edit Candidate) :
       List ArgumentMode → Exprs Name Value Edit → Search World (List Value)
@@ -461,8 +471,15 @@ def carryThenInstall : Expr Nat Nat Change :=
 def choiceSharesWorld : Expr Nat Nat Change :=
   .choice installThenCall (.apply 7 .nil)
 
-def argumentEditThenCandidates : Expr Nat Nat Change :=
+/-- `(g (add-atom &self (= (g $x) now)))`: the argument defines the function. -/
+def argumentDefinesHead : Expr Nat Nat Change :=
   .apply 7 (.cons (.edit .install) .nil)
+
+/-- Here the head has an equation from the start, and the edit replaces it. -/
+def replacingModel : Model Bool Nat Nat Change Nat :=
+  { model with
+    candidates := fun world head => if head = 7 then (if world then [12] else [11]) else []
+    isFunction := fun _ head => head == 7 }
 
 def heldModel : Model Bool Nat Nat Change Nat where
   update
@@ -487,9 +504,20 @@ theorem carried_value_is_not_retranslated :
   decide +kernel
 
 /-- Candidate selection happens after evaluated arguments, so their effects
-are visible to the equation lookup that this call fixes. -/
+are visible to the equation lookup that this call fixes. With `(= (f $x) old)`,
+`(f (progn (remove-atom &self (= (f $x) old)) (add-atom &self (= (f $x) new))))`
+gives `new`. -/
 theorem candidate_selection_follows_argument_evaluation :
-    (eval model argumentEditThenCandidates false).drain.1 = [11, 12] := by
+    (eval replacingModel argumentDefinesHead false).drain.1 = [12] := by
+  decide +kernel
+
+/-- Whether the application is a call or data is decided when it is reached, and
+that is before its argument runs. With `(= (t) (g (add-atom &self (= (g $x) now))))`
+and no equation for `g`, the first `(t)` gives the data `(g true)`. Only the
+second one is a call. -/
+theorem function_or_data_precedes_argument_evaluation :
+    (eval model argumentDefinesHead false).drain.1 = [7] ∧
+      (eval model (.seq argumentDefinesHead argumentDefinesHead) false).drain.1 = [11, 12] := by
   decide +kernel
 
 theorem line_break_control :

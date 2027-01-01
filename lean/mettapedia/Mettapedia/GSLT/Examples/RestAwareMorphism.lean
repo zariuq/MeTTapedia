@@ -23,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 set_option autoImplicit false
 
-def collectionLanguage : LanguageDef :=
+def collectionLanguage : LanguageDef.Source :=
   { name := "CollectionRestTransport"
     types := [TypeDecl.plain "Atom", TypeDecl.plain "Proc"]
     terms :=
@@ -45,16 +45,16 @@ def collectionLanguage : LanguageDef :=
          right := .collection .hashBag [] (some "rest") }] }
 
 theorem collectionLanguage_validates : collectionLanguage.validate = [] := by
-  simp [LanguageDef.validate, collectionLanguage,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTerm,
-    LanguageDef.validateRewrite,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseNames,
+  simp [LanguageDef.Source.validate, collectionLanguage,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTerm,
+    LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -89,16 +89,16 @@ def renameSymbols : LanguageDefSymbolMap :=
 
 theorem renamed_collectionLanguage_validates :
     (mapLanguageDef renameSymbols collectionLanguage).validate = [] := by
-  simp [LanguageDef.validate, mapLanguageDef, renameSymbols, collectionLanguage,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTerm,
-    LanguageDef.validateRewrite,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseNames,
+  simp [LanguageDef.Source.validate, mapLanguageDef, renameSymbols, collectionLanguage,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTerm,
+    LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, mapTypeDecl, mapGrammarRule,
@@ -153,21 +153,21 @@ def mismatchedRewrite : RewriteRule :=
     left := .apply "Embed" [.fvar "atom"]
     right := .fvar "atom" }
 
-def extendedLanguage : LanguageDef :=
+def extendedLanguage : LanguageDef.Source :=
   { collectionLanguage with
     rewrites := collectionLanguage.rewrites ++ [mismatchedRewrite] }
 
 theorem extendedLanguage_validates : extendedLanguage.validate = [] := by
-  simp [LanguageDef.validate, extendedLanguage, mismatchedRewrite,
-    collectionLanguage, LanguageDef.duplicateErrors,
-    LanguageDef.duplicateErrorsAux, LanguageDef.validateTerm,
-    LanguageDef.validateRewrite,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseNames,
+  simp [LanguageDef.Source.validate, extendedLanguage, mismatchedRewrite,
+    collectionLanguage, LanguageDef.Source.duplicateErrors,
+    LanguageDef.Source.duplicateErrorsAux, LanguageDef.Source.validateTerm,
+    LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]

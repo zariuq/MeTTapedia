@@ -15,7 +15,7 @@ This directory formalizes five such systems and the bridges between them: the **
 (Milner's classic, with channel mobility), the reflective **ρ-calculus** (Meredith &
 Radestock — *names are quoted processes*), the **MeTTa-calculus**, the **MQ** quantum
 calculus (Born-rule measurement as a reduction outcome), and a **MORK** execution kernel.
-Each calculus is also wired into the shared OSLF back-end as a `LanguageDef` where
+Each calculus is also wired into the shared OSLF back-end as a `LanguageDef.Source` where
 applicable, so its modal type theory and open-map bisimulation come for free.
 
 The π-, ρ-, MeTTa-, and MQ-calculus lanes have their own detailed READMEs; this top-level
@@ -49,7 +49,7 @@ constructors: nil, par, input, output (async), restriction, replication
 | `StructuralCongruence.lean` | Alpha-equivalence and structural congruence (Type-valued) |
 | `Reduction.lean` | COMM reduction rule, substitution lemmas |
 | `MultiStep.lean` | Reflexive-transitive closure (P =>* Q) |
-| `PiCalcInstance.lean` | Pi-calculus as OSLF LanguageDef instance |
+| `PiCalcInstance.lean` | Pi-calculus as OSLF LanguageDef.Source instance |
 | `Main.lean` | Entry point re-exporting core modules and open-map bridges |
 
 ### Pi-to-Rho Encoding (Lybech 2022)
@@ -101,7 +101,7 @@ Symmetric reflective higher-order concurrent calculus with COMM
 
 | File | Description |
 |------|-------------|
-| `Syntax.lean` | Process grammar and LanguageDef for MeTTa-calculus |
+| `Syntax.lean` | Process grammar and LanguageDef.Source for MeTTa-calculus |
 | `StructuralCongruence.lean` | Parallel-bag algebra and inactive-process law |
 | `Reduction.lean` | COMM with lightweight unifier and REFL with one-step lookahead |
 | `Adequacy.lean` | Premise adequacy bridging IR contract to executable reduction |
@@ -155,7 +155,7 @@ includes arithmetic-extension, bridge, and regression files (25 `.lean` in total
 - SC-quotiented Hennessy-Milner (assumption-free for finite-carrier canonical relations)
 - Executable rho-calculus engine, proven sound
 - Spice calculus: recovers standard rho-calculus at n=0
-- Pi-calculus and MQ-calculus as OSLF LanguageDef instances
+- Pi-calculus and MQ-calculus as OSLF LanguageDef.Source instances
 - Open-map bisimulation bridges (weak bisim ↔ generalized open-map path bisim)
 
 ## Formalization status

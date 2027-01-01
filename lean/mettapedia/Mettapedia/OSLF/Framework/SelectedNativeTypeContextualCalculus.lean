@@ -649,7 +649,7 @@ theorem middleGrounded :
   have nameEq : name = termType.name := by
     simpa [TypeExpr.baseNames] using nameMembership
   subst name
-  simp [source, sourceLanguage, termType, LanguageDef.typeNames,
+  simp [source, sourceLanguage, termType, LanguageDef.Source.typeNames,
     TypeDecl.plain]
 
 def middleOccurrence (code : CarrierUniverseSignature.Code) :
@@ -1000,7 +1000,7 @@ theorem middle_elimination_rule_locallyValid :
     simp)
 
 theorem middle_grouped_language_validate :
-    (groupedDefinition (middleDemand .star)).toLanguageDef.validate = [] := by
+    (groupedDefinition (middleDemand .star)).toSource.validate = [] := by
   have compiledNameExpanded :
       ContextualModalExtension.compiledCarrierName
           ({ occurrences :=
@@ -1013,7 +1013,7 @@ theorem middle_grouped_language_validate :
       DisplayedContextProfile.bindings middleTyping =
         [("left", .base termType.name), ("right", .base termType.name)] :=
     middle_occurrence_dependencies_exact
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   all_goals
     simp only [groupedDefinition, profileExtension,
       ContextualCarrierClaims.apply, ContextualCarrierClaims.extension,
@@ -1065,7 +1065,7 @@ theorem middle_grouped_language_validate :
       SelectedModalNaming.label,
       CarrierUniverseSignature.termsFor, CarrierUniverseSignature.rule,
       CarrierObjectLanguageDef.Naming.indexedNameAt,
-      LanguageDef.typeNames, TypeDecl.plain,
+      LanguageDef.Source.typeNames, TypeDecl.plain,
       TermParam.typeExpr] at *
     rcases termMembership with star | box | modal | emptyContext |
       extendedContext | canonicalContext | variableClaimRow | typingClaimRow |
@@ -1150,7 +1150,7 @@ theorem middle_grouped_language_validate :
       ContextualModalExtension.typingAt,
       ContextualModalSignature.modalRule,
       CarrierUniverseSignature.termsFor, CarrierUniverseSignature.rule,
-      LanguageDef.typeNames, TypeDecl.plain] at *
+      LanguageDef.Source.typeNames, TypeDecl.plain] at *
     rcases termMembership with star | box | modal | emptyContext |
       extendedContext | canonicalContext | variableClaimRow | typingClaimRow |
       reductionClaimRow | familyApplicationRow | contextPlugRow |
@@ -1190,25 +1190,25 @@ theorem middle_grouped_language_validate :
       CarrierUniverseSignature.termsFor, CarrierUniverseSignature.rule,
       CarrierUniverseSignature.label, CarrierUniverseSignature.Code.tag,
       CarrierObjectLanguageDef.Naming.indexedNameAt,
-      LanguageDef.typeNames, TypeDecl.plain] <;>
-    decide
+      LanguageDef.Source.typeNames, TypeDecl.plain]
+  decide
 
 /-- Any constructor in the validated concrete inventory is resolved at its
 authored arity by the contextual checker. -/
 theorem middle_constructor_has_arity (term : GrammarRule)
     (membership : term ∈ (groupedDefinition (middleDemand .star)).terms) :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       term.label term.params.length = true := by
   unfold languageHasConstructorArity
-  rw [LanguageDef.filter_terms_by_label_eq_singleton _ term
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil _
+  rw [LanguageDef.Source.filter_terms_by_label_eq_singleton _ term
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _
       middle_grouped_language_validate) membership]
   simp
 
 theorem middle_star_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (CarrierUniverseSignature.label .star middleCarrierName) 0 = true := by
   simpa [CarrierUniverseSignature.rule] using
     middle_constructor_has_arity
@@ -1218,7 +1218,7 @@ theorem middle_star_has_arity :
 
 theorem middle_box_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (CarrierUniverseSignature.label .box middleCarrierName) 0 = true := by
   simpa [CarrierUniverseSignature.rule] using
     middle_constructor_has_arity
@@ -1228,7 +1228,7 @@ theorem middle_box_has_arity :
 
 theorem middle_emptyContext_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       emptyContextTerm.label 0 = true := by
   simpa [emptyContextTerm] using
     middle_constructor_has_arity emptyContextTerm (by
@@ -1237,7 +1237,7 @@ theorem middle_emptyContext_has_arity :
 
 theorem middle_extendContext_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       extendContextTerm.label 2 = true := by
   simpa [extendContextTerm] using
     middle_constructor_has_arity extendContextTerm (by
@@ -1246,7 +1246,7 @@ theorem middle_extendContext_has_arity :
 
 theorem middle_contextCode_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       ContextualInferenceCanonicalContext.contextCodeTerm.label 1 = true := by
   simpa [ContextualInferenceCanonicalContext.contextCodeTerm] using
     middle_constructor_has_arity
@@ -1256,7 +1256,7 @@ theorem middle_contextCode_has_arity :
 
 theorem middle_variableClaim_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (ContextualCarrierClaims.claimLabel .variable middleCarrierName) 1 = true := by
   simpa [ContextualCarrierClaims.variableClaimTerm] using
     middle_constructor_has_arity
@@ -1266,7 +1266,7 @@ theorem middle_variableClaim_has_arity :
 
 theorem middle_typingClaim_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (ContextualCarrierClaims.claimLabel .typing middleCarrierName) 2 = true := by
   simpa [ContextualCarrierClaims.typingClaimTerm] using
     middle_constructor_has_arity
@@ -1276,7 +1276,7 @@ theorem middle_typingClaim_has_arity :
 
 theorem middle_reductionClaim_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (ContextualCarrierClaims.claimLabel .reduction middleCarrierName) 2 = true := by
   simpa [ContextualCarrierClaims.reductionClaimTerm] using
     middle_constructor_has_arity
@@ -1286,7 +1286,7 @@ theorem middle_reductionClaim_has_arity :
 
 theorem middle_familyApplication_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (auxiliaryLabel .familyApplication 0) 3 = true := by
   simpa [familyApplicationTerm, middleSlot, middle_typingAt,
     middle_bindingsAt] using
@@ -1297,7 +1297,7 @@ theorem middle_familyApplication_has_arity :
 
 theorem middle_contextPlug_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (auxiliaryLabel .contextPlug 0) 3 = true := by
   simpa [contextPlugTerm, middleSlot, middle_typingAt,
     middle_bindingsAt] using
@@ -1308,7 +1308,7 @@ theorem middle_contextPlug_has_arity :
 
 theorem middle_predicateApplication_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (auxiliaryLabel .predicateApplication 0) 2 = true := by
   simpa [predicateApplicationTerm, middleSlot, middle_typingAt] using
     middle_constructor_has_arity
@@ -1318,7 +1318,7 @@ theorem middle_predicateApplication_has_arity :
 
 theorem middle_modal_has_arity :
     languageHasConstructorArity
-      (groupedDefinition (middleDemand .star)).toLanguageDef
+      (groupedDefinition (middleDemand .star)).toSource
       (SelectedModalNaming.label 0) 3 = true := by
   simpa [ContextualModalExtension.modalRuleAt,
     ContextualModalExtension.typingAt,
@@ -1606,10 +1606,10 @@ theorem middle_endpoint_definitions_distinct :
 parameters.  In particular, none of its generated carrier or proof-calculus
 rows silently contributes a collection equation. -/
 theorem middle_definition_equationFree :
-    (definition (middleDemand .star)).toLanguageDef.isEquationFree = true := by
+    (definition (middleDemand .star)).toSource.isEquationFree = true := by
   rw [middle_definition_eq_grouped]
-  unfold LanguageDef.isEquationFree LanguageDef.usesCollection
-    LanguageDef.hasAlgebraDeclarations
+  unfold LanguageDef.Source.isEquationFree LanguageDef.Source.usesCollection
+    LanguageDef.Source.hasAlgebraDeclarations
   rw [middle_grouped_terms_explicit, middle_grouped_equations]
   simp [CarrierUniverseSignature.rule, ContextualModalExtension.modalRuleAt,
     ContextualModalExtension.typingAt, ContextualModalSignature.modalRule,

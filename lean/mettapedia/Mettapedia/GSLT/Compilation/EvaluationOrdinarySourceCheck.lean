@@ -15,11 +15,11 @@ open GeneralFirstOrderProjection (FirstOrder checkFirstOrder checkFirstOrderArgu
 open Control.AuthoredEvaluation (Machine deriveModule)
 open LanguageDef.ModuleSource (ApplicationPolicy)
 
-def declaredHead (l : LanguageDef) : Pattern → Bool
+def declaredHead (l : LanguageDef.Source) : Pattern → Bool
   | .apply h _ => l.terms.any fun g => g.label == h
   | _ => false
 
-private theorem recognized_head (l : LanguageDef) (p : Pattern) :
+private theorem recognized_head (l : LanguageDef.Source) (p : Pattern) :
     declaredHead l p = true ↔ ∃ g ∈ l.terms, ∃ args, p = .apply g.label args := by
   cases p <;> simp [declaredHead]
   constructor <;> rintro ⟨g,mem,h⟩ <;> exact ⟨g,mem,h.symm⟩
@@ -38,14 +38,14 @@ private theorem checked_tree {p : Pattern} : checkFirstOrder p = true ↔ FirstO
 
 open LanguageDef.ModuleSource.ContextualApplications (Unapplied Resolved)
 
-def ordinarySourceCheck (l : LanguageDef) : Bool :=
+def ordinarySourceCheck (l : LanguageDef.Source) : Bool :=
   l.terms.all (fun g => (SortedExecution.ordinaryParams g && !LanguageDef.WellSorted.usesBareCollection? g) &&
       g.label != Pattern.evalHead) &&
     l.rewrites.all (fun r => declaredHead l r.left && r.premises.isEmpty && r.bindings.isNone &&
       checkFirstOrder r.left && checkFirstOrder r.right && (Unapplied.test r.left && Unapplied.test r.right))
 
 /-- Exact recognition of the source fragment of the preparation theorem. -/
-theorem ordinarySourceCheck_iff (l : LanguageDef) :
+theorem ordinarySourceCheck_iff (l : LanguageDef.Source) :
     ordinarySourceCheck l = true ↔ OrdinarySource l ∧ FirstOrderRows l := by
   simp only [ordinarySourceCheck,Bool.and_eq_true,List.all_eq_true,Bool.not_eq_true',recognized_head,
     List.isEmpty_iff,Option.isNone_iff_eq_none,checked_tree,bne_iff_ne,Unapplied.test_iff]

@@ -70,7 +70,7 @@ def rules? : Option (List RewriteRule) := rows.mapM lowerRule?
 
 theorem rules_present : rules?.isSome = true := rfl
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredDefinitionEnumeration", types := [], terms := [], equations := [],
     rewrites := rules?.get rules_present }
 

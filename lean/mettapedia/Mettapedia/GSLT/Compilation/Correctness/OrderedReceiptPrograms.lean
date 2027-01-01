@@ -36,7 +36,7 @@ open EvaluationScopedValues (scope)
 open Route (observation)
 
 
-variable {E F G H : RelationEnv} {L K : LanguageDef} {S : Sites L} {T : Sites K}
+variable {E F G H : RelationEnv} {L K : LanguageDef.Source} {S : Sites L} {T : Sites K}
     {X Y U V : Setoid Pattern} {a : Request S.Site} {q : Judgment} {p : Path S.Site T.Site}
 
 theorem Ready.support (h : Ready E S X a) :

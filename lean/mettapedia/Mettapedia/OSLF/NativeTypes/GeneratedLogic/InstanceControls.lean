@@ -38,7 +38,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 section Asking
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 /-- The front door proves the formula. -/
 def proves (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=

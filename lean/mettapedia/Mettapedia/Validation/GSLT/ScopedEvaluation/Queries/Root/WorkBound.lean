@@ -25,7 +25,7 @@ open PrivateCalls.Queries.Root.ActivationReadback (Checked Charge ordinary)
 open PrivateCalls.Queries.Root (plan)
 open EvaluationPremiseMachine (Request table run replies)
 
-theorem charge_bounded {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem charge_bounded {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {asked : Pattern} (charge : Charge (ordinary language)) (visible : charge.input ∈ subterms asked) :
     charge.ticks ≤ activationCap language asked := by
   calc
@@ -36,7 +36,7 @@ theorem charge_bounded {language : LanguageDef} (source : ClosedPremises.Program
 
 /-- When a checked probe's keys belong to the source catalogue, the
 source gives a work envelope for its complete and interrupted scans. -/
-theorem checked_work_le {language : LanguageDef} {asked : Pattern} {limit : Nat}
+theorem checked_work_le {language : LanguageDef.Source} {asked : Pattern} {limit : Nat}
     (source : ClosedPremises.Program language) (checked : Checked language asked limit)
     (scope : checked.table.requests ⊆ subterms asked)
     (inspected : ∀ charge ∈ checked.charges, charge.input ∈ subterms asked) :
@@ -57,7 +57,7 @@ theorem checked_work_le {language : LanguageDef} {asked : Pattern} {limit : Nat}
 
 /-- A replay that starts without an inherited cut and has more allowance
 than the source cap must report a drain. -/
-theorem checked_finishes {language : LanguageDef} {asked : Pattern} {limit : Nat}
+theorem checked_finishes {language : LanguageDef.Source} {asked : Pattern} {limit : Nat}
     (source : ClosedPremises.Program language) (checked : Checked language asked limit)
     (scope : checked.table.requests ⊆ subterms asked)
     (inspected : ∀ charge ∈ checked.charges, charge.input ∈ subterms asked)
@@ -67,7 +67,7 @@ theorem checked_finishes {language : LanguageDef} {asked : Pattern} {limit : Nat
   checked.schedule.finished_with_slack initial
     ((Nat.add_le_add_left (checked_work_le source checked scope inspected) _).trans_lt slack) reported
 
-def certify {language : LanguageDef} {asked : Pattern} {limit : Nat}
+def certify {language : LanguageDef.Source} {asked : Pattern} {limit : Nat}
     (source : ClosedPremises.Program language) (checked : Checked language asked limit) :
     Except String (PLift (checked.work ≤ cap language asked)) := do
   let inputs := subterms asked

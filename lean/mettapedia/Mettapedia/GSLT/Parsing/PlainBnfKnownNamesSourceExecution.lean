@@ -74,7 +74,7 @@ def rows : List Rewrite := PlainBnfCollectorSourceAdmission.indexSource.rewrites
 def rules? : Option (List RewriteRule) := rows.mapM lowerRule?
 theorem rules_present : rules?.isSome = true := rfl
 def knownRules : List RewriteRule := (knownRows.mapM lowerRule?).get (by rfl)
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredKnownNames", types := [], terms := [], equations := [],
     rewrites := rules?.get rules_present }
 

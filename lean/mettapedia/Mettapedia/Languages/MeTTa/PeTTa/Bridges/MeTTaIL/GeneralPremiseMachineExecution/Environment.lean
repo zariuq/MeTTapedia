@@ -358,7 +358,7 @@ private theorem source_type_shape : (envEquation .sourceType).body = Base.caseDa
 
 /-- An explicit metavariable uses first-match rule typing. A constructor
 requires exactly one physical authored declaration, including duplicates. -/
-theorem source_type_returns (state : State) (language : LanguageDef) (rule : RewriteRule) (source : Pattern) :
+theorem source_type_returns (state : State) (language : LanguageDef.Source) (rule : RewriteRule) (source : Pattern) :
     PureReturns Base.runtime [] state
       (Base.a "gslt:premise:source-type" [declarationsListValue language.terms, Base.ruleValue rule, Base.patternValue source]) state
       (Base.typeOptionValue (GeneralPremise.sourceType? language rule source)) := by
@@ -459,7 +459,7 @@ theorem source_type_returns (state : State) (language : LanguageDef) (rule : Rew
       · simpa [GeneralPremise.sourceType?, Base.typeOptionValue, encodeOption, CettaWireAtom.encode] using
           symbol_returns Base.runtime unavailable state "None"
 
-theorem source_type_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem source_type_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rule : RewriteRule) (source : Pattern) (one two three : Atom)
     (captured : [one, two, three].map (applySubst caller) =
       [declarationsListValue language.terms, Base.ruleValue rule, Base.patternValue source]) :
@@ -741,7 +741,7 @@ private theorem values_shape : (envEquation .values).body = Base.caseData (Base.
 
 /-- Heterogeneous provider values use the original open typing check at each
 physical position and reject unequal argument lengths. -/
-theorem check_values_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_values_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (values : List Pattern) (types : List TypeExpr) :
     PureReturns Base.runtime [] state
       (Base.a "gslt:premise:check-values" [Base.declarationsValue language, Base.freeValue free, Base.boundValue bound,
@@ -822,7 +822,7 @@ theorem check_values_returns (state : State) (language : LanguageDef) (free : Li
                   exact env_capture .values typed state _ _ _ rfl
                     (by simp [typed, selected, caller, envCaptured, EnvHelper.names, applySubst, Subst.lookup]) (ih types)
 
-theorem check_values_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem check_values_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (values : List Pattern) (types : List TypeExpr)
     (one two three four five : Atom)
     (captured : [one, two, three, four, five].map (applySubst caller) =
@@ -851,7 +851,7 @@ private theorem row_shape : (envEquation .row).body = Base.caseData (Base.v "sig
 
 /-- Provider row validation checks its relation and all typed values in the
 caller context without deduplicating or normalizing the snapshot. -/
-theorem check_row_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_row_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (signature : GeneralPremise.Signature) (row : GeneralPremise.ProviderRow) :
     PureReturns Base.runtime [] state
       (Base.a "gslt:premise:check-row" [Base.declarationsValue language, Base.freeValue free, Base.boundValue bound,
@@ -894,7 +894,7 @@ theorem check_row_returns (state : State) (language : LanguageDef) (free : List 
             (Base.v "declarations") (Base.v "free") (Base.v "bound") (Base.v "values") (Base.v "types") (by
               simp [valued, selected, caller, envCaptured, EnvHelper.names, applySubst, Subst.lookup])
 
-theorem check_row_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem check_row_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (signature : GeneralPremise.Signature) (row : GeneralPremise.ProviderRow) (one two three four five : Atom)
     (captured : [one, two, three, four, five].map (applySubst caller) =

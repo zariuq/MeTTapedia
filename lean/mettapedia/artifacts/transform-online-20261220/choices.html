@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Two boxes · Which proof can we publish?</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper:light-dark(#fbfaf6,#151e24);
+    --ink:light-dark(#192e38,#e8f0f3);
+    --dim:light-dark(#475c66,#afc3cf);
+    --rule:light-dark(#c9d2cd,#3e535f);
+    --live:light-dark(#00674f,#79dec1);
+    --dead:light-dark(#954519,#ffb58b);
+    --body:light-dark(#1f5593,#91c3ff);
+    --leaf:light-dark(#6f499c,#c9aff6);
+    --surface:color-mix(in srgb,var(--ink) 3%,var(--paper));
+    background:var(--paper); color:var(--ink);
+    font:16px/1.53 system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body,h1,h2,h3,p,figure,dl,dd{margin:0}
+  main{max-width:65rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}
+  header{margin-bottom:1.75rem}
+  .eyebrow,dt,.stage{color:var(--dim);font:bold .74rem/1.3 system-ui;letter-spacing:.1em;text-transform:uppercase}
+  header .eyebrow,footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.45rem 1rem}
+  header .eyebrow{padding-bottom:.8rem;border-bottom:1px solid var(--ink)}
+  h1{font:normal clamp(2rem,4.7vw,3.55rem)/1.07 Georgia,serif;letter-spacing:-.03em;margin:1.1rem 0 .75rem;text-wrap:balance}
+  p{max-width:76ch;text-wrap:pretty}
+  .notation{display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;margin-top:1.1rem;align-items:center}
+  .mode{font:bold 1rem/1.2 ui-monospace,monospace}
+  .b{color:var(--body)}.l{color:var(--leaf)}
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1rem;flex-wrap:wrap;margin-bottom:1rem}
+  button{font:inherit;color:inherit;background-color:transparent;cursor:pointer;min-height:44px}
+  button:focus-visible,summary:focus-visible{outline:3px solid var(--body);outline-offset:4px}
+  .presets{display:flex;flex-wrap:wrap;gap:.45rem}
+  .presets button{border:1px solid var(--rule);border-radius:1.5rem;padding:.38rem .95rem;font-size:.92rem;font-weight:600}
+  .presets button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+  .counter{font-variant-numeric:tabular-nums;color:var(--dim);font-size:.875rem}
+  figure{border-block:1px solid var(--rule);padding:1.1rem 0}
+  .branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,5vw,3.4rem)}
+  .branch{min-width:0;--accent:var(--body);text-align:center}
+  .branch:nth-child(2){--accent:var(--leaf)}
+  h2{font-weight:550;font-size:1.02rem;line-height:1.35}
+  .branch h2{color:var(--accent);margin-bottom:.75rem}
+  .branch h2 span{font-family:ui-monospace,monospace;font-weight:700}
+  .branch button{width:100%;border-radius:.7rem;position:relative;display:grid;align-content:center;
+    justify-items:center;gap:.18rem;padding:.72rem .28rem;border:1px dashed var(--rule);
+    color:var(--dim);background:var(--surface)}
+  .branch button[aria-pressed=true]{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--paper));color:var(--ink);background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+  .branch button[data-state=chosen],.branch button[data-state=possible]{border-color:var(--live)}
+  .branch button[data-state=chosen]{background:color-mix(in srgb,var(--live) 9%,var(--paper))}
+  .branch button:hover,.presets button:hover{border-color:var(--ink)}
+  .branch .lead{max-width:14rem;margin:0 auto}
+  .branch button b{font:600 clamp(.93rem,2.1vw,1.15rem)/1.25 ui-monospace,monospace;white-space:nowrap}
+  .branch button em{font:600 .75rem/1.35 system-ui;color:var(--dim)}
+  .branch button[data-state=chosen] em,.branch button[data-state=possible] em{color:var(--live)}
+  .branch button[data-state=blocked] em{color:var(--dead)}
+  .branch svg{display:block;width:100%;height:2.6rem;overflow:visible}
+  .branch path{stroke:var(--rule);stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none;stroke-dasharray:3 3}
+  .branch path[data-on=yes]{stroke:var(--accent);stroke-dasharray:none}
+  .branch path[data-live=yes]{stroke:var(--live);stroke-width:2.2}
+  .ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.66rem}
+  .branch .rule{font-size:.855rem;color:var(--dim);margin-top:.7rem;min-height:1.6em}
+  figcaption{font-size:.875rem;line-height:1.5;color:var(--dim);margin-top:.85rem}
+  .result{padding:1.3rem 0}
+  h3{font:normal clamp(1.45rem,3vw,2rem)/1.15 Georgia,serif;letter-spacing:-.015em;margin-bottom:.6rem;text-wrap:balance}
+  dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem 1rem;margin-top:1.35rem}
+  dl div{border-top:1px solid var(--rule);padding:.8rem 0}
+  dd{font-weight:600;margin-top:.3rem}
+  dd[data-good=true]{color:var(--live)}
+  dd[data-good=false]{color:var(--dead)}
+  details{color:var(--dim);font-size:.92rem}
+  summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:600;color:var(--ink)}
+  details p{margin-bottom:.8rem}
+  footer{color:var(--dim);padding:1rem 0;border-top:1px solid var(--rule);font-size:.8rem;line-height:1.5}
+  code{font:normal .94em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+  @media(max-width:39rem){
+    .branches{gap:.65rem}
+    .branch h2{font-size:.88rem}
+    .ends{display:flex;flex-direction:column;gap:.48rem;padding-left:.9rem}
+    .branch svg{height:1.35rem}
+    .branch .rule{line-height:1.3}
+    dl{display:block}
+    dl div{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.5rem 0}
+    dd{font-size:.93rem;margin:0;text-align:right}
+    header{margin-bottom:1rem}
+    .notation{gap:.3rem 1rem;font-size:.93rem}
+    .presets{gap:.25rem}
+    .presets button{font-size:.86rem;padding-inline:.63rem}
+    header .eyebrow{font-size:.68rem}
+  }
+  @media(max-width:22rem){
+    main{padding:.75rem}
+    .presets button{padding-inline:.5rem}
+    .branch .rule{font-size:.78rem}
+  }
+</style>
+</head>
+<body>
+<main id="box-choices">
+  <header>
+    <div class="eyebrow"><span>Transform &nbsp;/&nbsp; Proof histories</span><span>Two boxes</span></div>
+    <h1>Which proof can we publish now?</h1>
+    <p>A caller reduces two boxes in order. The first input is <strong>B</strong>. You must publish its translation before the caller chooses the next input. Both proofs take the same step, but they leave different evidence.</p>
+    <div class="notation"><span><span class="mode b">B</span> &nbsp;Use the Body rule</span><span><span class="mode l">L</span> &nbsp;Open the binder and fire Leaf</span></div>
+  </header>
+  <div class="controls">
+    <div class="presets" role="group" aria-label="Example permission sets">
+      <button type="button" data-mask="15">Four pairs</button>
+      <button type="button" data-mask="31">Five pairs</button>
+      <button type="button" data-mask="63">All six</button>
+    </div>
+    <span class="counter" id="counter"></span>
+  </div>
+  <figure aria-label="Permissions by first output and continuation">
+    <div class="branches">
+      <section class="branch">
+        <h2>Publish <span>B</span> first</h2>
+        <button type="button" class="lead" data-index="0"><b>B → B</b><em></em></button>
+        <svg aria-hidden="true"><path/><path/></svg>
+        <div class="ends">
+          <button type="button" data-index="2"><b>BB → BB</b><em></em></button>
+          <button type="button" data-index="4"><b>BL → BL</b><em></em></button>
+        </div>
+        <div class="rule"></div>
+      </section>
+      <section class="branch">
+        <h2>Publish <span>L</span> first</h2>
+        <button type="button" class="lead" data-index="1"><b>B → L</b><em></em></button>
+        <svg aria-hidden="true"><path/><path/></svg>
+        <div class="ends">
+          <button type="button" data-index="5"><b>BB → LB</b><em></em></button>
+          <button type="button" data-index="3"><b>BL → LL</b><em></em></button>
+        </div>
+        <div class="rule"></div>
+      </section>
+    </div>
+    <figcaption>Each button permits a pair of input and output histories. Toggle one to change the policy. A selected pair belongs to the controller Lean computed. Other live pairs remain available to a different controller.</figcaption>
+  </figure>
+  <section class="result" aria-live="polite" aria-atomic="true">
+    <h3 id="verdict"></h3>
+    <p id="reason"></p>
+    <dl>
+      <div><dt>Recorded histories</dt><dd id="recorded"></dd></div>
+      <div><dt>One live controller</dt><dd id="online"></dd></div>
+      <div><dt>Live proof choices</dt><dd id="number"></dd></div>
+    </dl>
+  </section>
+  <details>
+    <summary>What the check measures</summary>
+    <p>A box contains <code>λx. Step(x)</code>. Both ways of reducing it yield <code>λx. Return(x)</code>. The proof records the rule, the address and the names used to open a binder. Here the opening names are fixed for the two positions.</p>
+    <p>The table promises service for every input on its left. Deleting the last pair for an input withdraws that promise. Every remaining two-step pair still requires a legal first publication.</p>
+    <p>For a recorded history, each pair needs a compatible past. For live service, at least one first choice must also allow every next input. The inspection count covers preparation after sorting. It does not measure the cost of checking an individual proof or running a controller.</p>
+  </details>
+  <footer><span>SplitRequests · Six permissions · 64 policies</span><span>Lean 4 &nbsp;/&nbsp; CheckOnlineChoices</span></footer>
+  <noscript>To inspect these policies, enable JavaScript in the local viewer.</noscript>
+</main>
+<script type="application/json" id="readings">[{"all":true,"mask":0,"recorded":true,"retained":[],"selected":[],"visits":0},{"all":true,"mask":1,"recorded":true,"retained":[0],"selected":[0],"visits":3},{"all":true,"mask":2,"recorded":true,"retained":[1],"selected":[1],"visits":3},{"all":true,"mask":3,"recorded":true,"retained":[0,1],"selected":[0],"visits":10},{"all":false,"mask":4,"recorded":false,"retained":[],"selected":null,"visits":3},{"all":true,"mask":5,"recorded":true,"retained":[0,2],"selected":[0,2],"visits":11},{"all":false,"mask":6,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":false,"mask":7,"recorded":true,"retained":[0,2],"selected":[0,2],"visits":20},{"all":false,"mask":8,"recorded":false,"retained":[],"selected":null,"visits":3},{"all":false,"mask":9,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":true,"mask":10,"recorded":true,"retained":[1,3],"selected":[1,3],"visits":11},{"all":false,"mask":11,"recorded":true,"retained":[1,3],"selected":[1,3],"visits":21},{"all":false,"mask":12,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":false,"mask":13,"recorded":false,"retained":[],"selected":null,"visits":18},{"all":false,"mask":14,"recorded":false,"retained":[],"selected":null,"visits":16},{"all":false,"mask":15,"recorded":true,"retained":[],"selected":null,"visits":28},{"all":false,"mask":16,"recorded":false,"retained":[],"selected":null,"visits":3},{"all":true,"mask":17,"recorded":true,"retained":[4,0],"selected":[4,0],"visits":11},{"all":false,"mask":18,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":false,"mask":19,"recorded":true,"retained":[4,0],"selected":[4,0],"visits":20},{"all":false,"mask":20,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":true,"mask":21,"recorded":true,"retained":[4,0,2],"selected":[4,0,2],"visits":25},{"all":false,"mask":22,"recorded":false,"retained":[],"selected":null,"visits":16},{"all":false,"mask":23,"recorded":true,"retained":[4,0,2],"selected":[4,0,2],"visits":38},{"all":false,"mask":24,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":false,"mask":25,"recorded":false,"retained":[4,0],"selected":[4,0],"visits":25},{"all":false,"mask":26,"recorded":false,"retained":[1,3],"selected":[1,3],"visits":25},{"all":true,"mask":27,"recorded":true,"retained":[4,0,1,3],"selected":[4,0],"visits":46},{"all":false,"mask":28,"recorded":false,"retained":[],"selected":null,"visits":15},{"all":false,"mask":29,"recorded":false,"retained":[4,0,2],"selected":[4,0,2],"visits":45},{"all":false,"mask":30,"recorded":false,"retained":[],"selected":null,"visits":29},{"all":false,"mask":31,"recorded":true,"retained":[4,0,2],"selected":[4,0,2],"visits":65},{"all":false,"mask":32,"recorded":false,"retained":[],"selected":null,"visits":3},{"all":false,"mask":33,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":true,"mask":34,"recorded":true,"retained":[5,1],"selected":[5,1],"visits":11},{"all":false,"mask":35,"recorded":true,"retained":[5,1],"selected":[5,1],"visits":21},{"all":false,"mask":36,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":false,"mask":37,"recorded":false,"retained":[0,2],"selected":[0,2],"visits":25},{"all":false,"mask":38,"recorded":false,"retained":[5,1],"selected":[5,1],"visits":25},{"all":true,"mask":39,"recorded":true,"retained":[5,0,1,2],"selected":[0,2],"visits":46},{"all":false,"mask":40,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":false,"mask":41,"recorded":false,"retained":[],"selected":null,"visits":16},{"all":true,"mask":42,"recorded":true,"retained":[5,1,3],"selected":[5,1,3],"visits":25},{"all":false,"mask":43,"recorded":true,"retained":[5,1,3],"selected":[5,1,3],"visits":39},{"all":false,"mask":44,"recorded":false,"retained":[],"selected":null,"visits":15},{"all":false,"mask":45,"recorded":false,"retained":[],"selected":null,"visits":32},{"all":false,"mask":46,"recorded":false,"retained":[5,1,3],"selected":[5,1,3],"visits":45},{"all":false,"mask":47,"recorded":true,"retained":[5,1,3],"selected":[5,1,3],"visits":71},{"all":false,"mask":48,"recorded":false,"retained":[],"selected":null,"visits":8},{"all":false,"mask":49,"recorded":false,"retained":[],"selected":null,"visits":16},{"all":false,"mask":50,"recorded":false,"retained":[],"selected":null,"visits":18},{"all":false,"mask":51,"recorded":true,"retained":[],"selected":null,"visits":28},{"all":false,"mask":52,"recorded":false,"retained":[],"selected":null,"visits":15},{"all":false,"mask":53,"recorded":false,"retained":[4,0,2],"selected":[4,0,2],"visits":45},{"all":false,"mask":54,"recorded":false,"retained":[],"selected":null,"visits":29},{"all":false,"mask":55,"recorded":true,"retained":[4,0,2],"selected":[4,0,2],"visits":65},{"all":false,"mask":56,"recorded":false,"retained":[],"selected":null,"visits":15},{"all":false,"mask":57,"recorded":false,"retained":[],"selected":null,"visits":26},{"all":false,"mask":58,"recorded":false,"retained":[5,1,3],"selected":[5,1,3],"visits":45},{"all":false,"mask":59,"recorded":true,"retained":[5,1,3],"selected":[5,1,3],"visits":63},{"all":false,"mask":60,"recorded":false,"retained":[],"selected":null,"visits":24},{"all":false,"mask":61,"recorded":false,"retained":[4,0,2],"selected":[4,0,2],"visits":71},{"all":false,"mask":62,"recorded":false,"retained":[5,1,3],"selected":[5,1,3],"visits":71},{"all":true,"mask":63,"recorded":true,"retained":[5,4,0,1,2,3],"selected":[4,0,2],"visits":114}]</script>
+<script>
+(() => {
+  const root = document.getElementById("box-choices")
+  const rows = JSON.parse(document.getElementById("readings").textContent)
+  const at = id => root.querySelector("#" + id)
+  const toggles = [...root.querySelectorAll("button[data-index]")]
+  const presets = [...root.querySelectorAll("button[data-mask]")]
+  const branches = [...root.querySelectorAll(".branch")]
+  const on = (m, n) => Boolean(m & (1 << n))
+  const routes = [[2,4],[5,3]]
+  const join = xs => xs.join(" and ")
+  const ending = ["BB","BL"]
+  let mask = 15
+  function draw() {
+    for (const branch of branches) {
+      const svg = branch.querySelector("svg")
+      const w = svg.clientWidth
+      const h = svg.clientHeight
+      const x = w / 2
+      const nodes = [...branch.querySelectorAll(".ends button")]
+      const box = svg.getBoundingClientRect()
+      const stacked = nodes[0].getBoundingClientRect().top !== nodes[1].getBoundingClientRect().top
+      svg.querySelectorAll("path").forEach((path,j) => {
+        const bounds = nodes[j].getBoundingClientRect()
+        const end = bounds.left + bounds.width/2 - box.left
+        const branchY = bounds.top + bounds.height/2 - box.top
+        const endX = bounds.left - box.left - 2
+        const curve = "M"+x+" 2 C"+x+" "+(h*.58)+" "+end+" "+(h*.42)+" "+end+" "+(h-2)
+        const side = "M4 2 V"+(branchY-5)+" q0 5 5 5 H"+endX
+        path.setAttribute("d",stacked ? (j===0 ? "M4 2 V"+branchY+" H"+endX : side) : curve)
+      })
+    }
+  }
+  function value(id,text,status) {
+    at(id).textContent = text
+    at(id).dataset.good = status == null ? "" : String(status)
+  }
+  function render(m) {
+    mask = m
+    const r = rows[mask]
+    const live = r.selected !== null
+    const n = toggles.filter(b => on(mask,Number(b.dataset.index))).length
+    const needed = [on(mask,2)||on(mask,5),on(mask,4)||on(mask,3)]
+    const requests = ending.filter((_,j)=>needed[j])
+    const safe = r.retained
+    const first = [0,1].filter(i=>safe.includes(i))
+    for (const b of presets) b.setAttribute("aria-pressed",String(Number(b.dataset.mask)===mask))
+    for (const b of toggles) {
+      const i = Number(b.dataset.index)
+      const enabled = on(mask,i)
+      b.setAttribute("aria-pressed",String(enabled))
+      const state = !enabled ? "off" : r.selected?.includes(i) ? "chosen" : safe.includes(i) ? "possible" : "blocked"
+      const text = {off:"Off",chosen:"Selected",possible:"Available",blocked:"No live route"}[state]
+      b.dataset.state = state
+      b.querySelector("em").textContent = text
+      b.setAttribute("aria-label",b.querySelector("b").textContent.replace("→","to") + ", " + text)
+    }
+    branches.forEach((s,i) => {
+      const missing = ending.filter((_,j)=>needed[j] && !on(mask,routes[i][j]))
+      s.querySelector(".rule").textContent = !on(mask,i) ? "First step disabled" :
+        missing.length ? "Cannot serve " + join(missing) : "Covers every input"
+      s.querySelectorAll("path").forEach((path,j) => {
+        path.dataset.on = on(mask,i) && on(mask,routes[i][j]) ? "yes" : "no"
+        path.dataset.live = safe.includes(routes[i][j]) ? "yes" : "no"
+      })
+    })
+    at("counter").textContent = n+" "+(n===1?"permission":"permissions")+" · "+r.visits+" row inspections"
+    value("recorded",n ? (r.recorded ? "All licensed" : "Missing prefix") : "Empty",n ? r.recorded : null)
+    value("online",n ? (live ? "Possible" : "Impossible") : "No demand",n ? live : null)
+    value("number",n ? safe.length+" of "+n : "None requested",n ? r.all : null)
+    let title, text
+    if (!n) {
+      title = "No input is promised."
+      text = "Refusing every request satisfies the empty policy. There is no firing to display."
+    } else if (!live) {
+      title = r.recorded ? "The first choice needs foresight." : "No legal first choice covers the table."
+      text = r.recorded ? "Either full history works in isolation. If you publish B, the caller can ask for "+(on(mask,2)?"BL":"BB")+". If you publish L, the caller can ask for "+(on(mask,5)?"BL":"BB")+"." :
+        "A required continuation lacks a compatible first output. Every promised history needs a legal prefix."
+    } else {
+      title = first.length===2 ? "Either first proof is safe." : "Publish "+(first[0]===0?"B":"L")+" first."
+      const promise = requests.length ? "The caller may request "+join(requests)+"." : "The caller only requests the first step."
+      text = promise+" "+(r.all ? "Every permitted choice remains possible." :
+        "A permitted alternative would block a future request or lack a legal first step.")
+    }
+    at("verdict").textContent = title
+    at("reason").textContent = text
+    draw()
+  }
+  if (rows.length!==64) {
+    at("verdict").textContent = "The proof inventory has not been loaded."
+    at("reason").textContent = "Generate this view with CheckOnlineChoices."
+    root.querySelectorAll("button").forEach(b=>b.disabled=true)
+    return
+  }
+  for (const b of toggles) b.addEventListener("click",()=>render(mask ^ (1<<Number(b.dataset.index))))
+  for (const b of presets) b.addEventListener("click",()=>render(Number(b.dataset.mask)))
+  render(mask)
+  new ResizeObserver(draw).observe(root)
+})()
+</script>
+</body>
+</html>

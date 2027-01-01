@@ -84,6 +84,31 @@ def proof_occurrences(steps, restore_slot=None):
         active[args[-1]] = i
 
 
+def schedule_input(snapshot, source):
+    """Make default reads explicit for the 32-bit Four Colour producers.
+
+    The compiler can read the first unused slot before writing it. Stock
+    reads four zeroes there. A scheduler needs an actual producer for
+    each such premise. The one projection precedes every original step,
+    so a later write still replaces it. Return None outside this fragment.
+    """
+    header, steps = read_proof(source)
+    if header != b'MiPROOF\1' or len(snapshot) < 56 or snapshot[:8] != b'MiMATH\0\4':
+        return None
+    frontier, count = struct.unpack_from('<QQ', snapshot, 8)
+    if not frontier or count > (len(snapshot) - 56) // SLOT_BYTES:
+        raise ValueError('bad snapshot counts')
+    if max(frontier, count) >= 1 << 32 or any(max(args) >= 1 << 32 for _, args in steps):
+        return None
+    missing = {-1 - p for _, _, parents in proof_occurrences(steps) for p in parents if p < -count}
+    if not missing:
+        return source
+    if missing != {count}:
+        return None
+    # PROJ1(0, 0) produces (0, 0, 0, 0). REFL(0) produces (0, 0, 0, 1).
+    return header + bytes([3, 0, 0]) + bytes(varint(count)) + source[len(header):]
+
+
 class FreeCapacity:
     """Range minimum and interval reservation for the one-byte slot bank."""
 

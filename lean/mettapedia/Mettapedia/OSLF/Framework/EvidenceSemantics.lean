@@ -85,20 +85,20 @@ abbrev EquationEvidencePredicate (theory : GSLT) :=
   { observation : theory.Term → BinaryEvidence //
     EvidenceEquationInvariant theory observation }
 
-/-- Equation-respecting evidence interpretations for one `LanguageDef`. -/
+/-- Equation-respecting evidence interpretations for one `LanguageDef.Source`. -/
 abbrev EquationEvidenceAtomSemUsing (relEnv : RelationEnv)
-    (lang : LanguageDef) :=
+    (lang : LanguageDef.Source) :=
   String → EquationEvidencePredicate (langGSLTUsing relEnv lang)
 
 /-- Default-environment equation-respecting evidence interpretations. -/
-abbrev EquationEvidenceAtomSem (lang : LanguageDef) :=
+abbrev EquationEvidenceAtomSem (lang : LanguageDef.Source) :=
   EquationEvidenceAtomSemUsing RelationEnv.empty lang
 
 /-- Turn an authored evidence interpretation into a semantic one by querying
 the computable representative of each equation class.  The section proof is
 what makes this operation exact rather than a hidden choice of syntax. -/
 def canonicalEvidenceAtomSemUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (canonical : ComputableSetoidSection Pattern
       (langGSLTUsing relEnv lang).equations)
     (interpretation : EvidenceAtomSem) :
@@ -110,7 +110,7 @@ def canonicalEvidenceAtomSemUsing
 
 /-- Default-environment form of `canonicalEvidenceAtomSemUsing`. -/
 def canonicalEvidenceAtomSem
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (canonical : ComputableSetoidSection Pattern (langGSLT lang).equations)
     (interpretation : EvidenceAtomSem) : EquationEvidenceAtomSem lang :=
   canonicalEvidenceAtomSemUsing RelationEnv.empty lang canonical interpretation
@@ -118,7 +118,7 @@ def canonicalEvidenceAtomSem
 /-- Thresholding an equation-respecting evidence interpretation produces the
 atomic predicates accepted by the sole equation-respecting OSLF. -/
 def thresholdEquationAtomSemUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (interpretation : EquationEvidenceAtomSemUsing relEnv lang)
     (threshold : BinaryEvidence) : EquationAtomSemUsing relEnv lang :=
   fun atom =>
@@ -130,7 +130,7 @@ def thresholdEquationAtomSemUsing
 
 /-- Default-environment form of `thresholdEquationAtomSemUsing`. -/
 def thresholdEquationAtomSem
-    (lang : LanguageDef) (interpretation : EquationEvidenceAtomSem lang)
+    (lang : LanguageDef.Source) (interpretation : EquationEvidenceAtomSem lang)
     (threshold : BinaryEvidence) : EquationAtomSem lang :=
   thresholdEquationAtomSemUsing RelationEnv.empty lang interpretation threshold
 
@@ -352,7 +352,7 @@ theorem semE_eq_semEEnv_of_modalOnly (R : Pattern → Pattern → Prop)
 
 /-- The frame of evidence observations of the generated logic: those assigning
 identical evidence to equation-equivalent presentations. -/
-def equationEvidenceFrameUsing (relEnv : RelationEnv) (lang : LanguageDef) :
+def equationEvidenceFrameUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     EvidencePredFrame where
   Mem := EvidenceEquationInvariant (langGSLTUsing relEnv lang)
   mem_iInf := by
@@ -364,7 +364,7 @@ def equationEvidenceFrameUsing (relEnv : RelationEnv) (lang : LanguageDef) :
 relation.  Atomic evidence has already descended through the language's
 equation theory. -/
 noncomputable def langSemEUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (interpretation : EquationEvidenceAtomSemUsing relEnv lang) :
     OSLFFormula → Pattern → BinaryEvidence :=
   semEEnv (langSemanticReducesUsing relEnv lang)
@@ -373,14 +373,14 @@ noncomputable def langSemEUsing
 
 /-- Default-environment evidence-valued OSLF semantics. -/
 noncomputable def langSemE
-    (lang : LanguageDef) (interpretation : EquationEvidenceAtomSem lang) :
+    (lang : LanguageDef.Source) (interpretation : EquationEvidenceAtomSem lang) :
     OSLFFormula → Pattern → BinaryEvidence :=
   langSemEUsing RelationEnv.empty lang interpretation
 
 /-- The evidence denotation of every formula is a function on equation
 classes whenever its atomic observations are. -/
 theorem semEEnv_equationInvariantUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (interpretation : EquationEvidenceAtomSemUsing relEnv lang)
     (formula : OSLFFormula) :
     ∀ env : EvidenceScopeEnv,
@@ -507,7 +507,7 @@ theorem semEEnv_equationInvariantUsing
 /-- The empty evidence scope environment consists of observations of the
 logic. -/
 theorem evidenceEquationInvariant_scopeEnv_empty
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ∀ index, EvidenceEquationInvariant (langGSLTUsing relEnv lang)
       (EvidenceScopeEnv.empty index) :=
   fun _ _ _ _ => rfl
@@ -515,7 +515,7 @@ theorem evidenceEquationInvariant_scopeEnv_empty
 /-- The evidence denotation of every formula is a function on equation classes
 whenever its atomic observations are. -/
 theorem langSemE_equationInvariantUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (interpretation : EquationEvidenceAtomSemUsing relEnv lang)
     (formula : OSLFFormula) :
     EvidenceEquationInvariant (langGSLTUsing relEnv lang)
@@ -526,7 +526,7 @@ theorem langSemE_equationInvariantUsing
 
 /-- Default-environment equation-invariance theorem. -/
 theorem langSemE_equationInvariant
-    (lang : LanguageDef) (interpretation : EquationEvidenceAtomSem lang)
+    (lang : LanguageDef.Source) (interpretation : EquationEvidenceAtomSem lang)
     (formula : OSLFFormula) :
     EvidenceEquationInvariant (langGSLT lang)
       (langSemE lang interpretation formula) := by

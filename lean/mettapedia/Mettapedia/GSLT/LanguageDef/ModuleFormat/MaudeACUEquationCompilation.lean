@@ -75,7 +75,7 @@ def equationRule? {theory : Maude.Theory} (operation : Maude.ACUOperation theory
 
 structure Prepared where
   source : Maude.Theory
-  language : LanguageDef
+  language : LanguageDef.Source
   equationOrigins : List Nat
 
 def carrierSupported {theory : Maude.Theory} (operation : Maude.ACUOperation theory []) : Bool :=
@@ -85,7 +85,7 @@ def carrierSupported {theory : Maude.Theory} (operation : Maude.ACUOperation the
         (declaration.result != operation.declaration.result || declaration.arguments.isEmpty))
 
 def stageLanguage {theory : Maude.Theory} (operation : Maude.ACUOperation theory [])
-    (rewrites : List RewriteRule) : LanguageDef :=
+    (rewrites : List RewriteRule) : LanguageDef.Source :=
   let declarations := theory.signature.operators.filterMap fun declaration =>
     if declaration.id == operation.declaration.id || some (.app declaration.id []) == some operation.unit then none else
     if declaration.result == operation.declaration.result then

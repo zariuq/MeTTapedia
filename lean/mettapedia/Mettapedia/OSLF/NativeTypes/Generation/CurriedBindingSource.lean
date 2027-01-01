@@ -24,7 +24,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.Binding
 open BindingSemanticAdmission
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem wrap_object (domains : List String) (body : Pattern) :
     isObjectPattern (wrap domains body) = isObjectPattern body := by

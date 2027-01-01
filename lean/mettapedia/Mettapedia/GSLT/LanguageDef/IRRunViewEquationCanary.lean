@@ -60,7 +60,7 @@ def equationCD : Equation :=
     left := c
     right := d }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "IRRunViewEquationCanary"
     types := [resultSort]
     terms := [
@@ -72,13 +72,13 @@ def language : LanguageDef :=
     rewrites := [] }
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   all_goals
     simp [language, resultSort, constant, equationAB, equationCD, a, b, c, d,
-      LanguageDef.typeNames, TypeDecl.plain, LanguageDef.validateEquation,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.typeNames, TypeDecl.plain, LanguageDef.Source.validateEquation,
+      LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, TermParam.typeExpr]

@@ -103,7 +103,7 @@ theorem matching_iff {src : Conditions} {dst : Tests}
             EquationFirings.declared,EquationPatterns.captures_exact,
             EquationPatterns.instantiate_exact,ports,empty]
 
-variable {notationLanguage l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (v : Visit notationLanguage R) (side : Orientation)
   (judge : TypedOccurrences.Typing) (Γ : List TypeExpr) (s t : Pattern) (d : Receipt)
 
@@ -127,18 +127,18 @@ theorem selected_iff {src : TypedOccurrences.Formation → Conditions}
   exact exists_congr fun f => and_congr_right fun _ =>
     and_congr_right fun _ => (matching_iff (ports f) ..).symm
 
-def conditions (env : Engine.RelationEnv) (lang : LanguageDef) (T : Theory) : Conditions :=
+def conditions (env : Engine.RelationEnv) (lang : LanguageDef.Source) (T : Theory) : Conditions :=
   fun frame ps initial final =>
     ∃ ws, Inputs.PremisesValid .schematic env lang frame initial ps ws final (.equational T)
 
-abbrev checks (env : Engine.RelationEnv) (lang : LanguageDef) (T : Theory) : Tests :=
+abbrev checks (env : Engine.RelationEnv) (lang : LanguageDef.Source) (T : Theory) : Tests :=
   ConditionalExecution.finish T (RelationReads.image env lang)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef) (T : Theory)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source) (T : Theory)
 
 /-- A finite return from the conditional interpreter retains all three
 assignments. Two uses with equal exterior terms can have different receipts. -/
-def receipt {lang : LanguageDef} {depth s t reading p} :
+def receipt {lang : LanguageDef.Source} {depth s t reading p} :
     Firing lang depth s t reading p → Receipt
   | .plain (initial := i) (final := f) .. => .rule i f
   | .direct (mode := mode) (captured := c) .. => .declared c (EquationClosure.arguments mode c) c

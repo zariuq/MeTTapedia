@@ -43,14 +43,14 @@ def theory (atoms : List (ℕ × List Pattern)) : Except String Theory :=
     if relation = "defined" then atoms else []
 
 /-- The language that computes. -/
-def computation : LanguageDef := module_language_view% ((theory []).toOption.map fun S => S.program.presentation)
+def computation : LanguageDef.Source := module_language_view% ((theory []).toOption.map fun S => S.program.presentation)
 
 /-- Its strategies: the local words, and the values. -/
 def strategies : List (String × List (String × Word) × Option EvaluationStructuralValues.Code) :=
   module_data_view% (((theory []).toOption.map fun S => S.program.catalogue.map fun d => (d.1, d.2.rows, d.2.values)).getD [])
 
 /-- The language that extends it. -/
-def extension : LanguageDef := module_language_view% ((theory []).toOption.map fun S => S.extension)
+def extension : LanguageDef.Source := module_language_view% ((theory []).toOption.map fun S => S.extension)
 
 /-- The order of unfolding. -/
 def order : First := module_data_view% (((theory []).toOption.map fun S => S.first).getD .earlier)

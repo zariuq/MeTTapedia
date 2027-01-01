@@ -19,7 +19,7 @@ AbstractNode → Pattern → syntax classifier
 
 ## References
 - Williams & Stay, "Native Type Theory" (ACT 2021)
-- OSLFBridge.lean: GF → LanguageDef conversion
+- OSLFBridge.lean: GF → LanguageDef.Source conversion
 - TypeSynthesis.lean: langOSLF, langNativeType, NativeTypeOf
 -/
 
@@ -59,12 +59,12 @@ def gfNodeCategory : AbstractNode → String
   | .apply f _ => gfCategoryResult f.type
 
 /-- Look up a grammar rule label in the language definition. -/
-def findGrammarRule (lang : LanguageDef) (label : String) : Option GrammarRule :=
+def findGrammarRule (lang : LanguageDef.Source) (label : String) : Option GrammarRule :=
   lang.terms.find? fun r => r.label == label
 
 /-- The sort of a pattern, determined by the outermost constructor.
     Returns the `category` field of the matching grammar rule. -/
-def patternSort (lang : LanguageDef) : Pattern → Option String
+def patternSort (lang : LanguageDef.Source) : Pattern → Option String
   | .apply f _ => (findGrammarRule lang f).map GrammarRule.category
   | _ => none  -- leaves, collections, lambdas need context to determine sort
 

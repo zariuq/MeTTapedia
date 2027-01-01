@@ -209,7 +209,7 @@ theorem generatedColdProgram_target_typed :
 /-- A source mutation that fails exact row decoding cannot produce the
 exported function through the authenticated lowering. -/
 theorem rejected_source_cannot_generate_exported_function
-    {source : LanguageDef}
+    {source : LanguageDef.Source}
     (rejected : lowerDecodedColdFunction? source = none) :
     lowerDecodedColdFunction? source ≠ some generatedColdFunction := by
   simp [rejected]

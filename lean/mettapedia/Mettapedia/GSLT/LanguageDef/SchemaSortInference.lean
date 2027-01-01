@@ -121,7 +121,7 @@ def readingContext (schema : Schema) (found : List Occurrence) : List (String ×
 /-! ## The positions of premises -/
 
 /-- The occurrences of two patterns at one sort. -/
-def pairOccurrences (language : LanguageDef) (first second : Pattern) (type : TypeExpr) : List Occurrence :=
+def pairOccurrences (language : LanguageDef.Source) (first second : Pattern) (type : TypeExpr) : List Occurrence :=
   occurrences language [] type first ++ occurrences language [] type second
 
 /-- **The variables a root's sorts read** (`EquationSortInference.rootSorts`): none for a constructor application,
@@ -144,18 +144,18 @@ def rootSorted (context : List (String × TypeExpr)) (pattern : Pattern) : Bool 
   | none => false
 
 /-- The sorts a root determines under a context, when the context sorts every variable it reads. -/
-def rootCandidates (language : LanguageDef) (context : List (String × TypeExpr)) (pattern : Pattern) :
+def rootCandidates (language : LanguageDef.Source) (context : List (String × TypeExpr)) (pattern : Pattern) :
     List TypeExpr :=
   if rootSorted context pattern then (rootSorts language context pattern).getD [] else []
 
 /-- **The candidate sorts of a step premise** under a context: those the roots of its endpoints determine there. -/
-def stepCandidates (language : LanguageDef) (context : List (String × TypeExpr)) (source target : Pattern) :
+def stepCandidates (language : LanguageDef.Source) (context : List (String × TypeExpr)) (source target : Pattern) :
     List TypeExpr :=
   (rootCandidates language context source ++ rootCandidates language context target).eraseDups
 
 /-- The readings of a step premise under a context: both endpoints at each candidate sort, and nothing recorded when
 no root determines one. -/
-def stepReadings (language : LanguageDef) (context : List (String × TypeExpr)) (source target : Pattern) :
+def stepReadings (language : LanguageDef.Source) (context : List (String × TypeExpr)) (source target : Pattern) :
     List (Except SortInferenceError (List Occurrence)) :=
   match stepCandidates language context source target with
   | [] => [.ok []]
@@ -175,7 +175,7 @@ def KeepsRelations (relationSorts : RelationArgument → Option TypeExpr) (signa
 /-- **The readings of one argument of a query** under a context: at its known sort, unless its root determines sorts
 other than it, where the argument stands at two sorts; with no known sort, at each sort its root determines, and
 nothing recorded when its root determines none, as an endpoint of a step premise is. -/
-def argumentReading (language : LanguageDef) (context : List (String × TypeExpr)) (argument : RelationArgument)
+def argumentReading (language : LanguageDef.Source) (context : List (String × TypeExpr)) (argument : RelationArgument)
     (known : Option TypeExpr) (pattern : Pattern) : List (Except SortInferenceError (List Occurrence)) :=
   match known, (rootCandidates language context pattern).eraseDups with
   | some sort, [] => [.ok (occurrences language [] sort pattern)]
@@ -187,7 +187,7 @@ def argumentReading (language : LanguageDef) (context : List (String × TypeExpr
 
 /-- **The readings of a query's arguments** from the one at `index` on, all under one context, each argument read at
 its relation argument's sort (`argumentReading`). -/
-def argumentReadings (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr)
+def argumentReadings (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr)
     (context : List (String × TypeExpr)) (relation : String) (arity : Nat) :
     Nat → List Pattern → List (Except SortInferenceError (List Occurrence))
   | _, [] => [.ok []]
@@ -211,7 +211,7 @@ positions may be read at: a step premise at each candidate sort of its endpoints
 relation argument's sort, or at the sorts its root determines when that sort is not known (`argumentReadings`); a
 universal premise over a collection the context sorts with its body read with the parameter at the element sort. A
 freshness test and a universal premise over a collection the context does not sort record nothing. -/
-def premiseReadings (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) :
+def premiseReadings (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) :
     List (String × TypeExpr) → Premise → List (Except SortInferenceError (List Occurrence))
   | _, .freshness _ => [.ok []]
   | context, .congruence source target => stepReadings language context source target
@@ -227,7 +227,7 @@ def premiseReadings (language : LanguageDef) (relationSorts : RelationArgument �
 
 /-- **The readings of a schema's premises in order**, after the occurrences `found`: each premise is read under the
 context the occurrences before it give. -/
-def premisesReadings (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema) :
+def premisesReadings (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema) :
     List Occurrence → List Premise → List (Except SortInferenceError (List Occurrence))
   | found, [] => [.ok found]
   | found, premise :: premises =>
@@ -254,25 +254,25 @@ def checkReading (schema : Schema) (found : List Occurrence) :
       | none => .ok (readingContext schema found)
 
 /-- **The readings of a schema at a sort**: both sides there, then its premises in order, each reading checked. -/
-def readingsAt (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+def readingsAt (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (type : TypeExpr) : List (Except SortInferenceError (List (String × TypeExpr))) :=
   (premisesReadings language relationSorts schema (pairOccurrences language schema.left schema.right type)
     schema.premises).map fun attempt => attempt.bind (checkReading schema)
 
 /-- The readings of a schema at its candidate sorts, in order. -/
-def attempts (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+def attempts (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (candidates : List TypeExpr) : List (Except SortInferenceError (List (String × TypeExpr))) :=
   candidates.flatMap (readingsAt language relationSorts schema)
 
 /-- The contexts of the readings that hold at a schema's candidate sorts, in order. -/
-def readings (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+def readings (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (candidates : List TypeExpr) : List (List (String × TypeExpr)) :=
   (attempts language relationSorts schema candidates).filterMap Except.toOption
 
 /-- **The sorts of a schema's variables**, inferred from their positions at the schema's candidate sorts, under the
 known sorts of relation arguments: the one context its readings give. Different contexts are refused; with no
 reading, the first failure is reported; with no candidate, the declarations stand when they cover every variable. -/
-def inferTypeContext (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+def inferTypeContext (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (candidates : List TypeExpr) : Except SortInferenceError (List (String × TypeExpr)) :=
   match readings language relationSorts schema candidates with
   | reading :: others =>
@@ -289,17 +289,17 @@ def inferTypeContext (language : LanguageDef) (relationSorts : RelationArgument 
 
 /-- **The sorts of an equation's variables**: inferred at the sorts the roots of its two sides determine, its
 queries read at the signatures' argument sorts. -/
-def inferEquationTypeContext (language : LanguageDef) (signatures : List LogicRelationDecl) (equation : Equation) :
+def inferEquationTypeContext (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (equation : Equation) :
     Except SortInferenceError (List (String × TypeExpr)) :=
   inferTypeContext language (signatureSorts signatures) (Schema.ofEquation equation) (candidates language equation)
 
 /-- **The candidate sorts of a rewrite rule**: those the root of its left side determines, the sort of its redexes. -/
-def ruleCandidates (language : LanguageDef) (rule : RewriteRule) : List TypeExpr :=
+def ruleCandidates (language : LanguageDef.Source) (rule : RewriteRule) : List TypeExpr :=
   ((rootSorts language rule.typeContext rule.left).getD []).eraseDups
 
 /-- **The sorts of a rewrite rule's variables**: inferred at the sort the root of its left side determines, its
 queries read at the signatures' argument sorts. -/
-def inferRuleTypeContext (language : LanguageDef) (signatures : List LogicRelationDecl) (rule : RewriteRule) :
+def inferRuleTypeContext (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (rule : RewriteRule) :
     Except SortInferenceError (List (String × TypeExpr)) :=
   inferTypeContext language (signatureSorts signatures) (Schema.ofRule rule) (ruleCandidates language rule)
 
@@ -365,7 +365,7 @@ def Answers (metaContext : MetaContext) (context : List (String × TypeExpr)) : 
 
 /-- **A typing of a schema at a sort** over a context: each side is typed at the sort in a metavariable context that
 answers only the context's sorts, and every premise is typed in one scope over the context. -/
-structure SchemaTyping (language : LanguageDef) (signatures : List LogicRelationDecl) (schema : Schema)
+structure SchemaTyping (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (schema : Schema)
     (context : List (String × TypeExpr)) (type : TypeExpr) : Prop where
   left : ∃ metaContext, Answers metaContext context ∧ ScopedHasType language metaContext [] schema.left type
   right : ∃ metaContext, Answers metaContext context ∧ ScopedHasType language metaContext [] schema.right type
@@ -388,7 +388,7 @@ def underBinders (outer : List TypeExpr) (occurrence : Occurrence) : Occurrence 
 
 mutual
   /-- **The descent under further binders** records the same occurrences, each under them. -/
-  theorem occurrences_append (language : LanguageDef) (outer : List TypeExpr) :
+  theorem occurrences_append (language : LanguageDef.Source) (outer : List TypeExpr) :
       ∀ (pattern : Pattern) (bound : List TypeExpr) (expected : TypeExpr),
         occurrences language (bound ++ outer) expected pattern =
           (occurrences language bound expected pattern).map (underBinders outer)
@@ -418,7 +418,7 @@ mutual
           rfl
         · rfl
 
-  theorem argumentOccurrences_append (language : LanguageDef) (outer : List TypeExpr) :
+  theorem argumentOccurrences_append (language : LanguageDef.Source) (outer : List TypeExpr) :
       ∀ (arguments : List Pattern) (parameters : List TermParam) (bound : List TypeExpr),
         argumentOccurrences language (bound ++ outer) arguments parameters =
           (argumentOccurrences language bound arguments parameters).map (underBinders outer)
@@ -431,7 +431,7 @@ mutual
         | none => rfl
         | some expected => simp only [occurrences_append language outer argument bound expected]
 
-  theorem elementOccurrences_append (language : LanguageDef) (outer : List TypeExpr) :
+  theorem elementOccurrences_append (language : LanguageDef.Source) (outer : List TypeExpr) :
       ∀ (elements : List Pattern) (bound : List TypeExpr) (element : TypeExpr),
         elementOccurrences language (bound ++ outer) element elements =
           (elementOccurrences language bound element elements).map (underBinders outer)
@@ -443,7 +443,7 @@ end
 
 section Descent
 
-variable {language : LanguageDef} {metaContext : MetaContext}
+variable {language : LanguageDef.Source} {metaContext : MetaContext}
 
 mutual
   /-- **The descent of a typed schema records only what the typing's context answers**, explicit substitutions
@@ -588,7 +588,7 @@ theorem rootVariables_subset :
               exact .inl (recurse element List.mem_cons_self found name member)
 
 /-- **A root's sorts read only its root variables.** -/
-theorem rootSorts_congr {language : LanguageDef} {first second : List (String × TypeExpr)} :
+theorem rootSorts_congr {language : LanguageDef.Source} {first second : List (String × TypeExpr)} :
     ∀ (pattern : Pattern) {names : List String}, rootVariables pattern = some names →
       (∀ name ∈ names, FreeTypeContext.ofList first name = FreeTypeContext.ofList second name) →
       rootSorts language first pattern = rootSorts language second pattern := by
@@ -621,7 +621,7 @@ theorem rootSorts_congr {language : LanguageDef} {first second : List (String ×
               rw [recurse element List.mem_cons_self found agree]
 
 /-- A root that reads variables determines sorts. -/
-theorem rootSorts_isSome {language : LanguageDef} {context : List (String × TypeExpr)} :
+theorem rootSorts_isSome {language : LanguageDef.Source} {context : List (String × TypeExpr)} :
     ∀ (pattern : Pattern) {names : List String}, rootVariables pattern = some names →
       (rootSorts language context pattern).isSome = true := by
   intro pattern
@@ -647,7 +647,7 @@ theorem rootSorts_isSome {language : LanguageDef} {context : List (String × Typ
 
 /-- **A typed root that a context sorts determines the typing's sort there**, when the context agrees with the
 typing's on the pattern's variables. -/
-theorem mem_rootSorts {language : LanguageDef} {metaContext : MetaContext}
+theorem mem_rootSorts {language : LanguageDef.Source} {metaContext : MetaContext}
     {context reading : List (String × TypeExpr)} (answers : Answers metaContext context) {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : ScopedHasType language metaContext bound pattern type)
     (sorted : rootSorted reading pattern = true)
@@ -670,7 +670,7 @@ theorem mem_rootSorts {language : LanguageDef} {metaContext : MetaContext}
 
 /-- **A typed root that a context sorts has the typing's sort among its candidates**, when the context agrees with
 the typing's on the pattern's variables. -/
-theorem mem_rootCandidates {language : LanguageDef} {metaContext : MetaContext}
+theorem mem_rootCandidates {language : LanguageDef.Source} {metaContext : MetaContext}
     {context reading : List (String × TypeExpr)} (answers : Answers metaContext context) {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : ScopedHasType language metaContext bound pattern type)
     (sorted : rootSorted reading pattern = true)
@@ -682,7 +682,7 @@ theorem mem_rootCandidates {language : LanguageDef} {metaContext : MetaContext}
   exact mem_rootSorts answers typed sorted agree
 
 /-- A root with a candidate sort is sorted. -/
-theorem rootSorted_of_rootCandidates {language : LanguageDef} {reading : List (String × TypeExpr)}
+theorem rootSorted_of_rootCandidates {language : LanguageDef.Source} {reading : List (String × TypeExpr)}
     {pattern : Pattern} (nonempty : rootCandidates language reading pattern ≠ []) :
     rootSorted reading pattern = true := by
   unfold rootCandidates at nonempty
@@ -691,7 +691,7 @@ theorem rootSorted_of_rootCandidates {language : LanguageDef} {reading : List (S
   | false => simp [sorted] at nonempty
 
 /-- **A typed step premise is read at its sort** when the context sorts one of its roots. -/
-theorem mem_stepCandidates {language : LanguageDef} {first second : MetaContext}
+theorem mem_stepCandidates {language : LanguageDef.Source} {first second : MetaContext}
     {context reading : List (String × TypeExpr)} (firstAnswers : Answers first context)
     (secondAnswers : Answers second context) {bound : List TypeExpr} {source target : Pattern} {type : TypeExpr}
     (sourceTyped : ScopedHasType language first bound source type)
@@ -713,13 +713,13 @@ theorem mem_stepCandidates {language : LanguageDef} {first second : MetaContext}
       agree name (List.mem_append_right _ member)
 
 /-- With neither root sorted, a step premise has no candidate sort. -/
-theorem stepCandidates_eq_nil {language : LanguageDef} {reading : List (String × TypeExpr)}
+theorem stepCandidates_eq_nil {language : LanguageDef.Source} {reading : List (String × TypeExpr)}
     {source target : Pattern} (sourceUnsorted : rootSorted reading source = false)
     (targetUnsorted : rootSorted reading target = false) :
     stepCandidates language reading source target = [] := by
   simp [stepCandidates, rootCandidates, sourceUnsorted, targetUnsorted]
 
-theorem mem_stepReadings {language : LanguageDef} {reading : List (String × TypeExpr)} {source target : Pattern}
+theorem mem_stepReadings {language : LanguageDef.Source} {reading : List (String × TypeExpr)} {source target : Pattern}
     {type : TypeExpr} (candidate : type ∈ stepCandidates language reading source target) :
     .ok (pairOccurrences language source target type) ∈ stepReadings language reading source target := by
   unfold stepReadings
@@ -880,7 +880,7 @@ theorem premiseTypedVariables_subset {schema : Schema} {premise : Premise} (memb
 
 section Typings
 
-variable {language : LanguageDef} {signatures : List LogicRelationDecl}
+variable {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
   {relationSorts : RelationArgument → Option TypeExpr}
 
 /-- **A typed query argument is one of its readings**, when its known sort, if any, is the typing's: it records the
@@ -1602,7 +1602,7 @@ section Rules
 variable {rule : RewriteRule}
   (covered : ∀ name ∈ (Schema.ofRule rule).variables, name ∈ (Schema.ofRule rule).anchored (signatureSorts signatures))
   (quantified : ∀ name ∈ (Schema.ofRule rule).variables,
-    name ∉ rule.premises.flatMap LanguageDef.premiseForAllParams)
+    name ∉ rule.premises.flatMap LanguageDef.Source.premiseForAllParams)
 include covered quantified
 
 /-- **The inferred sorts of a rule are principal at its candidates**: a typing at a candidate, its premises typed in

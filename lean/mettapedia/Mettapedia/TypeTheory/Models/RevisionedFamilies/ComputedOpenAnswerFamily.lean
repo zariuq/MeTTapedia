@@ -118,7 +118,7 @@ open Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 open Mettapedia.OSLF.Framework.WMCalculusSupportedContextCategory
 
 protected abbrev EvidenceSort : TypeExpr := .base "BinaryEvidence"
-protected abbrev CombinedLang : LanguageDef :=
+protected abbrev CombinedLang : LanguageDef.Source :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- An evidence answer carries the actual equality with the interpretation

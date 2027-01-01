@@ -94,7 +94,7 @@ def readsTransfer {n : Nat} {avoid : List String} (s t : OperandView n avoid) (r
     decide r.separate && isMatchCorrectAux rule.left && isMatchCorrectAux rule.right &&
     ({rule with typeContext := []} == controlRule rule.name [] (r.pattern s) (r.pattern t))
 
-def transfer {n : Nat} {avoid : List String} (l : LanguageDef) (s t : OperandView n avoid) : Bool :=
+def transfer {n : Nat} {avoid : List String} (l : LanguageDef.Source) (s t : OperandView n avoid) : Bool :=
   (s.shape.select? l).any (readsTransfer s t)
 
 /-- A change of focus permutes the same distinct variables. This is
@@ -118,7 +118,7 @@ theorem Registers.linear {n : Nat} {r : Registers n} (sep : r.separate)
     simpa only [pattern,OperandView.render,Pattern.freeFvarNames,Pattern.freeFvarNamesList,
       written,List.eraseIdx_map,append,List.append_nil,List.nil_append,List.singleton_append,List.cons_append] using ok
 
-theorem ControlShape.scoped_iff {q : ControlShape} {l : LanguageDef} {r : RewriteRule}
+theorem ControlShape.scoped_iff {q : ControlShape} {l : LanguageDef.Source} {r : RewriteRule}
     (sel : q.select? l = some r) (linear : r.left.freeFvarNames.Nodup)
     (bare : r.bindings = none) (ordinary : isMatchCorrectAux r.left)
     (env : Engine.RelationEnv) (xs : List Pattern) (other out : Pattern) :
@@ -135,7 +135,7 @@ theorem ControlShape.scoped_iff {q : ControlShape} {l : LanguageDef} {r : Rewrit
     simp [Selected.accepts,Selected.eligible,quiet,Uniform.DirectLeftMatching.admits,bare,direct,linear]
   exact (exists_congr (fun _ => exactAt.iff)).symm.trans (q.step_iff sel env xs other out)
 
-theorem ControlShape.reading_iff {mode : Inputs} {q : ControlShape} {l : LanguageDef} {r : RewriteRule}
+theorem ControlShape.reading_iff {mode : Inputs} {q : ControlShape} {l : LanguageDef.Source} {r : RewriteRule}
     (sel : q.select? l = some r) (linear : r.left.freeFvarNames.Nodup)
     (bare : r.bindings = none) (ordinary : isMatchCorrectAux r.left)
     (env : Engine.RelationEnv) (xs : List Pattern) (other out : Pattern) :
@@ -144,7 +144,7 @@ theorem ControlShape.reading_iff {mode : Inputs} {q : ControlShape} {l : Languag
   | literal => exact q.step_iff sel env xs other out
   | schematic => exact q.scoped_iff sel linear bare ordinary env xs other out
 
-theorem transfer_reading_iff {mode : Inputs} {n : Nat} {avoid : List String} {l : LanguageDef}
+theorem transfer_reading_iff {mode : Inputs} {n : Nat} {avoid : List String} {l : LanguageDef.Source}
     {s t : OperandView n avoid} (checked : transfer l s t = true)
     (env : Engine.RelationEnv) (args : Fin n → Pattern) (k out : Pattern) :
     (∃ w, Inputs.StepValid mode env l (s.render args k) w out) ↔ out = t.render args k := by
@@ -171,7 +171,7 @@ theorem transfer_reading_iff {mode : Inputs} {n : Nat} {avoid : List String} {l 
       rw [rgt] at right
       exact layout_instance_iff s t _ _ _ _ args k out left right _ (instantiate r sep s args k)
 
-theorem transfer_step_iff {n : Nat} {avoid : List String} {l : LanguageDef} {s t : OperandView n avoid}
+theorem transfer_step_iff {n : Nat} {avoid : List String} {l : LanguageDef.Source} {s t : OperandView n avoid}
     (checked : transfer l s t = true) (env : Engine.RelationEnv) (args : Fin n → Pattern) (k out : Pattern) :
     Step env l (s.render args k) out ↔ out = t.render args k :=
   transfer_reading_iff (mode := .schematic) checked env args k out

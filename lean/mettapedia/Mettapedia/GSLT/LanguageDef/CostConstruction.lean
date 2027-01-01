@@ -12,9 +12,9 @@ validated continuation signature of a wrappable theory.  Located
 purses are a subsequent location-indexed refinement; they are not identified
 with this location-independent core.
 
-The output remains derived from the source `LanguageDef`.  Generated
+The output remains derived from the source `LanguageDef.Source`.  Generated
 constructors carry no parser notation or host evaluator policy, and the
-result passes the ordinary `LanguageDef.validate` gate.
+result passes the ordinary `LanguageDef.Source.validate` gate.
 -/
 
 
@@ -117,7 +117,7 @@ def costFundingConstructor : GrammarRule where
   syntaxPattern := []
 
 /-- Explicit contact at the wrapped carrier.  Keeping this constructor
-separate from the source contact avoids pretending that one `LanguageDef`
+separate from the source contact avoids pretending that one `LanguageDef.Source`
 constructor has several incompatible profiles. -/
 def costContactConstructor : GrammarRule where
   label := costContactConstructorName
@@ -232,7 +232,7 @@ variable {theory : IGSLT} {cut : InteractionCutPresentation theory}
 
 /-- Append the existing Cost apparatus to the exact finite continuation
 signature, retaining every selected operand parameter. -/
-def costCoreLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef :=
+def costCoreLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef.Source :=
   { profile.generatedLanguage with
     name := "$cost:core:" ++ theory.presentation.presentation.language.name
     types := profile.generatedLanguage.types ++ costCoreTypes
@@ -242,7 +242,7 @@ def costCoreLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef
 theorem costCoreLanguage_typeNames (profile : ContinuationDecorationProfile cut) :
     profile.costCoreLanguage.typeNames = profile.generatedLanguage.typeNames ++
       costCoreSortSuffixes.map costApparatusSortName := by
-  simp [costCoreLanguage, costCoreTypes, LanguageDef.typeNames,
+  simp [costCoreLanguage, costCoreTypes, LanguageDef.Source.typeNames,
     TypeDecl.plain, List.map_map]
 
 theorem costCoreConstructorLabels (profile : ContinuationDecorationProfile cut) :
@@ -316,8 +316,8 @@ theorem apparatus_validate (profile : ContinuationDecorationProfile cut)
     simp [costSignatureUnitConstructor, costSignatureProductConstructor,
       costKeyLeafConstructor, costKeyBranchConstructor, costSignatureCommitConstructor,
       costSignedConstructor, costTokenStackEmptyConstructor, costTokenStackConsConstructor,
-      costFundingConstructor, costContactConstructor, LanguageDef.validateTerm,
-      signature, key, stack, wrapped, interacting, LanguageDef.validateTypeExpr_eq_nil_iff,
+      costFundingConstructor, costContactConstructor, LanguageDef.Source.validateTerm,
+      signature, key, stack, wrapped, interacting, LanguageDef.Source.validateTypeExpr_eq_nil_iff,
       TypeExpr.baseNames, TermParam.typeExpr]
 
 /-- Finite continuation decoration and the fixed Cost apparatus jointly pass
@@ -328,7 +328,7 @@ theorem costCoreLanguage_validate (profile : ContinuationDecorationProfile cut)
   change ((ConstructorSignatureExtension.ofLists costCoreTypes
     (costCoreConstructors theory.presentation.interactingSort.1.name)
     (some ("$cost:core:" ++ theory.presentation.presentation.language.name))).apply
-      { toLanguageDef := profile.generatedLanguage }).toLanguageDef.validate = []
+      { toSource := profile.generatedLanguage }).toSource.validate = []
   apply ConstructorSignatureExtension.apply_language_validate
   · exact profile.generatedLanguage_validate noDuplicates
   · rfl
@@ -374,7 +374,7 @@ open ContinuationDecorationProfile (ofRetypingPlan)
 
 /-- Add the location-independent Cost apparatus to the exact generated
 continuation signature of a wrappable theory. -/
-def costCoreLanguage (source : WrappableIGSLT) : LanguageDef :=
+def costCoreLanguage (source : WrappableIGSLT) : LanguageDef.Source :=
   (ofRetypingPlan source.continuationRetyping).costCoreLanguage
 
 theorem costCoreLanguage_def (source : WrappableIGSLT) :
@@ -540,7 +540,7 @@ theorem declaredCostConstructors_nodup (profile : ContinuationDecorationProfile 
   apply List.Nodup.of_map profile.materializeDeclaredCostConstructor
   rw [profile.declaredCostConstructors_materialize]
   exact List.Nodup.of_map (fun rule => rule.label)
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil _
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _
       (profile.costCoreLanguage_validate noDuplicates))
 
 theorem mem_declaredCostConstructors (profile : ContinuationDecorationProfile cut)
@@ -611,7 +611,7 @@ namespace CIGSLT
 open ContinuationDecorationProfile (ofRetypingPlan)
 
 /-- Materialize one exact intrinsic Cost constructor as the corresponding
-`GrammarRule` in the generated `LanguageDef`. -/
+`GrammarRule` in the generated `LanguageDef.Source`. -/
 def materializeDeclaredCostConstructor (source : CIGSLT) :
     source.DeclaredCostConstructor → GrammarRule :=
   (ofRetypingPlan source.continuationRetyping).materializeDeclaredCostConstructor

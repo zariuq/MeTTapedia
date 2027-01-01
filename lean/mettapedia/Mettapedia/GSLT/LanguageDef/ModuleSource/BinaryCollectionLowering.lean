@@ -64,7 +64,7 @@ theorem specPattern_pack_eq {old new : GrammarRule} {name sort : String} {kind :
   | hcollection _ elements _ ih =>
       rw [InterpretationAgreement.specPattern, packPattern, List.map_congr_left ih]
 
-abbrev translated (target : LanguageDef) (old new : GrammarRule) (kind : CollType)
+abbrev translated (target : LanguageDef.Source) (old new : GrammarRule) (kind : CollType)
     (pattern : Pattern) : Pattern :=
   CoreReduction.unwrap (CoreReduction.bareLabels target)
     (packPattern old.label new.label kind pattern)
@@ -72,7 +72,7 @@ abbrev translated (target : LanguageDef) (old new : GrammarRule) (kind : CollTyp
 /-- Local lookups in the actual lowering table. Other ordinary constructors
 retain their labels, while the selected constructor follows its declaration.
 These are finite signature conditions, not whole-term transport assumptions. -/
-structure Representation (source target : LanguageDef) (old new : GrammarRule)
+structure Representation (source target : LanguageDef.Source) (old new : GrammarRule)
     (kind : CollType) : Prop where
   selected : (CoreReduction.bareLabels target).lookup new.label =
     if new.collectionRepresentation = .bare then some kind else none
@@ -80,14 +80,14 @@ structure Representation (source target : LanguageDef) (old new : GrammarRule)
     ¬ UsesBareCollection rule →
     (CoreReduction.bareLabels target).lookup rule.label = none
 
-def checkRepresentation (source target : LanguageDef) (old new : GrammarRule)
+def checkRepresentation (source target : LanguageDef.Source) (old new : GrammarRule)
     (kind : CollType) : Bool :=
   decide ((CoreReduction.bareLabels target).lookup new.label =
     if new.collectionRepresentation = .bare then some kind else none) &&
   source.terms.all fun rule => rule.label == old.label || usesBareCollection? rule ||
     decide ((CoreReduction.bareLabels target).lookup rule.label = none)
 
-theorem checkRepresentation_iff (source target : LanguageDef) (old new : GrammarRule)
+theorem checkRepresentation_iff (source target : LanguageDef.Source) (old new : GrammarRule)
     (kind : CollType) :
     checkRepresentation source target old new kind = true ↔
       Representation source target old new kind := by
@@ -129,7 +129,7 @@ theorem old_not_bare {old new : GrammarRule} {name sort : String} {kind : CollTy
   rw [params.2] at arity
   simp at arity
 
-theorem translated_representation (target : LanguageDef) (old new : GrammarRule)
+theorem translated_representation (target : LanguageDef.Source) (old new : GrammarRule)
     (kind : CollType) (parameter : TermParam) (pattern : Pattern)
     (represented : MatchesParameterRepresentation parameter pattern) :
     MatchesParameterRepresentation parameter (translated target old new kind pattern) := by
@@ -147,7 +147,7 @@ theorem translated_representation (target : LanguageDef) (old new : GrammarRule)
       ⟨arity, labels, translated target old new kind body, by
         simp only [translated, packPattern, CoreReduction.unwrap]⟩
 
-private theorem homogeneous {language : LanguageDef} {free : FreeTypeContext}
+private theorem homogeneous {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     {type : TypeExpr} (typed : ArgumentsHaveTypes language free bound arguments parameters)
     (uniform : ∀ parameter ∈ parameters, ∃ name, parameter = .simple name type) :
@@ -163,7 +163,7 @@ private theorem homogeneous {language : LanguageDef} {free : FreeTypeContext}
       exact .cons (same ▸ first)
         (ih rest (fun parameter member => uniform parameter (List.mem_cons_of_mem _ member)))
 
-variable {source target : LanguageDef} {old new : GrammarRule}
+variable {source target : LanguageDef.Source} {old new : GrammarRule}
     {name sort : String} {kind : CollType}
 
 mutual

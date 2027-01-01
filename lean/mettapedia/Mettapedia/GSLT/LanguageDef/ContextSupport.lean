@@ -258,7 +258,7 @@ mutual
   derivation.  The relation is a refinement of that proof and extracts no
   proof-irrelevant data from it. -/
   inductive FreeVariableOccursAt
-      {language : LanguageDef} {free : FreeTypeContext} :
+      {language : LanguageDef.Source} {free : FreeTypeContext} :
       {bound : List TypeExpr} → {pattern : Pattern} → {type : TypeExpr} →
       HasType language free bound pattern type →
       String → List TypeExpr → Prop where
@@ -327,7 +327,7 @@ mutual
 
   /-- Free-variable occurrence in an authored constructor argument spine. -/
   inductive ArgumentsFreeVariableOccursAt
-      {language : LanguageDef} {free : FreeTypeContext} :
+      {language : LanguageDef.Source} {free : FreeTypeContext} :
       {bound : List TypeExpr} → {arguments : List Pattern} →
       {parameters : List TermParam} →
       ArgumentsHaveTypes language free bound arguments parameters →
@@ -358,7 +358,7 @@ mutual
 
   /-- Free-variable occurrence in a collection element spine. -/
   inductive ElementsFreeVariableOccursAt
-      {language : LanguageDef} {free : FreeTypeContext} :
+      {language : LanguageDef.Source} {free : FreeTypeContext} :
       {bound : List TypeExpr} → {elementType : TypeExpr} →
       {elements : List Pattern} →
       ElementsHaveType language free bound elements elementType →
@@ -393,7 +393,7 @@ mutual
   the context through which an opaque filling may be weakened. -/
   inductive ReflectiveFreeVariableOccursAt
       (profile : ReflectionProfile)
-      {language : LanguageDef} {free : FreeTypeContext} :
+      {language : LanguageDef.Source} {free : FreeTypeContext} :
       {bound : List TypeExpr} → {pattern : Pattern} → {type : TypeExpr} →
       HasType language free bound pattern type →
       List TypeExpr → String → List TypeExpr → Prop where
@@ -489,7 +489,7 @@ mutual
   /-- Reflective-support occurrence in an authored constructor spine. -/
   inductive ReflectiveArgumentsFreeVariableOccursAt
       (profile : ReflectionProfile)
-      {language : LanguageDef} {free : FreeTypeContext} :
+      {language : LanguageDef.Source} {free : FreeTypeContext} :
       {bound : List TypeExpr} → {arguments : List Pattern} →
       {parameters : List TermParam} →
       ArgumentsHaveTypes language free bound arguments parameters →
@@ -524,7 +524,7 @@ mutual
   /-- Reflective-support occurrence in a collection element spine. -/
   inductive ReflectiveElementsFreeVariableOccursAt
       (profile : ReflectionProfile)
-      {language : LanguageDef} {free : FreeTypeContext} :
+      {language : LanguageDef.Source} {free : FreeTypeContext} :
       {bound : List TypeExpr} → {elementType : TypeExpr} →
       {elements : List Pattern} →
       ElementsHaveType language free bound elements elementType →
@@ -556,7 +556,7 @@ support by an inner prefix.  At the root, `available` is the authored bound
 context; quotation resets it to the empty context. -/
 def HasType.RespectsReflectiveSupportAt
     (profile : ReflectionProfile)
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (available : List TypeExpr) (support : ContextSupport.Support)
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type) : Prop :=
@@ -568,7 +568,7 @@ def HasType.RespectsReflectiveSupportAt
 argument spine. -/
 def ArgumentsHaveTypes.RespectsReflectiveSupportAt
     (profile : ReflectionProfile)
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (available : List TypeExpr) (support : ContextSupport.Support)
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
@@ -581,7 +581,7 @@ def ArgumentsHaveTypes.RespectsReflectiveSupportAt
 /-- Pointwise reflective-support discipline for a collection element spine. -/
 def ElementsHaveType.RespectsReflectiveSupportAt
     (profile : ReflectionProfile)
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (available : List TypeExpr) (support : ContextSupport.Support)
     {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
     (typed : ElementsHaveType language free bound elements elementType) : Prop :=
@@ -601,7 +601,7 @@ mutual
   reflective binder support. -/
   inductive HasType.ReflectiveSupportSafeAt
       (profile : ReflectionProfile)
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       (support : ContextSupport.Support) :
       {bound : List TypeExpr} → {pattern : Pattern} → {type : TypeExpr} →
       HasType language free bound pattern type → List TypeExpr →
@@ -692,7 +692,7 @@ mutual
   /-- Reflective support safety for an authored constructor spine. -/
   inductive ArgumentsHaveTypes.ReflectiveSupportSafeAt
       (profile : ReflectionProfile)
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       (support : ContextSupport.Support) :
       {bound : List TypeExpr} → {arguments : List Pattern} →
       {parameters : List TermParam} →
@@ -721,7 +721,7 @@ mutual
   /-- Reflective support safety for collection elements. -/
   inductive ElementsHaveType.ReflectiveSupportSafeAt
       (profile : ReflectionProfile)
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       (support : ContextSupport.Support) :
       {bound : List TypeExpr} → {elements : List Pattern} →
       {elementType : TypeExpr} →
@@ -750,7 +750,7 @@ end
 its judgment.  Transport between proof-irrelevant derivations of that same
 judgment is therefore lossless. -/
 theorem HasType.ReflectiveSupportSafeAt.castTyping
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {source target : HasType language free bound pattern type}
@@ -766,7 +766,7 @@ binder contexts.  The typing derivation is proof-irrelevant once the
 judgment indices agree; keeping this transport explicit avoids dependent
 rewrites through the support derivation. -/
 theorem HasType.ReflectiveSupportSafeAt.castBound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {sourceBound targetBound : List TypeExpr} {pattern : Pattern}
     {type : TypeExpr}
@@ -781,7 +781,7 @@ theorem HasType.ReflectiveSupportSafeAt.castBound
 
 /-- Proof-irrelevant transport for support-safe constructor spines. -/
 theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.castTyping
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
@@ -798,7 +798,7 @@ theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.castTyping
 explicit proof transport hides only proof-irrelevant choices of the same
 authored parameter type. -/
 theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.head
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {argument : Pattern} {arguments : List Pattern}
     {parameter : TermParam} {parameters : List TermParam}
@@ -829,7 +829,7 @@ theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.head
 
 /-- Proof-irrelevant transport for support-safe collection elements. -/
 theorem ElementsHaveType.ReflectiveSupportSafeAt.castTyping
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
@@ -844,7 +844,7 @@ theorem ElementsHaveType.ReflectiveSupportSafeAt.castTyping
 /-- Every member of a support-safe collection spine has a typing derivation
 with the same reflective support discipline. -/
 theorem ElementsHaveType.ReflectiveSupportSafeAt.forall_mem
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
@@ -886,7 +886,7 @@ theorem ElementsHaveType.ReflectiveSupportSafeAt.forall_mem
 /-- Pointwise support-safe typed elements assemble into one support-safe
 collection spine. -/
 theorem ElementsHaveType.ReflectiveSupportSafeAt.of_forall_mem
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr} {available : List TypeExpr}
@@ -917,7 +917,7 @@ namespace HasType
 
 /-- A bound variable carries no free-variable support obligation. -/
 theorem bvar_respectsReflectiveSupportAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {index : Nat} {type : TypeExpr}
     (lookup : bound[index]? = some type)
     (available : List TypeExpr) (support : ContextSupport.Support) :
@@ -929,7 +929,7 @@ theorem bvar_respectsReflectiveSupportAt
 /-- A free variable respects exactly the support suffix supplied at its
 occurrence. -/
 theorem fvar_respectsReflectiveSupportAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {name : String} {type : TypeExpr}
     (lookup : free name = some type)
     {available : List TypeExpr} {support : ContextSupport.Support}
@@ -942,7 +942,7 @@ theorem fvar_respectsReflectiveSupportAt
 
 /-- Assemble support preservation through one ordinary binder. -/
 theorem lambda_respectsReflectiveSupportAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {binder : Option String} {body : Pattern}
     {domain codomain : TypeExpr}
     {bodyTyped : HasType language free (domain :: bound) body codomain}
@@ -957,7 +957,7 @@ theorem lambda_respectsReflectiveSupportAt
 
 /-- Assemble support preservation through a multi-binder. -/
 theorem multiLambda_respectsReflectiveSupportAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arity : Nat} {binders : List String}
     {body : Pattern} {domain codomain : TypeExpr}
     {bodyTyped : HasType language free
@@ -978,7 +978,7 @@ inner prefix.  Thus a filling can be weakened into every place where the
 parameter occurs, while a canonicalizer that preserves this predicate cannot
 move a parameter out of binders on which it depends. -/
 def HasType.RespectsSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (support : ContextSupport.Support)
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type) : Prop :=
@@ -988,7 +988,7 @@ def HasType.RespectsSupport
 
 /-- A support-indexed assignment is typed at the exact outer context declared
 for every source parameter. -/
-structure SupportedAssignment (language : LanguageDef)
+structure SupportedAssignment (language : LanguageDef.Source)
     (source target : FreeTypeContext)
     (support : ContextSupport.Support) where
   assignment : ContextSupport.Assignment
@@ -1001,7 +1001,7 @@ the non-typing components of `OpenTermWellSorted`; keeping them beside the
 existing `SupportedAssignment` lets reflective restoration return the real
 open carrier without introducing another syntax or typing judgment. -/
 structure SupportedOpenAssignment (profile : ReflectionProfile)
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (source target : FreeTypeContext)
     (support : ContextSupport.Support)
     extends SupportedAssignment language source target support where
@@ -1107,7 +1107,7 @@ mutual
   /-- Reflective supported substitution preserves canonical locally nameless
   binder metadata when every assigned open term has canonical metadata. -/
   theorem HasType.ReflectiveSupportSafeAt.substituteCanonicalBinderMetadata
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : HasType language source bound pattern type}
@@ -1175,7 +1175,7 @@ mutual
           elementsSafe.substituteCanonicalBinderMetadata assignment canonical
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substituteCanonicalBinderMetadata
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -1198,7 +1198,7 @@ mutual
             canonical.2⟩
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substituteCanonicalBinderMetadata
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       {typed : ElementsHaveType language source bound elements elementType}
@@ -1224,7 +1224,7 @@ mutual
   /-- Reflective supported substitution preserves the object-language
   boundary when every assigned value is itself an object term. -/
   theorem HasType.ReflectiveSupportSafeAt.substituteObjectPattern
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : HasType language source bound pattern type}
@@ -1278,7 +1278,7 @@ mutual
           elementsSafe.substituteObjectPattern assignment object.2⟩
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substituteObjectPattern
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -1298,7 +1298,7 @@ mutual
           argumentsSafe.substituteObjectPattern assignment object.2⟩
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substituteObjectPattern
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       {typed : ElementsHaveType language source bound elements elementType}
@@ -1324,7 +1324,7 @@ mutual
   a quote: substitution support resets to zero even when another reflective
   presentation is being checked at a larger ambient depth. -/
   theorem HasType.ReflectiveSupportSafeAt.substituteBinderSafeAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : HasType language source bound pattern type}
@@ -1506,7 +1506,7 @@ mutual
           outputList
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substituteBinderSafeListAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -1533,7 +1533,7 @@ mutual
             membership closed availableWithin scope.2⟩
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substituteBinderSafeListAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       {typed : ElementsHaveType language source bound elements elementType}
@@ -1564,7 +1564,7 @@ mutual
   contains the available binders: an inserted parameter is scoped by its
   support, and every support lies within the available binders. -/
   theorem HasType.ReflectiveSupportSafeAt.substituteIsWellScopedAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : HasType language source bound pattern type}
@@ -1660,7 +1660,7 @@ mutual
         simpa [ReflectiveContextSupport.substituteAt, Pattern.isWellScopedAt] using outputList
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substituteIsWellScopedListAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -1681,7 +1681,7 @@ mutual
           argumentsSafe.substituteIsWellScopedListAt assignment availableWithin scope.2⟩
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substituteIsWellScopedListAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       {typed : ElementsHaveType language source bound elements elementType}
@@ -1704,7 +1704,7 @@ end
 /-- Supported substitution preserves what one presentation's declared quote
 scope asks: sealing for a closed scope, ordinary scope for a reaching one. -/
 theorem HasType.ReflectiveSupportSafeAt.substituteScopeSafeAt
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language source bound pattern type}
@@ -1733,7 +1733,7 @@ theorem HasType.ReflectiveSupportSafeAt.substituteScopeSafeAt
 /-- List form of `HasType.ReflectiveSupportSafeAt.substituteScopeSafeAt` for an
 argument spine. -/
 theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substituteScopeSafeListAt
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
@@ -1763,7 +1763,7 @@ theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substituteScopeSafeListAt
 /-- List form of `HasType.ReflectiveSupportSafeAt.substituteScopeSafeAt` for
 collection elements. -/
 theorem ElementsHaveType.ReflectiveSupportSafeAt.substituteScopeSafeListAt
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
     {typed : ElementsHaveType language source bound elements elementType}
@@ -1793,7 +1793,7 @@ theorem ElementsHaveType.ReflectiveSupportSafeAt.substituteScopeSafeListAt
 changing its de Bruijn indices.  The new binders are less local than every
 index already present in the term. -/
 theorem HasType.extendOuter
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
     (outer : List TypeExpr) :
@@ -1850,7 +1850,7 @@ mutual
   full lexical context.  `available` is the binder prefix since the nearest
   quote and `sealed` is the lexically present suffix hidden by that quote. -/
   theorem HasType.substituteReflectiveSupportedAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound available sealed : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
@@ -1997,7 +1997,7 @@ mutual
               assignment elementsSupported))
 
   theorem ArgumentsHaveTypes.substituteReflectiveSupportedAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound available sealed : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
@@ -2043,7 +2043,7 @@ mutual
             boundShape assignment argumentsTyped argumentsSupported)
 
   theorem ElementsHaveType.substituteReflectiveSupportedAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound available sealed : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
@@ -2086,7 +2086,7 @@ end
 available support is the complete authored binder context and no suffix is
 sealed yet. -/
 theorem HasType.substituteReflectiveSupported
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (assignment : SupportedAssignment language source target support)
@@ -2106,7 +2106,7 @@ mutual
   section.  This avoids flattening the certificate to an occurrence
   predicate and then reconstructing its constructor cases. -/
   theorem HasType.ReflectiveSupportSafeAt.substitute
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound available sealed : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
@@ -2188,7 +2188,7 @@ mutual
 
   /-- Argument-spine companion to direct support-safe substitution. -/
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substitute
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound available sealed : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
@@ -2213,7 +2213,7 @@ mutual
 
   /-- Collection-spine companion to direct support-safe substitution. -/
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substitute
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound available sealed : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
@@ -2235,7 +2235,7 @@ end
 
 /-- Root-level direct support-safe substitution. -/
 theorem HasType.ReflectiveSupportSafeAt.substituteRoot
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language source bound pattern type}
@@ -2252,7 +2252,7 @@ authored reflective presentation: a closed presentation's quotation seals by
 the sealing preservation above, and a reaching presentation's ordinary scope
 by the typing of the result. -/
 theorem HasType.ReflectiveSupportSafeAt.substituteReflectiveScopeSafe
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language source bound pattern type}
@@ -2272,7 +2272,7 @@ genuine open object term in the target free-variable context.  Typing,
 locally nameless binder metadata, object-pattern admissibility, and every
 authored reflective quotation boundary are preserved by the same operation. -/
 theorem HasType.ReflectiveSupportSafeAt.substituteOpenTermWellSorted
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern}
     {sort : LangSort language}
@@ -2298,7 +2298,7 @@ an arbitrary authored type.  This is the general typed carrier action;
 `OpenTerm.substituteReflectiveSupported` below is its base-sort
 specialization. -/
 def ReflectiveWellSorted.OpenPattern.substituteReflectiveSupported
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (pattern : ReflectiveWellSorted.OpenPattern profile language source bound type)
@@ -2316,7 +2316,7 @@ def ReflectiveWellSorted.OpenPattern.substituteReflectiveSupported
 
 @[simp]
 theorem ReflectiveWellSorted.OpenPattern.substituteReflectiveSupported_pattern
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {type : TypeExpr}
     (pattern : ReflectiveWellSorted.OpenPattern profile language source bound type)
@@ -2329,12 +2329,12 @@ theorem ReflectiveWellSorted.OpenPattern.substituteReflectiveSupported_pattern
   rfl
 
 /-- Apply one support-certified structural assignment to a genuine typed open
-term.  The source and target share the sole authored `LanguageDef`; only the
+term.  The source and target share the sole authored `LanguageDef.Source`; only the
 free-variable context changes.  Reflective quotation safety is supplied by
 the source typing derivation and preserved by the existing substitution
 theorem, so this construction introduces no raw-pattern side channel. -/
 def ReflectiveWellSorted.OpenTerm.substituteReflectiveSupported
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {sort : LangSort language}
     (term : ReflectiveWellSorted.OpenTerm profile language source bound sort)
@@ -2346,7 +2346,7 @@ def ReflectiveWellSorted.OpenTerm.substituteReflectiveSupported
 
 @[simp]
 theorem ReflectiveWellSorted.OpenTerm.substituteReflectiveSupported_pattern
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {sort : LangSort language}
     (term : ReflectiveWellSorted.OpenTerm profile language source bound sort)
@@ -2361,7 +2361,7 @@ theorem ReflectiveWellSorted.OpenTerm.substituteReflectiveSupported_pattern
 /-- A parameter that occurs immediately below a reflective quote cannot
 depend on any binder outside that quote. -/
 theorem HasType.support_eq_nil_of_reflective_occurrence
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language free bound pattern type}
@@ -2375,7 +2375,7 @@ theorem HasType.support_eq_nil_of_reflective_occurrence
 /-- A typed application of an authored quotation constructor has a unary
 argument spine, as certified by the validated reflective presentation. -/
 theorem ArgumentsHaveTypes.length_eq_one_of_quote
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate language profile = [])
     {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : GrammarRule} {arguments : List Pattern}
@@ -2390,7 +2390,7 @@ theorem ArgumentsHaveTypes.length_eq_one_of_quote
     Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
       profileValid presentationMembership
   obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil language
+    LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil language
       presentation presentationValid
   have quoteMembership : witness.quote ∈ language.terms := by
     have filtered : witness.quote ∈ language.terms.filter
@@ -2406,7 +2406,7 @@ theorem ArgumentsHaveTypes.length_eq_one_of_quote
     exact (beq_iff_eq.mp (List.mem_filter.mp filtered).2).trans quoteLabel'
   have ruleEquality : witness.quote = rule :=
     List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
       quoteMembership membership quoteRuleLabel
   calc
     arguments.length = rule.params.length := typed.length_eq
@@ -2416,7 +2416,7 @@ theorem ArgumentsHaveTypes.length_eq_one_of_quote
 /-- Quote-aware binder safety for a typed unary quotation gives ordinary
 scope for its argument at the reset depth. -/
 theorem isWellScopedListAt_zero_of_typed_quote
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate language profile = [])
     {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : GrammarRule} {arguments : List Pattern}
@@ -2545,7 +2545,7 @@ the direct reset rule; every other closed presentation is lowered using
 ordinary scope of the same unary argument, which is all a reaching
 presentation asks. -/
 theorem reflectiveScopeSafeListAt_zero_of_typed_quote
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (profileValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate language profile = [])
     {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : GrammarRule} {arguments : List Pattern}
@@ -2634,7 +2634,7 @@ mutual
   variable is instantiated at its declared support and lifted through the
   exact inner prefix recorded by the source derivation. -/
   theorem HasType.substituteSupported
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (assignment : SupportedAssignment language source target support)
@@ -2735,7 +2735,7 @@ mutual
             (elementsTyped.substituteSupported assignment elementsSupported))
 
   theorem ArgumentsHaveTypes.substituteSupported
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -2778,7 +2778,7 @@ mutual
             (bound := bound) assignment argumentsTyped supportedParts.2)
 
   theorem ElementsHaveType.substituteSupported
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {support : ContextSupport.Support}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}

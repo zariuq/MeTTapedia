@@ -29,7 +29,7 @@ def Offers (env : RelationEnv) : Prop :=
 
 theorem empty : Offers σ RelationEnv.empty := fun _ _ _ m => by cases m
 
-theorem builtin (l : LanguageDef) (n : String) (ps : List Pattern) :
+theorem builtin (l : LanguageDef.Source) (n : String) (ps : List Pattern) :
     builtinRelationTuples l n (ps.map (renameFVars σ)) =
       (builtinRelationTuples l n ps).map (List.map (renameFVars σ)) := by
   by_cases e : n = "eq"
@@ -93,7 +93,7 @@ theorem Fixes.offer (f : Frame) (bs : Bindings) (i : Nat) :
       Option.pure_def,Option.map_some,List.map_cons]
 
 theorem Offers.provided {env : RelationEnv} (service : Offers σ env)
-    {l : LanguageDef} {n : String} {ps ts : List Pattern} {bs : Bindings}
+    {l : LanguageDef.Source} {n : String} {ps ts : List Pattern} {bs : Bindings}
     (ok : Fixes σ (ps.flatMap freeVars))
     (seen : ts ∈ Guard.provided (some f) env l bs n ps) :
     ts.map (renameFVars σ) ∈ Guard.provided (some f) env l (values σ bs) n ps := by
@@ -105,7 +105,7 @@ theorem Offers.provided {env : RelationEnv} (service : Offers σ env)
     exact seen.imp (fun m => List.mem_map.mpr ⟨_,m,rfl⟩) (service n req ts)
 
 theorem Offers.query {env : RelationEnv} (service : Offers σ env) (frame : AtFrame σ f)
-    {l : LanguageDef} {n : String} {ps : List Pattern} {bs result : Bindings}
+    {l : LanguageDef.Source} {n : String} {ps : List Pattern} {bs result : Bindings}
     (ok : Fixes σ (ps.flatMap freeVars))
     (hit : result ∈ Guard.query (some f) env l bs n ps) :
     values σ result ∈ Guard.query (some f) env l (values σ bs) n ps := by

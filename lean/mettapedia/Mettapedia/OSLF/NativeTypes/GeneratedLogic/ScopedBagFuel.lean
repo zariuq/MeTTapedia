@@ -64,12 +64,12 @@ private theorem local_done (frame : Frame) (current : Bindings) (ps : List Premi
     have later (w : Witness) (middle : Bindings) :=
       ih (Inputs.schematic.next frame) middle (fun ws => next (w::ws)) (fun _ _ => last _ _) tail
     cases a <;> try contradiction
-    · simp only [RequestInputs.readPorts,RequestInputs.readPort,ScopedPremiseCorrespondence.inspect,
+    · simp only [RequestInputs.readPorts,RequestInputs.readPort,ScopedPremiseCorrespondence.readCall,ScopedPremiseCorrespondence.inspect,
         ready,finished,enough,Bool.true_and,List.all_eq_true]
       rintro (_|result) _
       · rfl
       · exact later _ _
-    · simp only [RequestInputs.readPorts,RequestInputs.readPort,ready,finished,enough,Bool.true_and,List.all_eq_true]
+    · simp only [RequestInputs.readPorts,RequestInputs.readPort,ScopedPremiseCorrespondence.readCall,ready,finished,enough,Bool.true_and,List.all_eq_true]
       rintro ((result|result)|_) _
       · rfl
       · exact later _ _
@@ -135,11 +135,11 @@ theorem entered (d : Delegates r label x y p) (hit : bs ∈ Inputs.schematic.mat
         cases merged
         exact ⟨_,_,rfl,rfl⟩
 
-def Supported (language : LanguageDef) : Prop :=
+def Supported (language : LanguageDef.Source) : Prop :=
   ∀ r ∈ language.rewrites, r.premises.all localTest = true ∨ ∃ label, under r label = true
 
 /-- At every higher premise fuel the search covers every witness. -/
-theorem sufficient (env : RelationEnv) {language : LanguageDef} (supported : Supported language)
+theorem sufficient (env : RelationEnv) {language : LanguageDef.Source} (supported : Supported language)
     (fuel : ℕ) {s : Pattern} (strict : layers s < fuel) (hints : List Pattern := []) :
     completeAt env language fuel s hints = true := by
   induction fuel generalizing s with
@@ -175,7 +175,7 @@ theorem sufficient (env : RelationEnv) {language : LanguageDef} (supported : Sup
       · exact fun _ final => last _ final
       · exact ih (s := t) (by omega)
 
-theorem local_bags {language : LanguageDef} {carrier : GrammarRule} {unit binder name : String}
+theorem local_bags {language : LanguageDef.Source} {carrier : GrammarRule} {unit binder name : String}
     (profile : Profile language carrier unit binder name) : Supported language := by
   intro r member
   rcases profile.rows r member with act | driver
@@ -185,7 +185,7 @@ theorem local_bags {language : LanguageDef} {carrier : GrammarRule} {unit binder
 
 /-- In particular, relation-only rules need one round for a bare
 application with a nonbinding head. -/
-theorem relations {language : LanguageDef} (rows : ∀ r ∈ language.rewrites, r.premises.all localTest = true) :
+theorem relations {language : LanguageDef.Source} (rows : ∀ r ∈ language.rewrites, r.premises.all localTest = true) :
     Supported language := fun _ h => .inl (rows _ h)
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedBags.Fuel

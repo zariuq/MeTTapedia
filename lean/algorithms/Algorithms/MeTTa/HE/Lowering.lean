@@ -8,7 +8,7 @@ Lowering from frozen HE atoms to the shared MeTTaIL runtime.
 Semantics note:
 - HE lowering uses explicit `Sym`/`Expr` constructors to preserve HE source-syntax intent
   from `hyperon/hyperon-experimental/docs/metta.md`.
-- The lowering target here is data only: `LanguageDef` + `SpecBundle`.
+- The lowering target here is data only: `RuntimeGrammar` + `SpecBundle`.
 - Legacy `Simple.Session` execution now lives in
   `Algorithms.MeTTa.HE.LegacySessionBridge`.
 - This keeps the forward lowering path spec-driven while isolating the
@@ -101,7 +101,7 @@ def mkRulesAux (idx : Nat) : List FrozenHEEquation → List RewriteRule
       }
       rule :: mkRulesAux (idx + 1) rest
 
-def toLanguageDef (cfg : FrozenHEConfig) : LanguageDef := {
+def toRuntimeGrammar (cfg : FrozenHEConfig) : RuntimeGrammar := {
   name := "FrozenHE"
   types := ["Atom"]
   terms := []
@@ -110,7 +110,7 @@ def toLanguageDef (cfg : FrozenHEConfig) : LanguageDef := {
 }
 
 def toSpecBundle (cfg : FrozenHEConfig) : SpecBundle := {
-  language := toLanguageDef cfg
+  language := toRuntimeGrammar cfg
   relationEnv := relationEnvOfTuples (cfg.relationFacts.map tupleToCore)
   builtins := builtinsOfConfig cfg
   policy := {

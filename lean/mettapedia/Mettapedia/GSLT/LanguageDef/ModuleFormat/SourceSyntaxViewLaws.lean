@@ -36,7 +36,7 @@ theorem lexicalReply_of_payload (library : List (String × ModuleSource.Module))
   exact Portable.lexicalData_roundtrip profile
 
 theorem description_of_views (library : List (String × ModuleSource.Module)) (module : ModuleSource.Module)
-    (grammar : LanguageDef) (profile : ParserProfileLayer)
+    (grammar : LanguageDef.Source) (profile : ParserProfileLayer)
     (grammarRead : (ModuleSource.elaborate library module).toOption = some grammar)
     (profileRead : (lexicalReplyAt? library module "ReturnLexicalProfile" profileRequest).map (·.2) = some profile) :
     description? library module = some ⟨grammar, profile⟩ := by

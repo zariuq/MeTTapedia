@@ -13,7 +13,7 @@ monotone, and its greatest fixed point is an equivalence relation.
 
 Empty payload families recover literal label comparison, including the existing
 IPO construction. This does not prove contextual congruence for process-bearing
-labels, construct least labels for an authored LanguageDef, or establish an
+labels, construct least labels for an authored LanguageDef.Source, or establish an
 equational or executable correspondence for a reflective calculus.
 -/
 

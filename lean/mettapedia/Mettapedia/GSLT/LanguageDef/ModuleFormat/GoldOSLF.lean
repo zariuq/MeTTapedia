@@ -35,7 +35,7 @@ def verdict : Answer → Option Bool
 
 /-- Static questions at a successor do not require closing its future
 region. Questions involving fixed points or parts retain the region decider. -/
-def equationFreeBase {relEnv : Engine.RelationEnv} {language : LanguageDef}
+def equationFreeBase {relEnv : Engine.RelationEnv} {language : LanguageDef.Source}
     (free : language.isEquationFree = true) (fuel rounds : Nat) : Decider relEnv language where
   decide formula source :=
     match staticEval language formula source with
@@ -52,7 +52,7 @@ def equationFreeBase {relEnv : Engine.RelationEnv} {language : LanguageDef}
         subst value
         exact staticEval_exact free Env.closed formula source found
 
-def ask (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def ask (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (fuel rounds : Nat) (formula : Formula 0) (source : Pattern) : Answer :=
   let relEnv := relationEnvironment provider
   if free : language.isEquationFree = true then
@@ -62,7 +62,7 @@ def ask (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
   else Mettapedia.OSLF.NativeTypes.GeneratedLogic.ask relEnv (signatureOf language)
     language fuel formula source none rounds
 
-theorem ask_proved {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+theorem ask_proved {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
     {fuel rounds : Nat} {formula : Formula 0} {source : Pattern} {evidence : Evidence}
     (answered : ask language provider fuel rounds formula source = .proved evidence) :
     (referenceStructure (relationEnvironment provider) language .syntax).sat Env.closed formula source := by
@@ -71,7 +71,7 @@ theorem ask_proved {language : LanguageDef} {provider : GeneralPremise.ProviderS
   · exact askWith_proved formsFor_none answered
   · exact Mettapedia.OSLF.NativeTypes.GeneratedLogic.ask_proved answered
 
-theorem ask_refuted {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+theorem ask_refuted {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
     {fuel rounds : Nat} {formula : Formula 0} {source : Pattern} {evidence : Evidence}
     (answered : ask language provider fuel rounds formula source = .refuted evidence) :
     ¬ (referenceStructure (relationEnvironment provider) language .syntax).sat Env.closed formula source := by
@@ -82,7 +82,7 @@ theorem ask_refuted {language : LanguageDef} {provider : GeneralPremise.Provider
 
 /-- Equation-based cores supply the existing certified canonical-form
 interface. A successful build or native comparison cannot supply it. -/
-def askCanonical (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def askCanonical (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (fuel rounds : Nat) (forms : CanonicalForms (relationEnvironment provider) language fuel)
     (formula : Formula 0) (source : Pattern) : Answer :=
   Mettapedia.OSLF.NativeTypes.GeneratedLogic.ask (relationEnvironment provider) (signatureOf language)

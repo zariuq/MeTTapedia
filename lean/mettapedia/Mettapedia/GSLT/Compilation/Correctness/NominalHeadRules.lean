@@ -25,7 +25,7 @@ open LanguageDef.Pattern (renameFVars)
 open Control (SupportedBy swapName renameFVars_fresh)
 open Control.OperatorTemplates (Action term)
 
-variable {r : RewriteRule} {l k : Syntax.LanguageDef}
+variable {r : RewriteRule} {l k : Syntax.LanguageDef.Source}
   {x y : Pattern} {f : Action} {order : List Nat}
 
 theorem rename_lift (g : String → String) (x : Pattern) (i n : Nat) :
@@ -73,10 +73,10 @@ theorem natural_names (g : String → String) (fixed : ∀ a ∈ support r, g a 
   rw [rename_substitute,rename_substitute,shape,rule]
   exact natural h observed _
 
-def enabled (k : Syntax.LanguageDef) (x y : Pattern) :=
+def enabled (k : Syntax.LanguageDef.Source) (x y : Pattern) :=
   ∃ r ∈ k.rewrites, ∃ d, read r = some d ∧ run r x = some y
 
-theorem supported (k : Syntax.LanguageDef) :
+theorem supported (k : Syntax.LanguageDef.Source) :
     SupportedBy (k.rewrites.flatMap support) (enabled k) := by
   rintro a b fresh free s t ⟨e,inside,d,parsed,step⟩
   refine ⟨e,inside,d,parsed,natural_names _ ?_ parsed step⟩

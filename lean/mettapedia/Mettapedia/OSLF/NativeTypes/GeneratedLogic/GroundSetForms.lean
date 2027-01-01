@@ -33,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (arrange arrange_mem)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {carrier : GrammarRule} {sort : String}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {carrier : GrammarRule} {sort : String}
 
 /-! ## The domain -/
 

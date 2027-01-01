@@ -73,7 +73,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- **A premise-free rule that the checker types is match-sorted** at the scope its sides give: its instance variables
 declared once and on its left side, and its right rests matched by its left side. -/
-theorem matchSorted_of_check {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem matchSorted_of_check {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {rule : RewriteRule} {type : TypeExpr}
     (checked : checkRuleTyping language rule (ruleScope language rule type) type = true)
     (premiseFree : rule.premises = []) (distinct : ((instanceContext rule).map Prod.fst).Nodup)
@@ -203,7 +203,7 @@ theorem fullLambda_inferred :
   decide +kernel
 
 /-- The binders above a step premise: the scope of its source variable. -/
-def premiseBinders (language : LanguageDef) (rule : RewriteRule) (type : TypeExpr) : Premise → List TypeExpr
+def premiseBinders (language : LanguageDef.Source) (rule : RewriteRule) (type : TypeExpr) : Premise → List TypeExpr
   | .congruence (.fvar key) _ => ruleScope language rule type key
   | _ => []
 
@@ -226,7 +226,7 @@ theorem fullLambda_matchSorted : ∀ rule ∈ fullLambda.rewrites,
       flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true := by
     decide_cbv
   have bound : ∀ rule ∈ fullLambda.rewrites, ∀ entry ∈ instanceContext rule,
-      entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []) := by
+      entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames []) := by
     decide_cbv
   intro rule member
   obtain ⟨checked, premises, distinct, noRests⟩ := facts rule member
@@ -270,7 +270,7 @@ theorem fullLambda_compiled : ∃ program, clausesOf fullLambda [] = .ok program
 /-! ## ρ-calculus communication -/
 
 /-- The authored ρ-calculus' grammar with its communication rule. -/
-def comm : LanguageDef := module_language_view% (some (restrictTo rho ["Comm"]))
+def comm : LanguageDef.Source := module_language_view% (some (restrictTo rho ["Comm"]))
 
 theorem comm_exact : restrictTo rho ["Comm"] = comm := by decide +kernel
 

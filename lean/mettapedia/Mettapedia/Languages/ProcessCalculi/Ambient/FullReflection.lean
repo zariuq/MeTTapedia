@@ -86,37 +86,37 @@ def inBindings := Mobile.inBindings
 /-- The bindings of an exit. -/
 def outBindings := Mobile.outBindings
 
-theorem open_apply_exact {language : LanguageDef} (name process content : Pattern) (rest : List Pattern) :
+theorem open_apply_exact {language : LanguageDef.Source} (name process content : Pattern) (rest : List Pattern) :
     applyBindingsForRule language openRule (openBindings name process content rest) =
       .collection .hashBag (process :: content :: rest) none :=
   Mobile.open_apply_exact name process content rest
 
-theorem in_apply_exact {language : LanguageDef} (name target process host : Pattern) (inner rest : List Pattern) :
+theorem in_apply_exact {language : LanguageDef.Source} (name target process host : Pattern) (inner rest : List Pattern) :
     applyBindingsForRule language inRule (inBindings name target process host inner rest) =
       .collection .hashBag
         (amb target (.collection .hashBag [amb name (.collection .hashBag (process :: inner) none), host] none) ::
           rest) none :=
   Mobile.in_apply_exact name target process host inner rest
 
-theorem out_apply_exact {language : LanguageDef} (name parent process : Pattern) (inner rest : List Pattern) :
+theorem out_apply_exact {language : LanguageDef.Source} (name parent process : Pattern) (inner rest : List Pattern) :
     applyBindingsForRule language outRule (outBindings name parent process inner rest) =
       .collection .hashBag
         [amb name (.collection .hashBag (process :: inner) none), amb parent (.collection .hashBag rest none)] none :=
   Mobile.out_apply_exact name parent process inner rest
 
-theorem parCong_apply_exact {language : LanguageDef} (source target : Pattern) (rest : List Pattern) :
+theorem parCong_apply_exact {language : LanguageDef.Source} (source target : Pattern) (rest : List Pattern) :
     applyBindingsForRule language parCongRule
       [("T", target), ("rest", .collection .hashBag rest none), ("S", source)] =
       .collection .hashBag (target :: rest) none :=
   Mobile.parCong_apply_exact source target rest
 
-theorem resCong_apply_exact {language : LanguageDef} (source target : Pattern) :
+theorem resCong_apply_exact {language : LanguageDef.Source} (source target : Pattern) :
     applyBindingsForRule language resCongRule [("T", target), ("S", source)] =
       .apply "ANu" [.lambda none target] := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [resCongRule, applyBindings]
 
-theorem ambCong_apply_exact {language : LanguageDef} (name source target : Pattern) :
+theorem ambCong_apply_exact {language : LanguageDef.Source} (name source target : Pattern) :
     applyBindingsForRule language ambCongRule [("T", target), ("S", source), ("n", name)] = amb name target :=
   Mobile.ambCong_apply_exact name source target
 

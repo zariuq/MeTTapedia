@@ -38,7 +38,7 @@ def value (target : Nat) (substitution : ContextSubstitution.Assignment)
 @[simp] theorem value_ambient (target : Nat) (substitution : ContextSubstitution.Assignment)
     (original : ContextualValue) : (value target substitution original).ambient = target := rfl
 
-theorem value_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem value_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {original : ContextualValue} {type : TypeExpr}
     (substitution : TypedBoundAssignment language free source target)
     (typed : HasType language free (original.dependencies ++ source) original.body type) :
@@ -97,7 +97,7 @@ def assignment (target : Nat) (substitution : ContextSubstitution.Assignment)
           simp only [lookup_cons]
           split <;> simp_all
 
-theorem assignment_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem assignment_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec}
     {original : ScopedRuleMatching.Assignment}
     (substitution : TypedBoundAssignment language free source target)

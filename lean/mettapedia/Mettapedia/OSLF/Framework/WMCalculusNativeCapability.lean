@@ -36,7 +36,7 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 open Mettapedia.OSLF.PresheafNativeType
 open Mettapedia.GSLT.Topos
 
-private abbrev WMCalculusNativeAnswers.wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+private abbrev WMCalculusNativeAnswers.wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A state-dependent query capability that cannot distinguish states the

@@ -268,23 +268,23 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Framework.ConstructorFibration
 
 /-- Native types indexed by constructor-category sorts for a language. -/
-structure ConstructorNativeType (lang : LanguageDef) where
+structure ConstructorNativeType (lang : LanguageDef.Source) where
   sort : ConstructorObj lang
   pred : Pattern → Prop
 
 /-- Reindexing along constructor-category sort morphisms. -/
-def constructorReindex (lang : LanguageDef) {s t : ConstructorObj lang}
+def constructorReindex (lang : LanguageDef.Source) {s t : ConstructorObj lang}
     (f : s ⟶ t) (φ : Pattern → Prop) : Pattern → Prop :=
   constructorPullback lang f φ
 
 /-- Reindexing along identity sort morphisms is identity. -/
-theorem constructorReindex_id (lang : LanguageDef)
+theorem constructorReindex_id (lang : LanguageDef.Source)
     (s : ConstructorObj lang) (φ : Pattern → Prop) :
     constructorReindex lang (SortPath.nil : s ⟶ s) φ = φ := by
   simpa [constructorReindex] using constructorPullback_id (lang := lang) s φ
 
 /-- Reindexing is contravariantly functorial along constructor-path composition. -/
-theorem constructorReindex_comp (lang : LanguageDef)
+theorem constructorReindex_comp (lang : LanguageDef.Source)
     {s t u : ConstructorObj lang}
     (f : s ⟶ t) (g : t ⟶ u) (φ : Pattern → Prop) :
     constructorReindex lang (f.comp g) φ =
@@ -292,12 +292,12 @@ theorem constructorReindex_comp (lang : LanguageDef)
   simpa [constructorReindex] using constructorPullback_comp (lang := lang) f g φ
 
 /-- Reindexing is monotone along constructor-path pullback. -/
-theorem constructorReindex_mono (lang : LanguageDef) {s t : ConstructorObj lang}
+theorem constructorReindex_mono (lang : LanguageDef.Source) {s t : ConstructorObj lang}
     (f : s ⟶ t) : Monotone (constructorReindex lang f) :=
   constructorPullback_mono lang f
 
 /-- Grothendieck-style cross-sort morphisms over constructor-category sorts. -/
-structure ConstructorNativeTypeHom (lang : LanguageDef)
+structure ConstructorNativeTypeHom (lang : LanguageDef.Source)
     (A B : ConstructorNativeType lang) where
   sortMap : A.sort ⟶ B.sort
   predLe : A.pred ≤ constructorReindex lang sortMap B.pred
@@ -305,7 +305,7 @@ structure ConstructorNativeTypeHom (lang : LanguageDef)
 namespace ConstructorNativeTypeHom
 
 /-- Identity cross-sort morphism in the constructor-category native endpoint. -/
-def id (lang : LanguageDef) (A : ConstructorNativeType lang) :
+def id (lang : LanguageDef.Source) (A : ConstructorNativeType lang) :
     ConstructorNativeTypeHom lang A A where
   sortMap := SortPath.nil
   predLe := by
@@ -313,7 +313,7 @@ def id (lang : LanguageDef) (A : ConstructorNativeType lang) :
       (le_rfl : A.pred ≤ A.pred)
 
 /-- Composition of constructor-category cross-sort morphisms. -/
-def comp (lang : LanguageDef) {A B C : ConstructorNativeType lang}
+def comp (lang : LanguageDef.Source) {A B C : ConstructorNativeType lang}
     (f : ConstructorNativeTypeHom lang A B) (g : ConstructorNativeTypeHom lang B C) :
     ConstructorNativeTypeHom lang A C where
   sortMap := f.sortMap.comp g.sortMap
@@ -328,7 +328,7 @@ end ConstructorNativeTypeHom
 
 /-- Concrete nontrivial endpoint: composition for constructor-path native morphisms. -/
 def constructorNativeTypeTransport_crossSort_comp
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     {A B C : ConstructorNativeType lang}
     (f : ConstructorNativeTypeHom lang A B)
     (g : ConstructorNativeTypeHom lang B C) :
@@ -337,7 +337,7 @@ def constructorNativeTypeTransport_crossSort_comp
 
 /-- Canonical identity endpoint for constructor-category native morphisms. -/
 def constructorNativeTypeTransport_endpoint
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (A : ConstructorNativeType lang) :
     ConstructorNativeTypeHom lang A A :=
   ConstructorNativeTypeHom.id lang A
@@ -397,7 +397,7 @@ open _root_.CategoryTheory Opposite
 open _root_.CategoryTheory
 
 /-- Dual-order reindexing map used to build a Mathlib Grothendieck fiber functor. -/
-def constructorReindexDualOrderHom (lang : LanguageDef) {s t : ConstructorObj lang}
+def constructorReindexDualOrderHom (lang : LanguageDef.Source) {s t : ConstructorObj lang}
     (f : s ⟶ t) : OrderDual (Pattern → Prop) →o OrderDual (Pattern → Prop) where
   toFun := fun φ => constructorReindex lang f φ
   monotone' := by
@@ -406,7 +406,7 @@ def constructorReindexDualOrderHom (lang : LanguageDef) {s t : ConstructorObj la
 
 /-- Concrete category-valued fiber functor over constructor sorts (op base),
 ready for Mathlib's `CategoryTheory.Grothendieck`. -/
-def constructorPredFiberFunctorDual (lang : LanguageDef) :
+def constructorPredFiberFunctorDual (lang : LanguageDef.Source) :
     CategoryTheory.Functor (Opposite (ConstructorObj lang)) (CategoryTheory.Cat.{0, 0}) :=
   { obj := fun _ => CategoryTheory.Cat.of (OrderDual (Pattern → Prop))
     map := fun {X Y} f =>
@@ -432,11 +432,11 @@ def constructorPredFiberFunctorDual (lang : LanguageDef) :
             (show Pattern → Prop from φ))) }
 
 /-- Concrete Mathlib Grothendieck native-type category over constructor sorts. -/
-abbrev ConstructorGrothendieckDual (lang : LanguageDef) : Type :=
+abbrev ConstructorGrothendieckDual (lang : LanguageDef.Source) : Type :=
   CategoryTheory.Grothendieck (constructorPredFiberFunctorDual lang)
 
 /-- Embed constructor native types as objects in the concrete Grothendieck category. -/
-def constructorNativeType_toGrothObj {lang : LanguageDef}
+def constructorNativeType_toGrothObj {lang : LanguageDef.Source}
     (A : ConstructorNativeType lang) : ConstructorGrothendieckDual lang :=
   { base := Opposite.op A.sort
     fiber := by
@@ -444,7 +444,7 @@ def constructorNativeType_toGrothObj {lang : LanguageDef}
         (show OrderDual (Pattern → Prop) from A.pred) }
 
 /-- Project concrete Grothendieck objects back to constructor native types. -/
-def grothObj_to_constructorNativeType {lang : LanguageDef}
+def grothObj_to_constructorNativeType {lang : LanguageDef.Source}
     (X : ConstructorGrothendieckDual lang) : ConstructorNativeType lang :=
   { sort := Opposite.unop X.base
     pred := by
@@ -452,7 +452,7 @@ def grothObj_to_constructorNativeType {lang : LanguageDef}
         (show Pattern → Prop from X.fiber) }
 
 /-- Object-level roundtrip: constructor native type -> Grothendieck object -> constructor native type. -/
-theorem constructorNativeType_obj_roundtrip {lang : LanguageDef}
+theorem constructorNativeType_obj_roundtrip {lang : LanguageDef.Source}
     (A : ConstructorNativeType lang) :
     grothObj_to_constructorNativeType (constructorNativeType_toGrothObj A) = A := by
   cases A
@@ -460,7 +460,7 @@ theorem constructorNativeType_obj_roundtrip {lang : LanguageDef}
 
 /-- Turn a constructor-transport morphism into a concrete Grothendieck morphism
 on the scoped reversed-base direction (`B → A`). -/
-def constructorNativeTypeHom_to_grothHom {lang : LanguageDef}
+def constructorNativeTypeHom_to_grothHom {lang : LanguageDef.Source}
     {A B : ConstructorNativeType lang} (h : ConstructorNativeTypeHom lang A B) :
     constructorNativeType_toGrothObj B ⟶ constructorNativeType_toGrothObj A :=
   { base := Quiver.Hom.op h.sortMap
@@ -475,7 +475,7 @@ def constructorNativeTypeHom_to_grothHom {lang : LanguageDef}
 
 /-- Recover a constructor-transport morphism from a concrete Grothendieck morphism
 on the same scoped reversed-base direction (`B → A`). -/
-def grothHom_to_constructorNativeTypeHom {lang : LanguageDef}
+def grothHom_to_constructorNativeTypeHom {lang : LanguageDef.Source}
     {A B : ConstructorNativeType lang}
     (k : constructorNativeType_toGrothObj B ⟶ constructorNativeType_toGrothObj A) :
     ConstructorNativeTypeHom lang A B :=
@@ -491,7 +491,7 @@ def grothHom_to_constructorNativeTypeHom {lang : LanguageDef}
 
 /-- Scoped morphism roundtrip:
 constructor transport -> Grothendieck morphism -> constructor transport. -/
-  theorem constructorNativeTypeHom_groth_roundtrip {lang : LanguageDef}
+  theorem constructorNativeTypeHom_groth_roundtrip {lang : LanguageDef.Source}
     {A B : ConstructorNativeType lang} (h : ConstructorNativeTypeHom lang A B) :
     grothHom_to_constructorNativeTypeHom (constructorNativeTypeHom_to_grothHom h) = h := by
   cases h
@@ -523,16 +523,16 @@ open _root_.CategoryTheory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- Presheaf object type over constructor sorts for a concrete language. -/
-abbrev FullPresheafObj (lang : LanguageDef) :=
+abbrev FullPresheafObj (lang : LanguageDef.Source) :=
   CategoryTheory.Functor (Opposite (ConstructorObj lang)) Type
 
 /-- Fiber predicates over a presheaf object are subfunctors. -/
-abbrev FullPresheafFiber (lang : LanguageDef) (X : FullPresheafObj lang) :=
+abbrev FullPresheafFiber (lang : LanguageDef.Source) (X : FullPresheafObj lang) :=
   CategoryTheory.Subfunctor X
 
 /-- Dual-order preimage map on presheaf fibers, used to build the full
 `SubFunctor` Grothendieck endpoint. -/
-def fullPresheafReindexDualOrderHom (lang : LanguageDef)
+def fullPresheafReindexDualOrderHom (lang : LanguageDef.Source)
     {X Y : FullPresheafObj lang} (f : X ⟶ Y) :
     OrderDual (FullPresheafFiber lang Y) →o OrderDual (FullPresheafFiber lang X) where
   toFun := fun φ => CategoryTheory.Subfunctor.preimage φ f
@@ -542,7 +542,7 @@ def fullPresheafReindexDualOrderHom (lang : LanguageDef)
 
 /-- Full language-indexed `SubFunctor` functor (op-base) for Mathlib's
 `CategoryTheory.Grothendieck`. -/
-def fullPredFiberFunctorDual (lang : LanguageDef) :
+def fullPredFiberFunctorDual (lang : LanguageDef.Source) :
     CategoryTheory.Functor (Opposite (FullPresheafObj lang)) CategoryTheory.Cat :=
   { obj := fun X => CategoryTheory.Cat.of (OrderDual (FullPresheafFiber lang (Opposite.unop X)))
     map := fun {X Y} f =>
@@ -559,13 +559,13 @@ def fullPredFiberFunctorDual (lang : LanguageDef) :
 This is the object part of `∫ SubFunctor`: a base presheaf plus a fiber predicate.
 It is the scoped full-endpoint counterpart to the constructor-scoped
 `ConstructorGrothendieckDual` endpoint. -/
-structure FullPresheafGrothendieckObj (lang : LanguageDef) where
+structure FullPresheafGrothendieckObj (lang : LanguageDef.Source) where
   base : Opposite (FullPresheafObj lang)
   fiber : FullPresheafFiber lang (Opposite.unop base)
 
 /-- Scoped morphism layer for the full presheaf/SubFunctor endpoint:
 base map plus fiber inclusion after preimage. -/
-structure FullPresheafGrothendieckHom (lang : LanguageDef)
+structure FullPresheafGrothendieckHom (lang : LanguageDef.Source)
     (X Y : FullPresheafGrothendieckObj lang) where
   base : Opposite.unop X.base ⟶ Opposite.unop Y.base
   fiberLe : X.fiber ≤ CategoryTheory.Subfunctor.preimage Y.fiber base
@@ -574,7 +574,7 @@ namespace FullPresheafGrothendieckHom
 
 /-- Morphisms in the scoped full endpoint are determined by their base map;
 the fiber field is proposition-valued. -/
-theorem ext {lang : LanguageDef}
+theorem ext {lang : LanguageDef.Source}
     {X Y : FullPresheafGrothendieckObj lang}
     (f g : FullPresheafGrothendieckHom lang X Y)
     (hbase : f.base = g.base) : f = g := by
@@ -584,14 +584,14 @@ theorem ext {lang : LanguageDef}
   simp
 
 /-- Identity morphism on the scoped full presheaf endpoint. -/
-def id {lang : LanguageDef} (X : FullPresheafGrothendieckObj lang) :
+def id {lang : LanguageDef.Source} (X : FullPresheafGrothendieckObj lang) :
     FullPresheafGrothendieckHom lang X X where
   base := CategoryTheory.CategoryStruct.id (X := Opposite.unop X.base)
   fiberLe := by
     simp
 
 /-- Composition on the scoped full presheaf endpoint. -/
-def comp {lang : LanguageDef}
+def comp {lang : LanguageDef.Source}
     {X Y Z : FullPresheafGrothendieckObj lang}
     (f : FullPresheafGrothendieckHom lang X Y)
     (g : FullPresheafGrothendieckHom lang Y Z) :
@@ -611,7 +611,7 @@ end FullPresheafGrothendieckHom
 
 /-- Scoped comparison source: constructor-style predicate data with the exact
 naturality side condition needed to lift into the full presheaf fiber. -/
-structure ScopedConstructorPred (lang : LanguageDef) where
+structure ScopedConstructorPred (lang : LanguageDef.Source) where
   sort : LangSort lang
   seed : Pattern
   pred : Pattern → Prop
@@ -620,14 +620,14 @@ structure ScopedConstructorPred (lang : LanguageDef) where
       lang sort seed pred
 
 /-- Forgetful map from scoped constructor data to the constructor endpoint object. -/
-def ScopedConstructorPred.toConstructorNativeType {lang : LanguageDef}
+def ScopedConstructorPred.toConstructorNativeType {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang) : ConstructorNativeType lang where
   sort := ⟨A.sort⟩
   pred := A.pred
 
 /-- Lift scoped constructor data to the full presheaf/SubFunctor Grothendieck
 endpoint via representables. -/
-noncomputable def ScopedConstructorPred.toFullGrothObj {lang : LanguageDef}
+noncomputable def ScopedConstructorPred.toFullGrothObj {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang) : FullPresheafGrothendieckObj lang :=
   { base := Opposite.op
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj lang A.sort)
@@ -639,7 +639,7 @@ noncomputable def ScopedConstructorPred.toFullGrothObj {lang : LanguageDef}
 
 /-- First scoped object-level comparison lemma:
 the constructor endpoint roundtrip remains exact on the scoped source. -/
-theorem scoped_full_constructor_obj_comparison {lang : LanguageDef}
+theorem scoped_full_constructor_obj_comparison {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang) :
     grothObj_to_constructorNativeType
       (constructorNativeType_toGrothObj A.toConstructorNativeType) =
@@ -648,14 +648,14 @@ theorem scoped_full_constructor_obj_comparison {lang : LanguageDef}
 
 /-- Scoped full-endpoint base comparison:
 the full Grothendieck object sits over the expected representable base. -/
-theorem scoped_fullGroth_base_eq_representable {lang : LanguageDef}
+theorem scoped_fullGroth_base_eq_representable {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang) :
     Opposite.unop (A.toFullGrothObj.base) =
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj lang A.sort := by
   rfl
 
 /-- Scoped constructor-side morphisms with a full-fiber compatibility witness. -/
-structure ScopedConstructorPredHom (lang : LanguageDef)
+structure ScopedConstructorPredHom (lang : LanguageDef.Source)
     (A B : ScopedConstructorPred lang) where
   base : (ConstructorObj.mk A.sort) ⟶ (ConstructorObj.mk B.sort)
   fiberLe :
@@ -666,7 +666,7 @@ structure ScopedConstructorPredHom (lang : LanguageDef)
 namespace ScopedConstructorPredHom
 
 /-- Identity scoped morphism. -/
-  def id {lang : LanguageDef} (A : ScopedConstructorPred lang) :
+  def id {lang : LanguageDef.Source} (A : ScopedConstructorPred lang) :
     ScopedConstructorPredHom lang A A where
   base := CategoryTheory.CategoryStruct.id (X := ConstructorObj.mk A.sort)
   fiberLe := by
@@ -674,7 +674,7 @@ namespace ScopedConstructorPredHom
     exact hx
 
 /-- Composition of scoped morphisms. -/
-def comp {lang : LanguageDef}
+def comp {lang : LanguageDef.Source}
     {A B C : ScopedConstructorPred lang}
     (f : ScopedConstructorPredHom lang A B)
     (g : ScopedConstructorPredHom lang B C) :
@@ -696,20 +696,20 @@ def comp {lang : LanguageDef}
     exact (SortPath.comp_assoc x f.base g.base).symm ▸ hx'
 
 /-- Interpret a scoped constructor morphism in the full presheaf endpoint. -/
-def toFullGrothHom {lang : LanguageDef}
+def toFullGrothHom {lang : LanguageDef.Source}
     {A B : ScopedConstructorPred lang}
     (h : ScopedConstructorPredHom lang A B) :
     FullPresheafGrothendieckHom lang A.toFullGrothObj B.toFullGrothObj where
   base := CategoryTheory.yoneda.map h.base
   fiberLe := h.fiberLe
 
-theorem toFullGrothHom_base {lang : LanguageDef}
+theorem toFullGrothHom_base {lang : LanguageDef.Source}
     {A B : ScopedConstructorPred lang}
     (h : ScopedConstructorPredHom lang A B) :
     h.toFullGrothHom.base = CategoryTheory.yoneda.map h.base := by
   rfl
 
-  theorem toFullGrothHom_comp {lang : LanguageDef}
+  theorem toFullGrothHom_comp {lang : LanguageDef.Source}
       {A B C : ScopedConstructorPred lang}
       (f : ScopedConstructorPredHom lang A B)
       (g : ScopedConstructorPredHom lang B C) :
@@ -723,7 +723,7 @@ end ScopedConstructorPredHom
 
 /-- Canonical scoped comparison package between constructor-side and full
 presheaf-side endpoints (object and morphism layers). -/
-theorem scoped_full_constructor_comparison_package {lang : LanguageDef}
+theorem scoped_full_constructor_comparison_package {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang)
     {B C : ScopedConstructorPred lang}
     (f : ScopedConstructorPredHom lang A B)
@@ -743,7 +743,7 @@ theorem scoped_full_constructor_comparison_package {lang : LanguageDef}
 
 /-- Canonical object-level restriction/equivalence contract between the scoped
 full presheaf route and the constructor endpoint. -/
-structure FullRouteRestrictionEquivalence (lang : LanguageDef)
+structure FullRouteRestrictionEquivalence (lang : LanguageDef.Source)
     (A : ScopedConstructorPred lang) : Prop where
   constructor_roundtrip :
     grothObj_to_constructorNativeType
@@ -756,7 +756,7 @@ structure FullRouteRestrictionEquivalence (lang : LanguageDef)
 /-- Canonical full-route restriction/equivalence package:
 object-level restriction/equivalence plus morphism-level composition
 compatibility, built directly from the scoped comparison package. -/
-theorem full_route_restriction_equivalence_package {lang : LanguageDef}
+theorem full_route_restriction_equivalence_package {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang)
     {B C : ScopedConstructorPred lang}
     (f : ScopedConstructorPredHom lang A B)
@@ -771,7 +771,7 @@ theorem full_route_restriction_equivalence_package {lang : LanguageDef}
 
 /-- Single bundled full-presheaf comparison theorem subsuming the scoped
 object-level and morphism-level comparison components. -/
-theorem full_presheaf_comparison_bundle {lang : LanguageDef}
+theorem full_presheaf_comparison_bundle {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang)
     {B C : ScopedConstructorPred lang}
     (f : ScopedConstructorPredHom lang A B)
@@ -790,14 +790,14 @@ theorem full_presheaf_comparison_bundle {lang : LanguageDef}
     ScopedConstructorPredHom.toFullGrothHom_base g, hComp⟩
 
 /-- Reachability in the scoped full-presheaf fragment via scoped morphisms. -/
-def ScopedReachable {lang : LanguageDef}
+def ScopedReachable {lang : LanguageDef.Source}
     (A B : ScopedConstructorPred lang) : Prop :=
   Nonempty (ScopedConstructorPredHom lang A B)
 
 /-- Reachable-domain full-presheaf comparison family:
 if `B` and `C` are reachable from `A`, we can materialize witnesses and recover
 the bundled full-route restriction/equivalence contract. -/
-theorem full_presheaf_comparison_bundle_reachable {lang : LanguageDef}
+theorem full_presheaf_comparison_bundle_reachable {lang : LanguageDef.Source}
     {A B C : ScopedConstructorPred lang}
     (hAB : ScopedReachable A B)
     (hBC : ScopedReachable B C) :
@@ -819,7 +819,7 @@ theorem full_presheaf_comparison_bundle_reachable {lang : LanguageDef}
 restriction/equivalence theorem:
 any fragment predicate closed under scoped reachability inherits the comparison
 contract over reachable states. -/
-theorem full_presheaf_comparison_bundle_reachable_fragment {lang : LanguageDef}
+theorem full_presheaf_comparison_bundle_reachable_fragment {lang : LanguageDef.Source}
     (Frag : ScopedConstructorPred lang → Prop)
     (hClosed : ∀ {X Y : ScopedConstructorPred lang},
       Frag X → ScopedReachable X Y → Frag Y)
@@ -856,13 +856,13 @@ It does not by itself construct the action on theories or the coherent
 internal-language 2-functor required by NTT Theorem 23.
 -/
 
-instance fullPresheafGrothendieckCategoryStruct (lang : LanguageDef) :
+instance fullPresheafGrothendieckCategoryStruct (lang : LanguageDef.Source) :
     CategoryTheory.CategoryStruct (FullPresheafGrothendieckObj lang) where
   Hom := fun X Y => FullPresheafGrothendieckHom lang X Y
   id := fun X => FullPresheafGrothendieckHom.id X
   comp := fun f g => FullPresheafGrothendieckHom.comp f g
 
-instance fullPresheafGrothendieckCategory (lang : LanguageDef) :
+instance fullPresheafGrothendieckCategory (lang : LanguageDef.Source) :
     CategoryTheory.Category (FullPresheafGrothendieckObj lang) where
   id_comp := by
     intro X Y f
@@ -885,7 +885,7 @@ the paper-parity gap for the comparison theorem milestone.
 given a `FullPresheafGrothendieckObj` whose base is a representable, project it
 back to the scoped constructor predicate layer. -/
 noncomputable def fullGrothObj_to_scopedConstructorPred_at_representable
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     (X : FullPresheafGrothendieckObj lang)
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Pattern)
@@ -904,7 +904,7 @@ noncomputable def fullGrothObj_to_scopedConstructorPred_at_representable
 Together with the existing `scoped_fullGroth_base_eq_representable` and
 `scoped_full_constructor_obj_comparison`, this gives a genuine
 equivalence between the two endpoint representations on representable bases. -/
-theorem scoped_full_scoped_obj_roundtrip {lang : LanguageDef}
+theorem scoped_full_scoped_obj_roundtrip {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang) :
     fullGrothObj_to_scopedConstructorPred_at_representable
       A.toFullGrothObj A.sort A.seed A.pred A.naturality
@@ -916,7 +916,7 @@ theorem scoped_full_scoped_obj_roundtrip {lang : LanguageDef}
 /-- Full equivalence package at representable objects:
 bundles the Category instance, object roundtrip, morphism composition compatibility,
 and base-is-representable into one theorem-level contract. -/
-theorem full_constructor_equivalence_package {lang : LanguageDef}
+theorem full_constructor_equivalence_package {lang : LanguageDef.Source}
     (A : ScopedConstructorPred lang)
     {B C : ScopedConstructorPred lang}
     (f : ScopedConstructorPredHom lang A B)
@@ -1446,7 +1446,7 @@ This packages the native-theory translation contract and the constructor
 transport contract into one theorem-level bundle for downstream consumers. -/
 theorem piOmegaProp_with_constructor_transport_bundle
     (S : L₁.Obj) (types : Set (L₁.fibration.Sub S)) (φ ψ : L₁.fibration.Sub S)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     {A B C : ConstructorNativeType lang}
     (f : ConstructorNativeTypeHom lang A B)
     (g : ConstructorNativeTypeHom lang B C) :
@@ -1510,7 +1510,7 @@ including nontrivial constructor-category cross-sort transport composition. -/
 theorem comp_piOmegaProp_with_constructor_transport_bundle
     {L₃ : LambdaTheory} (G : TheoryMorphism L₂ L₃)
     (S : L₁.Obj) (types : Set (L₁.fibration.Sub S)) (φ ψ : L₁.fibration.Sub S)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     {A B C : ConstructorNativeType lang}
     (f : ConstructorNativeTypeHom lang A B)
     (g : ConstructorNativeTypeHom lang B C) :

@@ -20,11 +20,29 @@ shows why value support cannot recover a richer execution observation.
 [ScopedIdentityStatus](ScopedIdentityStatus.lean) records the actual J/iota
 bridge and the limits of the available identity interpretations.
 
-Theorems `Specification.identity_direction_selected` and
-`Specification.unselected_families` describe this index's selection records.
-They are not a count of all settled or unsettled language-design questions.
+Start with `Specification.relayDirection` for the integration decision and
+`Specification.policyReview` for the six families. Each has a sourced policy,
+an example, a limit and remaining questions. `policy_links_and_open_questions`
+checks that the evidence keys resolve inside their own family. The terms of
+those claims give their mathematical scope. `DevelopmentPlan.relay_pending`
+checks the three outstanding joint obligations against the plan.
+
+`Specification.unselected_families` lists the five families without a separate
+assembly selection. Scoped identity has one. A missing selection can coexist
+with a settled policy, such as counting occurrences in the open answer bag.
+Run `PRIME_POLICIES_ONLY=1 lake env lean scripts/prime_study_status.lean`
+to read the decisions and questions. Omit the environment setting for the
+full inventory with fresh source checks.
 The option graph in `PrimeOptions/Manifest.lean` records further distinctions.
 The sharing results are linked as EVAL-028 through EVAL-030.
+OBS-067 through OBS-070 distinguish what a solver, a proof reader and a
+resuming caller can recover. OBS-071 and OBS-072 identify the set of
+partial results and recover the number of copies from each history.
+OBS-073 through OBS-075 give the corresponding result after a change,
+show why depth is needed and distinguish read guards from hidden ones.
+EVAL-031 through EVAL-034 cover permutations and ordered match revision.
+EVAL-035 through EVAL-037 cover ordered repair and the number of guard
+slots inspected when one reply disappears.
 
 `RegularIntegrationBuild`, `NativeCandidateTheoryCrown` and the motivation
 curriculum are import/qualification boundaries. Their presence in one gate

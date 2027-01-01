@@ -107,16 +107,16 @@ def procSort : TypeExpr := .base "Proc"
 
 def prepare (name : String) := ModuleProgram.compileAt [] (atEntry name) procSort []
 
-private def inventory (name : String) : Option (List LogicRelationDecl × LanguageDef) :=
+private def inventory (name : String) : Option (List LogicRelationDecl × LanguageDef.Source) :=
   (ModuleProgram.read [] (atEntry name)).toOption.map fun entry => (entry.signatures, entry.language)
 
-private def plainLanguage : LanguageDef :=
+private def plainLanguage : LanguageDef.Source :=
   module_language_view% (elaborate [] (atEntry "Plain")).toOption
 
-private def equationLanguage : LanguageDef :=
+private def equationLanguage : LanguageDef.Source :=
   module_language_view% (elaborate [] (atEntry "Equation")).toOption
 
-private theorem emitted {name : String} {language : LanguageDef}
+private theorem emitted {name : String} {language : LanguageDef.Source}
     (read : inventory name = some ([], language))
     (checked : checks [] language.eraseBinderMetadata procSort [] = true) :
     ∃ out, prepare name = .ok out := by
@@ -133,13 +133,13 @@ theorem plain_and_equation_admitted :
   ⟨emitted (language := plainLanguage) (by decide +kernel) (by decide_cbv),
     emitted (language := equationLanguage) (by decide +kernel) (by decide_cbv)⟩
 
-def rewriteLanguage : LanguageDef :=
+def rewriteLanguage : LanguageDef.Source :=
   module_language_view% (elaborate [] (atEntry "Rewrite")).toOption
 
-def conditionalLanguage : LanguageDef :=
+def conditionalLanguage : LanguageDef.Source :=
   module_language_view% (elaborate [] (atEntry "Conditional")).toOption
 
-private theorem refused {name : String} {language : LanguageDef}
+private theorem refused {name : String} {language : LanguageDef.Source}
     (read : (ModuleProgram.read [] (atEntry name)).toOption.map (·.language) = some language)
     (check : checkCompilable language.eraseBinderMetadata = false) :
     prepare name = .error .presentation := by
@@ -234,7 +234,7 @@ theorem conditional_has_no_sorted_instance (base : BasePremiseEvaluator)
       have isRow := List.mem_singleton.mp (inventory ▸ member)
       exact guarded (isRow ▸ premiseFree)
 
-def guardedOrientation : LanguageDef :=
+def guardedOrientation : LanguageDef.Source :=
   let language := conditionalLanguage.eraseBinderMetadata
   let row := language.equations[0]'(by decide_cbv)
   { language with equations := [], rewrites := [orientedRule row .forward] }

@@ -46,7 +46,7 @@ theorem letCase_all_structural_types (constructor : letCaseInstallation.Construc
       some (structuralNative letCaseInstallation letCaseSemantic constructor) :=
   structuralType_read letCaseInstallation letCaseSemantic constructor
 
-noncomputable def actual_structural_inhabitant {language : LanguageDef}
+noncomputable def actual_structural_inhabitant {language : LanguageDef.Source}
     (installed : NativeSignature.Installation language) (admitted : Admitted language)
     (constructor : installed.Constructor)
     (point : ((constructorModel installed admitted).termParameters constructor).1.Elements) :
@@ -55,7 +55,7 @@ noncomputable def actual_structural_inhabitant {language : LanguageDef}
     ⟨((constructorModel installed admitted).termValue constructor).val point, rfl⟩
 
 set_option backward.isDefEq.respectTransparency false in
-theorem source_variable_refused {language : LanguageDef}
+theorem source_variable_refused {language : LanguageDef.Source}
     (installed : NativeSignature.Installation language) (admitted : Admitted language)
     (constructor : installed.Constructor)
     (arguments : (carrierScope installed.headers[constructor].parameters).1.obj

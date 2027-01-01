@@ -104,7 +104,7 @@ def unitLaw : Equation where
 
 /-- **ρ's runtime model as a language**: ρ's constructors without the declared algebra, its rules, and the model's
 laws as equations. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { rhoCalc with
     name := "RhoModel"
     terms := rhoCalc.terms.map withoutAlgebra

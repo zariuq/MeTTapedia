@@ -58,7 +58,7 @@ def scopedDropRewrite : RewriteRule :=
   { rhoDropRewrite with «bindings» := some scopedDropBindingSpec }
 
 /-- One authored rule list for scoped COMM, ParCong and Drop. -/
-def rhoCalcScopedWithDrop : LanguageDef :=
+def rhoCalcScopedWithDrop : LanguageDef.Source :=
   { rhoCalcWithScopedSchemas with «rewrites» :=
       [scopedCommRewrite, scopedParCongRewrite, scopedDropRewrite] }
 

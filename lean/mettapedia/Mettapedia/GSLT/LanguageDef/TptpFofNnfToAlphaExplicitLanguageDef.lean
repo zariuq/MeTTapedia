@@ -187,7 +187,7 @@ def transformTerms : List GrammarRule := [
      ("next", "TptpFofAlpha:BinderId")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofNnfToAlphaExplicit"
   types := TptpFofAlphaExplicitNnfLanguageDef.language.types ++
     [("TptpFofAlpha:LabelingResult" : TypeDecl)]
@@ -362,13 +362,13 @@ local macro "certify_label_row" : tactic =>
       sourceAnd, sourceOr, sourceAll, sourceEx, targetVerum, targetFalsum,
       targetPositive, targetNegative, targetEqual, targetNotEqual,
       targetAnd, targetOr, targetAll, targetEx, a, v,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames, Pattern.isWellScoped,
       Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-      LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead])
 
 private theorem verumRule_checked :
@@ -467,7 +467,7 @@ local macro "validate_label_row" : tactic =>
     | exact exRule_checked)
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     simp only [language_rewrites, rewrites, List.mem_cons, List.not_mem_nil,

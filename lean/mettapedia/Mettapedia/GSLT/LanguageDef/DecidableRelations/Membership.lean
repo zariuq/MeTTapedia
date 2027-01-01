@@ -81,13 +81,13 @@ theorem matchRule_of_mem_membershipRules {signature : List (String × Nat)} {kin
   matchRule_eq_matchPattern (leftByCapture_of_mem_membershipRules member) term
 
 /-- **The language's other rules do not apply to the four judgments.** -/
-def MembershipPrivate (language : LanguageDef) (signature : List (String × Nat)) (kind : CollType) : Prop :=
+def MembershipPrivate (language : LanguageDef.Source) (signature : List (String × Nat)) (kind : CollType) : Prop :=
   ∀ rule ∈ language.rewrites, rule ∉ membershipRules signature kind →
     ∀ judgment ∈ [equalJudgment, unequalJudgment, memberJudgment, nonMemberJudgment], ∀ arguments,
       matchRule rule (.apply judgment arguments) = []
 
 /-- Privacy of the four judgments gives privacy of equality and disequality. -/
-theorem MembershipPrivate.toPrivate {language : LanguageDef} {signature : List (String × Nat)} {kind : CollType}
+theorem MembershipPrivate.toPrivate {language : LanguageDef.Source} {signature : List (String × Nat)} {kind : CollType}
     (privacy : MembershipPrivate language signature kind) : Private language signature := by
   intro rule member notGenerated arguments
   by_cases inRules : rule ∈ membershipRules signature kind
@@ -164,7 +164,7 @@ theorem matchPattern_member_nonempty {kind : CollType} (notVector : kind ≠ .ve
 
 section Judgments
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {signature : List (String × Nat)} {kind : CollType}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {signature : List (String × Nat)} {kind : CollType}
 
 /-- The equality and disequality rules do not apply to other judgments. -/
 theorem matchPattern_disequality_other {rule : RewriteRule} (member : rule ∈ disequalityRules signature)

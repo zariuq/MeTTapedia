@@ -6,7 +6,7 @@ public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
 # A counted match region of the ordinary live space evaluator
 
 A ready call selects its body through the current space's generated
-`LanguageDef`. A single selected `size-atom (collapse (match …))` body can
+`LanguageDef.Source`. A single selected `size-atom (collapse (match …))` body can
 enter the region when the space operand is already a value or captured value,
 the space is readable, and the success template is a literal symbol.
 

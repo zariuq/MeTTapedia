@@ -64,7 +64,7 @@ open Mettapedia.OSLF.Binding.ContextualFamily (Assignment Judgment)
 open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm includeArgs)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Frames (Frame)
 open Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms (Bodies toFamily toFamilyArgs)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr Pattern RewriteRule RuleBindingSpec)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr Pattern RewriteRule RuleBindingSpec)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax (signatureOf erase)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration (metaArities)
 open Mettapedia.GSLT.Compilation.ScopedStepInference (Authored Claims claim ruleFrame)
@@ -74,7 +74,7 @@ open Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule (outputTerm)
 
 section Conclusions
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- **The closed claim** that the object term `source` steps to the object term `target`. -/
 abbrev objectClaim (source target : Term (signatureOf language) [] ty) :
@@ -130,7 +130,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReificati
   (CanonicalObject reifyTarget?_canonical_iff)
 open Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule (alignBodies)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- A rule that reads at a result type has its two sides read by the typed elaborations. -/
 theorem read_sides {source : Authored language n ty} (read : Authored.read language n ty = some source) :
@@ -721,7 +721,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax (ParameterScope ParameterScopes e
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (SchemaSignature readback
   readbackArguments readbackConstructorArguments)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem wrap_restFree {parameter : Syntax.TermParam} {binders : List TypeExpr} {sort : TypeExpr}
     (scope : ParameterScope parameter binders sort) (body : Pattern) :
@@ -862,7 +862,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (matchRuleAt reduct?)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax (erase_wellScoped)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification (CanonicalObject)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- **The pattern-level root step of a rule**: a reference match of its left side whose reference reduct is,
 with binder labels erased, the target. -/
@@ -956,7 +956,7 @@ theorem concludes_iff_of_keepsCanonical {source : Authored language n ty}
   exact concluded
 
 /-- **The pattern-level step of the rules that read at a result type**: a root step of one of them. -/
-def ReadStep (language : LanguageDef) (ty : TypeExpr) (source target : Pattern) : Prop :=
+def ReadStep (language : LanguageDef.Source) (ty : TypeExpr) (source target : Pattern) : Prop :=
   ∃ n : Fin language.rewrites.length, (Authored.read language n ty).isSome = true ∧
     RuleStep (language.rewrites.get n) source target
 
@@ -1077,7 +1077,7 @@ theorem referenceStep_iff_of_premiseFree {relEnv : Engine.RelationEnv}
 
 /-- **On a rule both relations read alike, the root step is the engine's**: its reference match is the plain
 match and its reduct the scope-correct applier's. -/
-theorem ruleStep_iff_engine (language : LanguageDef) {rule : RewriteRule}
+theorem ruleStep_iff_engine (language : LanguageDef.Source) {rule : RewriteRule}
     (aligned : ReferenceStep.ruleAligned rule = true) (source target : Pattern) :
     RuleStep rule source target ↔
       ∃ bindings ∈ ReflectiveCanonical.matchPatternForRule language rule source,
@@ -1174,8 +1174,8 @@ def betaRule : RewriteRule where
   right := .fvar "M"
   bindings := some betaSpec
 
-def betaLanguage : LanguageDef :=
-  LanguageDef.ofCore "BetaZ" [TypeDecl.plain "T"] [zeroRule, lamRule, apRule] [] [betaRule]
+def betaLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "BetaZ" [TypeDecl.plain "T"] [zeroRule, lamRule, apRule] [] [betaRule]
 
 theorem beta_reads : (Authored.read betaLanguage ⟨0, by decide⟩ T).isSome = true := by decide +kernel
 
@@ -1371,8 +1371,8 @@ def leakRule : RewriteRule where
   right := .fvar "N"
   bindings := some leakSpec
 
-def leakLanguage : LanguageDef :=
-  LanguageDef.ofCore "Leak" [TypeDecl.plain "T"] [zeroRule, lamRule, apRule] [] [leakRule]
+def leakLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Leak" [TypeDecl.plain "T"] [zeroRule, lamRule, apRule] [] [leakRule]
 
 theorem leak_reads : (Authored.read leakLanguage ⟨0, by decide⟩ T).isSome = true := by decide +kernel
 

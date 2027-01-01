@@ -44,7 +44,7 @@ def documents (lib : JudgmentTelescopes.Library) (src : Source Atom)
 
 /-- A query of the ordinary language can name a sort or a product of
 ordinary sorts. The check is on the resolved receiver telescope. -/
-def ordinarySort (l : LanguageDef) : {n : Nat} → Term n → Option TypeExpr
+def ordinarySort (l : LanguageDef.Source) : {n : Nat} → Term n → Option TypeExpr
   | _,.const (.str .anonymous name) => do
     guard (l.types.contains name)
     return .base name
@@ -58,11 +58,11 @@ def ordinarySort (l : LanguageDef) : {n : Nat} → Term n → Option TypeExpr
   | _,.pi a b => return .arrow (← ordinarySort l a) (← ordinarySort l b)
   | _,_ => none
 
-def arguments (l : LanguageDef) : {n : Nat} → Context n → Option (List TypeExpr)
+def arguments (l : LanguageDef.Source) : {n : Nat} → Context n → Option (List TypeExpr)
   | _,.nil => some []
   | _,.snoc Γ a => return (← arguments l Γ) ++ [← ordinarySort l a]
 
-def relation (l : LanguageDef) (L : Language) (name : String) : Decode LogicRelationDecl := do
+def relation (l : LanguageDef.Source) (L : Language) (name : String) : Decode LogicRelationDecl := do
   if name = "eq" then throw "eq is an intrinsic relation"
   let some j := L.judgments.find? (·.header.name == name) | throw s!"unknown guard {name}"
   let some fields := arguments l j.telescope
@@ -74,7 +74,7 @@ def asked : Premise → List String
   | .forAll _ _ p => asked p
   | _ => []
 
-def interface (l : LanguageDef) (L : Language) : Decode (List LogicRelationDecl) :=
+def interface (l : LanguageDef.Source) (L : Language) : Decode (List LogicRelationDecl) :=
   let names := l.rewrites.flatMap (fun r => r.premises.flatMap asked) ++
     l.equations.flatMap (fun e => e.premises.flatMap asked)
   names.eraseDups.mapM (relation l L)

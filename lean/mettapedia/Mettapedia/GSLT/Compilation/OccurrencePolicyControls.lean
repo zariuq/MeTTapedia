@@ -53,7 +53,7 @@ open scoped LanguageDef.ModuleSource.Commands
 
 def node (tag : String) : Pattern := .apply tag []
 
-private def ruleName (l : LanguageDef) : Witness → Option String
+private def ruleName (l : LanguageDef.Source) : Witness → Option String
   | .rule index .. => (l.rewrites[index]?).map (·.name)
   | _ => none
 
@@ -61,13 +61,13 @@ section Premises
 
 open PrivateCalls.Source.RootCalls (Answer ReplyHistory scanSelecting)
 
-private def premiseNames (l : LanguageDef) : Witness → List String
+private def premiseNames (l : LanguageDef.Source) : Witness → List String
   | .rule _ _ proofs => proofs.filterMap fun
     | .premiseStep proof .. => ruleName l proof
     | _ => none
   | _ => []
 
-private def premiseSelections (permit : LanguageDef → ReplyHistory → Answer → Bool)
+private def premiseSelections (permit : LanguageDef.Source → ReplyHistory → Answer → Bool)
     (firstOnly : Bool := false) :
     Option (List (List String × Pattern) × List String) := do
   let l ← BranchingPremises.language.toOption
@@ -83,11 +83,11 @@ private def premiseSelections (permit : LanguageDef → ReplyHistory → Answer 
 private def ok := Pattern.apply "Result" [node "Ok"]
 private def sharedReplies := ["First", "Second", "Third"]
 
-private def byPort (preferred : List String) (l : LanguageDef) (history : ReplyHistory)
+private def byPort (preferred : List String) (l : LanguageDef.Source) (history : ReplyHistory)
     (answer : Answer) : Bool :=
   ruleName l answer.1 == preferred[history.length]?
 
-private def differentRule (l : LanguageDef) (history : ReplyHistory) (answer : Answer) : Bool :=
+private def differentRule (l : LanguageDef.Source) (history : ReplyHistory) (answer : Answer) : Bool :=
   !history.any (fun (_, prior) => ruleName l prior.1 == ruleName l answer.1)
 
 #guard premiseSelections (fun _ _ _ => true) == some
@@ -109,7 +109,7 @@ section Search
 
 open Core.BranchingTemporal (BranchingSystem Scheduler)
 
-private def rootMenu (l : LanguageDef) (ready : Admitted l) (simple : LinearCongruence.enabled l) :
+private def rootMenu (l : LanguageDef.Source) (ready : Admitted l) (simple : LinearCongruence.enabled l) :
     {menu : Menu (Subject l) // ∀ s e, e ∈ menu s} := by
   have agree (s t : Pattern) (w : Witness) :=
     LinearCongruence.witness_iff Engine.RelationEnv.empty (s := s) (t := t) (w := w)
@@ -121,7 +121,7 @@ private def rootMenu (l : LanguageDef) (ready : Admitted l) (simple : LinearCong
     ⟨(w,t), ((run_iff l .empty ready s t w).trans (agree ..)).mpr valid⟩
   exact List.mem_map.mpr ⟨entry, List.mem_attach .., rfl⟩
 
-private def fair : LanguageDef := module_language_view% FairAlternatives.language.toOption
+private def fair : LanguageDef.Source := module_language_view% FairAlternatives.language.toOption
 
 private theorem fairChecked :
     FairAlternatives.language.toOption = some fair ∧
@@ -129,7 +129,7 @@ private theorem fairChecked :
   decide +kernel
 
 private def observeSearch {A : Type} (loopOnce : Bool)
-    (observe : {l : LanguageDef} → (start : Subject l) →
+    (observe : {l : LanguageDef.Source} → (start : Subject l) →
       BranchingSystem (Prefix start) (List String) → A) : Option A := do
   let start : Subject fair := ⟨node "Start"⟩
   let permit : Permission start := fun past _ => !loopOnce || past.length < 2
@@ -159,7 +159,7 @@ private def scheduledSearch (fifo : Bool) (ticks : Nat) : Option (List (List Str
 #guard scheduledSearch true 5 == some [["Second"], ["Third"]]
 #guard scheduledSearch false 40 == some []
 
-private def proofReports (l : LanguageDef) {start : Subject l} (q : Prefix start) :
+private def proofReports (l : LanguageDef.Source) {start : Subject l} (q : Prefix start) :
     List (List (String × Nat)) :=
   if q.1.term == node "Ok" then
     [q.2.observations (V := Subject l) fun edge =>
@@ -167,7 +167,7 @@ private def proofReports (l : LanguageDef) {start : Subject l} (q : Prefix start
       (ruleName l w).toList.map fun tag => (tag, w.depth)]
   else []
 
-private def stagedSearch (l : LanguageDef) (approval : Nat) (start : Subject l) :
+private def stagedSearch (l : LanguageDef.Source) (approval : Nat) (start : Subject l) :
     Discovery start (List (String × Nat)) where
   menu := Correctness.ScopedOccurrences.menu []
   permit := fun stage {_ _} _ _ => decide (approval ≤ stage)
@@ -179,7 +179,7 @@ private def stagedSearch (l : LanguageDef) (approval : Nat) (start : Subject l) 
     exact decide_eq_true (allowed.trans le)
   publish_mono _ _ := fun _ h => h
 
-private theorem stagedSearch_realizes (l : LanguageDef) (approval : Nat) (start : Subject l)
+private theorem stagedSearch_realizes (l : LanguageDef.Source) (approval : Nat) (start : Subject l)
     (q : Prefix start) (out : List (String × Nat)) :
     out ∈ proofReports l q ↔ ∃ n, ∀ k ≥ n, (q, out) ∈ (stagedSearch l approval start).reportsAt k := by
   let policy : Policy start (List (String × Nat)) :=
@@ -198,7 +198,7 @@ private theorem stagedSearch_realizes (l : LanguageDef) (approval : Nat) (start 
   · intro _ _
     exact ⟨fun h => ⟨0, h⟩, fun ⟨_, h⟩ => h⟩
 
-def recursiveLanguage : LanguageDef := module_language_view% Recursion.language.toOption
+def recursiveLanguage : LanguageDef.Source := module_language_view% Recursion.language.toOption
 def recursiveSource : Pattern := .apply "Wrap" [node "Ok"]
 
 private theorem recursiveLanguage_checked : Recursion.language.toOption = some recursiveLanguage := by

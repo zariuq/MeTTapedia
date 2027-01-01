@@ -112,14 +112,14 @@ end CurrentValidatedGrowth
 /-- A composite is admitted only when it retains both its authored merge
 witness and validation of the resulting flat language definition. -/
 structure ValidatedComposite
-    (language : LanguageDef) (first second : ProofCalculus) where
+    (language : LanguageDef.Source) (first second : ProofCalculus) where
   merged : ProofCalculus
   authored : proofCalculusMonoid.op first second = some merged
   admitted : (CalculusLanguageDef.extend language merged).isValid = true
 
 /-- An invalid authored merge cannot be repackaged as a validated composite. -/
 theorem invalidAuthoredMerge_has_no_validatedComposite
-    {language : LanguageDef} {first second merged : ProofCalculus}
+    {language : LanguageDef.Source} {first second merged : ProofCalculus}
     (authored : proofCalculusMonoid.op first second = some merged)
     (invalid : (CalculusLanguageDef.extend language merged).isValid = false) :
     ¬ Nonempty (ValidatedComposite language first second) := by
@@ -134,7 +134,7 @@ theorem invalidAuthoredMerge_has_no_validatedComposite
 /-- If two individually admitted calculi have an invalid authored merge, the
 declared compatibility boundary was crossed. -/
 theorem invalidAuthoredMerge_not_compatible
-    {language : LanguageDef} {first second merged : ProofCalculus}
+    {language : LanguageDef.Source} {first second merged : ProofCalculus}
     (firstValid : (CalculusLanguageDef.extend language first).isValid = true)
     (secondValid : (CalculusLanguageDef.extend language second).isValid = true)
     (authored : proofCalculusMonoid.op first second = some merged)
@@ -154,7 +154,7 @@ data while their overlap invalidates the result.  The proposal remains data,
 but there is no validated composite and therefore no silent executable
 authority. -/
 theorem boundary_crossing_requires_revalidation :
-    ∃ (language : LanguageDef) (first second merged : ProofCalculus),
+    ∃ (language : LanguageDef.Source) (first second merged : ProofCalculus),
       (CalculusLanguageDef.extend language first).isValid = true ∧
         (CalculusLanguageDef.extend language second).isValid = true ∧
         proofCalculusMonoid.op first second = some merged ∧

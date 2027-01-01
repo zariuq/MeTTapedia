@@ -64,7 +64,7 @@ def sealRule : RewriteRule where
   premises := []
   bindings := some {dependencies := [("X", [])], occurrences := []}
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {BindingPipeline.Controls.originalLambda with
     name := "ScopedOperationalControls"
     terms := BindingPipeline.Controls.originalLambda.terms ++

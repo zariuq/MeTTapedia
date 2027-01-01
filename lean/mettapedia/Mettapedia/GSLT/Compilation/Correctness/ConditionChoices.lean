@@ -38,7 +38,7 @@ def stop (p : Pattern) := Pattern.apply "Stop" [p]
 def needs := Premise.relationQuery "allowed" [.fvar "x"]
 def rule : RewriteRule := ⟨"Go", [], [needs, needs], start (.fvar "x"), stop (.fvar "x"), none⟩
 
-def language := LanguageDef.ofCore "Twice" [] [] [] [rule]
+def language := LanguageDef.Source.ofRows "Twice" [] [] [] [rule]
 def name := Pattern.fvar "key"
 def ticket : Use := ⟨"allowed",[name],[name]⟩
 
@@ -139,7 +139,7 @@ theorem absent (s t : Pattern) (w : Witness) :
   cases h with
   | @equationalRule _ _ _ i r initial final ws selected matchHead check write =>
     cases i with
-    | succ i => simp [language,LanguageDef.ofCore] at selected
+    | succ i => simp [language,LanguageDef.Source.ofRows] at selected
     | zero =>
       have identity : r = rule := (Option.some.inj selected).symm
       subst r

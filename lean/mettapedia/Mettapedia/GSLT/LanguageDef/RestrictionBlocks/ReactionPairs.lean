@@ -32,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv DerivedInstanc
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 
-variable {language : LanguageDef} {block : Block} [laws : BlockSignature language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockSignature language block]
 
 /-- Lifting twice from the outside is lifting by the sum. -/
 theorem liftBVars_zero_zero (first second : Nat) (pattern : Pattern) :

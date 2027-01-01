@@ -39,7 +39,7 @@ def family (k : CollType) : GrammarRule where
   syntaxPattern := [.nonTerminal "items"]
   collectionRepresentation := .bare
 
-def signature (k : CollType) := LanguageDef.ofCore "Functions" [.plain "Term"] [family k] [] []
+def signature (k : CollType) := LanguageDef.Source.ofRows "Functions" [.plain "Term"] [family k] [] []
 
 def identity (x : String) : Pattern := .lambda (some x) (.bvar 0)
 
@@ -51,7 +51,7 @@ theorem reads_kind (k : CollType) :
     unwrap (bareLabels (signature k)) written = two k := by
   cases k <;> decide +kernel
 
-def applied (k : CollType) : LanguageDef :=
+def applied (k : CollType) : LanguageDef.Source :=
   {signature k with «rewrites» := [⟨"Choose", [], [], written, one k "z", none⟩]}
 
 def chosen : Witness := .rule 0 [] []
@@ -151,9 +151,9 @@ theorem bag :
       · cases impossible
 
 theorem free_name :
-    ¬ (congruence RelationEnv.empty (LanguageDef.empty "NoLaws")).r
+    ¬ (congruence RelationEnv.empty (LanguageDef.Source.empty "NoLaws")).r
       (identity "x") (.lambda (some "x") (.fvar "x")) := by
-  have sub : congruence RelationEnv.empty (LanguageDef.empty "NoLaws") ≤ Pattern.alphaSetoid := by
+  have sub : congruence RelationEnv.empty (LanguageDef.Source.empty "NoLaws") ≤ Pattern.alphaSetoid := by
     apply (least_congruence _ _).2
     refine ⟨le_rfl,?_⟩
     intro x y edge

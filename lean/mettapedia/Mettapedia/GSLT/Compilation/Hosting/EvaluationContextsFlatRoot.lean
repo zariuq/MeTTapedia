@@ -60,7 +60,7 @@ theorem lowered_lazy {d : Declaration TermView.ofPattern} {root : Pattern → Pa
       simp at strictAt
 
 /-- **A declaration without strict positions steps by root contraction only.** -/
-theorem sourceStep_lazy (env : RelationEnv) (lang : LanguageDef) (spec : Spec)
+theorem sourceStep_lazy (env : RelationEnv) (lang : LanguageDef.Source) (spec : Spec)
     (lazy : ∀ c, spec.declaration.strict c = []) (a b : Pattern) :
     SourceStep env lang spec a b ↔ Root env lang spec a b := by
   constructor
@@ -71,7 +71,7 @@ theorem sourceStep_lazy (env : RelationEnv) (lang : LanguageDef) (spec : Spec)
     cases inStrict
 
 /-- Without value constructors the root contraction is the language's reduction. -/
-theorem root_noValues (env : RelationEnv) (lang : LanguageDef) (spec : Spec)
+theorem root_noValues (env : RelationEnv) (lang : LanguageDef.Source) (spec : Spec)
     (noValues : spec.declaration.values = []) (a b : Pattern) :
     Root env lang spec a b ↔ Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.StepModulo env lang a b := by
   have never : spec.declaration.isValue a = false := by
@@ -82,7 +82,7 @@ theorem root_noValues (env : RelationEnv) (lang : LanguageDef) (spec : Spec)
 
 /-- **Without strict positions and without values the source step is the language's own one-step reduction**, the
 step of the source system of flat root rewriting. -/
-theorem sourceStep_top (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem sourceStep_top (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     (lazy : ∀ c, spec.declaration.strict c = []) (noValues : spec.declaration.values = []) (a b : Pattern) :
     SourceStep env lang spec a b ↔ (sourceSystem env lang).Step a b := by
   rw [sourceStep_lazy env lang spec lazy, root_noValues env lang spec noValues,
@@ -92,7 +92,7 @@ theorem sourceStep_top (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (o
 /-! ## The hosting -/
 
 /-- **The hosting at the policy `top`, from the source system of flat root rewriting.** -/
-def hostingTop [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+def hostingTop [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     (lazy : ∀ c, spec.declaration.strict c = []) (noValues : spec.declaration.values = []) (o₀ : O) :
     WeakCorrespondence (sourceSystem env lang)
       (equalityGSLT (State (@Values Unit) O) (SettledStep spec.declaration lang)) :=
@@ -105,14 +105,14 @@ def hostingTop [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : 
     (fun {_ _ _} related stepped => (hosting_strict env spec ok o₀).forward_one related
       ((sourceStep_top env spec ok lazy noValues _ _).mpr stepped))
 
-theorem hostingTop_strict [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec)
+theorem hostingTop_strict [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec)
     (ok : Admitted lang) (lazy : ∀ c, spec.declaration.strict c = []) (noValues : spec.declaration.values = [])
     (o₀ : O) : Strict (hostingTop env spec ok lazy noValues o₀) := fun _ _ _ => rfl
 
 /-- **At the policy `top` the settled step and the step of the flat-root program simulate each other step for
 step**: from states that host the same term, every step of one is answered by one step of the other, to states that
 host the same term. -/
-theorem top_flatRoot [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} {schemas : List (Tm × Tm)}
+theorem top_flatRoot [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : compile lang = .ok schemas) (spec : Spec) (ok : Admitted lang)
     (lazy : ∀ c, spec.declaration.strict c = []) (noValues : spec.declaration.values = [])
     {o₀ : O} {a : Pattern} {s₁ : SState ℕ} {s₂ : State (@Values Unit) O}
@@ -138,7 +138,7 @@ theorem top_flatRoot [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} {s
 /-! ## Firings at the empty path and root commits -/
 
 /-- At a declaration without strict positions a firing is a firing under `top`. -/
-theorem fired_iff_top [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef)
+theorem fired_iff_top [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source)
     (lazy : ∀ c, d.strict c = []) (s t : State (@Values Unit) O) :
     Fired d lang s t ↔
       Fires (E := extensions d) (.parts top (clauses d lang)) (frame d) s t (fun _ => true) := by
@@ -147,7 +147,7 @@ theorem fired_iff_top [DecidableEq O] (d : Declaration TermView.ofPattern) (lang
 
 /-- **At the policy `top` a firing writes at the empty path**: it replaces the whole atom of a present
 occurrence, which keeps its identity. -/
-theorem fired_top_iff [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef)
+theorem fired_top_iff [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source)
     (lazy : ∀ c, d.strict c = []) (s t : State (@Values Unit) O) :
     Fired d lang s t ↔
       ∃ (L R : Tree) (θ : Sub d) (o : O), inPlace L R ∈ (clauses d lang).clauses ∧ o ∈ s.present ∧
@@ -159,7 +159,7 @@ theorem fired_top_iff [DecidableEq O] (d : Declaration TermView.ofPattern) (lang
 
 /-- **Every firing at the policy `top` has a root commit of the same rules with the same knowledge and the same
 atoms**, for each occurrence identity that is not present. -/
-theorem fired_top_roots [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef)
+theorem fired_top_roots [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source)
     (lazy : ∀ c, d.strict c = []) {s t : State (@Values Unit) O} (fired : Fired d lang s t) {o' : O}
     (unused : o' ∉ s.present) :
     ∃ t', Fires (E := extensions d) (.roots (cores (clauses d lang))) (frame d) s t'
@@ -168,7 +168,7 @@ theorem fired_top_roots [DecidableEq O] (d : Declaration TermView.ofPattern) (la
 
 /-- **Every root commit of the rules has a firing at the policy `top` with the same knowledge and the same
 atoms.** -/
-theorem roots_fired_top [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef)
+theorem roots_fired_top [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source)
     (lazy : ∀ c, d.strict c = []) {s t' : State (@Values Unit) O}
     (fired : Fires (E := extensions d) (.roots (cores (clauses d lang))) (frame d) s t'
       (fun _ => true, fun _ _ _ => true)) :
@@ -178,7 +178,7 @@ theorem roots_fired_top [DecidableEq O] (d : Declaration TermView.ofPattern) (la
 
 /-- **A firing and a root commit never give the same state**: the fired occurrence stays present after the
 firing, and the root commit removes it. -/
-theorem fired_top_ne_roots [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef)
+theorem fired_top_ne_roots [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source)
     (lazy : ∀ c, d.strict c = []) {s t t' : State (@Values Unit) O} (fired : Fired d lang s t)
     (rootFired : Fires (E := extensions d) (.roots (cores (clauses d lang))) (frame d) s t'
       (fun _ => true, fun _ _ _ => true)) : t.present ≠ t'.present :=

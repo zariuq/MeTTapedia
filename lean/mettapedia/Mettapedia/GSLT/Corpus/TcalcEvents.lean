@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- The theory `Events` of `tcalc.module`, read from its module source. -/
-def tcalcEvents : LanguageDef := module_language_view% ((elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption)
+def tcalcEvents : LanguageDef.Source := module_language_view% ((elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption)
 
 theorem tcalcEvents_loaded : (elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption = some tcalcEvents := by
   decide +kernel

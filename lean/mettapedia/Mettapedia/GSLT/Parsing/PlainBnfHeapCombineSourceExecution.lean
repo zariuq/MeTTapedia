@@ -71,7 +71,7 @@ theorem rules_present : rules?.isSome = true := rfl
 
 def combineRules : List RewriteRule := rules?.get rules_present
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredHeapCombine", types := [], terms := [], equations := [],
     rewrites := PlainBnfHeapSourceExecution.language.rewrites ++ combineRules }
 

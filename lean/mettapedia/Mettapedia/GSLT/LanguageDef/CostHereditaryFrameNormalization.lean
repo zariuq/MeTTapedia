@@ -969,7 +969,7 @@ private theorem reifySupportSafeAux
       values root}
     (environment : CostStaticAtomEnvironment source color targetFree inventory)
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree atomFree : WellSorted.FreeTypeContext}
     {sourceSupport atomSupport : ContextSupport.Support}
     (mapsLookup : ∀ (occurrence : CostStaticFVarOccurrence root)

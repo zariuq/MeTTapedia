@@ -18,7 +18,7 @@ not grow a first-order sequent, Robinson resolution, or Henkin-completeness
 rewrite theory.  Those remain consumers, in the same way propositional
 resolution is a consumer of the GSLT kernel.
 
-No Foundation. No LanguageDef.
+No Foundation. No LanguageDef.Source.
 -/
 
 @[expose] public section

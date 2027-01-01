@@ -42,7 +42,7 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTyped
 /-- The flat typed language has no equations, so its real relation environment
 induces a lawful object GSLT without any extra semantic assumption. -/
 theorem reductionLaws : ReductionRespectsEquationsUsing relationEnv
-    generated.1.toLanguageDef :=
+    generated.1.toSource :=
   ReductionRespectsEquationsUsing.of_equation_free relationEnv
     flatTyped_equationFree
 
@@ -52,24 +52,24 @@ def typedCompilerTheory : GSLT :=
   generated.1.toGSLTUsing relationEnv generated.2 reductionLaws
 
 /-- Enlarging the object signature with generated typing constructors changes
-no least contextual reduction.  In the five-field core that relation is
+no least contextual reduction.  In the five-field presentation that relation is
 monotone in—and therefore, under equality, determined by—the authored rewrite
 list. -/
 theorem flat_langReduces_iff_cold (relations : RelationEnv)
     (source target : Pattern) :
-    langReducesUsing relations generated.1.toLanguageDef source target ↔
+    langReducesUsing relations generated.1.toSource source target ↔
       langReducesUsing relations language source target := by
   constructor
   · intro step
     unfold langReducesUsing at step ⊢
-    apply Step.mono_rules (lang₁ := generated.1.toLanguageDef)
+    apply Step.mono_rules (lang₁ := generated.1.toSource)
       (lang₂ := language) (relEnv := relations) ?_ step
     intro rule membership
     simpa only [flatTyped_rewrites] using membership
   · intro step
     unfold langReducesUsing at step ⊢
     apply Step.mono_rules (lang₁ := language)
-      (lang₂ := generated.1.toLanguageDef) (relEnv := relations) ?_ step
+      (lang₂ := generated.1.toSource) (relEnv := relations) ?_ step
     intro rule membership
     simpa only [flatTyped_rewrites] using membership
 
@@ -179,7 +179,7 @@ theorem empty_cold_has_no_step :
   exact List.not_mem_nil member
 
 theorem emptyReductionLaws : ReductionRespectsEquations
-    generated.1.toLanguageDef :=
+    generated.1.toSource :=
   ReductionRespectsEquations.of_equation_free flatTyped_equationFree
 
 def emptyTheory : GSLT :=
@@ -193,7 +193,7 @@ theorem empty_theory_misses_real_step :
       (inLanguage sourceWire) (inLanguage targetWire) := by
   intro step
   have flatStep :
-      langReducesUsing RelationEnv.empty generated.1.toLanguageDef
+      langReducesUsing RelationEnv.empty generated.1.toSource
         sourceWire targetWire :=
     (CalculusLanguageDef.toGSLT_object_step generated.1 generated.2
       emptyReductionLaws sourceWire targetWire).mp (by

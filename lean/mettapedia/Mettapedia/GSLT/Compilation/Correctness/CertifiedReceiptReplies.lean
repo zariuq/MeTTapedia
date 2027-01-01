@@ -29,7 +29,7 @@ open Phase (framework batch provider stage)
 
 /-- Reconstruct the native query frame at the chosen rule occurrence.
 No result is returned for another premise interface. -/
-def trace (i : Phase) (l : LanguageDef) : Option (List Tagged) := do
+def trace (i : Phase) (l : LanguageDef.Source) : Option (List Tagged) := do
   let slot := if i = .start then 0 else 1
   let r ← l.rewrites[slot]?
   let [.relationQuery name args] := r.premises | none

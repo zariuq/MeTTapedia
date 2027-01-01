@@ -39,7 +39,7 @@ def mettaRevGeneratedKernelSignatureFile : String :=
   ";\n" ++
   "; Generated from revDeclsKernelReachabilitySig via the generic LF-signature\n" ++
   "; renderer.  This is the reverse-table side of the one-table bridge: the\n" ++
-  "; self-interpreter table, LanguageDef adapter, and kernel reachability\n" ++
+  "; self-interpreter table, source grammar adapter, and kernel reachability\n" ++
   "; signature share the same source declarations.  This file does not define a\n" ++
   "; checker and does not validate traces.\n" ++
   "; =============================================================================\n\n" ++

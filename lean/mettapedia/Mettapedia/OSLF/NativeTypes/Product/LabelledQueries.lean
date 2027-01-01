@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open GeneratedLogic
 
 /-- All obligations for asking the plain question in place of the named one. -/
-structure LabelPlan (language : LanguageDef) (settings : Settings)
+structure LabelPlan (language : LanguageDef.Source) (settings : Settings)
     (formula : Formula 0) (subject : Pattern) where
   query : Formula 0
   recognized : language = rhoCalc
@@ -32,7 +32,7 @@ structure LabelPlan (language : LanguageDef) (settings : Settings)
   admitted : Rho.domain subject = true
   lowered : Rho.Labels.plain? formula = some query
 
-def labelPlan? (language : LanguageDef) (settings : Settings) (formula : Formula 0)
+def labelPlan? (language : LanguageDef.Source) (settings : Settings) (formula : Formula 0)
     (subject : Pattern) : Option (LabelPlan language settings formula subject) :=
   if recognized : language = rhoCalc then
     if positive : 0 < settings.fuel then
@@ -45,7 +45,7 @@ def labelPlan? (language : LanguageDef) (settings : Settings) (formula : Formula
   else none
 
 /-- The CLI and the matrix runner use the same choice of formula. -/
-def prepareLabelled (language : LanguageDef) (settings : Settings) (formula : Formula 0)
+def prepareLabelled (language : LanguageDef.Source) (settings : Settings) (formula : Formula 0)
     (subject : Pattern) : Formula 0 × Bool :=
   match labelPlan? language settings formula subject with
   | none => (formula, false)
@@ -53,7 +53,7 @@ def prepareLabelled (language : LanguageDef) (settings : Settings) (formula : Fo
 
 namespace LabelPlan
 
-variable {language : LanguageDef} {settings : Settings} {formula : Formula 0} {subject : Pattern}
+variable {language : LanguageDef.Source} {settings : Settings} {formula : Formula 0} {subject : Pattern}
     (plan : LabelPlan language settings formula subject) {budget : ℕ} {e : Evidence}
 
 theorem exact (env : RelationEnv) :

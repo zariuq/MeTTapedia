@@ -51,9 +51,9 @@ def parent (s t : Pattern) : RewriteRule :=
   ⟨"Parent",[],[.congruence s t],t,s,none⟩
 def law (s t : Pattern) : Equation := ⟨"Alias",[],[],t,s,some ⟨[],[]⟩⟩
 
-def earlier := LanguageDef.ofCore "Client" [.plain "T"] [symbol "A",symbol "B"]
+def earlier := LanguageDef.Source.ofRows "Client" [.plain "T"] [symbol "A",symbol "B"]
   [law a b] [use "known" a b,parent a b]
-def later := LanguageDef.ofCore "Server" [.plain "T"] [symbol "C",symbol "D",wrapper]
+def later := LanguageDef.Source.ofRows "Server" [.plain "T"] [symbol "C",symbol "D",wrapper]
   [law c d] [parent c d,use "recorded" c d]
 
 def old := (TypedOccurrenceReader.read earlier [⟨"known",[obj]⟩]).toOption.get (by decide +kernel)

@@ -32,7 +32,7 @@ def form (tag : String) (fields : List String) : String :=
 def clause (label : String) (premises : List String) (conclusion : String) : String :=
   form "infer" ([label] ++ premises ++ ["---",conclusion])
 
-def sortTag (language : LanguageDef) (ty : TypeExpr) : Except String String := do
+def sortTag (language : LanguageDef.Source) (ty : TypeExpr) : Except String String := do
   let .base name := ty | throw "comparison needs a declared base sort"
   let some i := (language.types.map TypeDecl.name).idxOf? name | throw s!"missing comparison sort {name}"
   return s!"PcSort{i}"
@@ -44,7 +44,7 @@ def fieldPattern (g : GrammarRule) (position : Nat) : String :=
   | some (.abstractionNamed ..) => abstraction s!"$f{position}"
   | _ => s!"$f{position}"
 
-def part (language : LanguageDef) (p : TermParam) (field : Field)
+def part (language : LanguageDef.Source) (p : TermParam) (field : Field)
     (constructor position : Nat) (operand : String) : Except String String := do
   let some port := PortScopes.read? p | throw "missing comparison field declaration"
   let sort ← sortTag language port.result
@@ -80,7 +80,7 @@ def shapes (S : Theory) (mode : Nat) (g : GrammarRule) (ordinal : Nat) :
       (form "cmp-frame-fields" [frame,frameKey,siblings]))
   return clause s!"cmp-value-{ordinal}" [] (form "cmp-value-fields" [subject,key,parts]) :: frames
 
-def viewTerm (language : LanguageDef) (captures : List (String × String)) :
+def viewTerm (language : LanguageDef.Source) (captures : List (String × String)) :
     (source : Pattern) → Except String String
   | .fvar name =>
     match captures.lookup name with
@@ -99,7 +99,7 @@ decreasing_by
   simp_wf
   omega
 
-def binderApplication (language : LanguageDef) (self : String) (body : Pattern) : Option Nat := do
+def binderApplication (language : LanguageDef.Source) (self : String) (body : Pattern) : Option Nat := do
   let .apply name arguments := body | none
   let ordinal ← (language.terms.map GrammarRule.label).idxOf? name
   let grammar ← language.terms[ordinal]?

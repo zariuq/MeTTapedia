@@ -27,19 +27,19 @@ open Mettapedia.GSLT.LanguageDef.ModuleFormat
 open ErlangCompilation (node count code values valueList environment extend)
 open private instance_step checkRow from Mettapedia.GSLT.Compilation.ErlangOperandMachine
 
-abbrev machine (o : Order) (input : LanguageDef) := ErlangOperandMachine.install o (install input)
-abbrev Walk (base : BasePremiseEvaluator) (o : Order) (input : LanguageDef) :=
+abbrev machine (o : Order) (input : LanguageDef.Source) := ErlangOperandMachine.install o (install input)
+abbrev Walk (base : BasePremiseEvaluator) (o : Order) (input : LanguageDef.Source) :=
   ComputationQuotient.Split.Trace (fun (_ : Unit) => Step base (machine o input))
 
 private theorem checked : rows.all (fun r => checkRow r && !ErlangOperandMachine.operandPort r.left) = true := by decide +kernel
 
-private theorem fires (o : Order) (input : LanguageDef) {r : RewriteRule} (member : r ∈ rows) (b : Bindings) (base : BasePremiseEvaluator) :
+private theorem fires (o : Order) (input : LanguageDef.Source) {r : RewriteRule} (member : r ∈ rows) (b : Bindings) (base : BasePremiseEvaluator) :
     Step base (machine o input) (applyBindings b r.left) (applyBindings b r.right) := by
   obtain ⟨ok,outside⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp checked _ member)
   exact instance_step (ErlangOperandMachine.inherited o (included input member) (by simpa using outside)) ok b base
 
 /-- The receiving frame records the lexical body and environment while the child executes. -/
-theorem normal (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (m : Receive Pattern) (vs body env k : Pattern) :
+theorem normal (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef.Source) (m : Receive Pattern) (vs body env k : Pattern) :
     Step base (machine o l) (returnTo vs (frame m body env k)) (resume m vs body env k) := by
   let b : Bindings := [("values",vs),("body",body),("environment",env),("rest",k)]
   cases m with
@@ -50,7 +50,7 @@ theorem normal (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (m : 
     have f := fires o l (r := (continuationRows "LetValues" (.bindExact (v "count")))[0]) (by decide +kernel) (("count",n)::b) base
     simpa [rows,continuationRows,returnTo,frame,resume,bindLoop,ErlangCompilation.rule,node,v,b,applyBindings,List.find?] using f
 
-theorem unwind (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (m : Receive Pattern) (fault body env k : Pattern) :
+theorem unwind (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef.Source) (m : Receive Pattern) (fault body env k : Pattern) :
     Step base (machine o l) (raiseTo fault (frame m body env k)) (raiseTo fault k) := by
   let b : Bindings := [("fault",fault),("body",body),("environment",env),("rest",k)]
   cases m with
@@ -71,7 +71,7 @@ local macro "binding_fields" : tactic => `(tactic|
 
 /-- The number of worker transitions is one plus the number of successfully
 paired slots. A mismatched vector never reaches the body through this path. -/
-theorem bind_walk (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (arity : Nat) (args : List Pattern)
+theorem bind_walk (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef.Source) (arity : Nat) (args : List Pattern)
     (scope body expected original k : Pattern) :
     Walk base o l (bindLoop (count arity) (values args) scope body expected original k)
       (List.replicate (min arity args.length + 1) ())
@@ -107,7 +107,7 @@ open ErlangCompilation.BindingExecution (environment_extend valueList_eq_values)
 
 /-- Independent source return and the generated return agree for every sequence,
 including a child which produced zero or several values. -/
-theorem sequence_return (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (p : Program)
+theorem sequence_return (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef.Source) (p : Program)
     (vs : List Value) (body : Nat) (env : Environment) (stack : Continuation) (k : Pattern) :
     step o p (.returned vs (.sequence body env :: stack)) = .ok (some (.evaluate body env stack)) ∧
     Step base (machine o l) (returnTo (valueList vs) (frame .discard (code body) (environment env) k))
@@ -116,7 +116,7 @@ theorem sequence_return (base : BasePremiseEvaluator) (o : Order) (l : LanguageD
 
 /-- At the source an arity mismatch is an internal diagnostic. The wire records the
 actual vector alongside the original expected count, including after a partial bind. -/
-theorem let_return (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (p : Program)
+theorem let_return (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef.Source) (p : Program)
     (n body : Nat) (vs : List Value) (env : Environment) (stack : Continuation) (k : Pattern) :
     step o p (.returned vs (.letValues n body env :: stack)) =
       (if vs.length = n then .ok (some (.evaluate body (Mettapedia.Languages.Erlang.extend env vs) stack))
@@ -134,7 +134,7 @@ theorem let_return (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (
 
 /-- Both frames discard their saved body when a fault propagates. The independent
 machine unwinds to the first handler in one call; the generated rules pop one frame. -/
-theorem fault_unwinds (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef) (m : Receive Nat)
+theorem fault_unwinds (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef.Source) (m : Receive Nat)
     (f : Fault) (body : Nat) (env : Environment) (stack : Continuation) (k : Pattern) :
     Mettapedia.Languages.Erlang.raiseFault f ((match m with
       | .discard => Frame.sequence body env | .bindExact n => .letValues n body env) :: stack) =

@@ -119,19 +119,19 @@ def multiRule : GrammarRule where
   params := [.multiAbstraction "p" (.arrow (.multiBinder TypeExpr.name) TypeExpr.proc)]
   syntaxPattern := [.nonTerminal "p"]
 
-def multiLanguage : LanguageDef :=
-  LanguageDef.ofCore "ManyBinders" ["Name", "Proc"] [multiRule] [] []
+def multiLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "ManyBinders" ["Name", "Proc"] [multiRule] [] []
 
 theorem multiLanguage_valid : multiLanguage.validate = [] := by decide +kernel
 
 def threeBinders : Term (signatureOf multiLanguage) [TypeExpr.proc] TypeExpr.proc :=
-  .op (.constructor multiRule (by simp [multiLanguage, LanguageDef.ofCore]) (by
+  .op (.constructor multiRule (by simp [multiLanguage, LanguageDef.Source.ofRows]) (by
     simp [UsesBareCollection, multiRule, TermParam.multiAbstraction])
     (.cons (.multiAbstraction [] "p" TypeExpr.name TypeExpr.proc 3) .nil))
     (.cons (.var (.succ (.succ (.succ .zero)))) .nil)
 
 def zeroBinders : Term (signatureOf multiLanguage) [TypeExpr.proc] TypeExpr.proc :=
-  .op (.constructor multiRule (by simp [multiLanguage, LanguageDef.ofCore]) (by
+  .op (.constructor multiRule (by simp [multiLanguage, LanguageDef.Source.ofRows]) (by
     simp [UsesBareCollection, multiRule, TermParam.multiAbstraction])
     (.cons (.multiAbstraction [] "p" TypeExpr.name TypeExpr.proc 0) .nil))
     (.cons (.var .zero) .nil)

@@ -411,10 +411,10 @@ theorem rootFiring_absorbed {environment : GeneralPremise.Environment} {bound : 
 
 /-! ## Typing of collections of a flattening kind -/
 
-variable {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+variable {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 /-- Every bare constructor of a flattening kind has the same category. -/
-def UniqueBare (laws : List Laws) (language : LanguageDef) : Prop :=
+def UniqueBare (laws : List Laws) (language : LanguageDef.Source) : Prop :=
   ∀ law kind, lawFor laws kind = some law → ∀ rule₁ ∈ language.terms, ∀ rule₂ ∈ language.terms,
     ∀ name₁ element₁ name₂ element₂, rule₁.params = [.simple name₁ (.collection kind element₁)] →
       rule₂.params = [.simple name₂ (.collection kind element₂)] → rule₁.category = rule₂.category

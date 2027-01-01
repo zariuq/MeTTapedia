@@ -31,7 +31,7 @@ open Structural (Event)
 open ContextualReduction (segment)
 open EvaluationScopedValues (scope)
 
-def copiedTable : LanguageDef := {table with rewrites := extended}
+def copiedTable : LanguageDef.Source := {table with rewrites := extended}
 
 def distorted (child : Bool) : Phase :=
   {repeated true with copies := fun i n =>

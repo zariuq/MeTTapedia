@@ -73,7 +73,7 @@ private theorem objects_replace {items : List Pattern} {index : Nat} {item : Pat
 
 namespace Licensed
 
-variable {language : LanguageDef} {free : FreeTypeContext} {permissions : OperationalPermissions}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {permissions : OperationalPermissions}
 
 /-- **Composing licensed occurrences.** -/
 theorem compose {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern} {outer : SiteData}

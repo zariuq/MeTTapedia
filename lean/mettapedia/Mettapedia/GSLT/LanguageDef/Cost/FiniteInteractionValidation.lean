@@ -84,22 +84,22 @@ theorem costWholeRedexTarget_freeFvarNames (profile : ContinuationDecorationProf
 
 @[simp]
 theorem costWholeRedexSource_patternBinderNames (profile : ContinuationDecorationProfile cut) :
-    LanguageDef.patternBinderNames profile.costWholeRedexSource =
-      (LanguageDef.patternBinderNames theory.presentation.interactionRewrite.1.left).map
+    LanguageDef.Source.patternBinderNames profile.costWholeRedexSource =
+      (LanguageDef.Source.patternBinderNames theory.presentation.interactionRewrite.1.left).map
         costSourceSchemaName := by
-  simp [costWholeRedexSource, costMappedRedex, LanguageDef.patternBinderNames]
+  simp [costWholeRedexSource, costMappedRedex, LanguageDef.Source.patternBinderNames]
 
 @[simp]
 theorem costWholeRedexTarget_patternBinderNames (profile : ContinuationDecorationProfile cut) :
-    LanguageDef.patternBinderNames profile.costWholeRedexTarget =
-      (LanguageDef.patternBinderNames theory.presentation.interactionRewrite.1.right).map
+    LanguageDef.Source.patternBinderNames profile.costWholeRedexTarget =
+      (LanguageDef.Source.patternBinderNames theory.presentation.interactionRewrite.1.right).map
         costSourceSchemaName := by
   simp [costWholeRedexTarget, costMappedContractum, mapContractum,
-    LanguageDef.patternBinderNames]
+    LanguageDef.Source.patternBinderNames]
 
 private theorem fvars_generated (profile : ContinuationDecorationProfile cut) (name : String)
-    (member : name ∈ (LanguageDef.patternFvarNames [] profile.costWholeRedexSource ++
-      LanguageDef.patternFvarNames [] profile.costWholeRedexTarget).eraseDups) :
+    (member : name ∈ (LanguageDef.Source.patternFvarNames [] profile.costWholeRedexSource ++
+      LanguageDef.Source.patternFvarNames [] profile.costWholeRedexTarget).eraseDups) :
     (∃ original, name = costSourceSchemaName original) ∨
       ∃ administrative, name = costAdministrativeSchemaName administrative := by
   have combined := List.mem_eraseDups.mp member
@@ -116,8 +116,8 @@ private theorem fvars_generated (profile : ContinuationDecorationProfile cut) (n
   · exact Or.inr ⟨"stack-tail", same⟩
 
 private theorem binders_generated (profile : ContinuationDecorationProfile cut) (name : String)
-    (member : name ∈ (LanguageDef.patternBinderNames profile.costWholeRedexSource ++
-      LanguageDef.patternBinderNames profile.costWholeRedexTarget).eraseDups) :
+    (member : name ∈ (LanguageDef.Source.patternBinderNames profile.costWholeRedexSource ++
+      LanguageDef.Source.patternBinderNames profile.costWholeRedexTarget).eraseDups) :
     ∃ original, name = costSourceSchemaName original := by
   have combined := List.mem_eraseDups.mp member
   rw [costWholeRedexSource_patternBinderNames, costWholeRedexTarget_patternBinderNames]
@@ -247,7 +247,7 @@ theorem costWholeRedexRewrite_certificate (profile : ContinuationDecorationProfi
     generatedName_not_constructor profile entry.1 (contextName_generated profile entry member)
   rightBound := by
     intro name member
-    change name ∈ LanguageDef.patternFvarNames [] profile.costWholeRedexSource ++ []
+    change name ∈ LanguageDef.Source.patternFvarNames [] profile.costWholeRedexSource ++ []
     rw [List.append_nil, patternFvarNames_nil]
     apply profile.costWholeRedex_rightFvar_mem_left
     simpa only [costWholeRedexRewrite, List.mem_eraseDups, patternFvarNames_nil] using member
@@ -257,7 +257,7 @@ theorem costWholeRedexRewrite_validate (profile : ContinuationDecorationProfile 
     (redexTyped : profile.RedexRetypable) (contractumTyped : profile.Wrappable) :
     profile.costWholeRedexLanguage.validateRewrite profile.costWholeRedexRewrite = [] :=
   RewriteValidationCertificate.validateRewrite_eq_nil
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage
       (profile.costCoreLanguage_validate noDuplicates))
     (profile.costWholeRedexRewrite_certificate redexTyped contractumTyped)
 
@@ -268,13 +268,13 @@ theorem costWholeRedexLanguage_validate (profile : ContinuationDecorationProfile
     (redexTyped : profile.RedexRetypable) (contractumTyped : profile.Wrappable) :
     profile.costWholeRedexLanguage.validate = [] := by
   have coreValid := profile.costCoreLanguage_validate noDuplicates
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
   · exact List.nodup_singleton _
-  · exact LanguageDef.termCategory_mem_of_validate_eq_nil profile.costCoreLanguage coreValid
-  · exact LanguageDef.termParam_baseName_mem_of_validate_eq_nil profile.costCoreLanguage coreValid
+  · exact LanguageDef.Source.termCategory_mem_of_validate_eq_nil profile.costCoreLanguage coreValid
+  · exact LanguageDef.Source.termParam_baseName_mem_of_validate_eq_nil profile.costCoreLanguage coreValid
   · intro term member
     exact Or.inl (profile.costCoreTerm_syntaxPattern_eq_nil term member)
   · intro rule member

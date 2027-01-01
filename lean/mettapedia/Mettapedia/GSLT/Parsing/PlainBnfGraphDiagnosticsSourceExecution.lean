@@ -85,7 +85,7 @@ def rows (productive : Bool) : List Rewrite :=
   (graphSource.rewrites.drop (if productive then 60 else 20)).take 4
 def rules (productive : Bool) : List RewriteRule :=
   ((rows productive).mapM lowerRule?).get (by cases productive <;> rfl)
-def language (productive : Bool) : LanguageDef :=
+def language (productive : Bool) : LanguageDef.Source :=
   { name := "PlainBnfAuthoredGraphDiagnostics", types := [], terms := [], equations := [],
     rewrites := PlainBnfKnownNamesSourceExecution.language.rewrites ++ rules productive }
 

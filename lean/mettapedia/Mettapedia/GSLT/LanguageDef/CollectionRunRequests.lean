@@ -72,7 +72,7 @@ theorem request_finish {f : Frame} {bs : Bindings} {name : String} {port : ℕ}
 
 open WellSorted
 
-variable {l : LanguageDef} {f : FreeTypeContext} {ds ambient origin use : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {ds ambient origin use : List TypeExpr}
     {s : TypeExpr} {k : CollType} (a : Ports l f ds ambient origin) (b : Ports l f ds ambient use)
 
 /-- The binding and use come from the actual rule and premise port.

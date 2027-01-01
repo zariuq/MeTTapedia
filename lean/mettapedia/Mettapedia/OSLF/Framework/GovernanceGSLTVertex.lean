@@ -13,7 +13,7 @@ Connects the governance DDLPlus/OSLF layer to the broader GSLT framework.
 ## Architecture
 
 ```
-PyashCore (LanguageDef, operational engine)
+PyashCore (LanguageDef.Source, operational engine)
     │
     │  pyashCoreOSLF = govOSLF     (OSLF pipeline, Galois ◇ ⊣ □)
     │
@@ -28,7 +28,7 @@ PyashCore (LanguageDef, operational engine)
 
 ## Design Note
 
-PyashCore is a standalone `LanguageDef`, not a `vertexLanguageDef v` for
+PyashCore is a standalone `LanguageDef.Source`, not a `vertexLanguageDef v` for
 any PLN `ProbabilityVertex`.  The `GovernanceDDLBundle` captures the full
 deontic reasoning setup independently of the PLN vertex structure.
 

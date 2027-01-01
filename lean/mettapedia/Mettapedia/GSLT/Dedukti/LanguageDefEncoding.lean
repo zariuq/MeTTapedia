@@ -52,7 +52,7 @@ namespace Mettapedia.GSLT.Dedukti.Language
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.LF
 open Mettapedia.GSLT.LanguageDef.LFTyping (lift subst subst0)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern GrammarRule LanguageDef Premise)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern GrammarRule LanguageDef.Source Premise)
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList instantiateBVarAt instantiateBVar)
 open Mettapedia.OSLF.Framework.PredFiniteSufficient (lookupOrFvar BindingsValued)

@@ -21,7 +21,7 @@ open Mettapedia.GSLT.Parsing ParserProfileSemantics GrammarArgumentLayout
 open DeclaredConstructorPrinter
 
 structure Description where
-  grammar : LanguageDef
+  grammar : LanguageDef.Source
   profile : ParserProfileLayer
   leafPrefix : String
 
@@ -31,7 +31,7 @@ def scalarRule (labelPrefix : String) (state : LexicalStateDecl) : GrammarRule w
   params := [.simple "point" (.base "R16Word24")]
   syntaxPattern := []
 
-def language (description : Description) : LanguageDef :=
+def language (description : Description) : LanguageDef.Source :=
   {description.grammar with
     name := description.grammar.name ++ "ScalarCore"
     types := description.grammar.types ++ Radix16Codec.language.types

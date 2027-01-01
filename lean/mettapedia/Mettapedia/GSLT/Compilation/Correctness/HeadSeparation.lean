@@ -126,7 +126,7 @@ theorem on_collection (r : GrammarRule) (k : CollType) (xs : List Pattern) :
     observes marked (collectionValue r k xs) = container marked r := by
   cases h : r.collectionRepresentation <;> simp [collectionValue,container,h,observes]
 
-private theorem derived {L : LanguageDef} (ok : L.terms.all (structural marked) = true)
+private theorem derived {L : LanguageDef.Source} (ok : L.terms.all (structural marked) = true)
     {s t : Pattern} (edge : DerivedInstance L s t) : observes marked s = observes marked t := by
   have algebra {r k alg} (a : AlgebraRule L r k alg) :
       alg.flatten = false ∧ ∀ u, alg.unit = some u → container marked r = marked u := by
@@ -138,7 +138,7 @@ private theorem derived {L : LanguageDef} (ok : L.terms.all (structural marked) 
   | unitElim => rw [on_collection,on_collection]
   | emptyUnit a unit _ => rw [on_collection]; exact (algebra a).2 _ unit
 
-def atLaw (base l : LanguageDef) (q : Equation) : Bool :=
+def atLaw (base l : LanguageDef.Source) (q : Equation) : Bool :=
   (CollectionViews.choices base (ResolvedCollections.body (orientedRule q .forward))).all fun cs =>
     match ResolvedEquations.resolve base l q cs with
     | .error _ => true
@@ -146,10 +146,10 @@ def atLaw (base l : LanguageDef) (q : Equation) : Bool :=
       let code := EquationFirings.declareWith .schematic e
       stable marked code.forward && stable marked code.reverse
 
-def check (base l : LanguageDef) : Bool :=
+def check (base l : LanguageDef.Source) : Bool :=
   l.terms.all (structural marked) && l.equations.all (atLaw marked base l)
 
-variable {base l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {base l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
 
 theorem checked (ok : check marked base l) (v : Visit base R) (side : Orientation) :
     stable marked (v.compiled.atSide side) := by

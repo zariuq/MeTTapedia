@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 /-- Check every supplied argument against the corresponding declared
 dependency sort. The recursive shape checks exact arity without truncation. -/
-def checkOccurrenceArguments (language : LanguageDef)
+def checkOccurrenceArguments (language : LanguageDef.Source)
     (free : FreeTypeContext) (locals ambient : List TypeExpr) :
     List Pattern → List TypeExpr → Bool
   | [], [] => true
@@ -39,7 +39,7 @@ def checkOccurrenceArguments (language : LanguageDef)
 /-- Successful ordered checking yields precisely the `Forall₂` premise
 consumed by the typed executable substitution law. -/
 theorem checkOccurrenceArguments_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {locals ambient : List TypeExpr}
     {arguments : List Pattern} {dependencies : List TypeExpr}
     (checked : checkOccurrenceArguments language free locals ambient
@@ -63,7 +63,7 @@ theorem checkOccurrenceArguments_sound
 
 /-- Check the exact argument list stored in a canonical occurrence row,
 looking up its dependency sorts in the rule's unique binding declaration. -/
-def checkStoredRowArguments (language : LanguageDef)
+def checkStoredRowArguments (language : LanguageDef.Source)
     (free : FreeTypeContext) (locals ambient : List TypeExpr)
     (spec : RuleBindingSpec) (row : MetavariableOccurrence) : Bool :=
   match dependencies? spec row.name with
@@ -75,7 +75,7 @@ def checkStoredRowArguments (language : LanguageDef)
 /-- A successful stored-row check supplies the exact dependency list and
 the ordered typing derivations consumed by executable substitution. -/
 theorem checkStoredRowArguments_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {locals ambient : List TypeExpr}
     {spec : RuleBindingSpec} {row : MetavariableOccurrence}
     (checked : checkStoredRowArguments language free locals ambient
@@ -132,7 +132,7 @@ theorem admittedFor_row_details
 /-- Sorted row admission refines structural admission with an actual
 rest-aware typing derivation for every supplied argument. -/
 theorem admittedFor_row_sortedArguments
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {locals ambient : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     (admitted : admittedFor rule spec = true)
@@ -162,7 +162,7 @@ theorem admittedFor_row_sortedArguments
 The typed address supplies the exact local binder-sort list and runtime
 depth; this check supplies the list theorem required by substitution. -/
 theorem TypedOccurrenceAt.instantiateChecked
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {rootType : TypeExpr}
     {binderPrefix : List TypeExpr} {path : List Nat} {name : String}
     (typed : TypedOccurrenceAt language free bound pattern
@@ -188,7 +188,7 @@ checking feed the executable value instantiator without re-entering an
 independent argument list. The matcher must still provide the captured value
 with the stated dependency and ambient typing. -/
 theorem TypedOccurrenceAt.instantiateAdmittedRow
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {rootType : TypeExpr}
     {binderPrefix : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec}
@@ -227,7 +227,7 @@ theorem TypedOccurrenceAt.instantiateAdmittedRow
 /-- Typing judgment on the actual runtime capture carrier. Dependency and
 ambient contexts are checked as data in the value, not reconstructed from an
 occurrence depth. Matcher soundness must produce this judgment. -/
-def ContextualValueHasType (language : LanguageDef)
+def ContextualValueHasType (language : LanguageDef.Source)
     (free : FreeTypeContext) (dependencies ambient : List TypeExpr)
     (resultType : TypeExpr) (value : ContextualValue) : Prop :=
   value.dependencies = dependencies ∧
@@ -239,7 +239,7 @@ def ContextualValueHasType (language : LanguageDef)
 context metadata and body have been typed. The result is the term returned by
 the same `instantiateValue?` call used in execution. -/
 theorem TypedOccurrenceAt.instantiateAdmittedCapturedValue
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {rootType : TypeExpr}
     {binderPrefix : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec}

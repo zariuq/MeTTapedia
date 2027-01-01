@@ -40,32 +40,32 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-- **The disciplined generated theory** of a presentation. -/
-def langSortedGSLTUsing (relEnv : RelationEnv) (lang : LanguageDef) :
+def langSortedGSLTUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Mettapedia.GSLT.GSLT :=
   gsltModuloSortedEquations (engineBasePremises relEnv) lang
 
 /-- Its one-step relation, the one OSLF reads. -/
-def langSortedSemanticReducesUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def langSortedSemanticReducesUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (source target : Pattern) : Prop :=
   (langSortedGSLTUsing relEnv lang).Step source target
 
 /-- On equations that move no value across a binder, every disciplined step is
 a step of the permissive theory. -/
 theorem langSemanticReducesUsing_of_sorted
-    {relEnv : RelationEnv} {lang : LanguageDef} (aligned : EquationsDepthAligned lang)
+    {relEnv : RelationEnv} {lang : LanguageDef.Source} (aligned : EquationsDepthAligned lang)
     {source target : Pattern}
     (step : langSortedSemanticReducesUsing relEnv lang source target) :
     langSemanticReducesUsing relEnv lang source target :=
   stepModuloEquations_of_sorted aligned step
 
 /-- Atomic observations of the disciplined logic. -/
-abbrev SortedEquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef) :=
+abbrev SortedEquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :=
   String → EquationPredicate (langSortedGSLTUsing relEnv lang)
 
 /-- **A predicate of the permissive logic is a predicate of the disciplined
 one**, on equations that move no value across a binder.  The disciplined
 equivalence is smaller there, so invariance under it is a weaker demand. -/
-def sortedEquationPredicate (relEnv : RelationEnv) (lang : LanguageDef)
+def sortedEquationPredicate (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (aligned : EquationsDepthAligned lang)
     (predicate : EquationPredicate (langGSLTUsing relEnv lang)) :
     EquationPredicate (langSortedGSLTUsing relEnv lang) :=
@@ -73,7 +73,7 @@ def sortedEquationPredicate (relEnv : RelationEnv) (lang : LanguageDef)
     predicate.2 (equationEquiv_of_sortedEquationEquiv aligned equivalent)⟩
 
 /-- The same, at a whole family of atomic observations. -/
-def sortedEquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def sortedEquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (aligned : EquationsDepthAligned lang)
     (interpretation : EquationAtomSemUsing relEnv lang) :
     SortedEquationAtomSemUsing relEnv lang :=
@@ -82,7 +82,7 @@ def sortedEquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
 /-- **The frame of the disciplined generated logic**: the predicates its
 equations cannot see past, closed under arbitrary intersection and carrying the
 saturation that reads a structural connective through the equations. -/
-def sortedEquationFrameUsing (relEnv : RelationEnv) (lang : LanguageDef) :
+def sortedEquationFrameUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     PredFrame where
   Mem := EquationInvariant (langSortedGSLTUsing relEnv lang)
   mem_inter := by
@@ -106,14 +106,14 @@ def sortedEquationFrameUsing (relEnv : RelationEnv) (lang : LanguageDef) :
 /-- **Every predicate of the permissive frame is a predicate of the disciplined
 one**, on equations that move no value across a binder. -/
 theorem mem_sortedEquationFrame_of_mem_equationFrame
-    (relEnv : RelationEnv) (lang : LanguageDef) (aligned : EquationsDepthAligned lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (aligned : EquationsDepthAligned lang)
     (predicate : Pattern → Prop)
     (member : (equationFrameUsing relEnv lang).Mem predicate) :
     (sortedEquationFrameUsing relEnv lang).Mem predicate :=
   fun _ _ equivalent => member (equationEquiv_of_sortedEquationEquiv aligned equivalent)
 
 /-- Formula semantics read in the disciplined frame. -/
-def langSortedSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def langSortedSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : SortedEquationAtomSemUsing relEnv lang) : OSLFFormula → Pattern → Prop :=
   semEnv (langSortedSemanticReducesUsing relEnv lang)
     (sortedEquationFrameUsing relEnv lang)
@@ -122,7 +122,7 @@ def langSortedSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
 /-- The empty scope environment consists of predicates of the disciplined
 logic. -/
 theorem sortedEquationInvariant_scopeEnv_empty
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ∀ index, EquationInvariant (langSortedGSLTUsing relEnv lang)
       (ScopeEnv.empty index) :=
   fun _ _ _ _ => Iff.rfl
@@ -136,7 +136,7 @@ follows is the instantiation and not a second proof. -/
 
 /-- The disciplined frame is the frame its equations select. -/
 theorem sortedEquationFrameUsing_eq_setoidFrame
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     sortedEquationFrameUsing relEnv lang
       = setoidFrame (langSortedGSLTUsing relEnv lang).equations :=
   rfl
@@ -144,7 +144,7 @@ theorem sortedEquationFrameUsing_eq_setoidFrame
 /-- **Formula semantics read in the disciplined frame is invariant under the
 disciplined equations**, whenever its atoms and its scope environment are. -/
 theorem semEnv_sortedEquationInvariantUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : SortedEquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
     ∀ env : ScopeEnv,
       (∀ index, EquationInvariant (langSortedGSLTUsing relEnv lang) (env index)) →
@@ -161,7 +161,7 @@ theorem semEnv_sortedEquationInvariantUsing
 
 /-- **So a generated scope read in the disciplined frame is a fixed point.** -/
 theorem frameClosed_sortedEquationFrameUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : SortedEquationAtomSemUsing relEnv lang) :
     FrameClosed (langSortedSemanticReducesUsing relEnv lang)
       (sortedEquationFrameUsing relEnv lang) (fun atom => (I atom).1) :=
@@ -170,7 +170,7 @@ theorem frameClosed_sortedEquationFrameUsing
 
 /-- Formula semantics read in the disciplined frame denotes a predicate of the
 disciplined logic. -/
-def langSortedFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def langSortedFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : SortedEquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
     EquationPredicate (langSortedGSLTUsing relEnv lang) :=
   ⟨langSortedSemUsing relEnv lang I formula,
@@ -178,7 +178,7 @@ def langSortedFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
       (sortedEquationInvariant_scopeEnv_empty relEnv lang)⟩
 
 @[simp] theorem langSortedFormulaSemUsing_apply
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : SortedEquationAtomSemUsing relEnv lang) (formula : OSLFFormula)
     (term : Pattern) :
     langSortedFormulaSemUsing relEnv lang I formula term ↔

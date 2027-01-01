@@ -59,7 +59,7 @@ def pairConstPresheaf (C : Type u) [CategoryTheory.Category.{v} C] :
 /-- Internal OSLF reduction relation: the subfunctor of the constant
 pair-presheaf selecting exactly modulo-equations one-step reductions. -/
 def reductionSubfunctorUsing (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     CategoryTheory.Subfunctor (pairConstPresheaf (C := C)) where
   obj X := { pq : (pairConstPresheaf (C := C)).obj X |
     langSemanticReducesUsing relEnv lang pq.down.1 pq.down.2 }
@@ -68,14 +68,14 @@ def reductionSubfunctorUsing (C : Type u) [CategoryTheory.Category.{v} C]
     exact hpq
 
 /-- Default internal reduction relation (`RelationEnv.empty`). -/
-def reductionSubfunctor (C : Type u) [CategoryTheory.Category.{v} C] (lang : LanguageDef) :
+def reductionSubfunctor (C : Type u) [CategoryTheory.Category.{v} C] (lang : LanguageDef.Source) :
     CategoryTheory.Subfunctor (pairConstPresheaf (C := C)) :=
   reductionSubfunctorUsing (C := C) RelationEnv.empty lang
 
 /-- Source map `E ⟶ V` for the internal reduction graph:
 edge `(p, q)` maps to source vertex `p`. -/
 def reductionSourceUsing (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     (reductionSubfunctorUsing (C := C) relEnv lang).toFunctor ⟶
       patternConstPresheaf (C := C) where
   app X := TypeCat.ofHom
@@ -88,7 +88,7 @@ def reductionSourceUsing (C : Type u) [CategoryTheory.Category.{v} C]
 /-- Target map `E ⟶ V` for the internal reduction graph:
 edge `(p, q)` maps to target vertex `q`. -/
 def reductionTargetUsing (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     (reductionSubfunctorUsing (C := C) relEnv lang).toFunctor ⟶
       patternConstPresheaf (C := C) where
   app X := TypeCat.ofHom
@@ -101,7 +101,7 @@ def reductionTargetUsing (C : Type u) [CategoryTheory.Category.{v} C]
 /-- Internal reduction graph object over `Psh(C)`:
 vertices are authored patterns and edges are modulo-equations reductions. -/
 def reductionGraphUsing (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     InternalReductionGraph C where
   Vertex := patternConstPresheaf (C := C)
   Edge := (reductionSubfunctorUsing (C := C) relEnv lang).toFunctor
@@ -110,13 +110,13 @@ def reductionGraphUsing (C : Type u) [CategoryTheory.Category.{v} C]
 
 /-- Default-env internal reduction graph object. -/
 def reductionGraph (C : Type u) [CategoryTheory.Category.{v} C]
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     InternalReductionGraph C :=
   reductionGraphUsing (C := C) RelationEnv.empty lang
 
 /-- Reusable OSLF reduction-graph abstraction with endpoint law packaged. -/
 structure ReductionGraphObj (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef) where
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) where
   Edge : CategoryTheory.Functor (Opposite C) (Type (max u v))
   source : Edge ⟶ patternConstPresheaf (C := C)
   target : Edge ⟶ patternConstPresheaf (C := C)
@@ -129,7 +129,7 @@ structure ReductionGraphObj (C : Type u) [CategoryTheory.Category.{v} C]
 one-step relation consumed by OSLF. -/
 theorem mem_reductionSubfunctorUsing_iff
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C} {p q : Pattern} :
     ((ULift.up (p, q)) : (pairConstPresheaf (C := C)).obj X) ∈
       (reductionSubfunctorUsing (C := C) relEnv lang).obj X ↔
@@ -140,7 +140,7 @@ theorem mem_reductionSubfunctorUsing_iff
 there is an edge from `p` to `q` iff the modulo-equations relation holds. -/
 theorem reductionGraphUsing_edge_endpoints_iff
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C} {p q : Pattern} :
     (∃ e : (reductionGraphUsing (C := C) relEnv lang).Edge.obj X,
       ((reductionGraphUsing (C := C) relEnv lang).source.app X e).down = p ∧
@@ -161,7 +161,7 @@ theorem reductionGraphUsing_edge_endpoints_iff
 
 /-- Canonical packaged reduction graph object for a language/env pair. -/
 def reductionGraphObjUsing (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ReductionGraphObj C relEnv lang where
   Edge := (reductionGraphUsing (C := C) relEnv lang).Edge
   source := (reductionGraphUsing (C := C) relEnv lang).source
@@ -174,14 +174,14 @@ def reductionGraphObjUsing (C : Type u) [CategoryTheory.Category.{v} C]
 
 /-- Default-env packaged reduction graph object. -/
 def reductionGraphObj (C : Type u) [CategoryTheory.Category.{v} C]
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     ReductionGraphObj C RelationEnv.empty lang :=
   reductionGraphObjUsing (C := C) RelationEnv.empty lang
 
 /-- Graph-form `◇` characterization via source/target maps. -/
 theorem langDiamondUsing_iff_exists_graphStep
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langDiamondUsing relEnv lang φ p ↔
@@ -205,7 +205,7 @@ theorem langDiamondUsing_iff_exists_graphStep
 /-- Graph-form `□` characterization via incoming edges into `p`. -/
 theorem langBoxUsing_iff_forall_graphIncoming
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langBoxUsing relEnv lang φ p ↔
@@ -236,7 +236,7 @@ theorem langBoxUsing_iff_forall_graphIncoming
 the presheaf reduction subfunctor. -/
 theorem langDiamondUsing_iff_exists_internalStep
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langDiamondUsing relEnv lang φ p ↔
@@ -258,7 +258,7 @@ theorem langDiamondUsing_iff_exists_internalStep
 edges in the presheaf reduction subfunctor. -/
 theorem langBoxUsing_iff_forall_internalStep
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langBoxUsing relEnv lang φ p ↔
@@ -280,7 +280,7 @@ theorem langBoxUsing_iff_forall_internalStep
 /-- Default-env corollary of `langDiamondUsing_iff_exists_internalStep`. -/
 theorem langDiamond_iff_exists_internalStep
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     {X : Opposite C} (φ : EquationPredicate (langGSLT lang)) (p : Pattern) :
     langDiamond lang φ p ↔
       ∃ q,
@@ -294,7 +294,7 @@ theorem langDiamond_iff_exists_internalStep
 /-- Default-env corollary of `langBoxUsing_iff_forall_internalStep`. -/
 theorem langBox_iff_forall_internalStep
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     {X : Opposite C} (φ : EquationPredicate (langGSLT lang)) (p : Pattern) :
     langBox lang φ p ↔
       ∀ q,
@@ -308,7 +308,7 @@ theorem langBox_iff_forall_internalStep
 /-- Default-env graph-form `◇` characterization. -/
 theorem langDiamond_iff_exists_graphStep
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     {X : Opposite C} (φ : EquationPredicate (langGSLT lang)) (p : Pattern) :
     langDiamond lang φ p ↔
       ∃ e : (reductionGraph (C := C) lang).Edge.obj X,
@@ -321,7 +321,7 @@ theorem langDiamond_iff_exists_graphStep
 /-- Default-env graph-form `□` characterization. -/
 theorem langBox_iff_forall_graphIncoming
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     {X : Opposite C} (φ : EquationPredicate (langGSLT lang)) (p : Pattern) :
     langBox lang φ p ↔
       ∀ e : (reductionGraph (C := C) lang).Edge.obj X,
@@ -337,7 +337,7 @@ This is the reusable form over an abstract `ReductionGraphObj`, not tied to the
 concrete `reductionGraphUsing` construction. -/
 theorem langDiamondUsing_iff_exists_graphObjStep
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (G : ReductionGraphObj C relEnv lang)
     {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
@@ -363,7 +363,7 @@ This is the reusable incoming-edge formulation over an abstract
 `ReductionGraphObj`. -/
 theorem langBoxUsing_iff_forall_graphObjIncoming
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (G : ReductionGraphObj C relEnv lang)
     {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
@@ -391,7 +391,7 @@ theorem langBoxUsing_iff_forall_graphObjIncoming
 /-- Every executable primitive step embeds in the semantic presheaf relation. -/
 theorem exec_mem_reductionSubfunctorUsing
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C} {p q : Pattern}
     (hq : langReducesExecUsing relEnv lang p q) :
     ((ULift.up (p, q)) : (pairConstPresheaf (C := C)).obj X) ∈
@@ -406,7 +406,7 @@ There is deliberately no false conversion of the whole semantic edge into a
 primitive engine step. -/
 theorem reductionSubfunctorUsing_mem_decomposes
     (C : Type u) [CategoryTheory.Category.{v} C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {X : Opposite C} {p q : Pattern}
     (hmem : ((ULift.up (p, q)) : (pairConstPresheaf (C := C)).obj X) ∈
       (reductionSubfunctorUsing (C := C) relEnv lang).obj X) :

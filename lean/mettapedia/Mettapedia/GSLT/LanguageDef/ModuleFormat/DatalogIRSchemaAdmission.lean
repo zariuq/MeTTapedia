@@ -26,7 +26,7 @@ theorem context_lookup (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (r
     GeneralPremise.lookupRuleType? rule name = (BindingContext.context pools clause).lookup name := by
   rw [GeneralPremise.lookupRuleType?_eq_lookup,BindingContext.compiled_context pools ordinal clause rule compiled]
 
-private theorem argument_typed (language : LanguageDef) (pools : Join.Pools) (ordinal : Nat)
+private theorem argument_typed (language : LanguageDef.Source) (pools : Join.Pools) (ordinal : Nat)
     (clause : Clause) (rule : RewriteRule) (compiledRule : Query.compileClause? pools ordinal clause = some rule)
     (position index : Nat) (argument : Argument) (code : Pattern)
     (compiled : Join.argument? pools position index argument = some code)
@@ -51,7 +51,7 @@ private theorem argument_typed (language : LanguageDef) (pools : Join.Pools) (or
     rw [context_lookup pools ordinal clause rule compiledRule]
     exact BindingContext.literal_declared pools clause slot (List.idxOf?_eq_some_iff.mp selected).1
 
-private theorem constructor_typed (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+private theorem constructor_typed (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (free : FreeTypeContext) (index : Fin Query.baseLanguage.terms.length) (arguments : List Pattern)
     (ordinary : ¬ UsesBareCollection (Query.baseLanguage.terms.get index))
     (typed : ArgumentsHaveTypes language free [] arguments (Query.baseLanguage.terms.get index).params) :
@@ -61,7 +61,7 @@ private theorem constructor_typed (language : LanguageDef) (terms : language.ter
   rw [terms]
   exact List.get_mem _ index
 
-private theorem compiled_elements (language : LanguageDef) (free : FreeTypeContext)
+private theorem compiled_elements (language : LanguageDef.Source) (free : FreeTypeContext)
     (compile : Argument × Nat → Option Pattern) (entries : List (Argument × Nat)) (codes : List Pattern)
     (related : List.Forall₂ (fun entry code => compile entry = some code) entries codes)
     (typed : ∀ entry ∈ entries, ∀ code, compile entry = some code → HasType language free [] code (.base "DlValue")) :
@@ -72,7 +72,7 @@ private theorem compiled_elements (language : LanguageDef) (free : FreeTypeConte
     exact .cons (typed entry List.mem_cons_self code first)
       (ih (fun entry member => typed entry (List.mem_cons_of_mem _ member)))
 
-private theorem named_elements (language : LanguageDef) (free : FreeTypeContext)
+private theorem named_elements (language : LanguageDef.Source) (free : FreeTypeContext)
     (names : List String) (type : TypeExpr) (declared : ∀ name ∈ names, free name = some type) :
     ElementsHaveType language free [] (names.map Pattern.fvar) type := by
   induction names with
@@ -81,7 +81,7 @@ private theorem named_elements (language : LanguageDef) (free : FreeTypeContext)
     exact .cons (.fvar (declared name List.mem_cons_self))
       (ih (fun other member => declared other (List.mem_cons_of_mem _ member)))
 
-theorem left_typed (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem left_typed (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? pools ordinal clause = some rule) :
     HasType language (GeneralPremise.lookupRuleType? rule) [] rule.left (.base "DlStatement") := by
@@ -103,7 +103,7 @@ theorem left_typed (language : LanguageDef) (terms : language.terms = Query.base
     (.cons trivial rfl (HasType.collection (collectionType := .vec) (rest := none) relations)
       (.cons trivial rfl (HasType.collection (collectionType := .vec) (rest := none) literals) .nil))
 
-theorem atom_typed (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem atom_typed (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiledRule : Query.compileClause? pools ordinal clause = some rule)
     (position : Nat) (source : Mettapedia.Languages.Datalog.Atom) (code : Pattern)
@@ -142,7 +142,7 @@ theorem atom_typed (language : LanguageDef) (terms : language.terms = Query.base
     (by rintro ⟨_,_,_,impossible⟩; have bad : (2 : Nat) = 1 := congrArg List.length impossible; cases bad)
     (.cons trivial rfl relationTyped (.cons trivial rfl tupleTyped .nil))
 
-theorem body_atom_typed (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem body_atom_typed (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiledRule : Query.compileClause? pools ordinal clause = some rule)
     (position : Nat) (source : Mettapedia.Languages.Datalog.Atom) (code : Pattern)
@@ -156,7 +156,7 @@ theorem body_atom_typed (language : LanguageDef) (terms : language.terms = Query
     rw [context_lookup pools ordinal clause rule compiledRule]
     exact BindingContext.anonymous_declared pools clause position index source atSource present
 
-theorem head_typed (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem head_typed (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiledRule : Query.compileClause? pools ordinal clause = some rule) :
     HasType language (GeneralPremise.lookupRuleType? rule) [] rule.right (.base "DlStatement") := by
@@ -169,7 +169,7 @@ theorem head_typed (language : LanguageDef) (terms : language.terms = Query.base
   · intro index present
     exact (restricted.1 _ (List.mem_append_left _ (List.mem_of_getElem? present)) rfl).elim
 
-theorem guard_argument_typed (language : LanguageDef) (pools : Join.Pools) (ordinal : Nat)
+theorem guard_argument_typed (language : LanguageDef.Source) (pools : Join.Pools) (ordinal : Nat)
     (clause : Clause) (rule : RewriteRule) (compiledRule : Query.compileClause? pools ordinal clause = some rule)
     (guard : Comparison) (inClause : guard ∈ Comparisons.guards clause)
     (position index : Nat) (argument : Argument) (inside : argument ∈ guard.arguments)
@@ -183,7 +183,7 @@ theorem guard_argument_typed (language : LanguageDef) (pools : Join.Pools) (ordi
   · intro same
     exact (restricted.1 argument required same).elim
 
-theorem head_projection (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem head_projection (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? pools ordinal clause = some rule) :
     GeneralPremise.checkRootProjectionSchema rule (inferredSpec rule) .right [] rule.right = true := by

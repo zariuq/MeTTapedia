@@ -35,7 +35,7 @@ def guardExtension : CalculusLanguageExtension :=
 
 /-- The composition IS the guard language, definitionally. -/
 theorem guard_language_is_composition :
-    (guardExtension.apply coreDefinition).toLanguageDef = guardLanguage := by
+    (guardExtension.apply coreDefinition).toSource = guardLanguage := by
   rfl
 
 /-- Reassembling the validated extension as the flat authoring type recovers

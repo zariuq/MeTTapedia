@@ -103,7 +103,7 @@ theorem appliesBareList_eq_false_iff {bare : List (String × CollType)} {pattern
   simp
 
 /-- In a valid grammar, the label of a constructor that is not bare is not declared bare. -/
-theorem bareLabels_lookup_eq_none {language : LanguageDef} (valid : language.validate = [])
+theorem bareLabels_lookup_eq_none {language : LanguageDef.Source} (valid : language.validate = [])
     {rule : GrammarRule} (member : rule ∈ language.terms) (notBare : ¬ UsesBareCollection rule) :
     (bareLabels language).lookup rule.label = none := by
   apply List.lookup_eq_none_iff.mpr
@@ -115,13 +115,13 @@ theorem bareLabels_lookup_eq_none {language : LanguageDef} (valid : language.val
     simp only [bne_iff_ne]
     intro same
     have equal := List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) otherMember member same.symm
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid) otherMember member same.symm
     subst equal
     exact notBare ⟨name, kind, element, shape⟩
   · cases produced
 
 /-- In a valid grammar, a label declared bare is the label of a bare constructor of the declared kind. -/
-theorem bareLabels_lookup_eq_some {language : LanguageDef} (valid : language.validate = [])
+theorem bareLabels_lookup_eq_some {language : LanguageDef.Source} (valid : language.validate = [])
     {rule : GrammarRule} (member : rule ∈ language.terms) {name : String} {kind : CollType} {element : TypeExpr}
     (shape : rule.bareParams = [.simple name (.collection kind element)]) {declared : CollType}
     (found : (bareLabels language).lookup rule.label = some declared) : declared = kind := by
@@ -134,7 +134,7 @@ theorem bareLabels_lookup_eq_some {language : LanguageDef} (valid : language.val
   · rename_i otherName otherKind otherElement otherShape
     obtain ⟨sameLabel, rfl⟩ := Prod.mk.inj (Option.some.inj produced)
     have equal := List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) otherMember member sameLabel
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid) otherMember member sameLabel
     subst equal
     rw [shape] at otherShape
     cases otherShape
@@ -146,7 +146,7 @@ theorem bareLabels_lookup_eq_some {language : LanguageDef} (valid : language.val
 mutual
   /-- **A typed pattern applies no bare constructor**, in a valid grammar: the constructor rule of the typing
   excludes the bare ones. -/
-  theorem hasType_appliesBare {language : LanguageDef} (valid : language.validate = [])
+  theorem hasType_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) : appliesBare (bareLabels language) pattern = false := by
     cases typed with
@@ -165,7 +165,7 @@ mutual
     | collectionConstructor _ _ elements => exact elementsHaveType_appliesBare valid elements
   termination_by sizeOf pattern
 
-  theorem argumentsHaveTypes_appliesBare {language : LanguageDef} (valid : language.validate = [])
+  theorem argumentsHaveTypes_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
       {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
       appliesBareList (bareLabels language) arguments = false := by
@@ -176,7 +176,7 @@ mutual
           Bool.or_self]
   termination_by sizeOf arguments
 
-  theorem elementsHaveType_appliesBare {language : LanguageDef} (valid : language.validate = [])
+  theorem elementsHaveType_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
       {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound elements type) :
       appliesBareList (bareLabels language) elements = false := by
@@ -190,7 +190,7 @@ end
 
 mutual
   /-- **A typed schema applies no bare constructor**, in a valid grammar. -/
-  theorem scopedHasType_appliesBare {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedHasType_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
       {metaContext : MetaContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : ScopedHasType language metaContext bound pattern type) :
       appliesBare (bareLabels language) pattern = false := by
@@ -210,7 +210,7 @@ mutual
     | collectionConstructor _ _ elements _ => exact scopedElementsHaveType_appliesBare valid elements
   termination_by sizeOf pattern
 
-  theorem scopedArgumentsHaveTypes_appliesBare {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedArgumentsHaveTypes_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
       {metaContext : MetaContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ScopedArgumentsHaveTypes language metaContext bound arguments parameters) :
       appliesBareList (bareLabels language) arguments = false := by
@@ -221,7 +221,7 @@ mutual
           scopedArgumentsHaveTypes_appliesBare valid tail, Bool.or_self]
   termination_by sizeOf arguments
 
-  theorem scopedElementsHaveType_appliesBare {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedElementsHaveType_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
       {metaContext : MetaContext} {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
       (typed : ScopedElementsHaveType language metaContext bound elements type) :
       appliesBareList (bareLabels language) elements = false := by
@@ -304,7 +304,7 @@ theorem matchPattern_eq_nil_of_appliesBare {bare : List (String × CollType)} {p
 
 /-- **A rule whose left side applies a bare constructor never fires** from a term that applies none. -/
 theorem applyRuleUsing_eq_nil_of_appliesBare {bare : List (String × CollType)} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {recursiveStep : Pattern → List Pattern} {rule : RewriteRule} {term : Pattern}
+    {language : LanguageDef.Source} {recursiveStep : Pattern → List Pattern} {rule : RewriteRule} {term : Pattern}
     (applies : appliesBare bare rule.left = true) (free : appliesBare bare term = false) :
     applyRuleUsing base language recursiveStep rule term = [] := by
   simp only [applyRuleUsing, Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule_eq_syntactic,
@@ -323,7 +323,7 @@ private theorem flatMap_filter_of_eq_nil {α β : Type} (keep : α → Bool) (f 
 /-- **The reference step from a term that applies no bare constructor** is the step of the rules whose left sides
 apply none, at every contextual depth. -/
 theorem rewriteAt_succ_of_appliesBare_eq_false {bare : List (String × CollType)} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {fuel : Nat} {term : Pattern} (free : appliesBare bare term = false) :
+    {language : LanguageDef.Source} {fuel : Nat} {term : Pattern} (free : appliesBare bare term = false) :
     rewriteAt base language (fuel + 1) term =
       (language.rewrites.filter fun rule => !appliesBare bare rule.left).flatMap fun rule =>
         applyRuleUsing base language (rewriteAt base language fuel) rule term := by
@@ -336,7 +336,7 @@ theorem rewriteAt_succ_of_appliesBare_eq_false {bare : List (String × CollType)
 
 /-- **A rule a side of which applies a bare constructor has no typing**, in a valid grammar, so it takes no sorted
 step from any term. -/
-theorem not_ruleTyping_of_appliesBare {language : LanguageDef} (valid : language.validate = [])
+theorem not_ruleTyping_of_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
     {rule : RewriteRule} {scope : BinderScope} {type : TypeExpr}
     (applies : appliesBare (bareLabels language) rule.left = true ∨
       appliesBare (bareLabels language) rule.right = true) :
@@ -350,7 +350,7 @@ theorem not_ruleTyping_of_appliesBare {language : LanguageDef} (valid : language
 
 /-- **An equation a side of which applies a bare constructor has no typing**, in a valid grammar: the compiler,
 which reads an equation only at the sorts it is typed at, refuses it (`EquationRules.clausesOf`). -/
-theorem not_equationTyping_of_appliesBare {language : LanguageDef} (valid : language.validate = [])
+theorem not_equationTyping_of_appliesBare {language : LanguageDef.Source} (valid : language.validate = [])
     {equation : Equation} {scope : BinderScope} {type : TypeExpr}
     (applies : appliesBare (bareLabels language) equation.left = true ∨
       appliesBare (bareLabels language) equation.right = true) :
@@ -493,30 +493,30 @@ theorem unwrapEquation_unwrapEquation (bare : List (String × CollType)) (equati
   simp only [unwrapEquation, unwrap_unwrap, map_unwrapPremise_unwrapPremise]
 
 /-- Unwrapping keeps the grammar, so it keeps the declared representations. -/
-theorem bareLabels_unwrapLanguage (language : LanguageDef) :
+theorem bareLabels_unwrapLanguage (language : LanguageDef.Source) :
     bareLabels (unwrapLanguage language) = bareLabels language := rfl
 
-theorem unwrapLanguage_rewrites_fixed (language : LanguageDef) :
+theorem unwrapLanguage_rewrites_fixed (language : LanguageDef.Source) :
     (unwrapLanguage language).rewrites.map (unwrapRule (bareLabels language)) =
       (unwrapLanguage language).rewrites := by
   simp only [unwrapLanguage, List.map_map]
   exact List.map_congr_left fun rule _ => unwrapRule_unwrapRule _ rule
 
-theorem unwrapLanguage_equations_fixed (language : LanguageDef) :
+theorem unwrapLanguage_equations_fixed (language : LanguageDef.Source) :
     (unwrapLanguage language).equations.map (unwrapEquation (bareLabels language)) =
       (unwrapLanguage language).equations := by
   simp only [unwrapLanguage, List.map_map]
   exact List.map_congr_left fun equation _ => unwrapEquation_unwrapEquation _ equation
 
 /-- A language whose rules and equations unwrapping changes none of is its own unwrapping. -/
-theorem unwrapLanguage_eq_self {language : LanguageDef}
+theorem unwrapLanguage_eq_self {language : LanguageDef.Source}
     (rules : language.rewrites.map (unwrapRule (bareLabels language)) = language.rewrites)
     (equations : language.equations.map (unwrapEquation (bareLabels language)) = language.equations) :
     unwrapLanguage language = language := by
   simp only [unwrapLanguage, rules, equations]
 
 /-- **Unwrapping a language is idempotent.** -/
-theorem unwrapLanguage_unwrapLanguage (language : LanguageDef) :
+theorem unwrapLanguage_unwrapLanguage (language : LanguageDef.Source) :
     unwrapLanguage (unwrapLanguage language) = unwrapLanguage language :=
   unwrapLanguage_eq_self (unwrapLanguage_rewrites_fixed language) (unwrapLanguage_equations_fixed language)
 
@@ -524,7 +524,7 @@ theorem unwrapLanguage_unwrapLanguage (language : LanguageDef) :
 
 /-- **A module's entry theory as written**: its declarations in order (`flattenRaw`), before the representation of
 its terms is decided, so in the spelling its rows use. -/
-def writtenLanguage (library : List (String × ModuleData)) (module : ModuleData) : Option LanguageDef :=
+def writtenLanguage (library : List (String × ModuleData)) (module : ModuleData) : Option LanguageDef.Source :=
   match module.entry with
   | some (path, arguments) =>
       (applyTheory library module path arguments).toOption.map fun applied => flattenRaw applied.1 applied.2
@@ -541,7 +541,7 @@ theorem unwrapLanguage_flatten (name : String) (value : Value) :
 
 /-- **The language a module value denotes is in the representation of its terms**: eta-long slots, bound names,
 explicit substitutions and the kinds of literals keep it there. -/
-theorem unwrapLanguage_normalized (l : LanguageDef) :
+theorem unwrapLanguage_normalized (l : LanguageDef.Source) :
     unwrapLanguage (normalizeSyntax (unwrapLanguage l)) = normalizeSyntax (unwrapLanguage l) :=
   CollectionLiteralKinds.unwrapLanguage_rekindLanguage
     (Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution.unwrapLanguage_explicitSubstLanguage
@@ -553,7 +553,7 @@ theorem unwrapLanguage_represent (name : String) (value : Value) :
     unwrapLanguage (represent name value) = represent name value :=
   unwrapLanguage_normalized (presented name value)
 
-private theorem forall₂_unwrapEquation {language : LanguageDef} {signatures : List LogicRelationDecl}
+private theorem forall₂_unwrapEquation {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
     {bare : List (String × CollType)} :
     ∀ {equations sorted : List Equation},
       List.Forall₂ (fun equation sortedEquation => ∃ context : List (String × TypeExpr),
@@ -572,18 +572,18 @@ private theorem forall₂_unwrapEquation {language : LanguageDef} {signatures : 
       exact kept
 
 /-- Inferring the sorts of the equations' variables keeps a language in the representation of its terms. -/
-theorem unwrapLanguage_inferEquationSorts {language sorted : LanguageDef} {signatures : List LogicRelationDecl}
+theorem unwrapLanguage_inferEquationSorts {language sorted : LanguageDef.Source} {signatures : List LogicRelationDecl}
     (computed : inferEquationSorts language signatures = .ok sorted) (fixed : unwrapLanguage language = language) :
     unwrapLanguage sorted = sorted := by
   obtain ⟨shape, pointwise⟩ := inferEquationSorts_spec computed
   have rules : language.rewrites.map (unwrapRule (bareLabels language)) = language.rewrites := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.rewrites fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.rewrites fixed
   have equations : language.equations.map (unwrapEquation (bareLabels language)) = language.equations := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.equations fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.equations fixed
   rw [shape]
   exact unwrapLanguage_eq_self rules (forall₂_unwrapEquation pointwise equations)
 
-private theorem forall₂_unwrapRule {language : LanguageDef} {signatures : List LogicRelationDecl}
+private theorem forall₂_unwrapRule {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
     {bare : List (String × CollType)} :
     ∀ {rules sorted : List RewriteRule},
       List.Forall₂ (fun rule sortedRule => ∃ context : List (String × TypeExpr),
@@ -602,26 +602,26 @@ private theorem forall₂_unwrapRule {language : LanguageDef} {signatures : List
       exact kept
 
 /-- Inferring the sorts of the rules' variables keeps a language in the representation of its terms. -/
-theorem unwrapLanguage_inferRuleSorts {language sorted : LanguageDef} {signatures : List LogicRelationDecl}
+theorem unwrapLanguage_inferRuleSorts {language sorted : LanguageDef.Source} {signatures : List LogicRelationDecl}
     (computed : inferRuleSorts language signatures = .ok sorted) (fixed : unwrapLanguage language = language) :
     unwrapLanguage sorted = sorted := by
   obtain ⟨shape, pointwise⟩ := inferRuleSorts_spec computed
   have rules : language.rewrites.map (unwrapRule (bareLabels language)) = language.rewrites := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.rewrites fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.rewrites fixed
   have equations : language.equations.map (unwrapEquation (bareLabels language)) = language.equations := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.equations fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.equations fixed
   rw [shape]
   exact unwrapLanguage_eq_self (forall₂_unwrapRule pointwise rules) equations
 
 /-- Inferring the sorts of all variables keeps a language in the representation of its terms. -/
-theorem unwrapLanguage_inferSorts {language : LanguageDef} {sorted : LogicExtension.layer.Total}
+theorem unwrapLanguage_inferSorts {language : LanguageDef.Source} {sorted : LogicExtension.layer.Total}
     (computed : inferSorts language = .ok sorted) (fixed : unwrapLanguage language = language) :
     unwrapLanguage sorted.1 = sorted.1 := by
   obtain ⟨_, equationsSorted, _, equations, rules, _⟩ := inferSorts_spec computed
   exact unwrapLanguage_inferRuleSorts rules (unwrapLanguage_inferEquationSorts equations fixed)
 
 /-- **An elaborated module's language is in the representation of its terms.** -/
-theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) : unwrapLanguage language = language := by
   unfold elaborate at computed
   cases logic : elaborateWithLogic library module with
@@ -643,9 +643,9 @@ theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : M
               rw [represented] at sorted
               have fixed := unwrapLanguage_inferSorts sorted (unwrapLanguage_normalized basis)
               have rules : sortedTotal.1.rewrites.map (unwrapRule (bareLabels sortedTotal.1)) =
-                  sortedTotal.1.rewrites := congrArg LanguageDef.rewrites fixed
+                  sortedTotal.1.rewrites := congrArg LanguageDef.Source.rewrites fixed
               have equations : sortedTotal.1.equations.map (unwrapEquation (bareLabels sortedTotal.1)) =
-                  sortedTotal.1.equations := congrArg LanguageDef.equations fixed
+                  sortedTotal.1.equations := congrArg LanguageDef.Source.equations fixed
               obtain ⟨rules,equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
               have labels : bareLabels total.1 = bareLabels sortedTotal.1 := by
                 simp only [bareLabels, installed.terms]
@@ -655,7 +655,7 @@ theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : M
 
 /-- **The applied reading of a grammar**: every constructor with its label applied, a bare one too. This is how the
 applied spelling `(PPar {P, ...rest})` reads a bare constructor. -/
-def wrappedGrammar (language : LanguageDef) : LanguageDef :=
+def wrappedGrammar (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with terms := language.terms.map fun rule => { rule with collectionRepresentation := .wrapped } }
 
 theorem matchesParameterRepresentation_unwrap {bare : List (String × CollType)} {parameter : TermParam}
@@ -678,7 +678,7 @@ mutual
   /-- **Unwrapped patterns are typed where the applied spelling is**: a pattern typed in the applied reading of a
   valid grammar, from which unwrapping removes every application of a bare constructor, unwraps to a pattern of the
   same type in the grammar. -/
-  theorem scopedHasType_unwrap {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedHasType_unwrap {language : LanguageDef.Source} (valid : language.validate = [])
       {metaContext : MetaContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : ScopedHasType (wrappedGrammar language) metaContext bound pattern type)
       (removed : appliesBare (bareLabels language) (unwrap (bareLabels language) pattern) = false) :
@@ -747,7 +747,7 @@ mutual
         simp [GrammarRule.bareParams] at shape
   termination_by sizeOf pattern
 
-  theorem scopedArgumentsHaveTypes_unwrap {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedArgumentsHaveTypes_unwrap {language : LanguageDef.Source} (valid : language.validate = [])
       {metaContext : MetaContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ScopedArgumentsHaveTypes (wrappedGrammar language) metaContext bound arguments parameters)
       (removed : appliesBareList (bareLabels language) (arguments.map (unwrap (bareLabels language))) = false) :
@@ -761,7 +761,7 @@ mutual
           (scopedHasType_unwrap valid head removed.1) (scopedArgumentsHaveTypes_unwrap valid tail removed.2)
   termination_by sizeOf arguments
 
-  theorem scopedElementsHaveType_unwrap {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedElementsHaveType_unwrap {language : LanguageDef.Source} (valid : language.validate = [])
       {metaContext : MetaContext} {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
       (typed : ScopedElementsHaveType (wrappedGrammar language) metaContext bound elements type)
       (removed : appliesBareList (bareLabels language) (elements.map (unwrap (bareLabels language))) = false) :
@@ -778,7 +778,7 @@ end
 
 mutual
   /-- Typing reads the grammar only. -/
-  theorem scopedHasType_of_terms_eq {first second : LanguageDef} (same : first.terms = second.terms)
+  theorem scopedHasType_of_terms_eq {first second : LanguageDef.Source} (same : first.terms = second.terms)
       {metaContext : MetaContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : ScopedHasType first metaContext bound pattern type) :
       ScopedHasType second metaContext bound pattern type := by
@@ -796,7 +796,7 @@ mutual
         exact .collectionConstructor (same ▸ member) shape (scopedElementsHaveType_of_terms_eq same elements) rest
   termination_by sizeOf pattern
 
-  theorem scopedArgumentsHaveTypes_of_terms_eq {first second : LanguageDef} (same : first.terms = second.terms)
+  theorem scopedArgumentsHaveTypes_of_terms_eq {first second : LanguageDef.Source} (same : first.terms = second.terms)
       {metaContext : MetaContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ScopedArgumentsHaveTypes first metaContext bound arguments parameters) :
       ScopedArgumentsHaveTypes second metaContext bound arguments parameters := by
@@ -807,7 +807,7 @@ mutual
           (scopedArgumentsHaveTypes_of_terms_eq same tail)
   termination_by sizeOf arguments
 
-  theorem scopedElementsHaveType_of_terms_eq {first second : LanguageDef} (same : first.terms = second.terms)
+  theorem scopedElementsHaveType_of_terms_eq {first second : LanguageDef.Source} (same : first.terms = second.terms)
       {metaContext : MetaContext} {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
       (typed : ScopedElementsHaveType first metaContext bound elements type) :
       ScopedElementsHaveType second metaContext bound elements type := by
@@ -820,16 +820,16 @@ end
 
 /-- **Spelling separated**: unwrapping changes only rules that apply a bare constructor on a side, rules which have
 no typing (`not_ruleTyping_of_appliesBare`). Every module of the corpus is (`BareCollectionSpellingControls`). -/
-def SpellingSeparated (language : LanguageDef) : Prop :=
+def SpellingSeparated (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, unwrapRule (bareLabels language) rule = rule ∨
     appliesBare (bareLabels language) rule.left = true ∨ appliesBare (bareLabels language) rule.right = true
 
 /-- Whether a language is spelling separated, rule by rule. -/
-def checkSpellingSeparated (language : LanguageDef) : Bool :=
+def checkSpellingSeparated (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rule => decide (unwrapRule (bareLabels language) rule = rule) ||
     appliesBare (bareLabels language) rule.left || appliesBare (bareLabels language) rule.right
 
-theorem spellingSeparated_of_check {language : LanguageDef} (checked : checkSpellingSeparated language = true) :
+theorem spellingSeparated_of_check {language : LanguageDef.Source} (checked : checkSpellingSeparated language = true) :
     SpellingSeparated language := by
   intro rule member
   have holds := List.all_eq_true.mp checked rule member
@@ -841,7 +841,7 @@ theorem spellingSeparated_of_check {language : LanguageDef} (checked : checkSpel
 
 section Separated
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {free : FreeTypeContext}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 mutual
   /-- **Nothing is lost**: when unwrapping changes only rules that apply a bare constructor on a side, every sorted
@@ -912,7 +912,7 @@ end Separated
 
 /-- The engine's base evaluator does not read the rules, so **nothing is lost** under it. -/
 theorem sortedStepAt_unwrapLanguage_engine {relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv}
-    {language : LanguageDef} {free : FreeTypeContext} (valid : language.validate = [])
+    {language : LanguageDef.Source} {free : FreeTypeContext} (valid : language.validate = [])
     (separated : SpellingSeparated language) {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern}
     (step : SortedStepAt (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv) language free fuel bound
@@ -925,7 +925,7 @@ theorem sortedStepAt_unwrapLanguage_engine {relEnv : Mettapedia.OSLF.MeTTaIL.Eng
 
 /-- **A rule whose left side applies a bare constructor types its redexes vacuously**, in a valid grammar: no object
 term is one. -/
-theorem ruleTypesRedexes_of_appliesBare {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem ruleTypesRedexes_of_appliesBare {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (valid : language.validate = []) {free : FreeTypeContext} {contexts : Set (List TypeExpr)}
     {rule : RewriteRule} (applies : appliesBare (bareLabels language) rule.left = true) :
     SortedRewriting.RuleTypesRedexes signatures language free contexts rule := by
@@ -938,7 +938,7 @@ theorem ruleTypesRedexes_of_appliesBare {signatures : List LogicRelationDecl} {l
 evaluator that does not read the rules, every reference step from an object term is a reference step of the
 presentation's unwrapping, when unwrapping changes only rules that apply a bare constructor on a side. -/
 theorem step_unwrapLanguage {signatures : List LogicRelationDecl} {base : BasePremiseEvaluator}
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : WellSorted.CollectionChoiceDeterministic language) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} (evaluator : SortedRewriting.SortedEvaluator signatures base language free)
     (presentation : SortedRewriting.TypesRedexes signatures language free contexts)

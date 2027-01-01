@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationLangua
 /-!
 # Exact execution of authored definitional CNF generation
 
-This module connects the authored CNF-generation LanguageDef to an independent
+This module connects the authored CNF-generation LanguageDef.Source to an independent
 pattern-level derivation.  The derivation does not invoke the rewrite engine.
 Its execution theorem proves exact singleton reduction, preserving clause
 order and multiplicity.

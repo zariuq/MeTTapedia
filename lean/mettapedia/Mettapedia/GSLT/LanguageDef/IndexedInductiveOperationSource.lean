@@ -120,7 +120,7 @@ def nullaryNames (symbols : List (Symbol Head)) : List String :=
   symbols.filterMap fun symbol =>
     if symbol.arity == 0 && (findSymbol symbols symbol.name).isSome then some symbol.name else none
 
-/-- Reuse the maintained module/LanguageDef resolver. The source profile
+/-- Reuse the maintained module/LanguageDef.Source resolver. The source profile
 supplies its admitted nullary labels; no private resolver is introduced. -/
 def resolveNames (symbols : List (Symbol Head)) (policy : NamePolicy) (pattern : Pattern) : Pattern :=
   match policy with

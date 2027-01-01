@@ -30,7 +30,7 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.NucleusDerivedModalTyping
 
 /-! ## Positive instance: quotation and choice glued along MeTTaZero -/
 
-def zeroWithChoice : LanguageDef :=
+def zeroWithChoice : LanguageDef.Source :=
   { Mettapedia.Languages.MeTTa.MeTTaZero.language with
     name := "metta-zero-with-choice"
     terms := Mettapedia.Languages.MeTTa.MeTTaZero.language.terms ++
@@ -38,7 +38,7 @@ def zeroWithChoice : LanguageDef :=
     rewrites := Mettapedia.Languages.MeTTa.MeTTaZero.language.rewrites ++
       [chooseLeftRewrite, chooseRightRewrite] }
 
-def quoteAndChoice : LanguageDef :=
+def quoteAndChoice : LanguageDef.Source :=
   glue "metta-zero-quote-and-choice"
     Mettapedia.Languages.MeTTa.MeTTaZero.language
     Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef.language
@@ -103,7 +103,7 @@ theorem clashingQuote_ne_quoteConstructor :
 /-- No presentation with duplicate-free constructor labels contains both the
 probe's quotation constructor and its rival: the same label at two categories
 is an obstruction to any gluing that keeps both. -/
-theorem no_presentation_glues_clash (presentation : LanguageDef)
+theorem no_presentation_glues_clash (presentation : LanguageDef.Source)
     (quoteMember :
       Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef.quoteConstructor ∈ presentation.terms)
     (clashMember : clashingQuote ∈ presentation.terms) :

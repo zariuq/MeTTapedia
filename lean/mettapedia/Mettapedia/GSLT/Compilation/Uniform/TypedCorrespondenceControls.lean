@@ -49,14 +49,14 @@ open EquationRules (clausesOf clausesOf_spec)
 open TypedCorrespondence (derives_step_iff_typed splicesClose_of_object)
 
 /-- The empty environment offers no rows of its own. -/
-theorem empty_rows (language : LanguageDef) (free : FreeTypeContext) :
+theorem empty_rows (language : LanguageDef.Source) (free : FreeTypeContext) :
     ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
       relationArgTypes? [] relation asked.length = some argTypes →
       row ∈ RelationEnv.empty.tuples relation asked → RowSorted language free argTypes row :=
   fun _ member => absurd member List.not_mem_nil
 
 /-- With no relation declared, the built-in rows answer no declared relation. -/
-theorem empty_builtinRows (language : LanguageDef) (free : FreeTypeContext) :
+theorem empty_builtinRows (language : LanguageDef.Source) (free : FreeTypeContext) :
     ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
       relationArgTypes? [] relation asked.length = some argTypes →
       row ∈ builtinRelationTuples language relation asked → RowSorted language free argTypes row :=

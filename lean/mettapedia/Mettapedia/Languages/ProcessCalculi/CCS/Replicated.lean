@@ -65,7 +65,7 @@ co-actions and the silent action as guards.
   inaction, idempotence, distribution and duplication of replication; besides the laws of the parallel bag and of the
   multiset of summands
 - **Reductions**: React, Tau, ParCong and ResCong -/
-def ccsRepCalc : LanguageDef :=
+def ccsRepCalc : LanguageDef.Source :=
   { name := "CCSRep"
     types := ["Proc", "Name", "Guard"]
     terms := [ccsCalc.terms[0], ccsCalc.terms[1], ccsCalc.terms[2], ccsCalc.terms[3], ccsCalc.terms[4],
@@ -82,41 +82,41 @@ theorem ccsRepCalc_equations : ccsRepCalc.equations = replicationBlockLaws ccsRe
 
 /-! ## Admission -/
 
-theorem ccsRep_react_validates : LanguageDef.validateRewrite ccsRepCalc ccsReactRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem ccsRep_react_validates : LanguageDef.Source.validateRewrite ccsRepCalc ccsReactRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [ccsReactRewrite, ccsRepCalc, ccsCalc, ccsRepRule]
 
-theorem ccsRep_tau_validates : LanguageDef.validateRewrite ccsRepCalc ccsTauRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem ccsRep_tau_validates : LanguageDef.Source.validateRewrite ccsRepCalc ccsTauRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [ccsTauRewrite, ccsRepCalc, ccsCalc, ccsRepRule]
 
-theorem ccsRep_parCong_validates : LanguageDef.validateRewrite ccsRepCalc ccsParCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem ccsRep_parCong_validates : LanguageDef.Source.validateRewrite ccsRepCalc ccsParCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
       | rule_patterns [ccsParCongRewrite, ccsRepCalc, ccsCalc, ccsRepRule]
 
-theorem ccsRep_resCong_validates : LanguageDef.validateRewrite ccsRepCalc ccsResCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem ccsRep_resCong_validates : LanguageDef.Source.validateRewrite ccsRepCalc ccsResCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
       | rule_patterns [ccsResCongRewrite, ccsRepCalc, ccsCalc, ccsRepRule]
 
 theorem ccsRep_equations_validate :
-    ∀ equation ∈ ccsRepCalc.equations, LanguageDef.validateEquation ccsRepCalc equation = [] := by
+    ∀ equation ∈ ccsRepCalc.equations, LanguageDef.Source.validateEquation ccsRepCalc equation = [] := by
   intro equation membership
   simp only [ccsRepCalc, replicationBlockLaws, blockLaws, replicationLaws, ccsBlock, List.map_cons, List.map_nil,
     List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
       first
         | rfl
         | decide
@@ -126,7 +126,7 @@ theorem ccsRep_equations_validate :
 
 /-- CCS with replication passes the declaration gate. -/
 theorem ccsRepCalc_validate_eq_nil : ccsRepCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -148,7 +148,7 @@ theorem ccsRepCalc_validate_eq_nil : ccsRepCalc.validate = [] := by
 reduction hypotheses, and each law has the same variables on both sides. -/
 theorem ccsRepCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     ccsRepCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     rw [ccsRepCalc_rewrites] at membership
     simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
@@ -181,7 +181,7 @@ theorem ccsRepCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 
 /-- The calculus passes the ordered binding-flow gate with no relation mode. -/
 theorem ccsRepCalc_executionAdmissionErrors_eq_nil : ccsRepCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes ccsRepCalc ccsRepCalc_validate_eq_nil
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes ccsRepCalc ccsRepCalc_validate_eq_nil
     (ccsRepCalc_executionFlowErrors_eq_nil [])
 
 /-! ## A calculus with restriction and replication -/

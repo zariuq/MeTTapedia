@@ -5,7 +5,7 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # MM0-Lite Language Definition
 
-A minimal proof-checking kernel in `LanguageDef` form.
+A minimal proof-checking kernel in `LanguageDef.Source` form.
 
 Design:
 - stack machine for proof terms
@@ -22,7 +22,7 @@ namespace Mettapedia.Languages.MM0Lite.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def mm0Lite : LanguageDef := {
+def mm0Lite : LanguageDef.Source := {
   name := "MM0Lite",
   types := ["Formula", "Instr", "Program", "Stack", "ProofResult", "ProofState", "Thm"],
   terms := [

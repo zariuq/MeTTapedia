@@ -171,12 +171,12 @@ theorem spacesAndRegions_weak :
       (∃ subject, isMatchCorrectAux subject = true ∧
         premise = .relationQuery "PrimeStep" [.fvar "space", subject, .fvar "answer"]) ∨
       ∃ source target, premise = .congruence source target) ∧
-    (∀ (ambientSpace : Pattern) (lang : LanguageDef) (bindings : Bindings) (subject : Pattern),
+    (∀ (ambientSpace : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern),
         regionEvaluator anySubject ambientSpace lang bindings
             (.relationQuery "AmbientStep" [subject, .fvar "answer"]) =
           (admittedAnswers anySubject ambientSpace (applyBindings bindings subject)).map
             fun result => ("answer", result) :: bindings) ∧
-    (∀ (ambientSpace : Pattern) (lang : LanguageDef) (bindings : Bindings) (subject : Pattern),
+    (∀ (ambientSpace : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern),
         regionEvaluator anySubject ambientSpace lang bindings
             (.relationQuery "PrimeStep" [.fvar "space", subject, .fvar "answer"]) =
           (admittedAnswers anySubject (applyBindings bindings (.fvar "space"))
@@ -264,7 +264,7 @@ theorem spacesAndRegions_run_termStep_iff {ambientSpace : Pattern} {stage : List
             (termSetoid (regionEvaluator admits ambientSpace) spacesAndRegions
               ⟨.base "Atom", stage⟩).r target
                 (runTermIn spacesAndRegions_declaresRun space next) := by
-  have general : ∀ (lang : LanguageDef) (same : lang = allHeaded) (declares : DeclaresRun lang)
+  have general : ∀ (lang : LanguageDef.Source) (same : lang = allHeaded) (declares : DeclaresRun lang)
       (space : Contexts.Term lang ⟨.base "Space", stage⟩)
       (atom target : Contexts.Term lang ⟨.base "Atom", stage⟩),
       TermStep (regionEvaluator admits ambientSpace) lang (runTermIn declares space atom) target ↔

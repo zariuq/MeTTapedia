@@ -27,7 +27,7 @@ open Mettapedia.OSLF.NativeTypes.Semantics.Presheaf
 
 /-- Structural graphs use full native predicate equality. Removing a required
 logical feature refuses the certificate, rather than refuting the type. -/
-def structuralVocabulary (language : LanguageDef) (enabled : NativeLogic.Fragment) :
+def structuralVocabulary (language : LanguageDef.Source) (enabled : NativeLogic.Fragment) :
     Option NativeLogic.CheckResult := do
   let logic := {BindingPipeline.Controls.fullLogic with native := enabled}
   let installed ← (generateLanguage language .star BindingPipeline.Controls.fragment logic).toOption
@@ -45,7 +45,7 @@ def runVocabulary : IO Unit := do
       throw (IO.userError ("Structural vocabulary control failed: " ++ label))
     IO.eprintln ("Checked vocabulary: " ++ label)
 
-def checkGeneratedEvidence (language : LanguageDef) : Bool :=
+def checkGeneratedEvidence (language : LanguageDef.Source) : Bool :=
   match generateLanguage language with
   | .error _ => false
   | .ok installed =>
@@ -64,7 +64,7 @@ def checkGeneratedEvidence (language : LanguageDef) : Bool :=
         installed.check certificate certificate.root.conclusion == .accepted
       structural && responses && cube
 
-def searchStructural (language : LanguageDef) : Bool :=
+def searchStructural (language : LanguageDef.Source) : Bool :=
   match generateLanguage language with
   | .error _ => false
   | .ok installed =>
@@ -73,7 +73,7 @@ def searchStructural (language : LanguageDef) : Bool :=
         let certificate := Certificates.Refinement.erase (installed.structuralEvidence constructor)
         (prepared.search certificate.root.conclusion prepared.factories.length).found.isSome
 
-def nativeAnswers (language : LanguageDef) :
+def nativeAnswers (language : LanguageDef.Source) :
     Option (BindingPipeline.Installed.NativeAnswer × BindingPipeline.Installed.NativeAnswer ×
       NativeLogic.CheckResult) := do
   let installed ← (generateLanguage language).toOption
@@ -163,7 +163,7 @@ def runReceipts (installed : Installed) (ambient : List String) (sort : String)
     IO.println (ReceiptControls.renderFrame frame)
 
 structure Fixture where
-  language : LanguageDef
+  language : LanguageDef.Source
   sort : String
   pattern : Pattern
   budget : Nat
@@ -173,7 +173,7 @@ def fixtures : List Fixture :=
    ⟨BindingPipeline.Controls.originalMachine, "Cfg", BindingPipeline.Controls.machineSource.term, 500⟩,
    ⟨BindingPipeline.Controls.originalLetCase, "Computation", BindingPipeline.Controls.letCaseSource.term, 2000⟩]
 
-def withLanguage (language : LanguageDef) (action : Installed → IO Unit) : IO Unit := do
+def withLanguage (language : LanguageDef.Source) (action : Installed → IO Unit) : IO Unit := do
   match generateLanguage language with
   | .error reason => throw (IO.userError ("Generation refused: " ++ reprStr reason))
   | .ok installed => action installed

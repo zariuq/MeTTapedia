@@ -353,10 +353,12 @@
             (cmp:waiting-texts $ws $all))))
 
 ; ---- which of two waiting rewrites fires first: the word a Strategy block for the theory gives them ----
-(= (cmp:word-blocks $theory LNil) LNil)
-(= (cmp:word-blocks $theory (LCons $b $bs))
-   (let $rest (cmp:word-blocks $theory $bs)
-     (if (and (== (gslt:label $b) "NormalWords") (== $theory (strategy:path (gslt:child $b 1)))) (LCons $b $rest) $rest)))
+(= (cmp:word-blocks $theory $wait LNil) LNil)
+(= (cmp:word-blocks $theory $wait (LCons $b $bs))
+   (let $rest (cmp:word-blocks $theory $wait $bs)
+     (if (and (== (gslt:label $b) "NormalWords") (== $theory (strategy:path (gslt:child $b 1))))
+         (if (== (cmp:word-of $wait (gslt:child $b 3)) none) $rest (LCons $b $rest))
+         $rest)))
 (= (cmp:word-of $name LNil) none)
 (= (cmp:word-of $name (LCons (word $n $items) $rows)) (if (== $n $name) $items (cmp:word-of $name $rows)))
 (= (cmp:order-of $rows $name)
@@ -371,7 +373,7 @@
       ($bad $bad))))
 (= (cmp:order $theory $blocks LNil) (Ok later))
 (= (cmp:order $theory $blocks (LCons $r $rs))
-   (let $rows (case (cmp:word-blocks $theory $blocks) (((LCons $b LNil) (gslt:child $b 3)) ($o LNil)))
+   (let $rows (case (cmp:word-blocks $theory (cmp:rule-name $r) $blocks) (((LCons $b LNil) (gslt:child $b 3)) ($o LNil)))
      (case (cmp:order-of $rows (cmp:rule-name $r)) (((Ok $order) (cmp:one-order $rows $order $rs)) ($bad $bad)))))
 
 ; ---- the rules every comparison has ----
@@ -480,6 +482,13 @@
 (= (cmp:live $grules $eqs $rules)
    (cmp:close-sorts (cek:add-unique-list (cmp:join (cmp:root-sorts $rules $grules) (cmp:root-sorts $eqs $grules)) LNil) $grules))
 (= (cmp:scope) (case (gslt:demand-rules 0 (gslt:scope-clauses) LNil) (((Rules $scope) (gslt:rules-text $scope)))))
+; Both the comparison and its activation records need set semantics.
+; Use the collection directive of the installed interpreter. A directive
+; written in another vocabulary may be silently read as an ordinary fact.
+(= (cmp:collection)
+   (let $reading (car-atom (tcalc:outcomes "(step every)" ""))
+     (filter-atom $reading $field
+       (case $field ((($_ multiset) true) (($_ set) true) ($_ false))))))
 (= (cmp:write $mode $full $active $grules $eqs $rules $rules0 $values $vals $strs $waits $order $views $moves)
    (let* (($live (cmp:live $grules $eqs $rules))
           ($run (cmp:lines $moves))
@@ -489,8 +498,11 @@
           ($asks (cmp:lines (cmp:join (cmp:per-sort $active question) (cmp:join (cmp:per-sort $active (unfold $mode $order)) (cmp:per-sort $active lift)))))
           ($extra (cmp:lines (cmp:join (cmp:view-texts $views) (cmp:join (cmp:unviewed $vals (cmp:viewed $views)) (cmp:waiting-texts $waits $waits)))))
           ($common (cmp:common)) ($scope (cmp:scope)))
-     (tcalc:comparison $full $waits
-       (format-args "; comparison: a derived machine\n(space set)\n(step every)\n{}{}{}{}{}{}\n{}" ($run $ends $fields $asks $extra $common $scope)))))
+     (case (cmp:collection)
+       (((($key $_)) (tcalc:comparison $full $waits
+          (format-args "; comparison: a derived machine\n{}\n(step every)\n{}{}{}{}{}{}\n{}"
+                       ((repr ($key set)) $run $ends $fields $asks $extra $common $scope))))
+        ($other (cmp:refuse "expected one collection directive for set semantics" $other))))))
 (= (cmp:entries $selected) (let ($head $tail) (decons-atom $selected) (gslt:tuple-list $tail)))
 
 (= (cmp:in-theory $theory $result)
@@ -513,8 +525,14 @@
       ((strategy:error $why $where) (cmp:refuse "invalid Strategy selection" ($why $where))))))
 
 ; ---- a question ----
-(= (cmp:read-terms $lang LNil) LNil)
-(= (cmp:read-terms $lang (LCons $t $ts)) (let $x (gslt:encode (occ:read-object $lang $t)) (LCons $x (cmp:read-terms $lang $ts))))
+; Reject a missing or ambiguous operand here. An empty set of parses
+; cannot serve as a negative answer about conversion.
+(= (cmp:read-terms $lang LNil) (Ok LNil))
+(= (cmp:read-terms $lang (LCons $t $ts))
+   (case (collapse (gslt:encode (occ:read-object $lang $t)))
+     ((($x) (case (cmp:read-terms $lang $ts)
+              (((Ok $xs) (Ok (LCons $x $xs))) ($bad $bad))))
+      ($_ (cmp:refuse "expected one readable comparison term" $t)))))
 (= (cmp:valid-rank $rank)
    (if (== (get-type $rank) Number)
        (and (str:is-all-in digit (repr $rank)) (< $rank 9223372036854775808)) False))
@@ -530,8 +548,11 @@
 (= (cmp:atoms $lang (LCons $item $more) $i)
    (case (cmp:input-row $item $i)
      (((Ok (row $relation $rank $terms))
-       (case (cmp:atoms $lang $more (+ $i 1))
-         (((Ok $rest) (Ok (LCons (holds $relation $rank (cmp:cells (cmp:read-terms $lang $terms))) $rest)))
+       (case (cmp:read-terms $lang $terms)
+         (((Ok $values)
+           (case (cmp:atoms $lang $more (+ $i 1))
+             (((Ok $rest) (Ok (LCons (holds $relation $rank (cmp:cells $values)) $rest)))
+              ($bad $bad))))
           ($bad $bad))))
       ($bad $bad))))
 (= (cmp:forms LNil) LNil)
@@ -596,12 +617,14 @@
      (((tcalc:comparison $lang $waits $text)
        (case (cmp:atoms $lang $atoms 0)
          (((Ok $held)
-           (let* (($a (gslt:encode (occ:read-object $lang $left))) ($b (gslt:encode (occ:read-object $lang $right)))
-                  ($seen (cmp:mentions $waits $a (cmp:mentions $waits $b (cmp:atom-mentions $waits $held LNil))))
-                  ($heads (cmp:all-heads $waits $held $seen))
-                  ($facts (cmp:lines (cmp:forms (cmp:install-entries $heads $waits $held))))
-                  ($q (repr (question $sort $a $b))) ($c (repr (compare $sort $a $b))))
-             (format-args "{}\n(budget {})\n(halt (verdict yes))\n(halt (verdict no))\n{}\n{}\n{}\n" ($text $budget $facts $q $c))))
+           (case (cmp:read-terms $lang (LCons $left (LCons $right LNil)))
+             (((Ok (LCons $a (LCons $b LNil)))
+               (let* (($seen (cmp:mentions $waits $a (cmp:mentions $waits $b (cmp:atom-mentions $waits $held LNil))))
+                      ($heads (cmp:all-heads $waits $held $seen))
+                      ($facts (cmp:lines (cmp:forms (cmp:install-entries $heads $waits $held))))
+                      ($q (repr (question $sort $a $b))) ($c (repr (compare $sort $a $b))))
+                 (format-args "{}\n(budget {})\n(halt (verdict yes))\n(halt (verdict no))\n{}\n{}\n{}\n" ($text $budget $facts $q $c))))
+              ($bad $bad))))
           ($bad $bad))))
       ($bad $bad))))
 (= (tcalc:compare-with $comparison $sort $atoms $left $right $budget)

@@ -230,7 +230,7 @@ end Same
 
 /-- **A side of an equation is one member, or it stands at another sort**: it begins with a constructor other than the
 unit, or it is a variable of another sort, or a collection that no constructor of the sort takes as it is. -/
-def oneMember (language : LanguageDef) (sort : String) (unit : Option String) (equation : Equation) : Pattern → Bool
+def oneMember (language : LanguageDef.Source) (sort : String) (unit : Option String) (equation : Equation) : Pattern → Bool
   | .apply label _ => unit != some label
   | .fvar name => equation.typeContext.all fun entry => entry.1 != name || entry.2 != .base sort
   | .collection kind _ _ => language.terms.all fun rule => rule.category != sort || match rule.bareParams with
@@ -241,12 +241,12 @@ def oneMember (language : LanguageDef) (sort : String) (unit : Option String) (e
 
 /-- **An equation between members, or at another sort.** It may have conditions, rests of collections, variables that
 move across binders, and variables on one side only. -/
-def betweenMembers (language : LanguageDef) (sort : String) (unit : Option String) (equation : Equation) : Bool :=
+def betweenMembers (language : LanguageDef.Source) (sort : String) (unit : Option String) (equation : Equation) : Bool :=
   oneMember language sort unit equation equation.left && oneMember language sort unit equation equation.right
 
 section Equations
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort : String} {unit : Option String}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort : String} {unit : Option String}
 
 /-- No constructor of the sort takes such a collection. -/
 theorem no_collection {equation : Equation} {kind : CollType} {elements : List Pattern} {rest : Option String}
@@ -367,7 +367,7 @@ end Equations
 
 /-- **The laws of a collection are the only ones at its sort**: it is written bare, no other constructor of the sort has
 laws or writes such collections, and each equation of the definition is between members or at another sort. -/
-structure OnlyLaws (language : LanguageDef) (rule : GrammarRule) (kind : CollType) (unit : Option String) : Prop where
+structure OnlyLaws (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType) (unit : Option String) : Prop where
   bare : rule.collectionRepresentation = .bare
   only : ∀ other ∈ language.terms, other.category = rule.category → ∀ name elementType,
     other.bareParams = [.simple name (.collection kind elementType)] → elementType = .base rule.category
@@ -377,7 +377,7 @@ structure OnlyLaws (language : LanguageDef) (rule : GrammarRule) (kind : CollTyp
 
 section Equal
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {unit : Option String} {bound : List TypeExpr}
 
 /-- The constructor with which a term begins. -/
@@ -386,7 +386,7 @@ def head? : Pattern → Option String
   | _ => none
 
 /-- Equal members. If the definition has no equations of its own, they begin with the same constructor. -/
-def Partners (base : BasePremiseEvaluator) (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr)
+def Partners (base : BasePremiseEvaluator) (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr)
     (first second : Pattern) : Prop :=
   EqualIn base language bound type first second ∧ (language.equations = [] → head? first = head? second)
 
@@ -736,7 +736,7 @@ def Reach.allows : Reach → ℕ → Prop
 
 section Counted
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {unit : Option String} {bound : List TypeExpr} {rewrite : RewriteRule}
 
 /-- **What a rewrite can meet, counted in members.** If its left side begins with a constructor, it meets no part with

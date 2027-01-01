@@ -10,7 +10,7 @@ public import Mettapedia.Languages.IMP.SpecProfile
 # IMP
 
 Imperative core language package:
-- Lean `LanguageDef` with explicit continuation/state semantics
+- Lean `LanguageDef.Source` with explicit continuation/state semantics
 - lookup, transition, rewrite, and syntax-profile artifacts
 - Lean-side export interface for mettail-rust consumption
 -/

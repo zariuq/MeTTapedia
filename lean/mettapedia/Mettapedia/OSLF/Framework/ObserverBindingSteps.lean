@@ -24,7 +24,7 @@ open Substitution
 
 namespace Site
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {s : Site}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {s : Site}
   {arguments : List Pattern} {nm : Option String} {body value : Pattern}
 
 theorem projection_delivers (s : Site) (b : Bindings) :
@@ -101,7 +101,7 @@ theorem generated {cut : CollType} {opened bags : List String}
     rwa [applyBindingsForRule, applyBindingsForRuleUsing_empty,application_result] at step
 
 /-- Both administrative requests in one two-step observation. -/
-def Observes (base : BasePremiseEvaluator) (lang : LanguageDef) (s : Site)
+def Observes (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (s : Site)
     (args : List Pattern) (value out : Pattern) : Prop :=
   ∃ stored, Step base lang (s.project args) stored ∧
     Step base lang (s.invoke stored value) out

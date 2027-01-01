@@ -302,7 +302,7 @@ def mulDiscard : RewriteRule where
   right := pMul (.fvar "q") (.fvar "r")
 
 /-- A weak commutative monoid presentation. -/
-def weakMonoidLang : LanguageDef where
+def weakMonoidLang : LanguageDef.Source where
   name := "WeakCommutativeMonoid"
   types := ["M"]
   terms := []
@@ -352,7 +352,7 @@ def mulCommRenamed : Equation where
   right := pMul (.fvar "yy") (.fvar "xx")
 
 /-- The same theory under the renamed law. -/
-def weakMonoidLangRenamed : LanguageDef :=
+def weakMonoidLangRenamed : LanguageDef.Source :=
   { weakMonoidLang with equations := [mulCommRenamed] }
 
 /-- The rely parameters are `q` and `r`; the renamed law mentions neither. -/

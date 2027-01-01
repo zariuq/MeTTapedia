@@ -11,7 +11,7 @@ presentation meet here.  The mathematical side retains the source proof,
 dependent consumer, trace interpretation, semantic quotient, and generated
 map-fusion observation.  The operational side is no longer an abstract step
 relation: it is the GSLT and OSLF mechanically generated from executable
-`LanguageDef` rules.
+`LanguageDef.Source` rules.
 
 The connection deliberately keeps universe-head equality at a separate
 semantic interface.  The finite rule presentation is exact for computation;

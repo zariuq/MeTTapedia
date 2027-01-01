@@ -50,12 +50,12 @@ theorem liftSome {α β : Type} {f : α → β} {a b : Option α} (eq : a.map f 
   obtain ⟨y,hit,h⟩ := Option.map_eq_some_iff.mp eq.symm
   exact ⟨y,hit,h.symm⟩
 
-structure Simulation (env : RelationEnv) (l k : LanguageDef) (E F : Setoid Pattern) : Prop where
+structure Simulation (env : RelationEnv) (l k : LanguageDef.Source) (E F : Setoid Pattern) : Prop where
   provider : Independent env
   rules : l.rewrites.map rule = k.rewrites.map rule
   equations : Lifts E F
 
-variable {env : RelationEnv} {l k : LanguageDef} {E F : Setoid Pattern}
+variable {env : RelationEnv} {l k : LanguageDef.Source} {E F : Setoid Pattern}
 
 theorem Lifts.tuple {xs ys zs : List Pattern} (h : Lifts E F)
     (pairs : List.Forall₂ E.r xs ys) (eq : BinderProjection.tuple xs = BinderProjection.tuple zs) :

@@ -37,7 +37,7 @@ def childDepth (child : SortedChild) : Nat × Pattern × Pattern :=
 /-- A scoped premise extends the exact ambient sort list; a root
 congruence premise leaves it unchanged. Base premises have no child. -/
 def PremiseSkeleton.sortedChild?
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premise : Premise}
     {initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -55,7 +55,7 @@ def PremiseSkeleton.sortedChild?
 /-- Every sorted child projects to precisely the previously published
 depth-indexed child, including its source and target patterns. -/
 theorem PremiseSkeleton.sortedChild?_depth
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premise : Premise}
     {initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -79,7 +79,7 @@ theorem PremiseSkeleton.sortedChild?_depth
 /-- The whole ordered premise skeleton retains one full sort context for
 each recursive child, without merging repeated children. -/
 def RunSkeleton.sortedChildren
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premises : List Premise}
     {initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -94,7 +94,7 @@ def RunSkeleton.sortedChildren
 /-- Erasing the sorted context commutes with the complete ordered list of
 recursive premises, including repeated equal endpoint pairs. -/
 theorem RunSkeleton.sortedChildren_depth
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premises : List Premise}
     {initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -112,7 +112,7 @@ theorem RunSkeleton.sortedChildren_depth
 /-- One authored scoped premise has exactly one child, in the actual sort
 extension named by that premise. -/
 theorem RunSkeleton.single_scoped_sorted_child
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {step : ScopedStepPremise}
     {initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -130,7 +130,7 @@ theorem RunSkeleton.single_scoped_sorted_child
           exact ⟨stepShape.childSource, stepShape.childTarget, rfl⟩
 
 theorem RunSkeleton.single_scoped_sorted_child_of_eq
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premises : List Premise}
     {initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -147,14 +147,14 @@ theorem RunSkeleton.single_scoped_sorted_child_of_eq
 /-- A whole-rule constructor's children retain the local binder sorts of
 each recursive premise in the author's original order. -/
 def RuleSkeleton.sortedChildren
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr) {source target : Pattern}
     (shape : RuleSkeleton RuleHistory relEnv lang ambient.length
       source target) : List SortedChild :=
   RunSkeleton.sortedChildren ambient shape.premises
 
 theorem RuleSkeleton.sortedChildren_depth
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr) {source target : Pattern}
     (shape : RuleSkeleton RuleHistory relEnv lang ambient.length
       source target) :
@@ -163,7 +163,7 @@ theorem RuleSkeleton.sortedChildren_depth
   RunSkeleton.sortedChildren_depth ambient shape.premises
 
 theorem RuleSkeleton.single_scoped_sorted_child
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr) {source target : Pattern}
     (shape : RuleSkeleton RuleHistory relEnv lang ambient.length
       source target) {step : ScopedStepPremise}
@@ -191,7 +191,7 @@ def Judgment.depth (judgment : Judgment) :
 /-- The sort-indexed finite rule presentation reuses the authored
 oracle-independent constructors, but addresses each recursive premise in
 its actual binder extension. -/
-def presentation (relEnv : RelationEnv) (lang : LanguageDef) :
+def presentation (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     FinitePresentation Unit (fun _ => Judgment) where
   Shape := fun _ judgment =>
     match judgment.fuel with
@@ -208,7 +208,7 @@ def presentation (relEnv : RelationEnv) (lang : LanguageDef) :
 /-- Forgetting sort labels recovers every recursive address of the existing
 finite scoped presentation, including positions at repeated endpoints. -/
 theorem presentation_premises_depth
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (shape : (presentation relEnv lang).Shape () judgment) :
     ((presentation relEnv lang).premises () judgment shape).map
@@ -253,7 +253,7 @@ private theorem get_of_map_eq {Source Target : Type}
 
 /-- Erasing sort lists is a cartesian map of rule polynomials: every
 constructor and every individual recursive premise position is retained. -/
-def depthPolynomialMap (relEnv : RelationEnv) (lang : LanguageDef) :
+def depthPolynomialMap (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Hom (presentation relEnv lang).polynomial
       (ScopedOperationalPresentation.presentation relEnv lang).polynomial
       (fun _ judgment => judgment.depth) where
@@ -286,7 +286,7 @@ def depthPolynomialMap (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- Forget sort labels throughout a complete free derivation, recursively
 transporting every premise by the cartesian rule-presentation map. -/
-noncomputable def eraseTree (relEnv : RelationEnv) (lang : LanguageDef)
+noncomputable def eraseTree (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment) :
     (presentation relEnv lang).Derivation () judgment →
       (ScopedOperationalPresentation.presentation relEnv lang).Derivation ()
@@ -294,7 +294,7 @@ noncomputable def eraseTree (relEnv : RelationEnv) (lang : LanguageDef)
   (depthPolynomialMap relEnv lang).mapFix () judgment
 
 theorem sorted_derivation_has_depth_derivation
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (available : Nonempty ((presentation relEnv lang).Derivation ()
       judgment)) :

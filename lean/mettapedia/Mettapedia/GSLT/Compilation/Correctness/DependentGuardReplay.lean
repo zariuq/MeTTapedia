@@ -60,7 +60,7 @@ theorem provide (us : List Use) (good : ∀ u ∈ us, enabled γ u) :
     obtain ⟨cs,rfl,ready⟩ := ih tail
     exact ⟨⟨u,proof⟩ :: cs,rfl,by rw [List.all_cons,checked,ready];rfl⟩
 
-variable (base : Engine.RelationEnv) (host : LanguageDef)
+variable (base : Engine.RelationEnv) (host : LanguageDef.Source)
 
 def readStep (cs : List (CitationFor L)) (s : Pattern) (w : Witness) : Option Pattern := do
   guard (cs.all (verified γ))

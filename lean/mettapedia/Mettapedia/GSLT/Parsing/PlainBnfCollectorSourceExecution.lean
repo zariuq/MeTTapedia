@@ -88,7 +88,7 @@ def reversalRules? : Option (List RewriteRule) := do
   let consRule ← sourceRule? 48 >>= lowerRule?
   some [nilRule, consRule]
 
-def reversalLanguage : LanguageDef :=
+def reversalLanguage : LanguageDef.Source :=
   { name := "PlainBnfAuthoredDefinitionReversal", types := [], terms := [],
     equations := [], rewrites := reversalRules?.getD [] }
 
@@ -459,7 +459,7 @@ theorem duplicate_diagnostics_are_not_one
   simp at lengths
 
 /-- The actual collector-nil occurrence added to the actual reversal family. -/
-def collectorBaseLanguage : LanguageDef :=
+def collectorBaseLanguage : LanguageDef.Source :=
   { reversalLanguage with
     name := "PlainBnfAuthoredCollectorBase"
     rewrites := (sourceRule? 41 >>= lowerRule?).toList ++ reversalLanguage.rewrites }

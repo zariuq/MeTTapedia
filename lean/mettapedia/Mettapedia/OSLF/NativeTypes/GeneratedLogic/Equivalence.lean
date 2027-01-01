@@ -398,7 +398,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (OpenPatternWellSorted FreeTypeConte
 
 /-- **A language's states agree on every closed formula exactly when they are equal modulo its
 equations.** -/
-theorem agree_iff_objectEquivalent (relEnv : RelationEnv) (language : LanguageDef) {reading : LanguageReading}
+theorem agree_iff_objectEquivalent (relEnv : RelationEnv) (language : LanguageDef.Source) {reading : LanguageReading}
     {first second : Pattern} (firstState : IsState first) (secondState : IsState second) :
     (∀ formula : Formula 0, (referenceStructure relEnv language reading).sat Env.closed formula first ↔
       (referenceStructure relEnv language reading).sat Env.closed formula second) ↔
@@ -412,7 +412,7 @@ theorem agree_iff_objectEquivalent (relEnv : RelationEnv) (language : LanguageDe
 
 /-- **The same for the formulas the language generates**, at well-sorted states: the singleton type of
 a well-sorted state is generated. -/
-theorem generated_agree_iff_objectEquivalent (relEnv : RelationEnv) (language : LanguageDef)
+theorem generated_agree_iff_objectEquivalent (relEnv : RelationEnv) (language : LanguageDef.Source)
     {reading : LanguageReading} {first second : Pattern} (firstState : IsState first) (secondState : IsState second)
     (wellSorted : ∃ type, OpenPatternWellSorted language FreeTypeContext.empty [] type first) :
     (∀ formula : Formula 0, GeneratedBy language formula →

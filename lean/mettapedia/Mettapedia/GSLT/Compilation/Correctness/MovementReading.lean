@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.Parametric
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Movements (Movement Section)
 open Mettapedia.OSLF.MeTTaIL
-open Syntax (LanguageDef Pattern TypeExpr)
+open Syntax (LanguageDef.Source Pattern TypeExpr)
 open LbnfDecode (Decode)
 open ParametricDecode (Context Hypothesis Rule heads)
 open JudgmentViews (views call)
@@ -58,7 +58,7 @@ def missing (m : Movement) :=
   (names m.left ++ m.premises.flatMap inPremise ++ names m.right).eraseDups.filter
     (fun x => !(m.context.map Prod.fst).contains x)
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 def conditions : Hypothesis TypeExpr → List (Hypothesis TypeExpr)
   | .call c => (call l c).map .call

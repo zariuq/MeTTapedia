@@ -80,7 +80,7 @@ admits at most one merged substitution for a particular child occurrence. -/
 def OrdinaryOutputs (code : Table) : Prop :=
   ∀ (i : Nat) (c : Clause), code[i]?.join = some c → ∀ q ∈ c.requests, FirstOrder q.target
 
-theorem ordinaryOutputs_of_source {l : LanguageDef} (source : ClosedPremises.Program l) :
+theorem ordinaryOutputs_of_source {l : LanguageDef.Source} (source : ClosedPremises.Program l) :
     OrdinaryOutputs (table l) := by
   intro i c found q mentioned
   simp only [table,←source.inventory,List.getElem?_map] at found

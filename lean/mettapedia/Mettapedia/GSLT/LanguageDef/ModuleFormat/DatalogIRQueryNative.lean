@@ -23,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def compiledLanguage : LanguageDef := module_language_view%
+def compiledLanguage : LanguageDef.Source := module_language_view%
   (some (language [lowerRule Join.Controls.pools Join.Controls.rule]))
 theorem compiledLanguage_exact :
     compiledLanguage = language [lowerRule Join.Controls.pools Join.Controls.rule] := by rfl
@@ -34,26 +34,24 @@ def plan (known : List Pattern) := GeneralExecutionAdmission.compile (snapshot k
 def spec (known : List Pattern) : CompleteEmission.Spec := ⟨plan known,[],.base "DlStatement",.standard⟩
 
 private theorem terms_valid : ∀ index : Fin compiledLanguage.terms.length,
-    LanguageDef.validateTerm compiledLanguage (compiledLanguage.terms.get index) = [] := by
+    LanguageDef.Source.validateTerm compiledLanguage (compiledLanguage.terms.get index) = [] := by
   intro index
   fin_cases index <;> decide +kernel
 
 private theorem rewrites_valid : ∀ index : Fin compiledLanguage.rewrites.length,
-    LanguageDef.validateRewrite compiledLanguage (compiledLanguage.rewrites.get index) = [] := by
+    LanguageDef.Source.validateRewrite compiledLanguage (compiledLanguage.rewrites.get index) = [] := by
   intro index
   fin_cases index
-  all_goals
-    conv_lhs => arg 2; cbv
-    simp only [LanguageDef.validateRewrite,LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames,Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,
-      LanguageDef.patternBinderNames,LanguageDef.premisePatterns,LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames,List.attach_cons,List.attach_nil,
-      List.map_cons,List.map_nil,List.flatMap_cons,List.flatMap_nil,List.flatMap_append,
-      List.append_nil,List.nil_append]
-    decide +kernel
+  conv_lhs => arg 2; cbv
+  simp only [LanguageDef.Source.validateRewrite,LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames,Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,
+    LanguageDef.Source.patternBinderNames,LanguageDef.Source.premisePatterns,LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseProducedFvarNames,List.map_cons,List.map_nil,
+    List.flatMap_cons,List.flatMap_nil,List.flatMap_append,List.append_nil]
+  decide +kernel
 
 private theorem language_valid : compiledLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide +kernel
   · decide +kernel
   · decide +kernel

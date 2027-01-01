@@ -29,14 +29,14 @@ open Mettapedia.GSLT.LanguageDef.LayeredDefinition (EqualAt)
 /-- The evaluator of conditions that has no answers. It is enough for rewrites without conditions. -/
 def noAnswers : BasePremiseEvaluator := fun _ _ _ => []
 
-theorem noAnswers_sorted (signatures : List LogicRelationDecl) (language : LanguageDef) (free : FreeTypeContext) :
+theorem noAnswers_sorted (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (free : FreeTypeContext) :
     SortedEvaluator signatures noAnswers language free where
   freshness member := absurd member List.not_mem_nil
   relationQuery _ member := absurd member List.not_mem_nil
 
 section Types
 
-variable {language : LanguageDef} {sort member unit : String} {reactions : List ReactionShape}
+variable {language : LanguageDef.Source} {sort member unit : String} {reactions : List ReactionShape}
   {signatures : List LogicRelationDecl} {contexts : Set (List TypeExpr)}
 
 /-- **A step from a closed term goes to a closed term.** -/
@@ -49,7 +49,7 @@ theorem closed_of_step {base : BasePremiseEvaluator}
   sortedStep_preserves ((types.step_iff_sortedStep valid choice evaluator empty closed).mp step)
 
 /-- The same constructors have the same closed terms. -/
-theorem closed_terms {other : LanguageDef} (terms : other.terms = language.terms) {term : Pattern} :
+theorem closed_terms {other : LanguageDef.Source} (terms : other.terms = language.terms) {term : Pattern} :
     Closed other sort term ↔ Closed language sort term := by
   unfold Closed OpenPatternWellSorted
   exact and_congr ⟨fun typed => typed.of_terms_subset (by rw [terms]),
@@ -57,7 +57,7 @@ theorem closed_terms {other : LanguageDef} (terms : other.terms = language.terms
 
 /-- **What a transform makes of closed atoms is closed**, if the rewrites that are read as transforms are typed, in a
 definition `typed` with the same constructors, where each has the same two sides and the types of its variables. -/
-theorem keeps_of_types (own : OwnSpace language sort unit reactions) {typed : LanguageDef}
+theorem keeps_of_types (own : OwnSpace language sort unit reactions) {typed : LanguageDef.Source}
     (terms : typed.terms = language.terms)
     (rewrites : ∀ rewrite ∈ language.rewrites, rewrite.premises = [] → ∃ other ∈ typed.rewrites,
       other.premises = [] ∧ other.left = rewrite.left ∧ other.right = rewrite.right)

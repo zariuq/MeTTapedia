@@ -27,7 +27,7 @@ open SchematicTransport (PresentationMap Frames)
 open TypedOccurrences (Formation Assigned CallForm Demand nested compatible Sites Trace Port Ports Members)
 open TypedFirings (visits childVisits portVisits memberVisits)
 
-variable {env next : RelationEnv} {l k : Syntax.LanguageDef}
+variable {env next : RelationEnv} {l k : Syntax.LanguageDef.Source}
   (f : PresentationMap env next l k)
   {S : Sites l} {T : Sites k} {F : FreeTypeContext}
 

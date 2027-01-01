@@ -61,7 +61,7 @@ theorem isStateBool_of_isState {pattern : Pattern} (state : IsState pattern) : i
   simp only [isStateBool, Bool.and_eq_true]
   exact state
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (region : List Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (region : List Pattern)
 
 /-- **A closed region**: no term is listed twice, every state is completely listed at the fuel, with its
 successors in the region, and every term has its parts in the region. -/

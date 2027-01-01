@@ -54,7 +54,7 @@ variable {admits : Pattern → Bool} {ambientSpace : Pattern}
 
 /-- What the evaluator answers under a guard it answers without one. -/
 theorem regionEvaluator_subset_any (admits : Pattern → Bool) (ambientSpace : Pattern)
-    (lang other : LanguageDef) (bindings : Bindings) (premise : Premise) :
+    (lang other : LanguageDef.Source) (bindings : Bindings) (premise : Premise) :
     ∀ result ∈ regionEvaluator admits ambientSpace lang bindings premise,
       result ∈ regionEvaluator anySubject ambientSpace other bindings premise := by
   unfold regionEvaluator
@@ -73,7 +73,7 @@ answers gives at least its answers to every premise. -/
 theorem regionEvaluator_mono {small large : Pattern}
     (included : ∀ subject answer : Pattern, answer ∈ admittedAnswers admits small subject →
       answer ∈ admittedAnswers admits large subject)
-    (lang other : LanguageDef) (bindings : Bindings) (premise : Premise) :
+    (lang other : LanguageDef.Source) (bindings : Bindings) (premise : Premise) :
     ∀ result ∈ regionEvaluator admits small lang bindings premise,
       result ∈ regionEvaluator admits large other bindings premise := by
   unfold regionEvaluator
@@ -88,7 +88,7 @@ theorem regionEvaluator_mono {small large : Pattern}
 
 /-- **A guard only removes steps**: a step under a guard is a step without
 one, in every language. -/
-theorem stepAt_any_of_guarded {lang : LanguageDef} {fuel : Nat} {source target : Pattern}
+theorem stepAt_any_of_guarded {lang : LanguageDef.Source} {fuel : Nat} {source target : Pattern}
     (step : StepAt (regionEvaluator admits ambientSpace) lang fuel source target) :
     StepAt (regionEvaluator anySubject ambientSpace) lang fuel source target :=
   StepAt.transport (fun _ member => member)
@@ -97,7 +97,7 @@ theorem stepAt_any_of_guarded {lang : LanguageDef} {fuel : Nat} {source target :
 
 /-- **An ambient space that answers more only adds steps**, in every
 language. -/
-theorem stepAt_of_answers_subset {lang : LanguageDef} {small large : Pattern}
+theorem stepAt_of_answers_subset {lang : LanguageDef.Source} {small large : Pattern}
     (included : ∀ subject answer : Pattern, answer ∈ admittedAnswers admits small subject →
       answer ∈ admittedAnswers admits large subject)
     {fuel : Nat} {source target : Pattern}
@@ -116,7 +116,7 @@ theorem admittedAnswers_subset_addAtom (atom space subject : Pattern) {answer : 
 
 /-- **One more atom in the ambient space keeps every step**, in every
 language and under every guard. -/
-theorem stepAt_addAtom_ambient {lang : LanguageDef} (atom : Pattern) {fuel : Nat}
+theorem stepAt_addAtom_ambient {lang : LanguageDef.Source} (atom : Pattern) {fuel : Nat}
     {source target : Pattern}
     (step : StepAt (regionEvaluator admits ambientSpace) lang fuel source target) :
     StepAt (regionEvaluator admits (addAtom atom ambientSpace)) lang fuel source target :=

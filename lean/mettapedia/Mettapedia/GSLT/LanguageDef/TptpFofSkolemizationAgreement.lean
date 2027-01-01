@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationLanguageDef
 This module connects the authored term and formula traversal to an independent
 syntax-directed derivation.  The derivation does not call the rewrite engine;
 the execution theorem proves that every derivation has exactly one reduct in
-the combined LanguageDef, preserving result order and multiplicity.
+the combined LanguageDef.Source, preserving result order and multiplicity.
 -/
 
 

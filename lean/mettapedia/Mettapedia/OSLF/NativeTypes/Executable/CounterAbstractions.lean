@@ -76,15 +76,15 @@ def crash : RewriteRule :=
 def stopAtThree : RewriteRule :=
   { name := "StopAtThree", typeContext := [], premises := [], left := counter 3, right := halted }
 
-def language (rewrites : List RewriteRule) : LanguageDef :=
+def language (rewrites : List RewriteRule) : LanguageDef.Source :=
   { name := "Counter", types := ["Nat", "State"], terms := terms, equations := [], rewrites := rewrites }
 
 /-- Counts forever. -/
-def counting : LanguageDef := language [advance]
+def counting : LanguageDef.Source := language [advance]
 /-- Counts, and may halt at every value. -/
-def crashing : LanguageDef := language [advance, crash]
+def crashing : LanguageDef.Source := language [advance, crash]
 /-- Counts, and may halt at three. -/
-def halting : LanguageDef := language [advance, stopAtThree]
+def halting : LanguageDef.Source := language [advance, stopAtThree]
 
 theorem counting_profile : checkRootProfile counting stateSort = true := by cbv
 theorem crashing_profile : checkRootProfile crashing stateSort = true := by cbv
@@ -185,7 +185,7 @@ theorem abstract_eq_cases {left right : Pattern} (same : abstract classes left =
 
 /-! ## Well-sorted states -/
 
-variable (rules : LanguageDef)
+variable (rules : LanguageDef.Source)
 
 /-- The well-sorted states of a counter language. -/
 abbrev Sorted : Pattern → Prop := Mettapedia.OSLF.Framework.HerbrandBridge.Sorted rules stateSort
@@ -403,12 +403,12 @@ def mustHalt : Formula Traversal 2 :=
 def zeroInfinitelyOften : Formula Traversal 2 :=
   .nu (.mu (.disj (.conj (.var 3) (.diamond .future (.var 1))) (.diamond .future (.var 0))))
 
-def ask (rules : LanguageDef) (classes : CountClasses) (formula : Formula Traversal 2)
+def ask (rules : LanguageDef.Source) (classes : CountClasses) (formula : Formula Traversal 2)
     (work : Nat := 100) (budget : Nat := 100000) : Verdict :=
   verdict (rootPlan rules) [] stateSort (abstract classes) (counter 0) work formula (atoms classes) budget
 
 /-- Exploration without an abstraction. -/
-def askPlain (rules : LanguageDef) (formula : Formula Traversal 2) (work : Nat) : Verdict :=
+def askPlain (rules : LanguageDef.Source) (formula : Formula Traversal 2) (work : Nat) : Verdict :=
   verdict (rootPlan rules) [] stateSort id (counter 0) work formula (atoms ⟨id, fun _ => rfl⟩) 100000
 
 -- The counter that counts forever: two parity classes.

@@ -85,7 +85,7 @@ private theorem query_inputs_fields_eq {first second : RewriteRule}
     | cons mode modes =>
       cases mode <;> simp only [checkQueryInputs,projection_fields_eq left right premises,ih]
 
-theorem premiseFlow_fields_eq (language : LanguageDef) (provider : ProviderSnapshot)
+theorem premiseFlow_fields_eq (language : LanguageDef.Source) (provider : ProviderSnapshot)
     {first second : RewriteRule} (context : first.typeContext = second.typeContext)
     (left : first.left = second.left) (right : first.right = second.right)
     (premises : first.premises = second.premises) (spec : RuleBindingSpec)
@@ -104,7 +104,7 @@ theorem premiseFlow_fields_eq (language : LanguageDef) (provider : ProviderSnaps
   | scopedStep step =>
     simp only [premiseFlow,schemaValuesChecked_context_eq language context,projection_fields_eq left right premises]
 
-theorem premisesFlow_fields_eq (language : LanguageDef) (provider : ProviderSnapshot)
+theorem premisesFlow_fields_eq (language : LanguageDef.Source) (provider : ProviderSnapshot)
     {first second : RewriteRule} (context : first.typeContext = second.typeContext)
     (left : first.left = second.left) (right : first.right = second.right)
     (premises : first.premises = second.premises) (spec : RuleBindingSpec)
@@ -116,7 +116,7 @@ theorem premisesFlow_fields_eq (language : LanguageDef) (provider : ProviderSnap
   | cons premise bodies ih =>
     simp only [premisesFlow,premiseFlow_fields_eq language provider context left right premises,ih]
 
-theorem checkRule_fields_eq (language : LanguageDef) (provider : ProviderSnapshot)
+theorem checkRule_fields_eq (language : LanguageDef.Source) (provider : ProviderSnapshot)
     {first second : RewriteRule} (context : first.typeContext = second.typeContext)
     (left : first.left = second.left) (right : first.right = second.right)
     (premises : first.premises = second.premises) (spec : RuleBindingSpec) :

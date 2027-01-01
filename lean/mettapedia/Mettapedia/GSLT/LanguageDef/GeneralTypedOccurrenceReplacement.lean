@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open WellSorted
 
-def replacementRepresentations? (language : LanguageDef) :
+def replacementRepresentations? (language : LanguageDef.Source) :
     OneHoleContext → List TypingFrame → Pattern → Bool
   | .hole, [], _ => true
   | .apply _ _ inner _, .application declaration index :: frames, target =>
@@ -42,11 +42,11 @@ def replacementRepresentations? (language : LanguageDef) :
   | _, _, _ => false
 
 def _root_.Mettapedia.OSLF.MeTTaIL.GeneralTypedSites.SiteData.acceptsReplacementRepresentation
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (site : SiteData) (target : Pattern) : Bool :=
   replacementRepresentations? language site.context site.typingFrames target
 
-theorem replace_argument {language : LanguageDef} {free : FreeTypeContext}
+theorem replace_argument {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
     {index : Nat} {parameter : TermParam} {expected : TypeExpr} {target : Pattern}
@@ -73,7 +73,7 @@ theorem replace_argument {language : LanguageDef} {free : FreeTypeContext}
         (replace_argument tailTyped selectedTail parameterTyped represented replacement)
 termination_by sizeOf arguments
 
-theorem replace_element {language : LanguageDef} {free : FreeTypeContext}
+theorem replace_element {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern} {expected : TypeExpr}
     (typed : ElementsHaveType language free bound elements expected)
     {index : Nat} {element target : Pattern}
@@ -93,7 +93,7 @@ termination_by sizeOf elements
 
 namespace Licensed
 
-theorem replace_checked {language : LanguageDef} {free : FreeTypeContext}
+theorem replace_checked {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)
@@ -122,7 +122,7 @@ theorem replace_checked {language : LanguageDef} {free : FreeTypeContext}
     exact .collectionConstructor (List.fst_mem_of_mem_zipIdx declared) shape
       (replace_element elementsTyped selected (ih represented replacement))
 
-theorem replace_checked_openPatternWellSorted {language : LanguageDef} {free : FreeTypeContext}
+theorem replace_checked_openPatternWellSorted {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)

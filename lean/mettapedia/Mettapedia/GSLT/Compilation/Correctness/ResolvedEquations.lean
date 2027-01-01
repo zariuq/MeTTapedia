@@ -27,7 +27,7 @@ open LbnfDecode (Decode)
 open CollectionViews (sortSide)
 open ResolvedCollections (body structural Placement)
 
-variable (notationLanguage : LanguageDef) {l : LanguageDef} (R : Reading l)
+variable (notationLanguage : LanguageDef.Source) {l : LanguageDef.Source} (R : Reading l)
 
 structure Offer where
   position : Fin l.equations.length

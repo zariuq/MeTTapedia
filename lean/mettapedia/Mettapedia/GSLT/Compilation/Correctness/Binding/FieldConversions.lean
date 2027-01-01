@@ -33,7 +33,7 @@ structure Edge where
   target : String
   deriving DecidableEq
 
-def edges (l : LanguageDef) := l.terms.filterMap fun f => do
+def edges (l : LanguageDef.Source) := l.terms.filterMap fun f => do
   let shape ← (ClauseWords.shape f).toOption
   let source ← shape.injection
   let [.simple _ (.base a)] := f.params | none
@@ -72,7 +72,7 @@ def common (arrows : List Edge) (uses : Types) : Types :=
     let [t] := types.filter fun t => types.all fun u => (via arrows t u).isSome | none
     return (x,t)
 
-def slots (l : LanguageDef) (f : String) : List TypeExpr :=
+def slots (l : LanguageDef.Source) (f : String) : List TypeExpr :=
   (CoreReduction.paramsOf l f).filterMap WellSorted.parameterType?
 
 def domain (ctx : Types) (scope : List TypeExpr) : Pattern → Option TypeExpr
@@ -81,7 +81,7 @@ def domain (ctx : Types) (scope : List TypeExpr) : Pattern → Option TypeExpr
   | _ => none
 
 mutual
-def applied (l : LanguageDef) (ctx : Types) (scope : List TypeExpr) :
+def applied (l : LanguageDef.Source) (ctx : Types) (scope : List TypeExpr) :
     Pattern → TypeExpr → Types
   | .apply f (.fvar x :: args),t =>
     if f == Pattern.evalHead then
@@ -94,7 +94,7 @@ def applied (l : LanguageDef) (ctx : Types) (scope : List TypeExpr) :
   | _,_ => []
 termination_by structural p _ => p
 
-def arguments (l : LanguageDef) (ctx : Types) (scope : List TypeExpr) :
+def arguments (l : LanguageDef.Source) (ctx : Types) (scope : List TypeExpr) :
     List Pattern → List TypeExpr → Types
   | p :: ps,t :: ts => applied l ctx scope p t ++ arguments l ctx scope ps ts
   | _,_ => []
@@ -105,7 +105,7 @@ def domains : TypeExpr → List TypeExpr
   | .arrow a b => a :: domains b
   | _ => []
 
-variable (l : LanguageDef) (arrows : List Edge) (ctx : Types)
+variable (l : LanguageDef.Source) (arrows : List Edge) (ctx : Types)
 
 /-- The domain of a formal application becomes known only when its
 function is typed. Ordinary argument positions have already been read

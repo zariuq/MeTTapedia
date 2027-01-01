@@ -28,7 +28,7 @@ open IntrinsicScopedConditionalPresheaf MultiBinderPresheaf
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open NativeBindingEventAction (bound)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 abbrev Value (dependencies : List TypeExpr) (expected : TypeExpr) (ambient : List String) :=
   {body : Pattern | HasType language FreeTypeContext.empty

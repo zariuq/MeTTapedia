@@ -28,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 def Environment.extendTerms (environment : Environment) (extra : List GrammarRule) : Environment :=
   { environment with language := { environment.language with terms := extra ++ environment.language.terms } }
 
-theorem assignmentTyped_extendTerms {language : LanguageDef} {free : FreeTypeContext}
+theorem assignmentTyped_extendTerms {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec} {assignment : Assignment}
     (extra : List GrammarRule)
     (typed : ConditionalEquationExecution.AssignmentTyped language free bound rule spec assignment) :

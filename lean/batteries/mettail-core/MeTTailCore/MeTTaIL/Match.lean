@@ -292,10 +292,10 @@ def applyRule (rule : RewriteRule) (term : Pattern) : List Pattern :=
     (matchPattern rule.left term).map fun b => applyBindings b rule.right
   else []
 
-def rewriteStep (lang : LanguageDef) (term : Pattern) : List Pattern :=
+def rewriteStep (lang : RuntimeGrammar) (term : Pattern) : List Pattern :=
   lang.rewrites.flatMap fun rule => applyRule rule term
 
-def rewriteToNormalForm (lang : LanguageDef) (term : Pattern)
+def rewriteToNormalForm (lang : RuntimeGrammar) (term : Pattern)
     (fuel : Nat := 1000) : Pattern :=
   match fuel with
   | 0 => term

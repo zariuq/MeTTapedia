@@ -132,20 +132,20 @@ def targetDefinition : CalculusLanguageDef :=
     conversion := none }
 
 private theorem sourceLanguage_validate :
-    sourceDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    sourceDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [sourceDefinition, sourceExpr, sourceAtomDeclaration,
-      sourceBinderDeclaration, LanguageDef.typeNames, TypeDecl.plain,
+      sourceBinderDeclaration, LanguageDef.Source.typeNames, TypeDecl.plain,
       TermParam.typeExpr, TypeExpr.baseNames, sourceAtomName,
       sourceBinderName]
 
 private theorem targetLanguage_validate :
-    targetDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    targetDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [targetDefinition, sourceDefinition, sourceExpr,
       sourceAtomDeclaration, sourceBinderDeclaration, targetOnlyDeclaration,
       mapTypeDecl, mapGrammarRule, mapTermParam, mapTypeExpr,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames, symbols, sourceAtomName, sourceBinderName,
       targetOnlyName, tag]
 

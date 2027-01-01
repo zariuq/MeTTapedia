@@ -258,7 +258,7 @@ theorem mettaCalc_rewrites : mettaCalc.rewrites = [commSymRule, reflRuleSpec, pa
 
 theorem mettaCalcCommOnly_rewrites : mettaCalcCommOnly.rewrites = [commSymRule, parCongRuleSpec] := rfl
 
-theorem applyBindingsForRule_eq (lang : LanguageDef) (rule : RewriteRule) (bindings : Bindings)
+theorem applyBindingsForRule_eq (lang : LanguageDef.Source) (rule : RewriteRule) (bindings : Bindings)
     (aligned : ruleDepthAligned rule = true) :
     applyBindingsForRule lang rule bindings = applyBindings bindings rule.right :=
   applyBindingsForRuleUsing_empty_eq_applyBindings rule bindings aligned
@@ -383,7 +383,7 @@ theorem matchPattern_reflLeft {P : Pattern} {bs : Bindings} (h : bs ∈ matchPat
 
 /-- The COMM premise reads the corrected witness, and the reduct keeps the
 other elements of the bag. -/
-theorem comm_premise {lang : LanguageDef} {env : RelationEnv} {supply : List String}
+theorem comm_premise {lang : LanguageDef.Source} {env : RelationEnv} {supply : List String}
     (rows : ∀ args, env.tuples relMettaComm args = commTuples supply args)
     {T X K U V : Pattern} {rem : List Pattern} {final : Bindings}
     (member : final ∈ relationQueryStep env lang
@@ -409,7 +409,7 @@ theorem comm_premise {lang : LanguageDef} {env : RelationEnv} {supply : List Str
   · cases shape
 
 /-- The REFL premise reads a row of the COMM-only lookahead. -/
-theorem refl_premise {lang : LanguageDef} {env : RelationEnv} {X S : Pattern} {final : Bindings}
+theorem refl_premise {lang : LanguageDef.Source} {env : RelationEnv} {X S : Pattern} {final : Bindings}
     (member : final ∈ relationQueryStep env lang [("p", S), ("x", X)] relMettaStepNoReflect
       [.fvar "p", .fvar "pNext"]) :
     ∃ tgt, [S, tgt] ∈ env.tuples relMettaStepNoReflect [S, .fvar "pNext"] ∧
@@ -471,7 +471,7 @@ theorem bagEq_par_cons (a : Pattern) (rest : List Pattern) :
 answered by an environment whose COMM rows are the corrected witness and whose
 REFL rows are sound steps, is a step of the corrected relational semantics
 modulo the bag laws. -/
-theorem engine_sound (lang : LanguageDef) (env : RelationEnv) (supply : List String)
+theorem engine_sound (lang : LanguageDef.Source) (env : RelationEnv) (supply : List String)
     (rules : ∀ rule ∈ lang.rewrites, rule = commSymRule ∨ rule = reflRuleSpec ∨ rule = parCongRuleSpec)
     (commRows : ∀ args, env.tuples relMettaComm args = commTuples supply args)
     (reflRows : ∀ S tgt, [S, tgt] ∈ env.tuples relMettaStepNoReflect [S, .fvar "pNext"] →

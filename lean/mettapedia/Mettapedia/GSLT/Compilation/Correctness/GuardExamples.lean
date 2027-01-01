@@ -45,7 +45,7 @@ def data (sent : Pattern) : RelationEnv where
 
 def atoms : Bindings := [("F",both)]
 def reply : Witness := .rule 0 atoms [.base (("G",both)::atoms)]
-def single (r : RewriteRule) := LanguageDef.ofCore "Observe" [] [] [] [r]
+def single (r : RewriteRule) := LanguageDef.Source.ofRows "Observe" [] [] [] [r]
 
 theorem diagonal_checked :
     checkStep (data diagonal) (single mixed) (twice both) reply = some (twice (pair second first)) ∧

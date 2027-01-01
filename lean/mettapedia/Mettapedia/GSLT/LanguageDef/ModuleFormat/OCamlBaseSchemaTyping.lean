@@ -44,7 +44,7 @@ theorem base_binding_schema_typed (row : RewriteRule) (binding : GeneralRuleBind
   rw [compiled] at checked
   exact Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaHasType_sound checked
 
-theorem base_binding_schema_transport (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem base_binding_schema_transport (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (row : RewriteRule) (binding : GeneralRuleBindingInference.BindingPlan)
     (member : row ∈ baseLanguage.rewrites)
     (compiled : GeneralRuleBindingInference.compile? baseLanguage row = some binding) :
@@ -52,14 +52,14 @@ theorem base_binding_schema_transport (language : LanguageDef) (terms : language
       (FreeTypeContext.ofList (binding.elaborate row).typeContext) [] row.left (.base "MlConfig") :=
   Mettapedia.GSLT.LanguageDef.RestAwareTyping.type_transport terms.symm (base_binding_schema_typed row binding member compiled)
 
-theorem base_label_deterministic (language : LanguageDef) (terms : language.terms = baseLanguage.terms) :
+theorem base_label_deterministic (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms) :
     LabelDeterministic language := by
   have labels : (baseLanguage.terms.map GrammarRule.label).Nodup := by decide +kernel
   intro first second firstMember secondMember same
   rw [terms] at firstMember secondMember
   exact List.inj_on_of_nodup_map labels firstMember secondMember same
 
-theorem base_collection_deterministic (language : LanguageDef) (terms : language.terms = baseLanguage.terms) :
+theorem base_collection_deterministic (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms) :
     CollectionChoiceDeterministic language := by
   apply collectionChoiceDeterministic_of_check
   rw [terms]

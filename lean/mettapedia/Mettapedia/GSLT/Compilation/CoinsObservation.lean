@@ -42,8 +42,8 @@ open Step.Bridges.Machines.Table (successors Schema)
 #module_file "../../../artifacts/oslf-languages/Coins.module"
 
 /-- Ordinary module composition and representation, before homogeneous sort inference. -/
-def authoredRows : Except Error LanguageDef := withEntry Coins.library Coins.module fun title v => .ok (represent title v)
-def source : LanguageDef := module_language_view% authoredRows.toOption
+def authoredRows : Except Error LanguageDef.Source := withEntry Coins.library Coins.module fun title v => .ok (represent title v)
+def source : LanguageDef.Source := module_language_view% authoredRows.toOption
 
 theorem loaded : authoredRows.toOption = some source := by decide +kernel
 

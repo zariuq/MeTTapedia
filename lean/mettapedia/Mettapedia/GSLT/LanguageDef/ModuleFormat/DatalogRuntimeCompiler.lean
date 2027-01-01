@@ -260,7 +260,7 @@ def components : Except String Components := do
     ("observation",.string "declared-output-fact-set")]
   let some core := SouffleDatalog.programData? | .error "operational core admission failed"
   pure ⟨(Portable.syntaxExport "syntax" description).spec,
-    Value.Wire.quoteTerm (Portable.coreCodec.encode core),parserPlan,runtime⟩
+    Value.Wire.quoteTerm (Portable.sourceCodec.encode core),parserPlan,runtime⟩
 
 def compilerCompatible (compiler : Value) : Bool :=
   match compiler with

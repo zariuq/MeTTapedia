@@ -840,7 +840,7 @@ certified_flat_label_chunks constructors as constructorLabelOrder
   satisfying (fun label : String => List.isPrefixOf "tptp92-ast:".toList label.toList)
   as constructorLabelPrefixes
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   IndexedConstructorSignature.language
     "TptpOfficialAbstractSyntaxV9200" types constructors
 

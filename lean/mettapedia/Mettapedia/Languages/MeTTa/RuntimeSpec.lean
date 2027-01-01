@@ -86,12 +86,12 @@ structure MeTTaRuntimeSpec where
   nativeHookMode : NativeHookMode
   collectionControl : CollectionControlMode
 
-/-- Lightweight audit predicate: the named sort appears in the chosen `LanguageDef`. -/
-def languageHasTypeNamed (lang : LanguageDef) (ty : String) : Prop :=
-  LanguageDef.hasTypeNamed lang ty
+/-- Lightweight audit predicate: the named sort appears in the chosen `LanguageDef.Source`. -/
+def languageHasTypeNamed (lang : LanguageDef.Source) (ty : String) : Prop :=
+  LanguageDef.Source.hasTypeNamed lang ty
 
 instance languageHasTypeNamedDecidable
-    (lang : LanguageDef) (ty : String) : Decidable (languageHasTypeNamed lang ty) := by
+    (lang : LanguageDef.Source) (ty : String) : Decidable (languageHasTypeNamed lang ty) := by
   unfold languageHasTypeNamed
   infer_instance
 
@@ -258,7 +258,7 @@ theorem heRuntimeSpec_collection_control_fact :
 /-! ## PeTTa Facts -/
 
 /-- `pettaRuntimeSpec` is anchored in the fixed PeTTa dialect profile, while the
-lowered `LanguageDef` artifact source remains program-parametric. -/
+lowered `LanguageDef.Source` artifact source remains program-parametric. -/
 theorem pettaRuntimeSpec_dialect_fact :
     pettaRuntimeSpec.dialect = pettaDialectProfile ∧
     pettaRuntimeSpec.dialect.artifactBoundary = .programParametric ∧
@@ -266,7 +266,7 @@ theorem pettaRuntimeSpec_dialect_fact :
   simp [pettaRuntimeSpec, pettaDialectProfile]
 
 /-- The PeTTa runtime state is explicitly a `PeTTaSpace`, and every concrete
-space lowers to a `LanguageDef` named `PeTTaSpace`. -/
+space lowers to a `LanguageDef.Source` named `PeTTaSpace`. -/
 theorem pettaRuntimeSpec_state_artifact_fact :
     pettaRuntimeSpec.stateCarrier = "PeTTaSpace" ∧
     ∀ s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace,

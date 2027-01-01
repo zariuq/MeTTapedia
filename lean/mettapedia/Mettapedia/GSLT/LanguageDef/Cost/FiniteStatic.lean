@@ -32,7 +32,7 @@ variable {theory : IGSLT} {cut : InteractionCutPresentation theory}
 theorem costStaticEquationNames_nodup (profile : ContinuationDecorationProfile cut) :
     (profile.costStaticEquations.map (·.name)).Nodup := by
   rw [costStaticEquations, List.map_append, List.map_map, List.map_map, List.nodup_append]
-  have sourceNodup := LanguageDef.equationNames_nodup_of_validate_eq_nil
+  have sourceNodup := LanguageDef.Source.equationNames_nodup_of_validate_eq_nil
     theory.presentation.presentation.language theory.presentation.presentation.valid
   refine ⟨?_, ?_, ?_⟩
   · simpa [Function.comp_def] using sourceNodup.map costBaseEquationName_injective
@@ -77,9 +77,9 @@ theorem mappedEquation_validate (profile : ContinuationDecorationProfile cut)
   have transported := sorted.mapSchemaNames_weakenTerms
     profile.generatedTerms_mem_costWhole costSourceSchemaName costSourceSchemaName_injective
   obtain ⟨type, leftTyped, rightTyped⟩ := transported
-  have labels := LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  have labels := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
     profile.costCoreLanguage (profile.costCoreLanguage_validate noDuplicates)
-  have patterns : LanguageDef.validateRulePatterns
+  have patterns : LanguageDef.Source.validateRulePatterns
       s!"equation {(mapEquation symbols equation).name}"
       (profile.costWholeLanguage.terms.map (·.label))
       (mapTypeContextSchemaNames costSourceSchemaName (mapTypeContext symbols equation.typeContext)) []
@@ -115,13 +115,13 @@ theorem mappedEquation_validate (profile : ContinuationDecorationProfile cut)
         equation member premiseFree original (by simpa [patternFvarNames_nil] using originalMember)
       rw [patternFvarNames_nil, mapPatternSchemaNames_freeFvarNames, mapPattern_freeFvarNames]
       exact List.mem_map.mpr ⟨original, by simpa [patternFvarNames_nil] using leftMember, rfl⟩
-  unfold LanguageDef.validateEquation
+  unfold LanguageDef.Source.validateEquation
   simp only [List.append_eq_nil_iff]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · constructor
     · apply List.flatMap_eq_nil_iff.mpr
       intro entry entryMember
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
       intro name nameMember
       simp only [mapEquationSchemaNames, mapEquation, mapTypeContextSchemaNames,
         mapTypeContext, List.map_map, List.mem_map] at entryMember
@@ -177,13 +177,13 @@ theorem costWholeLanguage_validate (profile : ContinuationDecorationProfile cut)
       EquationWellSorted profile.generatedLanguage (costWrappedEquation theory equation)) :
     profile.costWholeLanguage.validate = [] := by
   have coreValid := profile.costCoreLanguage_validate noDuplicates
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil profile.costCoreLanguage coreValid
   · exact profile.costStaticEquationNames_nodup
   · exact List.nodup_singleton _
   · intro term member
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil _ coreValid term member
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil _ coreValid term member
   · exact profile.costStaticEquation_validate noDuplicates premiseFree baseSorted wrappedSorted
   · intro rule member
     obtain rfl := List.mem_singleton.mp member

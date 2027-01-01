@@ -41,12 +41,12 @@ def rowShape (r : GrammarRule) : String × String × List (Option (String ⊕ St
   (r.label, r.category, r.syntaxPattern.map (itemShape r))
 
 /-- `lang'` has, for every row of `lang`, a row with the same shape. -/
-def Simulates (lang lang' : LanguageDef) : Prop :=
+def Simulates (lang lang' : LanguageDef.Source) : Prop :=
   ∀ r ∈ lang.terms, ∃ r' ∈ lang'.terms, rowShape r' = rowShape r
 
 /-- Items with the same shapes derive the same tokens and children, given that every child
 derivation transfers. -/
-theorem items_transfer {lang lang' : LanguageDef} {r r' : GrammarRule} {N : Nat}
+theorem items_transfer {lang lang' : LanguageDef.Source} {r r' : GrammarRule} {N : Nat}
     (hrec : ∀ (sort : String) (sub : List String) (tree : Pattern),
       patternHeight tree < N → Derives lang sort sub tree → Derives lang' sort sub tree) :
     ∀ (items items' : List SyntaxItem) (toks : List String) (kids : List Pattern),
@@ -97,7 +97,7 @@ theorem items_transfer {lang lang' : LanguageDef} {r r' : GrammarRule} {N : Nat}
   | .op _ :: _, _ :: _, _, _, _, _, h => by cases h
 
 /-- Derivations transfer along a simulation of rows, by induction on the height of the tree. -/
-theorem derives_of_simulates {lang lang' : LanguageDef} (hsim : Simulates lang lang') :
+theorem derives_of_simulates {lang lang' : LanguageDef.Source} (hsim : Simulates lang lang') :
     ∀ (sort : String) (toks : List String) (tree : Pattern),
       Derives lang sort toks tree → Derives lang' sort toks tree := by
   suffices key : ∀ (N : Nat) (sort : String) (toks : List String) (tree : Pattern),
@@ -124,21 +124,21 @@ theorem derives_of_simulates {lang lang' : LanguageDef} (hsim : Simulates lang l
       exact .rule r' hr' sort (hcat.trans hsort) toks kids hitems'
 
 /-- Grammars whose rows have the same shapes, in any order, derive exactly the same trees. -/
-theorem derives_iff_of_simulates {lang lang' : LanguageDef}
+theorem derives_iff_of_simulates {lang lang' : LanguageDef.Source}
     (h₁ : Simulates lang lang') (h₂ : Simulates lang' lang)
     (sort : String) (toks : List String) (tree : Pattern) :
     Derives lang sort toks tree ↔ Derives lang' sort toks tree :=
   ⟨derives_of_simulates h₁ sort toks tree, derives_of_simulates h₂ sort toks tree⟩
 
 /-- Equal shape lists give simulations both ways. -/
-theorem simulates_of_shapes {lang lang' : LanguageDef}
+theorem simulates_of_shapes {lang lang' : LanguageDef.Source}
     (h : lang.terms.map rowShape = lang'.terms.map rowShape) : Simulates lang lang' := by
   intro r hr
   have hmem : rowShape r ∈ lang'.terms.map rowShape := h ▸ List.mem_map_of_mem hr
   obtain ⟨r', hr', heq⟩ := List.mem_map.mp hmem
   exact ⟨r', hr', heq⟩
 
-theorem derives_iff_of_shapes {lang lang' : LanguageDef}
+theorem derives_iff_of_shapes {lang lang' : LanguageDef.Source}
     (h : lang.terms.map rowShape = lang'.terms.map rowShape)
     (sort : String) (toks : List String) (tree : Pattern) :
     Derives lang sort toks tree ↔ Derives lang' sort toks tree :=
@@ -158,9 +158,9 @@ def rowC : GrammarRule :=
 def atomA : GrammarRule :=
   { label := "a", category := "A", params := [], syntaxPattern := [.terminal "a"] }
 
-def langX : LanguageDef := { name := "x", types := [], terms := [rowX, atomA], equations := [], rewrites := [] }
-def langY : LanguageDef := { name := "y", types := [], terms := [rowY, atomA], equations := [], rewrites := [] }
-def langC : LanguageDef := { name := "c", types := [], terms := [rowC, atomA], equations := [], rewrites := [] }
+def langX : LanguageDef.Source := { name := "x", types := [], terms := [rowX, atomA], equations := [], rewrites := [] }
+def langY : LanguageDef.Source := { name := "y", types := [], terms := [rowY, atomA], equations := [], rewrites := [] }
+def langC : LanguageDef.Source := { name := "c", types := [], terms := [rowC, atomA], equations := [], rewrites := [] }
 
 /-- Positive control: renaming the parameter keeps every row's shape. -/
 theorem renaming_keeps_shapes : langX.terms.map rowShape = langY.terms.map rowShape := by decide

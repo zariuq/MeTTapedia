@@ -32,7 +32,7 @@ import all Init.Data.Char.Basic
 # Exact agreement for official TPTP include selection
 
 This module connects the independent list algorithm used by include
-resolution to the declared, premise-bearing selection `LanguageDef`.  The
+resolution to the declared, premise-bearing selection `LanguageDef.Source`.  The
 proofs preserve the complete singleton reduct list, hence also preserve
 source order, duplicate occurrences, and failure outcomes.
 -/

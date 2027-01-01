@@ -28,7 +28,7 @@ import all Init.Data.UInt.Basic
 /-!
 # The loaded radix-16 arithmetic module satisfies its closure structure
 
-`Radix16Arithmetic.module`, loaded as a `LanguageDef`, steps by its own authored rules: its one-step relation
+`Radix16Arithmetic.module`, loaded as a `LanguageDef.Source`, steps by its own authored rules: its one-step relation
 `ContextualStep.Step base language` is closed under every rule of `Radix16Arithmetic.Rules`, for every base
 evaluator (`rules`), and so is the default one-step relation `langReduces language` (`rules_langReduces`). The
 answers proved from `Rules` alone (`add_answer`, `mul_answer`, `divMod_answer`, ...) therefore hold of the loaded
@@ -64,10 +64,10 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## The loaded module -/
 
 /-- The language the loader produces from `Radix16Arithmetic.module`. -/
-def language? : Option LanguageDef := Radix16ArithmeticAuthoring.Arithmetic.language.toOption
+def language? : Option LanguageDef.Source := Radix16ArithmeticAuthoring.Arithmetic.language.toOption
 
 /-- The loaded language, as a closed term. -/
-def language : LanguageDef := module_language_view% language?
+def language : LanguageDef.Source := module_language_view% language?
 
 theorem language_exact : language? = some language := by decide +kernel
 
@@ -447,7 +447,7 @@ local macro "fire " authors:ident shape:ident " at " valuation:term : tactic => 
 set_option maxHeartbeats 4000000 in
 /-- **A language authoring the module's rules is closed under them**, read at the encoded terms, for every base
 evaluator. -/
-theorem rules_of_authors {lang : LanguageDef} (authors : ∀ shape ∈ ruleShapes, Authors lang shape)
+theorem rules_of_authors {lang : LanguageDef.Source} (authors : ∀ shape ∈ ruleShapes, Authors lang shape)
     (base : BasePremiseEvaluator) : Rules (Step base lang) where
   nibbleCount d below := step_of_authors (authors _
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _

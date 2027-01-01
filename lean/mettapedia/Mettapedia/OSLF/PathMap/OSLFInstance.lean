@@ -62,7 +62,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-! ## Language Definition -/
 
-/-- PathMap algebraic language as a `LanguageDef`.
+/-- PathMap algebraic language as a `LanguageDef.Source`.
 
     **Types**: one sort `"V"` for PathMap node values.
 
@@ -78,7 +78,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
     - `PRestrict`(2 rules): self when a⊆b, PFilter otherwise (None = disjoint, no rule)
 
     All rules use `"sub"`, `"nsub"`, `"ndisj"`, `"disj"` `relationQuery` premises. -/
-def pathMapLang : LanguageDef := {
+def pathMapLang : LanguageDef.Source := {
   name := "PathMap",
   types := ["V"],
   terms := [
@@ -301,7 +301,7 @@ private theorem applyBindings_b (a b : String) :
   simp only [applyBindings, List.find?,
     (by decide : (("b" : String) == "b") = true)]
 
-private theorem applyPremises_nil (env : RelationEnv) (lang : LanguageDef)
+private theorem applyPremises_nil (env : RelationEnv) (lang : LanguageDef.Source)
     (seed : Bindings) :
     applyPremisesWithEnv env lang [] seed = [seed] := by
   simp [applyPremisesWithEnv]
@@ -356,7 +356,7 @@ private lemma mergeBindings_find_preserved (key : String) (val : Pattern)
         simp at h_merge
 
 /-- Each single premise step preserves any existing binding in `acc`. -/
-private lemma premiseStep_preserves_find (relEnv : RelationEnv) (lang : LanguageDef)
+private lemma premiseStep_preserves_find (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (prem : Premise) (key : String) (val : Pattern)
     (acc : Bindings)
     (h_find : acc.find? (fun kv => kv.1 == key) = some (key, val))
@@ -381,7 +381,7 @@ private lemma premiseStep_preserves_find (relEnv : RelationEnv) (lang : Language
 
 /-- The full foldl chain over premises preserves any initial binding. -/
 private lemma foldl_premises_preserves_find
-    (relEnv : RelationEnv) (lang : LanguageDef) (premises : List Premise)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (premises : List Premise)
     (key : String) (val : Pattern)
     (acc_list : List Bindings)
     (h_init : ∀ acc ∈ acc_list, acc.find? (fun kv => kv.1 == key) = some (key, val))
@@ -405,7 +405,7 @@ private lemma foldl_premises_preserves_find
 
 /-- `applyPremisesWithEnv` preserves the `"a"` binding from the seed
     `[("b", .fvar b), ("a", .fvar a)]` for any premise list and any `RelationEnv`. -/
-private lemma premisesEval_preserves_a (relEnv : RelationEnv) (lang : LanguageDef)
+private lemma premisesEval_preserves_a (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (premises : List Premise) (a b : String) (bs : Bindings)
     (h : bs ∈ applyPremisesWithEnv relEnv lang premises [("b", .fvar b), ("a", .fvar a)]) :
     applyBindings bs (.fvar "a") = .fvar a := by
@@ -422,7 +422,7 @@ private lemma premisesEval_preserves_a (relEnv : RelationEnv) (lang : LanguageDe
   simp [applyBindings, h_find]
 
 /-- Corollary: the "b" binding is also preserved. -/
-private lemma premisesEval_preserves_b (relEnv : RelationEnv) (lang : LanguageDef)
+private lemma premisesEval_preserves_b (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (premises : List Premise) (a b : String) (bs : Bindings)
     (h : bs ∈ applyPremisesWithEnv relEnv lang premises [("b", .fvar b), ("a", .fvar a)]) :
     applyBindings bs (.fvar "b") = .fvar b := by

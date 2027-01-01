@@ -226,8 +226,8 @@ open Mettapedia.OSLF.MeTTaIL.Match (matchPattern)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon)
 
 /-- A loaded module's language, elaborated to its core. -/
-def core (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef) : LanguageDef :=
-  ((loaded.toOption.getD (LanguageDef.empty "")).toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def core (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef.Source) : LanguageDef.Source :=
+  ((loaded.toOption.getD (LanguageDef.Source.empty "")).toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 
 def token (label : String) : Pattern := .apply label []
 def marking (items : List Pattern) : Pattern := .collection .hashBag items none
@@ -250,7 +250,7 @@ def restOccurrences (path : List ℕ) : RuleBindingSpec :=
 
 section Deciding
 
-variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
   (guarded : language.rewrites.all BagForms.guardedRule = true)
 include noEquations noAlgebra guarded
@@ -275,7 +275,7 @@ end Deciding
 
 section DecidingQueries
 
-variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
   (queried : language.rewrites.all BagForms.queriedRule = true)
   (respects : BagForms.RespectsQueries relEnv)
@@ -319,7 +319,7 @@ def recycleC : RewriteRule :=
     left := .collection .hashBag [token "C"] (some "rest"),
     right := .collection .hashBag [token "A"] (some "rest"), bindings := some (restOccurrences [1]) }
 
-def petriCore : LanguageDef :=
+def petriCore : LanguageDef.Source :=
   { name := "CollectionPetri.Markings", types := [⟨"Place", .ast⟩, ⟨"Marking", .ast⟩],
     terms := [placeRule "A", placeRule "B", placeRule "C", placeRule "D", bagRule "MarkingBag" "Marking" "tokens"],
     equations := [], rewrites := [consumeAB, recycleC] }
@@ -437,7 +437,7 @@ def boxRule : GrammarRule :=
   { label := "Box", category := "Workspace", params := [.simple "workflow" (.base "Workflow")],
     syntaxPattern := [.terminal "box", .nonTerminal "workflow"] }
 
-def guardedCore : LanguageDef :=
+def guardedCore : LanguageDef.Source :=
   { name := "CollectionNestedGuardedPetri.Workflow",
     types := [⟨"Place", .ast⟩, ⟨"Marking", .ast⟩, ⟨"Workflow", .ast⟩, ⟨"Workspace", .ast⟩],
     terms := [placeRule "A", placeRule "B", bagRule "Tokens" "Marking" "items", flowRule, boxRule], equations := [],
@@ -514,7 +514,7 @@ def consumeInspected : RewriteRule :=
     right := .apply "Flow" [.collection .hashBag [token "B"] (some "rest")],
     bindings := some inspectedOccurrences }
 
-def inspectedCore : LanguageDef :=
+def inspectedCore : LanguageDef.Source :=
   { guardedCore with name := "CollectionNestedInputPetri.Workflow", rewrites := [consumeInspected] }
 
 theorem inspected_no_equations : inspectedCore.equations = [] := rfl
@@ -589,7 +589,7 @@ def relabel : RewriteRule :=
     left := .apply "Flow" [.collection .hashBag [.fvar "x"] (some "rest")],
     right := .apply "Flow" [.collection .hashBag [.fvar "y"] (some "rest")], bindings := none }
 
-def relabelledCore : LanguageDef :=
+def relabelledCore : LanguageDef.Source :=
   { name := "Relabelled.Workflow",
     types := [⟨"Place", .ast⟩, ⟨"Marking", .ast⟩, ⟨"Workflow", .ast⟩, ⟨"Workspace", .ast⟩],
     terms := [placeRule "A", placeRule "B", placeRule "C", bagRule "Tokens" "Marking" "items", flowRule, boxRule],

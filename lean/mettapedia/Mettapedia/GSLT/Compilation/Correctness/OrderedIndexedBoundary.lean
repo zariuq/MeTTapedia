@@ -50,13 +50,13 @@ def Comparison.equality (c : Comparison m) :=
 
 /-- Only the branch carrying its own source declaration is used.
 The chosen operation does not edit the supplied language. -/
-def resolve (E : RelationEnv) (L : Syntax.LanguageDef)
+def resolve (E : RelationEnv) (L : Syntax.LanguageDef.Source)
     (read : Path.Choices (theory true) m) (u : Term 0) : Option (Comparison m) := do
   let (r,p,q) ← issue E L u
   let d ← r.path.interpret read (closedAt m)
   return ⟨r,p,q,d⟩
 
-theorem resolve_iff (E : RelationEnv) (L : Syntax.LanguageDef) (agrees : L.equations = laws true)
+theorem resolve_iff (E : RelationEnv) (L : Syntax.LanguageDef.Source) (agrees : L.equations = laws true)
     (read : Path.Choices (theory true) m) (u : Term 0) (c : Comparison m) :
     resolve E L read u = some c ↔
       u = tag offered ∧ ∃ d, read (equation true) = some d ∧
@@ -85,7 +85,7 @@ theorem supported_iff (read : Path.Choices (theory true) m) :
     exact ⟨⟨Identity.natural,Identity.successor Identity.origin,Identity.origin,h⟩,
       Identity.natural,Identity.successor (.var 0)⟩
 
-theorem typed_domain (E : RelationEnv) (L : Syntax.LanguageDef)
+theorem typed_domain (E : RelationEnv) (L : Syntax.LanguageDef.Source)
     (agrees : L.equations = laws true) (read : Path.Choices (theory true) m) (u : Term 0) :
     path.Supported Δ read (closedAt m) ∧ (resolve E L read u).isSome ↔
       u = tag offered ∧ ∃ d, read (equation true) = some d ∧ Has Δ d Down := by
@@ -101,7 +101,7 @@ theorem typed_domain (E : RelationEnv) (L : Syntax.LanguageDef)
     cases Option.some.inj (hit.symm.trans seen)
     exact ok
 
-theorem resolve_sound {E : RelationEnv} {L : Syntax.LanguageDef} {u : Term 0}
+theorem resolve_sound {E : RelationEnv} {L : Syntax.LanguageDef.Source} {u : Term 0}
     {read : Path.Choices (theory true) m} {c : Comparison m}
     (agrees : L.equations = laws true)
     (ready : path.Supported Δ read (closedAt m)) (issued : resolve E L read u = some c) :
@@ -120,7 +120,7 @@ def argument : Path.Choices (theory true) 1 := supply true (some (.var 0))
 
 def response : Comparison 1 := ⟨moved,raised,displayedProof,Identity.raised (.var 0)⟩
 
-theorem with_input (E : RelationEnv) (L : Syntax.LanguageDef) (agrees : L.equations = laws true) :
+theorem with_input (E : RelationEnv) (L : Syntax.LanguageDef.Source) (agrees : L.equations = laws true) :
     resolve E L argument (tag offered) = some response ∧
     Has Identity.context response.delivered (value asked) ∧
     Has Identity.context response.equality (.id (value asked) response.delivered (tag asked)) ∧
@@ -128,7 +128,7 @@ theorem with_input (E : RelationEnv) (L : Syntax.LanguageDef) (agrees : L.equati
   ⟨(resolve_iff E L agrees argument _ _).mpr ⟨rfl,.var 0,rfl,rfl⟩,
     open_response.1,open_response.2,Identity.distinct_fibres Identity.formed⟩
 
-theorem without_input (E : RelationEnv) (L : Syntax.LanguageDef)
+theorem without_input (E : RelationEnv) (L : Syntax.LanguageDef.Source)
     (agrees : L.equations = laws true) :
     compareAt E L (tag offered) (tag asked) raised displayedProof ∧
     (∀ read : Path.Choices (theory true) 0, path.Supported .nil read (closedAt 0) →

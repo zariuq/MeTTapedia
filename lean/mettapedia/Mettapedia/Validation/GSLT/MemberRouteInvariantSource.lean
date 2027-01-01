@@ -114,7 +114,7 @@ namespace Certificate
 
 variable {files : Files Atom} (c : Certificate files)
 
-theorem no_joint_tree (host : OSLF.MeTTaIL.Syntax.LanguageDef) (env : OSLF.MeTTaIL.Engine.RelationEnv) :
+theorem no_joint_tree (host : OSLF.MeTTaIL.Syntax.LanguageDef.Source) (env : OSLF.MeTTaIL.Engine.RelationEnv) :
     let G := AuthoredMotion.Native.joint c.theory host env
     ¬ ∃ tree, JudgmentCalls.returns G.layout (.claim (Motion.ask c.request)) tree := by
   let G := AuthoredMotion.Native.joint c.theory host env

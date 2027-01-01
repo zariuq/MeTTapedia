@@ -77,12 +77,32 @@ theorem recursive_restore : recursiveB (restore p) = recursiveB p.auxiliary := b
   rw [recursiveB,ctors,List.any_map,recursiveB]
   simp [Function.comp_def,recursive_fields]
 
-theorem reflexive_restore : isReflexiveB (restore p) = isReflexiveB p.auxiliary := by
-  have preserve (r : RecursiveField) :
-      (restoreRecursive p r).2.1.isEmpty = r.2.1.isEmpty := by
-    obtain ⟨i,xs,j,is⟩ := r
-    cases xs <;> rfl
-  simp only [isReflexiveB,ctors,List.any_map,Function.comp_def,recursive_fields,preserve]
+/-- Retain the observation at every constructor binder. An aggregate
+flag can hide a lost occurrence in another constructor. -/
+def domainView (names : List Name) (e : Expr) : Bool × Bool :=
+  ((match e with | .forallE .. => true | _ => false), e.mentions names)
+
+def domainViews (d : InductDecl) : List (List (Bool × Bool)) :=
+  d.ctors.map fun dc =>
+    (dc.2.params ++ dc.2.fields.map Field.dom).map (domainView d.typeNames)
+
+theorem domainViews_recursive (d : InductDecl) :
+    (domainViews d).any (·.any Prod.snd) = d.isRec := by
+  simp only [domainViews, List.any_map, List.any_append, Function.comp_def, domainView,
+    InductDecl.isRec]
+
+theorem domainViews_reflexive (d : InductDecl) :
+    (domainViews d).any (·.any (fun b => b.1 && b.2)) = isReflexiveB d := by
+  have inspect (e : Expr) :
+      ((domainView d.typeNames e).1 && (domainView d.typeNames e).2) =
+        writtenFunction d.typeNames e := by
+    cases e <;> rfl
+  simp only [domainViews, List.any_map, List.any_append, Function.comp_def, inspect,
+    isReflexiveB, writtenReflexive]
+
+theorem reflexive_restore (preserved : domainViews (restore p) = domainViews p.auxiliary) :
+    isReflexiveB (restore p) = isReflexiveB p.auxiliary := by
+  rw [← domainViews_reflexive, preserved, domainViews_reflexive]
 
 theorem no_eta {d : InductDecl} (recursive : recursiveB d) : d.etaRules = [] := by
   obtain ⟨dc,mem,nonempty⟩ := (recursive_iff d).mp recursive
@@ -154,7 +174,7 @@ theorem kTarget : Block.kTarget (restore p) = Block.kTarget p.auxiliary := by
     | nil => simp [eq] at many
     | cons => simp only [List.mapIdx_cons]
 
-theorem typeInfos (recursive : recursiveB p.auxiliary) (flag : Bool) :
+theorem typeInfos (preserved : domainViews (restore p) = domainViews p.auxiliary) (flag : Bool) :
     (Block.typeInfos p.auxiliary flag).filterMap (projectInfo p) =
       Block.typeInfos (restore p) flag := by
   have count : (restore p).ntypes - (restore p).norig = p.copies.length := by
@@ -163,7 +183,7 @@ theorem typeInfos (recursive : recursiveB p.auxiliary) (flag : Bool) :
     omega
   have recEq : isRecB (restore p) = isRecB p.auxiliary := by
     change (_ || recursiveB (restore p)) = (_ || recursiveB p.auxiliary)
-    rw [recursive_restore,recursive,Bool.or_true,Bool.or_true]
+    rw [recursive_restore, ← domainViews_recursive, preserved, domainViews_recursive]
   rw [Block.typeInfos,Block.typeInfos,h.ordinary,InductDecl.ntypes,List.take_length,
     List.filterMap_map,originals,List.map_take]
   have types : (restore p).types.map (Block.typeInfo (restore p) flag) =
@@ -176,7 +196,7 @@ theorem typeInfos (recursive : recursiveB p.auxiliary) (flag : Bool) :
   intro i t slot
   have inside := (List.getElem?_eq_some_iff.mp slot).1
   simp only [Function.comp_apply,Block.typeInfo,projectInfo,h.copied_type slot,h.classified inside,
-    count,public_names,recEq,reflexive_restore,nparams,uvars,decide_eq_true_eq]
+    count,public_names,recEq,reflexive_restore _ preserved,nparams,uvars,decide_eq_true_eq]
   by_cases first : i < p.originals
   · rw [original_names p first]
     simp [restoreType,first]
@@ -226,11 +246,11 @@ theorem recInfo (flag : Bool) {j : Nat} (inside : j < p.auxiliary.ntypes) :
     h.recUvars,h.recType inside,public_names,nparams,indices,length_restoreTel,ntypes,nminors,
     h.recRules checked,h.kTarget,recursor]
 
-theorem blockInfos (recursive : recursiveB p.auxiliary) (flag : Bool) :
+theorem blockInfos (preserved : domainViews (restore p) = domainViews p.auxiliary) (flag : Bool) :
     (Block.blockInfos p.auxiliary flag).filterMap (projectInfo p) =
       Block.blockInfos (restore p) flag := by
   rw [Block.blockInfos_eq_typeInfos_append,Block.blockInfos_eq_typeInfos_append,
-    List.filterMap_append,List.filterMap_append,h.typeInfos recursive,h.ctorInfos checked,ntypes,
+    List.filterMap_append,List.filterMap_append,h.typeInfos preserved,h.ctorInfos checked,ntypes,
     List.filterMap_map]
   have recs := keep_map (List.range p.auxiliary.ntypes) (fun _ => true)
     (projectInfo p ∘ Block.recInfo p.auxiliary flag) (Block.recInfo (restore p) flag)

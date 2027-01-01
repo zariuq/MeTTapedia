@@ -16,7 +16,7 @@ def ruleAtoB : RewriteRule where
   left := atomA
   right := atomB
 
-def tinyLang : LanguageDef where
+def tinyLang : RuntimeGrammar where
   name := "tiny"
   types := []
   terms := []

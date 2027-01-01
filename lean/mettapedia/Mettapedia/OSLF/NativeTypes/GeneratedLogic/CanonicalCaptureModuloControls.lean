@@ -55,7 +55,7 @@ def singleRule : RewriteRule :=
   { name := "Single", typeContext := [("y", .base "Set")], premises := [],
     left := .collection .hashSet [.fvar "y"] none, right := token "C", bindings := none }
 
-theorem singleRule_modulo {language : LanguageDef} {deep : Bool} :
+theorem singleRule_modulo {language : LanguageDef.Source} {deep : Bool} :
     ModuloRule language "Set" [2] deep singleRule :=
   ⟨.set (by decide) fun element member => by
       rw [List.mem_singleton] at member
@@ -64,7 +64,7 @@ theorem singleRule_modulo {language : LanguageDef} {deep : Bool} :
     by decide, by decide, fun _ inside => by simp [singleRule] at inside⟩
 
 /-- The left side `{x, ...rest}` of the rules below, admitted. -/
-theorem pickLeft {language : LanguageDef} :
+theorem pickLeft {language : LanguageDef.Source} :
     NestedElement language "Set" [2] (.collection .hashSet [.fvar "x"] (some "rest")) :=
   .set (by decide) fun element member => by
     rw [List.mem_singleton] at member
@@ -80,7 +80,7 @@ def twiceRule : RewriteRule :=
     premises := [.congruence (.collection .hashSet [.fvar "x", .fvar "x"] none) (.fvar "z")],
     left := .collection .hashSet [.fvar "x"] none, right := token "B", bindings := none }
 
-def twice : LanguageDef :=
+def twice : LanguageDef.Source :=
   { name := "ModuloControls.Twice", types := [⟨"Set", .ast⟩], terms := atoms, equations := [],
     rewrites := [singleRule, twiceRule] }
 
@@ -134,7 +134,7 @@ def drainRule : RewriteRule :=
     premises := [.congruence (.fvar "rest") (.fvar "w")],
     left := .collection .hashSet [.fvar "x"] (some "rest"), right := .fvar "x", bindings := none }
 
-def drain : LanguageDef :=
+def drain : LanguageDef.Source :=
   { name := "ModuloControls.Drain", types := [⟨"Set", .ast⟩], terms := atoms, equations := [],
     rewrites := [singleRule, drainRule] }
 
@@ -179,7 +179,7 @@ theorem drain_verdicts :
 def scopedDrainRule : RewriteRule :=
   { drainRule with premises := [.scopedStep ⟨[], .base "Set", .fvar "rest", .fvar "w"⟩] }
 
-def scopedDrain : LanguageDef :=
+def scopedDrain : LanguageDef.Source :=
   { drain with name := "ModuloControls.ScopedDrain", rewrites := [singleRule, scopedDrainRule] }
 
 theorem scopedDrain_modulo : ModuloSetLanguage RelationEnv.empty scopedDrain hfRule [2] true where
@@ -210,7 +210,7 @@ theorem scopedDrain_reaches :
 /-! ## A query, a freshness condition and a step in one rule -/
 
 /-- **`small` answers alike requests alike**: it reads the canonical form. -/
-theorem answersAlike_small {language : LanguageDef} : AnswersAlike smallEnv language := by
+theorem answersAlike_small {language : LanguageDef.Source} : AnswersAlike smallEnv language := by
   intro relation request request' objects same tuple member
   rcases List.mem_append.mp member with builtin | provided
   · obtain ⟨tupleObjects, tuple', member', sameTuple⟩ :=
@@ -246,7 +246,7 @@ def guardedRule : RewriteRule :=
     left := .collection .hashSet [.fvar "x"] (some "rest"),
     right := .collection .hashSet [.fvar "z"] (some "rest"), bindings := none }
 
-def guarded : LanguageDef :=
+def guarded : LanguageDef.Source :=
   { name := "ModuloControls.Guarded", types := [⟨"Set", .ast⟩], terms := atoms, equations := [],
     rewrites := [singleRule, guardedRule] }
 
@@ -319,7 +319,7 @@ theorem nextAtom_object {atom next : Pattern} (found : nextAtom atom = some next
   split at found <;> cases found <;> decide
 
 /-- **`next` answers alike requests alike**: it reads the canonical form. -/
-theorem answersAlike_next {language : LanguageDef} : AnswersAlike nextEnv language := by
+theorem answersAlike_next {language : LanguageDef.Source} : AnswersAlike nextEnv language := by
   intro relation request request' objects same tuple member
   rcases List.mem_append.mp member with builtin | provided
   · obtain ⟨tupleObjects, tuple', member', sameTuple⟩ :=
@@ -360,7 +360,7 @@ def relabelRule : RewriteRule :=
     left := .collection .hashSet [.fvar "x"] (some "rest"),
     right := .collection .hashSet [.fvar "y"] (some "rest"), bindings := none }
 
-def relabelling : LanguageDef :=
+def relabelling : LanguageDef.Source :=
   { name := "ModuloControls.Relabelling", types := [⟨"Set", .ast⟩], terms := atoms, equations := [],
     rewrites := [relabelRule] }
 
@@ -440,7 +440,7 @@ def allStepRule : RewriteRule :=
     premises := [.forAll "rest" "y" (.congruence (.fvar "y") (.fvar "w"))],
     left := .collection .hashSet [.fvar "x"] (some "rest"), right := .fvar "x", bindings := none }
 
-def allStep : LanguageDef :=
+def allStep : LanguageDef.Source :=
   { name := "ModuloControls.AllStep", types := [⟨"Set", .ast⟩], terms := atoms, equations := [],
     rewrites := [singleRule, allStepRule] }
 

@@ -30,7 +30,7 @@ namespace WellSorted
 
 /-- A typed replacement eliminates the first bound variable and shifts each
 older variable down once, using the existing executable singleton assignment. -/
-def TypedBoundAssignment.single {language : LanguageDef} {free : FreeTypeContext}
+def TypedBoundAssignment.single {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {replacement : Pattern} {domain : TypeExpr}
     (typed : HasType language free bound replacement domain) :
     TypedBoundAssignment language free (domain :: bound) bound where
@@ -47,7 +47,7 @@ def TypedBoundAssignment.single {language : LanguageDef} {free : FreeTypeContext
 /-- Binder elimination preserves typing below an arbitrary heterogeneous local
 prefix.  The replacement is lifted below that prefix, so its free ambient
 indices cannot be captured by the retained local binders. -/
-theorem HasType.instantiateBVarAt {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.instantiateBVarAt {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound binders : List TypeExpr} {body replacement : Pattern} {domain result : TypeExpr}
     (bodyTyped : HasType language free (binders ++ domain :: bound) body result)
     (replacementTyped : HasType language free bound replacement domain) :
@@ -64,7 +64,7 @@ theorem HasType.instantiateBVarAt {language : LanguageDef} {free : FreeTypeConte
 
 /-- The input continuation's innermost binder can be filled by a typed
 argument in its ambient context. -/
-theorem HasType.instantiateBVar {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.instantiateBVar {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {body replacement : Pattern} {domain result : TypeExpr}
     (bodyTyped : HasType language free (domain :: bound) body result)
     (replacementTyped : HasType language free bound replacement domain) :

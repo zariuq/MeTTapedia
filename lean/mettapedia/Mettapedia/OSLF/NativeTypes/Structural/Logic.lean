@@ -117,7 +117,7 @@ def firstDenied (fragment : ConnectiveFragment) : Formula → Option Connective
 
 /-- Formation is specified independently as inference rules. Constructor
 arity and argument carriers are read from the original declaration. -/
-inductive Formed (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
+inductive Formed (language : LanguageDef.Source) (atomSort : Nat → Option TypeExpr)
     (fragment : ConnectiveFragment) : TypeExpr → Formula → Prop where
   | top (expected : TypeExpr) (enabled : fragment.admits .top = true) :
       Formed language atomSort fragment expected .top
@@ -173,7 +173,7 @@ inductive Formed (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
 
 /-- Actual recursive formation checking. There is no supplied admissibility
 predicate or constructor table. -/
-def checkFormation (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
+def checkFormation (language : LanguageDef.Source) (atomSort : Nat → Option TypeExpr)
     (fragment : ConnectiveFragment) (expected : TypeExpr) : Formula → Bool
   | .top => fragment.admits .top
   | .bottom => fragment.admits .bottom
@@ -213,7 +213,7 @@ def checkFormation (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
           checkFormation language atomSort fragment expected left &&
           checkFormation language atomSort fragment expected right
 
-theorem checkFormation_complete {language : LanguageDef} {atomSort : Nat → Option TypeExpr}
+theorem checkFormation_complete {language : LanguageDef.Source} {atomSort : Nat → Option TypeExpr}
     {fragment : ConnectiveFragment} {expected : TypeExpr} {formula : Formula}
     (formed : Formed language atomSort fragment expected formula) :
     checkFormation language atomSort fragment expected formula = true := by
@@ -235,7 +235,7 @@ theorem checkFormation_complete {language : LanguageDef} {atomSort : Nat → Opt
   | spatial index declaration shape enabled lookup sort spatial first second ihFirst ihSecond =>
       simp_all [checkFormation]
 
-theorem checkFormation_sound (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
+theorem checkFormation_sound (language : LanguageDef.Source) (atomSort : Nat → Option TypeExpr)
     (fragment : ConnectiveFragment) (formula : Formula) :
     ∀ expected, checkFormation language atomSort fragment expected formula = true →
       Formed language atomSort fragment expected formula := by
@@ -311,7 +311,7 @@ theorem checkFormation_sound (language : LanguageDef) (atomSort : Nat → Option
               exact .spatial index declaration shape enabled lookup sort spatial
                 (ihLeft expected first) (ihRight expected second)
 
-theorem checkFormation_iff (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
+theorem checkFormation_iff (language : LanguageDef.Source) (atomSort : Nat → Option TypeExpr)
     (fragment : ConnectiveFragment) (expected : TypeExpr) (formula : Formula) :
     checkFormation language atomSort fragment expected formula = true ↔
       Formed language atomSort fragment expected formula :=
@@ -330,7 +330,7 @@ structure Judgment where
   structural : List Former
   deriving DecidableEq, Repr
 
-def elaborate (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
+def elaborate (language : LanguageDef.Source) (atomSort : Nat → Option TypeExpr)
     (fragment : ConnectiveFragment) (expected : TypeExpr) (formula : Formula) :
     Except Refusal Judgment :=
   if checkFormation language atomSort fragment expected formula then
@@ -340,7 +340,7 @@ def elaborate (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
     | some denied => .error (.unsupportedConnective denied)
     | none => .error (.malformedJudgment expected)
 
-theorem elaborate_success_iff (language : LanguageDef) (atomSort : Nat → Option TypeExpr)
+theorem elaborate_success_iff (language : LanguageDef.Source) (atomSort : Nat → Option TypeExpr)
     (fragment : ConnectiveFragment) (expected : TypeExpr) (formula : Formula) :
     (∃ judgment, elaborate language atomSort fragment expected formula = .ok judgment) ↔
       Formed language atomSort fragment expected formula := by
@@ -349,7 +349,7 @@ theorem elaborate_success_iff (language : LanguageDef) (atomSort : Nat → Optio
   cases checkFormation language atomSort fragment expected formula <;> simp
   case false => cases firstDenied fragment formula <;> simp
 
-theorem elaborate_output {language : LanguageDef} {atomSort : Nat → Option TypeExpr}
+theorem elaborate_output {language : LanguageDef.Source} {atomSort : Nat → Option TypeExpr}
     {fragment : ConnectiveFragment} {expected : TypeExpr} {formula : Formula} {judgment : Judgment}
     (success : elaborate language atomSort fragment expected formula = .ok judgment) :
     judgment = ⟨expected, formula, structuralFormers language⟩ ∧
@@ -362,7 +362,7 @@ theorem elaborate_output {language : LanguageDef} {atomSort : Nat → Option Typ
 
 /-- The generator exposes every authored structural former through the same
 elaborator. There is no separate per-language formation inventory. -/
-theorem every_structural_former_elaborates {language : LanguageDef}
+theorem every_structural_former_elaborates {language : LanguageDef.Source}
     {atomSort : Nat → Option TypeExpr} {fragment : ConnectiveFragment}
     (enabled : fragment.admits .structural = true) {former : Former}
     (member : former ∈ structuralFormers language) :
@@ -372,7 +372,7 @@ theorem every_structural_former_elaborates {language : LanguageDef}
   exact .root former.index former.declaration enabled
     ((mem_structuralFormers_iff language former).mp member) rfl
 
-theorem firstDenied_none_of_formed {language : LanguageDef} {atomSort : Nat → Option TypeExpr}
+theorem firstDenied_none_of_formed {language : LanguageDef.Source} {atomSort : Nat → Option TypeExpr}
     {fragment : ConnectiveFragment} {expected : TypeExpr} {formula : Formula}
     (formed : Formed language atomSort fragment expected formula) :
     firstDenied fragment formula = none := by
@@ -380,7 +380,7 @@ theorem firstDenied_none_of_formed {language : LanguageDef} {atomSort : Nat → 
 
 /-- Unsupported syntax is refused even if its intended interpretation would
 be true. Elaboration is independent of the observation's truth value. -/
-theorem unsupported_connective_refused {language : LanguageDef}
+theorem unsupported_connective_refused {language : LanguageDef.Source}
     {atomSort : Nat → Option TypeExpr} {fragment : ConnectiveFragment}
     {expected : TypeExpr} {formula : Formula} {connective : Connective}
     (denied : firstDenied fragment formula = some connective) :
@@ -398,7 +398,7 @@ theorem unsupported_connective_refused {language : LanguageDef}
 
 /-- Widening permitted operations never invalidates a previously formed
 judgment. The operational language and its equations are fixed here. -/
-theorem Formed.mono {language : LanguageDef} {atomSort : Nat → Option TypeExpr}
+theorem Formed.mono {language : LanguageDef.Source} {atomSort : Nat → Option TypeExpr}
     {smaller larger : ConnectiveFragment}
     (inclusion : ∀ connective, smaller.admits connective = true →
       larger.admits connective = true)

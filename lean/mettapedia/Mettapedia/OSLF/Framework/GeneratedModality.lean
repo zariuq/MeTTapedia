@@ -179,7 +179,7 @@ binder, and there the engine builds the corrected term.  Written the other way
 this predicate would be unsatisfiable for such a rule and the modality below
 would be vacuously true of everything, which is a worse failure than being
 false. -/
-def RuleFires (base : BasePremiseEvaluator) (lang : LanguageDef)
+def RuleFires (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (rule : RewriteRule) (bindings : Bindings) : Prop :=
   Step base lang (applyBindings bindings rule.left)
     (Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings rule bindings)
@@ -200,7 +200,7 @@ defect as a theorem.  A possibility modality's target is existential, and at the
 authored focus the reduct *is* the right-hand side instance
 (`relyPossibly_step_authored`), so the display's reading is recovered exactly
 where it holds and nothing is given up. -/
-def RelyPossibly (base : BasePremiseEvaluator) (lang : LanguageDef)
+def RelyPossibly (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (rule : RewriteRule) (pos : Position)
     (A : String → Pattern → Prop) (B : Pattern → Prop) (t : Pattern) : Prop :=
   ∀ bindings : Bindings,
@@ -221,7 +221,7 @@ rely parameter" against a smaller family.  The missing statement is that for eac
 rely parameter there are predicates agreeing off it and a term inhabiting one
 modality but not the other; it is not proved here. -/
 theorem relyPossibly_congr_relyVars
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A A' : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern}
     (hA : ∀ x ∈ relyVars rule.left pos, A x = A' x) :
@@ -248,7 +248,7 @@ predicate holds of the right-hand side instances.  The step obligation is
 discharged by the decomposition surviving instantiation, so this is where
 `plug_applyBindings` does its work. -/
 theorem relyPossibly_intro
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern}
     (hstable : StablePath rule.left pos = true)
@@ -269,7 +269,7 @@ filled with the term steps to the right-hand side instance.  Unlike an
 equation-generated modality this supplies the operational step, not a
 conversion. -/
 theorem relyPossibly_step
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern} {bindings : Bindings}
     (ht : RelyPossibly base lang rule pos A B t)
@@ -288,7 +288,7 @@ instance.  This needs no inhabitant: it is the rule firing, transported along
 the decomposition, and it is the display's reading of the step rule recovered
 exactly where that reading is correct. -/
 theorem relyPossibly_step_authored
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {t : Pattern} (bindings : Bindings)
     (hstable : StablePath rule.left pos = true)
     (hfocus : subtermAt rule.left pos = some t)
@@ -304,7 +304,7 @@ theorem relyPossibly_step_authored
 /-- **M-ELIM.**  Under the same assumptions the right-hand side instance
 inhabits the result predicate. -/
 theorem relyPossibly_elim
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern} {bindings : Bindings}
     (ht : RelyPossibly base lang rule pos A B t)
@@ -320,7 +320,7 @@ theorem relyPossibly_elim
 /-- The modality is monotone in its result predicate, as a comprehension over
 reducts must be. -/
 theorem relyPossibly_mono_result
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B B' : Pattern → Prop}
     {t : Pattern} (weaker : ∀ q, B q → B' q)
     (ht : RelyPossibly base lang rule pos A B t) :
@@ -333,7 +333,7 @@ theorem relyPossibly_mono_result
 no term nothing inhabits the modality, so inhabitation is not a consequence of
 the position alone. -/
 theorem not_relyPossibly_of_result_empty
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern} {bindings : Bindings}
     (empty : ∀ q, ¬ B q)
@@ -348,7 +348,7 @@ theorem not_relyPossibly_of_result_empty
 
 /-- The reading that takes the result predicate at the rule's own right-hand
 side instance. -/
-def rhsOnlyRelyPossibly (base : BasePremiseEvaluator) (lang : LanguageDef)
+def rhsOnlyRelyPossibly (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (rule : RewriteRule) (pos : Position)
     (A : String → Pattern → Prop) (B : Pattern → Prop) (t : Pattern) : Prop :=
   ∀ bindings : Bindings,
@@ -366,7 +366,7 @@ inhabitant, so it transports unchanged to any other term whose decomposition
 survives instantiation.  A modality whose elimination cannot distinguish its own
 inhabitants is a conjunction of a term predicate with a constant. -/
 theorem rhsOnlyRelyPossibly_result_independent_of_term
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B : Pattern → Prop}
     {t u : Pattern}
     (ht : rhsOnlyRelyPossibly base lang rule pos A B t)
@@ -387,7 +387,7 @@ theorem rhsOnlyRelyPossibly_result_independent_of_term
 /-- It does imply the reading used here, so quantifying the reduct gives up
 nothing the display asserts. -/
 theorem relyPossibly_of_rhsOnly
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern} (ht : rhsOnlyRelyPossibly base lang rule pos A B t) :
     RelyPossibly base lang rule pos A B t := by

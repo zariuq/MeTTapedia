@@ -28,10 +28,10 @@ open Syntax Match MatchSpec ReferenceStep
 open Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm
 
-variable {language : LanguageDef} {carrier : GrammarRule} {unit restrict name : String}
+variable {language : LanguageDef.Source} {carrier : GrammarRule} {unit restrict name : String}
     {env : RelationEnv} {bound : List TypeExpr} {s t : Pattern}
 
-structure Reaction (language : LanguageDef) (carrier : GrammarRule) (unit restrict : String)
+structure Reaction (language : LanguageDef.Source) (carrier : GrammarRule) (unit restrict : String)
     (r : RewriteRule) (inputs outputs : List Pattern) (rest : String) : Prop where
   left : r.left = .collection .hashBag inputs (some rest)
   right : r.right = .collection .hashBag outputs (some rest)
@@ -44,7 +44,7 @@ structure Reaction (language : LanguageDef) (carrier : GrammarRule) (unit restri
   reads : readsByCapture r
   supplied : MatchedOccurrences.supports r.left r.right
 
-def action (language : LanguageDef) (carrier : GrammarRule) (unit restrict : String) (r : RewriteRule) : Bool :=
+def action (language : LanguageDef.Source) (carrier : GrammarRule) (unit restrict : String) (r : RewriteRule) : Bool :=
   match r.left,r.right with
   | .collection .hashBag inputs (some rest),.collection .hashBag outputs (some tail) =>
     tail == rest && r.premises.isEmpty && !inputs.isEmpty &&
@@ -81,7 +81,7 @@ theorem under_checked {r : RewriteRule} (ok : under r restrict) :
     · contradiction
   · contradiction
 
-structure Profile (language : LanguageDef) (carrier : GrammarRule) (unit restrict name : String) : Prop
+structure Profile (language : LanguageDef.Source) (carrier : GrammarRule) (unit restrict name : String) : Prop
     extends Grammar language carrier unit where
   data : dataClosed language carrier.category
   slot : binding language carrier.category name restrict
@@ -89,7 +89,7 @@ structure Profile (language : LanguageDef) (carrier : GrammarRule) (unit restric
 
 /-- A representative of the same step, retaining every rule label and
 recovering the original target when the listed target has the required sort. -/
-def Simulated (env : RelationEnv) (language : LanguageDef) (carrier : GrammarRule)
+def Simulated (env : RelationEnv) (language : LanguageDef.Source) (carrier : GrammarRule)
     (unit restrict : String) (bound : List TypeExpr) (s : Pattern) (w : Witness) (t : Pattern) : Prop :=
   ∃ w' t', StepValid env language (present unit restrict s) w' t' ∧
     (∀ l : StepLabel, l.admits w = l.admits w') ∧

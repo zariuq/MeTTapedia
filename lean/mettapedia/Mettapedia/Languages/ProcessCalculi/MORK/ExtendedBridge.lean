@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 fires on the singleton translation of its source.  This includes rules whose
 source right-hand sides normalize substitution or rest-variable syntax. -/
 theorem authoredRule_mork_fire
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {source target : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern}
     {rule : RewriteRule}
     {initial final : Mettapedia.OSLF.MeTTaIL.Match.Bindings}
@@ -46,7 +46,7 @@ theorem authoredRule_mork_fire
 /-- Source-aware form of `authoredRule_mork_fire`, valid in any workspace
 containing the translated source. -/
 theorem authoredRule_mork_sourceRuleFire
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {source target : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern}
     {rule : RewriteRule}
     {initial final : Mettapedia.OSLF.MeTTaIL.Match.Bindings}

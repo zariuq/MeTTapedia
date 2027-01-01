@@ -38,7 +38,7 @@ def bindingSpec : RuleBindingSpec :=
 
 def comm : RewriteRule := {rhoCommPaper with bindings := some bindingSpec}
 
-def language : LanguageDef := {rhoCalc with rewrites := [comm]}
+def language : LanguageDef.Source := {rhoCalc with rewrites := [comm]}
 
 theorem original_source_is_retained :
     comm.name = rhoCommPaper.name ∧ comm.typeContext = rhoCommPaper.typeContext ∧

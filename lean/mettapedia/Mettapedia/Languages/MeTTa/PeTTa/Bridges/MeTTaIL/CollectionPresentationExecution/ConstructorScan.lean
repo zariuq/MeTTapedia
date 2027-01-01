@@ -136,7 +136,7 @@ theorem focus_returns (host : Effects.State) (category : String) (focus : Focus)
       host (encoded (focusTypingTerm category focus)) := by
   cases focus <;> scan_eval using (agreement)
 
-def scanCall (language : LanguageDef) (free schemaFree : List (String × TypeExpr))
+def scanCall (language : LanguageDef.Source) (free schemaFree : List (String × TypeExpr))
     (category : String) (task : Task) : Atom :=
   apply "gslt:collection-presentation:view-scan-constructors"
     [encoded (PremiseOperationsExecution.RestSchema.sortsTerm language),

@@ -99,7 +99,7 @@ The environment is queried at the already-substituted argument list, exactly
 as the engine does.  Builtin rows remain a separate disjunct and are not used
 by this constructor. -/
 theorem relationQueryStep_of_env_tuple
-    {relEnv : RelationEnv} {language : LanguageDef}
+    {relEnv : RelationEnv} {language : LanguageDef.Source}
     {bindings extension result : Bindings}
     {relation : String} {arguments tuple : List Pattern}
     (row : tuple ∈ relEnv.tuples relation
@@ -116,7 +116,7 @@ theorem relationQueryStep_of_env_tuple
 
 /-- Constructive introduction rule for a `relationQuery` premise. -/
 theorem premiseStepWithEnv_relationQuery_of_env_tuple
-    {relEnv : RelationEnv} {language : LanguageDef}
+    {relEnv : RelationEnv} {language : LanguageDef.Source}
     {bindings extension result : Bindings}
     {relation : String} {arguments tuple : List Pattern}
     (row : tuple ∈ relEnv.tuples relation
@@ -131,7 +131,7 @@ theorem premiseStepWithEnv_relationQuery_of_env_tuple
 the same merge witness.  This small round-trip is useful when a language proof
 must preserve exact binding fibres rather than only query success. -/
 theorem admitted_relationQuery_has_merge_witness
-    {relEnv : RelationEnv} {language : LanguageDef}
+    {relEnv : RelationEnv} {language : LanguageDef.Source}
     {bindings extension result : Bindings}
     {relation : String} {arguments tuple : List Pattern}
     (row : tuple ∈ relEnv.tuples relation
@@ -194,7 +194,7 @@ substituted arguments either preserves the input bindings exactly or produces
 no result.  Builtin rows are excluded explicitly because they share the same
 query namespace and could otherwise add behavior. -/
 theorem relationQueryStep_boundVariables_echo_eq
-    {relEnv : RelationEnv} {language : LanguageDef}
+    {relEnv : RelationEnv} {language : LanguageDef.Source}
     {bindings : Bindings} {relation : String}
     {names : List String} {values : List Pattern} {condition : Bool}
     (aligned : List.Forall₂
@@ -238,7 +238,7 @@ premise list.  This is the elimination counterpart of the constructive query
 admission lemmas above and does not assume that other relation queries are
 functional. -/
 theorem applyPremisesWithEnv_eq_nil_of_head_eq_nil
-    {relEnv : RelationEnv} {language : LanguageDef}
+    {relEnv : RelationEnv} {language : LanguageDef.Source}
     {bindings : Bindings} {premise : Premise} {remaining : List Premise}
     (headEmpty :
       premiseStepWithEnv relEnv language bindings premise = []) :

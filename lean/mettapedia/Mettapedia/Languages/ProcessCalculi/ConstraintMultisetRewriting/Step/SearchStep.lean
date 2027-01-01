@@ -149,7 +149,7 @@ theorem Path.unique_address (nodup : ∀ s : State, (A.next s).Nodup) :
   | _, _, _, _, .nil _, .nil _ => rfl
   | _, _, _, _, .cons (i := i) get tail, .cons (i := i') get' tail' => by
       have bound : i < (A.next _).length := (List.getElem?_eq_some_iff.mp get).1
-      have index : i = i' := ((List.getElem?_inj bound (nodup _)).mp (get.trans get'.symm))
+      have index : i = i' := (List.Nodup.getElem?_inj bound (nodup _)).mp (get.trans get'.symm)
       rw [index, tail.unique_address nodup tail']
 
 variable (A)
@@ -445,7 +445,8 @@ theorem checkOfSearch_unknown_iff {s : State} {space : Firing s → Firing s →
   constructor
   · intro h
     apply Certifies.suspended_of
-    cases hv : ((space f g).approx n (root f g)).verdict <;> rw [hv] at h <;> first | rfl | cases h
+    cases hv : ((space f g).approx n (root f g)).verdict <;>
+      simp [hv, independenceVerdict] at h ⊢
   · rintro ⟨cut, empty⟩
     have : ((space f g).approx n (root f g)).verdict = .suspended := by
       rw [Outcome.verdict_eq_suspended_iff]

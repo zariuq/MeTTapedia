@@ -346,7 +346,7 @@ def twice : RuleSchema :=
   { id := ⟨"borrowed-twice"⟩, metavariables := [], premises := [a, a], conclusion := b }
 
 def definitionData (includeAxiom : Bool) : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "borrowed-calculus"
+  { toSource := LanguageDef.Source.empty "borrowed-calculus"
     judgments := [{ head := "BorrowedA", arity := 0 }, { head := "BorrowedB", arity := 0 }]
     rules := if includeAxiom then [axiomA, twice] else [twice] }
 

@@ -29,10 +29,10 @@ one compatible choice of components at the same index. A counterexample rules
 out the stated implication or observation erasure. These claims have different
 strengths; their quantifiers are not supplied by a folder name.
 
-The specification index records one scoped-identity development direction and
-five unselected decision families (`identity_direction_selected`,
-`unselected_families`). Recorded decisions and the option graph give finer
-information than this six-family summary. The sharing study narrows its own
+The index distinguishes the joint direction for Relay, scoped policies in
+all six families and individual assembly selections. Scoped identity has an
+assembly selection. The other five have open alternatives within constraints
+such as the occurrence bag and local evaluation policies. The sharing study narrows its own
 four-policy class to per-source and per-candidate policies under ordered answer
 observation; it does not choose a complete language.
 

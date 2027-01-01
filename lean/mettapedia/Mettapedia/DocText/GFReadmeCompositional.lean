@@ -263,7 +263,7 @@ def gfArchitectureBlock : String :=
     , "Abstract.lean        Core RGL function signatures and abstract nodes"
     , "Concrete.lean        Inflection tables and morphophonological operations"
     , "Typing.lean          GF-to-OSLF type checking and compositionality"
-    , "OSLFBridge.lean      GF abstract syntax as OSLF LanguageDef"
+    , "OSLFBridge.lean      GF abstract syntax as OSLF LanguageDef.Source"
     , "WorldModelSem.lean   BinaryEvidence-valued denotational semantics for GF trees"
     , "English/             English morphology and clause construction"
     , "Czech/               Czech morphology engine"

@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar.Movements
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Movements (Movement Section action)
 open Mettapedia.GSLT.LanguageDef.Parametric
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open ParametricDecode (Rule Context)
 open Proofs (linked)
 

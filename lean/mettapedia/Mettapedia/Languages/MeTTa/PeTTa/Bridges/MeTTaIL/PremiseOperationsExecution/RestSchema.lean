@@ -40,7 +40,7 @@ variable (program : SpaceSemantics.Program)
     (agreement : ProgramAgreementOn proofHeads library.runtime program)
 
 include agreement in
-theorem has_returns (host : Effects.State) (language : LanguageDef)
+theorem has_returns (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (pattern : Pattern) :
     ∀ (bound : List TypeExpr) (expected : TypeExpr),
     PureReturns program [] host
@@ -129,14 +129,14 @@ theorem has_returns (host : Effects.State) (language : LanguageDef)
 #print axioms has_returns
 
 /-- The actual native call, with all authored declarations and scope arguments. -/
-def schemaCall (language : LanguageDef) (free : List (String × TypeExpr))
+def schemaCall (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Atom :=
   apply "gslt:premise:schema-has" [encoded (sortsTerm language),encoded (declarationsTerm language),
     encoded (freeTerm free),encoded (encodeList typeTerm bound),
     encoded (encodePattern pattern),encoded (typeTerm expected)]
 
 include agreement in
-theorem has_sufficient_fuel (host : Effects.State) (language : LanguageDef)
+theorem has_sufficient_fuel (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) :
     ∃ fuel, Eval.run program fuel {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =
       .complete host [Effects.boolean (checkSchemaHasType language (FreeTypeContext.ofList free) bound pattern expected)] [] [] :=
@@ -144,7 +144,7 @@ theorem has_sufficient_fuel (host : Effects.State) (language : LanguageDef)
     (has_returns program agreement host language free pattern bound expected)
 
 include agreement in
-theorem completed_iff (host after : Effects.State) (language : LanguageDef)
+theorem completed_iff (host after : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (answers input output : List Atom) :
     (∃ fuel, Eval.run program fuel {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =
@@ -155,7 +155,7 @@ theorem completed_iff (host after : Effects.State) (language : LanguageDef)
     (has_returns program agreement host language free pattern bound expected) after answers input output
 
 include agreement in
-theorem completed_true_iff (host : Effects.State) (language : LanguageDef)
+theorem completed_true_iff (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) :
     (∃ fuel, Eval.run program fuel {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =
       .complete host [Effects.boolean true] [] []) ↔
@@ -172,7 +172,7 @@ theorem completed_true_iff (host : Effects.State) (language : LanguageDef)
     rw [accepted]
 
 include agreement in
-theorem completed_true_source_typed (host : Effects.State) (language : LanguageDef)
+theorem completed_true_source_typed (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (completed : ∃ fuel, Eval.run program fuel
       {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =

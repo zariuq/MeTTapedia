@@ -998,7 +998,7 @@ end Basis
 
 section Signature
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.WellSorted (OpenPatternWellSorted FreeTypeContext)
 
 /-- **The relation constants a term mentions satisfy a predicate.** The legs of the step span are
@@ -1121,7 +1121,7 @@ theorem usesOnly_countTerm : ∀ (count : ℕ) {Γ : Ctx (Base Unit)} (holds : T
 arities, the collection kinds it uses, bodies and application when it has binders, multi-bodies when it
 has multi-binders, its types, its closed well-sorted terms, and every relation, which the relation environment
 interprets. -/
-def Provides (language : LanguageDef) : {type : Ty (Base Unit)} → Symbol type → Prop
+def Provides (language : LanguageDef.Source) : {type : Ty (Base Unit)} → Symbol type → Prop
   | _, .step label => LabelOf language label
   | _, .built constructor arity => HasConstructor language constructor arity
   | _, .split kind => language.usesCollection kind = true
@@ -1139,7 +1139,7 @@ def Provides (language : LanguageDef) : {type : Ty (Base Unit)} → Symbol type 
 mutual
 /-- **Φ(L) translates into the logic of L's own signature**: the translation of a formula the language
 generates mentions only relations the language provides. -/
-theorem usesOnly_translate (language : LanguageDef) : ∀ {n : ℕ} (formula : Formula n),
+theorem usesOnly_translate (language : LanguageDef.Source) : ∀ {n : ℕ} (formula : Formula n),
     GeneratedBy language formula → UsesOnly (Provides language) (translate formula)
   | _, .top, _ => by simp [translate, UsesOnly, usesOnly_weakenCtx, usesOnly_truth]
   | _, .bot, _ => by simp [translate, UsesOnly, usesOnly_weakenCtx, usesOnly_falsity]
@@ -1187,7 +1187,7 @@ theorem usesOnly_translate (language : LanguageDef) : ∀ {n : ℕ} (formula : F
     simp [translate, related, applying, UsesOnly, Provides, generated.1,
       usesOnly_translate language argument generated.2.1, usesOnly_translate language result generated.2.2]
 
-theorem usesOnly_someParts (language : LanguageDef) : ∀ {n : ℕ} {Δ : Ctx (Base Unit)} (arguments : Formulas n)
+theorem usesOnly_someParts (language : LanguageDef.Source) : ∀ {n : ℕ} {Δ : Ctx (Base Unit)} (arguments : Formulas n)
     {embed : Rename (Base Unit) (context n) Δ} {relation : Term Constant Δ (relationTy arguments.length)},
     GeneratedByList language arguments → UsesOnly (Provides language) relation →
       UsesOnly (Provides language) (someParts arguments embed relation)
@@ -1197,7 +1197,7 @@ theorem usesOnly_someParts (language : LanguageDef) : ∀ {n : ℕ} {Δ : Ctx (B
     exact ⟨⟨(usesOnly_weaken _).mpr ((usesOnly_rename _ _).mpr (usesOnly_translate language formula generated.1)),
       trivial⟩, usesOnly_someParts language formulas generated.2 ⟨(usesOnly_weaken relation).mpr uses, trivial⟩⟩
 
-theorem usesOnly_everyParts (language : LanguageDef) : ∀ {n : ℕ} {Δ : Ctx (Base Unit)} (arguments : Formulas n)
+theorem usesOnly_everyParts (language : LanguageDef.Source) : ∀ {n : ℕ} {Δ : Ctx (Base Unit)} (arguments : Formulas n)
     {embed : Rename (Base Unit) (context n) Δ} {relation : Term Constant Δ (relationTy arguments.length)},
     GeneratedByList language arguments → UsesOnly (Provides language) relation →
       UsesOnly (Provides language) (everyParts arguments embed relation)

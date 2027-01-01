@@ -136,7 +136,7 @@ def ctor (label category : String)
 /-- Structural GSLT schema for parser-profile data.  The concrete RFC profile
 above inhabits this shape; execution is supplied only after compilation into
 ParserPack. -/
-def parserProfileSchema : LanguageDef := {
+def parserProfileSchema : LanguageDef.Source := {
   name := "ParserProfileLayerV1"
   types := [
     { name := "String", carrier := .builtinString },

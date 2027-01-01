@@ -29,8 +29,8 @@ namespace ErlangChannel
 open Mettapedia.OSLF.MeTTaIL Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def language? : Option LanguageDef := ErlangChannelAuthoring.Channel.language.toOption
-def language : LanguageDef := module_language_view% language?
+def language? : Option LanguageDef.Source := ErlangChannelAuthoring.Channel.language.toOption
+def language : LanguageDef.Source := module_language_view% language?
 theorem language_exact : language? = some language := by decide +kernel
 
 def pid (number : Nat) : Pattern := ErlangMailbox.node "ErPid" [.collection .vec

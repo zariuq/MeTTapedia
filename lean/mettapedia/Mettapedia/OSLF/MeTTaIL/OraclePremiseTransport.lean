@@ -32,7 +32,7 @@ and bindings, but its language argument does not enter its built-in relation
 table. Changing the authored rewrite profile therefore leaves these raw
 root results unchanged. -/
 theorem premiseStepWithEnv_language_independent
-    (relEnv : RelationEnv) (oldLang newLang : LanguageDef)
+    (relEnv : RelationEnv) (oldLang newLang : LanguageDef.Source)
     (bindings : Bindings) (premise : Premise) :
     premiseStepWithEnv relEnv oldLang bindings premise =
       premiseStepWithEnv relEnv newLang bindings premise := by
@@ -74,7 +74,7 @@ theorem stepResults_event {Evidence : Type} (oracle : StepOracle Evidence)
 /-- A root result is independent of the evidence type carried by step results.
 Its selection ordinal and completed assignment are unchanged. -/
 theorem rootResults_transport {OldEvidence NewEvidence : Type}
-    (relEnv : RelationEnv) (oldLang newLang : LanguageDef)
+    (relEnv : RelationEnv) (oldLang newLang : LanguageDef.Source)
     (spec : RuleBindingSpec)
     (ambient index : Nat) (premise : Premise) (assignment completed : Assignment)
     (oldEvent : PremiseEvent OldEvidence)
@@ -212,7 +212,7 @@ theorem premiseResults_transport_event {OldEvidence NewEvidence : Type}
           oldValue.2 = newValue.2 ∧
             relatedEvidence oldValue.1 newValue.1)
         (oldOracle depth source) (newOracle depth source))
-    (relEnv : RelationEnv) (oldLang newLang : LanguageDef)
+    (relEnv : RelationEnv) (oldLang newLang : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient index : Nat) (premise : Premise)
     (assignment completed : Assignment) (oldEvent : PremiseEvent OldEvidence)
@@ -271,7 +271,7 @@ inductive RunTransport {OldEvidence NewEvidence : Type}
           oldValue.2 = newValue.2 ∧
             relatedEvidence oldValue.1 newValue.1)
         (oldOracle depth source) (newOracle depth source))
-    (relEnv : RelationEnv) (oldLang newLang : LanguageDef)
+    (relEnv : RelationEnv) (oldLang newLang : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec) (ambient : Nat) :
     Nat → List Premise → Assignment → Assignment →
       List (PremiseEvent OldEvidence) →
@@ -314,7 +314,7 @@ theorem runPremises_transport {OldEvidence NewEvidence : Type}
           oldValue.2 = newValue.2 ∧
             relatedEvidence oldValue.1 newValue.1)
         (oldOracle depth source) (newOracle depth source))
-    (relEnv : RelationEnv) (oldLang newLang : LanguageDef)
+    (relEnv : RelationEnv) (oldLang newLang : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec) (ambient : Nat) :
     ∀ (index : Nat) (premises : List Premise)
       (initial final : Assignment)
@@ -394,7 +394,7 @@ theorem applyRuleWithOracle_transport {OldEvidence NewEvidence : Type}
           oldValue.2 = newValue.2 ∧
             relatedEvidence oldValue.1 newValue.1)
         (oldOracle depth source) (newOracle depth source))
-    (relEnv : RelationEnv) (oldLang newLang : LanguageDef)
+    (relEnv : RelationEnv) (oldLang newLang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (term : Pattern)
     (oldFiring : RuleFiring OldEvidence)
     (selected : oldFiring ∈

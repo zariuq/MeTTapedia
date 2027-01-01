@@ -53,7 +53,7 @@ theorem lookup_section_invariant [DecidableEq K] (n₁ n₂ : K → K)
 /-- **Any section answers by the equations**: a key function with the kernel of
 the acyclic presentation's normal form answers each query with exactly the rows
 equal to it modulo the equations, in order and with duplicates. -/
-theorem section_lookup_eq_modulo (base : BasePremiseEvaluator) {lang : LanguageDef}
+theorem section_lookup_eq_modulo (base : BasePremiseEvaluator) {lang : LanguageDef.Source}
     {defs : List Row} (acyclic : Acyclic defs) (authored : Presents lang defs)
     (noBag : lang.usesCollection .hashBag = false) (noSet : lang.usesCollection .hashSet = false)
     (noAlg : lang.hasAlgebraDeclarations = false)

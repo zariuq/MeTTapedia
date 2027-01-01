@@ -86,7 +86,7 @@ theorem WrapperStep.objectPattern_eq {left right : Pattern} (step : WrapperStep 
   | element _ ih => simp only [isObjectPattern, isObjectPatternList_eq_all]; rw [listAll_middle' ih]
 
 /-- **One wrapper step keeps well-sortedness** at a type without collections of a flattening kind. -/
-theorem WrapperStep.openPatternWellSorted {language : LanguageDef} {free : FreeTypeContext}
+theorem WrapperStep.openPatternWellSorted {language : LanguageDef.Source} {free : FreeTypeContext}
     (admission : WrappersTyped laws language) {left right : Pattern} (step : WrapperStep laws left right)
     {bound : List TypeExpr} {type : TypeExpr} (noLaw : NoLawCollections laws type)
     (sorted : OpenPatternWellSorted language free bound type left) :
@@ -1056,7 +1056,7 @@ theorem reflectiveOperation_wrapper (distinct : declaration.dropConstructor ≠ 
 
 /-- **A forward chain of quote-drop and wrapper steps keeps well-sortedness** at a type without
 collections of a flattening kind. -/
-theorem QWForward.openPatternWellSorted {language : LanguageDef} {free : FreeTypeContext}
+theorem QWForward.openPatternWellSorted {language : LanguageDef.Source} {free : FreeTypeContext}
     (typedPresentation : QuoteDropTyped language declaration) (admission : WrappersTyped laws language)
     {left right : Pattern} (forward : QWForward laws declaration left right) {bound : List TypeExpr} {type : TypeExpr}
     (noLaw : NoLawCollections laws type) (sorted : OpenPatternWellSorted language free bound type left) :

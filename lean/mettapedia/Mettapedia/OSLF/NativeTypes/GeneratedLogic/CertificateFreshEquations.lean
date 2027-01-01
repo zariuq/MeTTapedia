@@ -89,17 +89,17 @@ def binderEquationCheck (equation : Equation) : Bool :=
 
 /-- **The model respects the language's equations**: its collection laws, and every authored equation in each orientation
 that is read. -/
-def binderEquationsValid (language : LanguageDef) : Bool :=
+def binderEquationsValid (language : LanguageDef.Source) : Bool :=
   collectionLawsValid certificate language && language.equations.all (binderEquationCheck certificate)
 
 variable {certificate}
 
-theorem binderEquationsValid_collectionLaws {language : LanguageDef}
+theorem binderEquationsValid_collectionLaws {language : LanguageDef.Source}
     (checked : binderEquationsValid certificate language = true) : collectionLawsValid certificate language = true := by
   simp only [binderEquationsValid, Bool.and_eq_true] at checked
   exact checked.1
 
-theorem binderEquationsValid_equation {language : LanguageDef}
+theorem binderEquationsValid_equation {language : LanguageDef.Source}
     (checked : binderEquationsValid certificate language = true) {equation : Equation}
     (member : equation ∈ language.equations) :
     readsRaw equation = true ∧
@@ -185,7 +185,7 @@ theorem direction_eval_eq (commutes : LeftCommutes certificate.model) {matched i
   exact agree table tableMember
 
 /-- **The authored instances of a checked language keep the value**, at every environment. -/
-theorem binder_authored_eval_eq {relEnv : RelationEnv} {language : LanguageDef}
+theorem binder_authored_eval_eq {relEnv : RelationEnv} {language : LanguageDef.Source}
     (contextual : certificate.contextualValid language = true)
     (checked : binderEquationsValid certificate language = true) {source target : Pattern}
     (instance_ : AuthoredEquation relEnv language source target) (object : isObjectPattern source = true)
@@ -210,7 +210,7 @@ end Certificate
 
 /-- **A model that passes the checks respects every reading of the equations.** -/
 theorem respectsEquations_of_binderEquationsValid [DecidableEq A] {certificate : Certificate A} {relEnv : RelationEnv}
-    {language : LanguageDef} (contextual : certificate.contextualValid language = true)
+    {language : LanguageDef.Source} (contextual : certificate.contextualValid language = true)
     (checked : Certificate.binderEquationsValid certificate language = true) (reading : LanguageReading := .syntax) :
     RespectsEquations certificate relEnv language reading := by
   intro first second equivalent
@@ -231,7 +231,7 @@ theorem respectsEquations_of_binderEquationsValid [DecidableEq A] {certificate :
 
 /-- **Terms the model tells apart are not equivalent** in a reading the model respects. -/
 theorem not_objectEquivalent_of_value [DecidableEq A] {certificate : Certificate A} {relEnv : RelationEnv}
-    {language : LanguageDef} {reading : LanguageReading} (respects : RespectsEquations certificate relEnv language reading)
+    {language : LanguageDef.Source} {reading : LanguageReading} (respects : RespectsEquations certificate relEnv language reading)
     {first second : Pattern} (apart : value certificate.model first ≠ value certificate.model second) :
     ¬ ObjectEquivalent relEnv language reading first second :=
   fun equivalent => apart (respects first second equivalent)

@@ -41,17 +41,17 @@ def wrapper : GrammarRule :=
     syntaxPattern := [], collectionRepresentation := .wrapped,
     algebra? := some { flatten := true, unit := some "Zero" } }
 
-def language : LanguageDef :=
-  LanguageDef.ofCore "WrappedLawTyping" ["Token"] [atom "Zero",atom "A",wrapper] [] []
+def language : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "WrappedLawTyping" ["Token"] [atom "Zero",atom "A",wrapper] [] []
 
 def laws : List Laws := [⟨.hashBag,some "Zero"⟩]
 
 theorem forward_admission : LawsTyped laws language FreeTypeContext.empty where
   homogeneous law kind found rule member name element parameters := by
-    simp only [language, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+    simp only [language, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl <;> simp_all [atom, wrapper]
   parameters rule member parameter parameterMember type typed := by
-    simp only [language, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+    simp only [language, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl
     · simp [atom] at parameterMember
     · simp [atom] at parameterMember
@@ -81,7 +81,7 @@ theorem no_bare_carrier :
     ¬ ∃ rule ∈ language.terms, ∃ name,
       rule.bareParams = [.simple name (.collection .hashBag (.base rule.category))] := by
   rintro ⟨rule, member, name, shape⟩
-  simp only [language, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+  simp only [language, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl <;> simp [GrammarRule.bareParams, atom, wrapper] at shape
 
 theorem no_strict_collection_license :
@@ -95,7 +95,7 @@ theorem forward_admission_does_not_supply_readback :
     ¬ LawsTypedStrict laws language FreeTypeContext.empty := by
   intro strict
   apply no_strict_collection_license
-  exact strict.parameters wrapper (by simp [language, LanguageDef.ofCore])
+  exact strict.parameters wrapper (by simp [language, LanguageDef.Source.ofRows])
     (.simple "items" (.collection .hashBag (.base "Token"))) (by simp [wrapper]) _ rfl
 
 #guard (CollectionLaws.declared language).isEmpty
@@ -132,8 +132,8 @@ def nestWithTag : GrammarRule :=
     params := [.simple "groups" nestedBagType, .simple "tag" termType], syntaxPattern := [],
     collectionRepresentation := .wrapped }
 
-def language : LanguageDef := LanguageDef.ofCore "NestedCarrier" ["Term"] [atom,tokens,nest] [] []
-def taggedLanguage : LanguageDef := LanguageDef.ofCore "NestedCarrierTagged" ["Term"]
+def language : LanguageDef.Source := LanguageDef.Source.ofRows "NestedCarrier" ["Term"] [atom,tokens,nest] [] []
+def taggedLanguage : LanguageDef.Source := LanguageDef.Source.ofRows "NestedCarrierTagged" ["Term"]
   [atom,tokens,nestWithTag] [] []
 
 def subject : Pattern := .apply "Nest"
@@ -206,8 +206,8 @@ theorem explicit_metadata_still_requires_role_certificate :
   rw [explicit_metadata_guard_keeps_declaration]
   exact tagged_normalization_breaks_typing
 
-def parameterLanguage (field : TermParam) : LanguageDef :=
-  LanguageDef.ofCore "ParameterDataRole" ["Term"] [atom,{tokens with algebra? := none},
+def parameterLanguage (field : TermParam) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "ParameterDataRole" ["Term"] [atom,{tokens with algebra? := none},
     {nestWithTag with params := [field,.simple "tag" termType]}] [] []
 
 theorem protected_binder_parameter :
@@ -226,7 +226,7 @@ theorem different_kind_parameter_keeps_declaration :
     let language := parameterLanguage (.simple "sets" (.collection .hashSet termType))
     retainSharedCollectionLabels language ["Tokens"] = language := by cbv
 
-def binaryCarrierLanguage : LanguageDef :=
+def binaryCarrierLanguage : LanguageDef.Source :=
   {taggedLanguage with terms := [atom,{tokens with algebra? := none},nestWithTag]}
 
 theorem binary_origin_protects_data_role :
@@ -245,13 +245,13 @@ theorem tagged_not_forward_profile :
     ¬ LawsTyped (CollectionLaws.declared taggedLanguage) taggedLanguage FreeTypeContext.empty := by
   intro admission
   apply nested_parameter_not_NoNested
-  exact admission.parameters nestWithTag (by simp [taggedLanguage, LanguageDef.ofCore])
+  exact admission.parameters nestWithTag (by simp [taggedLanguage, LanguageDef.Source.ofRows])
     (.simple "groups" nestedBagType) (by simp [nestWithTag]) _ rfl
 
 theorem tagged_not_strict_profile :
     ¬ LawsTypedStrict (CollectionLaws.declared taggedLanguage) taggedLanguage FreeTypeContext.empty := by
   intro admission
-  have ok := admission.parameters nestWithTag (by simp [taggedLanguage, LanguageDef.ofCore])
+  have ok := admission.parameters nestWithTag (by simp [taggedLanguage, LanguageDef.Source.ofRows])
     (.simple "groups" nestedBagType) (by simp [nestWithTag]) _ rfl
   obtain ⟨rule, member, param, shape, impossible⟩ := ok.lawful
     (law := ⟨.hashBag,none⟩) (by decide)
@@ -333,8 +333,8 @@ def sourceValue : Value :=
 
 def replacement : Replacement := { old := "Op", rule := {tokens with algebra? := none} }
 def result : Value := (elaborateReplacement sourceValue replacement).toOption.getD sourceValue
-def source : LanguageDef := flattenRaw "DataBagSource" sourceValue
-def unprotectedTarget : LanguageDef :=
+def source : LanguageDef.Source := flattenRaw "DataBagSource" sourceValue
+def unprotectedTarget : LanguageDef.Source :=
   declareAlgebras (flattenRaw "DataBagTarget" result) (binaryCollectionLabels result)
 
 def first : Pattern := .apply "Nest"
@@ -581,7 +581,7 @@ theorem unprotected_target_fails_other_collection_free_parameters :
 
 /-- The actual protected pass keeps the algebra operation named and retains
 all translated authored equations, rather than assigning a kind-wide law. -/
-def protectedTarget : LanguageDef := flatten "DataBagTarget" result
+def protectedTarget : LanguageDef.Source := flatten "DataBagTarget" result
 
 def protectedLowered (pattern : Pattern) : Pattern :=
   unwrap (bareLabels protectedTarget)
@@ -801,7 +801,7 @@ theorem substitution_typed_after_missing_domain : HasType unprotectedLanguage Fr
 def holder : GrammarRule :=
   { label := "Holder",category := "Term",syntaxPattern := [],
     params := [.abstractionNamed none "body" (.arrow termType termType)] }
-def holderLanguage : LanguageDef := {unprotectedLanguage with terms := unprotectedLanguage.terms ++ [holder]}
+def holderLanguage : LanguageDef.Source := {unprotectedLanguage with terms := unprotectedLanguage.terms ++ [holder]}
 def holderSubject : Pattern := .apply "Holder" [lambdaSubject]
 def labelledHolder : Pattern := .apply "Holder" [
   .lambda (some "named") (.collection .hashBag [.collection .hashBag [.bvar 0,.apply "A" []] none] none)]
@@ -895,13 +895,13 @@ def metadataValue : Value :=
     newItem 0 .term "Zero" (.term Representation.zero),
     newItem 0 .term "Tokens" (.term carrier),
     newItem 0 .term "Nest" (.term Representation.dataNest)]}
-def source : LanguageDef := flattenRaw "Metadata" metadataValue
+def source : LanguageDef.Source := flattenRaw "Metadata" metadataValue
 /-- Wrapping only the declaration loses the existing bare-law interpretation. -/
-def wrappedOnly : LanguageDef :=
+def wrappedOnly : LanguageDef.Source :=
   {source with terms := [Mettapedia.OSLF.MeTTaIL.CanonicalBags.LawRepresentationControls.KindOnly.atom,Representation.zero,
     {carrier with collectionRepresentation := .wrapped},Representation.dataNest]}
 
-def actual : LanguageDef := flatten "Metadata" metadataValue
+def actual : LanguageDef.Source := flatten "Metadata" metadataValue
 
 def presentation : Module :=
   ⟨[], "ExplicitMetadata", [⟨"Main",[],
@@ -915,7 +915,7 @@ theorem no_binary_origin : binaryCollectionLabels metadataValue = [] := by cbv
 theorem no_equation_rows : source.equations = [] ∧ wrappedOnly.equations = [] := by cbv
 theorem programmatic_module_accepted : (elaborate [] presentation).isOk = true := by cbv
 theorem programmatic_module_preserves_laws :
-    CollectionLaws.declared ((elaborate [] presentation).toOption.getD (LanguageDef.empty "")) = [⟨.hashBag,some "Zero"⟩] := by cbv
+    CollectionLaws.declared ((elaborate [] presentation).toOption.getD (LanguageDef.Source.empty "")) = [⟨.hashBag,some "Zero"⟩] := by cbv
 theorem source_declared_laws : CollectionLaws.declared source = [⟨.hashBag,some "Zero"⟩] := by cbv
 theorem wrapped_metadata_inventory : wrappedOnly.terms =
     [Mettapedia.OSLF.MeTTaIL.CanonicalBags.LawRepresentationControls.KindOnly.atom,Representation.zero,{carrier with collectionRepresentation := .wrapped},Representation.dataNest] := by cbv

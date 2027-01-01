@@ -444,9 +444,9 @@ def middleCompiledTheory : Mettapedia.GSLT.GSLT :=
 private theorem totalization_congr
     {first second : CalculusLanguageDef} (equality : first = second)
     (firstValid : first.isAdmitted = true)
-    (firstEquationFree : first.toLanguageDef.isEquationFree = true)
+    (firstEquationFree : first.toSource.isEquationFree = true)
     (secondValid : second.isAdmitted = true)
-    (secondEquationFree : second.toLanguageDef.isEquationFree = true) :
+    (secondEquationFree : second.toSource.isEquationFree = true) :
     first.toGSLTOfEquationFree firstValid firstEquationFree =
       second.toGSLTOfEquationFree secondValid secondEquationFree := by
   subst second

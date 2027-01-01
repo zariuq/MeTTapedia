@@ -66,33 +66,26 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.JoinedTheories
 
 public meta section
 
-private def word (x : Ident) : Term := quote (x.getId.toString (escape := false))
+open Control.AuthoredEvaluation.Named
 
-/-- A constructor, and whether it stands in brackets. -/
-private def digitForm : TSyntax `digitForm → CommandElabM (Bool × Term)
-  | `(digitForm| ($c:ident);) => return (true, word c)
-  | `(digitForm| $c:ident;) => return (false, word c)
-  | other => throwErrorAt other "expected a constructor of numbers"
+/-- This projection requires the binary numeral convention. Other plans
+remain readable as documents. -/
+private def digitForms : List DigitForm → CommandElabM Term
+  | [.term zero, .head even, .head odd, .term off, .term on] =>
+    `(DigitForms.mk $(quote zero) $(quote even) $(quote odd) $(quote off) $(quote on))
+  | _ => throwError "expected the constructors of numbers in the form (Zero); Even; Odd; (Off); (On);"
 
-private def digitForms (all : Array (TSyntax `digitForm)) : CommandElabM Term := do
-  let #[(true, zero), (false, even), (false, odd), (true, off), (true, on)] ← all.mapM digitForm
-    | throwError "expected the constructors of numbers in the form (Zero); Even; Odd; (Off); (On);"
-  `(DigitForms.mk $zero $even $odd $off $on)
-
-/-- An argument, with the variables that stand in it. -/
-private def argument : TSyntax `computedArgument → CommandElabM (Term × Array Name)
-  | `(computedArgument| $x:ident) => return (← `(LineArgument.taken), #[x.getId])
-  | `(computedArgument| _) => return (← `(LineArgument.found), #[])
-  | `(computedArgument| ($c:ident $xs:ident*)) =>
-      return (← `(LineArgument.form $(word c) $(quote xs.size)), xs.map (·.getId))
-  | other => throwErrorAt other "expected a variable, a constructor with variables, or _"
-
-private def line : TSyntax `computedRow → CommandElabM Term
-  | `(computedRow| $judgment:ident ($arguments:computedArgument,*) by $operation:ident;) => do
-      let read ← arguments.getElems.mapM argument
-      unless (read.flatMap (·.2)).toList.Nodup do throwErrorAt judgment "a variable stands twice in this line"
-      `(ArithmeticLine.mk $(word judgment) [$(read.map (·.1)),*] $(word operation))
-  | other => throwErrorAt other "expected a judgment and the operation that answers it"
+private def line (row : Calculation) : CommandElabM Term := do
+  let fields := row.arguments.flatMap fun
+    | .known n => [n]
+    | .found => []
+    | .pattern _ names => names
+  unless fields.Nodup do throwError "a variable stands twice in the arithmetic line for {row.judgment}"
+  let args ← row.arguments.toArray.mapM fun
+    | .known _ => `(LineArgument.taken)
+    | .found => `(LineArgument.found)
+    | .pattern c names => `(LineArgument.form $(quote c) $(quote names.length))
+  `(ArithmeticLine.mk $(quote row.judgment) [$args,*] $(quote row.operation))
 
 /-- `#arithmetic_lines "F.module" T` defines `T.digits` and `T.lines`, the blocks `Digits` and `Arithmetic` of this
 file. One of its strategies has them. -/
@@ -102,15 +95,16 @@ elab "#arithmetic_lines " file:str target:ident : command => do
   let `(moduleFile| $_:moduleImport* Module $_:ident {
       $_:moduleTheory* $strategies:moduleStrategy* $_:moduleEntry }) := parsed
     | throwErrorAt file "expected a module that ends with the theory it selects"
-  let blocks := strategies.filterMap fun
-    | `(moduleStrategy| Strategy $_ for $_ {
-        Given { $_:askedRow* } Digits { $forms:digitForm* } Arithmetic { $rows:computedRow* } $_:localWordRow* }) =>
-        some (forms, rows)
-    | _ => none
-  let #[(forms, rows)] := blocks
+  let blocks ← strategies.filterMapM fun
+    | `(moduleStrategy| Strategy $_ for $_ { $plan:questionPlan }) => do
+      return (← liftMacroM (Commands.readQuestions plan)).numbers
+    | _ => pure none
+  let #[numbers] := blocks
     | throwErrorAt file "expected one strategy with the blocks Digits and Arithmetic, and found {blocks.size}"
-  elabCommand (← `(def $(mkIdent (target.getId ++ `digits)) : DigitForms := $(← digitForms forms)))
-  elabCommand (← `(def $(mkIdent (target.getId ++ `lines)) : List ArithmeticLine := [$(← rows.mapM line),*]))
+  let forms ← digitForms numbers.digits
+  let lines ← numbers.calculations.toArray.mapM line
+  elabCommand (← `(def $(mkIdent (target.getId ++ `digits)) : DigitForms := $forms))
+  elabCommand (← `(def $(mkIdent (target.getId ++ `lines)) : List ArithmeticLine := [$lines,*]))
 
 end
 

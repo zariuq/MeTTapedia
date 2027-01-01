@@ -33,7 +33,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
   (DerivedInstance derivedInstance_equivalent EquationEquiv)
 open ContextualStep (engineBasePremises)
 
-structure Selected (language : LanguageDef) (b : Block) where
+structure Selected (language : LanguageDef.Source) (b : Block) where
   carrier : GrammarRule
   index : ℕ
   rule : RewriteRule
@@ -47,13 +47,13 @@ structure Selected (language : LanguageDef) (b : Block) where
   hit : MatchBagRel inputs (some rest) .hashBag parts bs
   allSelected : parts.length = inputs.length
 
-def Present (env : RelationEnv) (language : LanguageDef) (b : Block)
+def Present (env : RelationEnv) (language : LanguageDef.Source) (b : Block)
     (r : Selected language b) (s t : Pattern) : Prop :=
   ∃ w depth parts ρ, StepValid env language (view b.unit b.restrict s) w t ∧
     inspect language (view b.unit b.restrict s) w = some ⟨depth,r.index,parts⟩ ∧
     parts.Perm (r.parts.map (rename ρ))
 
-variable {language : LanguageDef} {b : Block} {free : FreeTypeContext}
+variable {language : LanguageDef.Source} {b : Block} {free : FreeTypeContext}
     {bound : List TypeExpr} {env : RelationEnv}
     {r : RewriteRule} {rest : String} {ps : List Pattern} {bs : Bindings}
 
@@ -215,7 +215,7 @@ theorem act (ρ : ℕ → ℕ) {xs others : List Pattern}
 
 end Selected
 
-structure Profile (language : LanguageDef) (b : Block) (carrier : GrammarRule) : Prop
+structure Profile (language : LanguageDef.Source) (b : Block) (carrier : GrammarRule) : Prop
     extends BlockLanguage language b where
   ordinary : b.multisets = []
   ordinaryUnits : b.emptyUnits = []

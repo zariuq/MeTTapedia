@@ -32,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting (MatchSorted PremiseTyping coll
 
 /-- **On a sorted rule, a premise is admitted at the binding sites exactly when it is a judgment premise**, when the
 collections its premises quantify over are captured. -/
-theorem judgmentPremiseAt_of_sorted {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem judgmentPremiseAt_of_sorted {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : BinderScope}
     {type : TypeExpr} (sorted : MatchSorted signatures language free contexts rule scope type)
     (collections : rule.premises.all (collectionsCaptured (captureSites rule)) = true) :
@@ -69,7 +69,7 @@ theorem judgmentPremiseAt_of_sorted {signatures : List LogicRelationDecl} {langu
 
 /-- **A well-formed presentation admits every judgment premise of its rules at their binding sites**, when the
 collections their premises quantify over are captured. -/
-theorem judgmentPremiseAt_of_wellFormed {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem judgmentPremiseAt_of_wellFormed {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (wellFormed : Totality.WellFormed signatures language)
     {rule : RewriteRule} (inside : rule ∈ language.rewrites)
     (collections : rule.premises.all (collectionsCaptured (captureSites rule)) = true) :
@@ -95,8 +95,8 @@ def guarded : RewriteRule where
   left := .apply "Guard" [.fvar "x"]
   right := .apply "Pass" [.fvar "x"]
 
-def guarding : LanguageDef :=
-  { LanguageDef.empty "guarding" with
+def guarding : LanguageDef.Source :=
+  { LanguageDef.Source.empty "guarding" with
     types := [{ name := "T" }],
     terms := [declare "Guard" (some ty), declare "Pass" (some ty), declare "Check" (some ty), declare "Yes" none],
     rewrites := [guarded] }
@@ -124,7 +124,7 @@ def checkUnder : RewriteRule where
 def absRule : GrammarRule :=
   { label := "Abs", category := "T", params := [.abstraction "body" (.arrow ty ty)], syntaxPattern := [] }
 
-def checkingUnder : LanguageDef :=
+def checkingUnder : LanguageDef.Source :=
   { guarding with name := "checkingUnder", terms := absRule :: guarding.terms, rewrites := [checkUnder] }
 
 /-- **Negative**: the judgment reads `t` at the root, above its capture under `Abs`'s binder, so it is a judgment

@@ -240,7 +240,7 @@ theorem generatedParserAndCheckerAcceptance_iff_specProvability
 /-- One checked end-to-end semantic certificate for an exact source byte
 array.  It keeps syntax evidence, exact ordered-token boundary agreement,
 checker identity, and the operational/declarative equivalence together
-without making the syntax `LanguageDef` depend on Metamath semantics. -/
+without making the syntax `LanguageDef.Source` depend on Metamath semantics. -/
 def EndToEndCertificate
     {bytes : ByteArray} (output : CheckedParserOutput bytes)
     (label : String) (formula : Metamath.Verify.Formula) : Prop :=

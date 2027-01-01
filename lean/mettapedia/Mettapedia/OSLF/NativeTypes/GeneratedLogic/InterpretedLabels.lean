@@ -29,7 +29,7 @@ open Syntax Match InterpretedContextualStep
 open ContextualStep (BasePremiseEvaluator)
 open ReferenceStep (bindParameter)
 
-variable (I : RuleInterpretation) (B : BasePremiseEvaluator) (L : LanguageDef)
+variable (I : RuleInterpretation) (B : BasePremiseEvaluator) (L : LanguageDef.Source)
   (fuel : ℕ) (R : Pattern → Pattern → Prop)
 
 /-- One chosen reduction inside a premise. The selected member of a
@@ -114,7 +114,7 @@ def canDescend : Premise → Bool
   | .forAll _ _ p => canDescend p
   | _ => false
 
-def possible (L : LanguageDef) : StepLabel → Bool
+def possible (L : LanguageDef.Source) : StepLabel → Bool
   | .any => true
   | .rule i => i < L.rewrites.length
   | .under i l => L.rewrites[i]?.any (fun r => r.premises.any canDescend) && possible L l
@@ -166,7 +166,7 @@ theorem necessary {l fuel s t} (h : Follows I B L l fuel s t) :
 open Engine (RelationEnv)
 
 variable (env : RelationEnv) (I : RuleInterpretation) (B : BasePremiseEvaluator)
-  (L : LanguageDef) (equations : EquationReading)
+  (L : LanguageDef.Source) (equations : EquationReading)
 
 /-- Keep the same equation classes and observations and additionally
 expose the paths followed by interpreted reductions. -/

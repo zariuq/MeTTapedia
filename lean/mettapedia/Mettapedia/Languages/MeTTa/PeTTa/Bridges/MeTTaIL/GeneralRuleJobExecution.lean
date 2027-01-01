@@ -441,7 +441,7 @@ abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.en
 abbrev contextValue (context : OneHoleContext) : Atom :=
   encoded (InferenceCettaWire.ContextObservation.contextTerm context)
 abbrev framesValue (frames : List TypingFrame) : Atom := encoded (encodeList typingFrameTerm frames)
-abbrev declarationsValue (language : LanguageDef) : Atom :=
+abbrev declarationsValue (language : LanguageDef.Source) : Atom :=
   encoded (PremiseOperationsExecution.DeclarationTyping.declarationsTerm language.terms)
 
 attribute [local simp] Effects.boolean encoded number patternValue contextValue framesValue declarationsValue
@@ -550,7 +550,7 @@ private theorem named_let_returns (caller : Subst) (state : State) (name : Strin
   simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, fresh]
 
 
-def representationValues (language : LanguageDef) (context : OneHoleContext)
+def representationValues (language : LanguageDef.Source) (context : OneHoleContext)
     (frames : List TypingFrame) (target : Pattern) : List Atom :=
   [declarationsValue language, contextValue context, framesValue frames, patternValue target]
 
@@ -640,7 +640,7 @@ private theorem shape_template : PureData.Template runtime (a "ReplacementShape"
   simp only [List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl <;> exact .captured _
 
-private theorem representation_frame_returns (state : State) (language : LanguageDef)
+private theorem representation_frame_returns (state : State) (language : LanguageDef.Source)
     (context : OneHoleContext) (frames : List TypingFrame) (target : Pattern)
     (continued : PureReturns runtime
       (representationBindings context frames ++ environment .represented (representationValues language context frames target))
@@ -682,7 +682,7 @@ private theorem row_captured_returns {α : Type} (caller : Subst) (state : State
   cases found : rows[index]? <;>
     simpa [found, MatchAutomataBindingExecution.payloadOptionTerm, encodeOption] using returned
 
-private def applicationCaller (language : LanguageDef) (head : String) (before after : List Pattern)
+private def applicationCaller (language : LanguageDef.Source) (head : String) (before after : List Pattern)
     (inner : OneHoleContext) (declaration index : Nat) (frames : List TypingFrame) (target : Pattern) : Subst :=
   representationBindings (.apply head before inner after) (.application declaration index :: frames) ++
     environment .represented (representationValues language (.apply head before inner after)
@@ -692,7 +692,7 @@ private def declarationCaller (caller : Subst) (grammar : GrammarRule) : Subst :
   [("parameters", encoded (encodeList InferenceCettaWire.AuthoredRule.parameterTerm grammar.params)),
    ("category", encoded (.string grammar.category)), ("label", encoded (.string grammar.label))] ++ caller
 
-private theorem representation_application_returns (state : State) (language : LanguageDef)
+private theorem representation_application_returns (state : State) (language : LanguageDef.Source)
     (head : String) (before after : List Pattern) (inner : OneHoleContext)
     (declaration index : Nat) (frames : List TypingFrame) (target : Pattern)
     (recursive : PureReturns runtime [] state
@@ -785,7 +785,7 @@ private theorem representation_application_returns (state : State) (language : L
                               representationBindings, environment, representationValues, Helper.names,
                               Subst.lookup, applySubst]) recursive
 
-theorem replacement_representations_returns (state : State) (language : LanguageDef)
+theorem replacement_representations_returns (state : State) (language : LanguageDef.Source)
     (context : OneHoleContext) (frames : List TypingFrame) (target : Pattern) :
     PureReturns runtime [] state (a "gslt:rule:site-replacement-represented"
       (representationValues language context frames target)) state
@@ -863,7 +863,7 @@ theorem replacement_representations_returns (state : State) (language : Language
               (grounded_returns runtime _ state (.bool false))
 
 theorem replacement_representations_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (context : OneHoleContext) (frames : List TypingFrame) (target : Pattern)
+    (language : LanguageDef.Source) (context : OneHoleContext) (frames : List TypingFrame) (target : Pattern)
     (one two three four : Atom)
     (captured : [one, two, three, four].map (applySubst caller) = representationValues language context frames target) :
     PureReturns runtime caller state (a "gslt:rule:site-replacement-represented" [one, two, three, four]) state

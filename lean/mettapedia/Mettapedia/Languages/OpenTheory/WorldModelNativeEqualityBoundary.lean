@@ -31,7 +31,7 @@ open Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 open Mettapedia.OSLF.Framework.WMCalculusNativeObservationalEquality
 open Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
 
-abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 def stateStage : Opposite (ConstructorObj wmLanguage) :=

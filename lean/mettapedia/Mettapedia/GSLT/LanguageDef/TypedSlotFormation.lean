@@ -18,7 +18,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax DerivedContexts
 open GeneralTypedSites (contextAddress)
 open WellSorted
 
-variable {l : LanguageDef} {δ : FreeTypeContext} {need : Test}
+variable {l : LanguageDef.Source} {δ : FreeTypeContext} {need : Test}
   {path : List ℕ} {Γ : List TypeExpr} {s t : TypeExpr} {p : Pattern}
   {x : String} {k : CollType} {n : ℕ}
 

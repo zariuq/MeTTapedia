@@ -48,7 +48,7 @@ theorem observed_port (k : Nat) (q : Provider) (f : Frame) (p : Premise) (safe :
       TypedConversion.test q (RequestInputs.port .schematic f p) := by
   induction p generalizing f with
   | freshness c =>
-    simp only [lower,port,read_key,RequestInputs.port,Inputs.scope,← expression_correct,
+    simp only [lower,port,read_key,RequestInputs.port,Test.ofCall,Inputs.scope,← expression_correct,
       ScopedPatterns.nameOperand,observe,Option.isSome_some,ite_true,TypedConversion.test]
     apply congrArg TypedConversion.Port.fresh
     funext bs
@@ -58,7 +58,7 @@ theorem observed_port (k : Nat) (q : Provider) (f : Frame) (p : Premise) (safe :
   | relationQuery label args =>
     have plain : read? k label = none := safe (label,args.length) List.mem_cons_self
     have same : table k q label = q label := by funext input; simp [table,plain]
-    simp only [lower,port,plain,RequestInputs.port,Inputs.scope,observe,Option.isSome_none,
+    simp only [lower,port,plain,RequestInputs.port,Test.ofCall,Inputs.scope,observe,Option.isSome_none,
       Bool.false_eq_true,ite_false,TypedConversion.test,same]
   | forAll xs x p ih =>
     simp only [lower,port,nested k (p := p) safe,observe,RequestInputs.port,TypedConversion.test,ih _ safe]

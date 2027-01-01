@@ -8,7 +8,7 @@ public meta import MeTTailCore.MeTTaIL.Profile
 # Curriculum-shaped MeTTaIL language prototypes
 
 This file sketches how the MeTTaKernel curriculum can be seen as a family of
-MeTTaIL `LanguageDef`s.  The intent is not to replace a trusted kernel with
+MeTTaIL `RuntimeGrammar`s.  The intent is not to replace a trusted kernel with
 search or rewriting; it is to make the mathematical objects of the curricula
 explicit as GSLT-shaped signatures: sorts, constructors, equations, rewrites,
 and certificate-checking redexes.
@@ -69,11 +69,11 @@ end DSL
 
 open DSL
 
-/-- Extra metadata for the curriculum-facing role of a `LanguageDef`. -/
+/-- Extra metadata for the curriculum-facing role of a `RuntimeGrammar`. -/
 structure CurriculumLanguage where
   name : String
   foundation : String
-  language : LanguageDef
+  language : RuntimeGrammar
   curriculumRungs : List String
   trustedBoundary : List String
 derive_exposed_repr CurriculumLanguage
@@ -116,7 +116,7 @@ def lcfHolRewrites : List RewriteRule := [
     (app "JThm" [app "PEq" [v "a", v "t", v "u"]])
 ]
 
-def lcfHolLanguage : LanguageDef where
+def lcfHolLanguage : RuntimeGrammar where
   name := "LCF_HOL_Core"
   types := ["Name", "Ty", "Tm", "Prop", "Cert", "Judgment"]
   terms := lcfHolTerms
@@ -173,7 +173,7 @@ def hotgRewrites : List RewriteRule :=
       (app "JThm" [app "PIn" [v "x", app "SetUniverse" [v "x"]]])
   ]
 
-def hotgLanguage : LanguageDef where
+def hotgLanguage : RuntimeGrammar where
   name := "HOTG_Megalodon_Core"
   types := ["Name", "Ty", "Tm", "Prop", "Cert", "Judgment"]
   terms := hotgTerms
@@ -248,7 +248,7 @@ def dttRewrites : List RewriteRule := [
     (app "DTTCheck" [v "g", app "QuotLift" [v "f", v "respect", v "q"], v "b"])
 ]
 
-def dttLanguage : LanguageDef where
+def dttLanguage : RuntimeGrammar where
   name := "LeanGrade_DTT_Core"
   types := ["Name", "Level", "Ctx", "Ty", "Term", "Judgment"]
   terms := dttTerms
@@ -312,7 +312,7 @@ def programVerificationRewrites : List RewriteRule := [
     (app "PVTheorem" [c "hoare_sound"])
 ]
 
-def programVerificationLanguage : LanguageDef where
+def programVerificationLanguage : RuntimeGrammar where
   name := "ProgramVerification_Core"
   types := ["Name", "Ty", "Expr", "Cmd", "Assertion", "Triple", "PVCert", "PVJudgment"]
   terms := programVerificationTerms

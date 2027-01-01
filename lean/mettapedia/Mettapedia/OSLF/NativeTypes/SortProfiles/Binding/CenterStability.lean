@@ -33,7 +33,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.ValueRepresentation Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.EmptyAmbient
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem dependency_values_equal
     (constructors : Constructors language)
@@ -84,7 +84,7 @@ theorem contextual_values_equal
   exact congrArg ((Valuation.algebra constructors).substitution.substitute _)
     (dependency_values_equal constructors metas accepted _)
 
-def singletonEquation (language : LanguageDef)
+def singletonEquation (language : LanguageDef.Source)
     (metas : List (MetaArity (signatureOf language)))
     {bound : List TypeExpr} {type : TypeExpr}
     (left right : Term (withMetas (signatureOf language) metas) bound type) :

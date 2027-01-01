@@ -134,7 +134,7 @@ def Facts (form : Prenex) : Prop :=
     ∀ component ∈ form.components, isObjectPattern component = true
 
 /-- **A pattern typed without bound variables has no free variable.** -/
-theorem closed_of_typed {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {free : FreeTypeContext}
+theorem closed_of_typed {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {type : Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr} (typed : HasType language free [] pattern type) :
     ∀ index, ¬ FreeIn index pattern :=
   fun _ used => Nat.not_lt_zero _ (used.lt_of_scoped typed.isWellScopedAt)

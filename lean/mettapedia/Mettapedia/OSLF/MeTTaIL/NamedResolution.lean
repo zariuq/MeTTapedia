@@ -9,7 +9,7 @@ public import Mettapedia.Data.List.MapFixed
 /-!
 # Resolving authored binders
 
-A `LanguageDef` is written the way people read rules, in our `languageDef!` notation and in
+A `LanguageDef.Source` is written the way people read rules, in our `languageDef!` notation and in
 upstream MeTTaIL's `language!` notation:
 
 - a constructor whose only parameter is a collection is applied to it, `(PPar {S, ...rest})`;
@@ -99,7 +99,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
 /-! ## Patterns -/
 
 /-- Bare declarations whose only parameter is a collection. -/
-def bareLabels (language : LanguageDef) : List (String × CollType) :=
+def bareLabels (language : LanguageDef.Source) : List (String × CollType) :=
   language.terms.filterMap fun rule =>
     match rule.bareParams with
     | [.simple _ (.collection kind _)] => some (rule.label, kind)
@@ -246,11 +246,11 @@ end
 /-! ## Eta-long, beta-normal abstractions -/
 
 /-- A constructor's parameters. -/
-def paramsOf (language : LanguageDef) (label : String) : List TermParam :=
+def paramsOf (language : LanguageDef.Source) (label : String) : List TermParam :=
   ((language.terms.find? (·.label == label)).map (·.params)).getD []
 
 /-- Two languages with one grammar declare their constructors' parameters alike. -/
-theorem paramsOf_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+theorem paramsOf_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
     paramsOf first = paramsOf second := by
   funext label
   simp [paramsOf, same]
@@ -283,7 +283,7 @@ mutual
   Authored binders count, a simultaneous spelling `^[x, y].m` as single binders; constructor arguments are read at
   the depths of their parameters' slots (`slotDepth`), and the arguments of an application `(eval f a)` at none, as
   `etaLong` reads them. It recurses structurally, so it evaluates by `decide` and `rfl` on concrete patterns. -/
-  def slotDepths (language : LanguageDef) : Nat → Pattern → List (String × Nat)
+  def slotDepths (language : LanguageDef.Source) : Nat → Pattern → List (String × Nat)
     | _, .bvar _ => []
     | 0, .fvar _ => []
     | depth + 1, .fvar name => [(name, depth + 1)]
@@ -300,7 +300,7 @@ mutual
 
   /-- `slotDepths` at constructor arguments, each at its parameter's slot; arguments beyond the parameters at no
   slot. -/
-  def slotArguments (language : LanguageDef) : List TermParam → List Pattern → List (String × Nat)
+  def slotArguments (language : LanguageDef.Source) : List TermParam → List Pattern → List (String × Nat)
     | _, [] => []
     | parameter :: parameters, argument :: arguments =>
         slotDepths language (slotDepth parameter) argument ++ slotArguments language parameters arguments
@@ -308,7 +308,7 @@ mutual
   termination_by structural _ arguments => arguments
 
   /-- `slotDepths` at each pattern of a list, at no slot. -/
-  def slotList (language : LanguageDef) : List Pattern → List (String × Nat)
+  def slotList (language : LanguageDef.Source) : List Pattern → List (String × Nat)
     | [] => []
     | pattern :: patterns => slotDepths language 0 pattern ++ slotList language patterns
   termination_by structural patterns => patterns
@@ -322,7 +322,7 @@ mutual
   collection parameter at the parameter's kind. An application `(eval m a)` of a metavariable `m` that stands for an
   abstraction of depth `n` (`expanded`, from `slotDepths`) applies `m` under `n` binders. It recurses structurally,
   so it evaluates by `decide` and `rfl` on concrete patterns. -/
-  def etaLong (language : LanguageDef) (expanded : List (String × Nat)) : Nat → Pattern → Pattern
+  def etaLong (language : LanguageDef.Source) (expanded : List (String × Nat)) : Nat → Pattern → Pattern
     | _, .bvar index => .bvar index
     | depth, .fvar name => wrapBinders depth (.fvar name)
     | _, .apply label arguments =>
@@ -340,7 +340,7 @@ mutual
 
   /-- `etaLong` at constructor arguments, each at its parameter's slot, a collection literal filling a collection
   parameter at the parameter's kind; arguments beyond the parameters at no slot. -/
-  def etaArguments (language : LanguageDef) (expanded : List (String × Nat)) :
+  def etaArguments (language : LanguageDef.Source) (expanded : List (String × Nat)) :
       List TermParam → List Pattern → List Pattern
     | _, [] => []
     | .simple _ (.collection kind _) :: parameters, .collection _ elements tail :: arguments =>
@@ -351,14 +351,14 @@ mutual
   termination_by structural _ arguments => arguments
 
   /-- The arguments of an application: its head, a metavariable that stands for an abstraction, gets its binders. -/
-  def etaScope (language : LanguageDef) (expanded : List (String × Nat)) : List Pattern → List Pattern
+  def etaScope (language : LanguageDef.Source) (expanded : List (String × Nat)) : List Pattern → List Pattern
     | [] => []
     | .fvar name :: arguments => wrapBinders ((expanded.lookup name).getD 0) (.fvar name) :: etaList language expanded arguments
     | argument :: arguments => etaLong language expanded 0 argument :: etaList language expanded arguments
   termination_by structural arguments => arguments
 
   /-- `etaLong` at each pattern of a list, at no slot. -/
-  def etaList (language : LanguageDef) (expanded : List (String × Nat)) : List Pattern → List Pattern
+  def etaList (language : LanguageDef.Source) (expanded : List (String × Nat)) : List Pattern → List Pattern
     | [] => []
     | pattern :: patterns => etaLong language expanded 0 pattern :: etaList language expanded patterns
   termination_by structural patterns => patterns
@@ -458,7 +458,7 @@ def applyInside : Nat → Pattern → Pattern → Pattern
         | some name =>
             if (freeNames argument).contains name then
               let fresh :=
-                freshName (name :: LanguageDef.patternBinderNames body ++ freeNames body ++ freeNames argument) name
+                freshName (name :: LanguageDef.Source.patternBinderNames body ++ freeNames body ++ freeNames argument) name
               .apply label [.lambda (some fresh) (applyInside fuel (renameFree name fresh body) argument), earlier]
             else .apply label [.lambda binder (applyInside fuel body argument), earlier]
         | none => .apply label [.lambda none (applyInside fuel body argument), earlier]
@@ -630,7 +630,7 @@ theorem canonicalGrammarRule_eq (rule : GrammarRule) :
   · rfl
 
 /-- The core's constructor declarations. -/
-def canonicalGrammar (language : LanguageDef) : LanguageDef :=
+def canonicalGrammar (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with terms := language.terms.map canonicalGrammarRule }
 
 /-! ## Rules -/
@@ -711,14 +711,14 @@ def unwrapEquation (bare : List (String × CollType)) (equation : Equation) : Eq
 bare-collection constructor to its collection written as the bare collection it denotes (`unwrap`), by the
 representations the language declares (`bareLabels`). The grammar is kept. A binding declaration is kept as it is:
 its occurrence paths address the unwrapped patterns when they were computed on them, as `reduce` computes them. -/
-def unwrapLanguage (language : LanguageDef) : LanguageDef :=
+def unwrapLanguage (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     «rewrites» := language.rewrites.map (unwrapRule (bareLabels language))
     «equations» := language.equations.map (unwrapEquation (bareLabels language)) }
 
 
 /-- The core's grammar declares the same bare collections. -/
-theorem bareLabels_canonicalGrammar (language : LanguageDef) :
+theorem bareLabels_canonicalGrammar (language : LanguageDef.Source) :
     bareLabels (canonicalGrammar language) = bareLabels language := by
   simp only [bareLabels, canonicalGrammar, List.filterMap_map]
   refine List.filterMap_congr fun rule _ => ?_
@@ -740,10 +740,10 @@ theorem bareLabels_canonicalGrammar (language : LanguageDef) :
         · rfl
 
 /-- The core's grammar keeps a language in the representation of its terms. -/
-theorem unwrapLanguage_canonicalGrammar {language : LanguageDef} (fixed : unwrapLanguage language = language) :
+theorem unwrapLanguage_canonicalGrammar {language : LanguageDef.Source} (fixed : unwrapLanguage language = language) :
     unwrapLanguage (canonicalGrammar language) = canonicalGrammar language := by
-  have rules := congrArg LanguageDef.rewrites fixed
-  have equations := congrArg LanguageDef.equations fixed
+  have rules := congrArg LanguageDef.Source.rewrites fixed
+  have equations := congrArg LanguageDef.Source.equations fixed
   simp only [unwrapLanguage] at rules equations
   simp only [unwrapLanguage, bareLabels_canonicalGrammar]
   change { canonicalGrammar language with
@@ -805,7 +805,7 @@ def explicitSubstEquation (equation : Equation) : Equation :=
 
 /-- **A language with every application of an abstraction as the substitution it denotes**
 (`explicitSubst`), in every rule and equation. The grammar is kept. -/
-def explicitSubstLanguage (language : LanguageDef) : LanguageDef :=
+def explicitSubstLanguage (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     «rewrites» := language.rewrites.map explicitSubstRule
     «equations» := language.equations.map explicitSubstEquation }
@@ -866,13 +866,13 @@ def bindNamesEquation (equation : Equation) : Equation :=
 
 /-- **A language whose every binder name used in its body is the binder** (`bindNames`), in every rule and equation.
 The grammar is kept. -/
-def bindNamesLanguage (language : LanguageDef) : LanguageDef :=
+def bindNamesLanguage (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     «rewrites» := language.rewrites.map bindNamesRule
     «equations» := language.equations.map bindNamesEquation }
 
 /-- The eta-long patterns of a premise, for the metavariables `expanded` that stand for abstractions. -/
-def etaLongPremise (language : LanguageDef) (expanded : List (String × Nat)) : Premise → Premise
+def etaLongPremise (language : LanguageDef.Source) (expanded : List (String × Nat)) : Premise → Premise
   | .freshness condition => .freshness condition
   | .congruence source target =>
       .congruence (etaLong language expanded 0 source) (etaLong language expanded 0 target)
@@ -882,7 +882,7 @@ def etaLongPremise (language : LanguageDef) (expanded : List (String × Nat)) : 
 
 /-- A rule with eta-long sides and premises, its metavariables that stand for abstractions those filling the slots of
 its left side (`slotDepths`), as the core reads it (`coreRow`). -/
-def etaLongRule (language : LanguageDef) (rule : RewriteRule) : RewriteRule :=
+def etaLongRule (language : LanguageDef.Source) (rule : RewriteRule) : RewriteRule :=
   let expanded := slotDepths language 0 rule.left
   { rule with
     premises := rule.premises.map (etaLongPremise language expanded)
@@ -890,7 +890,7 @@ def etaLongRule (language : LanguageDef) (rule : RewriteRule) : RewriteRule :=
     right := etaLong language expanded 0 rule.right }
 
 /-- An equation with eta-long sides and premises, as `etaLongRule`. -/
-def etaLongEquation (language : LanguageDef) (equation : Equation) : Equation :=
+def etaLongEquation (language : LanguageDef.Source) (equation : Equation) : Equation :=
   let expanded := slotDepths language 0 equation.left
   { equation with
     premises := equation.premises.map (etaLongPremise language expanded)
@@ -899,7 +899,7 @@ def etaLongEquation (language : LanguageDef) (equation : Equation) : Equation :=
 
 /-- **A language with eta-long abstraction slots** (`etaLong`) in every rule and equation, read at its grammar. The
 grammar is kept. -/
-def etaLongLanguage (language : LanguageDef) : LanguageDef :=
+def etaLongLanguage (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     «rewrites» := language.rewrites.map (etaLongRule language)
     «equations» := language.equations.map (etaLongEquation language) }
@@ -1041,7 +1041,7 @@ def excluded (bound : Anchors) (premises : List Premise) (metavariable : String)
 binder names around the site, less those absorbed freshness premises exclude, at the binder sorts the inference's
 descent reads at the site (`EquationSortInference.occurrenceAt?`, from the sort the pattern's root determines), and
 the metavariable's inferred sort. A site the descent does not read has no binding. -/
-def bindingAtSort (language : LanguageDef) (sorts : List (String × TypeExpr)) (bound : Anchors)
+def bindingAtSort (language : LanguageDef.Source) (sorts : List (String × TypeExpr)) (bound : Anchors)
     (premises : List Premise) (binders : List TypeExpr) (expected : TypeExpr)
     (pattern : Pattern) (site : Site) : Option Binding := do
   let occurrence ← occurrenceAt? language binders expected pattern site.path
@@ -1054,7 +1054,7 @@ def bindingAtSort (language : LanguageDef) (sorts : List (String × TypeExpr)) (
     | none => true
   return ⟨site.name, kept.map Prod.fst, kept.map Prod.snd, result⟩
 
-def bindingAt (language : LanguageDef) (sorts : List (String × TypeExpr)) (bound : Anchors)
+def bindingAt (language : LanguageDef.Source) (sorts : List (String × TypeExpr)) (bound : Anchors)
     (premises : List Premise) (pattern : Pattern) (site : Site) : Option Binding := do
   let expected ← ((rootSorts language sorts pattern).getD []).head?
   bindingAtSort language sorts bound premises [] expected pattern site
@@ -1095,13 +1095,13 @@ private theorem capturedStep_ne_unsorted (rule name : String) (index depth : Nat
 
 /-- **The core's spelling of an authored pattern**: eta-long abstractions, beta-normal applications and bare
 collections, its binders still named. -/
-def coreSpelling (language : LanguageDef) (expanded : List (String × Nat)) (pattern : Pattern) : Pattern :=
+def coreSpelling (language : LanguageDef.Source) (expanded : List (String × Nat)) (pattern : Pattern) : Pattern :=
   unwrap (bareLabels language) (betaNormal (etaLong language expanded 0 pattern))
 
 /-- **A premise as the core reads it**, for its sorts: the patterns of its steps and queries normalized
 (`coreSpelling`) with their names resolved, the term of its freshness test resolved, and the body of a universal premise
 read so. -/
-def corePremise (language : LanguageDef) (expanded : List (String × Nat)) : Premise → Premise
+def corePremise (language : LanguageDef.Source) (expanded : List (String × Nat)) : Premise → Premise
   | .freshness condition => .freshness ⟨condition.varName, resolve [] condition.term⟩
   | .congruence source target =>
       .congruence (resolve [] (coreSpelling language expanded source)) (resolve [] (coreSpelling language expanded target))
@@ -1112,7 +1112,7 @@ def corePremise (language : LanguageDef) (expanded : List (String × Nat)) : Pre
 
 /-- **The core's reading of a rule, for its sorts**: its declared sorts, its premises other than the absorbed freshness
 tests, and its sides, each as the core reads it (`coreSpelling`, `corePremise`), with bound names resolved. -/
-def coreRow (language : LanguageDef) (rule : AuthoredRule) : RewriteRule :=
+def coreRow (language : LanguageDef.Source) (rule : AuthoredRule) : RewriteRule :=
   let bare := bareLabels language
   let expanded := slotDepths language 0 rule.left
   let left := coreSpelling language expanded rule.left
@@ -1165,7 +1165,7 @@ def supportTest (premises : List Premise) : RulePatternSite → Bool
 first site on the left side, or at the premise that produces it, at its sort; the context is the given one, with each
 quantified parameter at the element sort of its collection, under the binders its collection depends on. It reads no sort of its own: a metavariable the sorts do
 not give, or whose binding site their descent does not read, is refused. -/
-def coreAt (language : LanguageDef) (rule : AuthoredRule) (sorts : List (String × TypeExpr)) :
+def coreAt (language : LanguageDef.Source) (rule : AuthoredRule) (sorts : List (String × TypeExpr)) :
     Except Failure Core := do
   let bare := bareLabels language
   let expanded := slotDepths language 0 rule.left
@@ -1290,7 +1290,7 @@ def coreAt (language : LanguageDef) (rule : AuthoredRule) (sorts : List (String 
 
 /-- **Reduce one authored rule to its core parts**: its variables at the sorts `sortsOf`, the principal sort inference
 of its kind, gives the core's reading of it (`coreRow`), and its core parts at those sorts (`coreAt`). -/
-def reduceRule (language : LanguageDef)
+def reduceRule (language : LanguageDef.Source)
     (sortsOf : RewriteRule → Except SortInferenceError (List (String × TypeExpr)))
     (rule : AuthoredRule) : Except Failure Core := do
   let sorts ← (sortsOf (coreRow language rule)).mapError (.unsorted rule.name)
@@ -1300,7 +1300,7 @@ def reduceRule (language : LanguageDef)
 
 /-- **The core parts at given sorts keep them**: the context is the given one, followed by entries for names it does
 not sort. -/
-theorem coreAt_typeContext {language : LanguageDef} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
+theorem coreAt_typeContext {language : LanguageDef.Source} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
     {core : Core} (reduced : coreAt language rule sorts = .ok core) :
     ∃ extra, core.typeContext = sorts ++ extra ∧ ∀ entry ∈ extra, entry.1 ∉ sorts.map Prod.fst := by
   unfold coreAt at reduced
@@ -1317,7 +1317,7 @@ theorem coreAt_typeContext {language : LanguageDef} {rule : AuthoredRule} {sorts
   exact fresh _ there rfl
 
 /-- **The core parts at given sorts have the core's reading of the rule's sides** (`coreRow`). -/
-theorem coreAt_sides {language : LanguageDef} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
+theorem coreAt_sides {language : LanguageDef.Source} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
     {core : Core} (reduced : coreAt language rule sorts = .ok core) :
     core.left = (coreRow language rule).left ∧ core.right = (coreRow language rule).right := by
   unfold coreAt at reduced
@@ -1328,7 +1328,7 @@ theorem coreAt_sides {language : LanguageDef} {rule : AuthoredRule} {sorts : Lis
 
 /-- Elaborating a premise checks its scope and declared sorts. The
 principal sort inference supplies the separate `unsorted` diagnostic. -/
-theorem lowerPremise_error {language : LanguageDef} {rule : AuthoredRule} {expanded : List (String × Nat)}
+theorem lowerPremise_error {language : LanguageDef.Source} {rule : AuthoredRule} {expanded : List (String × Nat)}
     {authoredPremises : List Premise} {bound : Anchors} {sorts : List (String × TypeExpr)} {index : Nat} :
     ∀ (premise : Premise) {depth : Nat} {known : List Binding} {failure : Failure},
       coreAt.lowerPremise language rule sorts expanded authoredPremises bound index depth known premise =
@@ -1367,7 +1367,7 @@ theorem lowerPremise_error {language : LanguageDef} {rule : AuthoredRule} {expan
            exact inner failed name reason (Except.error.inj lowered))
 
 /-- Premise elaboration preserves the distinction from principal sort inference. -/
-theorem lowerPremises_error {language : LanguageDef} {rule : AuthoredRule} {expanded : List (String × Nat)}
+theorem lowerPremises_error {language : LanguageDef.Source} {rule : AuthoredRule} {expanded : List (String × Nat)}
     {authoredPremises : List Premise} {bound : Anchors} {sorts : List (String × TypeExpr)} :
     ∀ (premises : List Premise) {index : Nat} {known : List Binding} {failure : Failure},
       coreAt.lowerPremises language rule sorts expanded authoredPremises bound index known premises = .error failure →
@@ -1387,7 +1387,7 @@ theorem lowerPremises_error {language : LanguageDef} {rule : AuthoredRule} {expa
 
 /-- A core built at given sorts can refuse a scope or a declared
 premise. The principal sort inference supplies `unsorted` separately. -/
-theorem coreAt_error {language : LanguageDef} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
+theorem coreAt_error {language : LanguageDef.Source} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
     {failure : Failure} (refused : coreAt language rule sorts = .error failure) :
     ∀ name reason, failure ≠ .unsorted name reason := by
   unfold coreAt at refused
@@ -1408,7 +1408,7 @@ theorem coreAt_error {language : LanguageDef} {rule : AuthoredRule} {sorts : Lis
 /-- **The core's context is the inferred one**: a core's context is the context the sort inference gives the core's
 reading of the rule, followed by entries for names it does not sort, so the two agree on every name the inference
 sorts. -/
-theorem reduceRule_typeContext {language : LanguageDef}
+theorem reduceRule_typeContext {language : LanguageDef.Source}
     {sortsOf : RewriteRule → Except SortInferenceError (List (String × TypeExpr))} {rule : AuthoredRule}
     {core : Core} (reduced : reduceRule language sortsOf rule = .ok core) :
     ∃ sorts, sortsOf (coreRow language rule) = .ok sorts ∧
@@ -1424,7 +1424,7 @@ theorem reduceRule_typeContext {language : LanguageDef}
 (`coreRow`): every other refusal of the core is one of scope (`coreAt_error`): a metavariable bound nowhere, or at a
 site the inference's descent does not read (`untyped`), a dependency out of scope at a site (`outOfScope`), or a
 premise the core does not lower (`unsupportedPremise`). -/
-theorem reduceRule_unsorted_iff {language : LanguageDef}
+theorem reduceRule_unsorted_iff {language : LanguageDef.Source}
     {sortsOf : RewriteRule → Except SortInferenceError (List (String × TypeExpr))} {rule : AuthoredRule}
     {name : String} {reason : SortInferenceError} :
     reduceRule language sortsOf rule = .error (.unsorted name reason) ↔
@@ -1444,13 +1444,13 @@ open Mettapedia.GSLT.LanguageDef in
 one of its candidate sorts, its premises typed in its scope, with any context that keeps the declarations, agrees
 with the core's context on every variable of the reading, when its positions anchor every variable and no variable
 is a quantified parameter (`SchemaSortInference.inferRuleTypeContext_principal`). -/
-theorem reduceRule_principal {language : LanguageDef} {rule : AuthoredRule} {core : Core}
+theorem reduceRule_principal {language : LanguageDef.Source} {rule : AuthoredRule} {core : Core}
     (reduced : reduceRule language (inferRuleTypeContext language []) rule = .ok core)
     (valid : language.validate = []) (choice : WellSorted.CollectionChoiceDeterministic language)
     (covered : ∀ name ∈ (SchemaSortInference.Schema.ofRule (coreRow language rule)).variables,
       name ∈ (SchemaSortInference.Schema.ofRule (coreRow language rule)).anchored (SchemaSortInference.signatureSorts []))
     (quantified : ∀ name ∈ (SchemaSortInference.Schema.ofRule (coreRow language rule)).variables,
-      name ∉ (coreRow language rule).premises.flatMap LanguageDef.premiseForAllParams)
+      name ∉ (coreRow language rule).premises.flatMap LanguageDef.Source.premiseForAllParams)
     {context : List (String × TypeExpr)}
     (keeps : ∀ name declared, FreeTypeContext.ofList rule.typeContext name = some declared →
       FreeTypeContext.ofList context name = some declared)
@@ -1493,7 +1493,7 @@ def compareEquation (e : Equation) : Equation :=
 /-- A core rule has resolved sides, resolved premises and an admitted
 binding declaration. A named premise must pass through the same declaration
 check as a named side before any display label can be forgotten. -/
-def coreRule (language : LanguageDef) (rule : RewriteRule) : Bool :=
+def coreRule (language : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   match rule.bindings with
   | some spec =>
       corePattern (bareLabels language) rule.left && corePattern (bareLabels language) rule.right &&
@@ -1502,7 +1502,7 @@ def coreRule (language : LanguageDef) (rule : RewriteRule) : Bool :=
   | none => false
 
 /-- A core equation: its forward rule is core. -/
-def coreEquation (language : LanguageDef) (equation : Equation) : Bool :=
+def coreEquation (language : LanguageDef.Source) (equation : Equation) : Bool :=
   coreRule language ⟨equation.name, equation.typeContext, equation.premises, equation.left, equation.right,
     equation.bindings⟩
 
@@ -1516,13 +1516,13 @@ convention, the declaration itself otherwise. -/
 
 /-- **A rewrite rule as the core reads it from its binder names**: its core parts at its inferred sorts
 (`reduceRule`), with the declaration read, whatever declaration it carries. -/
-def readRewrite (language : LanguageDef) (rule : RewriteRule) : Except Failure RewriteRule := do
+def readRewrite (language : LanguageDef.Source) (rule : RewriteRule) : Except Failure RewriteRule := do
   let core ← reduceRule language (inferRuleTypeContext language [])
     ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .rewrite⟩
   pure ⟨rule.name, core.typeContext, core.premises, core.left, core.right, some core.bindings⟩
 
 /-- **An equation as the core reads it from its binder names**, as `readRewrite`. -/
-def readEquation (language : LanguageDef) (equation : Equation) : Except Failure Equation := do
+def readEquation (language : LanguageDef.Source) (equation : Equation) : Except Failure Equation := do
   let core ← reduceRule language
     (fun row => inferEquationTypeContext language [] ⟨row.name, row.typeContext, row.premises, row.left, row.right,
       row.bindings⟩)
@@ -1532,7 +1532,7 @@ def readEquation (language : LanguageDef) (equation : Equation) : Except Failure
 /-- Check the occurrence arguments against the original labels. An
 already closed declaration contains no label that could give different
 scope information on a second reading. -/
-def presentRewrite (language : LanguageDef) (rule : RewriteRule) : Except Failure RewriteRule := do
+def presentRewrite (language : LanguageDef.Source) (rule : RewriteRule) : Except Failure RewriteRule := do
   if coreRule language rule then pure rule
   else
     let read ← readRewrite language rule
@@ -1541,7 +1541,7 @@ def presentRewrite (language : LanguageDef) (rule : RewriteRule) : Except Failur
     else throw (.misdeclared rule.name)
 
 /-- Check the declared dependencies of a named equation before projection. -/
-def presentEquation (language : LanguageDef) (equation : Equation) : Except Failure Equation := do
+def presentEquation (language : LanguageDef.Source) (equation : Equation) : Except Failure Equation := do
   if coreEquation language equation then pure equation
   else
     let read ← readEquation language equation
@@ -1552,14 +1552,14 @@ def presentEquation (language : LanguageDef) (equation : Equation) : Except Fail
 /-- The authored grammar and its normalized declarations. The typing
 grammar supplies the shape of curried slots without changing the displayed
 parameter groups or their syntax. -/
-def present (authored : LanguageDef) : Except Failure LanguageDef := do
+def present (authored : LanguageDef.Source) : Except Failure LanguageDef.Source := do
   let grammar := canonicalGrammar authored
   let rewrites ← authored.rewrites.mapM (presentRewrite grammar)
   let equations ← authored.equations.mapM (presentEquation grammar)
   return { authored with «rewrites» := rewrites, «equations» := equations }
 
 /-- The comparison view for the sorted judgments. -/
-def comparison (presented : LanguageDef) : LanguageDef :=
+def comparison (presented : LanguageDef.Source) : LanguageDef.Source :=
   {canonicalGrammar presented with
     «rewrites» := presented.rewrites.map RewriteRule.eraseBinderMetadata
     «equations» := presented.equations.map compareEquation}
@@ -1572,12 +1572,12 @@ An occurrence outside that precise body must still be accounted for. -/
 def quantified (row : RewriteRule) (o : MetavariableOccurrence) : Bool :=
   match o.site with
   | .premise i depth _ =>
-    row.premises[i]?.any fun p => ((LanguageDef.premiseForAllParams p).take depth).contains o.name
+    row.premises[i]?.any fun p => ((LanguageDef.Source.premiseForAllParams p).take depth).contains o.name
   | _ => false
 
 def outer (row : RewriteRule) (d : RuleBindingSpec) : RuleBindingSpec :=
   if row.typeContext.length == d.dependencies.length then d else
-  let members := row.premises.flatMap LanguageDef.premiseForAllParams
+  let members := row.premises.flatMap LanguageDef.Source.premiseForAllParams
   let localOnly := fun x => members.contains x && !row.typeContext.any (·.1 == x)
   { dependencies := d.dependencies.filter fun e => !localOnly e.1
     occurrences := d.occurrences.filter fun o => !(localOnly o.name && quantified row o) }
@@ -1680,7 +1680,7 @@ theorem written_arguments {r : RewriteRule} {s : RuleBindingSpec} (ok : admitted
 def closedClause (r : RewriteRule) : Bool :=
   decide (r.eraseBinderMetadata = r) &&
     Match.binderFree r.left && Match.binderFree r.right &&
-    r.premises.all (fun premise => (LanguageDef.premisePatterns premise).all Match.binderFree)
+    r.premises.all (fun premise => (LanguageDef.Source.premisePatterns premise).all Match.binderFree)
 
 /-- A written dependency is never removed. When the source writes a
 bare in-place call, its inferred arguments can stay implicit exactly
@@ -1735,7 +1735,7 @@ theorem keep_written {r s : RewriteRule} {d : RuleBindingSpec}
 /-- **A presentation whose rows carry the declarations of their core rows**, in canonical form
 (`CaptureBindingSpec.canonicalDeclaration`): each rule and equation keeps its sides and takes the canonical declaration
 of the core row at its place, an equation that of its core row's forward rule. -/
-def withCoreDeclarations (language core : LanguageDef) : LanguageDef :=
+def withCoreDeclarations (language core : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     «rewrites» := List.zipWith (fun rule reduced => { rule with bindings := sourceDeclaration rule reduced })
       language.rewrites core.rewrites
@@ -1744,11 +1744,11 @@ def withCoreDeclarations (language core : LanguageDef) : LanguageDef :=
         bindings := sourceDeclaration (orientedRule equation .forward) (orientedRule reduced .forward) })
       language.equations core.equations }
 
-theorem withCoreDeclarations_terms (language core : LanguageDef) :
+theorem withCoreDeclarations_terms (language core : LanguageDef.Source) :
     (withCoreDeclarations language core).terms = language.terms := rfl
 
 /-- **Once each row carries the canonical declaration of its core row, the presentation is its own.** -/
-theorem withCoreDeclarations_self {language core : LanguageDef}
+theorem withCoreDeclarations_self {language core : LanguageDef.Source}
     (rewritesCarried : List.Forall₂ (fun rule reduced => rule.bindings = sourceDeclaration rule reduced)
       language.rewrites core.rewrites)
     (equationsCarried : List.Forall₂
@@ -1762,7 +1762,7 @@ theorem withCoreDeclarations_self {language core : LanguageDef}
 /-- **A language whose rows carry the declarations their binder names give**, in canonical form: each rule and
 equation keeps its sides and carries the canonical form of the declaration the core reads for it at the core's grammar
 (`readRewrite`, `readEquation`), none when it reads none. -/
-def withReadDeclarations (language : LanguageDef) : LanguageDef :=
+def withReadDeclarations (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     «rewrites» := language.rewrites.map fun rule =>
       { rule with bindings := (readRewrite (canonicalGrammar language) rule).toOption.bind (sourceDeclaration rule) }
@@ -1780,7 +1780,7 @@ theorem withReadDeclarations_rows {normalizeRule : RewriteRule → RewriteRule}
     (readsEquation : ∀ (equation : Equation) (bindings : Option RuleBindingSpec),
       normalizeEquation { equation with bindings := bindings } =
         { normalizeEquation equation with bindings := bindings })
-    {language : LanguageDef} (rules : language.rewrites.map normalizeRule = language.rewrites)
+    {language : LanguageDef.Source} (rules : language.rewrites.map normalizeRule = language.rewrites)
     (equations : language.equations.map normalizeEquation = language.equations) :
     (withReadDeclarations language).rewrites.map normalizeRule = (withReadDeclarations language).rewrites ∧
       (withReadDeclarations language).equations.map normalizeEquation =

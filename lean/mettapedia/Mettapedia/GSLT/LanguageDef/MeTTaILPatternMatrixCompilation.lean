@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 # Pattern-matrix compilation for MeTTaIL rewrite languages
 
 This module connects the generic ordered pattern-matrix compiler to the
-ordinary syntactic semantics of a MeTTaIL `LanguageDef`.
+ordinary syntactic semantics of a MeTTaIL `LanguageDef.Source`.
 
 The compiled program observes only rigid constructor shape.  Variables remain
 wildcards, collection contents remain opaque, and every selected row is handed
@@ -162,30 +162,30 @@ theorem matchPattern_eq_nil_of_structural_rejection
 
 /-- A rule occurrence is its exact position in the authored rewrite list.
 The index remains explicit even when two rules have identical fields. -/
-abbrev RuleOccurrence (language : LanguageDef) :=
+abbrev RuleOccurrence (language : LanguageDef.Source) :=
   Fin language.rewrites.length
 
 /-- Recover the authored rule named by an occurrence. -/
-def ruleAt (language : LanguageDef) (occurrence : RuleOccurrence language) :
+def ruleAt (language : LanguageDef.Source) (occurrence : RuleOccurrence language) :
     RewriteRule :=
   language.rewrites[occurrence]
 
 /-- One matrix row for one authored rewrite occurrence. -/
-def rowAt (language : LanguageDef) (occurrence : RuleOccurrence language) :
+def rowAt (language : LanguageDef.Source) (occurrence : RuleOccurrence language) :
     OPM.Row Head (RuleOccurrence language) where
   rule := occurrence
   patterns := [lowerPattern (ruleAt language occurrence).left]
 
 /-- The complete authored rewrite list, retaining exact indices, order, and
 duplicate occurrences. -/
-def ofLanguage (language : LanguageDef) :
+def ofLanguage (language : LanguageDef.Source) :
     OrderedPatternMatrixCompilation.Matrix Head (RuleOccurrence language) :=
   (List.finRange language.rewrites.length).map (rowAt language)
 
 /-- Canonical rule application used as the continuation of the structural
 decision program. -/
 def syntacticAttempt
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern) (subject : Pattern)
     (rule : RewriteRule) : List Pattern :=
   Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.applyRuleUsing
@@ -193,7 +193,7 @@ def syntacticAttempt
 
 /-- Canonical application of one exact authored occurrence. -/
 def syntacticOccurrenceAttempt
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern) (subject : Pattern)
     (occurrence : RuleOccurrence language) : List Pattern :=
   syntacticAttempt base language recursiveStep subject
@@ -202,7 +202,7 @@ def syntacticOccurrenceAttempt
 /-- A structurally rejected row produces no reduct under canonical rule
 application. -/
 theorem syntacticAttempt_eq_nil_of_structural_rejection
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern) (subject : Pattern)
     (rule : RewriteRule)
     (rejected : OPM.structuralMatch (lowerPattern rule.left)
@@ -217,7 +217,7 @@ theorem syntacticAttempt_eq_nil_of_structural_rejection
 /-- A structurally rejected occurrence produces no reduct under canonical
 rule application. -/
 theorem syntacticOccurrenceAttempt_eq_nil_of_structural_rejection
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern) (subject : Pattern)
     (occurrence : RuleOccurrence language)
     (rejected : OPM.structuralMatch
@@ -231,7 +231,7 @@ theorem syntacticOccurrenceAttempt_eq_nil_of_structural_rejection
 /-- A generic row fold is unchanged when structural rejection implies that
 the independent continuation has no results. -/
 private theorem runMatrixAll_map_rowAt_eq_flatMap
-    {Result : Type} (language : LanguageDef)
+    {Result : Type} (language : LanguageDef.Source)
     (attempt : RuleOccurrence language -> List Result)
     (occurrences : List (RuleOccurrence language)) (subject : Pattern)
     (rejects : forall occurrence, occurrence ∈ occurrences ->
@@ -271,7 +271,7 @@ private theorem runMatrixAll_map_rowAt_eq_flatMap
 an independently rejected row has no emission. Bindings and provenance can be
 observed here without projecting the leaf meaning down to target terms. -/
 theorem runMatrixAll_ofLanguage_eq_occurrenceFold {Result : Type}
-    (language : LanguageDef) (attempt : RuleOccurrence language → List Result)
+    (language : LanguageDef.Source) (attempt : RuleOccurrence language → List Result)
     (subject : Pattern)
     (rejects : ∀ occurrence,
       OPM.structuralMatch (lowerPattern (ruleAt language occurrence).left)
@@ -285,7 +285,7 @@ theorem runMatrixAll_ofLanguage_eq_occurrenceFold {Result : Type}
 /-- The independent matrix scanner yields exactly the ordinary authored-order
 rule fold. -/
 theorem runMatrixAll_ofLanguage_eq_flatMap
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern) (subject : Pattern) :
     OPM.runMatrixAll
         (syntacticOccurrenceAttempt base language recursiveStep subject)
@@ -309,19 +309,19 @@ theorem runMatrixAll_ofLanguage_eq_flatMap
 /-! ## Compilation and semantic preservation -/
 
 /-- Compile the ordered rewrite matrix of a language. -/
-def compileLanguage? (fuel : Nat) (language : LanguageDef) :
+def compileLanguage? (fuel : Nat) (language : LanguageDef.Source) :
     Option (OPM.DecisionTree Head (RuleOccurrence language)) :=
   OPM.compile? fuel (ofLanguage language)
 
 /-- Total source-indexed compiler using the generic structural work bound. -/
-def compileLanguage (language : LanguageDef) :
+def compileLanguage (language : LanguageDef.Source) :
     OPM.DecisionTree Head (RuleOccurrence language) :=
   OPM.compile (ofLanguage language)
 
 /-- A successfully compiled decision program produces exactly the canonical
 MeTTaIL reduct list at the next contextual depth. -/
 theorem compiled_evalAll_eq_rewriteAt
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveFuel compileFuel : Nat) (subject : Pattern)
     (tree : OPM.DecisionTree Head (RuleOccurrence language))
     (compiled : compileLanguage? compileFuel language = some tree) :
@@ -346,7 +346,7 @@ theorem compiled_evalAll_eq_rewriteAt
 /-- The total source-indexed compiler produces exactly the canonical MeTTaIL
 reduct list, with no per-language normalization certificate. -/
 theorem compileLanguage_evalAll_eq_rewriteAt
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveFuel : Nat) (subject : Pattern) :
     (compileLanguage language).evalAll
         (syntacticOccurrenceAttempt base language
@@ -365,7 +365,7 @@ theorem compileLanguage_evalAll_eq_rewriteAt
 rule occurrences.  Canonical matching may subsequently reject a conservative
 candidate, but no authored occurrence can be invented or reordered. -/
 theorem compiled_candidate_rules_exact
-    (language : LanguageDef) (compileFuel : Nat) (subject : Pattern)
+    (language : LanguageDef.Source) (compileFuel : Nat) (subject : Pattern)
     (tree : OPM.DecisionTree Head (RuleOccurrence language))
     (compiled : compileLanguage? compileFuel language = some tree) :
     tree.evalAll (fun occurrence => [occurrence]) [lowerSubject subject] =
@@ -376,7 +376,7 @@ theorem compiled_candidate_rules_exact
 
 /-- The total compiler preserves the exact source-indexed candidate stream. -/
 theorem compileLanguage_candidate_rules_exact
-    (language : LanguageDef) (subject : Pattern) :
+    (language : LanguageDef.Source) (subject : Pattern) :
     (compileLanguage language).evalAll
         (fun occurrence => [occurrence]) [lowerSubject subject] =
       OPM.runMatrixAll (fun occurrence => [occurrence])

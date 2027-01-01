@@ -48,7 +48,7 @@ open Mettapedia.Logic.HostingStyles.ContextReadings (tokens tokensList)
 ambient presentation and the run, has in the member without a guard the
 transitions of the member of the ambient family**, at every space of the
 ambient presentation, when the two step on patterns without a run alike. -/
-theorem termStep_iff_member_of_runFree {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem termStep_iff_member_of_runFree {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (sorted : QuoteDropSorted lang) (sub : ∀ rule ∈ ambient.terms, rule ∈ lang.terms)
     (kept : ∀ rule ∈ lang.terms, runLabel rule.label = false → rule ∈ ambient.terms)
     (plain : ∀ rule ∈ lang.terms, usesBareCollection? rule = false) (space : SpaceTerm)

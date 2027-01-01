@@ -20,6 +20,9 @@ public section
 
 namespace Mettapedia.Conformance.SimplePeTTa
 
+open MeTTailCore.MeTTaIL.Syntax (RuntimeGrammar)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
+
 open Algorithms.MeTTa.PeTTa
 open Algorithms.MeTTa.Simple
 open Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
@@ -57,8 +60,6 @@ abbrev SEquation := Mettapedia.OSLF.MeTTaIL.Syntax.Equation
 abbrev CRewriteRule := MeTTailCore.MeTTaIL.Syntax.RewriteRule
 abbrev SRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
 
-abbrev CLanguageDef := MeTTailCore.MeTTaIL.Syntax.LanguageDef
-abbrev SLanguageDef := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
 abbrev STypeDecl := Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl
 
 private def coreToSpecTypeDecl (typeName : String) : Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl :=
@@ -68,7 +69,7 @@ private def specToCoreTypeName (typeDecl : STypeDecl) : Except String String := 
   match typeDecl.carrier with
   | .ast => pure typeDecl.name
   | carrier =>
-      throw s!"Cannot lower type '{typeDecl.name}' with non-AST carrier '{repr carrier}' to core LanguageDef.types : List String."
+      throw s!"Cannot lower type '{typeDecl.name}' with non-AST carrier '{repr carrier}' to RuntimeGrammar.types : List String."
 
 private def coreToSpecCollType : CCollType → SCollType
   | .vec => .vec
@@ -207,14 +208,14 @@ private def specToCoreRewriteRule (r : SRewriteRule) : Except String CRewriteRul
       left := specToCorePattern r.left
       right := specToCorePattern r.right }
 
-private def coreToSpecLanguage (lang : CLanguageDef) : SLanguageDef :=
+private def fromRuntimeGrammar (lang : RuntimeGrammar) : LanguageDef.Source :=
   { name := lang.name
     types := lang.types.map coreToSpecTypeDecl
     terms := lang.terms.map coreToSpecGrammarRule
     equations := lang.equations.map coreToSpecEquation
     rewrites := lang.rewrites.map coreToSpecRewriteRule }
 
-private def specToCoreLanguage (lang : SLanguageDef) : Except String CLanguageDef := do
+private def lowerRuntimeGrammar (lang : LanguageDef.Source) : Except String RuntimeGrammar := do
   let coreTypes ← lang.types.mapM specToCoreTypeName
   let coreEquations ← lang.equations.mapM specToCoreEquation
   let coreRewrites ← lang.rewrites.mapM specToCoreRewriteRule
@@ -225,7 +226,7 @@ private def specToCoreLanguage (lang : SLanguageDef) : Except String CLanguageDe
       equations := coreEquations
       rewrites := coreRewrites }
 
-private def coreLanguageEq (a b : CLanguageDef) : Bool :=
+private def runtimeGrammarEq (a b : RuntimeGrammar) : Bool :=
   decide (a.name = b.name) &&
   decide (a.types = b.types) &&
   decide (a.terms = b.terms) &&
@@ -310,7 +311,7 @@ private def specRelationEnvOfRows (rows : List (String × List SPattern)) :
 private def specContextFuel : Nat := 32
 
 private def specRewriteWithContext (cfg : FrozenPeTTaConfig) (term : SPattern) : List SPattern :=
-  let lang := coreToSpecLanguage (toLanguageDef cfg)
+  let lang := fromRuntimeGrammar (toRuntimeGrammar cfg)
   let relationRows := cfg.relationFacts.map coreTupleToSpecRow
   let builtinRows := cfg.builtinFacts.map coreTupleToSpecRow
   let relEnv := specRelationEnvOfRows (relationRows ++ builtinRows)
@@ -875,16 +876,16 @@ def checkPatternRoundTrip : Bool :=
     decide (specToCorePattern (coreToSpecPattern p) = p)
 
 def checkRuleRoundTrip : Bool :=
-  let rules := (toLanguageDef cfgRelationPremise).rewrites ++ (toLanguageDef cfgBuiltinPremise).rewrites
+  let rules := (toRuntimeGrammar cfgRelationPremise).rewrites ++ (toRuntimeGrammar cfgBuiltinPremise).rewrites
   rules.all fun r =>
     match specToCoreRewriteRule (coreToSpecRewriteRule r) with
     | .ok r' => decide (r' = r)
     | .error _ => false
 
 def checkLanguageRoundTrip : Bool :=
-  let lang := toLanguageDef cfgRelationPremise
-  match specToCoreLanguage (coreToSpecLanguage lang) with
-  | .ok lowered => coreLanguageEq lowered lang
+  let lang := toRuntimeGrammar cfgRelationPremise
+  match lowerRuntimeGrammar (fromRuntimeGrammar lang) with
+  | .ok lowered => runtimeGrammarEq lowered lang
   | .error _ => false
 
 def checkTupleRoundTrip : Bool :=

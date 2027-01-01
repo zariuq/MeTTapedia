@@ -114,7 +114,7 @@ open LanguageDef.WellSorted (HasType MatchesParameterRepresentation)
 
 /-- Recover the representation guard from ordinary many-sorted typing in
 a validated grammar with the specified unary abstraction constructor. -/
-theorem typed_arrow_argument {l : LanguageDef} (valid : l.validate = []) {g : GrammarRule}
+theorem typed_arrow_argument {l : LanguageDef.Source} (valid : l.validate = []) {g : GrammarRule}
     (member : g ∈ l.terms) {binder : Option String} {argName : String} {ty : TypeExpr}
     (params : g.params = [.abstractionNamed binder argName ty]) {head : String} (label : g.label = head)
     {free : LanguageDef.WellSorted.FreeTypeContext} {bound : List TypeExpr} {arg : Pattern} {result : TypeExpr}
@@ -122,7 +122,7 @@ theorem typed_arrow_argument {l : LanguageDef} (valid : l.validate = []) {g : Gr
     MatchesParameterRepresentation (.abstractionNamed binder argName ty) arg := by
   cases wellTyped with
   | constructor found _ arguments =>
-    have same := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid)
+    have same := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid)
       member found label
     cases same
     rw [params] at arguments

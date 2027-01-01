@@ -149,7 +149,7 @@ def assembleFields (path : List Nat) (index : Nat) : List Operand → List Assem
   | operand :: rest => assemble (index :: path) operand :: assembleFields path (index + 1) rest
 end
 
-def readConstructor (language : LanguageDef) (label : String) :
+def readConstructor (language : LanguageDef.Source) (label : String) :
     Except String (Nat × GrammarRule) :=
   match language.terms.zipIdx.filter (fun entry => entry.1.label == label) with
   | [(declaration, index)] => .ok (index, declaration)
@@ -237,7 +237,7 @@ theorem matchesField_iff (parameter : TermParam) (term : Pattern) :
 abbrev ReadCapture :=
   List Nat → List Capture → String → List TypeExpr → TypeExpr → Except String Side
 
-def collectionField (language : LanguageDef) (kind : CollType) (sort : TypeExpr) :
+def collectionField (language : LanguageDef.Source) (kind : CollType) (sort : TypeExpr) :
     Option (TypeExpr × Option Nat) :=
   match sort with
   | .collection actual element => if kind == actual then some (element, none) else none
@@ -248,7 +248,7 @@ def collectionField (language : LanguageDef) (kind : CollType) (sort : TypeExpr)
     | _ => none
 
 mutual
-def lowerAt (language : LanguageDef) (reading : Reading) (free : FreeTypeContext)
+def lowerAt (language : LanguageDef.Source) (reading : Reading) (free : FreeTypeContext)
     (read : ReadCapture) (domains : Option (List TypeExpr → List TypeExpr))
     (path : List Nat) (context : List TypeExpr)
     (sort : TypeExpr) (captures : List Capture) (source : Pattern) : Except String Side := do
@@ -325,7 +325,7 @@ def lowerAt (language : LanguageDef) (reading : Reading) (free : FreeTypeContext
       throw "a vector splice needs an ordered assembly"
 termination_by sizeOf source
 
-def lowerArguments (language : LanguageDef) (reading : Reading) (free : FreeTypeContext)
+def lowerArguments (language : LanguageDef.Source) (reading : Reading) (free : FreeTypeContext)
     (read : ReadCapture) (domains : Option (List TypeExpr → List TypeExpr))
     (path : List Nat) (index : Nat) (context : List TypeExpr)
     (captures : List Capture) (children : List Pattern) (parameters : List TermParam) :
@@ -344,11 +344,11 @@ def lowerArguments (language : LanguageDef) (reading : Reading) (free : FreeType
 termination_by sizeOf children
 end
 
-def lower (language : LanguageDef) (reading : Reading) (free : FreeTypeContext) (context : List TypeExpr)
+def lower (language : LanguageDef.Source) (reading : Reading) (free : FreeTypeContext) (context : List TypeExpr)
     (sort : TypeExpr) (captures : List Capture) (source : Pattern) : Except String Side :=
   lowerAt language reading free (fun _ => readVariable reading) none [] context sort captures source
 
-def declaredUse (language : LanguageDef) (source : RewriteRule) (specification : RuleBindingSpec)
+def declaredUse (language : LanguageDef.Source) (source : RewriteRule) (specification : RuleBindingSpec)
     (site : RulePatternSite) : ReadCapture := fun path captures name context sort => do
   let some dependencies := RuleBinding.dependencies? specification name
     | throw s!"{name}: no declared dependency types"
@@ -374,7 +374,7 @@ def declaredUse (language : LanguageDef) (source : RewriteRule) (specification :
 /-- Instantiate the authored occurrence arguments in dependency order.
 The abstraction in the target notation accepts the outermost argument
 first. The declaration, rather than lexical depth, chooses those terms. -/
-def conclusion (language : LanguageDef) (source : RewriteRule) (sort : TypeExpr)
+def conclusion (language : LanguageDef.Source) (source : RewriteRule) (sort : TypeExpr)
     (captures : List Capture) : Except String Side := do
   if ReferenceStep.leftByCapture source && ReferenceStep.readsByCapture source then
     lower language .right .empty [] sort captures source.right
@@ -383,14 +383,14 @@ def conclusion (language : LanguageDef) (source : RewriteRule) (sort : TypeExpr)
     lowerAt language .right .empty (declaredUse language source spec .right)
       (some (GeneralPremise.SchemaTyping.declaredDomains language source)) [] [] sort captures source.right
 
-structure InputPlan (language : LanguageDef) (source : RewriteRule) where
+structure InputPlan (language : LanguageDef.Source) (source : RewriteRule) where
   sort : TypeExpr
   captures : List Capture
   typed : HasType language (FreeTypeContext.ofList (captures.map fun c => (c.name,c.sort))) []
     source.left.eraseBinderMetadata sort
   term : Operand
 
-def compileInput (language : LanguageDef) (source : RewriteRule) : Except String (InputPlan language source) := do
+def compileInput (language : LanguageDef.Source) (source : RewriteRule) : Except String (InputPlan language source) := do
   let sort ← match source.left with
     | .apply head _ => do
       let (_, declaration) ← readConstructor language head
@@ -416,7 +416,7 @@ def compileInput (language : LanguageDef) (source : RewriteRule) : Except String
     return ⟨sort,left.captures,checkSchemaType_sound checked,left.term⟩
   else throw s!"{source.name}: the input does not check at its declared sort"
 
-structure Plan (language : LanguageDef) (source : RewriteRule) where
+structure Plan (language : LanguageDef.Source) (source : RewriteRule) where
   sort : TypeExpr
   captures : List Capture
   premiseFree : source.premises = []
@@ -428,7 +428,7 @@ structure Plan (language : LanguageDef) (source : RewriteRule) where
 /-- Each plan is checked against the actual constructor inventory of the
 source theory. Premises with their own outcomes are handled by the enclosing
 premised rule compiler. -/
-def compile (language : LanguageDef) (source : RewriteRule) : Except String (Plan language source) := do
+def compile (language : LanguageDef.Source) (source : RewriteRule) : Except String (Plan language source) := do
   if empty : source.premises = [] then
     let input ← compileInput language source
     let claims := input.captures.map fun capture => (capture.name, capture.sort)
@@ -438,7 +438,7 @@ def compile (language : LanguageDef) (source : RewriteRule) : Except String (Pla
     return ⟨input.sort,input.captures,empty,input.typed,input.term,rhs.term⟩
   else throw s!"{source.name}: this root compiler requires an unconditional rule"
 
-def objectOperand (language : LanguageDef) (sort : TypeExpr) (source : Pattern)
+def objectOperand (language : LanguageDef.Source) (sort : TypeExpr) (source : Pattern)
     (free : FreeTypeContext := .empty) :
     Except String (Subtype fun _ : Operand => HasType language free [] source sort) := do
   if checked : checkHasType language free [] source sort = true then
@@ -446,7 +446,7 @@ def objectOperand (language : LanguageDef) (sort : TypeExpr) (source : Pattern)
     return ⟨result.term,checkHasType_sound checked⟩
   else throw "the root call input is ill-sorted"
 
-def input (language : LanguageDef) (sort : TypeExpr) (source : Pattern)
+def input (language : LanguageDef.Source) (sort : TypeExpr) (source : Pattern)
     (free : FreeTypeContext := .empty) : Except String String :=
   (fun encoded => render .object 0 encoded.val) <$> objectOperand language sort source free
 
@@ -460,22 +460,22 @@ def carrierChecks (captures : List Capture) : List String :=
     | .collection .hashSet _, [] => some (form "set-of" [captureToken index,"$_"])
     | _, _ => none
 
-def Plan.captureFields {language : LanguageDef} {source : RewriteRule}
+def Plan.captureFields {language : LanguageDef.Source} {source : RewriteRule}
     (plan : Plan language source) : List (String × String) :=
   plan.captures.zipIdx.map fun (c,i) => (c.name, render .right 0 (captureTerm c i))
 
-def Plan.clause {language : LanguageDef} {source : RewriteRule} (plan : Plan language source)
+def Plan.clause {language : LanguageDef.Source} {source : RewriteRule} (plan : Plan language source)
     (ordinal : Nat) (judgment evidence : String) : String :=
   let result := assemble [] plan.result
   form "infer" ([guestRuleLabel ordinal] ++ carrierChecks plan.captures ++ result.goals ++ ["---",
     form judgment [render .left 0 plan.input, result.value, evidence]])
 
-def Plan.paper {language : LanguageDef} {source : RewriteRule} (plan : Plan language source)
+def Plan.paper {language : LanguageDef.Source} {source : RewriteRule} (plan : Plan language source)
     (ordinal : Nat) (judgment : String := "guest-step") : String :=
   plan.clause ordinal judgment (form (guestProofTag ordinal) (plan.captureFields.map Prod.snd))
 
 /-- Select named captures for a caller's declared receipt constructor. -/
-def Plan.paperWithReceipt {language : LanguageDef} {source : RewriteRule} (plan : Plan language source)
+def Plan.paperWithReceipt {language : LanguageDef.Source} {source : RewriteRule} (plan : Plan language source)
     (ordinal : Nat) (tag : String) (names : List String) (judgment : String := "guest-step") :
     Except String String := do
   let fields := plan.captureFields
@@ -486,7 +486,7 @@ def Plan.paperWithReceipt {language : LanguageDef} {source : RewriteRule} (plan 
 
 /-- Close each capture over its own binders in source order. The surrounding
 context stays available to the resulting abstraction. -/
-def captureOperands (language : LanguageDef) (source : RewriteRule)
+def captureOperands (language : LanguageDef.Source) (source : RewriteRule)
     (captures : List Capture) (bindings : Match.Bindings)
     (free : FreeTypeContext := .empty) (bound : List TypeExpr := []) : Except String (List Operand) :=
   captures.mapM fun capture => do
@@ -505,11 +505,11 @@ def captureOperands (language : LanguageDef) (source : RewriteRule)
     let result ← lower language .object free context capture.sort [] body
     pure (capture.context.foldl (fun term domain => .abstraction domain term) result.term)
 
-def Plan.evidenceOperands {language : LanguageDef} {source : RewriteRule} (plan : Plan language source)
+def Plan.evidenceOperands {language : LanguageDef.Source} {source : RewriteRule} (plan : Plan language source)
     (bindings : Match.Bindings) (free : FreeTypeContext := .empty) : Except String (List Operand) :=
   captureOperands language source plan.captures bindings free
 
-def Plan.expectedEvidence {language : LanguageDef} {source : RewriteRule} (plan : Plan language source)
+def Plan.expectedEvidence {language : LanguageDef.Source} {source : RewriteRule} (plan : Plan language source)
     (ordinal : Nat) (bindings : Match.Bindings) (free : FreeTypeContext := .empty) : Except String String := do
   return form s!"PcProof{ordinal}" ((← plan.evidenceOperands bindings free).map (render .object 0))
 
@@ -517,7 +517,7 @@ def paperProgram (clauses : List String) : String :=
   String.intercalate "\n" (["(space set)", "(native-binder lam)",
     "(mode guest-step (in $subject) (out $changed $proof))"] ++ clauses) ++ "\n"
 
-def rootProgram (language : LanguageDef) : Except String String :=
+def rootProgram (language : LanguageDef.Source) : Except String String :=
   paperProgram <$> language.rewrites.zipIdx.mapM fun (source,ordinal) => do
     let plan ← compile language source
     return plan.paper ordinal

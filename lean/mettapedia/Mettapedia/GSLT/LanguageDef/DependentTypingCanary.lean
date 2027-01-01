@@ -146,17 +146,17 @@ abbrev definition : CalculusLanguageDef :=
     conversion :=
       some { judgmentHead := "Converts", version := "explicit-substitution-v1" } }
 
-private def language : LanguageDef := definition.toLanguageDef
+private def language : LanguageDef.Source := definition.toSource
 private def calculus := definition.toCalculus
 
 private theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly language <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly language <;>
     simp [language, expressionType, expressionConstructor,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
 theorem definition_valid : definition.isValid = true := by
-  have hvalidate : definition.toLanguageDef.validate = [] := by
+  have hvalidate : definition.toSource.validate = [] := by
     simpa [language] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

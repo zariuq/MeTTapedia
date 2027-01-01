@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.Core.NonFactorization
 /-!
 # Conservative extensions of a five-field language
 
-A language definition is five fields: name, types, terms, equations,
+A source presentation lists its name, types, terms, equations and
 rewrites.  Everything a proof calculus needs — judgment signatures, rule
 schemas — is *additional authored information*, and this module gives it a
 home **beside** the core rather than inside it.
@@ -69,7 +69,7 @@ structure CoreLanguage where
 
 /-- The core underlying today's record.  Everything else it carries is
 extension data that has been stored in the wrong place. -/
-def coreOf (language : LanguageDef) : CoreLanguage where
+def coreOf (language : LanguageDef.Source) : CoreLanguage where
   name := language.name
   types := language.types
   terms := language.terms
@@ -274,7 +274,7 @@ theorem extension_not_determined_by_core :
 
 /-! ## Extensions are themselves GSLT programs
 
-The declaration language is an ordinary five-field core, and declarations
+The declaration language is an ordinary five-field presentation, and declarations
 encode into its patterns.  So an extension is a program of a language, not a
 new kind of object. -/
 

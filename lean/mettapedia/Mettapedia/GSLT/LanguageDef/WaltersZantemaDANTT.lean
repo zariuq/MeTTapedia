@@ -9,7 +9,7 @@ public import Mettapedia.OSLF.StructuralModal.Recursive
 /-!
 # Native types of contextual Walters--Zantema DA reduction
 
-The generated DA `LanguageDef` is the finite table of paper root rules.  Its
+The generated DA `LanguageDef.Source` is the finite table of paper root rules.  Its
 standard arithmetic meaning additionally closes those contractions under the
 DA constructors.  This module runs OSLF over that contextual relation itself,
 rather than silently replacing it by the root-only presentation.

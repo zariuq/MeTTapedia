@@ -41,17 +41,17 @@ def carryDeclaration (equation row : Equation) : Equation :=
 
 /-- **A presentation whose equations carry the declarations of their core rows**, in canonical form: each equation
 keeps its sides and takes the canonical declaration of the core row at its place. -/
-def withCoreDeclarations (language core : LanguageDef) : LanguageDef :=
+def withCoreDeclarations (language core : LanguageDef.Source) : LanguageDef.Source :=
   { language with «equations» := List.zipWith carryDeclaration language.equations core.equations }
 
-theorem withCoreDeclarations_terms (language core : LanguageDef) :
+theorem withCoreDeclarations_terms (language core : LanguageDef.Source) :
     (withCoreDeclarations language core).terms = language.terms := rfl
 
-theorem withCoreDeclarations_rewrites (language core : LanguageDef) :
+theorem withCoreDeclarations_rewrites (language core : LanguageDef.Source) :
     (withCoreDeclarations language core).rewrites = language.rewrites := rfl
 
 /-- **Once each equation carries the canonical declaration of its core row, the presentation is its own.** -/
-theorem withCoreDeclarations_self {language core : LanguageDef}
+theorem withCoreDeclarations_self {language core : LanguageDef.Source}
     (lengths : language.equations.length = core.equations.length)
     (carried : ∀ (index : ℕ) (here : index < language.equations.length) (there : index < core.equations.length),
       language.equations[index].bindings = canonicalDeclaration core.equations[index]) :

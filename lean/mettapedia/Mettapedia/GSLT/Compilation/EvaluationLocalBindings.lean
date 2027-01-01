@@ -43,7 +43,7 @@ private theorem bind_mapM {α β γ : Type} (f : α → Option β) (g : β → O
     | some y =>
       cases xs.mapM f <;> cases eq : g y <;> simp_all [bind,Option.bind,List.mapM_cons,pure]
 
-private theorem other_table (l : LanguageDef) (es : List Equation) (rs : List RewriteRule) (r : RewriteRule) :
+private theorem other_table (l : LanguageDef.Source) (es : List Equation) (rs : List RewriteRule) (r : RewriteRule) :
     CheckedBindingRead.rewrite [] (canonicalGrammar (withRows l es rs)) r =
       CheckedBindingRead.rewrite [] (canonicalGrammar l) r := by
   have named : CheckedBindingRead.namedRow .rewrite [] (canonicalGrammar (withRows l es rs)) r =
@@ -54,11 +54,11 @@ private theorem other_table (l : LanguageDef) (es : List Equation) (rs : List Re
       CheckedBindingRead.valid (canonicalGrammar l) q d := rfl
   simp only [CheckedBindingRead.rewrite,CheckedBindingRead.declaration,named,check]
 
-def readRule? (l : LanguageDef) (r : RewriteRule) : Option RewriteRule := do
+def readRule? (l : LanguageDef.Source) (r : RewriteRule) : Option RewriteRule := do
   let typed ← (inferRuleSort l [] r).toOption
   (CheckedBindingRead.rewrite [] (canonicalGrammar l) typed).toOption
 
-private theorem infer_quiet (l : LanguageDef) (empty : l.equations = [])
+private theorem infer_quiet (l : LanguageDef.Source) (empty : l.equations = [])
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     CheckedViews.inferOutput l =
       ((l.rewrites.mapM (inferRuleSort l [])).toOption.bind (fun rs =>
@@ -96,13 +96,13 @@ private theorem infer_quiet (l : LanguageDef) (empty : l.equations = [])
     change ((do
       let out ← rs.mapM (CheckedBindingRead.rewrite [] (canonicalGrammar l))
       let es ← l.equations.mapM (CheckedBindingRead.equation [] (canonicalGrammar sorted))
-      pure {l with «rewrites» := out,«equations» := es}) : Except Failure LanguageDef).toOption.map (·,[]) = _
+      pure {l with «rewrites» := out,«equations» := es}) : Except Failure LanguageDef.Source).toOption.map (·,[]) = _
     rw [empty]
     cases rs.mapM (CheckedBindingRead.rewrite [] (canonicalGrammar l)) <;> simp [bind,Except.bind,Except.toOption,pure,Except.pure]
 
 /-- Admission and ordered outputs, including duplicate rules. `readRule?`
 first infers the context, then reads the actual binding at that context. -/
-theorem table_exact (l : LanguageDef) (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
+theorem table_exact (l : LanguageDef.Source) (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     CheckedViews.inferOutput l =
       (l.rewrites.mapM (readRule? l)).map (fun rs => ({l with «rewrites» := rs},[])) := by
   rw [infer_quiet l empty quiet,toOption_mapM]
@@ -110,7 +110,7 @@ theorem table_exact (l : LanguageDef) (empty : l.equations = []) (quiet : ∀ r 
   rw [bind_mapM]
   rfl
 
-theorem readRule?_withRows (l : LanguageDef) (es : List Equation) (rs : List RewriteRule) (r : RewriteRule) :
+theorem readRule?_withRows (l : LanguageDef.Source) (es : List Equation) (rs : List RewriteRule) (r : RewriteRule) :
     readRule? (withRows l es rs) r = readRule? l r := by
   simp only [readRule?,inferRuleSort,inferRuleTypeContext_withRows]
   exact congrArg (fun f => ((inferRuleSort l [] r).toOption.bind (fun q => (f q).toOption)))
@@ -129,7 +129,7 @@ theorem all_read {α β : Type} (f : α → Option β) (xs : List α) :
 
 /-- At each input position both stages read their own rule. An accepted
 module has the checked row at that same position in its final program. -/
-theorem public_table {src : Module} {l : LanguageDef} (stage : withEntry [] src CheckedViews.rows = .ok l)
+theorem public_table {src : Module} {l : LanguageDef.Source} (stage : withEntry [] src CheckedViews.rows = .ok l)
     (resolved : ContextualApplications.language l = .ok l)
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     ((ModuleProgram.read [] src).toOption.map (fun entry => (entry.language,entry.signatures))) =
@@ -141,7 +141,7 @@ theorem public_table {src : Module} {l : LanguageDef} (stage : withEntry [] src 
   rw [views,CheckedViews.stages,stage,Except.toOption,Option.bind_some,CheckedViews.ordinary resolved]
   exact table_exact l empty quiet
 
-theorem public_admits {src : Module} {l : LanguageDef} (stage : withEntry [] src CheckedViews.rows = .ok l)
+theorem public_admits {src : Module} {l : LanguageDef.Source} (stage : withEntry [] src CheckedViews.rows = .ok l)
     (resolved : ContextualApplications.language l = .ok l)
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     (ModuleProgram.read [] src).toOption.isSome ↔ ∀ r ∈ l.rewrites, (readRule? l r).isSome := by

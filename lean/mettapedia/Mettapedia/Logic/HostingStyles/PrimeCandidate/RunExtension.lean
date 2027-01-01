@@ -88,7 +88,7 @@ def runRewrite : RewriteRule :=
     right := .apply "prime-run" [.fvar "space", .fvar "answer"] }
 
 /-- **The probe with a run constructor.** -/
-def probeWithRun : LanguageDef :=
+def probeWithRun : LanguageDef.Source :=
   { language with
     name := "metta-prime-spec-probe-with-run"
     terms := language.terms ++ [runConstructor]
@@ -146,10 +146,10 @@ theorem probeWithRun_rewrites_checked :
       MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
       MeTTaZero.evaluationRequestPattern, MeTTaZero.evaluationAnswerPattern,
       MeTTaZero.metavariable,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]

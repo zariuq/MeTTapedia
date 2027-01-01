@@ -68,7 +68,7 @@ open Lean.Elab.Command
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.Compilation
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef LogicRelationDecl Pattern Premise)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source LogicRelationDecl Pattern Premise)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open CheckJudgmentSources (readTree)
 
@@ -86,16 +86,6 @@ def progress (s : String) : IO Unit := do
   if let some path ← IO.getEnv "MODULE_LEDGER" then
     let now ← IO.monoMsNow
     IO.FS.withFile path .append (fun h => h.putStrLn s!"# {now} {s}")
-
-abbrev Evidence := List (String × Judgments.Blocks)
-
-def grammarDocument (tree : Atom) : Except String (Document × Evidence) := do
-  match ← LbnfDecode.node tree with
-  | ("MFile",_) =>
-    let (src,data) ← CheckJudgmentSources.document tree
-    let proof : Evidence := data.map (fun (n,p) => (n,⟨p.declarations,p.formation,p.inferences⟩))
-    return (⟨src,[]⟩,proof)
-  | _ => return (← LbnfDecode.decodeDocument tree,[])
 
 def firstDifference {α : Type} [DecidableEq α] [Repr α] (xs ys : List α) : String := Id.run do
   for x in xs, y in ys, i in [0:xs.length] do
@@ -226,19 +216,19 @@ unsafe def load (cetta : System.FilePath) (roots : List System.FilePath)
       readings := (key,.typed command) :: c.readings
       scopes := (key,scopes) :: c.scopes}
     return .typed command
-  let (doc,proof) ← match grammarDocument tree with
+  let (doc,proof) ← match Judgments.Decode.annotated tree with
     | .ok v => pure v
     | .error msg => throwError "the grammar tree for {name} did not decode, {msg}"
   let hasProof := proof.any fun (_,b) =>
     !(b.declarations.isEmpty && b.formation.isEmpty && b.inferences.isEmpty)
   let lean ← if hasProof then do
-    let (src,read) ← Judgments.Commands.readJudgmentText source
+    let (sourceDoc,read) ← Judgments.Commands.readJudgmentDocument source name
     unless read = proof do throwError "judgment declarations or hypotheses differ for {name}"
     let forms := read.flatMap (fun p => p.2.declarations)
     let inferences := read.flatMap (fun p => p.2.inferences)
     let formation := read.flatMap (fun p => p.2.formation)
     log s!"judgments\t{name}\t{forms.length}\t{formation.length}\t{inferences.length}"
-    pure ({ presentation := src, strategies := [] } : Document)
+    pure sourceDoc
   else Commands.readDocumentText source name
   progress s!"compare {name}"
   let discrepancy := differences lean doc
@@ -433,7 +423,7 @@ def reject (audit : Option (IO.Ref Audit)) (cause : String) : IO Unit := do
   if let some state := audit then
     state.modify fun s => {s with rejected := some cause}
 
-def refused (name cause msg : String) (l : LanguageDef) : IO Unit := do
+def refused (name cause msg : String) (l : LanguageDef.Source) : IO Unit := do
   log s!"typed-gap\t{name}\tall\t{cause}\t{safe msg}"
   log s!"typed\t{name}\t0\t{l.rewrites.length}\t0"
 
@@ -518,7 +508,7 @@ judgment declarations before inferring any remaining relations from
 their uses. Execution uses the grammar that
 retains operations and resolves each unqualified literal at its use. -/
 def typedSites (state : IO.Ref Audit) (name : String) (e : ModuleGrammar.Entry)
-    (inferred : LanguageDef) (relations : List LogicRelationDecl) (proof : Option FormationLaws.Program) : IO Unit := do
+    (inferred : LanguageDef.Source) (relations : List LogicRelationDecl) (proof : Option FormationLaws.Program) : IO Unit := do
   if inferred.rewrites.isEmpty && inferred.equations.isEmpty then
     log s!"object-signature\t{name}\t{inferred.terms.length}"
     return

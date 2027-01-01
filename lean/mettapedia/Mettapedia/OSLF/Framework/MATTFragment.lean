@@ -22,7 +22,7 @@ A `TwoModeAdjointDocFrag` packages:
 
 This is the **doctrinal / fibrational flavor** of multimodal adjoint type theory (MaTT),
 specifically a Lawvere-hyperdoctrine-style indexed modal predicate logic over the base
-category of `LanguageDef`s — not the syntactic MTT of Gratzer et al.
+category of `LanguageDef.Source`s — not the syntactic MTT of Gratzer et al.
 
 ## Where MeTTa-IL sits in theory
 
@@ -94,20 +94,20 @@ structure TwoModeAdjointDocFrag where
                    ModeHom.mapPred (f ≫ g) ψ =
                      ModeHom.mapPred f (ModeHom.mapPred g ψ)
   /-- Modal adjunction: the doctrine's Galois field agrees with the OSLF framework -/
-  galoisAgrees : ∀ (L : LanguageDef),
+  galoisAgrees : ∀ (L : LanguageDef.Source),
                    mettaILRuntimeBehavioralDoctrine.galois L = langGalois L
   /-- Modal adjunction: the doctrine's adjunction agrees with the OSLF framework -/
-  adjAgrees    : ∀ (L : LanguageDef),
+  adjAgrees    : ∀ (L : LanguageDef.Source),
                    mettaILRuntimeBehavioralDoctrine.modalAdjunction L =
                      Mettapedia.OSLF.Framework.CategoryBridge.langModalAdjunction L
   /-- Beck-Chevalley: runtime/runtime commuting square -/
-  rtRtSquare   : ∀ {L₁ L₂ L₃ : LanguageDef}
+  rtRtSquare   : ∀ {L₁ L₂ L₃ : LanguageDef.Source}
                    (f : Hom L₁ L₂) (g : Hom L₂ L₃)
                    (ψ : EquationPredicate (langGSLT L₃)),
                    ModeHom.mapPred (ModeHom.runtimeMap (comp f g)) ψ =
                      mapPred (comp f g) ψ
   /-- Beck-Chevalley: runtime/behavioral commuting square -/
-  rtBehSquare  : ∀ {L₁ L₂ L₃ : LanguageDef}
+  rtBehSquare  : ∀ {L₁ L₂ L₃ : LanguageDef.Source}
                    (f : Hom L₁ L₂) (g : Hom L₂ L₃)
                    (ψ : EquationPredicate (langGSLT L₃)),
                    ModeHom.mapPred (ModeHom.runtimeToBehavioral (comp f g)) ψ =

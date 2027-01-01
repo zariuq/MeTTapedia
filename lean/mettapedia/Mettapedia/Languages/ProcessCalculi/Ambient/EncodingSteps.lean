@@ -50,7 +50,7 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Located (locatedCalc locatedRep
 /-! ## What a law relates -/
 
 /-- The arguments of a typed constructor are as many as its parameters. -/
-theorem arguments_length {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} :
+theorem arguments_length {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ {arguments : List Pattern} {params : List TermParam},
       ArgumentsHaveTypes language free bound arguments params → arguments.length = params.length
   | [], _, typed => by cases typed; rfl
@@ -244,7 +244,7 @@ theorem not_caps {free : FreeTypeContext} {bound : List TypeExpr} {source target
 
 /-- **A law inside an abstracting argument is inside its body**: the argument is an abstraction, and no side of a law
 is one. -/
-theorem abstraction_context {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem abstraction_context {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {source : Pattern} (notLambda : ∀ binder body, source ≠ .lambda binder body) {inner : OneHoleContext}
     {others : List Pattern} {binderName : Option String} {bodyName : String} {type : TypeExpr}
     {rest : List TermParam}

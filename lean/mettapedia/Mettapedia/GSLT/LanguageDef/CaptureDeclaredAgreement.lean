@@ -250,7 +250,7 @@ end
 
 /-- **Sorted bindings bind every metavariable they sort**: an unbound metavariable is no object term at the empty
 free context. -/
-theorem bound_of_sortedBindings {language : LanguageDef} {bound : List TypeExpr} {scope : BinderScope}
+theorem bound_of_sortedBindings {language : LanguageDef.Source} {bound : List TypeExpr} {scope : BinderScope}
     {typeContext : List (String × TypeExpr)} {bindings : Bindings}
     (sorted : SortedBindings language FreeTypeContext.empty bound scope typeContext bindings) :
     ∀ entry ∈ typeContext, ∃ value, (entry.1, value) ∈ bindings := by
@@ -268,7 +268,7 @@ theorem bound_of_sortedBindings {language : LanguageDef} {bound : List TypeExpr}
       exact ⟨value, List.mem_of_find?_eq_some found⟩
 
 /-- **The metavariables a match sorts are metavariables of the matched side.** -/
-theorem mem_freeFvarNames_of_sorted {language : LanguageDef} {bound : List TypeExpr} {scope : BinderScope}
+theorem mem_freeFvarNames_of_sorted {language : LanguageDef.Source} {bound : List TypeExpr} {scope : BinderScope}
     {typeContext : List (String × TypeExpr)} {pattern source : Pattern} {bindings : Bindings}
     (matched : bindings ∈ matchPattern pattern source)
     (sorted : SortedBindings language FreeTypeContext.empty bound scope typeContext bindings) :
@@ -282,7 +282,7 @@ theorem mem_freeFvarNames_of_sorted {language : LanguageDef} {bound : List TypeE
 mutual
 /-- **Every occurrence of a schema typed in a metavariable context is answered there**, under binders as many as
 its depth. -/
-theorem ScopedHasType.occurrence_answered {language : LanguageDef} {metaContext : MetaContext}
+theorem ScopedHasType.occurrence_answered {language : LanguageDef.Source} {metaContext : MetaContext}
     (capture : String → Nat) (site : RulePatternSite) :
     ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
       ScopedHasType language metaContext bound pattern type → ∀ (path : List Nat),
@@ -323,7 +323,7 @@ theorem ScopedHasType.occurrence_answered {language : LanguageDef} {metaContext 
         exact ⟨bound, _, rfl, restTyped⟩
 
 /-- The ordered companion. -/
-theorem ScopedArgumentsHaveTypes.occurrence_answered {language : LanguageDef} {metaContext : MetaContext}
+theorem ScopedArgumentsHaveTypes.occurrence_answered {language : LanguageDef.Source} {metaContext : MetaContext}
     (capture : String → Nat) (site : RulePatternSite) :
     ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
       ScopedArgumentsHaveTypes language metaContext bound arguments parameters → ∀ (path : List Nat) (start : Nat),
@@ -337,7 +337,7 @@ theorem ScopedArgumentsHaveTypes.occurrence_answered {language : LanguageDef} {m
       · exact ScopedArgumentsHaveTypes.occurrence_answered capture site arguments path (start + 1) entry later
 
 /-- The collection companion. -/
-theorem ScopedElementsHaveType.occurrence_answered {language : LanguageDef} {metaContext : MetaContext}
+theorem ScopedElementsHaveType.occurrence_answered {language : LanguageDef.Source} {metaContext : MetaContext}
     (capture : String → Nat) (site : RulePatternSite) :
     ∀ {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr},
       ScopedElementsHaveType language metaContext bound elements elementType → ∀ (path : List Nat) (start : Nat),
@@ -372,7 +372,7 @@ theorem weakeningContext_of_suffix {scope : BinderScope} {typeContext : List (St
 
 section Weakening
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec} {sorts : BinderScope}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec} {sorts : BinderScope}
 
 /-- A collection rest typed under weakening is typed against a declaration of capture spines. -/
 theorem declaredRest_of_weakening
@@ -674,7 +674,7 @@ theorem instanceContext_of_premiseFree {rule : RewriteRule} (premiseFree : rule.
 declaration**: one with the capture declaration's dependencies and occurrence arguments. Its metavariables are
 declared once, every metavariable of its instances occurs on its matched side, and its produced side holds no explicit
 substitution. -/
-theorem declaredTyping_of_ruleTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem declaredTyping_of_ruleTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (typed : RuleTyping language rule scope type)
     (distinct : (rule.typeContext.map Prod.fst).Nodup)
     (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames)
@@ -729,7 +729,7 @@ theorem declaredTyping_of_ruleTyping {language : LanguageDef} {rule : RewriteRul
 /-- **A typing against a declaration that reads as a capture declaration fixes the scope**: every metavariable of
 the instances is captured on the matched side under binders of the sorts the declaration gives it, so its scope is
 those sorts. -/
-theorem scope_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem scope_of_declaredTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope sorts : BinderScope} {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type)
     (distinct : (rule.typeContext.map Prod.fst).Nodup)
     (sameDependencies : dependencies? spec = dependencies? (captureBindingSpec rule sorts))
@@ -766,7 +766,7 @@ theorem scope_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {s
 
 /-- **A rule typed against a declaration that reads as its capture declaration is typed by the capture
 convention**, at the same scope. -/
-theorem ruleTyping_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem ruleTyping_of_declaredTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope sorts : BinderScope} {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type)
     (distinct : (rule.typeContext.map Prod.fst).Nodup)
     (sameDependencies : dependencies? spec = dependencies? (captureBindingSpec rule sorts))
@@ -791,7 +791,7 @@ theorem ruleTyping_of_declaredTyping {language : LanguageDef} {rule : RewriteRul
 /-- **Under a declaration that reads as its capture declaration, a premise-free rule's reduct is the capture
 convention's**, when its produced side is typed under weakening at the declaration's sorts and every metavariable of
 its instances is captured on its matched side under as many binders as its sorts. -/
-theorem ruleReduct?_of_capture {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem ruleReduct?_of_capture {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {sorts : BinderScope} {type : TypeExpr} (declared : rule.bindings = some spec) (premiseFree : rule.premises = [])
     (distinct : (rule.typeContext.map Prod.fst).Nodup)
     (sameArguments : arguments? rule spec = arguments? rule (captureBindingSpec rule sorts))
@@ -844,7 +844,7 @@ theorem ruleReduct?_of_capture {language : LanguageDef} {rule : RewriteRule} {sp
 declaration giving each metavariable the sorts of its scope as dependencies. Its metavariables are declared once,
 every metavariable of its instances occurs on its matched side, and its produced side holds no explicit
 substitution. -/
-theorem declaredTyping_captureBindingSpec {language : LanguageDef} {rule : RewriteRule} {scope : BinderScope}
+theorem declaredTyping_captureBindingSpec {language : LanguageDef.Source} {rule : RewriteRule} {scope : BinderScope}
     {type : TypeExpr} (typed : RuleTyping language rule scope type)
     (distinct : (rule.typeContext.map Prod.fst).Nodup)
     (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames)
@@ -856,7 +856,7 @@ theorem declaredTyping_captureBindingSpec {language : LanguageDef} {rule : Rewri
 
 /-- **A rule typed against its capture declaration is typed by the capture convention**, at the same scope, when its
 metavariables are declared once. -/
-theorem ruleTyping_of_declaredTyping_captureBindingSpec {language : LanguageDef} {rule : RewriteRule}
+theorem ruleTyping_of_declaredTyping_captureBindingSpec {language : LanguageDef.Source} {rule : RewriteRule}
     {scope sorts : BinderScope} {type : TypeExpr}
     (typed : DeclaredTyping language { rule with bindings := some (captureBindingSpec rule sorts) }
       (captureBindingSpec rule sorts) scope type)
@@ -868,7 +868,7 @@ theorem ruleTyping_of_declaredTyping_captureBindingSpec {language : LanguageDef}
 
 /-- **A premise-free rule typed against a declaration that reads as its capture declaration declares each
 metavariable once**: the declaration reads a metavariable's dependencies from a single row. -/
-theorem distinct_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem distinct_of_declaredTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope sorts : BinderScope} {type : TypeExpr} (premiseFree : rule.premises = [])
     (typed : DeclaredTyping language rule spec scope type)
     (sameDependencies : dependencies? spec = dependencies? (captureBindingSpec rule sorts)) :
@@ -916,7 +916,7 @@ theorem arguments?_captureDeclared_reverse (equation : Equation) (sorts : Binder
 
 /-- **An orientation typed by the capture convention, read under a declaration that reads as its capture
 declaration**, is typed against the declaration and has the capture convention's reduct. -/
-theorem declared_of_oriented {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem declared_of_oriented {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (declared : rule.bindings = some spec) (premiseFree : rule.premises = [])
     (distinct : (rule.typeContext.map Prod.fst).Nodup) (substitutionFree : noExplicitSubst rule.right = true)
     (sameDependencies : dependencies? spec = dependencies? (captureBindingSpec rule scope))
@@ -935,7 +935,7 @@ theorem declared_of_oriented {language : LanguageDef} {rule : RewriteRule} {spec
 capture declaration and declares its metavariables once: every left occurrence sits under its scope, which is its
 capture depth, and receives its capture spine there, as its binding occurrence does. So the reference match of such a
 rule is the plain match (`ReferenceStep.matchRule_eq_matchPattern`). -/
-theorem leftByCapture_of_ruleTyping {language : LanguageDef} {rule : RewriteRule} {scope : BinderScope}
+theorem leftByCapture_of_ruleTyping {language : LanguageDef.Source} {rule : RewriteRule} {scope : BinderScope}
     {type : TypeExpr} (typed : RuleTyping language rule scope type)
     (reading : ∀ spec, rule.bindings = some spec → (rule.typeContext.map Prod.fst).Nodup ∧
       arguments? rule spec = arguments? rule (captureBindingSpec rule scope)) :
@@ -993,7 +993,7 @@ theorem leftByCapture_of_ruleTyping {language : LanguageDef} {rule : RewriteRule
 
 /-- **An orientation typed against a declaration that reads as its capture declaration** is typed by the capture
 convention, and its reduct is the capture convention's. -/
-theorem oriented_of_declared {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem oriented_of_declared {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope sorts : BinderScope} {type : TypeExpr} {bindings : Bindings} {target : Pattern}
     (declared : rule.bindings = some spec) (premiseFree : rule.premises = [])
     (sameDependencies : dependencies? spec = dependencies? (captureBindingSpec rule sorts))
@@ -1037,13 +1037,13 @@ theorem ruleUseContext_congr {lhs : Pattern} {scope sorts : BinderScope} {typeCo
       rw [agree (name, sort) (mem_of_ofList_eq_some lookup)]
 
 /-- **A typing by the capture convention reads its scope only at the metavariables of the instances.** -/
-theorem ruleTyping_of_agree {language : LanguageDef} {rule : RewriteRule} {scope sorts : BinderScope}
+theorem ruleTyping_of_agree {language : LanguageDef.Source} {rule : RewriteRule} {scope sorts : BinderScope}
     {type : TypeExpr} (typed : RuleTyping language rule scope type)
     (agree : ∀ entry ∈ instanceContext rule, scope entry.1 = sorts entry.1) : RuleTyping language rule sorts type :=
   ⟨captureContext_congr agree ▸ typed.left, ruleUseContext_congr agree ▸ typed.right, typed.canonical⟩
 
 /-- Sorted bindings read their scope only at the metavariables they sort. -/
-theorem sortedBindings_of_agree {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem sortedBindings_of_agree {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {scope sorts : BinderScope} {typeContext : List (String × TypeExpr)} {bindings : Bindings}
     (sorted : SortedBindings language free bound scope typeContext bindings)
     (agree : ∀ entry ∈ typeContext, scope entry.1 = sorts entry.1) :
@@ -1056,7 +1056,7 @@ a premise-free equation through one orientation read by the capture convention, 
 language holding the equation declaring its capture convention at `sorts`: through that orientation read under the
 declaration, or, when neither side holds a binder, read as the ordinary matcher reads it. The equation declares its
 metavariables once and the orientation's produced side holds no explicit substitution. -/
-theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {fuel : Nat} {equation : Equation} {orientation : Orientation}
     {scope sorts : BinderScope} {source target : Pattern} {initialBindings finalBindings : Bindings}
     (member : captureDeclared equation sorts ∈ language.equations)
@@ -1123,7 +1123,7 @@ theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {
 the equation declaring its capture convention at any sorts, through one orientation read under the declaration, give
 an instance, with the same source and target at the same place, of any language holding the equation read by the
 ordinary matcher: through the same orientation read by the capture convention, at the same scope. -/
-theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {fuel : Nat} {equation : Equation} {orientation : Orientation}
     {scope sorts : BinderScope} {spec : RuleBindingSpec} {source target : Pattern} {bindings : Bindings}
     (member : equation ∈ language.equations) (raw : readsRaw equation = true)

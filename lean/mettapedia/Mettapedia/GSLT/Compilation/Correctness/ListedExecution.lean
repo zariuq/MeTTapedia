@@ -34,7 +34,7 @@ open PresentedCalls.Machine (interpreter)
 open Control.FairOccurrenceEnumeration (Enumerates boundedEndpoints endpoints_enumerate)
 
 variable (present : Present) {n : Nat} (image : Image n)
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def executes : Computation :=
   fun s w t => CallFirings.Returns (interpreter present image) (.inl s) (answer (w,t))
@@ -181,7 +181,7 @@ namespace Examples
 open ScopedPremiseCorrespondence.Controls (atom)
 open CallConversion.Examples (first second)
 
-def small := LanguageDef.ofCore "Choices" [] [] [] [first,second]
+def small := LanguageDef.Source.ofRows "Choices" [] [] [] [first,second]
 abbrev noFacts := Engine.RelationEnv.empty
 
 def two (x : Pattern) : List Pattern :=
@@ -241,7 +241,7 @@ def selections (list : Present) : List Witness → List (List Witness)
   | w::ws => (variants list w).flatMap fun child => (selections list ws).map (child :: ·)
 end
 
-variable {E : Engine.RelationEnv} {L : LanguageDef} {T : Setoid Pattern}
+variable {E : Engine.RelationEnv} {L : LanguageDef.Source} {T : Setoid Pattern}
     {list : Present}
 
 mutual
@@ -417,17 +417,17 @@ local instance : DecidableEq Witness := witnessEq
 
 /-- A rank bounds exploration, the listings of representatives and
 the proposals for unbound inputs. The interpreter sees no rank. -/
-def proofs (env : Engine.RelationEnv) (lang : LanguageDef)
+def proofs (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (showing : ScopedSearch.Supply) (hints : List Pattern) (n : ℕ) (s : Pattern) :
     List (Witness × Pattern) :=
   ((explore (code env lang) (showing n) hints n s).flatMap fun p =>
     (variants (showing n) p.1).map (·,p.2)).eraseDups
 
-theorem once (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem once (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (showing : ScopedSearch.Supply) (hints : List Pattern) (n : ℕ) (s : Pattern) :
     (proofs env lang showing hints n s).Nodup := List.nodup_eraseDups _
 
-theorem proofs_exact (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem proofs_exact (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (cover : ∀ a, Enumerates (fun n => supply n a) (T.r a)) (hints : List Pattern) (s : Pattern) :
     Enumerates (fun n => proofs env lang supply hints n s)
       (fun p => StepValid env lang s p.1 p.2 (.equational T)) := by
@@ -445,10 +445,10 @@ theorem proofs_exact (env : Engine.RelationEnv) (lang : LanguageDef)
     have seen := PresentedCalls.explore_from _ hints _ _ (n := n) displayed (by omega)
     exact List.mem_eraseDups.mpr (List.mem_flatMap.mpr ⟨_,seen,List.mem_map.mpr ⟨_,variant,rfl⟩⟩)
 
-abbrev declared (env : Engine.RelationEnv) (lang : LanguageDef) (hints : List Pattern) :=
+abbrev declared (env : Engine.RelationEnv) (lang : LanguageDef.Source) (hints : List Pattern) :=
   proofs env lang (ConditionalSearch.representatives hints env lang) hints
 
-theorem declared_iff (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem declared_iff (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (select : ℕ → Bool) (hints : List Pattern) (s t : Pattern) (w : Witness) :
     ConditionalExecution.contraction (ScopedContexts.compile env lang) select s w t ↔
       ∃ k, ∀ n ≥ k, (w,t) ∈ declared env lang hints n s := by
@@ -458,7 +458,7 @@ theorem declared_iff (env : Engine.RelationEnv) (lang : LanguageDef)
 /-- The receiving witness of the listed step is fixed once. Every
 larger listing admits a firing with exactly that witness, including
 the results of every nested query. -/
-theorem finite_iff (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem finite_iff (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (select read : ℕ → Bool) (hints : List Pattern) (s t : Pattern) (w : Witness) :
     let showAt := ConditionalSearch.representatives hints env lang
     ConditionalExecution.contraction (ScopedContexts.compile env lang) select s w t ↔
@@ -485,7 +485,7 @@ open ScopedPremiseCorrespondence.Controls (atom)
 def emitA : RewriteRule := ⟨"Emit",[],[],atom "In",atom "A",none⟩
 def expectB : RewriteRule :=
   ⟨"Expect",[],[.congruence (atom "In") (atom "B")],atom "Test",atom "Done",none⟩
-def variantsLanguage := LanguageDef.ofCore "Present" [] [] [CallConversion.Examples.aliasLaw] [emitA,expectB]
+def variantsLanguage := LanguageDef.Source.ofRows "Present" [] [] [CallConversion.Examples.aliasLaw] [emitA,expectB]
 def receipt (s : String) : Witness :=
   .rule 1 [] [.premiseStep (.rule 0 [] []) (atom s) [] []]
 
@@ -658,7 +658,7 @@ theorem observation_iff (cover : ∀ a, Enumerates (fun n => supply n a) (T.r a)
 
 local instance : DecidableEq Witness := witnessEq
 
-def records (E : Engine.RelationEnv) (L : LanguageDef)
+def records (E : Engine.RelationEnv) (L : LanguageDef.Source)
     (showing : ScopedSearch.Supply) (hints : List Pattern) (classify : Pattern → Pattern)
     (n : ℕ) (s : Pattern) : List (Witness × Pattern) :=
   ((explore (code E L) (showing n) hints n s).map fun p => (observe classify p.1,p.2)).eraseDups
@@ -666,7 +666,7 @@ def records (E : Engine.RelationEnv) (L : LanguageDef)
 /-- At this observation even a noninjective classifier is possible.
 Intermediate variants are unnecessary if equivalent terms always have
 the same image. All exposed match bindings are still retained. -/
-theorem records_exact (E : Engine.RelationEnv) (L : LanguageDef)
+theorem records_exact (E : Engine.RelationEnv) (L : LanguageDef.Source)
     (cover : ∀ a, Enumerates (fun n => supply n a) (T.r a))
     (invariant : ∀ a b, T.r a b → classify a = classify b)
     (hints : List Pattern) (s : Pattern) :

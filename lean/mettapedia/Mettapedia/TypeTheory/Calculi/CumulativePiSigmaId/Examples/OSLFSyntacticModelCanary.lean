@@ -61,7 +61,7 @@ def emptyVariableRule : RuleSchema where
   premises := []
   conclusion := emptyVariableJudgment
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "cumulative-tower-variable-canary"
   types := []
   terms := []
@@ -75,21 +75,21 @@ def judgments : List JudgmentDecl :=
 /-- The sound authored fragment contains only the comprehension-variable
 rule. -/
 def soundDefinition : CalculusLanguageDef where
-  toLanguageDef := language
+  toSource := language
   judgments := judgments
   rules := [extendedVariableRule]
 
 /-- The adversarial extension is structurally valid but additionally claims
 a variable in the empty context. -/
 def unsoundDefinition : CalculusLanguageDef where
-  toLanguageDef := language
+  toSource := language
   judgments := judgments
   rules := [extendedVariableRule, emptyVariableRule]
 
 theorem soundDefinition_valid : soundDefinition.isValid = true := by
-  have validate : soundDefinition.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [soundDefinition, language, LanguageDef.typeNames]
+  have validate : soundDefinition.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [soundDefinition, language, LanguageDef.Source.typeNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validate]
   simp [soundDefinition, language, judgments, extendedVariableRule,
@@ -110,9 +110,9 @@ theorem soundDefinition_valid : soundDefinition.isValid = true := by
   decide
 
 theorem unsoundDefinition_valid : unsoundDefinition.isValid = true := by
-  have validate : unsoundDefinition.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [unsoundDefinition, language, LanguageDef.typeNames]
+  have validate : unsoundDefinition.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [unsoundDefinition, language, LanguageDef.Source.typeNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validate]
   simp [unsoundDefinition, language, judgments, extendedVariableRule,

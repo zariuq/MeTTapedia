@@ -41,10 +41,10 @@ def extend (env : RelationEnv) (uses : List Use) : RelationEnv where
   tuples n xs := env.tuples n xs ++ uses.filterMap fun u =>
     if u.relation = n ∧ u.request = xs then some u.result else none
 
-def Available (l : LanguageDef) (env : RelationEnv) (u : Use) : Prop :=
+def Available (l : LanguageDef.Source) (env : RelationEnv) (u : Use) : Prop :=
   u.result ∈ builtinRelationTuples l u.relation u.request ++ env.tuples u.relation u.request
 
-variable {l : LanguageDef} {env dst : RelationEnv} {T : Setoid Pattern}
+variable {l : LanguageDef.Source} {env dst : RelationEnv} {T : Setoid Pattern}
 
 theorem extend_iff (uses : List Use) (u : Use) :
     Available l (extend env uses) u ↔ Available l env u ∨ u ∈ uses := by
@@ -57,8 +57,8 @@ theorem extend_iff (uses : List Use) (u : Use) :
     exact m
   · exact fun m => ⟨_,m,⟨rfl,rfl⟩,rfl⟩
 
-abbrev image (env : RelationEnv) (l : LanguageDef) := RequestInputs.translate .schematic env l
-abbrev EventAt (T : Setoid Pattern) (env : RelationEnv) (l : LanguageDef) :=
+abbrev image (env : RelationEnv) (l : LanguageDef.Source) := RequestInputs.translate .schematic env l
+abbrev EventAt (T : Setoid Pattern) (env : RelationEnv) (l : LanguageDef.Source) :=
   Event RequestAt Response Empty (Evidence T (image env l))
 
 def uses : Evidence T (image env l) → List Use
@@ -147,7 +147,7 @@ theorem reuse {focus v trace} (run : Evaluation (calls T (image env l)) focus v 
   | yield v => exact ⟨by simp [reads],_,.yield v,rfl⟩
   | returned v => exact ⟨by simp [reads],_,.returned v,rfl⟩
 
-abbrev Executes (T : Setoid Pattern) (l : LanguageDef) (env : RelationEnv)
+abbrev Executes (T : Setoid Pattern) (l : LanguageDef.Source) (env : RelationEnv)
     (s : Pattern) (w : Witness) (t : Pattern) (trace : List (EventAt T env l)) :=
   Evaluation (calls T (image env l)) (.call (.inl s)) (answer (w,t)) trace
 
@@ -170,7 +170,7 @@ theorem restrict {trace} (run : Executes T l env s w t trace) :
 
 /-- Only the supplied facts, not their closure under the desired
 conclusion, may be used to discharge a premise. -/
-def Supplied (env : RelationEnv) (permit : Use → Prop) (l : LanguageDef)
+def Supplied (env : RelationEnv) (permit : Use → Prop) (l : LanguageDef.Source)
     (T : Setoid Pattern) (s : Pattern) (w : Witness) (t : Pattern) : Prop :=
   ∃ support : List Use, (∀ u ∈ support, permit u) ∧
     StepValid (extend env support) l s w t (.equational T)

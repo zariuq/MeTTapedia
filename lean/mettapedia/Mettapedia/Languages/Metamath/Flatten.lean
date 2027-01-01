@@ -59,7 +59,7 @@ open Mettapedia.Languages.Metamath.LanguageDefDSL
 
 /-- Non-contextual premise evaluation for the Metamath compile machine.  The
 machine's rules have no premises; making the boundary explicit keeps the step
-relation derived from the authored `LanguageDef`. -/
+relation derived from the authored `LanguageDef.Source`. -/
 abbrev StepBase : BasePremiseEvaluator :=
   engineBasePremises Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv.empty
 

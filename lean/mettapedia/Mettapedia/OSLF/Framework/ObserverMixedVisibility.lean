@@ -25,7 +25,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 open Mettapedia.GSLT
@@ -37,7 +37,7 @@ variable {I : Type} {At : I → Pattern → Prop} {E : Setoid Pattern}
 
 variable {access : Access I}
 
-inductive Visible (lang : LanguageDef) (cut : CollType) : Pattern → Prop where
+inductive Visible (lang : LanguageDef.Source) (cut : CollType) : Pattern → Prop where
   | bound (n : ℕ) : Visible lang cut (.bvar n)
   | parameter (x : String) : Visible lang cut (.fvar x)
   | constructor {c : String} {xs : List Pattern}
@@ -69,7 +69,7 @@ theorem Visible.of_members {sort : String} (clear : Isolated lang (Bag.select so
 /-- The interface condition only concerns a single constructor, binder or
 peel. No observability of its children is required. -/
 structure Charts (At : I → Pattern → Prop) (access : Access I) : Prop where
-  atoms {i : I} {p : Pattern} {base : BasePremiseEvaluator} {lang : LanguageDef} {a : Atom} :
+  atoms {i : I} {p : Pattern} {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {a : Atom} :
     At i p → Seen base lang a p → access.atom i a
   ports {i : I} {p : Pattern} {k : Tag} {xs : List Pattern} :
     At i p → Shape k p xs → ∃ port : Fin xs.length → I,

@@ -146,7 +146,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 
 local instance : DecidableEq Witness := witnessEq
 
-variable (E : Engine.RelationEnv) (L : LanguageDef) (x : Pattern)
+variable (E : Engine.RelationEnv) (L : LanguageDef.Source) (x : Pattern)
     (hints : List Pattern) (cost : Witness → ℕ)
 
 def listing (rank work : ℕ) : List (Witness × Pattern) :=
@@ -478,10 +478,10 @@ theorem finite_iff (exactAt : ∀ z n, settled z n → ∀ t, t ∈ next z n ↔
 open Mettapedia.GSLT.Compilation.Correctness.ScopedSearch
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 
-def successors (E : Engine.RelationEnv) (L : LanguageDef) (hints : List Pattern) (x : Pattern) (n : ℕ) :=
+def successors (E : Engine.RelationEnv) (L : LanguageDef.Source) (hints : List Pattern) (x : Pattern) (n : ℕ) :=
   (steps E L n x hints).map Prod.snd
 
-theorem scoped_iff (E : Engine.RelationEnv) (L : LanguageDef) (hints : List Pattern) (x y : Pattern) :
+theorem scoped_iff (E : Engine.RelationEnv) (L : LanguageDef.Source) (hints : List Pattern) (x y : Pattern) :
     (∃ seen level, separates (successors E L hints) (fun z n => completeAt E L n z hints) x y seen level) ↔
       {z | Relation.ReflTransGen (Step E L) x z}.Finite ∧ ¬ Relation.ReflTransGen (Step E L) x y ∧
       ∀ z, Relation.ReflTransGen (Step E L) x z → ∃ n, completeAt E L n z hints := by

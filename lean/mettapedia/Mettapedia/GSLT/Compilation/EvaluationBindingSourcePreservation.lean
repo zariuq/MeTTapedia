@@ -29,7 +29,7 @@ open Uniform.DeclaredRewriteRules (compileAt? reach_exact)
 
 /-- A possible redex must be typed at the queried sort. Every splice
 on its right is already matched as a splice on its left. -/
-def rulePreservesAt (l : LanguageDef) (ty : TypeExpr) (r : RewriteRule) : Bool :=
+def rulePreservesAt (l : LanguageDef.Source) (ty : TypeExpr) (r : RewriteRule) : Bool :=
   r.premises.isEmpty && Uniform.DirectLeftMatching.admits r &&
     (!matchesAt l r.left ty ||
       (decide ((instanceContext r).map Prod.fst).Nodup &&
@@ -41,10 +41,10 @@ def rulePreservesAt (l : LanguageDef) (ty : TypeExpr) (r : RewriteRule) : Bool :
           checkRuleTyping l r (ruleScope l r ty) ty))
 
 /-- The gate depends only on the source language and selected sort. -/
-def subjectReductionCheck (l : LanguageDef) (ty : TypeExpr) : Bool :=
+def subjectReductionCheck (l : LanguageDef.Source) (ty : TypeExpr) : Bool :=
   l.validate.isEmpty && collectionChoiceCheck l.terms && l.rewrites.all (rulePreservesAt l ty) && staticUses l
 
-private theorem splices {r : RewriteRule} {l : LanguageDef} {free : FreeTypeContext} {Γ : List TypeExpr}
+private theorem splices {r : RewriteRule} {l : LanguageDef.Source} {free : FreeTypeContext} {Γ : List TypeExpr}
     {scope : BinderScope} {bs : Match.Bindings}
     (state : PremiseState l free Γ scope (instanceContext r) r.left.freeFvarNames (restNames r.left) bs)
     (bound : ∀ x ∈ restNames r.right, x ∈ restNames r.left) : RestsSpliced r.right bs := by
@@ -55,7 +55,7 @@ private theorem splices {r : RewriteRule} {l : LanguageDef} {free : FreeTypeCont
 /-- All successors retain their original sort, free-variable context, binder
 context, object form and canonical metadata. Premise-free source steps can
 be run against any relation provider. -/
-theorem fixed_reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+theorem fixed_reference_preserves {l : LanguageDef.Source} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (start : OpenPatternWellSorted l free Γ ty s) (step : ReferenceStep.Fixed.Step env l s t) :
     OpenPatternWellSorted l free Γ ty t := by
@@ -95,7 +95,7 @@ theorem fixed_reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : s
         (LanguageDef.CaptureScope.captureSitesOf_nil_alike r.left)]
       exact instantiate_typed sorted typing.right typing.canonical (splices state splice)
 
-theorem fixed_path_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+theorem fixed_path_preserves {l : LanguageDef.Source} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (start : OpenPatternWellSorted l free Γ ty s)
     (path : Relation.ReflTransGen (ReferenceStep.Fixed.Step env l) s t) : OpenPatternWellSorted l free Γ ty t := by
@@ -103,7 +103,7 @@ theorem fixed_path_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjec
   | refl => exact start
   | tail _ step ih => exact fixed_reference_preserves checked env ih step
 
-theorem step_reading {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+theorem step_reading {l : LanguageDef.Source} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (start : OpenPatternWellSorted l free Γ ty s) :
     ReferenceStep.Fixed.Step env l s t ↔ ReferenceStep.Step env l s t := by
@@ -113,13 +113,13 @@ theorem step_reading {l : LanguageDef} {ty : TypeExpr} (checked : subjectReducti
   have row := List.all_eq_true.mp (Bool.and_eq_true_iff.mp checks).2 r here
   simpa only [Bool.and_eq_true,List.isEmpty_iff] using (Bool.and_eq_true_iff.mp row).1
 
-theorem reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+theorem reference_preserves {l : LanguageDef.Source} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (start : OpenPatternWellSorted l free Γ ty s) (step : ReferenceStep.Step env l s t) :
     OpenPatternWellSorted l free Γ ty t :=
   fixed_reference_preserves checked env start ((step_reading checked env start).mpr step)
 
-theorem path_reading {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+theorem path_reading {l : LanguageDef.Source} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (start : OpenPatternWellSorted l free Γ ty s) :
     Relation.ReflTransGen (ReferenceStep.Fixed.Step env l) s t ↔
@@ -134,7 +134,7 @@ theorem path_reading {l : LanguageDef} {ty : TypeExpr} (checked : subjectReducti
     | refl => exact .refl
     | tail pre step ih => exact ih.tail ((step_reading checked env (fixed_path_preserves checked env start ih)).mpr step)
 
-theorem path_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+theorem path_preserves {l : LanguageDef.Source} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (start : OpenPatternWellSorted l free Γ ty s)
     (path : Relation.ReflTransGen (ReferenceStep.Step env l) s t) : OpenPatternWellSorted l free Γ ty t := by

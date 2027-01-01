@@ -23,7 +23,7 @@ import all Init.Data.ByteArray.Basic
 
 This module connects the independent, total projection of the official
 ParserPack include AST to contextual execution of the declared include
-LanguageDef.  Successful projections produce an exact stable singleton; the
+LanguageDef.Source.  Successful projections produce an exact stable singleton; the
 list encoding preserves source order and multiplicity.
 -/
 
@@ -627,7 +627,7 @@ theorem directive_space_eventuallyExact
         sourceSpace file selection space fileStep selectionStep spaceStep)
 
 /-- The independent official include projection and contextual execution of
-the declared LanguageDef agree for every accepted directive.  The result is
+the declared LanguageDef.Source agree for every accepted directive.  The result is
 encoded without dropping the raw ParserPack node. -/
 theorem decodeIncludeDirective_eventuallyExact (source : Pattern)
     (view : IncludeDirectiveView)

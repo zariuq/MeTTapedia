@@ -9,7 +9,7 @@ public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 /-!
 # Canonical codec for the PeTTa call-guard compiler language
 
-The cold compiler `LanguageDef` operates on symbolic `Pattern`s, while its
+The cold compiler `LanguageDef.Source` operates on symbolic `Pattern`s, while its
 independent reference machine operates on `CompileLanguageControl`.  This
 module gives that representation boundary a complete structural decoder.
 
@@ -1986,7 +1986,7 @@ theorem halted_has_no_language_step
   · simp [openResultTransition, compileResult, compileHalted,
       encodeCompileLanguageControl, a, matchPattern] at matched
 
-/-- Canonical source-state reflection: the authored `LanguageDef` cannot take
+/-- Canonical source-state reflection: the authored `LanguageDef.Source` cannot take
 any step other than the independent cold compiler's unique next step. -/
 theorem language_step_reflects
     (source : CompileLanguageControl) {wire : Pattern}
@@ -2033,7 +2033,7 @@ theorem languageReductionLaws :
     relationEnv (by rfl)
 
 /-- The ordinary authored compiler presentation regarded through the shared
-`LanguageDef`-to-`GSLT` construction. -/
+`LanguageDef.Source`-to-`GSLT` construction. -/
 def compileLanguagePresentationGSLT : Mettapedia.GSLT.GSLT :=
   Mettapedia.GSLT.LanguageDef.TotalGSLT.languageGSLTUsing
     relationEnv language languageReductionLaws

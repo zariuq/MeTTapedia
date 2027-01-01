@@ -311,7 +311,7 @@ def proposal : MixedFamily.Input M source current request where
     exact unused _ (names ▸ List.mem_map_of_mem (f := ConstInfo.name) mem)
   distinct := distinct
   reserved := reserved
-  layout := .ordinary (by decide +kernel) (by decide +kernel)
+  layout := .ordinary (by decide +kernel) (by decide +kernel) (by decide +kernel)
   questions := formation
   external := external
   levels := rfl

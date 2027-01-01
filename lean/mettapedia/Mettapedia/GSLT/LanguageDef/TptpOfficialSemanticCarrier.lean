@@ -136,7 +136,7 @@ def extension : CalculusLanguageExtension :=
 
 def calculusLanguage : CalculusLanguageDef := extension.apply officialBase
 
-def language : LanguageDef := calculusLanguage.toLanguageDef
+def language : LanguageDef.Source := calculusLanguage.toSource
 
 theorem appendOnly :
     AppendOnlyCalculusRefinement officialBase calculusLanguage :=
@@ -165,7 +165,7 @@ private theorem added_type_names_absent :
   decide +kernel
 
 private theorem added_type_names_disjoint :
-    List.Disjoint officialBase.toLanguageDef.typeNames (addedTypes.map (·.name)) := by
+    List.Disjoint officialBase.toSource.typeNames (addedTypes.map (·.name)) := by
   have absent := added_type_names_absent
   simp only [List.all_eq_true, Bool.not_eq_true', List.any_eq_false] at absent
   rw [List.disjoint_left]

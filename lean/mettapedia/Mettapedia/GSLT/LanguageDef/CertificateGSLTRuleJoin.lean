@@ -31,12 +31,12 @@ open Mettapedia.GSLT.LanguageDef.InferenceExtension
 open CategoryTheory Limits
 
 /-- One rule table over a fixed syntax-and-judgment core. -/
-def rulesDefinition (core : LanguageDef) (calculus : ProofCalculus)
+def rulesDefinition (core : LanguageDef.Source) (calculus : ProofCalculus)
     (rules : List RuleSchema) :
     CalculusLanguageDef :=
   CalculusLanguageDef.extend core { calculus with rules }
 
-@[simp] theorem rulesDefinition_rules (core : LanguageDef)
+@[simp] theorem rulesDefinition_rules (core : LanguageDef.Source)
     (calculus : ProofCalculus) (rules : List RuleSchema) :
     (rulesDefinition core calculus rules).rules = rules := rfl
 
@@ -47,7 +47,7 @@ def RulesDisjoint (leftRules rightRules : List RuleSchema) : Prop :=
 
 section Join
 
-variable {core : LanguageDef} {calculus : ProofCalculus}
+variable {core : LanguageDef.Source} {calculus : ProofCalculus}
 variable {leftRules rightRules : List RuleSchema}
 variable {leftValid : (rulesDefinition core calculus leftRules).isValid = true}
 variable {rightValid : (rulesDefinition core calculus rightRules).isValid = true}

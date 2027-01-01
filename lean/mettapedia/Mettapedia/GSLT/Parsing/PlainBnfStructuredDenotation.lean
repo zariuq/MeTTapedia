@@ -13,7 +13,7 @@ constructors below are the direct semantic counterparts of the structured
 values produced by the plain-BNF CST projection.
 
 Denotation is a total structural fold from an admitted grammar document and
-its explicit lexical authority to the project's ordinary `LanguageDef` and
+its explicit lexical authority to the project's ordinary `LanguageDef.Source` and
 `ParserProfileLayer`.  Rule order, alternative occurrences, literal order,
 reference order, source spans, duplicate alternatives, and lexical declaration
 order remain observable.  Validation and parsing are separate constructions;
@@ -158,7 +158,7 @@ structure DenotationOrigins where
 
 /-- The semantic result produced by the plain-BNF denotation GSLT. -/
 structure Candidate where
-  language : LanguageDef
+  language : LanguageDef.Source
   profile : ParserProfileLayer
   origins : DenotationOrigins
   deriving Repr
@@ -368,16 +368,16 @@ def denoteSyntax : List Element -> Nat -> List SyntaxItem
 syntax items emitted by this fold. -/
 theorem concreteSyntaxItemAllowed_cons_of_true
     (head : String) (names : List String) (item : SyntaxItem)
-    (allowed : LanguageDef.concreteSyntaxItemAllowed names item = true) :
-    LanguageDef.concreteSyntaxItemAllowed (head :: names) item = true := by
-  cases item <;> simp_all [LanguageDef.concreteSyntaxItemAllowed]
+    (allowed : LanguageDef.Source.concreteSyntaxItemAllowed names item = true) :
+    LanguageDef.Source.concreteSyntaxItemAllowed (head :: names) item = true := by
+  cases item <;> simp_all [LanguageDef.Source.concreteSyntaxItemAllowed]
 
 /-- Every generated nonterminal names the parameter emitted for that exact
 reference occurrence; generated terminals require no parameter. -/
 theorem denoteSyntax_allowed_by_bindings
     (elements : List Element) (index : Nat) (item : SyntaxItem)
     (member : item ∈ denoteSyntax elements index) :
-    LanguageDef.concreteSyntaxItemAllowed
+    LanguageDef.Source.concreteSyntaxItemAllowed
       ((denoteReferenceBindings elements index).map Prod.fst) item = true := by
   induction elements generalizing index item with
   | nil => simp [denoteSyntax] at member
@@ -388,7 +388,7 @@ theorem denoteSyntax_allowed_by_bindings
           rcases member with equal | inRest
           · subst item
             simp [denoteReferenceBindings,
-              LanguageDef.concreteSyntaxItemAllowed]
+              LanguageDef.Source.concreteSyntaxItemAllowed]
           · exact concreteSyntaxItemAllowed_cons_of_true
               (generatedParameterName index)
               ((denoteReferenceBindings rest (index + 1)).map Prod.fst)
@@ -406,7 +406,7 @@ theorem denoteSyntax_allowed_by_bindings
             rw [if_neg empty] at member
             rcases List.mem_cons.mp member with equal | inRest
             · subst item
-              simp [LanguageDef.concreteSyntaxItemAllowed]
+              simp [LanguageDef.Source.concreteSyntaxItemAllowed]
             · simpa [denoteReferenceBindings] using ih index item inRest
 
 /-- References contribute one typed parameter and one nonterminal use.
@@ -478,13 +478,13 @@ theorem denoteAlternative_concreteSyntax_valid
     (item : SyntaxItem)
     (member : item ∈
       (denoteAlternative category index alternative).syntaxPattern) :
-    LanguageDef.concreteSyntaxItemAllowed
+    LanguageDef.Source.concreteSyntaxItemAllowed
       ((denoteAlternative category index alternative).params.flatMap
         fun parameter =>
           TermParam.bodyName parameter :: TermParam.binderNames parameter)
       item = true := by
   change item ∈ denoteSyntax alternative.elements 0 at member
-  change LanguageDef.concreteSyntaxItemAllowed
+  change LanguageDef.Source.concreteSyntaxItemAllowed
     ((denoteParameters alternative.elements 0).flatMap fun parameter =>
       TermParam.bodyName parameter :: TermParam.binderNames parameter)
     item = true
@@ -496,7 +496,7 @@ theorem denoteAlternatives_concreteSyntax_valid
     (rule : GrammarRule)
     (ruleMember : rule ∈ denoteAlternatives category alternatives index)
     (item : SyntaxItem) (itemMember : item ∈ rule.syntaxPattern) :
-    LanguageDef.concreteSyntaxItemAllowed
+    LanguageDef.Source.concreteSyntaxItemAllowed
       (rule.params.flatMap fun parameter =>
         TermParam.bodyName parameter :: TermParam.binderNames parameter)
       item = true := by
@@ -599,7 +599,7 @@ theorem denoteRules_concreteSyntax_valid
     (entries : List Entry) (rule : GrammarRule)
     (ruleMember : rule ∈ denoteRules entries)
     (item : SyntaxItem) (itemMember : item ∈ rule.syntaxPattern) :
-    LanguageDef.concreteSyntaxItemAllowed
+    LanguageDef.Source.concreteSyntaxItemAllowed
       (rule.params.flatMap fun parameter =>
         TermParam.bodyName parameter :: TermParam.binderNames parameter)
       item = true := by
@@ -692,9 +692,9 @@ nonterminals: every such item names a parameter generated for the same source
 reference occurrence. -/
 theorem denote_concreteSyntaxRowsValid
     (document : Document) (authority : GrammarAuthority) :
-    LanguageDef.concreteSyntaxRowsValid
+    LanguageDef.Source.concreteSyntaxRowsValid
       (denote document authority).language = true := by
-  unfold LanguageDef.concreteSyntaxRowsValid
+  unfold LanguageDef.Source.concreteSyntaxRowsValid
   simp only [List.all_eq_true]
   intro rule ruleMember item itemMember
   exact denoteRules_concreteSyntax_valid document.entries rule ruleMember item

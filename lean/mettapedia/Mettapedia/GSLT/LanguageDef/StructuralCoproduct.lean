@@ -41,7 +41,7 @@ component of a disjoint operational sum. -/
 def ConstructorRooted (rewrite : RewriteRule) : Prop :=
   ∃ constructor arguments, rewrite.left = .apply constructor arguments
 
-/-- Every namespace map of a tagged `LanguageDef` embedding is injective. -/
+/-- Every namespace map of a tagged `LanguageDef.Source` embedding is injective. -/
 structure InjectiveSymbolMap (symbols : LanguageDefSymbolMap) : Prop where
   sort : Function.Injective symbols.sort
   constructor : Function.Injective symbols.constructor
@@ -63,10 +63,10 @@ structure DisjointSymbolImages
   rewrite : ∀ left right,
     leftSymbols.rewrite left ≠ rightSymbols.rewrite right
 
-/-- Rename every declared symbol of a `LanguageDef` while preserving
+/-- Rename every declared symbol of a `LanguageDef.Source` while preserving
 declaration order, concrete syntax, binding shape, and evaluation policy. -/
 def renameLanguage (name : String) (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) : LanguageDef := {
+    (language : LanguageDef.Source) : LanguageDef.Source := {
   name := name
   types := language.types.map (mapTypeDecl symbols)
   terms := language.terms.map (mapGrammarRule symbols)
@@ -78,7 +78,7 @@ def renameLanguage (name : String) (symbols : LanguageDefSymbolMap)
 part of this constructor; it is supplied only by `Compatibility.valid`. -/
 def rawCoproduct (name : String)
     (leftSymbols rightSymbols : LanguageDefSymbolMap)
-    (left right : LanguageDef) : LanguageDef :=
+    (left right : LanguageDef.Source) : LanguageDef.Source :=
   let left' := renameLanguage (name ++ ".left") leftSymbols left
   let right' := renameLanguage (name ++ ".right") rightSymbols right
   { name := name
@@ -93,18 +93,18 @@ def rawCoproduct (name : String)
 lists, in component order. -/
 theorem rawCoproduct_typeNames
     (name : String) (leftSymbols rightSymbols : LanguageDefSymbolMap)
-    (left right : LanguageDef) :
+    (left right : LanguageDef.Source) :
     (rawCoproduct name leftSymbols rightSymbols left right).typeNames =
       left.typeNames.map leftSymbols.sort ++
         right.typeNames.map rightSymbols.sort := by
-  simp [rawCoproduct, renameLanguage, LanguageDef.typeNames,
+  simp [rawCoproduct, renameLanguage, LanguageDef.Source.typeNames,
     mapTypeDecl, List.map_map, Function.comp_def]
 
 /-- The constructor labels of a raw coproduct are exactly the two renamed
 constructor-label lists, in component order. -/
 theorem rawCoproduct_constructorLabels
     (name : String) (leftSymbols rightSymbols : LanguageDefSymbolMap)
-    (left right : LanguageDef) :
+    (left right : LanguageDef.Source) :
     ((rawCoproduct name leftSymbols rightSymbols left right).terms.map
       (·.label)) =
       (left.terms.map (·.label)).map leftSymbols.constructor ++
@@ -180,7 +180,7 @@ theorem rawCoproduct_filter_leftConstructor
     (leftConstructorInjective : Function.Injective leftSymbols.constructor)
     (constructorImagesDisjoint : ∀ left right,
       leftSymbols.constructor left ≠ rightSymbols.constructor right)
-    (left right : LanguageDef) (label : String) :
+    (left right : LanguageDef.Source) (label : String) :
     (rawCoproduct name leftSymbols rightSymbols left right).terms.filter
         (fun declaration =>
           declaration.label == leftSymbols.constructor label) =
@@ -198,7 +198,7 @@ theorem rawCoproduct_filter_rightConstructor
     (rightConstructorInjective : Function.Injective rightSymbols.constructor)
     (constructorImagesDisjoint : ∀ left right,
       leftSymbols.constructor left ≠ rightSymbols.constructor right)
-    (left right : LanguageDef) (label : String) :
+    (left right : LanguageDef.Source) (label : String) :
     (rawCoproduct name leftSymbols rightSymbols left right).terms.filter
         (fun declaration =>
           declaration.label == rightSymbols.constructor label) =
@@ -233,19 +233,19 @@ theorem mapTypeExpr_baseNames (symbols : LanguageDefSymbolMap)
 @[simp]
 theorem premisePatterns_mapPremise (symbols : LanguageDefSymbolMap)
     (premise : Premise) :
-    LanguageDef.premisePatterns (mapPremise symbols premise) =
-      (LanguageDef.premisePatterns premise).map (mapPattern symbols) := by
+    LanguageDef.Source.premisePatterns (mapPremise symbols premise) =
+      (LanguageDef.Source.premisePatterns premise).map (mapPattern symbols) := by
   induction premise with
-  | freshness condition => simp [mapPremise, LanguageDef.premisePatterns]
+  | freshness condition => simp [mapPremise, LanguageDef.Source.premisePatterns]
   | congruence left right =>
-      simp [mapPremise, LanguageDef.premisePatterns]
+      simp [mapPremise, LanguageDef.Source.premisePatterns]
   | scopedStep step =>
       cases step
-      simp [mapPremise, LanguageDef.premisePatterns]
+      simp [mapPremise, LanguageDef.Source.premisePatterns]
   | relationQuery relation arguments =>
-      simp [mapPremise, LanguageDef.premisePatterns]
+      simp [mapPremise, LanguageDef.Source.premisePatterns]
   | forAll collection parameter body inductionHypothesis =>
-      simpa [mapPremise, LanguageDef.premisePatterns] using inductionHypothesis
+      simpa [mapPremise, LanguageDef.Source.premisePatterns] using inductionHypothesis
 
 /-- The flattened pattern inventory of a premise list commutes with the same
 structural action, preserving order and multiplicity. -/
@@ -253,8 +253,8 @@ structural action, preserving order and multiplicity. -/
 theorem premisePatterns_mapPremises (symbols : LanguageDefSymbolMap)
     (premises : List Premise) :
     ((premises.map (mapPremise symbols)).flatMap
-      LanguageDef.premisePatterns) =
-      (premises.flatMap LanguageDef.premisePatterns).map
+      LanguageDef.Source.premisePatterns) =
+      (premises.flatMap LanguageDef.Source.premisePatterns).map
         (mapPattern symbols) := by
   induction premises with
   | nil => rfl
@@ -265,8 +265,8 @@ theorem premisePatterns_mapPremises (symbols : LanguageDefSymbolMap)
 @[simp]
 theorem premiseStepTypeExprs_mapPremise (symbols : LanguageDefSymbolMap)
     (premise : Premise) :
-    LanguageDef.premiseStepTypeExprs (mapPremise symbols premise) =
-      (LanguageDef.premiseStepTypeExprs premise).map (mapTypeExpr symbols) := by
+    LanguageDef.Source.premiseStepTypeExprs (mapPremise symbols premise) =
+      (LanguageDef.Source.premiseStepTypeExprs premise).map (mapTypeExpr symbols) := by
   induction premise with
   | freshness condition => rfl
   | congruence left right => rfl
@@ -279,8 +279,8 @@ theorem premiseStepTypeExprs_mapPremise (symbols : LanguageDefSymbolMap)
 theorem premiseStepTypeExprs_mapPremises (symbols : LanguageDefSymbolMap)
     (premises : List Premise) :
     ((premises.map (mapPremise symbols)).flatMap
-      LanguageDef.premiseStepTypeExprs) =
-      (premises.flatMap LanguageDef.premiseStepTypeExprs).map
+      LanguageDef.Source.premiseStepTypeExprs) =
+      (premises.flatMap LanguageDef.Source.premiseStepTypeExprs).map
         (mapTypeExpr symbols) := by
   induction premises with
   | nil => rfl
@@ -297,17 +297,17 @@ theorem validatePatternConstructors_left_eq_nil
     (leftConstructorInjective : Function.Injective leftSymbols.constructor)
     (constructorImagesDisjoint : ∀ left right,
       leftSymbols.constructor left ≠ rightSymbols.constructor right)
-    (left right : LanguageDef) (pattern : Pattern)
+    (left right : LanguageDef.Source) (pattern : Pattern)
     (references :
       (mapPattern leftSymbols pattern).constructorRefs =
         pattern.constructorRefs.map fun reference =>
           (leftSymbols.constructor reference.1, reference.2))
     (sourceClean :
-      LanguageDef.validatePatternConstructors sourceContext left.terms pattern = []) :
-    LanguageDef.validatePatternConstructors targetContext
+      LanguageDef.Source.validatePatternConstructors sourceContext left.terms pattern = []) :
+    LanguageDef.Source.validatePatternConstructors targetContext
         (rawCoproduct name leftSymbols rightSymbols left right).terms
         (mapPattern leftSymbols pattern) = [] := by
-  unfold LanguageDef.validatePatternConstructors
+  unfold LanguageDef.Source.validatePatternConstructors
   rw [references, List.flatMap_map]
   rw [List.flatMap_eq_nil_iff]
   intro reference membership
@@ -336,17 +336,17 @@ theorem validatePatternConstructors_right_eq_nil
     (rightConstructorInjective : Function.Injective rightSymbols.constructor)
     (constructorImagesDisjoint : ∀ left right,
       leftSymbols.constructor left ≠ rightSymbols.constructor right)
-    (left right : LanguageDef) (pattern : Pattern)
+    (left right : LanguageDef.Source) (pattern : Pattern)
     (references :
       (mapPattern rightSymbols pattern).constructorRefs =
         pattern.constructorRefs.map fun reference =>
           (rightSymbols.constructor reference.1, reference.2))
     (sourceClean :
-      LanguageDef.validatePatternConstructors sourceContext right.terms pattern = []) :
-    LanguageDef.validatePatternConstructors targetContext
+      LanguageDef.Source.validatePatternConstructors sourceContext right.terms pattern = []) :
+    LanguageDef.Source.validatePatternConstructors targetContext
         (rawCoproduct name leftSymbols rightSymbols left right).terms
         (mapPattern rightSymbols pattern) = [] := by
-  unfold LanguageDef.validatePatternConstructors
+  unfold LanguageDef.Source.validatePatternConstructors
   rw [references, List.flatMap_map]
   rw [List.flatMap_eq_nil_iff]
   intro reference membership
@@ -395,27 +395,27 @@ structure Compatibility
     ((rawCoproduct name leftSymbols rightSymbols left.language right.language).rewrites.map
       (·.name)).Nodup
   leftTermsStable : ∀ term ∈ left.language.terms,
-    LanguageDef.validateTerm
+    LanguageDef.Source.validateTerm
       (rawCoproduct name leftSymbols rightSymbols left.language right.language)
       (mapGrammarRule leftSymbols term) = []
   rightTermsStable : ∀ term ∈ right.language.terms,
-    LanguageDef.validateTerm
+    LanguageDef.Source.validateTerm
       (rawCoproduct name leftSymbols rightSymbols left.language right.language)
       (mapGrammarRule rightSymbols term) = []
   leftEquationsStable : ∀ equation ∈ left.language.equations,
-    LanguageDef.validateEquation
+    LanguageDef.Source.validateEquation
       (rawCoproduct name leftSymbols rightSymbols left.language right.language)
       (mapEquation leftSymbols equation) = []
   rightEquationsStable : ∀ equation ∈ right.language.equations,
-    LanguageDef.validateEquation
+    LanguageDef.Source.validateEquation
       (rawCoproduct name leftSymbols rightSymbols left.language right.language)
       (mapEquation rightSymbols equation) = []
   leftRewritesStable : ∀ rewrite ∈ left.language.rewrites,
-    LanguageDef.validateRewrite
+    LanguageDef.Source.validateRewrite
       (rawCoproduct name leftSymbols rightSymbols left.language right.language)
       (mapRewriteRule leftSymbols rewrite) = []
   rightRewritesStable : ∀ rewrite ∈ right.language.rewrites,
-    LanguageDef.validateRewrite
+    LanguageDef.Source.validateRewrite
       (rawCoproduct name leftSymbols rightSymbols left.language right.language)
       (mapRewriteRule rightSymbols rewrite) = []
 
@@ -424,14 +424,14 @@ namespace Compatibility
 variable {name : String} {leftSymbols rightSymbols : LanguageDefSymbolMap}
   {left right : ValidatedLanguageDef}
 
-/-- A compatible raw coproduct passes the ordinary `LanguageDef` validation
+/-- A compatible raw coproduct passes the ordinary `LanguageDef.Source` validation
 gate.  No component theorem is replaced: compatibility only proves that every
 mapped row survives the larger signature unchanged. -/
 theorem valid
     (compatible : Compatibility name leftSymbols rightSymbols left right) :
     (rawCoproduct name leftSymbols rightSymbols
       left.language right.language).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · exact compatible.typeNamesNodup
   · exact compatible.constructorNamesNodup
   · exact compatible.equationNamesNodup
@@ -517,7 +517,7 @@ private theorem renamedRules_rewriteStep
 /-- Renaming an operational language definition by an injective constructor map
 commutes exactly with its executable one-step relation. -/
 theorem renameLanguage_rewriteStep
-    (language : LanguageDef) (renamedName : String)
+    (language : LanguageDef.Source) (renamedName : String)
     (symbols : LanguageDefSymbolMap)
     (constructorInjective : Function.Injective symbols.constructor)
     (term : Pattern) :

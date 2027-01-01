@@ -44,7 +44,7 @@ theorem values_encode (pools : Join.Pools) (distinct : pools.literals.Nodup) (co
     rw [encoded]
     rfl
 
-theorem fact_encodes (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem fact_encodes (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (distinct : pools.literals.Nodup) (relation : QualifiedName) (index : Nat)
     (atRelation : pools.relations.idxOf? relation = some index) (codes : List Pattern)
     (typed : OpenPatternWellSorted language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlStatement")
@@ -59,7 +59,7 @@ theorem fact_encodes (language : LanguageDef) (terms : language.terms = Query.ba
       some (Pattern.apply "GroundFact" [Executable.relationRef selected,.apply "GroundTuple" [Join.vector outputs]])) = _
   rw [atRelation,Option.bind_some,encoded,Option.bind_some]
 
-theorem atom_instance_encodes (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem atom_instance_encodes (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (distinct : pools.literals.Nodup) (bindings : Bindings)
     (poolRead : PhysicalInstances.PoolBindings pools bindings) (position : Nat)
     (source : Mettapedia.Languages.Datalog.Atom) (code : Pattern)

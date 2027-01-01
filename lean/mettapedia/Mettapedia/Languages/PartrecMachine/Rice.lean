@@ -8,7 +8,7 @@ public import Mettapedia.Computability.HaltingGate
 # Rice's theorem for the authored machine
 
 Programs are codes of the authored partial-recursive machine, and what a program
-computes is read off reduction in that `LanguageDef` (`HaltsWith`), not off a Lean
+computes is read off reduction in that `LanguageDef.Source` (`HaltsWith`), not off a Lean
 evaluator.  No computable procedure decides a nontrivial set of programs that is
 invariant under what they compute (`rice`).
 

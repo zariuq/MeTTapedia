@@ -45,7 +45,7 @@ universe u v
 
 /-- Compact reusable context for formula-level canonical closure endpoints. -/
 structure CanonicalClosureContext where
-  lang : LanguageDef
+  lang : LanguageDef.Source
   s : LangSort lang
   seed : Pattern
   qComm : Pattern
@@ -148,7 +148,7 @@ structure CanonicalTransportGoalArgs
 set_option backward.isDefEq.respectTransparency false in
 /-- Full composed star endpoint over canonical modal-subobject semantics. -/
 theorem oslf_ntt_wm_star_sound
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -209,7 +209,7 @@ theorem oslf_ntt_wm_star_sound
 set_option backward.isDefEq.respectTransparency false in
 /-- Step endpoint specialization of `oslf_ntt_wm_star_sound`. -/
 theorem oslf_ntt_wm_step_sound
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -271,7 +271,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Star endpoint wrapper with policy synthesized from path-order and controlled
 step-policy assumptions. -/
 theorem oslf_ntt_wm_star_sound_of_pathOrder
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -343,7 +343,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Step endpoint wrapper with policy synthesized from path-order and controlled
 step-policy assumptions. -/
 theorem oslf_ntt_wm_step_sound_of_pathOrder
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -415,7 +415,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level star endpoint:
 OSLF->NTT formula triangle plus canonical modal-subobject + WM star closure. -/
 theorem oslf_formula_ntt_wm_star_sound
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -498,7 +498,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level step endpoint:
 OSLF->NTT formula triangle plus canonical modal-subobject + WM step closure. -/
 theorem oslf_formula_ntt_wm_step_sound
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -581,7 +581,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level star endpoint wrapper with policy synthesized from path-order
 and controlled-step-policy assumptions. -/
 theorem oslf_formula_ntt_wm_star_sound_of_pathOrder
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -1200,7 +1200,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Formula-level step endpoint wrapper with policy synthesized from path-order
 and controlled-step-policy assumptions. -/
 theorem oslf_formula_ntt_wm_step_sound_of_pathOrder
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : EvidenceAtomSem)
@@ -1280,7 +1280,7 @@ set_option backward.isDefEq.respectTransparency false in
 package (routed through Prop-12) together with the formula-level path-order
 star closure endpoint. -/
 theorem oslf_formula_ntt_wm_star_internalLogic_endpoint_of_pathOrder
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)
@@ -1380,7 +1380,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Canary: composed star closure still discharges WM evidence obligations when
 the Topos-facing Π/Σ transport endpoint is the logic entry point. -/
 theorem oslf_formula_ntt_wm_star_wmObligation_via_topos_transport_canary_of_pathOrder
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (s : LangSort lang)
     (seed : Pattern) (φpred : Pattern → Prop)
     (relEnv : RelationEnv)

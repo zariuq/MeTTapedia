@@ -35,7 +35,7 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 def signature : List (String × Nat) := [("Thm", 0), ("Pub", 0), ("A", 0), ("B", 0), ("At", 2)]
 
 /-- The language of the signature's equality and disequality. -/
-def language : LanguageDef := ⟨"Equality", [], [], [], disequalityRules signature⟩
+def language : LanguageDef.Source := ⟨"Equality", [], [], [], disequalityRules signature⟩
 
 theorem rules : ∀ rule ∈ disequalityRules signature, rule ∈ language.rewrites := fun _ member => member
 
@@ -94,7 +94,7 @@ def leak : RewriteRule := ⟨"Leak", [], [], .apply unequalJudgment [.fvar "x", 
 theorem leak_leftByCapture : leftByCapture leak = true := leftByCapture_of_binderFree rfl rfl
 
 /-- The language with the extra rule. -/
-def leaky : LanguageDef := ⟨"Leaky", [], [], [], disequalityRules signature ++ [leak]⟩
+def leaky : LanguageDef.Source := ⟨"Leaky", [], [], [], disequalityRules signature ++ [leak]⟩
 
 /-- **With the extra rule a claim is both equal and unequal to itself.** -/
 theorem leaky_both :
@@ -141,7 +141,7 @@ theorem stored_not_complement : ¬ Answers edges language "NoEdge" [claimA, clai
 /-! ## Non-membership in a closed bag -/
 
 /-- The language of membership and non-membership over bags of placements. -/
-def placements : LanguageDef := ⟨"Placements", [], [], [], membershipRules signature .hashBag⟩
+def placements : LanguageDef.Source := ⟨"Placements", [], [], [], membershipRules signature .hashBag⟩
 
 theorem placements_rules : ∀ rule ∈ membershipRules signature .hashBag, rule ∈ placements.rewrites :=
   fun _ member => member

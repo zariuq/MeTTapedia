@@ -32,11 +32,11 @@ open TypedSourceContexts (ruleBody equationBody)
 open TypedOccurrenceReader (Reading Annotations)
 open ScopedEquationExecution (orientedRule)
 
-variable {l : LanguageDef} (e : Entry) (R : Reading l)
+variable {l : LanguageDef.Source} (e : Entry) (R : Reading l)
 
 /-- Both the original and the annotated presentation are admissible
 inputs. The annotation is checked against the selected application. -/
-inductive Input (e : Entry) : LanguageDef → Prop where
+inductive Input (e : Entry) : LanguageDef.Source → Prop where
   | source : Input e e.language
   | annotation (choice : Entry.Choice) (a : Entry.Annotated)
       (seen : e.annotate choice = some a) : Input e a.language
@@ -92,7 +92,7 @@ theorem contexts_iff (original supplied : TypedSourceContexts.Context) :
 
 /-- The presented syntax with all its written collection heads. Use
 one checked presentation for the whole family of declarations. -/
-abbrev Spelling (e : Entry) := {l : LanguageDef // l = e.labelled}
+abbrev Spelling (e : Entry) := {l : LanguageDef.Source // l = e.labelled}
 
 def spelling : Spelling e := ⟨e.labelled,rfl⟩
 
@@ -169,7 +169,7 @@ def plan (rules : List (RuleSite e R)) (laws : List (LawSite e R)) : Decode (Pla
 
 variable {e R}
 
-def Plan.presentation (p : Plan e R) : LanguageDef :=
+def Plan.presentation (p : Plan e R) : LanguageDef.Source :=
   {e.language with
     «rewrites» := p.rules.map (RuleSite.output e R)
     equations := p.laws.map (LawSite.output e R)}
@@ -186,7 +186,7 @@ def LawSite.emitted (p : LawSite e R) : Equation :=
   let body := LocalFreshness.attachEquation p.original written.bindings
   {body with typeContext := written.typeContext}
 
-def Plan.language (p : Plan e R) : LanguageDef :=
+def Plan.language (p : Plan e R) : LanguageDef.Source :=
   {e.language with
     «rewrites» := p.rules.map RuleSite.emitted
     equations := p.laws.map LawSite.emitted}
@@ -242,12 +242,12 @@ def Plan.read (p : Plan e R) : Decode (Reading p.language) :=
 
 /-- The declarations before recognition contain choices only. The
 source and all inferred occurrence terms are recovered by the reader. -/
-structure LawOffer {l : LanguageDef} (R : Reading l) where
+structure LawOffer {l : LanguageDef.Source} (R : Reading l) where
   position : Nat
   annotations : Annotations l
   arguments : EquationFormation.Types R
 
-structure Offers {l : LanguageDef} (R : Reading l) where
+structure Offers {l : LanguageDef.Source} (R : Reading l) where
   rules : List (ModuleReplay.Offer R)
   laws : List (LawOffer R)
 
@@ -277,7 +277,7 @@ def assemble (e : Entry) (R : Reading l) (data : Offers R) : Decode (Plan e R) :
 /-- An installation carries a checked declaration for every position.
 The receiver uses the signature of these emitted declarations. -/
 structure Installation (e : Entry) where
-  input : LanguageDef
+  input : LanguageDef.Source
   origin : Input e input
   proposals : Reading input
   chosen : Plan e proposals

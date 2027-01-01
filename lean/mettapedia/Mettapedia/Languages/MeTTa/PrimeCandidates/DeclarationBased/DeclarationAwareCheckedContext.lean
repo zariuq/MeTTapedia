@@ -291,9 +291,9 @@ theorem contextFormationDelta_policy :
 theorem contextFormationTarget_valid :
     (contextFormationDelta.apply Structural.checked.1).isValid = true := by
   have validatedLanguage :
-      (contextFormationDelta.apply Structural.checked.1).toLanguageDef.validate =
+      (contextFormationDelta.apply Structural.checked.1).toSource.validate =
         [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [contextFormationDelta, CalculusLanguageExtension.apply,
         Structural.checked, DeclarationAwareStructuralTyping.checked,
         DeclarationAwareStructuralTyping.definition,
@@ -303,7 +303,7 @@ theorem contextFormationTarget_valid :
         levelSpineNilConstructor, levelSpineSnocConstructor,
         DeclarationAwareDataLanguage.dataConstructor,
         DeclarationAwareDataLanguage.kernelDataType,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validatedLanguage]

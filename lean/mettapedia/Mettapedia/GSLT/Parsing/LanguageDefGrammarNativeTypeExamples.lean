@@ -29,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 open Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySortedEvaluation
 open Mettapedia.OSLF.Framework.PathTypeSynthesis
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "BinaryFormulaExample"
   types := [.plain "Formula"]
   terms := [

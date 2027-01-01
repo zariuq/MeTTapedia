@@ -31,7 +31,7 @@ open Mettapedia.OSLF.Binding.ScopedOperationalCertification
 
 /-- An all-context elaboration of one authored rule list. This is a real
 admission condition: no failed declaration is interpreted as zero firings. -/
-structure AllContextRuleElaboration (language : LanguageDef) where
+structure AllContextRuleElaboration (language : LanguageDef.Source) where
   rules : List TypeExpr → List (RewriteRule × Nat × List CanonicalPremise)
   checked : ∀ ambient,
     compileRuleListAt? language ambient language.rewrites.zipIdx =
@@ -39,7 +39,7 @@ structure AllContextRuleElaboration (language : LanguageDef) where
 
 /-- The bounded free firing tree queries recursive premises in their full
 sorted binder context and retains every rule and oracle-result ordinal. -/
-def rewriteWithContexts (language : LanguageDef)
+def rewriteWithContexts (language : LanguageDef.Source)
     (plan : AllContextRuleElaboration language) (relEnv : RelationEnv) :
     Nat → ContextOracle RuleHistory
   | 0, _, _ => []
@@ -52,7 +52,7 @@ def rewriteWithContexts (language : LanguageDef)
 /-- The new recursion agrees with the old depth-indexed free firing tree
 when the authored language elaborates at every context. This equality is of
 ordered lists of full histories, not merely of endpoint reachability. -/
-theorem rewriteWithContexts_eq_depth (language : LanguageDef)
+theorem rewriteWithContexts_eq_depth (language : LanguageDef.Source)
     (plan : AllContextRuleElaboration language) (relEnv : RelationEnv) :
     ∀ fuel ambient source,
       rewriteWithContexts language plan relEnv fuel ambient source =
@@ -109,7 +109,7 @@ theorem rewriteWithContexts_eq_depth (language : LanguageDef)
 /-- Every context-indexed bounded firing is exactly a certified derivation
 tree of the authored operational presentation, and conversely. Individual
 firing witnesses and their selected positions remain in the decoded history. -/
-theorem contextual_firing_iff_certified (language : LanguageDef)
+theorem contextual_firing_iff_certified (language : LanguageDef.Source)
     (plan : AllContextRuleElaboration language) (relEnv : RelationEnv)
     (fuel : Nat) (ambient : List TypeExpr)
     (source target : Pattern) (history : RuleHistory) :

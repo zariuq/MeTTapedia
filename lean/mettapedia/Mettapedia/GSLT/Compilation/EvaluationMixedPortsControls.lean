@@ -59,7 +59,7 @@ private def checks : Option (List Bool) := do
   let final := value n "Proc" payload
   let escape : RewriteRule := ⟨"ResumeDone",[],[],value n "Proc" (.fvar "x"),load n "Proc" (.fvar "x"),none⟩
   let mutated := {l with «rewrites» := escape :: l.rewrites}
-  let successors := fun (lang : LanguageDef) t => (ReferenceStep.stepsAt Engine.RelationEnv.empty lang 1 t).map Prod.snd
+  let successors := fun (lang : LanguageDef.Source) t => (ReferenceStep.stepsAt Engine.RelationEnv.empty lang 1 t).map Prod.snd
   return [mixedSourceCheck m.language m.spec,source payload,target free γ start,target free γ final,
     !(target free [] start),!(target FreeTypeContext.empty γ final),!(target free γ (value n "Name" payload)),
     RootExecution.finishedChecked n l "Proc",(successors l final).isEmpty,!(successors l start).isEmpty,

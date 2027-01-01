@@ -19,7 +19,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem primitive_returned_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem primitive_returned_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (result : OCaml.Result) (pool : List OCaml.MatchPattern)
     (rest : OCaml.Continuation) (encodedRest : Pattern) (resolved : continuation? pool rest = some encodedRest) :
     OpenPatternWellSorted language free [] (.base "MlConfig")

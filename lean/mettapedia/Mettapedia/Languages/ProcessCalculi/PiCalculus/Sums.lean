@@ -113,7 +113,7 @@ inputs, outputs followed by a process and silent prefixes as guards.
   inaction, idempotence, distribution and duplication of replication; besides the laws of the parallel bag and of the
   multiset of summands
 - **Reductions**: Comm, Tau, ParCong and ResCong -/
-def piSumCalc : LanguageDef :=
+def piSumCalc : LanguageDef.Source :=
   { name := "PiSumCalc"
     types := ["Proc", "Name", "Guard"]
     terms := [piCalc.terms[0], piCalc.terms[1], piSumRule, piCalc.terms[4], piCalc.terms[5], piRecvRule, piSendRule,
@@ -128,29 +128,29 @@ theorem piSumCalc_rewrites :
 
 /-! ## Admission -/
 
-theorem piSumCommRewrite_validates : LanguageDef.validateRewrite piSumCalc piSumCommRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem piSumCommRewrite_validates : LanguageDef.Source.validateRewrite piSumCalc piSumCommRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [piSumCommRewrite, piSumCalc, piSumRule, piRecvRule, piSendRule, piTauRule, piCalc]
 
-theorem piSumTauRewrite_validates : LanguageDef.validateRewrite piSumCalc piSumTauRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem piSumTauRewrite_validates : LanguageDef.Source.validateRewrite piSumCalc piSumTauRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [piSumTauRewrite, piSumCalc, piSumRule, piRecvRule, piSendRule, piTauRule, piCalc]
 
-theorem piSum_parCong_validates : LanguageDef.validateRewrite piSumCalc piParCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem piSum_parCong_validates : LanguageDef.Source.validateRewrite piSumCalc piParCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
       | rule_patterns [piParCongRewrite, piSumCalc, piSumRule, piRecvRule, piSendRule, piTauRule, piCalc]
 
-theorem piSum_resCong_validates : LanguageDef.validateRewrite piSumCalc piResCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem piSum_resCong_validates : LanguageDef.Source.validateRewrite piSumCalc piResCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
@@ -158,7 +158,7 @@ theorem piSum_resCong_validates : LanguageDef.validateRewrite piSumCalc piResCon
 
 /-- The π-calculus with sums passes the declaration gate. -/
 theorem piSumCalc_validate_eq_nil : piSumCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -169,7 +169,7 @@ theorem piSumCalc_validate_eq_nil : piSumCalc.validate = [] := by
   · intro equation membership
     simp only [piSumCalc, List.mem_cons, List.not_mem_nil, or_false] at membership
     rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+      apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
         first
           | rfl
           | decide
@@ -189,7 +189,7 @@ theorem piSumCalc_validate_eq_nil : piSumCalc.validate = [] := by
 reduction hypotheses, and each law has the same variables on both sides. -/
 theorem piSumCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     piSumCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     rw [piSumCalc_rewrites] at membership
     simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
@@ -221,7 +221,7 @@ theorem piSumCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 
 /-- The calculus passes the ordered binding-flow gate with no relation mode. -/
 theorem piSumCalc_executionAdmissionErrors_eq_nil : piSumCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes piSumCalc piSumCalc_validate_eq_nil
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes piSumCalc piSumCalc_validate_eq_nil
     (piSumCalc_executionFlowErrors_eq_nil [])
 
 end Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums

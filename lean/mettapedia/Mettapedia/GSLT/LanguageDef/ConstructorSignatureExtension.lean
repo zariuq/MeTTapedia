@@ -31,11 +31,11 @@ def ofLists (types : List TypeDecl) (terms : List GrammarRule)
 /-- A valid constructor stays valid when all its available type names are retained.
 The category and parameter types are the only checks that read the signature. -/
 theorem validateTerm_mono
-    (source target : LanguageDef) (term : GrammarRule)
+    (source target : LanguageDef.Source) (term : GrammarRule)
     (clean : source.validateTerm term = [])
     (typesMonotone : ∀ name ∈ source.typeNames, name ∈ target.typeNames) :
     target.validateTerm term = [] := by
-  simp only [LanguageDef.validateTerm, List.append_eq_nil_iff] at clean ⊢
+  simp only [LanguageDef.Source.validateTerm, List.append_eq_nil_iff] at clean ⊢
   refine ⟨⟨?_, ?_⟩, clean.2⟩
   · have sourceCategory : term.category ∈ source.typeNames := by
       by_contra missing
@@ -43,12 +43,12 @@ theorem validateTerm_mono
     simp [typesMonotone term.category sourceCategory]
   · rw [List.flatMap_eq_nil_iff]
     intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name nameMembership
     apply typesMonotone name
     have sourceParameterClean :=
       (List.flatMap_eq_nil_iff.mp clean.1.2) parameter parameterMembership
-    exact LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+    exact LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
       source.typeNames s!"term {term.label}"
       (TermParam.typeExpr parameter) sourceParameterClean nameMembership
 
@@ -59,34 +59,34 @@ theorem apply_language_validate
     (base : CalculusLanguageDef)
     (types : List TypeDecl) (terms : List GrammarRule)
     (rename : Option String)
-    (baseValid : base.toLanguageDef.validate = [])
+    (baseValid : base.toSource.validate = [])
     (baseEquations : base.equations = [])
     (baseRewrites : base.rewrites = [])
     (typeNamesNodup : (types.map (·.name)).Nodup)
     (typeNamesDisjoint :
-      List.Disjoint base.toLanguageDef.typeNames (types.map (·.name)))
+      List.Disjoint base.toSource.typeNames (types.map (·.name)))
     (termLabelsNodup : (terms.map (·.label)).Nodup)
     (termLabelsDisjoint :
       List.Disjoint (base.terms.map (·.label)) (terms.map (·.label)))
     (termsValid : ∀ term ∈ terms,
-      ((ofLists types terms rename).apply base).toLanguageDef.validateTerm term = []) :
-    ((ofLists types terms rename).apply base).toLanguageDef.validate = [] := by
+      ((ofLists types terms rename).apply base).toSource.validateTerm term = []) :
+    ((ofLists types terms rename).apply base).toSource.validate = [] := by
   let target := (ofLists types terms rename).apply base
   have targetTypeNames :
-      target.toLanguageDef.typeNames =
-        base.toLanguageDef.typeNames ++ types.map (·.name) := by
-    simp [target, ofLists, LanguageDef.typeNames]
-  apply LanguageDef.validate_eq_nil_of_rows
+      target.toSource.typeNames =
+        base.toSource.typeNames ++ types.map (·.name) := by
+    simp [target, ofLists, LanguageDef.Source.typeNames]
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · rw [targetTypeNames]
     exact List.Nodup.append
-      (LanguageDef.typeNames_nodup_of_validate_eq_nil
-        base.toLanguageDef baseValid)
+      (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
+        base.toSource baseValid)
       typeNamesNodup typeNamesDisjoint
   · change ((base.terms ++ terms).map (·.label)).Nodup
     rw [List.map_append]
     exact List.Nodup.append
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        base.toLanguageDef baseValid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
+        base.toSource baseValid)
       termLabelsNodup termLabelsDisjoint
   · simp [ofLists, baseEquations]
   · simp [ofLists, baseRewrites]
@@ -94,9 +94,9 @@ theorem apply_language_validate
     change term ∈ base.terms ++ terms at membership
     rcases List.mem_append.mp membership with
         baseMembership | addedMembership
-    · apply validateTerm_mono base.toLanguageDef target.toLanguageDef term
-      · exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
-          base.toLanguageDef baseValid term baseMembership
+    · apply validateTerm_mono base.toSource target.toSource term
+      · exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
+          base.toSource baseValid term baseMembership
       · intro name nameMembership
         rw [targetTypeNames]
         exact List.mem_append_left _ nameMembership
@@ -132,26 +132,26 @@ def base : CalculusLanguageDef where
   equations := []
   rewrites := []
 
-private theorem base_valid : base.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [base, oldType, oldTerm, TypeDecl.plain, LanguageDef.typeNames]
+private theorem base_valid : base.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [base, oldType, oldTerm, TypeDecl.plain, LanguageDef.Source.typeNames]
 
 theorem fresh_signature_valid :
-    ((ofLists [newType] [newTerm] none).apply base).toLanguageDef.validate = [] := by
+    ((ofLists [newType] [newTerm] none).apply base).toSource.validate = [] := by
   apply apply_language_validate base [newType] [newTerm] none base_valid <;>
     simp [base, oldType, newType, oldTerm, newTerm, ofLists,
-      LanguageDef.validateTerm, LanguageDef.typeNames, TypeDecl.plain]
+      LanguageDef.Source.validateTerm, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 def duplicateType : TypeDecl :=
   TypeDecl.plain "signature-extension:old"
 
 theorem duplicate_sort_invalid :
-    ((ofLists [duplicateType] [] none).apply base).toLanguageDef.validate ≠ [] := by
+    ((ofLists [duplicateType] [] none).apply base).toSource.validate ≠ [] := by
   intro valid
-  have nodup := LanguageDef.typeNames_nodup_of_validate_eq_nil
-    ((ofLists [duplicateType] [] none).apply base).toLanguageDef valid
+  have nodup := LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
+    ((ofLists [duplicateType] [] none).apply base).toSource valid
   simp [ofLists, base, oldType, duplicateType, TypeDecl.plain,
-    LanguageDef.typeNames] at nodup
+    LanguageDef.Source.typeNames] at nodup
 
 end Canary
 

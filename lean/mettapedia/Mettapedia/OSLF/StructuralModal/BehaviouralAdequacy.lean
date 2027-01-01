@@ -37,7 +37,7 @@ open Mettapedia.OSLF.StructuralModal.EquationInvariance
 
 /-! ## The language span in relational form -/
 
-theorem derivedDiamond_langSpanUsing_iff (relEnv : RelationEnv) (lang : LanguageDef)
+theorem derivedDiamond_langSpanUsing_iff (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (predicate : Pattern → Prop) (term : Pattern) :
     derivedDiamond (langSpanUsing relEnv lang) predicate term ↔
       ∃ target, langSemanticReducesUsing relEnv lang term target ∧ predicate target := by
@@ -50,7 +50,7 @@ theorem derivedDiamond_langSpanUsing_iff (relEnv : RelationEnv) (lang : Language
   · rintro ⟨target, step, holds⟩
     exact ⟨⟨(term, target), step⟩, rfl, holds⟩
 
-theorem derivedBox_langSpanUsing_iff (relEnv : RelationEnv) (lang : LanguageDef)
+theorem derivedBox_langSpanUsing_iff (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (predicate : Pattern → Prop) (term : Pattern) :
     derivedBox (langSpanUsing relEnv lang) predicate term ↔
       ∀ source, langSemanticReducesUsing relEnv lang source term → predicate source := by
@@ -66,12 +66,12 @@ theorem derivedBox_langSpanUsing_iff (relEnv : RelationEnv) (lang : LanguageDef)
 /-! ## Translation of the behavioural fragment -/
 
 /-- The empty observation set of a language. -/
-def noObservations (relEnv : RelationEnv) (lang : LanguageDef) :
+def noObservations (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ObservedGSLT.{0} (langGSLTUsing relEnv lang) :=
   ⟨PEmpty, fun atom _ => atom.elim⟩
 
 /-- The directional system of a language with no atoms. -/
-def languageDirectional (relEnv : RelationEnv) (lang : LanguageDef) :
+def languageDirectional (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     System.{0, 0} (langGSLTUsing relEnv lang) :=
   directional (noObservations relEnv lang) (fun atom => atom.elim)
 
@@ -90,7 +90,7 @@ def toDirectional : Formula → HennessyMilner.Formula PEmpty Direction
   | .emptyColl _ => .top
   | .cut _ _ _ => .top
 
-theorem sat_toDirectional (relEnv : RelationEnv) (lang : LanguageDef) {formula : Formula}
+theorem sat_toDirectional (relEnv : RelationEnv) (lang : LanguageDef.Source) {formula : Formula}
     (admissible : Admissible formula) (term : Pattern) :
     (languageDirectional relEnv lang).sat (toDirectional formula) term ↔
       satisfiesOver (langSpanUsing relEnv lang) formula term := by
@@ -118,7 +118,7 @@ theorem sat_toDirectional (relEnv : RelationEnv) (lang : LanguageDef) {formula :
         exact fails ((innerIH source).mpr (holds source step))
 
 /-- Behavioural equivalence: the same admissible formulas hold. -/
-def BehaviourallyEquivalent (relEnv : RelationEnv) (lang : LanguageDef) (left right : Pattern) :
+def BehaviourallyEquivalent (relEnv : RelationEnv) (lang : LanguageDef.Source) (left right : Pattern) :
     Prop :=
   ∀ formula : Formula, Admissible formula →
     (satisfiesOver (langSpanUsing relEnv lang) formula left ↔
@@ -126,7 +126,7 @@ def BehaviourallyEquivalent (relEnv : RelationEnv) (lang : LanguageDef) (left ri
 
 /-- Soundness: bidirectionally bisimilar terms satisfy the same behavioural
 formulas. -/
-theorem behaviourallyEquivalent_of_bisimilar (relEnv : RelationEnv) (lang : LanguageDef)
+theorem behaviourallyEquivalent_of_bisimilar (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {left right : Pattern} (bisimilar : (languageDirectional relEnv lang).Bisimilar left right) :
     BehaviourallyEquivalent relEnv lang left right := by
   intro formula admissible
@@ -154,7 +154,7 @@ theorem admissible_of_positive {formula : Formula} (positive : Positive formula)
   | diamond _ innerIH => exact .diamond innerIH
 
 /-- The forward system of a language with no atoms. -/
-def languageForward (relEnv : RelationEnv) (lang : LanguageDef) :
+def languageForward (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     System.{0, 0} (langGSLTUsing relEnv lang) :=
   System.ofObserved (noObservations relEnv lang) (fun atom => atom.elim)
 
@@ -170,7 +170,7 @@ def toPositive : Formula → PosFormula PEmpty Unit
   | .emptyColl _ => .top
   | .cut _ _ _ => .top
 
-theorem psat_toPositive (relEnv : RelationEnv) (lang : LanguageDef) {formula : Formula}
+theorem psat_toPositive (relEnv : RelationEnv) (lang : LanguageDef.Source) {formula : Formula}
     (positive : Positive formula) (term : Pattern) :
     (languageForward relEnv lang).psat (toPositive formula) term ↔
       satisfiesOver (langSpanUsing relEnv lang) formula term := by
@@ -201,7 +201,7 @@ theorem positive_ofPositive : ∀ formula : PosFormula PEmpty Unit, Positive (of
   | .disj left right => .or (positive_ofPositive left) (positive_ofPositive right)
   | .dia _ inner => .diamond (positive_ofPositive inner)
 
-theorem satisfiesOver_ofPositive (relEnv : RelationEnv) (lang : LanguageDef) :
+theorem satisfiesOver_ofPositive (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ∀ (formula : PosFormula PEmpty Unit) (term : Pattern),
       satisfiesOver (langSpanUsing relEnv lang) (ofPositive formula) term ↔
         (languageForward relEnv lang).psat formula term
@@ -222,12 +222,12 @@ theorem satisfiesOver_ofPositive (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- The positive logical preorder: every positive formula true on the left
 is true on the right. -/
-def PositivePreorder (relEnv : RelationEnv) (lang : LanguageDef) (left right : Pattern) : Prop :=
+def PositivePreorder (relEnv : RelationEnv) (lang : LanguageDef.Source) (left right : Pattern) : Prop :=
   ∀ formula : Formula, Positive formula →
     satisfiesOver (langSpanUsing relEnv lang) formula left →
       satisfiesOver (langSpanUsing relEnv lang) formula right
 
-theorem positivePreorder_iff_logicalPreorder (relEnv : RelationEnv) (lang : LanguageDef)
+theorem positivePreorder_iff_logicalPreorder (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (left right : Pattern) :
     PositivePreorder relEnv lang left right ↔
       (languageForward relEnv lang).LogicalPreorder left right := by
@@ -242,7 +242,7 @@ theorem positivePreorder_iff_logicalPreorder (relEnv : RelationEnv) (lang : Lang
 
 /-- The diamond-only fragment characterizes the simulation preorder under
 forward image-finiteness modulo the equations. -/
-theorem positivePreorder_iff_similar (relEnv : RelationEnv) (lang : LanguageDef)
+theorem positivePreorder_iff_similar (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (finite : (languageForward relEnv lang).ImageFiniteModulo) (left right : Pattern) :
     PositivePreorder relEnv lang left right ↔ (languageForward relEnv lang).Similar left right :=
   (positivePreorder_iff_logicalPreorder relEnv lang left right).trans

@@ -186,7 +186,7 @@ theorem atomResults_equation {left right : Pattern} (subject : Pattern)
 /-- **The matching evaluator respects the static equivalence**, in every
 language whose static equivalence is that of quotation and dropping and whose
 premises are those of the probe with the run constructor or congruences. -/
-theorem matchingEvaluator_respectsStatics_of_premises {lang : LanguageDef}
+theorem matchingEvaluator_respectsStatics_of_premises {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang)
     (premises : ∀ premise ∈ presentedPremises lang,
       premise ∈ presentedPremises probeWithRun ∨
@@ -218,7 +218,7 @@ theorem matchingEvaluator_respectsStatics_of_premises {lang : LanguageDef}
 
 /-- In particular in every language with the rewrites and the equation of the
 probe with the run constructor. -/
-theorem matchingEvaluator_respectsStatics {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem matchingEvaluator_respectsStatics {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) : RespectsStatics matchingEvaluator lang :=
   matchingEvaluator_respectsStatics_of_premises only fun _ member =>
     .inl (presentedPremises_of_rules only rules ▸ member)

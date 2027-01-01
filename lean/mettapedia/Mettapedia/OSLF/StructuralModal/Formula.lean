@@ -16,7 +16,7 @@ This module takes the first step of OSLF → structural-modal formula theory by 
 combined type language and giving it a semantics, and then answering the
 question the language-purity work needs:
 
-> Which typing judgments are *derived* from a `LanguageDef`, and which are
+> Which typing judgments are *derived* from a `LanguageDef.Source`, and which are
 > genuinely authored information?
 
 The answer is a construction rather than a judgement call.
@@ -28,7 +28,7 @@ The answer is a construction rather than a judgement call.
 
 * **Authored typing is not.**  `authored_typing_not_determined_by_language`
   exhibits two different typing relations over one and the same language.
-  Typing therefore does not factor through the `LanguageDef`, which is
+  Typing therefore does not factor through the `LanguageDef.Source`, which is
   exactly what makes an authored type system genuine new information rather
   than a redundant restatement.
 
@@ -132,21 +132,21 @@ end
 environment.  The environment is part of the interpreted reduction span; it
 is not stored as a second native-type authority. -/
 def satisfiesUsing (relEnv : MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef) : Formula → Pattern → Prop :=
+    (lang : LanguageDef.Source) : Formula → Pattern → Prop :=
   satisfiesOver (langSpanUsing relEnv lang)
 
 /-- Pointwise structural-modal satisfaction under an explicit relation environment. -/
 def satisfiesAllUsing (relEnv : MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef) : List Formula → List Pattern → Prop :=
+    (lang : LanguageDef.Source) : List Formula → List Pattern → Prop :=
   satisfiesAllOver (langSpanUsing relEnv lang)
 
 /-- What it means for a pattern to inhabit a structural-modal formula under the default
 empty relation environment. -/
-def satisfies (lang : LanguageDef) : Formula → Pattern → Prop :=
+def satisfies (lang : LanguageDef.Source) : Formula → Pattern → Prop :=
   satisfiesUsing MeTTaIL.Engine.RelationEnv.empty lang
 
 /-- Pointwise default inhabitation of an argument vector. -/
-def satisfiesAll (lang : LanguageDef) : List Formula → List Pattern → Prop :=
+def satisfiesAll (lang : LanguageDef.Source) : List Formula → List Pattern → Prop :=
   satisfiesAllUsing MeTTaIL.Engine.RelationEnv.empty lang
 
 /-! ## Proof-relevant certificates for the finitary native fragment
@@ -416,20 +416,20 @@ theorem patternHeadSignature_of_satisfiesOver_headed
 /-- Every declared constructor yields a structural-modal formula: the terms headed by it,
 with unconstrained arguments.  This is the sense in which the spatial half of
 the theory is *read off* the language rather than written. -/
-def constructorFormulas (lang : LanguageDef) : List Formula :=
+def constructorFormulas (lang : LanguageDef.Source) : List Formula :=
   lang.terms.map fun rule =>
     Formula.headed rule.label (rule.params.map fun _ => Formula.top)
 
 /-- **The spatial fragment factors through `terms`.**  Two languages with the
 same constructors generate the same spatial types, so nothing else about a
 language contributes to them. -/
-theorem constructorFormulas_factors_through_terms {first second : LanguageDef}
+theorem constructorFormulas_factors_through_terms {first second : LanguageDef.Source}
     (sameTerms : first.terms = second.terms) :
     constructorFormulas first = constructorFormulas second := by
   simp [constructorFormulas, sameTerms]
 
 /-- Stated as a factorization in the criterion's own vocabulary. -/
-theorem constructorFormulas_factors : Factors LanguageDef.terms constructorFormulas :=
+theorem constructorFormulas_factors : Factors LanguageDef.Source.terms constructorFormulas :=
   ⟨fun terms => terms.map fun rule =>
       Formula.headed rule.label (rule.params.map fun _ => Formula.top),
     fun _ => rfl⟩
@@ -445,7 +445,7 @@ carries. -/
 whose derived reductions agree assign every structural-modal formula the same meaning.
 Since `langDiamond` and `langBox` are themselves derived, this says the native
 theory adds no information to the language: it is a view. -/
-theorem satisfies_congr {first second : LanguageDef}
+theorem satisfies_congr {first second : LanguageDef.Source}
     (sameStep : langSpan first = langSpan second) :
     ∀ (formula : Formula) (pattern : Pattern),
       satisfies first formula pattern ↔ satisfies second formula pattern := by
@@ -454,7 +454,7 @@ theorem satisfies_congr {first second : LanguageDef}
     satisfiesOver (langSpan second) formula pattern
   rw [sameStep]
 
-theorem satisfiesAll_congr {first second : LanguageDef}
+theorem satisfiesAll_congr {first second : LanguageDef.Source}
     (sameStep : langSpan first = langSpan second) :
     ∀ (arguments : List Formula) (children : List Pattern),
       satisfiesAll first arguments children ↔ satisfiesAll second arguments children := by
@@ -483,10 +483,10 @@ theorem authored_typings_differ : permissiveTyping ≠ restrictiveTyping := by
   simp [permissiveTyping, restrictiveTyping] at applied
 
 /-- Pairing a typing with the language it is authored over. -/
-abbrev TypedLanguage := LanguageDef × AuthoredTyping
+abbrev TypedLanguage := LanguageDef.Source × AuthoredTyping
 
 /-- Two typed languages sharing one language and differing in their typing. -/
-def authoredFiber (lang : LanguageDef) :
+def authoredFiber (lang : LanguageDef.Source) :
     NonTrivialFiber (fun typed : TypedLanguage => typed.1) (fun typed => typed.2) where
   left := (lang, permissiveTyping)
   right := (lang, restrictiveTyping)
@@ -495,9 +495,9 @@ def authoredFiber (lang : LanguageDef) :
 
 /-- **Authored typing does not factor through the language.**  So a type
 system written by a user is genuine new information: no function of the
-`LanguageDef` recovers it, and it therefore belongs in a fibre over the core
+`LanguageDef.Source` recovers it, and it therefore belongs in a fibre over the core
 rather than inside it. -/
-theorem authored_typing_not_determined_by_language (lang : LanguageDef) :
+theorem authored_typing_not_determined_by_language (lang : LanguageDef.Source) :
     ¬ Factors (fun typed : TypedLanguage => typed.1) (fun typed => typed.2) :=
   (authoredFiber lang).not_factors
 
@@ -505,8 +505,8 @@ theorem authored_typing_not_determined_by_language (lang : LanguageDef) :
 determined by the constructors and the step relation.  What a user authors is
 not.  The first needs no storage; the second is exactly what an extension
 must carry. -/
-theorem derived_and_authored_boundary (lang : LanguageDef) :
-    Factors LanguageDef.terms constructorFormulas ∧
+theorem derived_and_authored_boundary (lang : LanguageDef.Source) :
+    Factors LanguageDef.Source.terms constructorFormulas ∧
       ¬ Factors (fun typed : TypedLanguage => typed.1) (fun typed => typed.2) :=
   ⟨constructorFormulas_factors, authored_typing_not_determined_by_language lang⟩
 

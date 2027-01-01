@@ -6,7 +6,7 @@ public import Mathlib.Combinatorics.Quiver.Path
 public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-!
-# Constructor Category from LanguageDef
+# Constructor Category from LanguageDef.Source
 
 LLM notes (hard-won):
 - Mathlib's `Paths V` is `def Paths V := V`, a type SYNONYM. This means defining
@@ -22,7 +22,7 @@ LLM notes (hard-won):
   With `def f : {s t} → P s t → Q | _, _, .nil => x` it does NOT reduce and `rfl`
   fails. This is critical for `map_id` proofs in functor definitions.
 
-Given a `LanguageDef`, this file constructs a category whose:
+Given a `LanguageDef.Source`, this file constructs a category whose:
 - **Objects** are the language's sorts (e.g., "Proc", "Name" for ρ-calculus)
 - **Morphisms** are freely generated from unary sort-crossing constructors
 
@@ -32,7 +32,7 @@ constructors like `NQuote : Proc → Name` and `PDrop : Name → Proc`.
 
 ## Construction
 
-1. Extract unary sort-crossing constructors from `LanguageDef.terms`
+1. Extract unary sort-crossing constructors from `LanguageDef.Source.terms`
 2. Define `LangSort lang` as the type of valid sort names
 3. Define `SortArrow` for sort-crossing constructor arrows
 4. Define `SortPath` (free category morphisms = paths of arrows)
@@ -56,19 +56,19 @@ open CategoryTheory
 /-- A sort of a language: a string that is a member of `lang.types`.
 
     For rhoCalc: `LangSort rhoCalc` has elements `⟨"Proc", _⟩` and `⟨"Name", _⟩`. -/
-def LangSort (lang : LanguageDef) := { s : String // s ∈ lang.types }
+def LangSort (lang : LanguageDef.Source) := { s : String // s ∈ lang.types }
 
-instance (lang : LanguageDef) : DecidableEq (LangSort lang) :=
+instance (lang : LanguageDef.Source) : DecidableEq (LangSort lang) :=
   fun ⟨a, _⟩ ⟨b, _⟩ => by
     cases decEq a b with
     | isTrue h => exact isTrue (Subtype.ext h)
     | isFalse h => exact isFalse (fun heq => h (Subtype.ext_iff.mp heq))
 
 /-- Smart constructor for LangSort -/
-def LangSort.mk' (lang : LanguageDef) (s : String) (h : s ∈ lang.types) :
+def LangSort.mk' (lang : LanguageDef.Source) (s : String) (h : s ∈ lang.types) :
     LangSort lang := ⟨s, h⟩
 
-instance (lang : LanguageDef) : Repr (LangSort lang) where
+instance (lang : LanguageDef.Source) : Repr (LangSort lang) where
   reprPrec s _ := repr s.val
 
 /-! ## Extracting Sort-Crossing Constructors -/
@@ -84,7 +84,7 @@ def baseSortOf : TypeExpr → Option String
     whose base sort differs from the constructor's category.
 
     Returns `(label, domainSort, codomainSort)` for qualifying constructors. -/
-def unaryCrossings (lang : LanguageDef) : List (String × String × String) :=
+def unaryCrossings (lang : LanguageDef.Source) : List (String × String × String) :=
   lang.terms.filterMap fun rule =>
     match rule.params with
     | [.simple _ typeExpr] =>
@@ -104,7 +104,7 @@ def unaryCrossings (lang : LanguageDef) : List (String × String × String) :=
     For rhoCalc:
     - `NQuote : Proc → Name`
     - `PDrop : Name → Proc` -/
-structure SortArrow (lang : LanguageDef) (dom cod : LangSort lang) where
+structure SortArrow (lang : LanguageDef.Source) (dom cod : LangSort lang) where
   /-- The constructor label (e.g., "NQuote", "PDrop") -/
   label : String
   /-- Witness that this is a valid unary crossing -/
@@ -118,7 +118,7 @@ structure SortArrow (lang : LanguageDef) (dom cod : LangSort lang) where
     `SortPath lang s t` is a composable sequence of `SortArrow`s from `s` to `t`.
     - `nil` is the identity path at any sort
     - `cons p f` extends path `p : s ~> t` with arrow `f : t ~> u` -/
-inductive SortPath (lang : LanguageDef) : LangSort lang → LangSort lang → Type where
+inductive SortPath (lang : LanguageDef.Source) : LangSort lang → LangSort lang → Type where
   | nil : SortPath lang s s
   | cons : SortPath lang s t → SortArrow lang t u → SortPath lang s u
 
@@ -128,18 +128,18 @@ def SortPath.comp : SortPath lang a b → SortPath lang b c → SortPath lang a 
   | p, .cons q f => .cons (p.comp q) f
 
 /-- Left identity: `nil.comp p = p`. -/
-@[simp] theorem SortPath.nil_comp {lang : LanguageDef} {a b : LangSort lang}
+@[simp] theorem SortPath.nil_comp {lang : LanguageDef.Source} {a b : LangSort lang}
     (p : SortPath lang a b) : SortPath.comp .nil p = p := by
   induction p with
   | nil => rfl
   | cons q f ih => simp [SortPath.comp, ih]
 
 /-- Right identity: `p.comp nil = p` (definitional). -/
-@[simp] theorem SortPath.comp_nil {lang : LanguageDef} {a b : LangSort lang}
+@[simp] theorem SortPath.comp_nil {lang : LanguageDef.Source} {a b : LangSort lang}
     (p : SortPath lang a b) : SortPath.comp p .nil = p := rfl
 
 /-- Associativity of path composition. -/
-theorem SortPath.comp_assoc {lang : LanguageDef} {a b c d : LangSort lang}
+theorem SortPath.comp_assoc {lang : LanguageDef.Source} {a b c d : LangSort lang}
     (p : SortPath lang a b) (q : SortPath lang b c) (r : SortPath lang c d) :
     SortPath.comp (SortPath.comp p q) r = SortPath.comp p (SortPath.comp q r) := by
   induction r with
@@ -147,7 +147,7 @@ theorem SortPath.comp_assoc {lang : LanguageDef} {a b c d : LangSort lang}
   | cons r' f ih => simp [SortPath.comp, ih]
 
 /-- Embed a single arrow as a one-step path. -/
-def SortArrow.toPath {lang : LanguageDef} {s t : LangSort lang}
+def SortArrow.toPath {lang : LanguageDef.Source} {s t : LangSort lang}
     (arr : SortArrow lang s t) : SortPath lang s t :=
   .cons .nil arr
 
@@ -158,11 +158,11 @@ def SortArrow.toPath {lang : LanguageDef} {s t : LangSort lang}
 
     Using a `structure` (genuine newtype) rather than `abbrev`/`def` avoids
     instance diamonds with any quiver instances on `LangSort`. -/
-structure ConstructorObj (lang : LanguageDef) where
+structure ConstructorObj (lang : LanguageDef.Source) where
   sort : LangSort lang
   deriving DecidableEq
 
-instance (lang : LanguageDef) : Repr (ConstructorObj lang) where
+instance (lang : LanguageDef.Source) : Repr (ConstructorObj lang) where
   reprPrec o _ := repr o.sort.val
 
 /-- The constructor category of a language: the free category on the sort quiver.
@@ -175,7 +175,7 @@ instance (lang : LanguageDef) : Repr (ConstructorObj lang) where
     - Generating morphisms: NQuote (Proc→Name), PDrop (Name→Proc)
     - Composite morphisms: PDrop∘NQuote (Proc→Proc), NQuote∘PDrop (Name→Name), etc.
     - Identity: id_Proc, id_Name -/
-instance constructorCategory (lang : LanguageDef) : Category (ConstructorObj lang) where
+instance constructorCategory (lang : LanguageDef.Source) : Category (ConstructorObj lang) where
   Hom a b := SortPath lang a.sort b.sort
   id _ := .nil
   comp := SortPath.comp
@@ -242,20 +242,20 @@ This extends to paths by composition. -/
 /-- The semantic function of a single sort-crossing arrow.
 
     Maps a Pattern to the Pattern obtained by applying the constructor. -/
-def arrowSem (_lang : LanguageDef) {dom cod : LangSort _lang}
+def arrowSem (_lang : LanguageDef.Source) {dom cod : LangSort _lang}
     (arr : SortArrow _lang dom cod) : Pattern → Pattern :=
   fun p => .apply arr.label [p]
 
 /-- The semantic function of a sort path (composite of arrows).
 
     Extends `arrowSem` by composition along the path. -/
-def pathSem (lang : LanguageDef) {s t : LangSort lang} :
+def pathSem (lang : LanguageDef.Source) {s t : LangSort lang} :
     SortPath lang s t → Pattern → Pattern
   | .nil => id
   | .cons path arr => arrowSem lang arr ∘ pathSem lang path
 
 /-- Path semantics respects composition. -/
-theorem pathSem_comp (lang : LanguageDef) {a b c : LangSort lang}
+theorem pathSem_comp (lang : LanguageDef.Source) {a b c : LangSort lang}
     (p : SortPath lang a b) (q : SortPath lang b c) :
     pathSem lang (p.comp q) = pathSem lang q ∘ pathSem lang p := by
   induction q with
@@ -266,7 +266,7 @@ theorem pathSem_comp (lang : LanguageDef) {a b c : LangSort lang}
     funext x; rfl
 
 /-- Path semantics of identity is identity. -/
-theorem pathSem_nil (lang : LanguageDef) (s : LangSort lang) :
+theorem pathSem_nil (lang : LanguageDef.Source) (s : LangSort lang) :
     pathSem lang (.nil : SortPath lang s s) = id := rfl
 
 /-! ## Verification -/
@@ -302,7 +302,7 @@ unique functor extending this assignment. -/
 
     Placing `{s t}` before the colon (not after as pattern-matching args)
     ensures Lean reduces `lift obj arr .nil` to `𝟙 _` definitionally. -/
-def SortPath.lift {lang : LanguageDef} {C : Type*} [Category C]
+def SortPath.lift {lang : LanguageDef.Source} {C : Type*} [Category C]
     (obj : LangSort lang → C)
     (arr : ∀ {s t : LangSort lang}, SortArrow lang s t → (obj s ⟶ obj t))
     {s t : LangSort lang} : SortPath lang s t → (obj s ⟶ obj t)
@@ -310,7 +310,7 @@ def SortPath.lift {lang : LanguageDef} {C : Type*} [Category C]
   | .cons p a => p.lift obj arr ≫ arr a
 
 /-- Lift sends generators to their images. -/
-@[simp] theorem SortPath.lift_toPath {lang : LanguageDef} {C : Type*} [Category C]
+@[simp] theorem SortPath.lift_toPath {lang : LanguageDef.Source} {C : Type*} [Category C]
     (obj : LangSort lang → C)
     (arr : ∀ {s t : LangSort lang}, SortArrow lang s t → (obj s ⟶ obj t))
     {s t : LangSort lang} (a : SortArrow lang s t) :
@@ -318,7 +318,7 @@ def SortPath.lift {lang : LanguageDef} {C : Type*} [Category C]
   simp [SortArrow.toPath, SortPath.lift, Category.id_comp]
 
 /-- Lift preserves composition. -/
-theorem SortPath.lift_comp {lang : LanguageDef} {C : Type*} [Category C]
+theorem SortPath.lift_comp {lang : LanguageDef.Source} {C : Type*} [Category C]
     (obj : LangSort lang → C)
     (arr : ∀ {s t : LangSort lang}, SortArrow lang s t → (obj s ⟶ obj t))
     {a b c : LangSort lang} (p : SortPath lang a b) (q : SortPath lang b c) :
@@ -333,7 +333,7 @@ theorem SortPath.lift_comp {lang : LanguageDef} {C : Type*} [Category C]
 
     Given `obj : LangSort → C` and `arr : SortArrow s t → (obj s ⟶ obj t)`,
     this is the unique functor extending the assignment on generators. -/
-def liftFunctor (lang : LanguageDef) {C : Type*} [Category C]
+def liftFunctor (lang : LanguageDef.Source) {C : Type*} [Category C]
     (obj : LangSort lang → C)
     (arr : ∀ {s t : LangSort lang}, SortArrow lang s t → (obj s ⟶ obj t)) :
     ConstructorObj lang ⥤ C where
@@ -345,7 +345,7 @@ def liftFunctor (lang : LanguageDef) {C : Type*} [Category C]
 /-- **Uniqueness**: a functor from the constructor category is determined by its
     action on generating arrows. For any functor F, its action on all paths
     equals the lift of its action on single arrows. -/
-theorem lift_map_unique (lang : LanguageDef) {C : Type*} [Category C]
+theorem lift_map_unique (lang : LanguageDef.Source) {C : Type*} [Category C]
     (F : ConstructorObj lang ⥤ C) {s t : LangSort lang}
     (f : SortPath lang s t) :
     F.map f = f.lift (fun s => F.obj ⟨s⟩) (fun a => F.map a.toPath) := by
@@ -365,12 +365,12 @@ wrapper), dodging the `Paths V := V` instance diamond. -/
 
 /-- Quiver node: carries the `Quiver` instance for Mathlib's `Paths` construction.
     This is a separate type from `ConstructorObj` to avoid instance diamonds. -/
-structure SortNode (lang : LanguageDef) where
+structure SortNode (lang : LanguageDef.Source) where
   val : LangSort lang
   deriving DecidableEq
 
 /-- The sort quiver on `SortNode`: arrows are `SortArrow`s between the sorts. -/
-instance sortNodeQuiver (lang : LanguageDef) : Quiver (SortNode lang) where
+instance sortNodeQuiver (lang : LanguageDef.Source) : Quiver (SortNode lang) where
   Hom a b := SortArrow lang a.val b.val
 
 -- Mathlib's Paths gives a Category instance on `Paths (SortNode lang)`.
@@ -379,14 +379,14 @@ instance sortNodeQuiver (lang : LanguageDef) : Quiver (SortNode lang) where
 #check (inferInstance : Category (Paths (SortNode rhoCalc)))
 
 /-- Convert `SortPath` to Mathlib's `Quiver.Path` on `SortNode`. -/
-def SortPath.toQPath {lang : LanguageDef} {s t : LangSort lang} :
+def SortPath.toQPath {lang : LanguageDef.Source} {s t : LangSort lang} :
     SortPath lang s t →
     @Quiver.Path (SortNode lang) (sortNodeQuiver lang) ⟨s⟩ ⟨t⟩
   | .nil => .nil
   | .cons p a => (SortPath.toQPath p).cons a
 
 /-- Convert Mathlib's `Quiver.Path` on `SortNode` to `SortPath`. -/
-def SortPath.ofQPath {lang : LanguageDef} :
+def SortPath.ofQPath {lang : LanguageDef.Source} :
     {a b : SortNode lang} →
     @Quiver.Path (SortNode lang) (sortNodeQuiver lang) a b →
     SortPath lang a.val b.val
@@ -394,14 +394,14 @@ def SortPath.ofQPath {lang : LanguageDef} :
   | _, _, .cons p a => .cons (SortPath.ofQPath p) a
 
 /-- Round-trip: `ofQPath ∘ toQPath = id`. -/
-@[simp] theorem SortPath.ofQPath_toQPath {lang : LanguageDef} {s t : LangSort lang}
+@[simp] theorem SortPath.ofQPath_toQPath {lang : LanguageDef.Source} {s t : LangSort lang}
     (p : SortPath lang s t) : SortPath.ofQPath (SortPath.toQPath p) = p := by
   induction p with
   | nil => simp [SortPath.toQPath, SortPath.ofQPath]
   | cons p a ih => simp [SortPath.toQPath, SortPath.ofQPath, ih]
 
 /-- Round-trip: `toQPath ∘ ofQPath = id`. -/
-@[simp] theorem SortPath.toQPath_ofQPath {lang : LanguageDef} {a b : SortNode lang}
+@[simp] theorem SortPath.toQPath_ofQPath {lang : LanguageDef.Source} {a b : SortNode lang}
     (p : @Quiver.Path (SortNode lang) (sortNodeQuiver lang) a b) :
     SortPath.toQPath (SortPath.ofQPath p) = p := by
   induction p with
@@ -409,7 +409,7 @@ def SortPath.ofQPath {lang : LanguageDef} :
   | cons p a ih => simp [SortPath.ofQPath, SortPath.toQPath, ih]
 
 /-- The conversion respects composition. -/
-theorem SortPath.toQPath_comp {lang : LanguageDef} {a b c : LangSort lang}
+theorem SortPath.toQPath_comp {lang : LanguageDef.Source} {a b c : LangSort lang}
     (p : SortPath lang a b) (q : SortPath lang b c) :
     SortPath.toQPath (p.comp q) =
     (SortPath.toQPath p).comp (SortPath.toQPath q) := by

@@ -58,7 +58,7 @@ theorem prepared_emission {lib src text sort supply policy}
   rw [code_provenance p.derived em p.emitted]
   exact em
 
-private theorem port_types {l : LanguageDef} {s : Spec} {sort : String} (decl : sort ∈ l.typeNames)
+private theorem port_types {l : LanguageDef.Source} {s : Spec} {sort : String} (decl : sort ∈ l.typeNames)
     {start goal : Pattern} (first : OpenPatternWellSorted l FreeTypeContext.empty [] (.base sort) start)
     (last : OpenPatternWellSorted l FreeTypeContext.empty [] (.base sort) goal) :
     let n := layout l

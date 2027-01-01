@@ -1867,7 +1867,7 @@ theorem apply_root_returns (state : State) (left right subject : PatternPlan) :
 /-- The root primitive realizes the existing whole-row plan when its authored
 premise list is empty. Conditional rows must execute their premises first. -/
 theorem apply_root_rule_returns (state : State) (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (plan : RulePlan) (subject : PatternPlan) (premiseFree : plan.premises = []) :
+    (language : LanguageDef.Source) (plan : RulePlan) (subject : PatternPlan) (premiseFree : plan.premises = []) :
     PureReturns program [] state
       (a "gslt:rule:apply-root" [patternValue plan.left.erase, patternValue plan.right.erase,
         patternValue subject.erase]) state (patternsValue (plan.run relations language subject.erase)) := by
@@ -1877,7 +1877,7 @@ theorem apply_root_rule_returns (state : State) (relations : Mettapedia.OSLF.MeT
 /-- A compiled premise-free source row keeps its full canonical interpreted
 rule meaning in the actual target program. -/
 theorem apply_root_compiled_returns (state : State)
-    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef)
+    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (source : RewriteRule) (plan : RulePlan)
     (subject : PatternPlan) (accepted : compileRule? source = some plan)
     (premiseFree : source.premises = []) :
@@ -7336,7 +7336,7 @@ open Mettapedia.OSLF.Binding
 /-- The compiled occurrence earns both attachment and its actual local
 binder depth from the authored rule. Numeric ambient length remains a
 projection of the independently fixed typed ambient context. -/
-theorem compiled_capture_returns {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem compiled_capture_returns {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {locals ambient : List TypeExpr} {site : RulePatternSite} {path : List Nat} {name : String} {sort : TypeExpr}
     (input : CompiledInputOccurrence language rule spec locals site path name sort)
     (state : State) (initial : ScopedRuleMatching.Assignment)
@@ -7350,7 +7350,7 @@ theorem compiled_capture_returns {language : LanguageDef} {rule : RewriteRule} {
 /-- Acceptance at this compiled occurrence is exactly the original typed
 contextual action and assignment update. The canonical target restriction is
 provided by the existing typed boundary, not inferred from the raw wire. -/
-theorem compiled_capture_canonical_iff {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem compiled_capture_canonical_iff {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {locals ambient : List TypeExpr} {site : RulePatternSite} {path : List Nat} {name : String} {sort : TypeExpr}
     (input : CompiledInputOccurrence language rule spec locals site path name sort)
     (state : State) (initial final : ScopedRuleMatching.Assignment)
@@ -9172,7 +9172,7 @@ open ScopedElaboration SchemaElaboration
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 
-theorem authored_left_returns (state : State) (language : LanguageDef)
+theorem authored_left_returns (state : State) (language : LanguageDef.Source)
     {ruleIndex : Fin language.rewrites.length} {sort : TypeExpr}
     (left : AuthoredSchema language ruleIndex .left sort)
     (found : elaborateAuthoredSchema? language ruleIndex .left sort = some left)
@@ -9184,7 +9184,7 @@ theorem authored_left_returns (state : State) (language : LanguageDef)
     elaborateAuthoredSchema?_site_ordered language left found rfl
   simpa only [ruleResults, left.attached] using rule_returns state _ ambient target supported
 
-theorem authored_left_completed_iff (state after : State) (language : LanguageDef)
+theorem authored_left_completed_iff (state after : State) (language : LanguageDef.Source)
     {ruleIndex : Fin language.rewrites.length} {sort : TypeExpr}
     (left : AuthoredSchema language ruleIndex .left sort)
     (found : elaborateAuthoredSchema? language ruleIndex .left sort = some left)
@@ -9200,7 +9200,7 @@ open AmbientCorrespondence TargetReification
 /-- Actual native completion reflects to the already proved canonical typed
 instance theorem. The same physical rule and original contextual captures are
 retained; matching does not establish context permission or premise discharge. -/
-theorem authored_left_canonical_iff (state : State) (language : LanguageDef)
+theorem authored_left_canonical_iff (state : State) (language : LanguageDef.Source)
     {ruleIndex : Fin language.rewrites.length} {sort : TypeExpr} {ambient : List TypeExpr}
     (left : AuthoredSchema language ruleIndex .left sort)
     (found : elaborateAuthoredSchema? language ruleIndex .left sort = some left)
@@ -9359,7 +9359,7 @@ def openFixture : Fixture := ⟨"typed-authored-open-ambient-capture", outputRul
 def malformedSpec : RuleBindingSpec := { outputSpec with
   dependencies := outputSpec.dependencies ++ [("unused", []), ("unused", [])] }
 def malformedRule : RewriteRule := { outputRule with bindings := some malformedSpec }
-def malformedLanguage : LanguageDef := { outputLanguage with rewrites := [malformedRule] }
+def malformedLanguage : LanguageDef.Source := { outputLanguage with rewrites := [malformedRule] }
 
 theorem unused_malformed_metadata_refused : RuleBinding.admittedFor malformedRule malformedSpec = false := by decide +kernel
 

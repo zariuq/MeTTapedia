@@ -73,7 +73,7 @@ equation, orientation, bindings, and fuel produced it. This `Type`-valued
 witness retains exactly those authored choices and has a forgetful map back to
 the ordinary semantics. -/
 inductive DeclaredEquationInstanceWitness
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Pattern → Pattern → Type where
   | forward {sourcePattern targetPattern : Pattern}
       (fuel : Nat)
@@ -100,7 +100,7 @@ namespace DeclaredEquationInstanceWitness
 
 /-- Forget occurrence identity and recover the ordinary proposition-valued
 equation instance. -/
-theorem erase {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem erase {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern} :
     DeclaredEquationInstanceWitness base language sourcePattern targetPattern →
       EquationInstance base language sourcePattern targetPattern
@@ -115,7 +115,7 @@ theorem erase {base : BasePremiseEvaluator} {language : LanguageDef}
 proof-relevant authored occurrence, when plain substitution reads every
 authored equation. The result proves support completeness without choosing
 an occurrence from an erased proof. -/
-theorem exists_erasing_to {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem exists_erasing_to {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern}
     (plain : ∀ equation ∈ language.equations, keepsPlace equation = true)
     (instanceWitness : EquationInstance base language
@@ -144,7 +144,7 @@ theorem exists_erasing_to {base : BasePremiseEvaluator} {language : LanguageDef}
 
 /-- Selected orientation, retained independently of proposition-valued
 equation semantics. -/
-def orientation {base : BasePremiseEvaluator} {language : LanguageDef}
+def orientation {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern} :
     DeclaredEquationInstanceWitness base language sourcePattern targetPattern →
       EquationOrientation
@@ -152,7 +152,7 @@ def orientation {base : BasePremiseEvaluator} {language : LanguageDef}
   | .reverse .. => .reverse
 
 /-- Final bindings used to instantiate the selected target schema. -/
-def finalBindings {base : BasePremiseEvaluator} {language : LanguageDef}
+def finalBindings {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern} :
     DeclaredEquationInstanceWitness base language sourcePattern targetPattern →
       Bindings
@@ -160,7 +160,7 @@ def finalBindings {base : BasePremiseEvaluator} {language : LanguageDef}
   | .reverse _ _ _ _ finalBindings _ _ _ => finalBindings
 
 /-- The authored schema instantiated to produce the target endpoint. -/
-def targetSchema {base : BasePremiseEvaluator} {language : LanguageDef}
+def targetSchema {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern} :
     DeclaredEquationInstanceWitness base language sourcePattern targetPattern →
       Pattern
@@ -170,7 +170,7 @@ def targetSchema {base : BasePremiseEvaluator} {language : LanguageDef}
 /-- The retained target schema and final bindings reconstruct the exact target
 endpoint. -/
 theorem applyBindings_targetSchema {base : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern}
     (witness : DeclaredEquationInstanceWitness base language sourcePattern
       targetPattern) :
@@ -181,7 +181,7 @@ theorem applyBindings_targetSchema {base : BasePremiseEvaluator}
 node in the selected equation orientation. An application inside a
 metavariable binding is not a template occurrence. -/
 def TargetApplicationTemplate {base : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern}
     (witness : DeclaredEquationInstanceWitness base language sourcePattern
       targetPattern)
@@ -196,7 +196,7 @@ def TargetApplicationTemplate {base : BasePremiseEvaluator}
 
 /-- A template application selects the exact instantiated target node. -/
 theorem TargetApplicationTemplate.selects {base : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourcePattern targetPattern : Pattern}
     {witness : DeclaredEquationInstanceWitness base language sourcePattern
       targetPattern}
@@ -278,7 +278,7 @@ theorem collectionTypeAt?_complete {kind : CollType} {type elementType : TypeExp
 /-- Executable evidence for a source kind law retains the exact declaring
 parameter, its type route, the bound context and checked raw data typing.
 Alternative typing receipts are validation data, not derivation identities. -/
-structure CollectionTypedReceipt (language : LanguageDef) (rule : GrammarRule)
+structure CollectionTypedReceipt (language : LanguageDef.Source) (rule : GrammarRule)
     (kind : CollType) (elements : List Pattern) where
   parameterIndex : Fin rule.params.length
   path : List CollectionTypeEdge
@@ -291,7 +291,7 @@ structure CollectionTypedReceipt (language : LanguageDef) (rule : GrammarRule)
 namespace CollectionTypedReceipt
 
 /-- Checked data reconstructs the existing independent source judgment. -/
-theorem erase {language : LanguageDef} {rule : GrammarRule} {kind : CollType} {elements : List Pattern}
+theorem erase {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType} {elements : List Pattern}
     (receipt : CollectionTypedReceipt language rule kind elements) :
     WellSorted.CollectionTypedAt language rule kind elements :=
   ⟨rule.params.get receipt.parameterIndex,List.get_mem _ _,receipt.elementType,
@@ -301,7 +301,7 @@ theorem erase {language : LanguageDef} {rule : GrammarRule} {kind : CollType} {e
 
 /-- Every original source typing witness has honest finite receipt data.
 This is an existence theorem, not a computational encoder from a Prop proof. -/
-theorem exists_of_typed {language : LanguageDef} {rule : GrammarRule} {kind : CollType} {elements : List Pattern}
+theorem exists_of_typed {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType} {elements : List Pattern}
     (typed : WellSorted.CollectionTypedAt language rule kind elements) :
     ∃ receipt : CollectionTypedReceipt language rule kind elements,receipt.erase = typed := by
   obtain ⟨parameter,member,elementType,occurs,free,bound,sourceTyped⟩ := typed
@@ -327,7 +327,7 @@ and checked collection-typing receipt. These typing/path/header choices are
 administrative validation evidence. A Prop-valued permutation proof does not
 retain physical token identities or distinguish equal-endpoint permutations;
 logical derivation identity is selected separately from this packet data. -/
-inductive DerivedGeneratorWitness (language : LanguageDef) :
+inductive DerivedGeneratorWitness (language : LanguageDef.Source) :
     Pattern → Pattern → Type where
   | bagPerm (rule : GrammarRule) (elements elements' : List Pattern) :
       rule ∈ language.terms →
@@ -382,7 +382,7 @@ inductive DerivedGeneratorWitness (language : LanguageDef) :
 namespace DerivedGeneratorWitness
 
 /-- Forget the occurrence data and recover the derived law. -/
-theorem erase {language : LanguageDef} {left right : Pattern} :
+theorem erase {language : LanguageDef.Source} {left right : Pattern} :
     DerivedGeneratorWitness language left right → DerivedInstance language left right
   | .bagPerm _ _ _ member receipt perm => .bagPerm member receipt.erase perm
   | .setPerm _ _ _ member receipt perm => .setPerm member receipt.erase perm
@@ -393,7 +393,7 @@ theorem erase {language : LanguageDef} {left right : Pattern} :
   | .emptyUnit _ _ _ _ algebra unit sorted => .emptyUnit algebra unit sorted
 
 /-- Every derived law has an occurrence above it. -/
-theorem exists_erasing_to {language : LanguageDef} {left right : Pattern}
+theorem exists_erasing_to {language : LanguageDef.Source} {left right : Pattern}
     (derived : DerivedInstance language left right) :
     ∃ occurrence : DerivedGeneratorWitness language left right, occurrence.erase = derived := by
   cases derived with
@@ -424,7 +424,7 @@ also contains the laws a presentation derives, those laws carry occurrences
 here as well.  Reflection has its own indexed occurrence layer in
 `ReflectiveEquationOccurrence`. -/
 inductive AuthoredGeneratorWitness
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Pattern → Pattern → Type where
   | equation (context : OneHoleContext) {redex contractum : Pattern}
       (instanceWitness : DeclaredEquationInstanceWitness base language redex
@@ -440,7 +440,7 @@ namespace AuthoredGeneratorWitness
 
 /-- Forget proof-relevant occurrence identity and recover the sole equation
 generator relation. -/
-theorem erase {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem erase {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     AuthoredGeneratorWitness base language left right →
       EquationContextStep base language left right
@@ -454,7 +454,7 @@ authored equation, every proposition-valued generator, authored or derived,
 has a proof-relevant occurrence above it.  This does not choose an
 occurrence from an erased proof. -/
 theorem exists_erasing_to {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern}
+    {language : LanguageDef.Source} {left right : Pattern}
     (plain : ∀ equation ∈ language.equations, keepsPlace equation = true)
     (step : EquationContextStep base language left right) :
     ∃ occurrence : AuthoredGeneratorWitness base language left right,
@@ -471,21 +471,21 @@ theorem exists_erasing_to {base : BasePremiseEvaluator}
         exact Subsingleton.elim _ _
 
 /-- Retained one-hole context around the generator's redex. -/
-def redexContext {base : BasePremiseEvaluator} {language : LanguageDef}
+def redexContext {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     AuthoredGeneratorWitness base language left right → OneHoleContext
   | .equation context _ => context
   | .derived context _ => context
 
 /-- Exact redex selected inside the retained one-hole context. -/
-def redex {base : BasePremiseEvaluator} {language : LanguageDef}
+def redex {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     AuthoredGeneratorWitness base language left right → Pattern
   | .equation _ (redex := redex) _ => redex
   | .derived _ (redex := redex) _ => redex
 
 /-- Exact contractum selected inside the retained one-hole context. -/
-def contractum {base : BasePremiseEvaluator} {language : LanguageDef}
+def contractum {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     AuthoredGeneratorWitness base language left right → Pattern
   | .equation _ (contractum := contractum) _ => contractum
@@ -494,7 +494,7 @@ def contractum {base : BasePremiseEvaluator} {language : LanguageDef}
 /-- The retained context and redex reconstruct the indexed left endpoint. -/
 @[simp]
 theorem redexContext_fill_redex
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern}
     (witness : AuthoredGeneratorWitness base language left right) :
     witness.redexContext.fill witness.redex = left := by
@@ -504,7 +504,7 @@ theorem redexContext_fill_redex
 endpoint. -/
 @[simp]
 theorem redexContext_fill_contractum
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern}
     (witness : AuthoredGeneratorWitness base language left right) :
     witness.redexContext.fill witness.contractum = right := by
@@ -512,7 +512,7 @@ theorem redexContext_fill_contractum
 
 /-- Executable constructor discriminator: the occurrence comes from an
 authored equation. -/
-def isEquation {base : BasePremiseEvaluator} {language : LanguageDef}
+def isEquation {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     AuthoredGeneratorWitness base language left right → Bool
   | .equation .. => true
@@ -520,7 +520,7 @@ def isEquation {base : BasePremiseEvaluator} {language : LanguageDef}
 
 /-- Executable constructor discriminator: the occurrence comes from a
 presentation-derived law. -/
-def isDerived {base : BasePremiseEvaluator} {language : LanguageDef}
+def isDerived {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     AuthoredGeneratorWitness base language left right → Bool
   | .equation .. => false

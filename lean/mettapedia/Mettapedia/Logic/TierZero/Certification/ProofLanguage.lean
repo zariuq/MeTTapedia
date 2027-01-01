@@ -6,7 +6,7 @@ public import Mettapedia.Logic.TierZero.Certification.Signature
 /-!
 # Languages of proofs: a definition, its hosts, and the checker it determines
 
-A language of proofs is given by a **definition** (a `LanguageDef`): a syntax of proof formers, and
+A language of proofs is given by a **definition** (a `LanguageDef.Source`): a syntax of proof formers, and
 one clause for each former. A clause asks a question about a proof built by that former, such as
 `derive (Trans p q)`, and answers it by an expression over operations that the definition only
 names: the union of two contexts, the sides of an equation, the test that two terms agree.
@@ -114,7 +114,7 @@ def answer (host : FiniteModel A) (clause : RewriteRule) (operands : Valuation A
 
 /-- **A host satisfies a definition** when each clause's question and answer have the same value, for
 all operands. -/
-def Satisfies (host : FiniteModel A) (definition : LanguageDef) : Prop :=
+def Satisfies (host : FiniteModel A) (definition : LanguageDef.Source) : Prop :=
   ∀ clause ∈ definition.rewrites, ∀ operands : Valuation A,
     question host clause operands = answer host clause operands
 
@@ -214,7 +214,7 @@ theorem answers_instance {clause : RewriteRule} (shape : fires clause (declarati
 
 /-- **One step of a run**: a question that stands somewhere in an expression, inside an argument, an
 element of a collection or under a binder, is replaced by the answer of its clause. -/
-inductive Rewrites (definition : LanguageDef) : Pattern → Pattern → Prop
+inductive Rewrites (definition : LanguageDef.Source) : Pattern → Pattern → Prop
   | here {clause : RewriteRule} {asked answered : Pattern} : clause ∈ definition.rewrites →
       clause.premises = [] → Answers clause asked answered → Rewrites definition asked answered
   | argument (name : String) (before after : List Pattern) {part part' : Pattern} :
@@ -232,7 +232,7 @@ inductive Rewrites (definition : LanguageDef) : Pattern → Pattern → Prop
 
 /-- **A step of a run preserves the value**, in every host that satisfies the definition and at all
 values of the variables bound around it. -/
-theorem value_of_rewrite {host : FiniteModel A} {definition : LanguageDef}
+theorem value_of_rewrite {host : FiniteModel A} {definition : LanguageDef.Source}
     (satisfies : Satisfies host definition) (shape : definition.rewrites.all runs = true)
     (commutes : LeftCommutes host) {source target : Pattern} (step : Rewrites definition source target)
     (outer : List A) :
@@ -245,7 +245,7 @@ theorem value_of_rewrite {host : FiniteModel A} {definition : LanguageDef}
   | under _ _ same | underMany _ _ _ same => simp only [eval, same]
 
 /-- **A run of the definition preserves the value**, in every host that satisfies it. -/
-theorem value_of_run {host : FiniteModel A} {definition : LanguageDef}
+theorem value_of_run {host : FiniteModel A} {definition : LanguageDef.Source}
     (satisfies : Satisfies host definition) (shape : definition.rewrites.all runs = true)
     (commutes : LeftCommutes host) {source target : Pattern}
     (run : Relation.ReflTransGen (Rewrites definition) source target) :
@@ -490,7 +490,7 @@ theorem answer (corresponds : Corresponds relation bound first second names pass
 /-- **The definition determines the checker.** Two hosts that satisfy a definition, and correspond on
 the operations its clauses answer with, give corresponding answers to every question at corresponding
 operands. Nothing is assumed about how either host computes its answers. -/
-theorem answers {definition : LanguageDef} (corresponds : Corresponds relation bound first second names passed)
+theorem answers {definition : LanguageDef.Source} (corresponds : Corresponds relation bound first second names passed)
     (firstSatisfies : Satisfies first definition) (secondSatisfies : Satisfies second definition)
     {clause : RewriteRule} (member : clause ∈ definition.rewrites) (known : expressed names passed clause = true)
     {left : Valuation A} {right : Valuation B} (operands : OperandsCorrespond relation bound left right) :
@@ -502,7 +502,7 @@ theorem answers {definition : LanguageDef} (corresponds : Corresponds relation b
 of a proof. Once a run has answered all of them, an expression over the operations remains, and a runtime
 that performs these gets a value corresponding to the one that the question has in the host. The runtime
 needs no meaning for the questions and proof formers, and nothing is assumed about its recursion. -/
-theorem run {definition : LanguageDef} (corresponds : Corresponds relation bound first second names passed)
+theorem run {definition : LanguageDef.Source} (corresponds : Corresponds relation bound first second names passed)
     (satisfies : Satisfies first definition) (shape : definition.rewrites.all runs = true)
     (commutes : LeftCommutes first) {asked answered : Pattern}
     (ran : Relation.ReflTransGen (Rewrites definition) asked answered)
@@ -547,7 +547,7 @@ theorem represented (corresponds : Corresponds relation bound first second names
 end Corresponds
 
 /-- **Hosts with the same operations give the same answers.** -/
-theorem answers_eq {first second : FiniteModel A} {definition : LanguageDef} {names passed : List String}
+theorem answers_eq {first second : FiniteModel A} {definition : LanguageDef.Source} {names passed : List String}
     (junk : first.junk = second.junk) (lam : first.lam = second.lam)
     (lamMulti : first.lamMulti = second.lamMulti)
     (collectionUnit : first.collectionUnit = second.collectionUnit)
@@ -580,7 +580,7 @@ theorem answers_eq {first second : FiniteModel A} {definition : LanguageDef} {na
 
 section Logic
 
-variable (host : FiniteModel A) (definition : LanguageDef)
+variable (host : FiniteModel A) (definition : LanguageDef.Source)
 
 /-- **The judgments a definition lets one obtain** from supplied ones: the answers to its questions at
 operands that state only judgments already obtained. These are the theorems of an LCF kernel whose
@@ -752,21 +752,21 @@ namespace Controls
 
 /-- Proofs that a number is even: `Zero` proves it of zero, and `Step p` proves it of the number to
 which its clause sends the number of `p`. -/
-def evenness (step : Pattern) (more : List RewriteRule) : LanguageDef :=
-  .ofCore "Evenness" [] [] [] (
+def evenness (step : Pattern) (more : List RewriteRule) : LanguageDef.Source :=
+  .ofRows "Evenness" [] [] [] (
     [{ name := "Zero", typeContext := [], premises := [],
        left := .apply "prove" [.apply "Zero" []], right := .apply "Nought" [] },
      { name := "Step", typeContext := [("p", .base "Theorem")], premises := [],
        left := .apply "prove" [.apply "Step" [.fvar "p"]], right := step }] ++ more)
 
 /-- Two more than an even number is even. -/
-def even : LanguageDef := evenness (.apply "AddTwo" [.fvar "p"]) []
+def even : LanguageDef.Source := evenness (.apply "AddTwo" [.fvar "p"]) []
 
 /-- The clause for `Step` with another operation. -/
-def mutated : LanguageDef := evenness (.apply "Nought" []) []
+def mutated : LanguageDef.Source := evenness (.apply "Nought" []) []
 
 /-- A further proof former, which claims that one is even. -/
-def claiming : LanguageDef := evenness (.apply "AddTwo" [.fvar "p"])
+def claiming : LanguageDef.Source := evenness (.apply "AddTwo" [.fvar "p"])
   [{ name := "Claim", typeContext := [], premises := [],
      left := .apply "prove" [.apply "Claim" []], right := .apply "One" [] }]
 
@@ -814,7 +814,7 @@ def stepping : FiniteModel (Option (List Unit)) where
 
 theorem mem_even {clause : RewriteRule} : clause ∈ even.rewrites ↔
     clause = even.rewrites[0] ∨ clause = even.rewrites[1] := by
-  simp [even, evenness, LanguageDef.ofCore]
+  simp [even, evenness, LanguageDef.Source.ofRows]
 
 theorem closed_even {clause : RewriteRule} (member : clause ∈ even.rewrites) : closed clause = true :=
   List.all_eq_true.mp (by decide +kernel : even.rewrites.all closed = true) clause member
@@ -826,7 +826,7 @@ theorem even_checks :
   · intro clause member operands
     rw [question_of_closed (closed_even member), answer_of_closed (closed_even member)]
     rcases mem_even.mp member with rfl | rfl <;>
-      simp [even, evenness, LanguageDef.ofCore, eval, evalList, numbers]
+      simp [even, evenness, LanguageDef.Source.ofRows, eval, evalList, numbers]
   · intro clause member operands n answered
     rw [question_of_closed (closed_even member)] at answered
     rcases mem_even.mp member with rfl | rfl
@@ -885,7 +885,7 @@ theorem words_ask_nothing : ¬ Satisfies words even := by
   have member := mem_even.mpr (.inl rfl)
   have wrong := satisfies _ member fun _ _ => none
   rw [question_of_closed (closed_even member), answer_of_closed (closed_even member)] at wrong
-  simp [even, evenness, LanguageDef.ofCore, eval, evalList, words] at wrong
+  simp [even, evenness, LanguageDef.Source.ofRows, eval, evalList, words] at wrong
 
 /-- With steps of their own they are, and check the same judgments. -/
 theorem stepping_checks : Checks stepping even (ofRules Rules).signature
@@ -906,20 +906,20 @@ theorem stepping_checks : Checks stepping even (ofRules Rules).signature
       intro clause member operands
       rw [question_of_closed (closed_even member), answer_of_closed (closed_even member)]
       rcases mem_even.mp member with rfl | rfl <;>
-        simp [even, evenness, LanguageDef.ofCore, eval, evalList, stepping, words])
+        simp [even, evenness, LanguageDef.Source.ofRows, eval, evalList, stepping, words])
     (fun word => ⟨_, rfl⟩) represented_number (fun _ _ same _ => same ▸ Iff.rfl)
 
 /-! ### Running a whole proof -/
 
 /-- The same proofs read as a whole: the clause for `Step` asks its own question about the smaller proof. -/
-def recursive : LanguageDef := evenness (.apply "AddTwo" [.apply "prove" [.fvar "p"]]) []
+def recursive : LanguageDef.Source := evenness (.apply "AddTwo" [.apply "prove" [.fvar "p"]]) []
 
 theorem recursive_satisfied : Satisfies numbers recursive := by
   intro clause member operands
   have shape : closed clause = true :=
     List.all_eq_true.mp (by decide +kernel : recursive.rewrites.all closed = true) clause member
   rw [question_of_closed shape, answer_of_closed shape]
-  simp only [recursive, evenness, LanguageDef.ofCore, List.append_nil, List.mem_cons, List.not_mem_nil,
+  simp only [recursive, evenness, LanguageDef.Source.ofRows, List.append_nil, List.mem_cons, List.not_mem_nil,
     or_false] at member
   rcases member with rfl | rfl <;> simp [eval, evalList, numbers]
 
@@ -956,7 +956,7 @@ theorem mutated_refused : ¬ Satisfies numbers mutated := by
   have wrong := satisfies mutated.rewrites[1] (List.getElem_mem _) fun _ _ => some 0
   have shape : closed mutated.rewrites[1] = true := by decide +kernel
   rw [question_of_closed shape, answer_of_closed shape] at wrong
-  simp [mutated, evenness, LanguageDef.ofCore, eval, evalList, numbers] at wrong
+  simp [mutated, evenness, LanguageDef.Source.ofRows, eval, evalList, numbers] at wrong
 
 /-- **Satisfying a definition is not enough to check a logic**: a proof former may claim what the logic
 does not prove, and the host of numbers satisfies its clause all the same. -/
@@ -967,7 +967,7 @@ theorem claiming_unsound : Satisfies numbers claiming ∧
     have shape : closed clause = true :=
       List.all_eq_true.mp (by decide +kernel : claiming.rewrites.all closed = true) clause member
     rw [question_of_closed shape, answer_of_closed shape]
-    simp only [claiming, evenness, LanguageDef.ofCore, List.cons_append, List.nil_append, List.mem_cons,
+    simp only [claiming, evenness, LanguageDef.Source.ofRows, List.cons_append, List.nil_append, List.mem_cons,
       List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl <;> simp [eval, evalList, numbers]
   · intro checks

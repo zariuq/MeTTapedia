@@ -140,12 +140,12 @@ theorem not_satisfies_of_value {steps : ReductionSpan Pattern} (down : certifica
 variable (certificate) in
 /-- **Decide that a state fails a native formula**: the certificate is valid, the formula uses neither
 negation nor boxes, and it fails at the value of the state in the preorder span. -/
-def refutes (language : LanguageDef) {n : ℕ} (formula : Formula Traversal n)
+def refutes (language : LanguageDef.Source) {n : ℕ} (formula : Formula Traversal n)
     (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.valid language && formula.existential &&
     !decide (value certificate.model state ∈ certificate.holdsAt formula environment)
 
-theorem refutes_of_check {language : LanguageDef} {n : ℕ} {formula : Formula Traversal n}
+theorem refutes_of_check {language : LanguageDef.Source} {n : ℕ} {formula : Formula Traversal n}
     {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.refutes language formula environment state = true) :
     ¬ satisfies (transitionSystem (between (languageSpan language) ObjectState))
@@ -156,11 +156,11 @@ theorem refutes_of_check {language : LanguageDef} {n : ℕ} {formula : Formula T
 
 variable (certificate) in
 /-- **Decide that a state fails a native formula, with steps inside the declared contexts.** -/
-def refutesInContexts (language : LanguageDef) (sites : List Site) {n : ℕ} (formula : Formula Traversal n)
+def refutesInContexts (language : LanguageDef.Source) (sites : List Site) {n : ℕ} (formula : Formula Traversal n)
     (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.refutes language formula environment state && certificate.sitesCheck sites
 
-theorem refutesInContexts_of_check {language : LanguageDef} {sites : List Site} {n : ℕ}
+theorem refutesInContexts_of_check {language : LanguageDef.Source} {sites : List Site} {n : ℕ}
     {formula : Formula Traversal n} {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.refutesInContexts language sites formula environment state = true) :
     ¬ satisfies (transitionSystem (between (contextSpan language sites) ObjectState))
@@ -171,13 +171,13 @@ theorem refutesInContexts_of_check {language : LanguageDef} {sites : List Site} 
 
 variable (certificate) in
 /-- **Decide that a state fails a native formula under the contextual semantics.** -/
-def refutesContextual (language : LanguageDef) {n : ℕ} (formula : Formula Traversal n)
+def refutesContextual (language : LanguageDef.Source) {n : ℕ} (formula : Formula Traversal n)
     (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.contextualValid language && formula.existential &&
     !decide (value certificate.model state ∈ certificate.holdsAt formula environment)
 
 /-- The verdict holds for every evaluator of the other premises that only adds bindings. -/
-theorem refutesContextual_of_check {language : LanguageDef} {n : ℕ} {formula : Formula Traversal n}
+theorem refutesContextual_of_check {language : LanguageDef.Source} {n : ℕ} {formula : Formula Traversal n}
     {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.refutesContextual language formula environment state = true)
     (base : BasePremiseEvaluator) (fromBase : BaseExtends base language) :
@@ -209,11 +209,11 @@ theorem goalEnv_inside {n : ℕ} {goals : Fin n → List Pattern} {environment :
 
 variable (certificate) in
 /-- **Decide that a state fails a native formula whose atoms are goal patterns.** -/
-def refutesGoals (language : LanguageDef) {n : ℕ} (formula : Formula Traversal n) (goals : Fin n → List Pattern)
+def refutesGoals (language : LanguageDef.Source) {n : ℕ} (formula : Formula Traversal n) (goals : Fin n → List Pattern)
     (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.refutes language formula environment state && certificate.goalsCheck goals environment
 
-theorem refutesGoals_of_check {language : LanguageDef} {n : ℕ} {formula : Formula Traversal n}
+theorem refutesGoals_of_check {language : LanguageDef.Source} {n : ℕ} {formula : Formula Traversal n}
     {goals : Fin n → List Pattern} {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.refutesGoals language formula goals environment state = true) :
     ¬ satisfies (transitionSystem (between (languageSpan language) ObjectState)) (goalEnv goals) formula state := by
@@ -224,12 +224,12 @@ theorem refutesGoals_of_check {language : LanguageDef} {n : ℕ} {formula : Form
 variable (certificate) in
 /-- **Decide that a state fails a native formula whose atoms are goal patterns, under the contextual
 semantics.** -/
-def refutesContextualGoals (language : LanguageDef) {n : ℕ} (formula : Formula Traversal n)
+def refutesContextualGoals (language : LanguageDef.Source) {n : ℕ} (formula : Formula Traversal n)
     (goals : Fin n → List Pattern) (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.refutesContextual language formula environment state && certificate.goalsCheck goals environment
 
 /-- The verdict holds for every evaluator of the other premises that only adds bindings. -/
-theorem refutesContextualGoals_of_check {language : LanguageDef} {n : ℕ} {formula : Formula Traversal n}
+theorem refutesContextualGoals_of_check {language : LanguageDef.Source} {n : ℕ} {formula : Formula Traversal n}
     {goals : Fin n → List Pattern} {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.refutesContextualGoals language formula goals environment state = true)
     (base : BasePremiseEvaluator) (fromBase : BaseExtends base language) :
@@ -257,12 +257,12 @@ theorem satisfies_of_value {steps : ReductionSpan Pattern} (down : certificate.G
 variable (certificate) in
 /-- **Decide that a state satisfies a native formula**: the certificate is valid, the formula uses
 neither negation nor diamonds, and it holds at the value of the state in the preorder span. -/
-def proves (language : LanguageDef) {n : ℕ} (formula : Formula Traversal n)
+def proves (language : LanguageDef.Source) {n : ℕ} (formula : Formula Traversal n)
     (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.valid language && formula.universal &&
     decide (value certificate.model state ∈ certificate.holdsAt formula environment)
 
-theorem proves_of_check {language : LanguageDef} {n : ℕ} {formula : Formula Traversal n}
+theorem proves_of_check {language : LanguageDef.Source} {n : ℕ} {formula : Formula Traversal n}
     {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.proves language formula environment state = true) :
     satisfies (transitionSystem (between (languageSpan language) ObjectState))
@@ -273,11 +273,11 @@ theorem proves_of_check {language : LanguageDef} {n : ℕ} {formula : Formula Tr
 
 variable (certificate) in
 /-- **Decide that a state satisfies a native formula, with steps inside the declared contexts.** -/
-def provesInContexts (language : LanguageDef) (sites : List Site) {n : ℕ} (formula : Formula Traversal n)
+def provesInContexts (language : LanguageDef.Source) (sites : List Site) {n : ℕ} (formula : Formula Traversal n)
     (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.proves language formula environment state && certificate.sitesCheck sites
 
-theorem provesInContexts_of_check {language : LanguageDef} {sites : List Site} {n : ℕ}
+theorem provesInContexts_of_check {language : LanguageDef.Source} {sites : List Site} {n : ℕ}
     {formula : Formula Traversal n} {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.provesInContexts language sites formula environment state = true) :
     satisfies (transitionSystem (between (contextSpan language sites) ObjectState))
@@ -288,13 +288,13 @@ theorem provesInContexts_of_check {language : LanguageDef} {sites : List Site} {
 
 variable (certificate) in
 /-- **Decide that a state satisfies a native formula under the contextual semantics.** -/
-def provesContextual (language : LanguageDef) {n : ℕ} (formula : Formula Traversal n)
+def provesContextual (language : LanguageDef.Source) {n : ℕ} (formula : Formula Traversal n)
     (environment : FiniteMuCalculus.Environment A n) (state : Pattern) : Bool :=
   certificate.contextualValid language && formula.universal &&
     decide (value certificate.model state ∈ certificate.holdsAt formula environment)
 
 /-- The verdict holds for every evaluator of the other premises that only adds bindings. -/
-theorem provesContextual_of_check {language : LanguageDef} {n : ℕ} {formula : Formula Traversal n}
+theorem provesContextual_of_check {language : LanguageDef.Source} {n : ℕ} {formula : Formula Traversal n}
     {environment : FiniteMuCalculus.Environment A n} {state : Pattern}
     (checked : certificate.provesContextual language formula environment state = true)
     (base : BasePremiseEvaluator) (fromBase : BaseExtends base language) :
@@ -321,7 +321,7 @@ theorem reach_fails_iff_apart (preorder : certificate.preorderValid = true) (acc
   exact forall_congr' fun entry => by cases accept entry <;> cases certificate.below start entry <;> simp
 
 /-- **The reachability verdict is `refutes` at `μ X. accepted ∨ ◇ X`.** -/
-theorem cannotReachAccepted_eq_refutes (language : LanguageDef) (accept : A → Bool) (state : Pattern) :
+theorem cannotReachAccepted_eq_refutes (language : LanguageDef.Source) (accept : A → Bool) (state : Pattern) :
     certificate.cannotReachAccepted language accept state =
       certificate.refutes language reachFormula (accepted accept) state := by
   unfold cannotReachAccepted refutes
@@ -337,7 +337,7 @@ theorem cannotReachAccepted_eq_refutes (language : LanguageDef) (accept : A → 
       exact equivalent.mp member
 
 /-- **The contextual reachability verdict is `refutesContextual` at `μ X. accepted ∨ ◇ X`.** -/
-theorem cannotReachContextualAccepted_eq_refutesContextual (language : LanguageDef) (accept : A → Bool)
+theorem cannotReachContextualAccepted_eq_refutesContextual (language : LanguageDef.Source) (accept : A → Bool)
     (state : Pattern) :
     certificate.cannotReachContextualAccepted language accept state =
       certificate.refutesContextual language reachFormula (accepted accept) state := by

@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
 public import Mettapedia.GSLT.Core.IndexedOperational
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.Authoring
 public import Mettapedia.GSLT.LanguageDef.LogicExtension
 public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 public import Mettapedia.OSLF.MeTTaIL.ContextualStep
@@ -14,11 +14,11 @@ GSLT-ML is Mettapedia's language for computing in and transporting between
 GSLT fibres. Its semantics comes from the indexed operational calculus in
 `GSLT.Core.IndexedOperational`. The `GSLTIL` module family implements its
 command intermediate representation. MeTTaIL supplies the authored
-`LanguageDef` format; it does not supply the command calculus's semantics.
+`LanguageDef.Source` format; it does not supply the command calculus's semantics.
 
 The abstract indexed command calculus has dependent states: a state belongs to
 one GSLT fibre, and a route transports it to another fibre.  This module gives
-that calculus one small authored `LanguageDef` boundary for execution and
+that calculus one small authored `LanguageDef.Source` boundary for execution and
 compilation. Finite catalogs and qualified successor queries share its rules.
 
 There are two command forms:
@@ -156,20 +156,20 @@ def logicDeclarations : LogicProgram :=
           [.base "RouteKind", .base "Route", .base "Stage", .base "Stage",
             .base "State", .base "State"] }]
 
-def logicAuthoringLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef logicCodec
+def logicAuthoringLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source logicCodec
 
 /-- The finite GSLT-IL command language, authored as one compositional object. -/
-def definition : ExtendedLanguageDef logicAuthoringLayer :=
-  extendedLanguageDef!
+def definition : LanguageDef logicAuthoringLayer :=
+  languageDef! (
     { name := "gslt-il-finite-indexed-command"
       types := [stageType, routeKindType, routeType, stateType, commandType]
       terms := [atConstructor, viaConstructor]
       equations := []
-      rewrites := [fibreAtRewrite, fibreUnderViaRewrite, applyViaRewrite] }
+      rewrites := [fibreAtRewrite, fibreUnderViaRewrite, applyViaRewrite] })
     with layer (logicAuthoringLayer) { logicDeclarations }
 
-abbrev language : LanguageDef := definition.toLanguageDef
+abbrev language : LanguageDef.Source := definition.base
 
 /-- The authored definition passes the ordinary structural validator. -/
 theorem language_validate : language.validate = [] := by
@@ -310,7 +310,7 @@ theorem execute_at_using
       (localTargets stage state).map (atPattern stage) := by
   simp [rewriteStepWithPremisesUsing, applyRuleWithPremisesUsing,
     applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
-    builtinRelationTuples, queryEnv, language, definition,
+    builtinRelationTuples, queryEnv, language, definition, LanguageDef.attach,
     fibreAtRewrite, fibreUnderViaRewrite, applyViaRewrite,
     fibreStepRelation, transportRelation, atPattern, viaPattern,
     metavariable, matchPatternForRule, matchPatternForRuleUsing,
@@ -359,7 +359,7 @@ theorem execute_via_using
           (atPattern targetStage) := by
   simp [rewriteStepWithPremisesUsing, applyRuleWithPremisesUsing,
     applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
-    builtinRelationTuples, queryEnv, language, definition,
+    builtinRelationTuples, queryEnv, language, definition, LanguageDef.attach,
     fibreAtRewrite, fibreUnderViaRewrite, applyViaRewrite,
     fibreStepRelation, transportRelation, atPattern, viaPattern,
     metavariable, matchPatternForRule, matchPatternForRuleUsing,
@@ -664,7 +664,7 @@ theorem unknown_command_inert (catalog : Catalog) (arguments : List Pattern) :
     rewriteStepWithPremisesUsing (relationEnv catalog) language
         (.apply "unknown" arguments) = [] := by
   simp [rewriteStepWithPremisesUsing, applyRuleWithPremisesUsing,
-    language, definition, fibreAtRewrite, fibreUnderViaRewrite,
+    language, definition, LanguageDef.attach, fibreAtRewrite, fibreUnderViaRewrite,
     applyViaRewrite, atPattern, viaPattern, metavariable,
     matchPatternForRule, matchPatternForRuleUsing,
     OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,

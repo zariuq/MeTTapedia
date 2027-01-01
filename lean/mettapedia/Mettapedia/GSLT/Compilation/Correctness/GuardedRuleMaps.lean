@@ -90,7 +90,7 @@ theorem at_parameters (a : Shape q) (xs : List Pattern) (len : xs.length = a.par
   rw [guards,value]
   split <;> rfl
 
-variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef}
+variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef.Source}
   {i j : Nat} {x y : Pattern} {bs : Bindings} {ds : List Witness}
   {first : InternalBoundaryPolicy} (last : InternalBoundaryPolicy)
 

@@ -69,7 +69,7 @@ theorem tuple {xs ys : List Pattern} (h : List.Forall₂ T.r xs ys) :
   | nil => exact .always fun _ => .nil
   | cons head _ tail => exact ((one head).both tail).map fun _ h => .cons h.1 h.2
 
-variable {env : Engine.RelationEnv} {lang : LanguageDef} {mode : Inputs}
+variable {env : Engine.RelationEnv} {lang : LanguageDef.Source} {mode : Inputs}
 
 mutual
 theorem step_reads {s t : Pattern} (w : Witness)
@@ -221,7 +221,7 @@ theorem needsAssignment_static {r : RewriteRule} {spec : RuleBindingSpec}
     (given : r.bindings = some spec) (ok : RuleBinding.admittedFor r spec) :
     needsAssignment .schematic r = false := by simp [needsAssignment,given,ok]
 
-variable (mode) (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (mode) (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 /-- At the source, the matcher supplies the initial assignment. An open
 capture is held at its declaration while each condition sees its own

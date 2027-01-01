@@ -82,14 +82,14 @@ def lamDeeper : RewriteRule :=
   { name := "LamDeeper", typeContext := [], premises := [.congruence (.fvar "x") (.fvar "y")],
     left := lam (.fvar "x"), right := lam (lam (.fvar "y")) }
 
-def lambdaWith (rule : RewriteRule) : LanguageDef :=
+def lambdaWith (rule : RewriteRule) : LanguageDef.Source :=
   { name := "Lambda", types := ["Term"], terms := [], equations := [], rewrites := [beta, rule] }
 
 /-- `λx. (λy. y) x`. -/
 def underBinder : Pattern := lam (app (lam (.bvar 0)) (.bvar 0))
 
 /-- A listed target is a step. -/
-theorem step_of_mem_targets {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {source target : Pattern}
+theorem step_of_mem_targets {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ} {source target : Pattern}
     (listed : target ∈ (stepsAt relEnv language fuel source).map (·.2)) : Fixed.Step relEnv language source target := by
   obtain ⟨⟨witness, _⟩, member, rfl⟩ := List.mem_map.mp listed
   exact ⟨witness, stepValid_of_mem_stepsAt relEnv language member⟩
@@ -127,7 +127,7 @@ theorem contextual_binder_scope_empty (fuel : ℕ) :
   | zero => rfl
   | succ fuel =>
     have betaUnmatched : Match.matchPattern beta.left underBinder = [] := by decide +kernel
-    have scopedRefused : ∀ (language : LanguageDef) (recursive : Pattern → List Pattern) (bindings : Match.Bindings),
+    have scopedRefused : ∀ (language : LanguageDef.Source) (recursive : Pattern → List Pattern) (bindings : Match.Bindings),
         ContextualStep.premisesUsing (ContextualStep.engineBasePremises RelationEnv.empty) language recursive
           lamScoped.premises bindings = [] := by
       intro language recursive bindings
@@ -151,7 +151,7 @@ def allOk : RewriteRule :=
     premises := [.forAll "xs" "x" (.relationQuery "ok" [.fvar "x"])],
     left := .apply "AllOk" [.collection .hashBag [] (some "xs")], right := ok }
 
-def okLanguage : LanguageDef :=
+def okLanguage : LanguageDef.Source :=
   { name := "Ok", types := ["Term"], terms := [], equations := [], rewrites := [allOk] }
 
 /-- `A` and `B` are ok; nothing else is. -/
@@ -228,7 +228,7 @@ def gToH : RewriteRule :=
   { name := "GToH", typeContext := [], premises := [], left := .apply "G" [.fvar "x"],
     right := .apply "H" [.fvar "x"] }
 
-def compoundLanguage : LanguageDef :=
+def compoundLanguage : LanguageDef.Source :=
   { name := "Compound", types := ["Term"], terms := [], equations := [], rewrites := [lamUnderG, gToH] }
 
 /-- `λx. G c`: the source's value is closed. -/
@@ -288,7 +288,7 @@ def shiftEquation : Equation :=
   { name := "Shift", typeContext := [], premises := [], left := .apply "Shift" [.fvar "x"],
     right := lam (.fvar "x") }
 
-def shiftLanguage : LanguageDef :=
+def shiftLanguage : LanguageDef.Source :=
   { name := "Shift", types := ["Term"], terms := [], equations := [shiftEquation], rewrites := [] }
 
 #guard Match.applyBindingsScoped (captureSitesOf shiftEquation.left []) [("x", .bvar 0)] 0 shiftEquation.right ==
@@ -330,7 +330,7 @@ def underTwo : RewriteRule :=
 def outerHit : RewriteRule :=
   { name := "OuterHit", typeContext := [], premises := [], left := .bvar 1, right := .apply "Hit" [] }
 
-def parameterLanguage (rule : RewriteRule) : LanguageDef :=
+def parameterLanguage (rule : RewriteRule) : LanguageDef.Source :=
   { name := "Parameters", types := ["Term"], terms := [], equations := [], rewrites := [rule, outerHit] }
 
 /-- `λ. {#0}`: a bag whose element names the binder above it. -/

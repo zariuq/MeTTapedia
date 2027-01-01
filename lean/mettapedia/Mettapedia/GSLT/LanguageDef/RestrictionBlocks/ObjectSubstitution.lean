@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ContextSubstitution (Assignment substitute)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern HasType FreeTypeContext)
 
-variable {language : LanguageDef} {block : ReplicationBlock} [replication : ReplicationSignature language block]
+variable {language : LanguageDef.Source} {block : ReplicationBlock} [replication : ReplicationSignature language block]
   {Shape : Pattern → Pattern → Prop}
 
 include replication in

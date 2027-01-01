@@ -312,7 +312,7 @@ theorem atomInterface_zero : atomInterface 0 = closedAtom := rfl
 
 /-- A declared constructor of an atom and an atom beneath a binder, applied
 to a term and an abstraction of a term, is a term. -/
-theorem wellSorted_apply_binder {lang : LanguageDef} {bound : List TypeExpr}
+theorem wellSorted_apply_binder {lang : LanguageDef.Source} {bound : List TypeExpr}
     {label category name binder bodyName sort bodySort : String} {first body : Pattern}
     (declared : plainConstructor label category
       [.simple name (.base sort), .abstractionNamed (some binder) bodyName (.base bodySort)] ∈

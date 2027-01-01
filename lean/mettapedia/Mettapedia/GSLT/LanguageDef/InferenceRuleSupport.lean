@@ -155,14 +155,14 @@ def unused : RuleSchema where
   conclusion := .apply "Extra" [.fvar "x"]
 
 def definition (rules : List RuleSchema) : CalculusLanguageDef where
-  toLanguageDef := LanguageDef.empty "proof-local-support"
+  toSource := LanguageDef.Source.empty "proof-local-support"
   judgments := [⟨"Seed", 1⟩, ⟨"Verified", 1⟩, ⟨"Extra", 1⟩]
   rules := rules
 
 private theorem language_valid :
-    (LanguageDef.empty "proof-local-support").validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty "proof-local-support").validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem definition_valid (rules : List RuleSchema)
     (localRules : rules.all RuleSchema.isLocallyValid = true)
@@ -178,7 +178,7 @@ private theorem definition_valid (rules : List RuleSchema)
     decide
   have localValid : (definition rules).hasValidLocalRules = true := by
     simp only [CalculusLanguageDef.hasValidLocalRules,
-      show (definition rules).toLanguageDef = LanguageDef.empty "proof-local-support" from rfl,
+      show (definition rules).toSource = LanguageDef.Source.empty "proof-local-support" from rfl,
       language_valid]
     change ((true && rules.all RuleSchema.isLocallyValid) &&
       ((rules.map RuleSchema.id).eraseDups.length ==

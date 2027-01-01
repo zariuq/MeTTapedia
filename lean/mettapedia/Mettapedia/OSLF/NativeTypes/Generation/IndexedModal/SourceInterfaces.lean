@@ -83,7 +83,7 @@ theorem decodeAll_origins {headers : List (Header installed)}
 
 variable {installed} (header : Header installed)
 
-def coordinate {source : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+def coordinate {source : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     (site : Fin (Occurrences.generate source).length) (label : DisplayedGraph.LocalSlot)
     (member : label ∈ DisplayedGraph.interface (Occurrences.generate source)[site]) :
     DisplayedGraph.Slot source :=

@@ -441,12 +441,12 @@ def Settings.read (words : List String) : Except String Settings :=
 /-- Whether a row writes a binder with a name. -/
 def namesBinders (left right : Pattern) (premises : List Premise) : Bool :=
   !(left.hasCanonicalBinderMetadata && right.hasCanonicalBinderMetadata &&
-    (premises.flatMap LanguageDef.premisePatterns).all Pattern.hasCanonicalBinderMetadata)
+    (premises.flatMap LanguageDef.Source.premisePatterns).all Pattern.hasCanonicalBinderMetadata)
 
 /-- **A language as its rows are written**: a rule or equation with named binders means its core reduction, in which
 binder names decide each metavariable's dependencies and arguments (`CoreReduction.reduceRule`); a rule or equation
 with anonymous binders means itself. -/
-def directReading (language : LanguageDef) : Except Mettapedia.OSLF.MeTTaIL.CoreReduction.Failure LanguageDef := do
+def directReading (language : LanguageDef.Source) : Except Mettapedia.OSLF.MeTTaIL.CoreReduction.Failure LanguageDef.Source := do
   let grammar := Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar language
   let equations ← language.equations.mapM fun row =>
     if namesBinders row.left row.right row.premises then
@@ -460,16 +460,16 @@ def directReading (language : LanguageDef) : Except Mettapedia.OSLF.MeTTaIL.Core
 
 /-- **The languages certified in the environment of admitted definitions**: CCS with recursion, whose canonical forms
 and decider hold in the environment its definitions serve (`askRecursive`). -/
-def certifiedWithDefinitions : List LanguageDef := [Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc]
+def certifiedWithDefinitions : List LanguageDef.Source := [Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc]
 
 /-- The contextual certificate checker recognizes the implicit-capture presentation of full β.
 Its explicit core has binding declarations on the congruences, including the step under the abstraction.
 Select the certified presentation by the entire sorted declaration, as for canonical forms. -/
-def certifiedContextual : List LanguageDef :=
+def certifiedContextual : List LanguageDef.Source :=
   [Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls.fullLambda]
 
 /-- Presentations with certified canonical forms, definition environments or contextual certificates. -/
-def certifiedLanguages : List LanguageDef :=
+def certifiedLanguages : List LanguageDef.Source :=
   certified.map (·.language) ++ certifiedWithDefinitions ++ certifiedContextual
 
 /-- **The certified language a direct reading presents**: the first certified language whose rows, with the sorts
@@ -478,39 +478,73 @@ those sorts, so a certified language whose rows leave the sorts of some variable
 of its file in this way, and a language whose rows declare every sort is the language of its file when it is the
 reading. Every certified language has the core of its rows so sorted (`certified_core`), so the language
 presented has the reading's core. -/
-def certifiedPresentation (direct : LanguageDef) : Option LanguageDef :=
+def certifiedPresentation (direct : LanguageDef.Source) : Option LanguageDef.Source :=
   certifiedLanguages.find? fun language =>
     (Mettapedia.GSLT.LanguageDef.ModuleSource.inferSorts language).toOption.map Sigma.fst == some direct
 
-/-- **The language a loaded module is read as**: the certified language its rows as written (`directReading`)
-present (`certifiedPresentation`), or the resolved presentation of the checked core. The generic
-modal reading quantifies over source judgments, so a private relation name cannot be exposed
-as an ordinary relation of the caller. -/
-def readingOf (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef) :
-    Except String LanguageDef :=
+/-- A certified modal presentation can have a different spelling of the
+same declarations. Keep the issued core even when such a presentation
+has been selected. The origin proof has no runtime fields. -/
+structure ModuleReading where
+  core : Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+  profile : Option LanguageDef.Source
+  origin : ∃ source : LanguageDef.Source, source.toCore = .ok core ∧
+    (directReading source).toOption.bind certifiedPresentation = profile
+
+/-- Issue exactly once. The declaration reader remains the authority for
+binding, clause order and the private relation namespace. -/
+def issueModule (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef.Source) :
+    Except String ModuleReading :=
   match loaded with
   | .error problem => .error s!"the module does not elaborate: {repr problem}"
   | .ok language =>
-    let core : Except String LanguageDef :=
-      match language.toCore with
-      | .ok core => .ok core.presentation
-      | .error problem => .error s!"the language has no core: {repr problem}"
-    match directReading language with
-    | .ok direct =>
-      match certifiedPresentation direct with
-      | some presented => .ok presented
-      | none => core
-    | .error _ => core
+    match h : language.toCore with
+    | .error problem => .error s!"the language has no core: {repr problem}"
+    | .ok core =>
+      .ok ⟨core, (directReading language).toOption.bind certifiedPresentation, language, h, rfl⟩
+
+namespace ModuleReading
+
+/-- Modal observations use declared relations. Generated input tests
+remain private even when the caller provides a relation of the same name. -/
+def presentation (reading : ModuleReading) : LanguageDef.Source :=
+  reading.profile.getD reading.core.presentation
+
+/-- Rule labels can be read directly from the issued clauses, before
+a source observation needs the reconstructed binder syntax. -/
+def ruleNames (reading : ModuleReading) : List String :=
+  match reading.profile with
+  | some p => p.rewrites.map (·.name)
+  | none => reading.core.rewrites.map (·.name)
+
+theorem ruleNames_exact (reading : ModuleReading) :
+    reading.ruleNames = reading.presentation.rewrites.map (·.name) := by
+  obtain ⟨core,_ | profile,origin⟩ := reading
+  · change core.rewrites.map (·.name) = core.presentation.rewrites.map (·.name)
+    induction core using Mettapedia.OSLF.MeTTaIL.CoreLanguageDef.induction with
+    | step source checked =>
+      simp only [Mettapedia.OSLF.MeTTaIL.CoreLanguageDef.presentation_ofResolved]
+      simp only [Mettapedia.OSLF.MeTTaIL.CoreLanguageDef.ofResolved, List.map_map,
+        Function.comp_def, Mettapedia.OSLF.MeTTaIL.OrderedQueries.Clause.ofRule]
+  · rfl
+
+end ModuleReading
+
+/-- The presentation observed by the modal language, including any
+specialized certificate reader selected by the full sorted declaration. -/
+def readingOf (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef.Source) :
+    Except String LanguageDef.Source :=
+  (issueModule loaded).map ModuleReading.presentation
 
 /-- Whether the language has bags. -/
-def hasBags (language : LanguageDef) : Bool := (signatureOf language).contains (.collectionUnit .hashBag)
+def hasBags (language : LanguageDef.Source) : Bool := (signatureOf language).contains (.collectionUnit .hashBag)
 
 /-- **Sorted bags in a relation environment that answers modulo the bag laws**, for a language with bags, no authored
 equations, no collection algebra, and rules whose premises are queries over metavariables (the guards among them) or
 judgment steps (a judgment over captures stepping to a first-order verdict, or such a step at each element of a captured
 collection), in an environment whose tuples have no set. -/
 def bagFormsIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv)
-    (tuplesFree : BagForms.TuplesSetFree relEnv) (language : LanguageDef) (fuel : ℕ) :
+    (tuplesFree : BagForms.TuplesSetFree relEnv) (language : LanguageDef.Source) (fuel : ℕ) :
     Option (CanonicalForms relEnv language fuel) :=
   if hasBags language then
     if noEquations : language.equations = [] then
@@ -525,14 +559,14 @@ def bagFormsIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEn
   else none
 
 /-- Sorted bags in the empty relation environment. -/
-def bagFormsOf (language : LanguageDef) (fuel : ℕ) : Option (CanonicalForms RelationEnv.empty language fuel) :=
+def bagFormsOf (language : LanguageDef.Source) (fuel : ℕ) : Option (CanonicalForms RelationEnv.empty language fuel) :=
   bagFormsIn RelationEnv.empty BagForms.respectsQueries_empty BagForms.tuplesSetFree_empty language fuel
 
 /-- **The canonical forms the executable knows for a language**: the certified forms of a language that has them
 (`certifiedProfileOf`); otherwise sorted bags, for a language with bags, no authored equations, no collection algebra,
 and rules whose premises are guards, judgment steps or queries over metavariables. Otherwise none, and the language is
 read as written. -/
-def formsOf (language : LanguageDef) (fuel : ℕ) : Option (CanonicalForms RelationEnv.empty language fuel) :=
+def formsOf (language : LanguageDef.Source) (fuel : ℕ) : Option (CanonicalForms RelationEnv.empty language fuel) :=
   match certifiedProfileOf language fuel with
   | some profile => some profile.forms
   | none => bagFormsOf language fuel
@@ -580,14 +614,14 @@ theorem thenDecide_refuted {relEnv : RelationEnv} {reading : LanguageReading} {d
 
 /-- The witness deciders the executable uses, for the sort quantifiers and the past modalities: candidates to depth
 three, at most sixty-four of them. -/
-def sortsIn (relEnv : RelationEnv) (language : LanguageDef) (fuel budget : ℕ) {reading : LanguageReading}
+def sortsIn (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel budget : ℕ) {reading : LanguageReading}
     (forms : Option (CanonicalForms relEnv language fuel)) (compatible : FormsFor forms reading) :
     Decider relEnv language reading :=
   (sortDecider relEnv language (signatureOf language) fuel forms compatible 3 64 budget).orElse
     (predecessorDecider relEnv language (signatureOf language) fuel forms compatible 3 64 budget)
 
 /-- The witness deciders in the empty relation environment. -/
-def sortsOf (language : LanguageDef) (fuel budget : ℕ) {reading : LanguageReading}
+def sortsOf (language : LanguageDef.Source) (fuel budget : ℕ) {reading : LanguageReading}
     (forms : Option (CanonicalForms RelationEnv.empty language fuel)) (compatible : FormsFor forms reading) :
     Decider RelationEnv.empty language reading :=
   sortsIn RelationEnv.empty language fuel budget forms compatible
@@ -600,7 +634,7 @@ the bag parts decider of a language with sorted bags; or, for an equation-free l
 labels included, at the listed successors, over the cut decider and the static decider, which decide the structural
 formers on closed parts regions and the static formers at the term; and the witness deciders, which search witnesses of
 the sort quantifiers and predecessors for the past modalities. The finder's cells are the hint. -/
-def askKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (hintBound budget : ℕ) :
+def askKnown (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (hintBound budget : ℕ) :
     Answer :=
   match certifiedProfileOf language fuel with
   | some profile =>
@@ -646,7 +680,7 @@ def askKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term :
       (askFound RelationEnv.empty language fuel formula term hintBound budget none)
 
 /-- **What `askKnown` establishes holds**, in the reading of the forms the executable knows. -/
-theorem askKnown_proved {language : LanguageDef} {fuel : ℕ} {formula : Formula 0} {term : Pattern}
+theorem askKnown_proved {language : LanguageDef.Source} {fuel : ℕ} {formula : Formula 0} {term : Pattern}
     {hintBound budget : ℕ} {evidence : Evidence}
     (answered : askKnown language fuel formula term hintBound budget = .proved evidence) :
     (referenceStructure RelationEnv.empty language (formsReading (formsOf language fuel))).sat Env.closed formula term := by
@@ -688,7 +722,7 @@ theorem askKnown_proved {language : LanguageDef} {fuel : ℕ} {formula : Formula
       · exact thenDecide_proved (fun found => askFound_proved found) answered
 
 /-- **What `askKnown` refutes fails**, in the reading of the forms the executable knows. -/
-theorem askKnown_refuted {language : LanguageDef} {fuel : ℕ} {formula : Formula 0} {term : Pattern}
+theorem askKnown_refuted {language : LanguageDef.Source} {fuel : ℕ} {formula : Formula 0} {term : Pattern}
     {hintBound budget : ℕ} {evidence : Evidence}
     (answered : askKnown language fuel formula term hintBound budget = .refuted evidence) :
     ¬ (referenceStructure RelationEnv.empty language (formsReading (formsOf language fuel))).sat Env.closed formula
@@ -734,13 +768,13 @@ theorem askKnown_refuted {language : LanguageDef} {fuel : ℕ} {formula : Formul
 language (`askKnown`). It asks the language with its fitting scoped steps written as congruences (`flattenScoped`),
 which has the same native types, so that strategies reading congruences apply to congruences under binders in core
 form. -/
-def answerWith (settings : Settings) (language : LanguageDef) (formula : Formula 0) (term : Pattern) (budget : ℕ) :
+def answerWith (settings : Settings) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (budget : ℕ) :
     Answer :=
   askKnown (flattenScoped language) settings.fuel formula term settings.hintBound budget
 
 section Soundness
 
-variable {settings : Settings} {language : LanguageDef} {formula : Formula 0} {term : Pattern} {budget : ℕ}
+variable {settings : Settings} {language : LanguageDef.Source} {formula : Formula 0} {term : Pattern} {budget : ℕ}
   {evidence : Evidence}
 
 /-- **What the executable establishes holds of the language read from the file**, in the reading of its forms. -/
@@ -826,7 +860,7 @@ resumed answer is the executable's answer at its budget (`answers_eq`). -/
 
 section Resumed
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
   {signature : Mettapedia.OSLF.Framework.FiniteModels.Signature} {formula : Formula 0} {term : Pattern}
 
 /-- The answers at the budgets that follow, each from the progress resumed to it and settled at it. -/
@@ -860,7 +894,7 @@ end Resumed
 
 /-- **What the executable settles of an answer its search leaves open**, at a budget: the deciders `askKnown` takes for
 the language. -/
-def settleKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (budget : ℕ) :
+def settleKnown (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (budget : ℕ) :
     Answer → Answer :=
   match certifiedProfileOf language fuel with
   | some profile =>
@@ -897,7 +931,7 @@ def settleKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (ter
     else thenDecide (sortsOf language fuel budget none (formsFor_none (reading := .syntax))) formula term
 
 /-- **`askKnown` is the search with the forms the executable knows, settled.** -/
-theorem askKnown_eq (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (hintBound budget : ℕ) :
+theorem askKnown_eq (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (hintBound budget : ℕ) :
     askKnown language fuel formula term hintBound budget =
       settleKnown language fuel formula term budget
         (askFound RelationEnv.empty language fuel formula term hintBound budget (formsOf language fuel)) := by
@@ -909,11 +943,11 @@ theorem askKnown_eq (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) 
 /-- The general search accepts evidence only for the reference reading
 or a behavioural formula covered by its canonical forms. Other queries
 pass directly to the decider at their requested budget. -/
-def needsProgress {env : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+def needsProgress {env : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
     (forms : Option (CanonicalForms env language fuel)) (formula : Formula 0) : Bool :=
   formsReference forms || forms.any fun profile => formula.behaviouralIn profile.labels
 
-theorem askFound_without_progress {env : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+theorem askFound_without_progress {env : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
     {forms : Option (CanonicalForms env language fuel)} {formula : Formula 0}
     (unused : needsProgress forms formula = false) (term : Pattern) (hintBound budget : ℕ) :
     askFound env language fuel formula term hintBound budget forms = .unknown budget := by
@@ -941,7 +975,7 @@ theorem askFound_without_progress {env : RelationEnv} {language : LanguageDef} {
 /-- **Ask the front door** about a term of a language, at each budget in turn, resuming the question's progress from
 one budget to the next, grown with the canonical forms the executable knows, and settling each answer as `askKnown`
 does. -/
-def answers (settings : Settings) (language : LanguageDef) (formula : Formula 0) (term : Pattern) (budgets : List ℕ) :
+def answers (settings : Settings) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (budgets : List ℕ) :
     List (ℕ × Answer) :=
   let language := flattenScoped language
   let forms := formsOf language settings.fuel
@@ -960,7 +994,7 @@ def answers (settings : Settings) (language : LanguageDef) (formula : Formula 0)
 
 /-- **Every resumed answer is the executable's answer at its budget**: resuming from one budget to the next answers as
 asking afresh. -/
-theorem answers_eq (settings : Settings) (language : LanguageDef) (formula : Formula 0) (term : Pattern)
+theorem answers_eq (settings : Settings) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern)
     (budgets : List ℕ) :
     ∀ entry ∈ answers settings language formula term budgets,
       entry.2 = answerWith settings language formula term entry.1 := by
@@ -1023,7 +1057,7 @@ open Mettapedia.GSLT.LanguageDef.DecidableRelations (Table tablesEnv isFirstOrde
 them, then, for a question the search leaves open, the bag parts decider (and, for guarded rules, the modal decider
 over its sorted successors), then the witness deciders. -/
 def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv) (tuplesFree : BagForms.TuplesSetFree relEnv)
-    (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (hintBound budget : ℕ) : Answer :=
+    (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (hintBound budget : ℕ) : Answer :=
   if hasBags language then
     if noEquations : language.equations = [] then
       if noAlgebra : language.hasAlgebraDeclarations = false then
@@ -1058,7 +1092,7 @@ def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv) (t
 section InEnvironment
 
 variable {relEnv : RelationEnv} {respects : BagForms.RespectsQueries relEnv} {tuplesFree : BagForms.TuplesSetFree relEnv}
-  {language : LanguageDef} {fuel : ℕ} {formula : Formula 0} {term : Pattern} {hintBound budget : ℕ}
+  {language : LanguageDef.Source} {fuel : ℕ} {formula : Formula 0} {term : Pattern} {hintBound budget : ℕ}
   {evidence : Evidence}
 
 /-- **What `askIn` establishes holds** in the environment, in the reading of its sorted bags. -/
@@ -1141,13 +1175,13 @@ end InEnvironment
 interpretation acts on the exact file presentation. The generic bag
 route uses the flattened congruence presentation. -/
 def tableReading (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv)
-    (tuplesFree : BagForms.TuplesSetFree relEnv) (language : LanguageDef) (fuel : ℕ) : LanguageReading :=
+    (tuplesFree : BagForms.TuplesSetFree relEnv) (language : LanguageDef.Source) (fuel : ℕ) : LanguageReading :=
   match certifiedProfileIn relEnv language fuel with
   | some profile => profile.forms.reading
   | none => formsReading (bagFormsIn relEnv respects tuplesFree (flattenScoped language) fuel)
 
 theorem bagFormsIn_reference (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv)
-    (tuplesFree : BagForms.TuplesSetFree relEnv) (language : LanguageDef) (fuel : ℕ) :
+    (tuplesFree : BagForms.TuplesSetFree relEnv) (language : LanguageDef.Source) (fuel : ℕ) :
     (formsReading (bagFormsIn relEnv respects tuplesFree language fuel)).rules = .reference := by
   unfold bagFormsIn
   split_ifs <;> rfl
@@ -1155,7 +1189,7 @@ theorem bagFormsIn_reference (relEnv : RelationEnv) (respects : BagForms.Respect
 /-- Ask in the supplied environment. An unrelated table cannot displace
 a certified reflective reading that is valid for this environment. -/
 def answerIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv)
-    (tuplesFree : BagForms.TuplesSetFree relEnv) (settings : Settings) (language : LanguageDef) (formula : Formula 0)
+    (tuplesFree : BagForms.TuplesSetFree relEnv) (settings : Settings) (language : LanguageDef.Source) (formula : Formula 0)
     (term : Pattern) (budget : ℕ) : Answer :=
   match certifiedProfileIn relEnv language settings.fuel with
   | some profile =>
@@ -1167,7 +1201,7 @@ def answerIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv)
 
 theorem answerIn_proved {relEnv : RelationEnv} {respects : BagForms.RespectsQueries relEnv}
     {tuplesFree : BagForms.TuplesSetFree relEnv} {settings : Settings}
-    {language : LanguageDef} {formula : Formula 0} {term : Pattern} {budget : ℕ} {evidence : Evidence}
+    {language : LanguageDef.Source} {formula : Formula 0} {term : Pattern} {budget : ℕ} {evidence : Evidence}
     (answered : answerIn relEnv respects tuplesFree settings language formula term budget = .proved evidence) :
     (referenceStructure relEnv language (tableReading relEnv respects tuplesFree language settings.fuel)).sat
       Env.closed formula term := by
@@ -1184,7 +1218,7 @@ theorem answerIn_proved {relEnv : RelationEnv} {respects : BagForms.RespectsQuer
 
 theorem answerIn_refuted {relEnv : RelationEnv} {respects : BagForms.RespectsQueries relEnv}
     {tuplesFree : BagForms.TuplesSetFree relEnv} {settings : Settings}
-    {language : LanguageDef} {formula : Formula 0} {term : Pattern} {budget : ℕ} {evidence : Evidence}
+    {language : LanguageDef.Source} {formula : Formula 0} {term : Pattern} {budget : ℕ} {evidence : Evidence}
     (answered : answerIn relEnv respects tuplesFree settings language formula term budget = .refuted evidence) :
     ¬ (referenceStructure relEnv language (tableReading relEnv respects tuplesFree language settings.fuel)).sat
       Env.closed formula term := by
@@ -1266,12 +1300,12 @@ def requests (relation : String) : Premise → Bool
 /-- These procedures use the resolved source rules, including their declared
 binding spines. The fresh service is an explicit choice of relation environment.
 The typed parallel reading is derived from the declarations. -/
-inductive ScopedQuery (language : LanguageDef) where
+inductive ScopedQuery (language : LanguageDef.Source) where
   | world (relation : String)
   | lexical (configuration : ScopedBags.Configuration language)
   | restricted (configuration : RestrictedBags.Configuration language)
 
-def scopedQuery (settings : Settings) (language : LanguageDef) :
+def scopedQuery (settings : Settings) (language : LanguageDef.Source) :
     Except String (Option (ScopedQuery language)) := do
   if let some relation := settings.allocate then
     if language.rewrites.any (fun r => r.premises.any (requests relation)) then
@@ -1282,14 +1316,14 @@ def scopedQuery (settings : Settings) (language : LanguageDef) :
     return (ScopedBags.discover language).map .lexical
   return none
 
-def ScopedQuery.run {language : LanguageDef} (query : ScopedQuery language) (env : RelationEnv)
+def ScopedQuery.run {language : LanguageDef.Source} (query : ScopedQuery language) (env : RelationEnv)
     (fuel : ℕ) (f : Formula 0) (t : Pattern) (budget : ℕ) : Answer :=
   match query with
   | .world relation => WorldAllocation.answer env relation language fuel f t budget
   | .lexical conf => ScopedBags.answer conf env fuel f t budget
   | .restricted conf => RestrictedBags.answer conf env fuel f t budget
 
-def ScopedQuery.structureAt {language : LanguageDef} (query : ScopedQuery language) (env : RelationEnv)
+def ScopedQuery.structureAt {language : LanguageDef.Source} (query : ScopedQuery language) (env : RelationEnv)
     (t : Pattern) : NativeStructure Pattern :=
   match query with
   | .world relation => referenceStructure
@@ -1298,7 +1332,7 @@ def ScopedQuery.structureAt {language : LanguageDef} (query : ScopedQuery langua
   | .restricted conf => referenceStructure env (RestrictedBags.presentation language conf.block)
       (RestrictedBags.reading conf.block)
 
-theorem ScopedQuery.proved {language : LanguageDef} {query : ScopedQuery language} {env : RelationEnv}
+theorem ScopedQuery.proved {language : LanguageDef.Source} {query : ScopedQuery language} {env : RelationEnv}
     {fuel budget : ℕ} {f : Formula 0} {t : Pattern} {e : Evidence}
     (answered : query.run env fuel f t budget = .proved e) :
     (query.structureAt env t).sat Env.closed f t := by
@@ -1307,7 +1341,7 @@ theorem ScopedQuery.proved {language : LanguageDef} {query : ScopedQuery languag
   | lexical => exact ScopedBags.answer_proved answered
   | restricted => exact RestrictedBags.answer_proved answered
 
-theorem ScopedQuery.refuted {language : LanguageDef} {query : ScopedQuery language} {env : RelationEnv}
+theorem ScopedQuery.refuted {language : LanguageDef.Source} {query : ScopedQuery language} {env : RelationEnv}
     {fuel budget : ℕ} {f : Formula 0} {t : Pattern} {e : Evidence}
     (answered : query.run env fuel f t budget = .refuted e) :
     ¬ (query.structureAt env t).sat Env.closed f t := by
@@ -1316,7 +1350,7 @@ theorem ScopedQuery.refuted {language : LanguageDef} {query : ScopedQuery langua
   | lexical => exact ScopedBags.answer_refuted answered
   | restricted => exact RestrictedBags.answer_refuted answered
 
-def ScopedQuery.withEnvironment {language : LanguageDef} {α : Type} (query : ScopedQuery language)
+def ScopedQuery.withEnvironment {language : LanguageDef.Source} {α : Type} (query : ScopedQuery language)
     (definitions tables : Option String) (run : RelationEnv → α) : Except String α := do
   if definitions.isSome then throw "definitions are only available for recursive CCS"
   let some text := tables | return run RelationEnv.empty
@@ -1328,7 +1362,7 @@ def ScopedQuery.withEnvironment {language : LanguageDef} {α : Type} (query : Sc
 /-- **The executable's answers at each budget**: a language beside tables in their environment (`answerIn`), CCS with
 recursion in the environment of the definitions given beside it (`answersRecursive`), every other language in the empty
 environment (`answers`). -/
-def answersFor (settings : Settings) (language : LanguageDef) (formula : Formula 0) (term : Pattern)
+def answersFor (settings : Settings) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern)
     (budgets : List ℕ) (definitionsText : Option String) (tablesText : Option String := none) :
     Except String (List (ℕ × Answer)) := do
   if let some query ← scopedQuery settings language then
@@ -1349,7 +1383,7 @@ def answersFor (settings : Settings) (language : LanguageDef) (formula : Formula
     | none => pure (answers settings language formula term budgets)
 
 /-- **The executable's answer at a budget**: as `answersFor`, asked once. -/
-def answerFor (settings : Settings) (language : LanguageDef) (formula : Formula 0) (term : Pattern) (budget : ℕ)
+def answerFor (settings : Settings) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (budget : ℕ)
     (definitionsText : Option String) (tablesText : Option String := none) : Except String Answer := do
   if let some query ← scopedQuery settings language then
     return ← query.withEnvironment definitionsText tablesText fun env =>

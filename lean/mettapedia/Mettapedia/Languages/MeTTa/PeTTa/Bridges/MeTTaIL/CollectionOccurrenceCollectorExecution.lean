@@ -253,7 +253,7 @@ theorem admission_returns (host : Effects.State) (rule : RewriteRule) (spec : Ru
   have small : index < 2 := by simpa using bounded
   interval_cases index <;> decide +kernel
 
-theorem sorting_returns (host : Effects.State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem sorting_returns (host : Effects.State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern) :
     PureReturns CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime [] host
       (apply "gslt:premise:open-well-sorted"

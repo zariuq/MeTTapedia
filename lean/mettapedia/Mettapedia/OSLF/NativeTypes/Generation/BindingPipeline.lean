@@ -51,7 +51,7 @@ inductive GenerationIssue where
   deriving DecidableEq, Repr
 
 structure Installed where
-  authored : LanguageDef
+  authored : LanguageDef.Source
   generated : Generated
   selectedTerms : (selectedConstructors authored generated.languageFragment).map Prod.fst =
     (plan generated).snapshot.language.terms
@@ -68,7 +68,7 @@ structure Installed where
 
 /-- Root rules and their authored recursive premises determine execution
 contexts. Generic contextual closure is not silently added to a presentation. -/
-def installGenerated (authored : LanguageDef) (generated : Generated) (logic : NativeLogic.Fragment) :
+def installGenerated (authored : LanguageDef.Source) (generated : Generated) (logic : NativeLogic.Fragment) :
     Except GenerationIssue Installed := do
   if origins : (selectedConstructors authored generated.languageFragment).map Prod.fst =
       (plan generated).snapshot.language.terms then

@@ -87,12 +87,12 @@ private def row (owner label : String) (i : Nat) (key : String) (r : RewriteRule
     list (ps.map demand),list (args.map arguments),
     list (locals.map fun (x,Γ,t) => list [jsonStrSyntax x,list (Γ.map sort),sort t]), list formation]
 
-def instruction (owner label : String) {base l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+def instruction (owner label : String) {base l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     (v : ResolvedCollections.Visit base R) : String :=
   let f := v.result.formation
   row owner label v.offer.position.val "rewrite" v.result.source f.input f.output f.premises f.locals
 
-def equation (owner label : String) {base l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+def equation (owner label : String) {base l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     (v : ResolvedEquations.Visit base R) : Except String String := do
   let c := v.formation.choice
   let ⟨.inr (.holds .equation),σ⟩ := c.site.body.2.head | throw "unexpected judgment for a law"

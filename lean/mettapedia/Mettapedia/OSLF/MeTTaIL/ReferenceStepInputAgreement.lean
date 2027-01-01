@@ -27,14 +27,14 @@ namespace Inputs
 
 /-- A closed call which cannot start. A request still missing a binding
 may have different instances for different answers. -/
-def blockedRequest (i : Inputs) (L : LanguageDef) (f : Frame) (bs : Bindings) (p : Premise) : Bool :=
+def blockedRequest (i : Inputs) (L : LanguageDef.Source) (f : Frame) (bs : Bindings) (p : Premise) : Bool :=
   match stepEndpoints p with
   | none => false
   | some (s, _) => (missing bs s).isEmpty &&
       (i.request? f bs (i.level f p) s []).all fun t =>
         L.rewrites.all fun r => (i.matchLeft r t).isEmpty
 
-theorem blockedRequest_impossible {i : Inputs} {L : LanguageDef} {f : Frame} {bs : Bindings}
+theorem blockedRequest_impossible {i : Inputs} {L : LanguageDef.Source} {f : Frame} {bs : Bindings}
     {p : Premise} {E : RelationEnv} {w : Witness} {result : Bindings}
     (stop : i.blockedRequest L f bs p = true)
     (valid : PremiseValid i E L f bs p w result) : False := by
@@ -60,13 +60,13 @@ theorem blockedRequest_impossible {i : Inputs} {L : LanguageDef} {f : Frame} {bs
       contradiction
 
 /-- Inspect all matches, preserving their initial bindings and reducts. -/
-def transfersAt (i k : Inputs) (L : LanguageDef) (s : Pattern) : Bool :=
+def transfersAt (i k : Inputs) (L : LanguageDef.Source) (s : Pattern) : Bool :=
   L.rewrites.all fun r => (i.matchLeft r s).all fun b =>
     match r.premises with
     | [] => decide (b ∈ k.matchLeft r s) && decide (ruleReduct? r b i = ruleReduct? r b k)
     | p :: _ => i.blockedRequest L (i.start r) b p
 
-theorem transfer {i k : Inputs} {E : RelationEnv} {L : LanguageDef} {s t : Pattern} {w : Witness}
+theorem transfer {i k : Inputs} {E : RelationEnv} {L : LanguageDef.Source} {s t : Pattern} {w : Witness}
     (checked : i.transfersAt k L s = true) (seen : StepValid i E L s w t) :
     StepValid k E L s w t := by
   cases seen with
@@ -89,7 +89,7 @@ theorem transfer {i k : Inputs} {E : RelationEnv} {L : LanguageDef} {s t : Patte
 
 end Inputs
 
-theorem fixed_iff_step_of_transfers {L : LanguageDef} {s : Pattern}
+theorem fixed_iff_step_of_transfers {L : LanguageDef.Source} {s : Pattern}
     (forward : Inputs.literal.transfersAt .schematic L s = true)
     (backward : Inputs.schematic.transfersAt .literal L s = true) (E : RelationEnv) (t : Pattern) :
     Fixed.Step E L s t ↔ Step E L s t :=
@@ -106,7 +106,7 @@ derivability or imposing a bound on the depth of a call.
 
 namespace Inputs
 
-variable {E : RelationEnv} {L : LanguageDef} {Q : Pattern → Prop} {i j : Inputs}
+variable {E : RelationEnv} {L : LanguageDef.Source} {Q : Pattern → Prop} {i j : Inputs}
 
 /-- A supplied request reads its variables from the current assignments.
 The choice of outputs cannot affect the request. -/
@@ -132,7 +132,7 @@ def AtInput (mode : InternalBoundaryPolicy) (Q : Pattern → Prop) (x : Pattern)
   | .presented choices => ∀ y ∈ choices x, Q y
 
 def AtGuard (mode : InternalBoundaryPolicy) (ctx : Option Frame)
-    (env : RelationEnv) (lang : LanguageDef) (bs : Bindings) (p : Premise) (out : Bindings) : Prop :=
+    (env : RelationEnv) (lang : LanguageDef.Source) (bs : Bindings) (p : Premise) (out : Bindings) : Prop :=
   match mode with
   | .presentation => out ∈ Guard.observe ctx env lang bs p
   | .equational T =>
@@ -147,7 +147,7 @@ def AtGuard (mode : InternalBoundaryPolicy) (ctx : Option Frame)
 /-- Sufficient local conditions for reading one occurrence. All elements
 of an iteration are checked in their own frames. Its assignments stay
 local to that iteration. -/
-inductive Port (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef) (i j : Inputs) :
+inductive Port (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef.Source) (i j : Inputs) :
     Frame → Frame → Bindings → Premise → (Bindings → Prop) → optParam InternalBoundaryPolicy .presentation → Prop
   | intro {mode f g bs p} {post : Bindings → Prop}
       (query : isBase p = true → ∀ result, AtGuard mode (i.scope f) E L bs p result →
@@ -164,7 +164,7 @@ inductive Port (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef) (i j :
           (bindParameter bs v x) b (fun _ => post bs) mode) :
       Port Q E L i j f g bs p post mode
 
-inductive Ports (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef) (i j : Inputs) :
+inductive Ports (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef.Source) (i j : Inputs) :
     Frame → Frame → Bindings → List Premise → (Bindings → Prop) →
       optParam InternalBoundaryPolicy .presentation → Prop
   | nil {mode f g bs} {post : Bindings → Prop} : post bs → Ports Q E L i j f g bs [] post mode
@@ -172,7 +172,7 @@ inductive Ports (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef) (i j 
       (∀ next, mid next → Ports Q E L i j (i.next f) (j.next g) next ps post mode) →
       Ports Q E L i j f g bs (p :: ps) post mode
 
-def CompatibleOn (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef) (i j : Inputs)
+def CompatibleOn (Q : Pattern → Prop) (E : RelationEnv) (L : LanguageDef.Source) (i j : Inputs)
     (mode : InternalBoundaryPolicy := .presentation) :=
   ∀ s, Q s → ∀ r ∈ L.rewrites, ∀ bs ∈ i.matchLeft r s,
     bs ∈ j.matchLeft r s ∧ Ports Q E L i j (i.start r) (j.start r) bs r.premises

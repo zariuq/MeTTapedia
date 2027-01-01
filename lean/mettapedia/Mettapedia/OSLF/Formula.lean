@@ -81,7 +81,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 /-- Behavioral property formulas for OSLF type systems.
 
     This is the "output artifact" of the OSLF algorithm: a concrete formula
-    language for expressing behavioral properties of terms in any `LanguageDef`.
+    language for expressing behavioral properties of terms in any `LanguageDef.Source`.
 
     Atomic predicates are named strings; their interpretation is provided
     separately via `AtomSem` (for proofs) or `AtomCheck` (for checking). -/
@@ -948,18 +948,18 @@ theorem semEnv_frame_irrelevant
 
 /-- Atomic observations for a language are semantic predicates: they may not
 distinguish presentations identified by the language's equations. -/
-abbrev EquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef) :=
+abbrev EquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :=
   String → EquationPredicate (langGSLTUsing relEnv lang)
 
 /-- Default-environment semantic atomic observations. -/
-abbrev EquationAtomSem (lang : LanguageDef) :=
+abbrev EquationAtomSem (lang : LanguageDef.Source) :=
   EquationAtomSemUsing RelationEnv.empty lang
 
 /-- Admit a raw family of atomic observations into the canonical OSLF when
 the language is certified equation-free.  This packages the resulting
 invariance theorem; it does not select a second formula semantics. -/
 def equationAtomSemUsingOfEquationFree
-    (relEnv : RelationEnv) {lang : LanguageDef}
+    (relEnv : RelationEnv) {lang : LanguageDef.Source}
     (equationFree : lang.isEquationFree = true)
     (interpretation : AtomSem) : EquationAtomSemUsing relEnv lang :=
   fun atom => equationPredicateUsingOfEquationFree
@@ -968,7 +968,7 @@ def equationAtomSemUsingOfEquationFree
 /-- Default-environment form of
 `equationAtomSemUsingOfEquationFree`. -/
 def equationAtomSemOfEquationFree
-    {lang : LanguageDef} (equationFree : lang.isEquationFree = true)
+    {lang : LanguageDef.Source} (equationFree : lang.isEquationFree = true)
     (interpretation : AtomSem) : EquationAtomSem lang :=
   equationAtomSemUsingOfEquationFree RelationEnv.empty equationFree interpretation
 
@@ -976,13 +976,13 @@ def equationAtomSemOfEquationFree
 taking the least equation-invariant family containing it.  This is the sole
 entry point for observations that have not supplied their own invariance
 proof; it does not construct a second, equation-blind logic. -/
-def saturateAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def saturateAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (interpretation : AtomSem) : EquationAtomSemUsing relEnv lang :=
   fun atom => saturatePredicate (langGSLTUsing relEnv lang) (interpretation atom)
 
 /-- Every authored observation holds in its modulo-equations admission. -/
 theorem holds_saturateAtomSemUsing
-    (relEnv : RelationEnv) (lang : LanguageDef) (interpretation : AtomSem)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (interpretation : AtomSem)
     (atom : String) (term : Pattern) :
     interpretation atom term →
       (saturateAtomSemUsing relEnv lang interpretation atom).1 term := by
@@ -1083,7 +1083,7 @@ theorem semEnv_setoidInvariant
 distinguish authored terms the equations identify.  A generator read in this
 frame intersects only over predicates of the logic, which is why the result is
 a predicate of the logic for *every* body. -/
-def equationFrameUsing (relEnv : RelationEnv) (lang : LanguageDef) : PredFrame where
+def equationFrameUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) : PredFrame where
   Mem := EquationInvariant (langGSLTUsing relEnv lang)
   mem_inter := by
     intro _ left right equivalent
@@ -1107,7 +1107,7 @@ every environment of invariant predicates, not only at the empty one, so the
 induction runs over that stronger claim; the generator case itself is then the
 frame's closure under intersection, with no condition on the body. -/
 theorem semEnv_equationInvariantUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
     ∀ env : ScopeEnv,
       (∀ index, EquationInvariant (langGSLTUsing relEnv lang) (env index)) →
@@ -1135,20 +1135,20 @@ theorem frameClosed_setoidFrame
     semEnv_setoidInvariant equations R respLeft respRight I atomsInvariant formula env envInv
 
 /-- The frame of the generated logic is the frame its equations select. -/
-theorem equationFrameUsing_eq_setoidFrame (relEnv : RelationEnv) (lang : LanguageDef) :
+theorem equationFrameUsing_eq_setoidFrame (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     equationFrameUsing relEnv lang = setoidFrame (langGSLTUsing relEnv lang).equations :=
   rfl
 
 /-- The empty scope environment consists of predicates of the logic. -/
 theorem equationInvariant_scopeEnv_empty
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ∀ index, EquationInvariant (langGSLTUsing relEnv lang) (ScopeEnv.empty index) :=
   fun _ _ _ _ => Iff.rfl
 
 /-- The frame of the generated logic is closed under the semantics, which is
 what makes a generated scope a fixed point there and not merely a bound. -/
 theorem frameClosed_equationFrameUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) :
     FrameClosed (langSemanticReducesUsing relEnv lang)
       (equationFrameUsing relEnv lang) (fun atom => (I atom).1) :=
@@ -1156,7 +1156,7 @@ theorem frameClosed_equationFrameUsing
     semEnv_equationInvariantUsing relEnv lang I formula env envInv
 
 /-- Formula semantics read in the frame of the generated logic. -/
-def langSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def langSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) : OSLFFormula → Pattern → Prop :=
   semEnv (langSemanticReducesUsing relEnv lang) (equationFrameUsing relEnv lang)
     (fun atom => (I atom).1) ScopeEnv.empty
@@ -1164,7 +1164,7 @@ def langSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
 /-- On a formula of the modal fragment the frame is never consulted, so the two
 readings are the same function. -/
 theorem langSemUsing_eq_sem_of_modalOnly
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula)
     (modal : OSLFFormula.modalOnly formula = true) :
     langSemUsing relEnv lang I formula
@@ -1177,7 +1177,7 @@ which the two readings coincide.  Beyond those the powerset intersection is
 taken in a lattice the generated logic does not have, and invariance genuinely
 fails without monotonicity — which is the reason `langSemUsing` exists. -/
 theorem sem_equationInvariantUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula)
     (modal : OSLFFormula.modalOnly formula = true) :
     EquationInvariant (langGSLTUsing relEnv lang)
@@ -1189,7 +1189,7 @@ theorem sem_equationInvariantUsing
 
 /-- Interpret every formula directly in the unique equation-respecting OSLF
 predicate frame. -/
-def langFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def langFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
     EquationPredicate (langGSLTUsing relEnv lang) :=
   ⟨langSemUsing relEnv lang I formula,
@@ -1197,21 +1197,21 @@ def langFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
       (equationInvariant_scopeEnv_empty relEnv lang)⟩
 
 /-- Default-environment semantic interpretation of formulas. -/
-def langFormulaSem (lang : LanguageDef) (I : EquationAtomSem lang) :
+def langFormulaSem (lang : LanguageDef.Source) (I : EquationAtomSem lang) :
     OSLFFormula → EquationPredicate (langGSLT lang) :=
   langFormulaSemUsing RelationEnv.empty lang I
 
 /-- The semantic interpretation agrees pointwise with the formula semantics
 read in the frame of the generated logic. -/
 theorem langFormulaSemUsing_apply
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) (term : Pattern) :
     langFormulaSemUsing relEnv lang I formula term ↔
       langSemUsing relEnv lang I formula term := Iff.rfl
 
 /-- Default-environment pointwise agreement. -/
 theorem langFormulaSem_apply
-    (lang : LanguageDef) (I : EquationAtomSem lang)
+    (lang : LanguageDef.Source) (I : EquationAtomSem lang)
     (formula : OSLFFormula) (term : Pattern) :
     langFormulaSem lang I formula term ↔
       langSemUsing RelationEnv.empty lang I formula term := Iff.rfl
@@ -1220,7 +1220,7 @@ theorem langFormulaSem_apply
 ordinary relational formula semantics over the step-modulo-equations
 relation. -/
 theorem langFormulaSemUsing_apply_sem_of_modalOnly
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) (term : Pattern)
     (modal : OSLFFormula.modalOnly formula = true) :
     langFormulaSemUsing relEnv lang I formula term ↔
@@ -1235,7 +1235,7 @@ recovers ordinary formula semantics over the primitive one-step relation.
 This theorem is the equation-free specialization; there is no parallel raw
 OSLF construction. -/
 theorem langFormulaSemUsing_saturate_iff_of_equation_free
-    (relEnv : RelationEnv) {lang : LanguageDef}
+    (relEnv : RelationEnv) {lang : LanguageDef.Source}
     (equationFree : lang.isEquationFree = true)
     (interpretation : AtomSem) (formula : OSLFFormula) (term : Pattern) :
     OSLFFormula.modalOnly formula = true →
@@ -1311,7 +1311,7 @@ existing categorical OSLF infrastructure. -/
 
     This follows from the definitions: both compute
     `fun p => ∃ q, langSemanticReduces lang p q ∧ (sem ... φ) q`. -/
-theorem sem_dia_eq_langDiamond (lang : LanguageDef)
+theorem sem_dia_eq_langDiamond (lang : LanguageDef.Source)
     (I : EquationAtomSem lang) (φ : OSLFFormula) :
     langFormulaSem lang I (.dia φ) = langDiamond lang (langFormulaSem lang I φ) :=
   by
@@ -1323,7 +1323,7 @@ theorem sem_dia_eq_langDiamond (lang : LanguageDef)
     exact Iff.rfl
 
 /-- `sem` of `◇ φ` equals `langDiamondUsing` for an explicit relation env. -/
-theorem sem_dia_eq_langDiamondUsing (relEnv : RelationEnv) (lang : LanguageDef)
+theorem sem_dia_eq_langDiamondUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (φ : OSLFFormula) :
     langFormulaSemUsing relEnv lang I (.dia φ) =
       langDiamondUsing relEnv lang (langFormulaSemUsing relEnv lang I φ) :=
@@ -1335,7 +1335,7 @@ theorem sem_dia_eq_langDiamondUsing (relEnv : RelationEnv) (lang : LanguageDef)
     simp only [langSemUsing, semEnv, langFormulaSemUsing_apply]
 
 /-- `sem` of `□ φ` equals `langBox` applied to `sem φ`. -/
-theorem sem_box_eq_langBox (lang : LanguageDef)
+theorem sem_box_eq_langBox (lang : LanguageDef.Source)
     (I : EquationAtomSem lang) (φ : OSLFFormula) :
     langFormulaSem lang I (.box φ) = langBox lang (langFormulaSem lang I φ) :=
   by
@@ -1347,7 +1347,7 @@ theorem sem_box_eq_langBox (lang : LanguageDef)
     exact Iff.rfl
 
 /-- `sem` of `□ φ` equals `langBoxUsing` for an explicit relation env. -/
-theorem sem_box_eq_langBoxUsing (relEnv : RelationEnv) (lang : LanguageDef)
+theorem sem_box_eq_langBoxUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (φ : OSLFFormula) :
     langFormulaSemUsing relEnv lang I (.box φ) =
       langBoxUsing relEnv lang (langFormulaSemUsing relEnv lang I φ) :=
@@ -1364,7 +1364,7 @@ This routes formula semantics through the presheaf graph object
 (`reductionGraphUsing`) rather than only the binary relation view. -/
 theorem sem_dia_eq_graphStepUsing
     (C : Type _) [CategoryTheory.Category C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (φ : OSLFFormula) {X : Opposite C} :
     (langFormulaSemUsing relEnv lang I (.dia φ)).1 =
       (fun p =>
@@ -1389,7 +1389,7 @@ This routes box semantics through the presheaf reduction graph object
 (`reductionGraphUsing`) instead of only the binary relation view. -/
 theorem sem_box_eq_graphIncomingUsing
     (C : Type _) [CategoryTheory.Category C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (φ : OSLFFormula) {X : Opposite C} :
     (langFormulaSemUsing relEnv lang I (.box φ)).1 =
       (fun p =>
@@ -1414,7 +1414,7 @@ This is the reusable graph-object form, independent of the concrete
 `reductionGraphUsing` construction. -/
 theorem sem_box_eq_graphObjIncomingUsing
     (C : Type _) [CategoryTheory.Category C]
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (G : Mettapedia.OSLF.Framework.ToposReduction.ReductionGraphObj C relEnv lang)
     (I : EquationAtomSemUsing relEnv lang) (φ : OSLFFormula) {X : Opposite C} :
     (langFormulaSemUsing relEnv lang I (.box φ)).1 =
@@ -1434,7 +1434,7 @@ theorem sem_box_eq_graphObjIncomingUsing
 /-- Default-env wrapper for graph-form `□` formula semantics. -/
 theorem sem_box_eq_graphIncoming
     (C : Type _) [CategoryTheory.Category C]
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (I : EquationAtomSem lang) (φ : OSLFFormula) {X : Opposite C} :
     (langFormulaSem lang I (.box φ)).1 =
       (fun p =>
@@ -1453,7 +1453,7 @@ theorem sem_box_eq_graphIncoming
 
     Since `sem (.dia φ) = langDiamond (sem φ)` and `sem (.box φ) = langBox (sem φ)`,
     the Galois connection `langGalois` lifts directly to formulas. -/
-theorem formula_galois (lang : LanguageDef) (I : EquationAtomSem lang)
+theorem formula_galois (lang : LanguageDef.Source) (I : EquationAtomSem lang)
     (φ ψ : OSLFFormula) :
     (∀ p, langFormulaSem lang I (.dia φ) p → langFormulaSem lang I ψ p) ↔
     (∀ p, langFormulaSem lang I φ p → langFormulaSem lang I (.box ψ) p) := by
@@ -1462,7 +1462,7 @@ theorem formula_galois (lang : LanguageDef) (I : EquationAtomSem lang)
   exact hg (langFormulaSem lang I φ) (langFormulaSem lang I ψ)
 
 /-- Formula-level Galois connection for explicit relation env. -/
-theorem formula_galoisUsing (relEnv : RelationEnv) (lang : LanguageDef)
+theorem formula_galoisUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (φ ψ : OSLFFormula) :
     (∀ p, langFormulaSemUsing relEnv lang I (.dia φ) p →
       langFormulaSemUsing relEnv lang I ψ p) ↔
@@ -1608,7 +1608,7 @@ def check (step : Pattern → List Pattern) (I : AtomCheck)
 /-! ## Scoped language semantics -/
 
 /-- The scoped relation is closed under the same equation setoid. -/
-theorem frameClosed_scoped (relEnv : RelationEnv) (lang : LanguageDef)
+theorem frameClosed_scoped (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) :
     FrameClosed (scopedSemanticReducesUsing relEnv lang)
       (equationFrameUsing relEnv lang) (fun atom => (I atom).1) :=
@@ -1618,14 +1618,14 @@ theorem frameClosed_scoped (relEnv : RelationEnv) (lang : LanguageDef)
     _ (fun atom => (I atom).2)
 
 /-- Scoped conditional rules, with the original equation-invariant atoms and frame. -/
-def scopedLangFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def scopedLangFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
     EquationPredicate (scopedGSLTUsing relEnv lang) :=
   ⟨semEnv (scopedSemanticReducesUsing relEnv lang) (equationFrameUsing relEnv lang)
     (fun atom => (I atom).1) ScopeEnv.empty formula,
     frameClosed_scoped relEnv lang I ScopeEnv.empty formula (equationInvariant_scopeEnv_empty relEnv lang)⟩
 
-theorem scopedLangFormulaSemUsing_eq_of_aligned (relEnv : RelationEnv) {lang : LanguageDef}
+theorem scopedLangFormulaSemUsing_eq_of_aligned (relEnv : RelationEnv) {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang) (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
     (scopedLangFormulaSemUsing relEnv lang I formula).1 = (langFormulaSemUsing relEnv lang I formula).1 := by
   change semEnv (scopedSemanticReducesUsing relEnv lang) _ _ _ formula = _
@@ -1633,12 +1633,12 @@ theorem scopedLangFormulaSemUsing_eq_of_aligned (relEnv : RelationEnv) {lang : L
   rfl
 
 /-- Formula checker over scoped, fixed-input steps with a supplied relation environment. -/
-def checkLangUsing (relEnv : RelationEnv) (lang : LanguageDef) (I : AtomCheck)
+def checkLangUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) (I : AtomCheck)
     (fuel : Nat) (p : Pattern) (φ : OSLFFormula) : CheckResult :=
   check (MeTTaIL.ScopedReduction.reductsUsing relEnv lang fuel) I fuel p φ
 
-/-- Formula checker entrypoint bound to a `LanguageDef` (default env). -/
-def checkLang (lang : LanguageDef) (I : AtomCheck)
+/-- Formula checker entrypoint bound to a `LanguageDef.Source` (default env). -/
+def checkLang (lang : LanguageDef.Source) (I : AtomCheck)
     (fuel : Nat) (p : Pattern) (φ : OSLFFormula) : CheckResult :=
   checkLangUsing RelationEnv.empty lang I fuel p φ
 
@@ -1808,7 +1808,7 @@ theorem check_sat_sound
 /-- Soundness for all fixed-input languages, including rules whose premises bind
 a variable that the result uses under an additional binder. -/
 theorem checkLangUsing_scoped_sound
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
@@ -1825,7 +1825,7 @@ theorem checkLangUsing_scoped_sound
 
 /-- The older contextual graph also validates the answer on aligned presentations. -/
 theorem checkLangUsing_sat_sound
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -1841,7 +1841,7 @@ When `checkLangUsing` establishes formula satisfaction at a concrete process
 state `p`, any representable arrow whose semantic action yields `p` is a member
 of the corresponding executable `Pattern → Prop`-induced Proc fiber. -/
 theorem checkLangUsing_sat_sound_sort_fiber
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -1871,7 +1871,7 @@ theorem checkLangUsing_sat_sound_sort_fiber
 /-- Generic `satisfies` corollary from checker soundness through
 `languageSortFiber_ofPatternPred` membership equivalence. -/
 theorem checkLangUsing_sat_sound_sort_fiber_mem_iff
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     (procSort : String := "Proc")
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
@@ -1968,7 +1968,7 @@ If `checkLangUsing` proves `.dia φ` as `sat`, then we get an explicit
 internal reduction edge witness in the presheaf graph semantics. -/
 theorem checkLangUsing_sat_sound_graph
     (C : Type _) [CategoryTheory.Category C]
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -2003,7 +2003,7 @@ If `checkLangUsing` proves `.box φ` as `sat`, then every incoming internal
 reduction edge into `p` has source satisfying `φ`. -/
 theorem checkLangUsing_sat_sound_graph_box
     (C : Type _) [CategoryTheory.Category C]
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -2034,7 +2034,7 @@ theorem checkLangUsing_sat_sound_graph_box
 
 /-- Soundness of `checkLang` (default env). -/
 theorem checkLang_sat_sound
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSem lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -2291,20 +2291,20 @@ These wrappers connect the executable predecessor-aware checker to the
 modulo-equations language semantics, enabling a non-trivial `.box` path. -/
 
 /-- Language-level predecessor-aware checker with explicit relation environment. -/
-def checkLangUsingWithPred (relEnv : RelationEnv) (lang : LanguageDef)
+def checkLangUsingWithPred (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (pred : Pattern → List Pattern)
     (I : AtomCheck) (fuel : Nat) (p : Pattern) (φ : OSLFFormula) : CheckResult :=
   checkWithPred (MeTTaIL.ScopedReduction.reductsUsing relEnv lang fuel) pred I fuel p φ
 
 /-- Default-env predecessor-aware checker. -/
-def checkLangWithPred (lang : LanguageDef)
+def checkLangWithPred (lang : LanguageDef.Source)
     (pred : Pattern → List Pattern)
     (I : AtomCheck) (fuel : Nat) (p : Pattern) (φ : OSLFFormula) : CheckResult :=
   checkLangUsingWithPred RelationEnv.empty lang pred I fuel p φ
 
 /-- Scoped soundness with a complete predecessor enumeration. -/
 theorem checkLangUsingWithPred_scoped_sound
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -2324,7 +2324,7 @@ theorem checkLangUsingWithPred_scoped_sound
 
 /-- On aligned languages a predecessor enumeration for the contextual graph suffices. -/
 theorem checkLangUsingWithPred_sat_sound
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
@@ -2344,7 +2344,7 @@ Unlike `checkLangUsing`, this route can actually produce `.sat` for `.box`
 when `pred` is complete for one-step predecessors. -/
 theorem checkLangUsingWithPred_sat_sound_graph_box
     (C : Type _) [CategoryTheory.Category C]
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
@@ -2385,7 +2385,7 @@ This keeps the checker-facing existence witness in the reusable
 `ReductionGraphObj` abstraction. -/
 theorem checkLangUsingWithPred_sat_sound_graphObj_dia
     (C : Type _) [CategoryTheory.Category C]
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
@@ -2419,7 +2419,7 @@ This variant avoids committing to the concrete `reductionGraphUsing`; it
 consumes any `ReductionGraphObj` carrying the endpoint law. -/
 theorem checkLangUsingWithPred_sat_sound_graphObj_box
     (C : Type _) [CategoryTheory.Category C]
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
@@ -2450,7 +2450,7 @@ theorem checkLangUsingWithPred_sat_sound_graphObj_box
 
 /-- Default-env predecessor-aware checker soundness. -/
 theorem checkLangWithPred_sat_sound
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSem lang}

@@ -512,7 +512,7 @@ theorem fires_iff {Γ a b s w t ids} :
 
 /-- Each named formation and each local witness in the source trace
 can be recovered from the firing at the same compiled occurrence. -/
-theorem trace_iff {l : LanguageDef} {S : TypedOccurrences.Sites l} {env : RelationEnv}
+theorem trace_iff {l : LanguageDef.Source} {S : TypedOccurrences.Sites l} {env : RelationEnv}
     {i : S.Site} {Γ a b s w t ids} :
     (∃ tr : TypedOccurrences.WithTyping.Trace env l S J Γ a b s w t,
       visits tr = i :: ids) ↔
@@ -605,7 +605,7 @@ open IndexedOperational IndexedOperational.OperationalColimits
 
 namespace TypedFirings.Contraction
 
-variable {l : LanguageDef} {S : TypedOccurrences.Sites l} {J : Typing}
+variable {l : LanguageDef.Source} {S : TypedOccurrences.Sites l} {J : Typing}
   {env : RelationEnv} {us vs : List RelationReads.Use}
 
 /-- Extra provider answers preserve the same tuple choice, including the
@@ -994,7 +994,7 @@ overloads and repetitions, or forget any part of them. -/
 theorem source_native_iff (e : ModuleGrammar.Entry) (free : FreeTypeContext)
     {I : Type*} [Finite I] (scope : I → List TypeExpr) (a b : I → TypeExpr)
     (x y : I → Pattern) (w : I → Witness)
-    (accept : ∀ {l : LanguageDef} (R : TypedOccurrenceReader.Reading l), I → List (Offer R) → Prop) :
+    (accept : ∀ {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l), I → List (Offer R) → Prop) :
     (Admits text input pick e ∧ ∃ s ∈ signatures modes e,
       ∃ (p : Plan e s.proposals) (h : p.Formed), ∀ i,
         ∃ tr : TypedOccurrences.Trace env p.language (p.receiver s.origin h).sites

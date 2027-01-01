@@ -53,7 +53,7 @@ theorem stuck_q (t : Pattern) : ¬ StepWith .presentation emptyEnv extended (ato
   cases h with
   | @rule _ _ _ r _ _ _ found matched _ _ =>
     have inside : r = seed ∨ r = finish ∨ r = use := by
-      simpa [extended,LanguageDef.ofCore] using List.mem_of_getElem? found
+      simpa [extended,LanguageDef.Source.ofRows] using List.mem_of_getElem? found
     have none : Inputs.schematic.matchLeft r (atom "Q") = [] := by
       rcases inside with rfl|rfl|rfl <;> decide +kernel
     rw [none] at matched
@@ -82,7 +82,7 @@ theorem seed_only {e : Equation} {d : Orientation} {depth : ℕ} {a b : Pattern}
     (step : Instance .schematic emptyEnv extended (level .schematic emptyEnv extended 0)
       e d depth a b) : a ≠ atom "P" ∧ b ≠ atom "P" := by
   have possible : e = toP ∨ e = toQ := by
-    simpa [extended,LanguageDef.ofCore] using given
+    simpa [extended,LanguageDef.Source.ofRows] using given
   have raw : Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw e = true := by
     rcases possible with rfl|rfl <;> decide +kernel
   rw [Instance,ite_eq_left raw] at step

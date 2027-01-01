@@ -54,7 +54,7 @@ private theorem names (x : Pattern) : (pattern x).Nodup := by
     · exact distinct (args _ ih [] .nil) _
     · exact args _ ih _ (by cases tail <;> simp)
 
-variable {env : Engine.RelationEnv} {l : Syntax.LanguageDef} {T : Setoid Pattern}
+variable {env : Engine.RelationEnv} {l : Syntax.LanguageDef.Source} {T : Setoid Pattern}
 
 mutual
 theorem self {x y : Pattern} (d : Witness)

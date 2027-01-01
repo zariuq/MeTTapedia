@@ -88,8 +88,8 @@ theorem matt_pure_boundary_package
 /-- Canonical composed theorem linking doctrine, commuting squares,
 and pullback functoriality with witness transport. -/
 theorem matt_canonical_runtime_behavioral_package
-    {L₁ L₂ L₃ : LanguageDef}
-    (L : LanguageDef)
+    {L₁ L₂ L₃ : LanguageDef.Source}
+    (L : LanguageDef.Source)
     (f : Hom L₁ L₂) (g : Hom L₂ L₃)
     (ψ : EquationPredicate (langGSLT L₃))
     {φ : EquationPredicate (langGSLT L₁)} {p : Pattern}

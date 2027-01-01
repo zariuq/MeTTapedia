@@ -32,7 +32,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-! ## Interpretation Domain -/
 
 /-- The objects of the interpreted λ-theory are the type names -/
-structure InterpObj (L : LanguageDef) where
+structure InterpObj (L : LanguageDef.Source) where
   name : String
   isType : name ∈ L.types
 deriving DecidableEq
@@ -40,11 +40,11 @@ deriving DecidableEq
 namespace InterpObj
 
 /-- Construct an object from a type name (if valid) -/
-def mk? (L : LanguageDef) (name : String) : Option (InterpObj L) :=
+def mk? (L : LanguageDef.Source) (name : String) : Option (InterpObj L) :=
   if h : name ∈ L.types then some ⟨name, h⟩ else none
 
 /-- The first type is the "process" type by convention -/
-def procType (L : LanguageDef) (h : L.types ≠ []) : InterpObj L :=
+def procType (L : LanguageDef.Source) (h : L.types ≠ []) : InterpObj L :=
   let d := L.types.head h
   let hmem : d.name ∈ L.types := by
     show d.name ∈ L.types.map (·.name)
@@ -56,7 +56,7 @@ end InterpObj
 /-! ## Constructor Signatures -/
 
 /-- A constructor's signature -/
-structure ConstructorSig (L : LanguageDef) where
+structure ConstructorSig (L : LanguageDef.Source) where
   name : String
   argTypes : List (InterpObj L)
   resultType : InterpObj L
@@ -64,15 +64,15 @@ structure ConstructorSig (L : LanguageDef) where
 /-! ## Pattern Interpretation -/
 
 /-- A context for pattern interpretation -/
-abbrev PatternContext (L : LanguageDef) := List (String × InterpObj L)
+abbrev PatternContext (L : LanguageDef.Source) := List (String × InterpObj L)
 
 /-- Pattern interpretation result -/
-inductive PatternInterp (L : LanguageDef) where
+inductive PatternInterp (L : LanguageDef.Source) where
   | term : InterpObj L → PatternInterp L
   | error : String → PatternInterp L
 
 /-- Interpret a pattern in a given context (simplified, non-recursive version) -/
-def interpretPatternShallow (L : LanguageDef) (ctx : PatternContext L) :
+def interpretPatternShallow (L : LanguageDef.Source) (ctx : PatternContext L) :
     Pattern → PatternInterp L
   | .fvar name =>
     match ctx.find? (fun p => p.1 == name) with
@@ -95,7 +95,7 @@ def interpretPatternShallow (L : LanguageDef) (ctx : PatternContext L) :
 
 /-- A well-formed language has at least one type -/
 structure WellFormedLanguage where
-  lang : LanguageDef
+  lang : LanguageDef.Source
   hasTypes : lang.types ≠ []
 
 /-! ## ρ-Calculus Facts -/

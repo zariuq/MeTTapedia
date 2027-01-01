@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.Framework.GrammarDerives
 public meta import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-!
-# Derived expression grammar: `MMDb → TypecodeInfo → LanguageDef`
+# Derived expression grammar: `MMDb → TypecodeInfo → LanguageDef.Source`
 
 The compiled mode (mode A) of Metamath expression hosting: the expression
 grammar is a **function of the database value** — floats become leaf
@@ -148,7 +148,7 @@ def sigRowToGrammarRule (r : SigRow) : GrammarRule :=
       | .hole n _ => .nonTerminal n) }
 
 def sigRowsToLanguageDef (name : String) (sorts : List String)
-    (rows : List SigRow) : LanguageDef :=
+    (rows : List SigRow) : LanguageDef.Source :=
   { name := name
     types := sorts.map TypeDecl.plain
     terms := rows.map sigRowToGrammarRule
@@ -177,7 +177,7 @@ def mmSigRows (db : MMDb) (info : TypecodeInfo) : List SigRow :=
 def MMDb.grammarTypecodes (db : MMDb) (info : TypecodeInfo) : List String :=
   ((db.floats.map (·.typecode)) ++ (db.syntaxAxioms info).map (·.typecode)).eraseDups
 
-def mmExprLanguageDef (db : MMDb) (info : TypecodeInfo) : LanguageDef :=
+def mmExprLanguageDef (db : MMDb) (info : TypecodeInfo) : LanguageDef.Source :=
   sigRowsToLanguageDef "MMExpr" (db.grammarTypecodes info) (mmSigRows db info)
 
 /-! ## Loud well-formedness (errors) and exclusions (notes) -/
@@ -422,7 +422,7 @@ def demo0Tc : TypecodeInfo := { provable := ["|-"], pairing := [("|-", "wff")] }
     r.items == [.hole "t" "term", .terminal "=", .hole "r" "term"])
 
 -- the derived languageDef validates and its grammar has 9 rules over 2 sorts
-#guard (LanguageDef.validate (mmExprLanguageDef demo0Db demo0Tc)).isEmpty
+#guard (LanguageDef.Source.validate (mmExprLanguageDef demo0Db demo0Tc)).isEmpty
 #guard (mmExprLanguageDef demo0Db demo0Tc).terms.length == 9
 
 -- negative fixtures: a corrupt database is REJECTED loudly, not massaged.

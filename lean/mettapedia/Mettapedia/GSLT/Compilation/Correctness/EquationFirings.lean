@@ -36,7 +36,7 @@ def finish (image : Image size) (depth : Nat) (tests : List Test) (initial : Bin
   (bodyAnswers (enumerate image depth)
     (CallFirings.visit perform tests initial fun _ final => .yield (.inr final))).filterMap Sum.getRight?
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def testsAt (sites : Pattern) (ps : List Premise) := ps.map (test sites)
 

@@ -27,7 +27,7 @@ namespace EquationSemantics.DerivedGeneratorWitness
 
 /-- The declaring collection-carrier or algebra rule of a presentation-derived
 occurrence. -/
-def rule {language : LanguageDef} {left right : Pattern} :
+def rule {language : LanguageDef.Source} {left right : Pattern} :
     DerivedGeneratorWitness language left right → GrammarRule
   | .bagPerm rule _ _ _ _ _ => rule
   | .setPerm rule _ _ _ _ _ => rule
@@ -38,7 +38,7 @@ def rule {language : LanguageDef} {left right : Pattern} :
   | .emptyUnit rule _ _ _ _ _ _ => rule
 
 /-- The declaring rule is authored by the language. -/
-theorem rule_mem {language : LanguageDef} {left right : Pattern} :
+theorem rule_mem {language : LanguageDef.Source} {left right : Pattern} :
     (witness : DerivedGeneratorWitness language left right) →
       witness.rule ∈ language.terms
   | .bagPerm _ _ _ member _ _ => member

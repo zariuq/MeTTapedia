@@ -12,7 +12,7 @@ A continued interactive GSLT is an iGSLT equipped with (i) one ordered
 authored interaction cut, (ii) a computable section of its equational
 quotient, and (iii) a declaration-derived proof that the cut contractum
 remains sorted after its continuations are wrapped.  These fields retain the
-exact `LanguageDef` selected by the underlying iGSLT.
+exact `LanguageDef.Source` selected by the underlying iGSLT.
 
 Clauses (i) and (iii) form `WrappableIGSLT`; `CIGSLT` adds clause (ii).  The
 Cost construction reads only the first structure, so it is defined there.
@@ -42,7 +42,7 @@ equivalence belongs to this structure. -/
 structure WrappableIGSLT where
   theory : IGSLT
   /-- Reflection is an admitted extension over the exact five-field source;
-  it is not part of the source `LanguageDef`. -/
+  it is not part of the source `LanguageDef.Source`. -/
   reflection : AdmittedProfile theory.presentation.presentation.language
   cut : InteractionCutPresentation theory
   continuationRetyping : ContinuationRetypingPlan cut

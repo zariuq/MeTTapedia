@@ -22,7 +22,7 @@ open ScopedElaboration ScopedElaboration.SchemaElaboration ScopedElaboration.Tar
 open EvaluationScopedSchemaTerms
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open private single_body from Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedObjects
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr}
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr}
 
 private theorem bodies_of_witness (c : Program l n ty)
     (defaults : Bodies (signatureOf l) (metaArities (language := l) (l.rewrites.get n) c.input.spec))

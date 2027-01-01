@@ -413,14 +413,14 @@ def binaryRule : RuleSchema :=
     conclusion := .apply "pair" [.fvar "x", .fvar "y"] }
 
 def binaryDefinition : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "compiled-plan-binary")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "compiled-plan-binary")
     { judgments := [{ head := "pair", arity := 2 }]
       rules := [binaryRule] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem binaryDefinition_valid :
     binaryDefinition.isValid = true := by

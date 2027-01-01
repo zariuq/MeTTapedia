@@ -425,24 +425,24 @@ adequate, and rewrite names are unique.  Reflective interpretations are
 separate extensions and therefore require no exclusion clause here.  A
 duplicated rewrite name would already be rejected by generated-definition
 admission (duplicate rule identifiers); the gate makes it locally checkable. -/
-def languageDirectTraceAdequate (language : LanguageDef) : Bool :=
+def languageDirectTraceAdequate (language : LanguageDef.Source) : Bool :=
   language.isEquationFree &&
     (language.rewrites.all rewriteDirectTraceAdequate &&
       decide (language.rewrites.map RewriteRule.name).Nodup)
 
-theorem languageDirectTraceAdequate_equationFree {language : LanguageDef}
+theorem languageDirectTraceAdequate_equationFree {language : LanguageDef.Source}
     (adequate : languageDirectTraceAdequate language = true) :
     language.isEquationFree = true := by
   simp only [languageDirectTraceAdequate, Bool.and_eq_true] at adequate
   exact adequate.1
 
-theorem languageDirectTraceAdequate_rules {language : LanguageDef}
+theorem languageDirectTraceAdequate_rules {language : LanguageDef.Source}
     (adequate : languageDirectTraceAdequate language = true) :
     ∀ rule ∈ language.rewrites, rewriteDirectTraceAdequate rule = true := by
   simp only [languageDirectTraceAdequate, Bool.and_eq_true] at adequate
   exact List.all_eq_true.mp adequate.2.1
 
-theorem languageDirectTraceAdequate_nodupNames {language : LanguageDef}
+theorem languageDirectTraceAdequate_nodupNames {language : LanguageDef.Source}
     (adequate : languageDirectTraceAdequate language = true) :
     (language.rewrites.map RewriteRule.name).Nodup := by
   simp only [languageDirectTraceAdequate, Bool.and_eq_true,
@@ -477,7 +477,7 @@ theorem tracePremisesModed_congruence_shape :
 
 /-- Adequate premise chains are congruence-only, so the adequate fragment
 refines the direct-trace premise gate. -/
-theorem directTraceSupported_of_adequate {language : LanguageDef}
+theorem directTraceSupported_of_adequate {language : LanguageDef.Source}
     (adequate : languageDirectTraceAdequate language = true) :
     languageDirectTraceSupported language = true := by
   simp only [languageDirectTraceSupported, Bool.and_eq_true]
@@ -1796,7 +1796,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-- One authored step at a bounded contextual depth remains valid at every
 larger depth. -/
-theorem stepAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem stepAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {fuel fuel' : Nat} (le : fuel ≤ fuel') {source target : Pattern}
     (evidence : StepAt base lang fuel source target) :
     StepAt base lang fuel' source target :=
@@ -1804,7 +1804,7 @@ theorem stepAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef}
 
 /-- Premise-chain evidence at a bounded contextual depth remains valid at
 every larger depth. -/
-theorem premisesAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem premisesAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {fuel fuel' : Nat} (le : fuel ≤ fuel') {initial final : Bindings}
     {premises : List Premise}
     (evidence : PremisesAt base lang fuel initial premises final) :
@@ -2122,11 +2122,11 @@ private theorem find?_mapped_rewrite {rewrites : List RewriteRule}
 /-- Looking up an adequate rewrite's generated identifier yields exactly its
 generated schema. -/
 theorem generated_lookup_rewrite (source : DirectTraceLanguage)
-    (nodupNames : (source.toLanguageDef.rewrites.map RewriteRule.name).Nodup)
-    {rewrite : RewriteRule} (member : rewrite ∈ source.toLanguageDef.rewrites) :
+    (nodupNames : (source.toSource.rewrites.map RewriteRule.name).Nodup)
+    {rewrite : RewriteRule} (member : rewrite ∈ source.toSource.rewrites) :
     (stepTraceDefinition source).lookupRule? (rewriteStepRule rewrite).id =
       some (rewriteStepRule rewrite) := by
-  show (source.toLanguageDef.rewrites.map rewriteStepRule ++
+  show (source.toSource.rewrites.map rewriteStepRule ++
       [stepReflRule, stepTransRule]).find? _ = _
   rw [List.find?_append, find?_mapped_rewrite nodupNames member]
   rfl
@@ -2138,7 +2138,7 @@ private theorem length_step_rewrite_id (name : String) :
 
 private theorem mapped_find?_fixed_none (source : DirectTraceLanguage)
     {fixedId : RuleId} (shortLength : fixedId.value.length < 13) :
-    (source.toLanguageDef.rewrites.map rewriteStepRule).find?
+    (source.toSource.rewrites.map rewriteStepRule).find?
         (fun candidate => decide (candidate.id = fixedId)) = none := by
   apply List.find?_eq_none.mpr
   intro candidate candidateMember
@@ -2156,7 +2156,7 @@ private theorem mapped_find?_fixed_none (source : DirectTraceLanguage)
 theorem generated_lookup_refl (source : DirectTraceLanguage) :
     (stepTraceDefinition source).lookupRule? ⟨"steps-refl"⟩ =
       some stepReflRule := by
-  show (source.toLanguageDef.rewrites.map rewriteStepRule ++
+  show (source.toSource.rewrites.map rewriteStepRule ++
       [stepReflRule, stepTransRule]).find? _ = _
   rw [List.find?_append,
     mapped_find?_fixed_none source (fixedId := ⟨"steps-refl"⟩)
@@ -2167,7 +2167,7 @@ theorem generated_lookup_refl (source : DirectTraceLanguage) :
 theorem generated_lookup_trans (source : DirectTraceLanguage) :
     (stepTraceDefinition source).lookupRule? ⟨"steps-trans"⟩ =
       some stepTransRule := by
-  show (source.toLanguageDef.rewrites.map rewriteStepRule ++
+  show (source.toSource.rewrites.map rewriteStepRule ++
       [stepReflRule, stepTransRule]).find? _ = _
   rw [List.find?_append,
     mapped_find?_fixed_none source (fixedId := ⟨"steps-trans"⟩)
@@ -2180,11 +2180,11 @@ or one of the two trace schemas. -/
 theorem generated_lookup_inversion (source : DirectTraceLanguage)
     {ruleId : RuleId} {rule : RuleSchema}
     (lookup : (stepTraceDefinition source).lookupRule? ruleId = some rule) :
-    (∃ rewrite ∈ source.toLanguageDef.rewrites, rule = rewriteStepRule rewrite) ∨
+    (∃ rewrite ∈ source.toSource.rewrites, rule = rewriteStepRule rewrite) ∨
       rule = stepReflRule ∨ rule = stepTransRule := by
   have member : rule ∈ (stepTraceDefinition source).rules :=
     List.mem_of_find?_eq_some lookup
-  have memberSplit : rule ∈ source.toLanguageDef.rewrites.map rewriteStepRule ∨
+  have memberSplit : rule ∈ source.toSource.rewrites.map rewriteStepRule ∨
       rule ∈ [stepReflRule, stepTransRule] := List.mem_append.mp member
   rcases memberSplit with mapped | fixed
   · obtain ⟨rewrite, rewriteMember, ruleEq⟩ := List.mem_map.mp mapped
@@ -2404,7 +2404,7 @@ definition admission. -/
 theorem generated_rule_isValidV1 (source : DirectTraceLanguage)
     (valid : (stepTraceDefinition source).isValid = true)
     {rewrite : RewriteRule}
-    (rewriteMember : rewrite ∈ source.toLanguageDef.rewrites) :
+    (rewriteMember : rewrite ∈ source.toSource.rewrites) :
     RuleSchema.isLocallyValid (rewriteStepRule rewrite) = true :=
   rule_isValidV1_of_isValid valid
     (List.mem_append_left _ (List.mem_map_of_mem rewriteMember))
@@ -2444,7 +2444,7 @@ schema pattern of the generated rule. -/
 theorem generated_zip_cover (source : DirectTraceLanguage)
     (valid : (stepTraceDefinition source).isValid = true)
     {rewrite : RewriteRule}
-    (rewriteMember : rewrite ∈ source.toLanguageDef.rewrites)
+    (rewriteMember : rewrite ∈ source.toSource.rewrites)
     {arguments : List Pattern}
     (argumentsValid : argumentsValidAt
       (rewriteStepRule rewrite).metavariables arguments = true)
@@ -2465,9 +2465,9 @@ binding application with the positional assignment, on premises and
 conclusion alike. -/
 theorem generated_rewrite_instantiation (source : DirectTraceLanguage)
     (valid : (stepTraceDefinition source).isValid = true)
-    (nodupNames : (source.toLanguageDef.rewrites.map RewriteRule.name).Nodup)
+    (nodupNames : (source.toSource.rewrites.map RewriteRule.name).Nodup)
     {rewrite : RewriteRule}
-    (rewriteMember : rewrite ∈ source.toLanguageDef.rewrites)
+    (rewriteMember : rewrite ∈ source.toSource.rewrites)
     (ruleAdequate : rewriteDirectTraceAdequate rewrite = true)
     {arguments : List Pattern}
     (argumentsValid : argumentsValidAt
@@ -2534,9 +2534,9 @@ definition. -/
 private def generalSoundClaim (source : DirectTraceLanguage)
     (goal : Pattern) : Prop :=
   (∀ stepSource stepTarget, goal = stepJudgment stepSource stepTarget →
-    langReduces source.toLanguageDef stepSource stepTarget) ∧
+    langReduces source.toSource stepSource stepTarget) ∧
   (∀ stepSource stepTarget, goal = stepsJudgment stepSource stepTarget →
-    Relation.ReflTransGen (langReduces source.toLanguageDef) stepSource stepTarget)
+    Relation.ReflTransGen (langReduces source.toSource) stepSource stepTarget)
 
 /-- Declarative premise evidence built from checked child certificates,
 walking the moded congruence chain. -/
@@ -2547,7 +2547,7 @@ private theorem sound_premise_chain (source : DirectTraceLanguage)
       (child : Derivation (generatedValidated source valid) goal),
       derivationHeight child < heightBound →
       ∀ stepSource stepTarget, goal = stepJudgment stepSource stepTarget →
-        langReduces source.toLanguageDef stepSource stepTarget) :
+        langReduces source.toSource stepSource stepTarget) :
     ∀ (premises : List Premise)
       (children : DerivationList (generatedValidated source valid)
         ((rewritePremiseJudgments premises).map (applyBindings σ)))
@@ -2562,7 +2562,7 @@ private theorem sound_premise_chain (source : DirectTraceLanguage)
           (Bindings.lookup σ name).isSome)
       (_ : derivationListHeight children < heightBound),
       ∃ finalBindings fuel,
-        PremisesAt (engineBasePremises RelationEnv.empty) source.toLanguageDef
+        PremisesAt (engineBasePremises RelationEnv.empty) source.toSource
           fuel current premises finalBindings ∧
         bindingsAgreeWith σ finalBindings ∧
         (∀ name ∈ finalNames, (Bindings.lookup finalBindings name).isSome)
@@ -2641,7 +2641,7 @@ private theorem sound_premise_chain (source : DirectTraceLanguage)
 is a declarative step, and of a `Steps` judgment a declarative reduction
 sequence. -/
 private theorem general_sound_bounded (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true) :
     ∀ (bound : Nat) {goal : Pattern}
       (derivation : Derivation (generatedValidated source valid) goal),
@@ -2756,7 +2756,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                       (childSound child heightLt).1 s t gEq)
                     rewrite.premises children chain initialAgrees
                     initialCover σTargetCover heightsOK
-                have applyFinal : applyBindingsForRule source.toLanguageDef
+                have applyFinal : applyBindingsForRule source.toSource
                     rewrite finalBindings =
                       applyBindings (zipBindings (rewriteStepRule rewrite).metavariables
                       ruleInstance.arguments) rewrite.right := by
@@ -2773,7 +2773,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                     (finalCover name nameFinal)
                   rw [valueEq, bindingsAgreeWith_lookup finalAgrees valueEq]
                 have initialMember' : initialBindings ∈
-                    matchPatternForRule source.toLanguageDef rewrite
+                    matchPatternForRule source.toSource rewrite
                       (applyBindings (zipBindings (rewriteStepRule rewrite).metavariables
                       ruleInstance.arguments) rewrite.left) := by
                   rw [matchPatternForRule_eq_syntactic]
@@ -2858,7 +2858,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
 
 /-- Soundness of a single checked derivation. -/
 private theorem general_sound_derivation (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true) {goal : Pattern}
     (derivation : Derivation (generatedValidated source valid) goal) :
     generalSoundClaim source goal :=
@@ -3054,7 +3054,7 @@ private theorem complete_premise_chain (source : DirectTraceLanguage)
     (valid : (stepTraceDefinition source).isValid = true)
     {innerFuel : Nat}
     (stepComplete : ∀ {stepSource stepTarget : Pattern},
-      StepAt (engineBasePremises RelationEnv.empty) source.toLanguageDef
+      StepAt (engineBasePremises RelationEnv.empty) source.toSource
         innerFuel stepSource stepTarget →
       wellFormedTerm stepSource →
       Nonempty (Derivation (generatedValidated source valid)
@@ -3063,7 +3063,7 @@ private theorem complete_premise_chain (source : DirectTraceLanguage)
       (_ : tracePremisesModed boundNames premises = some finalNames)
       {current finalBindings : Bindings}
       (_ : PremisesAt (engineBasePremises RelationEnv.empty)
-        source.toLanguageDef innerFuel current premises finalBindings)
+        source.toSource innerFuel current premises finalBindings)
       (_ : ∀ sourcePattern targetPattern,
         Premise.congruence sourcePattern targetPattern ∈ premises →
         Pattern.isWellScoped sourcePattern = true ∧
@@ -3187,10 +3187,10 @@ private theorem complete_premise_chain (source : DirectTraceLanguage)
 checker-well-formed source has a checked `Step` certificate, and steps
 preserve checker well-formedness. -/
 private theorem general_complete_stepAt (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true) :
     ∀ (fuel : Nat) {stepSource stepTarget : Pattern},
-      StepAt (engineBasePremises RelationEnv.empty) source.toLanguageDef fuel
+      StepAt (engineBasePremises RelationEnv.empty) source.toSource fuel
         stepSource stepTarget →
       wellFormedTerm stepSource →
       Nonempty (Derivation (generatedValidated source valid)
@@ -3372,13 +3372,13 @@ theorem generated_trans_instantiates (source : DirectTraceLanguage)
 direct-trace language, a checked `Step` certificate from a checker-well-formed
 source exists exactly when the language takes the declarative step. -/
 theorem directTrace_step_adequacy (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
     Nonempty (Derivation (generatedValidated source valid)
         (stepJudgment stepSource stepTarget)) ↔
-      langReduces source.toLanguageDef stepSource stepTarget := by
+      langReduces source.toSource stepSource stepTarget := by
   constructor
   · rintro ⟨derivation⟩
     exact (general_sound_derivation source adequate valid derivation).1
@@ -3389,20 +3389,20 @@ theorem directTrace_step_adequacy (source : DirectTraceLanguage)
 
 /-- Declarative steps preserve the checker's argument discipline. -/
 theorem directTrace_step_preserves_wellFormed (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
-    (step : langReduces source.toLanguageDef stepSource stepTarget)
+    (step : langReduces source.toSource stepSource stepTarget)
     (wfSource : wellFormedTerm stepSource) : wellFormedTerm stepTarget := by
   obtain ⟨fuel, evidence⟩ := step
   exact (general_complete_stepAt source adequate valid fuel evidence
     wfSource).2
 
 private theorem general_star_complete (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
-    (star : Relation.ReflTransGen (langReduces source.toLanguageDef)
+    (star : Relation.ReflTransGen (langReduces source.toSource)
       stepSource stepTarget)
     (wfSource : wellFormedTerm stepSource) :
     Nonempty (Derivation (generatedValidated source valid)
@@ -3436,13 +3436,13 @@ private theorem general_star_complete (source : DirectTraceLanguage)
 checker-well-formed source exists exactly when the language takes a
 reflexive-transitive reduction sequence. -/
 theorem directTrace_steps_adequacy (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
     Nonempty (Derivation (generatedValidated source valid)
         (stepsJudgment stepSource stepTarget)) ↔
-      Relation.ReflTransGen (langReduces source.toLanguageDef)
+      Relation.ReflTransGen (langReduces source.toSource)
         stepSource stepTarget := by
   constructor
   · rintro ⟨derivation⟩
@@ -3454,11 +3454,11 @@ theorem directTrace_steps_adequacy (source : DirectTraceLanguage)
 /-- One-step reduction is exactly existence of an accepted finite
 certificate over the generated definition. -/
 theorem directTrace_step_iff_certificate (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
-    langReduces source.toLanguageDef stepSource stepTarget ↔
+    langReduces source.toSource stepSource stepTarget ↔
       ∃ proof : RawProof,
         checkRaw (generatedValidated source valid)
           (stepJudgment stepSource stepTarget) proof = true := by
@@ -3472,11 +3472,11 @@ theorem directTrace_step_iff_certificate (source : DirectTraceLanguage)
 /-- Reachability is exactly existence of an accepted finite trace
 certificate over the generated definition. -/
 theorem directTrace_reachability_iff_certificate (source : DirectTraceLanguage)
-    (adequate : languageDirectTraceAdequate source.toLanguageDef = true)
+    (adequate : languageDirectTraceAdequate source.toSource = true)
     (valid : (stepTraceDefinition source).isValid = true)
     {stepSource stepTarget : Pattern}
     (wfSource : wellFormedTerm stepSource) :
-    Relation.ReflTransGen (langReduces source.toLanguageDef)
+    Relation.ReflTransGen (langReduces source.toSource)
         stepSource stepTarget ↔
       ∃ proof : RawProof,
         checkRaw (generatedValidated source valid)

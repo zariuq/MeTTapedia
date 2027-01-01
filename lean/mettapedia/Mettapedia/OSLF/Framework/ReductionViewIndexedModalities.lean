@@ -27,12 +27,12 @@ open Mettapedia.OSLF.Framework.DerivedTyping
 
 /-- A reduction carrier selected from the sorts of one authored language. -/
 structure ReductionView
-    (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) where
+    (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) where
   carrier : LangSort language
 
 namespace ReductionView
 
-def role {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+def role {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     (view : ReductionView language) {domain codomain : LangSort language}
     (arrow : SortArrow language domain codomain) : ConstructorRole :=
   classifyArrow language view.carrier.val arrow
@@ -40,7 +40,7 @@ def role {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
 /-- A quoting observation forces the arrow's domain to be the selected
 reduction carrier. -/
 theorem role_eq_quoting_iff
-    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     (view : ReductionView language) {domain codomain : LangSort language}
     (arrow : SortArrow language domain codomain) :
     view.role arrow = .quoting ↔ domain.val = view.carrier.val :=
@@ -49,7 +49,7 @@ theorem role_eq_quoting_iff
 /-- Reflection likewise depends on the selected carrier, with the usual
 domain-side exclusion. -/
 theorem role_eq_reflecting_iff
-    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     (view : ReductionView language) {domain codomain : LangSort language}
     (arrow : SortArrow language domain codomain) :
     view.role arrow = .reflecting ↔

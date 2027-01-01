@@ -237,7 +237,7 @@ constructor check.  This is the structural bridge that lets an authored
 source certificate qualify its occurrence-local embedding without reopening
 constructor lookup for every generated rule. -/
 @[simp] theorem fixedConstructorsValid_renameFVars
-    (language : LanguageDef) (rename : String → String)
+    (language : LanguageDef.Source) (rename : String → String)
     (pattern : Pattern) :
     fixedConstructorsValid language (Pattern.renameFVars rename pattern) =
       fixedConstructorsValid language pattern := by

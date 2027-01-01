@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.Core.InferenceColimits
 /-!
 # Specialization: an authored extension stage compiles to the transform step, correctly
 
-A language is a five-field core together with conservative extension stages
+A language is a five-field presentation together with conservative extension stages
 (`ConservativeExtension.ExtendedLanguage`). A stage declares judgments and ordered rule schemas over
 raw patterns: each schema declares its formals, names at exact binder depths, and its premises and
 conclusion are patterns that use those formals, binders and explicit substitution nodes.
@@ -472,7 +472,7 @@ theorem extension_specialization (extended : ExtendedLanguage)
 
 /-- **Specialization over a language definition**: the same, for the conservative extension of the core
 of a language definition. -/
-theorem language_specialization (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+theorem language_specialization (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (extension : Mettapedia.GSLT.Core.ConservativeExtension.Extension
       (Mettapedia.GSLT.Core.ConservativeExtension.coreOf language))
     (supported : ∀ rule ∈ extension.newRules, Supported rule) (pattern : Pattern) :

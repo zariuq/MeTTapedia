@@ -34,7 +34,7 @@ open Syntax
 
 section Positions
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 mutual
   /-- **Predicates that hold everywhere hold at every position.** -/
@@ -348,7 +348,7 @@ end Positions
 
 section Walks
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- The data and variable branches of a fusion step; leaves the structural branch with `data`,
 `occurs`, and `structural` for the first walk's result. -/
@@ -731,7 +731,7 @@ end Walks
 
 section Normal
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] [DecidableEq G] {reading : DataReading decl G}
 
 /-- A function on patterns that, on data words, denotes the function `Φ` on `G ∗ F(V)`. -/
@@ -858,7 +858,7 @@ end Normal
 
 section Action
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] [DecidableEq G] {reading : DataReading decl G}
 
 /-- The conjugated coefficient of a decoration bound inside the acted term. -/
@@ -1044,7 +1044,7 @@ end Action
 
 section Datum
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] [DecidableEq G] {reading : DataReading decl G}
 
 omit [DecidableEq G] in

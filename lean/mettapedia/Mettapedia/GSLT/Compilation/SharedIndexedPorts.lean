@@ -16,7 +16,7 @@ remain equal. -/
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings matchPattern)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Witness stepsAt)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -51,12 +51,12 @@ private theorem evidence_numbered {old new_ : List Fact} (qs : List Call) (b : B
     rintro ⟨i,next⟩ _
     rw [ih next (fun a mem => same a (List.mem_cons_of_mem _ mem))]
 
-def relationsAt (l : LanguageDef) (calls : Nat → List Call) (s : Pattern) : List String :=
+def relationsAt (l : LanguageDef.Source) (calls : Nat → List Call) (s : Pattern) : List String :=
   (List.range l.rewrites.length).flatMap fun i => match l.rewrites[i]? with
     | none => []
     | some r => if (matchPattern r.left s).isEmpty then [] else (calls i).map Prod.fst
 
-theorem numbered_replay {old new_ : List Fact} (l : LanguageDef) (calls : Nat → List Call) (s : Pattern)
+theorem numbered_replay {old new_ : List Fact} (l : LanguageDef.Source) (calls : Nat → List Call) (s : Pattern)
     (same : ∀ n ∈ relationsAt l calls s, numbered old n = numbered new_ n) :
     frontier old l calls s = frontier new_ l calls s := by
   unfold IndexedQueryWitnesses.frontier
@@ -81,16 +81,16 @@ theorem numbered_replay {old new_ : List Fact} (l : LanguageDef) (calls : Nat �
 
 /-- Test the numbered relation slices once each. Absolute ordinals are a
 part of this observation, including when two rows have equal values. -/
-def numberedCheck (old new_ : List Fact) (l : LanguageDef) (calls : Nat → List Call) (s : Pattern) : Bool :=
+def numberedCheck (old new_ : List Fact) (l : LanguageDef.Source) (calls : Nat → List Call) (s : Pattern) : Bool :=
   (relationsAt l calls s).eraseDups.all fun name => numbered old name == numbered new_ name
 
-theorem numberedCheck_sound {old new_ : List Fact} (l : LanguageDef) (calls : Nat → List Call) (s : Pattern)
+theorem numberedCheck_sound {old new_ : List Fact} (l : LanguageDef.Source) (calls : Nat → List Call) (s : Pattern)
     (accepted : numberedCheck old new_ l calls s = true) : frontier old l calls s = frontier new_ l calls s :=
   numbered_replay l calls s (fun n mem => beq_iff_eq.mp (List.all_eq_true.mp accepted n (List.mem_eraseDups.mpr mem)))
 
 abbrev FactWitness := List Nat × Witness
 
-def indexedCandidates (facts : List Fact) (l : LanguageDef) (calls : Nat → List Call) (value : Tree) :
+def indexedCandidates (facts : List Fact) (l : LanguageDef.Source) (calls : Nat → List Call) (value : Tree) :
     List (FactWitness × Pattern) :=
   match term? value with
   | none => []
@@ -98,7 +98,7 @@ def indexedCandidates (facts : List Fact) (l : LanguageDef) (calls : Nat → Lis
 
 /-- Transfer a populated indexed entry to a new fact snapshot on the
 same heap. A refusal leaves the caller free to run the ordinary miss. -/
-def Memo.reuseNumbered? {l : LanguageDef} {calls : Nat → List Call} {vs : List Tree}
+def Memo.reuseNumbered? {l : LanguageDef.Source} {calls : Nat → List Call} {vs : List Tree}
     (old new_ : List Fact) (prior : Memo (indexedCandidates old l calls) vs)
     (now : Memo (indexedCandidates new_ l calls) vs) (i : Nat) :
     Option (Memo (indexedCandidates new_ l calls) vs) :=

@@ -394,7 +394,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
 open ConditionalExecution (conversion)
 
 variable (select : Nat → Bool) (policy : InternalBoundaryPolicy)
-    (env : Engine.RelationEnv) (lang : LanguageDef)
+    (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 /-- The root uses the public schematic matching and emission instructions.
 An internal call can use the spelling as given, a supplied list or a
@@ -478,7 +478,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
 open ScopedContexts (Reading compile source fires move)
 open ConditionalExecution (conversion)
 
-variable (select : Nat → Bool) (mode : Reading) (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (select : Nat → Bool) (mode : Reading) (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def graph {n : Nat} (lib : PathsModulo.Library n) :=
   equalityGSLT Pattern (fun s t => ∃ a b w, conversion lib s a ∧

@@ -64,7 +64,7 @@ def lowerRow (tokenSorts : List String) (r : GrammarRule) : Option Prod := do
   pure { label := r.label, lhs := r.category, rhs }
 
 /-- Production 0 is the augmented start `rdr-accept-start → start $eof`; the rows follow in order. -/
-def productions (tokenSorts : List String) (start : String) (lang : LanguageDef) :
+def productions (tokenSorts : List String) (start : String) (lang : LanguageDef.Source) :
     Option (List Prod) := do
   let rows ← lang.terms.mapM (lowerRow tokenSorts)
   pure ({ label := "rdr-accept-start", lhs := "rdr-accept-start", rhs := [.nt start, .eof] } :: rows)

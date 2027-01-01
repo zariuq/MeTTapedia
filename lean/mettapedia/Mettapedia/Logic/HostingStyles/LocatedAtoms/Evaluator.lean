@@ -430,7 +430,7 @@ theorem matchingEvaluator_not_respectsStatics : ¬ RespectsStatics matchingEvalu
 
 /-! ## The root step of a run, on patterns -/
 
-variable {lang : LanguageDef}
+variable {lang : LanguageDef.Source}
 
 /-- **The root step of a run**, under the evaluator of located atoms: to the
 run of an answer for its subject. -/

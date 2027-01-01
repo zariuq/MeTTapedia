@@ -31,7 +31,7 @@ open Mettapedia.OSLF.Framework.WMCalculusSemantics.WMReading
 open Mettapedia.OSLF.Framework.WMCalculusNativeCapability
 open Mettapedia.OSLF.Framework.LangMorphism
 
-abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 variable {State Query V : Type} {R : WMReading State Query V}
@@ -91,7 +91,7 @@ theorem supportedGraph_pair_steps
     extraction_eq_of_pair_steps laws stateSteps querySteps]
 
 /-- The same result applies to reducts of the *authored* contextual
-LanguageDef presentation, after its adequacy theorem reconstructs typed
+LanguageDef.Source presentation, after its adequacy theorem reconstructs typed
 WM terms from the resulting patterns. -/
 theorem supportedGraph_authored_reducts
     (X : Opposite (ConstructorObj wmLanguage))

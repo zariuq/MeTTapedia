@@ -33,8 +33,13 @@ private def disagree (p : RawProof) : RawProof :=
   | .node i [l,r] => .node i [r,l]
   | .node i children => .node i (children ++ children)
 
-def main : IO Unit := do
-  IO.println (InferencePresentationWire.renderDefinition definition)
+/-- Use the inference interchange format for Relay builds whose admission
+    boundary takes an inference language. The authority catalog has its own tag. -/
+def main (args : List String) : IO Unit := do
+  match args with
+  | [] => IO.println (InferencePresentationWire.renderDefinition definition)
+  | ["--interchange"] => IO.println (CettaTerm.render (InferenceCettaWire.encodeDefinition definition))
+  | _ => throw (IO.userError "usage: relay_beta_articles.lean [--interchange]")
   let a := Pattern.apply "a" []
   let b := Pattern.apply "b" []
   let bodies : List Pattern := [

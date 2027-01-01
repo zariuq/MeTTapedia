@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.Core.WeightedMuScheduler
 /-!
 # Graded languages, built from the generic constructors
 
-A five-field `LanguageDef` says which terms and steps *exist*.  This module
+A five-field `LanguageDef.Source` says which terms and steps *exist*.  This module
 attaches an authored weight table and produces its semantics **by applying
 the generic GSLT constructors to the base language's own GSLT** — nothing
 here is a parallel hand-built system:
@@ -52,7 +52,7 @@ calculus enters through `calculusLayer`.  A concrete spelling for weighted
 rules is deliberately not ratified here; this module is the semantic
 parent any such syntax must elaborate into.  The framing of grades as the
 value dial of an observation discipline follows Meredith's *Observation
-Disciplines*, read against this project's five-field core.
+Disciplines*, read against this project's five-field presentation.
 -/
 
 
@@ -93,17 +93,17 @@ def weightedRuleCodec (V : Type) :
 /-- The graded compositional layer over the five-field base: its fiber is
 the authored weight table, with concatenation laws supplied by the generic
 declaration machinery. -/
-def gradedLayer (V : Type) : CompositionalLayer.{0, 0} LanguageDef :=
-  .ofCodec LanguageDef (weightedRuleCodec V)
+def gradedLayer (V : Type) : CompositionalLayer.{0, 0} LanguageDef.Source :=
+  .ofCodec LanguageDef.Source (weightedRuleCodec V)
 
-@[simp] theorem gradedLayer_fiber (V : Type) (language : LanguageDef) :
+@[simp] theorem gradedLayer_fiber (V : Type) (language : LanguageDef.Source) :
     (gradedLayer V).Fiber language = List (WeightedRuleDecl V) := rfl
 
 /-! ## The graded language -/
 
 /-- A five-field language together with an authored, deliberately
 *partial* weight table. -/
-structure GradedLanguageDef (V : Type) extends LanguageDef where
+structure GradedLanguageDef (V : Type) extends toSource : LanguageDef.Source where
   weights : List (WeightedRuleDecl V) := []
 
 namespace GradedLanguageDef
@@ -113,9 +113,8 @@ variable {V : Type} (graded : GradedLanguageDef V)
 /-- The flat record is the graded specialization of the general
 layer-indexed definition, exactly as the calculus record specializes the
 calculus layer. -/
-def toExtended : ExtendedLanguageDef (gradedLayer V) where
-  toLanguageDef := graded.toLanguageDef
-  extension := graded.weights
+def toExtended : LanguageDef (gradedLayer V) :=
+  ⟨graded.toSource, graded.weights⟩
 
 /-- **The primitive**: the partial grade of a rule — the first table row
 naming it, if any.  No default is applied here. -/
@@ -154,7 +153,7 @@ theorem freeRuleGrade_of_no_weights [One V] (empty : graded.weights = [])
 
 /-- The *gated* policy's obligation: the table covers the rewrite list. -/
 def Covers : Prop :=
-  ∀ rule ∈ graded.toLanguageDef.rewrites, (graded.ruleGrade? rule).isSome
+  ∀ rule ∈ graded.toSource.rewrites, (graded.ruleGrade? rule).isSome
 
 /-- Plumbing to the scheduler's clause language: the free grade table is a
 one-state graded clause, evaluated per candidate rule with no temporal
@@ -170,7 +169,7 @@ end GradedLanguageDef
 /-- One authored contextual step together with the root rule that fired.
 `StepAt` has exactly one constructor, so this is its inversion image with
 the rule exposed for grading. -/
-def RootRuleStep (base : BasePremiseEvaluator) (language : LanguageDef)
+def RootRuleStep (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (rule : RewriteRule) (source target : Pattern) : Prop :=
   ∃ (fuel : Nat) (initialBindings finalBindings : Bindings),
     rule ∈ language.rewrites ∧
@@ -181,7 +180,7 @@ def RootRuleStep (base : BasePremiseEvaluator) (language : LanguageDef)
 
 /-- Every root-rule step names a listed rewrite rule. -/
 theorem RootRuleStep.rule_mem {base : BasePremiseEvaluator}
-    {language : LanguageDef} {rule : RewriteRule} {source target : Pattern}
+    {language : LanguageDef.Source} {rule : RewriteRule} {source target : Pattern}
     (root : RootRuleStep base language rule source target) :
     rule ∈ language.rewrites := by
   obtain ⟨_, _, _, membership, _⟩ := root
@@ -190,7 +189,7 @@ theorem RootRuleStep.rule_mem {base : BasePremiseEvaluator}
 /-- The authored step relation is exactly the rule-indexed relation with
 the rule existentially closed. -/
 theorem step_iff_exists_rootRuleStep (base : BasePremiseEvaluator)
-    (language : LanguageDef) (source target : Pattern) :
+    (language : LanguageDef.Source) (source target : Pattern) :
     Step base language source target ↔
       ∃ rule, RootRuleStep base language rule source target := by
   constructor
@@ -213,7 +212,7 @@ function of the rule, so `∃ some rule fires` is no longer enough. -/
 /-- Equation compatibility, per rule.  Strictly stronger than
 `ReductionRespectsEquationsUsing`, and exactly what grading forces. -/
 structure GradedReductionRespectsEquationsUsing
-    (relations : RelationEnv) (language : LanguageDef) : Prop where
+    (relations : RelationEnv) (language : LanguageDef.Source) : Prop where
   source : ∀ (rule : RewriteRule) {term term' result},
     EquationEquiv (engineBasePremises relations) language term term' →
     RootRuleStep (engineBasePremises relations) language rule term result →
@@ -229,7 +228,7 @@ structure GradedReductionRespectsEquationsUsing
 namespace GradedReductionRespectsEquationsUsing
 
 /-- Rule-stable respect forgets to plain respect. -/
-theorem toBase {relations : RelationEnv} {language : LanguageDef}
+theorem toBase {relations : RelationEnv} {language : LanguageDef.Source}
     (laws : GradedReductionRespectsEquationsUsing relations language) :
     ReductionRespectsEquationsUsing relations language where
   source := by
@@ -250,7 +249,7 @@ theorem toBase {relations : RelationEnv} {language : LanguageDef}
 
 /-- For an equation-free presentation the generated equivalence is syntactic
 equality, so rule-stable respect is free. -/
-theorem of_equation_free (relations : RelationEnv) {language : LanguageDef}
+theorem of_equation_free (relations : RelationEnv) {language : LanguageDef.Source}
     (free : language.isEquationFree = true) :
     GradedReductionRespectsEquationsUsing relations language where
   source := by
@@ -270,12 +269,12 @@ theorem of_equation_free (relations : RelationEnv) {language : LanguageDef}
 end GradedReductionRespectsEquationsUsing
 
 /-- The closed-world specialization with no external relation rows. -/
-abbrev GradedReductionRespectsEquations (language : LanguageDef) :=
+abbrev GradedReductionRespectsEquations (language : LanguageDef.Source) :=
   GradedReductionRespectsEquationsUsing RelationEnv.empty language
 
 namespace GradedReductionRespectsEquations
 
-theorem of_equation_free {language : LanguageDef}
+theorem of_equation_free {language : LanguageDef.Source}
     (free : language.isEquationFree = true) :
     GradedReductionRespectsEquations language :=
   GradedReductionRespectsEquationsUsing.of_equation_free RelationEnv.empty
@@ -288,16 +287,16 @@ end GradedReductionRespectsEquations
 namespace GradedLanguageDef
 
 variable {V : Type} (graded : GradedLanguageDef V)
-variable (laws : GradedReductionRespectsEquations graded.toLanguageDef)
+variable (laws : GradedReductionRespectsEquations graded.toSource)
 
 /-- The base language's own GSLT — the object everything below is
 constructed from. -/
-def baseGSLT : GSLT := languageGSLT graded.toLanguageDef laws.toBase
+def baseGSLT : GSLT := languageGSLT graded.toSource laws.toBase
 
 @[simp] theorem baseGSLT_step_iff (source target : Pattern) :
     (graded.baseGSLT laws).Step source target ↔
-      langReducesUsing RelationEnv.empty graded.toLanguageDef source target :=
-  languageGSLT_step graded.toLanguageDef laws.toBase source target
+      langReducesUsing RelationEnv.empty graded.toSource source target :=
+  languageGSLT_step graded.toSource laws.toBase source target
 
 /-- The *inert* grading: a step is graded only through a rule the table
 mentions, at exactly the authored grade.  Deliberately partial. -/
@@ -305,7 +304,7 @@ def inertSpend : GSLT.StepSpend (graded.baseGSLT laws) V where
   graded := fun source target grade =>
     ∃ rule,
       RootRuleStep (engineBasePremises RelationEnv.empty)
-        graded.toLanguageDef rule source target ∧
+        graded.toSource rule source target ∧
       graded.ruleGrade? rule = some grade
   sound := by
     rintro source target grade ⟨rule, root, _⟩
@@ -325,7 +324,7 @@ def freeSpend [One V] : GSLT.StepSpend (graded.baseGSLT laws) V where
   graded := fun source target grade =>
     ∃ rule,
       RootRuleStep (engineBasePremises RelationEnv.empty)
-        graded.toLanguageDef rule source target ∧
+        graded.toSource rule source target ∧
       grade = graded.freeRuleGrade rule
   sound := by
     rintro source target grade ⟨rule, root, _⟩
@@ -381,7 +380,7 @@ theorem toFreeGSLT_step_iff {source target : Pattern × V} :
     (graded.toFreeGSLT laws).Step source target ↔
       ∃ rule,
         RootRuleStep (engineBasePremises RelationEnv.empty)
-          graded.toLanguageDef rule source.1 target.1 ∧
+          graded.toSource rule source.1 target.1 ∧
         target.2 = source.2 * graded.freeRuleGrade rule := by
   constructor
   · rintro ⟨grade, ⟨rule, root, gradeEq⟩, accumulated⟩
@@ -393,7 +392,7 @@ theorem toInertGSLT_step_iff {source target : Pattern × V} :
     (graded.toInertGSLT laws).Step source target ↔
       ∃ rule,
         RootRuleStep (engineBasePremises RelationEnv.empty)
-          graded.toLanguageDef rule source.1 target.1 ∧
+          graded.toSource rule source.1 target.1 ∧
         graded.ruleGrade? rule = some (graded.freeRuleGrade rule) ∧
         target.2 = source.2 * graded.freeRuleGrade rule := by
   constructor
@@ -411,21 +410,21 @@ theorem toInertGSLT_step_iff {source target : Pattern × V} :
 /-- Erasure preserves: both policies project onto authored base steps. -/
 theorem toFreeGSLT_erase_step {source target : Pattern × V}
     (step : (graded.toFreeGSLT laws).Step source target) :
-    langReducesUsing RelationEnv.empty graded.toLanguageDef source.1
+    langReducesUsing RelationEnv.empty graded.toSource source.1
       target.1 :=
   (graded.baseGSLT_step_iff laws source.1 target.1).1
     (GSLT.spendLift_erase_step _ step)
 
 theorem toInertGSLT_erase_step {source target : Pattern × V}
     (step : (graded.toInertGSLT laws).Step source target) :
-    langReducesUsing RelationEnv.empty graded.toLanguageDef source.1
+    langReducesUsing RelationEnv.empty graded.toSource source.1
       target.1 :=
   (graded.baseGSLT_step_iff laws source.1 target.1).1
     (GSLT.spendLift_erase_step _ step)
 
 /-- Erasure reflects for the free policy, unconditionally. -/
 theorem toFreeGSLT_lift_step {source target : Pattern}
-    (step : langReducesUsing RelationEnv.empty graded.toLanguageDef source
+    (step : langReducesUsing RelationEnv.empty graded.toSource source
       target) (accumulator : V) :
     ∃ value,
       (graded.toFreeGSLT laws).Step (source, accumulator) (target, value) :=
@@ -437,7 +436,7 @@ theorem toFreeGSLT_lift_step {source target : Pattern}
 gated erasure theorem. -/
 theorem toInertGSLT_lift_step (covers : graded.Covers)
     {source target : Pattern}
-    (step : langReducesUsing RelationEnv.empty graded.toLanguageDef source
+    (step : langReducesUsing RelationEnv.empty graded.toSource source
       target) (accumulator : V) :
     ∃ value,
       (graded.toInertGSLT laws).Step (source, accumulator)
@@ -450,7 +449,7 @@ theorem toInertGSLT_lift_step (covers : graded.Covers)
 theorem toInertGSLT_not_step_of_ungraded {source target : Pattern}
     (ungraded : ∀ rule,
       RootRuleStep (engineBasePremises RelationEnv.empty)
-        graded.toLanguageDef rule source target →
+        graded.toSource rule source target →
       graded.ruleGrade? rule = none)
     (accumulator value : V) :
     ¬ (graded.toInertGSLT laws).Step (source, accumulator)
@@ -475,7 +474,7 @@ theorem toInertGSLT_step_le_toFreeGSLT {source target : Pattern × V}
 theorem toFreeGSLT_step_of_no_weights (empty : graded.weights = [])
     {source target : Pattern} {before after : V} :
     (graded.toFreeGSLT laws).Step (source, before) (target, after) ↔
-      langReducesUsing RelationEnv.empty graded.toLanguageDef source
+      langReducesUsing RelationEnv.empty graded.toSource source
           target ∧
         after = before := by
   apply (graded.toFreeGSLT_step_iff laws).trans
@@ -530,11 +529,11 @@ def preferenceMaximalFilter (prefer : RewriteRule → P) :
   keep := fun source target =>
     ∃ rule,
       RootRuleStep (engineBasePremises RelationEnv.empty)
-        graded.toLanguageDef rule source.1 target.1 ∧
+        graded.toSource rule source.1 target.1 ∧
       target.2 = source.2 * graded.freeRuleGrade rule ∧
       ∀ (competitor : RewriteRule) (other : Pattern),
         RootRuleStep (engineBasePremises RelationEnv.empty)
-          graded.toLanguageDef competitor source.1 other →
+          graded.toSource competitor source.1 other →
         prefer competitor ≤ prefer rule
   keep_sound := by
     rintro source target ⟨rule, root, accumulated, _⟩
@@ -590,7 +589,7 @@ theorem freeResolvedStep_simulation {source target : Pattern × V}
 /-- Resolved steps erase to authored base steps. -/
 theorem freeResolvedStep_erase {source target : Pattern × V}
     (resolved : (graded.toFreeResolvedGSLT laws).Step source target) :
-    langReducesUsing RelationEnv.empty graded.toLanguageDef source.1
+    langReducesUsing RelationEnv.empty graded.toSource source.1
       target.1 :=
   graded.toFreeGSLT_erase_step laws
     (graded.freeResolvedStep_simulation laws resolved)
@@ -601,12 +600,12 @@ resolved step reaches it: the simulation is strict. -/
 theorem freeResolvedStep_prunes_dominated
     {source lowTarget highTarget : Pattern} {lowRule highRule : RewriteRule}
     (lowRoot : RootRuleStep (engineBasePremises RelationEnv.empty)
-      graded.toLanguageDef lowRule source lowTarget)
+      graded.toSource lowRule source lowTarget)
     (highRoot : RootRuleStep (engineBasePremises RelationEnv.empty)
-      graded.toLanguageDef highRule source highTarget)
+      graded.toSource highRule source highTarget)
     (dominated : ∀ rule,
       RootRuleStep (engineBasePremises RelationEnv.empty)
-        graded.toLanguageDef rule source lowTarget →
+        graded.toSource rule source lowTarget →
       graded.freeRuleGrade rule ≤ graded.freeRuleGrade lowRule)
     (outweighed :
       graded.freeRuleGrade lowRule < graded.freeRuleGrade highRule)
@@ -639,12 +638,12 @@ def inertMaximalFilter : GSLT.StepFilter (graded.toInertGSLT laws) where
   keep := fun source target =>
     ∃ (rule : RewriteRule) (grade : V),
       RootRuleStep (engineBasePremises RelationEnv.empty)
-        graded.toLanguageDef rule source.1 target.1 ∧
+        graded.toSource rule source.1 target.1 ∧
       graded.ruleGrade? rule = some grade ∧
       target.2 = source.2 * grade ∧
       ∀ (competitor : RewriteRule) (other : Pattern) (competitorGrade : V),
         RootRuleStep (engineBasePremises RelationEnv.empty)
-          graded.toLanguageDef competitor source.1 other →
+          graded.toSource competitor source.1 other →
         graded.ruleGrade? competitor = some competitorGrade →
         competitorGrade ≤ grade
   keep_sound := by
@@ -683,7 +682,7 @@ theorem inertResolvedStep_simulation {source target : Pattern × V}
 /-- Every inert resolved step erases to an authored base step. -/
 theorem inertResolvedStep_erase {source target : Pattern × V}
     (resolved : (graded.toInertResolvedGSLT laws).Step source target) :
-    langReducesUsing RelationEnv.empty graded.toLanguageDef source.1
+    langReducesUsing RelationEnv.empty graded.toSource source.1
       target.1 :=
   graded.toInertGSLT_erase_step laws
     (graded.inertResolvedStep_simulation laws resolved)
@@ -706,7 +705,7 @@ by every graded denotation. -/
 structure Lawful (V : Type) where
   definition : GradedLanguageDef V
   respectsEquations :
-    GradedReductionRespectsEquations definition.toLanguageDef
+    GradedReductionRespectsEquations definition.toSource
 
 /-- A lawful declaration whose partial table covers every authored rewrite.
 This is the production bundle for the inert interpretation: absence remains
@@ -742,7 +741,7 @@ def toGSLT [Monoid V] : GSLT :=
 /-- Production erasure preserves every graded step. -/
 theorem erase_step [Monoid V] {source target : Pattern × V}
     (step : covered.toGSLT.Step source target) :
-    langReducesUsing RelationEnv.empty covered.definition.toLanguageDef
+    langReducesUsing RelationEnv.empty covered.definition.toSource
       source.1 target.1 :=
   covered.definition.toInertGSLT_erase_step covered.respectsEquations step
 
@@ -750,7 +749,7 @@ theorem erase_step [Monoid V] {source target : Pattern × V}
 from every accumulator value. -/
 theorem lift_step [Monoid V] {source target : Pattern}
     (step : langReducesUsing RelationEnv.empty
-      covered.definition.toLanguageDef source target)
+      covered.definition.toSource source target)
     (accumulator : V) :
     ∃ value, covered.toGSLT.Step (source, accumulator) (target, value) :=
   covered.definition.toInertGSLT_lift_step covered.respectsEquations
@@ -766,7 +765,7 @@ section Examples
 
 /-- A weight table over natural-number grades, naming one rule. -/
 private def exampleGraded : GradedLanguageDef ℕ where
-  toLanguageDef := .empty "example"
+  toSource := .empty "example"
   weights := [⟨"communicate", 3⟩]
 
 /-- A concrete rule named by the example table. -/
@@ -789,8 +788,8 @@ def exampleSilentRule : RewriteRule where
 rule. -/
 private def coveredExample : GradedLanguageDef.Covered ℕ where
   definition :=
-    { toLanguageDef :=
-        { LanguageDef.empty "covered" with rewrites := [exampleRule] }
+    { toSource :=
+        { LanguageDef.Source.empty "covered" with rewrites := [exampleRule] }
       weights := [⟨"communicate", 3⟩] }
   respectsEquations :=
     GradedReductionRespectsEquations.of_equation_free rfl
@@ -807,8 +806,8 @@ example : coveredExample.definition.ruleGrade? exampleRule = some 3 := by
 
 /-- A declaration with one executable rule and no grade row. -/
 def uncoveredGraded : GradedLanguageDef ℕ where
-  toLanguageDef :=
-    { LanguageDef.empty "uncovered" with rewrites := [exampleSilentRule] }
+  toSource :=
+    { LanguageDef.Source.empty "uncovered" with rewrites := [exampleSilentRule] }
   weights := []
 
 /-- The missing grade is visible as failure of the production coverage

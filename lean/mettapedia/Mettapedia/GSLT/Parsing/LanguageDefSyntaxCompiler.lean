@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.LanguageDef.GrammarInferenceExtraction
 
 /-!
-# Structural `LanguageDef` to scannerless syntax compilation
+# Structural `LanguageDef.Source` to scannerless syntax compilation
 
 This module provides the language-neutral part of a source-grammar compiler.
 It retains the exact authored terminal/nonterminal origin of every structural
@@ -390,21 +390,21 @@ theorem compileRule_sourceSyntax
       cases compiled
       exact compileItems_sourceSyntax binding source atoms atomsResult
 
-def compileRules? (binding : Binding) (language : LanguageDef) :
+def compileRules? (binding : Binding) (language : LanguageDef.Source) :
     Option (List CompiledRule) :=
   language.terms.mapM (compileRule? binding)
 
 /-- Structural parser compilation is insensitive to every non-syntactic
-field of a `LanguageDef`.  In particular, adding equations or rewrites cannot
+field of a `LanguageDef.Source`.  In particular, adding equations or rewrites cannot
 silently alter the generated parser: only the authored grammar rows are read. -/
 theorem compileRules_eq_of_terms_eq
-    (binding : Binding) (left right : LanguageDef)
+    (binding : Binding) (left right : LanguageDef.Source)
     (sameTerms : left.terms = right.terms) :
     compileRules? binding left = compileRules? binding right := by
   simp only [compileRules?, sameTerms]
 
 theorem compileRules_sourceRules
-    (binding : Binding) (language : LanguageDef)
+    (binding : Binding) (language : LanguageDef.Source)
     (rules : List CompiledRule)
     (compiled : compileRules? binding language = some rules) :
     rules.map (fun rule => rule.source) = language.terms := by
@@ -439,7 +439,7 @@ theorem compileRules_sourceRules
 /-- Successful whole-language compilation preserves every authored syntax
 row, in rule order and with each row's item order and multiplicity intact. -/
 theorem compileRules_sourceSyntax
-    (binding : Binding) (language : LanguageDef)
+    (binding : Binding) (language : LanguageDef.Source)
     (rules : List CompiledRule)
     (compiled : compileRules? binding language = some rules) :
     rules.map (fun rule =>
@@ -479,7 +479,7 @@ theorem compileRules_sourceSyntax
 
 /-- The source categories, in first-occurrence order.  Lexical sorts without
 productions are intentionally absent. -/
-def grammarCategories (language : LanguageDef) : List String :=
+def grammarCategories (language : LanguageDef.Source) : List String :=
   (language.terms.map (fun rule => rule.category)).eraseDups
 
 def alternatives? : List Expr → Option Expr
@@ -502,7 +502,7 @@ def compileCategory? (binding : Binding) (rules : List CompiledRule)
       body := alternatives }
 
 /-- Compile every source category after all source rules have compiled. -/
-def compileCategoryDefinitions? (binding : Binding) (language : LanguageDef)
+def compileCategoryDefinitions? (binding : Binding) (language : LanguageDef.Source)
     (rules : List CompiledRule) : Option (List Definition) :=
   (grammarCategories language).mapM (compileCategory? binding rules)
 

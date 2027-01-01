@@ -35,18 +35,18 @@ open Mettapedia.OSLF.NativeTypes.Instances.Rho.OrderedDecomposition
 open Mettapedia.OSLF.NativeTypes.Instances.Rho.OrderedChecking
 open Mettapedia.OSLF.NativeTypes.Structural.InterpretedCodes (Introduction)
 
-def changeLanguage {first second : LanguageDef} (same : first = second)
+def changeLanguage {first second : LanguageDef.Source} (same : first = second)
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : GrammarRule}
     (value : ConstructorValue first free bound rule) : ConstructorValue second free bound rule :=
   same ▸ value
 
-theorem change_language_pattern {first second : LanguageDef} (same : first = second)
+theorem change_language_pattern {first second : LanguageDef.Source} (same : first = second)
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : GrammarRule}
     (value : ConstructorValue first free bound rule) : (changeLanguage same value).pattern = value.pattern := by
   cases same
   rfl
 
-theorem change_language_arguments {first second : LanguageDef} (same : first = second)
+theorem change_language_arguments {first second : LanguageDef.Source} (same : first = second)
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : GrammarRule}
     (value : ConstructorValue first free bound rule) : (changeLanguage same value).arguments = value.arguments := by
   cases same
@@ -59,7 +59,7 @@ theorem parameters_exact {rule : GrammarRule} (member : rule ∈ rhoCalc.terms)
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl <;>
     fin_cases position <;> rfl
 
-private theorem arguments_typed_at {language : LanguageDef} {free : FreeTypeContext}
+private theorem arguments_typed_at {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
     (index : Nat) (inRange : index < parameters.length) {carrier : TypeExpr}
@@ -78,7 +78,7 @@ private theorem arguments_typed_at {language : LanguageDef} {free : FreeTypeCont
     | cons representation parameterType firstTyped tailTyped =>
       exact ih tailTyped (Nat.lt_of_succ_lt_succ inRange) expected
 
-theorem object_arguments {language : LanguageDef} {free : FreeTypeContext}
+theorem object_arguments {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {rule : GrammarRule}
     (value : ConstructorValue language free bound rule) (object : isObjectPattern value.pattern = true) :
     isObjectPatternList value.arguments = true := by

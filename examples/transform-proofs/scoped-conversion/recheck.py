@@ -11,7 +11,7 @@ project = work.parents[2]
 workspace = project.parent
 kernel = Path(os.environ.get("TCALC_ROOT", workspace / "tcalc")).resolve()
 cetta = Path(
-    os.environ.get("CETTA", workspace / "hyperon/cetta-megalodon-source-20261104/cetta")
+    os.environ.get("CETTA", workspace / "hyperon/lean-arena/cetta")
 ).resolve()
 lean_project = project / "lean/mettapedia"
 

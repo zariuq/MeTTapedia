@@ -67,11 +67,11 @@ private inductive SamePremise : Premise → Premise → Prop
   | each {c x p q} : SamePremise p q → SamePremise (.forAll c x p) (.forAll c x q)
 
 private theorem SamePremise.size (p q : Premise) (h : SamePremise p q) :
-    (LanguageDef.premisePatterns p).length = (LanguageDef.premisePatterns q).length := by
+    (LanguageDef.Source.premisePatterns p).length = (LanguageDef.Source.premisePatterns q).length := by
   induction h <;> first | rfl | assumption
 
 private abbrev Paired (d : Labels) (p q : Premise) :=
-  SamePremise p q ∧ List.Forall₂ (Fits d) (LanguageDef.premisePatterns p) (LanguageDef.premisePatterns q)
+  SamePremise p q ∧ List.Forall₂ (Fits d) (LanguageDef.Source.premisePatterns p) (LanguageDef.Source.premisePatterns q)
 
 private theorem underneath {d p q} (h : Paired d p q) (count : Nat) :
     Option.Rel (Paired d) (quantifiedBody? count p) (quantifiedBody? count q) := by
@@ -116,7 +116,7 @@ private theorem at_premise {d : Labels} {r t : RewriteRule}
 
 section Traverse
 
-variable {l : LanguageDef} {α β : Type}
+variable {l : LanguageDef.Source} {α β : Type}
 
 private theorem next {act : Read l α} {cont : α → Read l β} {before after : List (Choice l)} {out : β}
     (ok : (act >>= cont).run before = .ok (out,after)) :
@@ -338,7 +338,7 @@ theorem addresses {notationLanguage signature r t cs}
   let d := CoreReduction.bareLabels notationLanguage
   have all := valid.operands
   simp only [expressions,List.append_assoc,List.cons_append,List.nil_append] at all
-  obtain ⟨guards,rest⟩ := split LanguageDef.premisePatterns SamePremise.size premises all
+  obtain ⟨guards,rest⟩ := split LanguageDef.Source.premisePatterns SamePremise.size premises all
   obtain ⟨left,ends⟩ := List.forall₂_cons.mp rest
   obtain ⟨right,args⟩ := List.forall₂_cons.mp ends
   have sites (s : RulePatternSite) : Option.Rel (Fits d) (sitePattern? r s) (sitePattern? t s) ∧
@@ -434,7 +434,7 @@ theorem exchanged_occurrences (q : Equation) :
     (body (orientedRule q .reverse)).2 = (body (orientedRule q .forward)).2.map exchangeOccurrence := by
   cases h : q.bindings <;> simp [body,orientedRule,h,exchangeBindings]
 
-theorem oriented_addresses {notationLanguage signature : LanguageDef} {q t : Equation} {cs}
+theorem oriented_addresses {notationLanguage signature : LanguageDef.Source} {q t : Equation} {cs}
     (valid : Placement notationLanguage signature (orientedRule q .forward) (orientedRule t .forward) cs)
     (side : Orientation) :
     List.Forall₂ (Linked (CoreReduction.bareLabels notationLanguage)

@@ -149,7 +149,7 @@ def procSort : TypeExpr := .base "Proc"
 /-! ## Variables sorted by their positions -/
 
 /-- `PositionSorts`, elaborated. -/
-def positionSorts : LanguageDef := module_language_view% PositionSorts.language.toOption
+def positionSorts : LanguageDef.Source := module_language_view% PositionSorts.language.toOption
 
 theorem positionSorts_loaded : PositionSorts.language.toOption = some positionSorts := by decide +kernel
 
@@ -160,7 +160,7 @@ theorem positionSorts_inferred :
 /-! ## Variables at no unique sort -/
 
 /-- The refusal of an elaboration by the sorts of an equation, if it is one. -/
-def sortRefusal : Except Error LanguageDef → Option SortInferenceError
+def sortRefusal : Except Error LanguageDef.Source → Option SortInferenceError
   | .error (.equationSort _ reason) => some reason
   | _ => none
 
@@ -180,7 +180,7 @@ theorem freeVariable_refused : sortRefusal FreeVariable.language = some (.undete
 /-! ## Collections -/
 
 /-- `Soups`, elaborated. -/
-def soups : LanguageDef := module_language_view% Soups.language.toOption
+def soups : LanguageDef.Source := module_language_view% Soups.language.toOption
 
 theorem soups_loaded : Soups.language.toOption = some soups := by decide +kernel
 
@@ -215,8 +215,8 @@ theorem soupSwap_curry :
   ⟨equationTyping_of_check (by decide +kernel), equationTyping_of_check (by decide +kernel), by decide +kernel⟩
 
 /-- Two bags, of processes and of names, both bare. -/
-def twoSoups : LanguageDef :=
-  { LanguageDef.empty "twoSoups" with
+def twoSoups : LanguageDef.Source :=
+  { LanguageDef.Source.empty "twoSoups" with
     «types» := ["Proc", "Name"],
     «terms» := [
       { label := "Par", category := "Proc", params := [.simple "ps" (.collection .hashBag procSort)],

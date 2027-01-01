@@ -15,7 +15,7 @@ same guard, or an earlier private trial, can continue forever.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPositiveSearch
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Correctness
@@ -25,10 +25,10 @@ open DispatchSourceResolution (Source Result Resolves)
 open PrefixVerdicts (Verdict)
 variable {A : Type}
 
-def silentSteps (env : RelationEnv) (lang : LanguageDef) (read : Pattern → Option A) (b : Nat) (x : Pattern) : List Pattern :=
+def silentSteps (env : RelationEnv) (lang : LanguageDef.Source) (read : Pattern → Option A) (b : Nat) (x : Pattern) : List Pattern :=
   if (read x).isNone then (ScopedSearch.steps env lang b x).map Prod.snd else []
 
-private theorem silent_exact (env : RelationEnv) (lang : LanguageDef) (read : Pattern → Option A) (x : Pattern) :
+private theorem silent_exact (env : RelationEnv) (lang : LanguageDef.Source) (read : Pattern → Option A) (x : Pattern) :
     Enumerates (fun b => silentSteps env lang read b x) (fun y => (read x).isNone = true ∧ Step env lang x y) := by
   constructor
   · intro b y h
@@ -47,10 +47,10 @@ private theorem silent_exact (env : RelationEnv) (lang : LanguageDef) (read : Pa
     simp only [silentSteps,quiet,↓reduceIte,List.mem_map]
     exact ⟨(w,y),(ScopedSearch.mem_witnesses ..).mpr (later (2 * b) (by omega)),rfl⟩
 
-def replies (env : RelationEnv) (lang : LanguageDef) (read : Pattern → Option A) (x : Pattern) (b : Nat) :=
+def replies (env : RelationEnv) (lang : LanguageDef.Source) (read : Pattern → Option A) (x : Pattern) (b : Nat) :=
   (boundedEndpoints (silentSteps env lang read) b x).filterMap read
 
-theorem replies_exact (env : RelationEnv) (lang : LanguageDef) (read : Pattern → Option A) (x : Pattern) :
+theorem replies_exact (env : RelationEnv) (lang : LanguageDef.Source) (read : Pattern → Option A) (x : Pattern) :
     Enumerates (replies env lang read x) (firstReply (Step env lang) read x) :=
   (endpoints_enumerate (silent_exact env lang read) x).filterMap read
 

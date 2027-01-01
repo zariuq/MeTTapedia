@@ -151,13 +151,13 @@ def localVars : Pattern → List String
 /-- At the empty binder context the validator's free-variable notion is
 `Pattern.freeFvarNames`. -/
 theorem patternFvarNames_nil (p : Pattern) :
-    Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames [] p = p.freeFvarNames := by
-  simp [Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames]
+    Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.patternFvarNames [] p = p.freeFvarNames := by
+  simp [Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.patternFvarNames]
 
 /-- The list form, which is the shape a validator's scan of a premise's
 arguments takes. -/
 theorem flatMap_patternFvarNames_nil (ps : List Pattern) :
-    ps.flatMap (Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames [])
+    ps.flatMap (Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.patternFvarNames [])
       = ps.flatMap Pattern.freeFvarNames :=
   congrArg ps.flatMap (funext patternFvarNames_nil)
 

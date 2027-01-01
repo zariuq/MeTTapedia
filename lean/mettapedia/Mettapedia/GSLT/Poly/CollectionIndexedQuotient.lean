@@ -30,7 +30,7 @@ open Mettapedia.GSLT.Poly.BindingSignature
 open Mettapedia.GSLT.Poly.CollectionIndexed
 open IPFunctor
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- Replace the first `done` children by the right-hand children. -/
 def pastedChildren {Γ : List String} {sort : String}

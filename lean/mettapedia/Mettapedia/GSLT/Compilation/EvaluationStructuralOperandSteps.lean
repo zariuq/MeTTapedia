@@ -21,11 +21,11 @@ open LanguageDef.WellSorted
 theorem Cursor.arguments {p : Program} (c : Cursor p) :
     ArgumentsHaveTypes p.language FreeTypeContext.empty [] (List.ofFn c.args) c.g.params := by
   obtain ⟨g,found,label,_,_,args⟩ := hasType_apply_inversion c.typed.1
-  obtain eq := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil p.language p.source.1)
+  obtain eq := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil p.language p.source.1)
     c.declared found label
   exact eq.symm ▸ args
 
-theorem enterCursor_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef} (ok : executionCheck p n l = true)
+theorem enterCursor_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef.Source} (ok : executionCheck p n l = true)
     (env : Engine.RelationEnv) {label args sort} (typed : Object p.language sort (.apply label args)) (k : Pattern) :
     ∃ c : Cursor p, c.job = .fields label args (p.code.demand.order label) ∧ c.g.category = sort ∧
       Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b) (.apply (n.eval sort) [.apply label args,k]) 1 (c.wire n k) := by
@@ -57,7 +57,7 @@ theorem enterCursor_reading {mode : Inputs} {p : Program} {n : Layout} {l : Lang
           Forced.one (R := fun a b => ∃ w, Inputs.StepValid mode env l a w b)
             (transfer_reading_iff (mode := mode) entryOK env as k)
 
-theorem enterCursor {p : Program} {n : Layout} {l : LanguageDef} (ok : executionCheck p n l = true)
+theorem enterCursor {p : Program} {n : Layout} {l : LanguageDef.Source} (ok : executionCheck p n l = true)
     (env : Engine.RelationEnv) {label args sort} (typed : Object p.language sort (.apply label args)) (k : Pattern) :
     ∃ c : Cursor p, c.job = .fields label args (p.code.demand.order label) ∧ c.g.category = sort ∧
       Forced (Step env l) (.apply (n.eval sort) [.apply label args,k]) 1 (c.wire n k) :=
@@ -71,7 +71,7 @@ theorem Cursor.focused {p : Program} (c : Cursor p) {port rest} (todo : c.pendin
   have active := c.notShallow (port := port) (todo ▸ List.mem_cons_self)
   simp [Cursor.wire,Cursor.view,active,todo,focus,child,OperandView.render,Cursor.suspend,packFrame]
 
-theorem Cursor.advance_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef} (ok : executionCheck p n l = true)
+theorem Cursor.advance_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef.Source} (ok : executionCheck p n l = true)
     (env : Engine.RelationEnv) (c : Cursor p) {port rest} (todo : c.pending = port :: rest)
     {u : Pattern} (typed : Object p.language port.sort u) (k : Pattern) :
     ∃ d : Cursor p, d.job = .fields c.g.label ((List.ofFn c.args).set port.index.val u) (portIndices rest) ∧
@@ -97,7 +97,7 @@ theorem Cursor.advance_reading {mode : Inputs} {p : Program} {n : Layout} {l : L
   rw [first] at physical
   simpa [Cursor.wire,Cursor.view,d,active] using physical
 
-theorem Cursor.advance {p : Program} {n : Layout} {l : LanguageDef} (ok : executionCheck p n l = true)
+theorem Cursor.advance {p : Program} {n : Layout} {l : LanguageDef.Source} (ok : executionCheck p n l = true)
     (env : Engine.RelationEnv) (c : Cursor p) {port rest} (todo : c.pending = port :: rest)
     {u : Pattern} (typed : Object p.language port.sort u) (k : Pattern) :
     ∃ d : Cursor p, d.job = .fields c.g.label ((List.ofFn c.args).set port.index.val u) (portIndices rest) ∧

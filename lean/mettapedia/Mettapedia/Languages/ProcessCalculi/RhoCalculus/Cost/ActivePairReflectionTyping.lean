@@ -128,8 +128,8 @@ theorem typed_name_atomicOrClosed
 /-- Reflection admission supplies the same unique quote/drop witness used by
 the generic sorting theorem. It does not assert a preservation theorem. -/
 theorem selected_witness :
-    Nonempty (LanguageDef.ReflectivePresentationWitness language declaration) :=
-  LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _ (by decide +kernel)
+    Nonempty (LanguageDef.Source.ReflectivePresentationWitness language declaration) :=
+  LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil _ _ (by decide +kernel)
 
 /-- The full profile's safety descends to typed constructor arguments. A
 quotation gives the stronger depth-zero judgment, which can be weakened. -/

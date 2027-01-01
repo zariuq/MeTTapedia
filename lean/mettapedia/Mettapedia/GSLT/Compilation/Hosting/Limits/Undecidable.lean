@@ -88,7 +88,7 @@ end Data
 /-! ## The language of `undecidable_steps` -/
 
 /-- **The language of `LanguageClasses.undecidable_steps`.** -/
-noncomputable def undecidableLanguage : LanguageDef := Classical.choose undecidable_steps
+noncomputable def undecidableLanguage : LanguageDef.Source := Classical.choose undecidable_steps
 
 /-- Its reference steps are not decidable on codes. -/
 theorem undecidableLanguage_steps : ¬ DecidableSteps (referenceTheory RelationEnv.empty undecidableLanguage) :=
@@ -119,14 +119,14 @@ theorem empty_tuples_computable : CodeComputable₂ RelationEnv.empty.tuples :=
 /-- **No hosting with computable data of the language of `undecidable_steps` on the reference step of a language
 whose premises never ask the step**, under a relation environment computable on codes. -/
 theorem noStepPremises_unhosted (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) (quiet : NoStepPremises language)
+    (language : LanguageDef.Source) (quiet : NoStepPremises language)
     (C : WeakCorrespondence (referenceTheory RelationEnv.empty undecidableLanguage) (referenceTheory relEnv language)) :
     ¬ ComputableData C :=
   undecidableLanguage_unhosted _ (successors_of_noStepPremises relEnv relations language quiet) C
 
 /-- The strict case of `noStepPremises_unhosted`. -/
 theorem noStepPremises_strict_unhosted (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) (quiet : NoStepPremises language)
+    (language : LanguageDef.Source) (quiet : NoStepPremises language)
     (C : WeakCorrespondence (referenceTheory RelationEnv.empty undecidableLanguage) (referenceTheory relEnv language))
     (strict : Strict C) {host : Pattern → Pattern} (hostComputable : CodeComputable host)
     (hosted : ∀ a, C.related a (host a)) : ¬ DecidableOnCodes C.shows :=
@@ -142,7 +142,7 @@ def groundRule : RewriteRule where
   right := .apply "B" []
 
 /-- **A finite ground first-order program**: the one rewrite `A ~> B`. -/
-def groundProgram : LanguageDef where
+def groundProgram : LanguageDef.Source where
   name := "Ground"
   types := ["Term"]
   terms := [{ label := "A", category := "Term", params := [], syntaxPattern := [] },
@@ -185,7 +185,7 @@ open TypedEquations (ObjectMove)
 
 /-- **Object terms are coded by their patterns.** The instance is scoped to `Hosting.Limits`: the computability
 statements here are relative to this coding. -/
-scoped instance objectSystemCoded (env : RelationEnv) (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr) :
+scoped instance objectSystemCoded (env : RelationEnv) (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr) :
     Coded (equalityGSLT (ObjectTerm language bound type) (ObjectMove env language bound type)).Term :=
   ⟨fun (s : ObjectTerm language bound type) => code s.1⟩
 

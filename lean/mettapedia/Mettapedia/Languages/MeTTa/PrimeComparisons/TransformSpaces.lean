@@ -87,7 +87,7 @@ open ReductionViewIndexedModalities
 
 /-- With the activation policy fixed, eliminate the receipt and recover
 the exact ordered successor list, not just the possibility of a rewrite. -/
-theorem triggered_iff (L : LanguageDef) (r : ReductionView L) (env : RelationEnv)
+theorem triggered_iff (L : LanguageDef.Source) (r : ReductionView L) (env : RelationEnv)
     (depth : Nat) (store : List Pattern) (x : Pattern) (out : List Pattern) :
     (∃ receipt, (rewriteTriggeredView L r env depth).step store x out receipt) ↔
       store = [x] ∧ out = rewriteAt (engineBasePremises env) L depth x ∧ out ≠ [] := by

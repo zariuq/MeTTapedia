@@ -28,17 +28,17 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 open ReferenceStep.RigidArguments (rigid)
 
-def presentation (language : LanguageDef) (b : Block) : LanguageDef :=
+def presentation (language : LanguageDef.Source) (b : Block) : LanguageDef.Source :=
   { language with «equations» := blockLaws b }
 
 /-- A certified restriction reading of one resolved core. -/
-structure Configuration (language : LanguageDef) where
+structure Configuration (language : LanguageDef.Source) where
   carrier : GrammarRule
   block : Block
   same : CoreReduction.reduce (presentation language block) = .ok language
   profile : Profile (presentation language block) block carrier
 
-def certify (language : LanguageDef) (carrier : GrammarRule) (unit binder name : String) :
+def certify (language : LanguageDef.Source) (carrier : GrammarRule) (unit binder name : String) :
     Option (Configuration language) := do
   let b := signature carrier unit binder name
   let l := presentation language b
@@ -60,7 +60,7 @@ def certify (language : LanguageDef) (carrier : GrammarRule) (unit binder name :
     else none
   else none
 
-def discover (language : LanguageDef) : Option (Configuration language) := do
+def discover (language : LanguageDef.Source) : Option (Configuration language) := do
   guard (language.equations.length == 3 && language.hasAlgebraDeclarations)
   language.terms.findSome? fun carrier => do
     let laws ← carrier.algebra?
@@ -70,7 +70,7 @@ def discover (language : LanguageDef) : Option (Configuration language) := do
       guard (r.category == carrier.category && out == carrier.category)
       certify language carrier unit r.label name
 
-variable {language : LanguageDef} {b : Block} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {carrier : GrammarRule}
 
 def Profile.decider (profile : Profile language b carrier) (env : RelationEnv) (fuel rounds : ℕ) :
     Decider env language (reading b) := by

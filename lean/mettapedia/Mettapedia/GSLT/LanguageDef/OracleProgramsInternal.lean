@@ -20,7 +20,7 @@ open Mettapedia.GSLT.Dynamics.ResumptionAlgebra
 open OracleExtension OracleRealization OracleTraces
 
 universe u v w
-variable {L : LanguageDef} {lib : AdmittedLibrary L}
+variable {L : LanguageDef.Source} {lib : AdmittedLibrary L}
 
 def Reply : Option (Request lib) → Type
   | none => Unit

@@ -130,7 +130,7 @@ theorem lift_avoids_bound (element : Pattern) (label : String) (arguments : List
 /-- **The inward orientation of scope extrusion lifts what it moves under the restriction**: for a rule matching
 `{nu(^.P), ...rest}` and producing `nu(^.{P, ...rest})`, the soup it produces under the restriction is the value of `P`
 and then the elements of `rest`, each lifted across the restriction. -/
-theorem inward_produces_lifted {language : LanguageDef} {rule : RewriteRule} {nu : String}
+theorem inward_produces_lifted {language : LanguageDef.Source} {rule : RewriteRule} {nu : String}
     (left : rule.left = .collection .hashBag [.apply nu [.lambda none (.fvar "P")]] (some "rest"))
     (right : rule.right = .apply nu [.lambda none (.collection .hashBag [.fvar "P"] (some "rest"))])
     {final : Bindings} {elements : List Pattern}
@@ -157,7 +157,7 @@ theorem inward_produces_lifted {language : LanguageDef} {rule : RewriteRule} {nu
 /-! ## The theory, on a small presentation -/
 
 /-- `Extrusion`, elaborated: its binders carry no display names, so it is its own canonical presentation. -/
-def extrusionLanguage : LanguageDef := module_language_view% Extrusion.language.toOption
+def extrusionLanguage : LanguageDef.Source := module_language_view% Extrusion.language.toOption
 
 theorem extrusionLanguage_loaded : Extrusion.language.toOption = some extrusionLanguage := by decide +kernel
 
@@ -439,7 +439,7 @@ theorem extrusion_keeps_bound_name {program : List Clause}
 /-! ## π -/
 
 /-- The authored π-calculus. -/
-def piLanguage : LanguageDef := Mettapedia.GSLT.Corpus.pi
+def piLanguage : LanguageDef.Source := Mettapedia.GSLT.Corpus.pi
 
 theorem piLanguage_loaded : Corpus.PiCalc.language.toOption = some piLanguage := Corpus.pi_loaded
 
@@ -491,7 +491,7 @@ theorem piExchange_erased_sides : piExchange.left.eraseBinderMetadata = piExchan
   decide +kernel
 
 /-- π's core. -/
-def piCore : LanguageDef := TypedEquationsPiCalculus.piCore
+def piCore : LanguageDef.Source := TypedEquationsPiCalculus.piCore
 
 /-- **The kernel evaluates π's core**: every definition the core reduction unfolds recurses structurally. -/
 theorem piCore_reduced : piLanguage.toCore.toOption.map (·.language) = some piCore :=
@@ -593,7 +593,7 @@ def guardedExtrusion (x : String) (params : List (String × TypeExpr)) :
     Option Mettapedia.OSLF.MeTTaIL.CoreLanguageDef :=
   let e := piLanguage.equations[2]'(by decide +kernel)
   let guarded := {e with typeContext := params ++ e.typeContext, premises := [.freshness ⟨x, .fvar "rest"⟩]}
-  ({piLanguage with equations := [guarded]} : LanguageDef).toCore.toOption
+  ({piLanguage with equations := [guarded]} : LanguageDef.Source).toCore.toOption
 
 /-- The source already places `rest` outside the restriction. Spelling
 out `x0 # rest` gives the same core equation, including every dependency. -/
@@ -620,11 +620,11 @@ theorem piExtrusion_free_freshness :
 def piCoreForward : RewriteRule := orientedRule piCoreExchange .forward
 
 /-- The forward core exchange as a language's one rewrite. -/
-def piCoreForwardLanguage : LanguageDef := { LanguageDef.empty "pi-core-exchange" with «rewrites» := [piCoreForward] }
+def piCoreForwardLanguage : LanguageDef.Source := { LanguageDef.Source.empty "pi-core-exchange" with «rewrites» := [piCoreForward] }
 
 /-- The same rewrite without its declaration. -/
-def piCoreCaptureLanguage : LanguageDef :=
-  { LanguageDef.empty "pi-core-capture" with «rewrites» := [{ piCoreForward with bindings := none }] }
+def piCoreCaptureLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "pi-core-capture" with «rewrites» := [{ piCoreForward with bindings := none }] }
 
 /-- The core exchange does not read as capture, so the compiler refuses it by name (`declaredBinding`). -/
 theorem piCoreForward_not_by_capture :
@@ -641,7 +641,7 @@ def displayed (p : Pattern) : Pattern :=
 theorem piPresented_step_exchanges (target : Pattern) :
     let r := orientedRule {piExchange with bindings := some exchangeDeclaration} .forward
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty
-      { LanguageDef.empty "pi-presented-exchange" with «rewrites» := [r] } exchangeSource target ↔
+      { LanguageDef.Source.empty "pi-presented-exchange" with «rewrites» := [r] } exchangeSource target ↔
       target = displayed (.apply "PiOut" [.bvar 1, .bvar 0]) := by
   intro r
   apply unique_step (r := r) (bs := [("P",outValue)]) rfl rfl _ _ target <;> decide +kernel
@@ -664,11 +664,11 @@ theorem displayed_comparison :
   decide +kernel
 
 /-- Its canonical presentation, the one the compiler reads. -/
-def piCanonical : LanguageDef := piLanguage.eraseBinderMetadata
+def piCanonical : LanguageDef.Source := piLanguage.eraseBinderMetadata
 
 /-- The forward orientation of the canonical presentation's exchange, as a language's one rewrite. -/
-def piCanonicalForwardLanguage : LanguageDef :=
-  { LanguageDef.empty "pi-canonical-exchange" with
+def piCanonicalForwardLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "pi-canonical-exchange" with
     «rewrites» := [orientedRule (piCanonical.equations[1]'(by decide +kernel)) .forward] }
 
 /-- Erasing the labels retains the declaration that exchanges the binders. -/

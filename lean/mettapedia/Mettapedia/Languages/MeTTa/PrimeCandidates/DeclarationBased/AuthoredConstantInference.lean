@@ -593,20 +593,20 @@ theorem shadowed_conclusion_not_generated :
   decide
 
 private theorem base_language_validate :
-    basePresentation.1.toLanguageDef.validate = [] := by
+    basePresentation.1.toSource.validate = [] := by
   have v2 := basePresentation.2
   have v2Left := (Bool.and_eq_true_iff.mp v2).1
   have v2Left' := (Bool.and_eq_true_iff.mp v2Left).1
   have v1 : basePresentation.1.hasValidLocalRules = true :=
     (Bool.and_eq_true_iff.mp v2Left').1
   have v1Left := (Bool.and_eq_true_iff.mp v1).1
-  have empty : basePresentation.1.toLanguageDef.validate.isEmpty = true :=
+  have empty : basePresentation.1.toSource.validate.isEmpty = true :=
     (Bool.and_eq_true_iff.mp v1Left).1
   simpa using empty
 
 private theorem example_target_language_validate :
     ((constantFactDelta exampleSource).apply
-      basePresentation.1).toLanguageDef.validate = [] := by
+      basePresentation.1).toSource.validate = [] := by
   simpa [constantFactDelta, CalculusLanguageExtension.apply] using
     base_language_validate
 
@@ -653,7 +653,7 @@ theorem example_target_valid :
           newJudgments := [{ head := "prime-authored-constant", arity := 3 }]
           newRules := generatedRules exampleDeclarations } :
         CalculusLanguageExtension).apply
-        basePresentation.1).toLanguageDef.validate = [] := by
+        basePresentation.1).toSource.validate = [] := by
     simpa [constantFactDelta, example_elaborates] using
       example_target_language_validate
   rw [languageValidate]

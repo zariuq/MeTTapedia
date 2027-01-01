@@ -36,7 +36,7 @@ private theorem avoiding_set {A : Type} {step : A → A → Prop} {hit safe : A 
   | hit h => exact apart _ inSet h
   | progress _ _ ih => obtain ⟨y,edge,kept⟩ := move _ inSet; exact ih y edge kept
 
-private theorem avoiding_step {p : Program} {n : Layout} {l : LanguageDef} (guest target : Engine.RelationEnv)
+private theorem avoiding_step {p : Program} {n : Layout} {l : LanguageDef.Source} (guest target : Engine.RelationEnv)
     (ok : executionCheck p n l = true) {sort : String} {ts : List Pattern} (checked : avoids p sort ts = true)
     {t : Pattern} (inSet : t ∈ ts) (k : Pattern) :
     Fixed.Step target l (.apply (n.eval sort) [t,k]) (.apply (n.reduce sort) [t,k]) ∧
@@ -59,7 +59,7 @@ private theorem avoiding_step {p : Program} {n : Layout} {l : LanguageDef} (gues
       (ScopedContraction.step_iff table target guest xs k _).mpr ⟨u,⟨proof,(p.accurate guest ..).mp output⟩,rfl⟩⟩
   | _ => contradiction
 
-theorem not_must_of_avoids {p : Program} {n : Layout} {l : LanguageDef} (guest target : Engine.RelationEnv)
+theorem not_must_of_avoids {p : Program} {n : Layout} {l : LanguageDef.Source} (guest target : Engine.RelationEnv)
     (ok : executionCheck p n l = true) {sort : String} {ts : List Pattern} (checked : avoids p sort ts = true)
     {t : Pattern} (start : t ∈ ts) (k : Pattern) :
     ¬ Inevitable (Fixed.Step target l) (fun x => ∃ v, x = value n sort v) (.apply (n.eval sort) [t,k]) := by

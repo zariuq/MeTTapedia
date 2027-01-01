@@ -30,13 +30,13 @@ open Conversion (Claim Label rules dataOf)
 open Structural (Event)
 open Change (assign send)
 
-def prepare (n : Nat) (r : Schedule) (L K : LanguageDef) (a : Call) : Option Application := do
+def prepare (n : Nat) (r : Schedule) (L K : LanguageDef.Source) (a : Call) : Option Application := do
   let t ← annotate L a
   guard (t.scoped n)
   guard (r.phases.all fun p => decide (Respects K p t))
   return t
 
-variable {v : View} {r : Schedule} {E F : RelationEnv} {L K : LanguageDef}
+variable {v : View} {r : Schedule} {E F : RelationEnv} {L K : LanguageDef.Source}
     {a : Call} {t : Application} {p : Layout} {n m : Nat}
 
 theorem prepare_iff :
@@ -104,8 +104,8 @@ theorem commit (mode : B.reading = .equational)
 /-- An assignment belongs to the domain before any subderivation is
 required. In particular failure of one query can exclude an assignment
 without affecting the open proof over all the remaining ones. -/
-def Domain (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (t : Application) (n m : Nat) :=
+def Domain (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (t : Application) (n m : Nat) :=
   {σ : Context n m // (header v r E L F K (t.specialize σ.val)).isSome}
 
 namespace Domain

@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (readsRaw_of_none)
 
 /-- **A well-formed presentation whose rules declare no bindings is aligned**, when their scoped steps declare no
 binders and the collections their premises quantify over are captured: alignment follows from well-formedness. -/
-theorem referenceProfile_of_wellFormed {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem referenceProfile_of_wellFormed {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (wellFormed : WellFormed signatures language)
     (shapes : ∀ rule ∈ language.rewrites, rule.bindings = none ∧ rule.premises.all scopedBindersEmpty = true ∧
       rule.premises.all (collectionsCaptured (captureSites rule)) = true) :
@@ -43,7 +43,7 @@ theorem referenceProfile_of_wellFormed {signatures : List LogicRelationDecl} {la
 /-- **The orientations the compiler emits of an undeclared, sorted equation are aligned**, when its scoped steps
 declare no binders and the collections its premises quantify over are captured in each orientation: an emitted
 orientation binds its variables and has a sort, where it matches sorted. -/
-theorem emittedAligned_of_matchSorted {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem emittedAligned_of_matchSorted {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {contexts : Set (List TypeExpr)} {equation : Equation}
     (sorted : TypedEquations.OrientationsMatchSorted signatures language contexts equation)
     (undeclared : equation.bindings = none) (unscoped : equation.premises.all scopedBindersEmpty = true)
@@ -63,7 +63,7 @@ theorem emittedAligned_of_matchSorted {signatures : List LogicRelationDecl} {lan
 
 /-- **A well-formed presentation emits only aligned orientations of its undeclared equations**, when their scoped
 steps declare no binders and the collections their premises quantify over are captured in each orientation. -/
-theorem emittedAligned_of_wellFormed {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem emittedAligned_of_wellFormed {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (wellFormed : WellFormed signatures language) {equation : Equation} (inside : equation ∈ language.equations)
     (undeclared : equation.bindings = none) (unscoped : equation.premises.all scopedBindersEmpty = true)
     (collections : ∀ orientation,
@@ -89,8 +89,8 @@ def stepAtRoot : RewriteRule where
   left := .apply "F" [.apply "G" [.fvar "t"]]
   right := .apply "F" [.fvar "u"]
 
-def steppingAtRoot : LanguageDef :=
-  { LanguageDef.empty "steppingAtRoot" with
+def steppingAtRoot : LanguageDef.Source :=
+  { LanguageDef.Source.empty "steppingAtRoot" with
     types := [{ name := "T" }], terms := [declare "F" (some (.base "T")), declare "G" (some (.base "T"))],
     rewrites := [stepAtRoot] }
 
@@ -121,8 +121,8 @@ def absRule : GrammarRule :=
   { label := "Abs", category := "T", params := [.abstraction "body" (.arrow (.base "T") (.base "T"))],
     syntaxPattern := [] }
 
-def steppingUnderScoped : LanguageDef :=
-  { LanguageDef.empty "steppingUnderScoped" with
+def steppingUnderScoped : LanguageDef.Source :=
+  { LanguageDef.Source.empty "steppingUnderScoped" with
     types := [{ name := "T" }], terms := [absRule, declare "G" (some (.base "T"))], rewrites := [stepUnderScoped] }
 
 /-- **Negative**: a scoped step under a declared binder is well-formed but not aligned, so the condition that scoped
@@ -144,8 +144,8 @@ def pairRule : GrammarRule :=
   { label := "Pair", category := "T", params := [.simple "a" (.base "T"), .simple "b" (.base "T")],
     syntaxPattern := [] }
 
-def swapping : LanguageDef :=
-  { LanguageDef.empty "swapping" with
+def swapping : LanguageDef.Source :=
+  { LanguageDef.Source.empty "swapping" with
     types := [{ name := "T" }], terms := [pairRule, declare "A" none], equations := [swap] }
 
 /-- **Positive**: the presentation is well-formed, so both orientations of its equation, which the compiler emits, are

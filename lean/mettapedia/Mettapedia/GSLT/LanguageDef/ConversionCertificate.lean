@@ -20,7 +20,7 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CheckedSource
 
 /-- Evidence that a conversion declaration was obtained from the checked
-`LanguageDef`, rather than supplied as a second independent profile. -/
+`LanguageDef.Source`, rather than supplied as a second independent profile. -/
 structure RootedConversion (checked : CheckedGSLT) where
   declaration : ConversionDecl
   isRooted :
@@ -182,7 +182,7 @@ private def datumConstructor (head : String) : GrammarRule :=
     params := []
     syntaxPattern := [] }
 
-private def conversionLanguage : LanguageDef :=
+private def conversionLanguage : LanguageDef.Source :=
   { name := "conversion-certificate-fixture"
     types := [TypeDecl.plain "Datum"]
     terms := [datumConstructor "A", datumConstructor "B", datumConstructor "C"]
@@ -216,16 +216,16 @@ private def conversionDefinition : CalculusLanguageDef :=
       conversion := some conversionDecl }
 
 private theorem conversionDefinition_language_validate :
-    conversionDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
-      conversionDefinition.toLanguageDef <;>
+    conversionDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
+      conversionDefinition.toSource <;>
     simp [conversionDefinition, CalculusLanguageDef.extend,
       conversionLanguage, datumConstructor,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr]
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr]
 
 private theorem conversionDefinition_valid :
     conversionDefinition.isValid = true := by
-  have hvalidate : conversionDefinition.toLanguageDef.validate = [] :=
+  have hvalidate : conversionDefinition.toSource.validate = [] :=
     conversionDefinition_language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

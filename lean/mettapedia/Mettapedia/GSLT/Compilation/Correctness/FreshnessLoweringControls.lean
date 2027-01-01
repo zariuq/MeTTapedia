@@ -102,7 +102,7 @@ def spec : RuleBindingSpec where
 def dropRow : RewriteRule :=
   ⟨"Drop",[("X",term)],[],box (box (.fvar "X")),box (.fvar "X"), some spec⟩
 
-def emitted : Option LanguageDef :=
+def emitted : Option LanguageDef.Source :=
   NestedGuard.language.toOption.bind fun input => input.toCore.toOption.map (·.language)
 
 theorem actual_elaboration :

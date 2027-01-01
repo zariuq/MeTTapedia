@@ -343,12 +343,12 @@ theorem elaboratedClauses_length (rule : RewriteRule) :
 
 /-- **The root contraction of the elaboration**: an instance of the elaborated sides of a live rewrite under an
 arbitrary substitution. -/
-def ContractsElaborated (lang : LanguageDef) (a b : Tree) : Prop :=
+def ContractsElaborated (lang : LanguageDef.Source) (a b : Tree) : Prop :=
   ∃ rule ∈ lang.rewrites, live d rule.left = true ∧ ∃ sides ∈ elaboratedSides d arity rule,
     ∃ τ : Bool → List Tree → Tree, instantiate τ sides.1 = a ∧ instantiate τ sides.2 = b
 
 /-- **Every contraction of the elaboration is a contraction of the sorted schemas.** -/
-theorem elaborated_sound {lang : LanguageDef} (ok : Admitted lang) {a b : Tree}
+theorem elaborated_sound {lang : LanguageDef.Source} (ok : Admitted lang) {a b : Tree}
     (contracts : ContractsElaborated d arity lang a b) : Contracts d lang a b := by
   obtain ⟨rule, member, alive, sides, inSides, τ, met, made⟩ := contracts
   obtain ⟨κ, assigned, rfl⟩ := List.mem_map.mp inSides
@@ -368,7 +368,7 @@ theorem elaborated_sound {lang : LanguageDef} (ok : Admitted lang) {a b : Tree}
 
 /-- **Every contraction of the sorted schemas at a redex whose strict values have their declared arities is a
 contraction of the elaboration.** -/
-theorem elaborated_complete {lang : LanguageDef} (ok : Admitted lang) {r : Pattern} {b : Tree}
+theorem elaborated_complete {lang : LanguageDef.Source} (ok : Admitted lang) {r : Pattern} {b : Tree}
     (fits : sized d arity r = true) (contracts : Contracts d lang (tree r) b) :
     ContractsElaborated d arity lang (tree r) b := by
   obtain ⟨rule, member, alive, σ, met, made⟩ := contracts
@@ -441,7 +441,7 @@ theorem elaborated_complete {lang : LanguageDef} (ok : Admitted lang) {r : Patte
 /-- **The meaning of the elaboration.** On the encoding of a term whose strict values have their declared
 arities, the instances of the elaborated sides under arbitrary substitutions are exactly the contractions of
 ready redexes by the language's root step. -/
-theorem elaborated_iff (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (r : Pattern)
+theorem elaborated_iff (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (r : Pattern)
     (b : Tree) (fits : sized spec.declaration arity r = true) :
     ContractsElaborated spec.declaration arity lang (tree r) b ↔
       reaction spec.declaration (Root env lang spec) (tree r) b :=
@@ -450,7 +450,7 @@ theorem elaborated_iff (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (o
 
 /-- **The elaborated sides hold no value-sorted unknown**: their instances depend only on the unknowns that range
 over every tree. -/
-theorem elaborated_plain {lang : LanguageDef} (ok : Admitted lang) {rule : RewriteRule}
+theorem elaborated_plain {lang : LanguageDef.Source} (ok : Admitted lang) {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) {sides : Tree × Tree} (inSides : sides ∈ elaboratedSides d arity rule)
     (τ τ' : Bool → List Tree → Tree) (same : ∀ n, τ true n = τ' true n) :
     instantiate τ sides.1 = instantiate τ' sides.1 ∧ instantiate τ sides.2 = instantiate τ' sides.2 := by

@@ -52,7 +52,7 @@ namespace ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness
 generator witness. -/
 def sourceDeclaration
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness
         profile base language left right → SourceGeneratorDeclaration

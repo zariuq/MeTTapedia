@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.LanguageDef.WellSorted
 # Semantic iGSLTs derived from interactive language presentations
 
 This module derives a behavioral `GSLT` from the one authored
-`LanguageDef` retained by an `InteractivePresentation`:
+`LanguageDef.Source` retained by an `InteractivePresentation`:
 
 * the term carrier is the closed, well-sorted fiber at its selected
   interacting sort;
@@ -186,13 +186,13 @@ The existing `FlowAdmitted` wrapper is retained, and the equality prevents
 the profile from silently validating a copied or neighboring language value. -/
 structure ExecutionProfile (presentation : ValidatedLanguageDef) where
   relationModes : RelationModeTable
-  admitted : LanguageDef.FlowAdmitted relationModes
+  admitted : LanguageDef.Source.FlowAdmitted relationModes
   exactLanguage : admitted.lang = presentation.language
 
 /-- An iGSLT is the semantic view of one exact presentation with a base
 interaction rule.
 This wrapper changes the morphism notion without duplicating declaration
-data: objects still point to the sole authored `LanguageDef`. -/
+data: objects still point to the sole authored `LanguageDef.Source`. -/
 structure IGSLT where
   presentation : InteractivePresentation
   executionProfile : ExecutionProfile presentation.presentation

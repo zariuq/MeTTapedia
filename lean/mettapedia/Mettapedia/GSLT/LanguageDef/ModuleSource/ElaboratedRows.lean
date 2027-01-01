@@ -75,7 +75,7 @@ theorem inferSorts_rows {normalizeRule : RewriteRule → RewriteRule} {normalize
     (readsEquation : ∀ (equation : Equation) (context : List (String × TypeExpr)),
       normalizeEquation { equation with typeContext := context } =
         { normalizeEquation equation with typeContext := context })
-    {language : LanguageDef} {sorted : LogicExtension.layer.Total} (computed : inferSorts language = .ok sorted)
+    {language : LanguageDef.Source} {sorted : LogicExtension.layer.Total} (computed : inferSorts language = .ok sorted)
     (rules : language.rewrites.map normalizeRule = language.rewrites)
     (equations : language.equations.map normalizeEquation = language.equations) :
     sorted.1.terms = language.terms ∧ sorted.1.rewrites.map normalizeRule = sorted.1.rewrites ∧
@@ -96,7 +96,7 @@ theorem inferSorts_rows {normalizeRule : RewriteRule → RewriteRule} {normalize
 
 /-- Elaboration infers the sorts of the language a module value denotes, and its rows carry the declarations their
 binder names give. -/
-theorem elaborate_spec {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem elaborate_spec {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) :
     ∃ name value addressed basis total,
       ContextualApplications.language (represent name value) = .ok addressed ∧
@@ -123,35 +123,35 @@ theorem elaborate_spec {library : List (String × Module)} {module : Module} {la
               exact ⟨result.1,result.2,addressed,_,input,opened,formed,inferred,computed ▸ installed⟩
 
 /-- **The language a module value denotes has explicit substitutions.** -/
-theorem explicitSubstLanguage_normalized (l : LanguageDef) :
+theorem explicitSubstLanguage_normalized (l : LanguageDef.Source) :
     explicitSubstLanguage (normalizeSyntax l) = normalizeSyntax l :=
   explicitSubstLanguage_rekindLanguage (explicitSubstLanguage_explicitSubstLanguage _)
 
 /-- **The language a module value denotes has its literals at the kinds of their positions.** -/
-theorem rekindLanguage_normalized (l : LanguageDef) :
+theorem rekindLanguage_normalized (l : LanguageDef.Source) :
     rekindLanguage (normalizeSyntax l) = normalizeSyntax l :=
   rekindLanguage_rekindLanguage _
 
 /-- **An elaborated module's applications are explicit substitutions**: every application of an abstraction in its
 rules and equations is the substitution it denotes. -/
 theorem explicitSubstLanguage_elaborate {library : List (String × Module)} {module : Module}
-    {language : LanguageDef} (computed : elaborate library module = .ok language) :
+    {language : LanguageDef.Source} (computed : elaborate library module = .ok language) :
     explicitSubstLanguage language = language := by
   obtain ⟨_,_,_,basis,_,_,_,inferred,installed⟩ := elaborate_spec computed
   have fixed := explicitSubstLanguage_normalized basis
   obtain ⟨_, rules, equations⟩ := inferSorts_rows (fun _ _ => rfl) (fun _ _ => rfl) inferred
-    (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+    (congrArg LanguageDef.Source.rewrites fixed) (congrArg LanguageDef.Source.equations fixed)
   obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   exact explicitSubstLanguage_eq_self rules equations
 
 /-- **An elaborated module's collection literals are at the kinds of their positions.** -/
-theorem rekindLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem rekindLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) : rekindLanguage language = language := by
   obtain ⟨_,_,_,basis,_,_,_,inferred,installed⟩ := elaborate_spec computed
   have fixed := rekindLanguage_normalized basis
   obtain ⟨same, rules, equations⟩ := inferSorts_rows (normalizeRule := rekindRule (normalizeSyntax basis))
     (normalizeEquation := rekindEquation (normalizeSyntax basis)) (fun _ _ => rfl) (fun _ _ => rfl) inferred
-    (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+    (congrArg LanguageDef.Source.rewrites fixed) (congrArg LanguageDef.Source.equations fixed)
   obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   apply rekindLanguage_eq_self
   · rw [rekindRule_congr (first := language) (installed.terms.trans same)]
@@ -171,7 +171,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (parameterType?)
 open Mettapedia.GSLT.LanguageDef.EquationSortInference (collectionSort?)
 open List (map_eq_self_iff)
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 theorem rekindArguments_cons (parameter : TermParam) (parameters : List TermParam) (argument : Pattern)
     (arguments : List Pattern) :
@@ -352,10 +352,10 @@ open Mettapedia.OSLF.MeTTaIL.BinderReading (bindNamesLanguage_eq_self bindNamesL
   etaLong_of_etaLongRule etaLong_of_etaLongEquation etaLongRule_congr etaLongEquation_congr)
 
 /-- **Reading literal kinds keeps a language's names bound.** -/
-theorem bindNamesLanguage_rekindLanguage {language : LanguageDef} (fixed : bindNamesLanguage language = language) :
+theorem bindNamesLanguage_rekindLanguage {language : LanguageDef.Source} (fixed : bindNamesLanguage language = language) :
     bindNamesLanguage (rekindLanguage language) = rekindLanguage language := by
-  have rules := congrArg LanguageDef.rewrites fixed
-  have equations := congrArg LanguageDef.equations fixed
+  have rules := congrArg LanguageDef.Source.rewrites fixed
+  have equations := congrArg LanguageDef.Source.equations fixed
   simp only [bindNamesLanguage, List.map_eq_self_iff] at rules equations
   apply bindNamesLanguage_eq_self
   · simp only [rekindLanguage]
@@ -382,10 +382,10 @@ theorem bindNamesLanguage_rekindLanguage {language : LanguageDef} (fixed : bindN
       bindNamesPremise_rekindPremise language (premises premise member)
 
 /-- **Reading literal kinds keeps a language eta-long.** -/
-theorem etaLongLanguage_rekindLanguage {language : LanguageDef} (fixed : etaLongLanguage language = language) :
+theorem etaLongLanguage_rekindLanguage {language : LanguageDef.Source} (fixed : etaLongLanguage language = language) :
     etaLongLanguage (rekindLanguage language) = rekindLanguage language := by
-  have rules := congrArg LanguageDef.rewrites fixed
-  have equations := congrArg LanguageDef.equations fixed
+  have rules := congrArg LanguageDef.Source.rewrites fixed
+  have equations := congrArg LanguageDef.Source.equations fixed
   simp only [etaLongLanguage, List.map_eq_self_iff] at rules equations
   apply etaLongLanguage_eq_self
   · rw [etaLongRule_congr (first := rekindLanguage language) (second := language) rfl]
@@ -412,34 +412,34 @@ theorem etaLongLanguage_rekindLanguage {language : LanguageDef} (fixed : etaLong
       exact etaLongPremise_rekindPremise language (premises premise premiseInside)
 
 /-- **The language a module value denotes has its binder names bound.** -/
-theorem bindNamesLanguage_normalized (l : LanguageDef) :
+theorem bindNamesLanguage_normalized (l : LanguageDef.Source) :
     bindNamesLanguage (normalizeSyntax l) = normalizeSyntax l :=
   bindNamesLanguage_rekindLanguage (bindNamesLanguage_explicitSubstLanguage (bindNamesLanguage_bindNamesLanguage _))
 
 /-- **The language a module value denotes is eta-long.** -/
-theorem etaLongLanguage_normalized (l : LanguageDef) :
+theorem etaLongLanguage_normalized (l : LanguageDef.Source) :
     etaLongLanguage (normalizeSyntax l) = normalizeSyntax l :=
   etaLongLanguage_rekindLanguage (etaLongLanguage_explicitSubstLanguage
     (etaLongLanguage_bindNamesLanguage (etaLongLanguage_etaLongLanguage _)))
 
 /-- **An elaborated module's binder names used in their bodies are the binders.** -/
-theorem bindNamesLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem bindNamesLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) : bindNamesLanguage language = language := by
   obtain ⟨_,_,_,basis,_,_,_,inferred,installed⟩ := elaborate_spec computed
   have fixed := bindNamesLanguage_normalized basis
   obtain ⟨_, rules, equations⟩ := inferSorts_rows (fun _ _ => rfl) (fun _ _ => rfl) inferred
-    (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+    (congrArg LanguageDef.Source.rewrites fixed) (congrArg LanguageDef.Source.equations fixed)
   obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   exact bindNamesLanguage_eq_self rules equations
 
 /-- **An elaborated module's abstraction slots are eta-long.** -/
-theorem etaLongLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem etaLongLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) : etaLongLanguage language = language := by
   obtain ⟨_,_,_,basis,_,_,_,inferred,installed⟩ := elaborate_spec computed
   have fixed := etaLongLanguage_normalized basis
   obtain ⟨same, rules, equations⟩ := inferSorts_rows (normalizeRule := etaLongRule (normalizeSyntax basis))
     (normalizeEquation := etaLongEquation (normalizeSyntax basis)) (fun _ _ => rfl) (fun _ _ => rfl) inferred
-    (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+    (congrArg LanguageDef.Source.rewrites fixed) (congrArg LanguageDef.Source.equations fixed)
   obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   apply etaLongLanguage_eq_self
   · rw [etaLongRule_congr (first := language) (installed.terms.trans same)]
@@ -450,7 +450,7 @@ theorem etaLongLanguage_elaborate {library : List (String × Module)} {module : 
 
 /-- **An elaborated module's grammar is the core's**: elaboration declares its constructors as the core does
 (`CoreReduction.canonicalGrammar`), and sort inference keeps the grammar. -/
-theorem canonicalGrammar_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem canonicalGrammar_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) :
     Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar language = language := by
   obtain ⟨_,_,_,basis,_,_,_,inferred,installed⟩ := elaborate_spec computed
@@ -459,7 +459,7 @@ theorem canonicalGrammar_elaborate {library : List (String × Module)} {module :
   have grammar : (normalizeSyntax basis).terms.map Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammarRule =
       (normalizeSyntax basis).terms := by
     have fixed := Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar_canonicalGrammar basis
-    exact congrArg LanguageDef.terms fixed
+    exact congrArg LanguageDef.Source.terms fixed
   show { language with terms := language.terms.map Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammarRule } = language
   rw [installed.terms.trans same, grammar, ← installed.terms.trans same]
 
@@ -471,7 +471,7 @@ are the binders (`bindNamesLanguage_elaborate`), and its applications are explic
 (`explicitSubstLanguage_elaborate`), so no application of an abstraction is left in it
 (`ExplicitSubstitution.noAbstractionApplied_explicitSubst`) and the core's beta-normalization keeps it
 (`ExplicitSubstitution.betaNormal_of_noAbstractionApplied`). -/
-theorem coreRow_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem coreRow_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) {rule : RewriteRule} (member : rule ∈ language.rewrites) :
     (Mettapedia.OSLF.MeTTaIL.CoreReduction.coreRow (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar language)
         ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .rewrite⟩).left = rule.left ∧
@@ -479,14 +479,14 @@ theorem coreRow_elaborate {library : List (String × Module)} {module : Module} 
         ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .rewrite⟩).right = rule.right := by
   rw [canonicalGrammar_elaborate computed]
   have eta : etaLongRule language rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.rewrites (etaLongLanguage_elaborate computed))) rule member
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.rewrites (etaLongLanguage_elaborate computed))) rule member
   have bound : bindNamesRule rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.rewrites (bindNamesLanguage_elaborate computed))) rule member
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.rewrites (bindNamesLanguage_elaborate computed))) rule member
   have explicit : explicitSubstRule rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.rewrites (explicitSubstLanguage_elaborate computed))) rule member
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.rewrites (explicitSubstLanguage_elaborate computed))) rule member
   have unwrapped : Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapRule
       (Mettapedia.OSLF.MeTTaIL.CoreReduction.bareLabels language) rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.rewrites
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.rewrites
       (BareCollectionSpelling.unwrapLanguage_elaborate computed))) rule member
   obtain ⟨etaLeft, etaRight, -⟩ := etaLong_of_etaLongRule language eta
   have noSlots := Mettapedia.OSLF.MeTTaIL.BinderReading.slotDepths_of_etaLong language rule.left etaLeft
@@ -523,7 +523,7 @@ theorem coreRow_elaborate {library : List (String × Module)} {module : Module} 
 
 /-- **The core reads an elaborated equation's sides as they stand**, with their binder names, as it reads a rule's
 (`coreRow_elaborate`). -/
-theorem coreRow_elaborate_equation {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem coreRow_elaborate_equation {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) {rule : Equation} (member : rule ∈ language.equations) :
     (Mettapedia.OSLF.MeTTaIL.CoreReduction.coreRow (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar language)
         ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .equation⟩).left = rule.left ∧
@@ -531,14 +531,14 @@ theorem coreRow_elaborate_equation {library : List (String × Module)} {module :
         ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .equation⟩).right = rule.right := by
   rw [canonicalGrammar_elaborate computed]
   have eta : etaLongEquation language rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.equations (etaLongLanguage_elaborate computed))) rule member
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.equations (etaLongLanguage_elaborate computed))) rule member
   have bound : bindNamesEquation rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.equations (bindNamesLanguage_elaborate computed))) rule member
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.equations (bindNamesLanguage_elaborate computed))) rule member
   have explicit : explicitSubstEquation rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.equations (explicitSubstLanguage_elaborate computed))) rule member
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.equations (explicitSubstLanguage_elaborate computed))) rule member
   have unwrapped : Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapEquation
       (Mettapedia.OSLF.MeTTaIL.CoreReduction.bareLabels language) rule = rule :=
-    (List.map_eq_self_iff.mp (congrArg LanguageDef.equations
+    (List.map_eq_self_iff.mp (congrArg LanguageDef.Source.equations
       (BareCollectionSpelling.unwrapLanguage_elaborate computed))) rule member
   obtain ⟨etaLeft, etaRight, -⟩ := etaLong_of_etaLongEquation language eta
   have noSlots := Mettapedia.OSLF.MeTTaIL.BinderReading.slotDepths_of_etaLong language rule.left etaLeft
@@ -579,7 +579,7 @@ theorem coreRow_elaborate_equation {library : List (String × Module)} {module :
 a separate condition. Its reader has an empty relation signature table
 and canonicalizes explicit capture declarations. Source admission can
 also retain an explicitly supplied declaration on an already erased row. -/
-theorem elaborate_declarations {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem elaborate_declarations {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) {core : Mettapedia.OSLF.MeTTaIL.CoreLanguageDef}
     (cored : language.toCore = .ok core) (canonical : withReadDeclarations language = language) :
     List.Forall₂
@@ -620,7 +620,7 @@ theorem elaborate_declarations {library : List (String × Module)} {module : Mod
 
 /-- For canonical storage a theorem about the presentation with its
 standalone core's declarations applies directly to the selected source. -/
-theorem withCoreDeclarations_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+theorem withCoreDeclarations_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef.Source}
     (computed : elaborate library module = .ok language) {core : Mettapedia.OSLF.MeTTaIL.CoreLanguageDef}
     (cored : language.toCore = .ok core) (canonical : withReadDeclarations language = language) :
     Mettapedia.OSLF.MeTTaIL.CoreReduction.withCoreDeclarations language core.language = language :=
@@ -631,7 +631,7 @@ theorem withCoreDeclarations_elaborate {library : List (String × Module)} {modu
 
 section Kept
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {free : FreeTypeContext}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {free : FreeTypeContext}
   {rules : List RewriteRule} {equations : List Equation}
 
 mutual
@@ -716,16 +716,16 @@ end Kept
 
 /-- **Kind separated**: reading the kinds changes only rules a side of which has a literal at another kind, rules
 which have no typing (`CollectionLiteralKinds.not_ruleTyping_of_kindMismatch`). -/
-def KindSeparated (language : LanguageDef) : Prop :=
+def KindSeparated (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, rekindRule language rule = rule ∨
     kindMismatch language none rule.left = true ∨ kindMismatch language none rule.right = true
 
 /-- Whether a language is kind separated, rule by rule. -/
-def checkKindSeparated (language : LanguageDef) : Bool :=
+def checkKindSeparated (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rule => decide (rekindRule language rule = rule) ||
     kindMismatch language none rule.left || kindMismatch language none rule.right
 
-theorem kindSeparated_of_check {language : LanguageDef} (checked : checkKindSeparated language = true) :
+theorem kindSeparated_of_check {language : LanguageDef.Source} (checked : checkKindSeparated language = true) :
     KindSeparated language := by
   intro rule member
   have holds := List.all_eq_true.mp checked rule member
@@ -738,7 +738,7 @@ theorem kindSeparated_of_check {language : LanguageDef} (checked : checkKindSepa
 /-- **Nothing is lost**: when reading the kinds changes only rules a side of which has a literal at another kind,
 every sorted step of a valid language is a sorted step of its reading, for a base evaluator that does not read the
 rows. -/
-theorem sortedStepAt_rekindLanguage {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedStepAt_rekindLanguage {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
     (separated : KindSeparated language)
     (independent : ∀ bindings premise,
@@ -758,7 +758,7 @@ theorem sortedStepAt_rekindLanguage {base : BasePremiseEvaluator} {language : La
 
 /-- The engine's base evaluator does not read the rows, so **nothing is lost** under it. -/
 theorem sortedStepAt_rekindLanguage_engine {relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv}
-    {language : LanguageDef} {free : FreeTypeContext} (valid : language.validate = [])
+    {language : LanguageDef.Source} {free : FreeTypeContext} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) (separated : KindSeparated language) {fuel : Nat}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (step : SortedStepAt (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv) language free fuel bound
@@ -770,7 +770,7 @@ theorem sortedStepAt_rekindLanguage_engine {relEnv : Mettapedia.OSLF.MeTTaIL.Eng
       _ _ bindings premise) step
 
 /-- **A rule whose left side has a literal at another kind types its redexes vacuously**: no object term is one. -/
-theorem ruleTypesRedexes_of_kindMismatch {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem ruleTypesRedexes_of_kindMismatch {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (valid : language.validate = []) (choice : CollectionChoiceDeterministic language) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} {rule : RewriteRule} (mismatched : kindMismatch language none rule.left = true) :
     SortedRewriting.RuleTypesRedexes signatures language free contexts rule := by
@@ -784,7 +784,7 @@ evaluator that does not read the rows, every reference step from an object term 
 presentation's reading of literal kinds, when the reading changes only rules a side of which has a literal at another
 kind. -/
 theorem step_rekindLanguage {signatures : List LogicRelationDecl} {base : BasePremiseEvaluator}
-    {language : LanguageDef} (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
+    {language : LanguageDef.Source} (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
     {free : FreeTypeContext} {contexts : Set (List TypeExpr)}
     (evaluator : SortedRewriting.SortedEvaluator signatures base language free)
     (presentation : SortedRewriting.TypesRedexes signatures language free contexts)

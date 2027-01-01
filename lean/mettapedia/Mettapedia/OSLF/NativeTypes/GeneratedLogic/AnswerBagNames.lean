@@ -171,7 +171,7 @@ def succRule : GrammarRule :=
   { label := "succ", category := "Atom", params := [.simple "n" (.base "Atom")], syntaxPattern := [] }
 
 /-- **The payload language of names**: `zero` and `succ`. -/
-def numerals : LanguageDef where
+def numerals : LanguageDef.Source where
   name := "Names"
   types := ["Atom"]
   terms := [zeroRule, succRule]

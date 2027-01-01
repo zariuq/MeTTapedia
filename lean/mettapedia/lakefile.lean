@@ -1163,6 +1163,11 @@ lean_lib GSLTLeanStructuresQuotation where
 
 -- The logic of each system, and its definition of proof checking. Every file has a target of its own, so that
 -- a change in one of them rebuilds only the proofs about it.
+target gsltRelayLogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["Dependent.module"]
+lean_lib GSLTRelayLogicQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.RelayLogicSource]
+  needs := #[`@/gsltRelayLogicInputs]
+
 target gsltHOLLogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["HOLLogic.module"]
 lean_lib GSLTHOLLogicQuotation where
   roots := #[`Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource.Page]

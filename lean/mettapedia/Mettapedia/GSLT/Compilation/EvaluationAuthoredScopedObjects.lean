@@ -17,7 +17,7 @@ open ScopedElaboration (metaArities)
 open ScopedElaboration.SchemaElaboration ScopedElaboration.TargetReification
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open EvaluationScopedSchemaTerms
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr}
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr}
 
 theorem Program.side_supports (c : Program l n ty) :
     ContextualFamily.support (toFamily c.input.compiled.term) = [c.generated.identity] ∧

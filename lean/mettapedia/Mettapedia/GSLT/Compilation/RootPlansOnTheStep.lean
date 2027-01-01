@@ -330,7 +330,7 @@ theorem branching_admitted :
   ⟨rfl, exists_of_succeeds (by cbv)⟩
 
 /-- The sum of two numerals, by two root rules. -/
-def sum : LanguageDef where
+def sum : LanguageDef.Source where
   name := "Sum"
   types := ["Nat"]
   terms :=

@@ -25,13 +25,13 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 def trivialAtomSem : Mettapedia.OSLF.Formula.AtomSem := fun _ _ => True
 
 /-- Trivially-true predicate naturality. -/
-theorem trivialPred_naturality (lang : LanguageDef) (s : LangSort lang) (seed : Pattern) :
+theorem trivialPred_naturality (lang : LanguageDef.Source) (s : LangSort lang) (seed : Pattern) :
     Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
       lang s seed (fun _ => True) := by
   intro _ _ _ _ _; trivial
 
 /-- A concrete `ScopedConstructorPred` on any language and sort. -/
-def trivialScopedPred (lang : LanguageDef) (s : LangSort lang) (seed : Pattern) :
+def trivialScopedPred (lang : LanguageDef.Source) (s : LangSort lang) (seed : Pattern) :
     ScopedConstructorPred lang :=
   ⟨s, seed, fun _ => True, trivialPred_naturality lang s seed⟩
 

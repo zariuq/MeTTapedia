@@ -28,7 +28,7 @@ private theorem fixed_plain (r : RewriteRule) (quiet : r.premises = []) (a : Mat
   have restore : {r with premises := []} = r := by rw [←quiet]
   simp [RewriteRule.eraseBinderMetadata,quiet,Pattern.eraseBinderMetadata_of_binderFree a,Pattern.eraseBinderMetadata_of_binderFree b,restore]
 
-private theorem read_name {l : LanguageDef} {s : Control.AuthoredEvaluation.Spec} {r q : RewriteRule}
+private theorem read_name {l : LanguageDef.Source} {s : Control.AuthoredEvaluation.Spec} {r q : RewriteRule}
     (read : readInstruction? l s r = some q) : q.name = r.name := by
   let sig := rowPresentation l s
   let represented := representRow sig r
@@ -116,7 +116,7 @@ private theorem mapM_pairs {α β : Type} (f : α → Option β) (xs : List α) 
     obtain ⟨y,here,tail,rest,rfl⟩ := read
     exact .cons here (ih tail rest)
 
-private theorem list_fields {sig : LanguageDef} {xs ys : List RewriteRule} {R : RewriteRule → RewriteRule → Prop}
+private theorem list_fields {sig : LanguageDef.Source} {xs ys : List RewriteRule} {R : RewriteRule → RewriteRule → Prop}
     (paired : List.Forall₂ R xs ys)
     (each : ∀ x ∈ xs, ∀ y, R x y → y.name = x.name ∧ y.eraseBinderMetadata = y ∧ sig.validateRewrite y = []) :
     ys.map RewriteRule.name = xs.map RewriteRule.name ∧ ys.map RewriteRule.eraseBinderMetadata = ys ∧
@@ -166,8 +166,8 @@ theorem mixed_entry_valid {m : Machine} (quiet : ∀ r ∈ m.language.rewrites, 
     rw [raw]
     let target := withRows sig [] rs
     have signature := static_valid m.spec valid
-    apply LanguageDef.validate_eq_nil_of_rows target
-      (LanguageDef.typeNames_nodup_of_validate_eq_nil (withRows sig [] []) signature) (DeclarationKeys.distinct_term_headers _ _ valid)
+    apply LanguageDef.Source.validate_eq_nil_of_rows target
+      (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil (withRows sig [] []) signature) (DeclarationKeys.distinct_term_headers _ _ valid)
       List.nodup_nil (names ▸ DeclarationKeys.distinct_rewrite_headers _ _ valid)
     · exact fun g mem => valid_constructor valid mem
     · exact fun _ h => nomatch h

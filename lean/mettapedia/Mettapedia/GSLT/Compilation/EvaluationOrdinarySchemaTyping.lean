@@ -15,7 +15,7 @@ open LanguageDef.WellSorted
 open LanguageDef.SortedRewriting
 open LanguageDef.EquationSemantics (BinderScope)
 
-private theorem ordinary_scoped {l : LanguageDef} {free : FreeTypeContext} {mc : MetaContext}
+private theorem ordinary_scoped {l : LanguageDef.Source} {free : FreeTypeContext} {mc : MetaContext}
     (lookup : mc [] = free) {p : Pattern} (ordinary : FirstOrder p) :
     ∀ {t}, HasType l free [] p t → ScopedHasType l mc [] p t := by
   induction ordinary with
@@ -47,7 +47,7 @@ private theorem canonical_ordinary {p : Pattern} (ordinary : FirstOrder p) : p.h
 
 /-- At first-order positions, typing metavariables by the ordinary free
 context fully justifies both sides of the binder-aware rule typing. -/
-theorem ruleTyping_of_ordinary {l : LanguageDef} {r : RewriteRule} {ctx : List (String × TypeExpr)} {ty : TypeExpr}
+theorem ruleTyping_of_ordinary {l : LanguageDef.Source} {r : RewriteRule} {ctx : List (String × TypeExpr)} {ty : TypeExpr}
     (quiet : r.premises = []) (left : FirstOrder r.left) (right : FirstOrder r.right)
     (a : HasType l (FreeTypeContext.ofList ctx) [] r.left ty) (b : HasType l (FreeTypeContext.ofList ctx) [] r.right ty) :
     RuleTyping l {r with typeContext := ctx} BinderScope.empty ty := by

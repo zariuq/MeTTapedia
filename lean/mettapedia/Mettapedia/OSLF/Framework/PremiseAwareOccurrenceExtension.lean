@@ -63,7 +63,7 @@ theorem shiftRuleIndex_injective : Function.Injective shiftRuleIndex := by
 alternatives agree in the two presentations at this recursive fuel. -/
 theorem ruleOccurrencesAt_shift
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (recursiveFuel ruleIndex : Nat) (rule : RewriteRule) (source : Pattern)
     (sameAlternatives :
       applyRuleUsing secondBase secondLanguage
@@ -81,7 +81,7 @@ theorem ruleOccurrencesAt_shift
 indices. This preserves duplicate alternatives and their exact positions. -/
 theorem rewriteOccurrencesFromAt_shift
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (recursiveFuel : Nat) (rules : List RewriteRule) (source : Pattern)
     (sameAlternatives : ∀ rule ∈ rules,
       applyRuleUsing secondBase secondLanguage
@@ -117,7 +117,7 @@ finite-fuel occurrence when each old rule's ordered alternatives agree.
 Rule-list inclusion by itself is intentionally insufficient. -/
 theorem rewriteAtOccurrences_prefix_shift
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (recursiveFuel : Nat) (addedRule : RewriteRule) (source : Pattern)
     (ruleList : secondLanguage.rewrites = addedRule :: firstLanguage.rewrites)
     (prefixInert :

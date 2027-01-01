@@ -50,7 +50,7 @@ open scoped LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/examples/evaluation/PaintSamples.module"
 end
 
-protected def lang : LanguageDef := module_language_view% PaintSamples.language.toOption
+protected def lang : LanguageDef.Source := module_language_view% PaintSamples.language.toOption
 open Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls (lang)
 theorem reads : PaintSamples.language.toOption = some lang := by decide +kernel
 

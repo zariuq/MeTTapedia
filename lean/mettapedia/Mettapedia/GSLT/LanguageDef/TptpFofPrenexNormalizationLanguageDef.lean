@@ -537,7 +537,7 @@ def operationTerms : List GrammarRule := [
     [("source", "NNFFormula"), ("target", "TptpFofPrenex:Form")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofPrenexNormalization"
   types := TptpFofNnfShiftLanguageDef.language.types ++ [
     ("TptpFofPrenex:Matrix" : TypeDecl),
@@ -743,15 +743,15 @@ private theorem inheritedNames_plain :
     TptpFofNnfShiftLanguageDef.and, TptpFofNnfShiftLanguageDef.or,
     TptpFofNnfShiftLanguageDef.all, TptpFofNnfShiftLanguageDef.ex,
     TptpFofNnfShiftLanguageDef.a, TptpFofNnfShiftLanguageDef.v,
-    LanguageDef.premisePatterns, LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    Pattern.freeFvarNames, LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    Pattern.freeFvarNames, LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
     tptpLabel]
   decide +kernel
 
 private theorem inheritedRewrite_validate
     (rewrite : RewriteRule) (member : rewrite ∈ TptpFofNnfShiftLanguageDef.rewrites) :
     language.validateRewrite rewrite = [] := by
-  have clean := LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+  have clean := LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
     TptpFofNnfShiftLanguageDef.language TptpFofNnfShiftLanguageDef.language_validate
     rewrite member
   apply RewriteValidationCertificate.validateRewrite_of_append_signature
@@ -764,7 +764,7 @@ private theorem inheritedRewrite_validate
     simp only [namespaced, Bool.not_true, Bool.false_eq_true] at fresh
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     simp only [language_rewrites, List.mem_append] at membership
@@ -3013,7 +3013,7 @@ noncomputable def prenexDerivation : {depth : Nat} ->
         sourceEx, formEx, a] using
         Derivation.prenexEx (prenexDerivation body)
 
-/-- Every canonical NNF formula is normalized by the authored LanguageDef to
+/-- Every canonical NNF formula is normalized by the authored LanguageDef.Source to
 exactly the independent semantic prenex result. -/
 theorem prenex_rewriteAt_exact {depth : Nat} (formula : Formula depth)
     (fuel : Nat) (enough : (prenexDerivation formula).height <= fuel) :

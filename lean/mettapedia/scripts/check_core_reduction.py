@@ -27,6 +27,9 @@ def frozen_reader():
     source = subprocess.check_output(
         ["git", "show", f"{REVISION}:{SOURCE}"], cwd=PACKAGE, text=True
     )
+    # Keep the frozen algorithm, including its original import paths.
+    # The unissued record now lives under the authoring family.
+    source = re.sub(r"(?<!GSLT\.)\bLanguageDef\b", "LanguageDef.Source", source)
     return (source.replace("CoreReduction", "FrozenReduction")
                   .replace("CoreLanguageDef", "FrozenLanguageDef")
                   .replace("toCore", "toFrozenCore"))
@@ -35,7 +38,7 @@ def frozen_reader():
 def corpus():
     entries = {}
     for path in sorted(CORPUS.glob("*.lean")):
-        for name in re.findall(r"^def (\w+) : LanguageDef :=", path.read_text(), re.M):
+        for name in re.findall(r"^def (\w+) : LanguageDef\.Source :=", path.read_text(), re.M):
             if path.stem == "HOLRStreamSource":
                 name = "HOLRStream." + name
             if name in entries:
@@ -72,12 +75,12 @@ def upgrade : FrozenReduction.Failure → CoreReduction.Failure
   | .misdeclared a => .misdeclared a
   | .notCore a => .notCore a
 
-def old (x : LanguageDef) : CoreReduction.Failure ⊕ LanguageDef :=
+def old (x : LanguageDef.Source) : CoreReduction.Failure ⊕ LanguageDef.Source :=
   match x.toFrozenCore with
   | .ok core => .inr core.language
   | .error e => .inl (upgrade e)
 
-def current (x : LanguageDef) : CoreReduction.Failure ⊕ LanguageDef :=
+def current (x : LanguageDef.Source) : CoreReduction.Failure ⊕ LanguageDef.Source :=
   match x.toCore with
   | .ok core => .inr core.language
   | .error e => .inl e
@@ -91,7 +94,7 @@ run_cmd do
   for (n, eqName) in [CASES] do
     let x := mkApp (mkConst ``old) (mkConst n)
     let y := mkApp (mkConst ``current) (mkConst n)
-    let ty := mkApp2 (mkConst ``Sum [.zero,.zero]) (mkConst ``CoreReduction.Failure) (mkConst ``LanguageDef)
+    let ty := mkApp2 (mkConst ``Sum [.zero,.zero]) (mkConst ``CoreReduction.Failure) (mkConst ``LanguageDef.Source)
     let goal := mkApp3 (mkConst ``Eq [.succ .zero]) ty x y
     let value := mkApp2 (mkConst ``Eq.refl [.succ .zero]) ty x
     Elab.Command.liftCoreM <| addDecl (.thmDecl {name := eqName, levelParams := [], type := goal, value := value})
@@ -101,7 +104,7 @@ CONTROLS = """
 open Mettapedia.OSLF.MeTTaIL.Upstream.Ambient (escaping)
 open Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls
 
-def wrongOrder : LanguageDef :=
+def wrongOrder : LanguageDef.Source :=
   { piLanguage with equations := [{piExchange with bindings := some captureDeclaration}] }
 
 theorem escape : old escaping = current escaping ∧
@@ -110,7 +113,7 @@ theorem order : old wrongOrder = current wrongOrder ∧
     current wrongOrder = .inl (.misdeclared "RestrictionExchange@0") := by decide +kernel
 
 -- An intended correction outside the successful corpus.
-def conflict : LanguageDef :=
+def conflict : LanguageDef.Source :=
   let p := Pattern.collection .hashBag [.apply "PiOut" [.fvar "x0",.fvar "x0"],.fvar "P"] none
   let bad := {piExchange with bindings := none, premises := [.freshness ⟨"x0",p⟩]}
   {piLanguage with equations := [bad]}

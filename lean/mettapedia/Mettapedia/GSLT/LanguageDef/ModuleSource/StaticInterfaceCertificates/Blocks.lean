@@ -55,7 +55,7 @@ theorem first_blocks {n : Nat} {start : Value} {ds : List TypeDecl} {ts : List G
 theorem tail_signature (owner : String) (inst : Nat) (before : Value) (rows : List RewriteRule)
     (noBinary : before.binaryCollections = []) (noLex : before.lexical = []) :
     let l := represent owner (tag owner (withRewrites inst before rows))
-    ({ LanguageDef.empty "signature" with «types» := l.types, terms := l.terms } : LanguageDef) =
+    ({ LanguageDef.Source.empty "signature" with «types» := l.types, terms := l.terms } : LanguageDef.Source) =
       compactSignature before := by
   dsimp only
   rw [compactSignature_correct owner (tag owner (withRewrites inst before rows)) noBinary noLex]
@@ -94,8 +94,8 @@ theorem ok_of_option {A E : Type} {a : Except E A} {x : A} (h : a.toOption = som
   | ok v => exact congrArg Except.ok (Option.some.inj h)
 
 theorem compare_required {lib : List (String × Module)} {m : Module} {p : Path} {args : List Expr}
-    {required : LanguageDef} (known : (applyTheory lib m p args).toOption.map (fun v => represent v.1 v.2) = some required)
-    (supplied : LanguageDef) : (applyTheory lib m p args).toOption.map (fun v => check (represent v.1 v.2) supplied) =
+    {required : LanguageDef.Source} (known : (applyTheory lib m p args).toOption.map (fun v => represent v.1 v.2) = some required)
+    (supplied : LanguageDef.Source) : (applyTheory lib m p args).toOption.map (fun v => check (represent v.1 v.2) supplied) =
       some (check required supplied) := by
   cases h : (applyTheory lib m p args).toOption with
   | none => simp [h] at known
@@ -115,7 +115,7 @@ theorem signature_of_application (lib : List (String × Module)) (m : Module) (p
   exact tail_signature owner inst before rows base plain
 
 theorem compare_two (lib : List (String × Module)) (m : Module) (requiredPath suppliedPath : Path)
-    (requiredArgs suppliedArgs : List Expr) (required supplied : LanguageDef)
+    (requiredArgs suppliedArgs : List Expr) (required supplied : LanguageDef.Source)
     (offered : suppliedSignature lib m suppliedPath suppliedArgs = some supplied)
     (wanted : (applyTheory lib m requiredPath requiredArgs).toOption.map
       (fun p => represent p.1 p.2) = some required) (accepts : check required supplied = true) :

@@ -27,7 +27,7 @@ open AuthoredStages.RuleObservations (positions)
 open TypedFirings (Fires compile Typing visits origin exact_trace)
 open PresentedCalls (explore code unchanged explore_from depth unchanged_iff)
 
-variable (notationLanguage : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+variable (notationLanguage : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
   (env : RelationEnv) {T : Typing} (judge : ∀ Δ p u, OpenTypingSearch.Test (T Δ p u))
   (Γ : List TypeExpr) (a b : TypeExpr)
   (s : Pattern) (w : Witness) (t : Pattern)

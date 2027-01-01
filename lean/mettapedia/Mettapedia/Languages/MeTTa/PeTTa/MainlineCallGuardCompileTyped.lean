@@ -89,7 +89,7 @@ private theorem generatedConstructorLabels_disjoint :
       (generatedTermRows.map (fun term => term.label)) := by
   apply List.Nodup.disjoint
   have labels := generatedDefinition_constructorLabels
-  change generatedDefinition.toLanguageDef.terms.map
+  change generatedDefinition.toSource.terms.map
       (fun term => term.label) =
     coldSource.language.terms.map (fun term => term.label) ++
       generatedTermRows.map (fun term => term.label) at labels
@@ -229,7 +229,7 @@ theorem flatTyped_equations_count : generated.1.equations.length = 0 := by
   simp [flatTyped_equations, language]
 
 /-- A constructor row contributes none of the static equation generators
-tracked by `LanguageDef.isEquationFree`. -/
+tracked by `LanguageDef.Source.isEquationFree`. -/
 private def equationNeutralTerm (declaration : GrammarRule) : Bool :=
   !(declaration.params.any fun parameter =>
       (TermParam.typeExpr parameter).mentionsCollection .hashBag) &&
@@ -301,7 +301,7 @@ introduces an authored or collection-derived equation.  Keeping this fact as
 a named certificate prevents downstream semantic construction from unfolding
 the complete generated profile merely to rediscover equation-freedom. -/
 theorem flatTyped_equationFree :
-    generated.1.toLanguageDef.isEquationFree = true := by
+    generated.1.toSource.isEquationFree = true := by
   have noBag : generatedDefinition.terms.any (fun declaration =>
       declaration.params.any fun parameter =>
         (TermParam.typeExpr parameter).mentionsCollection .hashBag) = false := by
@@ -331,9 +331,9 @@ theorem flatTyped_equationFree :
     simp only [equationNeutralTerm, Bool.and_eq_true,
       Bool.not_eq_true'] at neutral
     simp [neutral.2]
-  change generatedDefinition.toLanguageDef.isEquationFree = true
-  unfold LanguageDef.isEquationFree LanguageDef.usesCollection
-    LanguageDef.hasAlgebraDeclarations
+  change generatedDefinition.toSource.isEquationFree = true
+  unfold LanguageDef.Source.isEquationFree LanguageDef.Source.usesCollection
+    LanguageDef.Source.hasAlgebraDeclarations
   rw [generatedDefinition_equations, noBag, noSet, noAlgebra]
   simp [coldSource, language]
 

@@ -22,7 +22,7 @@ open Substitution (noExplicitSubst allNoExplicitSubst)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open OpenTypingSearch Test
 
-variable {l : LanguageDef} {F : FreeTypeContext} {Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {F : FreeTypeContext} {Γ : List TypeExpr}
     {x : Pattern} {xs : List Pattern} {t : TypeExpr} {ps : List TermParam}
     {p : TermParam} {r : GrammarRule} {k : CollType} {n : Nat}
 

@@ -35,8 +35,8 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 
 abbrev Base (_ : String) := HSort
 abbrev Value := Valuation.Value Base
-abbrev Context (language : LanguageDef) := Valuation.Context language Base
-abbrev Constructors (language : LanguageDef) := Valuation.Constructors language Base
+abbrev Context (language : LanguageDef.Source) := Valuation.Context language Base
+abbrev Constructors (language : LanguageDef.Source) := Valuation.Constructors language Base
 
 def finiteType : TypeExpr → Bool
   | .base _ => true
@@ -79,7 +79,7 @@ mutual
 
 end
 
-@[instance_reducible] def contextFintype (language : LanguageDef) :
+@[instance_reducible] def contextFintype (language : LanguageDef.Source) :
     (types : List TypeExpr) → finiteContext types = true → Fintype (Context language types)
   | [], _ => inferInstanceAs (Fintype PUnit)
   | type :: types, admitted => by
@@ -89,7 +89,7 @@ end
       letI := contextFintype language types both.2
       exact inferInstanceAs (Fintype (Value type × Context language types))
 
-@[instance_reducible] def contextDecidableEq (language : LanguageDef) :
+@[instance_reducible] def contextDecidableEq (language : LanguageDef.Source) :
     (types : List TypeExpr) → finiteContext types = true → DecidableEq (Context language types)
   | [], _ => inferInstanceAs (DecidableEq PUnit)
   | type :: types, admitted => by
@@ -99,10 +99,10 @@ end
       letI := contextDecidableEq language types both.2
       exact inferInstanceAs (DecidableEq (Value type × Context language types))
 
-abbrev MetaFunctions (language : LanguageDef) (metas : List (MetaArity (signatureOf language))) : Type :=
+abbrev MetaFunctions (language : LanguageDef.Source) (metas : List (MetaArity (signatureOf language))) : Type :=
   (index : Fin metas.length) → Context language (metas.get index).1 → Value (metas.get index).2
 
-@[instance_reducible] def metaFunctionsFintype (language : LanguageDef) (metas : List (MetaArity (signatureOf language)))
+@[instance_reducible] def metaFunctionsFintype (language : LanguageDef.Source) (metas : List (MetaArity (signatureOf language)))
     (admitted : finiteMetaContext metas = true) : Fintype (MetaFunctions language metas) := by
   letI : ∀ index : Fin metas.length, Fintype (Context language (metas.get index).1) := fun index =>
     contextFintype language (metas.get index).1
@@ -115,7 +115,7 @@ abbrev MetaFunctions (language : LanguageDef) (metas : List (MetaArity (signatur
       (finiteMetaContext_member metas admitted _ (List.get_mem metas index)).2
   exact inferInstance
 
-def value (language : LanguageDef) (constructors : Constructors language)
+def value (language : LanguageDef.Source) (constructors : Constructors language)
     (metas : List (MetaArity (signatureOf language)))
     (functions : MetaFunctions language metas) {bound : List TypeExpr} {type : TypeExpr}
     (term : Term (withMetas (signatureOf language) metas) bound type)
@@ -124,7 +124,7 @@ def value (language : LanguageDef) (constructors : Constructors language)
     (interpretSchema (Valuation.algebra constructors)
       (fun index => Valuation.ofFunction constructors (functions index)) term) environment
 
-def Satisfies (language : LanguageDef) (constructors : Constructors language)
+def Satisfies (language : LanguageDef.Source) (constructors : Constructors language)
     (metas : List (MetaArity (signatureOf language)))
     {bound : List TypeExpr} {type : TypeExpr}
     (left right : Term (withMetas (signatureOf language) metas) bound type) : Prop :=
@@ -132,7 +132,7 @@ def Satisfies (language : LanguageDef) (constructors : Constructors language)
     value language constructors metas functions left environment =
       value language constructors metas functions right environment
 
-def check (language : LanguageDef) (constructors : Constructors language)
+def check (language : LanguageDef.Source) (constructors : Constructors language)
     (metas : List (MetaArity (signatureOf language)))
     {bound : List TypeExpr} {type : TypeExpr}
     (left right : Term (withMetas (signatureOf language) metas) bound type)
@@ -145,7 +145,7 @@ def check (language : LanguageDef) (constructors : Constructors language)
     value language constructors metas functions left environment =
       value language constructors metas functions right environment)
 
-theorem check_iff (language : LanguageDef) (constructors : Constructors language)
+theorem check_iff (language : LanguageDef.Source) (constructors : Constructors language)
     (metas : List (MetaArity (signatureOf language)))
     {bound : List TypeExpr} {type : TypeExpr}
     (left right : Term (withMetas (signatureOf language) metas) bound type)

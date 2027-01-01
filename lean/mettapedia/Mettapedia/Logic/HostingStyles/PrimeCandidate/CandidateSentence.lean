@@ -253,7 +253,7 @@ theorem determinedRunProbe_hosts :
 /-- **An evaluator takes its rules from the space**: where the space of the
 run premise stores no atom, it answers nothing. -/
 def RulesFromSpace (evaluator : BasePremiseEvaluator) : Prop :=
-  ∀ (lang : LanguageDef) (bindings : Bindings),
+  ∀ (lang : LanguageDef.Source) (bindings : Bindings),
     storedAtoms (contract (applyBindings bindings (.fvar "space"))) = [] →
       evaluator lang bindings runPremise = []
 

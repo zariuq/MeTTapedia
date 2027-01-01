@@ -643,7 +643,7 @@ theorem applyBindingsScoped_root {sites : Pattern} {bindings : Bindings} {Γ : C
 /-- **A rule's reduct is the erased instance of its right side**: the rule-aware applier of the reference and the
 sorted step, which reads capture depths from the rule's left side, applied to bindings that assign the decoded
 metavariables at that left side. -/
-theorem applyBindingsForRule_root (language : LanguageDef) {rule : RewriteRule} {bindings : Bindings}
+theorem applyBindingsForRule_root (language : LanguageDef.Source) {rule : RewriteRule} {bindings : Bindings}
     {Γ : Ctx patSig} {body : ContextualAssignment patSig M Γ} {metaOf : String → Option (Fin M.length)}
     {restOf : String → Option (CollType × List (Fin M.length))}
     (represents : Represents rule.left bindings body metaOf restOf)

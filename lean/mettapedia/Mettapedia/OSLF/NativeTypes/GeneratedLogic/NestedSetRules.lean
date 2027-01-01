@@ -40,14 +40,14 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same arrange arrange_mem canon
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
-variable {language : LanguageDef} {sort : String}
+variable {language : LanguageDef.Source} {sort : String}
 
 /-! ## Nested element patterns and their presentations -/
 
 /-- **Element patterns of nested set rules, under bounds by depth**: metavariables and closed hereditary canonical
 terms under any bounds, and set patterns whose element patterns, counting the rest, are at most the outermost bound,
 each an element pattern under the remaining bounds. -/
-inductive NestedElement (language : LanguageDef) (sort : String) : List ℕ → Pattern → Prop
+inductive NestedElement (language : LanguageDef.Source) (sort : String) : List ℕ → Pattern → Prop
   | var (bounds : List ℕ) (name : String) : NestedElement language sort bounds (.fvar name)
   | closed (bounds : List ℕ) {pattern : Pattern} : Hereditary language sort pattern →
       BagForms.sortBags pattern = pattern → NestedElement language sort bounds pattern
@@ -226,7 +226,7 @@ theorem nested_transfer {bounds : List ℕ} {pattern : Pattern} (element : Neste
 
 /-- **Premises that transfer between alike captures**: whenever they hold from some captures, they hold from any
 captures alike to them, to alike results, and neither derivation takes a premise step. -/
-def PremisesTransfer (relEnv : RelationEnv) (language : LanguageDef) (premises : List Premise) : Prop :=
+def PremisesTransfer (relEnv : RelationEnv) (language : LanguageDef.Source) (premises : List Premise) : Prop :=
   ∀ {sites : Frame} {initial initial' final : Bindings} {witnesses : List Witness},
     BagForms.BindingsSame initial initial' → PremisesValid relEnv language sites initial premises witnesses final →
       premiseStepsList witnesses = [] ∧ ∃ witnesses' final',
@@ -240,7 +240,7 @@ theorem premisesTransfer_nil {relEnv : RelationEnv} : PremisesTransfer relEnv la
   exact ⟨rfl, [], initial', .nil _, same, rfl⟩
 
 /-- No field of a nullary relation inspects a binding occurrence. -/
-theorem nullary (frame : Frame) (relEnv : RelationEnv) (language : LanguageDef)
+theorem nullary (frame : Frame) (relEnv : RelationEnv) (language : LanguageDef.Source)
     (bindings : Bindings) (n : String) :
     Guard.observe (some frame) relEnv language bindings (.relationQuery n []) =
       Guard.observe none relEnv language bindings (.relationQuery n []) := by
@@ -284,7 +284,7 @@ theorem premisesTransfer_guards {relEnv : RelationEnv} : ∀ {premises : List Pr
 /-- **A nested set language with premises, under bounds by depth**: a hereditary set language whose rules' left sides
 are nested element patterns under the bounds, with distinct names, and whose rules' premises transfer between alike
 captures, both sides of each rule read by the capture convention. -/
-structure NestedSetLanguageWith (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule)
+structure NestedSetLanguageWith (relEnv : RelationEnv) (language : LanguageDef.Source) (carrier : GrammarRule)
     (bounds : List ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
@@ -296,7 +296,7 @@ structure NestedSetLanguageWith (relEnv : RelationEnv) (language : LanguageDef) 
 /-- **A nested set language, under bounds by depth**: a hereditary set language whose rules' left sides are nested
 element patterns under the bounds, with distinct names, and whose rules have no premises, both sides of each rule read
 by the capture convention. -/
-structure NestedSetLanguage (language : LanguageDef) (carrier : GrammarRule) (bounds : List ℕ) : Prop where
+structure NestedSetLanguage (language : LanguageDef.Source) (carrier : GrammarRule) (bounds : List ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ rule.premises = []

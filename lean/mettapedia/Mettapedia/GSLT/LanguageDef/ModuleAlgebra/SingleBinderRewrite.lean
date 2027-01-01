@@ -41,7 +41,7 @@ def weakenRule : RewriteRule where
   left := wrap (.fvar "body")
   right := wrap (wrap (.fvar "body"))
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { BindingDeclarationElaboration.bindingLanguage with rewrites := [weakenRule] }
 
 theorem weaken_operational (body : Pattern) :
@@ -61,7 +61,7 @@ theorem weaken_scope (body : Pattern) (inScope : body.isWellScopedAt 1 = true) :
 
 /-- The native profile's shift has a typed meaning in the declaration-derived
 binding signature. The new binder has an arbitrary declared domain. -/
-theorem typed_weakening {core : LanguageDef} {bound : List TypeExpr}
+theorem typed_weakening {core : LanguageDef.Source} {bound : List TypeExpr}
     {sort added : TypeExpr}
     (body : Mettapedia.OSLF.Binding.Term
       (BindingSyntax.signatureOf core) bound sort) :

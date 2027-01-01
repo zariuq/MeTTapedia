@@ -11,7 +11,7 @@ OSLF is an algorithm that takes an operational rewrite system and
 mechanically produces a modal type system:
 
 ```
-Input:  LanguageDef  (terms T, equations E, rewrites R, premise queries)
+Input:  LanguageDef.Source  (terms T, equations E, rewrites R, premise queries)
           │
           ├── RelationEnv  (explicit premise interpretation)
           ▼
@@ -20,6 +20,11 @@ Input:  LanguageDef  (terms T, equations E, rewrites R, premise queries)
 Output: langOSLF     (predicates on T/E, ◇, □, ◇ ⊣ □,
                        formula semantics, sound executable checker)
 ```
+
+[Language definitions](../../GSLT/README.md#writing-a-language-and-checking-its-core)
+explains how to check a source with `toCore` and attach a layer of
+declarations as `LanguageDef L`. The construction below works directly
+with the source relation.
 
 1. `langGSLTUsing` generates the sole semantic operational theory. Its
    one-step relation is an authored rewrite with arbitrary changes of
@@ -62,7 +67,7 @@ fully proven Galois connection:
 | File | Contents |
 |------|----------|
 | `GSLTTypeSynthesis.lean` | The sole abstract GSLT → equation-respecting OSLF construction |
-| `TypeSynthesis.lean` | LanguageDef → equation-saturated GSLT → `langOSLF` |
+| `TypeSynthesis.lean` | LanguageDef.Source → equation-saturated GSLT → `langOSLF` |
 | `GSLTQuotientCoherence.lean` | Equivalence with the presentation on explicit equation classes |
 | `RewriteSystem.lean` | Core rewrite system abstraction |
 | `DerivedModalities.lean` | Derived diamond/box operators via Galois connections |

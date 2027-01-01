@@ -23,7 +23,7 @@ theorem prepared_validation (program : OCaml.Program) (prepared : Prepared)
       let _ ← if program.checkScope then pure () else throw "OCaml indexed code has invalid scope or unsupported data formation"
       let dispatch ← dispatchRows? program (patterns program)
       let functions ← functionBatches? program (patterns program)
-      let language : LanguageDef := { baseLanguage with
+      let language : LanguageDef.Source := { baseLanguage with
         name := "OCamlIndexedMachine"
         rewrites := baseLanguage.rewrites ++ dispatch ++ functions.flatten ++ allPatternRows (patterns program) }
       let _ ← if language.validate.isEmpty then pure () else throw s!"invalid compiled declarations: {reprStr language.validate}"

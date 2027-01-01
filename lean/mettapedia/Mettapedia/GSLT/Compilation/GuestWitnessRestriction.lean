@@ -32,7 +32,7 @@ def insideList (n : Nat) : List Witness → Bool
   | w :: ws => insideRows n w && insideList n ws
 end
 
-variable {env : RelationEnv} {guest combined : LanguageDef} {extra : List RewriteRule}
+variable {env : RelationEnv} {guest combined : LanguageDef.Source} {extra : List RewriteRule}
 
 private theorem row_iff (table : combined.rewrites = guest.rewrites ++ extra) {i : Nat} {r : RewriteRule} :
     guest.rewrites[i]? = some r ↔ combined.rewrites[i]? = some r ∧ i < guest.rewrites.length := by
@@ -159,10 +159,10 @@ theorem step_iff_guest_occurrence (table : combined.rewrites = guest.rewrites ++
 
 /-- The comparison is run on the executable rules returned by each reader.
 It includes the binding specification, premises and their original order. -/
-def guestPrefix (original installed : LanguageDef) : Bool :=
+def guestPrefix (original installed : LanguageDef.Source) : Bool :=
   decide (original.eraseBinderMetadata.rewrites <+: installed.eraseBinderMetadata.rewrites)
 
-theorem read_guest_witness_iff (original installed : LanguageDef) (checked : guestPrefix original installed = true)
+theorem read_guest_witness_iff (original installed : LanguageDef.Source) (checked : guestPrefix original installed = true)
     (env : RelationEnv) {x y : Pattern} :
     Step env original.eraseBinderMetadata x y ↔
       ∃ w, StepValid env installed.eraseBinderMetadata x w y ∧

@@ -36,7 +36,7 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.RootQueries (checked included)
 open Mettapedia.OSLF.Framework.TypeSynthesis (langReducesUsing)
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-- A proof by a linear rule with variable queries survives the change
 to the scoped reading, even for a service that renames its inputs. -/

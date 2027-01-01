@@ -14,7 +14,7 @@ public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 This module discharges the selected-colour typed unary laws and compact
 decomposition coherence needed on the way to placing the sole authored
-pure-rho `LanguageDef` in the exact cost layer object domain.  Structural
+pure-rho `LanguageDef.Source` in the exact cost layer object domain.  Structural
 properties are kept separate from the remaining contextual open-section
 laws: finite candidate uniqueness is a decidable sufficient criterion, while
 normalization soundness is stated through the authored equation relation.
@@ -2196,7 +2196,7 @@ theorem rhoCostStaticActionAt_canonicalize_equationEquiv
 
 /-- Every bounded instance of either generated rho QuoteDrop declaration is
 already collapsed by the matching generated reflective declaration.  Thus
-the equation and reflective tables of the sole generated `LanguageDef` agree
+the equation and reflective tables of the sole generated `LanguageDef.Source` agree
 on their shared authored law without introducing another canonicalizer. -/
 theorem rho_costEquationInstanceAt_canonicalize_eq
     {fuel : Nat} {source target : Pattern}
@@ -2466,7 +2466,7 @@ private theorem rho_costWholeLanguage_usesCollection_hashSet :
       costKeyLeafConstructor, costKeyBranchConstructor, costSignatureCommitConstructor,
       costSignedConstructor, costTokenStackEmptyConstructor, costTokenStackConsConstructor,
       costFundingConstructor, costContactConstructor, TermParam.typeExpr, TypeExpr.mentionsCollection]
-  simp only [LanguageDef.usesCollection, WrappableIGSLT.costWholeLanguage_terms,
+  simp only [LanguageDef.Source.usesCollection, WrappableIGSLT.costWholeLanguage_terms,
     WrappableIGSLT.costCoreLanguage_terms, ContinuationRetypingPlan.generatedLanguage_terms,
     List.any_append, List.any_map, Function.comp_def, params_mentions_costBaseConstructor,
     params_mentions_costWrappedConstructor, apparatus, Bool.or_false, Bool.or_eq_false_iff]
@@ -2935,7 +2935,7 @@ theorem rho_costStaticCanonicalPathSafe :
 
 /-- The exact typed unary normalization laws for the rho Cost construction.
 Each field is discharged against the selected generated declaration and the
-single generated `LanguageDef`; no mixed-colour stability assumption is used. -/
+single generated `LanguageDef.Source`; no mixed-colour stability assumption is used. -/
 theorem rho_costTypedUnaryNormalizationLaws :
     Cost.SemanticSection.Laws rhoCIGSLT where
   mappedGeneratorFiberAction := rho_costStaticMappedGeneratorFiberAction

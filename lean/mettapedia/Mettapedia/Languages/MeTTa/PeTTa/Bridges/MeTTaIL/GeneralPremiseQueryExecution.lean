@@ -819,14 +819,14 @@ structure LowerOperations (program : Program) : Prop where
     [one, two, three].map (applySubst caller) = [stringValue relation, number arity, encoded (providerTerm provider)] →
     PureReturns program caller state (a "gslt:premise:signature" [one, two, three]) state
       (encoded (encodeOption signatureTerm (signature? provider relation arity)))
-  rowTyped : ∀ (caller : Subst) (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+  rowTyped : ∀ (caller : Subst) (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (signature : Signature) (row : ProviderRow) (one two three four five : Atom),
     [one, two, three, four, five].map (applySubst caller) =
       [encoded (DeclarationTyping.declarationsTerm language.terms), encoded (DeclarationTyping.freeContextTerm free),
         boundValue bound, encoded (signatureTerm signature), encoded (providerRowTerm row)] →
     PureReturns program caller state (a "gslt:premise:check-row" [one, two, three, four, five]) state
       (Effects.boolean (checkRow language (FreeTypeContext.ofList free) bound signature row))
-  assignment : ∀ (caller : Subst) (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+  assignment : ∀ (caller : Subst) (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec) (assignment : Assignment)
     (one two three four five six : Atom),
     [one, two, three, four, five, six].map (applySubst caller) =
@@ -2607,7 +2607,7 @@ theorem signature_returns (caller : Subst) (state : State) (provider : ProviderS
     (raw_arguments _ 3 (by simp [operationArities]) _ rfl)
     (capturedNames.trans captured.symm) actual
 
-theorem row_typed_returns (caller : Subst) (state : State) (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+theorem row_typed_returns (caller : Subst) (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (signature : Signature) (row : ProviderRow)
     (one two three four five : Atom)
     (captured : [one, two, three, four, five].map (applySubst caller) = [encoded (DeclarationTyping.declarationsTerm language.terms), encoded (DeclarationTyping.freeContextTerm free), boundValue bound, encoded (signatureTerm signature), encoded (providerRowTerm row)]) :
@@ -2648,7 +2648,7 @@ theorem instantiate_returns (caller : Subst) (state : State) (rule : RewriteRule
     (raw_arguments _ 9 (by simp [operationArities]) _ rfl)
     (capturedNames.trans captured.symm) (by simpa only [pattern_option_representation] using actual)
 
-theorem assignment_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem assignment_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (assignment : Assignment) (one two three four five six : Atom)
     (captured : [one, two, three, four, five, six].map (applySubst caller) =

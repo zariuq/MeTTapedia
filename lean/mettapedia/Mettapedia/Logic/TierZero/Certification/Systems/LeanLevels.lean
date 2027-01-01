@@ -53,7 +53,7 @@ namespace LeanLevels
 
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews in
 /-- The definition, as the module states it. -/
-def definition : LanguageDef := module_language_view% LeanLevels.language.toOption
+def definition : LanguageDef.Source := module_language_view% LeanLevels.language.toOption
 
 theorem definition_loaded : LeanLevels.language.toOption = some definition := by decide +kernel
 

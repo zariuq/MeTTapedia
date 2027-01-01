@@ -205,7 +205,7 @@ theorem apply_hashBag_single_match_iff (wrapper : String) (pat : Pattern) (restV
 /-! ## Single-congruence and zero-premise rule reflection -/
 
 /-- Inversion of a single congruence premise `S ⟶ T` when `T` is fresh in the initial bindings. -/
-theorem premisesAt_congruence_ST_inv {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem premisesAt_congruence_ST_inv {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {fuel : ℕ} {initial final : Bindings}
     (hT : initial.find? (fun p => p.1 == "T") = none)
     (premises : PremisesAt base lang fuel initial [.congruence (.fvar "S") (.fvar "T")] final) :
@@ -221,7 +221,7 @@ theorem premisesAt_congruence_ST_inv {base : BasePremiseEvaluator} {lang : Langu
       exact ⟨candidate, inner, by simpa [mergeBindings, hT] using merged.symm⟩
 
 /-- Fire a zero-premise rewrite rule from a relational match and exact right-hand side evaluation. -/
-theorem step_zero_premise_rule {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem step_zero_premise_rule {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {rule : RewriteRule} {source target : Pattern} {bindings : Bindings}
     (hmem : rule ∈ lang.rewrites) (hprem : rule.premises = [])
     (hmatch : MatchRel rule.left source bindings)
@@ -232,7 +232,7 @@ theorem step_zero_premise_rule {base : BasePremiseEvaluator} {lang : LanguageDef
 
 /-- Fire a single-congruence rewrite rule (`S ⟶ T`) from a relational match, recursive step,
 and exact right-hand side evaluation. -/
-theorem step_single_congruence_rule {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem step_single_congruence_rule {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {rule : RewriteRule} {source innerSource innerTarget target : Pattern} {initial : Bindings}
     (hmem : rule ∈ lang.rewrites) (hprem : rule.premises = [.congruence (.fvar "S") (.fvar "T")])
     (hmatch : MatchRel rule.left source initial)

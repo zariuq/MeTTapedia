@@ -10,8 +10,8 @@ public import Mettapedia.OSLF.Syntax.NominalQuotient
 
 This module instantiates `Mettapedia.Logic.TierZero.QDag` over any many-sorted
 binding signature `S : Binding.Signature` equipped with a signature-level
-`LayoutTable S`, and specializes it to `LanguageDef`s paired with authored
-`BindingLayout.Declaration`s (`ExtendedLanguageDef BindingLayout.extension`).
+`LayoutTable S`, and specializes it to `LanguageDef.Source`s paired with authored
+`BindingLayout.Declaration`s (`LanguageDef BindingLayout.extension`).
 
 Each stack and bank cell is indexed by a **scoped sort** `Ctx S × S.Srt`.
 Every operator's `BindingLayout` is fixed at the signature level by `T : LayoutTable S`,
@@ -30,7 +30,7 @@ forward-reference, and read-after-`TAKE` violations immediately (`none`).
   surrounding `Store` untouched.
 * **Shared DAG packets & `CoGSLTLayer`** (`decodePacket`, `encodePacket`,
   `checked_slice_packet`, `dagLayer`): self-contained shared Q-DAG term programs
-  over `ExtendedLanguageDef BindingLayout.extension`, complementary to
+  over `LanguageDef BindingLayout.extension`, complementary to
   `NamedPresentation.authoring` (which authors language definitions over a
   `CoreLanguageDef`; `ofCore` lifts a `CoreLanguageDef` with explicit
   `BindingLayout.Declaration`s into `LayoutBase`).
@@ -108,7 +108,7 @@ theorem ordinary_scopeInjective (S : Signature) :
       | succ j => exact ordinary_scopeInjective S rest j (weakenVar_inj h)
 
 /-- Look up the first `BindingLayout.Declaration` matching an operator of `L`. -/
-def lookupDeclaration {L : LanguageDef} :
+def lookupDeclaration {L : LanguageDef.Source} :
     List (BindingLayout.Declaration L) →
     ∀ {s : TypeExpr} (op : BindingSyntax.Operator L s),
       Option (BindingLayout (BindingSyntax.signatureOf L) ((BindingSyntax.signatureOf L).arity op))
@@ -125,16 +125,16 @@ def lookupDeclaration {L : LanguageDef} :
 defaulting undeclared operators to `BindingLayout.ordinary`. When duplicate
 declarations target the same operator, the first matching declaration takes
 precedence; see `layoutTableOf_of_unique` for duplicate-free lists. -/
-def layoutTableOf {L : LanguageDef} (decls : List (BindingLayout.Declaration L)) :
+def layoutTableOf {L : LanguageDef.Source} (decls : List (BindingLayout.Declaration L)) :
     LayoutTable (BindingSyntax.signatureOf L) :=
   ⟨fun op => (lookupDeclaration decls op).getD (BindingLayout.ordinary _ _)⟩
 
-theorem layoutTableOf_cons_self {L : LanguageDef} (d : BindingLayout.Declaration L)
+theorem layoutTableOf_cons_self {L : LanguageDef.Source} (d : BindingLayout.Declaration L)
     (rest : List (BindingLayout.Declaration L)) :
     (layoutTableOf (d :: rest)).layout d.op = d.layout := by
   simp [layoutTableOf, lookupDeclaration]
 
-theorem layoutTableOf_cons_of_ne {L : LanguageDef} (d : BindingLayout.Declaration L)
+theorem layoutTableOf_cons_of_ne {L : LanguageDef.Source} (d : BindingLayout.Declaration L)
     (rest : List (BindingLayout.Declaration L)) {s : TypeExpr}
     (op : BindingSyntax.Operator L s) (hne : ¬ (d.result = s ∧ HEq d.op op)) :
     (layoutTableOf (d :: rest)).layout op = (layoutTableOf rest).layout op := by
@@ -143,7 +143,7 @@ theorem layoutTableOf_cons_of_ne {L : LanguageDef} (d : BindingLayout.Declaratio
   · subst hs; have hop : d.op ≠ op := fun h => hne ⟨rfl, by rw [h]⟩; simp [hop]
   · simp [hs]
 
-theorem layoutTableOf_of_unique {L : LanguageDef}
+theorem layoutTableOf_of_unique {L : LanguageDef.Source}
     {decls : List (BindingLayout.Declaration L)} {d : BindingLayout.Declaration L}
     (hmem : d ∈ decls)
     (huniq : ∀ d' ∈ decls, d'.result = d.result → HEq d'.op d.op → d' = d) :
@@ -159,14 +159,14 @@ theorem layoutTableOf_of_unique {L : LanguageDef}
         · rw [layoutTableOf_cons_of_ne a rest d.op hsame]
           exact ih hrest (fun d' hd' => huniq d' (List.mem_cons_of_mem _ hd'))
 
-/-- Base object pairing a `LanguageDef` with its `BindingLayout.Declaration` list. -/
-abbrev LayoutBase := ExtendedLanguageDef BindingLayout.extension
+/-- Base object pairing a `LanguageDef.Source` with its `BindingLayout.Declaration` list. -/
+abbrev LayoutBase := LanguageDef BindingLayout.extension
 
 def ofCore (c : CoreLanguageDef) (layouts : List (BindingLayout.Declaration c.language)) :
     LayoutBase := ⟨c.language, layouts⟩
 
 abbrev layoutTableOfExtended (base : LayoutBase) :
-    LayoutTable (BindingSyntax.signatureOf base.toLanguageDef) :=
+    LayoutTable (BindingSyntax.signatureOf base.base) :=
   layoutTableOf base.extension
 
 /-! ## Native higher-order terms over a fixed `LayoutTable` -/
@@ -1174,15 +1174,15 @@ end CheckedRows
 end DecSrt
 end QDagInstantiation
 
-/-! ## Shared-DAG `CoGSLTLayer` over `ExtendedLanguageDef BindingLayout.extension` -/
+/-! ## Shared-DAG `CoGSLTLayer` over `LanguageDef BindingLayout.extension` -/
 
 section SharedDagLayer
 
-def erasePattern {L : LanguageDef} {T : LayoutTable (BindingSyntax.signatureOf L)}
+def erasePattern {L : LanguageDef.Source} {T : LayoutTable (BindingSyntax.signatureOf L)}
     {Γ : List TypeExpr} {s : TypeExpr} (t : LayoutTerm T Γ s) : Pattern :=
   BindingSyntax.erase t.eraseLayout
 
-theorem erasePattern_typed {L : LanguageDef} {T : LayoutTable (BindingSyntax.signatureOf L)}
+theorem erasePattern_typed {L : LanguageDef.Source} {T : LayoutTable (BindingSyntax.signatureOf L)}
     {Γ : List TypeExpr} {s : TypeExpr} (t : LayoutTerm T Γ s) :
     WellSorted.HasType L WellSorted.FreeTypeContext.empty Γ (erasePattern t) s :=
   BindingSyntax.erase_typed t.eraseLayout
@@ -1198,7 +1198,7 @@ theorem decodePackets_encode {S : Signature} (T : LayoutTable S) [DecidableEq S.
   | nil => rfl
   | cons j rest ih => simp only [List.map_cons, decodePackets, decodePacket_encodePacket, ih]; rfl
 
-/-- Shared-DAG term presentation `CoGSLTLayer` over a `LanguageDef` equipped
+/-- Shared-DAG term presentation `CoGSLTLayer` over a `LanguageDef.Source` equipped
 with its `BindingLayout` declarations (`LayoutBase`). Each declaration is a
 self-contained shared `QDagPacket` over `layoutTableOfExtended base`. -/
 def dagLayer : CoGSLTLayer LayoutBase where
@@ -1249,8 +1249,8 @@ def multiRule : GrammarRule :=
   { label := "Multi", category := "Expr", syntaxPattern := [],
     params := [.multiAbstractionNamed ["x", "y"] "body" expr] }
 
-def richGrammar : LanguageDef :=
-  { LanguageDef.empty "QDagControls" with
+def richGrammar : LanguageDef.Source :=
+  { LanguageDef.Source.empty "QDagControls" with
     types := [TypeDecl.plain "Expr", TypeDecl.plain "Level"]
     terms := [vac, bothRule, lvlRule, multiRule] }
 
@@ -1276,7 +1276,7 @@ def richMultiOp : RS.Op expr :=
   .constructor multiRule (by simp [richGrammar]) (by rintro ⟨_, _, _, he⟩; cases he)
     (.cons (.multiAbstractionBase ["x", "y"] "body" "Expr" 2) .nil)
 
-private theorem decl_ne_of_key {L : LanguageDef} (d : BindingLayout.Declaration L)
+private theorem decl_ne_of_key {L : LanguageDef.Source} (d : BindingLayout.Declaration L)
     {s : TypeExpr} (op : BindingSyntax.Operator L s)
     (h : BindingSyntax.operatorKey d.op ≠ BindingSyntax.operatorKey op) :
     ¬ (d.result = s ∧ HEq d.op op) := by

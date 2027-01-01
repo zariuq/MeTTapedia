@@ -43,7 +43,7 @@ def parent : RewriteRule :=
   ⟨"Twice", [("x",ty)], [.congruence (ask seed) (answer varX),
     .congruence (ask varX) (answer varX)], run, varX, none⟩
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   ⟨"Calls",[.plain "Term"],[nullary "Seed",nullary "Run",unary "Ask",unary "Answer"],
     [],[leaf,parent]⟩
 
@@ -136,7 +136,7 @@ def bothSites : Except String Bool := do
 def identityRule : RewriteRule :=
   ⟨"Rename",[],[],.lambda (some "x") (.fvar "x"), .lambda (some "y") (.bvar 0),none⟩
 
-def ambiguous : LanguageDef :=
+def ambiguous : LanguageDef.Source :=
   ⟨"TwoSorts",[.plain "A",.plain "B"],[],[],[identityRule]⟩
 
 /-- A binder may have either of two ground sorts. No unique sort can
@@ -166,7 +166,7 @@ def allRule (carrier : String) : RewriteRule :=
     [.forAll carrier "x" (.forAll "xs" "y" (.freshness ⟨"x",.fvar "y"⟩))],
     .apply "All" [.fvar "xs",varX],varX,none⟩
 
-def quantified (carrier : String) : LanguageDef :=
+def quantified (carrier : String) : LanguageDef.Source :=
   ⟨"Quantified", [.plain "Term"], [allGrammar], [], [allRule carrier]⟩
 
 /-- Each member introduces a local variable, even when its spelling
@@ -202,7 +202,7 @@ def declared (types : List TypeExpr) (binding request : List Pattern) : RewriteR
     [.scopedStep ⟨types,ty,.fvar "F",.fvar "G"⟩] (binder "F") (binder "G")
     (some (dependence types binding request))
 
-def one (r : RewriteRule) : LanguageDef :=
+def one (r : RewriteRule) : LanguageDef.Source :=
   ⟨"One",[.plain "Term",.plain "Other"],[],[],[r]⟩
 
 def readOne (r : RewriteRule) : Except String
@@ -231,7 +231,7 @@ def scopeGrammar : GrammarRule :=
 
 /-- The two quantifiers do not change the child addresses of the
 endpoints, but both contribute to the premise address. -/
-def nestedUse (q : Nat) : LanguageDef :=
+def nestedUse (q : Nat) : LanguageDef.Source :=
   let names := ["x","y"]
   let lhs := Pattern.apply "Scope" [.fvar "xs", names.foldr (fun n b => .lambda (some n) b) (.fvar "F")]
   let spec : RuleBindingSpec :=
@@ -241,7 +241,7 @@ def nestedUse (q : Nat) : LanguageDef :=
   let condition := Premise.scopedStep ⟨[ty,ty],ty,.fvar "F",.fvar "F"⟩
   let step := RewriteRule.mk "Nested" [("F",ty),("xs",.collection .vec ty)]
     [.forAll "xs" "u" (.forAll "xs" "v" condition)] lhs lhs (some spec)
-  LanguageDef.mk "Quantified" [.plain "Term"] [scopeGrammar] [] [step]
+  LanguageDef.Source.mk "Quantified" [.plain "Term"] [scopeGrammar] [] [step]
 
 def nestedRetained (q : Nat) : Except String Bool := do
   let r ← TypedOccurrenceReader.read (nestedUse q) []
@@ -298,7 +298,7 @@ def bagGrammar (name carrier : String) : GrammarRule :=
 
 def bagTerm : Pattern := .collection .hashBag [seed] none
 
-def twoBags : LanguageDef :=
+def twoBags : LanguageDef.Source :=
   ⟨"Bare",[.plain "Term",.plain "First",.plain "Second"],
     [nullary "Seed",bagGrammar "Bundle" "First", bagGrammar "Stack" "Second"],[],
     [⟨"Exchange",[],[],bagTerm,bagTerm,none⟩]⟩
@@ -323,7 +323,7 @@ def bagReadings : Except String Bool := do
 
 #guard bagReadings.toOption = some true
 
-def unknown : LanguageDef :=
+def unknown : LanguageDef.Source :=
   ⟨"Variable",[.plain "Term",.plain "Other"],[],[],
     [⟨"Open",[],[],varX,varX,none⟩]⟩
 
@@ -406,12 +406,12 @@ def underGrammar : GrammarRule :=
 
 /-- An in-place step transmits the enclosing binder context to the
 return. The next request can use that very return in place. -/
-def chain (first : String) : LanguageDef :=
+def chain (first : String) : LanguageDef.Source :=
   let nu := fun x => Pattern.apply "Nu" [.lambda none (.fvar x)]
   let args := [("S",ty),("T",ty),("U",ty),("External",ty)]
   let ps := [Premise.congruence (.fvar first) (.fvar "T"), .congruence (.fvar "T") (.fvar "U")]
   let r := RewriteRule.mk "TwiceUnder" args ps (nu "S") (nu "U") none
-  LanguageDef.mk "Chain" [.plain "Term",.plain "Other"] [underGrammar] [] [r]
+  LanguageDef.Source.mk "Chain" [.plain "Term",.plain "Other"] [underGrammar] [] [r]
 
 def transmitted (first : String) : Except String Formation := do
   let r ← TypedOccurrenceReader.read (chain first) []
@@ -430,10 +430,10 @@ def multiple (t : TypeExpr) : GrammarRule :=
    params := [.multiAbstractionNamed ["entry"] "body" t],
    syntaxPattern := [.terminal "many",.nonTerminal "body"]}
 
-def atMany (sort : TypeExpr) (arg : Pattern) : LanguageDef :=
+def atMany (sort : TypeExpr) (arg : Pattern) : LanguageDef.Source :=
   let input := Pattern.apply "Many" [arg]
   let r := RewriteRule.mk "Stay" [("Z",ty)] [] input input none
-  LanguageDef.mk "Multiple" [.plain "Term"] [multiple sort] [] [r]
+  LanguageDef.Source.mk "Multiple" [.plain "Term"] [multiple sort] [] [r]
 
 def arityAt (sort : TypeExpr) (arg : Pattern) : Except String (List TypeExpr) := do
   let r ← TypedOccurrenceReader.read (atMany sort arg) []

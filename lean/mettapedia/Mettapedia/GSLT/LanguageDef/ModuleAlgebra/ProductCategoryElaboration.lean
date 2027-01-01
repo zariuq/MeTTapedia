@@ -10,7 +10,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NamedSubstitutionElabora
 
 A finite tuple declaration expands to one ordinary carrier sort and one
 ordinary constructor row. Its component sorts have already been elaborated to
-base sorts. No `TypeExpr.product` or extra LanguageDef field is introduced.
+base sorts. No `TypeExpr.product` or extra LanguageDef.Source field is introduced.
 
 The typing theorem compares the core constructor judgment with independent,
 pointwise component typing, in both directions. Fresh generated labels prevent
@@ -59,7 +59,7 @@ def tupleRule (declaration : Declaration) : GrammarRule :=
     params := parameters
     syntaxPattern := parameters.map fun parameter => .nonTerminal parameter.bodyName }
 
-def compile (core : LanguageDef) (declaration : Declaration) : LanguageDef :=
+def compile (core : LanguageDef.Source) (declaration : Declaration) : LanguageDef.Source :=
   { core with
     types := core.types ++ [TypeDecl.plain declaration.sort]
     terms := core.terms ++ [tupleRule declaration] }
@@ -71,8 +71,8 @@ def codec : ExactDeclarationCodec (String × String × List String) Declaration 
   decode_encode := by intro declaration; cases declaration; rfl
   encode_decode := by rintro ⟨sort, constructor, components⟩; rfl
 
-def tupleLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef codec
+def tupleLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source codec
 
 theorem parameters_length (index : Nat) (components : List String) :
     (parametersFrom index components).length = components.length := by
@@ -81,12 +81,12 @@ theorem parameters_length (index : Nat) (components : List String) :
   | cons sort rest ih => simp [parametersFrom, ih]
 
 /-- The source tuple judgment checks each component independently in order. -/
-def ComponentsTyped (language : LanguageDef) (free : FreeTypeContext)
+def ComponentsTyped (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (sorts : List String) (arguments : List Pattern) : Prop :=
   List.Forall₂ (fun sort argument => HasSort language free bound argument sort)
     sorts arguments
 
-theorem arguments_typed_iff_components (language : LanguageDef)
+theorem arguments_typed_iff_components (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (index : Nat) (sorts : List String) (arguments : List Pattern) :
     ArgumentsHaveTypes language free bound arguments (parametersFrom index sorts) ↔
@@ -118,7 +118,7 @@ theorem tuple_not_bare_collection (declaration : Declaration) :
   | cons first rest =>
       cases rest <;> simp [tupleRule, components, parametersFrom] at shape
 
-theorem tuple_rule_unique (core : LanguageDef) (declaration : Declaration)
+theorem tuple_rule_unique (core : LanguageDef.Source) (declaration : Declaration)
     (fresh : declaration.constructor ∉ core.terms.map GrammarRule.label)
     (rule : GrammarRule) (member : rule ∈ (compile core declaration).terms)
     (label : rule.label = declaration.constructor) : rule = tupleRule declaration := by
@@ -128,7 +128,7 @@ theorem tuple_rule_unique (core : LanguageDef) (declaration : Declaration)
   · exact List.mem_singleton.mp added
 
 theorem constructor_arguments_of_hasType
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {constructor : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.apply constructor arguments) type) :
     ∃ rule ∈ language.terms, rule.label = constructor ∧
@@ -139,7 +139,7 @@ theorem constructor_arguments_of_hasType
 
 /-- Exact typing of the derived tuple constructor: neither missing nor extra
 components can pass through the core signature. -/
-theorem tuple_typing_iff (core : LanguageDef) (declaration : Declaration)
+theorem tuple_typing_iff (core : LanguageDef.Source) (declaration : Declaration)
     (fresh : declaration.constructor ∉ core.terms.map GrammarRule.label)
     (free : FreeTypeContext) (bound : List TypeExpr) (arguments : List Pattern) :
     HasType (compile core declaration) free bound
@@ -161,7 +161,7 @@ theorem tuple_typing_iff (core : LanguageDef) (declaration : Declaration)
 
 /-- The existing executable rewrite observation gains no new rule or result
 occurrence from adding tuple syntax. -/
-theorem rewrite_observation_exact (core : LanguageDef) (declaration : Declaration)
+theorem rewrite_observation_exact (core : LanguageDef.Source) (declaration : Declaration)
     (term : Pattern) :
     rewriteStep (compile core declaration) term = rewriteStep core term := rfl
 
@@ -183,7 +183,7 @@ decreasing_by all_goals sizeOf_pattern_dec
 
 mutual
   /-- Appending tuple syntax preserves every existing typing derivation. -/
-  theorem typing_preserved (core : LanguageDef) (declaration : Declaration)
+  theorem typing_preserved (core : LanguageDef.Source) (declaration : Declaration)
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType core free bound pattern type) :
       HasType (compile core declaration) free bound pattern type := by
@@ -204,7 +204,7 @@ mutual
         exact .collectionConstructor (List.mem_append_left _ member) shape
           (elements_typing_preserved core declaration elementsTyped)
 
-  theorem arguments_typing_preserved (core : LanguageDef) (declaration : Declaration)
+  theorem arguments_typing_preserved (core : LanguageDef.Source) (declaration : Declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes core free bound arguments parameters) :
@@ -215,7 +215,7 @@ mutual
         exact .cons representation type (typing_preserved core declaration argumentTyped)
           (arguments_typing_preserved core declaration argumentsTyped)
 
-  theorem elements_typing_preserved (core : LanguageDef) (declaration : Declaration)
+  theorem elements_typing_preserved (core : LanguageDef.Source) (declaration : Declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType core free bound elements type) :
@@ -227,7 +227,7 @@ mutual
           (elements_typing_preserved core declaration elementsTyped)
 end
 
-private theorem old_rule_of_different_head (core : LanguageDef) (declaration : Declaration)
+private theorem old_rule_of_different_head (core : LanguageDef.Source) (declaration : Declaration)
     (rule : GrammarRule) (member : rule ∈ (compile core declaration).terms)
     (different : rule.label ≠ declaration.constructor) : rule ∈ core.terms := by
   rcases List.mem_append.mp member with old | added
@@ -239,7 +239,7 @@ private theorem old_rule_of_different_head (core : LanguageDef) (declaration : D
 mutual
   /-- Tuple syntax cannot introduce a typing judgment for a term whose entire
 support stays in the previous constructor vocabulary. -/
-  theorem typing_reflected (core : LanguageDef) (declaration : Declaration)
+  theorem typing_reflected (core : LanguageDef.Source) (declaration : Declaration)
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType (compile core declaration) free bound pattern type)
       (oldSyntax : ExcludesConstructor declaration.constructor pattern) :
@@ -274,7 +274,7 @@ support stays in the previous constructor vocabulary. -/
           subst_vars
           exact False.elim (tuple_not_bare_collection declaration ⟨_, _, _, shape⟩)
 
-  theorem arguments_typing_reflected (core : LanguageDef) (declaration : Declaration)
+  theorem arguments_typing_reflected (core : LanguageDef.Source) (declaration : Declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes (compile core declaration) free bound arguments parameters)
@@ -289,7 +289,7 @@ support stays in the previous constructor vocabulary. -/
           (arguments_typing_reflected core declaration argumentsTyped
             (fun argument member => oldSyntax argument (List.mem_cons_of_mem _ member)))
 
-  theorem elements_typing_reflected (core : LanguageDef) (declaration : Declaration)
+  theorem elements_typing_reflected (core : LanguageDef.Source) (declaration : Declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType (compile core declaration) free bound elements type)
@@ -307,7 +307,7 @@ end
 
 /-- Exact old-syntax typing conservativity; it holds even for a base with laws,
 and does not substitute a validation claim for an operational one. -/
-theorem old_typing_iff (core : LanguageDef) (declaration : Declaration)
+theorem old_typing_iff (core : LanguageDef.Source) (declaration : Declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (oldSyntax : ExcludesConstructor declaration.constructor pattern) :
     HasType (compile core declaration) free bound pattern type ↔
@@ -327,40 +327,40 @@ theorem parameter_sorts (index : Nat) (components : List String)
       · obtain ⟨component, componentMember, type⟩ := ih (index + 1) tail
         exact ⟨component, List.mem_cons.mpr (Or.inr componentMember), type⟩
 
-theorem tuple_row_valid (core : LanguageDef) (declaration : Declaration)
+theorem tuple_row_valid (core : LanguageDef.Source) (declaration : Declaration)
     (componentsKnown : ∀ sort ∈ declaration.components, sort ∈ core.typeNames) :
     (compile core declaration).validateTerm (tupleRule declaration) = [] := by
   have resultKnown : (tupleRule declaration).category ∈
       (compile core declaration).typeNames := by
-    simp [tupleRule, compile, LanguageDef.typeNames, TypeDecl.plain]
-  simp only [LanguageDef.validateTerm, if_pos resultKnown, List.nil_append]
+    simp [tupleRule, compile, LanguageDef.Source.typeNames, TypeDecl.plain]
+  simp only [LanguageDef.Source.validateTerm, ite_eq_left resultKnown, List.nil_append]
   rw [show (tupleRule declaration).syntaxPattern =
     (tupleRule declaration).params.map (fun parameter => .nonTerminal parameter.bodyName) from rfl]
-  rw [LanguageDef.validateSyntaxPattern_termParameters, List.append_nil]
+  rw [LanguageDef.Source.validateSyntaxPattern_termParameters, List.append_nil]
   rw [List.flatMap_eq_nil_iff]
   intro parameter member
   obtain ⟨sort, sortMember, type⟩ := parameter_sorts 0 declaration.components parameter member
-  apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+  apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
   intro name nameMember
   rw [type] at nameMember
   have same : name = sort := by simpa [TypeExpr.baseNames] using nameMember
   subst name
-  simpa [compile, LanguageDef.typeNames, TypeDecl.plain] using
+  simpa [compile, LanguageDef.Source.typeNames, TypeDecl.plain] using
     List.mem_append_left [declaration.sort] (componentsKnown sort sortMember)
 
 /-- Fresh tuple syntax is a validated core signature over any validated inert
 syntax carrier. The hypotheses do not silently assert stability of old laws. -/
-theorem compile_valid_inert (core : LanguageDef) (declaration : Declaration)
+theorem compile_valid_inert (core : LanguageDef.Source) (declaration : Declaration)
     (coreValid : core.validate = [])
     (noEquations : core.equations = []) (noRewrites : core.rewrites = [])
     (sortFresh : declaration.sort ∉ core.typeNames)
     (constructorFresh : declaration.constructor ∉ core.terms.map GrammarRule.label)
     (componentsKnown : ∀ sort ∈ declaration.components, sort ∈ core.typeNames) :
     (compile core declaration).validate = [] := by
-  let carrier : CalculusLanguageDef := { toLanguageDef := core }
+  let carrier : CalculusLanguageDef := { toSource := core }
   have compiled :
       ((ConstructorSignatureExtension.ofLists [TypeDecl.plain declaration.sort]
-        [tupleRule declaration] none).apply carrier).toLanguageDef =
+        [tupleRule declaration] none).apply carrier).toSource =
         compile core declaration := by
     simp [ConstructorSignatureExtension.ofLists, CalculusLanguageExtension.apply, compile, carrier]
   rw [← compiled]
@@ -379,27 +379,27 @@ theorem compile_valid_inert (core : LanguageDef) (declaration : Declaration)
 
 /-- Tuple declarations and named-substitution declarations have one composed
 authoring GSLT over the unchanged base. -/
-def composedLayer : CompositionalLayer LanguageDef :=
+def composedLayer : CompositionalLayer LanguageDef.Source :=
   tupleLayer.product NamedSubstitutionElaboration.namedLayer
 
-def withFields (core : LanguageDef) (tuples : List Declaration)
+def withFields (core : LanguageDef.Source) (tuples : List Declaration)
     (substitutions : List NamedSubstitutionElaboration.Declaration) :
-    ExtendedLanguageDef composedLayer :=
-  ExtendedLanguageDef.ofProduct core tupleLayer NamedSubstitutionElaboration.namedLayer
+    LanguageDef composedLayer :=
+  LanguageDef.ofProduct core tupleLayer NamedSubstitutionElaboration.namedLayer
     tuples substitutions
 
 /-- Attaching the authoring fields retains the exact base. Executing the
 tuple expansion is the separate `compile` operation above. -/
-theorem withFields_core (core : LanguageDef) (tuples : List Declaration)
+theorem withFields_core (core : LanguageDef.Source) (tuples : List Declaration)
     (substitutions : List NamedSubstitutionElaboration.Declaration) :
-    (withFields core tuples substitutions).toLanguageDef = core := rfl
+    (withFields core tuples substitutions).base = core := rfl
 
-theorem composed_quote_exact (core : LanguageDef) (tuples : List Declaration)
+theorem composed_quote_exact (core : LanguageDef.Source) (tuples : List Declaration)
     (substitutions : List NamedSubstitutionElaboration.Declaration) :
     composedLayer.elaborate core (composedLayer.quote core (tuples, substitutions)) =
       some (tuples, substitutions) := composedLayer.elaborate_quote _ _
 
-theorem composed_tuple_only (core : LanguageDef)
+theorem composed_tuple_only (core : LanguageDef.Source)
     (source : (tupleLayer.system core).authoring.theory.Term) :
     composedLayer.elaborate core [Sum.inl source] =
       (tupleLayer.elaborate core source).map
@@ -407,7 +407,7 @@ theorem composed_tuple_only (core : LanguageDef)
           (NamedSubstitutionElaboration.namedLayer.system core).emptyPayload)) :=
   tupleLayer.product_elaborates_left_only NamedSubstitutionElaboration.namedLayer core source
 
-theorem composed_substitution_only (core : LanguageDef)
+theorem composed_substitution_only (core : LanguageDef.Source)
     (source : (NamedSubstitutionElaboration.namedLayer.system core).authoring.theory.Term) :
     composedLayer.elaborate core [Sum.inr source] =
       (NamedSubstitutionElaboration.namedLayer.elaborate core source).map
@@ -425,46 +425,46 @@ theorem repeated_component_sorts_keep_two_slots :
     (tupleRule pair).params.length = 2 := by
   exact parameters_length 0 pair.components
 
-theorem fresh_tuple_valid : (compile carrier.toLanguageDef pair).validate = [] := by
+theorem fresh_tuple_valid : (compile carrier.toSource pair).validate = [] := by
   apply compile_valid_inert
-  · apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [carrier, LanguageDef.typeNames, TypeDecl.plain]
+  · apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [carrier, LanguageDef.Source.typeNames, TypeDecl.plain]
   · rfl
   · rfl
-  · simp [pair, carrier, LanguageDef.typeNames, TypeDecl.plain]
+  · simp [pair, carrier, LanguageDef.Source.typeNames, TypeDecl.plain]
   · simp [pair, carrier]
   · intro sort member
     have same : sort = "A" := by simpa [pair] using member
     subst sort
-    simp [carrier, LanguageDef.typeNames, TypeDecl.plain]
+    simp [carrier, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 theorem missing_component_is_not_typed (free : FreeTypeContext)
     (bound : List TypeExpr) (argument : Pattern) :
-    ¬ HasType (compile carrier.toLanguageDef pair) free bound
+    ¬ HasType (compile carrier.toSource pair) free bound
       (.apply "MakePair" [argument]) (.base "Pair") := by
   intro typed
-  have components := (tuple_typing_iff carrier.toLanguageDef pair
+  have components := (tuple_typing_iff carrier.toSource pair
     (by simp [pair, carrier]) free bound [argument]).mp typed
   have lengths := List.Forall₂.length_eq components
   simp [pair] at lengths
 
 theorem two_components_are_typed (free : FreeTypeContext)
     (assigned : free "x" = some (.base "A")) :
-    HasType (compile carrier.toLanguageDef pair) free []
+    HasType (compile carrier.toSource pair) free []
       (.apply "MakePair" [.fvar "x", .fvar "x"]) (.base "Pair") := by
-  apply (tuple_typing_iff carrier.toLanguageDef pair
+  apply (tuple_typing_iff carrier.toSource pair
     (by simp [pair, carrier]) free [] _).mpr
   exact .cons (.fvar assigned) (.cons (.fvar assigned) .nil)
 
 def colliding : Declaration := ⟨"A", "MakePair", ["A", "A"]⟩
 
 theorem colliding_sort_invalid :
-    (compile carrier.toLanguageDef colliding).validate ≠ [] := by
+    (compile carrier.toSource colliding).validate ≠ [] := by
   intro valid
-  have nodup := LanguageDef.typeNames_nodup_of_validate_eq_nil _ valid
-  simp [compile, carrier, colliding, LanguageDef.typeNames, TypeDecl.plain] at nodup
+  have nodup := LanguageDef.Source.typeNames_nodup_of_validate_eq_nil _ valid
+  simp [compile, carrier, colliding, LanguageDef.Source.typeNames, TypeDecl.plain] at nodup
 
-def constructorCollision : LanguageDef :=
+def constructorCollision : LanguageDef.Source :=
   { name := "constructor-collision", types := [TypeDecl.plain "A"]
     terms := [{ label := "MakePair", category := "A", params := [], syntaxPattern := [] }]
     equations := [], rewrites := [] }
@@ -472,11 +472,11 @@ def constructorCollision : LanguageDef :=
 theorem colliding_constructor_invalid :
     (compile constructorCollision pair).validate ≠ [] := by
   intro valid
-  have nodup := LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ valid
+  have nodup := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ valid
   simp [compile, constructorCollision, pair, tupleRule] at nodup
 
 theorem new_tuple_is_not_an_old_term (free : FreeTypeContext) (arguments : List Pattern) :
-    ¬ HasType carrier.toLanguageDef free []
+    ¬ HasType carrier.toSource free []
       (.apply "MakePair" arguments) (.base "Pair") := by
   intro typed
   obtain ⟨rule, member, _, _⟩ := constructor_arguments_of_hasType typed

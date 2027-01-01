@@ -26,11 +26,11 @@ open NativeEventParameters
 
 variable {plan : Plan} {schema : Rules.Schema plan}
 
-def functionCarrier {language : LanguageDef} (dependencies : List (Generation.NativeSignature.Carrier language))
+def functionCarrier {language : LanguageDef.Source} (dependencies : List (Generation.NativeSignature.Carrier language))
     (result : Generation.NativeSignature.Carrier language) : Generation.NativeSignature.Carrier language :=
   dependencies.reverse.foldr Generation.NativeSignature.Carrier.function result
 
-theorem functionCarrier_source {language : LanguageDef}
+theorem functionCarrier_source {language : LanguageDef.Source}
     (dependencies : List (Generation.NativeSignature.Carrier language)) (result : Generation.NativeSignature.Carrier language) :
     (functionCarrier dependencies result).source =
       (dependencies.map Generation.NativeSignature.Carrier.source).reverse.foldr TypeExpr.arrow result.source := by
@@ -55,7 +55,7 @@ def decodeSlot? (slot : Slot schema) : Option (Generation.NativeSignature.Carrie
   let result ← Generation.NativeSignature.decodeType? plan.snapshot.language slot.expected
   pure (functionCarrier dependencies result)
 
-private theorem decoded_sources {language : LanguageDef} {types : List TypeExpr}
+private theorem decoded_sources {language : LanguageDef.Source} {types : List TypeExpr}
     {carriers : List (Generation.NativeSignature.Carrier language)}
     (decoded : Generation.NativeSignature.decodeList (Generation.NativeSignature.decodeType? language) types = some carriers) :
     carriers.map Generation.NativeSignature.Carrier.source = types := by

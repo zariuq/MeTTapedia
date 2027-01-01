@@ -29,7 +29,7 @@ open Mettapedia.OSLF.Binding.ScopedPremiseFrameLists
 initial capture, an ordered premise derivation, and the checked reduct. -/
 structure RuleConstructorFrame {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (ambient : Nat)
+    (lang : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (source : Pattern)
     (firing : RuleFiring Evidence) where
   spec : RuleBindingSpec
@@ -48,7 +48,7 @@ structure RuleConstructorFrame {Evidence : Type}
 frame. In particular the list proof cannot omit or reorder a premise. -/
 theorem frame_nonempty_iff {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (ambient : Nat)
+    (lang : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (source : Pattern)
     (firing : RuleFiring Evidence) :
     Nonempty (RuleConstructorFrame oracle relEnv lang ambient
@@ -78,7 +78,7 @@ theorem frame_nonempty_iff {Evidence : Type}
 selected from the authored rule list. Recursive child evidence is supplied
 at the preceding fuel depth in each premise's local context. -/
 theorem mem_rewriteAt_succ_iff_frames
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern)
     (history : RuleHistory) :
     (history, target) ∈ rewriteAt relEnv lang (fuel + 1) ambient source ↔

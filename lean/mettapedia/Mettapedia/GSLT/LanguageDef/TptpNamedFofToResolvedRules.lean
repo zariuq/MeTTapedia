@@ -305,7 +305,7 @@ def additionalTypes : List TypeDecl :=
     PatternEqualityDecision.language.types ++
       [("TptpResolve:Environment" : TypeDecl)]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpNamedFofToResolved"
   types := TptpNamedFofLanguageDef.language.types ++ additionalTypes
   terms := TptpNamedFofLanguageDef.language.terms ++

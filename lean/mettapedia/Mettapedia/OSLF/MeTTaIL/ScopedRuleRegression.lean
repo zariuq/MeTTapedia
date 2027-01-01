@@ -39,11 +39,11 @@ def premiseRule : RewriteRule :=
     typeContext := [("X", .term), ("Y", .term)]
     bindings := some { dependencies := [("X", []), ("Y", [])] } }
 
-def premiseLanguage : LanguageDef :=
+def premiseLanguage : LanguageDef.Source :=
   { premiseOutputLanguage with rewrites := [premiseRule] }
 
 /-- Declare the constructors and sort used by the same conditional rule. -/
-def declaredPremiseLanguage : LanguageDef :=
+def declaredPremiseLanguage : LanguageDef.Source :=
   { premiseLanguage with
     types := [TypeDecl.plain "Term"]
     terms :=
@@ -138,7 +138,7 @@ def binderPremiseRule : RewriteRule :=
   { premiseRule with
     premises := [.congruence (.lambda none (.fvar "X")) (.fvar "Y")] }
 
-def binderPremiseLanguage : LanguageDef :=
+def binderPremiseLanguage : LanguageDef.Source :=
   { declaredPremiseLanguage with rewrites := [binderPremiseRule] }
 
 -- Structural binding declarations can be valid while a premise opens a local
@@ -175,7 +175,7 @@ def repeatedRule : RewriteRule where
        { name := "X", site := .left, path := [1, 0], arguments := [.bvar 1] },
        { name := "X", site := .right, path := [0], arguments := [.bvar 0] }] }
 
-def repeatedLanguage : LanguageDef :=
+def repeatedLanguage : LanguageDef.Source :=
   { premiseOutputLanguage with rewrites := [repeatedRule] }
 
 /-- Two captures at different binder depths recover one declared body. -/
@@ -255,7 +255,7 @@ def restRule : RewriteRule where
        { name := "rest", site := .right, path := [0, 0, 0],
          arguments := [.bvar 1] }] }
 
-def restLanguage : LanguageDef :=
+def restLanguage : LanguageDef.Source :=
   { premiseOutputLanguage with rewrites := [restRule] }
 
 /-- Every residual bag occurrence is transported, including duplicates. -/

@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext UsesBareCollection)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (readsRaw_of_none)
 
-variable {language : LanguageDef} {block : ReplicationBlock} [laws : ReplicationSignature language block]
+variable {language : LanguageDef.Source} {block : ReplicationBlock} [laws : ReplicationSignature language block]
 
 namespace ReplicationSignature
 

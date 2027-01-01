@@ -207,15 +207,15 @@ theorem nodup_of_distinctB : ∀ {cs : List (Option Container)}, distinctB cs = 
 /-- **How a block is laid out** (`LaidOut`), decided against the supplied blocks. -/
 def laidOutB (inEnvB : InductDecl → Bool) (cdecls : List InductDecl) (decl : InductDecl) : Bool :=
   let copies := (decl.types.drop decl.norig).map (·.container)
-  parametersB decl && groupsB inEnvB cdecls copies.length copies && distinctB copies &&
+  (parametersB decl && decide (RawUniform decl)) && groupsB inEnvB cdecls copies.length copies && distinctB copies &&
     copies.all fun D => D.all fun C => C.args.any (·.mentions decl.typeNames)
 
 theorem laidOut_of_B {inEnvB : InductDecl → Bool} {inEnv : InductDecl → Prop}
     {cdecls : List InductDecl} (hI : ∀ c, inEnvB c = true → inEnv c) {decl : InductDecl}
     (h : laidOutB inEnvB cdecls decl = true) : LaidOut inEnv decl := by
   simp only [laidOutB, Bool.and_eq_true, List.all_eq_true] at h
-  obtain ⟨⟨⟨written, whole⟩, once⟩, nested⟩ := h
-  refine ⟨parametersB_iff.mp written, groups_of_B hI whole, nodup_of_distinctB once, ?_⟩
+  obtain ⟨⟨⟨⟨written, uniform⟩, whole⟩, once⟩, nested⟩ := h
+  refine ⟨parametersB_iff.mp written, groups_of_B hI whole, nodup_of_distinctB once, ?_, of_decide_eq_true uniform⟩
   intro t ht C hC
   have found := nested _ (List.mem_map_of_mem ht)
   rw [Option.mem_def.mp hC] at found

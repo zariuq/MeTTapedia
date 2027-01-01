@@ -43,7 +43,7 @@ theorem exchange_admission {q : Equation} {b : RuleBindingSpec}
     exact fields a prior
 
 open ScopedEquationExecution in
-theorem core_needs_no_assignment {l : LanguageDef} {q : Equation}
+theorem core_needs_no_assignment {l : LanguageDef.Source} {q : Equation}
     (core : coreEquation l q) (side : Orientation) :
     EquationClosure.needsAssignment .schematic (orientedRule q side) = false := by
   change coreRule l (orientedRule q .forward) = true at core

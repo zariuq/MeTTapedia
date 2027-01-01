@@ -474,7 +474,7 @@ def encodeState : MachineState → Pattern
 
 /-- The successors of a state, in the order the authored rules list them.  A
 stuck state has none. -/
-def machineStep (relations : RelationEnv) (source : LanguageDef) :
+def machineStep (relations : RelationEnv) (source : LanguageDef.Source) :
     MachineState → List MachineState
   | .run .failure _ _ => []
   | .run (.drop _) _ [] => []
@@ -569,7 +569,7 @@ def retainFiringContext (state : MachineState) (context : FiringContext) : Firin
 
 /-- Advance the existing machine, retaining the row selected by each actual
 query operation.  Other steps only carry the provenance through. -/
-def annotatedStep (relations : RelationEnv) (source : LanguageDef)
+def annotatedStep (relations : RelationEnv) (source : LanguageDef.Source)
     (current : ReceiptState) : List ReceiptState :=
   match current.state with
   | .premises (query :: queries) template bindings =>
@@ -583,7 +583,7 @@ def annotatedStep (relations : RelationEnv) (source : LanguageDef)
         ⟨next, retainFiringContext state current.context⟩
 
 /-- Annotation neither adds, removes, deduplicates nor reorders successors. -/
-theorem annotatedStep_erase (relations : RelationEnv) (source : LanguageDef)
+theorem annotatedStep_erase (relations : RelationEnv) (source : LanguageDef.Source)
     (current : ReceiptState) :
     (annotatedStep relations source current).map ReceiptState.state =
       machineStep relations source current.state := by
@@ -615,7 +615,7 @@ structure OrderedCut where
 
 /-- Consume one pending state.  A finished state publishes once; a live state
 is replaced by its actual ordered successors before the remaining frontier. -/
-def frontierStep (relations : RelationEnv) (source : LanguageDef) :
+def frontierStep (relations : RelationEnv) (source : LanguageDef.Source) :
     List ReceiptState → OrderedCut
   | [] => ⟨[], []⟩
   | current :: rest =>
@@ -625,7 +625,7 @@ def frontierStep (relations : RelationEnv) (source : LanguageDef) :
 
 /-- Bounded execution advances real pending operations.  Fuel zero retains
 all work, even when that work has no eventual successful firing. -/
-def runFrontier (relations : RelationEnv) (source : LanguageDef) :
+def runFrontier (relations : RelationEnv) (source : LanguageDef.Source) :
     Nat → List ReceiptState → OrderedCut
   | 0, pending => ⟨[], pending⟩
   | fuel + 1, pending =>
@@ -639,7 +639,7 @@ def startFrontier (program : Program) (subject : Pattern) : List ReceiptState :=
 
 /-- Splitting a budget preserves both the complete ordered published prefix
 and the exact remaining machine frontier. -/
-theorem runFrontier_split (relations : RelationEnv) (source : LanguageDef)
+theorem runFrontier_split (relations : RelationEnv) (source : LanguageDef.Source)
     (firstFuel restFuel : Nat) (pending : List ReceiptState) :
     runFrontier relations source (firstFuel + restFuel) pending =
       let first := runFrontier relations source firstFuel pending
@@ -651,7 +651,7 @@ theorem runFrontier_split (relations : RelationEnv) (source : LanguageDef)
       simp only [Nat.succ_add, runFrontier, ih]
       simp [List.append_assoc]
 
-@[simp] theorem runFrontier_empty (relations : RelationEnv) (source : LanguageDef)
+@[simp] theorem runFrontier_empty (relations : RelationEnv) (source : LanguageDef.Source)
     (fuel : Nat) : runFrontier relations source fuel [] = ⟨[], []⟩ := by
   induction fuel with
   | zero => rfl
@@ -1148,7 +1148,7 @@ def iretDoneRewrite : RewriteRule :=
 
 /-- The ordered-match machine language definition.  The binding-decision
 rules come first, unchanged. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "ordered-match-machine"
     types :=
       [pathType, indexType, nameType, subjectType, decisionType, bindingsType, frameType,
@@ -1184,7 +1184,7 @@ def language : LanguageDef :=
 
 /-- The catalog: the binding-decision relations unchanged, the reflective
 source query, and the primitive observations and constructions. -/
-def relationEnv (relations : RelationEnv) (source : LanguageDef) : RelationEnv where
+def relationEnv (relations : RelationEnv) (source : LanguageDef.Source) : RelationEnv where
   tuples relation arguments :=
     if relation = keyIsRelation then
       match arguments with
@@ -1254,7 +1254,7 @@ def validatedLanguage : ValidatedLanguageDef := ⟨language, language_validate�
 /-- The ordered-match machine representation over a source relation
 environment and source language: the rules are fixed, the catalog consults
 the source. -/
-def ir (relations : RelationEnv) (source : LanguageDef) : IRLanguage :=
+def ir (relations : RelationEnv) (source : LanguageDef.Source) : IRLanguage :=
   ⟨validatedLanguage, relationEnv relations source⟩
 
 private theorem rules_noncontextual :
@@ -1264,7 +1264,7 @@ private theorem rules_noncontextual :
 theorem language_isEquationFree : language.isEquationFree = true := by decide
 
 /-- The representation's step is membership in the generic root executor. -/
-theorem step_iff_mem_executor (relations : RelationEnv) (source : LanguageDef)
+theorem step_iff_mem_executor (relations : RelationEnv) (source : LanguageDef.Source)
     (state target : Pattern) :
     (ir relations source).semantics.Step state target ↔
       target ∈ rewriteStepWithPremisesUsing (relationEnv relations source) language state := by

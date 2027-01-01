@@ -89,7 +89,7 @@ private theorem members {s a c} (root : (captureDepth c 0 a).getD 0 = 0)
   | literal => rfl
   | schematic => simp only [frame, Inputs.localSites, root, max_self, ite_true, Option.map_none]
 
-variable {env : Engine.RelationEnv} {l : LanguageDef} {present : Pattern → List Pattern}
+variable {env : Engine.RelationEnv} {l : LanguageDef.Source} {present : Pattern → List Pattern}
   {i : Inputs} (j : Inputs)
 
 private theorem guard {s a bs p result} (ok : Stationary a bs p)

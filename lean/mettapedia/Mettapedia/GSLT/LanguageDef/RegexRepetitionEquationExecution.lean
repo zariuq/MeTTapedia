@@ -12,7 +12,7 @@ public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEval
 
 The source interpretation below is a structural judgment on inert data. It is
 independent of equation evaluation and does not execute source subterms.
-The extracted LanguageDef equations compute its target, then use the existing
+The extracted LanguageDef.Source equations compute its target, then use the existing
 symbolic graph compiler. Unsupported source data has no interpretation here;
 this does not claim that no other interpretation can exist.
 -/

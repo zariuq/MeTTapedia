@@ -229,21 +229,21 @@ def evaluator : BasePremiseEvaluator := fun _ bindings premise =>
     | none => []
   | _ => []
 
-theorem evaluator_query (lang : LanguageDef) (bindings : Bindings) (relation : String)
+theorem evaluator_query (lang : LanguageDef.Source) (bindings : Bindings) (relation : String)
     (inputs : List Pattern) (answer : String) :
     A.evaluator lang bindings (.relationQuery relation (inputs ++ [.fvar answer])) =
       (A.answers relation (inputs.map (applyBindings bindings))).map fun result =>
         (answer, result) :: bindings := by
   simp only [evaluator, queryShape_append]
 
-theorem evaluator_runPremise (lang : LanguageDef) (bindings : Bindings) :
+theorem evaluator_runPremise (lang : LanguageDef.Source) (bindings : Bindings) :
     A.evaluator lang bindings runPremise =
       (A.answers "PrimeStep"
         [applyBindings bindings (.fvar "space"), applyBindings bindings (.fvar "subject")]).map
           fun result => ("answer", result) :: bindings := rfl
 
 /-- What an authored evaluator answers to a premise, in one formula. -/
-theorem evaluator_apply (lang : LanguageDef) (bindings : Bindings) (premise : Premise) :
+theorem evaluator_apply (lang : LanguageDef.Source) (bindings : Bindings) (premise : Premise) :
     A.evaluator lang bindings premise =
       match premise with
       | .relationQuery relation arguments =>
@@ -395,7 +395,7 @@ equivalence.**  In a language whose static equivalence is that of quotation
 and dropping and whose premises are queries on distinct variables, an authored
 evaluator respects the static equivalence exactly when the answers of its
 program to each of these queries are stable. -/
-theorem respectsStatics_iff_stable {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem respectsStatics_iff_stable {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (A : AuthoredEvaluator)
     (queries : ∀ premise ∈ presentedPremises lang, ∃ (relation : String) (names : List String)
       (answer : String),
@@ -440,7 +440,7 @@ theorem respectsStatics_iff_stable {lang : LanguageDef} (only : QuoteDropOnly la
 
 /-- The premises of a language with the rewrites of the probe with the run
 constructor are queries on distinct variables. -/
-theorem probeWithRun_premises_queries {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem probeWithRun_premises_queries {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) :
     ∀ premise ∈ presentedPremises lang, ∃ (relation : String) (names : List String)
       (answer : String),
@@ -457,7 +457,7 @@ theorem probeWithRun_premises_queries {lang : LanguageDef} (only : QuoteDropOnly
 /-- **For the probe with a run constructor and its extensions**: an authored
 evaluator respects the static equivalence exactly when its answers to the
 four relations of the premises are stable. -/
-theorem respectsStatics_iff_stable_probe {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem respectsStatics_iff_stable_probe {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) (A : AuthoredEvaluator) :
     RespectsStatics A.evaluator lang ↔
       A.StableAt "ZeroQuery" 3 ∧ A.StableAt "ZeroEvaluate" 2 ∧ A.StableAt "CandidateNeed" 3 ∧
@@ -503,7 +503,7 @@ theorem silentAuthored_stableAt (relation : String) (arity : Nat) :
   rw [silentAuthored_answers] at found
   cases found
 
-theorem silentAuthored_respectsStatics (lang : LanguageDef) :
+theorem silentAuthored_respectsStatics (lang : LanguageDef.Source) :
     RespectsStatics silentAuthored.evaluator lang := by
   rw [silentAuthored_evaluator]
   exact silentEvaluator_respectsStatics lang

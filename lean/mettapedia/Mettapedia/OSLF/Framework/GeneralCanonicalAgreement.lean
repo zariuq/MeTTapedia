@@ -35,7 +35,7 @@ open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 open MeTTaIL.GeneralTypedSites
 open MeTTaIL.NonrecursiveReduction (rootReducts step_iff_mem_rootReducts isUnconditionalAligned)
 
-variable (language : LanguageDef) (type : TypeExpr)
+variable (language : LanguageDef.Source) (type : TypeExpr)
 
 /-- The plan that runs every authored rule at the root, with no free names, over
 a provider snapshot (empty unless given). -/
@@ -76,7 +76,7 @@ section Profile
 
 variable {language type}
 
-structure RootProfile (language : LanguageDef) (type : TypeExpr) : Prop where
+structure RootProfile (language : LanguageDef.Source) (type : TypeExpr) : Prop where
   valid : (environment language).language.validate = []
   unconditional : isUnconditionalAligned language = true
   equationFree : language.isEquationFree = true
@@ -105,10 +105,10 @@ theorem RootProfile.row (profile : RootProfile language type) {index : Nat} {rul
     checkHasType_sound checked.1.2, checkHasType_sound checked.2⟩
 
 /-- Root reduction reads only rule sides. -/
-theorem rootReducts_eq_of_sides {first second : LanguageDef}
+theorem rootReducts_eq_of_sides {first second : LanguageDef.Source}
     (same : first.rewrites.map sides = second.rewrites.map sides) (source : Pattern) :
     rootReducts first source = rootReducts second source := by
-  have expand : ∀ language : LanguageDef, rootReducts language source =
+  have expand : ∀ language : LanguageDef.Source, rootReducts language source =
       (language.rewrites.map sides).flatMap fun pair =>
         (matchPattern pair.1 source).map fun bindings => applyBindings bindings pair.2 := by
     intro language
@@ -119,7 +119,7 @@ theorem RootProfile.root_reducts (profile : RootProfile language type) (source :
     rootReducts (environment language).language source = rootReducts language source :=
   rootReducts_eq_of_sides profile.sides source
 
-theorem rootOnly_site {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem rootOnly_site {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {source : Pattern} {site : SiteData}
     (licensed : Licensed language free .rootOnly bound type source site) :
     site = SiteData.here bound type source := by

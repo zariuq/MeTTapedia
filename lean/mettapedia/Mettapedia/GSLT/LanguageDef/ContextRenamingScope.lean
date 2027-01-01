@@ -272,7 +272,7 @@ namespace ReflectiveWellSorted
 object syntax, ordinary scope and each declared quotation seal are proved. -/
 theorem OpenPatternWellSorted.renameAmbientBVarsAt
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound inner : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (sorted : OpenPatternWellSorted profile language free (inner ++ sourceBound) type pattern)
     (rename : Nat → Nat) (preserves : WellSorted.PreservesBoundTypes sourceBound targetBound rename) :

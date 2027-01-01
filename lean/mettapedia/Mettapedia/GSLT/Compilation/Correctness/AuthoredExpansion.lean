@@ -41,7 +41,7 @@ structure Use where
 
 section Reading
 
-variable (env : Engine.RelationEnv) (l : LanguageDef)
+variable (env : Engine.RelationEnv) (l : LanguageDef.Source)
 
 def read (u : Use) (d : Nat) (x : Pattern) : Option Pattern := do
   let code := ScopedContexts.compile env l
@@ -131,7 +131,7 @@ scope and all the interpreted operands. Returning none retains the
 operation with its interpreted operands. -/
 abbrev Plan := List Nat → Nat → String → List Pattern → Option Use
 
-variable (env : Engine.RelationEnv) (l : LanguageDef) (plan : Plan)
+variable (env : Engine.RelationEnv) (l : LanguageDef.Source) (plan : Plan)
 
 mutual
 def expand (path : List Nat) (depth : Nat) : Pattern → Option Pattern

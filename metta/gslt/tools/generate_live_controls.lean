@@ -33,7 +33,7 @@ def arithRewrites : List RewriteRule :=
    { name := "add-succ", typeContext := [("x", .base "Nat"), ("y", .base "Nat")], premises := [],
      left := c "Add" [c "Succ" [.fvar "x"], .fvar "y"], right := c "Succ" [c "Add" [.fvar "x", .fvar "y"]] }]
 
-def arith : LanguageDef := LanguageDef.ofCore "Arith" ["Nat"] arithTerms [] arithRewrites
+def arith : LanguageDef.Source := LanguageDef.Source.ofRows "Arith" ["Nat"] arithTerms [] arithRewrites
 
 def arithSpec : Spec :=
   ⟨GeneralExecutionAdmission.compile ⟨arith, [("n", .base "Nat")], { signatures := [], rows := [] }⟩ {}, [], .base "Nat"⟩
@@ -47,7 +47,7 @@ def cycleRewrites : List RewriteRule :=
    { name := "b-to-a", typeContext := [], premises := [], left := c "B", right := c "A" }]
 
 def cycleSpec : Spec :=
-  ⟨GeneralExecutionAdmission.compile ⟨LanguageDef.ofCore "Cycle" ["State"] cycleTerms [] cycleRewrites, [], { signatures := [], rows := [] }⟩
+  ⟨GeneralExecutionAdmission.compile ⟨LanguageDef.Source.ofRows "Cycle" ["State"] cycleTerms [] cycleRewrites, [], { signatures := [], rows := [] }⟩
     {sites := .rootOnly}, [], .base "State"⟩
 
 def partrecSpec : Spec := ⟨Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend.plan, [], .base "Cfg"⟩

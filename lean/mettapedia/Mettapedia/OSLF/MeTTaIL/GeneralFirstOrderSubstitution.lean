@@ -29,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
   | multiAbstractionNamed => cases shape <;> simp [MatchesParameterRepresentation] at represented
 
 mutual
- theorem substituted_open {language : LanguageDef} {free : FreeTypeContext}
+ theorem substituted_open {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {schema : Pattern} {type : TypeExpr}
     {environment : Bindings} (shape : FirstOrder schema)
     (schemaTyped : HasType language (FreeTypeContext.ofList context) [] schema type)
@@ -64,7 +64,7 @@ mutual
       exact ⟨sorted, canonical, objects, sorted.isWellScopedAt⟩
  termination_by sizeOf schema
 
- theorem substituted_arguments {language : LanguageDef} {free : FreeTypeContext}
+ theorem substituted_arguments {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)}
     {schemas : List Pattern} {parameters : List TermParam} {environment : Bindings}
     (shapes : ∀ schema ∈ schemas, FirstOrder schema)

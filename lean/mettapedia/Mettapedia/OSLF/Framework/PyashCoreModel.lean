@@ -35,7 +35,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-- Focused, executable core model of Pyash sentence + dispatch semantics. -/
-def pyashCore : LanguageDef := {
+def pyashCore : LanguageDef.Source := {
   name := "PyashCore",
   types := [
     "State", "Instr", "Sentence", "Mood", "Verb",

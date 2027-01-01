@@ -29,7 +29,7 @@ open Mettapedia.GSLT.Poly.BindingSignature
 open Mettapedia.GSLT.Poly.CollectionIndexed
 open IPFunctor
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem baseCollection_shape {parameter : TermParam} {kind : CollType} {element : String}
     (shape : baseCollection? parameter = some (kind, element)) :
@@ -810,7 +810,7 @@ def treeSetoid (sort : String) : Setoid (Tree language ([], sort)) where
 A bare collection is printed without its label, so distinct labels do not
 separate two such rules. The element sort is part of the rule, and the
 equation forces it to agree as well. -/
-def UniqueBare (language : LanguageDef) : Prop :=
+def UniqueBare (language : LanguageDef.Source) : Prop :=
   ∀ {rule₁ rule₂ : GrammarRule} {kind : CollType} {element₁ element₂ : String},
     rule₁ ∈ language.terms →
     rule₂ ∈ language.terms →
@@ -1047,13 +1047,13 @@ theorem exists_collection_tree
       exact ⟨rfl, trivial⟩
 
 /-- One child of a parameter, in the context that child opens. -/
-structure Opened (language : LanguageDef) (Γ : List String) where
+structure Opened (language : LanguageDef.Source) (Γ : List String) where
   binders : List String
   sort : String
   tree : Tree language (binders ++ Γ, sort)
 
 /-- Binder count, collection length, and child trees of one argument. -/
-structure ParamOpening (language : LanguageDef) (Γ : List String)
+structure ParamOpening (language : LanguageDef.Source) (Γ : List String)
     (parameter : TermParam) (argument : Pattern) where
   count : Nat
   length : Nat
@@ -1516,7 +1516,7 @@ theorem assemblePrinted_drop {total total' : Nat}
   simpa [Nat.add_zero] using shifted
 
 /-- Opened arguments of a whole parameter list, in direction order. -/
-structure ArgumentsOpening (language : LanguageDef) (Γ : List String)
+structure ArgumentsOpening (language : LanguageDef.Source) (Γ : List String)
     (parameters : List TermParam) (arguments : List Pattern) where
   data : HeadData parameters
   opened : List (Opened language Γ)

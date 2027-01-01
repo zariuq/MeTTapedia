@@ -18,7 +18,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 open Syntax Match RuleBinding ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem vector_typed_match {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem vector_typed_match {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {context : List (String × TypeExpr)} {schema source : Pattern} {type : TypeExpr} {assignment : Bindings}
     (valid : language.validate = []) (choices : CollectionChoiceDeterministic language)
     (shape : VectorFirstOrder schema)

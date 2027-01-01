@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.CostInteraction
 /-!
 # Sorting and validation closure for the generic Cost interaction
 
-The whole-redex Cost rule is admitted by the same `LanguageDef.validate`
+The whole-redex Cost rule is admitted by the same `LanguageDef.Source.validate`
 boundary as every authored calculus.  Its sorting derivation is transported
 from the selected continued interaction; the funding apparatus contributes
 only ordinary constructor applications in disjoint schema namespaces.
@@ -74,12 +74,12 @@ theorem lookupTypeContext_append (left right : List (String × TypeExpr))
 /-- Every rewrite selected from a validated language passes the exact
 per-rewrite component of that validation. -/
 theorem validateRewrite_eq_nil_of_validate_eq_nil
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (rewrite : RewriteRule) (membership : rewrite ∈ language.rewrites) :
     language.validateRewrite rewrite = [] := by
   have rewriteErrors :
       language.rewrites.flatMap (language.validateRewrite ·) = [] := by
-    unfold LanguageDef.validate at valid
+    unfold LanguageDef.Source.validate at valid
     simp only [List.append_eq_nil_iff] at valid
     aesop
   exact (List.flatMap_eq_nil_iff.mp rewriteErrors) rewrite membership
@@ -87,28 +87,28 @@ theorem validateRewrite_eq_nil_of_validate_eq_nil
 /-- The wildcard/scope component is a necessary part of per-rewrite
 validation. -/
 theorem validateRulePatterns_eq_nil_of_validateRewrite_eq_nil
-    (language : LanguageDef) (rewrite : RewriteRule)
+    (language : LanguageDef.Source) (rewrite : RewriteRule)
     (clean : language.validateRewrite rewrite = []) :
-    LanguageDef.validateRulePatterns s!"rewrite {rewrite.name}"
+    LanguageDef.Source.validateRulePatterns s!"rewrite {rewrite.name}"
       (language.terms.map (·.label)) rewrite.typeContext rewrite.premises
       rewrite.left rewrite.right = [] := by
-  unfold LanguageDef.validateRewrite at clean
+  unfold LanguageDef.Source.validateRewrite at clean
   simp only [List.append_eq_nil_iff] at clean
   aesop
 
 /-- Every type-context entry of an accepted rewrite mentions only declared
 sorts of the same authored language. -/
 theorem rewriteTypeContext_baseName_mem_of_validate_eq_nil
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (rewrite : RewriteRule) (rewriteMembership : rewrite ∈ language.rewrites)
     (entry : String × TypeExpr) (entryMembership : entry ∈ rewrite.typeContext)
     (name : String) (nameMembership : name ∈ entry.2.baseNames) :
     name ∈ language.typeNames := by
   have rewriteClean := validateRewrite_eq_nil_of_validate_eq_nil
     language valid rewrite rewriteMembership
-  unfold LanguageDef.validateRewrite at rewriteClean
+  unfold LanguageDef.Source.validateRewrite at rewriteClean
   simp only [List.append_eq_nil_iff] at rewriteClean
-  apply LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+  apply LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
     language.typeNames s!"rewrite {rewrite.name}" entry.2 ?_ nameMembership
   aesop
 
@@ -123,23 +123,23 @@ theorem validateRulePatterns_noPremises_eq_nil
     (rightScoped : right.isWellScoped = true)
     (fvarsAvoidConstructors :
       ∀ name ∈
-        ((LanguageDef.patternFvarNames [] left ++
-          LanguageDef.patternFvarNames [] right).eraseDups),
+        ((LanguageDef.Source.patternFvarNames [] left ++
+          LanguageDef.Source.patternFvarNames [] right).eraseDups),
         name ∉ knownConstructors)
     (bindersAvoidConstructors :
       ∀ name ∈
-        ((LanguageDef.patternBinderNames left ++
-          LanguageDef.patternBinderNames right).eraseDups),
+        ((LanguageDef.Source.patternBinderNames left ++
+          LanguageDef.Source.patternBinderNames right).eraseDups),
         name ∉ knownConstructors)
     (contextAvoidsConstructors :
       ∀ entry ∈ typeContext,
         entry.1 ∉ knownConstructors)
     (rightBoundByLeft :
-      ∀ name ∈ (LanguageDef.patternFvarNames [] right).eraseDups,
-        name ∈ LanguageDef.patternFvarNames [] left) :
-    LanguageDef.validateRulePatterns context knownConstructors typeContext []
+      ∀ name ∈ (LanguageDef.Source.patternFvarNames [] right).eraseDups,
+        name ∈ LanguageDef.Source.patternFvarNames [] left) :
+    LanguageDef.Source.validateRulePatterns context knownConstructors typeContext []
       left right = [] := by
-  unfold LanguageDef.validateRulePatterns
+  unfold LanguageDef.Source.validateRulePatterns
   simp only [List.flatMap_nil, List.append_nil,
     List.all_nil, Bool.and_true, leftScoped, rightScoped, ite_true,
     List.nil_append, List.append_eq_nil_iff]
@@ -160,30 +160,30 @@ theorem validateRulePatterns_noPremises_eq_nil
 
 @[simp]
 theorem patternFvarNames_nil (pattern : Pattern) :
-    LanguageDef.patternFvarNames [] pattern = pattern.freeFvarNames := by
-  simp [LanguageDef.patternFvarNames]
+    LanguageDef.Source.patternFvarNames [] pattern = pattern.freeFvarNames := by
+  simp [LanguageDef.Source.patternFvarNames]
 
 /-- In a validated premise-free schema, every right-hand metavariable is
 already supplied by the left. -/
 theorem rightFvar_mem_left_of_validateRulePatterns_noPremises_eq_nil
     (context : String) (knownConstructors : List String)
     (typeContext : List (String × TypeExpr)) (left right : Pattern)
-    (clean : LanguageDef.validateRulePatterns context knownConstructors
+    (clean : LanguageDef.Source.validateRulePatterns context knownConstructors
       typeContext [] left right = [])
     (name : String)
     (rightMembership :
-      name ∈ LanguageDef.patternFvarNames [] right) :
-    name ∈ LanguageDef.patternFvarNames [] left := by
-  simpa only [List.flatMap_nil,List.append_nil] using LanguageDef.right_supplied clean rightMembership
+      name ∈ LanguageDef.Source.patternFvarNames [] right) :
+    name ∈ LanguageDef.Source.patternFvarNames [] left := by
+  simpa only [List.flatMap_nil,List.append_nil] using LanguageDef.Source.right_supplied clean rightMembership
 
 /-- In a validated premise-free rewrite, every right-hand metavariable is
 supplied by its authored redex. -/
 theorem rightFvar_mem_left_of_validatedRewrite_noPremises
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (rewrite : RewriteRule) (membership : rewrite ∈ language.rewrites)
     (premisesEmpty : rewrite.premises = []) (name : String)
-    (rightMembership : name ∈ LanguageDef.patternFvarNames [] rewrite.right) :
-    name ∈ LanguageDef.patternFvarNames [] rewrite.left := by
+    (rightMembership : name ∈ LanguageDef.Source.patternFvarNames [] rewrite.right) :
+    name ∈ LanguageDef.Source.patternFvarNames [] rewrite.left := by
   have rewriteClean := validateRewrite_eq_nil_of_validate_eq_nil
     language valid rewrite membership
   have patternClean := validateRulePatterns_eq_nil_of_validateRewrite_eq_nil
@@ -208,18 +208,18 @@ theorem InteractionCutPresentation.rightFvar_mem_left {theory : IGSLT}
 /-- In a validated premise-free equation, every right-hand metavariable is
 supplied by the left-hand pattern. -/
 theorem rightFvar_mem_left_of_validatedEquation_noPremises
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (equation : Equation) (membership : equation ∈ language.equations)
     (premisesEmpty : equation.premises = []) (name : String)
     (rightMembership :
-      name ∈ LanguageDef.patternFvarNames [] equation.right) :
-    name ∈ LanguageDef.patternFvarNames [] equation.left := by
+      name ∈ LanguageDef.Source.patternFvarNames [] equation.right) :
+    name ∈ LanguageDef.Source.patternFvarNames [] equation.left := by
   have equationClean := validateEquation_eq_nil_of_validate_eq_nil
     language valid equation membership
-  unfold LanguageDef.validateEquation at equationClean
+  unfold LanguageDef.Source.validateEquation at equationClean
   simp only [List.append_eq_nil_iff] at equationClean
   have patternsClean :
-      LanguageDef.validateRulePatterns s!"equation {equation.name}"
+      LanguageDef.Source.validateRulePatterns s!"equation {equation.name}"
         (language.terms.map (·.label)) equation.typeContext
         equation.premises equation.left equation.right = [] := by
     aesop
@@ -254,33 +254,33 @@ theorem mapPattern_freeFvarNames (symbols : LanguageDefSymbolMap)
 @[simp]
 theorem mapPattern_patternBinderNames (symbols : LanguageDefSymbolMap)
     (pattern : Pattern) :
-    LanguageDef.patternBinderNames (mapPattern symbols pattern) =
-      LanguageDef.patternBinderNames pattern := by
+    LanguageDef.Source.patternBinderNames (mapPattern symbols pattern) =
+      LanguageDef.Source.patternBinderNames pattern := by
   induction pattern using Pattern.inductionOn with
   | hbvar => rfl
   | hfvar => rfl
   | happly constructor arguments inductionHypothesis =>
       simp only [mapPattern, mapPatternList_eq_map,
-        LanguageDef.patternBinderNames, LanguageDef.patternBinderNamesList_eq_flatMap]
+        LanguageDef.Source.patternBinderNames, LanguageDef.Source.patternBinderNamesList_eq_flatMap]
       rw [List.flatMap_map]
       exact List.flatMap_congr inductionHypothesis
   | hlambda binder body inductionHypothesis =>
       cases binder <;>
-        simp only [mapPattern, LanguageDef.patternBinderNames.eq_4,
-          LanguageDef.patternBinderNames.eq_5, inductionHypothesis]
+        simp only [mapPattern, LanguageDef.Source.patternBinderNames.eq_4,
+          LanguageDef.Source.patternBinderNames.eq_5, inductionHypothesis]
   | hmultiLambda arity binders body inductionHypothesis =>
-      rw [mapPattern, LanguageDef.patternBinderNames.eq_6,
-        LanguageDef.patternBinderNames.eq_6, inductionHypothesis]
+      rw [mapPattern, LanguageDef.Source.patternBinderNames.eq_6,
+        LanguageDef.Source.patternBinderNames.eq_6, inductionHypothesis]
   | hsubst body replacement bodyHypothesis replacementHypothesis =>
-      rw [mapPattern, LanguageDef.patternBinderNames.eq_7,
-        LanguageDef.patternBinderNames.eq_7,
+      rw [mapPattern, LanguageDef.Source.patternBinderNames.eq_7,
+        LanguageDef.Source.patternBinderNames.eq_7,
         bodyHypothesis, replacementHypothesis]
   | hcollection collectionType elements rest inductionHypothesis =>
       rw [mapPattern, mapPatternList_eq_map,
-        LanguageDef.patternBinderNames.eq_8,
-        LanguageDef.patternBinderNames.eq_8,
-        LanguageDef.patternBinderNamesList_eq_flatMap,
-        LanguageDef.patternBinderNamesList_eq_flatMap, List.flatMap_map]
+        LanguageDef.Source.patternBinderNames.eq_8,
+        LanguageDef.Source.patternBinderNames.eq_8,
+        LanguageDef.Source.patternBinderNamesList_eq_flatMap,
+        LanguageDef.Source.patternBinderNamesList_eq_flatMap, List.flatMap_map]
       exact List.flatMap_congr inductionHypothesis
 
 end StructuralMorphism
@@ -301,8 +301,8 @@ theorem mapContractum_freeFvarNames
 theorem mapContractum_patternBinderNames
     {theory : IGSLT} {cut : InteractionCutPresentation theory}
     (plan : ContinuationRetypingPlan cut) (pattern : Pattern) :
-    LanguageDef.patternBinderNames (plan.mapContractum pattern) =
-      LanguageDef.patternBinderNames pattern :=
+    LanguageDef.Source.patternBinderNames (plan.mapContractum pattern) =
+      LanguageDef.Source.patternBinderNames pattern :=
   StructuralMorphism.mapPattern_patternBinderNames _ pattern
 
 end ContinuationRetypingPlan
@@ -311,14 +311,14 @@ namespace WellSorted
 
 /-- A constructor reference resolves to one authored declaration with the
 recorded arity.  Uniqueness is supplied separately by language validation. -/
-def ConstructorReferenceDeclared (language : LanguageDef)
+def ConstructorReferenceDeclared (language : LanguageDef.Source)
     (reference : String × Nat) : Prop :=
   ∃ rule ∈ language.terms,
     rule.label = reference.1 ∧ rule.params.length = reference.2
 
 mutual
   theorem HasType.constructorReferencesDeclared
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       ∀ reference ∈ pattern.constructorRefs,
@@ -375,7 +375,7 @@ mutual
             elementsTyped reference membership
 
   theorem ArgumentsHaveTypes.constructorReferencesListDeclared
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -400,7 +400,7 @@ mutual
           · exact tailEvidence.2 reference argumentsMembership
 
   theorem ElementsHaveType.constructorReferencesListDeclared
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType) :
@@ -457,14 +457,14 @@ private theorem filter_constructor_label_eq_singleton
 /-- A typed pattern passes constructor-reference validation in any language
 whose constructor labels are unique. -/
 theorem HasType.validatePatternConstructors_eq_nil
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
     (labelsNodup : (language.terms.map (·.label)).Nodup)
     (context : String) :
-    LanguageDef.validatePatternConstructors context language.terms pattern =
+    LanguageDef.Source.validatePatternConstructors context language.terms pattern =
       [] := by
-  unfold LanguageDef.validatePatternConstructors
+  unfold LanguageDef.Source.validatePatternConstructors
   apply List.flatMap_eq_nil_iff.mpr
   intro reference referenceMembership
   rcases typed.constructorReferencesDeclared reference referenceMembership with
@@ -484,7 +484,7 @@ namespace SchemaSidesWellSorted
 /-- A sorted schema remains sorted after extending the constructor signature
 and applying one injective renaming to all schema-local names. -/
 theorem mapSchemaNames_weakenTerms
-    {sourceLanguage targetLanguage : LanguageDef}
+    {sourceLanguage targetLanguage : LanguageDef.Source}
     (includes : ∀ rule, rule ∈ sourceLanguage.terms →
       rule ∈ targetLanguage.terms)
     (mapName : String → String) (injective : Function.Injective mapName)
@@ -519,7 +519,7 @@ def costWholeRedexFreeContext (profile : ContinuationDecorationProfile cut) :
 
 /-- The complete Cost language adds the static equations and exactly the
 funded whole-redex rule to the validated Cost signature. -/
-def costWholeLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef :=
+def costWholeLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef.Source :=
   { profile.costCoreLanguage with
     name := "$cost:interaction:" ++ theory.presentation.presentation.language.name
     equations := profile.costStaticEquations
@@ -541,7 +541,7 @@ open ContinuationDecorationProfile (ofRetypingPlan)
 
 /-- The complete generic Cost language adds exactly the funded whole-redex
 rule to the already validated Cost signature. -/
-def costWholeLanguage (source : WrappableIGSLT) : LanguageDef :=
+def costWholeLanguage (source : WrappableIGSLT) : LanguageDef.Source :=
   (ofRetypingPlan source.continuationRetyping).costWholeLanguage
 
 theorem costWholeLanguage_def (source : WrappableIGSLT) :
@@ -554,7 +554,7 @@ theorem costWholeLanguage_def (source : WrappableIGSLT) :
   rfl
 
 /-- The reflective interpretation generated for the Cost language.  It is an
-extension over the five-field core, never a field of that core. -/
+extension over the five-field presentation. -/
 def costWholeReflectionProfile (source : WrappableIGSLT) : ReflectionProfile :=
   (ofRetypingPlan source.continuationRetyping).costWholeReflectionProfile
     source.reflection.1

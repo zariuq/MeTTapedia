@@ -24,9 +24,9 @@ open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.WellSorted BindingSemanticAdmission
 open BindingCarrierSemantics (FreeDeclarations freeContext openFree)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
-def AuthoredTyping (language : LanguageDef) (free : FreeTypeContext)
+def AuthoredTyping (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (pattern : Pattern) (type : TypeExpr) : Prop :=
   ∃ representative, HasType language free bound representative type ∧
     Pattern.AlphaEquiv pattern representative
@@ -43,7 +43,7 @@ theorem authoredTyping_canonical {free : FreeTypeContext} {bound : List TypeExpr
   rw [show pattern.eraseBinderMetadata = representative.eraseBinderMetadata from equivalent]
   exact Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical.typed_erase representativeTyped
 
-abbrev AuthoredSource (language : LanguageDef) (declarations : FreeDeclarations)
+abbrev AuthoredSource (language : LanguageDef.Source) (declarations : FreeDeclarations)
     (context : List String) (sort : String) :=
   {pattern : Pattern // AuthoredTyping language (freeContext declarations)
       (Mettapedia.GSLT.Poly.BindingLanguage.typeContext context) pattern (.base sort) ∧
@@ -73,7 +73,7 @@ theorem encodeAuthored_readback (admitted : Admitted language)
       source.val.eraseBinderMetadata :=
   encodeNamed_readback admitted labels declarations context sort (canonicalSource source)
 
-structure AuthoredReceipt (language : LanguageDef) (declarations : FreeDeclarations)
+structure AuthoredReceipt (language : LanguageDef.Source) (declarations : FreeDeclarations)
     (context : List String) (sort : String) where
   source : AuthoredSource language declarations context sort
   term : Term (signature language) (context ++ declarations.map Prod.snd) sort

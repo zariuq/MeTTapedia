@@ -23,7 +23,7 @@ open WellSorted
 free-variable value with nonempty output support if its sealed embedding is
 total over all occurrences. -/
 theorem nameIndexedSealedCallback_totalEmbedding_impossible
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {typingSupport outputSupport : ContextSupport.Support}
     {profile : ReflectionProfile}
     (assignment : SupportedAssignment language source target typingSupport)
@@ -57,7 +57,7 @@ theorem nameIndexedSealedCallback_totalEmbedding_impossible
 /-- Empty output support is the benign boundary of the negative canary: an
 assigned free variable is reflectively safe at the sealed availability. -/
 theorem fvar_safeAt_sealed_of_emptySupport
-    {language : LanguageDef} {target : FreeTypeContext}
+    {language : LanguageDef.Source} {target : FreeTypeContext}
     {typingSupport : ContextSupport.Support}
     {profile : ReflectionProfile} {callerBinderImage : TypeExpr → TypeExpr}
     {u : String} {type : TypeExpr}

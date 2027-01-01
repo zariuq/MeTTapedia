@@ -30,7 +30,7 @@ open ParametricDecode (heads)
 open SortEnumeration (Projects project project_sound project_complete sorts)
 open Unification (solve Solves)
 
-variable {l : LanguageDef} (R : TypedOccurrenceReader.Reading l) (r : RewriteRule)
+variable {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l) (r : RewriteRule)
 
 /-- Solve only the compulsory equations. In particular two known
 endpoint sorts need not coincide. The left-to-right numbering of

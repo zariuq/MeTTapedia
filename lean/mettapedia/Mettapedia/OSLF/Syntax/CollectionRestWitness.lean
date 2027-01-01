@@ -39,7 +39,7 @@ def spliceRule : RewriteRule where
   left := .apply "wrap" [.fvar "R"]
   right := .collection .vec [] (some "R")
 
-def spliceLang : LanguageDef where
+def spliceLang : LanguageDef.Source where
   name := "splice"
   types := []
   terms := []

@@ -36,7 +36,7 @@ theorem slot_spec {g : GrammarRule} {sort : String} {i : Nat} (h : slotCheck g s
     exact ⟨(List.getElem?_eq_some_iff.mp found).1,by simp [readSlot,found]⟩
   · contradiction
 
-def enterFor (hole : Nat → String) (spec : Mettapedia.GSLT.Control.AuthoredEvaluation.Spec) (n : Layout) (out : LanguageDef)
+def enterFor (hole : Nat → String) (spec : Mettapedia.GSLT.Control.AuthoredEvaluation.Spec) (n : Layout) (out : LanguageDef.Source)
     (g : GrammarRule) (sort : String) : Bool :=
   let enter := whole (n.eval sort) g n.forbidden
   if g.label ∈ spec.values then
@@ -47,7 +47,7 @@ def enterFor (hole : Nat → String) (spec : Mettapedia.GSLT.Control.AuthoredEva
         selectsLayout out (n.stem ++ "Focus_" ++ g.label) enter (atSlot n (n.eval (hole i)) g 0 ⟨i,hole i⟩ fits)
       else false
 
-def resumeFor (hole : Nat → String) (n : Layout) (out : LanguageDef) (g : GrammarRule) (sort : String) (stage i : Nat)
+def resumeFor (hole : Nat → String) (n : Layout) (out : LanguageDef.Source) (g : GrammarRule) (sort : String) (stage i : Nat)
     (next : Option Nat) : Bool :=
   if hi : i < g.params.length then
     let current := atSlot n (n.ret (hole i)) g stage ⟨i,hole i⟩ hi
@@ -59,18 +59,18 @@ def resumeFor (hole : Nat → String) (n : Layout) (out : LanguageDef) (g : Gram
       else false
   else false
 
-def traversalFor (hole : Nat → String) (m : Machine) (n : Layout) (out : LanguageDef) (g : GrammarRule) (sort : String) : Bool :=
+def traversalFor (hole : Nat → String) (m : Machine) (n : Layout) (out : LanguageDef.Source) (g : GrammarRule) (sort : String) : Bool :=
   let order := m.spec.order g.label
   enterFor hole m.spec n out g sort &&
     order.zipIdx.all (fun (i,stage) => slotCheck g (hole i) i && resumeFor hole n out g sort stage i order[stage+1]?)
 
-abbrev enterCheck (spec : Mettapedia.GSLT.Control.AuthoredEvaluation.Spec) (n : Layout) (out : LanguageDef)
+abbrev enterCheck (spec : Mettapedia.GSLT.Control.AuthoredEvaluation.Spec) (n : Layout) (out : LanguageDef.Source)
     (g : GrammarRule) (sort : String) := enterFor (fun _ => sort) spec n out g sort
 
-abbrev resumeCheck (n : Layout) (out : LanguageDef) (g : GrammarRule) (sort : String) (stage i : Nat)
+abbrev resumeCheck (n : Layout) (out : LanguageDef.Source) (g : GrammarRule) (sort : String) (stage i : Nat)
     (next : Option Nat) := resumeFor (fun _ => sort) n out g sort stage i next
 
-abbrev traversalChecks (m : Machine) (n : Layout) (out : LanguageDef) (g : GrammarRule) (sort : String) :=
+abbrev traversalChecks (m : Machine) (n : Layout) (out : LanguageDef.Source) (g : GrammarRule) (sort : String) :=
   traversalFor (fun _ => sort) m n out g sort
 
 theorem selected_slot_for {hole m n target sort g} (h : traversalFor hole m n target g sort = true) {stage i : Nat}
@@ -79,7 +79,7 @@ theorem selected_slot_for {hole m n target sort g} (h : traversalFor hole m n ta
   Bool.and_eq_true_iff.mp (List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).2 (i,stage)
     (List.mk_mem_zipIdx_iff_getElem?.mpr picked))
 
-def checksFor (m : Machine) (n : Layout) (out : LanguageDef) (g : GrammarRule) (sort : String) : Bool :=
+def checksFor (m : Machine) (n : Layout) (out : LanguageDef.Source) (g : GrammarRule) (sort : String) : Bool :=
   traversalChecks m n out g sort &&
     (if g.label ∈ m.spec.values then true else
       contractionTable n m.language out sort g.label &&
@@ -91,7 +91,7 @@ theorem selected_slot {m n target sort g} (h : traversalChecks m n target g sort
     slotCheck g sort i = true ∧ resumeCheck n target g sort stage i (m.spec.order g.label)[stage+1]? = true :=
   selected_slot_for h picked
 
-def check (m : Machine) (n : Layout) (out : LanguageDef) (sort : String) : Bool :=
+def check (m : Machine) (n : Layout) (out : LanguageDef.Source) (sort : String) : Bool :=
   m.language.terms.all (fun g => if g.category == sort then checksFor m n out g sort else true) &&
     RootExecution.haltChecked n out sort && RootExecution.finishedChecked n out sort
 

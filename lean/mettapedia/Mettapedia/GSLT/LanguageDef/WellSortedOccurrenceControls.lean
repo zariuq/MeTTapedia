@@ -36,8 +36,8 @@ def constantA : GrammarRule where
   params := []
   syntaxPattern := []
 
-def language : LanguageDef :=
-  { LanguageDef.empty "typed-occurrence-controls" with
+def language : LanguageDef.Source :=
+  { LanguageDef.Source.empty "typed-occurrence-controls" with
     types := [TypeDecl.plain "A", TypeDecl.plain "B", TypeDecl.plain "Pack"]
     terms := [triple, constantA] }
 

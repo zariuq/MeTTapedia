@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff argumentsHa
   hasCanonicalBinderMetadataList_iff)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance SortedAt)
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-- An abstraction has an arrow type, so it has no base sort. -/
 theorem lambda_untyped {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String} {body : Pattern}
@@ -61,12 +61,12 @@ variable [laws : BlockSignature language block]
 
 /-- **The type of a named multiset's argument**: a bag over another sort than processes, declared by some
 constructor's parameter. -/
-def MultisetType (language : LanguageDef) (block : Block) (type : TypeExpr) : Prop :=
+def MultisetType (language : LanguageDef.Source) (block : Block) (type : TypeExpr) : Prop :=
   ∃ sort, sort ≠ block.proc ∧ type = .collection .hashBag (.base sort) ∧
     ∃ rule ∈ language.terms, ∃ parameter ∈ rule.params, CollectionTypeOccurs .hashBag (.base sort) parameter.typeExpr
 
 /-- The types a hole may have: a base sort, or the type of a named multiset's argument. -/
-def HoleType (language : LanguageDef) (block : Block) (type : TypeExpr) : Prop :=
+def HoleType (language : LanguageDef.Source) (block : Block) (type : TypeExpr) : Prop :=
   (∃ sort, type = .base sort) ∨ MultisetType language block type
 
 omit laws in

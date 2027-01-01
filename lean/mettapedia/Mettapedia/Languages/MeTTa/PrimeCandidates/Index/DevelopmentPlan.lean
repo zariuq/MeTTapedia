@@ -109,7 +109,7 @@ def obligations : List Obligation := [
     dependsOn := ["TRACE-002", "TRACE-003"]
     progress := .partialEvidence [sharedJudgmentEvidence, operationalServiceEvidence,
       nativeHOLMeaningEvidence, nativeMatchingMeaningEvidence, nestedServiceEvidence, retainedSemanticEvidence]
-      "SharedJudgmentSemanticRequirements collects 31 native and four declaration predicates plus source and required-service predicates on one shared record, with resolved normative references. The same quotient proves 28 native component predicates, three declaration clauses and the original required four-face contract. SEM-ID-004 is refuted for the canonical family-only-frame/exact-quotient attachment; merely scoping the operation cannot restore the lost motive function. A separate retained-function profile now jointly satisfies all 33 native clauses on one quotient with the actual source assembly, original four-face service contract and required wire/HOL declarations. TRACE-004 still needs the complete six-family/public-consumer predicates; compatible constructor and operational/host joint qualification belong to ASM-005." },
+      "SharedJudgmentSemanticRequirements collects 31 native and four declaration predicates plus source and required-service predicates on one shared record, with resolved normative references. The same quotient proves 28 native component predicates, three declaration clauses and the original four-face requirements. SEM-ID-004 is refuted for the canonical family-only-frame/exact-quotient attachment; merely scoping the operation cannot restore the lost motive function. A separate retained-function profile now jointly satisfies all 33 native clauses on one quotient with the actual source assembly, original four-face service specification and required wire/HOL declarations. TRACE-004 still needs the complete six-family/public-consumer predicates; compatible constructor and operational/host joint qualification belong to ASM-005." },
   { id := "VIEW-001", milestone := .contextualAbstraction
     acceptance := "A supplied heterogeneous policy-coordinate closure derives congruence for the actual operation."
     requirementIds := ["REQ-VIEWS-001"], dependsOn := ["TRACE-001"]
@@ -135,7 +135,7 @@ def obligations : List Obligation := [
     requirementIds := ["REQ-UNIFORM-001"], dependsOn := ["VIEW-004"]
     progress := .proved specializedChartEvidence },
   { id := "VIEW-006", milestone := .contextualAbstraction
-    acceptance := "Hiding, reversible specialization, erasure and bounded approximation have distinct contracts indexed by context and revision."
+    acceptance := "Hiding, reversible specialization, erasure and bounded approximation have distinct criteria indexed by context and revision."
     requirementIds := ["REQ-VIEWS-001", "INV-TT-002"], dependsOn := ["VIEW-001"]
     progress := .proved revisionViewsEvidence },
   { id := "FORK-OBS", milestone := .decisionFamilies
@@ -154,13 +154,13 @@ def obligations : List Obligation := [
     acceptance := "Formation, conversion, evidence checking and search have separately specified roles and compatible interfaces."
     requirementIds := (study .admission).requirementIds, dependsOn := ["TRACE-003"]
     progress := .partialEvidence (study .admission).constraints
-      "Opaque signatures extend List/J/relator admission with preservation and the unchanged exact checker. Authored conversion between admitted endpoints has a formed completed path, preserved by refined substitution. The shared semantic interface now uses independently formed contexts, and its actual quotient interpretation covers native judgments, substitutions and converted annotations. Raw service requests retain unformed contexts without receiving native admission; a successful typed substitution into a formed target cannot supply missing source formation. Scoped proposition branching distinguishes accepted support, actual refutation and incomplete search; empty samples and rejected proofs do not refute a proposition. The retained native constructor component and original four-face service contract are now jointly qualified on that interpretation. Host/public-consumer comparisons remain; these laws do not prove consistency, normalization or universal service success." },
+      "Opaque signatures extend List/J/relator admission with preservation and the unchanged exact checker. Authored conversion between admitted endpoints has a formed completed path, preserved by refined substitution. The shared semantic interface now uses independently formed contexts, and its actual quotient interpretation covers native judgments, substitutions and converted annotations. Raw service requests retain unformed contexts without receiving native admission; a successful typed substitution into a formed target cannot supply missing source formation. Scoped proposition branching distinguishes accepted support, actual refutation and incomplete search; empty samples and rejected proofs do not refute a proposition. The retained native constructor component and original four-face service specification are now jointly qualified on that interpretation. Host/public-consumer comparisons remain; these laws do not prove consistency, normalization or universal service success." },
   { id := "FORK-EVAL", milestone := .decisionFamilies
     decisionFamily := some .evaluation
     acceptance := "CBPV structure, sharing, effects, resampling and choice have observation-indexed equations and independent alternatives."
     requirementIds := (study .evaluation).requirementIds, dependsOn := ["VIEW-002", "VIEW-006"]
     progress := .partialEvidence (study .evaluation).constraints
-      "The shared handler/world pair qualifies admitted scoped programs and finite repeated requests with exact state, branches, intents and replies. Actual matching/HOL services satisfy active thunk/function/continuation equations in the native-indexed polarized machine, with real captured and higher-order arguments and independently admitted dependent results. Their qualified callbacks also cross target scopes; a formed open variable distinguishes exact inspection from native admission. Stored producer origins separate active equations from heap/code observations. Evidence-conditioned branching invokes neither body for incomplete evidence. General captured-heap, sharing/resampling and receipt-consumer contracts still need qualification on the same package; these scoped laws do not force Need, call-time choice or one empty/search policy." },
+      "The shared handler/world pair qualifies admitted scoped programs and finite repeated requests with exact state, branches, intents and replies. Actual matching/HOL services satisfy active thunk/function/continuation equations in the native-indexed polarized machine, with real captured and higher-order arguments and independently admitted dependent results. Their qualified callbacks also cross target scopes; a formed open variable distinguishes exact inspection from native admission. Stored producer origins separate active equations from heap/code observations. Evidence-conditioned branching invokes neither body for incomplete evidence. General captured-heap, sharing/resampling and receipt-consumer requirements still need qualification on the same package; these scoped laws do not force Need, call-time choice or one empty/search policy." },
   { id := "FORK-HOST", milestone := .decisionFamilies
     decisionFamily := some .mathematicalHost
     acceptance := "Shared STT/DTT and set-theory routes state formation, proof dependencies, universes, recoverability and comparison criteria."
@@ -172,7 +172,7 @@ def obligations : List Obligation := [
     acceptance := "GSLT/OSLF interfaces and all four SemanticService faces state the actual supported judgments, residuals and trust boundaries."
     requirementIds := (study .reasoning).requirementIds, dependsOn := ["TRACE-003"]
     progress := .partialEvidence (study .reasoning).constraints
-      "The HOL workload connects model discrimination, submitted proofs and revision reuse. Its structural producer now retains the actual submitted proof; theorem application and strategy inspection have distinct qualified views. Actual assembly callbacks feed the native-proof and submitted-receipt services. A sound proof producer can ignore submitted history, so faithful replay is a separate consumer contract. A required four-face registry fixes the caller's interfaces and native surfaces and rejects vacuous source substitution. Finite repeated matching/HOL calls have exact typed backends and generated complete-run OSLF meaning. Ordinary rewrite changes may alter conditional equation premises even when equation text is retained. The full public-judgment/native/model integration, raw proof-byte validation and unrestricted OSLF completeness remain open." },
+      "The HOL workload connects model discrimination, submitted proofs and revision reuse. Its structural producer now retains the actual submitted proof; theorem application and strategy inspection have distinct qualified views. Actual assembly callbacks feed the native-proof and submitted-receipt services. A sound proof producer can ignore submitted history, so faithful replay is a separate consumer requirement. A required four-face registry fixes the caller's interfaces and native surfaces and rejects vacuous source substitution. Finite repeated matching/HOL calls have exact typed backends and generated complete-run OSLF meaning. Ordinary rewrite changes may alter conditional equation premises even when equation text is retained. The full public-judgment/native/model integration, raw proof-byte validation and unrestricted OSLF completeness remain open." },
   { id := "ASM-001", milestone := .jointAssembly
     acceptance := "In one query-first model, the authored request enumerates exactly its semantic answer bag with value-level causal receipts under a supplied revision encoding."
     requirementIds := ["INV-TT-001", "INV-TT-008"], dependsOn := ["ISO-002", "TRACE-003"]
@@ -192,23 +192,23 @@ def obligations : List Obligation := [
     dependsOn := ["FORK-HO", "FORK-ADM"]
     progress := .proved cognitiveWorkloadEvidence },
   { id := "ASM-005", milestone := .jointAssembly
-    acceptance := "The candidate contract jointly satisfies its draft-critical predicates on explicit shared data and translations, with genuine remaining choices parameterized lawfully."
+    acceptance := "The candidate assembly jointly satisfies the proposed predicates on explicit shared data and translations, with genuine remaining choices parameterized lawfully."
     requirementIds := ["INV-TT-001", "REQ-VIEWS-001", "REQ-UNIFORM-001", "REQ-NIK-001"]
     dependsOn := ["ISO-005", "TRACE-004", "FORK-OBS", "FORK-EVAL", "ASM-001", "ASM-002", "ASM-003", "ASM-004"]
     progress := .partialEvidence [sharedJudgmentEvidence, operationalServiceEvidence,
       nativeHOLMeaningEvidence, nativeMatchingMeaningEvidence, nestedServiceEvidence, retainedSemanticEvidence]
       "Actual matching/HOL requests compose in one scoped source and typed backend. The shared quotient has 28/31 proved native component predicates, three declaration clauses and the unchanged required four-face specimen. Native J meaning/beta hold on every submitted tuple, but SEM-ID-004 refutes factoring their exact outputs through canonical family-only inputs. This is a failed attachment, not three missing proofs; SEM-ID-005/007 are not independently refuted. The separately named retained profile now qualifies all 33 native clauses, seven source clauses, six fixed service clauses and four declaration clauses on one common record. The old 31-clause profile is unchanged. Complete operational-presheaf, host and public-consumer comparisons; this is a closed native component, not yet the whole six-family model. Normalization is not claimed." },
   { id := "HAND-001", milestone := .handoff
-    acceptance := "Current CeTTa comparisons cover the selected contract surfaces, with inspection, testing and proven refinement distinguished."
+    acceptance := "Current CeTTa comparisons cover the selected interfaces and behaviors, with inspection, testing and proven refinement distinguished."
     requirementIds := ["INV-TT-001", "REQ-NIK-001"], dependsOn := ["ASM-005"]
-    progress := .unresolved "All six decision families have pinned source observations and explicit open correspondences. Five experimental-draft probe topics retain five historical runs with 74 literal outputs. A later snapshot separately records eight source observations and one isolated existing-binary probe with five outputs: a raw theorem record is accepted at use while explicit proof replay remains inert. No C rebuild or full gate is claimed for this probe. Exact-name ownership and retained proof fields improve the draft, while qualification of raw records and conversion fallback remains open. Align these distinct observations with the jointly qualified candidate contract; failed proof search supplies no negation. Other proposed experiments remain unexecuted. C need not be complete before a draft." },
+    progress := .unresolved "All six decision families have pinned source observations and explicit open correspondences. Five experimental-draft probe topics retain five historical runs with 74 literal outputs. A later snapshot separately records eight source observations and one isolated existing-binary probe with five outputs: a raw theorem record is accepted at use while explicit proof replay remains inert. No C rebuild or full gate is claimed for this probe. Exact-name ownership and retained proof fields improve the draft, while qualification of raw records and conversion fallback remains open. Align these distinct observations with the jointly qualified candidate assembly; failed proof search supplies no negation. Other proposed experiments remain unexecuted. C need not be complete before a draft." },
   { id := "HAND-002", milestone := .handoff
-    acceptance := "Executable non-Horn experiments and extension contracts distinguish the remaining choices without assuming a Lean emitter."
+    acceptance := "Executable non-Horn experiments and conditions for extensions distinguish the remaining choices without assuming a Lean emitter."
     requirementIds := ["REQ-UNIFORM-001", "REQ-NIK-001"], dependsOn := ["ASM-002", "ASM-003", "ASM-004"]
     progress := .partialEvidence [matchedTransportEvidence, uniformHostServiceEvidence,
       cognitiveWorkloadEvidence, sharedJudgmentEvidence, operationalServiceEvidence,
       nativeHOLMeaningEvidence, nativeMatchingMeaningEvidence, nestedServiceEvidence, retainedSemanticEvidence]
-      "The joint runner exercises accepted and declined two-call sources, retaining replies and effectful worlds; retained proof strategies and the fixed-input four-face registry supply further executable controls. Native admission, independently authored backend laws and generated complete-run OSLF meaning cover arbitrary finite scoped compositions. Complete the remaining public-operation, common four-face and host-extension contracts before treating this as the full handoff; no Lean emitter or C completion is required." },
+      "The joint runner exercises accepted and declined two-call sources, retaining replies and effectful worlds; retained proof strategies and the fixed-input four-face registry supply further executable controls. Native admission, independently authored backend laws and generated complete-run OSLF meaning cover arbitrary finite scoped compositions. Check the remaining public operations, shared service requirements and host extensions before handoff. This step requires neither a Lean emitter nor a complete C implementation." },
   { id := "HAND-003", milestone := .handoff
     acceptance := "Stable obligations have unique IDs, resolving normative references and earlier dependencies; status exposes denominators, blockers and source-gate scope."
     requirementIds := [], dependsOn := []
@@ -216,7 +216,7 @@ def obligations : List Obligation := [
   { id := "HAND-004", milestone := .handoff
     acceptance := "The live specification and paper agree with the qualified candidate, with final source/build/axiom checks and an immutable handoff report."
     requirementIds := ["INV-TT-001"], dependsOn := ["HAND-001", "HAND-002", "HAND-003"]
-    progress := .unresolved "Intermediate successful builds are recorded separately; final qualification and paper claims must track the completed contract." }]
+    progress := .unresolved "Intermediate successful builds are recorded separately; final qualification and paper claims must track the established scope." }]
 
 def ids : List String := obligations.map (·.id)
 
@@ -280,6 +280,16 @@ def structurallyValid (rows : List Obligation) : Bool :=
 theorem obligation_ids_unique : ids.Nodup := by decide
 
 theorem plan_structure_valid : structurallyValid obligations = true := by decide
+
+/-- Every pending item of the joint direction resolves to an outstanding
+obligation, even with every mechanical source gate credited. -/
+theorem relay_pending (id : String) (pending : id ∈ relayDirection.pendingQualification)
+    (gates : List String) : ∃ row, find? id = some row ∧ row.isClosed gates = false := by
+  simp [relayDirection] at pending
+  rcases pending with rfl | rfl | rfl
+  all_goals exact ⟨_, rfl, rfl⟩
+
+#print axioms relay_pending
 
 /-- An actual negative control for the registry gate: duplicated obligations
 do not become valid just because their stored theorems are valid. -/

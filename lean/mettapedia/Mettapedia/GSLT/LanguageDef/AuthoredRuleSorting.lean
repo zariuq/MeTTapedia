@@ -24,7 +24,7 @@ set_option autoImplicit false
 declared variable context.  This decides a sufficient condition for
 `RewriteWellSorted`, whose type is existentially quantified: searching the
 declared sorts is what makes the search finite. -/
-def checkRewriteWellSorted (lang : LanguageDef) (rule : RewriteRule) : Bool :=
+def checkRewriteWellSorted (lang : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   lang.types.any fun declaration =>
     checkHasType lang (FreeTypeContext.ofList rule.typeContext) []
         rule.left (.base declaration.name)
@@ -33,7 +33,7 @@ def checkRewriteWellSorted (lang : LanguageDef) (rule : RewriteRule) : Bool :=
 
 /-- **The decision is sound for the declarative property.**  A rule the check
 accepts really is sorted in the sense the schema layer states. -/
-theorem checkRewriteWellSorted_sound {lang : LanguageDef} {rule : RewriteRule}
+theorem checkRewriteWellSorted_sound {lang : LanguageDef.Source} {rule : RewriteRule}
     (checked : checkRewriteWellSorted lang rule = true) :
     RewriteWellSorted lang rule := by
   simp only [checkRewriteWellSorted, List.any_eq_true, Bool.and_eq_true] at checked
@@ -42,7 +42,7 @@ theorem checkRewriteWellSorted_sound {lang : LanguageDef} {rule : RewriteRule}
     checkHasType_sound rightChecked⟩
 
 /-- How many of a language's rules the check accepts. -/
-def sortedCount (lang : LanguageDef) : Nat :=
+def sortedCount (lang : LanguageDef.Source) : Nat :=
   (lang.rewrites.filter (checkRewriteWellSorted lang)).length
 
 
@@ -50,7 +50,7 @@ def sortedCount (lang : LanguageDef) : Nat :=
 any type, in any context.  The rest variable is a metavariable of the rule with
 nowhere to declare its type, so there is nothing to check it against. -/
 theorem collection_with_rest_never_sorted
-    (lang : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (lang : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (kind : CollType) (elements : List Pattern) (restVar : String)
     (expected : TypeExpr) :
     checkHasType lang free bound (.collection kind elements restVar) expected
@@ -66,7 +66,7 @@ def dropRest : Pattern → Pattern
 This is what the intrinsic pure fragment's beta rule runs into: its right-hand
 side is a schema substitution. -/
 theorem subst_never_sorted
-    (lang : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (lang : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (body replacement : Pattern) (expected : TypeExpr) :
     checkHasType lang free bound (.subst body replacement) expected = false :=
   rfl
@@ -74,7 +74,7 @@ theorem subst_never_sorted
 
 /-- **A variable absent from the declared context is never sorted.** -/
 theorem undeclared_fvar_never_sorted
-    (lang : LanguageDef) (bound : List TypeExpr) (varName : String)
+    (lang : LanguageDef.Source) (bound : List TypeExpr) (varName : String)
     (expected : TypeExpr) :
     checkHasType lang (FreeTypeContext.ofList []) bound (.fvar varName) expected
       = false := by
@@ -83,7 +83,7 @@ theorem undeclared_fvar_never_sorted
 
 /-- **The judgment ignores the rest entirely.**  A collection's typing survives
 replacing its rest by any other, including by none. -/
-theorem hasType_rest_irrelevant {lang : LanguageDef} {free : FreeTypeContext}
+theorem hasType_rest_irrelevant {lang : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {kind : CollType} {elements : List Pattern}
     {restOne restTwo : Option String} {expected : TypeExpr} :
     HasType lang free bound (.collection kind elements restOne) expected →

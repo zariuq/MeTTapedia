@@ -65,7 +65,7 @@ def checkedTuples (call : Pattern → List Reply) (bindings : Bindings) (request
 
 private theorem respond {rule : RewriteRule} {subject : Pattern} {initial current : Bindings}
     {premise : Premise} {request : Request} (prepared : Prepared rule subject initial premise request)
-    (extends_ : BindingsExtends initial current) (env : Engine.RelationEnv) (language : LanguageDef)
+    (extends_ : BindingsExtends initial current) (env : Engine.RelationEnv) (language : LanguageDef.Source)
     (call : Pattern → List Reply) :
     premiseAtUsing env language call (captureSites rule) current premise =
       (call request.subject).filterMap (checkReply request.target current) := by
@@ -96,7 +96,7 @@ produce the same list. This equality preserves order and multiplicity. -/
 theorem source_eq_checkedTuples {rule : RewriteRule} {subject : Pattern} {initial : Bindings}
     {premises : List Premise} {requests : List Request}
     (prepared : List.Forall₂ (Prepared rule subject initial) premises requests)
-    (env : Engine.RelationEnv) (language : LanguageDef) (call : Pattern → List Reply)
+    (env : Engine.RelationEnv) (language : LanguageDef.Source) (call : Pattern → List Reply)
     (current : Bindings) (extends_ : BindingsExtends initial current) :
     premisesAtUsing env language call (captureSites rule) current premises =
       checkedTuples call current requests := by
@@ -123,7 +123,7 @@ prefix of source continuations, with the original bindings at entry. -/
 def sourcePrefix {rule : RewriteRule} {subject : Pattern} {initial : Bindings}
     {premises : List Premise} {requests : List Request}
     (prepared : List.Forall₂ (Prepared rule subject initial) premises requests)
-    (env : Engine.RelationEnv) (language : LanguageDef) (call : Pattern → List Reply)
+    (env : Engine.RelationEnv) (language : LanguageDef.Source) (call : Pattern → List Reply)
     (prefix_ : MenuPrefix (premiseTuples (requests.map fun req => call req.subject))) :
     MenuPrefix (premisesAtUsing env language call (captureSites rule) initial premises) :=
   (source_eq_checkedTuples prepared env language call initial (fun _ _ held => held)).symm ▸
@@ -134,7 +134,7 @@ into the prefix of this declaration's root firings. -/
 def sourceFiringPrefix {rule : RewriteRule} {subject : Pattern} {initial : Bindings}
     {premises : List Premise} {requests : List Request}
     (prepared : List.Forall₂ (Prepared rule subject initial) premises requests)
-    (env : Engine.RelationEnv) (language : LanguageDef) (call : Pattern → List Reply) (ordinal : Nat)
+    (env : Engine.RelationEnv) (language : LanguageDef.Source) (call : Pattern → List Reply) (ordinal : Nat)
     (prefix_ : MenuPrefix (premiseTuples (requests.map fun req => call req.subject))) :
     MenuPrefix ((premisesAtUsing env language call (captureSites rule) initial premises).filterMap fun entry =>
       (ruleReduct? rule entry.2).map fun target => (Witness.rule ordinal initial entry.1,target)) :=
@@ -159,7 +159,7 @@ theorem prepare_all {rule : RewriteRule} {subject : Pattern} {initial : Bindings
 
 /-- A constructor's roster skips precisely declarations whose head
 cannot match, even when the fields introduce binders. -/
-theorem stepsAt_by_head (env : Engine.RelationEnv) (language : LanguageDef)
+theorem stepsAt_by_head (env : Engine.RelationEnv) (language : LanguageDef.Source)
     (rooted : ∀ rule ∈ language.rewrites, ∃ head fields, rule.left = .apply head fields ∧
       leftByCapture rule = true)
     (fuel : Nat) (head : String) (fields : List Pattern) :

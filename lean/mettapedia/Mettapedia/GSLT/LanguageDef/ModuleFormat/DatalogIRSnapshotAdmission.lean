@@ -81,7 +81,7 @@ theorem set_profile_checked (program : Program) (seeds : List GroundFact) (prepa
     (accepted : Executable.prepare program seeds = .ok prepared) (known : List Pattern) :
     setDecompositionFree (Executable.snapshot prepared known) Executable.permissions = true := by
   have noSet : prepared.compiled.usesCollection .hashSet = false := by
-    unfold LanguageDef.usesCollection
+    unfold LanguageDef.Source.usesCollection
     rw [show prepared.compiled.terms = Query.baseLanguage.terms from SourcePlan.plan_grammar program seeds prepared accepted known]
     decide +kernel
   simp only [setDecompositionFree,Executable.snapshot,noSet,Bool.not_false,Bool.true_or]

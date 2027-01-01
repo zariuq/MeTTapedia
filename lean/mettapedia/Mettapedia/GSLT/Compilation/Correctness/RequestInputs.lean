@@ -60,13 +60,10 @@ def readPort (sites : Frame) (current : Bindings) :
           fun proof _ => more proof)
         members fun proofs => next (.forAll proofs) current
     | _ => .refuse
-  | .freshness c, next =>
-    inspect (.fresh current (nameOperand (input.scope sites) c.varName) (subject (input.scope sites) c.term))
-      fun checked => next (.base checked) checked
-  | .relationQuery name args, next =>
-    .invoke (.inl (.relation name current (columns (input.scope sites) args))) fun
-      | .inl (.related _ extended) => next (.base extended) extended
-      | _ => .refuse
+  | OrderedQueries.Call.source (.input n term), next =>
+    readCall (input.scope sites) current (.input n term) next
+  | OrderedQueries.Call.source (.table name args), next =>
+    readCall (input.scope sites) current (.table name args) next
   | p, next => ask input sites current p next
 
 def readPorts (sites : Frame) :
@@ -96,8 +93,16 @@ def port (sites : Frame) : Premise → Test
   | .congruence s t => stepPort input sites (input.level sites (.congruence s t)) none s t
   | .scopedStep p => stepPort input sites (input.level sites (.scopedStep p))
       (some (p.binders, p.resultType)) p.source p.target
-  | .freshness c => .fresh (nameOperand (input.scope sites) c.varName) (subject (input.scope sites) c.term)
-  | .relationQuery j args => .relation j (columns (input.scope sites) args)
+  | OrderedQueries.Call.source (.input n term) => Test.ofCall (input.scope sites) (.input n term)
+  | OrderedQueries.Call.source (.table name args) => Test.ofCall (input.scope sites) (.table name args)
+
+/-- The issued reader and the source compiler select exactly the same
+test whenever the leaf at this frame is a query. -/
+theorem issued_port (sites : Frame) {k : Nat} {p : Premise} (safe : OrderedQueries.avoids k p)
+    {t : Test} (issued : Test.ofCondition? (input.scope sites) k
+      (OrderedQueries.Condition.issue k p) = some t) : port input sites p = t := by
+  rw [Test.ofCondition?, OrderedQueries.Condition.query_issue safe] at issued
+  cases p <;> cases issued <;> rfl
 
 def tests (sites : Frame) : List Premise → List Test
   | [] => []
@@ -123,7 +128,7 @@ def result (r : RewriteRule) : Result :=
 def encode (r : RewriteRule) : ToTransform.Code :=
   ⟨Correctness.ScopedPatterns.entry input r, tests input (input.start r) r.premises, result input r⟩
 
-def translate (env : Engine.RelationEnv) (lang : LanguageDef) : Image lang.rewrites.length where
+def translate (env : Engine.RelationEnv) (lang : LanguageDef.Source) : Image lang.rewrites.length where
   rules := Vector.ofFn fun i => encode input (lang.rewrites.get i)
   query := (ToTransform.translate env lang).query
 
@@ -164,7 +169,7 @@ theorem start (r : RewriteRule) (i : Nat) (bs : Bindings) :
   simp only [encode, ToTransform.Code.start, perform_ports, emit_result, enter]
   congr 1
 
-theorem rule_at (env : Engine.RelationEnv) (lang : LanguageDef) (i : Fin lang.rewrites.length) :
+theorem rule_at (env : Engine.RelationEnv) (lang : LanguageDef.Source) (i : Fin lang.rewrites.length) :
     ((translate input env lang).rules.get i) = encode input (lang.rewrites.get i) := by
   simp [translate, Vector.get]
   rfl
@@ -187,7 +192,7 @@ theorem fixed_tests (sites : Pattern) (ps : List Premise) :
 theorem fixed_rule (r : RewriteRule) : encode .literal r = ToTransform.encode r := by
   simp only [encode, Inputs.start, fixed_tests, result, ToTransform.encode, Correctness.ScopedPatterns.input]
 
-theorem fixed (env : Engine.RelationEnv) (lang : LanguageDef) :
+theorem fixed (env : Engine.RelationEnv) (lang : LanguageDef.Source) :
     translate .literal env lang = ToTransform.translate env lang := by
   simp only [translate, fixed_rule, ToTransform.translate]
 

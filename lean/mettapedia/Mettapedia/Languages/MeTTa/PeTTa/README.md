@@ -83,7 +83,7 @@ pattern family and subject. Ordered matches, duplicate occurrences, positions,
 bindings, the arbitrary unchanged store and empty I/O are exact. The reported
 counters measure instrumented structural inspections and dispatch or inventory
 tests; they exclude lowering, binding completion and evaluator overhead.
-The five-field LanguageDef adapter is a matching projection, not operational
+The five-field LanguageDef.Source adapter is a matching projection, not operational
 admission for scoped rules. The generic execution composition lives in
 `GSLT/LanguageDef/MeTTaILMatchAutomataExecution`.
 
@@ -276,7 +276,7 @@ and empty-tail premises. `cellSupportAfter` maintains support constructively at
 each actual transition; loaded paths retain exact, ground, carrier-checked
 representations. Omitting a present cell's support loses that cell and is
 explicitly rejected by the round-trip claim. Faults, empty answers, `False`,
-symbols and nullary expressions stay distinct. The full Pattern LanguageDef
+symbols and nullary expressions stay distinct. The full Pattern LanguageDef.Source
 transition simulation remains a separate obligation.
 
 The retained MM0 program connects to this same judgment in
@@ -331,7 +331,7 @@ parsed-request execution in the actual PeTTa operational GSLT. The readers
 that turn `.mm0`, `.mmu` and `.mmb` bytes into those requests are MeTTa
 programs of the same library (`textual.metta`, `mmu.metta`, `mmb.metta`).
 `MM0/MeTTa/Formats` holds what is proved about them; the rest of their
-behaviour, raw line reading and native rendering remain explicit interfaces. A whole-configuration MeTTaIL `LanguageDef`
+behaviour, raw line reading and native rendering remain explicit interfaces. A whole-configuration MeTTaIL `LanguageDef.Source`
 transition simulation is a further obligation, beyond the injective data codec.
 
 Source reading, native arithmetic and native runtime agreement are separate

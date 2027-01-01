@@ -25,16 +25,16 @@ open TypingClauses (TypedProgram typedRelation contextRow typeRow)
 open RootRewritesOnTheStep (encode)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
 
-def clauses (language : LanguageDef) : List Clause :=
+def clauses (language : LanguageDef.Source) : List Clause :=
   EquationRules.collectionClauses ++ EquationRules.lawProgramClauses language
 
-private theorem moded (language : LanguageDef) : ∀ c ∈ clauses language, Moded c := by
+private theorem moded (language : LanguageDef.Source) : ∀ c ∈ clauses language, Moded c := by
   intro c member
   rcases List.mem_append.mp member with h | h
   · exact EquationRules.collectionClauses_moded c h
   · exact EquationRules.lawProgramClauses_moded language c h
 
-private theorem typed (language : LanguageDef) :
+private theorem typed (language : LanguageDef.Source) :
     TypedProgram language (DemandRules.premiseRelations RelationEnv.empty language) (clauses language) := by
   apply CollectionLaws.LawProgram.typed
   apply EquationRules.lawProgram_of (fun _ h => List.mem_append_right _ h) _

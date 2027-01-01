@@ -60,7 +60,7 @@ def distributesShape (product sum : CollType) (equation : Equation) : Bool :=
   equation.premises.isEmpty && (oriented equation.left equation.right || oriented equation.right equation.left)
 
 /-- **The distributive declaration of a sort**, when the language makes one. -/
-def recognize (language : LanguageDef) (category : String) : Option Decl := do
+def recognize (language : LanguageDef.Source) (category : String) : Option Decl := do
   let (product, productAlgebra) ← language.terms.findSome? fun rule =>
     match collectionAlgebra? category rule with
     | some (kind, algebra) => if kind = .hashBag ∧ algebra.unit.isSome then some (kind, algebra) else none
@@ -78,7 +78,7 @@ def recognize (language : LanguageDef) (category : String) : Option Decl := do
     some ⟨product, unit, sum, absorbing⟩
   else none
 
-theorem recognize_some {language : LanguageDef} {category : String} {decl : Decl}
+theorem recognize_some {language : LanguageDef.Source} {category : String} {decl : Decl}
     (found : recognize language category = some decl) :
     decl.product = .hashBag ∧ decl.sum = .hashSet ∧ decl.unit ≠ decl.absorbing ∧
       language.equations.any (absorbsShape decl.product decl.absorbing) = true ∧
@@ -115,7 +115,7 @@ theorem recognize_some {language : LanguageDef} {category : String} {decl : Decl
   · cases rest
 
 /-- **A recognized declaration is valid.** -/
-theorem recognize_valid {language : LanguageDef} {category : String} {decl : Decl}
+theorem recognize_valid {language : LanguageDef.Source} {category : String} {decl : Decl}
     (found : recognize language category = some decl) : decl.Valid := by
   obtain ⟨product, sum, unitAbsorbing, _⟩ := recognize_some found
   exact ⟨by rw [product, sum]; decide, product, by rw [sum]; rfl, unitAbsorbing⟩

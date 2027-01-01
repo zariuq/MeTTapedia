@@ -36,7 +36,7 @@ private theorem proper_site {S : Signature} {Γ : Ctx S} {ty : S.Srt} (term : Te
         | some v => simp [PartTransfer.locate,good,child] at hit; cases hit; rfl
       · simp [PartTransfer.locate,good] at hit
 
-variable {l : LanguageDef} {O : Type} {outer sort : TypeExpr}
+variable {l : LanguageDef.Source} {O : Type} {outer sort : TypeExpr}
 
 /-- Each selected address is distinct from the take and yields the specified
 subtree on the current live root. Repeated addresses are allowed for reads. -/

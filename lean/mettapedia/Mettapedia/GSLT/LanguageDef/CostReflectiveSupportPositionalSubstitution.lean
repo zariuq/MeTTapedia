@@ -31,7 +31,7 @@ mutual
   independent caller availability.  The leaf callback receives both the exact
   source occurrence and the actual local substitution depth. -/
   theorem HasType.ReflectiveSupportSafeAt.substituteAtPreservingReflectiveSupportFromOccurrences
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)
@@ -202,7 +202,7 @@ mutual
   termination_by 3 * sizeOf pattern + 2
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substituteAtPreservingReflectiveSupportFromOccurrences
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)
@@ -269,7 +269,7 @@ mutual
   termination_by 3 * sizeOf arguments + 1
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substituteAtPreservingReflectiveSupportFromOccurrences
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)

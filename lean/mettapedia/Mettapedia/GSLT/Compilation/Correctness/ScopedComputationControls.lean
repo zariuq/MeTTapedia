@@ -139,7 +139,7 @@ theorem matched :
 
 /-- Even a child language proving every closed request cannot supply
 a different value for the binder-dependent x. -/
-theorem no_unrelated_input (e : Engine.RelationEnv) (lang : LanguageDef) (T : Setoid Pattern)
+theorem no_unrelated_input (e : Engine.RelationEnv) (lang : LanguageDef.Source) (T : Setoid Pattern)
     (t : Pattern) :
     ¬ EquationClosure.Instance .schematic e lang T gate .forward 0 (wrap "F" (.bvar 0)) t := by
   unfold EquationClosure.Instance
@@ -167,7 +167,7 @@ theorem no_unrelated_input (e : Engine.RelationEnv) (lang : LanguageDef) (T : Se
       change Inputs.schematic.request? _ _ 0 request final = _ at moved
       cases (stops final).symm.trans moved
 
-theorem no_compiled_instance (e : Engine.RelationEnv) (lang : LanguageDef) (T : Setoid Pattern)
+theorem no_compiled_instance (e : Engine.RelationEnv) (lang : LanguageDef.Source) (T : Setoid Pattern)
     (t : Pattern) :
     ¬ ConditionalExecution.fires T (ScopedContexts.compile e lang).image 0 (wrap "F" (.bvar 0)) t
       (EquationFirings.orient gate .forward .schematic) :=
@@ -186,7 +186,7 @@ def opened : Equation :=
       spec.occurrences ++ [⟨"x",.premise 0 0 0,[0],[.bvar 0]⟩]} }
 
 def child : RewriteRule := ⟨"Child",[("x",.base "Term")],[],request,yes,none⟩
-def lang := LanguageDef.ofCore "ScopedLaw" [] [] [opened] [child]
+def lang := LanguageDef.Source.ofRows "ScopedLaw" [] [] [opened] [child]
 
 /-- Both orientations exchange the same open term with the child. -/
 theorem guarded (T : Setoid Pattern) (dir : ScopedEquationExecution.Orientation) :
@@ -243,7 +243,7 @@ def values : ScopedRuleMatching.Assignment := [("F",⟨[sort],0,ident "x"⟩)]
 def opening := pair (lam "a" (ident "x")) (lam "b" (ident "y"))
 def distinct := pair (lam "a" (ident "x")) (lam "b" (lam "y" (.bvar 1)))
 def same := ScopedEquationExecution.orientedRule closed .forward
-def language := LanguageDef.ofCore "Labels" [] [] [raw,closed] []
+def language := LanguageDef.Source.ofRows "Labels" [] [] [raw,closed] []
 
 /-- A second display spelling supplies neither a new variable nor a
 reason to refuse. The structural reader really does miss both matches. -/
@@ -279,7 +279,7 @@ def child : RewriteRule :=
   ⟨"Same",[("v",sort)],[],raw.left,yes,none⟩
 def condition : Equation :=
   ⟨"Conditional",[],[.congruence input yes],.apply "Gate" [],yes,none⟩
-def tested := LanguageDef.ofCore "Tested" [] [] [condition] [child]
+def tested := LanguageDef.Source.ofRows "Tested" [] [] [condition] [child]
 
 theorem guard_fires (T : Setoid Pattern) :
     ConditionalExecution.fires T (ScopedContexts.compile env tested).image 0
@@ -330,7 +330,7 @@ theorem both_orders (flip : Bool) :
     observations flip (pair (.bvar 0) yes) = [] := by
   cases flip <;> decide +kernel
 
-def pairLanguage (flip : Bool) := LanguageDef.ofCore "Pending" [] [] [diagonalRule flip] []
+def pairLanguage (flip : Bool) := LanguageDef.Source.ofRows "Pending" [] [] [diagonalRule flip] []
 
 theorem delayed_fires (T : Setoid Pattern) (flip : Bool) :
     ConditionalExecution.fires T (ScopedContexts.compile env (pairLanguage flip)).image 0
@@ -390,7 +390,7 @@ def use : RewriteRule where
       ⟨"G",.premise 0 0 1,[0,0],flipArgs⟩, ⟨"G",.premise 0 0 2,[0,0],idArgs⟩,
       ⟨"G",.right,[0,0],idArgs⟩] }
 
-def theory := LanguageDef.ofCore "Tables" [] [] [] [use]
+def theory := LanguageDef.Source.ofRows "Tables" [] [] [] [use]
 
 /-- Only the request at the exchanged binders receives a tuple. The
 first returned field determines the value to check at the next one. -/
@@ -416,7 +416,7 @@ theorem wrong_column (select : Nat → Bool) (out : Pattern) :
   rw [show checkStep (table 0) theory (twice (.bvar 0)) evidence = none from by decide +kernel] at h
   contradiction
 
-def avoid (p : Pattern) := LanguageDef.ofCore "Names" [] [] []
+def avoid (p : Pattern) := LanguageDef.Source.ofRows "Names" [] [] []
   [⟨"Fresh",[("X",ty)],[.freshness ⟨"atom",p⟩],under (.fvar "X"),yes,none⟩]
 
 def test (p : Pattern) : Witness := .rule 0 [("X",p)] [.base [("X",p)]]

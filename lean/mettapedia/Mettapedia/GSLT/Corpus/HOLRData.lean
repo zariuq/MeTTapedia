@@ -29,7 +29,7 @@ end
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def holRData : LanguageDef := module_language_view% HOLRData.language.toOption
+def holRData : LanguageDef.Source := module_language_view% HOLRData.language.toOption
 
 theorem holRData_loaded : HOLRData.language.toOption = some holRData := by decide +kernel
 

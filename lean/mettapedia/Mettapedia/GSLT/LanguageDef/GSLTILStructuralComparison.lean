@@ -144,13 +144,13 @@ def done : Pattern := .apply "Done" []
 def advance : RewriteRule :=
   { name := "advance", typeContext := [], premises := [], left := ready, right := done }
 
-def active : LanguageDef :=
+def active : LanguageDef.Source :=
   { name := "Active", types := ["State"],
     terms := [{ label := "Ready", category := "State", params := [], syntaxPattern := [] },
       { label := "Done", category := "State", params := [], syntaxPattern := [] }],
     equations := [], rewrites := [advance] }
 
-def idle : LanguageDef := { active with name := "Idle", rewrites := [] }
+def idle : LanguageDef.Source := { active with name := "Idle", rewrites := [] }
 
 theorem active_validates : active.validate = [] := by decide +kernel
 

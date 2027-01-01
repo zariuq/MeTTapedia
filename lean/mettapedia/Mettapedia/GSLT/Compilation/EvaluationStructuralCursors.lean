@@ -17,14 +17,14 @@ open LanguageDef.WellSorted
 
 /-- Check the entry and every resume. For data the final reduction state
 returns. For a computation it runs the corresponding guest rule inventory. -/
-def entryAction (n : Layout) (l : LanguageDef) (code : EvaluationStructuralValues.Code) (g : GrammarRule)
+def entryAction (n : Layout) (l : LanguageDef.Source) (code : EvaluationStructuralValues.Code) (g : GrammarRule)
     (ps : List (Port g)) :=
   if code.fields g.label = some [] then shallow n l g
   else match ps with
     | [] => wholeMove n l g (n.eval g.category) (n.reduce g.category)
     | _ :: _ => entry n l g ps
 
-def executionRow (n : Layout) (l : LanguageDef) (p : Program) (g : GrammarRule) :=
+def executionRow (n : Layout) (l : LanguageDef.Source) (p : Program) (g : GrammarRule) :=
   ((p.code.demand.order g.label).mapM (readPort g)).any fun ps =>
     entryAction n l p.code g ps && resumes n l g 0 ps &&
       match p.code.fields g.label with
@@ -32,7 +32,7 @@ def executionRow (n : Layout) (l : LanguageDef) (p : Program) (g : GrammarRule) 
       | some [] => true
       | some (_::_) => exitRow n l g
 
-def executionCheck (p : Program) (n : Layout) (l : LanguageDef) :=
+def executionCheck (p : Program) (n : Layout) (l : LanguageDef.Source) :=
   p.language.terms.all (executionRow n l p)
 
 def portIndices {g : GrammarRule} (ps : List (Port g)) := ps.map (fun p => p.index.val)
@@ -61,7 +61,7 @@ theorem Cursor.allIndices {p : Program} (c : Cursor p) :
     c.order (fun i port ok => (port_read ok).1)
   simpa [portIndices] using xs
 
-theorem Cursor.checked {p : Program} {n : Layout} {l : LanguageDef} (c : Cursor p)
+theorem Cursor.checked {p : Program} {n : Layout} {l : LanguageDef.Source} (c : Cursor p)
     (ok : executionCheck p n l = true) :
     entryAction n l p.code c.g (c.before ++ c.pending) = true ∧
     resumes n l c.g 0 (c.before ++ c.pending) = true ∧
@@ -71,7 +71,7 @@ theorem Cursor.checked {p : Program} {n : Layout} {l : LanguageDef} (c : Cursor 
   have got := List.all_eq_true.mp ok c.g c.declared
   simpa [executionRow,c.order,Bool.and_eq_true,and_assoc] using got
 
-private theorem resumes_drop {n : Layout} {l : LanguageDef} {g : GrammarRule} (prefix_ rest : List (Port g))
+private theorem resumes_drop {n : Layout} {l : LanguageDef.Source} {g : GrammarRule} (prefix_ rest : List (Port g))
     (j : Nat) (all : resumes n l g j (prefix_ ++ rest) = true) : resumes n l g (j+prefix_.length) rest = true := by
   induction prefix_ generalizing j with
   | nil => simpa using all
@@ -80,7 +80,7 @@ private theorem resumes_drop {n : Layout} {l : LanguageDef} {g : GrammarRule} (p
     rw [show j + (a :: xs).length = (j+1) + xs.length by simp only [List.length_cons]; omega]
     exact ih (j+1) later
 
-theorem Cursor.resumeChecked {p : Program} {n : Layout} {l : LanguageDef} (c : Cursor p)
+theorem Cursor.resumeChecked {p : Program} {n : Layout} {l : LanguageDef.Source} (c : Cursor p)
     (ok : executionCheck p n l = true) : resumes n l c.g c.before.length c.pending = true := by
   simpa using resumes_drop c.before c.pending 0 (c.checked ok).2.1
 

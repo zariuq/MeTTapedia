@@ -30,10 +30,10 @@ inductive Slot (δ : FreeTypeContext) :
   | tail {x t k xs s} (lookup : δ x = some (.collection k t)) :
       Slot δ (.collection k xs (some x)) s x [xs.length] (.collection k t) (some k)
 
-variable {l : LanguageDef} {δ : FreeTypeContext} {need : Test}
+variable {l : LanguageDef.Source} {δ : FreeTypeContext} {need : Test}
   {path : List ℕ} {Γ Δ : List TypeExpr} {s t : TypeExpr} {p q : Pattern}
 
-def Covers (l : LanguageDef) (δ : FreeTypeContext) (need : Test)
+def Covers (l : LanguageDef.Source) (δ : FreeTypeContext) (need : Test)
     (path : List ℕ) (Γ : List TypeExpr) (p : Pattern) (s : TypeExpr) : Prop :=
   ∀ {q} (c : OneHoleContext) {Δ u x offset t k}, p = c.fill q →
     TypedAt l δ q c Γ s Δ u → Slot δ q u x offset t k →
@@ -95,14 +95,14 @@ end Covers
 
 /-- A position in a list of constructor fields and the corresponding
 position in the signature must advance together. -/
-def Fields (l : LanguageDef) (δ : FreeTypeContext) (need : Test) (path : List ℕ)
+def Fields (l : LanguageDef.Source) (δ : FreeTypeContext) (need : Test) (path : List ℕ)
     (Γ : List TypeExpr) (i : ℕ) (xs : List Pattern) (ps : List TermParam) : Prop :=
   ∀ (before : List Pattern) {x after} (left : List TermParam) {a right s},
     xs = before ++ x :: after → ps = left ++ a :: right →
     left.length = before.length → parameterType? a = some s →
     Covers l δ need (path ++ [i + before.length]) Γ x s
 
-def Members (l : LanguageDef) (δ : FreeTypeContext) (need : Test) (path : List ℕ)
+def Members (l : LanguageDef.Source) (δ : FreeTypeContext) (need : Test) (path : List ℕ)
     (Γ : List TypeExpr) (i : ℕ) (xs : List Pattern) (s : TypeExpr) : Prop :=
   ∀ (before : List Pattern) {x after}, xs = before ++ x :: after →
     Covers l δ need (path ++ [i + before.length]) Γ x s

@@ -136,7 +136,7 @@ theorem compiled_binding_none (pools : Join.Pools) (ordinal : Nat) (clause : Cla
     cases Option.some.inj same
     rfl
 
-theorem compile_binding (language : LanguageDef) (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
+theorem compile_binding (language : LanguageDef.Source) (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? pools ordinal clause = some rule) :
     compile? language rule = some ⟨inferredSpec rule,.inferredRootInputs⟩ := by
   have left := (FiringReading.compiled_fields pools ordinal clause rule compiled).1

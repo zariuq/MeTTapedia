@@ -22,7 +22,7 @@ open Syntax Match RuleBinding ReferenceStep OccurrenceDependencies
 open OccurrenceDependencies.Controls
 open WellSorted
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "Panel"
   types := [.plain "Person"]
   terms := []

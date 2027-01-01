@@ -50,13 +50,13 @@ inductive Hop (m : Machine) (env : RelationEnv) : Phase → Pattern → Phase �
   | halt {t} : Hop m env .returning t .done t
 
 private theorem input_iff (n : Layout) (sort head next name : String) (xs : List Pattern) (k out : Pattern)
-    {target : LanguageDef} (h : selectsLayout target name (.whole (n.eval sort) head : OperandView xs.length n.forbidden)
+    {target : LanguageDef.Source} (h : selectsLayout target name (.whole (n.eval sort) head : OperandView xs.length n.forbidden)
       (.whole next head) = true) (env : RelationEnv) :
     Fixed.Step env target (.apply (n.eval sort) [.apply head xs,k]) out ↔ out = .apply next [.apply head xs,k] := by
   have firing := step_layout_iff h env (fun i : Fin xs.length => xs[i.val]) k out
   simpa only [OperandView.render,List.ofFn_getElem] using firing
 
-theorem halt_iff {n : Layout} {sort : String} {target : LanguageDef} (h : haltChecked n target sort = true)
+theorem halt_iff {n : Layout} {sort : String} {target : LanguageDef.Source} (h : haltChecked n target sort = true)
     (env : RelationEnv) (t out : Pattern) :
     Fixed.Step env target (wire n sort .returning t) out ↔ out = wire n sort .done t := by
   cases sel : (ControlShape.second (n.ret sort) (n.halt sort)).select? target with
@@ -82,7 +82,7 @@ private theorem possibleHead_of_reading {i : Inputs} {r : RewriteRule} {head : S
     rw [h] at matched
     simp [Mettapedia.OSLF.MeTTaIL.Match.matchPatternReading] at matched
 
-theorem no_done_reading {i : Inputs} {n : Layout} {sort : String} {target : LanguageDef}
+theorem no_done_reading {i : Inputs} {n : Layout} {sort : String} {target : LanguageDef.Source}
     (h : finishedChecked n target sort = true) (env : RelationEnv) (t out : Pattern) :
     ¬ ∃ w, Inputs.StepValid i env target (wire n sort .done t) w out := by
   rintro ⟨_, valid⟩
@@ -92,11 +92,11 @@ theorem no_done_reading {i : Inputs} {n : Layout} {sort : String} {target : Lang
     have possible := possibleHead_of_reading (head := n.done_ sort) (xs := [t]) matched
     simp [possible] at absent
 
-theorem no_done {n : Layout} {sort : String} {target : LanguageDef} (h : finishedChecked n target sort = true)
+theorem no_done {n : Layout} {sort : String} {target : LanguageDef.Source} (h : finishedChecked n target sort = true)
     (env : RelationEnv) (t out : Pattern) : ¬ Step env target (wire n sort .done t) out :=
   no_done_reading (i := .schematic) h env t out
 
-theorem step_iff {m : Machine} {n : Layout} {target : LanguageDef} {sort : String}
+theorem step_iff {m : Machine} {n : Layout} {target : LanguageDef.Source} {sort : String}
     (checked : check m n target sort = true) (guestEnv targetEnv : RelationEnv)
     {p : Phase} {t : Pattern} (ground : Ground (alphabet m.language sort) t) (licensed : Licensed m p t)
     (out : Pattern) :

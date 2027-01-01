@@ -37,7 +37,7 @@ def swapped : Shape := ⟨"p",.base "Proc",[.base "Name",.base "Name"],exchangeS
 private def observed (m : Module) (i := 0) : Option Shape :=
   ((read? [] m i).toOption.join).map Prod.snd
 
-protected def program (l : LanguageDef) (f : RewriteRule → RewriteRule) : Module :=
+protected def program (l : LanguageDef.Source) (f : RewriteRule → RewriteRule) : Module :=
   EvaluationMachineLowering.BlockProvenance.program "ScopedSource" "Guest" l.types l.terms (l.rewrites.map f)
 
 open Controls (program)
@@ -50,13 +50,13 @@ open EvaluationMachineLowering.BindingSource.MixedForwardControls (guest guest_r
 
 private theorem projected (m : Module) :
     (ModuleProgram.read [] m).toOption.map (fun e => e.language.eraseBinderMetadata) =
-    (elaborate [] m).toOption.map LanguageDef.eraseBinderMetadata := by
+    (elaborate [] m).toOption.map LanguageDef.Source.eraseBinderMetadata := by
   unfold elaborate
   rw [←ModuleProgram.read_total]
   cases ModuleProgram.read [] m <;> rfl
 
-private theorem observed_at {m : Module} {l : LanguageDef} (i : Nat)
-    (source : (elaborate [] m).toOption.map LanguageDef.eraseBinderMetadata = some l) :
+private theorem observed_at {m : Module} {l : LanguageDef.Source} (i : Nat)
+    (source : (elaborate [] m).toOption.map LanguageDef.Source.eraseBinderMetadata = some l) :
     observed m i = l.rewrites[i]?.bind (extract? l) := by
   have actual := (projected m).trans source
   cases h : ModuleProgram.read [] m with
@@ -65,8 +65,8 @@ private theorem observed_at {m : Module} {l : LanguageDef} (i : Nat)
     obtain rfl : e.language.eraseBinderMetadata = l := by simpa [h,Except.toOption] using actual
     simp [observed,read?,h,bind,Except.bind,pure,Except.pure,Except.toOption]
 
-private def compoundRows : LanguageDef := module_language_view% ((withEntry [] compound CheckedViews.rows).toOption)
-private def compoundLanguage : LanguageDef := module_language_view% ((CheckedViews.readOutput compoundRows).map Prod.fst)
+private def compoundRows : LanguageDef.Source := module_language_view% ((withEntry [] compound CheckedViews.rows).toOption)
+private def compoundLanguage : LanguageDef.Source := module_language_view% ((CheckedViews.readOutput compoundRows).map Prod.fst)
 
 set_option maxHeartbeats 1600000 in
 private theorem compound_rows : (withEntry [] compound CheckedViews.rows).toOption = some compoundRows := by decide_cbv
@@ -99,7 +99,7 @@ theorem authored_witnesses :
     (∃ r, read? [] compound 0 = .ok (some (r,constructed))) := by
   refine ⟨selected ((observed_at 0 guest_read).trans exchange_fields),?_⟩
   have cmp := (CheckedViews.of_rows compound_rows compound_infers).1
-  have projected := congrArg (Option.map LanguageDef.eraseBinderMetadata) cmp
+  have projected := congrArg (Option.map LanguageDef.Source.eraseBinderMetadata) cmp
   exact selected ((observed_at 0 projected).trans compound_fields)
 
 #print axioms authored_witnesses

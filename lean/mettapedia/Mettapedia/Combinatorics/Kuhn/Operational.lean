@@ -200,8 +200,8 @@ def finishRule : RewriteRule :=
     (.apply "Active" [.apply "Nil" [], .fvar "history"])
     (.apply "Done" [.fvar "history"])
 
-def language : LanguageDef :=
-  { signature.toLanguageDef with «rewrites» := [consumeRule, finishRule] }
+def language : LanguageDef.Source :=
+  { signature.base with «rewrites» := [consumeRule, finishRule] }
 
 def quoted : QuotedTheory :=
   ofCore language ["Coordinate", "Coordinates", "State"]
@@ -243,7 +243,7 @@ theorem quoted_admitted : (admit? quoted).isSome = true := by
   · change language.validate.isEmpty = true
     rw [language_validates]
     rfl
-  · simp only [exportsValid, quoted, ofCore, language, LanguageDef.typeNames]
+  · simp only [exportsValid, quoted, ofCore, language, LanguageDef.Source.typeNames]
     decide +kernel
 
 /-! ## Decoding and the typed-state correspondence -/
@@ -532,7 +532,7 @@ theorem moduleText_ne_of_dimension_ne {first second : ℕ}
 /-- Execute the theory obtained from actual serialized text. -/
 theorem read_consume (coordinate : Fin n) (rest history : List (Fin n)) :
     (readScheduleTheory? n (moduleText n)).map (fun parsed =>
-      rewriteAt (engineBasePremises .empty) parsed.toLanguageDef 1
+      rewriteAt (engineBasePremises .empty) parsed.base 1
         (activePattern (coordinate :: rest) history)) =
       some [activePattern rest (coordinate :: history)] := by
   rw [read_scheduleTheory]
@@ -540,7 +540,7 @@ theorem read_consume (coordinate : Fin n) (rest history : List (Fin n)) :
 
 theorem read_finish (history : List (Fin n)) :
     (readScheduleTheory? n (moduleText n)).map (fun parsed =>
-      rewriteAt (engineBasePremises .empty) parsed.toLanguageDef 1
+      rewriteAt (engineBasePremises .empty) parsed.base 1
         (activePattern [] history)) = some [donePattern history] := by
   rw [read_scheduleTheory]
   exact congrArg some (finish_exact history)

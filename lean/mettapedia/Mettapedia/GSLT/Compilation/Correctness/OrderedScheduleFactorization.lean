@@ -59,7 +59,7 @@ end Layout
 
 namespace Schedule
 
-inductive Aligned (v : View) (E : RelationEnv) (L : LanguageDef) : Schedule → Call → Prop
+inductive Aligned (v : View) (E : RelationEnv) (L : LanguageDef.Source) : Schedule → Call → Prop
   | node {r : Schedule} {c : Call} {i : Nat} {xs : List (List Mark)} :
       panels v E L c = some (i,xs) → r.Fits c →
       (∀ (n : Nat) ms, xs[n]? = some ms → ∃ d ∈ r.phases, d.keep i n) →
@@ -67,7 +67,7 @@ inductive Aligned (v : View) (E : RelationEnv) (L : LanguageDef) : Schedule → 
         Aligned v E L (r.slot i n) a) →
       Aligned v E L r c
 
-variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef} {r s : Schedule}
+variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef.Source} {r s : Schedule}
     {a c : Call} {i n : Nat} {xs : List (List Mark)} {ms : List Mark}
     {k : Layout → List Layout}
 

@@ -11,7 +11,7 @@ rule-presentation functor attaches COMM, Drop, and recursive ParCong to each
 such model, and the indexed free-algebra construction adjoins proof-relevant
 firing trees. The relative adjunction and initiality therefore apply to the
 combined intrinsic source-equation and rule scheme. A separate comparison is
-still required for the canonical LanguageDef hash-bag/collection-rest syntax
+still required for the canonical LanguageDef.Source hash-bag/collection-rest syntax
 and for the additional chosen function structure of the full classifier.
 -/
 

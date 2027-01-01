@@ -26,7 +26,7 @@ open Administration
 
 /-- The observations needed while inspecting and resuming. Matching a
 guest contraction is checked at the subsequent reduction state. -/
-structure TraversalLaws (m : Machine) (n : Layout) (target : LanguageDef) (root : String) : Prop where
+structure TraversalLaws (m : Machine) (n : Layout) (target : LanguageDef.Source) (root : String) : Prop where
   head : ∀ g ∈ m.language.terms, ¬UsesBareCollection g
   operands : ∀ g ∈ m.language.terms, ordinaryParams g = true → traversalChecks m n target g g.category = true
   abstraction : ∀ g ∈ m.language.terms, ordinaryParams g = false →
@@ -193,7 +193,7 @@ theorem search_of_traversal {m : Machine} {n target root} (checked : TraversalLa
       obtain ⟨other,declaration,_,xs,same,len⟩ := shape
       change Pattern.apply f.1.con (f.1.before ++ v.1 :: f.1.after) = .apply other.label xs at same
       obtain ⟨label,rfl⟩ := Pattern.apply.inj same
-      have equal := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid)
+      have equal := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid)
         mem declaration (head.symm.trans label)
       subst other
       obtain ⟨w,read,fire⟩ := StrictExecution.resumingFor (argumentSort g) (checked.operands g mem plain) targetEnv

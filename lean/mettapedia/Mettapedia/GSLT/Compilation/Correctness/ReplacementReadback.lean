@@ -23,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Match
 open MatchOrder (Names keys pattern localNames returning)
 open Control.OperatorTemplates (Action term)
 
-variable (f : Action) (index : Nat → Nat) (k : Syntax.LanguageDef)
+variable (f : Action) (index : Nat → Nat) (k : Syntax.LanguageDef.Source)
 
 def arrange (order : Names) (bs : Bindings) : Option Bindings :=
   order.mapM fun name => (bs.lookup name).map (fun p => (name,term f p))

@@ -40,7 +40,7 @@ def Witness.depthList : List Witness → ℕ
   | witness :: witnesses => max witness.depth (Witness.depthList witnesses)
 end
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-! ## The executor -/
 

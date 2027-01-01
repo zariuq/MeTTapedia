@@ -390,12 +390,12 @@ that answers by stored rules; the steps of a run are the runs of the steps of
 its subject in the member at its space, at every ambient space; and no space
 and no name has a transition, at every stage and under every evaluator. -/
 theorem allHeaded_weak_contained_static :
-    (∀ (ambientSpace : Pattern) (lang : LanguageDef) (bindings : Bindings) (subject : Pattern),
+    (∀ (ambientSpace : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern),
         regionEvaluator anySubject ambientSpace lang bindings
             (.relationQuery "AmbientStep" [subject, .fvar "answer"]) =
           (admittedAnswers anySubject ambientSpace (applyBindings bindings subject)).map
             fun result => ("answer", result) :: bindings) ∧
-      (∀ (ambientSpace : Pattern) (lang : LanguageDef) (bindings : Bindings) (subject : Pattern),
+      (∀ (ambientSpace : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern),
         regionEvaluator anySubject ambientSpace lang bindings
             (.relationQuery "PrimeStep" [.fvar "space", subject, .fvar "answer"]) =
           (admittedAnswers anySubject (applyBindings bindings (.fvar "space"))

@@ -98,10 +98,10 @@ theorem reader_complete (P : Pattern) (s : String) (toks : List String)
 
 /-! ## The authored Lean root -/
 
-protected def source : LanguageDef := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
+protected def source : LanguageDef.Source := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
 
 /-- The root with the same leaf rows. -/
-def sourceLeaves (toks : List String) : LanguageDef :=
+def sourceLeaves (toks : List String) : LanguageDef.Source :=
   withLeaves Correspondence.source tokenSorts inSort toks
 
 theorem leaves_shapes (toks : List String) :

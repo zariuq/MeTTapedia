@@ -217,8 +217,8 @@ theorem formedTypingTarget_valid :
     (formedTypingDelta.apply contextFormationExtension.target.1).isValid = true := by
   have validatedLanguage :
       (formedTypingDelta.apply
-        contextFormationExtension.target.1).toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+        contextFormationExtension.target.1).toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [formedTypingDelta, contextFormationExtension,
         ValidatedCalculusLanguageExtension.target, contextFormationDelta,
         CalculusLanguageExtension.apply,
@@ -230,7 +230,7 @@ theorem formedTypingTarget_valid :
         levelSpineNilConstructor, levelSpineSnocConstructor,
         DeclarationAwareDataLanguage.dataConstructor,
         DeclarationAwareDataLanguage.kernelDataType,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validatedLanguage]

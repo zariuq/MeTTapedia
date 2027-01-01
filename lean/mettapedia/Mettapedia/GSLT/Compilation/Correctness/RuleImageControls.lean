@@ -59,7 +59,7 @@ theorem spines_iff (lx : xs.length = deps.length) (ly : ys.length = deps.length)
 
 /-- A singleton table with a unique match and only freshness or
 quantified freshness guards has no other witness choices. -/
-theorem isolated {env : Engine.RelationEnv} {l : LanguageDef} {r : RewriteRule}
+theorem isolated {env : Engine.RelationEnv} {l : LanguageDef.Source} {r : RewriteRule}
     {x y : Pattern} {bs : Bindings}
     (only : l.rewrites = [r]) (eligible : r.premises.all condition)
     (one : Inputs.schematic.matchLeft r x = [bs]) :
@@ -97,8 +97,8 @@ def terms : List GrammarRule :=
 def row (exchange : Bool) : RewriteRule :=
   ⟨if exchange then "Swap" else "NoSwap",[("p",expr)],[],many (.fvar "p"),
     block (if exchange then ["v","u"] else ["u","v"]) (.fvar "p"),none⟩
-def language (r : RewriteRule) : LanguageDef :=
-  LanguageDef.ofCore "Exchange" [.plain "Key",.plain "Expr"] terms [] [r]
+def language (r : RewriteRule) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Exchange" [.plain "Key",.plain "Expr"] terms [] [r]
 
 def body := pair (.bvar 1) (.bvar 0)
 def input := many body
@@ -270,8 +270,8 @@ def row (test : Bool) : RewriteRule where
   left := pair (.fvar "a") (.fvar "p")
   right := ok
 
-def language (test : Bool) : LanguageDef :=
-  LanguageDef.ofCore "Freshness" [.plain "Name",.plain "Term"]
+def language (test : Bool) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Freshness" [.plain "Name",.plain "Term"]
     [{label := "Pair",category := "Term",params := [.simple "x" name,.simple "t" term],
       syntaxPattern := [.terminal "pair",.nonTerminal "x",.nonTerminal "t"]},
      {label := "Var",category := "Term",params := [.simple "x" name],

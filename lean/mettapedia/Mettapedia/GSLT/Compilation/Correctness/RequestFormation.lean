@@ -87,7 +87,7 @@ theorem refutes {p} (bad : Incompatible e Γ p) (a : Term n) :
 def Required (f : Frame) (ps : List Premise) : Prop :=
   ∀ x, some x ∈ requests f ps → ∃ a : Term n, Objects.Admissible e Γ x a
 
-variable {l : LanguageDef} {S : TypedOccurrences.Sites l} {env : RelationEnv}
+variable {l : LanguageDef.Source} {S : TypedOccurrences.Sites l} {env : RelationEnv}
   (domain : Objects.Domain) {ts : List TypeExpr} (caller : Objects.parameters e Γ = some ts)
 
 private theorem input {judge : TypedOccurrences.Typing} {ds a b s t w}

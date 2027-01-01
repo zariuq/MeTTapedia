@@ -45,7 +45,7 @@ def certificate : (m : Mode) → Decoder m.Proof
 /-- All primitive certificates, retaining equal alternatives. -/
 abbrev Offers (m : Mode) := List m.Proof × List Lines × List (Chain m.Proof)
 
-variable (m : Mode) (env : RelationEnv) (l : LanguageDef)
+variable (m : Mode) (env : RelationEnv) (l : LanguageDef.Source)
 
 def generate (n : Nat) : m.Offers :=
   (m.certificate.upTo n,Conversion.Decode.lines.upTo n,(chain m.certificate).upTo n)

@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 Binder display names are metadata of a presentation: binding is carried by indices, and the semantic carrier is the
 canonical section of the quotient by display names (`Pattern.eraseBinderMetadata`, `BinderAlphaSemantics`). The
 canonical presentation of a language erases the display names of every pattern of its rules and equations
-(`LanguageDef.eraseBinderMetadata`). Its patterns carry no display names (`rule_canonical`), and a pattern without
+(`LanguageDef.Source.eraseBinderMetadata`). Its patterns carry no display names (`rule_canonical`), and a pattern without
 binders is its own erasure (`eraseBinderMetadata_of_binderFree`).
 
 An equation's condition that a metavariable does not use one of its own binders names that binder by its display name,
@@ -44,7 +44,7 @@ def Equation.eraseBinderMetadata (equation : Equation) : Equation :=
     right := equation.right.eraseBinderMetadata }
 
 /-- **The canonical presentation of a language**: every rule and equation with its binder display names erased. -/
-def LanguageDef.eraseBinderMetadata (language : LanguageDef) : LanguageDef :=
+def LanguageDef.Source.eraseBinderMetadata (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     rewrites := language.rewrites.map RewriteRule.eraseBinderMetadata
     equations := language.equations.map Equation.eraseBinderMetadata }
@@ -62,13 +62,13 @@ theorem Premise.eraseBinderMetadata_endpoints {premise : Premise} {source target
 
 /-- **The rules of the canonical presentation carry no binder display names**: neither on their sides nor on their
 step premises. -/
-theorem LanguageDef.rule_canonical {language : LanguageDef} {rule : RewriteRule}
+theorem LanguageDef.Source.rule_canonical {language : LanguageDef.Source} {rule : RewriteRule}
     (member : rule ∈ language.eraseBinderMetadata.rewrites) :
     rule.left.hasCanonicalBinderMetadata = true ∧ rule.right.hasCanonicalBinderMetadata = true ∧
       ∀ premise ∈ rule.premises, ∀ source target,
         Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepEndpoints premise = some (source, target) →
           source.hasCanonicalBinderMetadata = true ∧ target.hasCanonicalBinderMetadata = true := by
-  simp only [LanguageDef.eraseBinderMetadata, List.mem_map] at member
+  simp only [LanguageDef.Source.eraseBinderMetadata, List.mem_map] at member
   obtain ⟨original, -, rfl⟩ := member
   simp only [RewriteRule.eraseBinderMetadata]
   refine ⟨Pattern.eraseBinderMetadata_hasCanonicalBinderMetadata _,
@@ -78,10 +78,10 @@ theorem LanguageDef.rule_canonical {language : LanguageDef} {rule : RewriteRule}
   exact Premise.eraseBinderMetadata_endpoints endpoints
 
 /-- **The equations of the canonical presentation carry no binder display names** on either side. -/
-theorem LanguageDef.equation_canonical {language : LanguageDef} {equation : Equation}
+theorem LanguageDef.Source.equation_canonical {language : LanguageDef.Source} {equation : Equation}
     (member : equation ∈ language.eraseBinderMetadata.equations) :
     equation.left.hasCanonicalBinderMetadata = true ∧ equation.right.hasCanonicalBinderMetadata = true := by
-  simp only [LanguageDef.eraseBinderMetadata, List.mem_map] at member
+  simp only [LanguageDef.Source.eraseBinderMetadata, List.mem_map] at member
   obtain ⟨original, -, rfl⟩ := member
   exact ⟨Pattern.eraseBinderMetadata_hasCanonicalBinderMetadata _,
     Pattern.eraseBinderMetadata_hasCanonicalBinderMetadata _⟩

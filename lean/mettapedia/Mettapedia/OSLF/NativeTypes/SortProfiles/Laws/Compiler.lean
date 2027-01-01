@@ -65,31 +65,31 @@ def patternKeysList : List Pattern → List Key
 
 end
 
-def operationKeys (language : LanguageDef) : Finset Key :=
+def operationKeys (language : LanguageDef.Source) : Finset Key :=
   (language.terms.map (fun declaration =>
     Key.constructor declaration.label declaration.params.length) ++
     language.equations.flatMap (fun equation => patternKeys equation.left ++ patternKeys equation.right) ++
     language.rewrites.flatMap (fun rule => patternKeys rule.left ++ patternKeys rule.right)).toFinset
 
-def signature (language : LanguageDef) : Signature where
+def signature (language : LanguageDef.Source) : Signature where
   Operation := {key : Key // key ∈ operationKeys language}
   arity key := key.val.arity
 
-instance (language : LanguageDef) : Fintype (signature language).Operation :=
+instance (language : LanguageDef.Source) : Fintype (signature language).Operation :=
   inferInstanceAs (Fintype {key : Key // key ∈ operationKeys language})
 
-instance (language : LanguageDef) : DecidableEq (signature language).Operation :=
+instance (language : LanguageDef.Source) : DecidableEq (signature language).Operation :=
   inferInstanceAs (DecidableEq {key : Key // key ∈ operationKeys language})
 
-def constructorDeclared (language : LanguageDef) (name : String) (arity : Nat) : Bool :=
+def constructorDeclared (language : LanguageDef.Source) (name : String) (arity : Nat) : Bool :=
   language.terms.any fun declaration =>
     declaration.label == name && declaration.params.length == arity
 
-def keyAdmitted (language : LanguageDef) : Key → Bool
+def keyAdmitted (language : LanguageDef.Source) : Key → Bool
   | .constructor name arity => constructorDeclared language name arity
   | _ => true
 
-def operation? (language : LanguageDef) (key : Key) : Option (signature language).Operation :=
+def operation? (language : LanguageDef.Source) (key : Key) : Option (signature language).Operation :=
   if occurs : key ∈ operationKeys language then
     if keyAdmitted language key then some ⟨key, occurs⟩ else none
   else none
@@ -97,7 +97,7 @@ def operation? (language : LanguageDef) (key : Key) : Option (signature language
 def variableIndex? (names : List String) (name : String) : Option Nat :=
   if name ∈ names then some (names.idxOf name) else none
 
-def assemble? (language : LanguageDef) (key : Key)
+def assemble? (language : LanguageDef.Source) (key : Key)
     (arguments : List (Term (signature language))) : Option (Term (signature language)) := do
   let operation ← operation? language key
   if length : arguments.length = (signature language).arity operation then
@@ -106,7 +106,7 @@ def assemble? (language : LanguageDef) (key : Key)
 
 mutual
 
-def encode (language : LanguageDef) (names : List String) :
+def encode (language : LanguageDef.Source) (names : List String) :
     Pattern → Option (Term (signature language))
   | .bvar index => assemble? language (.bound index) []
   | .fvar name => (variableIndex? names name).map Term.var
@@ -130,7 +130,7 @@ def encode (language : LanguageDef) (names : List String) :
         | some name => (variableIndex? names name).bind fun index =>
             assemble? language (.collection kind elements.length true) (encoded ++ [.var index])
 
-def encodeList (language : LanguageDef) (names : List String) :
+def encodeList (language : LanguageDef.Source) (names : List String) :
     List Pattern → Option (List (Term (signature language)))
   | [] => some []
   | pattern :: patterns => (encode language names pattern).bind fun first =>
@@ -154,12 +154,12 @@ structure Law where
   right : Pattern
   deriving Repr
 
-def equationLaws (language : LanguageDef) : List Law :=
+def equationLaws (language : LanguageDef.Source) : List Law :=
   language.equations.zipIdx.map fun (equation, index) =>
     ⟨.equation, index, equation.name, equation.typeContext, equation.premises,
       equation.bindings, equation.left, equation.right⟩
 
-def rewriteLaws (language : LanguageDef) : List Law :=
+def rewriteLaws (language : LanguageDef.Source) : List Law :=
   language.rewrites.zipIdx.map fun (rule, index) =>
     ⟨.rewrite, index, rule.name, rule.typeContext, rule.premises,
       rule.bindings, rule.left, rule.right⟩
@@ -172,7 +172,7 @@ inductive Diagnostic where
   | unencodedRight (kind : Kind) (declaration : Nat)
   deriving DecidableEq, Repr
 
-def unresolved (language : LanguageDef) (law : Law) : List Diagnostic :=
+def unresolved (language : LanguageDef.Source) (law : Law) : List Diagnostic :=
   (if law.premises = [] then []
     else [.conditionalPremises law.kind law.declaration law.premises]) ++
   (if (law.context.map Prod.fst).Nodup then []
@@ -188,7 +188,7 @@ def unresolved (language : LanguageDef) (law : Law) : List Diagnostic :=
   (if (encode language (law.context.map Prod.fst) law.right).isSome then []
     else [.unencodedRight law.kind law.declaration])
 
-def encodeLaw (language : LanguageDef) (law : Law) :
+def encodeLaw (language : LanguageDef.Source) (law : Law) :
     Option (Mettapedia.UniversalAlgebra.Equation (signature language)) :=
   if unresolved language law = [] then do
     let left ← encode language (law.context.map Prod.fst) law.left
@@ -196,27 +196,27 @@ def encodeLaw (language : LanguageDef) (law : Law) :
     some (left, right)
   else none
 
-structure Compilation (language : LanguageDef) where
+structure Compilation (language : LanguageDef.Source) where
   laws : List Law
   system : EquationSystem (signature language)
   diagnostics : List Diagnostic
 
-def compileLaws (language : LanguageDef) (laws : List Law) : Compilation language where
+def compileLaws (language : LanguageDef.Source) (laws : List Law) : Compilation language where
   laws := laws
   system := ⟨laws.filterMap (encodeLaw language)⟩
   diagnostics := laws.flatMap (unresolved language)
 
-def equations (language : LanguageDef) : Compilation language := compileLaws language (equationLaws language)
+def equations (language : LanguageDef.Source) : Compilation language := compileLaws language (equationLaws language)
 
-def rewrites (language : LanguageDef) : Compilation language := compileLaws language (rewriteLaws language)
+def rewrites (language : LanguageDef.Source) : Compilation language := compileLaws language (rewriteLaws language)
 
 /-- The three-valued result preserves unresolved source laws. -/
-def Compilation.check? {language : LanguageDef} (compiled : Compilation language)
+def Compilation.check? {language : LanguageDef.Source} (compiled : Compilation language)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) : Option Bool :=
   if compiled.diagnostics = [] then some (Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.check compiled.system vertex)
   else none
 
-theorem Compilation.check?_some_iff {language : LanguageDef} (compiled : Compilation language)
+theorem Compilation.check?_some_iff {language : LanguageDef.Source} (compiled : Compilation language)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) (answer : Bool) :
     compiled.check? vertex = some answer ↔
       compiled.diagnostics = [] ∧ Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.check compiled.system vertex = answer := by
@@ -224,24 +224,24 @@ theorem Compilation.check?_some_iff {language : LanguageDef} (compiled : Compila
   · simp [Compilation.check?, complete]
   · simp [Compilation.check?, complete]
 
-theorem Compilation.check?_true_iff {language : LanguageDef} (compiled : Compilation language)
+theorem Compilation.check?_true_iff {language : LanguageDef.Source} (compiled : Compilation language)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) :
     compiled.check? vertex = some true ↔
       compiled.diagnostics = [] ∧ Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Stable compiled.system vertex := by
   rw [Compilation.check?_some_iff, Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.check_iff_stable]
 
-theorem compiled_equation_member (language : LanguageDef) (laws : List Law)
+theorem compiled_equation_member (language : LanguageDef.Source) (laws : List Law)
     (equation : Mettapedia.UniversalAlgebra.Equation (signature language)) :
     equation ∈ (compileLaws language laws).system.equations ↔
       ∃ law ∈ laws, encodeLaw language law = some equation := by
   exact List.mem_filterMap
 
-theorem conditional_is_unresolved (language : LanguageDef) (law : Law)
+theorem conditional_is_unresolved (language : LanguageDef.Source) (law : Law)
     (conditional : law.premises ≠ []) :
     Diagnostic.conditionalPremises law.kind law.declaration law.premises ∈ unresolved language law := by
   simp [unresolved, conditional]
 
-theorem conditional_cannot_encode (language : LanguageDef) (law : Law)
+theorem conditional_cannot_encode (language : LanguageDef.Source) (law : Law)
     (conditional : law.premises ≠ []) : encodeLaw language law = none := by
   have member := conditional_is_unresolved language law conditional
   have notEmpty : unresolved language law ≠ [] := by

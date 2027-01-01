@@ -33,7 +33,7 @@ def inspectEquality {T : Theory} (give : ScopedSearch.Supply)
       obtain ⟨k,seen⟩ := (covers x).complete y ok
       exact ⟨k,fun n le => decide_eq_true (seen n le)⟩⟩
 
-def conditional (env : RelationEnv) (lang : LanguageDef) (hints : List Pattern) :
+def conditional (env : RelationEnv) (lang : LanguageDef.Source) (hints : List Pattern) :
     Conversion (equivalentSetoid env lang) :=
   inspectEquality (ConditionalSearch.representatives hints env lang)
     (ConditionalSearch.representatives_exact hints env lang)
@@ -151,7 +151,7 @@ end
 
 end Replay
 
-variable {l : LanguageDef} (env : RelationEnv) (S : Sites l)
+variable {l : LanguageDef.Source} (env : RelationEnv) (S : Sites l)
 
 theorem replay_iff (Γ a b s t w) :
     (∃ n, (Replay.step (machine (compile env S)) policy inspect convert Γ a b s t w).run n = true) ↔

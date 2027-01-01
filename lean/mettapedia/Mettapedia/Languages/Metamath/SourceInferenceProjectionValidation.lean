@@ -219,12 +219,12 @@ private theorem sourceJudgmentHeadString_mem_reserved
 private theorem languageWithSourceVocabulary_validate
     (heads : List String) (valid : sourceVocabularyValid heads = true) :
     (languageWithSourceVocabulary heads).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   all_goals
     simp [languageWithSourceVocabulary, dataConstructor,
       nullaryDataConstructor, dataTypeName, stringHead, nilHead, consHead,
       constSymHead, varSymHead, formulaHead, dvPairHead, frameHead,
-      bindingHead, substitutionHead, LanguageDef.typeNames,
+      bindingHead, substitutionHead, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
   exact
     ⟨ sourceVocabularyValid_not_mem_reserved valid (by
@@ -508,7 +508,7 @@ private theorem languageWithSourceVocabulary_preserves_accepted_constructor
 
 mutual
 private theorem fixedConstructorsValid_mono
-    (base target : LanguageDef)
+    (base target : LanguageDef.Source)
     (preserve : ∀ head arity,
       languageHasConstructorArity base head arity = true →
         languageHasConstructorArity target head arity = true) :
@@ -541,7 +541,7 @@ private theorem fixedConstructorsValid_mono
 termination_by pattern => sizeOf pattern
 
 private theorem fixedConstructorListsValid_mono
-    (base target : LanguageDef)
+    (base target : LanguageDef.Source)
     (preserve : ∀ head arity,
       languageHasConstructorArity base head arity = true →
         languageHasConstructorArity target head arity = true) :
@@ -621,8 +621,8 @@ private theorem sideJudgmentSchemaValid_in_sourceInferenceLanguageDef
               heads sourceRules lookupEquation]
             rfl
           · have baseFixed := valid.2
-            exact fixedConstructorListsValid_mono sideDefinition.toLanguageDef
-              (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+            exact fixedConstructorListsValid_mono sideDefinition.toSource
+              (sourceInferenceLanguageDef heads sourceRules).toSource
               (fun constructorHead constructorArity accepted => by
                 have acceptedData :
                     languageHasConstructorArity dataLanguage constructorHead
@@ -641,7 +641,7 @@ private theorem sourceInferenceLanguageDef_has_source_constructor
     (vocabularyValid : sourceVocabularyValid heads = true)
     {head : String} (member : head ∈ heads) :
     languageHasConstructorArity
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef head 0 = true := by
+        (sourceInferenceLanguageDef heads sourceRules).toSource head 0 = true := by
   have accepted := languageWithSourceVocabulary_has_source_constructor
     vocabularyValid member
   unfold languageHasConstructorArity at accepted ⊢
@@ -653,7 +653,7 @@ private theorem sourceInferenceLanguageDef_preserves_accepted_constructor
     {head : String} {arity : Nat}
     (accepted : languageHasConstructorArity dataLanguage head arity = true) :
     languageHasConstructorArity
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         head arity = true := by
   have extended :=
     languageWithSourceVocabulary_preserves_accepted_constructor
@@ -662,7 +662,7 @@ private theorem sourceInferenceLanguageDef_preserves_accepted_constructor
   exact extended
 
 private theorem fixedConstructorListsValid_of_forall
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     (patterns : List Pattern) →
       (∀ pattern ∈ patterns,
         fixedConstructorsValid language pattern = true) →
@@ -677,7 +677,7 @@ private theorem fixedConstructorListsValid_of_forall
             exact valid tail (by simp [tailMember]))⟩
 
 private theorem fixedConstructorsValid_apply_of
-    (language : LanguageDef) (head : String) {arguments : List Pattern}
+    (language : LanguageDef.Source) (head : String) {arguments : List Pattern}
     (headValid :
       languageHasConstructorArity language head arguments.length = true)
     (argumentsValid : ∀ argument ∈ arguments,
@@ -1693,7 +1693,7 @@ private theorem sourceInferenceLanguageDef_rawString_fixed
     (vocabularyValid : sourceVocabularyValid heads = true)
     (value : String) (member : value ∈ heads) :
     fixedConstructorsValid
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         (Builder.rawString value) = true := by
   apply fixedConstructorsValid_apply_of
   · exact sourceInferenceLanguageDef_has_source_constructor sourceRules
@@ -1706,7 +1706,7 @@ private theorem sourceInferenceLanguageDef_encodeString_fixed
     (vocabularyValid : sourceVocabularyValid heads = true)
     (value : String) (member : value ∈ heads) :
     fixedConstructorsValid
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         (encodeString value) = true := by
   apply fixedConstructorsValid_apply_of
   · apply sourceInferenceLanguageDef_preserves_accepted_constructor
@@ -1727,10 +1727,10 @@ private theorem sourceInferenceLanguageDef_encodeListWith_fixed
     ∀ values,
       (∀ value ∈ values,
         fixedConstructorsValid
-          (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+          (sourceInferenceLanguageDef heads sourceRules).toSource
           (encode value) = true) →
       fixedConstructorsValid
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         (encodeListWith encode values) = true
   | [], _ => by
       apply fixedConstructorsValid_apply_of
@@ -1760,7 +1760,7 @@ private theorem sourceInferenceLanguageDef_encodeSym_fixed
     (vocabularyValid : sourceVocabularyValid heads = true)
     (symbol : RuntimeSym) (member : symbol.value ∈ heads) :
     fixedConstructorsValid
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         (encodeSym symbol) = true := by
   cases symbol with
   | const name =>
@@ -1794,7 +1794,7 @@ private theorem sourceInferenceLanguageDef_encodeFormula_fixed
     (formula : ConstantHeadedFormula)
     (declared : ∀ value ∈ stringsOfFormula formula, value ∈ heads) :
     fixedConstructorsValid
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         (encodeFormula formula) = true := by
   apply fixedConstructorsValid_apply_of
   · apply sourceInferenceLanguageDef_preserves_accepted_constructor
@@ -1821,7 +1821,7 @@ private theorem sourceInferenceLanguageDef_encodeDVPair_fixed
     (pair : String × String) (leftMember : pair.1 ∈ heads)
     (rightMember : pair.2 ∈ heads) :
     fixedConstructorsValid
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         (encodeDVPair pair) = true := by
   apply fixedConstructorsValid_apply_of
   · apply sourceInferenceLanguageDef_preserves_accepted_constructor
@@ -1842,7 +1842,7 @@ private theorem sourceInferenceLanguageDef_encodeSourceFrame_fixed
     (frame : SourceFrame)
     (declared : ∀ value ∈ stringsOfSourceFrame frame, value ∈ heads) :
     fixedConstructorsValid
-        (sourceInferenceLanguageDef heads sourceRules).toLanguageDef
+        (sourceInferenceLanguageDef heads sourceRules).toSource
         (encodeSourceFrame frame) = true := by
   apply fixedConstructorsValid_apply_of
   · apply sourceInferenceLanguageDef_preserves_accepted_constructor

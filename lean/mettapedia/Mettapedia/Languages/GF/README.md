@@ -21,7 +21,7 @@ Mettapedia's semantic machinery. Concretely it provides:
 - two **concrete grammars** — a Czech morphology engine and a broader English
   morphology-plus-clause-construction grammar (each with its own README, in
   `HandCrafted/`);
-- a **semantic bridge** — GF abstract trees viewed as an OSLF `LanguageDef`, with
+- a **semantic bridge** — GF abstract trees viewed as an OSLF `LanguageDef.Source`, with
   an evidence-valued denotational semantics, so a parsed sentence can flow all
   the way to a truth/evidence value.
 
@@ -55,7 +55,7 @@ HandCrafted/Concrete.lean    Inflection tables and morphophonological operations
 HandCrafted/English/         English morphology and clause construction (own README)
 HandCrafted/Czech/           Czech morphology engine (own README)
 Typing.lean                  GF-to-OSLF type checking and compositionality
-OSLFBridge.lean              GF abstract syntax as an OSLF LanguageDef
+OSLFBridge.lean              GF abstract syntax as an OSLF LanguageDef.Source
 WorldModelSemantics.lean     Evidence-valued denotational semantics for GF trees
 KernelConfluence.lean        Confluence (mod the normalization invariant) of the kernel rewrite
 LinguisticInvariance.lean    Cross-linguistic / lexical-invariance results, garden-path disambiguation

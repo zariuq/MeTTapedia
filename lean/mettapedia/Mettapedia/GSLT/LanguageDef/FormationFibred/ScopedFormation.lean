@@ -40,7 +40,7 @@ open Mettapedia.Logic.Relation.Fibred
 
 section
 
-variable {language : LanguageDef} (check : declaredSortedCheck language = true)
+variable {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
 include check
 
 /-- **The scoped step keeps formation**, for any root that keeps formation at every sort. -/
@@ -82,7 +82,7 @@ theorem scopedFramed_reads {root : Pattern → Pattern → Prop} {s : Index} (ba
 end
 
 /-- **Under determinism, the scoped step is a conversion over the searched signature.** -/
-theorem scopedFramed_formed {language : LanguageDef} (deterministic : Deterministic language)
+theorem scopedFramed_formed {language : LanguageDef.Source} (deterministic : Deterministic language)
     (check : declaredSortedCheck language = true) (base : BasePremiseEvaluator)
     (noSets : ∀ s elems rest i, (frames language).element s .hashSet elems rest i = none)
     {s : Index} (baseSort : BaseSort s) {a : Pattern} {p : Address} {z : Tree}

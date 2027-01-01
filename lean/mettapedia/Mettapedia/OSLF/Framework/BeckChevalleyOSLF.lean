@@ -125,7 +125,7 @@ set_option backward.isDefEq.respectTransparency false in
 This is the first bridge from executable-style predicates (`Pattern → Prop`) to
 the representable-fiber (`Sub(y(s))`) BC path in the language-presheaf lift. -/
 theorem representable_patternPred_beckChevalley
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -164,7 +164,7 @@ predicate-fiber object (`Pattern → Prop` lifted to `Sub(y(s))`).
 This is a direct named endpoint for existential/direct-image transport over
 real substitution squares. -/
 theorem representable_patternPred_sigma_beckChevalley
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -199,7 +199,7 @@ set_option backward.isDefEq.respectTransparency false in
 left-adjoint (`∃`) law over the canonical predicate object, routed through the
 Prop-12 ΠΣ rule pack endpoint. -/
 theorem representable_patternPred_sigma_transport_via_prop12_pack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -256,7 +256,7 @@ right-adjoint (`∀`) law over the same canonical predicate object.
 This is the universal-image transport endpoint paired with the Σ-facing
 Beck–Chevalley wrapper above. -/
 theorem representable_patternPred_pi_transport_via_prop12_pack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -305,7 +305,7 @@ right-adjoint (`∀`) law over the same canonical predicate object.
 This is the universal-image transport endpoint paired with the Σ-facing
 Beck–Chevalley wrapper above. -/
 theorem representable_patternPred_pi_transport
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -333,7 +333,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Unified representable Π/Σ transport endpoint over the canonical predicate
 object, with both adjoint laws routed through the Prop-12 ΠΣ rule pack. -/
 theorem representable_patternPred_piSigma_transport_via_rulePack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -417,7 +417,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Unified representable Π/Σ transport endpoint over the canonical predicate
 object, with both adjoint laws routed through the Prop-12 ΠΣ rule pack. -/
 theorem representable_patternPred_piSigma_transport_via_prop12_pack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -460,7 +460,7 @@ set_option backward.isDefEq.respectTransparency false in
 includes Σ-Beck-Chevalley transport plus Σ/Π adjoint transport laws, all routed
 through the Prop-12 predicate-fibration rule pack exports. -/
 structure RepresentablePiSigmaTransportPack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -540,7 +540,7 @@ structure RepresentablePiSigmaTransportPack
 /-- Canonical constructor for the representable Π/Σ transport pack, using the
 named Beck-Chevalley and Prop-12 transport endpoints. -/
 theorem representable_patternPred_piSigma_transport_pack_via_rulePack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -580,7 +580,7 @@ theorem representable_patternPred_piSigma_transport_pack_via_rulePack
 /-- Canonical constructor for the representable Π/Σ transport pack, using the
 named Beck-Chevalley and Prop-12 transport endpoints. -/
 theorem representable_patternPred_piSigma_transport_pack_via_prop12
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -600,7 +600,7 @@ theorem representable_patternPred_piSigma_transport_pack_via_prop12
 /-- The Prop-12 transport pack is definitionally the rule-pack transport
 instantiated with `prop12_piSigmaPredicateRulePack`. -/
 theorem transport_pack_via_prop12_eq_via_rulePack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -620,7 +620,7 @@ theorem transport_pack_via_prop12_eq_via_rulePack
 /-- The Prop-12 unpacked transport is definitionally the rule-pack transport
 instantiated with `prop12_piSigmaPredicateRulePack`. -/
 theorem transport_via_prop12_pack_eq_via_rulePack
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -646,7 +646,7 @@ the binary relation presentation. -/
 theorem langDiamondUsing_graph_transport
     (C : Type _) [CategoryTheory.Category C]
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef) {X : Opposite C}
+    (lang : LanguageDef.Source) {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langDiamondUsing relEnv lang φ p ↔
       ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
@@ -664,7 +664,7 @@ presheaf reduction graph (`E`,`source`,`target`) built in `ToposReduction`. -/
 theorem langBoxUsing_graph_transport
     (C : Type _) [CategoryTheory.Category C]
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef) {X : Opposite C}
+    (lang : LanguageDef.Source) {X : Opposite C}
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langBoxUsing relEnv lang φ p ↔
       ∀ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
@@ -734,7 +734,7 @@ def commDi (q : Pattern) : (Pattern → Prop) → (Pattern → Prop) := di (comm
 to use it as an OSLF predicate. -/
 def commDiPredicateUsing
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef) (q : Pattern) (φ : Pattern → Prop)
+    (lang : LanguageDef.Source) (q : Pattern) (φ : Pattern → Prop)
     (invariant : EquationInvariant (langGSLTUsing relEnv lang) (commDi q φ)) :
     EquationPredicate (langGSLTUsing relEnv lang) :=
   ⟨commDi q φ, invariant⟩
@@ -745,7 +745,7 @@ makes every authored predicate invariant, so the same quotient construction
 reduces to ordinary predicates. -/
 def commDiPredicateUsingOfEquationFree
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef) (equationFree : lang.isEquationFree = true)
+    (lang : LanguageDef.Source) (equationFree : lang.isEquationFree = true)
     (q : Pattern) (φ : Pattern → Prop) :
     EquationPredicate (langGSLTUsing relEnv lang) :=
   commDiPredicateUsing relEnv lang q φ
@@ -805,7 +805,7 @@ COMM substitution direct image predicate `commDi q φ`.
 This is a substitution/rewrite BC theorem directly over language-presheaf
 representables, instantiated from `representable_patternPred_beckChevalley`. -/
 theorem representable_commDi_patternPred_beckChevalley
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hNatComm :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -843,7 +843,7 @@ This avoids passing a bespoke naturality proof manually: naturality of
 `commDi q φ` is synthesized via
 `CategoryBridge.languageSortPredNaturality_commDi`. -/
 theorem representable_commDi_patternPred_beckChevalley_of_lifting
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hLift :
       Mettapedia.OSLF.Framework.CategoryBridge.commDiWitnessLifting
@@ -884,7 +884,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- `representable_commDi_patternPred_beckChevalley` with naturality derived via
 the path-based lifting constructor (`commDiWitnessLifting_of_pathSemLift`). -/
 theorem representable_commDi_patternPred_beckChevalley_of_pathSemLift
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hLiftEq :
       ∀ {a b : LangSort lang}
@@ -939,7 +939,7 @@ canonical path-semantics closure (`PathSemClosedPred`).
 This consumes only the witness-transport equation (`hLiftEq`); closure is
 discharged by `commDiWitnessLifting_of_pathSemClosed`. -/
 theorem representable_commDi_patternPred_beckChevalley_of_pathSemClosed
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hLiftEq :
       ∀ {a b : LangSort lang}
@@ -987,7 +987,7 @@ theorem representable_commDi_patternPred_beckChevalley_of_pathSemClosed
 set_option backward.isDefEq.respectTransparency false in
 /-- Package form of `representable_commDi_patternPred_beckChevalley_of_pathSemClosed`. -/
 theorem representable_commDi_patternPred_beckChevalley_of_pathSemLiftPkg
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hPkg :
       Mettapedia.OSLF.Framework.CategoryBridge.CommDiPathSemLiftPkg
@@ -1030,7 +1030,7 @@ to some target that is a COMM-substitution image of a `φ`-state. -/
 theorem commDi_diamond_graph_step_iff
     (C : Type _) [CategoryTheory.Category C]
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef) {X : Opposite C}
+    (lang : LanguageDef.Source) {X : Opposite C}
     (q p : Pattern) (φ : Pattern → Prop)
     (hInvariant : EquationInvariant (langGSLTUsing relEnv lang) (commDi q φ)) :
     langDiamondUsing relEnv lang
@@ -1067,7 +1067,7 @@ This packages the representable Beck–Chevalley specialization for COMM
 direct-image predicates together with the graph-edge characterization of
 `langDiamondUsing (commDi q φ)` in one theorem. -/
 theorem representable_commDi_bc_and_graphDiamond
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hNatComm :
       Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality
@@ -1121,7 +1121,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- `representable_commDi_bc_and_graphDiamond` with naturality synthesized from
 `commDiWitnessLifting`. -/
 theorem representable_commDi_bc_and_graphDiamond_of_lifting
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hLift :
       Mettapedia.OSLF.Framework.CategoryBridge.commDiWitnessLifting
@@ -1178,7 +1178,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- `representable_commDi_bc_and_graphDiamond` with naturality derived via the
 path-based lifting constructor (`commDiWitnessLifting_of_pathSemLift`). -/
 theorem representable_commDi_bc_and_graphDiamond_of_pathSemLift
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hLiftEq :
       ∀ {a b : LangSort lang}
@@ -1251,7 +1251,7 @@ This consumes only the witness-transport equation (`hLiftEq`) and packages both:
 2. the graph-edge `◇` compatibility shape.
 -/
 theorem representable_commDi_bc_and_graphDiamond_of_pathSemClosed
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hLiftEq :
       ∀ {a b : LangSort lang}
@@ -1320,7 +1320,7 @@ theorem representable_commDi_bc_and_graphDiamond_of_pathSemClosed
 set_option backward.isDefEq.respectTransparency false in
 /-- Package form of `representable_commDi_bc_and_graphDiamond_of_pathSemClosed`. -/
 theorem representable_commDi_bc_and_graphDiamond_of_pathSemLiftPkg
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hPkg :
       Mettapedia.OSLF.Framework.CategoryBridge.CommDiPathSemLiftPkg
@@ -1441,7 +1441,7 @@ of the specific construction of edges/source/target. -/
 theorem commDi_diamond_graphObj_square
     (C : Type _) [CategoryTheory.Category C]
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (G : Mettapedia.OSLF.Framework.ToposReduction.ReductionGraphObj C relEnv lang)
     {X : Opposite C} (q p : Pattern) (φ : Pattern → Prop)
     (hInvariant : EquationInvariant (langGSLTUsing relEnv lang) (commDi q φ)) :
@@ -1482,7 +1482,7 @@ relation-transport wrappers. -/
 theorem commDi_diamond_graphObj_square_direct
     (C : Type _) [CategoryTheory.Category C]
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (G : Mettapedia.OSLF.Framework.ToposReduction.ReductionGraphObj C relEnv lang)
     {X : Opposite C} (q p : Pattern) (φ : Pattern → Prop)
     (hInvariant : EquationInvariant (langGSLTUsing relEnv lang) (commDi q φ)) :
@@ -1510,7 +1510,7 @@ The modal adjunction `◇ ⊣ □` (from TypeSynthesis) and the substitution
 adjunction `∃_σ ⊣ σ*` compose to give new Galois connections. These
 capture the combined effect of reduction modalities and substitution. -/
 
-variable (lang : LanguageDef)
+variable (lang : LanguageDef.Source)
 
 /-- COMM substitution may act on OSLF predicates only after proving that it
 descends through the language's equation theory. -/
@@ -2007,7 +2007,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false in
 /-- The semantic readout of a checked state retains its path predicate,
 the change-of-base equality, and the reduction edge witnessing a diamond. -/
-abbrev Readout (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+abbrev Readout (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q p : Pattern) (φ : EquationPredicate (langGSLTUsing relEnv lang))
     (hPkg : CommDiPathSemLiftPkg lang s seed q)
     (hInvariant : EquationInvariant (langGSLTUsing relEnv lang)
@@ -2037,7 +2037,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- A satisfied predicate supplies the base path. The substitution package and
 the pullback square supply the transport and the reduction-edge observations. -/
 theorem satisfies_readout
-    {relEnv : RelationEnv} {lang : LanguageDef} (s : LangSort lang)
+    {relEnv : RelationEnv} {lang : LanguageDef.Source} (s : LangSort lang)
     (seed q : Pattern) {p : Pattern} {φ : EquationPredicate (langGSLTUsing relEnv lang)}
     (hPkg : CommDiPathSemLiftPkg lang s seed q)
     (hInvariant : EquationInvariant (langGSLTUsing relEnv lang)

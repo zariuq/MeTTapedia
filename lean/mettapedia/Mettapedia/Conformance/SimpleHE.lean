@@ -67,6 +67,12 @@ private def runSimpleWithCfg (cfg : FrozenHEConfig) (query : FrozenHEAtom) : Lis
   let out := Session.eval sess query.toPattern
   out.filterMap (fun p => (FrozenHEAtom.ofPattern? p).map frozenToAtom)
 
+-- The bounded model still leaves these two calls unreduced. Keep that
+-- observation separate from the answers a program obtains from its tables.
+private def runBounded (cfg : FrozenHEConfig) (query : FrozenHEAtom) : List Atom :=
+  let out := (Session.evalWithState (toSession cfg) query.toPattern).2
+  out.filterMap (fun p => (FrozenHEAtom.ofPattern? p).map frozenToAtom)
+
 def spaceSimple : Space :=
   Space.ofList [
     Atom.equality
@@ -230,17 +236,24 @@ def checkPremiseBuiltinLowering : Bool :=
         expectedPaletteRows)
   )
 
-def checkPremiseRelationRuntimeFrontier : Bool :=
-  decide (
-    runSimpleWithCfg cfgPremiseRelation (fexpr [fsym "fromRel", fsym "seed"]) =
-      expectedPremiseRelationRuntimeFallback
-  )
+private def relationCall := fexpr [fsym "fromRel", fsym "seed"]
+private def builtinCall := fexpr [fsym "fromBuiltin", fsym "seed"]
 
-def checkPremiseBuiltinRuntimeFrontier : Bool :=
-  decide (
-    runSimpleWithCfg cfgPremiseBuiltin (fexpr [fsym "fromBuiltin", fsym "seed"]) =
-      expectedPremiseBuiltinRuntimeFallback
-  )
+def checkPremiseRelationRuntime : Bool :=
+  decide (runSimpleWithCfg cfgPremiseRelation relationCall = expectedPremiseRelation ∧
+    runSimpleWithCfg {cfgPremiseRelation with relationFacts := []} relationCall =
+      expectedPremiseRelationRuntimeFallback)
+
+def checkPremiseBuiltinRuntime : Bool :=
+  decide (runSimpleWithCfg cfgPremiseBuiltin builtinCall = expectedPremiseBuiltin ∧
+    runSimpleWithCfg {cfgPremiseBuiltin with builtinFacts := []} builtinCall =
+      expectedPremiseBuiltinRuntimeFallback)
+
+def checkPremiseRelationModelFrontier : Bool :=
+  decide (runBounded cfgPremiseRelation relationCall = expectedPremiseRelationRuntimeFallback)
+
+def checkPremiseBuiltinModelFrontier : Bool :=
+  decide (runBounded cfgPremiseBuiltin builtinCall = expectedPremiseBuiltinRuntimeFallback)
 
 def allChecks : List (String × Bool) :=
   [ ("simple", checkSimple)
@@ -252,14 +265,16 @@ def allChecks : List (String × Bool) :=
   , ("duplicate", checkDuplicate)
   , ("premiseRelationLowering", checkPremiseRelationLowering)
   , ("premiseBuiltinLowering", checkPremiseBuiltinLowering)
+  , ("premiseRelationRuntime", checkPremiseRelationRuntime)
+  , ("premiseBuiltinRuntime", checkPremiseBuiltinRuntime)
   ]
 
 def allChecksPass : Bool :=
   allChecks.all (fun c => c.2)
 
 def frontierChecks : List (String × Bool) :=
-  [ ("premiseRelationRuntimeFrontier", checkPremiseRelationRuntimeFrontier)
-  , ("premiseBuiltinRuntimeFrontier", checkPremiseBuiltinRuntimeFrontier)
+  [ ("premiseRelationModelFrontier", checkPremiseRelationModelFrontier)
+  , ("premiseBuiltinModelFrontier", checkPremiseBuiltinModelFrontier)
   ]
 
 def frontierChecksObserved : Bool :=

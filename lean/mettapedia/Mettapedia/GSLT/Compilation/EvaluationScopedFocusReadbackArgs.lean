@@ -14,8 +14,8 @@ open LanguageDef.BindingSyntax
 open ScopedElaboration.SchemaElaboration ScopedElaboration.TargetReification
 open ScopedEncoding (argumentsAt assembleArguments)
 open EvaluationScopedSchemaTerms (Family toFamilyArgs toListSchema toListArgs object)
-variable {l : LanguageDef} {r : RewriteRule} {d : RuleBindingSpec}
-abbrev Sig (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec) := Family (signatureOf l) (ScopedElaboration.metaArities r d)
+variable {l : LanguageDef.Source} {r : RewriteRule} {d : RuleBindingSpec}
+abbrev Sig (l : LanguageDef.Source) (r : RewriteRule) (d : RuleBindingSpec) := Family (signatureOf l) (ScopedElaboration.metaArities r d)
 
 structure Port (a : List TypeExpr × TypeExpr) where
   param : TermParam

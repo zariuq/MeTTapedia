@@ -707,8 +707,8 @@ def definition : CalculusLanguageDef :=
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 3000000 in
 theorem definition_valid : definition.isValid = true := by
-  have hvalidate : definition.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  have hvalidate : definition.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [definition, definition, additionalConstructors,
         MathdataKernel.polymorphicReuseName, implicationReuseTermName,
         implicationReuseKnownName,
@@ -716,7 +716,7 @@ theorem definition_valid : definition.isValid = true := by
         TermQuantifiedKernel.constructors,
         TermQuantifiedKernel.expressionType,
         TermQuantifiedKernel.expressionConstructor,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]
@@ -1152,14 +1152,14 @@ def validated : ValidatedCalculusLanguageDef := ‚ü®definition, definition_valid‚
       some substituteTermTypeAllRule := by
   rfl
 
-def coGSLTDefinition : ExtendedLanguageDef calculusLayer :=
+def coGSLTDefinition : LanguageDef calculusLayer :=
   definition.toExtended
 
 def coGSLTSource : coGSLTDefinition.authoredGSLT.Term :=
   coGSLTDefinition.authoredSource
 
 @[simp] theorem coGSLT_source_elaborates :
-    calculusLayer.elaborate definition.toLanguageDef coGSLTSource =
+    calculusLayer.elaborate definition.toSource coGSLTSource =
       some definition.toCalculus :=
   definition.toExtended_elaborate_authoredSource
 

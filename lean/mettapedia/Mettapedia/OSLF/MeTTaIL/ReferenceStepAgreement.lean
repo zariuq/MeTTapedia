@@ -342,16 +342,16 @@ theorem ruleAligned_leftByCapture {rule : RewriteRule} (aligned : ruleAligned ru
   exact aligned.2
 
 /-- **An aligned rule is matched by both relations alike.** -/
-theorem matchRule_eq_matchPatternForRule (language : LanguageDef) {rule : RewriteRule}
+theorem matchRule_eq_matchPatternForRule (language : LanguageDef.Source) {rule : RewriteRule}
     (aligned : ruleAligned rule = true) (source : Pattern) :
     matchRule rule source = matchPatternForRule language rule source := by
   rw [matchRule_eq_matchPattern (ruleAligned_leftByCapture aligned), matchPatternForRule_eq_syntactic]
 
 /-- **An aligned language**: every rule is aligned. -/
-def ReferenceProfile (language : LanguageDef) : Prop := ∀ rule ∈ language.rewrites, ruleAligned rule = true
+def ReferenceProfile (language : LanguageDef.Source) : Prop := ∀ rule ∈ language.rewrites, ruleAligned rule = true
 
 /-- Every rule of an aligned language is read by the capture convention. -/
-theorem ReferenceProfile.byCapture {language : LanguageDef} (profile : ReferenceProfile language) :
+theorem ReferenceProfile.byCapture {language : LanguageDef.Source} (profile : ReferenceProfile language) :
     ∀ rule ∈ language.rewrites, readsByCapture rule = true :=
   fun rule member => (ruleAligned_parts (profile rule member)).1
 
@@ -414,7 +414,7 @@ theorem instantiate_source (sites : Pattern) (bindings : Bindings) {premise : Pr
   | forAll _ _ _ => simp [stepEndpoints] at endpoints
 
 /-- **An aligned rule's right side is instantiated as the least contextual relation does.** -/
-theorem instantiate_right (language : LanguageDef) {rule : RewriteRule} (bindings : Bindings)
+theorem instantiate_right (language : LanguageDef.Source) {rule : RewriteRule} (bindings : Bindings)
     (aligned : ruleAligned rule = true) :
     applyBindingsScoped (captureSites rule) bindings 0 rule.right = applyBindingsForRule language rule bindings := by
   rw [captureSites_eq, applyBindingsScoped_sites_eq rule.left (extraSites rule) bindings 0 rule.right
@@ -423,7 +423,7 @@ theorem instantiate_right (language : LanguageDef) {rule : RewriteRule} (binding
 
 /-! ## Agreement -/
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 mutual
 /-- **On an aligned language, a derivation of bounded depth has a witness.** -/

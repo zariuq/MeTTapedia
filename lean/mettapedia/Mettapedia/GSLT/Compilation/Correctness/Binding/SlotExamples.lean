@@ -127,7 +127,7 @@ its binder. -/
 def name : TypeExpr := .base "Name"
 def term : TypeExpr := .base "Term"
 
-def language : LanguageDef := LanguageDef.mk "Binders" [.plain "Name",.plain "Term"]
+def language : LanguageDef.Source := LanguageDef.Source.mk "Binders" [.plain "Name",.plain "Term"]
   [{ label := "Ok", category := "Term", params := [], syntaxPattern := [] },
     { label := "Var", category := "Term", params := [.simple "n" name], syntaxPattern := [] },
     { label := "Pair", category := "Term", params := [.simple "p" term,.simple "q" term],

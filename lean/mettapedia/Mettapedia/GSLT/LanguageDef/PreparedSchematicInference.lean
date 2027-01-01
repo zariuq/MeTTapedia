@@ -43,11 +43,11 @@ def prepare (rule : Rule) : PreparedRule where
   premises := rule.row.premises.map (numbered rule.row.vars)
   conclusion := numbered rule.row.vars rule.row.conclusion
 
-def prepare? (language : LanguageDef) (judgments : List String) (rule : Rule) :
+def prepare? (language : LanguageDef.Source) (judgments : List String) (rule : Rule) :
     Option PreparedRule :=
   if rule.check language judgments then some (prepare rule) else none
 
-theorem prepare?_iff (language : LanguageDef) (judgments : List String) (rule : Rule) :
+theorem prepare?_iff (language : LanguageDef.Source) (judgments : List String) (rule : Rule) :
     prepare? language judgments rule = some (prepare rule) ↔ rule.WellFormed language judgments := by
   simp [prepare?, Rule.check_iff]
 
@@ -59,7 +59,7 @@ def instantiateConclusion (rule : PreparedRule) (arguments : List Pattern) : Pat
 
 /-- Only the installed rule and the caller's scoped data are used. The provided
 premises can be conclusions of retained theorem handles or checked DAG nodes. -/
-def apply? (language : LanguageDef) (context : List TypeExpr)
+def apply? (language : LanguageDef.Source) (context : List TypeExpr)
     (rule : PreparedRule) (arguments premises : List Pattern) : Option Pattern :=
   if arguments.length = rule.arity ∧
       checkArgumentTypes language context arguments rule.variableTypes = true ∧
@@ -68,7 +68,7 @@ def apply? (language : LanguageDef) (context : List TypeExpr)
   else none
 
 /-- The source rule-instance relation, using its authored named templates. -/
-def Instance (language : LanguageDef) (context : List TypeExpr) (rule : Rule)
+def Instance (language : LanguageDef.Source) (context : List TypeExpr) (rule : Rule)
     (arguments premises : List Pattern) (conclusion : Pattern) : Prop :=
   arguments.length = rule.row.vars.length ∧
     List.Forall₂ (fun argument type =>
@@ -78,13 +78,13 @@ def Instance (language : LanguageDef) (context : List TypeExpr) (rule : Rule)
     premises = rule.row.instPremises arguments ∧
     conclusion = rule.row.instConclusion arguments
 
-theorem prepared_premises {language : LanguageDef} {judgments : List String} {rule : Rule}
+theorem prepared_premises {language : LanguageDef.Source} {judgments : List String} {rule : Rule}
     (formed : rule.WellFormed language judgments) (arguments : List Pattern)
     (arity : arguments.length = rule.row.vars.length) :
     instantiatePremises (prepare rule) arguments = rule.row.instPremises arguments :=
   (formed.instPremises_numbered arguments arity).symm
 
-theorem prepared_conclusion {language : LanguageDef} {judgments : List String} {rule : Rule}
+theorem prepared_conclusion {language : LanguageDef.Source} {judgments : List String} {rule : Rule}
     (formed : rule.WellFormed language judgments) (arguments : List Pattern)
     (arity : arguments.length = rule.row.vars.length) :
     instantiateConclusion (prepare rule) arguments = rule.row.instConclusion arguments :=
@@ -92,7 +92,7 @@ theorem prepared_conclusion {language : LanguageDef} {judgments : List String} {
 
 /-- Exact local checking: precompilation changes neither accepted instances nor
 their ordered premises, including repeated premise occurrences. -/
-theorem apply?_iff {language : LanguageDef} {judgments : List String} {rule : Rule}
+theorem apply?_iff {language : LanguageDef.Source} {judgments : List String} {rule : Rule}
     (formed : rule.WellFormed language judgments) (context : List TypeExpr)
     (arguments premises : List Pattern) (conclusion : Pattern) :
     apply? language context (prepare rule) arguments premises = some conclusion ↔
@@ -117,7 +117,7 @@ theorem apply?_iff {language : LanguageDef} {judgments : List String} {rule : Ru
     rw [prepared_premises formed arguments arity, prepared_conclusion formed arguments arity]
     simp [samePremises, sameConclusion]
 
-theorem Instance.derives {language : LanguageDef} {rules : List Rule}
+theorem Instance.derives {language : LanguageDef.Source} {rules : List Rule}
     {context : List TypeExpr} {hypotheses : List Pattern} {rule : Rule}
     {arguments premises : List Pattern} {conclusion : Pattern}
     (instance' : Instance language context rule arguments premises conclusion)
@@ -127,7 +127,7 @@ theorem Instance.derives {language : LanguageDef} {rules : List Rule}
   obtain ⟨arity, typed, fragment, rfl, rfl⟩ := instance'
   exact .rule installed arguments arity typed fragment children
 
-theorem accepted_derives {language : LanguageDef} {judgments : List String}
+theorem accepted_derives {language : LanguageDef.Source} {judgments : List String}
     {rules : List Rule} {rule : Rule} (formed : rule.WellFormed language judgments)
     {context : List TypeExpr} {hypotheses arguments premises : List Pattern}
     {conclusion : Pattern}
@@ -138,7 +138,7 @@ theorem accepted_derives {language : LanguageDef} {judgments : List String}
   ((apply?_iff formed _ _ _ _).mp accepted).derives installed children
 
 theorem argumentAt_wellScoped {context types : List TypeExpr} {arguments : List Pattern}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (typed : List.Forall₂ (fun argument type =>
       HasType language FreeTypeContext.empty context argument type) arguments types) :
     WellScopedAssignment arguments.length context.length (argumentAt arguments) := by
@@ -154,7 +154,7 @@ theorem argumentAt_wellScoped {context types : List TypeExpr} {arguments : List 
 
 /-- No ambient variable can escape the supplied context through a prepared
 conclusion. The proof uses the same substitution law as scoped object terms. -/
-theorem Instance.conclusion_scoped {language : LanguageDef} {judgments : List String}
+theorem Instance.conclusion_scoped {language : LanguageDef.Source} {judgments : List String}
     {rule : Rule} (formed : rule.WellFormed language judgments)
     {context : List TypeExpr} {arguments premises : List Pattern} {conclusion : Pattern}
     (instance' : Instance language context rule arguments premises conclusion) :
@@ -179,7 +179,7 @@ def constructor (name sort : String) (inputs : List (String × String)) : Gramma
     params := inputs.map (fun (argument, input) =>
       .simple argument (.base input)), syntaxPattern := [] }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "ScopedApplicativeInference"
     types := [TypeDecl.plain "term", TypeDecl.plain "type", TypeDecl.plain "judgment"]
     terms := [constructor "a" "term" [], constructor "A" "type" [], constructor "B" "type" [],
@@ -206,7 +206,7 @@ def application : Rule where
 theorem application_formed : application.WellFormed language ["judgment"] :=
   (Rule.check_iff _ _ _).mp (by
     simp [Rule.check, application, language, constructor, checkBaseType,
-      LanguageDef.typeNames, TypeDecl.plain, checkSchemas, checkSchema, checkStatement,
+      LanguageDef.Source.typeNames, TypeDecl.plain, checkSchemas, checkSchema, checkStatement,
       numbered, numberedBindings, applyBindings, hasType, arrow,
       checkHasType, checkArgumentsHaveTypes, usesBareCollection?,
       parameterType?, matchesParameterRepresentation?, List.range_succ])

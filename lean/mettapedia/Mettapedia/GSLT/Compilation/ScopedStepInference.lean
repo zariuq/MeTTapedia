@@ -22,7 +22,7 @@ namespace Mettapedia.GSLT.Compilation.ScopedStepInference
 
 open Mettapedia.OSLF.Binding (Signature Ctx Term MetaArity)
 open Mettapedia.OSLF.Binding.ContextualFamily
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef ScopedStepPremise TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source ScopedStepPremise TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.RuleBinding (siteBinders?_scopedStep)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open ScopedElaboration (metaArities)
@@ -62,20 +62,20 @@ def extendAmbientJudgment {S : Signature} {Head : Type} {arity : Head → List (
 
 section Authored
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 abbrev ruleFrame (left : AuthoredSchema language n .left ty) : Frame (signatureOf language) :=
   ⟨Fin (metaArities (language.rewrites.get n) left.spec).length,
     (metaArities (language.rewrites.get n) left.spec).get⟩
 
-structure Premise (language : LanguageDef) (n : Fin language.rewrites.length)
+structure Premise (language : LanguageDef.Source) (n : Fin language.rewrites.length)
     (i : Fin (language.rewrites.get n).premises.length) where
   step : ScopedStepPremise
   found : (language.rewrites.get n).premises[i.val]? = some (.scopedStep step)
   source : AuthoredOutputSchema language n (.premise i.val 0 0) step.resultType
   target : AuthoredOutputSchema language n (.premise i.val 0 1) step.resultType
 
-def Premise.read (language : LanguageDef) (n : Fin language.rewrites.length)
+def Premise.read (language : LanguageDef.Source) (n : Fin language.rewrites.length)
     (i : Fin (language.rewrites.get n).premises.length) : Option (Premise language n i) := do
   match found : (language.rewrites.get n).premises[i.val]? with
   | some (.scopedStep step) =>
@@ -107,12 +107,12 @@ def Premise.toClaim (left : AuthoredSchema language n .left ty)
     {i : Fin (language.rewrites.get n).premises.length} (premise : Premise language n i) :
     (premise.toClaim left).context = premise.step.binders := rfl
 
-structure Authored (language : LanguageDef) (n : Fin language.rewrites.length) (ty : TypeExpr) where
+structure Authored (language : LanguageDef.Source) (n : Fin language.rewrites.length) (ty : TypeExpr) where
   left : AuthoredSchema language n .left ty
   right : AuthoredOutputSchema language n .right ty
   premises : (i : Fin (language.rewrites.get n).premises.length) → Premise language n i
 
-def Authored.read (language : LanguageDef) (n : Fin language.rewrites.length)
+def Authored.read (language : LanguageDef.Source) (n : Fin language.rewrites.length)
     (ty : TypeExpr) : Option (Authored language n ty) := do
   let left ← elaborateAuthoredSchema? language n .left ty
   let right ← elaborateAuthoredOutput? language n .right ty
@@ -170,7 +170,7 @@ open Hosting.Premises.CallReturn.FiringClosure (Choice consequence)
 
 abbrev stepFrames (S : Signature) := judgmentFrames (stepArity (S := S))
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
   {O : Type} [DecidableEq O] {Request Value : Type}
 
 variable {P : Program.{1, 0, 0} (Claims (signatureOf language))}
@@ -219,7 +219,7 @@ theorem firing_closure_context {S : Signature} {B : Frame S}
     ContextualInference.firing_closure_head_context held
   exact ⟨site, term, member, context⟩
 
-abbrev PremiseIndex (language : LanguageDef) (n : Fin language.rewrites.length) :=
+abbrev PremiseIndex (language : LanguageDef.Source) (n : Fin language.rewrites.length) :=
   Fin (language.rewrites.get n).premises.length
 
 /-- At one rule occurrence, the available slots are its ordered premise schemata.

@@ -45,7 +45,7 @@ end
 mutual
   /-- Check all actual term children, with intermediate types supplied as
   data and constructor alternatives selected by their declaration position. -/
-  def check (language : LanguageDef) (free : FreeTypeContext)
+  def check (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (source : Pattern) (expected : TypeExpr)
       (annotation : Annotation) : Bool :=
     match source, annotation with
@@ -83,7 +83,7 @@ mutual
             | some elementType => checkElements language free bound elements elementType annotations
     | _, _ => false
 
-  def checkArguments (language : LanguageDef) (free : FreeTypeContext)
+  def checkArguments (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) : List Pattern → List TermParam → AnnotationList → Bool
     | [], [], .nil => true
     | argument :: arguments, parameter :: parameters, .cons annotation annotations =>
@@ -94,7 +94,7 @@ mutual
             checkArguments language free bound arguments parameters annotations
     | _, _, _ => false
 
-  def checkElements (language : LanguageDef) (free : FreeTypeContext)
+  def checkElements (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) : List Pattern → TypeExpr → AnnotationList → Bool
     | [], _, .nil => true
     | element :: elements, expected, .cons annotation annotations =>
@@ -105,7 +105,7 @@ end
 
 mutual
   /-- A successful annotation is an independently authored typing derivation. -/
-  theorem check_sound {language : LanguageDef} {free : FreeTypeContext}
+  theorem check_sound {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {source : Pattern} {expected : TypeExpr}
       {annotation : Annotation}
       (accepted : check language free bound source expected annotation = true) :
@@ -185,7 +185,7 @@ mutual
                 exact .collectionConstructor (List.mem_of_getElem? lookup) shape
                   (checkElements_sound accepted)
 
-  theorem checkArguments_sound {language : LanguageDef} {free : FreeTypeContext}
+  theorem checkArguments_sound {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       {annotations : AnnotationList}
       (accepted : checkArguments language free bound arguments parameters annotations = true) :
@@ -206,7 +206,7 @@ mutual
                 ((matchesParameterRepresentation?_eq_true_iff parameter argument).mp accepted.1.1)
                 expectedAt (check_sound accepted.1.2) (checkArguments_sound accepted.2)
 
-  theorem checkElements_sound {language : LanguageDef} {free : FreeTypeContext}
+  theorem checkElements_sound {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern} {expected : TypeExpr}
       {annotations : AnnotationList}
       (accepted : checkElements language free bound elements expected annotations = true) :
@@ -225,7 +225,7 @@ end
 mutual
   /-- Every raw authored typing has a finite annotation accepted by the
   algorithm, with no finite carrier or substitution-free restriction. -/
-  theorem check_complete {language : LanguageDef} {free : FreeTypeContext}
+  theorem check_complete {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {source : Pattern} {expected : TypeExpr}
       (typed : HasType language free bound source expected) :
       ∃ annotation, check language free bound source expected annotation = true := by
@@ -261,7 +261,7 @@ mutual
         exact ⟨.collectionConstructor declaration annotations,
           by simp [check, lookup, elementAt, accepted]⟩
 
-  theorem checkArguments_complete {language : LanguageDef} {free : FreeTypeContext}
+  theorem checkArguments_complete {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
       ∃ annotations, checkArguments language free bound arguments parameters annotations = true := by
@@ -275,7 +275,7 @@ mutual
             (matchesParameterRepresentation?_eq_true_iff _ _).mpr representation,
             Bool.and_self]⟩
 
-  theorem checkElements_complete {language : LanguageDef} {free : FreeTypeContext}
+  theorem checkElements_complete {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern} {expected : TypeExpr}
       (typed : ElementsHaveType language free bound elements expected) :
       ∃ annotations, checkElements language free bound elements expected annotations = true := by
@@ -287,7 +287,7 @@ mutual
         exact ⟨.cons annotation annotations, by simp [checkElements, accepted, remainingAccepted]⟩
 end
 
-theorem annotation_exists_iff (language : LanguageDef) (free : FreeTypeContext)
+theorem annotation_exists_iff (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (source : Pattern) (expected : TypeExpr) :
     (∃ annotation, check language free bound source expected annotation = true) ↔
       HasType language free bound source expected :=

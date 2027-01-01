@@ -960,7 +960,7 @@ theorem premiseFree_four {index : ℕ} {c : Clause} (found : program[index]? = s
 
 /-- **The compiler's output is the run of the clauses of the canonical presentation**, along the one relation of
 moves: every statement here about `runRules` is a statement about it. -/
-theorem compile_runRules {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {supply : List String}
+theorem compile_runRules {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {supply : List String}
     {rules : List (RuleWithCondition ℕ Tm)} (compiled : EquationRules.compile language supply = .ok rules) :
     ∃ program, EquationRules.clausesOf language.eraseBinderMetadata supply = .ok program ∧
       rules = runRules program EquationRules.moves := by
@@ -972,7 +972,7 @@ theorem compile_runRules {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
       exact ⟨program, rfl, by cases compiled; rfl⟩
 
 /-- **The compiler's move clauses begin by asking**: the step relation, or the equation relation. -/
-theorem compile_asksFirst {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {supply : List String}
+theorem compile_asksFirst {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {supply : List String}
     {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program) :
     AsksFirst program EquationRules.moves := by
   intro c member isMove
@@ -986,7 +986,7 @@ theorem compile_asksFirst {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
 adds one row that is no current row, or replaces a current row by an answer of the relation of moves; along its
 runs the current rows keep their number and no other row is removed; the union of two images is at no row; and from
 the image of a row, another current row costs at least eight firings and leaves at least eight rows. -/
-theorem compile_collapse {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {supply : List String}
+theorem compile_collapse {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {supply : List String}
     {rules : List (RuleWithCondition ℕ Tm)} (compiled : EquationRules.compile language supply = .ok rules) :
     ∃ program, EquationRules.clausesOf language.eraseBinderMetadata supply = .ok program ∧
       (∀ {ρ : RuleWithCondition ℕ Tm}, ρ ∈ rules → ∀ {bag next : Multiset Expr}, RelationStep R ρ bag next →

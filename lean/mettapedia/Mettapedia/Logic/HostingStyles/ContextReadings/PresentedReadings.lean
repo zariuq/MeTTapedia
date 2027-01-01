@@ -167,7 +167,7 @@ def takesOnly (sorts : List String) (rule : GrammarRule) : Bool :=
 
 /-- **A list of sorts is closed in a language**: every constructor of a
 listed sort takes plain arguments of listed sorts only. -/
-def sortsClosed (lang : LanguageDef) (sorts : List String) : Bool :=
+def sortsClosed (lang : LanguageDef.Source) (sorts : List String) : Bool :=
   lang.terms.all fun rule => !sorts.contains rule.category || takesOnly sorts rule
 
 /-- **Positive**: in the candidate presentation atoms and names take atoms
@@ -187,7 +187,7 @@ theorem language_process_not_closed :
 
 /-- **The left side of every rewrite of a language is headed by a constructor
 of a listed sort.** -/
-def rewritesHeadedIn (lang : LanguageDef) (sorts : List String) : Bool :=
+def rewritesHeadedIn (lang : LanguageDef.Source) (sorts : List String) : Bool :=
   lang.rewrites.all fun rewrite =>
     match rewrite.left with
     | .apply label _ =>
@@ -196,7 +196,7 @@ def rewritesHeadedIn (lang : LanguageDef) (sorts : List String) : Bool :=
 
 /-- **A term that reduces is of a sort in which a rewrite is headed**, for
 every evaluator of premises. -/
-theorem termStep_ofSorts {base : BasePremiseEvaluator} {lang : LanguageDef} {sorts : List String}
+theorem termStep_ofSorts {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {sorts : List String}
     (headed : rewritesHeadedIn lang sorts = true) {interface : Contexts.Interface}
     {source target : Contexts.Term lang interface} (step : TermStep base lang source target) :
     ofSorts sorts interface := by
@@ -243,7 +243,7 @@ theorem KeptWeight.regions_not_preserves {base : BasePremiseEvaluator}
 
 /-- **No pattern beneath no binder has a multi-binder type**, in any
 language. -/
-theorem not_hasType_multiBinder {lang : LanguageDef} {pattern : Pattern} {body : TypeExpr}
+theorem not_hasType_multiBinder {lang : LanguageDef.Source} {pattern : Pattern} {body : TypeExpr}
     (typed : HasType lang FreeTypeContext.empty [] pattern (.multiBinder body))
     (object : isObjectPattern pattern = true) : False := by
   generalize same : TypeExpr.multiBinder body = type at typed

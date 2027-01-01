@@ -17,7 +17,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompilation
 open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding GeneralRuleBindingGrammar
 
-theorem literal_binding (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem literal_binding (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (types : language.typeNames = baseLanguage.typeNames) (name : String) (reference : Nat) (datum : OCaml.Literal) :
     GeneralRuleBindingInference.compile? language (rule name
       (node "MlEvaluate" [code reference, hole "environment", hole "continuation"])

@@ -48,13 +48,13 @@ theorem equational (A : Stage) (reading : A.reading = .equational) (c : Call)
   rw [Event.declared,reading]
   exact step
 
-variable {L K : LanguageDef} {S : Sites L} {T : Sites K} {E F : RelationEnv}
+variable {L K : LanguageDef.Source} {S : Sites L} {T : Sites K} {E F : RelationEnv}
   {a : Request S.Site} {q : Judgment} {p : Path S.Site T.Site} {d : Submission} {n : ℕ}
 
 abbrev images (S : Sites L) (T : Sites K) (a : Request S.Site) (p : Path S.Site T.Site) :=
   (p.erase.steps (a.call (index S))).map Call.event
 
-structure Installed (A : Stage) (E : RelationEnv) (L : LanguageDef) : Prop where
+structure Installed (A : Stage) (E : RelationEnv) (L : LanguageDef.Source) : Prop where
   provider : A.provider = E
   language : A.definition = L
   reading : A.reading = .equational

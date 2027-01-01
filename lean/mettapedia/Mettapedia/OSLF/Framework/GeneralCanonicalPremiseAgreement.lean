@@ -60,7 +60,7 @@ bound to root values, the general check succeeds exactly when the canonical
 check keeps the ordinary bindings. -/
 theorem freshness_iff {rule : RewriteRule} {bound : List TypeExpr} {index : Nat}
     {assignment : Assignment} {condition : FreshnessCondition}
-    (relEnv : Engine.RelationEnv) (language : LanguageDef)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (declared : rule.premises[index]? = some (.freshness condition))
     (roots : GeneralPremise.RootValues bound.length assignment)
     (shape : FirstOrder condition.term)
@@ -81,7 +81,7 @@ theorem freshness_iff {rule : RewriteRule} {bound : List TypeExpr} {index : Nat}
       (.premise index 0 0) [] 0 assignment condition.term = some subject := instantiated
   simp only [GeneralPremise.freshnessSubject?, freshnessName_eq_resolve roots, subjectOf,
     Option.bind_eq_bind]
-  simp only [Engine.premiseStepWithEnv, readout]
+  simp only [Engine.premiseStepWithEnv, Engine.runCall_input, readout]
   cases resolved : resolveFreshVarName (ordinary assignment) condition.varName with
   | none => simp
   | some atom =>

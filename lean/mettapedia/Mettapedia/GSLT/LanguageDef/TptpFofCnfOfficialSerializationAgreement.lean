@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationLanguag
 # Exact agreement for official CNF serialization
 
 This module connects the independent allocated-CNF serializer to the authored
-serialization LanguageDef.  The proof starts with the mutually recursive term
+serialization LanguageDef.Source.  The proof starts with the mutually recursive term
 and ordered-term-list fragment.  Every successful reference result has a
 finite fuel threshold after which the authored engine has exactly that one
 result, preserving order and multiplicity.
@@ -38,7 +38,7 @@ private def rootMatches (label : String) (rule : RewriteRule) : Bool :=
   | _ => true
 
 private theorem applyRuleUsing_eq_nil_of_root_mismatch
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (rule : RewriteRule)
     (label : String) (arguments : List Pattern)
     (mismatch : rootMatches label rule = false) :
@@ -61,7 +61,7 @@ private theorem applyRuleUsing_eq_nil_of_root_mismatch
   rfl
 
 private theorem flatMap_eq_root_filter
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern)
     (label : String) (arguments : List Pattern)
     (rules : List RewriteRule) :
@@ -82,7 +82,7 @@ private theorem flatMap_eq_root_filter
       | true => simp [inductionHypothesis]
 
 private theorem rewriteAt_eq_root_filter
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (label : String) (arguments : List Pattern) :
     rewriteAt base lang (fuel + 1) (.apply label arguments) =
       (lang.rewrites.filter (rootMatches label)).flatMap fun rule =>
@@ -178,7 +178,7 @@ def EventuallyExact (plan : LexicalPlan) (source result : Pattern) : Prop :=
       [result]
 
 private theorem mem_rewriteAt_mono_fuel
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {fuel largerFuel : Nat} {source target : Pattern}
     (member : target ∈ rewriteAt base lang fuel source)
     (enough : fuel ≤ largerFuel) :

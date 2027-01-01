@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 /-!
 # Proof-relevant paths for bounded first-reduct normalization
 
-`normalizeFirstUsing` executes an authored `LanguageDef` with an explicit
+`normalizeFirstUsing` executes an authored `LanguageDef.Source` with an explicit
 relation environment, contextual-depth bound, and step bound.  This module
 retains the corresponding GSLT path.  It does not introduce another execution
 relation: every edge is justified by membership in the actual `rewriteAt`
@@ -32,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.TotalGSLT
 /-- A bounded normalizer result retains its exact endpoint, its actual GSLT
 path, agreement with the executable normalizer, and resource facts. -/
 structure Run
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (laws : ReductionRespectsEquationsUsing relations language)
     (contextFuel stepFuel : Nat) (term : Pattern) where
   endpoint : Pattern
@@ -49,7 +49,7 @@ structure Run
 /-- Execute the deterministic first-reduct strategy while retaining every
 authored GSLT edge. -/
 def normalizeFirstRunUsing
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (laws : ReductionRespectsEquationsUsing relations language)
     (contextFuel : Nat) :
     (stepFuel : Nat) → (term : Pattern) →
@@ -104,7 +104,7 @@ def normalizeFirstRunUsing
 /-- Executable normalization cannot retain more target edges than its explicit
 step budget. -/
 theorem normalizeFirstRunUsing_length_le
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (laws : ReductionRespectsEquationsUsing relations language)
     (contextFuel stepFuel : Nat) (term : Pattern) :
     (normalizeFirstRunUsing relations language laws contextFuel
@@ -115,7 +115,7 @@ theorem normalizeFirstRunUsing_length_le
 /-- With positive step fuel, an available authored reduct forces the retained
 normalization path to be nonempty. -/
 theorem normalizeFirstRunUsing_length_pos
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (laws : ReductionRespectsEquationsUsing relations language)
     (contextFuel stepFuel : Nat) (term : Pattern)
     (positiveFuel : 0 < stepFuel)

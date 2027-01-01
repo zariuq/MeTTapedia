@@ -92,7 +92,7 @@ def caseBodyCongruence : RewriteRule where
          { «name» := "B", site := .premise 0 0 0, path := [], arguments := [.bvar 1, .bvar 0] },
          { «name» := "C", site := .premise 0 0 1, path := [], arguments := [.bvar 1, .bvar 0] }] }
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "SortedLetCase"
   types := ["Value", "Computation"]
   terms :=

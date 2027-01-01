@@ -92,7 +92,7 @@ def apart (x y : Pattern) : Call :=
 def compare (leg : Phase) (p : Call) :=
   letsAt input.definition output.definition
 where
-  letsAt (l k : LanguageDef) := (
+  letsAt (l k : LanguageDef.Source) := (
     checkStep source l p.start p.proof == some p.finish,
     Native.accepts .rows (image leg) source l target k p,
     Native.accepts .native (image leg) source l doubled k p,

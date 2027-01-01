@@ -1176,10 +1176,10 @@ theorem canonicalize_parallel_flatten
 /-- A validated reflective presentation cannot identify quote and drop:
 validation checks that their constructor labels differ. -/
 theorem quoteConstructor_ne_dropConstructor_of_validate
-    (language : LanguageDef) (declaration : ReflectivePresentationDecl)
+    (language : LanguageDef.Source) (declaration : ReflectivePresentationDecl)
     (valid : language.validateReflectivePresentation declaration = []) :
     declaration.quoteConstructor ≠ declaration.dropConstructor := by
-  rcases LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
+  rcases LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil
       language declaration valid with ⟨witness⟩
   exact witness.quoteDropDistinct
 
@@ -1194,7 +1194,7 @@ theorem canonicalEquivalent_eq_true_iff
       canonicalize declaration left = canonicalize declaration right := by
   simp [canonicalEquivalent]
 
-/-- Rule-aware matching compiled from the authored `LanguageDef`.
+/-- Rule-aware matching compiled from the authored `LanguageDef.Source`.
 
 Only repeated metavariable consistency changes for the selected reflective
 rule.  Constructor matching, binder handling, and collection search remain
@@ -1209,7 +1209,7 @@ def matchPatternForRuleUsing
 
 /-- Match an authored rule in the five-field, reflection-free core. -/
 def matchPatternForRule
-    (_language : LanguageDef) (rule : RewriteRule)
+    (_language : LanguageDef.Source) (rule : RewriteRule)
     (term : Pattern) : List Bindings :=
   matchPatternForRuleUsing .empty rule term
 
@@ -1250,7 +1250,7 @@ theorem matchPatternForRule_eq_syntactic_of_no_presentation
   exact matchingPresentationForRule?_eq_none_of_no_rules empty rule
 
 @[simp] theorem matchPatternForRule_eq_syntactic
-    (language : LanguageDef) (rule : RewriteRule) (term : Pattern) :
+    (language : LanguageDef.Source) (rule : RewriteRule) (term : Pattern) :
     matchPatternForRule language rule term = matchPattern rule.left term := by
   simp [matchPatternForRule, matchPatternForRuleUsing,
     ReflectionProfile.empty, matchingPresentationForRule?,

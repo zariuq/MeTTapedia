@@ -67,11 +67,11 @@ def rootDeclared (rule : RewriteRule) : Bool :=
   (rule.left.freeFvarNames ++ rule.right.freeFvarNames).all fun name =>
     rule.typeContext.any fun entry => entry.1 == name
 
-def grammarPlan? (language : LanguageDef) (rule : RewriteRule) : Option BindingPlan :=
+def grammarPlan? (language : LanguageDef.Source) (rule : RewriteRule) : Option BindingPlan :=
   (GeneralRuleBindingGrammar.infer? language rule).map fun result =>
     ⟨result.spec, .inferredGrammar result.extraTypes⟩
 
-def compile? (language : LanguageDef) (rule : RewriteRule) : Option BindingPlan :=
+def compile? (language : LanguageDef.Source) (rule : RewriteRule) : Option BindingPlan :=
   match rule.bindings with
   | some spec =>
       if admittedFor rule spec && dependencySortsDeclared language spec then
@@ -84,7 +84,7 @@ def compile? (language : LanguageDef) (rule : RewriteRule) : Option BindingPlan 
         some ⟨spec, .inferredRootInputs⟩
       else grammarPlan? language rule
 
-theorem compile_admitted {language : LanguageDef} {rule : RewriteRule} {plan : BindingPlan}
+theorem compile_admitted {language : LanguageDef.Source} {rule : RewriteRule} {plan : BindingPlan}
     (compiled : compile? language rule = some plan) :
     admittedFor (plan.elaborate rule) plan.spec = true ∧
       dependencySortsDeclared language plan.spec = true := by
@@ -115,7 +115,7 @@ theorem compile_admitted {language : LanguageDef} {rule : RewriteRule} {plan : B
         subst plan
         exact GeneralRuleBindingGrammar.infer_admitted inferred
 
-theorem compile_origin {language : LanguageDef} {rule : RewriteRule} {plan : BindingPlan}
+theorem compile_origin {language : LanguageDef.Source} {rule : RewriteRule} {plan : BindingPlan}
     (compiled : compile? language rule = some plan) :
     (plan.origin = .authored ∧ rule.bindings = some plan.spec) ∨
       (plan.origin = .inferredRootInputs ∧ rule.bindings = none ∧

@@ -31,13 +31,13 @@ open Mettapedia.OSLF.Framework.CategoryBridge
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.LangMorphism
 
-/-- Runtime/behavioral indexed doctrine induced by `LanguageDef`. -/
+/-- Runtime/behavioral indexed doctrine induced by `LanguageDef.Source`. -/
 structure RuntimeBehavioralIndexedDoctrine where
   /-- Runtime transition modality. -/
-  Diamond : ∀ lang : LanguageDef,
+  Diamond : ∀ lang : LanguageDef.Source,
     EquationPredicate (langGSLT lang) → EquationPredicate (langGSLT lang)
   /-- Runtime predecessor modality. -/
-  Box : ∀ lang : LanguageDef,
+  Box : ∀ lang : LanguageDef.Source,
     EquationPredicate (langGSLT lang) → EquationPredicate (langGSLT lang)
   /-- Per-language modal Galois connection. -/
   galois : ∀ lang, GaloisConnection (Diamond lang) (Box lang)
@@ -49,7 +49,7 @@ structure RuntimeBehavioralIndexedDoctrine where
   /-- Generated OSLF system for each runtime language wrapper. -/
   oslf : ∀ lang (procSort : String), OSLFTypeSystem (langRewriteSystem lang procSort)
   /-- Sort-indexed behavioral fiber family. -/
-  fiberFamily : ∀ (_lang : LanguageDef) (_procSort : String), String → Type
+  fiberFamily : ∀ (_lang : LanguageDef.Source) (_procSort : String), String → Type
 
 /-- Canonical doctrine instance from existing OSLF synthesis. -/
 noncomputable def mettaILRuntimeBehavioralDoctrine : RuntimeBehavioralIndexedDoctrine where
@@ -61,15 +61,15 @@ noncomputable def mettaILRuntimeBehavioralDoctrine : RuntimeBehavioralIndexedDoc
   fiberFamily := fun lang procSort => langOSLFFiberFamily lang procSort
 
 /-- The doctrine recovers the framework's per-language modal adjunction. -/
-@[simp] theorem doctrine_modalAdjunction_eq (lang : LanguageDef) :
+@[simp] theorem doctrine_modalAdjunction_eq (lang : LanguageDef.Source) :
     mettaILRuntimeBehavioralDoctrine.modalAdjunction lang = langModalAdjunction lang := rfl
 
 /-- The doctrine recovers the framework's per-language modal Galois connection. -/
-@[simp] theorem doctrine_galois_eq (lang : LanguageDef) :
+@[simp] theorem doctrine_galois_eq (lang : LanguageDef.Source) :
     mettaILRuntimeBehavioralDoctrine.galois lang = langGalois lang := rfl
 
 /-- Presheaf-primary and wrapper-fiber views coincide for any language wrapper. -/
-noncomputable def doctrine_fiberAgreement (lang : LanguageDef) (procSort : String := "Proc") :
+noncomputable def doctrine_fiberAgreement (lang : LanguageDef.Source) (procSort : String := "Proc") :
     (predFibrationPresheafPrimary
       (C := CategoryTheory.Discrete String)
       (instC := inferInstance)).Sub
@@ -83,7 +83,7 @@ noncomputable def doctrine_fiberAgreement (lang : LanguageDef) (procSort : Strin
 
 /-- Morphisms preserve the doctrine's equation-respecting diamond modality. -/
 theorem doctrine_morphism_preserves_diamond
-    {L₁ L₂ : LanguageDef} {sc : Pattern → Pattern → Prop}
+    {L₁ L₂ : LanguageDef.Source} {sc : Pattern → Pattern → Prop}
     (m : LanguageMorphism L₁ L₂ sc)
     {φ : EquationPredicate (langGSLT L₁)} {p : Pattern}
     (h : mettaILRuntimeBehavioralDoctrine.Diamond L₁ φ p) :

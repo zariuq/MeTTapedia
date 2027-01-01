@@ -71,7 +71,7 @@ noncomputable def atomSemWithIdentity
 
 /-- Identity-aware observations admitted to a language's canonical OSLF. -/
 noncomputable def equationAtomSemWithIdentityUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (cfg : IdentityAtomLayerConfig Entity Query)
     (W : State) (threshold : ℝ≥0∞) : EquationAtomSemUsing relEnv lang :=
   saturateAtomSemUsing relEnv lang (atomSemWithIdentity cfg W threshold)
@@ -215,7 +215,7 @@ theorem checkLangUsing_sat_sound_withIdentity
     (cfg : IdentityAtomLayerConfig Entity Query)
     (W : State)
     (threshold : ℝ≥0∞)
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {I_check : AtomCheck}
     (h_atoms :
       ∀ a p, I_check a p = true →

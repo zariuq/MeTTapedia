@@ -50,7 +50,7 @@ protected def buildingRule : GrammarRule :=
     syntaxPattern := [] }
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedCollectionMovement.Controls (buildingRule)
 
-protected def lang : LanguageDef := { LanguageDef.empty "two binding rooms" with terms := [buildingRule] }
+protected def lang : LanguageDef.Source := { LanguageDef.Source.empty "two binding rooms" with terms := [buildingRule] }
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedCollectionMovement.Controls (lang)
 protected def free : FreeTypeContext := .empty
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedCollectionMovement.Controls (free)

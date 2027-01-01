@@ -135,7 +135,7 @@ def judgmentNames : List String :=
   ((List.range names.sorts.length).filter fun sort =>
     ((theory.sortSignature sort).map (·.provable)).getD false).map (sortName names)
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "mm0"
     types := names.sorts.map TypeDecl.plain
     terms := constructorRules names theory
@@ -197,7 +197,7 @@ theorem sortNames_sourceLanguage :
 
 theorem typeNames_sourceLanguage :
     (sourceLanguage names theory).typeNames = names.sorts := by
-  simp [LanguageDef.typeNames, sourceLanguage, TypeDecl.plain, Function.comp_def]
+  simp [LanguageDef.Source.typeNames, sourceLanguage, TypeDecl.plain, Function.comp_def]
 
 theorem constructorNames_sourceLanguage :
     constructorNames (sourceLanguage names theory) = names.terms := by
@@ -642,7 +642,7 @@ theorem definitions_sourceLanguage (names : Names) (theory : Theory) :
 
 theorem usesCollection_sourceLanguage (names : Names) (theory : Theory) (kind : CollType) :
     (sourceLanguage names theory).usesCollection kind = false := by
-  simp only [LanguageDef.usesCollection, List.any_eq_false]
+  simp only [LanguageDef.Source.usesCollection, List.any_eq_false]
   intro rule member
   obtain ⟨index, -, rfl⟩ := mem_constructorRules member
   rw [Bool.not_eq_true]
@@ -651,7 +651,7 @@ theorem usesCollection_sourceLanguage (names : Names) (theory : Theory) (kind : 
 
 theorem hasAlgebraDeclarations_sourceLanguage (names : Names) (theory : Theory) :
     (sourceLanguage names theory).hasAlgebraDeclarations = false := by
-  simp only [LanguageDef.hasAlgebraDeclarations, List.any_eq_false]
+  simp only [LanguageDef.Source.hasAlgebraDeclarations, List.any_eq_false]
   intro rule member
   obtain ⟨index, -, rfl⟩ := mem_constructorRules member
   simp [constructorRule]

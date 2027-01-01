@@ -41,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.SchematicTransport (Terms PresentationMap)
 open Mettapedia.GSLT.LanguageDef.CIGSLT (mapOneHoleContext mapOneHoleContext_fill)
 open Scoped (typedContexts)
 
-variable {s : LanguageDefSymbolMap} {l k : LanguageDef}
+variable {s : LanguageDefSymbolMap} {l k : LanguageDef.Source}
 
 /-! ## Typing along a map of declarations -/
 
@@ -210,7 +210,7 @@ theorem program_map (m : Terms s l k) {sort : String} {x : Pattern}
 /-! ## Interpretations between stages -/
 
 /-- A stage of an authored language read at the presentation boundary. -/
-def presented (l : LanguageDef) (env : Engine.RelationEnv) (select : Nat → Bool) :
+def presented (l : LanguageDef.Source) (env : Engine.RelationEnv) (select : Nat → Bool) :
     IndExecution.Language :=
   ⟨⟨l, env, .presentation⟩, select⟩
 
@@ -258,7 +258,7 @@ instance (L : IndExecution.Language) (j : String) (z : (ScopedObservations.steps
   decidable_of_iff (Typed.checkProgram L.stage.language j z = true) Typed.checkProgram_iff
 
 /-- The steps of a presented stage, each edge read with its target only. -/
-abbrev Steps (l : LanguageDef) (env : Engine.RelationEnv) (select : Nat → Bool) :=
+abbrev Steps (l : LanguageDef.Source) (env : Engine.RelationEnv) (select : Nat → Bool) :=
   bare (ScopedObservations.steps (presented l env select))
 
 /-- **Carry the answers that use no complete frontier.** Their edges are carried by the map of
@@ -276,7 +276,7 @@ noncomputable def decisive (f : PresentationMap env other l k) (select select' :
 
 /-- **Recheck in the receiving language that a state has no step**: the redex support check of
 the receiving declarations, with no relation names (`RedexSupport.excludes`). -/
-def quiet (k : LanguageDef) (other : Engine.RelationEnv) (select' : Nat → Bool) (z : Pattern) :
+def quiet (k : LanguageDef.Source) (other : Engine.RelationEnv) (select' : Nat → Bool) (z : Pattern) :
     Option (ModalReceipts.Receipt (Steps k other select') (.dia () .top) z false) :=
   if ok : RedexSupport.excludes k z [] = true then
     some (.coverage [] (fun y step => (RedexSupport.compiled_normal (names := []) .presentation

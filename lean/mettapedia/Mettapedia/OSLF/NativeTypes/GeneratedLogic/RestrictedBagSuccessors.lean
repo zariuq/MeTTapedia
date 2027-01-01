@@ -28,10 +28,10 @@ open ReferenceStep (Witness StepValid)
 open Mettapedia.GSLT.Compilation.Correctness (ScopedSearch.steps ScopedSearch.completeAt
   ScopedSearch.steps_sound ScopedSearch.steps_complete)
 
-def accepts (language : LanguageDef) (b : Block) (l : StepLabel) (s : Pattern) (w : Witness) : Bool :=
+def accepts (language : LanguageDef.Source) (b : Block) (l : StepLabel) (s : Pattern) (w : Witness) : Bool :=
   (inspect language s w).any fun q => q.check language b 0 l
 
-variable {language : LanguageDef} {b : Block} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {carrier : GrammarRule}
     {env : RelationEnv} {s t : Pattern} {l : StepLabel} {fuel : ℕ}
 
 namespace Profile
@@ -73,7 +73,7 @@ theorem labelled_iff (ok : domain language b s = true) (direct : l.isContext = f
       (saturation.stepSource (Indistinct.of_states (state ready) (state ok) before) enabled)
 
 omit profile in
-def enabled (env : RelationEnv) (language : LanguageDef) (b : Block) (fuel : ℕ) (l : StepLabel) (s : Pattern) :
+def enabled (env : RelationEnv) (language : LanguageDef.Source) (b : Block) (fuel : ℕ) (l : StepLabel) (s : Pattern) :
     Option (List Pattern) :=
   let p := prepared b s
   if !l.isContext && domain language b s && ScopedSearch.completeAt env language fuel p then

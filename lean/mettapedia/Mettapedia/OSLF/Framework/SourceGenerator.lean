@@ -246,7 +246,7 @@ theorem sourceScope_step_setoid
     (Or.inl rightHolds)
 
 
-variable (relEnv : RelationEnv) (lang : LanguageDef)
+variable (relEnv : RelationEnv) (lang : LanguageDef.Source)
 
 /-- **A declared former is read up to the equations.**  In the frame of the
 generated logic a term satisfies `headed label body` as soon as *some*

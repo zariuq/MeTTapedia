@@ -71,7 +71,7 @@ end Copies
 
 section Compress
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 variable {step : Pattern → Pattern → Prop}
 
 include laws in

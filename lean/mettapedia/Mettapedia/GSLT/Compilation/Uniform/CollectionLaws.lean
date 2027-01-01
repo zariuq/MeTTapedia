@@ -352,15 +352,15 @@ theorem mem_collectionTypes {kind : CollType} {element : TypeExpr} :
         | element inside => exact .inr inside
 
 /-- The collection types found in the parameters of a language's constructors. -/
-def languageCollectionTypes (language : LanguageDef) : List (CollType × TypeExpr) :=
+def languageCollectionTypes (language : LanguageDef.Source) : List (CollType × TypeExpr) :=
   language.terms.flatMap fun rule => rule.params.flatMap fun parameter => collectionTypes parameter.typeExpr
 
-theorem mem_languageCollectionTypes {language : LanguageDef} {kind : CollType} {element : TypeExpr} :
+theorem mem_languageCollectionTypes {language : LanguageDef.Source} {kind : CollType} {element : TypeExpr} :
     (kind, element) ∈ languageCollectionTypes language ↔
       ∃ rule ∈ language.terms, ∃ parameter ∈ rule.params, CollectionTypeOccurs kind element parameter.typeExpr := by
   simp only [languageCollectionTypes, List.mem_flatMap, mem_collectionTypes]
 
-theorem elementsHaveType_iff {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem elementsHaveType_iff {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {element : TypeExpr} : ∀ {elements : List Pattern},
       ElementsHaveType language free bound elements element ↔ ∀ x ∈ elements, HasType language free bound x element
   | [] => ⟨fun _ _ inside => absurd inside List.not_mem_nil, fun _ => .nil _ _⟩
@@ -378,7 +378,7 @@ theorem elementsHaveType_iff {language : LanguageDef} {free : FreeTypeContext} {
           (elementsHaveType_iff.mpr fun y inside => all y (List.mem_cons_of_mem _ inside))
 
 /-- **A collection type of a list is one of its permutations.** -/
-theorem collectionTypedAt_perm {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+theorem collectionTypedAt_perm {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
     {elements elements' : List Pattern} (typed : CollectionTypedAt language rule kind elements)
     (perm : elements.Perm elements') : CollectionTypedAt language rule kind elements' := by
   obtain ⟨parameter, member, element, occurs, free, bound, hasType⟩ := typed
@@ -393,7 +393,7 @@ theorem isData_value (r : GrammarRule) (k : CollType) (xs : List Pattern) :
   cases h : r.collectionRepresentation <;> simp [collectionValue,h,isData,isDataList]
 
 /-- **The laws relate data to data only.** -/
-theorem derivedInstance_data {language : LanguageDef} {s t : Pattern} (derived : DerivedInstance language s t) :
+theorem derivedInstance_data {language : LanguageDef.Source} {s t : Pattern} (derived : DerivedInstance language s t) :
     isData s = true ↔ isData t = true := by
   cases derived with
   | bagPerm _ _ perm =>
@@ -434,13 +434,13 @@ theorem derivedInstance_data {language : LanguageDef} {s t : Pattern} (derived :
 /-! ## Lawful algebras -/
 
 /-- Whether the unit of an algebra, when it has one, is a constructor of the rule's category with no parameters. -/
-def unitDeclared (language : LanguageDef) (rule : GrammarRule) (algebra : CollectionAlgebra) : Bool :=
+def unitDeclared (language : LanguageDef.Source) (rule : GrammarRule) (algebra : CollectionAlgebra) : Bool :=
   match algebra.unit with
   | none => true
   | some label => language.terms.any fun unitRule =>
       unitRule.label == label && unitRule.category == rule.category && unitRule.params.isEmpty
 
-theorem unitDeclared_iff {language : LanguageDef} {rule : GrammarRule} {algebra : CollectionAlgebra} :
+theorem unitDeclared_iff {language : LanguageDef.Source} {rule : GrammarRule} {algebra : CollectionAlgebra} :
     unitDeclared language rule algebra = true ↔ ∀ unit, algebra.unit = some unit →
       ∃ unitRule ∈ language.terms, unitRule.label = unit ∧ unitRule.category = rule.category ∧
         unitRule.params = [] := by
@@ -449,14 +449,14 @@ theorem unitDeclared_iff {language : LanguageDef} {rule : GrammarRule} {algebra 
 
 /-- **The kind and the algebra of a rule whose algebra is lawful**: its single parameter is a collection of its own
 category, and its unit, when it has one, is a constructor of that category with no parameters. -/
-def algebraOf? (language : LanguageDef) (rule : GrammarRule) : Option (CollType × CollectionAlgebra) :=
+def algebraOf? (language : LanguageDef.Source) (rule : GrammarRule) : Option (CollType × CollectionAlgebra) :=
   rule.algebra?.bind fun algebra =>
     match rule.params with
     | [.simple _ (.collection kind (.base category))] =>
         if category = rule.category ∧ unitDeclared language rule algebra = true then some (kind, algebra) else none
     | _ => none
 
-theorem algebraOf?_iff {language : LanguageDef} {rule : GrammarRule} (member : rule ∈ language.terms)
+theorem algebraOf?_iff {language : LanguageDef.Source} {rule : GrammarRule} (member : rule ∈ language.terms)
     {kind : CollType} {algebra : CollectionAlgebra} :
     algebraOf? language rule = some (kind, algebra) ↔ AlgebraRule language rule kind algebra := by
   constructor
@@ -496,7 +496,7 @@ def guardClause (kind : CollType) (element : TypeExpr) : Clause :=
       (appTerm (symTerm 0) (appTerm (closedTerm kind (.var 0)) (typeRowTerm (.collection kind element)))) unit] }
 
 /-- The guards of a language: one for each collection type found in its parameters. -/
-def guardClauses (language : LanguageDef) : List Clause :=
+def guardClauses (language : LanguageDef.Source) : List Clause :=
   (languageCollectionTypes language).map fun pair => guardClause pair.1 pair.2
 
 /-- The goal that a collection of a kind has a collection type found in the parameters. -/
@@ -587,7 +587,7 @@ def algebraLaws (kind : CollType) (rule : GrammarRule) (algebra : CollectionAlge
   | none => []
 
 /-- **The clauses of the laws of a language**: those of bags and sets, and those of each declared algebra at its own operation. -/
-def lawClauses (language : LanguageDef) : List Clause :=
+def lawClauses (language : LanguageDef.Source) : List Clause :=
   kindLaws ++ language.terms.flatMap fun rule =>
     match algebraOf? language rule with
     | some (kind, algebra) =>
@@ -637,7 +637,7 @@ theorem algebraLaws_moded (kind : CollType) (rule : GrammarRule) (algebra : Coll
     · simp at inUnit
 
 /-- A clause of the laws of an algebra is a clause of the laws of a language whose rule it is. -/
-theorem mem_lawClauses_of_algebra {language : LanguageDef} {c : Clause}
+theorem mem_lawClauses_of_algebra {language : LanguageDef.Source} {c : Clause}
     (inside : c ∈ lawClauses language) : c ∈ kindLaws ∨ ∃ rule ∈ language.terms, ∃ kind algebra,
       algebraOf? language rule = some (kind, algebra) ∧
         c ∈ algebraLaws kind rule algebra := by
@@ -651,18 +651,18 @@ theorem mem_lawClauses_of_algebra {language : LanguageDef} {c : Clause}
         simp only [found] at inAlgebra
         exact .inr ⟨rule, ruleIn, kind, algebra, found, inAlgebra⟩
 
-theorem lawClauses_moded (language : LanguageDef) : ∀ c ∈ lawClauses language, Moded c := by
+theorem lawClauses_moded (language : LanguageDef.Source) : ∀ c ∈ lawClauses language, Moded c := by
   intro c inside
   rcases mem_lawClauses_of_algebra inside with inKind | ⟨rule, -, kind, algebra, -, inAlgebra⟩
   · exact kindLaws_moded c inKind
   · exact algebraLaws_moded kind rule algebra c inAlgebra
 
-theorem guardClauses_moded (language : LanguageDef) : ∀ c ∈ guardClauses language, Moded c := by
+theorem guardClauses_moded (language : LanguageDef.Source) : ∀ c ∈ guardClauses language, Moded c := by
   intro c inside
   obtain ⟨pair, -, rfl⟩ := List.mem_map.mp inside
   exact guardClause_moded pair.1 pair.2
 
-theorem lawClauses_relation {language : LanguageDef} {c : Clause} (inside : c ∈ lawClauses language) :
+theorem lawClauses_relation {language : LanguageDef.Source} {c : Clause} (inside : c ∈ lawClauses language) :
     c.relation = lawRelation := by
   rcases mem_lawClauses_of_algebra inside with inKind | ⟨rule, -, kind, algebra, -, inAlgebra⟩
   · simp only [kindLaws, List.mem_cons, List.not_mem_nil, or_false] at inKind
@@ -678,7 +678,7 @@ theorem lawClauses_relation {language : LanguageDef} {c : Clause} (inside : c �
         rcases inUnit with rfl | rfl | rfl | rfl <;> rfl
       · simp at inUnit
 
-theorem guardClauses_relation {language : LanguageDef} {c : Clause} (inside : c ∈ guardClauses language) :
+theorem guardClauses_relation {language : LanguageDef.Source} {c : Clause} (inside : c ∈ guardClauses language) :
     c.relation = guardRelation := by
   obtain ⟨pair, -, rfl⟩ := List.mem_map.mp inside
   rfl
@@ -686,7 +686,7 @@ theorem guardClauses_relation {language : LanguageDef} {c : Clause} (inside : c 
 /-! ## A program with the laws -/
 
 /-- **A program with the clauses of the laws of a language**, and of typing, lists and picking. -/
-structure LawProgram (language : LanguageDef) (R : Relations) (program : List Clause) : Prop where
+structure LawProgram (language : LanguageDef.Source) (R : Relations) (program : List Clause) : Prop where
   typed : TypedProgram language R program
   picks : ∀ c ∈ pickClauses, c ∈ program
   onlyPicks : ∀ c ∈ program, c.relation = pickRelation → c ∈ pickClauses
@@ -699,7 +699,7 @@ structure LawProgram (language : LanguageDef) (R : Relations) (program : List Cl
 
 section Laws
 
-variable {language : LanguageDef} {R : Relations} {program : List Clause}
+variable {language : LanguageDef.Source} {R : Relations} {program : List Clause}
 
 /-- A derived guard gives a typing of the collection at a parameter. -/
 theorem guard_sound (laws : LawProgram language R program) {kind : CollType} {elements : List Pattern} :

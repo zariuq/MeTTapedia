@@ -32,7 +32,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern FreeTypeContext)
 open Mettapedia.OSLF.Framework.FiniteModels (Signature)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
 
 /-- **Deciders combined**: the first one's answer, or else the second's. -/
 def Decider.orElse (first second : Decider relEnv language reading) : Decider relEnv language reading where
@@ -71,7 +71,7 @@ def termsOfSort : ℕ → String → List Pattern
       | none => []
 
 /-- A candidate is a closed object the checker types at the sort. -/
-def typedCandidate (language : LanguageDef) (sort : String) (candidate : Pattern) : Bool :=
+def typedCandidate (language : LanguageDef.Source) (sort : String) (candidate : Pattern) : Bool :=
   isObjectPattern candidate && checkCarrierTyped language (.base sort) candidate
 
 theorem typed_of_candidate {sort : String} {candidate : Pattern} (checked : typedCandidate language sort candidate = true) :

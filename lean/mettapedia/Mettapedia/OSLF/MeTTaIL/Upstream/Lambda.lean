@@ -37,7 +37,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 
 open LanguageDefDSL in
 /-- Upstream's declaration. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   languageDef! {
     name : "Lambda"
     types {
@@ -58,7 +58,7 @@ def language : LanguageDef :=
   }
 
 /-- The language in core form. -/
-def reduced : LanguageDef :=
+def reduced : LanguageDef.Source :=
   match language.toCore with
   | .ok core => core.language
   | .error _ => language

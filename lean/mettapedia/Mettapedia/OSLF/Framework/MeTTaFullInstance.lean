@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
 public import Mettapedia.OSLF.Formula
 
 /-!
-# MeTTa Full Legacy LanguageDef Client (OSLF)
+# MeTTa Full Legacy LanguageDef.Source Client (OSLF)
 
 End-to-end OSLF bridge for the first spec-facing legacy
 `MeTTaCore.FullLanguageDef` language slice.
@@ -25,13 +25,13 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Formula
 
-abbrev mettaFullLegacy : LanguageDef :=
+abbrev mettaFullLegacy : LanguageDef.Source :=
   Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef.mettaFullLegacy
 abbrev mettaFullLegacyOSLF :=
   Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef.mettaFullLegacyOSLF
 
 /-- Compatibility aliases retained for downstream imports during migration. -/
-abbrev mettaFull : LanguageDef := mettaFullLegacy
+abbrev mettaFull : LanguageDef.Source := mettaFullLegacy
 abbrev mettaFullOSLF := mettaFullLegacyOSLF
 
 theorem mettaFull_aligned : MeTTaIL.ReferenceStep.ReferenceProfile mettaFull :=

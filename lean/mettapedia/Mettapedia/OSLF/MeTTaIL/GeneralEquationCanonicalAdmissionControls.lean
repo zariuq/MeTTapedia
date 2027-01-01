@@ -27,7 +27,7 @@ def rawTarget : RewriteRule where
   left := .apply "A" []
   right := .apply "Nu" [.lambda (some "display") (.apply "A" [])]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "canonical-target-control"
   types := ["Proc", "Name"]
   terms := [

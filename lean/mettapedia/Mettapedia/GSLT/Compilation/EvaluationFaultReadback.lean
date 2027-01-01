@@ -17,7 +17,7 @@ invariant loaded state because each reachable scan has a represented move.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
@@ -27,7 +27,7 @@ open Mettapedia.Machines.Refocusing (BranchingStrategy Decomposition)
 open private settled located search_walk read_path preserves_path from Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 namespace Faults
-variable {m : Machine} {layout : Layout} {l : LanguageDef} {sort : String} {env targetEnv : RelationEnv}
+variable {m : Machine} {layout : Layout} {l : LanguageDef.Source} {sort : String} {env targetEnv : RelationEnv}
 variable {view : Rendering m layout sort} (run : Realization m layout l sort env targetEnv view)
 
 /-- The scan can be partway through the source decomposition. It does not publish a result then. -/

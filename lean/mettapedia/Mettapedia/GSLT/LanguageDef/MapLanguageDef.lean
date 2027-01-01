@@ -14,7 +14,7 @@ membership transport lemmas supply the bridge used when a mapped presentation
 is included into a larger validated target.
 
 This is not by itself a functor on validated structural presentations.  Its
-image is a raw `LanguageDef`, not a `ValidatedLanguageDef`: a
+image is a raw `LanguageDef.Source`, not a `ValidatedLanguageDef`: a
 non-injective sort action can collapse two authored sorts onto one name, so
 validity is not preserved automatically.  The concluding canaries record one
 positive image computation and that exact failure.
@@ -29,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- Apply a symbol action to every declaration list of a presentation.  The
 language name is not a symbol namespace and is retained. -/
 def mapLanguageDef (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) : LanguageDef :=
+    (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     types := language.types.map (mapTypeDecl symbols)
     terms := language.terms.map (mapGrammarRule symbols)
@@ -37,26 +37,26 @@ def mapLanguageDef (symbols : LanguageDefSymbolMap)
     rewrites := language.rewrites.map (mapRewriteRule symbols) }
 
 @[simp] theorem mapLanguageDef_name (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     (mapLanguageDef symbols language).name = language.name := rfl
 
 @[simp] theorem mapLanguageDef_types (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     (mapLanguageDef symbols language).types =
       language.types.map (mapTypeDecl symbols) := rfl
 
 @[simp] theorem mapLanguageDef_terms (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     (mapLanguageDef symbols language).terms =
       language.terms.map (mapGrammarRule symbols) := rfl
 
 @[simp] theorem mapLanguageDef_equations (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     (mapLanguageDef symbols language).equations =
       language.equations.map (mapEquation symbols) := rfl
 
 @[simp] theorem mapLanguageDef_rewrites (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     (mapLanguageDef symbols language).rewrites =
       language.rewrites.map (mapRewriteRule symbols) := rfl
 
@@ -70,7 +70,7 @@ private theorem listMapEqSelf {α : Type} {function : α → α}
       simp [pointwise head, inductionHypothesis]
 
 /-- The identity symbol action leaves every presentation unchanged. -/
-@[simp] theorem mapLanguageDef_id (language : LanguageDef) :
+@[simp] theorem mapLanguageDef_id (language : LanguageDef.Source) :
     mapLanguageDef LanguageDefSymbolMap.id language = language := by
   cases language
   simp [mapLanguageDef, listMapEqSelf mapTypeDecl_id,
@@ -79,7 +79,7 @@ private theorem listMapEqSelf {α : Type} {function : α → α}
 
 /-- Composite symbol actions act by consecutive application. -/
 theorem mapLanguageDef_comp (first second : LanguageDefSymbolMap)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     mapLanguageDef (first.comp second) language =
       mapLanguageDef second (mapLanguageDef first language) := by
   cases language
@@ -88,28 +88,28 @@ theorem mapLanguageDef_comp (first second : LanguageDefSymbolMap)
 /-! ## Membership transport into the image -/
 
 theorem mem_types_mapLanguageDef (symbols : LanguageDefSymbolMap)
-    {declaration : TypeDecl} {language : LanguageDef}
+    {declaration : TypeDecl} {language : LanguageDef.Source}
     (membership : List.Mem declaration language.types) :
     List.Mem (mapTypeDecl symbols declaration)
       (mapLanguageDef symbols language).types :=
   List.mem_map_of_mem membership
 
 theorem mem_terms_mapLanguageDef (symbols : LanguageDefSymbolMap)
-    {rule : GrammarRule} {language : LanguageDef}
+    {rule : GrammarRule} {language : LanguageDef.Source}
     (membership : List.Mem rule language.terms) :
     List.Mem (mapGrammarRule symbols rule)
       (mapLanguageDef symbols language).terms :=
   List.mem_map_of_mem membership
 
 theorem mem_equations_mapLanguageDef (symbols : LanguageDefSymbolMap)
-    {equation : Equation} {language : LanguageDef}
+    {equation : Equation} {language : LanguageDef.Source}
     (membership : List.Mem equation language.equations) :
     List.Mem (mapEquation symbols equation)
       (mapLanguageDef symbols language).equations :=
   List.mem_map_of_mem membership
 
 theorem mem_rewrites_mapLanguageDef (symbols : LanguageDefSymbolMap)
-    {rewrite : RewriteRule} {language : LanguageDef}
+    {rewrite : RewriteRule} {language : LanguageDef.Source}
     (membership : List.Mem rewrite language.rewrites) :
     List.Mem (mapRewriteRule symbols rewrite)
       (mapLanguageDef symbols language).rewrites :=
@@ -118,7 +118,7 @@ theorem mem_rewrites_mapLanguageDef (symbols : LanguageDefSymbolMap)
 /-- Sort-name membership (the `String`-in-`List TypeDecl` sense used by
 `LangSort`) transports along the sort action. -/
 theorem sortName_mem_mapLanguageDef (symbols : LanguageDefSymbolMap)
-    {sortName : String} {language : LanguageDef}
+    {sortName : String} {language : LanguageDef.Source}
     (membership : sortName ∈ language.types) :
     symbols.sort sortName ∈ (mapLanguageDef symbols language).types := by
   have named : sortName ∈ language.types.map (·.name) := membership
@@ -132,7 +132,7 @@ theorem sortName_mem_mapLanguageDef (symbols : LanguageDefSymbolMap)
 
 /-! ## Canaries -/
 
-def twoSortCanary : LanguageDef :=
+def twoSortCanary : LanguageDef.Source :=
   { name := "map-canary"
     types := [TypeDecl.plain "Data", TypeDecl.plain "Ctrl"]
     terms := []
@@ -158,7 +158,7 @@ theorem mapLanguageDef_can_break_validity :
     (mapLanguageDef collapseSorts twoSortCanary).validate ≠ [] := by
   intro validated
   have nodup :=
-    LanguageDef.typeNames_nodup_of_validate_eq_nil _ validated
+    LanguageDef.Source.typeNames_nodup_of_validate_eq_nil _ validated
   exact absurd nodup (by decide)
 
 #print axioms mapLanguageDef_id

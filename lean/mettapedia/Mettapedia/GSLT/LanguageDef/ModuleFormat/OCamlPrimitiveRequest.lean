@@ -18,7 +18,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem primitive_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem primitive_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (operator : OCaml.Primitive) (arguments : List OCaml.Value)
     (pool : List OCaml.MatchPattern) (rest : OCaml.Continuation) (encodedRest : Pattern)
     (resolved : continuation? pool rest = some encodedRest) :

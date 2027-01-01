@@ -103,7 +103,7 @@ theorem at_remainder (found : bs.lookup x = some p) :
       cases captureDepth x 0 sites <;> simp [liftBVarsList_eq_map,map_liftBVars_zero]
     · simp [same]
 
-variable {l : LanguageDef} {f : FreeTypeContext} {A Γ : List TypeExpr} {s : TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {A Γ : List TypeExpr} {s : TypeExpr}
     (c : Cell l f A Γ s)
 
 /-- The first body index that would change. This does not construct

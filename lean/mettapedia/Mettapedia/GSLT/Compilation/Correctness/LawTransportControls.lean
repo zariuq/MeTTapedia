@@ -28,9 +28,9 @@ open Mettapedia.GSLT.Compilation.Correctness.TypedConversion.Splits (child alias
 def call := Premise.scopedStep ⟨[obj],obj,a,b⟩
 def gate : Equation := ⟨"Gate",[],[call,call],a,b,some ⟨[],[]⟩⟩
 
-def first := LanguageDef.ofCore "First" [.plain "T"]
+def first := LanguageDef.Source.ofRows "First" [.plain "T"]
   [constant "A",constant "B"] [gate,aliasLaw] [child "Use"]
-def second := LanguageDef.ofCore "Second" [.plain "T"]
+def second := LanguageDef.Source.ofRows "Second" [.plain "T"]
   [constant "C",constant "A",constant "B"] [aliasLaw,gate] [child "Left",child "Right"]
 
 def old := (TypedOccurrenceReader.read first [⟨"ok",[obj]⟩]).toOption.get (by decide +kernel)
@@ -89,7 +89,7 @@ theorem typed {Γ p c} (ok : HasType first .empty Γ p c) : HasType second .empt
     change [constant "A",constant "B"] ⊆ [constant "C",constant "A",constant "B"]
     exact List.subset_cons_of_subset _ (List.Subset.refl _))
 
-theorem ports (l : LanguageDef) (env : RelationEnv) (U : EquationClosure.Theory) :
+theorem ports (l : LanguageDef.Source) (env : RelationEnv) (U : EquationClosure.Theory) :
     (Tree.obligations children).available env l U ↔ [b] ∈ env.tuples "ok" [a] ∧ U.r b a := by
   have same : Tree.obligations children = Splits.changed.ports := rfl
   rw [same]

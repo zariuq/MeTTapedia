@@ -56,7 +56,7 @@ include valid block prior
 theorem declared (member : c ∈ typeInfos r.d r.isUnsafe) : c.type.NamesIn P := by
   obtain ⟨head,seen,rfl⟩ := List.mem_map.mp member
   have formed := block.formed
-  change Nested.Staged _ _ _ _ at formed
+  change Nested.Staged _ _ _ _ r.isUnsafe at formed
   have ty := (formed.declared head seen).2.2.2
   rw [InductDecl.container_of_take seen] at ty
   obtain ⟨l,h⟩ := ty

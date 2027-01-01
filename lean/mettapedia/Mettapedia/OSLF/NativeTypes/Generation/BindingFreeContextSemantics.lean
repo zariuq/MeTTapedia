@@ -106,7 +106,7 @@ theorem closeFree_object (depth : Nat) (declarations : FreeDeclarations) (patter
 
 /-- Closing consumes the selected free lookup and preserves every other
 lookup. The old object-profile argument is retained by this specialization. -/
-theorem close_one_typed {language : LanguageDef} {bound : List TypeExpr}
+theorem close_one_typed {language : LanguageDef.Source} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (name sort : String)
     (rest : FreeDeclarations)
     (typed : HasType language (freeContext ((name, sort) :: rest)) bound pattern type)
@@ -119,7 +119,7 @@ theorem close_one_typed {language : LanguageDef} {bound : List TypeExpr}
       simpa only [freeContext, ite_eq_right distinct] using present)
 
 /-- The base-sort interpretation reuses the full-TypeExpr closing theorem. -/
-theorem closeFree_typed {language : LanguageDef} (declarations : FreeDeclarations)
+theorem closeFree_typed {language : LanguageDef.Source} (declarations : FreeDeclarations)
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language (freeContext declarations) bound pattern type)
     (_object : isObjectPattern pattern = true) :
@@ -134,7 +134,7 @@ theorem closeFree_typed {language : LanguageDef} (declarations : FreeDeclaration
     Function.comp_def, closeFree] using closed
 
 /-- Opening reconstructs the same original source through the shared inverse. -/
-theorem openFree_closeFree {language : LanguageDef} (declarations : FreeDeclarations)
+theorem openFree_closeFree {language : LanguageDef.Source} (declarations : FreeDeclarations)
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language (freeContext declarations) bound pattern type)
     (_object : isObjectPattern pattern = true) :
@@ -144,14 +144,14 @@ theorem openFree_closeFree {language : LanguageDef} (declarations : FreeDeclarat
     (by rw [← isWellScopedAt_eq_lc_at]; exact typed.isWellScopedAt)
 
 /-- The free-context source of the intrinsic encoding uses canonical binder patterns. -/
-abbrev FreeTypedObject (language : LanguageDef) (declarations : FreeDeclarations)
+abbrev FreeTypedObject (language : LanguageDef.Source) (declarations : FreeDeclarations)
     (context : List String) (sort : String) :=
   {pattern : Pattern // HasType language (freeContext declarations) (typeContext context)
     pattern (.base sort) ∧ isObjectPattern pattern = true ∧
       pattern.hasCanonicalBinderMetadata = true}
 
 /-- Close the declared free variables of a typed object at fresh bound positions. -/
-def closeTypedObject {language : LanguageDef} (declarations : FreeDeclarations)
+def closeTypedObject {language : LanguageDef.Source} (declarations : FreeDeclarations)
     (context : List String) (sort : String) (source : FreeTypedObject language declarations context sort) :
     TypedObject language (context ++ declarations.map Prod.snd) sort :=
   ⟨closeFree context.length declarations source.val,
@@ -162,7 +162,7 @@ def closeTypedObject {language : LanguageDef} (declarations : FreeDeclarations)
 
 /-- Encode a typed object with a finite free context by closing its free variables
 at the positions corresponding to that context. -/
-noncomputable def encodeFree {language : LanguageDef}
+noncomputable def encodeFree {language : LanguageDef.Source}
     (fragment : ∀ declaration ∈ language.terms, BinderRule declaration)
     (labels : (language.terms.map (·.label)).Nodup)
     (declarations : FreeDeclarations) (context : List String) (sort : String)
@@ -170,7 +170,7 @@ noncomputable def encodeFree {language : LanguageDef}
     Term (signature language) (context ++ declarations.map Prod.snd) sort :=
   (sourceEquiv fragment labels _ _).symm (closeTypedObject declarations context sort source)
 
-theorem encodeFree_readback {language : LanguageDef}
+theorem encodeFree_readback {language : LanguageDef.Source}
     (fragment : ∀ declaration ∈ language.terms, BinderRule declaration)
     (labels : (language.terms.map (·.label)).Nodup)
     (declarations : FreeDeclarations) (context : List String) (sort : String)
@@ -186,7 +186,7 @@ theorem encodeFree_readback {language : LanguageDef}
   simpa only [typeContext, List.length_map] using
     openFree_closeFree declarations source.2.1 source.2.2.1
 
-theorem encodeFree_injective {language : LanguageDef}
+theorem encodeFree_injective {language : LanguageDef.Source}
     (fragment : ∀ declaration ∈ language.terms, BinderRule declaration)
     (labels : (language.terms.map (·.label)).Nodup)
     (declarations : FreeDeclarations) (context : List String) (sort : String) :

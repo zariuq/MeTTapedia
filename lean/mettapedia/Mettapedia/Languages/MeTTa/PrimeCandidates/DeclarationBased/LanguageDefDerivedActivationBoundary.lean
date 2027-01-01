@@ -3,7 +3,7 @@ module
 public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceActivationPolicyBoundary
 
 /-!
-# LanguageDef-derived rewrite activation
+# LanguageDef.Source-derived rewrite activation
 
 The authored language determines the exact rewrite successor family of a
 pattern.  A space policy separately determines whether a resident occurrence
@@ -36,7 +36,7 @@ open SpaceOperationalViewBoundary
 /-- The generic one-cell rewrite view satisfies the resident-source
 obligation required by the activation-policy interface. -/
 theorem rewriteTriggered_residentSound
-    (language : LanguageDef) (reduction : ReductionViewIndexedModalities.ReductionView language)
+    (language : LanguageDef.Source) (reduction : ReductionViewIndexedModalities.ReductionView language)
     (environment : RelationEnv) (depth : Nat) :
     ResidentSound (rewriteTriggeredView language reduction environment depth) := by
   intro store occurrence next receipt step
@@ -46,15 +46,15 @@ theorem rewriteTriggered_residentSound
 /-- The unary rewrite capability generated from one checked language
 presentation.  It exposes only explicit requested activation. -/
 def generatedRewritePolicy
-    (language : LanguageDef) (reduction : ReductionViewIndexedModalities.ReductionView language)
+    (language : LanguageDef.Source) (reduction : ReductionViewIndexedModalities.ReductionView language)
     (environment : RelationEnv) (depth : Nat) :=
   ofOperationalView (rewriteTriggeredView language reduction environment depth)
     (rewriteTriggered_residentSound language reduction environment depth)
 
 /-- Firing the generated policy returns exactly the successor family computed
-from the authored `LanguageDef` and relation environment. -/
+from the authored `LanguageDef.Source` and relation environment. -/
 theorem fired_is_exact_language_rewrite
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {reduction : ReductionViewIndexedModalities.ReductionView language}
     {environment : RelationEnv} {depth : Nat}
     {source : Pattern} {next : List Pattern}
@@ -71,7 +71,7 @@ theorem fired_is_exact_language_rewrite
 /-- On a singleton store, explicit rewrite activation exists exactly when the
 presentation-derived successor family is nonempty. -/
 theorem canFire_singleton_iff_rewriteAt_nonempty
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (reduction : ReductionViewIndexedModalities.ReductionView language)
     (environment : RelationEnv) (depth : Nat) (source : Pattern) :
     (generatedRewritePolicy language reduction environment depth).CanFire
@@ -95,7 +95,7 @@ theorem canFire_singleton_iff_rewriteAt_nonempty
 /-- The presentation-derived unary fragment does not gain rho-style
 communication merely because its rewrite relation is executable. -/
 theorem generatedRewritePolicy_no_communication
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (reduction : ReductionViewIndexedModalities.ReductionView language)
     (environment : RelationEnv) (depth : Nat)
     (store : List Pattern) (sender receiver : Pattern) :

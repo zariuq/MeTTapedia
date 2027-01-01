@@ -53,7 +53,7 @@ exact equality of result lists, this membership law permits additional
 results in the target. -/
 def MapsBasePremiseResults (symbols : LanguageDefSymbolMap)
     (base base' : BasePremiseEvaluator) : Prop :=
-  ∀ (language : LanguageDef) (bindings : Bindings) (premise : Premise)
+  ∀ (language : LanguageDef.Source) (bindings : Bindings) (premise : Premise)
     (result : Bindings),
     result ∈ base language bindings premise →
       mapBindings symbols result ∈
@@ -63,7 +63,7 @@ def MapsBasePremiseResults (symbols : LanguageDefSymbolMap)
 /-- Premise-result transport between two specified presentations.  Both
 renaming and inclusion of declarations can be discharged at this boundary. -/
 def MapsBasePremiseResultsAt (symbols : LanguageDefSymbolMap)
-    (base base' : BasePremiseEvaluator) (source target : LanguageDef) : Prop :=
+    (base base' : BasePremiseEvaluator) (source target : LanguageDef.Source) : Prop :=
   ∀ (bindings : Bindings) (premise : Premise) (result : Bindings),
     result ∈ base source bindings premise →
       mapBindings symbols result ∈
@@ -72,7 +72,7 @@ def MapsBasePremiseResultsAt (symbols : LanguageDefSymbolMap)
 /-- A uniform result-transport law specializes to the chosen source. -/
 theorem MapsBasePremiseResults.at {symbols : LanguageDefSymbolMap}
     {base base' : BasePremiseEvaluator}
-    (maps : MapsBasePremiseResults symbols base base') (source : LanguageDef) :
+    (maps : MapsBasePremiseResults symbols base base') (source : LanguageDef.Source) :
     MapsBasePremiseResultsAt symbols base base' source (mapLanguageDef symbols source) :=
   maps source
 
@@ -80,7 +80,7 @@ theorem MapsBasePremiseResults.at {symbols : LanguageDefSymbolMap}
 direct transport law between the two presentations. -/
 theorem MapsBasePremiseResults.toTarget {symbols : LanguageDefSymbolMap}
     {base base' : BasePremiseEvaluator}
-    (maps : MapsBasePremiseResults symbols base base') (source target : LanguageDef)
+    (maps : MapsBasePremiseResults symbols base base') (source target : LanguageDef.Source)
     (mono : ∀ bindings premise result,
       result ∈ base' (mapLanguageDef symbols source) bindings premise →
         result ∈ base' target bindings premise) :
@@ -272,7 +272,7 @@ theorem lookup_mapBindings_collection (symbols : LanguageDefSymbolMap) {bindings
 /-- Evidence for one premise maps along a symbol action, given that bounded
 steps at the same depth do. -/
 theorem premiseAt_map_of_stepAt_to {symbols : LanguageDefSymbolMap}
-    {base base' : BasePremiseEvaluator} {language language' : LanguageDef}
+    {base base' : BasePremiseEvaluator} {language language' : LanguageDef.Source}
     (mapsBaseResults : MapsBasePremiseResultsAt symbols base base' language language') {fuel : Nat}
     (steps : ∀ {source target : Pattern}, StepAt base language fuel source target →
       StepAt base' language' fuel (mapPattern symbols source)
@@ -325,7 +325,7 @@ theorem premiseAt_map_of_stepAt_to {symbols : LanguageDefSymbolMap}
 /-- Evidence for a list of premises maps along a symbol action, given that
 bounded steps at the same depth do. -/
 theorem premisesAt_map_of_stepAt_to {symbols : LanguageDefSymbolMap}
-    {base base' : BasePremiseEvaluator} {language language' : LanguageDef}
+    {base base' : BasePremiseEvaluator} {language language' : LanguageDef.Source}
     (mapsBaseResults : MapsBasePremiseResultsAt symbols base base' language language') {fuel : Nat}
     (steps : ∀ {source target : Pattern}, StepAt base language fuel source target →
       StepAt base' language' fuel (mapPattern symbols source)
@@ -348,7 +348,7 @@ theorem premisesAt_map_of_stepAt_to {symbols : LanguageDefSymbolMap}
 non-contextual premise results map forward, at the same depth.  No
 injectivity is required. -/
 theorem stepAt_map_of_rewrites {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator}
-    {language language' : LanguageDef}
+    {language language' : LanguageDef.Source}
     (mapsRules : ∀ rule, List.Mem rule language.rewrites →
       List.Mem (mapRewriteRule symbols rule) language'.rewrites)
     (mapsBaseResults : MapsBasePremiseResultsAt symbols base base' language language')
@@ -386,7 +386,7 @@ theorem stepAt_map_of_rewrites {symbols : LanguageDefSymbolMap} {base base' : Ba
 /-- Evidence for one premise maps to the image presentation, given that
 bounded steps at the same depth do. -/
 theorem premiseAt_map_of_stepAt {symbols : LanguageDefSymbolMap}
-    {base base' : BasePremiseEvaluator} {language : LanguageDef}
+    {base base' : BasePremiseEvaluator} {language : LanguageDef.Source}
     (mapsBaseResults : MapsBasePremiseResults symbols base base') {fuel : Nat}
     (steps : ∀ {source target : Pattern}, StepAt base language fuel source target →
       StepAt base' (mapLanguageDef symbols language) fuel (mapPattern symbols source)
@@ -401,7 +401,7 @@ theorem premiseAt_map_of_stepAt {symbols : LanguageDefSymbolMap}
 /-- Evidence for a list of premises maps to the image presentation, given
 that bounded steps at the same depth do. -/
 theorem premisesAt_map_of_stepAt {symbols : LanguageDefSymbolMap}
-    {base base' : BasePremiseEvaluator} {language : LanguageDef}
+    {base base' : BasePremiseEvaluator} {language : LanguageDef.Source}
     (mapsBaseResults : MapsBasePremiseResults symbols base base') {fuel : Nat}
     (steps : ∀ {source target : Pattern}, StepAt base language fuel source target →
       StepAt base' (mapLanguageDef symbols language) fuel (mapPattern symbols source)
@@ -416,7 +416,7 @@ theorem premisesAt_map_of_stepAt {symbols : LanguageDefSymbolMap}
 /-- **Bounded contextual derivations map along every symbol action** whose
 base evaluators are related, at the same depth. -/
 theorem stepAt_map {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator}
-    {language : LanguageDef} (mapsBaseResults : MapsBasePremiseResults symbols base base')
+    {language : LanguageDef.Source} (mapsBaseResults : MapsBasePremiseResults symbols base base')
     {fuel : Nat} {source target : Pattern}
     (evidence : StepAt base language fuel source target) :
     StepAt base' (mapLanguageDef symbols language) fuel
@@ -427,7 +427,7 @@ theorem stepAt_map {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEva
 /-- Premise evidence maps directly between presentations whose rules and
 non-contextual premise results map forward. -/
 theorem premisesAt_map_of_rewrites {symbols : LanguageDefSymbolMap}
-    {base base' : BasePremiseEvaluator} {language language' : LanguageDef}
+    {base base' : BasePremiseEvaluator} {language language' : LanguageDef.Source}
     (mapsRules : ∀ rule, List.Mem rule language.rewrites →
       List.Mem (mapRewriteRule symbols rule) language'.rewrites)
     (mapsBaseResults : MapsBasePremiseResultsAt symbols base base' language language')
@@ -441,7 +441,7 @@ theorem premisesAt_map_of_rewrites {symbols : LanguageDefSymbolMap}
 /-- Evidence for a list of premises maps along every symbol action whose base
 evaluators are related. -/
 theorem premisesAt_map {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator}
-    {language : LanguageDef} (mapsBaseResults : MapsBasePremiseResults symbols base base')
+    {language : LanguageDef.Source} (mapsBaseResults : MapsBasePremiseResults symbols base base')
     {fuel : Nat} {initial final : Bindings} {premises : List Premise}
     (evidence : PremisesAt base language fuel initial premises final) :
     PremisesAt base' (mapLanguageDef symbols language) fuel
@@ -469,7 +469,7 @@ intermediate mapped presentation. -/
 theorem MapsBasePremiseResultsAt.comp
     {first second : LanguageDefSymbolMap}
     {base middleBase targetBase : BasePremiseEvaluator}
-    {source middle target : LanguageDef}
+    {source middle target : LanguageDef.Source}
     (firstMaps : MapsBasePremiseResultsAt first base middleBase source middle)
     (secondMaps : MapsBasePremiseResultsAt second middleBase targetBase middle target) :
     MapsBasePremiseResultsAt (first.comp second) base targetBase source target := by
@@ -481,7 +481,7 @@ theorem MapsBasePremiseResultsAt.comp
 /-- At the identity symbol map, result transport is precisely monotonicity
 of the base evaluator between the two presentations. -/
 theorem mapsBasePremiseResultsAt_id {base : BasePremiseEvaluator}
-    {language language' : LanguageDef}
+    {language language' : LanguageDef.Source}
     (baseMono : ∀ bindings premise result,
       result ∈ base language bindings premise →
         result ∈ base language' bindings premise) :
@@ -493,7 +493,7 @@ theorem mapsBasePremiseResultsAt_id {base : BasePremiseEvaluator}
 The base evaluator may depend on the language, provided its results map
 forward along the inclusion. -/
 theorem stepAt_of_rewrites_mem
-    {base : BasePremiseEvaluator} {language language' : LanguageDef}
+    {base : BasePremiseEvaluator} {language language' : LanguageDef.Source}
     (rulesMem : ∀ rule, List.Mem rule language.rewrites →
       List.Mem rule language'.rewrites)
     (baseMono : ∀ bindings premise result,
@@ -526,7 +526,7 @@ open Mettapedia.GSLT.LanguageDef.StructuralSimulation
 /-- Premise evidence is retained when rules are added: the identity-map
 instance of direct transport. -/
 theorem premisesAt_of_rewrites_mem
-    {base : BasePremiseEvaluator} {language language' : LanguageDef}
+    {base : BasePremiseEvaluator} {language language' : LanguageDef.Source}
     (rulesMem : ∀ rule, List.Mem rule language.rewrites →
       List.Mem rule language'.rewrites)
     (baseMono : ∀ bindings premise result,
@@ -600,30 +600,11 @@ private theorem checkFreshness_mapPattern (symbols : LanguageDefSymbolMap)
     checkFreshness ⟨varName, mapPattern symbols term⟩ = checkFreshness ⟨varName, term⟩ := by
   simp [checkFreshness, isFresh, freeVars_mapPattern]
 
-/-- The variable a freshness condition speaks of: a metavariable bound to a
-name resolves to that name, an unbound one to itself, and one bound to
-anything else fails. -/
-private def resolveFreshName (bindings : Bindings) (varName : String) : Option String :=
-  match bindings.lookup varName with
-  | some (.fvar boundName) => some boundName
-  | some _ => none
-  | none => some varName
-
-private theorem premiseStepWithEnv_freshness_eq (relEnv : RelationEnv) (language : LanguageDef)
-    (bindings : Bindings) (condition : FreshnessCondition) :
-    premiseStepWithEnv relEnv language bindings (.freshness condition) =
-      match resolveFreshName bindings condition.varName with
-      | some resolved =>
-          if checkFreshness ⟨resolved, applyBindings bindings condition.term⟩
-          then [bindings]
-          else []
-      | none => [] := rfl
-
-private theorem resolveFreshName_mapBindings (symbols : LanguageDefSymbolMap)
+private theorem resolveFreshVarName_mapBindings (symbols : LanguageDefSymbolMap)
     (bindings : Bindings) (varName : String) :
-    resolveFreshName (mapBindings symbols bindings) varName =
-      resolveFreshName bindings varName := by
-  unfold resolveFreshName
+    resolveFreshVarName (mapBindings symbols bindings) varName =
+      resolveFreshVarName bindings varName := by
+  unfold resolveFreshVarName
   rw [lookup_mapBindings]
   cases found : bindings.lookup varName with
   | none => rfl
@@ -697,7 +678,7 @@ theorem mem_matchRelationArgs_map (symbols : LanguageDefSymbolMap) (arguments : 
 
 private theorem builtinRelationTuples_map (symbols : LanguageDefSymbolMap)
     (relationFixesEq : symbols.relation "eq" = "eq")
-    (sourceLanguage targetLanguage : LanguageDef)
+    (sourceLanguage targetLanguage : LanguageDef.Source)
     (relation : String) (argumentPatterns : List Pattern) {tuple : List Pattern}
     (member : tuple ∈ builtinRelationTuples sourceLanguage relation argumentPatterns) :
     tuple.map (mapPattern symbols) ∈
@@ -717,7 +698,7 @@ private theorem builtinRelationTuples_map (symbols : LanguageDefSymbolMap)
 symbols that fixes its name. -/
 theorem mem_relationQueryStep_empty_map (symbols : LanguageDefSymbolMap)
     (relationFixesEq : symbols.relation "eq" = "eq")
-    (sourceLanguage targetLanguage : LanguageDef)
+    (sourceLanguage targetLanguage : LanguageDef.Source)
     (bindings : Bindings) (relation : String) (arguments : List Pattern) {result : Bindings}
     (member : result ∈ relationQueryStep RelationEnv.empty sourceLanguage
       bindings relation arguments) :
@@ -770,30 +751,18 @@ theorem engineBasePremises_empty_maps_results (symbols : LanguageDefSymbolMap)
   | freshness condition =>
       have memberEval : result ∈ premiseStepWithEnv RelationEnv.empty
           language bindings (.freshness condition) := member
-      rw [premiseStepWithEnv_freshness_eq] at memberEval
-      show mapBindings symbols result ∈
+      obtain ⟨name,resolved,fresh⟩ := premiseStepWithEnv_freshness_check memberEval
+      have read : resolveFreshVarName bindings condition.varName = some name := resolved
+      have kept := premiseStepWithEnv_freshness_mem memberEval
+      subst result
+      show mapBindings symbols bindings ∈
         premiseStepWithEnv RelationEnv.empty (mapLanguageDef symbols language)
           (mapBindings symbols bindings)
           (.freshness ⟨condition.varName, mapPattern symbols condition.term⟩)
-      rw [premiseStepWithEnv_freshness_eq]
-      cases resolved : resolveFreshName bindings condition.varName with
-      | none =>
-          simp only [resolved] at memberEval
-          cases memberEval
-      | some resolvedName =>
-          simp only [resolved] at memberEval
-          by_cases fresh :
-              checkFreshness ⟨resolvedName, applyBindings bindings condition.term⟩
-          · rw [ite_eq_left fresh] at memberEval
-            have resultEq : result = bindings :=
-              List.mem_singleton.mp memberEval
-            subst resultEq
-            simp only [resolveFreshName_mapBindings, resolved,
-              applyBindings_mapPattern, checkFreshness_mapPattern]
-            rw [ite_eq_left fresh]
-            exact List.mem_singleton.mpr rfl
-          · rw [ite_eq_right fresh] at memberEval
-            cases memberEval
+      simp only [premiseStepWithEnv, runCall_input, resolveFreshVarName_mapBindings, read,
+        applyBindings_mapPattern, checkFreshness_mapPattern]
+      rw [ite_eq_left (show checkFreshness ⟨name,applyBindings bindings condition.term⟩ = true from fresh)]
+      exact List.mem_singleton_self _
   | relationQuery relation arguments =>
       have memberEval : result ∈ relationQueryStep RelationEnv.empty
           language bindings relation arguments := member
@@ -802,7 +771,7 @@ theorem engineBasePremises_empty_maps_results (symbols : LanguageDefSymbolMap)
 
 /-- The evaluator with no external relation does not read its language
 argument, so it is monotone from the image of the source into the target. -/
-theorem engineBasePremises_empty_mono (first second : LanguageDef)
+theorem engineBasePremises_empty_mono (first second : LanguageDef.Source)
     (bindings : Bindings) (premise : Premise) (result : Bindings)
     (member : result ∈ engineBasePremises RelationEnv.empty first bindings premise) :
     result ∈ engineBasePremises RelationEnv.empty second bindings premise :=

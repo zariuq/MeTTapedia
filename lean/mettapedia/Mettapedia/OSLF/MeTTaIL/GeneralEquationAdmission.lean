@@ -238,9 +238,9 @@ theorem checkEquation_orientation (equation : Equation) (accepted : checkEquatio
   | none => simp [declared] at all
   | some spec => exact ⟨spec, rfl, by simpa only [declared] using all⟩
 
-def checkLanguage (language : LanguageDef) : Bool := language.equations.all checkEquation
+def checkLanguage (language : LanguageDef.Source) : Bool := language.equations.all checkEquation
 
-theorem checkLanguage_equation (language : LanguageDef) (accepted : checkLanguage language = true)
+theorem checkLanguage_equation (language : LanguageDef.Source) (accepted : checkLanguage language = true)
     (equation : Equation) (authored : equation ∈ language.equations) : checkEquation equation = true :=
   List.all_eq_true.mp accepted equation authored
 

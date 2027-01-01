@@ -215,7 +215,7 @@ def wrongSortBindingRule : RewriteRule :=
          { name := "X", site := .right, path := [0, 0],
            arguments := [.bvar 0] }] } }
 
-def wrongSortBindingLanguage : LanguageDef :=
+def wrongSortBindingLanguage : LanguageDef.Source :=
   { name := "WrongSortBindingControl"
     types := [TypeDecl.plain "Atom", TypeDecl.plain "Proc"]
     terms :=
@@ -227,16 +227,16 @@ def wrongSortBindingLanguage : LanguageDef :=
 
 theorem wrongSortBindingLanguage_validates :
     wrongSortBindingLanguage.validate = [] := by
-  simp [LanguageDef.validate, wrongSortBindingLanguage,
-    wrongSortBindingRule, LanguageDef.duplicateErrors,
-    LanguageDef.duplicateErrorsAux, LanguageDef.validateTerm,
-    LanguageDef.validateRewrite,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseNames,
+  simp [LanguageDef.Source.validate, wrongSortBindingLanguage,
+    wrongSortBindingRule, LanguageDef.Source.duplicateErrors,
+    LanguageDef.Source.duplicateErrorsAux, LanguageDef.Source.validateTerm,
+    LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]

@@ -81,7 +81,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationContextStep Equation
   declaredInstanceAt_of_applyEquationAt readsRaw_of_none)
 open Prenex
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-! ## Erasure and the operations of the laws -/
 
@@ -235,7 +235,7 @@ theorem erase_source_notLambda {source target : Pattern} (generator : BlockGener
 /-! ## Chains through terms without display names -/
 
 /-- **A chain of laws through terms of one sort without display names.** -/
-def CanonicalEquiv (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) (sort : TypeExpr) :
+def CanonicalEquiv (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) (sort : TypeExpr) :
     Pattern → Pattern → Prop :=
   Relation.EqvGen fun first second => SortedStep language free bound sort first second ∧
     first.hasCanonicalBinderMetadata = true ∧ second.hasCanonicalBinderMetadata = true

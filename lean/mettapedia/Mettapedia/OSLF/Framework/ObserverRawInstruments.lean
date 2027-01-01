@@ -31,7 +31,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Raw
@@ -40,7 +40,7 @@ open CanonicalBags DerivedContexts
 
 local infix:50 " ≃ₛ " => structural.r
 
-def MoveWith (E : Setoid Pattern) (base : BasePremiseEvaluator) (lang : LanguageDef)
+def MoveWith (E : Setoid Pattern) (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (p q : Pattern) : Prop :=
   ∃ lhs rhs, E.r p lhs ∧ Step base lang lhs rhs ∧ E.r rhs q
 
@@ -87,7 +87,7 @@ def pair (sort : String) (p q : Pattern) : Pattern := .apply (Bag.split sort) [p
 /-- Comparison of administrative results. An abstraction is compared with
 all its levels in place. The two components of a cut come from one and
 the same transition, including in the matching move. -/
-structure Compares (E : Setoid Pattern) (base : BasePremiseEvaluator) (lang : LanguageDef)
+structure Compares (E : Setoid Pattern) (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (R : Pattern → Pattern → Prop) : Prop where
   flip {p q : Pattern} : R p q → R q p
   barbs {p q : Pattern} : R p q → ∀ b, observes b p → observes b q
@@ -102,7 +102,7 @@ structure Compares (E : Setoid Pattern) (base : BasePremiseEvaluator) (lang : La
 abbrev IsInstrumentBisimulation := Compares structural
 
 def EquivalentWith (E : Setoid Pattern) (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (p q : Pattern) : Prop :=
+    (lang : LanguageDef.Source) (p q : Pattern) : Prop :=
   ∃ R, Compares E base lang R ∧ R p q
 
 abbrev Bisimilar := EquivalentWith structural

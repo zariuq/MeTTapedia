@@ -345,7 +345,7 @@ example : ([1, 1] : List Nat).flatMap (fun i => if i = 1 then [3, 2] else []) â‰
   decide
 
 theorem applyRuleUsing_empty_of_unique_match
-    (base : BasePremiseEvaluator) (targetLanguage : LanguageDef)
+    (base : BasePremiseEvaluator) (targetLanguage : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern) (rule : RewriteRule)
     (term : Pattern) (initialBindings : Bindings)
     (leftExact :

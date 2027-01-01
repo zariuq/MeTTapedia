@@ -21,7 +21,7 @@ open Engine (RelationEnv)
 
 open ContextSubstitution (Assignment substitute lift)
 
-variable {E : RelationEnv} {L : LanguageDef}
+variable {E : RelationEnv} {L : LanguageDef.Source}
 
 mutual
 theorem recorded {policy : InternalBoundaryPolicy} {x y : Pattern} {w : Witness}

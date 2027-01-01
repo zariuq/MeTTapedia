@@ -20,7 +20,7 @@ def require_refusal(f):
 def run():
     workspace = PROJECT.parent
     cetta = Path(
-        choose("cetta", workspace / "hyperon/cetta-megalodon-source-20261104/cetta")
+        choose("cetta", workspace / "hyperon/lean-arena/cetta")
     ).resolve()
     binary = (HERE / "exchange.tcalc").read_text()
     family = (HERE / "transport.tcalc").read_text()

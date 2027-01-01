@@ -28,6 +28,7 @@ public import Mettapedia.Logic.TierZero.Certification.Systems.LeanLevels
 public import Mettapedia.Logic.TierZero.Certification.Systems.LeanLevelFrontier
 public import Mettapedia.Logic.TierZero.Certification.Systems.LeanProofs
 public import Mettapedia.Logic.TierZero.Certification.Systems.LeanConversion.Agreement
+public import Mettapedia.Logic.TierZero.Certification.Systems.LeanConversion.Argument
 public import Mettapedia.Logic.TierZero.Certification.Systems.HOLLight
 public import Mettapedia.Logic.TierZero.Certification.Systems.HOLProofs
 public import Mettapedia.Logic.TierZero.Certification.Systems.Megalodon
@@ -126,7 +127,7 @@ machine-checked theorem, in Lean unless the cell names HOL4.
 | Lean 4, lean4lean | — | upstream leaves the block check unspecified. `Spec.Block.wf_ofV_iff` relates two representations of MeTTapedia's extension | not stated | 1 | read |
 | Lean 4, the specification's checker (`Spec.Check`) | — | sound: `Systems.Lean.termChecker_sound`, `defEqChecker_sound`, `declChecker_sound`, `declsChecker_sound`; completeness and read-back not stated | replays the C++ kernel's first forty `Init.Prelude` declaration groups: `Validation.Lean.PreludeReplay.prelude_prefix_admitted` | 1 | verified-sound |
 | Lean, the definition of its typing as a language of proofs (module `LeanProofs`), for the terms of lean4lean's theory: no `let`, literals or projections | — | the types it gives a term are exactly those that the term has: `Systems.LeanProofs.typing_iff`, and by `asked_iff_derives` those of the page `LeanLogic` | — | 1 | verified-exact (the definition); a checker that satisfies its clauses, and takes only convertible types for equal, is sound: `Systems.LeanProofs.TypeTheory.Within.sound` |
-| Lean, typed conversion (`LeanConversion`) | `Context.assembled_on_page` combines computed comparisons and derivations of the extended logic | `Context.every_run` and `Context.every_check` justify answers at a common or requested type. `Permissions.sound` preserves release permissions. | — | 1 | verified soundness of the mathematical operations. Search completeness and the executable lowering are separate questions. |
+| Lean, typed conversion (`LeanConversion`) | `Context.assembled_on_page` combines computed comparisons and derivations of the extended logic | `Context.every_run` and `Context.every_check` justify answers at a common or requested type. `Permissions.sound` preserves release permissions. | — | 1 | `Argument.Example.recovered` gives a translated answer where direct comparison fails at every depth. Soundness of the mathematical operations leaves executable lowering and search completeness separate. |
 | Metamath, metamath.exe | — | not stated | — | 0 | read |
 | Metamath, mm-lean4 (normal proofs) | — | exact in the active frame: `Systems.Metamath.ParsedDatabase.checker_authority`; sound for the semantics with every variable typed, not complete at a fixed frame (`checker_sound_declarative`, `Controls.refuses_without_dummy`); read-back not stated | not stated | 0 | verified-exact (active frame) |
 | MM0, mm0-c | — | not stated | — | 0 | read |

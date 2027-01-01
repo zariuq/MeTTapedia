@@ -40,7 +40,7 @@ open Mettapedia.GSLT.RelationalRouteSemantics
 
 abbrev Event (_ _ : Unit) := Premise
 
-def interpretation (environment : RelationEnv) (language : LanguageDef) : Semantics Event where
+def interpretation (environment : RelationEnv) (language : LanguageDef.Source) : Semantics Event where
   State _ := Bindings
   step premise initial final :=
     PLift (final ∈ premiseStepWithEnv environment language initial premise)
@@ -55,7 +55,7 @@ theorem route_append (first second : List Premise) :
   | nil => rfl
   | cons premise remaining ih => simp only [List.cons_append, route, Route.append, ih]
 
-variable (environment : RelationEnv) (language : LanguageDef)
+variable (environment : RelationEnv) (language : LanguageDef.Source)
 
 theorem supports_single_iff (premise : Premise) (initial final : Bindings) :
     (interpretation environment language).Supports (route [premise]) initial final ↔

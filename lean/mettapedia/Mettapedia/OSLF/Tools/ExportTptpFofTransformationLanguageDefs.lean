@@ -16,7 +16,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationLanguag
 /-!
 # Export the TPTP FOF transformation LanguageDefs
 
-This tool projects the ten validated `LanguageDef` values used by the complete
+This tool projects the ten validated `LanguageDef.Source` values used by the complete
 FOF-to-official-CNF-AST pipeline into the canonical five-field wire.  Projection
 is fail-closed: an unsupported row aborts the export instead of being erased.
 -/
@@ -28,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef
 
 structure Artifact where
   filename : String
-  language : LanguageDef
+  language : LanguageDef.Source
 
 def artifacts : List Artifact := [
   { filename := "official_fof_to_named_v1.metta"

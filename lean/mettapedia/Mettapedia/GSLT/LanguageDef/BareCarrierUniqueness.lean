@@ -37,11 +37,11 @@ def bareCarrierKey (rule : GrammarRule) : Option (String × CollType) :=
   (Mettapedia.OSLF.MeTTaIL.CollectionLaws.bareKind rule).map (rule.category, ·)
 
 /-- The keys of a language's bare collection carriers, in declaration order. -/
-def bareCarrierKeys (language : LanguageDef) : List (String × CollType) :=
+def bareCarrierKeys (language : LanguageDef.Source) : List (String × CollType) :=
   language.terms.filterMap bareCarrierKey
 
 /-- **No category and collection kind has two bare carriers.** -/
-def bareCarriersUnique (language : LanguageDef) : Bool :=
+def bareCarriersUnique (language : LanguageDef.Source) : Bool :=
   decide (bareCarrierKeys language).Nodup
 
 /-- A declaration carries a kind at a category without a label exactly when its representation is one bare
@@ -75,7 +75,7 @@ theorem isSome_bareCollectionElementType? (rule : GrammarRule) (category : Strin
     exact ⟨elementType, categorized.symm, parameterName, shape⟩
 
 /-- A key occurs among the keys as often as declarations carry it. -/
-theorem count_bareCarrierKeys (language : LanguageDef) (key : String × CollType) :
+theorem count_bareCarrierKeys (language : LanguageDef.Source) (key : String × CollType) :
     (bareCarrierKeys language).count key =
       language.terms.countP (fun rule => bareCarrierKey rule = some key) := by
   rw [bareCarrierKeys, List.count_filterMap]
@@ -83,7 +83,7 @@ theorem count_bareCarrierKeys (language : LanguageDef) (key : String × CollType
 
 /-- **The check decides exactly that no category and collection kind has two bare carriers**, counting
 declarations. -/
-theorem bareCarriersUnique_iff (language : LanguageDef) :
+theorem bareCarriersUnique_iff (language : LanguageDef.Source) :
     bareCarriersUnique language = true ↔
       ∀ category kind,
         language.terms.countP (fun rule => bareCarrierKey rule = some (category, kind)) ≤ 1 := by
@@ -104,7 +104,7 @@ theorem length_filter_finRange_get {α : Type _} (entries : List α) (test : α 
     _ = entries.countP test := by rw [rebuilt]
 
 /-- **The elaborator's vector carriers at a category are the bare vector carriers of that category.** -/
-theorem vectorConstructorCandidates_length (language : LanguageDef) (category : String) :
+theorem vectorConstructorCandidates_length (language : LanguageDef.Source) (category : String) :
     (vectorConstructorCandidates language category).length =
       language.terms.countP (fun rule => bareCarrierKey rule = some (category, .vec)) := by
   unfold vectorConstructorCandidates
@@ -114,7 +114,7 @@ theorem vectorConstructorCandidates_length (language : LanguageDef) (category : 
 
 /-- **A language whose bare carriers are unique leaves the elaborator at most one vector carrier at every
 category.** -/
-theorem vectorConstructorCandidates_length_le_one {language : LanguageDef}
+theorem vectorConstructorCandidates_length_le_one {language : LanguageDef.Source}
     (unique : bareCarriersUnique language = true) (category : String) :
     (vectorConstructorCandidates language category).length ≤ 1 := by
   rw [vectorConstructorCandidates_length]
@@ -131,7 +131,7 @@ def labelledRule (label category : String) (kind : CollType) : GrammarRule :=
   { carrierRule label category kind with collectionRepresentation := .wrapped }
 
 /-- Two kinds at one category, and one kind at two categories. -/
-def separatedLanguage : LanguageDef :=
+def separatedLanguage : LanguageDef.Source :=
   { name := "Separated", types := [{ name := "A" }, { name := "B" }],
     terms := [carrierRule "Seq" "A" .vec, carrierRule "Bag" "A" .hashBag, carrierRule "Row" "B" .vec],
     equations := [], rewrites := [] }
@@ -144,7 +144,7 @@ theorem separated_unique :
   ⟨by decide, by decide, by decide⟩
 
 /-- A bare vector carrier and a labelled vector constructor at one category. -/
-def labelledLanguage : LanguageDef :=
+def labelledLanguage : LanguageDef.Source :=
   { name := "Labelled", types := [{ name := "A" }],
     terms := [carrierRule "Seq" "A" .vec, labelledRule "Tuple" "A" .vec], equations := [], rewrites := [] }
 
@@ -155,7 +155,7 @@ theorem labelled_unique :
   ⟨by decide, by decide⟩
 
 /-- Two bare vector carriers at one category. -/
-def ambiguousLanguage : LanguageDef :=
+def ambiguousLanguage : LanguageDef.Source :=
   { name := "Ambiguous", types := [{ name := "A" }],
     terms := [carrierRule "Left" "A" .vec, carrierRule "Right" "A" .vec], equations := [], rewrites := [] }
 

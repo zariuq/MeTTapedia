@@ -36,11 +36,11 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 /-! ## Equal interfaces -/
 
 /-- A term of an interface is a term of an equal interface. -/
-def Term.reindex {language : LanguageDef} {first second : Interface} (same : first = second)
+def Term.reindex {language : LanguageDef.Source} {first second : Interface} (same : first = second)
     (term : Term language first) : Term language second :=
   ⟨term.1, by subst same; exact term.2⟩
 
-@[simp] theorem Term.reindex_val {language : LanguageDef} {first second : Interface}
+@[simp] theorem Term.reindex_val {language : LanguageDef.Source} {first second : Interface}
     (same : first = second) (term : Term language first) : (term.reindex same).1 = term.1 :=
   rfl
 
@@ -66,7 +66,7 @@ def Context.reindex {presentation : ValidatedLanguageDef} {arity : Type}
 variable (base : BasePremiseEvaluator)
 
 /-- Equal terms are statically equivalent. -/
-theorem termSetoid_of_eq {language : LanguageDef} {interface : Interface}
+theorem termSetoid_of_eq {language : LanguageDef.Source} {interface : Interface}
     {left right : Term language interface} (same : left = right) :
     (termSetoid base language interface).r left right := by
   subst same
@@ -74,7 +74,7 @@ theorem termSetoid_of_eq {language : LanguageDef} {interface : Interface}
 
 /-- The static equivalence of an interface is that of an equal interface, on
 terms with the same patterns. -/
-theorem termSetoid_of_interface_eq {language : LanguageDef} {first second : Interface}
+theorem termSetoid_of_interface_eq {language : LanguageDef.Source} {first second : Interface}
     (same : first = second) {left right : Term language first}
     {left' right' : Term language second} (leftSame : left.1 = left'.1)
     (rightSame : right.1 = right'.1)
@@ -87,7 +87,7 @@ theorem termSetoid_of_interface_eq {language : LanguageDef} {first second : Inte
 
 /-- Reduction at an interface is reduction at an equal interface, on terms
 with the same patterns. -/
-theorem termStep_of_interface_eq {language : LanguageDef} {first second : Interface}
+theorem termStep_of_interface_eq {language : LanguageDef.Source} {first second : Interface}
     (same : first = second) {term next : Term language first}
     {term' next' : Term language second} (termSame : term.1 = term'.1)
     (nextSame : next.1 = next'.1) (step : TermStep base language term next) :

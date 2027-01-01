@@ -139,7 +139,7 @@ end Shapes
 /-! ## Chains through object terms without display names -/
 
 /-- **A chain of laws through object terms of a type without display names.** -/
-def CanonicalObjectChain (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) :
+def CanonicalObjectChain (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) :
     Pattern → Pattern → Prop :=
   Relation.EqvGen fun first second =>
     (SortedStep language free bound type first second ∧ isObjectPattern first = true ∧
@@ -148,7 +148,7 @@ def CanonicalObjectChain (language : LanguageDef) (free : FreeTypeContext) (boun
 
 namespace CanonicalObjectChain
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
 
 theorem toObjectChain {first second : Pattern}
     (chain : CanonicalObjectChain language free bound type first second) :
@@ -209,7 +209,7 @@ end CanonicalObjectChain
 
 section Language
 
-variable {language : LanguageDef} {block : ReplicationBlock}
+variable {language : LanguageDef.Source} {block : ReplicationBlock}
 
 open Mettapedia.OSLF.MeTTaIL.Match (matchPattern matchArgs mergeBindings matchBag applyBindings)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff)

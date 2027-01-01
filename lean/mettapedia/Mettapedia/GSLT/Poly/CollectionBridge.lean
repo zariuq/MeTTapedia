@@ -61,7 +61,7 @@ abbrev vecLanguagePolynomial : PFunctor.{0, 0} :=
   ⟨VecLabel, vecBranch⟩
 
 /-- Nullary atoms and one ordered collection of the same sort. -/
-def vecLanguage : LanguageDef :=
+def vecLanguage : LanguageDef.Source :=
   { name := "Vec", types := [{ name := "A" }],
     terms := [atomURule, atomWRule, vecRule],
     equations := [], rewrites := [] }

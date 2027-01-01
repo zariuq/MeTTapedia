@@ -30,7 +30,7 @@ open Refinement.Contextual
 
 universe c s t m p
 
-variable {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+variable {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
 variable (installed : Installation language)
 
 /-- The source is the actual quotient contextual grammar with dependent

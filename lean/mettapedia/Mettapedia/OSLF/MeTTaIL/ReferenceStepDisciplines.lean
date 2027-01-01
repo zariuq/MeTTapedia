@@ -108,7 +108,7 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting (instanceContext restNames rest
 mutual
 /-- **Every occurrence of a produced side typed against its declaration is of a metavariable of the rule's
 instances**, and a rest is a rest of the side, declared at a collection type of its own kind. -/
-theorem DeclaredHasType.occurrence_declared {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem DeclaredHasType.occurrence_declared {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     (capture : String → Nat) (site : RulePatternSite) :
     ∀ {path : List Nat} {binders : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
       DeclaredHasType language rule spec path binders pattern type → ∀ (base : List Nat) (depth : Nat),
@@ -163,7 +163,7 @@ theorem DeclaredHasType.occurrence_declared {language : LanguageDef} {rule : Rew
               exact ⟨by simp [restNames], _, rfl⟩⟩
 
 /-- The ordered companion. -/
-theorem DeclaredArgumentsHaveTypes.occurrence_declared {language : LanguageDef} {rule : RewriteRule}
+theorem DeclaredArgumentsHaveTypes.occurrence_declared {language : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} (capture : String → Nat) (site : RulePatternSite) :
     ∀ {path : List Nat} {binders : List TypeExpr} {index : Nat} {arguments : List Pattern}
       {parameters : List TermParam},
@@ -187,7 +187,7 @@ theorem DeclaredArgumentsHaveTypes.occurrence_declared {language : LanguageDef} 
           exact ⟨by simp [restNamesList, inside], elementType, sortIs⟩⟩
 
 /-- The collection companion. -/
-theorem DeclaredElementsHaveType.occurrence_declared {language : LanguageDef} {rule : RewriteRule}
+theorem DeclaredElementsHaveType.occurrence_declared {language : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} (capture : String → Nat) (site : RulePatternSite) :
     ∀ {path : List Nat} {binders : List TypeExpr} {index : Nat} {elements : List Pattern} {elementType : TypeExpr},
       DeclaredElementsHaveType language rule spec path binders index elements elementType →
@@ -236,7 +236,7 @@ def EquationDiscipline.rank : EquationDiscipline → ℕ
   | .raw => 2
 
 /-- **The bindings a discipline admits** for an equation's type context. -/
-def BindingsAdmitted (language : LanguageDef) : EquationDiscipline → List (String × TypeExpr) → Bindings → Prop
+def BindingsAdmitted (language : LanguageDef.Source) : EquationDiscipline → List (String × TypeExpr) → Bindings → Prop
   | .raw, _, _ => True
   | .sorted, typeContext, bindings => ∀ name type, (name, type) ∈ typeContext →
       ∃ free bound, HasType language free bound (applyBindings bindings (.fvar name)) type
@@ -245,7 +245,7 @@ def BindingsAdmitted (language : LanguageDef) : EquationDiscipline → List (Str
         Mettapedia.GSLT.LanguageDef.EquationSemantics.BinderScope.empty typeContext bindings
 
 /-- **A stricter discipline admits fewer bindings.** -/
-theorem BindingsAdmitted.mono {language : LanguageDef} :
+theorem BindingsAdmitted.mono {language : LanguageDef.Source} :
     ∀ {strict loose : EquationDiscipline}, strict.rank ≤ loose.rank →
       ∀ {typeContext : List (String × TypeExpr)} {bindings : Bindings},
         BindingsAdmitted language strict typeContext bindings → BindingsAdmitted language loose typeContext bindings
@@ -258,7 +258,7 @@ theorem BindingsAdmitted.mono {language : LanguageDef} :
   | .sorted, .closed, order, _, _, _ => absurd order (by decide)
   | .closed, .closed, _, _, _, admitted => admitted
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-- **A disciplined equation instance**: an authored instance whose bindings the discipline admits. -/
 inductive DisciplinedEquation (discipline : EquationDiscipline) : Pattern → Pattern → Prop
@@ -394,7 +394,7 @@ theorem disciplinedEquivalent_iff_eq_of_isEquationFree (free : language.isEquati
     fun same => same ▸ Relation.EqvGen.refl _⟩
 
 /-- **The closed discipline is the generated theory's sorted bindings.** -/
-theorem bindingsAdmitted_closed_iff {language : LanguageDef} {typeContext : List (String × TypeExpr)}
+theorem bindingsAdmitted_closed_iff {language : LanguageDef.Source} {typeContext : List (String × TypeExpr)}
     {bindings : Bindings} :
     BindingsAdmitted language .closed typeContext bindings ↔
       Mettapedia.GSLT.LanguageDef.EquationSemantics.SortedBindings language FreeTypeContext.empty []
@@ -607,7 +607,7 @@ equation read by the ordinary matcher that is typed at some scope and type, read
 reference relation and by the least contextual relation (`ruleAligned`). An orientation typed nowhere, as one that moves
 a value out from under its capture binders is, has no sorted instance, so its alignment is not asked. Unlike
 `EquationsAligned`, an orientation may lift a matched value across a binder. -/
-def OrientationsAligned (language : LanguageDef) : Prop :=
+def OrientationsAligned (language : LanguageDef.Source) : Prop :=
   ∀ equation ∈ language.equations, readsRaw equation = true → ∀ orientation scope type,
     Mettapedia.GSLT.LanguageDef.SortedRewriting.RuleTyping language (orientedRule equation orientation) scope type →
       ruleAligned (orientedRule equation orientation) = true
@@ -615,7 +615,7 @@ def OrientationsAligned (language : LanguageDef) : Prop :=
 /-- **A decided sufficient condition for `OrientationsAligned`**: each orientation of an equation the ordinary matcher
 reads is aligned, or is premise-free and uses a value under fewer binders than it was captured under, which no typing
 allows (`RuleTyping.keepsCaptures`). -/
-def orientationsAlignedCheck (language : LanguageDef) : Bool :=
+def orientationsAlignedCheck (language : LanguageDef.Source) : Bool :=
   language.equations.all fun equation => !readsRaw equation ||
     [Orientation.forward, .reverse].all fun orientation =>
       ruleAligned (orientedRule equation orientation) ||
@@ -623,7 +623,7 @@ def orientationsAlignedCheck (language : LanguageDef) : Bool :=
           !keepsCaptures (captureSites (orientedRule equation orientation)) (orientedRule equation orientation).right)
 
 /-- The check is sound. -/
-theorem orientationsAligned_of_check {language : LanguageDef} (checked : orientationsAlignedCheck language = true) :
+theorem orientationsAligned_of_check {language : LanguageDef.Source} (checked : orientationsAlignedCheck language = true) :
     OrientationsAligned language := by
   intro equation member raw orientation scope type typed
   simp only [orientationsAlignedCheck, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_true,
@@ -645,13 +645,13 @@ theorem orientationsAligned_of_check {language : LanguageDef} (checked : orienta
 
 /-- **Declared equations the reference relation reads as the sorted theory does**: every orientation of an equation
 with binders declaring its binding dependencies has an admitted declaration. -/
-def DeclaredEquationsRead (language : LanguageDef) : Prop :=
+def DeclaredEquationsRead (language : LanguageDef.Source) : Prop :=
   ∀ equation ∈ language.equations, readsRaw equation = false → ∀ orientation spec,
     (orientedRule equation orientation).bindings = some spec →
       admittedFor (orientedRule equation orientation) spec = true
 
 /-- `DeclaredEquationsRead` is decided equation by equation, in both orientations. -/
-theorem declaredEquationsRead_iff {language : LanguageDef} :
+theorem declaredEquationsRead_iff {language : LanguageDef.Source} :
     DeclaredEquationsRead language ↔
       language.equations.all (fun equation => readsRaw equation ||
         [Orientation.forward, .reverse].all fun orientation =>
@@ -678,7 +678,7 @@ theorem find?_of_mem {bindings : Bindings} {name : String} {value : Pattern} (me
 
 /-- **Sorted bindings whose rests splice cover the produced side of a declared rule**: each metavariable occurring
 there is bound, and each rest to a closed collection of its own kind. -/
-theorem coverRight_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem coverRight_of_declaredTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} {bound : List TypeExpr} {bindings : Bindings}
     (typed : DeclaredTyping language rule spec scope type)
     (sorted : SortedBindings language FreeTypeContext.empty bound scope (instanceContext rule) bindings)
@@ -705,7 +705,7 @@ matched side against an object term of a place, repeated metavariables included,
 their sorts in their scopes and rests spliced, the reduct of a rule typed against an admitted declaration is one the
 scoped matcher and instantiator give, in an ambient context holding the binders of the place and the support of the
 bindings. -/
-theorem scopedFiring_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem scopedFiring_of_declaredTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} {bound : List TypeExpr} {source target : Pattern} {bindings : Bindings}
     (premiseFree : rule.premises = []) (declared : rule.bindings = some spec) (admitted : admittedFor rule spec = true)
     (object : OpenPatternWellSorted language FreeTypeContext.empty bound type source)
@@ -756,7 +756,7 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting (RuleTyping weakeningContext_of
 /-- **An orientation typed as a rule is read**, when the ordinary matcher reads its equation and its matched side reads
 by capture: the produced side is typed where the binders extend each metavariable's scope, so it uses every value under
 at least its capture binders. -/
-theorem readsOriented_of_ruleTyping {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem readsOriented_of_ruleTyping {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     {scope : BinderScope} {type : TypeExpr} (raw : readsRaw equation = true)
     (byCapture : leftByCapture (orientedRule equation orientation) = true)
     (typed : RuleTyping language (orientedRule equation orientation) scope type) :
@@ -779,7 +779,7 @@ theorem readsOriented_of_ruleTyping {language : LanguageDef} {equation : Equatio
     exact suffix.length_le
   exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨raw, left⟩, uses⟩
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-- **A sorted equation instance is a reference instance**, on an aligned language whose orientations read by the
 ordinary matcher are aligned rules and whose declared orientations have admitted declarations. An instance read by the ordinary matcher has premise witnesses at the orientation's binding sites, and the

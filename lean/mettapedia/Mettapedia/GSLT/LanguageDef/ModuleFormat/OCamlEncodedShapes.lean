@@ -169,7 +169,7 @@ theorem state?_vector (pool : List OCaml.MatchPattern) (state : OCaml.MachineSta
       | ok actual => cases Option.some.inj found; exact node_vector_all _ _ (vector_list_cons (value_vector actual) vector_list_nil)
       | error error => cases Option.some.inj found; exact node_vector_all _ _ (vector_list_cons (fault_vector error) vector_list_nil)
 
-theorem state?_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem state?_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (pool : List OCaml.MatchPattern)
     (state : OCaml.MachineState) (encoded : Pattern) (found : state? pool state = some encoded) :
     OpenPatternWellSorted language free bound (.base "MlConfig") encoded :=

@@ -220,7 +220,7 @@ theorem isObject_restrictNames (block : Block) (names : List String) (process : 
 
 section Bags
 
-variable {language : LanguageDef} {block : Block} [laws : BlockSignature language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockSignature language block]
 
 /-- A bag at the head of a bag spreads into it. -/
 private theorem bag_flatten_head {free : FreeTypeContext} {bound : List TypeExpr} {inner others : List Pattern}

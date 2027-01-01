@@ -93,7 +93,7 @@ def syncRule : RewriteRule where
   right := join (.fvar "x") (.fvar "y")
 
 /-- The presentation with a given list of laws. -/
-def contactWith (laws : List Equation) : LanguageDef :=
+def contactWith (laws : List Equation) : LanguageDef.Source :=
   { name := "Contact"
     types := ["Proc"]
     terms := terms
@@ -158,23 +158,23 @@ def knownLaws : List Equation :=
 /-- Validation of a rule reads the signature only, which the laws do not
 change. -/
 theorem syncRule_validates (laws : List Equation) :
-    LanguageDef.validateRewrite (contactWith laws) syncRule = [] := by
-  rw [LanguageDef.validateRewrite_congr_signature (first := contactWith laws)
+    LanguageDef.Source.validateRewrite (contactWith laws) syncRule = [] := by
+  rw [LanguageDef.Source.validateRewrite_congr_signature (first := contactWith laws)
     (second := contactWith []) rfl rfl]
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [syncRule, contactWith, terms, join]
 
 theorem knownLaws_validate (laws : List Equation) :
-    ∀ law ∈ knownLaws, LanguageDef.validateEquation (contactWith laws) law = [] := by
+    ∀ law ∈ knownLaws, LanguageDef.Source.validateEquation (contactWith laws) law = [] := by
   intro law membership
-  rw [LanguageDef.validateEquation_congr_signature (first := contactWith laws)
+  rw [LanguageDef.Source.validateEquation_congr_signature (first := contactWith laws)
     (second := contactWith []) rfl rfl]
   simp only [knownLaws, List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -186,7 +186,7 @@ the declaration gate. -/
 theorem contactWith_validate_eq_nil (laws : List Equation)
     (names : (laws.map (·.name)).Nodup) (known : ∀ law ∈ laws, law ∈ knownLaws) :
     (contactWith laws).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   · show (["Proc"] : List String).Nodup
     decide
   · show (terms.map (·.label)).Nodup
@@ -239,9 +239,9 @@ theorem contactWith_no_collections (laws : List Equation) :
     (contactWith laws).usesCollection .hashSet = false ∧
       (contactWith laws).hasAlgebraDeclarations = false := by
   constructor
-  · show LanguageDef.usesCollection (contactWith []) .hashSet = false
+  · show LanguageDef.Source.usesCollection (contactWith []) .hashSet = false
     decide
-  · show LanguageDef.hasAlgebraDeclarations (contactWith []) = false
+  · show LanguageDef.Source.hasAlgebraDeclarations (contactWith []) = false
     decide
 
 /-- No constructor declares a unit, so every weight is admissible. -/

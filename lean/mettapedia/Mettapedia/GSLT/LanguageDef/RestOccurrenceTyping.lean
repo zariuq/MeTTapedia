@@ -25,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.RestOccurrenceAddress
 set_option autoImplicit false
 
 theorem ArgumentsHaveTypes.append_cons_split
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} :
     ∀ {before : List Pattern} {middle : Pattern} {after : List Pattern}
       {parameters : List TermParam},
@@ -58,7 +58,7 @@ theorem ArgumentsHaveTypes.append_cons_split
             afterTyped⟩
 
 theorem ElementsHaveType.append_cons_split
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elementType : TypeExpr} :
     ∀ {before : List Pattern} {middle : Pattern} {after : List Pattern},
       ElementsHaveType language free bound (before ++ middle :: after)
@@ -81,7 +81,7 @@ theorem ElementsHaveType.append_cons_split
 ordinary typing descent along the exact enclosing context. These witnesses
 share the focus type and the complete ordered binder-sort prefix. -/
 theorem HasType.focusAtContext_with_descent
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} (context : OneHoleContext)
     {bound : List TypeExpr} {type : TypeExpr}
     (typed : HasType language free bound (context.fill focus) type) :
@@ -174,7 +174,7 @@ context, retaining the type of the focus and the ordered binder-sort prefix.
 The collection-rest premises in both the focus and its siblings remain part
 of the same derivation. -/
 theorem HasType.focusAtContext
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} (context : OneHoleContext)
     {bound : List TypeExpr} {type : TypeExpr}
     (typed : HasType language free bound (context.fill focus) type) :
@@ -190,7 +190,7 @@ theorem HasType.focusAtContext
 /-- A decoded rest site retains a global typing descent and its local
 rest-aware typing from the same authored schema derivation. -/
 theorem HasType.restSiteAt_with_descent
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {bound : List TypeExpr} {rootType : TypeExpr}
     (typed : HasType language free bound pattern rootType)
     {path : List Nat} {site : RestSite}
@@ -223,7 +223,7 @@ theorem HasType.restSiteAt_with_descent
 typing derivation at its enclosing collection, the rest's exact collection
 sort, and a binder-sort prefix agreeing with executable depth. -/
 theorem HasType.restSiteAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {bound : List TypeExpr} {rootType : TypeExpr}
     (typed : HasType language free bound pattern rootType)
     {path : List Nat} {site : RestSite}
@@ -244,7 +244,7 @@ theorem HasType.restSiteAt
 /-- Computed rest name and binder depth can be refined to the complete
 rest-aware collection derivation and the actual binder-sort prefix. -/
 theorem HasType.restSiteAt_of_summary
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {bound : List TypeExpr} {rootType : TypeExpr}
     (typed : HasType language free bound pattern rootType)
     {path : List Nat} {name : String} {depth : Nat}

@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.Framework.GrammarDerives
 /-!
 # The reader's derivations are the authored rows' derivations
 
-A reader works with the *lowered* grammar: each authored row of a `LanguageDef` becomes a
+A reader works with the *lowered* grammar: each authored row of a `LanguageDef.Source` becomes a
 production whose items are fixed spellings, token sorts and phrase sorts (`SLR.lowerRow`). The
 authored rows themselves derive text through `GrammarDerives.Derives`, where a token sort (a sort
 with no rows) derives nothing on its own.
@@ -44,8 +44,8 @@ def leafRow (c x : String) : GrammarRule :=
   { label := leafLabel c x, category := c, params := [], syntaxPattern := [.terminal x] }
 
 /-- The authored rows with the leaf rows of the given tokens. -/
-def withLeaves (lang : LanguageDef) (tokenSorts : List String) (inSort : String → String → Bool)
-    (toks : List String) : LanguageDef :=
+def withLeaves (lang : LanguageDef.Source) (tokenSorts : List String) (inSort : String → String → Bool)
+    (toks : List String) : LanguageDef.Source :=
   { lang with terms := lang.terms ++
       (tokenSorts.flatMap fun c => (toks.filter (inSort c)).map (leafRow c)) }
 
@@ -101,7 +101,7 @@ theorem mapM_of_mem {α β : Type} (f : α → Option β) :
 
 /-- Authored rows, their token sorts, token membership, and their lowering. -/
 structure Setting where
-  lang : LanguageDef
+  lang : LanguageDef.Source
   tokenSorts : List String
   inSort : String → String → Bool
   prods : List Prod
@@ -111,7 +111,7 @@ def Setting.grammar (S : Setting) : Grammar :=
   { prods := S.prods, tokenSorts := S.tokenSorts, inSort := S.inSort }
 
 /-- The authored rows with the leaf rows of the tokens `toks`. -/
-def Setting.leaves (S : Setting) (toks : List String) : LanguageDef :=
+def Setting.leaves (S : Setting) (toks : List String) : LanguageDef.Source :=
   withLeaves S.lang S.tokenSorts S.inSort toks
 
 theorem leafRow_mem (S : Setting) {toks : List String} {c x : String}

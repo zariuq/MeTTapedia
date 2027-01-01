@@ -26,13 +26,13 @@ open Mettapedia.OSLF.MeTTaIL.CoreReduction
 
 /-- A checked reading retaining the grammar and resolved binder labels. -/
 structure NamedPresentation where
-  language : LanguageDef
+  language : LanguageDef.Source
   resolved : ∃ source, present source = .ok language
   checked : isResolved (comparison language) = true
 
 namespace NamedPresentation
 
-def read (source : LanguageDef) : Except Failure NamedPresentation :=
+def read (source : LanguageDef.Source) : Except Failure NamedPresentation :=
   match found : present source with
   | .error e => .error e
   | .ok named =>
@@ -41,7 +41,7 @@ def read (source : LanguageDef) : Except Failure NamedPresentation :=
 
 /-- Source observation with canonical binders, before ordered queries.
 The compiler uses the checked core. -/
-def nameless (p : NamedPresentation) : LanguageDef := comparison p.language
+def nameless (p : NamedPresentation) : LanguageDef.Source := comparison p.language
 
 def toCore (p : NamedPresentation) : CoreLanguageDef :=
   CoreLanguageDef.ofResolved p.nameless p.checked
@@ -50,9 +50,9 @@ theorem nameless_exact (p : NamedPresentation) : p.toCore.presentation = p.namel
   CoreLanguageDef.presentation_ofResolved _ _
 
 /-- The two readers agree on results and on the first failure. -/
-theorem read_toCore (source : LanguageDef) :
+theorem read_toCore (source : LanguageDef.Source) :
     (read source).map toCore = source.toCore := by
-  unfold read LanguageDef.toCore reduce
+  unfold read LanguageDef.Source.toCore reduce
   split
   · rename_i h; rw [h]; rfl
   · rename_i p h
@@ -62,11 +62,11 @@ theorem read_toCore (source : LanguageDef) :
 
 /-- Projection after fixing the grammar. Residual freshness premises
 stay in place, including the free names they test. -/
-def project (l : LanguageDef) : LanguageDef :=
+def project (l : LanguageDef.Source) : LanguageDef.Source :=
   { l with equations := l.equations.map compareEquation
            rewrites := l.rewrites.map RewriteRule.eraseBinderMetadata }
 
-theorem project_checked {l : LanguageDef} (ok : isResolved l) : project l = l := by
+theorem project_checked {l : LanguageDef.Source} (ok : isResolved l) : project l = l := by
   simp only [isResolved, Bool.and_eq_true, List.all_eq_true] at ok
   have eqs := List.map_eq_self_iff.mpr (fun e he => projected_equation l (ok.2 e he))
   have rws := List.map_eq_self_iff.mpr (fun r hr => projected_rule l (ok.1.2 r hr))
@@ -119,12 +119,12 @@ theorem equation_iff (e f : Equation) : compareEquation e = compareEquation f �
   simp only [compareEquation, Equation.mk.injEq, EquationAlpha, RuleAlpha, Pattern.AlphaEquiv,
     map_eq_iff _ _ premise_iff]
 
-def Alpha (l r : LanguageDef) : Prop :=
+def Alpha (l r : LanguageDef.Source) : Prop :=
   l.name = r.name ∧ l.types = r.types ∧ l.terms = r.terms ∧
     List.Forall₂ EquationAlpha l.equations r.equations ∧ List.Forall₂ RuleAlpha l.rewrites r.rewrites
 
-theorem project_eq_iff (l r : LanguageDef) : project l = project r ↔ Alpha l r := by
-  simp only [project, LanguageDef.mk.injEq, Alpha, map_eq_iff _ _ rule_iff, map_eq_iff _ _ equation_iff]
+theorem project_eq_iff (l r : LanguageDef.Source) : project l = project r ↔ Alpha l r := by
+  simp only [project, LanguageDef.Source.mk.injEq, Alpha, map_eq_iff _ _ rule_iff, map_eq_iff _ _ equation_iff]
 
 /-- Only the normalization of declaration notation precedes the quotient
 on already resolved presentations. -/
@@ -136,7 +136,7 @@ theorem toCore_eq_iff (a b : NamedPresentation) :
 
 /-- Label decorations of a fixed grammar. This only tests the projection.
 The source reader separately checks that the decorations resolve. -/
-abbrev Representative := {l : LanguageDef // isResolved (project l) = true}
+abbrev Representative := {l : LanguageDef.Source // isResolved (project l) = true}
 
 def quotientEquiv :
     Quot (fun x y : Representative => Alpha x.val y.val) ≃ CoreLanguageDef where
@@ -166,7 +166,7 @@ abbrev NormalForm := {c : CoreLanguageDef // reduce c.presentation = .ok c.prese
 
 def representative (c : NormalForm) : {p : NamedPresentation // p.toCore = c.val} := by
   have hc : c.val.presentation.toCore = .ok c.val := by
-    unfold LanguageDef.toCore
+    unfold LanguageDef.Source.toCore
     rw [c.property]
     simp only [Bind.bind, Except.bind, c.val.checked, ↓reduceDIte, pure, Except.pure,
       CoreLanguageDef.reissue]
@@ -191,10 +191,10 @@ open Extension (CoGSLTLayer DeclarationDocument ExactDeclarationCodec)
 open ModuleAlgebra.NativeAuthoring (assembleRaw splitCore assembleRaw_splitCore)
 
 /-- Authored fragments and explicit operator layouts over a fixed core. -/
-abbrev Item (c : CoreLanguageDef) := LanguageDef ⊕ BindingLayout.Declaration c.language
+abbrev Item (c : CoreLanguageDef) := LanguageDef.Source ⊕ BindingLayout.Declaration c.language
 
 structure Source (c : CoreLanguageDef) where
-  authored : LanguageDef
+  authored : LanguageDef.Source
   layouts : List (BindingLayout.Declaration c.language)
   reads : authored.toCore = .ok c
 
@@ -210,10 +210,10 @@ theorem Source.name (s : Source c) : s.authored.name = c.language.name := by
     | error e => simp only [rs, es, bind, Except.bind] at reduced; cases reduced
     | ok es =>
       simp only [rs, es, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at reduced
-      have h := congrArg LanguageDef.name reduced
+      have h := congrArg LanguageDef.Source.name reduced
       exact h
 
-def assembleLanguage? (c : CoreLanguageDef) (l : LanguageDef)
+def assembleLanguage? (c : CoreLanguageDef) (l : LanguageDef.Source)
     (layouts : List (BindingLayout.Declaration c.language)) : Option (Source c) :=
   match h : l.toCore with
   | .error _ => none
@@ -306,13 +306,13 @@ open BindingSyntax.Notation (mapOperator unmapOperator unmap_map_operator map_un
 open Mettapedia.GSLT.Parsing.GrammarPresentationTransport (mapLanguage)
 
 /-- Reindex the routing table along an equality of binding arities. -/
-def carry {l r : LanguageDef} {a b : List (List TypeExpr × TypeExpr)}
+def carry {l r : LanguageDef.Source} {a b : List (List TypeExpr × TypeExpr)}
     (e : b = a) (p : BindingLayout (signatureOf l) a) : BindingLayout (signatureOf r) b :=
   e.symm ▸ (⟨p.slots,p.route⟩ : BindingLayout (signatureOf r) a)
 
 /-- Transport every binder position along an arity-preserving change
 of operators. The two signatures use the same sorts. -/
-def along {l r : LanguageDef}
+def along {l r : LanguageDef.Source}
     (f : ∀ {s}, BindingSyntax.Operator l s → BindingSyntax.Operator r s)
     (arity : ∀ {s} (op : BindingSyntax.Operator l s),
       (signatureOf r).arity (f op) = (signatureOf l).arity op)
@@ -321,7 +321,7 @@ def along {l r : LanguageDef}
   op := f d.op
   layout := carry (arity d.op) d.layout
 
-theorem along_inverse {l r : LanguageDef}
+theorem along_inverse {l r : LanguageDef.Source}
     (f : ∀ {s}, BindingSyntax.Operator l s → BindingSyntax.Operator r s)
     (g : ∀ {s}, BindingSyntax.Operator r s → BindingSyntax.Operator l s)
     (hf : ∀ {s} (op : BindingSyntax.Operator l s),
@@ -340,7 +340,7 @@ theorem along_inverse {l r : LanguageDef}
 
 /-- A terminal permutation transports the operator and its entire layout.
 Unused slots remain available to a reader that preserves spelling. -/
-def notationEquiv (tokens : String ≃ String) (l : LanguageDef) :
+def notationEquiv (tokens : String ≃ String) (l : LanguageDef.Source) :
     Declaration l ≃ Declaration (mapLanguage tokens l) :=
   let f := @mapOperator tokens l
   let g := @unmapOperator tokens l
@@ -355,7 +355,7 @@ def notationEquiv (tokens : String ≃ String) (l : LanguageDef) :
 
 /-- Every occurrence projects the same names into its argument scopes.
 The arity indices come from two different grammar declarations. -/
-theorem notation_scopes (tokens : String ≃ String) {l : LanguageDef} (d : Declaration l) :
+theorem notation_scopes (tokens : String ≃ String) {l : LanguageDef.Source} (d : Declaration l) :
     HEq ((notationEquiv tokens l d).layout.scopes) d.layout.scopes := by
   obtain ⟨s,o,p⟩ := d
   cases o <;> rfl

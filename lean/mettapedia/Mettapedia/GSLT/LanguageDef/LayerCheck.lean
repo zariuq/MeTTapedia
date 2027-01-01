@@ -49,7 +49,7 @@ open Mettapedia.GSLT.LanguageDef.RewriteFirings
 /-! ## The sort at which a language steps -/
 
 /-- What begins as this pattern does has the sort `sort`, if it has a sort by its declaration. -/
-def standsAt (sort : String) (language : LanguageDef) : Pattern → Bool
+def standsAt (sort : String) (language : LanguageDef.Source) : Pattern → Bool
   | .apply label _ => language.terms.all fun rule => rule.label != label || rule.category == sort
   | .collection kind _ _ => language.terms.all fun rule =>
       match rule.bareParams with
@@ -58,11 +58,11 @@ def standsAt (sort : String) (language : LanguageDef) : Pattern → Bool
   | _ => false
 
 /-- The language steps at the sort `sort`, also in its conditions. -/
-def stepsAt (sort : String) (language : LanguageDef) : Bool :=
+def stepsAt (sort : String) (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rewrite => standsAt sort language rewrite.left &&
-    rewrite.premises.all fun condition => (LanguageDef.premiseStepTypeExprs condition).all (· == .base sort)
+    rewrite.premises.all fun condition => (LanguageDef.Source.premiseStepTypeExprs condition).all (· == .base sort)
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort : String} {free : FreeTypeContext}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort : String} {free : FreeTypeContext}
   {bound : List TypeExpr}
 
 /-- What a side has matched has the sort at which the side stands. -/
@@ -104,7 +104,7 @@ def pairs (w : Purse) (sort : String) : Bool :=
     | _ => false
 
 /-- **A term of this sort can stand beside a purse.** -/
-theorem stands_beside {w : Purse} (paired : pairs w sort = true) {larger : LanguageDef}
+theorem stands_beside {w : Purse} (paired : pairs w sort = true) {larger : LanguageDef.Source}
     (words : ∀ rule ∈ w.terms, rule ∈ larger.terms) {term purse : Pattern}
     (one : HasType larger free bound term (.base sort)) (other : HasType larger free bound purse w.purseSort) :
     HasType larger free bound (w.beside term purse) w.pairSort := by
@@ -126,7 +126,7 @@ theorem stands_beside {w : Purse} (paired : pairs w sort = true) {larger : Langu
 /-! ## The check -/
 
 /-- **May a purse be laid over the language?** -/
-def accepts (w : Purse) (toll : RewriteRule → Toll) (sort : String) (language : LanguageDef) : Bool :=
+def accepts (w : Purse) (toll : RewriteRule → Toll) (sort : String) (language : LanguageDef.Source) : Bool :=
   stepsAt sort language && pairs w sort && language.rewrites.all (fun rewrite => fits w (toll rewrite) rewrite) &&
     new w language
 
@@ -179,7 +179,7 @@ theorem allEqual_refused : accepts gas costs "T" allEqual = false ∧ new gas al
 theorem each_refused : fits gas (costs each) each = false := by decide +kernel
 
 /-- `n` becomes `m`, and both are names. -/
-def names : LanguageDef := { wrapping with
+def names : LanguageDef.Source := { wrapping with
   types := ["T", "Name"]
   terms := wrapping.terms ++ [
     { label := "n", category := "Name", params := [], syntaxPattern := [.terminal "n"] },

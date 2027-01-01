@@ -22,7 +22,7 @@ petta_ruleApp_lp_sound (this file)
 
 For the `ruleApp` case of `PeTTaEval`, the bridge works as follows:
 
-1. A `PeTTaSpace` is compiled to a `LanguageDef` (rules only) and then to an LP
+1. A `PeTTaSpace` is compiled to a `LanguageDef.Source` (rules only) and then to an LP
    `KnowledgeBase` via `languageDefToLPKB`.
 2. `matchPattern_correct` (proven in `MatchSpec.lean`) converts the algorithmic
    match evidence `bs ∈ matchPattern r.left p` into the semantic identity
@@ -70,11 +70,11 @@ open Mettapedia.Languages.ProcessCalculi.MORK (morkTranslatable)
 
 /-! ## Compiling PeTTaSpace to LP -/
 
-/-- Convert a `PeTTaSpace` to a `LanguageDef` for LP compilation.
+/-- Convert a `PeTTaSpace` to a `LanguageDef.Source` for LP compilation.
 
     Only `s.rules` is preserved. Facts (`s.facts`) are not encoded here —
     they are handled by `spaceMatch` in `SpaceSemantics.lean`. -/
-def pettaSpaceToLangDef (s : PeTTaSpace) : LanguageDef where
+def pettaSpaceToLangDef (s : PeTTaSpace) : LanguageDef.Source where
   name                  := "PeTTaSpace"
   types                 := []
   terms                 := []
@@ -229,7 +229,7 @@ theorem pettaSpaceToLPKB_empty :
 **0 sorries. 0 axioms.**
 
 ### Compilation
-- `pettaSpaceToLangDef` — `PeTTaSpace → LanguageDef` (rules only; no EDB)
+- `pettaSpaceToLangDef` — `PeTTaSpace → LanguageDef.Source` (rules only; no EDB)
 - `pettaSpaceToLPKB` — `PeTTaSpace → KnowledgeBase mettailLPSig`
 
 ### Fragment Predicate

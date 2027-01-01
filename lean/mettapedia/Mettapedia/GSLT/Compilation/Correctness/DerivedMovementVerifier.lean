@@ -37,7 +37,7 @@ inductive Outcome where
   | pending
   deriving DecidableEq, Repr
 
-variable (env : RelationEnv) (lang : LanguageDef)
+variable (env : RelationEnv) (lang : LanguageDef.Source)
 
 /-- Exhaustion leaves the task intact. A missing or malformed rule
 result is a final refusal. -/

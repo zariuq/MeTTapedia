@@ -8,18 +8,18 @@ public meta import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
 /-!
 # ExportGF — Grammatical Framework grammars from a language definition
 
-A `LanguageDef` fuses two things in each constructor: its abstract signature
+A `LanguageDef.Source` fuses two things in each constructor: its abstract signature
 (label, parameter sorts, binders, result sort) and one concrete syntax (the
 authored `syntaxPattern`). Grammatical Framework (GF) keeps them apart: an
 abstract syntax of categories and functions, and any number of concrete
-syntaxes that linearize its trees. This module separates a `LanguageDef` the
+syntaxes that linearize its trees. This module separates a `LanguageDef.Source` the
 GF way.
 
 * `abstractOf` gives the GF abstract syntax. A sort is a category. A
   collection parameter `HashBag(S)`, `HashSet(S)` or `Vec(S)` is a list
   category with a nil and a cons function, so a tree presents one ordering of
   the collection; the quotient by order and multiplicity stays on the
-  `LanguageDef` side. A binder parameter `^x.p:[D -> C]` is a higher-order
+  `LanguageDef.Source` side. A binder parameter `^x.p:[D -> C]` is a higher-order
   argument `D -> C`. A binder over several variables, `[D₁ -> … -> Dₖ -> C]`,
   is a chain of one-variable abstractions through auxiliary categories, so
   every GF abstraction binds exactly one variable. (GF 3.12 numbers the
@@ -60,7 +60,7 @@ generated grammars are inputs for GF, which checks them independently.
 It sits beside the Rust exporter:
 
 ```
-GF (.gf)  ←renderGFAbstract─  Lean (LanguageDef)  ─renderLanguage→  Rust (language!)
+GF (.gf)  ←renderGFAbstract─  Lean (LanguageDef.Source)  ─renderLanguage→  Rust (language!)
     │                              ↑                                    ↑
     └─── GFCore.check ────────────┘                                    │
                                     └──── languageDef! macro ──────────┘
@@ -220,7 +220,7 @@ def dedup {α : Type} [BEq α] (items : List α) : List α :=
   items.foldl (fun seen item => if seen.contains item then seen else seen ++ [item]) []
 
 /-- The GF abstract syntax of a language definition. -/
-def abstractOf (language : LanguageDef) : Except String GFAbstract := do
+def abstractOf (language : LanguageDef.Source) : Except String GFAbstract := do
   unless isIdentifier language.name do
     throw s!"language name {language.name} is not a GF identifier"
   for type in language.types do
@@ -278,7 +278,7 @@ def GFAbstract.render (grammar : GFAbstract) : String :=
 /-! ## The authored notation as a concrete syntax -/
 
 /-- The separators a list category is printed with, in order of first use. -/
-def separatorsOf (language : LanguageDef) (category : String) : List String :=
+def separatorsOf (language : LanguageDef.Source) (category : String) : List String :=
   dedup <| language.terms.flatMap fun rule =>
     rule.syntaxPattern.filterMap fun
       | .op (.sep name separator none) =>
@@ -310,7 +310,7 @@ def binderArities (rule : GrammarRule) : List (String × Nat) :=
 /-- Each auxiliary step category of a binder chain, with the indices of the
 variables whose names it carries: step `i` of a `k`-variable binder carries
 variables `i` to `k - 1`. -/
-def stepFieldsOf (language : LanguageDef) : List (String × List Nat) :=
+def stepFieldsOf (language : LanguageDef.Source) : List (String × List Nat) :=
   language.terms.flatMap fun rule =>
     (binderArities rule).flatMap fun (body, count) =>
       (List.range (count - 1)).map fun i =>
@@ -324,7 +324,7 @@ def terminalTokens (text : String) : List String :=
   (text.splitOn " ").filter (· ≠ "")
 
 /-- The linearization of one syntax item of a constructor. -/
-partial def itemText (language : LanguageDef) (rule : GrammarRule) :
+partial def itemText (language : LanguageDef.Source) (rule : GrammarRule) :
     SyntaxItem → Except String (List String)
   | .terminal text => pure ((terminalTokens text).map gfString)
   | .nonTerminal name =>
@@ -372,7 +372,7 @@ def paramVariable : TermParam → String
   | .multiAbstractionNamed _ body _ => linVariable body
 
 /-- The `lin` row of a constructor. -/
-def linRow (language : LanguageDef) (rule : GrammarRule) : Except String String := do
+def linRow (language : LanguageDef.Source) (rule : GrammarRule) : Except String String := do
   let mut tokens : List String := []
   for item in rule.syntaxPattern do
     tokens := tokens ++ (← itemText language rule item)
@@ -382,7 +382,7 @@ def linRow (language : LanguageDef) (rule : GrammarRule) : Except String String 
   pure s!"    {head} = \{s = {body}} ;"
 
 /-- The concrete syntax module stating the authored notation. -/
-def notationOf (language : LanguageDef) (concreteName : String) : Except String String := do
+def notationOf (language : LanguageDef.Source) (concreteName : String) : Except String String := do
   let grammar ← abstractOf language
   let lists := grammar.functions.filterMap fun function =>
     if function.origin = .collectionNil then some function.result else none
@@ -442,7 +442,7 @@ def variableName (display : Option String) (scope : List String) (labels : List 
 
 /-- The GF tree of a closed pattern at an expected type, under the names of
 the enclosing binders (innermost first). -/
-partial def treeOf (language : LanguageDef) (scope : List String) :
+partial def treeOf (language : LanguageDef.Source) (scope : List String) :
     TypeExpr → Pattern → Except String String
   | _, .bvar index =>
       match scope[index]? with
@@ -487,7 +487,7 @@ partial def treeOf (language : LanguageDef) (scope : List String) :
 where
   /-- The abstraction chain of a binder parameter, read as nested one-variable
   abstractions; `displays` are the authored names of its variables, in order. -/
-  binderTree (language : LanguageDef) (scope labels : List String) (label body : String)
+  binderTree (language : LanguageDef.Source) (scope labels : List String) (label body : String)
       (displays : List (Option String)) (domains : List String) (codomain : String)
       (index : Nat) : Pattern → Except String String
     | .lambda name inner => do
@@ -506,12 +506,12 @@ where
 
 /-! ## The exporter entry point -/
 
-/-- Render a full LanguageDef as a GF abstract syntax module, followed by the
+/-- Render a full LanguageDef.Source as a GF abstract syntax module, followed by the
 names of its equations and rewrites as comments (GF abstract syntax has no
 equations or rewrites). -/
-def renderGFAbstract (lang : LanguageDef) : Except String String := do
+def renderGFAbstract (lang : LanguageDef.Source) : Except String String := do
   let grammar ← abstractOf lang
-  let header := s!"-- Generated from LanguageDef \"{lang.name}\"\n" ++
+  let header := s!"-- Generated from LanguageDef.Source \"{lang.name}\"\n" ++
     s!"-- Types: {lang.types.length}, Terms: {lang.terms.length}\n" ++
     s!"-- Equations: {lang.equations.length}, Rewrites: {lang.rewrites.length}\n\n"
   let eqComments := lang.equations.map fun eq => s!"-- equation: {eq.name}"
@@ -531,7 +531,7 @@ namespace Controls
 
 /-- A small language: names, a lambda over names, a bag of processes, and a
 receive binding a process and a name. -/
-def sample : LanguageDef :=
+def sample : LanguageDef.Source :=
   { name := "Sample"
     types := [{ name := "Proc" }, { name := "Name" }]
     terms :=
@@ -556,7 +556,7 @@ def sample : LanguageDef :=
     rewrites := [] }
 
 /-- The functions of a generated abstract syntax, rendered. -/
-def functions (language : LanguageDef) : List String :=
+def functions (language : LanguageDef.Source) : List String :=
   match abstractOf language with
   | .ok grammar => grammar.functions.map GFFunction.render
   | .error _ => []
@@ -600,7 +600,7 @@ variable gets a fresh name. -/
     "(\\X -> (Recv_p_1_mk (\\v -> (Drop v))))) Bag_Proc_nil)))")
 
 /-- A variadic binder, `^[xs].p:[Name* -> Proc]`. -/
-def variadic : LanguageDef :=
+def variadic : LanguageDef.Source :=
   { sample with
     terms := [
       { label := "NewMany", category := "Proc",
@@ -619,11 +619,11 @@ def bothNamed : GrammarRule :=
       .terminal ")", .terminal "{", .nonTerminal "p", .terminal "}"] }
 
 /-- The sample language with that binder. -/
-def sampleBothNamed : LanguageDef :=
+def sampleBothNamed : LanguageDef.Source :=
   { sample with terms := sample.terms ++ [bothNamed] }
 
 /-- A binder naming one of its two variables in the `^[...]` form. -/
-def underNamed : LanguageDef :=
+def underNamed : LanguageDef.Source :=
   { sample with
     terms := [
       { label := "Half", category := "Proc",
@@ -632,7 +632,7 @@ def underNamed : LanguageDef :=
         syntaxPattern := [.terminal "half", .nonTerminal "p"] }] }
 
 /-- A function-typed parameter without a binder. -/
-def functionParameter : LanguageDef :=
+def functionParameter : LanguageDef.Source :=
   { sample with
     terms := [
       { label := "Bee", category := "Proc",

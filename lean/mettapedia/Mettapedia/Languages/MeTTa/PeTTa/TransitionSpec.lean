@@ -8,7 +8,7 @@ import Mathlib.Data.List.Nodup
 /-!
 # PeTTa Transition Spec Artifact Derivation
 
-Unlike HE, PeTTa does not currently expose one fixed interpreter `LanguageDef`
+Unlike HE, PeTTa does not currently expose one fixed interpreter `LanguageDef.Source`
 whose rewrite graph can be exported once for the whole dialect. The honest
 artifact boundary is therefore **program-parametric**:
 

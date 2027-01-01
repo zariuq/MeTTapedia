@@ -52,7 +52,7 @@ def rule : RewriteRule :=
            { «name» := "X", site := .premise 0 0 1, path := [],
              arguments := [.bvar 0] }] } }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { lambdaScoped with «rewrites» := [rule] }
 
 def spec : RuleBindingSpec :=
@@ -62,23 +62,23 @@ def free : FreeTypeContext :=
   FreeTypeContext.ofList rule.typeContext
 
 theorem authored_language_valid : language.validate = [] := by
-  simp [LanguageDef.validate, language, lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
+  simp [LanguageDef.Source.validate, language, lambdaScoped,
+    LanguageDef.Source.resolveNullaryPatterns, LanguageDef.Source.resolveNullaryWith,
+    LanguageDef.Source.nullaryLabels, LanguageDef.Source.ofRows,
     RewriteRule.resolveNullary, Premise.resolveNullary,
     Pattern.resolveNullary, Pattern.resolveNullaryList,
     Pattern.eraseBinderMetadata,
-    LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors, LanguageDef.premisePatterns,
-    LanguageDef.premiseLocallyScoped, LanguageDef.premiseStepTypeExprs,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.constructorRefs,
+    LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseLocallyScoped, LanguageDef.Source.premiseStepTypeExprs,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseProducedFvarNames,
+    LanguageDef.Source.premiseForAllParams, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
     Pattern.constructorRefsList, Pattern.freeFvarNames,
     Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, LanguageDef.typeNames,
+    Pattern.isWellScopedListAt, LanguageDef.Source.typeNames,
     TypeExpr.baseNames, TermParam.bodyName, TermParam.binderNames,
     TermParam.typeExpr, rule, step, term, openRedex]
   decide +kernel

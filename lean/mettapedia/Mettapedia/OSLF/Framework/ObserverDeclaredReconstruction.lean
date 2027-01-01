@@ -25,7 +25,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Declared
@@ -34,15 +34,15 @@ open DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedAt)
 
-variable {source : LanguageDef} {env : RelationEnv}
+variable {source : LanguageDef.Source} {env : RelationEnv}
 
 open Mettapedia.GSLT.HigherOrderModal (Formula Holds Equivalent)
 
 variable {free : FreeTypeContext} {i : Sorted.Context}
   {x y : State (At source free) i} {widths : List ℕ}
 
-def model (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
-    (env : RelationEnv) (source : LanguageDef) (free : FreeTypeContext) :=
+def model (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
+    (env : RelationEnv) (source : LanguageDef.Source) (free : FreeTypeContext) :=
   system base lang cut (theory env source) (At source free) (Sorted.access source free)
 
 theorem characteristic (signature : Signature source)

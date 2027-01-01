@@ -44,14 +44,14 @@ def sourceWith {K : Type} (key : Witness → K) (p : EvaluationLocalWords.Progra
 
 abbrev source := sourceWith ordinal
 
-def replayLog (l : LanguageDef) (names : List String) (log : List (Option Nat)) (e : Witness) :=
+def replayLog (l : LanguageDef.Source) (names : List String) (log : List (Option Nat)) (e : Witness) :=
   match ordinal e >>= (fun i => l.rewrites[i]?) with
   | none => none :: log
   | some row => match names.idxOf? row.name with
     | none => log
     | some i => some i :: log
 
-def targetNext (l : LanguageDef) (names : List String) (s : List (Option Nat) × Pattern) :=
+def targetNext (l : LanguageDef.Source) (names : List String) (s : List (Option Nat) × Pattern) :=
   (EvaluationPremiseMachine.run (EvaluationPremiseMachine.table l) s.2).map fun (e,v) =>
     (replayLog l names s.1 e,v)
 

@@ -10,7 +10,7 @@ open Mettapedia.OSLF.MeTTaIL.Export
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- TinyML core smoke subset for Lean->Rust loop testing. -/
-def tinyMLSmoke : LanguageDef := {
+def tinyMLSmoke : LanguageDef.Source := {
   name := "TinyMLSmoke",
   types := ["Expr", "Val"],
   terms := [

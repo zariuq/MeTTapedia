@@ -5,7 +5,7 @@ public import Mettapedia.Languages.MeTTa.CoreProfile
 /-!
 # MeTTa Dialect Profiles
 
-`MeTTaCoreProfile` is intentionally exact: one concrete `LanguageDef` plus one
+`MeTTaCoreProfile` is intentionally exact: one concrete `LanguageDef.Source` plus one
 `PremiseProgram`.  That is too narrow to carry the identity of an entire MeTTa
 dialect when some dialects export program-specific artifacts from a richer
 semantic carrier.
@@ -42,7 +42,7 @@ inductive RuntimeShape where
 
 /-- Where executable/runtime-facing artifacts are honestly derived from. -/
 inductive ArtifactBoundary where
-  /-- One fixed dialect-level `LanguageDef` / premise interface. -/
+  /-- One fixed dialect-level `LanguageDef.Source` / premise interface. -/
   | dialectStatic
   /-- Artifacts are exported from a concrete program/space within the dialect. -/
   | programParametric
@@ -62,7 +62,7 @@ structure MeTTaDialectProfile where
   artifactBoundary : ArtifactBoundary
   /-- Principal semantic carrier used by the dialect-facing formalization. -/
   principalCarrier : String
-  /-- Optional named source of lowered `LanguageDef` artifacts for the dialect. -/
+  /-- Optional named source of lowered `LanguageDef.Source` artifacts for the dialect. -/
   artifactLanguageSource? : Option String := none
 
 /-- Profile for the concrete two-sort experiment; not an adopted MeTTa dialect. -/
@@ -87,7 +87,7 @@ def heDialectProfile : MeTTaDialectProfile where
 
 PeTTa is a fixed dialect/implementation in the MeTTa family, but its exported
 transition/rewrite artifacts are derived from a concrete `PeTTaSpace`, not from
-one fixed global `LanguageDef`.
+one fixed global `LanguageDef.Source`.
 -/
 def pettaDialectProfile : MeTTaDialectProfile where
   name := "PeTTa"

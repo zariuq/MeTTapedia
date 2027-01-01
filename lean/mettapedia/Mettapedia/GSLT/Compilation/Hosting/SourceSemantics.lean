@@ -14,7 +14,7 @@ sorted equation step either way. This module states where the two agree, and sep
 
 * **Agreement on the equation-free outputs of the compiler** (`step_iff_sortedStep`, `objectMove_iff_step`): for a
   presentation that `ModuleProgram.compileAt` accepts and that has no equation, no collection law and no algebra
-  declaration (`LanguageDef.isEquationFree`), at a well-sorted term of the sort in a context with no variable of a
+  declaration (`LanguageDef.Source.isEquationFree`), at a well-sorted term of the sort in a context with no variable of a
   collection type, a step of the engine is a sorted step (through the reference step:
   `ReferenceStep.contextualStep_iff_step`, `ModuleProgram.referenceStep_iff_sorted`), and a move of the sorted GSLT is a
   step of the engine (`ModuleProgram.no_equation_at`). The object terms are closed under the steps of the engine
@@ -31,7 +31,7 @@ sorted equation step either way. This module states where the two agree, and sep
     (`BagRewritesOnTheStep.bagStep_iff_arrangement`); the engine step is not invariant under arrangement
     (`Controls.bag_source_separates`, at an equation-free language). So the agreement above, which is about patterns,
     does not reach the bag source. Where a constructor declares a bag parameter, the sorted GSLT reads bags modulo
-    their laws, and the language is not equation-free (`LanguageDef.isEquationFree` excludes
+    their laws, and the language is not equation-free (`LanguageDef.Source.isEquationFree` excludes
     `usesCollection .hashBag`), so `ModuleProgram.no_equation_at` does not apply there either.
 -/
 

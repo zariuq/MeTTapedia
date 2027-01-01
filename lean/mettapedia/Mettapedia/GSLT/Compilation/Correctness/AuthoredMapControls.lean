@@ -28,8 +28,8 @@ def reverse : Table where
   constructors := [("Box","Container"),("Ask","Query"),("Echo","Reply"),("Yes","Answer")]
   positions := [2,1,0]
 
-def receiver (privateName : Bool) : LanguageDef :=
-  LanguageDef.ofCore "Messages" [] [] []
+def receiver (privateName : Bool) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Messages" [] [] []
     ([produce privateName,consume,outer].map (mapRewriteRule reverse.symbols))
 
 theorem all_sites (privateName : Bool) :

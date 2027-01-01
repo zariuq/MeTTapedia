@@ -116,7 +116,7 @@ def ambCongRule : RewriteRule where
   right := amb (.fvar "n") (.fvar "T")
 
 /-- Mobile ambients without restriction. -/
-def ambientCalc : LanguageDef :=
+def ambientCalc : LanguageDef.Source :=
   { name := "MobileAmbients"
     types := ["Proc", "Name"]
     terms := terms
@@ -127,11 +127,11 @@ def ambientCalc : LanguageDef :=
 
 theorem baseRules_validate :
     ∀ rule ∈ [openRule, inRule, outRule],
-      LanguageDef.validateRewrite ambientCalc rule = [] := by
+      LanguageDef.Source.validateRewrite ambientCalc rule = [] := by
   intro rule membership
   simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -139,11 +139,11 @@ theorem baseRules_validate :
 
 theorem contextualRules_validate :
     ∀ rule ∈ [parCongRule, ambCongRule],
-      LanguageDef.validateRewrite ambientCalc rule = [] := by
+      LanguageDef.Source.validateRewrite ambientCalc rule = [] := by
   intro rule membership
   simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
       (target := "T") <;>
     first
       | rfl
@@ -152,7 +152,7 @@ theorem contextualRules_validate :
 
 /-- The definition passes the declaration gate. -/
 theorem ambientCalc_validate_eq_nil : ambientCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide
@@ -173,7 +173,7 @@ theorem ambientCalc_validate_eq_nil : ambientCalc.validate = [] := by
 /-- Every rule passes the binding-flow gate by its shape. -/
 theorem ambientCalc_executionFlowErrors_eq_nil :
     ambientCalc.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleFlows _ _ rfl
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleFlows _ _ rfl
   intro rule membership
   have listed : rule ∈ [openRule, inRule, outRule, parCongRule, ambCongRule] := membership
   simp only [List.mem_cons, List.not_mem_nil, or_false] at listed
@@ -202,7 +202,7 @@ theorem ambientCalc_executionFlowErrors_eq_nil :
 /-- The definition passes the ordered binding-flow gate with no relation mode. -/
 theorem ambientCalc_executionAdmissionErrors_eq_nil :
     ambientCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes
     ambientCalc ambientCalc_validate_eq_nil ambientCalc_executionFlowErrors_eq_nil
 
 /-! ## What the rules do -/

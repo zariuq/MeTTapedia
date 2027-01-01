@@ -148,16 +148,16 @@ private theorem quoteAndChoice_constructorLabels_eq :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem zeroWithChoice_queryRewrite_row :
-    LanguageDef.validateRewrite zeroWithChoice MeTTaZero.queryRewrite = [] := by
-  simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
+    LanguageDef.Source.validateRewrite zeroWithChoice MeTTaZero.queryRewrite = [] := by
+  simp [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
     zeroWithChoice_terms_eq, zeroWithChoiceTermLiterals,
     MeTTaZero.queryRewrite, MeTTaZero.queryRequestPattern,
     MeTTaZero.queryAnswerPattern, MeTTaZero.metavariable,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, TypeExpr.baseNames]
@@ -165,16 +165,16 @@ private theorem zeroWithChoice_queryRewrite_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem zeroWithChoice_evaluationRewrite_row :
-    LanguageDef.validateRewrite zeroWithChoice MeTTaZero.evaluationRewrite = [] := by
-  simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
+    LanguageDef.Source.validateRewrite zeroWithChoice MeTTaZero.evaluationRewrite = [] := by
+  simp [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
     zeroWithChoice_terms_eq, zeroWithChoiceTermLiterals,
     MeTTaZero.evaluationRewrite, MeTTaZero.evaluationRequestPattern,
     MeTTaZero.evaluationAnswerPattern, MeTTaZero.metavariable,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, TypeExpr.baseNames]
@@ -182,11 +182,11 @@ private theorem zeroWithChoice_evaluationRewrite_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem zeroWithChoice_chooseLeftRewrite_row :
-    LanguageDef.validateRewrite zeroWithChoice chooseLeftRewrite = [] := by
-  simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
+    LanguageDef.Source.validateRewrite zeroWithChoice chooseLeftRewrite = [] := by
+  simp [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
     zeroWithChoice_terms_eq, zeroWithChoiceTermLiterals, chooseLeftRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, TypeExpr.baseNames]
@@ -194,11 +194,11 @@ private theorem zeroWithChoice_chooseLeftRewrite_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem zeroWithChoice_chooseRightRewrite_row :
-    LanguageDef.validateRewrite zeroWithChoice chooseRightRewrite = [] := by
-  simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
+    LanguageDef.Source.validateRewrite zeroWithChoice chooseRightRewrite = [] := by
+  simp [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff, zeroWithChoice_typeNames_eq,
     zeroWithChoice_terms_eq, zeroWithChoiceTermLiterals, chooseRightRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, TypeExpr.baseNames]
@@ -208,13 +208,13 @@ private theorem zeroWithChoice_chooseRightRewrite_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_quoteDropEquation_row :
-    LanguageDef.validateEquation quoteAndChoice
+    LanguageDef.Source.validateEquation quoteAndChoice
       PrimeCandidates.LanguageDef.quoteDropEquation = [] := by
-  simp [LanguageDef.validateEquation, LanguageDef.validateTypeExpr_eq_nil_iff, quoteAndChoice_typeNames_eq,
+  simp [LanguageDef.Source.validateEquation, LanguageDef.Source.validateTypeExpr_eq_nil_iff, quoteAndChoice_typeNames_eq,
     quoteAndChoice_terms_eq, quoteAndChoiceTermLiterals,
     PrimeCandidates.LanguageDef.quoteDropEquation,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, TypeExpr.baseNames]
@@ -222,58 +222,58 @@ private theorem quoteAndChoice_quoteDropEquation_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_queryRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice MeTTaZero.queryRewrite = [] := by
-  unfold LanguageDef.validateRewrite
+    LanguageDef.Source.validateRewrite quoteAndChoice MeTTaZero.queryRewrite = [] := by
+  unfold LanguageDef.Source.validateRewrite
   simp only [List.append_eq_nil_iff]
   constructor
   · constructor
     · constructor <;> decide +kernel
     · decide +kernel
   · rw [quoteAndChoice_constructorLabels_eq]
-    simp [LanguageDef.validateRulePatterns, MeTTaZero.queryRewrite,
+    simp [LanguageDef.Source.validateRulePatterns, MeTTaZero.queryRewrite,
       MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
-      MeTTaZero.metavariable, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseForAllParams, Pattern.freeFvarNames,
-      LanguageDef.premiseLocallyScoped,
+      MeTTaZero.metavariable, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+      LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseForAllParams, Pattern.freeFvarNames,
+      LanguageDef.Source.premiseLocallyScoped,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_evaluationRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice MeTTaZero.evaluationRewrite = [] := by
-  unfold LanguageDef.validateRewrite
+    LanguageDef.Source.validateRewrite quoteAndChoice MeTTaZero.evaluationRewrite = [] := by
+  unfold LanguageDef.Source.validateRewrite
   simp only [List.append_eq_nil_iff]
   constructor
   · constructor
     · constructor <;> decide +kernel
     · decide +kernel
   · rw [quoteAndChoice_constructorLabels_eq]
-    simp [LanguageDef.validateRulePatterns, MeTTaZero.evaluationRewrite,
+    simp [LanguageDef.Source.validateRulePatterns, MeTTaZero.evaluationRewrite,
       MeTTaZero.evaluationRequestPattern, MeTTaZero.evaluationAnswerPattern,
-      MeTTaZero.metavariable, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseForAllParams, Pattern.freeFvarNames,
-      LanguageDef.premiseLocallyScoped,
+      MeTTaZero.metavariable, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+      LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseForAllParams, Pattern.freeFvarNames,
+      LanguageDef.Source.premiseLocallyScoped,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
 
 set_option maxHeartbeats 200000 in
-private theorem demand_left_fvars : LanguageDef.patternFvarNames [] (PrimeCandidates.LanguageDef.evaluationDemandRewrite.left) = ["space", "subject"] := by
+private theorem demand_left_fvars : LanguageDef.Source.patternFvarNames [] (PrimeCandidates.LanguageDef.evaluationDemandRewrite.left) = ["space", "subject"] := by
   simp [PrimeCandidates.LanguageDef.evaluationDemandRewrite,
     MeTTaZero.evaluationRequestPattern,
-    LanguageDef.patternFvarNames, Pattern.freeFvarNames]
+    LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames]
 
 set_option maxHeartbeats 200000 in
-private theorem demand_left_binders : LanguageDef.patternBinderNames (PrimeCandidates.LanguageDef.evaluationDemandRewrite.left) = [] := by
+private theorem demand_left_binders : LanguageDef.Source.patternBinderNames (PrimeCandidates.LanguageDef.evaluationDemandRewrite.left) = [] := by
   simp [PrimeCandidates.LanguageDef.evaluationDemandRewrite,
     MeTTaZero.evaluationRequestPattern,
-    LanguageDef.patternBinderNames]
+    LanguageDef.Source.patternBinderNames]
 
 set_option maxHeartbeats 200000 in
 private theorem demand_left_scope : Pattern.isWellScoped (PrimeCandidates.LanguageDef.evaluationDemandRewrite.left) = true := by
@@ -283,16 +283,16 @@ private theorem demand_left_scope : Pattern.isWellScoped (PrimeCandidates.Langua
     Pattern.isWellScopedListAt]
 
 set_option maxHeartbeats 200000 in
-private theorem demand_right_fvars : LanguageDef.patternFvarNames [] (PrimeCandidates.LanguageDef.evaluationDemandRewrite.right) = ["space", "subject"] := by
+private theorem demand_right_fvars : LanguageDef.Source.patternFvarNames [] (PrimeCandidates.LanguageDef.evaluationDemandRewrite.right) = ["space", "subject"] := by
   simp [PrimeCandidates.LanguageDef.evaluationDemandRewrite,
     MeTTaZero.evaluationRequestPattern,
-    LanguageDef.patternFvarNames, Pattern.freeFvarNames]
+    LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames]
 
 set_option maxHeartbeats 200000 in
-private theorem demand_right_binders : LanguageDef.patternBinderNames (PrimeCandidates.LanguageDef.evaluationDemandRewrite.right) = [] := by
+private theorem demand_right_binders : LanguageDef.Source.patternBinderNames (PrimeCandidates.LanguageDef.evaluationDemandRewrite.right) = [] := by
   simp [PrimeCandidates.LanguageDef.evaluationDemandRewrite,
     MeTTaZero.evaluationRequestPattern,
-    LanguageDef.patternBinderNames]
+    LanguageDef.Source.patternBinderNames]
 
 set_option maxHeartbeats 200000 in
 private theorem demand_right_scope : Pattern.isWellScoped (PrimeCandidates.LanguageDef.evaluationDemandRewrite.right) = true := by
@@ -302,12 +302,12 @@ private theorem demand_right_scope : Pattern.isWellScoped (PrimeCandidates.Langu
     Pattern.isWellScopedListAt]
 
 set_option maxHeartbeats 200000 in
-private theorem reflected_left_fvars : LanguageDef.patternFvarNames [] (PrimeCandidates.LanguageDef.reflectedDemandRewrite.left) = ["space", "subject"] := by
-  simp [PrimeCandidates.LanguageDef.reflectedDemandRewrite, LanguageDef.patternFvarNames, Pattern.freeFvarNames]
+private theorem reflected_left_fvars : LanguageDef.Source.patternFvarNames [] (PrimeCandidates.LanguageDef.reflectedDemandRewrite.left) = ["space", "subject"] := by
+  simp [PrimeCandidates.LanguageDef.reflectedDemandRewrite, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames]
 
 set_option maxHeartbeats 200000 in
-private theorem reflected_left_binders : LanguageDef.patternBinderNames (PrimeCandidates.LanguageDef.reflectedDemandRewrite.left) = [] := by
-  simp [PrimeCandidates.LanguageDef.reflectedDemandRewrite, LanguageDef.patternBinderNames]
+private theorem reflected_left_binders : LanguageDef.Source.patternBinderNames (PrimeCandidates.LanguageDef.reflectedDemandRewrite.left) = [] := by
+  simp [PrimeCandidates.LanguageDef.reflectedDemandRewrite, LanguageDef.Source.patternBinderNames]
 
 set_option maxHeartbeats 200000 in
 private theorem reflected_left_scope : Pattern.isWellScoped (PrimeCandidates.LanguageDef.reflectedDemandRewrite.left) = true := by
@@ -316,11 +316,11 @@ private theorem reflected_left_scope : Pattern.isWellScoped (PrimeCandidates.Lan
 
 
 private theorem reflected_right_fvars :
-    LanguageDef.patternFvarNames [] PrimeCandidates.LanguageDef.reflectedDemandRewrite.right = ["space", "subject"] :=
+    LanguageDef.Source.patternFvarNames [] PrimeCandidates.LanguageDef.reflectedDemandRewrite.right = ["space", "subject"] :=
   demand_right_fvars
 
 private theorem reflected_right_binders :
-    LanguageDef.patternBinderNames PrimeCandidates.LanguageDef.reflectedDemandRewrite.right = [] :=
+    LanguageDef.Source.patternBinderNames PrimeCandidates.LanguageDef.reflectedDemandRewrite.right = [] :=
   demand_right_binders
 
 private theorem reflected_right_scope :
@@ -330,16 +330,16 @@ private theorem reflected_right_scope :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_evaluationDemandRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice
+    LanguageDef.Source.validateRewrite quoteAndChoice
       PrimeCandidates.LanguageDef.evaluationDemandRewrite = [] := by
-  unfold LanguageDef.validateRewrite
+  unfold LanguageDef.Source.validateRewrite
   simp only [List.append_eq_nil_iff]
   constructor
   · constructor
     · constructor <;> decide +kernel
     · decide +kernel
   · rw [quoteAndChoice_constructorLabels_eq]
-    simp only [LanguageDef.validateRulePatterns,
+    simp only [LanguageDef.Source.validateRulePatterns,
       show PrimeCandidates.LanguageDef.evaluationDemandRewrite.premises = [] from rfl,
       List.flatMap_nil, List.append_nil, List.all_nil,
       demand_left_fvars, demand_left_binders, demand_left_scope,
@@ -349,55 +349,55 @@ private theorem quoteAndChoice_evaluationDemandRewrite_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_needRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice
+    LanguageDef.Source.validateRewrite quoteAndChoice
       PrimeCandidates.LanguageDef.needRewrite = [] := by
-  unfold LanguageDef.validateRewrite
+  unfold LanguageDef.Source.validateRewrite
   simp only [List.append_eq_nil_iff]
   constructor
   · constructor
     · constructor <;> decide +kernel
     · decide +kernel
   · rw [quoteAndChoice_constructorLabels_eq]
-    simp [LanguageDef.validateRulePatterns, PrimeCandidates.LanguageDef.needRewrite,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-      LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseForAllParams, Pattern.freeFvarNames,
-      LanguageDef.premiseLocallyScoped,
+    simp [LanguageDef.Source.validateRulePatterns, PrimeCandidates.LanguageDef.needRewrite,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseForAllParams, Pattern.freeFvarNames,
+      LanguageDef.Source.premiseLocallyScoped,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_needReturnRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice
+    LanguageDef.Source.validateRewrite quoteAndChoice
       PrimeCandidates.LanguageDef.needReturnRewrite = [] := by
-  unfold LanguageDef.validateRewrite
+  unfold LanguageDef.Source.validateRewrite
   simp only [List.append_eq_nil_iff]
   constructor
   · constructor
     · constructor <;> decide +kernel
     · decide +kernel
   · rw [quoteAndChoice_constructorLabels_eq]
-    simp [LanguageDef.validateRulePatterns, PrimeCandidates.LanguageDef.needReturnRewrite,
+    simp [LanguageDef.Source.validateRulePatterns, PrimeCandidates.LanguageDef.needReturnRewrite,
       MeTTaZero.evaluationAnswerPattern,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_reflectedDemandRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice
+    LanguageDef.Source.validateRewrite quoteAndChoice
       PrimeCandidates.LanguageDef.reflectedDemandRewrite = [] := by
-  unfold LanguageDef.validateRewrite
+  unfold LanguageDef.Source.validateRewrite
   simp only [List.append_eq_nil_iff]
   constructor
   · constructor
     · constructor <;> decide +kernel
     · decide +kernel
   · rw [quoteAndChoice_constructorLabels_eq]
-    simp only [LanguageDef.validateRulePatterns,
+    simp only [LanguageDef.Source.validateRulePatterns,
       show PrimeCandidates.LanguageDef.reflectedDemandRewrite.premises = [] from rfl,
       List.flatMap_nil, List.append_nil, List.all_nil,
       reflected_left_fvars, reflected_left_binders, reflected_left_scope,
@@ -407,11 +407,11 @@ private theorem quoteAndChoice_reflectedDemandRewrite_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_chooseLeftRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice chooseLeftRewrite = [] := by
-  simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, quoteAndChoice_typeNames_eq,
+    LanguageDef.Source.validateRewrite quoteAndChoice chooseLeftRewrite = [] := by
+  simp [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff, quoteAndChoice_typeNames_eq,
     quoteAndChoice_terms_eq, quoteAndChoiceTermLiterals, chooseLeftRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, TypeExpr.baseNames]
@@ -419,11 +419,11 @@ private theorem quoteAndChoice_chooseLeftRewrite_row :
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem quoteAndChoice_chooseRightRewrite_row :
-    LanguageDef.validateRewrite quoteAndChoice chooseRightRewrite = [] := by
-  simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, quoteAndChoice_typeNames_eq,
+    LanguageDef.Source.validateRewrite quoteAndChoice chooseRightRewrite = [] := by
+  simp [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff, quoteAndChoice_typeNames_eq,
     quoteAndChoice_terms_eq, quoteAndChoiceTermLiterals, chooseRightRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, TypeExpr.baseNames]
@@ -432,7 +432,7 @@ private theorem quoteAndChoice_chooseRightRewrite_row :
 
 /-- The choice extension of MeTTa Zero passes the five-field validator. -/
 theorem zeroWithChoice_validate : zeroWithChoice.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => decide
   case htypes => decide
   case hconstructors => decide
@@ -455,7 +455,7 @@ theorem zeroWithChoice_validate : zeroWithChoice.validate = [] := by
 This strengthens the list-level results of `QuotationChoiceGluing`: the glued
 presentation is a legitimate object of the structural presentation category. -/
 theorem quoteAndChoice_validate : quoteAndChoice.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   case htypes => decide
   case hconstructors => exact quoteAndChoice_constructor_names_nodup
   case hequations => decide
@@ -579,7 +579,7 @@ def divergentQueryConstructor : GrammarRule :=
     syntaxPattern := [] }
 
 /-- A right side that redeclares a base constructor divergently. -/
-def zeroWithDivergentQuery : LanguageDef :=
+def zeroWithDivergentQuery : LanguageDef.Source :=
   { MeTTaZero.language with
     name := "metta-zero-divergent-query"
     terms := [divergentQueryConstructor] }
@@ -603,13 +603,13 @@ theorem divergentQueryConstructor_not_glued :
   decide
 
 /-- The clash side from `QuotationChoiceGluing`, packaged as a right extension. -/
-def zeroWithClashingQuote : LanguageDef :=
+def zeroWithClashingQuote : LanguageDef.Source :=
   { MeTTaZero.language with
     name := "metta-zero-with-clashing-quote"
     terms := MeTTaZero.language.terms ++ [clashingQuote] }
 
 /-- The glued clash presentation. -/
-def clashingGlued : LanguageDef :=
+def clashingGlued : LanguageDef.Source :=
   glue "metta-zero-quote-clash" MeTTaZero.language PrimeCandidates.LanguageDef.language
     zeroWithClashingQuote
 
@@ -647,7 +647,7 @@ an independent gate. -/
 theorem clashingGlued_validate_ne_nil : clashingGlued.validate ≠ [] := by
   intro valid
   exact no_presentation_glues_clash clashingGlued (by decide) (by decide)
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil clashingGlued valid)
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil clashingGlued valid)
 
 /-! ## The cocone square -/
 

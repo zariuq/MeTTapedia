@@ -317,7 +317,7 @@ inductive Stationary (a : Pattern) (bs : Bindings) : Premise → Prop
       Stationary a bs (.relationQuery name args)
 
 theorem Stationary.guard {a bs p} (ok : Stationary a bs p) (env : Engine.RelationEnv)
-    (l : LanguageDef) : Guard.observe (some ⟨a,none,0⟩) env l bs p =
+    (l : LanguageDef.Source) : Guard.observe (some ⟨a,none,0⟩) env l bs p =
       Guard.observe none env l bs p := by
   cases ok with
   | @fresh c name closed same =>
@@ -341,7 +341,7 @@ theorem Stationary.guard {a bs p} (ok : Stationary a bs p) (env : Engine.Relatio
 guard operands. Stationarity applies to every tuple in the listing. -/
 theorem Stationary.query_presented {a bs n args}
     (ok : Stationary a bs (.relationQuery n args)) (env : Engine.RelationEnv)
-    (l : LanguageDef) (present : Pattern → List Pattern) :
+    (l : LanguageDef.Source) (present : Pattern → List Pattern) :
     presentedQueryStep present env l bs n args (some ⟨a, none, 0⟩) =
       presentedQueryStep present env l bs n args none := by
   cases ok with
@@ -409,14 +409,14 @@ theorem supplied {bs : Bindings} {q : Pattern} (filled : Inputs.missing bs q = [
 language proves it. A premise first introducing a name in its request
 or crossing a binder with an open response must use the scoped check. -/
 mutual
-inductive Aligned (l : LanguageDef) : Witness → Prop
+inductive Aligned (l : LanguageDef.Source) : Witness → Prop
   | rule {i r initial ws final} : l.rewrites[i]? = some r →
       Address.start r = none → Simple r →
       SameDepths (captureSites r) (Inputs.schematic.sites r) →
       AlignedList l (captureSites r) (Inputs.schematic.sites r) initial r.premises ws final →
       CompleteRight r final → Aligned l (.rule i initial ws)
 
-inductive AlignedPremise (l : LanguageDef) :
+inductive AlignedPremise (l : LanguageDef.Source) :
     Pattern → Pattern → Bindings → Premise → Witness → Bindings → Prop
   | base {s a bs p result} : Stationary a bs p → AlignedPremise l s a bs p (.base result) result
   | step {s a bs p src dst w v m result} :
@@ -432,14 +432,14 @@ inductive AlignedPremise (l : LanguageDef) :
       AlignedEach l (bodySites s c x) (Inputs.schematic.localSites ⟨a,none,0⟩ c x p).sites bs x p vs ws →
       AlignedPremise l s a bs (.forAll c x p) (.forAll ws) bs
 
-inductive AlignedList (l : LanguageDef) :
+inductive AlignedList (l : LanguageDef.Source) :
     Pattern → Pattern → Bindings → List Premise → List Witness → Bindings → Prop
   | nil {s a bs} : AlignedList l s a bs [] [] bs
   | cons {s a bs p w next ps ws final} :
       AlignedPremise l s a bs p w next → AlignedList l s a next ps ws final →
       AlignedList l s a bs (p::ps) (w::ws) final
 
-inductive AlignedEach (l : LanguageDef) :
+inductive AlignedEach (l : LanguageDef.Source) :
     Pattern → Pattern → Bindings → String → Premise → List Pattern → List Witness → Prop
   | nil {s a bs x p} : AlignedEach l s a bs x p [] []
   | cons {s a bs x p v w result vs ws} :
@@ -448,7 +448,7 @@ inductive AlignedEach (l : LanguageDef) :
       AlignedEach l s a bs x p (v::vs) (w::ws)
 end
 
-variable {l : LanguageDef} (env : Engine.RelationEnv)
+variable {l : LanguageDef.Source} (env : Engine.RelationEnv)
 def Together (left right : Option Bindings) (bs : Bindings) :=
   left = right ∧ ∀ out, right = some out → out = bs
 

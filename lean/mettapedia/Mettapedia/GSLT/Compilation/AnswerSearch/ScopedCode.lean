@@ -2,7 +2,6 @@ module
 
 public import Mettapedia.GSLT.Compilation.AnswerSearch.Scoped
 public import Mettapedia.GSLT.Compilation.AnswerSearch.Linking
-public import Mettapedia.GSLT.Compilation.AnswerSearch.PeTTaExecution
 
 /-!
 # Executable scoped clause selection
@@ -10,8 +9,8 @@ public import Mettapedia.GSLT.Compilation.AnswerSearch.PeTTaExecution
 An inference supplies a test only for its own side condition. The
 compiler never needs a decision procedure for arbitrary propositions.
 The generic semantic menu and the computed matching clauses agree.
-Consequently a completed execution of a program with these local
-equation shapes is exact for the authored inferences.
+This form enumerates each input occurrence separately. The finite
+program uses a recursive table lookup in `ScopedDictionary`.
 -/
 
 @[expose] public section
@@ -110,27 +109,6 @@ theorem completed (moded : ∀ s, (F.inference s).WellModed)
     a ∈ b ↔ ModedInferences.Derives F p.supplies q a := by
   rw [equations, definition_eq] at run
   exact p.completed_iff moded run a
-
-open Mettapedia.Languages.MeTTa.PeTTa
-open CompletedEquations PeTTaExecution
-
-/-- A completed run of an actual PeTTa program compiled from the
-inferences. A lexical environment can match an arbitrary number of
-equations. Its representation is checked locally, before any premise. -/
-theorem operational (moded : ∀ s, (F.inference s).WellModed)
-    {L : Layout (Question K) (Term K)} {program : SpaceSemantics.Program}
-    (localShape : Implements L program (p.equations g))
-    (inj : Function.Injective L.encode)
-    {q : Question K} {before after : World} {b : Multiset (Term K)}
-    (exec : ReturnsBag L program q before b after) (a : Term K) :
-    before = after ∧ (a ∈ b ↔ ModedInferences.Derives F p.supplies q a) ∧
-      Finite {t // CallReturn.Evaluation (ModedInferences.program F p.supplies) (.call q) a t} ∧
-      b.count a = Nat.card {t // CallReturn.Evaluation
-        (ModedInferences.program F p.supplies) (.call q) a t} := by
-  obtain ⟨run,rfl⟩ := (localShape.bag_iff inj b).mp exec
-  refine ⟨rfl,p.completed g moded run a,?_⟩
-  rw [equations, definition_eq] at run
-  exact p.count_named run a
 
 /-- Inline any selection of calls, including recursive ones. This
 uses no bijection on internal call traces. -/

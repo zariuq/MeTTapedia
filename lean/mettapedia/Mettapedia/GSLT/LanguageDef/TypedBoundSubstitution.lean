@@ -29,7 +29,7 @@ end RawSub
 
 /-- A simultaneous de Bruijn assignment whose every image has the source
 variable's declared type in the target bound context. -/
-structure TypedBoundAssignment (language : LanguageDef)
+structure TypedBoundAssignment (language : LanguageDef.Source)
     (free : FreeTypeContext) (source target : List TypeExpr) where
   assignment : Nat → Pattern
   typed : ∀ {index type}, source[index]? = some type →
@@ -39,7 +39,7 @@ namespace TypedBoundAssignment
 
 /-- Entering an authored binder fixes its new variables and weakens every
 older assignment image below them. -/
-def lift {language : LanguageDef} {free : FreeTypeContext}
+def lift {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr}
     (assignment : TypedBoundAssignment language free source target)
     (arity : Nat) (binderType : TypeExpr) :
@@ -74,7 +74,7 @@ def lift {language : LanguageDef} {free : FreeTypeContext}
 /-- Extend a typed bound-variable assignment through a heterogeneous list of
 premise-local binder sorts. The operational assignment is the same `lift`
 used by the untyped scoped-premise action. -/
-def liftContext {language : LanguageDef} {free : FreeTypeContext}
+def liftContext {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr}
     (assignment : TypedBoundAssignment language free source target)
     (binders : List TypeExpr) :
@@ -101,7 +101,7 @@ def liftContext {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Forgetting sorts from a typed bound assignment gives exactly the
 scope-preserving raw assignment used by premise transport. -/
-theorem wellScoped {language : LanguageDef} {free : FreeTypeContext}
+theorem wellScoped {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr}
     (assignment : TypedBoundAssignment language free source target) :
     Mettapedia.OSLF.MeTTaIL.ContextSubstitution.WellScopedAssignment
@@ -135,7 +135,7 @@ mutual
   every bound context, including nested lambda, multi-binder, explicit
   substitution, and collection nodes. -/
   theorem HasType.substituteBound
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (assignment : TypedBoundAssignment language free source target)
       (typed : HasType language free source pattern type) :
@@ -171,7 +171,7 @@ mutual
             (elements.substituteBound assignment))
 
   theorem ArgumentsHaveTypes.substituteBound
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (assignment : TypedBoundAssignment language free source target)
@@ -189,7 +189,7 @@ mutual
           (rest.substituteBound assignment)
 
   theorem ElementsHaveType.substituteBound
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (assignment : TypedBoundAssignment language free source target)

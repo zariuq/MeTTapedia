@@ -11,7 +11,7 @@ instance of the kernel, not a change to it. The *logic* is
 are left as equations (here: none, so only Eq). Axiom cuts are renaming; a
 principal conjunction cut is one contraction.
 
-No Foundation import. No LanguageDef.
+No Foundation import. No LanguageDef.Source.
 -/
 
 @[expose] public section

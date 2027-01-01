@@ -46,29 +46,29 @@ def orderedRule : RewriteRule :=
     «bindings» := some
       { dependencies := [("X", []), ("Y", []), ("Z", [])] } }
 
-def orderedLanguage : LanguageDef :=
+def orderedLanguage : LanguageDef.Source :=
   { sortedPremiseLanguage with «rewrites» := [orderedRule] }
 
 theorem ordered_language_validates : orderedLanguage.validate = [] := by
-  simp [LanguageDef.validate, orderedLanguage, orderedRule,
+  simp [LanguageDef.Source.validate, orderedLanguage, orderedRule,
     sortedPremiseLanguage, sortedPremiseRule,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.declaredPremiseLanguage,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.premiseLanguage,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.premiseRule,
     Mettapedia.OSLF.MeTTaIL.RuleBindingRegression.premiseOutputLanguage,
     Mettapedia.OSLF.MeTTaIL.RuleBindingRegression.premiseOutputRule,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTerm, LanguageDef.validateRewrite,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.term, TypeExpr.baseType,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTerm, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.term, TypeExpr.baseType,
     TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -186,7 +186,7 @@ def missingRootOutputRule : RewriteRule :=
         { binders := [], resultType := OrderedPremiseOracleTransport.term,
           source := .fvar "Y", target := .fvar "Z" }] }
 
-def missingRootOutputLanguage : LanguageDef :=
+def missingRootOutputLanguage : LanguageDef.Source :=
   { orderedLanguage with «rewrites» := [missingRootOutputRule] }
 
 theorem missing_root_output_blocks_step :

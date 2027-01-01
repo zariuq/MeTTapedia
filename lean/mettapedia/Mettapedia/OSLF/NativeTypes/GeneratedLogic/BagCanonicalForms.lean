@@ -6,20 +6,21 @@ public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 public import Mettapedia.OSLF.MeTTaIL.RuleComparison
 public import Mettapedia.OSLF.MeTTaIL.CapturedResult
 public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.Compilation.Correctness.OpenTypingSearch
 public import Mettapedia.Data.List.OptionMapM
 
 /-!
 # Canonical forms for bags
 
 A language whose collections are bags reads them modulo the order of their elements: its bag laws
-permute the elements of a bag sorted at a bag carrier. Sorting every bag bottom up
+permute the elements of a bag at a declared collection type. Sorting every bag bottom up
 (`CanonicalBags.canon`) gives canonical forms in the sense of `Canonical`, and rules whose premises are
 guards, or queries over captured values in a relation environment that respects canonical forms, are
 coherent with them. The front door computes them by structural recursion (`sortBags`, equal to
 `canon` by `sortBags_eq`), which the kernel evaluates.
 
-- **The domain** (`domain`): object terms with no set whose canonical form sorts every bag at a bag
-  carrier of the language, by the well-sortedness checker.
+- The domain consists of object terms without sets whose canonical form types each bag
+  at a collection type found in the grammar. This includes bags inside named constructors.
 - **Canonical forms** (`canonical`): in a language with no authored equations and no collection
   algebra, an admitted term is equivalent to its canonical form (`equivalent_canon`), and equivalent
   terms have the same canonical form (`canon_eq_of_equivalent`).
@@ -68,8 +69,10 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (sortLex PatternLe sortLex_perm sortLex_pairwise)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted
-  (isObjectPattern isObjectPatternList FreeTypeContext checkOpenPatternWellSorted checkOpenPatternWellSorted_sound)
-open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance SortedAt CollectionCarrierRule AlgebraRule)
+  (isObjectPattern isObjectPatternList FreeTypeContext CollectionTypeOccurs CollectionTypedAt
+    checkOpenPatternWellSorted checkOpenPatternWellSorted_sound)
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule)
+open Mettapedia.GSLT.Compilation.Correctness.OpenTypingSearch (elementTypes occurs_iff)
 
 /-! ## What sorting keeps -/
 
@@ -187,28 +190,34 @@ theorem sortBags_eq_canon : sortBags = canon := funext sortBags_eq
 
 /-! ## The domain -/
 
-/-- **A bag carrier**: a constructor whose one parameter is a bag. -/
-def bagCarrier (rule : GrammarRule) : Bool :=
-  match rule.params with
-  | [.simple _ (.collection .hashBag _)] => true
-  | _ => false
+variable (language : LanguageDef.Source)
 
-variable (language : LanguageDef)
+/-- The permutation law is indexed by the collection's element type.
+For example a jar of colours has a field of type HashBag(Colour).
+The bag itself need not have the result sort of the jar. -/
+def bagElementTypes : List TypeExpr :=
+  language.terms.flatMap fun rule =>
+    rule.params.flatMap fun param => elementTypes .hashBag param.typeExpr
+
+theorem mem_bagElementTypes {element : TypeExpr} :
+    element ∈ bagElementTypes language ↔
+      ∃ rule ∈ language.terms, ∃ p ∈ rule.params, CollectionTypeOccurs .hashBag element p.typeExpr := by
+  simp only [bagElementTypes, List.mem_flatMap, occurs_iff]
 
 /-- The empty context and a homogeneous context for each declared sort.
 An external relation may introduce free names which are ordinary data
-at a declared sort. Each successful check supplies a witness of SortedAt. -/
+at a declared sort. -/
 def nameContexts : List FreeTypeContext :=
   FreeTypeContext.empty :: language.typeNames.map (fun sort _ => some (.base sort))
 
-/-- **A bag sorted at a bag carrier** of the language, by the well-sortedness checker. -/
+/-- A typing witness at a declared bag type. -/
 def sortedBag (bag : Pattern) : Bool :=
-  language.terms.any fun rule =>
-    bagCarrier rule && (nameContexts language).any fun free =>
-      checkOpenPatternWellSorted language free [] (.base rule.category) bag
+  (bagElementTypes language).any fun element =>
+    (nameContexts language).any fun free =>
+      checkOpenPatternWellSorted language free [] (.collection .hashBag element) bag
 
 mutual
-/-- Every bag of a term is sorted at a bag carrier. -/
+/-- Every bag in a term has a declared bag type. -/
 def bagsSorted : Pattern → Bool
   | .bvar _ => true
   | .fvar _ => true
@@ -220,13 +229,13 @@ def bagsSorted : Pattern → Bool
     sortedBag language (.collection .hashBag elements rest) && bagsSortedList elements
   | .collection _ elements _ => bagsSortedList elements
 
-/-- Every bag of every term of a list is sorted at a bag carrier. -/
+/-- Every bag in a list of terms has a declared bag type. -/
 def bagsSortedList : List Pattern → Bool
   | [] => true
   | pattern :: patterns => bagsSorted pattern && bagsSortedList patterns
 end
 
-/-- **The domain**: object terms with no set whose canonical form sorts every bag at a bag carrier. -/
+/-- Object terms without sets whose canonical form has a typing witness for every bag. -/
 def domain (term : Pattern) : Bool :=
   isObjectPattern (sortBags term) && setFree (sortBags term) && bagsSorted language (sortBags term)
 
@@ -237,22 +246,14 @@ theorem bagsSortedList_iff : ∀ patterns : List Pattern,
   | [] => by simp [bagsSortedList]
   | pattern :: patterns => by simp [bagsSortedList, bagsSortedList_iff patterns]
 
-theorem bagCarrier_sound {rule : GrammarRule} (carrier : bagCarrier rule = true) :
-    ∃ parameterName elementType, rule.params = [.simple parameterName (.collection .hashBag elementType)] := by
-  unfold bagCarrier at carrier
-  split at carrier
-  · rename_i name elementType parameters
-    exact ⟨name, elementType, parameters⟩
-  · cases carrier
-
-/-- A sorted bag has a carrier and is sorted at its category. -/
-theorem sortedBag_sound {bag : Pattern} (sorted : sortedBag language bag = true) :
-    ∃ rule, CollectionCarrierRule language rule .hashBag ∧ SortedAt language bag rule.category := by
-  obtain ⟨rule, member, checks⟩ := List.any_eq_true.mp sorted
-  rw [Bool.and_eq_true] at checks
-  obtain ⟨free,_,typed⟩ := List.any_eq_true.mp checks.2
-  exact ⟨rule, ⟨member, bagCarrier_sound checks.1⟩,
-    ⟨free, [], (checkOpenPatternWellSorted_sound typed).1⟩⟩
+/-- Recover the declaration and typing premise of the bag permutation law. -/
+theorem sortedBag_sound {xs : List Pattern}
+    (sorted : sortedBag language (.collection .hashBag xs none) = true) :
+    ∃ rule ∈ language.terms, CollectionTypedAt language rule .hashBag xs := by
+  obtain ⟨element,found,checks⟩ := List.any_eq_true.mp sorted
+  obtain ⟨rule,member,p,field,atType⟩ := (mem_bagElementTypes language).mp found
+  obtain ⟨free,_,typed⟩ := List.any_eq_true.mp checks
+  exact ⟨rule,member,p,field,element,atType,free,[],(checkOpenPatternWellSorted_sound typed).1⟩
 
 /-! ## Canonical forms -/
 
@@ -324,7 +325,7 @@ theorem equivalent_canon : ∀ term : Pattern, isObjectPattern term = true → s
       | hashBag =>
         rw [arrange_bag] at sorted ⊢
         simp only [bagsSorted, Bool.and_eq_true] at sorted
-        obtain ⟨_, _, sortedAt⟩ := sortedBag_sound sorted.1
+        obtain ⟨_, member, typed⟩ := sortedBag_sound sorted.1
         have mappedObject : ∀ pattern ∈ elements.map canon, IsObject pattern := by
           intro pattern member
           obtain ⟨element, inside, rfl⟩ := List.mem_map.mp member
@@ -333,7 +334,7 @@ theorem equivalent_canon : ∀ term : Pattern, isObjectPattern term = true → s
             (.collection .hashBag (elements.map canon) none) :=
           ⟨collectionObject _ fun pattern member => mappedObject pattern ((sortLex_perm _).subset member),
             collectionObject _ mappedObject,
-            .inContext .hole (Or.inr (.bagPerm_of_sorted sortedAt (sortLex_perm _)))⟩
+            .inContext .hole (Or.inr (.bagPerm member typed (sortLex_perm _)))⟩
         exact Relation.EqvGen.trans _ _ _ mapped (Relation.EqvGen.symm _ _ (Relation.EqvGen.rel _ _ step))
 termination_by term => sizeOf term
 
@@ -682,7 +683,7 @@ theorem BindingsSame.complete {a b : Bindings} {r : RewriteRule} (same : Binding
 
 /-- A proof at an equivalent presentation is listed as soon as the
 scoped search certifies coverage at that very subject. -/
-theorem listed {l : LanguageDef} {n : ℕ} {s t : Pattern} {w : Witness}
+theorem listed {l : LanguageDef.Source} {n : ℕ} {s t : Pattern} {w : Witness}
     (complete : ruleEnough relEnv l n LanguageReading.syntax.rules s)
     (valid : StepValid relEnv l s w t) :
     (w,t) ∈ ruleSteps relEnv l n LanguageReading.syntax.rules s :=

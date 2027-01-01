@@ -99,7 +99,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="directory for generated cases")
     parser.add_argument("--mm0-rs", type=Path, default=WORKSPACE/"repos/mm0/mm0-rs/target/release/mm0-rs")
     parser.add_argument("--hol-light", type=Path, default=WORKSPACE/"repos/hol-light")
-    parser.add_argument("--cetta", type=Path, default=WORKSPACE/"hyperon/cetta-megalodon-source-20261104/cetta")
+    parser.add_argument("--cetta", type=Path, default=WORKSPACE/"hyperon/lean-arena/cetta")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix="mmb-", dir=args.output.resolve()))

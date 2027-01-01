@@ -46,7 +46,7 @@ theorem original_carriers_known : carriersKnown rhoCalc = true := by
 theorem original_allStar_admitted : admit? rhoCalc [] (allStar rhoCalc) = some true :=
   (admission_exact _ _ _).mpr ⟨original_carriers_known, allStar_consistent _ _⟩
 
-def allBox (language : LanguageDef) : Vertex language := (fun _ => .box, fun _ => .box)
+def allBox (language : LanguageDef.Source) : Vertex language := (fun _ => .box, fun _ => .box)
 
 theorem original_allBox_admitted : admit? rhoCalc [] (allBox rhoCalc) = some true := by
   apply (admission_exact _ _ _).mpr
@@ -62,7 +62,7 @@ def quotientControlRewrite : RewriteRule where
   left := .apply "Choose" [.apply "Mark" [.fvar "x"], .fvar "y", .fvar "x"]
   right := .fvar "y"
 
-def quotientControl : LanguageDef where
+def quotientControl : LanguageDef.Source where
   name := "DisplayedTargetVariable"
   types := ["Term"]
   terms := [

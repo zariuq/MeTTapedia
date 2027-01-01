@@ -47,7 +47,7 @@ theorem stringScalars_of_valid (points : List Nat) (valid : ∀ point ∈ points
     _ = points.map id := List.map_congr_left (fun point member => char_ofNat_exact point (valid point member))
     _ = points := List.map_id points
 
-variable {profile : ParserProfileLayer} {grammar : LanguageDef} {input : List Nat}
+variable {profile : ParserProfileLayer} {grammar : LanguageDef.Source} {input : List Nat}
 
 mutual
   theorem render_valid {sort : String} {start stop : Nat} {tree : CST}

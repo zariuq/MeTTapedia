@@ -32,7 +32,7 @@ open ReflectiveSubstitution CanonicalBags
 
 /-- The language types its reflective presentation: quote takes one process to a name, drop takes
 one name to a process, and quote is the only constructor of the name sort. -/
-structure QuoteDropTyped (language : LanguageDef) (declaration : ReflectivePresentationDecl) : Prop where
+structure QuoteDropTyped (language : LanguageDef.Source) (declaration : ReflectivePresentationDecl) : Prop where
   quote : ∀ rule ∈ language.terms, rule.label = declaration.quoteConstructor →
     rule.category = declaration.nameSort ∧
       ∃ parameter, rule.params = [.simple parameter (.base declaration.processSort)]
@@ -41,7 +41,7 @@ structure QuoteDropTyped (language : LanguageDef) (declaration : ReflectivePrese
       ∃ parameter, rule.params = [.simple parameter (.base declaration.nameSort)]
   names : ∀ rule ∈ language.terms, rule.category = declaration.nameSort → rule.label = declaration.quoteConstructor
 
-variable {language : LanguageDef} {free : FreeTypeContext} {declaration : ReflectivePresentationDecl}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {declaration : ReflectivePresentationDecl}
 
 /-! ## One step -/
 

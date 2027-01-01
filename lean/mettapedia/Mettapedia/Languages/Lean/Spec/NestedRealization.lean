@@ -19,34 +19,35 @@ def products : Expr → List Expr × Expr
   | .forallE A b => (A :: (products b).1, (products b).2)
   | e => ([], e)
 
-/-- Read a recursive field from its actual rewritten domain. A recursive occurrence has a
-strictly positive telescope (after weak-head reduction via `whnf`, as in `src/kernel/inductive.cpp`:
-`add_inductive_fn::check_positivity` / `add_inductive_fn::is_rec_argument`), the common parameters
-at the correct depth, and indices free of occurrences of the mutual block. -/
+/-- The recursive terminal, at the common parameters and with independent
+indices, determines whether a field contributes an induction hypothesis.
+Only ordinary declarations require the input domains to be family-free.
+The temporary names still need a use accounted for by the expansion.
+An unclassified terminal of a marked field leaves the search open. -/
 def classify (src : InductDecl) (names : List Name)
-    (whnf : List Expr → Expr → Check.Res Expr) (depth k : Nat) (Γ : List Expr) (A : Expr) :
+    (whnf : List Expr → Expr → Check.Res Expr) (marked : Bool) (depth k : Nat) (Γ : List Expr) (A : Expr) :
     Except Error FieldKind :=
   if A.mentions names then
     match Block.deepWhnfField whnf depth Γ (consumeTypeAnnotations A) with
     | .out => .error .inference
-    | .no => .error .positivity
+    | .no => .error (if marked then .inference else .positivity)
     | .ok (xs, result) =>
       -- A source family may disappear under reduction. A temporary
       -- family records actual use of a discovered nested application.
       if A.mentions (names.drop src.ntypes) = false ∧
-          (forallTel xs result).mentions names = false then .ok .nonrecursive
+          (if marked then result else forallTel xs result).mentions names = false then .ok .nonrecursive
       else
         match result.unApp.1 with
         | .const I _ =>
           let j := names.findIdx (nameEqB I)
           let is := result.unApp.2.drop src.nparams
-          if j < names.length ∧ (∀ x ∈ xs, x.mentions names = false) ∧
+          if j < names.length ∧ (marked = true ∨ ∀ x ∈ xs, x.mentions names = false) ∧
               (∀ i ∈ is, i.mentions names = false) ∧
               result = appN (.const I (VLevel.params src.uvars))
                 (bvarsFrom (k + xs.length) src.nparams ++ is) then
             .ok (.recursive xs j is)
-          else .error .positivity
-        | _ => .error .positivity
+          else .error (if marked then .inference else .positivity)
+        | _ => .error (if marked then .inference else .positivity)
   else .ok .nonrecursive
 
 /-- Field levels come from delta-aware sort inference (`Check.sortOf`, matching
@@ -56,38 +57,43 @@ fields. `Field.dom` retains the declared domain while `Field.type` strips head k
 annotations (`consume_type_annotations`). No input `Field.kind`, `Field.type` or `Field.level`
 is trusted. -/
 def readFields (src : InductDecl) (names : List Name) (so : Block.SortOracle)
-    (whnf : List Expr → Expr → Check.Res Expr) (depth : Nat) :
+    (whnf : List Expr → Expr → Check.Res Expr) (marked : Bool) (depth : Nat) :
     Nat → List Expr → List Expr → Except Error (List Field)
   | _, _, [] => .ok []
   | k, Γ, A :: rest => do
     let ty := consumeTypeAnnotations A
-    let kind ← classify src names whnf depth k Γ A
+    let kind ← classify src names whnf marked depth k Γ A
     match so src.uvars Γ ty with
-    | .ok l => return ⟨A, ty, l, kind⟩ :: (← readFields src names so whnf depth (k+1) (ty :: Γ) rest)
+    | .ok l => return ⟨A, ty, l, kind⟩ :: (← readFields src names so whnf marked depth (k+1) (ty :: Γ) rest)
     | _ => throw .inference
 
 /-- Rebuild the constructor only if the result literally applies this
 row to the proper variable prefix and the declared number of indices. -/
-def readCtor (E : Env) (src : InductDecl) (rs : List Request)
-    (names : List Name) (so : Block.SortOracle)
-    (whnf : List Expr → Expr → Check.Res Expr) (depth : Nat) (row : Row) (t : Telescope) :
-    Except Error Constructor := do
-  let body ← walk E src (resolve rs) 0 t.body
+def readBody (src : InductDecl) (names : List Name) (so : Block.SortOracle)
+    (whnf : List Expr → Expr → Check.Res Expr) (marked : Bool) (depth : Nat)
+    (row : Row) (t : Telescope) (body : Expr) : Except Error Constructor := do
   match peelForall t.nfields body with
   | some (ds, result) =>
     let is := result.unApp.2.drop src.nparams
     if is.length = row.indices.length ∧ (∀ i ∈ is, i.mentions names = false) ∧
         result = appN (.const row.name (VLevel.params src.uvars))
           (bvarsFrom ds.length src.nparams ++ is) then
-      let fs ← readFields src names so whnf depth 0 src.params.reverse ds
+      let fs ← readFields src names so whnf marked depth 0 src.params.reverse ds
       return ⟨t.name, t.params, fs, is⟩
     else throw .constructor
   | none => throw .constructor
 
+def readCtor (E : Env) (src : InductDecl) (rs : List Request)
+    (names : List Name) (so : Block.SortOracle)
+    (whnf : List Expr → Expr → Check.Res Expr) (marked : Bool) (depth : Nat) (row : Row) (t : Telescope) :
+    Except Error Constructor := do
+  let body ← walk E src (resolve rs) 0 t.body
+  readBody src names so whnf marked depth row t body
+
 def readRow (E : Env) (src : InductDecl) (rs : List Request) (names : List Name)
-    (so : Block.SortOracle) (whnf : List Expr → Expr → Check.Res Expr) (depth : Nat) (row : Row) :
+    (so : Block.SortOracle) (whnf : List Expr → Expr → Check.Res Expr) (marked : Bool) (depth : Nat) (row : Row) :
     Except Error InductiveType := do
-  let ctors ← row.ctors.mapM (readCtor E src rs names so whnf depth row)
+  let ctors ← row.ctors.mapM (readCtor E src rs names so whnf marked depth row)
   return ⟨row.name, row.type, row.indices, row.level, ctors, none⟩
 
 /-- Inference of field sorts needs just the type-former headers. The
@@ -117,7 +123,7 @@ def expand (E : Env) (fuel : Nat) (src : InductDecl)
     let so := Check.sortOf ext pg ET eqL safety fuel
     let whnf : List Expr → Expr → Check.Res Expr :=
       fun Γ e => Check.run ext pg ET eqL [] src.uvars safety fuel (.whnfTy (Γ.map .cdecl) e)
-    let ts ← rows.mapM (readRow E src rs (rows.map Row.name) so whnf fuel)
+    let ts ← rows.mapM (readRow E src rs (rows.map Row.name) so whnf (decide (safety = .unsafe)) fuel)
     return ⟨⟨src.uvars, src.params, ts⟩, ds.map Loaded.copy⟩
   else .error .source
 

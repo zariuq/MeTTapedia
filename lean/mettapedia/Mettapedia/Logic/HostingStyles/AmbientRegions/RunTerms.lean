@@ -50,7 +50,7 @@ open Mettapedia.Logic.HostingStyles.ContextReadings (tokens tokensList)
 /-- **A language declares the run of an atom in a space, as an atom**: the
 run constructor of the candidate in which atoms reduce, and no other
 constructor of its label. -/
-def DeclaresRun (lang : LanguageDef) : Prop :=
+def DeclaresRun (lang : LanguageDef.Source) : Prop :=
   runAtomConstructor ∈ lang.terms ∧
     ∀ rule ∈ lang.terms, rule.label = "prime-run" →
       rule.params = [.simple "space" (.base "Space"), .simple "subject" (.base "Atom")]
@@ -70,7 +70,7 @@ theorem ambient_not_declaresRun : ¬ DeclaresRun ambient := by
   unfold DeclaresRun
   decide
 
-variable {lang : LanguageDef}
+variable {lang : LanguageDef.Source}
 
 /-- The run of an atom in a space is an atom. -/
 theorem run_wellSorted_in (declares : DeclaresRun lang) {bound : List TypeExpr}

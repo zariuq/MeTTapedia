@@ -96,7 +96,7 @@ structure Shape where
   arguments : List Pattern
   deriving Repr, DecidableEq
 
-def extract? (l : LanguageDef) (r : RewriteRule) : Option Shape :=
+def extract? (l : LanguageDef.Source) (r : RewriteRule) : Option Shape :=
   if r.premises.isEmpty then do
     let (name,sort) ← only r.typeContext
     let spec ← r.bindings
@@ -116,7 +116,7 @@ def extract? (l : LanguageDef) (r : RewriteRule) : Option Shape :=
 /-- Syntax and declaration data on the original endpoints. Both fillings
 are unique. The input variable sequence is in bounds and pairwise distinct;
 the output arguments are exactly the terms attached to the output site. -/
-def Describes (l : LanguageDef) (r : RewriteRule) (q : Shape) : Prop :=
+def Describes (l : LanguageDef.Source) (r : RewriteRule) (q : Shape) : Prop :=
   r.premises = [] ∧ r.typeContext = [(q.name,q.sort)] ∧ ∃ d, r.bindings = some d ∧
   admittedFor r d = true ∧ dependencySortsDeclared l d = true ∧ dependencies? d q.name = some q.dependencies ∧
   Endpoint q.name r.left q.left ∧ Endpoint q.name r.right q.right ∧ contextAddress q.left ≠ [] ∧
@@ -124,7 +124,7 @@ def Describes (l : LanguageDef) (r : RewriteRule) (q : Shape) : Prop :=
   (∀ i ∈ q.capture, i < binderCount q.left) ∧ q.capture.Nodup ∧
   arguments? r d q.name .right (contextAddress q.right) = some q.arguments
 
-theorem extract_iff (l : LanguageDef) (r : RewriteRule) (q : Shape) : extract? l r = some q ↔ Describes l r q := by
+theorem extract_iff (l : LanguageDef.Source) (r : RewriteRule) (q : Shape) : extract? l r = some q ↔ Describes l r q := by
   simp only [extract?,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.ite_none_right_eq_some,Prod.exists,
     Bool.and_eq_true,List.isEmpty_iff,Bool.not_eq_true',List.isEmpty_eq_false_iff,Option.pure_def,Option.some.injEq,only_iff,endpoint_iff]
   constructor

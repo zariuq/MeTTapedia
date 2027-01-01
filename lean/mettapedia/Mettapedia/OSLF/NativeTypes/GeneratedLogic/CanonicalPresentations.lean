@@ -267,7 +267,7 @@ end PresentationMorphism
 
 /-! ## The contract -/
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (canon : Pattern → Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (canon : Pattern → Pattern)
   (domain : Pattern → Bool) (presentations : Pattern → List Pattern)
 
 /-- **The presentations of canonical terms, listed**: a listing of parts and, at each admitted canonical term, the

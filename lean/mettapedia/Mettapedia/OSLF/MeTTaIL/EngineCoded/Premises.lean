@@ -131,7 +131,7 @@ theorem matchRelationArgs_computable : ∀ arguments : List Pattern,
           funext head
           cases mergeBindings seed head <;> rfl
 
-theorem builtinRelationTuples_computable (language : LanguageDef) (relation : String) :
+theorem builtinRelationTuples_computable (language : LanguageDef.Source) (relation : String) :
     CodeComputable fun arguments : List Pattern => builtinRelationTuples language relation arguments := by
   by_cases equality : relation = "eq"
   · subst equality
@@ -152,7 +152,7 @@ theorem builtinRelationTuples_computable (language : LanguageDef) (relation : St
 
 /-- **A relation query with fixed name and arguments is computable on codes** in the bindings it extends. -/
 theorem relationQueryStep_computable (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) (relation : String) (arguments : List Pattern) :
+    (language : LanguageDef.Source) (relation : String) (arguments : List Pattern) :
     CodeComputable fun bindings : Bindings => relationQueryStep relEnv language bindings relation arguments := by
   have instantiated : CodeComputable fun bindings : Bindings => arguments.map (applyBindings bindings) :=
     list_map (const arguments) applyBindings_computable
@@ -184,7 +184,7 @@ theorem resolveFreshVarName_computable (name : String) :
   | none => rfl
   | some found => cases found <;> rfl
 
-theorem freshness_computable (relEnv : RelationEnv) (language : LanguageDef) (condition : FreshnessCondition) :
+theorem freshness_computable (relEnv : RelationEnv) (language : LanguageDef.Source) (condition : FreshnessCondition) :
     CodeComputable fun bindings : Bindings => premiseStepWithEnv relEnv language bindings (.freshness condition) := by
   have instantiated : CodeComputable fun bindings : Bindings => applyBindings bindings condition.term :=
     applyBindings_computable.comp (pair id (const condition.term))
@@ -196,7 +196,7 @@ theorem freshness_computable (relEnv : RelationEnv) (language : LanguageDef) (co
       fun _ => rfl
   refine (optionString_casesOn (resolveFreshVarName_computable condition.varName) (const []) fresh).of_eq
     fun bindings => ?_
-  simp only [premiseStepWithEnv]
+  simp only [premiseStepWithEnv, runCall_input]
   cases resolveFreshVarName bindings condition.varName <;> rfl
 
 /-! ## Quantified premises -/
@@ -276,7 +276,7 @@ theorem forAllStep_computable {α : Type} [Coded α] {body : α → Bindings →
 /-- **Every premise of the base evaluator is computable on codes** in the bindings it extends, when the
 relation environment is. -/
 theorem basePremise_computable (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     ∀ premise : Premise, CodeComputable fun bindings : Bindings => engineBasePremises relEnv language bindings premise
   | .freshness condition => freshness_computable relEnv language condition
   | .congruence _ _ => (const []).of_eq fun _ => rfl

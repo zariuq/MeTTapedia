@@ -27,7 +27,7 @@ open Administration
 
 abbrev Alphabet := List (String × Nat)
 
-def alphabet (guest : LanguageDef) (sort : String) : Alphabet :=
+def alphabet (guest : LanguageDef.Source) (sort : String) : Alphabet :=
   guest.terms.filterMap fun g => if g.category = sort then some (g.label,g.params.length) else none
 
 mutual
@@ -131,10 +131,10 @@ theorem source_step_iff {m : Machine} (rootOnly : onlyRoots m.spec = true) (env 
   rw [trivial_order (d := m.spec.declaration) (empty := order_nil rootOnly)]
   exact and_congr_right' (Mettapedia.GSLT.LanguageClasses.stepModulo_iff_step m.admitted.equationFree)
 
-def closedRight (guest : LanguageDef) (a : Alphabet) (head : String) :=
+def closedRight (guest : LanguageDef.Source) (a : Alphabet) (head : String) :=
   guest.rewrites.all fun r => if possibleHead head r.left then ranked a true r.right else true
 
-def headCheck (m : Machine) (n : Layout) (target : LanguageDef) (sort head : String) (arity : Nat) : Bool :=
+def headCheck (m : Machine) (n : Layout) (target : LanguageDef.Source) (sort head : String) (arity : Nat) : Bool :=
   let enter : OperandView arity n.forbidden := .whole (n.eval sort) head
   if head ∈ m.spec.values then
     selectsLayout target (n.stem ++ "Value_" ++ head) enter (.whole (n.ret sort) head)
@@ -142,14 +142,14 @@ def headCheck (m : Machine) (n : Layout) (target : LanguageDef) (sort head : Str
     selectsLayout target (n.stem ++ "Ready_" ++ head) enter (.whole (n.reduce sort) head) &&
     contractionTable n m.language target sort head && closedRight m.language (alphabet m.language sort) head
 
-def haltChecked (n : Layout) (target : LanguageDef) (sort : String) :=
+def haltChecked (n : Layout) (target : LanguageDef.Source) (sort : String) :=
   ((ControlShape.second (n.ret sort) (n.halt sort)).select? target).any fun r =>
     operationalRow r == operationalRow (haltRule n sort)
 
-def finishedChecked (n : Layout) (target : LanguageDef) (sort : String) :=
+def finishedChecked (n : Layout) (target : LanguageDef.Source) (sort : String) :=
   target.rewrites.all fun r => !possibleHead (n.done_ sort) r.left
 
-def check (m : Machine) (n : Layout) (target : LanguageDef) (sort : String) : Bool :=
+def check (m : Machine) (n : Layout) (target : LanguageDef.Source) (sort : String) : Bool :=
   onlyRoots m.spec && (alphabet m.language sort).all (fun (head,arity) => headCheck m n target sort head arity) &&
     haltChecked n target sort && finishedChecked n target sort
 

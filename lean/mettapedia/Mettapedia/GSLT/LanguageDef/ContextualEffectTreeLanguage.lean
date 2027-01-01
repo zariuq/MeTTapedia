@@ -271,7 +271,7 @@ def constructor (label category : String) (parameters : List TypeExpr) : Grammar
     params := parameters.zipIdx |>.map fun entry => .simple s!"field{entry.2}" entry.1
     syntaxPattern := [] }
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "contextual-effect-tree"
   types := [TypeDecl.plain "EffectTreeData", TypeDecl.plain "EffectTreeCommand"]
   terms :=

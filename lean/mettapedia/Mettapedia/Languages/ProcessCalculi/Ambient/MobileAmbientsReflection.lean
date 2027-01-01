@@ -93,13 +93,13 @@ def outBindings (name parent process : Pattern) (inner rest : List Pattern) : Bi
   [("n", name), ("inner", .collection .hashBag inner none), ("p", process),
     ("rest", .collection .hashBag rest none), ("m", parent)]
 
-theorem open_apply_exact {language : LanguageDef} (name process content : Pattern) (rest : List Pattern) :
+theorem open_apply_exact {language : LanguageDef.Source} (name process content : Pattern) (rest : List Pattern) :
     applyBindingsForRule language openRule (openBindings name process content rest) =
       .collection .hashBag (process :: content :: rest) none := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [openRule, par, openBindings, applyBindings]
 
-theorem in_apply_exact {language : LanguageDef} (name target process host : Pattern) (inner rest : List Pattern) :
+theorem in_apply_exact {language : LanguageDef.Source} (name target process host : Pattern) (inner rest : List Pattern) :
     applyBindingsForRule language inRule (inBindings name target process host inner rest) =
       .collection .hashBag
         (amb target (.collection .hashBag [amb name (.collection .hashBag (process :: inner) none), host] none) ::
@@ -107,21 +107,21 @@ theorem in_apply_exact {language : LanguageDef} (name target process host : Patt
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [inRule, par, amb, inBindings, applyBindings]
 
-theorem out_apply_exact {language : LanguageDef} (name parent process : Pattern) (inner rest : List Pattern) :
+theorem out_apply_exact {language : LanguageDef.Source} (name parent process : Pattern) (inner rest : List Pattern) :
     applyBindingsForRule language outRule (outBindings name parent process inner rest) =
       .collection .hashBag
         [amb name (.collection .hashBag (process :: inner) none), amb parent (.collection .hashBag rest none)] none := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [outRule, par, amb, outBindings, applyBindings]
 
-theorem parCong_apply_exact {language : LanguageDef} (source target : Pattern) (rest : List Pattern) :
+theorem parCong_apply_exact {language : LanguageDef.Source} (source target : Pattern) (rest : List Pattern) :
     applyBindingsForRule language parCongRule
       [("T", target), ("rest", .collection .hashBag rest none), ("S", source)] =
       .collection .hashBag (target :: rest) none := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [parCongRule, par, applyBindings]
 
-theorem ambCong_apply_exact {language : LanguageDef} (name source target : Pattern) :
+theorem ambCong_apply_exact {language : LanguageDef.Source} (name source target : Pattern) :
     applyBindingsForRule language ambCongRule [("T", target), ("S", source), ("n", name)] = amb name target := by
   rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide +kernel)]
   simp [ambCongRule, amb, applyBindings]

@@ -34,19 +34,19 @@ def requestAt (i : Phase) (count : Nat) :=
 
 def destination : Call := shift.image.plan.send call
 
-def written {α : Type} (inspect : LanguageDef → LanguageDef → LanguageDef → α) := do
+def written {α : Type} (inspect : LanguageDef.Source → LanguageDef.Source → LanguageDef.Source → α) := do
   let src ← Phase.start.image
   let dst ← Phase.later.image
   let larger ← Phase.grown.image
   return inspect src.program dst.program larger.program
 
-theorem written_eq {α : Type} (inspect : LanguageDef → LanguageDef → LanguageDef → α) :
+theorem written_eq {α : Type} (inspect : LanguageDef.Source → LanguageDef.Source → LanguageDef.Source → α) :
     written inspect = some (inspect (stage .start).definition
       (stage .later).definition (stage .grown).definition) := by
   rw [written,Phase.snapshot_eq,Phase.snapshot_eq,Phase.snapshot_eq]
   rfl
 
-def compare (l k d : LanguageDef) :=
+def compare (l k d : LanguageDef.Source) :=
   [transport .rows shift (framework .start) l (framework .later) k (batch .start) call,
    transport .rows .identity (framework .later) k (framework .grown) d (batch .later) destination,
    Native.accepts .native shift.image (provider .start) l (provider .grown) d call,
@@ -55,7 +55,7 @@ def compare (l k d : LanguageDef) :=
    Native.accepts .native shift.image (provider .start) l .empty k call,
    Native.accepts .native {shift.image with plan.site := id} (provider .start) l (provider .later) k call]
 
-def reads (l k d : LanguageDef) :=
+def reads (l k d : LanguageDef.Source) :=
   [Native.read .rows (provider .start) l call,
    Native.read .rows (provider .later) k destination,
    Native.read .rows (provider .grown) d destination]

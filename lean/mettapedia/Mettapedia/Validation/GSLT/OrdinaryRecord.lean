@@ -75,7 +75,7 @@ def field (hs : List Header) (r : GrammarRule) (p : TermParam) (u : Column H (Pa
 
 /-- Check the two finite declaration conditions for a flattening or
 unit law at the operation which actually owns it. -/
-def licensed (l : LanguageDef) (r : GrammarRule) : Bool :=
+def licensed (l : LanguageDef.Source) (r : GrammarRule) : Bool :=
   match r.algebra? with
   | none => true
   | some law =>

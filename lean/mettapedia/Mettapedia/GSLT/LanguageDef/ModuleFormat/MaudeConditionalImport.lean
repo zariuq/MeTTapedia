@@ -82,7 +82,7 @@ def certify (source : MaudeSourceLowering.SourceModule) : Except String (Certifi
   | some evidence => .ok evidence
   | none => .error "conditional BOOL import requires the checked source equations and import interface"
 
-def compile (source : MaudeSourceLowering.SourceModule) : Except String Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef := do
+def compile (source : MaudeSourceLowering.SourceModule) : Except String Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source := do
   let _ ← certify source
   MaudeCompilation.ConditionalCompilation.prepare source.theory
 
@@ -123,7 +123,7 @@ theorem imported_guard_exact (bound first second : Nat)
       (le_sorted (numeral_sorted [] first) (numeral_sorted [] second)) (truth_sorted [])]
 
 theorem compiled_ground_equivalent_iff {source : MaudeSourceLowering.SourceModule}
-    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     (accepted : compile source = .ok language) {first second : Maude.Term} {sort : String}
     (firstTyped : Maude.HasSort source.theory.signature [] first sort)
     (secondTyped : Maude.HasSort source.theory.signature [] second sort) :
@@ -133,7 +133,7 @@ theorem compiled_ground_equivalent_iff {source : MaudeSourceLowering.SourceModul
   | error reason =>
     unfold compile at accepted
     rw [evidence] at accepted
-    change (Except.error reason : Except String Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) = .ok language at accepted
+    change (Except.error reason : Except String Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) = .ok language at accepted
     cases accepted
   | ok certificate => exact certificate.ground_equivalent_iff firstTyped secondTyped
 

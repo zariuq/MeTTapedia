@@ -65,25 +65,25 @@ theorem obtain_replies (b : (G.supply G.established γ).Batch) :
 
 /-- The private relation table is immutable under all later answers,
 including a tuple supplied under the exact spelling of a test. -/
-def provide (l : LanguageDef) (query : ScopedPremiseCorrespondence.ToTransform.Provider)
+def provide (l : LanguageDef.Source) (query : ScopedPremiseCorrespondence.ToTransform.Provider)
     (us : List Use) : ScopedPremiseCorrespondence.ToTransform.Provider := fun name args =>
   if (OrderedQueries.read? (OrderedQueries.width l) name).isSome then query name args
   else (extend ⟨query⟩ us).tuples name args
 
-theorem private_unchanged (l : LanguageDef) (q : ScopedPremiseCorrespondence.ToTransform.Provider)
+theorem private_unchanged (l : LanguageDef.Source) (q : ScopedPremiseCorrespondence.ToTransform.Provider)
     (us : List Use) (x : String) :
     provide l q us (OrderedQueries.key (OrderedQueries.width l) x) =
       q (OrderedQueries.key (OrderedQueries.width l) x) := by
   funext args
   simp [provide,OrderedQueries.read_key]
 
-def load (l : LanguageDef) (lib : Library l.rewrites.length) (us : List Use) : Library l.rewrites.length :=
+def load (l : LanguageDef.Source) (lib : Library l.rewrites.length) (us : List Use) : Library l.rewrites.length :=
   {lib with image := {lib.image with query := provide l lib.image.query us}}
 
-def supply (l : LanguageDef) (lib : Library l.rewrites.length) (rs : List (Reply G γ)) :=
+def supply (l : LanguageDef.Source) (lib : Library l.rewrites.length) (rs : List (Reply G γ)) :=
   load l lib (rows rs)
 
-theorem load_compile (env : Engine.RelationEnv) (lang : LanguageDef) (us : List Use) :
+theorem load_compile (env : Engine.RelationEnv) (lang : LanguageDef.Source) (us : List Use) :
     load lang (program env lang) us = program (extend env us) lang := by
   have eq : provide lang (program env lang).image.query us = (program (extend env us) lang).image.query := by
     funext label args
@@ -95,11 +95,11 @@ theorem load_compile (env : Engine.RelationEnv) (lang : LanguageDef) (us : List 
   rw [eq]
   rfl
 
-theorem compile (env : Engine.RelationEnv) (lang : LanguageDef) (rs : List (Reply G γ)) :
+theorem compile (env : Engine.RelationEnv) (lang : LanguageDef.Source) (rs : List (Reply G γ)) :
     supply lang (program env lang) rs = program (extend env (rows rs)) lang :=
   load_compile env lang _
 
-theorem append (l : LanguageDef) (lib : Library l.rewrites.length) (rs more : List (Reply G γ)) :
+theorem append (l : LanguageDef.Source) (lib : Library l.rewrites.length) (rs more : List (Reply G γ)) :
     supply l (supply l lib rs) more = supply l lib (rs ++ more) := by
   have eq : provide l (provide l lib.image.query (rows rs)) (rows more) =
       provide l lib.image.query (rows (rs ++ more)) := by

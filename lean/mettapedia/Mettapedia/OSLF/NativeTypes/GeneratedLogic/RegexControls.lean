@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 /-- The regex language, as the runtime's module reader elaborates it. -/
-def regex : LanguageDef :=
+def regex : LanguageDef.Source :=
   { «name» := "RegexDerivatives",
     «types» := [⟨"Scalar", .builtinString⟩, ⟨"Regex", .ast⟩, ⟨"Word", .ast⟩, ⟨"Bool", .ast⟩],
     «terms» := [

@@ -526,7 +526,7 @@ abbrev guardDefinition : CalculusLanguageDef :=
     rules := TypeSystemGSLT.definition.rules ++ exportRules }
 
 /-- Object-language view retained for existing consumers. -/
-abbrev guardLanguage : LanguageDef := guardDefinition.toLanguageDef
+abbrev guardLanguage : LanguageDef.Source := guardDefinition.toSource
 
 /-- Calculus view retained for existing consumers. -/
 abbrev guardCalculus :
@@ -538,8 +538,8 @@ abbrev receiptDefinition : CalculusLanguageDef :=
   { guardDefinition with
     rules := guardDefinition.rules ++ fixtureRules }
 
-abbrev receiptLanguage : LanguageDef :=
-  receiptDefinition.toLanguageDef
+abbrev receiptLanguage : LanguageDef.Source :=
+  receiptDefinition.toSource
 
 abbrev receiptCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
@@ -548,15 +548,15 @@ abbrev receiptCalculus :
 /-! ## Receipts -/
 
 theorem guard_language_validate : guardLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly guardLanguage <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly guardLanguage <;>
     simp [newTerms, termType,
-      termConstructor, LanguageDef.typeNames, TypeDecl.plain,
+      termConstructor, LanguageDef.Source.typeNames, TypeDecl.plain,
       TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem receipt_language_validate : receiptLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly receiptLanguage <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly receiptLanguage <;>
     simp [newTerms, termType, termConstructor,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
 /-- The export rule list is literally a prefix of the receipt rule list;
@@ -573,7 +573,7 @@ set_option synthInstance.maxSize 4096 in
 set_option synthInstance.maxHeartbeats 1000000 in
 set_option maxHeartbeats 2000000 in
 theorem guard_definition_valid : guardDefinition.isValid = true := by
-  have hvalidate : guardDefinition.toLanguageDef.validate = [] := by
+  have hvalidate : guardDefinition.toSource.validate = [] := by
     exact guard_language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]
@@ -641,7 +641,7 @@ set_option synthInstance.maxSize 4096 in
 set_option synthInstance.maxHeartbeats 1000000 in
 set_option maxHeartbeats 2000000 in
 theorem receipt_definition_valid : receiptDefinition.isValid = true := by
-  have hvalidate : receiptDefinition.toLanguageDef.validate = [] := by
+  have hvalidate : receiptDefinition.toSource.validate = [] := by
     exact receipt_language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

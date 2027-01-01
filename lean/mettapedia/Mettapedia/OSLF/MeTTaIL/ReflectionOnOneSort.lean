@@ -28,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 def term : TypeExpr := .base "Term"
 
 /-- A language with one sort: names and processes are both terms. -/
-def oneSort : LanguageDef where
+def oneSort : LanguageDef.Source where
   name := "OneSort"
   types := ["Term"]
   terms := [
@@ -66,11 +66,11 @@ def presentation : ReflectivePresentationDecl where
 
 /-- Positive: a presentation whose names and processes share one sort validates. -/
 theorem presentation_valid : oneSort.validateReflectivePresentation presentation = [] := by
-  apply LanguageDef.validateReflectivePresentation_eq_nil_of_unique
+  apply LanguageDef.Source.validateReflectivePresentation_eq_nil_of_unique
     (quote := oneSort.terms[1]) (drop := oneSort.terms[2]) (unit := oneSort.terms[0])
     (equation := oneSort.equations[0])
     (quoteParameter := "t") (dropParameter := "t") (equationVariable := "x")
-  all_goals simp [oneSort, presentation, term, LanguageDef.typeNames, TypeDecl.plain]
+  all_goals simp [oneSort, presentation, term, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 /-- The validated one-sort presentation still keeps quote and drop apart. -/
 theorem quote_ne_drop : presentation.quoteConstructor ≠ presentation.dropConstructor :=
@@ -93,7 +93,7 @@ def appAsUnit : ReflectivePresentationDecl :=
 theorem appAsUnit_rejected : oneSort.validateReflectivePresentation appAsUnit ≠ [] := by
   intro valid
   obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil oneSort appAsUnit valid
+    LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil oneSort appAsUnit valid
   have listed : witness.unit ∈ oneSort.terms.filter
       (fun rule => rule.label == appAsUnit.parallelUnitConstructor) := by
     rw [witness.unitUnique]

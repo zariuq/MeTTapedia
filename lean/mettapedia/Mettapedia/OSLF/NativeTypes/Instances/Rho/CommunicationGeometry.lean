@@ -32,7 +32,7 @@ open Mettapedia.OSLF.Framework.GeneratedHypercubeInstances (rhoCommPaper)
 open Mettapedia.OSLF.NativeTypes.Generation.Occurrences
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Slots
 
-def language : LanguageDef := {rhoCalc with rewrites := [rhoCommPaper]}
+def language : LanguageDef.Source := {rhoCalc with rewrites := [rhoCommPaper]}
 
 def snapshot : Snapshot := ⟨language, [], ⟨[], [], []⟩⟩
 

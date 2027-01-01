@@ -29,7 +29,7 @@ open Mettapedia.OSLF.Binding.ScopedStepConstructorFrame
 /-- A selected premise outcome. Recursive cases expose the requested child
 and its local context. Base cases retain the selected root result. -/
 inductive PremiseFrame {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (lang : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat) :
     Premise → Assignment → Assignment → PremiseEvent Evidence → Type where
   | scopedStep {step initial final event}
@@ -68,7 +68,7 @@ inductive PremiseFrame {Evidence : Type} (oracle : StepOracle Evidence)
 frame. This compares actual scoped matching with the abstract child request. -/
 theorem premiseFrame_nonempty_iff {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (rule : RewriteRule)
+    (lang : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat)
     (premise : Premise) (initial final : Assignment)
     (event : PremiseEvent Evidence) :
@@ -149,7 +149,7 @@ theorem premiseFrame_nonempty_iff {Evidence : Type}
 /-- A complete, ordered conditional-premise derivation retains every
 intermediate assignment and each selected event. -/
 inductive RunFrame {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (lang : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient : Nat) :
     Nat → List Premise → Assignment → Assignment →
       List (PremiseEvent Evidence) → Type where
@@ -168,7 +168,7 @@ independent constructor-list derivation is inhabited. Unlike endpoint-only
 relations, this comparison keeps assignment transitions and event order. -/
 theorem runFrame_nonempty_iff {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (rule : RewriteRule)
+    (lang : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat)
     (premises : List Premise) (initial final : Assignment)
     (history : List (PremiseEvent Evidence)) :

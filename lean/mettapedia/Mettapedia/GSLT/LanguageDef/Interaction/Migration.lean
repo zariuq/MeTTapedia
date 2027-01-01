@@ -66,13 +66,13 @@ def argumentPosition? : OneHoleContext → Option (String × Nat)
   | _ => none
 
 /-- The argument positions beneath which an authored contextual rule reduces. -/
-def reductionPositions (language : LanguageDef) : List (String × Nat) :=
+def reductionPositions (language : LanguageDef.Source) : List (String × Nat) :=
   language.rewrites.flatMap fun rule =>
     (compileRuleContexts rule).filterMap argumentPosition?
 
 /-- A reduction position is exactly a constructor position that some authored
 rule names as the frame of a reduction hypothesis. -/
-theorem mem_reductionPositions_iff {language : LanguageDef} {position : String × Nat} :
+theorem mem_reductionPositions_iff {language : LanguageDef.Source} {position : String × Nat} :
     position ∈ reductionPositions language ↔
       ∃ rule ∈ language.rewrites, ∃ frame : OneHoleContext,
         RuleAuthorizesContext rule frame ∧ argumentPosition? frame = some position := by

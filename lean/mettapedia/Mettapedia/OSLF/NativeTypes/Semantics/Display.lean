@@ -113,7 +113,7 @@ def connectives (generated : Generated) : List Mettapedia.OSLF.NativeTypes.Struc
 
 /-- The operation catalogue is derived from exactly the source stream used
 by the compiler, while keeping its executable authored ordering. -/
-def operationNames (language : LanguageDef) : List Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Key :=
+def operationNames (language : LanguageDef.Source) : List Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Key :=
   (language.terms.map (fun declaration =>
       Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Key.constructor declaration.label declaration.params.length) ++
     language.equations.flatMap (fun equation =>
@@ -121,7 +121,7 @@ def operationNames (language : LanguageDef) : List Mettapedia.OSLF.NativeTypes.S
     language.rewrites.flatMap (fun rule =>
       Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.patternKeys rule.left ++ Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.patternKeys rule.right)).eraseDups
 
-theorem operation_names_exact (language : LanguageDef) (key : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Key) :
+theorem operation_names_exact (language : LanguageDef.Source) (key : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Key) :
     key ∈ operationNames language ↔ key ∈ Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.operationKeys language := by
   simp [operationNames, Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.operationKeys]
 

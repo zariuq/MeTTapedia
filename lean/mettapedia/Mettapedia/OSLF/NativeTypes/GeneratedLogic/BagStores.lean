@@ -204,7 +204,7 @@ theorem tuplesSetFree_tablesEnv {tables : List Table}
 
 /-- **Certified canonical forms for a bag language querying a closed fact store**: no authored equations, no
 collection algebra, and rules whose premises are queries over metavariables. -/
-def factStoreForms {language : LanguageDef} {stored : List (List Pattern)}
+def factStoreForms {language : LanguageDef.Source} {stored : List (List Pattern)}
     (first : ∀ tuple ∈ stored, ∀ x ∈ tuple, FirstOrder x) (noEquations : language.equations = [])
     (noAlgebra : language.hasAlgebraDeclarations = false)
     (queried : language.rewrites.all queriedRule = true) (fuel : ℕ) :

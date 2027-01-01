@@ -818,13 +818,13 @@ def patternClosure : CongruenceClosure Pattern where
 
 /-- The bubble of a language definition: its premise-free rewrite rules,
 applied at the root. -/
-def languageBubble (language : LanguageDef) (redex contractum : Pattern) : Prop :=
+def languageBubble (language : LanguageDef.Source) (redex contractum : Pattern) : Prop :=
   contractum ∈ rewriteStep language redex
 
 /-- **The bubble of a structural coproduct is the join of the bubbles of its
 renamed summands.** -/
 theorem rawCoproduct_bubble (name : String) (leftSymbols rightSymbols : LanguageDefSymbolMap)
-    (left right : LanguageDef) :
+    (left right : LanguageDef.Source) :
     languageBubble (rawCoproduct name leftSymbols rightSymbols left right) =
       CongruenceClosure.join
         (languageBubble (renameLanguage (name ++ ".left") leftSymbols left))
@@ -859,7 +859,7 @@ private theorem matchPattern_apply_head {constructor : String} {arguments : List
 /-- A renamed summand whose rules are constructor-rooted has its redexes headed
 by renamed constructors. -/
 theorem renamed_bubble_rooted (renamedName : String) (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (rooted : ∀ rewrite ∈ language.rewrites, ConstructorRooted rewrite) :
     RootedIn patternHead (languageBubble (renameLanguage renamedName symbols language))
       (Set.range symbols.constructor) := by

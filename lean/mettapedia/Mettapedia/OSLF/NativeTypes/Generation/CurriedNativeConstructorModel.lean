@@ -29,7 +29,7 @@ open Mettapedia.TypeTheory
 open Mettapedia.TypeTheory.Calculi.NativeDependent
 open NativeLocalTypeFormers ContextualLocalUniverses
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem header_correct_member {origins : List (Fin language.terms.length)}
     {headers : List (NativeSignature.Header language)}

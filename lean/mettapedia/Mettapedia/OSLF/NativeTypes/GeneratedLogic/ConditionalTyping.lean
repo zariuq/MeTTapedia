@@ -28,7 +28,7 @@ open TypedOccurrences.WithTyping
 open TypedFirings (visits portVisits childVisits memberVisits)
 open TypedConversion (source premise premises)
 
-variable {L : LanguageDef} {S : Sites L} {env : RelationEnv} {J : Typing}
+variable {L : LanguageDef.Source} {S : Sites L} {env : RelationEnv} {J : Typing}
 
 theorem endpoints {Γ a b s t w}
     (tr : Trace env L S J Γ a b s w t) : J Γ s a ∧ J Γ t b := by

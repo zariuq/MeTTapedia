@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.WellSorted
 /-!
 # The first-order constructors of a language as an indexed polynomial
 
-The constructors of a `LanguageDef` whose parameters are all ordinary arguments at
+The constructors of a `LanguageDef.Source` whose parameters are all ordinary arguments at
 base sorts form a sorted signature, and so a PolyFun indexed polynomial. A closed
 term of that signature prints as an `apply` pattern, which the language's own sort
 judgment `HasType` types at the term's sort.
@@ -48,11 +48,11 @@ def FirstOrderRule (rule : GrammarRule) : Prop :=
   ∀ parameter ∈ rule.params, (baseSort? parameter).isSome
 
 /-- The first-order constructors of a language. -/
-abbrev FirstOrderConstructor (language : LanguageDef) :=
+abbrev FirstOrderConstructor (language : LanguageDef.Source) :=
   {rule : GrammarRule // rule ∈ language.terms ∧ FirstOrderRule rule}
 
 /-- The sorted signature of a language's first-order constructors. -/
-abbrev signature (language : LanguageDef) : Signature.{0, 0} where
+abbrev signature (language : LanguageDef.Source) : Signature.{0, 0} where
   Srt := String
   Constructor := FirstOrderConstructor language
   arity rule := rule.1.params.length
@@ -60,7 +60,7 @@ abbrev signature (language : LanguageDef) : Signature.{0, 0} where
     (baseSort? (rule.1.params.get position)).get (rule.2.2 _ (List.get_mem _ _))
   output rule := rule.1.category
 
-theorem baseSort?_input {language : LanguageDef} (rule : FirstOrderConstructor language)
+theorem baseSort?_input {language : LanguageDef.Source} (rule : FirstOrderConstructor language)
     (position : Fin rule.1.params.length) :
     baseSort? (rule.1.params.get position) = some ((signature language).input rule position) :=
   (Option.some_get _).symm
@@ -72,7 +72,7 @@ theorem not_usesBareCollection {rule : GrammarRule} (firstOrder : FirstOrderRule
   have isBase := firstOrder (.simple name (.collection collectionType elementType)) (by simp [shape])
   simp [baseSort?] at isBase
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- A closed term of the first-order signature as an `apply` pattern. -/
 def toPattern : {sort : String} → Term (signature language) sort → Pattern

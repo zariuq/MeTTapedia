@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 the type and exact contexts of every stored assignment. The step oracle's
 result-typing obligation is explicit and the event ordinal is retained. -/
 theorem stepResults_fvar_partialSpine_preserves_types {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies locals : List TypeExpr) (index : Nat)
     (source : Pattern) (name : String) (resultType : TypeExpr)
@@ -85,7 +85,7 @@ theorem stepResults_fvar_partialSpine_preserves_types {Evidence : Type}
 must be typed for whichever source the current assignment instantiates. -/
 theorem stepResults_fvar_partialSpine_preserves_types_of_selected
     {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies locals : List TypeExpr) (index : Nat)
     (source : Pattern) (name : String) (resultType : TypeExpr)

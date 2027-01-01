@@ -21,7 +21,7 @@ theorem signature_congr {before after : ProviderSnapshot} (same : before.signatu
   simp only [signature?,same]
 
 theorem premiseFlow_signatures_congr {before after : ProviderSnapshot}
-    (same : before.signatures = after.signatures) (language : LanguageDef) (rule : RewriteRule)
+    (same : before.signatures = after.signatures) (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (available : List String) (premise : Premise) :
     premiseFlow language before rule spec available premise = premiseFlow language after rule spec available premise := by
   induction premise generalizing available with
@@ -32,7 +32,7 @@ theorem premiseFlow_signatures_congr {before after : ProviderSnapshot}
   | forAll collection parameter body ih => simp only [premiseFlow,ih]
 
 theorem premisesFlow_signatures_congr {before after : ProviderSnapshot}
-    (same : before.signatures = after.signatures) (language : LanguageDef) (rule : RewriteRule)
+    (same : before.signatures = after.signatures) (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (available : List String) (premises : List Premise) :
     premisesFlow language before rule spec available premises = premisesFlow language after rule spec available premises := by
   induction premises generalizing available with
@@ -41,7 +41,7 @@ theorem premisesFlow_signatures_congr {before after : ProviderSnapshot}
     simp only [premisesFlow,premiseFlow_signatures_congr same,ih]
 
 theorem rulePremisesAdmitted_signatures_congr {before after : ProviderSnapshot}
-    (same : before.signatures = after.signatures) (language : LanguageDef)
+    (same : before.signatures = after.signatures) (language : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec) :
     rulePremisesAdmitted language before rule spec = rulePremisesAdmitted language after rule spec := by
   simp only [rulePremisesAdmitted,premisesFlow_signatures_congr same]

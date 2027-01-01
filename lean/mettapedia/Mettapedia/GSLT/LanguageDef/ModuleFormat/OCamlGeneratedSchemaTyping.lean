@@ -19,7 +19,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralExecutionAdmission GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem evaluate_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem evaluate_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (reference captured rest : Pattern)
     (codeTyped : HasType language free bound reference (.base "MlCode"))
     (environmentTyped : HasType language free bound captured (.base "MlEnvironment"))
@@ -29,7 +29,7 @@ theorem evaluate_schema_typed (language : LanguageDef) (terms : language.terms =
     ("continuation", .base "MlContinuation")] _ (by decide +kernel)
     (.cons codeTyped (.cons environmentTyped (.cons restTyped .nil)))
 
-theorem return_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem return_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (datum rest : Pattern)
     (valueTyped : HasType language free bound datum (.base "MlValue"))
     (restTyped : HasType language free bound rest (.base "MlContinuation")) :
@@ -37,13 +37,13 @@ theorem return_schema_typed (language : LanguageDef) (terms : language.terms = b
   nonbare_constructor_typed terms [("value", .base "MlValue"), ("continuation", .base "MlContinuation")] _
     (by decide +kernel) (.cons valueTyped (.cons restTyped .nil))
 
-theorem recursive_function_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem recursive_function_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (group slot : Nat) :
     HasType language free bound (node "MlRecursiveFunction" [code group, code slot]) (.base "MlFunction") :=
   nonbare_constructor_typed terms [("group", .base "MlCode"), ("slot", .base "MlCode")] _
     (by decide +kernel) (.cons (code_typed language terms free bound group) (.cons (code_typed language terms free bound slot) .nil))
 
-theorem closure_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem closure_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (function captured : Pattern)
     (functionTyped : HasType language free bound function (.base "MlFunction"))
     (environmentTyped : HasType language free bound captured (.base "MlEnvironment")) :
@@ -51,7 +51,7 @@ theorem closure_schema_typed (language : LanguageDef) (terms : language.terms = 
   nonbare_constructor_typed terms [("function", .base "MlFunction"), ("captured", .base "MlEnvironment")] _
     (by decide +kernel) (.cons functionTyped (.cons environmentTyped .nil))
 
-theorem recursive_environment_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem recursive_environment_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (group : Nat) (definitions : List OCaml.Code) (captured : Pattern)
     (environmentTyped : HasType language free bound captured (.base "MlEnvironment")) :
     HasType language free bound (recursiveEnvironment group definitions captured) (.base "MlEnvironment") := by

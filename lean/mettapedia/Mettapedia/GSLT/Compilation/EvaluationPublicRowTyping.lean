@@ -24,7 +24,7 @@ open LanguageDef.SortedRewriting (RuleTyping)
 open Administration (rawRows operationalRow)
 open private control_head from Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
-private theorem raw_headed {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c) :
+private theorem raw_headed {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c) :
     ∀ r ∈ rawRows c, ∃ h args, r.left = .apply h args := by
   intro r member
   rw [emitted_rows em] at member
@@ -55,7 +55,7 @@ private theorem same_guest {lib : ModuleProgram.Library} {source : LanguageDef.M
     | _ => contradiction) fo
   have rs := List.map_eq_self_iff.mpr (fun r mem => LanguageDef.ModuleSource.CheckedBindingRead.erase_eq_of_specified (List.all_eq_true.mp known r mem))
   have eqs := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
-  unfold Syntax.LanguageDef.eraseBinderMetadata
+  unfold Syntax.LanguageDef.Source.eraseBinderMetadata
   rw [rs,eqs,List.map_nil,←eqs]
 
 /-- At the public compiler the target control tables need no separate

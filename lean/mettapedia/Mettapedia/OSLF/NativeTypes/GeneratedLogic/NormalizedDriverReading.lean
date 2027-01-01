@@ -45,7 +45,7 @@ variable {generated : Generated} {expected : TypeExpr}
 /-- **What the front door must agree on to read a normalized profile**: a region of object terms, on which the
 profile's steps are the reference structure's, which its steps do not leave, and on which its equality is the reference
 structure's identification. -/
-structure Agreement (profile : Profile generated [] expected) (relEnv : RelationEnv) (language : LanguageDef)
+structure Agreement (profile : Profile generated [] expected) (relEnv : RelationEnv) (language : LanguageDef.Source)
     (reading : LanguageReading) (region : Pattern → Prop) : Prop where
   object : ∀ source, region source → IsObject source
   steps : ∀ source, region source → ∀ target,
@@ -76,7 +76,7 @@ theorem testFormula_forward (terms : profile.Leaf → Option Pattern) (leaf : pr
 variable {profile}
 
 /-- **An observation that tests for a term is the formula `is t`** at admitted closed terms. -/
-theorem test_agrees {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+theorem test_agrees {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
     {region : Pattern → Prop} (agreement : Agreement profile relEnv language reading region) {leaf : profile.Leaf}
     {term : Pattern} (tests : Tests profile leaf term) (termInside : region term) {source : Pattern}
     (inside : region source) :
@@ -91,7 +91,7 @@ variable (profile)
 
 /-- **The normalized driver's faithful reading in the reference structure**, from an agreement: on admitted closed
 terms its steps are the reference structure's, and each observation that tests for a term is the formula `is t`. -/
-def reading (relEnv : RelationEnv) (language : LanguageDef) (equations : LanguageReading) {region : Pattern → Prop}
+def reading (relEnv : RelationEnv) (language : LanguageDef.Source) (equations : LanguageReading) {region : Pattern → Prop}
     (agreement : Agreement profile relEnv language equations region) (terms : profile.Leaf → Option Pattern) :
     Embeddings.Faithful profile.driver relEnv language (fun leaf : profile.Leaf => pairVariable leaf true)
       (fun leaf : profile.Leaf => pairVariable leaf false) equations where
@@ -118,7 +118,7 @@ def reading (relEnv : RelationEnv) (language : LanguageDef) (equations : Languag
 open Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission (Plan)
 open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement (rootPlan FirstOrderProfile ReadsProvider)
 
-variable {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+variable {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
 
 /-- **Without plan equations the authored equality is identity.** -/
 theorem authored_equal_iff {plan : Plan} (empty : plan.equations = []) {first second : Pattern} :

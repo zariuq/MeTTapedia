@@ -69,11 +69,11 @@ def quoted : QuotedTheory := moduleTheory! Theory EdgeListToMatrix() {
 
 /-- Equality concerns the whole presentation, rather than constructor labels
 or agreement on one sample execution. -/
-theorem quoted_core_eq : quoted.toLanguageDef = EdgeListToMatrixLanguageDef.language := by
+theorem quoted_core_eq : quoted.base = EdgeListToMatrixLanguageDef.language := by
   rfl
 
-theorem quoted_validates : quoted.validate = [] := by
-  rw [show quoted.validate = quoted.toLanguageDef.validate from rfl, quoted_core_eq]
+theorem quoted_validates : quoted.base.validate = [] := by
+  rw [quoted_core_eq]
   exact EdgeListToMatrixLanguageDef.language_validates
 
 theorem quoted_admitted : (admit? quoted).isSome = true := by
@@ -86,7 +86,7 @@ theorem quoted_admitted : (admit? quoted).isSome = true := by
 /-! ## Existing root execution and independent denotation -/
 
 def rootSuccessors (source : Pattern) : List Pattern :=
-  rewriteAt (engineBasePremises RelationEnv.empty) quoted.toLanguageDef 1 source
+  rewriteAt (engineBasePremises RelationEnv.empty) quoted.base 1 source
 
 /-- Every canonical state has exactly the already specified successor list,
 including the empty result for terminal states. -/
@@ -99,7 +99,7 @@ theorem rootSuccessors_state {n : Nat} (source : EdgeListToMatrixLanguageDef.Sta
 
 theorem quoted_step_semantic_square {n : Nat} {source target : EdgeListToMatrixLanguageDef.State n}
     (step : EdgeListToMatrixLanguageDef.step? source = some target) :
-    langReduces quoted.toLanguageDef (EdgeListToMatrixLanguageDef.statePattern source) (EdgeListToMatrixLanguageDef.statePattern target) ∧
+    langReduces quoted.base (EdgeListToMatrixLanguageDef.statePattern source) (EdgeListToMatrixLanguageDef.statePattern target) ∧
       EdgeListToMatrixGSLT.step? source.denote = some target.denote := by
   rw [quoted_core_eq]
   exact EdgeListToMatrixLanguageDef.language_step_semantic_square step
@@ -108,7 +108,7 @@ theorem quoted_step_semantic_square {n : Nat} {source target : EdgeListToMatrixL
 and one finalization. The existing typed builder supplies its endpoint. -/
 def constructionPath {n : Nat} :
     (remaining : List (EdgeList.Edge n)) → (matrix : EdgeListToMatrixLanguageDef.MatrixExpr n) →
-    (langGSLT quoted.toLanguageDef).RewritePath
+    (langGSLT quoted.base).RewritePath
       (EdgeListToMatrixLanguageDef.statePattern (.active remaining matrix))
       (EdgeListToMatrixLanguageDef.statePattern (.done (EdgeListToMatrixLanguageDef.buildExpr matrix remaining)))
   | [], matrix =>
@@ -166,14 +166,14 @@ theorem read_sourceBytes :
 performed; it does not introduce a second rewrite table. -/
 theorem read_sourceText_core :
     (ModuleFormat.Portable.readTheory? schema ModuleFormat.Portable.exportsCodec sourceText).map
-      (·.toLanguageDef) = some EdgeListToMatrixLanguageDef.language := by
+      (·.base) = some EdgeListToMatrixLanguageDef.language := by
   rw [read_sourceText]
   exact congrArg some quoted_core_eq
 
 theorem read_sourceText_successors {n : Nat} (source : EdgeListToMatrixLanguageDef.State n) :
     (ModuleFormat.Portable.readTheory? schema ModuleFormat.Portable.exportsCodec sourceText).map
       (fun theory => rewriteAt (engineBasePremises RelationEnv.empty)
-        theory.toLanguageDef 1 (EdgeListToMatrixLanguageDef.statePattern source)) =
+        theory.base 1 (EdgeListToMatrixLanguageDef.statePattern source)) =
       some ((EdgeListToMatrixLanguageDef.step? source).toList.map EdgeListToMatrixLanguageDef.statePattern) := by
   rw [read_sourceText]
   exact congrArg some (rootSuccessors_state source)
@@ -221,7 +221,7 @@ theorem read_moduleText_successors {n : Nat} (source : EdgeListToMatrixLanguageD
       parsed.val.exports.head?.bind (fun entry =>
         ModuleFormat.Portable.admitSpecification? schema ModuleFormat.Portable.exportsCodec entry.spec))).map
       (fun theory => rewriteAt (engineBasePremises RelationEnv.empty)
-        theory.toLanguageDef 1 (EdgeListToMatrixLanguageDef.statePattern source)) =
+        theory.base 1 (EdgeListToMatrixLanguageDef.statePattern source)) =
       some ((EdgeListToMatrixLanguageDef.step? source).toList.map EdgeListToMatrixLanguageDef.statePattern) := by
   rw [read_moduleText_export]
   exact congrArg some (rootSuccessors_state source)
@@ -267,8 +267,8 @@ theorem repeated_write_same_denotation :
     AdjacencyMatrix.empty]
 
 /-- Preserve the complete signature and finalization rule but remove Write. -/
-def withoutWrite : LanguageDef :=
-  { quoted.toLanguageDef with «rewrites» := [EdgeListToMatrixLanguageDef.finishRule] }
+def withoutWrite : LanguageDef.Source :=
+  { quoted.base with «rewrites» := [EdgeListToMatrixLanguageDef.finishRule] }
 
 theorem missing_write_stalls :
     rewriteAt (engineBasePremises RelationEnv.empty) withoutWrite 1
@@ -284,7 +284,7 @@ theorem missing_write_stalls :
     Mettapedia.OSLF.MeTTaIL.Match.matchArgs]
 
 theorem same_signature_different_execution :
-    withoutWrite.types = quoted.types ∧ withoutWrite.terms = quoted.terms ∧
+    withoutWrite.types = quoted.base.types ∧ withoutWrite.terms = quoted.base.terms ∧
       rewriteAt (engineBasePremises RelationEnv.empty) withoutWrite 1
           (EdgeListToMatrixLanguageDef.statePattern initial) ≠ rootSuccessors (EdgeListToMatrixLanguageDef.statePattern initial) := by
   refine ⟨rfl, rfl, ?_⟩

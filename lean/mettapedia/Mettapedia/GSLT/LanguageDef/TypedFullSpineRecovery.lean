@@ -105,7 +105,7 @@ theorem recoverValue?_fullSpine (dependencies ambient : List TypeExpr)
 /-- Sorted full-spine premise output is a typed runtime capture with its
 local binder context retained, even when the output is open. -/
 theorem recoverValue?_fullSpine_typed
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (dependencies ambient : List TypeExpr) (target : Pattern)
     (resultType : TypeExpr)
     (typed : HasType language free (dependencies ++ ambient)
@@ -187,7 +187,7 @@ theorem capture?_fullSpine_conflict
 every old entry. A repeated name keeps the old assignment only when its new
 value agrees; a fresh name stores the supplied typed value. -/
 theorem assign_preserves_types
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)
     (name : String) (value : ContextualValue)
@@ -220,7 +220,7 @@ theorem assign_preserves_types
 /-- A successful fresh or repeated full-spine capture preserves every
 stored value's authored type and exact two-part context. -/
 theorem capture?_fullSpine_preserves_types
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies : List TypeExpr)
     (site : RulePatternSite) (path : List Nat)
@@ -250,7 +250,7 @@ theorem capture?_fullSpine_preserves_types
 context. The occurrence arguments and dependency declaration are taken from
 the same authored rule site. -/
 theorem capture?_fullSpine_fresh
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies : List TypeExpr)
     (site : RulePatternSite) (path : List Nat)

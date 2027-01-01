@@ -24,7 +24,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- A witness that a bare collection is admitted by one particular authored
 constructor. Two distinct rows can have the same bare representation. -/
-structure RowEvidence (language : LanguageDef)
+structure RowEvidence (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (kind : CollType) (elements : List Pattern)
     (rest : Option String)
@@ -42,7 +42,7 @@ structure RowEvidence (language : LanguageDef)
 /-- Forgetting the selected row recovers the existing bare-collection typing
 judgment. This map need not be injective. -/
 theorem RowEvidence.toHasType
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {kind : CollType}
     {elements : List Pattern} {rest : Option String}
     {resultSort : String}
@@ -59,7 +59,7 @@ theorem RowEvidence.toHasType
 /-- The constructor label is retained as data rather than reconstructed from
 the proof-irrelevant typing proposition. -/
 def RowEvidence.label
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {kind : CollType}
     {elements : List Pattern} {rest : Option String}
     {resultSort : String}
@@ -68,7 +68,7 @@ def RowEvidence.label
   evidence.rule.label
 
 theorem RowEvidence.ne_of_label_ne
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {kind : CollType}
     {elements : List Pattern} {rest : Option String}
     {resultSort : String}

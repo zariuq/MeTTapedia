@@ -20,7 +20,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralExecutionAdmission
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem recursive_row_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem recursive_row_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (group slot body : Nat) (definitions : List OCaml.Code) (patternCode : Pattern)
     (patternTyped : HasType language captureContext [] patternCode (.base "MlPattern")) :
     HasType language captureContext [] (recursiveRow group slot body patternCode definitions).left (.base "MlConfig") ∧

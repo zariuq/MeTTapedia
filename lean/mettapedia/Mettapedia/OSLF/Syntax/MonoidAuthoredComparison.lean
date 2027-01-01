@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # The authored monoid presentation and its intrinsic equation instance
 
-The Chapter 7 monoid is declared through the canonical `LanguageDef` fields.
+The Chapter 7 monoid is declared through the canonical `LanguageDef.Source` fields.
 The comparison below interprets its variable names and constructor patterns
 in the one-sorted intrinsic signature. It records the source's three specific
 equations rather than replacing the authored declaration by an isolated model.
@@ -50,7 +50,7 @@ def authoredRightUnit : Equation :=
     right := metaVar "X" }
 
 /-- The canonical authoring record of the book's monoid rung. -/
-def authored : LanguageDef :=
+def authored : LanguageDef.Source :=
   { name := "Monoid"
     types := ["M"]
     terms := [
@@ -68,7 +68,7 @@ theorem authored_inventory :
   decide
 
 private theorem authored_terms_valid :
-    ∀ term ∈ authored.terms, LanguageDef.validateTerm authored term = [] := by
+    ∀ term ∈ authored.terms, LanguageDef.Source.validateTerm authored term = [] := by
   intro term membership
   simp only [authored, List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl
@@ -76,14 +76,14 @@ private theorem authored_terms_valid :
 
 private theorem authored_equations_valid :
     ∀ equation ∈ authored.equations,
-      LanguageDef.validateEquation authored equation = [] := by
+      LanguageDef.Source.validateEquation authored equation = [] := by
   intro equation membership
   simp only [authored, List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl | rfl
   all_goals decide +kernel
 
 theorem authored_valid : authored.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide
   · decide
   · decide

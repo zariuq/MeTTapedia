@@ -927,7 +927,7 @@ namespace PetriControls
 
 open Mettapedia.GSLT.LanguageDef.CollectionConsumers
 
-def guardedLanguage : LanguageDef :=
+def guardedLanguage : LanguageDef.Source :=
   let first := petri.rewrites[0]' (by cbv)
   { petri with «rewrites» :=
     [{ first with «name» := "route-left", premises := [.relationQuery "permit" []] },
@@ -1145,7 +1145,7 @@ theorem logical_balanced_observations {plan : GeneralExecutionAdmission.Plan} {s
     declaredKeys_perm logicalKey plan [] (.base "Graph") balanced
   simp only [logicalBag, logicalFacts, same, and_self]
 
-def twoRouteLanguage : LanguageDef :=
+def twoRouteLanguage : LanguageDef.Source :=
   { reachability with «terms» := reachability.terms ++
     [{ label := "D", category := "Node", params := [], syntaxPattern := [] }] }
 
@@ -1184,7 +1184,7 @@ def sourceSensitiveAToDKeys (plan : GeneralExecutionAdmission.Plan) (packets : L
     (fun committed => logicalEdge? (logicalKey committed) == some (edge "A" "D"))).map
       (fun committed => (committed.1.job.origin.site, logicalKey committed)) |>.toFinset
 
-def guardedTwoRouteLanguage : LanguageDef :=
+def guardedTwoRouteLanguage : LanguageDef.Source :=
   {twoRouteLanguage with «rewrites» := twoRouteLanguage.rewrites.map fun rule =>
     {rule with premises := [.relationQuery "permit" []]}}
 
@@ -2060,7 +2060,7 @@ def sourceLogicalKey {Choice : Type} (receipt : GeneralRuleJobs.Receipt Choice) 
     (ScopedRuleMatching.lookup receipt.completed "z").map canonValue,
     validationHistoryReadout receipt.premiseHistory .factValidation⟩
 
-private theorem root_licensed_logical_shape {language : LanguageDef} {free : FreeTypeContext}
+private theorem root_licensed_logical_shape {language : LanguageDef.Source} {free : FreeTypeContext}
     {source : Pattern} {site : GeneralTypedSites.SiteData}
     (licensed : Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed
       language free .rootOnly [] (.base "Graph") source site) :
@@ -2813,7 +2813,7 @@ namespace Mettapedia.GSLT.LanguageDef.CollectionConsumers.Controls.Observation.G
 open Mettapedia.OSLF.MeTTaIL Syntax CanonicalBags ReferenceStep
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private theorem fact_carrier_source_collections (language : LanguageDef) {fact : Pattern}
+private theorem fact_carrier_source_collections (language : LanguageDef.Source) {fact : Pattern}
     (member : fact ∈ factCarrier) : SourceCollections language fact := by
   obtain ⟨first, firstMember, later⟩ := List.mem_flatMap.mp (List.mem_toFinset.mp member)
   obtain ⟨last, lastMember, rfl⟩ := List.mem_map.mp later
@@ -2830,7 +2830,7 @@ private theorem fact_carrier_source_collections (language : LanguageDef) {fact :
 declared collection-data type used by its typing derivation. The finite
 Node/Edge carrier supplies the collection-free children, not an assumed
 kind-law or whole-equivalence certificate. -/
-theorem typed_graph_source_collections_of_signature (language : LanguageDef)
+theorem typed_graph_source_collections_of_signature (language : LanguageDef.Source)
     (included : language.terms ⊆ twoRouteLanguage.terms) {source : Pattern}
     (typed : OpenPatternWellSorted language FreeTypeContext.empty [] (.base "Graph") source) :
     SourceCollections language source := by
@@ -2852,13 +2852,13 @@ theorem typed_graph_source_collections_of_signature (language : LanguageDef)
 /-- Built-in canonical equality is licensed by the actual source collection
 laws on this graph-typed domain. No arbitrary-set or open-term completeness
 claim is used. -/
-theorem typed_graph_same_reference_equivalent (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem typed_graph_same_reference_equivalent (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (included : language.terms ⊆ twoRouteLanguage.terms) {source target : Pattern}
     (typed : OpenPatternWellSorted language FreeTypeContext.empty [] (.base "Graph") source)
     (same : Same source target) : OnePass.Equivalent relEnv language source target :=
   equivalent_of_same (typed_graph_source_collections_of_signature language included typed) same
 
-theorem typed_graph_canon_reference_equivalent (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem typed_graph_canon_reference_equivalent (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (included : language.terms ⊆ twoRouteLanguage.terms) {source : Pattern}
     (typed : OpenPatternWellSorted language FreeTypeContext.empty [] (.base "Graph") source) :
     OnePass.Equivalent relEnv language source (canon source) :=
@@ -2933,7 +2933,7 @@ private theorem transitive_premises_nil : actualRule.premises = [] := by cbv
 /-- The actual transitive rule's canonical matcher gives a literal source
 match at an equivalent presentation. Its right side is read from the same
 captured values, including the actual collection rest. -/
-theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (operation : Pattern → Pattern → Pattern) {index : Nat} {authored : RewriteRule} {source target : Pattern}
     {trace : List EquationalScopedReceipts.Event} {captured : Assignment}
     (declared : language.rewrites[index]? = some authored)
@@ -2981,7 +2981,7 @@ theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.
 
 /-- The original source-step soundness interface remains the projection
 of the same primitive construction with binding readback. -/
-theorem canonical_transitive_primitive_reference (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem canonical_transitive_primitive_reference (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (operation : Pattern → Pattern → Pattern) {index : Nat} {authored : RewriteRule} {source target : Pattern}
     {trace : List EquationalScopedReceipts.Event} {captured : Assignment}
     (declared : language.rewrites[index]? = some authored)

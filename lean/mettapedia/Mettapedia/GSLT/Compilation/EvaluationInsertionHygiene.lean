@@ -46,19 +46,19 @@ mutual
         clean_names_list visible bound ps (fun x mem => safe x (List.mem_append_right _ mem))⟩
 end
 
-private theorem variables_disjoint {l : LanguageDef} (valid : l.validate = []) {r : RewriteRule} (source : r ∈ l.rewrites)
+private theorem variables_disjoint {l : LanguageDef.Source} (valid : l.validate = []) {r : RewriteRule} (source : r ∈ l.rewrites)
     {x : String} (var : x ∈ r.left.freeFvarNames ∨ x ∈ r.right.freeFvarNames)
     (unbound : x ∉ r.typeContext.map Prod.fst) : x ∉ l.terms.map GrammarRule.label := by
-  have checked := LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil l valid r source
-  simp only [LanguageDef.validateRewrite,List.append_eq_nil_iff] at checked
+  have checked := LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil l valid r source
+  simp only [LanguageDef.Source.validateRewrite,List.append_eq_nil_iff] at checked
   intro collision
   apply unbound
-  apply (LanguageDef.variable_iff_declared checked.2 collision).mp
-  simp only [List.mem_eraseDups,List.mem_append,LanguageDef.patternFvarNames,
+  apply (LanguageDef.Source.variable_iff_declared checked.2 collision).mp
+  simp only [List.mem_eraseDups,List.mem_append,LanguageDef.Source.patternFvarNames,
     List.contains_nil,Bool.not_false,List.filter_true]
   exact Or.inl var
 
-private theorem guest_names_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code}
+private theorem guest_names_fresh {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code}
     (em : emitFor l s keep = .ok c) (valid : l.validate = []) {r : RewriteRule} (source : r ∈ l.rewrites)
     (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label)
     (x : String) (var : x ∈ r.left.freeFvarNames ∨ x ∈ r.right.freeFvarNames)
@@ -68,7 +68,7 @@ private theorem guest_names_fresh {l : LanguageDef} {s : Spec} {keep : Bool} {c 
   simp only [schemaIdentifiers,ruleNames,List.mem_append]
   tauto
 
-theorem guest_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
+theorem guest_resolves {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     (valid : l.validate = []) {r : RewriteRule} (source : r ∈ l.rewrites) (plain : r.premises = [])
     (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label) : r.resolveNullary visible = r := by
   apply RewriteRule.resolveNullary_eq_self_of_clean
@@ -76,7 +76,7 @@ theorem guest_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em
   simp [RewriteRule.nullaryClean,plain,clean_of_names visible (r.typeContext.map Prod.fst) r.left (fun x mem => fresh x (.inl mem)),
     clean_of_names visible (r.typeContext.map Prod.fst) r.right (fun x mem => fresh x (.inr mem))]
 
-private theorem controls_clean {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
+private theorem controls_clean {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     {g : GrammarRule} (source : g ∈ l.terms) (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label)
     (r : RewriteRule) (member : r ∈ controlRules (layout l) s g (slots s g)) (bound : List String) :
     r.premises = [] ∧ r.left.nullaryClean visible bound = true ∧ r.right.nullaryClean visible bound = true := by
@@ -133,19 +133,19 @@ private theorem controls_clean {l : LanguageDef} {s : Spec} {keep : Bool} {c : C
         | none => exact two _ _ _ object cont
         | some q => exact two _ _ _ (validSlot q (List.mem_iff_getElem?.mpr ⟨j+1,next⟩)) (suspended _ _)
 
-private theorem controls_resolve {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
+private theorem controls_resolve {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     {g : GrammarRule} (source : g ∈ l.terms) (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label)
     (r : RewriteRule) (member : r ∈ controlRules (layout l) s g (slots s g)) : r.resolveNullary visible = r := by
   obtain ⟨quiet, left, right⟩ := controls_clean em source visible known r member (r.typeContext.map Prod.fst)
   exact r.resolveNullary_eq_self_of_clean visible (by simp [RewriteRule.nullaryClean, quiet, left, right])
 
-theorem control_left_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
+theorem control_left_resolves {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     {g : GrammarRule} (source : g ∈ l.terms) (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label)
     (r : RewriteRule) (member : r ∈ controlRules (layout l) s g (slots s g)) :
     r.left.resolveNullary visible [] = r.left :=
   Pattern.resolveNullary_eq_self_of_clean visible [] r.left (controls_clean em source visible known r member []).2.1
 
-theorem resolved_rows {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem resolved_rows {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (valid : l.validate = []) (plain : ∀ r ∈ l.rewrites, r.premises = [])
     (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label) :
     (rawRows c).map (RewriteRule.resolveNullary visible) = rawRows c := by
@@ -164,7 +164,7 @@ theorem resolved_rows {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s 
 
 /-- Resolving a label on an emitted left side respects the rule's own
 telescope, including its guest variables. -/
-theorem emitted_left_resolves {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem emitted_left_resolves {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (valid : l.validate = []) (plain : ∀ r ∈ l.rewrites, r.premises = [])
     (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label)
     (r : RewriteRule) (member : r ∈ rawRows c) :

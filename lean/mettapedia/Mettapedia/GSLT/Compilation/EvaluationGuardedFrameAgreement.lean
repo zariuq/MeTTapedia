@@ -90,7 +90,7 @@ private theorem selected_layout {p : Program} {mode : String} {g : GrammarRule} 
 operand and saves the same frame as the source controller. -/
 theorem entry_agreement {p : Program} {mode root : String} {g : GrammarRule} (member : g ∈ p.presentation.terms)
     (source : LocalVisits p mode) (plan : Plan p mode g.label) {first : Physical.Port g} {rest : List (Physical.Port g)}
-    (read : readPorts p mode g = some (first :: rest)) {l : LanguageDef}
+    (read : readPorts p mode g = some (first :: rest)) {l : LanguageDef.Source}
     (realized : Physical.entry native l g (first :: rest) = true) (env : Engine.RelationEnv)
     (args : Fin g.params.length → Pattern) (k : List Saved)
     {r : Route p mode (.eval g.category (.apply g.label (List.ofFn args)) k)}
@@ -135,7 +135,7 @@ theorem resume_agreement {p : Program} {mode root : String} {g : GrammarRule} (m
     (read : readPorts p mode g = some ports) {j : Nat} {field : String} (visit : plan.visits[j]? = some field)
     (port : Port p g.label field) {left right : List Pattern} {v : Pattern}
     (position : left.length = port.index.val) (k : List Saved) {args : Fin g.params.length → Pattern}
-    (filled : List.ofFn args = left ++ v :: right) {l : LanguageDef}
+    (filled : List.ofFn args = left ++ v :: right) {l : LanguageDef.Source}
     (checked : Physical.resumes native l g 0 ports = true) (env : Engine.RelationEnv) :
     let f : Saved := ⟨g.label,j,port.sort,g.category,left,right,plan.suffix (j+1)⟩
     let state := State.ret port.sort v (f :: k)
@@ -186,7 +186,7 @@ theorem resume_agreement {p : Program} {mode root : String} {g : GrammarRule} (m
     rw [more,exits,List.map_singleton,List.mem_singleton,view]
     rfl
 
-theorem halt_agreement {p : Program} {mode root : String} {l : LanguageDef}
+theorem halt_agreement {p : Program} {mode root : String} {l : LanguageDef.Source}
     (checked : Administration.publishes native l root = true) (env : Engine.RelationEnv) (v out : Pattern)
     {r : Route p mode (.ret root v [])} (derived : route p mode (.ret root v []) = .ok r) :
     Step env l ((State.ret root v []).wire root) out ↔ out ∈ r.exits.nodes.map (State.wire root) := by
@@ -194,7 +194,7 @@ theorem halt_agreement {p : Program} {mode root : String} {l : LanguageDef}
   simp only [Exits.nodes,List.map_singleton,List.mem_singleton]
   exact Administration.publish_step_iff checked env v out
 
-theorem done_agreement {p : Program} {mode root : String} {l : LanguageDef}
+theorem done_agreement {p : Program} {mode root : String} {l : LanguageDef.Source}
     (checked : RootExecution.finishedChecked native l root = true) (env : Engine.RelationEnv) (v out : Pattern)
     {r : Route p mode (.done_ v)} (derived : route p mode (.done_ v) = .ok r) :
     Step env l ((State.done_ v).wire root) out ↔ out ∈ r.exits.nodes.map (State.wire root) := by

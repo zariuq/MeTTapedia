@@ -57,7 +57,7 @@ def terms : List GrammarRule := [
   ctor "tptp-fof-symbol:predicate-system" "TptpFofSymbol:PredicateHead"
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofSymbol"
   types := [
     { name := "String", carrier := .builtinString },

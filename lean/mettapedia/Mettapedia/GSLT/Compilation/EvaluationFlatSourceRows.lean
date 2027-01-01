@@ -41,7 +41,7 @@ private theorem unwrap_first (bare : List (String × CollType)) {p : Pattern} (o
         | cons => cases first <;> rfl
         | nil => cases first <;> rfl
 
-private theorem unwrap_spine (l : LanguageDef) (ordinary : FirstOrderRows l) :
+private theorem unwrap_spine (l : LanguageDef.Source) (ordinary : FirstOrderRows l) :
     (unwrapLanguage l).rewrites = l.rewrites := by
   apply List.map_eq_self_iff.mpr
   intro r inside
@@ -49,7 +49,7 @@ private theorem unwrap_spine (l : LanguageDef) (ordinary : FirstOrderRows l) :
   have restore : {r with premises := []} = r := by rw [←emp]
   simp [unwrapRule,emp,unwrap_first _ a,unwrap_first _ b,restore]
 
-private theorem algebra_step (l : LanguageDef) (labels : List String) (cur : LanguageDef) (g : GrammarRule) :
+private theorem algebra_step (l : LanguageDef.Source) (labels : List String) (cur : LanguageDef.Source) (g : GrammarRule) :
     (extractAlgebra l labels cur g).rewrites = cur.rewrites ∧
       (extractAlgebra l labels cur g).terms.map GrammarRule.params = cur.terms.map GrammarRule.params := by
   unfold extractAlgebra
@@ -65,7 +65,7 @@ private theorem algebra_step (l : LanguageDef) (labels : List String) (cur : Lan
       · exact ⟨rfl,rfl⟩
     · exact ⟨rfl,rfl⟩
 
-private theorem algebra_spine (l : LanguageDef) (binary : List String) (cur : LanguageDef) (terms : List GrammarRule) :
+private theorem algebra_spine (l : LanguageDef.Source) (binary : List String) (cur : LanguageDef.Source) (terms : List GrammarRule) :
     let out := terms.foldl (extractAlgebra l binary) cur
     out.rewrites = cur.rewrites ∧ out.terms.map GrammarRule.params = cur.terms.map GrammarRule.params := by
   induction terms generalizing cur with
@@ -75,7 +75,7 @@ private theorem algebra_spine (l : LanguageDef) (binary : List String) (cur : La
     have one := algebra_step l binary cur g
     exact ⟨later.1.trans one.1,later.2.trans one.2⟩
 
-private theorem base_of_params {l k : LanguageDef} (base : BaseGrammar l)
+private theorem base_of_params {l k : LanguageDef.Source} (base : BaseGrammar l)
     (same : k.terms.map GrammarRule.params = l.terms.map GrammarRule.params) : BaseGrammar k := by
   intro g inside
   have listed : g.params ∈ l.terms.map GrammarRule.params := same ▸ List.mem_map_of_mem (f := GrammarRule.params) inside
@@ -95,7 +95,7 @@ private theorem projected (name : String) (v : Value) (base : BaseGrammar (flatt
     obtain ⟨nm,ty,rfl⟩ := base orig mem p member
     exact ⟨nm,_,rfl⟩
 
-private theorem retained (l : LanguageDef) (binary : List String) :
+private theorem retained (l : LanguageDef.Source) (binary : List String) :
     (retainSharedCollectionLabels l binary).terms.map GrammarRule.params = l.terms.map GrammarRule.params := by
   unfold retainSharedCollectionLabels
   rw [List.map_map]
@@ -132,8 +132,8 @@ theorem flatten_first_order (name : String) (v : Value) (base : BaseGrammar (fla
     exact ordinary r (rules ▸ mem)
   exact ⟨algBase,(unwrap_spine alg fo).trans rules⟩
 
-private theorem algebra_no_laws (language : LanguageDef) (labels : List String) (gs : List GrammarRule)
-    (current : LanguageDef) (empty : current.equations = []) :
+private theorem algebra_no_laws (language : LanguageDef.Source) (labels : List String) (gs : List GrammarRule)
+    (current : LanguageDef.Source) (empty : current.equations = []) :
     (gs.foldl (extractAlgebra language labels) current).equations = [] := by
   induction gs generalizing current with
   | nil => exact empty
@@ -164,7 +164,7 @@ private theorem represented_no_laws (name : String) (v : Value)
 /-- Raw declarations supplied by the actual module interpreter suffice to
 establish the complete operational rewrite inventory of its public reader. -/
 theorem read_first_order {lib : ModuleProgram.Library} {src : Module} {policy : ApplicationPolicy}
-    {flat : LanguageDef} {entry : ModuleProgram.Entry}
+    {flat : LanguageDef.Source} {entry : ModuleProgram.Entry}
     (raw : (withEntry lib src (fun name v => .ok (flattenRaw name v)) policy).toOption = some flat)
     (base : BaseGrammar flat) (ordinary : FirstOrderRows flat)
     (empty : flat.equations = []) (scopes : ∀ r ∈ flat.rewrites, ContextualApplications.Resolved r)
@@ -189,7 +189,7 @@ theorem read_first_order {lib : ModuleProgram.Library} {src : Module} {policy : 
 /-- The outstanding source-origin comparison is on the raw entries of the
 module evaluator, before *any* of its grammar or rule transformations. -/
 theorem read_checks_of_entries {m : Machine} {c : Code} (em : emit m = .ok c) (src : OrdinarySource m.language)
-    {root : String} (decl : root ∈ m.language.typeNames) {flat : LanguageDef} {entry : ModuleProgram.Entry}
+    {root : String} (decl : root ∈ m.language.typeNames) {flat : LanguageDef.Source} {entry : ModuleProgram.Entry}
     (raw : (withEntry [] c.module_ (fun name v => .ok (flattenRaw name v))).toOption = some flat)
     (base : BaseGrammar flat) (ordinary : FirstOrderRows flat) (empty : flat.equations = [])
     (origin : flat.rewrites = rawRows c)

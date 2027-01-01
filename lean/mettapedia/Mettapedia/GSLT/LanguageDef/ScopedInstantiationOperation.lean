@@ -84,7 +84,7 @@ theorem instantiate_object_agrees (left right : Pattern → Pattern → Pattern)
 of the binder operation when the authored RHS has no substitution node. -/
 theorem execution_compared_object_agrees (compare : String → Pattern → Pattern → Bool)
     (left right : Pattern → Pattern → Pattern)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern) (object : isObjectPattern rule.right = true) :
     ScopedRuleExecution.applyRuleComparedWithAt compare left relEnv language ambient rule term =
       ScopedRuleExecution.applyRuleComparedWithAt compare right relEnv language ambient rule term := by
@@ -97,7 +97,7 @@ theorem execution_compared_object_agrees (compare : String → Pattern → Patte
 /-- Literal execution retains the same duplicate matches and premise
 occurrences for every binder operation on an object-pattern RHS. -/
 theorem execution_object_agrees (left right : Pattern → Pattern → Pattern)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern) (object : isObjectPattern rule.right = true) :
     ScopedRuleExecution.applyRuleWithAt left relEnv language ambient rule term =
       ScopedRuleExecution.applyRuleWithAt right relEnv language ambient rule term :=

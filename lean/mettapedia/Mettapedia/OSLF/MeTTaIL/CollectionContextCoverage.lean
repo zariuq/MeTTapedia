@@ -105,7 +105,7 @@ private theorem collection_variant_member {kind : CollType} {items residual : Li
 /-- Every licensed source occurrence has a finite residual variant over a
 licensed occurrence of the canonical source. The comparison preserves every
 replacement and all dependent focus/declaration data, including set contexts. -/
-theorem licensed_canonical_variant {language : LanguageDef} {free : FreeTypeContext}
+theorem licensed_canonical_variant {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :

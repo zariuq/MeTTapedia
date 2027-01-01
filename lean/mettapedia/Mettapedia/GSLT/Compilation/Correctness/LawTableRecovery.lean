@@ -30,7 +30,7 @@ open scoped ResolvedEquations.Tables
 
 namespace ResolvedEquations.Tables
 
-variable {l notationLanguage : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {l notationLanguage : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   {B D : Tables notationLanguage R}
 
 def Separated (B : Tables notationLanguage R) :=

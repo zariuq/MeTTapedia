@@ -8,7 +8,8 @@ public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaProgramVisibil
 
 PeTTa code observes the program in three ways: whether a head is a call or
 data, the argument modes its type assignments declare, and the clauses a call
-selects. A policy chooses when each observation is made
+selects. The first two are observed when an application is reached, before its
+arguments, and the third when they have been evaluated. A policy chooses when each observation is made
 (`PeTTaProgramVisibility`). The policies compared here form one family,
 `staged`: call-or-data decisions and argument modes are fixed at one boundary,
 and every call selects its clauses in the world where it is entered.
@@ -42,14 +43,16 @@ site whose translation makes the decisions of the call's entry
 (`staged_eq_of_same_decisions`).
 
 **The gap.** The two policies differ only at a lookup of a head whose argument
-modes changed after the call's entry, or which gained its first equation after
-it (`views_agree_iff`, `run_staged_call_eq_live_iff`). With edit footprints, a
+modes changed after the call's entry, or which gained its first equation or lost
+its last one after it (`views_agree_iff`, `run_staged_call_eq_live_iff`). With edit footprints, a
 difference needs a covered edit between that entry and that reach whose
 footprint holds the head's call-or-data or mode key
 (`staged_call_differs_only_inside`); outside, the two agree
 (`run_staged_call_eq_live_of_outside_edits`). Editing the equations of a head
-that was already defined at the entry is outside the gap, including removing
-all of them (`evaluate_staged_call_eq_live`).
+that keeps at least one is outside the gap (`evaluate_staged_call_eq_live`). A
+head that has lost all of them is data under both policies, unless the arguments
+of the application define it again
+(`PeTTaProgramVisibility.Controls.lost_and_defined_again_by_the_argument`).
 
 **What each policy licenses.** What a policy does at a site is exactly the world
 in which it makes each observation (`evaluate_eq_iff_observed`). Two policies
@@ -162,16 +165,15 @@ structure Decision where
 /-- What a translation made in `world` decides for `head`. -/
 def decisionAt (model : Model World Name Value Edit Candidate) (world : World) (head : Name) :
     Decision :=
-  ⟨!(model.candidates world head).isEmpty, model.argumentModes world head⟩
+  ⟨model.isFunction world head, model.argumentModes world head⟩
 
 /-- Code whose call-or-data decisions and argument modes were recorded by a
 translation. A call still selects its clauses in the world where it is entered. -/
 def withDecisions (model : Model World Name Value Edit Candidate)
     (decisions : Name → Decision) : Model World Name Value Edit Candidate :=
   { model with
-    argumentModes := fun _ head => (decisions head).modes
-    candidates := fun world head =>
-      if (decisions head).callable then model.candidates world head else [] }
+    isFunction := fun _ head => (decisions head).callable
+    argumentModes := fun _ head => (decisions head).modes }
 
 private theorem sample_reached {grain : Grain} (below : grain ≠ .read) (saved : Site World)
     (world : World) : grain.sample { saved with reached := world } = grain.sample saved := by
@@ -185,21 +187,8 @@ theorem withViews_staged (model : Model World Name Value Edit Candidate) {grain 
     (below : grain ≠ .read) (saved : Site World) :
     withViews model (staged grain) saved =
       withDecisions model (decisionAt model (grain.sample saved)) := by
-  have modes : (withViews model (staged grain) saved).argumentModes =
-      (withDecisions model (decisionAt model (grain.sample saved))).argumentModes := by
-    funext world head
-    simp only [withViews, withDecisions, decisionAt, staged, sample_reached below]
-  have candidates : (withViews model (staged grain) saved).candidates =
-      (withDecisions model (decisionAt model (grain.sample saved))).candidates := by
-    funext world head
-    simp only [withViews, withDecisions, decisionAt, staged, sample_reached below]
-    show (if (model.candidates (grain.sample saved) head).isEmpty then []
-      else model.candidates world head) = _
-    by_cases empty : (model.candidates (grain.sample saved) head).isEmpty = true <;>
-      simp [empty]
-  cases model
-  simp only [withViews, withDecisions] at modes candidates ⊢
-  rw [modes, candidates]
+  simp only [withViews, withDecisions, decisionAt, staged, sample_reached below]
+  rfl
 
 /-- Two staged policies below read grain evaluate alike at a site whose two
 boundaries give the same decisions. Refreshing stored translations by covered
@@ -302,32 +291,24 @@ theorem lookupFree_iff_le_staged_call {Time Fact : Type} [Preorder Time] [Nontri
 /-! ## The exact gap between best SWI-PeTTa and the live reading -/
 
 /-- A lookup of `head` in `world` that best SWI-PeTTa answers as the live reading
-does: the head's argument modes are those at the call's entry, and a head that
-had no equation at the entry still has none. -/
+does: the head's argument modes are those at the call's entry, and it is a
+function if and only if it was one there. -/
 def Settled (model : Model World Name Value Edit Candidate) (entry world : World)
     (head : Name) : Prop :=
   model.argumentModes world head = model.argumentModes entry head ∧
-    (model.candidates entry head = [] → model.candidates world head = [])
+    model.isFunction world head = model.isFunction entry head
 
 /-- The exact gap at one lookup: best SWI-PeTTa sees the live argument modes and
-candidate clauses exactly when the lookup is settled. -/
+the live call-or-data decision exactly when the lookup is settled. The candidate
+clauses it always sees live. -/
 theorem views_agree_iff (model : Model World Name Value Edit Candidate) (saved : Site World)
     (world : World) (head : Name) :
     ((withViews model (staged .call) saved).argumentModes world head =
         model.argumentModes world head ∧
-      (withViews model (staged .call) saved).candidates world head =
-        model.candidates world head) ↔
-      Settled model saved.entered world head := by
-  simp only [withViews, staged, Grain.sample, Settled]
-  constructor
-  · rintro ⟨modes, candidates⟩
-    refine ⟨modes.symm, fun empty => ?_⟩
-    simpa [empty] using candidates.symm
-  · rintro ⟨modes, candidates⟩
-    refine ⟨modes.symm, ?_⟩
-    by_cases empty : model.candidates saved.entered head = []
-    · simp [empty, candidates empty]
-    · simp [empty]
+      (withViews model (staged .call) saved).isFunction world head =
+        model.isFunction world head) ↔
+      Settled model saved.entered world head :=
+  ⟨fun same => ⟨same.1.symm, same.2.symm⟩, fun settled => ⟨settled.1.symm, settled.2.symm⟩⟩
 
 /-- The two policies observe the same program in every world exactly when every
 lookup is settled. -/
@@ -345,16 +326,17 @@ theorem withViews_staged_call_eq_live_iff (model : Model World Name Value Edit C
     have modes : (withViews model (staged .call) saved).argumentModes = model.argumentModes :=
       funext fun world => funext fun head =>
         ((views_agree_iff model saved world head).mpr (settled world head)).1
-    have candidates : (withViews model (staged .call) saved).candidates = model.candidates :=
+    have functions : (withViews model (staged .call) saved).isFunction = model.isFunction :=
       funext fun world => funext fun head =>
         ((views_agree_iff model saved world head).mpr (settled world head)).2
     cases model
-    simp only [withViews] at modes candidates ⊢
-    rw [modes, candidates]
+    simp only [withViews] at modes functions ⊢
+    rw [modes, functions]
+    rfl
 
-/-- Positive control: a program whose run gives no head its first equation and
-changes no argument modes after the call's entry has the same evaluation under
-both policies, whatever it does to the equations of heads already defined. -/
+/-- Positive control: a program whose run gives no head its first equation, takes
+no head its last one and changes no argument modes after the call's entry has the
+same evaluation under both policies, whatever else it does to the equations. -/
 theorem evaluate_staged_call_eq_live (model : Model World Name Value Edit Candidate)
     (saved : Site World) (settled : ∀ world head, Settled model saved.entered world head)
     (body : Expr Name Value Edit) :
@@ -466,15 +448,10 @@ theorem evaluate_eq_of_observed (model : Model World Name Value Edit Candidate)
     (same : ∀ world kind, observedIn first older world kind = observedIn second newer world kind)
     (body : Expr Name Value Edit) :
     evaluate model first older body = evaluate model second newer body := by
-  apply PeTTaProgramVisibility.evaluate_eq_of_views model first second older newer _ _ body
-  · intro world name
-    exact congrArg (fun sample => model.argumentModes sample name) (same world .modes)
-  · intro world name
-    change (if (model.candidates (observedIn first older world .dispatch) name).isEmpty then []
-        else model.candidates (observedIn first older world .clauses) name) =
-      (if (model.candidates (observedIn second newer world .dispatch) name).isEmpty then []
-        else model.candidates (observedIn second newer world .clauses) name)
-    rw [same world .dispatch, same world .clauses]
+  exact PeTTaProgramVisibility.evaluate_eq_of_views model first second older newer
+    (fun world name => congrArg (model.isFunction · name) (same world .dispatch))
+    (fun world name => congrArg (model.argumentModes · name) (same world .modes))
+    (fun world name => congrArg (model.candidates · name) (same world .clauses)) body
 
 section Probe
 
@@ -487,8 +464,8 @@ private def answerOf : Trace World Nat → Option Nat
 
 /-- One head and no edits. A held argument is `0`, data adds `20` to its
 arguments, and the candidates answer `10` and `11`. -/
-private def probeModel (modes : World → List ArgumentMode) (candidates : World → List Bool) :
-    Model World Unit Nat Empty Bool where
+private def probeModel (functions : World → Bool) (modes : World → List ArgumentMode)
+    (candidates : World → List Bool) : Model World Unit Nat Empty Bool where
   update edit := edit.elim
   editValue edit := edit.elim
   argumentModes world _ := modes world
@@ -496,6 +473,7 @@ private def probeModel (modes : World → List ArgumentMode) (candidates : World
   data _ arguments := 20 + arguments.sum
   candidates world _ := candidates world
   runCandidate candidate _ := PeTTaWorldSemantics.Search.pure (if candidate then 10 else 11)
+  isFunction world _ := functions world
 
 private def argumentFor : List ArgumentMode → Nat
   | .hold :: _ => 0
@@ -511,7 +489,8 @@ private theorem answer_eval_probe (view : Model World Unit Nat Empty Bool)
     (run : ∀ candidate arguments, view.runCandidate candidate arguments =
       PeTTaWorldSemantics.Search.pure (if candidate then 10 else 11)) (world : World) :
     answerOf (eval view probe world) =
-      answerFor (argumentFor (view.argumentModes world ())) (view.candidates world ()) := by
+      answerFor (argumentFor (view.argumentModes world ()))
+        (if view.isFunction world () then view.candidates world () else []) := by
   have arguments : ∀ modes : List ArgumentMode, evalArgs view modes (.cons (.value 1) .nil) =
       PeTTaWorldSemantics.Search.pure [if argumentFor modes = 0 then 0 else 1] := by
     intro modes
@@ -519,21 +498,27 @@ private theorem answer_eval_probe (view : Model World Unit Nat Empty Bool)
       simp [evalArgs, argumentFor, PeTTaWorldSemantics.eval, held]
   simp only [probe, PeTTaWorldSemantics.eval]
   rw [arguments, PeTTaWorldSemantics.Search.pure_bind]
-  simp only [invokeAtEntry]
-  cases view.candidates world () with
-  | nil =>
-      simp only [PeTTaWorldSemantics.Search.pure, answerOf, answerFor, data]
-      rcases view.argumentModes world () with _ | ⟨_ | _, _⟩ <;> simp [argumentFor]
-  | cons first rest =>
-      simp only [Search.superpose, Search.bind, Trace.bind, run, PeTTaWorldSemantics.Search.pure,
-        Trace.append, answerOf, answerFor]
+  have asData : answerOf (PeTTaWorldSemantics.Search.pure
+      (view.data () [if argumentFor (view.argumentModes world ()) = 0 then 0 else 1]) world) =
+        answerFor (argumentFor (view.argumentModes world ())) [] := by
+    simp only [PeTTaWorldSemantics.Search.pure, answerOf, answerFor, data]
+    rcases view.argumentModes world () with _ | ⟨_ | _, _⟩ <;> simp [argumentFor]
+  cases view.isFunction world () with
+  | false => exact asData
+  | true =>
+      simp only [ite_true, invokeAtEntry]
+      cases view.candidates world () with
+      | nil => exact asData
+      | cons first rest =>
+          simp only [Search.superpose, Search.bind, Trace.bind, run,
+            PeTTaWorldSemantics.Search.pure, Trace.append, answerOf, answerFor]
 
-private theorem answer_probe (modes : World → List ArgumentMode)
+private theorem answer_probe (functions : World → Bool) (modes : World → List ArgumentMode)
     (candidates : World → List Bool) (policy : Policy) (saved : Site World) (world : World) :
-    answerOf (evaluate (probeModel modes candidates) policy saved probe world) =
+    answerOf (evaluate (probeModel functions modes candidates) policy saved probe world) =
       answerFor (argumentFor (modes (observedIn policy saved world .modes)))
-        (if (candidates (observedIn policy saved world .dispatch)).isEmpty then []
-          else candidates (observedIn policy saved world .clauses)) :=
+        (if functions (observedIn policy saved world .dispatch) then
+          candidates (observedIn policy saved world .clauses) else []) :=
   answer_eval_probe _ rfl (fun _ => rfl) (fun _ _ => rfl) world
 
 /-- Agreement on every program at one starting world forces the same observed
@@ -547,32 +532,28 @@ theorem observed_eq_of_evaluate {first second : Policy} {older newer : Site Worl
       evaluate model first older body world = evaluate model second newer body world) :
     ∀ kind, observedIn first older world kind = observedIn second newer world kind := by
   classical
-  have answers := fun modes candidates =>
-    (answer_probe modes candidates first older world).symm.trans
-      ((congrArg answerOf (same Unit Nat Empty Bool (probeModel modes candidates) probe)).trans
-        (answer_probe modes candidates second newer world))
+  have answers := fun functions modes candidates =>
+    (answer_probe functions modes candidates first older world).symm.trans
+      ((congrArg answerOf
+        (same Unit Nat Empty Bool (probeModel functions modes candidates) probe)).trans
+          (answer_probe functions modes candidates second newer world))
   have clauses : observedIn first older world .clauses = observedIn second newer world .clauses := by
     by_contra differ
-    have := answers (fun _ => [])
+    have := answers (fun _ => true) (fun _ => [])
       (fun sample => [decide (sample = observedIn first older world .clauses)])
     simp [answerFor, Ne.symm differ] at this
   have modes : observedIn first older world .modes = observedIn second newer world .modes := by
     by_contra differ
-    have := answers
+    have := answers (fun _ => false)
       (fun sample => if sample = observedIn first older world .modes then [.hold] else [.evaluate])
       (fun _ => [])
     simp [answerFor, argumentFor, Ne.symm differ] at this
   have dispatch :
       observedIn first older world .dispatch = observedIn second newer world .dispatch := by
     by_contra differ
-    by_cases atFirst :
-        observedIn first older world .clauses = observedIn first older world .dispatch
-    · have := answers (fun _ => [])
-        (fun sample => if sample = observedIn second newer world .dispatch then [] else [true])
-      simp [answerFor, argumentFor, differ, atFirst] at this
-    · have := answers (fun _ => [])
-        (fun sample => if sample = observedIn first older world .dispatch then [] else [true])
-      simp [answerFor, argumentFor, Ne.symm differ, atFirst, ← clauses] at this
+    have := answers (fun sample => decide (sample = observedIn first older world .dispatch))
+      (fun _ => []) (fun _ => [true])
+    simp [answerFor, argumentFor, Ne.symm differ] at this
   exact forall_kind.mpr ⟨dispatch, modes, clauses⟩
 
 end Probe
@@ -629,7 +610,7 @@ theorem equivalent_retime_iff {policy : Policy} {moved : ObservationKind → Pro
   constructor
   · intro same kind isMoved
     have atKind := congrFun same kind
-    simp only [retime, isMoved, if_true] at atKind
+    simp only [retime, isMoved, ite_true] at atKind
     exact atKind.symm
   · intro unchanged
     funext kind
@@ -664,7 +645,7 @@ theorem transparent_iff {policy : Policy} {boundaries : List Grain} :
       (newer := labelled) (world := .read)
       (fun _ _ _ _ model body => congrFun (exact Grain _ _ _ _ model labelled body) .read) kind
     unfold observedIn at observed
-    rw [sample_enterBoundaries, if_pos made] at observed
+    rw [sample_enterBoundaries, ite_eq_left made] at observed
     rw [← observedIn, observedIn_labelled] at observed
     exact made.1 observed.symm
   · intro unmade _ _ _ _ _ model saved body
@@ -698,22 +679,17 @@ def freshEntry : List Grain := [.unit, .call]
 /-! ## What each policy licenses -/
 
 /-- Inlining is exact where clauses are selected at a boundary. If a policy makes
-its call-or-data decision and its clause selection at boundaries, and that
-selection is one clause, the call runs that clause in every world where it is
-reached. -/
+its clause selection at a boundary, and that selection is one clause, a call runs
+that clause in every world where it is entered. -/
 theorem inline_exact_of_bound_selection (model : Model World Name Value Edit Candidate)
-    (policy : Policy) (dispatch : policy .dispatch ≠ .read) (clauses : policy .clauses ≠ .read)
+    (policy : Policy) (clauses : policy .clauses ≠ .read)
     (saved : Site World) (head : Name) (arguments : List Value) {candidate : Candidate}
-    (callable : model.candidates ((policy .dispatch).sample saved) head ≠ [])
     (selected : model.candidates ((policy .clauses).sample saved) head = [candidate])
     (world : World) :
     invokeAtEntry (withViews model policy saved) head arguments world =
       model.runCandidate candidate arguments world := by
   apply PeTTaProgramVisibility.unfold_selected
-  simp only [withViews, sample_reached dispatch, sample_reached clauses, selected]
-  cases entryCandidates : model.candidates ((policy .dispatch).sample saved) head with
-  | nil => exact absurd entryCandidates callable
-  | cons first rest => rfl
+  simp only [withViews, sample_reached clauses, selected]
 
 /-- The live reading licenses inlining and every unwrapping, and no early
 observation. -/

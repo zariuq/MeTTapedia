@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- Keep every left declaration and append right declarations whose label or
 name is absent from the base.  Compatibility and validation are separate
 conditions on this list-level combination. -/
-def glue (name : String) (base left right : LanguageDef) : LanguageDef :=
+def glue (name : String) (base left right : LanguageDef.Source) : LanguageDef.Source :=
   { name
     types := left.types ++
       right.types.filter (fun declaration =>
@@ -46,7 +46,7 @@ def glue (name : String) (base left right : LanguageDef) : LanguageDef :=
 
 /-- Distinct constructors sharing a label cannot coexist in any presentation
 whose constructor labels are duplicate-free. -/
-theorem not_nodup_labels_of_constructor_clash (presentation : LanguageDef)
+theorem not_nodup_labels_of_constructor_clash (presentation : LanguageDef.Source)
     {left right : GrammarRule}
     (leftMember : left ∈ presentation.terms)
     (rightMember : right ∈ presentation.terms)

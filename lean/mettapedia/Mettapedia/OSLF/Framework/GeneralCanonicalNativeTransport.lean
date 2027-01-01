@@ -33,19 +33,19 @@ open Mettapedia.OSLF.MeTTaIL MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
-variable {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+variable {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
 
 /-- The general GSLT of a language's root plan at a sort. -/
-abbrev general (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+abbrev general (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (bound : List TypeExpr) (type : TypeExpr) : GSLT :=
   GeneralOccurrenceSemantics.gslt (rootPlan language provider) bound type
 
 /-- The canonical GSLT of a language. -/
-abbrev canonical (relEnv : Engine.RelationEnv) (language : LanguageDef) : GSLT :=
+abbrev canonical (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) : GSLT :=
   TypeSynthesis.langGSLTUsing relEnv language
 
 /-- The sources the general semantics starts from. -/
-abbrev Sorted (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+abbrev Sorted (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (bound : List TypeExpr) (type : TypeExpr) (term : Pattern) : Prop :=
   OpenPatternWellSorted (rootPlan language provider).snapshot.language (rootPlan language provider).snapshot.free
     bound type term

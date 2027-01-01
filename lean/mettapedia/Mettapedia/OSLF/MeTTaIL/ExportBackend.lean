@@ -51,7 +51,7 @@ def zipWithIdx {α : Type} (xs : List α) : List (Nat × α) :=
 def listFlatMap {α β : Type} (xs : List α) (f : α → List β) : List β :=
   xs.foldr (fun x acc => f x ++ acc) []
 
-def ctorCategoryFor (lang : LanguageDef) (ctorName : String) : Option String :=
+def ctorCategoryFor (lang : LanguageDef.Source) (ctorName : String) : Option String :=
   (lang.terms.find? (fun t => t.label == ctorName)).map (·.category)
 
 def lookupVarSubst (subst : List (String × PExpr)) (name : String) : Option PExpr :=
@@ -111,7 +111,7 @@ def computeWitnessEmptyGuard? (prog : PremiseProgram) (rel : String)
 /-! ## 1. Ascent Expression Rendering -/
 
 /-- Render a Pattern as an Ascent expression (Rust code). -/
-def renderAscentPattern (lang : LanguageDef) (atomTy : String := "Atom") : Pattern → String
+def renderAscentPattern (lang : LanguageDef.Source) (atomTy : String := "Atom") : Pattern → String
   | .apply name [] =>
       let ctorTy := (ctorCategoryFor lang name).getD atomTy
       s!"{ctorTy}::C_{name}"
@@ -124,7 +124,7 @@ def renderAscentPattern (lang : LanguageDef) (atomTy : String := "Atom") : Patte
   | _ => "/* unsupported pattern */"
 
 /-- Render a PExpr as an Ascent expression (Rust code). -/
-def renderAscentExpr (lang : LanguageDef) (atomTy : String := "Atom") : PExpr → String
+def renderAscentExpr (lang : LanguageDef.Source) (atomTy : String := "Atom") : PExpr → String
   | .var name => name
   | .ctor ctorName args =>
       let ctorTy := (ctorCategoryFor lang ctorName).getD atomTy
@@ -141,7 +141,7 @@ def renderAscentExpr (lang : LanguageDef) (atomTy : String := "Atom") : PExpr �
 
 /-! ## 2. Ascent Guard Rendering -/
 
-def renderAscentGuard (lang : LanguageDef) (prog : PremiseProgram)
+def renderAscentGuard (lang : LanguageDef.Source) (prog : PremiseProgram)
     (atomTy : String := "Atom")
     : PGuard → List String
   | .eq lhs rhs =>
@@ -267,7 +267,7 @@ def atomOrSpaceBinder (varTyMap : List (String × String)) (v : String) : String
   | none =>
       if v.startsWith "sp" then s!"space({v})" else s!"atom({v})"
 
-def renderAscentRule (lang : LanguageDef) (prog : PremiseProgram) (rule : PRule)
+def renderAscentRule (lang : LanguageDef.Source) (prog : PremiseProgram) (rule : PRule)
     (atomTy : String := "Atom") : String :=
   let headArgs := rule.headArgs.map (renderAscentExpr lang atomTy)
   let head := s!"{rule.headRel}({", ".intercalate headArgs})"
@@ -303,7 +303,7 @@ def renderAscentRelDecls (prog : PremiseProgram)
     s!"relation {decl.name}({", ".intercalate params});"
   "\n        ".intercalate decls
 
-def renderAscentPremiseRules (lang : LanguageDef) (prog : PremiseProgram)
+def renderAscentPremiseRules (lang : LanguageDef.Source) (prog : PremiseProgram)
     (atomTy : String := "Atom") : String :=
   let relDecls := renderAscentRelDecls prog atomTy
   let rules := prog.rules.map (renderAscentRule lang prog · atomTy)
@@ -314,7 +314,7 @@ def renderAscentPremiseRules (lang : LanguageDef) (prog : PremiseProgram)
         // ═══ Premise rules (generated from PremiseProgram IR) ═══
         {rulesStr}"
 
-/-! ## 4. Domain Extraction (Auto-derived from LanguageDef)
+/-! ## 4. Domain Extraction (Auto-derived from LanguageDef.Source)
 
 For each field of the state constructor → extract into domain relation.
 For each instruction variant → extract each Atom-typed field.
@@ -327,27 +327,27 @@ def paramCategory : TermParam → String
       match ty with | .base c => c | _ => ""
 
 /-- Find the state constructor (category == first type in lang.types). -/
-def findStateRule (lang : LanguageDef) : Option GrammarRule :=
-  match LanguageDef.typeNames lang with
+def findStateRule (lang : LanguageDef.Source) : Option GrammarRule :=
+  match LanguageDef.Source.typeNames lang with
   | stateType :: _ => lang.terms.find? (·.category == stateType)
   | _ => none
 
 /-- Find all instruction-category constructors. -/
-def findInstrRules (lang : LanguageDef) : List GrammarRule :=
-  match LanguageDef.typeNames lang with
+def findInstrRules (lang : LanguageDef.Source) : List GrammarRule :=
+  match LanguageDef.Source.typeNames lang with
   | _ :: instrType :: _ => lang.terms.filter (·.category == instrType)
   | _ => []
 
 /-- Type names for state, instr, atom from lang.types. -/
-def langTypeNames (lang : LanguageDef) : String × String × String :=
-  match LanguageDef.typeNames lang with
+def langTypeNames (lang : LanguageDef.Source) : String × String × String :=
+  match LanguageDef.Source.typeNames lang with
   | st :: instr :: atom :: _ => (st, instr, atom)
   | st :: instr :: _ => (st, instr, "Atom")
   | st :: _ => (st, "Instr", "Atom")
   | _ => ("State", "Instr", "Atom")
 
 /-- Generate domain extraction rules for the state constructor fields. -/
-def renderStateDomainRules (lang : LanguageDef) : List String :=
+def renderStateDomainRules (lang : LanguageDef.Source) : List String :=
   let (stateType, instrType, _atomType) := langTypeNames lang
   match findStateRule lang with
   | none => []
@@ -369,7 +369,7 @@ def renderStateDomainRules (lang : LanguageDef) : List String :=
         else none
 
 /-- Generate domain extraction rules for Space field of state (if present). -/
-def renderSpaceDomainRule (lang : LanguageDef) : List String :=
+def renderSpaceDomainRule (lang : LanguageDef.Source) : List String :=
   let (stateType, _, _) := langTypeNames lang
   match findStateRule lang with
   | none => []
@@ -388,7 +388,7 @@ def renderSpaceDomainRule (lang : LanguageDef) : List String :=
         else none
 
 /-- Generate domain extraction rules for each Atom-typed field of each Instr variant. -/
-def renderInstrAtomDomainRules (lang : LanguageDef) : List String :=
+def renderInstrAtomDomainRules (lang : LanguageDef.Source) : List String :=
   let (stateType, instrType, atomType) := langTypeNames lang
   let instrRules := findInstrRules lang
   -- Find which state field is the Instr (for the nested match pattern)
@@ -421,14 +421,14 @@ def renderInstrAtomDomainRules (lang : LanguageDef) : List String :=
               else none
 
 /-- Render complete domain extraction section. -/
-def renderDomainExtraction (lang : LanguageDef) : String :=
+def renderDomainExtraction (lang : LanguageDef.Source) : String :=
   let spaceRules := renderSpaceDomainRule lang
   let stateAtomRules := renderStateDomainRules lang
   let instrRules := renderInstrAtomDomainRules lang
   let allRules := spaceRules ++ stateAtomRules ++ instrRules
   if allRules.isEmpty then ""
   else
-    let header := "        // ═══ Domain extraction (auto-generated from LanguageDef.terms) ═══\n"
+    let header := "        // ═══ Domain extraction (auto-generated from LanguageDef.Source.terms) ═══\n"
     let decls := "        relation space(Space);\n        relation atom(Atom);\n\n"
     header ++ decls ++ "        " ++ "\n\n        ".intercalate allRules
 
@@ -439,7 +439,7 @@ a query-scoping rule that restricts R to the actual arguments from the
 instruction that triggers it. This prevents materialization explosion. -/
 
 /-- Collect all (relation, arity, triggering-instruction-patterns) from rewrites. -/
-def collectPremiseQueries (lang : LanguageDef) :
+def collectPremiseQueries (lang : LanguageDef.Source) :
     List (String × Nat × String) :=
   lang.rewrites.flatMap fun rw =>
     rw.premises.filterMap fun
@@ -454,7 +454,7 @@ def collectPremiseQueries (lang : LanguageDef) :
 /-- Generate query-scoping relation declarations and rules.
     For each unique (relation, instruction) pair, generates a scoping rule
     that extracts the query arguments from the matching instruction. -/
-def renderQueryScoping (lang : LanguageDef) : String :=
+def renderQueryScoping (lang : LanguageDef.Source) : String :=
   let queries := collectPremiseQueries lang
   if queries.isEmpty then ""
   else
@@ -524,7 +524,7 @@ inductive Backend where
 deriving Repr, Inhabited
 
 /-- Render the complete logic section for an Ascent-backed language. -/
-def renderAscentLogicFull (lang : LanguageDef) (prog : PremiseProgram) : String :=
+def renderAscentLogicFull (lang : LanguageDef.Source) (prog : PremiseProgram) : String :=
   let domain := renderDomainExtraction lang
   let scoping := renderQueryScoping lang
   let premises := renderAscentPremiseRules lang prog
@@ -535,7 +535,7 @@ def renderAscentLogicFull (lang : LanguageDef) (prog : PremiseProgram) : String 
 This is the top-level entry point for full language generation.
 It takes the output of `renderLanguage` (types/terms/equations/rewrites)
 and inserts the generated logic section before the closing `}`. -/
-def renderLanguageFull (lang : LanguageDef) (prog : PremiseProgram)
+def renderLanguageFull (lang : LanguageDef.Source) (prog : PremiseProgram)
     (backend : Backend := .ascent) : String :=
   match backend with
   | .ascent =>
@@ -553,7 +553,7 @@ def renderLanguageFull (lang : LanguageDef) (prog : PremiseProgram)
 
 /-- Write the fully rendered language to a file. -/
 def writeLanguageFull (path : System.FilePath)
-    (lang : LanguageDef) (prog : PremiseProgram)
+    (lang : LanguageDef.Source) (prog : PremiseProgram)
     (backend : Backend := .ascent) : IO Unit := do
   IO.FS.writeFile path (renderLanguageFull lang prog backend ++ "\n")
 

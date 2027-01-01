@@ -18,7 +18,7 @@ open Control.AuthoredEvaluation (Spec)
 open Administration (ControlShape OperandView selectsLayout rawRows whole atSlot vars_rows operands kont)
 open SortedExecution (argumentSort)
 
-private theorem selected {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+private theorem selected {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     {arity : Nat} {inner frame name : String} {i : Fin arity} {dest : OperandView arity (layout l).forbidden} {ctx : List (String × TypeExpr)}
     (single : (returnKeys l s).count ((layout l).ret inner,frame) = 1)
     (member : controlRule name ctx (OperandView.focused (avoid := (layout l).forbidden) ((layout l).ret inner) frame i).schema dest.schema ∈ rawRows c) :
@@ -43,14 +43,14 @@ private theorem selected {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l
   change (q.select? _).any _ = true
   rw [pick]; exact beq_self_eq_true _
 
-private theorem controls_inside {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+private theorem controls_inside {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     {g : GrammarRule} (inLang : g ∈ l.terms) {r}
     (mem : r ∈ controlRules (layout l) s g (slots s g)) : r ∈ rawRows c := by
   rw [emitted_rows em]
   simp only [rows,Bool.false_eq_true,↓reduceIte,List.nil_append,List.mem_append]
   exact Or.inl (Or.inl (List.mem_flatMap.mpr ⟨g,inLang,mem⟩))
 
-private theorem source_slot {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code}
+private theorem source_slot {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code}
     (em : emitFor l s keep = .ok c) {g : GrammarRule} (inLang : g ∈ l.terms) {j i : Nat}
     (here : (s.order g.label)[j]? = some i) :
     StrictExecution.slotCheck g (argumentSort g i) i = true := by
@@ -58,7 +58,7 @@ private theorem source_slot {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code
     (List.mem_iff_getElem?.mpr ⟨j,here⟩)
   simp [StrictExecution.slotCheck,argumentSort,readSlot,found,Except.toOption]
 
-theorem resume_checked {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem resume_checked {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     {g : GrammarRule} (inLang : g ∈ l.terms) (active : g.label ∉ s.values) {j i : Nat}
     (here : (s.order g.label)[j]? = some i)
     (single : (returnKeys l s).count ((layout l).ret (argumentSort g i),(layout l).frame g.label j) = 1) :

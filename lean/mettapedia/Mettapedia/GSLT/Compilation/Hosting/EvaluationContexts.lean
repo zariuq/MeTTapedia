@@ -64,16 +64,16 @@ def clause (d : Declaration TermView.ofPattern) (rule : RewriteRule) : Clause Un
   inPlace (schema (sortOf d rule.left) rule.left) (schema (sortOf d rule.left) rule.right)
 
 /-- **The addressed program of a language under a declaration**: one clause per live rewrite. -/
-def clauses (d : Declaration TermView.ofPattern) (lang : LanguageDef) : Rules Unit where
+def clauses (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source) : Rules Unit where
   clauses := {c | ∃ rule ∈ lang.rewrites, live d rule.left = true ∧ c = clause d rule}
 
 /-- **One addressed firing** of the language's clauses at the parts the declaration's licence permits, with every
 write authorized. -/
-def Fired [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef)
+def Fired [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source)
     (s t : State (@Values Unit) O) : Prop :=
   Fires (E := extensions d) (.parts (licence d) (clauses d lang)) (frame d) s t (fun _ => true)
 
-theorem clause_shape (d : Declaration TermView.ofPattern) (lang : LanguageDef) :
+theorem clause_shape (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source) :
     ∀ c ∈ (clauses d lang).clauses, ∃ L R, c = inPlace L R := by
   rintro c ⟨rule, _, _, rfl⟩
   exact ⟨_, _, rfl⟩
@@ -84,7 +84,7 @@ theorem inPlace_injective {L R L' R' : Tree} (same : inPlace L R = inPlace L' R'
   exact ⟨rfl, rfl⟩
 
 /-- **One clause per live rewrite**: the clauses are those of the list of the live rewrites. -/
-theorem clauses_eq (d : Declaration TermView.ofPattern) (lang : LanguageDef) :
+theorem clauses_eq (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source) :
     (clauses d lang).clauses = {c | c ∈ (lang.rewrites.filter fun rule => live d rule.left).map (clause d)} := by
   ext c
   constructor
@@ -96,7 +96,7 @@ theorem clauses_eq (d : Declaration TermView.ofPattern) (lang : LanguageDef) :
     exact ⟨rule, member, alive, rfl⟩
 
 /-- **The clause count**: at most one clause per rewrite. -/
-theorem clauses_count (d : Declaration TermView.ofPattern) (lang : LanguageDef) :
+theorem clauses_count (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source) :
     ((lang.rewrites.filter fun rule => live d rule.left).map (clause d)).length ≤ lang.rewrites.length := by
   rw [List.length_map]
   exact List.length_filter_le _ _
@@ -219,7 +219,7 @@ theorem reads_after [DecidableEq O] {d : Declaration TermView.ofPattern} {s : St
 occurrence `o` is present; the firing writes at a path `p` that the licence permits, where the term has a ready
 redex whose root contraction, in context, is the source step `terms o ⟶ a'`; the successor reads as the terms
 with that term stepped; the label of `o` is an edit at `p`, and every other label is unchanged. -/
-theorem fired_sound [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem fired_sound [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     {s t : State (@Values Unit) O} {present : Finset O} {terms : O → Pattern} (holds : Holds s present terms)
     (fired : Fired spec.declaration lang s t) :
     ∃ o ∈ present, ∃ (p : Path) (a' : Pattern),
@@ -306,7 +306,7 @@ theorem generic_hold [DecidableEq O] (d : Declaration TermView.ofPattern) (m : P
 
 /-- **A contraction of a ready redex at a part that a policy permits is a firing of the clauses under that
 policy**, for every policy; its successor reads as the terms with that term stepped. -/
-theorem fires_of_context [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem fires_of_context [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     (m : Policy) {s : State (@Values Unit) O} {present : Finset O} {terms : O → Pattern}
     (holds : Holds s present terms) {o : O} (inPresent : o ∈ present) {p : Path} {a' : Pattern}
     (located : ContextStep m (reaction spec.declaration (Root env lang spec)) (tree (terms o)) p (tree a')) :
@@ -349,7 +349,7 @@ theorem fires_of_context [DecidableEq O] (env : RelationEnv) {lang : LanguageDef
 
 /-- **Completeness: every source step of a present term is a firing of the clauses**, whose successor reads as the
 terms with that term stepped. -/
-theorem fired_complete [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem fired_complete [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     {s : State (@Values Unit) O} {present : Finset O} {terms : O → Pattern} (holds : Holds s present terms)
     {o : O} (inPresent : o ∈ present) {a' : Pattern} (step : SourceStep env lang spec (terms o) a') :
     ∃ t, Fired spec.declaration lang s t ∧ Reads spec.declaration t present (Function.update terms o a') := by
@@ -358,7 +358,7 @@ theorem fired_complete [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} 
 
 /-- **A firing exists exactly for the source steps**: from a state that holds a term at one occurrence, a firing
 whose successor reads as `b` exists exactly when the source steps to `b`. -/
-theorem fired_iff_step [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem fired_iff_step [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     {s : State (@Values Unit) O} {o₀ : O} {a : Pattern} (holds : Holds s {o₀} (fun _ => a)) (b : Pattern) :
     (∃ t, Fired spec.declaration lang s t ∧ Reads spec.declaration t {o₀} (fun _ => b)) ↔
       SourceStep env lang spec a b := by
@@ -376,7 +376,7 @@ theorem fired_iff_step [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} 
 /-- **The part a firing contracts**, at every state: a part of a present occurrence that the licence permits and
 that, read at a solution of the knowledge, is an instance of the left side of a live clause under a sorted
 substitution. -/
-theorem fired_part [DecidableEq O] {d : Declaration TermView.ofPattern} {lang : LanguageDef}
+theorem fired_part [DecidableEq O] {d : Declaration TermView.ofPattern} {lang : LanguageDef.Source}
     {s t : State (@Values Unit) O} (fired : Fired d lang s t) :
     ∃ o ∈ s.present, ∃ (p : Path) (a : Tree), probe (licence d) (s.label o) p = some a ∧
       ∃ σ : Sub d, (frame d).Models (a := ()) (b := ()) σ s.knowledge ∧
@@ -405,7 +405,7 @@ def Settles (d : Declaration TermView.ofPattern) (t s' : State (@Values Unit) O)
       ∀ o ∈ t.present, instantiate τ.1 (t.label o) = s'.label o
 
 /-- **The settled step**: one addressed firing of the language's clauses, then settling. -/
-def SettledStep [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef)
+def SettledStep [DecidableEq O] (d : Declaration TermView.ofPattern) (lang : LanguageDef.Source)
     (s s' : State (@Values Unit) O) : Prop :=
   ∃ t, Fired d lang s t ∧ Settles d t s'
 
@@ -427,7 +427,7 @@ theorem settles_iff_holds {d : Declaration TermView.ofPattern} {t s' : State (@V
 
 /-- **The settled step is the source step**, with its address: on a state that holds terms, a settled step lands
 exactly on the states that hold the terms with one present term stepped by the source. -/
-theorem settled_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem settled_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     {s s' : State (@Values Unit) O} {present : Finset O} {terms : O → Pattern} (holds : Holds s present terms) :
     SettledStep spec.declaration lang s s' ↔
       ∃ o ∈ present, ∃ a' : Pattern,
@@ -442,7 +442,7 @@ theorem settled_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (sp
 
 /-- **Every source step is a settled step**: from a state that holds terms, to the state that holds the stepped
 terms. -/
-theorem settled_of_step [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem settled_of_step [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     {present : Finset O} {terms : O → Pattern} {o : O} (inPresent : o ∈ present) {a' : Pattern}
     (step : SourceStep env lang spec (terms o) a') :
     SettledStep spec.declaration lang (hold present terms) (hold present (Function.update terms o a')) :=
@@ -450,7 +450,7 @@ theorem settled_of_step [DecidableEq O] (env : RelationEnv) {lang : LanguageDef}
 
 /-- **At one occurrence**: a settled step from a state that holds a term lands exactly on the states that hold
 its source successors. -/
-theorem settled_single_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec)
+theorem settled_single_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec)
     (ok : Admitted lang) {o₀ : O} {a : Pattern} {s s' : State (@Values Unit) O}
     (holds : Holds s {o₀} (fun _ => a)) :
     SettledStep spec.declaration lang s s' ↔
@@ -469,7 +469,7 @@ theorem settled_single_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageD
 /-- **The write is at the redex's address, and nothing else changes.** A settled step from a state that holds
 terms edits one present occurrence at a path the licence permits, where the term has a ready redex, by the
 encoding of its root contractum; every other present label and the set of present occurrences are unchanged. -/
-theorem settled_write [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang)
+theorem settled_write [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang)
     {s s' : State (@Values Unit) O} {present : Finset O} {terms : O → Pattern} (holds : Holds s present terms)
     (stepped : SettledStep spec.declaration lang s s') :
     ∃ o ∈ present, ∃ (p : Path) (r u : Pattern),
@@ -486,13 +486,13 @@ theorem settled_write [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (
   · rw [labelled o' member, Function.update_of_ne other]
 
 /-- **A firing makes no occurrence and removes none.** -/
-theorem fired_present [DecidableEq O] {d : Declaration TermView.ofPattern} {lang : LanguageDef} {s t : State (@Values Unit) O}
+theorem fired_present [DecidableEq O] {d : Declaration TermView.ofPattern} {lang : LanguageDef.Source} {s t : State (@Values Unit) O}
     (fired : Fired d lang s t) : t.present = s.present := by
   obtain ⟨L, R, θ, o, p, a, v, -, -, -, -, -, -, -, rfl⟩ := fires_inPlace (frame d) (clause_shape _ _) fired
   rfl
 
 /-- **No helper occurrences**: a settled step keeps the set of present occurrences, from every state. -/
-theorem settled_present [DecidableEq O] {d : Declaration TermView.ofPattern} {lang : LanguageDef} {s s' : State (@Values Unit) O}
+theorem settled_present [DecidableEq O] {d : Declaration TermView.ofPattern} {lang : LanguageDef.Source} {s s' : State (@Values Unit) O}
     (stepped : SettledStep d lang s s') : s'.present = s.present := by
   obtain ⟨t, fired, settles⟩ := stepped
   exact settles.2.1.trans (fired_present fired)
@@ -501,7 +501,7 @@ theorem settled_present [DecidableEq O] {d : Declaration TermView.ofPattern} {la
 
 /-- **The hosting of a language with an evaluation declaration on the addressed step, by its own rules.** A term is
 hosted by the states that hold it at the one occurrence `o₀`. -/
-def hosting [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (o₀ : O) :
+def hosting [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (o₀ : O) :
     WeakCorrespondence (equalityGSLT Pattern (SourceStep env lang spec))
       (equalityGSLT (State (@Values Unit) O) (SettledStep spec.declaration lang)) :=
   strictOfMatchingSteps (fun a s => Holds s {o₀} (fun _ => a))
@@ -518,11 +518,11 @@ def hosting [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spe
         (settled_single_iff env spec ok related).mpr ⟨b, step, holds_hold _ _⟩, holds_hold _ _⟩)
 
 /-- **The hosting is strict**: one settled step, hence one firing, for one source step. -/
-theorem hosting_strict [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (o₀ : O) :
+theorem hosting_strict [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (o₀ : O) :
     Strict (hosting env spec ok o₀) := fun _ _ _ => rfl
 
 /-- **State structure**: a term is hosted by the states that hold it at the one occurrence. -/
-theorem hosting_related_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (o₀ : O)
+theorem hosting_related_iff [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (o₀ : O)
     {a : Pattern} {s : State (@Values Unit) O} :
     (hosting env spec ok o₀).related a s ↔
       s.knowledge = [] ∧ s.present = {o₀} ∧ s.label o₀ = tree a := by
@@ -533,7 +533,7 @@ theorem hosting_related_iff [DecidableEq O] (env : RelationEnv) {lang : Language
     exact ⟨noKnowledge, presentIs, fun o member => by rw [Finset.mem_singleton.mp member]; exact labelled⟩
 
 /-- **Every settled step from a hosting state is one source step**, to a state that hosts its result. -/
-theorem settled_observed [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (o₀ : O)
+theorem settled_observed [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (o₀ : O)
     {a : Pattern} {s s' : State (@Values Unit) O} (related : (hosting env spec ok o₀).related a s)
     (stepped : SettledStep spec.declaration lang s s') :
     ∃ b, SourceStep env lang spec a b ∧ (hosting env spec ok o₀).related b s' := by
@@ -541,7 +541,7 @@ theorem settled_observed [DecidableEq O] (env : RelationEnv) {lang : LanguageDef
   exact ⟨b, step, related'⟩
 
 /-- **Every source step is one settled step** from every hosting state: one firing per source step. -/
-theorem step_settled [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (o₀ : O)
+theorem step_settled [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (o₀ : O)
     {a b : Pattern} {s : State (@Values Unit) O} (related : (hosting env spec ok o₀).related a s)
     (stepped : SourceStep env lang spec a b) :
     ∃ s', SettledStep spec.declaration lang s s' ∧ (hosting env spec ok o₀).related b s' := by
@@ -549,7 +549,7 @@ theorem step_settled [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (s
   exact ⟨s', step, related'⟩
 
 /-- **No residue**: no state with fewer present occurrences than a hosting state hosts the term. -/
-theorem no_residue [DecidableEq O] (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (o₀ : O)
+theorem no_residue [DecidableEq O] (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (o₀ : O)
     {a : Pattern} {s : State (@Values Unit) O} (related : (hosting env spec ok o₀).related a s) :
     ¬ HoldsResidue (hosting env spec ok o₀).related
       (fun x y : State (@Values Unit) O => x.present ⊂ y.present) a s := by

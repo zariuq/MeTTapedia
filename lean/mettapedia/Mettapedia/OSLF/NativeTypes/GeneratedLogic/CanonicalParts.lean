@@ -207,7 +207,7 @@ def collKinds : List CollType := [.vec, .hashBag, .hashSet]
 theorem mem_collKinds (kind : CollType) : kind ∈ collKinds := by
   cases kind <;> simp [collKinds]
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (canon : Pattern → Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (canon : Pattern → Pattern)
   (domain : Pattern → Bool) (presentations : Pattern → List Pattern)
 
 /-- **The parts of canonical collections, listed**: at each admitted canonical term, its splits of each kind up to

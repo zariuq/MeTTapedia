@@ -37,7 +37,7 @@ def NoLawCollections (laws : List Laws) : TypeExpr → Prop
 
 /-- The language types its wrapper laws: bare constructors of flattening kinds are homogeneous, with a
 unit of their sort, and no other parameter mentions a collection of a flattening kind. -/
-structure WrappersTyped (laws : List Laws) (language : LanguageDef) : Prop where
+structure WrappersTyped (laws : List Laws) (language : LanguageDef.Source) : Prop where
   homogeneous : ∀ law kind, lawFor laws kind = some law → ∀ rule ∈ language.terms, ∀ name element,
     rule.params = [.simple name (.collection kind element)] → element = .base rule.category
   units : ∀ law kind, lawFor laws kind = some law → ∀ label, law.unit = some label →
@@ -48,7 +48,7 @@ structure WrappersTyped (laws : List Laws) (language : LanguageDef) : Prop where
   parameters : ∀ rule ∈ language.terms, ¬ UsesBareCollection rule → ∀ parameter ∈ rule.params, ∀ type,
     parameterType? parameter = some type → NoLawCollections laws type
 
-variable {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+variable {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 theorem matchesParameterRepresentation_wrapper {parameter : TermParam} {left right : Pattern}
     (step : WrapperStep laws left right) (matched : MatchesParameterRepresentation parameter left) :

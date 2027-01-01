@@ -161,7 +161,7 @@ open Mettapedia.OSLF.Framework.ScopedTypeSynthesis
 open Mettapedia.OSLF.MeTTaIL
 
 theorem language_query_qualified
-    (relations : RelationEnv) (lang : LanguageDef)
+    (relations : RelationEnv) (lang : LanguageDef.Source)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (source answer : Pattern) :
@@ -178,7 +178,7 @@ theorem language_query_qualified
 steps. Reflection ranges over every target Pattern, including candidates
 outside the encoded fibre. -/
 theorem language_stepCover
-    (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
+    (relations : RelationEnv) (lang : LanguageDef.Source) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises) :
     StepCover (scopedGSLTUsing relations lang)
@@ -191,7 +191,7 @@ theorem language_stepCover
 indexed operational category. Its `toBehavioralMorphism` supplies the
 corresponding GSLT morphism. -/
 def language_coveredTranslation
-    (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
+    (relations : RelationEnv) (lang : LanguageDef.Source) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises) :
     CoveredTranslation (scopedGSLTUsing relations lang)
@@ -207,7 +207,7 @@ def language_coveredTranslation
   cover := language_stepCover relations lang stage equationFree nonrecursive
 
 theorem language_step_iff
-    (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
+    (relations : RelationEnv) (lang : LanguageDef.Source) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (source target : Pattern) :
@@ -226,7 +226,7 @@ theorem language_step_iff
 
 /-- An arbitrary command path reflects to the actual source endpoint. -/
 theorem language_paths_reflect
-    (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
+    (relations : RelationEnv) (lang : LanguageDef.Source) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (initial : Pattern) {target : Pattern}
@@ -238,7 +238,7 @@ theorem language_paths_reflect
     (language_stepCover relations lang stage equationFree nonrecursive) initial path
 
 theorem language_paths_preserved
-    (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
+    (relations : RelationEnv) (lang : LanguageDef.Source) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     {initial final : Pattern}
@@ -249,7 +249,7 @@ theorem language_paths_preserved
     (language_stepCover relations lang stage equationFree nonrecursive) path
 
 theorem language_normal_iff
-    (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
+    (relations : RelationEnv) (lang : LanguageDef.Source) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (state : Pattern) :

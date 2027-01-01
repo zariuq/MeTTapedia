@@ -47,7 +47,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Framework.DerivedTyping
 
 /-- The sort of a pattern's head constructor, read from the presentation. -/
-def headSort (language : LanguageDef) : Pattern → Option String
+def headSort (language : LanguageDef.Source) : Pattern → Option String
   | .apply constructor _ =>
       (language.terms.find? (·.label = constructor)).map (·.category)
   | _ => none
@@ -57,7 +57,7 @@ machine, the machine takes one step to an ordered list of successors, and a
 declared observation of that list equals the same observation of the surface
 occurrence bag.  The stream and the bag are kept distinct on purpose. -/
 structure BagExact (Surface Machine Answer Observation : Type) where
-  language : LanguageDef
+  language : LanguageDef.Source
   reductionSort : String
   reductionSort_declared : reductionSort ∈ language.typeNames
   Supported : Surface → Prop

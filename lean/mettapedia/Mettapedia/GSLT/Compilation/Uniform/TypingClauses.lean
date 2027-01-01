@@ -848,7 +848,7 @@ def ruleClauses (rule : GrammarRule) : List Clause :=
   | none => ((parametersTerm rule.params).map (generateConstructor rule.label rule.category)).toList
 
 /-- The clauses of a language's grammar. -/
-def grammarClauses (language : LanguageDef) : List Clause := language.terms.flatMap ruleClauses
+def grammarClauses (language : LanguageDef.Source) : List Clause := language.terms.flatMap ruleClauses
 
 /-! ## Reading patterns off their rows -/
 
@@ -874,7 +874,7 @@ def lookupType (ctx : List TypeTerm) (index : ℕ) : TypeTerm :=
   (ctx[index]?).getD (TypingUnknowns.unknown (.loose (index - ctx.length)))
 
 /-- **A program with the clauses of typing** for a language. -/
-structure TypingProgram (language : LanguageDef) (R : Relations) (program : List Clause) : Prop where
+structure TypingProgram (language : LanguageDef.Source) (R : Relations) (program : List Clause) : Prop where
   included : ∀ c ∈ typingClauses, c ∈ program
   grammar : ∀ c ∈ grammarClauses language, c ∈ program
   only : ∀ c ∈ program, generateRelation ≤ c.relation → c.relation ≤ argumentsRelation →
@@ -882,7 +882,7 @@ structure TypingProgram (language : LanguageDef) (R : Relations) (program : List
 
 section Generate
 
-variable {language : LanguageDef} {R : Relations} {program : List Clause}
+variable {language : LanguageDef.Source} {R : Relations} {program : List Clause}
 
 theorem clauseOf' {c : Clause} (typing : TypingProgram language R program) (member : c ∈ program) {r : ℕ}
     (isR : c.relation = r) (low : generateRelation ≤ r) (high : r ≤ argumentsRelation) :
@@ -1069,7 +1069,7 @@ theorem parametersTerm_cons_row {parameters : List TermParam} {t : Tm} (lowered 
       exact ⟨parameter, others, expected, restTerm, rfl, isCons.1.1, expectedIs, restLowered, isCons.1.2.symm,
         isCons.2.symm⟩
 
-theorem grammar_clause {language : LanguageDef} {c : Clause} (inside : c ∈ grammarClauses language) :
+theorem grammar_clause {language : LanguageDef.Source} {c : Clause} (inside : c ∈ grammarClauses language) :
     ∃ rule ∈ language.terms,
       (∃ kind element, bareCarrier? rule = some (kind, element) ∧ c = generateCarrier kind element rule.category) ∨
       (bareCarrier? rule = none ∧ ∃ t, parametersTerm rule.params = some t ∧
@@ -1102,14 +1102,14 @@ theorem generateConstructor_moded (label category : String) {parameters : Tm}
     (.cons (by simp [generateConstructor, sext, quint, DemandTransformation.goalInputs, ground]) (.nil _))
     (by simp [generateConstructor, quint, constRowTerm, DemandTransformation.goalUnknowns])
 
-theorem grammarClauses_moded (language : LanguageDef) :
+theorem grammarClauses_moded (language : LanguageDef.Source) :
     ∀ c ∈ grammarClauses language, DemandTransformation.Moded c := by
   intro c inside
   obtain ⟨rule, -, ⟨kind, element, -, rfl⟩ | ⟨-, t, lowered, rfl⟩⟩ := grammar_clause inside
   · exact generateCarrier_moded kind element rule.category
   · exact generateConstructor_moded rule.label rule.category (parametersTerm_ground lowered)
 
-theorem grammarClauses_relation {language : LanguageDef} {c : Clause} (inside : c ∈ grammarClauses language) :
+theorem grammarClauses_relation {language : LanguageDef.Source} {c : Clause} (inside : c ∈ grammarClauses language) :
     c.relation = generateRelation := by
   obtain ⟨rule, -, ⟨kind, element, -, rfl⟩ | ⟨-, t, -, rfl⟩⟩ := grammar_clause inside <;> rfl
 
@@ -1122,7 +1122,7 @@ theorem differClauses_relation :
 
 section Generate
 
-variable {language : LanguageDef} {R : Relations} {program : List Clause}
+variable {language : LanguageDef.Source} {R : Relations} {program : List Clause}
 
 mutual
   /-- **What generation derives is a generated list of equations before the given ones.** -/
@@ -1384,7 +1384,7 @@ end
 
 end Generate
 
-theorem parametersTerm_of_arguments {language : LanguageDef} :
+theorem parametersTerm_of_arguments {language : LanguageDef.Source} :
     ∀ {arguments : List Pattern} {parameters : List TermParam} {ctx : List TypeTerm} {π : List ℕ} {index : ℕ}
       {E : List (TypeTerm × TypeTerm)}, ArgumentsGenerate language arguments parameters ctx π index E →
       ∃ t, parametersTerm parameters = some t
@@ -1406,7 +1406,7 @@ theorem bareCarrier_none {rule : GrammarRule} (notBare : ¬ UsesBareCollection r
 
 section Generate
 
-variable {language : LanguageDef} {R : Relations} {program : List Clause}
+variable {language : LanguageDef.Source} {R : Relations} {program : List Clause}
 
 theorem carrier_included (typing : TypingProgram language R program) {rule : GrammarRule}
     (member : rule ∈ language.terms) {kind : CollType} {element : TypeExpr}
@@ -1654,7 +1654,7 @@ def typedClause : Clause :=
 theorem typedClause_moded : DemandTransformation.Moded typedClause := DemandTransformation.moded_of_check (by decide)
 
 /-- **A program with the clauses of typing, of unification and of telling unknowns apart.** -/
-structure TypedProgram (language : LanguageDef) (R : Relations) (program : List Clause) : Prop where
+structure TypedProgram (language : LanguageDef.Source) (R : Relations) (program : List Clause) : Prop where
   typing : TypingProgram language R program
   differ : DifferProgram R program
   unificationIncluded : ∀ c ∈ UnificationClauses.unificationClauses, c ∈ program
@@ -1663,12 +1663,12 @@ structure TypedProgram (language : LanguageDef) (R : Relations) (program : List 
   typed : typedClause ∈ program
   onlyTyped : ∀ c ∈ program, c.relation = typedRelation → c = typedClause
 
-theorem TypedProgram.unification {language : LanguageDef} {R : Relations} {program : List Clause}
+theorem TypedProgram.unification {language : LanguageDef.Source} {R : Relations} {program : List Clause}
     (typed : TypedProgram language R program) : UnificationClauses.UnificationProgram typeCodes R program :=
   ⟨typed.unificationIncluded, typed.unificationOnly, differ_iff typed.differ⟩
 
 /-- Every derived typing judgment is sound, including on inputs with binder labels. -/
-theorem typed_sound {language : LanguageDef} {R : Relations} {program : List Clause}
+theorem typed_sound {language : LanguageDef.Source} {R : Relations} {program : List Clause}
     (typed : TypedProgram language R program) {bound : List TypeExpr} {p : Pattern} {T : TypeExpr} :
     Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) →
       ∃ (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (extra : List TypeExpr),
@@ -1694,7 +1694,7 @@ theorem typed_sound {language : LanguageDef} {R : Relations} {program : List Cla
 
 /-- **The clauses of typing derive exactly the types a pattern has under a binder context**, extended by some loose
 binders, and some free context, for a pattern without binder labels. -/
-theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Clause}
+theorem typed_iff {language : LanguageDef.Source} {R : Relations} {program : List Clause}
     (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr)
     (canonical : p.hasCanonicalBinderMetadata = true) :
     Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) ↔
@@ -1717,7 +1717,7 @@ theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Claus
     simpa [typedClause, unit, pick] using clause
 
 /-- Encoding the label-free representative makes the compiled typing query exact on every pattern. -/
-theorem typed_eraseBinderMetadata_iff {language : LanguageDef} {R : Relations} {program : List Clause}
+theorem typed_eraseBinderMetadata_iff {language : LanguageDef.Source} {R : Relations} {program : List Clause}
     (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
     Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))
         (.sym 0) ↔

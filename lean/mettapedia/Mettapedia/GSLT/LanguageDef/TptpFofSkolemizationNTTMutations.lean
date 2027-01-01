@@ -70,7 +70,7 @@ def mutatedMatrixVerum : RewriteRule :=
 def mutatedMatrixRewrites : List RewriteRule :=
   mutatedMatrixVerum :: matrixRewrites.drop 1
 
-def mutatedLanguage : LanguageDef :=
+def mutatedLanguage : LanguageDef.Source :=
   { language with
     name := "TptpFofSkolemizationMutation"
     rewrites :=
@@ -175,14 +175,14 @@ local macro "certify_mutated_skolemization_row" : tactic =>
       TptpFofSkolemLanguageDef.introducedSymbol,
       TptpFofSkolemLanguageDef.introducedNil,
       TptpFofSkolemLanguageDef.introducedCons,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead])
 
 private theorem mutatedMatrixVerum_valid :
@@ -200,7 +200,7 @@ private theorem every_mutated_rewrite_valid (rewrite : RewriteRule)
   rcases List.mem_append.mp membership with inheritedOrMutated | form
   · rcases List.mem_append.mp inheritedOrMutated with inherited | mutated
     · rw [mutated_validateRewrite_eq_original]
-      apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+      apply LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
         language language_validate
       rw [language_rewrites]
       exact List.mem_append_left _ inherited
@@ -208,20 +208,20 @@ private theorem every_mutated_rewrite_valid (rewrite : RewriteRule)
       rcases mutated with rfl | tail
       · exact mutatedMatrixVerum_valid
       · rw [mutated_validateRewrite_eq_original]
-        apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+        apply LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
           language language_validate
         rw [language_rewrites, rewrites]
         exact List.mem_append_right _
           (List.mem_append_left _ (List.mem_of_mem_drop tail))
   · rw [mutated_validateRewrite_eq_original]
-    apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
       language language_validate
     rw [language_rewrites, rewrites]
     exact List.mem_append_right _ (List.mem_append_right _ form)
 
 set_option maxHeartbeats 1600000 in
 theorem mutatedLanguage_validate : mutatedLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid => exact every_mutated_rewrite_valid
   all_goals decide +kernel
 
@@ -230,7 +230,7 @@ def mutatedSource : ValidatedLanguageDef :=
 
 /-- Deleting the same row preserves a structurally valid, deliberately
 incomplete source presentation. -/
-def deletedLanguage : LanguageDef :=
+def deletedLanguage : LanguageDef.Source :=
   { language with
     name := "TptpFofSkolemizationDeletion"
     rewrites :=
@@ -249,7 +249,7 @@ private theorem every_deleted_rewrite_valid (rewrite : RewriteRule)
     TptpFofSkolemTermLanguageDef.rewrites ++
       matrixRewrites.drop 1 ++ formRewrites at membership
   rw [deleted_validateRewrite_eq_original]
-  apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
     language language_validate
   rw [language_rewrites, rewrites]
   rcases List.mem_append.mp membership with inheritedOrMatrix | form
@@ -261,13 +261,13 @@ private theorem every_deleted_rewrite_valid (rewrite : RewriteRule)
 
 set_option maxHeartbeats 1600000 in
 theorem deletedLanguage_validate : deletedLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid => exact every_deleted_rewrite_valid
   all_goals decide +kernel
 
 /-- Presentation-only control: changing the source language label leaves all
 declarations and operational rows untouched. -/
-def presentationRenamedLanguage : LanguageDef :=
+def presentationRenamedLanguage : LanguageDef.Source :=
   { language with name := "TptpFofSkolemizationPresentationRename" }
 
 private theorem presentationRenamed_validateRewrite_eq_original
@@ -278,11 +278,11 @@ private theorem presentationRenamed_validateRewrite_eq_original
 
 theorem presentationRenamedLanguage_validate :
     presentationRenamedLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     rw [presentationRenamed_validateRewrite_eq_original]
-    apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
       language language_validate
     exact membership
   all_goals decide +kernel

@@ -10,7 +10,7 @@ open MeTTailCore.MeTTaIL.Engine
 open MeTTailCore.MeTTaIL.Profile
 open Algorithms.MeTTa.Simple
 
-private def emptyLanguage : LanguageDef := {
+private def emptyLanguage : RuntimeGrammar := {
   name := "SimpleSession"
   types := []
   terms := []

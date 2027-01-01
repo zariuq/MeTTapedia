@@ -333,12 +333,12 @@ def symbols : LanguageDefSymbolMap where
   equation := fun name => "transported:" ++ name
   rewrite := fun name => "transported:" ++ name
 
-def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef.Source :=
   StructuralCoproduct.renameLanguage "contextual-modal-transport-target"
     symbols Canary.sourceLanguage
 
 theorem target_valid : targetLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide +kernel
   case hconstructors => decide +kernel
@@ -352,18 +352,18 @@ theorem target_valid : targetLanguage.validate = [] := by
       simpa [targetLanguage, StructuralCoproduct.renameLanguage,
         Canary.sourceLanguage] using membership
     subst rewrite
-    simp [LanguageDef.validateRewrite, targetLanguage,
+    simp [LanguageDef.Source.validateRewrite, targetLanguage,
       StructuralCoproduct.renameLanguage, Canary.sourceLanguage,
       mapRewriteRule, mapTypeContext, mapPattern, mapPatternList,
       mapTypeDecl, mapGrammarRule, mapTermParam, mapTypeExpr, symbols,
       Canary.contextualRewrite, Canary.ternaryTerm, Canary.termType,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain]
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      Pattern.isWellScopedListAt, LanguageDef.Source.typeNames, TypeDecl.plain]
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name membership
     simpa [TypeExpr.baseNames] using membership
 
@@ -397,7 +397,7 @@ def occurrence : GroundedRewriteOccurrence Canary.source where
       · exact same
     subst object
     simpa [TypeExpr.baseNames, Canary.source, Canary.sourceLanguage,
-      LanguageDef.typeNames] using nameMembership
+      LanguageDef.Source.typeNames] using nameMembership
 
 /-- Source reindexing is nontrivial even though generated private rows align. -/
 theorem source_carrier_really_changes :

@@ -28,11 +28,11 @@ open MotiveTyping (indices base params)
 open _root_.Lean (DefinitionSafety)
 
 variable {t : Theory} {r : Layout.Request} {s : DefinitionSafety}
-    {d : InductDecl} {p : Policy} {Γ Δ xs ys args : List Expr}
+    {d : InductDecl} {p : Policy} {Γ Δ xs ys args : List Expr} {marked : Bool}
     {i j k : Nat} {c : Constructor} {fs : List Field}
 
-theorem domain_at (h : FieldsWF (familyJ t s) d Γ fs) (pos : i < fs.length) :
-    FieldWF (familyJ t s) d (((fs.take i).map Field.type).reverse ++ Γ) fs[i] := by
+theorem domain_at (h : FieldsWF (familyJ t s) d Γ fs marked) (pos : i < fs.length) :
+    FieldWF (familyJ t s) d (((fs.take i).map Field.type).reverse ++ Γ) fs[i] marked := by
   induction fs generalizing i Γ with
   | nil => cases pos
   | cons f fs ih =>
@@ -43,7 +43,7 @@ theorem domain_at (h : FieldsWF (familyJ t s) d Γ fs) (pos : i < fs.length) :
       simpa only [List.take_succ_cons,List.map_cons,List.reverse_cons,List.append_assoc,
         List.singleton_append,List.getElem_cons_succ] using here
 
-theorem field_domains (h : FieldsWF (familyJ t s) d Γ fs) :
+theorem field_domains (h : FieldsWF (familyJ t s) d Γ fs marked) :
     (familyJ t s).TelWF d.uvars Γ (fs.map Field.type) := by
   induction fs generalizing Γ with
   | nil => trivial
@@ -91,7 +91,7 @@ structure InstanceAt (t : Theory) (s : DefinitionSafety)
         (raised n nf i xs.length (args.map (p.liftLevels d))))
 
 theorem recover (closed : EnvClosed t.visible t.equations)
-    (wf : FieldsWF (familyJ t s) d d.params.reverse fs)
+    (wf : FieldsWF (familyJ t s) d d.params.reverse fs marked)
     (hit : (i,xs,j,args) ∈ InductDecl.recFields fs) (p : Policy) (Δ : List Expr) :
     InstanceAt t s d p (total (params d p) Δ (types d p fs)) Δ.length fs.length i xs j args := by
   obtain ⟨pos,kind⟩ := InductDecl.mem_recFields hit
@@ -144,7 +144,7 @@ def hypotheses (d : InductDecl) (p : Policy) (fs : List Field) :=
   (InductDecl.recFields fs).map (p.recursiveField d false fs.length)
 
 theorem hypothesis (closed : EnvClosed t.visible t.equations)
-    (wf : FieldsWF (familyJ t s) d d.params.reverse fs)
+    (wf : FieldsWF (familyJ t s) d d.params.reverse fs marked)
     (hit : (i,xs,j,args) ∈ InductDecl.recFields fs) (p : Policy) :
     (familyJ t s).IsType (p.arity d) (context d p (fields d p d.ntypes fs).reverse)
       (p.recursiveField d false fs.length (i,xs,j,args)) := by
@@ -172,7 +172,7 @@ theorem hypothesis (closed : EnvClosed t.visible t.equations)
     values,before,fields,subject,under,raised,MotiveTyping.variableAt] using whole
 
 theorem all (closed : EnvClosed t.visible t.equations)
-    (wf : FieldsWF (familyJ t s) d d.params.reverse fs) (p : Policy) :
+    (wf : FieldsWF (familyJ t s) d d.params.reverse fs marked) (p : Policy) :
     (familyJ t s).TelWF (p.arity d) (context d p (fields d p d.ntypes fs).reverse)
       (indepTel 0 (hypotheses d p fs)) := by
   refine TelescopeMovement.independent (Γ := context d p (fields d p d.ntypes fs).reverse)

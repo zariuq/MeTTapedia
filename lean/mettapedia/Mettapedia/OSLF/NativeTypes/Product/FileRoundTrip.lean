@@ -48,7 +48,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 
 /-- The rows in which two languages differ, by field and label. -/
-meta def differences (reading original : LanguageDef) : List String :=
+meta def differences (reading original : LanguageDef.Source) : List String :=
   let rows {α : Type} [DecidableEq α] (field : String) (label : α → String) (read written : List α) :
       List String :=
     (if read.length = written.length then [] else [s!"{field}: {read.length} rows for {written.length}"]) ++
@@ -67,7 +67,7 @@ syntax (name := languageFileRoundtrip) "#language_file_roundtrip " ident : comma
   match stx with
   | `(#language_file_roundtrip $language:ident) => do
       let constant ← liftCoreM (realizeGlobalConstNoOverload language)
-      let original ← liftTermElabM (evalConst LanguageDef constant)
+      let original ← liftTermElabM (evalConst LanguageDef.Source constant)
       let text := moduleText original
       let data ← Commands.readModuleText text s!"{original.name}.module"
       match readingOf (elaborateAuthored [] data) with
@@ -92,22 +92,22 @@ syntax (name := languageFileRoundtrip) "#language_file_roundtrip " ident : comma
 /-! ## One core for both readings -/
 
 /-- A language as its file writes it: its declared rows with named binders. -/
-def written (language : LanguageDef) : LanguageDef :=
+def written (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with «equations» := language.equations.map (namedEquation language),
                   «rewrites» := language.rewrites.map (namedRewrite language) }
 
 /-- A language's file as elaboration reads it: its rows as the file writes them, each variable with the sort of its
 positions (`ModuleSource.inferSorts`). -/
-def elaborated (language : LanguageDef) : Option LanguageDef :=
+def elaborated (language : LanguageDef.Source) : Option LanguageDef.Source :=
   (inferSorts (written language)).toOption.map Sigma.fst
 
 /-- The core of a language, if it has one. -/
-def coreOf (language : LanguageDef) : Option LanguageDef :=
+def coreOf (language : LanguageDef.Source) : Option LanguageDef.Source :=
   (Mettapedia.OSLF.MeTTaIL.CoreReduction.reduce language).toOption
 
 /-- Whether a language's file, as elaboration reads it, is read directly as the language it presents, is read as its
 core as another language, and has one core under both readings. -/
-def oneCore (language : LanguageDef) : Bool :=
+def oneCore (language : LanguageDef.Source) : Bool :=
   match elaborated language with
   | none => false
   | some file =>

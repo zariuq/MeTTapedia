@@ -28,9 +28,9 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 namespace Radix16Codec
 
-def language? : Option LanguageDef := Radix16.language.toOption
+def language? : Option LanguageDef.Source := Radix16.language.toOption
 
-def language : LanguageDef := language?.get (by decide +kernel)
+def language : LanguageDef.Source := language?.get (by decide +kernel)
 
 theorem language_exact : language? = some language := (Option.some_get _).symm
 

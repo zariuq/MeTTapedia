@@ -64,7 +64,7 @@ theorem represented_of_language {generated : Generated} (same : generated.snapsh
   declarations_represented _ (same ▸ List.getElem_mem index.isLt)
 
 /-- A well-sorted closed term is no variable, so its syntax sort is `⋆`. -/
-theorem syntaxSort_of_typed {language : LanguageDef} {free : FreeTypeContext} (noFree : free = FreeTypeContext.empty)
+theorem syntaxSort_of_typed {language : LanguageDef.Source} {free : FreeTypeContext} (noFree : free = FreeTypeContext.empty)
     {type : TypeExpr} {source : Pattern} (typed : OpenPatternWellSorted language free [] type source) :
     Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated.syntaxSort source = .star := by
   cases source with
@@ -169,7 +169,7 @@ def driverReading (configuration : Configuration)
     exact (Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver.native_structural_meaning configuration [] leaf
       source).trans (structural_iff (configured configuration)
         (Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver.no_equations configuration)
-        Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver.syntaxMask (congrArg LanguageDef.terms sameLanguage)
+        Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver.syntaxMask (congrArg LanguageDef.Source.terms sameLanguage)
         (snapshot_free_of_plan (configured_plan configuration)) profile.equationFree (by decide) leaf.val
         ((maskAdmits (snapshot_free_of_plan (configured_plan configuration)) star).at leaf.val) (fun _ _ => true)
         (fun _ _ => rfl) (represented_of_language sameLanguage leaf.val) typed)

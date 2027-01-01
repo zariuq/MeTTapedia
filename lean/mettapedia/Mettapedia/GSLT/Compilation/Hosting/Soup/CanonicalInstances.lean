@@ -223,7 +223,7 @@ def takeQuote : RewriteRule where
   right := .collection .hashBag [.fvar "p"] (some "rest")
 
 /-- The terms and the equation of the ρ-calculus with this rewrite. -/
-def quoting : LanguageDef := { rho with rewrites := [takeQuote] }
+def quoting : LanguageDef.Source := { rho with rewrites := [takeQuote] }
 
 /-- The rewrite as a transform. -/
 def unquote : ReactionShape :=
@@ -302,7 +302,7 @@ def laws : Laws := ⟨"CNil", []⟩
 theorem laws_read : canonicalLaws? ccsPrefix ccsPrefixShape = some laws := by decide +kernel
 
 /-- Its two reactions with the types of all their variables. -/
-def reacting : LanguageDef := { ccsPrefix with rewrites := [ccsReact, ccsTau].map fun rewrite =>
+def reacting : LanguageDef.Source := { ccsPrefix with rewrites := [ccsReact, ccsTau].map fun rewrite =>
   { rewrite with typeContext := rewrite.typeContext ++ [("rest", .collection .hashBag (.base "Proc"))] } }
 
 /-- **The processes of prefix CCS and their canonical spaces are one theory.** -/

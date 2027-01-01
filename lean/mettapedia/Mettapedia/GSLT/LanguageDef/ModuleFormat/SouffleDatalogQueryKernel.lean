@@ -27,7 +27,7 @@ typing context, replacing only the kept membership operation. -/
 def application : RewriteRule :=
   {Kernel.applicationRule with premises := [.forAll "B" "element" premise]}
 
-def language : LanguageDef := {Kernel.language with rewrites := [application]}
+def language : LanguageDef.Source := {Kernel.language with rewrites := [application]}
 
 theorem application_byCapture : ReferenceStep.readsByCapture application = true := by decide +kernel
 

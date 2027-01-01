@@ -305,7 +305,7 @@ binder prefix, free-variable assignment and authored row witnesses are kept. -/
 theorem hasType_renameAmbient {theory : IGSLT} {color : CostStaticColor}
     {sourceBound targetBound inner : List TypeExpr}
     (thinning : CostStaticTypeThinning theory color sourceBound targetBound)
-    {language : LanguageDef} {free : FreeTypeContext} {pattern : Pattern} {type : TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free
       (inner ++ sourceBound.map (mapTypeExpr (color.symbolsOf theory))) pattern type) :
     HasType language free (inner ++ targetBound)
@@ -345,7 +345,7 @@ theorem nested_reindexed (theory : IGSLT) (color : CostStaticColor) (type : Type
 
 /-- Actual typing under one local binder and two repeated ambient types. -/
 theorem nested_reindexed_typed (theory : IGSLT) (color : CostStaticColor) (type : TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) :
+    (language : LanguageDef.Source) (free : FreeTypeContext) :
     HasType language free
       [.base costSignatureSortName, mapTypeExpr (color.symbolsOf theory) type,
         .base costKeySortName, mapTypeExpr (color.symbolsOf theory) type]

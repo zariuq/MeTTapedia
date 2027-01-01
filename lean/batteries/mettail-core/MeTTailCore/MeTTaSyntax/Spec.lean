@@ -430,7 +430,7 @@ derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.StringEncoding
 deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.StringEncoding
 
 /-- Lowering rules from source S-expressions to core runtime constructors.
-    Constructor labels reference `GrammarRule.label` in the `LanguageDef`. -/
+    Constructor labels reference `GrammarRule.label` in the `RuntimeGrammar`. -/
 structure AtomEncodingSpec where
   symbolWrapper : String
   variableWrapper : String

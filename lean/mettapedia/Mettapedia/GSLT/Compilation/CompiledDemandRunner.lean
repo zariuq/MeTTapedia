@@ -23,13 +23,13 @@ open Mettapedia.GSLT.Compilation.Uniform
 open Mettapedia.GSLT.Compilation.Uniform.DemandTransformation (Clause Moves runRules)
 open Mettapedia.GSLT.Compilation.Uniform.DemandRules (Refusal premiseRelations)
 open Mettapedia.GSLT.Compilation.DemandCompletion (RunResult)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
 
 /-- Run one demanded move query on the exact clauses used by the public
 compiler. The table retains a continuation when more fuel is needed. -/
-def run (relEnv : RelationEnv) (language : LanguageDef) (supply : List String)
+def run (relEnv : RelationEnv) (language : LanguageDef.Source) (supply : List String)
     (input : Expr) (fuel : ℕ) : Except Refusal (RunResult × List Expr) :=
   let canonical := language.eraseBinderMetadata
   (EquationRules.clausesOf canonical supply).map fun program =>
@@ -37,7 +37,7 @@ def run (relEnv : RelationEnv) (language : LanguageDef) (supply : List String)
       program EquationRules.moves input fuel
     (table, DemandRunner.outputs EquationRules.moves input table.rows)
 
-theorem run_iff {language : LanguageDef} {supply : List String} {program : List Clause}
+theorem run_iff {language : LanguageDef.Source} {supply : List String} {program : List Clause}
     (computed : EquationRules.clausesOf language.eraseBinderMetadata supply = .ok program)
     (relEnv : RelationEnv) (input output : Expr) :
     EquationRules.compile language supply = .ok (runRules program EquationRules.moves) ∧

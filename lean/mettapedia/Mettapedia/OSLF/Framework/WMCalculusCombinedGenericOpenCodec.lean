@@ -34,7 +34,7 @@ open Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 set_option autoImplicit false
 
-protected abbrev CombinedLang : LanguageDef :=
+protected abbrev CombinedLang : LanguageDef.Source :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- The semantic-support data for an ordinary authored argument row. It is

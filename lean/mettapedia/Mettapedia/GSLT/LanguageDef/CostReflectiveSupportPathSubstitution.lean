@@ -81,7 +81,7 @@ mutual
   by an exact root occurrence.  The token fixes both the restored name and
   the quote-local availability at which its value is required to be safe. -/
   theorem HasType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtPaths
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)
@@ -335,7 +335,7 @@ mutual
   termination_by 3 * sizeOf pattern + 2
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtPaths
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)
@@ -449,7 +449,7 @@ mutual
   termination_by 3 * sizeOf arguments + 1
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtPaths
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)

@@ -65,7 +65,7 @@ def namedErase {Γ : Ctx CombinedSignature}
   | _, _, .forget scope world =>
       pForget (namedErase names scope) (namedErase names world)
 
-abbrev CombinedLang : LanguageDef :=
+abbrev CombinedLang : LanguageDef.Source :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- The current authored eight-constructor language has no closed first-order

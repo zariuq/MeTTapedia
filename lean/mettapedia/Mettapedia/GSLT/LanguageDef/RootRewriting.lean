@@ -70,7 +70,7 @@ theorem ground_match {p : Pattern} (closed : FirstOrder p) :
 unconditional depth-aligned rules the source step uses the actual matcher
 on a representative. It is not sound to use a rigid root of the displayed
 representative as a rejection test in arbitrary compound theories. -/
-theorem root_instantiation_iff (base : BasePremiseEvaluator) (l : LanguageDef)
+theorem root_instantiation_iff (base : BasePremiseEvaluator) (l : LanguageDef.Source)
     (ready : isUnconditionalAligned l = true) (q y : Pattern) :
     StepModuloEquations base l q y ↔
       ∃ rule ∈ l.rewrites, ∃ representative σ,
@@ -90,10 +90,10 @@ theorem root_instantiation_iff (base : BasePremiseEvaluator) (l : LanguageDef)
 
 /-- Literal root dispatch replaces the search for representatives by one
 class-membership test per rule. There is no equation-normalizer hypothesis. -/
-def LiteralRoots (l : LanguageDef) : Prop :=
+def LiteralRoots (l : LanguageDef.Source) : Prop :=
   ∀ rule ∈ l.rewrites, rule.premises = [] ∧ FirstOrder rule.left ∧ FirstOrder rule.right
 
-theorem LiteralRoots.unconditional {l : LanguageDef} (literal : LiteralRoots l) :
+theorem LiteralRoots.unconditional {l : LanguageDef.Source} (literal : LiteralRoots l) :
     isUnconditionalAligned l = true := by
   apply List.all_eq_true.mpr
   intro r hr
@@ -101,7 +101,7 @@ theorem LiteralRoots.unconditional {l : LanguageDef} (literal : LiteralRoots l) 
   simp [unconditional, ruleDepthAligned_of_binderFree r
     (ground_match left).1 (ground_match right).1]
 
-theorem literal_root_iff (base : BasePremiseEvaluator) (l : LanguageDef)
+theorem literal_root_iff (base : BasePremiseEvaluator) (l : LanguageDef.Source)
     (literal : LiteralRoots l) (q y : Pattern) :
     StepModuloEquations base l q y ↔
       ∃ rule ∈ moduloRead base l RewriteRule.left q l.rewrites,
@@ -133,7 +133,7 @@ theorem literal_root_iff (base : BasePremiseEvaluator) (l : LanguageDef)
 Its keys need not choose normal forms, or even be keys for every term.
 This preserves the ordered rule occurrences, not just the successor set. -/
 theorem keys_exact {K : Type*} [DecidableEq K] (base : BasePremiseEvaluator)
-    (l : LanguageDef) (q : Pattern) (key : Pattern → K)
+    (l : LanguageDef.Source) (q : Pattern) (key : Pattern → K)
     (law : ∀ r ∈ l.rewrites, key r.left = key q ↔ EquationEquiv base l r.left q) :
     lookup (key q) (index id (key ∘ RewriteRule.left) l.rewrites) =
       moduloRead base l RewriteRule.left q l.rewrites := by
@@ -144,7 +144,7 @@ theorem keys_exact {K : Type*} [DecidableEq K] (base : BasePremiseEvaluator)
   simpa only [decide_eq_decide] using law r hr
 
 theorem indexed_step_iff {K : Type*} [DecidableEq K] (base : BasePremiseEvaluator)
-    (l : LanguageDef) (literal : LiteralRoots l) (q y : Pattern) (key : Pattern → K)
+    (l : LanguageDef.Source) (literal : LiteralRoots l) (q y : Pattern) (key : Pattern → K)
     (law : ∀ r ∈ l.rewrites, key r.left = key q ↔ EquationEquiv base l r.left q) :
     StepModuloEquations base l q y ↔
       ∃ r ∈ lookup (key q) (index id (key ∘ RewriteRule.left) l.rewrites),
@@ -156,7 +156,7 @@ dispatch frontier across theory edits is exact iff every candidate's
 admission bit agrees. It is unnecessary to preserve unrelated equation
 classes or the spelling of their representatives. This concerns selection;
 result equality and evaluation after entry are separate observations. -/
-theorem admission_bits_iff (base : BasePremiseEvaluator) (old new : LanguageDef)
+theorem admission_bits_iff (base : BasePremiseEvaluator) (old new : LanguageDef.Source)
     (q : Pattern) (rs : List RewriteRule) :
     moduloRead base old RewriteRule.left q rs = moduloRead base new RewriteRule.left q rs ↔
       ∀ r ∈ rs, EquationEquiv base old r.left q ↔ EquationEquiv base new r.left q := by

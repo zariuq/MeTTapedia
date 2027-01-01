@@ -46,7 +46,7 @@ def ask (k : CollType) (x y : Pattern) : Call :=
 def nested (nm : Option String) (a : Call) : Call :=
   ⟨0,body.wrap a.start nm,body.proof a.start a.finish a.proof,body.wrap a.finish⟩
 
-private theorem read_rule {L : LanguageDef} {s t : Pattern} {i d : Nat} {r : RewriteRule}
+private theorem read_rule {L : LanguageDef.Source} {s t : Pattern} {i d : Nat} {r : RewriteRule}
     {bs z : Bindings} {ws : List Witness} {cs : List Call}
     (found : L.rewrites[i]? = some r)
     (start : bs ∈ schematic.matchLeft r s)

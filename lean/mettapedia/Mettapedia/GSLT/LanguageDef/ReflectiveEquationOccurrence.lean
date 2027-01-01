@@ -28,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 an explicitly profile-authorized reflective generator. -/
 inductive ReflectiveAuthoredGeneratorWitness
     (profile : ReflectionProfile)
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Pattern → Pattern → Type where
   | core {left right : Pattern} :
       AuthoredGeneratorWitness base language left right →
@@ -48,7 +48,7 @@ namespace ReflectiveAuthoredGeneratorWitness
 context.  This preserves the selected authored equation, derived collection
 law, or reflective declaration as data; only its surrounding position grows. -/
 def inContext {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern}
+    {language : LanguageDef.Source} {left right : Pattern}
     (outer : OneHoleContext) :
     ReflectiveAuthoredGeneratorWitness profile base language left right →
       ReflectiveAuthoredGeneratorWitness profile base language
@@ -66,7 +66,7 @@ def inContext {profile : ReflectionProfile} {base : BasePremiseEvaluator}
 /-- Forget occurrence identity while retaining the explicit reflection
 profile in the proposition-valued semantics. -/
 theorem erase {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern} :
+    {language : LanguageDef.Source} {left right : Pattern} :
     ReflectiveAuthoredGeneratorWitness profile base language left right →
       ReflectiveEquationContextStep profile base language left right
   | .core witness => .core witness.erase
@@ -77,7 +77,7 @@ theorem erase {profile : ReflectionProfile} {base : BasePremiseEvaluator}
 occurrence above it, when plain substitution reads every authored
 equation. -/
 theorem exists_erasing_to {profile : ReflectionProfile}
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern}
     (plain : ∀ equation ∈ language.equations, EquationSemantics.keepsPlace equation = true)
     (step : ReflectiveEquationContextStep profile base language left right) :
@@ -96,7 +96,7 @@ theorem exists_erasing_to {profile : ReflectionProfile}
       exact Subsingleton.elim _ _
 
 def redexContext {profile : ReflectionProfile}
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {left right : Pattern} :
     ReflectiveAuthoredGeneratorWitness profile base language left right →
       OneHoleContext
@@ -104,20 +104,20 @@ def redexContext {profile : ReflectionProfile}
   | .reflective context _ _ => context
 
 def redex {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern} :
+    {language : LanguageDef.Source} {left right : Pattern} :
     ReflectiveAuthoredGeneratorWitness profile base language left right → Pattern
   | .core witness => witness.redex
   | .reflective _ _ (redex := redex) _ => redex
 
 def contractum {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern} :
+    {language : LanguageDef.Source} {left right : Pattern} :
     ReflectiveAuthoredGeneratorWitness profile base language left right → Pattern
   | .core witness => witness.contractum
   | .reflective _ _ (contractum := contractum) _ => contractum
 
 @[simp] theorem redexContext_fill_redex
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern}
+    {language : LanguageDef.Source} {left right : Pattern}
     (witness : ReflectiveAuthoredGeneratorWitness
       profile base language left right) :
     witness.redexContext.fill witness.redex = left := by
@@ -127,7 +127,7 @@ def contractum {profile : ReflectionProfile} {base : BasePremiseEvaluator}
 
 @[simp] theorem redexContext_fill_contractum
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern}
+    {language : LanguageDef.Source} {left right : Pattern}
     (witness : ReflectiveAuthoredGeneratorWitness
       profile base language left right) :
     witness.redexContext.fill witness.contractum = right := by
@@ -136,7 +136,7 @@ def contractum {profile : ReflectionProfile} {base : BasePremiseEvaluator}
   | reflective => rfl
 
 def isEquation {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern} :
+    {language : LanguageDef.Source} {left right : Pattern} :
     ReflectiveAuthoredGeneratorWitness profile base language left right → Bool
   | .core witness => witness.isEquation
   | .reflective .. => false

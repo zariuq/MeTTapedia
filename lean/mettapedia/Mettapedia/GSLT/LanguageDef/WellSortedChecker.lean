@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.SchemaTyping
 # Executable checking for declaration-derived open typing
 
 This module compiles the existing `WellSorted.HasType` judgment directly from
-the sole authored `LanguageDef`.  It does not introduce another typing
+the sole authored `LanguageDef.Source`.  It does not introduce another typing
 relation: the Boolean functions below are executable views whose soundness
 and object-pattern completeness are proved against that inductive judgment.
 
@@ -99,7 +99,7 @@ theorem bareCollectionElementType?_eq_some_iff
 mutual
   /-- Check one raw pattern against an expected type in the exact authored
   free and bound contexts. -/
-  def checkHasType (language : LanguageDef) (free : FreeTypeContext)
+  def checkHasType (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Bool :=
     match pattern with
     | .bvar index => bound[index]? == some expected
@@ -138,7 +138,7 @@ mutual
 
   /-- Ordered argument-spine checker compiled from the authored parameter
   list. -/
-  def checkArgumentsHaveTypes (language : LanguageDef)
+  def checkArgumentsHaveTypes (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) :
       List Pattern → List TermParam → Bool
     | [], [] => true
@@ -152,7 +152,7 @@ mutual
     | _, _ => false
 
   /-- Pointwise checker for collection elements. -/
-  def checkElementsHaveType (language : LanguageDef)
+  def checkElementsHaveType (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) :
       List Pattern → TypeExpr → Bool
     | [], _ => true
@@ -164,7 +164,7 @@ end
 /-- Soundness of the argument-spine checker, assuming soundness for every
 immediate argument pattern. -/
 theorem checkArgumentsHaveTypes_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (argumentSound : ∀ argument ∈ arguments, ∀ expected,
@@ -205,7 +205,7 @@ theorem checkArgumentsHaveTypes_sound_of
 /-- Soundness of the collection-element checker, assuming soundness for every
 immediate element pattern. -/
 theorem checkElementsHaveType_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (elementSound : ∀ element ∈ elements,
@@ -226,9 +226,9 @@ theorem checkElementsHaveType_sound_of
           checked.2)
 
 /-- Every successful executable check is a derivation in the sole declarative
-typing relation authored by `LanguageDef`. -/
+typing relation authored by `LanguageDef.Source`. -/
 theorem checkHasType_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (checked : checkHasType language free bound pattern expected = true) :
     HasType language free bound pattern expected := by
@@ -322,7 +322,7 @@ theorem checkHasType_sound
 /-- Every successful homogeneous element-spine check is a derivation in the
 sole authored typing relation. -/
 theorem checkElementsHaveType_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (checked : checkElementsHaveType language free bound elements
@@ -338,7 +338,7 @@ mutual
   checker.  The object premise excludes schema-only substitutions and open
   collection tails, exactly matching the executable carrier. -/
   theorem checkHasType_complete_of_object
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
       (typed : HasType language free bound pattern expected)
       (object : isObjectPattern pattern = true) :
@@ -392,7 +392,7 @@ mutual
 
   /-- Completeness companion for ordered constructor arguments. -/
   theorem checkArgumentsHaveTypes_complete_of_objects
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -413,7 +413,7 @@ mutual
 
   /-- Completeness companion for collection elements. -/
   theorem checkElementsHaveType_complete_of_objects
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType)
@@ -431,7 +431,7 @@ end
 /-- On object patterns, executable checking is exactly the sole declarative
 typing relation rather than a parallel approximation. -/
 theorem checkHasType_eq_true_iff
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (object : isObjectPattern pattern = true) :
     checkHasType language free bound pattern expected = true ↔
@@ -453,7 +453,7 @@ theorem checkScopeSafeAt_eq_true_iff (depth : Nat) (pattern : Pattern) :
 /-- One executable admission check for the arbitrary-type open object
 carrier.  Typing, binder metadata, schema elimination, and ordinary scope
 remain distinct conjuncts even though the runtime exposes one Boolean. -/
-def checkOpenPatternWellSorted (language : LanguageDef)
+def checkOpenPatternWellSorted (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (pattern : Pattern) : Bool :=
   checkHasType language free bound pattern expected &&
@@ -464,7 +464,7 @@ def checkOpenPatternWellSorted (language : LanguageDef)
 /-- Successful executable admission constructs evidence in the sole
 declarative open-pattern carrier. -/
 theorem checkOpenPatternWellSorted_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (checked : checkOpenPatternWellSorted language free bound expected pattern =
       true) :
@@ -476,7 +476,7 @@ theorem checkOpenPatternWellSorted_sound
 /-- Every genuine arbitrary-type open object is accepted by the executable
 admission check. -/
 theorem checkOpenPatternWellSorted_complete
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (wellSorted : OpenPatternWellSorted language free bound expected pattern) :
     checkOpenPatternWellSorted language free bound expected pattern = true := by
@@ -488,14 +488,14 @@ theorem checkOpenPatternWellSorted_complete
 /-- Executable open-pattern admission is neither weaker nor stronger than
 the declaration-derived carrier. -/
 theorem checkOpenPatternWellSorted_eq_true_iff
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern) :
     checkOpenPatternWellSorted language free bound expected pattern = true ↔
       OpenPatternWellSorted language free bound expected pattern :=
   ⟨checkOpenPatternWellSorted_sound, checkOpenPatternWellSorted_complete⟩
 
 /-- Object typing inspects only the free names occurring in its input. -/
-theorem checkHasType_congr_free_of_object (language : LanguageDef)
+theorem checkHasType_congr_free_of_object (language : LanguageDef.Source)
     (first second : FreeTypeContext) (bound : List TypeExpr)
     (pattern : Pattern) (expected : TypeExpr)
     (object : isObjectPattern pattern = true)
@@ -516,7 +516,7 @@ theorem checkHasType_congr_free_of_object (language : LanguageDef)
 
 /-- Argument admission retains every representation and sort check when unused
 free-context entries change. -/
-theorem checkArgumentsHaveTypes_congr_free_of_objects (language : LanguageDef)
+theorem checkArgumentsHaveTypes_congr_free_of_objects (language : LanguageDef.Source)
     (first second : FreeTypeContext) (bound : List TypeExpr)
     (arguments : List Pattern) (parameters : List TermParam)
     (objects : isObjectPatternList arguments = true)
@@ -541,7 +541,7 @@ theorem checkArgumentsHaveTypes_congr_free_of_objects (language : LanguageDef)
       exact lookup
 
 /-- Collection-element admission depends only on the elements' free names. -/
-theorem checkElementsHaveType_congr_free_of_objects (language : LanguageDef)
+theorem checkElementsHaveType_congr_free_of_objects (language : LanguageDef.Source)
     (first second : FreeTypeContext) (bound : List TypeExpr)
     (elements : List Pattern) (expected : TypeExpr)
     (objects : isObjectPatternList elements = true)
@@ -567,7 +567,7 @@ theorem checkElementsHaveType_congr_free_of_objects (language : LanguageDef)
 
 /-- The executable object checker uses only free names present in its input
 pattern, even when the ambient mathematical context is infinite. -/
-theorem checkHasType_finiteFree (language : LanguageDef)
+theorem checkHasType_finiteFree (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (pattern : Pattern) (expected : TypeExpr)
     (object : isObjectPattern pattern = true) :
@@ -580,7 +580,7 @@ theorem checkHasType_finiteFree (language : LanguageDef)
 
 /-- Full open-object admission has the same finite lookup footprint. The
 object and scope requirements continue to be checked by the original guard. -/
-theorem checkOpenPatternWellSorted_finiteFree (language : LanguageDef)
+theorem checkOpenPatternWellSorted_finiteFree (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) :
     checkOpenPatternWellSorted language
@@ -593,7 +593,7 @@ theorem checkOpenPatternWellSorted_finiteFree (language : LanguageDef)
 
 namespace FiniteFreeControls
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "FiniteFreeContext", types := ["Expr", "Name"],
     terms := [], equations := [], rewrites := [] }
 
@@ -643,7 +643,7 @@ namespace Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-theorem check_open_pattern_congr_free (language : LanguageDef)
+theorem check_open_pattern_congr_free (language : LanguageDef.Source)
     (first second : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern)
     (agreement : ∀ name ∈ pattern.freeFvarNames, first name = second name) :
@@ -664,7 +664,7 @@ theorem check_open_pattern_congr_free (language : LanguageDef)
         exact lookup
   unfold OpenPatternWellSorted
   rw [typed]
-theorem check_open_pattern_snapshot (language : LanguageDef) (free : FreeTypeContext)
+theorem check_open_pattern_snapshot (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern) (footprint : List String)
     (covers : ∀ name ∈ pattern.freeFvarNames, name ∈ footprint) :
     checkOpenPatternWellSorted language (FreeTypeContext.ofList (free.entriesOn footprint))

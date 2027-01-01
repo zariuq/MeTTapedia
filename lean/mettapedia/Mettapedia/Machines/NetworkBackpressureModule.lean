@@ -39,7 +39,7 @@ end tcalc
 #module_file "../../../../metta/gslt/module/NetworkBackpressure.module"
 #module_roundtrip NetworkBackpressure
 
-def language : LanguageDef := NetworkBackpressure.language.toOption.get (by decide +kernel)
+def language : LanguageDef.Source := NetworkBackpressure.language.toOption.get (by decide +kernel)
 
 set_option maxHeartbeats 2000000 in
 theorem uses_tcalc_transition : language.rewrites =

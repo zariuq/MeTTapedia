@@ -26,7 +26,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Declared
@@ -35,7 +35,7 @@ open DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedAt)
 
-variable {source : LanguageDef} {env : RelationEnv}
+variable {source : LanguageDef.Source} {env : RelationEnv}
 
 /-- A result is an object sort, or a binding telescope ending in one.
 A bare collection constructor also produces an object sort. -/
@@ -47,7 +47,7 @@ def objectSort : TypeExpr → Bool
 def objectFields (r : GrammarRule) : Bool :=
   r.params.all fun d => ((parameterType? d).map objectSort).getD false
 
-structure Signature (source : LanguageDef) : Prop where
+structure Signature (source : LanguageDef.Source) : Prop where
   fields : ∀ r ∈ source.terms, ¬ UsesBareCollection r → objectFields r = true
   carriers : ∀ r ∈ source.terms, ∀ n e,
     r.bareParams = [.simple n (.collection .hashBag e)] →
@@ -56,7 +56,7 @@ structure Signature (source : LanguageDef) : Prop where
 
 variable {free : FreeTypeContext} {Γ : List TypeExpr} {ty : TypeExpr}
 
-def At (source : LanguageDef) (free : FreeTypeContext) (i : Sorted.Context) (p : Pattern) :=
+def At (source : LanguageDef.Source) (free : FreeTypeContext) (i : Sorted.Context) (p : Pattern) :=
   Sorted.At source free i p ∧ objectSort i.2 = true
 
 theorem Signature.ports (signature : Signature source)

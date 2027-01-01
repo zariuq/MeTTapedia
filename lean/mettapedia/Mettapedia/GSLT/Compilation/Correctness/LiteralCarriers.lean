@@ -41,12 +41,12 @@ def rule (name : String) (value : Value) : GrammarRule where
 /-- A finite collection of witnessed memberships. -/
 abbrev Fragment (C : Carriers) := List { p : String × Value // p.2 ∈ C p.1 }
 
-variable {C D : Carriers} {l : Syntax.LanguageDef} {F : FreeTypeContext} {Γ : List TypeExpr}
+variable {C D : Carriers} {l : Syntax.LanguageDef.Source} {F : FreeTypeContext} {Γ : List TypeExpr}
 
-def stage (l : Syntax.LanguageDef) (xs : Fragment C) : Syntax.LanguageDef :=
+def stage (l : Syntax.LanguageDef.Source) (xs : Fragment C) : Syntax.LanguageDef.Source :=
   { l with terms := l.terms ++ xs.map (fun p => rule p.val.1 p.val.2) }
 
-def typing (l : Syntax.LanguageDef) (F : FreeTypeContext) (C : Carriers) : TypedFirings.Typing :=
+def typing (l : Syntax.LanguageDef.Source) (F : FreeTypeContext) (C : Carriers) : TypedFirings.Typing :=
   fun ctx t a => ∃ xs : Fragment C, WellSorted.HasType (stage l xs) F ctx t a
 
 theorem includes {xs ys : Fragment C} (h : xs ⊆ ys) :
@@ -57,7 +57,7 @@ theorem includes {xs ys : Fragment C} (h : xs ⊆ ys) :
   · obtain ⟨p,hp,rfl⟩ := List.mem_map.mp added
     exact List.mem_append_right _ (List.mem_map.mpr ⟨p,h hp,rfl⟩)
 
-theorem directed (l : Syntax.LanguageDef) (F : FreeTypeContext) (C : Carriers) :
+theorem directed (l : Syntax.LanguageDef.Source) (F : FreeTypeContext) (C : Carriers) :
     Directed (· ≤ ·) (fun xs : Fragment C => WellSorted.HasType (stage l xs) F) := by
   intro xs ys
   refine ⟨xs ++ ys,?_,?_⟩
@@ -92,7 +92,7 @@ theorem move (sub : C ≤ D) {n : Nat} {P : TypedFirings.Program n} {a b s w t i
   TypedFirings.Compactness.weaken (monotone sub) h
 
 /-- All base heads are in the ordinary operation namespace. -/
-def Canonical (l : Syntax.LanguageDef) : Prop :=
+def Canonical (l : Syntax.LanguageDef.Source) : Prop :=
   ∀ r ∈ l.terms, ∃ h : Pattern.Head, h.code = r.label
 
 theorem value_iff (base : Canonical l) (v : Value) (name : String) :

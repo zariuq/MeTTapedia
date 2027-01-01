@@ -369,7 +369,7 @@ def dataConstructor (label category : String) (parameters : List TermParam) :
 /-- The structural data carrier of the Atom codec. Its vector collection
 preserves ordered child occurrences. This declares no evaluation rules for
 PeTTa programs; those must be connected to the existing operational judgment. -/
-def dataLanguage : LanguageDef :=
+def dataLanguage : LanguageDef.Source :=
   { name := "GroundAtomData"
     types := ["GroundAtom", "GroundLiteral", "GroundList",
       { name := "GroundText", carrier := .builtinString }]
@@ -421,7 +421,7 @@ private theorem unary_data_has_type (tag sort : String) (payload : Pattern)
   · exact .cons (by trivial) rfl typed .nil
 
 mutual
-  /-- Every encoded Atom belongs to its declared LanguageDef carrier,
+  /-- Every encoded Atom belongs to its declared LanguageDef.Source carrier,
   independently of any variable typing context. Guest variables are data. -/
   theorem encode_has_type (atom : Atom) (free : FreeTypeContext)
       (bound : List TypeExpr) :

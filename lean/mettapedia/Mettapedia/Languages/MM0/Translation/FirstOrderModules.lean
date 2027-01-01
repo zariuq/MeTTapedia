@@ -43,7 +43,7 @@ def admitQuotation? (source : ModuleAlgebra.SortedFirstOrderAuthoring.QuotedInfe
     Option Presentation :=
   if ModuleAlgebra.UpstreamTheoryQuotation.exportsValid
       (ModuleAlgebra.SortedFirstOrderAuthoring.core source) then
-    Presentation.admit? source.toLanguageDef
+    Presentation.admit? source.base
       (ModuleAlgebra.SortedFirstOrderAuthoring.judgmentSorts source)
       (ModuleAlgebra.SortedFirstOrderAuthoring.rules source)
   else none
@@ -51,7 +51,7 @@ def admitQuotation? (source : ModuleAlgebra.SortedFirstOrderAuthoring.QuotedInfe
 theorem admitQuotation?_retains
     {source : ModuleAlgebra.SortedFirstOrderAuthoring.QuotedInferenceTheory} {admitted : Presentation}
     (accepted : admitQuotation? source = some admitted) :
-    admitted.syntaxSignature.language = source.toLanguageDef ∧
+    admitted.syntaxSignature.language = source.base ∧
       admitted.judgmentSorts = ModuleAlgebra.SortedFirstOrderAuthoring.judgmentSorts source ∧
       admitted.rules = ModuleAlgebra.SortedFirstOrderAuthoring.rules source := by
   unfold admitQuotation? at accepted

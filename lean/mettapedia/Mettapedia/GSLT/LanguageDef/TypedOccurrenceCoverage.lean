@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 /-- Exactly the two typed site forms selected by authored occurrence paths.
 Both retain the global typing descent and its local binder-sort prefix. -/
-inductive TypedOccurrenceAt (language : LanguageDef)
+inductive TypedOccurrenceAt (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (pattern : Pattern) (rootType : TypeExpr)
     (binderPrefix : List TypeExpr) (path : List Nat) (name : String) : Prop where
@@ -64,7 +64,7 @@ inductive TypedOccurrenceAt (language : LanguageDef)
 pattern has one of the two fully typed forms. This is the coverage needed
 before checking dependency arguments for every row. -/
 theorem HasType.occurrenceAt_typed
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {rootType : TypeExpr}
     (typed : HasType language free bound pattern rootType)
     {path : List Nat} {name : String}
@@ -90,7 +90,7 @@ theorem HasType.occurrenceAt_typed
 name for the executable reader. The theorem prevents the typed classifier
 from manufacturing an address unrelated to the authored syntax. -/
 theorem TypedOccurrenceAt.executable
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {rootType : TypeExpr}
     {binderPrefix : List TypeExpr} {path : List Nat} {name : String}
     (typed : TypedOccurrenceAt language free bound pattern
@@ -105,7 +105,7 @@ theorem TypedOccurrenceAt.executable
 /-- The binder sorts exposed by a typed address have exactly the depth used
 by the executable occurrence reader, for either term or rest sites. -/
 theorem TypedOccurrenceAt.runtimeDepth
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {rootType : TypeExpr}
     {binderPrefix : List TypeExpr} {path : List Nat} {name : String}
     (typed : TypedOccurrenceAt language free bound pattern
@@ -121,7 +121,7 @@ depth. The returned term retains rest-aware typing. The separate premises
 that the matcher actually captures a value of the claimed type and that a
 row's arguments pass sorted checking are deliberately explicit. -/
 theorem TypedOccurrenceAt.instantiateCaptured
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {rootType : TypeExpr}
     {binderPrefix : List TypeExpr} {path : List Nat} {name : String}
     (typed : TypedOccurrenceAt language free bound pattern

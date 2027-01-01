@@ -23,9 +23,9 @@ open LanguageDef.ModuleSource.ReplacementTransport (Signature TermLabelsCoherent
 open CoreReduction (bareLabels)
 open Control.OperatorTemplates (term)
 
-def Unique (l : Syntax.LanguageDef) := ∀ p ∈ l.terms, ∀ q ∈ l.terms, p.label = q.label → p = q
+def Unique (l : Syntax.LanguageDef.Source) := ∀ p ∈ l.terms, ∀ q ∈ l.terms, p.label = q.label → p = q
 
-variable {l : Syntax.LanguageDef} {g : GrammarRule} (unique : Unique l)
+variable {l : Syntax.LanguageDef.Source} {g : GrammarRule} (unique : Unique l)
 
 include unique in
 theorem carrier_at (mem : g ∈ l.terms) {k} (seen : (bareLabels l).lookup g.label = some k) :
@@ -119,7 +119,7 @@ theorem unique_after {value result : Value}
   exact Decl.term.inj (first.symm.trans second)
 
 include r in
-theorem determined {source target : Syntax.LanguageDef}
+theorem determined {source target : Syntax.LanguageDef.Source}
     (signature : Signature source target old new) (distinct : Unique target) :
     checks source target old new := by
   cases named : namedArguments? old new with

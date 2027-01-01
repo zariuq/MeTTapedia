@@ -66,7 +66,7 @@ def sortedParameter (sort : String) (parameter : TermParam) : Bool :=
 
 /-- **One sort**: every constructor has the bag's sort, and every parameter of another constructor has that
 sort or binds a variable of it. -/
-def singleSorted (language : LanguageDef) (bag : GrammarRule) : Bool :=
+def singleSorted (language : LanguageDef.Source) (bag : GrammarRule) : Bool :=
   language.terms.all fun rule =>
     rule.category == bag.category && (rule == bag || rule.params.all (sortedParameter bag.category))
 
@@ -98,7 +98,7 @@ theorem sortedType_multiBinder {sort : String} {domain codomain : TypeExpr}
     simp [sortedType] at sorted
   exact ⟨by rw [sorted.1], by rw [sorted.2]⟩
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
 
 theorem category_of_singleSorted (sorted : singleSorted language bag = true) {rule : GrammarRule}
     (member : rule ∈ language.terms) : rule.category = bag.category := by

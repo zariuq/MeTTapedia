@@ -28,7 +28,7 @@ open SchemaReadings (Choice FormsAt assigned Position)
 open TypedOccurrences (Formation Sites Demand CallForm nested compatible)
 
 universe u v
-variable {l : LanguageDef} {relations : List LogicRelationDecl} {W : Evidence.{u}} {V : Evidence.{v}}
+variable {l : LanguageDef.Source} {relations : List LogicRelationDecl} {W : Evidence.{u}} {V : Evidence.{v}}
   {D : BinderScope} {c : Convention} {δ : Declarations} {Γ Δ Θ : List TypeExpr}
   {i q : Nat} {p : Premise}
 
@@ -115,7 +115,7 @@ theorem premise_count (x : Choice l relations W) :
 
 /-- This type contains every intrinsic realization of each typed
 position. In particular alias choice is local to the term. -/
-structure Realization (l : LanguageDef) (c : Convention) (δ : Declarations) (Γ : List TypeExpr)
+structure Realization (l : LanguageDef.Source) (c : Convention) (δ : Declarations) (Γ : List TypeExpr)
     (site : RulePatternSite) (p : Pattern) (s : TypeExpr) where
   typing : Typed l c δ Γ site p s
   reading : Reading l c δ Γ site p s
@@ -127,12 +127,12 @@ theorem forget : Convert (Realization l) (Typed l) := fun x => x.typing
 
 def body : Convert (Realization l) (Reading l) := fun x => x.reading
 
-def source (l : LanguageDef) (relations : List LogicRelationDecl) : Sites l where
+def source (l : LanguageDef.Source) (relations : List LogicRelationDecl) : Sites l where
   Site := Choice l relations (Typed l)
   index := Choice.position
   formation := formation
 
-def intrinsic (l : LanguageDef) (relations : List LogicRelationDecl) : Sites l where
+def intrinsic (l : LanguageDef.Source) (relations : List LogicRelationDecl) : Sites l where
   Site := Choice l relations (Realization l)
   index := Choice.position
   formation := formation

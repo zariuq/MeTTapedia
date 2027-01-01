@@ -34,7 +34,7 @@ def activate : RewriteRule :=
   ⟨"Activate", [], [], enter (.fvar "i") (.fvar "b"), call (.fvar "b"), none⟩
 
 open LanguageDefDSL in
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   languageDef! {
     name : "TMeTTaInvocation"
     types {

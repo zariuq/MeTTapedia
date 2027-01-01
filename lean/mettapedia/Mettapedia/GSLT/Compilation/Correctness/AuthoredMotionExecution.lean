@@ -35,7 +35,7 @@ open JointDerivation (Reply)
 
 namespace Program
 
-variable (P : Program) (host : LanguageDef) (env : Engine.RelationEnv)
+variable (P : Program) (host : LanguageDef.Source) (env : Engine.RelationEnv)
   (focus : Nat → Bool)
 
 abbrev Replies (γ : P.Caller) := List (Reply (P.joint host env) γ)

@@ -17,7 +17,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem failure_row_checked (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem failure_row_checked (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (index : Nat) (argument : OCaml.Value) :
     GeneralPremise.checkRow language free []
       ⟨"ml-pattern-failure", [.base "MlPattern", .base "MlValue"], [.input, .input]⟩ (failureRow index argument) = true := by
@@ -28,7 +28,7 @@ theorem failure_row_checked (language : LanguageDef) (terms : language.terms = b
       (patternId_typed language terms free [] index)
   · exact typed_node_open (value_vector argument) (value_typed language terms free [] argument)
 
-theorem failure_row_append_checked (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem failure_row_append_checked (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (snapshot : GeneralPremise.ProviderSnapshot)
     (signatures : snapshot.signatures = provider.signatures) (index : Nat) (argument : OCaml.Value) :
     GeneralPremise.ProviderAppend.appendChecked? language free snapshot [failureRow index argument] =

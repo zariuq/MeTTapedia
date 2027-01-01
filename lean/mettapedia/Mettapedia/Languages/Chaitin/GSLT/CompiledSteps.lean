@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
-private theorem premises_independent (base : BasePremiseEvaluator) (lang : LanguageDef)
+private theorem premises_independent (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     {premises : List Premise} (noncontextual : NoncontextualPremises premises)
     (first second : Pattern → List Pattern) (bindings : Bindings) :
     premisesUsing base lang first premises bindings = premisesUsing base lang second premises bindings := by

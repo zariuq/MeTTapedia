@@ -21,7 +21,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ParametricCarriers
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open ModuleSource hiding Origin
 open LbnfDecode (Decode)
 open ParametricAssembly (Entry Layer Dependency)
@@ -70,7 +70,7 @@ def read (library : JudgmentTelescopes.Library) :
     return (out,← ParametricScopes.read deps views sections)
 
 structure Scope where
-  grammar : LanguageDef
+  grammar : LanguageDef.Source
   marked : List String
   allowed : List (Origin × List String)
 
@@ -87,7 +87,7 @@ def prepare (d : ParametricDecode.Context) (library : JudgmentTelescopes.Library
     throw "collection scopes disagree with the declaration order"
   return ⟨l,view.marked,(rows.map Prod.fst).zip view.allowed.toList⟩
 
-def Scope.atSite (s : Scope) (o : Origin) : LanguageDef :=
+def Scope.atSite (s : Scope) (o : Origin) : LanguageDef.Source :=
   let names := (s.allowed.lookup o.written).getD []
   {s.grammar with terms := s.grammar.terms.filter fun c =>
     (CollectionViews.kind c).isNone || names.contains c.label}
@@ -102,7 +102,7 @@ theorem visible {s : Scope} {o : Origin} {op} (h : op ∈ (s.atSite o).terms)
   | some names =>
     exact ⟨names,rfl,by simpa [eq,Option.isSome_iff_ne_none.mp isCarrier] using ok⟩
 
-def compatible (l : LanguageDef) (marks : List String)
+def compatible (l : LanguageDef.Source) (marks : List String)
     (x y : Written ParametricDecode.Rule) : Bool :=
   match x.body.goal,y.body.goal with
   | .equation a b,.equation u v | .rewriting a b,.rewriting u v =>

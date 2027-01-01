@@ -31,7 +31,7 @@ open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef) (mode : ScopedContexts.Reading)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source) (mode : ScopedContexts.Reading)
   (select : Nat → Bool)
 
 /-- The committed relation: one contraction with conversions at both ends. -/

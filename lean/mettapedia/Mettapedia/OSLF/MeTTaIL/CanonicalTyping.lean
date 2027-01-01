@@ -26,7 +26,7 @@ namespace Mettapedia.OSLF.MeTTaIL.CanonicalBags
 open Syntax Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef} {free : FreeTypeContext}
+variable {language : LanguageDef.Source} {free : FreeTypeContext}
 
 theorem elementsHaveType_iff {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr} :
     ElementsHaveType language free bound elements elementType ↔

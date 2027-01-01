@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.NativeFixtures
 public import Lean.Data.Json
+meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.NativeFixtures
+meta import Lean.Data.Json
 
 /-!
 # Export complete portable modules for independent native comparisons
@@ -27,13 +29,13 @@ open Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
 
 def field (key value : String) : String × Lean.Json := (key, .str value)
 
-def coreMetadata (name : String) (language : LanguageDef) : Lean.Json :=
+def coreMetadata (name : String) (language : LanguageDef.Source) : Lean.Json :=
   .mkObj [field "name" name, field "kind" "core", field "expect" "data",
     field "portable" (name ++ ".module"), field "physical" (name ++ ".sexpr"),
     ("types", toJson language.types.length), ("terms", toJson language.terms.length),
     ("equations", toJson language.equations.length), ("rewrites", toJson language.rewrites.length)]
 
-def sameCore (expected : LanguageDef) (actual : Option LanguageDef) : Bool :=
+def sameCore (expected : LanguageDef.Source) (actual : Option LanguageDef.Source) : Bool :=
   match actual with
   | none => false
   | some actual => coreText actual == coreText expected
@@ -99,7 +101,7 @@ def readableRule? (rule : RewriteRule) : Option String := do
 /-- A readable subset of the historical theory-builder surface. Unsupported
 fields return `none`; no complete-core field is silently erased. The native
 reader must independently demonstrate the source-to-core correspondence. -/
-def readableModule? (language : LanguageDef) : Option String := do
+def readableModule? (language : LanguageDef.Source) : Option String := do
   if !language.equations.isEmpty then none else do
     let types ← language.types.mapM readableTypeDecl?
     let terms ← language.terms.mapM readableTerm?
@@ -123,7 +125,7 @@ def run (arguments : List String) : IO UInt32 := do
       IO.eprintln s!"core recovery failed: {name}"
       return 1
     IO.FS.writeFile (directory / (name ++ ".module")) source
-    IO.FS.writeFile (directory / (name ++ ".sexpr")) (Wire.language language).render
+    IO.FS.writeFile (directory / (name ++ ".sexpr")) ((Wire.language language).render ++ "\n")
     records := records ++ [coreMetadata name language]
     checks := checks + 1
   for (name, term) in refusedCores do
@@ -131,7 +133,7 @@ def run (arguments : List String) : IO UInt32 := do
       IO.eprintln s!"malformed core accepted: {name}"
       return 1
     IO.FS.writeFile (directory / (name ++ ".module")) (Text.render term)
-    IO.FS.writeFile (directory / (name ++ ".sexpr")) term.render
+    IO.FS.writeFile (directory / (name ++ ".sexpr")) (term.render ++ "\n")
     records := records ++ [.mkObj [field "name" name, field "kind" "core",
       field "expect" "refused", field "portable" (name ++ ".module"),
       field "physical" (name ++ ".sexpr")]]

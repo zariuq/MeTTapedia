@@ -16,7 +16,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
 
 open Syntax RuleBinding GeneralFirstOrderProjection
 
-theorem inspect_paths_unique (language : LanguageDef) (context : List (String × TypeExpr))
+theorem inspect_paths_unique (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (site : RulePatternSite) (expected : TypeExpr) (schema : Pattern) (rows : List Occurrence)
     (shape : VectorFirstOrder schema) (read : inspect language context site [] expected schema = some rows) :
     (rows.map (fun row => row.path)).Nodup := by
@@ -27,13 +27,13 @@ theorem inspect_paths_unique (language : LanguageDef) (context : List (String ×
   rw [same]
   exact vector_address_paths_unique shape site []
 
-theorem inspect_site (language : LanguageDef) (context : List (String × TypeExpr))
+theorem inspect_site (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (site : RulePatternSite) (expected : TypeExpr) (schema : Pattern) (rows : List Occurrence)
     (shape : VectorFirstOrder schema) (read : inspect language context site [] expected schema = some rows)
     (row : Occurrence) (member : row ∈ rows) : row.site = site :=
   vector_address_site shape site [] row.toAddress (inspect_origin language context site [] expected schema rows read row member).1
 
-theorem inspect_rule_occurrence (language : LanguageDef) (context : List (String × TypeExpr))
+theorem inspect_rule_occurrence (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (rule : RewriteRule) (site : RulePatternSite) (expected : TypeExpr) (schema : Pattern) (rows : List Occurrence)
     (shape : VectorFirstOrder schema) (read : inspect language context site [] expected schema = some rows)
     (selected : sitePattern? rule site = some schema) (unbound : siteBinderDepth? rule site = some 0)
@@ -50,7 +50,7 @@ theorem inspect_rule_occurrence (language : LanguageDef) (context : List (String
   · simp only [occurrenceDepthAtSite?, sameSite, unbound, selected]
     exact vector_occurrence_depth shape row.path row.name 0 found
 
-theorem inspected_specification_admitted (language : LanguageDef) (rule : RewriteRule)
+theorem inspected_specification_admitted (language : LanguageDef.Source) (rule : RewriteRule)
     (context : List (String × TypeExpr)) (expected : TypeExpr) (leftRows rightRows : List Occurrence)
     (leftShape : VectorFirstOrder rule.left) (rightShape : VectorFirstOrder rule.right)
     (leftRead : inspect language rule.typeContext .left [] expected rule.left = some leftRows)

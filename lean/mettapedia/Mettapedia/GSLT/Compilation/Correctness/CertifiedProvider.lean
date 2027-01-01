@@ -131,7 +131,7 @@ structure Tagged where
 
 namespace Family
 
-variable (f : Family) (ps : List Receipt) (l : LanguageDef)
+variable (f : Family) (ps : List Receipt) (l : LanguageDef.Source)
   (s : Frame) (bs : Bindings) (label : String) (args : List Pattern) (z : Bindings)
 
 /-- Built-in tuples have no authored proof. The distinction survives

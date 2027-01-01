@@ -50,7 +50,7 @@ open Mettapedia.Logic.BDDCore.WMPLNBDDWMCExact
 open Mettapedia.PLN.Core.CompletePLN
 open Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
 
-protected abbrev wmLanguage : LanguageDef :=
+protected abbrev wmLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 variable {n : ℕ}

@@ -220,7 +220,7 @@ def nonFunctionRules : List RewriteRule :=
 structure Prepared where
   program : Erlang.Program
   initialDepth : Nat
-  compiled : LanguageDef
+  compiled : LanguageDef.Source
   deriving Repr
 
 /-- Compile the arena with a selected instruction dispatcher. Allocation of function and
@@ -230,7 +230,7 @@ def prepareWith (dispatchAt : Nat → Erlang.Instruction → RewriteRule) (progr
   let dispatch := program.code.toList.zipIdx.map fun (instruction, reference) => dispatchAt reference instruction
   let functions := program.code.toList.zipIdx.flatMap fun (instruction, reference) => functionRules reference instruction
   let matchingRules := program.code.toList.zipIdx.flatMap fun (instruction, reference) => patterns reference instruction
-  let language : LanguageDef := {baseLanguage with
+  let language : LanguageDef.Source := {baseLanguage with
     name := "ErlangIndexedMachine"
     rewrites := baseLanguage.rewrites ++ dispatch ++ functions ++ matchingRules ++ nonFunctionRules}
   unless language.validate.isEmpty do throw s!"invalid compiled Erlang declarations: {reprStr language.validate}"

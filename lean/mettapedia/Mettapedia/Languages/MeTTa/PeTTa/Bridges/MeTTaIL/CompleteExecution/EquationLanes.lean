@@ -108,7 +108,7 @@ theorem equations_context_returns (state : State) (table : List (String × TypeE
       PremiseOperationsExecution.GeneralExecution.contextTerm, GeneralEquationJobs.Job.context,
       PremiseOperationsExecution.GeneralExecution.Base.typesTerm]
 
-theorem complete_check_assignment_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem complete_check_assignment_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec) (assignment : Assignment) :
     PureReturns runtime [] state
       (apply "gslt:premise:check-assignment"
@@ -250,7 +250,7 @@ theorem complete_generate_returns (state : State) (bound : List TypeExpr) (expec
     (GeneralTypedSiteExecution.generate_returns state (GeneralPlanEnvironment.environment plan).language
       (plan.snapshot.free.entriesOn footprint) OperationalPermissions.all bound expected source)
 
-theorem complete_sorted_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem complete_sorted_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern) :
     PureReturns runtime [] state
       (apply "gslt:premise:open-well-sorted"

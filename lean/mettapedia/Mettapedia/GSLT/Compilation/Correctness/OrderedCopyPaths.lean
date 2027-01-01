@@ -42,17 +42,17 @@ instance (r : Interpretation) (c : Call) : Decidable (r.Fits c) := by
 def Covered (r : Interpretation) (i : Nat) (xs : List (List Mark)) : Prop :=
   ∀ (n : Nat) ms, xs[n]? = some ms → ∃ d ∈ r.phases, 0 < d.copies i n
 
-inductive Aligned (v : View) (E : RelationEnv) (L : LanguageDef) : Interpretation → Call → Prop
+inductive Aligned (v : View) (E : RelationEnv) (L : LanguageDef.Source) : Interpretation → Call → Prop
   | node {r : Interpretation} {c : Call} {i : Nat} {xs : List (List Mark)} :
       panels v E L c = some (i,xs) → r.Fits c → r.Covered i xs →
       (∀ (n : Nat) ms, xs[n]? = some ms → ∀ a ∈ calls ms,
         Aligned v E L (r.slot i n) a) → Aligned v E L r c
 
-def Sends (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (c : Call) : Prop :=
+def Sends (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (c : Call) : Prop :=
   Aligned v E L r c ∧ ∀ d ∈ r.phases, Maps v d E L F K c
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source}
     {r : Interpretation} {c a : Call} {i n : Nat} {d : Phase}
     {xs : List (List Mark)} {ms : List Mark}
 
@@ -103,7 +103,7 @@ theorem node (seen : panels v E L c = some (i,xs))
 
 end Sends
 
-def visit (v : View) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv) (K : LanguageDef) :
+def visit (v : View) (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv) (K : LanguageDef.Source) :
     Nat → Interpretation → Call → Bool
   | 0,_,_ => false
   | depth+1,r,c =>
@@ -115,8 +115,8 @@ def visit (v : View) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv) (K : 
       xs.zipIdx.all (fun p => r.phases.any (fun d => 0 < d.copies i p.2)) &&
       xs.zipIdx.all (fun p => (calls p.1).all (visit v E L F K depth (r.slot i p.2)))
 
-def accepts (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (c : Call) : Bool :=
+def accepts (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (c : Call) : Bool :=
   visit v E L F K (height c.proof) r c
 
 theorem verified {depth : Nat} (yes : visit v E L F K depth r c) : Sends v r E L F K c := by

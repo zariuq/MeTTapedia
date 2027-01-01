@@ -5,9 +5,9 @@ public import Mettapedia.OSLF.Framework.TypeSynthesis
 public import Mettapedia.OSLF.Formula
 
 /-!
-# PLN Selector LanguageDef Bridge (GSLT ↔ OSLF LanguageDef)
+# PLN Selector LanguageDef.Source Bridge (GSLT ↔ OSLF LanguageDef.Source)
 
-This module provides a `LanguageDef` view of the core PLN selector rewrites and
+This module provides a `LanguageDef.Source` view of the core PLN selector rewrites and
 connects it to the existing `PLNSelectorExpr.Reduces` relation.
 
 We encode selector expressions as `Pattern`s, define rewrite rules that mirror:
@@ -55,7 +55,7 @@ def pFNil : Pattern := .apply "FNil" []
 def pFCons (x xs : Pattern) : Pattern := .apply "FCons" [x, xs]
 def pFMapUpdate (xs l : Pattern) : Pattern := .apply "FMapUpdate" [xs, l]
 
-/-! ## LanguageDef Rules -/
+/-! ## LanguageDef.Source Rules -/
 
 def ruleExtBayes2 : RewriteRule := {
   name := "PLN_ExtBayes2"
@@ -81,8 +81,8 @@ def ruleNormalizeStrength : RewriteRule := {
   right := .fvar "e"
 }
 
-/-- LanguageDef parity path for PLN selector rewrites. -/
-def plnSelectorLanguageDef : LanguageDef := {
+/-- LanguageDef.Source parity path for PLN selector rewrites. -/
+def plnSelectorLanguageDef : LanguageDef.Source := {
   name := "PLNSelectorGSLT_LanguageDef"
   types := ["Proc", "Family"]
   terms := []
@@ -166,7 +166,7 @@ mutual
 
 end
 
-/-! ## LanguageDef Step Lemmas -/
+/-! ## LanguageDef.Source Step Lemmas -/
 
 abbrev plnSelectorLangReduces (p q : Pattern) : Prop :=
   langReducesUsing RelationEnv.empty plnSelectorLanguageDef p q
@@ -226,7 +226,7 @@ theorem plnSelector_lang_normalize (ep : Pattern) :
       applyBindingsForRule, bs0, ruleNormalizeStrength,
       pNormalizeNZ, applyBindings]
 
-/-! ## One-Way Soundness: DSL Rewrite ⇒ LanguageDef Rewrite -/
+/-! ## One-Way Soundness: DSL Rewrite ⇒ LanguageDef.Source Rewrite -/
 
 theorem reduces_to_langReduces_exists
     {e e' : PLNSelectorExpr Goal Fact}
@@ -252,7 +252,7 @@ theorem reduces_to_langReduces_exists
       · simpa [encodeExpr] using plnSelector_lang_normalize (ep := encodeExpr e')
       · exact encodeExpr_encodes e'
 
-/-! ## Reverse Bridge: LanguageDef Rewrite ⇒ DSL Rewrite (decoded) -/
+/-! ## Reverse Bridge: LanguageDef.Source Rewrite ⇒ DSL Rewrite (decoded) -/
 
 /-- Regime needed to reflect `NormalizeNZ` language-steps back into the
 typed selector rewrite relation, which requires `t ≠ 0` and `t ≠ ⊤`. -/
@@ -439,7 +439,7 @@ mutual
 end
 
 /-- Reverse bridge (decoded form): if an encoded selector expression performs one
-`LanguageDef` rewrite step, then it corresponds to one typed
+`LanguageDef.Source` rewrite step, then it corresponds to one typed
 `PLNSelectorExpr.Reduces` step to some decoded target.
 
 This is the strongest generally valid reverse direction for the current encoding:
@@ -693,7 +693,7 @@ theorem plnSelector_checkLangUsing_sat_sound
         selectorAtomSem a p (selectorAtom_sound a p holds)) hSat
 
 /-- Graph-level checker soundness corollary specialized to the PLN selector
-LanguageDef. -/
+LanguageDef.Source. -/
 theorem plnSelector_checkLangUsing_sat_sound_graph
     (C : Type _) [CategoryTheory.Category C]
     {relEnv : RelationEnv} {fuel : Nat} {p : Pattern} {φ : OSLFFormula}

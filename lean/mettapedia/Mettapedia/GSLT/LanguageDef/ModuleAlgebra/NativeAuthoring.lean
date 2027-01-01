@@ -14,7 +14,7 @@ public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 # Native authoring of composable, complete language fragments
 
 The shared `languageDef!` DSL already produces the canonical five-field
-`LanguageDef`. Its fragments enter the existing calculus-extension monoid and
+`LanguageDef.Source`. Its fragments enter the existing calculus-extension monoid and
 authored-document GSLT here. No declaration schema or extension operation is
 duplicated. Ordered extension assembly is distinct from the origin-sensitive
 shared-module join: an imported ancestor is supplied once, not deduplicated by
@@ -230,13 +230,13 @@ theorem admitCalculus_isSome_iff (base : CalculusLanguageDef) (document : Docume
 
 /-- A core fragment contributes all four row families; its local display
 name does not override the assembled language's name. -/
-def coreDelta (language : LanguageDef) : CalculusLanguageExtension where
+def coreDelta (language : LanguageDef.Source) : CalculusLanguageExtension where
   newTypes := language.types
   newTerms := language.terms
   newEquations := language.equations
   newRewrites := language.rewrites
 
-theorem combine_coreDeltas (languages : List LanguageDef) :
+theorem combine_coreDeltas (languages : List LanguageDef.Source) :
     combine (languages.map coreDelta) =
       { newTypes := languages.flatMap (·.types)
         newTerms := languages.flatMap (·.terms)
@@ -249,35 +249,35 @@ theorem combine_coreDeltas (languages : List LanguageDef) :
       rw [ih]
       simp [coreDelta, CalculusLanguageExtension.comp]
 
-def assembleRaw (langName : String) (fragments : List LanguageDef) : LanguageDef :=
+def assembleRaw (langName : String) (fragments : List LanguageDef.Source) : LanguageDef.Source :=
   ((combine (fragments.map coreDelta)).apply
-    { toLanguageDef := LanguageDef.empty langName }).toLanguageDef
+    { toSource := LanguageDef.Source.empty langName }).toSource
 
 /-- An independently stated complete-row specification for native assembly. -/
-theorem assembleRaw_rows (langName : String) (fragments : List LanguageDef) :
+theorem assembleRaw_rows (langName : String) (fragments : List LanguageDef.Source) :
     assembleRaw langName fragments =
       { «name» := langName
         «types» := fragments.flatMap (·.types)
         «terms» := fragments.flatMap (·.terms)
         «equations» := fragments.flatMap (·.equations)
         «rewrites» := fragments.flatMap (·.rewrites) } := by
-  simp [assembleRaw, combine_coreDeltas, CalculusLanguageExtension.apply, LanguageDef.empty]
+  simp [assembleRaw, combine_coreDeltas, CalculusLanguageExtension.apply, LanguageDef.Source.empty]
 
-theorem assembleRaw_staged (langName : String) (first second : List LanguageDef) :
+theorem assembleRaw_staged (langName : String) (first second : List LanguageDef.Source) :
     assembleRaw langName (first ++ second) =
       assembleRaw langName [assembleRaw langName first, assembleRaw langName second] := by
   simp [assembleRaw_rows, List.flatMap_append]
 
 /-- A rule's fragment and local row address relocates to one physical authored
 row in the assembled language. Repeated fragments retain repeated rows. -/
-def assembleRaw_rewriteIndex (langName : String) (fragments : List LanguageDef)
+def assembleRaw_rewriteIndex (langName : String) (fragments : List LanguageDef.Source)
     (occurrence : (fragment : Fin fragments.length) ×
       Fin fragments[fragment].rewrites.length) :
     Fin (assembleRaw langName fragments).rewrites.length :=
   Fin.cast (by simp only [assembleRaw_rows])
     (List.flatMapIndex (·.rewrites) fragments occurrence)
 
-theorem assembleRaw_rewriteIndex_row (langName : String) (fragments : List LanguageDef)
+theorem assembleRaw_rewriteIndex_row (langName : String) (fragments : List LanguageDef.Source)
     (occurrence : (fragment : Fin fragments.length) ×
       Fin fragments[fragment].rewrites.length) :
     (assembleRaw langName fragments).rewrites[assembleRaw_rewriteIndex langName fragments occurrence] =
@@ -285,16 +285,16 @@ theorem assembleRaw_rewriteIndex_row (langName : String) (fragments : List Langu
   simpa only [assembleRaw_rows, assembleRaw_rewriteIndex, Fin.getElem_fin, Fin.val_cast] using
     List.getElem_flatMapIndex (·.rewrites) fragments occurrence
 
-theorem assembleRaw_rewriteIndex_bijective (langName : String) (fragments : List LanguageDef) :
+theorem assembleRaw_rewriteIndex_bijective (langName : String) (fragments : List LanguageDef.Source) :
     Function.Bijective (assembleRaw_rewriteIndex langName fragments) := by
   have bijective := (List.flatMapIndexEquiv (·.rewrites) fragments).bijective
   exact (Fin.castOrderIso (by simp only [assembleRaw_rows])).bijective.comp bijective
 
 /-- Empty fragments and duplicate rows do not merge physical occurrences. -/
 theorem assembleRaw_duplicate_rewrite_occurrences (rule : RewriteRule) :
-    let fragment : LanguageDef :=
+    let fragment : LanguageDef.Source :=
       { «name» := "Part", «types» := [], «terms» := [], «equations» := [], «rewrites» := [rule, rule] }
-    let fragments := [fragment, LanguageDef.empty "Empty", fragment]
+    let fragments := [fragment, LanguageDef.Source.empty "Empty", fragment]
     (assembleRaw "Whole" fragments).rewrites = [rule, rule, rule, rule] ∧
       (assembleRaw_rewriteIndex "Whole" fragments
         ⟨⟨0, by change (0 : Nat) < 3; decide⟩, ⟨1, by change (1 : Nat) < 2; decide⟩⟩).val = 1 ∧
@@ -308,14 +308,14 @@ theorem assembleRaw_duplicate_rewrite_occurrences (rule : RewriteRule) :
 
 /-- Decompose the real core into independent syntax, equality, and reduction
 fragments. This does not make the fragments individually closed or valid. -/
-def splitCore (language : LanguageDef) : List LanguageDef :=
+def splitCore (language : LanguageDef.Source) : List LanguageDef.Source :=
   [ { language with «equations» := [], «rewrites» := [] },
     { «name» := language.name, «types» := [], «terms» := [],
       «equations» := language.equations, «rewrites» := [] },
     { «name» := language.name, «types» := [], «terms» := [],
       «equations» := [], «rewrites» := language.rewrites } ]
 
-theorem assembleRaw_splitCore (language : LanguageDef) :
+theorem assembleRaw_splitCore (language : LanguageDef.Source) :
     assembleRaw language.name (splitCore language) = language := by
   cases language
   simp [assembleRaw_rows, splitCore]
@@ -323,7 +323,7 @@ theorem assembleRaw_splitCore (language : LanguageDef) :
 /-- Existing structural coproducts and native ordered assembly use exactly
 the same full declarations after the selected symbol renamings. -/
 theorem assembleRaw_coproduct (langName : String) (leftSymbols rightSymbols : LanguageDefSymbolMap)
-    (left right : LanguageDef) :
+    (left right : LanguageDef.Source) :
     assembleRaw langName
       [StructuralCoproduct.renameLanguage (langName ++ ".left") leftSymbols left,
        StructuralCoproduct.renameLanguage (langName ++ ".right") rightSymbols right] =
@@ -331,19 +331,19 @@ theorem assembleRaw_coproduct (langName : String) (leftSymbols rightSymbols : La
   simp [assembleRaw_rows, StructuralCoproduct.rawCoproduct]
 
 /-- Resolve imported nullary names only after the full signature is present. -/
-def assemble (langName : String) (fragments : List LanguageDef) : LanguageDef :=
+def assemble (langName : String) (fragments : List LanguageDef.Source) : LanguageDef.Source :=
   (assembleRaw langName fragments).resolveNullaryPatterns
 
-theorem assemble_clean (langName : String) (fragments : List LanguageDef)
+theorem assemble_clean (langName : String) (fragments : List LanguageDef.Source)
     (clean : (assembleRaw langName fragments).resolveNullaryClean = true) :
     assemble langName fragments = assembleRaw langName fragments :=
-  LanguageDef.resolveNullaryPatterns_eq_self_of_clean _ clean
+  LanguageDef.Source.resolveNullaryPatterns_eq_self_of_clean _ clean
 
-def admitCore? (langName : String) (fragments : List LanguageDef) : Option ValidatedLanguageDef :=
+def admitCore? (langName : String) (fragments : List LanguageDef.Source) : Option ValidatedLanguageDef :=
   let language := assemble langName fragments
   if valid : language.validate = [] then some ⟨language, valid⟩ else none
 
-theorem admitCore_isSome_iff (langName : String) (fragments : List LanguageDef) :
+theorem admitCore_isSome_iff (langName : String) (fragments : List LanguageDef.Source) :
     (admitCore? langName fragments).isSome = true ↔ (assemble langName fragments).validate = [] := by
   unfold admitCore?
   dsimp only
@@ -352,28 +352,28 @@ theorem admitCore_isSome_iff (langName : String) (fragments : List LanguageDef) 
 open Parsing.GrammarPresentationTransport
 
 theorem mapLanguage_assembleRaw (tokens : String ≃ String) (langName : String)
-    (fragments : List LanguageDef) :
+    (fragments : List LanguageDef.Source) :
     mapLanguage tokens (assembleRaw langName fragments) =
       assembleRaw langName (fragments.map (mapLanguage tokens)) := by
   simp [assembleRaw_rows, mapLanguage, List.flatMap_map, List.map_flatMap]
 
-theorem mapLanguage_nullaryLabels (tokens : String ≃ String) (language : LanguageDef) :
+theorem mapLanguage_nullaryLabels (tokens : String ≃ String) (language : LanguageDef.Source) :
     (mapLanguage tokens language).nullaryLabels = language.nullaryLabels := by
-  simp [LanguageDef.nullaryLabels, mapLanguage, mapRule, List.filterMap_map,
+  simp [LanguageDef.Source.nullaryLabels, mapLanguage, mapRule, List.filterMap_map,
     Function.comp_def]
   rfl
 
-theorem mapLanguage_resolveNullary (tokens : String ≃ String) (language : LanguageDef) :
+theorem mapLanguage_resolveNullary (tokens : String ≃ String) (language : LanguageDef.Source) :
     mapLanguage tokens language.resolveNullaryPatterns =
       (mapLanguage tokens language).resolveNullaryPatterns := by
-  unfold LanguageDef.resolveNullaryPatterns
+  unfold LanguageDef.Source.resolveNullaryPatterns
   rw [mapLanguage_nullaryLabels]
   rfl
 
 /-- Terminal changes commute with actual assembly and final name resolution.
 No grammatical equivalence is silently upgraded to an operational one. -/
 theorem mapLanguage_assemble (tokens : String ≃ String) (langName : String)
-    (fragments : List LanguageDef) :
+    (fragments : List LanguageDef.Source) :
     mapLanguage tokens (assemble langName fragments) =
       assemble langName (fragments.map (mapLanguage tokens)) := by
   rw [assemble, mapLanguage_resolveNullary, mapLanguage_assembleRaw]
@@ -625,18 +625,18 @@ def equation? : Term → Option Equation
   simp [equation, equation?, decodeList_encodeList]
 
 /-- Complete finite presentation data, before any execution-profile admission. -/
-def language (value : LanguageDef) : Term :=
+def language (value : LanguageDef.Source) : Term :=
   .application "LanguageDefV2" [.string value.name,
     encodeList typeDecl value.types, encodeList grammarRule value.terms,
     encodeList equation value.equations, encodeList rewriteTerm value.rewrites]
 
-def language? : Term → Option LanguageDef
+def language? : Term → Option LanguageDef.Source
   | .application "LanguageDefV2" [.string name, types, terms, equations, rewrites] => do
       pure ⟨name, ← decodeList typeDecl? types, ← decodeList grammarRule? terms,
         ← decodeList equation? equations, ← decodeList decodeRewrite? rewrites⟩
   | _ => none
 
-@[simp] theorem language_roundtrip (value : LanguageDef) :
+@[simp] theorem language_roundtrip (value : LanguageDef.Source) :
     language? (language value) = some value := by
   cases value
   simp [language, language?, decodeList_encodeList]

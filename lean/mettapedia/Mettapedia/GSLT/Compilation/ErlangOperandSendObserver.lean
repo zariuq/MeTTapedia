@@ -22,7 +22,7 @@ def trace (messages process : Pattern) := Pattern.apply "ErTraceSends" [messages
 
 def initial (process : Pattern) := trace valueList.empty process
 
-def install (language : LanguageDef) (self? : Option Nat) : LanguageDef := Id.run do
+def install (language : LanguageDef.Source) (self? : Option Nat) : LanguageDef.Source := Id.run do
   let v := Pattern.fvar
   let n := Pattern.apply
   let xs := v "messages"

@@ -50,7 +50,7 @@ This module connects the official grammar-shaped FOF carrier to the complete
 formula-level clausification pipeline.  A prepared input contains independent
 evidence that the official decoder accepts the source and that binder
 resolution succeeds.  From that evidence we retain seven actual authored
-LanguageDef executions:
+LanguageDef.Source executions:
 
 * official FOF AST to named FOF;
 * named FOF to binder-resolved FOF;
@@ -114,15 +114,15 @@ noncomputable def nnfPattern (input : PreparedInput) (polarity : Bool) : Pattern
 
 /-! ## Operational evidence retained at every boundary -/
 
-/-- Exact execution evidence for one authored LanguageDef at one finite
+/-- Exact execution evidence for one authored LanguageDef.Source at one finite
 contextual depth. -/
 structure ExactDerivation (base : BasePremiseEvaluator)
-    (language : LanguageDef) (source target : Pattern) where
+    (language : LanguageDef.Source) (source target : Pattern) where
   height : Nat
   exact : rewriteAt base language height source = [target]
 
 theorem ExactDerivation.stepAt {base : BasePremiseEvaluator}
-    {language : LanguageDef} {source target : Pattern}
+    {language : LanguageDef.Source} {source target : Pattern}
     (derivation : ExactDerivation base language source target) :
     StepAt base language derivation.height source target := by
   apply mem_rewriteAt_iff_stepAt.mp
@@ -130,7 +130,7 @@ theorem ExactDerivation.stepAt {base : BasePremiseEvaluator}
   simp
 
 noncomputable def exactDerivationOfStable
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {source target : Pattern}
     (stable : exists requiredFuel, forall fuel, requiredFuel <= fuel ->
       rewriteAt base language fuel source = [target]) :
@@ -316,7 +316,7 @@ theorem polarizedResolvedSatisfiable_iff_pipelineCnfSatisfiable
 
 /-- A successfully decoded and binder-resolved official FOF source is
 equisatisfiable with the final definitional CNF produced by the seven authored
-LanguageDef executions. -/
+LanguageDef.Source executions. -/
 theorem resolvedSatisfiable_iff_pipelineCnfSatisfiable
     (input : PreparedInput) (namingFrontier : Nat) :
     ResolvedSatisfiable input.resolved <->

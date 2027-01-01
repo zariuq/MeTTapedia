@@ -28,7 +28,7 @@ open ScopedHeapTransfer (coded)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 local instance : DecidableEq Tree := Interchange.Ground.structuralEq
 
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr} (c : Program l n ty)
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr} (c : Program l n ty)
 abbrev Subject (c : Program l n ty) := Term (SchemaSignature l (l.rewrites.get n) c.input.spec) [] ty
 
 def Program.headsAt (_c : Program l n ty) (table : List Nat) :=

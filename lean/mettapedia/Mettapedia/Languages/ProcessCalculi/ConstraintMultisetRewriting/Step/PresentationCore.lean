@@ -36,7 +36,7 @@ open scoped Commands
 
 open scoped ComputedViews
 
-def language : LanguageDef := module_language_view% ((elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption)
+def language : LanguageDef.Source := module_language_view% ((elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption)
 
 theorem elaborates : elaborateTheory Tcalc.library Tcalc.module ["Events"] = .ok language := by
   have reading : (elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption = some language := by decide +kernel

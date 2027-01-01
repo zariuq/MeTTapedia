@@ -28,14 +28,14 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- The actual module entry, including structural state/candidate syntax. -/
-def authoredLanguage : LanguageDef := module_language_view% Tcalc.language.toOption
+def authoredLanguage : LanguageDef.Source := module_language_view% Tcalc.language.toOption
 
 theorem authored_elaborates : Tcalc.language = .ok authoredLanguage := by
   have exactView : Tcalc.language.toOption = some authoredLanguage := by decide +kernel
   cases found : Tcalc.language with
   | error failure =>
       rw [found] at exactView
-      change (none : Option LanguageDef) = some authoredLanguage at exactView
+      change (none : Option LanguageDef.Source) = some authoredLanguage at exactView
       cases exactView
   | ok value =>
       rw [found] at exactView
@@ -67,7 +67,7 @@ theorem authored_inference_extraction :
   exact Calculus.extracted
 
 theorem authored_base_valid : authoredLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
   all_goals decide +kernel
 
 theorem tcalcLanguageDef_valid : tcalcLanguageDef.isValid = true := by

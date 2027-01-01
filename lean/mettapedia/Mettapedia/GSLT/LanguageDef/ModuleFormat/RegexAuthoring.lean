@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
-def authored : LanguageDef := languageDef! {
+def authored : LanguageDef.Source := languageDef! {
   name : "RegexDerivatives"
   types { ![str] as Scalar Regex Word Bool }
   terms {
@@ -100,10 +100,10 @@ def authored : LanguageDef := languageDef! {
 theorem authored_exact : authored = RegexTheory.theory := by rfl
 
 theorem authored_portable_recovery :
-    Portable.coreCodec.decode (Portable.coreCodec.encode authored) = some RegexTheory.theory := by
-  rw [Portable.coreCodec.decode_encode, authored_exact]
+    Portable.sourceCodec.decode (Portable.sourceCodec.encode authored) = some RegexTheory.theory := by
+  rw [Portable.sourceCodec.decode_encode, authored_exact]
 
-def namingControl : LanguageDef := languageDef! {
+def namingControl : LanguageDef.Source := languageDef! {
   name : "ExactNames"
   types { Proc }
   terms {
@@ -145,7 +145,7 @@ theorem qualified_name_is_not_shortened :
 theorem escaped_guillemets_are_not_core_data :
     namingControl.terms.head?.map GrammarRule.label ≠ some "«rx:k»" := by decide
 
-def escapedNamesControl : LanguageDef := languageDef! {
+def escapedNamesControl : LanguageDef.Source := languageDef! {
   name : "EscapedNames"
   types { «Object:Term» ![str] as «Native:Text» Scope.Kind }
   terms {

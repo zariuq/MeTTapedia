@@ -73,7 +73,8 @@ def premise (k : String) (d : LeanDecl) : Prop :=
     | "memberScope" => (∀ a ∈ ds, a.type.LevelWF U) ∧ (∀ a ∈ ds, a.value.LevelWF U) ∧
         ∀ a ∈ ds, a.value.ClosedN 0
     | "domains" => before
-    | "bodiesUnderHeaders" => after
+    | "bodiesUnderHeaders" =>
+        BodyClaims ext pg ((mutualInfos U s ds).foldl Env.extend E) eqs fr U s ds ∧ after
     | _ => False
   | .quotD => match k with
     | "builtInQuotient" => d = .quotD
@@ -87,7 +88,7 @@ def premise (k : String) (d : LeanDecl) : Prop :=
     | "unreserved" => ∀ ci ∈ Block.blockInfos block risk, isQuotFamily ci.name = false
     | "distinct" => ((Block.blockInfos block risk).map ConstInfo.name).Nodup
     | "formation" => Block.WF (Block.Judgment.ofList initial) (Block.InEnvOf E eqs (safetyOf risk))
-        (Block.Judgment.ofList headers) block ∧
+        (Block.Judgment.ofList headers) block risk ∧
         Block.LaidOut (Block.InEnvOf E eqs (safetyOf risk)) block ∧ before ∧ after
     | _ => False
 

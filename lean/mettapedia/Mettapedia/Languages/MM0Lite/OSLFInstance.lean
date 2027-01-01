@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.Framework.TypeSynthesis
 # MM0-Lite OSLF/GSLT Instance
 
 This connects MM0-Lite to the generic OSLF synthesis pipeline:
-`LanguageDef -> langOSLF -> modal/Galois structure`.
+`LanguageDef.Source -> langOSLF -> modal/Galois structure`.
 -/
 
 

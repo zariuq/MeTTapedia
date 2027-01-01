@@ -33,8 +33,8 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.Languages.CHR
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def baseLanguage? : Option LanguageDef := CHRMatchAuthoring.Match.language.toOption
-def baseLanguage : LanguageDef := module_language_view% baseLanguage?
+def baseLanguage? : Option LanguageDef.Source := CHRMatchAuthoring.Match.language.toOption
+def baseLanguage : LanguageDef.Source := module_language_view% baseLanguage?
 theorem baseLanguage_exact : baseLanguage? = some baseLanguage := by decide +kernel
 
 structure Vocabulary where
@@ -155,7 +155,7 @@ structure Prepared where
   program : Program
   vocabulary : Vocabulary
   entries : List Entry
-  compiled : LanguageDef
+  compiled : LanguageDef.Source
   deriving Repr
 
 def prepare (program : Program) (seeds : List Constraint) : Except String Prepared := do
@@ -170,7 +170,7 @@ def prepare (program : Program) (seeds : List Constraint) : Except String Prepar
     let some rule := program.rules[occurrence.rule]? | throw "invalid authored rule occurrence"
     let some compiled := compileRule? vocabulary query occurrence.head rule | throw "CHR head compilation refused"
     pure (Entry.mk occurrence rule.variables.eraseDups compiled)
-  let language : LanguageDef := { baseLanguage with
+  let language : LanguageDef.Source := { baseLanguage with
     name := "CHRCompiledMatch"
     terms := baseLanguage.terms ++ (List.range entries.length).map queryDeclaration
     rewrites := entries.map Entry.rule }

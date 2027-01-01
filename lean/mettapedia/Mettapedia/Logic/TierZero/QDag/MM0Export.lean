@@ -5836,7 +5836,7 @@ theorem grammar_no_collectionConstructor
     {rule : Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule} (hmem : rule ∈ grammar.terms)
     {pName : String} {kind : CollType} {elemTy : TypeExpr}
     (hshape : rule.bareParams = [.simple pName (.collection kind elemTy)]) : False := by
-  simp only [grammar, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.empty,
+  simp only [grammar, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.empty,
     List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl <;> simp [pair, vac, Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule.bareParams] at hshape
 
@@ -5893,7 +5893,7 @@ def qdControlsCodec : BindingCodec QDagPresentation.Controls.S where
     intro s op
     cases op with
     | constructor rule hmem hord hps =>
-        simp only [grammar, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.empty,
+        simp only [grammar, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.empty,
           List.mem_cons, List.not_mem_nil, or_false] at hmem
         rcases hmem with rfl | rfl
         · obtain ⟨hheq, har⟩ := grammar_pair_params_unique hps

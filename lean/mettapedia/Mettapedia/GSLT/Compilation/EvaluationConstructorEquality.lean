@@ -24,10 +24,10 @@ def ordinarySort : TermParam → Option String
   | .simple _ (.base s) => some s
   | _ => none
 
-def declarations (l : LanguageDef) : List (String × (String × List String)) :=
+def declarations (l : LanguageDef.Source) : List (String × (String × List String)) :=
   l.terms.filterMap fun g => do return (g.label,g.category,← g.params.mapM ordinarySort)
 
-def signature (l : LanguageDef) : Signature := fun h => ((declarations l).find? fun e => e.1 == h).map Prod.snd
+def signature (l : LanguageDef.Source) : Signature := fun h => ((declarations l).find? fun e => e.1 == h).map Prod.snd
 
 end Wire
 

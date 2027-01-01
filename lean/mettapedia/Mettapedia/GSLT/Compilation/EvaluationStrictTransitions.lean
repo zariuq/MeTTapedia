@@ -13,7 +13,7 @@ own traversal. A final halt only publishes an already returned root value.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
@@ -30,7 +30,7 @@ theorem contract_guest (m : Machine) (env : RelationEnv) {i : (Sig m).Kind} (r :
   rw [contract_iff]
   simp only [Root,r.2.2,eq_self,true_and,Mettapedia.GSLT.LanguageClasses.stepModulo_iff_step m.admitted.equationFree]
 
-theorem local_preserves {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
+theorem local_preserves {m : Machine} {n : Layout} {l : LanguageDef.Source} {sort : String}
     (checked : check m n l sort = true) (env : RelationEnv) {p q : Node m}
     (ok : Node.Good m (alphabet m.language sort) p) (transition : Local m env p q) :
     Node.Good m (alphabet m.language sort) q := by
@@ -42,7 +42,7 @@ theorem local_preserves {m : Machine} {n : Layout} {l : LanguageDef} {sort : Str
     exact ⟨ok.1,root_preserves checked env ok.2 r.2.2 ((contract_guest m env r u).mp takes)⟩
   | halt v => exact ok.2
 
-theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
+theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef.Source} {sort : String}
     (checked : check m n l sort = true) (guestEnv targetEnv : RelationEnv) (node : Node m)
     (good : Node.Good m (alphabet m.language sort) node) (out : Pattern) :
     Step targetEnv l (Node.wire m n sort node) out ↔

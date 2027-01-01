@@ -80,7 +80,7 @@ private theorem mkRulesAux_heads (idx : Nat) (rules : List FrozenPeTTaRule) :
       simp [mkRulesAux, headCtor?]
       exact ih (idx + 1)
 
-def toLanguageDef (cfg : FrozenPeTTaConfig) : LanguageDef := {
+def toRuntimeGrammar (cfg : FrozenPeTTaConfig) : RuntimeGrammar := {
   name := "FrozenPeTTa"
   types := ["Pattern"]
   terms := []
@@ -90,14 +90,14 @@ def toLanguageDef (cfg : FrozenPeTTaConfig) : LanguageDef := {
 
 /-! ## Lowering No-Loss Contracts -/
 
-theorem toLanguageDef_rewrite_count_preserved (cfg : FrozenPeTTaConfig) :
-    (toLanguageDef cfg).rewrites.length = cfg.rules.length := by
-  simpa [toLanguageDef] using mkRulesAux_length 0 cfg.rules
+theorem toRuntimeGrammar_rewrite_count_preserved (cfg : FrozenPeTTaConfig) :
+    (toRuntimeGrammar cfg).rewrites.length = cfg.rules.length := by
+  simpa [toRuntimeGrammar] using mkRulesAux_length 0 cfg.rules
 
-theorem toLanguageDef_rewrite_heads_preserved (cfg : FrozenPeTTaConfig) :
-    (toLanguageDef cfg).rewrites.map (fun r => headCtor? r.left) =
+theorem toRuntimeGrammar_rewrite_heads_preserved (cfg : FrozenPeTTaConfig) :
+    (toRuntimeGrammar cfg).rewrites.map (fun r => headCtor? r.left) =
       cfg.rules.map (fun r => headCtor? r.lhs) := by
-  simpa [toLanguageDef] using mkRulesAux_heads 0 cfg.rules
+  simpa [toRuntimeGrammar] using mkRulesAux_heads 0 cfg.rules
 
 def matchFactsAgainstSpace (facts : List Pattern) : Pattern → List Bindings
   | .apply "," [lhs, rhs] =>
@@ -152,7 +152,7 @@ def builtinsOfConfig (cfg : FrozenPeTTaConfig) : BuiltinTable :=
   mergeBuiltinTables coreIntrinsicBuiltins pettaBuiltins
 
 def toSpecBundle (cfg : FrozenPeTTaConfig) : SpecBundle := {
-  language := toLanguageDef cfg
+  language := toRuntimeGrammar cfg
   relationEnv := relationEnvOfTuples cfg.relationFacts
   builtins := builtinsOfConfig cfg
   policy := {

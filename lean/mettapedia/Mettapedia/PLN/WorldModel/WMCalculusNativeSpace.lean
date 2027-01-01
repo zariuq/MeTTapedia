@@ -37,7 +37,7 @@ open Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
 
 variable {Atom : Type}
 
-protected abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+protected abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A fixed candidate-list count is a native type on multiplicity spaces. -/

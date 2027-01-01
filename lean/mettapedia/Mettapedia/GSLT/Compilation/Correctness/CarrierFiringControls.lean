@@ -29,7 +29,7 @@ variable (k : CollType)
 def selection : RewriteRule :=
   { (select (marked k)).rule with bindings := some ⟨[],[]⟩ }
 
-def operations : LanguageDef :=
+def operations : LanguageDef.Source :=
   { wrappedGrammar (pair k (marked k)) with rewrites := [selection k] }
 
 def eraseHead := unwrap (bareLabels (pair k (marked k)))

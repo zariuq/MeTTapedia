@@ -41,7 +41,7 @@ private theorem headers_ne (n : Layout) (p q a b : String) (different : (p ++ a)
   have e := (String.append_right_inj n.stem).mp (by simpa only [String.append_assoc] using eq)
   exact different (congrArg (fun s : String => s.toList.head?) e)
 
-theorem finished_checked {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c) (root : String) :
+theorem finished_checked {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c) (root : String) :
     RootExecution.finishedChecked (layout l) {l with «rewrites» := rawRows c} root = true := by
   let n := layout l
   have ev (t : String) : n.eval t ≠ n.done_ root := headers_ne n _ _ _ _ (by simp)
@@ -80,9 +80,9 @@ private theorem filter_wrapped_types (n : Layout) (r : RewriteRule) (index : Nat
         simp [ControlShape.admits,contractionRule,wrapRule,Layout.reduce,equal,hit] at ih ⊢ <;> assumption
     | arrow | multiBinder | collection => simpa using ih
 
-private def Headed (l : LanguageDef) := ∀ r ∈ l.rewrites, ∃ h args, r.left = .apply h args
+private def Headed (l : LanguageDef.Source) := ∀ r ∈ l.rewrites, ∃ h args, r.left = .apply h args
 
-private theorem sort_mem {l : LanguageDef} (heads : Headed l) {g : GrammarRule} (inLang : g ∈ l.terms)
+private theorem sort_mem {l : LanguageDef.Source} (heads : Headed l) {g : GrammarRule} (inLang : g ∈ l.terms)
     {r : RewriteRule} (inRules : r ∈ l.rewrites) (matchHead : possibleHead g.label r.left = true) :
     .base g.category ∈ Uniform.WellFormedCheck.ruleSorts l r := by
   obtain ⟨h,args,lhs⟩ := heads r inRules
@@ -93,7 +93,7 @@ private theorem sort_mem {l : LanguageDef} (heads : Headed l) {g : GrammarRule} 
   change _ ∈ l.terms.filterMap _
   exact List.mem_filterMap.mpr ⟨g,inLang,by simp⟩
 
-private theorem wrapped_at {n : Layout} {l : LanguageDef} (heads : Headed l) {g : GrammarRule} (inLang : g ∈ l.terms)
+private theorem wrapped_at {n : Layout} {l : LanguageDef.Source} (heads : Headed l) {g : GrammarRule} (inLang : g ∈ l.terms)
     (r : RewriteRule) (mem : r ∈ l.rewrites) (index : Nat) :
     (wrappers n l (r,index)).filter (fun row => (ControlShape.first (n.reduce g.category) g.label).admits row.left) =
       if possibleHead g.label r.left then [contractionRule n r index g.category (n.wrapperName r)] else [] := by
@@ -112,7 +112,7 @@ private theorem flat_filter {α β} (xs : List α) (test : α → Bool) (out : �
   | nil => rfl
   | cons x xs ih => cases h : test x <;> simp [h,ih]
 
-theorem contraction_candidates {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem contraction_candidates {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (heads : ∀ r ∈ l.rewrites, ∃ h args, r.left = .apply h args) {g : GrammarRule} (inLang : g ∈ l.terms) :
     let n := layout l
     (rawRows c).filter (fun r => (ControlShape.first (n.reduce g.category) g.label).admits r.left) =
@@ -153,7 +153,7 @@ theorem contraction_candidates {l : LanguageDef} {s : Spec} {c : Code} (em : emi
 contractions. This literal inventory concerns constructor terms with no
 pending formal applications. The higher-order reader resolves those before
 it presents a tree to a consumer of this fragment. -/
-structure OrdinarySource (l : LanguageDef) : Prop where
+structure OrdinarySource (l : LanguageDef.Source) : Prop where
   ordinary : ∀ g ∈ l.terms, SortedExecution.ordinaryParams g = true ∧ LanguageDef.WellSorted.usesBareCollection? g = false
   headed : ∀ r ∈ l.rewrites, ∃ g ∈ l.terms, ∃ args, r.left = .apply g.label args
   direct : ∀ r ∈ l.rewrites, r.premises = [] ∧ r.bindings = none ∧ binderFree r.left = true
@@ -172,7 +172,7 @@ private theorem readable (n : Layout) (r : RewriteRule) (i : Nat) (sort : String
   exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨List.isEmpty_iff.mpr prem,capture r plain prem free⟩,
     capture q noBind prem noLambda⟩
 
-private theorem table {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+private theorem table {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (src : OrdinarySource l) {g : GrammarRule} (inLang : g ∈ l.terms) :
     ScopedContraction.table (layout l) l {l with «rewrites» := rawRows c} g.category g.label = true := by
   let n := layout l
@@ -221,7 +221,7 @@ private theorem all_base_slots {m : Machine} (src : OrdinarySource m.language) :
     have right : (order.head == g.label) = true := List.find?_some
       (p := fun r : Control.AuthoredEvaluation.Order => r.head == g.label) find
     obtain ⟨g',other,name,p,atPos,_⟩ := m.admitted.strategy.slots order (List.mem_of_find?_eq_some find) i inside
-    have same := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid)
+    have same := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid)
       other member (name.trans (eq_of_beq right))
     subst g'
     have field : g.params[i]? = some p := by simpa using atPos

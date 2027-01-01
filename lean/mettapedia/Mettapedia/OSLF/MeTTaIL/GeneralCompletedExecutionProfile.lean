@@ -43,7 +43,7 @@ def consume (name : String) : RewriteRule where
   left := two
   right := done
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "completed-equation-frontier"
   types := ["Term"]
   terms := [

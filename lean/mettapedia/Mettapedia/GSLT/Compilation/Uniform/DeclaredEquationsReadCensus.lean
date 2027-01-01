@@ -146,13 +146,13 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationEquiv)
 open Mettapedia.GSLT.Corpus
 
 /-- The rows of a presentation: its rewrites and both orientations of its equations. -/
-def rows (language : LanguageDef) : List RewriteRule :=
+def rows (language : LanguageDef.Source) : List RewriteRule :=
   language.rewrites ++ language.equations.flatMap fun equation => [orientedRule equation .forward, orientedRule equation .reverse]
 
 /-- **The census row of a presentation**: its equations, those declaring their binding dependencies, the sides of
 those that are not linear, its rows whose matched side is not linear, its rows whose matched side does not read by the
 capture convention, and whether its declared orientations are read alike. -/
-def censusRow (language : LanguageDef) : ℕ × ℕ × ℕ × ℕ × ℕ × Bool :=
+def censusRow (language : LanguageDef.Source) : ℕ × ℕ × ℕ × ℕ × ℕ × Bool :=
   let declared := language.equations.filter (·.bindings.isSome)
   (language.equations.length, declared.length,
     (declared.flatMap fun equation => [equation.left, equation.right]).countP

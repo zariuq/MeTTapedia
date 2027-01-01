@@ -20,7 +20,7 @@ open EvaluationMetagraphValues (tree)
 open EvaluationStoredEquation (Snapshot data_guard)
 open Mettapedia.Machines.Refocusing (Context BranchingStrategy)
 
-structure Tables (O : Type) (l : LanguageDef) where
+structure Tables (O : Type) (l : LanguageDef.Source) where
   equations : Snapshot O l
   facts : FactTable O
   disjoint : ∀ i, equations.occurrence i ∉ facts.entries.map Prod.fst
@@ -51,23 +51,23 @@ structure Receipt (O : Type) where
   result : Pattern
   deriving DecidableEq, Repr
 
-def eligible {O : Type} [DecidableEq O] {l : LanguageDef} (tables : Tables O l) (st : Store O) (o : O) (whole : Pattern) : Bool :=
+def eligible {O : Type} [DecidableEq O] {l : LanguageDef.Source} (tables : Tables O l) (st : Store O) (o : O) (whole : Pattern) : Bool :=
   liveRead st (o,tree whole) && (List.finRange l.rewrites.length).all (fun i => tables.equations.occurrence i != o) &&
     !(tables.facts.entries.map Prod.fst).contains o
 
-theorem eligible_iff {O : Type} [DecidableEq O] {l : LanguageDef} (tables : Tables O l) (st : Store O) (o : O) (whole : Pattern) :
+theorem eligible_iff {O : Type} [DecidableEq O] {l : LanguageDef.Source} (tables : Tables O l) (st : Store O) (o : O) (whole : Pattern) :
     eligible tables st o whole = true ↔ o ∈ st.live ∧ st.label o = tree whole ∧
       (∀ i, tables.equations.occurrence i ≠ o) ∧ o ∉ tables.facts.entries.map Prod.fst := by
   simp [eligible,List.all_eq_true,and_assoc]
 
-def readSchema? {O : Type} [DecidableEq O] {l : LanguageDef} (tables : Tables O l) (st : Store O) (i : Fin l.rewrites.length) : Option Schema := do
+def readSchema? {O : Type} [DecidableEq O] {l : LanguageDef.Source} (tables : Tables O l) (st : Store O) (i : Fin l.rewrites.length) : Option Schema := do
   let row := l.rewrites[i]
   let qs ← calls? row
   let expected := body row qs
   let o := tables.equations.occurrence i
   if liveRead st (o,tree expected.syntax) then Schema.read? (st.label o) else none
 
-theorem readSchema_iff {O : Type} [DecidableEq O] {l : LanguageDef} (tables : Tables O l) (st : Store O)
+theorem readSchema_iff {O : Type} [DecidableEq O] {l : LanguageDef.Source} (tables : Tables O l) (st : Store O)
     (i : Fin l.rewrites.length) (qs : List Call) (call : calls? l.rewrites[i] = some qs) (schema : Schema) :
     readSchema? tables st i = some schema ↔ schema = body l.rewrites[i] qs ∧ liveRead st (tables.equations.occurrence i,tree schema.syntax) = true := by
   let name := tables.equations.occurrence i

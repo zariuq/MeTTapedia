@@ -56,7 +56,7 @@ theorem actual_constructors {m : Machine} {c : Code} (em : emit m = .ok c) :
   rw [emitted_program em (LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree)]
   simp [BlockProvenance.program,LanguageDef.ModuleSource.StaticInterface.Blocks.blockList,rowPresentation,writtenPresentation]
 
-theorem continuation_sort_declared {l : LanguageDef} (s : Spec) {root : String} (home : root ∈ l.typeNames) :
+theorem continuation_sort_declared {l : LanguageDef.Source} (s : Spec) {root : String} (home : root ∈ l.typeNames) :
     (layout l).kont root ∈ (rowPresentation l s).typeNames := by
   let g := constructorRow ((layout l).halt root) ((layout l).kont root) []
   have mem : g ∈ (rowPresentation l s).terms := fixed_member home (by simp [g,sortCtors])
@@ -67,7 +67,7 @@ theorem guest_valid_in_signature {m : Machine} {c : Code} (em : emit m = .ok c)
     Certificate (rowPresentation m.language m.spec) r := by
   let l := m.language
   let sig := rowPresentation m.language m.spec
-  have original := certificate_of_validate (LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil m.language m.admitted.valid r present)
+  have original := certificate_of_validate (LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil m.language m.admitted.valid r present)
   have terms : constructors c = sig.terms := actual_constructors em
   have protect {x : String} (id_ : x ∈ schemaIdentifiers r) (clean : x ∉ constructorLabels l) : x ∉ constructorLabels sig := by
     intro conflict
@@ -88,7 +88,7 @@ theorem guest_valid_in_signature {m : Machine} {c : Code} (em : emit m = .ok c)
   · simp [quiet]
   · intro x mem outside
     apply protect _ (original.unboundAvoidConstructors x mem outside)
-    simp [LanguageDef.patternFvarNames,quiet] at mem
+    simp [LanguageDef.Source.patternFvarNames,quiet] at mem
     simp only [schemaIdentifiers,ruleNames,List.mem_append]
     tauto
   · intro x mem
@@ -102,7 +102,7 @@ theorem guest_valid_in_signature {m : Machine} {c : Code} (em : emit m = .ok c)
     simp only [schemaIdentifiers,ruleNames,List.mem_append]
     tauto
 
-protected theorem outer_refs {sig : LanguageDef} {h : String} {x : Pattern} {k : String}
+protected theorem outer_refs {sig : LanguageDef.Source} {h : String} {x : Pattern} {k : String}
     (header : (h,2) ∈ constructorSignatures sig) (body : x.constructorRefs ⊆ constructorSignatures sig) :
     (Pattern.apply h [x,.fvar k]).constructorRefs ⊆ constructorSignatures sig := by
   intro ref mem
@@ -159,23 +159,23 @@ theorem wrapped_validation {m : Machine} {c : Code} (em : emit m = .ok c)
       change x ∈ (r.typeContext ++ [_]).map Prod.fst
       rw [List.map_append]
       exact List.mem_append_left _ entry
-    simp [w,contractionRule,wrapRule,app,var_,LanguageDef.patternFvarNames,quiet,Pattern.freeFvarNames] at mem
-    simp [LanguageDef.patternFvarNames,quiet] at old unbound
+    simp [w,contractionRule,wrapRule,app,var_,LanguageDef.Source.patternFvarNames,quiet,Pattern.freeFvarNames] at mem
+    simp [LanguageDef.Source.patternFvarNames,quiet] at old unbound
     have equal : x = k → x ∉ constructorLabels sig := fun e => e ▸ kFresh
     tauto
   · intro x mem
     apply src.bindersAvoidConstructors x
-    simpa [w,contractionRule,wrapRule,app,var_,quiet,LanguageDef.patternBinderNames] using mem
+    simpa [w,contractionRule,wrapRule,app,var_,quiet,LanguageDef.Source.patternBinderNames] using mem
   · intro e mem unused
     rcases List.mem_append.mp mem with old | new_
     · apply src.unusedAvoidConstructors e old
-      simp [w,contractionRule,wrapRule,app,var_,LanguageDef.patternFvarNames,quiet,Pattern.freeFvarNames] at unused ⊢
+      simp [w,contractionRule,wrapRule,app,var_,LanguageDef.Source.patternFvarNames,quiet,Pattern.freeFvarNames] at unused ⊢
       tauto
     · obtain rfl := List.mem_singleton.mp new_; exact kFresh
   · intro x mem
     have old := src.rightBound x
-    simp [w,contractionRule,wrapRule,app,var_,quiet,LanguageDef.patternFvarNames,Pattern.freeFvarNames] at mem ⊢
-    simp [LanguageDef.patternFvarNames,quiet] at old
+    simp [w,contractionRule,wrapRule,app,var_,quiet,LanguageDef.Source.patternFvarNames,Pattern.freeFvarNames] at mem ⊢
+    simp [LanguageDef.Source.patternFvarNames,quiet] at old
     exact mem.imp old id
 
 #print axioms wrapped_validation

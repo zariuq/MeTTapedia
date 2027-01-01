@@ -59,7 +59,7 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same)
 /-- **A carrier grants a cut** at a sort, with a unit: the kind's elements are frames, the carrier
 flattens with that unit, the unit is formed at the sort, and every bare carrier of the kind at the
 sort's category has that category for element type, so a contractum spliced back keeps the sort. -/
-def CutCarrier (language : LanguageDef) (s : Index) (ct : CollType) (frame : TypingFrame)
+def CutCarrier (language : LanguageDef.Source) (s : Index) (ct : CollType) (frame : TypingFrame)
     (unit : Option String) : Prop :=
   language.rewrites.any (FrameSet.elementRule · ct) = true ∧ carrierUnit language frame = some unit ∧
     unitFormedAt language s unit = true ∧
@@ -67,7 +67,7 @@ def CutCarrier (language : LanguageDef) (s : Index) (ct : CollType) (frame : Typ
 
 /-- **The sorted addressed step**: a step at a sort, at an address, whose witness names at each node
 the declaration that types it. The root is read at the hole's sort. -/
-inductive SortedFramedAt (language : LanguageDef) (root : Index → Pattern → Pattern → Prop) :
+inductive SortedFramedAt (language : LanguageDef.Source) (root : Index → Pattern → Pattern → Prop) :
     Index → Pattern → Address → List TypingFrame → Pattern → Prop
   | root {s : Index} {a b : Pattern} : root s a b → SortedFramedAt language root s a [] [] b
   | argument {s : Index} {c : String} {args : List Pattern} {i d : Nat} {rule : GrammarRule}
@@ -122,7 +122,7 @@ inductive SortedFramedAt (language : LanguageDef) (root : Index → Pattern → 
         (.collection .vec (elems.take start ++ splice ⟨.vec, unit⟩ y ++ elems.drop (start + len)) rest)
 
 /-- Enlarging the root relation preserves an addressed firing and its witness. -/
-theorem SortedFramedAt.mono {language : LanguageDef} {root larger : Index → Pattern → Pattern → Prop}
+theorem SortedFramedAt.mono {language : LanguageDef.Source} {root larger : Index → Pattern → Pattern → Prop}
     (le : root ≤ larger) {s : Index} {source target : Pattern} {address : Address}
     {via : List TypingFrame} (step : SortedFramedAt language root s source address via target) :
     SortedFramedAt language larger s source address via target := by
@@ -140,7 +140,7 @@ theorem SortedFramedAt.mono {language : LanguageDef} {root larger : Index → Pa
 
 section Refill
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem argument_refill_via {s : Index} {c : String} {args : List Pattern} {d : Nat}
     {rule : GrammarRule} {i : Nat} {name : String} {type : TypeExpr} {y : Pattern}
@@ -328,7 +328,7 @@ end Refill
 
 /-- **A sorted addressed step keeps formation**, when its root does at its sort. No determinism and
 no sorted declaration: the witness supplies the frames. -/
-theorem sortedFramedAt_formed {language : LanguageDef} {root : Index → Pattern → Pattern → Prop}
+theorem sortedFramedAt_formed {language : LanguageDef.Source} {root : Index → Pattern → Pattern → Prop}
     (rootFormed : ∀ {s : Index} {r r' : Pattern}, root s r r' → Formed language s r → Formed language s r')
     {s : Index} {a : Pattern} {p : Address} {via : List TypingFrame} {b : Pattern}
     (step : SortedFramedAt language root s a p via b) : Formed language s a → Formed language s b := by
@@ -369,7 +369,7 @@ theorem sortedFramedAt_formed {language : LanguageDef} {root : Index → Pattern
 
 /-- **The witness reads the sort of the step's hole**: the root fires at the sort the witness's
 declarations read. -/
-theorem typeAtVia_of_sortedFramedAt {language : LanguageDef} {root : Index → Pattern → Pattern → Prop}
+theorem typeAtVia_of_sortedFramedAt {language : LanguageDef.Source} {root : Index → Pattern → Pattern → Prop}
     {s : Index} {a : Pattern} {p : Address} {via : List TypingFrame} {b : Pattern}
     (step : SortedFramedAt language root s a p via b) :
     ∃ s' r r', root s' r r' ∧ typeAtVia language s.2 a p via = some s'.2 := by
@@ -431,7 +431,7 @@ declaration whose conversion contains the steps at every typed occurrence. -/
 
 section Occurrences
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 /-- The terms formed at a sort. -/
 abbrev Carrier (s : Index) : Type := {p : Pattern // Formed language s p}
@@ -624,7 +624,7 @@ theorem keepLaw_modulo_sets {elems : List Pattern} {rest : Option String} {i : N
 /-- **A sorted addressed step is a conversion** of the declaration of all addressed occurrences, when
 its root keeps formation and its contractions are laws, and every set a keep selects gains a new
 member, so no witness repeats a member. No determinism and no sorted declaration. -/
-theorem sortedFramedAt_conversion {language : LanguageDef}
+theorem sortedFramedAt_conversion {language : LanguageDef.Source}
     (laws : SortedRel (Carrier language) →o SortedRel (Carrier language))
     {root : Index → Pattern → Pattern → Prop}
     (rootFormed : ∀ {s : Index} {r r' : Pattern}, root s r r' → Formed language s r → Formed language s r')
@@ -747,7 +747,7 @@ the declarations the checked source term gives. No determinism. -/
 
 section Checked
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem applicationVia_of_checked {s : Index} {c : String} {args : List Pattern} {rule : GrammarRule}
     {d : Nat} (formed : Formed language s (.apply c args)) (found : checkedRule language s c args = some rule)
@@ -937,7 +937,7 @@ end Checked
 /-- **The checked signature's conversion is contained in the conversion of all addressed
 occurrences**: every checked frame is a typed occurrence, and every checked law is a law at a typed
 occurrence. -/
-theorem conversion_checked_le {language : LanguageDef}
+theorem conversion_checked_le {language : LanguageDef.Source}
     (laws : SortedRel (Carrier language) →o SortedRel (Carrier language)) {s : Index}
     {x y : Carrier language s}
     (related : Conversion ((signatureChecked language).declaration laws) s x y) :
@@ -1026,7 +1026,7 @@ theorem conversion_checked_le {language : LanguageDef}
 /-- **The deterministic collapse**: with labels and collection choices deterministic and the cut
 erasure exact, a sorted addressed step is a sorted step over the searched frames, whatever its
 witness. -/
-theorem sortedFramed_of_sortedFramedAt {language : LanguageDef} (deterministic : Deterministic language)
+theorem sortedFramed_of_sortedFramedAt {language : LanguageDef.Source} (deterministic : Deterministic language)
     (erasure : ErasureExact language) {root : Index → Pattern → Pattern → Prop} {s : Index}
     {a : Pattern} {p : Address} {via : List TypingFrame} {b : Pattern}
     (step : SortedFramedAt language root s a p via b) :
@@ -1120,7 +1120,7 @@ theorem sortedFramed_of_sortedFramedAt {language : LanguageDef} (deterministic :
 
 /-- **The converse at the canonical witness**: where the cut erasure is exact, a sorted addressed step
 whose witness is the checked source term's declarations is a sorted step over the checked frames. -/
-theorem sortedFramed_checked_of_sortedFramedAt {language : LanguageDef} (erasure : ErasureExact language)
+theorem sortedFramed_checked_of_sortedFramedAt {language : LanguageDef.Source} (erasure : ErasureExact language)
     {root : Index → Pattern → Pattern → Prop} {s : Index} {a : Pattern} {p : Address}
     {via : List TypingFrame} {b : Pattern} (step : SortedFramedAt language root s a p via b) :
     viaChecked language s.1 [] s.2 a p = some via →

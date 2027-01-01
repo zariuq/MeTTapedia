@@ -26,7 +26,7 @@ open GuestDepth (Receipt readScopedAnswer)
 
 /-- Reconstruct the receipt using the source declaration's capture
 inventory. Captures used under a rule's own binders carry abstractions. -/
-def captureKey (language : LanguageDef) : Witness → Option Pattern
+def captureKey (language : LanguageDef.Source) : Witness → Option Pattern
   | .rule ordinal bindings premises => do
     let rule ← language.rewrites[ordinal]?
     let plan ← (Source.ScopedPremises.compile language rule).toOption

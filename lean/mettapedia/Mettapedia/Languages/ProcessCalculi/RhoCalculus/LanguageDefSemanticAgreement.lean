@@ -9,7 +9,7 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 
 /-!
-# Agreement of generic LanguageDef semantics with established rho semantics
+# Agreement of generic LanguageDef.Source semantics with established rho semantics
 
 The generic semantic construction and the established rho GSLT both derive
 their process carrier, static equations, and reduction from the exact
@@ -581,7 +581,7 @@ negative example is intentionally a syntax predicate rather than an alternate
 OSLF: it demonstrates why an equation-sensitive predicate is rejected at the
 semantic boundary. -/
 
-/-- The closed inert process transported into the generic LanguageDef-derived
+/-- The closed inert process transported into the generic LanguageDef.Source-derived
 rho carrier. -/
 def presentedClosedNil : rhoReflectiveGSLT.Term :=
   presentedRhoProcessEquiv.symm closedNil

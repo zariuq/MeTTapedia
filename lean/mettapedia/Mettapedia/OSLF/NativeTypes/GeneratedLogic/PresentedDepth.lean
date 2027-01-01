@@ -188,7 +188,7 @@ theorem allOf_settled {xs : List (Option Bool)} (done : ∀ x ∈ xs, ∃ b, x =
       · rfl
     exact ⟨true,by rw [ite_eq_left all]⟩
 
-variable {env : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {env : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
   {domain : Pattern → Bool} {test : Formula 0 → Bool}
   {d : Decider env language reading} {fuel : ℕ}
 

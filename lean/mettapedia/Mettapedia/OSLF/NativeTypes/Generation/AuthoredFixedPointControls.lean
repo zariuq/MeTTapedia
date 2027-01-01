@@ -83,7 +83,7 @@ def run (position : Fin (BindingPipeline.plan installed.operational.generated).s
        (installed.check output.greatestCertificate
         (.term .nil output.greatestCode (FixedPointSyntax.predicateType (domain installed position))) == .accepted))
 
-def exercise (language : LanguageDef) (malformed : Bool := false)
+def exercise (language : LanguageDef.Source) (malformed : Bool := false)
     (disabled : List NativeLogic.Feature := []) : Option (Except NativeLogic.CheckResult Bool) :=
   let logic := {BindingPipeline.Controls.fullLogic with
     native := ⟨NativeLogic.full.enabled.filter (fun feature => !disabled.contains feature)⟩}

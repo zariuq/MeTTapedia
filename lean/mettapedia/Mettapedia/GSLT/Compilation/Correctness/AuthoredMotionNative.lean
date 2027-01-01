@@ -104,7 +104,7 @@ theorem available (q : Query T) (ps : List (Query T)) :
     obtain ⟨⟨i,b⟩,offered,ps,seen,_,rfl⟩ := read
     exact ⟨i,b,(reader T).entered offered,seen⟩
 
-variable (host : LanguageDef) (env : Engine.RelationEnv)
+variable (host : LanguageDef.Source) (env : Engine.RelationEnv)
 
 def joint : System (Caller T) (Query T) (Application T) (Address T) where
   language _ := host

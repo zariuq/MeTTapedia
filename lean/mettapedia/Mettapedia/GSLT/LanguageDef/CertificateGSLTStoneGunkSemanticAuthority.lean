@@ -75,7 +75,7 @@ def freeToPerfectRule : RuleSchema :=
 
 def definition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "stone-gunk-semantic-authority")
+    (LanguageDef.Source.empty "stone-gunk-semantic-authority")
     { judgments :=
         [{ head := "stone-gunk", arity := 0 },
          { head := "stone-free-ultrafilters", arity := 0 },
@@ -84,12 +84,12 @@ def definition : CalculusLanguageDef :=
       rules := [witnessGunkRule, gunkToFreeRule, freeToPerfectRule] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem emptyLanguage_terms (name : String) :
-    (LanguageDef.empty name).terms = [] :=
+    (LanguageDef.Source.empty name).terms = [] :=
   rfl
 
 theorem definition_valid : definition.isValid = true := by

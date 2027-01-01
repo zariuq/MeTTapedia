@@ -14,7 +14,7 @@ more: a receiver that waits on several channels at once, a receiver that stays
 after it fires, and a firing condition consulted from outside the term.
 
 All three are presentation data rather than new machinery.  This module builds
-them as an ordinary `LanguageDef`:
+them as an ordinary `LanguageDef.Source`:
 
 * **N-ary joins.**  The join of arity `n` is *generated* from `n`, not written
   out per arity: `joinRule` computes its channel and value variables, its bag of
@@ -290,7 +290,7 @@ def parDeclaration : GrammarRule where
 /-- **The platform presentation**, generated from the arities it supports.  Both
 join families at every supported arity, each with its guard, together with the
 formers they mention. -/
-def rhoPlatform (arities : List Nat) : LanguageDef where
+def rhoPlatform (arities : List Nat) : LanguageDef.Source where
   name := "RhoPlatform"
   types := [TypeDecl.plain "Proc", TypeDecl.plain "Name"]
   terms :=
@@ -434,7 +434,7 @@ def valueP : Pattern := .apply "P" []
 def valueQ : Pattern := .apply "Q" []
 
 /-- The supported presentation. -/
-def platform : LanguageDef := rhoPlatform [2]
+def platform : LanguageDef.Source := rhoPlatform [2]
 
 /-- A receiver on both channels, with one output on each. -/
 def board : Pattern := .collection .hashBag
@@ -572,7 +572,7 @@ def Ply.arity : Ply → Nat
 def Ply.rule (ply : Ply) : RewriteRule := joinRule ply.arity
 
 /-- The presentation supporting every ply. -/
-def platform : LanguageDef := rhoPlatform [1, 2, 3]
+def platform : LanguageDef.Source := rhoPlatform [1, 2, 3]
 
 /-- Every ply's join is in the presentation. -/
 theorem Ply.rule_mem (ply : Ply) : ply.rule ∈ platform.rewrites := by

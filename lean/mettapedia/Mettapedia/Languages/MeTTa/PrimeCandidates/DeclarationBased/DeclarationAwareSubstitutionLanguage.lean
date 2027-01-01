@@ -346,15 +346,15 @@ theorem substitutionDelta_policy :
 theorem substitutionTarget_valid :
     (substitutionDelta.apply checked.1).isValid = true := by
   have validatedLanguage :
-      (substitutionDelta.apply checked.1).toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+      (substitutionDelta.apply checked.1).toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [substitutionDelta, CalculusLanguageExtension.apply, checked,
         DeclarationAwareDataLanguage.checked,
         DeclarationAwareDataLanguage.definition,
         DeclarationAwareDataLanguage.constructorArities,
         DeclarationAwareDataLanguage.dataConstructor,
         DeclarationAwareDataLanguage.kernelDataType,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validatedLanguage]

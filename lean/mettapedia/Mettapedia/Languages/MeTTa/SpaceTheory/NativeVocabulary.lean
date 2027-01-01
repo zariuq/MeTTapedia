@@ -29,7 +29,7 @@ namespace Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-open Mettapedia.OSLF.MeTTaIL.Syntax (Equation LanguageDef Pattern RewriteRule TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Equation LanguageDef.Source Pattern RewriteRule TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Match (applyBindings binderFree binderFreeList matchPattern)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
@@ -48,7 +48,7 @@ def contribution (atom : Content) : Option Contribution :=
 def parts (atoms : List Atom) : Option (List Contribution) :=
   (atoms.map content).mapM contribution
 
-def present (order : Order) (base : LanguageDef) (atoms : List Atom) : Option PresentedSpace :=
+def present (order : Order) (base : LanguageDef.Source) (atoms : List Atom) : Option PresentedSpace :=
   (parts atoms).map fun found => ⟨atoms, assemble order base found⟩
 
 theorem written_definition (l r : Atom) :
@@ -91,12 +91,12 @@ private theorem compiled_rule (atom : Content) {part : Contribution} (built : co
 
 /-- Both sides are typed in the actual finite context carried by a
 definition or equation, rather than by a global assignment to names. -/
-def AtomSides (language : LanguageDef) (context : List (String × TypeExpr))
+def AtomSides (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (left right : Pattern) : Prop :=
   HasType language (fun name => context.lookup name) [] left atomSort ∧
     HasType language (fun name => context.lookup name) [] right atomSort
 
-private theorem atomSides_extend {source target : LanguageDef}
+private theorem atomSides_extend {source target : LanguageDef.Source}
     (types : source.types ⊆ target.types) (terms : source.terms ⊆ target.terms)
     {context : List (String × TypeExpr)} {left right : Pattern}
     (typed : AtomSides source context left right) : AtomSides target context left right :=
@@ -134,7 +134,7 @@ theorem contribution_equation_typed (atom : Content) {part : Contribution}
 /-- Typing of all of the snapshot's newly authored definitions and equations.
 No restriction on spellings or right-only variables is required for typing.
 The operational treatment of a right-only variable is a separate choice. -/
-theorem snapshot_declarations_typed (order : Order) (base : LanguageDef) (atoms : List Atom)
+theorem snapshot_declarations_typed (order : Order) (base : LanguageDef.Source) (atoms : List Atom)
     {space : PresentedSpace} (built : present order base atoms = some space)
     (types : GroundData.dataLanguage.types ⊆ base.types)
     (terms : GroundData.dataLanguage.terms ⊆ base.terms) :
@@ -194,7 +194,7 @@ theorem instantiated_body (atom : Content) {part : Contribution}
   rw [body]
   exact GroundData.instantiated_schema_decodes binding right
 
-theorem aligned (order : Order) (base : LanguageDef) (atoms : List Atom)
+theorem aligned (order : Order) (base : LanguageDef.Source) (atoms : List Atom)
     (baseAligned : isUnconditionalAligned base = true)
     {space : PresentedSpace} (loaded : present order base atoms = some space) :
     isUnconditionalAligned space.language = true := by
@@ -205,7 +205,7 @@ theorem aligned (order : Order) (base : LanguageDef) (atoms : List Atom)
 /-- This characterizes steps of the encoded Pattern presentation.
 Native equation observations use `SpaceTheory.AtomEquations`:
 the unrestricted Pattern context may enter a literal's representation. -/
-theorem encoded_step_iff (order : Order) (base : LanguageDef) (atoms : List Atom)
+theorem encoded_step_iff (order : Order) (base : LanguageDef.Source) (atoms : List Atom)
     (baseAligned : isUnconditionalAligned base = true)
     {space : PresentedSpace} (loaded : present order base atoms = some space)
     (premises : BasePremiseEvaluator) (input output : Pattern) :

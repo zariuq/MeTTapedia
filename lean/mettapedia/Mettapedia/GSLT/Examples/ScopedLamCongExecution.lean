@@ -66,7 +66,7 @@ def lamCongRule : RewriteRule :=
          { «name» := "C", site := .premise 0 0 1, path := [],
            arguments := [.bvar 0] }] } }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { lambdaScoped with «rewrites» := [betaRule, lamCongRule] }
 
 def localStep : ScopedStepPremise :=
@@ -81,30 +81,30 @@ theorem lamCong_premise_compiles :
     Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise.check,
     Mettapedia.GSLT.LanguageDef.WellSorted.checkHasType,
     localStep, language, lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
+    LanguageDef.Source.resolveNullaryPatterns, LanguageDef.Source.resolveNullaryWith,
+    LanguageDef.Source.nullaryLabels, LanguageDef.Source.ofRows,
     lamCongRule, term]
   decide +kernel
 
 /-- The two rules are admitted together by the authored language validator,
 not only by the binding checker for a chosen individual rule. -/
 theorem authored_language_valid : language.validate = [] := by
-  simp [LanguageDef.validate, language, lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
+  simp [LanguageDef.Source.validate, language, lambdaScoped,
+    LanguageDef.Source.resolveNullaryPatterns, LanguageDef.Source.resolveNullaryWith,
+    LanguageDef.Source.nullaryLabels, LanguageDef.Source.ofRows,
     RewriteRule.resolveNullary, Premise.resolveNullary,
     Pattern.resolveNullary, Pattern.resolveNullaryList,
-    LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors, LanguageDef.premisePatterns,
-    LanguageDef.premiseLocallyScoped, LanguageDef.premiseStepTypeExprs,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.constructorRefs,
+    LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseLocallyScoped, LanguageDef.Source.premiseStepTypeExprs,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseProducedFvarNames,
+    LanguageDef.Source.premiseForAllParams, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
     Pattern.constructorRefsList, Pattern.freeFvarNames,
     Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, LanguageDef.typeNames,
+    Pattern.isWellScopedListAt, LanguageDef.Source.typeNames,
     TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
     betaRule, lamCongRule, term]
@@ -116,11 +116,11 @@ theorem authored_binding_declarations_valid :
   rw [authored_language_valid]
   simp only [List.isEmpty_nil, Bool.true_and]
   simp [language, betaRule, lamCongRule, lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
+    LanguageDef.Source.resolveNullaryPatterns, LanguageDef.Source.resolveNullaryWith,
+    LanguageDef.Source.nullaryLabels, LanguageDef.Source.ofRows,
     admittedFor, dependencySortsDeclared, occurrenceDepthAtSite?,
     siteBinderDepth?, sitePattern?, occurrenceDepthAt?, quantifiedBody?,
-    dependencies?, Pattern.isGroundAt, LanguageDef.typeNames, term]
+    dependencies?, Pattern.isGroundAt, LanguageDef.Source.typeNames, term]
   decide +kernel
 
 /-- The local premise sites really have depth one, including the root of

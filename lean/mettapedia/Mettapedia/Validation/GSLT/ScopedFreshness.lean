@@ -63,7 +63,7 @@ def explicit (docs : Files Document) : Decode (List (String × Bool)) := do
     let i := if mixed then 1 else 0
     let w := Witness.rule i args (if supply then [.base args] else [])
     AuthoredFormation.execute .empty free [] termSort termSort before w after s (steps termSort [i]) 0
-  let retained := fun (l : LanguageDef) =>
+  let retained := fun (l : LanguageDef.Source) =>
     l.rewrites.map (·.premises) == List.replicate 2 [.freshness ⟨"a",.fvar "p"⟩]
   return [
     ("selected source",retained e.language),
@@ -153,7 +153,7 @@ def literals (docs : Files Document) : Decode (List (String × Bool)) := do
     let proof := Witness.rule 3 args [.base args,.forAll children]
     AuthoredFormation.execute .empty free [] termSort termSort (.apply "Batch" [p,terms])
       proof (atom "Ok") s (steps termSort (3 :: items.map fun _ => 4)) 0
-  let profile := fun (l : LanguageDef) =>
+  let profile := fun (l : LanguageDef.Source) =>
     l.rewrites.map (fun r => r.premises.length) == [1,1,2,2,0,1,1,0,1]
   return [
     ("core guards",profile core.language && OrderedQueries.noPrimitive core.language),

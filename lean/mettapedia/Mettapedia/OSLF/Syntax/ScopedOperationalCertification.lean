@@ -36,7 +36,7 @@ stored occurrence ordinal selects that history and endpoint from the oracle.
 A nonrecursive premise must receive no child history; its own base result was
 already certified when the skeleton was formed. -/
 def PremiseSkeleton.Selected
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -59,7 +59,7 @@ def PremiseSkeleton.Selected
 frame. This is the local reverse of projecting an executable frame to a
 fixed constructor; the only extra hypothesis is the exact oracle selection. -/
 theorem selected_premise_has_frame
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -107,7 +107,7 @@ theorem selected_premise_has_frame
 list has one entry per step premise, in author order; every such entry must
 occur at the ordinal stored by its premise skeleton. -/
 def RunSkeleton.Selected
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -132,7 +132,7 @@ premise run with exactly its materialized events and intermediate assignments.
 The result is proof relevant: repeated child endpoints retain their selected
 occurrence ordinals. -/
 theorem selected_run_has_frame
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -214,7 +214,7 @@ oracle-occurrence test is an actual firing of the authored bounded executor.
 This is the converse at one polynomial layer; recursive child execution is
 supplied by the chosen lower-fuel oracle. -/
 theorem selected_rule_executes
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern)
     (shape : RuleSkeleton RuleHistory relEnv lang ambient source target)
     (childHistories : List RuleHistory)
@@ -250,7 +250,7 @@ theorem selected_rule_executes
 the ordered histories decoded from those subtrees are exactly the results
 selected by its root skeleton's oracle ordinals. This condition is stronger
 than mere existence of a free derivation. -/
-inductive CertifiedTree (relEnv : RelationEnv) (lang : LanguageDef) :
+inductive CertifiedTree (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     (judgment : Judgment) →
     (presentation relEnv lang).Derivation () judgment → Prop where
   | roll {fuel ambient : Nat} {source target : Pattern}
@@ -286,7 +286,7 @@ private theorem mapM_some_histories (histories : List RuleHistory) :
 execution. The certificate checks each child recursively and preserves the
 root premise ordinals and event order. -/
 theorem certified_tree_executes
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (tree : (presentation relEnv lang).Derivation () judgment)
     (certified : CertifiedTree relEnv lang judgment tree) :
@@ -338,7 +338,7 @@ theorem shapeOfAdmitted_selected
 /-- Projecting an actual ordered premise run to its fixed skeleton retains
 exactly the oracle selection proofs required by the certification predicate. -/
 theorem selected_projected_run
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -393,7 +393,7 @@ theorem selected_projected_run
 free tree, not just a free tree with the same endpoints. Its decoder returns
 the exact retained history, including selected premise ordinals. -/
 theorem runtime_to_certified_tree
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern)
     (history : RuleHistory)
     (executed : (history, target) ∈
@@ -488,7 +488,7 @@ theorem runtime_to_certified_tree
 fragment of the free scoped operational model. The certificate retains
 recursive binding contexts, premise order, histories and oracle ordinals. -/
 theorem certified_tree_iff_execution
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern)
     (history : RuleHistory) :
     (∃ tree : (presentation relEnv lang).Derivation ()

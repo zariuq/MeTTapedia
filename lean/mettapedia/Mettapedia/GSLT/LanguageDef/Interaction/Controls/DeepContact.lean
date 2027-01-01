@@ -41,15 +41,15 @@ def deepRule : RewriteRule where
   right := join (.fvar "x") (.fvar "y")
 
 /-- The contact signature with the unwrapping rule. -/
-def contactDeep : LanguageDef :=
+def contactDeep : LanguageDef.Source :=
   { name := "Contact"
     types := ["Proc"]
     terms := terms
     equations := []
     rewrites := [deepRule] }
 
-theorem deepRule_validates : LanguageDef.validateRewrite contactDeep deepRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem deepRule_validates : LanguageDef.Source.validateRewrite contactDeep deepRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -57,7 +57,7 @@ theorem deepRule_validates : LanguageDef.validateRewrite contactDeep deepRule = 
 
 /-- The theory passes the declaration gate. -/
 theorem contactDeep_validate_eq_nil : contactDeep.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide
@@ -81,7 +81,7 @@ def deepPresentation : InteractivePresentation where
   interactionHeaded := by rfl
 
 theorem deep_executionFlowErrors_eq_nil : contactDeep.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     obtain rfl : rule = deepRule := List.mem_singleton.mp membership
@@ -99,7 +99,7 @@ def deep : IGSLT where
     { relationModes := []
       admitted :=
         { lang := contactDeep
-          admitted := LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes _
+          admitted := LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes _
             contactDeep_validate_eq_nil deep_executionFlowErrors_eq_nil }
       exactLanguage := rfl }
 

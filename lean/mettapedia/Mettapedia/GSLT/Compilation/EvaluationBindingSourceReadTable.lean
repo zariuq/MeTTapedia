@@ -28,14 +28,14 @@ open private ordinary_control from Mettapedia.GSLT.Compilation.EvaluationBinding
 open private control_head headers_ne from Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 open private contraction_law from Mettapedia.GSLT.Compilation.EvaluationBindingSourceTable
 
-structure SettledRow (l : LanguageDef) (r : RewriteRule) : Prop where
+structure SettledRow (l : LanguageDef.Source) (r : RewriteRule) : Prop where
   specified : CheckedBindingRead.alreadySpecified r = true
   left : LocatedSyntax l r.left
   right : LocatedSyntax l r.right
   leftForm : RepresentedGuest l r.left
   rightForm : RepresentedGuest l r.right
 
-private theorem outer_head (l : LanguageDef) (r : RewriteRule) {h : String} {xs : List Pattern}
+private theorem outer_head (l : LanguageDef.Source) (r : RewriteRule) {h : String} {xs : List Pattern}
     (shape : r.left = .apply h xs) (ordinary : h ≠ Pattern.evalHead) :
     ∃ ys, (representRow l r).left.eraseBinderMetadata = .apply h ys := by
   simp [representRow,CollectionLiteralKinds.rekindRule,explicitSubstRule,bindNamesRule,etaLongRule,shape,
@@ -59,7 +59,7 @@ private theorem dismiss {head sort h : String} (n : Layout) (different : h ≠ n
     | nil => rfl
     | cons y ys => cases ys <;> simp [ControlShape.admits,different]
 
-private theorem transport (q : ControlShape) (sig : LanguageDef) (xs ys : List RewriteRule)
+private theorem transport (q : ControlShape) (sig : LanguageDef.Source) (xs ys : List RewriteRule)
     (read : List.Forall₂ ReadRow (xs.map (representRow sig)) ys)
     (row : ∀ a ∈ xs, ∀ b, ReadRow (representRow sig a) b → pick q b = pick q a) :
     ys.filterMap (pick q) = xs.filterMap (pick q) := by
@@ -71,7 +71,7 @@ private theorem transport (q : ControlShape) (sig : LanguageDef) (xs ys : List R
       simp only [List.filterMap_cons,row a List.mem_cons_self _ here]
       rw [ih _ rest (fun v mem => row v (List.mem_cons_of_mem _ mem))]
 
-private theorem read_table {l : LanguageDef} {s : Spec} {c : Code} {e : ModuleProgram.Entry}
+private theorem read_table {l : LanguageDef.Source} {s : Spec} {c : Code} {e : ModuleProgram.Entry}
     (valid : l.validate = []) (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
     (settled : ∀ r ∈ l.rewrites, SettledRow l r)
@@ -123,7 +123,7 @@ private theorem read_table {l : LanguageDef} {s : Spec} {c : Code} {e : ModulePr
 /-- Every public entry returned by the reader of a generated module has the
 exact guest contraction relation at this head. Code emission and its checked
 representation stage are obtained from the source conditions. -/
-theorem public_contractions_iff {l : LanguageDef} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
+theorem public_contractions_iff {l : LanguageDef.Source} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)

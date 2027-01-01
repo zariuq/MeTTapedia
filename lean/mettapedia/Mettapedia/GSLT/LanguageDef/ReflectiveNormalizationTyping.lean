@@ -21,7 +21,7 @@ open WellSorted
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
-variable {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+variable {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
 
 /-- Invert a unary constructor using its uniquely selected authored row. -/
 theorem unary_constructor_inv
@@ -41,7 +41,7 @@ theorem unary_constructor_inv
   rw [parameters] at args
   exact ⟨resultEq, args.simple_cons_inv.1⟩
 
-theorem quote_inv (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+theorem quote_inv (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {payload : Pattern} {result : TypeExpr}
     (typed : HasType language free bound (.apply declaration.quoteConstructor [payload]) result) :
     result = .base declaration.nameSort ∧
@@ -49,7 +49,7 @@ theorem quote_inv (witness : LanguageDef.ReflectivePresentationWitness language 
   have inverted := unary_constructor_inv witness.quoteUnique witness.quoteParameters typed
   simpa only [witness.quoteCategory] using inverted
 
-theorem drop_inv (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+theorem drop_inv (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {payload : Pattern} {result : TypeExpr}
     (typed : HasType language free bound (.apply declaration.dropConstructor [payload]) result) :
     result = .base declaration.processSort ∧
@@ -60,7 +60,7 @@ theorem drop_inv (witness : LanguageDef.ReflectivePresentationWitness language d
 /-- The single quote/drop contraction returns a term of its original name
 sort. No operational Drop contraction is introduced. -/
 theorem finishNormalizeReflective_hasType
-    (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+    (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {constructor : String}
     {arguments : List Pattern} {result : TypeExpr}
     (typed : HasType language free bound (.apply constructor arguments) result) :
@@ -102,7 +102,7 @@ mutual
   /-- Reflective normalization preserves every declaration-derived type,
   not just the source calculus's process fragment. -/
   theorem normalizeReflective_hasType
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       HasType language free bound (normalizeReflective declaration pattern) type := by
@@ -122,7 +122,7 @@ mutual
         exact .collectionConstructor membership parameters (normalizeReflective_elements witness elementsTyped)
 
   theorem normalizeReflective_arguments
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {patterns : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound patterns parameters) :
@@ -134,7 +134,7 @@ mutual
           (normalizeReflective_hasType witness headTyped) (normalizeReflective_arguments witness tailTyped)
 
   theorem normalizeReflective_elements
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {patterns : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound patterns type) :

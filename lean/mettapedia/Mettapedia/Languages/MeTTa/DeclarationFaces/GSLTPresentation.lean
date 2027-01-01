@@ -40,7 +40,7 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.DeclarationFaces
 
 open Tm
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern RewriteRule LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern RewriteRule LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.Match (matchPattern matchArgs applyBindings mergeBindings Bindings
   binderFree binderFreeList ruleDepthAligned_of_binderFree)
 open Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction (rootReducts step_iff_mem_rootReducts
@@ -480,7 +480,7 @@ def encRule (e : Equation S) : RewriteRule :=
     right := enc name e.rhs }
 
 /-- **The presentation of a program**: its equations as rewrite rules. -/
-def presentation (P : Program S) : LanguageDef :=
+def presentation (P : Program S) : LanguageDef.Source :=
   { name := "declaration", types := [], terms := [], equations := [],
     rewrites := P.map (encRule name) }
 

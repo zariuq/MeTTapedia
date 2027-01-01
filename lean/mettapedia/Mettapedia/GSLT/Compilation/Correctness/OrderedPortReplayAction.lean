@@ -32,7 +32,7 @@ open Converting (Request Ready)
 open ContextualReduction (Judgment)
 open Converting (Ledger)
 
-variable {I J R : Type} {L K M : LanguageDef} {S : Sites L} {T : Sites K} {U : Sites M}
+variable {I J R : Type} {L K M : LanguageDef.Source} {S : Sites L} {T : Sites K} {U : Sites M}
     {E F G : RelationEnv} {f g : Action}
     {site : S.Site → T.Site} {next : T.Site → U.Site}
     {a : Request S.Site} {b : Request T.Site} {c : Request U.Site} {q h : Judgment}

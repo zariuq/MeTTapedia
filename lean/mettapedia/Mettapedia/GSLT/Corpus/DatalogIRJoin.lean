@@ -50,7 +50,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `DatalogIRJoin.module`, read from its module source. -/
-def datalogJoin : LanguageDef := module_language_view% DatalogIRJoin.language.toOption
+def datalogJoin : LanguageDef.Source := module_language_view% DatalogIRJoin.language.toOption
 
 theorem datalogJoin_loaded : DatalogIRJoin.language.toOption = some datalogJoin := by kernel_reflexivity
 

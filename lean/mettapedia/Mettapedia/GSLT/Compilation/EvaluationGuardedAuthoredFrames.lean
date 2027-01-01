@@ -184,7 +184,7 @@ theorem site_frames_of_inventory {p : EvaluationLocalWords.Program} {mode head :
     (member : g ∈ p.presentation.terms) (site : NativeRootFallback.Site p mode head) (owner : site.constructor = g)
     (ports : (g : GrammarRule) → List (Physical.Port g)) (read : readPorts p mode g = some (ports g))
     (order : site.fields = Physical.portIndices (ports g))
-    {l : LanguageDef} {before after_ : List RewriteRule}
+    {l : LanguageDef.Source} {before after_ : List RewriteRule}
     (rows : l.rewrites = before ++ Physical.frameInventory NativeTable.layout p.presentation.terms ports ++ after_)
     (left : Physical.FrameDisjoint NativeTable.layout g (ports g) before)
     (right : Physical.FrameDisjoint NativeTable.layout g (ports g) after_) : site.frames l = true := by

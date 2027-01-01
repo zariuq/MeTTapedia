@@ -22,10 +22,10 @@ all rows of a required interface. -/
 def suppliedSignature (library : List (String × Module)) (m : Module) (path : Path) (args : List Expr) :=
   (applyTheory library m path args).toOption.map fun (name,value) =>
     let l := represent name value
-    { Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.empty "signature" with «types» := l.types, terms := l.terms }
+    { Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.empty "signature" with «types» := l.types, terms := l.terms }
 
 theorem check_with_supplied {library : List (String × Module)} {m : Module} {target : Path} {args : List Expr}
-    {supplied : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} (known : suppliedSignature library m target args = some supplied)
+    {supplied : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} (known : suppliedSignature library m target args = some supplied)
     (required : Path) (requiredArgs : List Expr) :
     (checkApplication library m required target requiredArgs args).toOption =
       (applyTheory library m required requiredArgs).toOption.map (fun v => check (represent v.1 v.2) supplied) := by

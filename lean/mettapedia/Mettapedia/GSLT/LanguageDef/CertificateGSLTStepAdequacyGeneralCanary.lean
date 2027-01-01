@@ -101,7 +101,7 @@ def pairCongRule : RewriteRule :=
     left := termPair (.fvar "p") (.fvar "q")
     right := termPair (.fvar "pAfter") (.fvar "qAfter") }
 
-def pairLanguage : LanguageDef :=
+def pairLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-general-adequacy-canary"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
@@ -112,8 +112,8 @@ def pairLanguage : LanguageDef :=
 theorem pairAdequate :
     languageDirectTraceAdequate pairLanguage = true := by
   simp [languageDirectTraceAdequate, pairLanguage, mkRule, pairCongRule,
-    LanguageDef.isEquationFree, LanguageDef.usesCollection,
-    LanguageDef.hasAlgebraDeclarations, genUnit, genThunk, genPair,
+    LanguageDef.Source.isEquationFree, LanguageDef.Source.usesCollection,
+    LanguageDef.Source.hasAlgebraDeclarations, genUnit, genThunk, genPair,
     TermParam.typeExpr, TypeExpr.mentionsCollection,
     rewriteDirectTraceAdequate, tracePremisesModed, patternHoleSkeleton,
     patternsHoleSkeleton, patternClosedSkeleton,
@@ -130,10 +130,10 @@ private theorem pairCongId_spelling :
     ("step-rewrite-" ++ "pair-cong" : String) = "step-rewrite-pair-cong" := rfl
 
 private theorem canary_validate :
-    (stepTraceDefinition directCanary).toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    (stepTraceDefinition directCanary).toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [stepTraceDefinition, directCanary, pairLanguage, genType, genUnit,
-      genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
+      genThunk, genPair, LanguageDef.Source.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
 theorem canary_valid :
@@ -302,7 +302,7 @@ def orphanRule : RewriteRule :=
     left := termUnit
     right := .fvar "x" }
 
-def orphanLanguage : LanguageDef :=
+def orphanLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-general-adequacy-orphan"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
@@ -327,10 +327,10 @@ private theorem orphanId_spelling :
     ("step-rewrite-" ++ "orphan" : String) = "step-rewrite-orphan" := rfl
 
 private theorem orphan_validate :
-    (stepTraceDefinition orphanDirect).toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    (stepTraceDefinition orphanDirect).toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [stepTraceDefinition, orphanDirect, orphanLanguage, genType, genUnit,
-      genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
+      genThunk, genPair, LanguageDef.Source.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
 theorem orphan_valid :
@@ -416,7 +416,7 @@ def substRule : RewriteRule :=
     left := termUnit
     right := substTarget }
 
-def substLanguage : LanguageDef :=
+def substLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-general-adequacy-subst"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
@@ -440,10 +440,10 @@ private theorem substId_spelling :
   rfl
 
 private theorem subst_validate :
-    (stepTraceDefinition substDirect).toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    (stepTraceDefinition substDirect).toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [stepTraceDefinition, substDirect, substLanguage, genType, genUnit,
-      genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
+      genThunk, genPair, LanguageDef.Source.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
 theorem subst_valid :
@@ -527,7 +527,7 @@ def bagRule : RewriteRule :=
     left := .collection .hashBag [.fvar "x", .fvar "y"] none
     right := termPair (.fvar "x") (.fvar "y") }
 
-def bagLanguage : LanguageDef :=
+def bagLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-general-adequacy-bag"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
@@ -552,10 +552,10 @@ private theorem bagId_spelling :
     ("step-rewrite-" ++ "bag-pair" : String) = "step-rewrite-bag-pair" := rfl
 
 private theorem bag_validate :
-    (stepTraceDefinition bagDirect).toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    (stepTraceDefinition bagDirect).toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [stepTraceDefinition, bagDirect, bagLanguage, genType, genUnit,
-      genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
+      genThunk, genPair, LanguageDef.Source.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
 theorem bag_valid :
@@ -700,7 +700,7 @@ def queryRule : RewriteRule :=
     left := termUnit
     right := .fvar "x" }
 
-def queryLanguage : LanguageDef :=
+def queryLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-general-adequacy-query"
     types := [genType]
     terms := [genUnit, genThunk, genPair]

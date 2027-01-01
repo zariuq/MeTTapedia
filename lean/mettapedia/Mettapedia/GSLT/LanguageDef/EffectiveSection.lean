@@ -45,7 +45,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 
 namespace ComputableSetoidSection
 
-variable {language : LanguageDef} {sort : LangSort language}
+variable {language : LanguageDef.Source} {sort : LangSort language}
   {relation : Setoid (WellSorted.ClosedTerm language sort)}
 
 /-- A section on the closed terms of a sort is effective when a computable

@@ -155,9 +155,9 @@ theorem mp_cache_exact : CacheAgrees calibrationProfile mpRules mpCache := by
     Except.bind, Except.pure]
 
 private theorem mp_cache_language_valid :
-    mpCache.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [mpCache, cacheLanguage, dataConstructor, calibrationProfile, LanguageDef.typeNames,
+    mpCache.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [mpCache, cacheLanguage, dataConstructor, calibrationProfile, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem mp_cache_valid : mpCache.isValid = true := by
@@ -345,9 +345,9 @@ theorem dtt_cache_exact : CacheAgrees calibrationProfile dttRules dttCache := by
     Except.pure]
 
 private theorem dtt_cache_language_valid :
-    dttCache.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [dttCache, cacheLanguage, dataConstructor, calibrationProfile, LanguageDef.typeNames,
+    dttCache.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [dttCache, cacheLanguage, dataConstructor, calibrationProfile, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem dtt_cache_valid : dttCache.isValid = true := by
@@ -582,9 +582,9 @@ theorem hotg_cache_exact : CacheAgrees calibrationProfile hotgRules hotgCache :=
     Except.bind, Except.pure]
 
 private theorem hotg_cache_language_valid :
-    hotgCache.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [hotgCache, cacheLanguage, dataConstructor, calibrationProfile, LanguageDef.typeNames,
+    hotgCache.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [hotgCache, cacheLanguage, dataConstructor, calibrationProfile, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem hotg_cache_valid : hotgCache.isValid = true := by

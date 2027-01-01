@@ -47,7 +47,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit OCamlControllerSource
 
-theorem append_returns (state : State) (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem append_returns (state : State) (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : List (String × TypeExpr)) (table : ProviderSnapshot) (fields : ProviderCacheExecution.Fields)
     (signatures : table.signatures = provider.signatures)
     (operator : OCaml.Primitive) (arguments : List OCaml.Value) (result : OCaml.Result) :

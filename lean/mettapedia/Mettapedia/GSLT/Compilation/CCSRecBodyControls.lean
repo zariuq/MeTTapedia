@@ -197,7 +197,7 @@ theorem row_laws {out : ModuleProgram.Output procSort} (made : publicCompile = .
 theorem call_tau_query : ∃ (out : ModuleProgram.Output procSort) (fuel : Nat),
     publicCompile = .ok out ∧ out.askMove provider [] start continuation fuel = .yes := by
   obtain ⟨out,h⟩ := emitted
-  have canonical := (congrArg LanguageDef.eraseBinderMetadata (entry_views h).1).trans Corpus.ccsRec_canonical
+  have canonical := (congrArg LanguageDef.Source.eraseBinderMetadata (entry_views h).1).trans Corpus.ccsRec_canonical
   obtain ⟨sorted,data⟩ := row_laws h
   let s : ObjectTerm out.entry.language.eraseBinderMetadata [] procSort :=
     ⟨start,by rw [canonical]; exact checkOpenPatternWellSorted_sound (by decide +kernel)⟩

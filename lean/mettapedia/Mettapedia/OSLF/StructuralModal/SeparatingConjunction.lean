@@ -338,7 +338,7 @@ No hypothesis beyond the carrier declaration is needed.  The admitted class is
 not chosen: it is read off the same sorting judgement the derived law is
 conditioned on, so the statement is discharged rather than assumed. -/
 theorem permInvariantOn_of_bagCarrier
-    {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule}
     (declaration : CollectionCarrierRule language rule .hashBag) :
     PermInvariantOn (EquationEquiv base language) .hashBag
       (fun elements =>
@@ -349,7 +349,7 @@ theorem permInvariantOn_of_bagCarrier
 /-- The cut of such a presentation really is a separating conjunction: it is
 symmetric on every decomposition the presentation sorts. -/
 theorem sepConj_comm_of_bagCarrier
-    {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule}
     (declaration : CollectionCarrierRule language rule .hashBag)
     {left right : Pattern → Prop} {term : Pattern}
     (split : SepConj (EquationEquiv base language) .hashBag left right term)
@@ -495,7 +495,7 @@ theorem satisfiesModuloOver_cut (equiv : Pattern → Pattern → Prop)
 every decomposition the presentation sorts: the connective really is separating,
 by the presentation's own derived permutation law. -/
 theorem satisfiesModuloOver_cut_comm
-    {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule}
     (declaration : CollectionCarrierRule language rule .hashBag)
     (span : ReductionSpan Pattern) (left right : Formula) (pattern : Pattern)
     (holds : EquationInvariance.satisfiesModuloOver (EquationEquiv base language)
@@ -519,7 +519,7 @@ empty collection, so no `single` former has to be added to the language: it is
 cleanly derived where the law holds, and where the law does not hold there is
 no singleton to name. -/
 theorem satisfiesModuloUsing_cut_reaches_element
-    (relEnv : RelationEnv) (lang : LanguageDef) (kind : CollType)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (kind : CollType)
     (element : Pattern) (inner : Formula)
     (singletonLaw : (langGSLTUsing relEnv lang).Equiv element
       (.collection kind [element] none))
@@ -550,7 +550,7 @@ open Mettapedia.GSLT.SeparationAlgebra
 
 /-- A declared bare associative collection former: an authored rule whose single
 parameter is a collection of its own category, declaring flattening. -/
-structure AssociativeFormer (language : LanguageDef) (rule : GrammarRule)
+structure AssociativeFormer (language : LanguageDef.Source) (rule : GrammarRule)
     (kind : CollType) (algebra : CollectionAlgebra) : Prop where
   declared : AlgebraRule language rule kind algebra
   flattens : algebra.flatten = true
@@ -558,7 +558,7 @@ structure AssociativeFormer (language : LanguageDef) (rule : GrammarRule)
 
 namespace AssociativeFormer
 
-variable {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {algebra : CollectionAlgebra}
 
 theorem elementsHaveType_append {free : FreeTypeContext} {bound : List TypeExpr}
@@ -582,12 +582,12 @@ theorem collection_sorted (former : AssociativeFormer language rule kind algebra
     ((GrammarRule.bareParams_of_bare rule former.bare).trans parameters) typed
 
 /-- The terms of the former's category in one typing context. -/
-abbrev SortedTerm (language : LanguageDef) (rule : GrammarRule) (free : FreeTypeContext)
+abbrev SortedTerm (language : LanguageDef.Source) (rule : GrammarRule) (free : FreeTypeContext)
     (bound : List TypeExpr) : Type :=
   {term : Pattern // HasSort language free bound term rule.category}
 
 /-- Equivalence modulo the presentation's equations, on sorted terms. -/
-def setoid (base : BasePremiseEvaluator) (language : LanguageDef) (rule : GrammarRule)
+def setoid (base : BasePremiseEvaluator) (language : LanguageDef.Source) (rule : GrammarRule)
     (free : FreeTypeContext) (bound : List TypeExpr) :
     Setoid (SortedTerm language rule free bound) where
   r first second := EquationEquiv base language first.1 second.1
@@ -863,7 +863,7 @@ def seqRule : GrammarRule :=
     algebra? := some { flatten := true, unit := none } }
 
 /-- The presentation: two atoms and the sequence former, and no equations. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "sequences", types := [], terms := [atomRule "A", atomRule "B", seqRule],
     equations := [], rewrites := [] }
 

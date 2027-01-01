@@ -87,7 +87,7 @@ structure GFSemantics where
       Different atoms at the same pattern produce different queries. -/
   atomQuery : String → Pattern → Pattern
   /-- The OSLF language definition providing the reduction relation. -/
-  lang : LanguageDef
+  lang : LanguageDef.Source
   /-- A computable representative of each equation class.  Evidence queries
       pass through this section so that they are semantic observations while
       retaining exact pointwise world-model revision. -/

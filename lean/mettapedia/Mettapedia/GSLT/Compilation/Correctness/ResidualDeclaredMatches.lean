@@ -91,7 +91,7 @@ theorem oriented (k : Nat) (e : Equation) (dir : Orientation) :
     orientedRule (law k e) dir = rule k (orientedRule e dir) := by
   cases dir <;> rfl
 
-variable (env : Engine.RelationEnv) (l : LanguageDef) (fuel : Nat)
+variable (env : Engine.RelationEnv) (l : LanguageDef.Source) (fuel : Nat)
 
 theorem premiseAt {p : Premise} (safe : avoids (width l) p) (bs out : Bindings) :
     PremiseAt (base (width l) env) (language (width l) l) fuel bs (lower (width l) p) out ↔

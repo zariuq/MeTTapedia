@@ -435,7 +435,7 @@ def lowerRules : List RewriteRule → Except Refusal (List (Tm × Tm))
 
 /-- **Compile an authored language to transform schemas.** `Machines.rootRules` reads
 them as the program. -/
-def compile (language : LanguageDef) : Except Refusal (List (Tm × Tm)) :=
+def compile (language : LanguageDef.Source) : Except Refusal (List (Tm × Tm)) :=
   if language.equations.isEmpty && !language.hasAlgebraDeclarations then lowerRules language.rewrites
   else .error .staticEquations
 
@@ -481,7 +481,7 @@ theorem lowerRules_origins : ∀ {rules : List RewriteRule} {schemas : List (Tm 
           exact .cons (lowerRule_origin first) (lowerRules_origins others)
 
 /-- **Coverage.** Every authored rewrite has its schema, in order, and no other schema exists. -/
-theorem compile_origins {language : LanguageDef} {schemas : List (Tm × Tm)}
+theorem compile_origins {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : compile language = .ok schemas) : List.Forall₂ Origin language.rewrites schemas := by
   unfold compile at compiled
   split at compiled
@@ -510,12 +510,12 @@ theorem exists_rule {rules : List RewriteRule} {schemas : List (Tm × Tm)}
       · obtain ⟨rule, ruleMember, origin⟩ := ih later
         exact ⟨rule, List.mem_cons_of_mem _ ruleMember, origin⟩
 
-theorem compile_plain {language : LanguageDef} {schemas : List (Tm × Tm)}
+theorem compile_plain {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : compile language = .ok schemas) : PlainRules language := fun _ member => by
   obtain ⟨_, _, origin⟩ := exists_schema (compile_origins compiled) member
   exact ⟨origin.premiseFree, origin.aligned⟩
 
-theorem compile_closed {language : LanguageDef} {schemas : List (Tm × Tm)}
+theorem compile_closed {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : compile language = .ok schemas) :
     ∀ schema ∈ schemas, ∀ x ∈ unknowns schema.2, x ∈ unknowns schema.1 := by
   intro schema member x inRight
@@ -527,7 +527,7 @@ theorem compile_closed {language : LanguageDef} {schemas : List (Tm × Tm)}
 
 /-! ## Exactness -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {schemas : List (Tm × Tm)}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
 
 /-- A source reduction is a root rewrite of the encoded row. -/
 theorem rootStep_of_step (compiled : compile language = .ok schemas) {source target : Pattern}
@@ -573,7 +573,7 @@ theorem rootStep_encode_iff (compiled : compile language = .ok schemas) (source 
 /-! ## On the step -/
 
 /-- The authored language under its own one-step reduction. -/
-def sourceSystem (relEnv : RelationEnv) (language : LanguageDef) : GSLT :=
+def sourceSystem (relEnv : RelationEnv) (language : LanguageDef.Source) : GSLT :=
   equalityGSLT Pattern (Step (engineBasePremises relEnv) language)
 
 /-- A source term is hosted by its row. -/
@@ -649,7 +649,7 @@ def chooseSecond : RewriteRule where
   right := .fvar "y"
 
 /-- A language with a genuine choice. -/
-def choice : LanguageDef where
+def choice : LanguageDef.Source where
   name := "Choice"
   types := ["Term"]
   terms := [{ label := "Choose", category := "Term",
@@ -658,7 +658,7 @@ def choice : LanguageDef where
   rewrites := [chooseFirst, chooseSecond]
 
 theorem choice_compiles : ∃ schemas, compile choice = .ok schemas := by
-  simp [compile, choice, chooseFirst, chooseSecond, LanguageDef.hasAlgebraDeclarations, lowerRules, lowerRule,
+  simp [compile, choice, chooseFirst, chooseSecond, LanguageDef.Source.hasAlgebraDeclarations, lowerRules, lowerRule,
     lower?, lowerList?, freeVars, ruleDepthAligned, depthAligned, captureDepth, captureDepthList]
 
 /-- **Two successors, and no third.** -/
@@ -711,7 +711,7 @@ theorem table_compiles (table : Table) : ∃ schemas, compile table.language = .
         obtain ⟨schemas, others⟩ := ih
         simp [lowerRules, others, lowerRule, moveRule, state, lower?, lowerList?, freeVars, ruleDepthAligned,
           depthAligned, depthAlignedList]
-  simpa [compile, Table.language, LanguageDef.hasAlgebraDeclarations, stateDeclaration] using all table.moves
+  simpa [compile, Table.language, LanguageDef.Source.hasAlgebraDeclarations, stateDeclaration] using all table.moves
 
 /-- `A ~> y`, where nothing binds `y`. -/
 def literalResult : RewriteRule where
@@ -722,7 +722,7 @@ def literalResult : RewriteRule where
   right := .fvar "y"
 
 /-- The language of that one rule. -/
-def literal : LanguageDef where
+def literal : LanguageDef.Source where
   name := "LiteralResult"
   types := ["Term"]
   terms := [{ label := "A", category := "Term", params := [], syntaxPattern := [] }]
@@ -730,7 +730,7 @@ def literal : LanguageDef where
   rewrites := [literalResult]
 
 theorem literal_refused : compile literal = .error (.unboundInResult "literal-result") := by
-  simp [compile, literal, literalResult, LanguageDef.hasAlgebraDeclarations, lowerRules, lowerRule, lower?,
+  simp [compile, literal, literalResult, LanguageDef.Source.hasAlgebraDeclarations, lowerRules, lowerRule, lower?,
     lowerList?, freeVars, ruleDepthAligned, depthAligned, captureDepth, captureDepthList]
 
 theorem literal_plain : PlainRules literal := by

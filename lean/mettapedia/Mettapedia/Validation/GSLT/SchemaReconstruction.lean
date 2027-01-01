@@ -38,7 +38,7 @@ def pairUnder : GrammarRule :=
     .multiAbstractionNamed ["u","v"] "body" (.arrow (.multiBinder elem) elem)],
    syntaxPattern := [.terminal "pair",.nonTerminal "n",.nonTerminal "m",.nonTerminal "body"]}
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   ⟨"Sharing",[.plain "Elem",.plain "Group"],[bundle "Bundle",bundle "Stack",pairUnder],[],[]⟩
 
 def scope : BinderScope := fun _ => [elem,elem]
@@ -66,7 +66,7 @@ theorem wrong_rest :
 
 /-- The selected carrier can be recovered independently of the
 surface representation shared by the two declarations. -/
-def origin {l : LanguageDef} {f D Γ} : {s : TypeExpr} → Object l f D Γ s → Option (Fin l.terms.length)
+def origin {l : LanguageDef.Source} {f D Γ} : {s : TypeExpr} → Object l f D Γ s → Option (Fin l.terms.length)
   | _,.op (.inl ⟨.collectionConstructor _ _ _ _ _ _ _,d⟩) _ => some d.1.val
   | _,_ => none
 

@@ -1,6 +1,9 @@
 module
 
 import Mettapedia.Tools.AuditStandardAxioms
+import Mettapedia.GSLT.Control.StrategyExamples
+import Mettapedia.GSLT.Control.StrategyObservations
+import Mettapedia.GSLT.Control.StrategyModuleExamples
 import Mettapedia.GSLT.Compilation.EvaluationFiniteValueSupport
 import Mettapedia.GSLT.Compilation.EvaluationValueRootAgreement
 import Mettapedia.GSLT.Compilation.EvaluationNativeHistoryComparison
@@ -164,6 +167,43 @@ import Mettapedia.GSLT.Control.EvaluationStrategyExpressivity
 import Mettapedia.GSLT.Compilation.EvaluationPremiseControls
 
 /-! # Kernel audit for authored evaluation strategies and machine derivation -/
+
+#audit_standard_axioms [Mettapedia.GSLT.Core.InevitableDeadlines,
+  Mettapedia.GSLT.Control.LocalStrategyCore,
+  Mettapedia.GSLT.Control.StrategyNativeTypes,
+  Mettapedia.GSLT.Control.StrategyPresentation,
+  Mettapedia.GSLT.Control.OperandInterleaving,
+  Mettapedia.GSLT.Control.StrategyInterfaces,
+  Mettapedia.GSLT.Control.StrategyInspection,
+  Mettapedia.GSLT.Control.StrategyQuestions,
+  Mettapedia.GSLT.Control.StrategySelection,
+  Mettapedia.GSLT.Control.StrategyModeExamples,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.ProgressDeadlines,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.ProgressBasis]
+
+#audit_standard_axioms [Mettapedia.GSLT.Control.UniformDecision,
+  Mettapedia.GSLT.Control.StrategyTransport,
+  Mettapedia.GSLT.Control.StrategyDeadlines,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.CommandReachability,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.CommandViews,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.FiniteCommands,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.CommandCoverage,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.CommandMemory,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.ChoiceProjection,
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.ModalBasis,
+  Mettapedia.GSLT.Control.SilentFrontier,
+  Mettapedia.GSLT.Control.SharingChoices,
+  Mettapedia.GSLT.Control.ControllerMemory,
+  Mettapedia.GSLT.Control.QuestionBasis,
+  Mettapedia.GSLT.Control.ModalQuestions,
+  Mettapedia.GSLT.Control.StrategyRoles,
+  Mettapedia.GSLT.Control.GivenAnswers,
+  Mettapedia.GSLT.Control.StrategyLayer,
+  Mettapedia.GSLT.Control.Strategies,
+  Mettapedia.GSLT.Control.StrategyModule,
+  Mettapedia.GSLT.Control.StrategyModuleExamples,
+  Mettapedia.GSLT.Control.StrategyObservations,
+  Mettapedia.GSLT.Control.StrategyExamples]
 
 #audit_standard_axioms [Mettapedia.GSLT.Distinction.OrderedScheduleTransport,
   Mettapedia.GSLT.Control.LocalStrategyRootRestriction,

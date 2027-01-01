@@ -175,12 +175,12 @@ mutual
 end
 
 /-- The most members a set pattern on the left of a rule names. -/
-def setWidth (language : LanguageDef) : ℕ :=
+def setWidth (language : LanguageDef.Source) : ℕ :=
   (language.rewrites.map fun rule => setPatternWidth rule.left).foldl max 0
 
 /-! ## The readings -/
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-- **Consume**: the rules fire at the canonical form, where each member of a set is written once; a member a
 rule matches leaves the set. -/
@@ -271,7 +271,7 @@ def useA : RewriteRule :=
     left := .collection .hashSet [token "A"] (some "rest"),
     right := .collection .hashSet [token "B"] (some "rest"), bindings := some (restOccurrences [1]) }
 
-def pool : LanguageDef :=
+def pool : LanguageDef.Source :=
   { name := "SetReadings.Pool", types := [⟨"Atom", .ast⟩, ⟨"Pool", .ast⟩],
     terms := [atomRule "A", atomRule "B", poolRule], equations := [], rewrites := [useA] }
 
@@ -481,7 +481,7 @@ theorem le_foldl_max : ∀ (values : List ℕ) (init : ℕ),
     · exact le_trans (le_max_right _ _) initLe
     · exact each value inTail
 
-theorem width_le {language : LanguageDef} {rule : RewriteRule} (member : rule ∈ language.rewrites) :
+theorem width_le {language : LanguageDef.Source} {rule : RewriteRule} (member : rule ∈ language.rewrites) :
     setPatternWidth rule.left ≤ setWidth language :=
   (le_foldl_max _ 0).2 _ (List.mem_map_of_mem member)
 
@@ -571,7 +571,7 @@ theorem restSplice_keeps {lhs : Pattern} {bindings : Bindings} {rest : String} {
   · simp only [Nat.zero_sub, identity, List.map_id]
   · rfl
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-- If every value occurs more times than there are requested members,
 a copy of each selected element survives in the remainder. No variable

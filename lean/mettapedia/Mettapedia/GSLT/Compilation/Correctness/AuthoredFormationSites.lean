@@ -32,7 +32,7 @@ open ModuleGrammar
 
 namespace ModuleGrammar.Entry
 
-variable (e : Entry) {l : LanguageDef} (r : Reading l)
+variable (e : Entry) {l : LanguageDef.Source} (r : Reading l)
 
 def permits (i : r.Selection) : Prop :=
   e.RespectsAt l i.position.val i.annotations.collections
@@ -87,7 +87,7 @@ per rule. Resolution of a use can depend on the chosen operation even
 when there is no single binding analysis of the unqualified body. -/
 structure Family where
   source : Entry
-  presentation : LanguageDef
+  presentation : LanguageDef.Source
   checked : source.presentation = .ok presentation
   reading : Reading (CoreReduction.canonicalGrammar presentation)
   scope_eq : reading.scopes = some source.literalScopes

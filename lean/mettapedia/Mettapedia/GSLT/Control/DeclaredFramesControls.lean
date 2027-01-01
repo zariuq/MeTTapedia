@@ -104,7 +104,7 @@ def twoBody (k : Nat) : RewriteRule :=
     right := .apply "Two" [.multiLambda k ["c", "d"] (.fvar "T")] }
 
 /-- A language whose only rule is `twoBody k`. -/
-def twoBodyLang (k : Nat) : LanguageDef :=
+def twoBodyLang (k : Nat) : LanguageDef.Source :=
   { name := "TwoBody", types := [], terms := [], equations := [], rewrites := [twoBody k] }
 
 /-- **A congruence under a binder of two variables declares the port**, whatever the display

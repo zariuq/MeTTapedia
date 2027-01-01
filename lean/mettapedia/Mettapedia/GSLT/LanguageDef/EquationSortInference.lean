@@ -61,7 +61,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope EquationTyping)
 /-! ## The candidate sorts of a side -/
 
 /-- The categories of the bare collection rules of a kind. -/
-def bareCategories (language : LanguageDef) (kind : CollType) : List TypeExpr :=
+def bareCategories (language : LanguageDef.Source) (kind : CollType) : List TypeExpr :=
   language.terms.filterMap fun rule =>
     match rule.bareParams with
     | [.simple _ (.collection actual _)] => if actual = kind then some (.base rule.category) else none
@@ -72,7 +72,7 @@ the rules of a label, the declared sort of a variable, and for a collection, the
 rules of its kind and the collection type whose element sort its rest's declared sort, or else its first element,
 determines. A binder, an explicit substitution, a bound index and an empty collection without a rest determine
 nothing (`none`). -/
-def rootSorts (language : LanguageDef) (typeContext : List (String × TypeExpr)) :
+def rootSorts (language : LanguageDef.Source) (typeContext : List (String × TypeExpr)) :
     Pattern → Option (List TypeExpr)
   | .apply label _ => some (language.terms.filterMap fun rule =>
       if rule.label = label then some (.base rule.category) else none)
@@ -88,7 +88,7 @@ def rootSorts (language : LanguageDef) (typeContext : List (String × TypeExpr))
   | _ => none
 
 /-- **The candidate sorts of an equation**: those the roots of its two sides determine. -/
-def candidates (language : LanguageDef) (equation : Equation) : List TypeExpr :=
+def candidates (language : LanguageDef.Source) (equation : Equation) : List TypeExpr :=
   ((rootSorts language equation.typeContext equation.left).getD [] ++
     (rootSorts language equation.typeContext equation.right).getD []).eraseDups
 
@@ -97,14 +97,14 @@ def candidates (language : LanguageDef) (equation : Equation) : List TypeExpr :=
 /-- The rule of a label, if the grammar has one. An application of a bare collection constructor to its collection is
 the authored spelling of the collection (`CoreReduction.unwrap`), so its arguments too stand at the rule's
 parameters. -/
-def constructorRule? (language : LanguageDef) (label : String) : Option GrammarRule :=
+def constructorRule? (language : LanguageDef.Source) (label : String) : Option GrammarRule :=
   language.terms.find? fun rule => rule.label == label
 
 /-- Read a collection literal at a single element sort. At an explicit
 collection type, the expected kind determines the literal's notation. At a
 base sort, all candidate declarations must agree on the element type.
 `CollectionCarrier.elementType?` resolves a particular declaration. -/
-def collectionSort? (language : LanguageDef) (kind : CollType) : TypeExpr → Option (CollType × TypeExpr)
+def collectionSort? (language : LanguageDef.Source) (kind : CollType) : TypeExpr → Option (CollType × TypeExpr)
   | .collection actual element => some (actual, element)
   | .base category =>
       let carriers := CollectionCarrier.declarations language.terms kind (.base category)
@@ -124,7 +124,7 @@ mutual
   /-- **The occurrences of the variables of a schema** read top-down at an expected sort: each variable and each rest,
   with the binders above it and the sort of its position. Constructor parameters, binder domains and collection
   elements give the expected sorts below; an explicit substitution gives up. -/
-  def occurrences (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr) :
+  def occurrences (language : LanguageDef.Source) (bound : List TypeExpr) (expected : TypeExpr) :
       Pattern → List Occurrence
     | .bvar _ => []
     | .fvar name => [⟨name, bound, expected⟩]
@@ -150,7 +150,7 @@ mutual
         | none => []
 
   /-- The occurrences in constructor arguments, each at its parameter's sort. -/
-  def argumentOccurrences (language : LanguageDef) (bound : List TypeExpr) :
+  def argumentOccurrences (language : LanguageDef.Source) (bound : List TypeExpr) :
       List Pattern → List TermParam → List Occurrence
     | argument :: arguments, parameter :: parameters =>
         (match parameterType? parameter with
@@ -159,7 +159,7 @@ mutual
     | _, _ => []
 
   /-- The occurrences in collection elements, each at the element sort. -/
-  def elementOccurrences (language : LanguageDef) (bound : List TypeExpr) (element : TypeExpr) :
+  def elementOccurrences (language : LanguageDef.Source) (bound : List TypeExpr) (element : TypeExpr) :
       List Pattern → List Occurrence
     | [] => []
     | pattern :: patterns =>
@@ -170,7 +170,7 @@ end
 the binders above it and the sort its position expects. An address is the path of argument, body and element indices
 from the root, the rest of a collection after its elements. Where the descent records nothing, below an explicit
 substitution or a position whose sort determines nothing, there is none (`mem_occurrences_of_occurrenceAt?`). -/
-def occurrenceAt? (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr) :
+def occurrenceAt? (language : LanguageDef.Source) (bound : List TypeExpr) (expected : TypeExpr) :
     Pattern → List Nat → Option Occurrence
   | .fvar name, [] => some ⟨name, bound, expected⟩
   | .apply label arguments, index :: path => do
@@ -199,7 +199,7 @@ def occurrenceAt? (language : LanguageDef) (bound : List TypeExpr) (expected : T
   | _, _ => none
 
 /-- The occurrences of both sides of an equation at a sort. -/
-def sideOccurrences (language : LanguageDef) (equation : Equation) (type : TypeExpr) : List Occurrence :=
+def sideOccurrences (language : LanguageDef.Source) (equation : Equation) (type : TypeExpr) : List Occurrence :=
   occurrences language [] type equation.left ++ occurrences language [] type equation.right
 
 /-- The scope recorded occurrences give: the binders of each variable's first occurrence. -/
@@ -210,12 +210,12 @@ def scopeOf (found : List Occurrence) : BinderScope :=
     | none => []
 
 /-- **The scope a sort gives an equation**: the binders of the first occurrence of each variable on its sides. -/
-def equationScope (language : LanguageDef) (equation : Equation) (type : TypeExpr) : BinderScope :=
+def equationScope (language : LanguageDef.Source) (equation : Equation) (type : TypeExpr) : BinderScope :=
   scopeOf (sideOccurrences language equation type)
 
 /-- **The scope a sort gives one orientation of an equation**: the scope of the equation read with its matched side
 first, so each variable the matched side captures has the scope of its capture. -/
-def orientationScope (language : LanguageDef) (equation : Equation)
+def orientationScope (language : LanguageDef.Source) (equation : Equation)
     (orientation : Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.Orientation) (type : TypeExpr) : BinderScope :=
   equationScope language
     { equation with
@@ -278,7 +278,7 @@ theorem mem_sideVariables {equation : Equation} {name : String} :
 
 /-! ## The candidates hold every typing's sort -/
 
-theorem mem_bareCategories {language : LanguageDef} {rule : GrammarRule} (member : rule ∈ language.terms)
+theorem mem_bareCategories {language : LanguageDef.Source} {rule : GrammarRule} (member : rule ∈ language.terms)
     {parameterName : String} {kind : CollType} {element : TypeExpr}
     (shape : rule.bareParams = [.simple parameterName (.collection kind element)]) :
     TypeExpr.base rule.category ∈ bareCategories language kind := by
@@ -287,7 +287,7 @@ theorem mem_bareCategories {language : LanguageDef} {rule : GrammarRule} (member
 
 /-- **A typing's sort is among the candidates its side determines**, in any metavariable context that answers only
 what the declarations answer. -/
-theorem rootSorts_complete {language : LanguageDef} {metaContext : MetaContext}
+theorem rootSorts_complete {language : LanguageDef.Source} {metaContext : MetaContext}
     {typeContext : List (String × TypeExpr)}
     (sound : ∀ bound name type, metaContext bound name = some type →
       FreeTypeContext.ofList typeContext name = some type) (pattern : Pattern) :
@@ -338,7 +338,7 @@ theorem rootSorts_complete {language : LanguageDef} {metaContext : MetaContext}
 
 /-- **When a side's root is a constructor application, every typing is at a candidate**: an application's root sorts
 do not read the declarations. -/
-theorem mem_candidates {language : LanguageDef} {equation : Equation} {context : List (String × TypeExpr)}
+theorem mem_candidates {language : LanguageDef.Source} {equation : Equation} {context : List (String × TypeExpr)}
     (applied : (∃ label arguments, equation.left = .apply label arguments) ∨
       ∃ label arguments, equation.right = .apply label arguments)
     {scope : BinderScope} {type : TypeExpr}
@@ -369,7 +369,7 @@ theorem mem_candidates {language : LanguageDef} {equation : Equation} {context :
 
 /-! ## The descent follows every typing -/
 
-theorem constructorRule?_eq {language : LanguageDef} (valid : language.validate = []) {rule : GrammarRule}
+theorem constructorRule?_eq {language : LanguageDef.Source} (valid : language.validate = []) {rule : GrammarRule}
     (member : rule ∈ language.terms) : constructorRule? language rule.label = some rule := by
   cases found : constructorRule? language rule.label with
   | none =>
@@ -381,14 +381,14 @@ theorem constructorRule?_eq {language : LanguageDef} (valid : language.validate 
       have holds := List.find?_some found
       simp only [beq_iff_eq] at holds
       have same : other = rule :=
-        List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+        List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
           otherMember member holds
       rw [same]
 
-theorem collectionSort?_collection (language : LanguageDef) (kind : CollType) (element : TypeExpr) :
+theorem collectionSort?_collection (language : LanguageDef.Source) (kind : CollType) (element : TypeExpr) :
     collectionSort? language kind (.collection kind element) = some (kind, element) := rfl
 
-theorem collectionSort?_eq {language : LanguageDef} (choice : CollectionChoiceDeterministic language)
+theorem collectionSort?_eq {language : LanguageDef.Source} (choice : CollectionChoiceDeterministic language)
     {rule : GrammarRule} (member : rule ∈ language.terms) {parameterName : String} {kind : CollType}
     {element : TypeExpr} (shape : rule.bareParams = [.simple parameterName (.collection kind element)]) :
     collectionSort? language kind (.base rule.category) = some (kind, element) := by
@@ -441,7 +441,7 @@ theorem Recorded.append {metaContext : MetaContext} {first second : List Occurre
 
 section Occurrences
 
-variable {language : LanguageDef} {metaContext : MetaContext}
+variable {language : LanguageDef.Source} {metaContext : MetaContext}
 
 mutual
   /-- **The descent of a typed schema records what the typing's context answers**: at every occurrence, its binders
@@ -530,7 +530,7 @@ end Occurrences
 
 mutual
   /-- Every occurrence the descent records is of a variable of the schema. -/
-  theorem occurrences_names (language : LanguageDef) :
+  theorem occurrences_names (language : LanguageDef.Source) :
       ∀ (pattern : Pattern) {bound : List TypeExpr} {expected : TypeExpr},
         ∀ occurrence ∈ occurrences language bound expected pattern, occurrence.name ∈ pattern.freeFvarNames
     | .bvar _, _, _ => by simp [occurrences]
@@ -569,7 +569,7 @@ mutual
             exact .inr named
         · cases member
 
-  theorem argumentOccurrences_names (language : LanguageDef) :
+  theorem argumentOccurrences_names (language : LanguageDef.Source) :
       ∀ (arguments : List Pattern) (parameters : List TermParam) {bound : List TypeExpr},
         ∀ occurrence ∈ argumentOccurrences language bound arguments parameters,
           occurrence.name ∈ Pattern.freeFvarNamesList arguments
@@ -586,7 +586,7 @@ mutual
           · cases here
         · exact .inr (argumentOccurrences_names language arguments parameters occurrence later)
 
-  theorem elementOccurrences_names (language : LanguageDef) :
+  theorem elementOccurrences_names (language : LanguageDef.Source) :
       ∀ (elements : List Pattern) {bound : List TypeExpr} {element : TypeExpr},
         ∀ occurrence ∈ elementOccurrences language bound element elements,
           occurrence.name ∈ Pattern.freeFvarNamesList elements
@@ -602,7 +602,7 @@ end
 
 /-- **The occurrence at an address is an occurrence of the descent**: what `occurrenceAt?` reads at an address,
 `occurrences` records. -/
-theorem mem_occurrences_of_occurrenceAt? (language : LanguageDef) :
+theorem mem_occurrences_of_occurrenceAt? (language : LanguageDef.Source) :
     ∀ (path : List Nat) {pattern : Pattern} {bound : List TypeExpr} {expected : TypeExpr} {occurrence : Occurrence},
       occurrenceAt? language bound expected pattern path = some occurrence →
         occurrence ∈ occurrences language bound expected pattern
@@ -696,7 +696,7 @@ theorem mem_occurrences_of_occurrenceAt? (language : LanguageDef) :
       simp [occurrenceAt?] at read
 
 /-- Every occurrence on the sides of an equation is of a variable of its sides. -/
-theorem sideOccurrences_names {language : LanguageDef} {equation : Equation} {type : TypeExpr}
+theorem sideOccurrences_names {language : LanguageDef.Source} {equation : Equation} {type : TypeExpr}
     {occurrence : Occurrence} (member : occurrence ∈ sideOccurrences language equation type) :
     occurrence.name ∈ sideVariables equation := by
   rw [mem_sideVariables]
@@ -780,7 +780,7 @@ theorem scopedRestHasType_congr {first second : MetaContext} {bound : List TypeE
 
 mutual
   /-- **A schema typing reads its metavariable context only at the schema's variables.** -/
-  theorem scopedHasType_congr {language : LanguageDef} {first second : MetaContext} :
+  theorem scopedHasType_congr {language : LanguageDef.Source} {first second : MetaContext} :
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         ScopedHasType language first bound pattern type →
         (∀ name ∈ pattern.freeFvarNames, ∀ binders, second binders name = first binders name) →
@@ -820,7 +820,7 @@ mutual
             simp only [Pattern.freeFvarNames, List.mem_append]
             exact .inr member)) rest)
 
-  theorem scopedArgumentsHaveTypes_congr {language : LanguageDef} {first second : MetaContext} :
+  theorem scopedArgumentsHaveTypes_congr {language : LanguageDef.Source} {first second : MetaContext} :
       ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
         ScopedArgumentsHaveTypes language first bound arguments parameters →
         (∀ name ∈ Pattern.freeFvarNamesList arguments, ∀ binders, second binders name = first binders name) →
@@ -835,7 +835,7 @@ mutual
             simp only [Pattern.freeFvarNamesList, List.mem_append]
             exact .inr member))
 
-  theorem scopedElementsHaveType_congr {language : LanguageDef} {first second : MetaContext} :
+  theorem scopedElementsHaveType_congr {language : LanguageDef.Source} {first second : MetaContext} :
       ∀ {bound : List TypeExpr} {elements : List Pattern} {element : TypeExpr},
         ScopedElementsHaveType language first bound elements element →
         (∀ name ∈ Pattern.freeFvarNamesList elements, ∀ binders, second binders name = first binders name) →
@@ -852,7 +852,7 @@ mutual
 end
 
 /-- **An equation's typing reads its context only at the variables of its sides.** -/
-theorem equationTyping_congr {language : LanguageDef} {equation : Equation} {first second : List (String × TypeExpr)}
+theorem equationTyping_congr {language : LanguageDef.Source} {equation : Equation} {first second : List (String × TypeExpr)}
     (agree : ∀ name ∈ sideVariables equation, FreeTypeContext.ofList second name = FreeTypeContext.ofList first name)
     {scope : BinderScope} {type : TypeExpr}
     (typed : EquationTyping language { equation with typeContext := first } scope type) :
@@ -880,7 +880,7 @@ theorem checkScopedRestHasType_complete {metaContext : MetaContext} {bound : Lis
 
 mutual
   /-- **The scoped checker accepts every typing of a schema free of explicit substitutions.** -/
-  theorem checkScopedHasType_complete {language : LanguageDef} {metaContext : MetaContext} :
+  theorem checkScopedHasType_complete {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         ScopedHasType language metaContext bound pattern type → noExplicitSubst pattern = true →
         checkScopedHasType language metaContext bound pattern type = true
@@ -917,7 +917,7 @@ mutual
         simp only [Bool.and_eq_true]
         exact ⟨checkScopedElements_complete elements plain, checkScopedRestHasType_complete rest⟩
 
-  theorem checkScopedArguments_complete {language : LanguageDef} {metaContext : MetaContext} :
+  theorem checkScopedArguments_complete {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
         ScopedArgumentsHaveTypes language metaContext bound arguments parameters →
         allNoExplicitSubst arguments = true →
@@ -930,7 +930,7 @@ mutual
         exact ⟨⟨(matchesParameterRepresentation?_eq_true_iff parameter argument).mpr represented,
           checkScopedHasType_complete argumentTyped plain.1⟩, checkScopedArguments_complete arguments plain.2⟩
 
-  theorem checkScopedElements_complete {language : LanguageDef} {metaContext : MetaContext} :
+  theorem checkScopedElements_complete {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {elements : List Pattern} {element : TypeExpr},
         ScopedElementsHaveType language metaContext bound elements element →
         allNoExplicitSubst elements = true →

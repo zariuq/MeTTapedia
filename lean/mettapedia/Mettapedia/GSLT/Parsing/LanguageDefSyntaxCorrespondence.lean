@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 
 /-!
-# `LanguageDef` structural syntax compiler correspondence
+# `LanguageDef.Source` structural syntax compiler correspondence
 
 This module gives the generated structural-rule IR its own derivation
 judgment and proves bidirectional correspondence with
@@ -106,7 +106,7 @@ private theorem rulesCompile_of_mapM (binding : Binding) :
               exact .cons headResult (inductionHypothesis tail tailResult)
 
 private theorem rulesCompile_of_compileRules
-    (binding : Binding) (language : LanguageDef)
+    (binding : Binding) (language : LanguageDef.Source)
     (rules : List CompiledRule)
     (compiled : compileRules? binding language = some rules) :
     RulesCompile binding language.terms rules := by
@@ -157,7 +157,7 @@ private theorem RulesCompile.rule_member
 This exposes the structural compilation evidence to grammar-indexed algebras;
 clients do not reconstruct a signature by inspecting example parse trees. -/
 theorem compileRules_member_items
-    {binding : Binding} {language : LanguageDef}
+    {binding : Binding} {language : LanguageDef.Source}
     {rules : List CompiledRule}
     (compiled : compileRules? binding language = some rules)
     {rule : CompiledRule} (member : rule ∈ rules) :
@@ -215,7 +215,7 @@ end
 
 mutual
   private theorem preserveDerivation
-      {binding : Binding} {language : LanguageDef}
+      {binding : Binding} {language : LanguageDef.Source}
       {rules : List CompiledRule}
       (compilation : RulesCompile binding language.terms rules)
       {sort : String} {tokens : List String} {tree : Pattern}
@@ -237,7 +237,7 @@ mutual
           (preserveItems compilation atomCompilation items)
 
   private theorem preserveItems
-      {binding : Binding} {language : LanguageDef}
+      {binding : Binding} {language : LanguageDef.Source}
       {rules : List CompiledRule}
       (compilation : RulesCompile binding language.terms rules)
       {rule : GrammarRule} {items : List SyntaxItem}
@@ -277,7 +277,7 @@ end
 
 mutual
   private theorem reflectDerivation
-      {language : LanguageDef} {rules : List CompiledRule}
+      {language : LanguageDef.Source} {rules : List CompiledRule}
       (sourceRules : rules.map (fun rule => rule.source) = language.terms)
       {sort : String} {tokens : List String} {tree : Pattern}
       (derivation : CompiledDerives rules sort tokens tree) :
@@ -291,7 +291,7 @@ mutual
           sort sortEq tokens children (reflectItems sourceRules items)
 
   private theorem reflectItems
-      {language : LanguageDef} {rules : List CompiledRule}
+      {language : LanguageDef.Source} {rules : List CompiledRule}
       (sourceRules : rules.map (fun rule => rule.source) = language.terms)
       {rule : GrammarRule} {items : List SyntaxItem}
       {atoms : List StructuralAtom} {tokens : List String}
@@ -315,7 +315,7 @@ end
 
 /-- Every source derivation is retained by the generated structural-rule IR. -/
 theorem compileRules_preserves_derivation
-    {binding : Binding} {language : LanguageDef}
+    {binding : Binding} {language : LanguageDef.Source}
     {rules : List CompiledRule}
     (compiled : compileRules? binding language = some rules)
     {sort : String} {tokens : List String} {tree : Pattern}
@@ -325,9 +325,9 @@ theorem compileRules_preserves_derivation
     (rulesCompile_of_compileRules binding language rules compiled) derivation
 
 /-- Every generated structural-rule derivation reflects to the authored
-`LanguageDef` relation. -/
+`LanguageDef.Source` relation. -/
 theorem compileRules_reflects_derivation
-    {binding : Binding} {language : LanguageDef}
+    {binding : Binding} {language : LanguageDef.Source}
     {rules : List CompiledRule}
     (compiled : compileRules? binding language = some rules)
     {sort : String} {tokens : List String} {tree : Pattern}
@@ -338,7 +338,7 @@ theorem compileRules_reflects_derivation
 
 /-- Bidirectional token-level correctness of the structural compiler. -/
 theorem compileRules_derivation_iff
-    {binding : Binding} {language : LanguageDef}
+    {binding : Binding} {language : LanguageDef.Source}
     {rules : List CompiledRule}
     (compiled : compileRules? binding language = some rules)
     (sort : String) (tokens : List String) (tree : Pattern) :
@@ -352,7 +352,7 @@ required by its compiled atoms.  This closes the semantic-action side of the
 structural correspondence: rule membership alone cannot hide a terminal
 value retention, child drop, child reordering, or malformed pair shape. -/
 theorem compileRules_action_shape
-    {binding : Binding} {language : LanguageDef}
+    {binding : Binding} {language : LanguageDef.Source}
     {rules : List CompiledRule}
     (compiled : compileRules? binding language = some rules)
     (rule : CompiledRule) (member : rule ∈ rules) :

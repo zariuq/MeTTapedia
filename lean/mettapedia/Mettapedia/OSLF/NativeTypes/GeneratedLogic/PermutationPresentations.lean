@@ -123,10 +123,10 @@ end
 def limited (capacity : ℕ) (p : Pattern) : List Pattern :=
   if volume p ≤ capacity then variants p else []
 
-def admitted (language : LanguageDef) (capacity : ℕ) (p : Pattern) : Bool :=
+def admitted (language : LanguageDef.Source) (capacity : ℕ) (p : Pattern) : Bool :=
   domain language p && decide (volume (sortBags p) ≤ capacity)
 
-variable {language : LanguageDef} {env : RelationEnv} (empty : language.equations = [])
+variable {language : LanguageDef.Source} {env : RelationEnv} (empty : language.equations = [])
   (plain : language.hasAlgebraDeclarations = false) (capacity fuel : ℕ)
 
 include empty plain in

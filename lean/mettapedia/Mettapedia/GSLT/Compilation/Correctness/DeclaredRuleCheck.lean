@@ -28,7 +28,7 @@ open ScopedPatterns
 
 namespace Check
 
-variable {l : LanguageDef} {f : FreeTypeContext} {A Δ Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {A Δ Γ : List TypeExpr}
     {s : TypeExpr} {bs : Bindings} {r : RewriteRule} {b : RuleBindingSpec}
     {x : String} {path : List ℕ} {kind : Option CollType}
 
@@ -61,7 +61,7 @@ def enough (r : RewriteRule) (b : RuleBindingSpec) (bs : Bindings) (c : Cell l f
 theorem enough_iff (c : Cell l f A Γ s) : enough r b bs c ↔ Room r b bs c := by
   cases h : computedResult r b <;> simp [enough,Room,h]
 
-def read (l : LanguageDef) (f : FreeTypeContext) (A Δ : List TypeExpr)
+def read (l : LanguageDef.Source) (f : FreeTypeContext) (A Δ : List TypeExpr)
     (r : RewriteRule) (b : RuleBindingSpec) (bs : Bindings) (x : String) (path : List ℕ)
     (Γ : List TypeExpr) (s : TypeExpr) (kind : Option CollType) : Option (Cell l f A Γ s) := do
   let value ← bs.lookup x
@@ -100,7 +100,7 @@ theorem read_iff (c : Cell l f A Γ s) :
       Bool.false_eq_true,ite_false,origin.domains,origin.spine,args,TypedSlots.Check.cell_complete,
       (enough_iff c).mpr room,(shaped_iff c kind).mpr shape,Bool.and_self,ite_true]
 
-def accepts (l : LanguageDef) (f : FreeTypeContext) (A Δ : List TypeExpr)
+def accepts (l : LanguageDef.Source) (f : FreeTypeContext) (A Δ : List TypeExpr)
     (r : RewriteRule) (b : RuleBindingSpec) (bs : Bindings) (x : String) (path : List ℕ)
     (Γ : List TypeExpr) (s : TypeExpr) (kind : Option CollType) : Bool :=
   (read l f A Δ r b bs x path Γ s kind).isSome
@@ -112,7 +112,7 @@ theorem accepts_iff :
   simp only [accepts,Option.isSome_iff_exists,read_iff]
 
 /-- Every checked occurrence supplies an intrinsic witness. -/
-def Entries (l : LanguageDef) (f : FreeTypeContext) (A : List TypeExpr)
+def Entries (l : LanguageDef.Source) (f : FreeTypeContext) (A : List TypeExpr)
     (origins : String → List TypeExpr) (r : RewriteRule) (b : RuleBindingSpec) (bs : Bindings) : Test :=
   fun x pos Γ t k => accepts l f A (origins x) r b bs x pos Γ t k
 

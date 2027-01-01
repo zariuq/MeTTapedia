@@ -33,7 +33,7 @@ derive_exposed_repr RuntimePolicy
 deriving instance DecidableEq for RuntimePolicy
 
 structure SpecBundle where
-  language : LanguageDef
+  language : RuntimeGrammar
   relationEnv : RelationEnv := RelationEnv.empty
   builtins : BuiltinTable := {}
   policy : RuntimePolicy := {}

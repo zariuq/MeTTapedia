@@ -27,7 +27,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline.Controls
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralExecutionAdmission GeneralPremise
 open Mettapedia.OSLF.NativeTypes
 
-def snapshot (language : LanguageDef) : Snapshot :=
+def snapshot (language : LanguageDef.Source) : Snapshot :=
   ⟨language, [], {signatures := [], rows := [], dynamicRelations := []}⟩
 
 def fragment : LanguageFragment :=
@@ -35,12 +35,12 @@ def fragment : LanguageFragment :=
 
 def fullLogic : Logic := ⟨Structural.heytingFragment, NativeLogic.full⟩
 
-def installLanguage (language : LanguageDef) : Except GenerationIssue Installed :=
+def installLanguage (language : LanguageDef.Source) : Except GenerationIssue Installed :=
   BindingPipeline.generate (snapshot language) fragment fullLogic (fun _ => .star, fun _ => .star)
 
-def installed (language : LanguageDef) : Bool := (installLanguage language).isOk
+def installed (language : LanguageDef.Source) : Bool := (installLanguage language).isOk
 
-def runTargets (language : LanguageDef) (source : Installed.Source) (budget : Nat) :
+def runTargets (language : LanguageDef.Source) (source : Installed.Source) (budget : Nat) :
     Option (List Pattern × Bool × Installed.Answer × Installed.Answer) :=
   match installLanguage language with
   | .error _ => none
@@ -85,7 +85,7 @@ def invalidLambda : Installed.Source := ⟨[], .base "Term", StructuralDescent.C
 
 #guard (runTargets originalLambda invalidLambda 500).map (fun result => result.2.2.1) == some .unknown
 
-def renderExecution (language : LanguageDef) (source : Installed.Source) (budget : Nat) : String :=
+def renderExecution (language : LanguageDef.Source) (source : Installed.Source) (budget : Nat) : String :=
   match installLanguage language with
   | .error reason => "Generation refused: " ++ reprStr reason
   | .ok generated =>

@@ -53,18 +53,18 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 /-! ## Reading a type from declarations -/
 
 /-- The type of a simple parameter of a declaration. -/
-def argumentTypeAt (language : LanguageDef) (d i : Nat) : Option TypeExpr :=
+def argumentTypeAt (language : LanguageDef.Source) (d i : Nat) : Option TypeExpr :=
   (language.terms[d]?).bind fun rule =>
     match rule.params[i]? with
     | some (.simple _ type) => some type
     | _ => none
 
 /-- The domain and codomain of a binder parameter of a declaration. -/
-def portTypesAt (language : LanguageDef) (d i : Nat) : Option (TypeExpr × TypeExpr) :=
+def portTypesAt (language : LanguageDef.Source) (d i : Nat) : Option (TypeExpr × TypeExpr) :=
   (language.terms[d]?).bind fun rule => rule.params[i]?.bind binderSorts
 
 /-- Whether a declaration is a constructor with a label, at a type. -/
-def declaresAt (language : LanguageDef) (d : Nat) (c : String) (t : TypeExpr) : Bool :=
+def declaresAt (language : LanguageDef.Source) (d : Nat) (c : String) (t : TypeExpr) : Bool :=
   (language.terms[d]?).any fun rule => rule.label == c && t == .base rule.category
 
 /-- The unit a constructor's algebra declares, when it flattens. -/
@@ -73,7 +73,7 @@ def ruleUnit (rule : GrammarRule) : Option (Option String) :=
 
 /-- **The cut unit a carrier declares**: an authored bare collection constructor that flattens, with
 its unit. A collection type declares none. -/
-def carrierUnit (language : LanguageDef) : TypingFrame → Option (Option String)
+def carrierUnit (language : LanguageDef.Source) : TypingFrame → Option (Option String)
   | .authoredCollection d => (language.terms[d]?).bind ruleUnit
   | _ => none
 
@@ -87,7 +87,7 @@ def binderFrame (domain : TypeExpr) : Pattern → Option TypingFrame
 declaration at its node, and the type at the next node is read from it, through the congruences the
 language declares. A port takes the constructor's frame and the binder's frame. A cut's part has the
 collection's own type, where the carrier flattens: its unit is read from the carrier's declaration. -/
-def typeAtVia (language : LanguageDef) :
+def typeAtVia (language : LanguageDef.Source) :
     TypeExpr → Pattern → Address → List TypingFrame → Option TypeExpr
   | t, _, [], [] => some t
   | t, .apply c args, .argument i :: p, .application d j :: via =>
@@ -135,14 +135,14 @@ termination_by structural _ _ p _ => p
 /-- **The checked declaration of an application**, by its coordinate in the grammar: the first
 constructor with the node's label and type that types the node's actual arguments, in the free and
 bound contexts. -/
-def checkedDeclaration (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+def checkedDeclaration (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (t : TypeExpr) (c : String) (args : List Pattern) : Option Nat :=
   language.terms.findIdx? fun rule => rule.label == c && t == .base rule.category &&
     !isBareCollection rule && checkArgumentsHaveTypes language free bound args rule.params
 
 /-- **The checked carrier of a collection**: its own collection type, or the first bare collection
 constructor of the category whose element type types the actual elements. -/
-def checkedCarrier (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) :
+def checkedCarrier (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) :
     TypeExpr → CollType → List Pattern → Option TypingFrame
   | .collection ct' _, ct, _ => if ct' = ct then some (.directCollection ct) else none
   | .base category, ct, elems =>
@@ -153,7 +153,7 @@ def checkedCarrier (language : LanguageDef) (free : FreeTypeContext) (bound : Li
 
 /-- **The declarations a checked source term gives along an address.** A port's body is checked in
 the bound context its binder extends. -/
-def viaChecked (language : LanguageDef) :
+def viaChecked (language : LanguageDef.Source) :
     FreeTypeContext → List TypeExpr → TypeExpr → Pattern → Address → Option (List TypingFrame)
   | _, _, _, _, [] => some []
   | free, bound, t, .apply c args, .argument i :: p =>
@@ -188,7 +188,7 @@ termination_by structural _ _ _ _ p => p
 
 section Computation
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 theorem typeAtVia_nil_nil (t : TypeExpr) (a : Pattern) : typeAtVia language t a [] [] = some t := by
   cases a <;> rfl
@@ -390,20 +390,20 @@ theorem fresh_member {names : List String} {x : Pattern} {l : List Pattern}
 
 /-! ## The read type does not depend on the names a port is opened at -/
 
-theorem declared_argument_map (language : LanguageDef) (c : String) (args : List Pattern) (i : Nat)
+theorem declared_argument_map (language : LanguageDef.Source) (c : String) (args : List Pattern) (i : Nat)
     (f : Pattern → Pattern) :
     (FrameSet.declared language).argument () c (args.map f) i =
       (FrameSet.declared language).argument () c args i := by
   simp only [FrameSet.declared, List.length_map]
 
-theorem declared_port_map (language : LanguageDef) (c : String) (args : List Pattern) (i : Nat)
+theorem declared_port_map (language : LanguageDef.Source) (c : String) (args : List Pattern) (i : Nat)
     (f : Pattern → Pattern) :
     (FrameSet.declared language).port () c (args.map f) i =
       (FrameSet.declared language).port () c args i := by
   simp only [FrameSet.declared, List.length_map]
 
 /-- **Opening changes no read type.** -/
-theorem typeAtVia_openNames (language : LanguageDef) (xs : List String) :
+theorem typeAtVia_openNames (language : LanguageDef.Source) (xs : List String) :
     ∀ (p : Address) (via : List TypingFrame) (t : TypeExpr) (a : Pattern) (k : Nat),
       typeAtVia language t (openNames k xs a) p via = typeAtVia language t a p via := by
   intro p
@@ -495,7 +495,7 @@ declarations are the same at every node. -/
 
 section Opening
 
-variable {language : LanguageDef} {free : FreeTypeContext} (entries : List (String × TypeExpr))
+variable {language : LanguageDef.Source} {free : FreeTypeContext} (entries : List (String × TypeExpr))
   (distinct : (entries.map Prod.fst).Nodup)
 include distinct
 
@@ -762,13 +762,13 @@ end Opening
 
 /-! ## At the root, the checked guards are the checked declarations -/
 
-theorem checkedRule_eq_declaration (language : LanguageDef) (s : Index) (c : String)
+theorem checkedRule_eq_declaration (language : LanguageDef.Source) (s : Index) (c : String)
     (args : List Pattern) :
     checkedRule language s c args =
       (checkedDeclaration language s.1 [] s.2 c args).bind (language.terms[·]?) :=
   List.find?_eq_bind_findIdx?_getElem?
 
-theorem elementType_authored {language : LanguageDef} {d : Nat} {rule : GrammarRule}
+theorem elementType_authored {language : LanguageDef.Source} {d : Nat} {rule : GrammarRule}
     {ct : CollType} (at' : language.terms[d]? = some rule) :
     CollectionCarrier.elementType? language.terms ct (.base rule.category) (.authoredCollection d) =
       bareElement? ct rule := by
@@ -786,7 +786,7 @@ theorem elementType_authored {language : LanguageDef} {d : Nat} {rule : GrammarR
           cases at''
           simp [bareElement?, shape] at bare
 
-theorem elementSortChecked_eq_carrier (language : LanguageDef) (s : Index) (ct : CollType)
+theorem elementSortChecked_eq_carrier (language : LanguageDef.Source) (s : Index) (ct : CollType)
     (elems : List Pattern) :
     elementSortChecked language s ct elems =
       (checkedCarrier language s.1 [] s.2 ct elems).bind fun frame =>
@@ -820,7 +820,7 @@ theorem elementSortChecked_eq_carrier (language : LanguageDef) (s : Index) (ct :
   | arrow _ _ => rfl
   | multiBinder _ => rfl
 
-theorem cutSortChecked_unit {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem cutSortChecked_unit {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {unit unit' : Option String}
     (h : cutSortChecked language s ct elems unit = some (unit', s')) : unit' = unit := by
   unfold cutSortChecked at h
@@ -830,7 +830,7 @@ theorem cutSortChecked_unit {language : LanguageDef} {s s' : Index} {ct : CollTy
     · cases h
   · cases h
 
-theorem framesChecked_group_declared {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem framesChecked_group_declared {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest unit : Option String}
     (frame : (framesChecked language).group s ct elems rest = some (unit, s')) :
     (FrameSet.declared language).group () ct elems rest = some (unit, ()) := by
@@ -839,7 +839,7 @@ theorem framesChecked_group_declared {language : LanguageDef} {s s' : Index} {ct
   have sameUnit : unit = u := cutSortChecked_unit sort
   rw [declared, sameUnit]
 
-theorem unitFormedAt_context (language : LanguageDef) (free free' : FreeTypeContext) (t : TypeExpr)
+theorem unitFormedAt_context (language : LanguageDef.Source) (free free' : FreeTypeContext) (t : TypeExpr)
     (unit : Option String) : unitFormedAt language (free, t) unit = unitFormedAt language (free', t) unit := by
   cases unit <;> rfl
 
@@ -855,7 +855,7 @@ open Mettapedia.OSLF.MeTTaIL.CollectionLaws (bareKind)
 
 /-- **The kind-level cut unit**: a kind's cuts are declared only when its elements are frames and it
 has exactly one bare carrier, which flattens; the unit is that carrier's. -/
-theorem cutUnit_eq_some {language : LanguageDef} {ct : CollType} {unit : Option String}
+theorem cutUnit_eq_some {language : LanguageDef.Source} {ct : CollType} {unit : Option String}
     (h : FrameSet.cutUnit language ct = some unit) :
     language.rewrites.any (FrameSet.elementRule · ct) = true ∧
       ∃ rule, language.terms.filter (fun rule => bareKind rule == some ct) = [rule] ∧
@@ -888,7 +888,7 @@ theorem cutUnit_eq_some {language : LanguageDef} {ct : CollType} {unit : Option 
 
 /-- **Where the erasure grants a cut, it is the carrier's**: the kind's one bare carrier declares the
 kind's unit. -/
-theorem carrierUnit_of_cutUnit {language : LanguageDef} {ct : CollType} {unit : Option String}
+theorem carrierUnit_of_cutUnit {language : LanguageDef.Source} {ct : CollType} {unit : Option String}
     {d : Nat} {rule : GrammarRule} (cut : FrameSet.cutUnit language ct = some unit)
     (at' : language.terms[d]? = some rule) (kind : bareKind rule = some ct) :
     carrierUnit language (.authoredCollection d) = some unit := by
@@ -902,7 +902,7 @@ theorem carrierUnit_of_cutUnit {language : LanguageDef} {ct : CollType} {unit : 
 
 /-- **The erasure refuses when two carriers share a kind**, whatever their units: a bare literal of
 the kind does not say which carrier it is. -/
-theorem cutUnit_refuses {language : LanguageDef} {ct : CollType} {rule₁ rule₂ : GrammarRule}
+theorem cutUnit_refuses {language : LanguageDef.Source} {ct : CollType} {rule₁ rule₂ : GrammarRule}
     (member₁ : rule₁ ∈ language.terms) (member₂ : rule₂ ∈ language.terms)
     (kind₁ : bareKind rule₁ = some ct) (kind₂ : bareKind rule₂ = some ct) (distinct : rule₁ ≠ rule₂) :
     FrameSet.cutUnit language ct = none := by
@@ -918,7 +918,7 @@ theorem cutUnit_refuses {language : LanguageDef} {ct : CollType} {rule₁ rule�
       exact absurd (in₁.trans in₂.symm) distinct
 
 /-- **The erasure is exact** when every flattening carrier's unit is its kind's declared cut unit. -/
-def ErasureExact (language : LanguageDef) : Prop :=
+def ErasureExact (language : LanguageDef.Source) : Prop :=
   ∀ {d : Nat} {rule : GrammarRule} {ct : CollType} {unit : Option String},
     language.terms[d]? = some rule → bareKind rule = some ct →
       carrierUnit language (.authoredCollection d) = some unit →
@@ -926,7 +926,7 @@ def ErasureExact (language : LanguageDef) : Prop :=
 
 /-- **Deciding exactness**: every flattening bare carrier whose kind's elements are frames has its
 kind's declared unit. -/
-def erasureExactCheck (language : LanguageDef) : Bool :=
+def erasureExactCheck (language : LanguageDef.Source) : Bool :=
   language.terms.all fun rule =>
     match bareKind rule, ruleUnit rule with
     | some ct, some unit =>
@@ -934,7 +934,7 @@ def erasureExactCheck (language : LanguageDef) : Bool :=
     | _, _ => true
 
 /-- **Exactness of the erasure is decided by its check.** -/
-theorem erasureExact_iff (language : LanguageDef) :
+theorem erasureExact_iff (language : LanguageDef.Source) :
     ErasureExact language ↔ erasureExactCheck language = true := by
   constructor
   · intro exactness
@@ -958,11 +958,11 @@ theorem erasureExact_iff (language : LanguageDef) :
     have unitRule : ruleUnit rule = some unit := by simpa [carrierUnit, at'] using unitOf
     simpa [kind, unitRule, frames] using holds
 
-instance (language : LanguageDef) : Decidable (ErasureExact language) :=
+instance (language : LanguageDef.Source) : Decidable (ErasureExact language) :=
   decidable_of_iff _ (erasureExact_iff language).symm
 
 /-- The carrier a collection's element type is read from, at a base sort, is a bare constructor. -/
-theorem carrier_kind {language : LanguageDef} {ct : CollType} {category : String}
+theorem carrier_kind {language : LanguageDef.Source} {ct : CollType} {category : String}
     {frame : TypingFrame} {element : TypeExpr}
     (h : CollectionCarrier.elementType? language.terms ct (.base category) frame = some element) :
     ∃ d rule name, frame = .authoredCollection d ∧ language.terms[d]? = some rule ∧
@@ -982,7 +982,7 @@ theorem carrier_kind {language : LanguageDef} {ct : CollType} {category : String
 /-! ## The witness reads the checked holes, with no determinism -/
 
 /-- A port's hole, read past fresh names, is read in the bound context the binder extends. -/
-theorem port_reading {language : LanguageDef} {free : FreeTypeContext} {domain codomain : TypeExpr}
+theorem port_reading {language : LanguageDef.Source} {free : FreeTypeContext} {domain codomain : TypeExpr}
     {body : Pattern} {n : Nat} {p : Address} {t : TypeExpr} {xs : List String}
     (length : xs.length = n) (nodup : xs.Nodup) (fresh : ∀ name ∈ xs, name ∉ body.freeFvarNames)
     (object : isObjectPattern body = true)
@@ -1003,7 +1003,7 @@ theorem port_reading {language : LanguageDef} {free : FreeTypeContext} {domain c
 /-- **The witness reads the checked holes.** Along every hole of an address over the checked
 frames, the declarations a checked source term gives are defined, and the type read from them is the
 hole's type. No determinism. -/
-theorem typeAtVia_of_holeAt {language : LanguageDef} {s : Index} {a : Pattern} {p : Address}
+theorem typeAtVia_of_holeAt {language : LanguageDef.Source} {s : Index} {a : Pattern} {p : Address}
     {t : TypeExpr} (hole : HoleAt language (framesChecked language) s a p t) :
     isObjectPattern a = true →
       ∃ via, viaChecked language s.1 [] s.2 a p = some via ∧
@@ -1125,7 +1125,7 @@ theorem typeAtVia_of_holeAt {language : LanguageDef} {s : Index} {a : Pattern} {
       · simp [typeAtVia, framesOk, unitIs, elementFound, elementIs, unitEmpty]
 
 /-- The checked holes at a port have one type, whatever fresh names open it. -/
-theorem port_hole_unique {language : LanguageDef} {free : FreeTypeContext}
+theorem port_hole_unique {language : LanguageDef.Source} {free : FreeTypeContext}
     {domain codomain : TypeExpr} {body : Pattern} {n : Nat} {p : Address} {t t' : TypeExpr}
     {xs ys : List String} (lengthX : xs.length = n) (nodupX : xs.Nodup)
     (freshX : ∀ name ∈ xs, name ∉ body.freeFvarNames) (lengthY : ys.length = n) (nodupY : ys.Nodup)
@@ -1147,7 +1147,7 @@ theorem port_hole_unique {language : LanguageDef} {free : FreeTypeContext}
 
 section
 
-variable {language : LanguageDef} (check : declaredSortedCheck language = true)
+variable {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
 include check
 
 /-- **Every firing has checked holes**, at one base type. No determinism. -/
@@ -1246,7 +1246,7 @@ theorem reads_none {α : Type} {x : Option α} {y : α} (read : x = some y) (non
   rw [none] at read
   cases read
 
-theorem argumentTypeAt_eq_some {language : LanguageDef} {d i : Nat} {type : TypeExpr}
+theorem argumentTypeAt_eq_some {language : LanguageDef.Source} {d i : Nat} {type : TypeExpr}
     (h : argumentTypeAt language d i = some type) :
     ∃ rule name, language.terms[d]? = some rule ∧ rule.params[i]? = some (.simple name type) := by
   obtain ⟨rule, at', param⟩ := Option.bind_eq_some_iff.mp h
@@ -1257,7 +1257,7 @@ theorem argumentTypeAt_eq_some {language : LanguageDef} {d i : Nat} {type : Type
     exact ⟨name, at', selected⟩
   · cases param
 
-theorem portTypesAt_eq_some {language : LanguageDef} {d i : Nat} {sorts : TypeExpr × TypeExpr}
+theorem portTypesAt_eq_some {language : LanguageDef.Source} {d i : Nat} {sorts : TypeExpr × TypeExpr}
     (h : portTypesAt language d i = some sorts) :
     ∃ rule parameter, language.terms[d]? = some rule ∧ rule.params[i]? = some parameter ∧
       binderSorts parameter = some sorts := by
@@ -1265,7 +1265,7 @@ theorem portTypesAt_eq_some {language : LanguageDef} {d i : Nat} {sorts : TypeEx
   obtain ⟨parameter, selected, sorts'⟩ := Option.bind_eq_some_iff.mp sorted
   exact ⟨rule, parameter, at', selected, sorts'⟩
 
-theorem declaresAt_spec {language : LanguageDef} {d : Nat} {c : String} {t : TypeExpr}
+theorem declaresAt_spec {language : LanguageDef.Source} {d : Nat} {c : String} {t : TypeExpr}
     (h : declaresAt language d c t = true) :
     ∃ rule, language.terms[d]? = some rule ∧ rule.label = c ∧ t = .base rule.category := by
   unfold declaresAt at h
@@ -1276,7 +1276,7 @@ theorem declaresAt_spec {language : LanguageDef} {d : Nat} {c : String} {t : Typ
       simp only [Option.any_some, Bool.and_eq_true, beq_iff_eq] at h
       exact ⟨rule, rfl, h.1, h.2⟩
 
-theorem elementSort_of_elementType {language : LanguageDef}
+theorem elementSort_of_elementType {language : LanguageDef.Source}
     (choice : CollectionChoiceDeterministic language) {s : Index} {ct : CollType}
     {frame : TypingFrame} {element : TypeExpr}
     (h : CollectionCarrier.elementType? language.terms ct s.2 frame = some element) :
@@ -1301,7 +1301,7 @@ theorem elementSort_of_elementType {language : LanguageDef}
 
 /-- **Under determinism every witness reads the head-only type.** Each declaration a witness names
 has the node's label and sort, so it is the one the search finds. -/
-theorem typeAt_of_typeAtVia {language : LanguageDef} (deterministic : Deterministic language)
+theorem typeAt_of_typeAtVia {language : LanguageDef.Source} (deterministic : Deterministic language)
     (erasure : ErasureExact language) :
     ∀ (p : Address) {t : TypeExpr} {a : Pattern} {via : List TypingFrame} {t' : TypeExpr},
       typeAtVia language t a p via = some t' → typeAt language t a p = some t'
@@ -1530,7 +1530,7 @@ theorem typeAt_of_typeAtVia {language : LanguageDef} (deterministic : Determinis
 
 section
 
-variable {language : LanguageDef} (deterministic : Deterministic language)
+variable {language : LanguageDef.Source} (deterministic : Deterministic language)
 include deterministic
 
 /-- **Under determinism a checked hole is a searched hole**, from a formed term. -/

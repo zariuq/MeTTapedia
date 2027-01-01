@@ -38,7 +38,7 @@ inductive Goal (Context Judgment : Type) where
 ask a premise in an extended context. The interpretation of a guard
 identifies the requested sequent, without establishing it. -/
 structure Rules (Context Judgment Instance Site : Type) where
-  language : Context → LanguageDef
+  language : Context → LanguageDef.Source
   equality : Context → Setoid Pattern
   ambient : Context → Engine.RelationEnv
   request : Context → Use → Judgment → Prop

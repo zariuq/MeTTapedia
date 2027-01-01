@@ -149,7 +149,7 @@ inductive Lineage (typed : String → Bool) (lib : ModuleGrammar.Polymorphic.Lib
       Lineage typed lib n tree i r
   | ordinary {n : Nat} {tree : Atom} {i : Nat} {r : Written Rule} (a : Reading typed lib n tree i r)
       {file name : String} {child : Atom}
-      {m : ModuleData} {lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {c : Context}
+      {m : ModuleData} {lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {c : Context}
       {j : FamilyFormation.Position c.signature}
       (layer : a.address.layer = .imported file name)
       (lookup : lib.lookup file = some child) (ordinary : typed file = false)

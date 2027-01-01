@@ -97,11 +97,11 @@ theorem next_declared {relation : String} {arity : Nat} {argTypes : List TypeExp
     cases declared
 
 /-- The grammar alone. -/
-def grammarLanguage : LanguageDef :=
+def grammarLanguage : LanguageDef.Source :=
   { name := "PremiseVariables", types := [{ name := "P" }], terms := grammar, equations := [], rewrites := [] }
 
 /-- The rows of `next` are object terms of its declared argument sorts, in every presentation with the grammar. -/
-theorem nextEnv_rows {language : LanguageDef} (included : grammarLanguage.terms ⊆ language.terms) :
+theorem nextEnv_rows {language : LanguageDef.Source} (included : grammarLanguage.terms ⊆ language.terms) :
     ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
       relationArgTypes? signatures relation asked.length = some argTypes →
       row ∈ nextEnv.tuples relation asked → RowSorted language FreeTypeContext.empty argTypes row := by
@@ -119,7 +119,7 @@ theorem nextEnv_rows {language : LanguageDef} (included : grammarLanguage.terms 
   · exact .cons objectB (.cons objectA .nil)
 
 /-- The rows of `next` and of the built-in equality are data. -/
-theorem nextEnv_dataRows (language : LanguageDef) : QueryPremises.DataRows nextEnv language := by
+theorem nextEnv_dataRows (language : LanguageDef.Source) : QueryPremises.DataRows nextEnv language := by
   intro relation asked row offered askedData
   rcases List.mem_append.mp offered with builtin | own
   · exact EquationRules.Controls.empty_dataRows language relation asked row
@@ -140,7 +140,7 @@ def witnessed : RewriteRule where
   left := .apply "Check" [.fvar "h", .fvar "L"]
   right := .apply "Done" [.fvar "h"]
 
-def witnessing : LanguageDef :=
+def witnessing : LanguageDef.Source :=
   { name := "Witnessing", types := [{ name := "P" }], terms := grammar, equations := [], rewrites := [witnessed] }
 
 /-- **`w` is local to the quantified body**: the rule's premises are typed over it, its instances bind `h` and `L`
@@ -215,7 +215,7 @@ theorem witnessed_compiled : ∃ program, clausesOf witnessing [] = .ok program 
 /-- `Check(h, L) ~> Done(w)` when `next(x, w)` for every element `x` of `L`. -/
 def leaking : RewriteRule := { witnessed with name := "Leaking", right := .apply "Done" [.fvar "w"] }
 
-def leakingLanguage : LanguageDef := { witnessing with rewrites := [leaking] }
+def leakingLanguage : LanguageDef.Source := { witnessing with rewrites := [leaking] }
 
 /-- **Negative: a variable the right side reads is a variable of the instances**, and only the quantified body binds
 it: no instance binds `w`, so the rule is well-formed against no relation signatures. -/
@@ -241,7 +241,7 @@ def linked : Equation where
   left := .apply "Tag" [.fvar "x"]
   right := .apply "Seen" [.fvar "x"]
 
-def linking : LanguageDef :=
+def linking : LanguageDef.Source :=
   { name := "Linking", types := [{ name := "P" }], terms := grammar, equations := [linked], rewrites := [] }
 
 /-- The scope that places `y` under a binder of `P`. -/

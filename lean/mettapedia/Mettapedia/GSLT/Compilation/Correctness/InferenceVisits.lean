@@ -22,7 +22,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Correctness.InferenceVisits
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open ModuleGrammar.Proofs (Assembly Location)
 open ModuleGrammar.Movements (alternativesAt Reading)
 open ParametricDecode (Declarations heads)
@@ -31,7 +31,7 @@ open Judgments (Inference)
 
 section Scope
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 private theorem fields {xs ys : List Pattern}
     (seen : ys ∈ CollectionViews.terms (JudgmentViews.views l) xs) : ys.length = xs.length := by
@@ -101,7 +101,7 @@ abbrev Declaration := ModuleGrammar.Movements.Declaration s.typed.context
 /-- The result category of a judgment argument selects an operation
 among those visible at this inference's introduction. The execution
 grammar still contains every operation in the assembled module. -/
-def notationAt (owner : Location) : LanguageDef :=
+def notationAt (owner : Location) : LanguageDef.Source :=
   let labels := CollectionViews.labelsFor s.entry.value owner.carriers
   {s.entry.language with terms := s.entry.language.terms.map (CollectionViews.display labels)}
 

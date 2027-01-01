@@ -76,7 +76,7 @@ theorem expanded (ds : List Layout) (x y : Pattern)
     rw [first,Option.bind_some]
     exact ih _ tail (fun e he => each _ (List.mem_cons_of_mem _ he))
 
-variable {r s k c} {v : View} {E F G : RelationEnv} {L K M : LanguageDef}
+variable {r s k c} {v : View} {E F G : RelationEnv} {L K M : LanguageDef.Source}
 
 theorem Fits.extend (h : r.Fits c)
     (next : ∀ d ∈ r.phases, (s.continuation k d).Fits (d.send c)) :

@@ -232,7 +232,7 @@ matcher retains the ordered list of existing executable reduct occurrences. -/
 theorem applyRuleComparedWithAt_mono
     (accept : ∀ name left right, weaker name left right = true →
       stronger name left right = true) (operation : Pattern → Pattern → Pattern)
-    (relEnv : Engine.RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern) :
     (ScopedRuleExecution.applyRuleComparedWithAt weaker operation relEnv language
       ambient rule term).Sublist

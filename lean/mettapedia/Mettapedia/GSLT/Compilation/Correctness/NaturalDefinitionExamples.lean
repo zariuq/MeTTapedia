@@ -30,7 +30,7 @@ def c := Pattern.apply "C" []
 def defining (name : String) (parameters : List String) (body : Pattern) : Equation :=
   ⟨name,parameters.map (fun p => (p,.base "T")),[],.apply name (parameters.map .fvar),body,none⟩
 
-def theory : LanguageDef := LanguageDef.ofCore "Definitions" [] []
+def theory : LanguageDef.Source := LanguageDef.Source.ofRows "Definitions" [] []
   [defining "Copy" ["x"] (pair x x),
    defining "Under" ["x"] (.lambda (some "z") (pair x (.bvar 0))),
    defining "Swap" ["x","y"] (pair y x),

@@ -25,7 +25,7 @@ namespace WellSorted
 /-- Reindex an arbitrary-type open object across an equality of bound
 contexts.  The raw pattern and all semantic certificates are unchanged. -/
 def OpenPattern.reindexBound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr} {type : TypeExpr}
     (boundEquality : sourceBound = targetBound)
     (pattern : OpenPattern language free sourceBound type) :
@@ -35,7 +35,7 @@ def OpenPattern.reindexBound
 
 @[simp]
 theorem OpenPattern.reindexBound_pattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr} {type : TypeExpr}
     (boundEquality : sourceBound = targetBound)
     (pattern : OpenPattern language free sourceBound type) :
@@ -46,7 +46,7 @@ theorem OpenPattern.reindexBound_pattern
 /-- Bound-context reindexing maps a typed authored equation path without
 changing any generator. -/
 theorem openPatternEquationSetoid_reindexBound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {sourceBound targetBound : List TypeExpr} {type : TypeExpr}
     {left right : OpenPattern language free sourceBound type}
     (boundEquality : sourceBound = targetBound)
@@ -66,7 +66,7 @@ contexts.  The raw pattern and both core and reflection certificates are
 unchanged. -/
 def OpenPattern.reindexBound
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound : List TypeExpr} {type : TypeExpr}
     (boundEquality : sourceBound = targetBound)
@@ -78,7 +78,7 @@ def OpenPattern.reindexBound
 @[simp]
 theorem OpenPattern.reindexBound_pattern
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound : List TypeExpr} {type : TypeExpr}
     (boundEquality : sourceBound = targetBound)
@@ -92,7 +92,7 @@ context preserves every lookup used by its syntax.  This is the arbitrary-
 type companion of `OpenTerm.recontextualizeFree`. -/
 def OpenPattern.recontextualizeFree
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern profile language sourceFree bound type)
@@ -108,7 +108,7 @@ def OpenPattern.recontextualizeFree
 @[simp]
 theorem OpenPattern.recontextualizeFree_pattern
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern profile language sourceFree bound type)
@@ -122,7 +122,7 @@ theorem OpenPattern.recontextualizeFree_pattern
 typing certificate and quote-sensitive scope. -/
 def OpenPattern.weakenRoot
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern profile language free bound type)
     (inner : List TypeExpr) :
@@ -143,7 +143,7 @@ def OpenPattern.weakenRoot
 @[simp]
 theorem OpenPattern.weakenRoot_pattern
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (pattern : OpenPattern profile language free bound type)
     (inner : List TypeExpr) :
@@ -155,7 +155,7 @@ theorem OpenPattern.weakenRoot_pattern
 equation path without changing any generator. -/
 theorem reflectiveOpenPatternEquationSetoid_reindexBound
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound : List TypeExpr} {type : TypeExpr}
     {left right : OpenPattern profile language free sourceBound type}
@@ -176,7 +176,7 @@ vertex retains its own typing certificate; the raw authored generator is
 unchanged. -/
 theorem reflectiveOpenPatternEquationSetoid_recontextualizeFree
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {sourceFree targetFree : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (preservesLookup : ∀ {name freeType},
@@ -217,7 +217,7 @@ separate from core weakening because a quote boundary must remain sealed at
 every intermediate equation vertex. -/
 def ReflectiveOpenPatternEquationWeakeningStable
     (profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile)
-    (language : LanguageDef) : Prop :=
+    (language : LanguageDef.Source) : Prop :=
   ∀ {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr}
     {left right : ReflectiveWellSorted.OpenPattern
@@ -233,7 +233,7 @@ def ReflectiveOpenPatternEquationWeakeningStable
 reflection-certified equation setoid. -/
 theorem WellSorted.ReflectiveEquationContextStepRootWeakeningStable.toReflectiveOpenPattern
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (stable : WellSorted.ReflectiveEquationContextStepRootWeakeningStable
       profile language) :
     ReflectiveOpenPatternEquationWeakeningStable profile language := by

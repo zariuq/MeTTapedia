@@ -514,7 +514,7 @@ def components : Except String Components := do
     ("selection", .string ((CettaWire.Term.application "source-selection-v1"
       [CettaWire.encodeList SourceSyntaxNativePlan.directFilter CHRPrologSyntax.selection]).render))]
   pure ⟨(Portable.syntaxExport "syntax" description).spec,
-    Value.Wire.quoteTerm (Portable.coreCodec.encode CHRProgram.language), parserPlan, executionRecord⟩
+    Value.Wire.quoteTerm (Portable.sourceCodec.encode CHRProgram.language), parserPlan, executionRecord⟩
 
 def compilerCompatible (compiler : Value) : Bool :=
   match compiler with

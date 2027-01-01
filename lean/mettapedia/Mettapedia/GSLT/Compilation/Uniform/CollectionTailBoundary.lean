@@ -174,8 +174,8 @@ def one : RewriteRule :=
   { name := "one", typeContext := [("x",ty)], premises := [],
     left := .apply "g" [.collection .vec [.fvar "x"] none],
     right := .apply "h" [.fvar "x"] }
-def lang : LanguageDef :=
-  { LanguageDef.empty "declaredBadTail" with
+def lang : LanguageDef.Source :=
+  { LanguageDef.Source.empty "declaredBadTail" with
     types := [TypeDecl.plain "T"],
     terms := [declare "f" (some bagTy), declare "g" (some vecTy), declare "h" (some ty),
       declare "a" none, declare "b" none],

@@ -453,7 +453,7 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
   simp only [rhoReflectionProfile, List.mem_singleton] at membership
   subst declaration
   constructor
-  · apply LanguageDef.validateReflectivePresentation_eq_nil_of_unique
+  · apply LanguageDef.Source.validateReflectivePresentation_eq_nil_of_unique
       (quote := costBaseConstructor rhoInteractionCut rhoCalc.terms[2])
       (drop := costBaseConstructor rhoInteractionCut rhoCalc.terms[1])
       (unit := costBaseConstructor rhoInteractionCut rhoCalc.terms[0])
@@ -462,11 +462,11 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
       (equationVariable := "N")
     · apply rhoContinuationRetyping.costBaseSortName_mem_generated
       simp [rhoIGSLT, rhoInteractivePresentation, rhoValidatedLanguageDef,
-        rhoCalc, rhoReflectivePresentation, LanguageDef.typeNames,
+        rhoCalc, rhoReflectivePresentation, LanguageDef.Source.typeNames,
         TypeDecl.plain]
     · apply rhoContinuationRetyping.costBaseSortName_mem_generated
       simp [rhoIGSLT, rhoInteractivePresentation, rhoValidatedLanguageDef,
-        rhoCalc, rhoReflectivePresentation, LanguageDef.typeNames,
+        rhoCalc, rhoReflectivePresentation, LanguageDef.Source.typeNames,
         TypeDecl.plain]
     · exact costBaseConstructorName_injective.ne (by decide)
     · simpa [reflectiveRetypingLanguage,
@@ -524,7 +524,7 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
       simp [costBaseReflectivePresentationDecl,
         Mettapedia.GSLT.LanguageDef.ReflectionExtension.mapReflectivePresentation,
         rhoReflectivePresentation] at found
-  · apply LanguageDef.validateReflectivePresentation_eq_nil_of_unique
+  · apply LanguageDef.Source.validateReflectivePresentation_eq_nil_of_unique
       (quote := costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[2])
       (drop := costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[1])
       (unit := costWrappedConstructor (theory := rhoIGSLT) rhoCalc.terms[0])
@@ -534,7 +534,7 @@ theorem rhoContinuationRetyping_reflectivePresentationsRetypable :
     · exact rhoContinuationRetyping.costWrappedSortName_mem_generated
     · apply rhoContinuationRetyping.costBaseSortName_mem_generated
       simp [rhoIGSLT, rhoInteractivePresentation, rhoValidatedLanguageDef,
-        rhoCalc, rhoReflectivePresentation, LanguageDef.typeNames,
+        rhoCalc, rhoReflectivePresentation, LanguageDef.Source.typeNames,
         TypeDecl.plain]
     · exact costWrappedConstructorName_injective.ne (by decide)
     · have selected : rhoContinuationQuoteConstructor ∈

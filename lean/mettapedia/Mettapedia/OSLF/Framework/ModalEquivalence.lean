@@ -74,7 +74,7 @@ which IS `di source (pb target)`. We make this explicit for documentation. -/
     This is the "fiber-level stepForward" — the same construction as GSLT's
     `stepForward` but at the Set level. Both compute the existential image
     of the pullback along the span, just in different settings (Set vs Category). -/
-theorem langDiamond_eq_di_pb (lang : LanguageDef)
+theorem langDiamond_eq_di_pb (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLT lang)) :
     (langDiamond lang φ).1 =
     di (langSpan lang).source (pb (langSpan lang).target φ.1) := by
@@ -88,7 +88,7 @@ theorem langDiamond_eq_di_pb (lang : LanguageDef)
     exact ⟨edge.1.2, sourceEq ▸ edge.2, holds⟩
 
 /-- The OSLF box is Set-level `∀_tgt ∘ src*` applied to the reduction span. -/
-theorem langBox_eq_ui_pb (lang : LanguageDef)
+theorem langBox_eq_ui_pb (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLT lang)) :
     (langBox lang φ).1 =
     ui (langSpan lang).target (pb (langSpan lang).source φ.1) := by
@@ -104,7 +104,7 @@ theorem langBox_eq_ui_pb (lang : LanguageDef)
 /-- The modal Galois connection is an instance of composing the adjoint triple
     along the reduction span:
     `∃_src ⊣ src*` composed with `tgt* ⊣ ∀_tgt` gives `◇ ⊣ □`. -/
-theorem modal_galois_from_adjoint_triple (lang : LanguageDef) :
+theorem modal_galois_from_adjoint_triple (lang : LanguageDef.Source) :
     GaloisConnection (langDiamond lang) (langBox lang) :=
   langGalois lang
 
@@ -117,7 +117,7 @@ interact with the modal operators ◇ and □?
 Since pullback is precomposition and the modalities operate pointwise,
 pulling back commutes with both ◇ and □. -/
 
-variable (lang : LanguageDef)
+variable (lang : LanguageDef.Source)
 
 /-- Pullback commutes with diamond: `f*(◇φ) = ◇(f*(φ))`.
 
@@ -250,9 +250,9 @@ example (φ : Pattern → Prop) (q : Pattern) :
 
 end RhoCalc
 
-/-! ## Generic Typing Action for Any LanguageDef
+/-! ## Generic Typing Action for Any LanguageDef.Source
 
-For a general `LanguageDef`, the typing action of each constructor arrow is
+For a general `LanguageDef.Source`, the typing action of each constructor arrow is
 determined by the direction of the sort crossing:
 - **Quoting** (sort s → sort t where s carries reduction): applies ◇
 - **Reflecting** (sort t → sort s): applies □
@@ -264,21 +264,21 @@ typing rules generically from the grammar.
 For now, we define the uniform typing action that applies ◇ to all arrows
 (the correct assignment per-arrow is Phase D's responsibility). -/
 
-/-- The diamond typing action for any LanguageDef, applied uniformly.
+/-- The diamond typing action for any LanguageDef.Source, applied uniformly.
 
     This is the modal component of the typing rule. The sort-specific
     classification (which arrows get ◇ vs □) is done in Phase D. -/
-def diamondAction (lang : LanguageDef) :
+def diamondAction (lang : LanguageDef.Source) :
     EquationPredicate (langGSLT lang) → EquationPredicate (langGSLT lang) :=
   langDiamond lang
 
-/-- The box typing action for any LanguageDef. -/
-def boxAction (lang : LanguageDef) :
+/-- The box typing action for any LanguageDef.Source. -/
+def boxAction (lang : LanguageDef.Source) :
     EquationPredicate (langGSLT lang) → EquationPredicate (langGSLT lang) :=
   langBox lang
 
 /-- Diamond and box form a Galois pair for any language. -/
-theorem action_galois (lang : LanguageDef) :
+theorem action_galois (lang : LanguageDef.Source) :
     GaloisConnection (diamondAction lang) (boxAction lang) :=
   langGalois lang
 
@@ -294,7 +294,7 @@ OSLF modal endpoint.
 at any constructor object, `diamondAction` is exactly existence of an internal
 reduction-graph edge whose target satisfies `φ`. -/
 theorem diamondAction_iff_constructor_graphStepForward
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (s : ConstructorObj lang)
     (φ : EquationPredicate (langGSLT lang)) (p : Pattern) :
     diamondAction lang φ p ↔
@@ -310,7 +310,7 @@ theorem diamondAction_iff_constructor_graphStepForward
 at any constructor object, `boxAction` is exactly incoming-edge universal
 validation against `φ`. -/
 theorem boxAction_iff_constructor_graphIncoming
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (s : ConstructorObj lang)
     (φ : EquationPredicate (langGSLT lang)) (p : Pattern) :
     boxAction lang φ p ↔

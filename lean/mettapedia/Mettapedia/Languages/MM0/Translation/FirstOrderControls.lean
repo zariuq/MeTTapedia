@@ -75,10 +75,10 @@ def syntaxModule : QuotedTheory := moduleTheory! Theory ImplicationSyntax() {
   }
 }
 
-theorem syntax_admitted : Signature.check syntaxModule.toLanguageDef = true := by decide
+theorem syntax_admitted : Signature.check syntaxModule.base = true := by decide
 
 def syntaxSignature : Signature :=
-  (Signature.admit? syntaxModule.toLanguageDef).get
+  (Signature.admit? syntaxModule.base).get
     ((Signature.admit?_isSome_iff _).mpr syntax_admitted)
 
 theorem constructor_names_retained : syntaxSignature.names = ["truth", "imp", "emptySet"] := by
@@ -144,9 +144,9 @@ theorem incomplete_application_refused_as_formula :
   rw [actual] at observed
   cases observed
 
-def conflictingSyntax : LanguageDef := {
-  syntaxModule.toLanguageDef with
-  «terms» := syntaxModule.terms ++ [
+def conflictingSyntax : LanguageDef.Source := {
+  syntaxModule.base with
+  «terms» := syntaxModule.base.terms ++ [
     { label := "truth", category := "set", params := [], syntaxPattern := [.terminal "bad"] }] }
 
 theorem conflicting_name_refused : Signature.check conflictingSyntax = false := by decide
@@ -159,7 +159,7 @@ def missingSortSyntax : QuotedTheory := moduleTheory! Theory MissingSortSyntax()
 }
 
 theorem missing_parameter_sort_refused :
-    Signature.check missingSortSyntax.toLanguageDef = false := by decide
+    Signature.check missingSortSyntax.base = false := by decide
 
 def truthIntroduction : Rule := {
   row := { id := "truth_intro", vars := [], premises := [], conclusion := .apply "truth" [] }
@@ -249,8 +249,8 @@ def implicationPresentation : Presentation where
   noRewrites := rfl
   ordinaryPolicies := by
     intro constructor member
-    change constructor ∈ syntaxModule.terms at member
-    have all : syntaxModule.terms.all (fun row =>
+    change constructor ∈ syntaxModule.base.terms at member
+    have all : syntaxModule.base.terms.all (fun row =>
         decide (row.evalPolicy? = none ∧ row.algebra? = none)) = true := by decide +kernel
     exact of_decide_eq_true ((List.all_eq_true.mp all) constructor member)
   declaredJudgments := by
@@ -390,9 +390,9 @@ def moduleEntry (origin : String) (body : Declaration) :
 def baseEntries : Finset (ModuleAlgebra.Entry String String Declaration) := {
   moduleEntry "Syntax.wff" (.sort (.plain "wff") true),
   moduleEntry "Syntax.set" (.sort (.plain "set") false),
-  moduleEntry "Syntax.truth" (.constructor ((syntaxModule.terms[0]?).get (by decide))),
-  moduleEntry "Syntax.imp" (.constructor ((syntaxModule.terms[1]?).get (by decide))),
-  moduleEntry "Syntax.emptySet" (.constructor ((syntaxModule.terms[2]?).get (by decide))) }
+  moduleEntry "Syntax.truth" (.constructor ((syntaxModule.base.terms[0]?).get (by decide))),
+  moduleEntry "Syntax.imp" (.constructor ((syntaxModule.base.terms[1]?).get (by decide))),
+  moduleEntry "Syntax.emptySet" (.constructor ((syntaxModule.base.terms[2]?).get (by decide))) }
 
 def leftModule : Module String :=
   ⟨baseEntries ∪ {moduleEntry "Introduction.truth" (.axiom truthIntroduction)}, by decide +kernel⟩
@@ -430,16 +430,16 @@ theorem wrong_provability_flag_refused :
   decide +kernel
 
 def reorderedSignature : Signature :=
-  (Signature.admit? { syntaxModule.toLanguageDef with
+  (Signature.admit? { syntaxModule.base with
       «types» := [.plain "set", .plain "wff"]
-      «terms» := [((syntaxModule.terms[2]?).get (by decide)),
-        ((syntaxModule.terms[0]?).get (by decide)), ((syntaxModule.terms[1]?).get (by decide))] }).get
+      «terms» := [((syntaxModule.base.terms[2]?).get (by decide)),
+        ((syntaxModule.base.terms[0]?).get (by decide)), ((syntaxModule.base.terms[1]?).get (by decide))] }).get
     (by decide +kernel)
 
 theorem constructor_relocation_matches_recompilation :
-    (declaration? syntaxSignature.sorts ((syntaxModule.terms[1]?).get (by decide))).bind
+    (declaration? syntaxSignature.sorts ((syntaxModule.base.terms[1]?).get (by decide))).bind
       (TermDecl.relocate? (references? syntaxSignature.sorts reorderedSignature.sorts)) =
-        declaration? reorderedSignature.sorts ((syntaxModule.terms[1]?).get (by decide)) := by
+        declaration? reorderedSignature.sorts ((syntaxModule.base.terms[1]?).get (by decide)) := by
   decide +kernel
 
 theorem axiom_relocation_matches_recompilation :
@@ -512,7 +512,7 @@ def quotedInferenceTheory : QuotedInferenceTheory := inferenceTheory! Theory Imp
   }
 }
 
-theorem quotation_keeps_syntax : quotedInferenceTheory.toLanguageDef = syntaxModule.toLanguageDef := by
+theorem quotation_keeps_syntax : quotedInferenceTheory.base = syntaxModule.base := by
   rfl
 
 theorem quotation_resolves_rules : ModuleAlgebra.SortedFirstOrderAuthoring.rules quotedInferenceTheory =

@@ -36,7 +36,7 @@ open CodeComputable
 
 section Monotone
 
-variable {relEnv other : RelationEnv} {language : LanguageDef}
+variable {relEnv other : RelationEnv} {language : LanguageDef.Source}
 
 theorem collect_of_pointwise {β δ : Type} {f g : β → δ → Option (Bindings × List Claim)}
     (pointwise : ∀ b d r, f b d = some r → g b d = some r) :
@@ -234,7 +234,7 @@ theorem collect_exhaust {β δ : Type} {f : β → δ → Option (Bindings × Li
 
 section Exhaust
 
-variable {relEnv : RelationEnv} {language : LanguageDef} (approx : Approximation relEnv)
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} (approx : Approximation relEnv)
 include approx
 
 theorem observe_exhaust {sites : Frame} {bindings recorded : Bindings} {premise : Premise}

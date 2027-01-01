@@ -147,7 +147,7 @@ def applicationRule : GrammarRule :=
   { label := "App", category := "Tm", params := [.simple "args" (.collection kind (.base "Tm"))],
     syntaxPattern := [], collectionRepresentation := .wrapped }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "Scoped", types := [{name := "Tm"}], terms := [abstractionRule, applicationRule kind],
     equations := [], rewrites := [] }
 

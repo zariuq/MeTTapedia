@@ -34,7 +34,7 @@ open ContextSubstitution (substitute lift_zero)
 
 namespace Scheme
 
-variable {E : RelationEnv} {L : LanguageDef} {n : Nat}
+variable {E : RelationEnv} {L : LanguageDef.Source} {n : Nat}
     (xs ys : List Pattern) (proofs : Supply)
 
 def fieldProof (p : Template n) := transport (slots xs) (slots ys) proofs 0 p.body

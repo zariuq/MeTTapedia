@@ -58,7 +58,7 @@ def syncRule : RewriteRule where
   right := .collection .hashBag [.fvar "x", .fvar "y"] (some "rest")
 
 /-- The presentation. -/
-def permutationBag : LanguageDef :=
+def permutationBag : LanguageDef.Source :=
   { name := "PermutationBag"
     types := ["Proc"]
     terms := terms
@@ -66,8 +66,8 @@ def permutationBag : LanguageDef :=
     rewrites := [syncRule] }
 
 theorem syncRule_validates :
-    LanguageDef.validateRewrite permutationBag syncRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    LanguageDef.Source.validateRewrite permutationBag syncRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -75,7 +75,7 @@ theorem syncRule_validates :
 
 /-- The presentation passes the declaration gate. -/
 theorem permutationBag_validate_eq_nil : permutationBag.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide
@@ -89,7 +89,7 @@ theorem permutationBag_validate_eq_nil : permutationBag.validate = [] := by
 
 theorem permutationBag_executionFlowErrors_eq_nil :
     permutationBag.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     obtain rfl : rule = syncRule := List.mem_singleton.mp membership
@@ -121,7 +121,7 @@ def theory : IGSLT where
     { relationModes := []
       admitted :=
         { lang := permutationBag
-          admitted := LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes _
+          admitted := LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes _
             permutationBag_validate_eq_nil permutationBag_executionFlowErrors_eq_nil }
       exactLanguage := rfl }
 

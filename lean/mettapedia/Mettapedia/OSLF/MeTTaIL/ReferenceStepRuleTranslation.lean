@@ -112,7 +112,7 @@ theorem childrenClosed_of_all {domain : Pattern → Prop} {ps : List Premise}
       ih (fun g q h => all g q (List.mem_cons_of_mem _ h)) _⟩
 
 /-- A rule selection preserving each declaration and its child requests. -/
-structure RuleTranslation (source target : LanguageDef) (domain : Pattern → Prop) where
+structure RuleTranslation (source target : LanguageDef.Source) (domain : Pattern → Prop) where
   indices : Nat → Nat
   selected : ∀ redex, domain redex → ∀ (index : Nat) (rule : RewriteRule),
     source.rewrites[index]? = some rule → ∀ initial,
@@ -122,7 +122,7 @@ structure RuleTranslation (source target : LanguageDef) (domain : Pattern → Pr
       initial ∈ Inputs.schematic.matchLeft rule redex →
         ChildrenClosed domain (Inputs.schematic.start rule) rule.premises
 
-variable {source target : LanguageDef} {domain : Pattern → Prop}
+variable {source target : LanguageDef.Source} {domain : Pattern → Prop}
 
 mutual
   theorem stepValid_mapRules (translation : RuleTranslation source target domain)

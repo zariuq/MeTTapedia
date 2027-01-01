@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.DefinitionCheckers
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.ComputedStatements
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentContinuations
 
 /-!
@@ -305,8 +306,93 @@ theorem direct_checker_iff {name : String} {d : ParametricDecode.Declarations H}
   rw [← checker_iff fit fresh a I J, ← exists_and_right]
   exact exists_congr fun p => JudgmentContinuations.Answers.run_iff _ rfl _ _ x y
 
+/-! ## A supplied proof, with its local assumptions -/
+
+section Supplied
+set_option smartUnfolding false
+variable {name : String} {d : ParametricDecode.Declarations H}
+  (fresh : H name = none) (plain : untested d = true)
+  {A : Frame (ParametricSource.objects d V)} [DecidableEq A.Names]
+  (J : GuardedPremises.Interpretation (checkerFrame d fresh A))
+  {Γ : List (Ty H V)} (hs : Facts (ParametricSource.relations d) A Γ)
+  (j : DeclaredAt d A Γ) (p : ProofIn fresh ⟨Γ, hs, stated j⟩)
+include plain
+
+/-- A fixed term passes the Boolean proof reader exactly when the
+checker inferences derive the sequent carrying this very term. -/
+theorem supplied_iff :
+    DerivesOf (checkerOf d fresh) (checkerFrame d fresh A) J (proves d fresh hs p j) ↔
+      approves fresh ⟨Γ, hs, stated j⟩ p = true := by
+  have term := (pageOf d).proves_iff_tests fresh (shownOf d) (spelling d) mem_shownOf
+    (B := A) (Γ := Γ) J (E' := noLaws _) hs j p
+  rw [noLaws_instances, derivesWith_none] at term
+  refine term.trans (((pageOf d).isProof_iff fresh (shownOf d) (spelling d) mem_shownOf).trans ?_).symm
+  refine exists_congr fun ts => and_congr_right fun left => ?_
+  obtain rfl := (pageOf d).testsOf_untested fresh (shownOf d) (spelling d) mem_shownOf
+    left (checks_of_untested plain)
+  simp
+
+/-- The direct machine and the proof reader agree for each proposed
+proof, even under local hypotheses. The answer retains its payload. -/
+theorem direct_proof_iff {X : Type} (x y : X) :
+    (∃ sites, Run (JudgmentContinuations.Answers.layout
+      (program (checkerOf d fresh) (checkerFrame d fresh A) J))
+      (.goal (.reply (call (proves d fresh hs p j)) ()) (.answer x)) sites (.answer y)) ↔
+      approves fresh ⟨Γ, hs, stated j⟩ p = true ∧ x = y := by
+  rw [JudgmentContinuations.Answers.run_iff _ rfl, execution_iff, supplied_iff fresh plain]
+
+/-- Recover the statement from the proof before consulting the proposed
+conclusion. A successful firing recovers that exact statement and leaves
+no test for an external solver. -/
+theorem recovery_iff :
+    (∃ sites, Run (JudgmentContinuations.Answers.layout
+      (program (checkerOf d fresh) (checkerFrame d fresh A) J))
+      (.goal (.reply (call (proves d fresh hs p j)) ()) (.answer ())) sites (.answer ())) ↔
+      (pageOf d).statementOf fresh (shownOf d) (spelling d) mem_shownOf
+        (suppositions d fresh hs) p =
+          some ((((pageOf d).declaredThere fresh (shownOf d) (spelling d) j).weaken
+            (Page.proofVariables H name V (hs.map ((pageOf d).restated fresh (shownOf d) (spelling d))).length)),
+            []) := by
+  rw [direct_proof_iff fresh plain, and_iff_left rfl, ← supplied_iff fresh plain J]
+  have term := (pageOf d).computed_iff fresh (shownOf d) (spelling d) mem_shownOf
+    (C := J) (E := noLaws _) (B' := checkerFrame d fresh A) (hs := suppositions d fresh hs)
+    (p := p) (j := ((pageOf d).declaredThere fresh (shownOf d) (spelling d) j).weaken
+      (Page.proofVariables H name V (hs.map ((pageOf d).restated fresh (shownOf d) (spelling d))).length))
+    (assumed_named _ _)
+  rw [noLaws_instances, derivesWith_none] at term
+  refine term.trans ?_
+  constructor
+  · rintro ⟨ts, found, _⟩
+    have empty := Page.Operations.statement_untested
+      (L := (pageOf d).enlarged fresh (shownOf d) (spelling d)) mem_shownOf
+      ((pageOf d).readable fresh (shownOf d) (spelling d) V)
+      (fun s => congrArg (List.map _) (checks_of_untested plain s)) found
+    exact empty ▸ found
+  · intro found
+    exact ⟨[], found, by simp⟩
+
+/-- A bounded observer may decide the proof when no alternative
+at the cutoff still has a pending goal. -/
+theorem decision_at (n : ℕ) :
+    let machine := program (checkerOf d fresh) (checkerFrame d fresh A) J
+    let layout := JudgmentContinuations.Answers.layout machine
+    let request : JudgmentContinuations.Job (JudgmentContinuations.Answers.signature machine) Unit :=
+      .goal (.reply (call (proves d fresh hs p j)) ()) (.answer ())
+    (∀ g k, ¬ JudgmentContinuations.Residual layout n request g k) →
+      (JudgmentContinuations.Reached layout n request () ↔
+       approves fresh ⟨Γ, hs, stated j⟩ p = true) := by
+  intro machine layout request closed
+  rw [← JudgmentContinuations.exhausted _ _ _ _ closed]
+  exact (direct_proof_iff fresh plain J hs j p () ()).trans (and_iff_left rfl)
+
+end Supplied
+
+#print axioms direct_checker_iff
+#print axioms direct_proof_iff
+#print axioms recovery_iff
+#print axioms decision_at
+
 #print axioms lookup_steps_iff
 #print axioms first_rule_iff
-#print axioms direct_checker_iff
 
 end Mettapedia.GSLT.Compilation.Correctness.ExplicitContexts

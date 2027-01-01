@@ -102,7 +102,7 @@ def guard : RelationEnv where
 /-- The evaluator, and the presentation. -/
 def evaluator : BasePremiseEvaluator := engineBasePremises guard
 
-abbrev platform : LanguageDef := rhoPlatform [2]
+abbrev platform : LanguageDef.Source := rhoPlatform [2]
 
 /-- **The reaction is the presentation's own.**  The engine computes exactly the
 reactum from the redex. -/

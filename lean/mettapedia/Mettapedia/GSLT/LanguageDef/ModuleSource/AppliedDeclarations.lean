@@ -33,7 +33,7 @@ def explicit (original current : RewriteRule) :=
 
 /-- Verify a spine in a single orientation. Additional inferred types
 are allowed but every original declaration keeps its result sort. -/
-def matchesAt (k : Endpoints) (grammar : LanguageDef) (original current : RewriteRule) : Bool :=
+def matchesAt (k : Endpoints) (grammar : LanguageDef.Source) (original current : RewriteRule) : Bool :=
   match lowerAt k original,current.bindings with
   | .ok issued,some d =>
     decide ({issued with typeContext := current.typeContext} = current) &&
@@ -42,7 +42,7 @@ def matchesAt (k : Endpoints) (grammar : LanguageDef) (original current : Rewrit
     validOperands current && (DeclaredApplications.prepare current).isOk
   | _,_ => false
 
-structure Written (k : Endpoints) (grammar : LanguageDef) (original current : RewriteRule) : Prop where
+structure Written (k : Endpoints) (grammar : LanguageDef.Source) (original current : RewriteRule) : Prop where
   supplied : ∃ issued d, lowerAt k original = .ok issued ∧ current.bindings = some d ∧
     {issued with typeContext := current.typeContext} = current ∧
     (∀ x t, (x,t) ∈ issued.typeContext → current.typeContext.lookup x = some t) ∧
@@ -71,20 +71,20 @@ theorem Written.restores {k grammar source row}
 
 def reverse (r : RewriteRule) := orientedRule (asEquation r .forward) .reverse
 
-def oriented (k : CoreReduction.Direction) (grammar : LanguageDef) (original current : RewriteRule) :=
+def oriented (k : CoreReduction.Direction) (grammar : LanguageDef.Source) (original current : RewriteRule) :=
   match k with
   | .rewrite => matchesAt .rewrite grammar original current
   | .equation => matchesAt .equation grammar original current ||
       matchesAt .equation grammar (reverse original) (reverse current)
 
 def declaration (k : CoreReduction.Direction) (sigs : List LogicRelationDecl)
-    (grammar : LanguageDef) (source row : RewriteRule) : Except Failure (Option RuleBindingSpec) :=
+    (grammar : LanguageDef.Source) (source row : RewriteRule) : Except Failure (Option RuleBindingSpec) :=
   if explicit source row then
     if oriented k grammar source row then .ok row.bindings else .error (.misdeclared row.name)
   else CheckedBindingRead.declaration k sigs grammar row
 
 inductive Reads (k : CoreReduction.Direction) (sigs : List LogicRelationDecl)
-    (grammar : LanguageDef) (source row : RewriteRule) : Option RuleBindingSpec → Prop where
+    (grammar : LanguageDef.Source) (source row : RewriteRule) : Option RuleBindingSpec → Prop where
   | written (writtenForm : explicit source row) (ok : oriented k grammar source row) :
       Reads k sigs grammar source row row.bindings
   | inferred {d} (implicitHead : explicit source row = false)
@@ -107,7 +107,7 @@ theorem declaration_iff {k sigs grammar source row d} :
     | written h ok => simp [declaration,h,ok]
     | inferred h ok => simp [declaration,h,CheckedBindingRead.declaration_iff.mpr ok]
 
-variable (sigs : List LogicRelationDecl) (grammar : LanguageDef)
+variable (sigs : List LogicRelationDecl) (grammar : LanguageDef.Source)
 
 def rewrite (pair : RewriteRule × RewriteRule) : Except Failure RewriteRule := do
   let d ← declaration .rewrite sigs grammar pair.1 pair.2
@@ -117,7 +117,7 @@ def equation (pair : Equation × Equation) : Except Failure Equation := do
   let d ← declaration .equation sigs grammar (orientedRule pair.1 .forward) (orientedRule pair.2 .forward)
   return {pair.2 with bindings := d}
 
-def install (source input : LanguageDef) : Except Failure LanguageDef := do
+def install (source input : LanguageDef.Source) : Except Failure LanguageDef.Source := do
   unless source.rewrites.length = input.rewrites.length ∧ source.equations.length = input.equations.length do
     throw (.notCore input.name)
   let g := canonicalGrammar input
@@ -125,7 +125,7 @@ def install (source input : LanguageDef) : Except Failure LanguageDef := do
   let es ← (source.equations.zip input.equations).mapM (equation sigs g)
   return {input with «rewrites» := rs, equations := es}
 
-structure Installed (source input output : LanguageDef) : Prop where
+structure Installed (source input output : LanguageDef.Source) : Prop where
   name : output.name = input.name
   types : output.types = input.types
   terms : output.terms = input.terms
@@ -139,7 +139,7 @@ structure Installed (source input output : LanguageDef) : Prop where
       (orientedRule p.2 .forward) d ∧ t = {p.2 with bindings := d})
     (source.equations.zip input.equations) output.equations
 
-variable {sigs} {source input output : LanguageDef}
+variable {sigs} {source input output : LanguageDef.Source}
 
 theorem install_sound (h : install sigs source input = .ok output) :
     Installed sigs source input output := by
@@ -242,7 +242,7 @@ theorem same_binding {k sigs grammar} {raw typed : RewriteRule} (h : raw.binding
   cases typed.bindings <;> rfl
 
 /-- On unchanged occurrences there is no second binder algorithm. -/
-theorem unchanged {raw typed : LanguageDef}
+theorem unchanged {raw typed : LanguageDef.Source}
     (r : List.Forall₂ (fun a b => a.bindings = b.bindings) raw.rewrites typed.rewrites)
     (e : List.Forall₂ (fun a b => a.bindings = b.bindings) raw.equations typed.equations) :
     install sigs raw typed = CheckedBindingRead.install sigs typed := by

@@ -14,7 +14,7 @@ visit contraction controls after every prefix.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)
@@ -84,7 +84,7 @@ theorem Realization.recurring_contractions {m : Machine} {n target root env targ
     (fun j => trace (offset+j)) (by simpa using atStart) (fun j => by simpa only [Nat.add_assoc] using moves (offset+j))
   exact ⟨offset+j,by omega,a,b,here,by simpa only [Nat.add_assoc] using there,firing,moved⟩
 
-theorem infinite_run_contracts {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
+theorem infinite_run_contracts {m : Machine} {n : Layout} {l : LanguageDef.Source} {sort : String}
     (checked : check m n l sort = true) (env targetEnv : RelationEnv) {start : Pattern}
     (tree : Ground (alphabet m.language sort) start) (run : Nat → Pattern) (init : run 0 = load n sort start)
     (moves : ∀ i, Step targetEnv l (run i) (run (i+1))) (after_ : Nat) :

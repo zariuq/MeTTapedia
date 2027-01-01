@@ -33,7 +33,7 @@ open Syntax
 
 section Placement
 
-variable (language : LanguageDef) (decl : OrientationDecl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl)
 
 mutual
   /-- **Every action node sits at the action's body sort, with a coefficient and a body.** -/
@@ -83,7 +83,7 @@ end Placement
 
 section KeepFree
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- The data and variable branches of an action-freeness step; leaves the structural branch with `free`
 unfolded and `structural` for the walk's result. -/
@@ -222,7 +222,7 @@ end KeepFree
 
 section SettleFree
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- Settling an action node: a decoration on a variable keeps it, two decorations compose, and on any
 other body the node is the frame-normal action of the settled coefficient. -/
@@ -581,7 +581,7 @@ end Words
 
 section Idempotent
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] {reading : DataReading decl G}
 
 omit [Group G] in
@@ -836,7 +836,7 @@ end Idempotent
 
 section ClosedActions
 
-variable (language : LanguageDef) (decl : OrientationDecl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl)
 variable {G : Type} [Group G]
 
 mutual
@@ -894,7 +894,7 @@ end ClosedActions
 
 section NormalShape
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 theorem length_mapFrameArgs (f v : Nat → Pattern → Pattern) (depth : Nat) :
     ∀ (types : List TypeExpr) (arguments : List Pattern),
@@ -960,7 +960,7 @@ end NormalShape
 
 section KeepPlaced
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- The data and variable branches of an action-placement step; leaves the structural branch with `free`
 unfolded and `structural` for the walk's result. -/
@@ -1099,7 +1099,7 @@ end KeepPlaced
 
 section KeepClosed
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] {reading : DataReading decl G}
 
 /-- An occurrence's coefficient, if it has one, is a closed word. -/
@@ -1277,7 +1277,7 @@ end KeepClosed
 
 section SeesThrough
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] [DecidableEq G] {reading : DataReading decl G}
 
 /-- The normal form of an occurrence has a word for coefficient. -/
@@ -1653,7 +1653,7 @@ end SeesThrough
 
 section KeepWell
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- The data and variable branches of the step from action-free to placed. -/
 syntax "placed_cases" : tactic

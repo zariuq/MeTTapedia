@@ -53,7 +53,7 @@ def downTwo : RewriteRule :=
 def crashAtZero : RewriteRule :=
   { name := "CrashAtZero", typeContext := [], premises := [], left := counter 0, right := halted }
 
-def countdown : LanguageDef :=
+def countdown : LanguageDef.Source :=
   Mettapedia.OSLF.NativeTypes.Executable.Explored.CounterAbstractions.language [downTwo, crashAtZero]
 
 inductive Parity where

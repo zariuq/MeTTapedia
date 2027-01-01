@@ -36,7 +36,7 @@ def MatchForRuleRelUsing
 
 /-- The core relation is the reflection-free instance. -/
 def MatchForRuleRel
-    (_language : LanguageDef) (rule : RewriteRule) (term : Pattern)
+    (_language : LanguageDef.Source) (rule : RewriteRule) (term : Pattern)
     (bindings : Bindings) : Prop :=
   MatchForRuleRelUsing .empty rule term bindings
 
@@ -55,7 +55,7 @@ theorem matchPatternForRuleUsing_iff_matchForRuleRelUsing
 
 /-- Core rule matching has exactly the original structural meaning. -/
 theorem matchPatternForRule_iff_matchForRuleRel
-    {language : LanguageDef} {rule : RewriteRule} {term : Pattern}
+    {language : LanguageDef.Source} {rule : RewriteRule} {term : Pattern}
     {bindings : Bindings} :
     bindings ∈ matchPatternForRule language rule term ↔
       MatchForRuleRel language rule term bindings := by

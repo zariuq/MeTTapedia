@@ -114,7 +114,7 @@ abbrev Prepared := DeclaredApplications.Prepared
 /-- Order is the same as the collection choices in a formation.
 A remainder has its own arguments, separate from the elements. -/
 def parts (p : Prepared) : List Pattern :=
-  p.rule.premises.flatMap LanguageDef.premisePatterns ++
+  p.rule.premises.flatMap LanguageDef.Source.premisePatterns ++
     [p.rule.left,p.rule.right] ++ p.remainders.flatMap (·.arguments)
 
 def selects (source raw chosen : Prepared) : Bool :=

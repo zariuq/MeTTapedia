@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 /-- Typing descent indexed by the existing zipper. The final two indices are
 the complete ambient context and result type at the selected occurrence. -/
-inductive TypedAt (language : LanguageDef) (free : FreeTypeContext)
+inductive TypedAt (language : LanguageDef.Source) (free : FreeTypeContext)
     (focus : Pattern) :
     OneHoleContext → List TypeExpr → TypeExpr → List TypeExpr → TypeExpr → Prop where
   | here {bound : List TypeExpr} {type : TypeExpr} :
@@ -94,21 +94,21 @@ inductive TypedAt (language : LanguageDef) (free : FreeTypeContext)
 namespace TypedAt
 
 /-- At the hole itself the retained indices are exactly the current indices. -/
-theorem hole_indices {language : LanguageDef} {free : FreeTypeContext}
+theorem hole_indices {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {bound focusBound : List TypeExpr} {type result : TypeExpr}
     (selected : TypedAt language free focus .hole bound type focusBound result) :
     focusBound = bound ∧ result = type := by
   cases selected
   exact ⟨rfl, rfl⟩
 
-theorem focus_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem focus_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {type result : TypeExpr}
     (selected : TypedAt language free focus context bound type focusBound result) :
     HasType language free focusBound focus result := by
   induction selected <;> assumption
 
-theorem source_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem source_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {type result : TypeExpr}
     (selected : TypedAt language free focus context bound type focusBound result) :
@@ -128,7 +128,7 @@ theorem source_typed {language : LanguageDef} {free : FreeTypeContext}
 
 /-- At a selected fvar, its result type is precisely the authored lookup.
 Nothing here assigns a dependency arity to that variable. -/
-theorem fvar_lookup {language : LanguageDef} {free : FreeTypeContext}
+theorem fvar_lookup {language : LanguageDef.Source} {free : FreeTypeContext}
     {name : String} {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {type result : TypeExpr}
     (selected : TypedAt language free (.fvar name) context bound type focusBound result) :
@@ -138,7 +138,7 @@ theorem fvar_lookup {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Descent adds an exact binder prefix; it never discards or rearranges the
 ambient context in which the source derivation was checked. -/
-theorem ambient_suffix {language : LanguageDef} {free : FreeTypeContext}
+theorem ambient_suffix {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {type result : TypeExpr}
     (selected : TypedAt language free focus context bound type focusBound result) :
@@ -162,7 +162,7 @@ theorem ambient_suffix {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Descent composes along the existing zipper composition. The intermediate
 context and type must match, so plugging paths cannot silently change scope. -/
-theorem comp {language : LanguageDef} {free : FreeTypeContext}
+theorem comp {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {outer inner : OneHoleContext}
     {bound middleBound focusBound : List TypeExpr}
     {type middleType result : TypeExpr}
@@ -200,7 +200,7 @@ end TypedAt
 /-- Every selected ordinary occurrence in an actual typing derivation has a
 coherent typing descent. No collection-choice or label determinism is needed:
 the chosen derivation already identifies the declaration being used. -/
-theorem hasType_typedAt {language : LanguageDef} {free : FreeTypeContext}
+theorem hasType_typedAt {language : LanguageDef.Source} {free : FreeTypeContext}
     (context : OneHoleContext) {focus : Pattern} {bound : List TypeExpr}
     {type : TypeExpr}
     (typed : HasType language free bound (context.fill focus) type) :
@@ -247,7 +247,7 @@ theorem hasType_typedAt {language : LanguageDef} {free : FreeTypeContext}
           exact ⟨focusBound, result, .collectionConstructor membership shape elements selected⟩
 
 /-- Extraction tied to the existing selected-occurrence relation. -/
-theorem HasType.selected_fvar {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.selected_fvar {language : LanguageDef.Source} {free : FreeTypeContext}
     {source : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (typed : HasType language free bound source type)
     {name : String} {context : OneHoleContext}

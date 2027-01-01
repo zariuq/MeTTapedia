@@ -59,7 +59,7 @@ open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.OSLF.Binding.ContextualFamily (Assignment Judgment)
 open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm includeArgs)
 open Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms (Bodies toFamily)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr Pattern RewriteRule RuleBindingSpec Premise
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr Pattern RewriteRule RuleBindingSpec Premise
   ScopedStepPremise RulePatternSite CollType)
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings captureDepth captureDepthList OccurrenceReading matchPatternReading
   matchArgsReading matchBagReading readBinding mergeBindings mergeBindingsWith)
@@ -287,7 +287,7 @@ end MatchNames
 
 section Total
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- An assignment binding each name once reads each entry. -/
 theorem lookup_eq_of_mem : ∀ {assignment : ScopedRuleMatching.Assignment}, (assignment.map Prod.fst).Nodup →
@@ -356,7 +356,7 @@ section Endpoints
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (AuthoredSchema
   AuthoredOutputSchema)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- A premise endpoint, as the compilation reads it, is the endpoint's schema moved to the rule's declaration and
 the premise's binders. -/
@@ -501,7 +501,7 @@ section Class
 
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.RawInstantiation (inputName inputIndex)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- **The endpoints of a congruence premise**: a step premise without local binders, from a metavariable to a
 metavariable. -/
@@ -824,7 +824,7 @@ theorem find?_of_lookup {bindings : Bindings} {name : String} {value : Pattern}
 
 /-- **The premises of a congruence rule hold** from bindings holding each source's value and no target, when each
 source steps to its target's value: each premise binds its target to that value. -/
-theorem premisesValid_congruence {relEnv : Engine.RelationEnv} {language : LanguageDef} {sites : Pattern} :
+theorem premisesValid_congruence {relEnv : Engine.RelationEnv} {language : LanguageDef.Source} {sites : Pattern} :
     ∀ (premises : List Premise) (steps : List (String × Pattern × String × Pattern)) (bindings : Bindings),
       List.Forall₂ (fun premise (step : String × Pattern × String × Pattern) =>
           (∃ ρ, premise = .scopedStep ⟨[], ρ, .fvar step.1, .fvar step.2.2.1⟩) ∧
@@ -889,7 +889,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.AmbientCorrespo
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.AmbientMatching (elaborateAuthoredSchema?_matching
   contextualAgreesInputs_empty)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- The names of a rule's metavariables are distinct, for a rule that reads. -/
 theorem typeContext_nodup (source : Authored language n ty) :
@@ -1033,7 +1033,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.AmbientCorrespo
   contextualValue_ofClosed_empty)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.RawMatching (bodyValue)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- What a congruence premise of a rule that reads provides at its endpoints. -/
 theorem premise_endpoints {source : Authored language n ty} {k : Fin (language.rewrites.get n).premises.length}
@@ -1425,7 +1425,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaborati
   sourceHeight elaborateOutputOccurrence? AuthoredOutputSchema)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification (CanonicalObject)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- A cast along an equality of indices is heterogeneously equal to what it casts. -/
 theorem heq_of_cast_index {α : Sort u} (β : α → Sort v) {a b : α} (same : a = b) (x : β a) :
@@ -1670,7 +1670,7 @@ theorem forall₂_imp_mem {α β : Type} {R S : α → β → Prop} :
 /-- **The premises of a congruence rule, read back from their witnesses.** Valid witnesses for premises of the
 congruence shape, from bindings holding each source and no target, step each source's value to a candidate by a
 smaller witness, and bind each target to its candidate, in order. -/
-theorem premisesValid_congruence_inv {relEnv : Engine.RelationEnv} {language : LanguageDef} {sites : Pattern} :
+theorem premisesValid_congruence_inv {relEnv : Engine.RelationEnv} {language : LanguageDef.Source} {sites : Pattern} :
     ∀ (premises : List Premise) (witnesses : List ReferenceStep.Witness) (bindings final : Bindings),
       ReferenceStep.Fixed.PremisesValid relEnv language sites bindings premises witnesses final →
       (∀ premise ∈ premises, ∃ x y ρ, premise = .scopedStep ⟨[], ρ, .fvar x, .fvar y⟩ ∧
@@ -1748,7 +1748,7 @@ theorem premisesValid_congruence_inv {relEnv : Engine.RelationEnv} {language : L
               · rw [finalIs]
                 simp
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- **The typed reading of a scoped match of a canonical object.** A scoped match of the erasure of a canonical
 object is the only one; it corresponds to a typed match of the left side, and any closed bodies extending that
@@ -2129,8 +2129,8 @@ def congRule : RewriteRule where
   right := .apply "App" [.fvar "M'", .fvar "N"]
   bindings := some congSpec
 
-def congLanguage : LanguageDef :=
-  LanguageDef.ofCore "AppL" [TypeDecl.plain "T"] [aRule, bRule, cRule, appRule] [] [baseRule, congRule]
+def congLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "AppL" [TypeDecl.plain "T"] [aRule, bRule, cRule, appRule] [] [baseRule, congRule]
 
 theorem base_reads : (Authored.read congLanguage ⟨0, by decide⟩ T).isSome = true := by decide +kernel
 
@@ -2151,7 +2151,7 @@ theorem base_congruence : congruenceRule baseSite = true := by decide +kernel
 theorem cong_congruence : congruenceRule congSite = true := by decide +kernel
 
 /-- A pattern headed by a constructor has only that constructor's sort. -/
-theorem sort_of_apply {language : LanguageDef} {free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext}
+theorem sort_of_apply {language : LanguageDef.Source} {free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {label : String} {arguments : List Pattern} {sort : TypeExpr}
     (typed : Mettapedia.GSLT.LanguageDef.WellSorted.HasType language free bound (.apply label arguments) sort) :
     ∃ declaration ∈ language.terms, sort = .base declaration.category := by
@@ -2164,7 +2164,7 @@ theorem sort_of_apply {language : LanguageDef} {free : Mettapedia.GSLT.LanguageD
 /-- Every constructor of the language has the sort `T`. -/
 theorem cong_categories : ∀ declaration ∈ congLanguage.terms, declaration.category = "T" := by
   intro declaration member
-  simp only [congLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+  simp only [congLanguage, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl <;> rfl
 
 /-- The rules read only at `T`. -/
@@ -2494,7 +2494,7 @@ theorem ca_irreducible (relEnv : Engine.RelationEnv) :
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
         have member := List.mem_of_getElem? found
-        simp only [congLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+        simp only [congLanguage, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
         rw [ReferenceStep.Inputs.left_literal] at matched
         rcases member with rfl | rfl
         · have none : ReferenceStep.matchRule baseRule caPattern = [] := by decide +kernel

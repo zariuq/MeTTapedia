@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax Match Engine ReferenceStep
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext)
 
-variable {l : LanguageDef} {env : RelationEnv} {free : FreeTypeContext}
+variable {l : LanguageDef.Source} {env : RelationEnv} {free : FreeTypeContext}
   {A B C : Sites l}
 
 structure SiteMap (A B : Sites l) where

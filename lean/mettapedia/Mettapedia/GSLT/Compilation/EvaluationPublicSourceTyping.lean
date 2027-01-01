@@ -34,18 +34,18 @@ open private raw_headed from Mettapedia.GSLT.Compilation.EvaluationPublicRowTypi
 /-- A typing witness uses the mathematical rule judgment and may choose
 any extension of the authored variable context. Distinct input variables
 and range restriction are conditions on the schema's actual sides. -/
-structure RowWitness (l : LanguageDef) (t : TypeExpr) (r : RewriteRule) : Prop where
+structure RowWitness (l : LanguageDef.Source) (t : TypeExpr) (r : RewriteRule) : Prop where
   names : (r.typeContext.map Prod.fst).Nodup
   declared : r.typeContext.map Prod.fst ⊆ r.left.freeFvarNames
   uses : r.right.freeFvarNames ⊆ r.left.freeFvarNames
   typable : ∃ ctx, (∀ n ty, FreeTypeContext.ofList r.typeContext n = some ty → FreeTypeContext.ofList ctx n = some ty) ∧
     RuleTyping l {r with typeContext := ctx} BinderScope.empty t
 
-private theorem first_order_erases {l : LanguageDef} (empty : l.equations = [])
+private theorem first_order_erases {l : LanguageDef.Source} (empty : l.equations = [])
     (base : BaseGrammar l) (ordinary : FirstOrderRows l) : l.eraseBinderMetadata = l := by
   have known := specified_of_first_order base ordinary
   have rs := List.map_eq_self_iff.mpr (fun r mem => CheckedBindingRead.erase_eq_of_specified (List.all_eq_true.mp known r mem))
-  unfold Syntax.LanguageDef.eraseBinderMetadata
+  unfold Syntax.LanguageDef.Source.eraseBinderMetadata
   rw [rs,empty,List.map_nil,←empty]
 
 /-- The caller supplies mathematical typings on the grammar and schemata
@@ -70,7 +70,7 @@ theorem prepares_of_source_typings {lib : ModuleProgram.Library} {source : Langu
   have rws := emitted_rows (show emitFor m.language m.spec false = .ok c from em)
   have oldFo : FirstOrderRows sig := fun r mem => rows_first_order em fo _ (rws.symm ▸ mem)
   have declared : t.baseNames ⊆ sig.typeNames := by
-    simp [sig,t,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.typeNames,TypeDecl.plain,
+    simp [sig,t,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.Source.typeNames,TypeDecl.plain,
       List.map_map,Function.comp_def,TypeExpr.baseNames]
   have locatedValid : out.validate = [] := valid_positions sig valid sigBase oldFo t declared
     (fun r mem => ⟨(typing r mem).names,(typing r mem).declared,(typing r mem).uses⟩)

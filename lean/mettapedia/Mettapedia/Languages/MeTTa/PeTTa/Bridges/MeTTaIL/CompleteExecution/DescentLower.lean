@@ -98,7 +98,7 @@ theorem reduct (state : State) (profile : Reflection.ReflectionProfile) (rule : 
       (PremiseOperationsExecution.GeneralExecution.MatcherFrames.specValue spec) (PremiseOperationsExecution.GeneralExecution.MatcherFrames.number ambient) (PremiseOperationsExecution.GeneralExecution.MatcherFrames.assignmentValue assignment)
       (by simp))
 
-theorem sorted (state : State) (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+theorem sorted (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (type : TypeExpr) (pattern : Pattern) :
     PureReturns descentLibrary.runtime [] state
       (apply "gslt:premise:open-well-sorted"

@@ -23,12 +23,12 @@ open Mettapedia.OSLF.MeTTaIL.ContextSubstitution (substitute substituteList_eq_m
 open Mettapedia.OSLF.MeTTaIL.RuleBinding (occurrenceAssignment instantiateValue?)
 open WellSorted
 
-variable {l : LanguageDef} {f : FreeTypeContext} {Γ Δ Θ : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {Γ Δ Θ : List TypeExpr}
     {k : CollType} {s : TypeExpr}
 
 /-- A sorted assignment of object terms. The metadata and object
 conditions apply to the actual images of the bound indices. -/
-structure Substitution (l : LanguageDef) (f : FreeTypeContext) (Γ Δ : List TypeExpr)
+structure Substitution (l : LanguageDef.Source) (f : FreeTypeContext) (Γ Δ : List TypeExpr)
     extends TypedBoundAssignment l f Γ Δ where
   canonical : ∀ i, (assignment i).hasCanonicalBinderMetadata = true
   objects : ∀ i, isObjectPattern (assignment i) = true
@@ -122,7 +122,7 @@ end Substitution
 
 /-- An authored argument tuple with the actual term of each dependency
 sort. No distinctness or variable-only restriction is needed here. -/
-abbrev Ports (l : LanguageDef) (f : FreeTypeContext) (ds ambient locals : List TypeExpr) :=
+abbrev Ports (l : LanguageDef.Source) (f : FreeTypeContext) (ds ambient locals : List TypeExpr) :=
   (i : Fin ds.length) → OpenPattern l f (locals ++ ambient) ds[i]
 
 variable {ds ambient locals : List TypeExpr}

@@ -177,7 +177,7 @@ def structuralContextMorphism (morphism : StructuralMorphism source target)
 
 /-- In a presentation without equations the static equivalence of an
 interface is equality. -/
-theorem termSetoid_iff_eq (language : LanguageDef) (free : language.isEquationFree = true)
+theorem termSetoid_iff_eq (language : LanguageDef.Source) (free : language.isEquationFree = true)
     {interface : Interface} (left right : Term language interface) :
     (termSetoid base language interface).r left right ↔ left = right := by
   constructor
@@ -194,7 +194,7 @@ theorem termSetoid_iff_eq (language : LanguageDef) (free : language.isEquationFr
 
 /-- In a presentation without equations a reduction between terms of an
 interface is a reduction of the patterns. -/
-theorem termStep_iff_step (language : LanguageDef) (free : language.isEquationFree = true)
+theorem termStep_iff_step (language : LanguageDef.Source) (free : language.isEquationFree = true)
     {interface : Interface} (term next : Term language interface) :
     TermStep base language term next ↔ Step base language term.1 next.1 := by
   constructor

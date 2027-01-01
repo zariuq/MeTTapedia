@@ -18,7 +18,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 open Syntax RuleBinding GeneralRuleBindingGrammar
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem typed_argument_origin {language : LanguageDef} {free : FreeTypeContext}
+theorem typed_argument_origin {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
     (index : Nat) (argument : Pattern) (selected : arguments[index]? = some argument) :
@@ -34,7 +34,7 @@ theorem typed_argument_origin {language : LanguageDef} {free : FreeTypeContext}
       | succ index => exact typed_argument_origin tail index argument selected
 termination_by index
 
-theorem vector_context_complete {language : LanguageDef} {free : FreeTypeContext} {schema : Pattern}
+theorem vector_context_complete {language : LanguageDef.Source} {free : FreeTypeContext} {schema : Pattern}
     {expected : TypeExpr} (labels : (language.terms.map GrammarRule.label).Nodup)
     (choices : CollectionChoiceDeterministic language) (shape : VectorFirstOrder schema)
     (typed : HasType language free [] schema expected) (path : List Nat) (name : String)
@@ -89,7 +89,7 @@ theorem vector_context_complete {language : LanguageDef} {free : FreeTypeContext
               Option.bind_eq_bind, Option.bind_some, inside, if_true, childAt, located]
           next outside => split at found <;> cases found
 
-theorem inspect_vector_complete {language : LanguageDef} {free : FreeTypeContext} {schema : Pattern}
+theorem inspect_vector_complete {language : LanguageDef.Source} {free : FreeTypeContext} {schema : Pattern}
     {expected : TypeExpr} (labels : (language.terms.map GrammarRule.label).Nodup)
     (choices : CollectionChoiceDeterministic language) (shape : VectorFirstOrder schema)
     (typed : HasType language free [] schema expected) (site : RulePatternSite) :

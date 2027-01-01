@@ -28,17 +28,17 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration
 
 /-- The module's language as read, binder labels included. -/
-def authored : LanguageDef := ScopedPremiseReader.language.toOption.getD (LanguageDef.empty "")
+def authored : LanguageDef.Source := ScopedPremiseReader.language.toOption.getD (LanguageDef.Source.empty "")
 
 /-- Each rule of a language with the binding plan that general inference finds for it. -/
-def planned (language : LanguageDef) : LanguageDef :=
+def planned (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with «rewrites» := language.rewrites.map fun rule =>
       match GeneralRuleBindingInference.compile? language rule with
       | some plan => plan.elaborate rule
       | none => rule }
 
 /-- The typed reader reads the left side, the right side and both endpoints of every scoped premise. -/
-def typedRead (language : LanguageDef) (n : Fin language.rewrites.length) (sort : TypeExpr) : Bool :=
+def typedRead (language : LanguageDef.Source) (n : Fin language.rewrites.length) (sort : TypeExpr) : Bool :=
   (elaborateAuthoredSchema? language n .left sort).isSome &&
     (elaborateAuthoredOutput? language n .right sort).isSome &&
     ((language.rewrites.get n).premises.zipIdx).all fun (premise, index) =>
@@ -72,7 +72,7 @@ theorem every_rule_typed :
 
 /-- `ReadBody` with its binder dropped: the box's argument is a plain variable where the declaration
 has a binder. -/
-def unbound : LanguageDef :=
+def unbound : LanguageDef.Source :=
   { authored with «rewrites» := authored.rewrites.map fun rule =>
       if rule.name == "ReadBody" then { rule with left := .apply "Box" [.fvar "body"] } else rule }
 

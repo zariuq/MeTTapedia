@@ -23,7 +23,7 @@ open Control.LocalStrategy (Item Place Language)
 open Control.AuthoredEvaluation.Named (parameters ValuePatterns)
 open Control.LocalStrategy (Word Declaration namedSlot explain)
 
-def place (l : LanguageDef) (t : Pattern) (field : String) :
+def place (l : LanguageDef.Source) (t : Pattern) (field : String) :
     Option {x : Place Pattern // x.put x.child = t} :=
   match t with
   | .apply head args => do
@@ -58,7 +58,7 @@ def checkedSlot (owner head : String) (ps : List TermParam) (field : String) :
     if ps.any (fun p => p.bodyName == field) then .error s!"{owner}: ambiguous field {head}.{field}"
     else .error s!"{owner}: unknown field {head}.{field}"
 
-def resolve (l : LanguageDef) (all : List String) (d : Declaration) : Except String Resolved := do
+def resolve (l : LanguageDef.Source) (all : List String) (d : Declaration) : Except String Resolved := do
   if !(d.rows.map Prod.fst).Nodup then throw s!"{l.name}.{d.key}: a constructor has two local strategies"
   for (h,_) in d.rows do
     let _ ← (parameters l h).mapError (fun e => s!"{l.name}.{d.key}: {e}")
@@ -89,18 +89,18 @@ def resolve (l : LanguageDef) (all : List String) (d : Declaration) : Except Str
 /-! A root scan is exact for each admitted presentation. The fast
 ordinary scan and the scoped reference enumeration both discharge the
 same query to the constructor-word machine. -/
-inductive RootScan (l : LanguageDef) where
+inductive RootScan (l : LanguageDef.Source) where
   | ordinary : EvaluationPremiseMachine.Admitted l → RootScan l
   | captured : EvaluationScopedPremiseDescent.Admitted l → RootScan l
 
-def RootScan.run {l : LanguageDef} (scan : RootScan l) (input : Pattern) : EvaluationPremiseMachine.Answers :=
+def RootScan.run {l : LanguageDef.Source} (scan : RootScan l) (input : Pattern) : EvaluationPremiseMachine.Answers :=
   match scan with
   | .ordinary _ => EvaluationPremiseMachine.run (EvaluationPremiseMachine.table l) input
   | .captured _ => stepsAt .empty l (LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration.sourceHeight input) input
 
 /-- On presentations admitted by the ordinary scanner, both scanners
 return the same ordered occurrences, including their witnesses. -/
-theorem RootScan.run_eq_ordinary {l : LanguageDef} (scan : RootScan l)
+theorem RootScan.run_eq_ordinary {l : LanguageDef.Source} (scan : RootScan l)
     (admitted : EvaluationPremiseMachine.Admitted l) (input : Pattern) :
     scan.run input = EvaluationPremiseMachine.run (EvaluationPremiseMachine.table l) input := by
   cases scan with
@@ -109,27 +109,27 @@ theorem RootScan.run_eq_ordinary {l : LanguageDef} (scan : RootScan l)
 
 /-- The selected scanner agrees with ordinary scanning at an unconditional
 root, including when scoped premises are used elsewhere in the theory. -/
-theorem RootScan.run_eq_of_unconditional {l : LanguageDef} (scan : RootScan l) (input : Pattern)
+theorem RootScan.run_eq_of_unconditional {l : LanguageDef.Source} (scan : RootScan l) (input : Pattern)
     (ready : ∀ r ∈ l.rewrites, ∀ b ∈ matchRule r input, r.premises = []) :
     scan.run input = EvaluationPremiseMachine.run (EvaluationPremiseMachine.table l) input := by
   cases scan with
   | ordinary _ => rfl
   | captured _ => exact (EvaluationPremiseMachine.runAt_eq_of_unconditional l .empty _ input ready).symm
 
-structure Source (l : LanguageDef) where
+structure Source (l : LanguageDef.Source) where
   valid : l.validate = []
   equations : l.isEquationFree = true
   roots : RootScan l
 
 structure Program where
-  presentation : LanguageDef
+  presentation : LanguageDef.Source
   catalogue : List (String × Resolved)
   source : Source presentation
 
 /-- Resolved evaluation contexts over one declared presentation. A root
 attempt can consult a complete scanner or a table with unfinished work. -/
 structure Strategies where
-  presentation : LanguageDef
+  presentation : LanguageDef.Source
   catalogue : List (String × Resolved)
   valid : presentation.validate = []
 
@@ -141,7 +141,7 @@ def Strategies.word (p : Strategies) (mode : String) (term : Pattern) : Word :=
   | .apply head _ => ((p.catalogue.lookup mode).bind (fun table => table.rows.lookup head)).getD [.root]
   | _ => [.root]
 
-def resolveStrategies (l : LanguageDef) (ds : List Declaration) : Except String Strategies := do
+def resolveStrategies (l : LanguageDef.Source) (ds : List Declaration) : Except String Strategies := do
   let keys := ds.map Declaration.key
   unless keys.Nodup do throw s!"{l.name}: repeated strategy name"
   let rs ← ds.mapM fun d => do return (d.key,← resolve l keys d)
@@ -159,7 +159,7 @@ def Strategies.withRootScan (p : Strategies) : Except String Program := do
     else throw s!"{l.name}: local strategy machine requires a complete guest root scan for these premises"
   else throw s!"{l.name}: local strategy machine requires qualified equality for root attempts"
 
-def compile (l : LanguageDef) (ds : List Declaration) : Except String Program := do
+def compile (l : LanguageDef.Source) (ds : List Declaration) : Except String Program := do
   (← resolveStrategies l ds).withRootScan
 
 def Strategies.interface (p : Strategies) (roots : Pattern → List (Witness × Pattern))
@@ -219,7 +219,7 @@ def structuralWord (code : EvaluationStructuralValues.Code) (head : String)
   let visits := fields.map (fun field => Item.field field none)
   if (code.fields head).isSome then visits else visits ++ [.root]
 
-def declared (target : String) (l : LanguageDef) (b : Control.AuthoredEvaluation.Named.StrategyBlock) :
+def declared (target : String) (l : LanguageDef.Source) (b : Control.AuthoredEvaluation.Named.StrategyBlock) :
     Except String Declaration := do
   match b.directives with
   | .words endOn rows fallback =>
@@ -259,7 +259,7 @@ def StrategyReference.diagnostic (ref : StrategyReference) (error : LanguageDef.
 
 /-- Elaborate the chosen theory once for a catalogue of local strategies. -/
 def readLocal (lib : ModuleProgram.Library) (d : LanguageDef.ModuleSource.Document) (target : Option String := none) :
-    Except String (String × LanguageDef) := do
+    Except String (String × LanguageDef.Source) := do
   let some src := d.atTheory target | throw "no selected theory"
   let l ← (LanguageDef.ModuleSource.elaborate lib src).mapError reprStr
   return ((src.entry.map (String.intercalate "." ·.1)).getD "",l)
@@ -267,34 +267,40 @@ def readLocal (lib : ModuleProgram.Library) (d : LanguageDef.ModuleSource.Docume
 /-- Resolve the transitive subsidiary declarations from the same document
 and selected theory, including recursive references. Only reached keys
 participate in scope checking. -/
-def resolveAt (d : LanguageDef.ModuleSource.Document) (theoryName : String) (l : LanguageDef) (key : String) :
-    Except String Strategies := do
+def resolveBlocks (bs : List Control.AuthoredEvaluation.Named.StrategyBlock)
+    (theoryName : String) (l : LanguageDef.Source) (key : String) : Except String Strategies := do
+  let blocks := Control.StrategyRoles.forRole l .evaluation bs
   let rec gather : Nat → List StrategyReference → List Declaration → Except String (List Declaration)
     | fuel,work,seen => do
       let fresh := (work.eraseDupsBy (fun x y => x.key == y.key)).filter (fun ref => !(seen.map Declaration.key).contains ref.key)
       if fresh.isEmpty then return seen
       let selected ← fresh.mapM fun ref => do
-        let b ← (LanguageDef.ModuleSource.selectStrategy d.strategies theoryName ref.key).mapError ref.diagnostic
+        let b ← (LanguageDef.ModuleSource.selectStrategy blocks theoryName ref.key).mapError ref.diagnostic
         declared theoryName l b
       match fuel with
       | 0 => throw s!"{theoryName}.{key}: more distinct subsidiary strategies than local declarations"
       | n+1 => gather n (selected.flatMap calls) (seen ++ selected)
-  resolveStrategies l (← gather d.strategies.length [⟨key,none⟩] [])
+  resolveStrategies l (← gather blocks.length [⟨key,none⟩] [])
+
+def resolveAt (d : LanguageDef.ModuleSource.Document) (theoryName : String) (l : LanguageDef.Source) (key : String) :
+    Except String Strategies :=
+  resolveBlocks d.strategies theoryName l key
 
 /-- An omitted strategy selects the first authored declaration of this
 theory, or attaches the supplied library declaration when the theory has none. -/
-def resolveForInterpreter (d : LanguageDef.ModuleSource.Document) (theoryName : String) (l : LanguageDef)
+def resolveForInterpreter (d : LanguageDef.ModuleSource.Document) (theoryName : String) (l : LanguageDef.Source)
     (fallback : Control.AuthoredEvaluation.Named.StrategyBlock)
     (requested : Option String := none) : Except String (Strategies × String) := do
   let selected := requested.orElse fun _ =>
-    (d.strategies.find? (fun b => b.target == theoryName)).map (·.label)
+    ((Control.StrategyRoles.forRole l .evaluation d.strategies).find?
+      (fun b => b.target == theoryName)).map (·.label)
   match selected with
   | some key => return (← resolveAt d theoryName l key, key)
   | none =>
     let policy ← declared theoryName l (fallback.renameTheory fun _ => theoryName)
     return (← resolveStrategies l [policy], policy.key)
 
-def compileAt (d : LanguageDef.ModuleSource.Document) (theoryName : String) (l : LanguageDef) (key : String) :
+def compileAt (d : LanguageDef.ModuleSource.Document) (theoryName : String) (l : LanguageDef.Source) (key : String) :
     Except String Program := do
   (← resolveAt d theoryName l key).withRootScan
 

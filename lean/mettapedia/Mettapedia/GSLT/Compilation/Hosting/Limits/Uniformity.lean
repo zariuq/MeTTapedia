@@ -246,7 +246,7 @@ open RuleSyntax.Presentation.Schematic
 open RuleSyntax.Machines
 open RootRewritesOnTheStep (encode encode_injective)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {program : List SRule}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List SRule}
 
 /-- **The bag compiler's hosting.** Two states that host two bags host their sum side by side when their occurrences
 are disjoint and their knowledge is solvable together, and each condition is needed: parallel-is-union fails when

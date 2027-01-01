@@ -32,7 +32,7 @@ open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars)
 open Prenex
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (serList)
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-! ## Soundness tools -/
 
@@ -281,12 +281,12 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv EquationInstan
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff)
 
 /-- **Chains of laws through processes**, in a context. -/
-abbrev ProcEquiv (language : LanguageDef) (block : Block) (free : FreeTypeContext) (bound : List TypeExpr) :
+abbrev ProcEquiv (language : LanguageDef.Source) (block : Block) (free : FreeTypeContext) (bound : List TypeExpr) :
     Pattern → Pattern → Prop :=
   SortedEquiv language free bound (.base block.proc)
 
 /-- Processes of the process sort in a context. -/
-def Members (language : LanguageDef) (block : Block) (free : FreeTypeContext) (bound : List TypeExpr)
+def Members (language : LanguageDef.Source) (block : Block) (free : FreeTypeContext) (bound : List TypeExpr)
     (elements : List Pattern) : Prop :=
   ∀ element ∈ elements, HasType language free bound element (.base block.proc)
 

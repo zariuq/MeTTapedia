@@ -10,7 +10,7 @@ Contextual computation of both sides of a WM request transports the actual
 GSLT-IL chain witness, not only membership in its extensional answer graph.
 The semantic middle request changes with the reduct, while its denotation
 receipt, capability proof, and checked evidence value remain valid. The same
-transport applies to reducts of the authored contextual LanguageDef through
+transport applies to reducts of the authored contextual LanguageDef.Source through
 its completeness theorem. This is extensional receipt transport, not a claim
 to retain an operational derivation or occurrence trace.
 -/

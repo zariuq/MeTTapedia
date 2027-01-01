@@ -256,7 +256,7 @@ theorem premiseFreeSingletonSat_invalid :
   exact one_ne_zero_evidence (WMValue.evidence.inj (Option.some.inj right))
 
 /-- The maximal calculus with the two premise-free singleton rules added. -/
-def withPremiseFreeSingletons : LanguageDef :=
+def withPremiseFreeSingletons : LanguageDef.Source :=
   { wmFullVertexLanguageDef wmFullVertexMaximal with
     rewrites := premiseFreeSingletonSat :: premiseFreeSingletonNotSat ::
       (wmFullVertexLanguageDef wmFullVertexMaximal).rewrites }
@@ -265,7 +265,7 @@ def pointOne : Pattern := .fvar "p1"
 def formulaZero : Pattern := .fvar "f0"
 
 /-- A premise-free rule fires at the root on a term its left side matches. -/
-theorem premiseFree_fires {env : RelationEnv} {lang : LanguageDef} {rule : RewriteRule}
+theorem premiseFree_fires {env : RelationEnv} {lang : LanguageDef.Source} {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) (premisesNil : rule.premises = [])
     {source target : Pattern} {bindings : Bindings}
     (matched : bindings ∈ matchPattern rule.left source)
@@ -437,7 +437,7 @@ theorem premiseFreePartialRevision_defines_undefined :
   · exact den_revise.mpr ⟨{0}, {0}, rfl, rfl, rfl⟩
 
 /-- The maximal calculus with the five premise-free provenance rules added. -/
-def withPremiseFreeProvenance : LanguageDef :=
+def withPremiseFreeProvenance : LanguageDef.Source :=
   { wmFullVertexLanguageDef wmFullVertexMaximal with
     rewrites := premiseFreeFallbackCompatible :: premiseFreeFallbackIncompatible ::
       premiseFreeSourceEvidenceAdd :: premiseFreePolicyTrustedAll :: premiseFreePartialRevision ::
@@ -620,7 +620,7 @@ theorem premiseFreeQueryTransport_invalid :
   simp [ledgerExtract] at values
 
 /-- The maximal calculus with premise-free query transport added. -/
-def withPremiseFreeQueryTransport : LanguageDef :=
+def withPremiseFreeQueryTransport : LanguageDef.Source :=
   { wmFullVertexLanguageDef wmFullVertexMaximal with
     rewrites := premiseFreeQueryTransport :: (wmFullVertexLanguageDef wmFullVertexMaximal).rewrites }
 
@@ -686,7 +686,7 @@ def ledgerHandles : String → Option (WMValue ledgerModel)
 noncomputable abbrev ledgerProvider : CheckedRelationProvider ledgerModel :=
   exactProvider ledgerModel [pointZero, pointOne, formulaZero] ledgerHandles
 
-abbrev maximalWithCong : LanguageDef := wmFullVertexLanguageDefWithCong wmFullVertexMaximal
+abbrev maximalWithCong : LanguageDef.Source := wmFullVertexLanguageDefWithCong wmFullVertexMaximal
 
 theorem kripkeSat_row :
     [pointZero, formulaZero] ∈
@@ -786,7 +786,7 @@ theorem combineCongRight_step {env : RelationEnv} {e1 e2 e2' : Pattern}
     simp [ruleCombineCongRight, pCombine, applyBindings]
 
 /-- The maximal calculus with the old refutation rule added. -/
-def withOldRefutation : LanguageDef :=
+def withOldRefutation : LanguageDef.Source :=
   { wmFullVertexLanguageDef wmFullVertexMaximal with
     rewrites := oldSingletonRefutation :: (wmFullVertexLanguageDef wmFullVertexMaximal).rewrites }
 

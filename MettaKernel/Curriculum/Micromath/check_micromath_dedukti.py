@@ -346,7 +346,7 @@ def main():
     )
     parser.add_argument("--upstream", type=Path, default=WORKSPACE / "repos/Micromath")
     parser.add_argument(
-        "--cetta", type=Path, default=WORKSPACE / "hyperon/cetta-megalodon-source-20261104/cetta"
+        "--cetta", type=Path, default=WORKSPACE / "hyperon/lean-arena/cetta"
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

@@ -33,7 +33,7 @@ universe uStore uObservation uReceipt
 /-- The missing source-residency law required to interpret a narrow
 `OperationalView` as a sound activation policy. -/
 def ResidentSound
-    {language : LanguageDef} {Store : Type uStore}
+    {language : LanguageDef.Source} {Store : Type uStore}
     {Observation : Type uObservation} {Receipt : Type uReceipt}
     (view : OperationalView language Store Observation Receipt) : Prop :=
   ∀ {store occurrence next receipt},
@@ -43,7 +43,7 @@ def ResidentSound
 /-- Embed an operational view as a unary explicit-trigger fragment.  A `Unit`
 trigger means only that the triggering event carries no additional payload. -/
 def ofOperationalView
-    {language : LanguageDef} {Store : Type uStore}
+    {language : LanguageDef.Source} {Store : Type uStore}
     {Observation : Type uObservation} {Receipt : Type uReceipt}
     (view : OperationalView language Store Observation Receipt)
     (residentSound : ResidentSound view) :
@@ -73,7 +73,7 @@ def ofOperationalView
   observe := view.observe
 
 theorem canFire_requested_iff
-    {language : LanguageDef} {Store : Type uStore}
+    {language : LanguageDef.Source} {Store : Type uStore}
     {Observation : Type uObservation} {Receipt : Type uReceipt}
     (view : OperationalView language Store Observation Receipt)
     (residentSound : ResidentSound view)
@@ -85,7 +85,7 @@ theorem canFire_requested_iff
 
 /-- A unary operational view cannot silently acquire binary communication. -/
 theorem no_communication_fire
-    {language : LanguageDef} {Store : Type uStore}
+    {language : LanguageDef.Source} {Store : Type uStore}
     {Observation : Type uObservation} {Receipt : Type uReceipt}
     (view : OperationalView language Store Observation Receipt)
     (residentSound : ResidentSound view)

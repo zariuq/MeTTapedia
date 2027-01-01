@@ -212,6 +212,140 @@ theorem realizes (l : Library h) : Matches l.compiled l.meaning := by
 
 end Library
 
+/-! ### Reading ordinary constructor clauses
+
+The input can contain any number of clauses for each pattern. A matching
+occurrence contributes a separate answer, even when two bodies agree.
+Earlier linked functions are total. Only the step body can call this
+function, and only on the predecessor with a possibly changed argument. -/
+
+namespace Source
+
+abbrev Row (h : ℕ) := Expr h false ⊕ Expr h true
+
+def starts (rows : List (Row h)) : List (Expr h false) :=
+  rows.filterMap fun | .inl z => some z | .inr _ => none
+
+def steps (rows : List (Row h)) : List (Expr h true) :=
+  rows.filterMap fun | .inl _ => none | .inr s => some s
+
+def collect (rows : List (Row h)) : Option (Clauses h) :=
+  match starts rows, steps rows with
+  | [z], [s] => some ⟨z, s⟩
+  | _, _ => none
+
+def act {b : Bool} (k : ℕ) (prior : ℕ → List ℕ) (x : ℕ) : Body b → List ℕ
+  | .argument => [x]
+  | .zero => [0]
+  | .previous => [k]
+  | .succ u => (act k prior x u).map Nat.succ
+  | .call u => (act k prior x u).flatMap prior
+
+def read (lib : Fin h → Operation) (k : ℕ) (prior : ℕ → List ℕ) (x : ℕ) :
+    Expr h b → List ℕ
+  | .input => [x]
+  | .act op u => (read lib k prior x u).flatMap (fun y => act k prior y op)
+  | .invoke i a u => (read lib k prior x a).flatMap fun y =>
+      (read lib k prior x u).map (lib i y)
+
+def answers (lib : Fin h → Operation) (rows : List (Row h)) : ℕ → ℕ → List ℕ
+  | 0, x => (starts rows).flatMap (read lib 0 (fun y => [y]) x)
+  | k+1, x => (steps rows).flatMap (read lib k (answers lib rows k) x)
+
+variable (lib : Fin h → Operation) (rows : List (Row h))
+
+theorem act_one (k x : ℕ) (f : ℕ → ℕ) (u : Body b) :
+    act k (fun y => [f y]) x u = [u.read k f x] := by
+  induction u <;> simp_all [act, EquationRecursion.Body.read]
+
+theorem read_one (k x : ℕ) (f : ℕ → ℕ) (u : Expr h b) :
+    read lib k (fun y => [f y]) x u = [u.read lib k f x] := by
+  induction u <;> simp_all [read, Expr.read, act_one]
+
+theorem collect_iff (c : Clauses h) :
+    collect rows = some c ↔ starts rows = [c.start] ∧ steps rows = [c.next] := by
+  cases c
+  unfold collect
+  split <;> simp_all
+
+theorem single {c : Clauses h} (ok : collect rows = some c) (n x : ℕ) :
+    answers lib rows n x = [c.run lib n x] := by
+  obtain ⟨hz, hs⟩ := (collect_iff rows c).mp ok
+  induction n generalizing x with
+  | zero =>
+    rw [answers, hz, Clauses.run]
+    simpa using read_one lib 0 x id c.start
+  | succ k ih =>
+    rw [answers, hs, funext ih, Clauses.run]
+    simpa using read_one lib k x (c.run lib k) c.next
+
+/-- At zero each matching body contributes one answer. A single
+base clause makes the same statement true at one for every step
+body, even one that calls its predecessor repeatedly. -/
+theorem coverage_iff :
+    (∃ c, collect rows = some c) ↔
+      (answers lib rows 0 0).length = 1 ∧ (answers lib rows 1 0).length = 1 := by
+  constructor
+  · rintro ⟨c, ok⟩
+    simp [single lib rows ok]
+  rintro ⟨hz, hs⟩
+  have first (x : ℕ) :
+      answers lib rows 0 x = (starts rows).map (fun z => z.read lib 0 id x) := by
+    rw [answers, show read lib 0 (fun y => [y]) x =
+        (fun z : Expr h false => [z.read lib 0 id x]) from funext (read_one lib 0 x id)]
+    exact List.map_eq_flatMap.symm
+  rw [first, List.length_map] at hz
+  obtain ⟨z, ez⟩ := List.length_eq_one_iff.mp hz
+  have base : answers lib rows 0 = fun x => [z.read lib 0 id x] := by
+    funext x
+    simp [first, ez]
+  rw [answers, base, show read lib 0 (fun x => [z.read lib 0 id x]) 0 =
+      (fun s : Expr h true => [s.read lib 0 (z.read lib 0 id) 0]) from
+      funext (read_one lib 0 0 (z.read lib 0 id))] at hs
+  have size : (steps rows).length = 1 := by
+    rwa [← List.map_eq_flatMap, List.length_map] at hs
+  obtain ⟨s, es⟩ := List.length_eq_one_iff.mp size
+  exact ⟨⟨z,s⟩, (collect_iff rows _).mpr ⟨ez,es⟩⟩
+
+/-- Characterization for this structurally decreasing grammar.
+Two cardinalities settle coverage. They do not settle which function
+was defined. Compilation uses the actual bodies of both clauses. -/
+theorem compile_iff (older : Library h) :
+    ((answers older.meaning rows 0 0).length = 1 ∧
+     (answers older.meaning rows 1 0).length = 1) ↔
+    ∃ t : Tower.Tm 0, HasType rules .nil t (.pi natTm arrow) ∧
+      ∀ n x, ∃ y, answers older.meaning rows n x = [y] ∧
+        Computes (.app (.app t (numeral n)) (numeral x)) (numeral y) := by
+  constructor
+  · intro probes
+    obtain ⟨c, ok⟩ := (coverage_iff older.meaning rows).mpr probes
+    exact ⟨c.compile older.compiled, c.well_typed older.typed, fun n x =>
+      ⟨c.run older.meaning n x, single older.meaning rows ok n x, c.correct older.realizes n x⟩⟩
+  · rintro ⟨_, _, run⟩
+    obtain ⟨_, low, _⟩ := run 0 0
+    obtain ⟨_, high, _⟩ := run 1 0
+    simp only [low, high, List.length_singleton, and_self]
+
+/-- Two identical step clauses cannot be compressed to a single
+function if a caller can count occurrences. Both answers have the
+right numerical value. -/
+theorem duplicate_step (c : Clauses h) (x : ℕ) :
+    answers lib [.inl c.start, .inr c.next, .inr c.next] 1 x =
+      [c.run lib 1 x, c.run lib 1 x] := by
+  have base : answers lib [.inl c.start, .inr c.next, .inr c.next] 0 =
+      (fun y => [c.run lib 0 y]) := by
+    funext y
+    rw [answers, Clauses.run]
+    simpa [starts] using read_one lib 0 y id c.start
+  rw [answers, base, Clauses.run]
+  simp [steps, read_one]
+
+#print axioms duplicate_step
+#print axioms coverage_iff
+#print axioms compile_iff
+
+end Source
+
 namespace Arithmetic
 
 def plus : Clauses 0 := ⟨.input, .act (.succ .argument) (.act (.call .argument) .input)⟩

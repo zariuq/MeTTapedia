@@ -24,7 +24,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -44,21 +44,21 @@ theorem bare_iff {r : GrammarRule} : bare r = true ↔ UsesBareCollection r := b
   · rintro ⟨n,k,t,decl⟩
     simp [bare,decl]
 
-def isolated (lang : LanguageDef) (label : String) (rule : RewriteRule) : Bool :=
+def isolated (lang : LanguageDef.Source) (label : String) (rule : RewriteRule) : Bool :=
   decide (lang.rewrites.filter (potential label) = [rule])
 
-def position (lang : LanguageDef) (candidates : List Site) (r : GrammarRule) (i : ℕ) :=
+def position (lang : LanguageDef.Source) (candidates : List Site) (r : GrammarRule) (i : ℕ) :=
   isolated lang (getLabel r.label i) (projectionRule r.label r.params.length i) ||
     candidates.any (fun s => decide (s.constructor = r.label) &&
       decide (s.arity = r.params.length) && decide (s.index = i) &&
       isolated lang s.take s.projection)
 
-def headCheck (source lang : LanguageDef) (cut : CollType) (candidates : List Site) :=
+def headCheck (source lang : LanguageDef.Source) (cut : CollType) (candidates : List Site) :=
   source.terms.all (fun r => bare r ||
     (decide (lang.rewrites.filter (canIssue r.label) = [openingRule cut r.label r.params.length]) &&
       (List.range r.params.length).all (position lang candidates r)))
 
-theorem heads_of_check {source : LanguageDef} {candidates : List Site}
+theorem heads_of_check {source : LanguageDef.Source} {candidates : List Site}
     (checked : headCheck source lang cut candidates = true) :
     ∀ r ∈ source.terms, ¬ UsesBareCollection r →
       Opening lang cut r.label r.params.length ∧

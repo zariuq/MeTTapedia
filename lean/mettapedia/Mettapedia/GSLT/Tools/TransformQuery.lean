@@ -22,7 +22,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Tools.TransformQuery
 open Compilation
 open LanguageDef.ModuleSource (ApplicationPolicy)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Lean Elab Term
 open Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
@@ -46,7 +46,7 @@ def reason : ModuleProgram.Error → String
   | .sort t => s!"the sort checks failed for {reprStr t}"
   | .lowering e => s!"rule compilation failed: {reprStr e}"
 
-def endpoint (language : LanguageDef) (type : TypeExpr) (term : Pattern) (side : String) :
+def endpoint (language : LanguageDef.Source) (type : TypeExpr) (term : Pattern) (side : String) :
     Except String (LanguageDef.SortedRewriting.ObjectTerm language [] type) := do
   if let some (arity,names) := (LanguageDef.ModuleSource.BinderArity.groups term).find? (fun g => g.1 != g.2) then
     throw s!"{side} supplies {names} names for a binder of arity {arity}"

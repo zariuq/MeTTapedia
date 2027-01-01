@@ -3,7 +3,7 @@ module
 public import Mettapedia.Languages.Maude.Semantics
 public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
-/-! A many-sorted Maude theory compiles directly to the existing LanguageDef.
+/-! A many-sorted Maude theory compiles directly to the existing LanguageDef.Source.
 The executable terms are the declared first-order constructors. ACU laws
 remain explicit equations of their selected operator; no global collection
 equality or silent equation-to-rule conversion is introduced.
@@ -113,7 +113,7 @@ inductive EquationOrigin where
 
 structure Prepared where
   source : Maude.Theory
-  language : LanguageDef
+  language : LanguageDef.Source
   equationOrigins : List EquationOrigin
   ruleOrigins : List (Option Nat)
   terms_exact : language.terms = source.signature.operators.map operator
@@ -132,7 +132,7 @@ def prepare (theory : Maude.Theory) : Except String Prepared := do
   let some rules := theory.rules.zipIdx.mapM (fun (row, index) => rewrite? theory.signature index row)
     | throw "Maude rule condition has no declared sort"
   let contexts := theory.signature.operators.flatMap congruences
-  let language : LanguageDef := {
+  let language : LanguageDef.Source := {
     name := theory.name
     types := theory.signature.sorts.map TypeDecl.plain
     terms := theory.signature.operators.map operator

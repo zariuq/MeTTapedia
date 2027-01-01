@@ -25,10 +25,10 @@ open Administration (rawRows)
 open private canonical from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
 open private raw_signature from Mettapedia.GSLT.Compilation.EvaluationReadSignature
 
-def writtenPresentation (l : LanguageDef) (s : Spec) : LanguageDef :=
+def writtenPresentation (l : LanguageDef.Source) (s : Spec) : LanguageDef.Source :=
   ⟨(layout l).stem ++ "Evaluator" ++ "." ++ "Evaluation",allTypes l,allTerms l s,[],rows l s false⟩
 
-def rowPresentation (l : LanguageDef) (s : Spec) :=
+def rowPresentation (l : LanguageDef.Source) (s : Spec) :=
   let written := writtenPresentation l s
   {written with «types» := written.types ++ implicitSorts written}
 
@@ -38,7 +38,7 @@ private theorem groups_nil {p : Pattern} (ordinary : FirstOrder p) : BinderArity
   | constructor h xs _ ih =>
     rw [BinderArity.groups,BinderArity.groupsList_eq_flatMap]; exact List.flatMap_eq_nil_iff.mpr ih
 
-private theorem correct_arity {l : LanguageDef} (empty : l.equations = []) (ordinary : FirstOrderRows l) :
+private theorem correct_arity {l : LanguageDef.Source} (empty : l.equations = []) (ordinary : FirstOrderRows l) :
     BinderArity.first? l = none := by
   apply (BinderArity.first_none_iff l).mpr
   intro row mem p inside g group
@@ -50,12 +50,12 @@ private theorem correct_arity {l : LanguageDef} (empty : l.equations = []) (ordi
   · rw [groups_nil a] at group; cases group
   · rw [groups_nil b] at group; cases group
 
-private theorem core_eq {a b : LanguageDef} (hn : a.name = b.name) (hd : a.types = b.types)
+private theorem core_eq {a b : LanguageDef.Source} (hn : a.name = b.name) (hd : a.types = b.types)
     (hg : a.terms = b.terms) (he : a.equations = b.equations) (hr : a.rewrites = b.rewrites) : a = b := by
   cases a; cases b; simp_all
 
 private theorem closed_repr {key : String} {v : Value} (lex : v.lexical = []) (bin : v.binaryCollections = [])
-    (bare : v.declaredBare = []) {written : LanguageDef} (raw : flattenRaw key v = written)
+    (bare : v.declaredBare = []) {written : LanguageDef.Source} (raw : flattenRaw key v = written)
     (base : BaseGrammar written) (empty : written.equations = []) (fo : FirstOrderRows written) :
     represent key v = {written with «types» := written.types ++ implicitSorts written} := by
   have b : BaseGrammar (flattenRaw key v) := raw ▸ base
@@ -67,9 +67,9 @@ private theorem closed_repr {key : String} {v : Value} (lex : v.lexical = []) (b
   apply core_eq
   · unfold represent normalizeSyntax; rw [canonical eq.1]; change (flatten key v).name = _; rw [f]; rfl
   · unfold represent normalizeSyntax; rw [canonical eq.1]; change (flatten key v).types = _; rw [f]; rfl
-  · change _ = written.terms; exact shape.1.trans (congrArg LanguageDef.terms raw)
+  · change _ = written.terms; exact shape.1.trans (congrArg LanguageDef.Source.terms raw)
   · exact shape.2.trans empty.symm
-  · change _ = written.rewrites; exact repr.trans (eq.2.trans (congrArg LanguageDef.rewrites raw))
+  · change _ = written.rewrites; exact repr.trans (eq.2.trans (congrArg LanguageDef.Source.rewrites raw))
 
 /-- The actual public arity and representation stage is obtained without
 any target-side check, value, or module interpretation hypothesis. -/

@@ -60,7 +60,7 @@ open Mettapedia.OSLF.MeTTaIL.CoreReduction (withCoreDeclarations)
 not read the presentation: two presentations with one grammar and one list of rules take the same sorted steps. -/
 theorem sortedStepAt_of_rules {base : BasePremiseEvaluator}
     (independent : ∀ first second bindings premise, base first bindings premise = base second bindings premise)
-    {first second : LanguageDef} (terms : first.terms = second.terms) (rewrites : first.rewrites = second.rewrites)
+    {first second : LanguageDef.Source} (terms : first.terms = second.terms) (rewrites : first.rewrites = second.rewrites)
     {free : FreeTypeContext} {fuel : ℕ} :
     ∀ {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern},
       SortedStepAt base first free fuel bound type source target →
@@ -120,7 +120,7 @@ theorem sortedStepAt_of_rules {base : BasePremiseEvaluator}
 
 /-- Two presentations with one grammar and one list of rules take the same sorted steps, in every relation
 environment. -/
-theorem sortedStep_of_rules {relEnv : RelationEnv} {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem sortedStep_of_rules {relEnv : RelationEnv} {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (rewrites : first.rewrites = second.rewrites) {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern} :
     SortedStep (engineBasePremises relEnv) first free bound type source target ↔
@@ -132,7 +132,7 @@ theorem sortedStep_of_rules {relEnv : RelationEnv} {first second : LanguageDef} 
 
 /-- **A language whose rules carry no binder display names takes the sorted steps of its canonical presentation**, in
 every relation environment. -/
-theorem sortedStep_eraseBinderMetadata {relEnv : RelationEnv} {language : LanguageDef}
+theorem sortedStep_eraseBinderMetadata {relEnv : RelationEnv} {language : LanguageDef.Source}
     (canonicalRules : language.rewrites.map RewriteRule.eraseBinderMetadata = language.rewrites)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} :
     SortedStep (engineBasePremises relEnv) language.eraseBinderMetadata free bound type source target ↔

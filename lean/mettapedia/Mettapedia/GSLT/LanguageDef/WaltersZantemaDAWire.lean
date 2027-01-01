@@ -7,7 +7,7 @@ import all Mettapedia.GSLT.LanguageDef.CanonicalWire
 /-!
 # Walters--Zantema DA wire projection
 
-This module renders the finite DA `LanguageDef` into the canonical five-field
+This module renders the finite DA `LanguageDef.Source` into the canonical five-field
 CeTTa wire.  The renderer is deliberately partial: it accepts exactly the
 constructor and pattern forms used by the closed DA profile and rejects every
 unsupported form.  The generated wire is therefore a structural projection of

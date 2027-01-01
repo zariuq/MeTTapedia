@@ -35,7 +35,7 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel MatchBagRel matchP
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (arrange arrange_mem arrange_eq_of_presents)
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars_zero)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {carrier : GrammarRule} {sort : String}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {carrier : GrammarRule} {sort : String}
 
 /-! ## The language -/
 
@@ -49,7 +49,7 @@ def memberRule : RewriteRule :=
   { name := "Member", typeContext := [("x", .base "Set"), ("rest", .collection .hashSet (.base "Set"))],
     premises := [], left := .collection .hashSet [.fvar "x"] (some "rest"), right := .fvar "x", bindings := none }
 
-def membership : LanguageDef :=
+def membership : LanguageDef.Source :=
   { name := "SetReadings.Membership", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [],
     rewrites := [memberRule] }
 

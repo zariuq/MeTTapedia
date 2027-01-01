@@ -18,9 +18,8 @@ meta import Mettapedia.Tools.ConstructorMatcher
 
 The authored language-definition format used by Mettapedia's GSLT and OSLF
 constructions. Its notation is based on MeTTaIL's `language!` macro in
-`mettail-rust`; its Lean semantics, dependent extensions and execution
-contracts are defined in this development. This is not an assertion that
-the evolving Rust implementation realizes every Lean construction.
+`mettail-rust`. The Lean development defines its own semantics, dependent
+layers and execution interfaces. The Rust implementation evolves separately.
 
 Uses **locally nameless** representation: bound variables are de Bruijn indices
 (`.bvar n`), free variables / metavariables are named (`.fvar x`). Patterns
@@ -240,7 +239,7 @@ end Pattern
 
 These produce JSON matching the Rust `PatternNode` / `PremiseNode` enums
 which use `#[serde(tag = "kind", rename_all = "snake_case")]`.
-The format is language-agnostic — any `LanguageDef` can use it. -/
+The format is language-agnostic — any `LanguageDef.Source` can use it. -/
 
 def jsonEscapeSyntax (s : String) : String :=
   s.foldl
@@ -501,7 +500,7 @@ derive_exposed_repr RewriteRule
 These are the elaborated payload types of the proof-calculus extension.  They
 are defined near the shared pattern vocabulary, but are attached to a language
 through a separate validated presentation rather than stored in
-`LanguageDef`.
+`LanguageDef.Source`.
 -/
 
 /-- Stable external identifier for one inference rule. -/
@@ -573,11 +572,11 @@ derive_exposed_repr LogicRelationDecl
 /-! ### Typed Datalog rules (function-free LP)
 
 These types provide a properly typed Datalog (function-free Horn clause) AST
-for LanguageDef logic rules. They bridge to `Mettapedia.Logic.LP.Core` for
+for LanguageDef.Source logic rules. They bridge to `Mettapedia.Logic.LP.Core` for
 proven semantics (T_P operator, least Herbrand model, fixpoint theorems).
 
 Using String names for relations, variables, and constants matches the
-LanguageDef record schema and the OSLF `RelationEnv` encoding. The bridge to
+LanguageDef.Source record schema and the OSLF `RelationEnv` encoding. The bridge to
 LP.Core converts List→Fin and String→abstract types. -/
 
 /-- A Datalog term: variable or constant (function-free, no compound terms). -/
@@ -642,31 +641,33 @@ Options classify runtime/backend/semantic behavior, matching Rust's
 - **backend**: host integration (e.g., `mork_backend`)
 - **debug**: observability only (e.g., `log_semiring_model_path`) -/
 
-/-- The five-field mathematical language definition.  Proof calculi, logic
-programs, oracle libraries, reflective presentations, and runtime profiles are
-separate dependent extensions over this core. -/
-structure LanguageDef where
+/-- Unchecked source syntax. A successful `LanguageDef.Source.toCore`
+resolves binding and issues a `CoreLanguageDef`. The indexed
+`LanguageDef layer` in `Mettapedia.GSLT.LanguageDef.Authoring` keeps
+declarations over their own source or checked core. -/
+structure LanguageDef.Source where
   name : String
   types : List TypeDecl
   terms : List GrammarRule
   equations : List Equation
   rewrites : List RewriteRule
 deriving DecidableEq
-derive_exposed_repr LanguageDef
+derive_exposed_repr LanguageDef.Source
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
-def empty (name : String) : LanguageDef :=
+def empty (name : String) : LanguageDef.Source :=
   { name, types := [], terms := [], equations := [], rewrites := [] }
 
-/-- Construct the five-field language definition. Dependent capability
-    extensions are separate values, not optional fields of this core. -/
-def ofCore
+/-- Assemble the five source fields. This also embeds the projected
+grammar of a checked language back into the authoring syntax. Use
+`LanguageDef.Source.toCore` for validation and issuance. -/
+def ofRows
     (name : String)
     (types : List TypeDecl)
     (terms : List GrammarRule)
     (equations : List Equation)
-    (rewrites : List RewriteRule) : LanguageDef :=
+    (rewrites : List RewriteRule) : LanguageDef.Source :=
   { name
     types
     terms
@@ -676,13 +677,13 @@ def ofCore
 /-- Whether some authored constructor parameter mentions a collection of the
     given kind.  A presentation that never declares a bag or set carries none
     of the tag-derived laws. -/
-def usesCollection (lang : LanguageDef) (kind : CollType) : Bool :=
+def usesCollection (lang : LanguageDef.Source) (kind : CollType) : Bool :=
   lang.terms.any fun rule => rule.params.any fun parameter =>
     (TermParam.typeExpr parameter).mentionsCollection kind
 
 /-- Whether any authored constructor carries a collection-algebra
     declaration. -/
-def hasAlgebraDeclarations (lang : LanguageDef) : Bool :=
+def hasAlgebraDeclarations (lang : LanguageDef.Source) : Bool :=
   lang.terms.any fun rule => rule.algebra?.isSome
 
 /-- A presentation generates no static equations: no authored equations, no
@@ -691,47 +692,47 @@ def hasAlgebraDeclarations (lang : LanguageDef) : Bool :=
     boundary and therefore is not an additional generated equation.  This is
     the exact condition under which the generated equation theory is
     syntactic equality. -/
-def isEquationFree (lang : LanguageDef) : Bool :=
+def isEquationFree (lang : LanguageDef.Source) : Bool :=
   lang.equations.isEmpty && !lang.usesCollection .hashBag &&
     !lang.usesCollection .hashSet && !lang.hasAlgebraDeclarations
 
-def addType (lang : LanguageDef) (typeName : String) : LanguageDef :=
+def addType (lang : LanguageDef.Source) (typeName : String) : LanguageDef.Source :=
   { lang with types := lang.types ++ [TypeDecl.plain typeName] }
 
-def addTypeDecl (lang : LanguageDef) (typeDecl : TypeDecl) : LanguageDef :=
+def addTypeDecl (lang : LanguageDef.Source) (typeDecl : TypeDecl) : LanguageDef.Source :=
   { lang with types := lang.types ++ [typeDecl] }
 
-def typeNames (lang : LanguageDef) : List String :=
+def typeNames (lang : LanguageDef.Source) : List String :=
   lang.types.map (·.name)
 
-def hasTypeNamed (lang : LanguageDef) (typeName : String) : Prop :=
+def hasTypeNamed (lang : LanguageDef.Source) (typeName : String) : Prop :=
   typeName ∈ lang.typeNames
 
-instance (lang : LanguageDef) (typeName : String) :
+instance (lang : LanguageDef.Source) (typeName : String) :
     Decidable (lang.hasTypeNamed typeName) := by
-  unfold LanguageDef.hasTypeNamed LanguageDef.typeNames
+  unfold LanguageDef.Source.hasTypeNamed LanguageDef.Source.typeNames
   infer_instance
 
-@[simp] theorem hasTypeNamed_iff (lang : LanguageDef) (typeName : String) :
+@[simp] theorem hasTypeNamed_iff (lang : LanguageDef.Source) (typeName : String) :
     lang.hasTypeNamed typeName ↔ typeName ∈ lang.typeNames := Iff.rfl
 
-def addTypeNamed (lang : LanguageDef) (typeName : String) : LanguageDef :=
+def addTypeNamed (lang : LanguageDef.Source) (typeName : String) : LanguageDef.Source :=
   addType lang typeName
 
-def addTerm (lang : LanguageDef) (rule : GrammarRule) : LanguageDef :=
+def addTerm (lang : LanguageDef.Source) (rule : GrammarRule) : LanguageDef.Source :=
   { lang with terms := lang.terms ++ [rule] }
 
-def addEquation (lang : LanguageDef) (eq : Equation) : LanguageDef :=
+def addEquation (lang : LanguageDef.Source) (eq : Equation) : LanguageDef.Source :=
   { lang with equations := lang.equations ++ [eq] }
 
-def addRewrite (lang : LanguageDef) (rw : RewriteRule) : LanguageDef :=
+def addRewrite (lang : LanguageDef.Source) (rw : RewriteRule) : LanguageDef.Source :=
   { lang with rewrites := lang.rewrites ++ [rw] }
 
-end LanguageDef
+end LanguageDef.Source
 
 /-! ## Language Validation -/
 
-/-- Semantic validation error for an authored `LanguageDef`. -/
+/-- Semantic validation error for an authored `LanguageDef.Source`. -/
 structure ValidationError where
   context : String
   message : String
@@ -1248,7 +1249,7 @@ The pair `parallelCollection`/`parallelUnitConstructor` is also why a bare
 supplies the immediate payload discipline, while this declaration selects the
 operator whose nested occurrences flatten and the term acting as its unit.
 The `quoteDropEquation` field links the compiler to an equation already
-authored in the same `LanguageDef`; it does not silently add an equation.
+authored in the same `LanguageDef.Source`; it does not silently add an equation.
 The `quoteScope` field states whether the presentation's binders reach into
 quotations. It has no default: every presentation says what its semantics is. -/
 structure ReflectivePresentationDecl where
@@ -1353,7 +1354,7 @@ def relationCalls : Premise → List (String × Nat)
 
 end Premise
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
 def mkValidationError (context message : String) : ValidationError :=
   { context, message }
@@ -1931,10 +1932,10 @@ theorem right_supplied {ctx : String} {labels : List String}
 /-- Validation errors contributed by one bidirectional equation schema.
 
 This is the proof-facing decomposition of the equation component of
-`LanguageDef.validate`, parallel to `validateRewrite`.  Giving equations a
+`LanguageDef.Source.validate`, parallel to `validateRewrite`.  Giving equations a
 named validator lets theory transformations discharge validation one mapped
 schema at a time instead of unfolding the whole language gate. -/
-def validateEquation (lang : LanguageDef) (equation : Equation) :
+def validateEquation (lang : LanguageDef.Source) (equation : Equation) :
     List ValidationError :=
   let knownTypes := lang.typeNames
   let knownConstructors := lang.terms.map (·.label)
@@ -1956,9 +1957,9 @@ def validateEquation (lang : LanguageDef) (equation : Equation) :
     premiseCtorErrs ++ wildcardErrs
 
 /-- Validation errors contributed by one rewrite rule in a language.  This is
-the proof-facing decomposition of the corresponding `LanguageDef.validate`
+the proof-facing decomposition of the corresponding `LanguageDef.Source.validate`
 component; it uses the same constructor, relation, scope, and wildcard checks. -/
-def validateRewrite (lang : LanguageDef) (rewrite : RewriteRule) :
+def validateRewrite (lang : LanguageDef.Source) (rewrite : RewriteRule) :
     List ValidationError :=
   let knownTypes := lang.typeNames
   let knownConstructors := lang.terms.map (·.label)
@@ -1980,7 +1981,7 @@ def validateRewrite (lang : LanguageDef) (rewrite : RewriteRule) :
     premiseCtorErrs ++ wildcardErrs
 
 def reflectiveConstructorErrors
-    (lang : LanguageDef) (context role constructor resultSort argumentSort : String) :
+    (lang : LanguageDef.Source) (context role constructor resultSort argumentSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
   | [] => [mkValidationError context s!"unknown {role} constructor `{constructor}`"]
@@ -1998,7 +1999,7 @@ def reflectiveConstructorErrors
   | _ => [mkValidationError context s!"ambiguous {role} constructor `{constructor}`"]
 
 def reflectiveUnitErrors
-    (lang : LanguageDef) (context constructor processSort : String) :
+    (lang : LanguageDef.Source) (context constructor processSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
   | [] => [mkValidationError context s!"unknown parallel unit constructor `{constructor}`"]
@@ -2012,7 +2013,7 @@ def reflectiveUnitErrors
   | _ => [mkValidationError context s!"ambiguous parallel unit constructor `{constructor}`"]
 
 def reflectiveOutputErrors
-    (lang : LanguageDef) (context constructor processSort nameSort : String) :
+    (lang : LanguageDef.Source) (context constructor processSort nameSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
   | [] => [mkValidationError context s!"unknown output constructor `{constructor}`"]
@@ -2033,7 +2034,7 @@ def reflectiveOutputErrors
   | _ => [mkValidationError context s!"ambiguous output constructor `{constructor}`"]
 
 def reflectiveInputErrors
-    (lang : LanguageDef) (context constructor processSort nameSort : String) :
+    (lang : LanguageDef.Source) (context constructor processSort nameSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
   | [] => [mkValidationError context s!"unknown input constructor `{constructor}`"]
@@ -2076,7 +2077,7 @@ def isQuoteDropEquation
 /-- A closure view's context constructor must lie outside the signature: a body
 that already contains `κ(v)` would otherwise share its closure with a body that
 mentions the eliminated binder, while their apply views differ. -/
-def reflectiveScopeErrors (lang : LanguageDef) (context : String) (scope : QuoteScope) :
+def reflectiveScopeErrors (lang : LanguageDef.Source) (context : String) (scope : QuoteScope) :
     List ValidationError :=
   match scope.contextConstructor? with
   | some constructor =>
@@ -2090,7 +2091,7 @@ def reflectiveScopeErrors (lang : LanguageDef) (context : String) (scope : Quote
 presentation.  These checks make the declaration data fail closed before an
 engine may interpret it. -/
 def validateReflectivePresentation
-    (lang : LanguageDef) (declaration : ReflectivePresentationDecl) :
+    (lang : LanguageDef.Source) (declaration : ReflectivePresentationDecl) :
     List ValidationError :=
   let context := s!"reflective presentation {declaration.name}"
   let sortErrors :=
@@ -2127,7 +2128,7 @@ resolved with the declared quote-drop shape, and a closure view's context
 constructor lies outside the signature.  This exposes the mathematical
 validation obligations without exposing the validator's private scan helpers. -/
 theorem validateReflectivePresentation_eq_nil_of_unique
-    (lang : LanguageDef) (declaration : ReflectivePresentationDecl)
+    (lang : LanguageDef.Source) (declaration : ReflectivePresentationDecl)
     (quote drop unit : GrammarRule) (equation : Equation)
     (quoteParameter dropParameter equationVariable : String)
     (processSort : declaration.processSort ∈ lang.typeNames)
@@ -2323,7 +2324,7 @@ theorem quoteDropShape_iff
 /-- Explicit evidence recovered from a successful reflective-presentation
 validation.  The data records the unique declarations selected by the
 validator and their exact profile facts. -/
-structure ReflectivePresentationWitness (lang : LanguageDef)
+structure ReflectivePresentationWitness (lang : LanguageDef.Source)
     (declaration : ReflectivePresentationDecl) where
   quote : GrammarRule
   drop : GrammarRule
@@ -2360,7 +2361,7 @@ structure ReflectivePresentationWitness (lang : LanguageDef)
   contextFresh : ∀ constructor, declaration.quoteScope.contextConstructor? = some constructor →
     lang.terms.any (fun term => term.label == constructor) = false
 
-private theorem reflectiveScopeErrors_eq_nil_iff (lang : LanguageDef) (context : String)
+private theorem reflectiveScopeErrors_eq_nil_iff (lang : LanguageDef.Source) (context : String)
     (scope : QuoteScope) :
     reflectiveScopeErrors lang context scope = [] ↔
       ∀ constructor, scope.contextConstructor? = some constructor →
@@ -2380,7 +2381,7 @@ private theorem reflectiveScopeErrors_eq_nil_iff (lang : LanguageDef) (context :
 
 /-- The explicit witness is sufficient for the exact existing validator. -/
 theorem ReflectivePresentationWitness.validate
-    {lang : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {lang : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (witness : ReflectivePresentationWitness lang declaration) :
     lang.validateReflectivePresentation declaration = [] := by
   have equationShape := witness.equationShape
@@ -2395,7 +2396,7 @@ theorem ReflectivePresentationWitness.validate
     witness.unitParameters, witness.equationUnique, equationShape]
 
 private theorem reflectiveConstructorWitness_of_errors_eq_nil
-    (lang : LanguageDef) (context role constructor resultSort argumentSort : String)
+    (lang : LanguageDef.Source) (context role constructor resultSort argumentSort : String)
     (clean : reflectiveConstructorErrors lang context role constructor
       resultSort argumentSort = []) :
     ∃ term parameterName,
@@ -2451,7 +2452,7 @@ private theorem reflectiveConstructorWitness_of_errors_eq_nil
                             categoryEquality, parameterEquality⟩
 
 private theorem reflectiveUnitWitness_of_errors_eq_nil
-    (lang : LanguageDef) (context constructor processSort : String)
+    (lang : LanguageDef.Source) (context constructor processSort : String)
     (clean : reflectiveUnitErrors lang context constructor processSort = []) :
     ∃ term,
       lang.terms.filter (fun candidate => candidate.label == constructor) =
@@ -2477,7 +2478,7 @@ private theorem reflectiveUnitWitness_of_errors_eq_nil
               exact ⟨term, rfl, clean, parameterEquality⟩
 
 private theorem reflectiveEquationWitness_of_errors_eq_nil
-    (lang : LanguageDef) (declaration : ReflectivePresentationDecl)
+    (lang : LanguageDef.Source) (declaration : ReflectivePresentationDecl)
     (clean :
       (match lang.equations.filter fun equation =>
           equation.name == declaration.quoteDropEquation with
@@ -2513,7 +2514,7 @@ private theorem reflectiveEquationWitness_of_errors_eq_nil
 /-- Successful reflective validation yields the unique declarations and
 profile facts that the validator checked. -/
 theorem reflectivePresentationWitness_of_validate_eq_nil
-    (lang : LanguageDef) (declaration : ReflectivePresentationDecl)
+    (lang : LanguageDef.Source) (declaration : ReflectivePresentationDecl)
     (clean : lang.validateReflectivePresentation declaration = []) :
     Nonempty (ReflectivePresentationWitness lang declaration) := by
   unfold validateReflectivePresentation at clean
@@ -2591,7 +2592,7 @@ def reflectivePresentationReferenceErrors
 
 /-- Cross-reference checks for one rule-local reflective interpretation. -/
 def validateReflectiveRule
-    (lang : LanguageDef) (presentations : List ReflectivePresentationDecl)
+    (lang : LanguageDef.Source) (presentations : List ReflectivePresentationDecl)
     (declaration : ReflectiveRuleDecl) :
     List ValidationError :=
   let context := s!"reflective rule {declaration.name}"
@@ -2612,7 +2613,7 @@ def validateReflectiveRule
 /-- A selector for an absent rewrite is rejected independently of its
 presentation references. -/
 theorem validateReflectiveRule_ne_nil_of_missing_rewrite
-    (lang : LanguageDef) (presentations : List ReflectivePresentationDecl)
+    (lang : LanguageDef.Source) (presentations : List ReflectivePresentationDecl)
     (declaration : ReflectiveRuleDecl)
     (missing :
       lang.rewrites.filter
@@ -2624,7 +2625,7 @@ theorem validateReflectiveRule_ne_nil_of_missing_rewrite
 interpretation.  This is the public proof interface for transporting
 reflective compiler data without depending on the validator's private list
 scans. -/
-structure ReflectiveRuleWitness (lang : LanguageDef)
+structure ReflectiveRuleWitness (lang : LanguageDef.Source)
     (presentations : List ReflectivePresentationDecl)
     (declaration : ReflectiveRuleDecl) where
   rewrite : RewriteRule
@@ -2647,7 +2648,7 @@ structure ReflectiveRuleWitness (lang : LanguageDef)
 /-- The explicit rule witness is sufficient for the exact existing
 validator. -/
 theorem ReflectiveRuleWitness.validate
-    {lang : LanguageDef} {presentations : List ReflectivePresentationDecl}
+    {lang : LanguageDef.Source} {presentations : List ReflectivePresentationDecl}
     {declaration : ReflectiveRuleDecl}
     (witness : ReflectiveRuleWitness lang presentations declaration) :
     validateReflectiveRule lang presentations declaration = [] := by
@@ -2656,7 +2657,7 @@ theorem ReflectiveRuleWitness.validate
     witness.substitutionUnique]
 
 private theorem reflectiveRuleRewriteWitness_of_errors_eq_nil
-    (lang : LanguageDef) (declaration : ReflectiveRuleDecl)
+    (lang : LanguageDef.Source) (declaration : ReflectiveRuleDecl)
     (clean :
       (match lang.rewrites.filter fun rewrite =>
           rewrite.name == declaration.rewriteRule with
@@ -2705,7 +2706,7 @@ private theorem reflectivePresentationReferenceWitness_of_errors_eq_nil
 /-- Successful rule-local reflective validation exposes the exact rewrite
 and presentation declarations selected by the authored names. -/
 theorem reflectiveRuleWitness_of_validate_eq_nil
-    (lang : LanguageDef) (presentations : List ReflectivePresentationDecl)
+    (lang : LanguageDef.Source) (presentations : List ReflectivePresentationDecl)
     (declaration : ReflectiveRuleDecl)
     (clean : validateReflectiveRule lang presentations declaration = []) :
     Nonempty (ReflectiveRuleWitness lang presentations declaration) := by
@@ -2733,7 +2734,7 @@ theorem reflectiveRuleWitness_of_validate_eq_nil
 language.  Naming this row validator makes conservative language extension a
 theorem about the stability of individual authored declarations rather than a
 second whole-language computation. -/
-@[simp] def validateTerm (lang : LanguageDef) (term : GrammarRule) :
+@[simp] def validateTerm (lang : LanguageDef.Source) (term : GrammarRule) :
     List ValidationError :=
   let ctx := s!"term {term.label}"
   let paramNames :=
@@ -2747,10 +2748,10 @@ second whole-language computation. -/
   let syntaxErrs := validateSyntaxPattern ctx paramNames term.syntaxPattern
   categoryErrs ++ paramTypeErrs ++ syntaxErrs
 
-/-- Generic semantic validation for an authored `LanguageDef`.
+/-- Generic semantic validation for an authored `LanguageDef.Source`.
     This complements macro-time parsing checks with cross-reference checks on
     types, constructor names, relation names, and syntax-parameter usage. -/
-def validate (lang : LanguageDef) : List ValidationError :=
+def validate (lang : LanguageDef.Source) : List ValidationError :=
   let knownTypes := lang.typeNames
   let knownConstructors := lang.terms.map (·.label)
   let typeDupErrs := duplicateErrors lang.name "type" knownTypes
@@ -2764,7 +2765,7 @@ def validate (lang : LanguageDef) : List ValidationError :=
     termErrs ++ equationErrs ++ rewriteErrs
 
 private theorem termValidationErrors_eq_nil_of_validate_eq_nil
-    (lang : LanguageDef) (valid : lang.validate = []) :
+    (lang : LanguageDef.Source) (valid : lang.validate = []) :
     lang.terms.flatMap (validateTerm lang) = [] := by
   unfold validate at valid
   simp only [List.append_eq_nil_iff] at valid
@@ -2773,7 +2774,7 @@ private theorem termValidationErrors_eq_nil_of_validate_eq_nil
 /-- Every constructor row of a validated presentation remains individually
 checkable against that same presentation. -/
 theorem validateTerm_eq_nil_of_validate_eq_nil
-    (lang : LanguageDef) (valid : lang.validate = [])
+    (lang : LanguageDef.Source) (valid : lang.validate = [])
     (term : GrammarRule) (membership : term ∈ lang.terms) :
     validateTerm lang term = [] := by
   have clean := (List.flatMap_eq_nil_iff.mp
@@ -2783,7 +2784,7 @@ theorem validateTerm_eq_nil_of_validate_eq_nil
 /-- Every equation row of a validated presentation passes its named row
 validator. -/
 theorem validateEquation_eq_nil_of_validate_eq_nil
-    (lang : LanguageDef) (valid : lang.validate = [])
+    (lang : LanguageDef.Source) (valid : lang.validate = [])
     (equation : Equation) (membership : equation ∈ lang.equations) :
     validateEquation lang equation = [] := by
   have equationErrors :
@@ -2796,7 +2797,7 @@ theorem validateEquation_eq_nil_of_validate_eq_nil
 /-- Every rewrite row of a validated presentation passes its named row
 validator. -/
 theorem validateRewrite_eq_nil_of_validate_eq_nil
-    (lang : LanguageDef) (valid : lang.validate = [])
+    (lang : LanguageDef.Source) (valid : lang.validate = [])
     (rewrite : RewriteRule) (membership : rewrite ∈ lang.rewrites) :
     validateRewrite lang rewrite = [] := by
   have rewriteErrors :
@@ -2808,7 +2809,7 @@ theorem validateRewrite_eq_nil_of_validate_eq_nil
 
 /-- Every constructor accepted by structural validation returns a declared
 sort. -/
-theorem termCategory_mem_of_validate_eq_nil (lang : LanguageDef)
+theorem termCategory_mem_of_validate_eq_nil (lang : LanguageDef.Source)
     (valid : lang.validate = []) (term : GrammarRule)
     (membership : term ∈ lang.terms) : term.category ∈ lang.typeNames := by
   have termClean := (List.flatMap_eq_nil_iff.mp
@@ -2820,7 +2821,7 @@ theorem termCategory_mem_of_validate_eq_nil (lang : LanguageDef)
 
 /-- Every base sort mentioned by an accepted constructor parameter is
 declared by the same authored language. -/
-theorem termParam_baseName_mem_of_validate_eq_nil (lang : LanguageDef)
+theorem termParam_baseName_mem_of_validate_eq_nil (lang : LanguageDef.Source)
     (valid : lang.validate = []) (term : GrammarRule)
     (termMembership : term ∈ lang.terms) (parameter : TermParam)
     (parameterMembership : parameter ∈ term.params) (name : String)
@@ -2837,7 +2838,7 @@ theorem termParam_baseName_mem_of_validate_eq_nil (lang : LanguageDef)
     nameMembership
 
 private theorem leadingDuplicateErrors_eq_nil_of_validate_eq_nil
-    (lang : LanguageDef) (valid : lang.validate = []) :
+    (lang : LanguageDef.Source) (valid : lang.validate = []) :
     duplicateErrors lang.name "type" lang.typeNames = [] ∧
     duplicateErrors lang.name "constructor" (lang.terms.map (·.label)) = [] ∧
     duplicateErrors lang.name "equation" (lang.equations.map (·.name)) = [] ∧
@@ -2847,25 +2848,25 @@ private theorem leadingDuplicateErrors_eq_nil_of_validate_eq_nil
   aesop
 
 /-- Structural validation exposes duplicate-free carrier sort names. -/
-theorem typeNames_nodup_of_validate_eq_nil (lang : LanguageDef)
+theorem typeNames_nodup_of_validate_eq_nil (lang : LanguageDef.Source)
     (valid : lang.validate = []) : lang.typeNames.Nodup := by
   exact (duplicateErrors_eq_nil_iff_nodup _ _ _).mp
     (leadingDuplicateErrors_eq_nil_of_validate_eq_nil lang valid).1
 
 /-- Structural validation exposes duplicate-free constructor labels. -/
-theorem constructorLabels_nodup_of_validate_eq_nil (lang : LanguageDef)
+theorem constructorLabels_nodup_of_validate_eq_nil (lang : LanguageDef.Source)
     (valid : lang.validate = []) : (lang.terms.map (·.label)).Nodup := by
   exact (duplicateErrors_eq_nil_iff_nodup _ _ _).mp
     (leadingDuplicateErrors_eq_nil_of_validate_eq_nil lang valid).2.1
 
 /-- Structural validation exposes duplicate-free equation names. -/
-theorem equationNames_nodup_of_validate_eq_nil (lang : LanguageDef)
+theorem equationNames_nodup_of_validate_eq_nil (lang : LanguageDef.Source)
     (valid : lang.validate = []) : (lang.equations.map (·.name)).Nodup := by
   exact (duplicateErrors_eq_nil_iff_nodup _ _ _).mp
     (leadingDuplicateErrors_eq_nil_of_validate_eq_nil lang valid).2.2.1
 
 /-- Structural validation exposes duplicate-free rewrite names. -/
-theorem rewriteNames_nodup_of_validate_eq_nil (lang : LanguageDef)
+theorem rewriteNames_nodup_of_validate_eq_nil (lang : LanguageDef.Source)
     (valid : lang.validate = []) : (lang.rewrites.map (·.name)).Nodup := by
   exact (duplicateErrors_eq_nil_iff_nodup _ _ _).mp
     (leadingDuplicateErrors_eq_nil_of_validate_eq_nil lang valid).2.2.2
@@ -2875,7 +2876,7 @@ its four authored name families are duplicate-free and every retained
 constructor, equation, and rewrite row validates against the whole language.
 This is the proof interface used by conservative disjoint unions. -/
 theorem validate_eq_nil_of_rows
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (htypes : lang.typeNames.Nodup)
     (hconstructors : (lang.terms.map (·.label)).Nodup)
     (hequations : (lang.equations.map (·.name)).Nodup)
@@ -2896,10 +2897,10 @@ theorem validate_eq_nil_of_rows
   exact ⟨⟨hterms, hequationRows⟩, hrewriteRows⟩
 
 /-- Kernel-checkable sufficient conditions for a constructor-signature-only
-language to pass the full `LanguageDef.validate` gate. Concrete syntax may be
+language to pass the full `LanguageDef.Source.validate` gate. Concrete syntax may be
 omitted or be the canonical parameter-only pattern. -/
 theorem validate_eq_nil_of_constructorOnly
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (hequations : lang.equations = [])
     (hrewrites : lang.rewrites = [])
     (htypes : lang.typeNames.Nodup)
@@ -2928,10 +2929,10 @@ theorem validate_eq_nil_of_constructorOnly
 /-- Kernel-checkable sufficient conditions for a language with typed
 constructor declarations, bidirectional equation schemas, and directional
 rewrite schemas.  Each static or operational schema is checked by the same
-named component used by `LanguageDef.validate`; reflective declarations are
+named component used by `LanguageDef.Source.validate`; reflective declarations are
 handled by their own compiler-specific closure theorem. -/
 theorem validate_eq_nil_of_constructorEquationsAndRewrites
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (htypes : lang.typeNames.Nodup)
     (hconstructors : (lang.terms.map (·.label)).Nodup)
     (hequations : (lang.equations.map (·.name)).Nodup)
@@ -2965,10 +2966,10 @@ theorem validate_eq_nil_of_constructorEquationsAndRewrites
 
 /-- Kernel-checkable sufficient conditions for a language whose operational
 rules are rewrite declarations over an otherwise constructor-only signature.
-Each rewrite must pass the same per-rule checks used by `LanguageDef.validate`;
+Each rewrite must pass the same per-rule checks used by `LanguageDef.Source.validate`;
 this theorem only decomposes the aggregate gate into reusable obligations. -/
 theorem validate_eq_nil_of_constructorAndRewrites
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (hequations : lang.equations = [])
     (htypes : lang.typeNames.Nodup)
     (hconstructors : (lang.terms.map (·.label)).Nodup)
@@ -3000,24 +3001,24 @@ theorem validate_eq_nil_of_constructorAndRewrites
 
 /-- Executable certificate that every constructor's first-order concrete
 syntax refers only to its own declared parameters. -/
-def concreteSyntaxRowsValid (lang : LanguageDef) : Bool :=
+def concreteSyntaxRowsValid (lang : LanguageDef.Source) : Bool :=
   lang.terms.all fun term =>
     let boundNames := term.params.flatMap fun param =>
       TermParam.bodyName param :: TermParam.binderNames param
     term.syntaxPattern.all (concreteSyntaxItemAllowed boundNames)
 
 /-- Executable finite certificate that every authored rewrite passes the
-same per-row validator used by `LanguageDef.validate`. -/
-def rewriteRowsValid (lang : LanguageDef) : Bool :=
+same per-row validator used by `LanguageDef.Source.validate`. -/
+def rewriteRowsValid (lang : LanguageDef.Source) : Bool :=
   lang.rewrites.all fun rewrite => (validateRewrite lang rewrite).isEmpty
 
 /-- Kernel-checkable sufficient conditions for a language whose concrete
 constructor syntax uses literal terminals, separators, delimiters, and
 declared nonterminal parameters.  This is the general first-order companion
 to `validate_eq_nil_of_constructorAndRewrites`; it exposes the exact syntax
-class already accepted by `LanguageDef.validate`. -/
+class already accepted by `LanguageDef.Source.validate`. -/
 theorem validate_eq_nil_of_concreteSyntaxAndRewrites
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (hequations : lang.equations = [])
     (htypes : lang.typeNames.Nodup)
     (hconstructors : (lang.terms.map (·.label)).Nodup)
@@ -3055,9 +3056,9 @@ theorem validate_eq_nil_of_concreteSyntaxAndRewrites
 /-- Fully finite form of
 `validate_eq_nil_of_concreteSyntaxAndRewrites`.  The rewrite-family premise is
 an executable Boolean certificate, while the conclusion remains an ordinary
-kernel theorem about the authored `LanguageDef`. -/
+kernel theorem about the authored `LanguageDef.Source`. -/
 theorem validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (hequations : lang.equations = [])
     (htypes : lang.typeNames.Nodup)
     (hconstructors : (lang.terms.map (·.label)).Nodup)
@@ -3104,7 +3105,7 @@ Unused declared relations need no mode, but every supplied mode must name one
 unambiguous signature at the exact arity, and duplicate mode declarations fail
 closed. -/
 def relationModeErrors
-    (lang : LanguageDef) (modes : RelationModeTable)
+    (lang : LanguageDef.Source) (modes : RelationModeTable)
     (signatures : List LogicRelationDecl := []) : List ValidationError :=
   let duplicateModeErrors :=
     duplicateErrors lang.name "relation mode"
@@ -3229,7 +3230,7 @@ private theorem directedRuleFlowErrors_binaryInputGuard
 
 /-- Ordered binding-flow errors for a selected execution profile. Rewrites
 are checked left-to-right; equations are checked in both orientations. -/
-def executionFlowErrors (lang : LanguageDef) (modes : RelationModeTable) :
+def executionFlowErrors (lang : LanguageDef.Source) (modes : RelationModeTable) :
     List ValidationError :=
   lang.rewrites.flatMap (fun rule =>
     directedRuleFlowErrors modes s!"rewrite {rule.name}"
@@ -3244,7 +3245,7 @@ def executionFlowErrors (lang : LanguageDef) (modes : RelationModeTable) :
 its arguments and contractum use only variables bound by the redex. The old
 equations and rules retain exactly their previous flow checks. -/
 theorem executionFlowErrors_append_binaryInputGuard
-    (lang : LanguageDef) (modes : RelationModeTable)
+    (lang : LanguageDef.Source) (modes : RelationModeTable)
     (rule : RewriteRule) (relation : String) (first second : Pattern)
     (oldFlow : lang.executionFlowErrors modes = [])
     (premises : rule.premises = [.relationQuery relation [first, second]])
@@ -3272,7 +3273,7 @@ every contractum variable already occurs in its redex.  This exposes the
 mathematical boundary of the flow checker without exposing its private scan
 state. -/
 theorem executionFlowErrors_eq_nil_of_premiseFree
-    (lang : LanguageDef) (modes : RelationModeTable)
+    (lang : LanguageDef.Source) (modes : RelationModeTable)
     (equationsEmpty : lang.equations = [])
     (premisesEmpty : ∀ rule ∈ lang.rewrites, rule.premises = [])
     (rightBound : ∀ rule ∈ lang.rewrites, ∀ name,
@@ -3300,7 +3301,7 @@ theorem executionFlowErrors_eq_nil_of_premiseFree
 their two sides use the same metavariables.  Rewrites remain directed, so
 only contractum-to-redex inclusion is required for them. -/
 theorem executionFlowErrors_eq_nil_of_premiseFree_withEquations
-    (lang : LanguageDef) (modes : RelationModeTable)
+    (lang : LanguageDef.Source) (modes : RelationModeTable)
     (rewritePremisesEmpty : ∀ rule ∈ lang.rewrites, rule.premises = [])
     (rewriteRightBound : ∀ rule ∈ lang.rewrites, ∀ name,
       name ∈ rule.right.freeFvarNames →
@@ -3346,7 +3347,7 @@ theorem executionFlowErrors_eq_nil_of_premiseFree_withEquations
 metavariable on its left also occurs on its right.  This is the reverse-flow
 fact that structural validation alone does not provide. -/
 theorem equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
-    (lang : LanguageDef) (modes : RelationModeTable)
+    (lang : LanguageDef.Source) (modes : RelationModeTable)
     (flow : lang.executionFlowErrors modes = [])
     (equation : Equation) (membership : equation ∈ lang.equations)
     (premisesEmpty : equation.premises = []) (name : String)
@@ -3381,7 +3382,7 @@ theorem equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
 
 /-- Structural validation plus ordered, profile-indexed execution-flow
 admission. This does not claim source adequacy or proof-checker correctness. -/
-def executionAdmissionErrors (lang : LanguageDef) (modes : RelationModeTable)
+def executionAdmissionErrors (lang : LanguageDef.Source) (modes : RelationModeTable)
     (signatures : List LogicRelationDecl := []) :
     List ValidationError :=
   lang.validate ++ relationModeErrors lang modes signatures ++
@@ -3391,7 +3392,7 @@ def executionAdmissionErrors (lang : LanguageDef) (modes : RelationModeTable)
 agree with its unique declared relation signature and the structural and
 ordered-flow gates pass. -/
 theorem executionAdmissionErrors_eq_nil_of_single_mode
-    (lang : LanguageDef) (mode : RelationModeDecl)
+    (lang : LanguageDef.Source) (mode : RelationModeDecl)
     (signature : LogicRelationDecl)
     (name : mode.relation = signature.name)
     (arity : mode.args.length = signature.argTypes.length)
@@ -3406,7 +3407,7 @@ theorem executionAdmissionErrors_eq_nil_of_single_mode
 /-- With no external relation modes, structural validity and ordered-flow
 validity are the complete admission obligations. -/
 theorem executionAdmissionErrors_eq_nil_of_emptyModes
-    (lang : LanguageDef) (valid : lang.validate = [])
+    (lang : LanguageDef.Source) (valid : lang.validate = [])
     (flow : lang.executionFlowErrors [] = []) :
     lang.executionAdmissionErrors [] = [] := by
   unfold executionAdmissionErrors
@@ -3416,18 +3417,18 @@ theorem executionAdmissionErrors_eq_nil_of_emptyModes
 /-- A language paired with evidence that the executable structural and binding
 flow gates pass for a particular relation-mode table. -/
 structure FlowAdmitted (modes : RelationModeTable) where
-  lang : LanguageDef
+  lang : LanguageDef.Source
   admitted : lang.executionAdmissionErrors modes = []
 
 /-- Fail-closed constructor for the execution-flow wrapper. -/
-def admitExecutionFlow? (lang : LanguageDef) (modes : RelationModeTable) :
+def admitExecutionFlow? (lang : LanguageDef.Source) (modes : RelationModeTable) :
     Option (FlowAdmitted modes) :=
   if h : lang.executionAdmissionErrors modes = [] then
     some ⟨lang, h⟩
   else
     none
 
-end LanguageDef
+end LanguageDef.Source
 
 /-! ## ρ-Calculus Example
 
@@ -3490,7 +3491,7 @@ def rhoParCongRewrite : RewriteRule where
   right := .collection .hashBag [.fvar "T"] (some "rest")
 
 /-- The ρ-calculus language definition -/
-def rhoCalc : LanguageDef := {
+def rhoCalc : LanguageDef.Source := {
   name := "RhoCalc",
   types := ["Proc", "Name"],
   terms := [
@@ -3554,20 +3555,20 @@ def rhoCalc : LanguageDef := {
 validation gate.  Its reflective interpretation is validated by the separate
 reflection extension. -/
 theorem rhoCalc_validate_eq_nil : rhoCalc.validate = [] := by
-  simp [LanguageDef.validate, rhoCalc, rhoCommRewrite, rhoParCongRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr, LanguageDef.validateSyntaxPattern,
-    LanguageDef.validateSyntaxPatternItems, LanguageDef.validateSyntaxPatternItem,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
+  simp [LanguageDef.Source.validate, rhoCalc, rhoCommRewrite, rhoParCongRewrite,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr, LanguageDef.Source.validateSyntaxPattern,
+    LanguageDef.Source.validateSyntaxPatternItems, LanguageDef.Source.validateSyntaxPatternItem,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
     TypeExpr.name, TypeExpr.funType, TypeExpr.bag, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -3578,17 +3579,17 @@ relation; it does not invalidate the quote/drop and parallel-monoid
 presentation used by canonical matching. -/
 theorem rhoCalc_without_ParCong_validate_eq_nil :
     ({ rhoCalc with rewrites := [rhoCommRewrite] }).validate = [] := by
-  simp [LanguageDef.validate, rhoCalc, rhoCommRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr, LanguageDef.validateSyntaxPattern,
-    LanguageDef.validateSyntaxPatternItems, LanguageDef.validateSyntaxPatternItem,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
+  simp [LanguageDef.Source.validate, rhoCalc, rhoCommRewrite,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr, LanguageDef.Source.validateSyntaxPattern,
+    LanguageDef.Source.validateSyntaxPatternItems, LanguageDef.Source.validateSyntaxPatternItem,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
     TypeExpr.name, TypeExpr.funType, TypeExpr.bag, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -3597,14 +3598,14 @@ theorem rhoCalc_without_ParCong_validate_eq_nil :
 binding-flow gate with no external relation modes. -/
 theorem rhoCalc_executionAdmissionErrors_eq_nil :
     rhoCalc.executionAdmissionErrors [] = [] := by
-  unfold LanguageDef.executionAdmissionErrors
+  unfold LanguageDef.Source.executionAdmissionErrors
   rw [rhoCalc_validate_eq_nil]
-  simp [LanguageDef.relationModeErrors, LanguageDef.executionFlowErrors,
-    LanguageDef.directedRuleFlowErrors, LanguageDef.checkPremiseFlow,
-    LanguageDef.availabilityErrors, LanguageDef.missingNames,
-    LanguageDef.FlowState.addBindings, rhoCalc, rhoCommRewrite,
-    rhoParCongRewrite, LanguageDef.duplicateErrors,
-    LanguageDef.duplicateErrorsAux, Pattern.freeFvarNames]
+  simp [LanguageDef.Source.relationModeErrors, LanguageDef.Source.executionFlowErrors,
+    LanguageDef.Source.directedRuleFlowErrors, LanguageDef.Source.checkPremiseFlow,
+    LanguageDef.Source.availabilityErrors, LanguageDef.Source.missingNames,
+    LanguageDef.Source.FlowState.addBindings, rhoCalc, rhoCommRewrite,
+    rhoParCongRewrite, LanguageDef.Source.duplicateErrors,
+    LanguageDef.Source.duplicateErrorsAux, Pattern.freeFvarNames]
 
 /-- The strict rho core has no relation-query premises, so its ordered-flow
 check passes under every supplied mode table. This lets independently
@@ -3612,10 +3613,10 @@ declared guarded rules extend the same authored core. -/
 theorem rhoCalc_executionFlowErrors_any_modes
     (modes : RelationModeTable) :
     rhoCalc.executionFlowErrors modes = [] := by
-  simp [LanguageDef.executionFlowErrors,
-    LanguageDef.directedRuleFlowErrors, LanguageDef.checkPremiseFlow,
-    LanguageDef.availabilityErrors, LanguageDef.missingNames,
-    LanguageDef.FlowState.addBindings, rhoCalc, rhoCommRewrite,
+  simp [LanguageDef.Source.executionFlowErrors,
+    LanguageDef.Source.directedRuleFlowErrors, LanguageDef.Source.checkPremiseFlow,
+    LanguageDef.Source.availabilityErrors, LanguageDef.Source.missingNames,
+    LanguageDef.Source.FlowState.addBindings, rhoCalc, rhoCommRewrite,
     rhoParCongRewrite, Pattern.freeFvarNames]
 
 /-! ## Nullary-constructor resolution in authored patterns
@@ -3634,7 +3635,7 @@ premise patterns. Names that are NOT nullary labels (tokens, genuine pattern
 variables) are untouched.
 
 The `languageDef!` macro applies this pass to every value it builds.
-Programmatically-constructed `LanguageDef`s (explicit `.apply` patterns) are
+Programmatically-constructed `LanguageDef.Source`s (explicit `.apply` patterns) are
 unaffected by construction; the pass is idempotent (`resolveNullary_idem`). -/
 
 mutual
@@ -3731,17 +3732,17 @@ def Equation.nullaryClean (ls : List String) (e : Equation) : Bool :=
   e.premises.all (Premise.nullaryClean ls formals) &&
     e.left.nullaryClean ls formals && e.right.nullaryClean ls formals
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
 /-- Zero-parameter labels available to bare identifiers. A quoted label
 in the operator namespace is always read as a constructor at its quoted
 site and cannot capture a variable spelled like its internal code. -/
-def nullaryLabels (lang : LanguageDef) : List String :=
+def nullaryLabels (lang : LanguageDef.Source) : List String :=
   lang.terms.filterMap (fun r => if r.params.isEmpty && Pattern.literalHead r.label == r.label then some r.label else none)
 
 /-- Worker with an explicit label set — indexed families sharing `terms`
 resolve with a FIXED set, so monotonicity lemmas survive resolution verbatim. -/
-def resolveNullaryWith (ls : List String) (lang : LanguageDef) : LanguageDef :=
+def resolveNullaryWith (ls : List String) (lang : LanguageDef.Source) : LanguageDef.Source :=
   { lang with
       rewrites := lang.rewrites.map (RewriteRule.resolveNullary ls)
       equations := lang.equations.map (Equation.resolveNullary ls) }
@@ -3763,21 +3764,21 @@ SATURATED when `resolveTerm p = p`:
   `resolve L`-closed and `resolveTerm` is a functional bisimulation
   (a P_ω-coalgebra homomorphism) between `L`-on-intended-matches and
   `resolve L`. -/
-def resolveNullaryPatterns (lang : LanguageDef) : LanguageDef :=
+def resolveNullaryPatterns (lang : LanguageDef.Source) : LanguageDef.Source :=
   resolveNullaryWith lang.nullaryLabels lang
 
 /-- Executable, structural criterion for a definition on which the whole
 nullary-resolution pass is the identity. -/
-def resolveNullaryClean (lang : LanguageDef) : Bool :=
+def resolveNullaryClean (lang : LanguageDef.Source) : Bool :=
   lang.rewrites.all (RewriteRule.nullaryClean lang.nullaryLabels) &&
     lang.equations.all (Equation.nullaryClean lang.nullaryLabels)
 
-end LanguageDef
+end LanguageDef.Source
 
 /-- Diagnostic (sweep aid): the fvar names in authored rewrite/equation
 patterns that collide with nullary-constructor labels in resolvable (unshadowed)
 positions — exactly what `resolveNullaryPatterns` rewrites. -/
-def LanguageDef.nullaryFvarCollisions (lang : LanguageDef) : List String :=
+def LanguageDef.Source.nullaryFvarCollisions (lang : LanguageDef.Source) : List String :=
   let ls := lang.nullaryLabels
   let rec patNames (bound : List String) : Pattern → List String
     | .bvar _ => []
@@ -4054,11 +4055,11 @@ private theorem Equation.resolveNullary_map_eq_self_of_all_clean
       simp [Equation.resolveNullary_eq_self_of_clean ls equation hclean.1,
         ih hclean.2]
 
-theorem LanguageDef.resolveNullaryPatterns_eq_self_of_clean
-    (lang : LanguageDef) (hclean : lang.resolveNullaryClean = true) :
+theorem LanguageDef.Source.resolveNullaryPatterns_eq_self_of_clean
+    (lang : LanguageDef.Source) (hclean : lang.resolveNullaryClean = true) :
     lang.resolveNullaryPatterns = lang := by
-  simp only [LanguageDef.resolveNullaryClean, Bool.and_eq_true] at hclean
-  unfold LanguageDef.resolveNullaryPatterns LanguageDef.resolveNullaryWith
+  simp only [LanguageDef.Source.resolveNullaryClean, Bool.and_eq_true] at hclean
+  unfold LanguageDef.Source.resolveNullaryPatterns LanguageDef.Source.resolveNullaryWith
   rw [RewriteRule.resolveNullary_map_eq_self_of_all_clean _ _ hclean.1]
   rw [Equation.resolveNullary_map_eq_self_of_all_clean _ _ hclean.2]
 
@@ -4093,22 +4094,22 @@ theorem Equation.resolveNullary_idem (ls : List String) (equation : Equation) :
   simp [Equation.resolveNullary, Premise.resolveNullary_idem,
     Pattern.resolveNullary_idem]
 
-theorem LanguageDef.resolveNullaryWith_idem
-    (ls : List String) (lang : LanguageDef) :
-    LanguageDef.resolveNullaryWith ls (LanguageDef.resolveNullaryWith ls lang) =
-      LanguageDef.resolveNullaryWith ls lang := by
+theorem LanguageDef.Source.resolveNullaryWith_idem
+    (ls : List String) (lang : LanguageDef.Source) :
+    LanguageDef.Source.resolveNullaryWith ls (LanguageDef.Source.resolveNullaryWith ls lang) =
+      LanguageDef.Source.resolveNullaryWith ls lang := by
   cases lang
-  simp [LanguageDef.resolveNullaryWith, RewriteRule.resolveNullary_idem,
+  simp [LanguageDef.Source.resolveNullaryWith, RewriteRule.resolveNullary_idem,
     Equation.resolveNullary_idem]
 
-@[simp] theorem LanguageDef.nullaryLabels_resolveNullaryWith
-    (ls : List String) (lang : LanguageDef) :
-    (LanguageDef.resolveNullaryWith ls lang).nullaryLabels = lang.nullaryLabels := by
+@[simp] theorem LanguageDef.Source.nullaryLabels_resolveNullaryWith
+    (ls : List String) (lang : LanguageDef.Source) :
+    (LanguageDef.Source.resolveNullaryWith ls lang).nullaryLabels = lang.nullaryLabels := by
   rfl
 
-theorem LanguageDef.resolveNullaryPatterns_idem (lang : LanguageDef) :
+theorem LanguageDef.Source.resolveNullaryPatterns_idem (lang : LanguageDef.Source) :
     lang.resolveNullaryPatterns.resolveNullaryPatterns = lang.resolveNullaryPatterns := by
-  simp [LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith_idem]
+  simp [LanguageDef.Source.resolveNullaryPatterns, LanguageDef.Source.resolveNullaryWith_idem]
 
 /-! Scope fixtures: `forAll` parameters are named scoped variables, whereas
 lambda names are metadata and actual lambda-bound occurrences are `.bvar`. -/
@@ -4142,7 +4143,7 @@ private def forAllCapturePremise : Premise :=
           { varName := "v"
             term := .apply "Pair" [.fvar "x", .apply "K" []] }))
 
-private def binderToy : LanguageDef :=
+private def binderToy : LanguageDef.Source :=
   { name := "ShadowToy"
     types := [TypeDecl.plain "T"]
     terms := [{ label := "x", category := "T", params := [],
@@ -4156,7 +4157,7 @@ private def binderToy : LanguageDef :=
 #guard decide ((binderToy.resolveNullaryPatterns.rewrites.map (fun r => (r.left, r.right)))
     = [(.lambda (some "x") (.bvar 0), .apply "x" [])])
 
-private def metadataFvarToy : LanguageDef :=
+private def metadataFvarToy : LanguageDef.Source :=
   { binderToy with
       name := "MetadataFvarToy"
       rewrites := [{ name := "r", typeContext := [], premises := []
@@ -4177,7 +4178,7 @@ private def metadataFvarToy : LanguageDef :=
       = binderToy.resolveNullaryPatterns.rewrites.map (fun r => (r.left, r.right)))
 
 -- validate-level negative fixtures: each anti-wildcard error class must fire
-private def wildToy (rw : RewriteRule) : LanguageDef :=
+private def wildToy (rw : RewriteRule) : LanguageDef.Source :=
   { name := "WildToy"
     types := [TypeDecl.plain "T"]
     terms := [{ label := "K", category := "T", params := [],
@@ -4226,7 +4227,7 @@ private def namedArgument (x : String) : RewriteRule :=
 #guard !(wildToy (RewriteRule.mk (bindings := none) "r" [("K",.base "T")] []
     (.apply "K" []) (.fvar "K"))).validate.isEmpty
 private def shadowedBool (x : String) :=
-  LanguageDef.validateRulePatterns "arg" ["b1"] [(x,.base "Bool")] []
+  LanguageDef.Source.validateRulePatterns "arg" ["b1"] [(x,.base "Bool")] []
     (.fvar x) (.apply "b1" [])
 
 #guard (shadowedBool "b1").isEmpty
@@ -4257,7 +4258,7 @@ private def shadowedBool (x : String) :=
 private def ioRelationModes : RelationModeTable :=
   [{ relation := "rel", args := [.input, .output] }]
 
-private def modeCheckedFlowToy : LanguageDef :=
+private def modeCheckedFlowToy : LanguageDef.Source :=
   wildToy (RewriteRule.mk (bindings := none) "flow" []
       [.relationQuery "rel" [.fvar "source", .fvar "target"]]
       (.apply "F" [.fvar "source"]) (.fvar "target"))
@@ -4265,7 +4266,7 @@ private def modeCheckedFlowToy : LanguageDef :=
 private def ioRelationSignatures : List LogicRelationDecl :=
   [{ name := "rel", argTypes := [.base "T", .base "T"] }]
 
-private def wrongRelationArityToy : LanguageDef :=
+private def wrongRelationArityToy : LanguageDef.Source :=
   { modeCheckedFlowToy with
     rewrites := [RewriteRule.mk (bindings := none) "flow" []
       [.relationQuery "rel" [.fvar "source"]]
@@ -4285,7 +4286,7 @@ private def wrongRelationArityToy : LanguageDef :=
     [{ relation := "undeclared", args := [.input, .output] }]
       ioRelationSignatures).isEmpty
 
-private def duplicateRuleNameToy : LanguageDef :=
+private def duplicateRuleNameToy : LanguageDef.Source :=
   let rule := RewriteRule.mk (bindings := none) "duplicate" [] []
     (.apply "F" [.fvar "x"]) (.fvar "x")
   { wildToy rule with rewrites := [rule, rule] }
@@ -4370,7 +4371,7 @@ private def asymmetricFlowEquation : Equation :=
 
 example : binderToy.resolveNullaryPatterns.resolveNullaryPatterns =
     binderToy.resolveNullaryPatterns :=
-  LanguageDef.resolveNullaryPatterns_idem binderToy
+  LanguageDef.Source.resolveNullaryPatterns_idem binderToy
 
 end ResolveNullaryFixtures
 

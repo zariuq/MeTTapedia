@@ -34,7 +34,7 @@ return several parses. A direct proposal need not exhaust every typed
 choice available to the simultaneous search. -/
 def inferred (env : Engine.RelationEnv) (text : String) (files : ModuleGrammar.Files String)
     (pick : ApplicationPolicy) (m : ScopedContexts.Reading)
-    (order : Nat → Bool) (places : LanguageDef → FrameSet) (rounds : Nat) :=
+    (order : Nat → Bool) (places : LanguageDef.Source → FrameSet) (rounds : Nat) :=
   packed env text files pick infer m order places rounds
 
 theorem inferred_iff {env text files pick m order places rounds output}

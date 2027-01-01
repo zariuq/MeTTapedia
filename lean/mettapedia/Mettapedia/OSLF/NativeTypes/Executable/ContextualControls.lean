@@ -50,7 +50,7 @@ def congruenceRule (name : String) (context : Pattern → Pattern) : RewriteRule
 
 /-! ## λ with full β -/
 
-def fullLambda : LanguageDef :=
+def fullLambda : LanguageDef.Source :=
   { lambdaCalculus with
     name := "FullLambda"
     rewrites := [beta, congruenceRule "AppLeft" (app · (.fvar "other")),
@@ -83,7 +83,7 @@ theorem antitone_invalid : antitoneCertificate.contextualValid fullLambda = fals
 
 /-! ## Name passing with authored parallel congruences -/
 
-def piContextual : LanguageDef :=
+def piContextual : LanguageDef.Source :=
   { namePassing with
     name := "NamePassingContextual"
     rewrites := [comm, congruenceRule "ParLeft" (par · (.fvar "other")),
@@ -112,7 +112,7 @@ def wrapTerm : GrammarRule :=
   { label := "Wrap", category := "Term", params := [.simple "x" termSort],
     syntaxPattern := [.terminal "wrap", .nonTerminal "x"] }
 
-def wrapLambda : LanguageDef :=
+def wrapLambda : LanguageDef.Source :=
   { fullLambda with
     name := "WrapLambda"
     «terms» := fullLambda.terms ++ [wrapTerm]
@@ -149,13 +149,13 @@ def discardRule : RewriteRule :=
   { name := "Discard", typeContext := [], premises := [.freshness ⟨"x", .fvar "Q"⟩],
     left := par (.fvar "P") (.fvar "Q"), right := .fvar "P" }
 
-def piDiscarding : LanguageDef :=
+def piDiscarding : LanguageDef.Source :=
   { piContextual with «rewrites» := piContextual.rewrites ++ [discardRule] }
 
 /-- An evaluator that lets every premise through, keeping the bindings. -/
 def everyPremiseHolds : BasePremiseEvaluator := fun _ bindings _ => [bindings]
 
-theorem everyPremiseHolds_extends (language : LanguageDef) : BaseExtends everyPremiseHolds language := by
+theorem everyPremiseHolds_extends (language : LanguageDef.Source) : BaseExtends everyPremiseHolds language := by
   intro _ _ _ _ _ bindings result member
   simp only [everyPremiseHolds, List.mem_singleton] at member
   subst member

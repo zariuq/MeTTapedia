@@ -60,15 +60,15 @@ structure AuthoredLanguage where
   rewrites : List AuthoredLaw
   deriving DecidableEq
 
-def languageKey (language : LanguageDef) : AuthoredLanguage :=
+def languageKey (language : LanguageDef.Source) : AuthoredLanguage :=
   ⟨language.name, language.types, language.terms,
     language.equations.map equationKey, language.rewrites.map rewriteKey⟩
 
-def AuthoredLanguage.decode (language : AuthoredLanguage) : LanguageDef :=
+def AuthoredLanguage.decode (language : AuthoredLanguage) : LanguageDef.Source :=
   ⟨language.name, language.types, language.terms,
     language.equations.map AuthoredLaw.equation, language.rewrites.map AuthoredLaw.rewrite⟩
 
-theorem languageKey_decode (language : LanguageDef) : (languageKey language).decode = language := by
+theorem languageKey_decode (language : LanguageDef.Source) : (languageKey language).decode = language := by
   cases language
   simp only [languageKey, AuthoredLanguage.decode, List.map_map]
   simp only [Function.comp_def, equationKey_decode, rewriteKey_decode, List.map_id']

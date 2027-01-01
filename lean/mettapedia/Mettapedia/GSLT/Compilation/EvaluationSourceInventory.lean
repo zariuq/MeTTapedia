@@ -26,11 +26,11 @@ def slots (s : Spec) (g : GrammarRule) : List OperandSlot :=
 def frames (n : Layout) (s : Spec) (g : GrammarRule) : List GrammarRule :=
   (slots s g).zipIdx.map (fun (p,i) => frameCtor n g p i)
 
-def wrappers (n : Layout) (l : LanguageDef) (ri : RewriteRule × Nat) : List RewriteRule :=
+def wrappers (n : Layout) (l : LanguageDef.Source) (ri : RewriteRule × Nat) : List RewriteRule :=
   ((Uniform.WellFormedCheck.ruleSorts l ri.1).filterMap (fun | .base sort => some sort | _ => none)).map
     (fun sort => contractionRule n ri.1 ri.2 sort (n.wrapperName ri.1))
 
-def rows (l : LanguageDef) (s : Spec) (keep : Bool)
+def rows (l : LanguageDef.Source) (s : Spec) (keep : Bool)
     (selected : RootSelection l := allRoots l) : List RewriteRule :=
   let n := layout l
   (if keep then l.rewrites else []) ++
@@ -66,7 +66,7 @@ theorem constructor_exact {n : Layout} {s : Spec} {g : GrammarRule} {p : List Gr
     simp only [h,bind,Except.bind,pure,Except.pure,Except.ok.injEq,calculated] at read
     exact read.symm
 
-private theorem lift_exact {n : Layout} {l : LanguageDef} {r : RewriteRule} {i : Nat} {rs : List RewriteRule}
+private theorem lift_exact {n : Layout} {l : LanguageDef.Source} {r : RewriteRule} {i : Nat} {rs : List RewriteRule}
     (ok : liftRule n l r i = .ok rs) : rs = wrappers n l (r,i) := by
   let ss := (Uniform.WellFormedCheck.ruleSorts l r).filterMap (fun | .base sort => some sort | _ => none)
   change (if ss.isEmpty then Except.error (Refusal.unlocatedRule r.name) else .ok (wrappers n l (r,i))) = .ok rs at ok
@@ -74,7 +74,7 @@ private theorem lift_exact {n : Layout} {l : LanguageDef} {r : RewriteRule} {i :
   · contradiction
   · exact (Except.ok.inj ok).symm
 
-theorem emitted_rows {l : LanguageDef} {s : Spec} {keep : Bool} {code : Code}
+theorem emitted_rows {l : LanguageDef.Source} {s : Spec} {keep : Bool} {code : Code}
     {selected : RootSelection l} (h : emitFor l s keep selected = .ok code) : rawRows code = rows l s keep selected := by
   obtain ⟨_,_,parts,rs,cs,ls,actual⟩ := emitted_rows_for h
   have part := traversal_eq_map cs _ (fun _ _ read => constructor_exact read)
@@ -84,7 +84,7 @@ theorem emitted_rows {l : LanguageDef} {s : Spec} {keep : Bool} {code : Code}
 
 /-- Every source in the ordinary base-slot, located-root emission class
 admits the exact ordered inventory above. -/
-theorem admits_inventory {l : LanguageDef} {s : Spec} (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
+theorem admits_inventory {l : LanguageDef.Source} {s : Spec} (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     (keep : Bool) : ∃ code, emitFor l s keep = .ok code ∧ rawRows code = rows l s keep := by
   obtain ⟨code,h⟩ := (emitFor_coverage l s keep).mpr ⟨base,located⟩
   exact ⟨code,h,emitted_rows h⟩
@@ -94,7 +94,7 @@ def constructors (c : Code) : List GrammarRule :=
   c.module_.theories.flatMap (fun th => (LanguageDef.ModuleSource.StaticInterface.Blocks.blockList th).flatMap
     (fun | .terms gs => gs | _ => []))
 
-theorem frame_suffix {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code}
+theorem frame_suffix {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code}
     (h : emitFor l s keep = .ok c) :
     ∃ prefixRows, constructors c = prefixRows ++ l.terms.flatMap (frames (layout l) s) := by
   unfold emitFor at h
@@ -115,7 +115,7 @@ theorem frame_suffix {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code}
 /-- At every declared strict stage the emitter installs precisely the
 source-ordered siblings and a continuation of the enclosing sort, and the
 frame constructor itself returns a continuation of the selected operand sort. -/
-theorem frame_of_selection {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (h : emitFor l s keep = .ok c)
+theorem frame_of_selection {l : LanguageDef.Source} {s : Spec} {keep : Bool} {c : Code} (h : emitFor l s keep = .ok c)
     {g : GrammarRule} (inLang : g ∈ l.terms) {stage index : Nat} (where_ : (s.order g.label)[stage]? = some index) :
     ∃ name inner, g.params[index]? = some (.simple name (.base inner)) ∧
       constructorRow ((layout l).frame g.label stage) ((layout l).kont inner)

@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 set_option autoImplicit false
 
-structure TypedOccurrenceArguments (language : LanguageDef)
+structure TypedOccurrenceArguments (language : LanguageDef.Source)
     (free : FreeTypeContext) (dependencies ambient locals : List TypeExpr) where
   argument : Fin dependencies.length → Pattern
   typed : ∀ index : Fin dependencies.length,
@@ -33,7 +33,7 @@ namespace TypedOccurrenceArguments
 
 /-- Check the authored argument list in the stronger schema judgment before
 turning it into the indexed family consumed by substitution. -/
-def ofForall₂ {language : LanguageDef} {free : FreeTypeContext}
+def ofForall₂ {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {arguments : List Pattern}
     (typed : List.Forall₂
@@ -53,7 +53,7 @@ def ofForall₂ {language : LanguageDef} {free : FreeTypeContext}
       typed.get argumentBound index.isLt
 
 /-- Forget rest premises without changing the actual argument list. -/
-def forget {language : LanguageDef} {free : FreeTypeContext}
+def forget {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     (arguments : TypedOccurrenceArguments language free
       dependencies ambient locals) :
@@ -62,14 +62,14 @@ def forget {language : LanguageDef} {free : FreeTypeContext}
   argument := arguments.argument
   typed := fun index => (arguments.typed index).forget
 
-def raw {language : LanguageDef} {free : FreeTypeContext}
+def raw {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     (arguments : TypedOccurrenceArguments language free
       dependencies ambient locals) : List Pattern :=
   arguments.forget.raw
 
 @[simp] theorem raw_ofForall₂
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {arguments : List Pattern}
     (typed : List.Forall₂
@@ -86,7 +86,7 @@ def raw {language : LanguageDef} {free : FreeTypeContext}
 /-- Revalidate the actual operational assignment in the rest-aware judgment.
 The dependency case uses the supplied schema derivation; ambient variables
 are untouched and require only their list lookup. -/
-def assignment {language : LanguageDef} {free : FreeTypeContext}
+def assignment {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     (arguments : TypedOccurrenceArguments language free
       dependencies ambient locals) :
@@ -130,7 +130,7 @@ end TypedOccurrenceArguments
 This is stronger than the ordinary scoped comparison: rest declarations in
 the body and in supplied dependency arguments remain checked. -/
 theorem HasType.substituteOccurrence
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr}
     (typed : HasType language free (dependencies ++ ambient) body type)
@@ -145,7 +145,7 @@ theorem HasType.substituteOccurrence
 /-- The executable checker returns that same strongly typed occurrence
 result. Its scope conditions follow by forgetting the stronger derivations. -/
 theorem TypedOccurrenceArguments.instantiateValue?_typed
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr}
     (typed : HasType language free (dependencies ++ ambient) body type)
@@ -162,7 +162,7 @@ theorem TypedOccurrenceArguments.instantiateValue?_typed
 /-- Rest-aware typing of an authored list is sufficient for the actual
 occurrence substitution, preserving all collection-rest declarations. -/
 theorem HasType.substituteOccurrenceList
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr} {arguments : List Pattern}
     (bodyTyped : HasType language free (dependencies ++ ambient) body type)
@@ -181,7 +181,7 @@ theorem HasType.substituteOccurrenceList
 /-- The executor returns exactly the strongly typed result supplied by the
 authored list, including open ambient variables and schema collection rests. -/
 theorem instantiateValue?_typedList
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr} {arguments : List Pattern}
     (bodyTyped : HasType language free (dependencies ++ ambient) body type)

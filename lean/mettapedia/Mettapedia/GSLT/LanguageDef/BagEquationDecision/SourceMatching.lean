@@ -38,32 +38,32 @@ namespace Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef.WellSorted Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-private theorem grammar_hasType {source target : LanguageDef}
+private theorem grammar_hasType {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {free : FreeTypeContext} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : HasType source free bound pattern type) :
     HasType target free bound pattern type :=
   HasType.of_terms_subset (by intro _ member; exact same ▸ member) typed
 
-private theorem grammar_elements {source target : LanguageDef}
+private theorem grammar_elements {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {free : FreeTypeContext} {bound : List TypeExpr}
     {patterns : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType source free bound patterns type) :
     ElementsHaveType target free bound patterns type :=
   ElementsHaveType.of_terms_subset (by intro _ member; exact same ▸ member) typed
 
-private theorem grammar_admissible {source target : LanguageDef}
+private theorem grammar_admissible {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {pattern : Pattern} (good : Admissible source free bound type pattern) :
     Admissible target free bound type pattern :=
   ⟨grammar_hasType same good.typed,good.canonical,good.object⟩
 
-private theorem grammar_carrier {source target : LanguageDef}
+private theorem grammar_carrier {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {rule : GrammarRule} {kind : CollType}
     (declaration : CollectionCarrierRule source rule kind) :
     CollectionCarrierRule target rule kind :=
   ⟨same ▸ declaration.authored,declaration.selfSorted⟩
 
-private theorem grammar_algebra {source target : LanguageDef}
+private theorem grammar_algebra {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {rule : GrammarRule} {kind : CollType}
     {algebra : CollectionAlgebra} (declaration : AlgebraRule source rule kind algebra) :
     AlgebraRule target rule kind algebra := by
@@ -72,20 +72,20 @@ private theorem grammar_algebra {source target : LanguageDef}
   obtain ⟨unitRule,member,label,category,parameters⟩ := declaration.unitAuthored unit present
   exact ⟨unitRule,same ▸ member,label,category,parameters⟩
 
-private theorem grammar_sorted {source target : LanguageDef}
+private theorem grammar_sorted {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {pattern : Pattern} {sort : String}
     (typed : SortedAt source pattern sort) : SortedAt target pattern sort := by
   obtain ⟨free,bound,typed⟩ := typed
   exact ⟨free,bound,grammar_hasType same typed⟩
 
-private theorem grammar_collectionTyped {source target : LanguageDef}
+private theorem grammar_collectionTyped {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {rule : GrammarRule} {kind : CollType}
     {elements : List Pattern}
     (typed : Mettapedia.GSLT.LanguageDef.WellSorted.CollectionTypedAt source rule kind elements) :
     Mettapedia.GSLT.LanguageDef.WellSorted.CollectionTypedAt target rule kind elements :=
   typed.of_terms_subset (by intro _ member; exact same ▸ member)
 
-private theorem grammar_derived {source target : LanguageDef}
+private theorem grammar_derived {source target : LanguageDef.Source}
     (same : target.terms = source.terms) {first second : Pattern}
     (step : DerivedInstance source first second) : DerivedInstance target first second := by
   cases step with
@@ -104,7 +104,7 @@ private theorem grammar_derived {source target : LanguageDef}
   | emptyUnit declaration unit sorted =>
       exact .emptyUnit (grammar_algebra same declaration) unit (grammar_sorted same sorted)
 
-private theorem comparison_step {language : LanguageDef} {base : BasePremiseEvaluator}
+private theorem comparison_step {language : LanguageDef.Source} {base : BasePremiseEvaluator}
     {left right : Pattern}
     (step : EquationContextStep base {language with equations := []} left right) :
     EquationContextStep base language left right := by
@@ -114,7 +114,7 @@ private theorem comparison_step {language : LanguageDef} {base : BasePremiseEval
       · exact False.elim (no_equationInstance_of_equations_eq_nil rfl _ _ authoredInstance)
       · exact .inContext context (.inr (grammar_derived (source := {language with equations := []}) (target := language) rfl derived))
 
-private theorem comparison_path {language : LanguageDef} {base : BasePremiseEvaluator}
+private theorem comparison_path {language : LanguageDef.Source} {base : BasePremiseEvaluator}
     {left right : Pattern}
     (path : Path base {language with equations := []} left right) :
     Path base language left right := by
@@ -124,7 +124,7 @@ private theorem comparison_path {language : LanguageDef} {base : BasePremiseEval
 
 /-- An admissible source term reaches the normal form by the actual source's
 own derived laws, with every retained authored row still present. -/
-theorem source_equiv_normalForm {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem source_equiv_normalForm {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {pattern : Pattern} (good : Admissible language free bound type pattern)
@@ -201,7 +201,7 @@ theorem match_normalForm {unit : Option String} {pattern subject : Pattern} {bin
 
 /-- Each authored equation is premise-free, has reconstructible sides, and
 preserves the normal form under every binding. -/
-abbrev NormalizingEquationRows (language : LanguageDef) (unit : Option String) : Prop :=
+abbrev NormalizingEquationRows (language : LanguageDef.Source) (unit : Option String) : Prop :=
   ∀ row ∈ language.equations,
     row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧ nullary row = true ∧
       ∀ bindings, normalForm unit (applyBindings bindings row.left) =
@@ -209,7 +209,7 @@ abbrev NormalizingEquationRows (language : LanguageDef) (unit : Option String) :
 
 /-- Concrete premise-free rows are checked both for matching reconstruction
 and for their substitution-level normal-form equation. -/
-theorem equationInstance_normalForm {language : LanguageDef} {unit : Option String}
+theorem equationInstance_normalForm {language : LanguageDef.Source} {unit : Option String}
     (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {source target : Pattern}
     (object : isObjectPattern source = true) (step : EquationInstance base language source target) :
@@ -262,7 +262,7 @@ private theorem object_of_fill (context : Mettapedia.OSLF.MeTTaIL.DerivedContext
 
 /-- The actual contextual source generator preserves normal forms on object
 sources. No reconstruction property is asserted for raw open-tail subjects. -/
-theorem source_step_normalForm {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem source_step_normalForm {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {left right : Pattern}
@@ -278,7 +278,7 @@ theorem source_step_normalForm {language : LanguageDef} {bag : GrammarRule} {uni
 
 /-- The existing normalization path transports the complete typing derivation
 back to the source grammar; actual source rows remain untouched. -/
-theorem normalized_admissible {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem normalized_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {pattern : Pattern} (good : Admissible language free bound type pattern)
@@ -292,7 +292,7 @@ theorem normalized_admissible {language : LanguageDef} {bag : GrammarRule} {unit
 
 /-- Normalization on the genuine admissible source fibre uses the existing
 bag normal form, including empty and singleton collapse. -/
-def normalizeSource {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+def normalizeSource {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (base : BasePremiseEvaluator) (free : FreeTypeContext) (bound : List TypeExpr)
     (type : TypeExpr) (collectionless : collectionFree type = true)
@@ -300,7 +300,7 @@ def normalizeSource {language : LanguageDef} {bag : GrammarRule} {unit : Option 
     {pattern // Admissible language free bound type pattern} :=
   ⟨normalForm unit term.1,normalized_admissible laws base term.2 collectionless⟩
 
-private theorem fibre_path {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+private theorem fibre_path {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     {base : BasePremiseEvaluator} {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} (collectionless : collectionFree type = true) {left right : Pattern}
@@ -326,7 +326,7 @@ private theorem fibre_path {language : LanguageDef} {bag : GrammarRule} {unit : 
 /-- A source-equational realization of the existing coherence interface on
 its actual admissible fibre. The relation is the source's own contextual
 step, restricted to that fibre; no raw/fibre equivalence is asserted. -/
-theorem sourceNormalizer {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem sourceNormalizer {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     (base : BasePremiseEvaluator) (free : FreeTypeContext) (bound : List TypeExpr)
@@ -346,7 +346,7 @@ theorem sourceNormalizer {language : LanguageDef} {bag : GrammarRule} {unit : Op
 
 /-- Normal-form equality exactly decides the equivalence generated by actual
 source steps within the admissible fibre. -/
-theorem source_fibre_equiv_iff_normalForm_eq {language : LanguageDef} {bag : GrammarRule}
+theorem source_fibre_equiv_iff_normalForm_eq {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     (base : BasePremiseEvaluator) (free : FreeTypeContext) (bound : List TypeExpr)
@@ -433,7 +433,7 @@ private theorem representation_eraseTails {parameter : TermParam} {argument : Pa
       simp only [eraseTails,MatchesParameterRepresentation]
 
 mutual
-  private theorem typed_eraseTails {language : LanguageDef} {free : FreeTypeContext}
+  private theorem typed_eraseTails {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       HasType language free bound (eraseTails pattern) type := by
@@ -455,7 +455,7 @@ mutual
     | collectionConstructor authored shape elements =>
         simpa only [eraseTails,eraseTailsList_map] using
           HasType.collectionConstructor (rest := none) authored shape (elements_eraseTails elements)
-  private theorem arguments_eraseTails {language : LanguageDef} {free : FreeTypeContext}
+  private theorem arguments_eraseTails {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
       ArgumentsHaveTypes language free bound (arguments.map eraseTails) parameters := by
@@ -464,7 +464,7 @@ mutual
     | cons represented expected head tail =>
         exact .cons (representation_eraseTails represented) expected (typed_eraseTails head)
           (arguments_eraseTails tail)
-  private theorem elements_eraseTails {language : LanguageDef} {free : FreeTypeContext}
+  private theorem elements_eraseTails {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound elements type) :
       ElementsHaveType language free bound (elements.map eraseTails) type := by
@@ -473,12 +473,12 @@ mutual
     | cons head tail => exact .cons (typed_eraseTails head) (elements_eraseTails tail)
 end
 
-private theorem sorted_eraseTails {language : LanguageDef} {pattern : Pattern} {sort : String}
+private theorem sorted_eraseTails {language : LanguageDef.Source} {pattern : Pattern} {sort : String}
     (sorted : SortedAt language pattern sort) : SortedAt language (eraseTails pattern) sort := by
   obtain ⟨free,bound,typed⟩ := sorted
   exact ⟨free,bound,typed_eraseTails typed⟩
 
-private theorem collectionTyped_eraseTails {language : LanguageDef} {rule : GrammarRule}
+private theorem collectionTyped_eraseTails {language : LanguageDef.Source} {rule : GrammarRule}
     {kind : CollType} {elements : List Pattern}
     (typed : Mettapedia.GSLT.LanguageDef.WellSorted.CollectionTypedAt language rule kind elements) :
     Mettapedia.GSLT.LanguageDef.WellSorted.CollectionTypedAt language rule kind (elements.map eraseTails) := by
@@ -486,7 +486,7 @@ private theorem collectionTyped_eraseTails {language : LanguageDef} {rule : Gram
   refine ⟨parameter,member,elementType,occurs,free,bound,?_⟩
   simpa only [eraseTails,eraseTailsList_map] using typed_eraseTails body
 
-private theorem derived_eraseTails {language : LanguageDef} {source target : Pattern}
+private theorem derived_eraseTails {language : LanguageDef.Source} {source target : Pattern}
     (step : DerivedInstance language source target) :
     DerivedInstance language (eraseTails source) (eraseTails target) :=
   step.map_terms eraseTails (by intros; simp only [eraseTails,eraseTailsList_map])
@@ -587,7 +587,7 @@ private theorem match_tailInvariant {unit : Option String} {pattern subject : Pa
       simpa only [List.map_map,Function.comp_def] using
         (normalizeBag_perm unit (permutation.map (fun pattern => normalForm unit (eraseTails pattern)))).symm
 
-private theorem equationInstance_tailInvariant {language : LanguageDef} {unit : Option String}
+private theorem equationInstance_tailInvariant {language : LanguageDef.Source} {unit : Option String}
     (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {source target : Pattern}
     (step : EquationInstance base language source target) :
@@ -621,7 +621,7 @@ private theorem equationInstance_tailInvariant {language : LanguageDef} {unit : 
 /-- Actual raw equation equivalence preserves the existing normal form at
 object endpoints. The proof uses an internal invariant on all intermediates;
 it does not alter the matcher or install tail erasure operationally. -/
-theorem source_normalForm_eq_of_equationEquiv {language : LanguageDef} {bag : GrammarRule}
+theorem source_normalForm_eq_of_equationEquiv {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {left right : Pattern}
@@ -642,7 +642,7 @@ theorem source_normalForm_eq_of_equationEquiv {language : LanguageDef} {bag : Gr
 
 /-- Soundness and reflection against the actual unrestricted raw source
 relation, for admissible endpoints of a collection-free result type. -/
-theorem source_equationEquiv_iff_normalForm_eq {language : LanguageDef} {bag : GrammarRule}
+theorem source_equationEquiv_iff_normalForm_eq {language : LanguageDef.Source} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
@@ -674,7 +674,7 @@ singleton views retain a carrier for matching; this is not data normalization. -
 def view (unitLabel : String) (focus : Pattern) : Pattern :=
   .collection .hashBag (bagContents unitLabel [focus]) none
 
-private theorem source_bag_element {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+private theorem source_bag_element {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {element : Pattern}
     (good : Admissible language free bound (.base bag.category) (.collection .hashBag elements none))
@@ -691,7 +691,7 @@ private theorem source_bag_element {language : LanguageDef} {bag : GrammarRule} 
 
 /-- Each selected component has the same complete local typing and metadata
 as the homogeneous focus. The residual's outer carrier is not collapsed. -/
-theorem component_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem component_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {focus component : Pattern}
     (good : Admissible language free bound (.base bag.category) focus)
@@ -724,7 +724,7 @@ theorem normalForm_bag_contents (unitLabel : String) (elements : List Pattern) :
   · exact mem_sortPatterns.mp member
 
 /-- The view is admissible as the declared algebra's base-sort value. -/
-theorem view_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem view_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {focus : Pattern}
     (good : Admissible language free bound (.base bag.category) focus) :
@@ -745,7 +745,7 @@ theorem view_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel 
 
 /-- Deleting a selected occurrence leaves collection data, even when no
 component or only one component remains. -/
-theorem residual_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem residual_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {focus : Pattern}
     (good : Admissible language free bound (.base bag.category) focus) (index : Nat) :
@@ -763,7 +763,7 @@ theorem residual_admissible {language : LanguageDef} {bag : GrammarRule} {unitLa
 
 /-- The virtual carrier is a representative obtained by the source's own
 empty/singleton laws. This statement requires the actual base-sort role. -/
-theorem view_equivalent {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem view_equivalent {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {focus : Pattern}
     (good : Admissible language free bound (.base bag.category) focus)
@@ -779,7 +779,7 @@ theorem view_equivalent {language : LanguageDef} {bag : GrammarRule} {unitLabel 
 
 /-- Every admissible source focus has a typed matching representative, with
 all retained equation rows still present. -/
-theorem normalized_view_equivalent {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalized_view_equivalent {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source) :
@@ -836,7 +836,7 @@ theorem match_view_single_rest {unitLabel : String} {focus schema : Pattern} {in
 /-- Recover an ordinary collection match as an actual typed source
 representative. The input is the existing independent bag-matching judgment,
 not a certificate asserting source completeness or firing coherence. -/
-theorem recover_representative {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem recover_representative {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source)
@@ -853,7 +853,7 @@ theorem recover_representative {language : LanguageDef} {bag : GrammarRule} {uni
 
 /-- A step performed at the recovered typed carrier is a step modulo the
 actual source equations. No converse firing-normalization premise is assumed. -/
-theorem stepModulo_of_view_step {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem stepModulo_of_view_step {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {source target : Pattern} (good : Admissible language free bound (.base bag.category) source)
@@ -996,7 +996,7 @@ theorem sourceOccurrences_distinct (unitLabel : String) :
 
 /-- Every enumerated record carries its real original typed subterm and
 source zipper, with no change to the local free or bound typing context. -/
-private theorem sourceOccurrences_qualified {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+private theorem sourceOccurrences_qualified {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ (source : Pattern), Admissible language free bound (.base bag.category) source →
@@ -1050,7 +1050,7 @@ private theorem sourceOccurrences_qualified {language : LanguageDef} {bag : Gram
     obtain rfl := List.mem_singleton.mp member
     exact ⟨good, rfl, rfl, rfl, .here good.typed, fun _ typed => typed⟩
 
-theorem sourceOccurrences_sound {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem sourceOccurrences_sound {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ (source : Pattern), Admissible language free bound (.base bag.category) source →
@@ -1235,7 +1235,7 @@ theorem normalizedOccurrences_nonunit {unitLabel : String} {source : Pattern} {o
 
 /-- Sorted source records retain original and normalized typing, exact
 zipper readback and unchanged local scope. This is not a firing certificate. -/
-theorem normalizedOccurrences_sound {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalizedOccurrences_sound {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source)
@@ -1257,7 +1257,7 @@ theorem normalizedOccurrences_sound {language : LanguageDef} {bag : GrammarRule}
 /-- Each flattened component is read from an actual original subterm, not
 from an invented canonical child index. Its source zipper crosses only bag
 carriers; local scopes, constructor boundaries and complete typing remain. -/
-theorem component_source_origin {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem component_source_origin {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ (source : Pattern) {component : Pattern},
@@ -1377,7 +1377,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 /-- The existing source-derived normalizer is a normalizer for the original
 reference-equation hub on the same admissible fibre. Directed rule premises
 need no additional restriction when equation rows are unconditional. -/
-theorem reference_sourceNormalizer {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem reference_sourceNormalizer {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -1400,7 +1400,7 @@ theorem reference_sourceNormalizer {language : LanguageDef} {bag : GrammarRule} 
 
 /-- Soundness and reflection for the actual unrestricted reference
 Equivalence at admissible endpoints, retaining the authored equation rows. -/
-theorem reference_equivalent_iff_normalForm_eq {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem reference_equivalent_iff_normalForm_eq {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -1423,7 +1423,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 /-- The existing independent bag match recovers an actual reference-source
 presentation. This is sound recovery, not completeness of a component view
 for unit-sensitive schemas. -/
-theorem recover_reference_presentation {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem recover_reference_presentation {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -1443,7 +1443,7 @@ theorem recover_reference_presentation {language : LanguageDef} {bag : GrammarRu
 /-- A normalized component keeps its actual typed source leaf and zipper.
 Its value is related to that leaf by original reference equations, rather
 than by a fresh semantic relation or an invented occurrence. -/
-theorem normalizedOccurrence_reference_source {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalizedOccurrence_reference_source {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -1466,7 +1466,7 @@ theorem normalizedOccurrence_reference_source {language : LanguageDef} {bag : Gr
 /-- Selecting a tagged component and its exact residual earns both ordinary
 source matching at an equivalent representative and the selected physical
 source occurrence. Equal component values keep their separate tagged indices. -/
-theorem tagged_reference_presentation {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem tagged_reference_presentation {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -1502,7 +1502,7 @@ theorem tagged_reference_presentation {language : LanguageDef} {bag : GrammarRul
 /-- A genuine rule witness at the existing algebra view transports to a
 source step modulo the actual equations, retaining its original rule index,
 initial bindings and complete premise witness list. -/
-theorem stepModulo_of_reference_view_rule {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem stepModulo_of_reference_view_rule {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -1535,7 +1535,7 @@ def unitExpansion (unitLabel : String) (focus : Pattern) : Pattern :=
 
 /-- The selected law supplies a genuine nullary unit of the homogeneous
 base sort; no new source typing declaration is postulated. -/
-theorem declared_unit_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem declared_unit_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) (free : FreeTypeContext) (bound : List TypeExpr) :
     Admissible language free bound (.base bag.category) (.apply unitLabel []) := by
@@ -1548,7 +1548,7 @@ theorem declared_unit_admissible {language : LanguageDef} {bag : GrammarRule} {u
 
 /-- The entire component row is collection data. A zero-component selection
 keeps this outer carrier even when the row is empty or a singleton. -/
-theorem contents_data_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem contents_data_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {focus : Pattern}
     (good : Admissible language free bound (.base bag.category) focus) :
@@ -1560,7 +1560,7 @@ theorem contents_data_admissible {language : LanguageDef} {bag : GrammarRule} {u
   exact ⟨.collection (grammar_elements (source := {language with equations := []})
     (target := language) rfl elementsTyped),viewGood.canonical,viewGood.object⟩
 
-theorem unitExpansion_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem unitExpansion_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {focus : Pattern}
     (good : Admissible language free bound (.base bag.category) focus) :
@@ -1580,7 +1580,7 @@ theorem unitExpansion_admissible {language : LanguageDef} {bag : GrammarRule} {u
 /-- A virtual-unit match is supported by the actual declared unit equation.
 The source path retains all authored rows; no alternative equivalence or
 normalization-only firing assumption is introduced. -/
-theorem unitExpansion_equivalent {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem unitExpansion_equivalent {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source) :
@@ -1603,7 +1603,7 @@ theorem unitExpansion_equivalent {language : LanguageDef} {bag : GrammarRule} {u
 /-- Selecting the virtual unit uses the ordinary matcher at an equivalent
 source presentation. The residual contains every live source component in
 its existing tagged order and retains its collection-data type. -/
-theorem zero_component_reference_presentation {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem zero_component_reference_presentation {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -1727,7 +1727,7 @@ theorem split_occurrences_of_values {α β : Type} (value : α → β)
 
 /-- A well-typed homogeneous component row is both an algebra value and
 collection data. This statement does not normalize a data boundary. -/
-theorem component_row_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem component_row_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {components : List Pattern}
     (each : ∀ component ∈ components,
@@ -1747,7 +1747,7 @@ theorem component_row_admissible {language : LanguageDef} {bag : GrammarRule} {u
 
 /-- A selected group is the existing algebra collapse of its assigned
 components. In particular an empty group is the declared unit, not a token. -/
-theorem collapsed_row_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem collapsed_row_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {components : List Pattern}
@@ -1763,7 +1763,7 @@ theorem collapsed_row_admissible {language : LanguageDef} {bag : GrammarRule} {u
 
 /-- Components assigned to any group retain the actual source typing,
 normal value, and original zipper. -/
-theorem grouped_occurrence_origins {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem grouped_occurrence_origins {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source)
@@ -1863,7 +1863,7 @@ theorem groupedView_contents {unitLabel : String} {source : Pattern} {count : Na
 
 /-- Every constructed group has the homogeneous base sort; the residual
 also keeps its separate collection-data typing. -/
-theorem groupedView_admissible {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem groupedView_admissible {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source)
@@ -1894,7 +1894,7 @@ theorem groupedView_admissible {language : LanguageDef} {bag : GrammarRule} {uni
 
 /-- Finite grouping is justified by the actual typed flattening and unit
 laws. All authored equation rows remain in the source language. -/
-theorem groupedView_equivalent {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem groupedView_equivalent {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source)
@@ -1935,7 +1935,7 @@ theorem groupedView_equivalent {language : LanguageDef} {bag : GrammarRule} {uni
 
 /-- Any ordinary match of a listed grouped presentation is an actual
 reference match at an equivalent representative, including empty groups. -/
-theorem grouped_reference_presentation {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem grouped_reference_presentation {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -2069,7 +2069,7 @@ theorem split_group_nodes_lt {unitLabel : String} {source : Pattern}
 /-- Every actual selected member of an admissible source presentation
 allocates a finite group of the original source's tagged components. The
 converse uses the existing source equation normalizer, not a matching oracle. -/
-theorem source_selection_covered {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem source_selection_covered {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -2125,7 +2125,7 @@ theorem single_group_capture_match (unitLabel selectedName restName : String)
   apply MatchBagRel.cons 0 (by simp) MatchRel.fvar MatchBagRel.nilRest
   simp [mergeBindings,different]
 
-private theorem source_row_contents_equivalent {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+private theorem source_row_contents_equivalent {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern}
     (good : Admissible language free bound (.base bag.category) (.collection .hashBag elements none)) :
@@ -2148,7 +2148,7 @@ private theorem source_row_contents_equivalent {language : LanguageDef} {bag : G
 presentation is recovered by a finite physical grouping, with actual source
 equivalence for both captures and a typed residual data boundary. This does
 not transport arbitrary literal provider predicates or rule conclusions. -/
-theorem source_capture_covered {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem source_capture_covered {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -2219,7 +2219,7 @@ theorem source_capture_covered {language : LanguageDef} {bag : GrammarRule} {uni
 /-- A rule firing at a finite grouped presentation is an actual original
 source step modulo the declared equations. Group administration changes
 neither the rule index nor its bindings or premise witness history. -/
-theorem stepModulo_of_grouped_rule {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem stepModulo_of_grouped_rule {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -2282,7 +2282,7 @@ theorem underContext_distinct (outer : OneHoleContext) {occurrences : List Sourc
 
 /-- Every physical algebra leaf carries actual typed descent from its
 original source, with the exact local context and declaring carrier. -/
-theorem sourceOccurrences_typedAt {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem sourceOccurrences_typedAt {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ source,Admissible language free bound (.base bag.category) source →
@@ -2294,7 +2294,7 @@ theorem sourceOccurrences_typedAt {language : LanguageDef} {bag : GrammarRule} {
 
 /-- Sorting and unit filtering preserve the real typed occurrence, not only
 its endpoint type. -/
-theorem normalizedOccurrences_typedAt {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalizedOccurrences_typedAt {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern}
     (good : Admissible language free bound (.base bag.category) source)
@@ -2307,7 +2307,7 @@ theorem normalizedOccurrences_typedAt {language : LanguageDef} {bag : GrammarRul
 /-- A full original typed occurrence transports every tagged component
 through its real constructor/binder zipper. No new operational context
 permission is inferred from this typing descent. -/
-theorem normalizedOccurrence_under_typed_context {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalizedOccurrence_under_typed_context {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound rootBound : List TypeExpr} {rootType : TypeExpr}
     {source : Pattern} {outer : OneHoleContext}
@@ -2345,7 +2345,7 @@ def SourceHead.original (unitLabel : String) : SourceHead → Pattern
 
 /-- Scalar and constructor spines retain their actual local type. A bag
 node can occur at a collection-free type only at the homogeneous base sort. -/
-theorem normalizedOccurrences_sound_at {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalizedOccurrences_sound_at {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern}
@@ -2373,7 +2373,7 @@ theorem normalizedOccurrences_sound_at {language : LanguageDef} {bag : GrammarRu
 
 /-- A source scalar head is an actual original leaf or an explicit unit
 presentation. It has the exact original source normal value. -/
-theorem sourceHead_readback {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem sourceHead_readback {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern}
     (good : Admissible language free bound expected source) (collectionless : collectionFree expected = true)
@@ -2503,7 +2503,7 @@ private theorem normalForm_multiLambda_inverse {unitLabel : String} {source targ
 /-- Constructor descent recovers the actual original argument spine and
 its authored declaration index. Temporary normalized children are not
 mistaken for physical source occurrences. -/
-theorem sourceHead_constructor {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem sourceHead_constructor {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern}
     (good : Admissible language free bound expected source) (collectionless : collectionFree expected = true)
@@ -2527,7 +2527,7 @@ theorem sourceHead_constructor {language : LanguageDef} {bag : GrammarRule} {uni
 
 /-- Binder descent keeps a genuine function role, its original body and
 the complete extended local context. -/
-theorem sourceHead_lambda {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem sourceHead_lambda {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern}
@@ -2555,7 +2555,7 @@ theorem sourceHead_lambda {language : LanguageDef} {bag : GrammarRule} {unitLabe
 
 /-- Multi-binder readback retains the authored arity, original body and
 actual repeated domain prefix. -/
-theorem sourceHead_multiLambda {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem sourceHead_multiLambda {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern}
@@ -2664,7 +2664,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 /-- Every finite ordinary bag match, at any schema arity, recovers one
 physical group per selected source member and the exact source residual.
 Nested member schemas retain their independent ordinary matching witnesses. -/
-theorem source_groups_covered {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem source_groups_covered {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -2736,7 +2736,7 @@ def carrier : GrammarRule where
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "PZero"}
 
-def sourceLanguage : LanguageDef where
+def sourceLanguage : LanguageDef.Source where
   name := "ScopedCaptureBoundary"
   types := [TypeDecl.plain "Proc"]
   terms := [
@@ -2903,7 +2903,7 @@ def normalBodyComparison (unitLabel : String) (_identifier : String) (first seco
 /-- The comparison's authority is the actual original source equivalence
 on its admissible role, derived from the existing normalizer certificate.
 This is a primitive body law, not a premise or whole-firing equivalence field. -/
-theorem normalBodyComparison_iff_source {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalBodyComparison_iff_source {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -2921,7 +2921,7 @@ open RuleBinding ScopedRuleMatching
 before admitting equality under the actual declared source equations. The
 first raw contextual value remains stored on every successful repeat. -/
 theorem assignWith_normal_repeat_iff_source
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -2953,7 +2953,7 @@ theorem assignWith_normal_repeat_iff_source
 /-- Actual occurrence lookup and inverse recovery feed the same source
 comparison. This primitive does not assume matching or firing coherence. -/
 theorem captureWith_normal_repeat_iff_source
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3006,7 +3006,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 field from the original typed object and its sort-compatible partial spine.
 No bound on dependency count or binder depth is imposed. -/
 theorem recoverValue?_admissible_from_success
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies locals ambient : List TypeExpr} {expected : TypeExpr}
     {arguments : List Pattern} {indices : List Nat} {target : Pattern} {value : ContextualValue}
     (spineCheck : variableSpine? locals.length arguments = some indices)
@@ -3028,7 +3028,7 @@ theorem recoverValue?_admissible_from_success
 caller target. The source repeat-check keeps the exact old headers and the
 first stored value, with the existing declared-equation authority. -/
 theorem captureWith_normal_typed_repeat_iff_source
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3089,7 +3089,7 @@ theorem two_dependency_partial_recovery_admissible :
   exact ⟨captured, recovered, recoverValue?_admissible_from_success spineCheck spine targetGood recovered⟩
 
 def other : TypeExpr := .base "Other"
-def mismatchLanguage : LanguageDef :=
+def mismatchLanguage : LanguageDef.Source :=
   {sourceLanguage with types := [TypeDecl.plain "Proc", TypeDecl.plain "Other"]}
 def mismatchedValue : ContextualValue :=
   {dependencies := [other], ambient := 0, body := .bvar 0}
@@ -3285,7 +3285,7 @@ theorem normalForm_substitute_congr (unit : String) (assignment : Mettapedia.OSL
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 private theorem admissible_argument_properties
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {arguments : List Pattern} {dependencies : List TypeExpr}
     (good : List.Forall₂ (fun argument dependency => Admissible language free bound dependency argument)
       arguments dependencies) :
@@ -3316,7 +3316,7 @@ private theorem occurrenceAssignment_properties (dependencies depth : Nat) (argu
 /-- The actual forward occurrence action preserves typing, objecthood and
 canonical metadata using the declared types of its complete argument spine. -/
 theorem occurrence_substitution_admissible
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr} {body : Pattern} {expected : TypeExpr}
     {arguments : List Pattern}
     (bodyGood : Admissible language free (dependencies ++ ambient) expected body)
@@ -3334,7 +3334,7 @@ theorem occurrence_substitution_admissible
     GeneralPremise.contextSubstitute_objects bodyGood.object (fun index => (images index).2)⟩
 
 theorem instantiateValue?_recorded_typed
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {value : RuleBinding.ContextualValue} {arguments : List Pattern}
     (headers : value.dependencies = dependencies ∧ value.ambient = ambient.length)
@@ -3357,7 +3357,7 @@ theorem instantiateValue?_recorded_typed
 occurrence results. All result fields come from the real checked action,
 including dependency arguments and ambient-to-local rebasing under binders. -/
 theorem source_equivalent_instantiated_values
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3411,7 +3411,7 @@ def carrier : GrammarRule where
   params := [.simple "items" (.collection .hashBag proc)]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "Z"}
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "ForwardScope"
   types := [TypeDecl.plain "P"]
   terms := [{label := "Z", category := "P", params := [], syntaxPattern := []}, carrier]
@@ -3491,7 +3491,7 @@ theorem escaped_argument_rejected :
       0 1 [.bvar 1] = none := by decide +kernel
 
 def other : TypeExpr := .base "Q"
-def twoSorts : LanguageDef := {language with types := [TypeDecl.plain "P", TypeDecl.plain "Q"]}
+def twoSorts : LanguageDef.Source := {language with types := [TypeDecl.plain "P", TypeDecl.plain "Q"]}
 
 /-- Scope and arity checks alone accept this wrong-sort argument. The typed
 argument premise rules it out, and the raw result has the wrong endpoint type. -/
@@ -3515,7 +3515,7 @@ namespace Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private theorem homogeneous_data_root {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+private theorem homogeneous_data_root {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern}
     (good : Admissible language free bound (.collection .hashBag (.base bag.category)) pattern) :
@@ -3536,7 +3536,7 @@ private theorem normalForm_variable {unit : Option String} {pattern : Pattern}
     normalForm unit pattern = pattern := by
   rcases isVariable with ⟨index, rfl⟩ | ⟨identifier, rfl⟩ <;> simp only [normalForm]
 
-private theorem data_variable_not_carrier {language : LanguageDef} {bag : GrammarRule}
+private theorem data_variable_not_carrier {language : LanguageDef.Source} {bag : GrammarRule}
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern}
     (isVariable : (∃ index, pattern = .bvar index) ∨ (∃ identifier, pattern = .fvar identifier))
     (dataTyped : HasType language free bound pattern (.collection .hashBag (.base bag.category)))
@@ -3559,7 +3559,7 @@ private theorem data_variable_not_carrier {language : LanguageDef} {bag : Gramma
 existing source normal form. This is comparison authority, not a typed
 normalization section: both original outer containers remain unchanged. -/
 theorem reference_equivalent_iff_normalForm_eq_data
-    {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3589,7 +3589,7 @@ theorem reference_equivalent_iff_normalForm_eq_data
 /-- A repeated data capture keeps its data role. The normal-form comparison
 is justified on those original typed endpoints without replacing either body. -/
 theorem normalBodyComparison_iff_source_data
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3605,7 +3605,7 @@ theorem normalBodyComparison_iff_source_data
 /-- Successful repeated assignment at a bag-data role requires the exact
 stored headers and actual source equality of its original data endpoints. -/
 theorem assignWith_normal_data_repeat_iff_source
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3634,7 +3634,7 @@ theorem assignWith_normal_data_repeat_iff_source
 /-- Actual rest/data recovery earns the same data role in the dependency
 context; comparison never replaces it by an assumed scalar capture. -/
 theorem captureWith_normal_typed_data_repeat_iff_source
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3692,7 +3692,7 @@ def carrier : GrammarRule where
   params := [.simple "items" dataType]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "Z"}
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "DataRest"
   types := [TypeDecl.plain "P"]
   terms := [
@@ -3809,7 +3809,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 actual typed occurrence action as the collection-free case. Both original
 values and both returned data containers retain their declared roles. -/
 theorem source_equivalent_instantiated_data_values
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3861,7 +3861,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 presentation with the ordinary independent capture witness. The first raw
 contextual value and its exact headers are retained. -/
 theorem captureWith_normal_repeat_source_presentation
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -3966,13 +3966,13 @@ def rule : RewriteRule where
   left := .apply "F" [.collection .hashBag [] (some "R")]
   right := .apply "Zero" []
   bindings := some specification
-def baseLanguage : LanguageDef where
+def baseLanguage : LanguageDef.Source where
   name := "OpaqueDataBase"
   types := [TypeDecl.plain "P"]
   terms := [zero, carrier]
   equations := []
   rewrites := []
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {baseLanguage with terms := [zero, carrier, wrapper], rewrites := [rule]}
 def source : Pattern := .apply "F" [.bvar 0]
 def redex : Pattern := .apply "F" [bag [.bvar 0]]
@@ -4148,7 +4148,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 /-- A checked sorted partial spine earns the actual argument types in the
 whole caller context. Dependency arity and omitted locals are unrestricted. -/
 theorem partial_spine_arguments_admissible
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr} {arguments : List Pattern} {indices : List Nat}
     (checked : variableSpine? locals.length arguments = some indices)
     (spine : Mettapedia.GSLT.LanguageDef.RestAwareTyping.PartialSortedSpine dependencies locals indices) :
@@ -4175,7 +4175,7 @@ theorem partial_spine_arguments_admissible
 data variable into a bag. This is an admissible-endpoint theorem, not a claim
 that all raw source-equivalent intermediates keep the caller's type. -/
 theorem reference_equivalent_data_bag_shape
-    {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -4222,7 +4222,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 data presentation. Its collection boundary and exact original capture survive;
 the spine itself earns the forward argument typing used in reconstruction. -/
 theorem captureRestWith_normal_repeat_source_presentation
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -4410,7 +4410,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 success along the same checked partial spine. The recovered raw bodies may
 differ; their source equality and exact contextual headers are retained. -/
 theorem recoverValue?_source_transport
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -4474,18 +4474,18 @@ theorem recoverValue?_source_transport
 
 /-- The ordered source observation retains declaration names, binder
 dependencies, ambient contexts, and reference-equivalent bodies. -/
-abbrev AssignmentSourceRel (relEnv : Engine.RelationEnv) (language : LanguageDef)
+abbrev AssignmentSourceRel (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (first second : ScopedRuleMatching.Assignment) : Prop :=
   List.Forall₂ (fun (old current : String × ContextualValue) =>
     old.1 = current.1 ∧ old.2.dependencies = current.2.dependencies ∧
       old.2.ambient = current.2.ambient ∧
       ReferenceStep.OnePass.Equivalent relEnv language old.2.body current.2.body) first second
 
-example (relEnv : Engine.RelationEnv) (language : LanguageDef) (value : ContextualValue) :
+example (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (value : ContextualValue) :
     AssignmentSourceRel relEnv language [("F", value), ("F", value)] [("F", value), ("F", value)] :=
   .cons ⟨rfl, rfl, rfl, .refl _⟩ (.cons ⟨rfl, rfl, rfl, .refl _⟩ .nil)
 
-example (relEnv : Engine.RelationEnv) (language : LanguageDef) (value : ContextualValue) :
+example (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (value : ContextualValue) :
     ¬ AssignmentSourceRel relEnv language [("F", value), ("G", value)] [("G", value), ("F", value)] := by
   intro related
   cases related with
@@ -4496,7 +4496,7 @@ the recovered-body comparison. Fresh captures may retain different raw
 bodies; the complete ordered assignment account keeps names, headers and
 actual source-equivalent values. Repeated captures retain the incoming list. -/
 theorem capture?_source_transport
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -5339,7 +5339,7 @@ theorem publication_source_account (count steps : Nat) (unitLabel : String) (sou
       (sourceOccurrences unitLabel source) :=
   grouped_occurrence_account (publication_sound count steps _ published)
 
-theorem publication_origins {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem publication_origins {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {source : Pattern} (typed : Admissible language free bound (.base bag.category) source)
@@ -5433,7 +5433,7 @@ open CanonicalBags (mapValue mapAssignment lookup_mapAssignment)
 assignment transports through the actual normal-body comparison, retaining
 the original headers and the complete source-value correspondence. -/
 theorem assignWith_normal_source_transport
-    {language : LanguageDef} (relEnv : Engine.RelationEnv) (unit : String)
+    {language : LanguageDef.Source} (relEnv : Engine.RelationEnv) (unit : String)
     {firstInitial secondInitial firstFinal : ScopedRuleMatching.Assignment}
     {identifier : String} {firstValue secondValue : ContextualValue}
     (initialNormal : mapAssignment (normalForm (some unit)) firstInitial =
@@ -5511,7 +5511,7 @@ theorem assignWith_normal_source_transport
 assignments. Both the actual comparison readout and the independent source
 body account survive, so later children need not share literal captures. -/
 theorem capture?_source_transport_assignments
-    {language : LanguageDef} {bag : GrammarRule} {unit : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
     (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -5601,7 +5601,7 @@ theorem scoped_bag_selected_values
 physical groups with their complete recursive matching and rest witnesses.
 Equal-valued original records remain separate in the global permutation. -/
 theorem scoped_source_groups_covered
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -5796,7 +5796,7 @@ mutual
 independent rest-aware typing derivation. No literal substitution node can
 match an object target, so compound substitution domains need no oracle. -/
 theorem schema_checked_of_source_match
-    {language : LanguageDef} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
     {schema target : Pattern} {expected : TypeExpr}
     (typed : RestAwareTyping.HasType language schemaFree bound schema expected)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth : Nat}
@@ -5880,7 +5880,7 @@ theorem schema_checked_of_source_match
 termination_by structural typed
 
 theorem schemaArguments_checked_of_source_match
-    {language : LanguageDef} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
     {schemas targets : List Pattern} {parameters : List TermParam}
     (typed : RestAwareTyping.ArgumentsHaveTypes language schemaFree bound schemas parameters)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth index : Nat}
@@ -5901,7 +5901,7 @@ theorem schemaArguments_checked_of_source_match
 termination_by structural typed
 
 theorem schemaElements_checked_of_source_arguments
-    {language : LanguageDef} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
     {schemas targets : List Pattern} {elementType : TypeExpr}
     (typed : RestAwareTyping.ElementsHaveType language schemaFree bound schemas elementType)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth index : Nat}
@@ -5921,7 +5921,7 @@ theorem schemaElements_checked_of_source_arguments
 termination_by structural typed
 
 theorem schemaElements_checked_of_source_bag
-    {language : LanguageDef} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {schemaFree : FreeTypeContext} {bound : List TypeExpr}
     {schemas targets : List Pattern} {elementType : TypeExpr}
     (typed : RestAwareTyping.ElementsHaveType language schemaFree bound schemas elementType)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth index : Nat}
@@ -5957,7 +5957,7 @@ open CanonicalBags (mapAssignment)
 /-- The ordinary source capture is included in the compared traversal on
 the same presentation, even with different incoming raw assignments. -/
 theorem capture_normal_on_source
-    {language : LanguageDef} (relEnv : Engine.RelationEnv) (unit : String)
+    {language : LanguageDef.Source} (relEnv : Engine.RelationEnv) (unit : String)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth : Nat}
     {site : RulePatternSite} {path : List Nat} {identifier : String} {target : Pattern}
     {firstInitial secondInitial firstFinal : ScopedRuleMatching.Assignment}
@@ -5986,7 +5986,7 @@ theorem capture_normal_on_source
 mutual
 /-- Full recursive ordinary matching transports different incoming assignments on the same presentation. The target is not silently replaced by an algebra normal form. -/
 theorem matching_normal_on_source
-    {language : LanguageDef} (relEnv : Engine.RelationEnv) (unit : String)
+    {language : LanguageDef.Source} (relEnv : Engine.RelationEnv) (unit : String)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth : Nat}
     {site : RulePatternSite} {path : List Nat}
     {firstInitial secondInitial firstFinal : ScopedRuleMatching.Assignment}
@@ -6055,7 +6055,7 @@ termination_by structural matched
 
 /-- Ordered arguments thread every captured body and complete contextual header through the shared compared traversal. -/
 theorem matchingArguments_normal_on_source
-    {language : LanguageDef} (relEnv : Engine.RelationEnv) (unit : String)
+    {language : LanguageDef.Source} (relEnv : Engine.RelationEnv) (unit : String)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth : Nat}
     {site : RulePatternSite} {path : List Nat}
     {firstInitial secondInitial firstFinal : ScopedRuleMatching.Assignment}
@@ -6085,7 +6085,7 @@ termination_by structural matched
 
 /-- The actual bag/set position and erased residual are preserved at each source selection. This result grants no virtual representative or extra origin. -/
 theorem matchingBag_normal_on_source
-    {language : LanguageDef} (relEnv : Engine.RelationEnv) (unit : String)
+    {language : LanguageDef.Source} (relEnv : Engine.RelationEnv) (unit : String)
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth : Nat}
     {site : RulePatternSite} {path : List Nat}
     {firstInitial secondInitial firstFinal : ScopedRuleMatching.Assignment}
@@ -6263,7 +6263,7 @@ structure Spelling where
 
 /-- Constructor roles come from actual declarations checked against both
 spines. Source ambient variables and schema-local binders are kept separate. -/
-def constructorChoices (language : LanguageDef) (free schemaFree : FreeTypeContext)
+def constructorChoices (language : LanguageDef.Source) (free schemaFree : FreeTypeContext)
     (sourceBound schemaBound : List TypeExpr) (expected : TypeExpr)
     (label : String) (schemas sources : List Pattern) : List (GrammarRule × Nat) :=
   language.terms.zipIdx.filter fun entry =>
@@ -6275,7 +6275,7 @@ def constructorChoices (language : LanguageDef) (free schemaFree : FreeTypeConte
 
 /-- Every constructor choice retains its actual declaration position and
 both independently checked typing spines. -/
-theorem constructorChoices_sound {language : LanguageDef} {free schemaFree : FreeTypeContext}
+theorem constructorChoices_sound {language : LanguageDef.Source} {free schemaFree : FreeTypeContext}
     {sourceBound schemaBound : List TypeExpr} {expected : TypeExpr} {label : String}
     {schemas sources : List Pattern} {rule : GrammarRule} {index : Nat}
     (member : (rule,index) ∈ constructorChoices language free schemaFree
@@ -6304,7 +6304,7 @@ mutual
 /-- Generate finite source spellings and their retained origin frames.
 Ordinary matching remains in the shared scoped matcher; this function only
 constructs schema-directed presentation alternatives. -/
-def presentAt (language : LanguageDef) (free schemaFree : FreeTypeContext)
+def presentAt (language : LanguageDef.Source) (free schemaFree : FreeTypeContext)
     (category unitLabel : String) (schemaBound : List TypeExpr) (path : List Nat)
     (schema : Pattern) (focus : Focus) : List Spelling :=
   match schema with
@@ -6373,7 +6373,7 @@ def presentAt (language : LanguageDef) (free schemaFree : FreeTypeContext)
 termination_by sizeOf schema
 decreasing_by all_goals sizeOf_pattern_dec
 
-def presentArguments (language : LanguageDef) (free schemaFree : FreeTypeContext)
+def presentArguments (language : LanguageDef.Source) (free schemaFree : FreeTypeContext)
     (category unitLabel : String) (schemaBound : List TypeExpr) (path : List Nat)
     (bound : List TypeExpr) (label : String) (outer : Option OneHoleContext)
     (originals : List Pattern) (index : Nat) :
@@ -6393,7 +6393,7 @@ def presentArguments (language : LanguageDef) (free schemaFree : FreeTypeContext
 termination_by schemas _ _ => sizeOf schemas
 decreasing_by all_goals sizeOf_pattern_dec
 
-def presentGroups (language : LanguageDef) (free schemaFree : FreeTypeContext)
+def presentGroups (language : LanguageDef.Source) (free schemaFree : FreeTypeContext)
     (category unitLabel : String) (schemaBound : List TypeExpr) (path : List Nat)
     (bound : List TypeExpr) (index : Nat) :
     List Pattern → List (List SourceOccurrence) → List (List Pattern × List Frame)
@@ -6411,7 +6411,7 @@ end
 
 /-- Primitive component evidence records the typed original and its actual
 normal value. No firing or matching conclusion is part of this evidence. -/
-structure ComponentValid (language : LanguageDef) (free : FreeTypeContext)
+structure ComponentValid (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (category unitLabel : String) (occurrence : SourceOccurrence) : Prop where
   originalGood : Admissible language free bound (.base category) occurrence.original
   normalized : occurrence.value = normalForm (some unitLabel) occurrence.original
@@ -6419,13 +6419,13 @@ structure ComponentValid (language : LanguageDef) (free : FreeTypeContext)
 
 /-- A virtual group inherits component evidence; an original focus retains
 its source type and the collection-free role required by this bag theory. -/
-def Focus.Valid (language : LanguageDef) (free : FreeTypeContext) (category unitLabel : String) : Focus → Prop
+def Focus.Valid (language : LanguageDef.Source) (free : FreeTypeContext) (category unitLabel : String) : Focus → Prop
   | .original bound expected source _ =>
       Admissible language free bound expected source ∧ collectionFree expected = true
   | .grouped bound components =>
       ∀ occurrence ∈ components,ComponentValid language free bound category unitLabel occurrence
 
-theorem normalForm_stable {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalForm_stable {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} (good : Admissible language free bound expected source)
@@ -6437,7 +6437,7 @@ theorem normalForm_stable {language : LanguageDef} {bag : GrammarRule} {unitLabe
     (equationEquiv_normalForm laws base comparisonGood collectionless)).symm
 
 /-- The focused value is typed independently of the presentation producer. -/
-theorem Focus.valid_value {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.valid_value {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel) :
@@ -6452,7 +6452,7 @@ theorem Focus.valid_value {language : LanguageDef} {bag : GrammarRule} {unitLabe
     rw [original.normalized]
     exact normalized_admissible laws base original.originalGood rfl
 
-theorem Focus.valid_collectionFree {language : LanguageDef} {free : FreeTypeContext}
+theorem Focus.valid_collectionFree {language : LanguageDef.Source} {free : FreeTypeContext}
     {category unitLabel : String} {focus : Focus}
     (good : focus.Valid language free category unitLabel) :
     collectionFree (focus.expected category) = true := by
@@ -6475,7 +6475,7 @@ theorem sourceHead?_underContext (outer : OneHoleContext) (occurrences : List So
   | nil => rfl
   | cons first rest => cases rest <;> rfl
 
-private theorem rebased_head_readback {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+private theorem rebased_head_readback {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} (good : Admissible language free bound expected source)
@@ -6492,7 +6492,7 @@ private theorem rebased_head_readback {language : LanguageDef} {bag : GrammarRul
 
 /-- A scalar head is an original typed source value or a declared virtual
 unit. Its agreement uses actual source equations, independent of matching. -/
-theorem Focus.scalar_readback {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.scalar_readback {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel) {head : SourceHead}
@@ -6530,7 +6530,7 @@ theorem Focus.scalar_readback {language : LanguageDef} {bag : GrammarRule} {unit
 
 /-- Every component passed to a recursive group is still an actual original
 record with the same local type, normal value, and nonunit algebra leaf. -/
-theorem Focus.components_valid {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.components_valid {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel)
@@ -6553,7 +6553,7 @@ theorem Focus.components_valid {language : LanguageDef} {bag : GrammarRule} {uni
 /-- Equal normal values at a common typed role preserve an abstraction
 parameter's actual representation. A base-sort bag cannot stand in an
 arrow-typed slot. -/
-theorem typed_normalForm_represents {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem typed_normalForm_represents {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr} {source target : Pattern}
     (sourceGood : Admissible language free bound expected source)
@@ -6599,7 +6599,7 @@ theorem typed_normalForm_represents {language : LanguageDef} {bag : GrammarRule}
 
 /-- Erasing the retained physical records recovers exactly the focused
 normal value, without changing their stored zippers. -/
-theorem Focus.components_image {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.components_image {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel)
@@ -6636,7 +6636,7 @@ theorem Focus.components_image {language : LanguageDef} {bag : GrammarRule} {uni
 
 /-- A group receives the same component evidence as its original focus;
 its membership comes from the actual global allocation permutation. -/
-theorem Focus.group_valid {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.group_valid {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel)
@@ -6662,7 +6662,7 @@ theorem grouped_sorted_residual {count : Nat} {occurrences residual : List Sourc
 
 /-- Every finite grouping of a valid focus is typed and has its exact
 source normal value. The residual also keeps its collection-data type. -/
-theorem Focus.grouping_readback {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.grouping_readback {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel)
@@ -6737,7 +6737,7 @@ theorem Focus.grouping_readback {language : LanguageDef} {bag : GrammarRule} {un
 
 
 private theorem presentArguments_readback_of
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free schemaFree : FreeTypeContext} (schemaBound : List TypeExpr) (path : List Nat)
     (bound : List TypeExpr) (label : String) (outer : Option OneHoleContext) (originals : List Pattern)
@@ -6813,7 +6813,7 @@ private theorem presentArguments_readback_of
               rfl
 
 private theorem presentGroups_readback_of
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     {free schemaFree : FreeTypeContext} (schemaBound : List TypeExpr) (path : List Nat) (bound : List TypeExpr)
     {schemas : List Pattern} {groups : List (List SourceOccurrence)} (index : Nat)
     (groupsGood : ∀ group ∈ groups,(Focus.grouped bound group).Valid language free bag.category unitLabel)
@@ -6861,7 +6861,7 @@ private theorem presentGroups_readback_of
 /-- Recursive presentation construction preserves the focused source type
 and its exact existing normal value. This is a producer theorem; ordinary
 matching, capture readback and operational coverage are separate boundaries. -/
-theorem presentAt_readback {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem presentAt_readback {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free schemaFree : FreeTypeContext}
     (schemaBound : List TypeExpr) (path : List Nat) (schema : Pattern) {focus : Focus}
@@ -7073,7 +7073,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 actual declared source equations. Retained authored rows and their source
 alignment are explicit; normal-form equality alone is not source authority. -/
 theorem presentAt_source_equivalent
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -7093,7 +7093,7 @@ theorem presentAt_source_equivalent
 for the producer's actual declaration scan. The two typing checks are
 derived separately from their original source spines. -/
 theorem constructorChoices_complete_of_source_match
-    {language : LanguageDef} {free schemaFree : FreeTypeContext}
+    {language : LanguageDef.Source} {free schemaFree : FreeTypeContext}
     {sourceBound schemaBound : List TypeExpr} {expected : TypeExpr} {label : String}
     {schemas sources matchedTargets : List Pattern} {declaration : GrammarRule} {index : Nat}
     (declared : language.terms[index]? = some declaration)
@@ -7179,7 +7179,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 sort field of partial-spine recovery. The caller's ambient suffix remains
 independent, and the dependency list is neither truncated nor reordered. -/
 theorem partial_spine_of_argument_types
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies locals ambient : List TypeExpr} {arguments : List Pattern} {indices : List Nat}
     (checked : variableSpine? locals.length arguments = some indices)
     (typed : List.Forall₂ (fun argument dependency =>
@@ -7209,7 +7209,7 @@ theorem partial_spine_of_argument_types
 /-- Successful checking of the actual occurrence arguments discharges the
 same sorted inverse-spine premise used by the source capture theorems. -/
 theorem partial_spine_of_checked_arguments
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies locals ambient : List TypeExpr} {arguments : List Pattern} {indices : List Nat}
     (spineChecked : variableSpine? locals.length arguments = some indices)
     (sortsChecked : RestAwareTyping.checkOccurrenceArguments language free locals ambient
@@ -7223,7 +7223,7 @@ theorem partial_spine_of_checked_arguments
 partial-spine certificate is obtained from its actual checks and cannot
 replace a missing or differently sorted metadata row. -/
 theorem checked_row_partial_spine
-    {language : LanguageDef} {free : FreeTypeContext} {locals ambient : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {locals ambient : List TypeExpr}
     {spec : RuleBindingSpec} {row : MetavariableOccurrence} {indices : List Nat}
     (checked : RestAwareTyping.checkStoredRowArguments language free locals ambient spec row = true)
     (spineChecked : variableSpine? locals.length row.arguments = some indices) :
@@ -7241,7 +7241,7 @@ not rebuilt by traversing a newly normalized representative. Every selected
 source child and the exact terminal rest keep their independent ordinary
 matching judgments and complete assignment flow. -/
 theorem Focus.scoped_source_groups
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -7416,7 +7416,7 @@ private theorem sourceHead_original_nonbag_of {unitLabel : String} {components :
 
 /-- The scalar head selected from genuine source components is a genuine
 nonbag leaf. At other roles the original typed boundary is preserved. -/
-theorem Focus.scalar_nonbag {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.scalar_nonbag {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {focus : Focus} (good : focus.Valid language free bag.category unitLabel)
     (physical : focus.Physical) {head : SourceHead}
@@ -7444,7 +7444,7 @@ manually fabricated singleton-bag record, which no real source traversal
 would emit as a leaf. The finite constructor-free view correctly refuses
 to read that record as a bound-variable leaf. -/
 theorem Focus.local_validity_does_not_imply_physical
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (schemaFree : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec) :
@@ -7476,7 +7476,7 @@ theorem Focus.local_validity_does_not_imply_physical
     rfl
 
 
-theorem Focus.components_fixed {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.components_fixed {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : ContextualStep.BasePremiseEvaluator) {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel)
@@ -7495,7 +7495,7 @@ theorem Focus.components_fixed {language : LanguageDef} {bag : GrammarRule} {uni
 /-- A scalar source class always has the retained scalar readback needed
 for constructor and binder descent. A multi-component group cannot be
 mistaken for a scalar, including when the group has repeated equal values. -/
-theorem Focus.scalar_isSome_of_normal {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem Focus.scalar_isSome_of_normal {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : ContextualStep.BasePremiseEvaluator) {free : FreeTypeContext} {focus : Focus}
     (good : focus.Valid language free bag.category unitLabel)
@@ -7539,7 +7539,7 @@ theorem Focus.scalar_isSome_of_normal {language : LanguageDef} {bag : GrammarRul
 original leaf or the declared virtual unit. This joins actual authored
 equivalence and physical origin evidence before recursive matching. -/
 theorem Focus.scalar_source_readback
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -7573,7 +7573,7 @@ theorem Focus.scalar_source_readback
 group producer and the shared compared argument matcher. This lemma is a
 structural proof step, not a source profile or a firing certificate. -/
 private theorem presentGroups_source_arguments_of
-    {language : LanguageDef} (relEnv : Engine.RelationEnv)
+    {language : LanguageDef.Source} (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {category unitLabel : String}
     {locals ambient : List TypeExpr} {path : List Nat}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite}
@@ -7660,7 +7660,7 @@ private theorem presentGroups_source_arguments_of
 typed ordinary source match. The inverse spine is earned by the actual
 ordered sort check, and comparison happens after recovering both bodies. -/
 theorem presentAt_capture_covered
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -7725,7 +7725,7 @@ private theorem normalForm_bvar_inverse {unitLabel : String} {index : Nat} {sour
 /-- Bound-variable descent is complete at a physical focus in the actual
 source class. It cannot invent a leaf by erasing an unaccounted bag wrapper. -/
 theorem presentAt_bound_covered
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -7754,7 +7754,7 @@ theorem presentAt_bound_covered
 boundary of a rest capture. Its source agreement uses the actual authored
 equation decision theorem on those two typed data endpoints. -/
 theorem Focus.residual_source_readback
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -7856,7 +7856,7 @@ private theorem matchBagAtWith_of_front_arguments
 scoped residual continuation. Physical allocation, collection-data rests,
 and the full ordered assignment account are preserved together. -/
 private theorem presentAt_bag_covered_of
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -7993,7 +7993,7 @@ private theorem presentAt_bag_covered_of
 prefix and original zipper together. Only the strict body induction
 hypothesis is used; no binder-free or dependency-count restriction is added. -/
 private theorem presentAt_binder_covered_of
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -8102,7 +8102,7 @@ private theorem presentAt_binder_covered_of
 /-- Multi-binder descent keeps the entire declared arity, local sort prefix,
 original source context and capture account through the strict body step. -/
 private theorem presentAt_binders_covered_of
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -8212,7 +8212,7 @@ private theorem presentAt_binders_covered_of
 matches through strict child induction hypotheses. Each child retains the
 original constructor zipper and its actual declared parameter role. -/
 private theorem presentArguments_source_arguments_of
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -8343,7 +8343,7 @@ private theorem presentArguments_source_arguments_of
                     exact List.mem_flatMap.mpr ⟨middle, headMatched, laterMatched⟩
 
 
-private theorem schema_apply_inversion {language : LanguageDef} {free : FreeTypeContext}
+private theorem schema_apply_inversion {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {label : String} {arguments : List Pattern} {expected : TypeExpr}
     (typed : RestAwareTyping.HasType language free bound (.apply label arguments) expected) :
     ∃ declaration, declaration ∈ language.terms ∧ label = declaration.label ∧
@@ -8356,7 +8356,7 @@ private theorem schema_apply_inversion {language : LanguageDef} {free : FreeType
 and representative spines before recursive matching. The producer records
 the original declaration index and preserves every child source zipper. -/
 private theorem presentAt_constructor_covered_of
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
@@ -8422,10 +8422,10 @@ private theorem presentAt_constructor_covered_of
   obtain ⟨representativeDeclaration, representativeDeclared, representativeLabel, _, _, representativesTyped⟩ :=
     hasType_apply_inversion representativeGood.typed
   have schemaSame : schemaDeclaration = declaration := List.inj_on_of_nodup_map
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
     schemaDeclared declared (schemaLabel.symm.trans originalLabel)
   have representativeSame : representativeDeclaration = declaration := List.inj_on_of_nodup_map
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
     representativeDeclared declared (representativeLabel.symm.trans originalLabel)
   subst schemaDeclaration
   subst representativeDeclaration
@@ -8502,7 +8502,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 structure Parameters where
-  language : LanguageDef
+  language : LanguageDef.Source
   free : FreeTypeContext
   schemaFree : FreeTypeContext
   category : String
@@ -9593,7 +9593,7 @@ private theorem rest_occurrence_at_context (context : OneHoleContext) (identifie
 /-- A genuine typed schema zipper earns the existing typed occurrence
 classifier at precisely its own full sort prefix and executable address. -/
 private theorem typed_term_occurrence_at_context
-    {language : LanguageDef} {free : FreeTypeContext} {context : OneHoleContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {context : OneHoleContext}
     {identifier : String} {rootType expected : TypeExpr}
     {schemaBound locals binderPrefix : List TypeExpr}
     (selected : TypedAt language free (.fvar identifier) context schemaBound rootType locals expected)
@@ -9613,7 +9613,7 @@ private theorem typed_term_occurrence_at_context
 same existing classifier for a rest slot. The actual rest declaration,
 ambient boundary and full binder prefix are retained. -/
 private theorem typed_rest_occurrence_at_context
-    {language : LanguageDef} {free : FreeTypeContext} {context : OneHoleContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {context : OneHoleContext}
     {identifier : String} {kind : CollType} {elements : List Pattern}
     {rootType expected : TypeExpr} {schemaBound locals binderPrefix : List TypeExpr}
     (selected : TypedAt language free (.collection kind elements (some identifier)) context schemaBound rootType locals expected)
@@ -9666,7 +9666,7 @@ private theorem context_row_reconstruct {α : Type*} {items : List α} {index : 
 earn the exact existing typed zipper. No result-sort inference from an
 unrelated declaration or equal prefix length is used. -/
 private theorem argument_slot_typedAt
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {declaration : GrammarRule} {arguments : List Pattern} {index : Nat}
     {argument : Pattern} {parameter : TermParam} {expected : TypeExpr}
     (declared : declaration ∈ language.terms) (ordinary : ¬ UsesBareCollection declaration)
@@ -9698,7 +9698,7 @@ private theorem argument_slot_typedAt
 /-- A real homogeneous bag member keeps its original bag context, role
 and caller sort list when selected for recursive schema descent. -/
 private theorem bag_slot_typedAt
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {schemas : List Pattern}
     {schema : Pattern} {index : Nat} {rest : Option String}
@@ -9720,7 +9720,7 @@ private theorem bag_slot_typedAt
 /-- The actual stored row supplies the checked sorts at its actual typed
 source occurrence. Empty-dependency inference is read from arguments?. -/
 private theorem arguments?_checked_at_typed_occurrence
-    {language : LanguageDef} {schemaFree : FreeTypeContext}
+    {language : LanguageDef.Source} {schemaFree : FreeTypeContext}
     {schemaBound ambient : List TypeExpr} {wholeSchema : Pattern} {rootType : TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite}
     (siteSchema : sitePattern? rule site = some wholeSchema)
@@ -9809,7 +9809,7 @@ private theorem bag_rest_spine_contract
 /-- Validation identifies the original declaration before a selected child
 is transported through the actual parameter type and source zipper. -/
 private theorem schema_argument_slot_typedAt
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     (valid : language.validate = [])
     {label : String} {schemas : List Pattern} {type : TypeExpr}
     (typed : RestAwareTyping.HasType language free bound (.apply label schemas) type)
@@ -9825,7 +9825,7 @@ private theorem schema_argument_slot_typedAt
   obtain ⟨actualDeclaration, actualDeclared, actualLabel, ordinary, resultRole, argumentsTyped⟩ :=
     schema_apply_inversion typed
   have same : actualDeclaration = declaration := List.inj_on_of_nodup_map
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
     actualDeclared declared (actualLabel.symm.trans labelEq.symm)
   subst actualDeclaration
   simpa only [labelEq, resultRole] using
@@ -9836,7 +9836,7 @@ private theorem schema_argument_slot_typedAt
 retains the strong element typing instead of reconstructing it from the
 forgotten ordinary judgment. -/
 private theorem schema_bag_typing
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     {free : FreeTypeContext} {bound : List TypeExpr} {kind : CollType}
     {elements : List Pattern} {rest : Option String} {expected : TypeExpr}
@@ -9857,7 +9857,7 @@ set_option maxRecDepth 4096 in
 presentation is reached by the recursive finite producer. Actual source
 zippers determine row addresses and complete binder-sort prefixes. -/
 theorem presentAt_source_match_covered
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
@@ -10057,7 +10057,7 @@ theorem presentAt_source_match_covered
 free schema types are the rule's own declarations. The capture account is
 earned from an initially empty ordinary source match. -/
 theorem presentAt_rule_left_source_match_covered
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
@@ -10100,7 +10100,7 @@ set_option maxRecDepth 4096 in
 spelling from every interrupted prefix, with its original ordered capture
 account. Completion follows from its own finite expansion tree. -/
 theorem retained_completes_with_source_match
-    {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+    {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
@@ -10250,7 +10250,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
 /-- Every extracted native law comes from the profile's actual declaration.
 Repeated declarations can suppress extraction, but cannot invent another law. -/
-theorem declared_law_authority {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem declared_law_authority {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BagTheory language bag (some unitLabel))
     {law : CollectionLaws.Laws} (member : law ∈ CollectionLaws.declared language) :
     law = ⟨.hashBag, some unitLabel⟩ := by
@@ -10283,7 +10283,7 @@ theorem declared_law_authority {language : LanguageDef} {bag : GrammarRule} {uni
   next => cases selected
 
 /-- The executable kind lookup retains the actual selected unit. -/
-theorem selected_law_authority {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem selected_law_authority {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BagTheory language bag (some unitLabel))
     {kind : CollType} {law : CollectionLaws.Laws}
     (found : lawFor (CollectionLaws.declared language) kind = some law) :
@@ -10310,7 +10310,7 @@ private theorem splice_other {unitLabel : String} {pattern : Pattern}
       | cons => rfl
   | _ => rfl
 
-private theorem splice_path {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+private theorem splice_path {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory language bag (some unitLabel))
     {base : BasePremiseEvaluator} {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} (collectionless : collectionFree expected = true) :
@@ -10344,7 +10344,7 @@ private theorem splice_path {language : LanguageDef} {bag : GrammarRule} {unitLa
 /-- The actual native flatten/unit traversal follows forward source laws
 on the profile's admissible collection-free fibre. Unused caller types are
 not restricted by a global free-name or bound-context approximation. -/
-theorem normalize_path {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalize_path {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory language bag (some unitLabel)) (base : BasePremiseEvaluator)
     (pattern : Pattern) : ∀ {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr},
     Admissible language free bound expected pattern → collectionFree expected = true →
@@ -10440,7 +10440,7 @@ theorem normalize_path {language : LanguageDef} {bag : GrammarRule} {unitLabel :
 
 /-- Every collection node on the typed fibre carries its actual declaration
 and collection-data type evidence for the source's intrinsic kind laws. -/
-theorem source_collections {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+theorem source_collections {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory language bag unit) (pattern : Pattern) :
     ∀ {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr},
       Admissible language free bound expected pattern → collectionFree expected = true →
@@ -10508,7 +10508,7 @@ theorem source_collections {language : LanguageDef} {bag : GrammarRule} {unit : 
           ⟨elementsHaveType_iff.mp elementsTyped element member, canonical element member,
             isObjectPatternList_iff.mp objectElements element member⟩ rfl)
 
-private theorem canon_admissible {language : LanguageDef} {free : FreeTypeContext}
+private theorem canon_admissible {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr} {pattern : Pattern}
     (good : Admissible language free bound expected pattern) :
     Admissible language free bound expected (CanonicalBags.canon pattern) := by
@@ -10520,7 +10520,7 @@ private theorem canon_admissible {language : LanguageDef} {free : FreeTypeContex
 /-- The native lexical normal form is typed and source-equivalent on the
 actual algebra fibre. Its numeric readout agrees with the existing section;
 the two representatives need not be literally equal. -/
-theorem lawNormal_readout {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem lawNormal_readout {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory language bag (some unitLabel))
     (relEnv : Engine.RelationEnv) {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} {pattern : Pattern}
@@ -10563,7 +10563,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 /-- Actual retained equation rows remain in the source. The native output
 is a typed representative with the original numeric readout, not a second
 authority for the source relation. -/
-theorem source_readout {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem source_readout {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -10592,7 +10592,7 @@ theorem source_readout {language : LanguageDef} {bag : GrammarRule} {unitLabel :
 
 /-- A homogeneous data endpoint retains its outer collection. Opaque typed
 data variables remain variables; they never acquire the scalar carrier role. -/
-theorem data_source_readout {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem data_source_readout {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -10673,22 +10673,22 @@ theorem sortTagged_values (occurrences : List SourceOccurrence) :
   exact List.map_mergeSort (fun _ _ _ _ => rfl)
 
 /-- The same original syntax, address and zipper accompany the native value. -/
-def nativeRecord (language : LanguageDef) (occurrence : SourceOccurrence) : SourceOccurrence :=
+def nativeRecord (language : LanguageDef.Source) (occurrence : SourceOccurrence) : SourceOccurrence :=
   {occurrence with value := CanonicalBags.lawNormal (CollectionLaws.declared language) occurrence.original}
 
 /-- This readout starts from the actual source traversal and omits only the
 already separate physical unit account. No new occurrence is constructed. -/
-def occurrences (language : LanguageDef) (unitLabel : String) (source : Pattern) : List SourceOccurrence :=
+def occurrences (language : LanguageDef.Source) (unitLabel : String) (source : Pattern) : List SourceOccurrence :=
   sortTagged ((componentOccurrences unitLabel source).map (nativeRecord language))
 
 /-- Sorting retains each complete record, including distinct equal-token
 addresses and its original typed replacement zipper. -/
-theorem occurrences_account (language : LanguageDef) (unitLabel : String) (source : Pattern) :
+theorem occurrences_account (language : LanguageDef.Source) (unitLabel : String) (source : Pattern) :
     (occurrences language unitLabel source).Perm
       ((componentOccurrences unitLabel source).map (nativeRecord language)) :=
   sortTagged_perm _
 
-theorem occurrences_source_account (language : LanguageDef) (unitLabel : String) (source : Pattern) :
+theorem occurrences_source_account (language : LanguageDef.Source) (unitLabel : String) (source : Pattern) :
     (((occurrences language unitLabel source).map fun occurrence =>
           (occurrence.original, occurrence.address, occurrence.context)) ++
         (unitOccurrences unitLabel source).map fun occurrence =>
@@ -10707,7 +10707,7 @@ theorem occurrences_source_account (language : LanguageDef) (unitLabel : String)
 
 /-- Numeric readout transports the complete native records to the original
 numeric records by a real permutation, retaining every original tag. -/
-theorem occurrences_numeric_account {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem occurrences_numeric_account {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -10738,7 +10738,7 @@ theorem occurrences_numeric_account {language : LanguageDef} {bag : GrammarRule}
 
 /-- Each sorted native record retains its original typed source zipper and
 has a typed source-equivalent native value at that same caller role. -/
-theorem occurrences_source_readout {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem occurrences_source_readout {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -10763,7 +10763,7 @@ theorem occurrences_source_readout {language : LanguageDef} {bag : GrammarRule} 
 
 /-- Lexical sorting preserves distinct physical addresses independently of
 whether some values coincide. -/
-theorem occurrences_distinct (language : LanguageDef) (unitLabel : String) (source : Pattern) :
+theorem occurrences_distinct (language : LanguageDef.Source) (unitLabel : String) (source : Pattern) :
     ((occurrences language unitLabel source).map SourceOccurrence.address).Nodup := by
   have current := (occurrences_account language unitLabel source).map SourceOccurrence.address
   simp only [List.map_map, nativeRecord, Function.comp_def] at current
@@ -10790,7 +10790,7 @@ def carrier : GrammarRule where
   params := [.simple "items" dataType]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "Z"}
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "LexicalReadout"
   types := [TypeDecl.plain "P"]
   terms := [
@@ -10905,7 +10905,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
 /-- Every numeric reference allocation has an actual native-value tagged
 allocation with the same groups, residual and original physical records. -/
-theorem native_group_allocation (language : LanguageDef) {unitLabel : String} {source : Pattern}
+theorem native_group_allocation (language : LanguageDef.Source) {unitLabel : String} {source : Pattern}
     {count : Nat} {groups : List (List SourceOccurrence)} {residual : List SourceOccurrence}
     (allocation : (groups,residual) ∈ groupedOccurrences count (normalizedOccurrences unitLabel source)) :
     (groups.map (List.map (nativeRecord language)), residual.map (nativeRecord language)) ∈
@@ -10920,7 +10920,7 @@ theorem native_group_allocation (language : LanguageDef) {unitLabel : String} {s
 
 /-- Conversely, numeric readout of an actual native tagged allocation is
 an actual numeric reference allocation, with no reuse of an equal token. -/
-theorem numeric_group_allocation {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem numeric_group_allocation {language : LanguageDef.Source} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (unconditional : ReferenceStep.UnconditionalEquations language)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
@@ -10942,7 +10942,7 @@ theorem numeric_group_allocation {language : LanguageDef} {bag : GrammarRule} {u
 
 /-- Every actual native grouping, including empty groups, exhausts the
 original source records together with its separate physical unit account. -/
-theorem native_group_source_account (language : LanguageDef) {unitLabel : String} {source : Pattern}
+theorem native_group_source_account (language : LanguageDef.Source) {unitLabel : String} {source : Pattern}
     {count : Nat} {groups : List (List SourceOccurrence)} {residual : List SourceOccurrence}
     (allocation : (groups,residual) ∈ groupedOccurrences count (occurrences language unitLabel source)) :
     (((groups.flatten ++ residual).map fun occurrence =>
@@ -10971,12 +10971,12 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 /-- Keep the submitted physical source record and normalize its value at
 its actual caller role. This does not invent a new source zipper from the
 normalized output or decide how an enclosing algebra splices the record. -/
-def sourceRecord (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+def sourceRecord (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (occurrence : SourceOccurrence) : SourceOccurrence :=
   {occurrence with value := reduceAt laws domains language free bound occurrence.original expected}
 
-theorem sourceRecord_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+theorem sourceRecord_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (occurrence : SourceOccurrence) :
     (sourceRecord laws domains language free bound expected occurrence).original = occurrence.original ∧
@@ -10984,7 +10984,7 @@ theorem sourceRecord_account (laws : List Laws) (domains : List TypeExpr) (langu
       (sourceRecord laws domains language free bound expected occurrence).context = occurrence.context :=
   ⟨rfl, rfl, rfl⟩
 
-theorem sourceRecords_address_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+theorem sourceRecords_address_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (occurrences : List SourceOccurrence) :
     (occurrences.map (sourceRecord laws domains language free bound expected)).map SourceOccurrence.address =
@@ -10993,7 +10993,7 @@ theorem sourceRecords_address_account (laws : List Laws) (domains : List TypeExp
 
 /-- Replacement retains the exact typed occurrence, including the original
 parameter choices and the full context extended by every enclosing binder. -/
-theorem sourceRecord_typedAt {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+theorem sourceRecord_typedAt {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
     (checked : checkBareHomogeneous laws language = true) (domains : List TypeExpr)
     {rootBound bound : List TypeExpr} {rootType expected : TypeExpr} {occurrence : SourceOccurrence}
     (selected : TypedAt language free occurrence.original occurrence.context rootBound rootType bound expected) :
@@ -11008,7 +11008,7 @@ theorem sourceRecord_typedAt {laws : List Laws} {language : LanguageDef} {free :
 
 /-- The actual source equation relation follows the original source frame.
 It is independent of the occurrence's previous cached normal value. -/
-theorem sourceRecord_source {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+theorem sourceRecord_source {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
     {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (domains : List TypeExpr) {rootBound bound : List TypeExpr} {rootType expected : TypeExpr}
@@ -11020,7 +11020,7 @@ theorem sourceRecord_source {laws : List Laws} {language : LanguageDef} {free : 
   ReferenceStep.equivalent_fill occurrence.context
     (reduceAt_source_equivalent checked authorized domains occurrence.original selected.focus_typed eligible)
 
-theorem sourceRecord_sourceCollections {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+theorem sourceRecord_sourceCollections {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
     (checked : checkBareHomogeneous laws language = true) (domains : List TypeExpr)
     (domainRoles : ∀ domain ∈ domains, SourceTypeOccurrences language domain)
     {rootBound bound : List TypeExpr} {rootType expected : TypeExpr} {occurrence : SourceOccurrence}
@@ -11193,7 +11193,7 @@ mutual
   /-- Companion traversal of the actual role-aware reducer. Every origin is
   created at a source visit, then moved as a record; equality of output values
   is never used to reconstruct an original address. -/
-  def reduceAtTagged (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+  def reduceAtTagged (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) (source : Pattern) (expected : TypeExpr) : TaggedReduction :=
     match source with
     | .bvar _ | .fvar _ => opaqueTrace bound (some expected) source true
@@ -11251,7 +11251,7 @@ mutual
                     algebraTrace laws bound expected (language.terms.idxOf rule, rule) source kind rest children
   termination_by sizeOf source
 
-  def reduceArgumentsTagged (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+  def reduceArgumentsTagged (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) : List Pattern → List TermParam → List TaggedReduction
     | [], _ => []
     | argument :: arguments, parameter :: parameters =>
@@ -11262,7 +11262,7 @@ mutual
     | arguments, [] => arguments.map (fun argument => opaqueTrace bound none argument)
   termination_by arguments _ => sizeOf arguments
 
-  def reduceElementsTagged (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+  def reduceElementsTagged (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) : List Pattern → TypeExpr → List TaggedReduction
     | [], _ => []
     | element :: elements, expected => reduceAtTagged laws domains language free bound element expected ::
@@ -11273,7 +11273,7 @@ end
 /-- The reducer aligns each argument occurrence with its tagged result. The
 opaque case includes both missing parameters and parameters without a role. -/
 private theorem reduceArgumentsTagged_rel
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (arguments : List Pattern) (parameters : List TermParam)
     (rel : Pattern → TaggedReduction → Prop)
@@ -11296,7 +11296,7 @@ private theorem reduceArgumentsTagged_rel
           | some expected => exact checked argument (.head _) expected
 
 private theorem reduceElementsTagged_rel
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (elements : List Pattern) (expected : TypeExpr)
     (rel : Pattern → TaggedReduction → Prop)
@@ -11317,7 +11317,7 @@ private theorem observeAlignedChildren {sources : List Pattern} {traces : List T
     (aligned.flip.imp (fun _ _ observed => ⟨observed, trivial⟩))).1
 
 private def collectionTaggedChildren (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (kind : CollType) (elements : List Pattern) (rest : Option String) (element : TypeExpr) :
     List TaggedReduction :=
   liftedChildren (fun index => .collection kind (elements.take index) .hole
@@ -11328,7 +11328,7 @@ private def collectionTaggedChildren (laws : List Laws) (domains : List TypeExpr
 element type, or uses a selected algebra declaration. The last case supplies
 both reads that license the change to the original occurrences. -/
 private theorem reduceAtTagged_collectionCases (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (kind : CollType) (elements : List Pattern) (rest : Option String)
     (observe : TypeExpr → TaggedReduction → Prop)
     (held : ∀ expected, observe expected (opaqueTrace bound (some expected)
@@ -11365,7 +11365,7 @@ private theorem reduceAtTagged_collectionCases (laws : List Laws) (domains : Lis
         exact declared _ rule element selected elementRead
 
 private theorem reduceArgumentsTagged_targets_of
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (arguments : List Pattern) (parameters : List TermParam)
     (each : ∀ argument ∈ arguments, ∀ expected,
       (reduceAtTagged laws domains language free bound argument expected).target =
@@ -11390,7 +11390,7 @@ private theorem reduceArgumentsTagged_targets_of
                 (recurse parameters (fun value member expected => each value (.tail _ member) expected))
 
 private theorem reduceElementsTagged_targets_of
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (elements : List Pattern) (expected : TypeExpr)
     (each : ∀ element ∈ elements,
       (reduceAtTagged laws domains language free bound element expected).target =
@@ -11406,7 +11406,7 @@ private theorem reduceElementsTagged_targets_of
 
 /-- Erasing the companion origin account computes the actual existing
 role-aware reduction. It does not define the reducer by its own reference. -/
-theorem reduceAtTagged_target (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+theorem reduceAtTagged_target (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (source : Pattern) :
     ∀ bound expected, (reduceAtTagged laws domains language free bound source expected).target =
       reduceAt laws domains language free bound source expected := by
@@ -11889,7 +11889,7 @@ private theorem algebraInvariant (laws : List Laws) (bound : List TypeExpr) (exp
     algebraRootedTrace_distinct laws bound expected declaration source kind rest children forest.2.1 forest.2.2⟩
 
 private theorem reduceAtTagged_source_invariant (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) : ∀ bound expected,
+    (language : LanguageDef.Source) (free : FreeTypeContext) (source : Pattern) : ∀ bound expected,
     SourceInvariant source (reduceAtTagged laws domains language free bound source expected) := by
   induction source using Pattern.inductionOn with
   | hbvar index =>
@@ -11984,21 +11984,21 @@ private theorem reduceAtTagged_source_invariant (laws : List Laws) (domains : Li
         exact algebraInvariant _ _ _ _ _ _ _ _ (children element)
 
 private theorem reduceAtTagged_source_observation (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) : ∀ bound expected,
+    (language : LanguageDef.Source) (free : FreeTypeContext) (source : Pattern) : ∀ bound expected,
     SourceObservation source (reduceAtTagged laws domains language free bound source expected) :=
   fun bound expected => (reduceAtTagged_source_invariant laws domains language free source bound expected).1
 
 /-- Every actual source visit is retained once in its original record: as a
 surviving output node, an explicit unit removal or a flattened carrier node.
 This conserves equal-token multiplicity and does not assign new identities. -/
-theorem reduceAtTagged_source_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+theorem reduceAtTagged_source_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (source : Pattern) :
     ∀ bound expected, (reduceAtTagged laws domains language free bound source expected).SourceAccount := fun bound expected =>
   (reduceAtTagged_source_observation laws domains language free source bound expected).1
 
 /-- Every record in the full visit account has its actual original zipper
 and address, including the records later classified as administration. -/
-theorem reduceAtTagged_original_points (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+theorem reduceAtTagged_original_points (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (source : Pattern) :
     ∀ bound expected, ∀ origin ∈ (reduceAtTagged laws domains language free bound source expected).visited,
       TypedOrigin.Rooted source origin := fun bound expected =>
@@ -12007,7 +12007,7 @@ theorem reduceAtTagged_original_points (laws : List Laws) (domains : List TypeEx
 /-- Equal normalized values never reuse one source visit: original child
 addresses remain pairwise distinct throughout the complete account. -/
 theorem reduceAtTagged_original_addresses_distinct (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) :
+    (language : LanguageDef.Source) (free : FreeTypeContext) (source : Pattern) :
     ∀ bound expected,
       ((reduceAtTagged laws domains language free bound source expected).visited.map
         (fun origin => origin.source.address)).Nodup :=
@@ -12021,7 +12021,7 @@ def TaggedReduction.partition (trace : TaggedReduction) : List TypedOrigin :=
 original addresses and genuine source zippers. This is a source-account
 statement, not a completeness theorem for every normalized output position. -/
 theorem reduceAtTagged_original_partition (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (source : Pattern)
     (bound : List TypeExpr) (expected : TypeExpr) :
     let trace := reduceAtTagged laws domains language free bound source expected
     trace.visited.Perm trace.partition ∧
@@ -12048,7 +12048,7 @@ private theorem liftedChildren_complete (frame : Nat → OneHoleContext) (index 
       simp only [liftedChildren, List.all_cons, TaggedReduction.underContext, recurse]
 
 private theorem reduceArgumentsTagged_complete_of_objects
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) {arguments : List Pattern} {parameters : List TermParam}
     (each : ∀ argument ∈ arguments, ∀ expected,
       HasType language free bound argument expected → isObjectPattern argument = true →
@@ -12067,7 +12067,7 @@ private theorem reduceArgumentsTagged_complete_of_objects
             recurse (fun value member expected typed object => each value (.tail _ member) expected typed object) tail objects.2⟩
 
 private theorem reduceElementsTagged_complete_of_objects
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) {elements : List Pattern} {expected : TypeExpr}
     (each : ∀ element ∈ elements, HasType language free bound element expected → isObjectPattern element = true →
       (reduceAtTagged laws domains language free bound element expected).complete = true)
@@ -12088,7 +12088,7 @@ private theorem reduceElementsTagged_complete_of_objects
 source traversal has no opaque skipped subtree. No arbitrary typing-domain
 choice is identified with the selected domain of a pending substitution. -/
 theorem reduceAtTagged_complete_of_object (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) :
+    (language : LanguageDef.Source) (free : FreeTypeContext) (source : Pattern) :
     ∀ {bound : List TypeExpr} {expected : TypeExpr}, HasType language free bound source expected →
       isObjectPattern source = true →
       (reduceAtTagged laws domains language free bound source expected).complete = true := by
@@ -12166,7 +12166,7 @@ Formed already records its object syntax and same-context typing. -/
 def objectFormation (bound : List TypeExpr) (term : Pattern) : Prop :=
   term.hasCanonicalBinderMetadata = true ∧ ScopeSafeAt bound.length term
 
-theorem formed_iff_open {language : LanguageDef} {free : FreeTypeContext}
+theorem formed_iff_open {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr} {term : Pattern} :
     ReferenceStep.Formed language free bound expected (objectFormation bound) term ↔
       OpenPatternWellSorted language free bound expected term := by
@@ -12185,7 +12185,7 @@ private theorem represents_trans {first middle last : Pattern}
     (before : Represents first middle) (after : Represents middle last) : Represents first last :=
   fun parameter represented => after parameter (before parameter represented)
 
-private theorem pathFormed_of_open {language : LanguageDef} {free : FreeTypeContext}
+private theorem pathFormed_of_open {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr} {origin source : Pattern}
     (good : OpenPatternWellSorted language free bound expected source)
     (represented : Represents origin source) :
@@ -12195,7 +12195,7 @@ private theorem pathFormed_of_open {language : LanguageDef} {free : FreeTypeCont
 /-- One actual derived-law instance, with both endpoints typed in this very
 caller context, is a typed disciplined step. No raw-equivalence endpoint
 lifting is used. Its representation evidence is retained for enclosing slots. -/
-private theorem derived_root_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
+private theorem derived_root_step {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (discipline : EquationDiscipline) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {origin source target : Pattern} (generator : DerivedInstance language source target)
     (good : OpenPatternWellSorted language free bound expected source)
@@ -12209,7 +12209,7 @@ private theorem derived_root_step {language : LanguageDef} {relEnv : Engine.Rela
 /-- Typed occurrence congruence for this actual constructed path. The
 source-dependent representation invariant discharges authored binder slots;
 the public result later forgets that auxiliary invariant. -/
-private theorem lift_path {language : LanguageDef} {relEnv : Engine.RelationEnv}
+private theorem lift_path {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     {discipline : EquationDiscipline} {free : FreeTypeContext}
     {bound focusBound : List TypeExpr} {expected focusType : TypeExpr}
     {origin source target : Pattern} {context : OneHoleContext}
@@ -12233,7 +12233,7 @@ private theorem lift_path {language : LanguageDef} {relEnv : Engine.RelationEnv}
 /-- Actual flattening at a homogeneous algebra's base-result occurrence.
 The target spine is derived from the checked source spine and nested member;
 its same-context typing is not an additional endpoint assumption. -/
-theorem flatten_step {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+theorem flatten_step {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (discipline : EquationDiscipline)
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : GrammarRule}
     {kind : CollType} {parameter : String} {law : Laws}
@@ -12278,7 +12278,7 @@ theorem flatten_step {laws : List Laws} {language : LanguageDef} {relEnv : Engin
 
 /-- The declared unit is removed at its actual typed base-result collection,
 while the same free/bound context and formation factors are retained. -/
-theorem unit_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
+theorem unit_step {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (discipline : EquationDiscipline) {free : FreeTypeContext} {bound : List TypeExpr} {rule : GrammarRule}
     {kind : CollType} {parameter unitLabel : String} {algebra : CollectionAlgebra}
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -12311,7 +12311,7 @@ theorem unit_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
 /-- Intrinsic permutation is realized from the actual declared collection
 site at this source, including wrapped and nested data occurrences. Both
 endpoints retain the same caller type and local bound context. -/
-theorem permutation_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
+theorem permutation_step {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (discipline : EquationDiscipline) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {kind : CollType} {elements other : List Pattern}
     (unordered : CanonicalBags.Unordered kind = true) (permutation : elements.Perm other)
@@ -12335,7 +12335,7 @@ theorem permutation_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
 
 /-- The actual selected lexical sorter is a typed permutation step. This
 states sorting only; set contraction is a separate derived-law path. -/
-theorem lexical_permutation_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
+theorem lexical_permutation_step {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (discipline : EquationDiscipline) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {kind : CollType} {elements : List Pattern}
     (unordered : CanonicalBags.Unordered kind = true)
@@ -12346,7 +12346,7 @@ theorem lexical_permutation_step {language : LanguageDef} {relEnv : Engine.Relat
   permutation_step discipline unordered (PatternLexOrder.sortLex_perm elements).symm site good
 
 
-private theorem strengthen_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
+private theorem strengthen_step {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     {discipline : EquationDiscipline} {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {origin source target : Pattern}
     (step : ReferenceStep.TypedStep relEnv language discipline free bound expected (objectFormation bound) source target)
@@ -12355,7 +12355,7 @@ private theorem strengthen_step {language : LanguageDef} {relEnv : Engine.Relati
   ⟨⟨step.1.object,step.1.typed,step.1.formed,sourceRepresents⟩,
     ⟨step.2.1.object,step.2.1.typed,step.2.1.formed,targetRepresents⟩,step.2.2⟩
 
-private theorem base_collection_elements {laws : List Laws} {language : LanguageDef}
+private theorem base_collection_elements {laws : List Laws} {language : LanguageDef.Source}
     (checked : checkBareHomogeneous laws language = true)
     {free : FreeTypeContext} {bound : List TypeExpr} {kind : CollType} {law : Laws}
     (found : lawFor laws kind = some law) {elements : List Pattern} {category : String}
@@ -12367,7 +12367,7 @@ private theorem base_collection_elements {laws : List Laws} {language : Language
   simpa only [CollectionLaws.splice, lawFor_kind found, ↓reduceIte] using member
 
 private theorem splice_typed_path
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (discipline : EquationDiscipline)
     {free : FreeTypeContext} {bound : List TypeExpr} {rule : GrammarRule} {kind : CollType}
     {parameter : String} {law : Laws}
@@ -12442,7 +12442,7 @@ private theorem splice_typed_path
 same original caller fibre. Each nontrivial link is the declared flattening
 or unit step above; retained authored rows are not removed or used as an oracle. -/
 private theorem finishAlgebra_typed_path
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : EquationDiscipline) {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : GrammarRule} (declared : rule ∈ language.terms) {kind : CollType} {parameter : String}
@@ -12462,7 +12462,7 @@ private theorem finishAlgebra_typed_path
         splice_typed_path (relEnv := relEnv) checked discipline shape found declaration origin elements [] good represented
 
 
-private theorem open_list_member {language : LanguageDef} {free : FreeTypeContext}
+private theorem open_list_member {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {items : List Pattern} {item : Pattern} {expected : TypeExpr}
     (typed : HasType language free bound item expected)
     (canonical : Pattern.hasCanonicalBinderMetadataList items = true)
@@ -12472,7 +12472,7 @@ private theorem open_list_member {language : LanguageDef} {free : FreeTypeContex
     (isObjectPatternList_iff).mp objects item member,typed.isWellScopedAt⟩
 
 private theorem arguments_typed_path
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     {discipline : EquationDiscipline} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : GrammarRule} (declared : rule ∈ language.terms) (ordinary : ¬ UsesBareCollection rule)
     (origin : Pattern) : ∀ (todo : List Pattern) (todoRows : List TermParam)
@@ -12534,7 +12534,7 @@ private theorem arguments_typed_path
           simpa only [ReferenceStep.TypedEquivalent,OneHoleContext.fill,reduceArguments,parameterType,
             List.append_assoc,List.singleton_append] using combined
 
-private theorem elements_concat {language : LanguageDef} {free : FreeTypeContext}
+private theorem elements_concat {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {element : TypeExpr} {before after : List Pattern}
     (first : ElementsHaveType language free bound before element)
     (second : ElementsHaveType language free bound after element) :
@@ -12546,7 +12546,7 @@ private theorem elements_concat {language : LanguageDef} {free : FreeTypeContext
   · exact CanonicalBags.elementsHaveType_iff.mp second item later
 
 private theorem elements_typed_path
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     {discipline : EquationDiscipline} {free : FreeTypeContext} {bound : List TypeExpr}
     {kind : CollType} {element parentType : TypeExpr}
     (role : parentType = .collection kind element ∨
@@ -12602,7 +12602,7 @@ private theorem elements_typed_path
 
 
 private theorem reduceAt_typed_path
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : EquationDiscipline) (domains : List TypeExpr) (free : FreeTypeContext) (source : Pattern) :
     ∀ {bound : List TypeExpr} {expected : TypeExpr}, OpenPatternWellSorted language free bound expected source →
@@ -12699,7 +12699,7 @@ collection carrier, at one free/bound/expected fibre throughout. Every
 nontrivial link is constructed above from the actual declared source law.
 No raw-equivalence endpoint lifting or reflective formation is assumed. -/
 theorem reduceAt_typed_equivalent
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : EquationDiscipline) (domains : List TypeExpr) (free : FreeTypeContext)
     (source : Pattern) {bound : List TypeExpr} {expected : TypeExpr}
@@ -12713,7 +12713,7 @@ theorem reduceAt_typed_equivalent
 path. This preserves its original source account without inferring a typed
 output-position map or a captured-body rebasing certificate. -/
 theorem reduceAtTagged_typed_equivalent
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : EquationDiscipline) (domains : List TypeExpr) (free : FreeTypeContext)
     (source : Pattern) {bound : List TypeExpr} {expected : TypeExpr}
@@ -12737,7 +12737,7 @@ open CollectionLaws CanonicalBags.RoleAware DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 private theorem originAt_typed_readout
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {source target : Pattern} {expected : TypeExpr}
     (declaration : Option (Nat × GrammarRule))
     (typed : HasType language free bound source expected)
@@ -12752,7 +12752,7 @@ private theorem originAt_typed_readout
   ⟨expected,rfl,.here typed,readout⟩
 
 private theorem original_underContext_typedAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {rootBound localBound : List TypeExpr} {rootType localType expected : TypeExpr}
     {source : Pattern} {origin : TypedOrigin} {frame : OneHoleContext}
     (rooted : origin.source.context.fill origin.source.original = source)
@@ -12796,7 +12796,7 @@ private theorem liftedChildren_visited_at
         · simpa only [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using actual
 
 private theorem reduceArgumentsTagged_at
-    (laws : List Laws) (domains : List TypeExpr) {language : LanguageDef} {free : FreeTypeContext}
+    (laws : List Laws) (domains : List TypeExpr) {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameterRows : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameterRows) :
     ∀ (index : Nat) (trace : TaggedReduction), (reduceArgumentsTagged laws domains language free bound arguments parameterRows)[index]? = some trace →
@@ -12829,7 +12829,7 @@ private theorem reduceArgumentsTagged_at
                 by simpa only [List.getElem?_cons_succ] using atParameter,rowType,traceRead,itemTyped⟩
 
 private theorem reduceElementsTagged_at
-    (laws : List Laws) (domains : List TypeExpr) {language : LanguageDef} {free : FreeTypeContext}
+    (laws : List Laws) (domains : List TypeExpr) {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern} {expected : TypeExpr}
     (typed : ElementsHaveType language free bound elements expected) :
     ∀ (index : Nat) (trace : TaggedReduction), (reduceElementsTagged laws domains language free bound elements expected)[index]? = some trace →
@@ -12872,7 +12872,7 @@ private theorem algebraTrace_visits (laws : List Laws) (bound : List TypeExpr) (
     (algebraTrace laws bound expected declaration source kind rest children).visited =
       (algebraTrace laws bound expected declaration source kind rest children).root :: children.flatMap TaggedReduction.visited := rfl
 
-private theorem tagged_root_at (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+private theorem tagged_root_at (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (source : Pattern) (expected : TypeExpr) :
     ∃ declaration, (reduceAtTagged laws domains language free bound source expected).root =
       originAt bound (some expected) declaration source
@@ -12907,7 +12907,7 @@ private theorem tagged_root_at (laws : List Laws) (domains : List TypeExpr) (lan
         exact ⟨some (language.terms.idxOf rule, rule), rfl⟩
 
 private theorem tagged_root_typed_readout
-    (laws : List Laws) (domains : List TypeExpr) {language : LanguageDef} {free : FreeTypeContext}
+    (laws : List Laws) (domains : List TypeExpr) {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {source : Pattern} {expected : TypeExpr}
     (typed : HasType language free bound source expected) :
     let origin := (reduceAtTagged laws domains language free bound source expected).root
@@ -12922,7 +12922,7 @@ private theorem tagged_root_typed_readout
   exact (congrArg TypedOrigin.declaration rootRead).symm
 
 private theorem element_slot_typedAt
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {kind : CollType} {element parentType : TypeExpr}
     (role : parentType = .collection kind element ∨
       ∃ rule parameter, rule ∈ language.terms ∧
@@ -12945,7 +12945,7 @@ private theorem element_slot_typedAt
 its exact selected caller role and the recorded local reducer result. No
 algebra authority or equality of arbitrary typing derivations is assumed. -/
 theorem reduceAtTagged_visits_typedAt
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (source : Pattern) :
     ∀ {bound : List TypeExpr} {expected : TypeExpr}, HasType language free bound source expected →
       isObjectPattern source = true →
@@ -13066,7 +13066,7 @@ theorem reduceAtTagged_visits_typedAt
               exact ⟨role,expectedRead,by simpa only [Nat.zero_add] using original_underContext_typedAt rooted.1 outer innerTyped,valueRead,headerRead⟩
 
 private theorem tagged_root_declaration
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (source : Pattern) (expected : TypeExpr) {index : Nat} {rule : GrammarRule}
     (recorded : (reduceAtTagged laws domains language free bound source expected).root.declaration = some (index,rule)) :
     language.terms[index]? = some rule := by
@@ -13138,7 +13138,7 @@ private theorem tagged_root_declaration
 signature position. Rootedness and equal output values cannot supply this
 header fact for a forged source record. -/
 theorem reduceAtTagged_visits_declared
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
     (source : Pattern) {bound : List TypeExpr} {expected : TypeExpr}
     (typed : HasType language free bound source expected) (object : isObjectPattern source = true)
     {origin : TypedOrigin} (member : origin ∈ (reduceAtTagged laws domains language free bound source expected).visited)
@@ -13166,7 +13166,7 @@ private theorem canonical_of_context_fill (context : OneHoleContext) {focus : Pa
       exact recurse ((hasCanonicalBinderMetadataList_iff).mp children _ (by simp))
 
 private theorem original_visit_open
-    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+    {laws : List Laws} {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected role : TypeExpr} {source : Pattern} {origin : TypedOrigin}
     (good : OpenPatternWellSorted language free bound expected source)
     (member : origin ∈ (reduceAtTagged laws domains language free bound source expected).visited)
@@ -13183,7 +13183,7 @@ private theorem original_visit_open
 path at the earned local role. This does not identify an output address with
 an original address or choose a different declaration for an equal value. -/
 theorem reduceAtTagged_visit_typed_equivalent
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : ReferenceStep.EquationDiscipline) (domains : List TypeExpr) (free : FreeTypeContext)
     (source : Pattern) {bound : List TypeExpr} {expected : TypeExpr}
@@ -13206,7 +13206,7 @@ capture of its recorded normalized value retains that role and the exact
 contextual headers at arbitrary dependency and binder arity. This reads
 success; it does not assert recovery succeeds across every equation. -/
 theorem reduceAtTagged_visit_capture_readout
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : ReferenceStep.EquationDiscipline) (domains : List TypeExpr) (free : FreeTypeContext)
     (source : Pattern) {bound : List TypeExpr} {expected : TypeExpr}
@@ -13258,7 +13258,7 @@ mutual
   /-- Read one exact subtree prefix. Records are consumed in their supplied
   order; equality validates the next record instead of searching by value.
   This is finite readout of an account, not runtime initialization. -/
-  def readAt (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr)
+  def readAt (language : LanguageDef.Source) (bound : List TypeExpr) (expected : TypeExpr)
       (target : Pattern) (origins : List TypedOrigin) : Option (List OutputOrigin × List TypedOrigin) :=
     match origins with
     | [] => none
@@ -13314,7 +13314,7 @@ mutual
       else none
   termination_by sizeOf target
 
-  def readArguments (language : LanguageDef) (bound : List TypeExpr) (declaration : Nat)
+  def readArguments (language : LanguageDef.Source) (bound : List TypeExpr) (declaration : Nat)
       (label : String) (allArguments : List Pattern) (start : Nat) :
       List Pattern → List TermParam → List TypedOrigin → Option (List OutputOrigin × List TypedOrigin)
     | [],[],origins => some ([],origins)
@@ -13329,7 +13329,7 @@ mutual
     | _,_,_ => none
   termination_by arguments _ _ => sizeOf arguments
 
-  def readElements (language : LanguageDef) (bound : List TypeExpr) (element : TypeExpr)
+  def readElements (language : LanguageDef.Source) (bound : List TypeExpr) (element : TypeExpr)
       (frame : TypingFrame) (kind : CollType) (allElements : List Pattern) (start : Nat) :
       List Pattern → List TypedOrigin → Option (List OutputOrigin × List TypedOrigin)
     | [],origins => some ([],origins)
@@ -13343,7 +13343,7 @@ end
 
 /-- Complete readout refuses trailing records. It does not manufacture or
 reuse original visits to fill a missing normalized output occurrence. -/
-def readOutput (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr)
+def readOutput (language : LanguageDef.Source) (bound : List TypeExpr) (expected : TypeExpr)
     (trace : TaggedReduction) : Option (List OutputOrigin) := do
   let (entries,remaining) ← readAt language bound expected trace.target trace.survivors
   if remaining.isEmpty then some entries else none

@@ -39,7 +39,7 @@ structure Library (n : Nat) where
   laws : List Law
   structural : Pattern → Pattern → Prop
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def compile : Library lang.rewrites.length :=
   ⟨translate env lang, lang.equations.map declare, DerivedInstance lang⟩
@@ -275,8 +275,8 @@ def guardRule : RewriteRule where
   left := test (atom "B")
   right := atom "Ok"
 
-def exampleLang (guard : String) : LanguageDef :=
-  LanguageDef.ofCore "conditional" [] [] [law guard] [guardRule]
+def exampleLang (guard : String) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "conditional" [] [] [law guard] [guardRule]
 
 def probe (guard : String) : List Pattern :=
   EquationFirings.fire (translate Engine.RelationEnv.empty (exampleLang guard))

@@ -147,7 +147,7 @@ theorem normalizeWith_atom (fuel : Nat) {term : Pattern} (notReplicated : isRepl
 
 section Typed
 
-variable {language : LanguageDef} [laws : ReplicationSignature language block]
+variable {language : LanguageDef.Source} [laws : ReplicationSignature language block]
 
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext hasType_apply_inversion
   hasType_collection_inversion CollectionTypeOccurs UsesBareCollection ElementsHaveType)
@@ -175,7 +175,7 @@ theorem notReplicated_of_other {free : FreeTypeContext} {bound : List TypeExpr} 
 /-! ## Normalizing is sound at every fuel -/
 
 /-- **Normalizing at a fuel is sound**: a block of processes is related to its normal form, a block of processes. -/
-def NormalSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat) : Prop :=
+def NormalSound (language : LanguageDef.Source) (block : ReplicationBlock) (fuel : Nat) : Prop :=
   ∀ {free : FreeTypeContext} {bound : List TypeExpr}, BaseContext free bound → ∀ {form : Prenex},
     Members language block.toBlock free (List.replicate form.count (TypeExpr.base block.name) ++ bound)
       form.components →
@@ -186,14 +186,14 @@ def NormalSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat)
         ((normalizeWith block fuel form).toPattern block.toBlock)
 
 /-- **Reading a component's parts again at a fuel is sound**, at every sort. -/
-def RecanonSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat) : Prop :=
+def RecanonSound (language : LanguageDef.Source) (block : ReplicationBlock) (fuel : Nat) : Prop :=
   ∀ {free : FreeTypeContext} {bound : List TypeExpr}, BaseContext free bound → ∀ {component : Pattern}
     {sort : String}, HasType language free bound component (.base sort) →
     HasType language free bound (recanonWith block fuel component) (.base sort) ∧
       SortedEquiv language free bound (.base sort) component (recanonWith block fuel component)
 
 /-- **Reading a named multiset's argument again at a fuel is sound.** -/
-def RecanonMultisetSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat) : Prop :=
+def RecanonMultisetSound (language : LanguageDef.Source) (block : ReplicationBlock) (fuel : Nat) : Prop :=
   ∀ {free : FreeTypeContext} {bound : List TypeExpr}, BaseContext free bound → ∀ {argument : Pattern} {sort : String},
     sort ≠ block.proc →
     (∃ rule ∈ language.terms, ∃ parameter ∈ rule.params,
@@ -204,7 +204,7 @@ def RecanonMultisetSound (language : LanguageDef) (block : ReplicationBlock) (fu
         (recanonMultisetWith block fuel argument)
 
 /-- **A block of terms of another sort, normalized at a fuel and read back as a multiset, is sound.** -/
-def GuardSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat) : Prop :=
+def GuardSound (language : LanguageDef.Source) (block : ReplicationBlock) (fuel : Nat) : Prop :=
   ∀ {free : FreeTypeContext} {bound : List TypeExpr}, BaseContext free bound → ∀ {elements : List Pattern}
     {sort : String}, sort ≠ block.proc →
     (∃ rule ∈ language.terms, ∃ parameter ∈ rule.params,
@@ -216,7 +216,7 @@ def GuardSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat) 
         (multisetOf block.toBlock (normalizeWith block fuel ⟨0, elements⟩))
 
 /-- **The canonical pattern of a term read as a block, at a fuel, is sound**, at every sort. -/
-def PatternSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat) : Prop :=
+def PatternSound (language : LanguageDef.Source) (block : ReplicationBlock) (fuel : Nat) : Prop :=
   ∀ {free : FreeTypeContext} {bound : List TypeExpr}, BaseContext free bound → ∀ {term : Pattern} {sort : String},
     HasType language free bound term (.base sort) →
     HasType language free bound
@@ -479,7 +479,7 @@ theorem recanonMultiset_step {fuel : Nat} (patterns : PatternSound language bloc
 /-! ## Soundness at every fuel -/
 
 /-- **Every stage of normalizing is sound at a fuel.** -/
-def AllSound (language : LanguageDef) (block : ReplicationBlock) (fuel : Nat) : Prop :=
+def AllSound (language : LanguageDef.Source) (block : ReplicationBlock) (fuel : Nat) : Prop :=
   NormalSound language block fuel ∧ RecanonSound language block fuel ∧ RecanonMultisetSound language block fuel ∧
     GuardSound language block fuel ∧ PatternSound language block fuel
 
@@ -650,7 +650,7 @@ theorem canonP_other {free : FreeTypeContext} {bound : List TypeExpr} {term : Pa
 /-- **What the canonical block of a term owes**, at every base context: at a base sort, its pattern has the sort and
 is equivalent; at the process sort, its components are processes; as a named multiset's argument, the canonical
 argument is equivalent. -/
-structure Sound₀ (language : LanguageDef) (block : ReplicationBlock) (term : Pattern) : Prop where
+structure Sound₀ (language : LanguageDef.Source) (block : ReplicationBlock) (term : Pattern) : Prop where
   base : ∀ {free : FreeTypeContext} {bound : List TypeExpr}, BaseContext free bound → ∀ {sort : String},
     HasType language free bound term (.base sort) →
     HasType language free bound (canonR block term) (.base sort) ∧

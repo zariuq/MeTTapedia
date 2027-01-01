@@ -94,13 +94,13 @@ end InteractivePresentation
 /-! ## Second strength: an enlarged family -/
 
 /-- The heads the extension adds: the cut and the adjoined formers. -/
-def observerHeads (lang : LanguageDef) (cut : CollType) (opened : List String) :
+def observerHeads (lang : LanguageDef.Source) (cut : CollType) (opened : List String) :
     List PatternHead :=
   .collection cut :: (adjoinedLabels lang opened).map PatternHead.constructor
 
 /-- **The base rules of the extension are headed by the theory's family, the
 cut, or an adjoined former.** -/
-theorem observerExtension_baseRewritesHeaded {lang : LanguageDef} {family : List PatternHead}
+theorem observerExtension_baseRewritesHeaded {lang : LanguageDef.Source} {family : List PatternHead}
     (headed : BaseRewritesHeadedBy lang family) (cut : CollType) (opened : List String)
     (choice : Option GrammarRule := none) :
     BaseRewritesHeadedBy (observerExtension lang cut opened choice)
@@ -147,7 +147,7 @@ of the extension is chosen, the build rule of an opened constructor has a
 left side that is a former applied to one argument. This assertion does not
 quantify over equation-equivalent representatives of that left side. -/
 theorem observerExtension_not_everyRuleIsCut (presentation : InteractivePresentation)
-    {lang : LanguageDef} {cut : CollType} {opened : List String} {choice : Option GrammarRule}
+    {lang : LanguageDef.Source} {cut : CollType} {opened : List String} {choice : Option GrammarRule}
     (extension : presentation.presentation.language = observerExtension lang cut opened choice)
     {declaration : GrammarRule} (isOpened : declaration ∈ openedRules lang opened) :
     ¬ presentation.EveryRuleIsCut := by

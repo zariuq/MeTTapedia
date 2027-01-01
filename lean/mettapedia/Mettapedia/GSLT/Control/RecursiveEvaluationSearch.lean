@@ -23,17 +23,17 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open FairOccurrenceEnumeration (layer)
 open LanguageDef.ModuleSource (Module ApplicationPolicy)
 
-structure Family (lang : LanguageDef) (spec : Spec) : Prop where
+structure Family (lang : LanguageDef.Source) (spec : Spec) : Prop where
   valid : lang.validate = []
   strategy : WellScoped lang spec
   equationFree : lang.isEquationFree = true
 
 structure Search where
-  language : LanguageDef
+  language : LanguageDef.Source
   spec : Spec
   allowed : Family language spec
 
-def derive (lang : LanguageDef) (spec : Spec) : Except DerivationError Search :=
+def derive (lang : LanguageDef.Source) (spec : Spec) : Except DerivationError Search :=
   if v : lang.validate = [] then
     if w : issues lang spec = [] then
       if e : lang.isEquationFree = true then .ok ⟨lang,spec,v,(issues_iff ..).mp w,e⟩
@@ -41,7 +41,7 @@ def derive (lang : LanguageDef) (spec : Spec) : Except DerivationError Search :=
     else .error (.strategy (issues lang spec))
   else .error (.invalidPresentation lang.validate)
 
-theorem derive_iff (lang : LanguageDef) (spec : Spec) (search : Search) :
+theorem derive_iff (lang : LanguageDef.Source) (spec : Spec) (search : Search) :
     derive lang spec = .ok search ↔ search.language = lang ∧ search.spec = spec := by
   constructor
   · unfold derive

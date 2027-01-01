@@ -77,7 +77,7 @@ def ExtendedTerm.project (et : ExtendedTerm) : Pattern :=
 
 /-- Reduction in the reversible envelope.
     Forward steps fire a rule and record it; backward steps undo. -/
-inductive EnvelopeReduces (lang : LanguageDef) :
+inductive EnvelopeReduces (lang : LanguageDef.Source) :
     ExtendedTerm → ExtendedTerm → Prop where
   /-- Forward step: fire rule r, push entry (with cost c) onto trace. -/
   | forward
@@ -107,7 +107,7 @@ inductive EnvelopeReduces (lang : LanguageDef) :
       ⟨p, history⟩
 
 /-- Multi-step envelope reduction. -/
-inductive EnvelopeReducesStar (lang : LanguageDef) :
+inductive EnvelopeReducesStar (lang : LanguageDef.Source) :
     ExtendedTerm → ExtendedTerm → Prop where
   | refl (et : ExtendedTerm) : EnvelopeReducesStar lang et et
   | step {et₁ et₂ et₃ : ExtendedTerm} :
@@ -119,7 +119,7 @@ inductive EnvelopeReducesStar (lang : LanguageDef) :
 
 /-- A forward step followed by its backward step is the identity. -/
 theorem forward_backward_cancel
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {r : RewriteRule} {hr : r ∈ lang.rewrites}
     {p q : Pattern} {bs : Bindings}
     {hbs : bs ∈ matchPattern r.left p}
@@ -134,7 +134,7 @@ theorem forward_backward_cancel
 
 /-- A backward step followed by its forward step is the identity. -/
 theorem backward_forward_cancel
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {r : RewriteRule} {hr : r ∈ lang.rewrites}
     {p q : Pattern} {bs : Bindings}
     {hbs : bs ∈ matchPattern r.left p}
@@ -175,7 +175,7 @@ def ExtendedTerm.isInitial (et : ExtendedTerm) : Prop :=
 
 /-- Transitivity of multi-step envelope reductions. -/
 theorem EnvelopeReducesStar.trans
-    {lang : LanguageDef} {et₁ et₂ et₃ : ExtendedTerm}
+    {lang : LanguageDef.Source} {et₁ et₂ et₃ : ExtendedTerm}
     (h₁ : EnvelopeReducesStar lang et₁ et₂)
     (h₂ : EnvelopeReducesStar lang et₂ et₃) :
     EnvelopeReducesStar lang et₁ et₃ := by

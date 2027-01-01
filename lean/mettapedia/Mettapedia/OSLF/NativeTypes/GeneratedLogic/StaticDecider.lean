@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern FreeTypeContext)
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 mutual
 /-- **A static former, evaluated at the term**; none for a former that reads steps or variables. -/

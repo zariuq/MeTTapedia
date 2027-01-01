@@ -121,7 +121,7 @@ of ground programs (below) and of programs with unknowns (`Schematic.Spatial`) a
 
 section InEveryLanguage
 
-variable {L : LanguageDef} {relEnv : RelationEnv}
+variable {L : LanguageDef.Source} {relEnv : RelationEnv}
 
 /-- **A term equal to a store in the generated logic is the store of a permutation of its rows**, in every
 language with no authored equation and no collection algebra. -/

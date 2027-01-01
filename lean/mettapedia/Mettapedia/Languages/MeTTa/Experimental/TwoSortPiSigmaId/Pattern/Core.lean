@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Framework.ConstructorCategory
 /-!
 # A fixed two-sort dependent-calculus presentation in MeTTa-IL
 
-`twoSortDependent` is a concrete `LanguageDef` originating in the historical
+`twoSortDependent` is a concrete `LanguageDef.Source` originating in the historical
 MeTTa-Pure experiment.
 It presents dependent products and sums, identity formation/reflexivity,
 a ground-type head and formation-marker head, and three beta/projection
@@ -46,7 +46,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
       `Pair`, `Fst`, `Snd`, `Refl`
     - **Ctx constructors**: `CtxEmpty`, `CtxExtend`
     - **Reductions**: BetaPi, BetaSigmaFst, BetaSigmaSnd -/
-def twoSortDependent : LanguageDef := {
+def twoSortDependent : LanguageDef.Source := {
   name := "MeTTaTwoSortExperiment",
   types := ["Tm", "Ctx"],
   terms := [

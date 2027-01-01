@@ -15,7 +15,7 @@ module loader. The same compiled value answers all three queries.
 
 namespace Mettapedia.GSLT.Compilation.ModuleProgramControls
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 

@@ -83,11 +83,11 @@ mutual
   termination_by structural patterns
 end
 
-def scopedAttempt (base : BasePremiseEvaluator) (language : LanguageDef)
+def scopedAttempt (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (subject : Pattern) (occurrence : RuleOccurrence language) : List Pattern :=
   ScopedReduction.applyRuleUsing base language recursive (ruleAt language occurrence) subject
 
-theorem scopedAttempt_rejected (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem scopedAttempt_rejected (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (subject : Pattern) (occurrence : RuleOccurrence language)
     (rejected : OPM.structuralMatch (lowerPattern (ruleAt language occurrence).left)
       (lowerSubject subject) = false) : scopedAttempt base language recursive subject occurrence = [] := by
@@ -99,14 +99,14 @@ theorem scopedAttempt_rejected (base : BasePremiseEvaluator) (language : Languag
   contradiction
 
 /-- The same compiled matrix is used by recursive congruence and scoped calls. -/
-def scopedRun (base : BasePremiseEvaluator) (language : LanguageDef) : ℕ → Pattern → List Pattern
+def scopedRun (base : BasePremiseEvaluator) (language : LanguageDef.Source) : ℕ → Pattern → List Pattern
   | 0, _ => []
   | fuel + 1, subject =>
     (compileLanguage language).evalAll (scopedAttempt base language (scopedRun base language fuel) subject)
       [lowerSubject subject]
 
 /-- Every scoped alternative is retained, in order, at the same premise depth. -/
-theorem scopedRun_eq (base : BasePremiseEvaluator) (language : LanguageDef) (fuel : ℕ) (subject : Pattern) :
+theorem scopedRun_eq (base : BasePremiseEvaluator) (language : LanguageDef.Source) (fuel : ℕ) (subject : Pattern) :
     scopedRun base language fuel subject = ScopedReduction.rewriteAt base language fuel subject := by
   induction fuel generalizing subject with
   | zero => rfl
@@ -122,7 +122,7 @@ theorem scopedRun_eq (base : BasePremiseEvaluator) (language : LanguageDef) (fue
     rw [List.flatMap_map] at same
     exact same
 
-theorem scopedRun_iff (env : Engine.RelationEnv) (language : LanguageDef) (fuel : ℕ) (source target : Pattern) :
+theorem scopedRun_iff (env : Engine.RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (source target : Pattern) :
     target ∈ scopedRun (engineBasePremises env) language fuel source ↔
       ScopedReduction.StepAt env language fuel source target := by
   rw [scopedRun_eq]

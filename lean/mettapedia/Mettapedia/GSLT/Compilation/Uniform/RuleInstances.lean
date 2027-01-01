@@ -45,19 +45,19 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct? ruleReduct?_of_readsByCa
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (Assignment)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def checkedBindings (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+def checkedBindings (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (scope : BinderScope) (rule : RewriteRule) (bindings : Bindings) : Bool :=
   checkSortedBindings language free bound scope (instanceContext rule) bindings &&
     checkRestsSpliced rule.right bindings
 
 /-- Instantiate the conclusion at all capture sites, including premise outputs. -/
-def checkedReduct? (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+def checkedReduct? (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (scope : BinderScope) (rule : RewriteRule) (bindings : Bindings) : Option Pattern :=
   if checkedBindings language free bound scope rule bindings then
     ruleReduct? rule bindings
   else none
 
-theorem checkedReduct?_eq_some_iff {language : LanguageDef} {free : FreeTypeContext}
+theorem checkedReduct?_eq_some_iff {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {scope : BinderScope} {rule : RewriteRule} {bindings : Bindings}
     {target : Pattern} :
     checkedReduct? language free bound scope rule bindings = some target ↔
@@ -67,7 +67,7 @@ theorem checkedReduct?_eq_some_iff {language : LanguageDef} {free : FreeTypeCont
     ← Bool.and_eq_true]
   split <;> simp_all
 
-theorem checkedReduct?_iff_contextual_of_aligned {language : LanguageDef} {free : FreeTypeContext}
+theorem checkedReduct?_iff_contextual_of_aligned {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {scope : BinderScope} {rule : RewriteRule} {bindings : Bindings}
     {target : Pattern} (aligned : ruleAligned rule = true) :
     checkedReduct? language free bound scope rule bindings = some target ↔
@@ -79,7 +79,7 @@ theorem checkedReduct?_iff_contextual_of_aligned {language : LanguageDef} {free 
 /-- Read a checked conclusion back as a sorted step of the selected rule
 and match occurrence, with the supplied scoped premise derivation. -/
 theorem sortedStepAt_of_checkedReduct {base : BasePremiseEvaluator}
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {scope : BinderScope} {type : TypeExpr} {rule : RewriteRule} {source target : Pattern}
     {ruleIndex matchIndex fuel : Nat} {initial final : Bindings}
     (declared : language.rewrites[ruleIndex]? = some rule)
@@ -96,7 +96,7 @@ theorem sortedStepAt_of_checkedReduct {base : BasePremiseEvaluator}
 
 /-- Evidence for the contextual judgment at an indexed declaration and
 match. Its raw conclusion agrees with the scoped computation on aligned rules. -/
-structure CheckedInstance (base : BasePremiseEvaluator) (language : LanguageDef) (free : FreeTypeContext)
+structure CheckedInstance (base : BasePremiseEvaluator) (language : LanguageDef.Source) (free : FreeTypeContext)
     (fuel : Nat) (bound : List TypeExpr) (type : TypeExpr) (source target : Pattern) where
   ruleIndex : Nat
   matchIndex : Nat
@@ -112,7 +112,7 @@ structure CheckedInstance (base : BasePremiseEvaluator) (language : LanguageDef)
   spliced : RestsSpliced rule.right final
   contextual : applyBindingsForRule language rule final = target
 
-theorem CheckedInstance.reduct {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem CheckedInstance.reduct {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern} (firing : CheckedInstance base language free fuel bound type source target)
     (aligned : ruleAligned firing.rule = true) :
@@ -120,7 +120,7 @@ theorem CheckedInstance.reduct {base : BasePremiseEvaluator} {language : Languag
   (checkedReduct?_iff_contextual_of_aligned aligned).mpr ⟨firing.sorted,firing.spliced,firing.contextual⟩
 
 theorem sortedStepAt_iff_nonempty_checkedInstance {base : BasePremiseEvaluator}
-    {language : LanguageDef} {free : FreeTypeContext} {fuel : Nat}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {fuel : Nat}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} :
     SortedStepAt base language free (fuel + 1) bound type source target ↔
       Nonempty (CheckedInstance base language free fuel bound type source target) := by
@@ -142,7 +142,7 @@ theorem sortedStepAt_iff_nonempty_checkedInstance {base : BasePremiseEvaluator}
 /-- The root relation on the checked signature's fibres uses rule instances
 in the free context at the selected sort. A port supplies the extended free
 context by opening the binder at fresh names. -/
-def Root (base : BasePremiseEvaluator) (language : LanguageDef) (s : Index)
+def Root (base : BasePremiseEvaluator) (language : LanguageDef.Source) (s : Index)
     (source target : Pattern) : Prop :=
   ∃ fuel, Nonempty (CheckedInstance base language s.1 fuel [] s.2 source target)
 
@@ -202,7 +202,7 @@ theorem InterpretedRoot.framedAt_formed {Choice : Index → Type} {environment :
         exact formed_collection_iff.mpr ⟨_, _, carrier⟩
   exact ⟨sourceFormed, sortedFramedAt_formed (fun firing _ => (InterpretedRoot.formed firing).2) step sourceFormed⟩
 
-theorem root_iff_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem root_iff_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {s : Index} {source target : Pattern} :
     Root base language s source target ↔ SortedStep base language s.1 [] s.2 source target := by
   constructor
@@ -213,14 +213,14 @@ theorem root_iff_sortedStep {base : BasePremiseEvaluator} {language : LanguageDe
     | zero => cases step
     | succ fuel => exact ⟨fuel, sortedStepAt_iff_nonempty_checkedInstance.mp step⟩
 
-theorem root_eq_sortedStep (base : BasePremiseEvaluator) (language : LanguageDef) :
+theorem root_eq_sortedStep (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Root base language = fun s => SortedStep base language s.1 [] s.2 :=
   funext fun _ => funext fun _ => funext fun _ => propext root_iff_sortedStep
 
 /-- The checked frames lift the same root reductions in both directions.
 Opening a port and selecting an element or cut are governed by the authored
 signature in both relations. -/
-theorem framed_iff {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem framed_iff {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {s : Index} {source target : Pattern} :
     SortedFramed (signatureChecked language).frames (Root base language) s source target ↔
       SortedFramed (signatureChecked language).frames
@@ -229,14 +229,14 @@ theorem framed_iff {base : BasePremiseEvaluator} {language : LanguageDef}
 
 /-- Root checking and sorted reduction give the same addressed step for
 each declaration witness and selection. -/
-theorem framedAt_iff {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem framedAt_iff {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {s : Index} {source target : Pattern} {address : Address} {via : List TypingFrame} :
     SortedFramedAt language (Root base language) s source address via target ↔
       SortedFramedAt language (fun i => SortedStep base language i.1 [] i.2)
         s source address via target := by
   rw [root_eq_sortedStep]
 
-private theorem framed_checkedInstances {base : BasePremiseEvaluator} {language : LanguageDef}
+private theorem framed_checkedInstances {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {s : Index} {source target : Pattern}
     (step : SortedFramed (signatureChecked language).frames (fun _ => sortedRoot base language) s source target)
     (formed : Formed language s source) :
@@ -267,7 +267,7 @@ private theorem framed_checkedInstances {base : BasePremiseEvaluator} {language 
 /-- A declared addressed firing of the sorted root judgments admits checked
 rule instances at the hole sorts selected by the checked signature. The
 formation of each hole follows its guard, including the opened port contexts. -/
-theorem framed_of_framedAt {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem framed_of_framedAt {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (check : declaredSortedCheck language = true) {s : Index} {source target : Pattern} {address : Address}
     (step : FramedAt (FrameSet.declared language) (sortedRoot base language) source address target)
     (baseSort : BaseSort s) (formed : Formed language s source) :
@@ -286,7 +286,7 @@ def boundContext (ambient : List TypeExpr) (frames : List TypingFrame) : List Ty
     | .multiLambda arity domain => List.replicate arity domain ++ bound
     | _ => bound) ambient
 
-theorem boundContext_eq_focusBound {language : LanguageDef} {free : FreeTypeContext}
+theorem boundContext_eq_focusBound {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {type : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound type source site) :
@@ -317,7 +317,7 @@ private theorem binderCodomain {parameter : TermParam} {domain codomain : TypeEx
 /-- The selected declarations read the compiler's focus sort whenever the
 declared frames admit its address. This uses the recorded declarations, even
 when several declarations type the same source. -/
-theorem typeAtVia_focusType {language : LanguageDef} {free : FreeTypeContext}
+theorem typeAtVia_focusType {language : LanguageDef.Source} {free : FreeTypeContext}
     {permission : OperationalPermissions} {address : Address} {bound : List TypeExpr}
     {type readType : TypeExpr} {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permission bound type source site)
@@ -400,7 +400,7 @@ theorem typeAtVia_focusType {language : LanguageDef} {free : FreeTypeContext}
           | argument | port => simp [typeAtVia] at read
           | keep | group | segment => simp [ordinaryAddress?] at erased
 
-private theorem collectionVia_of_elements {language : LanguageDef} {free : FreeTypeContext}
+private theorem collectionVia_of_elements {language : LanguageDef.Source} {free : FreeTypeContext}
     {kind : CollType} {type element : TypeExpr} {elems : List Pattern} {frame : TypingFrame}
     (carrier : CollectionCarrier.Declares language.terms kind type frame element)
     (typed : ElementsHaveType language free [] elems element)
@@ -414,7 +414,7 @@ private theorem collectionVia_of_elements {language : LanguageDef} {free : FreeT
 
 /-- Refill an addressed step through a licensed path of arguments and consumed
 elements. The enclosing declarations precede the step's own witness. -/
-theorem sortedFramedAt_append_of_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem sortedFramedAt_append_of_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permission : OperationalPermissions} {root : Index → Pattern → Pattern → Prop}
     {type : TypeExpr} {source target : Pattern} {site : SiteData} {address suffix : Address}
     {suffixFrames : List TypingFrame}
@@ -506,7 +506,7 @@ theorem sortedFramedAt_append_of_licensed {language : LanguageDef} {free : FreeT
 
 /-- Restrict an addressed step to the suffix selected by a licensed path.
 The contractum refills the same context at the same declarations. -/
-theorem sortedFramedAt_suffix_of_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem sortedFramedAt_suffix_of_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permission : OperationalPermissions} {root : Index → Pattern → Pattern → Prop}
     {type : TypeExpr} {source result : Pattern} {site : SiteData} {address suffix : Address}
     {suffixFrames : List TypingFrame}
@@ -584,7 +584,7 @@ theorem sortedFramedAt_suffix_of_licensed {language : LanguageDef} {free : FreeT
             selected below erased step
 
 /-- A licensed path places a root firing at its recorded occurrence. -/
-theorem sortedFramedAt_of_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem sortedFramedAt_of_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permission : OperationalPermissions} {root : Index → Pattern → Pattern → Prop}
     {type : TypeExpr} {source target : Pattern} {site : SiteData} {address : Address}
     (licensed : Licensed language free permission [] type source site)
@@ -599,7 +599,7 @@ theorem sortedFramedAt_of_licensed {language : LanguageDef} {free : FreeTypeCont
 
 /-- At a licensed constructor occurrence, a port firing is exactly a firing of
 its body at every fresh opening, with the result put back under the binder. -/
-theorem sortedFramedAt_port_iff_of_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem sortedFramedAt_port_iff_of_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permission : OperationalPermissions} {root : Index → Pattern → Pattern → Prop}
     {type domain codomain : TypeExpr} {constructor : String} {arguments : List Pattern}
     {declaration index arity : Nat} {b body result : Pattern} {site : SiteData}
@@ -648,7 +648,7 @@ theorem sortedFramedAt_port_iff_of_licensed {language : LanguageDef} {free : Fre
 
 /-- A kept set member uses the element sort of the licensed carrier. Its result
 includes the member's contractum alongside all the original elements. -/
-theorem sortedFramedAt_keep_iff_of_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem sortedFramedAt_keep_iff_of_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permission : OperationalPermissions} {root : Index → Pattern → Pattern → Prop}
     {type element : TypeExpr} {elems : List Pattern} {index : Nat} {item result : Pattern}
     {site : SiteData} {frame : TypingFrame} {address : Address} {frames : List TypingFrame}
@@ -687,7 +687,7 @@ theorem sortedFramedAt_keep_iff_of_licensed {language : LanguageDef} {free : Fre
 
 /-- Read the root firing at the licensed site's focus sort. At a port the
 firing is in the free context extended by opening the binder. -/
-theorem root_of_framedAt {language : LanguageDef} {root : Index → Pattern → Pattern → Prop}
+theorem root_of_framedAt {language : LanguageDef.Source} {root : Index → Pattern → Pattern → Prop}
     {free : FreeTypeContext} {permissions : OperationalPermissions} {type : TypeExpr}
     {source target : Pattern} {site : SiteData} {address : Address}
     (licensed : Licensed language free permissions [] type source site)
@@ -699,7 +699,7 @@ theorem root_of_framedAt {language : LanguageDef} {root : Index → Pattern → 
   exact ⟨s.1, before, after, firing⟩
 
 /-- Read a checked rule instance at the compiler's focus sort. -/
-theorem checkedInstance_of_framedAt {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem checkedInstance_of_framedAt {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {permissions : OperationalPermissions} {type : TypeExpr}
     {source target : Pattern} {site : SiteData} {address : Address}
     (licensed : Licensed language free permissions [] type source site)

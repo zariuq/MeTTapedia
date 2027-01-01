@@ -156,7 +156,7 @@ def decodePatterns : Expr → Option (List Pattern) := checkedDecode readPattern
 
 /-- Interpret exactly the two external premise forms of the compiler.
 Their argument lengths distinguish relational queries from freshness. -/
-def builtins (relEnv : RelationEnv) (language : LanguageDef) : Builtins :=
+def builtins (relEnv : RelationEnv) (language : LanguageDef.Source) : Builtins :=
   fun relation args => match args with
   | [request] =>
       match decodeName relation, decodePatterns request with
@@ -169,7 +169,7 @@ def builtins (relEnv : RelationEnv) (language : LanguageDef) : Builtins :=
       | _, _ => []
   | _ => []
 
-theorem builtins_iff (relEnv : RelationEnv) (language : LanguageDef) (name : ℕ) (args : List Expr) (value : Expr) :
+theorem builtins_iff (relEnv : RelationEnv) (language : LanguageDef.Source) (name : ℕ) (args : List Expr) (value : Expr) :
     (builtins relEnv language).relates name args value ↔ premiseRelations relEnv language name args value := by
   constructor
   · intro present
@@ -202,7 +202,7 @@ theorem builtins_iff (relEnv : RelationEnv) (language : LanguageDef) (name : ℕ
 
 /-- The finite descriptions returned for a call are directly executable.
 The relation agreement is used only in the three semantic fields. -/
-def source (relEnv : RelationEnv) (language : LanguageDef) : AnswerSource (premiseRelations relEnv language) :=
+def source (relEnv : RelationEnv) (language : LanguageDef.Source) : AnswerSource (premiseRelations relEnv language) :=
   let provider := AnswerSource.finite (builtins relEnv language)
   { answers := provider.answers
     exhausted := provider.exhausted
@@ -213,10 +213,10 @@ def source (relEnv : RelationEnv) (language : LanguageDef) : AnswerSource (premi
       provider.exhaustion_sound n key args done_ v ((builtins_iff relEnv language key args v).mpr h)
     exhaustion_monotone := provider.exhaustion_monotone }
 
-theorem source_answers (relEnv : RelationEnv) (language : LanguageDef) (budget : Nat) :
+theorem source_answers (relEnv : RelationEnv) (language : LanguageDef.Source) (budget : Nat) :
     (source relEnv language).answers budget = builtins relEnv language := rfl
 
-theorem source_exhausted (relEnv : RelationEnv) (language : LanguageDef) (budget key : Nat) (args : List Expr) :
+theorem source_exhausted (relEnv : RelationEnv) (language : LanguageDef.Source) (budget key : Nat) (args : List Expr) :
     (source relEnv language).exhausted budget key args = true := rfl
 
 end Mettapedia.GSLT.Compilation.DemandPremises

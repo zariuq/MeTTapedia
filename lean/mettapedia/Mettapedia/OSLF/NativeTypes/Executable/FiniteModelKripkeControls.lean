@@ -53,7 +53,7 @@ def rise (source target : String) : RewriteRule :=
   { name := source ++ target, typeContext := [], premises := [], left := .apply source [],
     right := .apply target [] }
 
-def levels : LanguageDef :=
+def levels : LanguageDef.Source :=
   { name := "Levels", types := ["Phase"], terms := levelTerms, equations := [],
     rewrites := [rise "Low" "Mid", rise "Mid" "High"] }
 

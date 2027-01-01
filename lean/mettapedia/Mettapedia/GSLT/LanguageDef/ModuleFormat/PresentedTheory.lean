@@ -26,39 +26,39 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 universe u
-variable {layerSpec : CompositionalLayer.{0,u} LanguageDef} {Fact : Type*}
+variable {layerSpec : CompositionalLayer.{0,u} LanguageDef.Source} {Fact : Type*}
 
 def theoryExport (schema : String) (codec : Portable.LayerCodec layerSpec)
-    (owner name : String) (space : Multiset (Entry Fact)) : Option (ExtendedLanguageDef layerSpec) :=
+    (owner name : String) (space : Multiset (Entry Fact)) : Option (LanguageDef layerSpec) :=
   match fromSpace owner space with
   | none => none
   | some m => match m.exports.filter (fun e => e.name == name) with
     | [e] => do
       let ext ← Portable.admitSpecification? schema codec e.spec
-      let payload ← layerSpec.elaborate ext.toLanguageDef ext.authoredSource
-      return ⟨ext.toLanguageDef, payload⟩
+      let payload ← layerSpec.elaborate ext.base ext.authoredSource
+      return ⟨ext.base, payload⟩
     | _ => none
 
 theorem selected_theory_exact (schema : String) (codec : Portable.LayerCodec layerSpec)
     (owner name : String) (deps : List Dependency) (other : List Export)
-    (apart : ∀ e ∈ other, e.name ≠ name) (theory : ExtendedLanguageDef layerSpec) :
+    (apart : ∀ e ∈ other, e.name ≠ name) (theory : LanguageDef layerSpec) :
     theoryExport (Fact := Fact) schema codec owner name
       (populate ⟨owner, deps, ⟨name, Portable.specification schema codec theory⟩ :: other⟩) = some theory := by
   have skip : (other.filter fun e => e.name == name) = [] :=
     List.filter_eq_nil_iff.mpr (fun e h => by simpa using apart e h)
   unfold theoryExport
   rw [from_populate (Fact := Fact) (⟨owner, deps, ⟨name, Portable.specification schema codec theory⟩ :: other⟩ : RawModule)]
-  simp [skip, Portable.specification_roundtrip, ExtendedLanguageDef.elaborate_authoredSource]
+  simp [skip, Portable.specification_roundtrip, LanguageDef.elaborate_authoredSource]
 
 /-- In the equation-respecting operational reading, the source of steps is
 the selected export's own five-field language. -/
 theorem presented_gslt (schema : String) (codec : Portable.LayerCodec layerSpec)
     (owner name : String) (deps : List Dependency) (other : List Export)
-    (apart : ∀ e ∈ other, e.name ≠ name) (theory : ExtendedLanguageDef layerSpec) (base : BasePremiseEvaluator) :
+    (apart : ∀ e ∈ other, e.name ≠ name) (theory : LanguageDef layerSpec) (base : BasePremiseEvaluator) :
     (theoryExport (Fact := Fact) schema codec owner name
       (populate ⟨owner, deps, ⟨name, Portable.specification schema codec theory⟩ :: other⟩)).map
-        (fun e => gsltModuloEquations base e.toLanguageDef) =
-      some (gsltModuloEquations base theory.toLanguageDef) := by
+        (fun e => gsltModuloEquations base e.base) =
+      some (gsltModuloEquations base theory.base) := by
   rw [selected_theory_exact schema codec owner name deps other apart theory]
   rfl
 

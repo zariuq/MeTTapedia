@@ -38,7 +38,7 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.PresheafNativeType
 
-private abbrev WMCalculusNativeObservation.wmLanguage : LanguageDef :=
+private abbrev WMCalculusNativeObservation.wmLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A homomorphism of the full sorted WM-reading signature. The valuations

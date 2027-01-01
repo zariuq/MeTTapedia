@@ -24,25 +24,25 @@ inductive End where | left | right deriving DecidableEq, Repr
 def End.site : End → RulePatternSite | .left => .left | .right => .right
 def End.term : End → RewriteRule → Pattern | .left,r => r.left | .right,r => r.right
 
-def table (l : LanguageDef) (r : RewriteRule) (side : End) :=
+def table (l : LanguageDef.Source) (r : RewriteRule) (side : End) :=
   (entries side.site (side.term r)).zip (entries side.site (side.term (etaLongRule l r)))
 
-private theorem table_aligned (l : LanguageDef) (r : RewriteRule) (side : End) :
+private theorem table_aligned (l : LanguageDef.Source) (r : RewriteRule) (side : End) :
     List.Forall₂ tracks (entries side.site (side.term r)) (entries side.site (side.term (etaLongRule l r))) := by
   cases side <;> exact eta_tracks l (slotDepths l 0 r.left) _ _ 0 [] [] 0 0 (Nat.le_refl 0)
 
-theorem table_source (l : LanguageDef) (r : RewriteRule) (side : End) :
+theorem table_source (l : LanguageDef.Source) (r : RewriteRule) (side : End) :
     (table l r side).map Prod.fst = entries side.site (side.term r) :=
   List.map_fst_zip (table_aligned l r side).length_eq.le
 
-theorem table_target (l : LanguageDef) (r : RewriteRule) (side : End) :
+theorem table_target (l : LanguageDef.Source) (r : RewriteRule) (side : End) :
     (table l r side).map Prod.snd = entries side.site (side.term (etaLongRule l r)) :=
   List.map_snd_zip (table_aligned l r side).length_eq.ge
 
-def forward? (l : LanguageDef) (r : RewriteRule) (side : End) (path : List Nat) :=
+def forward? (l : LanguageDef.Source) (r : RewriteRule) (side : End) (path : List Nat) :=
   (table l r side).find? fun pair => pair.1.occurrence.path == path
 
-def backward? (l : LanguageDef) (r : RewriteRule) (side : End) (path : List Nat) :=
+def backward? (l : LanguageDef.Source) (r : RewriteRule) (side : End) (path : List Nat) :=
   (table l r side).find? fun pair => pair.2.occurrence.path == path
 
 private theorem find_key {α β : Type} [BEq β] [LawfulBEq β] (key : α → β) {xs : List α}
@@ -55,7 +55,7 @@ private theorem find_key {α β : Type} [BEq β] [LawfulBEq β] (key : α → β
     obtain rfl := List.inj_on_of_nodup_map unique (List.mem_of_find?_eq_some h) member (eq_of_beq same)
     rfl
 
-theorem lookup_pair {l : LanguageDef} {r : RewriteRule} {side : End} {a b : SpineOccurrence}
+theorem lookup_pair {l : LanguageDef.Source} {r : RewriteRule} {side : End} {a b : SpineOccurrence}
     (member : (a,b) ∈ table l r side) :
     forward? l r side a.occurrence.path = some (a,b) ∧ backward? l r side b.occurrence.path = some (a,b) := by
   constructor
@@ -68,7 +68,7 @@ theorem lookup_pair {l : LanguageDef} {r : RewriteRule} {side : End} {a b : Spin
     rw [←List.map_map,table_target]
     exact spineOccurrences_nodup _ _ [] 0 _
 
-theorem pair_reads {l : LanguageDef} {r : RewriteRule} {side : End} {a b : SpineOccurrence}
+theorem pair_reads {l : LanguageDef.Source} {r : RewriteRule} {side : End} {a b : SpineOccurrence}
     (member : (a,b) ∈ table l r side) :
     tracks a b ∧ occurrenceAt? (side.term r) a.occurrence.path = some a.occurrence.name ∧
     occurrenceDepthAt? (side.term r) a.occurrence.path 0 = some a.depth ∧
@@ -82,7 +82,7 @@ theorem pair_reads {l : LanguageDef} {r : RewriteRule} {side : End} {a b : Spine
 
 /-- Every recognized source occurrence has exactly one reversible destination,
 with the same name and at least as many enclosing binders. -/
-theorem forward_total {l : LanguageDef} {r : RewriteRule} {side : End} {path : List Nat} {x : String}
+theorem forward_total {l : LanguageDef.Source} {r : RewriteRule} {side : End} {path : List Nat} {x : String}
     (located : occurrenceAt? (side.term r) path = some x) :
     ∃ a b, forward? l r side path = some (a,b) ∧ a.occurrence.path = path ∧ a.occurrence.name = x ∧
       backward? l r side b.occurrence.path = some (a,b) ∧
@@ -94,7 +94,7 @@ theorem forward_total {l : LanguageDef} {r : RewriteRule} {side : End} {path : L
   have data := pair_reads inside
   exact ⟨a,b,addr ▸ both.1,addr,name,both.2,name ▸ data.2.2.2.1,data.1.2⟩
 
-theorem backward_total {l : LanguageDef} {r : RewriteRule} {side : End} {path : List Nat} {x : String}
+theorem backward_total {l : LanguageDef.Source} {r : RewriteRule} {side : End} {path : List Nat} {x : String}
     (located : occurrenceAt? (side.term (etaLongRule l r)) path = some x) :
     ∃ a b, backward? l r side path = some (a,b) ∧ b.occurrence.path = path ∧ b.occurrence.name = x ∧
       forward? l r side a.occurrence.path = some (a,b) ∧ occurrenceAt? (side.term r) a.occurrence.path = some x := by
@@ -112,10 +112,10 @@ def moveFrom? (pairs : List (SpineOccurrence × SpineOccurrence)) (row : Metavar
     some {row with path := b.occurrence.path, arguments := row.arguments.map (Substitution.liftBVars 0 (b.depth - a.depth))}
   else none
 
-def relocateAt? (l : LanguageDef) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) :=
+def relocateAt? (l : LanguageDef.Source) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) :=
   moveFrom? (table l r side) row
 
-theorem relocateAt?_eq (l : LanguageDef) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) :
+theorem relocateAt?_eq (l : LanguageDef.Source) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) :
     relocateAt? l r side row = (do
       let (a,b) ← forward? l r side row.path
       if row.name == a.occurrence.name then
@@ -128,7 +128,7 @@ def moveEndpoint? (left right : List (SpineOccurrence × SpineOccurrence)) (row 
   | .right => moveFrom? right row
   | .premise .. => none
 
-def relocate? (l : LanguageDef) (r : RewriteRule) (row : MetavariableOccurrence) : Option MetavariableOccurrence :=
+def relocate? (l : LanguageDef.Source) (r : RewriteRule) (row : MetavariableOccurrence) : Option MetavariableOccurrence :=
   match row.site with
   | .left => relocateAt? l r .left row
   | .right => relocateAt? l r .right row
@@ -137,11 +137,11 @@ def relocate? (l : LanguageDef) (r : RewriteRule) (row : MetavariableOccurrence)
 /-- One complete endpoint declaration, retaining its original dependency
 sorts and the order and multiplicity of the authored occurrence list.
 Both address tables are shared across the occurrence lookups. -/
-def relocateSpec? (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec) : Option RuleBindingSpec :=
+def relocateSpec? (l : LanguageDef.Source) (r : RewriteRule) (d : RuleBindingSpec) : Option RuleBindingSpec :=
   let move := moveEndpoint? (table l r .left) (table l r .right)
   (d.occurrences.mapM move).map (fun os => {d with occurrences := os})
 
-theorem relocateSpec?_eq (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec) :
+theorem relocateSpec?_eq (l : LanguageDef.Source) (r : RewriteRule) (d : RuleBindingSpec) :
     relocateSpec? l r d = (d.occurrences.mapM (relocate? l r)).map (fun os => {d with occurrences := os}) := rfl
 
 #print axioms forward_total

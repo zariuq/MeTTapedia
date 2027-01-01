@@ -14,7 +14,7 @@ independent sites commute.
 A valuation descends to the quotient iff it is constant on every tile.
 Bags descend; ordered site lists do not.
 
-No LanguageDef, no stored history, no dummy `True` on endpoints.
+No LanguageDef.Source, no stored history, no dummy `True` on endpoints.
 -/
 
 @[expose] public section

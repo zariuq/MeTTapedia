@@ -42,7 +42,7 @@ end
 
 def strategy := "(evaluation (values \"Leaf\" \"Ok\"))"
 def installed := DerivedEvaluator.compile [] RecursiveSteps.module strategy []
-def written : LanguageDef := module_language_view% RecursiveSteps.language.toOption
+def written : LanguageDef.Source := module_language_view% RecursiveSteps.language.toOption
 theorem guest_read : RecursiveSteps.language.toOption = some written := by decide +kernel
 
 def guest := written.eraseBinderMetadata
@@ -93,14 +93,14 @@ set_option maxHeartbeats 900000 in
 private theorem fields : generated.layout = {stem := "Cek"} ∧ generated.module_ = literal := by
   constructor <;> decide_cbv
 
-protected def represented : LanguageDef := module_language_view% ((withEntry [] literal LanguageDef.ModuleSource.CheckedViews.rows).toOption)
+protected def represented : LanguageDef.Source := module_language_view% ((withEntry [] literal LanguageDef.ModuleSource.CheckedViews.rows).toOption)
 open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (represented)
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1500000 in
 private theorem represented_cert : (withEntry [] literal LanguageDef.ModuleSource.CheckedViews.rows).toOption = some represented := by decide_cbv
 
-protected def inferred : LanguageDef := module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput represented).map Prod.fst)
+protected def inferred : LanguageDef.Source := module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput represented).map Prod.fst)
 open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (inferred)
 
 set_option maxRecDepth 16000 in
@@ -140,6 +140,6 @@ theorem generated_table {out : DerivedEvaluator.Output} (returned : installed = 
   have readLanguage := reading
   rw [readModule] at readLanguage
   have plain : out.entry.language = inferred := Option.some.inj readLanguage
-  exact ⟨(congrArg EvaluationMachineLowering.Code.layout actual).trans fields.1,congrArg LanguageDef.eraseBinderMetadata plain⟩
+  exact ⟨(congrArg EvaluationMachineLowering.Code.layout actual).trans fields.1,congrArg LanguageDef.Source.eraseBinderMetadata plain⟩
 
 end Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls

@@ -23,7 +23,7 @@ namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Syntax Match ScopedEquationExecution
 
 /-- Each side can serve as the pattern of an ordinary one-way rewrite. -/
-def LinearEquations (l : LanguageDef) : Prop :=
+def LinearEquations (l : LanguageDef.Source) : Prop :=
   ∀ e ∈ l.equations, e.premises = [] ∧ ∀ d : Orientation,
     readsOriented e d = true ∧ (orientedRule e d).left.freeFvarNames.Nodup
 
@@ -38,7 +38,7 @@ theorem ordinary_linear {e : Equation} {d : Orientation}
   have same := MatchedOccurrences.identical (r := r) (s := s) (.inr plain) (.inr linear) .schematic
   rwa [matchRule_eq_matchPattern plain] at same
 
-theorem instance_linear {env : Engine.RelationEnv} {l : LanguageDef} {T U : Theory}
+theorem instance_linear {env : Engine.RelationEnv} {l : LanguageDef.Source} {T U : Theory}
     {e : Equation} (empty : e.premises = []) (d : Orientation)
     (read : readsOriented e d = true) (linear : (orientedRule e d).left.freeFvarNames.Nodup)
     {k : Nat} {s t : Pattern} (ok : Instance .schematic env l T e d k s t) :
@@ -55,7 +55,7 @@ end EquationClosure
 
 /-- Agreement for the least congruence, including all contextual and
 structural instances, on subjects with no formation restriction. -/
-theorem LinearEquations.iff_onePass {l : LanguageDef} (linear : LinearEquations l)
+theorem LinearEquations.iff_onePass {l : LanguageDef.Source} (linear : LinearEquations l)
     {env : Engine.RelationEnv} {s t : Pattern} :
     Equivalent env l s t ↔ OnePass.Equivalent env l s t := by
   have empty : UnconditionalEquations l := fun e m => (linear e m).1
@@ -437,7 +437,7 @@ end
 /-! ### Instances and the declared equality -/
 
 /-- **A declared instance of an unconditional first-order law, erased, is a literal instance.** -/
-theorem instance_erase {env : Engine.RelationEnv} {l : LanguageDef} {T U : EquationClosure.Theory}
+theorem instance_erase {env : Engine.RelationEnv} {l : LanguageDef.Source} {T U : EquationClosure.Theory}
     {e : Equation} (empty : e.premises = []) (d : Orientation) (read : readsOriented e d = true)
     (left : firstOrder (orientedRule e d).left = true) (right : firstOrder (orientedRule e d).right = true)
     {k : Nat} {s t : Pattern} (ok : EquationClosure.Instance .schematic env l T e d k s t) :
@@ -459,12 +459,12 @@ theorem instance_erase {env : Engine.RelationEnv} {l : LanguageDef} {T U : Equat
     rw [scoped_erase _ _ _ right]
 
 /-- The equations of a language are unconditional, read both ways by capture, and have first-order sides. -/
-def FirstOrderEquations (l : LanguageDef) : Prop :=
+def FirstOrderEquations (l : LanguageDef.Source) : Prop :=
   ∀ e ∈ l.equations, e.premises = [] ∧ firstOrder e.left = true ∧ firstOrder e.right = true ∧
     ∀ d : Orientation, readsOriented e d = true
 
 /-- **The declared equality of first-order equations is literal equality of the erased terms.** -/
-theorem equivalent_erase {l : LanguageDef} (laws : FirstOrderEquations l)
+theorem equivalent_erase {l : LanguageDef.Source} (laws : FirstOrderEquations l)
     (underived : ∀ s t, ¬ DerivedInstance l s t) {env : Engine.RelationEnv} {s t : Pattern}
     (related : Equivalent env l s t) :
     OnePass.Equivalent env l s.eraseBinderMetadata t.eraseBinderMetadata := by
@@ -492,7 +492,7 @@ theorem equivalent_erase {l : LanguageDef} (laws : FirstOrderEquations l)
   exact literal
 
 /-- **On subjects without binder names the declared and literal equalities of first-order equations agree.** -/
-theorem equivalent_iff_onePass_of_canonical {l : LanguageDef} (laws : FirstOrderEquations l)
+theorem equivalent_iff_onePass_of_canonical {l : LanguageDef.Source} (laws : FirstOrderEquations l)
     (underived : ∀ s t, ¬ DerivedInstance l s t) {env : Engine.RelationEnv} {s t : Pattern}
     (source : s.hasCanonicalBinderMetadata = true) (target : t.hasCanonicalBinderMetadata = true) :
     Equivalent env l s t ↔ OnePass.Equivalent env l s t := by

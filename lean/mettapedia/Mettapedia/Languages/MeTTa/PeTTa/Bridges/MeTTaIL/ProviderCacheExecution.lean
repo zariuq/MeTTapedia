@@ -55,7 +55,7 @@ structure Fields where
   equations : Term
   admitted : Term
 
-def planTerm (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+def planTerm (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (provider : ProviderSnapshot) (fields : Fields) : Term :=
   .application "CompletePlan"
     [.application "PremiseEnvironment"
@@ -66,7 +66,7 @@ def planTerm (language : LanguageDef) (free : List (String × TypeExpr)) (bound 
      fields.permissions, encodeList InferenceCettaWire.AuthoredRule.typeTerm bound,
      fields.expected, fields.rules, fields.equations, fields.admitted]
 
-def result? (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+def result? (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (provider : ProviderSnapshot) (fields : Fields) (rows : List ProviderRow) : Option Term :=
   if SnapshotClosureExecution.rowsAccepted language free bound provider.signatures rows then
     some (planTerm language free bound (ProviderAppend.appendRows provider rows) fields)
@@ -88,7 +88,7 @@ theorem list_append_returns {α : Type} (element : α → Term) (state : State) 
       state (encoded (encodeList element (left ++ right))) := by
   metta_lift checked ["left", "right"] (append_rows_returns element state left right)
 
-theorem append_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem append_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (provider : ProviderSnapshot) (fields : Fields) (rows : List ProviderRow) :
     PureReturns runtime [] state
       (apply "gslt:provider-cache:append"

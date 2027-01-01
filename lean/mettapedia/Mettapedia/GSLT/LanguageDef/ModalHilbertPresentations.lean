@@ -59,7 +59,7 @@ def binary (label : String) : GrammarRule :=
     params := [.simple "left" wff, .simple "right" wff], syntaxPattern := [] }
 
 /-- One sort of formulas; falsity, implication and the box. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "ModalHilbert"
     types := [TypeDecl.plain "wff"]
     terms := [nullary "falsum", binary "imp", unary "box"]

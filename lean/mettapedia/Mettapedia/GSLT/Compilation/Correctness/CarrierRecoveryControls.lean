@@ -41,11 +41,11 @@ def select (p : Pattern) : Prepared :=
   ⟨⟨"Select",[],[],p,.apply "Chosen" [],none⟩,[],[]⟩
 
 def language (k : CollType) (p : Pattern) :=
-  LanguageDef.ofCore "Groups" [.plain "Item"] [constant "Seed", constant "Chosen", group k]
+  LanguageDef.Source.ofRows "Groups" [.plain "Item"] [constant "Seed", constant "Chosen", group k]
     [] [(select p).rule]
 
 /-- Compare the actual checked cores, including binding declarations. -/
-def core (l : LanguageDef) := l.toCore.toOption.map CoreLanguageDef.language
+def core (l : LanguageDef.Source) := l.toCore.toOption.map CoreLanguageDef.language
 
 def raw (k : CollType) := select (literal k)
 def explicitRoot (k : CollType) := select (marked k)
@@ -74,7 +74,7 @@ theorem fixed_sort (k : CollType) :
   cases k <;> decide +kernel
 
 theorem no_recovery (k : CollType) :
-    ¬ ∃ decode : Option LanguageDef → Bool, ∀ p : Pattern,
+    ¬ ∃ decode : Option LanguageDef.Source → Bool, ∀ p : Pattern,
       decode (core (language k p)) =
         permitted (language k (literal k)) (fun _ _ => true) (select p) (raw k) [none] := by
   rintro ⟨decode,agree⟩
@@ -85,7 +85,7 @@ theorem no_recovery (k : CollType) :
 
 def other (k : CollType) := Pattern.apply "More" [literal k]
 
-def pair (k : CollType) (p : Pattern) : LanguageDef :=
+def pair (k : CollType) (p : Pattern) : LanguageDef.Source :=
   {language k p with terms := [constant "Seed", constant "Chosen", group k,
     {group k with label := "More",syntaxPattern := [.terminal "other",.nonTerminal "xs"]}]}
 

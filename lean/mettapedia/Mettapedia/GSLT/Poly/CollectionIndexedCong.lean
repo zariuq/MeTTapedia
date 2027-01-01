@@ -25,7 +25,7 @@ open Mettapedia.GSLT.Poly.BindingSignature
 open Mettapedia.GSLT.Poly.CollectionIndexed
 open IPFunctor
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-! ## The tree congruence prints as the pattern congruence -/
 

@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous
 /-!
 # Declaration inventories for the existing rho canonicalizer
 
-This inventory concerns rows of one authored `LanguageDef`. It permits extra
+This inventory concerns rows of one authored `LanguageDef.Source`. It permits extra
 process constructors with ordinary parameters, as required by synchronous
 output, while retaining the exact quote, drop, unit, and parallel rows. It
 contains no normalization or iteration closure assumption.
@@ -25,7 +25,7 @@ open CanonicalSupport
 /-- The four static rows and the shapes of all other declarations used by
 rho normalization. Additional process constructors may contain binders.
 No parameter type contains set data, so no set law is typed. -/
-structure CanonicalInventory (language : LanguageDef) where
+structure CanonicalInventory (language : LanguageDef.Source) where
   shared : ∀ index : Fin 4, rhoCalc.terms[index.val] ∈ language.terms
   rows : ∀ rule ∈ language.terms, rule ∈ rhoCalc.terms ∨
     (rule.label ≠ "NQuote" ∧ rule.label ≠ "PDrop" ∧ rule.category = "Proc" ∧
@@ -33,7 +33,7 @@ structure CanonicalInventory (language : LanguageDef) where
   noSets : language.usesCollection .hashSet = false
 
 namespace CanonicalInventory
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The original asynchronous language inhabits the same declaration domain. -/
 theorem asynchronous : CanonicalInventory rhoCalc where

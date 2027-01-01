@@ -108,10 +108,10 @@ theorem probeWithChoice_rewrites_checked :
       MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
       MeTTaZero.evaluationRequestPattern, MeTTaZero.evaluationAnswerPattern,
       MeTTaZero.metavariable,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -133,7 +133,7 @@ def choose (left right : Pattern) : Pattern := .apply "prime-choose" [left, righ
 
 /-- A step by a rule without premise and with aligned binders relates the
 instances of its two sides under one binding. -/
-theorem instances_of_plain_rule {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+theorem instances_of_plain_rule {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {rule : RewriteRule} {initial final : Bindings} {source : Pattern}
     (plain : rule.premises = []) (correct : Pattern.isMatchCorrect rule.left = true)
     (aligned : ruleDepthAligned rule = true) (matched : initial ∈ matchPattern rule.left source)

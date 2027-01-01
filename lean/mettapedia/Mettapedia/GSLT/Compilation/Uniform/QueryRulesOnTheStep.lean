@@ -127,7 +127,7 @@ def lowerRules (inputs : String → ℕ → Bool) : List RewriteRule → Except 
           | .ok others => .ok (compiled :: others)
 
 /-- **The compiler.** -/
-def compile (inputs : String → ℕ → Bool) (language : LanguageDef) :
+def compile (inputs : String → ℕ → Bool) (language : LanguageDef.Source) :
     Except Refusal (List (RuleWithCondition ℕ Tm)) :=
   if language.equations.isEmpty && !language.hasAlgebraDeclarations then lowerRules inputs language.rewrites
   else .error .staticEquations
@@ -227,7 +227,7 @@ theorem lowerRules_origins {inputs : String → ℕ → Bool} :
             · exact ⟨rule, List.mem_cons_self .., origin⟩
             · exact (backward ρ later).imp fun _ found => ⟨List.mem_cons_of_mem _ found.1, found.2⟩
 
-variable {inputs : String → ℕ → Bool} {language : LanguageDef} {program : List (RuleWithCondition ℕ Tm)}
+variable {inputs : String → ℕ → Bool} {language : LanguageDef.Source} {program : List (RuleWithCondition ℕ Tm)}
 
 theorem compile_origins (compiled : compile inputs language = .ok program) :
     (∀ rule ∈ language.rewrites, ∃ ρ ∈ program, Origin inputs rule ρ) ∧
@@ -311,14 +311,14 @@ theorem queryVars_of_mem {relation : String} {arguments : List Pattern} {name : 
 /-! ## Exactness -/
 
 /-- The rows of the presentation's relations, as relations of the step. -/
-def relations (relEnv : RelationEnv) (language : LanguageDef) : ComputedConditions.Relations :=
+def relations (relEnv : RelationEnv) (language : LanguageDef.Source) : ComputedConditions.Relations :=
   fun f arguments value => arguments = [] ∧ ∃ relation row, f = labelCode relation ∧ value = encodeList row ∧
     row ∈ queryRows relEnv language relation row
 
 variable {relEnv : RelationEnv}
 
 /-- **A carrier of data closed under the steps**: all data, or the configurations of a machine. -/
-structure DataCarrier (relEnv : RelationEnv) (language : LanguageDef) (carrier : Pattern → Prop) : Prop where
+structure DataCarrier (relEnv : RelationEnv) (language : LanguageDef.Source) (carrier : Pattern → Prop) : Prop where
   data : ∀ term, carrier term → isData term = true
   closed : ∀ source target, carrier source → Step (engineBasePremises relEnv) language source target →
     carrier target
@@ -488,12 +488,12 @@ def counting (asked : String) : RewriteRule where
   left := .apply "N" [.fvar "x"]
   right := .apply "N" [.fvar "y"]
 
-def counter (asked : String) : LanguageDef := { LanguageDef.empty "counter" with rewrites := [counting asked] }
+def counter (asked : String) : LanguageDef.Source := { LanguageDef.Source.empty "counter" with rewrites := [counting asked] }
 
 /-- **Positive**: the input is bound by the left side. -/
 theorem counter_compiles :
     ∃ program, compile QueryPremises.Controls.firstInput (counter "x") = .ok program := by
-  simp [compile, counter, counting, LanguageDef.empty, LanguageDef.hasAlgebraDeclarations, lowerRules, lowerRule,
+  simp [compile, counter, counting, LanguageDef.Source.empty, LanguageDef.Source.hasAlgebraDeclarations, lowerRules, lowerRule,
     ruleRests, ordered, orderedList, names, namesList, restNames, restNamesList, lower?, lowerThen?, lowerQueries,
     boundAfter?, ruleDepthAligned, depthAligned, depthAlignedList, captureDepth, captureDepthList,
     QueryPremises.Controls.firstInput]
@@ -501,14 +501,14 @@ theorem counter_compiles :
 /-- **Negative**: an input bound by nothing is refused, by the rule's name. -/
 theorem unbound_refused :
     compile QueryPremises.Controls.firstInput (counter "z") = .error (.premises "count") := by
-  simp [compile, counter, counting, LanguageDef.empty, LanguageDef.hasAlgebraDeclarations, lowerRules, lowerRule,
+  simp [compile, counter, counting, LanguageDef.Source.empty, LanguageDef.Source.hasAlgebraDeclarations, lowerRules, lowerRule,
     ruleRests, ordered, orderedList, names, namesList, restNames, restNamesList, lower?, lowerThen?, lowerQueries,
     boundAfter?, ruleDepthAligned, depthAligned, depthAlignedList, captureDepth, captureDepthList,
     QueryPremises.Controls.firstInput]
 
 /-- A collection steps to what is left without one element. -/
-def dropping (kind : CollType) : LanguageDef :=
-  { LanguageDef.empty "dropping" with
+def dropping (kind : CollType) : LanguageDef.Source :=
+  { LanguageDef.Source.empty "dropping" with
     rewrites := [{ name := "drop", typeContext := [], premises := []
                    left := .apply "L" [.collection kind [.fvar "head"] (some "tail")]
                    right := .apply "L" [.collection kind [] (some "tail")] }] }
@@ -516,14 +516,14 @@ def dropping (kind : CollType) : LanguageDef :=
 /-- **Positive**: a vector with a rest. -/
 theorem dropping_compiles :
     ∃ program, compile QueryPremises.Controls.firstInput (dropping .vec) = .ok program := by
-  simp [compile, dropping, LanguageDef.empty, LanguageDef.hasAlgebraDeclarations, lowerRules, lowerRule,
+  simp [compile, dropping, LanguageDef.Source.empty, LanguageDef.Source.hasAlgebraDeclarations, lowerRules, lowerRule,
     ruleRests, ordered, orderedList, names, namesList, restNames, restNamesList, lower?, lowerThen?, lowerQueries,
     boundAfter?, ruleDepthAligned, depthAligned, depthAlignedList, captureDepth, captureDepthList]
 
 /-- **Negative**: a bag is not ordered, and is refused by the rule's name. -/
 theorem bag_refused :
     compile QueryPremises.Controls.firstInput (dropping .hashBag) = .error (.notOrdered "drop") := by
-  simp [compile, dropping, LanguageDef.empty, LanguageDef.hasAlgebraDeclarations, lowerRules, lowerRule,
+  simp [compile, dropping, LanguageDef.Source.empty, LanguageDef.Source.hasAlgebraDeclarations, lowerRules, lowerRule,
     ordered, orderedList, ruleDepthAligned, depthAligned, depthAlignedList, captureDepth, captureDepthList]
 
 end Controls

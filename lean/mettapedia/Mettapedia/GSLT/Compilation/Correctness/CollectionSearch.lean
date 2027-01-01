@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef WellSorted EquationSemantics
 open Mettapedia.OSLF.MeTTaIL.PatternEnumeration EquationSearch OpenTypingSearch OpenTypingSearch.Test
 
-variable (lang : LanguageDef)
+variable (lang : LanguageDef.Source)
 
 def declaredKind (k : CollType) (xs : List Pattern) :
     Test (∃ r ∈ lang.terms, CollectionTypedAt lang r k xs) :=

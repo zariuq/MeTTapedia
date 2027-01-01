@@ -562,11 +562,11 @@ theorem evaluate_law (environment : Environment) (outer goal : Goal)
     cases premise with
     | relationQuery relation arguments =>
       rw [results]
-      simp only [evaluate, evaluatePremise, denote, List.flatMap_map, List.drop_zero,
+      simp only [evaluate, evaluatePremise, evaluateCall, denote, List.flatMap_map, List.drop_zero,
         List.flatMap_cons, List.flatMap_nil, List.append_nil, List.nil_append]
     | freshness condition =>
       rw [results]
-      simp only [evaluate, evaluatePremise]
+      simp only [evaluate, evaluatePremise, evaluateCall]
       split
       next missing => align_with missing; simp
       next atom subject found =>
@@ -990,7 +990,7 @@ private theorem evaluatePremise_answers (environment : Environment) (outer : Goa
     (context : Context) (premise : Premise) (initial : Assignment)
     (tail : Continuation environment (.premise context premise initial) outer) :
     (evaluatePremise environment outer context premise initial tail).answers = [] := by
-  cases premise <;> simp only [evaluatePremise]
+  cases premise <;> simp only [evaluatePremise, evaluateCall]
   all_goals repeat first | rfl | split
 
 private theorem evaluateRoot_answers (environment : Environment) (outer : Goal)
@@ -1008,7 +1008,7 @@ private theorem evaluate_answers (environment : Environment) (outer goal : Goal)
   | premises context premises initial => cases premises <;> rfl
   | quantified context parameter body index elements initial =>
       cases elements <;> simp only [evaluate]
-      all_goals repeat first | rfl | split
+      split <;> rfl
   | root bound type source index => exact evaluateRoot_answers _ _ _ _ _ _ _
   | steps => rfl
 
@@ -1022,7 +1022,7 @@ theorem expand_answers_eq_nil_of_not_committing (environment : Environment) (out
   | deliver result tail =>
       cases tail <;> cases result <;> simp [Task.commits] at noncommitting
       all_goals simp only [expand, delivered]
-      all_goals repeat first | contradiction | rfl | split
+      all_goals repeat first | rfl | split
   | query request state cursor tail =>
       simp only [expand, expandQuery]
       repeat first | rfl | split

@@ -24,7 +24,7 @@ open ContextSubstitution (Assignment substitute lift)
 
 open Change (assign send)
 
-variable {L K : LanguageDef} (σ : Assignment)
+variable {L K : LanguageDef.Source} (σ : Assignment)
 
 theorem capture_again (d : Nat) (s : Frame) (bs : Bindings) :
     capture d s (values ((assign σ).fields (capture d s bs))) =
@@ -102,10 +102,10 @@ theorem reread (h : annotate L a = some t) :
   obtain ⟨_,hit,rfl⟩ := h
   simp [annotate,Application.specialize,Application.erase,Change.act,again σ _ hit]
 
-def Respects (K : LanguageDef) (p : Layout) (t : Application) :=
+def Respects (K : LanguageDef.Source) (p : Layout) (t : Application) :=
   annotate K (p.send t.erase) = some ((send p).act t)
 
-instance (K : LanguageDef) (p : Layout) (t : Application) : Decidable (Respects K p t) := by
+instance (K : LanguageDef.Source) (p : Layout) (t : Application) : Decidable (Respects K p t) := by
   unfold Respects
   infer_instance
 

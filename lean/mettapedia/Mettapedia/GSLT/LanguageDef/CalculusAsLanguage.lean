@@ -12,7 +12,7 @@ It nevertheless has its own `(T,E,R)` semantics at the meta-level.  The
 authored calculus syntax is the GSLT in
 `InferenceExtension.calculusSyntaxGSLT`; its elaboration yields a
 `ProofCalculus`, which is admitted only together with an exact five-field
-`LanguageDef`.
+`LanguageDef.Source`.
 
 An admitted definition nevertheless induces a genuine GSLT: its terms are
 ordered proof-obligation lists and one rewrite replaces the first obligation
@@ -27,7 +27,7 @@ construction, not a representation trick:
 
 Thus inference rules are rewrite rules at the meta-level of proof obligations.
 They are not object-language rewrites, equations, grammar constructors, or
-extra fields of `LanguageDef`.
+extra fields of `LanguageDef.Source`.
 -/
 
 
@@ -259,7 +259,7 @@ theorem derivation_nonempty_iff_proofSearch
 
 /-! ## Positive and negative canaries -/
 
-private def canaryLanguage : LanguageDef :=
+private def canaryLanguage : LanguageDef.Source :=
   { name := "proof-search-canary"
     types := [TypeDecl.plain "Term"]
     terms :=
@@ -277,17 +277,17 @@ private def canaryRule : RuleSchema :=
     conclusion := canaryGoal }
 
 private def canaryDefinition : CalculusLanguageDef :=
-  { toLanguageDef := canaryLanguage
+  { toSource := canaryLanguage
     judgments := [{ head := "Provable", arity := 1 }]
     rules := [canaryRule] }
 
 private theorem canaryDefinition_valid :
     canaryDefinition.isValid = true := by
   have languageValid : canaryLanguage.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly canaryLanguage <;>
-      simp [canaryLanguage, LanguageDef.typeNames, TypeDecl.plain,
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly canaryLanguage <;>
+      simp [canaryLanguage, LanguageDef.Source.typeNames, TypeDecl.plain,
         TermParam.typeExpr]
-  have definitionLanguageValid : canaryDefinition.toLanguageDef.validate = [] := by
+  have definitionLanguageValid : canaryDefinition.toSource.validate = [] := by
     simpa [canaryDefinition] using languageValid
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [definitionLanguageValid]
@@ -325,14 +325,14 @@ example :
     instantiateSchemasAt?, instantiateSchemaAt?]
 
 def emptyDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "proof-search-empty" }
+  { toSource := LanguageDef.Source.empty "proof-search-empty" }
 
 theorem emptyDefinition_valid :
     emptyDefinition.isValid = true := by
   have languageValid :
-      (LanguageDef.empty "proof-search-empty").validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [LanguageDef.empty, LanguageDef.typeNames]
+      (LanguageDef.Source.empty "proof-search-empty").validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
   simp [emptyDefinition, CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,
     CalculusLanguageDef.ruleIds, CalculusLanguageDef.judgmentSignatureValid,
     CalculusLanguageDef.judgmentHeads,

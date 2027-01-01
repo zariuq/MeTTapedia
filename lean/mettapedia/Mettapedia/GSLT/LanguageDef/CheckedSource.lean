@@ -242,7 +242,7 @@ private def fixtureRule : RuleSchema :=
     conclusion := .apply "Holds" [] }
 
 private def fixtureDefinition : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "checked-source-fixture")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "checked-source-fixture")
     { judgments := [{ head := "Holds", arity := 0 }]
       rules := [fixtureRule] }
 
@@ -264,9 +264,9 @@ private def fixtureSource : GSLTSource :=
     definition := fixtureDefinition }
 
 private theorem fixtureEmptyLanguage_validate :
-    (LanguageDef.empty "checked-source-fixture").validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty "checked-source-fixture").validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem fixtureDefinition_valid :
     fixtureDefinition.isValid = true := by

@@ -33,7 +33,8 @@ public section
 declare_syntax_cat judgmentDecl
 declare_syntax_cat judgmentSign
 declare_syntax_cat judgmentCall
-declare_syntax_cat judgmentPremise
+declare_syntax_cat judgmentPremise (behavior := both)
+declare_syntax_cat deniedJudgment
 declare_syntax_cat judgmentInference
 declare_syntax_cat judgmentFormation
 scoped syntax ident "(" langDefTypeExpr,* ")" ";" : judgmentDecl
@@ -53,6 +54,11 @@ scoped syntax langDefPattern judgmentSign langDefPattern ":" langDefPattern : ju
 scoped syntax ident str langDefPattern : judgmentCall
 scoped syntax ident str langDefPattern ":" langDefPattern : judgmentCall
 scoped syntax judgmentCall : judgmentPremise
+scoped syntax judgmentCall : deniedJudgment
+scoped syntax langDefPattern judgmentSign "_" : deniedJudgment
+scoped syntax langDefPattern judgmentSign langDefPattern ":" "_" : deniedJudgment
+scoped syntax langDefPattern judgmentSign "_" ":" "_" : deniedJudgment
+scoped syntax (priority := high) &"not" deniedJudgment : judgmentPremise
 scoped syntax "[" langDefTypeExpr "]" langDefPattern "==" langDefPattern : judgmentPremise
 scoped syntax "[" langDefTypeExpr "]" langDefPattern "/=" langDefPattern : judgmentPremise
 scoped syntax "[" langDefTypeExpr ("," langDefTypeExpr)? "]" langDefPattern "~>" langDefPattern : judgmentPremise
@@ -81,29 +87,59 @@ private def signText : TSyntax `judgmentSign → MacroM String
   | `(judgmentSign| $s:str) => return s.getString
   | other => Macro.throwErrorAt other "expected a judgment infix sign"
 
-private def expandInfix (forms : Notation.Table String) (op : TSyntax `judgmentSign)
-    (l r : TSyntax `langDefPattern) (ty : Option (TSyntax `langDefPattern)) : MacroM Term := do
+private def signedHead (forms : Notation.Table String) (op : TSyntax `judgmentSign)
+    (ascribed : Bool) : MacroM String := do
   let symbol ← signText op
-  let form := if ty.isSome then Notation.Form.ascribed symbol else .binary symbol
+  let form := if ascribed then Notation.Form.ascribed symbol else .binary symbol
   match Notation.resolve forms form with
   | .error msg => Macro.throwErrorAt op msg
-  | .ok head =>
-    let args ← (#[l,r] ++ ty.toArray).mapM expandPattern
-    `(Call.mk $(quote head) [$args,*])
+  | .ok head => pure head
 
-private def callTerm (forms : Notation.Table String) : TSyntax `judgmentCall → MacroM Term
-  | `(judgmentCall| $j:ident ( $args:langDefPattern,* )) => do
-    let ps ← args.getElems.mapM expandPattern
-    `(Call.mk $(word j) [$ps,*])
-  | `(judgmentCall| $l:langDefPattern $op:judgmentSign $r:langDefPattern : $ty:langDefPattern) =>
-    expandInfix forms op l r (some ty)
-  | `(judgmentCall| $l:langDefPattern $op:judgmentSign $r:langDefPattern) =>
-    expandInfix forms op l r none
+private abbrev CallParts := String × Array (TSyntax `langDefPattern)
+
+private def callParts (forms : Notation.Table String) : TSyntax `judgmentCall → MacroM CallParts
+  | `(judgmentCall| $j:ident ( $args:langDefPattern,* )) =>
+    return (j.getId.toString (escape := false), args.getElems)
+  | `(judgmentCall| $l:langDefPattern $op:judgmentSign $r:langDefPattern : $ty:langDefPattern) => do
+    return (← signedHead forms op true, #[l,r,ty])
+  | `(judgmentCall| $l:langDefPattern $op:judgmentSign $r:langDefPattern) => do
+    return (← signedHead forms op false, #[l,r])
   | `(judgmentCall| $x:ident $s:str $r:langDefPattern : $ty:langDefPattern) => do
-    expandInfix forms (← `(judgmentSign| $s:str)) (← `(langDefPattern| $x:ident)) r (some ty)
+    return (← signedHead forms (← `(judgmentSign| $s:str)) true, #[← `(langDefPattern| $x:ident),r,ty])
   | `(judgmentCall| $x:ident $s:str $r:langDefPattern) => do
-    expandInfix forms (← `(judgmentSign| $s:str)) (← `(langDefPattern| $x:ident)) r none
+    return (← signedHead forms (← `(judgmentSign| $s:str)) false, #[← `(langDefPattern| $x:ident),r])
   | other => Macro.throwErrorAt other "expected a judgment call"
+
+private def callTerm (forms : Notation.Table String) (j : TSyntax `judgmentCall) : MacroM Term := do
+  let (head,args) ← callParts forms j
+  let ps ← args.mapM expandPattern
+  `(Call.mk $(quote head) [$ps,*])
+
+/-- Read the input positions of a negative question. A trailing blank
+in infix notation omits an output. The caller still owes evidence for
+the denial, independently of any search bound. -/
+private def denialTerm (forms : Notation.Table String) (j : TSyntax `deniedJudgment) : MacroM Term := do
+  let (head,args) ← match j with
+    | `(deniedJudgment| $call:judgmentCall) => callParts forms call
+    | `(deniedJudgment| $l:langDefPattern $op:judgmentSign _) => do
+      pure (← signedHead forms op false, #[l])
+    | `(deniedJudgment| $l:langDefPattern $op:judgmentSign $r:langDefPattern : _) => do
+      pure (← signedHead forms op true, #[l,r])
+    | `(deniedJudgment| $l:langDefPattern $op:judgmentSign _ : _) => do
+      pure (← signedHead forms op true, #[l])
+    | other => Macro.throwErrorAt other "expected a judgment after not"
+  let mut ps := #[]
+  let mut output := false
+  for arg in args do
+    let blank := match arg with
+      | `(langDefPattern| ? $x:str) => x.getString == "_"
+      | `(langDefPattern| $x:ident) => x.getId.toString (escape := false) == "_"
+      | _ => false
+    if blank then output := true
+    else
+      if output then Macro.throwErrorAt arg "a blank in a negative judgment must be an output"
+      ps := ps.push (← expandPattern arg)
+  `(Call.mk $(quote (Notation.denialName head)) [$ps,*])
 
 private def comparison (kind : Term) (a b : TSyntax `langDefTypeExpr)
     (l r : TSyntax `langDefPattern) : MacroM Term := do
@@ -115,6 +151,8 @@ private def comparison (kind : Term) (a b : TSyntax `langDefTypeExpr)
 
 private partial def premiseTerm (forms : Notation.Table String) : TSyntax `judgmentPremise → MacroM Term
   | `(judgmentPremise| $j:judgmentCall) => do `(Premise.call $(← callTerm forms j))
+  | `(judgmentPremise| not $j:deniedJudgment) => do
+    `(Premise.call $(← denialTerm forms j))
   | `(judgmentPremise| $kw:ident $x:ident : $ty:langDefTypeExpr $assumeKw:ident $j:judgmentCall in { $body:judgmentPremise,* }) => do
     let long ← `(judgmentPremise| $kw:ident $x:ident : $ty:langDefTypeExpr in {
       $assumeKw:ident $j:judgmentCall in { $body:judgmentPremise,* } })
@@ -240,23 +278,30 @@ end Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Commands
 open Lean Elab Command Elab.Term
-open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands (readModuleData withNestingOf)
+open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands (readDocumentData withNestingOf)
 
 public meta section
 
 /-- Inspection counterpart of `#judgment_module_file`, for source comparisons.
 As in `readModuleText`, evaluate the elaborated data only in the metaprogram.
 The file command above defines ordinary terms without using this evaluator. -/
-unsafe def readJudgmentText (src : String) :
-    CommandElabM (ModuleData × List (String × Judgments.Blocks)) := do
-  let (lang, _, blocks) ← Judgments.splitFile src "<judgment module>"
-  let data ← readModuleData lang
+unsafe def readJudgmentDocument (src : String) (source : String := "<judgment module>") :
+    CommandElabM (Document × List (String × Judgments.Blocks)) := do
+  let (lang, _, blocks) ← Judgments.splitFile src source
+  let data ← readDocumentData lang
   let result ← withNestingOf lang <| liftTermElabM do
     let expr ← elabTerm (← `(($blocks : List (String × Judgments.Blocks)))) none
     synthesizeSyntheticMVarsNoPostponing
     let expr ← instantiateMVars expr
     Lean.Meta.evalExpr (List (String × Judgments.Blocks)) (← Lean.Meta.inferType expr) expr
   return (data, result)
+
+/-- A judgment theory alone determines what is derivable. Callers studying
+search order use `readJudgmentDocument` to retain the separate strategy. -/
+unsafe def readJudgmentText (src : String) :
+    CommandElabM (ModuleData × List (String × Judgments.Blocks)) := do
+  let (doc, blocks) ← readJudgmentDocument src
+  return (doc.presentation, blocks)
 
 end
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Commands

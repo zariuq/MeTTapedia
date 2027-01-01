@@ -23,7 +23,7 @@ open Mettapedia.OSLF.NativeTypes.Generation
 open CurriedBindingLanguage BindingSemanticAdmission
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 abbrev TypedSource (context : List String) (type : TypeExpr) :=
   {pattern : Pattern | HasType language FreeTypeContext.empty

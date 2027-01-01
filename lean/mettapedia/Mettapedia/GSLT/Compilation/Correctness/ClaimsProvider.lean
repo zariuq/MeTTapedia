@@ -100,7 +100,7 @@ theorem derived (x y : Pattern) :
 
 /-- Claims uses an external step guard. Use presentation steps in the
 installed language, on inputs with no dangling de Bruijn indices. -/
-def guards (l : LanguageDef) : Guards where
+def guards (l : LanguageDef.Source) : Guards where
   holds r A B x y := A = T ∧ B = T ∧ x.isWellScopedAt 0 ∧ y.isWellScopedAt 0 ∧
     match r with
     | .step => Step .empty l x y
@@ -110,14 +110,14 @@ def guards (l : LanguageDef) : Guards where
     rw [FormationLaws.Patterns.closed h.2.2.1,FormationLaws.Patterns.closed h.2.2.2.1]
     exact h
 
-def env (l : LanguageDef) (offers : List Witness) : Engine.RelationEnv where
+def env (l : LanguageDef.Source) (offers : List Witness) : Engine.RelationEnv where
   tuples
     | "derived", [x,y] =>
       if x.isWellScopedAt 0 && y.isWellScopedAt 0 &&
           offers.any (fun w => checkStep .empty l x w == some y) then [[x,y]] else []
     | _,_ => []
 
-theorem listed (l : LanguageDef) (ws : List Witness) (x y : Pattern) :
+theorem listed (l : LanguageDef.Source) (ws : List Witness) (x y : Pattern) :
     [x,y] ∈ (env l ws).tuples "derived" [x,y] ↔
       x.isWellScopedAt 0 ∧ y.isWellScopedAt 0 ∧ ∃ w ∈ ws, StepValid .empty l x w y := by
   change [x,y] ∈ (if _ then [[x,y]] else []) ↔ _
@@ -133,7 +133,7 @@ theorem lookup (a : ModuleAt files (request "Claims")) (hit : first "Claims" = s
   simp [listed,guards,Step,exists_and_left]
 
 
-def citation (l : LanguageDef) (i : Nat) :=
+def citation (l : LanguageDef.Source) (i : Nat) :=
   (env l [proof i]).tuples "derived" [sourceTerm,original]
 
 section

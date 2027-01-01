@@ -35,7 +35,7 @@ open Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax (Query)
 open Mettapedia.OSLF.NativeTypes.Runtime (Installed)
 open Mettapedia.OSLF.NativeTypes.Runtime.Description (Driver)
 
-variable {driver : Driver} {relEnv : RelationEnv} {language : LanguageDef} {m : ℕ}
+variable {driver : Driver} {relEnv : RelationEnv} {language : LanguageDef.Source} {m : ℕ}
   {positive negative : driver.Leaf → Fin m} {kindOf : ℕ → CollType} {equations : LanguageReading}
 
 /-- **The generated front door's answer** about a query's closed formula along a reading. -/

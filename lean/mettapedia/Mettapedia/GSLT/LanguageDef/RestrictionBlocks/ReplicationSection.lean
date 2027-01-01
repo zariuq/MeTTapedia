@@ -34,7 +34,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (closed_of_admissible)
 
 /-- **The ends of a chain through object terms are both object terms or neither.** -/
-theorem ObjectChain.isObject_eq {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem ObjectChain.isObject_eq {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {first second : Pattern} (chain : ObjectChain language free bound type first second) :
     isObjectPattern first = isObjectPattern second := by
   induction chain with
@@ -43,7 +43,7 @@ theorem ObjectChain.isObject_eq {language : LanguageDef} {free : FreeTypeContext
   | symm _ _ _ recurse => exact recurse.symm
   | trans _ _ _ _ _ first second => exact first.trans second
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- **A chain through object terms from a closed term ends at a closed term**, when its end carries no binder display
 name. -/

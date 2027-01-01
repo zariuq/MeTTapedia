@@ -73,7 +73,7 @@ def piSyncCommRewrite : RewriteRule where
 /-- The synchronous pi calculus: the signature of the asynchronous calculus with its output replaced, synchronous
 communication, the same parallel and restriction contexts, and the same laws: those of restriction (inaction, exchange
 of restrictions, scope extrusion) and of replication (unfolding, inaction, idempotence, distribution, duplication). -/
-def piSyncCalc : LanguageDef :=
+def piSyncCalc : LanguageDef.Source :=
   { name := "PiSyncCalc"
     types := ["Proc", "Name"]
     terms := [piCalc.terms[0], piCalc.terms[1], piCalc.terms[2], piSyncOutputRule,
@@ -83,21 +83,21 @@ def piSyncCalc : LanguageDef :=
     rewrites := [piSyncCommRewrite, piParCongRewrite, piResCongRewrite] }
 
 /-- The restriction-free fragment: the same terms and rules, with no authored equation. -/
-def piSyncParallelFragment : LanguageDef := { piSyncCalc with name := "PiSyncParallelFragment", equations := [] }
+def piSyncParallelFragment : LanguageDef.Source := { piSyncCalc with name := "PiSyncParallelFragment", equations := [] }
 
 /-! ## Admission -/
 
 theorem piSyncCommRewrite_validates :
-    LanguageDef.validateRewrite piSyncCalc piSyncCommRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    LanguageDef.Source.validateRewrite piSyncCalc piSyncCommRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [piSyncCommRewrite, piSyncCalc, piSyncOutputRule, piCalc]
 
 theorem piSync_parCong_validates :
-    LanguageDef.validateRewrite piSyncCalc piParCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite piSyncCalc piParCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T") <;>
     first
       | rfl
@@ -105,8 +105,8 @@ theorem piSync_parCong_validates :
       | rule_patterns [piParCongRewrite, piSyncCalc, piSyncOutputRule, piCalc]
 
 theorem piSync_resCong_validates :
-    LanguageDef.validateRewrite piSyncCalc piResCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite piSyncCalc piResCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T") <;>
     first
       | rfl
@@ -115,7 +115,7 @@ theorem piSync_resCong_validates :
 
 /-- The synchronous pi calculus passes the declaration gate. -/
 theorem piSyncCalc_validate_eq_nil : piSyncCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -126,7 +126,7 @@ theorem piSyncCalc_validate_eq_nil : piSyncCalc.validate = [] := by
   · intro equation membership
     simp only [piSyncCalc, List.mem_cons, List.not_mem_nil, or_false] at membership
     rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+      apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
         first
           | rfl
           | decide
@@ -145,7 +145,7 @@ theorem piSyncCalc_validate_eq_nil : piSyncCalc.validate = [] := by
 the contextual rule reads only its reduction hypothesis. -/
 theorem piSyncCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     piSyncCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     have cases : rule = piSyncCommRewrite ∨ rule = piParCongRewrite ∨ rule = piResCongRewrite := by
       have listed : rule ∈ [piSyncCommRewrite, piParCongRewrite, piResCongRewrite] := membership
@@ -176,7 +176,7 @@ theorem piSyncCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 /-- The calculus passes the ordered binding-flow gate with no relation mode. -/
 theorem piSyncCalc_executionAdmissionErrors_eq_nil :
     piSyncCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes piSyncCalc
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes piSyncCalc
     piSyncCalc_validate_eq_nil (piSyncCalc_executionFlowErrors_eq_nil [])
 
 /-! ## The interactive presentation -/

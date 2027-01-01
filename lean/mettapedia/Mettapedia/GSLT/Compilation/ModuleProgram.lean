@@ -192,7 +192,7 @@ theorem accepted_iff (library : Library) (m : Module) (type : TypeExpr) (supply 
 
 /-- Reuse kernel certificates for an authored language and its relation
 signatures to obtain the output of the public compiler at the selected sort. -/
-theorem emits_of_readings {L : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {sigs : List LogicRelationDecl}
+theorem emits_of_readings {L : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {sigs : List LogicRelationDecl}
     (loaded : (LanguageDef.ModuleSource.elaborate library m policy).toOption = some L)
     (relations : ((LanguageDef.ModuleSource.elaborateWithLogic library m policy).map
       (fun result => result.2.1.relationDeclarations)).toOption = some sigs)

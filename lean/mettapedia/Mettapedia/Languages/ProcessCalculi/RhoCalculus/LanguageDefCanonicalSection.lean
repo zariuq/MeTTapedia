@@ -1061,7 +1061,7 @@ theorem rhoNormalize_pattern (term : rhoIGSLT.toGSLT.Term) :
 
 /-- The paper-facing closed canonical section is the restriction of rho's
 reflection-indexed open section.  Its relation is explicitly the one selected
-by the admitted rho reflection fibre, not the five-field core relation. -/
+by the admitted rho reflection fibre, not the five-field presentation relation. -/
 def rhoCanonicalSection : ComputableReflectiveCanonicalSection rhoIGSLT
     rhoCalcValidatedReflective.admittedReflection :=
   rhoOpenSection.toCanonicalSection

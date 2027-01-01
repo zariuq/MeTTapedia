@@ -28,17 +28,17 @@ open Control (FrameSet packPart)
 open Control.OperatorTemplates (term args Frames Slices)
 
 variable {old new : GrammarRule} (r : Image old new) (named : namedArguments? old new)
-  {l k : Syntax.LanguageDef} (signature : Signature l k old new)
+  {l k : Syntax.LanguageDef.Source} (signature : Signature l k old new)
 
 def token (old new : GrammarRule) (x : String) := destination old new x 0
 
 def Separates (old new : GrammarRule) (u : Option String) (y : Pattern) :=
   ∀ c, y = .apply c [] → u.map (token old new) = some (token old new c) → u = some c
 
-def Unused (old new : GrammarRule) (l : Syntax.LanguageDef) :=
+def Unused (old new : GrammarRule) (l : Syntax.LanguageDef.Source) :=
   ∀ g ∈ l.terms, g.label = new.label → old.label = new.label
 
-def Recognized (l : Syntax.LanguageDef) (y : Pattern) :=
+def Recognized (l : Syntax.LanguageDef.Source) (y : Pattern) :=
   ∀ c, y = .apply c [] → ∃ g ∈ l.terms, g.label = c ∧ g.params = []
 
 theorem known {Γ F y t} (ok : HasType l F Γ y t) : Recognized l y := by
@@ -124,7 +124,7 @@ theorem receives {y : Pattern} (ok : Recognized l y) : Recognized k (term r.acti
   | _ => contradiction
 
 omit named in
-def cuts (old new : GrammarRule) (l k : Syntax.LanguageDef) : Bool :=
+def cuts (old new : GrammarRule) (l k : Syntax.LanguageDef.Source) : Bool :=
   [CollType.hashBag,.hashSet,.vec].all fun ct =>
     match (ContextualReduction.compatible l).group () ct [] none with
     | none => true

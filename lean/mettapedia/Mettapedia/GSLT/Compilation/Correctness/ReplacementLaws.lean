@@ -24,7 +24,7 @@ open LanguageDef.StructuralMorphism (mapCollectionAlgebra)
 open Control.OperatorTemplates (term args)
 
 variable {old new : GrammarRule} (r : Image old new) (named : namedArguments? old new)
-  {l k : Syntax.LanguageDef} (signature : Signature l k old new)
+  {l k : Syntax.LanguageDef.Source} (signature : Signature l k old new)
 
 def SameAlgebra (old new : GrammarRule) :=
   ∀ c, collectionParameterKind old = some c → collectionParameterKind new = some c →

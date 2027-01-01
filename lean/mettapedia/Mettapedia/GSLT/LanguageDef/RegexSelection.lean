@@ -241,7 +241,7 @@ import all Init.Control.Except
 /-!
 # Authored regex compilation and ordered observations
 
-The compiler's finite `LanguageDef` has equivalent structured and `languageDef!`
+The compiler's finite `LanguageDef.Source` has equivalent structured and `languageDef!`
 presentations. Executing its extracted equations yields the independently
 specified symbolic graph. For source patterns with an assertion-free regular
 erasure, graph reachability preserves and reflects the independent language.

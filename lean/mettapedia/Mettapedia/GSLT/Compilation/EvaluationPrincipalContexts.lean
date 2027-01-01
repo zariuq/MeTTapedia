@@ -23,10 +23,10 @@ open LanguageDef.SchemaSortInference
 open LanguageDef.EquationSortInference (rootSorts)
 open private ordinary_syntax no_collectors from Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
 
-def positionContext (l : LanguageDef) (t : TypeExpr) (r : RewriteRule) :=
+def positionContext (l : LanguageDef.Source) (t : TypeExpr) (r : RewriteRule) :=
   readingContext (.ofRule r) (pairOccurrences l r.left r.right t)
 
-private theorem one_candidate {l : LanguageDef} (valid : l.validate = []) {r : RewriteRule} {t : TypeExpr} {ctx scope}
+private theorem one_candidate {l : LanguageDef.Source} (valid : l.validate = []) {r : RewriteRule} {t : TypeExpr} {ctx scope}
     (head : ∃ h args, r.left = .apply h args) (typed : RuleTyping l {r with typeContext := ctx} scope t) :
     ruleCandidates l r = [t] := by
   obtain ⟨h,args,left⟩ := head
@@ -43,7 +43,7 @@ private theorem one_candidate {l : LanguageDef} (valid : l.validate = []) {r : R
     · rintro ⟨k,inside,prod⟩
       split at prod
       · rename_i same
-        have key : k = g := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid) inside member (same.trans label.symm)
+        have key : k = g := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid) inside member (same.trans label.symm)
         subst k; exact (Option.some.inj prod).symm.trans sort.symm
       · cases prod
     · rintro rfl; exact ⟨g,member,by simp [label,sort]⟩
@@ -72,7 +72,7 @@ theorem covered_first_order {r : RewriteRule} (quiet : r.premises = []) (a : Fir
 /-- Under ordinary first-order typing, the full public relational inference
 returns the independently computed context of source positions. It does so
 for every number of constructors and sorted variables. -/
-theorem infer_positions_of_choice {l : LanguageDef} (choice : CollectionChoiceDeterministic l) (valid : l.validate = []) {r : RewriteRule}
+theorem infer_positions_of_choice {l : LanguageDef.Source} (choice : CollectionChoiceDeterministic l) (valid : l.validate = []) {r : RewriteRule}
     {t : TypeExpr} {ctx : List (String × TypeExpr)} {scope : LanguageDef.EquationSemantics.BinderScope}
     (quiet : r.premises = []) (lhs : FirstOrder r.left) (rhs : FirstOrder r.right)
     (head : ∃ h args, r.left = .apply h args) (typed : RuleTyping l {r with typeContext := ctx} scope t)
@@ -98,7 +98,7 @@ theorem infer_positions_of_choice {l : LanguageDef} (choice : CollectionChoiceDe
   rw [inferRuleTypeContext,one_candidate valid head typed]
   simp [inferTypeContext,readings,attempts,exactList,ok,returned,Except.toOption]
 
-theorem infer_positions {l : LanguageDef} (base : BaseGrammar l) (valid : l.validate = []) {r : RewriteRule}
+theorem infer_positions {l : LanguageDef.Source} (base : BaseGrammar l) (valid : l.validate = []) {r : RewriteRule}
     {t : TypeExpr} {ctx : List (String × TypeExpr)} {scope : LanguageDef.EquationSemantics.BinderScope}
     (quiet : r.premises = []) (lhs : FirstOrder r.left) (rhs : FirstOrder r.right)
     (head : ∃ h args, r.left = .apply h args) (typed : RuleTyping l {r with typeContext := ctx} scope t)

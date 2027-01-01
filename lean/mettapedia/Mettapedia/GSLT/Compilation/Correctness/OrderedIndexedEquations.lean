@@ -65,7 +65,7 @@ theorem placed :
 set_option maxHeartbeats 0
 set_option maxRecDepth 70000
 
-theorem checked (E : RelationEnv) (L : Syntax.LanguageDef)
+theorem checked (E : RelationEnv) (L : Syntax.LanguageDef.Source)
     (agrees : L.equations = laws true) :
     rule.verify E L (.conv (s z) z) ∧
     raised.verify E L (.conv (s (s z)) (s z)) ∧
@@ -87,19 +87,19 @@ theorem received :
 
 /-- Project the actual equation table of either selection. All
 other fields of the supplied environment remain unchanged. -/
-def layer (b : Bool) (L : Syntax.LanguageDef) := {L with equations := laws b}
+def layer (b : Bool) (L : Syntax.LanguageDef.Source) := {L with equations := laws b}
 
 /-- Compile the selected Down record together with the displayed action.
 The result contains one proof for
 each occurrence, together with the full section receipt. -/
-def issue (E : RelationEnv) (L : Syntax.LanguageDef) (u : Term 0) :
+def issue (E : RelationEnv) (L : Syntax.LanguageDef.Source) (u : Term 0) :
     Option (tagFamily.Receipt [] offered asked × Proof × Proof) := do
   guard (rule.verify E L (.conv (s z) z))
   let r ← tagFamily.visit path u
   let first := Proof.under atSucc rule
   return (r,first,Proof.under atTag first)
 
-theorem issue_iff (E : RelationEnv) (L : Syntax.LanguageDef) (u : Term 0) :
+theorem issue_iff (E : RelationEnv) (L : Syntax.LanguageDef.Source) (u : Term 0) :
     (issue E L u).isSome ↔
       rule.verify E L (.conv (s z) z) ∧ u = tag offered := by
   by_cases valid : rule.verify E L (.conv (s z) z)
@@ -110,7 +110,7 @@ theorem issue_iff (E : RelationEnv) (L : Syntax.LanguageDef) (u : Term 0) :
     cases tagFamily.visit path u <;> simp
   · simp [issue,valid]
 
-theorem issue_sound {E : RelationEnv} {L : Syntax.LanguageDef} {u : Term 0}
+theorem issue_sound {E : RelationEnv} {L : Syntax.LanguageDef.Source} {u : Term 0}
     {p q : Proof} {r : tagFamily.Receipt [] offered asked}
     (issued : issue E L u = some (r,p,q)) :
     r.path.origins = [equation true] ∧ r.before = u ∧ r.after = tag asked ∧
@@ -126,11 +126,11 @@ theorem issue_sound {E : RelationEnv} {L : Syntax.LanguageDef} {u : Term 0}
   exact ⟨rfl,rfl,r.output,first,Proof.under_valid atTag _ first,r.typed⟩
 
 /-- Compare with the result of compiling the selected Down record. -/
-def compareAt (E : RelationEnv) (L : Syntax.LanguageDef) (u v : Term 0)
+def compareAt (E : RelationEnv) (L : Syntax.LanguageDef.Source) (u v : Term 0)
     (p q : Proof) : Prop :=
   (issue E L u).map (fun r => (r.1.after,r.2)) = some (v,p,q)
 
-theorem compare_iff (E : RelationEnv) (L : Syntax.LanguageDef) (u v : Term 0)
+theorem compare_iff (E : RelationEnv) (L : Syntax.LanguageDef.Source) (u v : Term 0)
     (p q : Proof) (agrees : L.equations = laws true) :
     compareAt E L u v p q ↔
       p = raised ∧ q = displayedProof ∧ u = tag offered ∧ v = tag asked := by
@@ -152,7 +152,7 @@ theorem compare_iff (E : RelationEnv) (L : Syntax.LanguageDef) (u v : Term 0)
     rw [exactIssue]
     rfl
 
-theorem alternative (E : RelationEnv) (L : Syntax.LanguageDef) (agrees : L.equations = laws true) :
+theorem alternative (E : RelationEnv) (L : Syntax.LanguageDef.Source) (agrees : L.equations = laws true) :
     let alt := displayedProof.reverse.reverse
     alt.verify E L (.conv (t (s (s z))) (t (s z))) ∧
     ¬ compareAt E L (tag offered) (tag asked) raised alt := by

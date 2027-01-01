@@ -44,7 +44,7 @@ structure Laws where
   deriving DecidableEq, Repr
 
 /-- The declared laws: kinds whose unique bare constructor flattens, with its unit. -/
-def declared (language : LanguageDef) : List Laws :=
+def declared (language : LanguageDef.Source) : List Laws :=
   [CollType.hashBag, .hashSet, .vec].filterMap fun kind =>
     match language.terms.filter (fun rule => bareKind rule == some kind) with
     | [rule] =>
@@ -297,7 +297,7 @@ structure Extrusion where
   deriving DecidableEq, Repr
 
 /-- The scope-extrusion laws among a core language's equations. -/
-def extrusions (language : LanguageDef) : List Extrusion :=
+def extrusions (language : LanguageDef.Source) : List Extrusion :=
   language.equations.filterMap fun equation =>
     match equation.left, equation.right, equation.bindings with
     | .collection kind [.apply binder [.lambda _ (.fvar body)]] (some rest),

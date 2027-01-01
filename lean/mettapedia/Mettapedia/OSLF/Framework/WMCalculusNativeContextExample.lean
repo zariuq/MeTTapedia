@@ -32,7 +32,7 @@ open Mettapedia.OSLF.Framework.WMCalculusEncoding
 open Mettapedia.OSLF.Framework.WMCalculusNativeObservation
 open Mettapedia.OSLF.Framework.WMCalculusSemantics
 
-abbrev wmLanguage : LanguageDef :=
+abbrev wmLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A context carrying a Boolean choice at every constructor stage. -/

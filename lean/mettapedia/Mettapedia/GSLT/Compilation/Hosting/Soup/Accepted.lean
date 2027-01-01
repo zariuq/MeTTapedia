@@ -65,7 +65,7 @@ theorem firstError_ok : ∀ {l : List (Except Refusal Unit)}, firstError l = .ok
 
 section Composition
 
-variable {L : LanguageDef} {soupSort bag unit : String}
+variable {L : LanguageDef.Source} {soupSort bag unit : String}
 
 /-- What the constructor of the composition is. -/
 theorem bagOf?_spec {g : GrammarRule} (found : bagOf? L g = some (soupSort, bag, unit)) :
@@ -125,7 +125,7 @@ end Composition
 
 section Rewrites
 
-variable {L : LanguageDef} {soupSort bag unit : String} {congruent : Bool} {r : RewriteRule}
+variable {L : LanguageDef.Source} {soupSort bag unit : String} {congruent : Bool} {r : RewriteRule}
 
 theorem congruence_of_classify (read : classify L soupSort r = .congruence) : LanguageSteps.Congruence r := by
   unfold classify at read
@@ -224,7 +224,7 @@ end Rewrites
 
 section Verdict
 
-variable {L : LanguageDef} {shape : Shape}
+variable {L : LanguageDef.Source} {shape : Shape}
 
 /-- **What an accepted definition is.** -/
 theorem recognize_spec (accepted : recognize L = .ok shape) :

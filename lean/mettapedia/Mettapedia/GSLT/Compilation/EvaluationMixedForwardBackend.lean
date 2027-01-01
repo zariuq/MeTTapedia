@@ -126,7 +126,7 @@ theorem mixed_forward_table {m : Machine} (covered : MixedSource m.language m.sp
 /-- This source-only finite check deliberately selects the forward backend
 for machines with a genuine declared right-hand side: a rule with a binding
 declaration that the capture convention does not read. -/
-def mixedForwardCheck (l : LanguageDef) (s : Control.AuthoredEvaluation.Spec) : Bool :=
+def mixedForwardCheck (l : LanguageDef.Source) (s : Control.AuthoredEvaluation.Spec) : Bool :=
   mixedSourceCheck l s && l.rewrites.all directionalRowCheck &&
     l.rewrites.any (fun r => r.bindings.isSome && !readsByCapture r)
 

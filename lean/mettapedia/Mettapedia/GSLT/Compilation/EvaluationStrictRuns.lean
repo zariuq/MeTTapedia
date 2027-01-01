@@ -15,7 +15,7 @@ continues in that same stack. The sole extra final move publishes the root value
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
@@ -23,7 +23,7 @@ open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)
 open Mettapedia.Machines.Refocusing (State Context Configuration Decomposition BranchingStrategy)
 open RootExecution (alphabet Ground)
 
-def realization {m : Machine} {layout : Layout} {l : LanguageDef} {sort : String}
+def realization {m : Machine} {layout : Layout} {l : LanguageDef.Source} {sort : String}
     (checked : check m layout l sort = true) (env targetEnv : RelationEnv) :
     Realization m layout l sort env targetEnv where
   Invariant := Node.Good m (alphabet m.language sort)
@@ -34,7 +34,7 @@ def realization {m : Machine} {layout : Layout} {l : LanguageDef} {sort : String
   steps := local_iff checked env targetEnv
 
 section
-variable {m : Machine} {layout : Layout} {l : LanguageDef} {sort : String}
+variable {m : Machine} {layout : Layout} {l : LanguageDef.Source} {sort : String}
 variable (checked : check m layout l sort = true) (env targetEnv : RelationEnv)
 include checked
 

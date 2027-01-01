@@ -57,12 +57,12 @@ theorem port_exact (f : Frame) (p : Premise) (safe : avoids k p) :
     emitTest k (RequestInputs.port .schematic f p) = port k f (lower k p) := by
   induction p generalizing f with
   | freshness c =>
-    simp only [lower,port,read_key,RequestInputs.port,Inputs.scope,← expression_correct,
+    simp only [lower,port,read_key,RequestInputs.port,Test.ofCall,Inputs.scope,← expression_correct,
       ScopedPatterns.nameOperand,emitTest]
     rfl
   | relationQuery label args =>
     have plain : read? k label = none := safe (label,args.length) List.mem_cons_self
-    simp only [lower,port,plain,RequestInputs.port,Inputs.scope,emitTest]
+    simp only [lower,port,plain,RequestInputs.port,Test.ofCall,Inputs.scope,emitTest]
   | forAll xs x p ih =>
     simp only [lower,port,nested k (p := p) safe,RequestInputs.port,emitTest,ih _ safe]
   | _ => rfl
@@ -100,7 +100,7 @@ theorem orient_exact (e : Equation) (dir : Orientation) (safe : ∀ p ∈ e.prem
             ScopedEquationExecution.orientedRule_premises,ports_exact k _ _ safe]
         · simp [ok,emitSide]
 
-theorem issue_eq (env : Engine.RelationEnv) (l : LanguageDef) :
+theorem issue_eq (env : Engine.RelationEnv) (l : LanguageDef.Source) :
     issue (width l) (ScopedContexts.compile env l) = program env l := by
   have rs : ((RequestInputs.translate .schematic env l).rules.map (emitCode (width l))) =
       (translate env l).rules := by

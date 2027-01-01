@@ -149,7 +149,7 @@ is retained when available. The exceptional spelling is longer than every
 name in the rule, including names used only in its binding declaration. -/
 def ruleNames (r : RewriteRule) :=
   r.typeContext.map Prod.fst ++ r.left.freeFvarNames ++ r.right.freeFvarNames ++
-  r.premises.flatMap (LanguageDef.premiseFvarNames []) ++
+  r.premises.flatMap (LanguageDef.Source.premiseFvarNames []) ++
   r.bindings.toList.flatMap (fun spec => spec.dependencies.map Prod.fst ++ spec.occurrences.map MetavariableOccurrence.name)
 
 def continuationName (r : RewriteRule) : String :=
@@ -180,16 +180,16 @@ theorem Layout.wrapperName_fresh (n : Layout) (r : RewriteRule) : n.wrapperName 
   · exact continuationName_fresh r
 
 def schemaIdentifiers (r : RewriteRule) :=
-  ruleNames r ++ LanguageDef.patternBinderNames r.left ++ LanguageDef.patternBinderNames r.right ++
-    (r.premises.flatMap LanguageDef.premisePatterns).flatMap LanguageDef.patternBinderNames ++
-    r.premises.flatMap LanguageDef.premiseForAllParams
+  ruleNames r ++ LanguageDef.Source.patternBinderNames r.left ++ LanguageDef.Source.patternBinderNames r.right ++
+    (r.premises.flatMap LanguageDef.Source.premisePatterns).flatMap LanguageDef.Source.patternBinderNames ++
+    r.premises.flatMap LanguageDef.Source.premiseForAllParams
 
-def presentationNames (l : LanguageDef) := l.typeNames ++ l.terms.map GrammarRule.label ++ l.rewrites.map RewriteRule.name
+def presentationNames (l : LanguageDef.Source) := l.typeNames ++ l.terms.map GrammarRule.label ++ l.rewrites.map RewriteRule.name
 
-def schemaNames (l : LanguageDef) := l.rewrites.flatMap schemaIdentifiers ++ l.equations.flatMap (fun e => schemaIdentifiers
+def schemaNames (l : LanguageDef.Source) := l.rewrites.flatMap schemaIdentifiers ++ l.equations.flatMap (fun e => schemaIdentifiers
   ⟨e.name,e.typeContext,e.premises,e.left,e.right,e.bindings⟩)
 
-def namespaceNames (l : LanguageDef) := presentationNames l ++ schemaNames l
+def namespaceNames (l : LanguageDef.Source) := presentationNames l ++ schemaNames l
 
 def freshStem (names : List String) : String :=
   if names.any (fun s => s.startsWith "Cek") then
@@ -209,22 +209,22 @@ private theorem freshStem_separate {names : List String} {x : String} (used : x 
     have pre : x.startsWith "Cek" = true := by rw [eq,String.startsWith_string_iff]; simp
     exact plain (List.any_eq_true.mpr ⟨_,used,pre⟩)
 
-def preferredRegisters (l : LanguageDef) := ["v","continuation"] ++
+def preferredRegisters (l : LanguageDef.Source) := ["v","continuation"] ++
   l.terms.flatMap (fun g => (List.range g.params.length).map argName) ++ l.rewrites.map continuationName
 
-def forbiddenRegisters (l : LanguageDef) :=
+def forbiddenRegisters (l : LanguageDef.Source) :=
   let labels := l.terms.map GrammarRule.label
   if (preferredRegisters l).any labels.contains then labels else []
 
 /-- Select a constructor namespace disjoint from all existing rule variables.
 On unaffected presentations the register directory is empty and the original
 source spellings are retained. -/
-def layout (l : LanguageDef) : Layout :=
+def layout (l : LanguageDef.Source) : Layout :=
   let preferred := freshStem (presentationNames l)
   let collision := (schemaNames l).any (fun name => name.startsWith preferred)
   Layout.mk (if collision then freshStem (namespaceNames l) else preferred) (forbiddenRegisters l)
 
-theorem layout_stem_fresh (l : LanguageDef) {x : String} (used : x ∈ namespaceNames l) (suffix : String) :
+theorem layout_stem_fresh (l : LanguageDef.Source) {x : String} (used : x ∈ namespaceNames l) (suffix : String) :
     x ≠ (layout l).stem ++ suffix := by
   unfold layout
   dsimp only
@@ -252,7 +252,7 @@ the new identity uses with empty dependency lists. -/
 def contractionRule (n : Layout) (r : RewriteRule) (index : Nat) (s k : String) : RewriteRule :=
   { wrapRule n r index s k with bindings := r.bindings.map (completedBindings k) }
 
-def liftRule (n : Layout) (lang : LanguageDef) (r : RewriteRule) (index : Nat) : Except Refusal (List RewriteRule) := do
+def liftRule (n : Layout) (lang : LanguageDef.Source) (r : RewriteRule) (index : Nat) : Except Refusal (List RewriteRule) := do
   let sorts := (Uniform.WellFormedCheck.ruleSorts lang r).filterMap fun | .base s => some s | _ => none
   if sorts.isEmpty then throw (.unlocatedRule r.name)
   let k := n.wrapperName r
@@ -265,21 +265,21 @@ structure Code where
 
 /-- A strategy can hide source occurrences. The surviving wrappers retain
 their source indices, multiplicity and order. -/
-abbrev RootSelection (l : LanguageDef) := {rs : List (RewriteRule × Nat) // rs.Sublist l.rewrites.zipIdx}
+abbrev RootSelection (l : LanguageDef.Source) := {rs : List (RewriteRule × Nat) // rs.Sublist l.rewrites.zipIdx}
 
-theorem RootSelection.source {l : LanguageDef} (selection : RootSelection l) {r i}
+theorem RootSelection.source {l : LanguageDef.Source} (selection : RootSelection l) {r i}
     (member : (r,i) ∈ selection.val) : l.rewrites[i]? = some r :=
   List.mk_mem_zipIdx_iff_getElem?.mp (selection.property.subset member)
 
-theorem RootSelection.strict_ordinals {l : LanguageDef} (selection : RootSelection l) :
+theorem RootSelection.strict_ordinals {l : LanguageDef.Source} (selection : RootSelection l) :
     (selection.val.map Prod.snd).Pairwise (· < ·) := by
   apply List.Pairwise.sublist (selection.property.map Prod.snd)
   rw [List.zipIdx_map_snd]
   exact List.pairwise_lt_range' 1 (by decide)
 
-abbrev allRoots (l : LanguageDef) : RootSelection l := ⟨l.rewrites.zipIdx,.refl _⟩
+abbrev allRoots (l : LanguageDef.Source) : RootSelection l := ⟨l.rewrites.zipIdx,.refl _⟩
 
-def emitFor (l : LanguageDef) (spec : Spec) (keepGuestRules : Bool)
+def emitFor (l : LanguageDef.Source) (spec : Spec) (keepGuestRules : Bool)
     (rootRows : RootSelection l := allRoots l) : Except Refusal Code := do
   let n := layout l
   let sorts := l.typeNames
@@ -298,11 +298,11 @@ def emit (m : Machine) := emitFor m.language m.spec false
 /-- The order table selects plain arguments at named base sorts. The root
 of at least one side of each source rewrite locates a base result sort.
 Both conditions are on the input grammar and typing of the rule schemata. -/
-def BaseSlotsFor (l : LanguageDef) (spec : Spec) : Prop :=
+def BaseSlotsFor (l : LanguageDef.Source) (spec : Spec) : Prop :=
   ∀ g ∈ l.terms, ∀ i ∈ spec.order g.label,
     ∃ name sort, g.params[i]? = some (.simple name (.base sort))
 
-def LocatedRootsFor (l : LanguageDef) : Prop :=
+def LocatedRootsFor (l : LanguageDef.Source) : Prop :=
   ∀ r ∈ l.rewrites, ∃ s,
     .base s ∈ (LanguageDef.EquationSortInference.rootSorts l (LanguageDef.SortedRewriting.instanceContext r) r.left).getD [] ∨
     .base s ∈ (LanguageDef.EquationSortInference.rootSorts l (LanguageDef.SortedRewriting.instanceContext r) r.right).getD []
@@ -336,7 +336,7 @@ private theorem constructor_iff (n : Layout) (s : Spec) (g : GrammarRule) :
   unfold constructorCode
   cases (s.order g.label).mapM (readSlot g) <;> simp [bind,Except.bind,pure,Except.pure]
 
-private theorem lift_iff (n : Layout) (l : LanguageDef) (r : RewriteRule) (i : Nat) :
+private theorem lift_iff (n : Layout) (l : LanguageDef.Source) (r : RewriteRule) (i : Nat) :
     (∃ out, liftRule n l r i = .ok out) ↔ ∃ s, TypeExpr.base s ∈ Uniform.WellFormedCheck.ruleSorts l r := by
   let sorts := (Uniform.WellFormedCheck.ruleSorts l r).filterMap fun | .base s => some s | _ => none
   have membership (s : String) : s ∈ sorts ↔ TypeExpr.base s ∈ Uniform.WellFormedCheck.ruleSorts l r := by
@@ -354,7 +354,7 @@ private theorem lift_iff (n : Layout) (l : LanguageDef) (r : RewriteRule) (i : N
 
 /-- The selected control roots retain the indices of their source occurrences.
 Raw guest premises still read the complete source language. -/
-theorem selected_coverage (l : LanguageDef) (spec : Spec) (guests : Bool) (rs : RootSelection l) :
+theorem selected_coverage (l : LanguageDef.Source) (spec : Spec) (guests : Bool) (rs : RootSelection l) :
     (∃ code, emitFor l spec guests rs = .ok code) ↔ BaseSlotsFor l spec ∧
       ∀ p ∈ rs.val, ∃ s, TypeExpr.base s ∈ Uniform.WellFormedCheck.ruleSorts l p.1 := by
   let n := layout l
@@ -371,7 +371,7 @@ theorem selected_coverage (l : LanguageDef) (spec : Spec) (guests : Bool) (rs : 
 
 /-- Exact coverage for emitting typed control-state syntax. Qualification
 of that syntax by the ground Transform compiler is a separate operation. -/
-theorem emitFor_coverage (l : LanguageDef) (spec : Spec) (guests : Bool) :
+theorem emitFor_coverage (l : LanguageDef.Source) (spec : Spec) (guests : Bool) :
     (∃ code, emitFor l spec guests = .ok code) ↔ BaseSlotsFor l spec ∧ LocatedRootsFor l := by
   rw [selected_coverage]
   apply and_congr_right

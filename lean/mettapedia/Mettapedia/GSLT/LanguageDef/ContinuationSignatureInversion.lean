@@ -33,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- A bare collection typed at a base sort is typed by a declared collection
 constructor of that sort, whose element type types its elements. -/
-theorem HasType.collection_base_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.collection_base_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {collectionType : CollType} {elements : List Pattern}
     {rest : Option String} {sort : String}
     (typed : HasType language free bound (.collection collectionType elements rest)
@@ -60,7 +60,7 @@ theorem HasType.collection_base_inv {language : LanguageDef} {free : FreeTypeCon
 
 /-- A substitution node is typed by typing its body under one more bound
 variable and its replacement at that variable's type. -/
-theorem HasType.subst_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.subst_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {body replacement : Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.subst body replacement) type) :
     ∃ domain, HasType language free (domain :: bound) body type ∧
@@ -80,7 +80,7 @@ theorem HasType.subst_inv {language : LanguageDef} {free : FreeTypeContext}
   | collectionConstructor _ _ _ => cases source
 
 /-- A schema variable is typed by the free context. -/
-theorem HasType.fvar_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.fvar_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {name : String} {type : TypeExpr}
     (typed : HasType language free bound (.fvar name) type) :
     free name = some type := by

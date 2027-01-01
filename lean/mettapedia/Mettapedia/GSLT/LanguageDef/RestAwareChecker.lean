@@ -40,7 +40,7 @@ theorem checkRestHasType_sound {free : FreeTypeContext} {kind : CollType}
 
 mutual
   /-- Check a raw schema against one expected type and exact contexts. -/
-  def checkSchemaHasType (language : LanguageDef) (free : FreeTypeContext)
+  def checkSchemaHasType (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Bool :=
     match pattern with
     | .bvar index => bound[index]? == some expected
@@ -84,7 +84,7 @@ mutual
         direct || authored
 
   /-- Check an ordered constructor argument spine. -/
-  def checkSchemaArguments (language : LanguageDef) (free : FreeTypeContext)
+  def checkSchemaArguments (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) : List Pattern → List TermParam → Bool
     | [], [] => true
     | argument :: arguments, parameter :: parameters =>
@@ -97,7 +97,7 @@ mutual
     | _, _ => false
 
   /-- Check every element at the same declared element type. -/
-  def checkSchemaElements (language : LanguageDef) (free : FreeTypeContext)
+  def checkSchemaElements (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) : List Pattern → TypeExpr → Bool
     | [], _ => true
     | element :: elements, elementType =>
@@ -106,7 +106,7 @@ mutual
 end
 
 theorem checkSchemaArguments_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (argumentSound : ∀ argument ∈ arguments, ∀ expected,
@@ -142,7 +142,7 @@ theorem checkSchemaArguments_sound_of
                   argumentsChecked)
 
 theorem checkSchemaElements_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (elementSound : ∀ element ∈ elements,
@@ -164,7 +164,7 @@ theorem checkSchemaElements_sound_of
 /-- A successful executable schema check produces the full rest-aware
 declarative derivation. -/
 theorem checkSchemaHasType_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (checked : checkSchemaHasType language free bound pattern expected = true) :
     HasType language free bound pattern expected := by
@@ -255,7 +255,7 @@ theorem checkSchemaHasType_sound
 /-- Search the authored base sorts for a common type of the two sides of a
 rewrite. This is sound and partial: substitutions whose eliminated variable
 has a compound type are outside the current finite candidate set. -/
-def checkRewriteHasType (language : LanguageDef) (rewrite : RewriteRule) : Bool :=
+def checkRewriteHasType (language : LanguageDef.Source) (rewrite : RewriteRule) : Bool :=
   language.types.any fun declaration =>
     checkSchemaHasType language
         (FreeTypeContext.ofList rewrite.typeContext) []
@@ -265,7 +265,7 @@ def checkRewriteHasType (language : LanguageDef) (rewrite : RewriteRule) : Bool 
         rewrite.right (.base declaration.name)
 
 theorem checkRewriteHasType_sound
-    {language : LanguageDef} {rewrite : RewriteRule}
+    {language : LanguageDef.Source} {rewrite : RewriteRule}
     (checked : checkRewriteHasType language rewrite = true) :
     RewriteHasType language rewrite := by
   simp only [checkRewriteHasType, List.any_eq_true, Bool.and_eq_true] at checked
@@ -274,7 +274,7 @@ theorem checkRewriteHasType_sound
     checkSchemaHasType_sound leftChecked,
     checkSchemaHasType_sound rightChecked⟩
 
-def checkEquationHasType (language : LanguageDef) (equation : Equation) : Bool :=
+def checkEquationHasType (language : LanguageDef.Source) (equation : Equation) : Bool :=
   language.types.any fun declaration =>
     checkSchemaHasType language
         (FreeTypeContext.ofList equation.typeContext) []
@@ -284,7 +284,7 @@ def checkEquationHasType (language : LanguageDef) (equation : Equation) : Bool :
         equation.right (.base declaration.name)
 
 theorem checkEquationHasType_sound
-    {language : LanguageDef} {equation : Equation}
+    {language : LanguageDef.Source} {equation : Equation}
     (checked : checkEquationHasType language equation = true) :
     EquationHasType language equation := by
   simp only [checkEquationHasType, List.any_eq_true, Bool.and_eq_true] at checked

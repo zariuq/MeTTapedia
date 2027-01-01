@@ -41,7 +41,7 @@ no sort its root determines.
 
 **Evaluation.** The checks evaluate by `decide_cbv`. On a large presentation `wellFormed_of_checks` and
 `compilable_of_checks` take the parts one at a time, each decided by `decide +kernel`, or by `decide_cbv` where a
-well-founded definition stops the kernel (validation, `LanguageDef.eraseBinderMetadata`).
+well-founded definition stops the kernel (validation, `LanguageDef.Source.eraseBinderMetadata`).
 -/
 
 
@@ -78,7 +78,7 @@ open Totality (WellFormed RuleWellFormed EquationWellFormed Compilable RuleCompi
 /-- Check a premise at a candidate sort of its endpoints. An explicit scoped
 step uses its declared sort, a query uses its relation signature, and a
 quantified body uses its parameter at the collection's element sort. -/
-def checkPremiseTypingAt (language : LanguageDef) (signatures : List LogicRelationDecl) (scope : BinderScope)
+def checkPremiseTypingAt (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (scope : BinderScope)
     (bound : List TypeExpr) : List (String × TypeExpr) → Premise → Bool
   | context, .congruence source target => (stepCandidates language context source target).any fun type =>
       checkPremiseTyping language signatures scope context bound type (.congruence source target)
@@ -97,7 +97,7 @@ def checkPremiseTypingAt (language : LanguageDef) (signatures : List LogicRelati
             checkPremiseTypingAt language signatures scope bound ((parameter, elementType) :: context) body
       | _ => false
 
-theorem premiseTyping_of_checkAt {language : LanguageDef} {signatures : List LogicRelationDecl}
+theorem premiseTyping_of_checkAt {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
     {scope : BinderScope} {bound : List TypeExpr} :
     ∀ {context : List (String × TypeExpr)} {premise : Premise},
       checkPremiseTypingAt language signatures scope bound context premise = true →
@@ -131,14 +131,14 @@ def binderCandidates (scope : BinderScope) : Premise → List (List TypeExpr)
 /-- **A premise is typed** under binders as many as the depth at which it steps at the binding sites `sites`
 (`ReferenceStep.premiseStepDepth?`), of no collection type, so that the binder contexts with no collection-typed
 binder stay closed under them. -/
-def checkPremiseTyped (language : LanguageDef) (signatures : List LogicRelationDecl) (scope : BinderScope)
+def checkPremiseTyped (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (scope : BinderScope)
     (sites : Pattern) (context : List (String × TypeExpr)) (premise : Premise) : Bool :=
   (binderCandidates scope premise).any fun binders =>
     (premiseStepDepth? sites premise).all (binders.length == ·) &&
       binders.all (fun binder => !isCollectionType binder) &&
       checkPremiseTypingAt language signatures scope binders context premise
 
-theorem premiseTyped_of_check {language : LanguageDef} {signatures : List LogicRelationDecl} {scope : BinderScope}
+theorem premiseTyped_of_check {language : LanguageDef.Source} {signatures : List LogicRelationDecl} {scope : BinderScope}
     {sites : Pattern} {context : List (String × TypeExpr)} {premise : Premise}
     (checked : checkPremiseTyped language signatures scope sites context premise = true) :
     ∃ binders, PremiseTyping language signatures scope context binders premise ∧
@@ -157,7 +157,7 @@ collection-typed binder: its typing, its premises typed over the variables of it
 they step at its binding sites, its instance variables
 declared once and bound by its left side or a premise, its premises reading only what is bound before them, and each
 rest of its right side matched as a rest or captured under binders of no collection type. -/
-def checkMatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef) (rule : RewriteRule)
+def checkMatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (rule : RewriteRule)
     (scope : BinderScope) (type : TypeExpr) : Bool :=
   checkRuleTyping language rule scope type &&
     rule.premises.all (checkPremiseTyped language signatures scope (captureSites rule) (premiseContext rule)) &&
@@ -168,7 +168,7 @@ def checkMatchSorted (signatures : List LogicRelationDecl) (language : LanguageD
       (restNames rule.left ++ rule.premises.flatMap premiseRests).contains name ||
         (scope name).all fun binder => !isCollectionType binder
 
-theorem matchSorted_of_check {signatures : List LogicRelationDecl} {language : LanguageDef} {rule : RewriteRule}
+theorem matchSorted_of_check {signatures : List LogicRelationDecl} {language : LanguageDef.Source} {rule : RewriteRule}
     {scope : BinderScope} {type : TypeExpr} (checked : checkMatchSorted signatures language rule scope type = true) :
     MatchSorted signatures language FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) rule scope
       type := by
@@ -184,22 +184,22 @@ theorem matchSorted_of_check {signatures : List LogicRelationDecl} {language : L
 /-- **The sorts a rule is tried at**: those the roots of its sides determine over the variables of its instances
 (`EquationSortInference.rootSorts`). Every typing of a rule whose left root determines sorts is at one of them
 (`EquationSortInference.rootSorts_complete`). -/
-def ruleSorts (language : LanguageDef) (rule : RewriteRule) : List TypeExpr :=
+def ruleSorts (language : LanguageDef.Source) (rule : RewriteRule) : List TypeExpr :=
   ((rootSorts language (instanceContext rule) rule.left).getD [] ++
     (rootSorts language (instanceContext rule) rule.right).getD []).eraseDups
 
 /-- **The scope a rule's sides give it at a sort**: the binders above the first occurrence of each variable
 (`SchemaSortInference.pairOccurrences`). -/
-def ruleScope (language : LanguageDef) (rule : RewriteRule) (type : TypeExpr) : BinderScope :=
+def ruleScope (language : LanguageDef.Source) (rule : RewriteRule) (type : TypeExpr) : BinderScope :=
   scopeOf (pairOccurrences language rule.left rule.right type)
 
 /-- **A check that a rule is well-formed**: matching sorts it at a sort its sides determine, at the scope their first
 occurrences give. -/
-def checkRuleWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef) (rule : RewriteRule) : Bool :=
+def checkRuleWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   (ruleSorts language rule).any fun type =>
     checkMatchSorted signatures language rule (ruleScope language rule type) type
 
-theorem ruleWellFormed_of_check {signatures : List LogicRelationDecl} {language : LanguageDef} {rule : RewriteRule}
+theorem ruleWellFormed_of_check {signatures : List LogicRelationDecl} {language : LanguageDef.Source} {rule : RewriteRule}
     (checked : checkRuleWellFormed signatures language rule = true) : RuleWellFormed signatures language rule := by
   obtain ⟨type, -, matched⟩ := List.any_eq_true.mp checked
   exact ⟨⟨_, type, matchSorted_of_check matched⟩⟩
@@ -230,13 +230,13 @@ theorem mem_orientations (orientation : Orientation) : orientation ∈ orientati
 (`EquationSorts.orientationSorts`), at the scope its sides give there (`EquationSortInference.orientationScope`): the
 check of a rule's matching at that scope and sort (`checkMatchSorted`). A variable only a premise holds is under no
 binder of either side, so its scope there is empty, and its premises are checked there. -/
-def checkOrientationSorted (signatures : List LogicRelationDecl) (language : LanguageDef) (equation : Equation)
+def checkOrientationSorted (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (equation : Equation)
     (orientation : Orientation) : Bool :=
   (EquationSorts.orientationSorts language equation orientation).all fun type =>
     checkMatchSorted signatures language (orientedRule equation orientation)
       (orientationScope language equation orientation type) type
 
-theorem matchSorted_of_orientation {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem matchSorted_of_orientation {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {equation : Equation} {orientation : Orientation}
     (checked : checkOrientationSorted signatures language equation orientation = true) {type : TypeExpr}
     (member : type ∈ EquationSorts.orientationSorts language equation orientation) :
@@ -246,14 +246,14 @@ theorem matchSorted_of_orientation {signatures : List LogicRelationDecl} {langua
 
 /-- **A check that an equation is well-formed**: read by the ordinary matcher, each orientation that binds its
 variables matches sorted at its sorts; read under its binding declaration, its declared names are distinct. -/
-def checkEquationWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef) (equation : Equation) :
+def checkEquationWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (equation : Equation) :
     Bool :=
   (!readsRaw equation || orientations.all fun orientation =>
       !EquationSorts.bindsDeclared (orientedRule equation orientation) ||
         checkOrientationSorted signatures language equation orientation) &&
     (readsRaw equation || decide (equation.typeContext.map Prod.fst).Nodup)
 
-theorem equationWellFormed_of_check {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem equationWellFormed_of_check {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {equation : Equation} (checked : checkEquationWellFormed signatures language equation = true) :
     EquationWellFormed signatures language equation := by
   simp only [checkEquationWellFormed, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', List.all_eq_true,
@@ -275,7 +275,7 @@ theorem equationWellFormed_of_check {signatures : List LogicRelationDecl} {langu
 /-- **A check that the compiler reads an equation**: an orientation of it has clauses; read by the ordinary matcher,
 its premises read canonical patterns, and the freshness tests of each orientation with clauses read only matched
 rests; read under its binding declaration, the clauses under the declaration read each orientation with clauses. -/
-def checkEquationCompilable (language : LanguageDef) (equation : Equation) : Bool :=
+def checkEquationCompilable (language : LanguageDef.Source) (equation : Equation) : Bool :=
   orientations.any (EquationRules.orientationEmitted language equation) &&
     (!readsRaw equation || (equation.premises.all premiseCanonical &&
       orientations.all fun orientation => !EquationRules.orientationEmitted language equation orientation ||
@@ -285,7 +285,7 @@ def checkEquationCompilable (language : LanguageDef) (equation : Equation) : Boo
       !EquationRules.orientationEmitted language equation orientation ||
         EquationRules.orientationDeclaredReads equation orientation)
 
-theorem equationCompilable_iff_check {language : LanguageDef} {equation : Equation} :
+theorem equationCompilable_iff_check {language : LanguageDef.Source} {equation : Equation} :
     EquationCompilable language equation ↔ checkEquationCompilable language equation = true := by
   simp only [checkEquationCompilable, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true,
     List.all_eq_true]
@@ -330,14 +330,14 @@ theorem equationCompilable_iff_check {language : LanguageDef} {equation : Equati
 
 /-- **A check that a presentation is well-formed**, against relation signatures: it validates, and each of its rules
 and equations passes its check. -/
-def checkWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef) : Bool :=
+def checkWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef.Source) : Bool :=
   language.validate.isEmpty &&
     language.rewrites.all (checkRuleWellFormed signatures language) &&
     language.equations.all (checkEquationWellFormed signatures language)
 
 /-- **A validated presentation whose rules and equations pass their checks is well-formed.** Each hypothesis can be
-decided on its own, by the evaluation that reduces it, validation row by row (`LanguageDef.validate_eq_nil_of_rows`). -/
-theorem wellFormed_of_checks {signatures : List LogicRelationDecl} {language : LanguageDef}
+decided on its own, by the evaluation that reduces it, validation row by row (`LanguageDef.Source.validate_eq_nil_of_rows`). -/
+theorem wellFormed_of_checks {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (valid : language.validate = []) (rules : language.rewrites.all (checkRuleWellFormed signatures language) = true)
     (equations : language.equations.all (checkEquationWellFormed signatures language) = true) :
     WellFormed signatures language :=
@@ -345,24 +345,24 @@ theorem wellFormed_of_checks {signatures : List LogicRelationDecl} {language : L
     fun equation inside => equationWellFormed_of_check (List.all_eq_true.mp equations equation inside)⟩
 
 /-- **The check is sound**: a presentation it accepts is well-formed. -/
-theorem wellFormed_of_check {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem wellFormed_of_check {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (checked : checkWellFormed signatures language = true) : WellFormed signatures language := by
   simp only [checkWellFormed, Bool.and_eq_true, List.isEmpty_iff] at checked
   exact wellFormed_of_checks checked.1.1 checked.1.2 checked.2
 
 /-- **A check that the compiler reads a presentation**: it reads each of its rules and equations. -/
-def checkCompilable (language : LanguageDef) : Bool :=
+def checkCompilable (language : LanguageDef.Source) : Bool :=
   language.rewrites.all checkRuleCompilable && language.equations.all (checkEquationCompilable language)
 
 /-- **A presentation whose rules and equations pass their checks is compilable.** Each hypothesis can be decided on its
 own. -/
-theorem compilable_of_checks {language : LanguageDef} (rules : language.rewrites.all checkRuleCompilable = true)
+theorem compilable_of_checks {language : LanguageDef.Source} (rules : language.rewrites.all checkRuleCompilable = true)
     (equations : language.equations.all (checkEquationCompilable language) = true) : Compilable language :=
   ⟨fun rule inside => ruleCompilable_iff_check.mpr (List.all_eq_true.mp rules rule inside),
     fun equation inside => equationCompilable_iff_check.mpr (List.all_eq_true.mp equations equation inside)⟩
 
 /-- **The check is exact**: it accepts exactly the presentations the compiler reads. -/
-theorem compilable_iff_check {language : LanguageDef} : Compilable language ↔ checkCompilable language = true := by
+theorem compilable_iff_check {language : LanguageDef.Source} : Compilable language ↔ checkCompilable language = true := by
   simp only [checkCompilable, Bool.and_eq_true]
   constructor
   · intro compilable
@@ -376,7 +376,7 @@ theorem compilable_iff_check {language : LanguageDef} : Compilable language ↔ 
 
 mutual
   /-- **A typed schema applies only constructors of the grammar.** -/
-  theorem constructorsWithin_of_typed {language : LanguageDef} {metaContext : MetaContext} :
+  theorem constructorsWithin_of_typed {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         ScopedHasType language metaContext bound pattern type →
           ConstructorsWithin (· ∈ language.terms.map (·.label)) pattern
@@ -395,7 +395,7 @@ mutual
     | _, _, _, .collection elements _ => elementsWithin_of_typed elements
     | _, _, _, .collectionConstructor _ _ elements _ => elementsWithin_of_typed elements
 
-  theorem argumentsWithin_of_typed {language : LanguageDef} {metaContext : MetaContext} :
+  theorem argumentsWithin_of_typed {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
         ScopedArgumentsHaveTypes language metaContext bound arguments parameters →
           ConstructorListWithin (· ∈ language.terms.map (·.label)) arguments
@@ -403,7 +403,7 @@ mutual
     | _, _, _, .cons _ _ argument arguments =>
         ⟨constructorsWithin_of_typed argument, argumentsWithin_of_typed arguments⟩
 
-  theorem elementsWithin_of_typed {language : LanguageDef} {metaContext : MetaContext} :
+  theorem elementsWithin_of_typed {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {elements : List Pattern} {element : TypeExpr},
         ScopedElementsHaveType language metaContext bound elements element →
           ConstructorListWithin (· ∈ language.terms.map (·.label)) elements
@@ -414,14 +414,14 @@ end
 /-- **The sorts no typing of a rule reaches**, by what its sides' roots determine
 (`EquationSortInference.rootSorts`): those of its left side that its right side's root excludes. Every typing is at a
 sort both roots determine (`EquationSortInference.rootSorts_complete`). -/
-def rootsApart (language : LanguageDef) (rule : RewriteRule) : Bool :=
+def rootsApart (language : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   match rootSorts language (instanceContext rule) rule.left, rootSorts language (instanceContext rule) rule.right with
   | some lefts, some rights => lefts.all fun type => !rights.contains type
   | _, _ => false
 
 /-- **A left side with no variables is typed at none of the sorts its root determines**, in the empty context, which
 answers what every context answers on it. -/
-def closedLeftUntyped (language : LanguageDef) (rule : RewriteRule) : Bool :=
+def closedLeftUntyped (language : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   rule.left.freeFvarNames.isEmpty && noExplicitSubst rule.left &&
     match rootSorts language (instanceContext rule) rule.left with
     | some lefts => lefts.all fun type =>
@@ -431,13 +431,13 @@ def closedLeftUntyped (language : LanguageDef) (rule : RewriteRule) : Bool :=
 /-- **A refutation of a rule's well-formedness**: a declared variable no instance binds; a side applying a label the
 grammar does not have; sides whose roots determine no common sort; or a left side with no variables typed at no sort
 its root determines. -/
-def refutesRule (language : LanguageDef) (rule : RewriteRule) : Bool :=
+def refutesRule (language : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   !EquationSorts.bindsDeclared rule ||
     !checkConstructorsIn (language.terms.map (·.label)) rule.left ||
     !checkConstructorsIn (language.terms.map (·.label)) rule.right ||
     rootsApart language rule || closedLeftUntyped language rule
 
-theorem not_ruleTyping_of_rootsApart {language : LanguageDef} {rule : RewriteRule}
+theorem not_ruleTyping_of_rootsApart {language : LanguageDef.Source} {rule : RewriteRule}
     (apart : rootsApart language rule = true) {scope : BinderScope} {type : TypeExpr} :
     ¬ RuleTyping language rule scope type := by
   intro typed
@@ -450,7 +450,7 @@ theorem not_ruleTyping_of_rootsApart {language : LanguageDef} {rule : RewriteRul
     cases excluded
   · cases apart
 
-theorem not_ruleTyping_of_closedLeftUntyped {language : LanguageDef} {rule : RewriteRule}
+theorem not_ruleTyping_of_closedLeftUntyped {language : LanguageDef.Source} {rule : RewriteRule}
     (untyped : closedLeftUntyped language rule = true) {scope : BinderScope} {type : TypeExpr} :
     ¬ RuleTyping language rule scope type := by
   intro typed
@@ -467,7 +467,7 @@ theorem not_ruleTyping_of_closedLeftUntyped {language : LanguageDef} {rule : Rew
   · cases lefts
 
 /-- **A refuted rule is not well-formed.** -/
-theorem not_ruleWellFormed_of_refutes {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem not_ruleWellFormed_of_refutes {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {rule : RewriteRule} (refuted : refutesRule language rule = true) : ¬ RuleWellFormed signatures language rule := by
   rintro ⟨⟨scope, type, sorted⟩⟩
   simp only [refutesRule, Bool.or_eq_true, Bool.not_eq_true'] at refuted
@@ -483,11 +483,11 @@ theorem not_ruleWellFormed_of_refutes {signatures : List LogicRelationDecl} {lan
 
 /-- **A refutation of a presentation's well-formedness**, against every set of relation signatures: it does not
 validate, or one of its rules is refuted. -/
-def refutesWellFormed (language : LanguageDef) : Bool :=
+def refutesWellFormed (language : LanguageDef.Source) : Bool :=
   !language.validate.isEmpty || language.rewrites.any (refutesRule language)
 
 /-- **The refutation is sound**: a presentation it refutes is well-formed against no relation signatures. -/
-theorem not_wellFormed_of_refutes {language : LanguageDef} (refuted : refutesWellFormed language = true)
+theorem not_wellFormed_of_refutes {language : LanguageDef.Source} (refuted : refutesWellFormed language = true)
     (signatures : List LogicRelationDecl) : ¬ WellFormed signatures language := by
   intro wellFormed
   simp only [refutesWellFormed, Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true] at refuted

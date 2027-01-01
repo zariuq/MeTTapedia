@@ -418,7 +418,7 @@ theorem ambient_raw_read {equation : Equation} (member : equation ∈ ambientCor
 
 /-- **The laws of the ambient calculus are plain**, in any language with them: none has premises, and a raw one is read
 in both orientations and instantiates its other side plainly. -/
-theorem ambient_plain {language : LanguageDef} (laws : language.equations = ambientCoreCalc.equations) :
+theorem ambient_plain {language : LanguageDef.Source} (laws : language.equations = ambientCoreCalc.equations) :
     PlainLaws language where
   premises _ member := ambient_premises_nil (laws ▸ member)
   read _ member raw orientation := ambient_raw_read (laws ▸ member) raw orientation

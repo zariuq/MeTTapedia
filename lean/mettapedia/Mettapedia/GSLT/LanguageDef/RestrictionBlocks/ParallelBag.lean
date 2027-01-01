@@ -44,7 +44,7 @@ structure NamedMultiset (rule : GrammarRule) (proc : String) : Prop where
 
 /-- **A parallel bag beside named multisets**: the bare bag over the process sort with its unit, and every other
 constructor either free of collections or a named multiset operator whose label is listed. -/
-structure ParallelBag (language : LanguageDef) (bag : GrammarRule) (unit : String) (multisets : List String) :
+structure ParallelBag (language : LanguageDef.Source) (bag : GrammarRule) (unit : String) (multisets : List String) :
     Prop where
   bagAuthored : bag ∈ language.terms
   bagShape : ∃ parameterName, bag.params = [.simple parameterName (.collection .hashBag (.base bag.category))]
@@ -58,7 +58,7 @@ structure ParallelBag (language : LanguageDef) (bag : GrammarRule) (unit : Strin
 
 namespace ParallelBag
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : String} {multisets : List String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : String} {multisets : List String}
 
 /-- A bare bag presentation is a parallel bag with no named multisets. -/
 theorem ofBare (laws : BareBagPresentation language bag (some unit)) : ParallelBag language bag unit [] where

@@ -27,18 +27,18 @@ open Syntax
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open CarrierChoices (Prepared Selection parts)
 
-variable (e : Entry) (l : LanguageDef)
+variable (e : Entry) (l : LanguageDef.Source)
 
 /-- Both views normalize the same declarations, including binder names.
 The first keeps the explicit head K of a bare collection K(M). -/
-def labelled : LanguageDef := normalizeSyntax (presented e.name e.value)
+def labelled : LanguageDef.Source := normalizeSyntax (presented e.name e.value)
 
 theorem projection :
     ContextualApplications.language (normalizeSyntax
       (CoreReduction.unwrapLanguage (presented e.name e.value))) = .ok e.language :=
   e.checked
 
-def labelledAt (source : LanguageDef) (i : Nat) : Option Prepared := do
+def labelledAt (source : LanguageDef.Source) (i : Nat) : Option Prepared := do
   let r ← source.rewrites[i]?
   let t ← (ContextualApplications.lower r).toOption
   (DeclaredApplications.prepare t).toOption
@@ -49,7 +49,7 @@ def rawAt (i : Nat) : Option Prepared := do
   let r ← e.language.rewrites[i]?
   (DeclaredApplications.prepare r).toOption
 
-def permitsAt (source : LanguageDef) (i : Nat) (cs : List (CollectionViews.Choice l)) : Bool :=
+def permitsAt (source : LanguageDef.Source) (i : Nat) (cs : List (CollectionViews.Choice l)) : Bool :=
   match labelledAt source i, e.rawAt i with
   | some source, some raw =>
     match CollectionViews.apply (l := l) raw cs with

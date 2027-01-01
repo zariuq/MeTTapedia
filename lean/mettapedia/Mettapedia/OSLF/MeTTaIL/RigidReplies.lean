@@ -19,13 +19,13 @@ namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 open Syntax Match Engine
 
-def RigidReplies (T : Setoid Pattern) (env : RelationEnv) (l : LanguageDef) (name : String) : Prop :=
+def RigidReplies (T : Setoid Pattern) (env : RelationEnv) (l : LanguageDef.Source) (name : String) : Prop :=
   ∀ ask row, row ∈ builtinRelationTuples l name ask ++ env.tuples name ask →
     ∀ x ∈ row, ∀ y, T.r x y → x = y
 
 namespace RigidReplies
 
-variable {T : Setoid Pattern} {env : RelationEnv} {l : LanguageDef} {n : String}
+variable {T : Setoid Pattern} {env : RelationEnv} {l : LanguageDef.Source} {n : String}
     {bs out : Bindings} {args : List Pattern} {scope : Option Frame}
 
 theorem query (rigid : RigidReplies T env l n)
@@ -47,7 +47,7 @@ theorem query (rigid : RigidReplies T env l n)
   rw [Guard.read_query,Guard.query,List.mem_flatMap]
   exact ⟨row,provided,List.mem_filterMap.mpr ⟨extension,accepted,merged⟩⟩
 
-def Supported (T : Setoid Pattern) (env : RelationEnv) (l : LanguageDef) : Premise → Prop
+def Supported (T : Setoid Pattern) (env : RelationEnv) (l : LanguageDef.Source) : Premise → Prop
   | .freshness _ => True
   | .relationQuery name _ => RigidReplies T env l name
   | .forAll _ _ p => Supported T env l p

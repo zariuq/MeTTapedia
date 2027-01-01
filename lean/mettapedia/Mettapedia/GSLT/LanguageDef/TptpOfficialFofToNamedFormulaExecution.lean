@@ -77,7 +77,7 @@ def rootMatches (label : String) (rule : RewriteRule) : Bool :=
   | _ => true
 
 theorem applyRuleUsing_eq_nil_of_root_mismatch
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (rule : RewriteRule)
     (label : String) (arguments : List Pattern)
     (mismatch : rootMatches label rule = false) :
@@ -85,7 +85,7 @@ theorem applyRuleUsing_eq_nil_of_root_mismatch
   Mettapedia.OSLF.MeTTaIL.ContextualStep.applyRuleUsing_eq_nil_of_root_mismatch base lang recursiveStep rule label arguments mismatch
 
 theorem flatMap_eq_root_filter
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern)
     (label : String) (arguments : List Pattern) (rules : List RewriteRule) :
     rules.flatMap (fun rule =>
@@ -98,7 +98,7 @@ theorem flatMap_eq_root_filter
 /-- Root dispatch is exact: filtering structurally impossible rule roots
 preserves the complete ordered reduct list. -/
 theorem rewriteAt_eq_root_filter
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (label : String) (arguments : List Pattern) :
     rewriteAt base lang (fuel + 1) (.apply label arguments) =
       (lang.rewrites.filter (rootMatches label)).flatMap fun rule =>

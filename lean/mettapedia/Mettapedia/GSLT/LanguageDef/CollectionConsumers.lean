@@ -31,20 +31,20 @@ namespace Mettapedia.GSLT.LanguageDef.CollectionConsumers
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def petri? : Except ModuleSource.Error LanguageDef := CollectionPetri.language
-def reachability? : Except ModuleSource.Error LanguageDef := CollectionReachability.language
+def petri? : Except ModuleSource.Error LanguageDef.Source := CollectionPetri.language
+def reachability? : Except ModuleSource.Error LanguageDef.Source := CollectionReachability.language
 
-def emptyLanguage : LanguageDef :=
+def emptyLanguage : LanguageDef.Source :=
   { «name» := "", «types» := [], «terms» := [], «equations» := [], «rewrites» := [] }
 
-def petriSource : LanguageDef := petri?.toOption.getD emptyLanguage
-def reachabilitySource : LanguageDef := reachability?.toOption.getD emptyLanguage
+def petriSource : LanguageDef.Source := petri?.toOption.getD emptyLanguage
+def reachabilitySource : LanguageDef.Source := reachability?.toOption.getD emptyLanguage
 
 /-- The core of the Petri presentation, a closed term (`petri_core`). -/
-def petri : LanguageDef := module_language_view% ((petriSource.toCore.toOption).map (·.language))
+def petri : LanguageDef.Source := module_language_view% ((petriSource.toCore.toOption).map (·.language))
 
 /-- The core of the graph presentation, a closed term (`reachability_core`). -/
-def reachability : LanguageDef := module_language_view% ((reachabilitySource.toCore.toOption).map (·.language))
+def reachability : LanguageDef.Source := module_language_view% ((reachabilitySource.toCore.toOption).map (·.language))
 
 /-- `petri` is the core of the Petri presentation. -/
 theorem petri_core : (petriSource.toCore.toOption).map (·.language) = some petri := by decide +kernel
@@ -53,7 +53,7 @@ theorem petri_core : (petriSource.toCore.toOption).map (·.language) = some petr
 theorem reachability_core : (reachabilitySource.toCore.toOption).map (·.language) = some reachability := by
   decide +kernel
 
-private theorem loaded {reading : Except ModuleSource.Error LanguageDef}
+private theorem loaded {reading : Except ModuleSource.Error LanguageDef.Source}
     (present : reading.toOption.isSome = true) : reading = .ok (reading.toOption.getD emptyLanguage) := by
   cases reading <;> first | rfl | contradiction
 
@@ -68,7 +68,7 @@ def graph (items : List Pattern) : Pattern := .collection .hashSet items none
 def token (label : String) : Pattern := .apply label []
 def edge (source target : String) : Pattern := .apply "Edge" [token source, token target]
 
-def snapshot (language : LanguageDef) : GeneralExecutionAdmission.Snapshot :=
+def snapshot (language : LanguageDef.Source) : GeneralExecutionAdmission.Snapshot :=
   ⟨language, [], ⟨[], [], []⟩⟩
 
 /-- Rules transform entire markings/fact sets; they do not reduce inside a

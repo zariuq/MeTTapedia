@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Languages.Lean.Spec.Check
+public import Mettapedia.Languages.Lean.Spec.BodySearch
 public import Mettapedia.Languages.Lean.Spec.Invariants
 
 /-!
@@ -527,7 +528,7 @@ theorem checkDecl_sound {policy : AxiomPolicy} {fuel : Nat} (hL : ∀ df ∈ eqL
       have hle := Env.LE.extend (ci := .defnInfo nm U ty v .unsafe) hf
       exact .addUnsafeDef nm U ty v w hf ((isQuotFamily_eq nm).trans hq) (hpol'.1 rfl)
         (levelWF_of_B hwT) (levelWF_of_B hwV) hc (sortChecked_sound hL (hA _ _) hw)
-        (check_sound hL (fun op hop Γ m n => (hA _ _ op hop Γ m n).envMono hle.lookup
+        (BodySearch.checked hL (fun op hop Γ m n => (hA _ _ op hop Γ m n).envMono hle.lookup
           (fun _ h => h)) hv)
     · next hs =>
       simp only [Bool.and_eq_true, Option.isSome_iff_exists] at hb
@@ -635,7 +636,7 @@ theorem checkDecl_sound {policy : AxiomPolicy} {fuel : Nat} (hL : ∀ df ∈ eqL
       obtain ⟨d, hd, rfl⟩ := hmem d' hd'
       have hv' := hv d hd
       rw [extendN_eq, ← hinfos] at hv'
-      exact check_sound hL (fun op hop Γ m n => (hA _ _ op hop Γ m n).envMono hle.lookup
+      exact BodySearch.checked hL (fun op hop Γ m n => (hA _ _ op hop Γ m n).envMono hle.lookup
         (fun _ h => h)) hv'
 
 /-- A declaration step before a sequence. -/

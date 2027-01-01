@@ -21,13 +21,13 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 def appendRows (provider : ProviderSnapshot) (rows : List ProviderRow) : ProviderSnapshot :=
   {provider with rows := provider.rows ++ rows}
 
-def checkRows (language : LanguageDef) (free : FreeTypeContext)
+def checkRows (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider : ProviderSnapshot) (rows : List ProviderRow) : Bool :=
   rows.all fun row => match signature? provider row.relation row.values.length with
     | none => false
     | some signature => checkRow language free [] signature row
 
-def appendChecked? (language : LanguageDef) (free : FreeTypeContext)
+def appendChecked? (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider : ProviderSnapshot) (rows : List ProviderRow) : Option ProviderSnapshot :=
   if checkRows language free provider rows then some (appendRows provider rows) else none
 
@@ -60,14 +60,14 @@ theorem row_membership (provider : ProviderSnapshot) (rows : List ProviderRow) (
     row ∈ (appendRows provider rows).rows ↔ row ∈ provider.rows ∨ row ∈ rows := by
   simp [appendRows]
 
-theorem check_closed_append (language : LanguageDef) (free : FreeTypeContext)
+theorem check_closed_append (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider : ProviderSnapshot) (rows : List ProviderRow) :
     checkProviderClosed language free (appendRows provider rows) =
       (checkProviderClosed language free provider && checkRows language free provider rows) := by
   simp [checkProviderClosed, appendRows, checkRows, signature?, List.all_append, Bool.and_assoc]
   rfl
 
-theorem checked_typing (language : LanguageDef) (free : FreeTypeContext)
+theorem checked_typing (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider result : ProviderSnapshot) (rows : List ProviderRow)
     (old : checkProviderClosed language free provider = true)
     (appended : appendChecked? language free provider rows = some result) :
@@ -82,12 +82,12 @@ theorem checked_typing (language : LanguageDef) (free : FreeTypeContext)
 private def controlProvider : ProviderSnapshot :=
   {signatures := [⟨"old", [], []⟩, ⟨"new", [], []⟩], rows := [⟨"old", []⟩]}
 
-#guard (appendChecked? (LanguageDef.empty "cache") (FreeTypeContext.ofList [])
+#guard (appendChecked? (LanguageDef.Source.empty "cache") (FreeTypeContext.ofList [])
   controlProvider [⟨"new", []⟩]).map (fun provider => provider.rows) ==
     some [⟨"old", []⟩, ⟨"new", []⟩]
-#guard (appendChecked? (LanguageDef.empty "cache") (FreeTypeContext.ofList [])
+#guard (appendChecked? (LanguageDef.Source.empty "cache") (FreeTypeContext.ofList [])
   controlProvider [⟨"missing", []⟩]).isNone
-#guard (appendChecked? (LanguageDef.empty "cache") (FreeTypeContext.ofList [])
+#guard (appendChecked? (LanguageDef.Source.empty "cache") (FreeTypeContext.ofList [])
   controlProvider [⟨"new", [.fvar "wrong-arity"]⟩]).isNone
 
 #print axioms original_row_at

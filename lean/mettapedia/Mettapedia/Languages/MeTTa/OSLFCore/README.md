@@ -22,7 +22,7 @@ provides:
   decidable equality — the data every other MeTTa layer manipulates;
 - an `Atomspace` (a `Multiset Atom`) with `add`/`remove`/`query`;
 - structural pattern matching with variable capture, and rewrite rules; and
-- `mettaFullLegacy`, an OSLF `LanguageDef` instance giving MeTTa an explicit
+- `mettaFullLegacy`, an OSLF `LanguageDef.Source` instance giving MeTTa an explicit
   machine `State` and core instructions (Eval, Unify, Chain, Return).
 
 It is deliberately the *proof-composition* representation, not the executable
@@ -55,7 +55,7 @@ typed TwoSortKernel.
 | File | Contents |
 |------|----------|
 | `State.lean` | Explicit `State` sort: instruction stream + atomspace |
-| `FullLanguageDef.lean` | `mettaFullLegacy` — full-oriented OSLF `LanguageDef` client; explicit `State`/`Instr`/`Atom`/`Space` sorts; premise-driven equation lookup (`eqnLookup`), core instruction branches (Eval, Unify, Chain, Return) |
+| `FullLanguageDef.lean` | `mettaFullLegacy` — full-oriented OSLF `LanguageDef.Source` client; explicit `State`/`Instr`/`Atom`/`Space` sorts; premise-driven equation lookup (`eqnLookup`), core instruction branches (Eval, Unify, Chain, Return) |
 | `FullPremises.lean` | Premises for the full language def (`typeOf`, `cast`, `groundedCall` hooks) |
 | `FullLanguageTests.lean` | Integration tests for the full language def |
 
@@ -111,7 +111,7 @@ rg -n --glob '*.lean' 'native_decide' .
 
 ## References
 
-- Lucius Gregory Meredith, Ben Goertzel, Jonathan Warrell, Adam Vandervorst, [*Meta-MeTTa: an operational semantics for MeTTa*](https://arxiv.org/abs/2305.17218) (arXiv:2305.17218, 2023) — the operational semantics this atom algebra and `LanguageDef` instance follow.
+- Lucius Gregory Meredith, Ben Goertzel, Jonathan Warrell, Adam Vandervorst, [*Meta-MeTTa: an operational semantics for MeTTa*](https://arxiv.org/abs/2305.17218) (arXiv:2305.17218, 2023) — the operational semantics this atom algebra and `LanguageDef.Source` instance follow.
 - Ben Goertzel, [*Reflective Metagraph Rewriting as a Foundation for an AGI "Language of Thought"*](https://arxiv.org/abs/2112.08272) (arXiv:2112.08272, 2021) — MeTTa as Hyperon's metagraph-rewriting meta-language.
 - Christian Williams & Michael Stay, [*Native Type Theory*](https://arxiv.org/abs/2102.04672) (arXiv:2102.04672, ACT 2021) — the presheaf-internal-language construction underlying OSLF's "types from a rewrite system".
 - [Hyperon Experimental — MeTTa documentation](https://trueagi-io.github.io/hyperon-experimental/metta/) — the reference MeTTa implementation the atom datatype mirrors.

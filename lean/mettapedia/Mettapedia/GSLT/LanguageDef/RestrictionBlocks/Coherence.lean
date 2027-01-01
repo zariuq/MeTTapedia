@@ -27,7 +27,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationGenerator EquationIn
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.OSLF.MeTTaIL.Match (applyBindings)
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-! ## The generators by shape -/
 
@@ -35,7 +35,7 @@ variable [laws : BlockLanguage language block]
 
 /-- **The generators of the static theory, by shape**: ν of inaction both ways, extrusion both ways, exchange, the
 empty multisets both ways, and the bag laws. -/
-inductive BlockGenerator (language : LanguageDef) (block : Block) : Pattern → Pattern → Prop where
+inductive BlockGenerator (language : LanguageDef.Source) (block : Block) : Pattern → Pattern → Prop where
   | nil (binder : Option String) :
       BlockGenerator language block (.apply block.restrict [.lambda binder (.apply block.unit [])]) (.apply block.unit [])
   | nilReverse : BlockGenerator language block (.apply block.unit []) (.apply block.restrict [.lambda none (.apply block.unit [])])

@@ -30,7 +30,7 @@ open BindingSyntax.Valuation
 
 universe u
 
-variable {language : LanguageDef} {base : String → Type u}
+variable {language : LanguageDef.Source} {base : String → Type u}
   (constructors : Constructors language base) (accountSort : TypeExpr)
 
 abbrev Account (Γ : List TypeExpr) :=

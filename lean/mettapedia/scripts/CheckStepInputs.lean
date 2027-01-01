@@ -71,7 +71,7 @@ def Tree.endpoints : Tree → Pattern × Pattern
 /- Reconstruction keeps all matches, including repeated uses of one
 rule. Only parameters actually missing at this call can enter it. -/
 mutual
-def proofs (mode : Inputs) (L : LanguageDef) : Tree → List Witness
+def proofs (mode : Inputs) (L : LanguageDef.Source) : Tree → List Witness
   | .node ty s t name children => do
     let sorted := checkOpenPatternWellSorted L (fun _ => none) [] (.base ty)
     guard (sorted s && sorted t)
@@ -84,7 +84,7 @@ def proofs (mode : Inputs) (L : LanguageDef) : Tree → List Witness
     return w
 termination_by structural tree => tree
 
-def ports (mode : Inputs) (L : LanguageDef) (sites : Frame) (current : Bindings) :
+def ports (mode : Inputs) (L : LanguageDef.Source) (sites : Frame) (current : Bindings) :
     List Premise → List Tree → List (List Witness × Bindings)
   | [], [] => [([], current)]
   | p :: ps, child :: rest => do
@@ -105,7 +105,7 @@ end
 
 /-- Independent execution receives the question and all the nullary
 constructors. No intermediate value is read from the proof. -/
-def execute (l : LanguageDef) (subject target : Pattern) (rank : Nat) : List Witness :=
+def execute (l : LanguageDef.Source) (subject target : Pattern) (rank : Nat) : List Witness :=
   let candidates := l.terms.filterMap fun term =>
     if term.params.isEmpty then some (Pattern.apply term.label []) else none
   let start : Subject l := ⟨subject⟩

@@ -55,7 +55,7 @@ theorem read_equationFree {m : Machine} (src : OrdinarySource m.language) {c : C
   have ts : l.terms = allTerms m.language m.spec := terms
   have es : l.equations = [] := by change entry.language.equations.map _ = []; rw [eqs]; rfl
   have collections (kind : CollType) : l.usesCollection kind = false := by
-    unfold LanguageDef.usesCollection
+    unfold LanguageDef.Source.usesCollection
     rw [ts]; apply List.any_eq_false.mpr
     intro g mem found
     obtain ⟨p,inside,yes⟩ := List.any_eq_true.mp found
@@ -65,10 +65,10 @@ theorem read_equationFree {m : Machine} (src : OrdinarySource m.language) {c : C
     apply List.any_eq_false.mpr
     intro g mem; simpa using no_algebras (ts ▸ mem)
   change l.isEquationFree = true
-  simp [LanguageDef.isEquationFree,es,collections,alg]
+  simp [LanguageDef.Source.isEquationFree,es,collections,alg]
 
 open LanguageDef.SchemaSortInference
-private theorem quiet_signatures {l : LanguageDef} {sigs : List LogicRelationDecl}
+private theorem quiet_signatures {l : LanguageDef.Source} {sigs : List LogicRelationDecl}
     (eqs : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
     (done_ : inferLanguageSignatures l [] = .ok sigs) : sigs = [] := by
   have flat : ((languageSchemas l).flatMap (fun entry => entry.1.premises)) = [] := by
@@ -119,7 +119,7 @@ private theorem quiet_lowered {r s : RewriteRule} (empty : r.premises = [])
 
 open CoreReduction CollectionLiteralKinds
 
-private theorem quiet_read {l addressed : LanguageDef}
+private theorem quiet_read {l addressed : LanguageDef.Source}
     (read : ContextualApplications.language l = .ok addressed)
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     ∀ r ∈ (interpreted l addressed).rewrites, r.premises = [] := by
@@ -160,7 +160,7 @@ theorem read_signatures {m : Machine} (src : OrdinarySource m.language) (fo : Fi
     have lent := attached.equations.length_eq
     simpa [outputNil] using lent
   have middleNil : ls.equations = [] :=
-    (congrArg LanguageDef.equations (inferRuleSorts_spec ruleSorted).1).symm.trans inNil
+    (congrArg LanguageDef.Source.equations (inferRuleSorts_spec ruleSorted).1).symm.trans inNil
   have priorNil : (interpreted (represent key v) addressed).equations = [] := by
     have len := (inferEquationSorts_spec eqSorted).2.length_eq
     simpa [middleNil] using len

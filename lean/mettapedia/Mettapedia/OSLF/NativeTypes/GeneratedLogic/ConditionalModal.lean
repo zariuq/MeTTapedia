@@ -46,7 +46,7 @@ def vocabulary : Vocabulary Interface where
   Slot k := Fin k.size
   interface k i := (k.field i).kind
 
-variable {L : LanguageDef} {S : Sites L} {env : RelationEnv} {J : Typing}
+variable {L : LanguageDef.Source} {S : Sites L} {env : RelationEnv} {J : Typing}
     {i j : Interface} {x : Term J i} {y : Term J j}
 
 def encode (i j : Interface) (q : Observation) (sorted : Sorted J q.payloads) :

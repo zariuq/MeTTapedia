@@ -62,7 +62,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open CanonicalMatch CanonicalSupport LanguageDefCanonicalSection LanguageDefSemanticAgreement
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- Every algebra row is the existing parallel declaration. -/
 theorem algebra_shape (inventory : CanonicalInventory language)

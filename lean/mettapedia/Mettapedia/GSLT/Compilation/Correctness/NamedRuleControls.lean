@@ -39,7 +39,7 @@ def request (label : Option String) : Pattern := .apply "Box" [.lambda label (.b
 def go : Pattern := .apply "Go" []
 def done : Pattern := .apply "Done" []
 
-def language := LanguageDef.ofCore "Inspect" [.plain "Term"] [sym "Go",sym "Done",box] []
+def language := LanguageDef.Source.ofRows "Inspect" [.plain "Term"] [sym "Go",sym "Done",box] []
   [⟨"Choose",[],[.relationQuery "tag" [request (some "x")]],go,done,none⟩]
 
 def inspector : Engine.RelationEnv :=

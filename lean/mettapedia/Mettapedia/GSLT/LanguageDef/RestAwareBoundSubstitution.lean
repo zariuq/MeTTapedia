@@ -72,7 +72,7 @@ mutual
   /-- Insert a block of binder types while retaining every rest annotation's
   typing condition. -/
   theorem HasType.liftBVars_insert
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inner outer inserted : List TypeExpr} {pattern : Pattern}
       {type : TypeExpr}
       (typed : HasType language free (inner ++ outer) pattern type) :
@@ -152,7 +152,7 @@ mutual
             restTyped)
 
   theorem ArgumentsHaveTypes.liftBVars_insert
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inner outer inserted : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free (inner ++ outer)
@@ -172,7 +172,7 @@ mutual
             (inner := inner) (outer := outer) (inserted := inserted))
 
   theorem ElementsHaveType.liftBVars_insert
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inner outer inserted : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language free (inner ++ outer)
@@ -192,7 +192,7 @@ end
 
 /-- A bound assignment whose images satisfy the stronger schema judgment,
 including all collection-rest declarations inside the images. -/
-structure TypedBoundAssignment (language : LanguageDef)
+structure TypedBoundAssignment (language : LanguageDef.Source)
     (free : FreeTypeContext) (source target : List TypeExpr) where
   assignment : Nat → Pattern
   typed : ∀ {index type}, source[index]? = some type →
@@ -200,7 +200,7 @@ structure TypedBoundAssignment (language : LanguageDef)
 
 namespace TypedBoundAssignment
 
-def lift {language : LanguageDef} {free : FreeTypeContext}
+def lift {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr}
     (assignment : TypedBoundAssignment language free source target)
     (arity : Nat) (binderType : TypeExpr) :
@@ -236,7 +236,7 @@ def lift {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Forgetting a schema-typed assignment yields an ordinary typed assignment
 with precisely the same operational substitution function. -/
-def forget {language : LanguageDef} {free : FreeTypeContext}
+def forget {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr}
     (assignment : TypedBoundAssignment language free source target) :
     WellSorted.TypedBoundAssignment language free source target where
@@ -249,7 +249,7 @@ mutual
   /-- The actual simultaneous bound substitution preserves rest-aware
   authored typing, including nested collection-rest occurrences. -/
   theorem HasType.substituteBound
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (assignment : TypedBoundAssignment language free source target)
       (typed : HasType language free source pattern type) :
@@ -291,7 +291,7 @@ mutual
             (elements.substituteBound assignment) restTyped)
 
   theorem ArgumentsHaveTypes.substituteBound
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (assignment : TypedBoundAssignment language free source target)
@@ -310,7 +310,7 @@ mutual
           (rest.substituteBound assignment)
 
   theorem ElementsHaveType.substituteBound
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (assignment : TypedBoundAssignment language free source target)

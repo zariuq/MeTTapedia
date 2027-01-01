@@ -65,13 +65,13 @@ theorem rule_aligned {rule : RewriteRule} (admitted : ruleAdmitted rule = true) 
     exact Bool.and_eq_true_iff.mpr ⟨empty,sourceAligned_of_binderFree _ step.source
       (binderFree_of_isMatchCorrectAux _ (Bool.and_eq_true_iff.mp rest).1) rooted⟩
 
-theorem aligned {language : LanguageDef} (admitted : languageAdmitted language = true) :
+theorem aligned {language : LanguageDef.Source} (admitted : languageAdmitted language = true) :
     ReferenceProfile language :=
   fun rule member => rule_aligned (language_admitted_rule language admitted rule member)
 
 /-- Both schedules keep the order and multiplicity of the scoped rule actions. -/
 theorem dispatch_eq (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (base : ContextualStep.BasePremiseEvaluator) (language : LanguageDef)
+    (base : ContextualStep.BasePremiseEvaluator) (language : LanguageDef.Source)
     (admitted : languageAdmitted language = true) (fuel : ℕ) (subject : PatternPlan) :
     MeTTaILMatchAutomataExecution.runAt strategy base language fuel subject =
       ScopedReduction.rewriteAt base language fuel subject.erase := by

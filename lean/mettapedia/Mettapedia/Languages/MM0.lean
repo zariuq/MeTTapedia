@@ -81,7 +81,7 @@ example can have extra consequences. Adding incoming and predecessor
 sets recovers exact validity across all assignments.
 
 `Translation.FirstOrderTyping` compiles ordinary, many-sorted constructor
-declarations from a `LanguageDef`. Named patterns and MM0 application spines
+declarations from a `LanguageDef.Source`. Named patterns and MM0 application spines
 have the same typing and admissible substitution judgments; every typed
 target expression has a source representative. Constructor names and notation
 remain in the source signature alongside its numeric MM0 signature.
@@ -214,7 +214,7 @@ this with the actual MeTTa start/submit/finish driver: source certificate
 acceptance is equivalent to its PeTTa whole-run judgment and operational
 GSLT path, with the supplied proof retained.
 `source_certificate_iff_languageDef` reaches the authored PeTTa configuration
-LanguageDef through `langGSLTUsing`, preserving the decoded final store and
+LanguageDef.Source through `langGSLTUsing`, preserving the decoded final store and
 ordered answer/input/output observation. Loading the program derives the
 representation's finite-store support premises.
 

@@ -89,13 +89,13 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Correctness.ScopedSearchCodes
 
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
-open ScopedPremiseCorrespondence (Continuation Response answer Inspection inspect onReply assign? Reply)
+open ScopedPremiseCorrespondence (Continuation Response answer Inspection inspect readCall onReply assign? Reply)
 open ScopedPremiseCorrespondence.RequestInputs (readPort readPorts enter ask choose send)
 open Hosting.Premises.CallReturn.Enumeration (bodyAnswers traverse traverse_answers)
 open PatternEnumeration (initial)
 open scoped PatternEnumeration
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef) (hints : List Pattern)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source) (hints : List Pattern)
 
 /-- The compiled image the interpreter runs. -/
 abbrev image := ScopedPremiseCorrespondence.RequestInputs.translate .schematic env lang
@@ -223,7 +223,7 @@ theorem relation_answers (sites : Frame) (current : Bindings) (name : String) (a
         (readPort .schematic sites current (.relationQuery name arguments) next) =
       (Guard.query (some sites) env lang current name arguments).flatMap fun extended =>
         bodyAnswers (fun q => replies env lang hints (2 * k + 1) (.inr q)) (next (.base extended) extended) := by
-  simp only [readPort, bodyAnswers]
+  simp only [readPort, readCall, bodyAnswers]
   change ((ScopedSearch.query (image env lang) (fun x => [x]) name current
     (ScopedPatterns.columns (some sites) arguments)).flatMap _) = _
   simp only [ScopedSearch.query, sections_singletons, List.flatMap_cons, List.flatMap_nil, List.append_nil,
@@ -263,7 +263,7 @@ theorem port_answers (sites : Frame) (current : Bindings) (p : Premise) (next : 
         bodyAnswers (fun q => replies env lang hints (2 * k + 1) (.inr q)) (next entry.1 entry.2) := by
   cases p with
   | freshness condition =>
-    simp only [readPort, Inputs.scope, fresh_answers, portAt, List.flatMap_map]
+    simp only [readPort, readCall, Inputs.scope, fresh_answers, portAt, List.flatMap_map]
   | relationQuery name arguments =>
     rw [relation_answers]
     simp only [portAt, List.flatMap_map]
@@ -491,7 +491,7 @@ theorem questionsRun_eq : ∀ (n : ℕ) (x : Reading (ι × ℕ)), premiseCode x
             (Nat.lt_of_lt_of_le (premiseCode_body collection parameter body) (Nat.lt_succ_iff.mp bounded))
       | _ => rfl
 
-variable (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef)
+variable (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef.Source)
 
 /-- What reading a premise with the stepper's answers reads: the context is an index, a rank and the stepper's
 answers. -/
@@ -853,7 +853,7 @@ theorem stepPass_computable (suggested : CodeComputable proposals) :
   exact (stepAt_computable.comp (pair hints (pair table (pair rank (pair sites (pair current (pair premise
     (pair (fst.comp snd) (snd.comp snd))))))))).of_eq fun _ => rfl
 
-variable (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef)
+variable (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef.Source)
 
 theorem queryPass_computable (relations : TuplesComputable envs) :
     CodeComputable fun w : PortCall ι × String × List Pattern => queryPass envs languages w.1.2.1 w.2.1 w.2.2 := by
@@ -959,7 +959,7 @@ abbrev proofs : List Witness := it.2.2.2.2.2.2.2
 
 end Item
 
-variable {ι : Type} (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef) (proposals : ι → List Pattern)
+variable {ι : Type} (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef.Source) (proposals : ι → List Pattern)
 
 /-- The requests of an item in its round: those of its next premise. -/
 def itemQuestions (_ : ℕ) (it : Item ι) : List Pattern :=
@@ -996,7 +996,7 @@ def startOf (k : ℕ) (i : ι) (source : Pattern) : List (Item ι) :=
         (ruleAt (languages i) j).premises, initial, initial, [])
 
 /-- The rounds a level takes: enough for every rule to read all its premises. -/
-def roundCount (language : LanguageDef) : ℕ := (language.rewrites.map fun rule => rule.premises.length).sum
+def roundCount (language : LanguageDef.Source) : ℕ := (language.rewrites.map fun rule => rule.premises.length).sum
 
 /-- The questions of a level for the round after the given answers, in the language of the argument. -/
 def levelAsk (k : ℕ) (x : ι × Pattern) (answers : List (List (List (Witness × Pattern)))) : List (ι × Pattern) :=
@@ -1065,7 +1065,7 @@ theorem proceedFor_pending (recursive : Pattern → List (Witness × Pattern)) (
         simp only [advanceItem, Item.pending, List.tail_cons, List.length_cons] at earlier ⊢
         omega
 
-theorem ruleAt_pending_le (language : LanguageDef) (j : ℕ) :
+theorem ruleAt_pending_le (language : LanguageDef.Source) (j : ℕ) :
     (ruleAt language j).premises.length ≤ roundCount language := by
   unfold ruleAt roundCount
   rw [List.getD_eq_getElem?_getD]
@@ -1170,7 +1170,7 @@ theorem proofs_computable : CodeComputable fun it : Item ι => it.proofs :=
 
 end Item
 
-variable (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef) (proposals : ι → List Pattern)
+variable (envs : ι → Engine.RelationEnv) (languages : ι → LanguageDef.Source) (proposals : ι → List Pattern)
 
 theorem itemQuestions_computable (suggested : CodeComputable proposals) :
     CodeComputable fun input : ℕ × Item ι => itemQuestions proposals input.1 input.2 := by
@@ -1323,7 +1323,7 @@ theorem steps_uniform (relations : TuplesComputable envs)
 end RoundCodes
 
 /-- **The scoped interpreter of one language is computable on codes** when its environment's relations are. -/
-theorem steps_computable (E : Engine.RelationEnv) (L : LanguageDef) (hints : List Pattern)
+theorem steps_computable (E : Engine.RelationEnv) (L : LanguageDef.Source) (hints : List Pattern)
     (relations : Mettapedia.Computability.CodeComputable₂ E.tuples) :
     Mettapedia.Computability.CodeComputable₂ fun n x => ScopedSearch.steps E L n x hints :=
   open Mettapedia.Computability.CodeComputable in
@@ -1333,7 +1333,7 @@ theorem steps_computable (E : Engine.RelationEnv) (L : LanguageDef) (hints : Lis
 /-- **The interpreter's enumeration, unconditionally**: for a language whose environment's relations are computable
 on codes, the steps with their witnesses, the step relation and its finite paths are enumerable on codes, through
 the interpreter itself. -/
-theorem public_enumerable (E : Engine.RelationEnv) (L : LanguageDef) (hints : List Pattern)
+theorem public_enumerable (E : Engine.RelationEnv) (L : LanguageDef.Source) (hints : List Pattern)
     (relations : Mettapedia.Computability.CodeComputable₂ E.tuples) :
     Mettapedia.Computability.EnumerableOnCodes (fun s (p : Witness × Pattern) => StepValid E L s p.1 p.2) ∧
       Mettapedia.Computability.EnumerableOnCodes (Step E L) ∧
@@ -1347,7 +1347,7 @@ section Listed
 open SchematicEnumeration (listing mem_listing_iff stepValid_iff_listed)
 open Mettapedia.Computability (code)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 /-- **Every output of the interpreter is accepted by the checker.** -/
 theorem steps_check {n : ℕ} {s : Pattern} {hints : List Pattern} {w : Witness} {t : Pattern}
@@ -1392,7 +1392,7 @@ open SchematicConversion (modulo_certified)
 open Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic.Uniform.Conversion (rules dataOf)
 open Mettapedia.Computability (certifies)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 /-- **Every output of the interpreter is a step modulo the equations**: it answers every internal request at the
 written arguments, which conversion allows. -/
@@ -1939,7 +1939,7 @@ theorem readFields_length_le_one (f : Frame) : ∀ (arguments : List Pattern) (s
       · exact (List.length_filterMap_le _ _).trans (readFields_length_le_one f arguments _ _ values free.2)
     · simpa using receive_length_le_one f seed port free.1 value
 
-theorem builtin_length_le (language : LanguageDef) (name : String) (request : List Pattern) :
+theorem builtin_length_le (language : LanguageDef.Source) (name : String) (request : List Pattern) :
     (Engine.builtinRelationTuples language name request).length ≤ 2 := by
   unfold Engine.builtinRelationTuples
   split <;> simp
@@ -1988,7 +1988,7 @@ def deterministicPremise : Premise → Bool
 
 /-- **A language whose matching is deterministic**: no left side has a bag or a set, and every premise is read
 deterministically. First-order left sides have no bag or set (`bagFree_of_firstOrder`). -/
-def deterministic (language : LanguageDef) : Bool :=
+def deterministic (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rule => bagFree rule.left && rule.premises.all deterministicPremise
 
 /-- **How many entries a premise of a deterministic language passes on per entry it receives**: at most the
@@ -2002,7 +2002,7 @@ def premiseFactor (suggestions answers rank below : ℕ) : Premise → ℕ
 
 /-- **The output bound of the interpreter at each bound**, in the shape of `mirror`: none at bound zero; one bound
 up, for each rule, the product of its premises' factors, with the step premises answered from the bound below. -/
-def levelBound (suggestions answers : ℕ) (language : LanguageDef) : ℕ → ℕ
+def levelBound (suggestions answers : ℕ) (language : LanguageDef.Source) : ℕ → ℕ
   | 0 => 0
   | k + 1 => (language.rewrites.map fun rule =>
       (rule.premises.map (premiseFactor suggestions answers (2 * k) (levelBound suggestions answers language k))).prod).sum
@@ -2121,7 +2121,7 @@ def openNames : Premise → ℕ
   | _ => 0
 
 /-- The most names a step premise of the language can leave open. -/
-def openWidth (language : LanguageDef) : ℕ :=
+def openWidth (language : LanguageDef.Source) : ℕ :=
   (language.rewrites.map fun rule => (rule.premises.map openNames).foldr max 0).foldr max 0
 
 /-- The exponent of the closed form: none at bound zero, and `1 + width + width * e` one bound up. -/
@@ -2527,7 +2527,7 @@ def quantified : Premise → Bool
   | _ => false
 
 /-- **A language without quantified premises.** -/
-def unquantified (language : LanguageDef) : Bool :=
+def unquantified (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rule => rule.premises.all fun p => !quantified p
 
 /-- **The operations of a premise of a deterministic language for one entry**: a relation query instantiates its
@@ -2560,7 +2560,7 @@ def chainWork (suggestions answers rank below belowWork : ℕ) : List Premise �
 
 /-- **The work bound of the interpreter at each bound**, in the shape of `work`: none at bound zero; one bound up, for
 each rule, one matcher call and the work of its premises, with the step premises answered from the bound below. -/
-def workBound (suggestions answers : ℕ) (language : LanguageDef) : ℕ → ℕ
+def workBound (suggestions answers : ℕ) (language : LanguageDef.Source) : ℕ → ℕ
   | 0 => 0
   | k + 1 => (language.rewrites.map fun rule => 1 + chainWork suggestions answers (2 * k)
       (levelBound suggestions answers language k) (workBound suggestions answers language k) rule.premises).sum
@@ -2919,7 +2919,7 @@ def reads : RewriteRule :=
   ⟨"Read", [], [.relationQuery "known" [.fvar "y"]], .fvar "x", .fvar "y", none⟩
 
 /-- The one-rule language of `reads`. -/
-def reading := LanguageDef.ofCore "Read" [] [] [] [reads]
+def reading := LanguageDef.Source.ofRows "Read" [] [] [] [reads]
 
 /-- The numerals `Z`, `S(Z)`, `S(S(Z))`, … -/
 def numeral (n : ℕ) : Pattern := (fun t => Pattern.apply "S" [t])^[n] (.apply "Z" [])
@@ -3043,7 +3043,7 @@ measured, and whatever bound is proposed in them and the bound of the interprete
 answers have no repetition makes the interpreter's output for a fixed one-rule language and a fixed term, at every
 positive bound, a list without repetition longer than the proposed bound; producing the output costs at least its
 length. -/
-theorem no_size_bound (ruleSize : LanguageDef → ℕ) (termSize : Pattern → ℕ) (bound : ℕ → ℕ → ℕ → ℕ)
+theorem no_size_bound (ruleSize : LanguageDef.Source → ℕ) (termSize : Pattern → ℕ) (bound : ℕ → ℕ → ℕ → ℕ)
     (p : Pattern) (n : ℕ) :
     ∃ E : Engine.RelationEnv, CodeComputable₂ E.tuples ∧ (∀ name request, (E.tuples name request).Nodup) ∧
       (ScopedSearch.steps E reading (n + 1) p []).Nodup ∧
@@ -3058,14 +3058,14 @@ theorem reading_deterministic : deterministic reading = true := rfl
 
 /-- **The output bound is met up to two** at `reading`: `count + 2` against the `count` outputs of `steps_values`. -/
 theorem levelBound_reading (count k : ℕ) : levelBound 0 count reading (k + 1) = count + 2 := by
-  simp [levelBound, premiseFactor, reading, reads, LanguageDef.ofCore]
+  simp [levelBound, premiseFactor, reading, reads, LanguageDef.Source.ofRows]
 
 /-- `reading` has no quantified premise. -/
 theorem reading_unquantified : unquantified reading = true := rfl
 
 /-- The work bound at `reading` is `3 * count + 9`. -/
 theorem workBound_reading (count k : ℕ) : workBound 0 count reading (k + 1) = 3 * count + 9 := by
-  simp [workBound, chainWork, premiseWork, premiseFactor, reading, reads, LanguageDef.ofCore]
+  simp [workBound, chainWork, premiseWork, premiseFactor, reading, reads, LanguageDef.Source.ofRows]
   omega
 
 theorem provided_reading (count : ℕ) (p : Pattern) :
@@ -3094,7 +3094,7 @@ theorem work_values (count k : ℕ) (p : Pattern) :
 
 /-- **No work bound in rule size, term size and bound alone.** For the same language and term, a computable provider
 makes the work at every positive bound exceed any bound proposed in them. -/
-theorem work_no_size_bound (ruleSize : LanguageDef → ℕ) (termSize : Pattern → ℕ) (bound : ℕ → ℕ → ℕ → ℕ)
+theorem work_no_size_bound (ruleSize : LanguageDef.Source → ℕ) (termSize : Pattern → ℕ) (bound : ℕ → ℕ → ℕ → ℕ)
     (p : Pattern) (n : ℕ) :
     ∃ E : Engine.RelationEnv, CodeComputable₂ E.tuples ∧
       bound (ruleSize reading) (termSize p) (n + 1) < work E reading [] (n + 1) p :=
@@ -3119,7 +3119,7 @@ def spreads : RewriteRule :=
     .fvar "xs", .apply "Done" [], none⟩
 
 /-- The one-rule language of `spreads`. -/
-def spreading : LanguageDef := LanguageDef.ofCore "Spread" [] [] [] [spreads]
+def spreading : LanguageDef.Source := LanguageDef.Source.ofRows "Spread" [] [] [] [spreads]
 
 /-- A vector of `m` members. -/
 def members (m : ℕ) : Pattern := .collection .vec (List.replicate m (.apply "Z" [])) none
@@ -3328,7 +3328,7 @@ def checks : RewriteRule :=
   ⟨"Check", [], [.forAll "xs" "x" (.freshness ⟨"a", .fvar "x"⟩)], .fvar "xs", .apply "Done" [], none⟩
 
 /-- The one-rule language of `checks`. -/
-def checking : LanguageDef := LanguageDef.ofCore "Check" [] [] [] [checks]
+def checking : LanguageDef.Source := LanguageDef.Source.ofRows "Check" [] [] [] [checks]
 
 /-- `checking` is deterministic ... -/
 theorem checking_deterministic : deterministic checking = true := rfl
@@ -3456,7 +3456,7 @@ def picks : RewriteRule :=
   ⟨"Pick", [], [], .collection .hashBag [.fvar "x"] (some "rest"), .fvar "x", none⟩
 
 /-- The one-rule language of `picks`. -/
-def picking := LanguageDef.ofCore "Pick" [] [] [] [picks]
+def picking := LanguageDef.Source.ofRows "Pick" [] [] [] [picks]
 
 /-- The bindings of picking `e`, the element at position `i` of `elements`. -/
 def pickOf (elements : List Pattern) (e : Pattern) (i : ℕ) : Match.Bindings :=
@@ -5094,7 +5094,7 @@ def chainSize (rank w : ℕ) (belowSize : ℕ → ℕ) : List Premise → ℕ �
 up, for each rule, the matches of its left side times the entries its premises pass on from values of at most
 `ruleWidth + 1` times the term, and its right side instantiated at the values they pass on. Each is made monotone by
 `upTo`. -/
-def levelBounds (language : LanguageDef) : ℕ → (ℕ → ℕ) × (ℕ → ℕ)
+def levelBounds (language : LanguageDef.Source) : ℕ → (ℕ → ℕ) × (ℕ → ℕ)
   | 0 => (fun _ => 0, fun _ => 0)
   | k + 1 =>
     (upTo fun s => (language.rewrites.map fun rule =>
@@ -5105,7 +5105,7 @@ def levelBounds (language : LanguageDef) : ℕ → (ℕ → ℕ) × (ℕ → ℕ
         (widen (ruleWidth rule) (budget.chainSize (2 * k) (ruleWidth rule) (levelBounds language k).2 rule.premises
           (s * (ruleWidth rule + 1))) + 2) ^ nodeCount rule.right).foldr max 0)
 
-theorem levelBounds_mono (language : LanguageDef) : ∀ (k : ℕ) {m n : ℕ}, m ≤ n →
+theorem levelBounds_mono (language : LanguageDef.Source) : ∀ (k : ℕ) {m n : ℕ}, m ≤ n →
     (budget.levelBounds language k).1 m ≤ (budget.levelBounds language k).1 n ∧
       (budget.levelBounds language k).2 m ≤ (budget.levelBounds language k).2 n
   | 0, _, _, _ => ⟨le_rfl, le_rfl⟩
@@ -5150,13 +5150,13 @@ def chainWork (rank w : ℕ) (below belowSize belowWork : ℕ → ℕ) : List Pr
 /-- **The operation bound at each bound**, in the shape of `work`, as a function of the nodes of the term: none at
 bound zero; one bound up, for each rule, one matcher call and, for each match of its left side, the operations of its
 premises, answered from the bound below. -/
-def workBounds (language : LanguageDef) : ℕ → ℕ → ℕ
+def workBounds (language : LanguageDef.Source) : ℕ → ℕ → ℕ
   | 0 => fun _ => 0
   | k + 1 => upTo fun s => (language.rewrites.map fun rule =>
       1 + s ^ nodeCount rule.left * budget.chainWork (2 * k) (ruleWidth rule) (budget.levelBounds language k).1
         (budget.levelBounds language k).2 (workBounds language k) rule.premises (s * (ruleWidth rule + 1))).sum
 
-theorem workBounds_mono (language : LanguageDef) : ∀ (k : ℕ) {m n : ℕ}, m ≤ n →
+theorem workBounds_mono (language : LanguageDef.Source) : ∀ (k : ℕ) {m n : ℕ}, m ≤ n →
     budget.workBounds language k m ≤ budget.workBounds language k n
   | 0, _, _, _ => le_rfl
   | _ + 1, _, _, le => upTo_mono _ le
@@ -5165,7 +5165,7 @@ end Budget
 
 /-! ### Premises -/
 
-theorem builtin_fields {language : LanguageDef} {name : String} {request : List Pattern} {tuple : List Pattern}
+theorem builtin_fields {language : LanguageDef.Source} {name : String} {request : List Pattern} {tuple : List Pattern}
     (member : tuple ∈ Engine.builtinRelationTuples language name request) : ∀ field ∈ tuple, field ∈ request := by
   unfold Engine.builtinRelationTuples at member
   split at member
@@ -5890,11 +5890,11 @@ def innerRule : RewriteRule := { reboxRule with name := "inner", bindings := som
 /-- The same rule without a binding declaration. -/
 def plainRule : RewriteRule := { reboxRule with name := "plain", bindings := none }
 
-def innerLanguage : LanguageDef :=
-  LanguageDef.ofCore "inner" ["T", "U"] [boxDeclaration, zeroDeclaration] [] [innerRule]
+def innerLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "inner" ["T", "U"] [boxDeclaration, zeroDeclaration] [] [innerRule]
 
-def plainLanguage : LanguageDef :=
-  LanguageDef.ofCore "plain" ["T", "U"] [boxDeclaration, zeroDeclaration] [] [plainRule]
+def plainLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "plain" ["T", "U"] [boxDeclaration, zeroDeclaration] [] [plainRule]
 
 /-- `Box(^x. x)` -/
 def identity : Pattern := .apply "Box" [.lambda none (.bvar 0)]

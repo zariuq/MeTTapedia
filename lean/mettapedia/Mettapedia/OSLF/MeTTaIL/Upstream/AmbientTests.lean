@@ -30,7 +30,7 @@ namespace Mettapedia.OSLF.MeTTaIL.Upstream.AmbientTests
 open Mettapedia.OSLF.MeTTaIL Syntax
 
 /-- Upstream's literal declaration with collection laws, in core form. -/
-def conformanceLanguage : LanguageDef :=
+def conformanceLanguage : LanguageDef.Source :=
   match (LanguageProfiles.collectionLaws Ambient.upstreamLiteral).toCore with
   | .ok core => core.language
   | .error _ => Ambient.upstreamLiteral

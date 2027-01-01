@@ -139,7 +139,7 @@ theorem enough_covers (n : Nat) (q : RequestAt) (h : enough image present hints 
           ⟨_,lists present all same,List.mem_filterMap.mpr
             ⟨_,matched,Option.map_eq_some_iff.mpr ⟨_,merged,rfl⟩⟩⟩⟩
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 /-- Keep the derivation together with the value. Two derivations of
 the same edge may carry distinct labels or intermediate choices. -/

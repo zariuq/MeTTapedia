@@ -52,7 +52,7 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef (language quoteDropE
 
 /-- **Quotation and dropping have the sorts of the candidate**: quotation
 takes an atom to a name, and dropping takes a name. -/
-structure QuoteDropSorted (lang : LanguageDef) : Prop where
+structure QuoteDropSorted (lang : LanguageDef.Source) : Prop where
   quote : ∀ rule ∈ lang.terms, rule.label = "prime-quote" →
     rule.category = "CandidateName" ∧ rule.params = [.simple "term" (.base "Atom")]
   drop : ∀ rule ∈ lang.terms, rule.label = "prime-drop" →
@@ -65,7 +65,7 @@ theorem language_quoteDropSorted : QuoteDropSorted language := ⟨by decide, by 
 theorem probeWithRun_quoteDropSorted : QuoteDropSorted probeWithRun := ⟨by decide, by decide⟩
 
 /-- A language that declares quotation at the sort of atoms. -/
-def misquotedLanguage : LanguageDef :=
+def misquotedLanguage : LanguageDef.Source :=
   { name := "misquoted"
     types := [TypeDecl.plain "Atom"]
     terms := [{ label := "prime-quote", category := "Atom",
@@ -81,7 +81,7 @@ theorem misquotedLanguage_not_quoteDropSorted : ¬ QuoteDropSorted misquotedLang
   decide
 
 /-- **The quotation of a dropping has the type of what was dropped.** -/
-theorem QuoteDropSorted.typed {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+theorem QuoteDropSorted.typed {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
     {free : FreeTypeContext} {bound : List TypeExpr} {name : Pattern} {type : TypeExpr}
     (typed : HasType lang free bound (quoted (dropped name)) type) :
     HasType lang free bound name type := by
@@ -191,7 +191,7 @@ theorem contracts_contract (pattern : Pattern) : Contracts pattern (contract pat
       simpa using inner
 
 /-- A removal is one generator of the static equivalence. -/
-theorem ContractStep.equationContextStep (base : BasePremiseEvaluator) {lang : LanguageDef}
+theorem ContractStep.equationContextStep (base : BasePremiseEvaluator) {lang : LanguageDef.Source}
     (authored : quoteDropEquation ∈ lang.equations) {source target : Pattern}
     (step : ContractStep source target) : EquationContextStep base lang source target := by
   cases step with
@@ -199,7 +199,7 @@ theorem ContractStep.equationContextStep (base : BasePremiseEvaluator) {lang : L
 
 /-- **A pattern and its contraction are equal**, in a language with the
 equation of quotation and dropping. -/
-theorem equationEquiv_contract (base : BasePremiseEvaluator) {lang : LanguageDef}
+theorem equationEquiv_contract (base : BasePremiseEvaluator) {lang : LanguageDef.Source}
     (authored : quoteDropEquation ∈ lang.equations) (pattern : Pattern) :
     EquationEquiv base lang pattern (contract pattern) := by
   have chain : ∀ {source target : Pattern}, Contracts source target →
@@ -210,12 +210,12 @@ theorem equationEquiv_contract (base : BasePremiseEvaluator) {lang : LanguageDef
     | tail _ step ih => exact .trans _ _ _ ih (.rel _ _ (step.equationContextStep base authored))
   exact chain (contracts_contract pattern)
 
-theorem QuoteDropOnly.authored {lang : LanguageDef} (only : QuoteDropOnly lang) :
+theorem QuoteDropOnly.authored {lang : LanguageDef.Source} (only : QuoteDropOnly lang) :
     quoteDropEquation ∈ lang.equations :=
   only.equations ▸ List.mem_singleton.mpr rfl
 
 /-- **Two patterns are equal exactly when they have one contraction.** -/
-theorem QuoteDropOnly.equationEquiv_iff {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem QuoteDropOnly.equationEquiv_iff {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     {base : BasePremiseEvaluator} {left right : Pattern} :
     EquationEquiv base lang left right ↔ contract left = contract right := by
   constructor
@@ -259,7 +259,7 @@ theorem admissionProfile_quoted_dropped (name : Pattern) :
     fun depth => by simp [quoted, dropped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]⟩
 
 /-- **A removal keeps a term a term of its interface.** -/
-theorem ContractStep.wellSorted {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+theorem ContractStep.wellSorted {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (step : ContractStep source target)
     (admitted : OpenPatternWellSorted lang free bound type source) :
@@ -273,7 +273,7 @@ theorem ContractStep.wellSorted {lang : LanguageDef} (sorted : QuoteDropSorted l
 
 /-- Removals relate a term to a term of the same interface, and the two are
 equal there. -/
-theorem Contracts.termSetoid {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem Contracts.termSetoid {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (sorted : QuoteDropSorted lang) (base : BasePremiseEvaluator)
     {interface : Contexts.Interface} {source target : Pattern} (steps : Contracts source target) :
     ∀ admitted : OpenPatternWellSorted lang FreeTypeContext.empty interface.stage interface.type
@@ -291,7 +291,7 @@ theorem Contracts.termSetoid {lang : LanguageDef} (only : QuoteDropOnly lang)
         (Relation.EqvGen.rel _ _ (step.equationContextStep base only.authored))
 
 /-- **The contraction of a term is a term of its interface.** -/
-theorem contract_wellSorted {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+theorem contract_wellSorted {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (admitted : OpenPatternWellSorted lang free bound type pattern) :
     OpenPatternWellSorted lang free bound type (contract pattern) := by
@@ -304,13 +304,13 @@ theorem contract_wellSorted {lang : LanguageDef} (sorted : QuoteDropSorted lang)
   exact chain (contracts_contract pattern)
 
 /-- The contraction of a term, as a term. -/
-def contractTerm {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+def contractTerm {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
     {interface : Contexts.Interface} (term : Contexts.Term lang interface) :
     Contexts.Term lang interface :=
   ⟨contract term.1, contract_wellSorted sorted term.2⟩
 
 /-- **A term is equal to its contraction.** -/
-theorem termSetoid_contractTerm {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem termSetoid_contractTerm {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (sorted : QuoteDropSorted lang) (base : BasePremiseEvaluator)
     {interface : Contexts.Interface} (term : Contexts.Term lang interface) :
     (termSetoid base lang interface).r term (contractTerm sorted term) := by
@@ -321,7 +321,7 @@ theorem termSetoid_contractTerm {lang : LanguageDef} (only : QuoteDropOnly lang)
 /-- **Two terms of an interface are equal exactly when they have one
 contraction.**  Contraction decides the static equivalence of the
 candidate. -/
-theorem QuoteDropOnly.termSetoid_iff {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem QuoteDropOnly.termSetoid_iff {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (sorted : QuoteDropSorted lang) {base : BasePremiseEvaluator}
     {interface : Contexts.Interface} {first second : Contexts.Term lang interface} :
     (termSetoid base lang interface).r first second ↔ contract first.1 = contract second.1 := by
@@ -400,7 +400,7 @@ def resultIn (sorts : List String) : TypeExpr → Bool
 /-- **Sorts apart from quotation**: no constructor of these sorts is
 quotation, and every constructor of these sorts takes arguments of these
 sorts. -/
-def ApartFromQuotation (lang : LanguageDef) (sorts : List String) : Prop :=
+def ApartFromQuotation (lang : LanguageDef.Source) (sorts : List String) : Prop :=
   ∀ rule ∈ lang.terms, rule.category ∈ sorts →
     rule.label ≠ "prime-quote" ∧
       ∀ parameter ∈ rule.params, ∀ expected ∈ parameterType? parameter,
@@ -424,7 +424,7 @@ theorem probeWithRun_atom_not_apart : ¬ ApartFromQuotation probeWithRun ["Atom"
 
 mutual
   /-- **A term of a sort apart from quotation is its own contraction.** -/
-  theorem contract_of_hasType {lang : LanguageDef} {sorts : List String}
+  theorem contract_of_hasType {lang : LanguageDef.Source} {sorts : List String}
       (apart : ApartFromQuotation lang sorts) {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr} (typed : HasType lang free bound pattern type)
       (inSorts : resultIn sorts type = true) (object : isObjectPattern pattern = true) :
@@ -462,7 +462,7 @@ mutual
           contractList_of_elements apart elementsTyped (by simpa [resultIn] using element)
             object.2]
 
-  theorem contractList_of_arguments {lang : LanguageDef} {sorts : List String}
+  theorem contractList_of_arguments {lang : LanguageDef.Source} {sorts : List String}
       (apart : ApartFromQuotation lang sorts) {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes lang free bound arguments parameters)
@@ -479,7 +479,7 @@ mutual
           contractList_of_arguments apart argumentsTyped
             (fun parameter member => inSorts parameter (List.mem_cons_of_mem _ member)) object.2]
 
-  theorem contractList_of_elements {lang : LanguageDef} {sorts : List String}
+  theorem contractList_of_elements {lang : LanguageDef.Source} {sorts : List String}
       (apart : ApartFromQuotation lang sorts) {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType lang free bound elements elementType)

@@ -41,10 +41,10 @@ theorem canonical_subterm {r : RewriteRule} {bs : Bindings} {s : Pattern} {x : S
     · exact Canonical.move clean read
     · cases read; exact clean
 
-def Covered (l : LanguageDef) : Prop :=
+def Covered (l : LanguageDef.Source) : Prop :=
   ∀ r ∈ l.rewrites, (r.premises = [] ∧ leaf r) ∨ accepts r
 
-theorem within {l : LanguageDef} {env : Engine.RelationEnv} {input : Inputs} (output : Inputs)
+theorem within {l : LanguageDef.Source} {env : Engine.RelationEnv} {input : Inputs} (output : Inputs)
     (profile : ReferenceProfile l) (ok : Covered l) {w : Witness} {a b : Pattern}
     (inside : a.hasCanonicalBinderMetadata) (valid : input.StepValid env l a w b) :
     output.StepValid env l a w b := by
@@ -64,7 +64,7 @@ theorem within {l : LanguageDef} {env : Engine.RelationEnv} {input : Inputs} (ou
   · exact .inl h
   · exact .inr ⟨x,y,one,pos,linear⟩
 
-theorem canonical_iff (env : Engine.RelationEnv) {l : LanguageDef} {s t : Pattern}
+theorem canonical_iff (env : Engine.RelationEnv) {l : LanguageDef.Source} {s t : Pattern}
     (profile : ReferenceProfile l) (ok : Covered l) (clean : s.hasCanonicalBinderMetadata) :
     ContextualStep.Step (ContextualStep.engineBasePremises env) l s t ↔ Step env l s t :=
   (contextualStep_iff_step env l profile).trans

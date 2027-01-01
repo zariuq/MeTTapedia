@@ -24,17 +24,17 @@ open LanguageDef.ModuleSource
 abbrev BaseParams (ps : List TermParam) :=
   ∀ p ∈ ps, ∃ name sort, p = TermParam.simple name (.base sort)
 
-def BaseGrammar (l : LanguageDef) := ∀ g ∈ l.terms, BaseParams g.params
+def BaseGrammar (l : LanguageDef.Source) := ∀ g ∈ l.terms, BaseParams g.params
 
-def FirstOrderRows (l : LanguageDef) := ∀ r ∈ l.rewrites, r.premises = [] ∧ FirstOrder r.left ∧ FirstOrder r.right
+def FirstOrderRows (l : LanguageDef.Source) := ∀ r ∈ l.rewrites, r.premises = [] ∧ FirstOrder r.left ∧ FirstOrder r.right
 
-private theorem params_base {l : LanguageDef} (base : BaseGrammar l) (head : String) : BaseParams (paramsOf l head) := by
+private theorem params_base {l : LanguageDef.Source} (base : BaseGrammar l) (head : String) : BaseParams (paramsOf l head) := by
   unfold paramsOf
   cases h : l.terms.find? (fun row => row.label == head) with
   | none => simp [BaseParams]
   | some g => exact base g (List.mem_of_find?_eq_some h)
 
-private theorem canonical {l : LanguageDef} (base : BaseGrammar l) : canonicalGrammar l = l := by
+private theorem canonical {l : LanguageDef.Source} (base : BaseGrammar l) : canonicalGrammar l = l := by
   have same : l.terms.map canonicalGrammarRule = l.terms := by
     apply List.map_eq_self_iff.mpr
     intro g mem
@@ -53,7 +53,7 @@ private theorem canonical {l : LanguageDef} (base : BaseGrammar l) : canonicalGr
     simp [Function.comp_def]
   simp [canonicalGrammar,same]
 
-private theorem slots_children {l : LanguageDef} (xs : List Pattern) (all : ∀ t ∈ xs, slotDepths l 0 t = []) :
+private theorem slots_children {l : LanguageDef.Source} (xs : List Pattern) (all : ∀ t ∈ xs, slotDepths l 0 t = []) :
     slotList l xs = [] ∧ ∀ ps, BaseParams ps → slotArguments l ps xs = [] := by
   induction xs with
   | nil => exact ⟨rfl,fun _ _ => rfl⟩
@@ -68,7 +68,7 @@ private theorem slots_children {l : LanguageDef} (xs : List Pattern) (all : ∀ 
       obtain ⟨nm,ty,rfl⟩ := base p List.mem_cons_self
       simpa only [slotArguments,slotDepth,head,List.nil_append] using rest ps (fun q mem => base q (List.mem_cons_of_mem _ mem))
 
-private theorem eta_children {l : LanguageDef} (xs : List Pattern) (all : ∀ t ∈ xs, etaLong l [] 0 t = t) :
+private theorem eta_children {l : LanguageDef.Source} (xs : List Pattern) (all : ∀ t ∈ xs, etaLong l [] 0 t = t) :
     etaList l [] xs = xs ∧ ∀ ps, BaseParams ps → etaArguments l [] ps xs = xs := by
   induction xs with
   | nil => exact ⟨rfl,fun _ _ => rfl⟩
@@ -83,7 +83,7 @@ private theorem eta_children {l : LanguageDef} (xs : List Pattern) (all : ∀ t 
       obtain ⟨nm,ty,rfl⟩ := base p List.mem_cons_self
       simp only [etaArguments,slotDepth,head,rest ps (fun q mem => base q (List.mem_cons_of_mem _ mem))]
 
-private theorem scope_children {l : LanguageDef} (xs : List Pattern) (all : ∀ t ∈ xs, etaLong l [] 0 t = t) :
+private theorem scope_children {l : LanguageDef.Source} (xs : List Pattern) (all : ∀ t ∈ xs, etaLong l [] 0 t = t) :
     etaScope l [] xs = xs := by
   cases xs with
   | nil => rfl
@@ -92,7 +92,7 @@ private theorem scope_children {l : LanguageDef} (xs : List Pattern) (all : ∀ 
     have tail := (eta_children ts (fun x mem => all x (List.mem_cons_of_mem _ mem))).1
     cases t <;> simp only [etaScope,tail,first,List.lookup_nil,Option.getD_none,wrapBinders]
 
-private theorem kind_children (l : LanguageDef) (xs : List Pattern)
+private theorem kind_children (l : LanguageDef.Source) (xs : List Pattern)
     (all : ∀ t ∈ xs, ∀ wanted, CollectionLiteralKinds.rekind l wanted t = t) :
     ∀ ps, CollectionLiteralKinds.rekindArguments l ps xs = xs := by
   induction xs with
@@ -117,7 +117,7 @@ private theorem node_unchanged (head : String) (xs : List Pattern) (ts : ∀ p �
         | nil => cases first <;> rfl
   · rfl
 
-private structure Unchanged (l : LanguageDef) (p : Pattern) : Prop where
+private structure Unchanged (l : LanguageDef.Source) (p : Pattern) : Prop where
   free : Match.binderFree p = true
   slots : slotDepths l 0 p = []
   eta : etaLong l [] 0 p = p
@@ -125,7 +125,7 @@ private structure Unchanged (l : LanguageDef) (p : Pattern) : Prop where
   explicit : explicitSubst p = p
   kind : ∀ k wanted, CollectionLiteralKinds.rekind k wanted p = p
 
-private theorem all_unchanged {l : LanguageDef} (base : BaseGrammar l) {p : Pattern} (ordinary : FirstOrder p) :
+private theorem all_unchanged {l : LanguageDef.Source} (base : BaseGrammar l) {p : Pattern} (ordinary : FirstOrder p) :
     Unchanged l p := by
   induction ordinary with
   | metavariable x => exact ⟨rfl,rfl,rfl,rfl,rfl,fun _ _ => rfl⟩
@@ -167,13 +167,13 @@ theorem represented_eq_flatten (name : String) (v : Value) (base : BaseGrammar (
   have e := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).1)
   have n := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).2.1)
   have a := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).2.2.1)
-  have kinds (k : LanguageDef) := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).2.2.2 k)
+  have kinds (k : LanguageDef.Source) := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).2.2.2 k)
   unfold represent normalizeSyntax
   rw [canonical base]
   change (((l.rewrites.map (etaLongRule l)).map bindNamesRule).map explicitSubstRule).map _ = _
   rw [e,n,a,kinds]
 
-theorem specified_of_first_order {l : LanguageDef} (base : BaseGrammar l) (ordinary : FirstOrderRows l) :
+theorem specified_of_first_order {l : LanguageDef.Source} (base : BaseGrammar l) (ordinary : FirstOrderRows l) :
     l.rewrites.all CheckedBindingRead.alreadySpecified = true := by
   apply List.all_eq_true.mpr
   intro r mem

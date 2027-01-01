@@ -2125,7 +2125,7 @@ theorem costReferenceContextualOpenSection_preservesWrappedConstructorTyping
     source.costNormalizeOpen laws.toCompactOpenNormalizerLaws
 
 /-- One application of Cost as a genuine continued interactive GSLT.
-Every field is either derived from the sole generated `LanguageDef` or is an
+Every field is either derived from the sole generated `LanguageDef.Source` or is an
 explicit law of the strict cost layer object domain. -/
 def costCIGSLTReference (source : CIGSLT)
     (laws : Cost.ReferenceCompactOpenNormalizer.Laws source) :

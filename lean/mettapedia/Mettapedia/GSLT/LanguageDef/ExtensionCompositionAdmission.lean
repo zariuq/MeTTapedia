@@ -23,12 +23,12 @@ open Mettapedia.GSLT.LanguageDef.InferenceExtension
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
-private def canaryLanguage : LanguageDef :=
-  LanguageDef.empty "extension-composition-admission-canary"
+private def canaryLanguage : LanguageDef.Source :=
+  LanguageDef.Source.empty "extension-composition-admission-canary"
 
 private def canaryJudgment : JudgmentDecl := ⟨"Canary", 1⟩
 
@@ -69,7 +69,7 @@ private theorem mergedCalculus_invalid :
 /-- Two individually admitted inference layers can merge successfully as
 authored data while their flat composite fails admission. -/
 theorem admission_not_closed_under_composition :
-    ∃ (language : LanguageDef) (first second merged : ProofCalculus),
+    ∃ (language : LanguageDef.Source) (first second merged : ProofCalculus),
       (CalculusLanguageDef.extend language first).isValid = true ∧
         (CalculusLanguageDef.extend language second).isValid = true ∧
         proofCalculusMonoid.op first second = some merged ∧

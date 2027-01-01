@@ -130,7 +130,7 @@ def commCapRule : RewriteRule where
 - **Sorts**: `["Proc", "Name", "Cap"]`
 - **Equations**: those of `ambientNuCalc` and the laws of paths
 - **Reductions**: In, Out, Open, CommName, CommCap, ParCong, ResCong and AmbCong -/
-def ambientCommCalc : LanguageDef :=
+def ambientCommCalc : LanguageDef.Source :=
   { name := "MobileAmbientsComm"
     types := ["Proc", "Name", "Cap"]
     terms := terms ++ commTerms
@@ -146,11 +146,11 @@ theorem ambientCommCalc_rewrites :
 
 theorem reactionRules_validate :
     ∀ rule ∈ [inRule, outRule, openRule, commNameRule, commCapRule],
-      LanguageDef.validateRewrite ambientCommCalc rule = [] := by
+      LanguageDef.Source.validateRewrite ambientCommCalc rule = [] := by
   intro rule membership
   simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -158,11 +158,11 @@ theorem reactionRules_validate :
           prefixRule, capRule, amb, par]
 
 theorem contextualRules_validate :
-    ∀ rule ∈ [parCongRule, resCongRule, ambCongRule], LanguageDef.validateRewrite ambientCommCalc rule = [] := by
+    ∀ rule ∈ [parCongRule, resCongRule, ambCongRule], LanguageDef.Source.validateRewrite ambientCommCalc rule = [] := by
   intro rule membership
   simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
@@ -172,12 +172,12 @@ theorem contextualRules_validate :
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (restrictionNilOf restrictionExchangeOf scopeExtrusionOf blockLaws
   replicationUnfoldOf replicationNilOf replicationTwiceOf replicationParOf replicationIdempotentOf replicationLaws) in
 theorem equations_validate :
-    ∀ equation ∈ ambientCommCalc.equations, LanguageDef.validateEquation ambientCommCalc equation = [] := by
+    ∀ equation ∈ ambientCommCalc.equations, LanguageDef.Source.validateEquation ambientCommCalc equation = [] := by
   intro equation membership
   simp only [ambientCommCalc, replicationBlockLaws, blockLaws, replicationLaws, pathLaws, List.map_nil,
     List.append_nil, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
       first
         | rfl
         | decide
@@ -187,7 +187,7 @@ theorem equations_validate :
 
 /-- The calculus passes the declaration gate. -/
 theorem ambientCommCalc_validate_eq_nil : ambientCommCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -215,7 +215,7 @@ open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (restrictionNilOf restriction
 reduction hypotheses, and each law has the same variables on both sides. -/
 theorem ambientCommCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     ambientCommCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     rw [ambientCommCalc_rewrites] at membership
     simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
@@ -264,7 +264,7 @@ theorem ambientCommCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 
 /-- The calculus passes the ordered binding-flow gate with no relation mode. -/
 theorem ambientCommCalc_executionAdmissionErrors_eq_nil : ambientCommCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes ambientCommCalc ambientCommCalc_validate_eq_nil
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes ambientCommCalc ambientCommCalc_validate_eq_nil
     (ambientCommCalc_executionFlowErrors_eq_nil [])
 
 end Mettapedia.Languages.ProcessCalculi.Ambient.Comm

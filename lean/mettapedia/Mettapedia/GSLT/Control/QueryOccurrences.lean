@@ -75,7 +75,7 @@ private theorem erase_choices (q : Call) (seed : Bindings) (i : Nat) (facts : Li
     obtain ⟨name,tuple⟩ := f
     by_cases same : name = q.1 <;> simp [choices,offered,same,ih,Function.comp_def]
 
-theorem choices_exact (lang : LanguageDef) (facts : List Fact) (q : Call) (external_ : q.1 ≠ "eq") (seed : Bindings) :
+theorem choices_exact (lang : LanguageDef.Source) (facts : List Fact) (q : Call) (external_ : q.1 ≠ "eq") (seed : Bindings) :
     (choices q seed 0 facts).map Prod.snd = relationQueryStep (provider facts) lang seed q.1 q.2 := by
   rw [erase_choices]
   simp [relationQueryStep,builtinRelationTuples,external_,provider,providerRelEnv,offered]
@@ -101,7 +101,7 @@ open Mettapedia.OSLF.Binding.CanonicalRelationQueryEvents (RecordedEvent recorde
 /-- The global fact ordinal is the general machine's original provider-row
 identity. Counting only its relation's preceding rows gives the canonical
 event's tuple position. Its match position is zero in this fragment. -/
-theorem canonical_event {facts : List Fact} (lang : LanguageDef) {q : Call} (external_ : q.1 ≠ "eq")
+theorem canonical_event {facts : List Fact} (lang : LanguageDef.Source) {q : Call} (external_ : q.1 ≠ "eq")
     (simple : ∀ p ∈ q.2, FirstOrder p) {seed final : Bindings} {i : Nat}
     (picked : (i,final) ∈ choices q seed 0 facts) :
     ∃ event ∈ recordedEvents (provider facts) lang seed q.1 q.2,
@@ -134,7 +134,7 @@ def derive (facts : List Fact) : List Call → Bindings → List Evidence
 
 def Evidence.erase (e : Evidence) : List Witness × Bindings := (e.witnesses,e.final)
 
-theorem derive_exact (lang : LanguageDef) (facts : List Fact) (qs : List Call) (seed : Bindings)
+theorem derive_exact (lang : LanguageDef.Source) (facts : List Fact) (qs : List Call) (seed : Bindings)
     (external_ : ∀ q ∈ qs, q.1 ≠ "eq") (recur : Pattern → List (Witness × Pattern)) (sites : Pattern) :
     (derive facts qs seed).map Evidence.erase =
       premisesAtUsing (provider facts) lang recur sites seed (qs.map fun q => .relationQuery q.1 q.2) := by

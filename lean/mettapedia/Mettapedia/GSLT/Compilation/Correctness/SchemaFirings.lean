@@ -28,7 +28,7 @@ open WellSorted (FreeTypeContext)
 open TypedOccurrences (SiteMap Step)
 open TypedFirings (Fires compile typing visits)
 
-variable {l : LanguageDef} {relations : List LogicRelationDecl}
+variable {l : LanguageDef.Source} {relations : List LogicRelationDecl}
   {D : BinderScope} {c : Convention} {δ : Declarations} {Γ : List TypeExpr}
   {i q : Nat}
 

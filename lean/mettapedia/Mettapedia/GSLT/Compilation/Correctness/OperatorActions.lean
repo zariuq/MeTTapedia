@@ -48,16 +48,16 @@ variable (f)
 
 abbrev image := term f.images
 
-def proof (target : Syntax.LanguageDef) (x : Pattern) : Witness → Option Witness
+def proof (target : Syntax.LanguageDef.Source) (x : Pattern) : Witness → Option Witness
   | .rule i _ _ => f.positions[i]?.bind fun j => replay target j (f.image x)
   | _ => none
 
-def event (k : Syntax.LanguageDef) (e : Event) : Option Event := do
+def event (k : Syntax.LanguageDef.Source) (e : Event) : Option Event := do
   let d ← f.proof k e.focus.first e.focus.proof
   return ⟨f.image e.start,f.image e.before,address f.images e.before e.place,
     retain f.images e.focus d,f.image e.after,f.image e.finish,e.enter,e.leave⟩
 
-def groups (l k : Syntax.LanguageDef) : Bool :=
+def groups (l k : Syntax.LanguageDef.Source) : Bool :=
   [CollType.vec,.hashBag,.hashSet].all fun ct =>
     match (ContextualReduction.compatible l).group () ct [] none with
     | none => true
@@ -65,7 +65,7 @@ def groups (l k : Syntax.LanguageDef) : Bool :=
       decide ((ContextualReduction.compatible k).group () ct [] none = some (u,())) &&
       Control.OperatorTemplates.compatible f.images ct u
 
-theorem cuts (l k : Syntax.LanguageDef) (good : f.groups l k) :
+theorem cuts (l k : Syntax.LanguageDef.Source) (good : f.groups l k) :
     ∀ {ct xs r u}, (ContextualReduction.compatible l).group () ct xs r = some (u,()) →
       (ContextualReduction.compatible k).group () ct (xs.map f.image) r = some (u,()) ∧
         Control.OperatorTemplates.compatible f.images ct u := by
@@ -75,14 +75,14 @@ theorem cuts (l k : Syntax.LanguageDef) (good : f.groups l k) :
   rw [read] at ok
   exact ⟨of_decide_eq_true (Bool.and_eq_true_iff.mp ok).1,(Bool.and_eq_true_iff.mp ok).2⟩
 
-theorem permissions (l k : Syntax.LanguageDef) (linear : Linear f.images) (good : f.groups l k) :
+theorem permissions (l k : Syntax.LanguageDef.Source) (linear : Linear f.images) (good : f.groups l k) :
     Frames f.images (ContextualReduction.compatible l) (ContextualReduction.compatible k) :=
   ⟨linear,fun _ _ _ => rfl,fun _ _ _ => rfl,fun _ => rfl,f.cuts l k good⟩
 
 /-- The direct reader handles languages without collection equations.
 For a language with derived laws, a formation proof can supply the
 `algebras` field directly. -/
-def verify (l k : Syntax.LanguageDef) :=
+def verify (l k : Syntax.LanguageDef.Source) :=
   f.images.all Control.OperatorTemplates.linear && f.groups l k &&
   reads f.images f.positions l k && laws f.images f.equations l k && NoAlgebras l
 

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Languages.Lean.Spec.AdmissionBlocks
+public import Mettapedia.Languages.Lean.Spec.FieldUniformity
 public import Mettapedia.Languages.Lean.Spec.Correspondence
 public import Lean4Lean.Theory.Typing.EnvLemmas
 public import Lean4Lean.Theory.Typing.Telescope
@@ -13,10 +14,11 @@ the part of `(E, eqs)` allowed at the safety `s` (`EnvSim`, `EnvReadBack`). This
 the core agreement `typedDefEq_core_iff`.
 
 **The block check under erasure** (`blockWF_core_iff`). In an environment with an exact
-ordered erasure, a block passes the core check exactly when its stripped form is the
-image of a block accepted by MeTTapedia's inductive extension of lean4lean.
-`TypedDeclStep.addInductive_ofV` admits the image with or without the extensions.
-An admitted core block extends the erasure by its stripped form.
+ordered erasure, a block passes the strictly positive check exactly when its stripped
+form is the image of a block accepted by MeTTapedia's inductive extension of lean4lean.
+`TypedDeclStep.addInductive_ofV` also requires the public layout and, for marked blocks,
+the occurrence check on field readings. An admitted ordinary core block extends the
+erasure by its stripped form.
 
 Each kind of declaration keeps an erasure:
 * a constant without unfolding, such as an axiom or an opaque, adds its erased type
@@ -548,20 +550,22 @@ theorem IsErasure.addInductive {venv' : VEnv}
   erasure_addInductive hfresh he.2.1 he.2.2 he.1 hwf hadd
 
 /-- **The image of a block installed in the erasure is admitted** when it is laid out as the
-kernel's, with or without the extensions. -/
+kernel's, with or without the extensions. The marked case additionally checks
+all occurrences in the supplied field readings, including reduced types. -/
 theorem TypedDeclStep.addInductive_ofV {ext : Bool} {policy : AxiomPolicy} {venv' : VEnv}
     (hpol : isUnsafe = true → policy.allowUnsafe = true)
     (hnotq : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, isQuotFamily ci.name = false)
     (hfresh : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, E.lookup ci.name = none)
     (he : IsErasure E eqs (if isUnsafe then .unsafe else .safe) venv)
     (hwf : vdecl.WF venv) (hadd : venv.addInduct vdecl = some venv')
-    (hlaid : LaidOut (InEnvOf E eqs (if isUnsafe then .unsafe else .safe)) (InductDecl.ofV vdecl)) :
+    (hlaid : LaidOut (InEnvOf E eqs (if isUnsafe then .unsafe else .safe)) (InductDecl.ofV vdecl))
+    (occurrences : isUnsafe = true → Block.uniformReading (InductDecl.ofV vdecl) = true) :
     TypedDeclStep ext pg policy (E, eqs)
       ((blockInfos (InductDecl.ofV vdecl) isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ blockEqns (InductDecl.ofV vdecl) isUnsafe) :=
   .addInductive isUnsafe (InductDecl.ofV vdecl) hpol hnotq hfresh (blockInfos_nodup isUnsafe hadd)
-    (blockWF_ofV he (fun ci hci => hfresh ci (typeInfos_sublist _ _ ci hci))
-      (Block.typeInfos_nodup (blockInfos_nodup isUnsafe hadd)) hwf) hlaid
+    ((blockWF_ofV he (fun ci hci => hfresh ci (typeInfos_sublist _ _ ci hci))
+      (Block.typeInfos_nodup (blockInfos_nodup isUnsafe hadd)) hwf).atMark occurrences) hlaid
 
 end Agreement
 

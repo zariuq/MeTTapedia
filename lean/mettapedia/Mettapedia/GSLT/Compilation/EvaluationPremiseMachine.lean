@@ -57,7 +57,7 @@ structure Clause where
 def row? (r : RewriteRule) := (requests? r).map (Clause.mk r)
 
 abbrev Table := List (Option Clause)
-def table (l : LanguageDef) : Table := l.rewrites.map row?
+def table (l : LanguageDef.Source) : Table := l.rewrites.map row?
 
 abbrev Answers := List (Witness × Pattern)
 abbrev Frames := List (List Witness × Bindings)
@@ -93,7 +93,7 @@ def runAt (code : Table) : Nat → Pattern → Answers
 recursive calls descend strictly in this measure on an admitted table. -/
 def run (code : Table) (s : Pattern) := runAt code (sourceHeight s) s
 
-def Admitted (l : LanguageDef) : Prop := ∀ r ∈ l.rewrites, (requests? r).isSome
+def Admitted (l : LanguageDef.Source) : Prop := ∀ r ∈ l.rewrites, (requests? r).isSome
 
 private theorem rendered {ps : List Premise} {qs : List Request} (ok : ps.mapM readRequest = some qs) :
     qs.map Request.premise = ps := by
@@ -141,7 +141,7 @@ theorem requests_iff (r : RewriteRule) (qs : List Request) :
     · rfl
     · simp [(descending_iff ..).mpr d]
 
-theorem resume_eq (l : LanguageDef) (env : Engine.RelationEnv) (sites : Pattern) (call : Pattern → Answers)
+theorem resume_eq (l : LanguageDef.Source) (env : Engine.RelationEnv) (sites : Pattern) (call : Pattern → Answers)
     (qs : List Request) (b : Bindings) :
     resume call b qs = premisesAtUsing env l call sites b (qs.map Request.premise) := by
   induction qs generalizing b with
@@ -151,7 +151,7 @@ theorem resume_eq (l : LanguageDef) (env : Engine.RelationEnv) (sites : Pattern)
     simp only [resume,replies,List.map_cons,premisesAtUsing,Request.premise,premiseAtUsing,isBase,
       Bool.false_eq_true,ite_false,stepEndpoints,input,ih,Option.toList_some,List.flatMap_singleton]
 
-theorem scan_eq (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (call : Pattern → Answers) (s : Pattern) :
+theorem scan_eq (l : LanguageDef.Source) (env : Engine.RelationEnv) (good : Admitted l) (call : Pattern → Answers) (s : Pattern) :
     scan (table l) call s = (List.range l.rewrites.length).flatMap fun i =>
       match l.rewrites[i]? with
       | none => []
@@ -168,7 +168,7 @@ theorem scan_eq (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l)
     simp only [row?,valid,Option.map_some,Option.join_some,Clause.fire,resume_eq l env (captureSites r),
       (request_fields valid).1]
 
-theorem runAt_eq (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (n : Nat) (s : Pattern) :
+theorem runAt_eq (l : LanguageDef.Source) (env : Engine.RelationEnv) (good : Admitted l) (n : Nat) (s : Pattern) :
     runAt (table l) n s = stepsAt env l n s := by
   induction n generalizing s with
   | zero => rfl
@@ -176,7 +176,7 @@ theorem runAt_eq (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l
 
 /-- Scanning a term whose matching rules are unconditional needs no
 assumption on the premises of the other rules. -/
-theorem runAt_eq_of_unconditional (l : LanguageDef) (env : Engine.RelationEnv) (fuel : Nat) (s : Pattern)
+theorem runAt_eq_of_unconditional (l : LanguageDef.Source) (env : Engine.RelationEnv) (fuel : Nat) (s : Pattern)
     (ready : ∀ r ∈ l.rewrites, ∀ b ∈ matchRule r s, r.premises = []) :
     runAt (table l) fuel s = stepsAt env l fuel s := by
   cases fuel with

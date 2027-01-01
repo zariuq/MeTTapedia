@@ -26,7 +26,7 @@ def Session.next (o : Nat) (can : Write Nat → Bool) (w : Session p) := (w.adva
 
 /-- Report a source value only while its occurrence, encoding and knowledge
 agree with the live store. Both scoped and mixed machines use this observer. -/
-def WorldObjects.valueAt? (language : LanguageDef) (spec : Control.AuthoredEvaluation.Spec) (table : List Nat) (objects : Inputs)
+def WorldObjects.valueAt? (language : LanguageDef.Source) (spec : Control.AuthoredEvaluation.Spec) (table : List Nat) (objects : Inputs)
     (store : Publication.Store Nat) (knowledge : Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore Mettapedia.Algorithms.Compression.FramedTree.Tree) (o : Nat) : Option Pattern := do
   let (sort,s) ← objects[o]?
   guard (spec.declaration.isValue s)

@@ -55,7 +55,7 @@ def ccsSharedRule : RewriteRule where
   right := .collection .hashBag [.fvar "p"] (some "rest")
 
 /-- Prefix CCS with that rule as its one reaction. -/
-def ccsShared : LanguageDef :=
+def ccsShared : LanguageDef.Source :=
   { ccsPrefix with name := "CCSPrefixShared", rewrites := [ccsSharedRule, rhoParCongRewrite] }
 
 /-- **The recognizer refuses it**: the continuation is shared by two members, at a sort whose terms hold the bag. -/

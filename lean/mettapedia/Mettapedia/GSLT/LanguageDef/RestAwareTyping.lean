@@ -32,7 +32,7 @@ def RestHasType (free : FreeTypeContext) (kind : CollType)
 mutual
   /-- Declaration-derived typing of a schema, including every collection
   rest and every nested constructor argument. -/
-  inductive HasType (language : LanguageDef) (free : FreeTypeContext) :
+  inductive HasType (language : LanguageDef.Source) (free : FreeTypeContext) :
       List TypeExpr → Pattern → TypeExpr → Prop where
     | bvar {bound : List TypeExpr} {index : Nat} {type : TypeExpr} :
         bound[index]? = some type →
@@ -84,7 +84,7 @@ mutual
           (.base rule.category)
 
   /-- Ordered, representation-aware constructor arguments. -/
-  inductive ArgumentsHaveTypes (language : LanguageDef)
+  inductive ArgumentsHaveTypes (language : LanguageDef.Source)
       (free : FreeTypeContext) :
       List TypeExpr → List Pattern → List TermParam → Prop where
     | nil {bound : List TypeExpr} :
@@ -101,7 +101,7 @@ mutual
           (argument :: arguments) (parameter :: parameters)
 
   /-- Every collection element has its declared element type. -/
-  inductive ElementsHaveType (language : LanguageDef)
+  inductive ElementsHaveType (language : LanguageDef.Source)
       (free : FreeTypeContext) :
       List TypeExpr → List Pattern → TypeExpr → Prop where
     | nil (bound : List TypeExpr) (elementType : TypeExpr) :
@@ -117,7 +117,7 @@ end
 mutual
   /-- Forget the extra rest premises and recover the original judgment. -/
   theorem HasType.forget
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       WellSorted.HasType language free bound pattern type := by
@@ -134,7 +134,7 @@ mutual
         exact .collectionConstructor membership shape elements.forget
 
   theorem ArgumentsHaveTypes.forget
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -145,7 +145,7 @@ mutual
         exact .cons representation expected argument.forget rest.forget
 
   theorem ElementsHaveType.forget
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType) :
@@ -159,7 +159,7 @@ mutual
   /-- On object patterns the additional schema-rest condition is vacuous.
   This is the exact comparison with the existing object-term judgment. -/
   theorem HasType.ofObject
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : WellSorted.HasType language free bound pattern type)
       (object : isObjectPattern pattern = true) :
@@ -195,7 +195,7 @@ mutual
             simp at object
 
   theorem ArgumentsHaveTypes.ofObjects
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : WellSorted.ArgumentsHaveTypes language free bound arguments parameters)
@@ -210,7 +210,7 @@ mutual
           (ArgumentsHaveTypes.ofObjects rest objects.2)
 
   theorem ElementsHaveType.ofObjects
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : WellSorted.ElementsHaveType language free bound elements elementType)
@@ -227,7 +227,7 @@ end
 /-- Any typed collection rest must be declared at the enclosing collection
 type, whether the collection is a value or an authored constructor. -/
 theorem HasType.restDeclared
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {kind : CollType} {elements : List Pattern}
     {restName : String} {expected : TypeExpr}
     (typed : HasType language free bound
@@ -239,7 +239,7 @@ theorem HasType.restDeclared
 
 /-- A schema pair has one common type and types every collection rest in its
 own authored context. -/
-def SchemaSidesHaveType (language : LanguageDef)
+def SchemaSidesHaveType (language : LanguageDef.Source)
     (typeContext : List (String × TypeExpr))
     (left right : Pattern) : Prop :=
   ∃ type,
@@ -247,7 +247,7 @@ def SchemaSidesHaveType (language : LanguageDef)
     HasType language (FreeTypeContext.ofList typeContext) [] right type
 
 theorem SchemaSidesHaveType.forget
-    {language : LanguageDef} {typeContext : List (String × TypeExpr)}
+    {language : LanguageDef.Source} {typeContext : List (String × TypeExpr)}
     {left right : Pattern}
     (typed : SchemaSidesHaveType language typeContext left right) :
     SchemaSidesWellSorted language typeContext left right := by
@@ -255,21 +255,21 @@ theorem SchemaSidesHaveType.forget
   exact ⟨type, leftTyped.forget, rightTyped.forget⟩
 
 /-- Both sides of one authored rewrite have one type, with every rest typed. -/
-def RewriteHasType (language : LanguageDef) (rewrite : RewriteRule) : Prop :=
+def RewriteHasType (language : LanguageDef.Source) (rewrite : RewriteRule) : Prop :=
   SchemaSidesHaveType language rewrite.typeContext rewrite.left rewrite.right
 
 theorem RewriteHasType.forget
-    {language : LanguageDef} {rewrite : RewriteRule}
+    {language : LanguageDef.Source} {rewrite : RewriteRule}
     (typed : RewriteHasType language rewrite) :
     RewriteWellSorted language rewrite :=
   SchemaSidesHaveType.forget typed
 
 /-- The same condition for an authored bidirectional equation. -/
-def EquationHasType (language : LanguageDef) (equation : Equation) : Prop :=
+def EquationHasType (language : LanguageDef.Source) (equation : Equation) : Prop :=
   SchemaSidesHaveType language equation.typeContext equation.left equation.right
 
 theorem EquationHasType.forget
-    {language : LanguageDef} {equation : Equation}
+    {language : LanguageDef.Source} {equation : Equation}
     (typed : EquationHasType language equation) :
     EquationWellSorted language equation :=
   SchemaSidesHaveType.forget typed

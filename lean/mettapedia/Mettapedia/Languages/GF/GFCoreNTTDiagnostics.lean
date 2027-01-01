@@ -40,7 +40,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Framework.CategoryBridge
 open Mettapedia.OSLF.Framework.ConstructorCategory
 
-abbrev paperLangKR : LanguageDef := paperSyntaxLangKR
+abbrev paperLangKR : LanguageDef.Source := paperSyntaxLangKR
 
 abbrev paperNSort : LangSort paperLangKR := GFRealSyntaxNTTDiagnostics.paperNSort
 abbrev paperCNSort : LangSort paperLangKR := GFRealSyntaxNTTDiagnostics.paperCNSort

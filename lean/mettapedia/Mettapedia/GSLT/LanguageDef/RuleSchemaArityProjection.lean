@@ -114,7 +114,7 @@ def dataConstructor (profile : CacheProfile) (label : String) (arity : Nat) :
     syntaxPattern := [] }
 
 def cacheLanguage (profile : CacheProfile) (constructors : ArityTable) :
-    LanguageDef :=
+    LanguageDef.Source :=
   { name := profile.cacheName
     types := [TypeDecl.plain profile.dataSort]
     terms := constructors.map fun (label, arity) =>

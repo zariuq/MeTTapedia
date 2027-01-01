@@ -138,7 +138,7 @@ structure OperandUse where
 
 def localNames (r : RewriteRule) : RulePatternSite → List String
   | .premise i q _ => (r.premises[i]?.map (fun p =>
-      (LanguageDef.premiseForAllParams p).take q)).getD []
+      (LanguageDef.Source.premiseForAllParams p).take q)).getD []
   | _ => []
 
 def codomain : Option TypeExpr → Option TypeExpr

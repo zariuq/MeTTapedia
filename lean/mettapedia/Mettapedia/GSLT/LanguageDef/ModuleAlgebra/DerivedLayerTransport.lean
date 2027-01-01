@@ -138,7 +138,7 @@ theorem map_tupleRule (symbols : LanguageDefSymbolMap) (declaration : ProductCat
   congr 1
   exact names.symm
 
-theorem map_tuple_compile (symbols : LanguageDefSymbolMap) (core : LanguageDef)
+theorem map_tuple_compile (symbols : LanguageDefSymbolMap) (core : LanguageDef.Source)
     (declaration : ProductCategoryElaboration.Declaration) :
     mapLanguageDef symbols (ProductCategoryElaboration.compile core declaration) =
       ProductCategoryElaboration.compile (mapLanguageDef symbols core) (mapTuple symbols declaration) := by
@@ -180,21 +180,21 @@ theorem map_named_observation (symbols : LanguageDefSymbolMap)
   rw [mapPattern_instantiateBVar]
   simp [NamedSubstitutionElaboration.abstractNamedAt, mapNamed, map_closeFVar, mapPattern_liftBVars]
 
-def compileTuples (core : LanguageDef) (declarations : List ProductCategoryElaboration.Declaration) : LanguageDef :=
+def compileTuples (core : LanguageDef.Source) (declarations : List ProductCategoryElaboration.Declaration) : LanguageDef.Source :=
   declarations.foldl ProductCategoryElaboration.compile core
 
-theorem compileTuples_rewrites (core : LanguageDef) (declarations : List ProductCategoryElaboration.Declaration) :
+theorem compileTuples_rewrites (core : LanguageDef.Source) (declarations : List ProductCategoryElaboration.Declaration) :
     (compileTuples core declarations).rewrites = core.rewrites := by
   induction declarations generalizing core with
   | nil => rfl
   | cons declaration rest ih => exact ih (ProductCategoryElaboration.compile core declaration)
 
-theorem compileTuples_old_steps (core : LanguageDef) (declarations : List ProductCategoryElaboration.Declaration)
+theorem compileTuples_old_steps (core : LanguageDef.Source) (declarations : List ProductCategoryElaboration.Declaration)
     (term : Pattern) :
     rewriteStep (compileTuples core declarations) term = rewriteStep core term := by
   simp only [rewriteStep, compileTuples_rewrites]
 
-theorem map_compileTuples (symbols : LanguageDefSymbolMap) (core : LanguageDef)
+theorem map_compileTuples (symbols : LanguageDefSymbolMap) (core : LanguageDef.Source)
     (declarations : List ProductCategoryElaboration.Declaration) :
     mapLanguageDef symbols (compileTuples core declarations) =
       compileTuples (mapLanguageDef symbols core) (declarations.map (mapTuple symbols)) := by
@@ -204,8 +204,8 @@ theorem map_compileTuples (symbols : LanguageDefSymbolMap) (core : LanguageDef)
       simpa [compileTuples, map_tuple_compile] using ih (ProductCategoryElaboration.compile core declaration)
 
 def tupleRealization : Mettapedia.GSLT.Realization
-    (fun _ : LanguageDef => List ProductCategoryElaboration.Declaration)
-    (fun _ => LanguageDef) (fun _ => Pattern → List Pattern) where
+    (fun _ : LanguageDef.Source => List ProductCategoryElaboration.Declaration)
+    (fun _ => LanguageDef.Source) (fun _ => Pattern → List Pattern) where
   compile := compileTuples
   observeSource core _ := rewriteStep core
   observeArtifact _ artifact := rewriteStep artifact
@@ -219,7 +219,7 @@ Its artifact genuinely adds tuple declarations and compiles substitutions. -/
 def realization := ProductCategoryElaboration.tupleLayer.productRealization
   NamedSubstitutionElaboration.namedLayer tupleRealization NamedSubstitutionElaboration.realization
 
-theorem compilation_transport (symbols : LanguageDefSymbolMap) (core : LanguageDef)
+theorem compilation_transport (symbols : LanguageDefSymbolMap) (core : LanguageDef.Source)
     (tuples : List ProductCategoryElaboration.Declaration) (named : List NamedSubstitutionElaboration.Declaration) :
     realization.compile (mapLanguageDef symbols core)
         (tuples.map (mapTuple symbols), named.map (mapNamed symbols)) =
@@ -233,13 +233,13 @@ theorem compilation_transport (symbols : LanguageDefSymbolMap) (core : LanguageD
   congr 1
   exact List.map_congr_left fun declaration _ => (map_named_compile symbols declaration).symm
 
-theorem old_may_iff (core : LanguageDef) (tuples : List ProductCategoryElaboration.Declaration)
+theorem old_may_iff (core : LanguageDef.Source) (tuples : List ProductCategoryElaboration.Declaration)
     (term : Pattern) (property : Pattern → Prop) :
     (∃ result ∈ rewriteStep (compileTuples core tuples) term, property result) ↔
       ∃ result ∈ rewriteStep core term, property result := by
   rw [compileTuples_old_steps]
 
-theorem old_must_iff (core : LanguageDef) (tuples : List ProductCategoryElaboration.Declaration)
+theorem old_must_iff (core : LanguageDef.Source) (tuples : List ProductCategoryElaboration.Declaration)
     (term : Pattern) (property : Pattern → Prop) :
     (∀ result ∈ rewriteStep (compileTuples core tuples) term, property result) ↔
       ∀ result ∈ rewriteStep core term, property result := by
@@ -263,7 +263,7 @@ theorem transport_changes_references :
   · simp [NamedSubstitutionElaboration.observeDeclaration, mapNamed, mapPattern, mapPatternList,
       NamedSubstitutionElaboration.substituteNamedAt, liftBVars, renamed]
 
-theorem tuple_artifact_adds_a_constructor (core : LanguageDef) :
+theorem tuple_artifact_adds_a_constructor (core : LanguageDef.Source) :
     (compileTuples core [⟨"Pair", "PairOf", ["Nat", "Nat"]⟩]).terms.length =
       core.terms.length + 1 := by
   simp [compileTuples, ProductCategoryElaboration.compile]

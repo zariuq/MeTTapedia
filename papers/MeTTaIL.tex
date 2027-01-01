@@ -43,7 +43,7 @@ MeTTaIL is a formally verified rewrite-rule language framework embedded in Lean~
 It provides a syntax for pattern-matching rewrite rules with typed premises, a
 declarative one-step semantics, a proved-sound-and-complete executable engine,
 and an automatic derivation of an OSLF behavioral type system for any
-\code{LanguageDef} instance.  This note covers the MeTTa-facing slice of the
+\code{LanguageDef.Source} instance.  This note covers the MeTTa-facing slice of the
 formalization: the MeTTaIL and MeTTaCore Lean libraries, the MeTTaMinimal and
 MeTTaFull instance endpoints, the Rust execution bridge, and a machine-checked
 formalization of MQ-calculus (Stay \& Meredith 2026) as a concrete verification
@@ -76,9 +76,8 @@ Total (MeTTa-focused Lean slice) & 18,797 & 0 \\
 
 \subsection{MeTTaIL Syntax and Rule Language}
 
-The syntax layer is the shared grammar from which all MeTTaIL language instances
-are built: any \code{LanguageDef} is assembled from these types, so getting them
-right is a prerequisite for correctness of every higher layer.
+The MeTTaIL grammar describes the source rows used to present a language.
+The declarations attached to those rows may depend on the language.
 Core syntax and rule structures (locally nameless patterns, premises, equations,
 rewrites, language definitions) are in
 \codepath{Mettapedia/OSLF/MeTTaIL/Syntax.lean}.
@@ -111,19 +110,28 @@ inductive SyntaxPatternOp where             -- Rust-style metasyntax
 inductive Premise where
   | freshness : FreshnessCondition -> Premise
   | congruence : Pattern -> Pattern -> Premise
+  | scopedStep : ScopedStepPremise -> Premise
   | relationQuery : String -> List Pattern -> Premise
   | forAll : String -> String -> Premise -> Premise    -- quantified premises
 
-structure LanguageDef where
+structure LanguageDef.Source where
   name : String
   types : List TypeDecl                     -- carrier-aware type declarations
   terms : List GrammarRule
   equations : List Equation
   rewrites : List RewriteRule
-  logic : List LogicDecl := []
-  oracles : List OracleDecl := []
-  reflectivePresentations : List ReflectivePresentationDecl := []
+
+structure LanguageDef {B : Type b} (layer : CompositionalLayer B) where
+  base : B
+  extension : layer.Fiber base
 \end{lstlisting}
+
+The five source fields can be read before binding and validation succeed.
+The operation \code{source.toCore} either reports a failure or issues a
+\code{CoreLanguageDef} with resolved binding and ordered queries.
+\code{LanguageDef L} stores declarations of layer $L$ at a specific base.
+For example, the author can identify a rule by name in a source document.
+After checking, a strategy refers to a position in the resulting core.
 
 Key design choices:
 \begin{itemize}
@@ -145,54 +153,50 @@ Key design choices:
   \code{xs.*map(|x| x \# ...rest)}.
 \item \textbf{Default congruence is empty}:
   Each language opts in explicitly; no hidden reduction behavior.
-\item \textbf{Semantic validation} (\code{LanguageDef.validate}):
+\item \textbf{Semantic validation} (\code{LanguageDef.Source.validate}):
   Checks for unknown types, duplicate constructors, unbound syntax parameters,
   unknown relations, and arity mismatches---all at definition time.
 \end{itemize}
 
 \subsection{The \code{languageDef!} Source Notation}
 
-The Rust side uses a \code{language!} procedural macro to let humans author
-language definitions in a single readable block.  Lean now has a matching
-\code{languageDef!} macro that parses the \emph{same} concrete syntax into the
-\emph{same} \code{LanguageDef} type---no separate ``syntax tree'' is introduced.
-The macro \emph{is} the notation layer; the single \code{LanguageDef} is the
-core.
+The Lean \code{languageDef!} brace notation builds a
+\code{LanguageDef.Source} from rows in the style of the Rust
+\code{language!} macro. The parenthesized form takes a base and
+attaches one or more declaration layers. With no declarations it
+uses the unique empty document.
 
 \begin{lstlisting}[language={},caption={Lean \code{languageDef!} example
   (\texttt{LanguageDefDSLTests.lean})}]
-def smokeLang : LanguageDef :=
+def smokeLang : LanguageDef.Source :=
   languageDef! {
     name : "SmokeLang"
     types {
       Expr
       Env
       Result
-      ![raw] as Sym                       -- carrier-aware type
+      ![raw] as Sym
     }
     terms {
       SymLeaf . tok:Sym |- tok : Expr;
-      Lam . ^ x . body : [Expr -> Expr]   -- binder name preserved
-        |- "lam" body : Expr;
+      Lam . ^ x . body : [Expr -> Expr] |- "lam" body : Expr;
+      MultiLam . ^[x, y]. body : [Expr * -> Expr] |- "mlam" body : Expr;
     }
     equations {
       EqSym . tok:Sym |- SymLeaf(tok) = SymLeaf(tok);
     }
     rewrites {
-      Beta . env:Env | knownSymbol(SymLeaf(tok))
-        |- Lam(SymLeaf(tok)) ~> SymLeaf(tok);
-    }
-    logic {
-      relation knownSymbol(Expr);
-      rule "knownSymbol(x) <-- true";
-    }
-    oracles {
-      external evalExpr(Expr, Env) -> Result;
+      Beta . env:Env | knownSymbol(SymLeaf(tok)) |- Lam(SymLeaf(tok)) ~> SymLeaf(tok);
     }
   }
 \end{lstlisting}
 
-The Rust and Lean term-declaration notations are intentionally identical:
+The relation declaration for \code{knownSymbol} and the oracle for
+\code{evalExpr} are separate values indexed by this source. In the example
+file their types are \code{AdmittedProgram smokeLang} and
+\code{AdmittedLibrary smokeLang}.
+
+Here is one term declaration in both notations.
 %
 \begin{center}
 \begin{tabular}{@{}l@{\qquad}l@{}}
@@ -203,16 +207,15 @@ The Rust and Lean term-declaration notations are intentionally identical:
 \end{tabular}
 \end{center}
 
-Three additional layers support the source notation:
+Three operations support the source notation.
 \begin{enumerate}
 \item \textbf{Validation.}
-  \code{LanguageDef.validate} checks types, constructors, relations,
-  syntax parameters, and duplicates at definition time (kernel-checked by
-  \code{native\_decide} in test examples).
-\item \textbf{Fail-fast core bridge.}
-  \code{CoreSyntaxBridge.specToCoreLanguage} returns \code{Except String}
-  and rejects unsupported features (e.g.\ \code{forAll} premises,
-  non-AST carriers, syntax metasyntax) rather than silently erasing them.
+  \code{LanguageDef.Source.validate} checks types, constructors, relations,
+  syntax parameters and duplicates during validation.
+\item \textbf{Export to MeTTailCore.}
+  \code{CoreSyntaxBridge.toRuntimeGrammar} exports the representable
+  fragment to \code{RuntimeGrammar}. Non-AST carriers and quantified
+  premises are among the cases that return an error.
 \item \textbf{Faithful export.}
   \code{Export.renderLanguageWithUserSyntax} preserves declared binder names,
   \code{...rest} collection remainders, and syntax operators---no invented
@@ -220,87 +223,49 @@ Three additional layers support the source notation:
 \end{enumerate}
 
 \noindent
-The overall architecture is a single pipeline with two host languages:
+The Lean authoring and checking operations have distinct types.
 
 \begin{center}
 \begin{tabular}{c}
-\textbf{Language-Definition Source} \\
-Rust \code{language!} / Lean \code{languageDef!} \\[4pt]
+\textbf{Source syntax} \\
+\code{LanguageDef.Source} \\[4pt]
 $\downarrow$ \\[4pt]
-\textbf{ONE \code{LanguageDef}} \\
-(types, terms, equations, rewrites, logic, oracles) \\[4pt]
-$\swarrow$ \hspace{4em} $\searrow$ \\[4pt]
-\begin{tabular}{c}
-\textbf{Rust Runtime} \\
-MORK/MM2, Ascent, \\
-tree-sitter parser
-\end{tabular}
-\hspace{2em}
-\begin{tabular}{c}
-\textbf{Lean Verification} \\
-Proofs, OSLF typing, \\
-validated export
-\end{tabular}
+\textbf{Resolution and validation} \\
+\code{CoreLanguageDef} \\[4pt]
+$\downarrow$ \\[4pt]
+\textbf{Declarations indexed by the checked core} \\
+\code{LanguageDef strategies}
 \end{tabular}
 \end{center}
 
-\subsection{RhoCalc as the \code{LanguageDef} Parity Pressure Test}
+\subsection{What changes when a rule is added?}
 
-The $\rho$-calculus (Meredith \& Stay) is the flagship language instance for both
-the Rust \code{language!} macro and the Lean \code{languageDef!} notation.  The
-Rust definition in \codepath{hyperon/mettail-rust/languages/src/rhocalc.rs}
-(${\sim}380$ lines) covers the full process calculus including native arithmetic,
-string operations, and fold terms.
+The source presentation \code{rhoCalc} in
+\codepath{Mettapedia/OSLF/MeTTaIL/Syntax.lean} has two rewrite rules.
+\code{Comm} performs communication and \code{ParCong} propagates
+a step through parallel composition.  \code{QuoteDrop} is an equation.
+A free-standing dropped quotation does not take a directed step.
 
-Lean now has a directly specified process fragment
-(\codepath{Languages/ProcessCalculi/RhoCalculus/LanguageDefDSL.lean})
-covering the pure process kernel:
+The file \codepath{Languages/ProcessCalculi/RhoCalculus/LanguageDefDSL.lean}
+uses the same source to study an extension that allows such a step.
+\begin{lstlisting}[language={},caption={Adding an explicit execution rule}]
+def execDelta : RhoExtensionDelta where
+  rewriteDecls := [execRewrite]
 
-\begin{lstlisting}[language={},caption={RhoCalc process fragment in Lean
-  \code{languageDef!} form (excerpt)}]
-def rhoCalcProcessFragment : LanguageDef :=
-  languageDef! {
-    name : "RhoCalc"
-    types { Proc; Name }
-    terms {
-      PZero  . |- "{}" : Proc;
-      PDrop  . n:Name |- "*" "(" n ")" : Proc;
-      PPar   . ps:HashBag(Proc) |- "{" ps.*sep("|") "}" : Proc;
-      POutput. n:Name, q:Proc |- n "!" "(" q ")" : Proc;
-      PInputs. ns:Vec(Name), ^[xs].p:[Name* -> Proc]
-        |- "(" *zip(ns,xs).*map(|n,x| n "?" x).*sep(",") ")"
-           "." "{" p "}" : Proc;
-      NQuote . p:Proc |- "@" "(" p ")" : Name;
-      PNew   . ^[xs].p:[Name* -> Proc]
-        |- "new" "(" xs.*sep(",") ")" "in" "{" p "}" : Proc;
-    }
-    equations {
-      QuoteDrop . N:Name |- NQuote(PDrop(N)) = N;
-    }
-    rewrites {
-      Exec    . P:Proc |- PDrop(NQuote(P)) ~> P;
-      ParCong . | S ~> T
-        |- PPar({S, ...rest}) ~> PPar({T, ...rest});
-      NewCong . | S ~> T
-        |- PNew(^[xs].S) ~> PNew(^[xs].T);
-    }
-  }
+def rhoCalcExecExt : LanguageDef.Source :=
+  execDelta.extend rhoCalc "RhoCalcExecExt"
 \end{lstlisting}
+For the term $*(@0)$, \code{freeDrop_no_langReduces_pure} rules out
+every successor in the original presentation, whereas
+\code{freeDrop_langReduces_execExt} exhibits the step to $0$ after
+adding \code{Exec}. The two results distinguish changing the rules
+from choosing a strategy for rules already present.
 
-All structural properties are kernel-checked: \code{LanguageDef.validate}
-returns \code{[]} (proved by \code{native\_decide}), and export substring
-checks confirm that the Lean-rendered text matches the Rust syntax.
-
-\paragraph{Honest boundary.}
-Two Rust rules cannot yet be expressed in Lean:
-\begin{itemize}
-\item \textbf{Comm} requires \code{*zip(ns,qs).*map(...)} in \emph{pattern}
-  position (not just syntax-pattern position) and a direct \code{(eval cont ...)}
-  substitution form.
-\item \textbf{Extrude} requires \code{xs.*map(|x| x \# ...rest)} in
-  \emph{premise} position---quantified freshness over a collection.
-\end{itemize}
-These are the next DSL extensions needed for full parity.
+A second example in the same file uses \code{languageDef!} to declare
+polyadic communication and scope extrusion. \code{PolyComm} matches
+a collection of messages and substitutes the quoted payloads together.
+The equation \code{Extrude} requires freshness for each bound name.
+Both declarations are confined to the reference encoding.
 
 \subsection{Explicit Contextual Semantics and Compiler Equivalence}
 
@@ -316,7 +281,7 @@ representation carries no independent reduction authority.  Its executable
 compiler is indexed by an explicit contextual-depth bound and is proved exact.
 
 \begin{lstlisting}[language={},caption={Least explicit contextual semantics and exact compiler}]
-inductive StepAt (base : BasePremiseEvaluator) (lang : LanguageDef) :
+inductive StepAt (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     Nat -> Pattern -> Pattern -> Prop where
   | rule : rule in lang.rewrites ->
       initial in matchPatternForRule lang rule source ->
@@ -324,7 +289,7 @@ inductive StepAt (base : BasePremiseEvaluator) (lang : LanguageDef) :
       applyBindingsForRule lang rule final = target ->
       StepAt base lang (fuel + 1) source target
 
-def Step (base : BasePremiseEvaluator) (lang : LanguageDef)
+def Step (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (source target : Pattern) : Prop :=
   exists fuel, StepAt base lang fuel source target
 
@@ -339,23 +304,22 @@ theorem exists_mem_rewriteAt_iff_step :
 
 \subsection{OSLF Synthesis Hooks Used by MeTTa Instances}
 
-Every \code{LanguageDef} automatically acquires a behavioral type system via
-\code{langOSLF}: the modal Galois connection $\Diamond \dashv \Box$ and the OSLF
-type system are derived, not hand-coded, which means language designers get
-behavioral typing for free.
+The construction \code{langOSLF} derives a behavioral type system from
+\code{LanguageDef.Source}. The modal Galois connection
+$\Diamond \dashv \Box$ follows from the associated relation.
 Language-level reduction, engine equivalence, Galois connection, and synthesized
 OSLF type system are in
 \codepath{Mettapedia/OSLF/Framework/TypeSynthesis.lean}.
 
 \begin{lstlisting}[language={},caption={TypeSynthesis bridge theorems}]
-theorem langReducesUsing_iff_execUsing (relEnv : RelationEnv) (lang : LanguageDef)
+theorem langReducesUsing_iff_execUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (p q : Pattern) :
     langReducesUsing relEnv lang p q <-> langReducesExecUsing relEnv lang p q
 
-theorem langGaloisUsing (relEnv : RelationEnv) (lang : LanguageDef) :
+theorem langGaloisUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     GaloisConnection (langDiamondUsing relEnv lang) (langBoxUsing relEnv lang)
 
-def langOSLF (lang : LanguageDef) (procSort : String := "Proc") :
+def langOSLF (lang : LanguageDef.Source) (procSort : String := "Proc") :
     OSLFTypeSystem (langRewriteSystem lang procSort)
 \end{lstlisting}
 
@@ -423,7 +387,7 @@ concrete evaluations against expected results, all closed by \code{rfl}
 (no axioms, no \code{native\_decide}).
 
 \paragraph{OSLF pipeline export.}
-The HE interpreter is also exported as an OSLF \code{LanguageDef}
+The HE interpreter is also exported as an OSLF \code{LanguageDef.Source}
 (\code{HELanguageDef.lean}) and a \code{PremiseProgram}
 (\code{HEPremises.lean}), enabling automatic generation of the Rust
 Ascent backend.  The \code{PremiseProgram} specifies 19 premise
@@ -626,9 +590,8 @@ def mettaMinimalOSLF := langOSLF mettaMinimal "State"
 theorem mettaMinimal_checkLangUsing_sat_sound_specAtoms :
     checkLangUsing ... = .sat -> sem ...
 
-def mettaFull : LanguageDef := ...
-def mettaFullOSLF := langOSLF mettaFull "State"
-def mettaFullRelEnv : RelationEnv := ...
+abbrev mettaFull : LanguageDef.Source := mettaFullLegacy
+abbrev mettaFullOSLF := mettaFullLegacyOSLF
 theorem mettaFull_checkLangUsing_sat_sound_specAtoms :
     checkLangUsing ... = .sat -> sem ...
 \end{lstlisting}
@@ -788,7 +751,7 @@ default_registry_contains_mettafull
 \subsection{Metamath as a Three-Way Conformance Target}
 
 Metamath is the first language where three independently developed artifacts
-are connected through \code{LanguageDef}:
+are connected through \code{LanguageDef.Source}:
 
 \begin{center}
 \begin{tabular}{c}
@@ -824,7 +787,7 @@ in the same language object, and the definition renders back to the
 text.  (A Rust \code{metamath.rs} twin existed historically; the rendered
 text is now checked directly, with no in-tree Rust consumer.)
 
-A second, elaborated-record \code{LanguageDef} \code{sourceGrammar} carries the
+A second, elaborated-record \code{LanguageDef.Source} \code{sourceGrammar} carries the
 proof-facing tower: it is validated by the generic well-formation checker
 (\code{sourceGrammar\_valid}), declares its five lexical token classes with
 byte charsets, and every accepted run of the composed
@@ -859,7 +822,7 @@ The types correspond across all three artifacts:
 \end{center}
 
 \paragraph{What is proved and what remains.}
-The conformance chain between the source \code{LanguageDef} and \code{mm-lean4} is
+The conformance chain between the source \code{LanguageDef.Source} and \code{mm-lean4} is
 now proved at the declaration level: every accepted source transition
 (\code{\$c}, \code{\$v}, \code{\$d}, \code{\$f}, \code{\$e}, \code{\$a},
 \code{\$p} insertion, scope push/pop/completion) is matched by the shipped
@@ -892,7 +855,7 @@ application, output, and measurement-branching input---which makes the full
 formalization tractable while still exercising the semantically interesting cases.
 
 MQ-calculus is included in this formalization as a concrete stress test for the
-MeTTaIL stack.  It is not a special case; it is an instance of \code{LanguageDef}
+MeTTaIL stack.  It is not a special case; it is an instance of \code{LanguageDef.Source}
 and inherits the full MeTTaIL pipeline automatically: the syntax is given by the
 \code{Process} inductive, the reduction relation \code{Reduces} is derived from
 \code{CommReduction} and structural congruence \code{SC}, the denotational
@@ -942,7 +905,7 @@ The capstone definition
 kernel-checked Lean object; the individual components are listed in
 Table~\ref{tab:matt}.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \begin{tabular}{@{}p{.36\linewidth}p{.47\linewidth}l@{}}
@@ -1021,8 +984,9 @@ The reviewer anchor in
 \section{The CertificateGSLT Layer: Generic Proof Checking over LanguageDefs}
 \label{sec:certificategslt}
 
-Beyond rewriting, a \code{LanguageDef} may declare \emph{judgment forms} and
-\emph{inference rules}.  The generic inference checker
+The proof-calculus layer adds \emph{judgment forms} and
+\emph{inference rules} to a source presentation. Its flat input type
+is \code{CalculusLanguageDef}.  The generic inference checker
 (\codepath{Mettapedia/GSLT/LanguageDef/InferenceChecker.lean}) validates
 these proof-calculus fields --- V1 fixes exact metavariable occurrence
 depths with no implicit lifting; V2 adds finite structural judgment
@@ -1035,7 +999,7 @@ The CertificateGSLT modules
 (\codepath{Mettapedia/GSLT/LanguageDef/}, canonical import
 \code{CertificateGSLTFramework}, compiled fixtures in
 \code{CertificateGSLTInterpretationCanary}) develop the categorical theory of
-these validated \code{LanguageDef}s:
+these validated proof calculi.
 
 \begin{itemize}
 \item a strict rule-retaining preorder whose arrows transport derivations,
@@ -1066,7 +1030,7 @@ these validated \code{LanguageDef}s:
 
 The standalone treatment, with the full theorem inventory and verification
 statement, is \code{CertificateGSLT.tex}.  For this companion the operative point
-is that any validated \code{LanguageDef} that declares
+is that any validated \code{CalculusLanguageDef} that declares
 judgment forms and inference rules is already a CertificateGSLT object: the proof
 calculus, interpretation category, models, and both checked evidence formats
 come from the framework with no per-language authorship.  The
@@ -1097,7 +1061,7 @@ calculus service carrying its own semantic soundness theorem.
 
 The current first-order pipeline is not one opaque clausifier.  Every
 intermediate object is a typed carrier, and every computational arrow is an
-source \code{LanguageDef} connected to an independent recursive semantics
+source \code{LanguageDef.Source} connected to an independent recursive semantics
 by exact agreement and no-invention theorems:
 
 \begin{center}
@@ -1119,7 +1083,7 @@ by exact agreement and no-invention theorems:
 \draw[-{Stealth}] (named) -- (resolved)
   node[midway,right,font=\scriptsize]{capture avoidance};
 \draw[-{Stealth}] (resolved) -- (normal)
-  node[midway,right,font=\scriptsize]{LanguageDef transformations};
+  node[midway,right,font=\scriptsize]{Source transformations};
 \draw[-{Stealth}] (normal) -- (cnf)
   node[midway,right,font=\scriptsize]{named definitions};
 \draw[-{Stealth}] (cnf) -- (allocated)
@@ -1204,7 +1168,7 @@ provenance, obligations, and service state, then emits seven compact records
 for this canary.  \code{wordArtifact\_decodes} recovers the exact semantic
 program.  A program-local state-stability theorem supplies the dynamic arena
 obligation.  The shared execution invariant proves a continuous exact
-rewrite trace in the actual derivation-word \code{LanguageDef};
+rewrite trace in the actual derivation-word \code{LanguageDef.Source};
 \code{wordTrace\_unsatisfiable} derives unsatisfiability from the
 calculus service's independent soundness invariant.  Out-of-arena formula
 references, malformed parent counts, and unknown opcodes are rejected.
@@ -1223,7 +1187,7 @@ declared calculus services and a status-sensitive composition law; typed
 TFF/TCF/THF/NHF carriers, include-DAG resolution, external E/Vampire proof
 reconstruction, concrete printing, and generated StructuredC execution
 remain separate work.  Whole-language validation also needs compositional
-per-row certificates so unchanged \code{LanguageDef}s are not repeatedly
+per-row certificates so unchanged source presentations are not repeatedly
 renormalized.
 
 \section{What This Companion Covers and Does Not Cover}
@@ -1233,13 +1197,13 @@ renormalized.
 \item MeTTaIL syntax + declarative/executable semantics bridge (sound and complete).
 \item \code{languageDef!} macro with block-syntax parsing, carrier-aware types,
   declared binder preservation, syntax metasyntax operators, semantic validation,
-  fail-fast core bridge, and faithful export.
-\item RhoCalc and Metamath as acceptance-test \code{LanguageDef} instances
+  MeTTailCore export and explicit rejection of unsupported declarations.
+\item RhoCalc and Metamath as acceptance-test \code{LanguageDef.Source} instances
   (process fragment and core-step fragment, respectively).
 \item MeTTaCore state machine + core progress/confluence-facing properties.
 \item MeTTaMinimal/MeTTaFull OSLF instance endpoints.
 \item HE MeTTa: computable recursive interpreter, 37 conformance theorems,
-  OSLF \code{LanguageDef} + \code{PremiseProgram} export.
+  OSLF \code{LanguageDef.Source} + \code{PremiseProgram} export.
 \item PeTTa: inductive big-step evaluation, LP soundness, grounded oracle,
   typed evaluation, effect tracking.
 \item Governance refinement: shared \code{MeTTaLike} interface, HE/PeTTa
@@ -1247,7 +1211,7 @@ renormalized.
 \item Executable Rust backends: MeTTaHE (from Lean pipeline), MeTTaFullState
   (legacy), PeTTa (alias wrapper), all with REPL + oracle integration.
 \item MeTTa-IL as 2-mode adjoint doctrine fragment (MaTT, 9 proved claims).
-\item Generic inference checker over \code{LanguageDef} judgments/rules,
+\item Generic inference checker over the judgments and rules of a proof calculus,
   with the CertificateGSLT categorical layer (strict refinement, open derivations,
   non-thin interpretations, models, exact DAG evidence);
   Section~\ref{sec:certificategslt} and the standalone \code{CertificateGSLT.tex}.
@@ -1260,9 +1224,7 @@ renormalized.
 
 \textbf{Not yet full end-to-end by construction:}
 \begin{itemize}
-\item Full RhoCalc \code{languageDef!} parity: COMM and Extrude require
-  premise-side \code{*map(...)} and pattern-side \code{*zip(...).*map(...)}.
-\item Metamath \code{LanguageDef}-to-\code{mm-lean4} conformance theorem
+\item Metamath \code{LanguageDef.Source}-to-\code{mm-lean4} conformance theorem
   (type correspondence exists; semantic bridge is future work).
 \item Fully automatic Lean-to-Rust export without any manual adaptation
   (field-name hygiene and builtin rendering still require hand-editing).
@@ -1279,9 +1241,7 @@ renormalized.
 \section{Immediate Next Steps}
 
 \begin{enumerate}
-\item Extend \code{languageDef!} with premise-side \code{*map(...)} and
-  pattern-side \code{*zip(...).*map(...)} to close the RhoCalc COMM/Extrude gap.
-\item Prove the Metamath conformance bridge: \code{LanguageDef} rewrite semantics
+\item Prove the Metamath conformance bridge: \code{LanguageDef.Source} rewrite semantics
   agree with \code{mm-lean4}'s \code{verify\_parser\_acceptance\_iff\_spec\_provable}.
 \item Run the HE test suite against the Rust MeTTaHE backend to validate
   semantic correctness of the generated premise rules.
@@ -1373,7 +1333,7 @@ MeTTaIL already provides:
   \item proved substitution lemmas (\code{subst\_open}, \code{subst\_lc}, etc.);
   \item least explicit contextual relation \code{ContextualStep.Step}, with an
         exact fuel-indexed compiler and no representation-wide descent rule;
-  \item OSLF \code{langOSLF} synthesis from any \code{LanguageDef}.
+  \item OSLF \code{langOSLF} synthesis from any \code{LanguageDef.Source}.
 \end{itemize}
 {\raggedright
 The authored \code{twoSortDependent} language definition supplies

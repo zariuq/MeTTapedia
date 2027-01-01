@@ -28,7 +28,7 @@ open RuleSyntax RuleSyntax.Metagraph Publication RuleDomains
 open ClosedValues (ground)
 open ScopedHeapTransfer (coded)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
-variable {l : LanguageDef} {O : Type} [DecidableEq O]
+variable {l : LanguageDef.Source} {O : Type} [DecidableEq O]
 
 def Row.Answer (row : Row l) (table : List Nat) (outer : TypeExpr) (s : Pattern) (path : Path)
     (focus : Pattern) (store : Store O) (o : O) (k : EquationStore Tree) (can : Write O → Bool) (v : Pattern) : Prop :=

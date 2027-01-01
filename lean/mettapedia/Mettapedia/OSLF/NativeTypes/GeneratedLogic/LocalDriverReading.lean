@@ -79,14 +79,14 @@ theorem step_target_typed {plan : Plan} {bound : List TypeExpr} {type : TypeExpr
   exact (GeneralPlanEnvironment.typing_iff plan bound type receipt.target).mp valid.2.2.2.2
 
 /-- **A well-sorted closed term is a state.** -/
-theorem isState_of_typed {language : LanguageDef} {free : FreeTypeContext} {type : TypeExpr} {pattern : Pattern}
+theorem isState_of_typed {language : LanguageDef.Source} {free : FreeTypeContext} {type : TypeExpr} {pattern : Pattern}
     (typed : OpenPatternWellSorted language free [] type pattern) : IsState pattern :=
   ⟨typed.2.2.2, typed.2.2.1⟩
 
 /-! ## Reference steps without equations -/
 
 /-- **Without equations the reference structure steps between states by the reference relation.** -/
-theorem reference_step_any_iff {relEnv : RelationEnv} {language : LanguageDef} (free : language.isEquationFree = true)
+theorem reference_step_any_iff {relEnv : RelationEnv} {language : LanguageDef.Source} (free : language.isEquationFree = true)
     {source target : Pattern} :
     (referenceStructure relEnv language).step source .any target ↔
       IsState source ∧ IsState target ∧ ReferenceStep.Step relEnv language source target := by
@@ -103,11 +103,11 @@ theorem reference_step_any_iff {relEnv : RelationEnv} {language : LanguageDef} (
 
 /-! ## The root plan's steps are the reference steps on well-sorted closed terms -/
 
-variable {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+variable {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
 
 /-- Agreement concerns each rule and its supplied operands separately.
 The original display names in the language and in replies are retained. -/
-def AlignedCalls (relEnv : RelationEnv) (language : LanguageDef) : Prop :=
+def AlignedCalls (relEnv : RelationEnv) (language : LanguageDef.Source) : Prop :=
   ∀ s : Pattern, s.hasCanonicalBinderMetadata → ReferenceStep.LocalReading relEnv language s
 
 /-- **On an aligned first-order profile with compatible calls, at a well-sorted closed term, the reference structure's steps are the
@@ -144,7 +144,7 @@ types. -/
 def constructorFormula (rule : GrammarRule) : Formula 0 := .built rule.label (paramFormulas rule.params)
 
 /-- Arguments the reference structure types at the parameters' types. -/
-inductive ArgumentsTyped (language : LanguageDef) : List TermParam → List Pattern → Prop
+inductive ArgumentsTyped (language : LanguageDef.Source) : List TermParam → List Pattern → Prop
   | nil : ArgumentsTyped language [] []
   | cons {param : TermParam} {params : List TermParam} {argument : Pattern} {arguments : List Pattern}
       {type : TypeExpr} : parameterType? param = some type → IsObject argument →
@@ -233,7 +233,7 @@ theorem argumentsTyped_of_typed : ∀ {parts : List Pattern} {params : List Term
 has the parameter's representation. Simple parameters are represented, and so are abstractions over one variable. -/
 def RepresentedParam (param : TermParam) : Prop :=
   parameterType? param = some param.typeExpr ∧
-    ∀ (language : LanguageDef) (argument : Pattern),
+    ∀ (language : LanguageDef.Source) (argument : Pattern),
       OpenPatternWellSorted language FreeTypeContext.empty [] param.typeExpr argument →
         MatchesParameterRepresentation param argument
 
@@ -340,7 +340,7 @@ theorem MaskAdmits.at {generated : Generated}
   ⟨admits.output index, admits.input index⟩
 
 /-- Typing reads only a language's declarations. -/
-theorem openPatternWellSorted_of_terms {source target : LanguageDef} (same : source.terms = target.terms)
+theorem openPatternWellSorted_of_terms {source target : LanguageDef.Source} (same : source.terms = target.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (typed : OpenPatternWellSorted source free bound type pattern) : OpenPatternWellSorted target free bound type pattern :=
   ⟨HasType.of_terms_subset (fun _ member => same ▸ member) typed.1, typed.2⟩
@@ -656,7 +656,7 @@ def reading (profile : FirstOrderProfile language provider) (aligned : Reference
     RepresentedDeclaration (structuralDeclaration generated leaf.index)
   test leaf := constructorFormula (structuralDeclaration generated leaf.index)
   testAgrees leaf covered source inside :=
-    test_iff generated expected equationFree mask admits (congrArg LanguageDef.terms (snapshot_language_of_plan samePlan))
+    test_iff generated expected equationFree mask admits (congrArg LanguageDef.Source.terms (snapshot_language_of_plan samePlan))
       (snapshot_free_of_plan samePlan) profile.equationFree carriers leaf covered.1 covered.2 inside
   closing := closing generated
   closesPositive leaf := closing_positive generated leaf.index

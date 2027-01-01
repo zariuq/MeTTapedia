@@ -30,7 +30,7 @@ open Receipts (index)
 open ContextualReduction (Judgment)
 open Live (Requirement)
 
-def pair (E : RelationEnv) (L : LanguageDef) (F : RelationEnv) (K : LanguageDef) :
+def pair (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv) (K : LanguageDef.Source) :
     Bool → FilteredExecution.Stage
   | false => ⟨L,E,.equational⟩
   | true => ⟨K,F,.equational⟩
@@ -44,7 +44,7 @@ def jobs {I J : Type} (number : I → Nat) (a : Request I) (p : Path I J) : List
       command true (e.phase.send (a.call number))
         (e.phase.image.ports (e.phase.selected number a.proof).ports)
 
-variable {E F : RelationEnv} {L K : LanguageDef} {S : Sites L} {T : Sites K}
+variable {E F : RelationEnv} {L K : LanguageDef.Source} {S : Sites L} {T : Sites K}
     {a : Request S.Site} {q : Judgment} {p : Path S.Site T.Site}
 
 theorem reads (h : Accepted E S F T (equivalentSetoid E L) (equivalentSetoid F K) a q p)

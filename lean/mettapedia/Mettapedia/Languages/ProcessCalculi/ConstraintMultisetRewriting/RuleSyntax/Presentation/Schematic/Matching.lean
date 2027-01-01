@@ -60,7 +60,7 @@ theorem MatchFires.beside {r : SRule} {θ : ℕ → Expr} {rows rest : List Expr
   reads q member := List.mem_append_left _ (fires.reads q member)
   equations := fires.equations
 
-theorem premiseAt_relationQuery_iff {base : BasePremiseEvaluator} {L : LanguageDef} {fuel : ℕ} {b res : Bindings}
+theorem premiseAt_relationQuery_iff {base : BasePremiseEvaluator} {L : LanguageDef.Source} {fuel : ℕ} {b res : Bindings}
     {relation : String} {arguments : List Pattern} :
     PremiseAt base L fuel b (.relationQuery relation arguments) res ↔
       res ∈ base L b (.relationQuery relation arguments) := by
@@ -70,7 +70,7 @@ theorem premiseAt_relationQuery_iff {base : BasePremiseEvaluator} {L : LanguageD
     | relationQuery member => exact member
   · exact PremiseAt.relationQuery
 
-theorem premiseAt_engine_iff {relEnv : RelationEnv} {L : LanguageDef} {fuel : ℕ} {b res : Bindings}
+theorem premiseAt_engine_iff {relEnv : RelationEnv} {L : LanguageDef.Source} {fuel : ℕ} {b res : Bindings}
     {relation : String} {arguments : List Pattern} :
     PremiseAt (engineBasePremises relEnv) L fuel b (.relationQuery relation arguments) res ↔
       res ∈ premiseStepWithEnv relEnv L b (.relationQuery relation arguments) :=
@@ -214,7 +214,7 @@ theorem right_instantiated (b : Bindings) (θ : ℕ → Expr) (produce : List Tm
   rw [List.map_map, List.map_map]
   exact List.map_congr_left fun p member => applyBindings_termCode_of_lookup b θ p (bound p member)
 
-theorem applyBindingsForRule_schematic (L : LanguageDef) (index : ℕ) (r : SRule) (b : Bindings) :
+theorem applyBindingsForRule_schematic (L : LanguageDef.Source) (index : ℕ) (r : SRule) (b : Bindings) :
     applyBindingsForRule L (schematicRewrite index r) b =
       applyBindings b (.collection .hashBag (r.body.produce.map termCode) (some "rest")) := by
   rw [applyBindingsForRule_eq_syntactic, applyRuleBindings_eq_applyBindings _ _ (schematicRewrite_aligned index r)]

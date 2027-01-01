@@ -96,7 +96,7 @@ def verdicts : List (String × Bool) := [
   ("unresolved import is not ignored", (select { IndexedNatVec.module with imports := [⟨"Other.module", "other"⟩] }).isNone),
   ("extra source blocks are not ignored", (select { IndexedNatVec.module with theories :=
     [⟨"Data", [], .extend none [.inductives [natural, vec "n" "a" "xs"], .types ["Extra"]]⟩] }).isNone),
-  ("ordinary LanguageDef projection cannot erase inductives", match IndexedNatVec.language with
+  ("ordinary LanguageDef.Source projection cannot erase inductives", match IndexedNatVec.language with
     | .error .requiresIndexedAdmission => true
     | _ => false)]
 

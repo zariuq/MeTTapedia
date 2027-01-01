@@ -31,7 +31,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
-variable {laws : List Laws} {declaration : ReflectivePresentationDecl} {language : LanguageDef}
+variable {laws : List Laws} {declaration : ReflectivePresentationDecl} {language : LanguageDef.Source}
   {free : FreeTypeContext}
 
 /-! ## Typed captures -/

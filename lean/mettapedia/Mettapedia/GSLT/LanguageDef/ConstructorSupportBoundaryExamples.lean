@@ -49,8 +49,8 @@ def revealingEquation : Equation where
   left := erasingSchema
   right := .fvar "x"
 
-def boundaryLanguage : LanguageDef :=
-  { LanguageDef.empty "constructor-support-boundary" with
+def boundaryLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "constructor-support-boundary" with
     equations := [erasingEquation, revealingEquation] }
 
 private def principalBindings : Bindings :=

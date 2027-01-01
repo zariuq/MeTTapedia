@@ -31,7 +31,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.CollectionLaws
 
-theorem uniqueCollectionKind_iff {language : LanguageDef} {rule : GrammarRule}
+theorem uniqueCollectionKind_iff {language : LanguageDef.Source} {rule : GrammarRule}
     {kind : CollType} (shape : bareKind rule = some kind) :
     uniqueCollectionKind language rule = true ↔
       (language.terms.filter fun other => bareKind other == some kind).length = 1 := by
@@ -40,7 +40,7 @@ theorem uniqueCollectionKind_iff {language : LanguageDef} {rule : GrammarRule}
 /-- Retaining source equations is structural: it holds for every language
 whose collection kinds fail the executable uniqueness test, independently of
 the equations' contents. -/
-theorem declareAlgebras_eq_self_of_unavailable (language : LanguageDef) (binaryLabels : List String)
+theorem declareAlgebras_eq_self_of_unavailable (language : LanguageDef.Source) (binaryLabels : List String)
     (unavailable : ∀ rule ∈ language.terms,
       rule.algebra?.isSome = true ∨ uniqueCollectionKind language rule = false) :
     declareAlgebras language binaryLabels = language := by
@@ -65,10 +65,10 @@ theorem declareAlgebras_eq_self_of_unavailable (language : LanguageDef) (binaryL
 
 /-- A literal variadic declaration keeps all equations. The recognizer does
 not promote its binary associativity instances into unrestricted flattening. -/
-theorem declareAlgebras_without_binary_origins (language : LanguageDef) :
+theorem declareAlgebras_without_binary_origins (language : LanguageDef.Source) :
     declareAlgebras language [] = language := by
   unfold declareAlgebras
-  have unchanged (current : LanguageDef) (rules : List GrammarRule) :
+  have unchanged (current : LanguageDef.Source) (rules : List GrammarRule) :
       rules.foldl (extractAlgebra language []) current = current := by
     induction rules generalizing current with
     | nil => rfl
@@ -111,7 +111,7 @@ def associativity (label : String) : Equation :=
     right := bagApplication label
       [.fvar "x", bagApplication label [.fvar "y", .fvar "z"]] }
 
-def twoBagSorts : LanguageDef :=
+def twoBagSorts : LanguageDef.Source :=
   { name := "TwoBagSorts", types := [TypeDecl.plain "A", TypeDecl.plain "B"],
     terms := [bagConstructor "First" "A", bagConstructor "Second" "B"],
     equations := [associativity "First", associativity "Second"], rewrites := [] }
@@ -352,7 +352,7 @@ theorem statedAlgebra_replaced {equations : List Equation} {rule : GrammarRule}
       rw [← predicates]
       cases kind <;> rfl
 
-theorem extraction_deletion_readout (language current : LanguageDef)
+theorem extraction_deletion_readout (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) (row : Equation)
     (member : row ∈ current.equations)
     (deleted : row ∉ (extractAlgebra language binaryLabels current rule).equations) :
@@ -398,7 +398,7 @@ theorem replaced_lawNormal (bindings : Bindings) {equations : List Equation} {ru
     · exact statesCommuting_lawNormal bindings selected unordered forward
     · exact (statesCommuting_lawNormal bindings selected unordered backward).symm
 
-theorem extractAlgebra_deleted_lawNormal (language current : LanguageDef)
+theorem extractAlgebra_deleted_lawNormal (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) (row : Equation)
     (kind : CollType) (law : Laws) (bindings : Bindings)
     (shape : ownKind rule = some kind)
@@ -432,7 +432,7 @@ theorem lawNormal_distinguishes_named (laws : List Laws) (bare : List (String ×
   intro same
   exact different (Pattern.apply.inj same).1
 
-theorem extractAlgebra_bareLabels (language current : LanguageDef)
+theorem extractAlgebra_bareLabels (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) :
     bareLabels (extractAlgebra language binaryLabels current rule) = bareLabels current := by
   unfold extractAlgebra
@@ -449,10 +449,10 @@ theorem extractAlgebra_bareLabels (language current : LanguageDef)
       · rfl
     next => rfl
 
-theorem declareAlgebras_bareLabels (language : LanguageDef) (binaryLabels : List String) :
+theorem declareAlgebras_bareLabels (language : LanguageDef.Source) (binaryLabels : List String) :
     bareLabels (declareAlgebras language binaryLabels) = bareLabels language := by
   unfold declareAlgebras
-  suffices ∀ (rules : List GrammarRule) (current : LanguageDef),
+  suffices ∀ (rules : List GrammarRule) (current : LanguageDef.Source),
       bareLabels (rules.foldl (extractAlgebra language binaryLabels) current) = bareLabels current by
     exact this language.terms language
   intro rules
@@ -462,13 +462,13 @@ theorem declareAlgebras_bareLabels (language : LanguageDef) (binaryLabels : List
       intro current
       rw [List.foldl_cons, ih, extractAlgebra_bareLabels]
 
-theorem declareAlgebras_unwrap (language : LanguageDef) (binaryLabels : List String)
+theorem declareAlgebras_unwrap (language : LanguageDef.Source) (binaryLabels : List String)
     (pattern : Pattern) :
     unwrap (bareLabels (declareAlgebras language binaryLabels)) pattern =
       unwrap (bareLabels language) pattern := by
   rw [declareAlgebras_bareLabels]
 
-theorem declared_lookup {language : LanguageDef} {kind : CollType} {rule : GrammarRule}
+theorem declared_lookup {language : LanguageDef.Source} {kind : CollType} {rule : GrammarRule}
     {unit : Option String}
     (single : language.terms.filter (fun other => bareKind other == some kind) = [rule])
     (algebra : rule.algebra? = some ⟨true, unit⟩) :
@@ -492,7 +492,7 @@ theorem statedAlgebra_kind {equations : List Equation} {rule : GrammarRule}
   | none => simp [statedAlgebra, shape] at found
   | some kind => exact ⟨kind, rfl⟩
 
-theorem extractAlgebra_conditional_retained (language current : LanguageDef)
+theorem extractAlgebra_conditional_retained (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) (row : Equation)
     (member : row ∈ current.equations) (conditional : row.premises ≠ []) :
     row ∈ (extractAlgebra language binaryLabels current rule).equations := by
@@ -504,7 +504,7 @@ theorem extractAlgebra_conditional_retained (language current : LanguageDef)
   have empty := (Bool.and_eq_true_iff.mp removed).1
   exact conditional (List.isEmpty_iff.mp empty)
 
-theorem extractAlgebra_variable_endpoint_retained (language current : LanguageDef)
+theorem extractAlgebra_variable_endpoint_retained (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) (row : Equation)
     (member : row ∈ current.equations)
     (variableEndpoint : ∃ name, row.left = .fvar name ∨ row.right = .fvar name) :
@@ -576,7 +576,7 @@ theorem statedAlgebra_flatten {equations : List Equation} {rule : GrammarRule}
       (eitherWay (statesFlatten rule.label)) <;>
     simpa [statedAlgebra, shape, tested, guard, Option.bind_eq_bind] using projected.symm
 
-theorem filter_algebra_update (language : LanguageDef) (label : String)
+theorem filter_algebra_update (language : LanguageDef.Source) (label : String)
     (algebra : CollectionAlgebra) (kind : CollType) :
     (language.terms.map (fun rule => if rule.label == label then {rule with algebra? := some algebra} else rule)).filter
         (fun rule => bareKind rule == some kind) =
@@ -590,7 +590,7 @@ theorem filter_algebra_update (language : LanguageDef) (label : String)
   dsimp only [Function.comp_def]
   cases selected : (rule.label == label) <;> rfl
 
-theorem extractAlgebra_deleted_declares (language : LanguageDef) (binaryLabels : List String)
+theorem extractAlgebra_deleted_declares (language : LanguageDef.Source) (binaryLabels : List String)
     (rule : GrammarRule) (row : Equation) (kind : CollType)
     (ruleMember : rule ∈ language.terms) (shape : ownKind rule = some kind)
     (member : row ∈ language.equations)
@@ -634,7 +634,7 @@ theorem extractAlgebra_deleted_declares (language : LanguageDef) (binaryLabels :
       apply declared_lookup targetFilter
       exact congrArg some algebraEq
 
-theorem extractAlgebra_deleted_instances (language : LanguageDef) (binaryLabels : List String)
+theorem extractAlgebra_deleted_instances (language : LanguageDef.Source) (binaryLabels : List String)
     (rule : GrammarRule) (row : Equation) (kind : CollType) (bindings : Bindings)
     (ruleMember : rule ∈ language.terms) (shape : ownKind rule = some kind)
     (represented : (bareLabels language).lookup rule.label = some kind)
@@ -651,12 +651,12 @@ theorem extractAlgebra_deleted_instances (language : LanguageDef) (binaryLabels 
     extractAlgebra_deleted_lawNormal language language binaryLabels rule row kind law bindings
       shape targetRepresented declared member deleted
 
-theorem declareAlgebras_conditional_retained (language : LanguageDef)
+theorem declareAlgebras_conditional_retained (language : LanguageDef.Source)
     (binaryLabels : List String) (row : Equation)
     (member : row ∈ language.equations) (conditional : row.premises ≠ []) :
     row ∈ (declareAlgebras language binaryLabels).equations := by
   unfold declareAlgebras
-  suffices ∀ (rules : List GrammarRule) (current : LanguageDef), row ∈ current.equations →
+  suffices ∀ (rules : List GrammarRule) (current : LanguageDef.Source), row ∈ current.equations →
       row ∈ (rules.foldl (extractAlgebra language binaryLabels) current).equations by
     exact this language.terms language member
   intro rules
@@ -666,13 +666,13 @@ theorem declareAlgebras_conditional_retained (language : LanguageDef)
       intro current member
       exact ih _ (extractAlgebra_conditional_retained language current binaryLabels rule row member conditional)
 
-theorem declareAlgebras_variable_endpoint_retained (language : LanguageDef)
+theorem declareAlgebras_variable_endpoint_retained (language : LanguageDef.Source)
     (binaryLabels : List String) (row : Equation)
     (member : row ∈ language.equations)
     (variableEndpoint : ∃ name, row.left = .fvar name ∨ row.right = .fvar name) :
     row ∈ (declareAlgebras language binaryLabels).equations := by
   unfold declareAlgebras
-  suffices ∀ (rules : List GrammarRule) (current : LanguageDef), row ∈ current.equations →
+  suffices ∀ (rules : List GrammarRule) (current : LanguageDef.Source), row ∈ current.equations →
       row ∈ (rules.foldl (extractAlgebra language binaryLabels) current).equations by
     exact this language.terms language member
   intro rules
@@ -682,7 +682,7 @@ theorem declareAlgebras_variable_endpoint_retained (language : LanguageDef)
       intro current member
       exact ih _ (extractAlgebra_variable_endpoint_retained language current binaryLabels rule row member variableEndpoint)
 
-theorem extractAlgebra_equations_sublist (language current : LanguageDef)
+theorem extractAlgebra_equations_sublist (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) :
     (extractAlgebra language binaryLabels current rule).equations.Sublist current.equations := by
   unfold extractAlgebra
@@ -695,11 +695,11 @@ theorem extractAlgebra_equations_sublist (language current : LanguageDef)
       · exact .refl _
     next => exact .refl _
 
-theorem declareAlgebras_equations_sublist (language : LanguageDef)
+theorem declareAlgebras_equations_sublist (language : LanguageDef.Source)
     (binaryLabels : List String) :
     (declareAlgebras language binaryLabels).equations.Sublist language.equations := by
   unfold declareAlgebras
-  suffices ∀ (rules : List GrammarRule) (current : LanguageDef),
+  suffices ∀ (rules : List GrammarRule) (current : LanguageDef.Source),
       (rules.foldl (extractAlgebra language binaryLabels) current).equations.Sublist current.equations by
     exact this language.terms language
   intro rules
@@ -755,7 +755,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax CoreReduction CanonicalBags CollectionLaws M
 
 /-- Extraction changes algebra metadata but preserves the ordered declaration
 signature after erasing that metadata. -/
-theorem extractAlgebra_erased_terms (language current : LanguageDef)
+theorem extractAlgebra_erased_terms (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) :
     (extractAlgebra language binaryLabels current rule).terms.map
         (fun declaration => { declaration with algebra? := none }) =
@@ -774,7 +774,7 @@ theorem extractAlgebra_erased_terms (language current : LanguageDef)
       · rfl
     next => rfl
 
-theorem foldAlgebras_erased_terms (language current : LanguageDef)
+theorem foldAlgebras_erased_terms (language current : LanguageDef.Source)
     (binaryLabels : List String) (rules : List GrammarRule) :
     (rules.foldl (extractAlgebra language binaryLabels) current).terms.map
         (fun declaration => { declaration with algebra? := none }) =
@@ -784,7 +784,7 @@ theorem foldAlgebras_erased_terms (language current : LanguageDef)
   | cons rule rules ih =>
       rw [List.foldl_cons, ih, extractAlgebra_erased_terms]
 
-theorem erased_terms_filter (language current : LanguageDef) (kind : CollType)
+theorem erased_terms_filter (language current : LanguageDef.Source) (kind : CollType)
     (same : current.terms.map (fun declaration => { declaration with algebra? := none }) =
       language.terms.map (fun declaration => { declaration with algebra? := none })) :
     (current.terms.filter (fun rule => bareKind rule == some kind)).map
@@ -794,7 +794,7 @@ theorem erased_terms_filter (language current : LanguageDef) (kind : CollType)
   have filtered := congrArg (List.filter (fun rule => bareKind rule == some kind)) same
   simpa only [List.filter_map, Function.comp_def, bareKind, GrammarRule.bareParams] using filtered
 
-theorem uniqueCollectionKind_filter {language : LanguageDef} {rule : GrammarRule}
+theorem uniqueCollectionKind_filter {language : LanguageDef.Source} {rule : GrammarRule}
     {kind : CollType} (member : rule ∈ language.terms) (shape : ownKind rule = some kind)
     (unique : uniqueCollectionKind language rule = true) :
     language.terms.filter (fun other => bareKind other == some kind) = [rule] := by
@@ -805,7 +805,7 @@ theorem uniqueCollectionKind_filter {language : LanguageDef} {rule : GrammarRule
   rw [single] at selected
   simpa only [List.mem_singleton.mp selected] using single
 
-theorem extraction_deletion_unique (language current : LanguageDef)
+theorem extraction_deletion_unique (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) (row : Equation)
     (member : row ∈ current.equations)
     (deleted : row ∉ (extractAlgebra language binaryLabels current rule).equations) :
@@ -816,7 +816,7 @@ theorem extraction_deletion_unique (language current : LanguageDef)
     exact False.elim (deleted member)
   · rfl
 
-theorem extraction_deletion_guard (language current : LanguageDef)
+theorem extraction_deletion_guard (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule) (row : Equation)
     (member : row ∈ current.equations)
     (deleted : row ∉ (extractAlgebra language binaryLabels current rule).equations) :
@@ -827,7 +827,7 @@ theorem extraction_deletion_guard (language current : LanguageDef)
   · rfl
   · exact False.elim (deleted (by simpa only [extractAlgebra, tested, ↓reduceIte] using member))
 
-theorem extractAlgebra_filter_other (language current : LanguageDef)
+theorem extractAlgebra_filter_other (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule selected : GrammarRule) (kind : CollType)
     (single : current.terms.filter (fun other => bareKind other == some kind) = [selected])
     (different : selected.label ≠ rule.label) :
@@ -844,7 +844,7 @@ theorem extractAlgebra_filter_other (language current : LanguageDef)
       · exact single
     next => exact single
 
-theorem foldAlgebras_filter_other (language current : LanguageDef)
+theorem foldAlgebras_filter_other (language current : LanguageDef.Source)
     (binaryLabels : List String) (rules : List GrammarRule) (selected : GrammarRule) (kind : CollType)
     (single : current.terms.filter (fun other => bareKind other == some kind) = [selected])
     (different : ∀ rule ∈ rules, selected.label ≠ rule.label) :
@@ -858,7 +858,7 @@ theorem foldAlgebras_filter_other (language current : LanguageDef)
       intro other member
       exact different other (List.mem_cons_of_mem _ member)
 
-theorem foldAlgebras_deletion_stage (language current : LanguageDef)
+theorem foldAlgebras_deletion_stage (language current : LanguageDef.Source)
     (binaryLabels : List String) (rules : List GrammarRule) (row : Equation)
     (member : row ∈ current.equations)
     (deleted : row ∉ (rules.foldl (extractAlgebra language binaryLabels) current).equations) :
@@ -880,7 +880,7 @@ theorem foldAlgebras_deletion_stage (language current : LanguageDef)
 
 /-- The executable unique-kind condition and source label determinacy rule
 out any later declaration that could overwrite the selected algebra. -/
-theorem uniqueCollectionKind_later_labels {language : LanguageDef}
+theorem uniqueCollectionKind_later_labels {language : LanguageDef.Source}
     {before after : List GrammarRule} {rule : GrammarRule} {kind : CollType}
     (split : language.terms = before ++ rule :: after)
     (labels : ∀ first ∈ language.terms, ∀ second ∈ language.terms,
@@ -906,7 +906,7 @@ theorem uniqueCollectionKind_later_labels {language : LanguageDef}
 /-- A law justifying a deleted equation remains declared at the end of the
 whole fold. Its availability follows from the finite source signature and the
 executable deletion, rather than from a supplied normalizer certificate. -/
-theorem deletion_stage_final_declares (language : LanguageDef) (binaryLabels : List String)
+theorem deletion_stage_final_declares (language : LanguageDef.Source) (binaryLabels : List String)
     (before : List GrammarRule) (rule : GrammarRule) (after : List GrammarRule)
     (row : Equation) (kind : CollType)
     (split : language.terms = before ++ rule :: after)
@@ -953,7 +953,7 @@ theorem deletion_stage_final_declares (language : LanguageDef) (binaryLabels : L
   apply declared_lookup finalFilter
   exact congrArg some algebraEq
 
-theorem bareLabels_as_kinds (language : LanguageDef) :
+theorem bareLabels_as_kinds (language : LanguageDef.Source) :
     bareLabels language = language.terms.filterMap
       (fun rule => (bareKind rule).map (fun kind => (rule.label, kind))) := by
   unfold bareLabels
@@ -962,7 +962,7 @@ theorem bareLabels_as_kinds (language : LanguageDef) :
   unfold bareKind
   split <;> simp_all
 
-theorem bareLabels_member_kind {language : LanguageDef} {label : String} {kind : CollType}
+theorem bareLabels_member_kind {language : LanguageDef.Source} {label : String} {kind : CollType}
     (member : (label, kind) ∈ bareLabels language) :
     ∃ rule ∈ language.terms, rule.label = label ∧ bareKind rule = some kind := by
   rw [bareLabels_as_kinds] at member
@@ -976,7 +976,7 @@ theorem bareLabels_member_kind {language : LanguageDef} {label : String} {kind :
 
 /-- Source label determinacy makes the representation lookup agree with the
 selected bare declaration. -/
-theorem bareLabels_selected_lookup {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+theorem bareLabels_selected_lookup {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
     (labels : ∀ first ∈ language.terms, ∀ second ∈ language.terms,
       first.label = second.label → first = second)
     (member : rule ∈ language.terms) (shape : ownKind rule = some kind) :
@@ -1002,7 +1002,7 @@ theorem bareLabels_selected_lookup {language : LanguageDef} {rule : GrammarRule}
 licensed by the final declared laws after representation lowering. This is
 forward equation preservation; it asserts neither source-theory reflection
 nor coherence of a rewrite relation. -/
-theorem declareAlgebras_deleted_instances (language : LanguageDef) (binaryLabels : List String)
+theorem declareAlgebras_deleted_instances (language : LanguageDef.Source) (binaryLabels : List String)
     (row : Equation) (bindings : Bindings)
     (labels : ∀ first ∈ language.terms, ∀ second ∈ language.terms,
       first.label = second.label → first = second)
@@ -1077,7 +1077,7 @@ theorem presentationGrammar_labels_unique (sourceName : String) (value : Value)
     obtain ⟨y,hy,rfl⟩ := List.mem_map.mp two
     exact congrArg _ (unique x hx y hy equal)
 
-theorem retained_labels_unique (language : LanguageDef) (binaryLabels : List String)
+theorem retained_labels_unique (language : LanguageDef.Source) (binaryLabels : List String)
     (labels : ∀ first ∈ language.terms, ∀ second ∈ language.terms,
       first.label = second.label → first = second) :
     ∀ first ∈ (retainSharedCollectionLabels language binaryLabels).terms,
@@ -1107,7 +1107,7 @@ theorem retained_labels_unique (language : LanguageDef) (binaryLabels : List Str
   exact congrArg retain originals
 
 /-- Keeping declared-bare constructors bare changes no label. -/
-theorem kept_labels_unique (declared : List String) (language : LanguageDef)
+theorem kept_labels_unique (declared : List String) (language : LanguageDef.Source)
     (labels : ∀ first ∈ language.terms, ∀ second ∈ language.terms,
       first.label = second.label → first = second) :
     ∀ first ∈ (keepDeclaredBare declared language).terms,

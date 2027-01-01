@@ -55,7 +55,7 @@ def generate (a : Budget) (E : Env) (src : InductDecl) (ext : Bool)
     let rows := inputs src ds
     let ts ← rows.mapM (readRow E src rs (rows.map Row.name)
       (fieldSorts E a.fields src ext .safe eqL pg ds)
-      (fieldWhnf E a.fields src ext .safe eqL pg ds) a.fields)
+      (fieldWhnf E a.fields src ext .safe eqL pg ds) false a.fields)
     return ⟨⟨src.uvars,src.params,ts⟩,ds.map Loaded.copy⟩
   else .error .source
 

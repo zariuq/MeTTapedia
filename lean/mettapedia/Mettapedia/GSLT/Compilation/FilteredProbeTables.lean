@@ -37,7 +37,7 @@ open Mettapedia.GSLT.IndexedOperational
 open OperationalColimits (inject multiStep_from_stage_iff inject_eq_iff_eventually_equal)
 open Mettapedia.Languages.TransitionSystem (Table state)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (Step engineBasePremises)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines (RootStep)
@@ -103,7 +103,7 @@ theorem table_step_iff {width : ℕ} {enabled : ℕ → Bool} {index : ℕ} {tag
   · rintro ⟨less, on, rfl, rfl⟩
     exact ⟨move index, List.mem_map_of_mem (List.mem_filter.mpr ⟨List.mem_range.mpr less, on⟩), rfl, rfl⟩
 
-noncomputable def stage (enabled : ℕ → Prop) (width : ℕ) : LanguageDef :=
+noncomputable def stage (enabled : ℕ → Prop) (width : ℕ) : LanguageDef.Source :=
   letI := Classical.propDecidable
   (table width (fun n => decide (enabled n))).language
 

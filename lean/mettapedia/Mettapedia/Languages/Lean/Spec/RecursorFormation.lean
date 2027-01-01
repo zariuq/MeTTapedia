@@ -55,7 +55,7 @@ theorem stage (closed : EnvClosed t.visible t.equations)
     (fresh : ∀ ci ∈ r.records, t.env.lookup ci.name = none)
     (distinct : (r.records.map ConstInfo.name).Nodup)
     (formed : Formation v (familyJ t r.safety) old
-      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d) :
+      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe) :
     Data (t.append r.base) r := by
   have part : r.base.Sublist r.records := List.sublist_append_left _ _
   exact ConstructorStage.current closed active shape.1 (fun ci m => fresh ci (part.subset m))
@@ -69,7 +69,7 @@ theorem revised (ok : t.Valid)
     (distinct : (r.records.map ConstInfo.name).Nodup)
     (reserved : ∀ ci ∈ r.records, isQuotFamily ci.name = false)
     (formed : Formation .v438 (familyJ t r.safety) (Available t r.safety)
-      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d)
+      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe)
     (laid : LaidOut (Available t r.safety) r.d) :
     Family p t r :=
   ⟨shape,inherited,known,permitted,fresh,distinct,reserved,formed,laid,
@@ -83,7 +83,7 @@ theorem earlier (closed : EnvClosed E eqs)
     (reserved : ∀ ci ∈ r.records, isQuotFamily ci.name = false)
     (formed : Formation .v436 (familyJ (.legacy pg E eqs) r.safety)
       (Resident index .v436 E eqs r.safety)
-      (familyJ ((Theory.legacy pg E eqs).append (typeInfos r.d r.isUnsafe)) r.safety) r.d)
+      (familyJ ((Theory.legacy pg E eqs).append (typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe)
     (laid : LaidOut (Resident index .v436 E eqs r.safety) r.d) :
     Verified .v436 pg p E eqs r index := by
   let t := Theory.legacy pg E eqs

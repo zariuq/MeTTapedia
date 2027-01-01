@@ -21,7 +21,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-- Objects in the Eq-morphism category wrapper. -/
-abbrev Obj := LanguageDef
+abbrev Obj := LanguageDef.Source
 
 /-- Morphisms in the Eq-morphism category wrapper. -/
 abbrev Hom (L₁ L₂ : Obj) := LanguageEqHom L₁ L₂

@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open EquationClosure (Theory level generate)
 open Structural (Event)
 
-variable {l : LanguageDef} (F : Family l) (env : Engine.RelationEnv)
+variable {l : LanguageDef.Source} (F : Family l) (env : Engine.RelationEnv)
 
 theorem justified (U : Theory) : Justified env l (Definition.choose F.entries) U := by
   intro p d op args u y which result

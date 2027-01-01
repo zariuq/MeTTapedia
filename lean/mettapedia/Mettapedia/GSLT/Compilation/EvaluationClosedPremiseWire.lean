@@ -146,7 +146,7 @@ def readCells : Atom → Except String (List Pattern)
   | _ => throw "invalid closed-table constructor fields"
 end
 
-def readQuery (l : LanguageDef) : Atom → Except String Pattern
+def readQuery (l : LanguageDef.Source) : Atom → Except String Pattern
   | .expression [.symbol ",",.grounded (.string rel),tuple] => do
     let [t] ← readCells tuple | throw "expected a unary private guard"
     let .apply head _ := t | throw "a guard needs a constructor head"
@@ -155,7 +155,7 @@ def readQuery (l : LanguageDef) : Atom → Except String Pattern
     return t
   | _ => throw "invalid private guard request"
 
-def readFact (l : LanguageDef) : Atom → Except String Fact
+def readFact (l : LanguageDef.Source) : Atom → Except String Fact
   | .expression [.symbol "demand",.symbol "query",q] => return .ask (← readQuery l q)
   | .expression [.symbol "answer",.symbol "query",q,tuple] => do
     let t ← readQuery l q
@@ -168,7 +168,7 @@ def readFact (l : LanguageDef) : Atom → Except String Fact
   | .expression [.symbol "cek-raw-answer",t,v] => return .answer (← readTerm t) (← readTerm v)
   | _ => throw "unknown closed-table fact"
 
-def decode (l : LanguageDef) (r : NativeRule) : Except String Physical.Schema := do
+def decode (l : LanguageDef.Source) (r : NativeRule) : Except String Physical.Schema := do
   match ← items r.body with
   | [.expression (.symbol "read" :: rs),.expression (.symbol "make" :: ws)] =>
     return ⟨← rs.mapM (readFact l),[],← ws.mapM (readFact l)⟩

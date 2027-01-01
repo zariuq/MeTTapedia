@@ -70,7 +70,7 @@ def multiBodyOf : Pattern → Option (ℕ × Pattern)
   | .multiLambda arity _ inner => some (arity, inner)
   | _ => none
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (region : List Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (region : List Pattern)
 
 /-- **The explored region**: listed terms, the steps among them that the step enumerator lists at the
 fuel, and the shapes they have as written. -/

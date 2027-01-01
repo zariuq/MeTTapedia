@@ -350,7 +350,7 @@ theorem valid_program_verified_structural :
 #print axioms valid_program_verified_structural
 
 /-- The official ground-resolution canary has one continuous exact trace in
-the authored word-machine `LanguageDef`; the separately proved calculus
+the authored word-machine `LanguageDef.Source`; the separately proved calculus
 service establishes the logical objective at the verified root. -/
 theorem valid_word_language_trace_sound :
     ∃ finalWords target length,

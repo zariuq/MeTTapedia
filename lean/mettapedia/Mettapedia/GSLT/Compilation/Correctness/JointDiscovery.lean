@@ -31,7 +31,7 @@ variable {G : System Context Judgment Instance Label}
 
 /-- Conversions may occur on both sides of each contraction. The first
 hint is the input itself. Enumeration still covers every other term. -/
-def run {k} (l : LanguageDef) (lib : PathsModulo.Library k)
+def run {k} (l : LanguageDef.Source) (lib : PathsModulo.Library k)
     (s : Pattern) (what : Test) (n : Nat) : List Pattern :=
   let convert := ConditionalSearch.presentations lib [s] (CollectionSearch.instances l)
   let edges := fun i x => (convert i x).flatMap fun a =>
@@ -44,10 +44,10 @@ def run {k} (l : LanguageDef) (lib : PathsModulo.Library k)
   | .modulo => (boundedEndpoints edges n s).flatMap (convert n)
 
 
-private def representatives (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) :=
+private def representatives (env : Engine.RelationEnv) (l : LanguageDef.Source) (s : Pattern) :=
   ConditionalSearch.presentations (program env l) [s] (CollectionSearch.instances l)
 
-private theorem converted (env : Engine.RelationEnv) (l : LanguageDef) (s x : Pattern) :
+private theorem converted (env : Engine.RelationEnv) (l : LanguageDef.Source) (s x : Pattern) :
     Enumerates (fun n => representatives env l s n x) ((equivalentSetoid env l).r x) := by
   have found := ConditionalSearch.presentations_exact (program env l) [s] _
     (CollectionSearch.covers l) x
@@ -55,12 +55,12 @@ private theorem converted (env : Engine.RelationEnv) (l : LanguageDef) (s x : Pa
   exact ⟨fun n y h => (ConditionalExecution.conversion_iff env l .schematic x y).mp (found.sound n y h),
     fun y h => found.complete y ((ConditionalExecution.conversion_iff env l .schematic x y).mpr h)⟩
 
-private def edges (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) (i : Nat) (x : Pattern) :=
+private def edges (env : Engine.RelationEnv) (l : LanguageDef.Source) (s : Pattern) (i : Nat) (x : Pattern) :=
   let showAt := representatives env l s
   (showAt i x).flatMap fun a =>
     (ScopedSearch.endpointsWith (program env l).image showAt [s] i a).flatMap (showAt i)
 
-private theorem edges_exact (env : Engine.RelationEnv) (l : LanguageDef) (s x : Pattern) :
+private theorem edges_exact (env : Engine.RelationEnv) (l : LanguageDef.Source) (s x : Pattern) :
     Enumerates (fun n => edges env l s n x) ((ScopedContexts.source env l .equational).Step x) := by
   have roots (a : Pattern) :
       Enumerates (fun n => ScopedSearch.endpointsWith (program env l).image
@@ -85,7 +85,7 @@ private theorem edges_exact (env : Engine.RelationEnv) (l : LanguageDef) (s x : 
     exact ⟨max (max i j) k,fun n le => List.mem_flatMap.mpr ⟨a,u n (by omega),
       List.mem_flatMap.mpr ⟨b,v n (by omega),w n (by omega)⟩⟩⟩
 
-theorem exact_at (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) (what : Test) :
+theorem exact_at (env : Engine.RelationEnv) (l : LanguageDef.Source) (s : Pattern) (what : Test) :
     Enumerates (run l (program env l) s what)
       (fun z => what.holds (ScopedContexts.source env l .equational) s z) := by
   let S := ScopedContexts.source env l .equational

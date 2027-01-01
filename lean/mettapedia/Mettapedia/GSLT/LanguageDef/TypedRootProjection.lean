@@ -41,7 +41,7 @@ theorem instantiateValue?_root_requires_empty_dependencies
 /-- A successful projection from a typed contextual capture has exactly its
 declared type at the root, including ambient open variables. -/
 theorem instantiateValue?_root_has_type
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (dependencies : List TypeExpr)
     (resultType : TypeExpr) (value : ContextualValue)
     (typed : ContextualValueHasType language free dependencies ambient
@@ -69,7 +69,7 @@ theorem instantiateValue?_root_has_type
 /-- Every root binding selected from a successful projection comes from a
 typed contextual capture with the same name and result. -/
 theorem projectRoot?_has_types
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (assignment : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)
     (root : Mettapedia.OSLF.MeTTaIL.Match.Bindings)
@@ -118,7 +118,7 @@ theorem projectRoot?_has_types
 /-- The actual freshness interpreter returns only the projected root
 bindings, whose typing follows from the contextual assignment. -/
 theorem freshness_root_output_action
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (relEnv : RelationEnv) (condition : FreshnessCondition) :
     RootPremiseOutputAction language free spec ambient relEnv
@@ -133,7 +133,7 @@ theorem freshness_root_output_action
 premise-output typing condition. It may reject, but cannot corrupt a typed
 assignment when it succeeds. -/
 theorem freshness_preserves_assignment_types {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (index : Nat) (condition : FreshnessCondition) :

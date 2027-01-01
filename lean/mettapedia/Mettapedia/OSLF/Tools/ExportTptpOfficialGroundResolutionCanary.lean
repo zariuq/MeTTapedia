@@ -42,7 +42,7 @@ protected def quote (value : String) : String :=
   "\"" ++ (value.replace "\\" "\\\\").replace "\"" "\\\"" ++ "\""
 open Mettapedia.OSLF.Tools.ExportTptpOfficialGroundResolutionCanary (quote)
 
-protected def carrierFor? (language : LanguageDef) (expected : TypeExpr) :
+protected def carrierFor? (language : LanguageDef.Source) (expected : TypeExpr) :
     Option CarrierKind := do
   let .base sort := expected | none
   let declaration <- language.types.find? (fun declaration => declaration.name == sort)
@@ -53,8 +53,8 @@ mutual
   /-- Render a checked first-order carrier term while preserving the difference
   between nullary constructors and builtin values.  `Pattern` deliberately
   represents both with `apply _ []`; the expected sort from the supplied
-  `LanguageDef` is therefore essential to faithful MeTTa serialization. -/
-  protected def renderTyped? (language : LanguageDef) :
+  `LanguageDef.Source` is therefore essential to faithful MeTTa serialization. -/
+  protected def renderTyped? (language : LanguageDef.Source) :
       Pattern -> TypeExpr -> Option String
     | .apply head [], expected =>
         match carrierFor? language expected with
@@ -80,7 +80,7 @@ mutual
         some ("(" ++ head ++ " " ++ String.intercalate " " rendered ++ ")")
     | _, _ => none
 
-  protected def renderArguments? (language : LanguageDef) :
+  protected def renderArguments? (language : LanguageDef.Source) :
       List Pattern -> List TermParam -> Option (List String)
     | [], [] => some []
     | argument :: arguments, parameter :: parameters => do

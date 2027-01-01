@@ -66,7 +66,7 @@ def ComputableCanonicalSection.rerepresent {theory : IGSLT}
 
 namespace BagNormalForm
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
 
 /-- List the components of an outermost closed bag in the opposite order;
 leave every other pattern as it is. -/
@@ -136,7 +136,7 @@ end BagNormalForm
 
 namespace RestrictionBlocks
 
-variable {language : LanguageDef} {block : Block} [laws : BlockLanguage language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockLanguage language block]
 
 omit laws in
 /-- Reversing the outermost bag adds no binder display name. -/

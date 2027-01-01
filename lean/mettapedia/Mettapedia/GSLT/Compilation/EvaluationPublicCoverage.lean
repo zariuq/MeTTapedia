@@ -65,7 +65,7 @@ theorem validates_emission {m : Machine} {guest : ModuleProgram.Entry} {supply :
   have contained : labels ⊆ (constructors c).map GrammarRule.label := by rw [ct]; exact fun _ h => h
   have original := emitted_rows (show emitFor l s false = .ok c from em)
   have stated : (TypeExpr.base (layout l).state).baseNames ⊆ sig.typeNames := by
-    simp [sig,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.typeNames,TypeDecl.plain,
+    simp [sig,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.Source.typeNames,TypeDecl.plain,
       List.map_map,Function.comp_def,TypeExpr.baseNames]
   apply valid_of_rule_formation _ _ m.admitted.valid
   intro r inside

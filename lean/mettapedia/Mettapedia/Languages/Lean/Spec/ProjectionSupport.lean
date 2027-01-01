@@ -152,7 +152,7 @@ theorem maximal {P : VLevel → VLevel → Prop}
   (allowed_iff _ _).mpr (FieldGuard.maximal admissible stable ok)
 
 theorem declared {J JT : Block.Judgment} {old : InductDecl → Prop}
-    {d : InductDecl} (well : Block.WF J old JT d)
+    {d : InductDecl} {marked : Bool} (well : Block.WF J old JT d marked)
     {t : InductiveType} {dc : Nat × Constructor} {x : Field}
     (atType : t ∈ d.types) (atCtor : dc ∈ d.ctors) (atField : x ∈ dc.2.fields)
     (us : List VLevel) :

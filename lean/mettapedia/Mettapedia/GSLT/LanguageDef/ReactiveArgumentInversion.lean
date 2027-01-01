@@ -15,7 +15,7 @@ namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec Engine ContextualStep
 open ReflectiveCanonical ReflectiveSubstitution
 
-theorem ArgumentCongruence.invert {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem ArgumentCongruence.invert {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {rule : RewriteRule} {label : String} {before after : List String} {source target : String}
     (congruence : ArgumentCongruence rule label before after source target)
     {fuel : Nat} {state next : Pattern} {initial final : Bindings}

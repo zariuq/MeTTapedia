@@ -91,7 +91,7 @@ def closedBagRewrite : RewriteRule where
   right := .collection .hashBag [termCode (sym 12)] (some "rest")
 
 /-- The language of that rewrite. -/
-def closedBagLanguage : LanguageDef where
+def closedBagLanguage : LanguageDef.Source where
   name := "MakeWhereTheStoreIsEmpty"
   types := ["Nat", "Row", "Store"]
   terms := rowFormers ++ [storeFormer]
@@ -404,7 +404,7 @@ theorem toldSix_refused :
 /-- **A tell that binds a caller's unknown needs the knowledge in the term**: for every store map that reads only
 the present rows and their labels, every language definition, relation environment and property, the generated
 possibility at the two states cannot be the step's firing possibility at both. -/
-theorem knowledge_needed (storeOf : Finset ℕ → (ℕ → Tm) → Pattern) (L : LanguageDef)
+theorem knowledge_needed (storeOf : Finset ℕ → (ℕ → Tm) → Pattern) (L : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv L)) :
     ¬ (((langDiamondUsing relEnv L φ).1 (storeOf openCaller.present openCaller.label) ↔
           ∃ g : Firing ℕ E (Program.ofList tellProgram) openCaller.frame,

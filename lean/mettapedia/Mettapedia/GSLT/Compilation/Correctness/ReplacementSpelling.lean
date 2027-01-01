@@ -61,10 +61,10 @@ theorem Respells.uses {g h : GrammarRule} (step : Respells g h)
   obtain ⟨n,eq⟩ := step.bare shape
   exact ⟨n,c,t,eq⟩
 
-def Covers (source target : Syntax.LanguageDef) :=
+def Covers (source target : Syntax.LanguageDef.Source) :=
   ∀ g ∈ source.terms, ∃ h ∈ target.terms, Respells g h
 
-theorem spine {l : Syntax.LanguageDef} {f Γ} {xs : List Pattern} {ps : List TermParam}
+theorem spine {l : Syntax.LanguageDef.Source} {f Γ} {xs : List Pattern} {ps : List TermParam}
     (args : ArgumentsHaveTypes l f Γ xs ps) (ws : List String) (size : ws.length = ps.length) :
     ArgumentsHaveTypes l f Γ xs (List.zipWith nameField ws ps) := by
   induction xs generalizing ps ws with
@@ -89,7 +89,7 @@ theorem spine {l : Syntax.LanguageDef} {f Γ} {xs : List Pattern} {ps : List Ter
             | _ => rfl
         exact .cons rep (same.trans ty) body (ih tail ws size)
 
-variable {src dst : Syntax.LanguageDef} {F : FreeTypeContext} {Γ : List TypeExpr}
+variable {src dst : Syntax.LanguageDef.Source} {F : FreeTypeContext} {Γ : List TypeExpr}
 
 mutual
   theorem Covers.typed (map : Covers src dst) {Γ : List TypeExpr} {p : Pattern} {t : TypeExpr}

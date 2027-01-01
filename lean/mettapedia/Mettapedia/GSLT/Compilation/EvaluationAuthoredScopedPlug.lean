@@ -36,7 +36,7 @@ private theorem checked_frame {S : Signature} [DecidableEq S.Srt] {a b wanted : 
     exact original
   · contradiction
 
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr} (c : Program l n ty)
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr} (c : Program l n ty)
 variable {s : Spec} {k} (ctx : Context s.declaration.signature () k) {root : String}
 variable (obj : Term (signatureOf l) [] (.base root)) (typed : CanonicalObject obj) (focus : Pattern)
     (source : erase obj = ctx.plug focus)

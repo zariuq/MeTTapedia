@@ -26,7 +26,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar
 open Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate (Certificate)
 open Mettapedia.GSLT.Parsing.PresentationExprSemantics (CST)
 open Mettapedia.GSLT.LanguageDef.ModuleSource
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef RewriteRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source RewriteRule)
 open Mettapedia.GSLT.LanguageDef.LogicExtension (layer)
 
 structure Files (A : Type) where

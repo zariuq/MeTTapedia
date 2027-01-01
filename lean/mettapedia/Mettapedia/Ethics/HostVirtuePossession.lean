@@ -10,7 +10,7 @@ public import Mettapedia.Ethics.TargetCenteredVirtue
 `VirtuePossessionUndecidability` stated virtue possession over Mathlib's program
 codes.  This module states it over agents that are programs of the authored
 partial-recursive machine, with every response read off reduction in that
-`LanguageDef`.
+`LanguageDef.Source`.
 
 * An agent **responds** in situation `s` with `r` when, run on `[s]`, it halts
   with an output list whose head is `r`, following Mathlib's convention that a

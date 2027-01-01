@@ -136,7 +136,7 @@ theorem run_direct (d : Nat) (q : Question) :
     rintro ⟨i,b⟩ _
     exact adapt_answers present image d _ ih b
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 abbrev repliesAt (d : Nat) := through present (direct present (translate env lang) d)
 
@@ -184,7 +184,8 @@ theorem relation_results (d : Nat) (bs : Bindings) (name : String) (args : List 
     bodyAnswers (repliesAt present env lang d) (readPremise sites bs (.relationQuery name args) k) =
       (presentedPremiseAt env lang present (presentedStepsAt env lang present d) sites bs
         (.relationQuery name args)).flatMap fun (w,b) => bodyAnswers (repliesAt present env lang d) (k w b) := by
-  simp only [readPremise,bodyAnswers,read_table,presentedPremiseAt,isBase,ite_true,
+  simp only [readPremise,OrderedQueries.Call.ofSource?,readCall,ScopedPatterns.columns,
+    bodyAnswers,read_table,presentedPremiseAt,isBase,ite_true,
     presentedBaseStep,observePresented,presentedQueryStep,view,translate,queryResults,ScopedPatterns.Columns.read,
     ScopedPatterns.Columns.offer,ScopedPatterns.Columns.fields,ScopedPatterns.tuple_exact,
     Guard.provided,Guard.offer,Guard.accept,
@@ -245,7 +246,9 @@ theorem premise_results (sites : Pattern) (bs : Bindings) (p : Premise)
         fun (w,b) => bodyAnswers (repliesAt present env lang d) (k w b) := by
   cases p with
   | freshness condition =>
-    simp only [readPremise,inspect_results,Inspection.results,ScopedPatterns.Subject.offer,ScopedPatterns.NameOperand.read,presentedPremiseAt,isBase,ite_true,
+    simp only [readPremise,OrderedQueries.Call.ofSource?,readCall,ScopedPatterns.nameOperand,
+      ScopedPatterns.subject,inspect_results,Inspection.results,ScopedPatterns.Subject.offer,
+      ScopedPatterns.NameOperand.read,presentedPremiseAt,isBase,ite_true,
       presentedBaseStep,observePresented,List.flatMap_map,Guard.read_fresh,Guard.fresh,
       Guard.subject,Guard.nameAt]
     cases Engine.resolveFreshVarName bs condition.varName <;>

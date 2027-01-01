@@ -28,7 +28,7 @@ open BindingCarrierSemantics (FreeDeclarations)
 open Mettapedia.TypeTheory
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 noncomputable def nativeCarrierFibreEquiv (P : Base (algebra language) ⥤ Type)
     (carrier : NativeSignature.Carrier language) (point : P.Elements) :

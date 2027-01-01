@@ -31,7 +31,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Raw
@@ -179,7 +179,7 @@ theorem reconstruction (visible : Visible lang .hashBag p) :
   rintro ⟨R,b,h⟩
   exact structural_iff.mp (IsInstrumentBisimulation.reconstruct_opened b visible [] h)
 
-theorem modal_iff {source : LanguageDef} {widths : List ℕ}
+theorem modal_iff {source : LanguageDef.Source} {widths : List ℕ}
     {free : GSLT.LanguageDef.WellSorted.FreeTypeContext} {i : Sorted.Context}
     {x y : State (Sorted.At source free) i} (cover : Covers source lang .hashBag widths)
     (frag : Fragment widths x.val) :

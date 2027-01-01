@@ -47,7 +47,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `Pi.module`, read from its module source. -/
-def pi : LanguageDef := module_language_view% PiCalc.language.toOption
+def pi : LanguageDef.Source := module_language_view% PiCalc.language.toOption
 
 theorem pi_loaded : PiCalc.language.toOption = some pi := by decide +kernel
 
@@ -58,7 +58,7 @@ def piSignatures : List LogicRelationDecl :=
 theorem pi_signatures : PiCalc.relations.toOption = some piSignatures := by decide +kernel
 
 /-- The canonical presentation of `pi`, its binders' display names erased. -/
-def piCanonical : LanguageDef := module_language_view% (some pi.eraseBinderMetadata)
+def piCanonical : LanguageDef.Source := module_language_view% (some pi.eraseBinderMetadata)
 
 theorem pi_canonical : pi.eraseBinderMetadata = piCanonical := by decide_cbv
 

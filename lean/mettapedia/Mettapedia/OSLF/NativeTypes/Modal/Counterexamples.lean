@@ -63,7 +63,7 @@ def secondRule : RewriteRule where
   left := other
   right := alpha
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "specified-rhs-separator"
   types := ["Term"]
   terms := [
@@ -124,7 +124,7 @@ private theorem literal_typed (source : Pattern)
   apply checkOpenPatternWellSorted_sound
   rcases present with rfl | rfl | rfl | rfl <;> cbv
 
-theorem root_only_site {language : LanguageDef} {free : FreeTypeContext}
+theorem root_only_site {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed

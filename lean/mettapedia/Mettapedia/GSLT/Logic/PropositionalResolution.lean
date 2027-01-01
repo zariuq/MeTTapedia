@@ -11,7 +11,7 @@ Resolution preserves Boolean satisfaction. Clause-level derivability is
 the inference calculus; refutation completeness is in
 `PropositionalResolutionComplete`.
 
-No Foundation. No LanguageDef.
+No Foundation. No LanguageDef.Source.
 -/
 
 @[expose] public section

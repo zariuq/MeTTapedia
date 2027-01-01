@@ -59,7 +59,7 @@ theorem mixed_finished_checked {m : Machine} (covered : MixedSource m.language m
   let test := fun r : RewriteRule => !possibleHead ((layout m.language).done_ root) r.left
   have inv := congrArg (List.map RewriteRule.eraseBinderMetadata) (public_inventory covered em read)
   have table : e.language.eraseBinderMetadata.rewrites.map operationalRow = (rawRows c).map (fun r => operationalRow (cooked m r)) := by
-    simpa only [LanguageDef.eraseBinderMetadata,List.map_map,Function.comp_def,operationalRow,cooked,RewriteRule.eraseBinderMetadata] using inv
+    simpa only [LanguageDef.Source.eraseBinderMetadata,List.map_map,Function.comp_def,operationalRow,cooked,RewriteRule.eraseBinderMetadata] using inv
   have raw := finished_checked (show emitFor m.language m.spec false = .ok c from em) root
   change (rawRows c).all test = true at raw
   apply List.all_eq_true.mpr
@@ -92,8 +92,8 @@ theorem mixed_signature {m : Machine} (covered : MixedSource m.language m.spec) 
   obtain rfl := Except.ok.inj (em'.symm.trans em)
   rw [read] at out
   obtain ⟨_,_,pair⟩ := Option.map_eq_some_iff.mp (show _ = some (e.language,e.signatures) from out.symm)
-  exact ⟨(congrArg (fun (p : LanguageDef × List LogicRelationDecl) => p.1.terms) pair).symm,
-    (congrArg (fun (p : LanguageDef × List LogicRelationDecl) => p.1.types) pair).symm⟩
+  exact ⟨(congrArg (fun (p : LanguageDef.Source × List LogicRelationDecl) => p.1.terms) pair).symm,
+    (congrArg (fun (p : LanguageDef.Source × List LogicRelationDecl) => p.1.types) pair).symm⟩
 
 /-- Both ports preserve the caller's free-variable and de Bruijn contexts.
 The terminal payload may be any object at the guest sort. -/

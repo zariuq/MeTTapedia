@@ -227,18 +227,18 @@ theorem arguments_complete (witness : Bindings) : ∀ {arguments : List Pattern}
 /-! ## Ordered premises -/
 
 /-- The rows the engine offers to a query. -/
-def queryRows (relEnv : RelationEnv) (language : LanguageDef) (relation : String) (asked : List Pattern) :
+def queryRows (relEnv : RelationEnv) (language : LanguageDef.Source) (relation : String) (asked : List Pattern) :
     List (List Pattern) :=
   builtinRelationTuples language relation asked ++ relEnv.tuples relation asked
 
 /-- **The answers depend on the inputs alone.** -/
-def Moded (relEnv : RelationEnv) (language : LanguageDef) (inputs : String → ℕ → Bool) : Prop :=
+def Moded (relEnv : RelationEnv) (language : LanguageDef.Source) (inputs : String → ℕ → Bool) : Prop :=
   ∀ relation asked row, asked.length = row.length →
     (∀ index, inputs relation index = true → asked[index]? = row[index]?) →
     (row ∈ queryRows relEnv language relation asked ↔ row ∈ queryRows relEnv language relation row)
 
 /-- **A query asked with data is answered with data.** -/
-def DataRows (relEnv : RelationEnv) (language : LanguageDef) : Prop :=
+def DataRows (relEnv : RelationEnv) (language : LanguageDef.Source) : Prop :=
   ∀ relation asked row, row ∈ queryRows relEnv language relation asked →
     isDataList asked = true → isDataList row = true
 
@@ -256,7 +256,7 @@ inductive Flows (inputs : String → ℕ → Bool) (settled : List String) :
       Flows inputs settled bound (.relationQuery relation arguments :: premises) last
 
 /-- Every queried row is a row of its relation. -/
-def Holds (relEnv : RelationEnv) (language : LanguageDef) (bindings : Bindings) (premises : List Premise) : Prop :=
+def Holds (relEnv : RelationEnv) (language : LanguageDef.Source) (bindings : Bindings) (premises : List Premise) : Prop :=
   ∀ relation arguments, Premise.relationQuery relation arguments ∈ premises →
     arguments.map (applyBindings bindings) ∈
       queryRows relEnv language relation (arguments.map (applyBindings bindings))
@@ -267,7 +267,7 @@ theorem Flows.noncontextual {inputs : String → ℕ → Bool} {settled bound la
   | nil => exact .nil
   | query _ _ _ _ ih => exact .relationQuery ih
 
-theorem mem_premises_cons (relEnv : RelationEnv) (language : LanguageDef) (premise : Premise)
+theorem mem_premises_cons (relEnv : RelationEnv) (language : LanguageDef.Source) (premise : Premise)
     (premises : List Premise) (seed final : Bindings) :
     final ∈ applyPremisesWithEnv relEnv language (premise :: premises) seed ↔
       ∃ next ∈ premiseStepWithEnv relEnv language seed premise,
@@ -290,7 +290,7 @@ theorem mem_premises_cons (relEnv : RelationEnv) (language : LanguageDef) (premi
   rw [applyPremisesWithEnv, List.foldl_cons, split]
   simp
 
-theorem mem_query {relEnv : RelationEnv} {language : LanguageDef} {seed next : Bindings} {relation : String}
+theorem mem_query {relEnv : RelationEnv} {language : LanguageDef.Source} {seed next : Bindings} {relation : String}
     {arguments : List Pattern} :
     next ∈ premiseStepWithEnv relEnv language seed (.relationQuery relation arguments) ↔
       ∃ row ∈ queryRows relEnv language relation (arguments.map (applyBindings seed)),
@@ -314,7 +314,7 @@ theorem inputs_agree {inputs : String → ℕ → Bool} {bound : List String} {r
     exact congrArg some (instance_agree argument (orderedList_iff.mp shape _ (List.mem_of_getElem? found))
       fun name member => agree name (boundInputs index argument found input name member))
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {inputs : String → ℕ → Bool}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {inputs : String → ℕ → Bool}
 
 /-- What the engine finds holds in the relations. -/
 theorem premises_sound (moded : Moded relEnv language inputs) (dataRows : DataRows relEnv language)
@@ -444,7 +444,7 @@ def successor : RelationEnv where
     | _, _ => []
 
 /-- **Positive**: the successor relation, beside the built-in equality, is moded. -/
-theorem successor_moded (language : LanguageDef) : Moded successor language firstInput := by
+theorem successor_moded (language : LanguageDef.Source) : Moded successor language firstInput := by
   intro relation asked row lengths agree
   rcases asked with _ | ⟨first, _ | ⟨second, _ | ⟨third, others⟩⟩⟩ <;>
     rcases row with _ | ⟨one, _ | ⟨two, _ | ⟨three, more⟩⟩⟩ <;> simp at lengths
@@ -462,7 +462,7 @@ theorem successor_moded (language : LanguageDef) : Moded successor language firs
   all_goals simp [queryRows, builtinRelationTuples, successor]
 
 /-- **Positive**: asked with data, it answers with data. -/
-theorem successor_data (language : LanguageDef) : DataRows successor language := by
+theorem successor_data (language : LanguageDef.Source) : DataRows successor language := by
   intro relation asked row offered data
   rcases asked with _ | ⟨first, _ | ⟨second, _ | ⟨third, others⟩⟩⟩
   case cons.cons.nil =>
@@ -487,7 +487,7 @@ def peek : RelationEnv where
     | _, _ => []
 
 /-- **Negative**: looking at the output slot is not moded. -/
-theorem peek_not_moded (language : LanguageDef) : ¬ Moded peek language firstInput := by
+theorem peek_not_moded (language : LanguageDef.Source) : ¬ Moded peek language firstInput := by
   intro moded
   have same := moded "peek" [.bvar 0, .fvar "y"] [.bvar 0, .bvar 0] rfl (by
     intro index input

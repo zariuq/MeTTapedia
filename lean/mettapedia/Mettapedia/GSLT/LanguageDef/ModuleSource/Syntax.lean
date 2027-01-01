@@ -14,7 +14,7 @@ its argument must be an instance of, and a body: a theory expression.
 
 A theory expression is a reference to a parameter or a `let`-bound value, an application
 `T(args)`, a join `e \/ e`, an extension of a base by declaration blocks, or `let x = e in e`.
-Declaration blocks hold the rows of a `LanguageDef` exactly as they are written in
+Declaration blocks hold the rows of a `LanguageDef.Source` exactly as they are written in
 `languageDef!`: sorts, constructors, equations and rewrites. `Exports` lists visible sorts and
 may rename one (`Elem => Proc`); `Replacements` replace a constructor while keeping its identity
 (`One => Zero . |- "0" : Elem`).

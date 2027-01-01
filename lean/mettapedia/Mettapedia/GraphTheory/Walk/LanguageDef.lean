@@ -5,7 +5,7 @@ public import Mettapedia.GraphTheory.Basic
 public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 
 /-!
-# Operational LanguageDef for finite-graph walks
+# Operational LanguageDef.Source for finite-graph walks
 
 This module gives three ordinary operations on graph walks an explicit
 small-step semantics:
@@ -320,10 +320,10 @@ def rewrites : List RewriteRule :=
     mapStartRule, mapScanConsRule, mapScanNilRule,
     mapRebuildConsRule, mapRebuildNilRule]
 
-/-- The walk LanguageDef has actual operational content: thirteen recursive
+/-- The walk LanguageDef.Source has actual operational content: thirteen recursive
 rows, including six relation-guarded rows. -/
-def language : LanguageDef :=
-  LanguageDef.ofCore "FiniteGraphWalkOperations" types terms [] rewrites
+def language : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "FiniteGraphWalkOperations" types terms [] rewrites
 
 theorem language_rewrites : language.rewrites = rewrites := rfl
 

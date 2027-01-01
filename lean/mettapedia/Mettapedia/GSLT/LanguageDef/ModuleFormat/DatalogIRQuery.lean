@@ -31,8 +31,8 @@ namespace DatalogIR.Query
 open Mettapedia.OSLF.MeTTaIL Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def baseLanguage? : Option LanguageDef := DatalogQueryAuthoring.DatalogIRQuery.language.toOption
-def baseLanguage : LanguageDef := module_language_view% baseLanguage?
+def baseLanguage? : Option LanguageDef.Source := DatalogQueryAuthoring.DatalogIRQuery.language.toOption
+def baseLanguage : LanguageDef.Source := module_language_view% baseLanguage?
 theorem baseLanguage_exact : baseLanguage? = some baseLanguage := by decide +kernel
 def factRelation := "dl-fact"
 
@@ -50,7 +50,7 @@ def compileClause? (pools : Join.Pools) (statementIndex : Nat)
     (clause : Mettapedia.Languages.Datalog.Clause) : Option RewriteRule :=
   (Join.compileClause? pools statementIndex clause).map (lowerRule pools)
 
-def language (rules : List RewriteRule) : LanguageDef := {baseLanguage with rewrites := rules}
+def language (rules : List RewriteRule) : LanguageDef.Source := {baseLanguage with rewrites := rules}
 def call (relations literals : List Pattern) : Pattern :=
   .apply "InferSnapshot" [Join.vector relations,Join.vector literals]
 

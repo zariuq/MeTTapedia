@@ -157,12 +157,12 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## The two receiving languages and the map -/
 
 /-- The language of `CommRenamed`, as module elaboration computes it. -/
-def renamed : LanguageDef := module_language_view% CommRenamed.language.toOption
+def renamed : LanguageDef.Source := module_language_view% CommRenamed.language.toOption
 
 theorem renamed_loaded : CommRenamed.language.toOption = some renamed := by kernel_reflexivity
 
 /-- The language of `CommRenamedAlone`, as module elaboration computes it. -/
-def renamedAlone : LanguageDef := module_language_view% CommRenamedAlone.language.toOption
+def renamedAlone : LanguageDef.Source := module_language_view% CommRenamedAlone.language.toOption
 
 theorem renamedAlone_loaded : CommRenamedAlone.language.toOption = some renamedAlone := by
   kernel_reflexivity

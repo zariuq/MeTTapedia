@@ -58,7 +58,7 @@ mutual
   /-- A binder-free frame never consults the interpretation chosen for binder
   types in its reflective-support certificate. -/
   theorem HasType.ReflectiveSupportSafeAt.changeBinderImage_of_binderFree
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {profile : ReflectionProfile} {support : ContextSupport.Support}
       {bound available : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : HasType language free bound pattern type}
@@ -114,7 +114,7 @@ mutual
 
   /-- Ordered-argument companion to binder-image irrelevance. -/
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.changeBinderImage_of_binderFree
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {profile : ReflectionProfile} {support : ContextSupport.Support}
       {bound available : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -143,7 +143,7 @@ mutual
 
   /-- Homogeneous-element companion to binder-image irrelevance. -/
   theorem ElementsHaveType.ReflectiveSupportSafeAt.changeBinderImage_of_binderFree
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {profile : ReflectionProfile} {support : ContextSupport.Support}
       {bound available : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
@@ -174,7 +174,7 @@ mutual
 end
 
 inductive ApplicationSupportView
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (support : ContextSupport.Support)
     (bound : List TypeExpr) (label : String) (arguments : List Pattern)
     (type : TypeExpr) (available : List TypeExpr)
@@ -205,7 +205,7 @@ inductive ApplicationSupportView
         arguments type available binderImage
 
 theorem applicationSupportView
-    {profile : ReflectionProfile} {language : LanguageDef}
+    {profile : ReflectionProfile} {language : LanguageDef.Source}
     {free : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {label : String} {arguments : List Pattern}
     {type : TypeExpr}
@@ -224,7 +224,7 @@ theorem applicationSupportView
       exact .ordinary membership rfl rfl ordinary argumentsSafe
 
 inductive CollectionSupportView
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (support : ContextSupport.Support)
     (bound : List TypeExpr) (collectionType : CollType)
     (elements : List Pattern) (rest : Option String) (type : TypeExpr)
@@ -251,7 +251,7 @@ inductive CollectionSupportView
         elements rest type available binderImage
 
 theorem collectionSupportView
-    {profile : ReflectionProfile} {language : LanguageDef}
+    {profile : ReflectionProfile} {language : LanguageDef.Source}
     {free : FreeTypeContext} {support : ContextSupport.Support}
     {bound : List TypeExpr} {collectionType : CollType}
     {elements : List Pattern} {rest : Option String} {type : TypeExpr}
@@ -275,7 +275,7 @@ set_option maxRecDepth 2000 in
 set_option maxHeartbeats 800000 in
 mutual
   theorem HasType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtTwoAvailabilities
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)
@@ -506,7 +506,7 @@ mutual
   termination_by 3 * sizeOf pattern + 2
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtTwoAvailabilities
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)
@@ -607,7 +607,7 @@ mutual
   termination_by 3 * sizeOf arguments + 1
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtTwoAvailabilities
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (assignment : SupportedAssignment language source target typingSupport)
@@ -734,7 +734,7 @@ mutual
   callbacks.  A quoted constructor switches to the sealed regime; ordinary
   constructors preserve the current regime. -/
   theorem HasType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtBinderFreeRegimes
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (regime : ReflectiveSubstitutionRegime)
@@ -1058,7 +1058,7 @@ mutual
   termination_by 3 * sizeOf pattern + 2
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtBinderFreeRegimes
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (regime : ReflectiveSubstitutionRegime)
@@ -1194,7 +1194,7 @@ mutual
   termination_by 3 * sizeOf arguments + 1
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtBinderFreeRegimes
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       (regime : ReflectiveSubstitutionRegime)
@@ -1327,7 +1327,7 @@ mutual
   each free-variable leaf's typing context splits as `active ++ support name ++ sealed`
   with `active` as long as the available prefix above the support. -/
   theorem HasType.ReflectiveSupportSafeAt.selfAligned_of_binderFree
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {profile : ReflectionProfile} {support : ContextSupport.Support}
       {bound available : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : HasType language free bound pattern type}
@@ -1383,7 +1383,7 @@ mutual
 
   /-- Argument-spine companion of `HasType.ReflectiveSupportSafeAt.selfAligned_of_binderFree`. -/
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.selfAligned_of_binderFree
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {profile : ReflectionProfile} {support : ContextSupport.Support}
       {bound available : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -1405,7 +1405,7 @@ mutual
 
   /-- Collection-spine companion of `HasType.ReflectiveSupportSafeAt.selfAligned_of_binderFree`. -/
   theorem ElementsHaveType.ReflectiveSupportSafeAt.selfAligned_of_binderFree
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {profile : ReflectionProfile} {support : ContextSupport.Support}
       {bound available : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}

@@ -113,7 +113,7 @@ constructors. -/
 abbrev LanguageData := List RewriteRule × List Equation × List Signature
 
 /-- The data of a language. -/
-def dataOf (L : LanguageDef) : LanguageData := (L.rewrites, L.equations, L.terms.map signature)
+def dataOf (L : LanguageDef.Source) : LanguageData := (L.rewrites, L.equations, L.terms.map signature)
 
 /-! ## The rules -/
 
@@ -164,9 +164,9 @@ def premiseForAll : Premise → Option (String × String × Premise)
 environment (`offered_eq`), so the rules read them at the empty language. -/
 def offered (env : RelationEnv) (sites : Frame) (bindings : Bindings) (relation : String)
     (arguments : List Pattern) : List (List Pattern) :=
-  ReferenceStep.Guard.provided (some sites) env (LanguageDef.empty "") bindings relation arguments
+  ReferenceStep.Guard.provided (some sites) env (LanguageDef.Source.empty "") bindings relation arguments
 
-theorem offered_eq (env : RelationEnv) (L : LanguageDef) (sites : Frame) (bindings : Bindings) (relation : String)
+theorem offered_eq (env : RelationEnv) (L : LanguageDef.Source) (sites : Frame) (bindings : Bindings) (relation : String)
     (arguments : List Pattern) :
     offered env sites bindings relation arguments =
       ReferenceStep.Guard.provided (some sites) env L bindings relation arguments := rfl
@@ -349,7 +349,7 @@ def rules (env : RelationEnv) (data : LanguageData) : Claim → Label → Option
 
 /-- **What a claim states** in a language with a relation environment: conversion is `Equivalent`, and every
 internal conversion of a witness is conversion as well (`declaredBoundaryPolicy`). -/
-def Claim.Holds (env : RelationEnv) (L : LanguageDef) : Claim → Prop
+def Claim.Holds (env : RelationEnv) (L : LanguageDef.Source) : Claim → Prop
   | .conv left right => Equivalent env L left right
   | .step source witness target => StepValid env L source witness target (declaredBoundaryPolicy env L)
   | .premise sites bindings condition witness result =>
@@ -362,7 +362,7 @@ def Claim.Holds (env : RelationEnv) (L : LanguageDef) : Claim → Prop
 
 /-- Read the same operational claims at an arbitrary approximation to
 conversion. All comparisons within a claim use the supplied theory. -/
-def Claim.HoldsAt (env : RelationEnv) (L : LanguageDef) (T : Setoid Pattern) : Claim → Prop
+def Claim.HoldsAt (env : RelationEnv) (L : LanguageDef.Source) (T : Setoid Pattern) : Claim → Prop
   | .conv left right => T.r left right
   | .step source witness target => StepValid env L source witness target (.equational T)
   | .premise sites bindings condition witness result =>
@@ -374,13 +374,13 @@ def Claim.HoldsAt (env : RelationEnv) (L : LanguageDef) (T : Setoid Pattern) : C
   | .modulo source target =>
       ∃ x y, T.r source x ∧ StepWith (.equational T) env L x y ∧ T.r y target
 
-theorem Claim.at_generated (env : RelationEnv) (L : LanguageDef) (q : Claim) :
+theorem Claim.at_generated (env : RelationEnv) (L : LanguageDef.Source) (q : Claim) :
     q.HoldsAt env L (equivalentSetoid env L) ↔ q.Holds env L := by
   cases q <;> rfl
 
 /-- Only use of a generator moves from one equation stratum to the next.
 Transitivity and the structural rules reuse the current stratum. -/
-def Label.advance (env : RelationEnv) (L : LanguageDef) (T : Setoid Pattern) : Label → Setoid Pattern
+def Label.advance (env : RelationEnv) (L : LanguageDef.Source) (T : Setoid Pattern) : Label → Setoid Pattern
   | .edge .. => ReferenceStep.EquationClosure.generate .schematic env L T
   | _ => T
 
@@ -388,7 +388,7 @@ def Label.cost : Label → ℕ
   | .edge .. => 1
   | _ => 0
 
-theorem Label.advance_level (env : RelationEnv) (L : LanguageDef) (l : Label) (n : ℕ) :
+theorem Label.advance_level (env : RelationEnv) (L : LanguageDef.Source) (l : Label) (n : ℕ) :
     l.advance env L (ReferenceStep.EquationClosure.level .schematic env L n) =
       ReferenceStep.EquationClosure.level .schematic env L (n + l.cost) := by
   cases l <;> rfl
@@ -397,7 +397,7 @@ theorem Label.advance_level (env : RelationEnv) (L : LanguageDef) (l : Label) (n
 
 section Sound
 
-variable (env : RelationEnv) (L : LanguageDef)
+variable (env : RelationEnv) (L : LanguageDef.Source)
 
 theorem generatorRule_at {T : Setoid Pattern} {redex contractum : Pattern} {generator : Generator} {claims : List Claim}
     (ruled : generatorRule (dataOf L) redex contractum generator = some claims)
@@ -671,12 +671,12 @@ end Sound
 
 section Complete
 
-variable {env : RelationEnv} {L : LanguageDef}
+variable {env : RelationEnv} {L : LanguageDef.Source}
 
 /-- Closure under the rules which add no generation of equations.
 This includes the rules checking every occurrence of a quantified
 premise. The generator itself is handled at the following level. -/
-abbrev Internal (env : RelationEnv) (L : LanguageDef) (P : Claim → Prop) : Prop :=
+abbrev Internal (env : RelationEnv) (L : LanguageDef.Source) (P : Claim → Prop) : Prop :=
   ∀ {label : Label}, label.cost = 0 → ∀ {claim premises},
     rules env (dataOf L) claim label = some premises →
     (∀ q ∈ premises, P q) → P claim
@@ -906,7 +906,7 @@ end Complete
 
 section Closure
 
-variable (env : RelationEnv) (L : LanguageDef)
+variable (env : RelationEnv) (L : LanguageDef.Source)
 
 theorem conv_refl (a : Pattern) : Derivable (rules env (dataOf L)) (.conv a a) :=
   Derivable.rule (label := .refl) (premises := []) (by simp [rules]) (fun _ none => absurd none List.not_mem_nil)
@@ -996,7 +996,7 @@ theorem conv_iff_eq_of_isEquationFree (free : L.isEquationFree = true) {a b : Pa
   rw [derivable_iff env L]
   change (equivalentSetoid env L).r a b ↔ a = b
   have none : L.equations = [] := by
-    simp only [LanguageDef.isEquationFree, Bool.and_eq_true, List.isEmpty_iff] at free
+    simp only [LanguageDef.Source.isEquationFree, Bool.and_eq_true, List.isEmpty_iff] at free
     exact free.1.1.1
   rw [ReferenceStep.equivalentSetoid_structural env L none]
   exact ReferenceStep.equivalent_iff_eq_of_isEquationFree free

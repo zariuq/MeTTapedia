@@ -27,7 +27,7 @@ open Substitution
 
 namespace Many
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {opened bags : List String} {arities : List ℕ}
 
 /-- Multiple binders have their own spelling list, even when it is empty.
@@ -45,7 +45,7 @@ def fieldAt (r : GrammarRule) (i : Fin r.params.length) : Option Field :=
       some ⟨⟨r.label,r.params.length,i.val,none,body,sort,sort⟩,names⟩
   | _ => none
 
-def fields (lang : LanguageDef) (opened : List String) : List Field :=
+def fields (lang : LanguageDef.Source) (opened : List String) : List Field :=
   (openedRules lang opened).flatMap fun r =>
     (List.finRange r.params.length).filterMap (fieldAt r)
 
@@ -107,8 +107,8 @@ def application (f : Field) (n : ℕ) : RewriteRule where
     ((ports n).map Pattern.fvar)
   right := syntaxBody (ports n)
 
-def extension (lang : LanguageDef) (cut : CollType) (opened bags : List String)
-    (arities : List ℕ) : LanguageDef :=
+def extension (lang : LanguageDef.Source) (cut : CollType) (opened bags : List String)
+    (arities : List ℕ) : LanguageDef.Source :=
   let prior := extend lang cut opened bags
   let selected := fields lang opened
   { prior with

@@ -33,7 +33,7 @@ structure Call where
   finish : Pattern
   deriving DecidableEq
 
-def Call.valid (env : Engine.RelationEnv) (L : LanguageDef) (a : Call) :=
+def Call.valid (env : Engine.RelationEnv) (L : LanguageDef.Source) (a : Call) :=
   StepValid env L a.start a.proof a.finish
 
 abbrev schematic := Inputs.schematic
@@ -58,7 +58,7 @@ def ordered (s : Frame) (bs : Bindings) :
     return (a :: cs,result)
   | _,_ => none
 
-def children (L : LanguageDef) (x : Pattern) (w : Witness) (y : Pattern) :
+def children (L : LanguageDef.Source) (x : Pattern) (w : Witness) (y : Pattern) :
     Option (List Call) := do
   let .rule i bs ws := w | none
   let r ← L.rewrites[i]?
@@ -75,7 +75,7 @@ def Conditional (w : Witness) := match w with
   | .rule _ _ ws => ∀ h ∈ ws, IsCall h
   | _ => False
 
-variable {E : Engine.RelationEnv} {L : LanguageDef} {s : Frame}
+variable {E : Engine.RelationEnv} {L : LanguageDef.Source} {s : Frame}
   {bs result : Bindings} {p : Premise} {w : Witness}
   {ps : List Premise} {ws : List Witness} {x y : Pattern}
 

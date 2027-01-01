@@ -318,7 +318,7 @@ open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 open ConditionalEquationExecution
 open GeneralPremise.Execution
 
-theorem licensed_focus_free_within (footprint : List String) (language : LanguageDef)
+theorem licensed_focus_free_within (footprint : List String) (language : LanguageDef.Source)
     (free : FreeTypeContext) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (type : TypeExpr) (source : Pattern) (site : SiteData)
     (licensed : Licensed language free permissions bound type source site)
@@ -329,7 +329,7 @@ theorem licensed_focus_free_within (footprint : List String) (language : Languag
   rw [← licensed.source_eq]
   exact (GeneralEquationContexts.fill_contains_source site.context site.focus).2.1 name occurs
 
-theorem licensed_fill_free_within (footprint : List String) (language : LanguageDef)
+theorem licensed_fill_free_within (footprint : List String) (language : LanguageDef.Source)
     (free : FreeTypeContext) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (type : TypeExpr) (source : Pattern) (site : SiteData)
     (licensed : Licensed language free permissions bound type source site)

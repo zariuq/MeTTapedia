@@ -4,7 +4,7 @@ public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 public import Mettapedia.OSLF.Syntax.RhoOperationalClosure
 
 /-!
-# The Chapter 7 Drop rule as an authored LanguageDef profile
+# The Chapter 7 Drop rule as an authored LanguageDef.Source profile
 
 This declaration leaves the established `rhoCalc` unchanged.  It appends the
 source's process-sorted Drop rule to its actual list of authored rules, which
@@ -33,7 +33,7 @@ def rhoDropRewrite : RewriteRule where
 
 /-- The existing canonical declaration with the missing source rule added
 as a separately named profile. -/
-def rhoCalcWithDrop : LanguageDef :=
+def rhoCalcWithDrop : LanguageDef.Source :=
   { rhoCalc with rewrites := rhoCalc.rewrites ++ [rhoDropRewrite] }
 
 theorem rhoCalcWithDrop_rules :
@@ -41,28 +41,28 @@ theorem rhoCalcWithDrop_rules :
 
 /-- The three-rule authored profile passes the actual structural validator. -/
 theorem rhoCalcWithDrop_valid : rhoCalcWithDrop.validate = [] := by
-  simp [LanguageDef.validate, rhoCalcWithDrop, rhoCalc, rhoDropRewrite,
+  simp [LanguageDef.Source.validate, rhoCalcWithDrop, rhoCalc, rhoDropRewrite,
     rhoCommRewrite, rhoParCongRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
     TypeExpr.name, TypeExpr.funType, TypeExpr.bag,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
   all_goals decide +kernel
 
 /-- Isolate the new premise-free rule for an ordered-flow proof. -/
-private def dropOnly : LanguageDef :=
+private def dropOnly : LanguageDef.Source :=
   { rhoCalc with equations := [], rewrites := [rhoDropRewrite] }
 
 private theorem dropOnly_flow : dropOnly.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule member
     simp only [dropOnly, List.mem_singleton] at member
@@ -76,15 +76,15 @@ private theorem dropOnly_flow : dropOnly.executionFlowErrors [] = [] := by
 /-- The added rule also passes the ordered executable binding-flow gate. -/
 theorem rhoCalcWithDrop_execution_admitted :
     rhoCalcWithDrop.executionAdmissionErrors [] = [] := by
-  apply LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes
+  apply LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes
     rhoCalcWithDrop rhoCalcWithDrop_valid
   have oldAdmission := rhoCalc_executionAdmissionErrors_eq_nil
   have oldFlow : rhoCalc.executionFlowErrors [] = [] := by
-    unfold LanguageDef.executionAdmissionErrors at oldAdmission
+    unfold LanguageDef.Source.executionAdmissionErrors at oldAdmission
     simp only [List.append_eq_nil_iff] at oldAdmission
     exact oldAdmission.2
   have newFlow := dropOnly_flow
-  unfold LanguageDef.executionFlowErrors at oldFlow newFlow ⊢
+  unfold LanguageDef.Source.executionFlowErrors at oldFlow newFlow ⊢
   simp only [rhoCalcWithDrop, dropOnly, List.flatMap_append,
     List.flatMap_singleton, List.flatMap_nil] at *
   simp only [List.append_eq_nil_iff] at oldFlow newFlow

@@ -35,14 +35,14 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `Rholang.module`, quoted from its elaborated value. -/
-def rholang : LanguageDef := module_language_view% Rholang.language.toOption
+def rholang : LanguageDef.Source := module_language_view% Rholang.language.toOption
 
 /-- The relation signatures elaboration infers for the queries of `rholang`. -/
 def rholangSignatures : List LogicRelationDecl :=
   []
 
 /-- The canonical presentation of `rholang`, its binders' display names erased. -/
-def rholangCanonical : LanguageDef := module_language_view% (some rholang.eraseBinderMetadata)
+def rholangCanonical : LanguageDef.Source := module_language_view% (some rholang.eraseBinderMetadata)
 
 theorem rholang_canonical : rholang.eraseBinderMetadata = rholangCanonical := by decide_cbv
 
@@ -51,7 +51,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 set_option cbv.maxSteps 8000000
 set_option maxHeartbeats 8000000
 
-private def rholangRows : LanguageDef :=
+private def rholangRows : LanguageDef.Source :=
   module_language_view% ((withEntry Rholang.library Rholang.module CheckedViews.rows).toOption)
 
 private theorem rholangRows_read :

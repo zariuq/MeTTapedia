@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 
 The authored plain-BNF denotation GSLT emits ordinary CeTTa values.  This
 module states the exact physical fold independently of the typed denotation,
-then decodes those values into the existing `LanguageDef`, parser-profile, and
+then decodes those values into the existing `LanguageDef.Source`, parser-profile, and
 origin types.
 
 The fold mirrors the authored accumulator discipline: grammar types are
@@ -63,7 +63,7 @@ def decodePlainGrammarRule : Term -> Option GrammarRule
         syntaxPattern := decodedSyntax }
   | _ => none
 
-def decodePlainLanguage : Term -> Option LanguageDef
+def decodePlainLanguage : Term -> Option LanguageDef.Source
   | .application "GSLTLanguageDefWireV1"
       [.string name, types, rules, .symbol "LNil", .symbol "LNil"] => do
       let decodedTypes <- decodeList decodeAstType types

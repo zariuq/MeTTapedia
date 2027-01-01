@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
 /-!
 # Boundaries of the named and authored pi presentations
 
-The named reduction relation and the LanguageDef-generated internal relation
+The named reduction relation and the LanguageDef.Source-generated internal relation
 are separate operational objects. The controls below compare their actual
 substitution and execution behavior; they do not assume an adequacy theorem.
 

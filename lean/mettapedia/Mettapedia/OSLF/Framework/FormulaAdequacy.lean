@@ -59,7 +59,7 @@ def concreteSystem (S : GSLT) (I : String → EquationPredicate S) : ConcreteSys
 Off the generator the two readings are the same function: the bridge takes its
 generator in the frame of the generated logic and `sem` takes it in the ambient
 powerset, and only there do they part. -/
-theorem satisfies_langGSLTUsing (relEnv : RelationEnv) (lang : LanguageDef)
+theorem satisfies_langGSLTUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula)
     (free : OSLFFormula.modalOnly formula = true) (term : Pattern) :
     satisfies (concreteSystem (langGSLTUsing relEnv lang) I) formula term ↔

@@ -63,7 +63,7 @@ private def repeated : RewriteRule :=
 example : captureLocals [tm,tp] [tp] = some [1] := rfl
 example : captureLocals [tm,tp] [tm] = none := rfl
 
-private def caseLine (language : LanguageDef) (label : String) (source target : Pattern)
+private def caseLine (language : LanguageDef.Source) (label : String) (source target : Pattern)
     (free : FreeTypeContext := .empty) : Except String String := do
   let subject ← input language tm source free
   let cases ← language.rewrites.zipIdx.flatMapM fun (rule,ordinal) => do
@@ -76,13 +76,13 @@ private def caseLine (language : LanguageDef) (label : String) (source target : 
   let [(result, proof)] := cases | throw s!"{label}: expected exactly one reference root firing"
   return String.intercalate "\t" [label, subject, result, proof]
 
-private def noStepLine (language : LanguageDef) (label : String) (source : Pattern) :
+private def noStepLine (language : LanguageDef.Source) (label : String) (source : Pattern) :
     Except String String := do
   unless (language.rewrites.flatMap (fun rule => matchRule rule source)).isEmpty do
     throw s!"{label}: the reference accepted the negative control"
   return String.intercalate "\t" [label, ← input language tm source, "-", "-"]
 
-private def replay (language : LanguageDef) (case_ : Lean.Json) (source target : Pattern)
+private def replay (language : LanguageDef.Source) (case_ : Lean.Json) (source target : Pattern)
     (free : FreeTypeContext := .empty) : Except String Unit := do
   let (value,proof) ← ScopedEvaluationWire.readSingle case_
   let checked ← RootReplay.check language .empty tm source value proof free
@@ -143,7 +143,7 @@ private def replayComparison (packets : Lean.Json) : Except String Unit := do
   if (LazyReplay.checkResume wrong free left right 7 9 (← packets.getObjVal? "lazy-later")).isOk then
     throw "the checker accepted a different declaration rank"
 
-private def replayFile (language : LanguageDef) (file : System.FilePath) : IO Unit := do
+private def replayFile (language : LanguageDef.Source) (file : System.FilePath) : IO Unit := do
   let packets ← IO.ofExcept (Lean.Json.parse (← IO.FS.readFile file))
   IO.ofExcept (do
     replay language (← packets.getObjVal? "type-beta") typeSource typeTarget
@@ -195,7 +195,7 @@ def main (args : List String) : IO Unit := do
   IO.FS.writeFile (file / "scoped-external.tsv") (external ++ "\n")
   for entry in limits do
     IO.FS.writeFile (file / (entry.1 ++ ".tcalc")) (paperProgram [entry.2])
-  let nonlinear := LanguageDef.ofCore language.name language.types language.terms language.equations [repeated]
+  let nonlinear := LanguageDef.Source.ofRows language.name language.types language.terms language.equations [repeated]
   let repeatedProgram ← IO.ofExcept (rootProgram nonlinear)
   let otherBody := lam prop (.apply "Imp" [.bvar 0,.bvar 0])
   let hit ← IO.ofExcept (caseLine nonlinear "same-capture"

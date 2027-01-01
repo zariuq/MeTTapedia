@@ -31,7 +31,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext HasType)
 
 /-- A successfully compiled ordered list includes successful contextual
 compilation of every listed rule, not only of the first one. -/
-theorem listed_rule_compiles (language : LanguageDef)
+theorem listed_rule_compiles (language : LanguageDef.Source)
     (ambient : List TypeExpr) :
     ∀ {entries : List (RewriteRule × Nat)}
       {compiled : List (RewriteRule × Nat × List CanonicalPremise)},
@@ -61,7 +61,7 @@ theorem listed_rule_compiles (language : LanguageDef)
 
 /-- A successful contextual rule compilation supplies both unique schema
 names and its complete, ordered canonical premise list. -/
-theorem compiled_rule_components (language : LanguageDef)
+theorem compiled_rule_components (language : LanguageDef.Source)
     (ambient : List TypeExpr) (rule : RewriteRule)
     (premises : List CanonicalPremise)
     (compiled : compileRulePremisesAt? language rule ambient =
@@ -78,7 +78,7 @@ theorem compiled_rule_components (language : LanguageDef)
 constructor selected from one of its listed rules has canonical ordered
 result-sort annotations on all recursive premises. -/
 theorem listed_shape_has_result_children
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (ambient : List TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
     (allCompiled : compileRuleListAt? language ambient
@@ -101,7 +101,7 @@ the genuinely result-sorted presentation. Compilation supplies its ordered
 child-sort annotation; the two endpoint judgments remain explicit and cannot
 be manufactured by mere declaration admission. -/
 noncomputable def lift_listed_shape
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
@@ -125,7 +125,7 @@ noncomputable def lift_listed_shape
       sourceTyped targetTyped
 
 @[simp] theorem lift_listed_shape_raw
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
@@ -146,7 +146,7 @@ exactly a raw listed constructor together with the authored typing of its
 two endpoints. The canonical ordered child annotation is determined by the
 compiled rule, so it contributes no independent choice. -/
 noncomputable def sortedShapeEquiv
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))

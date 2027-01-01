@@ -22,7 +22,7 @@ universe u v w
 # Bundled categorical theory interfaces
 
 This file packages supplied categorical structures using Mathlib. It does not
-construct them from an equational lambda theory or an authored `LanguageDef`.
+construct them from an equational lambda theory or an authored `LanguageDef.Source`.
 
 ## Main Definitions
 

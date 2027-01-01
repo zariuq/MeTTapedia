@@ -217,7 +217,7 @@ end InteractionPresentation
 
 Kernel iGSLT is a GSLT together with a named meeting site. A cut is extra
 combinators plus a contraction *step*; combinators alone are not a site.
-Meredith's `InteractionCutPresentation` is those four combinators. LanguageDef
+Meredith's `InteractionCutPresentation` is those four combinators. LanguageDef.Source
 `IGSLT` is a spelling of this object, not a second theory.
 -/
 
@@ -388,7 +388,7 @@ end SoundCut
 /-! ## Kernel cut theories
 
 A distinguished cut site on an interactive theory. Morphisms must preserve
-that site. This is the semantic image of a LanguageDef `CIGSLT` cut.
+that site. This is the semantic image of a LanguageDef.Source `CIGSLT` cut.
 -/
 
 structure KernelCut where

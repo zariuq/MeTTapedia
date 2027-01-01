@@ -72,7 +72,7 @@ theorem language_valid (program : Program) (seeds : List GroundFact) (prepared :
     obtain ⟨core,values,_,_,rfl⟩ := PlanReading.prepared_payload program seeds prepared accepted
     rfl
   have baseValid : Query.baseLanguage.validate = [] := by decide +kernel
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · rw [types]
     decide +kernel
   · rw [terms]
@@ -81,8 +81,8 @@ theorem language_valid (program : Program) (seeds : List GroundFact) (prepared :
   · exact rule_names_unique program seeds prepared accepted
   · intro term member
     rw [terms] at member
-    simpa only [LanguageDef.validateTerm,types] using
-      LanguageDef.validateTerm_eq_nil_of_validate_eq_nil Query.baseLanguage baseValid term member
+    simpa only [LanguageDef.Source.validateTerm,types] using
+      LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil Query.baseLanguage baseValid term member
   · intro equation member
     rw [equations] at member
     cases member

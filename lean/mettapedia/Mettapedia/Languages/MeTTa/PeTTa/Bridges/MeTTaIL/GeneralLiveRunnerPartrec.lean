@@ -60,7 +60,7 @@ theorem step_iff {state target : Pattern} (typed : spec.Typed state) :
 
 /-! ## Encoded configurations are well-sorted -/
 
-protected abbrev language : LanguageDef := spec.plan.snapshot.language
+protected abbrev language : LanguageDef.Source := spec.plan.snapshot.language
 protected abbrev free : FreeTypeContext := spec.plan.snapshot.free
 
 private theorem rule_typed (index : Nat) (bounded : index < terms.length) {arguments : List Pattern}

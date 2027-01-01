@@ -40,7 +40,7 @@ def runWith {holds : Tests} (perform : ∀ ts i o, Test (holds ts i o))
       ((perform ts _ f).both (Test.both ?_ (exactTest _)))))
     split <;> exact exactTest _
 
-variable {notationLanguage l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (v : Visit notationLanguage R) (side : Orientation)
   {judge : Typing} (inspect : Check judge) (Γ : List TypeExpr)
   (s t : Pattern) (d : Receipt)
@@ -54,7 +54,7 @@ def replayWith {holds : TypedOccurrences.Formation → Tests}
     exact ((typed Γ inspect f s t d).both
       (runWith (perform f) Γ.length s t (v.compiled.atSide side) d)).via (by simp [Selected,found])
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def finish {T : Theory} (give : ScopedSearch.Supply)
     (covers : ∀ x, Enumerates (fun n => give n x) (T.r x)) (hints : List Pattern)

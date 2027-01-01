@@ -24,7 +24,7 @@ open private unique_read from Mettapedia.GSLT.Compilation.EvaluationBindingValue
 open private find_decl complete_reading from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
-theorem infer_halt_context {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem infer_halt_context {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {ty : String} (decl : ty ∈ l.typeNames)
     (sigs : List LogicRelationDecl) :
     let r := haltRule (layout l) ty
@@ -65,7 +65,7 @@ theorem infer_halt_context {l target : LanguageDef} (s : Spec) (valid : l.valida
 
 /-- Every top-level return, at every source sort, passes sort inference after
 representation. No restriction on unrelated guest rewrites is needed. -/
-theorem infer_represented_halt {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem infer_represented_halt {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {ty : String} (decl : ty ∈ l.typeNames)
     (sigs : List LogicRelationDecl) :
     inferRuleSort target sigs (representRow (rowPresentation l s) (haltRule (layout l) ty)) =

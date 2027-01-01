@@ -25,7 +25,7 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.EquationalPresentation
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.DecidableRelations (FirstOrder)
@@ -77,7 +77,7 @@ private theorem written_origin {vars : ConstructorSyntax.Variables}
       cases output
       cases found
 
-theorem preferences_inside_classes (order : Order) (core : LanguageDef) (base : BasePremiseEvaluator)
+theorem preferences_inside_classes (order : Order) (core : LanguageDef.Source) (base : BasePremiseEvaluator)
     (atoms : List Atom) (vars : ConstructorSyntax.Variables) {parts : List Contribution}
     (loaded : projections? atoms vars = some parts) {a b : Pattern}
     (edge : (a, b) ∈ preferences parts) : EquationEquiv base (assemble order core parts) a b := by
@@ -95,14 +95,14 @@ theorem preferences_inside_classes (order : Order) (core : LanguageDef) (base : 
   · exact inside.1
   · exact inside.2
 
-noncomputable def printIn (order : Order) (core : LanguageDef) (base : BasePremiseEvaluator)
+noncomputable def printIn (order : Order) (core : LanguageDef.Source) (base : BasePremiseEvaluator)
     (parts : List Contribution) (score : Pattern → Nat) (q : Pattern) : Pattern :=
   let e := equationSetoid base (assemble order core parts)
   printed e (writtenTerms parts) (Preference.Edge (preferences parts)) score (Quotient.mk e q)
 
 /-- Even a change to the score or directions of preference cannot
 change which logical class is printed. -/
-theorem printed_equivalent (order : Order) (core : LanguageDef) (base : BasePremiseEvaluator)
+theorem printed_equivalent (order : Order) (core : LanguageDef.Source) (base : BasePremiseEvaluator)
     (parts : List Contribution) (score : Pattern → Nat) (q : Pattern) :
     EquationEquiv base (assemble order core parts) (printIn order core base parts score q) q := by
   let e := equationSetoid base (assemble order core parts)
@@ -111,7 +111,7 @@ theorem printed_equivalent (order : Order) (core : LanguageDef) (base : BasePrem
     (Mettapedia.GSLT.Equations.PreferredSection.printed_section e
       (writtenTerms parts) (Preference.Edge (preferences parts)) score (Quotient.mk e q))
 
-theorem equal_print_iff_equation (order : Order) (core : LanguageDef) (base : BasePremiseEvaluator)
+theorem equal_print_iff_equation (order : Order) (core : LanguageDef.Source) (base : BasePremiseEvaluator)
     (parts : List Contribution) (score : Pattern → Nat) (q r : Pattern) :
     printIn order core base parts score q = printIn order core base parts score r ↔
       EquationEquiv base (assemble order core parts) q r :=
@@ -120,7 +120,7 @@ theorem equal_print_iff_equation (order : Order) (core : LanguageDef) (base : Ba
 /-- The logical step cannot tell which eligible member was printed.
 This conclusion is stronger than forward preservation: printing also
 cannot introduce a successor class. Raw inspection is not this step. -/
-theorem printed_step_iff (order : Order) (core : LanguageDef) (base : BasePremiseEvaluator)
+theorem printed_step_iff (order : Order) (core : LanguageDef.Source) (base : BasePremiseEvaluator)
     (parts : List Contribution) (score : Pattern → Nat) (q r : Pattern) :
     StepModuloEquations base (assemble order core parts) (printIn order core base parts score q)
         (printIn order core base parts score r) ↔
@@ -146,8 +146,8 @@ def b : Pattern := .apply "B" []
 def aAtom : Atom := .symbol "A"
 def bAtom : Atom := .symbol "B"
 def witness : Atom := .symbol "Found"
-def core : LanguageDef := .empty "raw-inspection"
-def withEquality : LanguageDef := { core with equations := aliasEquations a [b] }
+def core : LanguageDef.Source := .empty "raw-inspection"
+def withEquality : LanguageDef.Source := { core with equations := aliasEquations a [b] }
 
 /-- Querying a raw space differs from querying its quotient. A space with
 only the atom A answers its literal match for A and not its literal match

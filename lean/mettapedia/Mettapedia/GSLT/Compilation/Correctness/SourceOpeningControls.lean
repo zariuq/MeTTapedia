@@ -41,7 +41,7 @@ def box (x y : Pattern) := Pattern.apply "Box" [x,.lambda (some "z") y]
 def read : RewriteRule :=
   ⟨"Read",[],[.relationQuery "read" [.fvar "x"]],box (.fvar "x") (.fvar "y"),.lambda (some "t") (.fvar "y"),none⟩
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "Selective",types := [],terms := [],rewrites := [read], equations := [] }
 
 def payload : Pattern := .apply "pair" [.bvar 0,.fvar "free"]

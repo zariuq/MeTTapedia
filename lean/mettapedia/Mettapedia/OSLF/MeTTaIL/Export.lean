@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.LogicExtension
 /-!
 # MeTTaIL Macro Export
 
-Render a Lean `LanguageDef` into Rust `language! { ... }` macro text so Lean can
+Render a Lean `LanguageDef.Source` into Rust `language! { ... }` macro text so Lean can
 act as the source-of-truth for language definitions consumed by `mettail-rust`.
 -/
 
@@ -262,7 +262,7 @@ protected def renderSection (title : String) (lines : List String) : String :=
   "    " ++ title ++ " {" ++ body ++ "    }"
 
 /-- Collect (relation-name, arity) pairs from all premises in a language. -/
-protected def collectRelationArities (lang : LanguageDef) : List (String × Nat) :=
+protected def collectRelationArities (lang : LanguageDef.Source) : List (String × Nat) :=
   let rec fromPremise : Premise → List (String × Nat)
     | .relationQuery rel args => [(rel, args.length)]
     | .forAll _ _ body => fromPremise body
@@ -274,7 +274,7 @@ protected def collectRelationArities (lang : LanguageDef) : List (String × Nat)
   fromEqs ++ fromRws
 
 /-- Find relation names that appear with multiple distinct arities. -/
-protected def overloadedRelations (lang : LanguageDef) : List String :=
+protected def overloadedRelations (lang : LanguageDef.Source) : List String :=
   let pairs := Export.collectRelationArities lang
   let names := pairs.map Prod.fst |>.eraseDups
   names.filter fun name =>
@@ -326,7 +326,7 @@ protected def renderLanguageParts (name : String)
     , "}" ]
   String.intercalate "\n" sections
 
-def renderLanguage (lang : LanguageDef) : String :=
+def renderLanguage (lang : LanguageDef.Source) : String :=
   let overloaded := Export.overloadedRelations lang
   let typeLines := lang.types.map (fun t => s!"        {Export.renderTypeDecl t}")
   let termLines := lang.terms.map (Export.renderGrammarRule false)
@@ -334,9 +334,9 @@ def renderLanguage (lang : LanguageDef) : String :=
   let rwLines := (Export.indexed lang.rewrites).map (fun (idx, rw) => Export.renderRewrite overloaded idx rw)
   Export.renderLanguageParts lang.name typeLines termLines eqLines rwLines
 
-/-- Render a Lean `LanguageDef` into Rust `language! { ... }` macro text,
+/-- Render a Lean `LanguageDef.Source` into Rust `language! { ... }` macro text,
 using `syntaxPattern` for concrete term parsing when provided. -/
-def renderLanguageWithUserSyntax (lang : LanguageDef) : String :=
+def renderLanguageWithUserSyntax (lang : LanguageDef.Source) : String :=
   let overloaded := Export.overloadedRelations lang
   let typeLines := lang.types.map (fun t => s!"        {Export.renderTypeDecl t}")
   let termLines := lang.terms.map (Export.renderGrammarRule true)
@@ -345,7 +345,7 @@ def renderLanguageWithUserSyntax (lang : LanguageDef) : String :=
   Export.renderLanguageParts lang.name typeLines termLines eqLines rwLines
 
 /-- Write rendered macro text to a file. -/
-def writeLanguage (path : System.FilePath) (lang : LanguageDef) : IO Unit := do
+def writeLanguage (path : System.FilePath) (lang : LanguageDef.Source) : IO Unit := do
   IO.FS.writeFile path (renderLanguage lang ++ "\n")
 
 end Mettapedia.OSLF.MeTTaIL.Export

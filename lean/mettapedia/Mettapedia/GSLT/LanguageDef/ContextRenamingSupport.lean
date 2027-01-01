@@ -21,7 +21,7 @@ mutual
   /-- A type-preserving ambient renaming keeps the same reflective support
   context. Free boundary parameters retain their existing dependency suffixes. -/
   theorem WellSorted.HasType.ReflectiveSupportSafeAt.renameAmbientBVarsAt
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {sourceBound targetBound inner : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
       {typed : WellSorted.HasType language free
@@ -177,7 +177,7 @@ mutual
   /-- Argument-spine companion to reflective-support-preserving ambient
   binder insertion. -/
   theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.renameAmbientBVarsAt
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {sourceBound targetBound inner : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       {typed : WellSorted.ArgumentsHaveTypes language free
@@ -220,7 +220,7 @@ mutual
   /-- Collection-spine companion to reflective-support-preserving ambient
   binder insertion. -/
   theorem WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.renameAmbientBVarsAt
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {sourceBound targetBound inner : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       {typed : WellSorted.ElementsHaveType language free

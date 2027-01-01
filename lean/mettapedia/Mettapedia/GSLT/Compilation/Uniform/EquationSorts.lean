@@ -71,7 +71,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSortInference (rootSorts candidates ori
 
 /-- Whether one orientation of an equation is typed at a sort, at the scope the sort gives it: by the capture
 convention when the ordinary matcher reads the equation, and against the orientation's binding declaration otherwise. -/
-def orientationTyped (language : LanguageDef) (equation : Equation) (orientation : Orientation) (type : TypeExpr) :
+def orientationTyped (language : LanguageDef.Source) (equation : Equation) (orientation : Orientation) (type : TypeExpr) :
     Bool :=
   if readsRaw equation then
     checkRuleTyping language (orientedRule equation orientation) (orientationScope language equation orientation type)
@@ -83,12 +83,12 @@ def orientationTyped (language : LanguageDef) (equation : Equation) (orientation
     | none => false
 
 /-- **The sorts of one orientation of an equation**: the candidates its sides determine at which it is typed. -/
-def orientationSorts (language : LanguageDef) (equation : Equation) (orientation : Orientation) : List TypeExpr :=
+def orientationSorts (language : LanguageDef.Source) (equation : Equation) (orientation : Orientation) : List TypeExpr :=
   (candidates language equation).filter (orientationTyped language equation orientation)
 
 /-- **The sorts of an equation**: the candidates its sides determine at which one of its orientations is typed;
 `none` when neither side determines candidates. -/
-def equationSorts (language : LanguageDef) (equation : Equation) : Option (List TypeExpr) :=
+def equationSorts (language : LanguageDef.Source) (equation : Equation) : Option (List TypeExpr) :=
   if (rootSorts language equation.typeContext equation.left).isNone &&
       (rootSorts language equation.typeContext equation.right).isNone then none
   else some ((candidates language equation).filter fun type =>
@@ -96,7 +96,7 @@ def equationSorts (language : LanguageDef) (equation : Equation) : Option (List 
 
 /-! ## Every computed sort is a typing -/
 
-theorem orientationSorts_sound {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem orientationSorts_sound {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     {type : TypeExpr} (member : type ∈ orientationSorts language equation orientation)
     (raw : readsRaw equation = true := by decide +kernel) :
     RuleTyping language (orientedRule equation orientation) (orientationScope language equation orientation type)
@@ -106,7 +106,7 @@ theorem orientationSorts_sound {language : LanguageDef} {equation : Equation} {o
   exact ruleTyping_of_check checked
 
 /-- **A computed sort of a declared orientation is a typing against its declaration.** -/
-theorem orientationSorts_declared_sound {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+theorem orientationSorts_declared_sound {language : LanguageDef.Source} {equation : Equation} {orientation : Orientation}
     {type : TypeExpr} (member : type ∈ orientationSorts language equation orientation)
     (notRaw : readsRaw equation = false) :
     ∃ spec, (orientedRule equation orientation).bindings = some spec ∧
@@ -120,7 +120,7 @@ theorem orientationSorts_declared_sound {language : LanguageDef} {equation : Equ
       simp only [declared] at checked
       exact ⟨spec, rfl, declaredTyping_of_check checked⟩
 
-theorem equationSorts_sound {language : LanguageDef} {equation : Equation} {sorts : List TypeExpr}
+theorem equationSorts_sound {language : LanguageDef.Source} {equation : Equation} {sorts : List TypeExpr}
     (computed : equationSorts language equation = some sorts) {type : TypeExpr} (member : type ∈ sorts) :
     ∃ orientation, type ∈ orientationSorts language equation orientation := by
   unfold equationSorts at computed
@@ -133,7 +133,7 @@ theorem equationSorts_sound {language : LanguageDef} {equation : Equation} {sort
     · exact ⟨.reverse, List.mem_filter.mpr ⟨candidate, reverse⟩⟩
 
 /-- A sort of an orientation is a sort of its equation. -/
-theorem mem_equationSorts_of_orientation {language : LanguageDef} {equation : Equation} {sorts : List TypeExpr}
+theorem mem_equationSorts_of_orientation {language : LanguageDef.Source} {equation : Equation} {sorts : List TypeExpr}
     (computed : equationSorts language equation = some sorts) {orientation : Orientation} {type : TypeExpr}
     (member : type ∈ orientationSorts language equation orientation) : type ∈ sorts := by
   unfold equationSorts at computed
@@ -184,7 +184,7 @@ end
 
 /-- **Every typing of an orientation whose sides hold no explicit substitution is at a computed sort**: the scope the
 sort gives the orientation agrees with the typing's at every variable of its sides. -/
-theorem orientationSorts_complete {language : LanguageDef} (valid : language.validate = [])
+theorem orientationSorts_complete {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {equation : Equation}
     (leftPlain : noExplicitSubst equation.left = true) (rightPlain : noExplicitSubst equation.right = true)
     (determined : ((rootSorts language equation.typeContext equation.left).isNone &&
@@ -279,7 +279,7 @@ theorem orientationSorts_complete {language : LanguageDef} (valid : language.val
 /-- **Every typing of a declared orientation against its declaration is at a computed sort**, for sides free of
 explicit substitutions: the scope the sort gives agrees with the typing's at the variables of the matched side, the
 only scope a typing against a declaration reads. -/
-theorem orientationSorts_declared_complete {language : LanguageDef} (valid : language.validate = [])
+theorem orientationSorts_declared_complete {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {equation : Equation}
     (leftPlain : noExplicitSubst equation.left = true) (rightPlain : noExplicitSubst equation.right = true)
     (determined : ((rootSorts language equation.typeContext equation.left).isNone &&
@@ -364,17 +364,17 @@ theorem orientationSorts_declared_complete {language : LanguageDef} (valid : lan
 premise. An orientation of an equation is read as its rule. -/
 def bindsDeclared (rule : RewriteRule) : Bool :=
   (instanceContext rule).all fun entry =>
-    entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames [])
+    entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames [])
 
 theorem bindsDeclared_iff {rule : RewriteRule} :
     bindsDeclared rule = true ↔
       ∀ entry ∈ instanceContext rule,
-        entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []) := by
+        entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames []) := by
   simp [bindsDeclared]
 
 /-- **A base evaluator that binds only what its premises bind**: an answer to a freshness premise holds only entries of
 the bindings asked with, and an answer to a relation query holds only those and entries at the query's variables. -/
-structure BindsPremiseNames (base : BasePremiseEvaluator) (language : LanguageDef) : Prop where
+structure BindsPremiseNames (base : BasePremiseEvaluator) (language : LanguageDef.Source) : Prop where
   freshness : ∀ {bindings result : Bindings} {condition : FreshnessCondition},
     result ∈ base language bindings (.freshness condition) → ∀ entry ∈ result, entry ∈ bindings
   relationQuery : ∀ {bindings result : Bindings} {relation : String} {arguments : List Pattern},
@@ -480,17 +480,17 @@ theorem matchPattern_entries {pattern term : Pattern} {found : Bindings} (matche
   matchRel_entries pattern (matchPattern_sound matched)
 
 /-- **One premise binds only the names it binds.** -/
-theorem premiseAt_entries {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem premiseAt_entries {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (binds : BindsPremiseNames base language) {fuel : ℕ} {initial final : Bindings} {premise : Premise}
     (held : PremiseAt base language fuel initial premise final) :
-    ∀ entry ∈ final, entry ∈ initial ∨ entry.1 ∈ (LanguageDef.premiseProducedFvarNames []) premise := by
+    ∀ entry ∈ final, entry ∈ initial ∨ entry.1 ∈ (LanguageDef.Source.premiseProducedFvarNames []) premise := by
   cases held with
   | freshness answered => exact fun entry member => .inl (binds.freshness answered entry member)
   | relationQuery answered =>
-      have unbound : LanguageDef.patternFvarNames [] = Pattern.freeFvarNames :=
-        funext fun pattern => by simp [LanguageDef.patternFvarNames]
+      have unbound : LanguageDef.Source.patternFvarNames [] = Pattern.freeFvarNames :=
+        funext fun pattern => by simp [LanguageDef.Source.patternFvarNames]
       exact fun entry member => by
-        simpa [LanguageDef.premiseProducedFvarNames, unbound] using binds.relationQuery answered entry member
+        simpa [LanguageDef.Source.premiseProducedFvarNames, unbound] using binds.relationQuery answered entry member
   | forAll _ _ => exact fun entry member => .inl member
   | congruence _ matched merged =>
       intro entry member
@@ -499,7 +499,7 @@ theorem premiseAt_entries {base : BasePremiseEvaluator} {language : LanguageDef}
         earlier | later
       · exact .inl earlier
       · exact .inr (by
-          simpa [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames] using
+          simpa [LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames] using
             matchPattern_entries matched entry later)
   | scopedRoot _ _ matched merged =>
       intro entry member
@@ -508,14 +508,14 @@ theorem premiseAt_entries {base : BasePremiseEvaluator} {language : LanguageDef}
         earlier | later
       · exact .inl earlier
       · exact .inr (by
-          simpa [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames] using
+          simpa [LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames] using
             matchPattern_entries matched entry later)
 
 /-- **Premises bind only the names they bind.** -/
-theorem premisesAt_entries {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem premisesAt_entries {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (binds : BindsPremiseNames base language) {fuel : ℕ} :
     ∀ {premises : List Premise} {initial final : Bindings}, PremisesAt base language fuel initial premises final →
-      ∀ entry ∈ final, entry ∈ initial ∨ entry.1 ∈ premises.flatMap (LanguageDef.premiseProducedFvarNames [])
+      ∀ entry ∈ final, entry ∈ initial ∨ entry.1 ∈ premises.flatMap (LanguageDef.Source.premiseProducedFvarNames [])
   | [], _, _, held => by
       cases held
       exact fun entry member => .inl member
@@ -531,7 +531,7 @@ theorem premisesAt_entries {base : BasePremiseEvaluator} {language : LanguageDef
 
 /-- **A sorted instance of a rule binds the variables of its instances**: a variable neither matched nor bound by a
 premise keeps no value, and stays a free name, which no object term of the empty free context is. -/
-theorem bindsDeclared_of_sorted {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem bindsDeclared_of_sorted {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (binds : BindsPremiseNames base language) {bound : List TypeExpr} {scope : BinderScope} {fuel : ℕ}
     {rule : RewriteRule} {source : Pattern} {initial final : Bindings}
     (found : initial ∈ matchPattern rule.left source)
@@ -555,7 +555,7 @@ theorem bindsDeclared_of_sorted {base : BasePremiseEvaluator} {language : Langua
   | fvar lookup => simp [FreeTypeContext.empty] at lookup
 
 /-- **The engine's evaluator binds only what its premises bind.** -/
-theorem engineBasePremises_bindsPremiseNames (relEnv : RelationEnv) (language : LanguageDef) :
+theorem engineBasePremises_bindsPremiseNames (relEnv : RelationEnv) (language : LanguageDef.Source) :
     BindsPremiseNames (engineBasePremises relEnv) language := by
   refine ⟨fun answered entry member => ?_, fun answered entry member => ?_⟩
   · rw [Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv] at answered

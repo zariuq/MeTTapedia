@@ -35,21 +35,21 @@ def read? (atom : Tree) : Option (Pattern × Pattern) := do
 @[simp] theorem read_stored (lhs rhs : Pattern) : read? (stored lhs rhs) = some (lhs,rhs) := by
   simp [read?,stored,term_tree,pure]
 
-structure Snapshot (O : Type) (l : LanguageDef) where
+structure Snapshot (O : Type) (l : LanguageDef.Source) where
   occurrence : Fin l.rewrites.length → O
   unique : Function.Injective occurrence
 
-def Snapshot.Held {O : Type} [DecidableEq O] {l : LanguageDef} (snap : Snapshot O l) (st : Store O) : Prop :=
+def Snapshot.Held {O : Type} [DecidableEq O] {l : LanguageDef.Source} (snap : Snapshot O l) (st : Store O) : Prop :=
   ∀ i, snap.occurrence i ∈ st.live ∧ st.label (snap.occurrence i) = stored l.rewrites[i].left l.rewrites[i].right
 
-def designated {O : Type} [DecidableEq O] {l : LanguageDef} (snap : Snapshot O l) (st : Store O)
+def designated {O : Type} [DecidableEq O] {l : LanguageDef.Source} (snap : Snapshot O l) (st : Store O)
     (i : Fin l.rewrites.length) : Option (Pattern × Pattern) := do
   if snap.occurrence i ∉ st.live then none else
     let body := st.label (snap.occurrence i)
     let pair ← read? body
     if stored pair.1 pair.2 = body ∧ pair = (l.rewrites[i].left,l.rewrites[i].right) then some pair else none
 
-theorem designated_iff {O : Type} [DecidableEq O] {l : LanguageDef} (snap : Snapshot O l) (st : Store O)
+theorem designated_iff {O : Type} [DecidableEq O] {l : LanguageDef.Source} (snap : Snapshot O l) (st : Store O)
     (i : Fin l.rewrites.length) (a b : Pattern) :
     designated snap st i = some (a,b) ↔ snap.occurrence i ∈ st.live ∧
       st.label (snap.occurrence i) = stored a b ∧ (a,b) = (l.rewrites[i].left,l.rewrites[i].right) := by

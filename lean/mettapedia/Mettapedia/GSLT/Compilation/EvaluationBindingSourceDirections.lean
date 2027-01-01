@@ -141,10 +141,10 @@ theorem DirectionalRow.lowers {r : RewriteRule} (source : DirectionalRow r) :
 /-- A fixed directional compiler may be queried at the public reading
 when its result occurrences have static arguments. For capture
 declarations every right-hand splice must have its matching source. -/
-def staticUses (l : LanguageDef) : Bool :=
+def staticUses (l : LanguageDef.Source) : Bool :=
   l.rewrites.all fun r => r.bindings.all (Administration.Selected.static r)
 
-theorem static_iff {l : LanguageDef}
+theorem static_iff {l : LanguageDef.Source}
     (rows : ∀ r ∈ l.rewrites, r.premises = [] ∧ DirectLeftMatching.admits r)
     (uses : staticUses l)
     (env : Engine.RelationEnv) {s t : Pattern} (canon : s.hasCanonicalBinderMetadata) :
@@ -157,7 +157,7 @@ theorem static_iff {l : LanguageDef}
     simp [Administration.Selected.accepts,Administration.Selected.eligible,empty,direct,allowed]
   exact exists_congr fun _ => reading.iff
 
-theorem DirectionalRow.same {l : LanguageDef}
+theorem DirectionalRow.same {l : LanguageDef.Source}
     (rows : ∀ r ∈ l.rewrites, DirectionalRow r) (uses : staticUses l)
     (env : Engine.RelationEnv) {s t : Pattern} (canon : s.hasCanonicalBinderMetadata) :
     ReferenceStep.Fixed.Step env l s t ↔ ReferenceStep.Step env l s t := by

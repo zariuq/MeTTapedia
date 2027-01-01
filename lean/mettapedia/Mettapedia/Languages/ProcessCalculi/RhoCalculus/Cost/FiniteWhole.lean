@@ -96,15 +96,15 @@ theorem language_valid : communicationDecoration.costWholeLanguage.validate = []
 
 theorem reflection_witnesses (declaration : ReflectivePresentationDecl)
     (member : declaration ∈ sourceReflection.1.presentations) :
-    Nonempty (LanguageDef.ReflectivePresentationWitness
+    Nonempty (LanguageDef.Source.ReflectivePresentationWitness
       communicationDecoration.reflectiveRetypingLanguage
       (costBaseReflectivePresentationDecl declaration)) ∧
-    Nonempty (LanguageDef.ReflectivePresentationWitness
+    Nonempty (LanguageDef.Source.ReflectivePresentationWitness
       communicationDecoration.reflectiveRetypingLanguage
       (costWrappedReflectivePresentationDecl rhoSyncIGSLT declaration)) := by
   obtain rfl := List.mem_singleton.mp member
   constructor <;>
-    exact LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _ (by decide +kernel)
+    exact LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil _ _ (by decide +kernel)
 
 theorem reflection_valid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
     communicationDecoration.costWholeLanguage

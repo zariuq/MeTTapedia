@@ -39,7 +39,7 @@ def ClosedShape (pattern : Pattern) : Prop :=
     isObjectPattern pattern = true ∧ pattern.isWellScopedAt 0 = true
 
 /-- A closed term is a sorted pattern of closed shape. -/
-theorem closedTermWellSorted_iff {language : LanguageDef} {sort : LangSort language}
+theorem closedTermWellSorted_iff {language : LanguageDef.Source} {sort : LangSort language}
     {pattern : Pattern} :
     ClosedTermWellSorted language sort pattern ↔
       HasSort language FreeTypeContext.empty [] pattern sort.1 ∧ ClosedShape pattern :=
@@ -67,7 +67,7 @@ theorem closedShape_apply {label : String} {arguments : List Pattern} :
 /-- In a validated language, an application of a declared constructor is
 typed by that constructor's declaration: its type is the constructor's sort
 and its arguments are typed by the constructor's parameters. -/
-theorem hasType_apply_iff {language : LanguageDef} (valid : language.validate = [])
+theorem hasType_apply_iff {language : LanguageDef.Source} (valid : language.validate = [])
     {rule : GrammarRule} (membership : rule ∈ language.terms)
     (notBare : ¬ UsesBareCollection rule)
     {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern}
@@ -80,7 +80,7 @@ theorem hasType_apply_iff {language : LanguageDef} (valid : language.validate = 
     obtain ⟨other, otherMember, sameLabel, typeEq, -, argumentsTyped⟩ := typed.apply_inv
     have same : other = rule :=
       List.inj_on_of_nodup_map
-        (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+        (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
         otherMember membership sameLabel
     subst same
     exact ⟨typeEq, argumentsTyped⟩
@@ -89,7 +89,7 @@ theorem hasType_apply_iff {language : LanguageDef} (valid : language.validate = 
 
 /-- Arguments are typed by a list of plain parameters exactly when there are
 as many arguments as parameters and each has the type of its parameter. -/
-theorem argumentsHaveTypes_simple_iff {language : LanguageDef} {free : FreeTypeContext}
+theorem argumentsHaveTypes_simple_iff {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} (arguments : List Pattern)
     (parameters : List (String × TypeExpr)) :
     ArgumentsHaveTypes language free bound arguments
@@ -124,7 +124,7 @@ theorem argumentsHaveTypes_simple_iff {language : LanguageDef} {free : FreeTypeC
 of a declared constructor of that sort to arguments typed by its parameters,
 or the bare collection, with no open tail, of a declared collection
 constructor of that sort. -/
-theorem ClosedTermWellSorted.head_cases {language : LanguageDef}
+theorem ClosedTermWellSorted.head_cases {language : LanguageDef.Source}
     {sort : LangSort language} {pattern : Pattern}
     (closed : ClosedTermWellSorted language sort pattern) :
     (∃ rule arguments, rule ∈ language.terms ∧ rule.category = sort.1 ∧

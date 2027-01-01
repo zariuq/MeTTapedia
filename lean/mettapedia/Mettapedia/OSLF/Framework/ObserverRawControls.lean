@@ -28,7 +28,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Raw
@@ -105,7 +105,7 @@ def handler : GrammarRule where
   params := [.abstraction "body" (.arrow (.base "D") (.base "D"))]
   syntaxPattern := [.terminal "handle"]
 
-def source : LanguageDef where
+def source : LanguageDef.Source where
   name := "ClosedArguments"
   types := ["D","H"]
   terms := [point,handler]

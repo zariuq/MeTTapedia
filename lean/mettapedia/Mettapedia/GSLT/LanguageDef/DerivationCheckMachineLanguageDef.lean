@@ -510,7 +510,7 @@ def terms : List GrammarRule := [
 
 /-- The open target schema.  `Formula`, `Rule`, `Evidence`, `Provenance`, and
 `Obligation` are interface carriers populated by a generated closed instance. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "DerivationCheckMachine"
   types := [
     { name := "Integer", carrier := .builtinInt },
@@ -528,13 +528,13 @@ set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 100000 in
 private theorem rewrites_validate :
     ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
-  have rows : LanguageDef.rewriteRowsValid language = true := by decide +kernel
+      LanguageDef.Source.validateRewrite language rewrite = [] := by
+  have rows : LanguageDef.Source.rewriteRowsValid language = true := by decide +kernel
   intro rewrite member
   exact List.isEmpty_iff.mp (List.all_eq_true.mp rows rewrite member)
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
     (hrewriteValid := rewrites_validate)
   all_goals decide
 

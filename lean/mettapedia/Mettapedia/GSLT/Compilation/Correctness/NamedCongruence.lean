@@ -27,7 +27,7 @@ open PathsModulo (Library)
 open EquationClosure (Theory)
 open DerivedContexts (OneHoleContext)
 
-variable (env : RelationEnv) (l : LanguageDef)
+variable (env : RelationEnv) (l : LanguageDef.Source)
 
 def equations : Theory →o Theory where
   toFun := EquationClosure.generate .schematic env l

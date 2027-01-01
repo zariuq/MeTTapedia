@@ -342,14 +342,14 @@ theorem explicitSubstEquation_explicitSubstEquation (equation : Equation) :
 
 /-- A language whose rules and equations explicit substitution changes none of is its own explicit
 substitution. -/
-theorem explicitSubstLanguage_eq_self {language : LanguageDef}
+theorem explicitSubstLanguage_eq_self {language : LanguageDef.Source}
     (rules : language.rewrites.map explicitSubstRule = language.rewrites)
     (equations : language.equations.map explicitSubstEquation = language.equations) :
     explicitSubstLanguage language = language := by
   simp only [explicitSubstLanguage, rules, equations]
 
 /-- **Explicit substitution of a language is idempotent.** -/
-theorem explicitSubstLanguage_explicitSubstLanguage (language : LanguageDef) :
+theorem explicitSubstLanguage_explicitSubstLanguage (language : LanguageDef.Source) :
     explicitSubstLanguage (explicitSubstLanguage language) = explicitSubstLanguage language := by
   apply explicitSubstLanguage_eq_self
   · simp only [explicitSubstLanguage, List.map_map]
@@ -554,13 +554,13 @@ theorem unwrapEquation_explicitSubstEquation (bare : List (String × CollType)) 
   exact List.map_congr_left fun premise _ => unwrapPremise_explicitSubstPremise bare premise
 
 /-- **A language in the representation of its terms stays there under explicit substitution.** -/
-theorem unwrapLanguage_explicitSubstLanguage {language : LanguageDef}
+theorem unwrapLanguage_explicitSubstLanguage {language : LanguageDef.Source}
     (fixed : unwrapLanguage language = language) :
     unwrapLanguage (explicitSubstLanguage language) = explicitSubstLanguage language := by
   have rules : language.rewrites.map (unwrapRule (bareLabels language)) = language.rewrites := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.rewrites fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.rewrites fixed
   have equations : language.equations.map (unwrapEquation (bareLabels language)) = language.equations := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.equations fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.equations fixed
   have rulesFixed : (language.rewrites.map explicitSubstRule).map (unwrapRule (bareLabels language)) =
       language.rewrites.map explicitSubstRule := by
     conv_rhs => rw [← rules]

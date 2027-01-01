@@ -31,7 +31,7 @@ open TypedConversion (source machine)
 open Mettapedia.GSLT.Compilation.ScopedPremiseCorrespondence
   (RequestInputs.translate RequestInputs.encode RequestInputs.rule_at)
 
-variable {L : LanguageDef} {S : Sites L} {env : RelationEnv} {J : Typing}
+variable {L : LanguageDef.Source} {S : Sites L} {env : RelationEnv} {J : Typing}
     {Γ : List TypeExpr} {a b : TypeExpr} {s t : Pattern}
     {w : Witness} {ids : List S.Site} {n : ℕ}
 
@@ -43,7 +43,7 @@ structure Observation where
 def names (q : Observation) (w : Witness) : Prop :=
   q.requested.admits w = true ∧ positions w = q.order
 
-def Authored (env : RelationEnv) {L : LanguageDef} (S : Sites L) (J : Typing)
+def Authored (env : RelationEnv) {L : LanguageDef.Source} (S : Sites L) (J : Typing)
     (Γ : List TypeExpr) (a b : TypeExpr) (s t : Pattern) (w : Witness) (ids : List S.Site)
     (q : Observation) : Prop :=
   ∃ tr : Trace env L S J Γ a b s w t, visits tr = ids ∧ names q w ∧
@@ -89,7 +89,7 @@ theorem Emitted.direct (h : Emitted (compile env S) J Γ a b s t w ids q)
 
 abbrev Action := List TypeExpr → TypeExpr → TypeExpr → Pattern → Pattern → Observation → Prop
 
-def atSource (env : RelationEnv) {L : LanguageDef} (S : Sites L) (J : Typing) : Action :=
+def atSource (env : RelationEnv) {L : LanguageDef.Source} (S : Sites L) (J : Typing) : Action :=
   fun Γ a b s t q => ∃ w ids, Authored env S J Γ a b s t w ids q
 
 def inProgram (P : TypedFirings.Program n) (J : Typing) : Action :=

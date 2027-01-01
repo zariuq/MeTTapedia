@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 /-- Adding ambient variables to a de Bruijn-closed schema leaves its syntax
 unchanged, including its own local binders. -/
-theorem HasType.weakenEmptyBound {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.weakenEmptyBound {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free [] pattern type) (ambient : List TypeExpr) :
     HasType language free ambient pattern type := by
@@ -34,7 +34,7 @@ theorem HasType.weakenEmptyBound {language : LanguageDef} {free : FreeTypeContex
 
 /-- Named parameters can be instantiated by arbitrary well-typed ambient
 terms without capturing the schema's locally bound variables. -/
-theorem HasType.instantiateClosed {language : LanguageDef} {source target : FreeTypeContext}
+theorem HasType.instantiateClosed {language : LanguageDef.Source} {source target : FreeTypeContext}
     {pattern : Pattern} {type : TypeExpr} {ambient : List TypeExpr}
     (typed : HasType language source [] pattern type)
     (assignment : TypedAssignment language source target ambient) :

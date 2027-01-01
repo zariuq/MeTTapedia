@@ -61,17 +61,17 @@ open RestMatching
 /-! ## Equality and steps below binders -/
 
 /-- **Equal as terms of a type**, below binders of these types: by equations each of which is used at its own sort. -/
-def EqualIn (base : BasePremiseEvaluator) (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr) :
+def EqualIn (base : BasePremiseEvaluator) (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr) :
     Pattern → Pattern → Prop := Relation.EqvGen (SortedEquationContextStep base language bound type)
 
 /-- **A step of the definition**, up to its equations. -/
-def StepIn (base : BasePremiseEvaluator) (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr)
+def StepIn (base : BasePremiseEvaluator) (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr)
     (first second : Pattern) : Prop :=
   ∃ source target, EqualIn base language bound type first source ∧ Step base language source target ∧
     EqualIn base language bound type target second
 
 /-- A term of the type below these binders, without a free name and without an open rest. -/
-abbrev Formed (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr) (term : Pattern) : Prop :=
+abbrev Formed (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr) (term : Pattern) : Prop :=
   OpenPatternWellSorted language FreeTypeContext.empty bound type term
 
 /-! ## A constructor for collections -/
@@ -89,7 +89,7 @@ theorem written_none (rule : GrammarRule) (kind : CollType) (members : List Patt
 
 /-- **A constructor for collections that flatten**, `{...}`: its members are terms of its own sort, `{{P | Q} | R}` is
 `{P | Q | R}`, and it may have a unit. The second field says that no other constructor writes the same collections. -/
-structure Carrier (language : LanguageDef) (rule : GrammarRule) (kind : CollType) (unit : Option String) : Prop where
+structure Carrier (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType) (unit : Option String) : Prop where
   law : AlgebraRule language rule kind ⟨true, unit⟩
   members : ∀ {bound : List TypeExpr} {terms : List Pattern} {rest : Option String},
     HasType language FreeTypeContext.empty bound (written rule kind terms rest) (.base rule.category) →
@@ -97,7 +97,7 @@ structure Carrier (language : LanguageDef) (rule : GrammarRule) (kind : CollType
 
 section Carriers
 
-variable {language : LanguageDef} {rule : GrammarRule} {kind : CollType} {unit : Option String}
+variable {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType} {unit : Option String}
 
 /-- A bare collection: no other constructor of the sort takes a bare collection of this kind with members of another
 type. -/
@@ -179,7 +179,7 @@ end Carriers
 
 section Laws
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {unit : Option String} {bound : List TypeExpr}
 
 theorem EqualIn.formed {type : TypeExpr} {first second : Pattern}
@@ -349,7 +349,7 @@ end Laws
 
 section Conditions
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source}
 
 /-- **A condition is answered alike** for bindings that differ only in names that it does not mention, also if it asks
 for a step. -/
@@ -453,20 +453,20 @@ end Conditions
 
 /-- **A rewrite takes the whole term to another**: its left side matches, its conditions hold, and its right side is
 built. The steps in its conditions use this much fuel. -/
-def ContractsAt (base : BasePremiseEvaluator) (language : LanguageDef) (fuel : ℕ) (rewrite : RewriteRule)
+def ContractsAt (base : BasePremiseEvaluator) (language : LanguageDef.Source) (fuel : ℕ) (rewrite : RewriteRule)
     (source target : Pattern) : Prop :=
   ∃ initial final, MatchRel rewrite.left source initial ∧
     PremisesAt base language fuel initial rewrite.premises final ∧ applyRuleBindings rewrite final = target
 
 /-- **What a rewrite does to a term**, up to the equations. -/
-def ContractsIn (base : BasePremiseEvaluator) (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr)
+def ContractsIn (base : BasePremiseEvaluator) (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr)
     (rewrite : RewriteRule) (first second : Pattern) : Prop :=
   ∃ fuel source target, EqualIn base language bound type first source ∧
     ContractsAt base language fuel rewrite source target ∧ EqualIn base language bound type target second
 
 section Contract
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {unit : Option String} {bound : List TypeExpr} {rewrite : RewriteRule}
 
 theorem stepAt_iff {fuel : ℕ} {source target : Pattern} : StepAt base language (fuel + 1) source target ↔
@@ -546,7 +546,7 @@ theorem HandsOn.apart_names {takes makes : List Pattern} {rest : String}
   exact hands.apart condition listed inside
 
 /-- **What such a rewrite takes and makes**, without the others. -/
-def Fits (base : BasePremiseEvaluator) (language : LanguageDef) (fuel : ℕ) (rewrite : RewriteRule) (kind : CollType)
+def Fits (base : BasePremiseEvaluator) (language : LanguageDef.Source) (fuel : ℕ) (rewrite : RewriteRule) (kind : CollType)
     (takes makes taken made : List Pattern) : Prop :=
   ∃ initial final, MatchBagRel takes none kind taken initial ∧
     PremisesAt base language fuel initial rewrite.premises final ∧
@@ -784,7 +784,7 @@ def Reach.asks (rule : GrammarRule) (kind : CollType) (unit : Option String) : R
 
 section Parts
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {unit : Option String} {bound : List TypeExpr} {rewrite : RewriteRule}
 
 /-- What a form with a constructor of its own matches is one member. -/
@@ -963,7 +963,7 @@ theorem meets (carrier : Carrier language rule kind unit) (unordered : kind ≠ 
 * a member goes to another term by any step of the definition;
 * or a rewrite, other than the congruence of the collection, takes some of the members together, and these are all of
   them, or a part that is asked for. -/
-def AtParts (base : BasePremiseEvaluator) (language : LanguageDef) (rule : GrammarRule) (kind : CollType)
+def AtParts (base : BasePremiseEvaluator) (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType)
     (unit : Option String) (bound : List TypeExpr) (asked : RewriteRule → List Pattern → Prop)
     (first second : Pattern) : Prop :=
   (∃ member next others, Single rule kind unit member ∧
@@ -1161,7 +1161,7 @@ end Parts
 
 section Places
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {bound outer : List TypeExpr} {type : TypeExpr}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {bound outer : List TypeExpr} {type : TypeExpr}
   {sort : String} {context : OneHoleContext}
 
 /-- What is equal at a place of a sort is equal in the whole term. -/
@@ -1210,15 +1210,15 @@ end Places
 
 section AnyEquations
 
-variable {relations : RelationEnv} {language : LanguageDef} {equations : List Equation} {bound : List TypeExpr}
+variable {relations : RelationEnv} {language : LanguageDef.Source} {equations : List Equation} {bound : List TypeExpr}
   {type : TypeExpr}
 
 /-- The definition with these equations instead of its own. -/
-abbrev withEquations (language : LanguageDef) (equations : List Equation) : LanguageDef :=
+abbrev withEquations (language : LanguageDef.Source) (equations : List Equation) : LanguageDef.Source :=
   { language with equations := equations }
 
 /-- The same rewrites take the same steps. -/
-theorem stepAt_same {here there : LanguageDef} (rewrites : here.rewrites = there.rewrites) : ∀ (fuel : ℕ)
+theorem stepAt_same {here there : LanguageDef.Source} (rewrites : here.rewrites = there.rewrites) : ∀ (fuel : ℕ)
     {source target : Pattern}, StepAt (engineBasePremises relations) here fuel source target →
       StepAt (engineBasePremises relations) there fuel source target := by
   intro fuel
@@ -1233,7 +1233,7 @@ theorem stepAt_same {here there : LanguageDef} (rewrites : here.rewrites = there
     · intro _ _ _ _ inside
       rwa [engineBasePremises_language_independent relations there here]
 
-theorem premisesAt_same {here there : LanguageDef} (rewrites : here.rewrites = there.rewrites) {fuel : ℕ}
+theorem premisesAt_same {here there : LanguageDef.Source} (rewrites : here.rewrites = there.rewrites) {fuel : ℕ}
     {conditions : List Premise} {initial final : Bindings}
     (holds : PremisesAt (engineBasePremises relations) here fuel initial conditions final) :
     PremisesAt (engineBasePremises relations) there fuel initial conditions final := by
@@ -1244,7 +1244,7 @@ theorem premisesAt_same {here there : LanguageDef} (rewrites : here.rewrites = t
     rwa [engineBasePremises_language_independent relations there here]
 
 /-- **An instance of an equation needs only this equation**, the constructors, and the rewrites for its conditions. -/
-theorem instance_wider {here there : LanguageDef} (terms : here.terms ⊆ there.terms)
+theorem instance_wider {here there : LanguageDef.Source} (terms : here.terms ⊆ there.terms)
     (rewrites : here.rewrites = there.rewrites) (equations : here.equations ⊆ there.equations)
     {bound : List TypeExpr} {type : TypeExpr} {first second : Pattern}
     (used : SortedEquationInstance (engineBasePremises relations) here bound type first second) :
@@ -1264,7 +1264,7 @@ theorem instance_wider {here there : LanguageDef} (terms : here.terms ⊆ there.
       (fun name type inside => openSorted_of_terms_subset terms (sorted name type inside)) spliced reduct
 
 /-- What is equal by some of the equations is equal. -/
-theorem EqualIn.wider {here there : LanguageDef} (terms : here.terms ⊆ there.terms)
+theorem EqualIn.wider {here there : LanguageDef.Source} (terms : here.terms ⊆ there.terms)
     (rewrites : here.rewrites = there.rewrites) (equations : here.equations ⊆ there.equations)
     {first second : Pattern} (equal : EqualIn (engineBasePremises relations) here bound type first second) :
     EqualIn (engineBasePremises relations) there bound type first second :=

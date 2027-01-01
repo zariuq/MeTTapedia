@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 theorem ControlPoint.open {program : OCaml.Program} {source : OCaml.MachineState} {config : Pattern} {rank : Nat}
-    (point : ControlPoint program source config rank) (language : LanguageDef)
+    (point : ControlPoint program source config rank) (language : LanguageDef.Source)
     (terms : language.terms = baseLanguage.terms) (free : FreeTypeContext) :
     OpenPatternWellSorted language free [] (.base "MlConfig") config := by
   have shape := point.vector

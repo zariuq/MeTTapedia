@@ -22,22 +22,22 @@ open Publication (Store)
 open EvaluationMetagraphValues (tree)
 open LanguageDef.WellSorted
 
-abbrev Id (l : LanguageDef) (D : Type) := Sum (Fin l.rewrites.length) D
+abbrev Id (l : LanguageDef.Source) (D : Type) := Sum (Fin l.rewrites.length) D
 
-def table (l : LanguageDef) (D : Type) : Snapshot (Id l D) l := ⟨Sum.inl,Sum.inl_injective⟩
+def table (l : LanguageDef.Source) (D : Type) : Snapshot (Id l D) l := ⟨Sum.inl,Sum.inl_injective⟩
 
-def install {D : Type} [DecidableEq D] (l : LanguageDef) (data : Store D) : Store (Id l D) where
+def install {D : Type} [DecidableEq D] (l : LanguageDef.Source) (data : Store D) : Store (Id l D) where
   live := (Finset.univ.image Sum.inl) ∪ data.live.image Sum.inr
   label := fun
     | .inl i => stored l.rewrites[i].left l.rewrites[i].right
     | .inr o => data.label o
 
-theorem install_held {D : Type} [DecidableEq D] (l : LanguageDef) (data : Store D) :
+theorem install_held {D : Type} [DecidableEq D] (l : LanguageDef.Source) (data : Store D) :
     (table l D).Held (install l data) := by
   intro i
   exact ⟨by simp [install,table],rfl⟩
 
-theorem subject_live {D : Type} [DecidableEq D] (l : LanguageDef) (data : Store D) (o : D) :
+theorem subject_live {D : Type} [DecidableEq D] (l : LanguageDef.Source) (data : Store D) (o : D) :
     Sum.inr o ∈ (install l data).live ↔ o ∈ data.live := by simp [install]
 
 /-- At the public evaluator's source sorts, the default fixed snapshot can

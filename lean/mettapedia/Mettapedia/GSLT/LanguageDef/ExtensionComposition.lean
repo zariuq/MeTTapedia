@@ -153,6 +153,14 @@ namespace CompositionalLayer
 
 variable {Base : Type uBase}
 
+/-- Reindex a compositional declaration along a map of bases. Its language
+and monoid over a new base are the ones over the corresponding original. -/
+def reindex {Core : Type*} (image : Core → Base)
+    (declarations : CompositionalLayer.{uBase, uFiber} Base) :
+    CompositionalLayer Core where
+  Fiber := fun core => declarations.Fiber (image core)
+  system := fun core => declarations.system (image core)
+
 /-- Every exact declaration codec supplies an indexed compositional layer.
 The index is unchanged and does not influence raw decoding; contextual
 admission may subsequently restrict the resulting payload fibre. -/
@@ -187,7 +195,7 @@ def quote (layer : CompositionalLayer.{uBase, uFiber} Base) (base : Base) :
 
 /-- **Two authored extension languages assemble into one.**  The source is the
 generic product of the two complete compositional elaborations, applied
-pointwise over the unchanged base.  The LanguageDef layer adds no assembly
+pointwise over the unchanged base.  The LanguageDef.Source layer adds no assembly
 law of its own. -/
 def product
     (left : CompositionalLayer.{uBase, uFiber} Base)
@@ -202,6 +210,14 @@ def product
     (base : Base) :
     (left.product right).Fiber base = (left.Fiber base × right.Fiber base) :=
   rfl
+
+/-- The order of operations makes no difference to the whole authored
+language, including its terms and its elaboration of invalid documents. -/
+theorem reindex_product {Core : Type*} (image : Core → Base)
+    (left : CompositionalLayer.{uBase, uFiber} Base)
+    (right : CompositionalLayer.{uBase, uFiberRight} Base) :
+    (left.product right).reindex image =
+      (left.reindex image).product (right.reindex image) := rfl
 
 /-- The composite restricted to a left-hand term is the left elaborator,
 padded only by the right authored empty payload. -/
@@ -686,30 +702,30 @@ def calculusAuthoringGSLT : GSLT.FreeDocumentElaboration ProofCalculus where
 /-- The calculus declarations as a flat indexed authoring layer.  This is the
 generator-preserving refinement used for products that must not nest authored
 documents. -/
-def calculusAuthoringLayer : FreeDocumentLayer LanguageDef :=
-  FreeDocumentLayer.constant LanguageDef calculusAuthoringGSLT
+def calculusAuthoringLayer : FreeDocumentLayer LanguageDef.Source :=
+  FreeDocumentLayer.constant LanguageDef.Source calculusAuthoringGSLT
 
 /-- The proof-calculus extension with its complete compositional structure.
 Its atom theory is the authored calculus-declaration GSLT, not a newly
 generated rewrite-free wrapper. -/
-def calculusLayer : CompositionalLayer LanguageDef :=
+def calculusLayer : CompositionalLayer LanguageDef.Source :=
   calculusAuthoringLayer.toCompositionalLayer
 
 /-- The generic compositional construction recovers the established authored
 calculus GSLT definitionally. -/
-@[simp] theorem calculusLayer_sourceGSLT (language : LanguageDef) :
+@[simp] theorem calculusLayer_sourceGSLT (language : LanguageDef.Source) :
     calculusLayer.toCoGSLTLayer.sourceGSLT language = calculusSyntaxGSLT :=
   rfl
 
 /-- The generic compositional construction uses the established calculus
 elaborator, not a parallel decoder. -/
-@[simp] theorem calculusLayer_elaborate (language : LanguageDef)
+@[simp] theorem calculusLayer_elaborate (language : LanguageDef.Source)
     (source : CalculusSyntax) :
     calculusLayer.toCoGSLTLayer.elaborate language source = elaborate source :=
   rfl
 
 /-- Canonical quotation is also shared definitionally. -/
-@[simp] theorem calculusLayer_quote (language : LanguageDef)
+@[simp] theorem calculusLayer_quote (language : LanguageDef.Source)
     (calculus : ProofCalculus) :
     calculusLayer.toCoGSLTLayer.quote language calculus = quote calculus :=
   rfl

@@ -28,7 +28,7 @@ open TypedOccurrences (Typing Sites)
 open TypedFirings (compile Sequence portVisits)
 open OpenTypingSearch (Test)
 
-variable {notationLanguage l lang : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l lang : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (v : Visit notationLanguage R) (side : Orientation)
   (judge : Typing) (Γ : List TypeExpr) (s t : Pattern) (d : Receipt)
 

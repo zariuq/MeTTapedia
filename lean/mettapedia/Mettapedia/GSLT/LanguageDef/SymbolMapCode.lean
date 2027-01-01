@@ -31,14 +31,14 @@ open WellSorted
 /-! ## The constructors of a well-sorted pattern are declared -/
 
 /-- The label is that of a declared constructor. -/
-def DeclaredLabel (language : LanguageDef) (label : String) : Prop :=
+def DeclaredLabel (language : LanguageDef.Source) (label : String) : Prop :=
   label ∈ language.terms.map (·.label)
 
 namespace WellSorted
 
 mutual
   /-- **Every constructor of a well-sorted pattern is declared.** -/
-  theorem HasType.constructorsDeclared {language : LanguageDef} {free : FreeTypeContext}
+  theorem HasType.constructorsDeclared {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       ConstructorsWithin (DeclaredLabel language) pattern := by
@@ -56,7 +56,7 @@ mutual
         exact elementsTyped.constructorsDeclared
 
   /-- The constructors of well-sorted arguments are declared. -/
-  theorem ArgumentsHaveTypes.constructorsDeclared {language : LanguageDef}
+  theorem ArgumentsHaveTypes.constructorsDeclared {language : LanguageDef.Source}
       {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -67,7 +67,7 @@ mutual
         exact ⟨argumentTyped.constructorsDeclared, argumentsTyped.constructorsDeclared⟩
 
   /-- The constructors of well-sorted elements are declared. -/
-  theorem ElementsHaveType.constructorsDeclared {language : LanguageDef}
+  theorem ElementsHaveType.constructorsDeclared {language : LanguageDef.Source}
       {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType) :
@@ -296,7 +296,7 @@ theorem tableMapCode_patternCode (table : List (String × String)) (pattern : Pa
 
 /-- **The action of a map of symbols on the well-sorted patterns of a
 language is tracked by a primitive recursive function on codes.** -/
-theorem exists_primrec_mapPatternCode (symbols : LanguageDefSymbolMap) (language : LanguageDef) :
+theorem exists_primrec_mapPatternCode (symbols : LanguageDefSymbolMap) (language : LanguageDef.Source) :
     ∃ track : ℕ → ℕ, Primrec track ∧
       ∀ {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         HasType language free bound pattern type →

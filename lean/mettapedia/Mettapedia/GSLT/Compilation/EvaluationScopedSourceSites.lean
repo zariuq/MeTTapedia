@@ -49,7 +49,7 @@ theorem Endpoint.zipper {x : String} {p : Pattern} {c : OneHoleContext} (ok : En
 
 /-- Addresses used by the source syntax have the exact binder depths of
 their contexts. Both spines supply one argument per declared dependency. -/
-theorem spine_scopes {l : LanguageDef} {r : RewriteRule} {q : Shape} (ok : Describes l r q) :
+theorem spine_scopes {l : LanguageDef.Source} {r : RewriteRule} {q : Shape} (ok : Describes l r q) :
     occurrenceDepthAtSite? r .left (contextAddress q.left) = some (binderCount q.left) ∧
     occurrenceDepthAtSite? r .right (contextAddress q.right) = some (binderCount q.right) ∧
     q.capture.length = q.dependencies.length ∧ q.arguments.length = q.dependencies.length ∧

@@ -45,7 +45,7 @@ def formationJudgment (installed : Joined.Installed) (index : installed.Index) :
   if installed.checkShared {certificate with root := certificate.rows.length} (formationJudgment installed index) == .accepted then
     throw (IO.userError "Out-of-range shared root accepted")
 
-@[noinline] def formation (language : LanguageDef) : IO Unit := do
+@[noinline] def formation (language : LanguageDef.Source) : IO Unit := do
   IO.eprintln ("Joined generation " ++ language.name)
   let .ok installed := Consumers.generate language | throw (IO.userError "Joined language refused")
   IO.eprintln "Joined language installed"
@@ -63,7 +63,7 @@ def checks (installed : Joined.Installed) (ambient : List String) (pattern : Pat
   (List.finRange installed.indexed.headers.length).filterMap fun index =>
     if (installed.checkReceipt index ambient pattern payload).isSome then some index.val else none
 
-@[noinline] def receipts (language : LanguageDef) (ambient : List String) (sort : String)
+@[noinline] def receipts (language : LanguageDef.Source) (ambient : List String) (sort : String)
     (pattern : Pattern) (budget : Nat) : IO Unit := do
   let .ok installed := Consumers.generate language | throw (IO.userError "Joined language refused")
   let source : BindingPipeline.Installed.Source := ⟨bound ambient, .base sort, pattern⟩

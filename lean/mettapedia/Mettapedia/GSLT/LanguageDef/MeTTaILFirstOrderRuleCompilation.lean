@@ -698,7 +698,7 @@ theorem PremisePlan.matchTuples_exact (bindings : Bindings) (plan : PremisePlan)
 /-- Execute one residual relation query.  The only semantic primitive is the
 declared finite relation table; matching, merge behavior, builtins, and output
 bindings remain fixed by the shared MeTTaIL relation-query semantics. -/
-def PremisePlan.run (relations : RelationEnv) (language : LanguageDef)
+def PremisePlan.run (relations : RelationEnv) (language : LanguageDef.Source)
     (bindings : Bindings) (plan : PremisePlan) : List Bindings :=
   let arguments := (erasePatterns plan.arguments).map (applyBindings bindings)
   let tuples := builtinRelationTuples language plan.relation arguments ++
@@ -706,7 +706,7 @@ def PremisePlan.run (relations : RelationEnv) (language : LanguageDef)
   tuples.filterMap (plan.matchTuple? bindings)
 
 /-- Execute source-bound relation premises in authored order. -/
-def runPremisePlans (relations : RelationEnv) (language : LanguageDef) :
+def runPremisePlans (relations : RelationEnv) (language : LanguageDef.Source) :
     List PremisePlan -> Bindings -> List Bindings
   | [], bindings => [bindings]
   | plan :: plans, bindings =>
@@ -728,7 +728,7 @@ def VariablePremisePlan.toPlan (plan : VariablePremisePlan) : PremisePlan :=
 def VariablePremisePlan.erase (plan : VariablePremisePlan) : Premise :=
   .relationQuery plan.relation (plan.arguments.map Pattern.fvar)
 
-def VariablePremisePlan.run (relations : RelationEnv) (language : LanguageDef)
+def VariablePremisePlan.run (relations : RelationEnv) (language : LanguageDef.Source)
     (bindings : Bindings) (plan : VariablePremisePlan) : List Bindings :=
   let arguments := (plan.arguments.map Pattern.fvar).map (applyBindings bindings)
   let tuples := builtinRelationTuples language plan.relation arguments ++
@@ -742,7 +742,7 @@ theorem VariablePremisePlan.toPlan_erase (plan : VariablePremisePlan) :
   simp [VariablePremisePlan.toPlan, VariablePremisePlan.erase, PremisePlan.erase,
     erasePatterns_eq_map, List.map_map, PatternPlan.erase, Function.comp_def]
 
-theorem VariablePremisePlan.toPlan_run (relations : RelationEnv) (language : LanguageDef)
+theorem VariablePremisePlan.toPlan_run (relations : RelationEnv) (language : LanguageDef.Source)
     (bindings : Bindings) (plan : VariablePremisePlan) :
     plan.toPlan.run relations language bindings = plan.run relations language bindings := by
   have matcher : PremisePlan.matchTuple? bindings plan.toPlan =
@@ -920,7 +920,7 @@ theorem premisePlansToVariables?_toPlan (plans : List VariablePremisePlan) :
 /-- One residual query has exactly the ordinary non-contextual premise
 meaning of its erased source. -/
 theorem PremisePlan.run_eq_premiseStepUsing
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern)
     (bindings : Bindings) (plan : PremisePlan) :
     plan.run relations language bindings =
@@ -935,7 +935,7 @@ theorem PremisePlan.run_eq_premiseStepUsing
 /-- The residual ordered query program is exactly the authored premise
 interpreter. -/
 theorem runPremisePlans_eq_premisesUsing
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern)
     (plans : List PremisePlan) (bindings : Bindings) :
     runPremisePlans relations language plans bindings =
@@ -963,7 +963,7 @@ theorem noncontextual_erasePremisePlans (plans : List PremisePlan) :
 /-- The ordered residual fold computes the canonical root-premise frontier,
 including every duplicate witness contributed by a relation table. -/
 theorem runPremisePlans_eq_applyPremisesWithEnv
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List PremisePlan) (bindings : Bindings) :
     runPremisePlans relations language plans bindings =
       applyPremisesWithEnv relations language (erasePremisePlans plans) bindings := by
@@ -1065,7 +1065,7 @@ end
 ordered premise control, and contractum construction all come from the plan;
 the relation table is the sole semantic primitive. -/
 def RulePlan.run
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (plan : RulePlan) (subject : Pattern) : List Pattern :=
   (plan.left.run subject).flatMap fun initialBindings =>
     (runPremisePlans relations language plan.premises initialBindings).map
@@ -1074,7 +1074,7 @@ def RulePlan.run
 /-- Plan interpretation agrees exactly with syntactic matching, authored
 premise evaluation, and canonical RHS binding application. -/
 theorem run_eq_syntactic
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern)
     (plan : RulePlan) (subject : Pattern) :
     plan.run relations language subject =
@@ -1092,7 +1092,7 @@ theorem run_eq_syntactic
 /-- A successfully compiled row has exactly the independent syntactic rule
 meaning of its source row. -/
 theorem run_compileRule?
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern)
     (source : RewriteRule) (compiled : RulePlan) (subject : Pattern)
     (accepted : compileRule? source = some compiled) :
@@ -1110,7 +1110,7 @@ theorem run_compileRule?
 /-- Successful compilation preserves the complete source rule interpreter,
 including authored premise order and recursive congruence behavior. -/
 theorem run_compileRule?_eq_applyRuleUsing
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (recursiveStep : Pattern -> List Pattern)
     (source : RewriteRule) (compiled : RulePlan) (subject : Pattern)
     (accepted : compileRule? source = some compiled) :
@@ -1130,7 +1130,7 @@ theorem run_compileRule?_eq_applyRuleUsing
 interpreter. Binder-free RHS construction supplies the scoped-substitution
 agreement; the row's binding metadata is absent by construction. -/
 theorem RulePlan.run_eq_rootRule_of_premiseFree
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (plan : RulePlan) (subject : Pattern) (premiseFree : plan.premises = []) :
     plan.run relations language subject =
       applyRuleWithPremisesUsing relations language plan.erase subject := by
@@ -1147,7 +1147,7 @@ theorem RulePlan.run_eq_rootRule_of_premiseFree
 /-- Every admitted first-order row, including its ordered relation premises,
 has the canonical root-row interpretation. -/
 theorem RulePlan.run_eq_rootRule
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (plan : RulePlan) (subject : Pattern) :
     plan.run relations language subject =
       applyRuleWithPremisesUsing relations language plan.erase subject := by
@@ -1273,7 +1273,7 @@ theorem RuleProgram.bindingMetadata_none
 /-- All premise-free plans together enumerate exactly the canonical root
 frontier of their admitted language, with authored order and multiplicity. -/
 theorem RuleProgram.run_eq_rootFrontier_of_premiseFree
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (program : RuleProgram language.rewrites) (subject : Pattern)
     (premiseFree : ∀ rule ∈ language.rewrites, rule.premises = []) :
     program.plans.flatMap (fun plan => plan.run relations language subject) =
@@ -1288,7 +1288,7 @@ theorem RuleProgram.run_eq_rootFrontier_of_premiseFree
 /-- Compiling all admitted rows retains the complete canonical root frontier,
 with relation-premise branching, authored row order and multiplicity. -/
 theorem RuleProgram.run_eq_rootFrontier
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (program : RuleProgram language.rewrites) (subject : Pattern) :
     program.plans.flatMap (fun plan => plan.run relations language subject) =
       rewriteStepWithPremisesUsing relations language subject := by
@@ -1397,7 +1397,7 @@ theorem PremisePlan.matchRowsWithChoices_bindings
 
 /-- Read and match the actual query rows, retaining builtin/provider identity
 and the position of every successful row, including duplicate rows. -/
-def PremisePlan.runReceipts (relations : RelationEnv) (language : LanguageDef)
+def PremisePlan.runReceipts (relations : RelationEnv) (language : LanguageDef.Source)
     (bindings : Bindings) (plan : PremisePlan) : List PremiseReceipt :=
   let arguments := (erasePatterns plan.arguments).map (applyBindings bindings)
   plan.matchRowsWithChoices bindings arguments .builtin 0
@@ -1406,7 +1406,7 @@ def PremisePlan.runReceipts (relations : RelationEnv) (language : LanguageDef)
       (relations.tuples plan.relation arguments)
 
 theorem PremisePlan.runReceipts_bindings (relations : RelationEnv)
-    (language : LanguageDef) (bindings : Bindings) (plan : PremisePlan) :
+    (language : LanguageDef.Source) (bindings : Bindings) (plan : PremisePlan) :
     (plan.runReceipts relations language bindings).map PremiseReceipt.bindings =
       plan.run relations language bindings := by
   simp [PremisePlan.runReceipts, PremisePlan.run,
@@ -1463,7 +1463,7 @@ theorem PremisePlan.matchRowsWithChoices_eq_recordedRows
 /-- For an explicit provider query, the complete receipt list is the same
 observation of the engine's independently recorded events. -/
 theorem PremisePlan.runReceipts_eq_recordedEvents_of_not_eq
-    (relations : RelationEnv) (language : LanguageDef) (bindings : Bindings)
+    (relations : RelationEnv) (language : LanguageDef.Source) (bindings : Bindings)
     (plan : PremisePlan) (explicitProvider : plan.relation ≠ "eq") :
     plan.runReceipts relations language bindings =
       (Mettapedia.OSLF.Binding.CanonicalRelationQueryEvents.recordedEvents
@@ -1484,7 +1484,7 @@ theorem PremisePlan.runReceipts_eq_recordedEvents_of_not_eq
 
 /-- Continue each successful query in row order, carrying its actual witness
 before the witnesses from the remaining authored premises. -/
-def runPremiseReceipts (relations : RelationEnv) (language : LanguageDef) :
+def runPremiseReceipts (relations : RelationEnv) (language : LanguageDef.Source) :
     List PremisePlan → Bindings → List PremiseReceipt
   | [], bindings => [⟨bindings, []⟩]
   | query :: queries, bindings =>
@@ -1493,7 +1493,7 @@ def runPremiseReceipts (relations : RelationEnv) (language : LanguageDef) :
           { rest with choices := first.choices ++ rest.choices }
 
 theorem runPremiseReceipts_bindings (relations : RelationEnv)
-    (language : LanguageDef) (queries : List PremisePlan) (bindings : Bindings) :
+    (language : LanguageDef.Source) (queries : List PremisePlan) (bindings : Bindings) :
     (runPremiseReceipts relations language queries bindings).map PremiseReceipt.bindings =
       runPremisePlans relations language queries bindings := by
   induction queries generalizing bindings with
@@ -1523,7 +1523,7 @@ def RuleEmission.mapOrigin {Origin Other : Type} (map : Origin → Other)
 /-- The compiled matcher and query operations produce the emission; no result
 list or expected receipt is supplied by the caller. -/
 def RulePlan.runEmissions {Origin : Type}
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (origin : Origin) (plan : RulePlan) (subject : Pattern) : List (RuleEmission Origin) :=
   (plan.left.run subject).flatMap fun initial =>
     (runPremiseReceipts relations language plan.premises initial).map fun final =>
@@ -1532,7 +1532,7 @@ def RulePlan.runEmissions {Origin : Type}
 
 /-- Erasure preserves the whole result list, including order and duplicates. -/
 theorem RulePlan.runEmissions_targets {Origin : Type}
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (origin : Origin) (plan : RulePlan) (subject : Pattern) :
     (plan.runEmissions relations language origin subject).map RuleEmission.target =
       plan.run relations language subject := by
@@ -1545,7 +1545,7 @@ theorem RulePlan.runEmissions_targets {Origin : Type}
   rfl
 
 theorem RulePlan.runEmissions_mapOrigin {Origin Other : Type}
-    (relations : RelationEnv) (language : LanguageDef) (map : Origin → Other)
+    (relations : RelationEnv) (language : LanguageDef.Source) (map : Origin → Other)
     (origin : Origin) (plan : RulePlan) (subject : Pattern) :
     (plan.runEmissions relations language origin subject).map (RuleEmission.mapOrigin map) =
       plan.runEmissions relations language (map origin) subject := by
@@ -1884,7 +1884,7 @@ private theorem patterns_instantiated_firstOrder (seed : Bindings)
   simpa only [Function.comp_def, ← instantiate_eq_applyBindings] using
     instantiateList_firstOrder seed seedFirstOrder plans
 
-theorem builtinRelationTuples_firstOrder (language : LanguageDef) (relation : String) (arguments : List Pattern)
+theorem builtinRelationTuples_firstOrder (language : LanguageDef.Source) (relation : String) (arguments : List Pattern)
     (argumentsFirstOrder : isMatchCorrectListAux arguments = true) (values : List Pattern)
     (member : values ∈ builtinRelationTuples language relation arguments) : isMatchCorrectListAux values = true := by
   cases arguments with
@@ -1904,7 +1904,7 @@ theorem builtinRelationTuples_firstOrder (language : LanguageDef) (relation : St
                   argumentsFirstOrder.2.1]
               · simp [builtinRelationTuples, same] at member
 
-theorem PremisePlan.run_bindings_firstOrder (relations : RelationEnv) (language : LanguageDef)
+theorem PremisePlan.run_bindings_firstOrder (relations : RelationEnv) (language : LanguageDef.Source)
     (relationsFirstOrder : FirstOrderRelations relations) (seed : Bindings) (seedFirstOrder : FirstOrderBindings seed)
     (plan : PremisePlan) (bindings : Bindings) (member : bindings ∈ plan.run relations language seed) :
     FirstOrderBindings bindings := by
@@ -1916,7 +1916,7 @@ theorem PremisePlan.run_bindings_firstOrder (relations : RelationEnv) (language 
     · exact relationsFirstOrder plan.relation _ argumentsFirstOrder tuple provided
   exact plan.matchTuple?_firstOrder seed tuple seedFirstOrder tupleFirstOrder bindings matched
 
-theorem runPremisePlans_bindings_firstOrder (relations : RelationEnv) (language : LanguageDef)
+theorem runPremisePlans_bindings_firstOrder (relations : RelationEnv) (language : LanguageDef.Source)
     (relationsFirstOrder : FirstOrderRelations relations) (plans : List PremisePlan)
     (seed : Bindings) (seedFirstOrder : FirstOrderBindings seed) (bindings : Bindings)
     (member : bindings ∈ runPremisePlans relations language plans seed) : FirstOrderBindings bindings := by
@@ -1929,7 +1929,7 @@ theorem runPremisePlans_bindings_firstOrder (relations : RelationEnv) (language 
       exact ih next (plan.run_bindings_firstOrder relations language relationsFirstOrder seed seedFirstOrder next nextMember)
         tailMember
 
-theorem RulePlan.run_firstOrder (relations : RelationEnv) (language : LanguageDef)
+theorem RulePlan.run_firstOrder (relations : RelationEnv) (language : LanguageDef.Source)
     (relationsFirstOrder : FirstOrderRelations relations) (plan : RulePlan) (subject : Pattern)
     (subjectFirstOrder : isMatchCorrectAux subject = true) (target : Pattern)
     (member : target ∈ plan.run relations language subject) : isMatchCorrectAux target = true := by
@@ -1941,7 +1941,7 @@ theorem RulePlan.run_firstOrder (relations : RelationEnv) (language : LanguageDe
 
 /-- A fully compiled language stays in its subject compiler's image when its
 literal relation payloads satisfy independently checked syntax admission. -/
-theorem RuleProgram.rootFrontier_firstOrder (relations : RelationEnv) (language : LanguageDef)
+theorem RuleProgram.rootFrontier_firstOrder (relations : RelationEnv) (language : LanguageDef.Source)
     (relationsFirstOrder : FirstOrderRelations relations) (program : RuleProgram language.rewrites)
     (subject : Pattern) (subjectFirstOrder : isMatchCorrectAux subject = true) (target : Pattern)
     (member : target ∈ rewriteStepWithPremisesUsing relations language subject) : isMatchCorrectAux target = true := by
@@ -1979,7 +1979,7 @@ theorem literal_variable_admitted :
 /-- Arbitrary provider payloads can escape the compiled first-order image.
 This is why finite path lifting checks provider syntax independently. -/
 theorem unadmitted_provider_payload_escapes :
-    escapingRule.run escapingRelations (LanguageDef.empty "closure-negative")
+    escapingRule.run escapingRelations (LanguageDef.Source.empty "closure-negative")
       (.apply "Start" []) = [escapingPayload] := by
   simp only [RulePlan.run, escapingRule, PatternPlan.run, runPlans,
     runPremisePlans, PremisePlan.run, escapingRelations, PatternPlan.instantiate]

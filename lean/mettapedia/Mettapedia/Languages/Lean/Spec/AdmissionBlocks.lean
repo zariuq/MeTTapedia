@@ -458,7 +458,7 @@ theorem admit_bool (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False) (boolEnv, boolEqs) :=
   .addInductive false boolDecl (fun h => nomatch h) bool_notQuot (fun _ _ => rfl)
     (by rw [twoCtor_names]; exact bool_names_nodup)
-    (twoCtorDecl_typedWF ext pg Env.empty (fun _ => False) _ _ _ false) (.ordinary rfl rfl)
+    (twoCtorDecl_typedWF ext pg Env.empty (fun _ => False) _ _ _ false) (.ordinary rfl rfl (by decide +kernel))
 
 /-! ## 5. Refusals: open equations, forged records, dropped equations -/
 

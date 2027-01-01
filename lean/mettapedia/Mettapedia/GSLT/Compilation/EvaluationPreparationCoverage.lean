@@ -13,7 +13,7 @@ clause program in order to establish that an output exists.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open LanguageDef.ModuleSource (Module ApplicationPolicy)
 open Control.AuthoredEvaluation (Machine deriveModule deriveModule_iff)
 

@@ -24,11 +24,11 @@ open WellSorted (FreeTypeContext MatchesParameterRepresentation parameterType? U
 open EquationSemantics (BinderScope)
 open DeclaredSchemaTyping (ArgumentsTyped)
 
-variable {l : LanguageDef} {f : FreeTypeContext} {D : BinderScope}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {D : BinderScope}
   {locals : List String} {Γ : List TypeExpr} {s : TypeExpr}
 
 /-- A read of the formal arguments in their actual object context. -/
-def SpineTerms (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) (locals : List String)
+def SpineTerms (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope) (locals : List String)
     (Δ : List TypeExpr) (xs : List Pattern) (ds : List TypeExpr) : Prop :=
   ∃ args : Arguments l f D (ds.map fun a => ([],a)) Δ,
     renderArgs (some locals) args = some xs
@@ -57,7 +57,7 @@ inductive Tail (f : FreeTypeContext) (D : BinderScope) (locals : List String)
   | some {x} (u : Bare f D locals Γ x (.collection k s)) : Tail f D locals Γ k s (some x)
 
 mutual
-inductive Operand (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) (locals : List String) :
+inductive Operand (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope) (locals : List String) :
     List TypeExpr → Pattern → TypeExpr → Prop where
   | bvar {Γ : List TypeExpr} {i : Nat} {s : TypeExpr} (v : Γ[i]? = some s) :
       Operand l f D locals Γ (.bvar i) s
@@ -82,14 +82,14 @@ inductive Operand (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) (loc
       (values : Operands l f D locals Γ xs (List.replicate xs.length s))
       (rest : Tail f D locals Γ k s tail) : Operand l f D locals Γ (.collection k xs tail) (.base r.category)
 
-inductive Operands (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) (locals : List String) :
+inductive Operands (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope) (locals : List String) :
     List TypeExpr → List Pattern → List TypeExpr → Prop where
   | nil {Γ : List TypeExpr} : Operands l f D locals Γ [] []
   | cons {Γ x xs s ss} (head : Operand l f D locals Γ x s)
       (tail : Operands l f D locals Γ xs ss) :
       Operands l f D locals Γ (x :: xs) (s :: ss)
 
-inductive OperandFields (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) (locals : List String) :
+inductive OperandFields (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope) (locals : List String) :
     List TypeExpr → List Pattern → List TermParam → Prop where
   | nil {Γ : List TypeExpr} : OperandFields l f D locals Γ [] []
   | cons {Γ param x xs s ps}

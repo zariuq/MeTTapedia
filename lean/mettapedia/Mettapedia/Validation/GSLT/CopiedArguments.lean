@@ -40,7 +40,7 @@ def fixed := Pattern.apply "Fixed" []
 def projection : RewriteRule :=
   ⟨"Return",[("p",.base "T")],[],echo (.fvar "p"),.fvar "p",none⟩
 
-def theory := LanguageDef.ofCore "Echo" [] [] [] [projection]
+def theory := LanguageDef.Source.ofRows "Echo" [] [] [] [projection]
 def places := ContextualReduction.compatible theory
 
 def copying : Action := [⟨"ShowTwice",1,pair (.bvar 0) (.bvar 0),rfl⟩]

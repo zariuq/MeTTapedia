@@ -37,7 +37,7 @@ def run():
     context = tuple(f for f in env.forms if f[0] == "given")
     workspace = PROJECT.parent
     cetta = Path(
-        choose("cetta", workspace / "hyperon/cetta-megalodon-source-20261104/cetta")
+        choose("cetta", workspace / "hyperon/lean-arena/cetta")
     ).resolve()
     answers = []
     with tempfile.TemporaryDirectory() as d:

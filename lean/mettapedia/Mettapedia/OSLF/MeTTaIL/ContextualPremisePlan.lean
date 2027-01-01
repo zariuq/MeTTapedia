@@ -17,7 +17,7 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 /-- An exact, deterministic path through an ordered premise list. Each
 successful step retains the bindings for the next one. A failed step
 determines the result independently of the remaining premises. -/
-inductive PremisePlan (base : BasePremiseEvaluator) (lang : LanguageDef)
+inductive PremisePlan (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recur : Pattern → List Pattern) :
     Bindings → List Premise → Option Bindings → Prop where
   | done (bindings : Bindings) :
@@ -32,7 +32,7 @@ inductive PremisePlan (base : BasePremiseEvaluator) (lang : LanguageDef)
       PremisePlan base lang recur before (premise :: rest) none
 
 theorem PremisePlan.evaluate
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {recur : Pattern → List Pattern} {before : Bindings}
     {premises : List Premise} {result : Option Bindings}
     (plan : PremisePlan base lang recur before premises result) :
@@ -45,7 +45,7 @@ theorem PremisePlan.evaluate
 
 /-- A rejecting prefix excludes every continuation of that row. -/
 theorem PremisePlan.append_rejected
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {recur : Pattern → List Pattern} {before : Bindings} {stages : List Premise}
     (plan : PremisePlan base lang recur before stages none) (suffix : List Premise) :
     PremisePlan base lang recur before (stages ++ suffix) none := by
@@ -59,7 +59,7 @@ theorem PremisePlan.append_rejected
 /-- Exact row readout given a unique left match and a premise plan. This
 preserves the exact ordered output list, including the empty case. -/
 theorem applyRuleUsing_eq_of_plan
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {recur : Pattern → List Pattern} {rule : RewriteRule} {term : Pattern}
     {bindings : Bindings} {result : Option Bindings}
     (matched : matchPatternForRule lang rule term = [bindings])
@@ -69,7 +69,7 @@ theorem applyRuleUsing_eq_of_plan
   simp only [applyRuleUsing, matched, List.flatMap_singleton, plan.evaluate]
 
 theorem applyRuleUsing_eq_nil_of_rejected_prefix
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {recur : Pattern → List Pattern} {rule : RewriteRule} {term : Pattern}
     {bindings : Bindings} {stages : List Premise}
     (matched : matchPatternForRule lang rule term = [bindings])

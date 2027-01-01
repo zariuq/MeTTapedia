@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `DatalogIR.module`, read from its module source. -/
-def datalogIR : LanguageDef := module_language_view% DatalogIR.language.toOption
+def datalogIR : LanguageDef.Source := module_language_view% DatalogIR.language.toOption
 
 theorem datalogIR_loaded : DatalogIR.language.toOption = some datalogIR := by decide +kernel
 

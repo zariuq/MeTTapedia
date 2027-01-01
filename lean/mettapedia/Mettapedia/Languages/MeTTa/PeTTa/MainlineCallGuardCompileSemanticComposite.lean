@@ -46,7 +46,7 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSelectedAdequacy
 
 /-- The object component of the one validated typed theory. -/
 def flatObjectTheory : GSLT :=
-  languageGSLTUsing relationEnv generated.1.toLanguageDef reductionLaws
+  languageGSLTUsing relationEnv generated.1.toSource reductionLaws
 
 /-- One flat-object step is exactly one step of the authenticated cold
 presentation, globally on raw patterns. -/
@@ -54,12 +54,12 @@ theorem flatObject_step_iff_coldPresentation (source target : Pattern) :
     flatObjectTheory.Step source target ↔
       compileLanguagePresentationGSLT.Step source target := by
   change
-    (languageGSLTUsing relationEnv generated.1.toLanguageDef reductionLaws).Step
+    (languageGSLTUsing relationEnv generated.1.toSource reductionLaws).Step
         source target ↔
       (languageGSLTUsing relationEnv language languageReductionLaws).Step
         source target
   exact
-    (languageGSLTUsing_step relationEnv generated.1.toLanguageDef
+    (languageGSLTUsing_step relationEnv generated.1.toSource
       reductionLaws source target).trans
       ((flat_langReduces_iff_cold relationEnv source target).trans
         (languageGSLTUsing_step relationEnv language languageReductionLaws

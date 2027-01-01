@@ -85,9 +85,9 @@ private theorem lookup_judgment (inventory : List (Instance space lookup matchin
 
 theorem compile_valid (inventory : List (Instance space lookup matching)) :
     (compile inventory).isValid = true := by
-  have base : (LanguageDef.empty "HE-reference-instances").validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [LanguageDef.empty, LanguageDef.typeNames]
+  have base : (LanguageDef.Source.empty "HE-reference-instances").validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
   have locals : (compile inventory).rules.all RuleSchema.isLocallyValid = true := by
     apply List.all_eq_true.mpr
     intro rule member
@@ -100,7 +100,7 @@ theorem compile_valid (inventory : List (Instance space lookup matching)) :
     rw [equal, List.zipIdx_map_snd]
     exact mapped
   have localValid : (compile inventory).hasValidLocalRules = true := by
-    change ((LanguageDef.empty "HE-reference-instances").validate.isEmpty &&
+    change ((LanguageDef.Source.empty "HE-reference-instances").validate.isEmpty &&
       (compile inventory).rules.all RuleSchema.isLocallyValid &&
       ((compile inventory).ruleIds.eraseDups.length == (compile inventory).ruleIds.length)) = true
     rw [base, locals]
@@ -120,7 +120,7 @@ theorem compile_valid (inventory : List (Instance space lookup matching)) :
         List.map_map, List.all_map, List.all_eq_true]
       intro name member
       obtain ⟨goal, _, rfl⟩ := List.mem_map.mp (List.mem_eraseDups.mp member)
-      simp [LanguageDef.empty, (name_safe (dictionary inventory) goal).2]
+      simp [LanguageDef.Source.empty, (name_safe (dictionary inventory) goal).2]
   have rulesValid : (compile inventory).rules.all (RuleSchema.isValidIn (compile inventory)) = true := by
     apply List.all_eq_true.mpr
     intro rule member

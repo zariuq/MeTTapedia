@@ -19,7 +19,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.NativeSignature.Installation
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement
 
-variable {language : LanguageDef} (installed : Installation language)
+variable {language : LanguageDef.Source} (installed : Installation language)
 
 def structuralType (constructor : installed.Constructor) :
     TypeExpr installed.symbols (installed.parameters constructor).length :=

@@ -52,11 +52,11 @@ theorem ofList_apply_rewrites (base : CalculusLanguageDef)
   simp [ofList]
 
 private theorem validateTerm_eq_of_typeNames
-    (first second : LanguageDef) (term : GrammarRule)
+    (first second : LanguageDef.Source) (term : GrammarRule)
     (typesEqual : first.typeNames = second.typeNames) :
-    LanguageDef.validateTerm first term =
-      LanguageDef.validateTerm second term := by
-  unfold LanguageDef.validateTerm
+    LanguageDef.Source.validateTerm first term =
+      LanguageDef.Source.validateTerm second term := by
+  unfold LanguageDef.Source.validateTerm
   rw [typesEqual]
 
 /-- A disjoint family of constructor rows preserves structural validation.
@@ -67,28 +67,28 @@ namespace requires its own stability interface rather than an implicit
 monotonicity claim. -/
 theorem apply_language_validate
     (base : CalculusLanguageDef) (terms : List GrammarRule)
-    (baseValid : base.toLanguageDef.validate = [])
+    (baseValid : base.toSource.validate = [])
     (baseEquations : base.equations = [])
     (baseRewrites : base.rewrites = [])
     (termLabelsNodup : (terms.map (·.label)).Nodup)
     (termLabelsDisjoint :
       List.Disjoint (base.terms.map (·.label)) (terms.map (·.label)))
     (termsValid : ∀ term ∈ terms,
-      LanguageDef.validateTerm base.toLanguageDef term = []) :
-    ((ofList terms).apply base).toLanguageDef.validate = [] := by
+      LanguageDef.Source.validateTerm base.toSource term = []) :
+    ((ofList terms).apply base).toSource.validate = [] := by
   let target := (ofList terms).apply base
   have typeNamesEqual :
-      target.toLanguageDef.typeNames = base.toLanguageDef.typeNames := by
-    simp [target, ofList, LanguageDef.typeNames]
-  apply LanguageDef.validate_eq_nil_of_rows
+      target.toSource.typeNames = base.toSource.typeNames := by
+    simp [target, ofList, LanguageDef.Source.typeNames]
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · rw [typeNamesEqual]
-    exact LanguageDef.typeNames_nodup_of_validate_eq_nil
-      base.toLanguageDef baseValid
+    exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
+      base.toSource baseValid
   · change ((base.terms ++ terms).map (·.label)).Nodup
     rw [List.map_append]
     exact List.Nodup.append
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        base.toLanguageDef baseValid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
+        base.toSource baseValid)
       termLabelsNodup termLabelsDisjoint
   · simp [ofList, baseEquations]
   · simp [ofList, baseRewrites]
@@ -96,12 +96,12 @@ theorem apply_language_validate
     change term ∈ base.terms ++ terms at termMembership
     rcases List.mem_append.mp termMembership with
         baseMembership | addedMembership
-    · rw [validateTerm_eq_of_typeNames target.toLanguageDef
-        base.toLanguageDef term typeNamesEqual]
-      exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
-        base.toLanguageDef baseValid term baseMembership
-    · rw [validateTerm_eq_of_typeNames target.toLanguageDef
-        base.toLanguageDef term typeNamesEqual]
+    · rw [validateTerm_eq_of_typeNames target.toSource
+        base.toSource term typeNamesEqual]
+      exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
+        base.toSource baseValid term baseMembership
+    · rw [validateTerm_eq_of_typeNames target.toSource
+        base.toSource term typeNamesEqual]
       exact termsValid term addedMembership
   · intro equation equationMembership
     simp [ofList, baseEquations] at equationMembership
@@ -133,24 +133,24 @@ def base : CalculusLanguageDef where
   equations := []
   rewrites := []
 
-private theorem base_valid : base.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [base, carrier, oldTerm, TypeDecl.plain, LanguageDef.typeNames]
+private theorem base_valid : base.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [base, carrier, oldTerm, TypeDecl.plain, LanguageDef.Source.typeNames]
 
 /-- A fresh, well-sorted constructor is admitted by the generic theorem. -/
 theorem fresh_constructor_valid :
-    ((ofList [newTerm]).apply base).toLanguageDef.validate = [] := by
+    ((ofList [newTerm]).apply base).toSource.validate = [] := by
   apply apply_language_validate base [newTerm] base_valid <;>
-    simp [base, oldTerm, newTerm, carrier, LanguageDef.validateTerm,
-      LanguageDef.typeNames, TypeDecl.plain]
+    simp [base, oldTerm, newTerm, carrier, LanguageDef.Source.validateTerm,
+      LanguageDef.Source.typeNames, TypeDecl.plain]
 
 /-- Reusing an existing constructor label is rejected by structural
 validation; append does not silently shadow the old declaration. -/
 theorem duplicate_constructor_invalid :
-    ((ofList [oldTerm]).apply base).toLanguageDef.validate ≠ [] := by
+    ((ofList [oldTerm]).apply base).toSource.validate ≠ [] := by
   intro valid
-  have labelsNodup := LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-    ((ofList [oldTerm]).apply base).toLanguageDef valid
+  have labelsNodup := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
+    ((ofList [oldTerm]).apply base).toSource valid
   simp [ofList, base, oldTerm] at labelsNodup
 
 end Canary

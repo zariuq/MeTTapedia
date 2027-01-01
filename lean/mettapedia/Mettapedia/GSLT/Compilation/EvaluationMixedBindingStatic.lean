@@ -23,7 +23,7 @@ open DeclarationKeys (allTerms)
 open EvaluationMachineLowering.BindingSource (parameter_of_constructor)
 open EvaluationMachineLowering.SourceInventory (no_algebras)
 
-private theorem collection_free_extends {l : LanguageDef} (s : Spec) (kind : CollType)
+private theorem collection_free_extends {l : LanguageDef.Source} (s : Spec) (kind : CollType)
     (source : l.usesCollection kind = false) {g : GrammarRule} (inside : g ∈ allTerms l s) :
     g.params.any (fun p => p.typeExpr.mentionsCollection kind) = false := by
   have original (g : GrammarRule) (mem : g ∈ l.terms) :
@@ -66,24 +66,24 @@ theorem mixed_static_gates {m : Machine} (check : mixedSourceCheck m.language m.
   change withRows sig [] rs = e.language at language
   have ty := (Administration.emitted_rows_for (show emitFor m.language m.spec false = .ok c' from em)).2.1
   have declared : (layout l).state ∈ sig.typeNames := by
-    simp [sig,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.typeNames,TypeDecl.plain,List.map_map,Function.comp_def]
+    simp [sig,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.Source.typeNames,TypeDecl.plain,List.map_map,Function.comp_def]
   refine ⟨valid,?_,?_⟩
   · have old := m.admitted.equationFree
-    simp only [LanguageDef.isEquationFree,Bool.and_eq_true,Bool.not_eq_true'] at old
+    simp only [LanguageDef.Source.isEquationFree,Bool.and_eq_true,Bool.not_eq_true'] at old
     have oldBag := old.1.1.2
     have oldSet := old.1.2
     let target := e.language.eraseBinderMetadata
     have terms : target.terms = allTerms l m.spec := by rw [show target.terms = e.language.terms from rfl,←language]; rfl
     have equations : target.equations = [] := by change e.language.equations.map _ = []; rw [←language]; rfl
     have collection (kind : CollType) (free : l.usesCollection kind = false) : target.usesCollection kind = false := by
-      unfold LanguageDef.usesCollection
+      unfold LanguageDef.Source.usesCollection
       rw [terms]
       exact List.any_eq_false.mpr (fun g mem => by simpa using collection_free_extends m.spec kind free mem)
     have algebra : target.hasAlgebraDeclarations = false := by
-      unfold LanguageDef.hasAlgebraDeclarations
+      unfold LanguageDef.Source.hasAlgebraDeclarations
       rw [terms]; exact List.any_eq_false.mpr (fun g mem => by simpa using no_algebras (m := m) mem)
     change target.isEquationFree = true
-    simp [LanguageDef.isEquationFree,equations,collection .hashBag oldBag,collection .hashSet oldSet,algebra]
+    simp [LanguageDef.Source.isEquationFree,equations,collection .hashBag oldBag,collection .hashSet oldSet,algebra]
   · rw [ty]
     change (layout l).state ∈ e.language.typeNames
     rw [←language]; exact declared

@@ -21,6 +21,9 @@ judgments read as holding (`SModel.Holds`), in a model with the projection laws.
   telescope's domain at the values of the earlier arguments.
 * **The guard step** (`hasLooseBVar_walk_body`): a step's body has the bound variable of its
   binder exactly when the rest of the telescope after that binder has it.
+* **The telescope of a declared type** (`SModel.standsFor_of_holds`): projDF asks that the type
+  former's declared type is written as a telescope over a sort or is equal to one at the use's
+  levels; read in a model, both say that the type stands for the telescope (`StandsFor`).
 * **The rules** (`SModel.holds_projDF`, `SModel.holds_projBeta`, `SModel.holds_structEta`).
 * **Soundness of the specification with its extensions** (`SModel.holds_ext`): every judgment,
   the extensions on, holds in every model of a closed environment with the projection laws
@@ -321,6 +324,14 @@ namespace SModel
 
 variable {M : SModel V} {ns : List Nat} {E : Env} {eqs : Equation → Prop}
 
+/-- **A declared type that is equal to a telescope at a use stands for it** there. -/
+theorem standsFor_of_holds {Γ : List LocalDecl} {T : Expr} {Δ : List Expr} {l : VLevel}
+    {ls : List VLevel} {A : Expr} (hT : T.ClosedN 0) (hΔ : (forallTel Δ (.sort l)).ClosedN 0)
+    (h : M.Holds ns Γ (T.instL ls) ((forallTel Δ (.sort l)).instL ls) A) {ρ : List V}
+    (hρ : M.SatS ns Γ ρ) : StandsFor M (ls.map (VLevel.eval ns)) T Δ l := by
+  obtain ⟨-, -, -, -, heq, -⟩ := h ρ hρ
+  rwa [M.evalS_instL, M.evalS_instL, M.evalS_closed _ ρ hT, M.evalS_closed _ ρ hΔ] at heq
+
 /-- **projDF holds** in a model with the projection laws: the member's projection lies in the
 field's type, the walk reading that type as the field's domain at the parameters and the earlier
 projections (`walk_final`, `evalS_walk_dom`) and the guard's dependent fields as those whose
@@ -332,13 +343,15 @@ theorem holds_projDF {ext : Bool} {pg : ProjGuardPolicy} {U : Nat}
     {Γ : List LocalDecl} {tn : Lean.Name} {indU nP nI nN : Nat} {allNms : List Lean.Name}
     {isRec isRefl uInd : Bool} {ctorNm : Lean.Name} {ctorU nF : Nat} {uCtor : Bool} {i : Nat}
     {ls : List VLevel} {params indices : List Expr} {s₁ s₂ : Expr} {fieldLvl : VLevel}
-    {fieldTy : Expr} {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    {fieldTy T : Expr} {ΓT ΔC : List Expr} {lT vT : VLevel} {BC : Expr}
     {rTys stepDoms stepBodies : List Expr} {finalBody : Expr}
     (_hext : ext = true)
-    (h1 : E.lookup tn = some (.inductInfo tn indU (forallTel ΓT (.sort lT)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+    (h1 : E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (h2 : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓT : ΓT.length = nP + nI) (hΔC : ΔC.length = nP + nF) (hi : i < nF)
+    (hΓT : T.ArityForm indU (nP + nI) ΓT lT)
+    (ihT : T.arity? (nP + nI) = none →
+      M.Holds ns Γ (T.instL ls) ((forallTel ΓT (.sort lT)).instL ls) (.sort vT))
+    (hΔC : ΔC.length = nP + nF) (hi : i < nF)
     (hps : params.length = nP) (his : indices.length = nI)
     (_hlsI : ls.length = indU) (hlsC : ls.length = ctorU)
     (_hlwf : ∀ l ∈ ls, l.WF U) (_hcwf : (forallTel ΔC BC).LevelWF ctorU)
@@ -363,6 +376,11 @@ theorem holds_projDF {ext : Bool} {pg : ProjGuardPolicy} {U : Nat}
   obtain ⟨hwd1, hwd2, -, -, heq, hmem⟩ := ihs ρ hρ
   obtain ⟨-, -, -, -, -, hSmem⟩ := ihS ρ hρ
   obtain ⟨hwdF, -, -, -, -, hFmem⟩ := ihF ρ hρ
+  have hclT : T.ClosedN 0 := hE.type_closed h1
+  have hst : StandsFor M (ls.map (VLevel.eval ns)) T ΓT lT := by
+    by_cases written : (T.arity? (nP + nI)).isSome = true
+    · rw [hΓT.eq_of_written written]; exact .written
+    · exact standsFor_of_holds hclT (hΓT.closed hclT) (ihT (by simpa using written)) hρ
   have hcl : (forallTel ΔC BC).ClosedN 0 := hE.type_closed h2
   have hlenA : (params ++ (List.range i).map fun j => Expr.proj tn j s₁).length = nP + i := by
     simp [hps]
@@ -407,7 +425,7 @@ theorem holds_projDF {ext : Bool} {pg : ProjGuardPolicy} {U : Nat}
     have h := hmem
     rw [evalS_appN, List.map_append] at h
     exact h
-  have hm := proj_mem_of_laws (hT.at _) (hFL.at _) (hP.at _) h1 h2 hΓT hΔC rfl hlsC ns
+  have hm := proj_mem_of_laws (hT.at _) (hFL.at _) (hP.at _) h1 h2 hΓT hΔC rfl hlsC ns hst
     (by simp [hps]) (by simp [his]) hS hx hi (by rw [← hFeval]; exact hFmem) hguard hdep
   refine ⟨hwd1, hwd2, hwdF, IsTy_of_mem_univ hFmem, ?_, ?_⟩
   · show M.proj tn i (M.evalS ns ρ s₁) = M.proj tn i (M.evalS ns ρ s₂)
@@ -423,13 +441,12 @@ are the refined constructor's, in order, its judgments read as holding. -/
 theorem holds_projBeta {ext : Bool} (hE : EnvClosed E eqs) (hL : NonPointFieldLaw M E)
     {Γ : List LocalDecl} {tn : Lean.Name} {indU nP nI nN : Nat} {allNms : List Lean.Name}
     {isRec isRefl uInd : Bool} {ctorNm : Lean.Name} {ctorU nF : Nat} {uCtor : Bool} {i : Nat}
-    {ls : List VLevel} {args : List Expr} {fieldTy val : Expr}
-    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {aTys aDoms aBodies : List Expr}
+    {ls : List VLevel} {args : List Expr} {fieldTy val T : Expr}
+    {ΔC : List Expr} {BC : Expr} {aTys aDoms aBodies : List Expr}
     (_hext : ext = true)
-    (h1 : E.lookup tn = some (.inductInfo tn indU (forallTel ΓT (.sort lT)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+    (h1 : E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (h2 : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓT : ΓT.length = nP + nI) (hΔC : ΔC.length = nP + nF) (hlsC : ls.length = ctorU)
+    (hΔC : ΔC.length = nP + nF) (hlsC : ls.length = ctorU)
     (hi : i < nF) (hargs : args.length = nP + nF) (hval : args[nP + i]? = some val)
     (_hal : aTys.length = nP + nF + 1) (_hdl : aDoms.length = nP + nF)
     (_hbl : aBodies.length = nP + nF)
@@ -470,7 +487,7 @@ theorem holds_projBeta {ext : Bool} (hE : EnvClosed E eqs) (hL : NonPointFieldLa
     have hne : M.proj tn i
         (appList (M.const ctorNm (ls.map (VLevel.eval ns))) (args.map (M.evalS ns ρ))) ≠ pt :=
       fun h => hstr.2 (by rw [← h, ← hP]; exact hmemP)
-    have hread := (hL.at _) h1 h2 hΓT hΔC rfl ls hlsC ns _ hfit i hi hne
+    have hread := (hL.at _) h1 h2 hΔC rfl ls hlsC ns _ hfit i hi hne
     rw [hP, hread, List.getD_eq_getElem?_getD, List.getElem?_map, hval]
     rfl
 
@@ -480,13 +497,12 @@ holding. -/
 theorem holds_structEta {ext : Bool} (hEta : EtaLaw M E)
     {Γ : List LocalDecl} {tn : Lean.Name} {indU nP nN : Nat} {allNms : List Lean.Name}
     {isRefl uInd : Bool} {ctorNm : Lean.Name} {ctorU nF : Nat} {uCtor : Bool}
-    {ls : List VLevel} {params : List Expr} {e : Expr}
-    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    {ls : List VLevel} {params : List Expr} {e T : Expr}
+    {ΔC : List Expr} {BC : Expr}
     (_hext : ext = true)
-    (h1 : E.lookup tn = some (.inductInfo tn indU (forallTel ΓT (.sort lT)) nP 0 nN allNms
-      [ctorNm] false isRefl uInd))
+    (h1 : E.lookup tn = some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd))
     (h2 : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓT : ΓT.length = nP) (hΔC : ΔC.length = nP + nF) (hlsI : ls.length = indU)
+    (hΔC : ΔC.length = nP + nF) (hlsI : ls.length = indU)
     (hps : params.length = nP)
     (ihe : M.Holds ns Γ e e ((Expr.const tn ls).appN params))
     (ihX : M.Holds ns Γ
@@ -503,7 +519,7 @@ theorem holds_structEta {ext : Bool} (hEta : EtaLaw M E)
       appList (M.const tn (ls.map (VLevel.eval ns))) (params.map (M.evalS ns ρ)) := by
     rw [evalS_appN]; rfl
   rw [hT] at htyT hmeme
-  rw [hEta h1 h2 hΓT hΔC ls hlsI ns _ _ (by simp [hps]) htyT hmeme, evalS_appN, List.map_append,
+  rw [hEta h1 h2 hΔC ls hlsI ns _ _ (by simp [hps]) htyT hmeme, evalS_appN, List.map_append,
     List.map_map]
   rfl
 
@@ -537,16 +553,15 @@ theorem holds_ext {safety : Lean.DefinitionSafety} (hM : M.Models E eqs safety)
   | zeta _ _ _ ihv ihb => exact holds_zeta ihv ihb
   | natLitDF _ _ _ ih => exact holds_natLitDF ih
   | strLitDF _ _ _ ih => exact holds_strLitDF ih
-  | projDF hext h1 h2 hΓT hΔC hi hps his hlsI hlsC hlwf hcwf _ _ hrl hdl hbl hr0 hstep hnext _
-      hfin _ hguard ihS ihs ihdep ihF =>
-    exact holds_projDF hE hL.typing hL.field hL.point hext h1 h2 hΓT hΔC hi hps his hlsI hlsC
+  | projDF hext h1 h2 hΓT _ hΔC hi hps his hlsI hlsC hlwf hcwf _ _ hrl hdl hbl hr0 hstep hnext _
+      hfin _ hguard ihT ihS ihs ihdep ihF =>
+    exact holds_projDF hE hL.typing hL.field hL.point hext h1 h2 hΓT ihT hΔC hi hps his hlsI hlsC
       hlwf hcwf ihS ihs hrl hdl hbl hr0 hstep hnext ihdep hfin ihF hguard
-  | projBeta hext h1 h2 hΓT hΔC hlsC hi hargs hval hal hdl hbl ha0 hastep hanext _ _ _ iha ihP
-      ihV =>
-    exact holds_projBeta hE hL.nonPoint hext h1 h2 hΓT hΔC hlsC hi hargs hval hal hdl hbl ha0
+  | projBeta hext h1 h2 hΔC hlsC hi hargs hval hal hdl hbl ha0 hastep hanext _ _ _ iha ihP ihV =>
+    exact holds_projBeta hE hL.nonPoint hext h1 h2 hΔC hlsC hi hargs hval hal hdl hbl ha0
       hastep hanext iha ihP ihV
-  | structEta hext h1 h2 hΓT hΔC hlsI hps _ _ ihe ihX =>
-    exact holds_structEta hL.eta hext h1 h2 hΓT hΔC hlsI hps ihe ihX
+  | structEta hext h1 h2 hΔC hlsI hps _ _ ihe ihX =>
+    exact holds_structEta hL.eta hext h1 h2 hΔC hlsI hps ihe ihX
 
 /-- **Consistency of the specification with its extensions**: over a closed environment with a
 model that has the projection laws, no closed term has the type `∀ p : Prop, p`. -/

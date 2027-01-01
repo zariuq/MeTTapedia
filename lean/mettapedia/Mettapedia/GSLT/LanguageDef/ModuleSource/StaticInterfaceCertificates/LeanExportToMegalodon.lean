@@ -74,11 +74,11 @@ private theorem sourceRead :
   have invoked := closed_call (by rfl : row.params = []) made body
   apply EntryStages.applied_theory Source.library Source.module ["mgk","Syntax"] [] allTheories target output 1 opened found
   exact empty_arguments found invoked
-private def supplied : LanguageDef := compactSignature before
+private def supplied : LanguageDef.Source := compactSignature before
 private theorem supplied_known : suppliedSignature Source.library Source.module ["mgk","Syntax"] [] = some supplied :=
   signature_of_application Source.library Source.module ["mgk","Syntax"] [] "MegalodonTerms.Syntax" 0 before rs sourceRead rfl rfl
 
-private def required : LanguageDef := module_language_view%
+private def required : LanguageDef.Source := module_language_view%
   ((applyTheory Source.library Source.module ["MgSig"] []).toOption.map (fun p => represent p.1 p.2))
 private theorem required_known : (applyTheory Source.library Source.module ["MgSig"] []).toOption.map
     (fun p => represent p.1 p.2) = some required := by decide +kernel

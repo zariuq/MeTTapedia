@@ -42,21 +42,21 @@ open Mettapedia.Languages.OpenTheory
 def universalRules : List FORule := rules.map Rule.row
 
 /-- The original ten numeral/code formers, with judgment heads declared separately. -/
-def termLanguage : LanguageDef := { language with terms := language.terms.take 10 }
+def termLanguage : LanguageDef.Source := { language with terms := language.terms.take 10 }
 
 /-- A finite admitted source calculus with the original data constructors. -/
 def calculus : CalculusLanguageDef where
-  toLanguageDef := termLanguage
+  toSource := termLanguage
   judgments := [⟨"add", 3⟩, ⟨"mul", 3⟩, ⟨"lt", 2⟩, ⟨"le", 2⟩, ⟨"pair", 3⟩,
     ⟨"eval", 3⟩, ⟨"prec", 5⟩, ⟨"search", 4⟩, ⟨"halts", 2⟩]
   rules := universalRules.map FORule.toSchema
 
 theorem language_validate : termLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;> decide +kernel
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;> decide +kernel
 
 theorem calculus_admitted : calculus.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  rw [show calculus.toLanguageDef = termLanguage from rfl, language_validate]
+  rw [show calculus.toSource = termLanguage from rfl, language_validate]
   decide +kernel
 
 def validatedCalculus : ValidatedCalculusLanguageDef := ⟨calculus, calculus_admitted⟩

@@ -586,7 +586,7 @@ variable {σ : Type} [DecidableEq σ] {stages : List (Stage σ)} {b : Bound σ} 
 
 /-- **The run rule by rule saturates at the terms from which some relations are never asked**, when the check passes with
 those relations settled beside the library of unification. -/
-theorem perRule_saturates_of_unasked (relEnv : RelationEnv) {language : LanguageDef} {supply : List String}
+theorem perRule_saturates_of_unasked (relEnv : RelationEnv) {language : LanguageDef.Source} {supply : List String}
     {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program) {unasked : List ℕ}
     (checked : finiteCallsCheck stages b single within (librarySettled ++ unasked)
       (Compiler.perRuleProgram language program) [] (Compiler.hostedIndices language program) = true) :
@@ -599,7 +599,7 @@ theorem perRule_saturates_of_unasked (relEnv : RelationEnv) {language : Language
 
 /-- **A check of finitely many calls that passes with the library of unification settled saturates the run rule by rule**,
 at every term. -/
-theorem perRule_saturates_of_libraryFiniteCallsCheck (relEnv : RelationEnv) {language : LanguageDef}
+theorem perRule_saturates_of_libraryFiniteCallsCheck (relEnv : RelationEnv) {language : LanguageDef.Source}
     {supply : List String} {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program)
     (checked : finiteCallsCheck stages b single within librarySettled (Compiler.perRuleProgram language program) []
       (Compiler.hostedIndices language program) = true) (terms : Expr → Prop) :

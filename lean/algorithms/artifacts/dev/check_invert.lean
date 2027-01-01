@@ -7,7 +7,7 @@ open MeTTailCore.MeTTaIL.Syntax
 open MeTTailCore.MeTTaIL.Engine
 open MeTTailCore.MeTTaIL.Profile
 
-private def emptyLanguage : LanguageDef := {
+private def emptyLanguage : RuntimeGrammar := {
   name := "SimpleSession"
   types := []
   terms := []

@@ -214,7 +214,7 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (arrange arrange_mem canon_idempotent
 /-- **A flat set pattern matched at any presentation of a hereditary set is matched, with like captures, at a
 presentation with copies of its canonical form.** This is the inner step of coherence for flat set languages, and
 the partner of a nested set pattern. -/
-theorem copies_transfer {language : LanguageDef} {sort : String} {width : ℕ} {patterns : List Pattern}
+theorem copies_transfer {language : LanguageDef.Source} {sort : String} {width : ℕ} {patterns : List Pattern}
     {rest : Option String} {terms : List Pattern} {bindings : Bindings}
     (flat : ∀ pattern ∈ patterns, FlatElement language sort rest pattern) (short : patterns.length ≤ width)
     (termsHold : ∀ term ∈ terms, Hereditary language sort term) (bag : MatchBagRel patterns rest .hashSet terms bindings) :
@@ -457,7 +457,7 @@ theorem bag_nodup : ∀ {patterns : List Pattern} {rest : Option String} {kind :
 
 /-- Element patterns of a two-level set rule: metavariables, closed hereditary canonical terms, and set patterns of
 at most `width` flat elements. -/
-def TwoLevelElement (language : LanguageDef) (sort : String) (width : ℕ) (pattern : Pattern) : Prop :=
+def TwoLevelElement (language : LanguageDef.Source) (sort : String) (width : ℕ) (pattern : Pattern) : Prop :=
   (∃ name, pattern = .fvar name) ∨ (Hereditary language sort pattern ∧ BagForms.sortBags pattern = pattern) ∨
     ∃ elements inner, pattern = .collection .hashSet elements inner ∧ elements.length ≤ width ∧
       ∀ element ∈ elements, FlatElement language sort inner element
@@ -465,7 +465,7 @@ def TwoLevelElement (language : LanguageDef) (sort : String) (width : ℕ) (patt
 /-- The presentations of a member listed for a two-level rule: its canonical form and its presentations with copies. -/
 def memberPresentations (width : ℕ) (value : Pattern) : List Pattern := value :: copiesPresentations width value
 
-variable {language : LanguageDef} {sort : String} {width : ℕ}
+variable {language : LanguageDef.Source} {sort : String} {width : ℕ}
 
 theorem patternNamesList_nil : ∀ {values : List Pattern}, (∀ value ∈ values, patternNames value = []) →
     patternNamesList values = []
@@ -827,7 +827,7 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec (matchPattern_iff_matchRel)
 /-- **A two-level set language**: a hereditary set language whose rules rewrite a set at the root, with fewer than
 `bound` element patterns, each a metavariable, a closed canonical term or a set pattern of at most `width` flat
 elements, with distinct names and no premises, both sides read by the capture convention. -/
-structure TwoLevelSetLanguage (language : LanguageDef) (carrier : GrammarRule) (width bound : ℕ) : Prop where
+structure TwoLevelSetLanguage (language : LanguageDef.Source) (carrier : GrammarRule) (width bound : ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ∃ patterns rest, rule.left = .collection .hashSet patterns rest ∧
     patterns.length + 1 ≤ bound ∧ (∀ pattern ∈ patterns, TwoLevelElement language carrier.category width pattern) ∧

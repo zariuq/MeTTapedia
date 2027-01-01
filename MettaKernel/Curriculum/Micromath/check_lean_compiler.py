@@ -15,6 +15,14 @@ For each Lean export (lean4export NDJSON):
    compile), and check the proof with stock check-solution. With --cetta the
    proof is also replayed by the CeTTa consumer of check_micromath_cetta.py.
 
+Optionally pass --compact-with SCHEDULE COMPOSE and --cetta to try the
+Four Colour producers on each checked answer. Build schedule.cpp and
+compose.cpp from tools/fourcolor/micromath/full on goertzel/proofs in
+godelclaw/MeTTapedia (tested at fbcf6950d2). The original .umd and .ump
+stay in place. A smaller .compact.ump must pass both checkers on the
+original question and give the same final equation. See the compact
+field in counts.jsonl for each outcome.
+
 Exports given after --no-proof must yield no proof: the evaluator refuses
 them, or the question catalog or the compiler declines each of their
 questions. When the evaluator refuses an export, the compiler still runs on
@@ -29,6 +37,10 @@ different statement. An export with levels also gets level controls: a guard
 one level weaker, a forged level in a declared type and swapped levels in a
 use of a constant each give a question that the compiler declines and that
 the genuine proof does not solve.
+
+An unsupported question is recorded as declined. A missing input, failed
+tool or failed mutation control makes the command fail. A compact answer
+must also fail the changed question in both checkers.
 
 Classification: executable gate. It runs the untrusted producers (CeTTa's
 evaluator, the Lean compiler, the C law prover) and accepts a question only on
@@ -51,6 +63,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -62,8 +75,8 @@ PROFILES = ("default", "finitary")
 
 sys.path.insert(0, str(HERE))
 from check_micromath_native import compile_adapter, decode  # noqa: E402
-from check_micromath_cetta import replay_wire  # noqa: E402
-from repack_micromath import read_proof  # noqa: E402
+from check_micromath_cetta import RefusedSolution, replay_wire  # noqa: E402
+from repack_micromath import read_proof, schedule_input  # noqa: E402
 
 
 def run(cmd, **kw):
@@ -99,9 +112,22 @@ def build_tools(upstream, work):
     return lambda target, include: compile_to(target, defs, "-DMM0_QUESTIONS", "-I", include)
 
 
+def diagnostic(proc, labels):
+    """Require the producer's verdict as well as the corresponding exit status."""
+    messages = [s for s in proc.stderr.splitlines() if s.startswith(("DECLINE:", "REJECT:"))]
+    if proc.returncode in labels and len(messages) == 1:
+        tag, _, reason = messages[0].partition(":")
+        if tag == labels[proc.returncode] and reason.strip():
+            return messages[0]
+    raise RuntimeError(f"{Path(proc.args[0]).name} exited {proc.returncode} without a matching verdict: "
+                       f"{last_line(proc.stderr)}")
+
+
 def lean(*args):
     """The compile script, as the native executable built at the start."""
     proc = subprocess.run([str(EXE), *map(str, args)], cwd=LEAN, capture_output=True, text=True)
+    if proc.returncode:
+        diagnostic(proc, {1: "DECLINE"})
     return proc.returncode, proc.stdout, proc.stderr
 
 
@@ -150,16 +176,13 @@ def evidence_for(export, folder, cetta):
     proc = subprocess.run([sys.executable, str(tool), str(Path(cetta).resolve()), str(LEAN.parents[1]), str(export),
                            "--mmb", str(out)],
                           cwd=tool.parents[1], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    if proc.returncode in (1, 2):
-        verdict = next((line for line in reversed(proc.stderr.splitlines())
-                        if line.startswith(("DECLINE", "REJECT", "REFUSE"))), f"exit {proc.returncode}")
+    if proc.returncode:
+        verdict = diagnostic(proc, {1: "REJECT", 2: "DECLINE"})
         try:
             graphs = no_graphs(export, folder / "no-graphs")
         except (ValueError, KeyError, IndexError, TypeError):
             graphs = None
         return verdict, graphs, None
-    if proc.returncode:
-        raise subprocess.CalledProcessError(proc.returncode, proc.args, stderr=proc.stderr)
     return None, out / "applications.ndjson", (out / "proof.mmb").stat().st_size
 
 
@@ -183,12 +206,56 @@ def check(work, challenge, proof, expect=True):
 def cetta_replay(work, challenge, proof, cetta):
     wire = proof.with_suffix(".wire")
     decode(work / "adapter", challenge, proof, wire)
-    verdict, _ = replay_wire(cetta, wire, proof.with_suffix(".cetta"))
+    verdict, root = replay_wire(cetta, wire, proof.with_suffix(".cetta"))
     if verdict != "challenge proven":
         raise ValueError(f"CeTTa disagreed on {proof.name}: {verdict}")
+    return root
 
 
-def compile_export(work, build_question, export, evidence, cetta, laws):
+def compact_answer(work, question, proof, cetta, root, tools):
+    """Try untrusted proof transformations after the original passed both checkers."""
+    snapshot, source = question.read_bytes(), proof.read_bytes()
+    stream = schedule_input(snapshot, source)
+    if stream is None:
+        return {"status": "unsupported"}
+    schedule, compose = tools
+    with tempfile.TemporaryDirectory(dir=work) as directory:
+        folder = Path(directory)
+        # Give the producers their own copy. Only the original question
+        # supplies assumptions and the requested conclusion to the checkers.
+        local = folder / "question.umd"
+        local.write_bytes(snapshot)
+        candidate = folder / "candidate.ump"
+        if stream != source:
+            candidate.write_bytes(stream)
+            check(work, question, candidate)
+        for program, options in ((schedule, ("65536", "0")), (compose, ("20", "--commute"))):
+            proc = subprocess.run([program, local, *options], input=stream, capture_output=True, cwd=folder)
+            if proc.returncode:
+                reason = last_line(proc.stderr.decode(errors="replace"))
+                raise RuntimeError(f"{program.name} exited {proc.returncode}: {reason}")
+            stream = proc.stdout
+            if local.read_bytes() != snapshot:
+                raise ValueError("the proof producer changed the question")
+            candidate.write_bytes(stream)
+            check(work, question, candidate)
+        if cetta_replay(work, question, candidate, cetta) != root:
+            raise ValueError("compaction changed the final equation")
+        if question.read_bytes() != snapshot or proof.read_bytes() != source:
+            raise ValueError("the original proof or question changed during compaction")
+        if len(stream) >= len(source):
+            return {"status": "unchanged"}
+        instructions, size = counts(candidate)
+        output = proof.with_suffix(".compact.ump")
+        with output.open("xb") as f:
+            f.write(stream)
+        return {"status": "checked", "file": output.name, "instructions": instructions,
+                "bytes": size, "root": root, "sha256": hashlib.sha256(stream).hexdigest()}
+
+
+def compile_export(work, build_question, export, evidence, cetta, laws, compact_with=None):
+    if not export.is_file():
+        raise FileNotFoundError(f"Missing export: {export}")
     folder = work / export.stem
     folder.mkdir()
     if evidence is None:
@@ -200,6 +267,10 @@ def compile_export(work, build_question, export, evidence, cetta, laws):
                 return
     else:
         graphs, mmb = evidence / export.stem / "applications.ndjson", None
+    # A missing input cannot count as a successful negative control, even
+    # when the question catalogue would decline this export before compilation.
+    if not graphs.is_file():
+        raise FileNotFoundError(f"Missing evidence for {export.stem}: {graphs}")
     include = folder / "questions"
     include.mkdir()
     code, out, err = lean("questions", export, include / "questions.inc")
@@ -221,6 +292,9 @@ def compile_export(work, build_question, export, evidence, cetta, laws):
                                    capture_output=True, text=True)
             if built.returncode:
                 # A sort above Prop needs the universe axioms, which the finitary profile lacks.
+                if not (profile == "finitary" and built.returncode == 1
+                        and built.stderr.strip().startswith("Definition: missing foundation symbol universe.")):
+                    raise RuntimeError(f"Could not build {stem}: {last_line(built.stderr)}")
                 yield dict(row, declined=built.stderr.strip())
                 continue
             run([work / "prove-laws", question, library, *laws], stderr=subprocess.DEVNULL)
@@ -232,7 +306,9 @@ def compile_export(work, build_question, export, evidence, cetta, laws):
                 continue
             check(work, question, proof)
             if cetta:
-                cetta_replay(work, question, proof, cetta)
+                root = cetta_replay(work, question, proof, cetta)
+                if compact_with:
+                    row["compact"] = compact_answer(work, question, proof, cetta, root, compact_with)
             instructions, size = counts(proof)
             line = out.strip().splitlines()[-1]
             yield dict(row, instructions=instructions, bytes=size, mmb_bytes=mmb, compile_seconds=round(seconds, 2),
@@ -264,21 +340,18 @@ def value_changed(rows):
     return False
 
 
-def cetta_verdict(work, challenge, proof, cetta, tag):
-    """CeTTa's verdict on a proof against a question; a decoding refusal is a refusal."""
+def require_cetta_refusal(work, challenge, proof, cetta, tag):
+    """Crossed proofs are valid encodings. They must reach the consumer."""
     wire = proof.with_name(f"{tag}.wire")
-    try:
-        decode(work / "adapter", challenge, proof, wire)
-    except subprocess.CalledProcessError:
-        return "refused by the decoder"
+    decode(work / "adapter", challenge, proof, wire)
     try:
         verdict, _ = replay_wire(cetta, wire, proof.with_name(f"{tag}.cetta"))
-    except ValueError as e:
+    except RefusedSolution as e:
         return f"refused ({e})"
-    return verdict
+    raise ValueError(f"{proof.name} against {challenge.name}: expected a CeTTa refusal, got {verdict}")
 
 
-def controls(work, build_question, export, graphs, laws):
+def controls(work, build_question, export, graphs, laws, cetta=None):
     """Mutation controls on the typing question of an export's last declaration.
 
     Binder names are not semantics: a renamed binder gives identical questions
@@ -333,6 +406,14 @@ def controls(work, build_question, export, graphs, laws):
     if changed["code"] == 0 or changed["proof"].exists():
         raise ValueError(f"{export.stem}: the compiler accepted evidence for another value")
     check(work, changed["dump"], original["proof"], expect=False)
+    if cetta:
+        row["cetta_against_changed_question"] = require_cetta_refusal(
+            work, changed["dump"], original["proof"], cetta, "changed-original")
+    compact = work / export.stem / f"default-{original['question']}.compact.ump"
+    if compact.is_file():
+        check(work, changed["dump"], compact, expect=False)
+        row["compact_against_changed_question"] = require_cetta_refusal(
+            work, changed["dump"], compact, cetta, "changed-compact")
     row["changed_value"] = last_line(changed["err"])
     row["old_proof_against_changed_question"] = "invalid solution"
     return row, original
@@ -638,10 +719,8 @@ def cross_refusals(work, cetta, compiled):
             row = {"proof": f"{stem}:{own['question']}", "question": f"{other_stem}:{other['question']}",
                    "stock": "invalid solution"}
             if cetta:
-                verdict = cetta_verdict(work, other["dump"], own["proof"], cetta, f"cross-{other_stem}")
-                if verdict == "challenge proven":
-                    raise ValueError(f"CeTTa accepted {stem}'s proof for {other_stem}'s question")
-                row["cetta"] = verdict
+                row["cetta"] = require_cetta_refusal(work, other["dump"], own["proof"], cetta,
+                                                     f"cross-{other_stem}")
             rows.append(row)
             break
     return rows
@@ -653,6 +732,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cetta", type=Path, help="CeTTa executable: evaluator for evidence and proof consumer")
     parser.add_argument("--evidence", type=Path, help="recorded graphs: DIR/STEM/applications.ndjson")
+    parser.add_argument("--compact-with", type=Path, nargs=2, metavar=("SCHEDULE", "COMPOSE"),
+                        help="also check and save smaller answers produced by these two executables")
     parser.add_argument("--mutations", action="store_true")
     parser.add_argument("--no-proof", type=Path, nargs="+", default=[], metavar="EXPORT",
                         help="exports that must yield no proof")
@@ -660,6 +741,10 @@ def main():
     args = parser.parse_args()
     if args.cetta is None and args.evidence is None:
         parser.error("give --cetta to produce evidence, or --evidence")
+    if args.compact_with:
+        if not args.cetta:
+            parser.error("--compact-with requires --cetta for independent replay")
+        args.compact_with = tuple(p.resolve(strict=True) for p in args.compact_with)
     if not args.exports and not args.no_proof:
         parser.error("give exports to compile, or exports that must yield no proof")
     upstream, work = args.micromath.resolve(), args.output.resolve()
@@ -673,9 +758,11 @@ def main():
     laws = subprocess.check_output([work / "prove-laws", "--list"], text=True).split("\n")
     laws = [line.split()[0] for line in laws if line.strip()]
     proven_outside = []
+    failed_controls = []
     with (work / "counts.jsonl").open("x") as results:
         for export in args.exports:
-            for row in compile_export(work, build_question, export.resolve(), args.evidence, args.cetta, laws):
+            for row in compile_export(work, build_question, export.resolve(), args.evidence, args.cetta, laws,
+                                      compact_with=args.compact_with):
                 print(json.dumps(row, sort_keys=True), file=results, flush=True)
                 print(json.dumps(row, sort_keys=True), flush=True)
         for export in args.no_proof:
@@ -692,9 +779,10 @@ def main():
                 graphs = (work / export.stem / "evidence" / "applications.ndjson" if args.evidence is None
                           else args.evidence / export.stem / "applications.ndjson")
                 try:
-                    row, original = controls(work, build_question, export, graphs, laws)
+                    row, original = controls(work, build_question, export, graphs, laws, args.cetta)
                 except ValueError as e:
                     row, original = {"error": str(e)}, None
+                    failed_controls.append(f"{export.stem}:value")
                 if original is not None:
                     compiled.append((export.stem, original))
                 row = {"controls": export.stem, **row}
@@ -704,6 +792,7 @@ def main():
                     block = block_controls(work, build_question, export, graphs, laws)
                 except ValueError as e:
                     block = {"error": str(e)}
+                    failed_controls.append(f"{export.stem}:block")
                 if block is not None:
                     block = {"block_controls": export.stem, **block}
                     print(json.dumps(block, sort_keys=True), file=results, flush=True)
@@ -712,6 +801,7 @@ def main():
                     level = level_controls(work, build_question, export, graphs, laws)
                 except ValueError as e:
                     level = {"error": str(e)}
+                    failed_controls.append(f"{export.stem}:levels")
                 if level is not None:
                     level = {"level_controls": export.stem, **level}
                     print(json.dumps(level, sort_keys=True), file=results, flush=True)
@@ -722,6 +812,8 @@ def main():
                 print(json.dumps(row, sort_keys=True), flush=True)
     if proven_outside:
         sys.exit("questions proven from exports that must yield no proof: " + ", ".join(proven_outside))
+    if failed_controls:
+        sys.exit("failed mutation controls: " + ", ".join(failed_controls))
 
 
 if __name__ == "__main__":

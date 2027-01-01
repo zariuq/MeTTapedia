@@ -32,7 +32,7 @@ def guarded : RewriteRule where
   right := .apply "Accept" [.fvar "X"]
   premises := [.relationQuery "gate" [.fvar "X"]]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "guarded-nested-occurrences"
   types := ["Term", "Name"]
   terms := [
@@ -120,9 +120,9 @@ theorem compiled_rules (rows : List Pattern) (sites : OperationalPermissions) :
 theorem compilation_complete (sites : OperationalPermissions) :
     (plan [zero, zero] sites).complete = true := by
   have validated : language.validate = [] := by
-    simp [LanguageDef.validate, LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns, LanguageDef.premiseForAllParams,
+    simp [LanguageDef.Source.validate, LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseForAllParams,
       language, guarded, Pattern.freeFvarNames]
     decide +kernel
   have reflected : Reflection.validate language (permissions sites).reflection = [] := rfl

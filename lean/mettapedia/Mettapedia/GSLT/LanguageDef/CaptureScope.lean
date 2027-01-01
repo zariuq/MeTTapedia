@@ -75,7 +75,7 @@ theorem captureDepth_bodySites_other (sites : Pattern) (collection parameter : S
 
 section Sorted
 
-variable {language : LanguageDef} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
+variable {language : LanguageDef.Source} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
 
 theorem captureDepth_fvar_length {bound : List TypeExpr} {variable' name : String} {type : TypeExpr} {depth : Nat}
     (lookup : captureContext scope typeContext bound variable' = some type)

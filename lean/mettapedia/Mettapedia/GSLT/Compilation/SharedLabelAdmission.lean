@@ -53,7 +53,7 @@ theorem unused_shadow :
   decide_cbv
 
 theorem unresolved :
-    (LanguageDef.validateRulePatterns "Unwrap" ["ctx","tag"] [] []
+    (LanguageDef.Source.validateRulePatterns "Unwrap" ["ctx","tag"] [] []
       (.apply "tag" [.fvar "ctx"]) (.fvar "ctx")).map (·.message) =
     ["pattern variable `ctx` collides with declared constructor label `ctx` (silent wildcard)"] := by
   decide_cbv

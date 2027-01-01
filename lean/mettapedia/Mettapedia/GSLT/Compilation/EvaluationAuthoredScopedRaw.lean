@@ -22,7 +22,7 @@ open ScopedElaboration ScopedElaboration.SchemaElaboration
 open ScopedElaboration.AmbientCorrespondence ScopedElaboration.AmbientMatching
 open ScopedElaboration.RawInstantiation (inputName inputIndex)
 open EvaluationScopedSchemaTerms (Bodies)
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr}
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr}
 
 theorem input_from_derive {c : Program l n ty} (hit : derive? l n ty = some c) :
     elaborateAuthoredSchema? l n .left ty = some c.input := by

@@ -40,7 +40,7 @@ structure Submission where
   nested : Ledger
   targets : Ledger
 
-variable {E F : RelationEnv} {L K : LanguageDef} {S : Sites L} {T : Sites K}
+variable {E F : RelationEnv} {L K : LanguageDef.Source} {S : Sites L} {T : Sites K}
     {a : Request S.Site} {q : Judgment} {p : Path S.Site T.Site} {data : Submission}
 
 /-- Deferred comparisons are discharged by the explicit certificates

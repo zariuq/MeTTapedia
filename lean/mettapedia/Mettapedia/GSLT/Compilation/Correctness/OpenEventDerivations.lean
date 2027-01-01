@@ -30,10 +30,10 @@ open Mettapedia.Computability (Derivable)
 open ContextSubstitution (Assignment WellScopedAssignment substitute lift)
 open Structural (Event)
 
-variable {D : Type} {E : Engine.RelationEnv} {L : LanguageDef}
+variable {D : Type} {E : Engine.RelationEnv} {L : LanguageDef.Source}
   {Γ : List (D → Claim)}
 
-inductive Open (E : Engine.RelationEnv) (L : LanguageDef) (Γ : List (D → Claim)) :
+inductive Open (E : Engine.RelationEnv) (L : LanguageDef.Source) (Γ : List (D → Claim)) :
     (D → Claim) → Prop
   | caller (i : Fin Γ.length) : Open E L Γ (Γ.get i)
   | infer {q : D → Claim} (label : D → Label) (children : List (D → Claim)) :

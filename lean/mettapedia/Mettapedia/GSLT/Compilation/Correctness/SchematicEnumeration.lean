@@ -70,7 +70,7 @@ open Nat.Partrec (Code)
 
 section Listing
 
-variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : LanguageDef)
+variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : LanguageDef.Source)
 
 /-- **The public steps of a source listed within a bound**: every witness read from a number below the bound,
 with the target the public checker computes for it. -/
@@ -136,7 +136,7 @@ theorem witnessTarget_injective : Function.Injective (code : Witness × Pattern 
 
 /-- **The public scoped step is enumerable on codes**, with its witnesses, as a step relation and along finite
 paths, for every language and every relation environment whose tuples are computable on codes. -/
-theorem public_step_enumerable (L : LanguageDef) (E : RelationEnv) (relations : CodeComputable₂ E.tuples) :
+theorem public_step_enumerable (L : LanguageDef.Source) (E : RelationEnv) (relations : CodeComputable₂ E.tuples) :
     EnumerableOnCodes (fun s (p : Witness × Pattern) => StepValid E L s p.1 p.2) ∧
       EnumerableOnCodes (Step E L) ∧ EnumerableOnCodes (Relation.ReflTransGen (Step E L)) := by
   have family : TuplesComputable (fun _ : ℕ => E) := relations.comp snd
@@ -146,7 +146,7 @@ theorem public_step_enumerable (L : LanguageDef) (E : RelationEnv) (relations : 
     (fun s w t => stepValid_iff_listed (fun _ : ℕ => E) L 0 s w t)
 
 /-- **A closed presentation**: without external tuples the public step is enumerable on codes. -/
-theorem closed_enumerable (L : LanguageDef) :
+theorem closed_enumerable (L : LanguageDef.Source) :
     EnumerableOnCodes (fun s (p : Witness × Pattern) => StepValid RelationEnv.empty L s p.1 p.2) ∧
       EnumerableOnCodes (Step RelationEnv.empty L) ∧
       EnumerableOnCodes (Relation.ReflTransGen (Step RelationEnv.empty L)) :=
@@ -154,7 +154,7 @@ theorem closed_enumerable (L : LanguageDef) :
 
 /-- **One program supplies the contextual interpreter**: a single partial recursive code reads every public step
 through the generic pairing of the contextual search. -/
-theorem contextual_program (L : LanguageDef) (E : RelationEnv) (relations : CodeComputable₂ E.tuples) :
+theorem contextual_program (L : LanguageDef.Source) (E : RelationEnv) (relations : CodeComputable₂ E.tuples) :
     ∃ c : Nat.Partrec.Code, ∀ x y, Step E L x y ↔
       RelationalHosting.Effective.Produced c RelationalHosting.Effective.pairs id x y :=
   (RelationalHosting.Effective.coded_iff (Step E L) RelationalHosting.Effective.pairs_cover).mp
@@ -166,7 +166,7 @@ local instance : DecidableEq Witness := witnessEq
 
 /-- **The public steps as a presentation for the proof cursor**: offers at a source within a bound are the
 listed witnesses with their targets. -/
-def schematicSteps (E : RelationEnv) (L : LanguageDef) :
+def schematicSteps (E : RelationEnv) (L : LanguageDef.Source) :
     Control.ResumableSearch.Presentation Pattern (Pattern × Witness × Pattern)
       (fun s => StepValid E L s.1 s.2.1 s.2.2) where
   offer x n := (listing (fun _ : ℕ => E) L 0 n x).map fun p => (x, p)
@@ -177,7 +177,7 @@ def schematicSteps (E : RelationEnv) (L : LanguageDef) :
     obtain ⟨bound, listed⟩ := (stepValid_iff_listed (fun _ : ℕ => E) L 0 s.1 s.2.1 s.2.2).mp valid
     exact ⟨s.1, bound, List.mem_map.mpr ⟨(s.2.1, s.2.2), listed, rfl⟩⟩
 
-theorem schematicSteps_effective (E : RelationEnv) (L : LanguageDef) (relations : CodeComputable₂ E.tuples) :
+theorem schematicSteps_effective (E : RelationEnv) (L : LanguageDef.Source) (relations : CodeComputable₂ E.tuples) :
     (schematicSteps E L).Effective :=
   ⟨Control.ResumableSearch.Effective.codes_injective,
     list_map (image := fun (x : ℕ × Pattern) (p : Witness × Pattern) => (x.2, p))
@@ -186,7 +186,7 @@ theorem schematicSteps_effective (E : RelationEnv) (L : LanguageDef) (relations 
 
 /-- **Every public step with every witness is eventually published by the proof cursor**, including steps whose
 request mentions a name first and distinct witnesses of one step. -/
-theorem schematic_published (E : RelationEnv) (L : LanguageDef) {s : Control.ResumableSearch.Schedule Pattern}
+theorem schematic_published (E : RelationEnv) (L : LanguageDef.Source) {s : Control.ResumableSearch.Schedule Pattern}
     (covers : s.Covers) (c : Control.ResumableSearch.Cursor (Control.ResumableSearch.batchOf (schematicSteps E L) s))
     {x y : Pattern} {w : Witness} (valid : StepValid E L x w y) :
     ∃ k, (x, w, y) ∈ (c.resume k).published :=
@@ -196,7 +196,7 @@ theorem schematic_published (E : RelationEnv) (L : LanguageDef) {s : Control.Res
 
 section Uniform
 
-variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef)
+variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef.Source)
 
 /-- A step within one stage of the family. -/
 def StageStep (x y : ι × Pattern) : Prop := x.1 = y.1 ∧ Step (env x.1) L x.2 y.2
@@ -343,7 +343,7 @@ def choose : RewriteRule :=
 
 def observe (name x y : String) : RewriteRule := ⟨name, [], [], look (item x), seen (item y), none⟩
 
-def premiseOnly := LanguageDef.ofCore "PremiseOnly" [] [] [] [choose, observe "First" "A" "B", observe "Second" "C" "B"]
+def premiseOnly := LanguageDef.Source.ofRows "PremiseOnly" [] [] [] [choose, observe "First" "A" "B", observe "Second" "C" "B"]
 
 /-- A proof of `Ask → Pick(B)` that supplies `x` from its recorded result. -/
 def chosen (index : ℕ) (x : String) : Witness :=
@@ -441,7 +441,7 @@ def everyCell : RewriteRule :=
 
 def checkA : RewriteRule := ⟨"CheckA", [], [], check (item "A"), fine, none⟩
 
-def nested := LanguageDef.ofCore "Nested" [] [] [] [everyCell, checkA]
+def nested := LanguageDef.Source.ofRows "Nested" [] [] [] [everyCell, checkA]
 
 def table := vec [vec [item "A"], vec [item "A", item "A"]]
 
@@ -467,7 +467,7 @@ theorem fuel_discovery : checkWithin .empty premiseOnly 2 (ask, chosen 1 "A") = 
   decide +kernel
 
 /-- **Nothing is listed within bound zero**, while every valid witness is listed from one more than its code on. -/
-theorem listing_zero {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef) (index : ι) (source : Pattern) :
+theorem listing_zero {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef.Source) (index : ι) (source : Pattern) :
     listing env L index 0 source = [] := rfl
 
 /-- **A miss beside a hit**: within the bound one past the code of the first proof of `Ask → Pick(B)`, that proof is
@@ -727,7 +727,7 @@ theorem decidable_of_computable {α β : Type} [Coded α] [Coded β] {R : α →
     by_cases holds : R a b <;> simp [holds]
 
 /-- **Checking a witness is decidable on codes** when the tuples are computable. -/
-theorem witnessed_decidable (L : LanguageDef) (E : RelationEnv) (relations : CodeComputable₂ E.tuples) :
+theorem witnessed_decidable (L : LanguageDef.Source) (E : RelationEnv) (relations : CodeComputable₂ E.tuples) :
     DecidableOnCodes (fun s (p : Witness × Pattern) => StepValid E L s p.1 p.2) := by
   have base := checkStep_computable (env := fun _ : ℕ => E) L (relations.comp snd)
   have checker : CodeComputable fun x : Pattern × (Witness × Pattern) =>
@@ -753,18 +753,18 @@ theorem program_of_provider {ι : Type} [Coded ι] {env : ι → RelationEnv} (p
     (compiled _).symm).trans (agrees q tuple)⟩
 
 /-- **The listing of an index within a bound**, using the tuples a program accepts within that bound. -/
-def providerListing {ι : Type} [Coded ι] (program : Code) (L : LanguageDef) (index : ι) (bound : ℕ)
+def providerListing {ι : Type} [Coded ι] (program : Code) (L : LanguageDef.Source) (index : ι) (bound : ℕ)
     (source : Pattern) : List (Witness × Pattern) :=
   listing (fun x : ι × ℕ => stageEnv program x.1 x.2) L (index, bound) bound source
 
-theorem providerListing_computable {ι : Type} [Coded ι] (program : Code) (L : LanguageDef) :
+theorem providerListing_computable {ι : Type} [Coded ι] (program : Code) (L : LanguageDef.Source) :
     CodeComputable fun x : ι × ℕ × Pattern => providerListing program L x.1 x.2.1 x.2.2 :=
   ((listing_computable (fun x : ι × ℕ => stageEnv program x.1 x.2) L (stages_computable program)).comp
     (pair (pair fst (fst.comp snd)) (pair (fst.comp snd) (snd.comp snd)))).of_eq fun _ => rfl
 
 /-- **A witnessed public step is listed exactly from some bound on**, with a provider known only through a
 program enumerating its tuples. -/
-theorem providerListing_iff {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef) (program : Code)
+theorem providerListing_iff {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef.Source) (program : Code)
     (graph : ∀ (q : ι × String × List Pattern) (tuple : List Pattern),
       (program.eval (Encodable.encode (code q, code tuple))).Dom ↔ tuple ∈ (env q.1).tuples q.2.1 q.2.2)
     (index : ι) (source : Pattern) (w : Witness) (target : Pattern) :
@@ -785,7 +785,7 @@ theorem providerListing_iff {ι : Type} [Coded ι] (env : ι → RelationEnv) (L
 
 section Languages
 
-variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : ι → LanguageDef)
+variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : ι → LanguageDef.Source)
 
 /-- **The listing is computable on codes uniformly in the language**: for a family of environments whose tuples are
 computable on codes and a family of languages whose rules are, in the index, the bound and the source. -/
@@ -930,9 +930,9 @@ theorem family_enumerable_of_provider (injective : Function.Injective (code : ι
 
 end Languages
 
-/-- **The provider form for a family of presented pairs** `ι → LanguageDef × RelationEnv`: one program lists the
+/-- **The provider form for a family of presented pairs** `ι → LanguageDef.Source × RelationEnv`: one program lists the
 family when its rules are computable on codes in the index and its tuples are enumerable on codes in it. -/
-theorem pairs_enumerable_of_provider {ι : Type} [Coded ι] (family : ι → LanguageDef × RelationEnv)
+theorem pairs_enumerable_of_provider {ι : Type} [Coded ι] (family : ι → LanguageDef.Source × RelationEnv)
     (injective : Function.Injective (code : ι → ℕ)) (provider : ProviderEnumerable fun i => (family i).2)
     (rewrites : CodeComputable fun i => (family i).1.rewrites) :
     EnumerableOnCodes (fun (x : ι × Pattern) (p : Witness × Pattern) =>
@@ -944,7 +944,7 @@ theorem pairs_enumerable_of_provider {ι : Type} [Coded ι] (family : ι → Lan
 /-- **The languages with given rules, as a family indexed by the rules**: without external tuples, the public step,
 its witnesses and its finite paths are enumerable on codes as relations of the rules, the source and the target.
 Lists of rules are determined by their codes (`Uniform.Decode.rules_injective`). -/
-theorem rule_lists_enumerable (base : LanguageDef) :
+theorem rule_lists_enumerable (base : LanguageDef.Source) :
     EnumerableOnCodes (fun (x : List RewriteRule × Pattern) (p : Witness × Pattern) =>
         StepValid RelationEnv.empty { base with rewrites := x.1 } x.2 p.1 p.2) ∧
       EnumerableOnCodes (fun (x : List RewriteRule × Pattern) (t : Pattern) =>
@@ -956,13 +956,13 @@ theorem rule_lists_enumerable (base : LanguageDef) :
     (CodeComputable.id.of_eq fun _ => rfl)
 
 /-- Languages with the same rules have the same witnessed public steps (`Uniform.checkStep_language`). -/
-theorem stepValid_language {E : RelationEnv} {L L' : LanguageDef} (same : L.rewrites = L'.rewrites)
+theorem stepValid_language {E : RelationEnv} {L L' : LanguageDef.Source} (same : L.rewrites = L'.rewrites)
     {s t : Pattern} {w : Witness} : StepValid E L s w t ↔ StepValid E L' s w t := by
   rw [← checkStep_eq_some_iff E L w, ← checkStep_eq_some_iff E L' w,
     EngineCoded.Schematic.Uniform.checkStep_language E same]
 
 /-- Languages with the same rules have the same public step. -/
-theorem step_language {E : RelationEnv} {L L' : LanguageDef} (same : L.rewrites = L'.rewrites) :
+theorem step_language {E : RelationEnv} {L L' : LanguageDef.Source} (same : L.rewrites = L'.rewrites) :
     Step E L = Step E L' := by
   funext s t
   exact propext (exists_congr fun _ => stepValid_language same)
@@ -971,29 +971,29 @@ theorem step_language {E : RelationEnv} {L L' : LanguageDef} (same : L.rewrites 
 codes gives, for every language read from the code of its rules, the witnessed public step, the step and its finite
 paths. -/
 theorem every_language_enumerable :
-    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (L : LanguageDef) (s : Pattern) (p : Witness × Pattern),
+    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (L : LanguageDef.Source) (s : Pattern) (p : Witness × Pattern),
         listed (code (L.rewrites, s), code p) ↔ StepValid RelationEnv.empty L s p.1 p.2) ∧
-      (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (L : LanguageDef) (s t : Pattern),
+      (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (L : LanguageDef.Source) (s t : Pattern),
         listed (code (L.rewrites, s), code t) ↔ Step RelationEnv.empty L s t) ∧
-      (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (L : LanguageDef) (s t : Pattern),
+      (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (L : LanguageDef.Source) (s t : Pattern),
         listed (code (L.rewrites, s), code (L.rewrites, t)) ↔
           Relation.ReflTransGen (Step RelationEnv.empty L) s t) := by
   obtain ⟨⟨witnessed, enumerable, agrees⟩, ⟨stepped, enumerable', agrees'⟩, ⟨reached, enumerable'', agrees''⟩⟩ :=
-    rule_lists_enumerable (LanguageDef.empty "")
+    rule_lists_enumerable (LanguageDef.Source.empty "")
   refine ⟨⟨witnessed, enumerable, fun L s p => ?_⟩, ⟨stepped, enumerable', fun L s t => ?_⟩,
     ⟨reached, enumerable'', fun L s t => ?_⟩⟩
   · exact (agrees (L.rewrites, s) p).trans
-      (stepValid_language (L := { LanguageDef.empty "" with rewrites := L.rewrites }) (L' := L) rfl)
+      (stepValid_language (L := { LanguageDef.Source.empty "" with rewrites := L.rewrites }) (L' := L) rfl)
   · exact (agrees' (L.rewrites, s) t).trans (iff_of_eq (congrFun (congrFun
-      (step_language (E := RelationEnv.empty) (L := { LanguageDef.empty "" with rewrites := L.rewrites }) (L' := L)
+      (step_language (E := RelationEnv.empty) (L := { LanguageDef.Source.empty "" with rewrites := L.rewrites }) (L' := L)
         rfl) s) t))
   · exact (agrees'' (L.rewrites, s) (L.rewrites, t)).trans ((family_paths _ _).trans (iff_of_eq
       (congrArg (fun R => Relation.ReflTransGen R s t)
-        (step_language (E := RelationEnv.empty) (L := { LanguageDef.empty "" with rewrites := L.rewrites })
+        (step_language (E := RelationEnv.empty) (L := { LanguageDef.Source.empty "" with rewrites := L.rewrites })
           (L' := L) rfl))))
 
 /-- Any exact listing computable on codes, uniform in the index, lists the stage-tagged relations. -/
-theorem uniform_of_listing {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef)
+theorem uniform_of_listing {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef.Source)
     (injective : Function.Injective (code : ι → ℕ)) {next : ℕ → ι × Pattern → List (Witness × Pattern)}
     (computes : CodeComputable₂ next) (exact : ∀ x w t, StepValid (env x.1) L x.2 w t ↔ ∃ n, (w, t) ∈ next n x) :
     EnumerableOnCodes (fun (x : ι × Pattern) (p : Witness × Pattern) => StepValid (env x.1) L x.2 p.1 p.2) ∧
@@ -1003,7 +1003,7 @@ theorem uniform_of_listing {ι : Type} [Coded ι] (env : ι → RelationEnv) (L 
 
 /-- **Uniformity over a family of environments with enumerable providers**: one program lists the witnessed
 steps, the steps and the paths of every stage when the tuples are enumerable on codes in the index as well. -/
-theorem uniform_enumerable_of_provider {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef)
+theorem uniform_enumerable_of_provider {ι : Type} [Coded ι] (env : ι → RelationEnv) (L : LanguageDef.Source)
     (injective : Function.Injective (code : ι → ℕ)) (provider : ProviderEnumerable env) :
     EnumerableOnCodes (fun (x : ι × Pattern) (p : Witness × Pattern) => StepValid (env x.1) L x.2 p.1 p.2) ∧
       EnumerableOnCodes (fun (x : ι × Pattern) (t : Pattern) => Step (env x.1) L x.2 t) ∧
@@ -1016,7 +1016,7 @@ theorem uniform_enumerable_of_provider {ι : Type} [Coded ι] (env : ι → Rela
 
 /-- **The strongest boundary for one environment**: the public step is enumerable on codes, with its witnesses
 and along paths, when the tuples the environment provides form a relation enumerable on codes. -/
-theorem public_step_enumerable_of_provider (L : LanguageDef) (E : RelationEnv)
+theorem public_step_enumerable_of_provider (L : LanguageDef.Source) (E : RelationEnv)
     (provider : EnumerableOnCodes fun (q : String × List Pattern) (tuple : List Pattern) => tuple ∈ E.tuples q.1 q.2) :
     EnumerableOnCodes (fun s (p : Witness × Pattern) => StepValid E L s p.1 p.2) ∧
       EnumerableOnCodes (Step E L) ∧ EnumerableOnCodes (Relation.ReflTransGen (Step E L)) := by
@@ -1113,8 +1113,8 @@ def answerRule : RewriteRule := ⟨"Answer", [], [], ask, answer, none⟩
 
 /-- Stage `n` has the answer rule exactly when its verdict holds. Each stage is a finite description; the family is
 not effective. -/
-noncomputable def stageLanguage (n : ℕ) : LanguageDef :=
-  if stageBit n then LanguageDef.ofCore "Answer" [] [] [] [answerRule] else LanguageDef.ofCore "Silent" [] [] [] []
+noncomputable def stageLanguage (n : ℕ) : LanguageDef.Source :=
+  if stageBit n then LanguageDef.Source.ofRows "Answer" [] [] [] [answerRule] else LanguageDef.Source.ofRows "Silent" [] [] [] []
 
 theorem stageLanguage_step (n : ℕ) : Step RelationEnv.empty (stageLanguage n) ask answer ↔ stageBit n = true := by
   unfold stageLanguage
@@ -1127,7 +1127,7 @@ theorem stageLanguage_step (n : ℕ) : Step RelationEnv.empty (stageLanguage n) 
       refine iff_of_false ?_ (by simp)
       rintro ⟨w, valid⟩
       have checked := (checkStep_eq_some_iff _ _ w).mpr valid
-      cases w <;> simp [ReferenceStep.checkStep, Inputs.checkStep, LanguageDef.ofCore] at checked
+      cases w <;> simp [ReferenceStep.checkStep, Inputs.checkStep, LanguageDef.Source.ofRows] at checked
 
 /-- **Each stage language is effective.** -/
 theorem stage_language_effective (n : ℕ) : EnumerableOnCodes (Step RelationEnv.empty (stageLanguage n)) :=
@@ -1159,7 +1159,7 @@ to a numeral `n` exactly when the code halts on `pair m n` (`RewritingUniversali
 premises of that one step carry the whole computation. So every recursively enumerable relation on numerals is the
 fixed-input one-step relation of some language (`RewritingUniversality.re_iff_steps`), and for the relation of
 halting on `0` no computable test on codes decides the step. -/
-theorem fixed_step_undecidable : ∃ L : LanguageDef, ¬ DecidableOnCodes (Fixed.Step RelationEnv.empty L) := by
+theorem fixed_step_undecidable : ∃ L : LanguageDef.Source, ¬ DecidableOnCodes (Fixed.Step RelationEnv.empty L) := by
   have enumerable : REPred fun p : ℕ × ℕ => ((Denumerable.ofNat Code p.1).eval 0).Dom :=
     Partrec.comp (ComputablePred.halting_problem_re 0) ((Computable.ofNat Code).comp Computable.fst)
   obtain ⟨L, steps⟩ := (GSLT.LanguageDef.RewritingUniversality.re_iff_steps
@@ -1187,8 +1187,8 @@ def twice : RewriteRule :=
   ⟨"Twice", [], [.congruence (look (.fvar "x")) (seen (.fvar "y")),
     .congruence (look (.fvar "x")) (seen (.fvar "z"))], ask, done, none⟩
 
-def sharedLanguage : LanguageDef :=
-  LanguageDef.ofCore "Shared" [] [] [] [both, twice, observe "First" "A" "B", observe "Second" "C" "B"]
+def sharedLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Shared" [] [] [] [both, twice, observe "First" "A" "B", observe "Second" "C" "B"]
 
 def firstFound : Bindings := [("y", item "B"), ("x", item "A")]
 

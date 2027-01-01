@@ -45,14 +45,14 @@ These facts hold in every language.  They read the arguments of a
 constructor whose parameters are plain operands of base sorts. -/
 
 /-- No argument is typed by an empty parameter list. -/
-theorem arguments_nil_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem arguments_nil_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     (typed : ArgumentsHaveTypes language free bound arguments []) : arguments = [] := by
   cases typed
   rfl
 
 /-- One plain parameter types exactly one argument. -/
-theorem arguments_one_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem arguments_one_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {name sort : String}
     (typed : ArgumentsHaveTypes language free bound arguments
       [.simple name (.base sort)]) :
@@ -64,7 +64,7 @@ theorem arguments_one_inv {language : LanguageDef} {free : FreeTypeContext}
       exact ⟨first, rfl, firstTyped⟩
 
 /-- Two plain parameters type exactly two arguments. -/
-theorem arguments_two_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem arguments_two_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {firstName firstSort secondName secondSort : String}
     (typed : ArgumentsHaveTypes language free bound arguments
@@ -79,7 +79,7 @@ theorem arguments_two_inv {language : LanguageDef} {free : FreeTypeContext}
       exact ⟨first, second, rfl, firstTyped, secondTyped⟩
 
 /-- Three plain parameters type exactly three arguments. -/
-theorem arguments_three_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem arguments_three_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {firstName firstSort secondName secondSort thirdName thirdSort : String}
     (typed : ArgumentsHaveTypes language free bound arguments

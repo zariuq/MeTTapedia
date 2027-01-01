@@ -49,7 +49,7 @@ namespace Mettapedia.OSLF.MeTTaIL.Orientation
 
 open Syntax
 
-variable (language : LanguageDef) (decl : OrientationDecl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl)
 
 /-- The product word. -/
 def mulWord (left right : Pattern) : Pattern := .apply decl.multiply [left, right]

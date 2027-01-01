@@ -120,7 +120,7 @@ theorem supplied {r : RewriteRule} {d : RuleBindingSpec}
     (stated : r.bindings = some d) (checked : validOperands r) : lower r = .ok r := by
   simp [lower,lowerAt,addressed,stated,checked,bind,Except.bind,pure,Except.pure]
 
-theorem quiet {l : LanguageDef} (empty : l.equations = [])
+theorem quiet {l : LanguageDef.Source} (empty : l.equations = [])
     (premises : ∀ r ∈ l.rewrites, r.premises = [])
     (ordinary : ∀ r ∈ l.rewrites, lower r = .ok r) :
     language l = .ok l := by
@@ -239,7 +239,7 @@ theorem substitute (ok : Unapplied p) : Unapplied (explicitSubst p) := by
     rw [explicitSubst,explicitSubstList_eq_map]
     exact .collection _ _ _ (spine ih)
 
-theorem kinds (ok : Unapplied p) (l : LanguageDef) (ty : Option TypeExpr) :
+theorem kinds (ok : Unapplied p) (l : LanguageDef.Source) (ty : Option TypeExpr) :
     Unapplied (rekind l ty p) := by
   induction ok generalizing ty with
   | free => exact .free _
@@ -274,7 +274,7 @@ private theorem named (ns : List String) (ok : Unapplied p) : Unapplied (nestBin
   | nil => exact ok
   | cons _ _ ih => exact .lam _ ih
 
-theorem eta (ok : Unapplied p) (l : LanguageDef) (expanded : List (String × Nat)) (d : Nat) :
+theorem eta (ok : Unapplied p) (l : LanguageDef.Source) (expanded : List (String × Nat)) (d : Nat) :
     Unapplied (etaLong l expanded d p) := by
   induction ok generalizing d with
   | free => exact wrapped _ (.free _)
@@ -337,7 +337,7 @@ theorem Resolved.fixed {r : RewriteRule} (h : Resolved r) (empty : r.premises = 
   | declared stated closed => exact supplied stated (closed_operands stated closed)
 
 theorem Resolved.represented {r : RewriteRule} (h : Resolved r) (empty : r.premises = [])
-    (l : LanguageDef) :
+    (l : LanguageDef.Source) :
     let s := rekindRule l (explicitSubstRule (bindNamesRule (etaLongRule l r)))
     lower s = .ok s := by
   cases h with

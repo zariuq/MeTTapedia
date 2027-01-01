@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Languages.Lean.ConLecheModel.FieldLaw
 public import Mettapedia.Languages.Lean.ConLecheModel.SpecSoundness
+public import ConLeche.SetModel.PiTeleSort
 
 /-!
 # The blocks of an environment in every model of it
@@ -16,10 +17,21 @@ block reads the block as its well-formedness says.
   `fitsS_teleS_instTel`, `fitsS_teleS_liftTel`): a product over a telescope is the function space
   over the telescope's reading, and a telescope's fits split along an appended telescope and
   commute with substitution and lifting.
+* **What a type stands for is determined along a fit** (`piTele_univ_inj`, `StandsFor.unique`): two
+  telescopes over sorts with one value, one of which has a fit, have one length and end in one
+  universe. Without a fit nothing is determined: over an empty domain a function space is the unit,
+  whatever its fibres.
 * **The block's judgments hold** (`satS_of_telWF`, `teleTy_of_telWF`, `fitsS_of_telDefEq`,
   `fieldsWF_fits`, `fitsS_of_argsWF`): a fit of a well-formed telescope satisfies it as a context;
   a fit of one of two equal telescopes is a fit of the other; a fit of a constructor's field types
   is a fit of its declared field domains; typed arguments fit their telescope.
+* **A declared type former's type stands for the block's telescope** at its level
+  (`former_standsFor`), whether it is written so or a definition hides it, and a member of the
+  family gives the application clauses of its parameters and indices (`former_spineOk`), which fit
+  the block's telescope (`params_fit_of_mem`).
+* **Where the level of a block has the value `0`, its fields are propositions**
+  (`ctor_fields_prop`), unless the block is declared in `Prop`: a field's level is at most the
+  block's.
 -/
 
 @[expose] public section
@@ -135,6 +147,56 @@ theorem evalS_appN_bvars (M : SModel V) {ns : List Nat} {U : Nat} (hn : ns.lengt
   rw [evalS_appN, List.map_append, bvarsFrom_evalS]
   simp only [SModel.evalS, params_eval hn]
 
+/-! ### A telescope over a universe, along a fit -/
+
+/-- **A universe is no function space**: it holds the empty set, which is a function over the empty
+domain only, and the one-element set, which is no function over it. -/
+theorem piV_ne_univ (A : V) (B : V → V) (n : Nat) : piV A B ≠ univ n := by
+  intro h
+  have hset : piV A B = piSet A B :=
+    piV_eq_piSet_of (h ▸ strict_univ n) (h ▸ univ_nonempty n)
+  rw [hset] at h
+  have h0 : (empty : V) ∈ˢ piSet A B := h ▸ empty_mem_univ n
+  have h1 : (unitSet : V) ∈ˢ piSet A B := h ▸ unitSet_mem_univ n
+  obtain ⟨x, hx, -⟩ := mem_sigmaPairs.mp ((mem_piSet.mp h1).1 _ pt_mem_unitSet)
+  obtain ⟨y, hy, -⟩ := (mem_piSet.mp h0).2 x hx
+  exact not_mem_empty _ hy
+
+/-- **Telescopes over universes with one value have one length and end in one universe**, where one
+of them has a fit. -/
+theorem piTele_univ_inj {w w' : Nat} : ∀ {n m : Nat} {T : TeleS V n} {T' : TeleS V m} {as : List V},
+    piTele T (fun _ => (univ w : V)) = piTele T' (fun _ => (univ w' : V)) → FitsS T' as →
+      n = m ∧ w = w'
+  | 0, 0, .nil, .nil, _, h, _ => ⟨rfl, univ_injective h⟩
+  | 0, _ + 1, .nil, .cons _ _, _, h, _ => absurd h.symm (piV_ne_univ _ _ w)
+  | _ + 1, 0, .cons _ _, .nil, _, h, _ => absurd h (piV_ne_univ _ _ w')
+  | _ + 1, _ + 1, .cons _ _, .cons _ _, [], _, hfit => hfit.elim
+  | _ + 1, _ + 1, .cons A T, .cons A' T', a :: as, h, hfit => by
+    have hs := (towerPath_of_fits w' (T := .cons A' T') hfit).strict
+    rw [piTele_cons, piTele_cons] at h
+    rw [piTele_cons] at hs
+    have hB : ∀ x, x ∈ˢ A' → ∃ y, y ∈ˢ piTele (T' x) fun _ => (univ w' : V) :=
+      fun x _ => (towerEnds_piTele_univ w' (T' x)).nonempty
+    have hne := piV_nonempty hB
+    have h₁ := piV_eq_piSet_of hs hne
+    have h₂ := piV_eq_piSet_of (h ▸ hs) (h ▸ hne)
+    have hset : piSet A' (fun x => piTele (T' x) fun _ => (univ w' : V)) =
+        piSet A (fun x => piTele (T x) fun _ => (univ w : V)) := by
+      rw [← h₁, ← h₂, h]
+    obtain ⟨-, hBa⟩ := piSet_inj hset hB (FitsS_cons.mp hfit).1
+    obtain ⟨hn, hw⟩ := piTele_univ_inj hBa.symm (FitsS_cons.mp hfit).2
+    exact ⟨congrArg (· + 1) hn, hw⟩
+
+/-- **What a type stands for is determined along a fit**: the number of the binders, and the value
+of the level. -/
+theorem StandsFor.unique {M : SModel V} {ns : List Nat} {T : Expr} {Γ Γ' : List Expr} {l l' : VLevel}
+    (h : StandsFor M ns T Γ l) (h' : StandsFor M ns T Γ' l') {as : List V}
+    (fit : FitsS (teleS M ns Γ' []) as) : Γ.length = Γ'.length ∧ l.eval ns = l'.eval ns := by
+  have same : M.evalS ns [] (forallTel Γ (.sort l)) = M.evalS ns [] (forallTel Γ' (.sort l')) :=
+    h.symm.trans h'
+  rw [evalS_forallTel, evalS_forallTel] at same
+  exact piTele_univ_inj same fit
+
 /-! ## 2. Models of smaller environments -/
 
 /-- **A model of an environment models every environment it extends**, with fewer equations. -/
@@ -220,6 +282,23 @@ theorem fitsS_of_telDefEq (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (ns
     refine ⟨heq ▸ ha, ?_⟩
     exact fitsS_of_telDefEq hM hE ns hΔ (SModel.SatS.cdecl hρ hwd' hty' ha) has
 
+/-- The converse of `fitsS_of_telDefEq`. -/
+theorem fitsS_of_telDefEq_left (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (ns : List Nat)
+    {U : Nat} :
+    ∀ {Γ Δ Δ' : List Expr} {ρ as : List V},
+      Block.Judgment.TelDefEq (typedJ false pg E eqs .safe) U Γ Δ Δ' →
+      M.SatS ns (Γ.map .cdecl) ρ → FitsS (teleS M ns Δ ρ) as → FitsS (teleS M ns Δ' ρ) as
+  | _, [], [], _, [], _, _, _ => trivial
+  | _, [], [], _, _ :: _, _, _, h => h.elim
+  | _, _ :: _, _ :: _, _, [], _, _, h => h.elim
+  | _, [], _ :: _, _, _, h, _, _ => h.elim
+  | _, _ :: _, [], _, _, h, _, _ => h.elim
+  | Γ, A :: Δ, A' :: Δ', ρ, a :: as, ⟨⟨u, hAA⟩, hΔ⟩, hρ, ⟨ha, has⟩ => by
+    obtain ⟨-, hwd', -, -, heq, hmem⟩ := holds_of_typedJ hM hE ns hAA ρ hρ
+    have hty' : IsTy (M.evalS ns ρ A') := IsTy_of_mem_univ (heq ▸ hmem)
+    have ha' : a ∈ˢ M.evalS ns ρ A' := heq ▸ ha
+    exact ⟨ha', fitsS_of_telDefEq_left hM hE ns hΔ (SModel.SatS.cdecl hρ hwd' hty' ha') has⟩
+
 /-- **A fit of a constructor's field types is a fit of its declared field domains**, and it
 satisfies the context the field types make. -/
 theorem fieldsWF_fits (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (ns : List Nat)
@@ -239,6 +318,35 @@ theorem fieldsWF_fits (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (ns : L
     obtain ⟨hdom, hsat⟩ := fieldsWF_fits hM hE ns hfs hρ' has
     refine ⟨⟨heq ▸ ha, hdom⟩, ?_⟩
     simpa [List.reverse_cons, List.append_assoc] using hsat
+
+/-- **A field's domain is a proposition where the level of the block has the value `0`**, along a fit
+of the domains before it, unless the block is declared in `Prop`: the field's level is at most the
+block's. -/
+theorem fieldsWF_prop (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (ns : List Nat)
+    {decl : InductDecl} (hne : ¬ decl.resultLevel ≈ VLevel.zero)
+    (h0 : decl.resultLevel.eval ns = 0) :
+    ∀ {Γ : List Expr} {fs : List Field} {ρ as : List V} {i : Nat},
+      Block.FieldsWF (typedJ false pg E eqs .safe) decl Γ fs →
+      M.SatS ns (Γ.map .cdecl) ρ → i < fs.length →
+      FitsS (teleS M ns ((fs.map (·.dom)).take i) ρ) as →
+      M.evalS ns (as.reverse ++ ρ) ((fs.map (·.dom)).getD i (.sort .zero)) ∈ˢ (univ 0 : V)
+  | _, [], _, _, _, _, _, hi, _ => absurd hi (Nat.not_lt_zero _)
+  | _, _ :: _, _, _ :: _, 0, _, _, _, h => h.elim
+  | _, _ :: _, _, [], _ + 1, _, _, _, h => h.elim
+  | Γ, f :: fs, ρ, [], 0, ⟨hf, _⟩, hρ, _, _ => by
+    obtain ⟨-, -, -, -, heq, hmem⟩ := holds_of_typedJ hM hE ns hf.2.1 ρ hρ
+    have hl : f.level.eval ns = 0 :=
+      Nat.le_zero.mp (h0 ▸ (hf.2.2.1.resolve_left hne) ns)
+    have hmem' : M.evalS ns ρ f.type ∈ˢ (univ (f.level.eval ns) : V) := hmem
+    rw [hl, heq] at hmem'
+    exact hmem'
+  | Γ, f :: fs, ρ, a :: as, i + 1, ⟨hf, hfs⟩, hρ, hi, ⟨ha, has⟩ => by
+    obtain ⟨hwd, -, -, -, heq, hmem⟩ := holds_of_typedJ hM hE ns hf.2.1 ρ hρ
+    have hty : IsTy (M.evalS ns ρ f.type) := IsTy_of_mem_univ hmem
+    have ha' : a ∈ˢ M.evalS ns ρ f.type := heq ▸ ha
+    have h := fieldsWF_prop hM hE ns hne h0 (i := i) hfs (SModel.SatS.cdecl hρ hwd hty ha')
+      (by simpa using hi) has
+    simpa [List.reverse_cons, List.append_assoc] using h
 
 /-- **Typed arguments fit their telescope**, read at a valuation satisfying their context. -/
 theorem fitsS_of_argsWF (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (ns : List Nat)
@@ -396,10 +504,68 @@ section Block
 variable {M : SModel V} {pg : ProjGuardPolicy} {E ET E' : Env} {eqs eqs' : Equation → Prop}
   {inEnv : InductDecl → Prop} {d : InductDecl}
 
+/-- **A declared type former's type stands for the block's telescope**, the parameters and then its
+indices, at its level: its well-formedness, read in the model. The type may be written so, or a
+definition may hide it. -/
+theorem former_standsFor
+    (hwf : Block.WF (typedJ false pg E eqs .safe) inEnv (typedJ false pg ET eqs .safe) d)
+    (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs)
+    {j : Nat} (hj : j < d.norig) {t : InductiveType} (ht : d.types[j]? = some t) (ns : List Nat) :
+    StandsFor M ns t.type (d.params ++ t.indices) t.level := by
+  have htm : t ∈ d.types.take d.norig :=
+    List.mem_of_getElem? (by rw [List.getElem?_take_of_lt hj]; exact ht)
+  obtain ⟨-, -, -, hwfT, -⟩ := hwf
+  obtain ⟨-, -, -, hT⟩ := hwfT t (List.mem_of_getElem? ht)
+  rw [container_of_declared htm] at hT
+  obtain ⟨v, hv⟩ := hT
+  obtain ⟨-, -, -, -, heq, -⟩ := holds_of_typedJ hM hE ns hv [] .nil
+  exact heq
+
+/-- A declared type former is a member of the product over the block's telescope, a telescope of
+types. -/
+theorem former_mem
+    (hwf : Block.WF (typedJ false pg E eqs .safe) inEnv (typedJ false pg ET eqs .safe) d)
+    (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (hM' : M.Models E' eqs' .safe)
+    (hrec : ∀ ci ∈ Block.blockInfos d false, E'.lookup ci.name = some ci)
+    {j : Nat} (hj : j < d.norig) {t : InductiveType} (ht : d.types[j]? = some t)
+    {ns : List Nat} (hns : ns.length = d.uvars) :
+    M.const t.name ns ∈ˢ piTele (teleS M ns (d.params ++ t.indices) [])
+        (fun as => M.evalS ns (as.reverse ++ []) (.sort t.level)) ∧
+      TeleTy (teleS M ns (d.params ++ t.indices) []) := by
+  have htm : t ∈ d.types.take d.norig :=
+    List.mem_of_getElem? (by rw [List.getElem?_take_of_lt hj]; exact ht)
+  have heq := former_standsFor hwf hM hE hj ht ns
+  obtain ⟨-, -, hwfP, hwfT, -⟩ := hwf
+  obtain ⟨-, -, hwfI, -⟩ := hwfT t (List.mem_of_getElem? ht)
+  -- the record of the type former, a member of its declared type
+  have hci : Block.typeInfo d false t ∈ Block.blockInfos d false := by
+    simp only [Block.blockInfos, List.mem_append, List.mem_map]
+    exact .inl (.inl ⟨t, htm, rfl⟩)
+  obtain ⟨-, -, hmem⟩ := hM'.const (hrec _ hci)
+    (by simpa using Block.blockInfos_allowed d false _ hci) ns hns
+  refine ⟨?_, teleTy_of_telWF hM hE ns (telWF_append hwfP (by simpa using hwfI)) .nil⟩
+  rw [← evalS_forallTel, ← show M.evalS ns [] t.type = _ from heq]
+  exact hmem
+
+/-- **A member of a declared type former gives the application clauses** of the parameters and
+indices it is at (`spineOk_of_mem_appList`). -/
+theorem former_spineOk
+    (hwf : Block.WF (typedJ false pg E eqs .safe) inEnv (typedJ false pg ET eqs .safe) d)
+    (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (hM' : M.Models E' eqs' .safe)
+    (hrec : ∀ ci ∈ Block.blockInfos d false, E'.lookup ci.name = some ci)
+    {j : Nat} (hj : j < d.norig) {t : InductiveType} (ht : d.types[j]? = some t)
+    {ns : List Nat} (hns : ns.length = d.uvars) {ps is : List V} {x : V}
+    (hps : ps.length = d.nparams) (his : is.length = t.indices.length)
+    (hx : x ∈ˢ appList (M.const t.name ns) (ps ++ is)) :
+    SpineOk (M.const t.name ns) (ps ++ is) := by
+  obtain ⟨hmem, hTT⟩ := former_mem hwf hM hE hM' hrec hj ht hns
+  exact spineOk_of_mem_appList _ hmem hTT
+    (Nat.le_of_eq (by simp [hps, his, InductDecl.nparams])) hx
+
 /-- **A member of a declared type former is at parameters and indices that fit the block's
-telescopes**: the type former's declared type is the product over the parameters and its indices
-(its well-formedness, read in the model), and a member of the application gives the application
-clauses (`spineOk_of_mem_appList`). -/
+telescopes**: the type former's declared type stands for the product over the parameters and its
+indices (`former_mem`), and a member of the application gives the application clauses
+(`former_spineOk`). -/
 theorem params_fit_of_mem
     (hwf : Block.WF (typedJ false pg E eqs .safe) inEnv (typedJ false pg ET eqs .safe) d)
     (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs) (hM' : M.Models E' eqs' .safe)
@@ -410,31 +576,9 @@ theorem params_fit_of_mem
     (hne : appList (M.const t.name ns) (ps ++ is) ≠ pt)
     (hx : x ∈ˢ appList (M.const t.name ns) (ps ++ is)) :
     FitsS (teleS M ns d.params []) ps ∧ FitsS (teleS M ns t.indices ps.reverse) is := by
-  have htm : t ∈ d.types.take d.norig :=
-    List.mem_of_getElem? (by rw [List.getElem?_take_of_lt hj]; exact ht)
-  have hcont := container_of_declared htm
-  obtain ⟨-, -, hwfP, hwfT, -⟩ := hwf
-  obtain ⟨-, -, hwfI, hT⟩ := hwfT t (List.mem_of_getElem? ht)
-  rw [hcont] at hT
-  obtain ⟨v, hv⟩ := hT
-  -- the record of the type former, a member of its declared type
-  have hci : Block.typeInfo d false t ∈ Block.blockInfos d false := by
-    simp only [Block.blockInfos, List.mem_append, List.mem_map]
-    exact .inl (.inl ⟨t, htm, rfl⟩)
-  obtain ⟨-, -, hmem⟩ := hM'.const (hrec _ hci)
-    (by simpa using Block.blockInfos_allowed d false _ hci) ns hns
-  -- its declared type is the product over the block's telescopes
-  obtain ⟨-, -, -, -, heq, -⟩ := holds_of_typedJ hM hE ns hv [] .nil
-  have hmem' : M.const t.name ns ∈ˢ piTele (teleS M ns (d.params ++ t.indices) [])
-      fun as => M.evalS ns (as.reverse ++ []) (.sort t.level) := by
-    rw [← evalS_forallTel, ← heq]
-    exact hmem
-  have hTT : TeleTy (teleS M ns (d.params ++ t.indices) []) :=
-    teleTy_of_telWF hM hE ns (telWF_append hwfP (by simpa using hwfI)) .nil
-  have hlen : (ps ++ is).length = (d.params ++ t.indices).length := by
-    simp [hps, his, InductDecl.nparams]
-  have hsp := spineOk_of_mem_appList _ hmem' hTT (Nat.le_of_eq hlen) hx
-  have hfit := fitsS_of_spineOk hmem' hsp hne hlen
+  have hsp := former_spineOk hwf hM hE hM' hrec hj ht hns hps his hx
+  have hfit := fitsS_of_spineOk (former_mem hwf hM hE hM' hrec hj ht hns).1 hsp hne
+    (by simp [hps, his, InductDecl.nparams])
   rw [fitsS_teleS_append M ns _ _ [] ps is (by simpa [InductDecl.nparams] using hps),
     List.append_nil] at hfit
   exact hfit
@@ -463,6 +607,43 @@ theorem ctor_fit_declared
     rw [FitsS.length hps, ← telDefEq_length hrest'.1]
   exact (fitsS_teleS_append M ns _ _ [] ps fs (by simpa using hl)).mpr
     ⟨hpsC, by simpa using hfsD⟩
+
+/-- **The fields of a declared constructor are propositions where the level of the block has the
+value `0`**, along a fit of the binders before them in the constructor's declared type, unless the
+block is declared in `Prop` (`fieldsWF_prop`). -/
+theorem ctor_fields_prop
+    (hwf : Block.WF (typedJ false pg E eqs .safe) inEnv (typedJ false pg ET eqs .safe) d)
+    (hM : M.Models E eqs .safe) (hE : EnvClosed E eqs)
+    (hMT : M.Models ET eqs .safe) (hET : EnvClosed ET eqs)
+    {j : Nat} {c : Constructor} (hdc : (j, c) ∈ d.ctors) (hcont : d.containerOf j = none)
+    {ns : List Nat} (hne : ¬ d.resultLevel ≈ VLevel.zero) (h0 : d.resultLevel.eval ns = 0)
+    {i : Nat} (hi : i < c.fields.length) {zs : List V}
+    (hfit : FitsS (teleS M ns ((c.params ++ c.fields.map (·.dom)).take (d.nparams + i)) []) zs) :
+    M.evalS ns zs.reverse
+      ((c.params ++ c.fields.map (·.dom)).getD (d.nparams + i) (.sort .zero)) ∈ˢ (univ 0 : V) := by
+  obtain ⟨-, -, hwfP, -, hwfC⟩ := hwf
+  obtain ⟨hfwf, -, -, hrest⟩ := hwfC (j, c) hdc
+  have hrest' : Block.Judgment.TelDefEq (typedJ false pg ET eqs .safe) d.uvars [] c.params
+      d.params ∧ Block.Judgment.IsType (typedJ false pg ET eqs .safe) d.uvars [] (d.ctorType j c) := by
+    simpa [hcont] using hrest
+  have hcp : d.nparams = c.params.length := (telDefEq_length hrest'.1).symm
+  rw [hcp] at hfit ⊢
+  rw [show (c.params ++ c.fields.map (·.dom)).take (c.params.length + i) =
+    c.params ++ (c.fields.map (·.dom)).take i by
+      rw [List.take_append, List.take_of_length_le (by omega), Nat.add_sub_cancel_left]] at hfit
+  -- the fit splits into the parameters and the fields before the `i`-th
+  have hlen : c.params.length ≤ zs.length := by rw [FitsS.length hfit]; simp
+  obtain ⟨ps, as, rfl, hps⟩ : ∃ ps as, zs = ps ++ as ∧ ps.length = c.params.length :=
+    ⟨zs.take c.params.length, zs.drop c.params.length, (List.take_append_drop _ _).symm,
+      List.length_take_of_le hlen⟩
+  obtain ⟨hpsC, hfs⟩ := (fitsS_teleS_append M ns _ _ [] ps as hps).mp hfit
+  have hsat : M.SatS ns (d.params.reverse.map .cdecl) ps.reverse := by
+    simpa using satS_of_telWF hM hE ns hwfP .nil
+      (fitsS_of_telDefEq_left hMT hET ns hrest'.1 .nil hpsC)
+  have h := fieldsWF_prop hMT hET ns hne h0 hfwf hsat hi (by simpa using hfs)
+  rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
+    ← List.getD_eq_getElem?_getD, List.reverse_append]
+  exact h
 
 /-- **A block in a model of its environment has its interface there** (`SpecBlockInModel`): its
 recursors are members of their types (their records), and its constructors applied along fits of

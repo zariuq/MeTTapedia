@@ -1338,7 +1338,7 @@ theorem accept_exact (scope : Option Frame) (bs : Bindings) (args values : List 
       intro found _
       cases mergeBindings bs found <;> rfl
 
-theorem provided_exact (scope : Option Frame) (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem provided_exact (scope : Option Frame) (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (bs : Bindings) (name : String) (args : List Pattern) :
     (columns scope args).read (fun request =>
         Engine.builtinRelationTuples lang name request ++ env.tuples name request) bs =

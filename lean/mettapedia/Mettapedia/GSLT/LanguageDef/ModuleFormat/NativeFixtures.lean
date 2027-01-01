@@ -112,7 +112,7 @@ def unannotatedRule : RewriteRule where
   left := .apply "Nil" []
   right := .apply "Nil" []
 
-def complete : LanguageDef where
+def complete : LanguageDef.Source where
   name := "Complete λ\n\"interchange\"\\data"
   types := types
   terms := terms
@@ -122,23 +122,23 @@ def complete : LanguageDef where
     ⟨"unannotated", [], [], .apply "Nil" [], .apply "Nil" [], none⟩]
   rewrites := [annotatedRule, annotatedRule, unannotatedRule]
 
-def minimal : LanguageDef where
+def minimal : LanguageDef.Source where
   name := "Minimal"
   types := []
   terms := []
   equations := []
   rewrites := []
 
-def cores : List (String × LanguageDef) := [
+def cores : List (String × LanguageDef.Source) := [
   ("minimal", minimal), ("complete", complete), ("regex", RegexTheory.theory)]
 
-def coreText (language : LanguageDef) : String := Text.render (Wire.language language)
+def coreText (language : LanguageDef.Source) : String := Text.render (Wire.language language)
 
-def readCore? (source : String) : Option LanguageDef :=
+def readCore? (source : String) : Option LanguageDef.Source :=
   (Text.read? source).bind Wire.language?
 
 /-- Exact recovery includes all fields, not only declaration counts. -/
-theorem readCore_coreText (language : LanguageDef) :
+theorem readCore_coreText (language : LanguageDef.Source) :
     readCore? (coreText language) = some language := by
   simp [readCore?, coreText, Wire.language_roundtrip]
 
@@ -165,7 +165,7 @@ theorem dependency_occurrences_survive :
   rw [complete_recovery]
   rfl
 
-def decorated : ExtendedLanguageDef exportLayer := ⟨complete, ["Proc", "Name"]⟩
+def decorated : LanguageDef exportLayer := ⟨complete, ["Proc", "Name"]⟩
 
 def decoratedText : String := Portable.renderTheory "exports/1" Portable.exportsCodec decorated
 
@@ -179,7 +179,7 @@ theorem wrong_layer_schema_refused :
 
 def origin : Term := .application "Origin" [.string "fixture/complete", .natural 1]
 
-def entry : Entry Term Term (ExtendedLanguageDef exportLayer) :=
+def entry : Entry Term Term (LanguageDef exportLayer) :=
   ⟨origin, .string "Complete", decorated⟩
 
 def entriesText : String := Portable.renderEntries "exports/1" Portable.exportsCodec [entry, entry]
@@ -210,7 +210,7 @@ theorem recovered_export_is_complete :
 
 /-- These have well-formed physical terms but malformed complete-core schemas. -/
 def refusedCores : List (String × Term) := [
-  ("wrong-version", .application "LanguageDefV3"
+  ("wrong-version", .application "LanguageDefV4"
     [.string "bad", .symbol "LNil", .symbol "LNil", .symbol "LNil", .symbol "LNil"]),
   ("missing-core-field", .application "LanguageDefV2"
     [.string "bad", .symbol "LNil", .symbol "LNil", .symbol "LNil"]),

@@ -23,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax Match ScopedReduction
 open ContextualStep (NoncontextualPremises BasePremiseEvaluator engineBasePremises)
 open Engine (RelationEnv)
 
-theorem nonrecursive_premises (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem nonrecursive_premises (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (first second : Pattern → List Pattern) (sites : Pattern) {ps : List Premise}
     (simple : NoncontextualPremises ps) (bs : Bindings) :
     premisesUsing base lang first sites ps bs = premisesUsing base lang second sites ps bs := by
@@ -41,7 +41,7 @@ theorem nonrecursive_premises (base : BasePremiseEvaluator) (lang : LanguageDef)
         inner (ReferenceStep.bodySites sites collection parameter) b
     rw [premisesUsing, premisesUsing, premiseUsing, premiseUsing, funext same, funext (rest sites)]
 
-theorem scoped_root_stable (env : RelationEnv) (lang : LanguageDef)
+theorem scoped_root_stable (env : RelationEnv) (lang : LanguageDef.Source)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (fuel : ℕ) (source : Pattern) :
     reductsUsing env lang (fuel + 1) source = rewriteStepWithPremisesUsing env lang source := by
@@ -53,7 +53,7 @@ theorem scoped_root_stable (env : RelationEnv) (lang : LanguageDef)
   intro b _
   rw [nonrecursive_premises _ _ _ (fun _ => []) _ (nonrecursive rule member)]
 
-theorem scoped_root_iff_fixed (env : RelationEnv) (lang : LanguageDef)
+theorem scoped_root_iff_fixed (env : RelationEnv) (lang : LanguageDef.Source)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (source target : Pattern) :
     target ∈ rewriteStepWithPremisesUsing env lang source ↔ ReferenceStep.Fixed.Step env lang source target := by
@@ -64,7 +64,7 @@ theorem scoped_root_iff_fixed (env : RelationEnv) (lang : LanguageDef)
     rw [← scoped_root_stable env lang nonrecursive n source]
     exact later _ (by omega)
 
-theorem mem_scoped_root_iff_step (env : RelationEnv) (lang : LanguageDef)
+theorem mem_scoped_root_iff_step (env : RelationEnv) (lang : LanguageDef.Source)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (source target : Pattern) :

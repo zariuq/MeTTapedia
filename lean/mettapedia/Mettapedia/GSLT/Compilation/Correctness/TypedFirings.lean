@@ -135,13 +135,13 @@ inductive Sequence :
       Sequence Γ locals before (p :: ps) (d :: ds) (proof :: proofs) after (first ++ rest)
 end
 
-variable {l : LanguageDef} (env : RelationEnv) (sites : Sites l) (free : FreeTypeContext)
+variable {l : LanguageDef.Source} (env : RelationEnv) (sites : Sites l) (free : FreeTypeContext)
 
 abbrev compile : Program l.rewrites.length :=
   ⟨(RequestInputs.translate .schematic env l).query,sites.Site,sites.index,sites.formation,
     fun i => RequestInputs.encode .schematic (sites.rule i)⟩
 
-abbrev typing (l : LanguageDef) (free : FreeTypeContext) : Typing := HasType l free
+abbrev typing (l : LanguageDef.Source) (free : FreeTypeContext) : Typing := HasType l free
 
 theorem fromImage_eq (direct : sites.direct) :
     fromImage (RequestInputs.translate .schematic env l) sites.Site sites.index sites.formation =
@@ -157,7 +157,7 @@ theorem read_exact (atSite : Frame) (j : String) (args : List Pattern) (bs : Bin
   simp only [readRelation, RequestInputs.translate, ToTransform.translate, ScopedPatterns.accept_exact,
     ScopedPatterns.provided_exact, Guard.read_query, Guard.query]
 
-theorem fresh_exact (l : LanguageDef) (atSite : Frame) (c : FreshnessCondition) (bs : Bindings) :
+theorem fresh_exact (l : LanguageDef.Source) (atSite : Frame) (c : FreshnessCondition) (bs : Bindings) :
     (Inspection.fresh bs (ScopedPatterns.nameOperand (some atSite) c.varName)
         (ScopedPatterns.subject (some atSite) c.term)).results =
       Guard.observe (some atSite) env l bs (.freshness c) := by

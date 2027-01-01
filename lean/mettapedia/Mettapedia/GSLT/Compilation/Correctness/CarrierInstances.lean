@@ -26,12 +26,12 @@ open Mettapedia.GSLT.LanguageDef
 open WellSorted (FreeTypeContext)
 open TypedFirings (Fires)
 
-structure Entry (l : Syntax.LanguageDef) where
+structure Entry (l : Syntax.LanguageDef.Source) where
   atom : String
   sort : String
   valid : CarrierWellSorted.BuiltinAtomHasType l atom (.base sort)
 
-variable {l : Syntax.LanguageDef} {F : FreeTypeContext} {Γ : List TypeExpr}
+variable {l : Syntax.LanguageDef.Source} {F : FreeTypeContext} {Γ : List TypeExpr}
 
 def Entry.rule (v : Entry l) : GrammarRule where
   label := v.atom
@@ -39,7 +39,7 @@ def Entry.rule (v : Entry l) : GrammarRule where
   params := []
   syntaxPattern := []
 
-def stage (xs : List (Entry l)) : Syntax.LanguageDef :=
+def stage (xs : List (Entry l)) : Syntax.LanguageDef.Source :=
   { l with terms := l.terms ++ xs.map Entry.rule }
 
 theorem includes {xs ys : List (Entry l)} (h : xs ⊆ ys) :
@@ -56,7 +56,7 @@ theorem left (xs ys : List (Entry l)) : (stage xs).terms ⊆ (stage (xs ++ ys)).
 theorem right (xs ys : List (Entry l)) : (stage ys).terms ⊆ (stage (xs ++ ys)).terms :=
   includes (fun _ m => List.mem_append_right _ m)
 
-theorem directed (l : Syntax.LanguageDef) (F : FreeTypeContext) :
+theorem directed (l : Syntax.LanguageDef.Source) (F : FreeTypeContext) :
     Directed (· ≤ ·) (fun xs : List (Entry l) => WellSorted.HasType (stage xs) F) :=
   fun xs ys => ⟨xs ++ ys, fun _ _ _ => WellSorted.HasType.of_terms_subset (left xs ys),
     fun _ _ _ => WellSorted.HasType.of_terms_subset (right xs ys)⟩
@@ -196,7 +196,7 @@ theorem empty_iff {p a} :
   simp [stage]
 
 theorem literal_required (word : String) :
-    let l := Syntax.LanguageDef.ofCore "Words" [⟨"Text",.builtinString⟩] [] [] []
+    let l := Syntax.LanguageDef.Source.ofRows "Words" [⟨"Text",.builtinString⟩] [] [] []
     let t := Pattern.apply word []
     let a := TypeExpr.base "Text"
     CarrierWellSorted.HasType l .empty [] t a ∧
@@ -208,16 +208,16 @@ theorem literal_required (word : String) :
   refine ⟨yes,?_,formation.mp yes⟩
   intro h
   have yes' := WellSorted.checkHasType_complete_of_object h (by rfl)
-  simp [WellSorted.checkHasType,lang,t,Syntax.LanguageDef.ofCore] at yes'
+  simp [WellSorted.checkHasType,lang,t,Syntax.LanguageDef.Source.ofRows] at yes'
 
 theorem bad_integer (word : String) (invalid : word.toInt? = none) :
     ¬ CarrierWellSorted.HasType
-      (Syntax.LanguageDef.ofCore "Whole" [⟨"N",.builtinInt⟩] [] [] []) .empty []
+      (Syntax.LanguageDef.Source.ofRows "Whole" [⟨"N",.builtinInt⟩] [] [] []) .empty []
       (.apply word []) (.base "N") := by
   intro h
   have checked := CarrierWellSorted.checkHasType_complete_of_object h (by rfl)
   simp [CarrierWellSorted.checkHasType,CarrierWellSorted.checkBuiltinAtomHasType,
-    Syntax.LanguageDef.ofCore,CarrierWellSorted.carrierAcceptsAtom,invalid] at checked
+    Syntax.LanguageDef.Source.ofRows,CarrierWellSorted.carrierAcceptsAtom,invalid] at checked
 
 #print axioms compiled
 #print axioms literal_required

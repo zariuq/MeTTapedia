@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
 public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 
 /-!
-# Construction algebras derived from a LanguageDef grammar
+# Construction algebras derived from a LanguageDef.Source grammar
 
 Constructor identities are positions in the existing structural compiler's
 output, not a second list of language-specific names. Their ordered input
@@ -137,7 +137,7 @@ theorem assemble_derives
 mutual
   /-- A construction route cannot invent a derivation of the compiled grammar. -/
   theorem evaluate_derives
-      {binding : Binding} {language : LanguageDef} {rules : List CompiledRule}
+      {binding : Binding} {language : LanguageDef.Source} {rules : List CompiledRule}
       (compiled : compileRules? binding language = some rules)
       {sort : String} (route : ConstructionTree (syntaxAlgebra rules) sort) :
       CompiledDerives rules sort
@@ -152,7 +152,7 @@ mutual
     termination_by structural route
 
   theorem evaluateArguments_valid
-      {binding : Binding} {language : LanguageDef} {rules : List CompiledRule}
+      {binding : Binding} {language : LanguageDef.Source} {rules : List CompiledRule}
       (compiled : compileRules? binding language = some rules)
       {sorts : List String}
       (arguments : ConstructionArguments (syntaxAlgebra rules) sorts) :
@@ -165,9 +165,9 @@ mutual
 end
 
 /-- Syntax observation of a constructed route is authorized by the original
-LanguageDef, not merely by a separately authored signature. -/
+LanguageDef.Source, not merely by a separately authored signature. -/
 theorem evaluate_source_derives
-    {binding : Binding} {language : LanguageDef} {rules : List CompiledRule}
+    {binding : Binding} {language : LanguageDef.Source} {rules : List CompiledRule}
     (compiled : compileRules? binding language = some rules)
     {sort : String} (route : ConstructionTree (syntaxAlgebra rules) sort) :
     Derives language sort
@@ -232,7 +232,7 @@ end
 Neither a finite witness inventory nor an independent syntax definition is
 used in either direction. -/
 theorem source_derives_iff_route
-    {binding : Binding} {language : LanguageDef} {rules : List CompiledRule}
+    {binding : Binding} {language : LanguageDef.Source} {rules : List CompiledRule}
     (compiled : compileRules? binding language = some rules)
     (sort : String) (tokens : List String) (tree : Pattern) :
     Derives language sort tokens tree ↔

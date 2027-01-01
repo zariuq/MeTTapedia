@@ -84,14 +84,40 @@ private def counts (m : ModuleData) : Option (Nat × Nat × Nat) := do
 #guard counts CPrevious.MeTTaCStylePresentation.module == some (66,13,0)
 #guard counts RhoCurrent.MeTTaRhoStylePresentation.module == some (94,13,0)
 #guard counts RhoPrevious.MeTTaRhoStylePresentation.module == some (89,13,0)
-#guard counts Indent.MeTTaIndentPresentation.module == some (68,15,0)
 #guard counts SExpr.MeTTaSExpressionPresentation.module == some (6,5,0)
 #guard counts FeatureScene.module == some (14,0,16)
 
-def profile (language : Except Error LanguageDef) (label : String) : Option (String × List TypeExpr) := do
+def profile (language : Except Error LanguageDef.Source) (label : String) : Option (String × List TypeExpr) := do
   let lang ← language.toOption
   let r ← lang.terms.find? (·.label == label)
   return (r.category,r.params.map TermParam.typeExpr)
+
+/-- Named blocks use two nonempty lists. The theorem syntax extends
+this grammar with two constructors and a comma-separated parameter
+list. Check the three additions together, including the field sorts. -/
+private def indentInventory : Bool := Id.run do
+  let some ds := (elaborateLexical [] Indent.MeTTaIndentPresentation.module).toOption
+    | return false
+  let fields := profile Indent.MeTTaIndentPresentation.language
+  let separators := ds.filterMap fun d => match d with
+    | .separator required cat delim => some (required,cat,delim)
+    | _ => none
+  let paramLists := separators.filter fun s => s.2.1 == "Parameter"
+  let size := counts Indent.MeTTaIndentPresentation.module
+  let exp := TypeExpr.base "Exp"
+  unless fields "SBlock" == some ("Stmt",[exp,.vec (.base "Row")]) &&
+      fields "OneRow" == some ("Row",[.vec (.base "Part")]) &&
+      separators.contains (true,"Row",";") && separators.contains (true,"Part","") do
+    return false
+  match fields "STheorem", fields "ParameterType" with
+  | none, none => return paramLists.isEmpty && size == some (72,17,0)
+  | some headShape, some paramShape =>
+    return headShape == ("Stmt",[exp,.vec (.base "Parameter"),exp]) &&
+      paramShape == ("Parameter",[exp,exp]) && paramLists == [(false,"Parameter",",")] &&
+      size == some (74,18,0)
+  | _, _ => return false
+
+#guard indentInventory
 
 Module ReplacingList {
   Theory Start() { Empty Terms { Old . Program ::= [Statement]; } }
@@ -170,7 +196,7 @@ theorem token_parser_and_list_boundary :
 
 /-- Without rewrite rows the ordinary object step of the static grammar
 is empty. Concrete lexical/layout directives govern its text reader. -/
-theorem stepFree {language : LanguageDef} (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
+theorem stepFree {language : LanguageDef.Source} (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (noRewrites : language.rewrites = []) :
     StaticPart.StepFree (LangDefStaticPart.semantics relations language) := by
   have eq : LangDefStaticPart.withoutRewrites language = language := by
@@ -197,7 +223,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 open scoped ComputedViews
 
-def features : LanguageDef := module_language_view% FeatureScene.language.toOption
+def features : LanguageDef.Source := module_language_view% FeatureScene.language.toOption
 
 theorem features_loaded : FeatureScene.language.toOption = some features := by decide +kernel
 

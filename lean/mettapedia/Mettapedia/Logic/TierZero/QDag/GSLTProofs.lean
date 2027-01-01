@@ -67,7 +67,7 @@ open Mettapedia.Logic.TierZero
 open Mettapedia.Logic.TierZero.QDag
 open Mettapedia.Logic.TierZero.Certification
 open Mettapedia.Logic.TierZero.Certification.Systems
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef RuleSchema)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef.Source RuleSchema)
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.InferenceExtension
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
@@ -2079,9 +2079,9 @@ theorem scopedEq_alphaEq_sound {c : ScopedEqClaim T}
     AlphaEq (c.lhs.toRaw ν) (c.rhs.toRaw ν) :=
   LayoutTerm.alphaEq_of_eraseLayout_eq ν hdL hdR (scopedEq_eraseLayout_sound h)
 
-/-- Bridge to `Pattern`: any Q-DAG-verified pure recorded equality over a `LanguageDef`'s
+/-- Bridge to `Pattern`: any Q-DAG-verified pure recorded equality over a `LanguageDef.Source`'s
 `LayoutTable` preserves `QDagPresentation.erasePattern`. -/
-theorem scopedEq_erasePattern_sound {L : LanguageDef}
+theorem scopedEq_erasePattern_sound {L : LanguageDef.Source}
     {TL : LayoutTable (BindingSyntax.signatureOf L)}
     {c : ScopedEqClaim TL}
     (h : Derives (ScopedEqRule TL []) ⟨[], c⟩) :
@@ -2422,7 +2422,7 @@ def expSuccConstructor : Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule :=
     params := [.simple "prev" (.base "Level")]
     syntaxPattern := [] }
 
-def expCorpusLanguage : LanguageDef :=
+def expCorpusLanguage : LanguageDef.Source :=
   { name := "qdag-doubling-corpus"
     types := [Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl.plain "Level"]
     terms := [expZeroConstructor, expSuccConstructor]
@@ -2430,15 +2430,15 @@ def expCorpusLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem expCorpusLanguage_validate : expCorpusLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
   · decide
   · decide
   · simp [expCorpusLanguage, expZeroConstructor, expSuccConstructor,
-      LanguageDef.typeNames, Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl.plain]
+      LanguageDef.Source.typeNames, Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl.plain]
   · simp [expCorpusLanguage, expZeroConstructor, expSuccConstructor,
-      LanguageDef.typeNames, Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl.plain,
+      LanguageDef.Source.typeNames, Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl.plain,
       Mettapedia.OSLF.MeTTaIL.Syntax.TermParam.typeExpr,
       Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.baseNames]
   · simp [expCorpusLanguage, expZeroConstructor, expSuccConstructor]
@@ -2460,7 +2460,7 @@ def expComposeRule : RuleSchema :=
     conclusion := judgmentChain (.apply "Succ" [.fvar "prev"]) (.fvar "src") (.fvar "dst") }
 
 def expCorpusDefinition : CalculusLanguageDef :=
-  { toLanguageDef := expCorpusLanguage
+  { toSource := expCorpusLanguage
     judgments := [judgmentDecl "Chain" 3]
     rules := [expBaseRule, expComposeRule] }
 
@@ -3678,7 +3678,7 @@ def betaRule : RuleSchema :=
     sideConditions := [.explicitSubstitution 0 0 1 2] }
 
 def betaCorpusDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "qdag-beta-sidecond-corpus"
+  { toSource := LanguageDef.Source.empty "qdag-beta-sidecond-corpus"
     judgments := [judgmentDecl "Beta" 3]
     rules := [betaRule] }
 

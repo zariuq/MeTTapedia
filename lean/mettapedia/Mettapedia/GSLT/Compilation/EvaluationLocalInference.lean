@@ -20,7 +20,7 @@ open Administration (rawRows)
 open Mettapedia.GSLT.LanguageDef.LogicExtension.LogicProgram (premiseRelationsAdmitted)
 open private canonical_context from Mettapedia.GSLT.Compilation.EvaluationReaderInventory
 
-def typeRows (l : LanguageDef) (context : RewriteRule → List (String × TypeExpr)) : LanguageDef :=
+def typeRows (l : LanguageDef.Source) (context : RewriteRule → List (String × TypeExpr)) : LanguageDef.Source :=
   {l with «rewrites» := l.rewrites.map (fun r => {r with typeContext := context r})}
 
 private theorem mapM_agrees {α β ε : Type} (f : α → Except ε β) (g : α → β) (xs : List α)
@@ -29,7 +29,7 @@ private theorem mapM_agrees {α β ε : Type} (f : α → Except ε β) (g : α 
   | nil => rfl
   | cons x xs ih => simp [agrees x List.mem_cons_self,ih (fun a mem => agrees a (List.mem_cons_of_mem _ mem)),bind,Except.bind,pure,Except.pure]
 
-private theorem no_queries (l : LanguageDef) (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
+private theorem no_queries (l : LanguageDef.Source) (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     inferLanguageSignatures l [] = .ok [] := by
   have none : ((languageSchemas l).flatMap (fun entry => entry.1.premises)) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
@@ -38,7 +38,7 @@ private theorem no_queries (l : LanguageDef) (empty : l.equations = []) (quiet :
     obtain ⟨r,ins,rfl⟩ := mem; exact quiet r ins
   simp [inferLanguageSignatures,inferSignatures,argumentCount,none,learn,learnedSignatures,queriedRelations,Except.map,pure,Except.pure]
 
-theorem infer_row_program (l : LanguageDef) (base : BaseGrammar l) (empty : l.equations = []) (fo : FirstOrderRows l)
+theorem infer_row_program (l : LanguageDef.Source) (base : BaseGrammar l) (empty : l.equations = []) (fo : FirstOrderRows l)
     (decl : ∀ r ∈ l.rewrites, r.bindings = none) (context : RewriteRule → List (String × TypeExpr))
     (localContexts : ∀ r ∈ l.rewrites, inferRuleTypeContext l [] r = .ok (context r)) :
     CheckedViews.inferOutput l = some (typeRows l context,[]) := by
@@ -77,7 +77,7 @@ theorem infer_row_program (l : LanguageDef) (base : BaseGrammar l) (empty : l.eq
   obtain ⟨total,inf,lang,rels⟩ := sort
   simp [CheckedViews.inferOutput,inf,lang,rels,install,Except.toOption,out]
 
-private theorem reads_of_views {source : LanguageDef.ModuleSource.Module} {language : LanguageDef} {sigs : List LogicRelationDecl}
+private theorem reads_of_views {source : LanguageDef.ModuleSource.Module} {language : LanguageDef.Source} {sigs : List LogicRelationDecl}
     (views : CheckedViews.views [] source = some (language,sigs)) :
     ∃ e, ModuleProgram.read [] source = .ok e ∧ e.language = language ∧ e.signatures = sigs := by
   unfold CheckedViews.views elaborateWithLogic withEntry at views

@@ -51,7 +51,7 @@ theorem instantiate_weaken (v : ContextualValue) (ambient depth extra : Nat) (ar
 
 /-- Every moved explicit occurrence commutes with the real instance
 operation, for every contextual value and ambient context. -/
-theorem Move.instances {l : LanguageDef} {r : RewriteRule} {old new_ : MetavariableOccurrence} (m : Move l r old new_)
+theorem Move.instances {l : LanguageDef.Source} {r : RewriteRule} {old new_ : MetavariableOccurrence} (m : Move l r old new_)
     (v : ContextualValue) (ambient : Nat) :
     ∃ before after_, occurrenceDepthAtSite? r old.site old.path = some before ∧
       occurrenceDepthAtSite? (CoreReduction.etaLongRule l r) new_.site new_.path = some after_ ∧

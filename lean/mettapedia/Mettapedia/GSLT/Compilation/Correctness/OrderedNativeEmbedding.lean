@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Engine (RelationEnv)
 
 variable {s : Frame} {bs t : Bindings} {ps : List Premise} {ws : List Witness}
-  {cs : List Call} {L K : LanguageDef} {a : Call} {v : View} {E F : RelationEnv} {f : Image}
+  {cs : List Call} {L K : LanguageDef.Source} {a : Call} {v : View} {E F : RelationEnv} {f : Image}
 
 mutual
 theorem tree_map (plan : Plan) : ∀ w, stepTree (plan.proof w) = stepTree w
@@ -35,7 +35,7 @@ theorem children_map (plan : Plan) : ∀ ws, stepChildren (plan.proofs ws) = ste
   | .rule .. :: _ | .base .. :: _ | .forAll .. :: _ => rfl
 end
 
-theorem sequence_steps (v : View) (E : RelationEnv) (L : LanguageDef)
+theorem sequence_steps (v : View) (E : RelationEnv) (L : LanguageDef.Source)
     (h : ordered s bs ps ws = some (cs,t)) :
     sequence v E L s bs ps ws = some (cs.map Mark.step,t) := by
   induction ps generalizing s bs ws cs with
@@ -99,7 +99,7 @@ theorem restrict (h : Linked v f E L F K a) (shape : stepTree a.proof) :
     exact .rule left (same ▸ right) (fun c m => ih c m ((children_shape left).mp shape c m))
 
 theorem conservative (v : View) (E F : RelationEnv) (f : Image)
-    (L K : LanguageDef) (a : Call) (shape : stepTree a.proof) :
+    (L K : LanguageDef.Source) (a : Call) (shape : stepTree a.proof) :
     accepts v f E L F K a = Ordered.accepts f.plan L K a := by
   apply Bool.eq_iff_iff.mpr
   rw [accepts_iff,Ordered.accepts_iff]

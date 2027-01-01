@@ -828,9 +828,12 @@ fvar-matching LHS).
 \code{Languages/MeTTa/PeTTa/LPSoundness.lean} (255 lines) defines the compilation:
 
 \begin{lstlisting}[language=lean]
-def pettaSpaceToLangDef (s : PeTTaSpace) : LanguageDef where
-  rewrites := s.rules   -- LP-safe rules are premise-free, hence root-only
-  ...
+def pettaSpaceToLangDef (s : PeTTaSpace) : LanguageDef.Source where
+  name := "PeTTaSpace"
+  types := []
+  terms := []
+  equations := []
+  rewrites := s.rules
 
 def pettaSpaceToLPKB (s : PeTTaSpace) : KnowledgeBase mettailLPSig :=
   languageDefToLPKB (pettaSpaceToLangDef s)
@@ -1005,8 +1008,8 @@ formalized and compiled.
 \code{Unification.lean}       & 259 & unifyFuel soundness & 0 \\
 \code{UnificationMGU.lean}    & 229 & MGU factoring & 0 \\
 \code{UnificationComplete.lean} & 513 & \codepath{unifyFuel_exists_of_unifies} & 0 \\
-\code{UnificationCompletenessCanaries.lean} & 122 & occurs/non-occurs canaries & 0 \\
-\code{PropositionalConnectionChainer.lean} & 1{,}245 & DFS soundness/completeness & 0 \\
+\code{UnificationCompleteness\allowbreak Canaries.lean} & 122 & occurs/non-occurs canaries & 0 \\
+\code{PropositionalConnection\allowbreak Chainer.lean} & 1{,}245 & DFS soundness/completeness & 0 \\
 \code{PropositionalChainer.lean} & 265 & propositional chainer & 0 \\
 \code{FirstOrderConnectionTrace.lean} & 1{,}440 & FO connection trace & 0 \\
 \code{MeTTaILBridge.lean}     & 847 & commutation, LP completeness & 0 \\

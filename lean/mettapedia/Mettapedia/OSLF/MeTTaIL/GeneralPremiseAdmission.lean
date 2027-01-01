@@ -36,7 +36,7 @@ theorem namesAvailable_sound (available required : List String)
 def lookupRuleType? (rule : RewriteRule) (name : String) : Option TypeExpr :=
   (rule.typeContext.find? fun entry => entry.1 == name).map Prod.snd
 
-def collectionElement? (language : LanguageDef) (type : TypeExpr) :
+def collectionElement? (language : LanguageDef.Source) (type : TypeExpr) :
     Option (CollType × TypeExpr) :=
   match type with
   | .collection kind element => some (kind, element)
@@ -52,7 +52,7 @@ def collectionElement? (language : LanguageDef) (type : TypeExpr) :
       | _ => none
   | _ => none
 
-def sourceType? (language : LanguageDef) (rule : RewriteRule) : Pattern → Option TypeExpr
+def sourceType? (language : LanguageDef.Source) (rule : RewriteRule) : Pattern → Option TypeExpr
   | .fvar name => lookupRuleType? rule name
   | .apply constructor _ =>
       match language.terms.filter fun declaration => declaration.label == constructor with
@@ -60,7 +60,7 @@ def sourceType? (language : LanguageDef) (rule : RewriteRule) : Pattern → Opti
       | _ => none
   | _ => none
 
-def schemaValuesChecked (language : LanguageDef) (rule : RewriteRule)
+def schemaValuesChecked (language : LanguageDef.Source) (rule : RewriteRule)
     (bound : List TypeExpr) : List Pattern → List TypeExpr → Bool
   | [], [] => true
   | pattern :: patterns, type :: types =>
@@ -69,7 +69,7 @@ def schemaValuesChecked (language : LanguageDef) (rule : RewriteRule)
         schemaValuesChecked language rule bound patterns types
   | _, _ => false
 
-theorem schemaValuesChecked_sound {language : LanguageDef} {rule : RewriteRule}
+theorem schemaValuesChecked_sound {language : LanguageDef.Source} {rule : RewriteRule}
     {bound : List TypeExpr} {patterns : List Pattern} {types : List TypeExpr}
     (checked : schemaValuesChecked language rule bound patterns types = true) :
     List.Forall₂ (HasType language (fun name => lookupRuleType? rule name) bound) patterns types := by
@@ -85,7 +85,7 @@ theorem schemaValuesChecked_sound {language : LanguageDef} {rule : RewriteRule}
           simp only [schemaValuesChecked, Bool.and_eq_true] at checked
           exact .cons (SchemaTyping.checkSchemaType_sound checked.1) (ih checked.2)
 
-theorem schemaValuesChecked_complete_objects {language : LanguageDef} {rule : RewriteRule}
+theorem schemaValuesChecked_complete_objects {language : LanguageDef.Source} {rule : RewriteRule}
     {bound : List TypeExpr} {patterns : List Pattern} {types : List TypeExpr}
     (typed : List.Forall₂
       (HasType language (fun name => lookupRuleType? rule name) bound) patterns types)
@@ -115,7 +115,7 @@ def queryOutputNames (arguments : List Pattern) (modes : List RelationArgMode) :
     | .input => []
     | .output => argument.freeFvarNames
 
-def premiseFlow (language : LanguageDef) (provider : ProviderSnapshot)
+def premiseFlow (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (available : List String) : Premise → FlowResult
   | .relationQuery relation arguments =>
@@ -155,7 +155,7 @@ def premiseFlow (language : LanguageDef) (provider : ProviderSnapshot)
           then some () else none
       ⟨available, available.contains collection && typed.isSome && localFlow.supported⟩
 
-def premisesFlow (language : LanguageDef) (provider : ProviderSnapshot)
+def premisesFlow (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) : List String → List Premise → FlowResult
   | available, [] => ⟨available, true⟩
   | available, premise :: premises =>
@@ -163,13 +163,13 @@ def premisesFlow (language : LanguageDef) (provider : ProviderSnapshot)
       let tail := premisesFlow language provider rule spec next.available premises
       ⟨tail.available, next.supported && tail.supported⟩
 
-@[simp] theorem forall_flow_preserves_available (language : LanguageDef)
+@[simp] theorem forall_flow_preserves_available (language : LanguageDef.Source)
     (provider : ProviderSnapshot) (rule : RewriteRule) (spec : RuleBindingSpec)
     (available : List String) (collection parameter : String) (body : Premise) :
     (premiseFlow language provider rule spec available
       (.forAll collection parameter body)).available = available := rfl
 
-def rulePremisesAdmitted (language : LanguageDef) (provider : ProviderSnapshot)
+def rulePremisesAdmitted (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) : Bool :=
   let flow := premisesFlow language provider rule spec rule.left.freeFvarNames rule.premises
   flow.supported && namesAvailable flow.available rule.right.freeFvarNames
@@ -191,13 +191,13 @@ def stepSources : Premise → List Pattern
   | .forAll _ _ body => stepSources body
   | _ => []
 
-def checkStepStratification (language : LanguageDef) : Bool :=
+def checkStepStratification (language : LanguageDef.Source) : Bool :=
   language.rewrites.zipIdx.all fun (rule, parentIndex) =>
     (rule.premises.flatMap stepSources).all fun source =>
       language.rewrites.zipIdx.all fun (candidate, childIndex) =>
         !(potentialChild source candidate) || decide (childIndex < parentIndex)
 
-theorem checkStepStratification_child (language : LanguageDef)
+theorem checkStepStratification_child (language : LanguageDef.Source)
     (checked : checkStepStratification language = true)
     (rule candidate : RewriteRule) (parentIndex childIndex : Nat)
     (parent : (rule, parentIndex) ∈ language.rewrites.zipIdx)

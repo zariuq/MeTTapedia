@@ -5,7 +5,7 @@
 ;
 ; Generated from revDeclsKernelReachabilitySig via the generic LF-signature
 ; renderer.  This is the reverse-table side of the one-table bridge: the
-; self-interpreter table, LanguageDef adapter, and kernel reachability
+; self-interpreter table, source grammar adapter, and kernel reachability
 ; signature share the same source declarations.  This file does not define a
 ; checker and does not validate traces.
 ; =============================================================================

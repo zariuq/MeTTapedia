@@ -49,7 +49,7 @@ theorem fixed_head_variable_never_stable {S : Signature.{0}}
 
 def quoteDropLaw : Law := equationLaw rhoCalc.equations[0] 0
 
-theorem encode_application_head {language : LanguageDef} {names : List String}
+theorem encode_application_head {language : LanguageDef.Source} {names : List String}
     {label : String} {arguments : List Pattern} {term : Term (signature language)}
     (encoded : encode language names (.apply label arguments) = some term) :
     ∃ operation children, term = .op operation children := by

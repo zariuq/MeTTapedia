@@ -26,11 +26,11 @@ def rule (head result : String) : RewriteRule :=
   { name := "", typeContext := [], premises := [requested],
     left := .apply head [.fvar "x"], right := .apply result [.fvar "y"] }
 
-private def body (env : RelationEnv) (l : LanguageDef) (r : RewriteRule) (s t : Pattern) :=
+private def body (env : RelationEnv) (l : LanguageDef.Source) (r : RewriteRule) (s t : Pattern) :=
   ∃ initial, initial ∈ matchRule r s ∧ ∃ final,
     (∃ ws, Fixed.PremisesValid env l (captureSites r) initial r.premises ws final) ∧ ruleReduct? r final = some t
 
-private theorem by_fields (env : RelationEnv) (l : LanguageDef) {r p : RewriteRule}
+private theorem by_fields (env : RelationEnv) (l : LanguageDef.Source) {r p : RewriteRule}
     (same : operationalRow r = operationalRow p) (s t : Pattern) : body env l r s t ↔ body env l p s t := by
   have left := congrArg RewriteRule.left same
   have right := congrArg RewriteRule.right same
@@ -45,7 +45,7 @@ private theorem by_fields (env : RelationEnv) (l : LanguageDef) {r p : RewriteRu
     congrFun (ruleReduct?_congr left right sites spec) b
   simp only [body, matchRule_congr left right premises spec, reduct, premises, sites]
 
-private theorem selected {l : LanguageDef} (choose : RewriteRule → Bool) (wanted : RewriteRule)
+private theorem selected {l : LanguageDef.Source} (choose : RewriteRule → Bool) (wanted : RewriteRule)
     (checked : (l.rewrites.filter choose).map operationalRow = [operationalRow wanted])
     (env : RelationEnv) (s t : Pattern) (complete : ∀ r b, b ∈ matchRule r s → choose r = true) :
     Fixed.Step env l s t ↔ body env l wanted s t := by
@@ -62,7 +62,7 @@ private theorem selected {l : LanguageDef} (choose : RewriteRule → Bool) (want
     obtain ⟨i,found⟩ := List.mem_iff_getElem?.mp (List.mem_filter.mp ok).1
     exact ⟨i,r,found,(by_fields env l same s t).mpr step⟩
 
-private theorem one_premise (env : RelationEnv) (l : LanguageDef) (sites : Pattern) (b : Bindings)
+private theorem one_premise (env : RelationEnv) (l : LanguageDef.Source) (sites : Pattern) (b : Bindings)
     (x : Pattern) (read : applyBindings b (.fvar "x") = x)
     (fresh : b.find? (·.1 == "y") = none) (final : Bindings) :
     (∃ ws, Fixed.PremisesValid env l sites b [requested] ws final) ↔
@@ -75,11 +75,11 @@ private theorem one_premise (env : RelationEnv) (l : LanguageDef) (sites : Patte
   grind
 
 /-- The source rule lookup, allowing arbitrary names and inferred type contexts. -/
-def checkRoot (l : LanguageDef) (name head result : String) :=
+def checkRoot (l : LanguageDef.Source) (name head result : String) :=
   (l.rewrites.filter (fun r => possibleHead head r.left)).map operationalRow ==
     [operationalRow {rule head result with name := name}]
 
-theorem guest_root (l : LanguageDef) (name head result : String) (checked : checkRoot l name head result = true)
+theorem guest_root (l : LanguageDef.Source) (name head result : String) (checked : checkRoot l name head result = true)
     (env : RelationEnv) (x out : Pattern) :
     Fixed.Step env l (.apply head [x]) out ↔ ∃ y, Fixed.Step env l x y ∧ out = .apply result [y] := by
   let r := { rule head result with name := name }
@@ -119,10 +119,10 @@ private theorem wrapped_keepsCaptures (n : Layout) (sort head result : String) (
     Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList, hy, Ne.symm hx]
 
 /-- Compare the operational fields of all compatible installed rows, in source order. -/
-def checkPort (n : Layout) (l : LanguageDef) (sort head result : String) (i : Nat) :=
+def checkPort (n : Layout) (l : LanguageDef.Source) (sort head result : String) (i : Nat) :=
   (l.rewrites.filter (choose n sort head)).map operationalRow == [operationalRow (wrapped n sort head result i)]
 
-theorem contraction {a : Alphabet} {guest target : LanguageDef} (isolated : check a guest target = true)
+theorem contraction {a : Alphabet} {guest target : LanguageDef.Source} (isolated : check a guest target = true)
     (n : Layout) (sort head result : String) (i : Nat) (port : checkPort n target sort head result i = true)
     (env : RelationEnv) (x k output : Pattern) (ground : Ground a x) :
     Fixed.Step env target (.apply (n.reduce sort) [.apply head [x],k]) output ↔
@@ -166,7 +166,7 @@ open EquationRules (placeRow moves)
 
 /-- The wrapper returns to the same continuation on the actual installed
 machine-state sort. Only the input needs a typing witness. -/
-theorem physical_contraction {a : Alphabet} {guest : LanguageDef} (out : DerivedEvaluator.Output)
+theorem physical_contraction {a : Alphabet} {guest : LanguageDef.Source} (out : DerivedEvaluator.Output)
     (backend : out.installed.backend = .uniform) (isolated : check a guest out.entry.language.eraseBinderMetadata = true)
     (free : out.entry.language.eraseBinderMetadata.isEquationFree = true)
     (sort head result : String) (i : Nat)

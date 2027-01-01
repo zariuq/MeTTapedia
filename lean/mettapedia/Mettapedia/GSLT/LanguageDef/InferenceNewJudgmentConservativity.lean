@@ -274,14 +274,14 @@ def baseDefinition : CalculusLanguageDef :=
     rules := [] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem baseDefinition_valid :
     baseDefinition.isValid = true := by
-  have validate : baseDefinition.toLanguageDef.validate = [] := by
-    change (LanguageDef.empty "old-judgment-base").validate = []
+  have validate : baseDefinition.toSource.validate = [] := by
+    change (LanguageDef.Source.empty "old-judgment-base").validate = []
     exact emptyLanguage_validate "old-judgment-base"
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validate]
@@ -313,8 +313,8 @@ theorem delta_policy :
   decide
 
 theorem target_valid : (delta.apply base.1).isValid = true := by
-  have validate : (delta.apply base.1).toLanguageDef.validate = [] := by
-    change (LanguageDef.empty "old-judgment-base").validate = []
+  have validate : (delta.apply base.1).toSource.validate = [] := by
+    change (LanguageDef.Source.empty "old-judgment-base").validate = []
     exact emptyLanguage_validate "old-judgment-base"
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validate]

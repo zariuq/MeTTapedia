@@ -26,7 +26,7 @@ theorem CIGSLT.costWholeLanguage_labelDeterministic (source : CIGSLT) :
   have labelsNodup :
       (source.costWholeLanguage.terms.map (·.label)).Nodup := by
     rw [WrappableIGSLT.costWholeLanguage_terms]
-    exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       source.costCoreLanguage source.costCoreLanguage_validate
   exact List.inj_on_of_nodup_map labelsNodup leftMembership rightMembership
     labelEq

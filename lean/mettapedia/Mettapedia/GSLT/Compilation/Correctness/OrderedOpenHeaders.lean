@@ -26,11 +26,11 @@ open ContextSubstitution (Assignment substitute lift)
 open EngineCoded.Schematic.Uniform
 open Conversion (Claim Label rules dataOf)
 
-variable {v : View} {r : Schedule} {E F : RelationEnv} {L K : LanguageDef}
+variable {v : View} {r : Schedule} {E F : RelationEnv} {L K : LanguageDef.Source}
     {a c : Call} {i : Nat} {xs : List (List Mark)}
 
-def header (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (a : Call) : Option (Nat × List (List Mark)) := do
+def header (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (a : Call) : Option (Nat × List (List Mark)) := do
   let (i,xs) ← panels v E L a
   guard (r.Fits a)
   guard (r.phases.all fun d => decide (panels v F K (d.send a) =
@@ -61,8 +61,8 @@ theorem header_iff :
     simp [guard]
     exact sent
 
-def Supplied (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (i : Nat) (xs : List (List Mark)) : Prop :=
+def Supplied (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (i : Nat) (xs : List (List Mark)) : Prop :=
   ∀ (n : Nat) ms, xs[n]? = some ms → ∀ (j : Nat) c, (calls ms)[j]? = some c →
     Schedule.Sends v E L F K (r.slot i n) c
 

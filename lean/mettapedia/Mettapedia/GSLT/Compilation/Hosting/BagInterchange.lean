@@ -135,7 +135,7 @@ theorem hosts_result {rule : RuleInstance Expr} {sel : Selection Occ} {C : Conf}
   have restIs : rest = restm + frame.map encode := add_left_cancel before
   rw [afterBag, restIs, ← add_assoc, makes, Multiset.map_add]
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {program : List SRule}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List SRule}
 
 /-! ## Independent source steps -/
 
@@ -156,7 +156,7 @@ theorem bagStep_frame (compiled : compile language = .ok program) {m p : Multise
 
 /-- **Two independent steps from one bag**: they rewrite disjoint parts of it, each a source step of its part
 alone. -/
-def IndependentSteps (relEnv : RelationEnv) (language : LanguageDef) (a b b' : Multiset Pattern) : Prop :=
+def IndependentSteps (relEnv : RelationEnv) (language : LanguageDef.Source) (a b b' : Multiset Pattern) : Prop :=
   ∃ m m' p p' rest : Multiset Pattern, a = m + m' + rest ∧ b = p + m' + rest ∧ b' = m + p' + rest ∧
     BagStep relEnv language m p ∧ BagStep relEnv language m' p'
 

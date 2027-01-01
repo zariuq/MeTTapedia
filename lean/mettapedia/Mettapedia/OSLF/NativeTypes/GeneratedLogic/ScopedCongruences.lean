@@ -68,7 +68,7 @@ def flattenRule (rule : RewriteRule) : RewriteRule :=
   else { rule with premises := rule.premises.map (flattenPremise rule.left) }
 
 /-- **A language with its fitting scoped steps as congruences.** -/
-def flattenScoped (language : LanguageDef) : LanguageDef :=
+def flattenScoped (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with «rewrites» := language.rewrites.map flattenRule }
 
 /-- A premise is unchanged by flattening, or it is a fitting scoped step and becomes its congruence. -/
@@ -220,7 +220,7 @@ theorem matchLeft_flattenRule (mode : Inputs) (r : RewriteRule) (s : Pattern) :
 variable (relEnv : RelationEnv)
 
 /-- A fitting scoped step holds exactly where its congruence holds. -/
-theorem premiseValid_fits_iff {mode : Inputs} {language : LanguageDef} {left : Pattern} {extra : List Pattern}
+theorem premiseValid_fits_iff {mode : Inputs} {language : LanguageDef.Source} {left : Pattern} {extra : List Pattern}
     {inner : ScopedStepPremise} (fits : fitsScope left inner = true) {initial final : Bindings} {witness : Witness} :
     mode.PremiseValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial (.congruence inner.source inner.target) witness
         final ↔
@@ -247,7 +247,7 @@ theorem premiseValid_fits_iff {mode : Inputs} {language : LanguageDef} {left : P
       exact .step rfl moved stepped matched merged
 
 /-- **A premise holds alike flattened**, wherever the left side comes first among the binding sites. -/
-theorem premiseValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef} {left : Pattern} {extra : List Pattern}
+theorem premiseValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef.Source} {left : Pattern} {extra : List Pattern}
     {premise : Premise} {initial final : Bindings} {witness : Witness} :
     mode.PremiseValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial (flattenPremise left premise) witness final ↔
       mode.PremiseValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial premise witness final := by
@@ -256,7 +256,7 @@ theorem premiseValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef}
   · rw [flat]
     exact premiseValid_fits_iff relEnv fits
 
-theorem premisesValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef} {left : Pattern} {extra : List Pattern} :
+theorem premisesValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef.Source} {left : Pattern} {extra : List Pattern} :
     ∀ {premises : List Premise} {witnesses : List Witness} {initial final : Bindings},
       mode.PremisesValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial (premises.map (flattenPremise left)) witnesses
           final ↔
@@ -282,7 +282,7 @@ theorem premisesValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef
 
 /-- Each mode reads the same binding sites for the corresponding
 premise, including sites first mentioned in a request. -/
-theorem premisesValid_flattenRule_iff {mode : Inputs} {language : LanguageDef} {rule : RewriteRule}
+theorem premisesValid_flattenRule_iff {mode : Inputs} {language : LanguageDef.Source} {rule : RewriteRule}
     {witnesses : List Witness} {initial final : Bindings} :
     mode.PremisesValid relEnv language (mode.start (flattenRule rule)) initial
       (flattenRule rule).premises witnesses final ↔
@@ -296,13 +296,13 @@ theorem premisesValid_flattenRule_iff {mode : Inputs} {language : LanguageDef} {
     simp only [same_sites,eq]
     exact premisesValid_flattenPremise_iff relEnv
 
-theorem getElem?_flattenScoped (language : LanguageDef) (index : ℕ) :
+theorem getElem?_flattenScoped (language : LanguageDef.Source) (index : ℕ) :
     (flattenScoped language).rewrites[index]? = language.rewrites[index]?.map flattenRule := by
   simp only [flattenScoped, List.getElem?_map]
 
 /-! ## The reference relation is unchanged -/
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 mutual
 /-- **A step of the language is a step of the flattened language**, with the same witness. -/

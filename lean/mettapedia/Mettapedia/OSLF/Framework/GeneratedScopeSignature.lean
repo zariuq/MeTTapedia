@@ -79,7 +79,7 @@ def parRule : GrammarRule where
   syntaxPattern := [.terminal "Par"]
 
 /-- The presentation the scope is generated over. -/
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "ScopeCalculus"
   types := [TypeDecl.plain "Proc", TypeDecl.plain "Name"]
   terms := [quoteRule, atomARule, atomBRule, atomCRule, parRule]

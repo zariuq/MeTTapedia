@@ -26,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open ContextSubstitution (substitute)
 open Control.OperatorTemplates (Action term substitution)
 
-variable {r t : RewriteRule} {l k : Syntax.LanguageDef} {f : Action}
+variable {r t : RewriteRule} {l k : Syntax.LanguageDef.Source} {f : Action}
 
 /-- Once the right sides have been checked for substitution stability
 we can test an image entirely on formal arguments. -/
@@ -60,7 +60,7 @@ theorem passes_iff :
 
 /-- Each position is checked separately, including repeated rule
 declarations. Extra rules in the receiver do not affect the test. -/
-def reads (f : Action) (order : List Nat) (l k : Syntax.LanguageDef) : Bool :=
+def reads (f : Action) (order : List Nat) (l k : Syntax.LanguageDef.Source) : Bool :=
   decide (order.length = l.rewrites.length) &&
   (List.finRange l.rewrites.length).all fun i =>
     (order[i.val]?.bind fun j => k.rewrites[j]?).any (passes f (l.rewrites.get i))
@@ -82,7 +82,7 @@ theorem checked (ok : reads f order l k) {i : Nat} (atSource : l.rewrites[i]? = 
 
 /-- Recover the target match to construct the target proof. Its
 binding order can be entirely different from the source order. -/
-def replay (target : Syntax.LanguageDef) (j : Nat) (input : Pattern) : Option Witness := do
+def replay (target : Syntax.LanguageDef.Source) (j : Nat) (input : Pattern) : Option Witness := do
   let chosen ← target.rewrites[j]?
   let [bs] := Inputs.schematic.matchLeft chosen input | none
   return .rule j bs []

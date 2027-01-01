@@ -84,11 +84,11 @@ def leftRule : RewriteRule where
   bindings := some { dependencies :=
     [("frame-source", []), ("frame-target", []), ("frame-stack", [])] }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { ActivePair.language with rewrites := [ActivePair.rule, ActivePair.parallelRule, leftRule] }
 
-theorem left_rule_valid : LanguageDef.validateRewrite language leftRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence
+theorem left_rule_valid : LanguageDef.Source.validateRewrite language leftRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence
     (source := "frame-source") (target := "frame-target") <;>
     first
     | rfl
@@ -96,19 +96,19 @@ theorem left_rule_valid : LanguageDef.validateRewrite language leftRule = [] := 
     | rule_patterns [leftRule, withFunding]
 
 theorem language_valid : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       ActivePair.language ActivePair.language_valid
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       ActivePair.language ActivePair.language_valid
-  · exact LanguageDef.equationNames_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.equationNames_nodup_of_validate_eq_nil
       ActivePair.language ActivePair.language_valid
   · decide +kernel
   · intro term member
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil _
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil _
       ActivePair.language_valid term member
   · intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_validate_eq_nil _
+    exact LanguageDef.Source.validateEquation_eq_nil_of_validate_eq_nil _
       ActivePair.language_valid equation member
   · intro rewrite member
     have cases : rewrite = ActivePair.rule ∨ rewrite = ActivePair.parallelRule ∨

@@ -20,7 +20,7 @@ open Mettapedia.Languages.Datalog
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private theorem constructor_typed (language : LanguageDef)
+private theorem constructor_typed (language : LanguageDef.Source)
     (terms : language.terms = Query.baseLanguage.terms)
     (free : FreeTypeContext) (index : Fin Query.baseLanguage.terms.length)
     (arguments : List Pattern)
@@ -32,7 +32,7 @@ private theorem constructor_typed (language : LanguageDef)
   rw [terms]
   exact List.get_mem _ index
 
-private theorem node_open {language : LanguageDef} {free : FreeTypeContext}
+private theorem node_open {language : LanguageDef.Source} {free : FreeTypeContext}
     {label : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free [] (.apply label arguments) type)
     (children : ∀ child ∈ arguments,
@@ -50,7 +50,7 @@ private theorem node_open {language : LanguageDef} {free : FreeTypeContext}
         by simpa only [isObjectPatternList,first.2,Bool.true_and] using rest.2⟩
   exact ⟨typed,metadata.1,metadata.2,typed.isWellScopedAt⟩
 
-private theorem vector_open (language : LanguageDef) (free : FreeTypeContext)
+private theorem vector_open (language : LanguageDef.Source) (free : FreeTypeContext)
     (type : TypeExpr) (values : List Pattern)
     (children : ∀ child ∈ values, OpenPatternWellSorted language free [] type child) :
     OpenPatternWellSorted language free [] (.collection .vec type) (Join.vector values) := by
@@ -67,13 +67,13 @@ private theorem vector_open (language : LanguageDef) (free : FreeTypeContext)
   have typed := HasType.collection (collectionType := .vec) (rest := none) parts.1
   exact ⟨typed,parts.2.1,parts.2.2,typed.isWellScopedAt⟩
 
-theorem value_encoded_open (language : LanguageDef) (pools : Join.Pools)
+theorem value_encoded_open (language : LanguageDef.Source) (pools : Join.Pools)
     (value : Value) (code : Pattern) (encoded : PhysicalInstances.value? pools value = some code) :
     OpenPatternWellSorted language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlValue") code := by
   obtain ⟨index,found,rfl⟩ := Option.map_eq_some_iff.mp encoded
   exact ReferenceTyping.value_open language pools index (List.idxOf?_eq_some_iff.mp found).1
 
-private theorem values_encoded_open (language : LanguageDef) (pools : Join.Pools)
+private theorem values_encoded_open (language : LanguageDef.Source) (pools : Join.Pools)
     (values : List Value) (codes : List Pattern)
     (encoded : values.mapM (PhysicalInstances.value? pools) = some codes) :
     ∀ code ∈ codes, OpenPatternWellSorted language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlValue") code := by
@@ -94,7 +94,7 @@ private theorem values_encoded_open (language : LanguageDef) (pools : Join.Pools
     · exact value_encoded_open language pools head code firstRead
     · exact ih remaining tailRead code member
 
-theorem fact_open (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem fact_open (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (source : GroundFact) (code : Pattern)
     (encoded : Executable.fact? pools source = some code) :
     OpenPatternWellSorted language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlStatement") code := by
@@ -123,7 +123,7 @@ theorem fact_open (language : LanguageDef) (terms : language.terms = Query.baseL
   · cases List.mem_singleton.mp member
     exact ⟨tupleOpen.2.1,tupleOpen.2.2.1⟩
 
-theorem request_open (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem request_open (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) :
     OpenPatternWellSorted language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlStatement") (Executable.request pools) := by
   have relationsOpen := vector_open language (FreeTypeContext.ofList (Executable.freeTypes pools)) (.base "DlRelation")

@@ -15,7 +15,7 @@ This module separates four objects that must not be inferred from one another:
 * the support relation obtained by forgetting occurrence identity;
 * externally supplied nonnegative rates.
 
-Rates are an enrichment of occurrences, not fields added to `LanguageDef`.
+Rates are an enrichment of occurrences, not fields added to `LanguageDef.Source`.
 The executable OSLF helper currently returns a list of reducts.  The
 `rewriteOccurrences` adapter retains the rule and local alternative indices
 and proves that projecting its targets recovers that existing list exactly.
@@ -112,7 +112,7 @@ def rewriteOccurrencesFrom (ruleIndex : Nat) (rules : List RewriteRule)
 
 /-- All concrete top-level occurrences, retaining the authored rule and local
 matcher-alternative positions. -/
-def rewriteOccurrences (language : LanguageDef) (term : Pattern) :
+def rewriteOccurrences (language : LanguageDef.Source) (term : Pattern) :
     List RewriteOccurrence :=
   rewriteOccurrencesFrom 0 language.rewrites term
 
@@ -135,14 +135,14 @@ private theorem rewriteOccurrencesFrom_targets (ruleIndex : Nat)
 
 /-- Forgetting occurrence identity recovers the existing executable OSLF
 reduct list, including its order and duplicate multiplicity. -/
-theorem rewriteOccurrences_targets (language : LanguageDef) (term : Pattern) :
+theorem rewriteOccurrences_targets (language : LanguageDef.Source) (term : Pattern) :
     (rewriteOccurrences language term).map RewriteOccurrence.target =
       rewriteStep language term := by
   exact rewriteOccurrencesFrom_targets 0 language.rewrites term
 
 /-- Membership in ordinary reduction support is exactly target membership of
 some labeled occurrence. -/
-theorem target_mem_rewriteStep_iff (language : LanguageDef)
+theorem target_mem_rewriteStep_iff (language : LanguageDef.Source)
     (term target : Pattern) :
     target ∈ rewriteStep language term ↔
       ∃ occurrence ∈ rewriteOccurrences language term,
@@ -151,7 +151,7 @@ theorem target_mem_rewriteStep_iff (language : LanguageDef)
   simp
 
 /-- Target support induced by an external rate assignment. -/
-def WeightedRewriteSupport (language : LanguageDef) (term : Pattern)
+def WeightedRewriteSupport (language : LanguageDef.Source) (term : Pattern)
     (rate : RewriteOccurrence → NNReal) (target : Pattern) : Prop :=
   ∃ occurrence ∈ rewriteOccurrences language term,
     0 < rate occurrence ∧ occurrence.target = target
@@ -159,7 +159,7 @@ def WeightedRewriteSupport (language : LanguageDef) (term : Pattern)
 /-- If every admitted occurrence has positive rate, rate erasure recovers
 ordinary executable rewrite support exactly. -/
 theorem weightedRewriteSupport_iff
-    (language : LanguageDef) (term : Pattern)
+    (language : LanguageDef.Source) (term : Pattern)
     (rate : RewriteOccurrence → NNReal)
     (positive : ∀ occurrence ∈ rewriteOccurrences language term,
       0 < rate occurrence) :

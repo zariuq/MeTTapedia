@@ -24,12 +24,12 @@ def idle : Pattern := .apply "Idle" []
 def doneState : Pattern := .apply "Done" []
 def tick : RewriteRule := ⟨"Tick",[],[],idle,doneState,none⟩
 def reset : RewriteRule := ⟨"Reset",[],[],doneState,idle,none⟩
-def timer : LanguageDef :=
-  { LanguageDef.empty "Timer" with
+def timer : LanguageDef.Source :=
+  { LanguageDef.Source.empty "Timer" with
     «types» := [TypeDecl.plain "State"]
     terms := [constructor "Idle",constructor "Done"]
     rewrites := [tick] }
-def resetTimer : LanguageDef := {timer with rewrites := [reset,tick]}
+def resetTimer : LanguageDef.Source := {timer with rewrites := [reset,tick]}
 
 theorem included : check timer resetTimer = true := by decide +kernel
 

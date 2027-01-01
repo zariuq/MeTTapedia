@@ -3,13 +3,13 @@ module
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# Generated Typing Rules from LanguageDef
+# Generated Typing Rules from LanguageDef.Source
 
-Given any `LanguageDef`, the OSLF algorithm (Meredith & Stay) mechanically generates
+Given any `LanguageDef.Source`, the OSLF algorithm (Meredith & Stay) mechanically generates
 a typing judgment. This file implements the generation pipeline:
 
 ```
-LanguageDef  ──→  GenNativeType  ──→  GenHasType  ──→  substitutability
+LanguageDef.Source  ──→  GenNativeType  ──→  GenHasType  ──→  substitutability
   (grammar      (sort, pred)          (typing         (types preserved
    + rewrites)   pairs)                judgment)        under substitution)
 ```
@@ -46,8 +46,8 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 /-- A generated native type: (sort, predicate) pair.
 
     Unlike `RhoCalculus.Soundness.NativeType` which is ρ-specific,
-    this is parametric in the LanguageDef, using sorts from `lang.types`. -/
-structure GenNativeType (lang : LanguageDef) where
+    this is parametric in the LanguageDef.Source, using sorts from `lang.types`. -/
+structure GenNativeType (lang : LanguageDef.Source) where
   /-- Sort name from lang.types (e.g. "Proc", "Name") -/
   sort : String
   /-- Behavioral predicate on equation classes. -/
@@ -56,11 +56,11 @@ structure GenNativeType (lang : LanguageDef) where
   sort_valid : sort ∈ lang.types
 
 /-- A generated typing context -/
-def GenTypingContext (lang : LanguageDef) := List (String × GenNativeType lang)
+def GenTypingContext (lang : LanguageDef.Source) := List (String × GenNativeType lang)
 
 namespace GenTypingContext
 
-variable {lang : LanguageDef}
+variable {lang : LanguageDef.Source}
 
 def empty : GenTypingContext lang := []
 
@@ -77,10 +77,10 @@ end GenTypingContext
 /-! ## Predicate Combinators -/
 
 /-- Top equation-invariant predicate: every presentation satisfies it. -/
-noncomputable def topPred (lang : LanguageDef) : EquationPredicate (langGSLT lang) := ⊤
+noncomputable def topPred (lang : LanguageDef.Source) : EquationPredicate (langGSLT lang) := ⊤
 
 /-- Meet of equation-invariant predicates. -/
-noncomputable def meetPred {lang : LanguageDef}
+noncomputable def meetPred {lang : LanguageDef.Source}
     (φ ψ : EquationPredicate (langGSLT lang)) :
     EquationPredicate (langGSLT lang) := φ ⊓ ψ
 
@@ -102,12 +102,12 @@ from the same reduction span that defines the dynamics. -/
 
 We define a typing judgment that:
 1. Mirrors `HasType` from `Soundness.lean` structurally
-2. Is parameterized by a `LanguageDef`
+2. Is parameterized by a `LanguageDef.Source`
 3. Uses `langDiamond`/`langBox` from `TypeSynthesis.lean` for modal operators
 
 This is not purely "auto-generated from GrammarRule metadata" (that would require
 a reflective/macro approach). Instead, we define the typing rules for each
-*pattern constructor* that appears in any LanguageDef, guided by the constructor's
+*pattern constructor* that appears in any LanguageDef.Source, guided by the constructor's
 role in the reduction dynamics. -/
 
 /-- Generated typing judgment for ρ-calculus-like languages.
@@ -122,7 +122,7 @@ role in the reduction dynamics. -/
     - `drop`: sort-crossing from Name introduces □
     - `output`/`input`: communication constructors
     - `par`: parallel composition -/
-inductive GenHasType (lang : LanguageDef) :
+inductive GenHasType (lang : LanguageDef.Source) :
     GenTypingContext lang → Pattern → GenNativeType lang → Prop where
 
   /-- Free variable rule: look up in context -/
@@ -260,7 +260,7 @@ This is already proven in `TypeSynthesis.lean` via `langDiamond_spec` and
 
     If `p : (Name, ◇φ)` (via quote), then `p = @(q)` where `q` can reduce to
     something satisfying `φ`. This is the **operational meaning** of diamond types. -/
-theorem diamond_type_operational (lang : LanguageDef)
+theorem diamond_type_operational (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLT lang)) (q : Pattern) :
     langDiamond lang φ q → ∃ r, langSemanticReduces lang q r ∧ φ.1 r :=
   langDiamond_spec lang φ q |>.mp
@@ -269,7 +269,7 @@ theorem diamond_type_operational (lang : LanguageDef)
 
     If `p : (Proc, □α)` (via drop), then all patterns that reduce to `p`
     satisfy `α`. This is the **safety guarantee** of box types. -/
-theorem box_type_operational (lang : LanguageDef)
+theorem box_type_operational (lang : LanguageDef.Source)
     (α : EquationPredicate (langGSLT lang)) (p : Pattern) :
     langBox lang α p → ∀ q, langSemanticReduces lang q p → α.1 q :=
   langBox_spec lang α p |>.mp
@@ -298,7 +298,7 @@ through the `satisfies` relation: `langOSLF.satisfies t φ = φ t`.
 A native type in the generated system is exactly a `GenNativeType`: -/
 
 /-- Every GenNativeType gives a NativeTypeOf (the abstract version) -/
-def toAbstractType (lang : LanguageDef) (procSort : String)
+def toAbstractType (lang : LanguageDef.Source) (procSort : String)
     (τ : GenNativeType lang) : NativeTypeOf (langOSLF lang procSort) where
   sort := τ.sort
   pred := τ.predicate
@@ -312,59 +312,59 @@ explicit at the generated typing layer.
 
 /-- Dependent predicate family: an index term selects an equation-invariant
 behavioral predicate. -/
-abbrev DepPred (lang : LanguageDef) :=
+abbrev DepPred (lang : LanguageDef.Source) :=
   Pattern → EquationPredicate (langGSLT lang)
 
 /-- Parametric predicate family: an external parameter selects a predicate. -/
-abbrev ParamPred (lang : LanguageDef) (ι : Type) :=
+abbrev ParamPred (lang : LanguageDef.Source) (ι : Type) :=
   ι → EquationPredicate (langGSLT lang)
 
 /-- Dependent diamond operator induced by `langDiamond`. -/
-abbrev depDiamond (lang : LanguageDef) (φ : DepPred lang) : DepPred lang :=
+abbrev depDiamond (lang : LanguageDef.Source) (φ : DepPred lang) : DepPred lang :=
   fun i => langDiamond lang (φ i)
 
 /-- Dependent box operator induced by `langBox`. -/
-abbrev depBox (lang : LanguageDef) (φ : DepPred lang) : DepPred lang :=
+abbrev depBox (lang : LanguageDef.Source) (φ : DepPred lang) : DepPred lang :=
   fun i => langBox lang (φ i)
 
 /-- Parametric diamond operator induced by `langDiamond`. -/
-abbrev paramDiamond (lang : LanguageDef) {ι : Type}
+abbrev paramDiamond (lang : LanguageDef.Source) {ι : Type}
     (φ : ParamPred lang ι) : ParamPred lang ι :=
   fun a => langDiamond lang (φ a)
 
 /-- Parametric box operator induced by `langBox`. -/
-abbrev paramBox (lang : LanguageDef) {ι : Type}
+abbrev paramBox (lang : LanguageDef.Source) {ι : Type}
     (φ : ParamPred lang ι) : ParamPred lang ι :=
   fun a => langBox lang (φ a)
 
 /-- Operational meaning of dependent diamond types. -/
-theorem depDiamond_spec (lang : LanguageDef) (φ : DepPred lang) (i q : Pattern) :
+theorem depDiamond_spec (lang : LanguageDef.Source) (φ : DepPred lang) (i q : Pattern) :
     depDiamond lang φ i q ↔
       ∃ r, langSemanticReduces lang q r ∧ (φ i).1 r := by
   simpa [depDiamond] using (langDiamond_spec lang (φ i) q)
 
 /-- Operational meaning of dependent box types. -/
-theorem depBox_spec (lang : LanguageDef) (φ : DepPred lang) (i p : Pattern) :
+theorem depBox_spec (lang : LanguageDef.Source) (φ : DepPred lang) (i p : Pattern) :
     depBox lang φ i p ↔
       ∀ q, langSemanticReduces lang q p → (φ i).1 q := by
   simpa [depBox] using (langBox_spec lang (φ i) p)
 
 /-- Operational meaning of parametric diamond types. -/
-theorem paramDiamond_spec (lang : LanguageDef) {ι : Type}
+theorem paramDiamond_spec (lang : LanguageDef.Source) {ι : Type}
     (φ : ParamPred lang ι) (a : ι) (q : Pattern) :
     paramDiamond lang φ a q ↔
       ∃ r, langSemanticReduces lang q r ∧ (φ a).1 r := by
   simpa [paramDiamond] using (langDiamond_spec lang (φ a) q)
 
 /-- Operational meaning of parametric box types. -/
-theorem paramBox_spec (lang : LanguageDef) {ι : Type}
+theorem paramBox_spec (lang : LanguageDef.Source) {ι : Type}
     (φ : ParamPred lang ι) (a : ι) (p : Pattern) :
     paramBox lang φ a p ↔
       ∀ q, langSemanticReduces lang q p → (φ a).1 q := by
   simpa [paramBox] using (langBox_spec lang (φ a) p)
 
 /-- Dependent quote typing rule derived from `GenHasType.quote`. -/
-theorem dep_quote {lang : LanguageDef}
+theorem dep_quote {lang : LanguageDef.Source}
     {Γ : GenTypingContext lang} {p : Pattern}
     {procSort nameSort : String}
     (hproc : procSort ∈ lang.types) (hname : nameSort ∈ lang.types)
@@ -376,7 +376,7 @@ theorem dep_quote {lang : LanguageDef}
   simpa [depDiamond] using (GenHasType.quote (lang := lang) hproc hname hgrammar hp)
 
 /-- Dependent drop typing rule derived from `GenHasType.drop`. -/
-theorem dep_drop {lang : LanguageDef}
+theorem dep_drop {lang : LanguageDef.Source}
     {Γ : GenTypingContext lang} {n : Pattern}
     {procSort nameSort : String}
     (hproc : procSort ∈ lang.types) (hname : nameSort ∈ lang.types)
@@ -388,7 +388,7 @@ theorem dep_drop {lang : LanguageDef}
   simpa [depBox] using (GenHasType.drop (lang := lang) hproc hname hgrammar hn)
 
 /-- Parametric quote typing rule derived from `GenHasType.quote`. -/
-theorem param_quote {lang : LanguageDef} {ι : Type}
+theorem param_quote {lang : LanguageDef.Source} {ι : Type}
     {Γ : GenTypingContext lang} {p : Pattern}
     {procSort nameSort : String}
     (hproc : procSort ∈ lang.types) (hname : nameSort ∈ lang.types)
@@ -400,7 +400,7 @@ theorem param_quote {lang : LanguageDef} {ι : Type}
   simpa [paramDiamond] using (GenHasType.quote (lang := lang) hproc hname hgrammar hp)
 
 /-- Parametric drop typing rule derived from `GenHasType.drop`. -/
-theorem param_drop {lang : LanguageDef} {ι : Type}
+theorem param_drop {lang : LanguageDef.Source} {ι : Type}
     {Γ : GenTypingContext lang} {n : Pattern}
     {procSort nameSort : String}
     (hproc : procSort ∈ lang.types) (hname : nameSort ∈ lang.types)
@@ -412,7 +412,7 @@ theorem param_drop {lang : LanguageDef} {ι : Type}
   simpa [paramBox] using (GenHasType.drop (lang := lang) hproc hname hgrammar hn)
 
 /-- Bundled endpoint for the dependent/parametric generated typing extension. -/
-structure DepParamGeneratedTypingExtension (lang : LanguageDef) : Prop where
+structure DepParamGeneratedTypingExtension (lang : LanguageDef.Source) : Prop where
   depDiamond_spec :
     ∀ (φ : DepPred lang) (i q : Pattern),
       depDiamond lang φ i q ↔
@@ -463,7 +463,7 @@ structure DepParamGeneratedTypingExtension (lang : LanguageDef) : Prop where
       GenHasType lang Γ (.apply "PDrop" [n]) ⟨procSort, paramBox lang φ a, hproc⟩
 
 /-- Canonical theorem-level endpoint for dependent/parametric generated typing. -/
-theorem dependent_parametric_generated_type_system_extension (lang : LanguageDef) :
+theorem dependent_parametric_generated_type_system_extension (lang : LanguageDef.Source) :
     DepParamGeneratedTypingExtension lang := by
   refine
     { depDiamond_spec := ?_

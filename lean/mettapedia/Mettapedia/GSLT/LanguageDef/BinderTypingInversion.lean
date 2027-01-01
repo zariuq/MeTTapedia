@@ -19,7 +19,7 @@ namespace Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- A bound variable is typed by the bound context at its index. -/
-theorem HasType.bvar_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.bvar_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {index : Nat} {type : TypeExpr}
     (typed : HasType language free bound (.bvar index) type) :
     bound[index]? = some type := by
@@ -39,7 +39,7 @@ theorem HasType.bvar_inv {language : LanguageDef} {free : FreeTypeContext}
 
 /-- A binder node is typed at an arrow: its body is typed at the codomain
 under one more bound variable of the domain. -/
-theorem HasType.lambda_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.lambda_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {binder : Option String} {body : Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.lambda binder body) type) :
     ∃ domain codomain, type = .arrow domain codomain ∧
@@ -61,7 +61,7 @@ theorem HasType.lambda_inv {language : LanguageDef} {free : FreeTypeContext}
 /-- A multiple-binder node is typed at an arrow out of a multiple binder: its
 body is typed at the codomain under as many bound variables of the domain as
 its arity. -/
-theorem HasType.multiLambda_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.multiLambda_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arity : Nat} {binders : List String} {body : Pattern}
     {type : TypeExpr}
     (typed : HasType language free bound (.multiLambda arity binders body) type) :

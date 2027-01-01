@@ -84,7 +84,7 @@ theorem exists_deal {α : Type} [DecidableEq α] : ∀ {list left right : List �
 
 /-! ## Sub-collections stay admitted -/
 
-theorem checkElementsHaveType_iff {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem checkElementsHaveType_iff {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {elementType : TypeExpr} : ∀ {elements : List Pattern},
     checkElementsHaveType language free bound elements elementType = true ↔
       ∀ element ∈ elements, checkHasType language free bound element elementType = true
@@ -104,7 +104,7 @@ theorem wellScopedList_iff {depth : ℕ} : ∀ {elements : List Pattern},
 
 /-- **The checker reads a collection element by element**: a collection of some of the elements of a collection it
 accepts is accepted at the same type. -/
-theorem checkOpen_sub {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
+theorem checkOpen_sub {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {kind : CollType} {elements others : List Pattern}
     (checked : checkOpenPatternWellSorted language free bound expected (.collection kind elements none) = true)
     (sub : ∀ other ∈ others, other ∈ elements) :
@@ -136,16 +136,15 @@ theorem checkOpen_sub {language : LanguageDef} {free : FreeTypeContext} {bound :
   · simp only [checkScopeSafeAt, Pattern.isWellScopedAt, wellScopedList_iff] at scopeSafe ⊢
     exact fun other member => scopeSafe other (sub other member)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem sortedBag_sub {elements others : List Pattern}
     (sorted : sortedBag language (.collection .hashBag elements none) = true) (sub : ∀ other ∈ others, other ∈ elements) :
     sortedBag language (.collection .hashBag others none) = true := by
-  obtain ⟨rule, member, checks⟩ := List.any_eq_true.mp sorted
-  rw [Bool.and_eq_true] at checks
-  obtain ⟨free,listed,typed⟩ := List.any_eq_true.mp checks.2
-  exact List.any_eq_true.mpr ⟨rule,member,Bool.and_eq_true_iff.mpr
-    ⟨checks.1,List.any_eq_true.mpr ⟨free,listed,checkOpen_sub typed sub⟩⟩⟩
+  obtain ⟨element,member,checks⟩ := List.any_eq_true.mp sorted
+  obtain ⟨free,listed,typed⟩ := List.any_eq_true.mp checks
+  exact List.any_eq_true.mpr ⟨element,member,
+    List.any_eq_true.mpr ⟨free,listed,checkOpen_sub typed sub⟩⟩
 
 /-- **A canonical collection of some of the elements of an admitted canonical collection is admitted.** -/
 theorem domain_sub {kind : CollType} {elements others : List Pattern}

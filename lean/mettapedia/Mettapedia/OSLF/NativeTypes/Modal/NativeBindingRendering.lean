@@ -27,9 +27,9 @@ open Mettapedia.OSLF.NativeTypes.Generation
 open CurriedBindingLanguage BindingSemanticAdmission
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
-def rendering (language : LanguageDef) : PatternRendering.Rendering (signature language) where
+def rendering (language : LanguageDef.Source) : PatternRendering.Rendering (signature language) where
   operation origin arguments := .apply language.terms[origin.index.val].label arguments
   shift _ _ _ _ := rfl
   bind _ _ _ := rfl

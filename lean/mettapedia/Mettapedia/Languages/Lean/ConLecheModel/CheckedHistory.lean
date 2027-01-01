@@ -148,10 +148,10 @@ theorem extend {rcis : List ConstInfo} {q : Bool}
   induction ds generalizing rcis q eqs eqL v M with
   | nil => exact ⟨v,M,r⟩
   | cons d ds ih =>
-    rw [checkDecls,Bool.and_eq_true] at h
+    rw [checkDecls,Bool.and_eq_true,Bool.and_eq_true] at h
     obtain ⟨v',N,r'⟩ := next r hist envEq d
-      (fun x b hb => ok x b (List.mem_cons.mpr (.inl (List.mem_singleton.mp hb)))) h.1
-    have step := checkDecl_sound (arithL := []) envEq (fun _ _ _ h => nomatch h) h.1
+      (fun x b hb => ok x b (List.mem_cons.mpr (.inl (List.mem_singleton.mp hb)))) h.1.1
+    have step := checkDecl_sound (arithL := []) envEq (fun _ _ _ h => nomatch h) h.1.1 h.1.2
     rw [Decl.env_envOf] at r' step
     rw [Decl.envs,Decl.env_envOf]
     exact ih r' (.step hist step) (Decl.eqns_sound envEq d)

@@ -38,14 +38,14 @@ def names (ps : List TermParam) (pick : Nat → Bool) : Word :=
 
 /-- Immediate ordinary fields tested by a constructor pattern in a written
 rewrite left side, in the order of the signature. -/
-def demandedFields (l : LanguageDef) (g : GrammarRule) : Word :=
+def demandedFields (l : LanguageDef.Source) (g : GrammarRule) : Word :=
   (List.finRange g.params.length).filterMap fun slot =>
     match g.params[slot.val] with
     | .simple field _ =>
       if l.rewrites.any (fun r => tested g.label slot.val r.left) then some (.field field) else none
     | _ => none
 
-theorem mem_demandedFields_iff (l : LanguageDef) (g : GrammarRule) (field : String) :
+theorem mem_demandedFields_iff (l : LanguageDef.Source) (g : GrammarRule) (field : String) :
     (.field field : Item String String) ∈ demandedFields l g ↔
       ∃ slot : Fin g.params.length, ∃ ty, g.params[slot.val] = .simple field ty ∧
         ∃ r ∈ l.rewrites, tested g.label slot.val r.left = true := by
@@ -68,7 +68,7 @@ theorem mem_demandedFields_iff (l : LanguageDef) (g : GrammarRule) (field : Stri
       ⟨r,mem,inspected⟩
     simp [shape,testedHere]
 
-def fallbackWord (l : LanguageDef) (g : GrammarRule) (items : List FallbackItem) : Word :=
+def fallbackWord (l : LanguageDef.Source) (g : GrammarRule) (items : List FallbackItem) : Word :=
   let visits := demandedFields l g
   items.flatMap fun item => match item with
     | .root => [.root]
@@ -77,7 +77,7 @@ def fallbackWord (l : LanguageDef) (g : GrammarRule) (items : List FallbackItem)
 
 /-- Fill missing constructor words. An explicitly empty word still takes
 precedence over the fallback. Without a fallback, use the existing resolver. -/
-def expandFallback (l : LanguageDef) (rows : NamedRows)
+def expandFallback (l : LanguageDef.Source) (rows : NamedRows)
     (fallback : Option (List FallbackItem)) : NamedRows :=
   match fallback with
   | none => rows
@@ -85,13 +85,13 @@ def expandFallback (l : LanguageDef) (rows : NamedRows)
     rows ++ l.terms.filterMap fun g =>
       if (rows.lookup g.label).isNone then some (g.label, fallbackWord l g items) else none
 
-theorem expandFallback_lookup_written (l : LanguageDef) (rows : NamedRows)
+theorem expandFallback_lookup_written (l : LanguageDef.Source) (rows : NamedRows)
     (fallback : Option (List FallbackItem)) {head : String} {word : Word}
     (written : rows.lookup head = some word) :
     (expandFallback l rows fallback).lookup head = some word := by
   cases fallback <;> simp [expandFallback, List.lookup_append, written]
 
-theorem expandFallback_lookup_missing (l : LanguageDef) (rows : NamedRows)
+theorem expandFallback_lookup_missing (l : LanguageDef.Source) (rows : NamedRows)
     (items : List FallbackItem) (head : String) (missing : rows.lookup head = none) :
     (expandFallback l rows (some items)).lookup head =
       (l.terms.find? fun g => head == g.label).map (fun g => fallbackWord l g items) := by
@@ -112,14 +112,14 @@ theorem expandFallback_lookup_missing (l : LanguageDef) (rows : NamedRows)
         | some _ => simpa [emit,h,different] using ih
   simpa [expandFallback,List.lookup_append,missing,emit] using checked l.terms
 
-def defaultWord (l : LanguageDef) (d : Declaration) (g : GrammarRule) : Word :=
+def defaultWord (l : LanguageDef.Source) (d : Declaration) (g : GrammarRule) : Word :=
   let marks := d.values.bind (fun rows => (rows.lookup g.label))
   let pick := match marks with
     | some row => fun i => row[i]? == some true
     | none => fun i => l.rewrites.any (fun r => tested g.label i r.left)
   names g.params pick ++ [.root]
 
-def explain (l : LanguageDef) (d : Declaration) := l.terms.map fun g =>
+def explain (l : LanguageDef.Source) (d : Declaration) := l.terms.map fun g =>
   (g.label,(d.rows.lookup g.label).getD (defaultWord l d g))
 
 def namedSlot (ps : List TermParam) (field : String) : Option (Fin ps.length) :=
@@ -168,8 +168,8 @@ theorem sequence_iff (who head : String) (word : Word) (fs : List String) :
     | root => rfl
     | field _ ih => simp [sequence,ih]
 
-def known (l : LanguageDef) (head : String) := (l.terms.filter (fun g => g.label == head)).length = 1
-instance (l : LanguageDef) (head : String) : Decidable (known l head) := by unfold known; infer_instance
+def known (l : LanguageDef.Source) (head : String) := (l.terms.filter (fun g => g.label == head)).length = 1
+instance (l : LanguageDef.Source) (head : String) : Decidable (known l head) := by unfold known; infer_instance
 
 /-- A constructor-headed rule can apply only at that head. Other patterns
 need a more precise disjointness check before a root attempt can be erased. -/
@@ -183,10 +183,10 @@ def returnOnly (d : Declaration) (r : String × Word) := dataHead d r.1 && !r.2.
 def checkedWord (d : Declaration) (r : String × Word) : Word :=
   if returnOnly d r then r.2 ++ [.root] else r.2
 
-def rootConflict (l : LanguageDef) (d : Declaration) (r : String × Word) : Option RewriteRule :=
+def rootConflict (l : LanguageDef.Source) (d : Declaration) (r : String × Word) : Option RewriteRule :=
   if dataHead d r.1 && r.2.contains .root then l.rewrites.find? (candidateAt r.1) else none
 
-def projectRow (l : LanguageDef) (d : Declaration) (r : String × Word) : Except String (String × List String) := do
+def projectRow (l : LanguageDef.Source) (d : Declaration) (r : String × Word) : Except String (String × List String) := do
   let fs ← sequence (l.name ++ "." ++ d.key) r.1 (checkedWord d r)
   if let some rule := rootConflict l d r then
     throw s!"{l.name}.{d.key}: root at value {r.1} may fire {rule.name}; requires the local-word machine"
@@ -194,35 +194,35 @@ def projectRow (l : LanguageDef) (d : Declaration) (r : String × Word) : Except
 
 /-- A terminal return at a data head admits a sequence of visits with no
 root attempt. Erasing a written attempt needs disjoint source rule heads. -/
-def Spells (l : LanguageDef) (d : Declaration) (r : String × Word) (s : String × List String) :=
+def Spells (l : LanguageDef.Source) (d : Declaration) (r : String × Word) (s : String × List String) :=
   r.1 = s.1 ∧ Sequential (checkedWord d r) s.2 ∧
   (dataHead d r.1 = true → (.root : Item String String) ∈ r.2 → ∀ rule ∈ l.rewrites, candidateAt r.1 rule = false)
 
-private theorem conflict_free (l : LanguageDef) (d : Declaration) (r : String × Word) :
+private theorem conflict_free (l : LanguageDef.Source) (d : Declaration) (r : String × Word) :
     rootConflict l d r = none ↔
       (dataHead d r.1 = true → (.root : Item String String) ∈ r.2 → ∀ rule ∈ l.rewrites, candidateAt r.1 rule = false) := by
   by_cases h : dataHead d r.1 = true <;> by_cases k : (.root : Item String String) ∈ r.2 <;>
     simp [rootConflict,h,k,List.find?_eq_none]
 
-private theorem projectRow_iff (l : LanguageDef) (d : Declaration) (r : String × Word) (s : String × List String) :
+private theorem projectRow_iff (l : LanguageDef.Source) (d : Declaration) (r : String × Word) (s : String × List String) :
     projectRow l d r = .ok s ↔ Spells l d r s := by
   rcases s with ⟨head,fs⟩
   simp only [projectRow,Spells,← sequence_iff (who := l.name ++ "." ++ d.key) (head := r.1),← conflict_free]
   cases sequence (l.name ++ "." ++ d.key) r.1 (checkedWord d r) <;> cases rootConflict l d r <;>
     simp [bind,Except.bind,pure,Except.pure,eq_comm]
 
-def Projects (l : LanguageDef) (d : Declaration) (rs : List (String × List String)) :=
+def Projects (l : LanguageDef.Source) (d : Declaration) (rs : List (String × List String)) :=
   (d.rows.map Prod.fst).Nodup ∧ (∀ r ∈ d.rows, known l r.1) ∧ d.values.isSome = true ∧
   List.Forall₂ (Spells l d) (explain l d) rs
 
-def projectRows (l : LanguageDef) (d : Declaration) : Except String (List (String × List String)) :=
+def projectRows (l : LanguageDef.Source) (d : Declaration) : Except String (List (String × List String)) :=
   if !(d.rows.map Prod.fst).Nodup then .error s!"{l.name}.{d.key}: a constructor has two local strategies"
   else match d.rows.find? (fun row => !decide (known l row.1)) with
     | some row => .error s!"{l.name}.{d.key}: missing or ambiguous constructor {row.1}"
     | none => if d.values.isSome then (explain l d).mapM (projectRow l d)
               else .error s!"{l.name}.{d.key}: normal-form completion needs the local-word machine"
 
-theorem projectRows_iff (l : LanguageDef) (d : Declaration) (rs : List (String × List String)) :
+theorem projectRows_iff (l : LanguageDef.Source) (d : Declaration) (rs : List (String × List String)) :
     projectRows l d = .ok rs ↔ Projects l d rs := by
   unfold projectRows Projects
   by_cases distinct : (d.rows.map Prod.fst).Nodup

@@ -193,7 +193,7 @@ def ordinaryRule (H : Sorts) (r : RewriteRule) (equation : Bool := false) :
 
 /-- Embed a presentation of ordinary fixed-arity signatures. A feature
 without a counterpart in this projection is reported at its declaration. -/
-def ordinary (l : LanguageDef) : Decode Context := do
+def ordinary (l : LanguageDef.Source) : Decode Context := do
   let fs := l.types.map (fun d => Family.mk d [])
   unless (labels fs).Nodup do throw "duplicate sort in the supplying language"
   let H := heads fs

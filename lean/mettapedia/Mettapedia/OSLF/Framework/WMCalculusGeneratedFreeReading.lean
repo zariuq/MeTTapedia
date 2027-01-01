@@ -19,7 +19,7 @@ separation hypothesis is essential: arbitrary lawful readings can retain
 noncommutative raw state history and admit no strict interpretation from a
 commutative free state carrier. The universal property concerns semantic
 models of the closed WM algebra, not completeness of the authored directed
-rewrite rules or the generic LanguageDef classifying theory.
+rewrite rules or the generic LanguageDef.Source classifying theory.
 -/
 
 
@@ -370,7 +370,7 @@ def generatedSeparated : SeparatedReading where
   separated := generatedModel_separated
 
 /-- Genuine categorical initiality for the closed WM semantic algebra in
-the separated-reading category. It does not classify arbitrary LanguageDef
+the separated-reading category. It does not classify arbitrary LanguageDef.Source
 models, raw-history readings, or operational rewrite derivations. -/
 noncomputable def generatedSeparated_isInitial : IsInitial generatedSeparated :=
   IsInitial.ofUniqueHom

@@ -88,7 +88,7 @@ theorem placeOf_message {message : Pattern} (isMsg : isMessage message = true) (
 /-! ## Names and messages received -/
 
 /-- **A name stays a name** under an assignment sending names to variables. -/
-theorem name_substitute {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {free : FreeTypeContext}
+theorem name_substitute {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {assignment : Assignment}
     (names : ∀ index, bound[index]? = some nameType → isVariable (assignment index) = true) {name : Pattern}
     (typed : HasType language free bound name nameType) (isVar : isVariable name = true) :

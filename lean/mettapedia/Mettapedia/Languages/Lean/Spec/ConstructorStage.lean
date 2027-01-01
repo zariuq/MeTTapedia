@@ -76,7 +76,7 @@ theorem current (closed : EnvClosed t.visible t.equations)
     (fresh : ∀ ci ∈ r.base, t.env.lookup ci.name = none)
     (distinct : (r.base.map ConstInfo.name).Nodup)
     (form : Formation v (familyJ t r.safety) previous
-      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d) :
+      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe) :
     Data (t.append r.base) r := by
   let heads := typeInfos r.d r.isUnsafe
   have sub : heads.Sublist r.base := by rw [base]; exact List.sublist_append_left _ _

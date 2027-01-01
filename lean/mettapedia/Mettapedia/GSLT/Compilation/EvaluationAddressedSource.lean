@@ -75,7 +75,7 @@ open EvaluationAuthoredScopedRule.WorldObjects (object? object_exact)
 
 /-- The selected placement retains its source evidence. A failed specialized
 capture test can only fall through to a constructor rule in the checked fragment. -/
-theorem placement_origin {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr} {p : Plan l j t}
+theorem placement_origin {l : LanguageDef.Source} {j : Fin l.rewrites.length} {t : TypeExpr} {p : Plan l j t}
     (built : prepare l j t = .ok p) :
     let r := l.rewrites.get j
     (p.route ≠ .stepPremises → r.premises = []) ∧ match p with
@@ -132,7 +132,7 @@ theorem placement_origin {l : LanguageDef} {j : Fin l.rewrites.length} {t : Type
 
 /-- At each canonical literal row the executable equality test and precompiled
 replacement give precisely the source matcher word at the checked result sort. -/
-theorem literal_word {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr}
+theorem literal_word {l : LanguageDef.Source} {j : Fin l.rewrites.length} {t : TypeExpr}
     {a b : Term (signatureOf l) [] t} (built : prepare l j t = .ok (.literal a b)) (focus : Pattern) :
     let r := l.rewrites.get j
     literalTargets a b focus =
@@ -156,7 +156,7 @@ theorem literal_word {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr
       simpa using eligible
     simp [literalSides?,no,guard] at found
 
-theorem constructor_word {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr}
+theorem constructor_word {l : LanguageDef.Source} {j : Fin l.rewrites.length} {t : TypeExpr}
     {a : AuthoredSchema l j .left t} {b : AuthoredOutputSchema l j .right t}
     (built : prepare l j t = .ok (.firstOrder a b)) (focus : Pattern) :
     let r := l.rewrites.get j
@@ -166,7 +166,7 @@ theorem constructor_word {l : LanguageDef} {j : Fin l.rewrites.length} {t : Type
 
 /-- All captures used by a result come from one match. Match order and
 multiplicity are preserved before checking output reification. -/
-theorem capture_word {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr}
+theorem capture_word {l : LanguageDef.Source} {j : Fin l.rewrites.length} {t : TypeExpr}
     {a : AuthoredSchema l j .left t} {b : AuthoredOutputSchema l j .right t} {ports}
     (built : prepare l j t = .ok (.captureSubstitution a b ports)) (focus : Pattern) :
     let r := l.rewrites.get j
@@ -199,7 +199,7 @@ theorem beta_reducts {r : RewriteRule} {application abstraction bodyName argName
 
 /-- The placed beta rule has one substituted candidate at its result sort.
 Its actual capture recipe supplies the convention used in this calculation. -/
-theorem beta_targets {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr}
+theorem beta_targets {l : LanguageDef.Source} {j : Fin l.rewrites.length} {t : TypeExpr}
     {a : AuthoredSchema l j .left t} {b : AuthoredOutputSchema l j .right t} {ports}
     (built : prepare l j t = .ok (.captureSubstitution a b ports))
     {application abstraction bodyName argName : String} (names : bodyName ≠ argName)

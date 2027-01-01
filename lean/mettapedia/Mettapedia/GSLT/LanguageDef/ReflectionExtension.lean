@@ -64,15 +64,15 @@ def profileOfDeclarations
       simp [profileDeclarations, profileOfDeclarations]
 
 /-- A single, human-readable validation report for the reflection fibre. -/
-def validate (language : LanguageDef)
+def validate (language : LanguageDef.Source)
     (profile : ReflectionProfile) : List ValidationError :=
   Mettapedia.OSLF.MeTTaIL.Reflection.validate language profile
 
-abbrev AdmittedProfile (language : LanguageDef) :=
+abbrev AdmittedProfile (language : LanguageDef.Source) :=
   { profile : ReflectionProfile // validate language profile = [] }
 
 /-- Every five-field language admits the reflection-free profile. -/
-def emptyAdmitted (language : LanguageDef) : AdmittedProfile language :=
+def emptyAdmitted (language : LanguageDef.Source) : AdmittedProfile language :=
   ⟨.empty, by
     simp [validate, Mettapedia.OSLF.MeTTaIL.Reflection.validate,
       ReflectionProfile.empty]⟩
@@ -85,7 +85,7 @@ def reflectionAuthoringGSLT :
 def reflectionDocumentGSLT : GSLT :=
   reflectionAuthoringGSLT.authoring.theory
 
-def elaborateProfile? (language : LanguageDef)
+def elaborateProfile? (language : LanguageDef.Source)
     (source : DeclarationDocument ReflectionSyntax) :
     Option (AdmittedProfile language) :=
   let profile := profileOfDeclarations source.values
@@ -94,13 +94,13 @@ def elaborateProfile? (language : LanguageDef)
   else
     none
 
-def quoteProfile (language : LanguageDef)
+def quoteProfile (language : LanguageDef.Source)
     (profile : AdmittedProfile language) :
     DeclarationDocument ReflectionSyntax :=
   .bundle ((profileDeclarations profile.1).map
     DeclarationDocument.declaration)
 
-def layer : CoGSLTLayer LanguageDef where
+def layer : CoGSLTLayer LanguageDef.Source where
   Fiber := AdmittedProfile
   sourceGSLT := fun _ => reflectionDocumentGSLT
   elaborate := elaborateProfile?
@@ -117,7 +117,7 @@ def layer : CoGSLTLayer LanguageDef where
     intro language source target impossible
     exact False.elim impossible
 
-@[simp] theorem erase_attach (language : LanguageDef)
+@[simp] theorem erase_attach (language : LanguageDef.Source)
     (profile : AdmittedProfile language) :
     layer.erase (layer.attach language profile) = language :=
   rfl
@@ -140,9 +140,9 @@ def language (presentation : ValidatedReflectiveLanguageDef) :
 instance : Coe ValidatedReflectiveLanguageDef ReflectiveLanguageDef :=
   ⟨language⟩
 
-@[simp] theorem language_toLanguageDef
+@[simp] theorem language_toSource
     (presentation : ValidatedReflectiveLanguageDef) :
-    presentation.language.toLanguageDef = presentation.core.language :=
+    presentation.language.toSource = presentation.core.language :=
   rfl
 
 @[simp] theorem language_reflection
@@ -159,12 +159,12 @@ theorem valid (presentation : ValidatedReflectiveLanguageDef) :
 /-- Split a validated raw pair into the exact core and its admitted fibre. -/
 def ofLanguage (language : ReflectiveLanguageDef)
     (valid : language.validate = []) : ValidatedReflectiveLanguageDef := by
-  change language.toLanguageDef.validate ++
+  change language.toSource.validate ++
       Mettapedia.OSLF.MeTTaIL.Reflection.validate
-        language.toLanguageDef language.reflection = [] at valid
+        language.toSource language.reflection = [] at valid
   have parts := List.append_eq_nil_iff.mp valid
   exact
-    { core := ⟨language.toLanguageDef, parts.1⟩
+    { core := ⟨language.toSource, parts.1⟩
       reflection := ⟨language.reflection, parts.2⟩ }
 
 @[simp] theorem ofLanguage_language (language : ReflectiveLanguageDef)
@@ -184,12 +184,12 @@ def ofLanguage (language : ReflectiveLanguageDef)
       rfl
 
 def admittedReflection (presentation : ValidatedReflectiveLanguageDef) :
-    AdmittedProfile presentation.language.toLanguageDef :=
+    AdmittedProfile presentation.language.toSource :=
   presentation.reflection
 
 end ValidatedReflectiveLanguageDef
 
-/-- Rho's reflective declarations are attached beside its five-field core. -/
+/-- Rho's reflective declarations are attached beside its five-field presentation. -/
 def rhoReflectionProfile : ReflectionProfile :=
   { presentations :=
       [rhoReflectivePresentation.toReflectivePresentationDecl]
@@ -212,23 +212,23 @@ private def rhoQuoteDropEquation : Equation :=
   rhoCalc.equations.get ⟨0, by decide⟩
 
 private theorem rhoReflectivePresentation_valid :
-    LanguageDef.validateReflectivePresentation rhoCalc
+    LanguageDef.Source.validateReflectivePresentation rhoCalc
       rhoReflectivePresentation.toReflectivePresentationDecl = [] := by
-  apply LanguageDef.validateReflectivePresentation_eq_nil_of_unique
+  apply LanguageDef.Source.validateReflectivePresentation_eq_nil_of_unique
     rhoCalc rhoReflectivePresentation.toReflectivePresentationDecl
     rhoQuoteTerm rhoDropTerm rhoUnitTerm rhoQuoteDropEquation
     "p" "n" "N"
   all_goals
     simp [rhoCalc, rhoQuoteTerm, rhoDropTerm, rhoUnitTerm,
       rhoQuoteDropEquation, rhoReflectivePresentation,
-      LanguageDef.typeNames, TypeDecl.plain, TypeExpr.proc, TypeExpr.name,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.proc, TypeExpr.name,
       TypeExpr.baseType]
 
 private theorem rhoReflectiveRule_valid :
-    LanguageDef.validateReflectiveRule rhoCalc
+    LanguageDef.Source.validateReflectiveRule rhoCalc
       [rhoReflectivePresentation.toReflectivePresentationDecl]
       rhoReflectiveRule = [] := by
-  exact (show LanguageDef.ReflectiveRuleWitness rhoCalc
+  exact (show LanguageDef.Source.ReflectiveRuleWitness rhoCalc
       [rhoReflectivePresentation.toReflectivePresentationDecl]
       rhoReflectiveRule from
     { rewrite := rhoCommRewrite
@@ -260,7 +260,7 @@ theorem rho_missing_rewrite_rejected :
         rules := [{ rhoReflectiveRule with rewriteRule := "MissingComm" }] } ≠ [] := by
   intro clean
   have ruleClean :
-      LanguageDef.validateReflectiveRule rhoCalc
+      LanguageDef.Source.validateReflectiveRule rhoCalc
         [rhoReflectivePresentation.toReflectivePresentationDecl]
         { rhoReflectiveRule with rewriteRule := "MissingComm" } = [] := by
     have pieces := List.append_eq_nil_iff.mp clean
@@ -268,13 +268,13 @@ theorem rho_missing_rewrite_rejected :
     have pieces' := List.flatMap_eq_nil_iff.mp ruleErrors
     exact pieces'
       { rhoReflectiveRule with rewriteRule := "MissingComm" } (by simp)
-  exact (LanguageDef.validateReflectiveRule_ne_nil_of_missing_rewrite
+  exact (LanguageDef.Source.validateReflectiveRule_ne_nil_of_missing_rewrite
     rhoCalc [rhoReflectivePresentation.toReflectivePresentationDecl]
     { rhoReflectiveRule with rewriteRule := "MissingComm" }
     (by simp [rhoCalc, rhoCommRewrite, rhoParCongRewrite])) ruleClean
 
-def markedLanguage : LanguageDef :=
-  { LanguageDef.empty "marked" with
+def markedLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "marked" with
     types := [TypeDecl.plain "P", TypeDecl.plain "N"]
     terms :=
       [{ label := "Q", category := "N",
@@ -311,15 +311,15 @@ private def markedEquation : Equation :=
   markedLanguage.equations.get ⟨0, by decide⟩
 
 private theorem markedPresentation_valid :
-    LanguageDef.validateReflectivePresentation markedLanguage
+    LanguageDef.Source.validateReflectivePresentation markedLanguage
       markedPresentation = [] := by
-  apply LanguageDef.validateReflectivePresentation_eq_nil_of_unique
+  apply LanguageDef.Source.validateReflectivePresentation_eq_nil_of_unique
     markedLanguage markedPresentation markedQuoteTerm markedDropTerm
     markedUnitTerm markedEquation "p" "n" "n"
   all_goals
     simp [markedLanguage, markedPresentation, markedQuoteTerm,
       markedDropTerm, markedUnitTerm, markedEquation,
-      LanguageDef.typeNames, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TypeDecl.plain]
 
 def markedProfile : AdmittedProfile markedLanguage :=
   ⟨{ presentations := [markedPresentation] }, by

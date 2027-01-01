@@ -102,7 +102,7 @@ noncomputable def isActionRule (actionCount : ℕ) (rule : RewriteRule) : Bool :
   decide (∃ action < actionCount, rule = chooseRule action)
 
 /-- The action fragment: the choice language restricted to its `Choose` rules. -/
-noncomputable def actionsLanguage (actionCount : ℕ) : LanguageDef :=
+noncomputable def actionsLanguage (actionCount : ℕ) : LanguageDef.Source :=
   (choiceLanguage actionCount).restrictRewrites (isActionRule actionCount)
 
 theorem actionsLanguage_rewrites (actionCount : ℕ) :
@@ -136,7 +136,7 @@ theorem actionsLanguage_rewrites (actionCount : ℕ) :
       · have := notScene decidedRule (by simp)
         rw [← same] at this
         simp [chooseRule] at this
-  simp only [actionsLanguage, LanguageDef.restrictRewrites_rewrites, choiceLanguage_rewrites,
+  simp only [actionsLanguage, LanguageDef.Source.restrictRewrites_rewrites, choiceLanguage_rewrites,
     choiceRewrites, List.filter_append, machine, actions, world, List.nil_append, List.append_nil]
 
 theorem actionsLanguage_equationFree (actionCount : ℕ) :

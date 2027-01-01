@@ -10,7 +10,7 @@ public import Mettapedia.Languages.MinskyLite.SpecProfile
 # MinskyLite
 
 Minimal deterministic two-register machine:
-- executable `LanguageDef`
+- executable `LanguageDef.Source`
 - transition, rewrite, lookup, and syntax-profile artifacts
 - Lean-side export interface for mettail-rust consumption
 -/

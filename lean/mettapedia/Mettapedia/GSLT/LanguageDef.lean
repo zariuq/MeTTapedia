@@ -48,7 +48,7 @@ public import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
 public import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
 public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
 public import Mettapedia.GSLT.LanguageDef.SourcePreservingCalculusCoproduct
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CheckedLayers
 public import Mettapedia.GSLT.LanguageDef.BinderAlphaSemantics
 public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
@@ -230,24 +230,23 @@ public import Mettapedia.GSLT.LanguageDef.QDagPresentation
 /-!
 # Compositional language definitions
 
-This is the canonical entry point for the five-field language-definition and
-extension architecture.
+An authored `LanguageDef layer` carries a base and declarations indexed by
+that base. The parser reads `LanguageDef.Source`, the unissued `name`,
+`types`, `terms`, `equations`, and `rewrites`. An empty document has a
+unique payload (`LanguageDef.bare`). The notation
+`languageDef! (base) with layer (L) { x } and layer (R) { y }` assembles
+independent declarations in the dependent total space over one base.
+`CalculusLanguageDef` is a flat presentation of the proof-calculus instance.
 
-An object language remains exactly `name`, `types`, `terms`, `equations`, and
-`rewrites`.  Additional authored structures are dependent fibres over that
-base.  Their authoring languages are GSLTs, their elaborators respect the
-source equations and rewrites, and erasure recovers the exact base.
+Use `LanguageDef.Source.toCore` to issue the checked `CoreLanguageDef`. Its clauses
+have canonical binding structure and ordered queries. One can write a layer
+directly over an issued core, or pull back a layer of source declarations
+using `L.onCore`. Its readback has precisely the resolved bases
+(`LanguageDef.readback_exact`). A payload that depends on a changed
+source spelling needs a transport. `LanguageDef.install` asks for this map
+after a successful check and propagates the failure otherwise.
 
-Primary human authoring has two direct forms.  `CalculusLanguageDef` is the
-flat specialization with judgments and rules in the same record as the five
-object-language fields.  `ExtendedLanguageDef layer`, together with
-`extendedLanguageDef!`, handles any finite product of independently authored
-layers without adding a universal optional field for every future extension.
-There is no parallel nested checker object: `CalculusLanguageDef` is the
-canonical flat checker input, while the generic layer factorization and its
-total executable GSLT are derived internally by proved maps.
-
-The reusable hierarchy is law-based:
+The following laws distinguish declaration, admission and execution.
 
 1. `GSLT.Embedding` preserves and reflects `(E,R)`; `Embedding.Observed`
    additionally names the answer, trace, cost, or reflection observation that

@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.WellSorted
 /-!
 # Typed equation and rewrite schemas
 
-`LanguageDef.validate` checks names, arities, scope, and wildcard flow.  The
+`LanguageDef.Source.validate` checks names, arities, scope, and wildcard flow.  The
 categorical presentation layer additionally needs the mathematical sorting
 judgment for the two sides of every equation and rewrite.  This module states
 that judgment over the exact authored declaration; it does not copy or
@@ -117,7 +117,7 @@ namespace WellSorted
 
 /-- Typing one pattern is unchanged by retaining only the free names that
 occur in that pattern. This uses the existing free-context transport theorem. -/
-theorem HasType.finiteFree_iff (language : LanguageDef)
+theorem HasType.finiteFree_iff (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (pattern : Pattern) (expected : TypeExpr) :
     HasType language (FreeTypeContext.ofList (free.entriesOn pattern.freeFvarNames))
@@ -136,7 +136,7 @@ end WellSorted
 
 /-- Two schema patterns inhabit one common type under the declaration's
 authored metavariable context. -/
-def SchemaSidesWellSorted (language : LanguageDef)
+def SchemaSidesWellSorted (language : LanguageDef.Source)
     (typeContext : List (String × TypeExpr))
     (left right : Pattern) : Prop :=
   ∃ type,
@@ -144,12 +144,12 @@ def SchemaSidesWellSorted (language : LanguageDef)
     HasType language (FreeTypeContext.ofList typeContext) [] right type
 
 /-- Sorting of one authored bidirectional equation. -/
-def EquationWellSorted (language : LanguageDef) (equation : Equation) : Prop :=
+def EquationWellSorted (language : LanguageDef.Source) (equation : Equation) : Prop :=
   SchemaSidesWellSorted language equation.typeContext
     equation.left equation.right
 
 /-- Sorting of one authored directional rewrite. -/
-def RewriteWellSorted (language : LanguageDef) (rewrite : RewriteRule) : Prop :=
+def RewriteWellSorted (language : LanguageDef.Source) (rewrite : RewriteRule) : Prop :=
   SchemaSidesWellSorted language rewrite.typeContext rewrite.left rewrite.right
 
 /-- Every equation in the exact declaration is sorted. -/
@@ -167,12 +167,12 @@ def RewritesWellSorted (presentation : ValidatedLanguageDef) : Prop :=
 /-- Every equation selected from a validated language passes the exact
 per-equation component of the language gate. -/
 theorem validateEquation_eq_nil_of_validate_eq_nil
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (equation : Equation) (membership : equation ∈ language.equations) :
     language.validateEquation equation = [] := by
   have equationErrors :
       language.equations.flatMap (language.validateEquation ·) = [] := by
-    unfold LanguageDef.validate at valid
+    unfold LanguageDef.Source.validate at valid
     simp only [List.append_eq_nil_iff] at valid
     aesop
   exact (List.flatMap_eq_nil_iff.mp equationErrors) equation membership
@@ -180,16 +180,16 @@ theorem validateEquation_eq_nil_of_validate_eq_nil
 /-- Every type-context entry of an accepted equation mentions only sorts
 declared by the same authored language. -/
 theorem equationTypeContext_baseName_mem_of_validate_eq_nil
-    (language : LanguageDef) (valid : language.validate = [])
+    (language : LanguageDef.Source) (valid : language.validate = [])
     (equation : Equation) (equationMembership : equation ∈ language.equations)
     (entry : String × TypeExpr) (entryMembership : entry ∈ equation.typeContext)
     (name : String) (nameMembership : name ∈ entry.2.baseNames) :
     name ∈ language.typeNames := by
   have equationClean := validateEquation_eq_nil_of_validate_eq_nil
     language valid equation equationMembership
-  unfold LanguageDef.validateEquation at equationClean
+  unfold LanguageDef.Source.validateEquation at equationClean
   simp only [List.append_eq_nil_iff] at equationClean
-  apply LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+  apply LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
     language.typeNames s!"equation {equation.name}" entry.2 ?_ nameMembership
   aesop
 
@@ -239,7 +239,7 @@ end RewriteWellSorted
 
 /-- The equation authored by `rhoCalc` is genuinely sorted in its declared
 name fiber.  This is stronger than the name/arity checks performed by
-`LanguageDef.validate`. -/
+`LanguageDef.Source.validate`. -/
 theorem rhoCalc_equations_wellSorted :
     ∀ equation ∈ rhoCalc.equations, EquationWellSorted rhoCalc equation := by
   intro equation membership

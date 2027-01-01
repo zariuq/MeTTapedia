@@ -30,7 +30,7 @@ def compatible (p : Slots) (r s : RewriteRule) : Bool :=
   r.premises.isEmpty && s.premises.isEmpty && ordinary r && ordinary s &&
     Layout.aligned p r.left s.left && Layout.aligned p r.right s.right
 
-def tables (p : Slots) (a b : LanguageDef) : Bool :=
+def tables (p : Slots) (a b : LanguageDef.Source) : Bool :=
   decide (List.Forall₂ (fun r s => compatible p r s = true) a.rewrites b.rewrites)
 
 private theorem ordinary_spec {r : RewriteRule} (ok : ordinary r = true) :
@@ -80,7 +80,7 @@ def uniqueMatch : List Bindings → Option Bindings
 
 /-- Checked replay on two supplied redexes. A changed or forged initial
 witness, a failed destination match, or an unrelated result fails replay. -/
-def replayAt (p : Slots) (a b : LanguageDef) (env : Engine.RelationEnv) (t u : Pattern) :
+def replayAt (p : Slots) (a b : LanguageDef.Source) (env : Engine.RelationEnv) (t u : Pattern) :
     Witness → Option (Witness × Pattern)
   | w@(.rule i _ []) => do
     guard (Layout.aligned p t u)
@@ -95,7 +95,7 @@ def replayAt (p : Slots) (a b : LanguageDef) (env : Engine.RelationEnv) (t u : P
 
 /-- Replay an event carried by a query's history. The first-order source
 redex is determined by the row and its recorded substitution. -/
-def replay (p : Slots) (a b : LanguageDef) (env : Engine.RelationEnv) : Witness → Option Witness
+def replay (p : Slots) (a b : LanguageDef.Source) (env : Engine.RelationEnv) : Witness → Option Witness
   | w@(.rule i bs []) => do
     let row ← a.rewrites[i]?
     let t := applyBindings bs row.left
@@ -128,7 +128,7 @@ theorem move_match {p : Slots} {r s : RewriteRule} {t u : Pattern} {bs : Binding
   obtain ⟨ds,read,aligned⟩ := corresponding_match left left' lhs input (by rwa [←matchRule_eq_matchPattern cap])
   exact ⟨ds,(matchRule_eq_matchPattern cap' _).trans read,aligned,substitute right rhs (fun x mem => aligned x (used x mem))⟩
 
-theorem replay_match {p : Slots} {a b : LanguageDef} {r s : RewriteRule} {i t u bs}
+theorem replay_match {p : Slots} {a b : LanguageDef.Source} {r s : RewriteRule} {i t u bs}
     (env : Engine.RelationEnv) (src : a.rewrites[i]? = some r) (dst : b.rewrites[i]? = some s)
     (ok : compatible p r s = true) (input : Rel p t u) (matched : bs ∈ matchRule r t) :
     ∃ ds, matchRule s u = [ds] ∧ EnvAt p r.left bs ds ∧ Rel p (applyBindings bs r.right) (applyBindings ds s.right) ∧
@@ -241,7 +241,7 @@ theorem move_step {p : Slots} {a b env t u w v} (rows : tables p a b = true)
 #print axioms move_step
 
 /-- Legal occurrences retain both directions of replay. -/
-def Event (p : Slots) (a b : LanguageDef) (env : Engine.RelationEnv) (w w' : Witness) :=
+def Event (p : Slots) (a b : LanguageDef.Source) (env : Engine.RelationEnv) (w w' : Witness) :=
   replay p a b env w = some w' ∧ replay (fun c => (p c).symm) b a env w' = some w
 
 open EvaluationPremiseMachine (row? requests? run runAt table scan Clause)
@@ -250,7 +250,7 @@ open LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (sourceHeight
 private theorem plain_row {r : RewriteRule} (quiet : r.premises = []) : row? r = some ⟨r,[]⟩ := by
   simp [row?,requests?,quiet]
 
-private theorem scan_related {p : Slots} {a b : LanguageDef} (ok : tables p a b = true)
+private theorem scan_related {p : Slots} {a b : LanguageDef.Source} (ok : tables p a b = true)
     (env : Engine.RelationEnv) (call call' : Pattern → EvaluationPremiseMachine.Answers) {t u : Pattern}
     (input : Rel p t u) : List.Forall₂ (Layout.PairBy (Event p a b env) (Rel p))
       (scan (table a) call t) (scan (table b) call' u) := by

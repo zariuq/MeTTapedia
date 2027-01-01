@@ -50,22 +50,22 @@ open Embeddings
 
 /-- **The answer language of a payload language**: the payload language with the answer-bag former, which collects
 payloads of sort `Atom` into answers. -/
-def answers (payload : LanguageDef) : LanguageDef :=
+def answers (payload : LanguageDef.Source) : LanguageDef.Source :=
   { payload with types := payload.types ++ [("Answers" : TypeDecl)], terms := payload.terms ++ [bagFormer] }
 
 /-- **A payload language**: no equations, no rules and no collection algebra; its terms are completed answers. -/
-structure Payload (payload : LanguageDef) : Prop where
+structure Payload (payload : LanguageDef.Source) : Prop where
   equations : payload.equations = []
   rewrites : payload.rewrites = []
   algebra : payload.hasAlgebraDeclarations = false
 
-variable {payload : LanguageDef}
+variable {payload : LanguageDef.Source}
 
 theorem answers_equations (pay : Payload payload) : (answers payload).equations = [] := pay.equations
 
 theorem answers_algebra (pay : Payload payload) : (answers payload).hasAlgebraDeclarations = false := by
   have none := pay.algebra
-  unfold LanguageDef.hasAlgebraDeclarations at none ⊢
+  unfold LanguageDef.Source.hasAlgebraDeclarations at none ⊢
   simp only [answers, List.any_append, none, Bool.false_or]
   rfl
 
@@ -230,7 +230,7 @@ theorem not_objectEquivalent_kind (pay : Payload payload) {items : List Pattern}
 /-! ## The rendering -/
 
 /-- The reference structure of the answer language. -/
-abbrev Reference (relEnv : RelationEnv) (payload : LanguageDef) : NativeStructure Pattern :=
+abbrev Reference (relEnv : RelationEnv) (payload : LanguageDef.Source) : NativeStructure Pattern :=
   referenceStructure relEnv (answers payload)
 
 /-- **No rule of the answer language fires.** -/
@@ -254,7 +254,7 @@ theorem split_image (pay : Payload payload) (items : List Pattern) (kind : CollT
   · exact absurd equivalent (not_objectEquivalent_kind pay bag)
 
 /-- The structure on bags pulled back along the encoding. -/
-abbrev bags (relEnv : RelationEnv) (payload : LanguageDef) : NativeStructure (List Pattern) :=
+abbrev bags (relEnv : RelationEnv) (payload : LanguageDef.Source) : NativeStructure (List Pattern) :=
   pullback (Reference relEnv payload) BagModel.encode
 
 /-- **The encoding is a split morphism.** -/

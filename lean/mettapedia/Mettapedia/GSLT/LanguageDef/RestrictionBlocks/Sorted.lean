@@ -29,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationContextStep Equation
   DerivedInstance equationContextStep_fill)
 
 /-- **One law between two terms of one sort**, in a context. -/
-structure SortedStep (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) (sort : TypeExpr)
+structure SortedStep (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) (sort : TypeExpr)
     (first second : Pattern) : Prop where
   step : EquationContextStep (engineBasePremises RelationEnv.empty) language first second
   firstTyped : HasType language free bound first sort
@@ -59,13 +59,13 @@ theorem BaseContext.replicate {free : FreeTypeContext} {bound : List TypeExpr} (
     · exact context.bound type member⟩
 
 /-- **A chain of laws through terms of one sort.** -/
-def SortedEquiv (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) (sort : TypeExpr) :
+def SortedEquiv (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) (sort : TypeExpr) :
     Pattern → Pattern → Prop :=
   Relation.EqvGen (SortedStep language free bound sort)
 
 namespace SortedEquiv
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {sort : TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} {sort : TypeExpr}
 
 /-- A sorted chain is part of the static theory. -/
 theorem toEquationEquiv {first second : Pattern} (equivalent : SortedEquiv language free bound sort first second) :

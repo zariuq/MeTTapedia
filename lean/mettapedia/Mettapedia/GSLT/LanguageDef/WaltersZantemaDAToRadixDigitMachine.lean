@@ -13,7 +13,7 @@ import all Init.Data.Repr
 
 Here DA means the digit-as-unary-operator rewrite system from Walters and
 Zantema, *Rewrite systems for integer arithmetic* (RTA 1995). This module
-inspects a supplied finite DA `LanguageDef`, extracts its rule families
+inspects a supplied finite DA `LanguageDef.Source`, extracts its rule families
 structurally, and derives finite radix-digit tables and instruction graphs.
 Rule names are retained only as provenance.  Digit/carry behavior is read from
 the supplied left- and right-hand sides.
@@ -93,7 +93,7 @@ def exactlyOne? : List alpha -> Option alpha
 def origin (index : Nat) (rule : RewriteRule) : Origin :=
   ⟨index, rule.name⟩
 
-def ruleEntries (language : LanguageDef) : List (Nat × RewriteRule) :=
+def ruleEntries (language : LanguageDef.Source) : List (Nat × RewriteRule) :=
   language.rewrites.zipIdx.map fun entry => (entry.2, entry.1)
 
 def isNatParameter : TermParam -> Bool
@@ -126,7 +126,7 @@ def grammarAccepted (vocabulary : Vocabulary)
   else
     false
 
-def inferVocabulary? (language : LanguageDef) : Option Vocabulary := do
+def inferVocabulary? (language : LanguageDef.Source) : Option Vocabulary := do
   let digitLabels := language.terms.filterMap fun rule =>
     if rule.label.startsWith "da:digit:" then some rule.label else none
   let starLabels := language.terms.filterMap fun rule =>
@@ -349,7 +349,7 @@ def completeProducts (radix : Nat) (entries : List ProductEntry) : Bool :=
 
 /-- Structurally inspect the supplied DA presentation.  Names are never used
 to classify rules; every family is identified by its patterns. -/
-def inspect? (language : LanguageDef) : Option Profile := do
+def inspect? (language : LanguageDef.Source) : Option Profile := do
   ensure language.equations.isEmpty
   ensure (language.types == ["Nat"])
   let vocabulary <- inferVocabulary? language
@@ -444,7 +444,7 @@ def additionProgram (table : FiniteTable) : Program := [
   ⟨"return", .returnBuffer 2⟩
 ]
 
-def compileAddition? (source : LanguageDef) : Option Program := do
+def compileAddition? (source : LanguageDef.Source) : Option Program := do
   let profile <- inspect? source
   let table <- additionTableFromProfile? profile
   pure (additionProgram table)
@@ -558,7 +558,7 @@ def multiplicationProgram (table : FiniteTable) : Program := [
   ⟨"return", .returnBuffer 2⟩
 ]
 
-def compileMultiplication? (source : LanguageDef) : Option Program := do
+def compileMultiplication? (source : LanguageDef.Source) : Option Program := do
   let profile <- inspect? source
   let additionTable <- additionTableFromProfile? profile
   let multiplicationTable <- multiplicationTableFromProfile? profile additionTable
@@ -578,7 +578,7 @@ def additionProgramBehavior? (program : Program) :
   | .lookup _ _ table _ => some (tableBehavior table)
   | _ => none
 
-def droppedCarryLanguage : LanguageDef :=
+def droppedCarryLanguage : LanguageDef.Source :=
   let base := language radixTwo
   let changed : RewriteRule := {
     rule4 radixTwo 1 1 with
@@ -586,11 +586,11 @@ def droppedCarryLanguage : LanguageDef :=
   }
   { base with rewrites := base.rewrites.set 6 changed }
 
-def deletedCarryLanguage : LanguageDef :=
+def deletedCarryLanguage : LanguageDef.Source :=
   let base := language radixTwo
   { base with rewrites := base.rewrites.eraseIdx 6 }
 
-def renamedCarryLanguage : LanguageDef :=
+def renamedCarryLanguage : LanguageDef.Source :=
   let base := language radixTwo
   let changed : RewriteRule := {
     rule4 radixTwo 1 1 with
@@ -598,7 +598,7 @@ def renamedCarryLanguage : LanguageDef :=
   }
   { base with rewrites := base.rewrites.set 6 changed }
 
-def addChangedToMulLanguage : LanguageDef :=
+def addChangedToMulLanguage : LanguageDef.Source :=
   let base := language radixTwo
   let changed : RewriteRule := {
     rule4 radixTwo 1 1 with
@@ -606,11 +606,11 @@ def addChangedToMulLanguage : LanguageDef :=
   }
   { base with rewrites := base.rewrites.set 6 changed }
 
-def deletedRule6Language : LanguageDef :=
+def deletedRule6Language : LanguageDef.Source :=
   let base := language radixTwo
   { base with rewrites := base.rewrites.eraseIdx 8 }
 
-def changedRule10ProductLanguage : LanguageDef :=
+def changedRule10ProductLanguage : LanguageDef.Source :=
   let base := language radixTwo
   let changed : RewriteRule := {
     rule10 radixTwo 1 1 with

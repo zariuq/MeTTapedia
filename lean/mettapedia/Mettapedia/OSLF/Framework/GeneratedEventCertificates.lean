@@ -40,7 +40,7 @@ universe u
 /-- The actual operational relation on raw patterns, retaining the declared
 interpretation rather than replacing it by structural substitution. -/
 def operationalTheory (interpretation : RuleInterpretation)
-    (base : BasePremiseEvaluator) (lang : LanguageDef) : Mettapedia.GSLT.GSLT where
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) : Mettapedia.GSLT.GSLT where
   Term := Pattern
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.Step
@@ -56,7 +56,7 @@ def operationalTheory (interpretation : RuleInterpretation)
 
 /-- A supplied request together with its actual contextual operational edge. -/
 structure Occurrence (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (rule : RewriteRule) (pos : Position)
+    (lang : LanguageDef.Source) (rule : RewriteRule) (pos : Position)
     (A : String → Pattern → Prop) (term : Pattern)
     (bindings : Bindings) (source target : Pattern) : Type where
   rely : RelySatisfied rule pos A bindings
@@ -69,7 +69,7 @@ structure Occurrence (interpretation : RuleInterpretation) (base : BasePremiseEv
 /-- Generated requests give a sound authored event presentation. Their
 binding sites and firing evidence are retained independently of endpoints. -/
 def presentation (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (rule : RewriteRule) (pos : Position)
+    (lang : LanguageDef.Source) (rule : RewriteRule) (pos : Position)
     (A : String → Pattern → Prop) (term : Pattern) :
     InteractionPresentation.{0, 0} (operationalTheory interpretation base lang) where
   Site := Bindings
@@ -78,7 +78,7 @@ def presentation (interpretation : RuleInterpretation) (base : BasePremiseEvalua
 
 variable {C : Type} [Category C]
 variable {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-variable {lang : LanguageDef} {rule : RewriteRule} {pos : Position}
+variable {lang : LanguageDef.Source} {rule : RewriteRule} {pos : Position}
 variable {A : String → Pattern → Prop} {term : Pattern}
 
 /-- A modal outcome supplies the exact enabled occurrence of its request. -/

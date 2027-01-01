@@ -32,7 +32,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
 structure Snapshot where
   blocks : List Blocks
-  program : LanguageDef
+  program : LanguageDef.Source
 
 def Snapshot.family (s : Snapshot) : Family :=
   ⟨s.blocks.flatMap Blocks.declarations,s.blocks.flatMap Blocks.inferences,native .empty s.program []⟩

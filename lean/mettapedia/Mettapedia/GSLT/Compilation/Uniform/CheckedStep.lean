@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.ScopedReduction
 
 The raw contextual engine (`Engine.rewriteStepWithPremisesUsing`, with `ContextualStep.rewriteAt` and
 `ReflectiveSubstitution.applyBindingsForRule` beneath it) evaluates a presentation without checking it: it is an
-evaluator for presentations already known to be well-formed, and it never consults `LanguageDef.validate`. Run on one
+evaluator for presentations already known to be well-formed, and it never consults `LanguageDef.Source.validate`. Run on one
 that is not well-formed, it can emit terms the presentation does not describe. A rule that splices a bag rest as a
 vector rest emits a vector whose rest is still open, and a later match reads that vector as if the rest were empty
 (`CollectionTailBoundary`).
@@ -41,18 +41,18 @@ open Mettapedia.GSLT.Compilation.Uniform.Totality (WellFormed)
 
 /-- **The checked step**: the engine's one-step reducts of a term, for a presentation that the well-formedness check
 accepts against the relation signatures, and `none` for any other presentation. -/
-def step? (signatures : List LogicRelationDecl) (relations : RelationEnv) (language : LanguageDef) (term : Pattern) :
+def step? (signatures : List LogicRelationDecl) (relations : RelationEnv) (language : LanguageDef.Source) (term : Pattern) :
     Option (List Pattern) :=
   if checkWellFormed signatures language then some (reductsUsing relations language 1 term) else none
 
-theorem step?_eq_some_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef}
+theorem step?_eq_some_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef.Source}
     {term : Pattern} {reducts : List Pattern} :
     step? signatures relations language term = some reducts ↔
       checkWellFormed signatures language = true ∧ reductsUsing relations language 1 term = reducts := by
   unfold step?
   split <;> simp_all
 
-theorem step?_mem_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef}
+theorem step?_mem_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef.Source}
     {term : Pattern} {results : List Pattern} (answered : step? signatures relations language term = some results)
     (target : Pattern) :
     target ∈ results ↔ Mettapedia.OSLF.MeTTaIL.ScopedReduction.StepAt relations language 1 term target := by
@@ -60,12 +60,12 @@ theorem step?_mem_iff {signatures : List LogicRelationDecl} {relations : Relatio
   exact Mettapedia.OSLF.MeTTaIL.ScopedReduction.mem_reducts_iff_stepAt _ _
 
 theorem step?_eq_raw_of_aligned {signatures : List LogicRelationDecl} {relations : RelationEnv}
-    {language : LanguageDef} {term : Pattern} (formed : checkWellFormed signatures language = true)
+    {language : LanguageDef.Source} {term : Pattern} (formed : checkWellFormed signatures language = true)
     (aligned : ReferenceProfile language) :
     step? signatures relations language term = some (rewriteStepWithPremisesUsing relations language term) :=
   step?_eq_some_iff.mpr ⟨formed, Mettapedia.OSLF.MeTTaIL.ScopedReduction.root_eq_of_aligned _ _ aligned term⟩
 
-theorem step?_eq_none_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef}
+theorem step?_eq_none_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef.Source}
     {term : Pattern} :
     step? signatures relations language term = none ↔ checkWellFormed signatures language = false := by
   unfold step?
@@ -73,7 +73,7 @@ theorem step?_eq_none_iff {signatures : List LogicRelationDecl} {relations : Rel
 
 /-- **A presentation the checked step answers for is well-formed.** -/
 theorem wellFormed_of_step?_eq_some {signatures : List LogicRelationDecl} {relations : RelationEnv}
-    {language : LanguageDef} {term : Pattern} {reducts : List Pattern}
+    {language : LanguageDef.Source} {term : Pattern} {reducts : List Pattern}
     (answered : step? signatures relations language term = some reducts) : WellFormed signatures language :=
   wellFormed_of_check (step?_eq_some_iff.mp answered).1
 
@@ -100,8 +100,8 @@ def one : RewriteRule :=
     left := .apply "g" [.collection .vec [.fvar "x"] none],
     right := .apply "h" [.fvar "x"] }
 
-def packLanguage : LanguageDef :=
-  { LanguageDef.empty "rekindedTail" with
+def packLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "rekindedTail" with
     types := [TypeDecl.plain "T"],
     terms := [declare "f" (some bagTy), declare "g" (some vecTy), declare "h" (some ty),
       declare "a" none, declare "b" none],
@@ -111,8 +111,8 @@ def packLanguage : LanguageDef :=
 def repack : RewriteRule :=
   { pack with name := "repack", right := .apply "g" [.collection .hashBag [.fvar "x"] (some "tail")] }
 
-def repackLanguage : LanguageDef :=
-  { LanguageDef.empty "sameKindTail" with
+def repackLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "sameKindTail" with
     types := [TypeDecl.plain "T"],
     terms := [declare "f" (some bagTy), declare "g" (some bagTy), declare "a" none, declare "b" none],
     rewrites := [repack] }

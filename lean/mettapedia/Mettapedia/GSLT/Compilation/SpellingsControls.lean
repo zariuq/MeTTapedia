@@ -33,7 +33,7 @@ section
 end
 
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-private def language : LanguageDef := module_language_view% Spellings.language.toOption
+private def language : LanguageDef.Source := module_language_view% Spellings.language.toOption
 
 private theorem loaded : Spellings.language.toOption = some language := by kernel_reflexivity
 

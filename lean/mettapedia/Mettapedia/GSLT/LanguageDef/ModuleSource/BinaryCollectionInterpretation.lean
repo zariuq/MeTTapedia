@@ -54,10 +54,10 @@ def read? (operations : String → List A → A) (assignment : String → A)
 termination_by pattern => sizeOf pattern
 decreasing_by all_goals sizeOf_pattern_dec
 
-def checkFreshLabel (source : LanguageDef) (old new : GrammarRule) : Bool :=
+def checkFreshLabel (source : LanguageDef.Source) (old new : GrammarRule) : Bool :=
   source.terms.all fun rule => rule.label != new.label || rule.label == old.label
 
-theorem freshLabel_of_check {source : LanguageDef} {old new : GrammarRule}
+theorem freshLabel_of_check {source : LanguageDef.Source} {old new : GrammarRule}
     (checked : checkFreshLabel source old new = true) {rule : GrammarRule}
     (member : rule ∈ source.terms) (different : rule.label ≠ old.label) :
     rule.label ≠ new.label := by
@@ -80,7 +80,7 @@ private theorem length_mapM {f : Pattern → Option A} {patterns : List Pattern}
         rw [← same]
         simpa using congrArg Nat.succ (ih rest)
 
-variable {source target : LanguageDef} {old new : GrammarRule}
+variable {source target : LanguageDef.Source} {old new : GrammarRule}
     {name sort : String} {kind : CollType}
 
 mutual
@@ -983,7 +983,7 @@ end
 The source's actual absence of collection laws is checked separately from
 its authored equation instances. -/
 theorem projectBinary_equationEquiv (label unit : String)
-    (base : ContextualStep.BasePremiseEvaluator) (language : LanguageDef)
+    (base : ContextualStep.BasePremiseEvaluator) (language : LanguageDef.Source)
     (plain : EquationSemantics.PlainEquations language)
     (noBags : language.usesCollection .hashBag = false)
     (noSets : language.usesCollection .hashSet = false)

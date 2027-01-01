@@ -82,7 +82,7 @@ theorem first {rows : List Row} {row : Row} (acyclic : Acyclic (row :: rows)) :
 end Acyclic
 
 /-- The language's authored equations are exactly these definitions. -/
-structure Presents (language : LanguageDef) (rows : List Row) : Prop where
+structure Presents (language : LanguageDef.Source) (rows : List Row) : Prop where
   defined : ∀ equation ∈ language.equations, ∃ row ∈ rows, Defines equation row
   authored : ∀ row ∈ rows, ∃ equation ∈ language.equations, Defines equation row
 
@@ -107,7 +107,7 @@ theorem forall₂_members {equations : List Equation} {rows : List Row}
         exact ⟨equation, List.mem_cons_of_mem _ equationMember, equationDefines⟩
 
 /-- Equations that state the rows one each, in order, present them. -/
-theorem presents_of_forall₂ {language : LanguageDef} {rows : List Row}
+theorem presents_of_forall₂ {language : LanguageDef.Source} {rows : List Row}
     (pointwise : List.Forall₂ Defines language.equations rows) : Presents language rows :=
   ⟨(forall₂_members pointwise).1, (forall₂_members pointwise).2⟩
 
@@ -126,7 +126,7 @@ theorem expand_append_singleton (rows : List Row) (row : Row) (pattern : Pattern
   simp [expand, List.foldr_append]
 
 /-- The language without the equations that state one definition. -/
-def without (language : LanguageDef) (row : Row) : LanguageDef :=
+def without (language : LanguageDef.Source) (row : Row) : LanguageDef.Source :=
   { language with
     equations := language.equations.filter (fun equation => decide (equation.left ≠ row.left)) }
 
@@ -136,7 +136,7 @@ theorem left_ne_of_head_ne {first second : Row} (differs : first.head ≠ second
   simp only [Row.left, Pattern.apply.injEq] at same
   exact differs same.1
 
-theorem Presents.without {language : LanguageDef} {rows : List Row} {row : Row}
+theorem Presents.without {language : LanguageDef.Source} {rows : List Row} {row : Row}
     (presents : Presents language (rows ++ [row]))
     (differs : ∀ earlier ∈ rows, earlier.head ≠ row.head) :
     Presents (without language row) rows := by
@@ -162,7 +162,7 @@ variable {base : BasePremiseEvaluator}
 
 /-- Equal patterns have the same full unfolding. -/
 theorem expand_eq_of_equationEquiv :
-    ∀ rows : List Row, Acyclic rows → ∀ language : LanguageDef, Presents language rows →
+    ∀ rows : List Row, Acyclic rows → ∀ language : LanguageDef.Source, Presents language rows →
       language.usesCollection .hashBag = false → language.usesCollection .hashSet = false →
       language.hasAlgebraDeclarations = false →
       ∀ {left right : Pattern}, EquationEquiv base language left right →
@@ -177,7 +177,7 @@ theorem expand_eq_of_equationEquiv :
       obtain ⟨row, rowMember, -⟩ := presents.defined equation member
       cases rowMember
     have free : language.isEquationFree = true := by
-      simp [LanguageDef.isEquationFree, empty, noBags, noSets, noAlgebra]
+      simp [LanguageDef.Source.isEquationFree, empty, noBags, noSets, noAlgebra]
     exact (equationEquiv_iff_eq_of_no_generators free left right).mp equivalent
   | append_singleton rows row inductionHypothesis =>
     intro acyclic language presents noBags noSets noAlgebra left right equivalent
@@ -207,7 +207,7 @@ theorem expand_eq_of_equationEquiv :
       noBags noSets noAlgebra pass
 
 /-- Every pattern is equal to its full unfolding. -/
-theorem equationEquiv_expand {language : LanguageDef} :
+theorem equationEquiv_expand {language : LanguageDef.Source} :
     ∀ rows : List Row,
       (∀ row ∈ rows, row.WellFormed ∧ ∃ equation ∈ language.equations, Defines equation row) →
       ∀ pattern : Pattern, EquationEquiv base language pattern (expand rows pattern)
@@ -223,7 +223,7 @@ theorem equationEquiv_expand {language : LanguageDef} :
 /-- **Normal forms.** In a language presented by an acyclic list of
 definitions, with no collection laws, the equation theory is equality of
 full unfoldings. -/
-theorem equationEquiv_iff_expand_eq {language : LanguageDef} {rows : List Row}
+theorem equationEquiv_iff_expand_eq {language : LanguageDef.Source} {rows : List Row}
     (acyclic : Acyclic rows) (presents : Presents language rows)
     (noBags : language.usesCollection .hashBag = false)
     (noSets : language.usesCollection .hashSet = false)
@@ -241,7 +241,7 @@ theorem equationEquiv_iff_expand_eq {language : LanguageDef} {rows : List Row}
     exact Relation.EqvGen.trans _ _ _ toLeft (Relation.EqvGen.symm _ _ toRight)
 
 /-- The equation theory of such a language is decidable. -/
-noncomputable def decideEquationEquiv {language : LanguageDef} {rows : List Row}
+noncomputable def decideEquationEquiv {language : LanguageDef.Source} {rows : List Row}
     (acyclic : Acyclic rows) (presents : Presents language rows)
     (noBags : language.usesCollection .hashBag = false)
     (noSets : language.usesCollection .hashSet = false)

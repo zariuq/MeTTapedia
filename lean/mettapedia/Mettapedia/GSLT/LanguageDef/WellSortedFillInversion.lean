@@ -29,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 /-- Select one declared parameter together with its actual argument and
 binding representation. No out-of-range default term is introduced. -/
 theorem ArgumentsHaveTypes.argument_at
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
     {index : Nat} {parameter : TermParam} (selected : parameters[index]? = some parameter) :
@@ -54,7 +54,7 @@ theorem ArgumentsHaveTypes.argument_at
 /-- Replace a constructor argument by one of the selected parameter's type
 and binding representation. -/
 theorem ArgumentsHaveTypes.set
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
     {index : Nat} {parameter : TermParam} {replacement : Pattern} {expected : TypeExpr}
@@ -78,7 +78,7 @@ theorem ArgumentsHaveTypes.set
 
 /-- The selected element of a typed collection has the element type. -/
 theorem ElementsHaveType.element_at
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {elements : List Pattern} {element : Pattern} {elementType : TypeExpr}
     (typed : ElementsHaveType language free bound elements elementType)
     {index : Nat} (selected : elements[index]? = some element) :
@@ -97,7 +97,7 @@ theorem ElementsHaveType.element_at
 
 /-- Replacing an element by another term of the element type preserves typing. -/
 theorem ElementsHaveType.set
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {elements : List Pattern} {element : Pattern} {elementType : TypeExpr}
     (typed : ElementsHaveType language free bound elements elementType)
     (index : Nat) (replacementTyped : HasType language free bound element elementType) :
@@ -130,7 +130,7 @@ theorem isObjectPatternList_append_cons
 /-- Split a typed argument spine at the active position, retaining the exact
 parameter, expected type, and both sibling spines. -/
 theorem ArgumentsHaveTypes.append_cons_split
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} :
     ∀ {before : List Pattern} {middle : Pattern} {after : List Pattern}
       {parameters : List TermParam},
@@ -164,7 +164,7 @@ theorem ArgumentsHaveTypes.append_cons_split
 
 /-- Concatenation preserves homogeneous element typing. -/
 theorem ElementsHaveType.append
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elementType : TypeExpr}
     {left right : List Pattern}
     (leftTyped : ElementsHaveType language free bound left elementType)
@@ -177,7 +177,7 @@ theorem ElementsHaveType.append
 
 /-- Split a typed collection spine at the active position. -/
 theorem ElementsHaveType.append_cons_split
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elementType : TypeExpr} :
     ∀ {before : List Pattern} {middle : Pattern} {after : List Pattern},
       ElementsHaveType language free bound (before ++ middle :: after)
@@ -199,7 +199,7 @@ theorem ElementsHaveType.append_cons_split
 /-- Single inversion of an application judgment, with every index exposed as
 an equation. -/
 theorem hasType_apply_inversion
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {label : String} {arguments : List Pattern}
     {type : TypeExpr}
     (typed : HasType language free bound (.apply label arguments) type) :
@@ -213,7 +213,7 @@ theorem hasType_apply_inversion
 /-- Single inversion of a collection judgment: either a raw collection value
 or one authored bare-collection constructor. -/
 theorem hasType_collection_inversion
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {collectionType : CollType}
     {elements : List Pattern} {rest : Option String} {type : TypeExpr}
     (typed : HasType language free bound
@@ -232,13 +232,13 @@ theorem hasType_collection_inversion
       exact Or.inr ⟨_, _, _, membership, parameterShape, rfl, elementsTyped⟩
 
 /-- Distinct authored rules never share a wire label. -/
-def LabelDeterministic (language : LanguageDef) : Prop :=
+def LabelDeterministic (language : LanguageDef.Source) : Prop :=
   ∀ {left right : GrammarRule}, left ∈ language.terms →
     right ∈ language.terms → left.label = right.label → left = right
 
 /-- A collection at one collection type and result category selects one
 element type. -/
-def CollectionChoiceDeterministic (language : LanguageDef) : Prop :=
+def CollectionChoiceDeterministic (language : LanguageDef.Source) : Prop :=
   ∀ {leftRule rightRule : GrammarRule} {leftName rightName : String}
     {collectionType : CollType} {leftElementType rightElementType : TypeExpr},
     leftRule ∈ language.terms → rightRule ∈ language.terms →
@@ -262,7 +262,7 @@ def collectionChoiceCheck (terms : List GrammarRule) : Bool :=
     | _, _ => true
 
 /-- A successful executable check discharges collection-choice determinism. -/
-theorem collectionChoiceDeterministic_of_check {language : LanguageDef}
+theorem collectionChoiceDeterministic_of_check {language : LanguageDef.Source}
     (check : collectionChoiceCheck language.terms = true) :
     CollectionChoiceDeterministic language := by
   intro leftRule rightRule leftName rightName collectionType leftElementType
@@ -276,7 +276,7 @@ theorem collectionChoiceDeterministic_of_check {language : LanguageDef}
 /-- Two application judgments at one label and one result type select one
 authored rule, so both argument spines type against the same parameters. -/
 theorem hasType_apply_pair
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (deterministic : LabelDeterministic language)
     {bound : List TypeExpr} {label : String}
     {leftArguments rightArguments : List Pattern} {type : TypeExpr}
@@ -302,7 +302,7 @@ theorem hasType_apply_pair
 /-- Two collection judgments at one collection type and one result type
 share one element type. -/
 theorem hasType_collection_pair
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (collectionDeterministic : CollectionChoiceDeterministic language)
     {bound : List TypeExpr} {collectionType : CollType}
     {leftElements rightElements : List Pattern} {rest : Option String}
@@ -348,7 +348,7 @@ result type, arriving at one shared hole fibre.  Explicit-substitution
 frames are impossible for object endpoints; every other frame either
 preserves the bound context or extends it identically on both sides. -/
 theorem hasType_fill_pair_decomposition
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (labelDeterministic : LabelDeterministic language)
     (collectionDeterministic : CollectionChoiceDeterministic language) :
     ∀ (context : OneHoleContext) {bound : List TypeExpr}

@@ -309,7 +309,7 @@ operations of a step keep is kept by every step, in every language with the
 rewrites of `allHeaded`, under every guard, at every ambient space whose
 answers for a subject with the property have it. -/
 theorem OperationInvariant.stepAt {holds : Nat → Pattern → Prop} {space : Pattern → Prop}
-    (invariant : OperationInvariant holds space) {lang : LanguageDef}
+    (invariant : OperationInvariant holds space) {lang : LanguageDef.Source}
     (rules : lang.rewrites = allHeaded.rewrites) {admits : Pattern → Bool} {ambientSpace : Pattern}
     (ambient : ∀ {depth : Nat} {subject answer : Pattern}, holds depth subject →
       answer ∈ matchResults (contract ambientSpace) (contract subject) → holds depth answer) :
@@ -440,7 +440,7 @@ theorem OperationInvariant.stepAt {holds : Nat → Pattern → Prop} {space : Pa
 /-- **Such a property is kept by every step at an ambient space with the
 property of spaces.** -/
 theorem OperationInvariant.step {holds : Nat → Pattern → Prop} {space : Pattern → Prop}
-    (invariant : OperationInvariant holds space) {lang : LanguageDef}
+    (invariant : OperationInvariant holds space) {lang : LanguageDef.Source}
     (rules : lang.rewrites = allHeaded.rewrites) {admits : Pattern → Bool} {ambientSpace : Pattern}
     (ambient : space ambientSpace) {depth : Nat} {source target : Pattern}
     (moved : Step (regionEvaluator admits ambientSpace) lang source target)

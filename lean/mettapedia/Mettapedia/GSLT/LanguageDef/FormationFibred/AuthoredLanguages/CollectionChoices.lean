@@ -69,7 +69,7 @@ def bagCongruence : RewriteRule where
   right := .collection .hashBag [.fvar "T"] (some "rest")
 
 /-- The grammar's two carriers, with the congruence into the elements of a bag. -/
-def choices : LanguageDef := { language with rewrites := [bagCongruence] }
+def choices : LanguageDef.Source := { language with rewrites := [bagCongruence] }
 
 /-- **Positive control**: at the item of a bag of left units, the head-only reading, the
 declarations read from the checked source term (the left carrier) and the type they read all say

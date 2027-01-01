@@ -34,7 +34,7 @@ theorem unary_row_valid (exit : ValueSorts.Exit) {m : Machine} {c : Code} (em : 
   let sig := rowPresentation l m.spec
   let x := register n.forbidden 1 (argName 0)
   let k := register n.forbidden 1 "continuation"
-  have home := LanguageDef.termCategory_mem_of_validate_eq_nil l m.admitted.valid g source
+  have home := LanguageDef.Source.termCategory_mem_of_validate_eq_nil l m.admitted.valid g source
   have knownK := continuation_sort_declared m.spec home
   have inParams : p ∈ g.params := field ▸ List.mem_cons_self
   have declared : cod.baseNames ⊆ sig.typeNames := fun v mem =>
@@ -72,9 +72,9 @@ theorem unary_row_valid (exit : ValueSorts.Exit) {m : Machine} {c : Code} (em : 
   · intro _ empty; cases empty
   · rfl
   · intro a mem _
-    change a ∈ ((LanguageDef.patternFvarNames [] (ValueDeclaration.side (n.eval g.category) g.label x k) ++
-      LanguageDef.patternFvarNames [] (ValueDeclaration.side (exit.target n g.category) g.label x k)) ++ []).eraseDups at mem
-    simp [ValueDeclaration.side,LanguageDef.patternFvarNames,Pattern.freeFvarNames] at mem
+    change a ∈ ((LanguageDef.Source.patternFvarNames [] (ValueDeclaration.side (n.eval g.category) g.label x k) ++
+      LanguageDef.Source.patternFvarNames [] (ValueDeclaration.side (exit.target n g.category) g.label x k)) ++ []).eraseDups at mem
+    simp [ValueDeclaration.side,LanguageDef.Source.patternFvarNames,Pattern.freeFvarNames] at mem
     rcases mem with h | h | h | h <;> subst a <;> assumption
   · intro a mem; cases mem
   · intro e mem _
@@ -84,9 +84,9 @@ theorem unary_row_valid (exit : ValueSorts.Exit) {m : Machine} {c : Code} (em : 
     · exact freshK
     · exact freshX
   · intro a mem
-    change a ∈ (LanguageDef.patternFvarNames [] (ValueDeclaration.side (n.eval g.category) g.label x k)) ++ []
-    change a ∈ (LanguageDef.patternFvarNames [] (ValueDeclaration.side (exit.target n g.category) g.label x k)).eraseDups at mem
-    simpa [ValueDeclaration.side,LanguageDef.patternFvarNames,Pattern.freeFvarNames] using mem
+    change a ∈ (LanguageDef.Source.patternFvarNames [] (ValueDeclaration.side (n.eval g.category) g.label x k)) ++ []
+    change a ∈ (LanguageDef.Source.patternFvarNames [] (ValueDeclaration.side (exit.target n g.category) g.label x k)).eraseDups at mem
+    simpa [ValueDeclaration.side,LanguageDef.Source.patternFvarNames,Pattern.freeFvarNames] using mem
 
 theorem halt_valid {m : Machine} {c : Code} (em : emit m = .ok c) {t : String}
     (home : t ∈ m.language.typeNames) :

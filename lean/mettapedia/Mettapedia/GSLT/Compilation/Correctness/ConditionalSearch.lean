@@ -139,7 +139,7 @@ include cover in
 /-- Application of a single law with its shared assignment. This is
 uniform in the supplied conversion relation, including any finite
 approximation to recursive conversion. No ordering of the arms is needed. -/
-theorem instance_iff (env : Engine.RelationEnv) (l : LanguageDef)
+theorem instance_iff (env : Engine.RelationEnv) (l : LanguageDef.Source)
     (e : Equation) (dir : ScopedEquationExecution.Orientation) (depth : Nat) (s t : Pattern) :
     EquationClosure.Instance .schematic env l T e dir depth s t ↔
       ∃ k, ∀ n ≥ k, t ∈ outputs (ScopedPremiseCorrespondence.RequestInputs.translate .schematic env l)
@@ -271,7 +271,7 @@ open EquationClosure (equality)
 open ScopedContexts (policy source)
 open Mettapedia.GSLT.IndexedOperational
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
   (mode : ScopedContexts.Reading)
 
 /-- All schedules here consume the same compiled declaration vector.

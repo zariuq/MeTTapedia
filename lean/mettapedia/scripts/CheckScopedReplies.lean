@@ -24,7 +24,7 @@ def allowed (terms : List Pattern) : Engine.RelationEnv where
 
 /- In proof order, including repeated uses of the same declaration. -/
 mutual
-def citations (l : LanguageDef) : ReferenceStep.Witness → List String
+def citations (l : LanguageDef.Source) : ReferenceStep.Witness → List String
   | .base _ => []
   | .rule i _ children =>
     ((l.rewrites[i]?).map (·.name) |>.getD "?") :: citedChildren l children
@@ -32,13 +32,13 @@ def citations (l : LanguageDef) : ReferenceStep.Witness → List String
   | .forAll children => citedChildren l children
 termination_by structural w => w
 
-def citedChildren (l : LanguageDef) : List ReferenceStep.Witness → List String
+def citedChildren (l : LanguageDef.Source) : List ReferenceStep.Witness → List String
   | [] => []
   | child :: children => citations l child ++ citedChildren l children
 termination_by structural ws => ws
 end
 
-def observe (l : LanguageDef) (label : String) (facts : List Pattern) (subject : Pattern) : IO Unit := do
+def observe (l : LanguageDef.Source) (label : String) (facts : List Pattern) (subject : Pattern) : IO Unit := do
   let env := allowed facts
   let image := ToTransform.translate env l
   let mut observed := []

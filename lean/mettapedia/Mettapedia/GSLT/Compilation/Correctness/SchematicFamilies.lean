@@ -52,7 +52,7 @@ open Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic (TuplesComputable)
 
 section Offers
 
-variable {I : Type} [Coded I] (env : I → RelationEnv) (lang : I → LanguageDef)
+variable {I : Type} [Coded I] (env : I → RelationEnv) (lang : I → LanguageDef.Source)
 
 /-- **The offers of a computably coded family of languages are computable on codes**: for a family of environments
 whose tuples are computable on codes and a family of languages whose rules are, in the bound, the stage and the
@@ -63,7 +63,7 @@ theorem offers_uniform (relations : TuplesComputable env) (rewrites : CodeComput
     (pair (fst.comp snd) (pair fst (snd.comp snd)))).of_eq fun _ => rfl
 
 /-- **A finite catalogue with a computable selection has rules computable in the index.** -/
-theorem catalogue_rewrites (base : LanguageDef) (languages : List LanguageDef) {select : I → ℕ}
+theorem catalogue_rewrites (base : LanguageDef.Source) (languages : List LanguageDef.Source) {select : I → ℕ}
     (choice : CodeComputable select) (atStage : ∀ i, lang i = languages.getD (select i) base) :
     CodeComputable fun i => (lang i).rewrites := by
   have table := tableOr_computable (α := I) (β := List RewriteRule) (fallback := fun _ => base.rewrites) (const _)
@@ -78,7 +78,7 @@ theorem catalogue_rewrites (base : LanguageDef) (languages : List LanguageDef) {
   cases languages[select i]? <;> rfl
 
 /-- `CodedWalks.catalogue` is the special case of a finite catalogue. -/
-theorem catalogue_of_uniform (relations : TuplesComputable env) (base : LanguageDef) (languages : List LanguageDef)
+theorem catalogue_of_uniform (relations : TuplesComputable env) (base : LanguageDef.Source) (languages : List LanguageDef.Source)
     {select : I → ℕ} (choice : CodeComputable select) (atStage : ∀ i, lang i = languages.getD (select i) base) :
     CodeComputable₂ (CodedWalks.offers env lang) :=
   offers_uniform env lang relations (catalogue_rewrites lang base languages choice atStage)
@@ -260,7 +260,7 @@ selection has rules computable in the stage (`catalogue_rewrites`). -/
 theorem catalogue_iff_of_family [IsFiltered J] {i j : J} (probes : ℕ → Option (Probe i j)) (focus : J → ℕ → Bool)
     (covers : Cofinal probes) (prepare : CodeComputable₂ (CodedWalks.request D probes))
     (relations : TuplesComputable (fun k => (D.stage k).provider))
-    (base : LanguageDef) (languages : List LanguageDef) {select : J → ℕ} (choice : CodeComputable select)
+    (base : LanguageDef.Source) (languages : List LanguageDef.Source) {select : J → ℕ} (choice : CodeComputable select)
     (atStage : ∀ k, (D.stage k).language = languages.getD (select k) base)
     (free : ∀ k, (D.stage k).language.isEquationFree = true) :
     EnumerableOnCodes (CodedWalks.Valid D probes) ∧
@@ -280,7 +280,7 @@ def numberRule (k : ℕ) : RewriteRule :=
   ⟨"Number", [], [], GSLT.LanguageDef.PartialRecursive.num k, .apply "Done" [], none⟩
 
 /-- Stage `k` of the numbered family. -/
-def numbered (k : ℕ) : LanguageDef := LanguageDef.ofCore "Numbered" [] [] [] [numberRule k]
+def numbered (k : ℕ) : LanguageDef.Source := LanguageDef.Source.ofRows "Numbered" [] [] [] [numberRule k]
 
 theorem rule_mk : CodeComputable fun x : String × List (String × TypeExpr) × List Premise × Pattern × Pattern ×
     Option RuleBindingSpec => (⟨x.1, x.2.1, x.2.2.1, x.2.2.2.1, x.2.2.2.2.1, x.2.2.2.2.2⟩ : RewriteRule) :=
@@ -299,8 +299,8 @@ theorem numbered_enumerable :
 
 theorem numbered_injective : Function.Injective numbered := by
   intro a b same
-  have rules := congrArg LanguageDef.rewrites same
-  simp only [numbered, LanguageDef.ofCore, numberRule, List.cons.injEq, RewriteRule.mk.injEq] at rules
+  have rules := congrArg LanguageDef.Source.rewrites same
+  simp only [numbered, LanguageDef.Source.ofRows, numberRule, List.cons.injEq, RewriteRule.mk.injEq] at rules
   exact GSLT.LanguageDef.RewritingUniversality.num_injective rules.1.2.2.2.1
 
 theorem getD_mem_cons {α : Type} (items : List α) (index : ℕ) (fallback : α) :
@@ -313,7 +313,7 @@ theorem getD_mem_cons {α : Type} (items : List α) (index : ℕ) (fallback : α
 /-- **The numbered family is drawn from no finite catalogue**: its stages are pairwise distinct, while a catalogue
 offers finitely many languages. -/
 theorem numbered_not_catalogue :
-    ¬ ∃ (base : LanguageDef) (languages : List LanguageDef) (select : ℕ → ℕ),
+    ¬ ∃ (base : LanguageDef.Source) (languages : List LanguageDef.Source) (select : ℕ → ℕ),
       ∀ k, numbered k = languages.getD (select k) base := by
   rintro ⟨base, languages, select, atStage⟩
   have finite : (Set.range numbered).Finite :=
@@ -341,8 +341,8 @@ def sameLaw : Equation := ⟨"Same", [], [], .apply "B" [], .apply "A" [], none�
 def goRule : RewriteRule := ⟨"Go", [], [], .apply "A" [], .apply "C" [], none⟩
 
 /-- Stage `0` has the rule alone; every later stage adds the equation `B = A`. -/
-def grown (n : ℕ) : LanguageDef :=
-  LanguageDef.ofCore "Grown" [] [] (if n = 0 then [] else [sameLaw]) [goRule]
+def grown (n : ℕ) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Grown" [] [] (if n = 0 then [] else [sameLaw]) [goRule]
 
 theorem grown_zero_free : (grown 0).isEquationFree = true := rfl
 
@@ -388,7 +388,7 @@ theorem growing_data : CodeComputable fun k => dataOf (growing.stage k).language
   by_cases atZero : k = 0
   · subst atZero
     rfl
-  · simp [atZero, growing, growingStage, grown, dataOf, LanguageDef.ofCore]
+  · simp [atZero, growing, growingStage, grown, dataOf, LanguageDef.Source.ofRows]
 
 theorem growing_provider : ProviderEnumerable fun k => (growing.stage k).provider :=
   SchematicConversion.provider_of_tuples (SchematicConversion.tuples_of_computable ((const []).of_eq fun _ => rfl))

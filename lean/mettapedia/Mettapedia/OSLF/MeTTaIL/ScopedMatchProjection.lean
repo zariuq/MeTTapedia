@@ -127,7 +127,7 @@ introduces a distinct variable at that exact depth. -/
 def accepts (r : RewriteRule) : Bool :=
   if r.premises.isEmpty then leaf r else LinearCongruence.accepts r
 
-def checked (l : LanguageDef) : Bool := l.rewrites.all accepts
+def checked (l : LanguageDef.Source) : Bool := l.rewrites.all accepts
 
 theorem form {r : RewriteRule} (ok : accepts r) :
     (r.premises = [] ∧ leaf r) ∨ ∃ x y, r.premises = [subterm x y] ∧ place r x y ∧
@@ -146,7 +146,7 @@ private theorem names (bs : Bindings) :
 /-- Project the source of a witnessed step. The image of its reduct is
 determined up to binder names, since the template can itself introduce
 names. No choice of a second, different redex is needed. -/
-theorem step {l : LanguageDef} {env : Engine.RelationEnv} {w : Witness} {s t : Pattern}
+theorem step {l : LanguageDef.Source} {env : Engine.RelationEnv} {w : Witness} {s t : Pattern}
     (profile : ReferenceProfile l) (ok : checked l) (valid : StepValid env l s w t) :
     ∃ t', Fixed.Step env l s.eraseBinderMetadata t' ∧ t'.AlphaEquiv t := by
   cases valid with

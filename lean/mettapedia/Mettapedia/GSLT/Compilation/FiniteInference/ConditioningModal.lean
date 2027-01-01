@@ -50,7 +50,7 @@ def rule : RewriteRule where
 def constructorDecl (label category : String) (args : List TermParam) : GrammarRule :=
   { label := label, category := category, params := args, syntaxPattern := [] }
 
-def inferenceLanguage : LanguageDef where
+def inferenceLanguage : LanguageDef.Source where
   name := "FiniteWeightConditioning"
   types := [TypeDecl.plain "Weight", TypeDecl.plain "Request"]
   terms := [

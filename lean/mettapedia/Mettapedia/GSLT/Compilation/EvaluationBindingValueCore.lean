@@ -23,7 +23,7 @@ open LanguageDef.SchemaSortInference (inferRuleTypeContext)
 def authored (label source target head x k : String) (cod kont : TypeExpr) : AuthoredRule :=
   ⟨label,context x k cod kont,[],side source head x k,side target head x k,.rewrite⟩
 
-private theorem fixed_side (l : LanguageDef) (op head x k sort kont : String) (keep : op ≠ Pattern.evalHead)
+private theorem fixed_side (l : LanguageDef.Source) (op head x k sort kont : String) (keep : op ≠ Pattern.evalHead)
     (user : head ≠ Pattern.evalHead) (control : paramsOf l op = [baseParam "term" sort,baseParam "kont" kont])
     {p : TermParam} (arg : paramsOf l head = [p]) (depth : slotDepth p = 1) (seen : List (String × Nat)) :
     coreSpelling l seen (side op head x k) = side op head x k := by
@@ -41,7 +41,7 @@ private theorem found_sites (site : RulePatternSite) (op head x k : String) :
       [⟨x,site,[0,0,0],[none]⟩,⟨k,site,[1],[]⟩] := by
   simp [sites,siteList,side]
 
-private theorem core_read {x k : String} (apart : x ≠ k) (l : LanguageDef) (label source target head : String)
+private theorem core_read {x k : String} (apart : x ≠ k) (l : LanguageDef.Source) (label source target head : String)
     (dom cod kont : TypeExpr) (left : source ≠ Pattern.evalHead) (right : target ≠ Pattern.evalHead) (user : head ≠ Pattern.evalHead)
     (L : ∀ seen, coreSpelling l seen (side source head x k) = side source head x k)
     (R : ∀ seen, coreSpelling l seen (side target head x k) = side target head x k)
@@ -62,7 +62,7 @@ private theorem core_read {x k : String} (apart : x ≠ k) (l : LanguageDef) (la
 
 /-- The two actual lookups needed to read the administrative constructor.
 The names of unused constructors and the rest of the grammar are arbitrary. -/
-theorem checked_binding {l : LanguageDef} (sigs : List LogicRelationDecl)
+theorem checked_binding {l : LanguageDef.Source} (sigs : List LogicRelationDecl)
     (label source target head x k sort kont state : String) (apart : x ≠ k)
     (left : source ≠ Pattern.evalHead) (right : target ≠ Pattern.evalHead) (user : head ≠ Pattern.evalHead)
     {src dst guest : GrammarRule} (getL : constructorRule? l source = some src)

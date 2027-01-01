@@ -23,7 +23,7 @@ open GeneralTypedOccurrence WellSorted
 
 /-- Check a selected path, reconstructing its original licensing derivation.
 The proof component is erased when this procedure is executed. -/
-def locate (language : LanguageDef) (free : FreeTypeContext)
+def locate (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (address : List Nat)
     (frames : List TypingFrame) :
@@ -133,13 +133,13 @@ def locate (language : LanguageDef) (free : FreeTypeContext)
 termination_by frames.length
 
 /-- Replay contains no proof search over addresses or grammar alternatives. -/
-def replay (language : LanguageDef) (free : FreeTypeContext)
+def replay (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (address : List Nat)
     (frames : List TypingFrame) : Option SiteData :=
   (locate language free permissions bound expected source address frames).map Subtype.val
 
-theorem replay_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem replay_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern} {address : List Nat}
     {frames : List TypingFrame} {site : SiteData}
@@ -148,7 +148,7 @@ theorem replay_sound {language : LanguageDef} {free : FreeTypeContext}
   obtain ⟨checked, _, equal⟩ := Option.map_eq_some_iff.mp accepted
   exact equal ▸ checked.property
 
-theorem locate_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem locate_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :
@@ -234,7 +234,7 @@ theorem locate_complete {language : LanguageDef} {free : FreeTypeContext}
             subst actual
             simp [permitted, elementTypes, objects, ih]
 
-theorem replay_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem replay_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :
@@ -244,13 +244,13 @@ theorem replay_complete {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Compare the reconstructed site with all supplied fields, including its
 zipper, local context, local type and typing-declaration choices. -/
-def check (language : LanguageDef) (free : FreeTypeContext)
+def check (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (site : SiteData) : Bool :=
   decide (replay language free permissions bound expected source site.address site.typingFrames =
     some site)
 
-theorem check_exact (language : LanguageDef) (free : FreeTypeContext)
+theorem check_exact (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (site : SiteData) :
     check language free permissions bound expected source site = true ↔

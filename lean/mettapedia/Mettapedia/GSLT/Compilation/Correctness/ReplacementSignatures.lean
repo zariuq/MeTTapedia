@@ -23,7 +23,7 @@ open LanguageDef.StructuralMorphism (mapCollectionAlgebra)
 open Control.OperatorTemplates (term args)
 
 variable {old new : GrammarRule} (r : Image old new) (named : namedArguments? old new)
-  {l k : Syntax.LanguageDef} (signature : Signature l k old new)
+  {l k : Syntax.LanguageDef.Source} (signature : Signature l k old new)
 
 private theorem occurrence {p : TermParam} {t a : TypeExpr} {kind : CollType}
     (read : parameterType? p = some t) :

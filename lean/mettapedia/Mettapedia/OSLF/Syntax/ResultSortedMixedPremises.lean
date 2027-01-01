@@ -31,7 +31,7 @@ open Mettapedia.OSLF.Binding.ResultSortedScopedPremises
 recursive child. The query's selected root-result ordinal remains in the
 premise skeleton but does not become a spurious recursive position. -/
 theorem RunSkeleton.relationQuery_then_scopedStep_result_child
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {relation : String} {arguments : List Pattern}
     {step : ScopedStepPremise} {initial final : Assignment}
@@ -61,7 +61,7 @@ theorem RunSkeleton.relationQuery_then_scopedStep_result_child
 /-- The same exact-child law applies to any whole authored rule skeleton
 with this ordered premise list, irrespective of its capture or firing. -/
 theorem RuleSkeleton.relationQuery_then_scopedStep_result_child
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {source target : Pattern}
     (ambient : List TypeExpr) (free : FreeTypeContext)
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory

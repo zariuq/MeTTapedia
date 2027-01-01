@@ -7,11 +7,11 @@ public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 public import Mettapedia.GSLT.LanguageDef.IRPass
 
 /-!
-# The completed-call executor as an authored LanguageDef
+# The completed-call executor as an authored LanguageDef.Source
 
 The hot call-guard executor `executeStep?` is a deterministic transition
 function on `ExecuteControl`.  This module presents it as an ordinary
-`LanguageDef`: encoded executor states are terms, every instruction row of
+`LanguageDef.Source`: encoded executor states are terms, every instruction row of
 the inspectable program becomes rewrite rules, and the decisions the executor
 delegates to the snapshot (type and metatype queries, raw-argument equality,
 name and arity comparison) are relation premises answered by the reference
@@ -1238,7 +1238,7 @@ def terms : List GrammarRule := [
 ]
 
 /-- The completed-call executor as an ordinary source presentation. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "PeTTaMainlineCallGuardExecuteOperational"
   types := [
     "CGNat", "CGChar", "CGChars", "CGName", "CGTerm", "CGTerms", "CGDeclaration",
@@ -1426,23 +1426,23 @@ def mergeInto (head : Bindings) (tails : List Bindings) : List Bindings :=
     applyBindings bindings (.apply label args) = .apply label (args.map (applyBindings bindings)) := by
   simp [applyBindings]
 
-@[simp] theorem applyPremises_nil (relEnv : RelationEnv) (lang : LanguageDef) (seed : Bindings) :
+@[simp] theorem applyPremises_nil (relEnv : RelationEnv) (lang : LanguageDef.Source) (seed : Bindings) :
     applyPremisesWithEnv relEnv lang [] seed = [seed] := by
   simp [applyPremisesWithEnv]
 
-@[simp] theorem applyPremises_singleton (relEnv : RelationEnv) (lang : LanguageDef)
+@[simp] theorem applyPremises_singleton (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (premise : Premise) (seed : Bindings) :
     applyPremisesWithEnv relEnv lang [premise] seed = premiseStepWithEnv relEnv lang seed premise := by
   simp [applyPremisesWithEnv]
 
-@[simp] theorem premiseStep_relationQuery_cons (relEnv : RelationEnv) (lang : LanguageDef)
+@[simp] theorem premiseStep_relationQuery_cons (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (bound : String) (value : Pattern) (bindings : Bindings) (relation : String)
     (args : List Pattern) :
     premiseStepWithEnv relEnv lang ((bound, value) :: bindings) (.relationQuery relation args) =
       relationQueryStep relEnv lang ((bound, value) :: bindings) relation args :=
   rfl
 
-@[simp] theorem relationQueryStep_cons (relEnv : RelationEnv) (lang : LanguageDef)
+@[simp] theorem relationQueryStep_cons (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (bound : String) (value : Pattern) (bindings : Bindings) (relation : String)
     (args : List Pattern) :
     relationQueryStep relEnv lang ((bound, value) :: bindings) relation args =
@@ -1482,7 +1482,7 @@ def mergeInto (head : Bindings) (tails : List Bindings) : List Bindings :=
       matchPattern (.apply label args) row :=
   rfl
 
-@[simp] theorem applyRule_eq (relEnv : RelationEnv) (lang : LanguageDef) (rule : RewriteRule)
+@[simp] theorem applyRule_eq (relEnv : RelationEnv) (lang : LanguageDef.Source) (rule : RewriteRule)
     (term : Pattern) :
     applyRuleWithPremisesUsing relEnv lang rule term =
       (matchPattern rule.left term).flatMap fun bindings =>
@@ -1493,14 +1493,14 @@ def mergeInto (head : Bindings) (tails : List Bindings) : List Bindings :=
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
     Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty]
 
-@[simp] theorem applyBindingsForRule_eq (lang : LanguageDef) (rule : RewriteRule) (bindings : Bindings) :
+@[simp] theorem applyBindingsForRule_eq (lang : LanguageDef.Source) (rule : RewriteRule) (bindings : Bindings) :
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule lang rule bindings =
       applyRuleBindings rule bindings := by
   simp [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
     Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
     Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty]
 
-@[simp] theorem rewriteStep_eq (relEnv : RelationEnv) (lang : LanguageDef) (term : Pattern) :
+@[simp] theorem rewriteStep_eq (relEnv : RelationEnv) (lang : LanguageDef.Source) (term : Pattern) :
     rewriteStepWithPremisesUsing relEnv lang term =
       lang.rewrites.flatMap fun rule => applyRuleWithPremisesUsing relEnv lang rule term :=
   rfl

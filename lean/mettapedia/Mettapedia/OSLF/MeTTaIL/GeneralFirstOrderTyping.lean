@@ -57,13 +57,13 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
         · exact List.mem_append_right _ (List.mem_cons_of_mem _ later)
       · simp at merged
 
- def CapturesTyped (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+ def CapturesTyped (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (context : List (String × TypeExpr)) (bindings : Bindings) : Prop :=
     ∀ entry ∈ bindings, ∃ expected,
       context.lookup entry.1 = some expected ∧
         OpenPatternWellSorted language free bound expected entry.2
 
- theorem application_typing {language : LanguageDef} {free : FreeTypeContext}
+ theorem application_typing {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {label : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.apply label arguments) type) :
     ∃ rule ∈ language.terms, rule.label = label ∧ .base rule.category = type ∧
@@ -95,7 +95,7 @@ end
 
 /-- First-order subjects have one result type in their fixed caller context.
 This does not assert type uniqueness for arbitrary unannotated lambdas. -/
-theorem FirstOrder.type_unique {language : LanguageDef} {free : FreeTypeContext}
+theorem FirstOrder.type_unique {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {firstType secondType : TypeExpr}
     (shape : FirstOrder pattern) (valid : language.validate = [])
     (first : HasType language free bound pattern firstType)
@@ -109,7 +109,7 @@ theorem FirstOrder.type_unique {language : LanguageDef} {free : FreeTypeContext}
   | constructor label arguments _ =>
     exact HasType.apply_type_unique_of_validate_eq_nil valid first second
 
- theorem capturesTyped_merge {language : LanguageDef} {free : FreeTypeContext}
+ theorem capturesTyped_merge {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {first second combined : Bindings}
     (firstTyped : CapturesTyped language free bound context first)
     (secondTyped : CapturesTyped language free bound context second)
@@ -121,7 +121,7 @@ theorem FirstOrder.type_unique {language : LanguageDef} {free : FreeTypeContext}
   · exact secondTyped entry later
 
 mutual
- theorem matching_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+ theorem matching_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)}
     {schema target : Pattern} {type : TypeExpr} {bindings : Bindings}
     (valid : language.validate = []) (shape : FirstOrder schema)
@@ -145,14 +145,14 @@ mutual
       obtain ⟨schemaRule, schemaDeclared, schemaLabel, _, schemasTyped⟩ := application_typing schemaTyped
       obtain ⟨targetRule, targetDeclared, targetLabel, _, targetsTyped⟩ := application_typing targetTyped
       have same : schemaRule = targetRule :=
-        List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+        List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
           schemaDeclared targetDeclared (schemaLabel.trans targetLabel.symm)
       subst targetRule
       exact matching_arguments_captures_typed valid shapes argumentsMatched schemasTyped targetsTyped
         canonical object
  termination_by sizeOf schema
 
- theorem matching_arguments_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+ theorem matching_arguments_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)}
     {schemas targets : List Pattern} {parameters : List TermParam} {bindings : Bindings}
     (valid : language.validate = []) (shapes : ∀ schema ∈ schemas, FirstOrder schema)
@@ -190,7 +190,7 @@ end
 mutual
 /-- On recursive binder-free schemas the premise checker is the existing
 rest-aware checker. Their substitution-domain searches are never invoked. -/
-theorem binderFree_schema_checker {domains : List TypeExpr} {language : LanguageDef}
+theorem binderFree_schema_checker {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {schema : Pattern} {expected : TypeExpr}
     (shape : binderFree schema = true) :
     GeneralPremise.SchemaTyping.checkSchemaType domains language free bound schema expected =
@@ -229,7 +229,7 @@ theorem binderFree_schema_checker {domains : List TypeExpr} {language : Language
         rfl
 termination_by sizeOf schema
 
-theorem binderFree_schema_arguments_checker {domains : List TypeExpr} {language : LanguageDef}
+theorem binderFree_schema_arguments_checker {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {schemas : List Pattern} {parameters : List TermParam}
     (shapes : binderFreeList schemas = true) :
     GeneralPremise.SchemaTyping.checkSchemaArguments domains language free bound schemas parameters =
@@ -252,7 +252,7 @@ theorem binderFree_schema_arguments_checker {domains : List TypeExpr} {language 
         rw [binderFree_schema_checker headShape,binderFree_schema_arguments_checker tailShapes]
 termination_by sizeOf schemas
 
-theorem binderFree_schema_elements_checker {domains : List TypeExpr} {language : LanguageDef}
+theorem binderFree_schema_elements_checker {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {schemas : List Pattern} {expected : TypeExpr}
     (shapes : binderFreeList schemas = true) :
     GeneralPremise.SchemaTyping.checkSchemaElements domains language free bound schemas expected =
@@ -271,7 +271,7 @@ end
 
 /-- Actual accepted recursive schemas retain the existing declarative typing
 of every rest, rather than merely the ordinary element typing projection. -/
-theorem binderFree_schema_restAware {domains : List TypeExpr} {language : LanguageDef}
+theorem binderFree_schema_restAware {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {schema : Pattern} {expected : TypeExpr}
     (shape : binderFree schema = true)
     (checked : GeneralPremise.SchemaTyping.checkSchemaType domains language free bound schema expected = true) :
@@ -285,7 +285,7 @@ theorem binderFree_schema_restAware {domains : List TypeExpr} {language : Langua
 #print axioms binderFree_schema_restAware
 
 
-private theorem elements_open {language : LanguageDef} {free : FreeTypeContext}
+private theorem elements_open {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {targets : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType language free bound targets type)
     (canonical : Pattern.hasCanonicalBinderMetadataList targets = true)
@@ -303,7 +303,7 @@ private theorem elements_open {language : LanguageDef} {free : FreeTypeContext}
       · exact ⟨head,canonical.1,objects.1,head.isWellScopedAt⟩
       · exact ih tail canonical.2 objects.2 target later
 
-private theorem collection_open {language : LanguageDef} {free : FreeTypeContext}
+private theorem collection_open {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {targets : List Pattern} {type : TypeExpr} (kind : CollType)
     (openTargets : ∀ target ∈ targets,OpenPatternWellSorted language free bound type target) :
     OpenPatternWellSorted language free bound (.collection kind type) (.collection kind targets none) := by
@@ -322,7 +322,7 @@ private theorem collection_open {language : LanguageDef} {free : FreeTypeContext
 
 /-- A shared result fibre and the existing declaration-level collection
 choice certificate select the same element role in schema and object. -/
-theorem recursive_collection_element_roles {language : LanguageDef} {schemaFree targetFree : FreeTypeContext}
+theorem recursive_collection_element_roles {language : LanguageDef.Source} {schemaFree targetFree : FreeTypeContext}
     {schemaBound targetBound : List TypeExpr} {kind : CollType} {schemas targets : List Pattern}
     {rest targetRest : Option String} {type : TypeExpr}
     (choices : CollectionChoiceDeterministic language)
@@ -348,7 +348,7 @@ theorem recursive_collection_element_roles {language : LanguageDef} {schemaFree 
       subst roleSame
       exact ⟨_,schemasTyped,restTyped,targetsTyped⟩
 
-private theorem rest_capture_typed {language : LanguageDef} {free : FreeTypeContext}
+private theorem rest_capture_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {kind : CollType}
     {elementType : TypeExpr} {name : String} {targets : List Pattern}
     (restTyped : Mettapedia.GSLT.LanguageDef.RestAwareTyping.RestHasType
@@ -364,7 +364,7 @@ mutual
 /-- Literal recursive matching preserves the authored type of every capture,
 including residual collections. The actual subject supplies object and scope
 conditions; rest roles come from the retained schema derivation. -/
-theorem matching_recursive_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem matching_recursive_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)}
     {schema target : Pattern} {type : TypeExpr} {bindings : Bindings}
     (valid : language.validate = []) (choices : CollectionChoiceDeterministic language)
@@ -390,7 +390,7 @@ theorem matching_recursive_captures_typed {language : LanguageDef} {free : FreeT
       | constructor schemaMember _ schemasTyped =>
         obtain ⟨targetRule,targetMember,targetLabel,_,targetsTyped⟩ := application_typing targetOpen.1
         have same := List.inj_on_of_nodup_map
-          (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+          (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
           schemaMember targetMember targetLabel.symm
         subst targetRule
         exact matching_recursive_arguments_captures_typed valid choices shape argumentsMatched
@@ -417,7 +417,7 @@ theorem matching_recursive_captures_typed {language : LanguageDef} {free : FreeT
         (rest_capture_typed restTyped (fun target member => openTargets target (List.mem_of_mem_drop member))) merged
 termination_by sizeOf schema
 
-theorem matching_recursive_arguments_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem matching_recursive_arguments_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {schemas targets : List Pattern}
     {parameters : List TermParam} {bindings : Bindings}
     (valid : language.validate = []) (choices : CollectionChoiceDeterministic language)
@@ -447,7 +447,7 @@ theorem matching_recursive_arguments_captures_typed {language : LanguageDef} {fr
             canonical.2 objects.2) merged
 termination_by sizeOf schemas
 
-theorem matching_recursive_elements_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem matching_recursive_elements_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {schemas targets : List Pattern}
     {elementType : TypeExpr} {bindings : Bindings}
     (valid : language.validate = []) (choices : CollectionChoiceDeterministic language)
@@ -469,7 +469,7 @@ theorem matching_recursive_elements_captures_typed {language : LanguageDef} {fre
           (fun target member => openTargets target (List.mem_cons_of_mem _ member))) merged
 termination_by sizeOf schemas
 
-theorem matching_recursive_bag_captures_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem matching_recursive_bag_captures_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {context : List (String × TypeExpr)} {schemas targets : List Pattern}
     {kind : CollType} {rest : Option String} {elementType : TypeExpr} {bindings : Bindings}
     (valid : language.validate = []) (choices : CollectionChoiceDeterministic language)

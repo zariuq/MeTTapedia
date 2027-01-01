@@ -31,14 +31,14 @@ def equationRule? (signature : Maude.Signature) (row : Maude.Row) (index : Nat) 
       right := encode row.right }
   else none
 
-def prepare (theory : Maude.Theory) : Except String LanguageDef := do
+def prepare (theory : Maude.Theory) : Except String LanguageDef.Source := do
   unless theory.check do throw "the source theory is ill-sorted"
   unless theory.signature.operators.all (fun declaration => !declaration.attributes.associative &&
       !declaration.attributes.commutative && declaration.attributes.identity.isNone) do
     throw "the conditional stage requires a separately certified algebra profile"
   let some rules := theory.equations.zipIdx.mapM (fun (row, index) => equationRule? theory.signature row index)
     | throw "a source equation requires a stronger binding producer"
-  let language : LanguageDef := {
+  let language : LanguageDef.Source := {
     name := theory.name ++ ":conditional-equations"
     types := theory.signature.sorts.map TypeDecl.plain
     terms := theory.signature.operators.map operator
@@ -78,7 +78,7 @@ theorem comparison_source_equality (bound left right : Nat)
   have ordered := ((comparisonPairs_iff bound left right).mp member).2.2
   simpa only [if_pos ordered] using Maude.ConditionalMax.comparison_equivalent left right
 
-def plan (language : LanguageDef) (bound : Nat) : GeneralExecutionAdmission.Plan :=
+def plan (language : LanguageDef.Source) (bound : Nat) : GeneralExecutionAdmission.Plan :=
   GeneralExecutionAdmission.compile ⟨language, [], provider bound⟩
     {sites := .all, includeDerivedEquations := false}
 

@@ -50,7 +50,7 @@ theorem retained {items result : List Item} {i : Item}
 
 namespace Image
 
-def routes (l k : Syntax.LanguageDef) :=
+def routes (l k : Syntax.LanguageDef.Source) :=
   l.rewrites.map (fun q => k.rewrites.idxOf (r.clause q))
 
 variable (l k : String) (coherent : TermLabelsCoherent v)

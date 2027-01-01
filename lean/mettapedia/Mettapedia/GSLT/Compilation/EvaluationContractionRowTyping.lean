@@ -23,7 +23,7 @@ open private ordinary_scoped from Mettapedia.GSLT.Compilation.EvaluationOrdinary
 open private fixed_binary from Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
-private theorem append_context {l : LanguageDef} {p : Pattern} (fo : FirstOrder p) {ty : TypeExpr} {ctx : List (String × TypeExpr)}
+private theorem append_context {l : LanguageDef.Source} {p : Pattern} (fo : FirstOrder p) {ty : TypeExpr} {ctx : List (String × TypeExpr)}
     (typed : HasType l (FreeTypeContext.ofList ctx) [] p ty) (rest : List (String × TypeExpr)) :
     HasType l (FreeTypeContext.ofList (ctx ++ rest)) [] p ty := by
   let old : MetaContext := fun _ => FreeTypeContext.ofList ctx
@@ -34,7 +34,7 @@ private theorem append_context {l : LanguageDef} {p : Pattern} (fo : FirstOrder 
     simp [larger,LanguageDef.EquationSortInference.ofList_append,show FreeTypeContext.ofList ctx n = some y from ok]
   exact (ScopedHasType.forget (free := FreeTypeContext.ofList (ctx ++ rest)) (metaContext := larger) (fun _ _ _ h => h) (oldTyped.mono monotone)).forget
 
-theorem halt_witness {l : LanguageDef} {s : Spec} {ty : String} (known : ty ∈ l.typeNames) :
+theorem halt_witness {l : LanguageDef.Source} {s : Spec} {ty : String} (known : ty ∈ l.typeNames) :
     RowWitness (rowPresentation l s) (.base (layout l).state) (haltRule (layout l) ty) := by
   let n := layout l
   let sig := rowPresentation l s

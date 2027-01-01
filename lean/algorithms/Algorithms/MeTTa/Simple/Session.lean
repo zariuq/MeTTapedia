@@ -206,7 +206,7 @@ theorem compiledConsistent_withBounds (s : Session) (maxSteps maxNodes : Nat)
   simpa [withBounds, CompiledConsistent] using h
 
 def loadRules (s : Session) (rules : List RewriteRule) : Session :=
-  let lang' : LanguageDef := { s.bundle.language with rewrites := rules }
+  let lang' : RuntimeGrammar := { s.bundle.language with rewrites := rules }
   let bundle' : SpecBundle := { s.bundle with language := lang' }
   withBundleCompiled s bundle'
 
@@ -5292,11 +5292,11 @@ theorem matchTemplateAfterBindings_getAtoms
     matchTemplateAfterBindings bs (.apply "get-atoms" [spaceExpr]) =
       .apply "get-atoms" [matchTemplateAfterBindings bs spaceExpr] := by
   have hHead : dollarHeadVarName? (.apply "get-atoms" []) = none := by
-    simp only [dollarHeadVarName?]
-    rw [ite_eq_right]
-    intro h
-    obtain ⟨t, ht⟩ := String.startsWith_string_iff.mp h
-    exact (by decide : ('$' : Char) ≠ 'g') (List.cons.inj ht).1
+    have head : "get-atoms".startsWith "$" = false := by
+      apply String.startsWith_string_eq_false_iff.mpr
+      rintro ⟨_, ht⟩
+      exact (by decide : ('$' : Char) ≠ 'g') (List.cons.inj ht).1
+    simp [dollarHeadVarName?, head]
   have hHeight :
       patternHeight (.apply "get-atoms" [spaceExpr]) = 1 + patternHeight spaceExpr := by
     simp [patternHeight, Nat.max_eq_right (Nat.zero_le _)]
@@ -5317,11 +5317,11 @@ theorem matchTemplateAfterBindings_getAtomsBang
     matchTemplateAfterBindings bs (.apply "get-atoms!" [spaceExpr]) =
       .apply "get-atoms!" [matchTemplateAfterBindings bs spaceExpr] := by
   have hHead : dollarHeadVarName? (.apply "get-atoms!" []) = none := by
-    simp only [dollarHeadVarName?]
-    rw [ite_eq_right]
-    intro h
-    obtain ⟨t, ht⟩ := String.startsWith_string_iff.mp h
-    exact (by decide : ('$' : Char) ≠ 'g') (List.cons.inj ht).1
+    have head : "get-atoms!".startsWith "$" = false := by
+      apply String.startsWith_string_eq_false_iff.mpr
+      rintro ⟨_, ht⟩
+      exact (by decide : ('$' : Char) ≠ 'g') (List.cons.inj ht).1
+    simp [dollarHeadVarName?, head]
   have hHeight :
       patternHeight (.apply "get-atoms!" [spaceExpr]) = 1 + patternHeight spaceExpr := by
     simp [patternHeight, Nat.max_eq_right (Nat.zero_le _)]
@@ -7606,9 +7606,8 @@ private theorem p4_atomof_branch_preserves
               by_cases hRedEmpty : reducts.isEmpty = true <;> simp [atomOut, hRedEmpty]
             exact (hStateRun.symm.trans hStateAtom) ▸ hRunCC
           · have hEq : some (atomOut.fst, dedupPatternList extracted) = some (s', out) := by
-              simp only [run, x1, hInner] at h
-              rw [if_neg hExtEmpty] at h
-              exact h
+              simpa only [run, x1, hInner, reducts, atomOut, extracted, hExtEmpty,
+                Bool.false_eq_true, ite_false] using h
             have hStateAtom : atomOut.fst = s' := by
               exact congrArg Prod.fst (Option.some.inj hEq)
             have hStateRun : atomOut.fst = run.1 := by
@@ -7639,9 +7638,8 @@ private theorem p4_atomof_branch_preserves
                   by_cases hOutEmpty : outI.isEmpty = true <;> simp [atomOut, hOutEmpty]
                 exact (hStateInner.symm.trans hStateAtom) ▸ hInnerCC
               · have hEq : some (atomOut.fst, dedupPatternList extracted) = some (s', out) := by
-                  simp only [run, x1, hInner] at h
-                  rw [if_neg hExtEmpty] at h
-                  exact h
+                  simpa only [run, x1, hInner, atomOut, extracted, hExtEmpty,
+                    Bool.false_eq_true, ite_false] using h
                 have hStateAtom : atomOut.fst = s' := by
                   exact congrArg Prod.fst (Option.some.inj hEq)
                 have hStateInner : atomOut.fst = sI := by
@@ -10410,6 +10408,9 @@ theorem noOverlap_implies_disjoint_rules (s : Session)
     deterministicSearchInterface] at h
   exact List.all_eq_true.mp h
 
+/-- Optimized evaluation in the fuel-indexed model used by the refinement
+lemmas below. Some intrinsic rules model only state propagation. Program
+execution and assertions require the full binding and control rules. -/
 def evalWithState (s : Session) (term : Pattern) : Session × List Pattern :=
   Algorithms.MeTTa.Simple.Backend.OptimizedEval.evalWithState optimizedBackendInterface s term
 
@@ -10477,8 +10478,18 @@ theorem evalWithState_eq_reference_of_deterministic_agreement
 -- The guard-failure theorem (evalWithState_eq_reference_of_guard_failure) is retained above.
 -- The generic evalWithState_eq_reference_of_deterministic_agreement is retained (it correctly
 -- takes hAgree as a parameter — the caller must provide a true agreement hypothesis).
+/-- Run a program with the same choice of deterministic and general evaluation
+as the bounded model, using the executable versions of both operations. The
+deterministic branch gives a single result for nested arithmetic. The general
+branch retains the bindings and effects of a command. -/
+def execute (s : Session) (term : Pattern) : Session × List Pattern :=
+  Backend.OptimizedEval.evalWithState
+    { optimizedBackendInterface with
+      evalDeterministicCore := evalDeterministicCore
+      evalWithStateCore := evalWithStateCore } s term
+
 def eval (s : Session) (term : Pattern) : List Pattern :=
-  (evalWithState s term).2
+  (execute s term).2
 
 def evalOne (s : Session) (term : Pattern) : Pattern :=
   match eval s term with
@@ -10541,14 +10552,17 @@ private partial def containsQuoteHead : Pattern → Bool
   | .subst body repl => containsQuoteHead body || containsQuoteHead repl
   | .collection _ elems _ => elems.any containsQuoteHead
 
-private def assertionSemanticsInterface :
+/-- An assertion and its two operands use the same evaluator as a query. -/
+abbrev StatementEvaluator := Session → Pattern → Session × List Pattern
+
+private def assertionSemanticsInterface (evaluate : StatementEvaluator) :
     Algorithms.MeTTa.Simple.Semantics.Assertions.Interface Session := {
-  eval := evalWithState
+  eval := evaluate
   normalizeStrictValue := fun s p =>
     if containsQuoteHead p then
       (s, p)
     else
-      let (s1, out) := evalWithState s (.apply "reduce" [.apply "quote" [p]])
+      let (s1, out) := evaluate s (.apply "reduce" [.apply "quote" [p]])
       (s1, out.headD p)
   noteEval := noteEval
   withMessage := withMessage
@@ -10558,13 +10572,13 @@ private def assertionSemanticsInterface :
   falseAtom := falseAtom
 }
 
-private theorem assertionSemanticsInterface_preservation
+private theorem assertionSemanticsInterface_preservation {evaluate : StatementEvaluator}
     (hEvalPres :
       ∀ (s : Session) (term : Pattern),
         CompiledConsistent s →
-        CompiledConsistent (evalWithState s term).1) :
+        CompiledConsistent (evaluate s term).1) :
     Algorithms.MeTTa.Simple.Semantics.Assertions.Preservation
-      assertionSemanticsInterface CompiledConsistent := by
+      (assertionSemanticsInterface evaluate) CompiledConsistent := by
   refine {
     eval_preserves := ?_,
     normalizeStrictValue_preserves := ?_,
@@ -10573,8 +10587,8 @@ private theorem assertionSemanticsInterface_preservation
     noteError_preserves := ?_
   }
   · intro s term s' out hEval hs
-    have hPres : CompiledConsistent (evalWithState s term).1 := hEvalPres s term hs
-    have hState : (evalWithState s term).1 = s' := by
+    have hPres : CompiledConsistent (evaluate s term).1 := hEvalPres s term hs
+    have hState : (evaluate s term).1 = s' := by
       simpa [assertionSemanticsInterface] using congrArg Prod.fst hEval
     simpa [hState] using hPres
   · intro s term s' out hNorm hs
@@ -10585,10 +10599,10 @@ private theorem assertionSemanticsInterface_preservation
     · simp [assertionSemanticsInterface, hQuote] at hNorm
       have hPres :
           CompiledConsistent
-            (evalWithState s (.apply "reduce" [.apply "quote" [term]])).1 :=
+            (evaluate s (.apply "reduce" [.apply "quote" [term]])).1 :=
         hEvalPres s (.apply "reduce" [.apply "quote" [term]]) hs
       have hState :
-          (evalWithState s (.apply "reduce" [.apply "quote" [term]])).1 = s' := by
+          (evaluate s (.apply "reduce" [.apply "quote" [term]])).1 = s' := by
         exact hNorm.1
       simpa [hState] using hPres
   · intro s hs
@@ -10598,7 +10612,11 @@ private theorem assertionSemanticsInterface_preservation
   · intro s msg hs
     exact compiledConsistent_noteError s msg hs
 
-def applyStmt (s : Session) (stmt : SyntaxStmt) : Session × List Pattern :=
+/-- Ordinary commands need the executable intrinsic rules. In particular,
+a let evaluates its body with the bindings produced by its value.
+The bounded model can be selected explicitly for comparison. -/
+def applyStmt (s : Session) (stmt : SyntaxStmt)
+    (evaluate : StatementEvaluator := execute) : Session × List Pattern :=
   match stmt with
   | .empty => (s, [])
   | .defineEq lhs rhs =>
@@ -10638,12 +10656,12 @@ def applyStmt (s : Session) (stmt : SyntaxStmt) : Session × List Pattern :=
       (s', [])
   | .eval term =>
       match Algorithms.MeTTa.Simple.Semantics.Assertions.evalAssertionCommand?
-          assertionSemanticsInterface s.assertionPolicy s term with
+          (assertionSemanticsInterface evaluate) s.assertionPolicy s term with
       | some (s0, out) =>
           let s' := noteApplied s0
           (s', out)
       | none =>
-          let (sEval, out) := evalWithState s term
+          let (sEval, out) := evaluate s term
           let s0 := noteApplied (noteEval sEval)
           let s' := withMessage s0 s!"query produced {out.length} result(s)"
           (s', out)
@@ -10757,32 +10775,32 @@ theorem applyStmt_defineRule_uninterpreted (s : Session) (lhs rhs : Pattern)
           "selfFact" [.fvar "_"] := by
   simp [applyStmt, unknown, withMessage, noteApplied, withBundleCompiled, addRelationTuple]
 
-theorem compiledConsistent_applyStmt_eval
+theorem compiledConsistent_applyStmt_eval {evaluate : StatementEvaluator}
     (hEvalPres :
       ∀ (s : Session) (term : Pattern),
         CompiledConsistent s →
-        CompiledConsistent (evalWithState s term).1)
+        CompiledConsistent (evaluate s term).1)
     (s : Session) (term : Pattern)
     (hs : CompiledConsistent s) :
-    CompiledConsistent (applyStmt s (.eval term)).1 := by
+    CompiledConsistent (applyStmt s (.eval term) evaluate).1 := by
   by_cases hCmd :
       Algorithms.MeTTa.Simple.Semantics.Assertions.evalAssertionCommand?
-        assertionSemanticsInterface s.assertionPolicy s term = none
-  · have hsEval : CompiledConsistent (evalWithState s term).1 := hEvalPres s term hs
-    have hEval1 : CompiledConsistent (noteEval (evalWithState s term).1) :=
+        (assertionSemanticsInterface evaluate) s.assertionPolicy s term = none
+  · have hsEval : CompiledConsistent (evaluate s term).1 := hEvalPres s term hs
+    have hEval1 : CompiledConsistent (noteEval (evaluate s term).1) :=
       compiledConsistent_noteEval _ hsEval
-    have hEval2 : CompiledConsistent (noteApplied (noteEval (evalWithState s term).1)) :=
+    have hEval2 : CompiledConsistent (noteApplied (noteEval (evaluate s term).1)) :=
       compiledConsistent_noteApplied _ hEval1
     have hEval3 :
         CompiledConsistent
           (withMessage
-            (noteApplied (noteEval (evalWithState s term).1))
-            s!"query produced {(evalWithState s term).2.length} result(s)") :=
+            (noteApplied (noteEval (evaluate s term).1))
+            s!"query produced {(evaluate s term).2.length} result(s)") :=
       compiledConsistent_withMessage _ _ hEval2
     simpa [applyStmt, hCmd] using hEval3
   · cases hRes :
         Algorithms.MeTTa.Simple.Semantics.Assertions.evalAssertionCommand?
-          assertionSemanticsInterface s.assertionPolicy s term with
+          (assertionSemanticsInterface evaluate) s.assertionPolicy s term with
     | none =>
         contradiction
     | some res =>
@@ -10791,7 +10809,7 @@ theorem compiledConsistent_applyStmt_eval
             have hs0 : CompiledConsistent s0 := by
               simpa [hRes] using
                 (Algorithms.MeTTa.Simple.Semantics.Assertions.evalAssertionCommand?_preserves
-                  assertionSemanticsInterface CompiledConsistent
+                  (assertionSemanticsInterface evaluate) CompiledConsistent
                   (assertionSemanticsInterface_preservation hEvalPres)
                   s.assertionPolicy s term hs)
             have hApplied : CompiledConsistent (noteApplied s0) :=
@@ -10800,7 +10818,7 @@ theorem compiledConsistent_applyStmt_eval
 
 def evalExpr (s : Session) (input : String) : Except String (Session × List Pattern) := do
   let expr ← Algorithms.MeTTa.Simple.Parser.parseExpr input
-  let (s1, out) := evalWithState s expr
+  let (s1, out) := execute s expr
   let s' := withMessage (noteEval s1) s!"evalExpr produced {out.length} result(s)"
   pure (s', out)
 

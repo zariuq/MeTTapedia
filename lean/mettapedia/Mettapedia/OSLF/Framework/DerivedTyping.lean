@@ -74,7 +74,7 @@ inductive ConstructorRole where
     - If the arrow's domain is procSort → quoting (introduces ◇)
     - If the arrow's codomain is procSort → reflecting (introduces □)
     - Otherwise → neutral -/
-def classifyArrow (lang : LanguageDef) (procSort : String)
+def classifyArrow (lang : LanguageDef.Source) (procSort : String)
     {dom cod : LangSort lang} (_ : SortArrow lang dom cod) : ConstructorRole :=
   if dom.val = procSort then .quoting
   else if cod.val = procSort then .reflecting
@@ -84,7 +84,7 @@ def classifyArrow (lang : LanguageDef) (procSort : String)
 is classified as quoting exactly when its domain is the designated reduction
 sort.  Requiring a constructor to carry `◇` therefore constrains which sort
 may reduce, rather than the other way round. -/
-theorem classifyArrow_eq_quoting_iff (lang : LanguageDef) (procSort : String)
+theorem classifyArrow_eq_quoting_iff (lang : LanguageDef.Source) (procSort : String)
     {dom cod : LangSort lang} (arr : SortArrow lang dom cod) :
     classifyArrow lang procSort arr = .quoting ↔ dom.val = procSort := by
   unfold classifyArrow
@@ -94,7 +94,7 @@ theorem classifyArrow_eq_quoting_iff (lang : LanguageDef) (procSort : String)
 
 /-- Dually, an arrow is reflecting exactly when its codomain, and not its
 domain, is the reduction sort. -/
-theorem classifyArrow_eq_reflecting_iff (lang : LanguageDef) (procSort : String)
+theorem classifyArrow_eq_reflecting_iff (lang : LanguageDef.Source) (procSort : String)
     {dom cod : LangSort lang} (arr : SortArrow lang dom cod) :
     classifyArrow lang procSort arr = .reflecting ↔
       dom.val ≠ procSort ∧ cod.val = procSort := by
@@ -104,7 +104,7 @@ theorem classifyArrow_eq_reflecting_iff (lang : LanguageDef) (procSort : String)
   · by_cases codomain : cod.val = procSort <;> simp [domain, codomain]
 
 /-- The modal operator assigned to each constructor role. -/
-def roleAction (lang : LanguageDef) (role : ConstructorRole)
+def roleAction (lang : LanguageDef.Source) (role : ConstructorRole)
     (φ : EquationPredicate (langGSLT lang)) : EquationPredicate (langGSLT lang) :=
   match role with
   | .quoting => langDiamond lang φ
@@ -116,7 +116,7 @@ def roleAction (lang : LanguageDef) (role : ConstructorRole)
 
     This is the categorical content: the typing rule for a constructor
     is determined by its position in the constructor category. -/
-def typingAction (lang : LanguageDef) (procSort : String)
+def typingAction (lang : LanguageDef.Source) (procSort : String)
     {dom cod : LangSort lang} (arr : SortArrow lang dom cod)
     (φ : EquationPredicate (langGSLT lang)) : EquationPredicate (langGSLT lang) :=
   roleAction lang (classifyArrow lang procSort arr) φ
@@ -167,7 +167,7 @@ their structural form since they involve more than sort-crossing. -/
 
     The `unary` rule replaces the hardcoded `quote`/`drop` rules of `GenHasType`
     with a single rule parametrized by the constructor arrow. -/
-inductive DerivedHasType (lang : LanguageDef) (procSort : String := "Proc") :
+inductive DerivedHasType (lang : LanguageDef.Source) (procSort : String := "Proc") :
     GenTypingContext lang → Pattern → GenNativeType lang → Prop where
 
   /-- Free variable rule: look up in context -/

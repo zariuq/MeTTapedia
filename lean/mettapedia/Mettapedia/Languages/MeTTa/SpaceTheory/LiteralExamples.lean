@@ -27,7 +27,7 @@ open Mettapedia.GSLT.Contracts.LiveAliasRepair
 open scoped ModuleSource.ComputedViews
 
 def parsed := (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption
-def base : LanguageDef := module_language_view% parsed
+def base : LanguageDef.Source := module_language_view% parsed
 
 theorem base_loaded : (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption =
     some base := by
@@ -112,7 +112,7 @@ theorem dense_is_unavoidable (n : Nat) (writes : List (Fin n))
 
 def treeSource := (ModuleSource.elaborateTheoryAuthored LiveAliasSpace.library
   LiveAliasSpace.module ["TreeKeys"]).toOption
-def treeLanguage : LanguageDef := module_language_view% treeSource
+def treeLanguage : LanguageDef.Source := module_language_view% treeSource
 
 theorem tree_loaded : treeSource = some treeLanguage := by
   unfold treeSource ModuleSource.elaborateTheoryAuthored

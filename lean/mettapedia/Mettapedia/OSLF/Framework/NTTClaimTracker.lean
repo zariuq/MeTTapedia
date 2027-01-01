@@ -198,7 +198,7 @@ def correctedBehaviorClaimList : List NTTClaim :=
       .proven⟩
   , ⟨"Local binding equation admission",
       "An independently formed binder-indexed optional-successor behavior descends to the existing equation quotient exactly under the earned local admission conditions",
-      "BehavioralEquationDescent.descent_iff_equations is necessary and sufficient under ConstructorCompatible, derived by actual equation-congruence induction. quotientCoalgebra_unique fixes the complete descended behavior. Constructors joins arbitrary complete quotient binding arguments; Substitution earns raw and quotient substitution through independent constructor squares and a lift-closed admitted input domain. The scope/tick and captured/bound controls are genuine binding examples. This is not a published higher-order GSOS admission theorem for every LanguageDef",
+      "BehavioralEquationDescent.descent_iff_equations is necessary and sufficient under ConstructorCompatible, derived by actual equation-congruence induction. quotientCoalgebra_unique fixes the complete descended behavior. Constructors joins arbitrary complete quotient binding arguments; Substitution earns raw and quotient substitution through independent constructor squares and a lift-closed admitted input domain. The scope/tick and captured/bound controls are genuine binding examples. This is not a published higher-order GSOS admission theorem for every LanguageDef.Source",
       .proven⟩
   , ⟨"History and rho observation boundaries",
       "Retained execution receipts commute with complete cofree readouts, while unlabelled COMM-only rho reduction bisimilarity fails parallel congruence",
@@ -239,11 +239,11 @@ HOL-kernel-profile work separately.
 /-- HOL-kernel profile claims and obligations. -/
 def holKernelClaimList : List NTTClaim :=
   [ ⟨"HOL-Light profile",
-      "HOL Light equality-kernel profile exists as a distinct LanguageDef with fusion.ml primitive-rule names and guarded executable reduction witnesses",
+      "HOL Light equality-kernel profile exists as a distinct LanguageDef.Source with fusion.ml primitive-rule names and guarded executable reduction witnesses",
       "GSLT.LanguageDef.HOLKernelProfiles.holLightEqKernel / holLightReflWitness",
       .partiallyFormalized⟩
   , ⟨"HOL4 profile",
-      "HOL4 LCF profile exists as a distinct LanguageDef with primitive DISCH/MP/SUBST/INST_TYPE rule names and guarded executable DISCH/MP differential witnesses",
+      "HOL4 LCF profile exists as a distinct LanguageDef.Source with primitive DISCH/MP/SUBST/INST_TYPE rule names and guarded executable DISCH/MP differential witnesses",
       "GSLT.LanguageDef.HOLKernelProfiles.hol4LcfKernel / hol4DischWitness / hol4MPWitness",
       .partiallyFormalized⟩
   , ⟨"HOL profile curriculum witness",

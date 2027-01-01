@@ -193,6 +193,7 @@ public import Mettapedia.Algebra.AsymptoticSpectrum.Euclidean
 public import Mettapedia.Algebra.Collections.Unification
 public import Mettapedia.Algebra.Collections.CanonicalForm
 public import Mettapedia.Algebra.Collections.SupportObservation
+public import Mettapedia.Algebra.Collections.JoinsByParts
 public import Mettapedia.Algebra.QuadraticAlgebras
 public import Mettapedia.GSLT.LanguageDef.HyperoperationModule
 

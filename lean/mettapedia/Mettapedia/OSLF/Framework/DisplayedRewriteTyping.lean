@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 A displayed rewrite site records where a source occurrence appears, but not
 whether the containing rewrite or the focused occurrence is well sorted.
-`LanguageDef.validate` deliberately checks only the structural wire format;
+`LanguageDef.Source.validate` deliberately checks only the structural wire format;
 it does not supply this typing evidence.
 
 `DisplayedRewriteTyping` is the typed input boundary for source-indexed OSLF
@@ -97,7 +97,7 @@ theorem labelDeterministic (definition : ValidatedLanguageDef) :
     LabelDeterministic definition.language := by
   intro left right leftMembership rightMembership labelsEqual
   exact List.inj_on_of_nodup_map
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       definition.language definition.valid)
     leftMembership rightMembership labelsEqual
 
@@ -247,14 +247,14 @@ def mismatchedRewrite : RewriteRule where
   left := .apply termConstant.label []
   right := .apply valueConstant.label []
 
-def positiveLanguage : LanguageDef :=
+def positiveLanguage : LanguageDef.Source :=
   { name := "displayed-rewrite-typing-positive"
     types := [termType]
     terms := [termConstant]
     equations := []
     rewrites := [identityRewrite] }
 
-def negativeLanguage : LanguageDef :=
+def negativeLanguage : LanguageDef.Source :=
   { name := "displayed-rewrite-typing-negative"
     types := [termType, valueType]
     terms := [termConstant, valueConstant]
@@ -262,7 +262,7 @@ def negativeLanguage : LanguageDef :=
     rewrites := [mismatchedRewrite] }
 
 theorem positiveLanguage_valid : positiveLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
   case hconstructors => decide
@@ -275,18 +275,18 @@ theorem positiveLanguage_valid : positiveLanguage.validate = [] := by
     change List.Mem rewrite [identityRewrite] at membership
     have equality := List.mem_singleton.mp membership
     subst rewrite
-    simp only [LanguageDef.validateRewrite, positiveLanguage, identityRewrite]
+    simp only [LanguageDef.Source.validateRewrite, positiveLanguage, identityRewrite]
     simp only [List.flatMap_nil, List.nil_append]
     simp [
-      termConstant, termType, LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      termConstant, termType, LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, TypeDecl.plain]
 
 private theorem negativeLanguage_valid : negativeLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
   case hconstructors => decide
@@ -299,13 +299,13 @@ private theorem negativeLanguage_valid : negativeLanguage.validate = [] := by
     change List.Mem rewrite [mismatchedRewrite] at membership
     have equality := List.mem_singleton.mp membership
     subst rewrite
-    simp only [LanguageDef.validateRewrite, negativeLanguage, mismatchedRewrite]
+    simp only [LanguageDef.Source.validateRewrite, negativeLanguage, mismatchedRewrite]
     simp only [List.flatMap_nil, List.nil_append]
     simp [
       termConstant, valueConstant, termType, valueType,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, TypeDecl.plain]
@@ -372,7 +372,7 @@ theorem positiveRootTyping_rewrite_wellSorted :
     positiveLanguage] using
     positiveRootTyping.rewriteWellSorted
 
-/-- Structural `LanguageDef` validation does not imply rewrite typing.  The
+/-- Structural `LanguageDef.Source` validation does not imply rewrite typing.  The
 negative language passes the wire-format gate but its two endpoints live
 in distinct authored sorts.
 -/

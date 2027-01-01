@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.Dynamics.StepSpendObservation
 public import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
 
 /-!
-# Graded LanguageDef semantics through observation disciplines
+# Graded LanguageDef.Source semantics through observation disciplines
 
 The free and inert graded-language policies already define `GSLT.StepSpend`
 objects over the denoted five-field language.  This module exposes those
@@ -29,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 variable {Grade : Type} (graded : GradedLanguageDef Grade)
-variable (laws : GradedReductionRespectsEquations graded.toLanguageDef)
+variable (laws : GradedReductionRespectsEquations graded.toSource)
 
 /-- The free policy observed through its exact graded occurrences. -/
 def free [Monoid Grade] :
@@ -66,7 +66,7 @@ theorem inert_has_no_occurrence_of_ungraded
     {source target : Pattern}
     (ungraded : forall rule,
       RootRuleStep (engineBasePremises RelationEnv.empty)
-        graded.toLanguageDef rule source target ->
+        graded.toSource rule source target ->
       graded.ruleGrade? rule = none) :
     ¬ Nonempty (OccurrenceAt (graded.inertSpend laws) source target) := by
   rintro ⟨occurrence⟩

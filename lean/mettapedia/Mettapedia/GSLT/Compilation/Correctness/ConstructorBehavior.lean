@@ -139,7 +139,7 @@ theorem match_head {r : RewriteRule} {s : Pattern} {a : Key} {bs : Bindings}
 
 section Equations
 
-variable (lang : LanguageDef) (env : Engine.RelationEnv) {keys : List Key}
+variable (lang : LanguageDef.Source) (env : Engine.RelationEnv) {keys : List Key}
 
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (AlgebraRule DerivedInstance)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
@@ -252,7 +252,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 /-- A guard can enable a declaration only at the two heads that
 declaration names. The conclusion is uniform in the approximation
 of recursive conversion used while proving the guard. -/
-theorem law_heads {l : LanguageDef} {env : Engine.RelationEnv} {keys : List Key}
+theorem law_heads {l : LanguageDef.Source} {env : Engine.RelationEnv} {keys : List Key}
     {s t : Pattern} {T : Setoid Pattern} (ok : respects l keys = true)
     (h : EquationClosure.Edge .schematic env l T s t) :
     head s = head t ∨ ∃ e ∈ l.equations,
@@ -279,7 +279,7 @@ theorem law_heads {l : LanguageDef} {env : Engine.RelationEnv} {keys : List Key}
       | reverse => exact .inr ⟨(ConstructorBehavior.matched_key_with test.1.2 hit).symm,moved_head test.1.1.2 built⟩
     | _ => left; simp [OneHoleContext.fill,head]
 
-theorem law_transfer {l : LanguageDef} {env : Engine.RelationEnv} {keys : List Key}
+theorem law_transfer {l : LanguageDef.Source} {env : Engine.RelationEnv} {keys : List Key}
     {s t : Pattern} (ok : respects l keys = true) (h : Equivalent env l s t) :
     observe keys s = observe keys t := by
   obtain ⟨n,path⟩ := h
@@ -348,7 +348,7 @@ theorem plain_result {r : RewriteRule} (raw : r.bindings = none)
   rw [← ruleReduct?_of_readsByCapture keeps]
   simp [ruleReduct?,raw,noneNeeded,Inputs.sites,Inputs.sitesOf,captureSites,captureSitesOf,dependencySites]
 
-variable (lang : LanguageDef)
+variable (lang : LanguageDef.Source)
 
 /-- The graph is extracted from possible results. A separate test below
 checks that the graph has no spurious edges on the chosen region. -/
@@ -526,7 +526,7 @@ theorem Action.head_apply (f : Action) {s : Pattern} {a : Key} (src : head s = s
   obtain ⟨op,xs,rfl,rfl⟩ := head_eq src
   simp [Action.apply,head,(f.arguments (op,xs.length) ⟨xs,rfl⟩).property]
 
-def preserves (dest : LanguageDef) (fromKeys toKeys : List Key) (f : Key → Key) :=
+def preserves (dest : LanguageDef.Source) (fromKeys toKeys : List Key) (f : Key → Key) :=
   fromKeys.all fun a => fromKeys.all fun b =>
     !(compare lang fromKeys a b) || compare dest toKeys (f a) (f b)
 
@@ -538,7 +538,7 @@ theorem sample_head (a : Key) : head (sample a) = some a := by
 
 /-- The finite check is equivalent to carrying every related pair of
 terms in the selected region. Both internal readings may vary. -/
-theorem preserves_iff {dest : LanguageDef} {values : List Key} (targetEnv : Engine.RelationEnv)
+theorem preserves_iff {dest : LanguageDef.Source} {values : List Key} (targetEnv : Engine.RelationEnv)
     (targetPolicy : InternalBoundaryPolicy)
     (ok : certified lang keys = true) (stable : Stable lang env keys)
     (valid : certified dest values = true) (fixed : Stable dest targetEnv values)
@@ -573,7 +573,7 @@ def clause (name a : String) (target : Pattern) : RewriteRule :=
   ⟨name,[("x",.base "Term")],[],unary a (.fvar "x"),target,none⟩
 
 def first := clause "Once" "Start" (unary "Start" (box (.fvar "x")))
-def growing : LanguageDef := LanguageDef.ofCore "Growing" [] [] []
+def growing : LanguageDef.Source := LanguageDef.Source.ofRows "Growing" [] [] []
   [first,clause "First" "Begin" (unary "Middle" (box (.bvar 0))),
    clause "Second" "Middle" (unary "Begin" (box (box (.fvar "x")))),
    clause "Halt" "Ready" seed,clause "Resume" "Ready" (unary "Start" (.fvar "x"))]
@@ -594,7 +594,7 @@ theorem extra_exit (env : Engine.RelationEnv) (policy : InternalBoundaryPolicy) 
     (a := ("Start",1)) (b := ("Ready",1)) (by decide +kernel) (by decide +kernel) rfl rfl]
   decide +kernel
 
-def additional (rhs : Pattern) : LanguageDef :=
+def additional (rhs : Pattern) : LanguageDef.Source :=
   { growing with rewrites := ⟨"Special",[],[],unary "Start" seed,rhs,none⟩ :: growing.rewrites }
 
 theorem inspect : certified (additional seed) nodes = false := by decide +kernel

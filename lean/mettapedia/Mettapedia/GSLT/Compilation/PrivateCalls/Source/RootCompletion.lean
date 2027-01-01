@@ -22,11 +22,11 @@ open Control.LocalStrategy (Offer inspect)
 
 /-- A completed root menu. Insufficient depth gives no completion
 receipt, even if the bounded enumerator has no answers. -/
-def completedAt {l : LanguageDef} (_qualified : ClosedPremises.Program l) (depth : Nat) (t : Pattern) :
+def completedAt {l : LanguageDef.Source} (_qualified : ClosedPremises.Program l) (depth : Nat) (t : Pattern) :
     Option Answers :=
   if sourceHeight t ≤ depth then some (runAt (table l) depth t) else none
 
-theorem completedAt_iff {l : LanguageDef} (qualified : ClosedPremises.Program l) {depth : Nat} {t : Pattern}
+theorem completedAt_iff {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) {depth : Nat} {t : Pattern}
     {answers : Answers} :
     completedAt qualified depth t = some answers ↔
       sourceHeight t ≤ depth ∧ answers = EvaluationPremiseMachine.run (table l) t := by
@@ -36,7 +36,7 @@ theorem completedAt_iff {l : LanguageDef} (qualified : ClosedPremises.Program l)
     simp [enough,EvaluationPremiseMachine.run,eq_comm]
   · simp [completedAt,enough]
 
-theorem available_receipt {l : LanguageDef} (qualified : ClosedPremises.Program l) (depth : Nat)
+theorem available_receipt {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) (depth : Nat)
     {t out : Pattern} {proof : Witness} (found : (proof,out) ∈ runAt (table l) depth t)
     (env : Engine.RelationEnv) (clean : t.hasCanonicalBinderMetadata) : StepValid env l t proof out := by
   obtain ⟨trace,ran⟩ := evaluation_of_mem_at (table l) depth t (proof,out) found

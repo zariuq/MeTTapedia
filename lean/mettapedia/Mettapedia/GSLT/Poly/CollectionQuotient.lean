@@ -30,7 +30,7 @@ open Mettapedia.GSLT.Poly.CollectionIndexedEquiv
 open Mettapedia.GSLT.Poly.CollectionLanguage
 
 /-- Nullary atoms and one hash bag of the same sort. -/
-def bagLanguage : LanguageDef :=
+def bagLanguage : LanguageDef.Source :=
   { name := "Bags", types := [{ name := "A" }],
     terms := [atomURule, atomWRule, hashBagRule],
     equations := [], rewrites := [] }
@@ -463,7 +463,7 @@ theorem encode_patternCong {left right : Pattern} (related : PatternCong left ri
               (by intro same; cases same) (by intro same; cases same)
               (by intro _ same; cases same)).symm
 
-theorem elementsHaveType_of_mem {language : LanguageDef} {free : FreeTypeContext}
+theorem elementsHaveType_of_mem {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
     {element : Pattern}
     (typed : ElementsHaveType language free bound elements elementType)
@@ -489,7 +489,7 @@ theorem object_of_mem {element : Pattern} {elements : List Pattern}
 
 /-- An application node is typed by one ordinary constructor rule. -/
 theorem apply_rule_of_hasType
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {label : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.apply label arguments) type) :
     ∃ rule ∈ language.terms,
@@ -503,7 +503,7 @@ theorem apply_rule_of_hasType
 
 /-- A collection node is a collection type or one bare collection rule. -/
 theorem collection_rule_of_hasType
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {kind : CollType} {elements : List Pattern} {rest : Option String}
     {type : TypeExpr}
     (typed : HasType language free bound (.collection kind elements rest) type) :

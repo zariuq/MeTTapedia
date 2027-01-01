@@ -209,7 +209,7 @@ theorem balanced_contextual_preserves {alphabet : Alphabet}
 
 /-- Membership in the source-derived carrier is earned from independent
 scope/sort checking and the structural bounds of the actual instance. -/
-theorem contextual_equation_in_sourceUniverse (language : LanguageDef) (free : FreeTypeContext)
+theorem contextual_equation_in_sourceUniverse (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) (source : Pattern) (providerTerms : List Pattern)
     (context : OneHoleContext) (redex target : Pattern) (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : Nat) (captured completed : ScopedRuleMatching.Assignment)

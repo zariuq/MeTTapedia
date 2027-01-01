@@ -35,7 +35,7 @@ def str : TypeExpr := .base "Str"
 
 /-- The Chapter 7 JSON constructor presentation. Ordered lists are authored
 as `vec` parameters; the intrinsic signature exposes their nil/cons grammar. -/
-def authored : LanguageDef :=
+def authored : LanguageDef.Source :=
   { name := "Json"
     types := [
       { name := "Bool", carrier := .builtinBool },
@@ -98,7 +98,7 @@ theorem base_signature_boundary :
   decide
 
 private theorem authored_terms_valid :
-    ∀ term ∈ authored.terms, LanguageDef.validateTerm authored term = [] := by
+    ∀ term ∈ authored.terms, LanguageDef.Source.validateTerm authored term = [] := by
   intro term membership
   simp only [authored, List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -106,7 +106,7 @@ private theorem authored_terms_valid :
 
 /-- The authored record passes the canonical structural validation gate. -/
 theorem authored_valid : authored.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide
   · decide
   · decide

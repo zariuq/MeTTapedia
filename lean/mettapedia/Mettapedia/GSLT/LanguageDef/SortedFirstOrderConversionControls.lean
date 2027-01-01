@@ -77,7 +77,7 @@ def propositional : QuotedInferenceTheory := inferenceTheory! Theory Proposition
   }
 }
 
-abbrev language : LanguageDef := propositional.toLanguageDef
+abbrev language : LanguageDef.Source := propositional.base
 
 abbrev inferenceRules : List Rule := rules propositional
 
@@ -229,7 +229,7 @@ def cyclic : QuotedTheory := moduleTheory! Theory Cyclic() {
 /-- A body that mentions its own head: no list of rows makes the language
 definitional. -/
 theorem cyclic_not_definitional :
-    ¬ ∃ rows, DefinitionalLanguage cyclic.toLanguageDef rows := by
+    ¬ ∃ rows, DefinitionalLanguage cyclic.base rows := by
   rw [← checkDefinitional_iff]
   decide +kernel
 
@@ -246,7 +246,7 @@ def definedTwice : QuotedTheory := moduleTheory! Theory DefinedTwice() {
 }
 
 theorem definedTwice_not_definitional :
-    ¬ ∃ rows, DefinitionalLanguage definedTwice.toLanguageDef rows := by
+    ¬ ∃ rows, DefinitionalLanguage definedTwice.base rows := by
   rw [← checkDefinitional_iff]
   decide +kernel
 
@@ -260,7 +260,7 @@ def repeatedFormal : QuotedTheory := moduleTheory! Theory RepeatedFormal() {
 }
 
 theorem repeatedFormal_not_definitional :
-    ¬ ∃ rows, DefinitionalLanguage repeatedFormal.toLanguageDef rows := by
+    ¬ ∃ rows, DefinitionalLanguage repeatedFormal.base rows := by
   rw [← checkDefinitional_iff]
   decide +kernel
 
@@ -284,23 +284,23 @@ def missingFormal : QuotedTheory := moduleTheory! Theory MissingFormal() {
 
 /-- The constructor has two parameters and the definition one formal. -/
 theorem missingFormal_not_definitional :
-    ¬ ∃ rows, DefinitionalLanguage missingFormal.toLanguageDef rows := by
+    ¬ ∃ rows, DefinitionalLanguage missingFormal.base rows := by
   rw [← checkDefinitional_iff]
   decide +kernel
 
 /-- Commutativity is not a definition. -/
 theorem commutative_not_definitional :
-    ¬ ∃ rows, DefinitionalLanguage commutative.toLanguageDef rows := by
+    ¬ ∃ rows, DefinitionalLanguage commutative.base rows := by
   rw [← checkDefinitional_iff]
   decide +kernel
 
 /-- It is still an equation of its language, and it relates the two orders. -/
 theorem commutative_equation_holds {base : BasePremiseEvaluator} :
-    EquationEquiv base commutative.toLanguageDef (wa p q) (wa q p) := by
+    EquationEquiv base commutative.base (wa p q) (wa q p) := by
   let row : Row := ⟨"wa", ["ph", "ps"], .apply "wa" [.fvar "ps", .fvar "ph"]⟩
   have formed : row.WellFormed := (Row.check_iff row).mp (by decide +kernel)
   obtain ⟨equation, authored, found⟩ :
-      ∃ equation ∈ commutative.toLanguageDef.equations, rowOf? equation = some row := by
+      ∃ equation ∈ commutative.base.equations, rowOf? equation = some row := by
     decide +kernel
   have related := instance_equivalent (base := base) authored (rowOf?_sound found) formed
     [("ph", p), ("ps", q)]

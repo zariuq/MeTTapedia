@@ -33,12 +33,12 @@ def profile (rule : GrammarRule) : String × String × List TermParam × Collect
 
 /-- Exact parameter metadata is a sufficient search profile, not a necessary
 condition on all interpretations. The search does not identify renamed sorts. -/
-def signatureFits (source target : LanguageDef) : Bool :=
+def signatureFits (source target : LanguageDef.Source) : Bool :=
   source.types.all (fun declaration => target.types.any (fun other => decide (other = declaration))) &&
   source.terms.all (fun rule => target.terms.any (fun other =>
     decide (profile other = profile rule)))
 
-private theorem types_of_fits {source target : LanguageDef}
+private theorem types_of_fits {source target : LanguageDef.Source}
     (fits : signatureFits source target = true) :
     ∀ declaration, List.Mem declaration source.types → List.Mem declaration target.types := by
   simp only [signatureFits, Bool.and_eq_true, List.all_eq_true, List.any_eq_true,
@@ -47,7 +47,7 @@ private theorem types_of_fits {source target : LanguageDef}
   obtain ⟨other, otherMem, same⟩ := fits.1 declaration member
   exact same ▸ otherMem
 
-private theorem terms_of_fits {source target : LanguageDef}
+private theorem terms_of_fits {source target : LanguageDef.Source}
     (fits : signatureFits source target = true) (rule : GrammarRule)
     (member : rule ∈ source.terms) :
     ∃ other ∈ target.terms, profile other = profile rule := by
@@ -91,7 +91,7 @@ theorem typing_preserved {source target : ValidatedLanguageDef}
   simpa only [typingOfFits, FreeTypeContext.map_id, mapTypeExpr_id,
     mapPattern_id, typeId, List.map_id] using mapped
 
-theorem ordered_rewrite_answers_preserved {source target : LanguageDef}
+theorem ordered_rewrite_answers_preserved {source target : LanguageDef.Source}
     (included : source.rewrites.Sublist target.rewrites) (term : Pattern) :
     (rewriteStep source term).Sublist (rewriteStep target term) :=
   included.flatMap (fun rule => applyRule rule term)
@@ -104,11 +104,11 @@ theorem rule_name_independent (rule : RewriteRule) (name : String) (term : Patte
 def nullary (name spelling : String) : GrammarRule :=
   { label := name, category := "T", params := [], syntaxPattern := [.terminal spelling] }
 
-def source : LanguageDef :=
+def source : LanguageDef.Source :=
   { name := "source", types := [TypeDecl.plain "T"],
     terms := [nullary "A" "a", nullary "B" "b"], equations := [], rewrites := [] }
 
-def notationChange : LanguageDef :=
+def notationChange : LanguageDef.Source :=
   { source with terms := [nullary "A" "zero", nullary "B" "one"] }
 
 theorem different_notation_succeeds : signatureFits source notationChange = true := by decide
@@ -119,10 +119,10 @@ def collectionRule : GrammarRule where
   params := [.simple "elements" (.collection .vec (.base "T"))]
   syntaxPattern := []
 
-def bareCollection : LanguageDef :=
+def bareCollection : LanguageDef.Source :=
   { source with terms := [collectionRule] }
 
-def wrappedCollection : LanguageDef :=
+def wrappedCollection : LanguageDef.Source :=
   { bareCollection with terms := bareCollection.terms.map fun rule =>
       { rule with collectionRepresentation := .wrapped } }
 
@@ -132,15 +132,15 @@ theorem identical_collection_signature_succeeds :
 theorem changed_collection_representation_refused :
     signatureFits bareCollection wrappedCollection = false := by decide
 
-def renamed : LanguageDef :=
+def renamed : LanguageDef.Source :=
   { source with terms := [nullary "Z" "zero", nullary "S" "one"] }
 
 theorem renamed_identity_search_fails : signatureFits source renamed = false := by decide
 
 def validatedSource : ValidatedLanguageDef := ⟨source, by
-  simp [source, nullary, LanguageDef.validate, LanguageDef.typeNames, TypeDecl.plain]⟩
+  simp [source, nullary, LanguageDef.Source.validate, LanguageDef.Source.typeNames, TypeDecl.plain]⟩
 def validatedRenamed : ValidatedLanguageDef := ⟨renamed, by
-  simp [renamed, source, nullary, LanguageDef.validate, LanguageDef.typeNames, TypeDecl.plain]⟩
+  simp [renamed, source, nullary, LanguageDef.Source.validate, LanguageDef.Source.typeNames, TypeDecl.plain]⟩
 
 def renameSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with constructor := fun name =>
@@ -170,7 +170,7 @@ def extraRule : RewriteRule :=
   { name := "added", typeContext := [], premises := [],
     left := .apply "A" [], right := .apply "B" [] }
 
-def extra : LanguageDef := { source with rewrites := [extraRule] }
+def extra : LanguageDef.Source := { source with rewrites := [extraRule] }
 
 theorem extra_signature_succeeds : signatureFits source extra = true := by decide
 

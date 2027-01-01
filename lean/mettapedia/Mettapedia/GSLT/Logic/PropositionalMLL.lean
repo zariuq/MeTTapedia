@@ -18,7 +18,7 @@ rewrite of `CutStep`. `CutStep` is the principal untyped fragment only.
 
 This is not `SoundCut` and not proofs-as-sessions.
 
-No Foundation. No LanguageDef.
+No Foundation. No LanguageDef.Source.
 
 ## References
 

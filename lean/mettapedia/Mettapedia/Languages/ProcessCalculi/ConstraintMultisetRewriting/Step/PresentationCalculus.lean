@@ -53,7 +53,7 @@ def definition : CalculusLanguageDef :=
 theorem extracted : language.rewrites.mapM extractRule = some rules := by decide +kernel
 
 theorem base_valid : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
   all_goals decide +kernel
 
 theorem admitted : definition.isValid = true := by

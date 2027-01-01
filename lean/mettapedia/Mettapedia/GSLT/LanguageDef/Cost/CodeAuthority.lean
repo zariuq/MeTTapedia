@@ -73,7 +73,7 @@ theorem CurrentLayerCode.instantiateBVarAt {body replacement : Pattern}
   constructorsWithin_instantiateBVarAt bodyCode replacementCode depth
 
 /-- Typing and authority separation survive the same actual binder elimination. -/
-theorem typed_code_instantiateBVar {language : LanguageDef} {free : FreeTypeContext}
+theorem typed_code_instantiateBVar {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {body replacement : Pattern} {domain result : TypeExpr}
     (bodyTyped : HasType language free (domain :: bound) body result)
     (replacementTyped : HasType language free bound replacement domain)

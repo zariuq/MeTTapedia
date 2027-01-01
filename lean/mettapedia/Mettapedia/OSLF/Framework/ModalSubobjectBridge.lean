@@ -42,7 +42,7 @@ section Canonical
 /-- Canonical modal object at the fiber level (predicate-induced representable
 subfunctor). -/
 noncomputable abbrev modalFiberOfPatternPred
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ) :
     languageSortFiber lang s :=
@@ -50,7 +50,7 @@ noncomputable abbrev modalFiberOfPatternPred
 
 /-- Canonical modal object at the subobject level. -/
 noncomputable abbrev modalSubobjectOfPatternPred
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ) :
     CategoryTheory.Subobject (languageSortRepresentableObj lang s) :=
@@ -58,7 +58,7 @@ noncomputable abbrev modalSubobjectOfPatternPred
 
 /-- View the canonical modal subobject back as its representable fiber. -/
 noncomputable abbrev modalSubobjectAsFiber
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ) :
     languageSortFiber lang s :=
@@ -69,7 +69,7 @@ noncomputable abbrev modalSubobjectAsFiber
 /-- Canonical equivalence: converting the modal subobject back to a fiber returns
 the original predicate-induced representable fiber. -/
 theorem modalSubobjectAsFiber_eq_modalFiber
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ) :
     modalSubobjectAsFiber lang s seed φ hNat =
@@ -88,7 +88,7 @@ theorem modalSubobjectAsFiber_eq_modalFiber
 
 /-- Membership iff theorem package for the canonical modal object. -/
 theorem modalFiber_mem_iff
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {X : Opposite (ConstructorObj lang)}
@@ -104,7 +104,7 @@ theorem modalFiber_mem_iff
 Membership is stated on the subobject viewed as a representable fiber via
 `Sub(y(s)) ≃ Subfunctor(y(s))`. -/
 theorem modalSubobject_mem_iff
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {X : Opposite (ConstructorObj lang)}
@@ -119,7 +119,7 @@ theorem modalSubobject_mem_iff
 /-- Naturality endpoint: representable reindexing preserves canonical modal-fiber
 membership. -/
 theorem modalFiber_map_mem
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {X Y : Opposite (ConstructorObj lang)}
@@ -135,7 +135,7 @@ theorem modalFiber_map_mem
 /-- Substitution/reindexing transport for canonical modal subobjects, stated on
 the subobject viewed as a representable fiber. -/
 theorem modalSubobject_subst_map_mem
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {X Y : Opposite (ConstructorObj lang)}
@@ -158,7 +158,7 @@ theorem modalSubobject_subst_map_mem
 /-- Policy object linking modal-subobject transport assumptions to the controlled
 semE step policy contract. -/
 structure ModalSubobjectControlledPolicy
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern)
     (relEnv : RelationEnv)
     (I : Mettapedia.OSLF.Framework.EvidenceSemantics.EvidenceAtomSem) where
@@ -168,7 +168,7 @@ structure ModalSubobjectControlledPolicy
 /-- Build a modal-subobject controlled policy directly from a real
 substitution/path-order square and a controlled-step policy witness. -/
 def ModalSubobjectControlledPolicy.of_pathOrder
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern)
     (relEnv : RelationEnv)
     (I : Mettapedia.OSLF.Framework.EvidenceSemantics.EvidenceAtomSem)
@@ -186,7 +186,7 @@ def ModalSubobjectControlledPolicy.of_pathOrder
 /-- Reuse the same modal-subobject policy object to discharge semE one-step
 monotonicity obligations for policy-indexed controlled fragments. -/
 theorem modalSubobject_policy_semE_step_mono
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern)
     (relEnv : RelationEnv)
     (I : Mettapedia.OSLF.Framework.EvidenceSemantics.EvidenceAtomSem)
@@ -205,7 +205,7 @@ theorem modalSubobject_policy_semE_step_mono
 set_option backward.isDefEq.respectTransparency false in
 /-- Base change of the modal subobject associated to a communication query. -/
 abbrev CanonicalModalBaseChange
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed qComm : Pattern) (φpred : Pattern → Prop)
     (lift : CommDiPathSemLiftPkg lang s seed qComm)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
@@ -222,7 +222,7 @@ abbrev CanonicalModalBaseChange
 /-- The modal diamond holds precisely when the reduction graph has a
 suitable communication edge at the given presheaf object. -/
 abbrev CanonicalCommunicationDiamond
-    (lang : LanguageDef) (relEnv : RelationEnv)
+    (lang : LanguageDef.Source) (relEnv : RelationEnv)
     (qComm : Pattern) (φpred : Pattern → Prop)
     (invariant :
       Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationInvariant (langGSLTUsing relEnv lang)
@@ -242,7 +242,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Canonical COMM Beck-Chevalley endpoint over representables using the
 path-semantics lift package. -/
 theorem modalSubobject_commDi_beckChevalley_of_pathSemLiftPkg
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hPkg : CommDiPathSemLiftPkg lang s seed q)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
@@ -264,7 +264,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Canonical COMM Beck-Chevalley endpoint over representables, with path-lift
 package synthesized from the language path-order law. -/
 theorem modalSubobject_commDi_beckChevalley_of_pathOrder
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hPathOrder :
       ∀ {a b : LangSort lang}
@@ -292,7 +292,7 @@ set_option backward.isDefEq.respectTransparency false in
 COMM Beck-Chevalley over representables plus explicit reduction-graph witness
 transport for the induced `◇` side. -/
 theorem modalSubobject_commDi_bc_graph_endpoint_of_pathSemLiftPkg
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hPkg : CommDiPathSemLiftPkg lang s seed q)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
@@ -321,7 +321,7 @@ set_option backward.isDefEq.respectTransparency false in
 COMM Beck-Chevalley plus reduction-graph witness transport, with path-lift
 package synthesized from path-order. -/
 theorem modalSubobject_commDi_bc_graph_endpoint_of_pathOrder
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (hPathOrder :
       ∀ {a b : LangSort lang}
@@ -353,7 +353,7 @@ theorem modalSubobject_commDi_bc_graph_endpoint_of_pathOrder
 set_option backward.isDefEq.respectTransparency false in
 /-- Modal-subobject BC+graph endpoint consumed through a unified policy object. -/
 theorem modalSubobject_commDi_bc_graph_endpoint_of_policy
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed q : Pattern) (φ : Pattern → Prop)
     (relEnv : RelationEnv)
     (I : Mettapedia.OSLF.Framework.EvidenceSemantics.EvidenceAtomSem)

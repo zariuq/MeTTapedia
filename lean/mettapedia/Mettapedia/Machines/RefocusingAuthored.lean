@@ -36,7 +36,7 @@ namespace Authored
 
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
-def signature (lang : LanguageDef) (Value Redex : String → Type)
+def signature (lang : LanguageDef.Source) (Value Redex : String → Type)
     (valueTerm : {kind : String} → Value kind → Pattern)
     (redexTerm : {kind : String} → Redex kind → Pattern) : Signature where
   Term := Pattern
@@ -48,7 +48,7 @@ def signature (lang : LanguageDef) (Value Redex : String → Type)
   valueTerm := valueTerm
   redexTerm := redexTerm
 
-variable {lang : LanguageDef} {Value Redex : String → Type}
+variable {lang : LanguageDef.Source} {Value Redex : String → Type}
   {valueTerm : {kind : String} → Value kind → Pattern}
   {redexTerm : {kind : String} → Redex kind → Pattern}
 
@@ -149,19 +149,19 @@ theorem rules_contract_of_aligned (base : BasePremiseEvaluator) (aligned : Refer
 The language's rules are the candidates at a term, in declaration order; a
 rule whose head does not match or whose premises fail is rejected; congruence
 premises are evaluated by the engine one context layer down. -/
-def ruleScan (base : BasePremiseEvaluator) (lang : LanguageDef) (contextFuel : ℕ) :
+def ruleScan (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (contextFuel : ℕ) :
     BranchingStrategy (rootSignature Pattern) RewriteRule :=
   BranchingStrategy.root (fun _ => lang.rewrites)
     (fun term rule => applyRuleUsing base lang (rewriteAt base lang contextFuel) rule term)
 
 /-- The rule scan's reduction semantics is the engine's ordered reducts. -/
-theorem ruleScan_source (base : BasePremiseEvaluator) (lang : LanguageDef) (contextFuel : ℕ) :
+theorem ruleScan_source (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (contextFuel : ℕ) :
     (ruleScan base lang contextFuel).source rootDecompose =
       { step := rewriteAt base lang (contextFuel + 1), halted := fun _ => false } := by
   rw [ruleScan, BranchingStrategy.root_source]
   rfl
 
-theorem ruleScan_source_of_aligned (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem ruleScan_source_of_aligned (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (aligned : ReferenceStep.ReferenceProfile lang) (contextFuel : ℕ) :
     (ruleScan base lang contextFuel).source rootDecompose =
       { step := ContextualStep.rewriteAt base lang (contextFuel + 1), halted := fun _ => false } := by
@@ -169,7 +169,7 @@ theorem ruleScan_source_of_aligned (base : BasePremiseEvaluator) (lang : Languag
 
 /-- The ordered source emits precisely the fixed-input reference steps
 whose witnesses fit the scan's depth. -/
-theorem ruleScan_mem_iff (env : Engine.RelationEnv) (lang : LanguageDef) (contextFuel : ℕ)
+theorem ruleScan_mem_iff (env : Engine.RelationEnv) (lang : LanguageDef.Source) (contextFuel : ℕ)
     (source target : Pattern) :
     target ∈ ((ruleScan (engineBasePremises env) lang contextFuel).source rootDecompose).step source ↔
       ScopedReduction.StepAt env lang (contextFuel + 1) source target := by
@@ -180,7 +180,7 @@ theorem ruleScan_mem_iff (env : Engine.RelationEnv) (lang : LanguageDef) (contex
 attempts are administration, rejected rules are erased empty blocks, and each
 saturated step yields exactly the engine's reducts, in order and with
 multiplicity. -/
-theorem ruleScan_simulation (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem ruleScan_simulation (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (contextFuel : ℕ) :
     Mettapedia.GSLT.Distinction.OrderedSimulation
       { step := rewriteAt base lang (contextFuel + 1), halted := fun _ => false }
@@ -193,13 +193,13 @@ theorem ruleScan_simulation (base : BasePremiseEvaluator) (lang : LanguageDef)
 
 /-- The actual authored engine supplies one query layer; its outputs become
 query-stage terminals under the explicit failure classifier. -/
-def queryEmission (base : BasePremiseEvaluator) (lang : LanguageDef) (contextFuel : Nat)
+def queryEmission (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (contextFuel : Nat)
     {Failure : Type} (failure : Pattern → Option Failure) :
     BranchingStrategy (QueryEmission.signature Pattern Pattern Failure) RewriteRule :=
   QueryEmission.strategy (fun _ => lang.rewrites)
     (fun term rule => applyRuleUsing base lang (rewriteAt base lang contextFuel) rule term) failure
 
-theorem queryEmission_source (base : BasePremiseEvaluator) (lang : LanguageDef) (contextFuel : Nat)
+theorem queryEmission_source (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (contextFuel : Nat)
     {Failure : Type} (failure : Pattern → Option Failure) (term : Pattern) :
     ((queryEmission base lang contextFuel failure).source QueryEmission.decompose).step
         (.pending term) =
@@ -207,7 +207,7 @@ theorem queryEmission_source (base : BasePremiseEvaluator) (lang : LanguageDef) 
   rw [queryEmission, QueryEmission.source_agreement]
   rfl
 
-theorem queryEmission_source_of_aligned (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem queryEmission_source_of_aligned (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (aligned : ReferenceStep.ReferenceProfile lang) (contextFuel : Nat)
     {Failure : Type} (failure : Pattern → Option Failure) (term : Pattern) :
     ((queryEmission base lang contextFuel failure).source QueryEmission.decompose).step (.pending term) =
@@ -215,7 +215,7 @@ theorem queryEmission_source_of_aligned (base : BasePremiseEvaluator) (lang : La
         (QueryEmission.classify failure) := by
   rw [queryEmission_source, ScopedReduction.rewriteAt_eq_of_aligned _ _ aligned]
 
-theorem queryEmission_simulation (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem queryEmission_simulation (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (contextFuel : Nat) {Failure : Type} (failure : Pattern → Option Failure) :
     Mettapedia.GSLT.Distinction.OrderedSimulation
       (QueryEmission.source (fun _ => lang.rewrites)

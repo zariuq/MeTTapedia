@@ -10,7 +10,7 @@ public meta import Mettapedia.OSLF.MeTTaIL.ExportGF
 /-!
 # GF Rendering Conformance Regression
 
-Smoke tests for the authoritative syntax-only GF `LanguageDef`.
+Smoke tests for the authoritative syntax-only GF `LanguageDef.Source`.
 
 The source of truth here is the real generated grammar
 `paperSyntaxLang := gfSyntaxLanguageDef paperSig`. Rust and GF outputs are

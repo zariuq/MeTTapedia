@@ -91,7 +91,7 @@ def blockLaws (block : Block) : List Equation :=
 unit, a restriction binding one name over a process, constructors taking terms of a sort or abstractions of one sort
 over a bound name of another, and the laws of restriction and of the empty named multisets among the declared laws.
 A calculus may declare further laws, as a calculus with replication does. -/
-class BlockSignature (language : LanguageDef) (block : Block) : Prop where
+class BlockSignature (language : LanguageDef.Source) (block : Block) : Prop where
   /-- Its parallel composition is a bare bag over the process sort, with the block's unit, beside its named
   multisets. -/
   bag : ∃ bag, ParallelBag language bag block.unit block.multisets ∧ bag.category = block.proc
@@ -126,7 +126,7 @@ class BlockSignature (language : LanguageDef) (block : Block) : Prop where
 
 /-- **What the restriction-block theory needs of a language**: its signature, with exactly the laws of restriction
 and of its empty named multisets declared, so that they generate its static theory. -/
-class BlockLanguage (language : LanguageDef) (block : Block) : Prop extends BlockSignature language block where
+class BlockLanguage (language : LanguageDef.Source) (block : Block) : Prop extends BlockSignature language block where
   /-- Its declared laws are exactly those of restriction and of its empty named multisets. -/
   equations : language.equations = blockLaws block
   lawsDeclared := fun _ member => by rw [equations]; exact member
@@ -151,7 +151,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext ElementsHav
   MatchesParameterRepresentation)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule)
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 theorem nil_mem (laws : BlockSignature language block) : List.Mem (restrictionNilOf block) language.equations :=
   laws.lawsDeclared _ (by simp [blockLaws])
@@ -380,7 +380,7 @@ theorem keepsPlace_of_blockLaw {block : Block} {equation : Equation} (law : equa
 
 namespace BlockLanguage
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-- **The language's equations are the laws of restriction and of its empty named multisets.** -/
 theorem equations_mem (laws : BlockLanguage language block) {equation : Equation}

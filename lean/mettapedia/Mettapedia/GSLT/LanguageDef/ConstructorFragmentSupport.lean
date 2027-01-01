@@ -22,7 +22,7 @@ namespace WellSorted
 mutual
   /-- Row-wise static transport retains the exact declared support context. -/
   theorem HasType.ReflectiveSupportSafeAt.mapRows
-      {source target : LanguageDef} {allowed : String → Prop}
+      {source target : LanguageDef.Source} {allowed : String → Prop}
       (symbols : LanguageDefSymbolMap)
       (rows : ∀ rule ∈ source.terms, allowed rule.label →
         ∃ targetRule ∈ target.terms,
@@ -223,7 +223,7 @@ mutual
         simpa only [targetCategory, mapPattern, mapPatternList_eq_map, mapTypeExpr] using result
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.mapRows
-      {source target : LanguageDef} {allowed : String → Prop}
+      {source target : LanguageDef.Source} {allowed : String → Prop}
       (symbols : LanguageDefSymbolMap)
       (rows : ∀ rule ∈ source.terms, allowed rule.label →
         ∃ targetRule ∈ target.terms,
@@ -294,7 +294,7 @@ mutual
 
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.mapRows
-      {source target : LanguageDef} {allowed : String → Prop}
+      {source target : LanguageDef.Source} {allowed : String → Prop}
       (symbols : LanguageDefSymbolMap)
       (rows : ∀ rule ∈ source.terms, allowed rule.label →
         ∃ targetRule ∈ target.terms,
@@ -352,7 +352,7 @@ end
 /-- The constructor-fragment typing map itself carries the transported support.
 The bare-row premise covers declaration choices invisible in collection syntax. -/
 theorem HasTypeWithConstructors.mapRows_reflectiveSupport
-      {source target : LanguageDef} {allowed : String → Prop}
+      {source target : LanguageDef.Source} {allowed : String → Prop}
       (symbols : LanguageDefSymbolMap)
       (rows : ∀ rule ∈ source.terms, allowed rule.label →
         ∃ targetRule ∈ target.terms,

@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `Radix16.module`, read from its module source. -/
-def radix16 : LanguageDef := module_language_view% Radix16.language.toOption
+def radix16 : LanguageDef.Source := module_language_view% Radix16.language.toOption
 
 theorem radix16_loaded : Radix16.language.toOption = some radix16 := by decide +kernel
 

@@ -36,7 +36,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
-variable {language : LanguageDef} {block : ReplicationBlock}
+variable {language : LanguageDef.Source} {block : ReplicationBlock}
 
 /-- **A calculus with restriction and replication is one for its block read either way**: its laws do not read how a
 block is read. -/

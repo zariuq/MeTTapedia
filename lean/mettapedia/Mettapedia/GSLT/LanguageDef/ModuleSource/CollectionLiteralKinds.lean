@@ -73,7 +73,7 @@ mutual
   elements stand at the element sort; constructor arguments stand at their parameters' sorts, a binder's body
   at its codomain, a substitution's body at the substitution's sort and its replacement at no sort. It recurses
   structurally, so it evaluates by `decide` and `rfl` on concrete patterns. -/
-  def rekind (language : LanguageDef) : Option TypeExpr → Pattern → Pattern
+  def rekind (language : LanguageDef.Source) : Option TypeExpr → Pattern → Pattern
     | _, .bvar index => .bvar index
     | _, .fvar name => .fvar name
     | _, .apply label arguments => .apply label (rekindArguments language (paramsOf language label) arguments)
@@ -90,7 +90,7 @@ mutual
 
   /-- `rekind` at constructor arguments, each at its parameter's sort; arguments beyond the parameters at no
   sort. -/
-  def rekindArguments (language : LanguageDef) : List TermParam → List Pattern → List Pattern
+  def rekindArguments (language : LanguageDef.Source) : List TermParam → List Pattern → List Pattern
     | _, [] => []
     | parameters, argument :: arguments =>
         rekind language (parameters.head?.bind parameterType?) argument ::
@@ -98,7 +98,7 @@ mutual
   termination_by structural _ arguments => arguments
 
   /-- `rekind` at each pattern of a list, at one expected sort (`rekindList_eq_map`). -/
-  def rekindList (language : LanguageDef) (expected : Option TypeExpr) : List Pattern → List Pattern
+  def rekindList (language : LanguageDef.Source) (expected : Option TypeExpr) : List Pattern → List Pattern
     | [] => []
     | pattern :: patterns => rekind language expected pattern :: rekindList language expected patterns
   termination_by structural patterns => patterns
@@ -107,7 +107,7 @@ end
 mutual
   /-- **Whether a pattern has a collection literal at a position that expects another kind**, read as `rekind`
   reads it. -/
-  def kindMismatch (language : LanguageDef) : Option TypeExpr → Pattern → Bool
+  def kindMismatch (language : LanguageDef.Source) : Option TypeExpr → Pattern → Bool
     | _, .bvar _ => false
     | _, .fvar _ => false
     | _, .apply label arguments => kindMismatchArguments language (paramsOf language label) arguments
@@ -122,7 +122,7 @@ mutual
   termination_by structural _ pattern => pattern
 
   /-- `kindMismatch` at constructor arguments, each at its parameter's sort. -/
-  def kindMismatchArguments (language : LanguageDef) : List TermParam → List Pattern → Bool
+  def kindMismatchArguments (language : LanguageDef.Source) : List TermParam → List Pattern → Bool
     | _, [] => false
     | parameters, argument :: arguments =>
         kindMismatch language (parameters.head?.bind parameterType?) argument ||
@@ -130,14 +130,14 @@ mutual
   termination_by structural _ arguments => arguments
 
   /-- `kindMismatch` at some pattern of a list, at one expected sort. -/
-  def kindMismatchList (language : LanguageDef) (expected : Option TypeExpr) : List Pattern → Bool
+  def kindMismatchList (language : LanguageDef.Source) (expected : Option TypeExpr) : List Pattern → Bool
     | [] => false
     | pattern :: patterns => kindMismatch language expected pattern || kindMismatchList language expected patterns
   termination_by structural patterns => patterns
 end
 
 /-- The patterns of a premise, at no expected sort. -/
-def rekindPremise (language : LanguageDef) : Premise → Premise
+def rekindPremise (language : LanguageDef.Source) : Premise → Premise
   | .freshness condition => .freshness ⟨condition.varName, rekind language none condition.term⟩
   | .congruence source target => .congruence (rekind language none source) (rekind language none target)
   | .scopedStep step =>
@@ -146,14 +146,14 @@ def rekindPremise (language : LanguageDef) : Premise → Premise
   | .forAll collection element body => .forAll collection element (rekindPremise language body)
 
 /-- A rule with its literals read at the kinds of their positions. -/
-def rekindRule (language : LanguageDef) (rule : RewriteRule) : RewriteRule :=
+def rekindRule (language : LanguageDef.Source) (rule : RewriteRule) : RewriteRule :=
   { rule with
     premises := rule.premises.map (rekindPremise language)
     left := rekind language none rule.left
     right := rekind language none rule.right }
 
 /-- An equation with its literals read at the kinds of their positions. -/
-def rekindEquation (language : LanguageDef) (equation : Equation) : Equation :=
+def rekindEquation (language : LanguageDef.Source) (equation : Equation) : Equation :=
   { equation with
     premises := equation.premises.map (rekindPremise language)
     left := rekind language none equation.left
@@ -161,19 +161,19 @@ def rekindEquation (language : LanguageDef) (equation : Equation) : Equation :=
 
 /-- **A language with every collection literal at the kind of the position it fills**, in every rule and
 equation (`rekind`). The grammar is kept. -/
-def rekindLanguage (language : LanguageDef) : LanguageDef :=
+def rekindLanguage (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     «rewrites» := language.rewrites.map (rekindRule language)
     «equations» := language.equations.map (rekindEquation language) }
 
 /-! ## Basic facts -/
 
-@[simp] theorem rekindList_eq_map (language : LanguageDef) (expected : Option TypeExpr) :
+@[simp] theorem rekindList_eq_map (language : LanguageDef.Source) (expected : Option TypeExpr) :
     ∀ patterns : List Pattern, rekindList language expected patterns = patterns.map (rekind language expected)
   | [] => rfl
   | pattern :: patterns => by rw [rekindList, rekindList_eq_map language expected patterns, List.map_cons]
 
-theorem kindMismatchList_eq_true_iff (language : LanguageDef) (expected : Option TypeExpr)
+theorem kindMismatchList_eq_true_iff (language : LanguageDef.Source) (expected : Option TypeExpr)
     (patterns : List Pattern) :
     kindMismatchList language expected patterns = true ↔
       ∃ pattern ∈ patterns, kindMismatch language expected pattern = true := by
@@ -183,7 +183,7 @@ theorem kindMismatchList_eq_true_iff (language : LanguageDef) (expected : Option
       simp only [kindMismatchList, Bool.or_eq_true, rest, List.mem_cons, exists_eq_or_imp]
 
 /-- Each argument read at some sort. -/
-theorem rekindArguments_spec (language : LanguageDef) :
+theorem rekindArguments_spec (language : LanguageDef.Source) :
     ∀ (parameters : List TermParam) (arguments : List Pattern),
       List.Forall₂ (fun argument read => ∃ expected, read = rekind language expected argument) arguments
         (rekindArguments language parameters arguments)
@@ -194,7 +194,7 @@ theorem rekindArguments_spec (language : LanguageDef) :
 
 /-- **A literal re-read stays at its kind**: the kind `collectionSort?` reads a literal at is the one it reads a
 literal of that kind at. -/
-theorem collectionSort?_actual {language : LanguageDef} {kind actual : CollType} {expected element : TypeExpr}
+theorem collectionSort?_actual {language : LanguageDef.Source} {kind actual : CollType} {expected element : TypeExpr}
     (read : collectionSort? language kind expected = some (actual, element)) :
     collectionSort? language actual expected = some (actual, element) := by
   cases expected with
@@ -209,7 +209,7 @@ theorem collectionSort?_actual {language : LanguageDef} {kind actual : CollType}
   | multiBinder _ => cases read
 
 /-- Reading the kinds is read from the grammar alone. -/
-theorem collectionSort?_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+theorem collectionSort?_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
     collectionSort? first = collectionSort? second := by
   funext kind expected
   cases expected <;> try rfl
@@ -218,7 +218,7 @@ theorem collectionSort?_congr {first second : LanguageDef} (same : first.terms =
 
 mutual
   /-- **Reading the kinds reads the grammar only.** -/
-  theorem rekind_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+  theorem rekind_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
       ∀ (expected : Option TypeExpr) (pattern : Pattern),
         rekind first expected pattern = rekind second expected pattern
     | _, .bvar _ => rfl
@@ -235,7 +235,7 @@ mutual
         | none => dsimp only; rw [rekindList_congr same]
         | some pair => obtain ⟨actual, element⟩ := pair; dsimp only; rw [rekindList_congr same]
 
-  theorem rekindArguments_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+  theorem rekindArguments_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
       ∀ (parameters : List TermParam) (arguments : List Pattern),
         rekindArguments first parameters arguments = rekindArguments second parameters arguments
     | _, [] => by rw [rekindArguments, rekindArguments]
@@ -243,7 +243,7 @@ mutual
         rw [rekindArguments, rekindArguments, rekind_congr same _ argument,
           rekindArguments_congr same parameters.tail]
 
-  theorem rekindList_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+  theorem rekindList_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
       ∀ (expected : Option TypeExpr) (patterns : List Pattern),
         rekindList first expected patterns = rekindList second expected patterns
     | _, [] => rfl
@@ -251,7 +251,7 @@ mutual
         rw [rekindList, rekindList, rekind_congr same _ pattern, rekindList_congr same _ patterns]
 end
 
-theorem rekindPremise_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+theorem rekindPremise_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
     ∀ premise : Premise, rekindPremise first premise = rekindPremise second premise
   | .freshness _ => by simp only [rekindPremise, rekind_congr same]
   | .congruence _ _ => by simp only [rekindPremise, rekind_congr same]
@@ -259,18 +259,18 @@ theorem rekindPremise_congr {first second : LanguageDef} (same : first.terms = s
   | .relationQuery _ _ => by simp only [rekindPremise, rekindList_congr same]
   | .forAll _ _ body => by simp only [rekindPremise, rekindPremise_congr same body]
 
-theorem rekindRule_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+theorem rekindRule_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
     rekindRule first = rekindRule second := by
   funext rule
   simp only [rekindRule, rekind_congr same, funext (rekindPremise_congr same)]
 
-theorem rekindEquation_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+theorem rekindEquation_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
     rekindEquation first = rekindEquation second := by
   funext equation
   simp only [rekindEquation, rekind_congr same, funext (rekindPremise_congr same)]
 
 /-- A literal read at a kind was a literal, with its rest. -/
-theorem rekind_eq_collection {language : LanguageDef} {expected : Option TypeExpr} {pattern : Pattern}
+theorem rekind_eq_collection {language : LanguageDef.Source} {expected : Option TypeExpr} {pattern : Pattern}
     {kind : CollType} {elements : List Pattern} {rest : Option String}
     (read : rekind language expected pattern = .collection kind elements rest) :
     ∃ written writtenElements, pattern = .collection written writtenElements rest := by
@@ -291,7 +291,7 @@ theorem rekind_eq_collection {language : LanguageDef} {expected : Option TypeExp
 
 mutual
   /-- **Reading the kinds is idempotent.** -/
-  theorem rekind_rekind (language : LanguageDef) :
+  theorem rekind_rekind (language : LanguageDef.Source) :
       ∀ (expected : Option TypeExpr) (pattern : Pattern),
         rekind language expected (rekind language expected pattern) = rekind language expected pattern
     | _, .bvar _ => rfl
@@ -321,7 +321,7 @@ mutual
             simp only
             rw [rekindList_rekindList]
 
-  theorem rekindArguments_rekindArguments (language : LanguageDef) :
+  theorem rekindArguments_rekindArguments (language : LanguageDef.Source) :
       ∀ (parameters : List TermParam) (arguments : List Pattern),
         rekindArguments language parameters (rekindArguments language parameters arguments) =
           rekindArguments language parameters arguments
@@ -330,7 +330,7 @@ mutual
         rw [rekindArguments, rekindArguments, rekind_rekind language _ argument,
           rekindArguments_rekindArguments language parameters.tail]
 
-  theorem rekindList_rekindList (language : LanguageDef) :
+  theorem rekindList_rekindList (language : LanguageDef.Source) :
       ∀ (expected : Option TypeExpr) (patterns : List Pattern),
         rekindList language expected (rekindList language expected patterns) = rekindList language expected patterns
     | _, [] => rfl
@@ -338,7 +338,7 @@ mutual
         rw [rekindList, rekindList, rekind_rekind language _ pattern, rekindList_rekindList language _ patterns]
 end
 
-theorem rekindPremise_rekindPremise (language : LanguageDef) :
+theorem rekindPremise_rekindPremise (language : LanguageDef.Source) :
     ∀ premise : Premise, rekindPremise language (rekindPremise language premise) = rekindPremise language premise
   | .freshness _ => by simp only [rekindPremise, rekind_rekind]
   | .congruence _ _ => by simp only [rekindPremise, rekind_rekind]
@@ -346,27 +346,27 @@ theorem rekindPremise_rekindPremise (language : LanguageDef) :
   | .relationQuery _ _ => by simp only [rekindPremise, rekindList_rekindList]
   | .forAll _ _ body => by simp only [rekindPremise, rekindPremise_rekindPremise language body]
 
-theorem rekindRule_rekindRule (language : LanguageDef) (rule : RewriteRule) :
+theorem rekindRule_rekindRule (language : LanguageDef.Source) (rule : RewriteRule) :
     rekindRule language (rekindRule language rule) = rekindRule language rule := by
   simp only [rekindRule, rekind_rekind, List.map_map]
   congr 1
   exact List.map_congr_left fun premise _ => rekindPremise_rekindPremise language premise
 
-theorem rekindEquation_rekindEquation (language : LanguageDef) (equation : Equation) :
+theorem rekindEquation_rekindEquation (language : LanguageDef.Source) (equation : Equation) :
     rekindEquation language (rekindEquation language equation) = rekindEquation language equation := by
   simp only [rekindEquation, rekind_rekind, List.map_map]
   congr 1
   exact List.map_congr_left fun premise _ => rekindPremise_rekindPremise language premise
 
 /-- A language whose rules and equations reading the kinds changes none of is its own reading. -/
-theorem rekindLanguage_eq_self {language : LanguageDef}
+theorem rekindLanguage_eq_self {language : LanguageDef.Source}
     (rules : language.rewrites.map (rekindRule language) = language.rewrites)
     (equations : language.equations.map (rekindEquation language) = language.equations) :
     rekindLanguage language = language := by
   simp only [rekindLanguage, rules, equations]
 
 /-- **Reading the kinds of a language is idempotent.** -/
-theorem rekindLanguage_rekindLanguage (language : LanguageDef) :
+theorem rekindLanguage_rekindLanguage (language : LanguageDef.Source) :
     rekindLanguage (rekindLanguage language) = rekindLanguage language := by
   have same : (rekindLanguage language).terms = language.terms := rfl
   apply rekindLanguage_eq_self
@@ -381,7 +381,7 @@ theorem rekindLanguage_rekindLanguage (language : LanguageDef) :
 
 mutual
   /-- **Reading the kinds changes nothing that has no literal at another kind.** -/
-  theorem rekind_of_kindMismatch_eq_false (language : LanguageDef) :
+  theorem rekind_of_kindMismatch_eq_false (language : LanguageDef.Source) :
       ∀ {expected : Option TypeExpr} {pattern : Pattern},
         kindMismatch language expected pattern = false → rekind language expected pattern = pattern
     | _, .bvar _, _ => rfl
@@ -411,7 +411,7 @@ mutual
             rw [read] at fits
             simp only [rekindList_of_kindMismatchList_eq_false language fits]
 
-  theorem rekindArguments_of_kindMismatchArguments_eq_false (language : LanguageDef) :
+  theorem rekindArguments_of_kindMismatchArguments_eq_false (language : LanguageDef.Source) :
       ∀ {parameters : List TermParam} {arguments : List Pattern},
         kindMismatchArguments language parameters arguments = false →
           rekindArguments language parameters arguments = arguments
@@ -421,7 +421,7 @@ mutual
         rw [rekindArguments, rekind_of_kindMismatch_eq_false language fits.1,
           rekindArguments_of_kindMismatchArguments_eq_false language fits.2]
 
-  theorem rekindList_of_kindMismatchList_eq_false (language : LanguageDef) :
+  theorem rekindList_of_kindMismatchList_eq_false (language : LanguageDef.Source) :
       ∀ {expected : Option TypeExpr} {patterns : List Pattern},
         kindMismatchList language expected patterns = false → rekindList language expected patterns = patterns
     | _, [], _ => rfl
@@ -435,7 +435,7 @@ end
 
 section Typed
 
-theorem paramsOf_of_mem {language : LanguageDef} (valid : language.validate = []) {rule : GrammarRule}
+theorem paramsOf_of_mem {language : LanguageDef.Source} (valid : language.validate = []) {rule : GrammarRule}
     (member : rule ∈ language.terms) :
     paramsOf language rule.label = rule.params := by
   have found := constructorRule?_eq valid member
@@ -452,7 +452,7 @@ theorem bodySort?_fits {expected : Option TypeExpr} {domain codomain : TypeExpr}
 
 mutual
   /-- **A typed schema has no literal at another kind**, read at no sort or at its own. -/
-  theorem scopedHasType_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedHasType_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
       (choice : CollectionChoiceDeterministic language) {metaContext : MetaContext} {bound : List TypeExpr}
       {pattern : Pattern}
       {type : TypeExpr} (typed : ScopedHasType language metaContext bound pattern type)
@@ -488,7 +488,7 @@ mutual
           exact scopedElementsHaveType_kindMismatch valid choice elementsTyped (.inr rfl)
   termination_by sizeOf pattern
 
-  theorem scopedArgumentsHaveTypes_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedArgumentsHaveTypes_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
       (choice : CollectionChoiceDeterministic language) {metaContext : MetaContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ScopedArgumentsHaveTypes language metaContext bound arguments parameters) :
@@ -502,7 +502,7 @@ mutual
           Bool.or_self]
   termination_by sizeOf arguments
 
-  theorem scopedElementsHaveType_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+  theorem scopedElementsHaveType_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
       (choice : CollectionChoiceDeterministic language) {metaContext : MetaContext} {bound : List TypeExpr}
       {elements : List Pattern} {type : TypeExpr}
       (typed : ScopedElementsHaveType language metaContext bound elements type)
@@ -519,7 +519,7 @@ end
 
 mutual
   /-- **An object term has no literal at another kind**, read at no sort or at its own. -/
-  theorem hasType_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+  theorem hasType_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
       (choice : CollectionChoiceDeterministic language) {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern}
       {type : TypeExpr} (typed : HasType language free bound pattern type)
@@ -554,7 +554,7 @@ mutual
           exact elementsHaveType_kindMismatch valid choice elementsTyped (.inr rfl)
   termination_by sizeOf pattern
 
-  theorem argumentsHaveTypes_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+  theorem argumentsHaveTypes_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
       (choice : CollectionChoiceDeterministic language) {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -567,7 +567,7 @@ mutual
           List.tail_cons, argumentsHaveTypes_kindMismatch valid choice tail, Bool.or_self]
   termination_by sizeOf arguments
 
-  theorem elementsHaveType_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+  theorem elementsHaveType_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
       (choice : CollectionChoiceDeterministic language) {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {type : TypeExpr} (typed : ElementsHaveType language free bound elements type)
       {expected : Option TypeExpr} (fits : expected = none ∨ expected = some type) :
@@ -581,7 +581,7 @@ mutual
 end
 
 /-- **Reading the kinds changes no typed schema.** -/
-theorem rekind_of_scopedHasType {language : LanguageDef} (valid : language.validate = [])
+theorem rekind_of_scopedHasType {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {metaContext : MetaContext} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : ScopedHasType language metaContext bound pattern type)
     {expected : Option TypeExpr} (fits : expected = none ∨ expected = some type) :
@@ -589,7 +589,7 @@ theorem rekind_of_scopedHasType {language : LanguageDef} (valid : language.valid
   rekind_of_kindMismatch_eq_false language (scopedHasType_kindMismatch valid choice typed fits)
 
 /-- **A rule a side of which has a literal at another kind has no typing.** -/
-theorem not_ruleTyping_of_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+theorem not_ruleTyping_of_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {rule : RewriteRule} {scope : BinderScope} {type : TypeExpr}
     (mismatched : kindMismatch language none rule.left = true ∨ kindMismatch language none rule.right = true) :
     ¬ RuleTyping language rule scope type := by
@@ -601,7 +601,7 @@ theorem not_ruleTyping_of_kindMismatch {language : LanguageDef} (valid : languag
     cases right
 
 /-- **An equation a side of which has a literal at another kind has no typing.** -/
-theorem not_equationTyping_of_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+theorem not_equationTyping_of_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {equation : Equation} {scope : BinderScope} {type : TypeExpr}
     (mismatched : kindMismatch language none equation.left = true ∨
       kindMismatch language none equation.right = true) :
@@ -620,7 +620,7 @@ end Typed
 mutual
   /-- **Matching reflects literals at another kind**: a term that a pattern with one matches has one too, at the
   same position. -/
-  theorem matchRel_kindMismatch {language : LanguageDef} {expected : Option TypeExpr} {pattern term : Pattern}
+  theorem matchRel_kindMismatch {language : LanguageDef.Source} {expected : Option TypeExpr} {pattern term : Pattern}
       {bindings : Bindings} (matched : MatchRel pattern term bindings)
       (mismatched : kindMismatch language expected pattern = true) : kindMismatch language expected term = true := by
     cases matched with
@@ -669,7 +669,7 @@ mutual
         exact mismatched.imp (matchRel_kindMismatch body) (matchRel_kindMismatch replacement)
   termination_by sizeOf pattern
 
-  theorem matchArgsRel_kindMismatchArguments {language : LanguageDef} {parameters : List TermParam}
+  theorem matchArgsRel_kindMismatchArguments {language : LanguageDef.Source} {parameters : List TermParam}
       {patterns terms : List Pattern} {bindings : Bindings} (matched : MatchArgsRel patterns terms bindings)
       (mismatched : kindMismatchArguments language parameters patterns = true) :
       kindMismatchArguments language parameters terms = true := by
@@ -680,7 +680,7 @@ mutual
         exact mismatched.imp (matchRel_kindMismatch head) (matchArgsRel_kindMismatchArguments tail)
   termination_by sizeOf patterns
 
-  theorem matchArgsRel_kindMismatchList {language : LanguageDef} {expected : Option TypeExpr}
+  theorem matchArgsRel_kindMismatchList {language : LanguageDef.Source} {expected : Option TypeExpr}
       {patterns terms : List Pattern} {bindings : Bindings} (matched : MatchArgsRel patterns terms bindings)
       (mismatched : kindMismatchList language expected patterns = true) :
       kindMismatchList language expected terms = true := by
@@ -691,7 +691,7 @@ mutual
         exact mismatched.imp (matchRel_kindMismatch head) (matchArgsRel_kindMismatchList tail)
   termination_by sizeOf patterns
 
-  theorem matchBagRel_kindMismatchList {language : LanguageDef} {expected : Option TypeExpr}
+  theorem matchBagRel_kindMismatchList {language : LanguageDef.Source} {expected : Option TypeExpr}
       {patterns : List Pattern} {rest : Option String} {kind : CollType} {terms : List Pattern}
       {bindings : Bindings} (matched : MatchBagRel patterns rest kind terms bindings)
       (mismatched : kindMismatchList language expected patterns = true) :
@@ -711,7 +711,7 @@ mutual
 end
 
 /-- **A pattern with a literal at another kind matches no object term.** -/
-theorem matchPattern_eq_nil_of_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+theorem matchPattern_eq_nil_of_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {pattern term : Pattern} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} (mismatched : kindMismatch language none pattern = true)
     (object : HasType language free bound term type) :
@@ -723,7 +723,7 @@ theorem matchPattern_eq_nil_of_kindMismatch {language : LanguageDef} (valid : la
   cases reflected
 
 /-- **A rule whose left side has a literal at another kind never fires** from an object term. -/
-theorem applyRuleUsing_eq_nil_of_kindMismatch {language : LanguageDef} (valid : language.validate = [])
+theorem applyRuleUsing_eq_nil_of_kindMismatch {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {base : BasePremiseEvaluator}
     {recursiveStep : Pattern → List Pattern} {rule : RewriteRule} {term : Pattern} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} (mismatched : kindMismatch language none rule.left = true)
@@ -761,7 +761,7 @@ theorem exists_of_forall₂_mem {α β : Type} {relation : α → β → Prop} :
         exact ⟨written, List.mem_cons_of_mem _ writtenMember, related⟩
 
 /-- **Reading the kinds keeps a pattern in the representation of its terms.** -/
-theorem unwrap_rekind (language : LanguageDef) (bare : List (String × CollType)) (pattern : Pattern) :
+theorem unwrap_rekind (language : LanguageDef.Source) (bare : List (String × CollType)) (pattern : Pattern) :
     ∀ expected : Option TypeExpr, unwrap bare pattern = pattern →
       unwrap bare (rekind language expected pattern) = rekind language expected pattern := by
   induction pattern using Pattern.inductionOn with
@@ -822,7 +822,7 @@ theorem unwrap_rekind (language : LanguageDef) (bare : List (String × CollType)
 
 /-- A pattern whose kinds are read applies the same functions: its applications denote substitutions exactly when
 the pattern's do. -/
-theorem applicationSubst?_rekind (language : LanguageDef) :
+theorem applicationSubst?_rekind (language : LanguageDef.Source) :
     ∀ {expected : Option TypeExpr} {function : Pattern} {read : Pattern} (written : Pattern),
       (applicationSubst? (rekind language expected function) read).isSome = true →
         ∃ result, applicationSubst? function written = some result
@@ -844,7 +844,7 @@ theorem applicationSubst?_rekind (language : LanguageDef) :
       split at applies <;> cases applies
 
 /-- **Reading the kinds keeps the applications of a pattern explicit substitutions.** -/
-theorem explicitSubst_rekind (language : LanguageDef) (pattern : Pattern) :
+theorem explicitSubst_rekind (language : LanguageDef.Source) (pattern : Pattern) :
     ∀ expected : Option TypeExpr, explicitSubst pattern = pattern →
       explicitSubst (rekind language expected pattern) = rekind language expected pattern := by
   induction pattern using Pattern.inductionOn with
@@ -909,7 +909,7 @@ theorem explicitSubst_rekind (language : LanguageDef) (pattern : Pattern) :
 
 /-! ## Languages -/
 
-theorem unwrapPremise_rekindPremise (language : LanguageDef) (bare : List (String × CollType)) :
+theorem unwrapPremise_rekindPremise (language : LanguageDef.Source) (bare : List (String × CollType)) :
     ∀ premise : Premise, unwrapPremise bare premise = premise →
       unwrapPremise bare (rekindPremise language premise) = rekindPremise language premise
   | .freshness condition, fixed => by
@@ -938,7 +938,7 @@ theorem unwrapPremise_rekindPremise (language : LanguageDef) (bare : List (Strin
       simp only [unwrapPremise, Premise.forAll.injEq, true_and] at fixed
       simp only [unwrapPremise, rekindPremise, unwrapPremise_rekindPremise language bare body fixed]
 
-theorem explicitSubstPremise_rekindPremise (language : LanguageDef) :
+theorem explicitSubstPremise_rekindPremise (language : LanguageDef.Source) :
     ∀ premise : Premise, explicitSubstPremise premise = premise →
       explicitSubstPremise (rekindPremise language premise) = rekindPremise language premise
   | .freshness condition, fixed => by
@@ -968,7 +968,7 @@ theorem explicitSubstPremise_rekindPremise (language : LanguageDef) :
       simp only [explicitSubstPremise, rekindPremise, explicitSubstPremise_rekindPremise language body fixed]
 
 /-- The premises a normalization `normalize` leaves fixed stay fixed when their kinds are read. -/
-theorem map_rekindPremise_fixed (language : LanguageDef) {normalize : Premise → Premise}
+theorem map_rekindPremise_fixed (language : LanguageDef.Source) {normalize : Premise → Premise}
     (keeps : ∀ premise, normalize premise = premise →
       normalize (rekindPremise language premise) = rekindPremise language premise)
     {premises : List Premise} (fixed : premises.map normalize = premises) :
@@ -978,7 +978,7 @@ theorem map_rekindPremise_fixed (language : LanguageDef) {normalize : Premise �
   obtain ⟨premise, premiseMember, rfl⟩ := List.mem_map.mp member
   exact keeps premise (forall_of_map_eq_self fixed premise premiseMember)
 
-theorem unwrapRule_rekindRule (language : LanguageDef) (bare : List (String × CollType)) {rule : RewriteRule}
+theorem unwrapRule_rekindRule (language : LanguageDef.Source) (bare : List (String × CollType)) {rule : RewriteRule}
     (fixed : unwrapRule bare rule = rule) : unwrapRule bare (rekindRule language rule) = rekindRule language rule := by
   have left : unwrap bare rule.left = rule.left := congrArg RewriteRule.left fixed
   have right : unwrap bare rule.right = rule.right := congrArg RewriteRule.right fixed
@@ -991,7 +991,7 @@ theorem unwrapRule_rekindRule (language : LanguageDef) (bare : List (String × C
   rw [premises, unwrap_rekind language bare _ none left, unwrap_rekind language bare _ none right]
   rfl
 
-theorem unwrapEquation_rekindEquation (language : LanguageDef) (bare : List (String × CollType))
+theorem unwrapEquation_rekindEquation (language : LanguageDef.Source) (bare : List (String × CollType))
     {equation : Equation} (fixed : unwrapEquation bare equation = equation) :
     unwrapEquation bare (rekindEquation language equation) = rekindEquation language equation := by
   have left : unwrap bare equation.left = equation.left := congrArg Equation.left fixed
@@ -1005,7 +1005,7 @@ theorem unwrapEquation_rekindEquation (language : LanguageDef) (bare : List (Str
   rw [premises, unwrap_rekind language bare _ none left, unwrap_rekind language bare _ none right]
   rfl
 
-theorem explicitSubstRule_rekindRule (language : LanguageDef) {rule : RewriteRule}
+theorem explicitSubstRule_rekindRule (language : LanguageDef.Source) {rule : RewriteRule}
     (fixed : explicitSubstRule rule = rule) :
     explicitSubstRule (rekindRule language rule) = rekindRule language rule := by
   have left : explicitSubst rule.left = rule.left := congrArg RewriteRule.left fixed
@@ -1019,7 +1019,7 @@ theorem explicitSubstRule_rekindRule (language : LanguageDef) {rule : RewriteRul
   rw [premises, explicitSubst_rekind language _ none left, explicitSubst_rekind language _ none right]
   rfl
 
-theorem explicitSubstEquation_rekindEquation (language : LanguageDef) {equation : Equation}
+theorem explicitSubstEquation_rekindEquation (language : LanguageDef.Source) {equation : Equation}
     (fixed : explicitSubstEquation equation = equation) :
     explicitSubstEquation (rekindEquation language equation) = rekindEquation language equation := by
   have left : explicitSubst equation.left = equation.left := congrArg Equation.left fixed
@@ -1034,12 +1034,12 @@ theorem explicitSubstEquation_rekindEquation (language : LanguageDef) {equation 
   rfl
 
 /-- **Reading the kinds keeps a language in the representation of its terms.** -/
-theorem unwrapLanguage_rekindLanguage {language : LanguageDef} (fixed : unwrapLanguage language = language) :
+theorem unwrapLanguage_rekindLanguage {language : LanguageDef.Source} (fixed : unwrapLanguage language = language) :
     unwrapLanguage (rekindLanguage language) = rekindLanguage language := by
   have rules : language.rewrites.map (unwrapRule (bareLabels language)) = language.rewrites :=
-    congrArg LanguageDef.rewrites fixed
+    congrArg LanguageDef.Source.rewrites fixed
   have equations : language.equations.map (unwrapEquation (bareLabels language)) = language.equations :=
-    congrArg LanguageDef.equations fixed
+    congrArg LanguageDef.Source.equations fixed
   have rulesRead : (language.rewrites.map (rekindRule language)).map (unwrapRule (bareLabels language)) =
       language.rewrites.map (rekindRule language) := by
     apply map_eq_self_of_forall
@@ -1060,12 +1060,12 @@ theorem unwrapLanguage_rekindLanguage {language : LanguageDef} (fixed : unwrapLa
   rfl
 
 /-- **Reading the kinds keeps the applications of a language explicit substitutions.** -/
-theorem explicitSubstLanguage_rekindLanguage {language : LanguageDef}
+theorem explicitSubstLanguage_rekindLanguage {language : LanguageDef.Source}
     (fixed : explicitSubstLanguage language = language) :
     explicitSubstLanguage (rekindLanguage language) = rekindLanguage language := by
-  have rules : language.rewrites.map explicitSubstRule = language.rewrites := congrArg LanguageDef.rewrites fixed
+  have rules : language.rewrites.map explicitSubstRule = language.rewrites := congrArg LanguageDef.Source.rewrites fixed
   have equations : language.equations.map explicitSubstEquation = language.equations :=
-    congrArg LanguageDef.equations fixed
+    congrArg LanguageDef.Source.equations fixed
   have rulesRead : (language.rewrites.map (rekindRule language)).map explicitSubstRule =
       language.rewrites.map (rekindRule language) := by
     apply map_eq_self_of_forall

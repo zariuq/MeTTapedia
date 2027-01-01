@@ -11,7 +11,7 @@ position, and `GeneratedHypercubeInstances` runs it at chosen positions of
 chosen rules.  A generator is supposed to take a presentation, not a position:
 this module closes that distance.
 
-Given a `LanguageDef`, the redex sites are every position of every rewrite's
+Given a `LanguageDef.Source`, the redex sites are every position of every rewrite's
 left-hand side, enumerated from the presentation; each site carries its rely
 parameters, its slot count, its generated centre and its rely-possibly
 modality, and every one of those four is computed from the site rather than
@@ -50,13 +50,13 @@ abbrev Site := RewriteRule × Position
 
 /-- **Every redex site of a presentation**, enumerated from the presentation:
 each rewrite, at each position of its left-hand side. -/
-def redexSites (lang : LanguageDef) : List Site :=
+def redexSites (lang : LanguageDef.Source) : List Site :=
   lang.rewrites.flatMap fun rule => (positions rule.left).map fun pos => (rule, pos)
 
 /-- **Coverage.**  A rewrite of the presentation, at a position of its own
 left-hand side, is a site — and every site is of that form.  So the enumeration
 is the set of redex positions rather than a selection from it. -/
-theorem mem_redexSites_iff (lang : LanguageDef) (site : Site) :
+theorem mem_redexSites_iff (lang : LanguageDef.Source) (site : Site) :
     site ∈ redexSites lang ↔
       site.1 ∈ lang.rewrites ∧ site.2 ∈ positions site.1.left := by
   constructor
@@ -71,7 +71,7 @@ theorem mem_redexSites_iff (lang : LanguageDef) (site : Site) :
 
 /-- In particular every rewrite contributes its root position, so no rule of the
 presentation is skipped. -/
-theorem root_site_mem (lang : LanguageDef) {rule : RewriteRule}
+theorem root_site_mem (lang : LanguageDef.Source) {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) : (rule, ([] : Position)) ∈ redexSites lang := by
   refine (mem_redexSites_iff lang _).mpr ⟨member, ?_⟩
   cases rule.left <;> simp [positions]
@@ -92,42 +92,42 @@ theorem siteSlotCount_eq (site : Site) :
     siteSlotCount site = (siteRelyVars site).length + 1 := rfl
 
 /-- Its generated centre, fed from the derived presentation. -/
-def siteCenter (alg : SortAlgebra) (lang : LanguageDef) (site : Site) :
+def siteCenter (alg : SortAlgebra) (lang : LanguageDef.Source) (site : Site) :
     Finset (Fin (siteSlotCount site) → HSort) :=
   derivedCenter alg lang site.1 site.2
 
 /-- And it is the equational centre of the derived presentation, not a set
 listed beside it. -/
-theorem siteCenter_eq (alg : SortAlgebra) (lang : LanguageDef) (site : Site) :
+theorem siteCenter_eq (alg : SortAlgebra) (lang : LanguageDef.Source) (site : Site) :
     siteCenter alg lang site =
       equationalCenter (derivedPresentation alg lang site.1 site.2) := rfl
 
 /-- The face of the centre that fixes the output slot. -/
-def siteFace (alg : SortAlgebra) (lang : LanguageDef) (site : Site) (s : HSort) :
+def siteFace (alg : SortAlgebra) (lang : LanguageDef.Source) (site : Site) (s : HSort) :
     Finset (Fin (siteSlotCount site) → HSort) :=
   (siteCenter alg lang site).filter fun σ => σ (outputIndex (siteRelyVars site)) == s
 
 /-- Its rely-possibly modality, as the type former the framework already
 proves the four rules for. -/
-def siteModality (base : BasePremiseEvaluator) (lang : LanguageDef) (site : Site)
+def siteModality (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (site : Site)
     (A : String → Pattern → Prop) (B : Pattern → Prop) : Pattern → Prop :=
   RelyPossibly base lang site.1 site.2 A B
 
 /-- **The modality of a site is the rule's own.**  Nothing is chosen between the
 enumeration and the modality: the site is the pair the modality is indexed by. -/
-theorem siteModality_eq (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem siteModality_eq (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (site : Site) (A : String → Pattern → Prop) (B : Pattern → Prop) :
     siteModality base lang site A B = RelyPossibly base lang site.1 site.2 A B := rfl
 
 /-! ## The presentation-level check -/
 
 /-- **Every site of the presentation declares every slot it mints.** -/
-def allRelyVarsDeclared (lang : LanguageDef) : Bool :=
+def allRelyVarsDeclared (lang : LanguageDef.Source) : Bool :=
   (redexSites lang).all fun site => RelyVarsDeclared site.1 site.2
 
 /-- When it holds, it holds at every site — which is what a presentation-level
 check has to mean. -/
-theorem relyVarsDeclared_of_all {lang : LanguageDef}
+theorem relyVarsDeclared_of_all {lang : LanguageDef.Source}
     (checked : allRelyVarsDeclared lang = true) {site : Site}
     (member : site ∈ redexSites lang) :
     RelyVarsDeclared site.1 site.2 = true :=
@@ -135,7 +135,7 @@ theorem relyVarsDeclared_of_all {lang : LanguageDef}
 
 /-- And when it fails, some site mints a slot for a metavariable its rule does
 not declare. -/
-theorem exists_undeclared_of_not_all {lang : LanguageDef}
+theorem exists_undeclared_of_not_all {lang : LanguageDef.Source}
     (failed : allRelyVarsDeclared lang = false) :
     ∃ site ∈ redexSites lang, RelyVarsDeclared site.1 site.2 = false := by
   by_contra absent

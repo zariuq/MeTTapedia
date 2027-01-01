@@ -21,7 +21,7 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.MemberWeightFibres
 
 open Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra (Space)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence Mettapedia.GSLT.LanguageDef.WellSorted
 open CollectionRoutes (Selector)
@@ -109,7 +109,7 @@ def Located.replaceDescendants (s : Located R p) (owner : MemberId) (value : Pat
 
 end AnnotationEdit
 variable {R : Type} [Semiring R] {O : Type} [DecidableEq O]
-variable {lang : LanguageDef} {free : FreeTypeContext} {perm : OperationalPermissions}
+variable {lang : LanguageDef.Source} {free : FreeTypeContext} {perm : OperationalPermissions}
 variable {s : Store O} {m : Move}
 
 /-- A prepared check is allowed to bypass the scan, not the current

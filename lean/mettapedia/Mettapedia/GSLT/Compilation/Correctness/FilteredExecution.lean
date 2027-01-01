@@ -31,7 +31,7 @@ open Mettapedia.GSLT.Ultrainfinite
 open ScopedContexts (Reading)
 
 structure Stage where
-  language : LanguageDef
+  language : LanguageDef.Source
   provider : Engine.RelationEnv
   reading : Reading
 
@@ -161,7 +161,7 @@ namespace Examples
 
 open ScopedPremiseCorrespondence.Controls (atom)
 
-def early : Stage := ⟨LanguageDef.empty "Initial", Engine.RelationEnv.empty, .presentation⟩
+def early : Stage := ⟨LanguageDef.Source.empty "Initial", Engine.RelationEnv.empty, .presentation⟩
 def late : Stage := ⟨CallConversion.Examples.language, Engine.RelationEnv.empty, .equational⟩
 
 theorem early_eq {x y : Pattern} (same : early.source.Equiv x y) : x = y := by
@@ -173,7 +173,7 @@ theorem early_no_step {x y : Pattern} (edge : early.source.Step x y) : False := 
   obtain ⟨_,_,_,⟨w,valid⟩,_⟩ := edge
   change StepValid _ _ _ _ _ .presentation at valid
   cases valid with
-  | rule found _ _ _ => simp [early, LanguageDef.empty] at found
+  | rule found _ _ _ => simp [early, LanguageDef.Source.empty] at found
 
 def growing : Diagram ℕ where
   stage i := if i = 0 then early else late

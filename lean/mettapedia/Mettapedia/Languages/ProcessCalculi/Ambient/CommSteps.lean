@@ -72,7 +72,7 @@ theorem CommShape.substituted {assignment : Assignment} (plain : NoAbstractions 
             CommShape.path (.capPrefix listed (substitute assignment name) (substitute assignment process))
 
 /-- **Receiving a typed message for the innermost variable** is an assignment of terms of the variables' sorts. -/
-theorem single_sorted {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {message : Pattern}
+theorem single_sorted {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} {message : Pattern}
     {sort : String} (messageTyped : HasType language free bound message (.base sort))
     (messageObject : isObjectPattern message = true) :
     SortedAssignment language free (.base sort :: bound) bound (single message) where

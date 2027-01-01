@@ -57,7 +57,7 @@ def cancelled (equation : Equation) (pair : String × String) : Bool :=
 
 /-- **The definition has these laws**: each of its equations says that one constructor cancels another, and its
 collections are of this kind, with the declared laws. -/
-structure HasLaws (language : LanguageDef) (laws : Laws) : Prop where
+structure HasLaws (language : LanguageDef.Source) (laws : Laws) : Prop where
   equations : ∀ equation ∈ language.equations, ∃ pair ∈ laws.cancels, cancelled equation pair = true
   collections : ∀ rule ∈ language.terms, ∀ parameter ∈ rule.params, ∀ kind,
     parameter.typeExpr.mentionsCollection kind = true → kind = laws.kind ∨ kind = .vec
@@ -67,7 +67,7 @@ structure HasLaws (language : LanguageDef) (laws : Laws) : Prop where
 
 section Equal
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {laws : Laws}
 
 theorem Use.fill {first second : Pattern} (use : Use laws first second) : ∀ context : OneHoleContext,
     Use laws (context.fill first) (context.fill second)
@@ -216,19 +216,19 @@ end Equal
 
 /-- **The steps of a term, as a finite list**: it is put in its canonical form, and then the rewrites are tried. The
 list has the canonical forms of what they make. -/
-def Laws.steps (laws : Laws) (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern) : List Pattern :=
+def Laws.steps (laws : Laws) (base : BasePremiseEvaluator) (language : LanguageDef.Source) (term : Pattern) : List Pattern :=
   laws.nexts base language (nodes (laws.canonical term)) (laws.canonical term)
 
 /-- **A definition whose steps can be listed.** Its equations are the laws of its constructors, and the conditions of
 its rewrites ask for steps of what stands inside their left sides. -/
-structure Searchable (base : BasePremiseEvaluator) (language : LanguageDef) (laws : Laws) : Prop
+structure Searchable (base : BasePremiseEvaluator) (language : LanguageDef.Source) (laws : Laws) : Prop
     extends Readable base language laws where
   has : HasLaws language laws
   descends : ∀ rewrite ∈ language.rewrites, laws.frame rewrite = false → laws.descends rewrite = true
 
 section Listed
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {laws : Laws}
 
 /-- **The list has exactly the steps up to the laws.** -/
 theorem listed_iff (search : Searchable base language laws) {first second : Pattern} :
@@ -279,7 +279,7 @@ end Listed
 /-- **Finitely many equal terms.** Let the terms of a list contain the given term up to the laws, and let each use of an
 equation or a law on such a term lead to such a term again. Then every step of the term is in the list of one of them.
 The definition can have any equations. -/
-theorem class_listed {relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {language : LanguageDef} {laws : Laws}
+theorem class_listed {relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {language : LanguageDef.Source} {laws : Laws}
     (readable : Readable (engineBasePremises relations) language laws)
     (descends : ∀ rewrite ∈ language.rewrites, laws.frame rewrite = false → laws.descends rewrite = true)
     {bound : List TypeExpr} {type : TypeExpr} {terms : List Pattern}
@@ -311,7 +311,7 @@ theorem class_listed {relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {l
 /-! ## The check -/
 
 /-- The laws that a definition declares: those of its collection, and the constructors that cancel others. -/
-def Laws.declared (language : LanguageDef) : Laws where
+def Laws.declared (language : LanguageDef.Source) : Laws where
   toLaws := (Mettapedia.OSLF.MeTTaIL.CollectionLaws.declared language).headD ⟨.hashBag, none⟩
   cancels := language.equations.filterMap fun equation => match equation.left, equation.right with
     | .apply outer [.apply inner _], .fvar _ => some (outer, inner)
@@ -319,7 +319,7 @@ def Laws.declared (language : LanguageDef) : Laws where
     | _, _ => none
 
 /-- Whether the definition has these laws. -/
-def Laws.fits (laws : Laws) (language : LanguageDef) : Bool :=
+def Laws.fits (laws : Laws) (language : LanguageDef.Source) : Bool :=
   (language.equations.all fun equation => laws.cancels.any (cancelled equation)) &&
     language.terms.all fun rule =>
       (rule.params.all fun parameter => [CollType.hashBag, .hashSet].all fun kind =>
@@ -332,12 +332,12 @@ def Laws.fits (laws : Laws) (language : LanguageDef) : Bool :=
           | _ => true
 
 /-- **Whether the steps of a definition can be listed with these laws**, for rewrites whose conditions are steps. -/
-def Laws.check (laws : Laws) (language : LanguageDef) : Bool :=
+def Laws.check (laws : Laws) (language : LanguageDef.Source) : Bool :=
   laws.kind ≠ .vec && decide laws.Apart && laws.fits language &&
     language.rewrites.all fun rewrite => laws.reads rewrite && (laws.frame rewrite || laws.descends rewrite) &&
       rewrite.premises.all fun condition => !asked condition
 
-theorem hasLaws_of_fits {language : LanguageDef} {laws : Laws} (fits : laws.fits language = true) :
+theorem hasLaws_of_fits {language : LanguageDef.Source} {laws : Laws} (fits : laws.fits language = true) :
     HasLaws language laws := by
   simp only [Laws.fits, Bool.and_eq_true, List.all_eq_true, List.any_eq_true] at fits
   obtain ⟨equations, terms⟩ := fits
@@ -353,7 +353,7 @@ theorem hasLaws_of_fits {language : LanguageDef} {laws : Laws} (fits : laws.fits
     simpa [shape] using here.2
 
 /-- **What the check accepts is searchable**, whatever answers from outside the definition asks for elsewhere. -/
-theorem searchable_of_check {base : BasePremiseEvaluator} (answers : Local base) {language : LanguageDef} {laws : Laws}
+theorem searchable_of_check {base : BasePremiseEvaluator} (answers : Local base) {language : LanguageDef.Source} {laws : Laws}
     (checked : laws.check language = true) : Searchable base language laws := by
   simp only [Laws.check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at checked
   obtain ⟨⟨⟨unordered, apart⟩, fits⟩, rewrites⟩ := checked

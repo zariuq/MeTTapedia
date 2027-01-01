@@ -27,7 +27,7 @@ open Mettapedia.TypeTheory.JudgmentDerivation (Derivation)
 
 variable (test : Pattern → Bool)
 
-private def singleton := LanguageDef.ofCore "Ask" [] [] [] [rule]
+private def singleton := LanguageDef.Source.ofRows "Ask" [] [] [] [rule]
 
 theorem checked (x : Pattern) (w : Witness) :
     checkStep (accept test) stage.definition x w =

@@ -48,7 +48,7 @@ def Judgment.eraseResult (judgment : Judgment) :
 
 /-- A source rule constructor together with exact canonical premise
 annotation and the typing judgment for its conclusion. -/
-structure RuleShape (relEnv : RelationEnv) (lang : LanguageDef)
+structure RuleShape (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr) (source target : Pattern) where
   raw : ScopedOperationalPresentation.RuleSkeleton RuleHistory relEnv lang
@@ -63,7 +63,7 @@ structure RuleShape (relEnv : RelationEnv) (lang : LanguageDef)
 source premise compilation, and separately established conclusion typing.
 The raw constructor label is retained exactly. -/
 noncomputable def RuleShape.ofCompiled
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr) {source target : Pattern}
     (raw : ScopedOperationalPresentation.RuleSkeleton RuleHistory relEnv
@@ -87,7 +87,7 @@ noncomputable def RuleShape.ofCompiled
     sourceTyped, targetTyped⟩
 
 @[simp] theorem RuleShape.ofCompiled_raw
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (free : FreeTypeContext) (ambient : List TypeExpr)
     (resultType : TypeExpr) {source target : Pattern}
     (raw : ScopedOperationalPresentation.RuleSkeleton RuleHistory relEnv
@@ -109,7 +109,7 @@ noncomputable def RuleShape.ofCompiled
 
 /-- Children are listed in author order and keep their individual result
 sorts. Fuel decreases at each recursive premise. -/
-def presentation (relEnv : RelationEnv) (lang : LanguageDef)
+def presentation (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) :
     FinitePresentation Unit (fun _ => Judgment) where
   Shape := fun _ judgment =>
@@ -127,7 +127,7 @@ def presentation (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- Forget the checked certificates and child result sorts of a rule
 constructor while retaining its complete raw operational label. -/
-def eraseShape (relEnv : RelationEnv) (lang : LanguageDef)
+def eraseShape (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) (judgment : Judgment)
     (shape : (presentation relEnv lang free).Shape () judgment) :
     (SortIndexedScopedOperationalPresentation.presentation relEnv lang).Shape
@@ -140,7 +140,7 @@ def eraseShape (relEnv : RelationEnv) (lang : LanguageDef)
 exact ordered premise list, including multiple occurrences with equal
 endpoints and different result sorts. -/
 theorem presentation_premises_erase
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) (judgment : Judgment)
     (shape : (presentation relEnv lang free).Shape () judgment) :
     ((presentation relEnv lang free).premises () judgment shape).map
@@ -188,7 +188,7 @@ private theorem get_of_map_eq {Source Target : Type}
 
 /-- Forgetting result-sort certificates is cartesian: it preserves every
 rule label and every ordered firing-evidence position. -/
-def erasePolynomialMap (relEnv : RelationEnv) (lang : LanguageDef)
+def erasePolynomialMap (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) :
     Hom (presentation relEnv lang free).polynomial
       (SortIndexedScopedOperationalPresentation.presentation relEnv lang).polynomial

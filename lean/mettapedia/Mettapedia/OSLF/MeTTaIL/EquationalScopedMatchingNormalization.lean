@@ -174,7 +174,7 @@ theorem runAt_canonical_observation_iff {rule : RewriteRule} {spec : RuleBinding
 match at a presentation related by the actual declared source equations.
 The source law certificate is independent of matching and contains no
 premise/firing correspondence assumption. -/
-theorem canonical_has_source_presentation {language : LanguageDef} {relEnv : Engine.RelationEnv}
+theorem canonical_has_source_presentation {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient : Nat} {site : RulePatternSite}
     {path : List Nat} {depth : Nat} {initial final : Assignment} {schema target : Pattern}
     (eligible : ReferenceStep.SourceCollections language target)
@@ -190,7 +190,7 @@ theorem canonical_has_source_presentation {language : LanguageDef} {relEnv : Eng
 source equivalence as presentation authority. Captured metadata and the real
 ordinary matching witness are retained. This does not identify allocations,
 validation histories, or logical derivation multiplicities. -/
-theorem runAt_source_observation_iff {language : LanguageDef} {relEnv : Engine.RelationEnv}
+theorem runAt_source_observation_iff {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
     {rule : RewriteRule} {spec : RuleBindingSpec} (increasing : IncreasingSpines rule spec)
     {ambient : Nat} {site : RulePatternSite} {path : List Nat} {depth : Nat}

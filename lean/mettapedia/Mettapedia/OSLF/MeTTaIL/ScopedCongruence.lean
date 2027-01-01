@@ -91,7 +91,7 @@ structure InPlace (r : RewriteRule) (p : ScopedStepPremise) (x y : String) : Pro
 namespace InPlace
 
 variable {r : RewriteRule} {p : ScopedStepPremise} {x y : String} {initial : Bindings}
-  {s : Pattern} {L : LanguageDef} {env : Engine.RelationEnv}
+  {s : Pattern} {L : LanguageDef.Source} {env : Engine.RelationEnv}
 
 theorem calls (here : InPlace r p x y)
     (given : initial.find? (·.1 == x) = some (x,s)) (fresh : initial.find? (·.1 == y) = none)

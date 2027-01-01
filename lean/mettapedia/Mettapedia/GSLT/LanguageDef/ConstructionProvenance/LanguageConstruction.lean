@@ -42,7 +42,7 @@ deriving DecidableEq
 /-- The Lean type carried by each construction kind. -/
 def Artifact : ArtifactKind → Type 1
   | .operationalTheory => GSLT
-  | .language => ULift.{1} LanguageDef
+  | .language => ULift.{1} LanguageDef.Source
   | .proofCalculus => ULift.{1} ProofCalculus
   | .calculusLanguage => ULift.{1} CalculusLanguageDef
   | .calculusExtension => ULift.{1} CalculusLanguageExtension
@@ -77,7 +77,7 @@ def interpretOperation : {inputs : List ArtifactKind} →
   | _, _, .attachCalculus, .cons language (.cons calculus .nil) =>
       ⟨CalculusLanguageDef.extend language.down calculus.down⟩
   | _, _, .eraseCalculus, .cons language .nil =>
-      ⟨language.down.toLanguageDef⟩
+      ⟨language.down.toSource⟩
   | _, _, .applyCalculusExtension, .cons extension (.cons language .nil) =>
       ⟨extension.down.apply language.down⟩
   | _, _, .composeCalculusExtensions, .cons first (.cons second .nil) =>
@@ -118,7 +118,7 @@ theorem sumRoute_evaluates :
       GSLT.disjointSum (GSLT.freeDocument unitTheory) boolTheory :=
   rfl
 
-def baseLanguage : LanguageDef := LanguageDef.empty "construction:base"
+def baseLanguage : LanguageDef.Source := LanguageDef.Source.empty "construction:base"
 
 def proofCalculus : ProofCalculus :=
   { judgments := [{ head := "ConstructionJudgment", arity := 1 }] }

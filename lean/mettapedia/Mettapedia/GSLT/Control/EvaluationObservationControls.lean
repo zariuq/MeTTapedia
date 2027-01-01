@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.ModuleSource (ApplicationPolicy)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 open Examples
@@ -32,11 +32,11 @@ open Examples
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 8192
 
-protected def boolLanguage : LanguageDef := module_language_view% ShortCircuit.language.toOption
-protected def lambdaLanguage : LanguageDef := module_language_view% CallByValue.language.toOption
-protected def searchLanguage : LanguageDef := module_language_view% FairAlternatives.language.toOption
+protected def boolLanguage : LanguageDef.Source := module_language_view% ShortCircuit.language.toOption
+protected def lambdaLanguage : LanguageDef.Source := module_language_view% CallByValue.language.toOption
+protected def searchLanguage : LanguageDef.Source := module_language_view% FairAlternatives.language.toOption
 
-protected def model (lang : LanguageDef) (spec : Spec) (valid : lang.validate = [])
+protected def model (lang : LanguageDef.Source) (spec : Spec) (valid : lang.validate = [])
     (scopedOk : issues lang spec = []) (eqFree : lang.isEquationFree = true)
     (quiet : lang.rewrites.all (fun r => r.premises.all (fun p => !(LanguageClasses.asksStep p))) = true) :
     Machine :=

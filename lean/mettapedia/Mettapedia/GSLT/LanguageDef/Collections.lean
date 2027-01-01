@@ -55,7 +55,7 @@ dialects that realize them.
   (`Algebra.Collections.Sequences.Tuple.applied_iff`).
 * **Lists** are the disjoint union of the tuple types
   (`Algebra.Collections.Sequences.Tuple.sigmaEquiv`) and the free monoid. Their
-  inductive presentation by `nil` and `cons` is the LanguageDef core list,
+  inductive presentation by `nil` and `cons` is the LanguageDef.Source core list,
   written `LNil` and `LCons` on the wire.
 * **Bags** are the free commutative monoid (`Algebra.Collections.bagLift`) and
   **sets** the free join-semilattice with a least element

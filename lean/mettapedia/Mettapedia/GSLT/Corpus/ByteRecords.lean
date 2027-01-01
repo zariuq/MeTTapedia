@@ -35,7 +35,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `ByteRecords.module`, read from its module source. -/
-def byteRecords : LanguageDef := module_language_view% ByteRecords.language.toOption
+def byteRecords : LanguageDef.Source := module_language_view% ByteRecords.language.toOption
 
 theorem byteRecords_loaded : ByteRecords.language.toOption = some byteRecords := by decide +kernel
 

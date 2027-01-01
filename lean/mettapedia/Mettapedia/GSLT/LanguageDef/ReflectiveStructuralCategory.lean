@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
 /-!
 # Structural maps of reflective language extensions
 
-`StructuralMorphism` maps exactly the five-field language core.  This module
+`StructuralMorphism` maps exactly the five-field presentation.  This module
 lifts that action to admitted reflection profiles without putting reflective
 symbols or preservation laws back into the core category.
 -/
@@ -191,7 +191,7 @@ theorem mapQuoteScope_natural {first second third fourth : ReflectiveSymbols}
   · simp only [mapQuoteScope, same]
 
 /-- Map one reflective presentation and all references it makes into the
-five-field core. -/
+five-field presentation. -/
 def mapReflectivePresentation (symbols : ReflectiveSymbols)
     (declaration : ReflectivePresentationDecl) : ReflectivePresentationDecl :=
   { name := symbols.reflection.presentation declaration.name

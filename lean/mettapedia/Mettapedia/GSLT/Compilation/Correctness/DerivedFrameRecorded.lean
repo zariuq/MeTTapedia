@@ -33,7 +33,7 @@ open Independent (Reader)
 
 abbrev Evidence (I J : Type) := TypedConversion.Tree I × Packet J
 
-variable {L K : LanguageDef} (term : Pattern → Pattern) (law : SyntaxAction term)
+variable {L K : LanguageDef.Source} (term : Pattern → Pattern) (law : SyntaxAction term)
     (E : RelationEnv) (S : Sites L) (F : RelationEnv) (T : Sites K) [DecidableEq T.Site]
     (direct : S.direct) (target : T.direct)
     (right : Installed B F K) (left : Installed A E L)

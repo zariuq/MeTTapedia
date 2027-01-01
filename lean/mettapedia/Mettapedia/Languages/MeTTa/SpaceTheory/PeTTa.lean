@@ -30,7 +30,7 @@ namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaPresentation
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule GrammarRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern RewriteRule GrammarRule)
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 open Mettapedia.OSLF.Framework.TypeSynthesis
@@ -180,7 +180,7 @@ def compileRules (names : List String) : Nat → List Atom → List RewriteRule
     | some equation => candidateRule names position equation :: compileRules names (position + 1) rest
     | none => compileRules names (position + 1) rest
 
-def language (name : String) (atoms : List Atom) : LanguageDef :=
+def language (name : String) (atoms : List Atom) : LanguageDef.Source :=
   { name, types := GroundData.dataLanguage.types ++ [{ name := "SpaceSlot" }, { name := "SpaceControl" }],
     terms := GroundData.dataLanguage.terms ++ constructors,
     equations := [], rewrites := compileRules (headNames atoms) 0 atoms }
@@ -232,7 +232,7 @@ private theorem resolve_catalogue {atoms : List Atom} {program : Program}
 
 /-- Read the program from generated rewrite atoms. Type declarations are
 read from the same store and keep their original argument-demand role. -/
-def programView (presentation : LanguageDef) (atoms : List Atom) : Program :=
+def programView (presentation : LanguageDef.Source) (atoms : List Atom) : Program :=
   { index atoms with equations := presentation.rewrites.filterMap (fun rule => resolve atoms rule.right) }
 
 theorem programView_exact (name : String) (atoms : List Atom) :
@@ -275,7 +275,7 @@ private theorem compileRules_resolve {atoms : List Atom} {program : Program}
     simpa only [compileRules, readEquation_eq_none notEquation] using
       ih (position + 1) (located_tail allAtoms position _ _ located) contains
 
-def candidates (presentation : LanguageDef) (atoms : List Atom) (head : String) : List Equation :=
+def candidates (presentation : LanguageDef.Source) (atoms : List Atom) (head : String) : List Equation :=
   (rootReducts presentation (lookup (headNames atoms) head)).filterMap (resolve atoms)
 
 theorem candidates_exact (name : String) (atoms : List Atom) (head : String) :
@@ -316,7 +316,7 @@ theorem step_lookup_iff (name : String) (atoms : List Atom) (head : String) (tar
   change Step (engineBasePremises RelationEnv.empty) (language name atoms) _ _ ↔ _
   exact step_iff_mem_rootReducts _ _ (unconditional name atoms) _ _
 
-def dispatch (presentation : LanguageDef) (atoms : List Atom) (head : String)
+def dispatch (presentation : LanguageDef.Source) (atoms : List Atom) (head : String)
     (values : List Atom) : Eval.Control :=
   let program : Program := { equations := candidates presentation atoms head, declarations := [] }
   Eval.application program head values

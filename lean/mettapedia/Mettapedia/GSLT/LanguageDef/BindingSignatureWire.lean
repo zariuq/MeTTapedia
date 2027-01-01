@@ -133,7 +133,7 @@ theorem scopes?_complete {parameters : List TermParam} {arity : List (List TypeE
 
 /-- This codec is bound to the complete fixed inventory, rather than to a
 label search. An external service must retain that same inventory header. -/
-def rowCodec (language : LanguageDef) : Codec {rule : GrammarRule // rule ∈ language.terms} :=
+def rowCodec (language : LanguageDef.Source) : Codec {rule : GrammarRule // rule ∈ language.terms} :=
   Codec.nat.mapped (fun rule => language.terms.idxOf rule.val)
     (fun index => if bound : index < language.terms.length then
       some ⟨language.terms[index], List.getElem_mem bound⟩ else none)
@@ -145,12 +145,12 @@ def rowCodec (language : LanguageDef) : Codec {rule : GrammarRule // rule ∈ la
 
 /-- Literal expected-row comparison detects metadata changes even when the
 printed label and typing fields coincide. -/
-def checkRow (language : LanguageDef) (expected : GrammarRule) (data : Data) : Bool :=
+def checkRow (language : LanguageDef.Source) (expected : GrammarRule) (data : Data) : Bool :=
   match (rowCodec language).get data with
   | none => false
   | some actual => decide (actual.val = expected)
 
-theorem checkRow_exact (language : LanguageDef) (expected : GrammarRule) (data : Data) :
+theorem checkRow_exact (language : LanguageDef.Source) (expected : GrammarRule) (data : Data) :
     checkRow language expected data = true ↔
       ∃ actual, (rowCodec language).get data = some actual ∧ actual.val = expected := by
   unfold checkRow
@@ -159,14 +159,14 @@ theorem checkRow_exact (language : LanguageDef) (expected : GrammarRule) (data :
 def arityCodec : Codec (List (List TypeExpr × TypeExpr)) :=
   Codec.list (Codec.prod (Codec.list typeCodec) typeCodec)
 
-def constructorCodec (language : LanguageDef) := Codec.prod (rowCodec language) arityCodec
-def collectionConstructorCodec (language : LanguageDef) :=
+def constructorCodec (language : LanguageDef.Source) := Codec.prod (rowCodec language) arityCodec
+def collectionConstructorCodec (language : LanguageDef.Source) :=
   Codec.prod (rowCodec language) (Codec.prod Codec.string (Codec.prod kindCodec (Codec.prod typeCodec (Codec.list typeCodec))))
 def arrowCodec := Codec.prod typeCodec typeCodec
 def multiCodec := Codec.prod typeCodec (Codec.prod typeCodec (Codec.list typeCodec))
 def collectionCodec := Codec.prod kindCodec (Codec.prod typeCodec (Codec.list typeCodec))
 
-def putOperator {language : LanguageDef} : (Σ sort, Operator language sort) → Data
+def putOperator {language : LanguageDef.Source} : (Σ sort, Operator language sort) → Data
   | ⟨_, .constructor rule member _ (arity := arity) _⟩ =>
       .pair (.atom 0) ((constructorCodec language).put (⟨rule, member⟩, arity))
   | ⟨_, .collectionConstructor rule member parameter kind element _ count⟩ =>
@@ -176,7 +176,7 @@ def putOperator {language : LanguageDef} : (Σ sort, Operator language sort) →
   | ⟨_, .subst domain codomain⟩ => .pair (.atom 4) (arrowCodec.put (domain, codomain))
   | ⟨_, .collection kind element count⟩ => .pair (.atom 5) (collectionCodec.put (kind, element, List.replicate count element))
 
-def getOperator (language : LanguageDef) : Data → Option (Σ sort, Operator language sort)
+def getOperator (language : LanguageDef.Source) : Data → Option (Σ sort, Operator language sort)
   | .pair (.atom 0) payload => do
       let (row, arity) ← (constructorCodec language).get payload
       if ordinaryCheck : WellSorted.usesBareCollection? row.val = false then
@@ -219,7 +219,7 @@ private theorem repeated_types_match (type : TypeExpr) (count : Nat) :
   have same := List.eq_of_mem_replicate member
   simp only [same, decide_true]
 
-theorem get_putOperator {language : LanguageDef} :
+theorem get_putOperator {language : LanguageDef.Source} :
     ∀ value : (Σ sort, Operator language sort), getOperator language (putOperator value) = some value
   | ⟨_, .constructor rule member ordinary scopes⟩ => by
       have notBare : WellSorted.usesBareCollection? rule = false := by
@@ -246,15 +246,15 @@ theorem get_putOperator {language : LanguageDef} :
       simp only [putOperator, getOperator, collectionCodec.get_put, Bind.bind, Option.bind, repeated_types_match, ite_true, List.length_replicate]
       rfl
 
-def operatorCodec (language : LanguageDef) : Codec (Σ sort, Operator language sort) :=
+def operatorCodec (language : LanguageDef.Source) : Codec (Σ sort, Operator language sort) :=
   ⟨putOperator, getOperator language, get_putOperator⟩
 
 /-- Term and argument serialization is the original generic implementation. -/
-def termCodec (language : LanguageDef) (context : List TypeExpr) (sort : TypeExpr) :
+def termCodec (language : LanguageDef.Source) (context : List TypeExpr) (sort : TypeExpr) :
     Codec (Term (signatureOf language) context sort) :=
   WireCodec.term (S := signatureOf language) (operatorCodec language) context sort
 
-def argumentsCodec (language : LanguageDef) (context : List TypeExpr)
+def argumentsCodec (language : LanguageDef.Source) (context : List TypeExpr)
     (arity : List (List TypeExpr × TypeExpr)) : Codec (Args (signatureOf language) arity context) :=
   WireCodec.args (S := signatureOf language) (operatorCodec language) context arity
 
@@ -263,19 +263,19 @@ def argumentsCodec (language : LanguageDef) (context : List TypeExpr)
 /-- The retained equation table, context and result sort determine the proof
 fibre. Every term, metavariable body and simultaneous substitution is decoded
 by the existing sorted binding-wire implementation. -/
-def equationCodec (language : LanguageDef) {metas : List (MetaArity (signatureOf language))}
+def equationCodec (language : LanguageDef.Source) {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     (context : List TypeExpr) (sort : TypeExpr) :
     Codec (EqualityCertificates.Certificate (signatureOf language) metas equations context sort) :=
   EqualityCertificates.Wire.certificate typeCodec (operatorCodec language) equations context sort
 
-def checkEquation (language : LanguageDef) {metas : List (MetaArity (signatureOf language))}
+def checkEquation (language : LanguageDef.Source) {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     {context : List TypeExpr} {sort : TypeExpr} (raw : Data)
     (left right : Term (signatureOf language) context sort) : Bool :=
   EqualityCertificates.Wire.check typeCodec (operatorCodec language) equations raw left right
 
-theorem checkEquation_exact (language : LanguageDef)
+theorem checkEquation_exact (language : LanguageDef.Source)
     {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     {context : List TypeExpr} {sort : TypeExpr} (raw : Data)
@@ -287,7 +287,7 @@ theorem checkEquation_exact (language : LanguageDef)
   EqualityCertificates.Wire.check_exact (S := signatureOf language)
     typeCodec (operatorCodec language) equations raw left right
 
-theorem checkEquation_complete (language : LanguageDef)
+theorem checkEquation_complete (language : LanguageDef.Source)
     {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     {context : List TypeExpr} {sort : TypeExpr}
@@ -299,7 +299,7 @@ theorem checkEquation_complete (language : LanguageDef)
 
 /-- Complete physical words must match the canonical certificate encoding;
 trailing symbols and alternate scalar representations are rejected. -/
-def checkEquationBinary (language : LanguageDef)
+def checkEquationBinary (language : LanguageDef.Source)
     {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     {context : List TypeExpr} {sort : TypeExpr} (word : List Binary.Alphabet)
@@ -308,7 +308,7 @@ def checkEquationBinary (language : LanguageDef)
   | none => false
   | some proof => EqualityCertificates.check proof left right
 
-theorem checkEquationBinary_exact (language : LanguageDef)
+theorem checkEquationBinary_exact (language : LanguageDef.Source)
     {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     {context : List TypeExpr} {sort : TypeExpr} (word : List Binary.Alphabet)
@@ -338,7 +338,7 @@ theorem checkEquationBinary_exact (language : LanguageDef)
         cases Option.some.inj accepted
         exact checked
 
-theorem checkEquationBinary_complete (language : LanguageDef)
+theorem checkEquationBinary_complete (language : LanguageDef.Source)
     {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     {context : List TypeExpr} {sort : TypeExpr}
@@ -354,7 +354,7 @@ theorem checkEquationBinary_complete (language : LanguageDef)
     obtain ⟨proof, _, checked⟩ := (checkEquationBinary_exact language equations word left right).mp accepted
     exact EqualityCertificates.check_sound proof left right checked
 
-theorem checkEquationBinary_trailing_refused (language : LanguageDef)
+theorem checkEquationBinary_trailing_refused (language : LanguageDef.Source)
     {metas : List (MetaArity (signatureOf language))}
     (equations : List (EqAxiom (signatureOf language) metas))
     {context : List TypeExpr} {sort : TypeExpr}
@@ -399,14 +399,14 @@ to the fixed declaration inventory; no digest is used as identity evidence. -/
 def sortName (scope : Lean.Name) (sort : TypeExpr) : Lean.Name :=
   descriptorName scope "sort" typeCodec sort
 
-def operatorName (scope : Lean.Name) (language : LanguageDef)
+def operatorName (scope : Lean.Name) (language : LanguageDef.Source)
     {sort : TypeExpr} (operator : Operator language sort) : Lean.Name :=
   descriptorName scope "operator" (operatorCodec language) ⟨sort, operator⟩
 
 def readSortName (scope : Lean.Name) : Lean.Name → Option TypeExpr :=
   readDescriptorName scope "sort" typeCodec
 
-def readOperatorName (scope : Lean.Name) (language : LanguageDef) :
+def readOperatorName (scope : Lean.Name) (language : LanguageDef.Source) :
     Lean.Name → Option (Σ sort, Operator language sort) :=
   readDescriptorName scope "operator" (operatorCodec language)
 
@@ -414,7 +414,7 @@ def readOperatorName (scope : Lean.Name) (language : LanguageDef) :
     readSortName scope (sortName scope sort) = some sort :=
   readDescriptorName_roundtrip scope "sort" typeCodec sort
 
-@[simp] theorem readOperatorName_operatorName (scope : Lean.Name) (language : LanguageDef)
+@[simp] theorem readOperatorName_operatorName (scope : Lean.Name) (language : LanguageDef.Source)
     {sort : TypeExpr} (operator : Operator language sort) :
     readOperatorName scope language (operatorName scope language operator) = some ⟨sort, operator⟩ :=
   readDescriptorName_roundtrip scope "operator" (operatorCodec language) ⟨sort, operator⟩
@@ -422,13 +422,13 @@ def readOperatorName (scope : Lean.Name) (language : LanguageDef) :
 theorem sortName_injective (scope : Lean.Name) : Function.Injective (sortName scope) :=
   descriptorName_injective scope "sort" typeCodec
 
-theorem operatorName_injective (scope : Lean.Name) (language : LanguageDef) {sort : TypeExpr} :
+theorem operatorName_injective (scope : Lean.Name) (language : LanguageDef.Source) {sort : TypeExpr} :
     Function.Injective (operatorName scope language (sort := sort)) := by
   intro first second same
   have original := descriptorName_injective scope "operator" (operatorCodec language) same
   exact eq_of_heq (Sigma.mk.inj original).2
 
-theorem sortName_ne_operatorName (scope : Lean.Name) (language : LanguageDef)
+theorem sortName_ne_operatorName (scope : Lean.Name) (language : LanguageDef.Source)
     (sort : TypeExpr) {result : TypeExpr} (operator : Operator language result) :
     sortName scope sort ≠ operatorName scope language operator := by
   intro same
@@ -614,7 +614,7 @@ constructor rows. It does not authorize arbitrary source rewrite rules. -/
 def codec : Codec (String × List TypeDecl × List GrammarRule) :=
   Codec.prod Codec.string (Codec.prod (Codec.list typeDeclarationCodec) (Codec.list grammarRuleCodec))
 
-def value (language : LanguageDef) : String × List TypeDecl × List GrammarRule :=
+def value (language : LanguageDef.Source) : String × List TypeDecl × List GrammarRule :=
   (language.name, language.types, language.terms)
 
 theorem encode_injective : Function.Injective codec.put := codec.put_injective
@@ -633,7 +633,7 @@ set_option autoImplicit false
 
 /-- The same sorted Term codec reads the context suffix declared by the
 finite free-name header. No alternate source typing is encoded. -/
-def sourceReceiptDataCodec (language : LanguageDef) (bound : List TypeExpr) (sort : TypeExpr) :
+def sourceReceiptDataCodec (language : LanguageDef.Source) (bound : List TypeExpr) (sort : TypeExpr) :
     Codec (SourceReceiptData language bound sort) :=
   (Codec.sigma (Codec.list (Codec.prod Codec.string typeCodec)) (fun entries =>
     termCodec language (bound ++ contextSorts entries) sort)).mapped
@@ -642,12 +642,12 @@ def sourceReceiptDataCodec (language : LanguageDef) (bound : List TypeExpr) (sor
     (by intro receipt; cases receipt; rfl)
 
 /-- Receipt checking is indexed by the independently submitted source. -/
-abbrev SourceReceipt (language : LanguageDef) (bound : List TypeExpr) (sort : TypeExpr) (source : Pattern) :=
+abbrev SourceReceipt (language : LanguageDef.Source) (bound : List TypeExpr) (sort : TypeExpr) (source : Pattern) :=
   {receipt : SourceReceiptData language bound sort // receipt.accepts source = true}
 
 /-- Packet input supplies only finite data. The actual spine, finite lookup
 header and exact open/close restoration are checked by the existing readback. -/
-def sourceReceiptCodec (language : LanguageDef) (bound : List TypeExpr) (sort : TypeExpr) (source : Pattern) :
+def sourceReceiptCodec (language : LanguageDef.Source) (bound : List TypeExpr) (sort : TypeExpr) (source : Pattern) :
     Codec (SourceReceipt language bound sort source) :=
   (sourceReceiptDataCodec language bound sort).mapped Subtype.val
     (fun receipt => if accepted : receipt.accepts source = true then some ⟨receipt,accepted⟩ else none)
@@ -655,14 +655,14 @@ def sourceReceiptCodec (language : LanguageDef) (bound : List TypeExpr) (sort : 
 
 /-- Every accepted source receipt proves the original raw typing judgment
 under its exact finite header. -/
-theorem sourceReceipt_typed {language : LanguageDef} {bound : List TypeExpr} {sort : TypeExpr} {source : Pattern}
+theorem sourceReceipt_typed {language : LanguageDef.Source} {bound : List TypeExpr} {sort : TypeExpr} {source : Pattern}
     (receipt : SourceReceipt language bound sort source) :
     HasType language (FreeTypeContext.ofList receipt.val.entries) bound source sort :=
   receipt.val.sound source receipt.property
 
 /-- The receipt codec covers every original typed source; only its finite
 used-name footprint is materialized. -/
-theorem sourceReceipt_exists {language : LanguageDef} {free : FreeTypeContext}
+theorem sourceReceipt_exists {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : TypeExpr} {source : Pattern}
     (typed : HasType language free bound source sort) :
     ∃ receipt : SourceReceipt language bound sort source,

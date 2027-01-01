@@ -101,14 +101,14 @@ open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement (extends_merge matchRel
 
 /-- Matched values typed in their scopes: each binding is an object term of its
 variable's declared type, under the variable's scope and the ambient binders. -/
-def CapturesScoped (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+def CapturesScoped (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (scope : BinderScope) (typeContext : List (String × TypeExpr)) (bindings : Bindings) : Prop :=
   ∀ entry ∈ bindings, ∃ expected, FreeTypeContext.ofList typeContext entry.1 = some expected ∧
     OpenPatternWellSorted language free (scope entry.1 ++ bound) expected entry.2
 
 section Captures
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
   {scope : BinderScope} {typeContext : List (String × TypeExpr)}
 
 theorem capturesScoped_merge {first second combined : Bindings}
@@ -144,7 +144,7 @@ private theorem canonicalList_of_mem {patterns : List Pattern}
 
 /-- The sublist facts the matcher's collection cases need, for a typed object
 element list. -/
-structure TypedElements (language : LanguageDef) (free : FreeTypeContext)
+structure TypedElements (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (elementType : TypeExpr) (elements : List Pattern) : Prop where
   typed : ∀ element ∈ elements, HasType language free bound element elementType
   canonical : ∀ element ∈ elements, element.hasCanonicalBinderMetadata = true
@@ -291,7 +291,7 @@ mutual
               application_typing targetTyped
             have same : targetRule = rule :=
               List.inj_on_of_nodup_map
-                (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+                (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
                 targetMember member targetLabel
             subst same
             exact matchArgs_capturesScoped valid choice argumentsMatched schemaArguments
@@ -586,7 +586,7 @@ def flowsFrom (names rests : List String) : List Premise → Bool
   | [] => true
   | premise :: premises =>
       readsFrom names rests premise &&
-        flowsFrom (names ++ (LanguageDef.premiseProducedFvarNames []) premise) (rests ++ premiseRests premise) premises
+        flowsFrom (names ++ (LanguageDef.Source.premiseProducedFvarNames []) premise) (rests ++ premiseRests premise) premises
 
 /-- Binders as many as the depth at which a premise steps, from its computed depth. -/
 theorem atStepDepth_of_check {sites : Pattern} {premise : Premise} {binders : List TypeExpr}
@@ -606,7 +606,7 @@ are as many as the depth at which the premise steps at the rule's binding sites
 (`ReferenceStep.premiseStepDepth?`), and each rest of the right side either
 matched as a rest by the left side or a premise, or a variable whose values
 splice in its scope over every context of the family. -/
-structure MatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef)
+structure MatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (free : FreeTypeContext) (contexts : Set (List TypeExpr)) (rule : RewriteRule)
     (scope : BinderScope) (type : TypeExpr) : Prop where
   typed : RuleTyping language rule scope type
@@ -617,7 +617,7 @@ structure MatchSorted (signatures : List LogicRelationDecl) (language : Language
   distinct : ((instanceContext rule).map Prod.fst).Nodup
   flows : flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true
   declaredBound : ∀ entry ∈ instanceContext rule,
-    entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames [])
+    entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames [])
   rightRestsSplice : ∀ name ∈ restNames rule.right,
     name ∈ restNames rule.left ++ rule.premises.flatMap premiseRests ∨
       ∀ ambient ∈ contexts, SplicesIn language free (scope name ++ ambient)
@@ -625,7 +625,7 @@ structure MatchSorted (signatures : List LogicRelationDecl) (language : Language
 /-- A premise-free typed rule whose instance variables occur on its left side
 sorts by matching alone. -/
 theorem MatchSorted.of_premiseFree {signatures : List LogicRelationDecl}
-    {language : LanguageDef} {free : FreeTypeContext} {contexts : Set (List TypeExpr)}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {contexts : Set (List TypeExpr)}
     {rule : RewriteRule} {scope : BinderScope} {type : TypeExpr}
     (typed : RuleTyping language rule scope type) (premiseFree : rule.premises = [])
     (distinct : ((instanceContext rule).map Prod.fst).Nodup)
@@ -652,7 +652,7 @@ theorem MatchSorted.of_premiseFree {signatures : List LogicRelationDecl}
 
 /-- Premise typings of a rule, checked at one binder context and one type for
 every step premise, a context as long as the depth at which each premise steps. -/
-theorem premisesTyped_of_check {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem premisesTyped_of_check {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : BinderScope}
     {binders : List TypeExpr} {type : TypeExpr}
     (checked : rule.premises.all
@@ -672,7 +672,7 @@ theorem premisesTyped_of_check {signatures : List LogicRelationDecl} {language :
 
 /-- A row of object terms of the declared argument types, outside every
 binder. -/
-def RowSorted (language : LanguageDef) (free : FreeTypeContext) (argTypes : List TypeExpr)
+def RowSorted (language : LanguageDef.Source) (free : FreeTypeContext) (argTypes : List TypeExpr)
     (row : List Pattern) : Prop :=
   List.Forall₂ (fun type value => OpenPatternWellSorted language free [] type value) argTypes row
 
@@ -694,7 +694,7 @@ row of object terms of the relation's declared argument types, and the answer
 extends the bindings by matching the query's arguments against that row.  The
 step consults the evaluator on no other premise. -/
 structure SortedEvaluator (signatures : List LogicRelationDecl) (base : BasePremiseEvaluator)
-    (language : LanguageDef) (free : FreeTypeContext) : Prop where
+    (language : LanguageDef.Source) (free : FreeTypeContext) : Prop where
   freshness : ∀ {bindings result : Bindings} {condition : FreshnessCondition},
     result ∈ base language bindings (.freshness condition) → result = bindings
   relationQuery : ∀ {bindings result : Bindings} {relation : String} {arguments : List Pattern}
@@ -777,7 +777,7 @@ private theorem relationArgs_members :
 query of a declared relation, from the relation environment or among the
 built-in rows, is a row of object terms of the declared argument types. -/
 theorem engineBasePremises_sorted {signatures : List LogicRelationDecl} {relEnv : RelationEnv}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (envRows : ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
       relationArgTypes? signatures relation asked.length = some argTypes →
       row ∈ relEnv.tuples relation asked → RowSorted language free argTypes row)
@@ -808,7 +808,7 @@ theorem engineBasePremises_sorted {signatures : List LogicRelationDecl} {relEnv 
 /-- The built-in rows answer only the binary relation `eq`; when it has no
 signature, they answer no query of a declared relation. -/
 theorem builtinRows_sorted_of_eq_undeclared {signatures : List LogicRelationDecl}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     (undeclared : relationArgTypes? signatures "eq" 2 = none) :
     ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
       relationArgTypes? signatures relation asked.length = some argTypes →
@@ -825,7 +825,7 @@ theorem builtinRows_sorted_of_eq_undeclared {signatures : List LogicRelationDecl
 /-- **A rule types its redexes** over the contexts `contexts`: it has a
 match-sorted typing at the type of every object term its left side matches in a
 context of the family. -/
-def RuleTypesRedexes (signatures : List LogicRelationDecl) (language : LanguageDef)
+def RuleTypesRedexes (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (free : FreeTypeContext) (contexts : Set (List TypeExpr)) (rule : RewriteRule) : Prop :=
   ∀ {bound : List TypeExpr} {type : TypeExpr} {source : Pattern} {bindings : Bindings},
     bound ∈ contexts → OpenPatternWellSorted language free bound type source →
@@ -833,7 +833,7 @@ def RuleTypesRedexes (signatures : List LogicRelationDecl) (language : LanguageD
         ∃ scope, MatchSorted signatures language free contexts rule scope type
 
 /-- **A presentation that types its redexes**: each of its rules does. -/
-def TypesRedexes (signatures : List LogicRelationDecl) (language : LanguageDef)
+def TypesRedexes (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (free : FreeTypeContext) (contexts : Set (List TypeExpr)) : Prop :=
   ∀ rule ∈ language.rewrites, RuleTypesRedexes signatures language free contexts rule
 
@@ -852,7 +852,7 @@ premise's source in the capture context, under any binders, is at a sort of
 `sorts`, and the body of a universal premise over a collection declared at
 `.collection kind elementType` satisfies this with its parameter declared at
 `elementType`. -/
-def StepSortsIn (language : LanguageDef) (scope : BinderScope) (sorts : Set TypeExpr) :
+def StepSortsIn (language : LanguageDef.Source) (scope : BinderScope) (sorts : Set TypeExpr) :
     List (String × TypeExpr) → Premise → Prop
   | typeContext, .forAll collection parameter body =>
       ∀ {kind : CollType} {elementType : TypeExpr},
@@ -864,7 +864,7 @@ def StepSortsIn (language : LanguageDef) (scope : BinderScope) (sorts : Set Type
           ScopedHasType language (captureContext scope typeContext) bound source type → type ∈ sorts
 
 /-- Every step lies at some sort. -/
-theorem stepSortsIn_univ {language : LanguageDef} {scope : BinderScope} :
+theorem stepSortsIn_univ {language : LanguageDef.Source} {scope : BinderScope} :
     ∀ {premise : Premise} {typeContext : List (String × TypeExpr)},
       StepSortsIn language scope Set.univ typeContext premise := by
   intro premise
@@ -876,7 +876,7 @@ theorem stepSortsIn_univ {language : LanguageDef} {scope : BinderScope} :
   | relationQuery => intro _ _ _ _ _ _; exact Set.mem_univ _
 
 /-- **A step premise from a variable steps at the variable's declared sort.** -/
-theorem stepSortsIn_of_fvar {language : LanguageDef} {scope : BinderScope}
+theorem stepSortsIn_of_fvar {language : LanguageDef.Source} {scope : BinderScope}
     {sorts : Set TypeExpr} {typeContext : List (String × TypeExpr)} {premise : Premise}
     {name : String} {type : TypeExpr} (source : stepSource? premise = some (.fvar name))
     (declared : FreeTypeContext.ofList typeContext name = some type) (member : type ∈ sorts) :
@@ -902,7 +902,7 @@ theorem stepSortsIn_of_fvar {language : LanguageDef} {scope : BinderScope}
 `contexts`: at every object term of a sort of `sorts` that its left side matches
 in a context of the family, it has a match-sorted typing at that sort whose step
 premises lie at sorts of `sorts`. -/
-def RuleTypesRedexesOn (signatures : List LogicRelationDecl) (language : LanguageDef)
+def RuleTypesRedexesOn (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (free : FreeTypeContext) (contexts : Set (List TypeExpr)) (sorts : Set TypeExpr)
     (rule : RewriteRule) : Prop :=
   ∀ {bound : List TypeExpr} {type : TypeExpr} {source : Pattern} {bindings : Bindings},
@@ -913,7 +913,7 @@ def RuleTypesRedexesOn (signatures : List LogicRelationDecl) (language : Languag
 
 /-- **A presentation types its redexes at the sorts `sorts`**: each of its rules
 does. -/
-def TypesRedexesOn (signatures : List LogicRelationDecl) (language : LanguageDef)
+def TypesRedexesOn (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (free : FreeTypeContext) (contexts : Set (List TypeExpr)) (sorts : Set TypeExpr) : Prop :=
   ∀ rule ∈ language.rewrites, RuleTypesRedexesOn signatures language free contexts sorts rule
 
@@ -921,13 +921,13 @@ def TypesRedexesOn (signatures : List LogicRelationDecl) (language : LanguageDef
 `contexts`: the sort lies in a set of sorts at which the presentation types its
 redexes.  The set holds the sorts of the step premises of the typings it uses, so
 the step relation at `type` reads the step relations at sorts of the set only. -/
-def TypesRedexesAt (signatures : List LogicRelationDecl) (language : LanguageDef)
+def TypesRedexesAt (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (free : FreeTypeContext) (contexts : Set (List TypeExpr)) (type : TypeExpr) : Prop :=
   ∃ sorts : Set TypeExpr, type ∈ sorts ∧ TypesRedexesOn signatures language free contexts sorts
 
 section AtSorts
 
-variable {signatures : List LogicRelationDecl} {language : LanguageDef} {free : FreeTypeContext}
+variable {signatures : List LogicRelationDecl} {language : LanguageDef.Source} {free : FreeTypeContext}
   {contexts : Set (List TypeExpr)} {rule : RewriteRule}
 
 /-- **Typing the redexes at every sort is typing them.** -/
@@ -965,18 +965,18 @@ theorem typesRedexes_iff_forall_typesRedexesAt :
 end AtSorts
 
 /-- The constructor of a label in a validated presentation is the only one. -/
-private theorem constructor_unique {language : LanguageDef} (valid : language.validate = [])
+private theorem constructor_unique {language : LanguageDef.Source} (valid : language.validate = [])
     {first second : GrammarRule} (firstMember : first ∈ language.terms)
     (secondMember : second ∈ language.terms) (same : first.label = second.label) :
     first = second :=
-  List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid)
+  List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid)
     firstMember secondMember same
 
 /-- **Constructor labels decide the type of a redex.**  A rule whose left side is
 constructor-headed types its redexes at the sorts `sorts` with one match-sorted
 typing whose step premises lie at sorts of `sorts`. -/
 theorem ruleTypesRedexesOn_of_headed {signatures : List LogicRelationDecl}
-    {language : LanguageDef} (valid : language.validate = []) {free : FreeTypeContext}
+    {language : LanguageDef.Source} (valid : language.validate = []) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr} {rule : RewriteRule}
     {scope : BinderScope} {ruleType : TypeExpr}
     (sorted : MatchSorted signatures language free contexts rule scope ruleType)
@@ -1003,7 +1003,7 @@ theorem ruleTypesRedexesOn_of_headed {signatures : List LogicRelationDecl}
 /-- **Constructor labels decide the type of a redex**, at every sort: a rule whose
 left side is constructor-headed types its redexes with one match-sorted typing. -/
 theorem ruleTypesRedexes_of_headed {signatures : List LogicRelationDecl}
-    {language : LanguageDef} (valid : language.validate = []) {free : FreeTypeContext}
+    {language : LanguageDef.Source} (valid : language.validate = []) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : BinderScope}
     {ruleType : TypeExpr} (sorted : MatchSorted signatures language free contexts rule scope ruleType)
     (headed : ∃ label arguments, rule.left = .apply label arguments) :
@@ -1065,7 +1065,7 @@ sorts `sorts` when it has a match-sorted typing, with step premises at sorts of
 elements are not read: a bag congruence `{S, ...rest}` typed at processes types
 its redexes at the processes, though it also matches bags of names. -/
 theorem ruleTypesRedexesOn_of_collection {signatures : List LogicRelationDecl}
-    {language : LanguageDef} {free : FreeTypeContext} {contexts : Set (List TypeExpr)}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {contexts : Set (List TypeExpr)}
     {sorts : Set TypeExpr} {rule : RewriteRule} {kind : CollType} {elements : List Pattern}
     {rest : Option String} (headed : rule.left = .collection kind elements rest)
     (direct : ∀ {elementType : TypeExpr}, TypeExpr.collection kind elementType ∈ sorts →
@@ -1101,7 +1101,7 @@ at the sort, with step premises at the sort, and a left side that is
 constructor-headed or a collection: a collection that is an object term of a base
 sort is read through an authored constructor of the sort, and the typing at the
 sort covers it whatever the collection's elements match. -/
-theorem ruleTypesRedexesOn_base {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem ruleTypesRedexesOn_base {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (valid : language.validate = []) {free : FreeTypeContext} {contexts : Set (List TypeExpr)}
     {category : String} {rule : RewriteRule} {scope : BinderScope}
     (sorted : MatchSorted signatures language free contexts rule scope (.base category))
@@ -1124,7 +1124,7 @@ typing, with step premises at sorts of `sorts`, at the collection of that
 constructor's sort and at the sort of each authored constructor that reads such
 a collection bare, wherever these are sorts of `sorts`. -/
 theorem ruleTypesRedexesOn_of_collectionHeaded {signatures : List LogicRelationDecl}
-    {language : LanguageDef} (valid : language.validate = []) {free : FreeTypeContext}
+    {language : LanguageDef.Source} (valid : language.validate = []) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr} {rule : RewriteRule} {kind : CollType}
     {elements : List Pattern} {rest : Option String} {label : String} {arguments : List Pattern}
     {labelRule : GrammarRule}
@@ -1175,7 +1175,7 @@ constructor `labelRule` types its redexes when it has a match-sorted typing at
 the collection of that constructor's sort, and at the sort of each authored
 constructor that reads such a collection bare. -/
 theorem ruleTypesRedexes_of_collectionHeaded {signatures : List LogicRelationDecl}
-    {language : LanguageDef} (valid : language.validate = []) {free : FreeTypeContext}
+    {language : LanguageDef.Source} (valid : language.validate = []) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} {rule : RewriteRule} {kind : CollType}
     {elements : List Pattern} {rest : Option String} {label : String} {arguments : List Pattern}
     {labelRule : GrammarRule}
@@ -1200,7 +1200,7 @@ theorem ruleTypesRedexes_of_collectionHeaded {signatures : List LogicRelationDec
 /-- **What the premises evaluated so far have bound**: every pair is a sorted
 capture, the names `names` are bound, and the rests `rests` are bound to
 collection values. -/
-structure PremiseState (language : LanguageDef) (free : FreeTypeContext)
+structure PremiseState (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (scope : BinderScope) (typeContext : List (String × TypeExpr))
     (names rests : List String) (bindings : Bindings) : Prop where
   captured : CapturesScoped language free ambient scope typeContext bindings
@@ -1209,7 +1209,7 @@ structure PremiseState (language : LanguageDef) (free : FreeTypeContext)
 
 section Premises
 
-variable {language : LanguageDef} {free : FreeTypeContext} {ambient : List TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {ambient : List TypeExpr}
   {scope : BinderScope} {typeContext : List (String × TypeExpr)}
 
 /-- The names a source reads from a premise state are bound to object terms of
@@ -1463,7 +1463,7 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
     PremiseState language free ambient scope typeContext names rests initial →
     PremiseAt base language fuel initial premise final →
     SortedPremiseAt base language free fuel initial premise final ∧
-      PremiseState language free ambient scope typeContext (names ++ (LanguageDef.premiseProducedFvarNames []) premise)
+      PremiseState language free ambient scope typeContext (names ++ (LanguageDef.Source.premiseProducedFvarNames []) premise)
         (rests ++ premiseRests premise) final := by
   intro premise
   induction premise with
@@ -1473,7 +1473,7 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
       | freshness member =>
           refine ⟨.freshness member, ?_⟩
           rw [evaluator.freshness member]
-          simpa only [LanguageDef.premiseProducedFvarNames, premiseRests, List.append_nil] using state
+          simpa only [LanguageDef.Source.premiseProducedFvarNames, premiseRests, List.append_nil] using state
   | relationQuery _ _ =>
       intro _ _ _ _ _ typed _ _ state evidence
       obtain ⟨binders, typed, _⟩ := typed
@@ -1482,10 +1482,10 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
           cases typed with
           | relationQuery declared argumentsTyped =>
               obtain ⟨row, rowSorted, answer⟩ := evaluator.relationQuery declared member
-              have unbound : LanguageDef.patternFvarNames [] = Pattern.freeFvarNames :=
-                funext fun pattern => by simp [LanguageDef.patternFvarNames]
+              have unbound : LanguageDef.Source.patternFvarNames [] = Pattern.freeFvarNames :=
+                funext fun pattern => by simp [LanguageDef.Source.patternFvarNames]
               exact ⟨.relationQuery member, by
-                simpa [LanguageDef.premiseProducedFvarNames, unbound, premiseRests] using
+                simpa [LanguageDef.Source.premiseProducedFvarNames, unbound, premiseRests] using
                   queryPremise_state valid choice argumentsTyped rowSorted answer state⟩
   | congruence _ _ =>
       intro _ _ _ _ _ typed steps reads state evidence
@@ -1499,7 +1499,7 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
               obtain ⟨_, sorted, next⟩ := stepPremise_sorted valid choice inner stepTyped
                 (closure ambient inContext) (steps rfl stepTyped.sourceTyped) reads.1 reads.2 state
                 step matched merged
-              exact ⟨.congruence sorted matched merged, by simpa [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, premiseRests] using next⟩
+              exact ⟨.congruence sorted matched merged, by simpa [LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames, premiseRests] using next⟩
   | scopedStep _ =>
       intro _ _ _ _ _ typed steps reads state evidence
       obtain ⟨binders, typed, closure⟩ := typed
@@ -1512,7 +1512,7 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
               obtain ⟨sourceObject, sorted, next⟩ := stepPremise_sorted valid choice inner stepTyped
                 (closure ambient inContext) (steps rfl stepTyped.sourceTyped) reads.1 reads.2 state
                 step matched merged
-              exact ⟨.scopedRoot empty sourceObject sorted matched merged, by simpa [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, premiseRests] using next⟩
+              exact ⟨.scopedRoot empty sourceObject sorted matched merged, by simpa [LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames, premiseRests] using next⟩
   | forAll collection parameter body bodySorted =>
       intro _ _ _ _ _ typed steps reads state evidence
       obtain ⟨binders, typed, closure⟩ := typed
@@ -1521,7 +1521,7 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
           cases evidence with
           | forAll found bodies =>
               refine ⟨.forAll found (sortedForAllAt_iff.mpr fun element inside => ?_),
-                by simpa only [LanguageDef.premiseProducedFvarNames, premiseRests, List.append_nil] using state⟩
+                by simpa only [LanguageDef.Source.premiseProducedFvarNames, premiseRests, List.append_nil] using state⟩
               obtain ⟨result, bodyEvidence⟩ := forAllAt_iff.mp bodies element inside
               obtain ⟨key, keyFound⟩ := find_of_lookup found
               have keyEq := find_key keyFound
@@ -1558,7 +1558,7 @@ theorem premises_sorted {signatures : List LogicRelationDecl}
       PremisesAt base language fuel initial premises final →
       SortedPremisesAt base language free fuel initial premises final ∧
         PremiseState language free ambient scope typeContext
-          (names ++ premises.flatMap (LanguageDef.premiseProducedFvarNames [])) (rests ++ premises.flatMap premiseRests) final
+          (names ++ premises.flatMap (LanguageDef.Source.premiseProducedFvarNames [])) (rests ++ premises.flatMap premiseRests) final
   | [], _, _, _, _, _, _, _, state, evidence => by
       cases evidence
       exact ⟨.nil _, by simpa only [List.flatMap_nil, List.append_nil] using state⟩
@@ -1584,7 +1584,7 @@ theorem MatchSorted.final_sorted {signatures : List LogicRelationDecl}
     (sorted : MatchSorted signatures language free contexts rule scope type)
     (inContext : ambient ∈ contexts) {final : Bindings}
     (finish : PremiseState language free ambient scope (premiseContext rule)
-      (rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []))
+      (rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames []))
       (restNames rule.left ++ rule.premises.flatMap premiseRests) final) :
     SortedBindings language free ambient scope (instanceContext rule) final ∧
       RestsSpliced rule.right final := by
@@ -1610,7 +1610,7 @@ inner step, at a sort of `sorts`, and matching each query against a sorted row
 deliver sorted values; a right rest bound as a whole value splices in the
 family. -/
 theorem stepAt_sortedStepAt {signatures : List LogicRelationDecl} {base : BasePremiseEvaluator}
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr}
     (evaluator : SortedEvaluator signatures base language free)
@@ -1644,7 +1644,7 @@ types its redexes at the sort over the family and a sorted base evaluator.  A
 rule that matches the source without a typing at its sort takes no reference
 step from it: the presentation types it there. -/
 theorem TypesRedexesAt.step_iff_sortedStep {signatures : List LogicRelationDecl}
-    {base : BasePremiseEvaluator} {language : LanguageDef} {free : FreeTypeContext}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)} {type : TypeExpr}
     (presentation : TypesRedexesAt signatures language free contexts type)
     (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
@@ -1662,7 +1662,7 @@ every context of a family, for a validated presentation that types its redexes
 over the family and a sorted base evaluator: the step at each sort
 (`TypesRedexesAt.step_iff_sortedStep`), every sort typed. -/
 theorem step_iff_sortedStep {signatures : List LogicRelationDecl} {base : BasePremiseEvaluator}
-    {language : LanguageDef} (valid : language.validate = [])
+    {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {free : FreeTypeContext}
     {contexts : Set (List TypeExpr)}
     (evaluator : SortedEvaluator signatures base language free)
@@ -1677,7 +1677,7 @@ theorem step_iff_sortedStep {signatures : List LogicRelationDecl} {base : BasePr
 typing at `type` is no rule of the step relation at `type`: a raw step through it
 from any source, at whatever sort the source has, is not a sorted step at
 `type`. -/
-theorem sortedStepAt_rule_typed {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedStepAt_rule_typed {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern}
     (step : SortedStepAt base language free fuel bound type source target) :
@@ -1704,13 +1704,13 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting
 
 /-- The empty relation environment's evaluator is sorted for any presentation:
 it answers no query, and the built-in rows answer only `eq`. -/
-theorem base_sorted (language : LanguageDef) (free : FreeTypeContext) :
+theorem base_sorted (language : LanguageDef.Source) (free : FreeTypeContext) :
     SortedEvaluator [] base language free :=
   engineBasePremises_sorted (fun _ member => by simp [RelationEnv.empty] at member)
     (builtinRows_sorted_of_eq_undeclared rfl)
 
 /-- The junk language with its well-typed bag rule only. -/
-def keepLanguage : LanguageDef := { junkLanguage with rewrites := [keepRule] }
+def keepLanguage : LanguageDef.Source := { junkLanguage with rewrites := [keepRule] }
 
 theorem keepLanguage_valid : keepLanguage.validate = [] := by decide_cbv
 
@@ -1794,7 +1794,7 @@ theorem plain_applier_rebuilds_redex :
   exact checkOpenPatternWellSorted_sound (by decide +kernel)
 
 /-- The box rule alone: its left side is a bare collection. -/
-def boxLanguage : LanguageDef := { restoreLanguage with rewrites := [boxRule] }
+def boxLanguage : LanguageDef.Source := { restoreLanguage with rewrites := [boxRule] }
 
 /-- **Negative: the constructor at the root is necessary.**  `{a}` is an object
 term of the bag type with a reference step to `Box(a)`, and no sorted step at the
@@ -1837,7 +1837,7 @@ def restoreWrapRule : RewriteRule where
   left := .apply "Cons" [.fvar "head", .fvar "tail"]
   right := .apply "Wrap" [.collection .hashBag [.fvar "head"] (some "result")]
 
-def wrapLanguage : LanguageDef where
+def wrapLanguage : LanguageDef.Source where
   name := "SortedRewritingWrap"
   types := [{ name := "P" }]
   terms := [
@@ -1929,7 +1929,7 @@ def nextRule : RewriteRule where
   left := .apply "Q" [.fvar "x"]
   right := .apply "R" [.fvar "y"]
 
-def queryLanguage : LanguageDef where
+def queryLanguage : LanguageDef.Source where
   name := "SortedRewritingQuery"
   types := [{ name := "P" }, { name := "N" }]
   terms := [
@@ -2052,7 +2052,7 @@ theorem junkNextEnv_not_sorted :
 /-! ## Controls: a bag step premise, its rest bound as a whole value -/
 
 /-- The rule shaped like CHR's RestoreCons, with its bag step. -/
-def restoreSwapLanguage : LanguageDef :=
+def restoreSwapLanguage : LanguageDef.Source :=
   { restoreLanguage with rewrites := [restoreConsRule, swapRule] }
 
 theorem restoreSwapLanguage_valid : restoreSwapLanguage.validate = [] := by decide_cbv
@@ -2137,7 +2137,7 @@ def growRule : RewriteRule where
   left := .apply "k" [.fvar "r"]
   right := .apply "k" [.collection .hashBag [atomA] (some "r")]
 
-def growLanguage : LanguageDef := { junkLanguage with rewrites := [growRule] }
+def growLanguage : LanguageDef.Source := { junkLanguage with rewrites := [growRule] }
 
 theorem growLanguage_valid : growLanguage.validate = [] := by decide_cbv
 

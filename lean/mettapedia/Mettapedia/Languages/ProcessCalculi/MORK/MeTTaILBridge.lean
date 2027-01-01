@@ -41,7 +41,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 abbrev ILP     := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 abbrev ILCT    := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
 abbrev ILRRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 abbrev ILBind  := Mettapedia.OSLF.MeTTaIL.Match.Bindings
 
 abbrev ilApplyBindings : ILBind → ILP → ILP :=

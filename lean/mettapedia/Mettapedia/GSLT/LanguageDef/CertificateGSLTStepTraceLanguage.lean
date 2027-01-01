@@ -66,7 +66,7 @@ def RewriteRule.directTraceSupported (rule : RewriteRule) : Bool :=
 translation.  A presentation with authored or presentation-derived equations
 must use an equation-aware realization of `E;R;E`; it cannot enter this
 generator. -/
-def languageDirectTraceSupported (language : LanguageDef) : Bool :=
+def languageDirectTraceSupported (language : LanguageDef.Source) : Bool :=
   language.isEquationFree &&
     language.rewrites.all RewriteRule.directTraceSupported
 
@@ -77,23 +77,23 @@ generated-definition validity: depth discipline, collection-rest freedom,
 and judgment validation remain the responsibility of
 `CalculusLanguageDef.isValid`. -/
 structure DirectTraceLanguage where
-  toLanguageDef : LanguageDef
+  toSource : LanguageDef.Source
   traceSupported :
-    languageDirectTraceSupported toLanguageDef = true
+    languageDirectTraceSupported toSource = true
 
 namespace DirectTraceLanguage
 
 /-- A directly generated trace language has syntactic equality as its entire
 generated equation theory. -/
 theorem equation_free (source : DirectTraceLanguage) :
-    source.toLanguageDef.isEquationFree = true := by
+    source.toSource.isEquationFree = true := by
   have supported := source.traceSupported
   simp only [languageDirectTraceSupported, Bool.and_eq_true] at supported
   exact supported.1
 
 /-- Recover support for any authored rule from the carrier evidence. -/
 theorem rule_supported (source : DirectTraceLanguage) {rule : RewriteRule}
-    (member : rule ∈ source.toLanguageDef.rewrites) :
+    (member : rule ∈ source.toSource.rewrites) :
     RewriteRule.directTraceSupported rule = true := by
   have supported := source.traceSupported
   simp only [languageDirectTraceSupported, Bool.and_eq_true] at supported
@@ -101,17 +101,17 @@ theorem rule_supported (source : DirectTraceLanguage) {rule : RewriteRule}
   exact List.all_eq_true.mp rulesSupported rule member
 
 /-- Executable, fail-closed admission into the direct trace fragment. -/
-def ofLanguage? (language : LanguageDef) : Option DirectTraceLanguage :=
+def ofLanguage? (language : LanguageDef.Source) : Option DirectTraceLanguage :=
   if supported : languageDirectTraceSupported language = true then
     some ⟨language, supported⟩
   else
     none
 
 @[simp] theorem ofLanguage?_eq_some (source : DirectTraceLanguage) :
-    ofLanguage? source.toLanguageDef = some source := by
+    ofLanguage? source.toSource = some source := by
   simp [ofLanguage?, source.traceSupported]
 
-theorem ofLanguage?_eq_none_of_unsupported {language : LanguageDef}
+theorem ofLanguage?_eq_none_of_unsupported {language : LanguageDef.Source}
     (unsupported : languageDirectTraceSupported language = false) :
     ofLanguage? language = none := by
   simp [ofLanguage?, unsupported]
@@ -156,11 +156,11 @@ def stepTransRule : RuleSchema :=
 reflexive-transitive `Steps` traces. -/
 def stepTraceDefinition (source : DirectTraceLanguage) : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    { source.toLanguageDef with equations := [], rewrites := [] }
+    { source.toSource with equations := [], rewrites := [] }
     { judgments :=
         [{ head := "Step", arity := 2 }, { head := "Steps", arity := 2 }]
       rules :=
-        source.toLanguageDef.rewrites.map rewriteStepRule ++
+        source.toSource.rewrites.map rewriteStepRule ++
           [stepReflRule, stepTransRule] }
 
 /-! ## The image of the generator is pinned by its judgment signature -/

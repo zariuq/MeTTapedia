@@ -24,16 +24,16 @@ open QuoteEnvironment (insertAt lift_insertAt liftBVars_eq_substitute)
 
 /-- A family with the syntactic hypotheses of the substitution law.
 A spread is checked separately because it inspects an operand's shape. -/
-structure Family (l : LanguageDef) where
+structure Family (l : LanguageDef.Source) where
   entries : List Definition
   checked : entries.all (Definition.verify l)
   tails : ∀ u ∈ entries, ∀ e, l.equations[u.position]? = some e → e.right.restFree
 
 namespace Family
 
-variable {l : LanguageDef} (F : Family l) (env : Engine.RelationEnv)
+variable {l : LanguageDef.Source} (F : Family l) (env : Engine.RelationEnv)
 
-def inspect (l : LanguageDef) (entries : List Definition) : Option (Family l) :=
+def inspect (l : LanguageDef.Source) (entries : List Definition) : Option (Family l) :=
   if verified : entries.all (Definition.verify l) then
     if ok : entries.all (fun u => (l.equations[u.position]?).all (fun e => e.right.restFree)) then
       some ⟨entries,verified,by

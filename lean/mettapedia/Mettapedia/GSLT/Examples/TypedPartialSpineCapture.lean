@@ -34,7 +34,7 @@ def partialRule : RewriteRule :=
           [{ «name» := "X", site := .left, path := [0, 0, 0, 0],
              arguments := [.bvar 0] }] } }
 
-def partialLanguage : LanguageDef :=
+def partialLanguage : LanguageDef.Source :=
   { lambdaScoped with «rewrites» := [partialRule] }
 
 def spec : RuleBindingSpec :=
@@ -49,20 +49,20 @@ def captured : ContextualValue :=
 def completed : Assignment := [("X", captured)]
 
 theorem authored_language_valid : partialLanguage.validate = [] := by
-  simp [LanguageDef.validate, partialLanguage, lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
+  simp [LanguageDef.Source.validate, partialLanguage, lambdaScoped,
+    LanguageDef.Source.resolveNullaryPatterns, LanguageDef.Source.resolveNullaryWith,
+    LanguageDef.Source.nullaryLabels, LanguageDef.Source.ofRows,
     RewriteRule.resolveNullary, Premise.resolveNullary,
     Pattern.resolveNullary, Pattern.resolveNullaryList,
     Pattern.eraseBinderMetadata,
-    LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.constructorRefs,
+    LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
     Pattern.constructorRefsList, Pattern.freeFvarNames,
     Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, LanguageDef.typeNames,
+    Pattern.isWellScopedListAt, LanguageDef.Source.typeNames,
     TypeExpr.baseNames, TermParam.bodyName, TermParam.binderNames,
     TermParam.typeExpr, partialRule, term]
   decide +kernel

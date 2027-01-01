@@ -70,7 +70,7 @@ def rhoSyncCommRewrite : RewriteRule where
 /-- The synchronous rho calculus: the signature of `rhoCalc` with its output
 replaced, the same equation, synchronous communication and the same
 contextual rule. -/
-def rhoSyncCalc : LanguageDef :=
+def rhoSyncCalc : LanguageDef.Source :=
   { name := "RhoSyncCalc"
     types := ["Proc", "Name"]
     terms := [rhoCalc.terms[0], rhoCalc.terms[1], rhoCalc.terms[2], rhoCalc.terms[3],
@@ -87,16 +87,16 @@ theorem rhoSyncCalc_equations : rhoSyncCalc.equations = [rhoQuoteDropEquation] :
 /-! ## Admission -/
 
 theorem rhoSyncCommRewrite_validates :
-    LanguageDef.validateRewrite rhoSyncCalc rhoSyncCommRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    LanguageDef.Source.validateRewrite rhoSyncCalc rhoSyncCommRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [rhoSyncCommRewrite, rhoSyncCalc, rhoSyncOutputRule, rhoCalc]
 
 theorem rhoSync_parCong_validates :
-    LanguageDef.validateRewrite rhoSyncCalc rhoParCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite rhoSyncCalc rhoParCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T") <;>
     first
       | rfl
@@ -104,8 +104,8 @@ theorem rhoSync_parCong_validates :
       | rule_patterns [rhoParCongRewrite, rhoSyncCalc, rhoSyncOutputRule, rhoCalc]
 
 theorem rhoSync_quoteDrop_validates :
-    LanguageDef.validateEquation rhoSyncCalc rhoQuoteDropEquation = [] := by
-  apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+    LanguageDef.Source.validateEquation rhoSyncCalc rhoQuoteDropEquation = [] := by
+  apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -113,7 +113,7 @@ theorem rhoSync_quoteDrop_validates :
 
 /-- The synchronous rho calculus passes the declaration gate. -/
 theorem rhoSyncCalc_validate_eq_nil : rhoSyncCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -137,7 +137,7 @@ contextual rule reads only its reduction hypothesis, and the quote-drop
 equation has the same variable on both sides. -/
 theorem rhoSyncCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     rhoSyncCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     have cases : rule = rhoSyncCommRewrite ∨ rule = rhoParCongRewrite := by
       have listed : rule ∈ [rhoSyncCommRewrite, rhoParCongRewrite] := membership
@@ -161,7 +161,7 @@ theorem rhoSyncCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 /-- The calculus passes the ordered binding-flow gate with no relation mode. -/
 theorem rhoSyncCalc_executionAdmissionErrors_eq_nil :
     rhoSyncCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes rhoSyncCalc
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes rhoSyncCalc
     rhoSyncCalc_validate_eq_nil (rhoSyncCalc_executionFlowErrors_eq_nil [])
 
 /-! ## The interactive presentation -/

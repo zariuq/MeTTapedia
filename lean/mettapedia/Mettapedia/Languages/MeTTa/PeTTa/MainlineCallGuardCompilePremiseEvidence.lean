@@ -82,7 +82,7 @@ theorem supportedRelation_ne_builtinEq {relation : String}
   rcases supported with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- A supported PeTTa query has no competing builtin tuple source. -/
-theorem supportedRelation_noBuiltin (language : LanguageDef)
+theorem supportedRelation_noBuiltin (language : LanguageDef.Source)
     {relation : String} (supported : SupportedRelation relation)
     (arguments : List Pattern) :
     builtinRelationTuples language relation arguments = [] := by
@@ -100,7 +100,7 @@ theorem supportedRelation_noBuiltin (language : LanguageDef)
 /-- Instantiate the generic exact evidence contract for a supported PeTTa
 query.  The caller supplies source typing and concrete binding alignment, but
 does not supply or precompute the query answer. -/
-def echoContract {language : LanguageDef} {rewrite : RewriteRule}
+def echoContract {language : LanguageDef.Source} {rewrite : RewriteRule}
     {view : View rewrite} {bindings : Bindings}
     (supported : SupportedRelation view.relation)
     (typed : view.WellTyped) (bound : BoundArguments view bindings) :
@@ -172,7 +172,7 @@ theorem supportedRelation_of_root_decode
 
 /-- Build the exact ordered contract row from pointwise source-derived
 support, typing, and concrete binding alignment. -/
-def contractRowOf {language : LanguageDef} {rewrite : RewriteRule}
+def contractRowOf {language : LanguageDef.Source} {rewrite : RewriteRule}
     {bindings : Bindings} (views : List (View rewrite))
     (supported : ∀ view ∈ views, SupportedRelation view.relation)
     (typed : ∀ view ∈ views, view.WellTyped)

@@ -43,7 +43,7 @@ theorem Supplies.empty (f : Control.OperatorTemplates.Action) (next : RelationEn
 def Preserves (f : Control.OperatorTemplates.Action) (T U : Setoid Pattern) :=
   ∀ ⦃x y⦄, T.r x y → U.r (term f x) (term f y)
 
-structure Program (r : Image old new) (l k : Syntax.LanguageDef) where
+structure Program (r : Image old new) (l k : Syntax.LanguageDef.Source) where
   named : namedArguments? old new
   checked : l.rewrites.all accepts
   index : Nat → Nat

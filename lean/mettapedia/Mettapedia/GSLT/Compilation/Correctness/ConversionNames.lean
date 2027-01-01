@@ -30,7 +30,7 @@ open Engine (RelationEnv)
 
 variable (σ : Equiv.Perm String)
 
-variable {l : LanguageDef} {s t : Pattern}
+variable {l : LanguageDef.Source} {s t : Pattern}
 
 theorem typed {free : FreeTypeContext} {Γ : List TypeExpr} {T : TypeExpr}
     (type : HasType l free Γ t T) : HasType l (free ∘ σ.symm) Γ (renameFVars σ t) T := by
@@ -72,7 +72,7 @@ theorem fill (c : DerivedContexts.OneHoleContext) (t : Pattern) :
 def bothSides (e : Equation) :=
   literals (orientedRule e .forward) ++ literals (orientedRule e .reverse)
 
-def signature (l : LanguageDef) := l.rewrites.flatMap literals ++ l.equations.flatMap bothSides
+def signature (l : LanguageDef.Source) := l.rewrites.flatMap literals ++ l.equations.flatMap bothSides
 
 variable {σ} {E : Setoid Pattern} {env : RelationEnv}
 
@@ -178,7 +178,7 @@ theorem conversion (service : Offers σ env) (fixed : Fixes σ (signature l)) :
   rintro a b ⟨n,h⟩
   exact ⟨n,all n _ _ h⟩
 
-theorem stable {xs : List String} (provider : ProviderSupport env xs) (l : LanguageDef)
+theorem stable {xs : List String} (provider : ProviderSupport env xs) (l : LanguageDef.Source)
     (mode : ScopedContexts.Reading) :
     Control.SupportedBy (xs ++ signature l) (StepWith (ScopedContexts.policy env l mode) env l) := by
   rintro a b ha hb s t ⟨w,ok⟩

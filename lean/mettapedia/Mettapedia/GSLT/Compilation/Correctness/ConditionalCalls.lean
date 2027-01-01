@@ -25,7 +25,7 @@ open ScopedPremiseCorrespondence.Controls (atom)
 open EquationFirings (Fires declare)
 open CallConversion (application conversion)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 abbrev Written (select : Nat → Bool) :=
   Focused select (Returned (translate env lang)) (literal (translate env lang))
@@ -60,7 +60,7 @@ def granted : Equation :=
 def denied : Equation :=
   ⟨"Denied", [], [.congruence (atom "Ask") (atom "Done")], atom "Bad", atom "B", none⟩
 
-def language := LanguageDef.ofCore "Conditions" [] [] [aliasLaw,granted,denied] [first,second]
+def language := LanguageDef.Source.ofRows "Conditions" [] [] [aliasLaw,granted,denied] [first,second]
 abbrev emptyEnv := Engine.RelationEnv.empty
 abbrev lib := PathsModulo.compile emptyEnv language
 

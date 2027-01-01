@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.BindingSignature
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.Authoring
 public import Mettapedia.OSLF.Syntax.NominalTerms
 public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
 
@@ -206,27 +206,27 @@ theorem ordinary_recovers (S : Signature) (ar : List (MetaArity S)) :
 
 /-- An operator is selected from the binding signature of this very
 language. Its result and the sorts of all its arguments are fixed. -/
-structure Declaration (L : LanguageDef) where
+structure Declaration (L : LanguageDef.Source) where
   result : (BindingSyntax.signatureOf L).Srt
   op : (BindingSyntax.signatureOf L).Op result
   layout : BindingLayout (BindingSyntax.signatureOf L) ((BindingSyntax.signatureOf L).arity op)
 
 /-- The authoring document keeps declaration order and multiplicity.
 No priority or overwrite rule is implicit in this presentation. -/
-def declarations : FreeDocumentLayer LanguageDef where
+def declarations : FreeDocumentLayer LanguageDef.Source where
   Fiber L := List (Declaration L)
   system L := GSLT.FreeDocumentElaboration.orderedList (Declaration L)
 
 abbrev extension := declarations.toCompositionalLayer
 
-theorem roundtrip (d : ExtendedLanguageDef extension) :
-    extension.elaborate d.toLanguageDef d.authoredSource = some d.extension :=
+theorem roundtrip (d : LanguageDef extension) :
+    extension.elaborate d.base d.authoredSource = some d.extension :=
   d.elaborate_authoredSource
 
-theorem erase (L : LanguageDef) (spec : List (Declaration L)) :
+theorem erase (L : LanguageDef.Source) (spec : List (Declaration L)) :
     extension.toCoGSLTLayer.erase
-      (ExtendedLanguageDef.attached (⟨L, spec⟩ : ExtendedLanguageDef extension)) = L :=
-  ExtendedLanguageDef.erase_attached (⟨L, spec⟩ : ExtendedLanguageDef extension)
+      (LanguageDef.total extension (LanguageDef.attach L extension spec)) = L :=
+  LanguageDef.erase_attach L extension spec
 
 /-- Authored equations cannot identify the quotations of two distinct
 declarations. Thus an equation forgetting an observable name is not sugar. -/
@@ -252,7 +252,7 @@ def pair : GrammarRule :=
 def vac : GrammarRule :=
   { label := "Vac", category := "Expr", syntaxPattern := [], params := [] }
 
-def grammar : LanguageDef := { LanguageDef.empty "Scopes" with terms := [pair, vac] }
+def grammar : LanguageDef.Source := { LanguageDef.Source.empty "Scopes" with terms := [pair, vac] }
 
 /-- In the extended presentation, the two argument scopes share a slot. -/
 def joint : Declaration grammar where
@@ -275,7 +275,7 @@ def unused : Declaration grammar where
     (by intro h; obtain ⟨_,_,_,he⟩ := h; cases he) .nil
   layout := { slots := [expr], route := fun i => by change Fin 0 at i; exact Fin.elim0 i }
 
-def installed : ExtendedLanguageDef extension := ⟨grammar, [joint, unused]⟩
+def installed : LanguageDef extension := ⟨grammar, [joint, unused]⟩
 
 theorem installed_source :
     extension.elaborate grammar installed.authoredSource = some [joint, unused] :=

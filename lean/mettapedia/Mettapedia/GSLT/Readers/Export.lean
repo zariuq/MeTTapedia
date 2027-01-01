@@ -34,7 +34,7 @@ open Mettapedia.GSLT.Readers.TokenProfileV2
 
 structure Spec where
   name : String
-  grammar : LanguageDef
+  grammar : LanguageDef.Source
   profile : Profile
 
 namespace Spec

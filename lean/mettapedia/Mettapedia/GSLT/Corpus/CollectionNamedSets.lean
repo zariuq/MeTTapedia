@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `CollectionNamedSets.module`, read from its module source. -/
-def namedSets : LanguageDef := module_language_view% CollectionNamedSets.language.toOption
+def namedSets : LanguageDef.Source := module_language_view% CollectionNamedSets.language.toOption
 
 theorem namedSets_loaded : CollectionNamedSets.language.toOption = some namedSets := by decide +kernel
 

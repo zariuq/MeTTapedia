@@ -83,7 +83,7 @@ def modalityDeclaration (typeSort : String) (site : Site) : GrammarRule where
 
 /-- Retain authored declarations and adjoin one parameterized declaration per
 enumerated site. No free-extension universal property is asserted. -/
-def typeFormerExtension (lang : LanguageDef) (typeSort : String) : LanguageDef where
+def typeFormerExtension (lang : LanguageDef.Source) (typeSort : String) : LanguageDef.Source where
   name := lang.name ++ "+Types"
   types := lang.types ++ [TypeDecl.plain typeSort]
   terms := lang.terms ++ (redexSites lang).map (modalityDeclaration typeSort)
@@ -94,7 +94,7 @@ def typeFormerExtension (lang : LanguageDef) (typeSort : String) : LanguageDef w
 
 /-- **Nothing authored is lost or renamed.**  The sorts, grammar and rules
 survive as prefixes, in order. -/
-theorem authored_retained (lang : LanguageDef) (typeSort : String) :
+theorem authored_retained (lang : LanguageDef.Source) (typeSort : String) :
     lang.types <+: (typeFormerExtension lang typeSort).types
       ∧ lang.terms <+: (typeFormerExtension lang typeSort).terms
       ∧ lang.rewrites <+: (typeFormerExtension lang typeSort).rewrites :=
@@ -102,18 +102,18 @@ theorem authored_retained (lang : LanguageDef) (typeSort : String) :
 
 /-- The rewrite-rule list is unchanged. This field equality alone does not
 establish semantic conservativity of the entire language extension. -/
-theorem rewrites_unchanged (lang : LanguageDef) (typeSort : String) :
+theorem rewrites_unchanged (lang : LanguageDef.Source) (typeSort : String) :
     (typeFormerExtension lang typeSort).rewrites = lang.rewrites := by rfl
 
 /-- The equations are untouched too. -/
-theorem equations_unchanged (lang : LanguageDef) (typeSort : String) :
+theorem equations_unchanged (lang : LanguageDef.Source) (typeSort : String) :
     (typeFormerExtension lang typeSort).equations = lang.equations := by rfl
 
 /-- **And so the sites are the same.**  Since sites are read off the rewrites
 and the rewrites do not move, the extension has exactly the sites the theory
 had -- which is why a second application would re-adjoin the formers the first
 one already declared. -/
-theorem redexSites_unchanged (lang : LanguageDef) (typeSort : String) :
+theorem redexSites_unchanged (lang : LanguageDef.Source) (typeSort : String) :
     redexSites (typeFormerExtension lang typeSort) = redexSites lang := by rfl
 
 /-! ## The composite is not the identity
@@ -125,7 +125,7 @@ redex site. -/
 
 /-- A theory with an enumerated site gains declarations, so the object-level
 extension is not the identity. No functorial action is supplied by this theorem. -/
-theorem extends_a_theory_with_a_site (lang : LanguageDef) (typeSort : String)
+theorem extends_a_theory_with_a_site (lang : LanguageDef.Source) (typeSort : String)
     (hasSite : redexSites lang ≠ []) :
     typeFormerExtension lang typeSort ≠ lang := by
   intro equal
@@ -150,7 +150,7 @@ theorem rhoCalc_strictly_extended (typeSort : String) :
 
 /-- A theory with no rewrites has no sites, so it is extended only by the type
 sort itself -- the construction does not manufacture formers out of nothing. -/
-theorem no_formers_without_sites (lang : LanguageDef) (typeSort : String)
+theorem no_formers_without_sites (lang : LanguageDef.Source) (typeSort : String)
     (noSites : redexSites lang = []) :
     (typeFormerExtension lang typeSort).terms = lang.terms := by
   simp [typeFormerExtension, noSites]
@@ -166,10 +166,10 @@ discipline -- the same qualification the observer extension needs, arising here
 for the same reason. -/
 
 /-- The reflective calculus, extended once. -/
-def rhoOnce : LanguageDef := typeFormerExtension rhoCalc "Type"
+def rhoOnce : LanguageDef.Source := typeFormerExtension rhoCalc "Type"
 
 /-- And twice. -/
-def rhoTwice : LanguageDef := typeFormerExtension rhoOnce "Type"
+def rhoTwice : LanguageDef.Source := typeFormerExtension rhoOnce "Type"
 
 /-- **One application keeps every label distinct.**  Ten sites, ten new formers,
 no collision with the authored grammar. -/
@@ -196,30 +196,30 @@ theorem rhoTwice_not_label_distinct :
 /-! ## Validity -/
 
 theorem rhoOnce_terms_valid :
-    ∀ term ∈ rhoOnce.terms, LanguageDef.validateTerm rhoOnce term = [] := by
+    ∀ term ∈ rhoOnce.terms, LanguageDef.Source.validateTerm rhoOnce term = [] := by
   intro term member
   simp only [rhoOnce, typeFormerExtension, List.mem_append, List.mem_map] at member
   rcases member with authored | ⟨site, -, rfl⟩
   · simp only [rhoCalc, List.mem_cons, List.mem_nil_iff, or_false] at authored
     rcases authored with rfl | rfl | rfl | rfl | rfl | rfl
     all_goals decide +kernel
-  · simp +decide only [LanguageDef.validateTerm, modalityDeclaration, rhoOnce, typeFormerExtension,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.bodyName, TermParam.binderNames,
+  · simp +decide only [LanguageDef.Source.validateTerm, modalityDeclaration, rhoOnce, typeFormerExtension,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.bodyName, TermParam.binderNames,
       TermParam.typeExpr, List.map_append, List.mem_append, List.append_eq_nil_iff,
       List.flatMap_eq_nil_iff, List.flatMap_map]
-    refine ⟨⟨by simp, fun index _ => LanguageDef.validateTypeExpr_eq_nil_of_baseNames _ _ _ ?_⟩,
-      LanguageDef.validateSyntaxPattern_terminalsAndBoundNonTerminals _ _ _ (by simp)⟩
+    refine ⟨⟨by simp, fun index _ => LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames _ _ _ ?_⟩,
+      LanguageDef.Source.validateSyntaxPattern_terminalsAndBoundNonTerminals _ _ _ (by simp)⟩
     simp [TypeExpr.baseNames]
 
 theorem rhoOnce_rewrites_valid :
-    ∀ rewrite ∈ rhoOnce.rewrites, LanguageDef.validateRewrite rhoOnce rewrite = [] := by
+    ∀ rewrite ∈ rhoOnce.rewrites, LanguageDef.Source.validateRewrite rhoOnce rewrite = [] := by
   intro rewrite member
   simp only [rhoOnce, typeFormerExtension, rhoCalc, List.mem_cons, List.mem_nil_iff, or_false] at member
   rcases member with rfl | rfl
   all_goals decide +kernel
 
 theorem rhoOnce_equations_valid :
-    ∀ equation ∈ rhoOnce.equations, LanguageDef.validateEquation rhoOnce equation = [] := by
+    ∀ equation ∈ rhoOnce.equations, LanguageDef.Source.validateEquation rhoOnce equation = [] := by
   intro equation member
   simp only [rhoOnce, typeFormerExtension, rhoCalc, List.mem_cons, List.mem_nil_iff, or_false] at member
   subst member
@@ -228,15 +228,15 @@ theorem rhoOnce_equations_valid :
 /-- **The extension is a language definition**: extending the reflective calculus
 once passes the validation gate. -/
 theorem rhoOnce_validate_eq_nil : rhoOnce.validate = [] :=
-  LanguageDef.validate_eq_nil_of_rows rhoOnce (by decide) (by decide) (by decide) (by decide)
+  LanguageDef.Source.validate_eq_nil_of_rows rhoOnce (by decide) (by decide) (by decide) (by decide)
     rhoOnce_terms_valid rhoOnce_equations_valid rhoOnce_rewrites_valid
 
 /-- **And extending twice is rejected** by the same gate, for its duplicated
 formers. -/
 theorem rhoTwice_rejected : rhoTwice.validate ≠ [] := by
   intro valid
-  simp only [LanguageDef.validate, List.append_eq_nil_iff] at valid
-  have labels := (LanguageDef.duplicateErrors_eq_nil_iff_nodup _ _ _).mp valid.1.1.1.1.1.2
+  simp only [LanguageDef.Source.validate, List.append_eq_nil_iff] at valid
+  have labels := (LanguageDef.Source.duplicateErrors_eq_nil_iff_nodup _ _ _).mp valid.1.1.1.1.1.2
   exact absurd labels (by decide)
 
 end Mettapedia.OSLF.Framework.TypeFormerExtension

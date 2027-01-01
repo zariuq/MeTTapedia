@@ -29,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 The `Fin` index retains authored-list identity and order.  The `Selects`
 evidence rules out an arbitrary context that merely carries plausible syntax.
 -/
-structure DisplayedRewriteSite (language : LanguageDef) where
+structure DisplayedRewriteSite (language : LanguageDef.Source) where
   rewriteIndex : Fin language.rewrites.length
   focus : Pattern
   context : OneHoleContext
@@ -40,7 +40,7 @@ namespace DisplayedRewriteSite
 /-- A displayed site is determined by its authored rewrite occurrence, focus,
 and zipper.  Selection evidence is proof-irrelevant. -/
 @[ext]
-theorem ext {language : LanguageDef}
+theorem ext {language : LanguageDef.Source}
     {first second : DisplayedRewriteSite language}
     (rewriteIndex : first.rewriteIndex = second.rewriteIndex)
     (focus : first.focus = second.focus)
@@ -53,23 +53,23 @@ theorem ext {language : LanguageDef}
   rfl
 
 /-- The authored rewrite containing a displayed site. -/
-def rewrite {language : LanguageDef}
+def rewrite {language : LanguageDef.Source}
     (site : DisplayedRewriteSite language) : RewriteRule :=
   language.rewrites[site.rewriteIndex]
 
 /-- The source pattern reconstructed by a displayed site. -/
-def source {language : LanguageDef}
+def source {language : LanguageDef.Source}
     (site : DisplayedRewriteSite language) : Pattern :=
   site.rewrite.left
 
 /-- A displayed site reconstructs the source of its indexed rewrite. -/
-theorem context_fill_focus {language : LanguageDef}
+theorem context_fill_focus {language : LanguageDef.Source}
     (site : DisplayedRewriteSite language) :
     site.context.fill site.focus = site.source :=
   site.selects.fill_eq
 
 /-- The whole left-hand side is always a valid root site. -/
-def root (language : LanguageDef)
+def root (language : LanguageDef.Source)
     (rewriteIndex : Fin language.rewrites.length) :
     DisplayedRewriteSite language where
   rewriteIndex := rewriteIndex
@@ -78,7 +78,7 @@ def root (language : LanguageDef)
   selects := .here
 
 /-- Compile a displayed site from the exact zipper enumerator. -/
-def ofCompiledContext (language : LanguageDef)
+def ofCompiledContext (language : LanguageDef.Source)
     (rewriteIndex : Fin language.rewrites.length)
     (focus : Pattern) (context : OneHoleContext)
     (compiled : context ∈ zippersAt focus language.rewrites[rewriteIndex].left) :
@@ -89,7 +89,7 @@ def ofCompiledContext (language : LanguageDef)
   selects := zippersAt_sound compiled
 
 /-- Every displayed site is found by the exact zipper enumerator. -/
-theorem context_mem_zippersAt {language : LanguageDef}
+theorem context_mem_zippersAt {language : LanguageDef.Source}
     (site : DisplayedRewriteSite language) :
     site.context ∈ zippersAt site.focus site.source :=
   zippersAt_complete site.selects
@@ -98,7 +98,7 @@ end DisplayedRewriteSite
 
 /-- A finite, authored-order selection of source occurrences requested from a
 later typing-definition generator.  Repeated entries remain repeated. -/
-abbrev DisplayedSiteSelection (language : LanguageDef) :=
+abbrev DisplayedSiteSelection (language : LanguageDef.Source) :=
   List (DisplayedRewriteSite language)
 
 namespace DisplayedSiteSelection
@@ -106,17 +106,17 @@ namespace DisplayedSiteSelection
 /-- Every site requested by `smaller` is also requested by `larger`.
 This relation ignores order and multiplicity; it is the logical coverage
 order, not the incremental-build order. -/
-def Covers {language : LanguageDef}
+def Covers {language : LanguageDef.Source}
     (smaller larger : DisplayedSiteSelection language) : Prop :=
   ∀ site, site ∈ smaller → site ∈ larger
 
-theorem covers_refl {language : LanguageDef}
+theorem covers_refl {language : LanguageDef.Source}
     (selection : DisplayedSiteSelection language) :
     Covers selection selection := by
   intro site membership
   exact membership
 
-theorem covers_trans {language : LanguageDef}
+theorem covers_trans {language : LanguageDef.Source}
     {first second third : DisplayedSiteSelection language}
     (firstSecond : Covers first second) (secondThird : Covers second third) :
     Covers first third := by
@@ -126,16 +126,16 @@ theorem covers_trans {language : LanguageDef}
 /-- `extended` was obtained by appending a delta to `base`.  This is stronger
 than `Covers`: it preserves authored order and supplies the exact incremental
 compilation unit. -/
-def AppendOnlyExtension {language : LanguageDef}
+def AppendOnlyExtension {language : LanguageDef.Source}
     (base extended : DisplayedSiteSelection language) : Prop :=
   ∃ delta, extended = base ++ delta
 
-theorem appendOnlyExtension_refl {language : LanguageDef}
+theorem appendOnlyExtension_refl {language : LanguageDef.Source}
     (selection : DisplayedSiteSelection language) :
     AppendOnlyExtension selection selection := by
   exact ⟨[], by simp⟩
 
-theorem appendOnlyExtension_trans {language : LanguageDef}
+theorem appendOnlyExtension_trans {language : LanguageDef.Source}
     {first second third : DisplayedSiteSelection language}
     (firstSecond : AppendOnlyExtension first second)
     (secondThird : AppendOnlyExtension second third) :
@@ -144,7 +144,7 @@ theorem appendOnlyExtension_trans {language : LanguageDef}
   obtain ⟨secondDelta, rfl⟩ := secondThird
   exact ⟨firstDelta ++ secondDelta, by simp [List.append_assoc]⟩
 
-theorem appendOnlyExtension_covers {language : LanguageDef}
+theorem appendOnlyExtension_covers {language : LanguageDef.Source}
     {base extended : DisplayedSiteSelection language}
     (extension : AppendOnlyExtension base extended) :
     Covers base extended := by
@@ -165,8 +165,8 @@ def repeatedSourceRule : RewriteRule where
   left := .apply "displayed-site-canary:pair" [.fvar "x", .fvar "x"]
   right := .fvar "x"
 
-def language : LanguageDef :=
-  { LanguageDef.empty "displayed-site-canary" with
+def language : LanguageDef.Source :=
+  { LanguageDef.Source.empty "displayed-site-canary" with
     rewrites := [repeatedSourceRule] }
 
 def rewriteIndex : Fin language.rewrites.length := ⟨0, by decide⟩

@@ -60,7 +60,7 @@ theorem state_injective {first second : String} (same : state first = state seco
 namespace Table
 
 /-- The language of a table. -/
-def language (table : Table) : LanguageDef :=
+def language (table : Table) : LanguageDef.Source :=
   { name := "TransitionSystem"
     types := ["Proc"]
     terms := table.states.map stateDeclaration
@@ -111,16 +111,16 @@ theorem filter_label {states : List String} (distinct : states.Nodup) {label : S
 /-- A listed state is declared once, as a constant. -/
 theorem referenceDeclared_state (wellFormed : table.WellFormed) {label : String}
     (listed : label ∈ table.states) :
-    LanguageDef.referenceDeclared table.language.terms (label, 0) = true := by
-  simp only [LanguageDef.referenceDeclared, language, filter_label wellFormed.1 listed]
+    LanguageDef.Source.referenceDeclared table.language.terms (label, 0) = true := by
+  simp only [LanguageDef.Source.referenceDeclared, language, filter_label wellFormed.1 listed]
   rfl
 
 /-- The rule of a move between listed states passes the rule gate. -/
 theorem moveRule_validates (wellFormed : table.WellFormed) {move : String × String × String}
     (membership : move ∈ table.moves) :
-    LanguageDef.validateRewrite table.language (moveRule move) = [] := by
+    LanguageDef.Source.validateRewrite table.language (moveRule move) = [] := by
   obtain ⟨sourceListed, targetListed⟩ := wellFormed.2.2 move membership
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
   · rfl
   · intro entry entryMember
     cases entryMember
@@ -138,7 +138,7 @@ theorem moveRule_validates (wellFormed : table.WellFormed) {move : String × Str
 
 /-- **The language of a well-formed table passes the declaration gate.** -/
 theorem validate_eq_nil (wellFormed : table.WellFormed) : table.language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · exact List.nodup_singleton "Proc"
   · have labels : (table.language.terms.map (·.label)) = table.states := by
@@ -168,8 +168,8 @@ theorem validate_eq_nil (wellFormed : table.WellFormed) : table.language.validat
 
 /-- The language of a table generates no static equation. -/
 theorem isEquationFree (table : Table) : table.language.isEquationFree = true := by
-  simp [LanguageDef.isEquationFree, LanguageDef.usesCollection,
-    LanguageDef.hasAlgebraDeclarations, language, stateDeclaration]
+  simp [LanguageDef.Source.isEquationFree, LanguageDef.Source.usesCollection,
+    LanguageDef.Source.hasAlgebraDeclarations, language, stateDeclaration]
 
 /-- The rules of a table carry no premise and bind nothing. -/
 theorem plainRules (table : Table) : PlainRules table.language := by

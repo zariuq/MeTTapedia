@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Dynamics.PathIntegral
 public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
-# Exact execution of the finite-graph walk LanguageDef
+# Exact execution of the finite-graph walk LanguageDef.Source
 
 This module connects the authored walk rewrites to Mathlib's dependent
 `SimpleGraph.Walk` operations.  Each machine phase has an exact executable
@@ -13,7 +13,7 @@ one-step theorem.  Those theorems are then assembled into proof-relevant GSLT
 paths for append, reverse, and homomorphic map.
 
 The construction deliberately retains the intermediate scan and rebuild
-states.  The correspondence therefore establishes that the LanguageDef
+states.  The correspondence therefore establishes that the LanguageDef.Source
 performs the operations, rather than merely comparing a hidden implementation
 with the final answer.
 -/

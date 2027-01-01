@@ -128,7 +128,7 @@ private theorem ground_arguments_raw (index : Nat) (within : index < 5) :
     argumentIsRaw PremiseOperationsExecution.program "gslt:premise:type-arguments" index = true := by
   interval_cases index <;> decide +kernel
 
-theorem ground_arguments_returns (host : Effects.State) (language : LanguageDef)
+theorem ground_arguments_returns (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (sources : List Pattern) (parameters : List TermParam) :
     PureReturns runtime [] host
@@ -169,7 +169,7 @@ theorem ground_arguments_returns (host : Effects.State) (language : LanguageDef)
       Mettapedia.Languages.ProcessCalculi.MORK.Subst.lookup, List.find?]
   · exact previous
 
-theorem schema_arguments_returns (host : Effects.State) (language : LanguageDef)
+theorem schema_arguments_returns (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (schemas : List Pattern) (parameters : List TermParam) :
     PureReturns runtime [] host
@@ -199,7 +199,7 @@ macro_rules
           InferenceCettaWire.encodePattern, InferenceCettaWire.encodePatterns,
           InferenceCettaWire.encodeList, InferenceCettaWire.encodePatterns_eq_encodeList, $extra,*]))
 
-theorem arguments_returns (host : Effects.State) (language : LanguageDef)
+theorem arguments_returns (host : Effects.State) (language : LanguageDef.Source)
     (free schemaFree : List (String × TypeExpr)) (schemaBound bound : List TypeExpr)
     (schemas sources : List Pattern) (parameters : List TermParam) :
     PureReturns runtime [] host

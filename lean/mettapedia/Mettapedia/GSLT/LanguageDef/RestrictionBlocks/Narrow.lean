@@ -60,7 +60,7 @@ theorem outside_unused (count : Nat) (restrictions : List Nat) :
 
 section Narrow
 
-variable {language : LanguageDef} {block : Block} [laws : BlockSignature language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockSignature language block]
 
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext)
 

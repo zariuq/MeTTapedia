@@ -33,7 +33,7 @@ open Mettapedia.GSLT.Compilation.ClosedPremises.Installation (wrap)
 open Mettapedia.GSLT.Compilation.ClosedPremises.Installation (child)
 
 /-- Evaluate one indexed row using the recursive scanner of its language. -/
-def rowAnswers (env : RelationEnv) (l : LanguageDef) (call : Pattern → List (Witness × Pattern))
+def rowAnswers (env : RelationEnv) (l : LanguageDef.Source) (call : Pattern → List (Witness × Pattern))
     (t : Pattern) (i : Nat) (r : RewriteRule) : List (Witness × Pattern) :=
   (matchRule r t).flatMap fun initial =>
     (premisesAtUsing env l call (captureSites r) initial r.premises).filterMap fun entry =>
@@ -71,7 +71,7 @@ private theorem guard_fresh (n : Nat) : "cekK" ∉ numbered "cekArg" n := by
     rfl
   exact (by decide : "cekA".toList ≠ "cekK".toList) (takeFour.symm.trans different)
 
-private theorem bound_query (env : RelationEnv) (l : LanguageDef) (b raw : Bindings)
+private theorem bound_query (env : RelationEnv) (l : LanguageDef.Source) (b raw : Bindings)
     (unique : (b.map Prod.fst).Nodup) (sub : raw ⊆ b) (rel : String) (enabled : Bool)
     (head : String) (ps : List Pattern) (obj : Pattern)
     (matched : matchPattern (.apply head ps) obj = [raw])
@@ -88,7 +88,7 @@ private theorem bound_query (env : RelationEnv) (l : LanguageDef) (b raw : Bindi
 
 /-- A unary miss query cannot create a new binding at the return. The
 constructor pattern and its distinct variable names come from the emitter. -/
-theorem guard_answers (env : RelationEnv) (l : LanguageDef) (call : Pattern → List (Witness × Pattern))
+theorem guard_answers (env : RelationEnv) (l : LanguageDef.Source) (call : Pattern → List (Witness × Pattern))
     (stage sort head : String) (fieldSorts : List String) (xs : List Pattern)
     (arity : xs.length = fieldSorts.length) (k : Pattern) (i : Nat) (enabled : Bool)
     (tuples : env.tuples (Wire.relationName sort) [.apply head xs] = if enabled then [[.apply head xs]] else []) :
@@ -166,7 +166,7 @@ private theorem flatMap_kept {α β : Type} (xs : List α) (test : α → Bool) 
 
 /-- Candidate selection keeps the original row indices and order. The
 recursive answers still come from the entire original language. -/
-theorem stepsAt_select (env : RelationEnv) (l : LanguageDef) (fuel : Nat)
+theorem stepsAt_select (env : RelationEnv) (l : LanguageDef.Source) (fuel : Nat)
     (t : Pattern) (candidate : RewriteRule → Bool)
     (keeps : ∀ r b, b ∈ matchRule r t → candidate r = true) :
     stepsAt env l (fuel+1) t =
@@ -188,14 +188,14 @@ theorem stepsAt_select (env : RelationEnv) (l : LanguageDef) (fuel : Nat)
     simp [keeps r b hb] at dropped
   simp [answer,rowAnswers,absent]
 
-def namedReceipt (l : LanguageDef) (visible : String → Option String) (e : Witness × Pattern) :
+def namedReceipt (l : LanguageDef.Source) (visible : String → Option String) (e : Witness × Pattern) :
     Option String × (List Witness × Pattern) :=
   let n := match e.1 with
     | .rule i _ _ => (l.rewrites[i]?).bind (fun r => visible r.name)
     | _ => none
   (n,Installation.childReceipt e)
 
-theorem named_row (l : LanguageDef) (visible : String → Option String)
+theorem named_row (l : LanguageDef.Source) (visible : String → Option String)
     (env : RelationEnv) (call : Pattern → List (Witness × Pattern)) (t : Pattern)
     {i : Nat} {r : RewriteRule} (found : l.rewrites[i]? = some r) :
     (rowAnswers env l call t i r).map (namedReceipt l visible) =
@@ -224,7 +224,7 @@ theorem arm_rule {r : RewriteRule} {a : Arm} (read : arm? r = some a) : a.rule =
     · contradiction
 
 private theorem row_fire {r : RewriteRule} {a : Arm} (read : arm? r = some a)
-    (env : RelationEnv) (l : LanguageDef) (call : Pattern → List (Witness × Pattern)) (t : Pattern) (i : Nat) :
+    (env : RelationEnv) (l : LanguageDef.Source) (call : Pattern → List (Witness × Pattern)) (t : Pattern) (i : Nat) :
     rowAnswers env l call t i r = (Clause.mk a.rule a.qs).fire i call t := by
   rw [←arm_rule read]
   unfold rowAnswers Clause.fire

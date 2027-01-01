@@ -43,7 +43,7 @@ structure OrientationDecl where
   action : String
 deriving Repr, DecidableEq
 
-variable (language : LanguageDef) (decl : OrientationDecl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl)
 
 /-- The declared parameter types of a constructor. -/
 def paramTypes (label : String) : Option (List TypeExpr) :=

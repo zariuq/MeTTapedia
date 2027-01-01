@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordMachin
 import Std.Data.String.ToNat
 
 /-!
-# Official ground resolution through the authored word-machine LanguageDef
+# Official ground resolution through the authored word-machine LanguageDef.Source
 
 This module prepares the operational joint between the compact semantic
 executor and the authored `DerivationWordMachine` presentation.  The official
@@ -61,7 +61,7 @@ def start : Pattern :=
 
 /-- Iterate the genuine contextual target relation.  The frontier remains a
 list so any unintended nondeterminism or duplicate matching is observable. -/
-def rewriteRounds (base : BasePremiseEvaluator) (language : LanguageDef) :
+def rewriteRounds (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Nat → List Pattern → List Pattern
   | 0, frontier => frontier
   | fuel + 1, frontier =>

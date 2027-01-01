@@ -32,7 +32,7 @@ open Mettapedia.GSLT.Control.AuthoredEvaluation (Spec)
 def Fires (r : RewriteRule) (s t : Pattern) : Prop :=
   r.premises = [] ∧ ∃ b ∈ matchRule r s, ruleReduct? r b = some t
 
-theorem Fires.step {r s t} (fired : Fires r s t) (env : RelationEnv) {language : LanguageDef}
+theorem Fires.step {r s t} (fired : Fires r s t) (env : RelationEnv) {language : LanguageDef.Source}
     (member : r ∈ language.rewrites) : Fixed.Step env language s t := by
   obtain ⟨index,atRule⟩ := List.mem_iff_getElem?.mp member
   obtain ⟨emp,b,match_,red⟩ := fired

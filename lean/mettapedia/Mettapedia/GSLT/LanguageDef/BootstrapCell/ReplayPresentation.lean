@@ -249,24 +249,24 @@ theorem cacheLanguage_labels (cache : CacheProfile) (table : ArityTable) :
 theorem cacheLanguage_validate (cache : CacheProfile) (table : ArityTable)
     (nodup : (table.map Prod.fst).Nodup) : (cacheLanguage cache table).validate = [] := by
   have labels := cacheLanguage_labels cache table
-  unfold LanguageDef.validate
+  unfold LanguageDef.Source.validate
   simp only [List.append_eq_nil_iff]
   refine ⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · exact LanguageDef.duplicateErrors_eq_nil_of_nodup _ _ _ (by simp [cacheLanguage, LanguageDef.typeNames])
+  · exact LanguageDef.Source.duplicateErrors_eq_nil_of_nodup _ _ _ (by simp [cacheLanguage, LanguageDef.Source.typeNames])
   · rw [labels]
-    exact LanguageDef.duplicateErrors_eq_nil_of_nodup _ _ _ nodup
-  · exact LanguageDef.duplicateErrors_eq_nil_of_nodup _ _ _ (by simp [cacheLanguage])
-  · exact LanguageDef.duplicateErrors_eq_nil_of_nodup _ _ _ (by simp [cacheLanguage])
+    exact LanguageDef.Source.duplicateErrors_eq_nil_of_nodup _ _ _ nodup
+  · exact LanguageDef.Source.duplicateErrors_eq_nil_of_nodup _ _ _ (by simp [cacheLanguage])
+  · exact LanguageDef.Source.duplicateErrors_eq_nil_of_nodup _ _ _ (by simp [cacheLanguage])
   · rw [List.flatMap_eq_nil_iff]
     intro term member
     simp only [cacheLanguage, List.mem_map] at member
     obtain ⟨⟨label, arity⟩, _, rfl⟩ := member
-    simp only [LanguageDef.validateTerm, dataConstructor, cacheLanguage, LanguageDef.typeNames,
+    simp only [LanguageDef.Source.validateTerm, dataConstructor, cacheLanguage, LanguageDef.Source.typeNames,
       TermParam.typeExpr, TypeDecl.plain, List.map_cons, List.map_nil, List.mem_singleton,
-      ite_true, List.nil_append, List.append_nil, LanguageDef.validateSyntaxPattern_nil,
+      ite_true, List.nil_append, List.append_nil, LanguageDef.Source.validateSyntaxPattern_nil,
       List.flatMap_eq_nil_iff, List.mem_map, List.mem_range]
     rintro _ ⟨index, _, rfl⟩
-    exact LanguageDef.validateTypeExpr_eq_nil_of_baseNames _ _ _ (by simp [TypeExpr.baseNames])
+    exact LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames _ _ _ (by simp [TypeExpr.baseNames])
   · simp [cacheLanguage]
   · simp [cacheLanguage]
 
@@ -318,7 +318,7 @@ theorem languageHasConstructorArity_cacheLanguage (cache : CacheProfile) {table 
 
 /-! ## Fixed constructors resolve in a larger language -/
 
-theorem exists_term_of_languageHasConstructorArity {language : LanguageDef} {head : String}
+theorem exists_term_of_languageHasConstructorArity {language : LanguageDef.Source} {head : String}
     {arity : Nat} (resolves : languageHasConstructorArity language head arity = true) :
     ∃ term ∈ language.terms, term.label = head ∧ term.params.length = arity := by
   unfold languageHasConstructorArity at resolves
@@ -333,7 +333,7 @@ theorem exists_term_of_languageHasConstructorArity {language : LanguageDef} {hea
 
 /-- Fixed-constructor validity transfers to a language resolving every
 constructor the source language resolves. -/
-theorem fixedConstructorsValid_mono {source target : LanguageDef}
+theorem fixedConstructorsValid_mono {source target : LanguageDef.Source}
     (resolves : ∀ head arity, languageHasConstructorArity source head arity = true →
       languageHasConstructorArity target head arity = true)
     (pattern : Pattern) :
@@ -367,20 +367,20 @@ theorem fixedConstructorsValid_mono {source target : LanguageDef}
       exact ⟨transferHead valid.1, transferTail valid.2⟩)
     pattern
 
-theorem fixedConstructorListsValid_cons (language : LanguageDef) (pattern : Pattern)
+theorem fixedConstructorListsValid_cons (language : LanguageDef.Source) (pattern : Pattern)
     (patterns : List Pattern) :
     fixedConstructorListsValid language (pattern :: patterns) =
       (fixedConstructorsValid language pattern && fixedConstructorListsValid language patterns) := by
   rw [fixedConstructorListsValid]
 
-theorem fixedConstructorsValid_bindAt (language : LanguageDef) (name : String) :
+theorem fixedConstructorsValid_bindAt (language : LanguageDef.Source) (name : String) :
     (depth : Nat) → fixedConstructorsValid language (bindAt depth (.fvar name)) = true
   | 0 => by rw [bindAt, fixedConstructorsValid]
   | depth + 1 => by
       rw [bindAt, fixedConstructorsValid]
       exact fixedConstructorsValid_bindAt language name depth
 
-theorem fixedConstructorListsValid_boundVariables (language : LanguageDef) :
+theorem fixedConstructorListsValid_boundVariables (language : LanguageDef.Source) :
     (formals : List (String × Nat)) →
       fixedConstructorListsValid language (boundVariables formals) = true
   | [] => by rw [boundVariables, List.map_nil, fixedConstructorListsValid]
@@ -750,7 +750,7 @@ theorem baseEntries_names_nodup (definition : ValidatedCalculusLanguageDef) :
   have valid := definition.2
   simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,
     Bool.and_eq_true] at valid
-  have labels := LanguageDef.constructorLabels_nodup_of_validate_eq_nil _
+  have labels := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _
     (List.isEmpty_iff.mp valid.1.1.1.1.1)
   simpa [baseEntries, List.map_map, Function.comp_def] using labels
 
@@ -781,7 +781,7 @@ theorem resolves_in_replayTable (cache : CacheProfile) (profile : CellProfile)
 
 theorem base_resolves (cache : CacheProfile) (profile : CellProfile)
     (definition : ValidatedCalculusLanguageDef) (fresh : Fresh profile definition.1) :
-    ∀ head arity, languageHasConstructorArity definition.1.toLanguageDef head arity = true →
+    ∀ head arity, languageHasConstructorArity definition.1.toSource head arity = true →
       languageHasConstructorArity (cacheLanguage cache (replayTable profile definition.1))
         head arity = true := by
   intro head arity resolves
@@ -790,7 +790,7 @@ theorem base_resolves (cache : CacheProfile) (profile : CellProfile)
     (List.mem_append_left _ (List.mem_map_of_mem (f := fun term : GrammarRule =>
       (term.label, term.params.length)) termMember))
 
-theorem fixedConstructorListsValid_mono {source target : LanguageDef}
+theorem fixedConstructorListsValid_mono {source target : LanguageDef.Source}
     (resolves : ∀ head arity, languageHasConstructorArity source head arity = true →
       languageHasConstructorArity target head arity = true) :
     (patterns : List Pattern) → fixedConstructorListsValid source patterns = true →
@@ -871,7 +871,7 @@ theorem judgmentSchemaValid_acceptsJudgment (cache : CacheProfile) (profile : Ce
   rw [acceptsJudgment, CalculusLanguageDef.judgmentSchemaValid]
   change (((replayPresentation cache profile definition).lookupJudgment? profile.accepts
     2).isSome && fixedConstructorListsValid
-      (replayPresentation cache profile definition).toLanguageDef [goal, code]) = _
+      (replayPresentation cache profile definition).toSource [goal, code]) = _
   rw [lookupJudgment?_replayPresentation, Option.isSome_some, Bool.true_and]
   change fixedConstructorListsValid (cacheLanguage cache (replayTable profile definition))
     [goal, code] = _

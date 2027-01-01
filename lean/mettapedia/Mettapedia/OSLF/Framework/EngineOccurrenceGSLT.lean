@@ -37,7 +37,7 @@ open Mettapedia.GSLT.Core.InteractionEvent
 
 /-- An answer is witnessed by its exact numbered occurrence in the existing
 premise-aware engine, at the chosen recursive fuel. -/
-def judgment (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat) :
+def judgment (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat) :
     Judgment Pattern Pattern where
   Evidence source target :=
     { occurrence : RewriteOccurrence //
@@ -45,13 +45,13 @@ def judgment (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat) :
         occurrence.target = target }
 
 /-- The generic proof-relevant GSLT of the executable occurrence judgment. -/
-def system (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat) :
+def system (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat) :
     ProofRelevantGSLT :=
   (judgment base lang fuel).system
 
 /-- An accepted engine occurrence gives a one-step event with its original
 local rule and alternative indices retained as data. -/
-def acceptedEvent (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+def acceptedEvent (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : Pattern) (occurrence : RewriteOccurrence)
     (admitted : occurrence ∈ rewriteAtOccurrences base lang fuel source)
     (reaches : occurrence.target = target) :
@@ -61,7 +61,7 @@ def acceptedEvent (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat
   evidence := .accepted ⟨occurrence, admitted, reaches⟩
 
 /-- Recover the same numbered occurrence from a selected operational step. -/
-def eventOccurrence (base : BasePremiseEvaluator) (lang : LanguageDef)
+def eventOccurrence (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (fuel : Nat) (event : (system base lang fuel).Event) :
     RewriteOccurrence := by
   cases event with
@@ -70,7 +70,7 @@ def eventOccurrence (base : BasePremiseEvaluator) (lang : LanguageDef)
       | accepted receipt => exact receipt.val
 
 @[simp] theorem acceptedEvent_occurrence
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : Pattern) (occurrence : RewriteOccurrence)
     (admitted : occurrence ∈ rewriteAtOccurrences base lang fuel source)
     (reaches : occurrence.target = target) :
@@ -80,14 +80,14 @@ def eventOccurrence (base : BasePremiseEvaluator) (lang : LanguageDef)
 
 /-- One interaction site names the rule position, authored rule name, and
 local alternative position of an actual engine occurrence. -/
-def eventSite (base : BasePremiseEvaluator) (lang : LanguageDef)
+def eventSite (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (fuel : Nat) (event : (system base lang fuel).Event) :
     Nat × String × Nat :=
   let occurrence := eventOccurrence base lang fuel event
   (occurrence.ruleIndex, occurrence.ruleName, occurrence.alternativeIndex)
 
 @[simp] theorem acceptedEvent_site
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : Pattern) (occurrence : RewriteOccurrence)
     (admitted : occurrence ∈ rewriteAtOccurrences base lang fuel source)
     (reaches : occurrence.target = target) :
@@ -98,7 +98,7 @@ def eventSite (base : BasePremiseEvaluator) (lang : LanguageDef)
 /-- The same event family is an interaction presentation whose sites are
 the engine's actual local rule and alternative positions. -/
 def interactionPresentation (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (fuel : Nat) :
+    (lang : LanguageDef.Source) (fuel : Nat) :
     InteractionPresentation (system base lang fuel).theory where
   Site := Nat × String × Nat
   Event := fun site source target =>
@@ -109,7 +109,7 @@ def interactionPresentation (base : BasePremiseEvaluator)
 
 /-- No semantic engine step is left without an occurrence-indexed site. -/
 theorem interactionPresentation_complete
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat) :
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat) :
     (interactionPresentation base lang fuel).Complete := by
   intro source target step
   obtain ⟨evidence⟩ := (system base lang fuel).steps.witness step
@@ -119,7 +119,7 @@ theorem interactionPresentation_complete
 /-- Site annotation is an exact change of representation of one-step
 evidence: it neither duplicates an occurrence nor forgets one. -/
 def interactionEventEquiv
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : (system base lang fuel).theory.Term) :
     (Σ site, (interactionPresentation base lang fuel).Event site source target) ≃
       (system base lang fuel).steps.Evidence source target where
@@ -136,7 +136,7 @@ def interactionEventEquiv
 /-- The extensional step relation of this event system is the original
 engine result, including the premise evaluator and the selected fuel. -/
 theorem step_iff_rewriteAt
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : Pattern) :
     (system base lang fuel).theory.Step
         (.query source) (.answer source target) ↔
@@ -159,7 +159,7 @@ theorem step_iff_rewriteAt
 
 /-- Erasure recovers precisely the fixed-input reference witnesses of bounded depth. -/
 theorem step_iff_stepAt
-    (env : RelationEnv) (lang : LanguageDef) (fuel : Nat)
+    (env : RelationEnv) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : Pattern) :
     (system (engineBasePremises env) lang fuel).theory.Step
         (.query source) (.answer source target) ↔
@@ -169,7 +169,7 @@ theorem step_iff_stepAt
 
 /-- Quantifying over the fuel recovers the complete fixed-input relation. -/
 theorem some_fuel_step_iff_step
-    (env : RelationEnv) (lang : LanguageDef)
+    (env : RelationEnv) (lang : LanguageDef.Source)
     (source target : Pattern) :
     (∃ fuel, (system (engineBasePremises env) lang fuel).theory.Step
       (.query source) (.answer source target)) ↔
@@ -180,7 +180,7 @@ theorem some_fuel_step_iff_step
 condition for two fixed-endpoint event witnesses to differ is that their
 numbered occurrences differ. -/
 theorem acceptedEvent_ne_of_occurrence_ne
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (fuel : Nat)
     (source target : Pattern) (first second : RewriteOccurrence)
     (firstAdmitted : first ∈ rewriteAtOccurrences base lang fuel source)
     (secondAdmitted : second ∈ rewriteAtOccurrences base lang fuel source)

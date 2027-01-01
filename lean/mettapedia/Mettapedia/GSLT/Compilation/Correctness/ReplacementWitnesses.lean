@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Match
 open MatchOrder (Names keys pattern localNames returning)
 open Control.OperatorTemplates (Action term)
 
-variable {f : Action} {index : Nat → Nat} {k : Syntax.LanguageDef}
+variable {f : Action} {index : Nat → Nat} {k : Syntax.LanguageDef.Source}
     {env : Engine.RelationEnv} {T : Setoid Pattern}
 
 private theorem kept {scope : Option Frame} {bs cs : Bindings} {a : FreshnessCondition}

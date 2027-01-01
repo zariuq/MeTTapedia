@@ -83,7 +83,7 @@ theorem forest_iff (ds es : List Witness) :
 termination_by structural ds
 end
 
-variable (k : Syntax.LanguageDef) (other : Engine.RelationEnv)
+variable (k : Syntax.LanguageDef.Source) (other : Engine.RelationEnv)
 
 def receive (x : Pattern) (w : Witness) (y : Pattern) : Option Witness :=
   (step f index k w).filter fun d => related f index w d &&
@@ -101,7 +101,7 @@ theorem available (x y : Pattern) (w : Witness) :
     ∃ d, Carries f index w d ∧ StepValid other k (term f x) d (term f y) := by
   simp only [Option.isSome_iff_exists,receive_iff]
 
-variable (l : Syntax.LanguageDef) (env : Engine.RelationEnv)
+variable (l : Syntax.LanguageDef.Source) (env : Engine.RelationEnv)
 
 def transfer (x : Pattern) (w : Witness) : Option (Witness × Pattern) := do
   let y ← checkStep env l x w

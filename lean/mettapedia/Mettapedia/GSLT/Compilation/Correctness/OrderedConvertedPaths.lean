@@ -33,7 +33,7 @@ open ContextualReduction (segment)
 open EvaluationScopedValues (scope)
 open Route (observation)
 
-variable {E : RelationEnv} {L : LanguageDef} {X Y : Setoid Pattern}
+variable {E : RelationEnv} {L : LanguageDef.Source} {X Y : Setoid Pattern}
     {x y : Pattern} {cs : List Call}
 
 abbrev Pairs := List (Pattern × Pattern)
@@ -72,7 +72,7 @@ theorem exact_join (h : Connects x y cs) (X : Setoid Pattern) : Joins X x y cs :
 theorem Joins.more (h : Joins X x y cs) (larger : ∀ a b, X.r a b → Y.r a b) :
     Joins Y x y cs := ⟨h.1,fun p mem => larger _ _ (h.2 p mem)⟩
 
-def Admitted (E : RelationEnv) (L : LanguageDef) (c : Call) :=
+def Admitted (E : RelationEnv) (L : LanguageDef.Source) (c : Call) :=
   StepValid E L c.start c.proof c.finish (.equational (equivalentSetoid E L))
 
 theorem trace (connected : Joins (equivalentSetoid E L) x y cs)

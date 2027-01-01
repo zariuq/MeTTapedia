@@ -61,7 +61,7 @@ theorem submitted_iff : (∃ e, r.submitted γ e) ↔ r.Ready γ :=
 which object rules request it. -/
 def grant (u : Use) := ∃ q, r.request γ u = some q ∧ r.Derives q
 
-def supply (language : LanguageDef) : Supply where
+def supply (language : LanguageDef.Source) : Supply where
   language := language
   ambient := env
   grant := r.grant γ
@@ -95,7 +95,7 @@ def issue (e : r.ScopeEvidence γ) (ps : List r.Reply) : Option Engine.RelationE
     some (RelationReads.extend env (ps.map (·.use)))
   else none
 
-theorem providers (l : LanguageDef) (table : Engine.RelationEnv) :
+theorem providers (l : LanguageDef.Source) (table : Engine.RelationEnv) :
     (∃ e ps, r.issue γ env e ps = some table) ↔
       r.Ready γ ∧ ∃ f : (r.supply γ env l).Batch, f.provider = table := by
   constructor

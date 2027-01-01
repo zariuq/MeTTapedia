@@ -74,7 +74,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The raw assignment agrees with every typed variable image. Positions
 outside the source context are deliberately unconstrained. -/
@@ -229,7 +229,7 @@ def metaArities (rule : RewriteRule) (spec : RuleBindingSpec) :
 
 /-- Structural source admission precedes adjoining the computed arities to
 the existing constructor signature. Premises remain on the original rule. -/
-def compileMetaArities? (language : LanguageDef) (rule : RewriteRule)
+def compileMetaArities? (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) : Option (List (MetaArity (signatureOf language))) :=
   if decide (rule.bindings = some spec) && admittedFor rule spec &&
       dependencySortsDeclared language spec then
@@ -491,7 +491,7 @@ theorem boundPosition?_complete : ∀ {bound : List TypeExpr} {sort : TypeExpr}
 
 /-- Elaborate the variable-spine fragment in declared dependency order.
 Every supplied term is checked at its dependency sort and context position. -/
-def elaborateVariableArguments? (language : LanguageDef) (bound : List TypeExpr) :
+def elaborateVariableArguments? (language : LanguageDef.Source) (bound : List TypeExpr) :
     (patterns : List Pattern) → (dependencies : List TypeExpr) →
       Option (DependencyArguments (language := language) dependencies bound)
   | [], [] => some .nil
@@ -604,7 +604,7 @@ theorem elaborateVariableArguments?_iff (bound : List TypeExpr)
 
 /-- A compiled occurrence retains its actual source declaration position,
 requested result sort, exact dependency context, and original site/path. -/
-structure CompiledOccurrence (language : LanguageDef) (rule : RewriteRule)
+structure CompiledOccurrence (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (bound : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) where
   index : Fin rule.typeContext.length
@@ -702,7 +702,7 @@ theorem source_occurrence_readback_iff {locals ambient : List TypeExpr}
 
 end CompiledOccurrence
 
-def occurrenceCandidate? (language : LanguageDef) (rule : RewriteRule)
+def occurrenceCandidate? (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (bound : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr)
     (index : Fin rule.typeContext.length) :
@@ -726,7 +726,7 @@ def occurrenceCandidate? (language : LanguageDef) (rule : RewriteRule)
 /-- Search original declaration positions only after source binding
 admission. The executable first fragment requires variable spines; the
 typed substitution theorem above also covers general dependency terms. -/
-def elaborateOccurrence? (language : LanguageDef) (rule : RewriteRule)
+def elaborateOccurrence? (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (bound : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :
     Option (CompiledOccurrence language rule spec bound site path name sort) :=
@@ -873,15 +873,15 @@ theorem elaborateOccurrence?_isSome_iff (rule : RewriteRule) (spec : RuleBinding
     exact elaborateOccurrence?_complete attached admitted declared compiled supported
 
 /-- Select the rule and its metadata from their physical positions in the
-canonical `LanguageDef`. The occurrence receipt retains that same rule,
+canonical `LanguageDef.Source`. The occurrence receipt retains that same rule,
 including all its premises; it is not a new operational rule. -/
-abbrev AuthoredOccurrence (language : LanguageDef)
+abbrev AuthoredOccurrence (language : LanguageDef.Source)
     (ruleIndex : Fin language.rewrites.length) (bound : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :=
   (spec : RuleBindingSpec) ×
     CompiledOccurrence language (language.rewrites.get ruleIndex) spec bound site path name sort
 
-def elaborateAuthoredOccurrence? (language : LanguageDef)
+def elaborateAuthoredOccurrence? (language : LanguageDef.Source)
     (ruleIndex : Fin language.rewrites.length) (bound : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :
     Option (AuthoredOccurrence language ruleIndex bound site path name sort) :=
@@ -1483,7 +1483,7 @@ end InputRecovery
 /-- Input admission retains the existing compiled occurrence and earns
 its stronger inverse-spine property from the same source execution. The
 local context has exactly the binder depth of that occurrence address. -/
-structure CompiledInputOccurrence (language : LanguageDef) (rule : RewriteRule)
+structure CompiledInputOccurrence (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) where
   compiled : CompiledOccurrence language rule spec locals site path name sort
@@ -1498,7 +1498,7 @@ structure CompiledInputOccurrence (language : LanguageDef) (rule : RewriteRule)
 /-- The additional input checks run after the shared sorted occurrence
 codec. They reject repeated dependency images and a caller-local context
 whose length does not match the actual authored address. -/
-def elaborateInputOccurrence? (language : LanguageDef) (rule : RewriteRule)
+def elaborateInputOccurrence? (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :
     Option (CompiledInputOccurrence language rule spec locals site path name sort) :=
@@ -1572,13 +1572,13 @@ theorem elaborateInputOccurrence?_source_iff (rule : RewriteRule) (spec : RuleBi
 
 /-- Select the input occurrence from the physical canonical rule position,
 without replacing the rule or its premises with a new operational row. -/
-abbrev AuthoredInputOccurrence (language : LanguageDef)
+abbrev AuthoredInputOccurrence (language : LanguageDef.Source)
     (ruleIndex : Fin language.rewrites.length) (locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :=
   (spec : RuleBindingSpec) ×
     CompiledInputOccurrence language (language.rewrites.get ruleIndex) spec locals site path name sort
 
-def elaborateAuthoredInputOccurrence? (language : LanguageDef)
+def elaborateAuthoredInputOccurrence? (language : LanguageDef.Source)
     (ruleIndex : Fin language.rewrites.length) (locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :
     Option (AuthoredInputOccurrence language ruleIndex locals site path name sort) :=
@@ -1826,7 +1826,7 @@ namespace SchemaElaboration
 
 variable {rule : RewriteRule} {spec : RuleBindingSpec}
 
-abbrev SchemaSignature (language : LanguageDef) (rule : RewriteRule)
+abbrev SchemaSignature (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) :=
   withMetas (signatureOf language) (metaArities rule spec)
 
@@ -1974,14 +1974,14 @@ theorem CompiledInputOccurrence.readback
 
 /-- Source occurrence evidence keeps the original rule, site, address,
 dependency metadata and the context computed along the constructor path. -/
-abbrev InputEvidence (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :=
+abbrev InputEvidence (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :=
   (site : RulePatternSite) × (locals : List TypeExpr) × (path : List Nat) ×
     (name : String) × (sort : TypeExpr) ×
       CompiledInputOccurrence language rule spec locals site path name sort
 
 /-- One successful recursive translation retains its intrinsic schema,
 exact original representation and existing recursive matcher admission. -/
-structure CompiledSchema (language : LanguageDef) (rule : RewriteRule)
+structure CompiledSchema (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr) (source : Pattern) (sort : TypeExpr) where
   term : Term (SchemaSignature language rule spec) (locals ++ []) sort
   source_readback : readback term = source
@@ -2026,16 +2026,16 @@ def parameterBody? : (parameter : TermParam) → (source : Pattern) →
 
 /-- All physical declarations with this label are considered together.
 A unique-label profile rejects ambiguity rather than choosing by order. -/
-def constructorCandidates (language : LanguageDef) (label : String) :
+def constructorCandidates (language : LanguageDef.Source) (label : String) :
     List (Fin language.terms.length) :=
   (List.finRange language.terms.length).filter fun index =>
     (language.terms.get index).label == label
 
-structure SelectedConstructor (language : LanguageDef) (label : String) where
+structure SelectedConstructor (language : LanguageDef.Source) (label : String) where
   index : Fin language.terms.length
   unique : constructorCandidates language label = [index]
 
-def selectConstructor? (language : LanguageDef) (label : String) :
+def selectConstructor? (language : LanguageDef.Source) (label : String) :
     Option (SelectedConstructor language label) :=
   match candidates : constructorCandidates language label with
   | [index] => some { index := index, unique := candidates }
@@ -2064,7 +2064,7 @@ theorem selectConstructor?_complete {label : String}
 
 /-- Arguments carry exactly the existing declaration's parameter arities;
 their source order and binder wrappers are checked recursively. -/
-structure CompiledConstructorArguments (language : LanguageDef) (rule : RewriteRule)
+structure CompiledConstructorArguments (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr)
     (parameters : List TermParam) (sources : List Pattern) where
   arity : List (List TypeExpr × TypeExpr)
@@ -2076,7 +2076,7 @@ structure CompiledConstructorArguments (language : LanguageDef) (rule : RewriteR
   inputOccurrences : List (InputEvidence language rule spec)
   constructorOccurrences : List (List Nat × Fin language.terms.length)
 
-abbrev CompiledConstructorArguments.nil (language : LanguageDef) (rule : RewriteRule)
+abbrev CompiledConstructorArguments.nil (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr) :
     CompiledConstructorArguments language rule spec locals [] [] :=
   { arity := [], scopes := .nil, arguments := .nil, source_readback := rfl,
@@ -2214,7 +2214,7 @@ def CompiledSchema.constructor {locals : List TypeExpr} {label : String}
 
 /-- Ordered element occurrences retain their number, order and independent
 source addresses in the existing finite argument family. -/
-structure CompiledVectorElements (language : LanguageDef) (rule : RewriteRule)
+structure CompiledVectorElements (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr)
     (sources : List Pattern) (elementSort : TypeExpr) where
   arguments : Args (SchemaSignature language rule spec)
@@ -2225,7 +2225,7 @@ structure CompiledVectorElements (language : LanguageDef) (rule : RewriteRule)
   inputOccurrences : List (InputEvidence language rule spec)
   constructorOccurrences : List (List Nat × Fin language.terms.length)
 
-abbrev CompiledVectorElements.nil (language : LanguageDef) (rule : RewriteRule)
+abbrev CompiledVectorElements.nil (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr) (elementSort : TypeExpr) :
     CompiledVectorElements language rule spec locals [] elementSort :=
   {
@@ -2282,12 +2282,12 @@ def CompiledSchema.vector {locals : List TypeExpr} {sources : List Pattern}
 
 /-- Bare vector selection reuses the existing source checker's declaration
 view. Multiple physical representation authorities are refused explicitly. -/
-def vectorConstructorCandidates (language : LanguageDef) (category : String) :
+def vectorConstructorCandidates (language : LanguageDef.Source) (category : String) :
     List (Fin language.terms.length) :=
   (List.finRange language.terms.length).filter fun index =>
     (bareCollectionElementType? (language.terms.get index) .vec (.base category)).isSome
 
-structure SelectedVectorConstructor (language : LanguageDef) (category : String) where
+structure SelectedVectorConstructor (language : LanguageDef.Source) (category : String) where
   index : Fin language.terms.length
   unique : vectorConstructorCandidates language category = [index]
   parameterName : String
@@ -2295,7 +2295,7 @@ structure SelectedVectorConstructor (language : LanguageDef) (category : String)
   shape : (language.terms.get index).bareParams = [.simple parameterName (.collection .vec elementSort)]
   categorized : (language.terms.get index).category = category
 
-def selectVectorConstructor? (language : LanguageDef) (category : String) :
+def selectVectorConstructor? (language : LanguageDef.Source) (category : String) :
     Option (SelectedVectorConstructor language category) :=
   match candidates : vectorConstructorCandidates language category with
   | [index] =>
@@ -2421,7 +2421,7 @@ abbrev CompiledSchema.bound {locals : List TypeExpr} {index : Nat} {sort : TypeE
 
 /-- Input matching retains exactly its established injective-spine evidence.
 The output operation does not weaken this assembly. -/
-def inputAssembly (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def inputAssembly (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) : Assembly (CompiledSchema language rule spec) where
   bound locals index sort :=
     match found : boundPosition? locals index sort with
@@ -2460,19 +2460,19 @@ def inputAssembly (language : LanguageDef) (rule : RewriteRule) (spec : RuleBind
 
 /-- Input matching specializes the common source traversal. Its assembly
 retains the established inverse-spine checks and occurrence receipts. -/
-def compileSchemaWithFuel? (language : LanguageDef) (rule : RewriteRule)
+def compileSchemaWithFuel? (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) :
     Nat → (locals : List TypeExpr) → (path : List Nat) →
       (source : Pattern) → (sort : TypeExpr) →
         Option (CompiledSchema language rule spec locals source sort) :=
   (inputAssembly language rule spec site).walk
 
-private theorem compileSchemaWithFuel?_zero (language : LanguageDef) (rule : RewriteRule)
+private theorem compileSchemaWithFuel?_zero (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) (locals : List TypeExpr) (path : List Nat)
     (source : Pattern) (sort : TypeExpr) :
     compileSchemaWithFuel? language rule spec site 0 locals path source sort = none := rfl
 
-private theorem compileSchemaWithFuel?_succ (language : LanguageDef) (rule : RewriteRule)
+private theorem compileSchemaWithFuel?_succ (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) (fuel : Nat)
     (locals : List TypeExpr) (path : List Nat) (source : Pattern) (sort : TypeExpr) :
     compileSchemaWithFuel? language rule spec site (fuel + 1) locals path source sort =
@@ -2577,11 +2577,11 @@ theorem Assembly.walk_invariant {family : List TypeExpr → Pattern → TypeExpr
 
 
 /-- An observation of a successfully compiled node at its original source site. -/
-abbrev InputObservation (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :=
+abbrev InputObservation (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :=
   (locals : List TypeExpr) → (path : List Nat) → (source : Pattern) → (sort : TypeExpr) →
     CompiledSchema language rule spec locals source sort → Prop
 
-abbrev InputCompiler (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :=
+abbrev InputCompiler (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :=
   (locals : List TypeExpr) → (path : List Nat) → (source : Pattern) → (sort : TypeExpr) →
     Option (CompiledSchema language rule spec locals source sort)
 
@@ -2789,7 +2789,7 @@ original premises and independently checked source typing. No premise is
 removed or reinterpreted by this term-elaboration boundary. The occurrence
 retains its complete spelling. Only the index of the intrinsic matcher
 projects to binder positions. -/
-structure AuthoredSchema (language : LanguageDef) (ruleIndex : Fin language.rewrites.length)
+structure AuthoredSchema (language : LanguageDef.Source) (ruleIndex : Fin language.rewrites.length)
     (site : RulePatternSite) (sort : TypeExpr) where
   spec : RuleBindingSpec
   attached : (language.rewrites.get ruleIndex).bindings = some spec
@@ -2805,7 +2805,7 @@ structure AuthoredSchema (language : LanguageDef) (ruleIndex : Fin language.rewr
 contexts come from declaration scopes and structural binder types, while the
 original source checker supplies a typing derivation for the named pattern.
 Its comparison with the intrinsic syntax is insensitive to labels. -/
-def elaborateAuthoredSchema? (language : LanguageDef)
+def elaborateAuthoredSchema? (language : LanguageDef.Source)
     (ruleIndex : Fin language.rewrites.length) (site : RulePatternSite) (sort : TypeExpr) :
     Option (AuthoredSchema language ruleIndex site sort) := do
   let rule := language.rewrites.get ruleIndex
@@ -2870,7 +2870,7 @@ theorem elaborateAuthoredSchema?_source {ruleIndex : Fin language.rewrites.lengt
         [] compiled.source sort :=
   ⟨compiled.atSite, compiled.compiled.source_readback, compiled.source_typed⟩
 
-def emptySubstitution (language : LanguageDef) : Sub (signatureOf language) [] [] :=
+def emptySubstitution (language : LanguageDef.Source) : Sub (signatureOf language) [] [] :=
   fun _ position => nomatch position
 
 theorem emptySubstitution_eq_identity :
@@ -2915,7 +2915,7 @@ theorem ParameterScope.ordered {parameter : TermParam} {binders : List TypeExpr}
   | multiAbstraction binders name domain codomain count => exact .multiLambda count [] body supported
   | multiAbstractionBase binders name sort count => exact .multiLambda count [] body supported
 
-private theorem constructor_children_ordered (language : LanguageDef) (rule : RewriteRule)
+private theorem constructor_children_ordered (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec)
     (compile : (locals : List TypeExpr) → (path : List Nat) → (source : Pattern) → (sort : TypeExpr) →
       Option (CompiledSchema language rule spec locals source sort))
@@ -2955,7 +2955,7 @@ private theorem constructor_children_ordered (language : LanguageDef) (rule : Re
                         exact ParameterScope.ordered body.scope (children _ _ _ _ head headFound)
                       · exact induction (offset + 1) parameters tail tailFound pattern member
 
-private theorem vector_children_ordered (language : LanguageDef) (rule : RewriteRule)
+private theorem vector_children_ordered (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec)
     (compile : (locals : List TypeExpr) → (path : List Nat) → (source : Pattern) → (sort : TypeExpr) →
       Option (CompiledSchema language rule spec locals source sort))
@@ -2987,7 +2987,7 @@ private theorem vector_children_ordered (language : LanguageDef) (rule : Rewrite
 /-- Structural support is earned from the actual declaration-derived source
 compiler. In particular its refusal of unordered collections and rests is
 retained, rather than supplied as a typing assumption to the native matcher. -/
-theorem compileSchemaWithFuel?_ordered (language : LanguageDef) (rule : RewriteRule)
+theorem compileSchemaWithFuel?_ordered (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) (fuel : Nat) :
     ∀ locals path source sort (compiled : CompiledSchema language rule spec locals source sort),
       compileSchemaWithFuel? language rule spec site fuel locals path source sort = some compiled →
@@ -3066,7 +3066,7 @@ theorem elaborateAuthoredSchema?_compilation {ruleIndex : Fin language.rewrites.
           · simp only [reduceCtorEq] at found
 
 /-- Successful elaboration gives an ordered traversal of the compiled schema's label-free source pattern. -/
-theorem elaborateAuthoredSchema?_ordered (language : LanguageDef)
+theorem elaborateAuthoredSchema?_ordered (language : LanguageDef.Source)
     {ruleIndex : Fin language.rewrites.length} {site : RulePatternSite} {sort : TypeExpr}
     (compiled : AuthoredSchema language ruleIndex site sort)
     (found : elaborateAuthoredSchema? language ruleIndex site sort = some compiled) :
@@ -3123,7 +3123,7 @@ theorem orderedPattern_eraseBinderMetadata_iff (pattern : Pattern) :
         exact (inductionHypothesis element elementMember).mpr (children element elementMember)
 
 /-- The site's own pattern, binder labels included, is ordered as well. -/
-theorem elaborateAuthoredSchema?_site_ordered (language : LanguageDef)
+theorem elaborateAuthoredSchema?_site_ordered (language : LanguageDef.Source)
     {ruleIndex : Fin language.rewrites.length} {site : RulePatternSite} {sort : TypeExpr}
     (compiled : AuthoredSchema language ruleIndex site sort)
     (found : elaborateAuthoredSchema? language ruleIndex site sort = some compiled)
@@ -3342,12 +3342,12 @@ theorem ObjectProjection.readback {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- Inspect a typed object's declaration rather than rerunning its raw
 reifier. A successful row names the unique physical authored authority. -/
-def canonicalConstructor? (language : LanguageDef) (declaration : GrammarRule) : Bool :=
+def canonicalConstructor? (language : LanguageDef.Source) (declaration : GrammarRule) : Bool :=
   match selectConstructor? language declaration.label with
   | none => false
   | some selected => decide (language.terms.get selected.index = declaration)
 
-def canonicalVectorConstructor? (language : LanguageDef) (declaration : GrammarRule)
+def canonicalVectorConstructor? (language : LanguageDef.Source) (declaration : GrammarRule)
     (parameterName : String) (elementSort : TypeExpr) : Bool :=
   match selectVectorConstructor? language declaration.category with
   | none => false
@@ -3938,7 +3938,7 @@ private theorem injPrefix_shared_sorts {S : Signature} {M : List (MetaArity S)} 
 /-- The actual schema codec recovers every independently canonical object at
 its supplied result sort and ordered context. The induction follows the
 original source height and retains every constructor's physical selection. -/
-theorem compileSchemaWithFuel?_canonical (language : LanguageDef) (rule : RewriteRule)
+theorem compileSchemaWithFuel?_canonical (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) (fuel : Nat) :
     ∀ (bound : List TypeExpr) (path : List Nat) {sort : TypeExpr}
       (term : Term (signatureOf language) bound sort), CanonicalObject term →
@@ -4168,7 +4168,7 @@ end ObjectRoundtrip
 /-- Target admission retains the same constructor codec and an independent
 object typing check in the exact caller context. No free schema name becomes
 an object constant or an arbitrary metavariable assignment. -/
-structure ReifiedTarget (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+structure ReifiedTarget (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) where
   compiled : CompiledSchema language rule spec bound source sort
   projection : ObjectProjection compiled.term
@@ -4187,7 +4187,7 @@ theorem ReifiedTarget.readback {rule : RewriteRule} {spec : RuleBindingSpec}
     erase target.term = source :=
   target.projection.readback.trans target.compiled.source_readback
 
-def reifyTargetWithFuel? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def reifyTargetWithFuel? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (fuel : Nat) (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) :
     Option (ReifiedTarget language rule spec bound source sort) := do
   if typed : checkHasType language FreeTypeContext.empty bound source sort = true then
@@ -4204,7 +4204,7 @@ def reifyTargetWithFuel? (language : LanguageDef) (rule : RewriteRule) (spec : R
   else none
 
 /-- The public target codec reuses the original source-height budget. -/
-def reifyTarget? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def reifyTarget? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) :
     Option (ReifiedTarget language rule spec bound source sort) :=
   reifyTargetWithFuel? language rule spec (sourceHeight source) bound source sort
@@ -4225,7 +4225,7 @@ theorem ObjectProjection.canonical_preimage_iff {rule : RewriteRule} {spec : Rul
   · intro admitted
     exact ⟨projected.term, admitted, projected.embedding⟩
 
-theorem reifyTargetWithFuel?_isSome_iff (language : LanguageDef) (rule : RewriteRule)
+theorem reifyTargetWithFuel?_isSome_iff (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (fuel : Nat) (bound : List TypeExpr)
     (source : Pattern) (sort : TypeExpr) :
     (reifyTargetWithFuel? language rule spec fuel bound source sort).isSome = true ↔
@@ -4272,7 +4272,7 @@ theorem reifyTargetWithFuel?_isSome_iff (language : LanguageDef) (rule : Rewrite
   · rename_i untyped
     simp [untyped]
 
-theorem reifyTarget?_isSome_iff (language : LanguageDef) (rule : RewriteRule)
+theorem reifyTarget?_isSome_iff (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) :
     (reifyTarget? language rule spec bound source sort).isSome = true ↔
       checkHasType language FreeTypeContext.empty bound source sort = true ∧
@@ -4318,7 +4318,7 @@ theorem ReifiedTarget.object_readback {rule : RewriteRule} {spec : RuleBindingSp
 
 /-- This projection forgets only the receipt fields of the actual checked
 target codec. Its result remains an existing intrinsically typed object. -/
-def reifiedObject? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def reifiedObject? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) :
     Option (Term (signatureOf language) bound sort) :=
   (reifyTarget? language rule spec bound source sort).map ReifiedTarget.object
@@ -4449,7 +4449,7 @@ theorem CanonicalObject.literal_comparison_iff (rule : RewriteRule) (spec : Rule
 
 /-- The raw-target admission policy is exactly representability by an
 independently canonical object at the caller's declared context and sort. -/
-theorem reifyTarget?_canonical_iff (language : LanguageDef) (rule : RewriteRule)
+theorem reifyTarget?_canonical_iff (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) :
     (reifyTarget? language rule spec bound source sort).isSome = true ↔
       ∃ object : Term (signatureOf language) bound sort,
@@ -4751,7 +4751,7 @@ theorem metaName_injective (admitted : admittedFor rule spec = true) :
     (hi := firstBound) (hj := secondBound)).mp
   simpa only [metaName, List.get_eq_getElem, List.getElem_map] using same
 
-abbrev TypedAccumulator (language : LanguageDef) (rule : RewriteRule)
+abbrev TypedAccumulator (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) := MAcc (signatureOf language) (metaArities rule spec) []
 
 /-- Correspondence observes the raw first lookup at each actual declaration
@@ -6018,7 +6018,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
 variable {rule : RewriteRule} {spec : RuleBindingSpec}
 
-abbrev Bodies (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :=
+abbrev Bodies (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :=
   (index : Fin (metaArities (language := language) rule spec).length) →
     Term (signatureOf language) ((metaArities rule spec).get index).1
       ((metaArities rule spec).get index).2
@@ -6854,7 +6854,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
 variable {rule : RewriteRule} {spec : RuleBindingSpec}
 
-abbrev AmbientBodies (language : LanguageDef) (rule : RewriteRule)
+abbrev AmbientBodies (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient : List TypeExpr) :=
   ContextualAssignment (signatureOf language) (metaArities rule spec) ambient
 
@@ -8622,7 +8622,7 @@ namespace Controls
 def t : TypeExpr := .base "T"
 def u : TypeExpr := .base "U"
 
-def exampleLanguage : LanguageDef := LanguageDef.ofCore "ScopedDependencyFragment"
+def exampleLanguage : LanguageDef.Source := LanguageDef.Source.ofRows "ScopedDependencyFragment"
   [TypeDecl.plain "T", TypeDecl.plain "U"] [] [] []
 
 def spec : RuleBindingSpec where
@@ -8748,13 +8748,13 @@ theorem duplicate_declarations_are_refused :
 theorem detached_binding_spec_is_refused :
     compileMetaArities? exampleLanguage rule omittedSpines = none := by decide +kernel
 
-def authoredLanguage : LanguageDef := { exampleLanguage with rewrites := [rule] }
+def authoredLanguage : LanguageDef.Source := { exampleLanguage with rewrites := [rule] }
 
 theorem canonical_rule_position_compiles :
     (elaborateAuthoredOccurrence? authoredLanguage ⟨0, by decide⟩ [u, t]
       .right [0, 0] "P" t).isSome = true := by decide +kernel
 
-def absentBindingLanguage : LanguageDef :=
+def absentBindingLanguage : LanguageDef.Source :=
   { exampleLanguage with rewrites := [{ rule with bindings := none }] }
 
 theorem absent_attached_metadata_is_refused :
@@ -8884,7 +8884,7 @@ def differingDepthRule : RewriteRule := { rule with
   bindings := some differingDepthSpec
   right := .lambda none (.lambda none (.lambda none (.fvar "P"))) }
 
-def differingDepthLanguage : LanguageDef := { exampleLanguage with rewrites := [differingDepthRule] }
+def differingDepthLanguage : LanguageDef.Source := { exampleLanguage with rewrites := [differingDepthRule] }
 
 theorem differing_depths_are_admitted :
     (elaborateAuthoredInputOccurrence? differingDepthLanguage ⟨0, by decide⟩ [u, t]
@@ -8936,7 +8936,7 @@ def scopedConstructor : GrammarRule where
   params := [.abstraction "body" (.arrow u t)]
   syntaxPattern := [.terminal "box", .nonTerminal "body"]
 
-def constructorLanguage : LanguageDef := { exampleLanguage with terms := [scopedConstructor] }
+def constructorLanguage : LanguageDef.Source := { exampleLanguage with terms := [scopedConstructor] }
 
 def boxOperator : Operator constructorLanguage t :=
   .constructor scopedConstructor (by simp [constructorLanguage])
@@ -9008,8 +9008,8 @@ def recursiveRule : RewriteRule :=
     premises := [.freshness ⟨"unused", .apply "ScopedZero" []⟩],
     left := recursiveSource, right := .apply "ScopedZero" [], bindings := some recursiveSpec }
 
-def recursiveLanguage : LanguageDef :=
-  LanguageDef.ofCore "recursive-scoped-codec" ["T", "U"]
+def recursiveLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "recursive-scoped-codec" ["T", "U"]
     [pairDeclaration, boxDeclaration, closedDeclaration] [] [recursiveRule]
 
 def recursiveIndex : Fin recursiveLanguage.rewrites.length := ⟨0, by decide⟩
@@ -9204,8 +9204,8 @@ def multipleSource : Pattern := .apply "ScopedMany" [.multiLambda 2 [] (.bvar 1)
 def multipleRule : RewriteRule :=
   { name := "multiple-scope-input", typeContext := [], premises := [],
     left := multipleSource, right := multipleSource, bindings := some { dependencies := [] } }
-def multipleLanguage : LanguageDef :=
-  LanguageDef.ofCore "multiple-scoped-codec" [TypeDecl.plain "T", TypeDecl.plain "U"]
+def multipleLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "multiple-scoped-codec" [TypeDecl.plain "T", TypeDecl.plain "U"]
     [multipleDeclaration] [] [multipleRule]
 
 theorem declared_multiple_binder_source_accepted :
@@ -9229,7 +9229,7 @@ def vectorRule : RewriteRule :=
   { recursiveRule with
     left := vectorSource
     right := .collection .vec [.apply "ScopedZero" []] none }
-def vectorLanguage : LanguageDef := { recursiveLanguage with rewrites := [vectorRule] }
+def vectorLanguage : LanguageDef.Source := { recursiveLanguage with rewrites := [vectorRule] }
 
 theorem ordered_vector_source_accepted :
     (elaborateAuthoredSchema? vectorLanguage ⟨0, by decide⟩ .left (.collection .vec t)).isSome = true := by
@@ -9274,8 +9274,8 @@ def bareVectorSource : Pattern :=
 def bareVectorRule : RewriteRule :=
   { name := "bare-vector-input", typeContext := [], premises := [], left := bareVectorSource,
     right := bareVectorSource, bindings := some { dependencies := [] } }
-def bareVectorLanguage : LanguageDef :=
-  LanguageDef.ofCore "bare-vector-scoped-codec" [TypeDecl.plain "T", TypeDecl.plain "U"]
+def bareVectorLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "bare-vector-scoped-codec" [TypeDecl.plain "T", TypeDecl.plain "U"]
     [bareVectorDeclaration, closedDeclaration] [] [bareVectorRule]
 
 theorem declared_bare_vector_source_accepted :
@@ -9296,7 +9296,7 @@ theorem bare_vector_original_shape_retained :
   exact compiledBareVector.comparison_eq_of_canonical (authored := bareVectorSource) rfl
     (by decide +kernel)
 
-def ambiguousBareVectorLanguage : LanguageDef :=
+def ambiguousBareVectorLanguage : LanguageDef.Source :=
   { bareVectorLanguage with terms := [bareVectorDeclaration, closedDeclaration,
       { bareVectorDeclaration with label := "OtherScopedItems" }] }
 
@@ -9321,7 +9321,7 @@ theorem empty_direct_vector_accepted :
 
 def wrongDependencySortDeclaration : GrammarRule :=
   { boxDeclaration with params := [.abstractionNamed (some "declared-t") "body" (.arrow t t)] }
-def wrongDependencySortLanguage : LanguageDef :=
+def wrongDependencySortLanguage : LanguageDef.Source :=
   { recursiveLanguage with terms := [pairDeclaration, wrongDependencySortDeclaration, closedDeclaration] }
 
 theorem ordinary_typing_does_not_check_dependency_image :
@@ -9345,7 +9345,7 @@ theorem wrong_occurrence_depth_refused :
 def missingDependencySpec : RuleBindingSpec := { recursiveSpec with dependencies := [] }
 def missingDependencyRule : RewriteRule :=
   { recursiveRule with bindings := some missingDependencySpec }
-def missingDependencyLanguage : LanguageDef :=
+def missingDependencyLanguage : LanguageDef.Source :=
   { recursiveLanguage with rewrites := [missingDependencyRule] }
 
 theorem missing_dependency_refused :
@@ -9357,7 +9357,7 @@ def namedWrapperRule : RewriteRule :=
     left := .apply "ScopedPair"
       [.apply "ScopedBox" [.lambda (some "display-u") (.fvar "P")],
        .apply "ScopedBox" [.lambda none (.fvar "P")]] }
-def namedWrapperLanguage : LanguageDef :=
+def namedWrapperLanguage : LanguageDef.Source :=
   { recursiveLanguage with rewrites := [namedWrapperRule] }
 
 /-- Positive control: a binder label is presentation data, so the wrapper that
@@ -9385,7 +9385,7 @@ def multipleWrapperRule : RewriteRule :=
     left := .apply "ScopedPair"
       [.apply "ScopedBox" [.multiLambda 1 ["display-u"] (.fvar "P")],
        .apply "ScopedBox" [.lambda none (.fvar "P")]] }
-def multipleWrapperLanguage : LanguageDef :=
+def multipleWrapperLanguage : LanguageDef.Source :=
   { recursiveLanguage with rewrites := [multipleWrapperRule] }
 
 /-- Negative control: the binder's shape still decides; a multiple binder is
@@ -9394,7 +9394,7 @@ theorem multiple_binder_wrapper_refused :
     (elaborateAuthoredSchema? multipleWrapperLanguage ⟨0, by decide⟩ .left t).isSome = false := by
   decide +kernel
 
-def duplicateConstructorLanguage : LanguageDef :=
+def duplicateConstructorLanguage : LanguageDef.Source :=
   { recursiveLanguage with terms :=
       [pairDeclaration, boxDeclaration, closedDeclaration, boxDeclaration] }
 
@@ -9795,8 +9795,8 @@ def outputRule : RewriteRule := { recursiveRule with
 
 /-- Both authored occurrences have the same display name. The second
 physical occurrence is retained in every compiler and execution receipt. -/
-def outputLanguage : LanguageDef :=
-  LanguageDef.ofCore "scoped-rule-execution" ["T", "U", "V"]
+def outputLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "scoped-rule-execution" ["T", "U", "V"]
     [pairDeclaration, boxDeclaration, closedDeclaration, dependencyDeclaration] [] [outputRule, outputRule]
 
 def outputIndex : Fin outputLanguage.rewrites.length := ⟨1, by decide⟩
@@ -9913,7 +9913,7 @@ def missingOutputSpec : RuleBindingSpec := { recursiveSpec with
 def missingOutputRule : RewriteRule := { outputRule with
   typeContext := [("P", t), ("Q", t)], right := .fvar "Q", bindings := some missingOutputSpec }
 
-def missingOutputLanguage : LanguageDef := { outputLanguage with rewrites := [missingOutputRule] }
+def missingOutputLanguage : LanguageDef.Source := { outputLanguage with rewrites := [missingOutputRule] }
 
 theorem missing_rhs_capture_both_sides_still_admitted :
     (elaborateAuthoredSchema? missingOutputLanguage ⟨0, by decide⟩ .left t).isSome = true ∧
@@ -9946,7 +9946,7 @@ def unusedSpec : RuleBindingSpec := { outputSpec with
 def unusedRule : RewriteRule := { outputRule with
   typeContext := [("P", t), ("Unused", .base "V")], bindings := some unusedSpec }
 
-def unusedLanguage : LanguageDef := { outputLanguage with rewrites := [unusedRule] }
+def unusedLanguage : LanguageDef.Source := { outputLanguage with rewrites := [unusedRule] }
 
 theorem unused_declaration_both_sides_admitted :
     (elaborateAuthoredSchema? unusedLanguage ⟨0, by decide⟩ .left t).isSome = true ∧
@@ -10331,7 +10331,7 @@ end Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration
 
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.Binding
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 namespace ScopedPermissions
 
@@ -11168,7 +11168,7 @@ def guardedScopedRule : RewriteRule :=
 def scopedProvider : GeneralPremise.ProviderSnapshot :=
   { signatures := [⟨"allowed", [], []⟩], rows := [⟨"allowed", []⟩] }
 
-def guardedScopedLanguage : LanguageDef :=
+def guardedScopedLanguage : LanguageDef.Source :=
   { outputLanguage with rewrites := [outputRule, guardedScopedRule] }
 
 def guardedScopedEnvironment : GeneralPremise.Environment where
@@ -11332,11 +11332,11 @@ open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.MeTTaIL.GeneralPremise
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- An output occurrence retains the original declaration, location and typed
 dependency values without requiring a recoverable matching spine. -/
-abbrev OutputEvidence (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :=
+abbrev OutputEvidence (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :=
   (site : RulePatternSite) × (locals : List TypeExpr) × (path : List Nat) ×
     (name : String) × (sort : TypeExpr) ×
       CompiledOccurrence language rule spec locals site path name sort
@@ -11344,7 +11344,7 @@ abbrev OutputEvidence (language : LanguageDef) (rule : RewriteRule) (spec : Rule
 /-- The original output representation and its effective intrinsic template
 are distinct. Explicit substitution is retained in the former and performed
 by the existing capture-aware binding action in the latter. -/
-structure OutputSchema (language : LanguageDef) (rule : RewriteRule)
+structure OutputSchema (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr) (source : Pattern) (sort : TypeExpr) where
   representation : Term (SchemaSignature language rule spec) locals sort
   term : Term (SchemaSignature language rule spec) locals sort
@@ -11419,7 +11419,7 @@ def OutputSchema.subst {locals : List TypeExpr} {body replacement : Pattern}
   occurrences := compiledBody.occurrences ++ compiledReplacement.occurrences
   constructorOccurrences := compiledBody.constructorOccurrences ++ compiledReplacement.constructorOccurrences
 
-structure OutputConstructorArguments (language : LanguageDef) (rule : RewriteRule)
+structure OutputConstructorArguments (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr)
     (parameters : List TermParam) (sources : List Pattern) where
   arity : List (List TypeExpr × TypeExpr)
@@ -11476,7 +11476,7 @@ def OutputSchema.constructor {locals : List TypeExpr} {label : String}
   occurrences := arguments.occurrences
   constructorOccurrences := (path, selected.index) :: arguments.constructorOccurrences
 
-structure OutputVectorElements (language : LanguageDef) (rule : RewriteRule)
+structure OutputVectorElements (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr)
     (sources : List Pattern) (elementSort : TypeExpr) where
   representation : Args (SchemaSignature language rule spec)
@@ -11533,7 +11533,7 @@ def OutputSchema.vectorConstructor {locals : List TypeExpr} {sources : List Patt
 
 /-- Ground object arguments use the shared output source traversal with
 contextual metavariable callbacks disabled. -/
-def groundOutputAssembly (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def groundOutputAssembly (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (_site : RulePatternSite) : Assembly (OutputSchema language rule spec) where
   bound locals index sort := do
     match found : boundPosition? locals index sort with
@@ -11573,7 +11573,7 @@ def groundOutputAssembly (language : LanguageDef) (rule : RewriteRule) (spec : R
     | _ => none
 
 /-- Read back the retained representation, before effective output substitution. -/
-def groundOutputTerm? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def groundOutputTerm? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) (locals : List TypeExpr) (source : Pattern) (sort : TypeExpr) :
     Option { term : Term (signatureOf language) locals sort // erase term = source } := do
   let compiled ← (groundOutputAssembly language rule spec site).walk
@@ -11583,7 +11583,7 @@ def groundOutputTerm? (language : LanguageDef) (rule : RewriteRule) (spec : Rule
 
 /-- Dependency arguments are the original ordered typed object terms.
 Only the shared source traversal decides which raw terms are admitted. -/
-def groundOutputArguments? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def groundOutputArguments? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) (locals : List TypeExpr) :
     (sources : List Pattern) → (dependencies : List TypeExpr) →
       Option { arguments : DependencyArguments (language := language) dependencies locals //
@@ -11599,7 +11599,7 @@ def groundOutputArguments? (language : LanguageDef) (rule : RewriteRule) (spec :
 
 /-- Output applications accept ground dependency terms while retaining the
 actual source position, metadata row and declaration guards. -/
-def outputOccurrenceCandidate? (language : LanguageDef) (rule : RewriteRule)
+def outputOccurrenceCandidate? (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (bound : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr)
     (index : Fin rule.typeContext.length) :
@@ -11620,7 +11620,7 @@ def outputOccurrenceCandidate? (language : LanguageDef) (rule : RewriteRule)
     else none
   else none
 
-def elaborateOutputOccurrence? (language : LanguageDef) (rule : RewriteRule)
+def elaborateOutputOccurrence? (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (bound : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :
     Option (CompiledOccurrence language rule spec bound site path name sort) :=
@@ -11630,7 +11630,7 @@ def elaborateOutputOccurrence? (language : LanguageDef) (rule : RewriteRule)
       (outputOccurrenceCandidate? language rule spec bound site path name sort)
   else none
 
-theorem elaborateOutputOccurrence?_admitted {language : LanguageDef} {rule : RewriteRule}
+theorem elaborateOutputOccurrence?_admitted {language : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {bound : List TypeExpr} {site : RulePatternSite}
     {path : List Nat} {name : String} {sort : TypeExpr}
     {compiled : CompiledOccurrence language rule spec bound site path name sort}
@@ -11645,7 +11645,7 @@ theorem elaborateOutputOccurrence?_admitted {language : LanguageDef} {rule : Rew
   · contradiction
 
 /-- Ground argument parsing changes only the output metavariable callback. -/
-def outputAssembly (language : LanguageDef) (rule : RewriteRule)
+def outputAssembly (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) : Assembly (OutputSchema language rule spec) :=
   { groundOutputAssembly language rule spec site with
     free := fun locals path name sort => do
@@ -11657,7 +11657,7 @@ def outputAssembly (language : LanguageDef) (rule : RewriteRule)
 checker. Its raw output and occurrence addresses remain exact source data. Its
 source is the site's pattern with the binder labels erased, as for
 `AuthoredSchema`. -/
-structure AuthoredOutputSchema (language : LanguageDef) (ruleIndex : Fin language.rewrites.length)
+structure AuthoredOutputSchema (language : LanguageDef.Source) (ruleIndex : Fin language.rewrites.length)
     (site : RulePatternSite) (sort : TypeExpr) where
   spec : RuleBindingSpec
   attached : (language.rewrites.get ruleIndex).bindings = some spec
@@ -11673,7 +11673,7 @@ structure AuthoredOutputSchema (language : LanguageDef) (ruleIndex : Fin languag
   source_typed : HasType language
     (FreeTypeContext.ofList (language.rewrites.get ruleIndex).typeContext) locals source sort
 
-def elaborateAuthoredOutput? (language : LanguageDef)
+def elaborateAuthoredOutput? (language : LanguageDef.Source)
     (ruleIndex : Fin language.rewrites.length) (site : RulePatternSite) (sort : TypeExpr) :
     Option (AuthoredOutputSchema language ruleIndex site sort) := do
   let rule := language.rewrites.get ruleIndex
@@ -11715,7 +11715,7 @@ open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open AmbientCorrespondence InputRecovery
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 abbrev outputInstantiation {ambient locals : List TypeExpr} {sort : TypeExpr}
     (bodies : AmbientBodies language rule spec ambient)
@@ -12169,7 +12169,7 @@ theorem output_vector_constructor_instantiates {ambient locals : List TypeExpr} 
 
 /-- Every local output assembly law is proved against the actual scoped
 instantiator. No whole-redex agreement is supplied by a caller. -/
-theorem outputAssemblyInvariant (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+theorem outputAssemblyInvariant (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) (ambient : List TypeExpr) :
     (outputAssembly language rule spec site).Invariant
       (fun _ path _ _ compiled => OutputInstantiatesAt (ambient := ambient) compiled site path) where
@@ -12261,7 +12261,7 @@ theorem outputAssemblyInvariant (language : LanguageDef) (rule : RewriteRule) (s
 
 /-- Arbitrary accepted output templates agree with the existing executable
 source instantiator, for every ambient context and captured typed value. -/
-theorem outputAssembly_walk_instantiates (language : LanguageDef) (rule : RewriteRule)
+theorem outputAssembly_walk_instantiates (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) (ambient : List TypeExpr)
     {fuel : Nat} {locals : List TypeExpr} {path : List Nat} {source : Pattern} {sort : TypeExpr}
     (compiled : OutputSchema language rule spec locals source sort)
@@ -12358,7 +12358,7 @@ theorem AuthoredOutputSchema.reduct {ruleIndex : Fin language.rewrites.length}
 /-- A scoped child premise retains either actual endpoint, its binder labels
 erased, and its original binder context. The source site determines the
 endpoint; no term is chosen. -/
-theorem AuthoredOutputSchema.premise_endpoint {language : LanguageDef}
+theorem AuthoredOutputSchema.premise_endpoint {language : LanguageDef.Source}
     {ruleIndex : Fin language.rewrites.length} {sort : TypeExpr} {ambient : List TypeExpr}
     {index endpoint : Nat} {step : ScopedStepPremise}
     (found : (language.rewrites.get ruleIndex).premises[index]? = some (.scopedStep step))
@@ -12386,7 +12386,7 @@ theorem AuthoredOutputSchema.premise_endpoint {language : LanguageDef}
     exact compiled.comparison_eq actualSite
   simpa only [locals, original] using compiled.instantiates raw bodies captured
 
-theorem AuthoredOutputSchema.premise_source {language : LanguageDef}
+theorem AuthoredOutputSchema.premise_source {language : LanguageDef.Source}
     {ruleIndex : Fin language.rewrites.length} {sort : TypeExpr} {ambient : List TypeExpr}
     {index : Nat} {step : ScopedStepPremise}
     (found : (language.rewrites.get ruleIndex).premises[index]? = some (.scopedStep step))
@@ -12399,7 +12399,7 @@ theorem AuthoredOutputSchema.premise_source {language : LanguageDef}
       some (erase (outputInstantiation bodies compiled.compiled.term)) := by
   simpa only [ite_true] using AuthoredOutputSchema.premise_endpoint found (by decide) compiled raw bodies captured
 
-theorem AuthoredOutputSchema.premise_target {language : LanguageDef}
+theorem AuthoredOutputSchema.premise_target {language : LanguageDef.Source}
     {ruleIndex : Fin language.rewrites.length} {sort : TypeExpr} {ambient : List TypeExpr}
     {index : Nat} {step : ScopedStepPremise}
     (found : (language.rewrites.get ruleIndex).premises[index]? = some (.scopedStep step))
@@ -12426,7 +12426,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- A source body retains its exact raw spelling. Only its declared named
 free occurrences are closed into a new outer context suffix. -/
-structure Parsed (language : LanguageDef) (entries : List (String × TypeExpr))
+structure Parsed (language : LanguageDef.Source) (entries : List (String × TypeExpr))
     (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) where
   term : Term (signatureOf language) (bound ++ NamedFreeContext.contextSorts entries) sort
   closed_readback : erase term = NamedFreeContext.closeContext bound.length entries source
@@ -12435,7 +12435,7 @@ structure Parsed (language : LanguageDef) (entries : List (String × TypeExpr))
 
 /-- The existing output traversal also handles explicit substitution; free
 names are resolved by their actual finite source declarations first. -/
-def parse? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def parse? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) (entries : List (String × TypeExpr))
     (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) :
     Option (Parsed language entries bound source sort) :=
@@ -12448,7 +12448,7 @@ def parse? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec
     else none
   else none
 
-theorem Parsed.readback {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Parsed.readback {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {bound : List TypeExpr} {source : Pattern} {sort : TypeExpr}
     (parsed : Parsed language entries bound source sort) :
     NamedFreeContext.openContext bound.length entries (erase parsed.term) = source := by
@@ -12459,7 +12459,7 @@ theorem Parsed.readback {language : LanguageDef} {entries : List (String × Type
 
 /-- Successful source decoding earns the original independent authored
 sorting judgment, rather than merely the target term's intrinsic sort. -/
-theorem Parsed.typed {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Parsed.typed {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {bound : List TypeExpr} {source : Pattern} {sort : TypeExpr}
     (parsed : Parsed language entries bound source sort) :
     HasType language (FreeTypeContext.ofList entries) bound source sort := by
@@ -12469,7 +12469,7 @@ theorem Parsed.typed {language : LanguageDef} {entries : List (String × TypeExp
 
 /-- Decoding does not merge two raw source bodies, even when they use both
 bound and named free variables beneath binders. -/
-theorem Parsed.term_injective {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Parsed.term_injective {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {bound : List TypeExpr} {left right : Pattern} {sort : TypeExpr}
     (first : Parsed language entries bound left sort)
     (second : Parsed language entries bound right sort) (same : first.term = second.term) :
@@ -12478,7 +12478,7 @@ theorem Parsed.term_injective {language : LanguageDef} {entries : List (String �
 
 /-- The computed guards are exactly the source-name and scope requirements.
 The source grammar remains the existing ground output traversal. -/
-theorem parse?_isSome_iff (language : LanguageDef) (rule : RewriteRule)
+theorem parse?_isSome_iff (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite)
     (entries : List (String × TypeExpr)) (bound : List TypeExpr)
     (source : Pattern) (sort : TypeExpr) :
@@ -12502,13 +12502,13 @@ theorem parse?_isSome_iff (language : LanguageDef) (rule : RewriteRule)
     simp only [absent, Option.isSome_none, Bool.false_eq_true, false_and]
 
 /-- Original contextual indices are checked before the body is decoded. -/
-structure Captured (language : LanguageDef) (entries : List (String × TypeExpr))
+structure Captured (language : LanguageDef.Source) (entries : List (String × TypeExpr))
     (dependencies ambient : List TypeExpr) (source : ContextualValue) (sort : TypeExpr) where
   body : Parsed language entries (dependencies ++ ambient) source.body sort
   dependencies_eq : source.dependencies = dependencies
   ambient_eq : source.ambient = ambient.length
 
-def capture? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def capture? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) (entries : List (String × TypeExpr))
     (dependencies ambient : List TypeExpr) (source : ContextualValue) (sort : TypeExpr) :
     Option (Captured language entries dependencies ambient source sort) :=
@@ -12521,14 +12521,14 @@ def capture? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSp
 
 /-- Reconstruction retains the original dependency types and ambient count;
 new free-name slots never silently become original contextual metadata. -/
-def Captured.readValue {language : LanguageDef} {entries : List (String × TypeExpr)}
+def Captured.readValue {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort) : ContextualValue where
   dependencies := dependencies
   ambient := ambient.length
   body := NamedFreeContext.openContext (dependencies ++ ambient).length entries (erase captured.body.term)
 
-theorem Captured.readValue_eq {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Captured.readValue_eq {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort) :
     captured.readValue = source := by
@@ -12591,7 +12591,7 @@ theorem complete_snapshot_names_unique
 
 /-- The original finite metadata selects a stored runtime capture by its
 actual declared name. The retained raw value includes its original indices. -/
-structure SelectedCapture (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+structure SelectedCapture (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (entries : List (String × TypeExpr)) (ambient : List TypeExpr)
     (assignment : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)
     (index : Fin (metaArities (language := language) rule spec).length) where
@@ -12601,7 +12601,7 @@ structure SelectedCapture (language : LanguageDef) (rule : RewriteRule) (spec : 
   parsed : Captured language entries ((metaArities rule spec).get index).1 ambient
     original ((metaArities rule spec).get index).2
 
-def selectCapture? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def selectCapture? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) (entries : List (String × TypeExpr)) (ambient : List TypeExpr)
     (assignment : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)
     (index : Fin (metaArities (language := language) rule spec).length) :
@@ -12617,7 +12617,7 @@ def selectCapture? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBin
 
 /-- Checked source reconstruction reads the same original runtime value,
 including for source type contexts with unused declarations. -/
-theorem SelectedCapture.stored_readback {language : LanguageDef}
+theorem SelectedCapture.stored_readback {language : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec} {entries : List (String × TypeExpr)}
     {ambient : List TypeExpr}
     {assignment : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -12630,7 +12630,7 @@ theorem SelectedCapture.stored_readback {language : LanguageDef}
 
 /-- No two differently indexed raw bodies are conflated by the finite
 free-name closure representation at fixed source metadata. -/
-theorem Captured.term_injective {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Captured.term_injective {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient : List TypeExpr} {left right : ContextualValue} {sort : TypeExpr}
     (first : Captured language entries dependencies ambient left sort)
     (second : Captured language entries dependencies ambient right sort)
@@ -12649,7 +12649,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 def t : TypeExpr := .base "Term"
 def u : TypeExpr := .base "Name"
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "finite-named-source"
   types := [{ name := "Term" }, { name := "Name" }]
   terms := []
@@ -12738,7 +12738,7 @@ private theorem position_index {S : Signature} {context : Ctx S} {sort : S.Srt}
 
 /-- A raw view of an actual typed substitution has scoped images at every
 position it can read. No out-of-context default is admitted by this law. -/
-theorem readsSub_scoped {language : LanguageDef} {source target : List TypeExpr}
+theorem readsSub_scoped {language : LanguageDef.Source} {source target : List TypeExpr}
     (action : Sub (signatureOf language) source target)
     (raw : Mettapedia.OSLF.MeTTaIL.ContextSubstitution.Assignment) (reads : ReadsSub action raw) :
     WellScopedAssignment source.length target.length raw := by
@@ -12757,7 +12757,7 @@ theorem readsSub_scoped {language : LanguageDef} {source target : List TypeExpr}
 
 /-- The checked body representation respects actual intrinsic simultaneous
 substitution and reconstructs the original raw source action. -/
-theorem Parsed.substitution_readback {language : LanguageDef}
+theorem Parsed.substitution_readback {language : LanguageDef.Source}
     {entries : List (String × TypeExpr)} {source target : List TypeExpr}
     {pattern : Pattern} {sort : TypeExpr}
     (parsed : Parsed language entries source pattern sort)
@@ -12785,7 +12785,7 @@ def openedArguments (entries : List (String × TypeExpr)) (bound : List TypeExpr
     (values : List Pattern) : List Pattern :=
   values.map (NamedFreeContext.openContext bound.length entries)
 
-private theorem openedArguments_typed {language : LanguageDef}
+private theorem openedArguments_typed {language : LanguageDef.Source}
     {entries : List (String × TypeExpr)} (unique : (entries.map Prod.fst).Nodup)
     {bound : List TypeExpr} {values : List Pattern} {sorts : List TypeExpr}
     (typed : List.Forall₂
@@ -12798,7 +12798,7 @@ private theorem openedArguments_typed {language : LanguageDef}
   | cons first _ ih =>
       exact .cons (NamedFreeContext.openContext_typed_of_nodup entries unique first) ih
 
-private theorem typed_arguments_scoped {language : LanguageDef} {free : FreeTypeContext}
+private theorem typed_arguments_scoped {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {values : List Pattern} {sorts : List TypeExpr}
     (typed : List.Forall₂ (HasType language free bound) values sorts) :
     values.all (fun pattern => pattern.isWellScopedAt bound.length) = true := by
@@ -12810,7 +12810,7 @@ private theorem typed_arguments_scoped {language : LanguageDef} {free : FreeType
 
 /-- Source metadata keeps the original ambient count; the extra name slots
 only occur in the intrinsic representation's outer ambient suffix. -/
-def Captured.extendedBody {language : LanguageDef} {entries : List (String × TypeExpr)}
+def Captured.extendedBody {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort) :
     Term (signatureOf language) (dependencies ++ (ambient ++ NamedFreeContext.contextSorts entries)) sort :=
@@ -12819,7 +12819,7 @@ def Captured.extendedBody {language : LanguageDef} {entries : List (String × Ty
 
 /-- Invoke the same existing intrinsic occurrence action with its actual
 sorted arguments and extended ambient suffix. -/
-def Captured.occurrence {language : LanguageDef} {entries : List (String × TypeExpr)}
+def Captured.occurrence {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient locals : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort)
     (arguments : DependencyArguments (language := language) dependencies
@@ -12827,7 +12827,7 @@ def Captured.occurrence {language : LanguageDef} {entries : List (String × Type
     Term (signatureOf language) (locals ++ (ambient ++ NamedFreeContext.contextSorts entries)) sort :=
   bind (occurrenceSubstitution arguments) captured.extendedBody
 
-def Captured.occurrenceReadback {language : LanguageDef} {entries : List (String × TypeExpr)}
+def Captured.occurrenceReadback {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient locals : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort)
     (arguments : DependencyArguments (language := language) dependencies
@@ -12836,7 +12836,7 @@ def Captured.occurrenceReadback {language : LanguageDef} {entries : List (String
 
 /-- The operation result independently has the requested source sort after
 exact finite free-name restoration. -/
-theorem Captured.occurrence_typed {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Captured.occurrence_typed {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient locals : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort)
     (arguments : DependencyArguments (language := language) dependencies
@@ -12864,7 +12864,7 @@ private theorem occurrenceAssignment_open_names (dependencies ambient depth : Na
 
 /-- Every native-context occurrence, with the source dependency arguments
 retained, reads back as the original raw occurrence substitution. -/
-theorem Captured.occurrence_readback {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Captured.occurrence_readback {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient locals : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort)
     (arguments : DependencyArguments (language := language) dependencies
@@ -12910,7 +12910,7 @@ theorem Captured.occurrence_readback {language : LanguageDef} {entries : List (S
 
 /-- The original executable interpreter accepts exactly this captured
 source instance with the reconstructed argument list and computed result. -/
-theorem Captured.instantiateValue?_occurrence {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem Captured.instantiateValue?_occurrence {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient locals : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort)
     (arguments : DependencyArguments (language := language) dependencies
@@ -12940,7 +12940,7 @@ theorem Captured.instantiateValue?_occurrence {language : LanguageDef} {entries 
 
 /-- At the original public occurrence observation, no other result is
 introduced by executing a checked captured body. -/
-theorem Captured.instantiateValue?_occurrence_iff {language : LanguageDef}
+theorem Captured.instantiateValue?_occurrence_iff {language : LanguageDef.Source}
     {entries : List (String × TypeExpr)} {dependencies ambient locals : List TypeExpr}
     {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort)
@@ -12953,7 +12953,7 @@ theorem Captured.instantiateValue?_occurrence_iff {language : LanguageDef}
 
 /-- The actual runtime lookup at the original declaration name feeds the
 original captured-value interpreter, preserving its selected source value. -/
-theorem SelectedCapture.instantiateValue?_stored {language : LanguageDef}
+theorem SelectedCapture.instantiateValue?_stored {language : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec} {entries : List (String × TypeExpr)}
     {ambient locals : List TypeExpr}
     {assignment : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment}
@@ -12979,7 +12979,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 def t : TypeExpr := .base "Term"
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "finite-named-operation"
   types := [{ name := "Term" }]
   terms := []
@@ -13103,14 +13103,14 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-- Explicit finite source evidence retains its exact original operator,
 sort, binding arity and declaration descriptors, as well as the raw body. -/
-structure EvidenceParsed (language : LanguageDef) (entries : List (String × TypeExpr))
+structure EvidenceParsed (language : LanguageDef.Source) (entries : List (String × TypeExpr))
     (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) (evidence : Data)
     extends Parsed language entries bound source sort where
   encoded : (Wire.termCodec language (bound ++ NamedFreeContext.contextSorts entries) sort).put term = evidence
 
 /-- The automatic source parser is optional. An explicit original binding
 term is also checked against its actual closed raw body and finite names. -/
-def parseEvidence? (language : LanguageDef) (entries : List (String × TypeExpr))
+def parseEvidence? (language : LanguageDef.Source) (entries : List (String × TypeExpr))
     (bound : List TypeExpr) (source : Pattern) (sort : TypeExpr) (evidence : Data) :
     Option (EvidenceParsed language entries bound source sort evidence) :=
   match decoded : (Wire.termCodec language (bound ++ NamedFreeContext.contextSorts entries) sort).canonicalGet evidence with
@@ -13131,7 +13131,7 @@ def parseEvidence? (language : LanguageDef) (entries : List (String × TypeExpr)
 
 /-- Every actual represented body has finite explicit evidence. This
 includes source operators beyond the automatic parser's search profile. -/
-theorem parseEvidence?_put {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem parseEvidence?_put {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {bound : List TypeExpr} {source : Pattern} {sort : TypeExpr}
     (parsed : Parsed language entries bound source sort) :
     parseEvidence? language entries bound source sort
@@ -13154,13 +13154,13 @@ theorem parseEvidence?_put {language : LanguageDef} {entries : List (String × T
 
 /-- Original capture metadata and explicit source evidence are checked
 independently. The packet retains both the actual intrinsic body and code. -/
-structure EvidenceCaptured (language : LanguageDef) (entries : List (String × TypeExpr))
+structure EvidenceCaptured (language : LanguageDef.Source) (entries : List (String × TypeExpr))
     (dependencies ambient : List TypeExpr) (source : ContextualValue) (sort : TypeExpr)
     (evidence : Data) extends Captured language entries dependencies ambient source sort where
   encoded : (Wire.termCodec language
     ((dependencies ++ ambient) ++ NamedFreeContext.contextSorts entries) sort).put body.term = evidence
 
-def captureEvidence? (language : LanguageDef) (entries : List (String × TypeExpr))
+def captureEvidence? (language : LanguageDef.Source) (entries : List (String × TypeExpr))
     (dependencies ambient : List TypeExpr) (source : ContextualValue) (sort : TypeExpr)
     (evidence : Data) : Option (EvidenceCaptured language entries dependencies ambient source sort evidence) :=
   if dependenciesEq : source.dependencies = dependencies then
@@ -13176,7 +13176,7 @@ def captureEvidence? (language : LanguageDef) (entries : List (String × TypeExp
 
 /-- Every represented original contextual value has finite source evidence;
 its dependency types and ambient length are not guessed from body erasure. -/
-theorem captureEvidence?_put {language : LanguageDef} {entries : List (String × TypeExpr)}
+theorem captureEvidence?_put {language : LanguageDef.Source} {entries : List (String × TypeExpr)}
     {dependencies ambient : List TypeExpr} {source : ContextualValue} {sort : TypeExpr}
     (captured : Captured language entries dependencies ambient source sort) :
     captureEvidence? language entries dependencies ambient source sort
@@ -13200,7 +13200,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 /-- Every original well-sorted open object has an exactly represented body
 over its admitted finite free-name context. This derives representation from
 the original source judgment, not from the automatic parser's profile. -/
-theorem Parsed.exists_of_openTyped {language : LanguageDef}
+theorem Parsed.exists_of_openTyped {language : LanguageDef.Source}
     {entries : List (String × TypeExpr)} {bound : List TypeExpr}
     {source : Pattern} {sort : TypeExpr}
     (unique : (entries.map Prod.fst).Nodup)
@@ -13218,7 +13218,7 @@ theorem Parsed.exists_of_openTyped {language : LanguageDef}
 /-- The runnable explicit-evidence checker is complete for the independently
 stated source object judgment, including arbitrary binding headers and all
 collection kinds. Its finite evidence retains the real constructor rows. -/
-theorem parseEvidence?_complete {language : LanguageDef}
+theorem parseEvidence?_complete {language : LanguageDef.Source}
     {entries : List (String × TypeExpr)} {bound : List TypeExpr}
     {source : Pattern} {sort : TypeExpr}
     (unique : (entries.map Prod.fst).Nodup)
@@ -13230,7 +13230,7 @@ theorem parseEvidence?_complete {language : LanguageDef}
 
 /-- Source typing, the original ambient count and dependency types earn
 finite accepted contextual evidence without any body-inference assumption. -/
-theorem captureEvidence?_complete {language : LanguageDef}
+theorem captureEvidence?_complete {language : LanguageDef.Source}
     {entries : List (String × TypeExpr)} {dependencies ambient : List TypeExpr}
     {source : ContextualValue} {sort : TypeExpr}
     (unique : (entries.map Prod.fst).Nodup)
@@ -13248,7 +13248,7 @@ theorem captureEvidence?_complete {language : LanguageDef}
 
 /-- On the original canonical object profile, finite accepted wire evidence
 exists exactly when the original source object judgment holds. -/
-theorem parseEvidence?_exists_iff_openTyped {language : LanguageDef}
+theorem parseEvidence?_exists_iff_openTyped {language : LanguageDef.Source}
     {entries : List (String × TypeExpr)} {bound : List TypeExpr}
     {source : Pattern} {sort : TypeExpr}
     (unique : (entries.map Prod.fst).Nodup)

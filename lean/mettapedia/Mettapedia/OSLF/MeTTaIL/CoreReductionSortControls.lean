@@ -57,11 +57,11 @@ def constructor (label category : String) (params : List TermParam) : GrammarRul
 
 /-- A language of sorts, constructors and rewrites. -/
 def language (name : String) (sorts : List String) (terms : List GrammarRule) (rewrites : List RewriteRule) :
-    LanguageDef :=
+    LanguageDef.Source :=
   { name, types := sorts.map fun sort => { name := sort }, terms, equations := [], rewrites }
 
 /-- The core context and dependencies of a rule, or why it has none. -/
-def coreOf (language : LanguageDef) (rule : RewriteRule) :
+def coreOf (language : LanguageDef.Source) (rule : RewriteRule) :
     Except Failure (List (String × TypeExpr) × Option (List (String × List TypeExpr))) :=
   (reduceRewrite (canonicalGrammar language) rule).map fun core =>
     (core.typeContext, core.bindings.map (·.dependencies))
@@ -76,7 +76,7 @@ def reveal : RewriteRule :=
   { name := "Reveal", typeContext := [("s", side)], premises := [], left := .apply "Show" [.fvar "s"],
     right := .fvar "s" }
 
-def coins : LanguageDef :=
+def coins : LanguageDef.Source :=
   language "Coins" ["Side", "Coin"]
     [constructor "H" "Side" [], constructor "T" "Side" [], constructor "Toss" "Coin" [],
       constructor "Show" "Coin" [.simple "s" side]] [reveal]
@@ -98,7 +98,7 @@ def execute : RewriteRule :=
       .relationQuery "permitted" [.fvar "s", .fvar "f"]],
     left := .apply "Request" [.fvar "s", .fvar "f"], right := .apply "At" [.fvar "t"] }
 
-def transitions : LanguageDef :=
+def transitions : LanguageDef.Source :=
   language "Transitions" ["State", "Firing", "Proc"]
     [constructor "Request" "Proc" [.simple "state" state, .simple "firing" firing],
       constructor "At" "Proc" [.simple "state" state]] [execute]
@@ -147,7 +147,7 @@ def drop : RewriteRule :=
     left := .apply "PiNu" [.lambda (some "x0") (.apply "PiOut" [.fvar "x0", .fvar "z"])],
     right := .apply "PiNil" [] }
 
-def restriction : LanguageDef :=
+def restriction : LanguageDef.Source :=
   language "Restriction" ["Proc", "Name"]
     [constructor "PiNil" "Proc" [], constructor "PiOut" "Proc" [.simple "x" nameSort, .simple "z" nameSort],
       constructor "PiNu" "Proc" [.abstractionNamed none "body" (.arrow nameSort proc)]] [drop]
@@ -178,7 +178,7 @@ def witnessed : RewriteRule :=
     premises := [.forAll "L" "x" (.relationQuery "next" [.fvar "x", .fvar "w"])],
     left := .apply "Check" [.fvar "h", .fvar "L"], right := .apply "Done" [.fvar "h"] }
 
-def witnessing : LanguageDef :=
+def witnessing : LanguageDef.Source :=
   language "Witnessing" ["P"]
     [constructor "Check" "P" [.simple "head" pSort, .simple "items" bagSort],
       constructor "Done" "P" [.simple "head" pSort]] [witnessed]
@@ -207,7 +207,7 @@ def witnessedUnder : RewriteRule :=
     name := "WitnessedUnder", typeContext := [("w", pSort)],
     premises := [.forAll "L" "x" (.relationQuery "next" [.fvar "x", .fvar "w"])] }
 
-def scoping : LanguageDef :=
+def scoping : LanguageDef.Source :=
   language "Scoping" ["P", "Name"]
     [constructor "Check" "P" [.simple "head" pSort, .simple "items" bagSort],
       constructor "Done" "P" [.simple "head" pSort],
@@ -244,7 +244,7 @@ private def scopedCompound (argument : Nat) : RewriteRule :=
     left := .apply "Outer" [.lambda (some "keep") (.apply "Touch" [.fvar "keep"])]
     right := .apply "Outer" [.lambda (some "keep") (.fvar "after")] }
 
-private def telescopes : LanguageDef :=
+private def telescopes : LanguageDef.Source :=
   language "Telescopes" ["Proc","Name","Term"]
     [constructor "Outer" "Proc" [.abstractionNamed none "body" (.arrow nameSort proc)],
       constructor "Inner" "Proc" [.abstractionNamed none "body" (.arrow term proc)],
@@ -299,7 +299,7 @@ def fire : RewriteRule :=
   { name := "Fire", typeContext := [("z", nameSort)], premises := [],
     left := .apply "Wrap" [.apply "Out" [.fvar "z"]], right := .apply "Wrap" [.apply "Out" [.fvar "z"]] }
 
-def wrapping : LanguageDef :=
+def wrapping : LanguageDef.Source :=
   language "Wrapping" ["Proc", "Name"] [constructor "Wrap" "Proc" [.simple "p" proc]] [fire]
 
 /-- **Below an undeclared constructor the sort inference reads nothing**, and `z` keeps its declaration. -/

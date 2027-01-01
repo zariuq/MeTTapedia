@@ -68,7 +68,7 @@ abbrev boundValue (bound : List TypeExpr) : Atom :=
   encoded (encodeList InferenceCettaWire.AuthoredRule.typeTerm bound)
 abbrev freeValue (free : List (String × TypeExpr)) : Atom :=
   encoded (DeclarationTyping.freeContextTerm free)
-abbrev declarationsValue (language : LanguageDef) : Atom :=
+abbrev declarationsValue (language : LanguageDef.Source) : Atom :=
   encoded (encodeList InferenceCettaWire.AuthoredRule.typingDeclarationTerm language.terms)
 abbrev ruleValue (rule : RewriteRule) : Atom := encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
 abbrev specValue (spec : RuleBindingSpec) : Atom := encoded (InferenceCettaWire.AuthoredRule.bindingSpecTerm spec)
@@ -210,14 +210,14 @@ structure LowerOperations (runtime : Program) : Prop where
     applySubst caller input = matcherValue machine →
     PureReturns runtime caller state (a "gslt:rule:scope-matcher-complete" [input]) state
       (Effects.boolean (GeneralScopedMatchMachine.complete machine))
-  assignment : ∀ (caller : Subst) (state : State) (language : LanguageDef)
+  assignment : ∀ (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
     (assignment : Assignment) (one two three four five six : Atom),
     [one, two, three, four, five, six].map (applySubst caller) =
       [declarationsValue language, freeValue free, boundValue bound, ruleValue rule, specValue spec, assignmentValue assignment] →
     PureReturns runtime caller state (a "gslt:premise:check-assignment" [one, two, three, four, five, six]) state
       (Effects.boolean (ConditionalEquationExecution.checkAssignment language (FreeTypeContext.ofList free) bound rule spec assignment))
-  sorted : ∀ (caller : Subst) (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+  sorted : ∀ (caller : Subst) (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern) (one two three four five : Atom),
     [one, two, three, four, five].map (applySubst caller) =
       [declarationsValue language, freeValue free, boundValue bound, typeValue type, patternValue pattern] →
@@ -1912,7 +1912,7 @@ open Effects (State)
 open Eval
 
 theorem lower_operations_of_checkers
-    (assignment : ∀ (caller : Subst) (state : State) (language : LanguageDef)
+    (assignment : ∀ (caller : Subst) (state : State) (language : LanguageDef.Source)
       (free : List (String × TypeExpr)) (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
       (assignment : Assignment) (one two three four five six : Atom),
       [one, two, three, four, five, six].map (applySubst caller) =
@@ -1920,7 +1920,7 @@ theorem lower_operations_of_checkers
       PureReturns RuleExecutionProgram.scopedMachineProgram caller state
         (a "gslt:premise:check-assignment" [one, two, three, four, five, six]) state
         (Effects.boolean (ConditionalEquationExecution.checkAssignment language (FreeTypeContext.ofList free) bound rule spec assignment)))
-    (sorted : ∀ (caller : Subst) (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+    (sorted : ∀ (caller : Subst) (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
       (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern) (one two three four five : Atom),
       [one, two, three, four, five].map (applySubst caller) =
         [declarationsValue language, freeValue free, boundValue bound, typeValue type, patternValue pattern] →
@@ -2157,7 +2157,7 @@ private theorem MatchingCheckers_pattern_option_representation (result : Option 
     encoded (MatchAutomataBindingExecution.patternOptionTerm result) = patternOptionValue result := by
   cases result <;> rfl
 
-theorem assignment_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem assignment_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (assignment : Assignment) (one two three four five six : Atom)
     (captured : [one, two, three, four, five, six].map (applySubst caller) =
@@ -2189,7 +2189,7 @@ theorem assignment_returns (caller : Subst) (state : State) (language : Language
     (MatchingCheckers_raw_arguments _ 6 (by simp [MatchingCheckers_operationArities]) _ rfl)
     (capturedNames.trans captured.symm) actual
 
-theorem sorted_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem sorted_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern)
     (one two three four five : Atom)
     (captured : [one, two, three, four, five].map (applySubst caller) =

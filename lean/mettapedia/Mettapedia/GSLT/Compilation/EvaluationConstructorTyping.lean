@@ -40,11 +40,11 @@ private theorem unique_ctx (n : Layout) (g : GrammarRule) : ((localContext n g).
     have same := (GeneratedVariableNames.injective_on (inside_registers i) (inside_registers j)).mp eq
     exact (Nat.ne_of_lt lt) (argName_injective same)
 
-theorem local_kont (l : LanguageDef) (n : Layout) (g : GrammarRule) :
+theorem local_kont (l : LanguageDef.Source) (n : Layout) (g : GrammarRule) :
     HasType l (FreeTypeContext.ofList (localContext n g)) [] (kont n.forbidden g.params.length) (.base (n.kont g.category)) :=
   .fvar (ofList_eq_some_of_mem (unique_ctx n g) List.mem_cons_self)
 
-theorem local_operand (l : LanguageDef) (n : Layout) (g : GrammarRule) (i : Fin g.params.length) :
+theorem local_operand (l : LanguageDef.Source) (n : Layout) (g : GrammarRule) (i : Fin g.params.length) :
     HasType l (FreeTypeContext.ofList (localContext n g)) [] (operands n.forbidden i) g.params[i].typeExpr :=
   .fvar (ofList_eq_some_of_mem (unique_ctx n g) (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i,rfl⟩)))
 
@@ -53,7 +53,7 @@ private theorem simple_repr {p : TermParam} (simple : ∃ n ty, p = .simple n (.
   obtain ⟨n,ty,rfl⟩ := simple
   exact ⟨trivial,rfl⟩
 
-private theorem matching_spine {l : LanguageDef} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
+private theorem matching_spine {l : LanguageDef.Source} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
     (align : List.Forall₂ (fun x p => MatchesParameterRepresentation p x ∧
       parameterType? p = some p.typeExpr ∧ HasType l free [] x p.typeExpr) xs ps) :
     ArgumentsHaveTypes l free [] xs ps := by
@@ -68,7 +68,7 @@ private theorem ordinary_gate {g : GrammarRule} (base : BaseParams g.params) : �
   · obtain ⟨_,_,wrong⟩ := base _ (shape ▸ List.mem_cons_self); cases wrong
   · cases shape
 
-private theorem erase_arguments {l : LanguageDef} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
+private theorem erase_arguments {l : LanguageDef.Source} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
     (args : ArgumentsHaveTypes l free [] xs ps) (i : Nat) :
     ArgumentsHaveTypes l free [] (xs.eraseIdx i) (ps.eraseIdx i) := by
   induction xs generalizing ps i with
@@ -80,7 +80,7 @@ private theorem erase_arguments {l : LanguageDef} {free : FreeTypeContext} {xs :
       | zero => exact rest
       | succ j => exact .cons repr ty a (ih rest j)
 
-private theorem append_arg {l : LanguageDef} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
+private theorem append_arg {l : LanguageDef.Source} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
     (args : ArgumentsHaveTypes l free [] xs ps) {a : Pattern} {p : TermParam} {ty : TypeExpr}
     (repr : MatchesParameterRepresentation p a) (sort : parameterType? p = some ty) (typed : HasType l free [] a ty) :
     ArgumentsHaveTypes l free [] (xs ++ [a]) (ps ++ [p]) := by
@@ -88,7 +88,7 @@ private theorem append_arg {l : LanguageDef} {free : FreeTypeContext} {xs : List
   | nil => cases args; exact .cons repr sort typed .nil
   | cons x xs ih => cases args with | cons rh sh deriv rest => exact .cons rh sh deriv (ih rest)
 
-theorem local_arguments (l : LanguageDef) (n : Layout) (g : GrammarRule) (base : BaseParams g.params) :
+theorem local_arguments (l : LanguageDef.Source) (n : Layout) (g : GrammarRule) (base : BaseParams g.params) :
     ArgumentsHaveTypes l (FreeTypeContext.ofList (localContext n g)) [] (List.ofFn (@operands g.params.length n.forbidden)) g.params := by
   apply matching_spine
   apply List.forall₂_of_length_eq_of_get (by simp)
@@ -96,19 +96,19 @@ theorem local_arguments (l : LanguageDef) (n : Layout) (g : GrammarRule) (base :
   have simple := simple_repr (base g.params[j] (List.getElem_mem hp)) (@operands g.params.length n.forbidden ⟨j,hp⟩)
   simpa only [List.get_eq_getElem,List.getElem_ofFn,Fin.getElem_fin] using And.intro simple.1 (And.intro simple.2 (local_operand l n g ⟨j,hp⟩))
 
-theorem original_member {l : LanguageDef} {s : Spec} {g : GrammarRule} (inside : g ∈ l.terms) :
+theorem original_member {l : LanguageDef.Source} {s : Spec} {g : GrammarRule} (inside : g ∈ l.terms) :
     g ∈ (rowPresentation l s).terms := List.mem_append_left _ (List.mem_append_left _ inside)
 
-theorem fixed_member {l : LanguageDef} {s : Spec} {ty : String} (inTypes : ty ∈ l.typeNames) {g : GrammarRule}
+theorem fixed_member {l : LanguageDef.Source} {s : Spec} {ty : String} (inTypes : ty ∈ l.typeNames) {g : GrammarRule}
     (atSort : g ∈ sortCtors (layout l) ty) : g ∈ (rowPresentation l s).terms :=
   List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨ty,inTypes,atSort⟩))
 
-theorem local_object {l : LanguageDef} {s : Spec} {g : GrammarRule} (inside : g ∈ l.terms) (base : BaseParams g.params) :
+theorem local_object {l : LanguageDef.Source} {s : Spec} {g : GrammarRule} (inside : g ∈ l.terms) (base : BaseParams g.params) :
     HasType (rowPresentation l s) (FreeTypeContext.ofList (localContext (layout l) g)) []
       (.apply g.label (List.ofFn (@operands g.params.length (layout l).forbidden))) (.base g.category) :=
   .constructor (original_member inside) (ordinary_gate base) (local_arguments _ _ _ base)
 
-theorem local_frame {l : LanguageDef} {s : Spec} {g : GrammarRule} (inside : g ∈ l.terms) (base : BaseParams g.params)
+theorem local_frame {l : LanguageDef.Source} {s : Spec} {g : GrammarRule} (inside : g ∈ l.terms) (base : BaseParams g.params)
     {p : OperandSlot} {j : Nat} (position : (slots s g)[j]? = some p) :
     HasType (rowPresentation l s) (FreeTypeContext.ofList (localContext (layout l) g)) []
       (packFrame (layout l) g.label j ((List.ofFn (@operands g.params.length (layout l).forbidden)).eraseIdx p.index)

@@ -79,7 +79,7 @@ namespace Mettapedia.Languages.MeTTa.PrimeComparisons.NativeDialectKernelService
 open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr TypeDecl GrammarRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr TypeDecl GrammarRule)
 open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.CollectionEquationFamily (DeclaredAxiom)
@@ -117,7 +117,7 @@ end Service
 /-- A selected binding profile is admitted through the existing exact
 header codec. It authorizes declared constructors and their derived laws,
 without importing arbitrary rewrite or conditional-rule authority. -/
-def readBindingProfile? (text : String) : Option (Lean.Name × LanguageDef) := do
+def readBindingProfile? (text : String) : Option (Lean.Name × LanguageDef.Source) := do
   let word ← Binary.Text.parse text
   let (scope, header) ← Binary.canonicalDecodeWith Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices.External.profileCodec word
   some (scope, Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices.External.profileLanguage header)
@@ -131,14 +131,14 @@ theorem readBindingProfile_encoded (scope : Lean.Name)
 
 /-- Whole-packet execution is the existing implementation, with no adapter
 substitution, normalization or replacement checker. -/
-def run (scope : Lean.Name) (language : LanguageDef) : Service →
+def run (scope : Lean.Name) (language : LanguageDef.Source) : Service →
     List Binary.Alphabet → Option (List Binary.Alphabet)
   | .rho => ScopedServiceWire.run
   | .bindingEquation => Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices.External.run scope language
 
 /-- The accepted source/native observations are independent of dialect call
 execution. Each reply binds its original complete packet. -/
-def PacketMeaning (scope : Lean.Name) (language : LanguageDef) :
+def PacketMeaning (scope : Lean.Name) (language : LanguageDef.Source) :
     Service → List Binary.Alphabet → List Binary.Alphabet → Prop
   | .rho, input, output => ∃ value result,
       ScopedServiceWire.encodeRequest value = input ∧
@@ -149,7 +149,7 @@ def PacketMeaning (scope : Lean.Name) (language : LanguageDef) :
       Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices.External.ReplyMeaning scope language value result ∧
       Binary.encodeData (.pair (Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices.External.packetCodec.put value) result) = output
 
-theorem run_sound (scope : Lean.Name) (language : LanguageDef) (service : Service)
+theorem run_sound (scope : Lean.Name) (language : LanguageDef.Source) (service : Service)
     (input output : List Binary.Alphabet) (accepted : run scope language service input = some output) :
     PacketMeaning scope language service input output := by
   cases service with
@@ -163,7 +163,7 @@ def textAtom (text : String) : Atom := .grounded (.string text)
 
 /-- Argument arity and grounded string shape are checked before the exact
 shared alphabet parser. Malformed or rejected packets produce no answer. -/
-def invoke? (scope : Lean.Name) (language : LanguageDef) (service : Service) :
+def invoke? (scope : Lean.Name) (language : LanguageDef.Source) (service : Service) :
     List Atom → Option Atom
   | [.grounded (.string text)] => do
       let input ← Binary.Text.parse text
@@ -172,13 +172,13 @@ def invoke? (scope : Lean.Name) (language : LanguageDef) (service : Service) :
   | _ => none
 
 /-- Independent packet authority plus the literal input and output strings. -/
-def ReplyMeaning (scope : Lean.Name) (language : LanguageDef) (service : Service)
+def ReplyMeaning (scope : Lean.Name) (language : LanguageDef.Source) (service : Service)
     (arguments : List Atom) (reply : Atom) : Prop :=
   ∃ text input output,
     arguments = [textAtom text] ∧ Binary.Text.parse text = some input ∧
     PacketMeaning scope language service input output ∧ reply = textAtom (Binary.Text.render output)
 
-theorem invoke_sound (scope : Lean.Name) (language : LanguageDef) (service : Service)
+theorem invoke_sound (scope : Lean.Name) (language : LanguageDef.Source) (service : Service)
     (arguments : List Atom) (reply : Atom) (accepted : invoke? scope language service arguments = some reply) :
     ReplyMeaning scope language service arguments reply := by
   cases arguments with
@@ -203,13 +203,13 @@ theorem invoke_sound (scope : Lean.Name) (language : LanguageDef) (service : Ser
               exact ⟨text, input, output, rfl, parsed,
                 run_sound scope language service input output computed, accepted.symm⟩
 
-theorem invoke_encoded (scope : Lean.Name) (language : LanguageDef) (service : Service)
+theorem invoke_encoded (scope : Lean.Name) (language : LanguageDef.Source) (service : Service)
     (input output : List Binary.Alphabet) (accepted : run scope language service input = some output) :
     invoke? scope language service [textAtom (Binary.Text.render input)] =
       some (textAtom (Binary.Text.render output)) := by
   simp only [invoke?, textAtom, Binary.Text.parse_render, accepted, Bind.bind, Option.bind]
 
-theorem invoke_render_exact (scope : Lean.Name) (language : LanguageDef) (service : Service)
+theorem invoke_render_exact (scope : Lean.Name) (language : LanguageDef.Source) (service : Service)
     (input : List Binary.Alphabet) (reply : Atom) :
     invoke? scope language service [textAtom (Binary.Text.render input)] = some reply ↔
       ∃ output, run scope language service input = some output ∧
@@ -220,7 +220,7 @@ theorem invoke_render_exact (scope : Lean.Name) (language : LanguageDef) (servic
 
 /-- Construct the existing source-faithful request at its literal scoped
 native endpoints. The submitted finite law table remains part of the packet. -/
-def bindingEquationArguments (scope : Lean.Name) {language : LanguageDef}
+def bindingEquationArguments (scope : Lean.Name) {language : LanguageDef.Source}
     {context : List TypeExpr}
     {sort : TypeExpr}
     (declarations : List (DeclaredAxiom language))
@@ -233,7 +233,7 @@ def bindingEquationArguments (scope : Lean.Name) {language : LanguageDef}
 
 /-- The original full collection-equation family is preserved and reflected
 at the actual dialect call's submitted-table endpoint, with finite evidence. -/
-theorem full_source_iff_invoke (scope : Lean.Name) (language : LanguageDef)
+theorem full_source_iff_invoke (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr}
     {sort : TypeExpr}
     (first second : Term
@@ -273,7 +273,7 @@ theorem gradual_not_native_conversion {Head : Type} {arity : Nat}
 
 /-! ## HE's existing grounded dispatch -/
 
-def heDispatch (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch) :
+def heDispatch (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch) :
     HE.GroundedDispatch where
   isExecutable operator := match operator with
     | .symbol head => (Service.readHead head).isSome || base.isExecutable operator
@@ -284,21 +284,21 @@ def heDispatch (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedD
       | none => base.execute operator arguments
     | _ => base.execute operator arguments
 
-theorem he_unknown_executable (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_unknown_executable (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (head : String) (unknown : Service.readHead head = none) :
     (heDispatch scope language base).isExecutable (.symbol head) = base.isExecutable (.symbol head) := by
   simp only [heDispatch, unknown, Option.isSome_none, Bool.false_or]
 
-theorem he_unknown_execute (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_unknown_execute (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (head : String) (arguments : List Atom) (unknown : Service.readHead head = none) :
     (heDispatch scope language base).execute (.symbol head) arguments = base.execute (.symbol head) arguments := by
   simp only [heDispatch, unknown]
 
-theorem he_service_executable (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_service_executable (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (service : Service) : (heDispatch scope language base).isExecutable (.symbol service.head) = true := by
   simp only [heDispatch, Service.readHead_head, Option.isSome_some, Bool.true_or]
 
-theorem he_service_execute (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_service_execute (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (service : Service) (arguments : List Atom) :
     (heDispatch scope language base).execute (.symbol service.head) arguments =
       .ok ((invoke? scope language service arguments).toList.map (fun reply => (reply, HE.Bindings.empty))) := by
@@ -314,7 +314,7 @@ theorem service_call_guards (service : Service) (arguments : List Atom) :
 visible for every caller, including callers whose binding representation has
 not been assumed normalized. A caller whose bindings admit no merge receives
 HE's native `Empty` reply with its bindings unchanged. -/
-theorem he_mettaCall_accepted_merges (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_mettaCall_accepted_merges (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (space : HE.Space) (service : Service) (arguments : List Atom) (reply : Atom)
     (bindings : HE.Bindings) (accepted : invoke? scope language service arguments = some reply) (fuel : Nat) :
     HE.mettaCall space (heDispatch scope language base)
@@ -341,7 +341,7 @@ theorem he_mettaCall_accepted_merges (scope : Lean.Name) (language : LanguageDef
 
 /-- This is the actual modeled `mettaCall`, including its native binding
 merge and recursive evaluation of the returned grounded string. -/
-theorem he_mettaCall_accepted (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_mettaCall_accepted (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (space : HE.Space) (service : Service) (arguments : List Atom) (reply : Atom)
     (accepted : invoke? scope language service arguments = some reply) (fuel : Nat) :
     HE.mettaCall space (heDispatch scope language base)
@@ -353,7 +353,7 @@ theorem he_mettaCall_accepted (scope : Lean.Name) (language : LanguageDef) (base
 
 /-- A caller assignment that the available fuel cannot merge receives HE's
 `Empty` reply, not an empty answer list. -/
-theorem he_mettaCall_accepted_unmerged (scope : Lean.Name) (language : LanguageDef)
+theorem he_mettaCall_accepted_unmerged (scope : Lean.Name) (language : LanguageDef.Source)
     (base : HE.GroundedDispatch) (space : HE.Space) (service : Service) (arguments : List Atom)
     (reply : Atom) (accepted : invoke? scope language service arguments = some reply)
     (name : String) (value : Atom) :
@@ -366,7 +366,7 @@ theorem he_mettaCall_accepted_unmerged (scope : Lean.Name) (language : LanguageD
     List.flatMap_nil, List.append_nil, List.isEmpty_nil, ↓reduceIte] at merged
   exact merged
 
-theorem he_mettaCall_refused (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_mettaCall_refused (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (space : HE.Space) (service : Service) (arguments : List Atom) (type_ : Atom) (bindings : HE.Bindings)
     (refused : invoke? scope language service arguments = none) (fuel : Nat) :
     HE.mettaCall space (heDispatch scope language base)
@@ -378,7 +378,7 @@ theorem he_mettaCall_refused (scope : Lean.Name) (language : LanguageDef) (base 
 
 /-- Accepted service calls also have derivations in the independently stated
 HE call judgment, using its original grounded-call and type-pass rules. -/
-theorem he_mettaCall_derivation (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_mettaCall_derivation (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (space : HE.Space) (service : Service) (arguments : List Atom) (reply : Atom)
     (accepted : invoke? scope language service arguments = some reply) :
     HE.MettaCall space (heDispatch scope language base)
@@ -407,7 +407,7 @@ theorem he_mettaCall_derivation (scope : Lean.Name) (language : LanguageDef) (ba
 
 /-- Successful string replies are preserved and reflected by the actual HE
 call. Refusal is the distinct source `Empty` result. -/
-theorem he_mettaCall_text_iff (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_mettaCall_text_iff (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (space : HE.Space) (service : Service) (arguments : List Atom) (text : String) (fuel : Nat) :
     HE.mettaCall space (heDispatch scope language base)
       (.expression (.symbol service.head :: arguments)) Atom.atomType HE.Bindings.empty (fuel + 2) =
@@ -422,7 +422,7 @@ theorem he_mettaCall_text_iff (scope : Lean.Name) (language : LanguageDef) (base
 
 /-- Every successful host reply still has the original independent packet
 meaning; the empty native binding set supplies no extra hypotheses. -/
-theorem he_reply_sound (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_reply_sound (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (service : Service) (arguments : List Atom) (reply : Atom) (bindings : HE.Bindings)
     (results : HE.ResultSet)
     (returned : (heDispatch scope language base).execute (.symbol service.head) arguments = .ok results)
@@ -441,7 +441,7 @@ theorem he_reply_sound (scope : Lean.Name) (language : LanguageDef) (base : HE.G
 
 /-- Asking HE for raw `Atom` data intentionally does not run a native call.
 This is the source evaluator's existing demand policy. -/
-theorem he_raw_call_is_data (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem he_raw_call_is_data (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (space : HE.Space) (service : Service) (arguments : List Atom) (bindings : HE.Bindings) (fuel : Nat) :
     HE.evalAtom space (heDispatch scope language base)
       (.expression (.symbol service.head :: arguments)) Atom.atomType bindings (fuel + 1) =
@@ -456,7 +456,7 @@ def peTTaSite : PeTTa.Eval.Control → Bool
   | .arguments _ (.function head) [] _ _ => (Service.readHead head).isSome
   | _ => false
 
-def peTTaNativeStep (scope : Lean.Name) (language : LanguageDef) :
+def peTTaNativeStep (scope : Lean.Name) (language : LanguageDef.Source) :
     PeTTa.Eval.Configuration → Option PeTTa.Eval.Configuration
   | configuration => match configuration.control with
     | .evaluate bindings (.expression (.symbol head :: arguments)) =>
@@ -470,17 +470,17 @@ def peTTaNativeStep (scope : Lean.Name) (language : LanguageDef) :
     | _ => none
 
 /-- Every unselected configuration uses the existing PeTTa source step. -/
-def peTTaStep (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+def peTTaStep (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) : Option PeTTa.Eval.Configuration :=
   if peTTaSite configuration.control then peTTaNativeStep scope language configuration
   else PeTTa.Eval.step program configuration
 
-theorem peTTa_fallback (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_fallback (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (outside : peTTaSite configuration.control = false) :
     peTTaStep scope language program configuration = PeTTa.Eval.step program configuration := by
   simp only [peTTaStep, outside, Bool.false_eq_true, ↓reduceIte]
 
-theorem peTTa_enter (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_enter (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (service : Service) (arguments : List Atom)
     (control : configuration.control = .evaluate bindings (.expression (.symbol service.head :: arguments))) :
@@ -489,7 +489,7 @@ theorem peTTa_enter (scope : Lean.Name) (language : LanguageDef) (program : PeTT
   simp only [peTTaStep, control, peTTaSite, Service.readHead_head, Option.isSome_some,
     ↓reduceIte, peTTaNativeStep]
 
-theorem peTTa_return (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_return (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (service : Service) (values : List Atom) (index : Nat)
     (control : configuration.control = .arguments bindings (.function service.head) [] values index) :
@@ -500,7 +500,7 @@ theorem peTTa_return (scope : Lean.Name) (language : LanguageDef) (program : PeT
 
 /-- The original configuration carries the actual accepted singleton reply;
 rejected packets return no answers, so they cannot forge this observation. -/
-theorem peTTa_return_reply_iff (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_return_reply_iff (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (service : Service) (values : List Atom) (index : Nat) (reply : Atom)
     (control : configuration.control = .arguments bindings (.function service.head) [] values index) :
@@ -510,7 +510,7 @@ theorem peTTa_return_reply_iff (scope : Lean.Name) (language : LanguageDef) (pro
   cases configuration
   cases computed : invoke? scope language service values <;> simp
 
-theorem peTTa_return_reply_sound (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_return_reply_sound (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (service : Service) (values : List Atom) (index : Nat) (reply : Atom)
     (control : configuration.control = .arguments bindings (.function service.head) [] values index)
@@ -522,7 +522,7 @@ theorem peTTa_return_reply_sound (scope : Lean.Name) (language : LanguageDef) (p
 
 /-- A native service transition changes control only. In particular, it
 neither consumes source input nor writes an effect or store entry. -/
-theorem peTTa_native_control_only (scope : Lean.Name) (language : LanguageDef)
+theorem peTTa_native_control_only (scope : Lean.Name) (language : LanguageDef.Source)
     (before after : PeTTa.Eval.Configuration)
     (computed : peTTaNativeStep scope language before = some after) :
     ∃ control, after = {before with control} := by
@@ -539,7 +539,7 @@ theorem peTTa_native_control_only (scope : Lean.Name) (language : LanguageDef)
     · cases computed
   · cases computed
 
-theorem peTTa_native_preserves_observations (scope : Lean.Name) (language : LanguageDef)
+theorem peTTa_native_preserves_observations (scope : Lean.Name) (language : LanguageDef.Source)
     (before after : PeTTa.Eval.Configuration)
     (computed : peTTaNativeStep scope language before = some after) :
     after.state = before.state ∧ after.frames = before.frames ∧
@@ -549,7 +549,7 @@ theorem peTTa_native_preserves_observations (scope : Lean.Name) (language : Lang
 
 /-- Quotation remains the original source operation. A service-looking
 payload beneath it is returned as substituted data, without native dispatch. -/
-theorem peTTa_quoted_call (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_quoted_call (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (body : Atom) (control : configuration.control = .evaluate bindings (.expression [.symbol "quote", body])) :
     peTTaStep scope language program configuration =
@@ -561,7 +561,7 @@ theorem peTTa_quoted_call (scope : Lean.Name) (language : LanguageDef) (program 
 /-- The extension retains PeTTa's captured-value inertness. A binding may
 contain a service-looking expression, but evaluating its variable returns the
 captured value instead of beginning a new call. -/
-theorem peTTa_captured_value_is_data (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_captured_value_is_data (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (name : String) (control : configuration.control = .evaluate bindings (.var name)) :
     peTTaStep scope language program configuration =
@@ -572,7 +572,7 @@ theorem peTTa_captured_value_is_data (scope : Lean.Name) (language : LanguageDef
 
 /-- Every source step outside the two explicit service sites is preserved;
 reflection there is the original source machine's adequacy theorem. -/
-theorem peTTa_outside_iff_source (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_outside_iff_source (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (before after : PeTTa.Eval.Configuration) (outside : peTTaSite before.control = false) :
     peTTaStep scope language program before = some after ↔
       PeTTa.DeclarativeSpec.Transition program before after := by
@@ -583,7 +583,7 @@ theorem peTTa_outside_iff_source (scope : Lean.Name) (language : LanguageDef) (p
 source syntax to its answer. Both original argument policies are covered:
 raw data and ordinary evaluation agree on the grounded packet string. The
 path stops before consuming the caller's existing continuation. -/
-theorem peTTa_packet_call_path (scope : Lean.Name) (language : LanguageDef) (program : PeTTa.SpaceSemantics.Program)
+theorem peTTa_packet_call_path (scope : Lean.Name) (language : LanguageDef.Source) (program : PeTTa.SpaceSemantics.Program)
     (configuration : PeTTa.Eval.Configuration) (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (service : Service) (text : String) :
     Relation.ReflTransGen (fun before after => peTTaStep scope language program before = some after)
@@ -636,7 +636,7 @@ theorem peTTa_packet_call_path (scope : Lean.Name) (language : LanguageDef) (pro
 
 /-- Preservation and reflection reach HE's actual call result for the full
 original source equation family, with the exact submitted request bytes. -/
-theorem full_source_iff_he_call (scope : Lean.Name) (language : LanguageDef) (base : HE.GroundedDispatch)
+theorem full_source_iff_he_call (scope : Lean.Name) (language : LanguageDef.Source) (base : HE.GroundedDispatch)
     (space : HE.Space) (fuel : Nat)
     {context : List TypeExpr}
     {sort : TypeExpr}
@@ -663,7 +663,7 @@ theorem full_source_iff_he_call (scope : Lean.Name) (language : LanguageDef) (ba
 
 /-- The same source authority is preserved and reflected by the actual
 PeTTa service return. Existing state and continuation fields remain literal. -/
-theorem full_source_iff_peTTa_return (scope : Lean.Name) (language : LanguageDef)
+theorem full_source_iff_peTTa_return (scope : Lean.Name) (language : LanguageDef.Source)
     (program : PeTTa.SpaceSemantics.Program) (configuration : PeTTa.Eval.Configuration)
     (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     {context : List TypeExpr}

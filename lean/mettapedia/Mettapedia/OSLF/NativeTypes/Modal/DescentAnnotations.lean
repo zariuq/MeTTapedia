@@ -38,7 +38,7 @@ inductive DescentAnnotation where
 
 /-- The selected bound context and focus type are checked at the hole; they
 are never accepted merely because the whole source is well typed. -/
-def checkDescent (language : LanguageDef) (free : FreeTypeContext)
+def checkDescent (language : LanguageDef.Source) (free : FreeTypeContext)
     (focus : Pattern) (context : OneHoleContext) (bound : List TypeExpr)
     (expected : TypeExpr) (focusBound : List TypeExpr) (focusType : TypeExpr)
     (annotation : DescentAnnotation) : Bool :=
@@ -96,7 +96,7 @@ def checkDescent (language : LanguageDef) (free : FreeTypeContext)
 
 /-- Soundness includes the whole zipper, its selected constructor alternative,
 both substitution branches, and the exact focus context and type. -/
-theorem checkDescent_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem checkDescent_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {expected focusType : TypeExpr} {annotation : DescentAnnotation}
     (accepted : checkDescent language free focus context bound expected focusBound focusType annotation = true) :
@@ -197,7 +197,7 @@ theorem checkDescent_sound {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Every independently typed descent has a checking certificate. This is a
 whole-language theorem, without a finite source-carrier enumeration. -/
-theorem checkDescent_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem checkDescent_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {expected focusType : TypeExpr}
     (typed : TypedAt language free focus context bound expected focusBound focusType) :
@@ -248,7 +248,7 @@ theorem checkDescent_complete {language : LanguageDef} {free : FreeTypeContext}
       exact ⟨.collectionConstructor declaration annotations innerAnnotation,
         by simp [checkDescent, lookup, elementAt, elementsAccepted, innerAccepted]⟩
 
-theorem descent_annotation_exists_iff (language : LanguageDef) (free : FreeTypeContext)
+theorem descent_annotation_exists_iff (language : LanguageDef.Source) (free : FreeTypeContext)
     (focus : Pattern) (context : OneHoleContext) (bound focusBound : List TypeExpr)
     (expected focusType : TypeExpr) :
     (∃ annotation, checkDescent language free focus context bound expected focusBound focusType annotation = true) ↔

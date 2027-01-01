@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.Data.Finite.Prod
+public import Mathlib.Basic.Finite.Prod
 
 /-!
 # Finite-depth behavior and complete observation profiles

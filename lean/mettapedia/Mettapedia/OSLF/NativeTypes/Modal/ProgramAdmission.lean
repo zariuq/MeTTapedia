@@ -25,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.NativeTypes.Generation.Occurrences Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences
 
-def typedProgramCarriers (language : LanguageDef) (rule : RewriteRule) : List TypeExpr :=
+def typedProgramCarriers (language : LanguageDef.Source) (rule : RewriteRule) : List TypeExpr :=
   (programCandidates language).filter fun carrier =>
     schemaCheckHasType language (ruleFree rule) [] rule.left carrier
 
@@ -36,7 +36,7 @@ inductive ProgramCarrierStatus where
   | classified (carriers : List TypeExpr)
   deriving DecidableEq, Repr
 
-def programCarrierStatus (language : LanguageDef) (rule : RewriteRule) : ProgramCarrierStatus :=
+def programCarrierStatus (language : LanguageDef.Source) (rule : RewriteRule) : ProgramCarrierStatus :=
   if classifyingProgramSource? language rule then
     if substitutionFree rule.left then
       let carriers := typedProgramCarriers language rule
@@ -44,7 +44,7 @@ def programCarrierStatus (language : LanguageDef) (rule : RewriteRule) : Program
     else .unsupportedSubstitution
   else .unclassifiedSource
 
-theorem typed_program_carriers_sound {language : LanguageDef} {rule : RewriteRule}
+theorem typed_program_carriers_sound {language : LanguageDef.Source} {rule : RewriteRule}
     {carrier : TypeExpr} (member : carrier ∈ typedProgramCarriers language rule) :
     carrier ∈ programCandidates language ∧
       HasType language (ruleFree rule) [] rule.left carrier := by
@@ -54,7 +54,7 @@ theorem typed_program_carriers_sound {language : LanguageDef} {rule : RewriteRul
 /-- Completeness is relative to the source's authored program-result
 classification. The caller supplies a typing derivation, not candidate
 membership or a list of source sites. -/
-theorem classified_program_carriers_complete {language : LanguageDef} {rule : RewriteRule}
+theorem classified_program_carriers_complete {language : LanguageDef.Source} {rule : RewriteRule}
     {category : String} (classified : classifyingProgramSource? language rule = true)
     (supported : substitutionFree rule.left = true)
     (typed : HasType language (ruleFree rule) [] rule.left (.base category)) :
@@ -64,7 +64,7 @@ theorem classified_program_carriers_complete {language : LanguageDef} {rule : Re
 
 /-- At every declared program sort, the finite readout has exactly the
 independent source typing alternatives of the substitution-free schema. -/
-theorem declared_program_carriers_exact {language : LanguageDef} {rule : RewriteRule}
+theorem declared_program_carriers_exact {language : LanguageDef.Source} {rule : RewriteRule}
     (supported : substitutionFree rule.left = true) (type : TypeDecl)
     (declared : List.Mem type language.types) :
     TypeExpr.base type.name ∈ typedProgramCarriers language rule ↔
@@ -76,7 +76,7 @@ theorem declared_program_carriers_exact {language : LanguageDef} {rule : Rewrite
     exact List.mem_filter.mpr ⟨declared_program_candidate declared,
       schemaCheckHasType_complete typed supported⟩
 
-theorem program_status_complete {language : LanguageDef} {rule : RewriteRule}
+theorem program_status_complete {language : LanguageDef.Source} {rule : RewriteRule}
     {category : String} (classified : classifyingProgramSource? language rule = true)
     (supported : substitutionFree rule.left = true)
     (typed : HasType language (ruleFree rule) [] rule.left (.base category)) :
@@ -89,7 +89,7 @@ theorem program_status_complete {language : LanguageDef} {rule : RewriteRule}
     | cons first rest => rfl
   exact ⟨by simp [programCarrierStatus, classified, supported, nonempty], member⟩
 
-theorem program_status_sound {language : LanguageDef} {rule : RewriteRule}
+theorem program_status_sound {language : LanguageDef.Source} {rule : RewriteRule}
     {carriers : List TypeExpr}
     (accepted : programCarrierStatus language rule = .classified carriers) :
     classifyingProgramSource? language rule = true ∧
@@ -116,7 +116,7 @@ theorem program_status_sound {language : LanguageDef} {rule : RewriteRule}
 /-- This finite negative readout excludes only declared program-result
 typing. It says nothing about arbitrary arrow or collection-expression
 carriers, execution successors, or modal failure. -/
-theorem no_declared_program_typing {language : LanguageDef} {rule : RewriteRule}
+theorem no_declared_program_typing {language : LanguageDef.Source} {rule : RewriteRule}
     (empty : programCarrierStatus language rule = .noDeclaredProgramTyping) :
     ∀ type : TypeDecl, List.Mem type language.types →
       ¬ HasType language (ruleFree rule) [] rule.left (.base type.name) := by

@@ -369,7 +369,7 @@ variable (injective : ∀ c c' v, X.former c = some v → X.former c' = some v �
 
 include injective in
 /-- **No former of a member is the bag or the unit.** -/
-theorem memberHeads_ne {L : LanguageDef} {shape : Shape} {B : BagFormer S} (former : formerFrom X shape = some B) :
+theorem memberHeads_ne {L : LanguageDef.Source} {shape : Shape} {B : BagFormer S} (former : formerFrom X shape = some B) :
     ∀ o ∈ memberHeads X L shape B.proc, o ≠ B.bag ∧ o ≠ B.unit := by
   intro o inside
   obtain ⟨bagFormer, unitFormer⟩ := formerFrom_formers X former
@@ -427,7 +427,7 @@ theorem readFrom_takes (noDrop : X.dropQuote = none) {twins : List TwinPair} {re
 include injective in
 /-- **Every taken member of an accepted presentation is read headed.** -/
 theorem readFrom_headed (noDrop : X.dropQuote = none) {twins : List TwinPair} {reflective : Bool} {B : BagFormer S}
-    {L : LanguageDef} {shape : Shape} (recognized : recognize L = .ok shape) (former : formerFrom X shape = some B)
+    {L : LanguageDef.Source} {shape : Shape} (recognized : recognize L = .ok shape) (former : formerFrom X shape = some B)
     {x : ReactionShape} (inside : x ∈ shape.reactions) {r : ReadReaction S B.proc}
     (read : readFrom X twins reflective B.proc x = some r) : ∀ t ∈ r.take, B.Headed t := by
   have heads := recognize_takes recognized x inside
@@ -449,7 +449,7 @@ include injective in
 /-- **Every accepted presentation derives to an admissible presentation**, over a lexicon of a first-order signature
 whose formers have distinct names, with no dropped quote, and whose sorts all have closed terms. -/
 theorem derive_admissible (firstOrder : ∀ (s : S.Srt) (o : S.Op s), ∀ a ∈ S.arity o, a.1 = [])
-    (noDrop : X.dropQuote = none) (inhabited : ∀ s : S.Srt, Nonempty (ClosedTerm S s)) {L : LanguageDef}
+    (noDrop : X.dropQuote = none) (inhabited : ∀ s : S.Srt, Nonempty (ClosedTerm S s)) {L : LanguageDef.Source}
     {shape : Shape} (accepted : verdict L = .accepted shape) {profile : ReflectionProfile} {P : Presentation S}
     (derived : derive X L profile (syntactic S) = some P) : P.Admissible := by
   have recognized := recognize_of_accepted accepted
@@ -475,7 +475,7 @@ theorem derive_admissible (firstOrder : ∀ (s : S.Srt) (o : S.Op s), ∀ a ∈ 
 include injective in
 /-- **The soup compiler hosts every state of the soup semantics of every accepted presentation.** -/
 theorem derive_hosts (firstOrder : ∀ (s : S.Srt) (o : S.Op s), ∀ a ∈ S.arity o, a.1 = [])
-    (noDrop : X.dropQuote = none) (inhabited : ∀ s : S.Srt, Nonempty (ClosedTerm S s)) {L : LanguageDef}
+    (noDrop : X.dropQuote = none) (inhabited : ∀ s : S.Srt, Nonempty (ClosedTerm S s)) {L : LanguageDef.Source}
     {shape : Shape} (accepted : verdict L = .accepted shape) {profile : ReflectionProfile} {P : Presentation S}
     (derived : derive X L profile (syntactic S) = some P) (a : (soupSource P).Term) :
     ∃ t, (soupHosting P (derive_admissible X injective firstOrder noDrop inhabited accepted derived)).related a t :=
@@ -573,7 +573,7 @@ theorem takesBare_spec [DecidableEq S.Srt] {B : BagFormer S} {x : Reaction S B.p
 
 section TermSignature
 
-variable (L : LanguageDef) (shape : Shape)
+variable (L : LanguageDef.Source) (shape : Shape)
 
 /-- **The term signature is first-order.** -/
 theorem termSignature_firstOrder (s : (termSignature L shape).Srt) (o : (termSignature L shape).Op s) :

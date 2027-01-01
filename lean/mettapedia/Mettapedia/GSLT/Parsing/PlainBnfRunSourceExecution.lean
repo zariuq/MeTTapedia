@@ -98,7 +98,7 @@ def closureHeight (productive : Bool) (ranked : List Item)
 
 /-- The final source result binder passes complete unary tuples without
 dropping or reordering occurrences. Its payload need not be decoded data. -/
-private theorem final_result_binding (base : BasePremiseEvaluator) (language : LanguageDef)
+private theorem final_result_binding (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (input : Pattern) (bindings : Bindings)
     (fresh : bindings.find? (fun entry => entry.1 == "?result") = none)
     (shapes : ∀ output ∈ recursive (applyBindings bindings input),
@@ -117,7 +117,7 @@ private theorem final_result_binding (base : BasePremiseEvaluator) (language : L
       simp [matchPattern, matchArgs, mergeBindings, List.foldlM, fresh, applyBindings]
     _ = _ := by simp
 
-private theorem rule_mono (base : BasePremiseEvaluator) (language : LanguageDef)
+private theorem rule_mono (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (first second : Pattern → List Pattern) (more : ∀ input, first input ⊆ second input)
     (rule : RewriteRule) (source : Pattern) :
     applyRuleUsing base language first rule source ⊆
@@ -128,7 +128,7 @@ private theorem rule_mono (base : BasePremiseEvaluator) (language : LanguageDef)
   simp only [applyRuleUsing, List.mem_flatMap, List.mem_map]
   exact ⟨initial, matched, final, premisesUsing_mono_reduction more _ _ premises, rfl⟩
 
-private theorem depth_succ (base : BasePremiseEvaluator) (language : LanguageDef)
+private theorem depth_succ (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (fuel : Nat) (source : Pattern) :
     rewriteAt base language fuel source ⊆ rewriteAt base language (fuel + 1) source := by
   induction fuel generalizing source with
@@ -139,7 +139,7 @@ private theorem depth_succ (base : BasePremiseEvaluator) (language : LanguageDef
       apply List.mem_flatMap.mpr
       exact ⟨rule, present, rule_mono base language _ _ ih rule source returned⟩
 
-theorem depth_mono (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem depth_mono (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     {fuel later : Nat} (more : fuel ≤ later) (source : Pattern) :
     rewriteAt base language fuel source ⊆ rewriteAt base language later source := by
   induction more with

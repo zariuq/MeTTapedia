@@ -1164,10 +1164,10 @@ def preorderValid : Bool :=
 
 /-- **Validity**: the relation is a preorder, every unordered collection join is left-commutative, and every rule goes
 down the preorder. -/
-def valid (language : LanguageDef) : Bool :=
+def valid (language : LanguageDef.Source) : Bool :=
   certificate.preorderValid && language.rewrites.all certificate.ruleCheck
 
-variable {certificate} {language : LanguageDef}
+variable {certificate} {language : LanguageDef.Source}
 
 theorem preorder_refl (checked : certificate.preorderValid = true) (entry : A) : certificate.below entry entry = true := by
   simp only [preorderValid, Bool.and_eq_true, List.all_eq_true] at checked
@@ -1330,7 +1330,7 @@ theorem not_reaches_of_apart (preorder : certificate.preorderValid = true) {step
 
 /-- **Decide that a state cannot reach the goals**: the certificate is valid, every goal instance is
 accepted, and no accepted element lies below the value of the state. -/
-def cannotReach (language : LanguageDef) (goals : List Pattern) (accept : A → Bool) (state : Pattern) : Bool :=
+def cannotReach (language : LanguageDef.Source) (goals : List Pattern) (accept : A → Bool) (state : Pattern) : Bool :=
   certificate.valid language && goals.all (certificate.goalCheck accept) &&
     certificate.apart accept (value certificate.model state)
 
@@ -1348,7 +1348,7 @@ theorem cannotReach_of_check {goals : List Pattern} {accept : A → Bool} {state
 
 /-- **Decide that a state never reaches an accepted value**: the accepted elements are a native type the
 model selects. -/
-def cannotReachAccepted (language : LanguageDef) (accept : A → Bool) (state : Pattern) : Bool :=
+def cannotReachAccepted (language : LanguageDef.Source) (accept : A → Bool) (state : Pattern) : Bool :=
   certificate.valid language && certificate.apart accept (value certificate.model state)
 
 theorem cannotReachAccepted_of_check {accept : A → Bool} {state : Pattern}
@@ -1360,7 +1360,7 @@ theorem cannotReachAccepted_of_check {accept : A → Bool} {state : Pattern}
 
 /-- The runs of a language through scoped states, as a presentation for the basis: one sort, no
 constructors. -/
-def runsPresentation (language : LanguageDef) :
+def runsPresentation (language : LanguageDef.Source) :
     NativeBasis.Presentation Unit () (fun _ => Empty) where
   Carrier _ := Pattern
   span := between (languageSpan language) ObjectState

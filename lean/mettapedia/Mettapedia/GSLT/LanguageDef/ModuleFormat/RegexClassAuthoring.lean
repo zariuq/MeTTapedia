@@ -173,7 +173,7 @@ def terms : List GrammarRule := [
   operator "re:class-complement" "RegexClass" [("body", "RegexClass")],
   operator "re:class-fold" "RegexClass" [("body", "RegexClass")]]
 
-def theory : LanguageDef where
+def theory : LanguageDef.Source where
   name := "RegexClassAlgebraV1"
   types := [⟨"ClassScalar", .builtinInt⟩, ⟨"ClassProperty", .builtinString⟩, "RegexClass"]
   terms := terms
@@ -182,7 +182,7 @@ def theory : LanguageDef where
 
 open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
-def authored : LanguageDef := languageDef! {
+def authored : LanguageDef.Source := languageDef! {
   name : "RegexClassAlgebraV1"
   types { ![i64] as ClassScalar ![str] as ClassProperty RegexClass }
   terms {
@@ -235,11 +235,11 @@ theorem every_equation_sound (provider : Provider) (foldLaws : FoldLaws provider
   obtain ⟨law, inLaws, same⟩ := List.mem_map.mp member
   exact ⟨law, inLaws, same.symm, Law.sound provider foldLaws law⟩
 
-def portable : Term := Portable.coreCodec.encode theory
+def portable : Term := Portable.sourceCodec.encode theory
 
-theorem portable_recovery : Portable.coreCodec.decode portable = some authored := by
+theorem portable_recovery : Portable.sourceCodec.decode portable = some authored := by
   rw [authored_exact]
-  exact Portable.coreCodec.decode_encode theory
+  exact Portable.sourceCodec.decode_encode theory
 
 namespace Controls
 

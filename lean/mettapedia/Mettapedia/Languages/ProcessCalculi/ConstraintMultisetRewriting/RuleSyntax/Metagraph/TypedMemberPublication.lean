@@ -35,16 +35,16 @@ structure Candidate where
   next : Pattern
   deriving DecidableEq
 
-def allowed (lang : LanguageDef) (free : FreeTypeContext) (site : SiteData) (p : Pattern) :=
+def allowed (lang : LanguageDef.Source) (free : FreeTypeContext) (site : SiteData) (p : Pattern) :=
   isObjectPattern p && checkHasType lang free site.focusBound p site.focusType &&
     site.acceptsReplacementRepresentation lang p
 
-def discover (lang : LanguageDef) (free : FreeTypeContext) (perm : OperationalPermissions)
+def discover (lang : LanguageDef.Source) (free : FreeTypeContext) (perm : OperationalPermissions)
     (bound : List TypeExpr) (sort : TypeExpr) (host : Pattern) (rule : Pattern → List Pattern) : List Candidate :=
   (generate lang free perm bound sort host).flatMap fun site =>
     ((rule site.focus).filter (allowed lang free site)).map (fun p => ⟨site,p⟩)
 
-theorem discover_exact (lang : LanguageDef) (free : FreeTypeContext) (perm : OperationalPermissions)
+theorem discover_exact (lang : LanguageDef.Source) (free : FreeTypeContext) (perm : OperationalPermissions)
     (bound : List TypeExpr) (sort : TypeExpr) (host : Pattern) (rule : Pattern → List Pattern) (site : SiteData) (p : Pattern) :
     ⟨site,p⟩ ∈ discover lang free perm bound sort host rule ↔
       Licensed lang free perm bound sort host site ∧ p ∈ rule site.focus ∧ isObjectPattern p = true ∧
@@ -61,7 +61,7 @@ theorem discover_exact (lang : LanguageDef) (free : FreeTypeContext) (perm : Ope
     exact List.mem_flatMap.mpr ⟨site,(generate_spec ..).mpr valid,List.mem_map.mpr ⟨p,List.mem_filter.mpr
       ⟨permitted,by simp [allowed,obj,checkHasType_complete_of_object typed obj,repr]⟩,rfl⟩⟩
 
-theorem publish {lang : LanguageDef} {free : FreeTypeContext} {perm : OperationalPermissions}
+theorem publish {lang : LanguageDef.Source} {free : FreeTypeContext} {perm : OperationalPermissions}
     {bound : List TypeExpr} {sort : TypeExpr} {host : Pattern} {site : SiteData} {value : Pattern}
     {rule : Pattern → List Pattern} (picked : Candidate.mk site value ∈ discover lang free perm bound sort host rule)
     {O : Type} [DecidableEq O] (s : Store O) (loc : O) (active : loc ∈ s.live) (input : s.label loc = wire host)

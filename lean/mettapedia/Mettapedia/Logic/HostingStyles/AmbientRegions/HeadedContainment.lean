@@ -557,7 +557,7 @@ theorem headed_atom_stepAt_sound {ambientSpace : Pattern} {theory : Theory}
 /-- **The atom of a term that is no bound variable has a root step to each
 answer of the ambient space**, in every language with the eight root steps:
 the root step of its head. -/
-theorem step_headedRoot_atomAt {lang : LanguageDef} {ambientSpace : Pattern}
+theorem step_headedRoot_atomAt {lang : LanguageDef.Source} {ambientSpace : Pattern}
     (roots : ∀ rule ∈ headedRoots, rule ∈ lang.rewrites) {depth : Nat} {term : LF.Term}
     (notBound : ∀ index : Nat, atomAt depth term ≠ .bvar index) {answer : Pattern}
     (found : answer ∈ admittedAnswers admits ambientSpace (atomAt depth term)) :
@@ -841,7 +841,7 @@ of a run by one function that answers by stored rules; for every two ambient
 spaces a run has the same steps; and no space and no name has a transition,
 at every stage. -/
 theorem headed_weak_contained_static :
-    (∀ (ambientSpace : Pattern) (lang : LanguageDef) (bindings : Bindings) (subject : Pattern),
+    (∀ (ambientSpace : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern),
         regionEvaluator anySubject ambientSpace lang bindings
             (.relationQuery "AmbientStep" [subject, .fvar "answer"]) =
           (admittedAnswers anySubject ambientSpace (applyBindings bindings subject)).map

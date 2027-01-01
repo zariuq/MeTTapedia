@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `MicromathKernel.module`, read from its module source. -/
-def micromath : LanguageDef := module_language_view% MicromathKernel.language.toOption
+def micromath : LanguageDef.Source := module_language_view% MicromathKernel.language.toOption
 
 theorem micromath_loaded : MicromathKernel.language.toOption = some micromath := by decide +kernel
 

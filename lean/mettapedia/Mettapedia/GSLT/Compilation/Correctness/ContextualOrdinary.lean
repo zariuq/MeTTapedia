@@ -93,7 +93,7 @@ def schema (m : Movements.Movement) : Schema :=
 
 /-- The sorts at which both sides are read. An undeclared name that is the
 whole left side has none, so the right side gives it. -/
-def candidates (l : LanguageDef) (m : Movements.Movement) : List TypeExpr :=
+def candidates (l : LanguageDef.Source) (m : Movements.Movement) : List TypeExpr :=
   let left := SchemaSortInference.ruleCandidates l ⟨m.label,m.context,[],m.left,m.right,none⟩
   let both := EquationSortInference.candidates l ⟨m.label,m.context,[],m.left,m.right,none⟩
   match m.producesEquation,m.left with
@@ -108,18 +108,18 @@ def ordinary (s : Site) : Option Movements.Movement := do
 
 /-- A position counts object blocks only. Restrict the available
 constructors before resolving a literal introduced in that interval. -/
-def grammar (src : Selection) (n : Nat) : LanguageDef :=
+def grammar (src : Selection) (n : Nat) : LanguageDef.Source :=
   let blocks := (src.parts.filterMap fun
     | .objects b => some b
     | _ => none).take n
   let types := blocks.flatMap (fun | .types ts => ts | _ => [])
   let terms := blocks.flatMap (fun | .terms fs _ _ => fs | _ => [])
-  LanguageDef.mk (String.intercalate "." src.target) types terms [] []
+  LanguageDef.Source.mk (String.intercalate "." src.target) types terms [] []
 
 /-- Fields in a condition use the same abstraction slots as fields in
 the conclusion. Local names introduced inside a condition do not
 provide binding sites for a parameter of the surrounding rule. -/
-def premiseSlots (l : LanguageDef) : ParametricDecode.Hypothesis TypeExpr → List (String × Nat) :=
+def premiseSlots (l : LanguageDef.Source) : ParametricDecode.Hypothesis TypeExpr → List (String × Nat) :=
   Motion.LocalReplies.fold (R := List (String × Nat)) fun p children =>
     let slots := Mettapedia.OSLF.MeTTaIL.CoreReduction.slotDepths l 0
     let under := fun (x : String) => children.flatten.filter fun pair => pair.1 != x
@@ -130,7 +130,7 @@ def premiseSlots (l : LanguageDef) : ParametricDecode.Hypothesis TypeExpr → Li
     | .absent _ t => slots t
 
 /-- Read the names of a rule as constants, binders and parameters. -/
-def lexical (l : LanguageDef) (m : Movements.Movement) : Movements.Movement :=
+def lexical (l : LanguageDef.Source) (m : Movements.Movement) : Movements.Movement :=
   let names := (l.terms.filter (fun f => f.params.isEmpty)).map GrammarRule.label
   let constants := fun m => match Movements.resolve names (.movement m) with
     | .movement v => v
@@ -167,7 +167,7 @@ theorem header_ordinary (d : LogicRelationDecl) {h : JudgmentTelescopes.Header}
   exact ⟨rfl,rfl,rfl⟩
 
 /-- The sort that the declaration of a judgment gives to an argument. -/
-def argumentSort (l : LanguageDef) : InductiveSyntax.Term → Option TypeExpr
+def argumentSort (l : LanguageDef.Source) : InductiveSyntax.Term → Option TypeExpr
   | .name s => do guard (l.types.any (·.name == s)); return .base s
   | .arrow a b => return .arrow (← argumentSort l a) (← argumentSort l b)
   | .app (.name k) a => do
@@ -177,11 +177,11 @@ def argumentSort (l : LanguageDef) : InductiveSyntax.Term → Option TypeExpr
 
 /-- The signature of a declared judgment, if the type of no argument depends
 on a value. -/
-def signature? (l : LanguageDef) (h : JudgmentTelescopes.Header) : Option LogicRelationDecl := do
+def signature? (l : LanguageDef.Source) (h : JudgmentTelescopes.Header) : Option LogicRelationDecl := do
   guard (h.fields.all fun a => a.locals.isEmpty && !l.types.any (·.name == a.name))
   return ⟨h.name,← h.fields.mapM fun a => argumentSort l a.result⟩
 
-def declaredSignatures (src : Selection) (l : LanguageDef) : List LogicRelationDecl :=
+def declaredSignatures (src : Selection) (l : LanguageDef.Source) : List LogicRelationDecl :=
   (JudgmentTelescopes.headers src.parts).filterMap (signature? l)
 
 def called : Judgments.Premise → List String
@@ -216,7 +216,7 @@ theorem inferenceSignatures_find (r : JudgmentTelescopes.Rule) (js : List LogicR
   · simp [same, used]
   · simp [same]
 
-def inferRule (src : Selection) (l : LanguageDef) (r : JudgmentTelescopes.Rule) :
+def inferRule (src : Selection) (l : LanguageDef.Source) (r : JudgmentTelescopes.Rule) :
     Decode JudgmentTelescopes.Rule := do
   let g := grammar src src.parts.length
   let rule ← InferenceVariables.read l (JudgmentTelescopes.headers src.parts)
@@ -279,7 +279,7 @@ def formals (m : Movements.Movement) : List String :=
 
 /-- The binders of the rule around each formal. A declared name is always
 the parameter. -/
-def anchors (l : LanguageDef) (m : Movements.Movement) :=
+def anchors (l : LanguageDef.Source) (m : Movements.Movement) :=
   Captures.anchors (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar l)
     (m.context.map Prod.fst) m
 
@@ -298,11 +298,11 @@ def scopeConflicts (anchors : Mettapedia.OSLF.MeTTaIL.CoreReduction.Anchors)
 /-- A binder named in a local exclusion may shadow a global constructor
 with the same spelling. Check the original spelling before resolving
 nullary heads. -/
-def checkNames (l : LanguageDef) (m : Movements.Movement) : Decode Unit := do
+def checkNames (l : LanguageDef.Source) (m : Movements.Movement) : Decode Unit := do
   if let some x := (m.premises.flatMap (scopeConflicts (anchors l m))).head? then
     throw s!"a local freshness subject contains the excluded name {x} in {m.label}"
-  let written := LanguageDef.patternBinderNames m.left ++ LanguageDef.patternBinderNames m.right
-  let remains := fun p => LanguageDef.patternBinderNames (Mettapedia.OSLF.MeTTaIL.CoreReduction.resolve [] p)
+  let written := LanguageDef.Source.patternBinderNames m.left ++ LanguageDef.Source.patternBinderNames m.right
+  let remains := fun p => LanguageDef.Source.patternBinderNames (Mettapedia.OSLF.MeTTaIL.CoreReduction.resolve [] p)
   for p in m.premises do
     let .absent x _ := p | continue
     if written.contains x && !(m.context.map Prod.fst).contains x &&
@@ -328,7 +328,7 @@ def asked (hs : List JudgmentTelescopes.Header) (seen : List Captures.Place) :
 
 /-- An input to a guard cannot supply its own missing binder. The output
 of a judgment, or a step opened on a body, can supply a place. -/
-def checkInputs (hs : List JudgmentTelescopes.Header) (l : LanguageDef) (m : Movements.Movement) :
+def checkInputs (hs : List JudgmentTelescopes.Header) (l : LanguageDef.Source) (m : Movements.Movement) :
     Decode Unit := do
   let shape := lexical l m
   let outputs := shape.premises.flatMap fun p => match p with
@@ -340,7 +340,7 @@ def checkInputs (hs : List JudgmentTelescopes.Header) (l : LanguageDef) (m : Mov
     | .call _ | .proving (.holds .equation) .. | .proving .apart .. => false
     | _ => true
   let seen := outputs ++ (Captures.places l {shape with premises := steps} []).filter (!·.source)
-  let binders := LanguageDef.patternBinderNames shape.left ++ LanguageDef.patternBinderNames shape.right
+  let binders := LanguageDef.Source.patternBinderNames shape.left ++ LanguageDef.Source.patternBinderNames shape.right
   for x in shape.premises.flatMap (asked hs seen) do
     if (m.context.map Prod.fst).contains x then continue
     match Captures.decisive [] seen x with
@@ -351,7 +351,7 @@ def checkInputs (hs : List JudgmentTelescopes.Header) (l : LanguageDef) (m : Mov
 
 /-- Only movement queries may introduce an open relation. A declaration
 of the same name remains authoritative, including its input/output split. -/
-def signatureHints (src : Selection) (l : LanguageDef) : Decode (List LogicRelationDecl) := do
+def signatureHints (src : Selection) (l : LanguageDef.Source) : Decode (List LogicRelationDecl) := do
   let headers := JudgmentTelescopes.headers src.parts
   for m in src.sites.filterMap ordinary do
     unless m.premises.isEmpty do
@@ -430,7 +430,7 @@ def openEnds (m : Movements.Movement) : List String :=
   ends ++ if bare.any (fixed ++ ends).contains then [] else bare.take 1
 
 /-- One reading of the rule for every choice of sorts for its open ends. -/
-def openings (l : LanguageDef) (m : Movements.Movement) : List Movements.Movement :=
+def openings (l : LanguageDef.Source) (m : Movements.Movement) : List Movements.Movement :=
   (FormationChoices.contexts (l.types.map fun t => .base t.name) (openEnds m)).map fun more =>
     {m with context := m.context ++ more}
 
@@ -447,7 +447,7 @@ def ends (joined : Bool) : Premise → List (List Premise)
 a whole side is left out, or compared with the other side at the end. The
 sides of an equation have one sort. If both are names, only the premises
 can give it, and no end of a step does. -/
-def apart (l : LanguageDef) (m : Movements.Movement) (premises : List Premise) :
+def apart (l : LanguageDef.Source) (m : Movements.Movement) (premises : List Premise) :
     List (Schema × List TypeExpr) := do
   let equated := m.producesEquation && !(lone m.left).isEmpty && !(lone m.right).isEmpty
   let bare := !m.producesEquation || equated
@@ -468,7 +468,7 @@ def stated (m : Movements.Movement) : List (Pattern × TypeExpr) :=
 /-- Add the sorts of the names without a declaration. The signatures of the
 declared judgments come first. An argument that is written without the
 constructor of its carrier does not fit them, so they are not required. -/
-def fill (l : LanguageDef) (declared js : List LogicRelationDecl) (m : Movements.Movement) :
+def fill (l : LanguageDef.Source) (declared js : List LogicRelationDecl) (m : Movements.Movement) :
     Decode Movements.Movement := do
   let needed := ModuleGrammar.Movements.missing m
   if needed.isEmpty then return m
@@ -511,7 +511,7 @@ def fill (l : LanguageDef) (declared js : List LogicRelationDecl) (m : Movements
       | .error _ => (ParametricInputs.ordinary l m needed).mapError fun _ => e
   return {m with context := m.context ++ extra}
 
-def spellings (l : LanguageDef) (m : Movements.Movement) : List Movements.Movement := do
+def spellings (l : LanguageDef.Source) (m : Movements.Movement) : List Movements.Movement := do
   let w := JudgmentViews.views l
   let ps ← m.premises.mapM (ModuleGrammar.Movements.conditions l)
   let left ← CollectionViews.term w m.left
@@ -596,7 +596,7 @@ theorem object_sites (names : List (String × String)) (src : Selection) :
 
 mutual
 
-def mark (l : LanguageDef) (bound : List String) :
+def mark (l : LanguageDef.Source) (bound : List String) :
     ParametricDecode.Hypothesis TypeExpr → Decode (ParametricDecode.Hypothesis TypeExpr)
   | .absent x t => do
     if bound.contains x then return .absent x t
@@ -609,7 +609,7 @@ def mark (l : LanguageDef) (bound : List String) :
   | p => pure p
 termination_by structural p => p
 
-def marks (l : LanguageDef) (bound : List String) : List (ParametricDecode.Hypothesis TypeExpr) →
+def marks (l : LanguageDef.Source) (bound : List String) : List (ParametricDecode.Hypothesis TypeExpr) →
     Decode (List (ParametricDecode.Hypothesis TypeExpr))
   | [] => return []
   | p :: ps => return (← mark l bound p) :: (← marks l bound ps)
@@ -619,7 +619,7 @@ end
 
 /-- At implicit binder occurrences reconstruct the declared application
 before reading the term. The order and sorts of the dependencies matter. -/
-def captured (l : LanguageDef) (m : Movements.Movement) : Decode Movements.Movement := do
+def captured (l : LanguageDef.Source) (m : Movements.Movement) : Decode Movements.Movement := do
   unless m.producesEquation do
     let captures := supplied m
     for x in SortedRewriting.restNames m.right do
@@ -627,7 +627,7 @@ def captured (l : LanguageDef) (m : Movements.Movement) : Decode Movements.Movem
   unless Captures.implicit m.left m.right m.premises do return m
   Captures.read (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar l) m
 
-def dependencies (l : LanguageDef) (m : Movements.Movement) : Decode Movements.Movement := do
+def dependencies (l : LanguageDef.Source) (m : Movements.Movement) : Decode Movements.Movement := do
   let v ← captured l m
   return {v with premises := ← marks l (v.context.map Prod.fst) v.premises}
 
@@ -722,7 +722,7 @@ theorem at_both {sorts : List TypeExpr} {m : Movements.Movement} {t : TypeExpr}
 /-- Distinguish typed readings at one occurrence without creating
 an additional source rule. Every reading still passes the ordinary
 dependent formation check. -/
-def projectedParameters (l : LanguageDef) (m : Movements.Movement) : List Movements.Movement :=
+def projectedParameters (l : LanguageDef.Source) (m : Movements.Movement) : List Movements.Movement :=
   let types := (l.types.map fun t => TypeExpr.base t.name) ++
     (l.terms.flatMap (·.params)).filterMap WellSorted.parameterType?
   let atSide := fun x p => (projectionTypes types.eraseDups p).map fun t =>

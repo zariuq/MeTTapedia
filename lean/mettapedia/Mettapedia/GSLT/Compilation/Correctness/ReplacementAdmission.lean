@@ -31,9 +31,9 @@ open Control.OperatorTemplates (Slices)
 
 namespace Image
 
-variable {old new : GrammarRule} (r : Image old new) {l k : Syntax.LanguageDef}
+variable {old new : GrammarRule} (r : Image old new) {l k : Syntax.LanguageDef.Source}
 
-def entryTest (old new : GrammarRule) (l k : Syntax.LanguageDef) : Bool :=
+def entryTest (old new : GrammarRule) (l k : Syntax.LanguageDef.Source) : Bool :=
   l.terms.contains old && k.terms.contains (renameUnitReferences old.label new.label new) &&
   l.terms.all fun g =>
     (if g.label = old.label then g == old
@@ -56,10 +56,10 @@ theorem entry_iff :
     · exact beq_iff_eq.mpr (decl.unique g present (by assumption))
     · exact List.contains_iff_mem.mpr (decl.retained g present (by assumption))
 
-def destinations (l k : Syntax.LanguageDef) : List Nat :=
+def destinations (l k : Syntax.LanguageDef.Source) : List Nat :=
   l.rewrites.map (fun q => k.rewrites.findIdx (DeclarationOrder.matchesRule (r.clause q)))
 
-def verify (l k : Syntax.LanguageDef) : Bool :=
+def verify (l k : Syntax.LanguageDef.Source) : Bool :=
   namedArguments? old new && admitted l && entryTest old new l k &&
   decide ((renameUnitReferences old.label new.label new).algebra? =
     (renameUnitReferences old.label new.label old).algebra?) &&
@@ -67,9 +67,9 @@ def verify (l k : Syntax.LanguageDef) : Bool :=
   l.rewrites.all (fun q => k.rewrites.any (DeclarationOrder.matchesRule (r.clause q))) &&
   decide (r.destinations l k).Nodup && cuts old new l k
 
-def pos (l k : Syntax.LanguageDef) (i : Nat) := ((r.destinations l k)[i]?).getD 0
+def pos (l k : Syntax.LanguageDef.Source) (i : Nat) := ((r.destinations l k)[i]?).getD 0
 
-structure Checked (r : Image old new) (l k : Syntax.LanguageDef) where
+structure Checked (r : Image old new) (l k : Syntax.LanguageDef.Source) where
   rules : Program r l k
   whereAt : rules.index = r.pos l k
   laws : Program.Laws r l k
@@ -87,7 +87,7 @@ def verified (ok : r.verify l k) : Checked r l k := by
     exact DeclarationOrder.position (List.all_eq_true.mp terms q (List.mem_of_getElem? h))
   · exact fun e h => DeclarationOrder.written (List.all_eq_true.mp equations _ h)
 
-def inspect (l k : Syntax.LanguageDef) : Option (Checked r l k) :=
+def inspect (l k : Syntax.LanguageDef.Source) : Option (Checked r l k) :=
   if ok : r.verify l k then some (r.verified ok) else none
 
 namespace Checked

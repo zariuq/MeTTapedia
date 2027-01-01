@@ -43,14 +43,14 @@ open PathsModulo (Library)
 
 /-- The extra observation opens ordinary places. A cut exists only
 when the presentation gives the corresponding collection law. -/
-def compatible (l : LanguageDef) : FrameSet where
+def compatible (l : LanguageDef.Source) : FrameSet where
   argument _ _ _ _ := some ()
   port _ _ _ _ := some (fun _ => ())
   element _ _ _ _ _ := some ()
   group _ ct _ _ :=
     ((CollectionLaws.declared l).find? fun law => law.kind = ct).map (fun law => (law.unit,()))
 
-theorem declared_sub (l : LanguageDef) : (FrameSet.declared l).Sub (compatible l) := by
+theorem declared_sub (l : LanguageDef.Source) : (FrameSet.declared l).Sub (compatible l) := by
   constructor
   · intro _ _ _ _ u _; cases u; rfl
   · intro _ _ _ _ g _
@@ -66,7 +66,7 @@ theorem declared_sub (l : LanguageDef) : (FrameSet.declared l).Sub (compatible l
 part at the hole, before reassembling the enclosing expression. -/
 abbrev Event := Pattern → Witness → Pattern → Prop
 
-def sourceRoot (env : Engine.RelationEnv) (l : LanguageDef) (m : Reading)
+def sourceRoot (env : Engine.RelationEnv) (l : LanguageDef.Source) (m : Reading)
     (event : Event) (s t : Pattern) : Prop :=
   ∃ w, event s w t ∧ StepValid env l s w t (policy env l m)
 
@@ -74,7 +74,7 @@ def reaction {n : Nat} (program : Library n) (m : Reading) (select : Nat → Boo
     (event : Event) (s t : Pattern) : Prop :=
   ∃ w, event s w t ∧ fires m select program s w t
 
-theorem root_eq (env : Engine.RelationEnv) (l : LanguageDef) (m : Reading)
+theorem root_eq (env : Engine.RelationEnv) (l : LanguageDef.Source) (m : Reading)
     (select : Nat → Bool) (event : Event) :
     reaction (compile env l) m select event = sourceRoot env l m event := by
   funext s t
@@ -84,7 +84,7 @@ structure Observation where
   address : Address
   event : Event
 
-variable {n : Nat} (env : Engine.RelationEnv) (l : LanguageDef) (m : Reading)
+variable {n : Nat} (env : Engine.RelationEnv) (l : LanguageDef.Source) (m : Reading)
   (select : Nat → Bool) (frames : FrameSet)
 
 def observed (a : Observation) (s t : Pattern) : Prop :=
@@ -197,7 +197,7 @@ structure Judgment where
   input : TypeExpr
   output : TypeExpr
 
-variable {L : LanguageDef} (r : TypedOccurrenceReader.Reading L)
+variable {L : LanguageDef.Source} (r : TypedOccurrenceReader.Reading L)
 
 /-- A signature for the observation can keep the whole derivation,
 including all sort arguments, or just its rule indices. -/

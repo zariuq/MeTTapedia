@@ -292,7 +292,7 @@ private theorem lookupJudgment_eq_singletonMap
 
 private theorem languageHasConstructorArity_eq_singletonMap
     (definition : CalculusLanguageDef) (head : String) (arity : Nat) :
-    languageHasConstructorArity definition.toLanguageDef head arity =
+    languageHasConstructorArity definition.toSource head arity =
       singletonMap false
         (fun declaration : GrammarRule => declaration.params.length == arity)
         (definition.terms.filter fun declaration =>
@@ -308,8 +308,8 @@ private theorem languageHasConstructorArity_eq_singletonMap
 
 theorem typeNames_perm {first second : CalculusLanguageDef}
     (permutation : CalculusRowPermutation first second) :
-    first.toLanguageDef.typeNames.Perm second.toLanguageDef.typeNames := by
-  simpa [LanguageDef.typeNames] using permutation.types.map (·.name)
+    first.toSource.typeNames.Perm second.toSource.typeNames := by
+  simpa [LanguageDef.Source.typeNames] using permutation.types.map (·.name)
 
 theorem judgmentHeads_perm {first second : CalculusLanguageDef}
     (permutation : CalculusRowPermutation first second) :
@@ -323,11 +323,11 @@ theorem ruleIds_perm {first second : CalculusLanguageDef}
   simpa [CalculusLanguageDef.ruleIds] using permutation.rules.map (·.id)
 
 private theorem validateTerm_eq_nil_of_typeNames_perm
-    (first second : LanguageDef) (term : GrammarRule)
+    (first second : LanguageDef.Source) (term : GrammarRule)
     (typeNames : first.typeNames.Perm second.typeNames)
     (clean : first.validateTerm term = []) :
     second.validateTerm term = [] := by
-  simp only [LanguageDef.validateTerm, List.append_eq_nil_iff] at clean ⊢
+  simp only [LanguageDef.Source.validateTerm, List.append_eq_nil_iff] at clean ⊢
   refine ⟨⟨?_, ?_⟩, clean.2⟩
   · have categoryMember : term.category ∈ first.typeNames := by
       by_contra absent
@@ -335,12 +335,12 @@ private theorem validateTerm_eq_nil_of_typeNames_perm
     simp [typeNames.mem_iff.mp categoryMember]
   · rw [List.flatMap_eq_nil_iff]
     intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name nameMembership
     apply typeNames.mem_iff.mp
     have parameterClean :=
       (List.flatMap_eq_nil_iff.mp clean.1.2) parameter parameterMembership
-    exact LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+    exact LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
       first.typeNames s!"term {term.label}"
       (TermParam.typeExpr parameter) parameterClean nameMembership
 
@@ -351,27 +351,27 @@ theorem language_validate_of_no_dynamics
     (permutation : CalculusRowPermutation first second)
     (firstEquations : first.equations = [])
     (firstRewrites : first.rewrites = [])
-    (firstValid : first.toLanguageDef.validate = []) :
-    second.toLanguageDef.validate = [] := by
+    (firstValid : first.toSource.validate = []) :
+    second.toSource.validate = [] := by
   have typeNames := permutation.typeNames_perm
   have secondEquations : second.equations = [] := by
     rw [← permutation.equations, firstEquations]
   have secondRewrites : second.rewrites = [] := by
     rw [← permutation.rewrites, firstRewrites]
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · exact (typeNames.nodup_iff).mp
-      (LanguageDef.typeNames_nodup_of_validate_eq_nil
-        first.toLanguageDef firstValid)
+      (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
+        first.toSource firstValid)
   · exact ((permutation.terms.map (·.label)).nodup_iff).mp
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        first.toLanguageDef firstValid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
+        first.toSource firstValid)
   · simp [secondEquations]
   · simp [secondRewrites]
   · intro term membership
     apply validateTerm_eq_nil_of_typeNames_perm
-      first.toLanguageDef second.toLanguageDef term typeNames
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
-      first.toLanguageDef firstValid term
+      first.toSource second.toSource term typeNames
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
+      first.toSource firstValid term
       (permutation.terms.mem_iff.mpr membership)
   · intro equation membership
     simp [secondEquations] at membership
@@ -393,8 +393,8 @@ private theorem languageHasConstructorArity_eq
     {first second : CalculusLanguageDef}
     (permutation : CalculusRowPermutation first second)
     (head : String) (arity : Nat) :
-    languageHasConstructorArity first.toLanguageDef head arity =
-      languageHasConstructorArity second.toLanguageDef head arity := by
+    languageHasConstructorArity first.toSource head arity =
+      languageHasConstructorArity second.toSource head arity := by
   rw [languageHasConstructorArity_eq_singletonMap,
     languageHasConstructorArity_eq_singletonMap]
   exact singletonMap_eq_of_perm false
@@ -407,8 +407,8 @@ private theorem fixedConstructorsValid_eq
     {first second : CalculusLanguageDef}
     (permutation : CalculusRowPermutation first second) :
     (pattern : Pattern) →
-      fixedConstructorsValid first.toLanguageDef pattern =
-        fixedConstructorsValid second.toLanguageDef pattern
+      fixedConstructorsValid first.toSource pattern =
+        fixedConstructorsValid second.toSource pattern
   | .bvar _ => by simp [fixedConstructorsValid]
   | .fvar _ => by simp [fixedConstructorsValid]
   | .apply head arguments => by
@@ -433,8 +433,8 @@ private theorem fixedConstructorListsValid_eq
     {first second : CalculusLanguageDef}
     (permutation : CalculusRowPermutation first second) :
     (patterns : List Pattern) →
-      fixedConstructorListsValid first.toLanguageDef patterns =
-        fixedConstructorListsValid second.toLanguageDef patterns
+      fixedConstructorListsValid first.toSource patterns =
+        fixedConstructorListsValid second.toSource patterns
   | [] => by simp [fixedConstructorListsValid]
   | pattern :: patterns => by
       simp only [fixedConstructorListsValid]
@@ -536,12 +536,12 @@ theorem target_isValid_of_no_dynamics
   have firstLocal : first.hasValidLocalRules = true := by
     exact firstComponents.1
   have firstLocalComponents :
-      first.toLanguageDef.validate = [] ∧
+      first.toSource.validate = [] ∧
         first.rules.all RuleSchema.isLocallyValid = true ∧
         (first.ruleIds.eraseDups.length == first.ruleIds.length) = true := by
     simpa only [CalculusLanguageDef.hasValidLocalRules, Bool.and_eq_true,
       List.isEmpty_iff, and_assoc] using firstLocal
-  have firstLanguage : first.toLanguageDef.validate = [] := by
+  have firstLanguage : first.toSource.validate = [] := by
     exact firstLocalComponents.1
   have secondLanguage := permutation.language_validate_of_no_dynamics
     firstEquations firstRewrites firstLanguage

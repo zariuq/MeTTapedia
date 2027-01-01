@@ -78,7 +78,7 @@ abbrev SourcePattern :=
 source subset and compiles to this exact five-field language.  The equality
 is parser-derived evidence; callers cannot supply an unrelated language. -/
 structure CompiledProgram (package : ProgramPlan) where
-  language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+  language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
   compiled : sourceLanguage? package.source = some language
 
 namespace CompiledProgram
@@ -90,7 +90,7 @@ theorem compiled_after_plan_erasure {package : ProgramPlan}
   rw [package.erases]
   exact compiled.compiled
 
-/-- The existing `LanguageDef` semantics of the exact parser-derived rewrite
+/-- The existing `LanguageDef.Source` semantics of the exact parser-derived rewrite
 core. -/
 def theory {package : ProgramPlan} (compiled : CompiledProgram package) : GSLT :=
   languageGSLT compiled.language
@@ -98,7 +98,7 @@ def theory {package : ProgramPlan} (compiled : CompiledProgram package) : GSLT :
       (sourceLanguage?_isEquationFree compiled.compiled))
 
 /-- Source semantics for the supported program is the established
-premise-aware, contextual `LanguageDef` reduction relation. -/
+premise-aware, contextual `LanguageDef.Source` reduction relation. -/
 def SourceStep {package : ProgramPlan} (compiled : CompiledProgram package)
     (source target : SourcePattern) : Prop :=
   langReducesUsing RelationEnv.empty compiled.language source target
@@ -116,7 +116,7 @@ def dfaPeTTa : CompiledProgram (prepareProgram rawPolicy dfa.petta) where
   language := dfa.pettaLanguage
   compiled := dfa.pettaCompiles
 
-/-- The HE version compiles to the same `LanguageDef`, not merely the same
+/-- The HE version compiles to the same `LanguageDef.Source`, not merely the same
 equation multiset. -/
 def dfaHE : CompiledProgram (prepareProgram rawPolicy dfa.he) where
   language := dfa.pettaLanguage
@@ -134,7 +134,7 @@ private def dfaQ0ZeroRule : Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule where
   right := metta% petta "q1"
 
 /-- A concrete transition from the quoted complete DFA is an actual source
-reduction in the generated `LanguageDef`, not only an interface-level
+reduction in the generated `LanguageDef.Source`, not only an interface-level
 equivalence.  The witness names the first parser-derived rule and passes
 through the generic matching, premise, substitution, and contextual-step
 machinery. -/

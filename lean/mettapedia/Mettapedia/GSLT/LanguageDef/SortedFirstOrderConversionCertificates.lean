@@ -42,10 +42,10 @@ inductive ModuloProof where
 
 /-- The types a first-order term can have: the types of the context and the
 result sorts of the constructor declarations. -/
-def candidateTypes (language : LanguageDef) (context : List TypeExpr) : List TypeExpr :=
+def candidateTypes (language : LanguageDef.Source) (context : List TypeExpr) : List TypeExpr :=
   context ++ language.terms.map (fun rule => TypeExpr.base rule.category)
 
-theorem type_mem_candidateTypes {language : LanguageDef} {context : List TypeExpr}
+theorem type_mem_candidateTypes {language : LanguageDef.Source} {context : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language FreeTypeContext.empty context pattern type)
     (fragment : isMatchCorrectAux pattern = true) :
@@ -63,13 +63,13 @@ theorem type_mem_candidateTypes {language : LanguageDef} {context : List TypeExp
   | collectionConstructor _ _ _ => simp [isMatchCorrectAux] at fragment
 
 /-- Both terms are typed, at one type. -/
-def checkSameType (language : LanguageDef) (context : List TypeExpr)
+def checkSameType (language : LanguageDef.Source) (context : List TypeExpr)
     (source target : Pattern) : Bool :=
   (candidateTypes language context).any (fun type =>
     checkHasType language FreeTypeContext.empty context source type &&
       checkHasType language FreeTypeContext.empty context target type)
 
-theorem checkSameType_iff (language : LanguageDef) (context : List TypeExpr)
+theorem checkSameType_iff (language : LanguageDef.Source) (context : List TypeExpr)
     {source target : Pattern} (sourceFragment : isMatchCorrectAux source = true)
     (targetFragment : isMatchCorrectAux target = true) :
     checkSameType language context source target = true ↔
@@ -87,7 +87,7 @@ theorem checkSameType_iff (language : LanguageDef) (context : List TypeExpr)
 mutual
   /-- Ordered, typed checking of a proof tree, with conversion decided by
   full unfolding. -/
-  inductive ChecksModulo (rows : List Row) (language : LanguageDef)
+  inductive ChecksModulo (rows : List Row) (language : LanguageDef.Source)
       (rules : List Rule) (context : List TypeExpr)
       (hypotheses : List Pattern) : ModuloProof → Pattern → Prop where
     | premise {index : Nat} {pattern : Pattern} : hypotheses[index]? = some pattern →
@@ -114,7 +114,7 @@ mutual
         ChecksModulo rows language rules context hypotheses
           (.convert target child) target
 
-  inductive ChecksModuloList (rows : List Row) (language : LanguageDef)
+  inductive ChecksModuloList (rows : List Row) (language : LanguageDef.Source)
       (rules : List Rule) (context : List TypeExpr)
       (hypotheses : List Pattern) : List ModuloProof → List Pattern → Prop where
     | nil : ChecksModuloList rows language rules context hypotheses [] []
@@ -129,7 +129,7 @@ end
 
 mutual
   /-- The executable checker. -/
-  def proofModulo? (rows : List Row) (language : LanguageDef)
+  def proofModulo? (rows : List Row) (language : LanguageDef.Source)
       (rules : List Rule) (context : List TypeExpr) (hypotheses : List Pattern) :
       ModuloProof → Option Pattern
     | .premise index => hypotheses[index]?
@@ -153,7 +153,7 @@ mutual
         else none
   termination_by proof => sizeOf proof
 
-  def childrenModulo? (rows : List Row) (language : LanguageDef)
+  def childrenModulo? (rows : List Row) (language : LanguageDef.Source)
       (rules : List Rule) (context : List TypeExpr) (hypotheses : List Pattern) :
       List ModuloProof → Option (List Pattern)
     | [] => some []
@@ -166,7 +166,7 @@ end
 
 section Exactness
 
-variable {rows : List Row} {language : LanguageDef}
+variable {rows : List Row} {language : LanguageDef.Source}
   {rules : List Rule} {context : List TypeExpr} {hypotheses : List Pattern}
 
 mutual

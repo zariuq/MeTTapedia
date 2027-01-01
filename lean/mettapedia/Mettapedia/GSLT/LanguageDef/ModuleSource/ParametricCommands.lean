@@ -94,7 +94,7 @@ end
 public meta section
 
 open private rowLabel unwrapChoiceSyntax sepSyntaxToList expandSyntaxAtom splitCompactBinderIdent from Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-open private callTerm inferenceTerms from Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentCommands
+open private callTerm denialTerm inferenceTerms from Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentCommands
 open private replacementRow declaredBareLabel inductiveFamily regexTerm priorities? from Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 private def spelling (id : Ident) := id.getId.toString (escape := false)
@@ -309,6 +309,8 @@ private def judgmentTerm (item : TSyntax `judgmentDecl) : MacroM Term := do
 private partial def assumption (forms : Judgments.Notation.Table String) (vars : List String) : TSyntax `judgmentPremise → MacroM Term
   | `(judgmentPremise| $j:judgmentCall) => do
     `(ParametricDecode.Hypothesis.call $(← callTerm forms j))
+  | `(judgmentPremise| not $j:deniedJudgment) => do
+    `(ParametricDecode.Hypothesis.call $(← denialTerm forms j))
   | `(judgmentPremise| $kw:ident $x:ident : $ty:langDefTypeExpr $assumeKw:ident $j:judgmentCall in { $body:judgmentPremise,* }) => do
     let long ← `(judgmentPremise| $kw:ident $x:ident : $ty:langDefTypeExpr in {
       $assumeKw:ident $j:judgmentCall in { $body:judgmentPremise,* } })
@@ -606,7 +608,7 @@ private def selected (file : TSyntax `moduleFile) :
     MacroM (Ident × ParametricAssembly.Source (TSyntax `moduleBlock) ×
       ParametricAssembly.Entry (TSyntax `moduleBlock)) := do
   let `(moduleFile| $imports:moduleImport* Module $m:ident {
-      $ts:moduleTheory* $entry:moduleEntry }) := file
+      $ts:moduleTheory* $_:moduleStrategy* $entry:moduleEntry }) := file
     | Macro.throwErrorAt file "expected a typed module with its selected entry"
   let deps ← imports.toList.mapM fun i => do
     let `(moduleImport| import $f:str as $q:ident) := i | Macro.throwErrorAt i "expected an import"
@@ -774,6 +776,7 @@ def elabFile : CommandElab := fun stx => do
       elabCommand (← `(def $src : ParametricDeclarations.Source := $body))
     elabCommand (← `(def $id : ParametricAssembly.Entry ParametricDeclarations.Batch :=
        ParametricDeclarations.selected $src (by decide +kernel)))
+    Commands.elabStrategies m.getId parsed
     let view := mkIdent (m.getId ++ `typedEntry)
     let language := mkIdent (m.getId ++ `language)
     elabCommand (← `(def $view : Except String ParametricAssembly.Export :=

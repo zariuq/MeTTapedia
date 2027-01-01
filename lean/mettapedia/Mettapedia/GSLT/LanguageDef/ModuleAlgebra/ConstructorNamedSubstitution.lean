@@ -100,7 +100,7 @@ private theorem representation_preserved (parameter : TermParam)
   cases parameter <;> cases body <;>
     simp_all [ConstructorOnly, MatchesParameterRepresentation]
 
-private theorem map_arguments_typing {language : LanguageDef}
+private theorem map_arguments_typing {language : LanguageDef.Source}
     {source target : FreeTypeContext} {bound : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam}
     (action : Pattern → Pattern)
@@ -124,7 +124,7 @@ private theorem map_arguments_typing {language : LanguageDef}
 
 /-- Sorted insertion preserves the result type without identifying the local
 target with a same-named variable in the replacement's ambient context. -/
-theorem typing_preserved {language : LanguageDef} {free : FreeTypeContext}
+theorem typing_preserved {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {name : String} {domain type : TypeExpr}
     {replacement body : Pattern}
     (profile : ConstructorOnly body)

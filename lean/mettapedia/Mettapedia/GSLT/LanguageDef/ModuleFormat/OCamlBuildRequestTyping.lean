@@ -18,7 +18,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem build_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem build_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (kind : OCaml.Build) (items : List OCaml.Value) (pool : List OCaml.MatchPattern)
     (rest : OCaml.Continuation) (encodedRest : Pattern) (resolved : continuation? pool rest = some encodedRest) :
     OpenPatternWellSorted language free [] (.base "MlConfig")

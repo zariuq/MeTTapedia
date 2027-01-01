@@ -23,10 +23,10 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Control.AuthoredEvaluation
 open EvaluationMachineLowering
 
-def asksGuest (l : LanguageDef) : Bool :=
+def asksGuest (l : LanguageDef.Source) : Bool :=
   l.rewrites.any (fun r => r.premises.any LanguageClasses.asksStep)
 
-def hasGuestHead (l : LanguageDef) (r : RewriteRule) : Bool :=
+def hasGuestHead (l : LanguageDef.Source) (r : RewriteRule) : Bool :=
   match r.left with
   | .apply c _ => l.terms.any (fun g => g.label == c)
   | _ => false
@@ -35,7 +35,7 @@ inductive Error where
   | unguardedGuestRule (name : String)
   | emission (reason : Refusal)
 
-def unsupported (l : LanguageDef) : Option RewriteRule :=
+def unsupported (l : LanguageDef.Source) : Option RewriteRule :=
   if asksGuest l then l.rewrites.find? (fun r => !hasGuestHead l r) else none
 
 def emit (s : RecursiveSearch.Search) : Except Error Code :=
@@ -43,11 +43,11 @@ def emit (s : RecursiveSearch.Search) : Except Error Code :=
   | some bad => .error (.unguardedGuestRule bad.name)
   | none => (emitFor s.language s.spec (asksGuest s.language)).mapError .emission
 
-theorem asksGuest_iff (l : LanguageDef) :
+theorem asksGuest_iff (l : LanguageDef.Source) :
     asksGuest l = false ↔ LanguageClasses.NoStepPremises l := by
   simp [asksGuest,LanguageClasses.NoStepPremises,List.any_eq_false]
 
-theorem guest_head_iff (l : LanguageDef) (r : RewriteRule) :
+theorem guest_head_iff (l : LanguageDef.Source) (r : RewriteRule) :
     hasGuestHead l r = true ↔ ∃ c args, r.left = .apply c args ∧ ∃ g ∈ l.terms, g.label = c := by
   cases h : r.left <;> simp [hasGuestHead,h]
   grind
@@ -55,11 +55,11 @@ theorem guest_head_iff (l : LanguageDef) (r : RewriteRule) :
 /-- An eligible recursive call uses the original guest rules. Every such
 rule must have a declared guest constructor at its head. With no step calls
 the separate guest installation can be omitted. -/
-def IsolatedHeads (l : LanguageDef) : Prop :=
+def IsolatedHeads (l : LanguageDef.Source) : Prop :=
   ¬ LanguageClasses.NoStepPremises l →
     ∀ r ∈ l.rewrites, ∃ c args, r.left = .apply c args ∧ ∃ g ∈ l.terms, g.label = c
 
-private theorem unsupported_iff (l : LanguageDef) : unsupported l = none ↔ IsolatedHeads l := by
+private theorem unsupported_iff (l : LanguageDef.Source) : unsupported l = none ↔ IsolatedHeads l := by
   unfold unsupported IsolatedHeads
   rw [← asksGuest_iff]
   cases asksGuest l <;> simp [List.find?_eq_none,guest_head_iff]
@@ -93,7 +93,7 @@ theorem authored_coverage (lib : ModuleProgram.Library) (m : LanguageDef.ModuleS
 
 /-- Every guest row is retained in order, followed by the control rows, in
 the actual generated theory body. -/
-theorem emitted_guest_prefix {l : LanguageDef} {s : Spec} {c : Code}
+theorem emitted_guest_prefix {l : LanguageDef.Source} {s : Spec} {c : Code}
     (ok : emitFor l s true = .ok c) :
     ∃ types constructors extra, c.module_.theories =
       [⟨"Evaluation",[],.extend none [.types types,.terms constructors,.equations l.equations,

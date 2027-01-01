@@ -28,7 +28,7 @@ def leading (literalScalars : String → Option (List Nat)) : List SyntaxItem �
 
 /-- Different row occurrences must be distinguishable within each sort.
 Equal labels alone do not identify production occurrences. -/
-def Separated (literalScalars : String → Option (List Nat)) (language : LanguageDef) : Prop :=
+def Separated (literalScalars : String → Option (List Nat)) (language : LanguageDef.Source) : Prop :=
   ∀ first second : Fin language.terms.length,
     language.terms[first].category = language.terms[second].category →
     ((leading literalScalars language.terms[first].syntaxPattern).IsPrefix
@@ -37,7 +37,7 @@ def Separated (literalScalars : String → Option (List Nat)) (language : Langua
         (leading literalScalars language.terms[first].syntaxPattern)) → first = second
 
 variable {literalScalars : String → Option (List Nat)} {profile : ParserProfileLayer}
-  {language : LanguageDef} {input : List Nat}
+  {language : LanguageDef.Source} {input : List Nat}
 
 theorem sequence_prefix {points : List Nat} {start stop : Nat}
     (matched : ScalarSequenceMatchesAt input points start stop) :

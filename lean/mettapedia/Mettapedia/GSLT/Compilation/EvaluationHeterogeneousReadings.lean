@@ -30,7 +30,7 @@ set_option maxHeartbeats 800000 in
 private theorem literal_cert (o : Fields) (d : Demand) : (generated o d).module_ = literal o d := by
   cases o <;> cases d <;> decide_cbv
 
-def represented : Fields → Demand → LanguageDef
+def represented : Fields → Demand → LanguageDef.Source
   | .testFirst,.test => module_language_view% ((withEntry [] (literal .testFirst .test) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
   | .testFirst,.resultThenTest => module_language_view% ((withEntry [] (literal .testFirst .resultThenTest) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
   | .resultFirst,.test => module_language_view% ((withEntry [] (literal .resultFirst .test) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
@@ -41,7 +41,7 @@ private theorem represented_cert (o : Fields) (d : Demand) :
     (withEntry [] (literal o d) LanguageDef.ModuleSource.CheckedViews.rows).toOption = some (represented o d) := by
   cases o <;> cases d <;> decide_cbv
 
-def target : Fields → Demand → LanguageDef
+def target : Fields → Demand → LanguageDef.Source
   | .testFirst,.test => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput (represented .testFirst .test)).map Prod.fst)
   | .testFirst,.resultThenTest => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput (represented .testFirst .resultThenTest)).map Prod.fst)
   | .resultFirst,.test => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput (represented .resultFirst .test)).map Prod.fst)

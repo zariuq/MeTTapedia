@@ -180,7 +180,7 @@ theorem result_queues_injective : Function.Injective (fun queues => result (enco
 
 section RuleEvaluation
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 private theorem nil_rows (fuel : Nat) (productive : Bool) (origin : Option Rank)
     (index : NameIndex) (history : List SExpr) (lexicals : List LexicalDeclaration) (queues : Queues) :

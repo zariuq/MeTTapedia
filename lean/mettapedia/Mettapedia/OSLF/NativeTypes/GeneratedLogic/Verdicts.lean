@@ -164,7 +164,7 @@ def answerSummary : Answer → String
 
 /-- **An answer of `ask` as a verdict.** -/
 def ofAsk (relEnv : RelationEnv) (signature : Mettapedia.OSLF.Framework.FiniteModels.Signature)
-    (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern)
+    (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0) (term : Pattern)
     (hint : Option CertificateCandidate) (rounds : ℕ) (forms : Option (CanonicalForms relEnv language fuel) := none) :
     Verdict ((referenceStructure relEnv language (formsReading forms)).sat Env.closed formula term) :=
   match answered : ask relEnv signature language fuel formula term hint rounds forms with
@@ -174,7 +174,7 @@ def ofAsk (relEnv : RelationEnv) (signature : Mettapedia.OSLF.Framework.FiniteMo
 
 /-- The Boolean reading of `ask`'s verdict is the reading of its answer. -/
 theorem ofAsk_answer (relEnv : RelationEnv) (signature : Mettapedia.OSLF.Framework.FiniteModels.Signature)
-    (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern)
+    (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0) (term : Pattern)
     (hint : Option CertificateCandidate) (rounds : ℕ) (forms : Option (CanonicalForms relEnv language fuel)) :
     (ofAsk relEnv signature language fuel formula term hint rounds forms).answer =
       match ask relEnv signature language fuel formula term hint rounds forms with
@@ -186,7 +186,7 @@ theorem ofAsk_answer (relEnv : RelationEnv) (signature : Mettapedia.OSLF.Framewo
 
 /-- **The displayed status refines with more budget**: a settled verdict stays settled, with the same answer. -/
 theorem ofAsk_refines {relEnv : RelationEnv} {signature : Mettapedia.OSLF.Framework.FiniteModels.Signature}
-    {language : LanguageDef} {fuel : ℕ} {formula : Formula 0} {term : Pattern}
+    {language : LanguageDef.Source} {fuel : ℕ} {formula : Formula 0} {term : Pattern}
     {hint : Option CertificateCandidate} {forms : Option (CanonicalForms relEnv language fuel)} {rounds more : ℕ}
     (le : rounds ≤ more) {verdict : Bool}
     (settled : (ofAsk relEnv signature language fuel formula term hint rounds forms).answer = some verdict) :
@@ -205,7 +205,7 @@ theorem ofAsk_refines {relEnv : RelationEnv} {signature : Mettapedia.OSLF.Framew
 
 /-- **An answer of `askWith` as a verdict**: a certified decider's answer, or else `ask`'s. -/
 def ofAskWith (relEnv : RelationEnv) (signature : Mettapedia.OSLF.Framework.FiniteModels.Signature)
-    (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (decider : Decider relEnv language)
+    (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (decider : Decider relEnv language)
     (hint : Option CertificateCandidate) (rounds : ℕ) :
     Verdict ((referenceStructure relEnv language).sat Env.closed formula term) :=
   match answered : askWith relEnv signature language fuel formula term decider hint rounds with
@@ -272,14 +272,14 @@ open Mettapedia.OSLF.Framework.HerbrandBridge (languageSpan Goal)
 variable {A : Type} [DecidableEq A] [Fintype A]
 
 /-- **A finite-model certificate for reachability**: it can only refute. -/
-def ofCannotReach (certificate : Certificate A) (language : LanguageDef) (goals : List Pattern) (accept : A → Bool)
+def ofCannotReach (certificate : Certificate A) (language : LanguageDef.Source) (goals : List Pattern) (accept : A → Bool)
     (state : Pattern) : Verdict (Reaches (between (languageSpan language) ObjectState) (Goal goals) state) :=
   Verdict.ofChecks false (certificate.cannotReach language goals accept state) (fun never => absurd never (by decide))
     (fun checked => Certificate.cannotReach_of_check checked) "a finite-model certificate"
 
 /-- **The finite Kripke reading of a certificate**: it proves formulas without diamonds and refutes
 formulas without boxes. -/
-def ofKripke (certificate : Certificate A) (language : LanguageDef) {n : ℕ}
+def ofKripke (certificate : Certificate A) (language : LanguageDef.Source) {n : ℕ}
     (formula : Mettapedia.Logic.ModalMuCalculus.Formula Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula.Traversal n)
     (environment : Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus.Environment A n) (state : Pattern) :
     Verdict (Mettapedia.Logic.ModalMuCalculus.satisfies

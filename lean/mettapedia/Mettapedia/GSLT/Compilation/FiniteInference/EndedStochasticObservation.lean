@@ -320,7 +320,7 @@ open CompiledMoveObservations.Language (row)
 /-- Public object compilation and the substochastic observer compiler
 agree on existence of an accepted physical prefix, including in regions
 whose object graph has true deadlocks. No cemetery move is installed. -/
-theorem compiled_physical {env : RelationEnv} {authored canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+theorem compiled_physical {env : RelationEnv} {authored canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (verified : CompiledGSLT.RunsAsSortedGSLT env authored canonical type supply)
     (bound : List TypeExpr) (legal : bound ∈ collectionFreeContexts FreeTypeContext.empty)
     (code : Fin n → ObjectTerm canonical bound type) (a : Table n) (small : Substochastic a)

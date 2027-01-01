@@ -105,15 +105,15 @@ theorem emitHit_checked (stage sort : String) (a : Arm) :
   simp only [hit,arm_read a,runtime,Id.run]
   exact decide_eq_true certificate
 
-def emitRootHits {l : LanguageDef} (source : ClosedPremises.Program l)
+def emitRootHits {l : LanguageDef.Source} (source : ClosedPremises.Program l)
     (stage sort head : String) : List RewriteRule :=
   (source.arms.filter (fun a => candidateAt head a.rule)).map (emitHit stage sort)
 
-def emitGuardedBlock {l : LanguageDef} (source : ClosedPremises.Program l)
+def emitGuardedBlock {l : LanguageDef.Source} (source : ClosedPremises.Program l)
     (stage sort head : String) (fieldSorts : List String) : List RewriteRule :=
   emitRootHits source stage sort head ++ [guardRow stage sort head fieldSorts]
 
-theorem emitRootHits_checks {l : LanguageDef} (source : ClosedPremises.Program l)
+theorem emitRootHits_checks {l : LanguageDef.Source} (source : ClosedPremises.Program l)
     (stage sort head : String) :
     let rows := l.rewrites.filter (candidateAt head)
     let emitted := emitRootHits source stage sort head
@@ -132,7 +132,7 @@ theorem emitRootHits_checks {l : LanguageDef} (source : ClosedPremises.Program l
   | nil => rfl
   | cons a rest ih => simp [emitHit_checked,ih]
 
-theorem emitRootHits_select {l : LanguageDef} (source : ClosedPremises.Program l)
+theorem emitRootHits_select {l : LanguageDef.Source} (source : ClosedPremises.Program l)
     (stage sort head control guest : String) :
     (emitRootHits source stage sort head).filter
         (fun row => (Administration.ControlShape.first control guest).admits row.left) =
@@ -151,7 +151,7 @@ theorem emitRootHits_select {l : LanguageDef} (source : ClosedPremises.Program l
 
 /-- The source-derived ordered block supplies every expected wrapper and
 the final guard. The surrounding table has its own candidate-selection law. -/
-theorem emitGuardedBlock_checks {l : LanguageDef} (source : ClosedPremises.Program l)
+theorem emitGuardedBlock_checks {l : LanguageDef.Source} (source : ClosedPremises.Program l)
     (stage sort head : String) (fieldSorts : List String) :
     let rows := l.rewrites.filter (candidateAt head)
     let emitted := emitGuardedBlock source stage sort head fieldSorts
@@ -177,7 +177,7 @@ theorem emitGuardedBlock_checks {l : LanguageDef} (source : ClosedPremises.Progr
 
 /-- Only the entry with this control tag and guest head can see any
 row of a generated guarded block. -/
-theorem emitGuardedBlock_select {l : LanguageDef} (source : ClosedPremises.Program l)
+theorem emitGuardedBlock_select {l : LanguageDef.Source} (source : ClosedPremises.Program l)
     (stage sort head : String) (fields : List String) (control guest : String) :
     (emitGuardedBlock source stage sort head fields).filter
         (fun row => (Administration.ControlShape.first control guest).admits row.left) =

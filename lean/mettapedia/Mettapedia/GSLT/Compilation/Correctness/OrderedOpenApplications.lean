@@ -29,7 +29,7 @@ open Conversion (Claim Label rules dataOf)
 open Change (assign)
 open Structural (Event)
 
-variable {D : Type} {v : View} {E : RelationEnv} {L : LanguageDef}
+variable {D : Type} {v : View} {E : RelationEnv} {L : LanguageDef.Source}
     {s : Frame} {bs z : D → Bindings} {marks : D → List Mark}
     {ps : List Premise} {d : Nat} {raw : List Witness}
 

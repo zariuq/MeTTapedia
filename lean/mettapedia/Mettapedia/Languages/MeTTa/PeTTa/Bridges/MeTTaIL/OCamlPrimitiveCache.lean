@@ -36,7 +36,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit
 
-theorem rows_accepted (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem rows_accepted (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : List (String × TypeExpr)) (table : ProviderSnapshot)
     (signatures : table.signatures = provider.signatures)
     (operator : OCaml.Primitive) (arguments : List OCaml.Value) (result : OCaml.Result) :
@@ -54,7 +54,7 @@ theorem rows_accepted (language : LanguageDef) (terms : language.terms = baseLan
   simpa only [Bool.and_true] using primitive_row_checked language terms
     (Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.ofList free) operator arguments result
 
-theorem append_returns (state : State) (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem append_returns (state : State) (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : List (String × TypeExpr)) (table : ProviderSnapshot) (fields : ProviderCacheExecution.Fields)
     (signatures : table.signatures = provider.signatures)
     (operator : OCaml.Primitive) (arguments : List OCaml.Value) (result : OCaml.Result) :

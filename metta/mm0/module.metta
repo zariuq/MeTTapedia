@@ -450,7 +450,7 @@
 (: mm0:module:natural (-> Atom %Undefined%))
 (= (mm0:module:natural $value)
    (if (== (get-type $value) Number)
-     (let $text (str:number->string $value) (str:all-in? digit $text)) False))
+     (let $text (str:number->string $value) (str:is-all-in digit $text)) False))
 
 (: mm0:module:proofs (-> Atom Atom Atom %Undefined%))
 (= (mm0:module:proofs $children $termNames $ruleNames)

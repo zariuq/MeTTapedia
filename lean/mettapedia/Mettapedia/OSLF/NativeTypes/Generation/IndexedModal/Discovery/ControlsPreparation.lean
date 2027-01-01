@@ -20,7 +20,7 @@ def expect {α : Type} (result : Except String α) : IO α :=
   | .ok value => pure value
   | .error reason => throw (IO.userError reason)
 
-def install (language : LanguageDef) : IO Joined.Installed :=
+def install (language : LanguageDef.Source) : IO Joined.Installed :=
   match Consumers.generate language with
   | .ok installed => pure installed
   | .error reason => throw (IO.userError ("Authored language refused: " ++ reprStr reason))

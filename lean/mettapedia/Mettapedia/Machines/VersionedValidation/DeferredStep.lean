@@ -169,6 +169,85 @@ theorem at_cut (pick : S → Option (X × S)) (s : State S) (g k : ℕ) (x : X) 
     refine ⟨⟨g,k,s.clock,x,d⟩, ⟨d,s.clock + 1,s.revoked,insert k s.spent⟩, ?_, (publish_iff ..).mpr ⟨rfl,rfl,a,b,rfl,rfl⟩, rfl⟩
     simp [prepare, a, b, step]
 
+namespace External
+
+variable {E : Type}
+
+/-- The owner can change its store or permissions. An outside writer
+may change a helper without touching the owner's clock only under the
+chosen policy for the current store. -/
+inductive Move (allow : S → E → E → Prop) :
+    State S × E → State S × E → Prop where
+  | owner {s t e} : Edit s t → Move allow (s,e) (t,e)
+  | writer {s a b} : allow s.data a b → Move allow (s,a) (s,b)
+
+variable (allow : S → E → E → Prop) (pick : E → S → Option (X × S))
+
+/-- After a successful preparation every subsequent publication must
+return the observation and successor selected by the current helpers. -/
+def Safe : Prop :=
+  ∀ (s t u : State S) (a b : E) (g k : ℕ) (p : Offer S X) (x : X),
+    prepare (pick a) s g k = some p →
+    Relation.ReflTransGen (Move allow) (s,a) (t,b) →
+    publish t g p = some (x,u) → pick b t.data = some (x,u.data)
+
+/-- An edit enabling a previously unavailable action is harmless for
+this observer. The obligation concerns the positive offers already
+possible, including their effects. -/
+theorem safe_iff : Safe allow pick ↔
+    ∀ d a b x y, allow d a b → pick a d = some (x,y) → pick b d = some (x,y) := by
+  constructor
+  · intro h d a b x y e before
+    let s : State S := ⟨d, 0, ∅, ∅⟩
+    let p : Offer S X := ⟨0, 0, 0, x, y⟩
+    let u : State S := ⟨y, 1, ∅, {0}⟩
+    exact h s s u a b 0 0 p x (by simp [prepare, s, p, before])
+      (.single (.writer e)) (by simp [publish_iff, s, p, u])
+  · intro keep s t u a b g k p x issued steps sent
+    obtain ⟨_,_,cut,chosen⟩ := prepared issued
+    have advance (v : State S × E)
+        (trace : Relation.ReflTransGen (Move allow) (s,a) v) :
+        s.clock ≤ v.1.clock ∧ (s.clock = v.1.clock →
+          pick v.2 v.1.data = some (p.observed,p.target)) := by
+      induction trace with
+      | refl => exact ⟨le_rfl, fun _ => chosen⟩
+      | tail _ step ih =>
+        cases step with
+        | owner edit =>
+          cases edit with
+          | rewrite => exact ⟨Nat.le.step ih.1, fun eq =>
+              False.elim (Nat.ne_of_lt (Nat.lt_succ_of_le ih.1) eq)⟩
+          | revoke | consume => exact ih
+        | writer allowed =>
+          exact ⟨ih.1, fun eq => keep _ _ _ _ _ allowed (ih.2 eq)⟩
+    obtain ⟨stamp,_,_,_,rfl,rfl⟩ := (publish_iff ..).mp sent
+    exact (advance _ steps).2 (cut.symm.trans stamp)
+
+/-- An owner can withdraw its installation before editing, even if the
+helpers live in separate stores. During editing no offer is possible. -/
+theorem editing (installed : S → Prop)
+    (closed : ∀ a d, ¬ installed d → pick a d = none) :
+    Safe (fun d a b => ¬ installed d ∨ a = b) pick := by
+  rw [safe_iff]
+  rintro d a b x y (off | rfl) before
+  · rw [closed _ _ off] at before
+    contradiction
+  · exact before
+
+/-- Even equal visible answers do not protect a changed successor. -/
+theorem equal_output :
+    ¬ Safe (fun (_ : Bool) (_ _ : Bool) => True) (fun b _ => some (7,b)) := by
+  rw [safe_iff]
+  intro h
+  have bad := h true true false 7 true trivial rfl
+  contradiction
+
+#print axioms safe_iff
+#print axioms editing
+#print axioms equal_output
+
+end External
+
 namespace Controls
 
 def ready : State (List ℕ) := ⟨[42,42],0,∅,∅⟩

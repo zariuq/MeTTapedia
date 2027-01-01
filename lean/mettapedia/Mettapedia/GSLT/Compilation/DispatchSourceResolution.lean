@@ -16,7 +16,7 @@ reply searches for operations that were actually called.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchSourceResolution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open GuardedResolution (Outcome Isolation)
@@ -26,7 +26,7 @@ open AuthoredDispatchMachine (Interface)
 open DeterministicSegments (firstReply successors successors_exact answer answer_exact)
 
 structure Source where
-  language : LanguageDef
+  language : LanguageDef.Source
   env : RelationEnv
   interface : Interface
   mode : Mode

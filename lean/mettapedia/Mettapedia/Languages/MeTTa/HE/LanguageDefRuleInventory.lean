@@ -5,7 +5,7 @@ public import Mettapedia.Languages.MeTTa.HE.EvalSpec
 public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
 
 /-!
-# HE LanguageDef rule inventory
+# HE LanguageDef.Source rule inventory
 
 This module proves that `mettaHE` contains a rewrite rule of each name
 expected by the `EvalSpec` constructor families, and that its rewrite list has
@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! ## Rewrite rule lookup
 
-Basic infrastructure: the authored LanguageDef contains each named rule. -/
+Basic infrastructure: the authored LanguageDef.Source contains each named rule. -/
 
 /-- A rewrite rule with the given name exists in `mettaHE`. -/
 def HasRule (label : String) : Prop :=
@@ -50,7 +50,7 @@ instance (label : String) : Decidable (HasRule label) :=
       apply h
       exact List.any_eq_true.mpr ⟨rw, hrw, beq_iff_eq.mpr hname⟩)
 
-/-- The 5 top-level metta dispatch rules exist in the authored LanguageDef. -/
+/-- The 5 top-level metta dispatch rules exist in the authored LanguageDef.Source. -/
 theorem mettaHE_has_metta_rules :
     HasRule "M_Empty" ∧ HasRule "M_Error" ∧ HasRule "M_TypeMatch" ∧
     HasRule "M_SymbolOrGrounded" ∧ HasRule "M_Expression" := by
@@ -92,14 +92,14 @@ theorem mettaHE_has_interpTuple_rules :
   exact ⟨by decide, by decide, by decide, by decide, by decide,
          by decide, by decide, by decide, by decide⟩
 
-/-- The total rule count matches the authored LanguageDef. -/
+/-- The total rule count matches the authored LanguageDef.Source. -/
 theorem mettaHE_rewrite_count : mettaHE.rewrites.length = 58 := by decide
 
 /-! ## Rule presence
 
 Every `EvalSpec` constructor family is covered by at least one `mettaHE` rule.
 This is the structural census that guarantees no constructor is missing its
-LanguageDef counterpart. -/
+LanguageDef.Source counterpart. -/
 
 /-- The metta (evalAtom) dispatch is fully covered: 5 rules for 5 EvalSpec
     cases (empty_or_error splits into isEmpty + isError). -/
@@ -108,7 +108,7 @@ theorem evalAtom_dispatch_rule_names_present :
     HasRule "M_SymbolOrGrounded" ∧ HasRule "M_Expression" :=
   mettaHE_has_metta_rules
 
-/-- The full LanguageDef rule set covers all 6 EvalSpec relation families. -/
+/-- The full LanguageDef.Source rule set covers all 6 EvalSpec relation families. -/
 theorem representative_rule_names_present :
     -- evalAtom (5 rules for the metta entry)
     (HasRule "M_Empty" ∧ HasRule "M_Error" ∧ HasRule "M_TypeMatch" ∧

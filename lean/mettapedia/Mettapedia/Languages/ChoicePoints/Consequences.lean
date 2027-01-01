@@ -90,8 +90,8 @@ def consequenceRewrites (actionCount : ℕ) (world : Code) : List RewriteRule :=
   choiceRewrites actionCount ++ [unfoldRule world, evolveStepRule, evolvedRule]
 
 /-- Choice points whose outcomes a world program evolves into consequences. -/
-def consequenceLanguage (actionCount : ℕ) (world : Code) : LanguageDef :=
-  LanguageDef.ofCore s!"Consequences{actionCount}" ["Nat", "Nats", "Code", "Cont", "Cfg", "World"]
+def consequenceLanguage (actionCount : ℕ) (world : Code) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows s!"Consequences{actionCount}" ["Nat", "Nats", "Code", "Cont", "Cfg", "World"]
     (terms ++ worldTerms ++ consequenceTerms) [] (consequenceRewrites actionCount world)
 
 theorem consequenceLanguage_rewrites (actionCount : ℕ) (world : Code) :
@@ -225,7 +225,7 @@ theorem step_cases {actionCount : ℕ} {world : Code} {source target : Pattern}
         (rfl : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty.presentations = [])]
         using matched
 
-theorem premisesAt_nil {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : ℕ}
+theorem premisesAt_nil {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : ℕ}
     {initial final : Bindings} (premises : PremisesAt base lang fuel initial [] final) :
     final = initial := by
   cases premises

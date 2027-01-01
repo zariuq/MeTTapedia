@@ -31,7 +31,7 @@ open Syntax
 
 section Combined
 
-variable (language : LanguageDef) (decl : OrientationDecl) (distributive : Distributive.Decl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl) (distributive : Distributive.Decl)
 variable {G : Type} [Group G] [DecidableEq G]
 
 /-- **The combined normal form**: settled, data and decorations in normal form, then the distributive

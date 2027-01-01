@@ -63,7 +63,7 @@ open TypedEquations (matchRel_typed object_of_data)
 
 section Declared
 
-variable {language : LanguageDef} {metaContext : MetaContext}
+variable {language : LanguageDef.Source} {metaContext : MetaContext}
 
 mutual
   /-- **Matching a typed schema binds only declared variables.** Every pair that matching binds for a schema typed in
@@ -181,7 +181,7 @@ end Declared
 /-- **A base evaluator whose answers extend the bindings asked with**: every answer to a freshness or relation-query
 premise keeps each lookup of the bindings the premise is asked at. The step consults the evaluator on no other
 premise. A sorted evaluator (`SortedRewriting.SortedEvaluator`) asks this of the queries of declared relations only. -/
-structure ExtendingEvaluator (base : BasePremiseEvaluator) (language : LanguageDef) : Prop where
+structure ExtendingEvaluator (base : BasePremiseEvaluator) (language : LanguageDef.Source) : Prop where
   freshness : ∀ {bindings result : Bindings} {condition : FreshnessCondition},
     result ∈ base language bindings (.freshness condition) → BindingsExtends bindings result
   relationQuery : ∀ {bindings result : Bindings} {relation : String} {arguments : List Pattern},
@@ -189,7 +189,7 @@ structure ExtendingEvaluator (base : BasePremiseEvaluator) (language : LanguageD
 
 /-- **The engine's evaluator extends the bindings asked with**, over every relation environment: a freshness premise
 is a test, and a query merges the bindings asked with into its answer. -/
-theorem engineBasePremises_extending (relEnv : RelationEnv) (language : LanguageDef) :
+theorem engineBasePremises_extending (relEnv : RelationEnv) (language : LanguageDef.Source) :
     ExtendingEvaluator (engineBasePremises relEnv) language where
   freshness member := by
     rw [premiseStepWithEnv_freshness_mem (relEnv := relEnv) (lang := language) member]
@@ -202,7 +202,7 @@ theorem engineBasePremises_extending (relEnv : RelationEnv) (language : Language
 
 section Premises
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {free : FreeTypeContext} {fuel : Nat}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {free : FreeTypeContext} {fuel : Nat}
 
 /-- **A premise of a sorted step keeps what is bound before it**, for an extending evaluator. -/
 theorem sortedPremiseAt_extends (extending : ExtendingEvaluator base language) {bindings result : Bindings}
@@ -233,7 +233,7 @@ end Premises
 
 section Sources
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {free : FreeTypeContext}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 /-- **The source of a sorted step is an object term of the step's type**, under the step's binders, when it is data,
 the presentation's left sides carry no explicit substitution, and the evaluator extends the bindings asked with. The
@@ -275,7 +275,7 @@ theorem sortedStep_source_wellSorted (extending : ExtendingEvaluator base langua
 
 /-- **The sorted step at a sort, between its object terms**: one-step reduction at the binders `bound` and the type
 `type`, read on the object terms of `type` under `bound`. -/
-def SortedStepOn (base : BasePremiseEvaluator) (language : LanguageDef) (free : FreeTypeContext)
+def SortedStepOn (base : BasePremiseEvaluator) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) (source target : OpenPattern language free bound type) : Prop :=
   SortedStep base language free bound type source.1 target.1
 
@@ -368,7 +368,7 @@ def substRule : RewriteRule where
   right := .fvar "v"
 
 /-- The grammar of the query controls, with the one rule `substRule`. -/
-def substLanguage : LanguageDef := { queryLanguage with «rewrites» := [substRule] }
+def substLanguage : LanguageDef.Source := { queryLanguage with «rewrites» := [substRule] }
 
 /-- The scope of `substRule`: `body` lies under the binder the substitution instantiates. -/
 def substScope : Mettapedia.GSLT.LanguageDef.EquationSemantics.BinderScope := fun name =>
@@ -396,7 +396,7 @@ def indexQueryRule : RewriteRule where
   left := .apply "Q" [.fvar "x"]
   right := .apply "R" [.fvar "x"]
 
-def indexQueryLanguage : LanguageDef := { queryLanguage with rewrites := [indexQueryRule] }
+def indexQueryLanguage : LanguageDef.Source := { queryLanguage with rewrites := [indexQueryRule] }
 
 /-- A provider that preserves its input bindings and tests for a bound index. -/
 def indexSensitiveBase : BasePremiseEvaluator := fun _ bindings premise =>

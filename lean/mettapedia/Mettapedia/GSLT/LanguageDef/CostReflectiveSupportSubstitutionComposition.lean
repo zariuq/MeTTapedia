@@ -39,7 +39,7 @@ private theorem matchesParameterRepresentation_reflectiveSupport_liftBVars
 reflective-support certificate without changing its coeffect.  The generated
 mutual recursor quantifies the certificate's actual `binderImage` index. -/
 theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language free bound pattern type}
@@ -277,7 +277,7 @@ theorem HasType.ReflectiveSupportSafeAt.liftBVars_insert
 
 /-- Argument-spine companion to proof-relevant binder insertion. -/
 theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.liftBVars_insert
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
@@ -332,7 +332,7 @@ theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.liftBVars_insert
 
 /-- Collection-spine companion to proof-relevant binder insertion. -/
 theorem ElementsHaveType.ReflectiveSupportSafeAt.liftBVars_insert
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
@@ -384,7 +384,7 @@ theorem ElementsHaveType.ReflectiveSupportSafeAt.liftBVars_insert
 The syntax is unchanged because a well-scoped term has no de Bruijn index at
 or beyond the old context length. -/
 theorem HasType.ReflectiveSupportSafeAt.extendOuter
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language free bound pattern type}
@@ -465,7 +465,7 @@ theorem mem_freeFvarNames_liftBVars_iff
 /-- Insert one ambient coeffect prefix after the binders introduced by the
 current syntax.  The finite `suffixes` premise is the sharp condition. -/
 private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language free bound pattern type}
@@ -633,7 +633,7 @@ private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
     safe
 
 private theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.insertAvailablePrefixAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
@@ -682,7 +682,7 @@ private theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.insertAvailablePrefix
     (by intros; trivial) (by intros; trivial) safe
 
 private theorem ElementsHaveType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
@@ -731,7 +731,7 @@ private theorem ElementsHaveType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
 
 /-- Public root form of ambient coeffect insertion. -/
 theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefix
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed : HasType language free bound pattern type}
@@ -753,7 +753,7 @@ mutual
   binders and equates only the active prefix lengths.  Consequently this
   theorem preserves an arbitrary reflective binder interpretation. -/
   theorem HasType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupport
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {bound available : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
@@ -916,7 +916,7 @@ mutual
               outputSafe⟩)
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupport
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {bound available : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
@@ -959,7 +959,7 @@ mutual
           outputArgumentSafe outputArgumentsSafe⟩
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupport
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {bound available : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}

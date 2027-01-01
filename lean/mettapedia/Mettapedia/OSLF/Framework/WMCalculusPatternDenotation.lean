@@ -485,7 +485,7 @@ def ruleDenotable (rule : RewriteRule) : Bool :=
 
 variable {A}
 
-private theorem builtinRelationTuples_eq_nil (lang : LanguageDef) {relation : String}
+private theorem builtinRelationTuples_eq_nil (lang : LanguageDef.Source) {relation : String}
     (notEq : (relation != "eq") = true) (args : List Pattern) :
     builtinRelationTuples lang relation args = [] := by
   unfold builtinRelationTuples
@@ -496,7 +496,7 @@ private theorem builtinRelationTuples_eq_nil (lang : LanguageDef) {relation : St
 /-- One evaluated premise extends the bindings, and its reading holds under
 every further extension. -/
 private theorem premiseAt_sound {M : RelationMeaning V} {ρ : String → Option V}
-    {env : RelationEnv} (certified : Certifies A M ρ env) {lang : LanguageDef} {fuel : Nat}
+    {env : RelationEnv} (certified : Certifies A M ρ env) {lang : LanguageDef.Source} {fuel : Nat}
     (stepSound : ∀ source target, StepAt (engineBasePremises env) lang fuel source target →
       ∀ value, denote A ρ source = some value → denote A ρ target = some value)
     {leftNames : List String} {before after : Bindings} {premise : Premise}
@@ -550,7 +550,7 @@ private theorem premiseAt_sound {M : RelationMeaning V} {ρ : String → Option 
 /-- An evaluated premise list extends the bindings, and every premise's reading
 holds under every further extension. -/
 private theorem premisesAt_sound {M : RelationMeaning V} {ρ : String → Option V}
-    {env : RelationEnv} (certified : Certifies A M ρ env) {lang : LanguageDef} {fuel : Nat}
+    {env : RelationEnv} (certified : Certifies A M ρ env) {lang : LanguageDef.Source} {fuel : Nat}
     (stepSound : ∀ source target, StepAt (engineBasePremises env) lang fuel source target →
       ∀ value, denote A ρ source = some value → denote A ρ target = some value)
     {leftNames : List String} :
@@ -587,7 +587,7 @@ private theorem premisesAt_sound {M : RelationMeaning V} {ρ : String → Option
 relation meaning, every step of the least contextual relation of a language
 whose rules are denotable and valid preserves the denotation of its source. -/
 theorem step_preserves {M : RelationMeaning V} {ρ : String → Option V} {env : RelationEnv}
-    (certified : Certifies A M ρ env) {lang : LanguageDef}
+    (certified : Certifies A M ρ env) {lang : LanguageDef.Source}
     (shape : ∀ rule ∈ lang.rewrites, ruleDenotable rule = true)
     (valid : ∀ rule ∈ lang.rewrites, RuleValid A M rule) {source target : Pattern}
     (step : Step (engineBasePremises env) lang source target) :
@@ -629,7 +629,7 @@ theorem step_preserves {M : RelationMeaning V} {ρ : String → Option V} {env :
 /-- A language whose rules are all valid and denotable, and its reachability:
 every finite chain of steps preserves the denotation. -/
 theorem steps_preserve {M : RelationMeaning V} {ρ : String → Option V} {env : RelationEnv}
-    (certified : Certifies A M ρ env) {lang : LanguageDef}
+    (certified : Certifies A M ρ env) {lang : LanguageDef.Source}
     (shape : ∀ rule ∈ lang.rewrites, ruleDenotable rule = true)
     (valid : ∀ rule ∈ lang.rewrites, RuleValid A M rule) {source target : Pattern}
     (steps : Relation.ReflTransGen (Step (engineBasePremises env) lang) source target) :

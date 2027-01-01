@@ -72,7 +72,7 @@ def NetRule.Presents (net : NetRule) (rule : RewriteRule) : Prop :=
 
 /-- **A token net**: no equations or collection algebra, a declared bag former of a sort, tokens of that sort, and
 rules that consume and produce tokens beside a rest, both sides read by the capture convention. -/
-structure TokenNet (language : LanguageDef) where
+structure TokenNet (language : LanguageDef.Source) where
   noEquations : language.equations = []
   noAlgebra : language.hasAlgebraDeclarations = false
   former : GrammarRule
@@ -87,7 +87,7 @@ structure TokenNet (language : LanguageDef) where
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
   leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
-variable {language : LanguageDef} (net : TokenNet language) {relEnv : RelationEnv}
+variable {language : LanguageDef.Source} (net : TokenNet language) {relEnv : RelationEnv}
 
 /-- Markings of the net's tokens. -/
 def Region (names : List String) : Prop := ∀ name ∈ names, name ∈ net.tokens
@@ -329,7 +329,7 @@ theorem produced_region {rule : RewriteRule} (member : rule ∈ language.rewrite
 
 /-- **The reaction rules of a language's token rules** in the parallel context category: a rule's consumed tokens are
 its redex, its produced tokens its reactum. -/
-def reactions (language : LanguageDef) (reaction : ReactionRule (Obj String)) : Prop :=
+def reactions (language : LanguageDef.Source) (reaction : ReactionRule (Obj String)) : Prop :=
   ∃ rule ∈ language.rewrites, ∃ netRule : NetRule, netRule.Presents rule ∧
     reaction = ⟨Obj String, bag (netRule.consumed : Multiset String), bag (netRule.produced : Multiset String)⟩
 

@@ -72,7 +72,7 @@ open ReferenceStep
 
 /-- The selected operation and its result stay unchanged when
 membership is replaced by a query in the local premise. -/
-theorem application_readback (env : Engine.RelationEnv) {l : LanguageDef}
+theorem application_readback (env : Engine.RelationEnv) {l : LanguageDef.Source}
     {r : RewriteRule} {k : Nat} {guard : Premise}
     (found : l.rewrites[k]? = some r)
     (left : r.left = applicationRule.left)

@@ -26,7 +26,7 @@ open TypedOccurrences (Formation Assigned CallForm Demand nested compatible Site
 open TypedFirings (visits childVisits portVisits memberVisits)
 
 variable {old new : GrammarRule} {r : Image old new}
-    {l k : Syntax.LanguageDef} (g : Program r l k) (signature : Signature l k old new)
+    {l k : Syntax.LanguageDef.Source} (g : Program r l k) (signature : Signature l k old new)
     {env next : RelationEnv} (provider : Supplies r.action env next)
     {S : Sites l} {T : Sites k} {F : FreeTypeContext}
 

@@ -75,7 +75,7 @@ def frames (installed : Joined.Installed) (index : installed.Index) (ambient : L
   if !(requests parameters).isEmpty && check forbidden focus certificate then
     throw (IO.userError "Mandatory target condition was ignored")
 
-@[noinline] def singleConsumer (language : LanguageDef) (sort : String) (source : Pattern)
+@[noinline] def singleConsumer (language : LanguageDef.Source) (sort : String) (source : Pattern)
     (binderLocal : Bool := false) : IO Unit := do
   let installed ← match Consumers.generate language with
     | .ok installed => pure installed
@@ -141,7 +141,7 @@ def application (argument : Pattern) : Pattern := .apply "App" [identity, argume
   if !exercised then throw (IO.userError "Authored beta function site was not generated")
   IO.println "Lambda: identity returns each supplied argument; two rely inputs verified, one instance insufficient"
 
-def indexedLanguage : LanguageDef :=
+def indexedLanguage : LanguageDef.Source :=
   {Consumers.sharedLanguage with
     name := "IndexedFocusMembership"
     terms := Consumers.sharedLanguage.terms ++

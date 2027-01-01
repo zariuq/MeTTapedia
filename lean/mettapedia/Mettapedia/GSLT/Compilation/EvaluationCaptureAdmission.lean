@@ -36,9 +36,9 @@ open Control.AuthoredEvaluation.Examples (CallByValue.module cbv cbn)
 open EvaluationAuthoredScopedRule (effective)
 open scoped LanguageDef.ModuleSource.ComputedViews
 
-private def parsed : LanguageDef := module_language_view% ((withEntry [] CallByValue.module CheckedViews.rows).toOption)
-private def source : LanguageDef := module_language_view% ((CheckedViews.readOutput parsed).map Prod.fst)
-private def annotated : LanguageDef := module_language_view% (some (effective source))
+private def parsed : LanguageDef.Source := module_language_view% ((withEntry [] CallByValue.module CheckedViews.rows).toOption)
+private def source : LanguageDef.Source := module_language_view% ((CheckedViews.readOutput parsed).map Prod.fst)
+private def annotated : LanguageDef.Source := module_language_view% (some (effective source))
 set_option maxHeartbeats 1500000 in
 private theorem read_rows : (withEntry [] CallByValue.module CheckedViews.rows).toOption = some parsed := by decide_cbv
 set_option maxHeartbeats 1500000 in
@@ -79,7 +79,7 @@ private theorem readSearch (bv : Bool) :
     Control.AuthoredEvaluation.RecursiveSearch.readModule [] CallByValue.module (if bv then cbv else cbn) .nominal = .ok (search bv) :=
   (Control.AuthoredEvaluation.RecursiveSearch.read_iff ..).mpr ((deriveModule_iff ..).mp (derived bv))
 
-private def CapturesOnly (l : LanguageDef) := ∃ rs : List (Row l),
+private def CapturesOnly (l : LanguageDef.Source) := ∃ rs : List (Row l),
   buildRows l = .ok rs ∧ rs.map (fun row => row.plan.route) = [.captureSubstitution]
 
 set_option maxRecDepth 20000 in

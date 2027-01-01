@@ -74,7 +74,7 @@ open RuleBinding
 /-! ## Terms of a signature are free of a label it does not declare -/
 
 mutual
-  theorem labelFresh_of_hasType {language : LanguageDef} {label : String}
+  theorem labelFresh_of_hasType {language : LanguageDef.Source} {label : String}
       (fresh : ∀ rule ∈ language.terms, rule.label ≠ label) {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) : labelFresh label pattern = true :=
@@ -94,7 +94,7 @@ mutual
     | .collectionConstructor _ _ elements => by
         simpa only [labelFresh] using labelFreshList_of_elements fresh elements
 
-  theorem labelFreshList_of_arguments {language : LanguageDef} {label : String}
+  theorem labelFreshList_of_arguments {language : LanguageDef.Source} {label : String}
       (fresh : ∀ rule ∈ language.terms, rule.label ≠ label) {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -105,7 +105,7 @@ mutual
         simp only [labelFreshList, Bool.and_eq_true]
         exact ⟨labelFresh_of_hasType fresh head, labelFreshList_of_arguments fresh tail⟩
 
-  theorem labelFreshList_of_elements {language : LanguageDef} {label : String}
+  theorem labelFreshList_of_elements {language : LanguageDef.Source} {label : String}
       (fresh : ∀ rule ∈ language.terms, rule.label ≠ label) {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound elements type) :
@@ -255,21 +255,21 @@ theorem authored_compilation_complete :
 /-- The signature the extended plan executes over is valid. -/
 theorem extended_language_valid : (snapshot.extendContexts profile).language.validate = [] := by
   simp [GeneralExecutionAdmission.Snapshot.extendContexts, ReflectionProfile.extendLanguage,
-    contextRules_eq, snapshot, LanguageDef.validate, language, ground, GeneralRho.language, GeneralRho.comm, rhoCalc,
+    contextRules_eq, snapshot, LanguageDef.Source.validate, language, ground, GeneralRho.language, GeneralRho.comm, rhoCalc,
     rhoCommRewrite, rhoParCongRewrite, Mettapedia.GSLT.Examples.ScopedRhoBinding.scopedParCongRewrite,
     Mettapedia.GSLT.Examples.RestAwareTyping.declaredParCongRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
     TypeExpr.name, TypeExpr.funType, TypeExpr.bag, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
@@ -339,7 +339,7 @@ theorem duplicate_context_refused :
   apply Bool.eq_false_iff.mpr
   intro complete
   have valid := (GeneralExecutionAdmission.compileWithContextRules_complete_iff.mp complete).1
-  have distinct := LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ valid
+  have distinct := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ valid
   change (("Ctx" : String) :: "Ctx" :: language.terms.map (·.label)).Nodup at distinct
   exact (List.nodup_cons.mp distinct).1 (List.mem_cons_self ..)
 
@@ -349,7 +349,7 @@ theorem extension_reentry_refused :
   apply Bool.eq_false_iff.mpr
   intro complete
   have valid := (GeneralExecutionAdmission.compileWithContextRules_complete_iff.mp complete).1
-  have distinct := LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ valid
+  have distinct := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ valid
   change (("Ctx" : String) :: "Ctx" :: language.terms.map (·.label)).Nodup at distinct
   exact (List.nodup_cons.mp distinct).1 (List.mem_cons_self ..)
 

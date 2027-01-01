@@ -24,13 +24,13 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredFormation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode (Decode)
 open ModuleGrammar (Entry)
 open TypedOccurrenceReader (Reading)
 
-variable {l : LanguageDef} (e : Entry) (R : Reading l) (source : Spelling e)
+variable {l : LanguageDef.Source} (e : Entry) (R : Reading l) (source : Spelling e)
 
 def ruleOptions (n i : Nat) : List (ModuleReplay.Offer R) :=
   if ix : i < l.rewrites.length then
@@ -212,9 +212,9 @@ private theorem each {α β : Type} (xs : List α) (f : α → Decode β) :
     rw [List.forall_mem_cons,← ih,List.mapM_cons]
     cases f x <;> cases xs.mapM f <;> simp [accepts,bind,Except.bind,pure,Except.pure]
 
-def sortsOf (l : LanguageDef) := heads (l.types.map (fun d => Family.mk d []))
+def sortsOf (l : LanguageDef.Source) := heads (l.types.map (fun d => Family.mk d []))
 
-private def Header (l : LanguageDef) (rs : List LogicRelationDecl) :=
+private def Header (l : LanguageDef.Source) (rs : List LogicRelationDecl) :=
   let fs := l.types.map (fun d => Family.mk d [])
   (ParametricImports.labels fs).Nodup ∧
   (∃ cs, l.terms.mapM (CollectionViews.signatureOf (heads fs)) = .ok cs ∧
@@ -222,7 +222,7 @@ private def Header (l : LanguageDef) (rs : List LogicRelationDecl) :=
   ∃ js, rs.mapM (TypedOccurrenceReader.relation (heads fs)) = .ok js ∧
     (js.map (·.body.form.label)).Nodup
 
-private def Bodies (l : LanguageDef) :=
+private def Bodies (l : LanguageDef.Source) :=
   (∀ a ∈ l.equations, accepts (CollectionViews.equationScheme (sortsOf l) a)) ∧
   ∀ r ∈ l.rewrites, accepts (ParametricImports.ordinaryRule (sortsOf l) r)
 

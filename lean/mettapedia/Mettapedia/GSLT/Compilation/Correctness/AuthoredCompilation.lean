@@ -84,7 +84,7 @@ theorem issued_from_presentation (p : Reader.Parse) (e : Entry) (c : CoreLanguag
     (∃ t, Issued env specification input pick t ∧ t.parse = p ∧
         t.entry.source = e ∧ t.entry.core = c) ↔
       (∃ fmt, readFormat specification = some fmt ∧ fmt.parser.entry input pick p = some e) ∧
-        e.readWith LanguageDef.toCore = .ok c := by
+        e.readWith LanguageDef.Source.toCore = .ok c := by
   rw [← Resolution.read_core]
   constructor
   · rintro ⟨t,h,rfl,rfl,rfl⟩

@@ -52,7 +52,7 @@ structure Source where
   contract : NativeAuthoring.ImportContract
   fragment : RuleFragment
   order : List RuleEntry
-  core : LanguageDef
+  core : LanguageDef.Source
 
 def Source.ruleRows (source : Source) : List RewriteRule := source.order.map Entry.body
 
@@ -793,7 +793,7 @@ namespace Controls
 open Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-- The two equal-output declarations have different labels and origins. -/
-def core : LanguageDef := languageDef! {
+def core : LanguageDef.Source := languageDef! {
   name : "OrderedDuplicateZero"
   types { Nat }
   terms {
@@ -825,7 +825,7 @@ def checkedSource : Admitted source noProvider :=
 
 theorem distinct_origins : source.originAt? 0 ≠ source.originAt? 1 := by decide
 
-def reversedCore : LanguageDef := { core with «rewrites» := core.rewrites.reverse }
+def reversedCore : LanguageDef.Source := { core with «rewrites» := core.rewrites.reverse }
 
 def reversed : Source := {source with order := entries.reverse, core := reversedCore}
 
@@ -848,7 +848,7 @@ def queryRule : RewriteRule := {
   premises := [.relationQuery "next" [.fvar "x", .fvar "y"]]
   left := .apply "NatS" [.fvar "x"], right := .fvar "y" }
 
-def queryCore : LanguageDef := {core with «rewrites» := [queryRule]}
+def queryCore : LanguageDef.Source := {core with «rewrites» := [queryRule]}
 
 def queryEntries : List RuleEntry := [⟨("ordered-query-control", "declaration:0"), "Follow", queryRule⟩]
 
@@ -885,7 +885,7 @@ def nonlinearRule : RewriteRule := {
   «name» := "Same", typeContext := [("value", .base "Nat")], premises := []
   left := .apply "NatAdd" [.fvar "value", .fvar "value"], right := .fvar "value" }
 
-def nonlinearCore : LanguageDef := {core with «rewrites» := [nonlinearRule]}
+def nonlinearCore : LanguageDef.Source := {core with «rewrites» := [nonlinearRule]}
 
 def nonlinearEntries : List RuleEntry :=
   [⟨("ordered-nonlinear-control", "declaration:0"), "Same", nonlinearRule⟩]
@@ -947,7 +947,7 @@ theorem native_duplicate_rows_replay :
 
 /-- The same typed rows as the root-sort controls, submitted in the native
 five-field representation without explicit binding annotations. -/
-def mixedCore : LanguageDef :=
+def mixedCore : LanguageDef.Source :=
   {RootSortControls.mixedLanguage with «rewrites» :=
     RootSortControls.mixedLanguage.rewrites.map fun rule => {rule with bindings := none}}
 
@@ -991,7 +991,7 @@ theorem undeclared_sort_has_no_rows : checkedMixedSource.sortedMatrix (.base "Ot
 
 open MeTTaILFirstOrderRuleCompilation Match
 
-private theorem emissions_without_premises (relations : Engine.RelationEnv) (language : LanguageDef)
+private theorem emissions_without_premises (relations : Engine.RelationEnv) (language : LanguageDef.Source)
     (plan : RulePlan) (premiseFree : plan.erase.premises = []) (ordinal : Nat) (subject : Pattern) :
     plan.runEmissions relations language ordinal subject =
       (matchPattern plan.erase.left subject).map fun initial =>
@@ -1062,8 +1062,8 @@ def typedEscapeRule : RewriteRule :=
     premises := [.relationQuery "value" [.fvar "x"]],
     left := .apply "Start" [], right := .apply "Box" [.fvar "x"] }
 
-def typedEscapeCore : LanguageDef :=
-  LanguageDef.ofCore "TypedProviderEscape" ["Nat", "Carrier"]
+def typedEscapeCore : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "TypedProviderEscape" ["Nat", "Carrier"]
     (core.terms ++
       [{ label := "Start", category := "Carrier", params := [], syntaxPattern := [] },
        { label := "Box", category := "Carrier", params :=

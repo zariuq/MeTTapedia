@@ -46,23 +46,23 @@ structure LanguageFragment where
   deriving DecidableEq, Repr
 
 /-- Original constructor positions are retained in this selected catalogue. -/
-def selectedConstructors (language : LanguageDef) (fragment : LanguageFragment) :
+def selectedConstructors (language : LanguageDef.Source) (fragment : LanguageFragment) :
     List (GrammarRule × Nat) :=
   language.terms.zipIdx.filter fun entry => selected fragment.constructorIndices entry.2
 
-def selectedLanguage (language : LanguageDef) (fragment : LanguageFragment) : LanguageDef :=
+def selectedLanguage (language : LanguageDef.Source) (fragment : LanguageFragment) : LanguageDef.Source :=
   {language with terms := (selectedConstructors language fragment).map Prod.fst}
 
 def selectedSnapshot (snapshot : Snapshot) (fragment : LanguageFragment) : Snapshot :=
   {snapshot with language := selectedLanguage snapshot.language fragment}
 
-theorem selected_constructor_iff (language : LanguageDef) (fragment : LanguageFragment)
+theorem selected_constructor_iff (language : LanguageDef.Source) (fragment : LanguageFragment)
     (entry : GrammarRule × Nat) :
     entry ∈ selectedConstructors language fragment ↔
       entry ∈ language.terms.zipIdx ∧ selected fragment.constructorIndices entry.2 = true := by
   simp [selectedConstructors]
 
-theorem unrestricted_signature (language : LanguageDef) (operational : Permissions) :
+theorem unrestricted_signature (language : LanguageDef.Source) (operational : Permissions) :
     selectedLanguage language ⟨none, operational⟩ = language := by
   simp [selectedLanguage, selectedConstructors, selected, List.zipIdx_map_fst]
 
@@ -79,10 +79,10 @@ def schemas (plan : Plan) : List (Schema plan) :=
 
 /-- The raw catalogue includes every authored position. Operational selection
 does not invent a second manually listed site vocabulary. -/
-def selectedSites (language : LanguageDef) (permissions : Permissions) : List Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Site :=
+def selectedSites (language : LanguageDef.Source) (permissions : Permissions) : List Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Site :=
   (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language).filter fun site => selected permissions.ruleIndices site.declaration
 
-theorem selected_sites_iff (language : LanguageDef) (permissions : Permissions)
+theorem selected_sites_iff (language : LanguageDef.Source) (permissions : Permissions)
     (site : Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Site) :
     site ∈ selectedSites language permissions ↔
       (site.rule, site.declaration) ∈ language.rewrites.zipIdx ∧
@@ -95,17 +95,17 @@ abbrev Assignment := Mettapedia.OSLF.NativeTypes.SortProfiles.Derived.Assignment
 /-- Selected laws retain their original declaration positions. Equation
 directions can disable conversion, without turning a directed rule into an
 equation or renumbering the law catalogue. -/
-def selectedEquationLaws (language : LanguageDef) (permissions : Permissions) :
+def selectedEquationLaws (language : LanguageDef.Source) (permissions : Permissions) :
     List Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law :=
   (Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.equationLaws language).filter fun law =>
     selected permissions.equationIndices law.declaration && !permissions.equationDirections.isEmpty
 
-def selectedRewriteLaws (language : LanguageDef) (permissions : Permissions) :
+def selectedRewriteLaws (language : LanguageDef.Source) (permissions : Permissions) :
     List Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law :=
   (Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.rewriteLaws language).filter fun law =>
     selected permissions.ruleIndices law.declaration
 
-theorem selected_equation_law_iff (language : LanguageDef) (permissions : Permissions)
+theorem selected_equation_law_iff (language : LanguageDef.Source) (permissions : Permissions)
     (law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law) :
     law ∈ selectedEquationLaws language permissions ↔
       law ∈ Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.equationLaws language ∧
@@ -113,7 +113,7 @@ theorem selected_equation_law_iff (language : LanguageDef) (permissions : Permis
       permissions.equationDirections.isEmpty = false := by
   simp [selectedEquationLaws, Bool.and_eq_true]
 
-theorem selected_rewrite_law_iff (language : LanguageDef) (permissions : Permissions)
+theorem selected_rewrite_law_iff (language : LanguageDef.Source) (permissions : Permissions)
     (law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law) :
     law ∈ selectedRewriteLaws language permissions ↔
       law ∈ Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.rewriteLaws language ∧

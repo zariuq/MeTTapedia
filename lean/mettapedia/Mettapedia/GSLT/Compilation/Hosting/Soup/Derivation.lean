@@ -287,7 +287,7 @@ def reflectiveRule (profile : ReflectionProfile) (rule : String) : Bool :=
 
 /-- **The formers of members**: the formers of the presentation's constructors at the soup sort, other than the bag
 and its unit. -/
-def memberHeads (L : LanguageDef) (shape : Shape) (proc : S.Srt) : List (S.Op proc) :=
+def memberHeads (L : LanguageDef.Source) (shape : Shape) (proc : S.Srt) : List (S.Op proc) :=
   L.terms.filterMap fun g =>
     if g.label == shape.bag || g.label == shape.unit then none
     else
@@ -297,7 +297,7 @@ def memberHeads (L : LanguageDef) (shape : Shape) (proc : S.Srt) : List (S.Op pr
 
 /-- **The presentation read**: its shape, its bag former, and each reaction read at its frame; nothing when the
 language is no soup presentation or a member is not a term of the signature. -/
-def readAll (L : LanguageDef) (profile : ReflectionProfile) :
+def readAll (L : LanguageDef.Source) (profile : ReflectionProfile) :
     Option (Shape × Σ B : BagFormer S, List (ReadReaction S B.proc)) :=
   match recognize L with
   | .error _ => none
@@ -311,11 +311,11 @@ def readAll (L : LanguageDef) (profile : ReflectionProfile) :
 /-- **The derived presentation** of a language definition with its reflection profile, over a term signature with
 a lexicon and the similarity of its term model: each reaction read at its frame; nothing when the language is no soup
 presentation or a member is not a term of the signature. -/
-def derive (L : LanguageDef) (profile : ReflectionProfile) (K : Similarity S) : Option (Presentation S) :=
+def derive (L : LanguageDef.Source) (profile : ReflectionProfile) (K : Similarity S) : Option (Presentation S) :=
   (readAll X L profile).map fun read => ⟨read.2.1, read.2.2.map ReadReaction.reaction, K⟩
 
 /-- **A refused presentation derives nothing**, over every signature. -/
-theorem derive_of_refused {L : LanguageDef} {reason : Refusal} (refused : verdict L = .refused reason)
+theorem derive_of_refused {L : LanguageDef.Source} {reason : Refusal} (refused : verdict L = .refused reason)
     (profile : ReflectionProfile) (K : Similarity S) : derive X L profile K = none := by
   rw [derive, readAll, recognize_of_refused refused]
   rfl
@@ -377,7 +377,7 @@ end Rho
 
 section FirstOrder
 
-variable (L : LanguageDef) (shape : Shape)
+variable (L : LanguageDef.Source) (shape : Shape)
 
 /-- **The sort of a first-order parameter**: a sort, or the member lists of the soup (`none`) for a collection;
 nothing for a parameter that binds. -/

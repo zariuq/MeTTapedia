@@ -13,7 +13,7 @@ open Mettapedia.OSLF.Framework
 
 Structural splitting uses the same equation-class decomposition as the
 sorted instrument logic, while retaining the authored binding representations
-of a `LanguageDef`. Free binary constructors give positional splitting.
+of a `LanguageDef.Source`. Free binary constructors give positional splitting.
 Commutativity and associativity yield the corresponding separating laws when
 they are actual laws of the equation relation.
 -/
@@ -26,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- The semantic binary split before fixing formulas for its two parts. -/
-def SplitHolds (language : LanguageDef) (free : FreeTypeContext)
+def SplitHolds (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (equation : Pattern → Pattern → Prop)
     (former : Former) (first second : Pattern → Prop) (term : Pattern) : Prop :=
   former ∈ structuralFormers language ∧
@@ -34,7 +34,7 @@ def SplitHolds (language : LanguageDef) (free : FreeTypeContext)
       equation term value.pattern ∧
       ∃ left right, value.arguments = [left, right] ∧ first left ∧ second right
 
-theorem split_equation_invariant {language : LanguageDef} {free : FreeTypeContext}
+theorem split_equation_invariant {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : Pattern → Pattern → Prop}
     (laws : Equivalence equation) (former : Former) (first second : Pattern → Prop)
     {left right : Pattern} (related : equation left right) :
@@ -48,7 +48,7 @@ theorem split_equation_invariant {language : LanguageDef} {free : FreeTypeContex
 
 /-- Positional splitting for an ordinary binary constructor with syntactic
 equality. The argument order is the authored order. -/
-theorem free_positional_split {language : LanguageDef} {free : FreeTypeContext}
+theorem free_positional_split {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former}
     (member : former ∈ structuralFormers language)
     (ordinary : ¬ UsesBareCollection former.declaration)
@@ -72,7 +72,7 @@ theorem free_positional_split {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Meaning is independent of elaboration: it reads the declaration at a
 structural index and uses its actual argument carriers. -/
-def Holds (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+def Holds (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (equation : TypeExpr → Pattern → Pattern → Prop)
     (atom : TypeExpr → Nat → Pattern → Prop) (expected : TypeExpr) : Formula → Pattern → Prop
   | .top, _ => True
@@ -109,7 +109,7 @@ def Holds (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeEx
           (Holds language free bound equation atom expected left)
           (Holds language free bound equation atom expected right) term
 
-theorem holds_equation_invariant {language : LanguageDef} {free : FreeTypeContext}
+theorem holds_equation_invariant {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : TypeExpr → Pattern → Pattern → Prop}
     {atom : TypeExpr → Nat → Pattern → Prop}
     (laws : ∀ type, Equivalence (equation type))
@@ -166,14 +166,14 @@ theorem holds_equation_invariant {language : LanguageDef} {free : FreeTypeContex
         spatial_equation_invariant (laws type) ⟨index, declaration⟩ _ _ related
 
 /-- Successful formation does not assert semantic truth. -/
-theorem formed_bottom_is_false {language : LanguageDef} {free : FreeTypeContext}
+theorem formed_bottom_is_false {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : TypeExpr → Pattern → Pattern → Prop}
     {atom : TypeExpr → Nat → Pattern → Prop} (type : TypeExpr) (term : Pattern) :
     ¬ Holds language free bound equation atom type .bottom term := fun falsehood => falsehood
 
 /-- The root query is exactly the generated former, once the declaration's
 carrier has been checked. -/
-theorem holds_root_exact {language : LanguageDef} {free : FreeTypeContext}
+theorem holds_root_exact {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : TypeExpr → Pattern → Pattern → Prop}
     {atom : TypeExpr → Nat → Pattern → Prop} {index : Nat} {declaration : GrammarRule}
     (lookup : language.terms[index]? = some declaration) (term : Pattern) :
@@ -182,7 +182,7 @@ theorem holds_root_exact {language : LanguageDef} {free : FreeTypeContext}
         ⟨index, declaration⟩ term := by
   simp [Holds, lookup]
 
-theorem holds_split_exact {language : LanguageDef} {free : FreeTypeContext}
+theorem holds_split_exact {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : TypeExpr → Pattern → Pattern → Prop}
     {atom : TypeExpr → Nat → Pattern → Prop} {index : Nat} {declaration : GrammarRule}
     {firstParam secondParam : TermParam} {firstSort secondSort : TypeExpr}
@@ -198,7 +198,7 @@ theorem holds_split_exact {language : LanguageDef} {free : FreeTypeContext}
         (Holds language free bound equation atom secondSort second) term := by
   simp [Holds, lookup, arity, firstType, secondType]
 
-theorem holds_spatial_exact {language : LanguageDef} {free : FreeTypeContext}
+theorem holds_spatial_exact {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : TypeExpr → Pattern → Pattern → Prop}
     {atom : TypeExpr → Nat → Pattern → Prop} {index : Nat} {declaration : GrammarRule}
     (lookup : language.terms[index]? = some declaration) (first second : Formula) (term : Pattern) :
@@ -217,7 +217,7 @@ theorem binary_not_bare {declaration : GrammarRule} {first second : TermParam}
   rw [arity] at bare
   cases bare
 
-private theorem binary_typed_inv {language : LanguageDef} {free : FreeTypeContext}
+private theorem binary_typed_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule} {sort : TypeExpr}
     {firstName secondName : String} {left right : Pattern}
     (arity : declaration.params = [.simple firstName sort, .simple secondName sort])
@@ -228,7 +228,7 @@ private theorem binary_typed_inv {language : LanguageDef} {free : FreeTypeContex
   obtain ⟨second, _⟩ := rest.simple_cons_inv
   exact ⟨first, second⟩
 
-private theorem binary_typed {language : LanguageDef} {free : FreeTypeContext}
+private theorem binary_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule} {sort : TypeExpr}
     {firstName secondName : String} {left right : Pattern}
     (arity : declaration.params = [.simple firstName sort, .simple secondName sort])
@@ -239,7 +239,7 @@ private theorem binary_typed {language : LanguageDef} {free : FreeTypeContext}
 
 /-- A binary split retains the typed pair independently of its equation
 justification. This applies in every ambient binding context. -/
-theorem binary_split_iff {language : LanguageDef} {free : FreeTypeContext}
+theorem binary_split_iff {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : Pattern → Pattern → Prop} {former : Former}
     {firstName secondName : String}
     (member : former ∈ structuralFormers language)
@@ -269,7 +269,7 @@ theorem binary_split_iff {language : LanguageDef} {free : FreeTypeContext}
 
 /-- The equation-class split of a homogeneous binary constructor is symmetric
 when commutativity is an actual equation law on every well-typed pair. -/
-theorem ac_split_commutative {language : LanguageDef} {free : FreeTypeContext}
+theorem ac_split_commutative {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : Pattern → Pattern → Prop} {former : Former}
     {firstName secondName : String}
     (arity : former.declaration.params =
@@ -306,7 +306,7 @@ theorem ac_split_commutative {language : LanguageDef} {free : FreeTypeContext}
 /-- Associativity of the genuine separating interpretation follows from
 congruence and the authored association law, rather than parse-tree reassociation.
 -/
-theorem ac_split_associative {language : LanguageDef} {free : FreeTypeContext}
+theorem ac_split_associative {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : Pattern → Pattern → Prop} {former : Former}
     {firstName secondName : String}
     (member : former ∈ structuralFormers language)

@@ -137,7 +137,7 @@ def sharedQuestion (installed : Joined.Installed) (ordinal : Nat) (label : Strin
   prepareAt installed [] ordinal [0] [("x", .apply label [])] [("x", [.apply label []])]
     (fun _ _ _ target => target == Consumers.sharedTarget) (.apply label [])
 
-def indexedLanguage : LanguageDef :=
+def indexedLanguage : LanguageDef.Source :=
   {Consumers.sharedLanguage with
     name := "IndexedDiscovery"
     terms := Consumers.sharedLanguage.terms ++

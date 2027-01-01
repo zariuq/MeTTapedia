@@ -623,7 +623,7 @@ theorem forall₂_eq_map {α β : Type} {map : β → α} :
 
 section Reflection
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)

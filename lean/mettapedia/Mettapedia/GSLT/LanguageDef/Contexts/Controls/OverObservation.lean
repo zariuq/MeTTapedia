@@ -147,29 +147,29 @@ def testRule : RewriteRule where
   right := termNil
 
 /-- The contact theory with the observing constructor and its rule. -/
-def probingLanguage : LanguageDef :=
+def probingLanguage : LanguageDef.Source :=
   { name := "Probing"
     types := ["Proc"]
     terms := terms ++ [testDeclaration]
     equations := []
     rewrites := [syncRule, testRule] }
 
-theorem testRule_validates : LanguageDef.validateRewrite probingLanguage testRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem testRule_validates : LanguageDef.Source.validateRewrite probingLanguage testRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [testRule, probingLanguage, terms, testDeclaration, termA, termNil]
 
-theorem probingSync_validates : LanguageDef.validateRewrite probingLanguage syncRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem probingSync_validates : LanguageDef.Source.validateRewrite probingLanguage syncRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [syncRule, join, probingLanguage, terms, testDeclaration]
 
 theorem probing_validate_eq_nil : probingLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide

@@ -87,7 +87,7 @@ def ccsAnyRule : RewriteRule where
   right := .collection .hashBag [.fvar "p"] (some "rest")
 
 /-- Prefix CCS with the rule that takes a bare unknown. -/
-def ccsAny : LanguageDef :=
+def ccsAny : LanguageDef.Source :=
   { ccsPrefix with name := "CCSPrefixAny", rewrites := ccsPrefix.rewrites ++ [ccsAnyRule] }
 
 /-- **A reaction that takes a bare unknown is refused**, naming the reaction and the unknown. -/
@@ -109,7 +109,7 @@ def everyStringParam : TermParam → List (Option String) × Option String
 
 /-- **A signature with every string as a sort**: the constructors at their categories, the member lists, and every
 other string a sort with no former. -/
-def everyStringSignature (L : LanguageDef) (shape : Shape) : Signature where
+def everyStringSignature (L : LanguageDef.Source) (shape : Shape) : Signature where
   Srt := Option String
   Op
     | some s => {c : String // (ctor? L c).map (·.category) = some s}
@@ -119,18 +119,18 @@ def everyStringSignature (L : LanguageDef) (shape : Shape) : Signature where
     | none, false => []
     | none, true => [([], some shape.soupSort), ([], none)]
 
-instance (L : LanguageDef) (shape : Shape) : DecidableEq (everyStringSignature L shape).Srt :=
+instance (L : LanguageDef.Source) (shape : Shape) : DecidableEq (everyStringSignature L shape).Srt :=
   inferInstanceAs (DecidableEq (Option String))
 
 /-- The constructor with a label, at its sort. -/
-def everyStringFormer (L : LanguageDef) (shape : Shape) (c : String) :
+def everyStringFormer (L : LanguageDef.Source) (shape : Shape) (c : String) :
     Option (Σ s : (everyStringSignature L shape).Srt, (everyStringSignature L shape).Op s) :=
   match h : ctor? L c with
   | some g => some ⟨some g.category, Subtype.mk c (by simp [h])⟩
   | none => none
 
 /-- Its lexicon: every name is itself. -/
-def everyStringLexicon (L : LanguageDef) (shape : Shape) : Lexicon (everyStringSignature L shape) where
+def everyStringLexicon (L : LanguageDef.Source) (shape : Shape) : Lexicon (everyStringSignature L shape) where
   sort s := if L.terms.any (·.category == s) then some (some s) else none
   former := everyStringFormer L shape
   list := none
@@ -139,7 +139,7 @@ def everyStringLexicon (L : LanguageDef) (shape : Shape) : Lexicon (everyStringS
   dropQuote := none
 
 /-- **The control signature has a sort with no closed term**: any string that is the sort of no constructor. -/
-theorem everyStringSignature_isEmpty (L : LanguageDef) (shape : Shape) (s : String)
+theorem everyStringSignature_isEmpty (L : LanguageDef.Source) (shape : Shape) (s : String)
     (unused : ∀ g ∈ L.terms, g.category ≠ s) : IsEmpty (ClosedTerm (everyStringSignature L shape) (some s)) :=
   ⟨fun t => match t with
     | .var v => nomatch v

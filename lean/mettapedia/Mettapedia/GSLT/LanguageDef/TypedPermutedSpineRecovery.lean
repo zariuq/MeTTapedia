@@ -37,7 +37,7 @@ structure FullSortedSpine (dependencies locals : List TypeExpr)
 /-- The inverse substitution used by the executable matcher is typed for
 every full sort-compatible spine. -/
 def FullSortedSpine.typedRecovery
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies locals : List TypeExpr} {indices : List Nat}
     (spine : FullSortedSpine dependencies locals indices)
     (ambient : List TypeExpr) :
@@ -95,7 +95,7 @@ theorem recoverValue?_body_of_spine
 /-- The executable recovery is a typed contextual value whenever it
 succeeds on a full, sort-compatible local-variable spine. -/
 theorem recoverValue?_fullSortedSpine_typed
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (dependencies locals ambient : List TypeExpr)
     (arguments : List Pattern) (indices : List Nat)
     (target : Pattern) (resultType : TypeExpr) (value : ContextualValue)
@@ -118,7 +118,7 @@ theorem recoverValue?_fullSortedSpine_typed
 /-- Successful capture at a full sorted occurrence preserves the types and
 contexts of both new and previously stored matcher assignments. -/
 theorem capture?_fullSortedSpine_preserves_types
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat)
@@ -175,7 +175,7 @@ theorem recovered_open_value :
       some (ContextualValue.mk dependencyContext 0 (.bvar 1)) := by
   decide +kernel
 
-theorem recovered_open_value_typed (language : LanguageDef) :
+theorem recovered_open_value_typed (language : LanguageDef.Source) :
     ContextualValueHasType language FreeTypeContext.empty
       dependencyContext [] leftSort
       (ContextualValue.mk dependencyContext 0 (.bvar 1)) := by
@@ -193,7 +193,7 @@ theorem wrong_sort_raw_recovery :
       some (ContextualValue.mk localContext 0 (.bvar 1)) := by
   decide +kernel
 
-theorem wrong_sort_body_untypable (language : LanguageDef) :
+theorem wrong_sort_body_untypable (language : LanguageDef.Source) :
     ¬ HasType language FreeTypeContext.empty localContext
       (.bvar 1) leftSort := by
   intro typed
@@ -223,7 +223,7 @@ theorem omitted_variable_rejected :
     recoverValue? [selectedSort] 0 2 [.bvar 0] (.bvar 1) = none := by
   decide +kernel
 
-theorem selected_variable_typed (language : LanguageDef) :
+theorem selected_variable_typed (language : LanguageDef.Source) :
     ContextualValueHasType language FreeTypeContext.empty
       [selectedSort] [] selectedSort
       (ContextualValue.mk [selectedSort] 0 (.bvar 0)) := by

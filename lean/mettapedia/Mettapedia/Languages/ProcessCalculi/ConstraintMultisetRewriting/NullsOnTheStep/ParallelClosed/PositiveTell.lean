@@ -189,7 +189,7 @@ theorem tellSource_switchable : tellSource.Switchable :=
 context rule**, read modulo its equations, for every success term `ω`. -/
 theorem no_uniformTranslation_presentation
     {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
-    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     {kind : Mettapedia.OSLF.MeTTaIL.Syntax.CollType} (has : HasParallelContextRule kind language)
     (ω : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
     IsEmpty (UniformTranslation tellSource (presentationCalculus base language kind ω)) :=

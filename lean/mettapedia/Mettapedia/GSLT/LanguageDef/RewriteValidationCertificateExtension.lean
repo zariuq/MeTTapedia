@@ -25,16 +25,16 @@ open Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 /-- All names whose meaning could change when constructor labels are added. -/
 def schemaNames (rewrite : RewriteRule) : List String :=
-  (((LanguageDef.patternFvarNames [] rewrite.left ++
-      LanguageDef.patternFvarNames [] rewrite.right ++
+  (((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+      LanguageDef.Source.patternFvarNames [] rewrite.right ++
       rewrite.premises.flatMap
-        (LanguageDef.premiseFvarNames [])).eraseDups) ++
-    ((LanguageDef.patternBinderNames rewrite.left ++
-      LanguageDef.patternBinderNames rewrite.right ++
-      (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-        LanguageDef.patternBinderNames ++
+        (LanguageDef.Source.premiseFvarNames [])).eraseDups) ++
+    ((LanguageDef.Source.patternBinderNames rewrite.left ++
+      LanguageDef.Source.patternBinderNames rewrite.right ++
+      (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+        LanguageDef.Source.patternBinderNames ++
       rewrite.premises.flatMap
-        LanguageDef.premiseForAllParams).eraseDups) ++
+        LanguageDef.Source.premiseForAllParams).eraseDups) ++
     rewrite.typeContext.map Prod.fst).eraseDups
 
 /-- A Boolean property of the three schema-name sources extends to the exact
@@ -42,17 +42,17 @@ capture-sensitive name inventory used by signature embeddings. -/
 theorem schemaNames_all_of_components
     (rewrite : RewriteRule) (predicate : String -> Bool)
     (fvars :
-      ((LanguageDef.patternFvarNames [] rewrite.left ++
-        LanguageDef.patternFvarNames [] rewrite.right ++
+      ((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+        LanguageDef.Source.patternFvarNames [] rewrite.right ++
         rewrite.premises.flatMap
-          (LanguageDef.premiseFvarNames [])).eraseDups).all predicate = true)
+          (LanguageDef.Source.premiseFvarNames [])).eraseDups).all predicate = true)
     (binders :
-      ((LanguageDef.patternBinderNames rewrite.left ++
-        LanguageDef.patternBinderNames rewrite.right ++
-        (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-          LanguageDef.patternBinderNames ++
+      ((LanguageDef.Source.patternBinderNames rewrite.left ++
+        LanguageDef.Source.patternBinderNames rewrite.right ++
+        (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+          LanguageDef.Source.patternBinderNames ++
         rewrite.premises.flatMap
-          LanguageDef.premiseForAllParams).eraseDups).all predicate = true)
+          LanguageDef.Source.premiseForAllParams).eraseDups).all predicate = true)
     (context : rewrite.typeContext.all
       (fun entry => predicate entry.1) = true) :
     (schemaNames rewrite).all predicate = true := by
@@ -63,20 +63,20 @@ theorem schemaNames_all_of_components
   rcases membership with (fvarMembership | binderMembership) |
       ⟨entry, entryMembership, equality⟩
   · have rawMembership : name ∈
-        (LanguageDef.patternFvarNames [] rewrite.left ++
-          LanguageDef.patternFvarNames [] rewrite.right ++
+        (LanguageDef.Source.patternFvarNames [] rewrite.left ++
+          LanguageDef.Source.patternFvarNames [] rewrite.right ++
           rewrite.premises.flatMap
-            (LanguageDef.premiseFvarNames [])) := by
+            (LanguageDef.Source.premiseFvarNames [])) := by
       simpa only [List.mem_append] using fvarMembership
     exact List.all_eq_true.mp fvars name
       (by simpa only [List.mem_eraseDups] using rawMembership)
   · have rawMembership : name ∈
-        (LanguageDef.patternBinderNames rewrite.left ++
-          LanguageDef.patternBinderNames rewrite.right ++
-          (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-            LanguageDef.patternBinderNames ++
+        (LanguageDef.Source.patternBinderNames rewrite.left ++
+          LanguageDef.Source.patternBinderNames rewrite.right ++
+          (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+            LanguageDef.Source.patternBinderNames ++
           rewrite.premises.flatMap
-            LanguageDef.premiseForAllParams) := by
+            LanguageDef.Source.premiseForAllParams) := by
       simpa only [List.mem_append] using binderMembership
     exact List.all_eq_true.mp binders name
       (by simpa only [List.mem_eraseDups] using rawMembership)
@@ -86,7 +86,7 @@ theorem schemaNames_all_of_components
 /-- Exact append-only signature relation required to transport one rewrite.
 The new labels are explicitly checked against the rewrite's schema namespace;
 freshness is therefore evidence, not a naming convention hidden in a tactic. -/
-structure ExtendsFor (source target : LanguageDef)
+structure ExtendsFor (source target : LanguageDef.Source)
     (rewrite : RewriteRule) where
   addedTypes : List String
   addedSignatures : List (String × Nat)
@@ -101,22 +101,22 @@ structure ExtendsFor (source target : LanguageDef)
 private theorem fvar_mem_schemaNames (rewrite : RewriteRule)
     (name : String)
     (membership : name ∈
-      ((LanguageDef.patternFvarNames [] rewrite.left ++
-        LanguageDef.patternFvarNames [] rewrite.right ++
+      ((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+        LanguageDef.Source.patternFvarNames [] rewrite.right ++
         rewrite.premises.flatMap
-          (LanguageDef.premiseFvarNames [])).eraseDups)) :
+          (LanguageDef.Source.premiseFvarNames [])).eraseDups)) :
     name ∈ schemaNames rewrite := by
   have rawMembership : name ∈
-      (LanguageDef.patternFvarNames [] rewrite.left ++
-        LanguageDef.patternFvarNames [] rewrite.right ++
+      (LanguageDef.Source.patternFvarNames [] rewrite.left ++
+        LanguageDef.Source.patternFvarNames [] rewrite.right ++
         rewrite.premises.flatMap
-          (LanguageDef.premiseFvarNames [])) := by
+          (LanguageDef.Source.premiseFvarNames [])) := by
     simpa only [List.mem_eraseDups] using membership
   have rawProposition :
-      (name ∈ LanguageDef.patternFvarNames [] rewrite.left ∨
-        name ∈ LanguageDef.patternFvarNames [] rewrite.right) ∨
+      (name ∈ LanguageDef.Source.patternFvarNames [] rewrite.left ∨
+        name ∈ LanguageDef.Source.patternFvarNames [] rewrite.right) ∨
       name ∈ rewrite.premises.flatMap
-        (LanguageDef.premiseFvarNames []) := by
+        (LanguageDef.Source.premiseFvarNames []) := by
     simpa only [List.mem_append] using rawMembership
   simp only [schemaNames, List.mem_eraseDups, List.mem_append]
   exact Or.inl (Or.inl rawProposition)
@@ -124,29 +124,29 @@ private theorem fvar_mem_schemaNames (rewrite : RewriteRule)
 private theorem binder_mem_schemaNames (rewrite : RewriteRule)
     (name : String)
     (membership : name ∈
-      ((LanguageDef.patternBinderNames rewrite.left ++
-        LanguageDef.patternBinderNames rewrite.right ++
-        (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-          LanguageDef.patternBinderNames ++
+      ((LanguageDef.Source.patternBinderNames rewrite.left ++
+        LanguageDef.Source.patternBinderNames rewrite.right ++
+        (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+          LanguageDef.Source.patternBinderNames ++
         rewrite.premises.flatMap
-          LanguageDef.premiseForAllParams).eraseDups)) :
+          LanguageDef.Source.premiseForAllParams).eraseDups)) :
     name ∈ schemaNames rewrite := by
   have rawMembership : name ∈
-      (LanguageDef.patternBinderNames rewrite.left ++
-        LanguageDef.patternBinderNames rewrite.right ++
-        (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-          LanguageDef.patternBinderNames ++
+      (LanguageDef.Source.patternBinderNames rewrite.left ++
+        LanguageDef.Source.patternBinderNames rewrite.right ++
+        (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+          LanguageDef.Source.patternBinderNames ++
         rewrite.premises.flatMap
-          LanguageDef.premiseForAllParams) := by
+          LanguageDef.Source.premiseForAllParams) := by
     simpa only [List.mem_eraseDups] using membership
   have rawProposition :
-      ((name ∈ LanguageDef.patternBinderNames rewrite.left ∨
-          name ∈ LanguageDef.patternBinderNames rewrite.right) ∨
+      ((name ∈ LanguageDef.Source.patternBinderNames rewrite.left ∨
+          name ∈ LanguageDef.Source.patternBinderNames rewrite.right) ∨
         name ∈ (rewrite.premises.flatMap
-          LanguageDef.premisePatterns).flatMap
-            LanguageDef.patternBinderNames) ∨
+          LanguageDef.Source.premisePatterns).flatMap
+            LanguageDef.Source.patternBinderNames) ∨
       name ∈ rewrite.premises.flatMap
-        LanguageDef.premiseForAllParams := by
+        LanguageDef.Source.premiseForAllParams := by
     simpa only [List.mem_append] using rawMembership
   simp only [schemaNames, List.mem_eraseDups, List.mem_append]
   exact Or.inl (Or.inr rawProposition)
@@ -162,7 +162,7 @@ private theorem context_mem_schemaNames (rewrite : RewriteRule)
 extensions.  Scope and output-binding obligations are independent of the
 ambient signature and are transported unchanged. -/
 theorem Certificate.extend
-    {source target : LanguageDef} {rewrite : RewriteRule}
+    {source target : LanguageDef.Source} {rewrite : RewriteRule}
     (certificate : Certificate source rewrite)
     (extension : ExtendsFor source target rewrite) :
     Certificate target rewrite := by
@@ -222,7 +222,7 @@ Unlike `ExtendsFor`, this relation permits the target presentation to reorder
 or share declarations.  It is the appropriate boundary for validated gluing:
 every sort and constructor used by the row must survive in the target, while
 every schema name must remain distinct from every target constructor. -/
-structure SignatureEmbeddingFor (source target : LanguageDef)
+structure SignatureEmbeddingFor (source target : LanguageDef.Source)
     (rewrite : RewriteRule) where
   typeNames : ∀ name ∈ source.typeNames, name ∈ target.typeNames
   signatures : ∀ signature ∈ constructorSignatures source,
@@ -235,7 +235,7 @@ embedding.  This is the proof-oriented separate-compilation law: validation
 may be performed against the row's finite support, then linked into a larger
 presentation without re-running the global validator. -/
 theorem Certificate.embed
-    {source target : LanguageDef} {rewrite : RewriteRule}
+    {source target : LanguageDef.Source} {rewrite : RewriteRule}
     (certificate : Certificate source rewrite)
     (embedding : SignatureEmbeddingFor source target rewrite) :
     Certificate target rewrite := by

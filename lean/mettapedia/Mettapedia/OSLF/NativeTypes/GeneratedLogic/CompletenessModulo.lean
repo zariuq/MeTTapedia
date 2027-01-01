@@ -125,7 +125,7 @@ theorem iterate_closed (nonempty : start ≠ []) (distinct : start.Nodup) (start
 
 /-! ## Canonical regions -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {canon : Pattern → Pattern} {domain : Pattern → Bool}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ} {canon : Pattern → Pattern} {domain : Pattern → Bool}
   {reading : LanguageReading}
   {presentations : Pattern → List Pattern}
 
@@ -140,7 +140,7 @@ theorem growCanonical_eq_iterate (term : Pattern) (rules : RuleReading := .refer
 /-- **A canonical closure of an admitted term**: a list of admitted canonical forms that contains the term's
 canonical form and the canonical forms of the listed successors of each of its states, where every state's steps are
 listed completely, at presentations that have it as canonical form. -/
-structure CanonicalClosure (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (canon : Pattern → Pattern)
+structure CanonicalClosure (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (canon : Pattern → Pattern)
     (domain : Pattern → Bool) (presentations : Pattern → List Pattern) (term : Pattern) (closure : List Pattern)
     (rules : RuleReading := .reference) : Prop where
   subject : domain term = true

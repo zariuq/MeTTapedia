@@ -37,7 +37,7 @@ open Mettapedia.GSLT.LanguageDef.DefinitionalEquations
 
 /-- Derivability modulo the language's equation theory. A conversion
 relates two first-order terms that are typed at one type. -/
-inductive DerivesModulo (base : BasePremiseEvaluator) (language : LanguageDef)
+inductive DerivesModulo (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (rules : List Rule) (context : List TypeExpr)
     (hypotheses : List Pattern) : Pattern → Prop where
   | hypothesis {pattern : Pattern} : pattern ∈ hypotheses →
@@ -63,7 +63,7 @@ inductive DerivesModulo (base : BasePremiseEvaluator) (language : LanguageDef)
 
 /-- Derivability depends on the language only through the typing of rule
 arguments. -/
-theorem Derives.of_typing {source target : LanguageDef} {rules : List Rule}
+theorem Derives.of_typing {source target : LanguageDef.Source} {rules : List Rule}
     {context : List TypeExpr} {hypotheses : List Pattern}
     (typing : ∀ {pattern : Pattern} {type : TypeExpr},
       HasType source FreeTypeContext.empty context pattern type →
@@ -78,7 +78,7 @@ theorem Derives.of_typing {source target : LanguageDef} {rules : List Rule}
       inductionHypothesis
 
 /-- A derivation that uses no conversion is a derivation modulo. -/
-theorem DerivesModulo.of_derives {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem DerivesModulo.of_derives {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {rules : List Rule} {context : List TypeExpr}
     {hypotheses : List Pattern} {pattern : Pattern}
     (derived : Derives language rules context hypotheses pattern) :
@@ -202,7 +202,7 @@ theorem numbered_expand {rows : List Row} (formed : ∀ row ∈ rows, row.WellFo
   exact unfolded.symm
 
 /-- An instance of a typed schema at typed arguments is typed. -/
-theorem hasType_instance {language : LanguageDef} {context types : List TypeExpr}
+theorem hasType_instance {language : LanguageDef.Source} {context types : List TypeExpr}
     {names : List String} {pattern : Pattern} {type : TypeExpr} (distinct : names.Nodup)
     (schema : Schema names pattern)
     (typedSchema : HasType language FreeTypeContext.empty types (numbered names pattern) type)
@@ -215,7 +215,7 @@ theorem hasType_instance {language : LanguageDef} {context types : List TypeExpr
   exact HasType.substituteBound
     ⟨argumentAt arguments, fun lookup => hasType_argumentAt typedArguments lookup⟩ typedSchema
 
-theorem statement_instance {language : LanguageDef} {judgmentSorts : List String}
+theorem statement_instance {language : LanguageDef.Source} {judgmentSorts : List String}
     {context types : List TypeExpr} {names : List String} {pattern : Pattern}
     (distinct : names.Nodup) (schema : Schema names pattern)
     (typedSchema : Statement language judgmentSorts types (numbered names pattern))
@@ -230,7 +230,7 @@ theorem statement_instance {language : LanguageDef} {judgmentSorts : List String
 
 section Conservativity
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rows : List Row}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rows : List Row}
   {judgmentSorts : List String} {rules : List Rule} {context : List TypeExpr}
   {hypotheses : List Pattern}
 

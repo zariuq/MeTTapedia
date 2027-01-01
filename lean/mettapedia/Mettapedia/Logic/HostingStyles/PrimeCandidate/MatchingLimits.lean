@@ -160,7 +160,7 @@ theorem matchResults_length_le (space subject : Pattern) :
 
 /-- **A transition goes from a run to a run, or between terms that are no
 runs**, in every language with the seven rewrites and for every evaluator. -/
-theorem runRules_termStep_run_iff {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem runRules_termStep_run_iff {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) {base : BasePremiseEvaluator}
     {interface : Contexts.Interface} {source target : Contexts.Term lang interface}
     (step : TermStep base lang source target) :

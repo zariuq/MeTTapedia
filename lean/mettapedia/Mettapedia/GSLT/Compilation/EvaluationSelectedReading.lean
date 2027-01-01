@@ -116,11 +116,11 @@ no repeated name. Canonical subjects admit a larger class. -/
 def accepts (canonical : Bool) (r : RewriteRule) : Bool :=
   eligible r && (canonical || decide r.left.freeFvarNames.Nodup)
 
-def check (n : Layout) (guest : LanguageDef) (sort head : String) (canonical := false) : Bool :=
+def check (n : Layout) (guest : LanguageDef.Source) (sort head : String) (canonical := false) : Bool :=
   (guestRows guest head).all fun p =>
     accepts canonical p.1 && accepts canonical (liftRow n sort p)
 
-theorem local_reading {env : Engine.RelationEnv} {l : LanguageDef} {s : Pattern} {canonical : Bool}
+theorem local_reading {env : Engine.RelationEnv} {l : LanguageDef.Source} {s : Pattern} {canonical : Bool}
     (clean : canonical → s.hasCanonicalBinderMetadata)
     (where_ : ∀ r ∈ l.rewrites, ∀ i : Inputs, ∀ bs ∈ i.matchLeft r s, accepts canonical r) :
     LocalReading env l s := by
@@ -136,7 +136,7 @@ theorem local_reading {env : Engine.RelationEnv} {l : LanguageDef} {s : Pattern}
   rw [same] at hit
   exact ⟨by rwa [same],by rw [empty]; exact .nil _,(value ok.1 hit i).trans (value ok.1 hit j).symm⟩
 
-theorem guest {n : Layout} {l : LanguageDef} {sort head : String} {canonical : Bool}
+theorem guest {n : Layout} {l : LanguageDef.Source} {sort head : String} {canonical : Bool}
     (ok : check n l sort head canonical)
     (env : Engine.RelationEnv) (xs : List Pattern)
     (clean : canonical → (Pattern.apply head xs).hasCanonicalBinderMetadata) :
@@ -148,7 +148,7 @@ theorem guest {n : Layout} {l : LanguageDef} {sort head : String} {canonical : B
     List.mem_filter.mpr ⟨List.mk_mem_zipIdx_iff_getElem?.mpr atRule, possible_of_match hit⟩
   exact (Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok (r,j) inside)).1
 
-theorem target {n : Layout} {l image : LanguageDef} {sort head : String} {canonical : Bool}
+theorem target {n : Layout} {l image : LanguageDef.Source} {sort head : String} {canonical : Bool}
     {test : RewriteRule → Nat → Bool} (table : checkedTable n l image sort head test)
     (ok : check n l sort head canonical)
     (env : Engine.RelationEnv) (xs : List Pattern) (k : Pattern)
@@ -167,7 +167,7 @@ theorem target {n : Layout} {l image : LanguageDef} {sort head : String} {canoni
 
 /-- Agreement uses the selected records of the source and the actual
 ordered table. No unrelated head needs a scope or linearity condition. -/
-theorem contracts {n : Layout} {l image : LanguageDef} {sort head : String} {canonical : Bool}
+theorem contracts {n : Layout} {l image : LanguageDef.Source} {sort head : String} {canonical : Bool}
     {test : RewriteRule → Nat → Bool} (table : checkedTable n l image sort head test)
     (law : ∀ r i, test r i = true → r.premises = [] ∧ ∀ s k out,
       Fires (contractionRule n r i sort (n.wrapperName r)) (.apply (n.reduce sort) [s,k]) out ↔

@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Framework.WMCalculusDenotationalSoundness
 A rewrite rule is *well formed* when every metavariable of its right side is
 bound by its left side or by a premise row (`rightNamesBound`).  This is the
 dangling-variable condition of the language validator
-(`LanguageDef.validateRulePatterns`), computed with the structural name
+(`LanguageDef.Source.validateRulePatterns`), computed with the structural name
 function `patternNames`, which agrees with `Pattern.freeFvarNames` on
 first-order patterns (`patternNames_eq_freeFvarNames`).  A right-side
 metavariable that nothing binds survives substitution as a free name, so the
@@ -131,7 +131,7 @@ theorem maximal_premises_start_with_relation :
 
 /-- Under the empty relation environment a premise list that starts with such
 a relation query accepts no bindings. -/
-theorem applyPremises_empty_of_environmentRelation (lang : LanguageDef)
+theorem applyPremises_empty_of_environmentRelation (lang : LanguageDef.Source)
     (bindings : Bindings) {premises : List Premise}
     (starts : startsWithEnvironmentRelation premises = true) :
     applyPremisesWithEnv RelationEnv.empty lang premises bindings = [] := by
@@ -158,7 +158,7 @@ theorem applyPremises_empty_of_environmentRelation (lang : LanguageDef)
 premise-free rules are the only ones that do. -/
 theorem maximal_premises_refuse_empty :
     ∀ rule ∈ (wmFullVertexLanguageDef wmFullVertexMaximal).rewrites, rule.premises ≠ [] →
-      ∀ (lang : LanguageDef) (bindings : Bindings),
+      ∀ (lang : LanguageDef.Source) (bindings : Bindings),
         applyPremisesWithEnv RelationEnv.empty lang rule.premises bindings = [] := by
   intro rule member nonempty lang bindings
   have shape := maximal_premises_start_with_relation rule member

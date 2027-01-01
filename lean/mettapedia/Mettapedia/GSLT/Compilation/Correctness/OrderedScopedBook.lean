@@ -21,7 +21,7 @@ open Engine (RelationEnv)
 
 open ContextSubstitution (Assignment substitute lift)
 
-variable {L K : LanguageDef} (h : L.rewrites = K.rewrites)
+variable {L K : LanguageDef.Source} (h : L.rewrites = K.rewrites)
 
 mutual
 theorem book (agree : L.rewrites = K.rewrites) : ∀ (w : Witness) (d : Nat), record L d w = record K d w
@@ -55,7 +55,7 @@ include h
 theorem same_book (a : Call) : annotate L a = annotate K a := by
   rw [annotate,annotate,book h]
 
-theorem prepare_book {L' K' : LanguageDef} (other : L'.rewrites = K'.rewrites)
+theorem prepare_book {L' K' : LanguageDef.Source} (other : L'.rewrites = K'.rewrites)
     (n : Nat) (r : Schedule) (a : Call) :
     prepare n r L L' a = prepare n r K K' a := by
   simp only [prepare,same_book h,Respects,same_book other]

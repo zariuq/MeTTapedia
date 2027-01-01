@@ -26,7 +26,7 @@ open private filter_edges from Mettapedia.GSLT.Compilation.EvaluationNativeRootF
 open Mettapedia.GSLT.Compilation.NativeRootFallback (wrap)
 open Mettapedia.GSLT.Compilation.NativeRootFallback (wrap?)
 
-inductive Chain (l target : LanguageDef) (sorts : List String) (head sort offer stop : String) (arity : Nat) :
+inductive Chain (l target : LanguageDef.Source) (sorts : List String) (head sort offer stop : String) (arity : Nat) :
     String → List RewriteRule → Type where
   | nil : Chain l target sorts head sort offer stop arity stop []
   | cons {stage next r rs} (test : Test l target sorts head sort stage offer next r) (same : test.arity = arity)
@@ -58,7 +58,7 @@ theorem Chain.settles {l target sorts head sort offer stop arity stage rows}
       have move : Forced l target rel m (state stage t k) (state next t k) := by simpa [t,decision] using here
       exact ⟨m+n,by simpa [anyMatch,t,decision] using move.append later⟩
 
-def readChain (l target : LanguageDef) (sorts : List String) (head sort offer stop : String) (arity : Nat) :
+def readChain (l target : LanguageDef.Source) (sorts : List String) (head sort offer stop : String) (arity : Nat) :
     (i : Nat) → (stage : String) → (rows : List RewriteRule) →
       Except String (Chain l target sorts head sort offer stop arity stage rows)
   | _,stage,[] => if eq : stage = stop then return eq ▸ .nil else throw s!"{head}: final miss changes the return stage"
@@ -117,19 +117,19 @@ structure Installed (p : EvaluationLocalWords.Program) (mode head : String) (tab
 def repeatedSorts (rows : List RewriteRule) := (rows.flatMap fun r =>
   (r.left.freeFvarNames.filter (fun x => 1 < r.left.freeFvarNames.count x)).map (sortOf r)).dedup
 
-def childSorts (l : LanguageDef) (s : String) := (Wire.declarations l).flatMap fun entry =>
+def childSorts (l : LanguageDef.Source) (s : String) := (Wire.declarations l).flatMap fun entry =>
   if entry.2.1 == s then entry.2.2 else []
 
-def carrier (l : LanguageDef) (seeds : List String) :=
+def carrier (l : LanguageDef.Source) (seeds : List String) :=
   (seeds ++ (Wire.declarations l).flatMap (fun entry => entry.2.2)).toFinset
 
 /-- Derive the transitive comparison signature from the repeated variables
 in the source clauses. Ordinary fields can cross sorts at every depth. -/
-def comparisonSorts (l : LanguageDef) (rows : List RewriteRule) : List String :=
+def comparisonSorts (l : LanguageDef.Source) (rows : List RewriteRule) : List String :=
   let seeds := repeatedSorts rows
   Mettapedia.Logic.Relation.saturateNames (childSorts l) (carrier l seeds).card seeds
 
-theorem comparisonSorts_exact (l : LanguageDef) (rows : List RewriteRule) (s : String) :
+theorem comparisonSorts_exact (l : LanguageDef.Source) (rows : List RewriteRule) (s : String) :
     s ∈ comparisonSorts l rows ↔ ∃ seed ∈ repeatedSorts rows,
       Relation.ReflTransGen (fun owner child => child ∈ childSorts l owner) seed s := by
   let seeds := repeatedSorts rows

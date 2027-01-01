@@ -31,7 +31,7 @@ def rewriteLaw (rule : RewriteRule) (index : Nat) : Law :=
   ⟨.rewrite, index, rule.name, rule.typeContext, rule.premises,
     rule.bindings, rule.left, rule.right⟩
 
-theorem equation_law_origin (language : LanguageDef) (law : Law) :
+theorem equation_law_origin (language : LanguageDef.Source) (law : Law) :
     law ∈ equationLaws language ↔
       ∃ equation index, (equation, index) ∈ language.equations.zipIdx ∧
         equationLaw equation index = law := by
@@ -42,7 +42,7 @@ theorem equation_law_origin (language : LanguageDef) (law : Law) :
   · rintro ⟨equation, index, declared, same⟩
     exact ⟨(equation, index), declared, same⟩
 
-theorem rewrite_law_origin (language : LanguageDef) (law : Law) :
+theorem rewrite_law_origin (language : LanguageDef.Source) (law : Law) :
     law ∈ rewriteLaws language ↔
       ∃ rule index, (rule, index) ∈ language.rewrites.zipIdx ∧
         rewriteLaw rule index = law := by
@@ -53,7 +53,7 @@ theorem rewrite_law_origin (language : LanguageDef) (law : Law) :
   · rintro ⟨rule, index, declared, same⟩
     exact ⟨(rule, index), declared, same⟩
 
-theorem compiled_original_equation_coverage (language : LanguageDef)
+theorem compiled_original_equation_coverage (language : LanguageDef.Source)
     (complete : (equations language).diagnostics = [])
     (equation : Mettapedia.OSLF.MeTTaIL.Syntax.Equation) (index : Nat)
     (declared : (equation, index) ∈ language.equations.zipIdx) :
@@ -65,7 +65,7 @@ theorem compiled_original_equation_coverage (language : LanguageDef)
   exact ⟨encoded, encodedLaw,
     (compiled_equation_member _ _ _).mpr ⟨_, lawMember, encodedLaw⟩⟩
 
-theorem compiled_original_rewrite_coverage (language : LanguageDef)
+theorem compiled_original_rewrite_coverage (language : LanguageDef.Source)
     (complete : (rewrites language).diagnostics = [])
     (rule : RewriteRule) (index : Nat)
     (declared : (rule, index) ∈ language.rewrites.zipIdx) :
@@ -77,7 +77,7 @@ theorem compiled_original_rewrite_coverage (language : LanguageDef)
   exact ⟨encoded, encodedLaw,
     (compiled_equation_member _ _ _).mpr ⟨_, lawMember, encodedLaw⟩⟩
 
-theorem equation_source_check_exact (language : LanguageDef)
+theorem equation_source_check_exact (language : LanguageDef.Source)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) :
     (equations language).check? vertex = some true ↔
       (equations language).diagnostics = [] ∧
@@ -95,7 +95,7 @@ theorem equation_source_check_exact (language : LanguageDef)
     obtain ⟨equation, index, declared, rfl⟩ := (equation_law_origin _ _).mp member
     exact holds equation index declared
 
-theorem rewrite_source_check_exact (language : LanguageDef)
+theorem rewrite_source_check_exact (language : LanguageDef.Source)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) :
     (rewrites language).check? vertex = some true ↔
       (rewrites language).diagnostics = [] ∧

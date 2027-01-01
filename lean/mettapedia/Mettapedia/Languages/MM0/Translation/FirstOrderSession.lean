@@ -154,7 +154,7 @@ theorem source_certificateModulo_iff_gslt {source : Presentation} {goal : Rule}
       (MeTTa.SessionDriver.ordinary_protocol_gslt_iff before _ _).mp ⟨after, path⟩⟩
 
 /-- The same certificate executes through the authored configuration
-LanguageDef. Loading the retained program derives all finite-store support
+LanguageDef.Source. Loading the retained program derives all finite-store support
 premises of its existing transition simulation. The target decode retains the
 complete final store and ordered answer/input/output observation. -/
 theorem source_certificateModulo_iff_languageDef {source : Presentation} {goal : Rule}
@@ -250,7 +250,7 @@ theorem source_certificate_iff_gslt {source : Presentation} {goal : Rule}
   simp only [FirstOrderCertificates.compileModulo?_ofRaw]
 
 /-- The same certificate executes through the authored configuration
-LanguageDef. -/
+LanguageDef.Source. -/
 theorem source_certificate_iff_languageDef {source : Presentation} {goal : Rule}
     {declaration : TheoremDecl}
     (compiled : Compiles source.syntaxSignature goal declaration)

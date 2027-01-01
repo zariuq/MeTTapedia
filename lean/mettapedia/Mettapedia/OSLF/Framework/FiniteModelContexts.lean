@@ -34,7 +34,7 @@ open Mettapedia.OSLF.Framework.HerbrandBridge (languageSpan Goal)
 abbrev Site := String × ℕ × ℕ
 
 /-- **A step inside a context**: a root step, or a step of the argument at a declared site. -/
-inductive ContextStep (language : LanguageDef) (sites : List Site) : Pattern → Pattern → Prop where
+inductive ContextStep (language : LanguageDef.Source) (sites : List Site) : Pattern → Pattern → Prop where
   | root {source target : Pattern} : target ∈ rootReducts language source → ContextStep language sites source target
   | inside {label : String} {before after : List Pattern} {argument argument' : Pattern} :
       (label, before.length + after.length + 1, before.length) ∈ sites →
@@ -42,7 +42,7 @@ inductive ContextStep (language : LanguageDef) (sites : List Site) : Pattern →
       ContextStep language sites (.apply label (before ++ argument :: after)) (.apply label (before ++ argument' :: after))
 
 /-- The steps of a language inside its declared contexts. -/
-def contextSpan (language : LanguageDef) (sites : List Site) : ReductionSpan Pattern where
+def contextSpan (language : LanguageDef.Source) (sites : List Site) : ReductionSpan Pattern where
   Edge := {pair : Pattern × Pattern // ContextStep language sites pair.1 pair.2}
   source edge := edge.1.1
   target edge := edge.1.2
@@ -69,7 +69,7 @@ def sitesCheck (sites : List Site) : Bool :=
           certificate.below (certificate.model.operation site.1 arguments)
             (certificate.model.operation site.1 (arguments.set site.2.2 lower))
 
-variable {certificate} {language : LanguageDef} {sites : List Site}
+variable {certificate} {language : LanguageDef.Source} {sites : List Site}
 
 theorem site_below (checked : certificate.sitesCheck sites = true) {label : String} {before after : List A}
     {first second : A} (declared : (label, before.length + after.length + 1, before.length) ∈ sites)
@@ -102,7 +102,7 @@ theorem contextsGoDown (valid : certificate.valid language = true) (sitesChecked
   fun event inScope => contextStep_below valid sitesChecked event.2 inScope
 
 /-- **Decide that a state cannot reach the goals, with steps inside the declared contexts.** -/
-def cannotReachInContexts (language : LanguageDef) (sites : List Site) (goals : List Pattern) (accept : A → Bool)
+def cannotReachInContexts (language : LanguageDef.Source) (sites : List Site) (goals : List Pattern) (accept : A → Bool)
     (state : Pattern) : Bool :=
   certificate.cannotReach language goals accept state && certificate.sitesCheck sites
 

@@ -745,7 +745,7 @@ theorem ReflectivePresentationRetypable.constructorLabels_mem_wrapped
     declaration.quoteConstructor ∈ plan.wrappedLabels ∧
       declaration.dropConstructor ∈ plan.wrappedLabels ∧
       declaration.parallelUnitConstructor ∈ plan.wrappedLabels := by
-  rcases LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
+  rcases LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil
       (reflectiveRetypingLanguage plan)
       (costWrappedReflectivePresentationDecl theory declaration)
       stable.2 with ⟨witness⟩
@@ -795,11 +795,11 @@ shape recognized by the sole reflective-presentation validator. -/
 theorem quoteDropShape_mapEquationSymbols
     (symbols : ReflectiveSymbols)
     (declaration : ReflectivePresentationDecl) (equation : Equation)
-    (shape : LanguageDef.QuoteDropShape declaration equation) :
-    LanguageDef.QuoteDropShape
+    (shape : LanguageDef.Source.QuoteDropShape declaration equation) :
+    LanguageDef.Source.QuoteDropShape
       (mapReflectivePresentation symbols declaration)
       (mapEquation symbols.toLanguageDefSymbolMap equation) := by
-  rw [LanguageDef.quoteDropShape_iff] at shape ⊢
+  rw [LanguageDef.Source.quoteDropShape_iff] at shape ⊢
   rcases shape with ⟨name, forward | reverse⟩
   · refine ⟨name, Or.inl ?_⟩
     simp only [mapReflectivePresentation, LanguageDef.mapEquation]
@@ -826,7 +826,7 @@ theorem reflectiveRetypingLanguage_equationNames_nodup
       costBaseEquation, costWrappedEquation, mapEquation,
       costBaseStaticSymbols, costWrappedStaticSymbols]
   rw [names, List.nodup_append]
-  have sourceNodup := LanguageDef.equationNames_nodup_of_validate_eq_nil
+  have sourceNodup := LanguageDef.Source.equationNames_nodup_of_validate_eq_nil
     theory.presentation.presentation.language
     theory.presentation.presentation.valid
   refine ⟨sourceNodup.map costBaseEquationName_injective,
@@ -852,7 +852,7 @@ theorem validateReflectivePresentation_costBase_of_wrapped
       declaration.parallelUnitConstructor ∈ plan.wrappedLabels) :
     (reflectiveRetypingLanguage plan).validateReflectivePresentation
       (costBaseReflectivePresentationDecl declaration) = [] := by
-  rcases LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
+  rcases LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil
       theory.presentation.presentation.language declaration valid with
     ⟨witness⟩
   have quoteFiltered : witness.quote ∈
@@ -951,11 +951,11 @@ theorem validateReflectivePresentation_costBase_of_wrapped
             equation.name == targetDeclaration.quoteDropEquation) =
         [targetEquation] := by
     rw [← targetEquationName]
-    exact LanguageDef.filter_equations_by_name_eq_singleton
+    exact LanguageDef.Source.filter_equations_by_name_eq_singleton
       (reflectiveRetypingLanguage plan).equations targetEquation
       (reflectiveRetypingLanguage_equationNames_nodup plan)
       targetEquationMembership
-  apply (LanguageDef.ReflectivePresentationWitness.validate
+  apply (LanguageDef.Source.ReflectivePresentationWitness.validate
     ({ quote := targetQuote
        drop := targetDrop
        unit := targetUnit
@@ -1017,7 +1017,7 @@ theorem validateReflectivePresentation_costBase_of_wrapped
          simp [witness.unitParameters]
        equationUnique := targetEquationUnique
        equationShape := by
-         change LanguageDef.QuoteDropShape
+         change LanguageDef.Source.QuoteDropShape
            (costBaseReflectivePresentationDecl declaration)
            (costBaseEquation witness.equation)
          exact quoteDropShape_mapEquationSymbols costBaseStaticReflectiveSymbols
@@ -1028,7 +1028,7 @@ theorem validateReflectivePresentation_costBase_of_wrapped
            mapQuoteScope_contextConstructor?, Option.map_eq_some_iff] at found
          obtain ⟨context, sourceFound, rfl⟩ := found
          exact plan.costBaseConstructorName_fresh_generated (witness.contextFresh context sourceFound) } :
-      LanguageDef.ReflectivePresentationWitness
+      LanguageDef.Source.ReflectivePresentationWitness
         (reflectiveRetypingLanguage plan) targetDeclaration))
 
 /-- A valid reflective presentation whose named constructors lie in the
@@ -1047,7 +1047,7 @@ theorem validateReflectivePresentation_costWrapped_of_wrapped
       declaration.parallelUnitConstructor ∈ plan.wrappedLabels) :
     (reflectiveRetypingLanguage plan).validateReflectivePresentation
       (costWrappedReflectivePresentationDecl theory declaration) = [] := by
-  rcases LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
+  rcases LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil
       theory.presentation.presentation.language declaration valid with
     ⟨witness⟩
   have quoteFiltered : witness.quote ∈
@@ -1167,11 +1167,11 @@ theorem validateReflectivePresentation_costWrapped_of_wrapped
             equation.name == targetDeclaration.quoteDropEquation) =
         [targetEquation] := by
     rw [← targetEquationName]
-    exact LanguageDef.filter_equations_by_name_eq_singleton
+    exact LanguageDef.Source.filter_equations_by_name_eq_singleton
       (reflectiveRetypingLanguage plan).equations targetEquation
       (reflectiveRetypingLanguage_equationNames_nodup plan)
       targetEquationMembership
-  apply (LanguageDef.ReflectivePresentationWitness.validate
+  apply (LanguageDef.Source.ReflectivePresentationWitness.validate
     ({ quote := targetQuote
        drop := targetDrop
        unit := targetUnit
@@ -1257,7 +1257,7 @@ theorem validateReflectivePresentation_costWrapped_of_wrapped
          simp [costWrappedConstructor, witness.unitParameters]
        equationUnique := targetEquationUnique
        equationShape := by
-         change LanguageDef.QuoteDropShape
+         change LanguageDef.Source.QuoteDropShape
            (costWrappedReflectivePresentationDecl theory declaration)
            (costWrappedEquation theory witness.equation)
          exact quoteDropShape_mapEquationSymbols
@@ -1269,7 +1269,7 @@ theorem validateReflectivePresentation_costWrapped_of_wrapped
            mapQuoteScope_contextConstructor?, Option.map_eq_some_iff] at found
          obtain ⟨context, sourceFound, rfl⟩ := found
          exact plan.costWrappedConstructorName_fresh_generated (witness.contextFresh context sourceFound) } :
-      LanguageDef.ReflectivePresentationWitness
+      LanguageDef.Source.ReflectivePresentationWitness
         (reflectiveRetypingLanguage plan) targetDeclaration))
 
 /-- Exact criterion for reflective retyping: ordinary validation plus
@@ -1670,7 +1670,7 @@ mutual
   form consumed by `mapCostStatic`. -/
   theorem WellSorted.HasType.ReflectiveSupportSafeAt.mapCostStaticSupport
       (source : CIGSLT) (color : CostStaticColor)
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : WellSorted.HasType language free bound pattern type}
       {profile : ReflectionProfile}
@@ -1719,7 +1719,7 @@ mutual
   /-- Ordered-argument companion to reflective-support codomain mapping. -/
   theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.mapCostStaticSupport
       (source : CIGSLT) (color : CostStaticColor)
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       {typed : WellSorted.ArgumentsHaveTypes language free bound arguments
@@ -1744,7 +1744,7 @@ mutual
   /-- Homogeneous-element companion to reflective-support codomain mapping. -/
   theorem WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.mapCostStaticSupport
       (source : CIGSLT) (color : CostStaticColor)
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       {typed : WellSorted.ElementsHaveType language free bound elements

@@ -34,10 +34,10 @@ inductive Fact where
 abbrev Store := Fact → Prop
 def answers (w : Store) (t v : Pattern) := w (.answer t v)
 
-def Constructor (l : LanguageDef) (h : String) (arity : Nat) :=
+def Constructor (l : LanguageDef.Source) (h : String) (arity : Nat) :=
   ∃ s fs, (h,s,fs) ∈ ConstructorEquality.Wire.declarations l ∧ fs.length = arity
 
-inductive Produces {l : LanguageDef} (p : Program l) (w : Store) : Fact → Prop where
+inductive Produces {l : LanguageDef.Source} (p : Program l) (w : Store) : Fact → Prop where
   | request {t} (asked : w (.ask t)) : Produces p w (.need t)
   | expand {h xs x} (known : Constructor l h xs.length) (needed : w (.need (.apply h xs))) (child : x ∈ xs) :
       Produces p w (.need x)
@@ -59,7 +59,7 @@ def run {l} (p : Program l) (arrivals : Nat → Pattern → Prop) : Nat → Stor
   | 0 => issued arrivals 0
   | n+1 => round p (run p arrivals n) arrivals (n+1)
 
-structure Invariant (l : LanguageDef) (rel : Engine.RelationEnv) (w : Store) : Prop where
+structure Invariant (l : LanguageDef.Source) (rel : Engine.RelationEnv) (w : Store) : Prop where
   canonical : ∀ t, w (.ready t) → t.hasCanonicalBinderMetadata
   sound : ∀ t v, answers w t v → Step rel l t v
   marked : ∀ t, w (.hit t) ↔ ∃ v, answers w t v

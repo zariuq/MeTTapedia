@@ -39,7 +39,7 @@ def enough : Nat → Pattern → Bool
     let read := replies image present hints n (explore image present hints n)
     (needs image present read s).all fun d => d.any (enough n)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 theorem explore_sound (n : Nat) :
     Valid env lang present (explore (code env lang) present hints n) := by
@@ -202,7 +202,7 @@ reply. Work, depth and hints enter only the enumeration theorem.
 section
 
 variable {size : ℕ} (present : Present) (image : Image size) (hints : List Pattern)
-    (env : Engine.RelationEnv) (lang : LanguageDef)
+    (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 open CallConversion (RequestAt Block Runs nested)
 open ScopedSearch (Eventually)

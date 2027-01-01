@@ -66,7 +66,7 @@ theorem default_profile_admitted : (output {}).profileAdmission = some true :=
 
 theorem original_quoteDrop_retained (configuration : Configuration) :
     (output configuration).generated.snapshot.language.equations = rhoCalc.equations :=
-  congrArg LanguageDef.equations (original_language configuration)
+  congrArg LanguageDef.Source.equations (original_language configuration)
 
 def decode (raw : Pattern) : Except SourceIssue
     {source : rhoReflectiveGSLT.Term // Mettapedia.OSLF.NativeTypes.Instances.Rho.DecisionBackend.admitted source ∧ source.1 = raw} :=

@@ -138,7 +138,7 @@ namespace ScopedSearch
 open CodeComputable
 open EnumerableSteps (paths_enumerable witness_injective)
 
-variable {E : Engine.RelationEnv} {L : LanguageDef}
+variable {E : Engine.RelationEnv} {L : LanguageDef.Source}
 
 /-- A single enumeration with evidence also presents its projection
 to successors and the finite paths of this projection. -/
@@ -210,7 +210,7 @@ The provider can answer a lookup with zero or one matching tuple. -/
 def asks : RewriteRule :=
   ⟨"Ask",[],[.relationQuery "known" [.fvar "x"]],.fvar "x",.apply "Yes" [],none⟩
 
-def language := LanguageDef.ofCore "Ask" [] [] [] [asks]
+def language := LanguageDef.Source.ofRows "Ask" [] [] [] [asks]
 def answer := Pattern.apply "Yes" []
 def records (p : Pattern) : Match.Bindings := [("x",p)]
 def accept (test : Pattern → Bool) : Engine.RelationEnv where

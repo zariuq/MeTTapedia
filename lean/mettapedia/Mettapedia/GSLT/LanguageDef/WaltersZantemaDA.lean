@@ -11,7 +11,7 @@ import all Init.Data.Repr
 
 This file transcribes the ten rule schemata of Walters and Zantema's DA
 system for natural-number arithmetic.  A `Schema` generates a finite,
-premise-free `LanguageDef` for every radix of at least two.  Digits are unary
+premise-free `LanguageDef.Source` for every radix of at least two.  Digits are unary
 postfix operators at the paper level; the underlying `Pattern` uses ordinary
 unary applications.
 
@@ -92,7 +92,7 @@ def rule (name : String) (metavariables : List String)
 /-! The schema is authored once as a small typed arithmetic term language.
 `AuthoredRule.toRewriteRule` is the only projection into generic `Pattern`
 syntax, so the semantic rules proved below are exactly the rules exported by
-the generated `LanguageDef`. -/
+the generated `LanguageDef.Source`. -/
 
 /-- Closed vocabulary used by the DA rule schemata.  Digit and star indices
 remain explicit data; finite-instance generation separately restricts them to
@@ -394,8 +394,8 @@ def terms (schema : Schema) : List GrammarRule :=
      ctor "da:succ" "Nat" [("body", "Nat")] (some .rewrite)] ++
     schema.digits.map starCtor
 
-/-- Generated premise-free DA `LanguageDef` for one radix. -/
-def language (schema : Schema) : LanguageDef := {
+/-- Generated premise-free DA `LanguageDef.Source` for one radix. -/
+def language (schema : Schema) : LanguageDef.Source := {
   name := s!"WaltersZantemaDA{schema.radix}"
   types := ["Nat"]
   terms := terms schema
@@ -711,7 +711,7 @@ theorem authoredRule10Family_sound (schema : Schema) :
   intro first firstMember second secondMember
   exact authoredRule10_sound schema first second
 
-/-- Every rule projected into the generated `LanguageDef` preserves the
+/-- Every rule projected into the generated `LanguageDef.Source` preserves the
 standard-natural-number denotation. -/
 theorem authoredRules_sound (schema : Schema) :
     ∀ generated ∈ authoredRules schema, generated.Sound := by

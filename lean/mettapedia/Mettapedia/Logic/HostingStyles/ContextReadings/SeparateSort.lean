@@ -54,7 +54,7 @@ open Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles
 /-! ## The constructors of a sort, counted -/
 
 /-- **The labels of the constructors of a sort.** -/
-def sortLabels (lang : LanguageDef) (sort : String) (label : String) : Bool :=
+def sortLabels (lang : LanguageDef.Source) (sort : String) (label : String) : Bool :=
   lang.terms.any fun rule => rule.label == label && rule.category == sort
 
 /-- A parameter is plain and of a base sort other than the given one. -/
@@ -64,7 +64,7 @@ def plainOther (sort : String) : TermParam → Bool
 
 /-- **No constructor takes a term of the sort**: every parameter of every
 constructor is plain, of a base sort other than it. -/
-def takesNoneOf (lang : LanguageDef) (sort : String) : Bool :=
+def takesNoneOf (lang : LanguageDef.Source) (sort : String) : Bool :=
   lang.terms.all fun rule => rule.params.all (plainOther sort)
 
 /-- A list of patterns without token has none. -/
@@ -88,7 +88,7 @@ theorem tokens_fill_oneHole (counted : String → Bool) (context : OneHoleContex
 /-- Patterns that the equation of quotation and dropping identifies have the
 same count, for every count that does not count those two. -/
 theorem _root_.Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.QuoteDropOnly.tokens_equiv
-    {lang : LanguageDef} (only : QuoteDropOnly lang) {base : BasePremiseEvaluator}
+    {lang : LanguageDef.Source} (only : QuoteDropOnly lang) {base : BasePremiseEvaluator}
     {counted : String → Bool} (quote : counted "prime-quote" = false)
     (drop : counted "prime-drop" = false) {left right : Pattern}
     (equivalent : EquationEquiv base lang left right) :
@@ -112,7 +112,7 @@ theorem _root_.Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.QuoteDr
 /-- **The static equivalence of quotation and dropping keeps every count that
 does not count those two.** -/
 theorem _root_.Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.QuoteDropOnly.tokens_eq
-    {lang : LanguageDef} (only : QuoteDropOnly lang) {base : BasePremiseEvaluator}
+    {lang : LanguageDef.Source} (only : QuoteDropOnly lang) {base : BasePremiseEvaluator}
     {counted : String → Bool} (quote : counted "prime-quote" = false)
     (drop : counted "prime-drop" = false) {interface : Contexts.Interface}
     {first second : Contexts.Term lang interface}
@@ -122,7 +122,7 @@ theorem _root_.Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.QuoteDr
 
 /-- The arguments of a constructor whose parameters are plain and of other
 sorts are terms of other sorts. -/
-theorem arguments_baseTyped {lang : LanguageDef} {free : FreeTypeContext}
+theorem arguments_baseTyped {lang : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sort : String} :
     ∀ (arguments : List Pattern) (params : List TermParam),
       ArgumentsHaveTypes lang free bound arguments params →
@@ -152,7 +152,7 @@ theorem arguments_baseTyped {lang : LanguageDef} {free : FreeTypeContext}
 
 /-- **A term has at most one constructor of a sort that no constructor
 takes**, and none when it is of another sort. -/
-theorem tokens_le_of_hasType {lang : LanguageDef} (valid : lang.validate = []) {sort : String}
+theorem tokens_le_of_hasType {lang : LanguageDef.Source} (valid : lang.validate = []) {sort : String}
     (closed : takesNoneOf lang sort = true) {free : FreeTypeContext} (pattern : Pattern) :
     ∀ {bound : List TypeExpr} {other : String}, HasType lang free bound pattern (.base other) →
       isObjectPattern pattern = true →
@@ -187,7 +187,7 @@ theorem tokens_le_of_hasType {lang : LanguageDef} (valid : lang.validate = []) {
             simp only [Bool.and_eq_true, beq_iff_eq] at twinTest
             have same : twin = rule :=
               List.inj_on_of_nodup_map
-                (LanguageDef.constructorLabels_nodup_of_validate_eq_nil lang valid) twinMember
+                (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil lang valid) twinMember
                 membership twinTest.1
             exact apart (same ▸ twinTest.2)
           simp [unlabelled]
@@ -212,7 +212,7 @@ theorem tokens_le_of_hasType {lang : LanguageDef} (valid : lang.validate = []) {
 /-- **A term that reduces has exactly one constructor of the reducing sort**,
 when every rewrite is headed in that sort and no constructor takes a term of
 it. -/
-theorem tokens_eq_one_of_step {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem tokens_eq_one_of_step {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (valid : lang.validate = []) {active : String}
     (headed : rewritesHeadedIn lang [active] = true) (closed : takesNoneOf lang active = true)
     (keeps : ∀ {interface : Contexts.Interface} {first second : Contexts.Term lang interface},

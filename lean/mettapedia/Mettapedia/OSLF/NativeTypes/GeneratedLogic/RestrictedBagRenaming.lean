@@ -29,7 +29,7 @@ open Substitution (liftBVars)
 def move (r : RewriteRule) (ρ : ℕ → ℕ) (bs : Bindings) : Bindings :=
   bs.map fun pair => (pair.1,rename (liftIndex ((captures r pair.1).getD 0) ρ) pair.2)
 
-variable {language : LanguageDef} {b : Block} {r : RewriteRule}
+variable {language : LanguageDef.Source} {b : Block} {r : RewriteRule}
     {n : ℕ} {ty : TypeExpr} {p t : Pattern} {ps ts : List Pattern} {params : List TermParam}
     {first second bs : Bindings}
 

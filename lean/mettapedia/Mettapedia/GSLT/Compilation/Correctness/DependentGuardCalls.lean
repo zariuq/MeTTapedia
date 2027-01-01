@@ -71,7 +71,7 @@ theorem Site.valid (s : Site L) : Valid L.entry s.firing.obligations.checks :=
   (replay_iff _ _).mp ⟨_,s.checked⟩
 
 structure Package (L : Language) where
-  host : LanguageDef
+  host : LanguageDef.Source
   formed : Formed L
   equality : Setoid Pattern
   ambient : Engine.RelationEnv

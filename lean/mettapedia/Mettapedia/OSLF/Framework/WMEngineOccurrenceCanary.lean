@@ -42,7 +42,7 @@ open Mettapedia.GSLT.Core.InteractionEvent.InteractionPresentation
 def base : BasePremiseEvaluator :=
   engineBasePremises RelationEnv.empty
 
-def duplicateRuleLanguage : LanguageDef :=
+def duplicateRuleLanguage : LanguageDef.Source :=
   { wmCoreLanguageDef with rewrites := [ruleCombineZero, ruleCombineZero] }
 
 def source : Pattern := pCombine pEvidenceZero pEvidenceZero
@@ -120,20 +120,20 @@ theorem target_is_executable :
 
 /-! ## Theory extension does not preserve local occurrence indices -/
 
-def singleRuleLanguage : LanguageDef :=
+def singleRuleLanguage : LanguageDef.Source :=
   { wmCoreLanguageDef with rewrites := [ruleCombineZero] }
 
-def prefixedLanguage : LanguageDef :=
+def prefixedLanguage : LanguageDef.Source :=
   { wmCoreLanguageDef with rewrites := [ruleEvidenceAdd, ruleCombineZero] }
 
 /-- Both sides of the theory-change control are accepted authored
 presentations, not malformed rule-list stand-ins. -/
 theorem prefix_presentations_validate :
     singleRuleLanguage.validate = [] ∧ prefixedLanguage.validate = [] := by
-  simp only [LanguageDef.validate, singleRuleLanguage, prefixedLanguage,
+  simp only [LanguageDef.Source.validate, singleRuleLanguage, prefixedLanguage,
     wmCoreLanguageDef, List.flatMap_cons, List.flatMap_nil]
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleEvidenceAdd, ruleCombineZero, LanguageDef.patternFvarNames]
+  simp only [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
+    ruleEvidenceAdd, ruleCombineZero, LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 def singleValidated : ValidatedLanguageDef :=

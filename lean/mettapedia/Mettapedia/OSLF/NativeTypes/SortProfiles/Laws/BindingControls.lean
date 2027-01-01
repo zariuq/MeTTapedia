@@ -43,7 +43,7 @@ def equation : Equation :=
     left := .lambda none (.subst (.fvar "B") (.bvar 0)),
     right := .lambda none (.fvar "B"), bindings := some specification}
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {name := "IntrinsicBinder", types := ["Term"], terms := [],
     equations := [equation], rewrites := []}
 
@@ -83,7 +83,7 @@ def falseEquation : Equation :=
     right := .lambda none (.bvar 0)
     bindings := some {specification with occurrences := specification.occurrences.take 1}}
 
-def falseLanguage : LanguageDef := {language with equations := [falseEquation]}
+def falseLanguage : LanguageDef.Source := {language with equations := [falseEquation]}
 def falseLaw : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law := Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.equationLaw falseEquation 0
 
 theorem wrong_scoped_law_is_still_classified :

@@ -267,8 +267,8 @@ def setProfileNodes : List Node := [
     question := "set-profile"
     title := "Hyperset profile"
     summary := "The set-forming principles with a Quine atom and without membership \
-      induction. Aczel's hypersets are a carrier; hypersets outermost, with well-founded sets \
-      inside, is the stated direction, not a selection."
+      induction. Compare restriction to well-founded sets with the interpretation of \
+      hypersets by ordinary graphs. Both routes leave room for larger universes."
     ledger := some { assumptions := some `Mettapedia.SetTheory.Profiles.HypersetAssumptions
                      ledger := `Mettapedia.SetTheory.Profiles.HypersetLedger
                      proof := `Mettapedia.SetTheory.Profiles.hypersetLedger }
@@ -350,8 +350,8 @@ def demandScopeNodes : List Node := [
           eagerly'."
           "note-plot-card"] }] },
   { id := "strategy-bubbles", question := "demand-scope", title := "Strategies as bubbles"
-    summary := "The top is the strategy-free rewrite relation with its set value; eager, lazy \
-      and resampling evaluation are commitments carved inside it."
+    summary := "The open result bag counts occurrences without specifying a traversal. \
+      Eager, lazy and resampling evaluation are regional commitments."
     standings := [
       { standing := .selected
         evidence := [.decision "2026-10-03"

@@ -63,11 +63,11 @@ theorem authoredVariableCarrier_grounded
       typing.site.rewrite ∈ source.language.rewrites := by
     exact List.get_mem source.language.rewrites typing.site.rewriteIndex
   have rewriteClean :=
-    LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+    LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
       source.language source.valid typing.site.rewrite rewriteMembership
-  unfold LanguageDef.validateRewrite at rewriteClean
+  unfold LanguageDef.Source.validateRewrite at rewriteClean
   simp only [List.append_eq_nil_iff] at rewriteClean
-  apply LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+  apply LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
     source.language.typeNames s!"rewrite {typing.site.rewrite.name}"
       entry.2 ?_ nameMembership
   aesop
@@ -309,8 +309,8 @@ theorem definition_types {source : ValidatedLanguageDef}
 @[simp]
 theorem definition_typeNames {source : ValidatedLanguageDef}
     (demand : Demand source) :
-    (definition demand).toLanguageDef.typeNames = stableCarrierNames demand := by
-  simp [LanguageDef.typeNames, stableCarrierNames]
+    (definition demand).toSource.typeNames = stableCarrierNames demand := by
+  simp [LanguageDef.Source.typeNames, stableCarrierNames]
 
 @[simp]
 theorem definition_terms {source : ValidatedLanguageDef}

@@ -16,7 +16,7 @@ import all Mathlib.Data.Multiset.Defs
 /-!
 # The presentation as the framework runs it
 
-* The framework's validator (`LanguageDef.validate`) asks for distinct rewrite names; the presentation names
+* The framework's validator (`LanguageDef.Source.validate`) asks for distinct rewrite names; the presentation names
   each rewrite by its position. For the demo program the names are distinct (`demo_names_nodup`).
 * The framework's executable compiler of the least contextual relation (`ContextualStep.rewriteAt`), run by
   the kernel on the demo, computes from the store `{1, 2}` exactly the two stores that `Language.step_storeCode`

@@ -104,7 +104,7 @@ theorem of_fits (r : Schedule) (a : Call) :
     (ofSchedule r).Fits a ↔ r.Fits a := by
   rw [Fits,of_steps];rfl
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef} {a : Call} {r : Schedule}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source} {a : Call} {r : Schedule}
 
 theorem of_sends (h : Schedule.Sends v E L F K r a) : Sends v (ofSchedule r) E L F K a := by
   induction h with

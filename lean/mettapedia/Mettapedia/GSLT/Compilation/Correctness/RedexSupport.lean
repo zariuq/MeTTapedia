@@ -31,7 +31,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.RedexSupport
 open Mettapedia.GSLT.LanguageDef EquationSemantics
 open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec ContextualStep DerivedContexts
 
-variable {allowed : String → Prop} {l : LanguageDef} {s t : Pattern}
+variable {allowed : String → Prop} {l : LanguageDef.Source} {s t : Pattern}
 
 /-! ## Structural conversion and direct premises -/
 
@@ -42,7 +42,7 @@ theorem within_fill (c : OneHoleContext) (same : ConstructorsWithin allowed s �
 
 /-- An operation can disappear at a singleton and its neutral element
 can disappear in a nonempty collection. Keep both names available. -/
-def includesCarriers (allowed : String → Prop) (l : LanguageDef) : Prop :=
+def includesCarriers (allowed : String → Prop) (l : LanguageDef.Source) : Prop :=
   ∀ r ∈ l.terms, ∀ a, r.algebra? = some a →
     allowed r.label ∧ ∀ u, a.unit = some u → allowed u
 
@@ -68,7 +68,7 @@ variable {base : BasePremiseEvaluator}
 
 /-- The obligation for an authored equation concerns just its root
 instances. Its inputs can be in arbitrary free and bound contexts. -/
-def Preserves (base : BasePremiseEvaluator) (l : LanguageDef) (allowed : String → Prop) : Prop :=
+def Preserves (base : BasePremiseEvaluator) (l : LanguageDef.Source) (allowed : String → Prop) : Prop :=
   ∀ ⦃x y⦄, EquationInstance base l x y → (ConstructorsWithin allowed x ↔ ConstructorsWithin allowed y)
 
 theorem conversion (ops : includesCarriers allowed l) (stable : Preserves base l allowed)
@@ -82,7 +82,7 @@ theorem conversion (ops : includesCarriers allowed l) (stable : Preserves base l
     | inContext ctx gen =>
       exact within_fill ctx (gen.elim (fun h => stable h) (carrier ops))
 
-def EmptyAt (base : BasePremiseEvaluator) (l : LanguageDef) (r : String) : Prop :=
+def EmptyAt (base : BasePremiseEvaluator) (l : LanguageDef.Source) (r : String) : Prop :=
   ∀ bs args, base l bs (.relationQuery r args) = []
 
 private theorem unavailable {n : ℕ} {a b : Bindings} {ps : List Premise}
@@ -101,7 +101,7 @@ private theorem unavailable {n : ℕ} {a b : Bindings} {ps : List Premise}
 /-- A direct demand for an empty relation blocks a rule. A leading
 step premise on a supported argument instead descends strictly in the
 finite derivation. This includes contextual congruence rules. -/
-def Excluded (base : BasePremiseEvaluator) (l : LanguageDef) (allowed : String → Prop)
+def Excluded (base : BasePremiseEvaluator) (l : LanguageDef.Source) (allowed : String → Prop)
     (r : RewriteRule) : Prop :=
   (¬ ConstructorsWithin allowed r.left) ∨
     (∃ name args, Premise.relationQuery name args ∈ r.premises ∧ EmptyAt base l name) ∨
@@ -736,7 +736,7 @@ def covers (alphabet : List String) (r : GrammarRule) : Bool :=
 
 /-- A positive answer certifies absence of a proper step. Failure
 leaves the search open. The provider must justify the empty relations. -/
-def check (l : LanguageDef) (s : Pattern) (alphabet names : List String) : Bool :=
+def check (l : LanguageDef.Source) (s : Pattern) (alphabet names : List String) : Bool :=
   checkConstructorsIn alphabet s && l.terms.all (covers alphabet) &&
     l.equations.all (balanced alphabet) && l.rewrites.all (impossible alphabet names)
 
@@ -823,7 +823,7 @@ open OccurringLabels (labels labelsList)
 
 namespace Alphabet
 
-variable {a b names : List String} {l : LanguageDef} {s : Pattern} {r : RewriteRule}
+variable {a b names : List String} {l : LanguageDef.Source} {s : Pattern} {r : RewriteRule}
 
 mutual
 theorem term (a : List String) : ∀ p : Pattern, ConstructorsWithin (· ∈ a) p ↔ labels p ⊆ a
@@ -861,7 +861,7 @@ def law (e : Equation) : List String :=
   labels e.left ++ labels e.right ++
     if readsRaw e then [] else arguments (orientedRule e .forward) ++ arguments (orientedRule e .reverse)
 
-def seed (l : LanguageDef) (x : Pattern) :=
+def seed (l : LanguageDef.Source) (x : Pattern) :=
   labels x ++ l.terms.flatMap carrierNames ++ l.equations.flatMap law
 
 private theorem carriers (g : GrammarRule) : covers a g ↔ carrierNames g ⊆ a := by
@@ -982,7 +982,7 @@ decreasing_by
 
 /-- Constructor names needed by the rule and equation checks.
 Rules with an empty direct premise cannot demand any new names. -/
-def infer (l : LanguageDef) (x : Pattern) (names : List String) : List String :=
+def infer (l : LanguageDef.Source) (x : Pattern) (names : List String) : List String :=
   (close names (seed l x) l.rewrites).eraseDups
 
 private theorem seed_iff (someCheck : check l s b names) :
@@ -1019,10 +1019,10 @@ end Alphabet
 
 /-- The caller supplies only the names for which the provider can
 certify absence. The remaining information comes from the program. -/
-def excludes (l : LanguageDef) (s : Pattern) (names : List String) : Bool :=
+def excludes (l : LanguageDef.Source) (s : Pattern) (names : List String) : Bool :=
   check l s (Alphabet.infer l s names) names
 
-theorem excludes_iff {l : LanguageDef} {s : Pattern} {names : List String} :
+theorem excludes_iff {l : LanguageDef.Source} {s : Pattern} {names : List String} :
     excludes l s names ↔ ∃ a, check l s a names :=
   ⟨fun h => ⟨_,h⟩,fun ⟨_,h⟩ => (Alphabet.minimal h).2⟩
 
@@ -1036,7 +1036,7 @@ open ReferenceStep (Witness)
 variable {env : Engine.RelationEnv} {alphabet names : List String}
 
 /-- Absence has to include built-in answers as well as local rows. -/
-def EmptyRelation (env : Engine.RelationEnv) (l : LanguageDef) (n : String) : Prop :=
+def EmptyRelation (env : Engine.RelationEnv) (l : LanguageDef.Source) (n : String) : Prop :=
   ∀ args, Engine.builtinRelationTuples l n args ++ env.tuples n args = []
 
 private theorem no_query {r : String} {args : List Pattern} {T : Setoid Pattern}
@@ -1191,7 +1191,7 @@ def delayOp : GrammarRule := {constant "Delay" with
   params := [.simple "p" (.base "Term")]
   syntaxPattern := [.nonTerminal "p"]}
 
-def language : LanguageDef := LanguageDef.ofCore "Delay" [.plain "Term"]
+def language : LanguageDef.Source := LanguageDef.Source.ofRows "Delay" [.plain "Term"]
   [constant "Zero",constant "Done",constant "Other",delayOp]
   [delayLaw] [inner,action,outOfRange]
 
@@ -1288,7 +1288,7 @@ def boxOp : GrammarRule := {constant "Box" with
   params := [.abstractionNamed (some "z") "body" (.arrow (.base "Term") (.base "Term"))]
   syntaxPattern := [.terminal "box",.nonTerminal "body"]}
 
-def deeper : LanguageDef := {language with
+def deeper : LanguageDef.Source := {language with
   terms := boxOp :: language.terms
   equations := push :: language.equations}
 
@@ -1349,7 +1349,7 @@ def supplied (value : Pattern) : Equation where
     occurrences :=
       [⟨"p",.left,[0,0],[.bvar 0]⟩,⟨"p",.right,[0,0],[value]⟩] }
 
-def useArgument (value : Pattern) : LanguageDef := {deeper with
+def useArgument (value : Pattern) : LanguageDef.Source := {deeper with
   equations := [supplied value]
   rewrites := [⟨"InsideBox",[],[],box (.apply "Other" []),done,none⟩]}
 
@@ -1397,7 +1397,7 @@ def request (fromName toName : String) : RewriteRule :=
   ⟨fromName,[],[.congruence (.apply toName []) done],.apply fromName [],done,none⟩
 
 /-- The earlier rule can first be activated by the last one. -/
-def indirect (base : Bool) : LanguageDef := {language with
+def indirect (base : Bool) : LanguageDef.Source := {language with
   equations := []
   rewrites := (if base then [⟨"Finish",[],[],done,done,none⟩] else []) ++
     [request "Other" "Done", request "Zero" "Other"]}

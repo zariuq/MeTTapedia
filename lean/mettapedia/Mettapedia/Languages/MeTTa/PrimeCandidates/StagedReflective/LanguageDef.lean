@@ -198,7 +198,7 @@ def reflectedDemandRewrite : RewriteRule :=
 /-! ## The five-field presentation -/
 
 /-- candidate extends, rather than replaces, the exact Zero declarations. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "metta-prime-spec-probe"
     types := MeTTaZero.language.types ++ [nameType, receiptType]
     terms := MeTTaZero.language.terms ++
@@ -214,7 +214,7 @@ def language : LanguageDef :=
 
 set_option maxHeartbeats 1000000 in
 private theorem language_rewrites_validate :
-    ∀ rewrite ∈ language.rewrites, LanguageDef.validateRewrite language rewrite = [] := by
+    ∀ rewrite ∈ language.rewrites, LanguageDef.Source.validateRewrite language rewrite = [] := by
   intro rewrite membership
   change rewrite ∈
     [MeTTaZero.queryRewrite, MeTTaZero.evaluationRewrite,
@@ -223,20 +223,20 @@ private theorem language_rewrites_validate :
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl
   all_goals
-    dsimp only [LanguageDef.validateRewrite, language, MeTTaZero.language,
-      MeTTaZero.definition, ExtendedLanguageDef.toLanguageDef, ExtendedLanguageDef.addLayer,
+    dsimp only [LanguageDef.Source.validateRewrite, language, MeTTaZero.language,
+      MeTTaZero.definition, LanguageDef.base, LanguageDef.addLayer,
       MeTTaZero.queryRewrite, MeTTaZero.evaluationRewrite,
       evaluationDemandRewrite, needRewrite, needReturnRewrite, reflectedDemandRewrite]
     simp [MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
       MeTTaZero.evaluationRequestPattern,
       MeTTaZero.evaluationAnswerPattern, MeTTaZero.metavariable,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
+      LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+      LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseStepTypeExprs,
+      LanguageDef.Source.premiseLocallyScoped,
+      LanguageDef.Source.premiseForAllParams, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, nameType, receiptType,
@@ -246,21 +246,21 @@ private theorem language_rewrites_validate :
       needAnswerConstructor, needKeyConstructor,
       requestDependencyConstructor, spaceAtomDependencyConstructor,
       capabilityDependencyConstructor, inertDependencyConstructor,
-      receiptConstructor, constructor, LanguageDef.typeNames, TypeDecl.plain]
+      receiptConstructor, constructor, LanguageDef.Source.typeNames, TypeDecl.plain]
 
   all_goals
     repeat' constructor
 
 set_option maxHeartbeats 1000000 in
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   case htypes =>
-    simp [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer, nameType,
+    simp [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer, nameType,
       receiptType, MeTTaZero.atomType, MeTTaZero.spaceType,
       MeTTaZero.processType, MeTTaZero.alternativesType,
-      LanguageDef.typeNames, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TypeDecl.plain]
   case hconstructors =>
-    simp [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer,
+    simp [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer,
       unitConstructor, quoteConstructor, dropConstructor,
       evaluateNameConstructor, needRequestConstructor, needAnswerConstructor,
       needKeyConstructor, requestDependencyConstructor,
@@ -270,10 +270,10 @@ theorem language_validate : language.validate = [] := by
       zeroQueryAnswerConstructor, zeroEvaluationRequestConstructor,
       zeroEvaluationAnswerConstructor]
   case hequations =>
-    simp [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer,
+    simp [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer,
       quoteDropEquation]
   case hrewrites =>
-    simp [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer,
+    simp [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer,
       MeTTaZero.queryRewrite, MeTTaZero.evaluationRewrite,
       evaluationDemandRewrite, needRewrite, needReturnRewrite,
       reflectedDemandRewrite]
@@ -287,18 +287,18 @@ theorem language_validate : language.validate = [] := by
        inertDependencyConstructor, receiptConstructor] at membership
     rw [List.mem_append] at membership
     rcases membership with baseMember | addedMember
-    · have baseCategory := LanguageDef.termCategory_mem_of_validate_eq_nil
+    · have baseCategory := LanguageDef.Source.termCategory_mem_of_validate_eq_nil
         MeTTaZero.language MeTTaZero.language_validate term baseMember
       have extendedCategory :
           term.category ∈ MeTTaZero.language.typeNames ++
             ["CandidateName", "CandidateReceipt"] :=
         List.mem_append_left _ baseCategory
-      simpa [language, nameType, receiptType, LanguageDef.typeNames,
+      simpa [language, nameType, receiptType, LanguageDef.Source.typeNames,
         TypeDecl.plain] using extendedCategory
     · simp only [List.mem_cons, List.mem_nil_iff, or_false] at addedMember
       rcases addedMember with rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl <;>
-        simp_all [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer,
+        simp_all [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer,
           nameType, receiptType, unitConstructor, quoteConstructor,
           dropConstructor, evaluateNameConstructor, needRequestConstructor,
           needAnswerConstructor, needKeyConstructor,
@@ -306,7 +306,7 @@ theorem language_validate : language.validate = [] := by
           capabilityDependencyConstructor, inertDependencyConstructor,
           receiptConstructor, constructor, MeTTaZero.atomType,
           MeTTaZero.spaceType, MeTTaZero.processType,
-          MeTTaZero.alternativesType, LanguageDef.typeNames, TypeDecl.plain]
+          MeTTaZero.alternativesType, LanguageDef.Source.typeNames, TypeDecl.plain]
   case hparams =>
     intro term termMember parameter parameterMember typeName typeNameMember
     change term ∈ MeTTaZero.language.terms ++
@@ -317,19 +317,19 @@ theorem language_validate : language.validate = [] := by
        inertDependencyConstructor, receiptConstructor] at termMember
     rw [List.mem_append] at termMember
     rcases termMember with baseMember | addedMember
-    · have baseName := LanguageDef.termParam_baseName_mem_of_validate_eq_nil
+    · have baseName := LanguageDef.Source.termParam_baseName_mem_of_validate_eq_nil
         MeTTaZero.language MeTTaZero.language_validate term baseMember
         parameter parameterMember typeName typeNameMember
       have extendedName :
           typeName ∈ MeTTaZero.language.typeNames ++
             ["CandidateName", "CandidateReceipt"] :=
         List.mem_append_left _ baseName
-      simpa [language, nameType, receiptType, LanguageDef.typeNames,
+      simpa [language, nameType, receiptType, LanguageDef.Source.typeNames,
         TypeDecl.plain] using extendedName
     · simp only [List.mem_cons, List.mem_nil_iff, or_false] at addedMember
       rcases addedMember with rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl <;>
-        simp_all [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer,
+        simp_all [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer,
           nameType, receiptType, unitConstructor, quoteConstructor,
           dropConstructor, evaluateNameConstructor, needRequestConstructor,
           needAnswerConstructor, needKeyConstructor,
@@ -337,7 +337,7 @@ theorem language_validate : language.validate = [] := by
           capabilityDependencyConstructor, inertDependencyConstructor,
           receiptConstructor, constructor, MeTTaZero.atomType,
           MeTTaZero.spaceType, MeTTaZero.processType,
-          MeTTaZero.alternativesType, LanguageDef.typeNames, TypeDecl.plain,
+          MeTTaZero.alternativesType, LanguageDef.Source.typeNames, TypeDecl.plain,
           TermParam.typeExpr, TypeExpr.baseNames]
       all_goals
         rcases parameterMember with rfl | rfl <;>
@@ -367,13 +367,13 @@ theorem language_validate : language.validate = [] := by
   case hequationValid =>
     intro equation membership
     have equationEq : equation = quoteDropEquation := by
-      simpa [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer] using membership
+      simpa [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer] using membership
     subst equation
-    simp [language, MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer,
-      quoteDropEquation, LanguageDef.validateEquation,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+    simp [language, MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer,
+      quoteDropEquation, LanguageDef.Source.validateEquation,
+      LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, nameType, receiptType,
@@ -383,8 +383,8 @@ theorem language_validate : language.validate = [] := by
       needAnswerConstructor, needKeyConstructor,
       requestDependencyConstructor, spaceAtomDependencyConstructor,
       capabilityDependencyConstructor, inertDependencyConstructor,
-      receiptConstructor, constructor, LanguageDef.typeNames, TypeDecl.plain]
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      receiptConstructor, constructor, LanguageDef.Source.typeNames, TypeDecl.plain]
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     simp [TypeExpr.baseNames]
   case hrewriteValid => exact language_rewrites_validate
 
@@ -508,7 +508,7 @@ theorem no_identity_symbol_retraction :
     · exact (by decide : "prime-quote" ≠ "zero-evaluate") equal
     · exact (by decide : "prime-quote" ≠ "zero-evaluate-answer") equal
   apply absent
-  simpa [MeTTaZero.language, MeTTaZero.definition, ExtendedLanguageDef.addLayer, quoteConstructor, constructor]
+  simpa [MeTTaZero.language, MeTTaZero.definition, LanguageDef.addLayer, quoteConstructor, constructor]
     using labelMember
 
 /-! ## CoGSLT-authored interpretation fibres -/
@@ -550,20 +550,20 @@ def admittedReflection : AdmittedProfile language :=
 
 /-- Raw logic declarations are authored by their law-bearing declaration
 GSLT. -/
-def logicAuthoringLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef logicCodec
+def logicAuthoringLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source logicCodec
 
 /-- Raw grounding interfaces are authored independently. -/
-def oracleAuthoringLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef oracleCodec
+def oracleAuthoringLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source oracleCodec
 
 /-- Raw reflection declarations are likewise authored by their own GSLT. -/
-def reflectionAuthoringLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef reflectionCodec
+def reflectionAuthoringLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source reflectionCodec
 
 /-- candidate's three interpretation fibres form one nested product of generic
 compositional elaborations.  No candidate-specific composition law is introduced. -/
-def authoredExtensionComposition : CompositionalLayer LanguageDef :=
+def authoredExtensionComposition : CompositionalLayer LanguageDef.Source :=
   logicAuthoringLayer.product
     (oracleAuthoringLayer.product reflectionAuthoringLayer)
 
@@ -596,15 +596,15 @@ def reflectionAuthoringEmbedding :
 abbrev RawExtensions :=
   LogicProgram × (List OracleDecl × List ReflectionDeclaration)
 
-abbrev AdmittedExtensions (base : LanguageDef) :=
+abbrev AdmittedExtensions (base : LanguageDef.Source) :=
   AdmittedProgram base × (AdmittedLibrary base × AdmittedProfile base)
 
-def elaborateRawExtensions? (base : LanguageDef)
+def elaborateRawExtensions? (base : LanguageDef.Source)
     (source : (authoredExtensionComposition.system base).authoring.theory.Term) :
     Option (authoredExtensionComposition.Fiber base) :=
   authoredExtensionComposition.elaborate base source
 
-private theorem elaborateRawExtensions?_equation (base : LanguageDef)
+private theorem elaborateRawExtensions?_equation (base : LanguageDef.Source)
     {source target :
       (authoredExtensionComposition.system base).authoring.theory.Term}
     (equivalent :
@@ -614,7 +614,7 @@ private theorem elaborateRawExtensions?_equation (base : LanguageDef)
       elaborateRawExtensions? base target :=
   (authoredExtensionComposition.system base).elaboration.equation equivalent
 
-private theorem elaborateRawExtensions?_rewrite (base : LanguageDef)
+private theorem elaborateRawExtensions?_rewrite (base : LanguageDef.Source)
     {source target :
       (authoredExtensionComposition.system base).authoring.theory.Term}
     (step : (authoredExtensionComposition.system base).authoring.theory.Step
@@ -623,14 +623,14 @@ private theorem elaborateRawExtensions?_rewrite (base : LanguageDef)
       elaborateRawExtensions? base target :=
   (authoredExtensionComposition.system base).elaboration.rewrite step
 
-@[simp] private theorem elaborateRawExtensions?_quote (base : LanguageDef)
+@[simp] private theorem elaborateRawExtensions?_quote (base : LanguageDef.Source)
     (raw : authoredExtensionComposition.Fiber base) :
     elaborateRawExtensions? base
         (authoredExtensionComposition.quote base raw) = some raw := by
   unfold elaborateRawExtensions?
   exact authoredExtensionComposition.elaborate_quote base raw
 
-def admitExtensions? (base : LanguageDef)
+def admitExtensions? (base : LanguageDef.Source)
     (raw : authoredExtensionComposition.Fiber base) :
     Option (AdmittedExtensions base) := do
   let program := raw.1
@@ -648,12 +648,12 @@ def admitExtensions? (base : LanguageDef)
   else
     none
 
-def elaborateExtensions? (base : LanguageDef)
+def elaborateExtensions? (base : LanguageDef.Source)
     (source : (authoredExtensionComposition.system base).authoring.theory.Term) :
     Option (AdmittedExtensions base) :=
   (elaborateRawExtensions? base source).bind (admitExtensions? base)
 
-def quoteExtensions (base : LanguageDef)
+def quoteExtensions (base : LanguageDef.Source)
     (extensions : AdmittedExtensions base) :
     (authoredExtensionComposition.system base).authoring.theory.Term :=
   authoredExtensionComposition.quote base
@@ -661,7 +661,7 @@ def quoteExtensions (base : LanguageDef)
       (extensions.2.1.1, profileDeclarations extensions.2.2.1))
 
 @[simp] theorem elaborateExtensions?_quoteExtensions
-    (base : LanguageDef) (extensions : AdmittedExtensions base) :
+    (base : LanguageDef.Source) (extensions : AdmittedExtensions base) :
     elaborateExtensions? base (quoteExtensions base extensions) =
       some extensions := by
   rcases extensions with
@@ -678,7 +678,7 @@ def quoteExtensions (base : LanguageDef)
 /-- Contextual admission of all three fibres is itself one coGSLT layer.
 Raw composition is total; the language-indexed validators are applied only
 after the mixed source has elaborated. -/
-def extensionLayer : CoGSLTLayer LanguageDef where
+def extensionLayer : CoGSLTLayer LanguageDef.Source where
   Fiber := AdmittedExtensions
   sourceGSLT := fun base =>
     (authoredExtensionComposition.system base).authoring.theory

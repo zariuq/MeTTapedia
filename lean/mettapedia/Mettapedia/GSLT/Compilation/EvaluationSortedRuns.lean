@@ -13,7 +13,7 @@ keep the complete enclosing stack when control returns to a different sort.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (GrammarRule LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (GrammarRule LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)
@@ -24,12 +24,12 @@ open Administration
 /-- Behaviour at the contraction head, independently of the schema
 matcher used to establish it. Competing source and target rules are
 quantified in the reference step on each side. -/
-def ContractionLaw (m : Machine) (n : Layout) (target : LanguageDef) (src dst : RelationEnv) : Prop :=
+def ContractionLaw (m : Machine) (n : Layout) (target : LanguageDef.Source) (src dst : RelationEnv) : Prop :=
   ∀ g ∈ m.language.terms, g.label ∉ m.spec.values → ∀ fields k out,
     Step dst target (.apply (n.reduce g.category) [.apply g.label fields,k]) out ↔
       ∃ t, Step src m.language (.apply g.label fields) t ∧ out = .apply (n.eval g.category) [t,k]
 
-theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
+theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef.Source} {sort : String}
     (checked : TraversalLaws m n l sort) (finished : RootExecution.finishedChecked n l sort = true)
     (guestEnv targetEnv : RelationEnv) (contractions : ContractionLaw m n l guestEnv targetEnv) (node : Node m)
     (good : Typed m sort node) (out : Pattern) :

@@ -131,7 +131,7 @@ theorem stepTarget_toPattern (source : RhoClosedTerm rhoProc)
 
 end RhoClosedTerm
 
-/-- The OSLF input mechanically derived from the strict rho `LanguageDef`:
+/-- The OSLF input mechanically derived from the strict rho `LanguageDef.Source`:
 
 - sorts are exactly `rhoCalc.types`;
 - terms are closed values accepted by the reflective presentation;

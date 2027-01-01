@@ -104,7 +104,7 @@ example :
 /-- Follow an occurrence through an applied abstraction. The innermost
 domain of its body comes from the actual argument. Unlike an ordinary
 constructor this application supplies no field telescope of its own. -/
-def atValue (l : LanguageDef) (ctx : List (String × TypeExpr)) (around : List TypeExpr)
+def atValue (l : LanguageDef.Source) (ctx : List (String × TypeExpr)) (around : List TypeExpr)
     (expected : Option TypeExpr) (p : Pattern) : List Nat → Option (List TypeExpr)
   | [] => some around
   | i :: is => do
@@ -134,7 +134,7 @@ def atValue (l : LanguageDef) (ctx : List (String × TypeExpr)) (around : List T
 termination_by structural path => path
 
 /-- The places in a pattern that itself stands below the binders of `here`. -/
-def placesIn (l : LanguageDef) (ctx : List (String × TypeExpr)) (here : Place)
+def placesIn (l : LanguageDef.Source) (ctx : List (String × TypeExpr)) (here : Place)
     (expected : Option TypeExpr) (p : Pattern) : List Place :=
   let q := CoreReduction.resolve [] p
   let type := expected.orElse fun _ => ((EquationSortInference.rootSorts l ctx q).getD []).head?
@@ -194,7 +194,7 @@ def subjects : Hypothesis TypeExpr → List String := fold fun p inner =>
 /-- The places in a premise that stands below the binders of `here`. What
 runs at the place of a formal waits until that place is known. In a scope a
 collection is asked about like the source of a step. -/
-def within (l : LanguageDef) (ctx : List (String × TypeExpr)) (tests : List FreshnessCondition) :
+def within (l : LanguageDef.Source) (ctx : List (String × TypeExpr)) (tests : List FreshnessCondition) :
     Hypothesis TypeExpr → List Place → Place → List Place := fold fun p inner seen here =>
   let through := fun seen here => inner.flatMap fun g => g seen here
   match p with
@@ -247,7 +247,7 @@ def settle (derive : List Place → List Place) (waiting : List String) : Nat �
 
 /-- The places in the premises of a rule, once those in `seen` are known. The
 source of a premise counts for the formals that have another place. -/
-def derived (l : LanguageDef) (m : Movements.Movement) (tests : List FreshnessCondition)
+def derived (l : LanguageDef.Source) (m : Movements.Movement) (tests : List FreshnessCondition)
     (seen : List Place) : List Place :=
   (m.premises.flatMap (within l m.context tests · seen (root ""))).filter
     fun p => !p.source || seen.any (·.name == p.name)
@@ -256,7 +256,7 @@ def derived (l : LanguageDef) (m : Movements.Movement) (tests : List FreshnessCo
 those in the answers of premises that run at the root, then those in the steps
 on a body and the tests on its members. The reply of one step can be the
 subject of another, wherever that premise is written. -/
-def places (l : LanguageDef) (m : Movements.Movement) (tests : List FreshnessCondition) :
+def places (l : LanguageDef.Source) (m : Movements.Movement) (tests : List FreshnessCondition) :
     List Place :=
   let canonical := fun p => CoreReduction.unwrap (CoreReduction.bareLabels l)
     (CoreReduction.betaNormal (ArgumentSlots.term l m.context (CoreReduction.slotDepths l 0 m.left) 0 p))
@@ -322,7 +322,7 @@ def binder? (label : String) : Option String := do
   simp [binderName,List.append_assoc]
 
 /-- The binders around each formal, with their distance from the root. -/
-def anchors (l : LanguageDef) (declared : List String) (m : Movements.Movement) : Anchors :=
+def anchors (l : LanguageDef.Source) (declared : List String) (m : Movements.Movement) : Anchors :=
   ((places l m []).flatMap fun p =>
     p.names.reverse.zipIdx.filterMap fun (x,i) => x.map (p.name,·,i)).filter
       fun a => !declared.contains a.2.1
@@ -392,7 +392,7 @@ end
 binder. Then the sort of the binder is known as well. The movement `known`
 is the same rule after its constants have been resolved. A binder hides a
 constant with the same name. -/
-def resolveBinders (l : LanguageDef) (known m : Movements.Movement) : Movements.Movement :=
+def resolveBinders (l : LanguageDef.Source) (known m : Movements.Movement) : Movements.Movement :=
   let declared := m.context.map Prod.fst
   let around := anchors l declared known
   let premises := m.premises.map fun
@@ -706,7 +706,7 @@ def testedName (y : String) : Hypothesis TypeExpr → Bool
   | _ => false
 termination_by structural p => p
 
-def read (l : LanguageDef) (m : Movements.Movement) : Decode Movements.Movement := do
+def read (l : LanguageDef.Source) (m : Movements.Movement) : Decode Movements.Movement := do
   let tests := m.premises.filterMap own
   let kept := m.premises.filter fun p => (own p).isNone
   let context := m.context.filter fun (x,_) => (binder? x).isNone
@@ -737,7 +737,7 @@ def read (l : LanguageDef) (m : Movements.Movement) : Decode Movements.Movement 
     premises := ← premises env [] kept}
 
 /-- **A rule is read with all its places**: its premises have no place that is not among them. -/
-theorem read_complete {l : LanguageDef} {m v : Movements.Movement} (ok : read l m = .ok v) :
+theorem read_complete {l : LanguageDef.Source} {m v : Movements.Movement} (ok : read l m = .ok v) :
     let tests := m.premises.filterMap own
     derived l m tests (places l m tests) ⊆ places l m tests := by
   by_contra open_

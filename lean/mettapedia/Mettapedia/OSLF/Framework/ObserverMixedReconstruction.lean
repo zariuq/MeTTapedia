@@ -24,7 +24,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 open Mettapedia.GSLT
@@ -38,7 +38,7 @@ variable {access : Access I}
 
 /-- A finite derivation using the available instruments. A tree node is
 one complete experiment. Its subtrees describe every exposed port. -/
-inductive Tree (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+inductive Tree (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (E : Setoid Pattern) (At : I → Pattern → Prop) (access : Access I) :
     {i : I} → State At i → Prop where
   | leaf {i : I} {x : State At i} {a : Atom}

@@ -52,7 +52,7 @@ def region (all : List (Cell Bool)) (s : Finset (Cell Bool)) : Except String Str
 def encode (all : List (Cell Bool)) (p q : Finset (Cell Bool)) : Except String String := do
   return "(separation (from " ++ (← region all p) ++ ") (to " ++ (← region all q) ++ "))"
 
-def inventory (index : Bool) (lang : LanguageDef) : List (Cell Bool) :=
+def inventory (index : Bool) (lang : LanguageDef.Source) : List (Cell Bool) :=
   lang.terms.map fun r => (index,r.label,r.params.length)
 
 def read (root : System.FilePath) (query : String) : IO (List String) := do
@@ -65,7 +65,7 @@ def read (root : System.FilePath) (query : String) : IO (List String) := do
     | throw (IO.userError "the stage reader failed")
   return answers
 
-def extension (root : System.FilePath) (path name extra : String) : IO (LanguageDef × LanguageDef) := do
+def extension (root : System.FilePath) (path name extra : String) : IO (LanguageDef.Source × LanguageDef.Source) := do
   let src ← IO.ofExcept (LbnfDecode.decode (← readTree root (root / path)))
   let .ok initial := elaborateTheoryAuthored [] src ["Growing"]
     | throw (IO.userError "cannot elaborate Growing")

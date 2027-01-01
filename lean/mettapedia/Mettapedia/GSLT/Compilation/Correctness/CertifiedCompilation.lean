@@ -21,14 +21,14 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredFormation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open ModuleGrammar (Entry)
 open TypedOccurrenceReader (Reading)
 
 /-- All proposals use the same presentation and its typing environment.
 No rule or equation choice is copied out of a proof. -/
 structure Signature (e : Entry) where
-  input : LanguageDef
+  input : LanguageDef.Source
   origin : Input e input
   proposals : Reading input
 
@@ -174,7 +174,7 @@ theorem direct {t : DeclaredImage}
     let plain := emit env (t.parse,a)
     Issued env specification input pick plain ∧
       (⟨t.entry.language,ResidualQueries.Scoped.issue (OrderedQueries.width t.entry.language)
-        t.program⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length) =
+        t.program⟩ : Σ l : LanguageDef.Source, PathsModulo.Library l.rewrites.length) =
         ⟨plain.entry.language,plain.program⟩ := by
   obtain ⟨valid,_,eq⟩ := (compiled_iff _ _ _ _ _ _).mp issued
   rw [← origin] at valid
@@ -182,8 +182,8 @@ theorem direct {t : DeclaredImage}
   rw [eq,ResidualQueries.Scoped.issue_eq]
   dsimp only [emit]
   rw [Mettapedia.GSLT.LanguageDef.NamedPresentation.compile_eq]
-  exact congrArg (fun l : LanguageDef =>
-    (⟨l,ResidualQueries.Scoped.program env l⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length)) same
+  exact congrArg (fun l : LanguageDef.Source =>
+    (⟨l,ResidualQueries.Scoped.program env l⟩ : Σ l : LanguageDef.Source, PathsModulo.Library l.rewrites.length)) same
 
 theorem declared_history (d : Declaration) (m : ScopedContexts.Reading) (select : Nat → Bool)
     (frames : FrameSet) (events : List Observation) (s : Pattern) (z : Tree) :

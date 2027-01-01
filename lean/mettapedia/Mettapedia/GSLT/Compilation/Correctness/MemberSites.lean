@@ -22,7 +22,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.MemberPresentations
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open OpenTypingSearch OpenTypingSearch.Test
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 mutual
 def sites : (p : Pattern) → Test (SourceCollections l p)

@@ -56,7 +56,7 @@ def output (body : Pattern) : Pattern := .apply "Out" [body]
 /-! ## Steps of the family -/
 
 /-- A language whose only rule is the contact rule has plain rules. -/
-theorem plainRules_of_rewrites {language : LanguageDef}
+theorem plainRules_of_rewrites {language : LanguageDef.Source}
     (rewrites : language.rewrites = [syncRule]) : PlainRules language := by
   intro rule membership
   rw [rewrites] at membership
@@ -83,7 +83,7 @@ theorem sync_matches (first second : Pattern) :
 /-- **The reduction of a contact theory.**  A term steps exactly when it is an
 input facing an output across the contact, and then to the contact of the two
 bodies. -/
-theorem step_iff_of_rewrites {language : LanguageDef}
+theorem step_iff_of_rewrites {language : LanguageDef.Source}
     (rewrites : language.rewrites = [syncRule]) {source target : Pattern} :
     Step base language source target ↔
       ∃ first second, source = join (input first) (output second) ∧
@@ -114,7 +114,7 @@ def barePresentation : InteractivePresentation :=
 
 theorem bare_executionFlowErrors_eq_nil :
     (contactWith []).executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     obtain rfl : rule = syncRule := List.mem_singleton.mp membership
@@ -132,7 +132,7 @@ def bare : IGSLT where
     { relationModes := []
       admitted :=
         { lang := contactWith []
-          admitted := LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes _
+          admitted := LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes _
             barePresentation.presentation.valid bare_executionFlowErrors_eq_nil }
       exactLanguage := rfl }
 
@@ -402,7 +402,7 @@ def fireRule : RewriteRule where
   right := termA
 
 /-- The law-free theory with the extra rule. -/
-def contactWithFire : LanguageDef :=
+def contactWithFire : LanguageDef.Source :=
   { name := "Contact"
     types := ["Proc"]
     terms := terms
@@ -410,8 +410,8 @@ def contactWithFire : LanguageDef :=
     rewrites := [syncRule, fireRule] }
 
 theorem fireRule_validates :
-    LanguageDef.validateRewrite contactWithFire fireRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    LanguageDef.Source.validateRewrite contactWithFire fireRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -419,7 +419,7 @@ theorem fireRule_validates :
 
 /-- The extended theory passes the declaration gate. -/
 theorem contactWithFire_validate_eq_nil : contactWithFire.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide
@@ -432,7 +432,7 @@ theorem contactWithFire_validate_eq_nil : contactWithFire.validate = [] := by
       have listed : rewrite ∈ [syncRule, fireRule] := membership
       simpa using listed
     rcases cases with rfl | rfl
-    · rw [LanguageDef.validateRewrite_congr_signature (first := contactWithFire)
+    · rw [LanguageDef.Source.validateRewrite_congr_signature (first := contactWithFire)
         (second := contactWith []) rfl rfl]
       exact syncRule_validates []
     · exact fireRule_validates
@@ -449,7 +449,7 @@ def firePresentation : InteractivePresentation where
 
 theorem fire_executionFlowErrors_eq_nil :
     contactWithFire.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     have cases : rule = syncRule ∨ rule = fireRule := by
@@ -473,7 +473,7 @@ def fire : IGSLT where
     { relationModes := []
       admitted :=
         { lang := contactWithFire
-          admitted := LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes _
+          admitted := LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes _
             contactWithFire_validate_eq_nil fire_executionFlowErrors_eq_nil }
       exactLanguage := rfl }
 

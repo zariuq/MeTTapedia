@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Generation.IndexedModal
 
-theorem installed_generated {authored : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+theorem installed_generated {authored : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     {generated : Generated} {logic : NativeLogic.Fragment} {installed : BindingPipeline.Installed}
     (checked : BindingPipeline.installGenerated authored generated logic = .ok installed) :
     installed.generated = generated := by

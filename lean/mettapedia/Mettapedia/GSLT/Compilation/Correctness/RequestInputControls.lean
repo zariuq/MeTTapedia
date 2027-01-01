@@ -37,8 +37,8 @@ def produce (privateName : Bool) : RewriteRule :=
   ⟨"Echo", [], [], echo (.fvar "z"),
     under (if privateName then .bvar 0 else .fvar "z"), none⟩
 
-def exampleLanguage (privateName : Bool) : LanguageDef :=
-  LanguageDef.ofCore "ScopedReply" [] [] [] [outer, consume, produce privateName]
+def exampleLanguage (privateName : Bool) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "ScopedReply" [] [] [] [outer, consume, produce privateName]
 
 def subject := under (ask (.bvar 0))
 
@@ -97,7 +97,7 @@ def iterate : RewriteRule :=
 
 def done : RewriteRule := {iterate with name := "Stop", premises := []}
 
-def repeated := LanguageDef.ofCore "Repeated" [] [] [] [iterate,done]
+def repeated := LanguageDef.Source.ofRows "Repeated" [] [] [] [iterate,done]
 def binding : Bindings := [("x",yes)]
 
 private theorem reply (i : Inputs) (t : Pattern) (bs out : Bindings) :
@@ -293,7 +293,7 @@ def compose : RewriteRule :=
 def fact (name x y : String) : RewriteRule := ⟨name,[],[],edge (atom x) (atom y),yes,none⟩
 
 def language (start : String) :=
-  LanguageDef.ofCore "Reach" [] [] [] [compose,fact "First" "A" "B",fact "Second" start "C"]
+  LanguageDef.Source.ofRows "Reach" [] [] [] [compose,fact "First" "A" "B",fact "Second" start "C"]
 
 def legs (start : String) : Witness :=
   .rule 0 [] [.premiseStep (.rule 1 [] []) yes [] [("middle",atom "B")],

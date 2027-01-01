@@ -40,10 +40,10 @@ def commSchema? (label : String) (equation : Equation) : Bool :=
 def assocSchema? (label : String) (equation : Equation) : Bool :=
   equation.left == assocLeft label && equation.right == assocRight label && equation.premises.isEmpty && nullary equation
 
-def findCommutativity (language : LanguageDef) (label : String) : Option Equation :=
+def findCommutativity (language : LanguageDef.Source) (label : String) : Option Equation :=
   language.equations.find? (commSchema? label)
 
-def findAssociativity (language : LanguageDef) (label : String) : Option Equation :=
+def findAssociativity (language : LanguageDef.Source) (label : String) : Option Equation :=
   language.equations.find? (assocSchema? label)
 
 theorem commSchema?_spec (label : String) (equation : Equation) :
@@ -56,7 +56,7 @@ theorem assocSchema?_spec (label : String) (equation : Equation) :
       equation.left = assocLeft label ∧ equation.right = assocRight label ∧ equation.premises = [] ∧ nullary equation = true := by
   simp [assocSchema?, and_assoc]
 
-theorem findCommutativity_spec {language : LanguageDef} {label : String} {equation : Equation}
+theorem findCommutativity_spec {language : LanguageDef.Source} {label : String} {equation : Equation}
     (found : findCommutativity language label = some equation) :
     equation ∈ language.equations ∧ equation.left = commLeft label ∧
       equation.right = commRight label ∧ equation.premises = [] ∧ nullary equation = true := by
@@ -64,7 +64,7 @@ theorem findCommutativity_spec {language : LanguageDef} {label : String} {equati
   exact ⟨List.mem_of_find?_eq_some found,
     (commSchema?_spec label equation).mp found'⟩
 
-theorem findAssociativity_spec {language : LanguageDef} {label : String} {equation : Equation}
+theorem findAssociativity_spec {language : LanguageDef.Source} {label : String} {equation : Equation}
     (found : findAssociativity language label = some equation) :
     equation ∈ language.equations ∧ equation.left = assocLeft label ∧
       equation.right = assocRight label ∧ equation.premises = [] ∧ nullary equation = true := by
@@ -72,7 +72,7 @@ theorem findAssociativity_spec {language : LanguageDef} {label : String} {equati
   exact ⟨List.mem_of_find?_eq_some found,
     (assocSchema?_spec label equation).mp found'⟩
 
-theorem detected_commutative {language : LanguageDef} {label : String} {equation : Equation}
+theorem detected_commutative {language : LanguageDef.Source} {label : String} {equation : Equation}
     (base : BasePremiseEvaluator)
     (found : findCommutativity language label = some equation) (left right : Pattern) :
     EquationEquiv base language (.apply label [left, right]) (.apply label [right, left]) := by
@@ -93,7 +93,7 @@ theorem detected_commutative {language : LanguageDef} {label : String} {equation
   · rw [rightShape]
     simp [commRight, applyBindings]
 
-theorem detected_associative {language : LanguageDef} {label : String} {equation : Equation}
+theorem detected_associative {language : LanguageDef.Source} {label : String} {equation : Equation}
     (base : BasePremiseEvaluator)
     (found : findAssociativity language label = some equation) (first second third : Pattern) :
     EquationEquiv base language (.apply label [first, .apply label [second, third]])
@@ -117,7 +117,7 @@ theorem detected_associative {language : LanguageDef} {label : String} {equation
 
 /-- A detected binary commutativity schema earns symmetry of the generated
 typed structural split for the whole authored language. -/
-theorem authored_ac_split_commutative {language : LanguageDef} {free : FreeTypeContext}
+theorem authored_ac_split_commutative {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former} {equation : Equation}
     {firstName secondName : String}
     (base : BasePremiseEvaluator)
@@ -133,7 +133,7 @@ theorem authored_ac_split_commutative {language : LanguageDef} {free : FreeTypeC
 
 /-- A detected association schema and derived contextual congruence earn the
 associative separating law without an externally supplied association law. -/
-theorem authored_ac_split_associative {language : LanguageDef} {free : FreeTypeContext}
+theorem authored_ac_split_associative {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former} {equation : Equation}
     {firstName secondName : String}
     (base : BasePremiseEvaluator)

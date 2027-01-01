@@ -27,7 +27,7 @@ open Control.AuthoredEvaluation (Spec)
 open CoreReduction
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 
-theorem quiet_rows {l : LanguageDef} {s : Spec} (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
+theorem quiet_rows {l : LanguageDef.Source} {s : Spec} (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     ∀ q ∈ rows l s false, q.premises = [] := by
   intro q mem
   simp only [rows,Bool.false_eq_true,↓reduceIte,List.nil_append,List.mem_append] at mem
@@ -39,7 +39,7 @@ theorem quiet_rows {l : LanguageDef} {s : Spec} (quiet : ∀ r ∈ l.rewrites, r
     obtain ⟨ty,_,rfl⟩ := List.mem_map.mp ins
     exact quiet r (List.fst_mem_of_mem_zipIdx at_)
 
-theorem resolved_rows {l repr sig : LanguageDef} {s : Spec}
+theorem resolved_rows {l repr sig : LanguageDef.Source} {s : Spec}
     (scopes : ResolvedSource l) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
     (empty : repr.equations = [])
     (rowsAt : repr.rewrites = (rows l s false).map (representRow sig)) :
@@ -59,7 +59,7 @@ structure ReadRow (before after_ : RewriteRule) : Prop where
   left : after_.left = before.left.eraseBinderMetadata
   specified : CheckedBindingRead.alreadySpecified before = true → operationalRow after_ = operationalRow before
 
-private theorem after_rows {language out : LanguageDef} {sigs : List LogicRelationDecl}
+private theorem after_rows {language out : LanguageDef.Source} {sigs : List LogicRelationDecl}
     (read : CheckedViews.inferOutput language = some (out,sigs)) :
     List.Forall₂ ReadRow language.rewrites out.eraseBinderMetadata.rewrites := by
   unfold CheckedViews.inferOutput at read
@@ -74,7 +74,7 @@ private theorem after_rows {language out : LanguageDef} {sigs : List LogicRelati
       rw [a] at read
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj read)
       obtain ⟨ss,eqs,_,eqRows,ruleRows,_⟩ := inferSorts_spec h
-      have unchanged := congrArg LanguageDef.rewrites (inferEquationSorts_spec eqRows).1
+      have unchanged := congrArg LanguageDef.Source.rewrites (inferEquationSorts_spec eqRows).1
       have sorted := (inferRuleSorts_spec ruleRows).2
       change eqs.rewrites = language.rewrites at unchanged
       rw [unchanged] at sorted
@@ -105,7 +105,7 @@ private theorem after_rows {language out : LanguageDef} {sigs : List LogicRelati
 /-- This transfer does not require the other entries of the module to use
 the same binding reader. It keeps their list positions and multiplicity. -/
 theorem reader_rows {lib : ModuleProgram.Library} {src : Module} {policy : ApplicationPolicy}
-    {l : LanguageDef} {e : ModuleProgram.Entry}
+    {l : LanguageDef.Source} {e : ModuleProgram.Entry}
     (stage : withEntry lib src CheckedViews.rows policy = .ok l)
     (resolved : ContextualApplications.language l = .ok l) (read : ModuleProgram.read lib src policy = .ok e) :
     List.Forall₂ ReadRow l.rewrites e.language.eraseBinderMetadata.rewrites := by

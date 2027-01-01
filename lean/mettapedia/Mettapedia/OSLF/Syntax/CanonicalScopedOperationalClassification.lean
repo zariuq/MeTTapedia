@@ -31,7 +31,7 @@ open Mettapedia.OSLF.Binding.ScopedOperationalCertification
 
 /-- One canonical layer uses the current recursive oracle but elaborates
 every rule premise in the explicitly supplied ambient type context. -/
-def canonicalStage? (relEnv : RelationEnv) (language : LanguageDef)
+def canonicalStage? (relEnv : RelationEnv) (language : LanguageDef.Source)
     (fuel : Nat) (ambient : List TypeExpr) (source : Pattern) :
     Option (List (RuleHistory × Pattern)) :=
   (applyCompiledLanguageAt? (rewriteAt relEnv language fuel)
@@ -42,7 +42,7 @@ def canonicalStage? (relEnv : RelationEnv) (language : LanguageDef)
 /-- A successfully compiled canonical layer is equal as an ordered list to
 the actual next runtime layer. No equal endpoints or histories are merged. -/
 theorem canonicalStage?_eq_runtime
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (fuel : Nat) (ambient : List TypeExpr) (source : Pattern)
     (compiled : List (RewriteRule × Nat ×
       List Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise.CanonicalPremise))
@@ -61,7 +61,7 @@ theorem canonicalStage?_eq_runtime
 /-- The certified fragment of the free scoped rule algebra recognizes
 exactly the histories emitted by a compiled canonical layer. -/
 theorem canonicalStage?_certified_iff
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (fuel : Nat) (ambient : List TypeExpr) (source target : Pattern)
     (history : RuleHistory)
     (compiled : List (RewriteRule × Nat ×

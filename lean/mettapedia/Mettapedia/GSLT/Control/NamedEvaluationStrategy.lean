@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def parameters (l : LanguageDef) (head : String) : Except String (List TermParam) :=
+def parameters (l : LanguageDef.Source) (head : String) : Except String (List TermParam) :=
   match l.terms.filter (fun g => g.label == head) with
   | [g] => .ok g.params
   | [] => .error s!"unknown constructor {head}"
@@ -39,7 +39,7 @@ def site (head : String) (ps : List TermParam) (marks : List Focus.Mark) : Excep
 def atHead {α : Type} (head : String) (rs : List (String × α)) :=
   (rs.filter (fun r => r.1 == head)).map Prod.snd
 
-def focusOrder (l : LanguageDef) (head : String) (contexts : List (List Focus.Mark)) : Except String Order := do
+def focusOrder (l : LanguageDef.Source) (head : String) (contexts : List (List Focus.Mark)) : Except String Order := do
   let ps ← parameters l head
   let rows ← contexts.mapM (site head ps)
   match Focus.classify rows with
@@ -47,33 +47,33 @@ def focusOrder (l : LanguageDef) (head : String) (contexts : List (List Focus.Ma
   | .overlap a b => throw s!"overlapping contexts for {head} with pending fields {a} and {b}"
   | .uncovered settled => throw s!"uncovered context for {head} with settled fields {settled}"
 
-def focusOrders (l : LanguageDef) (rs : List (String × List Focus.Mark)) : Except String (List Order) :=
+def focusOrders (l : LanguageDef.Source) (rs : List (String × List Focus.Mark)) : Except String (List Order) :=
   (rs.map Prod.fst).eraseDups.mapM fun head => focusOrder l head (atHead head rs)
 
-def resolveValue (l : LanguageDef) (v : String × Nat) : Except String String := do
+def resolveValue (l : LanguageDef.Source) (v : String × Nat) : Except String String := do
   let ps ← parameters l v.1
   if ps.length != v.2 then throw s!"wrong value-pattern arity for {v.1}"
   return v.1
 
-def namedOrder (l : LanguageDef) (row : String × List String) : Except String Order := do
+def namedOrder (l : LanguageDef.Source) (row : String × List String) : Except String Order := do
   let ps ← parameters l row.1
   if !row.2.Nodup then throw s!"repeated field in {row.1}"
   let slots ← row.2.mapM (field row.1 ps)
   return ⟨row.1,slots.map Fin.val⟩
 
-def resolveOrders (l : LanguageDef) (orders : List (String × List String)) := orders.mapM (namedOrder l)
+def resolveOrders (l : LanguageDef.Source) (orders : List (String × List String)) := orders.mapM (namedOrder l)
 
 /-- Both authoring forms share the same target and value-pattern checks. -/
-def resolveWith (target : String) (l : LanguageDef) (theoryName : String) (vs : List (String × Nat))
+def resolveWith (target : String) (l : LanguageDef.Source) (theoryName : String) (vs : List (String × Nat))
     (orders : Unit → Except String (List Order)) : Except String Spec := do
   if theoryName != target then throw s!"strategy expects {theoryName}, selected {target}"
   let values ← vs.mapM (resolveValue l)
   return ⟨values,← orders ()⟩
 
-def resolve (target : String) (l : LanguageDef) (b : Block) : Except String Spec :=
+def resolve (target : String) (l : LanguageDef.Source) (b : Block) : Except String Spec :=
   resolveWith target l b.theoryName b.values (fun _ => resolveOrders l b.sequences)
 
-def resolveStrategy (target : String) (l : LanguageDef) : StrategyBlock → Except String Spec
+def resolveStrategy (target : String) (l : LanguageDef.Source) : StrategyBlock → Except String Spec
   | .structural key _ _ (.questions _) => .error s!"{key}: select a judgment search"
   | .structural key _ _ (.words ..) => .error s!"{key}: select the local-word machine"
   | .structural .. => .error "head-value placement requires an unconditional value constructor"

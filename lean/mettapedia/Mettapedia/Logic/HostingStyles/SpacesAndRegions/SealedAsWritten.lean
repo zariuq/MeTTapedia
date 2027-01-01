@@ -434,7 +434,7 @@ theorem not_bindsNoName_nameAbstraction :
 
 /-- **A name is a quotation**, in a language in which quotation is the only
 constructor of names, at a stage none of whose variables is a name. -/
-theorem eq_quoted_of_name {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+theorem eq_quoted_of_name {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
     (onlyQuote : ∀ rule ∈ lang.terms, rule.category = "CandidateName" →
       rule.label = "prime-quote")
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
@@ -470,7 +470,7 @@ theorem eq_quoted_of_name {lang : LanguageDef} (sorted : QuoteDropSorted lang)
 
 /-- **What a dropping takes is a quotation**, in such a language and at such
 a stage: the one argument of a dropping is a name. -/
-theorem isQuotationList_of_dropArguments {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+theorem isQuotationList_of_dropArguments {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
     (onlyQuote : ∀ rule ∈ lang.terms, rule.category = "CandidateName" →
       rule.label = "prime-quote")
     {bound : List TypeExpr} {arguments : List Pattern}
@@ -490,7 +490,7 @@ mutual
   /-- **In a term of a stage without a name, at a type whose binders bind no
   name, every dropping drops a quotation**, in a language in which quotation
   is the only constructor of names and no constructor binds a name. -/
-  theorem dropsQuotations_of_hasType {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+  theorem dropsQuotations_of_hasType {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
       (onlyQuote : ∀ rule ∈ lang.terms, rule.category = "CandidateName" →
         rule.label = "prime-quote")
       (params : ∀ rule ∈ lang.terms, ∀ parameter ∈ rule.params,
@@ -552,7 +552,7 @@ mutual
           (by simpa [bindsNoName] using element) object.2
 
   /-- The same, for the arguments of a constructor. -/
-  theorem dropsQuotations_of_arguments {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+  theorem dropsQuotations_of_arguments {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
       (onlyQuote : ∀ rule ∈ lang.terms, rule.category = "CandidateName" →
         rule.label = "prime-quote")
       (params : ∀ rule ∈ lang.terms, ∀ parameter ∈ rule.params,
@@ -577,7 +577,7 @@ mutual
         rfl
 
   /-- The same, for the elements of a collection. -/
-  theorem dropsQuotations_of_elements {lang : LanguageDef} (sorted : QuoteDropSorted lang)
+  theorem dropsQuotations_of_elements {lang : LanguageDef.Source} (sorted : QuoteDropSorted lang)
       (onlyQuote : ∀ rule ∈ lang.terms, rule.category = "CandidateName" →
         rule.label = "prime-quote")
       (params : ∀ rule ∈ lang.terms, ∀ parameter ∈ rule.params,

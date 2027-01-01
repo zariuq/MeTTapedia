@@ -24,7 +24,7 @@ open BindingSyntax (Operator ParameterScope ParameterScopes variableIndex)
 open WellSorted (FreeTypeContext MatchesParameterRepresentation parameterType? UsesBareCollection)
 open EquationSemantics (BinderScope)
 
-variable (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) (m : Style)
+variable (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope) (m : Style)
   (Γ : List TypeExpr) (p : Pattern) (s : TypeExpr)
 
 def Realized (z : Ports) : Prop := ∃ t : Object l f D Γ s, render m.spelling t = some p ∧ visits m.locals t = z

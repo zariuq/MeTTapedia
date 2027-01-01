@@ -18,7 +18,7 @@ def requireSome (message : String) : Option α → Except String α
 
 def renderExtendableDefinition (name : String)
     (definition : CalculusLanguageDef) : String :=
-  let constructors := renderList renderConstructor definition.toLanguageDef.terms
+  let constructors := renderList renderConstructor definition.toSource.terms
   let judgments := renderList renderJudgment definition.judgments
   let rules := renderList renderRule definition.rules
   let conversion := renderConversion definition.conversion

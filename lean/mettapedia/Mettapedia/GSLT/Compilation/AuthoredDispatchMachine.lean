@@ -105,10 +105,10 @@ def simpleType : TermParam → Option String
   | .simple _ (.base s) => some s
   | _ => none
 
-def declared (l : LanguageDef) (head result : String) (inputs : List String) : Bool :=
+def declared (l : LanguageDef.Source) (head result : String) (inputs : List String) : Bool :=
   l.terms.any fun row => row.label == head && row.category == result && row.params.mapM simpleType == some inputs
 
-def HasOperation (l : LanguageDef) (head result : String) (inputs : List String) : Prop :=
+def HasOperation (l : LanguageDef.Source) (head result : String) (inputs : List String) : Prop :=
   ∃ g ∈ l.terms, g.label = head ∧ g.category = result ∧ List.Forall₂
     (fun p t => ∃ name, p = TermParam.simple name (.base t)) g.params inputs
 
@@ -137,7 +137,7 @@ private theorem simpleTypes_iff (ps : List TermParam) (ss : List String) :
         cases h with
         | cons head tail => exact pair.mpr ⟨(item p t).mpr head,(ih ts).mpr tail⟩
 
-theorem declared_iff (l : LanguageDef) (head result : String) (inputs : List String) :
+theorem declared_iff (l : LanguageDef.Source) (head result : String) (inputs : List String) :
     declared l head result inputs = true ↔ HasOperation l head result inputs := by
   simp [declared,HasOperation,simpleTypes_iff,and_assoc]
 
@@ -154,7 +154,7 @@ structure Derived where
   module_ : Module
   strategy : String
   stem : String
-  guest : LanguageDef
+  guest : LanguageDef.Source
   declaration : Declaration
   interface : Interface
 
@@ -192,7 +192,7 @@ structure RegisterNames where
   answer : String
   separate : [saved,written,answer].Nodup
 
-def RegisterNames.forLanguage (l : LanguageDef) : RegisterNames := by
+def RegisterNames.forLanguage (l : LanguageDef.Source) : RegisterNames := by
   let keys := ["w","v","a"]
   let pick := GeneratedVariableNames.choose (l.terms.map GrammarRule.label) keys
   have pair (x y : String) (hx : x ∈ keys) (hy : y ∈ keys) : pick x = pick y ↔ x = y :=
@@ -201,7 +201,7 @@ def RegisterNames.forLanguage (l : LanguageDef) : RegisterNames := by
     simp [pair "w" "v" (by decide) (by decide),pair "w" "a" (by decide) (by decide),
       pair "v" "a" (by decide) (by decide)]⟩
 
-theorem RegisterNames.fresh (l : LanguageDef) :
+theorem RegisterNames.fresh (l : LanguageDef.Source) :
     ∀ x ∈ [(forLanguage l).saved,(forLanguage l).written,(forLanguage l).answer], x ∉ l.terms.map GrammarRule.label := by
   rintro x hx
   rcases List.mem_cons.mp hx with rfl | hx
@@ -257,7 +257,7 @@ def controlInventory (n : RegisterNames) (p : String) (f : Interface) (d : Decla
     [exhaustionRule n p f d.arms.length]
 
 /-- Generate the extension of a resolved guest entry, preserving its parameters. -/
-def build (m : Module) (l : LanguageDef) (d : Declaration) (f : Interface)
+def build (m : Module) (l : LanguageDef.Source) (d : Declaration) (f : Interface)
     (entry : LanguageDef.ModuleSource.Path) (args : List LanguageDef.ModuleSource.Expr) : Derived := Id.run do
   let used := EvaluationMachineLowering.namespaceNames l ++ m.theories.map LanguageDef.ModuleSource.Theory.name
   let p := if used.any (·.startsWith "Dispatch") then
@@ -284,10 +284,10 @@ def build (m : Module) (l : LanguageDef) (d : Declaration) (f : Interface)
     " ".intercalate stricts ++ ")"
   return ⟨{m with theories := m.theories ++ [ext],entry := some ([name],[])},strategy,p,l,d,f⟩
 
-def missingOperation (l : LanguageDef) (d : Declaration) (f : Interface) :=
+def missingOperation (l : LanguageDef.Source) (d : Declaration) (f : Interface) :=
   (f.operations d).find? fun row => !declared l row.1 row.2.1 row.2.2
 
-def issue (l : LanguageDef) (d : Declaration) (f : Interface) : Option Error :=
+def issue (l : LanguageDef.Source) (d : Declaration) (f : Interface) : Option Error :=
   if [f.yes,f.no,f.pending].Nodup then
     (missingOperation l d f).map fun (name,result,inputs) => .operation name result inputs
   else some .indistinctGuards
@@ -305,11 +305,11 @@ def derive (lib : ModuleProgram.Library) (m : Module) (text : String) (f : Inter
     | some why => .error why
     | none => .ok (build m l d f path args)
 
-def Supports (l : LanguageDef) (d : Declaration) (f : Interface) : Prop :=
+def Supports (l : LanguageDef.Source) (d : Declaration) (f : Interface) : Prop :=
   [f.yes,f.no,f.pending].Nodup ∧
   ∀ op ∈ f.operations d, HasOperation l op.1 op.2.1 op.2.2
 
-private theorem issue_iff (l : LanguageDef) (d : Declaration) (f : Interface) :
+private theorem issue_iff (l : LanguageDef.Source) (d : Declaration) (f : Interface) :
     issue l d f = none ↔ Supports l d f := by
   by_cases separate : [f.yes,f.no,f.pending].Nodup <;>
     simp [issue,missingOperation,Supports,separate,List.find?_eq_none,declared_iff]

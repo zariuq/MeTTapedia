@@ -33,7 +33,7 @@ structure Realized (E : Env) (fuel : Nat) (src : InductDecl)
     List.Forall₂ (fun r t =>
       readRow E src rs ((inputs src ds).map Row.name)
         (fieldSorts E fuel src ext safety eqL pg ds)
-        (fieldWhnf E fuel src ext safety eqL pg ds) fuel r = .ok t)
+        (fieldWhnf E fuel src ext safety eqL pg ds) (decide (safety = .unsafe)) fuel r = .ok t)
       (inputs src ds) ts ∧ p = ⟨⟨src.uvars,src.params,ts⟩,ds.map Loaded.copy⟩
 
 theorem expand_exact :

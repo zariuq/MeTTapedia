@@ -26,7 +26,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL in
-def authored : LanguageDef := languageDef! {
+def authored : LanguageDef.Source := languageDef! {
   name : "PatternText"
   types {
     RxPattern RxSequence RxRepeat RxAtom RxScalar RxEscScalar
@@ -154,11 +154,11 @@ def authored : LanguageDef := languageDef! {
   rewrites {}
 }
 
-def portableText : String := Text.render (Portable.coreCodec.encode authored)
+def portableText : String := Text.render (Portable.sourceCodec.encode authored)
 
 theorem portable_recovery :
-    (Text.read? portableText).bind Portable.coreCodec.decode = some authored := by
-  simp [portableText, Portable.coreCodec.decode_encode]
+    (Text.read? portableText).bind Portable.sourceCodec.decode = some authored := by
+  simp [portableText, Portable.sourceCodec.decode_encode]
 
 theorem sort_count : authored.types.length = 27 := by decide
 theorem rule_count : authored.terms.length = 113 := by decide

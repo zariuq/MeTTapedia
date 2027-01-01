@@ -43,7 +43,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.RedexPosition
 open Mettapedia.OSLF.Framework.GeneratedModality
 
-variable (relEnv : RelationEnv) (lang : LanguageDef)
+variable (relEnv : RelationEnv) (lang : LanguageDef.Source)
 
 /-! ## The former -/
 

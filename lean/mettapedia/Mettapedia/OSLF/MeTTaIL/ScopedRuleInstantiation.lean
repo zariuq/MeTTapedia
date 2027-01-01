@@ -42,7 +42,7 @@ abbrev applyRuleWithAt := ScopedRuleExecution.applyRuleWithAt
 
 /-- Ordinary execution is the common interpreter's ordinary specialization. -/
 theorem ordinary_execution_specialization (relEnv : Engine.RelationEnv)
-    (language : LanguageDef) (ambient : Nat) (rule : RewriteRule) (term : Pattern) :
+    (language : LanguageDef.Source) (ambient : Nat) (rule : RewriteRule) (term : Pattern) :
     applyRuleWithAt instantiateBVar relEnv language ambient rule term =
       ScopedRuleExecution.applyRuleAt relEnv language ambient rule term := rfl
 

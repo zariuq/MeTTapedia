@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.CoreReduction
 
-theorem shared_collection_label_retained (language : LanguageDef) (first second : GrammarRule)
+theorem shared_collection_label_retained (language : LanguageDef.Source) (first second : GrammarRule)
     (kind : CollType) (firstMember : first ∈ language.terms) (secondMember : second ∈ language.terms)
     (different : first.label ≠ second.label)
     (firstKind : collectionParameterKind first = some kind)
@@ -44,7 +44,7 @@ theorem no_binary_origin_not_pending (rule : GrammarRule) :
 
 /-- The data-role test observes every parameter, including parameters in
 constructors with more than one field. Its authority is independent of typing. -/
-theorem other_collection_parameter_of_member (language : LanguageDef) (rule other : GrammarRule)
+theorem other_collection_parameter_of_member (language : LanguageDef.Source) (rule other : GrammarRule)
     (kind : CollType) (parameter : TermParam) (otherMember : other ∈ language.terms)
     (different : other.label ≠ rule.label) (parameterMember : parameter ∈ other.params)
     (mentioned : parameter.typeExpr.mentionsCollection kind = true) :
@@ -58,7 +58,7 @@ theorem other_collection_parameter_of_member (language : LanguageDef) (rule othe
 
 /-- The finite absence certificate concerns this collection kind in the
 other constructor slots. It makes no statement about root or free-variable roles. -/
-theorem otherCollectionParameter_eq_false_iff (language : LanguageDef) (rule : GrammarRule)
+theorem otherCollectionParameter_eq_false_iff (language : LanguageDef.Source) (rule : GrammarRule)
     (kind : CollType) :
     otherCollectionParameter language rule kind = false ↔
       ∀ other ∈ language.terms, other.label ≠ rule.label →
@@ -85,7 +85,7 @@ theorem otherCollectionParameter_eq_false_iff (language : LanguageDef) (rule : G
 
 /-- A protected declaration cannot become the stage that deletes an equation
 in the actual algebra fold. Other declarations retain their own obligations. -/
-theorem wrapped_collection_not_extracted (language current : LanguageDef)
+theorem wrapped_collection_not_extracted (language current : LanguageDef.Source)
     (binaryLabels : List String) (rule : GrammarRule)
     (wrapped : rule.collectionRepresentation = .wrapped) :
     extractAlgebra language binaryLabels current rule = current := by
@@ -95,7 +95,7 @@ theorem wrapped_collection_not_extracted (language current : LanguageDef)
 /-- Pending binary-origin extraction retains a named operation when another
 constructor exposes the same kind as data. Existing declared algebra profiles
 remain outside this new protection boundary. -/
-theorem data_exposed_algebra_label_retained (language : LanguageDef) (rule : GrammarRule)
+theorem data_exposed_algebra_label_retained (language : LanguageDef.Source) (rule : GrammarRule)
     (kind : CollType) (binaryLabels : List String)
     (member : rule ∈ language.terms)
     (carrier : collectionParameterKind rule = some kind)
@@ -105,16 +105,16 @@ theorem data_exposed_algebra_label_retained (language : LanguageDef) (rule : Gra
       (retainSharedCollectionLabels language binaryLabels).terms := by
   exact List.mem_map.mpr ⟨rule, member, by simp [carrier, candidate, exposed]⟩
 
-theorem retained_equations (language : LanguageDef) (binaryLabels : List String := []) :
+theorem retained_equations (language : LanguageDef.Source) (binaryLabels : List String := []) :
     (retainSharedCollectionLabels language binaryLabels).equations = language.equations := rfl
 
-theorem retained_types (language : LanguageDef) (binaryLabels : List String := []) :
+theorem retained_types (language : LanguageDef.Source) (binaryLabels : List String := []) :
     (retainSharedCollectionLabels language binaryLabels).types = language.types := rfl
 
-theorem retained_rewrites (language : LanguageDef) (binaryLabels : List String := []) :
+theorem retained_rewrites (language : LanguageDef.Source) (binaryLabels : List String := []) :
     (retainSharedCollectionLabels language binaryLabels).rewrites = language.rewrites := rfl
 
-theorem retained_collection_labels (language : LanguageDef) (binaryLabels : List String := []) :
+theorem retained_collection_labels (language : LanguageDef.Source) (binaryLabels : List String := []) :
     (retainSharedCollectionLabels language binaryLabels).terms.map (·.label) = language.terms.map (·.label) := by
   simp only [retainSharedCollectionLabels, List.map_map]
   apply List.map_congr_left
@@ -122,7 +122,7 @@ theorem retained_collection_labels (language : LanguageDef) (binaryLabels : List
   cases shape : collectionParameterKind rule <;> simp [shape]
   split <;> rfl
 
-theorem wrapped_label_not_bare (language : LanguageDef) (label : String)
+theorem wrapped_label_not_bare (language : LanguageDef.Source) (label : String)
     (wrapped : ∀ rule ∈ language.terms, rule.label = label →
       rule.collectionRepresentation = .wrapped) :
     (bareLabels language).lookup label = none := by

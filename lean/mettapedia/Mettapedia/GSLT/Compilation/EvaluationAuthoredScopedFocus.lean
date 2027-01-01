@@ -28,7 +28,7 @@ open ScopedEncoding (BindingContext fillContext)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 local instance : DecidableEq Tree := Interchange.Ground.structuralEq
 
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty outer : TypeExpr} (c : Program l n ty)
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty outer : TypeExpr} (c : Program l n ty)
 abbrev FamilySignature (c : Program l n ty) := EvaluationScopedSchemaTerms.Family (signatureOf l)
   (ScopedElaboration.metaArities (l.rewrites.get n) c.input.spec)
 abbrev Object (c : Program l n ty) (t : TypeExpr) := Term (FamilySignature c) [] t

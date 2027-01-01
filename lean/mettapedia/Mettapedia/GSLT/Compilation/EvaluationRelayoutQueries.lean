@@ -35,7 +35,7 @@ theorem permutation_at {ps qs : List TermParam} (f : FieldIso ps qs) (i : Fin ps
 
 /-- Constructors absent from a layout use the identity. Correspondence
 of the terms and primitive guest steps is checked separately. -/
-def slots (src dst : LanguageDef) : Layout.Slots Control.TermView.ofPattern := fun head =>
+def slots (src dst : LanguageDef.Source) : Layout.Slots Control.TermView.ofPattern := fun head =>
   ((do
     let ps ← (parameters src head).toOption
     let qs ← (parameters dst head).toOption
@@ -110,7 +110,7 @@ theorem values_iff {p : Layout.Slots Control.TermView.ofPattern} {a b : Code} (o
    fun val => Layout.value (value_map (check_inverse ok)) val pair.inverse⟩
 
 def Guest (p : Layout.Slots Control.TermView.ofPattern) (f : Witness → Witness)
-    (a b : LanguageDef) (env : Engine.RelationEnv) : Prop :=
+    (a b : LanguageDef.Source) (env : Engine.RelationEnv) : Prop :=
   ∀ {t u v e}, Related (V := Control.TermView.ofPattern) p t u → Fixed.StepValid env a t e v →
     ∃ z, Fixed.StepValid env b u (f e) z ∧ Related (V := Control.TermView.ofPattern) p v z
 

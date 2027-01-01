@@ -27,7 +27,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar
 open Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate (Certificate)
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.LogicExtension (layer)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef LogicRelationDecl RewriteRule Equation)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source LogicRelationDecl RewriteRule Equation)
 open TypedSourceContexts (ruleBody equationBody Contexts checkWithContexts checkWithContexts_ordered)
 
 structure Assembled where
@@ -115,7 +115,7 @@ theorem selection_sort (E : Assembled) {policy : ApplicationPolicy} (h : E.Selec
 
 /-- An annotation retains every occurrence and its entire judgment.
 Only inferred typing contexts and read specifications may vary. -/
-structure Annotates (E : Assembled) (addressed l : LanguageDef) : Prop where
+structure Annotates (E : Assembled) (addressed l : LanguageDef.Source) : Prop where
   checked : ContextualApplications.language E.written = .ok addressed
   types : l.types = (interpreted E.written addressed).types
   constructors : l.terms = (interpreted E.written addressed).terms
@@ -157,7 +157,7 @@ end Assembled
 /-- Each selected application has one interpreted language. Selection
 is partial only before the reader has checked all written applications. -/
 structure Entry extends Assembled where
-  language : LanguageDef
+  language : LanguageDef.Source
   checked : ContextualApplications.language toAssembled.written = .ok language
 
 namespace Entry
@@ -215,12 +215,12 @@ def annotatedRule (r a : RewriteRule) : RewriteRule :=
 def annotatedLaw (r a : Equation) : Equation :=
   if r.bindings.isSome then r else {r with typeContext := a.typeContext,bindings := a.bindings}
 
-def infer (E : Entry) (a : LanguageDef) : LanguageDef :=
+def infer (E : Entry) (a : LanguageDef.Source) : LanguageDef.Source :=
   {E.language with
     «rewrites» := E.language.rewrites.zipWith annotatedRule a.rewrites
     equations := E.language.equations.zipWith annotatedLaw a.equations}
 
-structure Annotates (E : Entry) (l : LanguageDef) : Prop where
+structure Annotates (E : Entry) (l : LanguageDef.Source) : Prop where
   types : l.types = E.language.types
   constructors : l.terms = E.language.terms
   laws : l.equations.map equationBody = E.language.equations.map equationBody
@@ -257,7 +257,7 @@ theorem standard (E : Entry) (output : layer.Total)
 
 /-- Reading an occurrence by the index in the returned proof gives
 the same written judgment in the unannotated declaration. -/
-theorem at_rule {E : Entry} {l : LanguageDef} (h : E.Annotates l)
+theorem at_rule {E : Entry} {l : LanguageDef.Source} (h : E.Annotates l)
     (i : Fin l.rewrites.length) :
     (E.language.rewrites.map ruleBody)[i.val]? = some (ruleBody (l.rewrites.get i)) := by
   rw [← h.rules,List.getElem?_map,List.getElem?_eq_getElem i.isLt]
@@ -268,7 +268,7 @@ inductive Choice where
   | supplied (declared : List LogicRelationDecl) (assignments : Contexts)
 
 structure Annotated where
-  language : LanguageDef
+  language : LanguageDef.Source
   relations : List LogicRelationDecl
 
 /-- The inferred reading is a convenience. Supplied contexts are

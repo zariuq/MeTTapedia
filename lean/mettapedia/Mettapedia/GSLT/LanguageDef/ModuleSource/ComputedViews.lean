@@ -85,11 +85,11 @@ def elabPrintedData (text : String) (expected : Option Lean.Expr) : TermElabM Le
 
 @[term_elab languageView] unsafe def elabLanguageView : TermElab := fun stx expected => do
   let `(module_language_view% $source:term) := stx | throwUnsupportedSyntax
-  let type := mkApp (mkConst ``Option [Level.zero]) (mkConst ``LanguageDef)
+  let type := mkApp (mkConst ``Option [Level.zero]) (mkConst ``LanguageDef.Source)
   let expression ← elabTermEnsuringType source type
   synthesizeSyntheticMVarsNoPostponing
   let expression ← instantiateMVars expression
-  let value ← Meta.evalExpr (Option LanguageDef) type expression
+  let value ← Meta.evalExpr (Option LanguageDef.Source) type expression
   let some language := value | throwError "the requested module language did not elaborate"
   elabPrintedData (reprStr language) expected
 

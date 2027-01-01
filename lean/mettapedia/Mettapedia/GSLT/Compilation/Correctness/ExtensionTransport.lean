@@ -33,7 +33,7 @@ open Mettapedia.GSLT.LanguageDef.ExtensionComposition (Compatible)
 open Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphisms
 open IdentityPremises (Readable presentation lift label label_surjective)
 
-theorem read_iff (L : Syntax.LanguageDef) (d : CalculusSyntax) :
+theorem read_iff (L : Syntax.LanguageDef.Source) (d : CalculusSyntax) :
     (read? L d).isSome ↔ ∃ c, elaborate d = some c ∧
       (CalculusLanguageDef.extend L c).isValid = true := by
   rw [read_eq, admit?_eq_map_admitCalculus?]
@@ -43,12 +43,12 @@ theorem read_iff (L : Syntax.LanguageDef) (d : CalculusSyntax) :
     by_cases valid : (CalculusLanguageDef.extend L c).isValid = true <;>
       simp [admitCalculus?, h, valid]
 
-theorem read_quote (L : Syntax.LanguageDef) (c : ProofCalculus) :
+theorem read_quote (L : Syntax.LanguageDef.Source) (c : ProofCalculus) :
     (read? L (InferenceExtension.quote c)).isSome ↔
       (CalculusLanguageDef.extend L c).isValid = true := by
   simp [read_iff, elaborate_quote]
 
-theorem read_append (L : Syntax.LanguageDef) {a b : CalculusSyntax}
+theorem read_append (L : Syntax.LanguageDef.Source) {a b : CalculusSyntax}
     {first second : ProofCalculus} (ha : elaborate a = some first)
     (hb : elaborate b = some second) :
     (read? L (a ++ b)).isSome ↔ ∃ c, first.append? second = some c ∧

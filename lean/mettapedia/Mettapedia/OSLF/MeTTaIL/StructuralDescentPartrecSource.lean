@@ -19,7 +19,7 @@ private theorem all_implicit_empty :
   simp only [partrecPlan, Plan.compile, Plan.rules_preserved]
   simp +decide [GeneralExecutionAdmission.compile, GeneralExecutionAdmission.rules,
     partrecSnapshot, List.zipIdx, selectedRules, selected, rootPermissions, rulePlan?,
-    Mettapedia.Languages.PartrecMachine.partrecMachine, LanguageDef.ofCore,
+    Mettapedia.Languages.PartrecMachine.partrecMachine, LanguageDef.Source.ofRows,
     Mettapedia.Languages.PartrecMachine.rewrites,
     GeneralRuleBindingInference.compile?, GeneralRuleBindingInference.rootInput,
     GeneralRuleBindingInference.rootArguments, GeneralRuleBindingInference.rootDeclared,
@@ -38,7 +38,7 @@ theorem original_order : partrecPlan.rules.map RulePlan.declarationIndex =
   simp only [partrecPlan, Plan.compile, Plan.rules_preserved]
   simp +decide [GeneralExecutionAdmission.compile, GeneralExecutionAdmission.rules,
     partrecSnapshot, List.zipIdx, selectedRules, selected, rootPermissions, rulePlan?,
-    Mettapedia.Languages.PartrecMachine.partrecMachine, LanguageDef.ofCore,
+    Mettapedia.Languages.PartrecMachine.partrecMachine, LanguageDef.Source.ofRows,
     Mettapedia.Languages.PartrecMachine.rewrites,
     GeneralRuleBindingInference.compile?, GeneralRuleBindingInference.rootInput,
     GeneralRuleBindingInference.rootArguments, GeneralRuleBindingInference.rootDeclared,

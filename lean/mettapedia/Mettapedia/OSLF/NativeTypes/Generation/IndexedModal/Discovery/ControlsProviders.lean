@@ -15,7 +15,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Controls
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise
 open ControlsParameters ControlsPreparation Controls
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {Consumers.sharedLanguage with
     name := "ProviderContextualDiscovery"
     rewrites := [{Consumers.sharedRule with

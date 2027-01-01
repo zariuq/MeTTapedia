@@ -15,12 +15,12 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def rows (name : String) (value : Value) : Except Error LanguageDef :=
+def rows (name : String) (value : Value) : Except Error LanguageDef.Source :=
   match BinderArity.first? (flattenRaw name value) with
   | some fault => .error (.binderArity fault)
   | none => .ok (represent name value)
 
-def inferOutput (language : LanguageDef) : Option (LanguageDef × List LogicRelationDecl) :=
+def inferOutput (language : LanguageDef.Source) : Option (LanguageDef.Source × List LogicRelationDecl) :=
   (inferSorts language).toOption.bind fun v =>
     (CheckedBindingRead.install v.2.1.relationDeclarations v.1).toOption.map (·,v.2.1.relationDeclarations)
 
@@ -30,14 +30,14 @@ def views (lib : List (String × «Module»)) (m : «Module») (policy : Applica
 /-- The public stage reads applications before inferring the sorts
 of their result positions. The source remains available to compare
 each application with the addresses in the final declaration. -/
-def readOutput (language : LanguageDef) : Option (LanguageDef × List LogicRelationDecl) := do
+def readOutput (language : LanguageDef.Source) : Option (LanguageDef.Source × List LogicRelationDecl) := do
   let addressed ← (ContextualApplications.language language).toOption
   let total ← (inferSorts (interpreted language addressed)).toOption
   let sigs := total.2.1.relationDeclarations
   let output ← (AppliedDeclarations.install sigs language total.1).toOption
   return (output,sigs)
 
-private theorem unchanged {l : LanguageDef} {total : LogicExtension.layer.Total}
+private theorem unchanged {l : LanguageDef.Source} {total : LogicExtension.layer.Total}
     (sorted : inferSorts l = .ok total) :
     AppliedDeclarations.install total.2.1.relationDeclarations l total.1 =
       CheckedBindingRead.install total.2.1.relationDeclarations total.1 := by
@@ -52,7 +52,7 @@ private theorem unchanged {l : LanguageDef} {total : LogicExtension.layer.Total}
     rw [same]
     exact laws.imp (by rintro r _ ⟨_,_,rfl⟩; rfl)
 
-theorem ordinary {l : LanguageDef} (unchangedSites : ContextualApplications.language l = .ok l) :
+theorem ordinary {l : LanguageDef.Source} (unchangedSites : ContextualApplications.language l = .ok l) :
     readOutput l = inferOutput l := by
   simp only [readOutput,unchangedSites,Except.toOption,bind,Option.bind,interpreted,↓reduceIte]
   unfold inferOutput
@@ -62,7 +62,7 @@ theorem ordinary {l : LanguageDef} (unchangedSites : ContextualApplications.lang
     simp only [Except.toOption,unchanged h,Option.bind]
     cases CheckedBindingRead.install pair.2.1.relationDeclarations pair.1 <;> rfl
 
-theorem source_projection (l : LanguageDef) :
+theorem source_projection (l : LanguageDef.Source) :
     (readSource l).toOption.map (fun v => (v.1,v.2.1.relationDeclarations)) =
       readOutput l := by
   unfold readSource readOutput
@@ -122,7 +122,7 @@ theorem projections (lib : List (String × «Module»)) (m : «Module») (policy
   cases elaborateWithLogic lib m policy <;> exact ⟨rfl,rfl⟩
 
 theorem of_rows {lib : List (String × «Module»)} {m : «Module»} {policy : ApplicationPolicy}
-    {raw language : LanguageDef} {sigs : List LogicRelationDecl}
+    {raw language : LanguageDef.Source} {sigs : List LogicRelationDecl}
     (source : (withEntry lib m rows policy).toOption = some raw)
     (inferred : readOutput raw = some (language,sigs)) :
     (elaborate lib m policy).toOption = some language ∧

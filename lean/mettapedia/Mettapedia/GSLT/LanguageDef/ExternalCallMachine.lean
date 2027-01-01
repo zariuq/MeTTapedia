@@ -226,7 +226,7 @@ theorem externalCallLanguageTransitions_noncontextual :
   (check_noncontextualRules_iff _).mp (by decide +kernel)
 
 /-- The authored external-call operational target. -/
-def externalCallLanguage : LanguageDef := {
+def externalCallLanguage : LanguageDef.Source := {
   name := "ExternalCallMachine"
   types := [
     { name := "Integer", carrier := .builtinInt },

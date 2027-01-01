@@ -21,7 +21,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Correctness.ReplacementInterpretations.Mixed.Modules
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open LanguageDef.ModuleSource LanguageDef.Parametric
 open ParametricDecode (Context)
 open ModuleGrammar (Files Reader)
@@ -32,7 +32,7 @@ open ModuleGrammar.Reader (Parse)
 the same theory occurrence as the statements. -/
 structure Presentation (name : String) (p : Page) where
   written : Value
-  language : LanguageDef
+  language : LanguageDef.Source
   signature : Context
   printed : p.scope.written = some written
   checked : ContextualApplications.language (represent name written) = .ok language

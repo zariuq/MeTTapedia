@@ -141,7 +141,7 @@ theorem expandSlots_length (parameters : List TermParam) (counts lengths : List 
 
 /-- The context-indexed signature. The head carries the operator, the binder
 counts, and the collection lengths. -/
-abbrev indexedSignature (language : LanguageDef) : Signature where
+abbrev indexedSignature (language : LanguageDef.Source) : Signature where
   Srt := String
   Op sort :=
     Σ rule : {rule : GrammarRule //
@@ -151,7 +151,7 @@ abbrev indexedSignature (language : LanguageDef) : Signature where
     expandSlots operator.1.1.params operator.2.counts operator.2.lengths
 
 /-- A collection direction lands at the element sort in the same context. -/
-theorem collection_direction_lands {language : LanguageDef} {Γ : List String} {sort : String}
+theorem collection_direction_lands {language : LanguageDef.Source} {Γ : List String} {sort : String}
     (operator : (indexedSignature language).Op sort)
     (direction : Fin ((indexedSignature language).arity operator).length)
     {element : String}
@@ -162,7 +162,7 @@ theorem collection_direction_lands {language : LanguageDef} {Γ : List String} {
   rw [polynomial_direction, declaration]
   simp
 
-abbrev Tree (language : LanguageDef) :=
+abbrev Tree (language : LanguageDef.Source) :=
   IFreeM (polynomial (indexedSignature language)) (Vars (indexedSignature language))
 
 /-- The single collection parameter of a bare collection constructor. A
@@ -255,7 +255,7 @@ theorem rhoCalc_fragment : ∀ rule ∈ rhoCalc.terms, FragmentRule rule := by
 theorem rhoCalc_labels : (rhoCalc.terms.map (·.label)).Nodup := by
   decide
 
-theorem bare_slot_length {language : LanguageDef} {sort : String}
+theorem bare_slot_length {language : LanguageDef.Source} {sort : String}
     (operator : (indexedSignature language).Op sort) {kind : CollType} {element : String}
     (shape : bareCollection? operator.1.1 = some (kind, element)) :
     ((indexedSignature language).arity operator).length = operator.2.lengths.headD 0 := by
@@ -359,7 +359,7 @@ def assemblePrinted {total : Nat} (printed : Fin total → Pattern)
 
 A bare collection is the list of its directions. Every other operator is an
 application of its label. -/
-def nodeOf {language : LanguageDef} {sort : String}
+def nodeOf {language : LanguageDef.Source} {sort : String}
     (operator : (indexedSignature language).Op sort)
     (printed : Fin ((indexedSignature language).arity operator).length → Pattern) : Pattern :=
   match bareCollection? operator.1.1 with
@@ -371,7 +371,7 @@ def nodeOf {language : LanguageDef} {sort : String}
 
 /-- A tree as a pattern. The free-monad recursor prints each child first.
 Variables are de Bruijn indices. -/
-def toPattern {language : LanguageDef} : {index : List String × String} →
+def toPattern {language : LanguageDef.Source} : {index : List String × String} →
     Tree language index → Pattern :=
   fun {_index} tree =>
     IFreeM.construct (P := polynomial (indexedSignature language))
@@ -380,20 +380,20 @@ def toPattern {language : LanguageDef} : {index : List String × String} →
       (fun _ operator _continuation printed => nodeOf operator printed)
       tree
 
-theorem toPattern_pure {language : LanguageDef} {index : List String × String}
+theorem toPattern_pure {language : LanguageDef.Source} {index : List String × String}
     (variable_ : Vars (indexedSignature language) index) :
     toPattern (IFreeM.pure (P := polynomial (indexedSignature language)) variable_) =
       .bvar (varIndex variable_) :=
   rfl
 
 /-- Directions of one operator, each a tree in the context that direction opens. -/
-abbrev Child (language : LanguageDef) (Γ : List String) (sort : String)
+abbrev Child (language : LanguageDef.Source) (Γ : List String) (sort : String)
     (operator : (indexedSignature language).Op sort) :=
   (direction : Fin ((indexedSignature language).arity operator).length) →
     Tree language
       ((polynomial (indexedSignature language)).src (Γ, sort) operator direction)
 
-theorem toPattern_liftBind {language : LanguageDef} {Γ : List String} {sort : String}
+theorem toPattern_liftBind {language : LanguageDef.Source} {Γ : List String} {sort : String}
     (operator : (indexedSignature language).Op sort)
     (children : Child language Γ sort operator) :
     toPattern
@@ -404,17 +404,17 @@ theorem toPattern_liftBind {language : LanguageDef} {Γ : List String} {sort : S
 
 /-- An object pattern typed at a base sort in a binding context, without binder labels: labels are presentation
 data, and the semantic patterns are the unlabelled ones. -/
-abbrev ObjectPattern (language : LanguageDef) (Γ : List String) (sort : String) :=
+abbrev ObjectPattern (language : LanguageDef.Source) (Γ : List String) (sort : String) :=
   {pattern : Pattern //
     HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) ∧
       isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true}
 
 /-- A closed object pattern typed at a base sort. -/
-abbrev ClosedObject (language : LanguageDef) (sort : String) :=
+abbrev ClosedObject (language : LanguageDef.Source) (sort : String) :=
   ObjectPattern language [] sort
 
 /-- Every collection parameter of the language is a `vec`. -/
-def VecOnly (language : LanguageDef) : Prop :=
+def VecOnly (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.terms, ∀ parameter ∈ rule.params, ∀ kind element,
     baseCollection? parameter = some (kind, element) → kind = .vec
 
@@ -422,7 +422,7 @@ def VecOnly (language : LanguageDef) : Prop :=
 
 Every declaration in the segment is `([], element)`, so the direction's source
 is the surrounding context at that element sort. -/
-def atElement {language : LanguageDef} {Γ : List String} {sort element : String}
+def atElement {language : LanguageDef.Source} {Γ : List String} {sort element : String}
     (operator : (indexedSignature language).Op sort)
     (direction : Fin ((indexedSignature language).arity operator).length)
     (uniform : ((indexedSignature language).arity operator).get direction = ([], element))
@@ -434,7 +434,7 @@ def atElement {language : LanguageDef} {Γ : List String} {sort element : String
       rfl)
     (children direction)
 
-def segmentChild {language : LanguageDef} {Γ : List String} {sort element : String}
+def segmentChild {language : LanguageDef.Source} {Γ : List String} {sort element : String}
     (operator : (indexedSignature language).Op sort) (start : Nat) {length : Nat}
     (index : Fin length)
     (fit : start + index.val < ((indexedSignature language).arity operator).length)
@@ -488,7 +488,7 @@ def dropDirection {sourceLength : Nat} (removed : Nat) (_removed_lt : removed < 
 /-- Deleting one of two equal children from a single `hashSet` parameter.
 The target arity is the source arity with that direction removed, and every
 surviving direction agrees with the source child it came from. -/
-structure SetDeletion (language : LanguageDef) (Γ : List String) (sort element : String)
+structure SetDeletion (language : LanguageDef.Source) (Γ : List String) (sort element : String)
     (source target : (indexedSignature language).Op sort)
     (sourceChildren : Child language Γ sort source)
     (targetChildren : Child language Γ sort target)
@@ -544,7 +544,7 @@ structure SetDeletion (language : LanguageDef) (Γ : List String) (sort element 
 /-- The least equivalence on indexed trees closed under `liftBind` and generated
 by permuting the directions of one bag or set parameter. A set parameter also
 identifies a tree with the tree that drops one of two equal children. -/
-inductive TreeCong (language : LanguageDef) :
+inductive TreeCong (language : LanguageDef.Source) :
     {index : List String × String} → Tree language index → Tree language index → Prop where
   | refl {index : List String × String} (tree : Tree language index) :
       TreeCong language tree tree

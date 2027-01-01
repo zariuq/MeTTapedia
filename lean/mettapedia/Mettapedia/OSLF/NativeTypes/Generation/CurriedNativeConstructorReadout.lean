@@ -28,7 +28,7 @@ open Mettapedia.TypeTheory.Calculi.NativeDependent
 open ContextualTypeOperations ContextualModelTelescopes
 open Mettapedia.GSLT.LanguageDef.MultiSortedClone
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 set_option backward.isDefEq.respectTransparency false in
 theorem constructor_primitive_read (installed : NativeSignature.Installation language)

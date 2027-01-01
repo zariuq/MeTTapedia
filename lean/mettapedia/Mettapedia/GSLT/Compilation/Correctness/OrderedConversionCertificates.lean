@@ -39,7 +39,7 @@ inductive Proof where
 
 namespace Proof
 
-variable (env : RelationEnv) (lang : LanguageDef)
+variable (env : RelationEnv) (lang : LanguageDef.Source)
 
 mutual
 def verify (q : Claim) : Proof → Bool
@@ -123,14 +123,14 @@ abbrev Ledger := List (Nat × Proof)
 /-- Positional instructions for the supplied comparisons. A reflexive
 pair can be left implicit. A listed proof must justify this position.
 Out-of-order instructions, duplicate positions and trailing data fail. -/
-def check (env : RelationEnv) (lang : LanguageDef) : Nat → Pairs → Ledger → Bool
+def check (env : RelationEnv) (lang : LanguageDef.Source) : Nat → Pairs → Ledger → Bool
   | _,[],log => log.isEmpty
   | j,(x,y) :: rest,[] => decide (x = y) && check env lang (j+1) rest []
   | j,(x,y) :: rest,(n,p) :: log =>
     if j = n then p.verify env lang (.conv x y) && check env lang (j+1) rest log
     else decide (x = y) && check env lang (j+1) rest ((n,p)::log)
 
-theorem check_sound {env : RelationEnv} {lang : LanguageDef} {j : Nat} {ps : Pairs} {log : Ledger}
+theorem check_sound {env : RelationEnv} {lang : LanguageDef.Source} {j : Nat} {ps : Pairs} {log : Ledger}
     (valid : check env lang j ps log) : Satisfies (equivalentSetoid env lang) ps := by
   induction ps generalizing j log with
   | nil => exact fun _ m => nomatch m
@@ -152,7 +152,7 @@ theorem check_sound {env : RelationEnv} {lang : LanguageDef} {j : Nat} {ps : Pai
         obtain ⟨rfl,tail⟩ := valid
         exact List.forall_mem_cons.mpr ⟨(equivalentSetoid env lang).iseqv.refl _,ih tail⟩
 
-theorem check_iff (env : RelationEnv) (lang : LanguageDef) (j : Nat) (ps : Pairs) :
+theorem check_iff (env : RelationEnv) (lang : LanguageDef.Source) (j : Nat) (ps : Pairs) :
     (∃ log, check env lang j ps log) ↔ Satisfies (equivalentSetoid env lang) ps := by
   refine ⟨fun ⟨_,h⟩ => check_sound h,?_⟩
   intro valid

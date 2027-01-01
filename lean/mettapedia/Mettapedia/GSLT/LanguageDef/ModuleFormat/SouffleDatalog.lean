@@ -36,16 +36,16 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_roundtrip Core
 #module_roundtrip Language
 
-def grammar? : Option LanguageDef := Syntax.language.toOption
+def grammar? : Option LanguageDef.Source := Syntax.language.toOption
 
-def programData? : Option LanguageDef := Core.language.toOption
+def programData? : Option LanguageDef.Source := Core.language.toOption
 
-def components? : Option LanguageDef := Language.language.toOption
+def components? : Option LanguageDef.Source := Language.language.toOption
 
 def lexicalFragment : Except ModuleSource.Error (String × ModuleSource.Value) :=
   ModuleSource.applyTheory Syntax.library Syntax.module ["LexicalProfile"] []
 
-def lexicalLanguage? : Option LanguageDef :=
+def lexicalLanguage? : Option LanguageDef.Source :=
   (lexicalFragment.map fun (theoryName, value) => ModuleSource.flatten theoryName value).toOption
 
 /-- The explicit message interface selects a unique declaration and retains its
@@ -75,7 +75,7 @@ def syntaxDescription? : Option Portable.SyntaxDescription := do
 
 def portableCore? : Option Export := do
   let programData ← programData?
-  pure ⟨"core",Value.Wire.quoteTerm (Portable.coreCodec.encode programData)⟩
+  pure ⟨"core",Value.Wire.quoteTerm (Portable.sourceCodec.encode programData)⟩
 
 def portableModule? : Option («Module» upstreamLimits) := do
   let description ← syntaxDescription?

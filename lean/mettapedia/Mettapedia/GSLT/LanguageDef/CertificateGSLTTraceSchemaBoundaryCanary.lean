@@ -147,10 +147,10 @@ def authoredTraceDefinition : CalculusLanguageDef :=
         [axiomAB, congF, congGLeft, congGRight, reflSteps, transSteps] }
 
 private theorem stepLanguage_validate :
-    authoredTraceDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    authoredTraceDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [authoredTraceDefinition, spType, constA, constB, constF, constG,
-      LanguageDef.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
+      LanguageDef.Source.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
       TypeDecl.plain]
 
 theorem authoredTraceDefinition_valid :

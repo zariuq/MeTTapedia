@@ -168,10 +168,10 @@ recognized by the reflective validator. -/
 theorem quoteDropShape_mapEquationSchemaNames
     (mapName : String → String) (declaration : ReflectivePresentationDecl)
     (equation : Equation)
-    (shape : LanguageDef.QuoteDropShape declaration equation) :
-    LanguageDef.QuoteDropShape declaration
+    (shape : LanguageDef.Source.QuoteDropShape declaration equation) :
+    LanguageDef.Source.QuoteDropShape declaration
       (mapEquationSchemaNames mapName equation) := by
-  rw [LanguageDef.quoteDropShape_iff] at shape ⊢
+  rw [LanguageDef.Source.quoteDropShape_iff] at shape ⊢
   rcases shape with ⟨equationVariable, forward | reverse⟩
   · refine ⟨mapName equationVariable, Or.inl ?_⟩
     simp [mapEquationSchemaNames, forward.1, forward.2,
@@ -793,32 +793,32 @@ mutual
   @[simp]
   theorem mapPatternSchemaNames_patternBinderNames
       (mapName : String → String) (pattern : Pattern) :
-      LanguageDef.patternBinderNames
+      LanguageDef.Source.patternBinderNames
           (mapPatternSchemaNames mapName pattern) =
-        (LanguageDef.patternBinderNames pattern).map mapName := by
+        (LanguageDef.Source.patternBinderNames pattern).map mapName := by
     cases pattern with
     | bvar index =>
-        simp [mapPatternSchemaNames, LanguageDef.patternBinderNames]
+        simp [mapPatternSchemaNames, LanguageDef.Source.patternBinderNames]
     | fvar name =>
-        simp [mapPatternSchemaNames, LanguageDef.patternBinderNames]
+        simp [mapPatternSchemaNames, LanguageDef.Source.patternBinderNames]
     | apply constructor arguments =>
-        simpa [mapPatternSchemaNames, LanguageDef.patternBinderNames] using
+        simpa [mapPatternSchemaNames, LanguageDef.Source.patternBinderNames] using
           mapPatternListSchemaNames_patternBinderNames mapName arguments
     | lambda binder body =>
         cases binder <;>
-          simp [mapPatternSchemaNames, LanguageDef.patternBinderNames,
+          simp [mapPatternSchemaNames, LanguageDef.Source.patternBinderNames,
             mapPatternSchemaNames_patternBinderNames mapName body]
     | multiLambda arity binders body =>
-        simp [mapPatternSchemaNames, LanguageDef.patternBinderNames,
+        simp [mapPatternSchemaNames, LanguageDef.Source.patternBinderNames,
           mapPatternSchemaNames_patternBinderNames mapName body,
           List.map_append]
     | subst body replacement =>
-        simp [mapPatternSchemaNames, LanguageDef.patternBinderNames,
+        simp [mapPatternSchemaNames, LanguageDef.Source.patternBinderNames,
           mapPatternSchemaNames_patternBinderNames mapName body,
           mapPatternSchemaNames_patternBinderNames mapName replacement,
           List.map_append]
     | collection collectionType elements rest =>
-        simpa [mapPatternSchemaNames, LanguageDef.patternBinderNames] using
+        simpa [mapPatternSchemaNames, LanguageDef.Source.patternBinderNames] using
           mapPatternListSchemaNames_patternBinderNames mapName elements
 
   /-- Binder metadata is renamed pointwise over pattern lists. -/
@@ -826,9 +826,9 @@ mutual
   theorem mapPatternListSchemaNames_patternBinderNames
       (mapName : String → String) (patterns : List Pattern) :
       (mapPatternListSchemaNames mapName patterns).attach.flatMap
-          (fun entry => LanguageDef.patternBinderNames entry.1) =
+          (fun entry => LanguageDef.Source.patternBinderNames entry.1) =
         (patterns.attach.flatMap
-          (fun entry => LanguageDef.patternBinderNames entry.1)).map mapName := by
+          (fun entry => LanguageDef.Source.patternBinderNames entry.1)).map mapName := by
     rw [attach_flatMap_value, attach_flatMap_value]
     cases patterns with
     | nil => rfl
@@ -953,7 +953,7 @@ theorem mapOneHoleContext_mapOneHoleContextSchemaNames
 one-hole context.  Binder display names may change; binder shape and every
 constructor position remain fixed. -/
 theorem SignatureContext.mapSchemaNames
-    {language : LanguageDef} {sourceSort targetSort : String}
+    {language : LanguageDef.Source} {sourceSort targetSort : String}
     {context : OneHoleContext}
     (mapName : String → String)
     (derived : SignatureContext language sourceSort targetSort context) :
@@ -1062,7 +1062,7 @@ mutual
   /-- Renaming rule-local schema variables preserves typing whenever the
   target free-variable context transports every source assignment. -/
   theorem HasType.mapSchemaNames
-      {language : LanguageDef} {sourceFree targetFree : FreeTypeContext}
+      {language : LanguageDef.Source} {sourceFree targetFree : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (mapName : String → String)
       (mapsFree : ∀ name type,
@@ -1105,7 +1105,7 @@ mutual
 
   /-- Schema renaming preserves ordered constructor-argument typing. -/
   theorem ArgumentsHaveTypes.mapSchemaNames
-      {language : LanguageDef} {sourceFree targetFree : FreeTypeContext}
+      {language : LanguageDef.Source} {sourceFree targetFree : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (mapName : String → String)
@@ -1128,7 +1128,7 @@ mutual
 
   /-- Schema renaming preserves pointwise collection-element typing. -/
   theorem ElementsHaveType.mapSchemaNames
-      {language : LanguageDef} {sourceFree targetFree : FreeTypeContext}
+      {language : LanguageDef.Source} {sourceFree targetFree : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (mapName : String → String)
@@ -1150,7 +1150,7 @@ mutual
   /-- Extending a language's constructor declarations preserves typing.
   No equality, rewrite, or evaluator authority is involved in this weakening. -/
   theorem HasType.weakenTerms
-      {sourceLanguage targetLanguage : LanguageDef}
+      {sourceLanguage targetLanguage : LanguageDef.Source}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
       (includes : ∀ rule, rule ∈ sourceLanguage.terms →
@@ -1178,7 +1178,7 @@ mutual
           (elementsTyped.weakenTerms includes)
 
   theorem ArgumentsHaveTypes.weakenTerms
-      {sourceLanguage targetLanguage : LanguageDef}
+      {sourceLanguage targetLanguage : LanguageDef.Source}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (includes : ∀ rule, rule ∈ sourceLanguage.terms →
@@ -1195,7 +1195,7 @@ mutual
           (argumentsTyped.weakenTerms includes)
 
   theorem ElementsHaveType.weakenTerms
-      {sourceLanguage targetLanguage : LanguageDef}
+      {sourceLanguage targetLanguage : LanguageDef.Source}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (includes : ∀ rule, rule ∈ sourceLanguage.terms →

@@ -70,7 +70,7 @@ def outputRule (label : String) (sort : String) : GrammarRule :=
     syntaxPattern := [.nonTerminal "l", .terminal "@", .terminal "<", .nonTerminal "m", .terminal ">"] }
 
 /-- **Located ambients.** -/
-def locatedCalc : LanguageDef := {
+def locatedCalc : LanguageDef.Source := {
   name := "LocatedAmbients",
   types := ["Proc", "Name", "Cap"],
   terms := [

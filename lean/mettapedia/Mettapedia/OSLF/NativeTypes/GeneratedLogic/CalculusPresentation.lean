@@ -90,7 +90,7 @@ def presentationRule (rule : RuleSchema) : RewriteRule :=
     right := .collection .vec rule.premises (some restName) }
 
 /-- **The goal-stack presentation** of a calculus: one rewrite per moded rule. -/
-def presentation (definition : CalculusLanguageDef) : LanguageDef :=
+def presentation (definition : CalculusLanguageDef) : LanguageDef.Source :=
   { name := "goal-stacks", types := [], terms := [], equations := [],
     rewrites := (definition.rules.filter moded).map presentationRule }
 

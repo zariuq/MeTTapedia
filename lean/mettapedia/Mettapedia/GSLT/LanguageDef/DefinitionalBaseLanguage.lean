@@ -49,12 +49,12 @@ theorem checkPrimitive_iff (rows : List Row) (label : String) :
   simp [checkPrimitive, Primitive]
 
 /-- The language without the defined constructors and without equations. -/
-def baseLanguage (language : LanguageDef) (rows : List Row) : LanguageDef :=
+def baseLanguage (language : LanguageDef.Source) (rows : List Row) : LanguageDef.Source :=
   { language with
     terms := language.terms.filter (fun rule => checkPrimitive rows rule.label)
     equations := [] }
 
-theorem mem_baseLanguage_terms {language : LanguageDef} {rows : List Row} (rule : GrammarRule) :
+theorem mem_baseLanguage_terms {language : LanguageDef.Source} {rows : List Row} (rule : GrammarRule) :
     rule ∈ (baseLanguage language rows).terms ↔
       rule ∈ language.terms ∧ Primitive rows rule.label := by
   simp only [baseLanguage, List.mem_filter, checkPrimitive_iff]
@@ -137,7 +137,7 @@ mutual
   constructor alphabet that contains the body and, apart from the defined
   head, the pattern. Typing supplies the arity of each application of the
   head, so each one is replaced. -/
-  theorem constructorsWithin_unfoldOne {language : LanguageDef} {row : Row}
+  theorem constructorsWithin_unfoldOne {language : LanguageDef.Source} {row : Row}
       {allowed : String → Prop} (typedRow : row.Typed language)
       (bodyWithin : ConstructorsWithin allowed row.body)
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
@@ -186,7 +186,7 @@ mutual
       rw [unfoldOne_collection]
       exact constructorListWithin_unfoldOne_elements typedRow bodyWithin elements within
 
-  theorem constructorListWithin_unfoldOne_arguments {language : LanguageDef} {row : Row}
+  theorem constructorListWithin_unfoldOne_arguments {language : LanguageDef.Source} {row : Row}
       {allowed : String → Prop} (typedRow : row.Typed language)
       (bodyWithin : ConstructorsWithin allowed row.body)
       {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern}
@@ -201,7 +201,7 @@ mutual
       exact ⟨constructorsWithin_unfoldOne typedRow bodyWithin argumentTyped within.1,
         constructorListWithin_unfoldOne_arguments typedRow bodyWithin rest within.2⟩
 
-  theorem constructorListWithin_unfoldOne_elements {language : LanguageDef} {row : Row}
+  theorem constructorListWithin_unfoldOne_elements {language : LanguageDef.Source} {row : Row}
       {allowed : String → Prop} (typedRow : row.Typed language)
       (bodyWithin : ConstructorsWithin allowed row.body)
       {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern}
@@ -219,7 +219,7 @@ end
 
 /-- **Normal forms are over the primitive constructors.** The full unfolding
 of a typed pattern mentions no defined constructor. -/
-theorem constructorsWithin_expand {language : LanguageDef} :
+theorem constructorsWithin_expand {language : LanguageDef.Source} :
     ∀ {rows : List Row}, Acyclic rows → (∀ row ∈ rows, row.Typed language) →
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         HasType language FreeTypeContext.empty bound pattern type →
@@ -257,7 +257,7 @@ theorem constructorsWithin_expand {language : LanguageDef} :
 
 /-- A constructor whose representation is a bare collection is never a
 defined head: the formals of a definition have declared sorts. -/
-theorem primitive_of_usesBareCollection {language : LanguageDef} {rows : List Row}
+theorem primitive_of_usesBareCollection {language : LanguageDef.Source} {rows : List Row}
     (typedRows : ∀ row ∈ rows, row.Typed language) {rule : GrammarRule}
     (member : rule ∈ language.terms) (bare : UsesBareCollection rule) :
     Primitive rows rule.label := by
@@ -280,7 +280,7 @@ theorem primitive_of_usesBareCollection {language : LanguageDef} {rows : List Ro
 
 /-- A typed pattern over the primitive constructors is typed in the base
 language. -/
-theorem hasType_base_of_primitive {language : LanguageDef} {rows : List Row}
+theorem hasType_base_of_primitive {language : LanguageDef.Source} {rows : List Row}
     (typedRows : ∀ row ∈ rows, row.Typed language) {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
@@ -292,7 +292,7 @@ theorem hasType_base_of_primitive {language : LanguageDef} {rows : List Row}
 
 /-- A typing derivation of the base language uses primitive declarations of
 the definitional language. -/
-theorem hasTypeWithConstructors_of_base {language : LanguageDef} {rows : List Row}
+theorem hasTypeWithConstructors_of_base {language : LanguageDef.Source} {rows : List Row}
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType (baseLanguage language rows) free bound pattern type) :
     HasTypeWithConstructors language (Primitive rows) free bound pattern type :=
@@ -300,14 +300,14 @@ theorem hasTypeWithConstructors_of_base {language : LanguageDef} {rows : List Ro
 
 /-- A typed term of the base language is a typed term of the definitional
 language. -/
-theorem hasType_of_base {language : LanguageDef} {rows : List Row}
+theorem hasType_of_base {language : LanguageDef.Source} {rows : List Row}
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType (baseLanguage language rows) free bound pattern type) :
     HasType language free bound pattern type :=
   (hasTypeWithConstructors_of_base typed).toHasType
 
 /-- Full unfolding fixes the typed terms of the base language. -/
-theorem expand_eq_self_of_base {language : LanguageDef} {rows : List Row}
+theorem expand_eq_self_of_base {language : LanguageDef.Source} {rows : List Row}
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType (baseLanguage language rows) free bound pattern type) :
     expand rows pattern = pattern :=
@@ -315,7 +315,7 @@ theorem expand_eq_self_of_base {language : LanguageDef} {rows : List Row}
     avoids_of_primitive (hasTypeWithConstructors_of_base typed).constructorsWithin member)
 
 /-- The base language has the sorts of the definitional language. -/
-theorem baseLanguage_typeNames (language : LanguageDef) (rows : List Row) :
+theorem baseLanguage_typeNames (language : LanguageDef.Source) (rows : List Row) :
     (baseLanguage language rows).typeNames = language.typeNames := rfl
 
 theorem any_filter_eq_false {α : Type} {items : List α} {test keep : α → Bool}
@@ -326,7 +326,7 @@ theorem any_filter_eq_false {α : Type} {items : List α} {test keep : α → Bo
 
 namespace DefinitionalLanguage
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rows : List Row}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rows : List Row}
 
 /-- The base language generates no equations. -/
 theorem baseLanguage_isEquationFree (definitional : DefinitionalLanguage language rows) :
@@ -338,7 +338,7 @@ theorem baseLanguage_isEquationFree (definitional : DefinitionalLanguage languag
   have noAlgebra : (baseLanguage language rows).hasAlgebraDeclarations = false :=
     any_filter_eq_false definitional.noAlgebra
   have noEquations : (baseLanguage language rows).equations = [] := rfl
-  simp [LanguageDef.isEquationFree, noEquations, noBags, noSets, noAlgebra]
+  simp [LanguageDef.Source.isEquationFree, noEquations, noBags, noSets, noAlgebra]
 
 /-- The equation theory of the base language is syntactic equality. -/
 theorem base_equationEquiv_iff (definitional : DefinitionalLanguage language rows)
@@ -361,11 +361,11 @@ end DefinitionalLanguage
 /-! ## Typed terms modulo the definitions -/
 
 /-- The typed terms of a sort in a context. -/
-def TypedTerm (language : LanguageDef) (context : List TypeExpr) (type : TypeExpr) : Type :=
+def TypedTerm (language : LanguageDef.Source) (context : List TypeExpr) (type : TypeExpr) : Type :=
   { pattern : Pattern // HasType language FreeTypeContext.empty context pattern type }
 
 /-- Typed terms identified by the language's equation theory. -/
-def typedSetoid (base : BasePremiseEvaluator) (language : LanguageDef)
+def typedSetoid (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (context : List TypeExpr) (type : TypeExpr) : Setoid (TypedTerm language context type) where
   r first second := EquationEquiv base language first.1 second.1
   iseqv :=
@@ -375,7 +375,7 @@ def typedSetoid (base : BasePremiseEvaluator) (language : LanguageDef)
 
 /-- **Typed terms modulo the definitions are the typed base terms.** Full
 unfolding is the bijection, and inclusion of base terms is its inverse. -/
-def typedQuotientEquiv (base : BasePremiseEvaluator) {language : LanguageDef}
+def typedQuotientEquiv (base : BasePremiseEvaluator) {language : LanguageDef.Source}
     {rows : List Row} (definitional : DefinitionalLanguage language rows)
     (context : List TypeExpr) (type : TypeExpr) :
     Quotient (typedSetoid base language context type) ≃

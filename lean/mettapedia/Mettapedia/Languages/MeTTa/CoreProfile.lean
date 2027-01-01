@@ -11,7 +11,7 @@ public import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
 # MeTTa Core Profile Interface
 
 Canonical profile interface for MeTTa-family languages over the shared
-`LanguageDef` + `PremiseProgram` substrate.
+`LanguageDef.Source` + `PremiseProgram` substrate.
 
 This compares the two-sort experiment, HE and the legacy Full model without
 identifying their semantics or selecting any of them as Prime.
@@ -30,7 +30,7 @@ abbrev ProfileName := String
 /-- Canonical interface for a MeTTa runtime/theory profile. -/
 structure MeTTaCoreProfile where
   name : ProfileName
-  lang : LanguageDef
+  lang : LanguageDef.Source
   premises : PremiseProgram
   /-- Principal state constructor (if stateful runtime profile). -/
   stateConstructor : Option String := premises.stateConstructor

@@ -5,7 +5,7 @@ public import Mettapedia.OSLF.Programs.Completion
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# Program native types in a `LanguageDef`
+# Program native types in a `LanguageDef.Source`
 
 A four-constructor language: constants `a`, `b`, `c`, a unary `f`, and one
 authored rewrite `a → b`.  It is equation-free, so its canonical GSLT
@@ -89,7 +89,7 @@ def rewriteAB : RewriteRule :=
   { name := "ab", typeContext := [], premises := [], left := termA, right := termB }
 
 /-- The language. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "programs-native-type-fixture"
     types := [sort]
     terms := [ruleA, ruleB, ruleC, ruleF]
@@ -345,7 +345,7 @@ def rewriteBC : RewriteRule :=
   { name := "bc", typeContext := [], premises := [], left := termB, right := termC }
 
 /-- The language extended by `b → c`. -/
-def extendedLanguage : LanguageDef :=
+def extendedLanguage : LanguageDef.Source :=
   { language with
     name := "programs-native-type-fixture-extended"
     rewrites := [rewriteAB, rewriteBC] }

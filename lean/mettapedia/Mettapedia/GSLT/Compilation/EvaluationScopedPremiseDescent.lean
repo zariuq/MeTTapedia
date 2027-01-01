@@ -248,7 +248,7 @@ def ruleAdmitted (rule : RewriteRule) : Bool :=
     (match rule.left with | .apply .. => true | _ => false) &&
       tree rule.left && leftByCapture rule && rule.premises.all (atCapture rule)
 
-def Admitted (language : LanguageDef) : Prop := ∀ rule ∈ language.rewrites, ruleAdmitted rule = true
+def Admitted (language : LanguageDef.Source) : Prop := ∀ rule ∈ language.rewrites, ruleAdmitted rule = true
 
 private theorem atCapture_read {rule : RewriteRule} {premise : Premise} (checked : atCapture rule premise = true) :
     ∃ source target, stepEndpoints premise = some (source,target) ∧
@@ -291,7 +291,7 @@ theorem captured_request {rule : RewriteRule} {input : Pattern} {initial : Bindi
     obtain ⟨value,strict,agrees⟩ := fixedInput shape capture matched found
     exact ⟨source,target,value,endpoints,strict,agrees⟩
 
-private theorem premiseBound {environment : Engine.RelationEnv} {language : LanguageDef}
+private theorem premiseBound {environment : Engine.RelationEnv} {language : LanguageDef.Source}
     {rule : RewriteRule} {input : Pattern} {initial : Bindings}
     (shape : tree rule.left = true)
     (capture : leftByCapture rule = true) (matched : initial ∈ matchRule rule input)
@@ -322,7 +322,7 @@ private theorem premiseBound {environment : Engine.RelationEnv} {language : Lang
             (fun x v old => mergeBindings_subsumed_left merge (grows x v old)) tail event laterIn
       | forAll => simp [stepEndpoints] at endpoints
 
-theorem witness_bound {language : LanguageDef} {environment : Engine.RelationEnv}
+theorem witness_bound {language : LanguageDef.Source} {environment : Engine.RelationEnv}
     (admitted : Admitted language) {source target : Pattern} {witness : Witness}
     (valid : Fixed.StepValid environment language source witness target) : witness.depth ≤ sourceHeight source := by
   induction bound : sourceHeight source using Nat.strong_induction_on generalizing source target witness with
@@ -348,14 +348,14 @@ theorem witness_bound {language : LanguageDef} {environment : Engine.RelationEnv
         simp only [Witness.depth]
         omega
 
-theorem roots_exact {language : LanguageDef} {environment : Engine.RelationEnv} (admitted : Admitted language)
+theorem roots_exact {language : LanguageDef.Source} {environment : Engine.RelationEnv} (admitted : Admitted language)
     (source target : Pattern) (witness : Witness) :
     (witness,target) ∈ stepsAt environment language (sourceHeight source) source ↔
       Fixed.StepValid environment language source witness target :=
   ⟨stepValid_of_mem_stepsAt environment language,
     fun valid => mem_stepsAt_of_stepValid environment language valid (witness_bound admitted valid)⟩
 
-private theorem premises_environment (language : LanguageDef) (first second : Engine.RelationEnv)
+private theorem premises_environment (language : LanguageDef.Source) (first second : Engine.RelationEnv)
     (call : Pattern → EvaluationPremiseMachine.Answers) (sites : Pattern) (initial : Bindings)
     (premises : List Premise) (pureSteps : ∀ p ∈ premises, (stepEndpoints p).isSome) :
     premisesAtUsing first language call sites initial premises =
@@ -367,7 +367,7 @@ private theorem premises_environment (language : LanguageDef) (first second : En
     have tail (b : Bindings) := ih b (fun a h => pureSteps a (List.mem_cons_of_mem _ h))
     cases p <;> simp [stepEndpoints] at pure <;> simp [premisesAtUsing,premiseAtUsing,isBase,tail]
 
-theorem steps_environment {language : LanguageDef} (admitted : Admitted language)
+theorem steps_environment {language : LanguageDef.Source} (admitted : Admitted language)
     (first second : Engine.RelationEnv) (fuel : Nat) (source : Pattern) :
     stepsAt first language fuel source = stepsAt second language fuel source := by
   induction fuel generalizing source with
@@ -392,7 +392,7 @@ theorem steps_environment {language : LanguageDef} (admitted : Admitted language
       obtain ⟨name,target,reads,_⟩ := atCapture_read (List.all_eq_true.mp checked.2 premise member)
       simp [reads]
 
-theorem step_environment {language : LanguageDef} {environment : Engine.RelationEnv}
+theorem step_environment {language : LanguageDef.Source} {environment : Engine.RelationEnv}
     (admitted : Admitted language) (source : Pattern) (witness : Witness) (target : Pattern) :
     Fixed.StepValid .empty language source witness target ↔ Fixed.StepValid environment language source witness target := by
   rw [← roots_exact admitted,← roots_exact admitted,steps_environment admitted .empty environment]

@@ -42,7 +42,7 @@ def outer := Pattern.bvar 1
 def a := Pattern.apply "A" []
 def b := Pattern.apply "B" []
 
-def offer (l : LanguageDef) (e : Equation) (d : Orientation) (k : Nat) (s : Pattern) : List Pattern :=
+def offer (l : LanguageDef.Source) (e : Equation) (d : Orientation) (k : Nat) (s : Pattern) : List Pattern :=
   ConditionalSearch.outputs (ScopedPremiseCorrespondence.RequestInputs.translate .schematic .empty l)
     [] ScopedSearch.unchanged 8 k s (EquationFirings.orient e d .schematic)
 

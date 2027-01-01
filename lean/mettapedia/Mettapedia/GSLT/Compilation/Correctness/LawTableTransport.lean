@@ -25,7 +25,7 @@ open TypedFirings (compile)
 
 namespace ResolvedEquations.Tables
 
-variable {l notationLanguage : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {l notationLanguage : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   {B D F : Tables notationLanguage R}
 
 structure Reindex (B D : Tables notationLanguage R) where

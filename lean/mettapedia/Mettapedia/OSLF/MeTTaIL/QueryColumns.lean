@@ -81,7 +81,7 @@ def check (f : Frame) (n : String) (ps : List Pattern) : Bool :=
   f.depth == 0 && Columns ps && ports f 0 (Pattern.freeFvarNamesList ps) &&
     (ps.isEmpty || n != "eq")
 
-variable {n : String} {ps : List Pattern} {l : LanguageDef} {env : RelationEnv} {out : Bindings}
+variable {n : String} {ps : List Pattern} {l : LanguageDef.Source} {env : RelationEnv} {out : Bindings}
 
 theorem compare (ok : check f n ps) (service : ps = [] ∨ Echoes env) :
     out ∈ Guard.observe (some f) env l bs (.relationQuery n ps) ↔

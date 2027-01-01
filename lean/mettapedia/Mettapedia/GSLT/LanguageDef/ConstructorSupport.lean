@@ -142,7 +142,7 @@ mutual
   selected declaration fragment.  Unlike raw `ConstructorsWithin`, this
   judgment records the constructor used by a bare collection representation,
   whose label is intentionally absent from `Pattern`. -/
-  inductive HasTypeWithConstructors (language : LanguageDef)
+  inductive HasTypeWithConstructors (language : LanguageDef.Source)
       (allowed : String → Prop) (free : FreeTypeContext) :
       List TypeExpr → Pattern → TypeExpr → Prop where
     | bvar {bound : List TypeExpr} {index : Nat} {type : TypeExpr} :
@@ -210,7 +210,7 @@ mutual
 
   /-- Ordered constructor arguments with the same declaration-fragment
   certificate. -/
-  inductive ArgumentsHaveTypesWithConstructors (language : LanguageDef)
+  inductive ArgumentsHaveTypesWithConstructors (language : LanguageDef.Source)
       (allowed : String → Prop) (free : FreeTypeContext) :
       List TypeExpr → List Pattern → List TermParam → Prop where
     | nil {bound : List TypeExpr} :
@@ -228,7 +228,7 @@ mutual
           (argument :: arguments) (parameter :: parameters)
 
   /-- Collection elements with the same declaration-fragment certificate. -/
-  inductive ElementsHaveTypeWithConstructors (language : LanguageDef)
+  inductive ElementsHaveTypeWithConstructors (language : LanguageDef.Source)
       (allowed : String → Prop) (free : FreeTypeContext) :
       List TypeExpr → List Pattern → TypeExpr → Prop where
     | nil (bound : List TypeExpr) (elementType : TypeExpr) :
@@ -248,7 +248,7 @@ end
 mutual
   /-- Forget constructor-fragment evidence and recover ordinary typing. -/
   theorem HasTypeWithConstructors.toHasType
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
       (typed : HasTypeWithConstructors language allowed free bound pattern type) :
@@ -269,7 +269,7 @@ mutual
           elements.toElementsHaveType
 
   theorem ArgumentsHaveTypesWithConstructors.toArgumentsHaveTypes
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypesWithConstructors language allowed free bound
@@ -282,7 +282,7 @@ mutual
           arguments.toArgumentsHaveTypes
 
   theorem ElementsHaveTypeWithConstructors.toElementsHaveType
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveTypeWithConstructors language allowed free bound
@@ -297,7 +297,7 @@ end
 /-- Invert a proof-relevant constructor-fragment typing judgment at an
 application while retaining the selected declaration witness. -/
 theorem hasTypeWithConstructors_apply_inversion
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {label : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasTypeWithConstructors language allowed free bound
@@ -315,7 +315,7 @@ theorem hasTypeWithConstructors_apply_inversion
 collection.  The second arm retains the otherwise syntax-invisible authored
 declaration used for a bare collection. -/
 theorem hasTypeWithConstructors_collection_inversion
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {collectionType : CollType} {elements : List Pattern}
     {rest : Option String} {type : TypeExpr}
@@ -341,7 +341,7 @@ theorem hasTypeWithConstructors_collection_inversion
 
 /-- Invert proof-relevant typing of one unary binder. -/
 theorem hasTypeWithConstructors_lambda_inversion
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {binder : Option String} {body : Pattern} {type : TypeExpr}
     (typed : HasTypeWithConstructors language allowed free bound
@@ -354,7 +354,7 @@ theorem hasTypeWithConstructors_lambda_inversion
 
 /-- Invert proof-relevant typing of one multi-binder. -/
 theorem hasTypeWithConstructors_multiLambda_inversion
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {arity : Nat} {binders : List String} {body : Pattern}
     {type : TypeExpr}
@@ -370,7 +370,7 @@ theorem hasTypeWithConstructors_multiLambda_inversion
 /-- Proof-relevant typing transports across propositional equality of its
 bound context and result type without discarding constructor witnesses. -/
 theorem HasTypeWithConstructors.reindexBoundType
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {sourceBound targetBound : List TypeExpr}
     {pattern : Pattern} {sourceType targetType : TypeExpr}
     (typed : HasTypeWithConstructors language allowed free sourceBound
@@ -385,7 +385,7 @@ theorem HasTypeWithConstructors.reindexBoundType
 
 /-- Concatenation preserves proof-relevant collection-element typing. -/
 theorem ElementsHaveTypeWithConstructors.append
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {left right : List Pattern} {elementType : TypeExpr}
     (leftTyped : ElementsHaveTypeWithConstructors language allowed free bound
@@ -406,7 +406,7 @@ theorem ElementsHaveTypeWithConstructors.append
 /-- Membership in a proof-relevant typed collection spine exposes the exact
 typing derivation of that occurrence. -/
 theorem ElementsHaveTypeWithConstructors.hasType_of_mem
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {elements : List Pattern} {elementType : TypeExpr}
     (typed : ElementsHaveTypeWithConstructors language allowed free bound
@@ -427,7 +427,7 @@ mutual
   support.  The selected constructor predicate is unchanged; only the table
   in which its witnessed declarations are looked up grows. -/
   theorem HasTypeWithConstructors.weakenTerms
-      {sourceLanguage targetLanguage : LanguageDef}
+      {sourceLanguage targetLanguage : LanguageDef.Source}
       {allowed : String → Prop} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (includes : ∀ rule, rule ∈ sourceLanguage.terms →
@@ -452,7 +452,7 @@ mutual
           (elements.weakenTerms includes)
 
   theorem ArgumentsHaveTypesWithConstructors.weakenTerms
-      {sourceLanguage targetLanguage : LanguageDef}
+      {sourceLanguage targetLanguage : LanguageDef.Source}
       {allowed : String → Prop} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
@@ -469,7 +469,7 @@ mutual
           (argument.weakenTerms includes) (arguments.weakenTerms includes)
 
   theorem ElementsHaveTypeWithConstructors.weakenTerms
-      {sourceLanguage targetLanguage : LanguageDef}
+      {sourceLanguage targetLanguage : LanguageDef.Source}
       {allowed : String → Prop} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
@@ -491,7 +491,7 @@ mutual
   constructor support.  The reverse needs an explicit condition for bare
   collection constructors, proved below. -/
   theorem HasTypeWithConstructors.constructorsWithin
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
       (typed : HasTypeWithConstructors language allowed free bound pattern type) :
@@ -510,7 +510,7 @@ mutual
         exact elements.constructorListWithin
 
   theorem ArgumentsHaveTypesWithConstructors.constructorListWithin
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypesWithConstructors language allowed free bound
@@ -523,7 +523,7 @@ mutual
           arguments.constructorListWithin⟩
 
   theorem ElementsHaveTypeWithConstructors.constructorListWithin
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveTypeWithConstructors language allowed free bound
@@ -540,7 +540,7 @@ mutual
   judgment when every bare collection constructor belongs to the selected
   fragment. -/
   theorem HasType.withConstructors
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type)
@@ -574,7 +574,7 @@ mutual
           (elements.withConstructors supported bareAllowed)
 
   theorem ArgumentsHaveTypes.withConstructors
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -591,7 +591,7 @@ mutual
           (arguments.withConstructors supported.2 bareAllowed)
 
   theorem ElementsHaveType.withConstructors
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType)

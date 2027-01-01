@@ -32,7 +32,7 @@ def comm : RewriteRule :=
       [("rest", .collection .hashBag (.base "Proc"))]
     bindings := some scopedCommBindingSpec }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { rhoCalc with rewrites := [comm, scopedParCongRewrite] }
 
 theorem comm_original_source :

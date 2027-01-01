@@ -26,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- Substitution images need typing only at the outer variable occurrences
 present in this pattern. The source context supplies each occurrence's sort. -/
 def SubstitutionTypedOnSupport
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (source target : List TypeExpr) (assignment : Nat → Pattern)
     (pattern : Pattern) : Prop :=
   ∀ index type, UsesOuterBound pattern index →
@@ -35,7 +35,7 @@ def SubstitutionTypedOnSupport
 
 /-- The same local typing condition for an ordered pattern spine. -/
 def SubstitutionTypedOnListSupport
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (source target : List TypeExpr) (assignment : Nat → Pattern)
     (patterns : List Pattern) : Prop :=
   ∀ index type, UsesOuterBoundList patterns index →
@@ -46,7 +46,7 @@ def SubstitutionTypedOnListSupport
 The newly bound variable is typed by the binder, and an old variable is
 needed only when the enclosing pattern actually uses it. -/
 theorem SubstitutionTypedOnSupport.underLambda
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {name : Option String} {body : Pattern} {domain : TypeExpr}
     (safe : SubstitutionTypedOnSupport language free source target
@@ -77,7 +77,7 @@ theorem SubstitutionTypedOnSupport.underLambda
 
 /-- The same support law for a homogeneous multi-binder. -/
 theorem SubstitutionTypedOnSupport.underMultiLambda
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {arity : Nat} {names : List String} {body : Pattern}
     {domain : TypeExpr}
@@ -117,7 +117,7 @@ theorem SubstitutionTypedOnSupport.underMultiLambda
     simpa [RawSub.lift, fresh] using shifted
 
 theorem SubstitutionTypedOnSupport.underSubstBody
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {body replacement : Pattern} {domain : TypeExpr}
     (safe : SubstitutionTypedOnSupport language free source target
@@ -132,7 +132,7 @@ theorem SubstitutionTypedOnSupport.underSubstBody
       exact safe index type (UsesOuterBound.substBody inner) lookup
 
 theorem SubstitutionTypedOnSupport.substReplacement
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {body replacement : Pattern}
     (safe : SubstitutionTypedOnSupport language free source target
@@ -147,7 +147,7 @@ mutual
 /-- Bound substitution preserves the authored sort when its images are typed
 on precisely the variable occurrences used by this pattern. -/
 theorem HasType.substituteBoundOnSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free source pattern type)
     (assignment : Nat → Pattern)
@@ -204,7 +204,7 @@ theorem HasType.substituteBoundOnSupport
 /-- Ordered arguments preserve their authored parameter sorts under a
 support-sensitive bound substitution. -/
 theorem ArgumentsHaveTypes.substituteBoundOnSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free source arguments parameters)
@@ -235,7 +235,7 @@ theorem ArgumentsHaveTypes.substituteBoundOnSupport
 
 /-- Collection elements retain their common declared sort. -/
 theorem ElementsHaveType.substituteBoundOnSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (typed : ElementsHaveType language free source elements elementType)
@@ -285,7 +285,7 @@ def UsesOnlySelectedLocals (locals : List TypeExpr) (indices : List Nat)
 /-- Recovery's inverse assignment is typed on every variable occurrence
 used by the captured target. It need not type omitted local variables. -/
 theorem PartialSortedSpine.recoveryTypedOnSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies locals : List TypeExpr} {indices : List Nat}
     (spine : PartialSortedSpine dependencies locals indices)
     (ambient : List TypeExpr) (pattern : Pattern)
@@ -322,7 +322,7 @@ theorem PartialSortedSpine.recoveryTypedOnSupport
 /-- A successful executable recovery on a sort-compatible partial spine
 retains the target's authored result sort and contextual metadata. -/
 theorem recoverValue?_partialSortedSpine_typed
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (dependencies locals ambient : List TypeExpr)
     (arguments : List Pattern) (indices : List Nat)
     (target : Pattern) (resultType : TypeExpr) (value : ContextualValue)
@@ -347,7 +347,7 @@ theorem recoverValue?_partialSortedSpine_typed
 /-- Successful matcher capture at a supported partial spine preserves all
 stored assignment sorts and their exact dependency and ambient contexts. -/
 theorem capture?_partialSortedSpine_preserves_types
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat)

@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 /-!
 # Generated native-type calculus for the PeTTa call-guard compiler
 
-The cold call-guard compiler is already an ordinary authored `LanguageDef`.
+The cold call-guard compiler is already an ordinary authored `LanguageDef.Source`.
 This module supplies the independent typing evidence required by the shared
 selected-native-type compiler and applies that compiler to every authored
 rewrite root.
@@ -219,7 +219,7 @@ theorem generatedRules_locallyValid :
 
 /-- The generated constructor-only language passes the structural validator. -/
 theorem generatedLanguage_validate :
-    generatedCalculus.toLanguageDef.validate = [] := by
+    generatedCalculus.toSource.validate = [] := by
   decide +kernel
 
 /-- Generated rule identifiers remain occurrence-indexed and duplicate-free. -/
@@ -264,7 +264,7 @@ when the generated calculus is attached to an authored source language. -/
 theorem generatedConstructorLabels_private :
     ∀ name ∈
       Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.constructorLabels
-        generatedCalculus.toLanguageDef,
+        generatedCalculus.toSource,
       name.toList.head? = some '$' := by
   decide +kernel
 

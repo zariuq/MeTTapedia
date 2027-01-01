@@ -68,7 +68,7 @@ def rewrite (name : String) (target : String) : RewriteRule where
   left := .apply "A" []
   right := .apply target []
 
-def branching : LanguageDef where
+def branching : LanguageDef.Source where
   name := "Branching"
   types := ["T"]
   terms := [constant "A", constant "B"]

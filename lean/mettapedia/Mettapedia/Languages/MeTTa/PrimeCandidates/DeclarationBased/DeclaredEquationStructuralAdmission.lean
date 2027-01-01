@@ -71,7 +71,7 @@ theorem claimArguments_canonical (claim : EquationClaim) :
         encodeTm_canonical towerHeadCodec encodeTowerHead_canonical]
 
 theorem base_language_eq_data_with_levels :
-    basePresentation.1.toLanguageDef =
+    basePresentation.1.toSource =
       withAddedTerms DeclarationAwareDataLanguage.language
         [DeclarationAwareCheckedContext.levelSpineNilConstructor,
           DeclarationAwareCheckedContext.levelSpineSnocConstructor] := by
@@ -104,7 +104,7 @@ private theorem data_levelSpine_disjoint :
 
 private theorem data_constructor_refines_base :
     ConstructorArityRefines DeclarationAwareDataLanguage.language
-      basePresentation.1.toLanguageDef := by
+      basePresentation.1.toSource := by
   intro head arity valid
   rw [base_language_eq_data_with_levels]
   exact languageHasConstructorArity_withAddedTerms
@@ -114,7 +114,7 @@ private theorem data_constructor_refines_base :
     data_levelSpine_disjoint valid
 
 theorem claimArguments_fixed (claim : EquationClaim) :
-    fixedConstructorListsValid basePresentation.1.toLanguageDef
+    fixedConstructorListsValid basePresentation.1.toSource
       (claimArguments claim) = true := by
   apply fixedConstructorListsValid_of_refines
     data_constructor_refines_base
@@ -124,7 +124,7 @@ theorem claimArguments_fixed (claim : EquationClaim) :
 
 def equationRow {declarations : List SourceDeclaration}
     (located : LocatedEquation declarations) (ordinal : Nat) :
-    Row basePresentation.1.toLanguageDef judgment where
+    Row basePresentation.1.toSource judgment where
   id := generatedRuleId ordinal
   arguments := claimArguments located.claim
   idNonempty := by
@@ -140,7 +140,7 @@ def equationRow {declarations : List SourceDeclaration}
   fixedConstructors := claimArguments_fixed located.claim
 
 def rows (declarations : List SourceDeclaration) :
-    List (Row basePresentation.1.toLanguageDef judgment) :=
+    List (Row basePresentation.1.toSource judgment) :=
   (equationInventory declarations).zipIdx.map fun pair =>
     equationRow pair.1 pair.2
 
@@ -174,7 +174,7 @@ theorem row_ids_distinct (declarations : List SourceDeclaration) :
   exact generated
 
 def family (source : SourceDocument) :
-    Family basePresentation.1.toLanguageDef where
+    Family basePresentation.1.toSource where
   judgment := judgment
   rows := rows (elaborate source)
   languageValid := validated_languageValid basePresentation

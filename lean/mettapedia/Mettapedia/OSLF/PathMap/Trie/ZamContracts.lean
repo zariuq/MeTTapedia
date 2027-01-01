@@ -68,7 +68,7 @@ Works for any `RelationEnv`, so transfers directly to trie backend. -/
 
 /-- Early termination transfers to trie backend. -/
 theorem zam_diamond_false_early_termination
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern)
     (h : ¬ langDiamondUsing relEnv lang φ p) :
     ∀ q, langSemanticReducesUsing relEnv lang p q → ¬ φ.1 q :=
@@ -80,7 +80,7 @@ Box memoization is safe on trie-backed stores. -/
 
 /-- Memoization transfers to trie backend. -/
 theorem zam_box_memoization_safe
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern)
     (h : langBoxUsing relEnv lang φ p) :
     ∀ q, langSemanticReducesUsing relEnv lang q p → φ.1 q :=
@@ -92,7 +92,7 @@ When reduction is deterministic, diamond collapses to direct dispatch. -/
 
 /-- Deterministic diamond collapse transfers to trie backend. -/
 theorem zam_deterministic_diamond_collapse
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p q : Pattern)
     (hred : langSemanticReducesUsing relEnv lang p q)
     (hdet : ∀ q', langSemanticReducesUsing relEnv lang p q' → q' = q) :
@@ -101,7 +101,7 @@ theorem zam_deterministic_diamond_collapse
 
 /-- Deterministic box collapse transfers to trie backend. -/
 theorem zam_deterministic_box_collapse
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p q : Pattern)
     (hred : langSemanticReducesUsing relEnv lang q p)
     (hdet : ∀ q', langSemanticReducesUsing relEnv lang q' p → q' = q) :
@@ -117,7 +117,7 @@ trie-backed stores), following the generalization of `contextualStep_mono_rules`
     Works on any backend (trie, flat, etc.). -/
 theorem zam_specialization_preserves_reduction
     (relEnv : RelationEnv)
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (equationFree₁ : lang₁.isEquationFree = true)
     {p q : Pattern}
@@ -128,7 +128,7 @@ theorem zam_specialization_preserves_reduction
 /-- Diamond is monotone across sub-languages (any backend). -/
 theorem zam_diamond_mono
     (relEnv : RelationEnv)
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (equationFree₁ : lang₁.isEquationFree = true)
     (equationFree₂ : lang₂.isEquationFree = true)
@@ -142,7 +142,7 @@ theorem zam_diamond_mono
 /-- Box is contravariant across sub-languages (any backend). -/
 theorem zam_box_contra
     (relEnv : RelationEnv)
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (equationFree₁ : lang₁.isEquationFree = true)
     (equationFree₂ : lang₂.isEquationFree = true)
@@ -162,7 +162,7 @@ which are parameterized over the standard RelationEnv.empty). -/
     Since fusion uses `langDiamond`/`langBox` (which fix `RelationEnv.empty`),
     the theorem transfers directly. -/
 theorem zam_substitution_reduction_fusion
-    (lang : LanguageDef) (q : Pattern)
+    (lang : LanguageDef.Source) (q : Pattern)
     (substitutionRespectsEquations : ∀ {left right : Pattern},
       (langGSLT lang).Equiv left right →
         (langGSLT lang).Equiv

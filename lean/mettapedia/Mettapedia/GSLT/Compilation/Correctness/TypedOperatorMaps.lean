@@ -64,7 +64,7 @@ namespace Specification
 variable (f)
 
 /-- Collection laws are checked at their declared carriers. -/
-def sorted (l k : Syntax.LanguageDef) :=
+def sorted (l k : Syntax.LanguageDef.Source) :=
   Control.OperatorTemplates.Typing.signature l k f.images &&
     Control.OperatorTemplates.Typing.carriers l k f.images
 

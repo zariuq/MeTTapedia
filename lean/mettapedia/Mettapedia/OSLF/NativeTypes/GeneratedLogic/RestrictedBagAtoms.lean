@@ -25,10 +25,10 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 open ScopedBags (atomic atomLabel dataClosed dataArguments dataType)
 
-variable {language : LanguageDef} {b : Block}
+variable {language : LanguageDef.Source} {b : Block}
     {free : FreeTypeContext} {bound : List TypeExpr} {term : Pattern}
 
-abbrev Atom (language : LanguageDef) (b : Block) :=
+abbrev Atom (language : LanguageDef.Source) (b : Block) :=
   atomic language b.proc b.unit b.restrict
 
 theorem atom_decomposes (ordinary : b.emptyUnits = []) (hit : Atom language b term) :

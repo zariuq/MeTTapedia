@@ -48,7 +48,7 @@ theorem module_raw_word {lib : ModuleProgram.Library} {src : LanguageDef.ModuleS
       ⟨subject,canon,rfl⟩
     have canonicalRight : ((effective e.language).rewrites.get j).right.hasCanonicalBinderMetadata = true := by
       rw [selected]
-      exact (LanguageDef.rule_canonical (List.mem_of_getElem? ordinal)).2.1
+      exact (LanguageDef.Source.rule_canonical (List.mem_of_getElem? ordinal)).2.1
     exact selected ▸ c.single_raw_word_canonical derived
       ((EvaluationScopedSource.extract_iff ..).mpr describes) _ allowed canonicalRight
 

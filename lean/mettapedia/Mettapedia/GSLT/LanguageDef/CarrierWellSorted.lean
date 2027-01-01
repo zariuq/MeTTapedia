@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
-# Sorting the complete LanguageDef carrier
+# Sorting the complete LanguageDef.Source carrier
 
 `WellSorted.HasType` derives the recursive AST carrier from constructor rows.
 This companion judgment additionally admits atomic patterns through the
@@ -26,20 +26,20 @@ def carrierAcceptsAtom (carrier : CarrierKind) (atom : String) : Bool :=
   | .builtinInt => atom.toInt?.isSome
   | _ => false
 
-def BuiltinAtomHasType (language : LanguageDef) (atom : String)
+def BuiltinAtomHasType (language : LanguageDef.Source) (atom : String)
     (expected : TypeExpr) : Prop :=
   ∃ declaration : TypeDecl, List.Mem declaration language.types ∧
     expected = .base declaration.name ∧
       carrierAcceptsAtom declaration.carrier atom = true
 
-def checkBuiltinAtomHasType (language : LanguageDef) (atom : String)
+def checkBuiltinAtomHasType (language : LanguageDef.Source) (atom : String)
     (expected : TypeExpr) : Bool :=
   language.types.any fun declaration =>
     expected == .base declaration.name &&
       carrierAcceptsAtom declaration.carrier atom
 
 theorem checkBuiltinAtomHasType_eq_true_iff
-    (language : LanguageDef) (atom : String) (expected : TypeExpr) :
+    (language : LanguageDef.Source) (atom : String) (expected : TypeExpr) :
     checkBuiltinAtomHasType language atom expected = true ↔
       BuiltinAtomHasType language atom expected := by
   unfold checkBuiltinAtomHasType BuiltinAtomHasType
@@ -54,7 +54,7 @@ theorem checkBuiltinAtomHasType_eq_true_iff
       exact ⟨typeEquality, accepted⟩⟩
 
 mutual
-  inductive HasType (language : LanguageDef) (free : FreeTypeContext) :
+  inductive HasType (language : LanguageDef.Source) (free : FreeTypeContext) :
       List TypeExpr → Pattern → TypeExpr → Prop where
     | bvar {bound : List TypeExpr} {index : Nat} {type : TypeExpr} :
         bound[index]? = some type →
@@ -109,7 +109,7 @@ mutual
         HasType language free bound
           (.collection collectionType elements rest) (.base rule.category)
 
-  inductive ArgumentsHaveTypes (language : LanguageDef)
+  inductive ArgumentsHaveTypes (language : LanguageDef.Source)
       (free : FreeTypeContext) :
       List TypeExpr → List Pattern → List TermParam → Prop where
     | nil {bound : List TypeExpr} :
@@ -125,7 +125,7 @@ mutual
         ArgumentsHaveTypes language free bound
           (argument :: arguments) (parameter :: parameters)
 
-  inductive ElementsHaveTypes (language : LanguageDef)
+  inductive ElementsHaveTypes (language : LanguageDef.Source)
       (free : FreeTypeContext) :
       List TypeExpr → List Pattern → TypeExpr → Prop where
     | nil {bound : List TypeExpr} {elementType : TypeExpr} :
@@ -139,7 +139,7 @@ mutual
 end
 
 mutual
-  def checkHasType (language : LanguageDef) (free : FreeTypeContext)
+  def checkHasType (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Bool :=
     match pattern with
     | .bvar index => bound[index]? == some expected
@@ -178,7 +178,7 @@ mutual
           | none => false
         rest.isNone && (direct || authored)
 
-  def checkArgumentsHaveTypes (language : LanguageDef)
+  def checkArgumentsHaveTypes (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) :
       List Pattern → List TermParam → Bool
     | [], [] => true
@@ -191,7 +191,7 @@ mutual
         | none => false
     | _, _ => false
 
-  def checkElementsHaveTypes (language : LanguageDef)
+  def checkElementsHaveTypes (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) :
       List Pattern → TypeExpr → Bool
     | [], _ => true
@@ -204,7 +204,7 @@ end
 constructor parameter.  This small inversion theorem is useful to clients
 that recover constructor spines from the generic executable checker. -/
 theorem checkArgumentsHaveTypes_length_eq
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (arguments : List Pattern)
     (parameters : List TermParam)
     (checked : checkArgumentsHaveTypes language free bound
@@ -228,7 +228,7 @@ theorem checkArgumentsHaveTypes_length_eq
               simp [inductionHypothesis parameters checked.2]
 
 theorem checkArgumentsHaveTypes_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (argumentSound : ∀ argument ∈ arguments, ∀ expected,
@@ -267,7 +267,7 @@ theorem checkArgumentsHaveTypes_sound_of
                   argumentsChecked)
 
 theorem checkElementsHaveTypes_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (elementSound : ∀ element ∈ elements,
@@ -288,7 +288,7 @@ theorem checkElementsHaveTypes_sound_of
           checked.2)
 
 theorem checkHasType_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (checked : checkHasType language free bound pattern expected = true) :
     HasType language free bound pattern expected := by
@@ -394,7 +394,7 @@ mutual
   checker.  The object premise excludes schema-only substitutions and open
   collection tails, exactly matching the executable carrier. -/
   theorem checkHasType_complete_of_object
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
       (typed : HasType language free bound pattern expected)
       (object : isObjectPattern pattern = true) :
@@ -452,7 +452,7 @@ mutual
 
   /-- Completeness companion for ordered carrier constructor arguments. -/
   theorem checkArgumentsHaveTypes_complete_of_objects
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -473,7 +473,7 @@ mutual
 
   /-- Completeness companion for homogeneous carrier collection elements. -/
   theorem checkElementsHaveTypes_complete_of_objects
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveTypes language free bound elements elementType)
@@ -492,7 +492,7 @@ end
 /-- On object patterns, executable carrier checking is exactly the declarative
 typing relation rather than a parallel approximation. -/
 theorem checkHasType_eq_true_iff
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (object : isObjectPattern pattern = true) :
     checkHasType language free bound pattern expected = true ↔

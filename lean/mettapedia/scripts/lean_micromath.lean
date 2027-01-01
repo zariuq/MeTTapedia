@@ -879,5 +879,10 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln "usage: questions [--weak-guard NAME] EXPORT.ndjson QUESTIONS.inc | compile [--weak-guard NAME] EXPORT EVIDENCE QUESTION.umd LAWS.ump NAME-PART OUT.ump"
       return 2
   catch e =>
-    IO.eprintln s!"DECLINE: {e}"
-    return 1
+    match e with
+    | .userError msg =>
+      IO.eprintln s!"DECLINE: {msg}"
+      return 1
+    | err =>
+      IO.eprintln s!"I/O error: {err}"
+      return 3

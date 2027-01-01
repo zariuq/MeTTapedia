@@ -103,7 +103,7 @@ def unitary (c : String) : GrammarRule where
   params := [.simple "t" (.base "Term")]
   syntaxPattern := [.terminal c]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "Unary"
   types := ["Term"]
   terms := [atom "a",atom "b",unitary "F",unitary "G"]

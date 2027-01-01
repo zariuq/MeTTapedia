@@ -63,7 +63,7 @@ def former (label category : String) (sorts : List TypeExpr) : GrammarRule :=
     syntaxPattern := [] }
 
 /-- Numerals, codes, and one sort of judgments. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PartialRecursive"
     types := [TypeDecl.plain "nat", TypeDecl.plain "code", TypeDecl.plain "wff"]
     terms := [

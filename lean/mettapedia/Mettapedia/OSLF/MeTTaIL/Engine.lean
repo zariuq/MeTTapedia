@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.CoreConditions
 public import Mettapedia.OSLF.MeTTaIL.Match
 public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 public meta import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
@@ -13,7 +14,7 @@ public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
 # Generic MeTTaIL Rewrite Engine
 
 Language-parametric rewrite engine that applies the rewrite rules from any
-`LanguageDef` to concrete terms. This is the generic counterpart of the
+`LanguageDef.Source` to concrete terms. This is the generic counterpart of the
 specialized `RhoCalculus/Engine.lean`.
 
 The engine uses the generic pattern matcher from `Match.lean` to:
@@ -24,7 +25,7 @@ The engine uses the generic pattern matcher from `Match.lean` to:
 ## Architecture
 
 ```
-LanguageDef (from Syntax.lean)
+LanguageDef.Source (from Syntax.lean)
     |
     | .rewrites : List RewriteRule
     v
@@ -109,7 +110,7 @@ instance : ToString Pattern := ⟨patternToString⟩
 
 /-- Baseline top-level rewriting that ignores non-empty premise lists.
     This is the historical behavior from `Match.rewriteStep`. -/
-abbrev rewriteStepNoPremises (lang : LanguageDef) (term : Pattern) : List Pattern :=
+abbrev rewriteStepNoPremises (lang : LanguageDef.Source) (term : Pattern) : List Pattern :=
   rewriteStep lang term
 
 /-! ## Premise-Aware Rule Application (mettail-rust style) -/
@@ -152,7 +153,7 @@ end RelationEnv
     Reduction is deliberately absent: recursive reduction premises are authored
     as `Premise.congruence` and interpreted by `ContextualStep`; other relations
     are supplied explicitly by `RelationEnv`. -/
-def builtinRelationTuples (_lang : LanguageDef) (rel : String) (args : List Pattern) :
+def builtinRelationTuples (_lang : LanguageDef.Source) (rel : String) (args : List Pattern) :
     List (List Pattern) :=
   match rel, args with
   | "eq", [lhs, rhs] =>
@@ -194,7 +195,7 @@ termination_by arguments _ => arguments.length
 
 /-- Evaluate a relationQuery premise by matching query arguments against
     built-in and environment-provided relation tuples. -/
-def relationQueryStep (relEnv : RelationEnv) (lang : LanguageDef)
+def relationQueryStep (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (bindings : Bindings) (rel : String) (args : List Pattern) : List Bindings :=
   let argPats := args.map (applyBindings bindings)
   let tuples := builtinRelationTuples lang rel argPats ++ relEnv.tuples rel argPats
@@ -254,22 +255,34 @@ theorem forAllStep_mono {first second : Bindings → List Bindings}
   obtain ⟨answer, answered⟩ := holds element inside
   exact ⟨answer, inclusion _ answered⟩
 
+/-- A table can supply bindings. An input port only tests the binding
+already in hand. The same dispatcher accepts an issued query and a
+source query at the unscoped frame. -/
+def runCall (env : RelationEnv) (lang : LanguageDef.Source) (bs : Bindings) :
+    OrderedQueries.Call → List Bindings
+  | .table rel args => relationQueryStep env lang bs rel args
+  | .input name term => OrderedQueries.Call.filter bs (some (applyBindings bs term))
+      (resolveFreshVarName bs name) (fun subject x => checkFreshness ⟨x,subject⟩)
+
+/-- An unscoped operand must resolve to a free name. This equation
+exposes the ordinary source computation without depending on the
+representation of input ports. -/
+@[simp] theorem runCall_input (env : RelationEnv) (lang : LanguageDef.Source)
+    (bs : Bindings) (name : String) (term : Pattern) :
+    runCall env lang bs (.input name term) =
+      match resolveFreshVarName bs name with
+      | some x => if checkFreshness ⟨x,applyBindings bs term⟩ then [bs] else []
+      | none => [] := by
+  simp only [runCall]
+  cases resolveFreshVarName bs name <;> rfl
+
 /-- Compute all binding extensions produced by one non-contextual premise.
     Congruence is rejected at this base boundary and interpreted recursively by
     `ContextualStep`.  Relation premises may introduce fresh bindings.  A
     quantified premise holds when its body does at every element
     (`forAllStep`). -/
-def premiseStepWithEnv (relEnv : RelationEnv) (lang : LanguageDef) (bindings : Bindings) :
+def premiseStepWithEnv (relEnv : RelationEnv) (lang : LanguageDef.Source) (bindings : Bindings) :
     Premise → List Bindings
-  | .freshness fc =>
-      let term' := applyBindings bindings fc.term
-      match resolveFreshVarName bindings fc.varName with
-      | some x =>
-          if checkFreshness { varName := x, term := term' } then
-            [bindings]
-          else
-            []
-      | none => []
   | .congruence _ _ =>
       []
   | .scopedStep _ =>
@@ -279,15 +292,26 @@ def premiseStepWithEnv (relEnv : RelationEnv) (lang : LanguageDef) (bindings : B
   | .forAll collection parameter body =>
       forAllStep (fun inner => premiseStepWithEnv relEnv lang inner body) bindings
         collection parameter
+  | OrderedQueries.Call.source (.input name term) =>
+      runCall relEnv lang bindings (.input name term)
+
+/-- A checked table or input query agrees with the unscoped source
+semantics. Enter a quantified member frame before observing its body. -/
+theorem runCall_issued (relEnv : RelationEnv) (lang : LanguageDef.Source) (bs : Bindings)
+    {k : Nat} {p : Premise} (safe : OrderedQueries.avoids k p)
+    {q : OrderedQueries.Call} (issued : (OrderedQueries.Condition.issue k p).query? k = some q) :
+    runCall relEnv lang bs q = premiseStepWithEnv relEnv lang bs p := by
+  rw [OrderedQueries.Condition.query_issue safe] at issued
+  cases p <;> cases issued <;> rfl
 
 /-- Default premise step (built-ins only, no external relation environment). -/
-def premiseStep (lang : LanguageDef) (bindings : Bindings) : Premise → List Bindings :=
+def premiseStep (lang : LanguageDef.Source) (bindings : Bindings) : Premise → List Bindings :=
   premiseStepWithEnv RelationEnv.empty lang bindings
 
 /-- Any binding set produced by `premiseStepWithEnv` for a `relationQuery` premise
     arises from merging the original bindings with some auxiliary binding `bPrem`.
     This is the public key property of the otherwise-private `relationQueryStep`. -/
-theorem premiseStepWithEnv_relationQuery_mem {relEnv : RelationEnv} {lang : LanguageDef}
+theorem premiseStepWithEnv_relationQuery_mem {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {bindings bs : Bindings} {rel : String} {args : List Pattern}
     (h : bs ∈ premiseStepWithEnv relEnv lang bindings (.relationQuery rel args)) :
     ∃ bPrem : Bindings, mergeBindings bindings bPrem = some bs := by
@@ -300,21 +324,16 @@ theorem premiseStepWithEnv_relationQuery_mem {relEnv : RelationEnv} {lang : Lang
 
 /-- Any binding set produced by `premiseStepWithEnv` for a `freshness` premise
     is exactly the original bindings (unchanged). -/
-theorem premiseStepWithEnv_freshness_mem {relEnv : RelationEnv} {lang : LanguageDef}
+theorem premiseStepWithEnv_freshness_mem {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {bindings bs : Bindings} {fc : FreshnessCondition}
     (h : bs ∈ premiseStepWithEnv relEnv lang bindings (.freshness fc)) :
     bs = bindings := by
-  simp only [premiseStepWithEnv] at h
-  split at h
-  · split_ifs at h with hc
-    · simp only [List.mem_singleton] at h; exact h
-    · cases h
-  · cases h
+  exact (OrderedQueries.Call.filter_mem.mp h).1
 
 /-- When a freshness premise succeeds, some resolved variable `x` satisfies
     `isFresh x (applyBindings bindings fc.term)`. The resolution logic matches
     `Bindings.lookup`: `.fvar y` → `y`, non-fvar → impossible, unbound → `fc.varName`. -/
-theorem premiseStepWithEnv_freshness_check {relEnv : RelationEnv} {lang : LanguageDef}
+theorem premiseStepWithEnv_freshness_check {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {bindings bs : Bindings} {fc : FreshnessCondition}
     (h : bs ∈ premiseStepWithEnv relEnv lang bindings (.freshness fc)) :
     ∃ x, (match bindings.lookup fc.varName with
@@ -322,44 +341,37 @@ theorem premiseStepWithEnv_freshness_check {relEnv : RelationEnv} {lang : Langua
            | some _ => none
            | none => some fc.varName) = some x ∧
          isFresh x (applyBindings bindings fc.term) = true := by
-  simp only [premiseStepWithEnv] at h
-  unfold resolveFreshVarName at h
-  split at h
-  · -- case some x: resolution succeeded
-    rename_i x heq
-    split_ifs at h with hc
-    · exact ⟨x, heq, by simp only [checkFreshness] at hc; exact hc⟩
-    · cases h
-  · -- case none: resolution failed, h : bs ∈ []
-    cases h
+  obtain ⟨_,subject,x,eq,read,accept⟩ := OrderedQueries.Call.filter_mem.mp h
+  cases eq
+  exact ⟨x,read,accept⟩
 
 /-- Apply all premises left-to-right, carrying all possible binding extensions. -/
-def applyPremisesWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+def applyPremisesWithEnv (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (premises : List Premise) (seed : Bindings) : List Bindings :=
   premises.foldl
     (fun acc prem => acc.flatMap fun bs => premiseStepWithEnv relEnv lang bs prem)
     [seed]
 
 /-- Default premise application (built-ins only). -/
-def applyPremises (lang : LanguageDef) (premises : List Premise) (seed : Bindings) : List Bindings :=
+def applyPremises (lang : LanguageDef.Source) (premises : List Premise) (seed : Bindings) : List Bindings :=
   applyPremisesWithEnv RelationEnv.empty lang premises seed
 
 /-- Boolean view with external relation environment. -/
-def premiseHoldsWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+def premiseHoldsWithEnv (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (bindings : Bindings) (premise : Premise) : Bool :=
   !(premiseStepWithEnv relEnv lang bindings premise).isEmpty
 
 /-- Boolean view with external relation environment. -/
-def premisesHoldWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+def premisesHoldWithEnv (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (bindings : Bindings) (premises : List Premise) : Bool :=
   !(applyPremisesWithEnv relEnv lang premises bindings).isEmpty
 
 /-- Boolean view: whether a single premise has at least one satisfying extension. -/
-def premiseHolds (lang : LanguageDef) (bindings : Bindings) (premise : Premise) : Bool :=
+def premiseHolds (lang : LanguageDef.Source) (bindings : Bindings) (premise : Premise) : Bool :=
   premiseHoldsWithEnv RelationEnv.empty lang bindings premise
 
 /-- Boolean view: whether the whole premise list has at least one satisfying extension. -/
-def premisesHold (lang : LanguageDef) (bindings : Bindings) (premises : List Premise) : Bool :=
+def premisesHold (lang : LanguageDef.Source) (bindings : Bindings) (premises : List Premise) : Bool :=
   premisesHoldWithEnv RelationEnv.empty lang bindings premises
 
 /-! ## Monotonicity of Premise Evaluation
@@ -372,7 +384,7 @@ This is because only explicit relation environments can add relation tuples;
 the built-in equality relation and freshness checks are language-independent. -/
 
 /-- `rewriteStepNoPremises` is monotone in the rule set. -/
-theorem rewriteStepNoPremises_mono {lang₁ lang₂ : LanguageDef}
+theorem rewriteStepNoPremises_mono {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (term : Pattern) :
     ∀ p, p ∈ rewriteStepNoPremises lang₁ term → p ∈ rewriteStepNoPremises lang₂ term := by
@@ -383,7 +395,7 @@ theorem rewriteStepNoPremises_mono {lang₁ lang₂ : LanguageDef}
   exact ⟨rule, hrules rule hrmem, hpin⟩
 
 /-- `builtinRelationTuples` is independent of the language. -/
-private theorem builtinRelationTuples_mono {lang₁ lang₂ : LanguageDef}
+private theorem builtinRelationTuples_mono {lang₁ lang₂ : LanguageDef.Source}
     (rel : String) (args : List Pattern) :
     ∀ t, t ∈ builtinRelationTuples lang₁ rel args →
       t ∈ builtinRelationTuples lang₂ rel args := by
@@ -391,7 +403,7 @@ private theorem builtinRelationTuples_mono {lang₁ lang₂ : LanguageDef}
   exact member
 
 /-- `relationQueryStep` is monotone in the rule set. -/
-private theorem relationQueryStep_mono {lang₁ lang₂ : LanguageDef}
+private theorem relationQueryStep_mono {lang₁ lang₂ : LanguageDef.Source}
     (relEnv : RelationEnv) (bindings : Bindings) (rel : String) (args : List Pattern) :
     ∀ bs, bs ∈ relationQueryStep relEnv lang₁ bindings rel args →
       bs ∈ relationQueryStep relEnv lang₂ bindings rel args := by
@@ -406,7 +418,7 @@ private theorem relationQueryStep_mono {lang₁ lang₂ : LanguageDef}
   · exact Or.inr hext
 
 /-- `premiseStepWithEnv` is monotone in the rule set. -/
-theorem premiseStepWithEnv_mono {lang₁ lang₂ : LanguageDef}
+theorem premiseStepWithEnv_mono {lang₁ lang₂ : LanguageDef.Source}
     (_rulesMono : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (relEnv : RelationEnv) (bindings : Bindings) (prem : Premise) :
     ∀ bs, bs ∈ premiseStepWithEnv relEnv lang₁ bindings prem →
@@ -426,7 +438,7 @@ theorem premiseStepWithEnv_mono {lang₁ lang₂ : LanguageDef}
     if every rule of `lang₁` is in `lang₂`, then any binding set
     produced by premise evaluation under `lang₁` is also produced
     under `lang₂`. -/
-theorem applyPremisesWithEnv_mono {lang₁ lang₂ : LanguageDef}
+theorem applyPremisesWithEnv_mono {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (relEnv : RelationEnv) (premises : List Premise) (seed : Bindings) :
     ∀ bs, bs ∈ applyPremisesWithEnv relEnv lang₁ premises seed →
@@ -461,7 +473,7 @@ produced with `relEnv₂`. This is the relEnv-axis counterpart of the
 rule-monotonicity chain above. -/
 
 /-- `relationQueryStep` is monotone in the relation environment. -/
-private theorem relationQueryStep_mono_relEnv {lang : LanguageDef}
+private theorem relationQueryStep_mono_relEnv {lang : LanguageDef.Source}
     {relEnv₁ relEnv₂ : RelationEnv}
     (hle : relEnv₁ ≤ relEnv₂)
     (bindings : Bindings) (rel : String) (args : List Pattern) :
@@ -478,7 +490,7 @@ private theorem relationQueryStep_mono_relEnv {lang : LanguageDef}
   · exact Or.inr (hle rel _ hext)
 
 /-- `premiseStepWithEnv` is monotone in the relation environment. -/
-theorem premiseStepWithEnv_mono_relEnv {lang : LanguageDef}
+theorem premiseStepWithEnv_mono_relEnv {lang : LanguageDef.Source}
     {relEnv₁ relEnv₂ : RelationEnv}
     (hle : relEnv₁ ≤ relEnv₂)
     (bindings : Bindings) (prem : Premise) :
@@ -498,7 +510,7 @@ theorem premiseStepWithEnv_mono_relEnv {lang : LanguageDef}
 /-- `applyPremisesWithEnv` is monotone in the relation environment:
     if `relEnv₁ ≤ relEnv₂`, then any binding set produced by premise
     evaluation under `relEnv₁` is also produced under `relEnv₂`. -/
-theorem applyPremisesWithEnv_mono_relEnv {lang : LanguageDef}
+theorem applyPremisesWithEnv_mono_relEnv {lang : LanguageDef.Source}
     {relEnv₁ relEnv₂ : RelationEnv}
     (hle : relEnv₁ ≤ relEnv₂)
     (premises : List Premise) (seed : Bindings) :
@@ -526,23 +538,23 @@ theorem applyPremisesWithEnv_mono_relEnv {lang : LanguageDef}
 
 /-- Apply a single rule using premise-aware filtering on bindings, with a
     pluggable relation environment. -/
-def applyRuleWithPremisesUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def applyRuleWithPremisesUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (rule : RewriteRule) (term : Pattern) : List Pattern :=
   (ReflectiveCanonical.matchPatternForRule lang rule term).flatMap fun bs =>
     (applyPremisesWithEnv relEnv lang rule.premises bs).map fun bs' =>
       applyBindingsForRule lang rule bs'
 
 /-- Apply a single rule using premise-aware filtering on bindings. -/
-def applyRuleWithPremises (lang : LanguageDef) (rule : RewriteRule) (term : Pattern) : List Pattern :=
+def applyRuleWithPremises (lang : LanguageDef.Source) (rule : RewriteRule) (term : Pattern) : List Pattern :=
   applyRuleWithPremisesUsing RelationEnv.empty lang rule term
 
 /-- Premise-aware top-level rewrite step with pluggable relation environment. -/
-def rewriteStepWithPremisesUsing (relEnv : RelationEnv) (lang : LanguageDef)
+def rewriteStepWithPremisesUsing (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (term : Pattern) : List Pattern :=
   lang.rewrites.flatMap fun rule => applyRuleWithPremisesUsing relEnv lang rule term
 
 /-- Premise-aware top-level rewrite step. -/
-def rewriteStepWithPremises (lang : LanguageDef) (term : Pattern) : List Pattern :=
+def rewriteStepWithPremises (lang : LanguageDef.Source) (term : Pattern) : List Pattern :=
   rewriteStepWithPremisesUsing RelationEnv.empty lang term
 
 /-! ## Generic Proof-Article Checking
@@ -550,7 +562,7 @@ def rewriteStepWithPremises (lang : LanguageDef) (term : Pattern) : List Pattern
 The reduction engine can also validate a finite proof article: every node names
 the rule witness to reduce, the resulting judgment, the theorem-shaped payload
 exported for parent nodes, and recursively checked child nodes.  This is an
-executable checker path over `LanguageDef.rewrites` plus a `RelationEnv`; it is
+executable checker path over `LanguageDef.Source.rewrites` plus a `RelationEnv`; it is
 not a metatheorem that the rewrite system is adequate for an external logic.
 -/
 
@@ -588,7 +600,7 @@ deriving Repr
 
 /-- Check local reduction/export consistency and every child that is supplied.
 This does not establish that all rule premises have exact proof provenance. -/
-def checkProofArticleWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+def checkProofArticleWithEnv (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel : Nat) : ProofArticle → Bool
   | article =>
       match fuel with
@@ -604,7 +616,7 @@ def checkProofArticleWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
                 patternContains child.exported article.witness
           localOk && exportOk && childrenOk
 
-def checkProofArticle (lang : LanguageDef) (fuel : Nat) (article : ProofArticle) :
+def checkProofArticle (lang : LanguageDef.Source) (fuel : Nat) (article : ProofArticle) :
     Bool :=
   checkProofArticleWithEnv RelationEnv.empty lang fuel article
 
@@ -612,7 +624,7 @@ def checkProofArticle (lang : LanguageDef) (fuel : Nat) (article : ProofArticle)
 children, acceptance reduces to the local rewrite/export checks.  A later
 proof-calculus checker must instead require one exact proof per premise slot. -/
 theorem checkProofArticleWithEnv_empty_children
-    (relEnv : RelationEnv) (lang : LanguageDef) (fuel : Nat)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (fuel : Nat)
     (witness exported result : Pattern) :
     checkProofArticleWithEnv relEnv lang (fuel + 1)
         { witness := witness, exported := exported, result := result,
@@ -625,7 +637,7 @@ theorem checkProofArticleWithEnv_empty_children
     node must be a valid local reduction, export the payload it claims, and
     consume the exported payloads of its supplied checked children in its own
     witness.  It does not require a child for each rule premise. -/
-def ProofArticleAcceptedWithEnv (relEnv : RelationEnv) (lang : LanguageDef) :
+def ProofArticleAcceptedWithEnv (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Nat → ProofArticle → Prop
   | 0, _ => False
   | fuel + 1, article =>
@@ -639,7 +651,7 @@ def ProofArticleAcceptedWithEnv (relEnv : RelationEnv) (lang : LanguageDef) :
 It proves local article consistency only: it neither supplies exact premise
 provenance nor identifies encoded rules with an external HOL kernel. -/
 theorem checkProofArticleWithEnv_eq_true_iff_accepted
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ∀ (fuel : Nat) (article : ProofArticle),
       checkProofArticleWithEnv relEnv lang fuel article = true ↔
         ProofArticleAcceptedWithEnv relEnv lang fuel article := by
@@ -655,7 +667,7 @@ theorem checkProofArticleWithEnv_eq_true_iff_accepted
           simp [checkProofArticleWithEnv, ProofArticleAcceptedWithEnv,
             Bool.and_eq_true, List.all_eq_true, ih]
 
-theorem checkProofArticle_eq_true_iff_accepted (lang : LanguageDef) :
+theorem checkProofArticle_eq_true_iff_accepted (lang : LanguageDef.Source) :
     ∀ (fuel : Nat) (article : ProofArticle),
       checkProofArticle lang fuel article = true ↔
         ProofArticleAcceptedWithEnv RelationEnv.empty lang fuel article := by
@@ -732,7 +744,7 @@ private def extRelationRule : RewriteRule := {
   right := extB
 }
 
-private def extRelationLang : LanguageDef := {
+private def extRelationLang : LanguageDef.Source := {
   name := "ExtRelationLang",
   types := ["Proc"],
   terms := [],

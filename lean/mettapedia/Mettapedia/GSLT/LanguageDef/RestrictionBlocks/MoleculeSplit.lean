@@ -353,7 +353,7 @@ theorem groupsThrough_partition (allowed : List Nat) (count : Nat) (components :
 
 section Equivalence
 
-variable {language : LanguageDef} {block : Block} [laws : BlockSignature language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockSignature language block]
 
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext)
 

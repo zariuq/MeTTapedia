@@ -71,14 +71,14 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting (ObjectTerm collectionFreeConte
 open CompiledMoveObservations.Language (row objectSystem)
 open Mettapedia.GSLT.Compilation.Uniform
 
-local instance (env : RelationEnv) (canonical : LanguageDef) (bound : List TypeExpr) (type : TypeExpr) :
+local instance (env : RelationEnv) (canonical : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr) :
     DecidableEq (objectSystem env canonical bound type).Term :=
   inferInstanceAs (DecidableEq (ObjectTerm canonical bound type))
 
 /-- All four answers, including an inconsistent prefix, for the ordinary
 compiler output. A productive infinite continuation must exist for a
 definitive yes or no. -/
-theorem compiled {env : RelationEnv} {authored canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+theorem compiled {env : RelationEnv} {authored canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (verified : CompiledGSLT.RunsAsSortedGSLT env authored canonical type supply) :
     ∃ program, EquationRules.clausesOf canonical supply = .ok program ∧
       EquationRules.compile authored supply = .ok (runRules program EquationRules.moves) ∧

@@ -100,7 +100,7 @@ def viaStep : RuleSchema :=
   { id := ⟨"amb-via-step"⟩, metavariables := []
     premises := [goalJ middle], conclusion := goalJ target }
 
-def ambientLanguage : LanguageDef :=
+def ambientLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-ambient-two-routes"
     types := [ambientType]
     terms := [atomRule "amb-target", atomRule "amb-middle"]
@@ -116,10 +116,10 @@ def ambientDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend ambientLanguage ambientCalculus
 
 private theorem ambient_validate :
-    ambientDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    ambientDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [ambientDefinition, ambientLanguage, ambientType, atomRule,
-      LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
 theorem ambient_valid : ambientDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules

@@ -26,7 +26,7 @@ open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-def declaringRule {language : LanguageDef} {left right : Pattern} :
+def declaringRule {language : LanguageDef.Source} {left right : Pattern} :
     DerivedGeneratorWitness language left right → GrammarRule
   | .bagPerm rule _ _ _ _ _ => rule
   | .setPerm rule _ _ _ _ _ => rule
@@ -39,7 +39,7 @@ def declaringRule {language : LanguageDef} {left right : Pattern} :
 /-- Sorted intrinsic endpoints and the exact authored derived-law occurrence.
 The category equation prevents a differently coloured declaration from
 supplying the law merely by choosing another existential raw typing context. -/
-structure DeclaredAxiom (language : LanguageDef) where
+structure DeclaredAxiom (language : LanguageDef.Source) where
   context : List TypeExpr
   category : String
   left : Term (signatureOf language) context (.base category)
@@ -51,24 +51,24 @@ structure DeclaredAxiom (language : LanguageDef) where
   witness : DerivedGeneratorWitness language source target
   sameCategory : (declaringRule witness).category = category
 
-def DeclaredAxiom.toAxiom {language : LanguageDef} (declaration : DeclaredAxiom language) :
+def DeclaredAxiom.toAxiom {language : LanguageDef.Source} (declaration : DeclaredAxiom language) :
     EqAxiom (signatureOf language) [] :=
   ⟨declaration.context, .base declaration.category, embed declaration.left, embed declaration.right⟩
 
-def family (language : LanguageDef) (equation : EqAxiom (signatureOf language) []) : Prop :=
+def family (language : LanguageDef.Source) (equation : EqAxiom (signatureOf language) []) : Prop :=
   ∃ declaration : DeclaredAxiom language, declaration.toAxiom = equation
 
-theorem declared_admitted {language : LanguageDef} (declaration : DeclaredAxiom language) :
+theorem declared_admitted {language : LanguageDef.Source} (declaration : DeclaredAxiom language) :
     family language declaration.toAxiom := ⟨declaration, rfl⟩
 
 /-- The actual variadic row is used at the input list's exact finite size. -/
-def homogeneousArguments {language : LanguageDef} {Γ : List TypeExpr} {sort : TypeExpr} :
+def homogeneousArguments {language : LanguageDef.Source} {Γ : List TypeExpr} {sort : TypeExpr} :
     (values : List (Term (signatureOf language) Γ sort)) →
       Args (signatureOf language) (List.replicate values.length ([], sort)) Γ
   | [] => .nil
   | head :: tail => .cons head (homogeneousArguments tail)
 
-theorem erase_homogeneousArguments {language : LanguageDef}
+theorem erase_homogeneousArguments {language : LanguageDef.Source}
     {Γ : List TypeExpr} {sort : TypeExpr}
     (values : List (Term (signatureOf language) Γ sort)) :
     eraseArguments (homogeneousArguments values) = values.map erase := by
@@ -76,7 +76,7 @@ theorem erase_homogeneousArguments {language : LanguageDef}
   | nil => rfl
   | cons head tail ih => exact congrArg (List.cons (erase head)) ih
 
-def node {language : LanguageDef} (rule : GrammarRule) (member : rule ∈ language.terms)
+def node {language : LanguageDef.Source} (rule : GrammarRule) (member : rule ∈ language.terms)
     (parameter : String) (kind : CollType)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
     {Γ : List TypeExpr} (values : List (Term (signatureOf language) Γ (.base rule.category))) :
@@ -84,7 +84,7 @@ def node {language : LanguageDef} (rule : GrammarRule) (member : rule ∈ langua
   .op (.collectionConstructor rule member parameter kind (.base rule.category) shape values.length)
     (homogeneousArguments values)
 
-theorem erase_node {language : LanguageDef} (rule : GrammarRule)
+theorem erase_node {language : LanguageDef.Source} (rule : GrammarRule)
     (member : rule ∈ language.terms) (parameter : String) (kind : CollType)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
     {Γ : List TypeExpr} (values : List (Term (signatureOf language) Γ (.base rule.category))) :
@@ -92,7 +92,7 @@ theorem erase_node {language : LanguageDef} (rule : GrammarRule)
       .collection kind (values.map erase) none := erase_homogeneousArguments values |>
         congrArg (fun elements => Pattern.collection kind elements none)
 
-theorem sorted_node {language : LanguageDef} (rule : GrammarRule)
+theorem sorted_node {language : LanguageDef.Source} (rule : GrammarRule)
     (member : rule ∈ language.terms) (parameter : String) (kind : CollType)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
     {Γ : List TypeExpr} (values : List (Term (signatureOf language) Γ (.base rule.category))) :
@@ -103,7 +103,7 @@ theorem sorted_node {language : LanguageDef} (rule : GrammarRule)
 
 /-- The actual bare node supplies its own declared data type. This retains
 its chosen row rather than recovering another carrier with the same category. -/
-theorem collection_typed_node {language : LanguageDef} (rule : GrammarRule)
+theorem collection_typed_node {language : LanguageDef.Source} (rule : GrammarRule)
     (_member : rule ∈ language.terms) (parameter : String) (kind : CollType)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
     {Γ : List TypeExpr} (values : List (Term (signatureOf language) Γ (.base rule.category))) :
@@ -119,19 +119,19 @@ theorem collection_typed_node {language : LanguageDef} (rule : GrammarRule)
 
 /-- A direct data collection uses the existing intrinsic collection operator,
 independently of whether a base-sort carrier is bare or wrapped. -/
-def dataNode {language : LanguageDef} {Γ : List TypeExpr} {sort : TypeExpr}
+def dataNode {language : LanguageDef.Source} {Γ : List TypeExpr} {sort : TypeExpr}
     (kind : CollType) (values : List (Term (signatureOf language) Γ sort)) :
     Term (signatureOf language) Γ (.collection kind sort) :=
   .op (.collection kind sort values.length) (homogeneousArguments values)
 
-theorem erase_dataNode {language : LanguageDef} {Γ : List TypeExpr} {sort : TypeExpr}
+theorem erase_dataNode {language : LanguageDef.Source} {Γ : List TypeExpr} {sort : TypeExpr}
     (kind : CollType) (values : List (Term (signatureOf language) Γ sort)) :
     erase (dataNode kind values) = .collection kind (values.map erase) none :=
   congrArg (fun elements => Pattern.collection kind elements none) (erase_homogeneousArguments values)
 
 /-- The existing typed inputs produce their declared data receipt directly.
 No source typing proposition is converted into a runtime choice. -/
-def collection_receipt_node {language : LanguageDef} (rule : GrammarRule)
+def collection_receipt_node {language : LanguageDef.Source} (rule : GrammarRule)
     (parameter : String) (kind : CollType)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
     {Γ : List TypeExpr} (values : List (Term (signatureOf language) Γ (.base rule.category))) :
@@ -149,7 +149,7 @@ def collection_receipt_node {language : LanguageDef} (rule : GrammarRule)
 #print axioms erase_dataNode
 #print axioms collection_receipt_node
 
-def bagPermutation {language : LanguageDef} (rule : GrammarRule)
+def bagPermutation {language : LanguageDef.Source} (rule : GrammarRule)
     (member : rule ∈ language.terms) (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection .hashBag (.base rule.category))])
     {Γ : List TypeExpr} (first second : List (Term (signatureOf language) Γ (.base rule.category)))
@@ -166,7 +166,7 @@ def bagPermutation {language : LanguageDef} (rule : GrammarRule)
     (collection_receipt_node rule parameter .hashBag shape first) (permutation.map erase)
   sameCategory := rfl
 
-def setPermutation {language : LanguageDef} (rule : GrammarRule)
+def setPermutation {language : LanguageDef.Source} (rule : GrammarRule)
     (member : rule ∈ language.terms) (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection .hashSet (.base rule.category))])
     {Γ : List TypeExpr} (first second : List (Term (signatureOf language) Γ (.base rule.category)))
@@ -183,7 +183,7 @@ def setPermutation {language : LanguageDef} (rule : GrammarRule)
     (collection_receipt_node rule parameter .hashSet shape first) (permutation.map erase)
   sameCategory := rfl
 
-def setDeduplication {language : LanguageDef} (rule : GrammarRule)
+def setDeduplication {language : LanguageDef.Source} (rule : GrammarRule)
     (member : rule ∈ language.terms) (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection .hashSet (.base rule.category))])
     {Γ : List TypeExpr} (value : Term (signatureOf language) Γ (.base rule.category))
@@ -206,7 +206,7 @@ private theorem bare_value {rule : GrammarRule} {kind : CollType} {param : Strin
     (xs : List Pattern) : collectionValue rule kind xs = .collection kind xs none :=
   collectionValue_bare ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).1 _ _
 
-def flattening {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+def flattening {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -229,7 +229,7 @@ def flattening {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
         (pre ++ node rule declaration.authored parameter kind shape inner :: post)))
   sameCategory := rfl
 
-def singletonCollapse {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+def singletonCollapse {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -249,20 +249,20 @@ def singletonCollapse {language : LanguageDef} (rule : GrammarRule) (kind : Coll
   sameCategory := rfl
 
 /-- The declared unit constructor is rebuilt from its actual nullary row. -/
-def nullary {language : LanguageDef} (rule : GrammarRule) (member : rule ∈ language.terms)
+def nullary {language : LanguageDef.Source} (rule : GrammarRule) (member : rule ∈ language.terms)
     (empty : rule.params = []) {Γ : List TypeExpr} :
     Term (signatureOf language) Γ (.base rule.category) :=
   .op (.constructor rule member
     (by simp only [UsesBareCollection, GrammarRule.bareParams_cons_iff, empty]; simp)
     (arity := []) (by rw [empty]; exact ParameterScopes.nil)) .nil
 
-theorem eraseConstructorArguments_empty {language : LanguageDef} {Γ : List TypeExpr}
+theorem eraseConstructorArguments_empty {language : LanguageDef.Source} {Γ : List TypeExpr}
     {parameters : List TermParam} (scopes : ParameterScopes parameters []) :
     eraseConstructorArguments (language := language) (bound := Γ) scopes .nil = [] := by
   cases scopes
   rfl
 
-theorem erase_nullary {language : LanguageDef} (rule : GrammarRule)
+theorem erase_nullary {language : LanguageDef.Source} (rule : GrammarRule)
     (member : rule ∈ language.terms) (empty : rule.params = []) {Γ : List TypeExpr} :
     erase (nullary (Γ := Γ) rule member empty) = .apply rule.label [] := by
   unfold nullary
@@ -270,7 +270,7 @@ theorem erase_nullary {language : LanguageDef} (rule : GrammarRule)
   congr 1
   exact eraseConstructorArguments_empty _
 
-theorem erase_type_cast {language : LanguageDef} {Γ : List TypeExpr}
+theorem erase_type_cast {language : LanguageDef.Source} {Γ : List TypeExpr}
     {first second : TypeExpr} (same : first = second)
     (value : Term (signatureOf language) Γ first) :
     erase (same ▸ value) = erase value := by
@@ -279,7 +279,7 @@ theorem erase_type_cast {language : LanguageDef} {Γ : List TypeExpr}
 
 /-- The complete declaring row of a constructor occurrence remains observable
 at the intrinsic boundary, including metadata ignored by raw erasure. -/
-def constructorRow? {language : LanguageDef} : {Γ : List TypeExpr} → {sort : TypeExpr} →
+def constructorRow? {language : LanguageDef.Source} : {Γ : List TypeExpr} → {sort : TypeExpr} →
     Term (signatureOf language) Γ sort → Option GrammarRule
   | _, _, .var _ => none
   | _, _, .op operator _ => match operator with
@@ -288,7 +288,7 @@ def constructorRow? {language : LanguageDef} : {Γ : List TypeExpr} → {sort : 
 
 /-- A concrete authored unit selection retains the complete grammar row.
 Two rows with the same erased label need not have equal metadata. -/
-structure SelectedUnit (language : LanguageDef) (category unit : String) where
+structure SelectedUnit (language : LanguageDef.Source) (category unit : String) where
   rule : GrammarRule
   authored : rule ∈ language.terms
   labelled : rule.label = unit
@@ -297,14 +297,14 @@ structure SelectedUnit (language : LanguageDef) (category unit : String) where
 
 namespace SelectedUnit
 
-variable {language : LanguageDef} {category unit : String}
+variable {language : LanguageDef.Source} {category unit : String}
 
 def rowMatches (category unit : String) (rule : GrammarRule) : Bool :=
   decide (rule.label = unit ∧ rule.category = category ∧ rule.params = [])
 
 /-- A packet may select any complete authored nullary row, rather than only
 the first row selected by finite search. All original metadata is checked. -/
-def ofRow? (language : LanguageDef) (category unit : String) (rule : GrammarRule) :
+def ofRow? (language : LanguageDef.Source) (category unit : String) (rule : GrammarRule) :
     Option (SelectedUnit language category unit) :=
   if member : rule ∈ language.terms then
     if fields : rule.label = unit ∧ rule.category = category ∧ rule.params = [] then
@@ -327,7 +327,7 @@ private def ofFiltered {rule : GrammarRule}
 
 /-- Search the original finite inventory and reconstruct every required
 source premise. No untrusted row or opaque choice function is invoked. -/
-def find? (language : LanguageDef) (category unit : String) : Option (SelectedUnit language category unit) :=
+def find? (language : LanguageDef.Source) (category unit : String) : Option (SelectedUnit language category unit) :=
   match found : language.terms.find? (rowMatches category unit) with
   | none => none
   | some rule =>
@@ -346,7 +346,7 @@ theorem find?_complete (selected : SelectedUnit language category unit) :
     exact (rejected accepted).elim
   · exact ⟨_, rfl⟩
 
-theorem find?_exact (language : LanguageDef) (category unit : String) :
+theorem find?_exact (language : LanguageDef.Source) (category unit : String) :
     (∃ actual, find? language category unit = some actual) ↔ Nonempty (SelectedUnit language category unit) :=
   ⟨fun ⟨actual, _⟩ => ⟨actual⟩, fun ⟨selected⟩ => find?_complete selected⟩
 
@@ -380,7 +380,7 @@ theorem term_bind (selected : SelectedUnit language category unit) {Γ Δ : List
 
 /-- A local executable condition tests complete source rows. Equal labels,
 categories and arities alone do not establish this condition. -/
-def unique? (language : LanguageDef) (category unit : String) : Bool :=
+def unique? (language : LanguageDef.Source) (category unit : String) : Bool :=
   match language.terms.filter (rowMatches category unit) with
   | [] => true
   | first :: rest => rest.all (fun later => decide (later = first))
@@ -422,7 +422,7 @@ theorem unique?_complete
         exact List.mem_cons_of_mem _ member
       exact unique (ofFiltered secondMember) (ofFiltered firstMember)
 
-theorem unique?_exact (language : LanguageDef) (category unit : String) :
+theorem unique?_exact (language : LanguageDef.Source) (category unit : String) :
     unique? language category unit = true ↔
       ∀ first second : SelectedUnit language category unit, first.rule = second.rule :=
   ⟨fun accepted first second => unique?_sound accepted first second, unique?_complete⟩
@@ -469,7 +469,7 @@ end SelectedUnit
 
 /-- Validate an actual collection-algebra row and its authored unit inventory.
 The parameter name is submitted data and is checked against the literal row. -/
-def checkedAlgebra? (language : LanguageDef) (rule : GrammarRule) (kind : CollType)
+def checkedAlgebra? (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (parameter : String) :
     Option (PLift (AlgebraRule language rule kind algebra)) :=
   if member : rule ∈ language.terms then
@@ -494,7 +494,7 @@ def checkedAlgebra? (language : LanguageDef) (rule : GrammarRule) (kind : CollTy
     else none
   else none
 
-theorem checkedAlgebra?_complete {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+theorem checkedAlgebra?_complete {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
     {algebra : CollectionAlgebra} {parameter : String}
     (declaration : AlgebraRule language rule kind algebra)
     (shape : rule.params = [.simple parameter (.collection kind (.base rule.category))]) :
@@ -510,7 +510,7 @@ theorem checkedAlgebra?_complete {language : LanguageDef} {rule : GrammarRule} {
     simp only [found]
     exact ⟨⟨declaration⟩, True.intro⟩
 
-theorem checkedAlgebra?_exact (language : LanguageDef) (rule : GrammarRule) (kind : CollType)
+theorem checkedAlgebra?_exact (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (parameter : String) :
     (∃ receipt, checkedAlgebra? language rule kind algebra parameter = some receipt) ↔
       rule.params = [.simple parameter (.collection kind (.base rule.category))] ∧
@@ -531,7 +531,7 @@ theorem checkedAlgebra?_exact (language : LanguageDef) (rule : GrammarRule) (kin
 
 /-- The old mathematical choice is exposed only for comparison. Execution
 uses SelectedUnit.find? or an explicitly checked selected source row. -/
-noncomputable def originalUnit {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+noncomputable def originalUnit {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (unit : String) (isUnit : algebra.unit = some unit) : SelectedUnit language rule.category unit :=
   let found := declaration.unitAuthored unit isUnit
@@ -539,7 +539,7 @@ noncomputable def originalUnit {language : LanguageDef} (rule : GrammarRule) (ki
   let data := Classical.choose_spec found
   ⟨unitRule, data.1, data.2.1, data.2.2.1, data.2.2.2⟩
 
-noncomputable def declaredUnit {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+noncomputable def declaredUnit {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (unit : String) (isUnit : algebra.unit = some unit) {Γ : List TypeExpr} :
     Term (signatureOf language) Γ (.base rule.category) :=
@@ -548,7 +548,7 @@ noncomputable def declaredUnit {language : LanguageDef} (rule : GrammarRule) (ki
   let data := Classical.choose_spec found
   congrArg TypeExpr.base data.2.2.1 ▸ nullary unitRule data.1 data.2.2.2
 
-theorem erase_declaredUnit {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+theorem erase_declaredUnit {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (unit : String) (isUnit : algebra.unit = some unit) {Γ : List TypeExpr} :
     erase (declaredUnit (Γ := Γ) rule kind algebra declaration unit isUnit) = .apply unit [] := by
@@ -556,7 +556,7 @@ theorem erase_declaredUnit {language : LanguageDef} (rule : GrammarRule) (kind :
   rw [erase_type_cast, erase_nullary, (Classical.choose_spec
     (declaration.unitAuthored unit isUnit)).2.1]
 
-theorem originalUnit_term {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+theorem originalUnit_term {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (unit : String) (isUnit : algebra.unit = some unit) {Γ : List TypeExpr} :
     (originalUnit rule kind algebra declaration unit isUnit).term (Γ := Γ) =
@@ -564,7 +564,7 @@ theorem originalUnit_term {language : LanguageDef} (rule : GrammarRule) (kind : 
 
 /-- Local full-row uniqueness is sufficient for exact intrinsic agreement.
 No uniqueness assumption is required for the erased observer comparison. -/
-theorem selectedUnit_eq_original_of_unique {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+theorem selectedUnit_eq_original_of_unique {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (unit : String) (isUnit : algebra.unit = some unit)
     (unique : SelectedUnit.unique? language rule.category unit = true)
@@ -573,7 +573,7 @@ theorem selectedUnit_eq_original_of_unique {language : LanguageDef} (rule : Gram
   (SelectedUnit.term_equal_of_unique unique selected (originalUnit rule kind algebra declaration unit isUnit)).trans
     (originalUnit_term rule kind algebra declaration unit isUnit)
 
-def unitEliminationWith {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+def unitEliminationWith {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -596,7 +596,7 @@ def unitEliminationWith {language : LanguageDef} (rule : GrammarRule) (kind : Co
         (pre ++ selected.term :: post)))
   sameCategory := rfl
 
-def emptyUnitWith {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+def emptyUnitWith {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -616,7 +616,7 @@ def emptyUnitWith {language : LanguageDef} (rule : GrammarRule) (kind : CollType
         exact sorted_node (Γ := Γ) rule declaration.authored parameter kind shape [])
   sameCategory := rfl
 
-noncomputable def unitElimination {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+noncomputable def unitElimination {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -626,7 +626,7 @@ noncomputable def unitElimination {language : LanguageDef} (rule : GrammarRule) 
   unitEliminationWith rule kind algebra declaration parameter shape unit isUnit
     (originalUnit rule kind algebra declaration unit isUnit) pre post
 
-noncomputable def emptyUnit {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
+noncomputable def emptyUnit {language : LanguageDef.Source} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
@@ -637,10 +637,10 @@ noncomputable def emptyUnit {language : LanguageDef} (rule : GrammarRule) (kind 
 
 /-- Every declaring-rule-certified family axiom has its full contextual law
 in the actual constructed binding quotient. -/
-noncomputable abbrev algebra (language : LanguageDef) :=
+noncomputable abbrev algebra (language : LanguageDef.Source) :=
   BindingEquationFamilyModel.algebra (family language)
 
-theorem full_contextual_satisfaction (language : LanguageDef) :
+theorem full_contextual_satisfaction (language : LanguageDef.Source) :
     BindingEquationFamilyModel.Satisfies (algebra language) (family language) :=
   BindingEquationFamilyModel.algebra_satisfies (family language)
 
@@ -658,7 +658,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
 /-- Check all actual base-result algebra choices of the role-aware traversal.
 Each nonempty request is discharged by the existing literal-row and unit checker. -/
-def checkSourceAlgebras (laws : List Laws) (language : LanguageDef) : Bool :=
+def checkSourceAlgebras (laws : List Laws) (language : LanguageDef.Source) : Bool :=
   language.terms.all fun rule =>
     match rule.bareParams with
     | [.simple parameter (.collection kind (.base category))] =>
@@ -669,7 +669,7 @@ def checkSourceAlgebras (laws : List Laws) (language : LanguageDef) : Bool :=
         else true
     | _ => true
 
-theorem checkSourceAlgebras_sound {laws : List Laws} {language : LanguageDef}
+theorem checkSourceAlgebras_sound {laws : List Laws} {language : LanguageDef.Source}
     (accepted : checkSourceAlgebras laws language = true) : SourceAlgebras laws language := by
   intro rule member kind parameter law shape found
   have rowChecked := List.all_eq_true.mp accepted rule member
@@ -677,7 +677,7 @@ theorem checkSourceAlgebras_sound {laws : List Laws} {language : LanguageDef}
   obtain ⟨receipt, _⟩ := Option.isSome_iff_exists.mp rowChecked
   exact receipt.down
 
-theorem checkSourceAlgebras_complete {laws : List Laws} {language : LanguageDef}
+theorem checkSourceAlgebras_complete {laws : List Laws} {language : LanguageDef.Source}
     (authorized : SourceAlgebras laws language) : checkSourceAlgebras laws language = true := by
   apply List.all_eq_true.mpr
   intro rule member
@@ -696,19 +696,19 @@ theorem checkSourceAlgebras_complete {laws : List Laws} {language : LanguageDef}
     · simp only [same, ite_false]
   next => rfl
 
-theorem checkSourceAlgebras_exact (laws : List Laws) (language : LanguageDef) :
+theorem checkSourceAlgebras_exact (laws : List Laws) (language : LanguageDef.Source) :
     checkSourceAlgebras laws language = true ↔ SourceAlgebras laws language :=
   ⟨checkSourceAlgebras_sound, checkSourceAlgebras_complete⟩
 
 /-- A finite proof-producing source-law receipt. Validation does not select
 an internal matching policy or authorize a compiler profile. -/
-def checkedSourceAlgebras? (laws : List Laws) (language : LanguageDef) :
+def checkedSourceAlgebras? (laws : List Laws) (language : LanguageDef.Source) :
     Option (PLift (SourceAlgebras laws language)) :=
   if accepted : checkSourceAlgebras laws language = true then
     some ⟨checkSourceAlgebras_sound accepted⟩
   else none
 
-theorem checkedSourceAlgebras?_exact (laws : List Laws) (language : LanguageDef) :
+theorem checkedSourceAlgebras?_exact (laws : List Laws) (language : LanguageDef.Source) :
     (∃ receipt, checkedSourceAlgebras? laws language = some receipt) ↔ SourceAlgebras laws language := by
   constructor
   · rintro ⟨receipt, _⟩

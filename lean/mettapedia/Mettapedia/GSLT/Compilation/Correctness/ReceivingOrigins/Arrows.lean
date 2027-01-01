@@ -65,9 +65,9 @@ open Mettapedia.GSLT.Control.OperatorTemplates.Typing (signature carriers struct
 /-! ## The entries, read from their elaboration -/
 
 /-- The elaborated language of an entry theory of `argument_partitions`. -/
-def entryLanguage (thy : String) : LanguageDef :=
+def entryLanguage (thy : String) : LanguageDef.Source :=
   (Cases.stage Cases.ArgumentPartitions.library Cases.ArgumentPartitions.module thy).getD
-    (LanguageDef.empty thy)
+    (LanguageDef.Source.empty thy)
 
 /-- `B ↦ Items(A, Done)`, spelled as the entries represent `Items`: a bare collection. -/
 def bareExpand (kind : CollType) : Action :=
@@ -122,7 +122,7 @@ theorem passes_refused {f : Action} {r t : RewriteRule} (h : read r = none) :
 
 /-- **A source rule that is not a head rule fails the check of rules**, for every specification,
 every order of target rules and every target language. -/
-theorem reads_refused {f : Action} {order : List ℕ} {l k : LanguageDef}
+theorem reads_refused {f : Action} {order : List ℕ} {l k : LanguageDef.Source}
     (i : Fin l.rewrites.length) (h : read (l.rewrites.get i) = none) :
     reads f order l k = false := by
   cases ok : reads f order l k with
@@ -224,8 +224,8 @@ theorem symbols_keep_notation_entries : ∀ e ∈ Cases.entries, ∀ e' ∈ Case
     ∀ (S T : Stage) (f : AuthoredStages.SymbolMap S T), S.definition = entryLanguage e.1 →
       T.definition = entryLanguage e'.1 → f.presentation.symbols.constructor "B" ≠ "A" :=
   fun e he e' he' S T f source target =>
-    symbols_keep_notation e he e' he' S T f (congrArg LanguageDef.terms source)
-      (congrArg LanguageDef.terms target)
+    symbols_keep_notation e he e' he' S T f (congrArg LanguageDef.Source.terms source)
+      (congrArg LanguageDef.Source.terms target)
 
 /-! ## Permutations of fields -/
 
@@ -361,7 +361,7 @@ theorem constant_action {old new : GrammarRule} (r : Image old new)
 are constants of one sort, `B` declared once, and every declaration kept; every rule is linear,
 every law is linear in both orientations, and `B ↦ A` fixes every rule and law; no collection
 law has `A` or `B` as its unit. -/
-def Identifies (l : LanguageDef) : Prop :=
+def Identifies (l : LanguageDef.Source) : Prop :=
   (∃ old ∈ l.terms, ∃ new ∈ l.terms, old.label = "B" ∧ new.label = "A" ∧ old.params = [] ∧
     new.params = [] ∧ old.category = new.category ∧
     LanguageDef.WellSorted.usesBareCollection? old =
@@ -378,7 +378,7 @@ def Identifies (l : LanguageDef) : Prop :=
   ∀ law ∈ Mettapedia.OSLF.MeTTaIL.CollectionLaws.declared l,
     law.unit ≠ some "A" ∧ law.unit ≠ some "B"
 
-instance (l : LanguageDef) : Decidable (Identifies l) := by
+instance (l : LanguageDef.Source) : Decidable (Identifies l) := by
   unfold Identifies
   infer_instance
 
@@ -422,7 +422,7 @@ theorem set_unlinked_entry {old new : GrammarRule} (r : Image old new) (S T : St
 from the declaration of `B` to that of `A`, whose action is `B ↦ A`, its program and its laws from
 the language to itself, and its frames on the compatible places. The plan replaces `B` by `A` and
 keeps every rule and every law. -/
-theorem identifies_link (l : LanguageDef) (hl : Identifies l) :
+theorem identifies_link (l : LanguageDef.Source) (hl : Identifies l) :
     ∃ old ∈ l.terms, ∃ new ∈ l.terms, ∃ r : Image old new, r.action = Descent.identify ∧
       Nonempty (Program r l l) ∧ ReplacementInterpretations.Program.Laws r l l ∧
       Frames r.action (ContextualReduction.compatible l) (ContextualReduction.compatible l) := by
@@ -465,7 +465,7 @@ theorem identifies_link (l : LanguageDef) (hl : Identifies l) :
 meets `Identifies`, the plan of `identifies_link` gives, for every stage whose language it is, with
 no external relations and the compatible places, a generated arrow from the stage to itself whose
 action on terms is the identification. -/
-theorem permutation_identifies (l : LanguageDef) (hl : Identifies l) :
+theorem permutation_identifies (l : LanguageDef.Source) (hl : Identifies l) :
     ∃ old ∈ l.terms, ∃ new ∈ l.terms, ∃ r : Image old new, r.action = Descent.identify ∧
       ∀ S : Stage, S.definition = l → S.provider = .empty →
         S.places = ContextualReduction.compatible S.definition →

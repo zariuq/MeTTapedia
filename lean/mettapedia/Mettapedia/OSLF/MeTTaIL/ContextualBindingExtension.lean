@@ -45,7 +45,7 @@ theorem bindingsExtends_of_merge_right {first second result : Bindings}
 premise forms have no outputs and cannot grant an extension or an overwrite,
 and a quantified premise passes its bindings on unchanged. -/
 theorem engineBasePremises_bindingsExtends
-    {env : RelationEnv} {language : LanguageDef} {initial final : Bindings} {premise : Premise}
+    {env : RelationEnv} {language : LanguageDef.Source} {initial final : Bindings} {premise : Premise}
     (member : final ∈ engineBasePremises env language initial premise) :
     BindingsExtends initial final := by
   cases premise with
@@ -64,7 +64,7 @@ theorem engineBasePremises_bindingsExtends
       exact bindingsExtends_refl initial
 
 theorem PremiseAt.bindingsExtends
-    {env : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {env : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premise : Premise}
     (event : PremiseAt (engineBasePremises env) language fuel initial premise final) :
     BindingsExtends initial final := by
@@ -76,7 +76,7 @@ theorem PremiseAt.bindingsExtends
   | scopedRoot _ _ _ merged => exact bindingsExtends_of_merge merged
 
 theorem PremisesAt.bindingsExtends
-    {env : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {env : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premises : List Premise}
     (events : PremisesAt (engineBasePremises env) language fuel initial premises final) :
     BindingsExtends initial final := by
@@ -92,7 +92,7 @@ theorem PremisesAt.bindingsExtends
 captures. The syntactic well-formedness requirement is the existing match
 contract, rather than an assumption that the desired reconstruction holds. -/
 theorem PremisesAt.reconstruct_matched
-    {env : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {env : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premises : List Premise} {schema source : Pattern}
     (events : PremisesAt (engineBasePremises env) language fuel initial premises final)
     (matched : MatchRel schema source initial)
@@ -103,7 +103,7 @@ theorem PremisesAt.reconstruct_matched
 /-- Recover the actual stage at which a retained premise was evaluated. Both
 the earlier seed and the resulting captures embed consistently in the run. -/
 theorem PremisesAt.premise_member
-    {env : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {env : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premises : List Premise} {selected : Premise}
     (events : PremisesAt (engineBasePremises env) language fuel initial premises final)
     (member : selected ∈ premises) :
@@ -126,7 +126,7 @@ theorem PremisesAt.premise_member
 is read at the original stage; once ground, it can also be read at the final
 stage without changing the actual contextual step. -/
 theorem PremisesAt.congruence_member
-    {env : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {env : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premises : List Premise} {source target : Pattern}
     (events : PremisesAt (engineBasePremises env) language fuel initial premises final)
     (member : .congruence source target ∈ premises)

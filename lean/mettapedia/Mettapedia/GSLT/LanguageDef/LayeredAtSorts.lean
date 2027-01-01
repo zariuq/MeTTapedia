@@ -49,10 +49,10 @@ open Mettapedia.GSLT.LanguageDef.RewriteFirings
 
 section Equal
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {type : TypeExpr} {first second : Pattern}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {type : TypeExpr} {first second : Pattern}
 
 /-- **Equal as terms of one type**, by equations each of which is used at its own sort. -/
-def EqualAt (base : BasePremiseEvaluator) (language : LanguageDef) (type : TypeExpr) : Pattern → Pattern → Prop :=
+def EqualAt (base : BasePremiseEvaluator) (language : LanguageDef.Source) (type : TypeExpr) : Pattern → Pattern → Prop :=
   Relation.EqvGen (SortedEquationContextStep base language [] type)
 
 theorem target_typed {bound : List TypeExpr} (step : SortedEquationContextStep base language bound type first second) :
@@ -75,7 +75,7 @@ end Equal
 /-! ## Sorts that no equation is about -/
 
 /-- The pattern begins with a word of another sort than these, or with no word; it is no substitution. -/
-def beginsOutside (sorts : List String) (language : LanguageDef) : Pattern → Bool
+def beginsOutside (sorts : List String) (language : LanguageDef.Source) : Pattern → Bool
   | .apply label _ => language.terms.all fun rule => rule.label != label || !sorts.contains rule.category
   | .subst _ _ => false
   | _ => true
@@ -83,19 +83,19 @@ def beginsOutside (sorts : List String) (language : LanguageDef) : Pattern → B
 /-- **The equation is not about these sorts**: none of its variables has one of them, and neither side begins with a
 word of one of them. Nothing is asked of its form: it may have conditions, rests of collections, and variables that move
 across binders. -/
-def outside (sorts : List String) (language : LanguageDef) (equation : Equation) : Bool :=
+def outside (sorts : List String) (language : LanguageDef.Source) (equation : Equation) : Bool :=
   equation.typeContext.all (fun entry => sorts.all fun sort => entry.2 != .base sort) &&
     beginsOutside sorts language equation.left && beginsOutside sorts language equation.right
 
 /-- No constructor of one of these sorts is written as a bare collection. -/
-def constructed (sorts : List String) (language : LanguageDef) : Bool :=
+def constructed (sorts : List String) (language : LanguageDef.Source) : Bool :=
   language.terms.all fun rule => !sorts.contains rule.category || match rule.bareParams with
     | [.simple _ (.collection _ _)] => false
     | _ => true
 
 section Outside
 
-variable {sorts : List String} {language : LanguageDef} {type : TypeExpr} {bound : List TypeExpr} {sort : String}
+variable {sorts : List String} {language : LanguageDef.Source} {type : TypeExpr} {bound : List TypeExpr} {sort : String}
 
 /-- An equation that is not about a sort has no instance at it. -/
 theorem side_outside (plain : constructed sorts language = true) {equation : Equation}
@@ -143,14 +143,14 @@ end Outside
 
 /-- **Terms beside purses are new**: the word for pairs takes a term of the sort `sort` and a purse, no other word makes
 something of the sort of pairs, and no equation is about this sort. -/
-structure PairNew (w : Purse) (sort : String) (language : LanguageDef) : Prop where
+structure PairNew (w : Purse) (sort : String) (language : LanguageDef.Source) : Prop where
   pair : ∀ rule ∈ language.terms, rule.label = w.pair → TypeExpr.base rule.category = w.pairSort ∧
     ∃ first second, rule.params = [.simple first (.base sort), .simple second w.purseSort]
   only : ∀ rule ∈ language.terms, TypeExpr.base rule.category = w.pairSort → rule.label = w.pair
   equations : ∃ name, w.pairSort = .base name ∧ ∀ equation ∈ language.equations, outside [name] language equation = true
 
 /-- The same as a computation. -/
-def pairNew (w : Purse) (sort : String) (language : LanguageDef) : Bool :=
+def pairNew (w : Purse) (sort : String) (language : LanguageDef.Source) : Bool :=
   (language.terms.all fun rule => if rule.label = w.pair then TypeExpr.base rule.category == w.pairSort &&
       match rule.params with
       | [.simple _ first, .simple _ second] => first == .base sort && second == w.purseSort
@@ -160,7 +160,7 @@ def pairNew (w : Purse) (sort : String) (language : LanguageDef) : Bool :=
   | .base name => language.equations.all (outside [name] language)
   | _ => false
 
-theorem pairNew_sound {w : Purse} {sort : String} {language : LanguageDef} (checked : pairNew w sort language = true) :
+theorem pairNew_sound {w : Purse} {sort : String} {language : LanguageDef.Source} (checked : pairNew w sort language = true) :
     PairNew w sort language := by
   simp only [pairNew, Bool.and_eq_true] at checked
   obtain ⟨words, equations⟩ := checked
@@ -183,7 +183,7 @@ theorem pairNew_sound {w : Purse} {sort : String} {language : LanguageDef} (chec
 
 section Pairs
 
-variable {base : BasePremiseEvaluator} {w : Purse} {sort : String} {language : LanguageDef} {type : TypeExpr}
+variable {base : BasePremiseEvaluator} {w : Purse} {sort : String} {language : LanguageDef.Source} {type : TypeExpr}
   {bound : List TypeExpr}
 
 theorem PairNew.type_of_pair (new : PairNew w sort language) {free : FreeTypeContext} {term purse : Pattern}
@@ -239,7 +239,7 @@ theorem PairNew.no_generator (new : PairNew w sort language) {first second term 
     | emptyUnit _ _ => exact ⟨value, by simp [Purse.beside]⟩
 
 /-- A step in one part of a pair. -/
-def PartStep (base : BasePremiseEvaluator) (w : Purse) (sort : String) (language : LanguageDef)
+def PartStep (base : BasePremiseEvaluator) (w : Purse) (sort : String) (language : LanguageDef.Source)
     (term purse next rest : Pattern) : Prop :=
   (SortedEquationContextStep base language [] (.base sort) term next ∧ purse = rest) ∨
     (term = next ∧ SortedEquationContextStep base language [] w.purseSort purse rest)
@@ -418,14 +418,14 @@ end Pairs
 /-! ## Purses that are equal only to themselves -/
 
 /-- What stands at one of these sorts is built from their words, and these are applied to terms of these sorts only. -/
-def closed (sorts : List String) (language : LanguageDef) : Bool :=
+def closed (sorts : List String) (language : LanguageDef.Source) : Bool :=
   language.terms.all fun rule => !sorts.contains rule.category || rule.params.all fun
     | .simple _ (.base sort) => sorts.contains sort
     | _ => false
 
 section Closed
 
-variable {base : BasePremiseEvaluator} {sorts : List String} {language : LanguageDef} {sort : String}
+variable {base : BasePremiseEvaluator} {sorts : List String} {language : LanguageDef.Source} {sort : String}
 
 theorem closed_parameter (shut : closed sorts language = true) {rule : GrammarRule} (listed : rule ∈ language.terms)
     (inside : rule.category ∈ sorts) {parameter : TermParam} (present : parameter ∈ rule.params) :
@@ -542,12 +542,12 @@ end Closed
 /-! ## The equations do not depend on the rewrites -/
 
 /-- No equation asks for a step. -/
-def Resting (language : LanguageDef) : Prop :=
+def Resting (language : LanguageDef.Source) : Prop :=
   ∀ equation ∈ language.equations, ∀ condition ∈ equation.premises, still condition = true
 
 section Mono
 
-variable {relations : RelationEnv} {small large : LanguageDef}
+variable {relations : RelationEnv} {small large : LanguageDef.Source}
 
 theorem premise_same {condition : Premise} : ∀ {fuel : ℕ} {bindings result : Bindings}, still condition = true →
     PremiseAt (engineBasePremises relations) small fuel bindings condition result →
@@ -669,7 +669,7 @@ end Mono
 
 section Layer
 
-variable (base : BasePremiseEvaluator) (language : LanguageDef) (type : TypeExpr)
+variable (base : BasePremiseEvaluator) (language : LanguageDef.Source) (type : TypeExpr)
 
 /-- **A language at one of its types**: its steps, up to equations each of which is used at its own sort. -/
 def theoryAt : GSLT where
@@ -709,7 +709,7 @@ end Layer
 
 section Theorem
 
-variable {relations : RelationEnv} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef} {sort : String}
+variable {relations : RelationEnv} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef.Source} {sort : String}
 
 /-- **A step of the definition with a purse, up to the equations, is one between pairs of equal parts.** -/
 theorem modulo_parts (fit : FitsAll w toll language) (new : PairNew w sort (withWords w language))
@@ -850,14 +850,14 @@ end Theorem
 /-- **May a purse be laid over a language whose equations have sorts?** The language steps at one sort, this sort stands
 beside a purse in the declaration of the pair, the purse can be written into each rewrite, the pair is new, and no
 equation asks for a step. -/
-def acceptsAtSorts (w : Purse) (toll : RewriteRule → Toll) (sort : String) (language : LanguageDef) : Bool :=
+def acceptsAtSorts (w : Purse) (toll : RewriteRule → Toll) (sort : String) (language : LanguageDef.Source) : Bool :=
   stepsAt sort language && pairs w sort && language.rewrites.all (fun rewrite => fits w (toll rewrite) rewrite) &&
     pairNew w sort (withWords w language) &&
     language.equations.all fun equation => equation.premises.all still
 
 /-- **Does each purse stay what it is?** The purse stands at one of these sorts, what stands at them is built from their
 words only, and no equation is about them. -/
-def keepsPurses (sorts : List String) (w : Purse) (language : LanguageDef) : Bool :=
+def keepsPurses (sorts : List String) (w : Purse) (language : LanguageDef.Source) : Bool :=
   (match w.purseSort with
     | .base own => sorts.contains own
     | _ => false) &&
@@ -865,7 +865,7 @@ def keepsPurses (sorts : List String) (w : Purse) (language : LanguageDef) : Boo
 
 section Check
 
-variable {relations : RelationEnv} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef} {sort : String}
+variable {relations : RelationEnv} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef.Source} {sort : String}
   {term next before after : Pattern}
 
 theorem acceptsAtSorts_parts (checked : acceptsAtSorts w toll sort language = true) :
@@ -917,7 +917,7 @@ end Check
 
 namespace Controls
 
-theorem typed_of_check {language : LanguageDef} {pattern : Pattern} {type : TypeExpr}
+theorem typed_of_check {language : LanguageDef.Source} {pattern : Pattern} {type : TypeExpr}
     (checked : checkHasType language FreeTypeContext.empty [] pattern type = true) :
     HasType language FreeTypeContext.empty [] pattern type := checkHasType_sound checked
 
@@ -927,7 +927,7 @@ theorem allEqual_accepted : acceptsAtSorts gas costs "T" allEqual = true ∧
     keepsPurses ["Gas", "Token"] gas allEqual = true ∧ accepts gas costs "T" allEqual = false := by decide +kernel
 
 /-- Terms side by side, and a name that is bound, as in process calculi. -/
-def binding : LanguageDef := { wrapping with
+def binding : LanguageDef.Source := { wrapping with
   types := ["T", "Name"]
   terms := wrapping.terms ++ [
     { label := "par", category := "T", params := [.simple "ps" (.collection .hashBag (.base "T"))],
@@ -972,7 +972,7 @@ theorem about_purses_seen : keepsPurses ["Gas", "Token"] gas { binding with equa
     acceptsAtSorts gas costs "T" { binding with equations := [onePair] } = false := by decide +kernel
 
 /-- Each firing of this language costs a coin. -/
-theorem costs_something {language : LanguageDef} (rewrites : language.rewrites = wrapping.rewrites) : ∀ {depth : ℕ}
+theorem costs_something {language : LanguageDef.Source} (rewrites : language.rewrites = wrapping.rewrites) : ∀ {depth : ℕ}
     {source target : Pattern} {firing : Firing}, StepFires base language depth source target firing →
       bill price firing ≠ []
   | _, _, _, _, .rewrite listed _ conditions _ => by

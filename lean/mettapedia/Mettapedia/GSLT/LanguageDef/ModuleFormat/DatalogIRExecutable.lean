@@ -108,7 +108,7 @@ def scalarDiagnostic? (program : Program) (pools : Pools) : Option String :=
 structure Prepared where
   source : Program
   vocabulary : Pools
-  compiled : LanguageDef
+  compiled : LanguageDef.Source
   seedFacts : List Pattern
   staticRows : List GeneralPremise.ProviderRow
   deriving Repr

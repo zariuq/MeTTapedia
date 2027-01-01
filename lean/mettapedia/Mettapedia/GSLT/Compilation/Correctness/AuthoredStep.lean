@@ -32,7 +32,7 @@ variable {e : Entry}
 /-- A proposal specifies all declarations independently of the proof
 being checked. It cannot supply an interpreted set of rules. -/
 structure Submission (e : Entry) where
-  input : LanguageDef
+  input : LanguageDef.Source
   origin : Input e input
   proposals : Reading input
   choices : Offers proposals

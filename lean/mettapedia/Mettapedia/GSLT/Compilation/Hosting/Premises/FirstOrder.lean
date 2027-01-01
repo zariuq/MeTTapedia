@@ -395,7 +395,7 @@ theorem asksNothing_iff {program : List Clause} :
 
 section Compiled
 
-variable {language : LanguageDef} {supply : List String} {program : List Clause}
+variable {language : LanguageDef.Source} {supply : List String} {program : List Clause}
 
 /-- **The compiled clauses of a first-order language ask nothing.** -/
 theorem asksNothing_of_firstOrder (computed : EquationRules.clausesOf language supply = .ok program)
@@ -457,7 +457,7 @@ end Compiled
 
 /-- **The flat root compiler accepts first-order rules only**: every rule of a language that
 `RootRewritesOnTheStep.compile` accepts is first-order and premise-free. -/
-theorem flatRoot_rules {language : LanguageDef} {schemas : List (Tm × Tm)}
+theorem flatRoot_rules {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas) :
     ∀ rule ∈ language.rewrites, firstOrderRule rule = true := by
   intro rule member
@@ -467,11 +467,11 @@ theorem flatRoot_rules {language : LanguageDef} {schemas : List (Tm × Tm)}
 
 /-- **The same, in the canonical presentation**: every rule of the canonical presentation of a language that
 `RootRewritesOnTheStep.compile` accepts is first-order and premise-free. -/
-theorem flatRoot_firstOrder {language : LanguageDef} {schemas : List (Tm × Tm)}
+theorem flatRoot_firstOrder {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas) :
     ∀ rule ∈ language.eraseBinderMetadata.rewrites, firstOrderRule rule = true := by
   intro rule member
-  simp only [LanguageDef.eraseBinderMetadata, List.mem_map] at member
+  simp only [LanguageDef.Source.eraseBinderMetadata, List.mem_map] at member
   obtain ⟨original, inOriginal, rfl⟩ := member
   obtain ⟨schema, -, origin⟩ :=
     RootRewritesOnTheStep.exists_schema (RootRewritesOnTheStep.compile_origins compiled) inOriginal
@@ -483,7 +483,7 @@ theorem flatRoot_firstOrder {language : LanguageDef} {schemas : List (Tm × Tm)}
 /-- **A language that both compilers accept is hosted strictly rule by rule**: when the flat root compiler accepts a
 language and the uniform compiler compiles its canonical presentation, which is equation-free, the run rule by rule is a
 strict weak correspondence with the moves, related exactly at images. -/
-theorem flatRoot_perRule_strict (R : Relations) {language : LanguageDef} {schemas : List (Tm × Tm)}
+theorem flatRoot_perRule_strict (R : Relations) {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas) {supply : List String}
     {program : List Clause} (computed : EquationRules.clausesOf language.eraseBinderMetadata supply = .ok program)
     (free : language.eraseBinderMetadata.isEquationFree = true) :

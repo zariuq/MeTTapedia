@@ -95,7 +95,7 @@ theorem smallEnv_reads : BagForms.RespectsQueries smallEnv := by
   cases List.mem_singleton.mp served
   exact RootQueries.Preserves.copy (by simp [RootQueries.Preserves])
 
-private theorem depthsOf {l : LanguageDef} (verified : l.rewrites.all fun rule =>
+private theorem depthsOf {l : LanguageDef.Source} (verified : l.rewrites.all fun rule =>
     coincidentDepths (captureSites rule) (Inputs.schematic.sites rule)) :
     ∀ r ∈ l.rewrites, Fixed.SameDepths (captureSites r) (Inputs.schematic.sites r) :=
   fun _ m => sameDepths (List.all_eq_true.mp verified _ m)
@@ -109,7 +109,7 @@ def smallPickRule : RewriteRule :=
     left := .collection .hashSet [.collection .hashSet [.fvar "x", .fvar "y"] (some "inner")] none,
     right := .fvar "x", bindings := none }
 
-def smallPicking : LanguageDef :=
+def smallPicking : LanguageDef.Source :=
   { name := "SetReadings.SmallPicking", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [],
     rewrites := [smallPickRule] }
 
@@ -161,7 +161,7 @@ def smallRestRule : RewriteRule :=
     premises := [.forAll "rest" "y" (.relationQuery "small" [.fvar "y"])],
     left := .collection .hashSet [.fvar "x"] (some "rest"), right := .fvar "x", bindings := none }
 
-def smallRest : LanguageDef :=
+def smallRest : LanguageDef.Source :=
   { name := "SetReadings.SmallRest", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [],
     rewrites := [smallRestRule] }
 
@@ -217,15 +217,15 @@ def stalePickRule : RewriteRule :=
     premises := [.freshness ⟨"a", .apply "Pair" [.fvar "inner", .fvar "a"]⟩], left := innerPairLeft, right := .fvar "x",
     bindings := none }
 
-def freshPicking : LanguageDef :=
+def freshPicking : LanguageDef.Source :=
   { name := "SetReadings.FreshPicking", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [],
     rewrites := [freshPickRule] }
 
-def stalePicking : LanguageDef :=
+def stalePicking : LanguageDef.Source :=
   { name := "SetReadings.StalePicking", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [],
     rewrites := [stalePickRule] }
 
-theorem innerPairLeft_nested {language : LanguageDef} : NestedElement language "Set" [1, 3] innerPairLeft := by
+theorem innerPairLeft_nested {language : LanguageDef.Source} : NestedElement language "Set" [1, 3] innerPairLeft := by
   refine .set (by decide) fun outer outerMember => ?_
   rw [List.mem_singleton] at outerMember
   subst outerMember
@@ -298,7 +298,7 @@ def memberStepRule : RewriteRule :=
     left := .collection .hashSet [.fvar "x"] (some "rest"),
     right := .collection .hashSet [.fvar "y"] (some "rest"), bindings := none }
 
-def memberSteps : LanguageDef :=
+def memberSteps : LanguageDef.Source :=
   { name := "SetReadings.MemberSteps", types := [⟨"Set", .ast⟩], terms := [hfRule, setAtom "A", setAtom "B"],
     equations := [], rewrites := [doubleRule, memberStepRule] }
 
@@ -355,7 +355,7 @@ def scopedMemberStepRule : RewriteRule :=
   { memberStepRule with
     premises := [.scopedStep ⟨[], .base "Set", .fvar "x", .fvar "y"⟩] }
 
-def scopedMemberSteps : LanguageDef := { memberSteps with rewrites := [doubleRule, scopedMemberStepRule] }
+def scopedMemberSteps : LanguageDef.Source := { memberSteps with rewrites := [doubleRule, scopedMemberStepRule] }
 
 theorem scopedMemberSteps_language : StepSetLanguage RelationEnv.empty scopedMemberSteps hfRule 2 1 where
   hereditary := ⟨rfl, by decide, ⟨by simp [scopedMemberSteps, memberSteps], ⟨"members", rfl⟩, rfl⟩⟩

@@ -25,7 +25,7 @@ open DeclarationKeys (allTypes allTerms)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private flattened extended from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
 
-private theorem read_static_fields {l : LanguageDef} {s : Spec} {c : Code} {repr : LanguageDef}
+private theorem read_static_fields {l : LanguageDef.Source} {s : Spec} {c : Code} {repr : LanguageDef.Source}
     (valid : l.validate = []) (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     (em : emitFor l s false = .ok c) (read : withEntry [] c.module_ CheckedViews.rows = .ok repr) :
@@ -98,7 +98,7 @@ theorem qualified_emitted_contraction (m : Machine) (quiet : ∀ r ∈ m.languag
   have same : repr = withRows sig repr.equations repr.rewrites := by
     obtain ⟨name,types⟩ := fields
     cases repr
-    simp only [withRows,LanguageDef.mk.injEq] at *
+    simp only [withRows,LanguageDef.Source.mk.injEq] at *
     exact ⟨name,types,terms,trivial,trivial⟩
   have sortPass := infer_contraction l m.spec valid r q left right idx root decl vars
   change inferRuleSort sig [] w = .ok w at sortPass

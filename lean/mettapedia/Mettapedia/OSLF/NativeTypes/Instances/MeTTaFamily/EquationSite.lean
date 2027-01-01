@@ -120,7 +120,7 @@ theorem machine_seeded_types :
 /-! ## The program presentation -/
 
 /-- The sample program as an operational presentation. -/
-def program : LanguageDef := programLanguage "metta-program" sampleProgram
+def program : LanguageDef.Source := programLanguage "metta-program" sampleProgram
 
 /-- `(= (f $x) (g $x))`, the first equation. -/
 def forwarding : RewriteRule := equationRule 0 (call "f" (.var "x")) (call "g" (.var "x"))
@@ -190,7 +190,7 @@ def labelForwarding : RewriteRule where
   right := .apply "g" [.fvar "x"]
 
 /-- The same equation with the head read as a constructor label. -/
-def labelReading : LanguageDef where
+def labelReading : LanguageDef.Source where
   name := "metta-program-by-labels"
   types := ["Atom"]
   terms := [unaryLabel "f", unaryLabel "g"]
@@ -221,7 +221,7 @@ theorem prefix_noncontextual :
   exact .nil
 
 /-- The successors of a source, computed by the root frontier. -/
-theorem steps_iff (language : LanguageDef)
+theorem steps_iff (language : LanguageDef.Source)
     (noncontextual : ∀ rule ∈ language.rewrites, Mettapedia.OSLF.MeTTaIL.ContextualStep.NoncontextualPremises rule.premises)
     (source target : Pattern) :
     langReduces language source target ↔

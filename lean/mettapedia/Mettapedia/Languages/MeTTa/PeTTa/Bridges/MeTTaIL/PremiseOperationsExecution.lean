@@ -741,7 +741,7 @@ private theorem freshness_after_resolution (state : State) (name : String) (plan
 including name resolution and substitution of captured full-pattern payloads.
 The schema is the existing first-order plan fragment. -/
 theorem freshness_captured_returns (caller : Subst) (state : State)
-    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef)
+    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (plan : PatternPlan) (bindings : Bindings) (one two three : Atom)
     (captured : [one, two, three].map (applySubst caller) =
       [CettaWireAtom.encode (.string name), CettaWireAtom.encode (InferenceCettaWire.encodePattern plan.erase),
@@ -773,14 +773,10 @@ theorem freshness_captured_returns (caller : Subst) (state : State)
           | some (.fvar atom) => if Mettapedia.OSLF.MeTTaIL.Substitution.isFresh atom
               (applyBindings bindings plan.erase) then [bindings] else []
           | some _ => []) := by
-      change
-        (match (match bindings.lookup name with
-          | some (.fvar atom) => some atom
-          | some _ => none
-          | none => some name) with
-        | some atom => if Mettapedia.OSLF.MeTTaIL.Substitution.isFresh atom
-            (applyBindings bindings plan.erase) then [bindings] else []
-        | none => []) = _
+      change Mettapedia.OSLF.MeTTaIL.Engine.runCall relations language bindings
+        (.input name plan.erase) = _
+      rw [Mettapedia.OSLF.MeTTaIL.Engine.runCall_input,
+          Mettapedia.OSLF.MeTTaIL.Engine.resolveFreshVarName]
       cases found : bindings.lookup name with
       | none => rfl
       | some value => cases value <;> rfl
@@ -790,7 +786,7 @@ theorem freshness_captured_returns (caller : Subst) (state : State)
     | some value => cases value <;> simpa only [found, instantiate_eq_applyBindings] using composed
 
 theorem freshness_returns (state : State)
-    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef)
+    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (plan : PatternPlan) (bindings : Bindings) :
     PureReturns program [] state
       (a "gslt:premise:freshness" [encoded (.string name), patternValue plan.erase, bindingsValue bindings]) state
@@ -799,7 +795,7 @@ theorem freshness_returns (state : State)
   freshness_captured_returns [] state relations language name plan bindings _ _ _ (by simp)
 
 theorem freshness_completed_iff (state : State)
-    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef)
+    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (plan : PatternPlan) (bindings : Bindings)
     (after : State) (answers input output : List Atom) :
     (∃ fuel, run program fuel { state := state, control := .evaluate [] (a "gslt:premise:freshness"
@@ -812,7 +808,7 @@ theorem freshness_completed_iff (state : State)
     (freshness_returns state relations language name plan bindings) after answers input output
 
 theorem freshness_derivation_iff (state : State)
-    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef)
+    (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source)
     (name : String) (plan : PatternPlan) (bindings : Bindings)
     (after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program { state := state, control := .evaluate [] (a "gslt:premise:freshness"
@@ -1954,7 +1950,7 @@ inductive Input where
   | parameterType (parameter : TermParam)
   | parameterRepresentation (parameter : TermParam) (pattern : Pattern)
 
-def language : LanguageDef := LanguageDef.empty "CanonicalPremiseOperations"
+def language : LanguageDef.Source := LanguageDef.Source.empty "CanonicalPremiseOperations"
 
 def Input.queryTerm : Input → Term
   | .freeVariables pattern => .application "gslt:premise:free-vars" [InferenceCettaWire.encodePattern pattern]
@@ -2627,10 +2623,10 @@ private theorem boolean_branch_returns (caller : Subst) (state : State)
   · exact noReturned
   · exact yesReturned
 
-def hasValues (language : LanguageDef) (free : List (String × TypeExpr))
+def hasValues (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : List Atom :=
   [declarationsValue language.terms,freeValue free,boundValue bound,patternValue pattern,typeValue expected]
-def query (language : LanguageDef) (free : List (String × TypeExpr))
+def query (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Atom :=
   a "gslt:premise:type-has" (hasValues language free bound pattern expected)
 
@@ -2664,7 +2660,7 @@ private def elementCases : SpaceSemantics.Cases :=
 private theorem elements_shape : (rawEquation .elements).body =
     a "case" [v "elements",.expression (elementCases.map fun row => .expression [row.1,row.2])] := by kernel_reflexivity
 
-private theorem elements_returns_of (language : LanguageDef) (free : List (String × TypeExpr))
+private theorem elements_returns_of (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (elements : List Pattern) (elementType : TypeExpr) (state : State)
     (children : ∀ pattern ∈ elements, ∀ expected,
       PureReturns program [] state (query language free bound pattern expected) state
@@ -2715,7 +2711,7 @@ private theorem elements_returns_of (language : LanguageDef) (free : List (Strin
           first tail (grounded_returns program selected state (.bool false))
         simpa only [checkElementsHaveType,bool_and_as_if,RawHelper.head,Effects.boolean] using branch
 
-private theorem arguments_returns_of (language : LanguageDef) (free : List (String × TypeExpr))
+private theorem arguments_returns_of (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (arguments : List Pattern) (parameters : List TermParam) (state : State)
     (children : ∀ pattern ∈ arguments, ∀ expected,
       PureReturns program [] state (query language free bound pattern expected) state
@@ -2926,7 +2922,7 @@ private theorem constructor_parameters_return (caller : Subst) (state : State) (
         arguments (grounded_returns program selected state (.bool true)) rest
       cases argumentResult <;> simpa only [Bool.false_eq_true,ite_false,ite_true,Bool.false_or,Bool.true_or,notBare,constructorArgumentsBody,constructorNext,RawHelper.head,Effects.boolean] using checked
 
-private theorem constructors_returns_of (language : LanguageDef) (free : List (String × TypeExpr))
+private theorem constructors_returns_of (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (label : String) (arguments : List Pattern) (expected : TypeExpr)
     (remaining : List GrammarRule) (state : State)
     (children : ∀ pattern ∈ arguments, ∀ expected,
@@ -3083,7 +3079,7 @@ private theorem collection_fallback_selected (caller : Subst) (parameters : List
               Subst.lookup,ordinaryFresh]
 
 private theorem collection_parameters_return (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (elements : List Pattern) (rule : GrammarRule) (kind : CollType) (expected : TypeExpr) (restResult : Bool)
     (mode : rule.collectionRepresentation = .bare)
     (stored : [v "parameters",v "expected"].map (applySubst caller) =
@@ -3174,7 +3170,7 @@ private theorem collection_parameters_return (caller : Subst) (state : State)
       (by decide) (by simp [selected,applySubst,Subst.lookup])
       (by simpa only [absent,Bool.false_or,collectionNext,RawHelper.head] using restReturned)
 
-private theorem collections_returns_of (language : LanguageDef) (free : List (String × TypeExpr))
+private theorem collections_returns_of (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (kind : CollType) (elements : List Pattern) (expected : TypeExpr)
     (remaining : List GrammarRule) (state : State)
     (children : ∀ pattern ∈ elements, ∀ expected,
@@ -3336,7 +3332,7 @@ private theorem collection_type_fallback_selected (caller : Subst) (expected : T
   | _ => simp [typeCollectionCases,typeValue,typeTerm,CettaWireAtom.encode,CettaWireAtom.encodeMany,
       SpaceSemantics.selectCase,SpaceSemantics.matchValue,SpaceSemantics.matchValue.matchValues,matchAtom,Subst.lookup,fresh]
 
-private theorem has_branch_returns (language : LanguageDef) (free : List (String × TypeExpr))
+private theorem has_branch_returns (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) (state : State)
     (selected : Subst) (body : Atom)
     (selectedCase : SpaceSemantics.selectCase (rawEnvironment .has (hasValues language free bound pattern expected))
@@ -3356,7 +3352,7 @@ private theorem has_branch_returns (language : LanguageDef) (free : List (String
 /-- The actual retained typing program agrees on every original pattern.
 Every child call is derived by the original syntax induction, including
 ambient contexts extended by single and multiple binders. -/
-theorem check_has_type_returns (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_has_type_returns (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) (state : State) :
     PureReturns program [] state (query language free bound pattern expected) state
       (Effects.boolean (checkHasType language (FreeTypeContext.ofList free) bound pattern expected)) := by
@@ -3564,15 +3560,18 @@ theorem check_has_type_returns (language : LanguageDef) (free : List (String × 
                           | some element => checkElementsHaveType language (FreeTypeContext.ofList free) bound elements element) := by
                       cases expected with
                       | collection actual element => exact False.elim (supported ⟨actual,element,rfl⟩)
-                      | _ =>
+                      | base name =>
                           simp only [checkHasType,Option.isNone_none,Bool.true_and,Bool.false_or]
-                          all_goals
-                            congr 1 <;> funext rule <;> split <;> rename_i equation <;> simp only [equation]
+                          congr 1
+                          funext rule
+                          cases bareCollectionElementType? rule kind (.base name) <;> rfl
+                      | arrow | multiBinder =>
+                          simp only [checkHasType,Option.isNone_none,Bool.true_and,Bool.false_or]
+                          congr 1
                     simpa only [canonical,typeCollectionDeclarationBody,RawHelper.head] using returned
 
-/-- Ordered argument checking uses the same whole-pattern theorem for every
-argument; no child-check contract is assumed at this boundary. -/
-theorem check_arguments_have_types_returns (language : LanguageDef) (free : List (String × TypeExpr))
+/-- Ordered argument checking applies the whole-pattern theorem to each argument. -/
+theorem check_arguments_have_types_returns (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (arguments : List Pattern) (parameters : List TermParam) (state : State) :
     PureReturns program [] state
       (a "gslt:premise:type-arguments" [declarationsValue language.terms,freeValue free,boundValue bound,
@@ -3581,7 +3580,7 @@ theorem check_arguments_have_types_returns (language : LanguageDef) (free : List
   arguments_returns_of language free bound arguments parameters state
     (fun pattern _ expected => check_has_type_returns language free bound pattern expected state)
 
-theorem check_elements_have_type_returns (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_elements_have_type_returns (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (elements : List Pattern) (expected : TypeExpr) (state : State) :
     PureReturns program [] state
       (a "gslt:premise:type-elements" [declarationsValue language.terms,freeValue free,boundValue bound,
@@ -3591,7 +3590,7 @@ theorem check_elements_have_type_returns (language : LanguageDef) (free : List (
     (fun pattern _ expected => check_has_type_returns language free bound pattern expected state)
 
 theorem check_has_type_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (pattern : Pattern) (expected : TypeExpr) (one two three four five : Atom)
     (captured : [one,two,three,four,five].map (applySubst caller) =
       [declarationsValue language.terms,freeValue free,boundValue bound,patternValue pattern,typeValue expected]) :
@@ -3601,7 +3600,7 @@ theorem check_has_type_captured_returns (caller : Subst) (state : State)
     _ rfl captured (check_has_type_returns language free bound pattern expected state)
 
 theorem check_arguments_have_types_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (arguments : List Pattern) (parameters : List TermParam) (one two three four five : Atom)
     (captured : [one,two,three,four,five].map (applySubst caller) =
       [declarationsValue language.terms,freeValue free,boundValue bound,patternsValue arguments,parametersValue parameters]) :
@@ -3612,7 +3611,7 @@ theorem check_arguments_have_types_captured_returns (caller : Subst) (state : St
     _ rfl captured (check_arguments_have_types_returns language free bound arguments parameters state)
 
 theorem check_elements_have_type_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (elements : List Pattern) (expected : TypeExpr) (one two three four five : Atom)
     (captured : [one,two,three,four,five].map (applySubst caller) =
       [declarationsValue language.terms,freeValue free,boundValue bound,patternsValue elements,typeValue expected]) :
@@ -3624,7 +3623,7 @@ theorem check_elements_have_type_captured_returns (caller : Subst) (state : Stat
 
 /-- Completed execution exposes the exact original Boolean and unchanged
 state and I/O. A refusal is therefore an actual completed False result. -/
-theorem check_has_type_completed_iff (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_has_type_completed_iff (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (state after : State) (answers input output : List Atom) :
     (∃ fuel, run program fuel {state,control := .evaluate [] (query language free bound pattern expected)} =
@@ -3634,7 +3633,7 @@ theorem check_has_type_completed_iff (language : LanguageDef) (free : List (Stri
   pure_returns_completed_iff program [] state state _ _
     (check_has_type_returns language free bound pattern expected state) after answers input output
 
-theorem check_has_type_derivation_iff (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_has_type_derivation_iff (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (state after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program {state,control := .evaluate [] (query language free bound pattern expected)}
@@ -3645,7 +3644,7 @@ theorem check_has_type_derivation_iff (language : LanguageDef) (free : List (Str
     (check_has_type_returns language free bound pattern expected state) after answers input output
 
 /-- The semantic typing conclusion is earned from the actual completed run. -/
-theorem accepted_has_type {language : LanguageDef} {free : List (String × TypeExpr)}
+theorem accepted_has_type {language : LanguageDef.Source} {free : List (String × TypeExpr)}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr} {state : State}
     (accepted : DeclarativeSpec.Runs program {state,control := .evaluate [] (query language free bound pattern expected)}
       (.complete state [Effects.boolean true] [] [])) :
@@ -3658,7 +3657,7 @@ theorem accepted_has_type {language : LanguageDef} {free : List (String × TypeE
 
 /-- Completeness is the original checker's object-pattern completeness, with
 no widening to its schema-only substitution and collection-rest constructors. -/
-theorem accepted_iff_has_type (language : LanguageDef) (free : List (String × TypeExpr))
+theorem accepted_iff_has_type (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) (state : State)
     (object : isObjectPattern pattern = true) :
     DeclarativeSpec.Runs program {state,control := .evaluate [] (query language free bound pattern expected)}
@@ -3684,7 +3683,7 @@ theorem accepted_iff_has_type (language : LanguageDef) (free : List (String × T
 
 /-- Captured execution keeps its caller environment distinct from the helper's
 fresh parameter frame, while exposing the same state and I/O observation. -/
-theorem check_has_type_captured_derivation_iff (caller : Subst) (language : LanguageDef)
+theorem check_has_type_captured_derivation_iff (caller : Subst) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (one two three four five : Atom)
     (captured : [one,two,three,four,five].map (applySubst caller) =
@@ -3698,7 +3697,7 @@ theorem check_has_type_captured_derivation_iff (caller : Subst) (language : Lang
     (check_has_type_captured_returns caller state language free bound pattern expected one two three four five captured)
     after answers input output
 
-theorem check_arguments_have_types_completed_iff (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_arguments_have_types_completed_iff (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (arguments : List Pattern) (parameters : List TermParam)
     (state after : State) (answers input output : List Atom) :
     (∃ fuel, run program fuel {state,control := .evaluate [] (a "gslt:premise:type-arguments" [declarationsValue language.terms,freeValue free,boundValue bound,
@@ -3708,7 +3707,7 @@ theorem check_arguments_have_types_completed_iff (language : LanguageDef) (free 
   pure_returns_completed_iff program [] state state _ _
     (check_arguments_have_types_returns language free bound arguments parameters state) after answers input output
 
-theorem check_arguments_have_types_derivation_iff (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_arguments_have_types_derivation_iff (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (arguments : List Pattern) (parameters : List TermParam)
     (state after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program {state,control := .evaluate [] (a "gslt:premise:type-arguments" [declarationsValue language.terms,freeValue free,boundValue bound,
@@ -3718,7 +3717,7 @@ theorem check_arguments_have_types_derivation_iff (language : LanguageDef) (free
   pure_returns_derivation_iff program [] state state _ _
     (check_arguments_have_types_returns language free bound arguments parameters state) after answers input output
 
-theorem check_elements_have_type_completed_iff (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_elements_have_type_completed_iff (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (elements : List Pattern) (expected : TypeExpr)
     (state after : State) (answers input output : List Atom) :
     (∃ fuel, run program fuel {state,control := .evaluate [] (a "gslt:premise:type-elements" [declarationsValue language.terms,freeValue free,boundValue bound,
@@ -3728,7 +3727,7 @@ theorem check_elements_have_type_completed_iff (language : LanguageDef) (free : 
   pure_returns_completed_iff program [] state state _ _
     (check_elements_have_type_returns language free bound elements expected state) after answers input output
 
-theorem check_elements_have_type_derivation_iff (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_elements_have_type_derivation_iff (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (elements : List Pattern) (expected : TypeExpr)
     (state after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program {state,control := .evaluate [] (a "gslt:premise:type-elements" [declarationsValue language.terms,freeValue free,boundValue bound,
@@ -3745,7 +3744,7 @@ theorem check_elements_have_type_derivation_iff (language : LanguageDef) (free :
 #print axioms check_elements_have_type_derivation_iff
 
 /-- Captured calls complete with the exact original Boolean and untouched I/O. -/
-theorem check_has_type_captured_completed_iff (caller : Subst) (language : LanguageDef)
+theorem check_has_type_captured_completed_iff (caller : Subst) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (one two three four five : Atom)
     (captured : [one,two,three,four,five].map (applySubst caller) =
@@ -3767,7 +3766,7 @@ def expr : TypeExpr := .base "Expr"
 def nameType : TypeExpr := .base "Name"
 def declaration (label category : String) (params : List TermParam) : GrammarRule :=
   {label,category,params,syntaxPattern := []}
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {name := "DeclarationTypingControls",types := ["Expr","Name","Expressions"],
    terms := [declaration "zero" "Expr" [],declaration "overload" "Name" [],
      declaration "overload" "Expr" [],
@@ -4211,12 +4210,12 @@ private theorem open_shape : (rawEquation .open).body = openBody := by
 
 /-- The native admission call carries declarations and both typing contexts.
 Display metadata, object form and ordinary scope are checked independently. -/
-def openQuery (language : LanguageDef) (free : List (String × TypeExpr))
+def openQuery (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern) : Atom :=
   a "gslt:premise:open-well-sorted" [declarationsValue language.terms,
     freeValue free, boundValue bound, typeValue expected, patternValue pattern]
 
-theorem check_open_pattern_returns (language : LanguageDef)
+theorem check_open_pattern_returns (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) (state : State) :
     PureReturns program [] state (openQuery language free bound expected pattern) state
@@ -4273,7 +4272,7 @@ theorem check_open_pattern_returns (language : LanguageDef)
                         (by simp [caller, values, rawEnvironment, RawHelper.names, applySubst, Subst.lookup])
 
 theorem check_open_pattern_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr))
+    (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern)
     (one two three four five : Atom)
     (captured : [one, two, three, four, five].map (applySubst caller) =
@@ -4286,7 +4285,7 @@ theorem check_open_pattern_captured_returns (caller : Subst) (state : State)
   raw_capture .open caller state _ _ _ rfl captured
     (check_open_pattern_returns language free bound expected pattern state)
 
-theorem check_open_pattern_completed_iff (language : LanguageDef)
+theorem check_open_pattern_completed_iff (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) (state after : State)
     (answers input output : List Atom) :
@@ -4298,7 +4297,7 @@ theorem check_open_pattern_completed_iff (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (check_open_pattern_returns language free bound expected pattern state) after answers input output
 
-theorem check_open_pattern_derivation_iff (language : LanguageDef)
+theorem check_open_pattern_derivation_iff (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) (state after : State)
     (answers input output : List Atom) :
@@ -4310,7 +4309,7 @@ theorem check_open_pattern_derivation_iff (language : LanguageDef)
   pure_returns_derivation_iff program [] state state _ _
     (check_open_pattern_returns language free bound expected pattern state) after answers input output
 
-theorem accepted_open_pattern_iff (language : LanguageDef)
+theorem accepted_open_pattern_iff (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) (state : State) :
     DeclarativeSpec.Runs program {state, control := (.evaluate []
@@ -4337,7 +4336,7 @@ theorem accepted_open_pattern_iff (language : LanguageDef)
 
 /- The native representation needs only the declarations of free names that
 occur in this pattern; the source context itself may be arbitrary. -/
-theorem check_open_pattern_finite_free_returns (language : LanguageDef)
+theorem check_open_pattern_finite_free_returns (language : LanguageDef.Source)
     (free : WellSorted.FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) (state : State) :
     PureReturns program [] state
@@ -4346,7 +4345,7 @@ theorem check_open_pattern_finite_free_returns (language : LanguageDef)
   simpa only [WellSorted.checkOpenPatternWellSorted_finiteFree] using
     check_open_pattern_returns language (free.entriesOn pattern.freeFvarNames) bound expected pattern state
 
-theorem accepted_open_pattern_finite_free_iff (language : LanguageDef)
+theorem accepted_open_pattern_finite_free_iff (language : LanguageDef.Source)
     (free : WellSorted.FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) (state : State) :
     DeclarativeSpec.Runs program {state, control := (.evaluate []

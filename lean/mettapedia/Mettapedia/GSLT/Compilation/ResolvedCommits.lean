@@ -28,7 +28,7 @@ open DemandTransformation (AtRow current)
 open CompiledMoveObservations.Language (objectSystem row)
 open IndexedOperational (ExecutionPath)
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open RuleSyntax.ComputedConditions (Relations)
 open Uniform.DemandTransformation (Clause)
 
@@ -38,7 +38,7 @@ abbrev PhysicalWord {O : Type} [DecidableEq O] (R : Relations) (clauses : List C
     Split.Trace (gated (DemandCommitTraces.Occurrences.Occurs R clauses EquationRules.moves) advance)
       (physical,m) tags (finish,n) ∧ tags.filterMap id = word ∧ ReadsBag finish bag ∧ AtRow R clauses out bag
 
-abbrev SourceWord (env : RelationEnv) (lang : LanguageDef) (bound : List TypeExpr) (type : TypeExpr)
+abbrev SourceWord (env : RelationEnv) (lang : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr)
     (start : ObjectTerm lang bound type) (word : List Expr) (out : Expr) :=
   ∃ t, ∃ p : ExecutionPath (objectSystem env lang bound type) start t,
     StoppingMonitor.letters (CompiledMoveObservations.reading

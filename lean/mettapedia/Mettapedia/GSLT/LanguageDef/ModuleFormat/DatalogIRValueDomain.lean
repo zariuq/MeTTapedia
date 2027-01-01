@@ -39,7 +39,7 @@ theorem free_reference (pools : Join.Pools) (name sort : String)
 private theorem scalar_no_constructor : ∀ rule ∈ Query.baseLanguage.terms,
     ∀ sort ∈ scalarSorts, rule.category ≠ sort := by decide +kernel
 
-private theorem no_scalar_type (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+private theorem no_scalar_type (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (sort : String) (scalar : sort ∈ scalarSorts)
     (pattern : Pattern) (type : TypeExpr)
     (typed : HasType language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] pattern type)
@@ -69,7 +69,7 @@ private theorem value_parameters : ∀ rule ∈ Query.baseLanguage.terms, rule.c
     rule.params = [.simple "value" (.base "DlUnsigned")] ∨
     rule.params = [.simple "value" (.base "DlFloat")] := by decide +kernel
 
-private theorem scalar_argument_impossible (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+private theorem scalar_argument_impossible (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (name sort : String) (scalar : sort ∈ scalarSorts)
     (arguments : List Pattern)
     (typed : ArgumentsHaveTypes language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] arguments [.simple name (.base sort)])
@@ -88,7 +88,7 @@ private theorem value_no_bare (rule : GrammarRule) (member : rule ∈ Query.base
     cases representation : rule.collectionRepresentation <;>
     simp [GrammarRule.bareParams,representation,parameters] at shape
 
-theorem value_object_reference (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem value_object_reference (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (pattern : Pattern)
     (typed : HasType language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] pattern (.base "DlValue"))
     (object : isObjectPattern pattern = true) :
@@ -121,7 +121,7 @@ theorem value_object_reference (language : LanguageDef) (terms : language.terms 
       exact (value_no_bare rule member category ⟨name,kind,elementType,shape⟩).elim
   exact classify _ typed rfl object
 
-theorem value_reference (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem value_reference (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (pattern : Pattern)
     (typed : OpenPatternWellSorted language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlValue") pattern) :
     ∃ index, index < pools.literals.length ∧ pattern = Executable.valueRef index :=
@@ -133,7 +133,7 @@ private theorem fact_parameters : ∀ rule ∈ Query.baseLanguage.terms, rule.la
 private theorem tuple_parameters : ∀ rule ∈ Query.baseLanguage.terms, rule.label = "GroundTuple" →
     rule.params = [.simple "values" (.collection .vec (.base "DlValue"))] := by decide +kernel
 
-private theorem elements_references (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+private theorem elements_references (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (values : List Pattern)
     (typed : ElementsHaveType language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] values (.base "DlValue"))
     (objects : isObjectPatternList values = true) :
@@ -149,7 +149,7 @@ private theorem elements_references (language : LanguageDef) (terms : language.t
       · exact value_object_reference language terms pools other first pieces.1
       · exact ih rest pieces.2 other later
 
-theorem fact_values (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem fact_values (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (relation : Pattern) (values : List Pattern)
     (typed : HasType language (FreeTypeContext.ofList (Executable.freeTypes pools)) []
       (.apply "GroundFact" [relation,.apply "GroundTuple" [Join.vector values]]) (.base "DlStatement"))

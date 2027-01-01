@@ -640,7 +640,7 @@ theorem bindingLabels_matchRelationArgs :
 
 /-- **The built-in relations echo the query's own arguments.**  So they introduce
 no label the query did not already carry. -/
-theorem labelsList_builtinRelationTuples (lang : LanguageDef) (relation : String)
+theorem labelsList_builtinRelationTuples (lang : LanguageDef.Source) (relation : String)
     (arguments : List Pattern) {tuple : List Pattern}
     (member : tuple ∈ builtinRelationTuples lang relation arguments) :
     labelsList tuple ⊆ labelsList arguments := by
@@ -663,7 +663,7 @@ theorem labelsList_builtinRelationTuples (lang : LanguageDef) (relation : String
 /-- **So a relation query introduces only what its tuple carried.**  The tuple is
 named, so a presentation's obligation is a statement about the rows its relations
 can produce. -/
-theorem bindingLabels_relationQueryStep (env : RelationEnv) (lang : LanguageDef)
+theorem bindingLabels_relationQueryStep (env : RelationEnv) (lang : LanguageDef.Source)
     (bindings : Bindings) (relation : String) (arguments : List Pattern)
     {result : Bindings}
     (member : result ∈ relationQueryStep env lang bindings relation arguments) :

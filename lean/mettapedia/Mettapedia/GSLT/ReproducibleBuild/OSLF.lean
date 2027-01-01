@@ -34,7 +34,7 @@ universe uObserved uDeclared
 /-- The extra observation law required to turn OSLF operational
 correspondence into reproducibility transport. -/
 structure ObservedLanguageMorphism
-    (source target : LanguageDef) (Observed : Type uObserved) where
+    (source target : LanguageDef.Source) (Observed : Type uObserved) where
   morphism : LanguageMorphism source target Eq
   observeSource : Pattern → Observed
   observeTarget : Pattern → Observed
@@ -43,7 +43,7 @@ structure ObservedLanguageMorphism
 
 namespace ObservedLanguageMorphism
 
-variable {source target : LanguageDef} {Observed : Type uObserved}
+variable {source target : LanguageDef.Source} {Observed : Type uObserved}
 
 /-- Source multi-step reachability as a result-level relational build. -/
 def sourcePathBuild
@@ -232,7 +232,7 @@ theorem sourcePathBuild_fibre_subsingleton
 
 /-- Identity translation with exact endpoint observation is a substantive
 satisfying instance of the additional observation law. -/
-def identity (language : LanguageDef) :
+def identity (language : LanguageDef.Source) :
     ObservedLanguageMorphism language language Pattern where
   morphism := idLanguageMorphism language
   observeSource := id
@@ -245,7 +245,7 @@ end ObservedLanguageMorphism
 
 namespace Canary
 
-def language : LanguageDef := LanguageDef.empty "observation-canary"
+def language : LanguageDef.Source := LanguageDef.Source.empty "observation-canary"
 
 def badTargetObservation : Pattern → Pattern :=
   fun _ => .fvar "fixed"

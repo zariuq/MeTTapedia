@@ -50,7 +50,7 @@ it is open, since the executable also consults certified deciders for what the s
 def refines (expected exe : String) : Bool := exe == expected || (expected == "open" && exe != "open")
 
 /-- The executable's answer in brief, for a language with settings. -/
-def exeSummary (fuel : ℕ) (language : LanguageDef) (formula : Formula 0) (term : Pattern) (budget : ℕ) : String :=
+def exeSummary (fuel : ℕ) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (budget : ℕ) : String :=
   Verdicts.answerSummary (answerWith { fuel := fuel } language formula term budget)
 
 /-- **The λ grid's rows**: full β, premise fuel three, the finder's hints over two values. -/
@@ -62,8 +62,8 @@ def lambdaMatrixRows : List MatrixRow :=
 
 /-- The languages as the executable's files write them: under their own names, so that neither these nor the files'
 readings are the certified languages, and both are answered as written. -/
-def aliasedFile : LanguageDef := { CanonicalRegionControls.aliased with «name» := "AliasedAsWritten" }
-def wrappedFile : LanguageDef := { CanonicalUnwrapControls.wrapped with «name» := "WrappedAsWritten" }
+def aliasedFile : LanguageDef.Source := { CanonicalRegionControls.aliased with «name» := "AliasedAsWritten" }
+def wrappedFile : LanguageDef.Source := { CanonicalUnwrapControls.wrapped with «name» := "WrappedAsWritten" }
 
 /-- **The rows of the grid modulo `A = B`, as written.** -/
 def aliasMatrixRows : List MatrixRow :=

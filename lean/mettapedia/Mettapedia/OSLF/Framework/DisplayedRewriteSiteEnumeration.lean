@@ -378,7 +378,7 @@ end FocusedPatternOccurrence
 namespace DisplayedRewriteSite
 
 /-- All displayed occurrences belonging to one authored rewrite row. -/
-def enumerateRewrite (language : LanguageDef)
+def enumerateRewrite (language : LanguageDef.Source)
     (rewriteIndex : Fin language.rewrites.length) :
     DisplayedSiteSelection language :=
   (FocusedPatternOccurrence.enumerate
@@ -391,7 +391,7 @@ def enumerateRewrite (language : LanguageDef)
 
 /-- Every displayed occurrence of a rewrite belongs to that rewrite's full
 enumeration. -/
-theorem mem_enumerateRewrite {language : LanguageDef}
+theorem mem_enumerateRewrite {language : LanguageDef.Source}
     (site : DisplayedRewriteSite language) :
     site ∈ enumerateRewrite language site.rewriteIndex := by
   unfold enumerateRewrite
@@ -407,7 +407,7 @@ theorem mem_enumerateRewrite {language : LanguageDef}
 
 /-- A full rewrite-row request has exactly one site per physical node of its
 source pattern. -/
-theorem length_enumerateRewrite (language : LanguageDef)
+theorem length_enumerateRewrite (language : LanguageDef.Source)
     (rewriteIndex : Fin language.rewrites.length) :
     (enumerateRewrite language rewriteIndex).length =
       FocusedPatternOccurrence.physicalNodeCount
@@ -421,25 +421,25 @@ namespace DisplayedSiteSelection
 /-- The complete paper-style selection: every physical source occurrence of
 every authored rewrite, retaining rewrite order and preorder within each
 source pattern. -/
-def complete (language : LanguageDef) : DisplayedSiteSelection language :=
+def complete (language : LanguageDef.Source) : DisplayedSiteSelection language :=
   (List.ofFn fun index : Fin language.rewrites.length => index).flatMap
     (DisplayedRewriteSite.enumerateRewrite language)
 
 /-- Exact number of generated contextual-modality sites in the complete
 request. -/
-def completeSiteCount (language : LanguageDef) : Nat :=
+def completeSiteCount (language : LanguageDef.Source) : Nat :=
   ((List.ofFn fun index : Fin language.rewrites.length => index).map
     (fun rewriteIndex =>
       FocusedPatternOccurrence.physicalNodeCount
         language.rewrites[rewriteIndex].left)).sum
 
-theorem length_complete (language : LanguageDef) :
+theorem length_complete (language : LanguageDef.Source) :
     (complete language).length = completeSiteCount language := by
   simp [complete, completeSiteCount, List.length_flatMap,
     DisplayedRewriteSite.length_enumerateRewrite]
 
 /-- Every well-formed displayed site occurs in the complete selection. -/
-theorem mem_complete {language : LanguageDef}
+theorem mem_complete {language : LanguageDef.Source}
     (site : DisplayedRewriteSite language) :
     site ∈ complete language := by
   unfold complete
@@ -449,7 +449,7 @@ theorem mem_complete {language : LanguageDef}
 
 /-- Every sparse request is a logical sub-selection of the complete OSLF
 request. -/
-theorem covers_complete {language : LanguageDef}
+theorem covers_complete {language : LanguageDef.Source}
     (selection : DisplayedSiteSelection language) :
     Covers selection (complete language) := by
   intro site _

@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `CHRIR.module`, read from its module source. -/
-def chrIR : LanguageDef := module_language_view% CHRIR.language.toOption
+def chrIR : LanguageDef.Source := module_language_view% CHRIR.language.toOption
 
 theorem chrIR_loaded : CHRIR.language.toOption = some chrIR := by decide +kernel
 

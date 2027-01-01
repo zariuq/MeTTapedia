@@ -29,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.LF
 open Mettapedia.GSLT.LanguageDef.LFTyping (lift subst subst0)
 open Mettapedia.GSLT.LanguageDef.LFContextualBetaEta (Context)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern GrammarRule LanguageDef Premise)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern GrammarRule LanguageDef.Source Premise)
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (matchPattern_correct)
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList liftBVars_zero instantiateBVarAt
@@ -107,7 +107,7 @@ def fixedRules : List Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule :=
 /-- **The language definition of a theory of the λΠ-calculus modulo**: the
 sorts and constructors of `lfLanguageDef`, a name constructor for each
 constant, no equation, beta, the congruences and the declared rules. -/
-def dkLanguage (names : List String) (rules : List RewriteRule) : LanguageDef :=
+def dkLanguage (names : List String) (rules : List RewriteRule) : LanguageDef.Source :=
   { «name» := "LambdaPiModulo"
     «types» := DerivedHosting.lfLanguageDef.types
     «terms» := DerivedHosting.lfLanguageDef.terms ++ names.map nameRule
@@ -239,7 +239,7 @@ theorem apply_lamBodyRule (domain body : Pattern) (candidate : Pattern) :
 
 /-! ## Congruence premises -/
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
 
 /-- What one congruence premise between two metavariables gives. -/
 theorem premisesAt_congruence_inv {fuel : Nat} {initial final : Bindings} {source target : String}

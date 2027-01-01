@@ -453,6 +453,9 @@ Module LeanComputation {
       loops(Expr) -> (Name);
       chooses(Head) -> (Name);
       sample(Expr) -> (Expr);
+      encodingSample(Expr, Expr, Expr -> Expr, Expr) -> (Expr);
+      validityProof(Expr) -> (Expr);
+      payloadProof(Head, Sequence, Expr) -> (Expr);
       rendered(Expr) -> (Expr, Expr, Edition);           -- literal, representation, type, edition
       witness(Head, Sequence) -> (Expr);
       doublingStep(Expr) -> (Head, Expr);                    -- a candidate translation and its base function
@@ -893,18 +896,35 @@ Module LeanComputation {
         fresh l:Expr with declared(l, L) in { equal(?P[l], ?P[l], "lean:sort"("lean:zero")) },
         type(o, O), agree(O, "lean:pi"(L, ^l."lean:pi"(?P[l], ^q.K))), sample(K, x), type(x, X), agree(X, K)
         |- admitted(p, (Texts ed h K f e c ^l.?P[l] o));
-      -- A text with a proof for it begins with a constructor.
+      -- A text can be built without a function from character lists.
+      -- These are proposals only. The sample and every proof still
+      -- have to check against the actual constructor and predicate.
+      OfferedEncoding . K:Expr, B:Expr, P:Expr -> Expr, o:Expr, x:Expr |
+        sample(K, x) |- encodingSample(K, B, ^a.?P[a], o, x);
+      BuiltEncoding . K:Expr, B:Expr, P:Expr -> Expr, o:Expr, b:Expr, q:Expr |
+        sample(B, b), validityProof(?P[b], q)
+        |- encodingSample(K, B, ^a.?P[a], o, "lean:app"("lean:app"(o, b), q));
+      TrivialValidity . |- validityProof("lean:pi"("lean:sort"("lean:zero"), ^p."lean:pi"(p, ^x.p)),
+                         "lean:lam"("lean:sort"("lean:zero"), ^p."lean:lam"(p, ^x.x)));
+      ConstructorValidity . P:Expr, h:Head, i:Place, T:Expr |
+        head(P, (Const (Member h i)), T)
+        |- validityProof(P, (Const (ConstructorOf (Member h i) (First))));
+      OfferedPayload . k:Head, s:Sequence, P:Expr, q:Expr |
+        witness(k, s, q) |- payloadProof(k, s, P, q);
+      BuiltPayload . k:Head, s:Sequence, P:Expr, q:Expr |
+        validityProof(P, q) |- payloadProof(k, s, P, q);
       EncodingWithSample . p:Policy, b:Head, h:Head, B:Expr, f:Expr, e:Expr, c:Expr, Q:Expr -> Expr,
           m:Expr, K:Expr, P:Expr -> Expr, o:Expr, x:Expr, O:Expr, X:Expr |
         says(b, (Texts (FromFeatures) h B f e c ^l.?Q[l] m)),
         fresh a:Expr with declared(a, B) in { equal(?P[a], ?P[a], "lean:sort"("lean:zero")) },
         type(o, O), agree(O, "lean:pi"(B, ^a."lean:pi"(?P[a], ^q.K))),
-        sample(K, x), type(x, X), agree(X, K)
+        encodingSample(K, B, ^a.?P[a], o, x), type(x, X), agree(X, K)
         |- admitted(p, (Encoded b K ^a.?P[a] o));
       -- The data projection needs just the representation. Any use of
       -- the entire constructor, including iota, needs its own permission.
       RenderedEncoding . k:Head, s:Sequence, b:Head, K:Expr, P:Expr -> Expr, o:Expr, q:Expr, Q:Expr |
-        says(k, (Encoded b K ^y.?P[y] o)), witness(k, s, q), type(q, Q), agree(Q, ?P["lean:lit"((Written b s))])
+        says(k, (Encoded b K ^y.?P[y] o)), payloadProof(k, s, ?P["lean:lit"((Written b s))], q),
+        type(q, Q), agree(Q, ?P["lean:lit"((Written b s))])
         |- rendered("lean:lit"((Written k s)), "lean:app"("lean:app"(o, "lean:lit"((Written b s))), q), K, (FromFeatures));
       RenderedText . ed:Edition, k:Head, s:Sequence, h:Head, K:Expr, f:Expr, e:Expr, c:Expr, P:Expr -> Expr,
           o:Expr, l:Expr, q:Expr, Q:Expr |
@@ -2127,6 +2147,14 @@ Module LeanComputation {
         |- disproof("lean:pi"(A, ^x.?B[x]), n, "lean:lam"("lean:pi"(A, ^x.?B[x]), ^f.
              "lean:app"(t, "lean:app"(f, a))));
       FirstExample . h:Head, k:Place |- example((Const (Member h k)), (Const (ConstructorOf (Member h k) (First))));
+      -- Reuse the family's actual parameters when proposing a value,
+      -- for example the empty list at the element type in the claim.
+      -- A field or a different index can prevent the constructor from
+      -- having the requested type. The disproof still needs admission.
+      ParameterExample . F:Expr, a:Expr, g:Head, k:Place, q:Head -> Expr |
+        family("lean:app"(F, a), g, k, ^d.?q[d]),
+        type(?q[(ConstructorOf (Member g k) (First))], "lean:app"(F, a))
+        |- example("lean:app"(F, a), ?q[(ConstructorOf (Member g k) (First))]);
       -- A test that distinguishes zero from positive arguments.
       PositiveExample . h:Head, B:Expr, c:Name, T:Expr, F:Expr |
         compares(h, c, B, T, F)
@@ -2290,12 +2318,18 @@ Module LeanComputation {
   -- A type computed for its actual witness can instead expose an incompatible
   -- observation. In particular a diagonal pair of arguments of a type former
   -- requires the corresponding arguments of the requested type to agree.
-  Theory Observations() {
+  Theory ComparisonQuestions() {
     Disproofs()
     Judgments {
       incompatible(Scheme);
       clashes(Expr, Expr);
       comparedAt(Expr, Expr, Expr);
+    }
+  }
+
+  Theory DirectObservations(questions: ComparisonQuestions) {
+    questions
+    Judgments {
       bareData(Expr);
       familyCases(Expr) -> (Constructors);
       unexpanded(Constructors);
@@ -2369,6 +2403,12 @@ Module LeanComputation {
         [Expr] x /= y, maker(x, h), bareData(A),
         type(x, B), agree(B, A), head(y, w, C), agree(C, A), arrested(w)
         |- comparedAt(A, x, y);
+    }
+  }
+
+  Theory ComputedObservations(direct: DirectObservations) {
+    direct
+    Inferences {
       AtComputed . A:Expr, x:Expr, y:Expr, v:Expr, w:Expr, B:Expr, C:Expr |
         [Expr] x /= y, bareData(A), closed(x), closed(y),
         evaluated(x, B, v), agree(B, A), evaluated(y, C, w), agree(C, A), contrast(v, w)
@@ -2520,6 +2560,10 @@ Module LeanComputation {
     }
   }
 
+  Theory Observations() {
+    ComputedObservations(DirectObservations(ComparisonQuestions()))
+  }
+
   -- What the results mean.  A premise of the files before that asks for one of these judgments
   -- is answered by the first computation below whose results are not known yet.
   Theory Interpretation(checking: Observations) {
@@ -2596,7 +2640,7 @@ Module LeanComputation {
     helper: all;
     comparison: all;
     equality: all;
-    WayMet: 2000; MeetsParts: 2000; MeetsFirst: 2000; MeetsSecond: 2000; MeetsBoth: 2000; MeetsFirstLate: 2000;
+    ComputedTypes: 2000; WayMet: 2000; MeetsParts: 2000; MeetsFirst: 2000; MeetsSecond: 2000; MeetsBoth: 2000; MeetsFirstLate: 2000;
     *: first;
   }
   theory Kernel()

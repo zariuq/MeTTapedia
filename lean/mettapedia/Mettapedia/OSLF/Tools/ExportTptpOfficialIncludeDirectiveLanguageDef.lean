@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDe
 @[expose] public section
 
 /-!
-# Export the official TPTP include-directive LanguageDef
+# Export the official TPTP include-directive LanguageDef.Source
 
 This tool writes the validated include-directive language through the canonical
 five-field wire.  Unsupported declarations fail closed instead of being

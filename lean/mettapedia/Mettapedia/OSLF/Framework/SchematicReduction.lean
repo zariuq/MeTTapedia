@@ -30,7 +30,7 @@ open Engine (RelationEnv)
 open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.OSLF.Formula
 
-variable (env : RelationEnv) (lang : LanguageDef)
+variable (env : RelationEnv) (lang : LanguageDef.Source)
 
 /-- The witnessed alternatives found so far, in the scoped search order. -/
 def schematicReducts (fuel : ℕ) (source : Pattern) : List Pattern :=

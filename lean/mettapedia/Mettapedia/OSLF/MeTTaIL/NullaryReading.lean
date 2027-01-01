@@ -24,7 +24,7 @@ open GeneralPremise (NullaryGuards)
 variable {r : RewriteRule} {ps : List Premise} {bs : Bindings} {s : Pattern}
 
 /-- The scope may carry a declaration and any local depth. -/
-theorem query (rel : RelationEnv) (lang : LanguageDef) (scope : Option Frame)
+theorem query (rel : RelationEnv) (lang : LanguageDef.Source) (scope : Option Frame)
     (bs final : Bindings) (name : String) :
     final ∈ Guard.observe scope rel lang bs (.relationQuery name []) ↔
       final = bs ∧ [] ∈ builtinRelationTuples lang name [] ++ rel.tuples name [] := by
@@ -42,7 +42,7 @@ theorem query (rel : RelationEnv) (lang : LanguageDef) (scope : Option Frame)
     refine ⟨[], mem, ?_⟩
     cases scope <;> simp [Guard.accept, Frame.readFields, matchRelationArgs, mergeBindings]
 
-theorem premises (rel : RelationEnv) (lang : LanguageDef) (mode : Inputs) (sites : Frame)
+theorem premises (rel : RelationEnv) (lang : LanguageDef.Source) (mode : Inputs) (sites : Frame)
     (bs final : Bindings) (guards : NullaryGuards ps) :
     (∃ ws, mode.PremisesValid rel lang sites bs ps ws final) ↔
       final ∈ applyPremisesWithEnv rel lang ps bs ∧ final = bs := by
@@ -128,7 +128,7 @@ theorem reduct (guards : NullaryGuards r.premises) (roots : dependencySites r = 
   exact ruleReduct?_of_readsByCapture reads bs
 
 
-theorem stationary (rel : RelationEnv) (lang : LanguageDef) (bs final : Bindings)
+theorem stationary (rel : RelationEnv) (lang : LanguageDef.Source) (bs final : Bindings)
     (guards : NullaryGuards ps) (ok : final ∈ applyPremisesWithEnv rel lang ps bs) :
     final = bs := by
   induction ps using List.reverseRecOn generalizing final with
@@ -172,7 +172,7 @@ structure Reads (r : RewriteRule) : Prop where
   right : readsByCapture r = true
   supplied : MatchedOccurrences.supports r.left r.right = true
 
-theorem Reads.result (ok : Reads r) (l : LanguageDef) (hit : bs ∈ matchPattern r.left s) :
+theorem Reads.result (ok : Reads r) (l : LanguageDef.Source) (hit : bs ∈ matchPattern r.left s) :
     ruleReduct? r bs .schematic = some (ReflectiveSubstitution.applyBindingsForRule l r bs) := by
   have same : Fixed.SameDepths (captureSites r) r.left := by
     intro x
@@ -182,7 +182,7 @@ theorem Reads.result (ok : Reads r) (l : LanguageDef) (hit : bs ∈ matchPattern
   rw [reduct ok.guards ok.closed hit ok.supplied ok.right,
     ReflectiveSubstitution.applyBindingsForRule_eq_syntactic, applyRuleBindings, same.apply]
 
-theorem step (rel : RelationEnv) (l : LanguageDef) (s t : Pattern)
+theorem step (rel : RelationEnv) (l : LanguageDef.Source) (s t : Pattern)
     (ok : ∀ r ∈ l.rewrites, Reads r) (cmp : MatchedOccurrences.Comparable l s) :
     Step rel l s t ↔ t ∈ rewriteStepWithPremisesUsing rel l s := by
   have left (r : RewriteRule) (m : r ∈ l.rewrites) :

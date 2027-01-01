@@ -92,7 +92,7 @@ theorem fields (formed : Fields t d k Γ fs us) :
       (external pick _ _ _ clear) (by rw [domain]; exact ih)
 
 theorem pattern (written : Pattern d c) : Pattern (group pick d) (annotate pick c) := by
-  refine ⟨written.parameters,?_⟩
+  refine ⟨written.parameters,by rw [names]; exact written.earlier,?_⟩
   simpa only [Direct,annotate,domains_put,observed Field.type (fun _ _ => rfl),
     observed Field.dom (fun _ _ => rfl)] using written.direct
 

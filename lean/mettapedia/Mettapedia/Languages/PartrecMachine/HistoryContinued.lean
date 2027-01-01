@@ -121,7 +121,7 @@ def absorbRule : RewriteRule where
 
 /-- The history machine with that rule in place of its own: the same sorts,
 constructors and equations. -/
-def absorbingMachine : LanguageDef :=
+def absorbingMachine : LanguageDef.Source :=
   { historyMachine with
     name := "AbsorbingHistoryMachine"
     rewrites := [absorbRule] }
@@ -134,15 +134,15 @@ theorem absorbingMachine_static :
   ⟨rfl, rfl, rfl⟩
 
 theorem absorbingEquations_ok :
-    absorbingMachine.equations.all (LanguageDef.plainEquationOk absorbingMachine) = true := by
+    absorbingMachine.equations.all (LanguageDef.Source.plainEquationOk absorbingMachine) = true := by
   decide +kernel
 
-theorem absorbRule_ok : LanguageDef.plainRewriteOk absorbingMachine absorbRule = true := by
+theorem absorbRule_ok : LanguageDef.Source.plainRewriteOk absorbingMachine absorbRule = true := by
   decide +kernel
 
 /-- The language passes the structural declaration gate. -/
 theorem absorbingMachine_validate_eq_nil : absorbingMachine.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   · decide +kernel
   · decide +kernel
   · decide +kernel
@@ -151,18 +151,18 @@ theorem absorbingMachine_validate_eq_nil : absorbingMachine.validate = [] := by
   · decide +kernel
   · decide +kernel
   · intro equation membership
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp absorbingEquations_ok equation membership)
   · intro rewrite membership
     obtain rfl : rewrite = absorbRule := List.mem_singleton.mp membership
-    exact LanguageDef.validateRewrite_eq_nil_of_plainRewriteOk absorbRule_ok
+    exact LanguageDef.Source.validateRewrite_eq_nil_of_plainRewriteOk absorbRule_ok
 
 /-- The language passes the ordered binding-flow gate with no relation mode. -/
 theorem absorbingMachine_executionAdmissionErrors_eq_nil :
     absorbingMachine.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes absorbingMachine
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes absorbingMachine
     absorbingMachine_validate_eq_nil
-    (LanguageDef.executionFlowErrors_eq_nil_of_plainFlowOk (by decide +kernel) [])
+    (LanguageDef.Source.executionFlowErrors_eq_nil_of_plainFlowOk (by decide +kernel) [])
 
 /-- Histories are the interacting sort and `Meet` the contact, as before; the
 interaction is the absorbing rule. -/

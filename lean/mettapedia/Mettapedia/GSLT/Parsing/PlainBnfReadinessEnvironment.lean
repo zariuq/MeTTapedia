@@ -35,7 +35,7 @@ def queriesOnly (allowed : List String) : Premise → Bool
 private theorem root_transport (allowed : List String) (left right : RelationEnv)
     (agree : ∀ relation ∈ allowed, ∀ arguments,
       left.tuples relation arguments = right.tuples relation arguments)
-    (lang : LanguageDef) (bindings : Bindings) (premise : Premise)
+    (lang : LanguageDef.Source) (bindings : Bindings) (premise : Premise)
     (licensed : queriesOnly allowed premise = true) :
     premiseStepWithEnv left lang bindings premise = premiseStepWithEnv right lang bindings premise := by
   induction premise generalizing bindings with
@@ -54,7 +54,7 @@ private theorem root_transport (allowed : List String) (left right : RelationEnv
 theorem base_transport (allowed : List String) (left right : RelationEnv)
     (agree : ∀ relation ∈ allowed, ∀ arguments,
       left.tuples relation arguments = right.tuples relation arguments)
-    (lang : LanguageDef) (bindings : Bindings) (premise : Premise)
+    (lang : LanguageDef.Source) (bindings : Bindings) (premise : Premise)
     (licensed : queriesOnly allowed premise = true) :
     engineBasePremises left lang bindings premise = engineBasePremises right lang bindings premise := by
   cases premise with
@@ -64,7 +64,7 @@ theorem base_transport (allowed : List String) (left right : RelationEnv)
 private theorem premise_transport (allowed : List String) (left right : RelationEnv)
     (agree : ∀ relation ∈ allowed, ∀ arguments,
       left.tuples relation arguments = right.tuples relation arguments)
-    (lang : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
+    (lang : LanguageDef.Source) (executeLeft executeRight : Pattern → List Pattern)
     (recursive : ∀ source, executeLeft source = executeRight source)
     (premise : Premise) (licensed : queriesOnly allowed premise = true) (bindings : Bindings) :
     premiseStepUsing (engineBasePremises left) lang executeLeft bindings premise =
@@ -86,7 +86,7 @@ private theorem premise_transport (allowed : List String) (left right : Relation
 private theorem premises_transport (allowed : List String) (left right : RelationEnv)
     (agree : ∀ relation ∈ allowed, ∀ arguments,
       left.tuples relation arguments = right.tuples relation arguments)
-    (lang : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
+    (lang : LanguageDef.Source) (executeLeft executeRight : Pattern → List Pattern)
     (recursive : ∀ source, executeLeft source = executeRight source)
     (premises : List Premise) (licensed : ∀ premise ∈ premises, queriesOnly allowed premise = true)
     (bindings : Bindings) :
@@ -107,7 +107,7 @@ occurrence, its position, and its bindings through all contextual depths. -/
 theorem rewriteAt_transport (allowed : List String) (left right : RelationEnv)
     (agree : ∀ relation ∈ allowed, ∀ arguments,
       left.tuples relation arguments = right.tuples relation arguments)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (licensed : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises,
       queriesOnly allowed premise = true)
     (fuel : Nat) (source : Pattern) :
@@ -139,7 +139,7 @@ private theorem flatMap_filter_of_empty {α β : Type} (keep : α → Bool) (run
 retains their original order and multiplicity; it is not set union or a new
 runtime dispatch mechanism. -/
 theorem filtered_extension (names : List String) (env : RelationEnv)
-    (small large : LanguageDef)
+    (small large : LanguageDef.Source)
     (selected : large.rewrites.filter (fun rule => headedBy names rule.left) = small.rewrites)
     (closed : ∀ rule ∈ small.rewrites, ∀ premise ∈ rule.premises,
       premiseClosed names premise = true)
@@ -265,7 +265,7 @@ theorem lexical_agrees_on_different (relation : String) (member : relation ∈ [
   subst relation
   rfl
 
-theorem different_only_environment (lang : LanguageDef)
+theorem different_only_environment (lang : LanguageDef.Source)
     (licensed : lang.rewrites.all (fun rule => rule.premises.all (queriesOnly ["different"])) = true)
     (fuel : Nat) (source : Pattern) :
     rewriteAt (engineBasePremises PlainBnfLexicalMatcherSourceExecution.relations) lang fuel source =

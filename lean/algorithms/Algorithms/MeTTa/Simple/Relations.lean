@@ -426,7 +426,7 @@ private theorem parseIntrinsicCtor_intrinsicEq :
     String.startsWith_string_iff.mpr ⟨['='], rfl⟩
   calc
     parseIntrinsicCtor? "intrinsic:=" = some (("intrinsic:=".drop 10).toString) := by
-      rw [parseIntrinsicCtor?, ite_eq_left prefixCheck]
+      simp [parseIntrinsicCtor?, prefixCheck]
     _ = some "=" := congrArg some (by
       rw [String.Slice.toString_eq, ← String.toList_inj, String.toList_copy_drop] <;> rfl)
 
@@ -437,7 +437,7 @@ private theorem parseIntrinsicCtor_nonIntrinsic : parseIntrinsicCtor? "unhandled
     have heads := congrArg List.head? same
     change some 'i' = some 'u' at heads
     exact (by decide : ('i' : Char) ≠ 'u') (Option.some.inj heads)
-  rw [parseIntrinsicCtor?, ite_eq_right (by simp [rejected])]
+  simp [parseIntrinsicCtor?, rejected]
 
 theorem coreIntrinsicBuiltins_relation_length_le_one (rel : String) (args : List Pattern) :
     (coreIntrinsicBuiltins.relation rel args).length ≤ 1 := by

@@ -32,10 +32,10 @@ private theorem flat_of_check {r : RewriteRule} (ok : checkFlat r = true) : Flat
   obtain ⟨⟨⟨⟨decl,ps⟩,left⟩,right⟩,names⟩ := ok
   exact ⟨decl,ps,left,right,fun {_} mem => names _ mem⟩
 
-def guestRows (guest : LanguageDef) (head : String) : List (RewriteRule × Nat) :=
+def guestRows (guest : LanguageDef.Source) (head : String) : List (RewriteRule × Nat) :=
   guest.rewrites.zipIdx.filter (fun row => possibleHead head row.1.left)
 
-def targetRows (target : LanguageDef) (n : Layout) (sort head : String) :=
+def targetRows (target : LanguageDef.Source) (n : Layout) (sort head : String) :=
   target.rewrites.filter (fun r => (ControlShape.first (n.reduce sort) head).admits r.left)
 
 def liftRow (n : Layout) (sort : String) (p : RewriteRule × Nat) :=
@@ -43,17 +43,17 @@ def liftRow (n : Layout) (sort : String) (p : RewriteRule × Nat) :=
 
 /-- The comparison keeps rule order, duplicate rows and the direction of
 every rewrite. The result relation below forgets derivation multiplicity. -/
-def checkedTable (n : Layout) (guest target : LanguageDef) (sort head : String)
+def checkedTable (n : Layout) (guest target : LanguageDef.Source) (sort head : String)
     (eligible : RewriteRule → Nat → Bool) : Bool :=
   let source := guestRows guest head
   source.all (fun e => eligible e.1 e.2) &&
     (targetRows target n sort head).map operationalRow ==
       source.map (fun p => operationalRow (liftRow n sort p))
 
-def contractionTable (n : Layout) (guest target : LanguageDef) (sort head : String) : Bool :=
+def contractionTable (n : Layout) (guest target : LanguageDef.Source) (sort head : String) : Bool :=
   checkedTable n guest target sort head (fun r _ => checkFlat r)
 
-theorem flat_at_head {n : Layout} {guest target : LanguageDef} {sort head : String}
+theorem flat_at_head {n : Layout} {guest target : LanguageDef.Source} {sort head : String}
     (checked : contractionTable n guest target sort head = true) {r : RewriteRule} (inGuest : r ∈ guest.rewrites)
     (possible : possibleHead head r.left = true) : FlatRule r := by
   obtain ⟨index,one⟩ := List.getElem?_of_mem inGuest
@@ -64,7 +64,7 @@ theorem flat_at_head {n : Layout} {guest target : LanguageDef} {sort head : Stri
 /-- The full reference step of the emitted language is the full reference
 step of the guest here, with exactly the same outer continuation. Rows with
 other heads may use declarations or premises outside the checked fragment. -/
-theorem checkedTable_step_iff {n : Layout} {guest target : LanguageDef} {sort head : String} {eligible : RewriteRule → Nat → Bool}
+theorem checkedTable_step_iff {n : Layout} {guest target : LanguageDef.Source} {sort head : String} {eligible : RewriteRule → Nat → Bool}
     (checked : checkedTable n guest target sort head eligible = true)
     (law : ∀ r i, eligible r i = true → r.premises = [] ∧ ∀ s k out,
       Fires (contractionRule n r i sort (n.wrapperName r)) (.apply (n.reduce sort) [s,k]) out ↔
@@ -108,7 +108,7 @@ theorem checkedTable_step_iff {n : Layout} {guest target : LanguageDef} {sort he
       obtain ⟨actual,inside,same⟩ := List.mem_map.mp projected
       exact ((same_firing same _ _).mpr built).step targetEnv (List.mem_filter.mp inside).1
 
-theorem step_contract_iff {n : Layout} {guest target : LanguageDef} {sort head : String}
+theorem step_contract_iff {n : Layout} {guest target : LanguageDef.Source} {sort head : String}
     (checked : contractionTable n guest target sort head = true) (targetEnv guestEnv : RelationEnv)
     (fields : List Pattern) (k out : Pattern) :
     Fixed.Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔

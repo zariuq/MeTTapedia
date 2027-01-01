@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Notation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef SyntaxItem GrammarRule Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source SyntaxItem GrammarRule Pattern)
 open Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open LbnfDecode (Decode node list token packItems subterms elements)
@@ -92,13 +92,13 @@ abbrev Table (α : Type) := List (Form × α)
 
 /-- A syntax layer for a local vocabulary. Its meaning is checked at the
 block using it, so concatenation never silently overrides a declaration. -/
-def documents : ExtensionComposition.FreeDocumentLayer LanguageDef where
+def documents : ExtensionComposition.FreeDocumentLayer LanguageDef.Source where
   Fiber _ := Table String
   system _ := GSLT.FreeDocumentElaboration.orderedList (Form × String)
 
 abbrev extension := documents.toCompositionalLayer
 
-theorem roundtrip (language : LanguageDef) (forms : Table String) :
+theorem roundtrip (language : LanguageDef.Source) (forms : Table String) :
     extension.elaborate language (extension.quote language forms) = some forms :=
   extension.elaborate_quote language forms
 

@@ -80,7 +80,7 @@ theorem shared : ∃ t : Reading files, t.toSelection = r.toSelection ∧
     t.program = ordinary r.toSelection r.language :=
   included r.toSelection r.typed
 
-theorem unchanged (host : LanguageDef) (env : Engine.RelationEnv)
+theorem unchanged (host : LanguageDef.Source) (env : Engine.RelationEnv)
     (q : Request r.language.judgments) :
     let P := ordinary r.toSelection r.language
     (∃ h n, P.search host env h n (.claim q)) ↔ Formed r.language ∧ Derives r.language q := by

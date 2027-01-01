@@ -449,7 +449,7 @@ theorem fresh_computable' :
 
 /-- The tuples a language provides itself read nothing of the language, so they are computable on codes for any
 family of languages. -/
-theorem builtinRelationTuples_computable' {α : Type} [Coded α] (language : α → LanguageDef) :
+theorem builtinRelationTuples_computable' {α : Type} [Coded α] (language : α → LanguageDef.Source) :
     CodeComputable fun x : α × String × List Pattern => Engine.builtinRelationTuples (language x.1) x.2.1 x.2.2 := by
   have arguments : CodeComputable fun x : α × String × List Pattern => x.2.2 := snd.comp snd
   have first := list_getD (Pattern.bvar 0) arguments (const 0)
@@ -477,7 +477,7 @@ variable {ι : Type} [Coded ι] {env : ι → RelationEnv}
 
 /-- **The tuples offered to a relation query at a frame are computable on codes** in the index of the environment,
 the frame, the bindings, the relation and its arguments. -/
-theorem provided_computable' (relations : TuplesComputable env) (language : ι → LanguageDef) :
+theorem provided_computable' (relations : TuplesComputable env) (language : ι → LanguageDef.Source) :
     CodeComputable fun x : ι × Frame × Bindings × String × List Pattern =>
       ReferenceStep.Guard.provided (some x.2.1) (env x.1) (language x.1) x.2.2.1 x.2.2.2.1 x.2.2.2.2 :=
   (option_casesOn (onNone := fun _ => ([] : List (List Pattern)))
@@ -495,7 +495,7 @@ theorem provided_computable' (relations : TuplesComputable env) (language : ι �
 
 /-- **A relation query at a frame is computable on codes** in the index of the environment, the frame, the bindings,
 the relation and its arguments. -/
-theorem query_computable' (relations : TuplesComputable env) (language : ι → LanguageDef) :
+theorem query_computable' (relations : TuplesComputable env) (language : ι → LanguageDef.Source) :
     CodeComputable fun x : ι × Frame × Bindings × String × List Pattern =>
       ReferenceStep.Guard.query (some x.2.1) (env x.1) (language x.1) x.2.2.1 x.2.2.2.1 x.2.2.2.2 := by
   have provided := provided_computable' relations language
@@ -509,7 +509,7 @@ theorem query_computable' (relations : TuplesComputable env) (language : ι → 
 
 /-- **A base premise at a frame is observed computably on codes** in the index of the environment, the frame, the
 bindings and the premise. -/
-theorem observe_computable' (relations : TuplesComputable env) (language : ι → LanguageDef) :
+theorem observe_computable' (relations : TuplesComputable env) (language : ι → LanguageDef.Source) :
     CodeComputable fun x : ι × Frame × Bindings × Premise =>
       ReferenceStep.Guard.observe (some x.2.1) (env x.1) (language x.1) x.2.2.1 x.2.2.2 :=
   (premise_cases (premise := fun x : ι × Frame × Bindings × Premise => x.2.2.2)

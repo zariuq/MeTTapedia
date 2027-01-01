@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `LocalAssumptionSearch.module`, read from its module source. -/
-def localSearch : LanguageDef := module_language_view% LocalAssumptionSearch.language.toOption
+def localSearch : LanguageDef.Source := module_language_view% LocalAssumptionSearch.language.toOption
 
 theorem localSearch_loaded : LocalAssumptionSearch.language.toOption = some localSearch := by decide +kernel
 

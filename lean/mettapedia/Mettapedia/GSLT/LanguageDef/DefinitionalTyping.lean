@@ -35,7 +35,7 @@ def SimpleParameters (parameters : List TermParam) (types : List TypeExpr) : Pro
   List.Forall₂ (fun parameter type => ∃ name, parameter = TermParam.simple name type)
     parameters types
 
-theorem SimpleParameters.arguments {language : LanguageDef} {free : FreeTypeContext}
+theorem SimpleParameters.arguments {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {parameters : List TermParam} {types : List TypeExpr}
     (simple : SimpleParameters parameters types) :
     ∀ {arguments : List Pattern},
@@ -59,7 +59,7 @@ theorem SimpleParameters.arguments {language : LanguageDef} {free : FreeTypeCont
 Exactly one declaration row carries the head. Its parameters are ordinary
 term positions, one per formal and each of a declared sort. The body has the
 declared result sort when the formals have the parameter sorts. -/
-structure Row.TypedAt (language : LanguageDef) (row : Row) (declaration : GrammarRule)
+structure Row.TypedAt (language : LanguageDef.Source) (row : Row) (declaration : GrammarRule)
     (types : List TypeExpr) : Prop where
   declared : language.terms.filter (fun rule => rule.label == row.head) = [declaration]
   simple : SimpleParameters declaration.params types
@@ -70,7 +70,7 @@ structure Row.TypedAt (language : LanguageDef) (row : Row) (declaration : Gramma
 
 namespace Row.TypedAt
 
-variable {language : LanguageDef} {row : Row} {declaration : GrammarRule}
+variable {language : LanguageDef.Source} {row : Row} {declaration : GrammarRule}
   {types : List TypeExpr}
 
 theorem mem_filter (typedAt : row.TypedAt language declaration types) :
@@ -98,7 +98,7 @@ theorem unique (typedAt : row.TypedAt language declaration types) {other : Gramm
 end Row.TypedAt
 
 /-- The definition is typed in the language. -/
-def Row.Typed (language : LanguageDef) (row : Row) : Prop :=
+def Row.Typed (language : LanguageDef.Source) (row : Row) : Prop :=
   ∃ (declaration : GrammarRule) (types : List TypeExpr), row.TypedAt language declaration types
 
 theorem forall₂_getElem? {α β : Type} {relation : α → β → Prop} {first : List α}
@@ -119,7 +119,7 @@ theorem forall₂_getElem? {α β : Type} {relation : α → β → Prop} {first
       obtain ⟨source, found, holds⟩ := inductionHypothesis lookup
       exact ⟨source, by simpa using found, holds⟩
 
-theorem hasType_argumentAt {language : LanguageDef} {free : FreeTypeContext}
+theorem hasType_argumentAt {language : LanguageDef.Source} {free : FreeTypeContext}
     {target : List TypeExpr} {arguments : List Pattern} {types : List TypeExpr}
     (pointwise : List.Forall₂ (HasType language free target) arguments types)
     {index : Nat} {type : TypeExpr} (lookup : types[index]? = some type) :
@@ -141,7 +141,7 @@ theorem matchesParameterRepresentation_unfoldOne (row : Row) (parameter : TermPa
 mutual
   /-- **Subject reduction.** Unfolding a typed definition preserves the type
   of every pattern, in every bound context. -/
-  theorem hasType_unfoldOne {language : LanguageDef} {row : Row} (formed : row.WellFormed)
+  theorem hasType_unfoldOne {language : LanguageDef.Source} {row : Row} (formed : row.WellFormed)
       (typedRow : row.Typed language) {bound : List TypeExpr} {pattern : Pattern}
       {type : TypeExpr}
       (typed : HasType language FreeTypeContext.empty bound pattern type) :
@@ -179,7 +179,7 @@ mutual
       simpa using HasType.collectionConstructor member shape
         (elementsHaveType_unfoldOne formed typedRow elements)
 
-  theorem argumentsHaveTypes_unfoldOne {language : LanguageDef} {row : Row}
+  theorem argumentsHaveTypes_unfoldOne {language : LanguageDef.Source} {row : Row}
       (formed : row.WellFormed) (typedRow : row.Typed language) {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language FreeTypeContext.empty bound arguments parameters) :
@@ -192,7 +192,7 @@ mutual
         parameterType (hasType_unfoldOne formed typedRow argumentTyped)
         (argumentsHaveTypes_unfoldOne formed typedRow rest)
 
-  theorem elementsHaveType_unfoldOne {language : LanguageDef} {row : Row}
+  theorem elementsHaveType_unfoldOne {language : LanguageDef.Source} {row : Row}
       (formed : row.WellFormed) (typedRow : row.Typed language) {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language FreeTypeContext.empty bound elements elementType) :
@@ -206,7 +206,7 @@ mutual
 end
 
 /-- Full unfolding preserves typing. -/
-theorem hasType_expand {language : LanguageDef} :
+theorem hasType_expand {language : LanguageDef.Source} :
     ∀ rows : List Row, (∀ row ∈ rows, row.WellFormed ∧ row.Typed language) →
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         HasType language FreeTypeContext.empty bound pattern type →
@@ -222,7 +222,7 @@ theorem hasType_expand {language : LanguageDef} :
 /-- A language whose authored equations state the rows, one each and in
 order, where the rows are typed definitions that are acyclic in that order,
 and which has no collection laws. -/
-structure DefinitionalLanguage (language : LanguageDef) (rows : List Row) : Prop where
+structure DefinitionalLanguage (language : LanguageDef.Source) (rows : List Row) : Prop where
   authored : List.Forall₂ Defines language.equations rows
   acyclic : Acyclic rows
   typed : ∀ row ∈ rows, row.Typed language
@@ -235,7 +235,7 @@ namespace DefinitionalLanguage
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rows : List Row}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rows : List Row}
 
 theorem presents (definitional : DefinitionalLanguage language rows) : Presents language rows :=
   presents_of_forall₂ definitional.authored

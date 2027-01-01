@@ -70,7 +70,7 @@ structure LanguageKey where
   rewrites : List RuleKey
   deriving DecidableEq
 
-def language (source : LanguageDef) : LanguageKey :=
+def language (source : LanguageDef.Source) : LanguageKey :=
   ⟨source.name, source.types, source.terms, source.equations.map equation, source.rewrites.map rule⟩
 
 theorem language_injective : Function.Injective language := by

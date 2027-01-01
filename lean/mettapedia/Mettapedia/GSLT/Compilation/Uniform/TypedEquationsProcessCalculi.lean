@@ -105,7 +105,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## Terms that take no step, and steps that read only the rules -/
 
 /-- A term no rule of a presentation matches takes no step at any depth. -/
-theorem unmatched_rewriteAt {language : LanguageDef} {t : Pattern}
+theorem unmatched_rewriteAt {language : LanguageDef.Source} {t : Pattern}
     (unmatched : ∀ rule ∈ language.rewrites, matchPattern rule.left t = []) (fuel : Nat) :
     rewriteAt (engineBasePremises RelationEnv.empty) language fuel t = [] := by
   cases fuel with
@@ -116,7 +116,7 @@ theorem unmatched_rewriteAt {language : LanguageDef} {t : Pattern}
 
 /-- **A term that every rule matches only through a congruence on a stuck term takes no step**: each rule matching it
 has the one premise `S ~> T`, with `S` bound to a term of `stuck`, and no term of `stuck` takes a step. -/
-theorem congruences_rewriteAt {language : LanguageDef} {t : Pattern} {stuck : List Pattern}
+theorem congruences_rewriteAt {language : LanguageDef.Source} {t : Pattern} {stuck : List Pattern}
     (matched : ∀ rule ∈ language.rewrites, ∀ bindings ∈ matchPatternForRule language rule t,
       rule.premises = [.congruence (.fvar "S") (.fvar "T")] ∧ applyBindings bindings (.fvar "S") ∈ stuck)
     (stepless : ∀ value ∈ stuck, ∀ fuel, rewriteAt (engineBasePremises RelationEnv.empty) language fuel value = [])
@@ -134,7 +134,7 @@ theorem congruences_rewriteAt {language : LanguageDef} {t : Pattern} {stuck : Li
       simp [premises, premisesUsing, premiseStepUsing, source, stepless value stuckValue fuel]
 
 /-- A term that takes no step at any depth has no sorted step at any sort. -/
-theorem no_sortedStep_of_rewriteAt {language : LanguageDef} {free : FreeTypeContext} {t : Pattern}
+theorem no_sortedStep_of_rewriteAt {language : LanguageDef.Source} {free : FreeTypeContext} {t : Pattern}
     (stepless : ∀ fuel, rewriteAt (engineBasePremises RelationEnv.empty) language fuel t = [])
     {bound : List TypeExpr} {type : TypeExpr} {target : Pattern} :
     ¬ SortedStep (engineBasePremises RelationEnv.empty) language free bound type t target := by
@@ -146,7 +146,7 @@ theorem no_sortedStep_of_rewriteAt {language : LanguageDef} {free : FreeTypeCont
 
 /-- **The contextual step reads a presentation only through its rules**: the engine's base evaluator, the matcher of a
 rule and its applier read no presentation. -/
-theorem rewriteAt_of_rewrites (relEnv : RelationEnv) {first second : LanguageDef}
+theorem rewriteAt_of_rewrites (relEnv : RelationEnv) {first second : LanguageDef.Source}
     (same : first.rewrites = second.rewrites) (fuel : Nat) (source : Pattern) :
     rewriteAt (engineBasePremises relEnv) first fuel source =
       rewriteAt (engineBasePremises relEnv) second fuel source := by
@@ -184,7 +184,7 @@ theorem rewriteAt_of_rewrites (relEnv : RelationEnv) {first second : LanguageDef
 
 /-- **The reference step reads a presentation only through its rules**: two presentations with the same rules, read by
 the capture convention, take the same reference steps. -/
-theorem step_iff_of_rewrites (relEnv : RelationEnv) {first second : LanguageDef}
+theorem step_iff_of_rewrites (relEnv : RelationEnv) {first second : LanguageDef.Source}
     (same : first.rewrites = second.rewrites) (profile : ReferenceProfile first) {source target : Pattern} :
     Step relEnv first source target ↔ Step relEnv second source target := by
   have secondProfile : ReferenceProfile second := fun rule member => profile rule (by rw [same]; exact member)
@@ -202,7 +202,7 @@ theorem step_iff_of_rewrites (relEnv : RelationEnv) {first second : LanguageDef}
 /-- **The body of a binder constructor is a place under its binder**: in a term `c(λ. body)` of a constructor `c` whose
 first parameter binds a `domain` in a `codomain`, typed in `bound`, the body is a place of sort `codomain` in
 `domain :: bound`. -/
-theorem binderBody_typed {language : LanguageDef} {label : String} {domain codomain : TypeExpr}
+theorem binderBody_typed {language : LanguageDef.Source} {label : String} {domain codomain : TypeExpr}
     (declared : ∀ rule ∈ language.terms, rule.label = label →
       rule.params.head?.bind parameterType? = some (.arrow domain codomain))
     {bound : List TypeExpr} {type : TypeExpr} {body : Pattern}
@@ -425,7 +425,7 @@ theorem dropBag_excluded : ∃ program, clausesOf rhoNames [] = .ok program ∧
 /-! ## CCS modulo its structural congruence, its restriction exchange under its declaration -/
 
 /-- **CCS's core**: its rows, each with the binding declaration its binder names give. -/
-def ccsCore : LanguageDef := module_language_view% (ccs.toCore.toOption.map (·.language))
+def ccsCore : LanguageDef.Source := module_language_view% (ccs.toCore.toOption.map (·.language))
 
 theorem ccsCore_reduced : ccs.toCore.toOption.map (·.language) = some ccsCore := by decide_cbv
 
@@ -438,7 +438,7 @@ theorem ccsCore_canonical : ∀ e ∈ ccsCore.equations, e.bindings.isSome = tru
 /-- **The canonical presentation of CCS, its equations carrying the declarations of its core rows**, the one the
 compiler reads (`EquationRules.compile`): each equation carries the canonical declaration of its core row
 (`CoreReduction.withCoreDeclarations`), and the binders no display names. -/
-def ccsDeclaredCanonical : LanguageDef :=
+def ccsDeclaredCanonical : LanguageDef.Source :=
   module_language_view% (some (withCoreDeclarations ccs ccsCore).eraseBinderMetadata)
 
 theorem ccs_coreDeclarations_canonical :

@@ -26,7 +26,7 @@ namespace Mettapedia.GSLT.Compilation.RootStaticPart
 open _root_.CategoryTheory
 open scoped _root_.CategoryTheory
 open Mettapedia.GSLT.IndexedOperational
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (not_step_of_matchPatternForRule_eq_nil)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic (Tm)
@@ -35,12 +35,12 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open RootRewritesOnTheStep (compile lowerRules sourceSystem encode rootStep_of_step)
 open SyntaxOnFrames (syntaxPart)
 
-abbrev Authored (relations : RelationEnv) (language : LanguageDef) : OperationalTheory :=
+abbrev Authored (relations : RelationEnv) (language : LanguageDef.Source) : OperationalTheory :=
   ⟨sourceSystem relations language⟩
 abbrev Compiled (schemas : List (Tm × Tm)) : OperationalTheory :=
   ⟨rootSystem schemas⟩
 
-variable {language : LanguageDef} {schemas : List (Tm × Tm)}
+variable {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
 
 /-- The syntax of every admitted root presentation compiles to the empty
 operational program. The syntax itself is still read and stored as usual. -/
@@ -60,14 +60,14 @@ def translate (relations : RelationEnv) (compiled : compile language = .ok schem
   mapEquiv := fun same => congrArg encode same
   mapStep := rootStep_of_step compiled
 
-theorem syntax_has_no_step (relations : RelationEnv) (language : LanguageDef) :
+theorem syntax_has_no_step (relations : RelationEnv) (language : LanguageDef.Source) :
     StaticPart.StepFree (Authored relations (syntaxPart language)) := by
   intro s t
   exact not_step_of_matchPatternForRule_eq_nil fun _ member => (List.not_mem_nil member).elim
 
 /-- The authored syntax-only theory is the static part at the root compiler's
 chosen raw-syntax observation. -/
-def sourceIso (relations : RelationEnv) (language : LanguageDef) :
+def sourceIso (relations : RelationEnv) (language : LanguageDef.Source) :
     Authored relations (syntaxPart language) ≅ (StaticPart.erase (Authored relations language)).obj where
   hom :=
     { mapTerm := id, mapEquiv := fun h => h,

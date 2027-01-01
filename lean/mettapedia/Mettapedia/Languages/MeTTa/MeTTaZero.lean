@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.Core.Composition
 public import Mettapedia.GSLT.Dynamics.AnswerEffect
 public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.Authoring
 public import Mettapedia.GSLT.LanguageDef.LogicExtension
 public import Mettapedia.GSLT.LanguageDef.OracleExtension
 public import Mettapedia.OSLF.MeTTaIL.Match
@@ -35,7 +35,7 @@ There are two complementary presentations here.
 
 * `queryGSLT` and `evaluationGSLT` are semantic GSLTs.  Their disjoint sum is
   `kernelGSLT`, with faithful embeddings of both components.
-* `definition` is one `ExtendedLanguageDef`: its five-field term language,
+* `definition` is one `LanguageDef authoredExtensionComposition` combining its five-field term language,
   relation signatures, and grounding portal are authored together.  The
   extension index is the product of the logic and oracle authoring GSLTs, so
   `authoredExtensionGSLT` composes those declaration languages inside
@@ -548,37 +548,37 @@ def groundApplyDeclaration : OracleDecl :=
     resultType := .base "Alternatives" }
 
 /-- Raw logic authoring as an indexed compositional layer. -/
-def logicAuthoringLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef logicCodec
+def logicAuthoringLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source logicCodec
 
 /-- Raw oracle authoring as an indexed compositional layer. -/
-def oracleAuthoringLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef oracleCodec
+def oracleAuthoringLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source oracleCodec
 
 /-- The single compositional authoring system for Zero's logic and grounding
 declarations.  Contextual admission is applied only after this product
 elaborates. -/
-def authoredExtensionComposition : CompositionalLayer LanguageDef :=
+def authoredExtensionComposition : CompositionalLayer LanguageDef.Source :=
   logicAuthoringLayer.product oracleAuthoringLayer
 
 /-- **The complete authored Zero definition.**  The five core fields and both
 extension components are written as one definition.  Each `layer` clause names
 the authored GSLT responsible for that block; the notation folds them through
 `CompositionalLayer.product` in written order. -/
-def definition : ExtendedLanguageDef authoredExtensionComposition :=
-  extendedLanguageDef!
+def definition : LanguageDef authoredExtensionComposition :=
+  languageDef! (
     { name := "metta-zero-query-kernel"
       types := [atomType, spaceType, processType, alternativesType]
       terms :=
         [equationConstructor, queryRequestConstructor, queryAnswerConstructor,
          evaluationRequestConstructor, evaluationAnswerConstructor]
       equations := []
-      rewrites := [queryRewrite, evaluationRewrite] }
+      rewrites := [queryRewrite, evaluationRewrite] })
     with layer (logicAuthoringLayer) { logicDeclarations }
     and layer (oracleAuthoringLayer) { [groundApplyDeclaration] }
 
 /-- The exact five-field root consumed by ordinary language tooling. -/
-abbrev language : LanguageDef := definition.toLanguageDef
+abbrev language : LanguageDef.Source := definition.base
 
 /-- The root rewrite inventory remains directly inspectable through the
 projection from the combined definition. -/
@@ -618,13 +618,13 @@ def oracleAuthoringEmbedding :
 def logicArrayRealization :
     CoGSLTLayer.Realization logicAuthoringLayer.toCoGSLTLayer
       (fun _ => Array LogicDeclaration) (fun _ => LogicProgram) :=
-  logicCodec.arrayRealization LanguageDef
+  logicCodec.arrayRealization LanguageDef.Source
 
 /-- Oracle declarations lowered independently to backend arrays. -/
 def oracleArrayRealization :
     CoGSLTLayer.Realization oracleAuthoringLayer.toCoGSLTLayer
       (fun _ => Array OracleDecl) (fun _ => List OracleDecl) :=
-  oracleCodec.arrayRealization LanguageDef
+  oracleCodec.arrayRealization LanguageDef.Source
 
 /-- The two independent lowering certificates compose through the same
 product that composes their authored GSLTs. -/
@@ -641,7 +641,7 @@ abbrev authoredExtensionDeclarations :
   definition.extension
 
 theorem definition_language :
-    definition.toLanguageDef = language :=
+    definition.base = language :=
   rfl
 
 @[simp] theorem definition_logic :
@@ -716,29 +716,29 @@ abbrev AuthoredExtensionSource :=
   List (DeclarationDocument LogicSyntax ⊕ DeclarationDocument OracleSyntax)
 
 /-- The dependent payload produced by the mixed authoring language. -/
-abbrev AdmittedExtensions (base : LanguageDef) :=
+abbrev AdmittedExtensions (base : LanguageDef.Source) :=
   AdmittedProgram base × AdmittedLibrary base
 
-def elaborateRawExtensions? (base : LanguageDef)
+def elaborateRawExtensions? (base : LanguageDef.Source)
     (source : AuthoredExtensionSource) :
     Option (LogicProgram × List OracleDecl) :=
   authoredExtensionComposition.elaborate base source
 
-private theorem elaborateRawExtensions?_equation (base : LanguageDef)
+private theorem elaborateRawExtensions?_equation (base : LanguageDef.Source)
     {source target : AuthoredExtensionSource}
     (equivalent : (authoredExtensionComposition.system base).authoring.theory.Equiv
       source target) :
     elaborateRawExtensions? base source = elaborateRawExtensions? base target :=
   (authoredExtensionComposition.system base).elaboration.equation equivalent
 
-private theorem elaborateRawExtensions?_rewrite (base : LanguageDef)
+private theorem elaborateRawExtensions?_rewrite (base : LanguageDef.Source)
     {source target : AuthoredExtensionSource}
     (step : (authoredExtensionComposition.system base).authoring.theory.Step
       source target) :
     elaborateRawExtensions? base source = elaborateRawExtensions? base target :=
   (authoredExtensionComposition.system base).elaboration.rewrite step
 
-@[simp] private theorem elaborateRawExtensions?_quote (base : LanguageDef)
+@[simp] private theorem elaborateRawExtensions?_quote (base : LanguageDef.Source)
     (program : LogicProgram) (library : List OracleDecl) :
     elaborateRawExtensions? base
         (authoredExtensionComposition.quote base (program, library)) =
@@ -746,7 +746,7 @@ private theorem elaborateRawExtensions?_rewrite (base : LanguageDef)
   unfold elaborateRawExtensions?
   exact authoredExtensionComposition.elaborate_quote base (program, library)
 
-def elaborateExtensions? (base : LanguageDef)
+def elaborateExtensions? (base : LanguageDef.Source)
     (source : AuthoredExtensionSource) : Option (AdmittedExtensions base) := do
   let raw ← elaborateRawExtensions? base source
   let program := raw.1
@@ -759,12 +759,12 @@ def elaborateExtensions? (base : LanguageDef)
   else
     none
 
-def quoteExtensions (base : LanguageDef)
+def quoteExtensions (base : LanguageDef.Source)
     (extensions : AdmittedExtensions base) : AuthoredExtensionSource :=
   authoredExtensionComposition.quote base (extensions.1.1, extensions.2.1)
 
 @[simp] theorem elaborateExtensions?_quoteExtensions
-    (base : LanguageDef) (extensions : AdmittedExtensions base) :
+    (base : LanguageDef.Source) (extensions : AdmittedExtensions base) :
     elaborateExtensions? base (quoteExtensions base extensions) =
       some extensions := by
   rcases extensions with ⟨⟨program, programAdmitted⟩, ⟨library, libraryAdmitted⟩⟩
@@ -775,7 +775,7 @@ def quoteExtensions (base : LanguageDef)
 /-- Logic and grounding are authored and elaborated as one compositional
 coGSLT layer.  The payload is dependent on the exact five-field base, so this
 is a genuine fibre rather than an unvalidated product. -/
-def extensionLayer : CoGSLTLayer LanguageDef where
+def extensionLayer : CoGSLTLayer LanguageDef.Source where
   Fiber := AdmittedExtensions
   sourceGSLT := fun base =>
     (authoredExtensionComposition.system base).authoring.theory

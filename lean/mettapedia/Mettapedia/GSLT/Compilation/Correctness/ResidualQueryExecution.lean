@@ -37,10 +37,10 @@ def table (operand : Pattern) : Engine.RelationEnv where
 
 /-- A private slot binding protects the whole supplied value, including
 an open variable or a bag with several indistinguishable matches. -/
-def query (l : LanguageDef) (bs : Bindings) (label : String) (v operand : Pattern) : List Bindings :=
+def query (l : LanguageDef.Source) (bs : Bindings) (label : String) (v operand : Pattern) : List Bindings :=
   (Engine.relationQueryStep (table operand) l [("input",v)] label [.fvar "input"]).map (fun _ => bs)
 
-theorem query_exact (l : LanguageDef) (bs : Bindings) (label : String) (v operand : Pattern) :
+theorem query_exact (l : LanguageDef.Source) (bs : Bindings) (label : String) (v operand : Pattern) :
     query l bs label v operand = if NameApartness.permits v operand then [bs] else [] := by
   have builtin : Engine.builtinRelationTuples l label [v] = [] := by
     simp [Engine.builtinRelationTuples]
@@ -54,14 +54,14 @@ theorem query_exact (l : LanguageDef) (bs : Bindings) (label : String) (v operan
 
 /-- A generated address is interpreted at the caller's current frame.
 An unsuccessful subject or operand read is a failed guard. -/
-def check (scope : Option ReferenceStep.Frame) (l : LanguageDef) (bs : Bindings)
+def check (scope : Option ReferenceStep.Frame) (l : LanguageDef.Source) (bs : Bindings)
     (label name : String) (subject : Pattern) : List Bindings :=
   match ReferenceStep.Guard.subject scope bs subject, ReferenceStep.Guard.nameAt scope bs name with
   | some t, some x => query l bs label t x
   | _, _ => []
 
 theorem check_exact (scope : Option ReferenceStep.Frame) (env : Engine.RelationEnv)
-    (l source : LanguageDef) (bs : Bindings) (label : String) (c : FreshnessCondition) :
+    (l source : LanguageDef.Source) (bs : Bindings) (label : String) (c : FreshnessCondition) :
     check scope l bs label c.varName c.term =
       ReferenceStep.Guard.observe scope env source bs (.freshness c) := by
   rw [NameApartness.observe]
@@ -74,14 +74,13 @@ generated namespace is private to this language instance. -/
 def base (k : Nat) (env : Engine.RelationEnv) : BasePremiseEvaluator :=
   fun l bs p => match p with
     | .relationQuery label args =>
-      match read? k label with
-      | none => Engine.relationQueryStep env l bs label args
-      | some x => match args with
-        | [subject] => check none l bs label x subject
-        | _ => []
+      match Call.decode k label args with
+      | some (.table name fields) => Engine.relationQueryStep env l bs name fields
+      | some (.input x subject) => check none l bs label x subject
+      | none => []
     | _ => []
 
-variable {l : LanguageDef} {k : Nat} {p : Premise} {ps : List Premise}
+variable {l : LanguageDef.Source} {k : Nat} {p : Premise} {ps : List Premise}
   {env : Engine.RelationEnv}
 
 theorem premise (recursive : Pattern → List Pattern) (bs : Bindings) (safe : avoids k p) :
@@ -92,11 +91,11 @@ theorem premise (recursive : Pattern → List Pattern) (bs : Bindings) (safe : a
   | relationQuery label args =>
     have short := safe (label,args.length) List.mem_cons_self
     change read? k label = none at short
-    simp only [lower, premiseStepUsing, base, short, engineBasePremises,
+    simp only [lower, premiseStepUsing, base, Call.decode_table short, engineBasePremises,
       Engine.premiseStepWithEnv]
     rfl
   | freshness c =>
-    simp only [lower, premiseStepUsing, base, read_key]
+    simp only [lower, premiseStepUsing, base, Call.decode_input]
     exact check_exact none env _ l bs _ c
   | forAll xs x body ih =>
     simp only [lower, premiseStepUsing]
@@ -124,7 +123,7 @@ theorem apply_rule (recursive : Pattern → List Pattern) (t : Pattern)
 
 /-- This is an equality of lists, including repeated answers and their
 positions. It also covers recursive step premises and quantifier bodies. -/
-theorem rewrite_exact (env : Engine.RelationEnv) (l : LanguageDef) (fuel : Nat) :
+theorem rewrite_exact (env : Engine.RelationEnv) (l : LanguageDef.Source) (fuel : Nat) :
     rewriteAt (base (width l) env) (language (width l) l) fuel =
       rewriteAt (engineBasePremises env) l fuel := by
   induction fuel with
@@ -137,12 +136,12 @@ theorem rewrite_exact (env : Engine.RelationEnv) (l : LanguageDef) (fuel : Nat) 
     exact List.flatMap_congr fun r hr => apply_rule _ _ (fun p hp =>
       separated (List.mem_append_left _ (List.mem_flatMap.mpr ⟨r, hr, hp⟩)))
 
-theorem stepAt_iff (env : Engine.RelationEnv) (l : LanguageDef) (fuel : Nat) (s t : Pattern) :
+theorem stepAt_iff (env : Engine.RelationEnv) (l : LanguageDef.Source) (fuel : Nat) (s t : Pattern) :
     StepAt (base (width l) env) (language (width l) l) fuel s t ↔
       StepAt (engineBasePremises env) l fuel s t := by
   rw [← mem_rewriteAt_iff_stepAt, ← mem_rewriteAt_iff_stepAt, rewrite_exact]
 
-theorem step_iff (env : Engine.RelationEnv) (l : LanguageDef) (s t : Pattern) :
+theorem step_iff (env : Engine.RelationEnv) (l : LanguageDef.Source) (s t : Pattern) :
     ContextualStep.Step (base (width l) env) (language (width l) l) s t ↔
       ContextualStep.Step (engineBasePremises env) l s t :=
   exists_congr fun fuel => stepAt_iff env l fuel s t

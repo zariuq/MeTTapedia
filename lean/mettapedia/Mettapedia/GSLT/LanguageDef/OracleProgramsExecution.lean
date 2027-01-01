@@ -19,7 +19,7 @@ open Mettapedia.GSLT.Dynamics.ResumptionAlgebra
 open OracleExtension OracleRealization OracleTraces
 
 universe u v w
-variable {L : LanguageDef} {lib : AdmittedLibrary L} {A : Type u} {W : Type w}
+variable {L : LanguageDef.Source} {lib : AdmittedLibrary L} {A : Type u} {W : Type w}
 
 @[elab_as_elim] theorem program_induction {motive : Program lib A → Prop}
     (ret : ∀ a, motive (pure a))

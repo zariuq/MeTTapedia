@@ -24,7 +24,7 @@ namespace Mettapedia.OSLF.MeTTaIL.ScopedReduction
 open Syntax Match Engine ReferenceStep
 open ContextualStep (BasePremiseEvaluator engineBasePremises)
 
-def premiseUsing (base : BasePremiseEvaluator) (language : LanguageDef)
+def premiseUsing (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (sites : Pattern) : Bindings → Premise → List Bindings
   | bindings, .forAll collection parameter body =>
     forAllStep (fun inner => premiseUsing base language recursive (bodySites sites collection parameter)
@@ -39,7 +39,7 @@ def premiseUsing (base : BasePremiseEvaluator) (language : LanguageDef)
           (recursive instantiated).flatMap fun candidate =>
             (matchPattern target candidate).filterMap (mergeBindings bindings)
 
-def premisesUsing (base : BasePremiseEvaluator) (language : LanguageDef)
+def premisesUsing (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (sites : Pattern) : List Premise → Bindings → List Bindings
   | [], bindings => [bindings]
   | premise :: rest, bindings =>
@@ -47,41 +47,41 @@ def premisesUsing (base : BasePremiseEvaluator) (language : LanguageDef)
       (premisesUsing base language recursive sites rest)
 
 /-- Only a successful scope transport of the result contributes an alternative. -/
-def applyRuleUsing (base : BasePremiseEvaluator) (language : LanguageDef)
+def applyRuleUsing (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (rule : RewriteRule) (source : Pattern) : List Pattern :=
   (matchRule rule source).flatMap fun initial =>
     (premisesUsing base language recursive (captureSites rule) rule.premises initial).filterMap
       (fun final => ruleReduct? rule final)
 
 /-- Fuel counts rule layers. The base evaluator supplies the fixed relation and freshness answers. -/
-def rewriteAt (base : BasePremiseEvaluator) (language : LanguageDef) : ℕ → Pattern → List Pattern
+def rewriteAt (base : BasePremiseEvaluator) (language : LanguageDef.Source) : ℕ → Pattern → List Pattern
   | 0, _ => []
   | fuel + 1, source =>
     language.rewrites.flatMap fun rule => applyRuleUsing base language (rewriteAt base language fuel) rule source
 
-def reductsUsing (relations : RelationEnv) (language : LanguageDef) (fuel : ℕ) (source : Pattern) : List Pattern :=
+def reductsUsing (relations : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (source : Pattern) : List Pattern :=
   rewriteAt (engineBasePremises relations) language fuel source
 
-def reducts (language : LanguageDef) (fuel : ℕ) (source : Pattern) : List Pattern :=
+def reducts (language : LanguageDef.Source) (fuel : ℕ) (source : Pattern) : List Pattern :=
   reductsUsing RelationEnv.empty language fuel source
 
-def normalizeFirstAt (base : BasePremiseEvaluator) (language : LanguageDef) (fuel : ℕ) : ℕ → Pattern → Pattern
+def normalizeFirstAt (base : BasePremiseEvaluator) (language : LanguageDef.Source) (fuel : ℕ) : ℕ → Pattern → Pattern
   | 0, source => source
   | steps + 1, source =>
     match rewriteAt base language fuel source with
     | [] => source
     | target :: _ => normalizeFirstAt base language fuel steps target
 
-def normalizeFirstUsing (relations : RelationEnv) (language : LanguageDef) (fuel steps : ℕ)
+def normalizeFirstUsing (relations : RelationEnv) (language : LanguageDef.Source) (fuel steps : ℕ)
     (source : Pattern) : Pattern :=
   normalizeFirstAt (engineBasePremises relations) language fuel steps source
 
-def normalizeFirst (language : LanguageDef) (fuel steps : ℕ) (source : Pattern) : Pattern :=
+def normalizeFirst (language : LanguageDef.Source) (fuel steps : ℕ) (source : Pattern) : Pattern :=
   normalizeFirstUsing RelationEnv.empty language fuel steps source
 
 /-! ## List agreement where the contextual interpretation is valid -/
 
-variable (base : BasePremiseEvaluator) (language : LanguageDef) (recursive : Pattern → List Pattern)
+variable (base : BasePremiseEvaluator) (language : LanguageDef.Source) (recursive : Pattern → List Pattern)
 
 theorem premise_eq_of_aligned {sites : Pattern} {premise : Premise}
     (aligned : premiseAligned sites premise = true) (bindings : Bindings) :
@@ -307,7 +307,7 @@ theorem depth_le_of_listed {fuel : ℕ} {source target : Pattern} {w : Witness}
       exact Nat.succ_le_succ (premises_bounded language relations _ (fun h => ih h) listed)
 
 /-- The independent bounded specification. -/
-def StepAt (env : RelationEnv) (lang : LanguageDef) (fuel : ℕ) (s t : Pattern) : Prop :=
+def StepAt (env : RelationEnv) (lang : LanguageDef.Source) (fuel : ℕ) (s t : Pattern) : Prop :=
   ∃ w, Fixed.StepValid env lang s w t ∧ w.depth ≤ fuel
 
 theorem mem_reducts_iff_stepAt {fuel : ℕ} {source target : Pattern} :

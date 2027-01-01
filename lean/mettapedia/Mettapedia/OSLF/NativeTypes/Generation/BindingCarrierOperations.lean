@@ -27,7 +27,7 @@ open _root_.CategoryTheory
 open Mettapedia.GSLT.LanguageDef.MultiSortedClone
 open BindingSubstitutionAlgebra IntrinsicScopedConditionalPresheaf MultiBinderPresheaf
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem parameter_is_single (parameter : TermParam)
     (supported : supportedParameter parameter = true) :

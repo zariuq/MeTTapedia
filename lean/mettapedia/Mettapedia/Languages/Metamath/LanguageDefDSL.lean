@@ -27,7 +27,7 @@ open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 private def hasSubstring (needle haystack : String) : Bool :=
   haystack.contains needle
 
-def metamathCore : LanguageDef :=
+def metamathCore : LanguageDef.Source :=
   languageDef! {
     name : "Metamath"
     types {
@@ -388,7 +388,7 @@ def metamathCore : LanguageDef :=
     }
   }
 
-abbrev metamathLanguageDef : LanguageDef := metamathCore
+abbrev metamathLanguageDef : LanguageDef.Source := metamathCore
 
 /-! ## Lexical contract for the token carriers (spec §4.1)
 
@@ -454,7 +454,7 @@ def bridgeKeyOfTypeName : String → Option CarrierKey
 
 -- Build-time RUN gate (not a theorem): `validate` does not kernel-reduce
 -- (well-founded recursion inside), so this is checked by evaluation, honestly.
-#guard (LanguageDef.validate metamathCore).isEmpty
+#guard (LanguageDef.Source.validate metamathCore).isEmpty
 
 example : hasTypeCarrier "Label" .tokenLabel = true := by decide
 example : hasTypeCarrier "Sym" .tokenRaw = true := by decide

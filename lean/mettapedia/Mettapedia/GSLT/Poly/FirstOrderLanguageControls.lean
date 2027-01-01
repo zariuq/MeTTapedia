@@ -37,7 +37,7 @@ def zeroRule : GrammarRule :=
 def succRule : GrammarRule :=
   { label := "S", category := "Nat", params := [.simple "n" (.base "Nat")], syntaxPattern := [] }
 
-def peanoLanguage : LanguageDef :=
+def peanoLanguage : LanguageDef.Source :=
   { name := "Peano", types := [{ name := "Nat" }], terms := [zeroRule, succRule],
     equations := [], rewrites := [] }
 
@@ -87,7 +87,7 @@ def appRule : GrammarRule :=
   { label := "App", category := "Term",
     params := [.simple "f" (.base "Term"), .simple "a" (.base "Term")], syntaxPattern := [] }
 
-def lambdaLanguage : LanguageDef :=
+def lambdaLanguage : LanguageDef.Source :=
   { name := "Lambda", types := [{ name := "Term" }], terms := [lamRule, appRule],
     equations := [], rewrites := [] }
 
@@ -125,7 +125,7 @@ def labelAtA : GrammarRule := { label := "C", category := "A", params := [], syn
 
 def labelAtB : GrammarRule := { label := "C", category := "B", params := [], syntaxPattern := [] }
 
-def clashLanguage : LanguageDef :=
+def clashLanguage : LanguageDef.Source :=
   { name := "Clash", types := [{ name := "A" }, { name := "B" }], terms := [labelAtA, labelAtB],
     equations := [], rewrites := [] }
 

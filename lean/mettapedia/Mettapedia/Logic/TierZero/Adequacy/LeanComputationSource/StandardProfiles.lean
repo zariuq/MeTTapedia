@@ -80,12 +80,12 @@ theorem Group.direct (g : Group) : MemberReferences.Direct g.request.d := by
     cases g with
     | equality | iff | existence =>
       obtain rfl := List.mem_singleton.mp mem
-      exact ⟨rfl,rfl,rfl⟩
+      exact ⟨rfl,rfl,rfl,rfl⟩
     | large | small =>
       rcases List.mem_cons.mp mem with rfl | m
-      · exact ⟨rfl,rfl,rfl⟩
+      · exact ⟨rfl,rfl,rfl,rfl⟩
       · obtain rfl := List.mem_singleton.mp m
-        exact ⟨rfl,rfl,rfl⟩
+        exact ⟨rfl,rfl,rfl,rfl⟩
 
 theorem numbers : InternalFamily natDecl where
   plain := rfl

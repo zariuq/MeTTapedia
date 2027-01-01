@@ -47,7 +47,7 @@ theorem stepTree.conditional {w : Witness} (ok : stepTree w) : Conditional w := 
   cases w <;> try contradiction
   exact call_shapes ok
 
-variable {E : Engine.RelationEnv} {L K : LanguageDef} {a : Call}
+variable {E : Engine.RelationEnv} {L K : LanguageDef.Source} {a : Call}
   {cs : List Call} {s : Frame} {bs t : Bindings}
   {ps : List Premise} {ws : List Witness}
 
@@ -99,14 +99,14 @@ theorem identity_of_valid (a : Call) (shape : stepTree a.proof) (valid : a.valid
 termination_by height a.proof
 decreasing_by exact smaller read c mem
 
-theorem identity_iff (E : Engine.RelationEnv) (L : LanguageDef) (a : Call) :
+theorem identity_iff (E : Engine.RelationEnv) (L : LanguageDef.Source) (a : Call) :
     accepts .identity L L a ↔ stepTree a.proof ∧ checkStep E L a.start a.proof = some a.finish := by
   rw [accepts_iff,checkStep_eq_some_iff]
   exact ⟨fun h => ⟨h.fragment,(h.sound E E).1⟩,
     fun h => identity_of_valid a h.1 (E := E) h.2⟩
 
-theorem domain_iff (E : Engine.RelationEnv) (L : LanguageDef) (a : Call) :
-    (∃ (f : Plan) (K : LanguageDef), accepts f L K a) ↔
+theorem domain_iff (E : Engine.RelationEnv) (L : LanguageDef.Source) (a : Call) :
+    (∃ (f : Plan) (K : LanguageDef.Source), accepts f L K a) ↔
       stepTree a.proof ∧ checkStep E L a.start a.proof = some a.finish := by
   rw [← identity_iff]
   exact ⟨fun ⟨_,_,h⟩ => accepts_iff.mpr (accepts_iff.mp h).source,

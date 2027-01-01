@@ -59,7 +59,7 @@ open OneFrame (bodies)
 /-! ## Rewrites beside a rest are closed under parallel composition -/
 
 /-- **A presented step read on composition terms**, through their leaves. -/
-def onTerms (relEnv : RelationEnv) (L : LanguageDef) (t t' : StoreComposition.Term Expr) : Prop :=
+def onTerms (relEnv : RelationEnv) (L : LanguageDef.Source) (t t' : StoreComposition.Term Expr) : Prop :=
   langSemanticReducesUsing relEnv L (storeCode t.leaves) (storeCode t'.leaves)
 
 variable {R : Reading} {rules : List (Rule Rows)} {relEnv : RelationEnv}
@@ -116,7 +116,7 @@ def spawnWhole : RewriteRule where
   right := besideRest [.sym 12]
 
 /-- The language of that one rewrite, over the same sorts and constructors. -/
-def wholeStore : LanguageDef where
+def wholeStore : LanguageDef.Source where
   name := "AbsenceWithTheWholeStore"
   types := ["Nat", "Row", "Store"]
   terms := rowFormers ++ [storeFormer]

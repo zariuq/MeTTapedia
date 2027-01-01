@@ -30,7 +30,7 @@ def evidence {k : CollType} (giv : RewriteRule) (r : Row k) : Lines :=
    (.premises (frame k) r.input [condition k] [r.premise] r.final,.cons r.final),
    (.step r.call r.ask done, .rule r.final)]
 
-def verdicts {k : CollType} (l : LanguageDef) (giv : RewriteRule) (r : Row k) : Bool :=
+def verdicts {k : CollType} (l : LanguageDef.Source) (giv : RewriteRule) (r : Row k) : Bool :=
   let lines := evidence giv r
   let check := fun ls => verify .empty l ls (.step r.call r.ask done)
   check lines && !(check (lines.drop 1)) && !(check (lines.eraseIdx 1)) &&

@@ -148,7 +148,7 @@ theorems lift the existing evidence-add chain from `WMCalculusOSLFBridge`. -/
 /-- Reductions under `RelationEnv.empty` lift to any `RelationEnv`.
     Core rules (evidence-add, combine, etc.) have empty premises. -/
 theorem reduction_lifts_relEnv
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {p q : Pattern}
     (hred : langReducesUsing RelationEnv.empty lang p q) :
     langReducesUsing relEnv lang p q := by
@@ -192,7 +192,7 @@ Wrap the raw `applyPremisesWithEnv` membership without changing its meaning. -/
     `ruleForgetOutside` survive premise evaluation for every `pW`.
 
     It abbreviates operational query success, not Bayesian d-separation. -/
-def OutsideScope (relEnv : RelationEnv) (lang : LanguageDef)
+def OutsideScope (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (pS pq : Pattern) : Prop :=
   ∀ pW : Pattern, [("q", pq), ("W", pW), ("S", pS)] ∈
     applyPremisesWithEnv relEnv lang
@@ -355,7 +355,7 @@ def WMImageAt (s : WMSort) (p : Pattern) : Prop :=
   ∃ t : WMTerm s, p = encodeWM t
 
 /-- Image-restricted box: `□φ` restricted to sort-`s` predecessors. -/
-def langBoxOnImageAt (s : WMSort) (lang : LanguageDef)
+def langBoxOnImageAt (s : WMSort) (lang : LanguageDef.Source)
     (φ : Pattern → Prop) (p : Pattern) : Prop :=
   ∀ q, langReduces lang q p → WMImageAt s q → φ q
 

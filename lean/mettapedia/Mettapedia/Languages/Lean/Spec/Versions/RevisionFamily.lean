@@ -98,7 +98,7 @@ structure Family (policy : AxiomPolicy) (t : Theory) (r : Request) : Prop where
   reserved : ∀ ci ∈ r.records, isQuotFamily ci.name = false
   formed : Formation .v438 (familyJ t r.safety)
     (Available t r.safety)
-    (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d
+    (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe
   laid : LaidOut (Available t r.safety) r.d
   recursors : ∀ ci ∈ r.recs, ci.type.LevelWF ci.uvars ∧
     ∃ level, Derives (t.append r.base) ci.uvars r.safety [] ci.type ci.type (.sort level)

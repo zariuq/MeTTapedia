@@ -112,10 +112,10 @@ def Listing.forallTest (l : Listing R T) (check : ∀ x, Test (T x)) : Test (∀
       obtain ⟨x,rx,eq⟩ := l.realizes y mem
       exact eq.mp (h x rx))
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
   {fuel : ℕ} {canon : Pattern → Pattern} {domain : Pattern → Bool}
 
-abbrev holds (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading)
+abbrev holds (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading)
     (formula : Formula 0) : Pattern → Prop :=
   (referenceStructure relEnv language reading).sat Env.closed formula
 

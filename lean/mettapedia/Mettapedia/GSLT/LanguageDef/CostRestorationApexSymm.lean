@@ -199,7 +199,7 @@ derived from the assignment's typing proof; it is not an extra stability law
 stored in the assignment. -/
 theorem liftBVars_zero_eq_self_of_support_eq_nil
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (assignment : SupportedOpenAssignment profile language source target support)
@@ -220,7 +220,7 @@ reflective quote; unused parameters in the surrounding finite environment may
 still retain nonempty binder support. -/
 theorem substituteAt_eq_of_free_support_eq_nil
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {source target : FreeTypeContext}
     {support : ContextSupport.Support}
     (assignment : SupportedOpenAssignment profile language source target support)

@@ -31,14 +31,14 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 open LocalModalSearch (compact bounded unfoldOne representative)
 
-variable {language : LanguageDef} {b : Block} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {carrier : GrammarRule}
     {env : RelationEnv} {s t : Pattern} {l : StepLabel}
     {f : Formula 0} {fuel : ℕ} {next : List Pattern}
 
 /-- The finite forward Boolean fragment, in negation normal form.
 Nominals denote admitted processes. Rule labels can have any finite
 depth and need not be possible in the language. -/
-inductive Forward (language : LanguageDef) (b : Block) : Formula 0 → Prop
+inductive Forward (language : LanguageDef.Source) (b : Block) : Formula 0 → Prop
   | top : Forward language b .top
   | bot : Forward language b .bot
   | isTerm {x} : domain language b x = true → Forward language b (.is x)
@@ -148,7 +148,7 @@ theorem covered (ok : domain language b s = true) (direct : l.isContext = false)
   exact ⟨xs,seen,fun _ m => ⟨(profile.fixed ok direct seen m).1,
     le_trans (member_bound (profile.inside ok direct seen m)) childrenCost⟩⟩
 
-def handles (language : LanguageDef) (b : Block) (base : Formula 0 → Pattern → Option Bool) : Prop :=
+def handles (language : LanguageDef.Source) (b : Block) (base : Formula 0 → Pattern → Option Bool) : Prop :=
   ∀ x s, domain language b x = true → domain language b s = true →
     (∃ u, base (.is x) s = some u) ∧ (∃ u, base (.isNot x) s = some u)
 

@@ -180,11 +180,11 @@ theorem resolved_canonBindings (bindings : Bindings) (name : String) :
     | collection => rw [Option.map_some, canon_collection]
 
 /-- A freshness premise holds when its name resolves to a name fresh in the subject. -/
-theorem mem_freshness {relEnv : RelationEnv} {language : LanguageDef} {bindings : Bindings}
+theorem mem_freshness {relEnv : RelationEnv} {language : LanguageDef.Source} {bindings : Bindings}
     {condition : FreshnessCondition} {name : String} (resolves : resolved bindings condition.varName = some name)
     (fresh : isFresh name (applyBindings bindings condition.term) = true) :
     bindings ∈ Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv relEnv language bindings (.freshness condition) := by
-  simp only [Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv]
+  simp only [Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv, Mettapedia.OSLF.MeTTaIL.Engine.runCall_input]
   change bindings ∈ (match resolved bindings condition.varName with
     | some x => if checkFreshness { varName := x, term := applyBindings bindings condition.term } then [bindings] else []
     | none => [])
@@ -193,7 +193,7 @@ theorem mem_freshness {relEnv : RelationEnv} {language : LanguageDef} {bindings 
 
 /-- **A freshness premise that holds at some captures holds at their canonical forms**, for a subject without
 explicit substitutions; it passes the captures on unchanged. -/
-theorem freshness_canon {relEnv : RelationEnv} {language : LanguageDef} {condition : FreshnessCondition}
+theorem freshness_canon {relEnv : RelationEnv} {language : LanguageDef.Source} {condition : FreshnessCondition}
     (free : substFree condition.term = true) {bindings result : Bindings}
     (member : result ∈ Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv relEnv language bindings (.freshness condition)) :
     result = bindings ∧ BagForms.canonBindings bindings ∈
@@ -300,7 +300,7 @@ theorem fresh_at_canon {f : Frame} {condition : FreshnessCondition} {bs result :
   rw [changed,there]
   exact ⟨List.mem_singleton.mp member,by simp [independent_same values names fresh]⟩
 
-theorem premiseCanon_freshness {relEnv : RelationEnv} {language : LanguageDef} {condition : FreshnessCondition}
+theorem premiseCanon_freshness {relEnv : RelationEnv} {language : LanguageDef.Source} {condition : FreshnessCondition}
     {f : Frame} (checked : freshnessSpines f condition) :
     PremiseCanon relEnv language f (.freshness condition) := by
   intro initial result witness valid

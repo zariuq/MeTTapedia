@@ -53,7 +53,7 @@ def normalizeEquation (equation : Equation) : Equation :=
     right := equation.right.eraseBinderMetadata
     premises := equation.premises.map normalizePremise}
 
-def checkLanguage (language : LanguageDef) : Bool :=
+def checkLanguage (language : LanguageDef.Source) : Bool :=
   language.rewrites.all checkRule && language.equations.all checkEquation
 
 def checkBinding (binding : RuleBindingSpec) : Bool :=

@@ -12,7 +12,7 @@ import all Init.Data.Repr
 /-!
 # MM2 concrete syntax, generated ParserPack, and native types
 
-This module authors the ordinary MM2 reader language as a `LanguageDef`.
+This module authors the ordinary MM2 reader language as a `LanguageDef.Source`.
 The syntax compiler derives the scannerless ParserPack plan from that source;
 the existing MORK executor remains a separate semantic stage over parsed
 atoms.
@@ -60,7 +60,7 @@ def nonterminal (parameter : String) : SyntaxItem :=
 
 /-- Ordinary MM2 reader syntax.  Repetition is expressed by authored
 right-recursive rows so ordered token and atom occurrences remain visible. -/
-def mm2Syntax : LanguageDef := {
+def mm2Syntax : LanguageDef.Source := {
   name := "MM2ConcreteSyntaxV1"
   types := [
     "MM2Program", "MM2Atom", "MM2Atoms", "MM2Expression",
@@ -492,7 +492,7 @@ theorem exact_target_native_type_empty
 
 /-! ## Presentation-sensitivity controls -/
 
-def missingExpressionMutation : LanguageDef :=
+def missingExpressionMutation : LanguageDef.Source :=
   { mm2Syntax with
     terms := mm2Syntax.terms.filter fun rule =>
       rule.label != "mm2:expression" }

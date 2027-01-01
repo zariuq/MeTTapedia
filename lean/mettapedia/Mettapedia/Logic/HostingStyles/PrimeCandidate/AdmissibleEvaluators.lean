@@ -156,14 +156,14 @@ theorem contract_applyBindings_congr {first second : Bindings}
 
 /-- The premises that the rewrites and the equations of a language hand to
 the evaluator. -/
-def presentedPremises (lang : LanguageDef) : List Premise :=
+def presentedPremises (lang : LanguageDef.Source) : List Premise :=
   lang.rewrites.flatMap (·.premises) ++ lang.equations.flatMap (·.premises)
 
 /-- **An evaluator respects the static equivalence of a language**: its
 answers to a premise of the language do not depend on how the bound values
 are written.  Bindings that differ by the static equivalence only get answers
 that differ by the static equivalence only. -/
-def RespectsStatics (base : BasePremiseEvaluator) (lang : LanguageDef) : Prop :=
+def RespectsStatics (base : BasePremiseEvaluator) (lang : LanguageDef.Source) : Prop :=
   ∀ premise ∈ presentedPremises lang, ∀ {first second : Bindings},
     BindingsRelated (EquationEquiv base lang) first second →
       ∀ result ∈ base lang first premise,
@@ -184,14 +184,14 @@ theorem presentedPremises_probeWithRun :
 
 /-- A language with the rewrites and the equation of the probe with the run
 constructor hands the same premises to the evaluator. -/
-theorem presentedPremises_of_rules {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem presentedPremises_of_rules {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) :
     presentedPremises lang = presentedPremises probeWithRun := by
   unfold presentedPremises
   rw [rules, only.equations, probeWithRun_quoteDropOnly.equations]
 
 /-- **Positive**: the evaluator that answers nothing. -/
-theorem silentEvaluator_respectsStatics (lang : LanguageDef) :
+theorem silentEvaluator_respectsStatics (lang : LanguageDef.Source) :
     RespectsStatics silentEvaluator lang :=
   fun _ _ _ _ _ _ answered => by cases answered
 
@@ -350,7 +350,7 @@ theorem reflectedDemand_not_readsUpToContraction :
 
 /-- The answers to a list of premises, from bindings that differ from given
 ones by the static equivalence only, lie in finitely many classes. -/
-theorem exists_finals {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem exists_finals {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (respects : RespectsStatics base lang) :
     ∀ {premises : List Premise}, NoncontextualPremises premises →
       (∀ premise ∈ premises, premise ∈ presentedPremises lang) →
@@ -407,7 +407,7 @@ theorem exists_finals {base : BasePremiseEvaluator} {lang : LanguageDef}
 
 /-- **A rule whose left side reads its redex up to the static equivalence
 sends the redexes of one class to finitely many classes.** -/
-theorem exists_contractions_of_reads {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem exists_contractions_of_reads {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang) (respects : RespectsStatics base lang) {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) (reads : ReadsUpToContraction rule.left)
     (noncontextual : NoncontextualPremises rule.premises) (aligned : ruleDepthAligned rule = true)
@@ -513,7 +513,7 @@ theorem exists_contractions_reflected (redexClass : Pattern) :
 /-- **Under an evaluator that respects the static equivalence, the redexes
 of one class reduce into finitely many classes**, in every language with the
 seven rewrites of the probe with the run constructor. -/
-theorem exists_contractions {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem exists_contractions {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang) (rules : lang.rewrites = probeWithRun.rewrites)
     (respects : RespectsStatics base lang) (redexClass : Pattern) :
     ∃ contractions : List Pattern, ∀ {redex contractum : Pattern},
@@ -571,7 +571,7 @@ theorem exists_contractions {base : BasePremiseEvaluator} {lang : LanguageDef}
 finitely many reducts up to the static equivalence**, in every language with
 the equation, the sorts of quotation and the seven rewrites of the probe with
 the run constructor. -/
-theorem finite_reducts_of_respectsStatics {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem finite_reducts_of_respectsStatics {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (sorted : QuoteDropSorted lang) (rules : lang.rewrites = probeWithRun.rewrites)
     {base : BasePremiseEvaluator} (respects : RespectsStatics base lang)
     {interface : Contexts.Interface} (term : Contexts.Term lang interface) :

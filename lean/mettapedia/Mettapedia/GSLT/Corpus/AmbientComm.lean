@@ -60,7 +60,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `AmbientComm.module`, read from its module source. -/
-def ambientComm : LanguageDef := module_language_view% MobileAmbientsComm.language.toOption
+def ambientComm : LanguageDef.Source := module_language_view% MobileAmbientsComm.language.toOption
 
 theorem ambientComm_loaded : MobileAmbientsComm.language.toOption = some ambientComm := by decide +kernel
 
@@ -71,7 +71,7 @@ def ambientCommSignatures : List LogicRelationDecl :=
 theorem ambientComm_signatures : MobileAmbientsComm.relations.toOption = some ambientCommSignatures := by decide +kernel
 
 /-- The canonical presentation of `ambientComm`, its binders' display names erased. -/
-def ambientCommCanonical : LanguageDef := module_language_view% (some ambientComm.eraseBinderMetadata)
+def ambientCommCanonical : LanguageDef.Source := module_language_view% (some ambientComm.eraseBinderMetadata)
 
 theorem ambientComm_canonical : ambientComm.eraseBinderMetadata = ambientCommCanonical := by decide_cbv
 

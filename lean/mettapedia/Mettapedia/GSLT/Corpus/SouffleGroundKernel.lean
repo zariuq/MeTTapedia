@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `GroundKernel.module`, read from its module source. -/
-def souffleGround : LanguageDef := module_language_view% GroundKernel.language.toOption
+def souffleGround : LanguageDef.Source := module_language_view% GroundKernel.language.toOption
 
 theorem souffleGround_loaded : GroundKernel.language.toOption = some souffleGround := by decide +kernel
 

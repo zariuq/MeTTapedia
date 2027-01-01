@@ -76,7 +76,7 @@ theorem possible_of_match {r : RewriteRule} {c : String} {xs b} {mask : Mask}
     possible c mask r = true :=
   possible_of_reading (mode := .literal) inside matched
 
-structure Certified (l : LanguageDef) (head : String) (args : List Pattern) (rhs : Pattern) where
+structure Certified (l : LanguageDef.Source) (head : String) (args : List Pattern) (rhs : Pattern) where
   row : RewriteRule
   mask : Mask
   outputMask : Mask
@@ -93,7 +93,7 @@ structure Certified (l : LanguageDef) (head : String) (args : List Pattern) (rhs
   unconditional : row.premises = []
   inventory : l.rewrites.filter (possible head mask) = [row]
 
-def check (l : LanguageDef) (head : String) (args : List Pattern) (rhs : Pattern) : Option (Certified l head args rhs) := do
+def check (l : LanguageDef.Source) (head : String) (args : List Pattern) (rhs : Pattern) : Option (Certified l head args rhs) := do
   let ⟨mask,inputShape⟩ ← (shape (.apply head args)).attach
   match inventory : l.rewrites.filter (possible head mask) with
   | [r] =>
@@ -177,16 +177,16 @@ theorem Certified.step_iff {l h xs out} (cert : Certified l h xs out) (env : Bin
     obtain ⟨bs,matched,target⟩ := List.mem_filterMap.mp present
     exact ⟨_,.rule atRow matched (by rw [cert.unconditional]; exact .nil bs) target⟩
 
-def guestTag (source : LanguageDef) (r : RewriteRule) : Option String :=
+def guestTag (source : LanguageDef.Source) (r : RewriteRule) : Option String :=
   if (source.rewrites.map RewriteRule.name).contains r.name then some r.name else none
 
 /-- A conservative guest observation on the physical state. A source-named
 row with a matching left side is already visible, prior to checking any
 premises. Absence of such a match rules out every guest firing. -/
-def guestEnabled (source target : LanguageDef) (t : Pattern) : Bool :=
+def guestEnabled (source target : LanguageDef.Source) (t : Pattern) : Bool :=
   target.rewrites.any fun r => (source.rewrites.map RewriteRule.name).contains r.name && !(matchRule r t).isEmpty
 
-theorem quiet_of_matched {source target : LanguageDef} {t : Pattern}
+theorem quiet_of_matched {source target : LanguageDef.Source} {t : Pattern}
     (private_ : ∀ r ∈ target.rewrites, ∀ b ∈ matchRule r t, r.name ∉ source.rewrites.map RewriteRule.name) :
     guestEnabled source target t = false := by
   apply List.any_eq_false.mpr

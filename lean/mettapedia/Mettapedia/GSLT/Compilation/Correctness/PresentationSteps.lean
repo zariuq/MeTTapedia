@@ -94,7 +94,7 @@ theorem Supply.citation {u : Use} (m : v.cites u) :
   · contradiction
   · exact ⟨_,by assumption,yes⟩
 
-theorem Supply.admits {l : LanguageDef} {s t : Pattern} {d : Witness}
+theorem Supply.admits {l : LanguageDef.Source} {s t : Pattern} {d : Witness}
     (seen : checkStep (v.provider env) l s d = some t) : Supplied env v.cites l ⊥ s d t := by
   have step := (checkStep_eq_some_iff ..).mp seen
   refine ⟨v.answers.map (·.use),?_,?_⟩
@@ -103,7 +103,7 @@ theorem Supply.admits {l : LanguageDef} {s t : Pattern} {d : Witness}
   obtain ⟨c,hit,rfl⟩ := List.mem_map.mp mem
   exact ⟨c,hit,rfl,rfl,rfl⟩
 
-variable (l : LanguageDef) (select : Nat → Bool)
+variable (l : LanguageDef.Source) (select : Nat → Bool)
 
 /-- Consult the proof records of this caller, allowing precisely the
 moves of a request by α. The actual calls run on the compiled rules. -/
@@ -132,7 +132,7 @@ theorem Supply.project (service : Independent env) {s u : Pattern} (same : s.Alp
   funext w t
   exact propext (v.fires_iff ..).symm
 
-variable {l : LanguageDef} {s : Pattern} {a b : DependentJudgments.Term γ.depth}
+variable {l : LanguageDef.Source} {s : Pattern} {a b : DependentJudgments.Term γ.depth}
   {q : r.Boundary γ a b} {domain : DependentJudgments.Objects.Domain}
 
 namespace ObjectProgram
@@ -141,7 +141,7 @@ variable (p : r.ObjectProgram)
 
 /-- Resolve the ordered applications first. Projection acts on the
 chosen declarations without identifying their different occurrences. -/
-def displayed (vs : List p.Visit) : LanguageDef :=
+def displayed (vs : List p.Visit) : LanguageDef.Source :=
   {p.signature with rewrites := vs.map p.sites.rule}
 
 theorem Event.named (service : Independent env) (z : p.Event q env domain v s) :

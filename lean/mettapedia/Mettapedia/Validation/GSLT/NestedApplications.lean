@@ -32,7 +32,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/examples/ContextualArguments.module"
 end
 
-def input : Option LanguageDef :=
+def input : Option LanguageDef.Source :=
   (withEntry ContextualArguments.library ContextualArguments.module
     (fun name v => .ok (represent name v))).toOption
 

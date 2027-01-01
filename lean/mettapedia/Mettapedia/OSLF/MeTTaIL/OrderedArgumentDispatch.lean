@@ -163,7 +163,7 @@ theorem selectRuleIndices_readback (paths : List (List ArgumentStep)) (term : Pa
 /-- Selection preserves the result of each ordered occurrence and leaves
 premise evaluation to the existing rule interpreter. -/
 theorem rewriteStepWithPremisesUsing_eq_selected
-    (paths : List (List ArgumentStep)) (environment : RelationEnv) (language : LanguageDef)
+    (paths : List (List ArgumentStep)) (environment : RelationEnv) (language : LanguageDef.Source)
     (term : Pattern) :
     rewriteStepWithPremisesUsing environment language term =
       (selectRules paths term language.rewrites).flatMap

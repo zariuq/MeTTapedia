@@ -100,7 +100,7 @@ theorem checkDeclaredRest_iff {rule : RewriteRule} {spec : RuleBindingSpec} {pat
 
 mutual
   /-- **Check a produced side against a binding declaration** at one expected type, following child addresses. -/
-  def checkDeclaredHasType (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+  def checkDeclaredHasType (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
       (path : List Nat) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Bool :=
     match pattern with
     | .bvar index => bound[index]? == some expected
@@ -140,7 +140,7 @@ mutual
         direct || authored
 
   /-- Check an ordered constructor argument spine, the `index`-th at child address `index`. -/
-  def checkDeclaredArguments (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+  def checkDeclaredArguments (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
       (path : List Nat) (bound : List TypeExpr) : Nat → List Pattern → List TermParam → Bool
     | _, [], [] => true
     | index, argument :: arguments, parameter :: parameters =>
@@ -153,7 +153,7 @@ mutual
     | _, _, _ => false
 
   /-- Check every element at one element type, the `index`-th at child address `index`. -/
-  def checkDeclaredElements (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+  def checkDeclaredElements (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
       (path : List Nat) (bound : List TypeExpr) : Nat → List Pattern → TypeExpr → Bool
     | _, [], _ => true
     | index, element :: elements, elementType =>
@@ -163,7 +163,7 @@ end
 
 section Soundness
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 theorem checkDeclaredArguments_sound_of {path : List Nat} {bound : List TypeExpr} :
     ∀ {index : Nat} {arguments : List Pattern} {parameters : List TermParam},
@@ -287,7 +287,7 @@ end Soundness
 
 section Completeness
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 mutual
   /-- **The checker accepts every typing of a produced side against its declaration.** -/
@@ -367,7 +367,7 @@ theorem scoped_of_declaredRest {rule : RewriteRule} {spec : RuleBindingSpec} {pa
 
 mutual
   /-- **Forgetting the arguments of a typing against a declaration** leaves a schema typing at the declared sorts. -/
-  theorem scoped_of_declared {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec} :
+  theorem scoped_of_declared {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec} :
       ∀ {path : List Nat} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         DeclaredHasType language rule spec path bound pattern type →
         ScopedHasType language (sortContext rule) bound pattern type
@@ -383,7 +383,7 @@ mutual
         .collectionConstructor member shape (scopedElements_of_declared elements)
           (scoped_of_declaredRest rest)
 
-  theorem scopedArguments_of_declared {language : LanguageDef} {rule : RewriteRule}
+  theorem scopedArguments_of_declared {language : LanguageDef.Source} {rule : RewriteRule}
       {spec : RuleBindingSpec} :
       ∀ {path : List Nat} {bound : List TypeExpr} {index : Nat} {arguments : List Pattern}
         {parameters : List TermParam},
@@ -393,7 +393,7 @@ mutual
     | _, _, _, _, _, .cons represented expected argument arguments =>
         .cons represented expected (scoped_of_declared argument) (scopedArguments_of_declared arguments)
 
-  theorem scopedElements_of_declared {language : LanguageDef} {rule : RewriteRule}
+  theorem scopedElements_of_declared {language : LanguageDef.Source} {rule : RewriteRule}
       {spec : RuleBindingSpec} :
       ∀ {path : List Nat} {bound : List TypeExpr} {index : Nat} {elements : List Pattern} {element : TypeExpr},
         DeclaredElementsHaveType language rule spec path bound index elements element →
@@ -515,7 +515,7 @@ theorem checkLeftOccurrences_congr {rule : RewriteRule} {spec : RuleBindingSpec}
 /-! ## Typings of rules -/
 
 /-- **Check a typing of a rule against its binding declaration** at a scope and a type. -/
-def checkDeclaredTyping (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) (scope : BinderScope)
+def checkDeclaredTyping (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) (scope : BinderScope)
     (type : TypeExpr) : Bool :=
   checkScopedHasType language (captureContext scope (instanceContext rule)) [] rule.left type &&
     checkDeclaredHasType language rule spec [] [] rule.right type &&
@@ -590,7 +590,7 @@ mutual
 end
 
 /-- **A successful check is a typing against the declaration.** -/
-theorem declaredTyping_of_check {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem declaredTyping_of_check {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (checked : checkDeclaredTyping language rule spec scope type = true) :
     DeclaredTyping language rule spec scope type := by
   simp only [checkDeclaredTyping, Bool.and_eq_true, List.all_eq_true, Option.isSome_iff_exists] at checked
@@ -603,7 +603,7 @@ theorem declaredTyping_of_check {language : LanguageDef} {rule : RewriteRule} {s
 
 /-- **The check accepts every typing against the declaration** of a rule whose matched side holds no explicit
 substitution. -/
-theorem checkDeclaredTyping_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem checkDeclaredTyping_of_declaredTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type)
     (plain : noExplicitSubst rule.left = true) : checkDeclaredTyping language rule spec scope type = true := by
   simp only [checkDeclaredTyping, Bool.and_eq_true, List.all_eq_true]

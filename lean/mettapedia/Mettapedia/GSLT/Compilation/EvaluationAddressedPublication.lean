@@ -20,7 +20,7 @@ open RuleSyntax RuleSyntax.Metagraph Publication RuleDomains
 open ScopedHeapTransfer (coded lower_fill)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 
-variable {l : LanguageDef} {O : Type} [DecidableEq O] {outer sort : TypeExpr}
+variable {l : LanguageDef.Source} {O : Type} [DecidableEq O] {outer sort : TypeExpr}
 local instance publicationTreeEq : DecidableEq Tree := Interchange.Ground.structuralEq
 
 /-- On the selected live object, taking and replacing the focus has exactly

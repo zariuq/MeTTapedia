@@ -23,7 +23,7 @@ abbrev Context := List (String × TypeExpr)
 def supplied (ctx : Context) (x : String) : Nat :=
   ((ctx.lookup x).map telescopeDepth).getD 0
 
-variable (l : LanguageDef) (ctx : Context) (expanded : List (String × Nat))
+variable (l : LanguageDef.Source) (ctx : Context) (expanded : List (String × Nat))
 
 mutual
 

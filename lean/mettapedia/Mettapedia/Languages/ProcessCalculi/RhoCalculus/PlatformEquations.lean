@@ -192,7 +192,7 @@ namespace Sorted
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- The presentation these instances are about. -/
-abbrev platform : LanguageDef := rhoPlatform [2]
+abbrev platform : LanguageDef.Source := rhoPlatform [2]
 
 /-- The terminated process. -/
 def stop : Pattern := .apply stopDeclaration.label []

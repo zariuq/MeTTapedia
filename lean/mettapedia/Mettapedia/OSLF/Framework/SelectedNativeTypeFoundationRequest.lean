@@ -240,7 +240,7 @@ theorem reindex_append_square
 
 namespace FoundationRequestCanary
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "selected-native-request:two-sorts"
     types := [TypeDecl.plain "selected-native-request:A",
       TypeDecl.plain "selected-native-request:B"]
@@ -248,7 +248,7 @@ def sourceLanguage : LanguageDef :=
     equations := []
     rewrites := [] }
 
-def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef.Source :=
   { name := "selected-native-request:one-sort"
     types := [TypeDecl.plain "selected-native-request:Merged"]
     terms := []
@@ -256,12 +256,12 @@ def targetLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [sourceLanguage, LanguageDef.typeNames, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [sourceLanguage, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 theorem targetLanguage_valid : targetLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [targetLanguage, LanguageDef.typeNames, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [targetLanguage, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 def sourceDefinition : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩

@@ -31,7 +31,7 @@ namespace Mettapedia.GSLT.Tools.HostingCensus
 open Mettapedia.GSLT
 open Mettapedia.GSLT.Compilation
 open Mettapedia.GSLT.Compilation.Hosting
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open NamesOnTheStep (Expr)
 open RuleSyntax.Presentation.Schematic
@@ -891,7 +891,7 @@ inductive Route where
   | refused (reason : String)
 
 /-- The program of the run rule by rule. -/
-def programOf (language : LanguageDef) (program : List Clause) : Program :=
+def programOf (language : LanguageDef.Source) (program : List Clause) : Program :=
   Program.of (Premises.Compiler.perRuleProgram language program) (Premises.Compiler.hostedIndices language program)
 
 /-- **The route of a compiled program whose rules ask**, by the checks of `Hosting.Premises`. -/
@@ -936,7 +936,7 @@ def routeOfProgram (p : Program) : Route := Id.run do
   return .unproved left
 
 /-- **The route of a presentation**, with its compiled program. -/
-def routeOf (language : LanguageDef) : Route × Option Program :=
+def routeOf (language : LanguageDef.Source) : Route × Option Program :=
   match RootRewritesOnTheStep.compile language with
   | .ok _ => (.flatRoot, none)
   | .error _ => match Uniform.EquationRules.clausesOf language [] with
@@ -951,7 +951,7 @@ def routeOf (language : LanguageDef) : Route × Option Program :=
 
 /-- **A module's presentation, and how it was read**: by its entry; or by its entry with a theory's arguments admitted by
 inclusion; or, without an entry, by its last theory when that takes no arguments. -/
-def readModule (library : List (String × ModuleData)) (m : ModuleData) : Except String (LanguageDef × Option String) :=
+def readModule (library : List (String × ModuleData)) (m : ModuleData) : Except String (LanguageDef.Source × Option String) :=
   match LanguageDef.ModuleSource.elaborate library m with
   | .ok language => .ok (language, none)
   | .error reason =>

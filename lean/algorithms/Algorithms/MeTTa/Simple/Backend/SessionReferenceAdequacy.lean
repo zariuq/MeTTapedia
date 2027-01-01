@@ -156,8 +156,7 @@ theorem getAtoms_eval_eq_public_total_of_oneMaxNode
     (hNodes : s.maxNodes = 1) :
     Session.referenceEvalWithStateCore s (.apply "get-atoms" [spaceArg]) =
       SessionReferenceTotal.evalWithStateCore s (.apply "get-atoms" [spaceArg]) := by
-  simpa [SessionReferenceTotal.evalWithStateCore] using
-    (public_getAtoms_unary_eval_agreement_on_oneMaxNode s) s spaceArg hNodes
+  exact public_getAtoms_unary_eval_agreement_on_oneMaxNode s s spaceArg hNodes
 
 /-- First proved constrained-fragment instance of the public-fuel `get-atoms!`
     unary evaluator-agreement contract: sessions with `maxNodes = 0`. -/
@@ -202,8 +201,7 @@ theorem getAtomsBang_eval_eq_public_total_of_oneMaxNode
     (hNodes : s.maxNodes = 1) :
     Session.referenceEvalWithStateCore s (.apply "get-atoms!" [spaceArg]) =
       SessionReferenceTotal.evalWithStateCore s (.apply "get-atoms!" [spaceArg]) := by
-  simpa [SessionReferenceTotal.evalWithStateCore] using
-    (public_getAtomsBang_unary_eval_agreement_on_oneMaxNode s) s spaceArg hNodes
+  exact public_getAtomsBang_unary_eval_agreement_on_oneMaxNode s s spaceArg hNodes
 
 /-- First compositional public-fuel `match` adequacy handle for `get-atoms` templates.
     This is still hypothesis-driven: it isolates the exact two lower facts still needed

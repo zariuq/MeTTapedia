@@ -29,17 +29,17 @@ variable {v : Revision} {d : InductDecl} {t : Theory} {r : Request}
 
 /-- The application need not be typable until the public type
 formers have been installed. The supplier is earlier in either case. -/
-theorem source (admitted : Formation v J old JT d)
+theorem source {marked : Bool} (admitted : Formation v J old JT d marked)
     (atType : ty ∈ d.types) (origin : ty.container = some C) :
     ContainerIn old C (ty.ctors.map Constructor.name) := by
   cases v with
   | v436 =>
-    change WF J old JT d at admitted
+    change WF J old JT d marked at admitted
     have read := (admitted.2.2.2.1 ty atType).2.2.2
     rw [origin] at read
     exact read.2.2
   | v438 =>
-    change Nested.Staged J old JT d at admitted
+    change Nested.Staged J old JT d marked at admitted
     have both : ty ∈ d.types.take d.norig ++ d.types.drop d.norig := by simpa
     rcases List.mem_append.mp both with publicPart | later
     · rw [d.container_of_take publicPart] at origin

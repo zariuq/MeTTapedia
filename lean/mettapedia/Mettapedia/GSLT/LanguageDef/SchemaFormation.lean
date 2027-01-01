@@ -101,7 +101,7 @@ theorem under_implicit (D : BinderScope) (x : String) (Δ : List TypeExpr) :
   simp only [captured,shadow]
   split <;> rfl
 
-variable {l : LanguageDef} {r : RewriteRule} {b : RuleBindingSpec} {D : BinderScope}
+variable {l : LanguageDef.Source} {r : RewriteRule} {b : RuleBindingSpec} {D : BinderScope}
   {δ : Declarations} {Γ : List TypeExpr} {p : Pattern} {s : TypeExpr}
   {site : RulePatternSite} {c : Convention}
 
@@ -111,7 +111,7 @@ def Convention.nodes (c : Convention) (site : RulePatternSite) (Γ : List TypeEx
 /-- A source typing can use any local type assignment compatible with
 the actual scoped variables. On a declared produced side the existing
 typing already checks the spines at each address by construction. -/
-inductive Typed (l : LanguageDef) :
+inductive Typed (l : LanguageDef.Source) :
     Convention → Declarations → List TypeExpr → RulePatternSite → Pattern → TypeExpr → Prop where
   | inScope {M : MetaContext} {c : Convention} {δ : Declarations} {Γ : List TypeExpr}
       {site : RulePatternSite} {p : Pattern} {s : TypeExpr}
@@ -126,7 +126,7 @@ inductive Typed (l : LanguageDef) :
 
 /-- The selected intrinsic term retains the occurrence information of
 its own source site. Distinct choices of operator can inhabit one site. -/
-structure Reading (l : LanguageDef) (c : Convention) (δ : Declarations) (Γ : List TypeExpr)
+structure Reading (l : LanguageDef.Source) (c : Convention) (δ : Declarations) (Γ : List TypeExpr)
     (site : RulePatternSite) (p : Pattern) (s : TypeExpr) where
   body : Object l (FreeTypeContext.ofList δ) c.dependencies Γ s
   source : project body = some p
@@ -159,7 +159,7 @@ theorem Reading.leftReads (u : Reading l c δ Γ .left p s) (x : String) :
 
 /-- The result sort can differ from the input sort for a directional
 transition. A context-preserving rewrite chooses the same sort twice. -/
-structure Sides (l : LanguageDef) (r : RewriteRule) (D : BinderScope) (a t : TypeExpr) : Prop where
+structure Sides (l : LanguageDef.Source) (r : RewriteRule) (D : BinderScope) (a t : TypeExpr) : Prop where
   left : Typed l (convention r D) (instanceContext r) [] .left r.left a
   right : Typed l (convention r D) (instanceContext r) [] .right r.right t
 

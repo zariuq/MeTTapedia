@@ -30,7 +30,7 @@ open Mettapedia.OSLF.Binding.ScopedOperationalPresentation
 
 /-- Interpret one constructor whose children have already been assigned
 optional histories. The finite premise list fixes their position order. -/
-def decodeLayer (relEnv : RelationEnv) (lang : LanguageDef)
+def decodeLayer (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (shape : (presentation relEnv lang).polynomial.Shape () judgment)
     (children : (position :
@@ -46,7 +46,7 @@ def decodeLayer (relEnv : RelationEnv) (lang : LanguageDef)
 /-- The free rule tree determines at most one retained runtime-history
 candidate. The result may be absent when its premise-event arity fails. -/
 noncomputable def decodeHistory? (relEnv : RelationEnv)
-    (lang : LanguageDef) :
+    (lang : LanguageDef.Source) :
     ∀ judgment,
       (presentation relEnv lang).Derivation () judgment →
         Option RuleHistory :=
@@ -57,7 +57,7 @@ noncomputable def decodeHistory? (relEnv : RelationEnv)
 /-- Decoding a free constructor reads its children first, then reconstructs
 the parent's ordered event list from its stored premise skeleton. -/
 theorem decodeHistory?_roll (relEnv : RelationEnv)
-    (lang : LanguageDef) (judgment : Judgment)
+    (lang : LanguageDef.Source) (judgment : Judgment)
     (shape : (presentation relEnv lang).polynomial.Shape () judgment)
     (children : (position :
       (presentation relEnv lang).polynomial.Position shape) →
@@ -82,7 +82,7 @@ private theorem mapM_selected_histories
 order, the fixed constructor decodes to the executor's exact parent history.
 The hypothesis is positional; equal child judgments cannot exchange events. -/
 theorem decodeLayer_selected_rule
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (rule : RewriteRule) (ruleIndex : Nat)
     (listedRule : (rule, ruleIndex) ∈ lang.rewrites.zipIdx)
     (source : Pattern) (firing : RuleFiring RuleHistory)
@@ -122,7 +122,7 @@ def childJudgment (fuel : Nat) (request : ChildRequest RuleHistory) :
 /-- The polynomial's ordered positions are exactly the executable frame's
 selected recursive requests, including duplicate endpoint judgments. -/
 theorem presentation_premises_eq_requests
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (rule : RewriteRule) (ruleIndex : Nat)
     (listedRule : (rule, ruleIndex) ∈ lang.rewrites.zipIdx)
     (source : Pattern) (firing : RuleFiring RuleHistory)
@@ -139,7 +139,7 @@ theorem presentation_premises_eq_requests
 
 /-- Select the exact executable child request at one finite constructor
 position; repeated equal judgments remain different positions. -/
-def requestAt (relEnv : RelationEnv) (lang : LanguageDef)
+def requestAt (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (rule : RewriteRule) (ruleIndex : Nat)
     (listedRule : (rule, ruleIndex) ∈ lang.rewrites.zipIdx)
     (source : Pattern) (firing : RuleFiring RuleHistory)
@@ -176,7 +176,7 @@ def requestAt (relEnv : RelationEnv) (lang : LanguageDef)
 /-- The polynomial's child index at a position is exactly the smaller-fuel
 judgment of the selected request at that same position. -/
 theorem next_eq_requestAt
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (rule : RewriteRule) (ruleIndex : Nat)
     (listedRule : (rule, ruleIndex) ∈ lang.rewrites.zipIdx)
     (source : Pattern) (firing : RuleFiring RuleHistory)
@@ -232,7 +232,7 @@ theorem next_eq_requestAt
 /-- The request at a particular constructor position is a selected oracle
 occurrence at precisely its recorded result-list ordinal. -/
 theorem requestAt_selected
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (rule : RewriteRule) (ruleIndex : Nat)
     (listedRule : (rule, ruleIndex) ∈ lang.rewrites.zipIdx)
     (source : Pattern) (firing : RuleFiring RuleHistory)
@@ -253,7 +253,7 @@ theorem requestAt_selected
 /-- Forgetting an oracle-list ordinal leaves an actual recursive execution
 at the selected request's own context and endpoints. -/
 theorem requestAt_executes
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (rule : RewriteRule) (ruleIndex : Nat)
     (listedRule : (rule, ruleIndex) ∈ lang.rewrites.zipIdx)
     (source : Pattern) (firing : RuleFiring RuleHistory)
@@ -280,7 +280,7 @@ theorem requestAt_executes
 /-- Reading the selected evidence at each polynomial position gives exactly
 the original ordered list, not merely a permutation of matching endpoints. -/
 theorem selected_histories_order
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (rule : RewriteRule) (ruleIndex : Nat)
     (listedRule : (rule, ruleIndex) ∈ lang.rewrites.zipIdx)
     (source : Pattern) (firing : RuleFiring RuleHistory)
@@ -320,7 +320,7 @@ theorem selected_histories_order
 recovers the exact retained firing history. In particular, two premise
 results with equal endpoints cannot exchange their evidence or ordinals. -/
 theorem runtime_to_free_with_history
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern)
     (history : RuleHistory)
     (executed : (history, target) ∈

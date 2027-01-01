@@ -49,7 +49,7 @@ mutual
 end
 
 /-- The vector checker reuses the sole authored typing judgment. -/
-def checkArgumentTypes (language : LanguageDef) (context : List TypeExpr) :
+def checkArgumentTypes (language : LanguageDef.Source) (context : List TypeExpr) :
     List Pattern → List TypeExpr → Bool
   | [], [] => true
   | argument :: arguments, type :: types =>
@@ -58,7 +58,7 @@ def checkArgumentTypes (language : LanguageDef) (context : List TypeExpr) :
         checkArgumentTypes language context arguments types
   | _, _ => false
 
-theorem checkArgumentTypes_iff (language : LanguageDef) (context : List TypeExpr)
+theorem checkArgumentTypes_iff (language : LanguageDef.Source) (context : List TypeExpr)
     (arguments : List Pattern) (types : List TypeExpr) :
     checkArgumentTypes language context arguments types = true ↔
       List.Forall₂ (fun argument type =>
@@ -118,7 +118,7 @@ theorem lookupRule?_of_member {rules : List Rule}
 
 mutual
   /-- Ordered, typed certificate checking independently of an executable backend. -/
-  inductive Checks (language : LanguageDef) (rules : List Rule)
+  inductive Checks (language : LanguageDef.Source) (rules : List Rule)
       (context : List TypeExpr) (hypotheses : List Pattern) : RawOpenProof → Pattern → Prop where
     | premise {index : Nat} {pattern : Pattern} : hypotheses[index]? = some pattern →
         Checks language rules context hypotheses (.premise index) pattern
@@ -133,7 +133,7 @@ mutual
         Checks language rules context hypotheses (.node invocation children)
           (rule.row.instConclusion invocation.arguments)
 
-  inductive ChecksList (language : LanguageDef) (rules : List Rule)
+  inductive ChecksList (language : LanguageDef.Source) (rules : List Rule)
       (context : List TypeExpr) (hypotheses : List Pattern) :
       List RawOpenProof → List Pattern → Prop where
     | nil : ChecksList language rules context hypotheses [] []
@@ -145,7 +145,7 @@ mutual
 end
 
 mutual
-  def proof? (language : LanguageDef) (rules : List Rule)
+  def proof? (language : LanguageDef.Source) (rules : List Rule)
       (context : List TypeExpr) (hypotheses : List Pattern) : RawOpenProof → Option Pattern
     | .premise index => hypotheses[index]?
     | .node invocation children => do
@@ -159,7 +159,7 @@ mutual
         else none
   termination_by proof => sizeOf proof
 
-  def children? (language : LanguageDef) (rules : List Rule)
+  def children? (language : LanguageDef.Source) (rules : List Rule)
       (context : List TypeExpr) (hypotheses : List Pattern) : List RawOpenProof → Option (List Pattern)
     | [] => some []
     | child :: children => do
@@ -170,7 +170,7 @@ mutual
 end
 
 mutual
-  theorem Checks.eval {language : LanguageDef} {rules : List Rule} {context : List TypeExpr}
+  theorem Checks.eval {language : LanguageDef.Source} {rules : List Rule} {context : List TypeExpr}
       {hypotheses : List Pattern} {proof : RawOpenProof} {pattern : Pattern}
       (checked : Checks language rules context hypotheses proof pattern) :
       proof? language rules context hypotheses proof = some pattern := by
@@ -181,7 +181,7 @@ mutual
           children.eval]
   termination_by sizeOf proof
 
-  theorem ChecksList.eval {language : LanguageDef} {rules : List Rule} {context : List TypeExpr}
+  theorem ChecksList.eval {language : LanguageDef.Source} {rules : List Rule} {context : List TypeExpr}
       {hypotheses : List Pattern} {proofs : List RawOpenProof} {patterns : List Pattern}
       (checked : ChecksList language rules context hypotheses proofs patterns) :
       children? language rules context hypotheses proofs = some patterns := by
@@ -192,7 +192,7 @@ mutual
 end
 
 mutual
-  theorem proof?_sound {language : LanguageDef} {rules : List Rule} {context : List TypeExpr}
+  theorem proof?_sound {language : LanguageDef.Source} {rules : List Rule} {context : List TypeExpr}
       {hypotheses : List Pattern} {proof : RawOpenProof} {pattern : Pattern}
       (accepted : proof? language rules context hypotheses proof = some pattern) :
       Checks language rules context hypotheses proof pattern := by
@@ -217,7 +217,7 @@ mutual
             · simp [proof?, found, valid] at accepted
     termination_by sizeOf proof
 
-  theorem children?_sound {language : LanguageDef} {rules : List Rule} {context : List TypeExpr}
+  theorem children?_sound {language : LanguageDef.Source} {rules : List Rule} {context : List TypeExpr}
       {hypotheses : List Pattern} {proofs : List RawOpenProof} {patterns : List Pattern}
       (accepted : children? language rules context hypotheses proofs = some patterns) :
       ChecksList language rules context hypotheses proofs patterns := by
@@ -239,12 +239,12 @@ mutual
   termination_by sizeOf proofs
 end
 
-theorem proof?_eq_some_iff (language : LanguageDef) (rules : List Rule) (context : List TypeExpr)
+theorem proof?_eq_some_iff (language : LanguageDef.Source) (rules : List Rule) (context : List TypeExpr)
     (hypotheses : List Pattern) (proof : RawOpenProof) (pattern : Pattern) :
     proof? language rules context hypotheses proof = some pattern ↔
       Checks language rules context hypotheses proof pattern := ⟨proof?_sound, Checks.eval⟩
 
-theorem Checks.derives {language : LanguageDef} {rules : List Rule} {context : List TypeExpr}
+theorem Checks.derives {language : LanguageDef.Source} {rules : List Rule} {context : List TypeExpr}
     {hypotheses : List Pattern} {proof : RawOpenProof} {pattern : Pattern}
     (checked : Checks language rules context hypotheses proof pattern) :
     Derives language rules context hypotheses pattern := by
@@ -261,7 +261,7 @@ theorem Checks.derives {language : LanguageDef} {rules : List Rule} {context : L
       · exact first
       · exact rest pattern member
 
-private theorem certificates_for_children {language : LanguageDef} {rules : List Rule}
+private theorem certificates_for_children {language : LanguageDef.Source} {rules : List Rule}
     {context : List TypeExpr} {hypotheses : List Pattern} (patterns : List Pattern)
     (children : ∀ pattern ∈ patterns, ∃ proof,
       Checks language rules context hypotheses proof pattern) :
@@ -273,7 +273,7 @@ private theorem certificates_for_children {language : LanguageDef} {rules : List
       obtain ⟨proofs, checks⟩ := ih (fun pattern member => children pattern (List.mem_cons_of_mem _ member))
       exact ⟨proof :: proofs, .cons checked checks⟩
 
-theorem Derives.certificate_exists {language : LanguageDef} {rules : List Rule}
+theorem Derives.certificate_exists {language : LanguageDef.Source} {rules : List Rule}
     (distinct : (rules.map (fun rule => rule.row.id)).Nodup)
     {context : List TypeExpr} {hypotheses : List Pattern} {pattern : Pattern}
     (derived : Derives language rules context hypotheses pattern) :

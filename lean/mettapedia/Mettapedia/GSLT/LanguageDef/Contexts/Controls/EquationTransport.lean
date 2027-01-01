@@ -125,7 +125,7 @@ def constantRule (label : String) : GrammarRule :=
 
 /-- The bag with two constants under the given labels.  The bag declares the
 label `Z` as its unit whatever the two labels are. -/
-def bagWith (first second : String) : LanguageDef :=
+def bagWith (first second : String) : LanguageDef.Source :=
   { name := "BagWithUnit"
     types := ["P"]
     terms := [bagRule, constantRule first, constantRule second]
@@ -137,7 +137,7 @@ distinct. -/
 theorem bagWith_validate_eq_nil (first second : String)
     (distinct : (["Par", first, second] : List String).Nodup) :
     (bagWith first second).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · show (["P"] : List String).Nodup
     decide

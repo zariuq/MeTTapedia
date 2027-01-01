@@ -14,7 +14,7 @@ the rewrite has already fired.  This module gives every supported premise a
 private formula constructor indexed by both its selected rewrite occurrence
 and its exact position in the authored premise row.
 
-The profile is computed from the source `LanguageDef`.  It retains relation
+The profile is computed from the source `LanguageDef.Source`.  It retains relation
 names, argument order, repeated arguments, source carrier types, and premise
 positions, but contains no relation answer.  Ground claim meaning is supplied
 independently by the selected cold `RelationEnv` and is proved equivalent to

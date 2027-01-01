@@ -24,7 +24,7 @@ open DeclarationKeys (allTypes allTerms)
 open Administration (rawRows)
 open private traversal_eq_map lift_exact from Mettapedia.GSLT.Compilation.EvaluationSourceInventory
 
-theorem emitted_program {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem emitted_program {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (empty : l.equations = []) :
     c.module_ = BlockProvenance.program ((layout l).stem ++ "Evaluator") "Evaluation"
       (allTypes l) (allTerms l s) (rows l s false) := by
@@ -43,7 +43,7 @@ theorem emitted_program {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l 
 
 /-- Every equation-free, premise-free validated source that emits code reads
 through the public raw entry with exactly its declared signatures and rules. -/
-theorem inserted {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem inserted {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (valid : l.validate = []) (empty : l.equations = []) (plain : ∀ r ∈ l.rewrites, r.premises = []) :
     withEntry [] c.module_ (fun name v => .ok (flattenRaw name v)) =
       .ok { name := (layout l).stem ++ "Evaluator" ++ "." ++ "Evaluation", types := allTypes l, terms := allTerms l s, equations := [], rewrites := rawRows c } := by

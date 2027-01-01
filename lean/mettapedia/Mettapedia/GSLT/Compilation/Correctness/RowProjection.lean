@@ -35,11 +35,11 @@ open FormationChoices (constraints schema)
 open LbnfDecode (Decode)
 open RequestFormation (inputs)
 
-variable {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+variable {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
 
 /-- Constructor names have already been inserted. There is only the
 structural reading of each remaining collection in this signature. -/
-def structural (l : LanguageDef) (p : DeclaredApplications.Prepared)
+def structural (l : LanguageDef.Source) (p : DeclaredApplications.Prepared)
     (extra : TypedSourceContexts.Context) : Annotations l :=
   ⟨extra,(CollectionViews.fields p).map fun _ => none⟩
 

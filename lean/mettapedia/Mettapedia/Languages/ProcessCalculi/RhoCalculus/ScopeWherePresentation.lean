@@ -71,7 +71,7 @@ def guardedComm (branch : Verdict) : RewriteRule :=
       [receiver branch (.fvar "n") (.fvar "p"),
        .apply "POutput" [.fvar "n", .fvar "q"]] (some "rest") }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { rhoCalcWithScopedSchemas with
     name := "RhoScopeWhere"
     types := rhoCalcWithScopedSchemas.types ++ [TypeDecl.plain "Guard"]
@@ -88,29 +88,29 @@ def signatures : List LogicRelationDecl :=
    { name := relationName .refute, argTypes := [TypeExpr.proc] }]
 
 theorem validated : language.validate = [] := by
-  simp [LanguageDef.validate, language, rhoCalcWithScopedSchemas,
+  simp [LanguageDef.Source.validate, language, rhoCalcWithScopedSchemas,
     rhoCalcWithDeclaredSchemas, receiverDeclaration, polarityDeclaration,
     guardedComm, receiver, polarityLabel, relationName, scopedCommRewrite,
     scopedParCongRewrite, declaredCommRewrite, declaredParCongRewrite,
     communicationContextWithRest, communicationContext,
     rhoCalc, rhoCommRewrite, rhoParCongRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType,
     TypeExpr.proc, TypeExpr.name, TypeExpr.funType, TypeExpr.bag,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
   all_goals
     repeat' apply And.intro
   all_goals
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     simp [TypeExpr.baseNames]
 
 theorem bindings_valid : bindingDeclarationsValid language = true := by
@@ -131,12 +131,12 @@ theorem relation_flow_admitted : language.executionAdmissionErrors modes signatu
       intro same
       have prefixes := (String.append_left_inj (toString (1 : Nat))).mp same
       exact (by decide : "scopeConfirm/" ≠ "scopeRefute/") prefixes
-    unfold LanguageDef.executionAdmissionErrors
+    unfold LanguageDef.Source.executionAdmissionErrors
     rw [validated]
-    change [] ++ (LanguageDef.duplicateErrors "RhoScopeWhere" "relation mode"
+    change [] ++ (LanguageDef.Source.duplicateErrors "RhoScopeWhere" "relation mode"
       [s!"scopeConfirm/{(1 : Nat)}", s!"scopeRefute/{(1 : Nat)}"] ++ []) ++
         language.executionFlowErrors modes = []
-    rw [LanguageDef.duplicateErrors_eq_nil_of_nodup _ _ _
+    rw [LanguageDef.Source.duplicateErrors_eq_nil_of_nodup _ _ _
       (List.nodup_cons.mpr ⟨by simpa only [List.mem_singleton] using keysDistinct,
         List.nodup_singleton _⟩)]
     simp only [List.nil_append]

@@ -137,7 +137,7 @@ private theorem view_picked {f : String} {args xs : List Pattern}
     exact view_atom unit restrict nonzero ordinary
   | _ :: _ :: _ => rfl
 
-variable {unit restrict} {language : LanguageDef} {carrier : GrammarRule}
+variable {unit restrict} {language : LanguageDef.Source} {carrier : GrammarRule}
     {bound : List TypeExpr}
 
 theorem Grammar.picked (g : Grammar language carrier unit) (closed : dataClosed language carrier.category)

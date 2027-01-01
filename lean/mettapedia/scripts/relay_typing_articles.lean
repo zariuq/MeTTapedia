@@ -13,8 +13,13 @@ private def emit (n : Nat) (key : String) (g : Pattern) (p : RawProof) : IO Unit
   IO.println <| String.intercalate "\t" [toString n, key, toString accepted,
     CettaTerm.render (encodePattern g), CettaTerm.render (encodeRawProof p)]
 
-def main : IO Unit := do
-  IO.println (InferencePresentationWire.renderDefinition definition)
+/-- Use the inference interchange format for Relay builds whose admission
+    boundary takes an inference language. The authority catalog has its own tag. -/
+def main (args : List String) : IO Unit := do
+  match args with
+  | [] => IO.println (InferencePresentationWire.renderDefinition definition)
+  | ["--interchange"] => IO.println (CettaTerm.render (InferenceCettaWire.encodeDefinition definition))
+  | _ => throw (IO.userError "usage: relay_typing_articles.lean [--interchange]")
   let mut x := origin
   let mut proof := useRule "first"
   for i in [:12] do

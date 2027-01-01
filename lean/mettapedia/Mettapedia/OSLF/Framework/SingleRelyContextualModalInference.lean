@@ -285,14 +285,14 @@ def definition (relySort resultSort : CarrierUniverseSignature.Code) :
 theorem definition_valid (relySort resultSort : CarrierUniverseSignature.Code) :
     (definition relySort resultSort).isValid = true := by
   have validate :
-      (definition relySort resultSort).toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+      (definition relySort resultSort).toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [definition, profileExtension, signature, universeTerms, termType,
         formulaType, contextType, modalTerm, contextPlugTerm,
         variableClaimTerm, typingClaimTerm, reductionClaimTerm,
         emptyContextTerm, extendContextTerm, CarrierUniverseSignature.rule,
         CarrierUniverseSignature.label, CarrierUniverseSignature.Code.tag,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validate]

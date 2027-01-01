@@ -151,7 +151,7 @@ def rewrites (machine : Machine) : List RewriteRule :=
   machine.transitions.mapIdx interiorRule ++ machine.transitions.mapIdx edgeRule
 
 /-- The naive presentation of a Turing machine. -/
-def turingMachine (machine : Machine) : LanguageDef :=
+def turingMachine (machine : Machine) : LanguageDef.Source :=
   { name := "TuringMachine"
     types := ["State", "Symbol", "Cells", "Tape", "Config"]
     terms := terms
@@ -177,16 +177,16 @@ def signatureReferences : List (String × Nat) :=
 
 theorem signatureReferences_declared :
     ∀ reference ∈ signatureReferences,
-      LanguageDef.referenceDeclared terms reference = true := by
+      LanguageDef.Source.referenceDeclared terms reference = true := by
   decide
 
 /-- Discharge the four obligations of a generated premise-free rule whose
 sides are built from the signature, numerals and metavariables. -/
 local macro "validate_generated_rule" : tactic =>
   `(tactic|
-    (apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    (apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
      · rfl
-     · simp [turingMachine, LanguageDef.typeNames, TypeExpr.baseNames, TypeDecl.plain]
+     · simp [turingMachine, LanguageDef.Source.typeNames, TypeExpr.baseNames, TypeDecl.plain]
      · intro reference membership
        apply signatureReferences_declared
        simp [run, tapeAt, cell, emptyCells, stateTerm, symbolTerm, Pattern.constructorRefs,
@@ -201,19 +201,19 @@ local macro "validate_generated_rule" : tactic =>
        tauto
      · intro context
        simp [turingMachine, terms, run, tapeAt, cell, emptyCells, stateTerm, symbolTerm,
-         LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-         Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-         LanguageDef.patternBinderNames]))
+         LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+         Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+         LanguageDef.Source.patternBinderNames]))
 
 theorem interiorRule_validates (machine : Machine) (index : Nat) (entry : Transition) :
-    LanguageDef.validateRewrite (turingMachine machine) (interiorRule index entry) = [] := by
+    LanguageDef.Source.validateRewrite (turingMachine machine) (interiorRule index entry) = [] := by
   unfold interiorRule
   split
   · validate_generated_rule
   · validate_generated_rule
 
 theorem edgeRule_validates (machine : Machine) (index : Nat) (entry : Transition) :
-    LanguageDef.validateRewrite (turingMachine machine) (edgeRule index entry) = [] := by
+    LanguageDef.Source.validateRewrite (turingMachine machine) (edgeRule index entry) = [] := by
   unfold edgeRule
   split
   · validate_generated_rule
@@ -253,7 +253,7 @@ theorem rewrites_names_nodup (machine : Machine) :
 /-- Every rewrite of a machine validates against its presentation. -/
 theorem rewrites_validate (machine : Machine) :
     ∀ rewrite ∈ (turingMachine machine).rewrites,
-      LanguageDef.validateRewrite (turingMachine machine) rewrite = [] := by
+      LanguageDef.Source.validateRewrite (turingMachine machine) rewrite = [] := by
   intro rewrite membership
   rcases List.mem_append.mp membership with interior | edge
   · obtain ⟨index, bound, rfl⟩ := List.mem_mapIdx.mp interior
@@ -264,7 +264,7 @@ theorem rewrites_validate (machine : Machine) :
 /-- The naive presentation of every machine passes the declaration gate. -/
 theorem turingMachine_validate_eq_nil (machine : Machine) :
     (turingMachine machine).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · show (["State", "Symbol", "Cells", "Tape", "Config"] : List String).Nodup
     decide

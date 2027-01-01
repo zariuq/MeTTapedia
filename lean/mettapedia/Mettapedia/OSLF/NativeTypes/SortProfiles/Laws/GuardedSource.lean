@@ -27,19 +27,19 @@ open Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence
 
 def bodyLaw (law : Law) : Law := {law with premises := []}
 
-def checkLaw? (language : LanguageDef) (provider : ProviderSnapshot)
+def checkLaw? (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (law : Law) : Option Bool := do
   let guards ← guards? provider law.premises
   let equation ← encodeLaw language (bodyLaw law)
   pure (!enabled guards || checkStableEquation profile equation)
 
-def SourceAdmitted (language : LanguageDef) (provider : ProviderSnapshot)
+def SourceAdmitted (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (law : Law) : Prop :=
   ∃ guards, GuardedBy provider 0 law.premises guards ∧
     unresolved language (bodyLaw law) = [] ∧
       (enabled guards = true → SourceEquationStable language (bodyLaw law) profile)
 
-theorem law_check_exact (language : LanguageDef) (provider : ProviderSnapshot)
+theorem law_check_exact (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (law : Law) :
     checkLaw? language provider profile law = some true ↔ SourceAdmitted language provider profile law := by
   constructor
@@ -63,7 +63,7 @@ theorem law_check_exact (language : LanguageDef) (provider : ProviderSnapshot)
       exact (checkStableEquation_iff _ _).mpr
         ((encoded_source_stable_iff _ _ _ encoded _).mp (accepted active))
 
-def checkLaws? (language : LanguageDef) (provider : ProviderSnapshot)
+def checkLaws? (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) : List Law → Option Bool
   | [] => some true
   | law :: tail => do
@@ -71,7 +71,7 @@ def checkLaws? (language : LanguageDef) (provider : ProviderSnapshot)
       let more ← checkLaws? language provider profile tail
       pure (first && more)
 
-theorem laws_check_exact (language : LanguageDef) (provider : ProviderSnapshot)
+theorem laws_check_exact (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (laws : List Law) :
     checkLaws? language provider profile laws = some true ↔
       ∀ law ∈ laws, SourceAdmitted language provider profile law := by
@@ -93,15 +93,15 @@ theorem laws_check_exact (language : LanguageDef) (provider : ProviderSnapshot)
       rw [ih.mpr more]
       rfl
 
-def checkLanguage? (language : LanguageDef) (provider : ProviderSnapshot)
+def checkLanguage? (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) : Option Bool :=
   checkLaws? language provider profile (equationLaws language)
 
-def center (language : LanguageDef) (provider : ProviderSnapshot) :
+def center (language : LanguageDef.Source) (provider : ProviderSnapshot) :
     Finset (Profile (signature language)) :=
   Finset.univ.filter fun profile => checkLanguage? language provider profile = some true
 
-theorem original_equation_check_exact (language : LanguageDef) (provider : ProviderSnapshot)
+theorem original_equation_check_exact (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) :
     checkLanguage? language provider profile = some true ↔
       ∀ equation index, (equation, index) ∈ language.equations.zipIdx →
@@ -114,22 +114,22 @@ theorem original_equation_check_exact (language : LanguageDef) (provider : Provi
     obtain ⟨equation, index, member, rfl⟩ := (equation_law_origin _ _).mp declared
     exact source equation index member
 
-theorem mem_center_iff (language : LanguageDef) (provider : ProviderSnapshot)
+theorem mem_center_iff (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) :
     profile ∈ center language provider ↔
       ∀ equation index, (equation, index) ∈ language.equations.zipIdx →
         SourceAdmitted language provider profile (equationLaw equation index) := by
   simp [center, original_equation_check_exact]
 
-theorem no_equations_whole_cube (language : LanguageDef) (provider : ProviderSnapshot)
+theorem no_equations_whole_cube (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (empty : language.equations = []) : center language provider = Finset.univ := by
   simp [center, checkLanguage?, equationLaws, empty, checkLaws?]
 
-def checkDirected? (language : LanguageDef) (provider : ProviderSnapshot)
+def checkDirected? (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) : Option Bool :=
   checkLaws? language provider profile (rewriteLaws language)
 
-theorem original_directed_check_exact (language : LanguageDef) (provider : ProviderSnapshot)
+theorem original_directed_check_exact (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) :
     checkDirected? language provider profile = some true ↔
       ∀ rule index, (rule, index) ∈ language.rewrites.zipIdx →
@@ -145,7 +145,7 @@ theorem original_directed_check_exact (language : LanguageDef) (provider : Provi
 theorem body_rename (permutation : String ≃ String) (law : Law) :
     bodyLaw (renameLawVariables permutation law) = renameLawVariables permutation (bodyLaw law) := rfl
 
-theorem law_check_rename (language : LanguageDef) (provider : ProviderSnapshot)
+theorem law_check_rename (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (permutation : String ≃ String) (law : Law) :
     checkLaw? language provider profile (renameLawVariables permutation law) =
       checkLaw? language provider profile law := by
@@ -153,7 +153,7 @@ theorem law_check_rename (language : LanguageDef) (provider : ProviderSnapshot)
   rw [body_rename, encodeLaw_rename]
   rfl
 
-theorem laws_check_rename (language : LanguageDef) (provider : ProviderSnapshot)
+theorem laws_check_rename (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (permutation : String ≃ String) (laws : List Law) :
     checkLaws? language provider profile (laws.map (renameLawVariables permutation)) =
       checkLaws? language provider profile laws := by

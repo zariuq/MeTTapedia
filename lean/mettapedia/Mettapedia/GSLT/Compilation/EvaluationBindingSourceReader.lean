@@ -32,7 +32,7 @@ def BindingParameter : TermParam → Prop
   | .simple _ (.base _) | .abstractionNamed .. => True
   | _ => False
 
-private theorem extended {l : LanguageDef} (s : Spec)
+private theorem extended {l : LanguageDef.Source} (s : Spec)
     (source : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) :
     ∀ g ∈ allTerms l s, ∀ p ∈ g.params, BindingParameter p := by
   intro g member
@@ -50,7 +50,7 @@ private theorem extended {l : LanguageDef} (s : Spec)
     · obtain rfl := List.mem_singleton.mp last
       trivial
 
-private theorem canonical {l : LanguageDef} (source : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) :
+private theorem canonical {l : LanguageDef.Source} (source : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) :
     canonicalGrammar l = l := by
   have same : l.terms.map canonicalGrammarRule = l.terms := by
     apply List.map_eq_self_iff.mpr
@@ -97,7 +97,7 @@ mutual
 end
 
 private theorem flattened {key : String} {v : Value} (lex : v.lexical = []) (bin : v.binaryCollections = [])
-    (bare : v.declaredBare = []) {l : LanguageDef} (raw : flattenRaw key v = l)
+    (bare : v.declaredBare = []) {l : LanguageDef.Source} (raw : flattenRaw key v = l)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) (empty : l.equations = []) :
     flatten key v = {l with «types» := l.types ++ implicitSorts l} := by
@@ -128,7 +128,7 @@ private theorem flattened {key : String} {v : Value} (lex : v.lexical = []) (bin
   simp [flatten,presented,binaries,presentationGrammar,lex,raw,kept,bare,noBare,declareAlgebras_nil]
   exact congrArg (fun q => {q with «types» := l.types ++ implicitSorts l}) unwrapL
 
-private theorem source_groups {l : LanguageDef} (s : Spec)
+private theorem source_groups {l : LanguageDef.Source} (s : Spec)
     (guest : BinderArity.first? l = none) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     BinderArity.first? (writtenPresentation l s) = none := by
   apply (BinderArity.first_none_iff _).mpr
@@ -159,7 +159,7 @@ private theorem source_groups {l : LanguageDef} (s : Spec)
 /-- The public reader passes its written binder-arity check and produces this
 exact ordered inventory, including genuine directional declarations. All
 hypotheses refer to the guest or its demand strategy. -/
-theorem binding_representation {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+theorem binding_representation {l : LanguageDef.Source} {s : Spec} (valid : l.validate = [])
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     (base : BaseSlotsFor l s) (located : LocatedRootsFor l) :
@@ -212,7 +212,7 @@ theorem binding_representation {l : LanguageDef} {s : Spec} (valid : l.validate 
 
 /-- The actual public representation phase contains the generated abstraction
 rule and returns every body intact in its original continuation. -/
-theorem represented_binder_fires {l : LanguageDef} {s : Spec} {g : GrammarRule} {p : TermParam}
+theorem represented_binder_fires {l : LanguageDef.Source} {s : Spec} {g : GrammarRule} {p : TermParam}
     (valid : l.validate = []) (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
     (arity : BinderArity.first? l = none) (params : ∀ o ∈ l.terms, ∀ q ∈ o.params, BindingParameter q)
     (base : BaseSlotsFor l s) (located : LocatedRootsFor l)

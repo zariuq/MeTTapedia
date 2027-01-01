@@ -22,7 +22,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSy
 
 open Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra (Space)
 open Mettapedia.Machines.ReadOnlyQuery (run)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern CollType LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern CollType LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.Compilation.EvaluationWirePaths (wire)
@@ -31,7 +31,7 @@ open CollectionRoutes (Selector)
 open CollectionMovement ContextualMemberTransfer ScopedCollectionMovement
 open WeightedCollectionMoves (GradedAt transfer)
 
-variable {lang : LanguageDef} {free : FreeTypeContext} {perm : OperationalPermissions}
+variable {lang : LanguageDef.Source} {free : FreeTypeContext} {perm : OperationalPermissions}
 
 def scopedItem {s : Store Nat} {C : Type} (left right : ScopedCollectionMovement.Port lang free perm s)
     (tr : Transport) (permit : Pattern → Pattern → Pattern → Pattern → Bool)

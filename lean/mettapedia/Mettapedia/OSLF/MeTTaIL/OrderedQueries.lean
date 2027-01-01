@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.CoreConditions
 public import Mettapedia.OSLF.MeTTaIL.NamedResolution
 
 /-!
@@ -24,95 +25,40 @@ namespace Mettapedia.OSLF.MeTTaIL.OrderedQueries
 
 open Syntax RuleBinding CoreReduction
 
-/-- Check inside quantified premises too. Local elaboration cannot
-silently consume a guard beneath a quantifier. -/
-def guardFree : Premise → Bool
-  | .freshness _ => false
-  | .forAll _ _ body => guardFree body
-  | .relationQuery .. | .congruence .. | .scopedStep _ => true
-
-def noPrimitive (l : LanguageDef) : Bool :=
-  l.rewrites.all (fun r => r.premises.all guardFree) &&
-    l.equations.all (fun e => e.premises.all guardFree)
-
-def prefixChars (width : Nat) : List Char := List.replicate width '#'
-
-def key (width : Nat) (x : String) : String := String.ofList (prefixChars width ++ x.toList)
-
-def read? (width : Nat) (label : String) : Option String :=
-  if label.toList.take width = prefixChars width then
-    some (String.ofList (label.toList.drop width))
-  else none
-
-theorem read_key (width : Nat) (x : String) : read? width (key width x) = some x := by
-  have n : (prefixChars width).length = width := by simp [prefixChars]
-  have first : (prefixChars width ++ x.toList).take width = prefixChars width := by
-    simpa only [n] using (@List.take_left Char (prefixChars width) x.toList)
-  have rest : (prefixChars width ++ x.toList).drop width = x.toList := by
-    simpa only [n] using (@List.drop_left Char (prefixChars width) x.toList)
-  simp [read?,key,first,rest]
-
-theorem read_other {width : Nat} {s : String} (short : s.toList.length < width) :
-    read? width s = none := by
-  unfold read?
-  apply ite_eq_right
-  intro eq
-  have equal := congrArg List.length eq
-  simp only [prefixChars,List.length_replicate,List.length_take] at equal
-  omega
-
-theorem key_injective (width : Nat) : Function.Injective (key width) := by
-  intro a b h
-  have eq := congrArg (read? width) h
-  simpa only [read_key, Option.some.injEq] using eq
-
-def inUse (l : LanguageDef) : List String :=
-  "eq" :: ((l.rewrites.flatMap (·.premises) ++ l.equations.flatMap (·.premises)).flatMap
-    (fun p => p.relationCalls.map Prod.fst))
-
-def width (l : LanguageDef) : Nat :=
-  ((inUse l).map (fun n => n.toList.length)).foldr max 0 + 1
-
-private theorem below {m : Nat} {xs : List Nat} (h : m ∈ xs) :
-    m ≤ xs.foldr max 0 := by
-  induction xs with
-  | nil => cases h
-  | cons x xs ih =>
-    rw [List.foldr_cons]
-    rcases List.mem_cons.mp h with rfl | mem
-    · exact le_max_left _ _
-    · exact (ih mem).trans (le_max_right _ _)
-
-theorem reserved {l : LanguageDef} {s : String} (h : s ∈ inUse l) :
-    read? (width l) s = none :=
-  read_other (Nat.lt_succ_of_le (below
-    (List.mem_map_of_mem (f := fun n : String => n.toList.length) h)))
-
-def avoids (k : Nat) (p : Premise) : Prop :=
-  ∀ c ∈ p.relationCalls, read? k c.1 = none
-
-theorem separated {l : LanguageDef} {p : Premise}
-    (used : p ∈ l.rewrites.flatMap (·.premises) ++ l.equations.flatMap (·.premises)) :
-    avoids (width l) p := fun _ h =>
-  reserved (List.mem_cons_of_mem _ (List.mem_flatMap.mpr ⟨p, used, List.mem_map_of_mem h⟩))
-
 variable (k : Nat)
 
-def lower : Premise → Premise
-  | .freshness c => .relationQuery (key k c.varName) [c.term]
-  | .forAll xs x p => .forAll xs x (lower p)
-  | other => other
+/-- A query is visible only after entering exactly its own telescope.
+In particular, an out-of-range depth cannot pick up a sibling call. -/
+def Condition.queryAt? (k : Nat) : Nat → Condition → Option Call
+  | 0, q => q.query? k
+  | d + 1, ⟨_ :: tail, call⟩ => queryAt? k d ⟨tail, call⟩
+  | _ + 1, ⟨[], _⟩ => none
 
-def rule (r : RewriteRule) : RewriteRule := {r with premises := r.premises.map (lower k)}
-def law (e : Equation) : Equation := {e with premises := e.premises.map (lower k)}
-def language (l : LanguageDef) : LanguageDef :=
-  {l with «rewrites» := l.rewrites.map (rule k), equations := l.equations.map (law k)}
+theorem Condition.queryAt_issue {k : Nat} {p : Premise}
+    (depth : Nat) (safe : avoids k p) :
+    queryAt? k depth (issue k p) =
+      (quantifiedBody? depth p).bind Call.ofSource? := by
+  induction depth generalizing p with
+  | zero => exact query_issue safe
+  | succ d ih =>
+    cases p with
+    | forAll _ _ p => exact ih (p := p) safe
+    | _ => rfl
 
-theorem free (p : Premise) : guardFree (lower k p) = true := by
-  induction p <;> simp only [lower, guardFree, *]
+def Clause.queryAt? (q : Clause) (k index depth : Nat) : Option Call :=
+  q.conditions[index]?.bind (Condition.queryAt? k depth)
 
-theorem no_primitive (l : LanguageDef) : noPrimitive (language k l) := by
-  simp [noPrimitive, language, rule, law, free]
+def sourceQuery? (ps : List Premise) (index depth : Nat) : Option Call :=
+  ps[index]?.bind fun p => (quantifiedBody? depth p).bind Call.ofSource?
+
+theorem issued_lookup {width : Nat} {ps : List Premise} (index depth : Nat)
+    (safe : ∀ p ∈ ps, avoids width p) :
+    ((ps.map (Condition.issue width))[index]?).bind (Condition.queryAt? width depth) =
+      sourceQuery? ps index depth := by
+  rw [List.getElem?_map, sourceQuery?]
+  cases h : ps[index]? with
+  | none => rfl
+  | some p => exact Condition.queryAt_issue depth (safe p (List.mem_of_getElem? h))
 
 theorem under_quantifiers (d : Nat) (p : Premise) :
     quantifiedBody? d (lower k p) = (quantifiedBody? d p).map (lower k) := by
@@ -164,7 +110,7 @@ theorem erased (p : Premise) :
     (lower k p).eraseBinderMetadata = lower k p.eraseBinderMetadata := by
   induction p <;> simp only [lower, Premise.eraseBinderMetadata, List.map_cons, List.map_nil, *]
 
-open LanguageDef (premisePatterns premiseLocallyScoped premiseStepTypeExprs
+open LanguageDef.Source (premisePatterns premiseLocallyScoped premiseStepTypeExprs
   premiseFvarNames premiseProducedFvarNames premiseForAllParams)
 
 private theorem patterns (p : Premise) : premisePatterns (lower k p) = premisePatterns p := by
@@ -190,15 +136,15 @@ private theorem produced (p : Premise) :
 
 private theorem valid_patterns {ctx : String} {labels : List String}
     {types' : List (String × TypeExpr)} {ps : List Premise} {lhs rhs : Pattern}
-    (h : LanguageDef.validateRulePatterns ctx labels types' ps lhs rhs = []) :
-    LanguageDef.validateRulePatterns ctx labels types' (ps.map (lower k)) lhs rhs = [] := by
+    (h : LanguageDef.Source.validateRulePatterns ctx labels types' ps lhs rhs = []) :
+    LanguageDef.Source.validateRulePatterns ctx labels types' (ps.map (lower k)) lhs rhs = [] := by
   have extra : ps.flatMap (premiseProducedFvarNames []) ⊆
       (ps.map (lower k)).flatMap (premiseProducedFvarNames []) := by
     intro x h
     obtain ⟨p, member, used⟩ := List.mem_flatMap.mp h
     exact List.mem_flatMap.mpr ⟨_,List.mem_map_of_mem member,produced k p used⟩
-  have supplied := @LanguageDef.right_supplied _ _ _ _ _ _ h
-  simp only [LanguageDef.validateRulePatterns, List.append_eq_nil_iff] at h ⊢
+  have supplied := @LanguageDef.Source.right_supplied _ _ _ _ _ _ h
+  simp only [LanguageDef.Source.validateRulePatterns, List.append_eq_nil_iff] at h ⊢
   refine ⟨?_,List.flatMap_eq_nil_iff.mpr ?_⟩
   · simpa only [List.flatMap_map, List.all_map, Function.comp_def, patterns,
       names, parameters, scopes] using h.1
@@ -208,24 +154,24 @@ private theorem valid_patterns {ctx : String} {labels : List String}
       ((List.mem_append.mp old).imp id (fun e => extra e)))]
     rfl
 
-private theorem valid_rewrite {l : LanguageDef} {r : RewriteRule}
+private theorem valid_rewrite {l : LanguageDef.Source} {r : RewriteRule}
     (h : l.validateRewrite r = []) : (language k l).validateRewrite (rule k r) = [] := by
-  simp only [LanguageDef.validateRewrite,List.append_eq_nil_iff] at h ⊢
+  simp only [LanguageDef.Source.validateRewrite,List.append_eq_nil_iff] at h ⊢
   refine ⟨?_, valid_patterns k h.2⟩
-  simpa only [language,rule,List.flatMap_map,Function.comp_def,patterns,types,LanguageDef.typeNames] using h.1
+  simpa only [language,rule,List.flatMap_map,Function.comp_def,patterns,types,LanguageDef.Source.typeNames] using h.1
 
-private theorem valid_equation {l : LanguageDef} {e : Equation}
+private theorem valid_equation {l : LanguageDef.Source} {e : Equation}
     (h : l.validateEquation e = []) : (language k l).validateEquation (law k e) = [] := by
-  simp only [LanguageDef.validateEquation,List.append_eq_nil_iff] at h ⊢
+  simp only [LanguageDef.Source.validateEquation,List.append_eq_nil_iff] at h ⊢
   refine ⟨?_, valid_patterns k h.2⟩
-  simpa only [language,law,List.flatMap_map,Function.comp_def,patterns,types,LanguageDef.typeNames] using h.1
+  simpa only [language,law,List.flatMap_map,Function.comp_def,patterns,types,LanguageDef.Source.typeNames] using h.1
 
-theorem valid {l : LanguageDef} (h : l.validate = []) : (language k l).validate = [] := by
-  simp only [LanguageDef.validate,List.append_eq_nil_iff] at h ⊢
+theorem valid {l : LanguageDef.Source} (h : l.validate = []) : (language k l).validate = [] := by
+  simp only [LanguageDef.Source.validate,List.append_eq_nil_iff] at h ⊢
   refine ⟨⟨?_,List.flatMap_eq_nil_iff.mpr ?_⟩,List.flatMap_eq_nil_iff.mpr ?_⟩
   · have untouched : (language k l).validateTerm = l.validateTerm := rfl
     rw [untouched]
-    simpa only [language,LanguageDef.typeNames,List.map_map,Function.comp_def,rule,law] using h.1.1
+    simpa only [language,LanguageDef.Source.typeNames,List.map_map,Function.comp_def,rule,law] using h.1.1
   · intro e member
     obtain ⟨x, hit, rfl⟩ := List.mem_map.mp member
     exact valid_equation k (List.flatMap_eq_nil_iff.mp h.1.2 x hit)
@@ -233,7 +179,7 @@ theorem valid {l : LanguageDef} (h : l.validate = []) : (language k l).validate 
     obtain ⟨x, hit, rfl⟩ := List.mem_map.mp member
     exact valid_rewrite k (List.flatMap_eq_nil_iff.mp h.2 x hit)
 
-theorem core_rule {l : LanguageDef} {r : RewriteRule} (h : coreRule l r) :
+theorem core_rule {l : LanguageDef.Source} {r : RewriteRule} (h : coreRule l r) :
     coreRule (language k l) (rule k r) := by
   cases b : r.bindings with
   | none => simp [coreRule,b] at h
@@ -266,7 +212,7 @@ def presentRule (r : RewriteRule) : RewriteRule :=
 def presentLaw (e : Equation) : Equation :=
   {e with premises := e.premises.map (presentPremise k)}
 
-def presentation (l : LanguageDef) : LanguageDef :=
+def presentation (l : LanguageDef.Source) : LanguageDef.Source :=
   {l with «rewrites» := l.rewrites.map (presentRule k), equations := l.equations.map (presentLaw k)}
 
 theorem restored (p : Premise) (safe : avoids k p) : presentPremise k (lower k p) = p := by
@@ -290,7 +236,7 @@ theorem restored_law (e : Equation) (safe : ∀ p ∈ e.premises, avoids k p) :
     List.map_eq_self_iff.mpr (fun p hp => restored k p (safe p hp))
   simp only [presentLaw,law,List.map_map,ps]
 
-theorem readback (l : LanguageDef) :
+theorem readback (l : LanguageDef.Source) :
     presentation (width l) (language (width l) l) = l := by
   have rs : l.rewrites.map (presentRule (width l) ∘ rule (width l)) = l.rewrites :=
     List.map_eq_self_iff.mpr (fun r hr => restored_rule _ r (fun _ hp =>

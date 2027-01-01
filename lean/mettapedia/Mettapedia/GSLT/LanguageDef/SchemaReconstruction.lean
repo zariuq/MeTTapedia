@@ -28,7 +28,7 @@ open EquationSemantics (BinderScope)
 open SortedRewriting
 open DeclaredSchemaTyping (ArgumentsTyped)
 
-variable {l : LanguageDef} {M : MetaContext} {f : FreeTypeContext}
+variable {l : LanguageDef.Source} {M : MetaContext} {f : FreeTypeContext}
   {D : BinderScope} {δ : List (String × TypeExpr)} {Γ : List TypeExpr}
   {p : Pattern} {s : TypeExpr}
 
@@ -211,7 +211,7 @@ theorem reconstruction (scope : Supplies M f D) (typed : ScopedHasType l M Γ p 
 
 /-- Compound arguments may use the already captured formals. A vector
 of bound variables is the special case used by variable-spine matching. -/
-inductive SpineTyping (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope)
+inductive SpineTyping (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope)
     (locals : List String) (Γ : List TypeExpr) (xs : List Pattern) (ds : List TypeExpr) : Prop where
   | bound (typed : ArgumentsTyped Γ xs ds)
   | terms (typed : Operands l f D locals Γ xs ds)

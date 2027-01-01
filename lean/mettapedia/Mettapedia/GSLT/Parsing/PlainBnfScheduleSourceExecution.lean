@@ -80,7 +80,7 @@ theorem rules_present : rules?.isSome = true := rfl
 
 def scheduleRules : List RewriteRule := rules?.get rules_present
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredScheduling", types := [], terms := [], equations := [],
     rewrites := PlainBnfHeapSourceExecution.language.rewrites ++
       PlainBnfTrieSourceExecution.language.rewrites ++ scheduleRules }

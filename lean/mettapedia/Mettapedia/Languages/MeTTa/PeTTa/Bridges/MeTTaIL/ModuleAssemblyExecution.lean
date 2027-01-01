@@ -116,7 +116,7 @@ theorem no_initializers : source.program.initializers = [] := by kernel_reflexiv
 /-- Encode every family of actual source declarations, with explicit row
 encoders. Assembly is independent of their syntax and operational admission. -/
 def languageTerm (types : TypeDecl → Term) (terms : GrammarRule → Term)
-    (equations : Equation → Term) (rewrites : RewriteRule → Term) (language : LanguageDef) : Term :=
+    (equations : Equation → Term) (rewrites : RewriteRule → Term) (language : LanguageDef.Source) : Term :=
   .application "GSLTLanguageDefWireV1" [.string language.name,
     encodeList types language.types, encodeList terms language.terms,
     encodeList equations language.equations, encodeList rewrites language.rewrites]
@@ -267,7 +267,7 @@ private theorem merge_body_returns (caller : Subst) (state : State) (name : Stri
 private theorem assemble_body_returns (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term)
     (equationRows : Equation → Term) (rewrites : RewriteRule → Term) :
-    ∀ fragments : List LanguageDef,
+    ∀ fragments : List LanguageDef.Source,
       PureReturns program (environment name (rowValue (languageTerm types terms equationRows rewrites) fragments))
         state equation.body state
         (a "Some" [encoded (languageTerm types terms equationRows rewrites
@@ -343,7 +343,7 @@ or contextual permission inferred from assembling the data. -/
 theorem assemble_returns (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term)
     (equationRows : Equation → Term) (rewrites : RewriteRule → Term)
-    (fragments : List LanguageDef) :
+    (fragments : List LanguageDef.Source) :
     PureReturns program [] state
       (a "gslt:module:assemble" [encoded (.string name),
         rowValue (languageTerm types terms equationRows rewrites) fragments]) state
@@ -355,7 +355,7 @@ theorem assemble_returns (state : State) (name : String)
 theorem assemble_captured_returns (caller : Subst) (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term)
     (equationRows : Equation → Term) (rewrites : RewriteRule → Term)
-    (fragments : List LanguageDef) (first second : Atom)
+    (fragments : List LanguageDef.Source) (first second : Atom)
     (captured : [first, second].map (applySubst caller) =
       [encoded (.string name), rowValue (languageTerm types terms equationRows rewrites) fragments]) :
     PureReturns program caller state (a "gslt:module:assemble" [first, second]) state
@@ -367,7 +367,7 @@ theorem assemble_captured_returns (caller : Subst) (state : State) (name : Strin
 theorem assemble_completed_iff (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term)
     (equationRows : Equation → Term) (rewrites : RewriteRule → Term)
-    (fragments : List LanguageDef) (after : State) (answers input output : List Atom) :
+    (fragments : List LanguageDef.Source) (after : State) (answers input output : List Atom) :
     (∃ fuel, Eval.run program fuel
       { state, control := .evaluate [] (a "gslt:module:assemble" [encoded (.string name),
           rowValue (languageTerm types terms equationRows rewrites) fragments]) } =
@@ -381,7 +381,7 @@ theorem assemble_completed_iff (state : State) (name : String)
 theorem assemble_derivation_iff (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term)
     (equationRows : Equation → Term) (rewrites : RewriteRule → Term)
-    (fragments : List LanguageDef) (after : State) (answers input output : List Atom) :
+    (fragments : List LanguageDef.Source) (after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program
       { state, control := .evaluate [] (a "gslt:module:assemble" [encoded (.string name),
           rowValue (languageTerm types terms equationRows rewrites) fragments]) }
@@ -417,7 +417,7 @@ theorem unsupported_fragment_returns_none (state : State) (name : String) :
 execution. Equation-free admission is required only at that execution entry. -/
 theorem languageTerm_rewriteProjection (types : TypeDecl → Term) (terms : GrammarRule → Term)
     (equations : Equation → Term) (contexts fields : RewriteRule → Term)
-    (language : LanguageDef) (equationFree : language.equations = []) :
+    (language : LanguageDef.Source) (equationFree : language.equations = []) :
     languageTerm types terms equations (MatchAutomataExecution.rewriteRowTerm contexts fields) language =
       MatchAutomataExecution.matchingProjectionTerm language
         (encodeList types language.types) (encodeList terms language.terms) (.symbol "LNil") contexts fields := by
@@ -444,7 +444,7 @@ Recursive premises consult the assembled language, rather than a union of
 frontiers computed independently in each fragment. -/
 theorem reducts_captured_returns (caller : Subst) (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -471,7 +471,7 @@ theorem reducts_captured_returns (caller : Subst) (state : State) (name : String
   let selected := ("assembled", assembled) :: callee
   have equationFree : language.equations = [] := by
     have empty := (ContextualRuleExecution.language_admitted_iff language).mp admitted |>.1
-    simp only [LanguageDef.isEquationFree, Bool.and_eq_true, List.isEmpty_iff] at empty
+    simp only [LanguageDef.Source.isEquationFree, Bool.and_eq_true, List.isEmpty_iff] at empty
     exact empty.1.1.1
   have sameWire := languageTerm_rewriteProjection types terms equations contexts fields language equationFree
   have contextual := existing_captured_returns
@@ -512,7 +512,7 @@ theorem reducts_captured_returns (caller : Subst) (state : State) (name : String
 
 def reductsQueryTerm (name : String) (types : TypeDecl → Term) (terms : GrammarRule → Term)
     (equations : Equation → Term) (contexts fields : RewriteRule → Term)
-    (fragments : List LanguageDef) (strategy : MeTTaILMatchAutomataExecution.Strategy)
+    (fragments : List LanguageDef.Source) (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (depth : Nat)
     (subject : PatternPlan) : Term :=
   .application "gslt:module:reducts" [.string name,
@@ -522,7 +522,7 @@ def reductsQueryTerm (name : String) (types : TypeDecl → Term) (terms : Gramma
 
 theorem reducts_returns (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -542,7 +542,7 @@ theorem reducts_returns (state : State) (name : String)
 
 theorem reducts_completed_iff (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -565,7 +565,7 @@ theorem reducts_completed_iff (state : State) (name : String)
 
 theorem reducts_derivation_iff (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -589,7 +589,7 @@ theorem reducts_derivation_iff (state : State) (name : String)
 /-- A reduct belongs to the frontier of an actually completed assembled run. -/
 def ObservesReduct (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (subject : PatternPlan) (target : Pattern) : Prop :=
@@ -603,7 +603,7 @@ def ObservesReduct (state : State) (name : String)
 actual GSLT of the assembled language, under its explicit source profile. -/
 theorem observes_reduct_iff_gslt_step (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -1497,7 +1497,7 @@ no equality of languages is inferred from an arbitrary encoder. -/
 theorem reducts_captured_returns (contract : ImportContract) (first second kept : List WireEntry)
     (joined : contract.join? first second = some kept) (caller : Subst) (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (bodies : kept.map Entry.body = fragments.map
       (languageTerm types terms equations (MatchAutomataExecution.rewriteRowTerm contexts fields)))
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
@@ -1550,7 +1550,7 @@ theorem reducts_captured_returns (contract : ImportContract) (first second kept 
 theorem reducts_returns (contract : ImportContract) (first second kept : List WireEntry)
     (joined : contract.join? first second = some kept) (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (bodies : kept.map Entry.body = fragments.map
       (languageTerm types terms equations (MatchAutomataExecution.rewriteRowTerm contexts fields)))
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
@@ -1573,7 +1573,7 @@ theorem reducts_returns (contract : ImportContract) (first second kept : List Wi
 theorem reducts_completed_iff (contract : ImportContract) (first second kept : List WireEntry)
     (joined : contract.join? first second = some kept) (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (bodies : kept.map Entry.body = fragments.map
       (languageTerm types terms equations (MatchAutomataExecution.rewriteRowTerm contexts fields)))
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
@@ -1598,7 +1598,7 @@ theorem reducts_completed_iff (contract : ImportContract) (first second kept : L
 theorem reducts_derivation_iff (contract : ImportContract) (first second kept : List WireEntry)
     (joined : contract.join? first second = some kept) (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (bodies : kept.map Entry.body = fragments.map
       (languageTerm types terms equations (MatchAutomataExecution.rewriteRowTerm contexts fields)))
     (strategy : MeTTaILMatchAutomataExecution.Strategy)
@@ -1635,7 +1635,7 @@ permission beyond the assembled source rules and their ordered premises. -/
 theorem observes_reduct_iff_gslt_step (contract : ImportContract) (first second kept : List WireEntry)
     (joined : contract.join? first second = some kept) (state : State) (name : String)
     (types : TypeDecl → Term) (terms : GrammarRule → Term) (equations : Equation → Term)
-    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef)
+    (contexts fields : RewriteRule → Term) (fragments : List LanguageDef.Source)
     (bodies : kept.map Entry.body = fragments.map
       (languageTerm types terms equations (MatchAutomataExecution.rewriteRowTerm contexts fields)))
     (strategy : MeTTaILMatchAutomataExecution.Strategy)

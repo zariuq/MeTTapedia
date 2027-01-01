@@ -137,7 +137,7 @@ theorem complete_reduct_returns (state : State) (rule : RewriteRule) (spec : Rul
     (scoped_reduct_returns state rule spec ambient assignment)
 
 /-- `gslt:rule:site-replacement-represented`, in the complete machine's runtime. -/
-theorem complete_represented_returns (state : State) (language : LanguageDef) (context : OneHoleContext)
+theorem complete_represented_returns (state : State) (language : LanguageDef.Source) (context : OneHoleContext)
     (frames : List TypingFrame) (target : Pattern) :
     PureReturns runtime [] state
       (apply "gslt:rule:site-replacement-represented"

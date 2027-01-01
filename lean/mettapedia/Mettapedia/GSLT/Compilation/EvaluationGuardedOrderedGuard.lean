@@ -61,7 +61,7 @@ private theorem echo (root : binderFree sites) (bs : Bindings) (head : String)
     matchPatternReading,echo_fields root]
 
 private theorem query_word (root : binderFree sites) (bs : Bindings) (head rel : String)
-    (ids : List String) (distinct : ids.Nodup) (env : RelationEnv) (l : LanguageDef)
+    (ids : List String) (distinct : ids.Nodup) (env : RelationEnv) (l : LanguageDef.Source)
     (n : Nat) (call : Stepper) (enabled : Bool)
     (tuples : let obj := applyBindings bs (.apply head (ids.map .fvar))
               env.tuples rel [obj] = if enabled then [[obj]] else []) :
@@ -99,7 +99,7 @@ private theorem field_shape (ids : List String) : isMatchCorrectListAux (ids.map
 
 /-- Every invocation of the generated guard has the same word as the
 fixed-input row. The continuation is independent of the echoed operand. -/
-theorem ordered_guard (env : RelationEnv) (l : LanguageDef) (stage sort head : String)
+theorem ordered_guard (env : RelationEnv) (l : LanguageDef.Source) (stage sort head : String)
     (fields : List String) (xs : List Pattern) (outer : Pattern) (n i : Nat) (enabled : Bool)
     (tuples : env.tuples (Wire.relationName sort) [.apply head xs] = if enabled then [[.apply head xs]] else []) :
     let subject := Pattern.apply stage [.apply head xs,outer]
@@ -143,7 +143,7 @@ theorem ordered_guard (env : RelationEnv) (l : LanguageDef) (stage sort head : S
       change env.tuples rel [applyBindings b p] = if enabled then [[applyBindings b p]] else []
       rw [instantiated]
       exact tuples)
-  simp only [RequestInputs.enter,initial,ps,RequestInputs.readPorts,RequestInputs.readPort,Inputs.scope,
+  simp only [RequestInputs.enter,initial,ps,RequestInputs.readPorts,RequestInputs.readPort,readCall,Inputs.scope,
     invoke,readAt,p,seen,reduct,premisesAtUsing,premiseAtUsing,isBase,↓reduceIte,
     List.filterMap_flatMap,List.flatMap_map,List.map_cons,List.map_nil,List.filterMap_cons,List.filterMap_nil]
   apply List.flatMap_congr

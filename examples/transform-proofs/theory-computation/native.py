@@ -77,7 +77,7 @@ def proposals(program, initial, work):
         data.append(("rule", name, ("read", *kids), ("make", out, trace)))
     file = work / "proposal.tcalc"
     file.write_text("\n".join(map(sexpr, data)) + "\n")
-    binary = choose("cetta", PROJECT.parent / "hyperon/cetta-megalodon-source-20261104/cetta")
+    binary = choose("cetta", PROJECT.parent / "hyperon/lean-arena/cetta")
     lines = execute([binary, "--lang", "tcalc", file], work).splitlines()
     if "(finished true)" not in lines[-1]:
         raise RuntimeError("Transform exploration incomplete")

@@ -19,7 +19,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem apply_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem apply_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (function argument : OCaml.Value) (pool : List OCaml.MatchPattern)
     (rest : OCaml.Continuation) (encodedRest : Pattern) (resolved : continuation? pool rest = some encodedRest) :
     OpenPatternWellSorted language free [] (.base "MlConfig")
@@ -32,7 +32,7 @@ theorem apply_request_open (language : LanguageDef) (terms : language.terms = ba
       (by decide +kernel) (.cons (value_typed language terms free [] function) (.cons (value_typed language terms free [] argument)
         (.cons (continuation?_typed language terms free [] pool rest encodedRest resolved) .nil)))
 
-theorem match_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem match_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) {pool : List OCaml.MatchPattern} {parameter : OCaml.MatchPattern} {patternCode : Pattern}
     (referenced : patternReference? pool parameter = some patternCode) (argument : OCaml.Value) (body : OCaml.Code)
     (captured : OCaml.Environment) (rest : OCaml.Continuation) (encodedRest : Pattern)
@@ -59,7 +59,7 @@ theorem apply_request_closed (function argument : OCaml.Value) (pool : List OCam
   obtain ⟨_, impossible⟩ := typed.1.freeType_of_mem_freeFvarNames_of_isObjectPattern typed.2.2.1 present
   cases impossible
 
-theorem clause_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem clause_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) {pool : List OCaml.MatchPattern} {parameter : OCaml.MatchPattern} {patternCode : Pattern}
     (referenced : patternReference? pool parameter = some patternCode) (argument : OCaml.Value) (body : OCaml.Code)
     (clauses : List OCaml.Clause) (later : Pattern) (clauseResolved : clauseList? pool clauses = some later)

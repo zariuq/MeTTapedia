@@ -23,7 +23,7 @@ namespace Mettapedia.Languages.MinskyLite.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def minskyLite : LanguageDef := {
+def minskyLite : LanguageDef.Source := {
   name := "MinskyLite"
   types := ["Nat", "Control", "Status", "Machine"]
   terms := [

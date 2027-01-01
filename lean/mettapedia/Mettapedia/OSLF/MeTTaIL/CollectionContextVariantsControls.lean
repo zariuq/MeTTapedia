@@ -33,9 +33,9 @@ open _root_.Mettapedia.OSLF.MeTTaIL.Syntax GeneralTypedSites
 
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def source : LanguageDef := module_language_view% CollectionNestedControl.language.toOption
+def source : LanguageDef.Source := module_language_view% CollectionNestedControl.language.toOption
 
-def language : LanguageDef := (source.toCore.toOption.map (·.language)).getD source
+def language : LanguageDef.Source := (source.toCore.toOption.map (·.language)).getD source
 
 theorem source_loaded : CollectionNestedControl.language = .ok source := by
   have typed : CollectionNestedControl.language.toOption = some source := by decide +kernel
@@ -124,7 +124,7 @@ theorem core_atom_step :
   apply Exists.intro (ReferenceStep.Witness.rule 0 [] [])
   exact (ReferenceStep.checkStep_eq_some_iff _ _ _).mp (by cbv)
 
-private theorem step_source_of_checked_heads {selected : LanguageDef}
+private theorem step_source_of_checked_heads {selected : LanguageDef.Source}
     (heads : selected.rewrites.all (fun rule => rule.left == atom "A") = true)
     {first second : Pattern}
     (stepped : ReferenceStep.StepWith (ReferenceStep.declaredBoundaryPolicy Engine.RelationEnv.empty selected)
@@ -148,7 +148,7 @@ private theorem step_source_of_checked_heads {selected : LanguageDef}
       · contradiction
     | _ => simp [atom,Match.matchPatternReading] at matched
 
-private theorem no_collection_stepModulo_of_checked_heads {selected : LanguageDef}
+private theorem no_collection_stepModulo_of_checked_heads {selected : LanguageDef.Source}
     (heads : selected.rewrites.all (fun rule => rule.left == atom "A") = true)
     (noEquations : selected.equations = [])
     (noAlgebra : selected.hasAlgebraDeclarations = false)

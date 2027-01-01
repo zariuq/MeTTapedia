@@ -27,6 +27,10 @@ public import Mettapedia.GSLT.Coordination.InteractionLaws.RhoNewNames
 public import Mettapedia.GSLT.Coordination.InteractionLaws.ConstraintHandlingRules
 public import Mettapedia.GSLT.Coordination.InteractionLaws.ErlangReceive
 public import Mettapedia.GSLT.Coordination.InteractionLaws.ErlangIdentities
+public import Mettapedia.GSLT.Coordination.InteractionLaws.LiveWords
+public import Mettapedia.GSLT.Coordination.InteractionLaws.LiveWordsInStores
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HalfComputed
+public import Mettapedia.GSLT.Coordination.InteractionLaws.RepeatedPatterns
 
 /-!
 # Laws of interaction
@@ -50,6 +54,10 @@ breaks the law.
   turns, and what it has to keep for that. In `HoldingAnew.MayRest`: when a rule that waits may rest. In
   `HoldingAnew.Transactions`: what the others see of several steps that are made as one.
 * `PrivateNames`: who can get to know a name, and who notices what is done at it.
+* `LiveWords`: which words a system knows. A word is dead if almost any other word could be written in its place, and
+  nobody would notice. `LiveWordsInStores`: transforms that wait, as atoms of the store or in a second list.
+* `HalfComputed` studies requests while a term is computing. `RepeatedPatterns` checks the
+  additional equality when one variable captures several independently computing terms.
 
 | law | theorem | conditions |
 |---|---|---|
@@ -80,6 +88,11 @@ breaks the law.
 | and rest is reached, if a round leaves nothing over of what a choice uses or excludes | `HoldingAnew.rest_is_reached` | nobody else has touched what a question reads, and no choice has ended with which the rule has fired |
 | a name is private until it is told, and it is told by one who knew it | `Interaction.private_until_told`, `Interaction.told_by_one_who_knew` | `Finds`, `Spends`; who doesn't know the name is `Uninformed` |
 | a new name from the firing on that makes it | `Interaction.new_name_private` | the same, and `AsksNow` |
+| what a system does depends on its live words only, and all dead words are alike | `LiveWords.rename_dead`, `LiveWords.Dead.swap_mem` | |
+| each entry method alone has the same renaming symmetries as all methods together | `LiveWords.Plain.symmetries_only` | Steps depend on visible contents and each method adds exactly its visible input. |
+| adding a family of operations preserves old runs | `LiveWords.old_programs_unchanged` | Each new operation needs a marker absent initially and never produced by old operations. |
+| taking before or after a computation admits a common continuation | `HalfComputed.early_or_late` | Verdicts persist and produced outputs can follow the refinement of the captures. |
+| repeated occurrences give one consistent value or stay open until comparison | `RepeatedPatterns.one_value`, `RepeatedPatterns.certain`, `Controls.wait_for_equality` | Fixed definitions and independent reductions. Settled unequal values are rejected. |
 | and nobody else notices what is done at it | `enabled_without` | he is `Uninformed`, and excludes only what he can see |
 
 ## The systems

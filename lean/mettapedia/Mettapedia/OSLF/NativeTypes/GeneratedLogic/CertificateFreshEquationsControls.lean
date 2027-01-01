@@ -52,7 +52,7 @@ def eta : Equation :=
     right := .fvar "F" }
 
 /-- Abstractions, applications, a constant, and η. -/
-def etaCalc : LanguageDef :=
+def etaCalc : LanguageDef.Source :=
   { name := "Eta", types := ["Term"],
     terms := [
       { label := "Lam", category := "Term", params := [.abstraction "body" (.arrow (.base "Term") (.base "Term"))],

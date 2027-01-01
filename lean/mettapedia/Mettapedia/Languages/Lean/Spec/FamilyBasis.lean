@@ -92,7 +92,7 @@ structure Basis (p : AxiomPolicy) (t : Theory) (r : Request) : Prop where
   distinct : (r.records.map ConstInfo.name).Nodup
   reserved : ∀ ci ∈ r.records, isQuotFamily ci.name = false
   formed : Formation .v438 (familyJ t r.safety) (Available t r.safety)
-    (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d
+    (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe
   laid : LaidOut (Available t r.safety) r.d
 
 theorem of_family (block : Family p t r) : Basis p t r :=

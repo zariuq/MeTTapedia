@@ -92,7 +92,7 @@ theorem term_object (ok : templates f) (h : object p) : object (term f p) := by
     obtain ⟨y,mem,rfl⟩ := List.mem_map.mp inside
     exact ih y mem (values y mem)
 
-theorem term_sorted {l k : Syntax.LanguageDef} {F : FreeTypeContext} {Γ : List TypeExpr}
+theorem term_sorted {l k : Syntax.LanguageDef.Source} {F : FreeTypeContext} {Γ : List TypeExpr}
     {t : TypeExpr} (types : Typing.signature l k f) (ok : templates f)
     (h : OpenPatternWellSorted l F Γ t p) :
     OpenPatternWellSorted k F Γ t (term f p) := by

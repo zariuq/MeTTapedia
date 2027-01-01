@@ -358,7 +358,7 @@ def finishRewrite : RewriteRule :=
     right := donePattern (metavariable "bindings") }
 
 /-- The binding-decision language definition. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "binding-decision"
     types :=
       [pathType, indexType, nameType, subjectType, decisionType, bindingsType, frameType,

@@ -20,7 +20,7 @@ typecheck-v2 GSLT root:
   sample derivations, replayed by the operational generic inference
   checker (`generic_inference_checker_v0`).  Replay agreement is the
   J2-soundness sample check; it does not by itself establish the full
-  specialized↔LanguageDef correspondence; and
+  specialized↔LanguageDef.Source correspondence; and
 - the optional FINITE-HORN GSLT source — a validated language-definition wire
   consumed by CeTTa's build-time langdef tooling.  It contains the authored
   constructors, judgments, and rules, but no runtime harness or fixture rules.

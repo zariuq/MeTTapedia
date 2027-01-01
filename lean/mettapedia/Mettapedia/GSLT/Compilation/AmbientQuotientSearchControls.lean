@@ -68,9 +68,9 @@ theorem both_declare_boundary :
       "ScopeExtrusion@0" ∈ Corpus.ambientNu.equations.map Equation.name ∧
       "ScopeExtrusion@0" ∈ Corpus.ambientComm.equations.map Equation.name := by decide +kernel
 
-def core (L : LanguageDef) := L.toCore.toOption.map (·.language)
+def core (L : LanguageDef.Source) := L.toCore.toOption.map (·.language)
 
-def moduleIdentifiers (L : LanguageDef) : LanguageDef :=
+def moduleIdentifiers (L : LanguageDef.Source) : LanguageDef.Source :=
   { L with
     name := L.name ++ "." ++ L.name
     equations := L.equations.map fun (e : Equation) => {e with name := e.name ++ "@0"}}

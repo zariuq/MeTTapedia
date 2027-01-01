@@ -15,7 +15,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 open Syntax
 
-theorem compile_empty_context (language : LanguageDef) (rule : RewriteRule)
+theorem compile_empty_context (language : LanguageDef.Source) (rule : RewriteRule)
     (omitted : rule.bindings = none) (empty : rule.typeContext = [])
     (captures : rule.left.freeFvarNames ≠ []) (result : GeneralRuleBindingGrammar.Inference)
     (inferred : GeneralRuleBindingGrammar.infer? language rule = some result) :

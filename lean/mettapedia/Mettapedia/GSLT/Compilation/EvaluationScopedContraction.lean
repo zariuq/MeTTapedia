@@ -173,10 +173,10 @@ theorem fires_iff (n : Layout) (r : RewriteRule) (index : Nat) (sort : String)
 
 /-- The actual ordered target candidates all carry the direct source
 match and the same scope-correct output, including explicit substitution. -/
-def table (n : Layout) (guest target : LanguageDef) (sort head : String) :=
+def table (n : Layout) (guest target : LanguageDef.Source) (sort head : String) :=
   Administration.checkedTable n guest target sort head (fun r i => reads n r i sort)
 
-theorem step_iff {n : Layout} {guest target : LanguageDef} {sort head : String}
+theorem step_iff {n : Layout} {guest target : LanguageDef.Source} {sort head : String}
     (checked : table n guest target sort head = true) (targetEnv guestEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (fields : List Pattern) (k out : Pattern) :
     Fixed.Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔

@@ -24,7 +24,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-private theorem spatial_pair_typed {language : LanguageDef} {free : FreeTypeContext}
+private theorem spatial_pair_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former} {shape : SpatialShape}
     (member : former ∈ structuralFormers language)
     (checked : spatialShape? language former.declaration = some shape)
@@ -39,7 +39,7 @@ private theorem spatial_pair_typed {language : LanguageDef} {free : FreeTypeCont
       using (spatialShape?_sound checked).1)
     (.cons leftTyped (.cons rightTyped (.nil bound _)))
 
-private theorem spatial_pair_commutative {base : BasePremiseEvaluator} {language : LanguageDef}
+private theorem spatial_pair_commutative {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {former : Former} {shape : SpatialShape}
     (member : former ∈ structuralFormers language)
     (checked : spatialShape? language former.declaration = some shape)
@@ -53,7 +53,7 @@ private theorem spatial_pair_commutative {base : BasePremiseEvaluator} {language
     ⟨free, bound, spatial_pair_typed member checked leftTyped rightTyped⟩
     (List.Perm.swap right left [])
 
-private theorem spatial_pair_associative {base : BasePremiseEvaluator} {language : LanguageDef}
+private theorem spatial_pair_associative {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {former : Former} {shape : SpatialShape}
     (member : former ∈ structuralFormers language)
     (checked : spatialShape? language former.declaration = some shape)
@@ -91,7 +91,7 @@ private theorem spatial_pair_associative {base : BasePremiseEvaluator} {language
 
 /-- The actual bag representation gives the commutative separating reading. -/
 theorem authored_spatial_commutative (base : BasePremiseEvaluator)
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} (former : Former)
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} (former : Former)
     (first second : Pattern → Prop) (term : Pattern) :
     SpatialHolds language free bound (EquationEquiv base language) former first second term ↔
       SpatialHolds language free bound (EquationEquiv base language) former second first term := by
@@ -108,7 +108,7 @@ theorem authored_spatial_commutative (base : BasePremiseEvaluator)
 /-- Genuine association follows by flattening both typed presentations to the
 same three-element bag; it never asserts equality of their parse trees. -/
 theorem authored_spatial_associative (base : BasePremiseEvaluator)
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {former : Former}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} {former : Former}
     {shape : SpatialShape} (member : former ∈ structuralFormers language)
     (checked : spatialShape? language former.declaration = some shape)
     (first second third : Pattern → Prop) (term : Pattern) :

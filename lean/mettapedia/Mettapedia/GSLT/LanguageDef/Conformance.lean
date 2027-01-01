@@ -44,13 +44,13 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 /-! ## Deciding conformance -/
 
 /-- **The closed-term checker is exact**: it accepts a term at a sort iff the term is a closed term of that sort. -/
-theorem checkClosedTerm_eq_true_iff {language : LanguageDef} {sort : LangSort language} {term : Pattern} :
+theorem checkClosedTerm_eq_true_iff {language : LanguageDef.Source} {sort : LangSort language} {term : Pattern} :
     checkClosedTerm language sort term = true ↔ ClosedTermWellSorted language sort term := by
   refine ⟨checkClosedTerm_sound, fun ⟨typed, ground, canonical, object, safe⟩ => ?_⟩
   simp only [checkClosedTerm, Bool.and_eq_true]
   exact ⟨⟨⟨⟨(checkHasType_eq_true_iff object).mpr typed, ground⟩, canonical⟩, object⟩, safe⟩
 
-instance (language : LanguageDef) (sort : LangSort language) : DecidablePred (ClosedTermWellSorted language sort) :=
+instance (language : LanguageDef.Source) (sort : LangSort language) : DecidablePred (ClosedTermWellSorted language sort) :=
   fun _ => decidable_of_iff _ checkClosedTerm_eq_true_iff
 
 end Mettapedia.GSLT.LanguageDef.Conformance
@@ -63,13 +63,13 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 
 /-- A closed term is an object term of its sort in the empty contexts. -/
-theorem ClosedTermWellSorted.openWellSorted {language : LanguageDef} {sort : LangSort language} {term : Pattern}
+theorem ClosedTermWellSorted.openWellSorted {language : LanguageDef.Source} {sort : LangSort language} {term : Pattern}
     (closed : ClosedTermWellSorted language sort term) :
     OpenPatternWellSorted language FreeTypeContext.empty [] (.base sort.1) term :=
   ⟨closed.1, closed.2.2.1, closed.2.2.2.1, closed.2.2.2.2⟩
 
 /-- An object term of a declared sort in the empty contexts is a closed term of that sort. -/
-theorem ClosedTermWellSorted.of_openWellSorted {language : LanguageDef} {sort : LangSort language} {term : Pattern}
+theorem ClosedTermWellSorted.of_openWellSorted {language : LanguageDef.Source} {sort : LangSort language} {term : Pattern}
     (object : OpenPatternWellSorted language FreeTypeContext.empty [] (.base sort.1) term) :
     ClosedTermWellSorted language sort term :=
   ⟨object.1, ground_of_closed_sorting object.1 object.2.2.1 object.2.2.2, object.2.1, object.2.2.1, object.2.2.2⟩
@@ -77,7 +77,7 @@ theorem ClosedTermWellSorted.of_openWellSorted {language : LanguageDef} {sort : 
 /-! ## Subject reduction -/
 
 /-- **A sorted step from a closed term reaches a closed term** of the sort it steps at. -/
-theorem ClosedTermWellSorted.of_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem ClosedTermWellSorted.of_sortedStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {sort : LangSort language} {source target : Pattern}
     (step : SortedStep base language FreeTypeContext.empty [] (.base sort.1) source target) :
     ClosedTermWellSorted language sort target :=
@@ -86,7 +86,7 @@ theorem ClosedTermWellSorted.of_sortedStep {base : BasePremiseEvaluator} {langua
 /-- **On a validated presentation that types its redexes, the step of the language keeps closed terms at their
 sort**: from a closed term it is the sorted step at the term's sort. -/
 theorem ClosedTermWellSorted.of_step {signatures : List LogicRelationDecl} {base : BasePremiseEvaluator}
-    {language : LanguageDef} (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
+    {language : LanguageDef.Source} (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
     (evaluator : SortedEvaluator signatures base language FreeTypeContext.empty)
     {contexts : Set (List TypeExpr)} (presentation : TypesRedexes signatures language FreeTypeContext.empty contexts)
     (closedContext : [] ∈ contexts) {sort : LangSort language} {source target : Pattern}
@@ -100,7 +100,7 @@ section Reference
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 variable {signatures : List LogicRelationDecl}
-    {relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {language : LanguageDef}
+    {relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {language : LanguageDef.Source}
     (profile : ReferenceProfile language) (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language)
     (evaluator : SortedEvaluator signatures (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv)
@@ -154,7 +154,7 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting
 sorts (`MatchSorted`), whose left side reads by capture, every reference match of an object term of the row's type
 binds each variable of the row's instances to an object term of its declared sort in its scope, and each rest of the
 right side to a closed collection: no right-side name is left unbound and no rest holds anything else. -/
-theorem sorted_of_matchRule {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem sorted_of_matchRule {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
     {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : Mettapedia.GSLT.LanguageDef.EquationSemantics.BinderScope}
     {type : TypeExpr} (sorts : MatchSorted signatures language FreeTypeContext.empty contexts rule scope type)
@@ -179,7 +179,7 @@ theorem sorted_of_matchRule {signatures : List LogicRelationDecl} {language : La
 /-- **On object terms the two readings of a declaration that reads by capture agree, and the declared reading does
 not fail**: on a reference match of an object term under a premise-free row typed against its declaration, the
 declared reduct at the support of the bindings is the scope-correct applier's. -/
-theorem declaredReduct?_of_matchRule {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem declaredReduct?_of_matchRule {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
     {contexts : Set (List TypeExpr)} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : Mettapedia.GSLT.LanguageDef.EquationSemantics.BinderScope} {type : TypeExpr}
@@ -211,13 +211,13 @@ inductive Refusal where
 
 /-- **The entry**: a term offered at a sort is admitted when it is a closed term of that sort, and refused as
 ill-formed otherwise. Only admitted terms are stepped. -/
-def admit (language : LanguageDef) (sort : LangSort language) (term : Pattern) :
+def admit (language : LanguageDef.Source) (sort : LangSort language) (term : Pattern) :
     Except Refusal (ClosedTerm language sort) :=
   if checked : checkClosedTerm language sort term = true then .ok ⟨term, checkClosedTerm_sound checked⟩
   else .error (.illFormed term)
 
 /-- **The entry admits exactly the closed terms of the sort.** -/
-theorem admit_eq_ok_iff {language : LanguageDef} {sort : LangSort language} {term : Pattern} :
+theorem admit_eq_ok_iff {language : LanguageDef.Source} {sort : LangSort language} {term : Pattern} :
     (∃ admitted, admit language sort term = .ok admitted) ↔ ClosedTermWellSorted language sort term := by
   constructor
   · rintro ⟨admitted, admitted_eq⟩
@@ -230,7 +230,7 @@ theorem admit_eq_ok_iff {language : LanguageDef} {sort : LangSort language} {ter
     exact ⟨⟨term, closed⟩, by simp [admit, checkClosedTerm_eq_true_iff.mpr closed]⟩
 
 /-- **Any other term is refused as ill-formed.** -/
-theorem admit_eq_error_iff {language : LanguageDef} {sort : LangSort language} {term : Pattern} :
+theorem admit_eq_error_iff {language : LanguageDef.Source} {sort : LangSort language} {term : Pattern} :
     admit language sort term = .error (.illFormed term) ↔ ¬ ClosedTermWellSorted language sort term := by
   rw [← checkClosedTerm_eq_true_iff]
   unfold admit

@@ -46,7 +46,7 @@ private theorem exactSingleton {α : Type} {xs : List α} {x : α}
 
 private theorem names_unique (p : EvaluationLocalWords.Program) :
     (p.presentation.terms.map GrammarRule.label).Nodup :=
-  LanguageDef.constructorLabels_nodup_of_validate_eq_nil p.presentation p.source.1
+  LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil p.presentation p.source.1
 
 protected theorem declared_row {p : EvaluationLocalWords.Program} {g : GrammarRule} (member : g ∈ p.presentation.terms) :
     p.presentation.terms.filter (fun row => row.label == g.label) = [g] :=

@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.BagHennessyMilner (SaturatedBisimilarIn)
 open Mettapedia.Cybernetics.DistinctionCalculus (Tolerance)
 
-variable {language : LanguageDef} (net : TokenNet language) (relEnv : RelationEnv)
+variable {language : LanguageDef.Source} (net : TokenNet language) (relEnv : RelationEnv)
 
 /-- **The native-type report of a marking**: the context-labelled native types over the net's contexts it has. -/
 def nativeReport (names : List String) : Set NetFormula :=

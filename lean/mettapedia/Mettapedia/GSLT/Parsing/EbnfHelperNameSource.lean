@@ -182,7 +182,7 @@ def counterRules? : Option (List RewriteRule) :=
 
 theorem counter_present : counterRules?.isSome = true := rfl
 
-def counter : LanguageDef :=
+def counter : LanguageDef.Source :=
   { name := "EbnfSourceHelperCounter", types := [], terms := [], equations := [],
     rewrites := counterRules?.get counter_present }
 

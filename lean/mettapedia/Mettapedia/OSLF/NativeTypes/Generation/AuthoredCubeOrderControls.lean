@@ -22,7 +22,7 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 
 def relyKind (name : String) : HSort := if name = "k" then .box else .star
 
-def namedModalVertex (language : LanguageDef) : SortProfiles.Derived.CubeVertex language :=
+def namedModalVertex (language : LanguageDef.Source) : SortProfiles.Derived.CubeVertex language :=
   (fun position =>
     match ((SortProfiles.Slots.modalFamily language (Occurrences.generate language)[position.1]).inputs[position.2.val]?) with
     | none => .star

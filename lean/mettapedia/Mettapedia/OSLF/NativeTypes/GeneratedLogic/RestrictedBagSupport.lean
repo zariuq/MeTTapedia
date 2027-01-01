@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 open ReferenceStep
 
-variable {language : LanguageDef} {b : Block} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {carrier : GrammarRule}
     {env : RelationEnv} {s t : Pattern} {l : StepLabel} {w : Witness}
     {parts : List Pattern} {stack : List ℕ} {i n depth : ℕ}
 
@@ -34,7 +34,7 @@ def nest : List ℕ → StepLabel → StepLabel
   | [],l => l
   | j :: js,l => .under j (nest js l)
 
-def Drivers (language : LanguageDef) (b : Block) (stack : List ℕ) : Prop :=
+def Drivers (language : LanguageDef.Source) (b : Block) (stack : List ℕ) : Prop :=
   ∀ j ∈ stack, delegates language b j = true
 
 theorem Drivers.tail {j : ℕ} (h : Drivers language b (j :: stack)) :

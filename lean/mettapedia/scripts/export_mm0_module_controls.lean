@@ -17,14 +17,14 @@ open CertificateGSLT
 open Translation.FirstOrderRules Translation.FirstOrderModules
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def mutated (language : LanguageDef := quotedInferenceTheory.toLanguageDef)
+def mutated (language : LanguageDef.Source := quotedInferenceTheory.base)
     (rows : List SortedFirstOrderRules.Rule := implicationPresentation.rules)
     (exports : List String := ["wff", "set"]) (judgments : List String := ["wff"]) :
     QuotedInferenceTheory :=
   ⟨language, exports, judgments, rows⟩
 
 def malformedSources : List (String × QuotedInferenceTheory) :=
-  let language := quotedInferenceTheory.toLanguageDef
+  let language := quotedInferenceTheory.base
   let truthConstructor := (language.terms[0]?).get (by decide +kernel)
   [("DuplicateSort", mutated { language with «types» := language.types ++ [.plain "wff"] }),
    ("DuplicateConstructor", mutated { language with «terms» := language.terms ++ [truthConstructor] }),

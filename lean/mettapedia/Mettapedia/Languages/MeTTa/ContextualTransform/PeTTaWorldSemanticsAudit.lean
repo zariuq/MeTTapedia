@@ -25,6 +25,7 @@ open Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaWorldSemantics
 #print axioms Controls.edit_flows_to_next_application
 #print axioms Controls.carried_value_is_not_retranslated
 #print axioms Controls.candidate_selection_follows_argument_evaluation
+#print axioms Controls.function_or_data_precedes_argument_evaluation
 #print axioms Controls.alternatives_share_the_world_left_to_right
 #print axioms Controls.argument_mode_precedes_argument_evaluation
 

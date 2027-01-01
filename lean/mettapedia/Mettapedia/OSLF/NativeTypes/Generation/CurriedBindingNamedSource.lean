@@ -30,7 +30,7 @@ open Mettapedia.OSLF.Binding
 open BindingSemanticAdmission
 open BindingCarrierSemantics (FreeDeclarations freeContext closeFree openFree closeTypedObject)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem freeContext_lookup (declarations : FreeDeclarations)
     (distinct : (declarations.map Prod.fst).Nodup) {entry : String × String}
@@ -55,7 +55,7 @@ theorem openFree_typed (declarations : FreeDeclarations) {free : FreeTypeContext
       simpa only [entries, contextSorts, List.map_map, Function.comp_def] using typed)
   simpa only [entries, openContext, openFree, List.map_map, Function.comp_def] using opened
 
-abbrev NamedSource (language : LanguageDef) (declarations : FreeDeclarations)
+abbrev NamedSource (language : LanguageDef.Source) (declarations : FreeDeclarations)
     (context : List String) (sort : String) :=
   BindingCarrierSemantics.FreeTypedObject language declarations context sort
 

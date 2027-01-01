@@ -90,7 +90,7 @@ theorem substitute_closed {pattern : Pattern}
     ContextSubstitution.substitute substitution pattern = pattern :=
   substitute_fixed closed (fun _ impossible => by omega)
 
-theorem closed_values_fixed {language : LanguageDef} {free : FreeTypeContext}
+theorem closed_values_fixed {language : LanguageDef.Source} {free : FreeTypeContext}
     {values : List Pattern} {types : List TypeExpr}
     (typed : ValuesTyped language free [] values types)
     (substitution : ContextSubstitution.Assignment) :
@@ -105,7 +105,7 @@ def row (substitution : ContextSubstitution.Assignment) (original : ProviderRow)
   relation := original.relation
   values := original.values.map (ContextSubstitution.substitute substitution)
 
-theorem closed_row_fixed {language : LanguageDef} {free : FreeTypeContext}
+theorem closed_row_fixed {language : LanguageDef.Source} {free : FreeTypeContext}
     {signature : Signature} {original : ProviderRow}
     (typed : RowTyped language free [] signature original)
     (substitution : ContextSubstitution.Assignment) : row substitution original = original := by
@@ -119,7 +119,7 @@ def provider (substitution : ContextSubstitution.Assignment)
   rows := original.rows.map (row substitution)
   dynamicRelations := original.dynamicRelations
 
-theorem closed_provider_fixed {language : LanguageDef} {free : FreeTypeContext}
+theorem closed_provider_fixed {language : LanguageDef.Source} {free : FreeTypeContext}
     {original : ProviderSnapshot}
     (closed : NativeOperationalAdmission.ClosedProvider language free original)
     (substitution : ContextSubstitution.Assignment) : provider substitution original = original := by
@@ -133,7 +133,7 @@ theorem closed_provider_fixed {language : LanguageDef} {free : FreeTypeContext}
   simp only [provider] at rowsFixed ⊢
   rw [rowsFixed]
 
-theorem actual_row_index_preserved {language : LanguageDef} {free : FreeTypeContext}
+theorem actual_row_index_preserved {language : LanguageDef.Source} {free : FreeTypeContext}
     {original : ProviderSnapshot} {index : Nat} {originalRow : ProviderRow}
     (closed : NativeOperationalAdmission.ClosedProvider language free original)
     (selected : original.rows[index]? = some originalRow)
@@ -142,7 +142,7 @@ theorem actual_row_index_preserved {language : LanguageDef} {free : FreeTypeCont
   rw [closed_provider_fixed closed substitution]
   exact selected
 
-theorem successful_input_preserved {language : LanguageDef} {free : FreeTypeContext}
+theorem successful_input_preserved {language : LanguageDef.Source} {free : FreeTypeContext}
     {value : Pattern} {type : TypeExpr}
     (typed : OpenPatternWellSorted language free [] type value)
     {actual : Pattern} (matched : actual = value)

@@ -122,14 +122,14 @@ its own, so `Compatible` cannot describe it.  What describes it is admission
 associativity of the merge, with no further condition. -/
 
 /-- An increment is admitted over a base when the two together are admitted. -/
-def AdmittedOver (language : LanguageDef) (base increment : ProofCalculus) : Prop :=
+def AdmittedOver (language : LanguageDef.Source) (base increment : ProofCalculus) : Prop :=
   (CalculusLanguageDef.extend language (mergeOf base increment)).isValid = true
 
 /-- **Layers stack.**  A layer admitted over a base, followed by a layer
 admitted over that extended base, is one increment admitted over the original
 base.  Nothing is assumed about how the two layers interact: a later layer may
 freely use judgments the earlier one introduced. -/
-theorem admittedOver_stack {language : LanguageDef}
+theorem admittedOver_stack {language : LanguageDef.Source}
     {base first second : ProofCalculus}
     (secondAdmitted : AdmittedOver language (mergeOf base first) second) :
     AdmittedOver language base (mergeOf first second) := by
@@ -138,7 +138,7 @@ theorem admittedOver_stack {language : LanguageDef}
   exact secondAdmitted
 
 /-- Admission over the empty base is ordinary admission. -/
-theorem admittedOver_empty (language : LanguageDef) (calculus : ProofCalculus) :
+theorem admittedOver_empty (language : LanguageDef.Source) (calculus : ProofCalculus) :
     AdmittedOver language .empty calculus ↔
       (CalculusLanguageDef.extend language calculus).isValid = true := by
   unfold AdmittedOver
@@ -176,7 +176,7 @@ theorem mem_judgmentHeads_of_lookup {definition : CalculusLanguageDef}
 
 /-- **Lookup transports from the left.**  A head the right side never declares
 resolves in the merge exactly as it resolved on the left. -/
-theorem lookupJudgment_merge_left (language : LanguageDef)
+theorem lookupJudgment_merge_left (language : LanguageDef.Source)
     (first second : ProofCalculus) {head : String} {arity : Nat}
     (absent : head ∉ second.judgments.map JudgmentDecl.head) :
     (CalculusLanguageDef.extend language (mergeOf first second)).lookupJudgment? head arity =
@@ -190,7 +190,7 @@ theorem lookupJudgment_merge_left (language : LanguageDef)
   rfl
 
 /-- **Lookup transports from the right**, symmetrically. -/
-theorem lookupJudgment_merge_right (language : LanguageDef)
+theorem lookupJudgment_merge_right (language : LanguageDef.Source)
     (first second : ProofCalculus) {head : String} {arity : Nat}
     (absent : head ∉ first.judgments.map JudgmentDecl.head) :
     (CalculusLanguageDef.extend language (mergeOf first second)).lookupJudgment? head arity =
@@ -207,7 +207,7 @@ theorem lookupJudgment_merge_right (language : LanguageDef)
 
 /-- A rule's judgment shape survives the merge when the other side declares no
 head that this rule uses. -/
-private theorem judgmentSchemaValid_merge_left (language : LanguageDef)
+private theorem judgmentSchemaValid_merge_left (language : LanguageDef.Source)
     (first second : ProofCalculus)
     (disjoint : ∀ head ∈ first.judgments.map JudgmentDecl.head,
       head ∉ second.judgments.map JudgmentDecl.head)
@@ -229,7 +229,7 @@ private theorem judgmentSchemaValid_merge_left (language : LanguageDef)
   | subst _ _ => simp [CalculusLanguageDef.judgmentSchemaValid] at valid
   | collection _ _ _ => simp [CalculusLanguageDef.judgmentSchemaValid] at valid
 
-private theorem judgmentSchemaValid_merge_right (language : LanguageDef)
+private theorem judgmentSchemaValid_merge_right (language : LanguageDef.Source)
     (first second : ProofCalculus)
     (disjoint : ∀ head ∈ first.judgments.map JudgmentDecl.head,
       head ∉ second.judgments.map JudgmentDecl.head)
@@ -253,7 +253,7 @@ private theorem judgmentSchemaValid_merge_right (language : LanguageDef)
   | subst _ _ => simp [CalculusLanguageDef.judgmentSchemaValid] at valid
   | collection _ _ _ => simp [CalculusLanguageDef.judgmentSchemaValid] at valid
 
-private theorem isValidIn_merge_left (language : LanguageDef)
+private theorem isValidIn_merge_left (language : LanguageDef.Source)
     (first second : ProofCalculus)
     (disjoint : ∀ head ∈ first.judgments.map JudgmentDecl.head,
       head ∉ second.judgments.map JudgmentDecl.head)
@@ -266,7 +266,7 @@ private theorem isValidIn_merge_left (language : LanguageDef)
   exact judgmentSchemaValid_merge_left language first second disjoint
     (valid.2.1 pattern member)
 
-private theorem isValidIn_merge_right (language : LanguageDef)
+private theorem isValidIn_merge_right (language : LanguageDef.Source)
     (first second : ProofCalculus)
     (disjoint : ∀ head ∈ first.judgments.map JudgmentDecl.head,
       head ∉ second.judgments.map JudgmentDecl.head)
@@ -288,7 +288,7 @@ admitted against that same language.
 With `admission_not_closed_under_composition` this is sharp in both directions:
 the merge is admitted exactly when the overlap condition holds, and the
 condition is about names rather than about how the declarations were written. -/
-theorem gluing_of_compatible (language : LanguageDef) (first second : ProofCalculus)
+theorem gluing_of_compatible (language : LanguageDef.Source) (first second : ProofCalculus)
     (firstValid : (CalculusLanguageDef.extend language first).isValid = true)
     (secondValid : (CalculusLanguageDef.extend language second).isValid = true)
     (compatible : Compatible first second) :
@@ -389,7 +389,7 @@ theorem gluing_of_compatible (language : LanguageDef) (first second : ProofCalcu
 The source merge is the one forced by calculus-document concatenation;
 `Compatible` is exactly the domain-specific overlap law needed by the
 validator. -/
-def calculusAdmission (language : LanguageDef) :
+def calculusAdmission (language : LanguageDef.Source) :
     GSLT.ContextualAdmission
       calculusAuthoringGSLT.toCompositionalElaboration where
   Admitted := fun calculus =>
@@ -405,13 +405,13 @@ def calculusAdmission (language : LanguageDef) :
 /-- The authored, partial-merge notion of admission over an accumulated
 calculus.  This is sharper than `AdmittedOver`: it records that concatenating
 the two authored documents actually succeeds. -/
-abbrev CompositionalAdmittedOver (language : LanguageDef)
+abbrev CompositionalAdmittedOver (language : LanguageDef.Source)
     (base increment : ProofCalculus) : Prop :=
   (calculusAdmission language).AdmittedOver base increment
 
 /-- When the overlap condition holds, the partial authored notion and the
 existing total `mergeOf` calculus coincide. -/
-theorem compositionalAdmittedOver_iff (language : LanguageDef)
+theorem compositionalAdmittedOver_iff (language : LanguageDef.Source)
     {base increment : ProofCalculus} (compatible : Compatible base increment) :
     CompositionalAdmittedOver language base increment ↔
       AdmittedOver language base increment := by
@@ -429,7 +429,7 @@ theorem compositionalAdmittedOver_iff (language : LanguageDef)
 
 /-- The generic sibling-gluing operation specializes to the established
 calculus theorem. -/
-theorem contextual_glue_exists (language : LanguageDef)
+theorem contextual_glue_exists (language : LanguageDef.Source)
     {first second : ProofCalculus}
     (firstValid : (CalculusLanguageDef.extend language first).isValid = true)
     (secondValid : (CalculusLanguageDef.extend language second).isValid = true)
@@ -440,14 +440,14 @@ theorem contextual_glue_exists (language : LanguageDef)
 
 /-- The admitted fibre inherits the merge: gluing sends a compatible pair of
 admitted calculi to an admitted calculus over the same language. -/
-def glue {language : LanguageDef}
+def glue {language : LanguageDef.Source}
     (first second : ValidatedInferenceExtension.AdmittedCalculus language)
     (compatible : Compatible first.1 second.1) :
     ValidatedInferenceExtension.AdmittedCalculus language :=
   ⟨mergeOf first.1 second.1,
     (gluing_of_compatible language first.1 second.1 first.2 second.2 compatible).2⟩
 
-@[simp] theorem glue_val {language : LanguageDef}
+@[simp] theorem glue_val {language : LanguageDef.Source}
     (first second : ValidatedInferenceExtension.AdmittedCalculus language)
     (compatible : Compatible first.1 second.1) :
     (glue first second compatible).1 = mergeOf first.1 second.1 :=

@@ -63,7 +63,7 @@ open Mettapedia.Logic.Relation.ObservationTransport
 /-! ## Structural coproducts conserve both classes -/
 
 /-- One step of the premise-aware contextual engine, read as a relation. -/
-def answerStep (base : BasePremiseEvaluator) (language : LanguageDef) (fuel : Nat)
+def answerStep (base : BasePremiseEvaluator) (language : LanguageDef.Source) (fuel : Nat)
     (term next : Pattern) : Prop :=
   next ∈ rewriteAt base language fuel term
 
@@ -188,14 +188,14 @@ theorem rightSummands_conserve (sourceBase : BasePremiseEvaluator)
 /-! ## Inclusions and overlapping unions preserve may-observations only -/
 
 /-- One step of the premise-free root engine, read as a relation. -/
-def rootStep (language : LanguageDef) (term next : Pattern) : Prop :=
+def rootStep (language : LanguageDef.Source) (term next : Pattern) : Prop :=
   next ∈ rewriteStep language term
 
 /-- Ordered inclusions of rewrite rows over a language, as an extension layer.
 The extended language keeps every rule of the base in order and may add rules
 anywhere, including rules over the base's own constructors. -/
-def inclusions : ExtensionLayer LanguageDef where
-  Fiber base := {extended : LanguageDef // base.rewrites.Sublist extended.rewrites}
+def inclusions : ExtensionLayer LanguageDef.Source where
+  Fiber base := {extended : LanguageDef.Source // base.rewrites.Sublist extended.rewrites}
 
 /-- **Inclusions preserve every observation that grows with steps.**  May and
 reachable-may observations survive every ordered inclusion of rewrite rows. -/
@@ -211,7 +211,7 @@ theorem inclusions_preserve (observe : ObservationClass) (grows : GrowsWithSteps
 /-- An overlapping union keeps both sides' rewrite rows in order.  Each side
 is an ordered inclusion into it, so its may-observations survive. -/
 theorem overlappingUnion_preserves (observe : ObservationClass) (grows : GrowsWithSteps observe)
-    (union left right : LanguageDef) (rows : union.rewrites = left.rewrites ++ right.rewrites)
+    (union left right : LanguageDef.Source) (rows : union.rewrites = left.rewrites ++ right.rewrites)
     (claim : Pattern → Prop) (term : Pattern) :
     (observe (rootStep left) claim term → observe (rootStep union) claim term) ∧
       (observe (rootStep right) claim term → observe (rootStep union) claim term) := by
@@ -229,7 +229,7 @@ theorem overlappingUnion_preserves (observe : ObservationClass) (grows : GrowsWi
 must-claim.**  The base language has no rule for `A`; the extended language
 keeps the base rules and adds `A ↦ B`. -/
 theorem inclusion_gains_answer_and_breaks_must :
-    ∃ (base : LanguageDef) (extended : inclusions.Fiber base),
+    ∃ (base : LanguageDef.Source) (extended : inclusions.Fiber base),
       ¬ May (rootStep base) (fun next => next = .apply "B" []) (.apply "A" []) ∧
         May (rootStep extended.1) (fun next => next = .apply "B" []) (.apply "A" []) ∧
         Must (rootStep base) (fun next => next = .apply "A" []) (.apply "A" []) ∧

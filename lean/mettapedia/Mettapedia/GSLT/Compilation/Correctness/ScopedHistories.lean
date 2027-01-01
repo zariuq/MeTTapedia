@@ -76,7 +76,7 @@ def executed : InteractionPresentation (steps A) where
   Event i x y := {e // Fired A i x y e}
   sound e := fired_step A e.property
 
-private theorem outer_rule {env : Engine.RelationEnv} {lang : LanguageDef}
+private theorem outer_rule {env : Engine.RelationEnv} {lang : LanguageDef.Source}
     {x w y p} (h : StepValid env lang x w y p) :
     ∃ i bs ps, w = Witness.rule i bs ps := by
   cases h <;> exact ⟨_, _, _, rfl⟩

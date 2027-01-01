@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.PresentedCalls
 
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 
-variable {input : Inputs} {relEnv : Engine.RelationEnv} {language : LanguageDef}
+variable {input : Inputs} {relEnv : Engine.RelationEnv} {language : LanguageDef.Source}
   {present : Present}
 
 section Inclusion

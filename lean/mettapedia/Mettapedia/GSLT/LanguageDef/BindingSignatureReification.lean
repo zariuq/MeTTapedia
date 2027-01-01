@@ -32,14 +32,14 @@ open Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 set_option autoImplicit false
 
 /-- A checked argument row in the existing parameter-scope and term syntax. -/
-structure ReifiedArguments (language : LanguageDef) (parameters : List TermParam) where
+structure ReifiedArguments (language : LanguageDef.Source) (parameters : List TermParam) where
   arity : List (List TypeExpr × TypeExpr)
   scopes : ParameterScopes parameters arity
   arguments : Args (signatureOf language) arity []
 
 /-- Test one actual declaration against the requested label, sort, and typed
 argument row. The callback is the recursive argument elaboration. -/
-def constructorCandidate? (language : LanguageDef) (label : String) (type : TypeExpr)
+def constructorCandidate? (language : LanguageDef.Source) (label : String) (type : TypeExpr)
     (arguments : ∀ parameters, Option (ReifiedArguments language parameters))
     (rule : {rule : GrammarRule // rule ∈ language.terms}) :
     Option (Term (signatureOf language) [] type) :=
@@ -61,7 +61,7 @@ def constructorCandidate? (language : LanguageDef) (label : String) (type : Type
 mutual
   /-- Reify a closed first-order input at its requested sort by searching the
   authored declarations. No proof-to-data choice operation is used. -/
-  def reify? (language : LanguageDef) (pattern : Pattern) (type : TypeExpr) :
+  def reify? (language : LanguageDef.Source) (pattern : Pattern) (type : TypeExpr) :
       Option (Term (signatureOf language) [] type) :=
     match pattern with
     | .apply label arguments =>
@@ -74,7 +74,7 @@ mutual
 
   /-- Reify an ordered row using only the simple parameters admissible in the
   closed first-order fragment. Binder parameters are not reinterpreted. -/
-  def reifyArguments? (language : LanguageDef) (patterns : List Pattern)
+  def reifyArguments? (language : LanguageDef.Source) (patterns : List Pattern)
       (parameters : List TermParam) : Option (ReifiedArguments language parameters) :=
     match patterns, parameters with
     | [], [] => some ⟨[], .nil, .nil⟩
@@ -90,14 +90,14 @@ mutual
     all_goals omega
 end
 
-theorem erase_sort_cast {language : LanguageDef} {first second : TypeExpr}
+theorem erase_sort_cast {language : LanguageDef.Source} {first second : TypeExpr}
     (same : first = second) (term : Term (signatureOf language) [] first) :
     erase (same ▸ term) = erase term := by
   subst second
   rfl
 
 theorem constructorCandidate?_erases
-    {language : LanguageDef} {label : String} {type : TypeExpr}
+    {language : LanguageDef.Source} {label : String} {type : TypeExpr}
     {patterns : List Pattern}
     {arguments : ∀ parameters, Option (ReifiedArguments language parameters)}
     (roundtrip : ∀ parameters receipt, arguments parameters = some receipt →
@@ -127,7 +127,7 @@ theorem constructorCandidate?_erases
 
 mutual
   /-- Successful reification retains the exact source pattern. -/
-  theorem reify?_erases {language : LanguageDef} {pattern : Pattern}
+  theorem reify?_erases {language : LanguageDef.Source} {pattern : Pattern}
       {type : TypeExpr} {term : Term (signatureOf language) [] type}
       (accepted : reify? language pattern type = some term) : erase term = pattern := by
     cases pattern with
@@ -147,7 +147,7 @@ mutual
     all_goals (simp_all only [Pattern.apply.sizeOf_spec]; omega)
 
   /-- Successful argument elaboration retains every ordered source entry. -/
-  theorem reifyArguments?_erases {language : LanguageDef}
+  theorem reifyArguments?_erases {language : LanguageDef.Source}
       {patterns : List Pattern} {parameters : List TermParam}
       {receipt : ReifiedArguments language parameters}
       (accepted : reifyArguments? language patterns parameters = some receipt) :
@@ -183,7 +183,7 @@ mutual
 end
 
 /-- The requested sort is checked by the original judgment, not validation. -/
-theorem reify?_typed {language : LanguageDef} {pattern : Pattern} {type : TypeExpr}
+theorem reify?_typed {language : LanguageDef.Source} {pattern : Pattern} {type : TypeExpr}
     {term : Term (signatureOf language) [] type}
     (accepted : reify? language pattern type = some term) :
     HasType language FreeTypeContext.empty [] pattern type := by
@@ -233,7 +233,7 @@ theorem compilePatterns?_ne_none_of_cons
 mutual
   /-- Every closed, typed first-order pattern has an actual computed receipt.
   This needs neither a validation premise nor uniqueness of declarations. -/
-  theorem reify?_complete {language : LanguageDef} {pattern : Pattern}
+  theorem reify?_complete {language : LanguageDef.Source} {pattern : Pattern}
       {type : TypeExpr}
       (typed : HasType language FreeTypeContext.empty [] pattern type)
       (accepted : compilePattern? pattern ≠ none) :
@@ -268,7 +268,7 @@ mutual
 
   /-- Argument reconstruction uses the typing derivation's actual parameter
 list; it does not infer binder permissions from a traversal. -/
-  theorem reifyArguments?_complete {language : LanguageDef}
+  theorem reifyArguments?_complete {language : LanguageDef.Source}
       {patterns : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language FreeTypeContext.empty [] patterns parameters)
       (accepted : compilePatterns? patterns ≠ none) :
@@ -299,7 +299,7 @@ end
 /-- A reverse constructor bridge for arbitrary existing declarations, with
 the actual computed intrinsic term and its exact erasure as the receipt. -/
 theorem exists_reification_of_typed_firstOrder
-    {language : LanguageDef} {pattern : Pattern} {type : TypeExpr}
+    {language : LanguageDef.Source} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language FreeTypeContext.empty [] pattern type)
     (accepted : compilePattern? pattern ≠ none) :
     ∃ term : Term (signatureOf language) [] type,
@@ -312,7 +312,7 @@ theorem exists_reification_of_typed_firstOrder
 /-- On the existing first-order fragment, computed reifiability is exactly
 the original closed typing judgment. -/
 theorem reify?_isSome_iff_typed
-    {language : LanguageDef} {pattern : Pattern} {type : TypeExpr}
+    {language : LanguageDef.Source} {pattern : Pattern} {type : TypeExpr}
     (accepted : compilePattern? pattern ≠ none) :
     (reify? language pattern type).isSome = true ↔
       HasType language FreeTypeContext.empty [] pattern type := by

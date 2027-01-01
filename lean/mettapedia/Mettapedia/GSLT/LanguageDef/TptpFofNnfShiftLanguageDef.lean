@@ -316,7 +316,7 @@ def operationTerms : List GrammarRule := [
      ("target", "NNFFormula")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofNnfShift"
   types := TptpFofNnfLanguageDef.language.types ++ [
     ("TptpFofNnfShift:IndexResult" : TypeDecl),
@@ -449,14 +449,14 @@ local macro "certify_shift_row" : tactic =>
       formulaRequest, formulaResult, indexZero, indexSucc, termVariable,
       termFunction, termsNil, termsCons, verum, falsum, positive, negative,
       equal, notEqual, and, or, all, ex, a, v,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead])
 
 private theorem constructorLabels_nodup :
@@ -477,7 +477,7 @@ private theorem every_rewrite_checked (rewrite : RewriteRule)
   List.all_eq_true.mp rewrites_checked rewrite membership
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
@@ -1379,7 +1379,7 @@ theorem protectedShift_zero (base : Nat) :
   · intro impossible
     exact nomatch impossible
 
-/-- Every independently derived shift is executed by the authored LanguageDef
+/-- Every independently derived shift is executed by the authored LanguageDef.Source
 as exactly one result, with no duplicate or invented reduct. -/
 theorem ShiftDerivation.rewriteAt_exact
     {sort : SubjectSort} {cutoff source target : Pattern}
@@ -1566,7 +1566,7 @@ theorem ShiftDerivation.no_invention
   rw [derivation.rewriteAt_exact fuel enough] at membership
   simpa using membership
 
-/-- On canonical semantic input, the authored LanguageDef computes exactly
+/-- On canonical semantic input, the authored LanguageDef.Source computes exactly
 the independently defined cutoff insertion. -/
 theorem rewriteAt_protectedShift_exact (base cutoff : Nat)
     (formula : LO.FirstOrder.Semiformula

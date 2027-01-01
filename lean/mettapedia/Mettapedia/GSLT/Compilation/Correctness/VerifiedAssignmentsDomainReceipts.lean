@@ -20,7 +20,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 
-variable {l : LanguageDef} {F : FreeTypeContext}
+variable {l : LanguageDef.Source} {F : FreeTypeContext}
 
 mutual
 theorem complete {Γ : List TypeExpr} {x : Pattern} {t : TypeExpr} (h : HasType l F Γ x t) :

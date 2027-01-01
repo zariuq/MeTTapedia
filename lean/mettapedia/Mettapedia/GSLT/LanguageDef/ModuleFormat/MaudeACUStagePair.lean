@@ -36,7 +36,7 @@ def rOperation {source : Maude.Theory} (operation : Maude.ACUOperation source []
 structure Prepared where
   source : Maude.Theory
   equations : ACUEquationCompilation.Prepared
-  transitions : LanguageDef
+  transitions : LanguageDef.Source
 
 def prepare {source : Maude.Theory} (operation : Maude.ACUOperation source []) : Except String Prepared := do
   let equations ← ACUEquationCompilation.prepare operation

@@ -14,7 +14,7 @@ must substitute open, typed terms for free variables while preserving every
 ambient binder.
 
 This file defines the ordinary-binder action and derives its typing laws from
-the single authored `LanguageDef`.  Reflective quotation needs an additional
+the single authored `LanguageDef.Source`.  Reflective quotation needs an additional
 support-aware boundary layer because quotation resets ambient binder scope;
 that layer can reuse these weakening and typing results without changing the
 runtime matcher.  No second term language or notion of sorting is introduced.
@@ -391,7 +391,7 @@ open ContextSubstitution
 /-- A simultaneous free-variable assignment is well typed from `source` to
 `target` in one ambient bound context when every source variable is sent to a
 term of its authored type in the target context. -/
-structure TypedAssignment (language : LanguageDef)
+structure TypedAssignment (language : LanguageDef.Source)
     (source target : FreeTypeContext) (bound : List TypeExpr) where
   assignment : ContextSubstitution.Assignment
   typed : ∀ {name type}, source name = some type →
@@ -449,7 +449,7 @@ mutual
   lifted.  This is the weakening lemma required by open context
   substitution. -/
   theorem HasType.liftBVars_insert
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inner outer inserted : List TypeExpr} {pattern : Pattern}
       {type : TypeExpr}
       (typed : HasType language free (inner ++ outer) pattern type) :
@@ -523,7 +523,7 @@ mutual
               (inner := inner) (outer := outer) (inserted := inserted)))
 
   theorem ArgumentsHaveTypes.liftBVars_insert
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inner outer inserted : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free (inner ++ outer)
@@ -542,7 +542,7 @@ mutual
             (inner := inner) (outer := outer) (inserted := inserted))
 
   theorem ElementsHaveType.liftBVars_insert
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inner outer inserted : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language free (inner ++ outer)
@@ -580,7 +580,7 @@ mutual
   /-- A typed simultaneous assignment acts on every sorted term while
   preserving its type and ambient binder context. -/
   theorem HasType.substituteAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {outer inner : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (assignment : TypedAssignment language source target outer)
       (typed : HasType language source (inner ++ outer) pattern type) :
@@ -656,7 +656,7 @@ mutual
             (elementsTyped.substituteAt assignment (inner := inner)))
 
   theorem ArgumentsHaveTypes.substituteAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {outer inner : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (assignment : TypedAssignment language source target outer)
@@ -675,7 +675,7 @@ mutual
           (argumentsTyped.substituteAt assignment (inner := inner))
 
   theorem ElementsHaveType.substituteAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {outer inner : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (assignment : TypedAssignment language source target outer)
@@ -693,7 +693,7 @@ mutual
 end
 
 /-- Identity is a typed simultaneous assignment in every context. -/
-def TypedAssignment.identity (language : LanguageDef)
+def TypedAssignment.identity (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) :
     TypedAssignment language free free bound where
   assignment := ContextSubstitution.identity

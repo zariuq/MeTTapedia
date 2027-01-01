@@ -18,7 +18,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     evidence = Path(tempfile.mkdtemp(prefix="guest-triangles-", dir=args.output.resolve()))
-    cetta = WORKSPACE / "hyperon/cetta-megalodon-source-20261104/cetta"
+    cetta = WORKSPACE / "hyperon/lean-arena/cetta"
     lean = PROJECT / "lean/mettapedia"
     stages = [
         (

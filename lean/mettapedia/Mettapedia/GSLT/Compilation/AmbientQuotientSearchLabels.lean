@@ -39,7 +39,7 @@ def ReactionLabel.toLabel : ReactionLabel → StepLabel
   | .rule i => .rule i
   | .under i inner => .under i inner.toLabel
 
-private theorem plainPlacement {L : LanguageDef} {reading : LanguageReading} (l : ReactionLabel) (s r : Pattern) :
+private theorem plainPlacement {L : LanguageDef.Source} {reading : LanguageReading} (l : ReactionLabel) (s r : Pattern) :
     Placed RelationEnv.empty L reading l.toLabel s r ↔ ObjectEquivalent RelationEnv.empty L reading s r := by
   cases l <;> rfl
 
@@ -62,7 +62,7 @@ def pool (budget : Nat) := (List.range (budget+1)).filterMap decode
 theorem mem_pool {p : Pattern} {k : Nat} (bound : code p ≤ k) : p ∈ pool k :=
   List.mem_filterMap.mpr ⟨code p,List.mem_range.mpr (by omega),decode_code p⟩
 
-variable {Label : Type} {L : LanguageDef} {reading : LanguageReading} (F : Profile Label L reading)
+variable {Label : Type} {L : LanguageDef.Source} {reading : LanguageReading} (F : Profile Label L reading)
 
 def checkedTargets (presentations : List Pattern) (fuel : Nat) (accepts : Witness → Bool) (s : Pattern) : List Pattern :=
   ((presentations.filter (fun redex => F.domain redex && F.canon redex == F.canon s)).flatMap fun redex =>

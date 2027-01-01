@@ -21,13 +21,13 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem patternId_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem patternId_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (index : Nat) :
     HasType language free bound (patternId index) (.base "MlPattern") :=
   nonbare_constructor_typed terms [("digits", .collection .vec (.base "R16Nibble"))] _ (by decide +kernel)
     (.cons (digits_typed language terms free bound index) .nil)
 
-theorem patternReference?_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem patternReference?_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) {pool : List OCaml.MatchPattern}
     {parameter : OCaml.MatchPattern} {encoded : Pattern} (found : patternReference? pool parameter = some encoded) :
     HasType language free bound encoded (.base "MlPattern") := by
@@ -36,17 +36,17 @@ theorem patternReference?_typed (language : LanguageDef) (terms : language.terms
   cases same
   exact patternId_typed language terms free bound index
 
-theorem primitive_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem primitive_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (operator : OCaml.Primitive) :
     HasType language free bound (primitive operator) (.base "MlPrimitive") := by
   cases operator <;> exact nonbare_constructor_typed terms [] [] (by decide +kernel) .nil
 
-theorem fault_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem fault_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (error : OCaml.Fault) :
     HasType language free bound (fault error) (.base "MlFaultData") := by
   cases error <;> exact nonbare_constructor_typed terms [] [] (by decide +kernel) .nil
 
-theorem codes_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem codes_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (references : List OCaml.Code) :
     HasType language free bound (codes (references.map code)) (.base "MlCodes") := by
   induction references with
@@ -55,7 +55,7 @@ theorem codes_typed (language : LanguageDef) (terms : language.terms = baseLangu
       exact nonbare_constructor_typed terms [("head", .base "MlCode"), ("tail", .base "MlCodes")] _ (by decide +kernel)
         (.cons (code_typed language terms free bound head) (.cons ih .nil))
 
-theorem build_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem build_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (kind : OCaml.Build) :
     HasType language free bound (build kind) (.base "MlBuild") := by
   cases kind with
@@ -67,7 +67,7 @@ theorem build_typed (language : LanguageDef) (terms : language.terms = baseLangu
       exact nonbare_constructor_typed terms [("operator", .base "MlPrimitive")] _ (by decide +kernel)
         (.cons (primitive_typed language terms free bound operator) .nil)
 
-theorem clauseList?_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem clauseList?_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (pool : List OCaml.MatchPattern)
     (clauses : List OCaml.Clause) (encoded : Pattern) (found : clauseList? pool clauses = some encoded) :
     HasType language free bound encoded (.base "MlClauses") := by
@@ -85,7 +85,7 @@ theorem clauseList?_typed (language : LanguageDef) (terms : language.terms = bas
         (.cons (patternReference?_typed language terms free bound referenced)
           (.cons (code_typed language terms free bound first.body) (.cons (ih later remaining) .nil)))
 
-theorem frame?_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem frame?_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (pool : List OCaml.MatchPattern)
     (frame : OCaml.Frame) (rest encoded : Pattern)
     (tailTyped : HasType language free bound rest (.base "MlContinuation"))
@@ -157,7 +157,7 @@ theorem frame?_typed (language : LanguageDef) (terms : language.terms = baseLang
         (by decide +kernel) (.cons (clauseList?_typed language terms free bound pool clauses clauseCode referenced)
           (.cons (environment_typed language terms free bound captured) (.cons tailTyped .nil)))
 
-theorem continuation?_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem continuation?_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (pool : List OCaml.MatchPattern)
     (rest : OCaml.Continuation) (encoded : Pattern) (found : continuation? pool rest = some encoded) :
     HasType language free bound encoded (.base "MlContinuation") := by
@@ -170,7 +170,7 @@ theorem continuation?_typed (language : LanguageDef) (terms : language.terms = b
       obtain ⟨tail, resolved, result⟩ := found
       exact frame?_typed language terms free bound pool frame tail encoded (ih tail resolved) result
 
-theorem state?_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem state?_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (pool : List OCaml.MatchPattern)
     (state : OCaml.MachineState) (encoded : Pattern) (found : state? pool state = some encoded) :
     HasType language free bound encoded (.base "MlConfig") := by

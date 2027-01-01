@@ -129,7 +129,7 @@ theorem length_termsFor (carriers : List String) :
 @[simp]
 theorem length_terms (source : ValidatedLanguageDef) :
     (terms source).length = 2 * source.language.types.length := by
-  simp [terms, LanguageDef.typeNames]
+  simp [terms, LanguageDef.Source.typeNames]
 
 theorem termLabelsFor (carriers : List String) :
     (termsFor carriers).map (·.label) =
@@ -180,12 +180,12 @@ theorem termLabels (source : ValidatedLanguageDef) :
 theorem termLabels_nodup (source : ValidatedLanguageDef) :
     ((terms source).map (·.label)).Nodup := by
   have carrierNamesNodup : source.language.typeNames.Nodup :=
-    LanguageDef.typeNames_nodup_of_validate_eq_nil
+    LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       source.language source.valid
   exact termLabelsFor_nodup source.language.typeNames carrierNamesNodup
 
 /-- Standalone per-carrier universe-code signature. -/
-def language (source : ValidatedLanguageDef) : LanguageDef :=
+def language (source : ValidatedLanguageDef) : LanguageDef.Source :=
   { name := "$oslf:carrier-universe:" ++ source.language.name
     types := source.language.types
     terms := terms source
@@ -194,11 +194,11 @@ def language (source : ValidatedLanguageDef) : LanguageDef :=
 
 theorem language_validate (source : ValidatedLanguageDef) :
     (language source).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
   · change source.language.typeNames.Nodup
-    exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+    exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       source.language source.valid
   · exact termLabels_nodup source
   · intro term membership
@@ -245,7 +245,7 @@ def firstType : TypeDecl :=
 def secondType : TypeDecl :=
   TypeDecl.plain "carrier-universe-canary:Second"
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "carrier-universe-canary"
     types := [firstType, secondType]
     terms := []
@@ -253,8 +253,8 @@ def sourceLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [sourceLanguage, LanguageDef.typeNames, firstType, secondType,
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [sourceLanguage, LanguageDef.Source.typeNames, firstType, secondType,
       TypeDecl.plain]
 
 def source : ValidatedLanguageDef :=

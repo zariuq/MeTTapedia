@@ -139,7 +139,7 @@ open Syntax Engine ReferenceStep
 
 local instance : DecidableEq Witness := witnessEq
 
-variable (env : RelationEnv) (language : LanguageDef)
+variable (env : RelationEnv) (language : LanguageDef.Source)
 
 /-- **The reference steps with their witnesses**, presented by the fuel-bounded executor. A
 description is the source term and the work is the fuel. -/

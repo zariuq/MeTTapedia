@@ -41,7 +41,7 @@ open Mettapedia.Languages.GF.SemanticKernelConfluence
 -- ═══════════════════════════════════════════════════════════════════
 
 /-- ◇ preserves predicate entailment: if φ ⊆ ψ then ◇φ ⊆ ◇ψ. -/
-theorem diamond_preserves_entailment (lang : LanguageDef)
+theorem diamond_preserves_entailment (lang : LanguageDef.Source)
     {φ ψ : EquationPredicate (langGSLT lang)} (h : ∀ p, φ p → ψ p) :
     ∀ p, langDiamond lang φ p → langDiamond lang ψ p :=
   by
@@ -51,7 +51,7 @@ theorem diamond_preserves_entailment (lang : LanguageDef)
     exact ⟨q, step, h q satisfies⟩
 
 /-- □ preserves predicate entailment: if φ ⊆ ψ then □φ ⊆ □ψ. -/
-theorem box_preserves_entailment (lang : LanguageDef)
+theorem box_preserves_entailment (lang : LanguageDef.Source)
     {φ ψ : EquationPredicate (langGSLT lang)} (h : ∀ p, φ p → ψ p) :
     ∀ p, langBox lang φ p → langBox lang ψ p :=
   by
@@ -72,14 +72,14 @@ theorem box_preserves_entailment (lang : LanguageDef)
     This means: when a scope-ambiguous sentence is embedded via EmbedS (◇),
     the evidence ordering of the two readings is preserved. The modal
     operator doesn't collapse or invert the scope preference. -/
-theorem diamond_scope_composition (lang : LanguageDef)
+theorem diamond_scope_composition (lang : LanguageDef.Source)
     (scopeInverse sourceOrderScope : EquationPredicate (langGSLT lang))
     (h_ordering : ∀ p, scopeInverse p → sourceOrderScope p) :
     ∀ p, langDiamond lang scopeInverse p → langDiamond lang sourceOrderScope p :=
   diamond_preserves_entailment lang h_ordering
 
 /-- □ also composes with scope ordering. -/
-theorem box_scope_composition (lang : LanguageDef)
+theorem box_scope_composition (lang : LanguageDef.Source)
     (scopeInverse sourceOrderScope : EquationPredicate (langGSLT lang))
     (h_ordering : ∀ p, scopeInverse p → sourceOrderScope p) :
     ∀ p, langBox lang scopeInverse p → langBox lang sourceOrderScope p :=
@@ -96,7 +96,7 @@ theorem box_scope_composition (lang : LanguageDef)
     that holds at the inverse scope also holds at the source-order scope,
     even after modal embedding via ◇. -/
 theorem diamond_scope_evidence_monotone
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (R : Pattern → Pattern → Prop) (I : QEvidenceAtomSem)
     (Dom : Domain2) (env : VarEnv2)
     {x y : String} (hne : x ≠ y) (φ : QFormula2)

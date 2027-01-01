@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-def generate (language : LanguageDef) (free : FreeTypeContext)
+def generate (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) : List SiteData :=
   if permissions.enabled = true ∧ substitutionFree source = true ∧
@@ -107,7 +107,7 @@ private theorem attached_position_mem {α : Type} {elements : List α} {element 
   rw [List.getElem?_attach]
   simp [selected]
 
-private theorem licensed_checked {language : LanguageDef} {free : FreeTypeContext}
+private theorem licensed_checked {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :
@@ -116,7 +116,7 @@ private theorem licensed_checked {language : LanguageDef} {free : FreeTypeContex
   ⟨licensed.enabled, licensed.source_substitutionFree,
     schemaCheckHasType_complete licensed.source_typed licensed.source_substitutionFree⟩
 
-theorem generate_sound (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_sound (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (site : SiteData)
     (member : site ∈ generate language free permissions bound expected source) :
@@ -252,13 +252,13 @@ decreasing_by
     | (have smaller := List.sizeOf_lt_of_mem argument.property; omega)
     | (have smaller := List.sizeOf_lt_of_mem element.property; omega)
 
-theorem generate_stopped (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_stopped (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) :
     generate language free .stopped bound expected source = [] := by
   rw [generate.eq_def]
   simp [OperationalPermissions.stopped]
 
-theorem generate_rootOnly (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_rootOnly (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) :
     generate language free .rootOnly bound expected source =
       if substitutionFree source = true ∧ schemaCheckHasType language free bound source expected = true
@@ -279,7 +279,7 @@ theorem generate_rootOnly (language : LanguageDef) (free : FreeTypeContext)
 
 /-- No typing determinism or caller-supplied completeness hypothesis is used.
 Every independently licensed typing descent is emitted by the algorithm. -/
-theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem generate_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :
@@ -365,7 +365,7 @@ theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Exact grammar-driven occurrence coverage for arbitrary substitution-free schema size
 and binder depth, including every retained typing alternative. -/
-theorem generate_spec (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_spec (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (site : SiteData) :
     site ∈ generate language free permissions bound expected source ↔
@@ -375,7 +375,7 @@ theorem generate_spec (language : LanguageDef) (free : FreeTypeContext)
 /-- Coverage also holds against the previously defined typed zipper judgment,
 with exact binder sorts and focus type. The existential preserves every
 authored declaration alternative that justifies this typed occurrence. -/
-theorem generate_typedAt_iff (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_typedAt_iff (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound focusBound : List TypeExpr)
     (expected focusType : TypeExpr) (focus : Pattern) (context : OneHoleContext) :
     (∃ site ∈ generate language free permissions bound expected (context.fill focus),

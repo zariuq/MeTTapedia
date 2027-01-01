@@ -146,7 +146,7 @@ theorem Format.label_iff (fmt : Format) (i j : Fin fmt.rules.length) :
     rfl
 
 def Format.grammar (fmt : Format) : Grammar where
-  syntaxRules := LanguageDef.ofCore fmt.start [] fmt.occurrences [] []
+  syntaxRules := LanguageDef.Source.ofRows fmt.start [] fmt.occurrences [] []
   binding :=
     { literalRef := some
       lexicalSortRef := fun x => if tokenSorts.contains x then some x else none

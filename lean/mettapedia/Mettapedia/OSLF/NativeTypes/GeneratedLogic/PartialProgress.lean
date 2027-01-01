@@ -283,19 +283,22 @@ structure Agrees {n : ℕ} (S : NativeStructure X) (env : Env X n)
   covers : ∀ {x y}, L.complete x = true → S.step x label y → y ∈ L.next x
   tests : ∀ {x b}, L.test x = some b → (S.sat env goal x ↔ b = true)
 
+def completion {n : ℕ} {S : NativeStructure X} {env : Env X n}
+    {label : StepLabel} {goal : Formula n} (agree : L.Agrees S env label goal) :
+    L.listing.bounds.Completion where
+  step x y := S.step x label y
+  goal := S.sat env goal
+  retains := agree.seen
+  respects := fun e => or_iff_not_imp_right.mpr fun closed =>
+    agree.covers (not_not.mp closed) e
+  positive := fun ok => (agree.tests ok).mpr rfl
+  negative := fun hit no => Bool.false_ne_true ((agree.tests no).mp hit)
+
 theorem sat_iff_of_answer {n : ℕ} {S : NativeStructure X} {env : Env X n}
     {label : StepLabel} {goal : Formula n} (agree : L.Agrees S env label goal)
     {b : Bool} (answered : L.answer region s = some b) :
     S.sat env (.inevitable label goal) s ↔ b = true := by
-  let C : L.listing.bounds.Completion :=
-    { step := fun x y => S.step x label y
-      goal := S.sat env goal
-      retains := agree.seen
-      respects := fun {x y} e => or_iff_not_imp_right.mpr fun closed =>
-        agree.covers (not_not.mp closed) e
-      positive := fun ok => (agree.tests ok).mpr rfl
-      negative := fun hit no => Bool.false_ne_true ((agree.tests no).mp hit) }
-  exact (S.sat_inevitable env label goal s).trans (L.decided C answered)
+  exact (S.sat_inevitable env label goal s).trans (L.decided (L.completion agree) answered)
 
 end ProgressSurvey
 

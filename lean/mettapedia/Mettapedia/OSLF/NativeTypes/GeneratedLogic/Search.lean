@@ -50,7 +50,7 @@ structure CertificateCandidate where
 namespace CertificateCandidate
 
 /-- The certificate a candidate describes, with the preorder its rules force. -/
-def certificate (candidate : CertificateCandidate) (signature : Signature) (language : LanguageDef) :
+def certificate (candidate : CertificateCandidate) (signature : Signature) (language : LanguageDef.Source) :
     Certificate (Fin (candidate.size + 1)) :=
   Certificate.ofContextualCells (List.finRange (candidate.size + 1)) (fun entry => List.mem_finRange entry)
     candidate.junk signature candidate.cells language
@@ -160,7 +160,7 @@ inductive Answer where
   | unknown (rounds : ℕ)
   deriving DecidableEq, Repr
 
-variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef) (fuel : ℕ) (formula : Formula 0)
+variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef.Source) (fuel : ℕ) (formula : Formula 0)
   (term : Pattern)
 
 /-- A candidate proves the formula at the term. -/
@@ -379,7 +379,7 @@ theorem ask_complete (hint : Option CertificateCandidate) (forms : Option (Canon
 /-- **A certified decider** for a language: a decision procedure on some formulas and terms, exact in the
 language's reference structure wherever it answers. A language whose canonical regions do not reach a former (the
 parts of a set, for splits) can supply one built on its own semantics. -/
-structure Decider (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading := .syntax) where
+structure Decider (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading := .syntax) where
   decide : Formula 0 → Pattern → Option Bool
   exact : ∀ {formula : Formula 0} {term : Pattern} {answer : Bool}, decide formula term = some answer →
     ((referenceStructure relEnv language reading).sat Env.closed formula term ↔ answer = true)

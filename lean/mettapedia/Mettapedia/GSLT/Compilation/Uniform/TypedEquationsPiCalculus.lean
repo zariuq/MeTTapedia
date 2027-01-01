@@ -72,7 +72,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## The core of π and the declarations of its rows -/
 
 /-- **π's core**: its rows, each with the binding declaration its binder names give. -/
-def piCore : LanguageDef := module_language_view% (pi.toCore.toOption.map (·.language))
+def piCore : LanguageDef.Source := module_language_view% (pi.toCore.toOption.map (·.language))
 
 theorem piCore_reduced : pi.toCore.toOption.map (·.language) = some piCore := by decide_cbv
 
@@ -87,7 +87,7 @@ theorem piCore_canonical : ∀ e ∈ piCore.equations, e.bindings.isSome = true 
 /-- **The canonical presentation of π with the declarations of its core rows**, the one the compiler reads
 (`EquationRules.compile`): the equations carry the canonical declarations of their core rows
 (`CoreReduction.withCoreDeclarations`), and the binders no display names. -/
-def piDeclaredCanonical : LanguageDef :=
+def piDeclaredCanonical : LanguageDef.Source :=
   module_language_view% (some (withCoreDeclarations pi piCore).eraseBinderMetadata)
 
 theorem coreDeclarations_canonical : (withCoreDeclarations pi piCore).eraseBinderMetadata = piDeclaredCanonical := by

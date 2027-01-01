@@ -69,7 +69,7 @@ theorem stratified :
   rfl
 
 /-- Root-only permissions license the root and nothing below it. -/
-theorem generate_rootOnly {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem generate_rootOnly {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern} {site : GeneralTypedSites.SiteData}
     (generated : site ∈ GeneralTypedSites.generate language free GeneralTypedSites.OperationalPermissions.rootOnly
       bound expected source) :

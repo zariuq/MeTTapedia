@@ -20,7 +20,7 @@ without changing their equational meaning, provided the grammar is retained.
 The controls use validated four-constructor LanguageDefs. Adding the ordinary
 rewrite C -> D enables the unchanged conditional equation A = B. A separate
 premise-free A = B remains nontrivial and stable under that same rewrite
-addition. These are statements about the actual LanguageDef semantics, not
+addition. These are statements about the actual LanguageDef.Source semantics, not
 claims about a C implementation, a selected mathematical theory, or automatic
 promotion of an experimental rewrite into native judgmental conversion.
 -/
@@ -38,13 +38,13 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-variable {source target : LanguageDef} {sourceBase targetBase : BasePremiseEvaluator}
+variable {source target : LanguageDef.Source} {sourceBase targetBase : BasePremiseEvaluator}
 
 /-- Agreement is local to the retained equations and their actual binding
 environments. This is a premise-level obligation, not the desired equation
 equivalence assumed as a field. -/
 def PremisesAgree (sourceBase targetBase : BasePremiseEvaluator)
-    (source target : LanguageDef) : Prop :=
+    (source target : LanguageDef.Source) : Prop :=
   ∀ equation ∈ source.equations, ∀ fuel initial final,
     PremisesAt sourceBase source fuel initial equation.premises final ↔
       PremisesAt targetBase target fuel initial equation.premises final
@@ -328,25 +328,25 @@ def conditionalEquation : Equation :=
 def ordinaryRewrite : RewriteRule :=
   { name := "ordinary-CD", typeContext := [], premises := [], left := c, right := d }
 
-def before : LanguageDef :=
+def before : LanguageDef.Source :=
   { name := "EquationPremiseBefore", types := [.plain "Term"],
     terms := [constant "A", constant "B", constant "C", constant "D"],
     equations := [conditionalEquation], rewrites := [] }
 
-def after : LanguageDef := { before with rewrites := [ordinaryRewrite] }
+def after : LanguageDef.Source := { before with rewrites := [ordinaryRewrite] }
 
 local macro "validate_premise_example" : tactic =>
   `(tactic| (
-    apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+    apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
     all_goals
       simp [before, after, constant, conditionalEquation, ordinaryRewrite, a, b, c, d,
-        LanguageDef.typeNames, TypeDecl.plain, LanguageDef.validateEquation,
-        LanguageDef.validateRewrite, LanguageDef.validatePatternConstructors,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-        LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-        LanguageDef.premiseForAllParams, LanguageDef.premiseStepTypeExprs,
-        LanguageDef.premiseLocallyScoped, Pattern.constructorRefs,
+        LanguageDef.Source.typeNames, TypeDecl.plain, LanguageDef.Source.validateEquation,
+        LanguageDef.Source.validateRewrite, LanguageDef.Source.validatePatternConstructors,
+        LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+        LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+        LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseProducedFvarNames,
+        LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseStepTypeExprs,
+        LanguageDef.Source.premiseLocallyScoped, Pattern.constructorRefs,
         Pattern.constructorRefsList, Pattern.freeFvarNames, Pattern.isWellScoped,
         Pattern.isWellScopedAt, Pattern.isWellScopedListAt, TermParam.typeExpr]))
 
@@ -456,8 +456,8 @@ theorem premise_environment_changed : ¬ PremisesAgree base base before after :=
 /-! ## A nontrivial premise-free equation is stable under the same extension -/
 
 def unconditionalEquation : Equation := { conditionalEquation with premises := [] }
-def unconditionalBefore : LanguageDef := { before with equations := [unconditionalEquation] }
-def unconditionalAfter : LanguageDef := { unconditionalBefore with rewrites := [ordinaryRewrite] }
+def unconditionalBefore : LanguageDef.Source := { before with equations := [unconditionalEquation] }
+def unconditionalAfter : LanguageDef.Source := { unconditionalBefore with rewrites := [ordinaryRewrite] }
 
 theorem unconditional_before_valid : unconditionalBefore.validate = [] := by
   dsimp only [unconditionalBefore, unconditionalEquation]

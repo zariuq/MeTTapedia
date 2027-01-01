@@ -50,11 +50,11 @@ def dependencyCarriers (law : Law) : List TypeExpr :=
   | some spec => spec.dependencies.filterMap fun dependency =>
       (law.context.lookup dependency.1).map fun result => dependency.2.foldr TypeExpr.arrow result
 
-def carrierCandidates (language : LanguageDef) (law : Law) : List TypeExpr :=
+def carrierCandidates (language : LanguageDef.Source) (law : Law) : List TypeExpr :=
   (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.sourceCandidates language (lawRule law) ++ dependencyCarriers law).eraseDups.filter
     fun type => rootCarrierShape law.left type && rootCarrierShape law.right type
 
-def checkCompiled? {language : LanguageDef} {law : Law} {type : TypeExpr}
+def checkCompiled? {language : LanguageDef.Source} {law : Law} {type : TypeExpr}
     (compiled : CompiledLaw language law type) (constructors : Constructors language) (active : Bool) :
     Option Bool :=
   if finiteMetas : finiteMetaContext (metaArities (language := language) (lawRule law) compiled.spec) = true then
@@ -65,7 +65,7 @@ def checkCompiled? {language : LanguageDef} {law : Law} {type : TypeExpr}
     else none
   else none
 
-theorem check_compiled_exact {language : LanguageDef} {law : Law} {type : TypeExpr}
+theorem check_compiled_exact {language : LanguageDef.Source} {law : Law} {type : TypeExpr}
     (compiled : CompiledLaw language law type) (constructors : Constructors language) (active : Bool) :
     checkCompiled? compiled constructors active = some true ↔
       finiteMetaContext (metaArities (language := language) (lawRule law) compiled.spec) = true ∧
@@ -90,7 +90,7 @@ theorem check_compiled_exact {language : LanguageDef} {law : Law} {type : TypeEx
   · rename_i notFinite
     simp [notFinite]
 
-def CarrierSemantics (language : LanguageDef) (constructors : Constructors language)
+def CarrierSemantics (language : LanguageDef.Source) (constructors : Constructors language)
     (law : Law) (active : Bool) (type : TypeExpr) : Prop :=
   ∃ compiled : CompiledLaw language law type,
     compileLaw? language law type = some compiled ∧
@@ -100,19 +100,19 @@ def CarrierSemantics (language : LanguageDef) (constructors : Constructors langu
             (metaArities (language := language) (lawRule law) compiled.spec)
             compiled.left.term compiled.right.term)
 
-def checkCarrier? (language : LanguageDef) (constructors : Constructors language)
+def checkCarrier? (language : LanguageDef.Source) (constructors : Constructors language)
     (law : Law) (active : Bool) (type : TypeExpr) : Option Bool := do
   let compiled ← compileLaw? language law type
   checkCompiled? compiled constructors active
 
-theorem check_carrier_exact (language : LanguageDef) (constructors : Constructors language)
+theorem check_carrier_exact (language : LanguageDef.Source) (constructors : Constructors language)
     (law : Law) (active : Bool) (type : TypeExpr) :
     checkCarrier? language constructors law active type = some true ↔
       CarrierSemantics language constructors law active type := by
   simp only [checkCarrier?, Option.bind_eq_bind, Option.bind_eq_some_iff, check_compiled_exact,
     CarrierSemantics]
 
-def checkCarriers? (language : LanguageDef) (constructors : Constructors language)
+def checkCarriers? (language : LanguageDef.Source) (constructors : Constructors language)
     (law : Law) (active : Bool) : List TypeExpr → Option Bool
   | [] => some true
   | type :: types => do
@@ -120,7 +120,7 @@ def checkCarriers? (language : LanguageDef) (constructors : Constructors languag
       let rest ← checkCarriers? language constructors law active types
       pure (first && rest)
 
-theorem check_carriers_exact (language : LanguageDef) (constructors : Constructors language)
+theorem check_carriers_exact (language : LanguageDef.Source) (constructors : Constructors language)
     (law : Law) (active : Bool) (types : List TypeExpr) :
     checkCarriers? language constructors law active types = some true ↔
       ∀ type ∈ types, CarrierSemantics language constructors law active type := by
@@ -142,19 +142,19 @@ theorem check_carriers_exact (language : LanguageDef) (constructors : Constructo
       rw [ih.mpr rest]
       rfl
 
-def BindingSemanticStable (language : LanguageDef) (provider : ProviderSnapshot)
+def BindingSemanticStable (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (constructors : Constructors language) (law : Law) : Prop :=
   ∃ guards, GuardedBy provider 0 law.premises guards ∧ carrierCandidates language law ≠ [] ∧
     ∀ type ∈ carrierCandidates language law,
       CarrierSemantics language constructors law (enabled guards) type
 
-def checkLaw? (language : LanguageDef) (provider : ProviderSnapshot)
+def checkLaw? (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (constructors : Constructors language) (law : Law) : Option Bool := do
   let guards ← guards? provider law.premises
   if carrierCandidates language law = [] then none
   else checkCarriers? language constructors law (enabled guards) (carrierCandidates language law)
 
-theorem check_law_exact (language : LanguageDef) (provider : ProviderSnapshot)
+theorem check_law_exact (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (constructors : Constructors language) (law : Law) :
     checkLaw? language provider constructors law = some true ↔
       BindingSemanticStable language provider constructors law := by
@@ -170,7 +170,7 @@ theorem check_law_exact (language : LanguageDef) (provider : ProviderSnapshot)
     exact ⟨guards, (guards?_exact _ _ _).mpr original, by
       rw [ite_eq_right nonempty]; exact (check_carriers_exact _ _ _ _ _).mpr semantic⟩
 
-def checkLaws? (language : LanguageDef) (provider : ProviderSnapshot)
+def checkLaws? (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (constructors : Constructors language) : List Law → Option Bool
   | [] => some true
   | law :: laws => do
@@ -178,7 +178,7 @@ def checkLaws? (language : LanguageDef) (provider : ProviderSnapshot)
       let rest ← checkLaws? language provider constructors laws
       pure (first && rest)
 
-theorem check_laws_exact (language : LanguageDef) (provider : ProviderSnapshot)
+theorem check_laws_exact (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (constructors : Constructors language) (laws : List Law) :
     checkLaws? language provider constructors laws = some true ↔
       ∀ law ∈ laws, BindingSemanticStable language provider constructors law := by
@@ -200,7 +200,7 @@ theorem check_laws_exact (language : LanguageDef) (provider : ProviderSnapshot)
       rw [ih.mpr rest]
       rfl
 
-def literalConstructors (language : LanguageDef)
+def literalConstructors (language : LanguageDef.Source)
     (profile : Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language)) : Constructors language where
   ordinary declaration declared _ _ _ _ :=
     Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.output profile (Mettapedia.OSLF.NativeTypes.SortProfiles.Derived.constructorOperation language declaration declared)

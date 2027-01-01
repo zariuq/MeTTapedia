@@ -1336,7 +1336,7 @@ end
 
 /-- **An unconditional rule's steps from permutation-equal terms are permutation-equal**: every
 result from one term has a permutation-equal result from the other. -/
-theorem applyRule_same_unconditional (relEnv : Engine.RelationEnv) (lang : LanguageDef) (ambient : Nat)
+theorem applyRule_same_unconditional (relEnv : Engine.RelationEnv) (lang : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (unconditional : rule.premises = []) (setFreeLeft : setFree rule.left = true)
     {term other : Pattern} (same : Same term other) {result : Pattern}
     (stepped : result ∈ ScopedRuleExecution.applyRuleComparedWithAt canonCompare Substitution.instantiateBVar

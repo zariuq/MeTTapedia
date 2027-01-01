@@ -51,7 +51,7 @@ namespace DeduktiProofs
 
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews in
 /-- The definition, as the module states it. -/
-def definition : LanguageDef := module_language_view% DeduktiProofs.language.toOption
+def definition : LanguageDef.Source := module_language_view% DeduktiProofs.language.toOption
 
 theorem definition_loaded : DeduktiProofs.language.toOption = some definition := by decide +kernel
 

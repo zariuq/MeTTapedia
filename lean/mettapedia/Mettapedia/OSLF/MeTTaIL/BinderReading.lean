@@ -300,14 +300,14 @@ theorem bindNamesEquation_bindNamesEquation (equation : Equation) :
   exact List.map_congr_left fun premise _ => bindNamesPremise_bindNamesPremise premise
 
 /-- A language whose rules and equations binding names changes none of has its names bound. -/
-theorem bindNamesLanguage_eq_self {language : LanguageDef}
+theorem bindNamesLanguage_eq_self {language : LanguageDef.Source}
     (rules : language.rewrites.map bindNamesRule = language.rewrites)
     (equations : language.equations.map bindNamesEquation = language.equations) :
     bindNamesLanguage language = language := by
   simp only [bindNamesLanguage, rules, equations]
 
 /-- **Binding the names of a language is idempotent.** -/
-theorem bindNamesLanguage_bindNamesLanguage (language : LanguageDef) :
+theorem bindNamesLanguage_bindNamesLanguage (language : LanguageDef.Source) :
     bindNamesLanguage (bindNamesLanguage language) = bindNamesLanguage language := by
   apply bindNamesLanguage_eq_self
   · simp only [bindNamesLanguage, List.map_map]
@@ -359,11 +359,11 @@ theorem bindNamesEquation_explicitSubstEquation {equation : Equation} (fixed : b
   exact List.map_congr_left fun premise member => bindNamesPremise_explicitSubstPremise (premises premise member)
 
 /-- **Explicit substitution keeps a language's names bound.** -/
-theorem bindNamesLanguage_explicitSubstLanguage {language : LanguageDef}
+theorem bindNamesLanguage_explicitSubstLanguage {language : LanguageDef.Source}
     (fixed : bindNamesLanguage language = language) :
     bindNamesLanguage (explicitSubstLanguage language) = explicitSubstLanguage language := by
-  have rules := congrArg LanguageDef.rewrites fixed
-  have equations := congrArg LanguageDef.equations fixed
+  have rules := congrArg LanguageDef.Source.rewrites fixed
+  have equations := congrArg LanguageDef.Source.equations fixed
   simp only [bindNamesLanguage, map_eq_self_iff] at rules equations
   apply bindNamesLanguage_eq_self
   · simp only [explicitSubstLanguage, List.map_map]
@@ -376,7 +376,7 @@ theorem bindNamesLanguage_explicitSubstLanguage {language : LanguageDef}
 
 section EtaLong
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 @[simp] theorem etaList_eq_map (expanded : List (String × Nat)) :
     ∀ patterns : List Pattern, etaList language expanded patterns = patterns.map (etaLong language expanded 0)
@@ -1322,7 +1322,7 @@ end Unwrap
 /-! ### Reading at one grammar -/
 
 /-- **Eta-expansion reads only the grammar**: two languages with one grammar read every pattern alike. -/
-theorem etaLong_congr {first second : LanguageDef} (same : first.terms = second.terms)
+theorem etaLong_congr {first second : LanguageDef.Source} (same : first.terms = second.terms)
     (expanded : List (String × Nat)) (pattern : Pattern) :
     ∀ depth, etaLong first expanded depth pattern = etaLong second expanded depth pattern := by
   induction pattern using Pattern.inductionOn with
@@ -1380,7 +1380,7 @@ theorem etaLong_congr {first second : LanguageDef} (same : first.terms = second.
       rw [List.map_congr_left fun element member => ih element member 0]
 
 /-- **Finding the metavariables filling slots reads only the grammar.** -/
-theorem slotDepths_congr {first second : LanguageDef} (same : first.terms = second.terms) (pattern : Pattern) :
+theorem slotDepths_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) (pattern : Pattern) :
     ∀ depth, slotDepths first depth pattern = slotDepths second depth pattern := by
   induction pattern using Pattern.inductionOn with
   | hbvar _ => intro; rfl
@@ -1414,7 +1414,7 @@ theorem slotDepths_congr {first second : LanguageDef} (same : first.terms = seco
       simp only [slotDepths, slotList_eq_flatMap]
       exact List.flatMap_congr fun element member => ih element member 0
 
-theorem etaLongPremise_congr {first second : LanguageDef} (same : first.terms = second.terms)
+theorem etaLongPremise_congr {first second : LanguageDef.Source} (same : first.terms = second.terms)
     (expanded : List (String × Nat)) : ∀ premise : Premise,
       etaLongPremise first expanded premise = etaLongPremise second expanded premise
   | .freshness _ => rfl
@@ -1423,12 +1423,12 @@ theorem etaLongPremise_congr {first second : LanguageDef} (same : first.terms = 
   | .relationQuery _ _ => by simp only [etaLongPremise, funext (etaLong_congr same expanded · 0)]
   | .forAll _ _ body => by simp only [etaLongPremise, etaLongPremise_congr same expanded body]
 
-theorem etaLongRule_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+theorem etaLongRule_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
     etaLongRule first = etaLongRule second := by
   funext rule
   simp only [etaLongRule, slotDepths_congr same, etaLong_congr same, funext (etaLongPremise_congr same _)]
 
-theorem etaLongEquation_congr {first second : LanguageDef} (same : first.terms = second.terms) :
+theorem etaLongEquation_congr {first second : LanguageDef.Source} (same : first.terms = second.terms) :
     etaLongEquation first = etaLongEquation second := by
   funext equation
   simp only [etaLongEquation, slotDepths_congr same, etaLong_congr same, funext (etaLongPremise_congr same _)]
@@ -1538,14 +1538,14 @@ theorem etaLongPremise_explicitSubstPremise : ∀ {premise : Premise}, etaLongPr
 end EtaLong
 
 /-- A language whose rules and equations eta-expansion changes none of is eta-long. -/
-theorem etaLongLanguage_eq_self {language : LanguageDef}
+theorem etaLongLanguage_eq_self {language : LanguageDef.Source}
     (rules : language.rewrites.map (etaLongRule language) = language.rewrites)
     (equations : language.equations.map (etaLongEquation language) = language.equations) :
     etaLongLanguage language = language := by
   simp only [etaLongLanguage, rules, equations]
 
 /-- **Eta-expansion of a language is idempotent.** -/
-theorem etaLongLanguage_etaLongLanguage (language : LanguageDef) :
+theorem etaLongLanguage_etaLongLanguage (language : LanguageDef.Source) :
     etaLongLanguage (etaLongLanguage language) = etaLongLanguage language := by
   apply etaLongLanguage_eq_self
   · rw [etaLongRule_congr (first := etaLongLanguage language) (second := language) rfl]
@@ -1557,10 +1557,10 @@ theorem etaLongLanguage_etaLongLanguage (language : LanguageDef) :
 
 
 /-- **Binding names keeps a language eta-long.** -/
-theorem etaLongLanguage_bindNamesLanguage {language : LanguageDef} (fixed : etaLongLanguage language = language) :
+theorem etaLongLanguage_bindNamesLanguage {language : LanguageDef.Source} (fixed : etaLongLanguage language = language) :
     etaLongLanguage (bindNamesLanguage language) = bindNamesLanguage language := by
-  have rules := congrArg LanguageDef.rewrites fixed
-  have equations := congrArg LanguageDef.equations fixed
+  have rules := congrArg LanguageDef.Source.rewrites fixed
+  have equations := congrArg LanguageDef.Source.equations fixed
   simp only [etaLongLanguage, map_eq_self_iff] at rules equations
   apply etaLongLanguage_eq_self
   · rw [etaLongRule_congr (first := bindNamesLanguage language) (second := language) rfl]
@@ -1587,10 +1587,10 @@ theorem etaLongLanguage_bindNamesLanguage {language : LanguageDef} (fixed : etaL
       exact etaLongPremise_bindNamesPremise language (premises premise premiseInside)
 
 /-- **Explicit substitution keeps a language eta-long.** -/
-theorem etaLongLanguage_explicitSubstLanguage {language : LanguageDef} (fixed : etaLongLanguage language = language) :
+theorem etaLongLanguage_explicitSubstLanguage {language : LanguageDef.Source} (fixed : etaLongLanguage language = language) :
     etaLongLanguage (explicitSubstLanguage language) = explicitSubstLanguage language := by
-  have rules := congrArg LanguageDef.rewrites fixed
-  have equations := congrArg LanguageDef.equations fixed
+  have rules := congrArg LanguageDef.Source.rewrites fixed
+  have equations := congrArg LanguageDef.Source.equations fixed
   simp only [etaLongLanguage, map_eq_self_iff] at rules equations
   apply etaLongLanguage_eq_self
   · rw [etaLongRule_congr (first := explicitSubstLanguage language) (second := language) rfl]
@@ -1630,12 +1630,12 @@ theorem unwrapEquation_bindNamesEquation (bare : List (String × CollType)) (equ
   exact List.map_congr_left fun premise _ => unwrapPremise_bindNamesPremise bare premise
 
 /-- **Binding names keeps a language in the representation of its terms.** -/
-theorem unwrapLanguage_bindNamesLanguage {language : LanguageDef} (fixed : unwrapLanguage language = language) :
+theorem unwrapLanguage_bindNamesLanguage {language : LanguageDef.Source} (fixed : unwrapLanguage language = language) :
     unwrapLanguage (bindNamesLanguage language) = bindNamesLanguage language := by
   have rules : language.rewrites.map (unwrapRule (bareLabels language)) = language.rewrites := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.rewrites fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.rewrites fixed
   have equations : language.equations.map (unwrapEquation (bareLabels language)) = language.equations := by
-    simpa only [unwrapLanguage] using congrArg LanguageDef.equations fixed
+    simpa only [unwrapLanguage] using congrArg LanguageDef.Source.equations fixed
   have rulesFixed : (language.rewrites.map bindNamesRule).map (unwrapRule (bareLabels language)) =
       language.rewrites.map bindNamesRule := by
     conv_rhs => rw [← rules]
@@ -1654,14 +1654,14 @@ theorem unwrapLanguage_bindNamesLanguage {language : LanguageDef} (fixed : unwra
   rfl
 
 /-- **Eta-expansion keeps a language in the representation of its terms.** -/
-theorem unwrapLanguage_etaLongLanguage {language : LanguageDef} (fixed : unwrapLanguage language = language) :
+theorem unwrapLanguage_etaLongLanguage {language : LanguageDef.Source} (fixed : unwrapLanguage language = language) :
     unwrapLanguage (etaLongLanguage language) = etaLongLanguage language := by
   have rules : ∀ rule ∈ language.rewrites, unwrapRule (bareLabels language) rule = rule := by
-    have := congrArg LanguageDef.rewrites fixed
+    have := congrArg LanguageDef.Source.rewrites fixed
     simp only [unwrapLanguage, map_eq_self_iff] at this
     exact this
   have equations : ∀ equation ∈ language.equations, unwrapEquation (bareLabels language) equation = equation := by
-    have := congrArg LanguageDef.equations fixed
+    have := congrArg LanguageDef.Source.equations fixed
     simp only [unwrapLanguage, map_eq_self_iff] at this
     exact this
   have rulesFixed : (language.rewrites.map (etaLongRule language)).map (unwrapRule (bareLabels language)) =

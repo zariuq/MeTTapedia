@@ -33,18 +33,18 @@ theorem slot_meaning {parameter : TermParam} {scope : List String} {result : Str
     (meaning : ParameterMeaning parameter scope result) : slot parameter = (scope, result) := by
   simp only [slot, (parameterMeaning?_exact _ _ _).mpr meaning, Option.getD_some]
 
-structure Origin (language : LanguageDef) (result : String) where
+structure Origin (language : LanguageDef.Source) (result : String) where
   index : Fin language.terms.length
   category : language.terms[index.val].category = result
   parameters : ∀ parameter ∈ language.terms[index.val].params,
     ∃ scope result, ParameterMeaning parameter scope result
 
-def signature (language : LanguageDef) : Signature where
+def signature (language : LanguageDef.Source) : Signature where
   Srt := String
   Op := Origin language
   arity origin := slots language.terms[origin.index.val].params
 
-def originalOperator {language : LanguageDef} (admitted : Admitted language)
+def originalOperator {language : LanguageDef.Source} (admitted : Admitted language)
     (index : Fin language.terms.length) :
     (signature language).Op language.terms[index.val].category :=
   ⟨index, rfl, admitted _ (List.getElem_mem index.isLt)⟩
@@ -68,14 +68,14 @@ def variableIndex {Srt : Type} {context : List Srt} {sort : Srt} : Var context s
   | .succ previous => variableIndex previous + 1
 
 mutual
-  def toPattern {language : LanguageDef} {context : List String} {sort : String} :
+  def toPattern {language : LanguageDef.Source} {context : List String} {sort : String} :
       Term (signature language) context sort → Pattern
     | .var v => .bvar (variableIndex v)
     | .op origin arguments =>
         .apply language.terms[origin.index.val].label
           (toPatterns language.terms[origin.index.val].params arguments)
 
-  def toPatterns {language : LanguageDef} {context : List String} :
+  def toPatterns {language : LanguageDef.Source} {context : List String} :
       (parameters : List TermParam) → {arity : List (List String × String)} →
         Args (signature language) arity context → List Pattern
     | [], _, _ => []
@@ -93,7 +93,7 @@ theorem variable_lookup {context : List String} {sort : String}
       Mettapedia.GSLT.Poly.BindingLanguage.typeContext, List.map_cons,
       List.getElem?_cons_succ] using ih
 
-theorem wrap_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem wrap_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {type : TypeExpr} {domains : List String} {result : String}
     (spine : BinderSpine type domains result) (context : List String) {body : Pattern}
     (typed : HasType language free
@@ -107,7 +107,7 @@ theorem wrap_typed {language : LanguageDef} {free : FreeTypeContext}
         (by simpa only [List.reverse_cons, List.append_assoc, List.singleton_append] using typed)
       exact .lambda bodyTyped
 
-theorem printArgument_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem printArgument_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {parameter : TermParam} {scope : List String} {result : String}
     (meaning : ParameterMeaning parameter scope result) (context : List String) {body : Pattern}
     (typed : HasType language free
@@ -128,7 +128,7 @@ theorem printArgument_typed {language : LanguageDef} {free : FreeTypeContext}
         trivial
       · simpa only [printArgument, decoded] using wrap_typed fullSpine context typed
 
-theorem ordinary_constructor {language : LanguageDef} {sort : String}
+theorem ordinary_constructor {language : LanguageDef.Source} {sort : String}
     (origin : Origin language sort) : ¬ UsesBareCollection language.terms[origin.index.val] := by
   rintro ⟨name, kind, element, shape⟩
   have supported := origin.parameters (.simple name (.collection kind element))
@@ -137,18 +137,18 @@ theorem ordinary_constructor {language : LanguageDef} {sort : String}
   cases impossible
 
 mutual
-  def termSize {language : LanguageDef} {context : List String} {sort : String} :
+  def termSize {language : LanguageDef.Source} {context : List String} {sort : String} :
       Term (signature language) context sort → Nat
     | .var _ => 0
     | .op _ arguments => argsSize arguments + 1
 
-  def argsSize {language : LanguageDef} {context : List String}
+  def argsSize {language : LanguageDef.Source} {context : List String}
       {arity : List (List String × String)} : Args (signature language) arity context → Nat
     | .nil => 0
     | .cons head tail => termSize head + argsSize tail + 1
 end
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem printSized (n : Nat) :
     (∀ {context : List String} {sort : String} (term : Term (signature language) context sort),

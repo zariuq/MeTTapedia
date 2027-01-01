@@ -25,10 +25,10 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 /-- Fixed points of the three guest spelling passes. This tests the source
 pattern against its own signature, before it acquires a machine address. -/
-def RepresentedGuest (l : LanguageDef) (x : Pattern) : Prop :=
+def RepresentedGuest (l : LanguageDef.Source) (x : Pattern) : Prop :=
   etaLong l [] 0 x = x ∧ bindNames [] x = x ∧ explicitSubst x = x
 
-private theorem eta_extension {l : LanguageDef} (s : Spec) (valid : l.validate = [])
+private theorem eta_extension {l : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead) {x : Pattern} (formed : LocatedSyntax l x) :
     ∀ seen depth, etaLong (rowPresentation l s) seen depth x = etaLong l [] depth x := by
@@ -39,7 +39,7 @@ private theorem eta_extension {l : LanguageDef} (s : Spec) (valid : l.validate =
   | subst _ _ ih iv => intro seen depth; simp [etaLong,ih,iv]
   | app g mem xs children ih =>
     intro seen depth
-    have old := params_found (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid) mem
+    have old := params_found (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid) mem
     have new_ := params_found (DeclarationKeys.distinct_term_headers l s valid) (original_member mem)
     simp only [etaLong,beq_eq_false_iff_ne.mpr (regular g mem),Bool.false_eq_true,↓reduceIte,old,new_,Pattern.apply.injEq,true_and]
     suffices ∀ ps, (∀ p ∈ ps, BindingParameter p) →
@@ -60,7 +60,7 @@ private theorem eta_extension {l : LanguageDef} (s : Spec) (valid : l.validate =
         | abstractionNamed => simp only [etaArguments,ih x List.mem_cons_self,rest]
         | multiAbstractionNamed => contradiction
 
-private theorem rekind_settled {l : LanguageDef} {x : Pattern} (formed : LocatedSyntax l x) :
+private theorem rekind_settled {l : LanguageDef.Source} {x : Pattern} (formed : LocatedSyntax l x) :
     ∀ sig wanted, CollectionLiteralKinds.rekind sig wanted x = x := by
   induction formed with
   | fvar | bvar => intros; rfl
@@ -83,7 +83,7 @@ private theorem ordinary_control (h : String) (inside : '_' ∈ h.toList) : h �
   rw [eq] at inside
   exact (by decide : '_' ∉ Pattern.evalHead.toList) inside
 
-theorem represent_contraction {l : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem represent_contraction {l : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)
     (r : RewriteRule) (quiet : r.premises = []) (left : LocatedSyntax l r.left) (right : LocatedSyntax l r.right)

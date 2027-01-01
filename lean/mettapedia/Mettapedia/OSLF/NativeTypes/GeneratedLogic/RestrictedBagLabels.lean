@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open ReferenceStep
 open ScopedBags (scope Delegates)
 
-variable {language : LanguageDef} {b : Block} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {carrier : GrammarRule}
     {env : RelationEnv} {s t : Pattern} {l : StepLabel}
 
 theorem state (ok : domain language b s = true) : IsState s :=
@@ -39,7 +39,7 @@ theorem unused [BlockLanguage language b] (ok : domain language b s = true) :
   rw [Substitution.liftBVars_eq_self_of_isWellScopedAt (state ok).1] at chain
   exact equivalent_of_sorted (by rwa [scope,IsObject,isObject_restriction]) chain
 
-def anyUnder (language : LanguageDef) (b : Block) : StepLabel → Bool
+def anyUnder (language : LanguageDef.Source) (b : Block) : StepLabel → Bool
   | .any => true
   | .rule i => delegates language b i
   | .under i l => delegates language b i && anyUnder language b l

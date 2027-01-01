@@ -24,7 +24,7 @@ open Canonical
 
 /-- The actual normalized source typing/support derivation supplies the
 Name exposed by Drop, rather than assuming a normalizer closure record. -/
-theorem dropCanonicalSupportStable {language : LanguageDef}
+theorem dropCanonicalSupportStable {language : LanguageDef.Source}
     (inventory : CanonicalInventory language) :
     ReflectiveDropCanonicalSupportStable (profile := rhoReflectionProfile) language := by
   intro declaration selected free support bound available pattern name binderImage
@@ -48,7 +48,7 @@ theorem dropCanonicalSupportStable {language : LanguageDef}
 /-- Source canonicalization before a supported term-valued substitution is
 neutral in the source's authored equation relation. The output relation is
 raw here; no claim about typed intermediate vertices is inferred. -/
-theorem substitute_canonicalize_equationEquiv {language : LanguageDef}
+theorem substitute_canonicalize_equationEquiv {language : LanguageDef.Source}
     (inventory : CanonicalInventory language) (valid : language.validate = [])
     (reflectionValid : Mettapedia.OSLF.MeTTaIL.Reflection.validate
       language rhoReflectionProfile = [])

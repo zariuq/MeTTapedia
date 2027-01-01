@@ -116,7 +116,7 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting (ObjectTerm collectionFreeConte
 open CompiledMoveObservations.Language (row)
 open Mettapedia.GSLT.Compilation.Uniform
 
-theorem compiled {env : RelationEnv} {authored canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+theorem compiled {env : RelationEnv} {authored canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (verified : CompiledGSLT.RunsAsSortedGSLT env authored canonical type supply) :
     ∃ program, EquationRules.clausesOf canonical supply = .ok program ∧
       EquationRules.compile authored supply = .ok (runRules program EquationRules.moves) ∧

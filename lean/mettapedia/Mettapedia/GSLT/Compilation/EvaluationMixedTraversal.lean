@@ -84,7 +84,7 @@ private theorem ordinary_traversal {m : Machine} (covered : MixedSource m.langua
     intro other mem non exit
     have diff : other.label ≠ g.label := by
       intro same
-      have eq := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid) mem found same
+      have eq := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid) mem found same
       rw [eq,simple] at non
       cases non
     simp [rawInputFor,controlRule,ControlShape.admits,possibleHead,diff]

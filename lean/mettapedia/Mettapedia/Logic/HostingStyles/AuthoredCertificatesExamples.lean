@@ -41,14 +41,14 @@ def axiomRule : RuleSchema :=
   { id := ⟨"ax"⟩, metavariables := [], premises := [], conclusion := axiomJudgment }
 
 def unitDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "unit-calculus"
+  { toSource := LanguageDef.Source.empty "unit-calculus"
     judgments := [{ head := "J", arity := 0 }]
     rules := [axiomRule] }
 
 theorem unitDefinition_valid : unitDefinition.isValid = true := by
-  have emptyValid : (LanguageDef.empty "unit-calculus").validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [LanguageDef.empty, LanguageDef.typeNames]
+  have emptyValid : (LanguageDef.Source.empty "unit-calculus").validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
   simp [unitDefinition, CalculusLanguageDef.isValid,
     CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
     CalculusLanguageDef.hasValidLocalRules, CalculusLanguageDef.ruleIds,

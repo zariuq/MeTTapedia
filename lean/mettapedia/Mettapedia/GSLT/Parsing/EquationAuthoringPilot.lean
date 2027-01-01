@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
 /-!
 # Token-level English equation authoring
 
-An authored `LanguageDef` recognizes declarations such as
+An authored `LanguageDef.Source` recognizes declarations such as
 `Declare that first equals zero .`. It uses the existing complete derivation
 enumerator, retains every candidate tree, and explicitly rejects anything
 other than one candidate. Constructor-directed lowering contributes an
@@ -38,7 +38,7 @@ def declarationRule : GrammarRule :=
     syntaxPattern := [.terminal "Declare", .terminal "that", .nonTerminal "left",
       .terminal "equals", .nonTerminal "right", .terminal "."] }
 
-def english : LanguageDef :=
+def english : LanguageDef.Source :=
   { name := "EquationAuthoringPilot"
     types := [TypeDecl.plain "Operator", TypeDecl.plain "Declaration"]
     equations := [], rewrites := []
@@ -70,10 +70,10 @@ theorem english_compilation_retains_authored_rows :
         LanguageDefSyntaxCompiler.compileRules_sourceRules syntaxBinding english rules compiled⟩
 
 /-- All complete token parses, with no scheduling-based selection. -/
-def candidates (lang : LanguageDef) (input : List String) : List Pattern :=
+def candidates (lang : LanguageDef.Source) (input : List String) : List Pattern :=
   enumDerives lang input.length "Declaration" input
 
-theorem candidates_exact (lang : LanguageDef) (consuming : ConsumingGrammar lang)
+theorem candidates_exact (lang : LanguageDef.Source) (consuming : ConsumingGrammar lang)
     (input : List String) (tree : Pattern) :
     tree ∈ candidates lang input ↔ Derives lang "Declaration" input tree := by
   rw [candidates, mem_enumDerives_iff]
@@ -94,12 +94,12 @@ def decodeDeclaration : Pattern → Option (Op × Op)
   | _ => none
 
 /-- The ambiguity policy is explicit and runs after complete enumeration. -/
-def elaborate (lang : LanguageDef) (input : List String) : Option (Op × Op) :=
+def elaborate (lang : LanguageDef.Source) (input : List String) : Option (Op × Op) :=
   match candidates lang input with
   | [tree] => decodeDeclaration tree
   | _ => none
 
-theorem elaborate_sound (lang : LanguageDef) (consuming : ConsumingGrammar lang)
+theorem elaborate_sound (lang : LanguageDef.Source) (consuming : ConsumingGrammar lang)
     (input : List String) (body : Op × Op) (success : elaborate lang input = some body) :
     ∃ tree, Derives lang "Declaration" input tree ∧ decodeDeclaration tree = some body := by
   unfold elaborate at success
@@ -111,7 +111,7 @@ theorem elaborate_sound (lang : LanguageDef) (consuming : ConsumingGrammar lang)
 
 /-- The source owner supplies the origin and label. Textual coincidence is
 not used to manufacture shared declaration identity. -/
-def authored (lang : LanguageDef) (input : List String) (origin : Nat) (label : String) :
+def authored (lang : LanguageDef.Source) (input : List String) (origin : Nat) (label : String) :
     Option (Document Nat String (Op × Op)) :=
   (elaborate lang input).map (fun body => .declaration {⟨origin, label, body⟩})
 
@@ -127,7 +127,7 @@ def tokenChange : String ≃ String :=
   (Equiv.swap "Declare" "assert").trans ((Equiv.swap "equals" "=").trans
     ((Equiv.swap "zero" "0").trans (Equiv.swap "one" "1")))
 
-def symbolic : LanguageDef := GrammarPresentationTransport.mapLanguage tokenChange english
+def symbolic : LanguageDef.Source := GrammarPresentationTransport.mapLanguage tokenChange english
 
 theorem symbolic_one_complete_parse :
     candidates symbolic (firstInput.map tokenChange) = [firstTree] := by decide
@@ -204,7 +204,7 @@ theorem incomplete_sentence_is_not_derivable :
   exact List.not_mem_nil member
 
 /-- An added grammar row can invent a second constructor on the same input. -/
-def ambiguous : LanguageDef :=
+def ambiguous : LanguageDef.Source :=
   { english with terms := english.terms ++ [{ declarationRule with label := "OtherEquation" }] }
 
 def otherTree : Pattern := .apply "OtherEquation" [.apply "First" [], .apply "Zero" []]

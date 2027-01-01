@@ -32,7 +32,7 @@ two stated judgments, not an adequacy theorem for a runtime dialect.
 
 | File | Sorries | Axioms | Key Definitions |
 |------|---------|--------|-----------------|
-| `Core.lean` | 0 | 0 | `twoSortDependent : LanguageDef`, OSLF pipeline |
+| `Core.lean` | 0 | 0 | `twoSortDependent : LanguageDef.Source`, OSLF pipeline |
 | `Typing.lean` | 0 | 0 | `TwoSortHasType`, `TwoSortConv` (cofinite) |
 | `Reduction.lean` | 0 | 0 | `TwoSortReduces`, `TwoSortReducesStar` |
 | `SubjectReduction.lean` | 0 | 0 | `typing_subst`, `twoSortDependent_subject_reduction` |
@@ -58,8 +58,8 @@ open Mettapedia.OSLF.MeTTaIL.Substitution (lc_at)
 /-- A typed language definition: bundles a MeTTa-IL language, typing
     judgment, reduction relation, and subject reduction proof. -/
 structure TypedLangDef where
-  /-- The operational language (a `LanguageDef` instance). -/
-  lang : LanguageDef
+  /-- The operational language (a `LanguageDef.Source` instance). -/
+  lang : LanguageDef.Source
   /-- Context type for typing judgments. -/
   Ctx : Type
   /-- Typing judgment: `Γ ⊢ t : A`. -/

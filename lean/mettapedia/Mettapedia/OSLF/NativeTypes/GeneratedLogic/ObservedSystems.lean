@@ -41,7 +41,7 @@ def nextRule : RewriteRule :=
 
 /-- **The language of a transition system given by its successors**: one sort, no constructor, and the rule
 `x ~> y` when `next(x, y)`. -/
-def systemLanguage : LanguageDef :=
+def systemLanguage : LanguageDef.Source :=
   { name := "System", types := ["State"], terms := [], equations := [], rewrites := [nextRule] }
 
 /-- **A transition system with declared observations**, on patterns. -/

@@ -65,11 +65,11 @@ theorem nameTable_ordered (names : List String) : NameOrdered (nameTable names) 
 
 
 /-- The constructors of a language. -/
-def labels (language : LanguageDef) : List String := language.terms.map (·.label)
+def labels (language : LanguageDef.Source) : List String := language.terms.map (·.label)
 
 /-! ## Well-sorted patterns are covered -/
 
-theorem ArgumentsHaveTypes.typed_of_mem {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} :
+theorem ArgumentsHaveTypes.typed_of_mem {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ {arguments : List Pattern} {parameters : List TermParam},
       ArgumentsHaveTypes language free bound arguments parameters →
       ∀ argument ∈ arguments, ∃ type, HasType language free bound argument type
@@ -79,7 +79,7 @@ theorem ArgumentsHaveTypes.typed_of_mem {language : LanguageDef} {free : FreeTyp
     · exact ⟨_, argumentTyped⟩
     · exact ArgumentsHaveTypes.typed_of_mem argumentsTyped argument later
 
-theorem ElementsHaveType.typed_of_mem {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem ElementsHaveType.typed_of_mem {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {elementType : TypeExpr} :
     ∀ {elements : List Pattern}, ElementsHaveType language free bound elements elementType →
       ∀ element ∈ elements, HasType language free bound element elementType
@@ -112,7 +112,7 @@ theorem covered_namesList {table : List String} {patterns : List Pattern}
     (each : ∀ pattern ∈ patterns, Covered table pattern) : ∀ name ∈ namesList patterns, name ∈ table :=
   covered_elements.mpr each
 
-theorem HasType.covered {language : LanguageDef} {free : FreeTypeContext} {table : List String}
+theorem HasType.covered {language : LanguageDef.Source} {free : FreeTypeContext} {table : List String}
     (constructors : ∀ rule ∈ language.terms, rule.label ∈ table)
     (declared : ∀ name type, free name = some type → name ∈ table) :
     ∀ (pattern : Pattern) {bound : List TypeExpr} {type : TypeExpr},
@@ -189,14 +189,14 @@ decreasing_by all_goals sizeOf_pattern_dec
 
 /-- **A well-sorted object pattern is covered** by any table holding its language's constructors
 and its declared free names. -/
-theorem covered_of_wellSorted {language : LanguageDef} {free : FreeTypeContext} {table : List String}
+theorem covered_of_wellSorted {language : LanguageDef.Source} {free : FreeTypeContext} {table : List String}
     (constructors : ∀ rule ∈ language.terms, rule.label ∈ table)
     (declared : ∀ name type, free name = some type → name ∈ table)
     {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (sorted : OpenPatternWellSorted language free bound type pattern) : Covered table pattern :=
   HasType.covered constructors declared pattern sorted.1 sorted.2.2.1 sorted.2.1
 
-theorem covered_of_checked {language : LanguageDef} {free : FreeTypeContext} {table : List String}
+theorem covered_of_checked {language : LanguageDef.Source} {free : FreeTypeContext} {table : List String}
     (constructors : ∀ rule ∈ language.terms, rule.label ∈ table)
     (declared : ∀ name type, free name = some type → name ∈ table)
     {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
@@ -428,7 +428,7 @@ namespace Mettapedia.OSLF.MeTTaIL.CanonicalCompare.TypedObjectAlphabet
 
 open Syntax Mettapedia.GSLT.LanguageDef WellSorted
 
-variable {language : LanguageDef} {free : FreeTypeContext} {table : List String}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {table : List String}
 
 mutual
 theorem pattern_covered {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
@@ -534,7 +534,7 @@ theorem wellSorted_covered {bound : List TypeExpr} {pattern : Pattern} {type : T
 
 theorem nameless_binder_covered :
     Covered [] (.lambda none (.bvar 0)) := by
-  apply pattern_covered (language := LanguageDef.empty "Alphabet")
+  apply pattern_covered (language := LanguageDef.Source.empty "Alphabet")
     (free := fun _ => none) (bound := [])
     (type := .arrow (.base "A") (.base "A"))
     (.lambda (.bvar rfl)) (by rfl)
@@ -543,7 +543,7 @@ theorem nameless_binder_covered :
   · simp [Pattern.freeFvarNames]
 
 theorem named_display_has_type :
-    HasType (LanguageDef.empty "Alphabet") (fun _ => none) []
+    HasType (LanguageDef.Source.empty "Alphabet") (fun _ => none) []
       (.lambda (some "display") (.bvar 0)) (.arrow (.base "A") (.base "A")) :=
   .lambda (.bvar rfl)
 

@@ -235,27 +235,27 @@ theorem rho_quote_drop_equation_has_schema_type :
 /-- Correct only the schema variable declarations of the shipped reflective
 calculus. Its constructors, equation, rewrite patterns, and premises are
 unchanged. -/
-def rhoCalcWithDeclaredSchemas : LanguageDef :=
+def rhoCalcWithDeclaredSchemas : LanguageDef.Source :=
   { rhoCalc with «rewrites» :=
       [declaredCommRewrite, declaredParCongRewrite] }
 
 theorem rhoCalcWithDeclaredSchemas_validates :
     rhoCalcWithDeclaredSchemas.validate = [] := by
-  simp [LanguageDef.validate, rhoCalcWithDeclaredSchemas,
+  simp [LanguageDef.Source.validate, rhoCalcWithDeclaredSchemas,
     declaredCommRewrite, declaredParCongRewrite, rhoCalc,
     rhoCommRewrite, rhoParCongRewrite,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validateEquation, LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validateEquation, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.baseType, TypeExpr.proc,
     TypeExpr.name, TypeExpr.funType, TypeExpr.bag, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt, communicationContextWithRest,

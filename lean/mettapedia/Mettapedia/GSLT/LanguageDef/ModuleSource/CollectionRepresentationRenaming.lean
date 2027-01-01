@@ -64,7 +64,7 @@ theorem collectionAlgebraCandidate_map (symbols : LanguageDefSymbolMap)
   cases rule.algebra? <;> rfl
 
 theorem otherCollectionParameter_map (symbols : LanguageDefSymbolMap)
-    (injective : Function.Injective symbols.constructor) (language : LanguageDef)
+    (injective : Function.Injective symbols.constructor) (language : LanguageDef.Source)
     (rule : GrammarRule) (kind : CollType) :
     otherCollectionParameter {language with terms := language.terms.map (mapGrammarRule symbols)}
         (mapGrammarRule symbols rule) kind = otherCollectionParameter language rule kind := by
@@ -87,7 +87,7 @@ theorem otherCollectionParameter_map (symbols : LanguageDefSymbolMap)
 
 
 theorem retained_collection_representation_rename (symbols : LanguageDefSymbolMap)
-    (injective : Function.Injective symbols.constructor) (language : LanguageDef)
+    (injective : Function.Injective symbols.constructor) (language : LanguageDef.Source)
     (binaryLabels : List String := []) :
     (retainSharedCollectionLabels
       {language with terms := language.terms.map (mapGrammarRule symbols)}
@@ -125,7 +125,7 @@ theorem bareKind_renameUnitReferences (old new : String) (rule : GrammarRule) :
 /-- Transporting unit references keeps the normalizer's kind/uniqueness
 selection and flattening authority. The selected unit names follow the same
 symbol action as the declarations, including absent units. -/
-theorem declared_algebras_unit_rename (old new : String) (language : LanguageDef) :
+theorem declared_algebras_unit_rename (old new : String) (language : LanguageDef.Source) :
     Mettapedia.OSLF.MeTTaIL.CollectionLaws.declared
         { language with terms := language.terms.map (renameUnitReferences old new) } =
       (Mettapedia.OSLF.MeTTaIL.CollectionLaws.declared language).map
@@ -160,7 +160,7 @@ def carrier (label : String) : GrammarRule :=
   { label, category := "Number", params := [.simple "xs" (.collection .hashBag (.base "Number"))],
     syntaxPattern := [] }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "TwoOperations", types := [TypeDecl.plain "Number"],
     terms := [carrier "Sum", carrier "Product"], equations := [], rewrites := [] }
 

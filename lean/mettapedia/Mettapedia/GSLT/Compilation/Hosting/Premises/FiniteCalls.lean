@@ -396,7 +396,7 @@ variable {σ : Type} [DecidableEq σ] {stages : List (Stage σ)} {single ranged 
 
 /-- **The run rule by rule saturates exactly at the terms from which finitely many calls are made**, when the check of
 finite answers passes with the library of unification settled. -/
-theorem perRule_saturates_iff_of_libraryAnswersCheck (relEnv : RelationEnv) {language : LanguageDef}
+theorem perRule_saturates_iff_of_libraryAnswersCheck (relEnv : RelationEnv) {language : LanguageDef.Source}
     {supply : List String} {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program)
     (checked : answersCheck stages single ranged within librarySettled (Compiler.perRuleProgram language program) []
       (Compiler.hostedIndices language program) = true) (terms : Expr → Prop) :

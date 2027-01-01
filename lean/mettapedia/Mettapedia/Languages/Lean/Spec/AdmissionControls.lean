@@ -76,7 +76,7 @@ theorem admit_of_erasure {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPoli
       obtain ⟨ci, hci, hn, -, -⟩ := blockInfos_cover_ofV vdecl false c hc
       rw [← hn]; exact he.constants_none (hfresh ci hci))
   exact TypedDeclStep.addInductive_ofV (isUnsafe := false) (fun h => nomatch h)
-    (fun ci hci => hq _ (List.mem_map_of_mem hci)) hfresh he hwf hadd hlaid
+    (fun ci hci => hq _ (List.mem_map_of_mem hci)) hfresh he hwf hadd hlaid (fun h => nomatch h)
 
 /-- A block in the image of `ofV`, without auxiliary type formers, with its parameters written in
 the type of its first type former and distinct names, none of the quotient's, whose erasure is
@@ -86,12 +86,13 @@ theorem admit_from_empty (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPoli
     (hwf : vdecl.WF VEnv.empty)
     (hnd : ((blockInfos decl false).map ConstInfo.name).Nodup)
     (hq : ∀ n ∈ (blockInfos decl false).map ConstInfo.name, isQuotFamily n = false)
-    (all : decl.norig = decl.types.length) (written : parametersB decl = true) :
+    (all : decl.norig = decl.types.length) (written : parametersB decl = true)
+    (uniform : RawUniform decl) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False)
       ((blockInfos decl false).foldl Env.extend Env.empty,
         fun df => (fun _ => False) df ∨ df ∈ blockEqns decl false) :=
   admit_of_erasure (IsErasure.empty _) decl vdecl hv hwf hnd hq (fun _ _ => rfl)
-    (.ordinary all written)
+    (.ordinary all written uniform)
 
 
 /-! ## `Nat` -/
@@ -151,7 +152,7 @@ theorem admit_nat (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
       simp only [List.mem_cons, List.mem_nil_iff, or_false] at hn
       rcases hn with rfl | rfl | rfl | rfl <;>
         simp [natName, natZeroName, natSuccName, recName, isQuotFamily, quotName, quotMkName,
-          quotLiftName, quotIndName]) rfl rfl
+          quotLiftName, quotIndName]) rfl rfl (by decide +kernel)
 
 
 /-- **The admitted `Nat` is the Prelude's `Nat`** that the literal rules ask for. -/
@@ -163,7 +164,8 @@ theorem natEnvI_lookup : natEnvI.lookup natName = some natInductInfo := by
     (ci := typeInfo natDecl false (natDecl.types.head (by simp [natDecl])))
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem
       (List.mem_cons_self (l := [])))))).trans ?_
-  simp [typeInfo, natInductInfo, natDecl, isRecB, isReflexiveB, InductDecl.isRec,
+  simp [typeInfo, natInductInfo, natDecl, isRecB, isReflexiveB, writtenReflexive,
+    writtenFunction, InductDecl.isRec,
     InductDecl.ctors, InductDecl.typeNames, InductDecl.norig, InductDecl.recFields,
     InductDecl.nparams, InductDecl.ntypes, Expr.mentions]
 
@@ -241,7 +243,7 @@ theorem admit_pt (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
   have hnew : ∀ n ∈ [`Pt, `Pt.mk, recName `Pt], n ∉ [`Bool, `Bool.false, `Bool.true, recName `Bool] := by
     simp [recName]
   refine admit_of_erasure he ptDecl ptDecl.eraseV rfl (ptDecl_wf hB) pt_nodup (fun n hn => ?_)
-    (fun ci hci => ?_) (.ordinary rfl rfl)
+    (fun ci hci => ?_) (.ordinary rfl rfl (by decide +kernel))
   · rw [pt_names] at hn
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hn
     rcases hn with h | h | h <;>
@@ -259,7 +261,8 @@ theorem ptEnv_lookup_Pt : ptEnv.lookup `Pt =
     (ci := typeInfo ptDecl false (ptDecl.types.head (by simp [ptDecl])))
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem
       (List.mem_cons_self (l := [])))))).trans ?_
-  simp [typeInfo, ptDecl, isRecB, isReflexiveB, InductDecl.isRec, InductDecl.ctors,
+  simp [typeInfo, ptDecl, isRecB, isReflexiveB, writtenReflexive,
+    writtenFunction, InductDecl.isRec, InductDecl.ctors,
     InductDecl.typeNames, InductDecl.norig, InductDecl.recFields, InductDecl.nparams,
     InductDecl.ntypes, Expr.mentions, nameEqB]
 
@@ -346,7 +349,7 @@ theorem admit_and (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False) (andEnv, andEqs) :=
   admit_from_empty ext pg policy andDecl andDecl.eraseV rfl (andDecl_wf _) (by rw [and_names]; simp [recName])
     (by rw [and_names]; simp [recName, isQuotFamily, quotName, quotMkName, quotLiftName,
-      quotIndName]) rfl rfl
+      quotIndName]) rfl rfl (by decide +kernel)
 
 theorem and_nodup : ((blockInfos andDecl false).map ConstInfo.name).Nodup := by
   rw [and_names]; simp [recName]
@@ -359,7 +362,8 @@ theorem andEnv_lookup_And : andEnv.lookup `And =
     (ci := typeInfo andDecl false (andDecl.types.head (by simp [andDecl])))
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem
       (List.mem_cons_self (l := [])))))).trans ?_
-  simp [typeInfo, andDecl, isRecB, isReflexiveB, InductDecl.isRec, InductDecl.ctors,
+  simp [typeInfo, andDecl, isRecB, isReflexiveB, writtenReflexive,
+    writtenFunction, InductDecl.isRec, InductDecl.ctors,
     InductDecl.typeNames, InductDecl.norig, InductDecl.recFields, InductDecl.nparams,
     InductDecl.ntypes, Expr.mentions]
 
@@ -373,7 +377,8 @@ theorem boolEnv_lookup_Bool : boolEnv.lookup `Bool =
     (ci := typeInfo boolDecl false (boolDecl.types.head (by simp [twoCtorDecl])))
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem
       (List.mem_cons_self (l := [])))))).trans ?_
-  simp [typeInfo, twoCtorDecl, isRecB, isReflexiveB, InductDecl.isRec, InductDecl.ctors,
+  simp [typeInfo, twoCtorDecl, isRecB, isReflexiveB, writtenReflexive,
+    writtenFunction, InductDecl.isRec, InductDecl.ctors,
     InductDecl.typeNames, InductDecl.norig, InductDecl.recFields, InductDecl.nparams,
     InductDecl.ntypes]
 
@@ -441,7 +446,7 @@ theorem admit_eq (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False) (eqEnvI, eqEqs) :=
   admit_from_empty ext pg policy eqDecl eqDecl.eraseV rfl (eqDecl_wf _) (by rw [eq_names]; exact eq_names_nodup)
     (by rw [eq_names]; simp [eqName, eqReflName, recName, isQuotFamily, quotName, quotMkName,
-      quotLiftName, quotIndName]) rfl rfl
+      quotLiftName, quotIndName]) rfl rfl (by decide +kernel)
 
 theorem eqEnvI_lookup_quot {n : Name} (hn : isQuotFamily n = true) : eqEnvI.lookup n = none := by
   rw [eqEnvI, Env.lookup_foldl_extend_of_not_mem]
@@ -461,7 +466,8 @@ theorem eqEnvI_lookup_eq : eqEnvI.lookup eqName =
     (ci := typeInfo eqDecl false (eqDecl.types.head (by simp [eqDecl])))
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem
       (List.mem_cons_self (l := [])))))).trans ?_
-  simp [typeInfo, eqDecl, isRecB, isReflexiveB, InductDecl.isRec, InductDecl.ctors,
+  simp [typeInfo, eqDecl, isRecB, isReflexiveB, writtenReflexive,
+    writtenFunction, InductDecl.isRec, InductDecl.ctors,
     InductDecl.typeNames, InductDecl.norig, InductDecl.recFields, InductDecl.nparams,
     InductDecl.ntypes, Expr.mentions, canonicalEqType]
 
@@ -750,7 +756,7 @@ theorem admit_iff (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     IsErasure.addInductive (E := Env.empty) (eqs := fun _ => False) (isUnsafe := false)
       (vdecl := eqDecl.eraseV) (IsErasure.empty _) (fun _ _ => rfl) (eqDecl_wf _) haddE
   refine admit_of_erasure heE iffDecl iffDecl.eraseV rfl (iffDecl_wf _) iff_nodup
-    (fun n hn => ?_) iff_fresh (.ordinary rfl rfl)
+    (fun n hn => ?_) iff_fresh (.ordinary rfl rfl (by decide +kernel))
   rw [iff_names] at hn
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hn
   rcases hn with h | h | h <;>
@@ -764,7 +770,8 @@ theorem env_lookup_iff : env.lookup iffName =
     (ci := typeInfo iffDecl false (iffDecl.types.head (by simp [iffDecl])))
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem
       (List.mem_cons_self (l := [])))))).trans ?_
-  simp [typeInfo, iffDecl, isRecB, isReflexiveB, InductDecl.isRec, InductDecl.ctors,
+  simp [typeInfo, iffDecl, isRecB, isReflexiveB, writtenReflexive,
+    writtenFunction, InductDecl.isRec, InductDecl.ctors,
     InductDecl.typeNames, InductDecl.norig, InductDecl.recFields, InductDecl.nparams,
     InductDecl.ntypes, Expr.mentions, canonicalIffType, iffName]
 
@@ -890,7 +897,7 @@ theorem let_then_bool :
         simp only [List.mem_cons, List.mem_nil_iff, or_false] at hn
         rcases hn with rfl | rfl | rfl | rfl <;> exact letEnv_lookup (by simp [recName]))
       (by rw [twoCtor_names]; exact bool_names_nodup)
-      (twoCtorDecl_typedWF true pg letEnv (fun _ => False) _ _ _ false) (.ordinary rfl rfl))
+      (twoCtorDecl_typedWF true pg letEnv (fun _ => False) _ _ _ false) (.ordinary rfl rfl (by decide +kernel)))
 
 /-- `Nat.zero`'s record, as `Nat` installs it. -/
 theorem natEnvI_lookup_zero : natEnvI.lookup natZeroName =
@@ -959,7 +966,7 @@ theorem lit_then_bool :
           exact zeroEnv_lookup (by simp [recName]) (by simp [natName, natZeroName, natSuccName,
             recName]))
       (by rw [twoCtor_names]; exact bool_names_nodup)
-      (twoCtorDecl_typedWF true pg zeroEnv natEqs _ _ _ false) (.ordinary rfl rfl))
+      (twoCtorDecl_typedWF true pg zeroEnv natEqs _ _ _ false) (.ordinary rfl rfl (by decide +kernel)))
 
 /-- `Bool`'s record, after `Pt`. -/
 theorem ptEnv_lookup_Bool : ptEnv.lookup `Bool =
@@ -1052,7 +1059,7 @@ theorem proj_then_block :
         rcases hm with h | h | h | h <;> rw [h] <;>
           exact ptxEnv_lookup_none (by simp [recName]) (by simp [recName]) (by simp [recName]))
       (by rw [twoCtor_names]; simp [recName])
-      (twoCtorDecl_typedWF true pg ptxEnv ptEqs _ _ _ false) (.ordinary rfl rfl))
+      (twoCtorDecl_typedWF true pg ptxEnv ptEqs _ _ _ false) (.ordinary rfl rfl (by decide +kernel)))
 
 end Unerasable
 

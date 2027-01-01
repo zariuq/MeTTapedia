@@ -46,7 +46,7 @@ theorem admittedFor_row_declared
 actual typed site and the exact ordered local binder sorts. This is the
 canonical rule carrier, rather than an independently retyped pattern. -/
 theorem RewriteHasType.typedSideRow
-    {language : LanguageDef} {rule : RewriteRule}
+    {language : LanguageDef.Source} {rule : RewriteRule}
     (typed : RewriteHasType language rule)
     {spec : RuleBindingSpec} (admitted : admittedFor rule spec = true)
     {row : MetavariableOccurrence} (member : row ∈ spec.occurrences)

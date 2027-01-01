@@ -94,7 +94,7 @@ private theorem below_lt {x y : Pattern} (path : Below x y) : sizeOf x < sizeOf 
   | single edge => exact child_lt edge
   | tail _ edge ih => exact ih.trans (child_lt edge)
 
-private theorem arm_types {l : LanguageDef} {a : Arm} {s : String} {t : Pattern} {b : Bindings}
+private theorem arm_types {l : LanguageDef.Source} {a : Arm} {s : String} {t : Pattern} {b : Bindings}
     (row : sortedArm l a = true) (obj : Object (signature l) s t) (matched : applyBindings b a.rule.left = t) :
     sortedPattern (signature l) (sortOf a.rule) s a.rule.left = true ∧
       sortedPattern (signature l) (sortOf a.rule) s a.rule.right = true ∧
@@ -123,7 +123,7 @@ end
 
 /-- Every checked guest contraction preserves the sort determined by the
 source signature, including answers reached through recursive requests. -/
-theorem Checked.preserves {l : LanguageDef} (rules : Checked l) (rel : Engine.RelationEnv)
+theorem Checked.preserves {l : LanguageDef.Source} (rules : Checked l) (rel : Engine.RelationEnv)
     {s : String} {t v : Pattern} (obj : Object (signature l) s t) (step : Step rel l t v) :
     Object (signature l) s v := by
   induction nEq : sizeOf t using Nat.strongRecOn generalizing t v s with

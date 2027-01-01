@@ -239,7 +239,7 @@ def wmWeaknessForwardMorphism_full {v w : WMFullVertex} (h : v ≤ w) :
     ⟨q, .single (wmLangSemanticReduces_mono_fullVertex h hred), rfl⟩
 
 /-- The WM forward fiber over the full vertex preorder.
-    Each vertex gets its `LanguageDef`; weakness edges induce identity
+    Each vertex gets its `LanguageDef.Source`; weakness edges induce identity
     forward morphisms via rule-set monotonicity. -/
 def wmFullForwardFiber : ForwardFiber WMFullVertex where
   lang := wmFullVertexLanguageDef

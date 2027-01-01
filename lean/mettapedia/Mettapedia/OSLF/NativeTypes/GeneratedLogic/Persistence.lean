@@ -68,7 +68,7 @@ theorem search_persists {ι α : Type} (family : Family ι α) {rounds more : �
 
 /-! ## Closed regions stay -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
 
 /-- **A closed region adds nothing in the next round.** -/
 theorem grow_still_of_closed {term : Pattern} {rounds : ℕ}

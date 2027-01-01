@@ -52,20 +52,20 @@ open Mettapedia.GSLT.LanguageDef.FreeWords (Free Ignores free_word avoids_equal 
 
 /-- **The language, with the words of a purse in its grammar**: the same equations, and the same rewrites. A definition
 with a purse differs from it only in its rewrites. -/
-def withWords (w : Purse) (language : LanguageDef) : LanguageDef :=
+def withWords (w : Purse) (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with types := language.types ++ w.types, terms := language.terms ++ w.terms }
 
 /-- The labels of the words of a purse. -/
 def Purse.words (w : Purse) : List String := w.terms.map (·.label)
 
 /-- The equations hold without conditions. -/
-def Unconditional (language : LanguageDef) : Prop := ∀ equation ∈ language.equations, equation.premises = []
+def Unconditional (language : LanguageDef.Source) : Prop := ∀ equation ∈ language.equations, equation.premises = []
 
 section Words
 
-variable {base : BasePremiseEvaluator} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef}
+variable {base : BasePremiseEvaluator} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef.Source}
 
-theorem equal_mono {here there : LanguageDef} (included : here.terms ⊆ there.terms)
+theorem equal_mono {here there : LanguageDef.Source} (included : here.terms ⊆ there.terms)
     (equations : here.equations = there.equations) (unconditional : Unconditional here) {first second : Pattern}
     (equal : EquationEquiv base here first second) : EquationEquiv base there first second :=
   Relation.EqvGen.mono (fun _ _ step => RestrictionBlocks.step_mono (second := there) included
@@ -92,7 +92,7 @@ theorem equal_beside {term next purse rest : Pattern} (terms : EquationEquiv bas
   equationEquiv_apply_of_forall₂ w.pair (.cons terms (.cons purses .nil))
 
 /-- **Terms beside purses are equal only part by part.** -/
-def PairsFree (base : BasePremiseEvaluator) (w : Purse) (language : LanguageDef) : Prop :=
+def PairsFree (base : BasePremiseEvaluator) (w : Purse) (language : LanguageDef.Source) : Prop :=
   ∀ {term next purse rest : Pattern},
   EquationEquiv base (withWords w language) (w.beside term purse) (w.beside next rest) →
     EquationEquiv base (withWords w language) term next ∧ EquationEquiv base (withWords w language) purse rest
@@ -111,14 +111,14 @@ theorem pairsFree_of_heads (heads : EquationHeadsAvoid (withWords w language) w.
   fun equal => (equationEquiv_binary_iff heads lawless).mp equal
 
 /-- What has fired takes from what is at hand and puts back, where purses that are equal are the same. -/
-def Spends (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef) (firing :
+def Spends (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef.Source) (firing :
     Firing)
     (before after : Pattern) : Prop :=
   ∃ first last, EquationEquiv base (withWords w language) before first ∧ Pays base w toll firing first last ∧
     EquationEquiv base (withWords w language) last after
 
 /-- **The purse as a layer** over the language with the words of a purse. -/
-def purseLayer (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef) :
+def purseLayer (base : BasePremiseEvaluator) (w : Purse) (toll : RewriteRule → Toll) (language : LanguageDef.Source) :
     Causality.ResourceLayers.Layer (firings base (withWords w language)) Pattern where
   uses := fun e before after => Spends base w toll language e.1 before after
 
@@ -159,13 +159,13 @@ theorem modulo_iff (answers : Local base) (fit : FitsAll w toll language) (uncon
 
 /-- **The words of a purse are new to the language**: neither its grammar nor its equations know them, and among them
 there is no collection. -/
-structure New (w : Purse) (language : LanguageDef) : Prop where
+structure New (w : Purse) (language : LanguageDef.Source) : Prop where
   pair : w.pair ∈ w.words
   free : Free w.words (withWords w language)
   extension : RestrictionBlocks.TermExtension language (withWords w language) w.words
 
 /-- The same as a computation. -/
-def new (w : Purse) (language : LanguageDef) : Bool :=
+def new (w : Purse) (language : LanguageDef.Source) : Bool :=
   decide (w.pair ∈ w.words) && FreeWords.free w.words (withWords w language) &&
     w.terms.all (fun rule => rule.params.all fun parameter =>
       [CollType.vec, .hashBag, .hashSet].all fun kind => !parameter.typeExpr.mentionsCollection kind) &&
@@ -239,7 +239,7 @@ section Counted
 variable {coin nothing : String} {token : Pattern}
 
 /-- What equals so many coins, and has tokens on top, has a rest that equals the coins that are left. -/
-theorem fuel_equal_stack {larger : LanguageDef} {words : List String} (free : Free words larger)
+theorem fuel_equal_stack {larger : LanguageDef.Source} {words : List String} (free : Free words larger)
     (one : coin ∈ words) (none : nothing ∈ words) (different : nothing ≠ coin) {rest : Pattern} :
     ∀ {tokens : List Pattern} {count : ℕ},
       EquationEquiv base larger (fuel coin nothing token count) (stack coin tokens rest) →
@@ -258,7 +258,7 @@ theorem fuel_equal_stack {larger : LanguageDef} {words : List String} (free : Fr
           exact ⟨left, by rw [List.length_cons]; omega, equal⟩
 
 /-- Equal numbers of coins are the same number. -/
-theorem fuel_equal {larger : LanguageDef} {words : List String} (free : Free words larger) (one : coin ∈ words)
+theorem fuel_equal {larger : LanguageDef.Source} {words : List String} (free : Free words larger) (one : coin ∈ words)
     (none : nothing ∈ words) (different : nothing ≠ coin) {count other : ℕ}
     (equal : EquationEquiv base larger (fuel coin nothing token count) (fuel coin nothing token other)) :
     count = other := by
@@ -307,7 +307,7 @@ end Words
 namespace Controls
 
 /-- Each term equals `a`. -/
-def allEqual : LanguageDef := { wrapping with
+def allEqual : LanguageDef.Source := { wrapping with
   equations := [{ name := "all", typeContext := [("x", .base "T")], premises := [], left := .fvar "x", right := a }] }
 
 /-- **An equation has no sort in this reading**, so one that says that each term of `T` equals `a` says it also of each

@@ -39,7 +39,7 @@ open OSLFReferenceOnTheStep (Encoding)
 abbrev SearchState := Pattern × ℕ
 
 /-- Primitive steps retain the fixed-input reference witness. -/
-def sourceTheory (relations : RelationEnv) (language : LanguageDef) : GSLT :=
+def sourceTheory (relations : RelationEnv) (language : LanguageDef.Source) : GSLT :=
   equalityGSLT Pattern (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step relations language)
 
 /-- A reference state records the term and the search depth in one row. -/
@@ -52,17 +52,17 @@ def encoding : Encoding SearchState where
 
 /-- The executable successor list computed with finite contextual depth.
 The first alternative requests a deeper search. -/
-def frontier (relations : RelationEnv) (language : LanguageDef) (s : SearchState) : List SearchState :=
+def frontier (relations : RelationEnv) (language : LanguageDef.Source) (s : SearchState) : List SearchState :=
   (s.1, s.2 + 1) :: (reductsUsing relations language s.2 s.1).map (·, s.2)
 
 /-- The instrumented semantics refers to independent bounded derivations. -/
-def searchStep (relations : RelationEnv) (language : LanguageDef) (s t : SearchState) : Prop :=
+def searchStep (relations : RelationEnv) (language : LanguageDef.Source) (s t : SearchState) : Prop :=
   t = (s.1, s.2 + 1) ∨ t.2 = s.2 ∧ StepAt relations language s.2 s.1 t.1
 
-def searchTheory (relations : RelationEnv) (language : LanguageDef) : GSLT :=
+def searchTheory (relations : RelationEnv) (language : LanguageDef.Source) : GSLT :=
   equalityGSLT SearchState (searchStep relations language)
 
-theorem frontier_exact (relations : RelationEnv) (language : LanguageDef) (s t : SearchState) :
+theorem frontier_exact (relations : RelationEnv) (language : LanguageDef.Source) (s t : SearchState) :
     t ∈ frontier relations language s ↔ (searchTheory relations language).Step s t := by
   change t ∈ frontier relations language s ↔ searchStep relations language s t
   simp only [frontier, List.mem_cons, List.mem_map, searchStep]
@@ -73,7 +73,7 @@ theorem frontier_exact (relations : RelationEnv) (language : LanguageDef) (s t :
   · rintro ⟨depth, moved⟩
     exact ⟨t.1, (mem_reducts_iff_stepAt language relations).mpr moved, Prod.ext rfl depth.symm⟩
 
-private theorem raise_to (relations : RelationEnv) (language : LanguageDef) (source : Pattern)
+private theorem raise_to (relations : RelationEnv) (language : LanguageDef.Source) (source : Pattern)
     {first last : ℕ} (enough : first ≤ last) :
     (searchTheory relations language).MultiStep (source, first) (source, last) := by
   induction enough with
@@ -83,7 +83,7 @@ private theorem raise_to (relations : RelationEnv) (language : LanguageDef) (sou
 
 /-- Increasing the search depth is unobservable. A source step has a finite
 derivation, so it becomes executable after finitely many depth increases. -/
-def instrument (relations : RelationEnv) (language : LanguageDef) :
+def instrument (relations : RelationEnv) (language : LanguageDef.Source) :
     OperationalCorrespondence (sourceTheory relations language)
       (searchTheory relations language) where
   related source target := target.1 = source
@@ -105,10 +105,10 @@ def instrument (relations : RelationEnv) (language : LanguageDef) :
     exact multiStepAppend enough (.step moved (.refl _))
 
 /-- The fixed Transform program asks only for the next finite frontier. -/
-def compiled (relations : RelationEnv) (language : LanguageDef) : GSLT :=
+def compiled (relations : RelationEnv) (language : LanguageDef.Source) : GSLT :=
   OSLFReferenceOnTheStep.compiledStep encoding (frontier relations language)
 
-def correspondence (relations : RelationEnv) (language : LanguageDef) :
+def correspondence (relations : RelationEnv) (language : LanguageDef.Source) :
     OperationalCorrespondence (sourceTheory relations language)
       (compiled relations language) :=
   (instrument relations language).comp (OSLFReferenceOnTheStep.correspondence
@@ -116,7 +116,7 @@ def correspondence (relations : RelationEnv) (language : LanguageDef) :
 
 /-- Finite endpoint reachability is exact, with the final search depth
 hidden by the named observation. -/
-theorem reaches_iff (relations : RelationEnv) (language : LanguageDef) (first last : Pattern) (depth : ℕ) :
+theorem reaches_iff (relations : RelationEnv) (language : LanguageDef.Source) (first last : Pattern) (depth : ℕ) :
     (sourceTheory relations language).MultiStep first last ↔
       ∃ final, (compiled relations language).MultiStep (rowState (encoding.store (first, depth))) final ∧
         ∃ foundDepth, ReadsBag final {encoding.store (last, foundDepth)} := by
@@ -141,7 +141,7 @@ theorem reaches_iff (relations : RelationEnv) (language : LanguageDef) (first la
 
 /-- When there are no equation generators, primitive contextual
 reachability is the scoped OSLF reachability. -/
-theorem canonical_reaches_iff (relations : RelationEnv) (language : LanguageDef)
+theorem canonical_reaches_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (equationFree : language.isEquationFree = true) (first last : Pattern) (depth : ℕ) :
     (scopedGSLTUsing relations language).MultiStep first last ↔
       ∃ final, (compiled relations language).MultiStep (rowState (encoding.store (first, depth))) final ∧
@@ -162,13 +162,13 @@ theorem canonical_reaches_iff (relations : RelationEnv) (language : LanguageDef)
 
 /-- Search all implementation paths up to the given number of firings.
 The term component, rather than the search bound, is the observation. -/
-def reportsWithin (relations : RelationEnv) (language : LanguageDef)
+def reportsWithin (relations : RelationEnv) (language : LanguageDef.Source)
     (origin goal : Pattern) (depth budget : ℕ) : Bool :=
   (List.range (budget + 1)).any fun length =>
     (OSLFReferenceOnTheStep.rowsAt encoding (frontier relations language) length (encoding.store (origin, depth))).any
       fun row => (encoding.read row).any (fun s => s.1 == goal)
 
-theorem reportsWithin_iff (relations : RelationEnv) (language : LanguageDef)
+theorem reportsWithin_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (origin goal : Pattern) (depth budget : ℕ) :
     reportsWithin relations language origin goal depth budget = true ↔
       ∃ foundDepth, ∃ path : (searchTheory relations language).RewritePath (origin, depth) (goal, foundDepth),
@@ -189,7 +189,7 @@ theorem reportsWithin_iff (relations : RelationEnv) (language : LanguageDef)
 
 /-- Increasing the firing budget eventually reports every finite reachable
 endpoint. A reported endpoint comes from an actual authored path. -/
-theorem eventually_reports_iff (relations : RelationEnv) (language : LanguageDef)
+theorem eventually_reports_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (origin goal : Pattern) (depth : ℕ) :
     (∃ budget, reportsWithin relations language origin goal depth budget = true) ↔
       (sourceTheory relations language).MultiStep origin goal := by
@@ -220,8 +220,8 @@ def wrap (term : Pattern) : Pattern := .apply "Wrap" [term]
 
 def nodeSort : TypeExpr := .base "Node"
 
-def language : LanguageDef :=
-  { LanguageDef.empty "Contextual" with
+def language : LanguageDef.Source :=
+  { LanguageDef.Source.empty "Contextual" with
     types := [.plain "Node"]
     terms := [
       { label := "A", category := "Node", params := [], syntaxPattern := [] },

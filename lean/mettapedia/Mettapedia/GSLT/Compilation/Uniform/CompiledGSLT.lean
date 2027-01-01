@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
 # The compiled run is the sorted GSLT, for every presentation that passes the checks
 
 `EquationRules.compile` reads the canonical presentation of a language, whose binders carry no display names
-(`LanguageDef.eraseBinderMetadata`), computes its clauses (`EquationRules.clausesOf`) and outputs their run. The
+(`LanguageDef.Source.eraseBinderMetadata`), computes its clauses (`EquationRules.clausesOf`) and outputs their run. The
 theorems of `TypedEquations` read that run on the object terms of one sort, under hypotheses on the presentation the
 compiler reads. Each hypothesis is decided here, and `checks signatures language type supply` is their conjunction,
 those that read no sort (`presentationChecks`) and those at the sort (`sortChecks`):
@@ -86,7 +86,7 @@ each orientation that has clauses (`EquationRules.orientationEmitted`) is an ali
 orientation that binds its variables and is typed at some sort step at sorts of `sorts`; and its sides carry no explicit
 substitution. An orientation without clauses is typed nowhere, as one that moves a value out from under a binder is,
 and the other orientation's converse reads it, so its alignment is not asked. -/
-def checkEquationOnObjects (language : LanguageDef) (sorts : List TypeExpr) (equation : Equation) : Bool :=
+def checkEquationOnObjects (language : LanguageDef.Source) (sorts : List TypeExpr) (equation : Equation) : Bool :=
   (!readsRaw equation || orientations.all fun orientation =>
       !EquationRules.orientationEmitted language equation orientation ||
         ruleAligned (orientedRule equation orientation)) &&
@@ -99,7 +99,7 @@ def checkEquationOnObjects (language : LanguageDef) (sorts : List TypeExpr) (equ
 
 /-- **The check is sound** on a well-formed presentation: its equations are read on object terms at the sorts
 `sorts`, over the contexts with no variable of a collection type. -/
-theorem onObjects_of_check {signatures : List LogicRelationDecl} {language : LanguageDef} {sorts : List TypeExpr}
+theorem onObjects_of_check {signatures : List LogicRelationDecl} {language : LanguageDef.Source} {sorts : List TypeExpr}
     (wellFormed : WellFormed signatures language)
     (checked : language.equations.all (checkEquationOnObjects language sorts) = true) :
     EquationsOnObjects signatures language (collectionFreeContexts FreeTypeContext.empty) {type | type ∈ sorts} := by
@@ -136,13 +136,13 @@ theorem onObjects_of_check {signatures : List LogicRelationDecl} {language : Lan
 
 /-- **A check that a supply serves the names the converses choose**: where an orientation of an equation has a name
 its other side lacks, the supply holds the labels of the grammar's constructors. -/
-def checkSuppliesChoices (language : LanguageDef) (supply : List String) : Bool :=
+def checkSuppliesChoices (language : LanguageDef.Source) (supply : List String) : Bool :=
   language.equations.all fun equation => orientations.all fun orientation =>
     (freeNames (orientedRule equation orientation).left (orientedRule equation orientation).right).isEmpty ||
       language.terms.all fun rule => decide (rule.label ∈ supply)
 
 /-- **The check is exact.** -/
-theorem suppliesChoices_iff_check {language : LanguageDef} {supply : List String} :
+theorem suppliesChoices_iff_check {language : LanguageDef.Source} {supply : List String} :
     SuppliesChoices language supply ↔ checkSuppliesChoices language supply = true := by
   simp only [SuppliesChoices, checkSuppliesChoices, List.all_eq_true, Bool.or_eq_true, List.isEmpty_iff,
     decide_eq_true_eq]
@@ -158,18 +158,18 @@ theorem suppliesChoices_iff_check {language : LanguageDef} {supply : List String
 
 /-- **A check that the contexts with no variable of a collection type hold every place of a sort**: no binder the
 sort or the grammar declares is of a collection type. -/
-def checkBindersClosed (language : LanguageDef) (type : TypeExpr) : Bool :=
+def checkBindersClosed (language : LanguageDef.Source) (type : TypeExpr) : Bool :=
   (binderTypes type ++ grammarBinderTypes language).all fun binder => !isCollectionType binder
 
 /-- **The check is sound.** -/
-theorem bindersClosed_of_check {language : LanguageDef} {type : TypeExpr} {free : FreeTypeContext}
+theorem bindersClosed_of_check {language : LanguageDef.Source} {type : TypeExpr} {free : FreeTypeContext}
     (checked : checkBindersClosed language type = true) :
     BindersClosed language type (collectionFreeContexts free) :=
   bindersClosed_collectionFree fun binder member => by
     simpa using List.all_eq_true.mp checked binder member
 
 /-- **A presentation whose rules are all aligned reads them alike in both relations.** -/
-theorem referenceProfile_iff_check {language : LanguageDef} :
+theorem referenceProfile_iff_check {language : LanguageDef.Source} :
     ReferenceProfile language ↔ language.rewrites.all ruleAligned = true :=
   List.all_eq_true.symm
 
@@ -177,34 +177,34 @@ theorem referenceProfile_iff_check {language : LanguageDef} :
 
 /-- **The checks of a presentation over a supply that read no sort**: well-formed, compilable, one element sort per
 collection kind and category, rules aligned, no signature for `eq`, and a supply for the converses' choices. -/
-def presentationChecks (signatures : List LogicRelationDecl) (language : LanguageDef) (supply : List String) : Bool :=
+def presentationChecks (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (supply : List String) : Bool :=
   checkWellFormed signatures language && checkCompilable language && collectionChoiceCheck language.terms &&
     language.rewrites.all ruleAligned && (relationArgTypes? signatures "eq" 2).isNone &&
     checkSuppliesChoices language supply
 
 /-- **The checks of a presentation at a sort**: redexes typed at the sorts the run from the sort reads, equations read
 on object terms there, and binders of no collection type. -/
-def sortChecks (signatures : List LogicRelationDecl) (language : LanguageDef) (type : TypeExpr) : Bool :=
+def sortChecks (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (type : TypeExpr) : Bool :=
   checkTypesRedexesOn signatures language (stepSorts language type) &&
     language.equations.all (checkEquationOnObjects language (stepSorts language type)) &&
     checkBindersClosed language type
 
 /-- **The checks of a presentation at a sort over a supply**: those that read no sort, and those at the sort. -/
-def checks (signatures : List LogicRelationDecl) (language : LanguageDef) (type : TypeExpr) (supply : List String) :
+def checks (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (type : TypeExpr) (supply : List String) :
     Bool :=
   presentationChecks signatures language supply && sortChecks signatures language type
 
 /-! ## The authored module's object terms -/
 
 /-- **Typing reads only the grammar**: two presentations with one grammar type the same patterns. -/
-theorem hasType_of_terms {source target : LanguageDef} (terms : source.terms = target.terms)
+theorem hasType_of_terms {source target : LanguageDef.Source} (terms : source.terms = target.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr} :
     HasType source free bound pattern type ↔ HasType target free bound pattern type :=
   ⟨Mettapedia.GSLT.LanguageDef.WellSorted.HasType.of_terms_subset fun _ member => terms ▸ member,
     Mettapedia.GSLT.LanguageDef.WellSorted.HasType.of_terms_subset fun _ member => terms ▸ member⟩
 
 /-- Two presentations with one grammar have the same object terms. -/
-theorem openPatternWellSorted_of_terms {source target : LanguageDef} (terms : source.terms = target.terms)
+theorem openPatternWellSorted_of_terms {source target : LanguageDef.Source} (terms : source.terms = target.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern} :
     OpenPatternWellSorted source free bound type pattern ↔ OpenPatternWellSorted target free bound type pattern :=
   ⟨fun typed => ⟨(hasType_of_terms terms).mp typed.1, typed.2⟩,
@@ -212,14 +212,14 @@ theorem openPatternWellSorted_of_terms {source target : LanguageDef} (terms : so
 
 /-- **The object terms of the canonical presentation are the authored module's**: erasing the binder display names
 keeps the grammar. -/
-theorem openPatternWellSorted_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+theorem openPatternWellSorted_eraseBinderMetadata {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern} :
     OpenPatternWellSorted language.eraseBinderMetadata free bound type pattern ↔
       OpenPatternWellSorted language free bound type pattern :=
   openPatternWellSorted_of_terms (source := language.eraseBinderMetadata) (target := language) rfl
 
 /-- Two presentations with one grammar sort the same rows. -/
-theorem rowSorted_of_terms {source target : LanguageDef} (terms : source.terms = target.terms)
+theorem rowSorted_of_terms {source target : LanguageDef.Source} (terms : source.terms = target.terms)
     {free : FreeTypeContext} {argTypes : List TypeExpr} {row : List Pattern}
     (sorted : RowSorted source free argTypes row) : RowSorted target free argTypes row :=
   sorted.imp fun _ _ typed => (openPatternWellSorted_of_terms terms).mp typed
@@ -235,7 +235,7 @@ context with no variable of a collection type:
   equivalent to `t` modulo its equations;
 * on the transform step, the run of the compiler's output corresponds to the sorted GSLT, an object term related to
   the states of the run at its row. -/
-def RunsAsSortedGSLT (relEnv : RelationEnv) (language canonical : LanguageDef) (type : TypeExpr)
+def RunsAsSortedGSLT (relEnv : RelationEnv) (language canonical : LanguageDef.Source) (type : TypeExpr)
     (supply : List String) : Prop :=
   ∃ program, EquationRules.clausesOf canonical supply = .ok program ∧
     EquationRules.compile language supply = .ok (runRules program EquationRules.moves) ∧
@@ -258,7 +258,7 @@ def RunsAsSortedGSLT (relEnv : RelationEnv) (language canonical : LanguageDef) (
 
 /-- **The run passes only through rows of object terms**: every row the run reaches from the row of an object term is
 the row of an object term that a path of moves of the sorted GSLT reaches. -/
-theorem RunsAsSortedGSLT.reached_rows {relEnv : RelationEnv} {canonical : LanguageDef} {type : TypeExpr}
+theorem RunsAsSortedGSLT.reached_rows {relEnv : RelationEnv} {canonical : LanguageDef.Source} {type : TypeExpr}
     {program : List DemandTransformation.Clause} {bound : List TypeExpr}
     (moves : ∀ (s : ObjectTerm canonical bound type) (w : Expr),
       Moves (premiseRelations relEnv canonical) program EquationRules.moves
@@ -282,7 +282,7 @@ presentation `canonical` passes the checks at the sort `type` and the supply `su
 whose rows are object terms of the declared argument types and which answers queries asked with data with data, the
 compiler's output for the language runs as the sorted GSLT of `canonical` at `type`. -/
 theorem compile_correct {signatures : List LogicRelationDecl} {relEnv : RelationEnv}
-    {language canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+    {language canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (canonicalIs : language.eraseBinderMetadata = canonical)
     (checked : checks signatures canonical type supply = true)
     (envRows : ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
@@ -329,7 +329,7 @@ theorem compile_correct {signatures : List LogicRelationDecl} {relEnv : Relation
 /-- **The compiled run is the sorted GSLT at each sort of a list** at which the presentation passes the checks of a
 sort, when it passes those that read no sort. -/
 theorem compile_correct_at {signatures : List LogicRelationDecl} {relEnv : RelationEnv}
-    {language canonical : LanguageDef} {supply : List String}
+    {language canonical : LanguageDef.Source} {supply : List String}
     (canonicalIs : language.eraseBinderMetadata = canonical)
     (presentation : presentationChecks signatures canonical supply = true) {sorts : List TypeExpr}
     (atSorts : ∀ type ∈ sorts, sortChecks signatures canonical type = true)

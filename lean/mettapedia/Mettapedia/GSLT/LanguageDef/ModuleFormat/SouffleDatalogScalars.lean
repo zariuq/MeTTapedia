@@ -51,8 +51,8 @@ namespace ScalarCore
 
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def language? : Option LanguageDef := ScalarSource.ScalarRealization.language.toOption
-def language : LanguageDef := module_language_view% language?
+def language? : Option LanguageDef.Source := ScalarSource.ScalarRealization.language.toOption
+def language : LanguageDef.Source := module_language_view% language?
 
 theorem language_exact : language? = some language := by decide +kernel
 

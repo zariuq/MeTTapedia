@@ -26,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open CoreReduction (bareLabels)
 open CollectionViews (Choice kind options mem_options)
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 def atSort : CollType × TypeExpr → Choice l → Prop
   | (k, .collection h _), none => k = h

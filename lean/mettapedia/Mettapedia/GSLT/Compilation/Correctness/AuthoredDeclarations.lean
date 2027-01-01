@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredFormation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode (Decode)
 open ModuleGrammar (Entry)
 open TypedOccurrenceReader (Reading)
@@ -27,7 +27,7 @@ open TypedSourceContexts (ruleBody equationBody)
 /-- A direct proposal is an independently checked witness. On an open
 question the finite stage may contribute several more. Keep the requested
 position of every result and report an unfilled position as open. -/
-def inspected {l : LanguageDef} (e : ModuleGrammar.Entry) (source : LanguageDef)
+def inspected {l : LanguageDef.Source} (e : ModuleGrammar.Entry) (source : LanguageDef.Source)
     (r : TypedOccurrenceReader.Reading l) (i : Fin l.rewrites.length) (level : Option Nat) :
     Except String (List r.Selection) :=
   let n := level.getD 0
@@ -45,7 +45,7 @@ def inspected {l : LanguageDef} (e : ModuleGrammar.Entry) (source : LanguageDef)
       if sites.isEmpty then .ok [s.val] else .ok sites
 
 
-variable {l : LanguageDef} (e : Entry) (R : Reading l)
+variable {l : LanguageDef.Source} (e : Entry) (R : Reading l)
 
 /-- A bad declaration proposal excludes that proposal. It cannot
 exclude an independently checked reading of the same position. -/

@@ -20,14 +20,14 @@ open Mettapedia.GSLT.Control.AuthoredEvaluation (Spec)
 open EvaluationMachineLowering EvaluationMachineLowering.Administration EvaluationMachineLowering.RootExecution
 open EvaluationMachineLowering.SourceInventory
 
-theorem fresh_head (l : LanguageDef) (g : GrammarRule) (declared : g ∈ l.terms) (suffix : String) :
+theorem fresh_head (l : LanguageDef.Source) (g : GrammarRule) (declared : g ∈ l.terms) (suffix : String) :
     g.label ≠ (layout l).stem ++ suffix :=
   layout_stem_fresh l (by simp [namespaceNames,presentationNames,List.mem_map.mpr ⟨g,declared,rfl⟩]) suffix
 
-def registered (a : Alphabet) (l : LanguageDef) : Prop :=
+def registered (a : Alphabet) (l : LanguageDef.Source) : Prop :=
   ∀ e ∈ a, ∃ g ∈ l.terms, g.label = e.1
 
-theorem alphabet_registered (l : LanguageDef) (sort : String) : registered (alphabet l sort) l := by
+theorem alphabet_registered (l : LanguageDef.Source) (sort : String) : registered (alphabet l sort) l := by
   intro e mem
   obtain ⟨g,inTerms,found⟩ := List.mem_filterMap.mp mem
   split at found <;> try contradiction
@@ -48,7 +48,7 @@ private theorem control_head (n : Layout) (s : Spec) (g : GrammarRule) (slots : 
   · obtain ⟨sort,_,_,_,lhs⟩ := source_resumes s g slots resume_
     exact ⟨"Apply_" ++ sort,_,by simpa [Layout.ret,String.append_assoc] using lhs⟩
 
-theorem emitted_disjoint {l : LanguageDef} {s : Spec} {c : Code} {a : Alphabet}
+theorem emitted_disjoint {l : LanguageDef.Source} {s : Spec} {c : Code} {a : Alphabet}
     (emitted : emitFor l s true = .ok c) (declared : registered a l) :
     ∀ r ∈ (rawRows c).drop l.rewrites.length, disjointHead a r = true := by
   rw [emitted_rows emitted]
@@ -69,14 +69,14 @@ theorem emitted_disjoint {l : LanguageDef} {s : Spec} {c : Code} {a : Alphabet}
 /-- The extension is checked at its ordinary reader. Isolation follows from
 the source rule discipline and symbol table; no verification of candidate
 proofs or bounded calibration of recursive calls is required. -/
-theorem of_reader {l : LanguageDef} {s : Spec} {c : Code} {entry : ModuleProgram.Entry} {a : Alphabet}
+theorem of_reader {l : LanguageDef.Source} {s : Spec} {c : Code} {entry : ModuleProgram.Entry} {a : Alphabet}
     (emitted : emitFor l s true = .ok c) (declared : registered a l)
     (closed : l.eraseBinderMetadata.rewrites.all (ruleClosed a) = true)
     (retained : guestPrefix l entry.language = true) (reader : readerPreserves c entry = true) :
     check a l.eraseBinderMetadata entry.language.eraseBinderMetadata = true := by
   have fields : (rawRows c).map operationalRow = entry.language.eraseBinderMetadata.rewrites.map operationalRow :=
     eq_of_beq reader
-  have len : l.eraseBinderMetadata.rewrites.length = l.rewrites.length := by simp [LanguageDef.eraseBinderMetadata]
+  have len : l.eraseBinderMetadata.rewrites.length = l.rewrites.length := by simp [LanguageDef.Source.eraseBinderMetadata]
   simp only [check,show decide (l.eraseBinderMetadata.rewrites <+: entry.language.eraseBinderMetadata.rewrites) = true from retained,
     closed,Bool.true_and,len,List.all_eq_true]
   intro r mem

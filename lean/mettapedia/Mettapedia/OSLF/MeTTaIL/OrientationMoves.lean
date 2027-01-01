@@ -33,7 +33,7 @@ open Syntax CollectionLaws CanonicalBags
 
 section Split
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- **A walk over a split argument list** walks the first part with the leading types and the rest with
 the remaining ones. -/
@@ -164,7 +164,7 @@ end Words
 
 section Positions
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 theorem frameAllArgs_at {dataOk variableOk : Nat → Pattern → Prop} {depth : Nat} :
     ∀ {types : List TypeExpr} {before after : List Pattern} {argument : Pattern} {type : TypeExpr}
@@ -199,7 +199,7 @@ end Positions
 
 section CarryLaw
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- A collection law move never ends at a bare variable. -/
 theorem LawStep.not_bare {laws : List Laws} {a b : Pattern} (step : LawStep laws a b) : isBare b = false := by
@@ -316,7 +316,7 @@ theorem LawStep.structural {laws : List Laws} {a b : Pattern} (step : LawStep la
 
 /-- What carrying the collection laws asks of the language: a collection of a flattening kind holds
 elements of its own type, none of them data. -/
-def LawsHomogeneous (language : LanguageDef) (decl : OrientationDecl) (laws : List Laws) : Prop :=
+def LawsHomogeneous (language : LanguageDef.Source) (decl : OrientationDecl) (laws : List Laws) : Prop :=
   ∀ law kind, lawFor laws kind = some law → ∀ type element, elementType language type kind = some element →
     elementType language element kind = some element ∧ element ≠ .base decl.dataSort
 

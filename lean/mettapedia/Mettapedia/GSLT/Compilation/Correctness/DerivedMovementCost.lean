@@ -30,7 +30,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open EngineCoded.Schematic.Uniform.Conversion (Claim Label)
 open Engine (RelationEnv)
 
-variable (env : RelationEnv) (lang : LanguageDef)
+variable (env : RelationEnv) (lang : LanguageDef.Source)
 
 theorem used (n : ℕ) (x : State) :
     (visit env lang n x).2 ≤ n ∧

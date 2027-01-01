@@ -771,7 +771,7 @@ mutual
 end
 
 private theorem elementsHaveType_of_mem
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {patterns : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType language free bound patterns type)
     {pattern : Pattern} (membership : pattern ∈ patterns) :
@@ -1119,7 +1119,7 @@ private theorem rhoProc_typed_apply_ne_quoteAt
     Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
       rhoCIGSLT.costWholeAdmittedReflection.2 declarationMembership
   obtain ⟨witness⟩ :=
-    LanguageDef.reflectivePresentationWitness_of_validate_eq_nil
+    LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil
       rhoCIGSLT.costWholeLanguage declaration declarationValid
   have quoteFiltered : witness.quote ∈
       rhoCIGSLT.costWholeLanguage.terms.filter
@@ -1133,7 +1133,7 @@ private theorem rhoProc_typed_apply_ne_quoteAt
     (beq_iff_eq.mp (List.mem_filter.mp quoteFiltered).2).trans selected.symm
   have sameRule : witness.quote = rule :=
     List.inj_on_of_nodup_map
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
         rhoCIGSLT.costWholeLanguage rhoCIGSLT.costWholeLanguage_validate)
       quoteMembership membership sameLabel
   apply rhoCostStatic_processSort_ne_nameSort processColor declarationColor
@@ -1248,7 +1248,7 @@ private theorem rhoProc_collapsingRoot_is_parallel
 /-- A unique authored unary row fixes the ordered spine and both typing indices.
 The payload retains the caller's constructor predicate and binding context. -/
 private theorem hasTypeWithConstructors_unaryShape
-    {language : LanguageDef} {allowed : String → Prop}
+    {language : LanguageDef.Source} {allowed : String → Prop}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {constructor : String} {rule : GrammarRule} {parameter : String}
     {argument result : TypeExpr} {arguments : List Pattern}
@@ -1287,9 +1287,9 @@ private theorem rhoCostStatic_declaration_mem (color : CostStaticColor) :
       simp [ReflectionExtension.rhoReflectionProfile])
 
 private theorem rhoCostStatic_declaration_witness (color : CostStaticColor) :
-    Nonempty (LanguageDef.ReflectivePresentationWitness rhoCIGSLT.costWholeLanguage
+    Nonempty (LanguageDef.Source.ReflectivePresentationWitness rhoCIGSLT.costWholeLanguage
       (rhoCostStatic_declaration color)) :=
-  LanguageDef.reflectivePresentationWitness_of_validate_eq_nil _ _
+  LanguageDef.Source.reflectivePresentationWitness_of_validate_eq_nil _ _
     (Mettapedia.OSLF.MeTTaIL.Reflection.presentation_validate_eq_nil_of_validate_eq_nil
       rhoCIGSLT.costWholeAdmittedReflection.2 (rhoCostStatic_declaration_mem color))
 
@@ -2363,7 +2363,7 @@ private theorem List.map_filter_ne_eq_filter_map_of_eq_iff
         simp [discarded, imageRetained]
 
 private theorem elementsHaveType_hasType_of_mem
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {patterns : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType language free bound patterns type)
     {pattern : Pattern} (membership : pattern ∈ patterns) :

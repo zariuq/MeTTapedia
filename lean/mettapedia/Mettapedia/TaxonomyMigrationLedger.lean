@@ -2711,7 +2711,7 @@ Moved paths:
   `Mettapedia/OSLF/Framework/ImageFinite.lean`.
 
 Namespace:
-- Image-finiteness and Hennessy-Milner wrapper theorems for OSLF `LanguageDef`
+- Image-finiteness and Hennessy-Milner wrapper theorems for OSLF `LanguageDef.Source`
   reductions now live under `Mettapedia.OSLF.Framework.ImageFinite`.
 
 References repointed:

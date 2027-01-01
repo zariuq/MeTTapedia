@@ -111,7 +111,7 @@ Module CollectionWrappers {
 
 #module_roundtrip CollectionWrappers
 
-def wrapperLanguage : LanguageDef := CollectionWrappers.language.toOption.get (by decide +kernel)
+def wrapperLanguage : LanguageDef.Source := CollectionWrappers.language.toOption.get (by decide +kernel)
 
 theorem wrapper_is_authored :
     wrapperLanguage.terms.map (fun row => (row.collectionRepresentation, row.evalPolicy?)) =
@@ -137,7 +137,7 @@ def setSort : TypeExpr := .collection .hashSet itemSort
 /-! ## Literals of every kind -/
 
 /-- `CollectionLiterals`, elaborated. -/
-def language : LanguageDef := module_language_view% CollectionLiterals.language.toOption
+def language : LanguageDef.Source := module_language_view% CollectionLiterals.language.toOption
 
 theorem language_loaded : CollectionLiterals.language.toOption = some language := by decide +kernel
 
@@ -196,7 +196,7 @@ theorem sortChanging_refused :
   decide +kernel
 
 /-- `SortChangingGuard` as written. -/
-def sortChanging : LanguageDef :=
+def sortChanging : LanguageDef.Source :=
   module_language_view% (writtenLanguage SortChangingGuard.library SortChangingGuard.module)
 
 theorem sortChanging_loaded :

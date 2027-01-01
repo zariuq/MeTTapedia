@@ -161,7 +161,7 @@ want 1 "Metamath Zero on tcalc.c: one bound variable for two" "$B/mm0_tcalc" "$S
 
 say
 say "== lessons of the proof curriculum in CeTTa's tcalc language (lessons/)"
-CETTA="${CETTA:-$WS/hyperon/cetta-megalodon-source-20261104/cetta}"
+CETTA="${CETTA:-$WS/hyperon/lean-arena/cetta}"
 LOGIC="${LOGIC:-$HERE/../curriculum/logic.tcalc}"
 L="$HERE/lessons"
 R="$B/lessons_ref"

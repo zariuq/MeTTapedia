@@ -27,7 +27,7 @@ namespace CostRegionBoundaryEvidence
 /-- Evidence for the target content only. The color indexes its intended
 region use; source type/support remain raw key coordinates here. Static
 source-fibre coherence is a separate obligation of the checked region plan. -/
-structure TypedCostRegionBoundary (language : LanguageDef) (reflection : ReflectionProfile)
+structure TypedCostRegionBoundary (language : LanguageDef.Source) (reflection : ReflectionProfile)
     (color : CostStaticColor) (targetFree : FreeTypeContext) where
   boundary : CostRegionBoundary
   contentTyped : HasType language targetFree
@@ -39,7 +39,7 @@ structure TypedCostRegionBoundary (language : LanguageDef) (reflection : Reflect
     boundary.targetSupport.length boundary.content
 
 namespace TypedCostRegionBoundary
-variable {language : LanguageDef} {reflection : ReflectionProfile}
+variable {language : LanguageDef.Source} {reflection : ReflectionProfile}
   {color : CostStaticColor} {targetFree : FreeTypeContext}
 
 /-- The existing reflective object fibre is constructed from the retained evidence. -/
@@ -57,7 +57,7 @@ def openPattern (boundary : TypedCostRegionBoundary language reflection color ta
 
 end TypedCostRegionBoundary
 
-inductive TypedCostRegionBoundaryTable (language : LanguageDef) (reflection : ReflectionProfile)
+inductive TypedCostRegionBoundaryTable (language : LanguageDef.Source) (reflection : ReflectionProfile)
     (color : CostStaticColor) (targetFree : FreeTypeContext) : List CostRegionOccurrence → Type where
   | nil : TypedCostRegionBoundaryTable language reflection color targetFree []
   | cons {occurrence : CostRegionOccurrence} {occurrences : List CostRegionOccurrence}
@@ -67,7 +67,7 @@ inductive TypedCostRegionBoundaryTable (language : LanguageDef) (reflection : Re
       TypedCostRegionBoundaryTable language reflection color targetFree (occurrence :: occurrences)
 
 namespace TypedCostRegionBoundaryTable
-variable {language : LanguageDef} {reflection : ReflectionProfile}
+variable {language : LanguageDef.Source} {reflection : ReflectionProfile}
   {color : CostStaticColor} {targetFree : FreeTypeContext}
 
 def entries : {occurrences : List CostRegionOccurrence} →
@@ -101,7 +101,7 @@ theorem entries_content {occurrences : List CostRegionOccurrence}
   | nil => rfl
   | cons boundary content tail ih => simp only [entries, List.map_cons, content, ih]
 
-inductive Values (language : LanguageDef) (reflection : ReflectionProfile)
+inductive Values (language : LanguageDef.Source) (reflection : ReflectionProfile)
     (color : CostStaticColor) (targetFree : FreeTypeContext) :
     {occurrences : List CostRegionOccurrence} →
       TypedCostRegionBoundaryTable language reflection color targetFree occurrences → Type where

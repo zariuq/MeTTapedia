@@ -108,7 +108,7 @@ variable {base : BasePremiseEvaluator} {theory : Theory} {names : List String}
 language whose rewrites are those of `dkLanguage names rules` and others
 whose left sides match no encoding, a step from the encoding of a term is the
 encoding of a step of the theory. -/
-theorem stepAt_encode_sound_of_rewrites {lang : LanguageDef} {others : List RewriteRule}
+theorem stepAt_encode_sound_of_rewrites {lang : LanguageDef.Source} {others : List RewriteRule}
     (rewrites : lang.rewrites = others ++ (dkLanguage names rules).rewrites)
     (apart : ∀ rule ∈ others, ∀ term : LF.Term, matchPattern rule.left (encode term) = [])
     (presents : Presents theory rules) :
@@ -195,7 +195,7 @@ theorem stepAt_encode_sound_of_rewrites {lang : LanguageDef} {others : List Rewr
 /-- **A language with the rewrites of `dkLanguage names rules` and others
 that match no encoding steps on encodings as the theory does**, under every
 evaluator of its premises. -/
-theorem step_encode_iff_of_rewrites {lang : LanguageDef} {others : List RewriteRule}
+theorem step_encode_iff_of_rewrites {lang : LanguageDef.Source} {others : List RewriteRule}
     (rewrites : lang.rewrites = others ++ (dkLanguage names rules).rewrites)
     (apart : ∀ rule ∈ others, ∀ term : LF.Term, matchPattern rule.left (encode term) = [])
     (presents : Presents theory rules) {source : LF.Term} {target : Pattern} :
@@ -216,8 +216,8 @@ theorem step_encode_iff_of_rewrites {lang : LanguageDef} {others : List RewriteR
 /-- **A language together with the language of a theory of the λΠ-calculus
 modulo**: the sorts, the constructors and the rewrites of both, and the
 equations of the first. -/
-def withLambdaPi (first : LanguageDef) (names : List String)
-    (rules : List Dedukti.RewriteRule) : LanguageDef :=
+def withLambdaPi (first : LanguageDef.Source) (names : List String)
+    (rules : List Dedukti.RewriteRule) : LanguageDef.Source :=
   { first with
     name := first.name ++ "-with-lambda-pi-modulo"
     types := first.types ++ (dkLanguage names rules).types
@@ -226,7 +226,7 @@ def withLambdaPi (first : LanguageDef) (names : List String)
 
 /-- **The probe together with the language of a theory of the λΠ-calculus
 modulo.** -/
-def probeWithLambdaPi (names : List String) (rules : List Dedukti.RewriteRule) : LanguageDef :=
+def probeWithLambdaPi (names : List String) (rules : List Dedukti.RewriteRule) : LanguageDef.Source :=
   withLambdaPi language names rules
 
 /-- The encoding of a term is a bound variable or an application of a
@@ -347,7 +347,7 @@ theorem language_category_not_lf : ∀ rule ∈ language.terms, rule.category �
 /-- **The static equivalence of a union is that of quotation and dropping
 when that of its first language is**: the calculus brings no equation and no
 collection. -/
-theorem withLambdaPi_quoteDropOnly {first : LanguageDef} (only : QuoteDropOnly first) :
+theorem withLambdaPi_quoteDropOnly {first : LanguageDef.Source} (only : QuoteDropOnly first) :
     QuoteDropOnly (withLambdaPi first names rules) where
   equations := only.equations
   noBags := List.any_eq_false.mpr fun rule member => by
@@ -366,7 +366,7 @@ theorem withLambdaPi_quoteDropOnly {first : LanguageDef} (only : QuoteDropOnly f
     · rw [(dkLanguage_terms_plain rule inCalculus).1]
       exact Bool.false_ne_true
 
-theorem withLambdaPi_quoteDropSorted {first : LanguageDef} (sorted : QuoteDropSorted first) :
+theorem withLambdaPi_quoteDropSorted {first : LanguageDef.Source} (sorted : QuoteDropSorted first) :
     QuoteDropSorted (withLambdaPi first names rules) where
   quote := fun rule member label => by
     rcases List.mem_append.mp member with inFirst | inCalculus
@@ -384,7 +384,7 @@ theorem probeWithLambdaPi_quoteDropOnly : QuoteDropOnly (probeWithLambdaPi names
 
 /-- **The constructors of some sorts of a language are those of a smaller
 language, and take arguments of those sorts.** -/
-def SortsFrom (lang smaller : LanguageDef) (sorts : List String) : Prop :=
+def SortsFrom (lang smaller : LanguageDef.Source) (sorts : List String) : Prop :=
   ∀ rule ∈ lang.terms, rule.category ∈ sorts →
     rule ∈ smaller.terms ∧
       ∀ parameter ∈ rule.params, ∀ expected ∈ parameterType? parameter,
@@ -392,7 +392,7 @@ def SortsFrom (lang smaller : LanguageDef) (sorts : List String) : Prop :=
 
 /-- **Positive**: the sorts of the calculus, in a union with a language that
 has no constructor of those sorts. -/
-theorem withLambdaPi_lfSorts_from {first : LanguageDef}
+theorem withLambdaPi_lfSorts_from {first : LanguageDef.Source}
     (categories : ∀ rule ∈ first.terms, rule.category ∉ lfSorts) :
     SortsFrom (withLambdaPi first names rules) (dkLanguage names rules) lfSorts := by
   intro rule member category
@@ -430,7 +430,7 @@ theorem probeWithLambdaPi_atom_not_from :
 
 /-- Sorts whose constructors are those of a language without quotation are
 apart from quotation. -/
-theorem SortsFrom.apart {lang smaller : LanguageDef} {sorts : List String}
+theorem SortsFrom.apart {lang smaller : LanguageDef.Source} {sorts : List String}
     (closed : SortsFrom lang smaller sorts)
     (unquoted : ∀ rule ∈ smaller.terms, rule.label ≠ "prime-quote") :
     ApartFromQuotation lang sorts :=
@@ -440,7 +440,7 @@ theorem SortsFrom.apart {lang smaller : LanguageDef} {sorts : List String}
 mutual
   /-- **A term of sorts whose constructors are those of a smaller language is
   a term of the smaller language.** -/
-  theorem hasType_of_sortsFrom {lang smaller : LanguageDef} {sorts : List String}
+  theorem hasType_of_sortsFrom {lang smaller : LanguageDef.Source} {sorts : List String}
       (closed : SortsFrom lang smaller sorts) {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr} (typed : HasType lang free bound pattern type)
       (inSorts : resultIn sorts type = true) (object : isObjectPattern pattern = true) :
@@ -479,7 +479,7 @@ mutual
           (elements_of_sortsFrom closed elementsTyped (by simpa [resultIn] using element)
             object.2)
 
-  theorem arguments_of_sortsFrom {lang smaller : LanguageDef} {sorts : List String}
+  theorem arguments_of_sortsFrom {lang smaller : LanguageDef.Source} {sorts : List String}
       (closed : SortsFrom lang smaller sorts) {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes lang free bound arguments parameters)
@@ -497,7 +497,7 @@ mutual
           (arguments_of_sortsFrom closed argumentsTyped
             (fun parameter member => inSorts parameter (List.mem_cons_of_mem _ member)) object.2)
 
-  theorem elements_of_sortsFrom {lang smaller : LanguageDef} {sorts : List String}
+  theorem elements_of_sortsFrom {lang smaller : LanguageDef.Source} {sorts : List String}
       (closed : SortsFrom lang smaller sorts) {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType lang free bound elements elementType)
@@ -522,7 +522,7 @@ apart from what else it has**: it has the constructors of the calculus and no
 other constructor of its sorts; its rewrites are those of the calculus and
 others that match no encoding; and at the sort of the terms of the calculus
 its static equivalence is identity. -/
-structure CarriesLambdaPi (lang : LanguageDef) (names : List String)
+structure CarriesLambdaPi (lang : LanguageDef.Source) (names : List String)
     (rules : List Dedukti.RewriteRule) : Prop where
   includes : ∀ rule ∈ (dkLanguage names rules).terms, rule ∈ lang.terms
   sorts : SortsFrom lang (dkLanguage names rules) lfSorts
@@ -536,7 +536,7 @@ structure CarriesLambdaPi (lang : LanguageDef) (names : List String)
 /-- A language whose static equivalence is that of quotation and dropping
 carries the calculus when it has its constructors, no other constructor of
 its sorts, and no other rewrite that matches an encoding. -/
-theorem CarriesLambdaPi.of_quoteDrop {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem CarriesLambdaPi.of_quoteDrop {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (sorted : QuoteDropSorted lang)
     (includes : ∀ rule ∈ (dkLanguage names rules).terms, rule ∈ lang.terms)
     (sorts : SortsFrom lang (dkLanguage names rules) lfSorts)
@@ -566,7 +566,7 @@ theorem dkLanguage_carries (names : List String) (rules : List Dedukti.RewriteRu
 /-- **Positive**: a union with a language whose static equivalence is that of
 quotation and dropping, which has no constructor of the sorts of the calculus
 and no rewrite that matches an encoding. -/
-theorem withLambdaPi_carries {first : LanguageDef} (only : QuoteDropOnly first)
+theorem withLambdaPi_carries {first : LanguageDef.Source} (only : QuoteDropOnly first)
     (sorted : QuoteDropSorted first)
     (categories : ∀ rule ∈ first.terms, rule.category ∉ lfSorts)
     (apart : ∀ rule ∈ first.rewrites, ∀ term : LF.Term,
@@ -591,7 +591,7 @@ theorem language_not_carries : ¬ CarriesLambdaPi language names rules := by
 
 namespace CarriesLambdaPi
 
-variable {lang : LanguageDef}
+variable {lang : LanguageDef.Source}
 
 /-- **The steps of such a language on encodings are the steps of the
 theory**, under every evaluator of the premises. -/
@@ -643,7 +643,7 @@ end CarriesLambdaPi
 /-- **The encoding, as a map into a language that carries the calculus**:
 from the theory on the terms of one scope, as `dkLanguage names rules` has
 them. -/
-def lambdaPiMap {lang : LanguageDef} (base : BasePremiseEvaluator) (theory : Theory)
+def lambdaPiMap {lang : LanguageDef.Source} (base : BasePremiseEvaluator) (theory : Theory)
     (carries : CarriesLambdaPi lang names rules) (valid : lang.validate = []) (depth : Nat) :
     ContextMap (encodedRewriting theory (dkLanguage names rules) depth).termsAlone
       (contextTheory base ⟨lang, valid⟩) :=
@@ -655,7 +655,7 @@ def lambdaPiMap {lang : LanguageDef} (base : BasePremiseEvaluator) (theory : The
 /-- **Under every evaluator the encoding into a language that carries the
 calculus is hosting**: it identifies no two terms, and the transitions of the
 image of a term are the images of its steps. -/
-theorem lambdaPiMap_hosting {lang : LanguageDef} (presents : Presents theory rules)
+theorem lambdaPiMap_hosting {lang : LanguageDef.Source} (presents : Presents theory rules)
     (carries : CarriesLambdaPi lang names rules) (valid : lang.validate = [])
     (base : BasePremiseEvaluator) (depth : Nat) :
     (lambdaPiMap base theory carries valid depth).Hosting := by
@@ -705,7 +705,7 @@ theorem contextTheory_not_scopesOf (base : BasePremiseEvaluator)
   have distinct : (⟨.base "a", []⟩ : Contexts.Interface) ≠ ⟨.base "b", []⟩ := by simp
   exact distinct ((Equiv.cast interfaces).injective (Subsingleton.elim _ _))
 
-theorem CarriesLambdaPi.hostsEvery {lang : LanguageDef}
+theorem CarriesLambdaPi.hostsEvery {lang : LanguageDef.Source}
     (carries : CarriesLambdaPi lang names rules) (presents : Presents theory rules)
     (valid : lang.validate = []) (base : BasePremiseEvaluator) :
     HostsEvery (contextTheory base ⟨lang, valid⟩) (ScopesOf theory names rules) := by
@@ -716,7 +716,7 @@ theorem CarriesLambdaPi.hostsEvery {lang : LanguageDef}
 /-- **The sentence for a language that carries a theory of the λΠ-calculus
 modulo**: under every evaluator of its premises, it is a host of the scopes
 of the theory, on terms. -/
-theorem CarriesLambdaPi.hostOf_scopes {lang : LanguageDef}
+theorem CarriesLambdaPi.hostOf_scopes {lang : LanguageDef.Source}
     (carries : CarriesLambdaPi lang names rules) (presents : Presents theory rules)
     (valid : lang.validate = []) (base : BasePremiseEvaluator) :
     HostOf (contextTheory base ⟨lang, valid⟩) (ScopesOf theory names rules) .terms .hosting :=
@@ -725,7 +725,7 @@ theorem CarriesLambdaPi.hostOf_scopes {lang : LanguageDef}
 /-- **One step of the theory is one step of the language**: a reduction of
 `count` steps of the theory is a reduction of `count` steps of the language,
 under every evaluator. -/
-theorem lambdaPi_steps {lang : LanguageDef} (presents : Presents theory rules)
+theorem lambdaPi_steps {lang : LanguageDef.Source} (presents : Presents theory rules)
     (carries : CarriesLambdaPi lang names rules) (valid : lang.validate = [])
     (base : BasePremiseEvaluator) {depth count : Nat}
     {first final : (encodedRewriting theory (dkLanguage names rules) depth).Term}
@@ -828,13 +828,13 @@ theorem pure_presents : Presents Theory.empty [] where
 
 /-- The terms of the growing sequence, as terms of a language that carries
 the calculus. -/
-def grownCarriedTerm {lang : LanguageDef} (carries : CarriesLambdaPi lang names rules)
+def grownCarriedTerm {lang : LanguageDef.Source} (carries : CarriesLambdaPi lang names rules)
     (count : Nat) : Contexts.Term lang (termInterface 0) :=
   ⟨encode (grown count), carries.encodedAt_iff.mpr (grownTerm Theory.empty names rules count).2⟩
 
 /-- **Beta alone grows the sequence, in every language that carries the
 calculus and under every evaluator.** -/
-theorem grownCarried_step {lang : LanguageDef} (base : BasePremiseEvaluator)
+theorem grownCarried_step {lang : LanguageDef.Source} (base : BasePremiseEvaluator)
     (carries : CarriesLambdaPi lang names rules) (count : Nat) :
     TermStep base lang (grownCarriedTerm carries count)
       (grownCarriedTerm carries (count + 1)) := by
@@ -847,7 +847,7 @@ theorem grownCarried_step {lang : LanguageDef} (base : BasePremiseEvaluator)
   rw [rewrites]
   exact List.mem_append_right others (List.mem_append_left _ fixed)
 
-theorem grownCarried_steps {lang : LanguageDef} (base : BasePremiseEvaluator)
+theorem grownCarried_steps {lang : LanguageDef.Source} (base : BasePremiseEvaluator)
     (carries : CarriesLambdaPi lang names rules) (valid : lang.validate = []) (count : Nat) :
     ∀ start : Nat, (contextTheory base ⟨lang, valid⟩).Steps count
       (grownCarriedTerm carries start) (grownCarriedTerm carries (start + count)) := by
@@ -861,7 +861,7 @@ theorem grownCarried_steps {lang : LanguageDef} (base : BasePremiseEvaluator)
 
 /-- **Under every evaluator, the one that answers nothing included, a
 language that carries the calculus has no rank.** -/
-theorem CarriesLambdaPi.not_rank {lang : LanguageDef}
+theorem CarriesLambdaPi.not_rank {lang : LanguageDef.Source}
     (carries : CarriesLambdaPi lang names rules) (valid : lang.validate = [])
     (base : BasePremiseEvaluator) : IsEmpty (contextTheory base ⟨lang, valid⟩).Rank := by
   refine ⟨fun ranked => ?_⟩
@@ -907,10 +907,10 @@ scoped macro "check_probe_rewrite" typeNames:ident signatures:ident labels:ident
       MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
       MeTTaZero.evaluationRequestPattern, MeTTaZero.evaluationAnswerPattern,
       MeTTaZero.metavariable,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt])
@@ -934,10 +934,10 @@ scoped macro "check_calculus_rewrite" typeNames:ident signatures:ident labels:id
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft,
       declaredRule, toPattern, metaName_zero, metaName_one, chooseLeft, chooseRight,
       Dedukti.choose, chooseName, termArrow, termOf, arr, encode, nameLabel,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt])
@@ -946,7 +946,7 @@ scoped macro "check_calculus_rewrite" typeNames:ident signatures:ident labels:id
 
 /-- **The probe together with the pure calculus**: no constant and no
 declared rule; beta and the congruences. -/
-def pureUnion : LanguageDef := probeWithLambdaPi [] []
+def pureUnion : LanguageDef.Source := probeWithLambdaPi [] []
 
 theorem pureUnion_typeNames : pureUnion.typeNames =
     ["Atom", "Space", "Process", "Alternatives", "CandidateName", "CandidateReceipt", "LFSort",
@@ -986,25 +986,23 @@ theorem pureUnion_probe_checked :
 theorem pureUnion_calculus_checked :
     ∀ rewrite ∈ (dkLanguage [] []).rewrites,
       RewriteValidationCertificate.check pureUnion rewrite = true := by
-  intro rewrite member
-  simp only [dkLanguage, fixedRules, List.mapIdx_nil, List.append_nil, List.mem_cons,
-    List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    check_calculus_rewrite pureUnion_typeNames pureUnion_signatures pureUnion_labels
+  exact List.all_eq_true.mp (by decide +kernel :
+    (dkLanguage [] []).rewrites.all
+      (RewriteValidationCertificate.check pureUnion) = true)
 
 /-- **The union with the pure calculus passes the declaration gate.** -/
 theorem pureUnion_validate : pureUnion.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          pureUnion.equations.all (LanguageDef.plainEquationOk pureUnion) = true)
+          pureUnion.equations.all (LanguageDef.Source.plainEquationOk pureUnion) = true)
         equation member)
   · intro rewrite member
     refine RewriteValidationCertificate.validateRewrite_eq_nil_of_check (by decide +kernel) ?_
@@ -1024,7 +1022,7 @@ theorem pureUnion_hostOf_scopes (base : BasePremiseEvaluator) :
 
 /-- **The probe together with the calculus with choice**: one constant and
 the two rules `choose x y ⟶ x` and `choose x y ⟶ y`. -/
-def choiceUnion : LanguageDef := probeWithLambdaPi [chooseName] [chooseLeft, chooseRight]
+def choiceUnion : LanguageDef.Source := probeWithLambdaPi [chooseName] [chooseLeft, chooseRight]
 
 theorem choiceUnion_typeNames : choiceUnion.typeNames =
     ["Atom", "Space", "Process", "Alternatives", "CandidateName", "CandidateReceipt", "LFSort",
@@ -1066,26 +1064,24 @@ theorem choiceUnion_probe_checked :
 theorem choiceUnion_calculus_checked :
     ∀ rewrite ∈ (dkLanguage [chooseName] [chooseLeft, chooseRight]).rewrites,
       RewriteValidationCertificate.check choiceUnion rewrite = true := by
-  intro rewrite member
-  simp only [dkLanguage, fixedRules, List.mapIdx_cons, List.mapIdx_nil, List.cons_append,
-    List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    check_calculus_rewrite choiceUnion_typeNames choiceUnion_signatures choiceUnion_labels
+  exact List.all_eq_true.mp (by decide +kernel :
+    (dkLanguage [chooseName] [chooseLeft, chooseRight]).rewrites.all
+      (RewriteValidationCertificate.check choiceUnion) = true)
 
 /-- **The union with the calculus with choice passes the declaration
 gate.** -/
 theorem choiceUnion_validate : choiceUnion.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          choiceUnion.equations.all (LanguageDef.plainEquationOk choiceUnion) = true)
+          choiceUnion.equations.all (LanguageDef.Source.plainEquationOk choiceUnion) = true)
         equation member)
   · intro rewrite member
     refine RewriteValidationCertificate.validateRewrite_eq_nil_of_check (by decide +kernel) ?_
@@ -1151,7 +1147,7 @@ theorem choiceUnion_branches (base : BasePremiseEvaluator) :
 
 /-- **The probe together with the theory of an encoding of higher-order
 logic**: eight constants and the rule `term (arr a b) ⟶ term a → term b`. -/
-def holUnion : LanguageDef := probeWithLambdaPi holNames [termArrow]
+def holUnion : LanguageDef.Source := probeWithLambdaPi holNames [termArrow]
 
 theorem holUnion_typeNames : holUnion.typeNames =
     ["Atom", "Space", "Process", "Alternatives", "CandidateName", "CandidateReceipt", "LFSort",
@@ -1194,26 +1190,24 @@ theorem holUnion_probe_checked :
 theorem holUnion_calculus_checked :
     ∀ rewrite ∈ (dkLanguage holNames [termArrow]).rewrites,
       RewriteValidationCertificate.check holUnion rewrite = true := by
-  intro rewrite member
-  simp only [dkLanguage, fixedRules, List.mapIdx_cons, List.mapIdx_nil, List.cons_append,
-    List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    check_calculus_rewrite holUnion_typeNames holUnion_signatures holUnion_labels
+  exact List.all_eq_true.mp (by decide +kernel :
+    (dkLanguage holNames [termArrow]).rewrites.all
+      (RewriteValidationCertificate.check holUnion) = true)
 
 /-- **The union with the theory of the encoding of higher-order logic passes
 the declaration gate.** -/
 theorem holUnion_validate : holUnion.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          holUnion.equations.all (LanguageDef.plainEquationOk holUnion) = true)
+          holUnion.equations.all (LanguageDef.Source.plainEquationOk holUnion) = true)
         equation member)
   · intro rewrite member
     refine RewriteValidationCertificate.validateRewrite_eq_nil_of_check (by decide +kernel) ?_

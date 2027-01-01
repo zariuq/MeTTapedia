@@ -14,8 +14,11 @@ about its parameters and type formers in the current environment (`LeanDecl.clai
 about its constructors in the current environment extended by its type formers
 (`LeanDecl.typeClaims`, `LeanDecl.typesEnv`). A block of `partial` or `unsafe` definitions sends
 its types' judgments in the current environment and its values' in the current environment
-extended by the whole block. The owner checks the rest itself, by syntax and lookups
-(`LeanDecl.Checks`): fresh and distinct names, the policy (under an axiom whitelist, the standard
+extended by the whole block. A value's own delta law can prove a conversion in this latter
+environment. The owner therefore also requires a structural introduction of every body,
+with tier-0 evidence for the conversions of types and primitive side conditions
+(`BodyClaims`). The remaining checks in `LeanDecl.Checks` cover fresh and distinct names,
+the policy (under an axiom whitelist, the standard
 axioms' canonical statements), universe parameters in scope, a mutual block's values closed, a
 theorem's type a proposition, the quotient declared once and after `Eq`, and an inductive block's
 check over the judgments it lists and how the block is laid out (`Block.LaidOut`: the parameters
@@ -98,8 +101,28 @@ def LeanDecl.typeClaims : LeanDecl → List DeclClaim
   | .mutualD U s defs => defs.map fun d => ⟨U, s, [], d.value, d.value, d.type⟩
   | _ => []
 
-/-- **The owner's own checks**, by syntax and lookups. -/
-def LeanDecl.Checks (policy : AxiomPolicy) (E : Spec.Env) (eqs : Equation → Prop) :
+open Classical in
+/-- **The tier-0 kernel accepts a claim** in the table of an environment, in the claim frame `fr`:
+a proof checked by matching each node's rule against its children, from cited terms. -/
+def Accepted (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (eqs : Equation → Prop)
+    (fr : Frame) (c : DeclClaim) : Prop :=
+  ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
+    ProofReconstruction.checkImplicit (matcherOf (extTable ext pg E eqs c.U c.safety) fr
+      (extTable_determined ext pg E eqs c.U c.safety)) gs proof root (encJX c.Γ c.e c.e' c.A) = true
+
+/-- Each constituent is introduced by its own syntax. The obligations
+for recasting a type and for the primitive rules are tier-0 claims
+in the temporary signature of the group. -/
+def BodyClaims (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (eqs : Equation → Prop)
+    (fr : Frame) (U : Nat) (s : DefinitionSafety) (defs : List MutualDef) : Prop :=
+  ∀ d ∈ defs, Introduced {BodyRules.earlier ext pg E eqs with
+    equality := fun u mode Γ x y A => Accepted ext pg E eqs fr ⟨u,mode,Γ,x,y,A⟩}
+    U s [] d.value d.type
+
+/-- The owner's syntax, policy and name checks, with the structural
+introduction required of a simultaneous declaration. -/
+def LeanDecl.Checks (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (fr : Frame)
+    (E : Spec.Env) (eqs : Equation → Prop) :
     LeanDecl → Prop
   | .axiomD nm U ty isUnsafe _ => E.lookup nm = none ∧ axiomAllowed policy nm isUnsafe ∧
       (policy.allowedAxioms.isSome = true → StdAxiomCanonical E nm U ty) ∧ ty.LevelWF U
@@ -115,14 +138,15 @@ def LeanDecl.Checks (policy : AxiomPolicy) (E : Spec.Env) (eqs : Equation → Pr
       (∀ ci ∈ blockInfos decl isUnsafe, E.lookup ci.name = none) ∧
       ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup ∧
       Block.WF (Block.Judgment.ofList csE) (Block.InEnvOf E eqs (safetyOf isUnsafe))
-        (Block.Judgment.ofList csT) decl ∧
+        (Block.Judgment.ofList csT) decl isUnsafe ∧
       Block.LaidOut (Block.InEnvOf E eqs (safetyOf isUnsafe)) decl
   | .mutualD U s defs => defs ≠ [] ∧ s ≠ .safe ∧
       ((s = .unsafe → policy.allowUnsafe = true) ∧ (s = .partial → policy.allowPartial = true)) ∧
       (∀ ci ∈ mutualInfos U s defs, isQuotFamily ci.name = false) ∧
       (∀ ci ∈ mutualInfos U s defs, E.lookup ci.name = none) ∧
       ((mutualInfos U s defs).map ConstInfo.name).Nodup ∧ (∀ d ∈ defs, d.type.LevelWF U) ∧
-      (∀ d ∈ defs, d.value.LevelWF U) ∧ (∀ d ∈ defs, d.value.ClosedN 0)
+      (∀ d ∈ defs, d.value.LevelWF U) ∧ (∀ d ∈ defs, d.value.ClosedN 0) ∧
+      BodyClaims ext pg ((mutualInfos U s defs).foldl Spec.Env.extend E) eqs fr U s defs
 
 /-- **The rule generators a declaration installs**: its records, and for the quotient and an
 inductive block their equations. -/
@@ -137,15 +161,6 @@ def LeanDecl.install (E : Spec.Env) (eqs : Equation → Prop) : LeanDecl → Spe
         fun df => eqs df ∨ df ∈ blockEqns decl isUnsafe)
   | .mutualD U s defs => ((mutualInfos U s defs).foldl Spec.Env.extend E, eqs)
 
-open Classical in
-/-- **The tier-0 kernel accepts a claim** in the table of an environment, in the claim frame `fr`:
-a proof checked by matching each node's rule against its children, from cited terms. -/
-def Accepted (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (eqs : Equation → Prop)
-    (fr : Frame) (c : DeclClaim) : Prop :=
-  ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-    ProofReconstruction.checkImplicit (matcherOf (extTable ext pg E eqs c.U c.safety) fr
-      (extTable_determined ext pg E eqs c.U c.safety)) gs proof root (encJX c.Γ c.e c.e' c.A) = true
-
 variable {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPolicy} {fr : Frame}
 
 /-- A claim is accepted exactly when the specification derives it. -/
@@ -155,6 +170,20 @@ theorem accepted_iff {E : Spec.Env} {eqs : Equation → Prop} (closed : Spec.Env
   classical
   exact accepts_iff_typedDefEq (Γ := c.Γ) closed fr (levels_nodup c.Γ.length)
     (levels_length c.Γ.length) c.e c.e' c.A
+
+/-- Closedness makes each of the owner's embedded judgments
+equivalent to the corresponding specification judgment. -/
+theorem bodyClaims_iff {E : Spec.Env} {eqs : Equation → Prop} {U : Nat}
+    {s : DefinitionSafety} {defs : List MutualDef} (closed : Spec.EnvClosed E eqs) :
+    BodyClaims ext pg E eqs fr U s defs ↔
+      ∀ d ∈ defs, IntroducedAt ext pg E eqs U s [] d.value d.type := by
+  have same : (fun u mode Γ x y A => Accepted ext pg E eqs fr ⟨u,mode,Γ,x,y,A⟩) =
+      TypedDefEq ext pg E eqs := by
+    funext u mode Γ x y A
+    exact propext (accepted_iff closed ⟨u,mode,Γ,x,y,A⟩)
+  unfold BodyClaims
+  rw [same]
+  rfl
 
 /-- The claims of an inductive block's check are accepted exactly when they are instances of the
 specification's judgment. -/
@@ -170,7 +199,7 @@ theorem accepted_block_iff {E : Spec.Env} {eqs : Equation → Prop} (closed : Sp
 specification's judgment in that environment. -/
 theorem typesEnv_closed {E : Spec.Env} {eqs : Equation → Prop} (closed : Spec.EnvClosed E eqs)
     {s : DefinitionSafety} {isUnsafe : Bool} {decl : InductDecl} {inEnv : InductDecl → Prop}
-    {JT : Block.Judgment} (h : Block.WF (typedJ ext pg E eqs s) inEnv JT decl) :
+    {JT : Block.Judgment} (h : Block.WF (typedJ ext pg E eqs s) inEnv JT decl isUnsafe) :
     Spec.EnvClosed ((typeInfos decl isUnsafe).foldl Spec.Env.extend E) eqs :=
   closed.foldl_extend (h.typeInfos_closed (typedJ_closed closed) isUnsafe)
     (fun ci hci => blockInfos_noDelta decl isUnsafe ci (typeInfos_sublist decl isUnsafe ci hci))
@@ -193,7 +222,7 @@ theorem mutualEnv_closed {E : Spec.Env} {eqs : Equation → Prop} (closed : Spec
 its rule generators. -/
 inductive OwnerStep (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (fr : Frame) :
     (Spec.Env × (Equation → Prop)) → (Spec.Env × (Equation → Prop)) → Prop where
-  | admit {E eqs} (d : LeanDecl) (checks : d.Checks policy E eqs)
+  | admit {E eqs} (d : LeanDecl) (checks : d.Checks ext pg policy fr E eqs)
       (accepted : ∀ c ∈ d.claims, Accepted ext pg E eqs fr c)
       (acceptedT : ∀ c ∈ d.typeClaims, Accepted ext pg (d.typesEnv E) eqs fr c) :
       OwnerStep ext pg policy fr (E, eqs) (d.install E eqs)
@@ -209,7 +238,7 @@ inductive OwnerHistory (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy
 /-- The owner admits a declaration at a state: its checks hold and its claims are accepted. -/
 def Admits (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (fr : Frame) (d : LeanDecl)
     (st : Spec.Env × (Equation → Prop)) : Prop :=
-  d.Checks policy st.1 st.2 ∧ (∀ c ∈ d.claims, Accepted ext pg st.1 st.2 fr c) ∧
+  d.Checks ext pg policy fr st.1 st.2 ∧ (∀ c ∈ d.claims, Accepted ext pg st.1 st.2 fr c) ∧
     ∀ c ∈ d.typeClaims, Accepted ext pg (d.typesEnv st.1) st.2 fr c
 
 theorem ownerStep_iff_admits {st st' : Spec.Env × (Equation → Prop)} :
@@ -252,22 +281,20 @@ theorem OwnerStep.iff_typedDeclStep {E : Spec.Env} {eqs : Equation → Prop}
       obtain ⟨h1, h2, h3, h4, h5, h6⟩ := checks
       have hE := (accepted_block_iff closed (safetyOf isUnsafe) csE).mp acc
       have hW : Block.WF (typedJ ext pg E eqs (safetyOf isUnsafe))
-          (Block.InEnvOf E eqs (safetyOf isUnsafe)) (Block.Judgment.ofList csT) decl :=
+          (Block.InEnvOf E eqs (safetyOf isUnsafe)) (Block.Judgment.ofList csT) decl isUnsafe :=
         h5.mono (Block.of_ofList hE) (fun _ h => h) (fun _ _ _ _ _ h => h)
       have hT := (accepted_block_iff (typesEnv_closed (isUnsafe := isUnsafe) closed hW)
         (safetyOf isUnsafe) csT).mp accT
       exact .addInductive isUnsafe decl h1 h2 h3 h4 (Block.WF.of_claims hE hT h5) h6
     | mutualD U s defs =>
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := checks
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, introduced⟩ := checks
       have hty : ∀ d ∈ defs, TypedDefEq ext pg E eqs U s [] d.type d.type (.sort d.level) :=
         fun d hd => acc' ⟨U, s, [], d.type, d.type, .sort d.level⟩
           (List.mem_map_of_mem (f := fun d : MutualDef =>
             (⟨U, s, [], d.type, d.type, .sort d.level⟩ : DeclClaim)) hd)
       have hc := mutualEnv_closed closed hty h9
-      exact .addMutual U s defs h1 h2 h3 h4 h5 h6 h7 h8 h9 hty fun d hd =>
-        (accepted_iff hc ⟨U, s, [], d.value, d.value, d.type⟩).mp
-          (accT _ (List.mem_map_of_mem (f := fun d : MutualDef =>
-            (⟨U, s, [], d.value, d.value, d.type⟩ : DeclClaim)) hd))
+      exact .addMutual U s defs h1 h2 h3 h4 h5 h6 h7 h8 h9 hty
+        ((bodyClaims_iff hc).mp introduced)
   · intro h
     have acc : ∀ {d : LeanDecl},
         (∀ c ∈ d.claims, TypedDefEq ext pg E eqs c.U c.safety c.Γ c.e c.e' c.A) →
@@ -304,12 +331,14 @@ theorem OwnerStep.iff_typedDeclStep {E : Spec.Env} {eqs : Equation → Prop}
     | addMutual U s defs hne hs hpol hnotq hfresh hnodup hscopeT hscopeV hclosedV hty hval =>
       have hc := mutualEnv_closed closed hty hclosedV
       refine .admit (.mutualD U s defs)
-        ⟨hne, hs, hpol, hnotq, hfresh, hnodup, hscopeT, hscopeV, hclosedV⟩ ?_ ?_
+        ⟨hne, hs, hpol, hnotq, hfresh, hnodup, hscopeT, hscopeV, hclosedV,
+          (bodyClaims_iff hc).mpr hval⟩ ?_ ?_
       · simp only [LeanDecl.claims, List.forall_mem_map]
         exact fun d hd => (accepted_iff closed ⟨U, s, [], d.type, d.type, .sort d.level⟩).mpr
           (hty d hd)
       · simp only [LeanDecl.typeClaims, LeanDecl.typesEnv, List.forall_mem_map]
-        exact fun d hd => (accepted_iff hc ⟨U, s, [], d.value, d.value, d.type⟩).mpr (hval d hd)
+        exact fun d hd => (accepted_iff hc ⟨U, s, [], d.value, d.value, d.type⟩).mpr
+          (IntroducedAt.typed (hval d hd))
 
 /-- **The owner's histories reach exactly the environments the specification's admission
 reaches**, from any closed environment, in particular the empty one. -/

@@ -83,7 +83,7 @@ def rootRule : RewriteRule :=
 /-- **The candidate with an ambient space**: the candidate in which atoms
 reduce, without the run constructor and without the rewrites about a run, and
 with one rewrite for the root step of an atom. -/
-def ambient : LanguageDef :=
+def ambient : LanguageDef.Source :=
   { name := "metta-prime-ambient-space"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms :=
@@ -136,10 +136,10 @@ theorem ambient_rewrites_checked :
       ambient_typeNames, ambient_signatures, ambient_labels,
       betaRule, betaLeft, appFunctionRule, appArgumentRule, piDomainRule, piBodyRule,
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, rootRule, rootPremise,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -230,7 +230,7 @@ def ambientEvaluator (space : Pattern) : BasePremiseEvaluator := fun _ bindings 
   | _ => []
 
 /-- What the evaluator at a space answers to the premise of the root step. -/
-theorem ambientEvaluator_rootPremise (space : Pattern) (lang : LanguageDef) (bindings : Bindings) :
+theorem ambientEvaluator_rootPremise (space : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) :
     ambientEvaluator space lang bindings rootPremise =
       (matchResults (contract space) (contract (applyBindings bindings (.fvar "subject")))).map
         fun result => ("answer", result) :: bindings :=
@@ -239,7 +239,7 @@ theorem ambientEvaluator_rootPremise (space : Pattern) (lang : LanguageDef) (bin
 /-- **The evaluator at a space is the matching evaluator with its space
 fixed**: the matching evaluator answers the run premise as the member at the
 space that the run binds answers the premise of the root step. -/
-theorem matchingEvaluator_run_eq_ambient (lang : LanguageDef) (bindings : Bindings) :
+theorem matchingEvaluator_run_eq_ambient (lang : LanguageDef.Source) (bindings : Bindings) :
     matchingEvaluator lang bindings runPremise =
       ambientEvaluator (applyBindings bindings (.fvar "space")) lang bindings rootPremise :=
   rfl
@@ -255,7 +255,7 @@ theorem ambientEvaluator_congr {first second : Pattern} (same : contract first =
 /-- **Negative**: where the space stores no atom the evaluator answers
 nothing, whatever the premise. -/
 theorem ambientEvaluator_of_stores_nothing {space : Pattern}
-    (empty : storedAtoms (contract space) = []) (lang : LanguageDef) (bindings : Bindings)
+    (empty : storedAtoms (contract space) = []) (lang : LanguageDef.Source) (bindings : Bindings)
     (premise : Premise) : ambientEvaluator space lang bindings premise = [] := by
   unfold ambientEvaluator
   split
@@ -283,7 +283,7 @@ theorem ambient_premises : ∀ premise ∈ presentedPremises ambient,
 /-- **The evaluator at a space respects the static equivalence**, in every
 language whose static equivalence is that of quotation and dropping and whose
 premises are the premise of the root step or congruences. -/
-theorem ambientEvaluator_respectsStatics_of_premises {lang : LanguageDef}
+theorem ambientEvaluator_respectsStatics_of_premises {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang)
     (premises : ∀ premise ∈ presentedPremises lang,
       premise = rootPremise ∨ ∃ source target, premise = .congruence source target)

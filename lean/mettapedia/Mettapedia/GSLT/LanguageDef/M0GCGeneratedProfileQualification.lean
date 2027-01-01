@@ -133,7 +133,7 @@ def SourceArtifact.expectedSymbols (source : SourceArtifact) :
 
 def SourceArtifact.definition (source : SourceArtifact) :
     CalculusLanguageDef where
-  toLanguageDef :=
+  toSource :=
     { name := "M0GC semantic-softtype source profile"
       types := [TypeDecl.plain "Datum"]
       terms := source.constructors.map constructorDeclaration

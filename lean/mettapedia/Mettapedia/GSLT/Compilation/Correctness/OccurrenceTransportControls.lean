@@ -34,9 +34,9 @@ def parent (params : List (String × TypeExpr)) : RewriteRule :=
 
 def aliasLaw : Equation := ⟨"Alias",[],[],b,a,some ⟨[],[]⟩⟩
 
-def earlier := LanguageDef.ofCore "Earlier" [.plain "T",.plain "V",.plain "H"]
+def earlier := LanguageDef.Source.ofRows "Earlier" [.plain "T",.plain "V",.plain "H"]
   [constant "A",constant "B"] [aliasLaw] [child "Use",parent [("v",v),("h",h)]]
-def later := LanguageDef.ofCore "Later" [.plain "T",.plain "V",.plain "H"]
+def later := LanguageDef.Source.ofRows "Later" [.plain "T",.plain "V",.plain "H"]
   [constant "C",constant "A",constant "B"] [aliasLaw]
   [parent [("x",h),("y",v),("z",v)],child "Left",child "Right"]
 
@@ -182,14 +182,14 @@ private theorem checked :
     (OpenTypingSearch.typed earlier .empty) pairTest [v,h] obj obj b a
     (changed.relabel before)).sound 17 (by decide +kernel)
 
-theorem obligations (l : LanguageDef) (env : RelationEnv) (U : EquationClosure.Theory) :
+theorem obligations (l : LanguageDef.Source) (env : RelationEnv) (U : EquationClosure.Theory) :
     changed.ports.available env l U ↔ [b] ∈ env.tuples "ok" [a] ∧ U.r b a := by
   have calls : changed.ports.queries = [otherClaim.use,otherClaim.use] := by decide +kernel
   have eqs : changed.ports.equalities =
       [(a,a),(b,b),(b,a),(b,b),(a,a),(b,b),(b,a),(b,b)] := by decide +kernel
   rw [ConversionReads.Ports.available,calls,eqs]
   simp [ConversionReads.Accepts,RelationReads.Available,otherClaim,builtinRelationTuples]
-theorem installed (l : LanguageDef) (decl : aliasLaw ∈ l.equations) : (equivalentSetoid offered l).r b a := by
+theorem installed (l : LanguageDef.Source) (decl : aliasLaw ∈ l.equations) : (equivalentSetoid offered l).r b a := by
   have used : EquationClosure.Instance .schematic offered l (equivalentSetoid offered l)
       aliasLaw .forward 0 b a := by
     unfold EquationClosure.Instance

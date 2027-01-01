@@ -922,7 +922,7 @@ theorem frame_lookup {count count' : Nat} {bound : List TypeExpr} {name : TypeEx
 
 section Typed
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 include laws in
 /-- **Unfoldings of a typed block are typed**: the block's components past the copy's restrictions, and the copy's
@@ -1068,7 +1068,7 @@ end Results
 
 section Inside
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
@@ -1554,7 +1554,7 @@ theorem replication_source {free : FreeTypeContext} {bound : List TypeExpr} (con
 with restriction (`Reactions`); its parts are their own canonical blocks and not replicated, at most `arity` of them;
 and components read alike to the canonical forms of a redex's parts are the parts of a redex leaving, up to the static
 theory, what it leaves. -/
-structure ReplicationReactions (language : LanguageDef) (block : ReplicationBlock) (step : Pattern → Pattern → Prop) where
+structure ReplicationReactions (language : LanguageDef.Source) (block : ReplicationBlock) (step : Pattern → Pattern → Prop) where
   /-- The redexes. -/
   Redex : Type
   /-- The components that react. -/

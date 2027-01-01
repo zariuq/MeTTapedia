@@ -25,12 +25,12 @@ def addressFailure (row : RewriteRule) : Failure → Bool
 /-- Only sort inference may have changed the variable context between the
 two supplied stages. An additional change to sides, premises or binding
 metadata needs its own proved address transport. -/
-def carriesEta (l : LanguageDef) (raw typed : RewriteRule) : Bool :=
+def carriesEta (l : LanguageDef.Source) (raw typed : RewriteRule) : Bool :=
   let eta := etaLongRule l raw
   typed.name == raw.name && typed.bindings == raw.bindings && typed.premises == eta.premises &&
     typed.left == eta.left && typed.right == eta.right
 
-def agreedRecovery? (l : LanguageDef) (raw : RewriteRule) (grammar : LanguageDef)
+def agreedRecovery? (l : LanguageDef.Source) (raw : RewriteRule) (grammar : LanguageDef.Source)
     (sigs : List LogicRelationDecl) (typed : RewriteRule) : Option RewriteRule := do
   let d ← raw.bindings
   guard (carriesEta l raw typed && admittedFor raw d && dependencySortsDeclared l d)
@@ -40,23 +40,23 @@ def agreedRecovery? (l : LanguageDef) (raw : RewriteRule) (grammar : LanguageDef
 
 /-- A comparison with the existing public operation. The production reader
 can be evaluated independently on each of the same inputs. -/
-def compareRead (l : LanguageDef) (raw : RewriteRule) (grammar : LanguageDef)
+def compareRead (l : LanguageDef.Source) (raw : RewriteRule) (grammar : LanguageDef.Source)
     (sigs : List LogicRelationDecl) (typed : RewriteRule) : Except Failure RewriteRule :=
   match CheckedBindingRead.rewrite sigs grammar typed with
   | .ok accepted => .ok accepted
   | .error why => if addressFailure typed why then
       (agreedRecovery? l raw grammar sigs typed).elim (.error why) Except.ok else .error why
 
-theorem preserves_accepted {grammar : LanguageDef} {sigs : List LogicRelationDecl} {typed accepted : RewriteRule}
-    (l : LanguageDef) (raw : RewriteRule) (old : CheckedBindingRead.rewrite sigs grammar typed = .ok accepted) :
+theorem preserves_accepted {grammar : LanguageDef.Source} {sigs : List LogicRelationDecl} {typed accepted : RewriteRule}
+    (l : LanguageDef.Source) (raw : RewriteRule) (old : CheckedBindingRead.rewrite sigs grammar typed = .ok accepted) :
     compareRead l raw grammar sigs typed = .ok accepted := by simp [compareRead,old]
 
-theorem preserves_other_errors {grammar : LanguageDef} {sigs : List LogicRelationDecl} {typed : RewriteRule} {why : Failure}
-    (l : LanguageDef) (raw : RewriteRule) (old : CheckedBindingRead.rewrite sigs grammar typed = .error why)
+theorem preserves_other_errors {grammar : LanguageDef.Source} {sigs : List LogicRelationDecl} {typed : RewriteRule} {why : Failure}
+    (l : LanguageDef.Source) (raw : RewriteRule) (old : CheckedBindingRead.rewrite sigs grammar typed = .error why)
     (notAddress : addressFailure typed why = false) : compareRead l raw grammar sigs typed = .error why := by
   simp [compareRead,old,notAddress]
 
-private theorem named_iff (l : LanguageDef) (raw : RewriteRule) (d : RuleBindingSpec) (grammar : LanguageDef)
+private theorem named_iff (l : LanguageDef.Source) (raw : RewriteRule) (d : RuleBindingSpec) (grammar : LanguageDef.Source)
     (sigs : List LogicRelationDecl) (typed : RewriteRule) (chosen : Option RuleBindingSpec) :
     let bare := {typed with bindings := none}
     namedTransport? l raw d grammar sigs bare = some chosen ↔
@@ -90,7 +90,7 @@ private theorem named_iff (l : LanguageDef) (raw : RewriteRule) (d : RuleBinding
 /-- A raw annotation is recoverable exactly when both stages retain its
 spelling and the independent named reconstruction validates the transported
 dependencies and occurrence arguments. -/
-theorem recovery_iff (l : LanguageDef) (raw : RewriteRule) (grammar : LanguageDef) (sigs : List LogicRelationDecl)
+theorem recovery_iff (l : LanguageDef.Source) (raw : RewriteRule) (grammar : LanguageDef.Source) (sigs : List LogicRelationDecl)
     (typed output : RewriteRule) :
     let bare := {typed with bindings := none}
     agreedRecovery? l raw grammar sigs typed = some output ↔
@@ -126,7 +126,7 @@ theorem recovery_iff (l : LanguageDef) (raw : RewriteRule) (grammar : LanguageDe
 /-- Every newly accepted row is literally the old reader's result at
 the unannotated source spelling. Reinstalling the recovered canonical
 annotation returns that same row. -/
-theorem recovered_reading {l grammar : LanguageDef} {raw typed out : RewriteRule} {sigs : List LogicRelationDecl}
+theorem recovered_reading {l grammar : LanguageDef.Source} {raw typed out : RewriteRule} {sigs : List LogicRelationDecl}
     {why : Failure} (failed : CheckedBindingRead.rewrite sigs grammar typed = .error why)
     (accepted : compareRead l raw grammar sigs typed = .ok out) :
     addressFailure typed why = true ∧ agreedRecovery? l raw grammar sigs typed = some out ∧

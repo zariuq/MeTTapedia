@@ -103,7 +103,7 @@ theorem selected_rely_member {focus host : Pattern} {context : OneHoleContext}
   simp [relyVars, focusFreeVars, selected_subtermAt selected,
     selected_context_freevars_member selected name]
 
-theorem generated_rely_member {language : LanguageDef} {site : Site}
+theorem generated_rely_member {language : LanguageDef.Source} {site : Site}
     (member : site ∈ generate language) (name : String) :
     name ∈ relyVars site.rule.left site.position ↔ name ∈ site.relyNames := by
   rw [rely_names_spec]

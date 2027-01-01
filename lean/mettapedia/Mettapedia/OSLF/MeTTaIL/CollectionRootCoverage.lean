@@ -173,7 +173,7 @@ theorem canonical_root_covered
   exact ⟨work, receipt, published, ordinalEq, capturesEq, completedEq, historyEq, same.symm⟩
 
 private theorem licensed_root_eq
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} {source : Pattern} {site : GeneralTypedSites.SiteData}
     (licensed : Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed language free
       .rootOnly bound expected source site) :

@@ -51,7 +51,7 @@ def secondRule : RuleSchema :=
     conclusion := judgment }
 
 def presentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "ledger-proof-relevance")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "ledger-proof-relevance")
     { judgments := [{ head := "LedgerProof-A", arity := 0 }]
       rules := [firstRule, secondRule] }
 

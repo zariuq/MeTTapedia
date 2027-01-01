@@ -27,7 +27,7 @@ open Mettapedia.OSLF.NativeTypes.Structural
 
 /-- A computational decoder retaining the introduction, rather than just
 its constructor label or a boolean membership answer. -/
-def inspect (language : LanguageDef) (free : FreeTypeContext)
+def inspect (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (declaration : GrammarRule) (term : Pattern) :
     Option {value : ConstructorValue language free bound declaration // value.pattern = term} :=
   match term with
@@ -60,7 +60,7 @@ def inspect (language : LanguageDef) (free : FreeTypeContext)
       | _ => none
   | _ => none
 
-theorem inspect_complete (language : LanguageDef) (free : FreeTypeContext)
+theorem inspect_complete (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (declaration : GrammarRule)
     (value : ConstructorValue language free bound declaration)
     (object : isObjectPattern value.pattern = true) :
@@ -86,19 +86,19 @@ theorem inspect_complete (language : LanguageDef) (free : FreeTypeContext)
 
 /-- Equal introduction terms determine the same ordered input terms, even
 when their typing proofs or declaration witnesses were constructed differently. -/
-theorem arguments_eq_of_pattern_eq {language : LanguageDef} {free : FreeTypeContext}
+theorem arguments_eq_of_pattern_eq {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule}
     (first second : ConstructorValue language free bound declaration)
     (same : first.pattern = second.pattern) : first.arguments = second.arguments := by
   cases first <;> cases second <;>
     simp_all [ConstructorValue.pattern, ConstructorValue.arguments]
 
-def decompositions (language : LanguageDef) (free : FreeTypeContext)
+def decompositions (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (declaration : GrammarRule) (term : Pattern) :
     List (ConstructorValue language free bound declaration) :=
   ((inspect language free bound declaration term).map Subtype.val).toList
 
-theorem decomposition_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem decomposition_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule} {term : Pattern}
     {value : ConstructorValue language free bound declaration}
     (member : value ∈ decompositions language free bound declaration term) :
@@ -109,7 +109,7 @@ theorem decomposition_sound {language : LanguageDef} {free : FreeTypeContext}
       have same : value = result.val := by simpa [decompositions, found] using member
       exact same ▸ result.property
 
-theorem decomposition_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem decomposition_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule} {term : Pattern}
     (object : isObjectPattern term = true)
     (value : ConstructorValue language free bound declaration) (same : value.pattern = term) :
@@ -117,7 +117,7 @@ theorem decomposition_complete {language : LanguageDef} {free : FreeTypeContext}
   subst term
   simp [decompositions, inspect_complete language free bound declaration value object]
 
-theorem decomposition_unique_arguments {language : LanguageDef} {free : FreeTypeContext}
+theorem decomposition_unique_arguments {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {declaration : GrammarRule} {term : Pattern}
     {first second : ConstructorValue language free bound declaration}
     (left : first ∈ decompositions language free bound declaration term)
@@ -177,7 +177,7 @@ def bareRule : GrammarRule :=
 
 def wrappedRule : GrammarRule := { bareRule with collectionRepresentation := .wrapped }
 
-def language (rule : GrammarRule) : LanguageDef :=
+def language (rule : GrammarRule) : LanguageDef.Source :=
   { name := "collection-inspection", types := [],
     terms := [elementRule "A", elementRule "B", rule], equations := [], rewrites := [] }
 

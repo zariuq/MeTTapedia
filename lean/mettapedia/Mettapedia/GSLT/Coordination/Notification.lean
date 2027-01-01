@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Coordination.Notification.LeastWakePolicy
+public import Mettapedia.GSLT.Coordination.Notification.Activation
 public import Mettapedia.GSLT.Coordination.Notification.BagQuestions
 public import Mettapedia.GSLT.Coordination.Notification.HandingOn
 public import Mettapedia.GSLT.Coordination.Notification.WaitingLine
@@ -14,6 +15,8 @@ These modules ask how little has to be told and how little has to be known for i
 * `LeastWakePolicy`: the least policy that loses no wake-up, for notifiers that see all, part or
   nothing of the state; the least note of a waiter from which it can be carried out; the price of a
   coarser note.
+* `Activation` characterizes permanently blocked requests and the exact condition under which
+  local notifications suffice. A change of permission can enable a waiting communication.
 * `BagQuestions`: the least policy computed for questions to a bag of atoms: one pattern, several
   patterns, absences, alternatives; an index by heads; and why a notifier that must not only hint but
   say for certain needs unbounded memory.

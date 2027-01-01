@@ -27,7 +27,7 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ref_
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (resolved_variables)
 
-private theorem typed_heads {sig : LanguageDef} {x : Pattern} (ordinary : FirstOrder x) :
+private theorem typed_heads {sig : LanguageDef.Source} {x : Pattern} (ordinary : FirstOrder x) :
     ∀ {free : FreeTypeContext} {ty : TypeExpr}, HasType sig free [] x ty → x.constructorRefs ⊆ constructorSignatures sig := by
   induction ordinary with
   | metavariable name => intro free ty _; exact List.nil_subset _
@@ -67,7 +67,7 @@ protected theorem parameter_names {p : TermParam} {ty : TypeExpr} (got : paramet
     | _ => contradiction
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_names)
 
-private theorem position_sorts {l : LanguageDef} (valid : l.validate = []) (s : Spec) {x : Pattern} (ordinary : FirstOrder x)
+private theorem position_sorts {l : LanguageDef.Source} (valid : l.validate = []) (s : Spec) {x : Pattern} (ordinary : FirstOrder x)
     (Γ : List TypeExpr) : ∀ t : TypeExpr, t.baseNames ⊆ (rowPresentation l s).typeNames →
       ∀ o ∈ occurrences (rowPresentation l s) Γ t x, o.sort.baseNames ⊆ (rowPresentation l s).typeNames := by
   let sig := rowPresentation l s
@@ -99,7 +99,7 @@ private theorem position_sorts {l : LanguageDef} (valid : l.validate = []) (s : 
           · exact rec_ (fun u hu => ih u (List.mem_cons_of_mem _ hu)) ps (fun z hz => names z (List.mem_cons_of_mem _ hz)) o tail
     · cases mem
 
-private theorem original_types {l : LanguageDef} {s : Spec} {g : GrammarRule} (source : g ∈ l.terms)
+private theorem original_types {l : LanguageDef.Source} {s : Spec} {g : GrammarRule} (source : g ∈ l.terms)
     (valid : l.validate = []) {r : RewriteRule} {ss : List OperandSlot} (mem : r ∈ controlRules (layout l) s g ss) :
     ∀ e ∈ r.typeContext, e.2.baseNames ⊆ (rowPresentation l s).typeNames := by
   let n := layout l
@@ -117,9 +117,9 @@ private theorem original_types {l : LanguageDef} {s : Spec} {g : GrammarRule} (s
   intro e member name listed
   obtain rfl := List.mem_singleton.mp (same ▸ member)
   obtain rfl := List.mem_singleton.mp listed
-  exact continuation_sort_declared s (LanguageDef.termCategory_mem_of_validate_eq_nil l valid g source)
+  exact continuation_sort_declared s (LanguageDef.Source.termCategory_mem_of_validate_eq_nil l valid g source)
 
-private theorem at_positions {l : LanguageDef} (valid : l.validate = []) (s : Spec) {ty : TypeExpr} (decl : ty.baseNames ⊆ (rowPresentation l s).typeNames)
+private theorem at_positions {l : LanguageDef.Source} (valid : l.validate = []) (s : Spec) {ty : TypeExpr} (decl : ty.baseNames ⊆ (rowPresentation l s).typeNames)
     {r : RewriteRule} (a : FirstOrder r.left) (b : FirstOrder r.right)
     (original : ∀ e ∈ r.typeContext, e.2.baseNames ⊆ (rowPresentation l s).typeNames) :
     ∀ e ∈ positionContext (rowPresentation l s) ty r, e.2.baseNames ⊆ (rowPresentation l s).typeNames := by
@@ -135,7 +135,7 @@ private theorem at_positions {l : LanguageDef} (valid : l.validate = []) (s : Sp
       · exact position_sorts valid s a [] ty decl o left
       · exact position_sorts valid s b [] ty decl o right
 
-protected theorem valid_ordered_row {sig : LanguageDef} {ty : TypeExpr} {r : RewriteRule}
+protected theorem valid_ordered_row {sig : LanguageDef.Source} {ty : TypeExpr} {r : RewriteRule}
     (unique : (sig.terms.map GrammarRule.label).Nodup) (w : RowWitness sig ty r) (quiet : r.premises = [])
     (a : FirstOrder r.left) (b : FirstOrder r.right) (clean : ∀ x ∈ r.left.freeFvarNames, x ∉ constructorLabels sig)
     {ctx : List (String × TypeExpr)} (sorts : ∀ e ∈ ctx, e.2.baseNames ⊆ sig.typeNames)
@@ -152,12 +152,12 @@ protected theorem valid_ordered_row {sig : LanguageDef} {ty : TypeExpr} {r : Rew
   · simp [quiet]
   · simpa [quiet,Pattern.isWellScoped] using (And.intro one.isWellScopedAt two.isWellScopedAt)
   · intro x mem
-    simp [LanguageDef.patternFvarNames,quiet] at mem
+    simp [LanguageDef.Source.patternFvarNames,quiet] at mem
     exact fun _ => clean x (mem.elim id (fun used => w.uses used))
   · simp [quiet,no_binders a,no_binders b]
   · exact fun e mem _ => clean _ (bound e mem)
   · intro x mem
-    simp [LanguageDef.patternFvarNames,quiet] at mem ⊢
+    simp [LanguageDef.Source.patternFvarNames,quiet] at mem ⊢
     exact w.uses mem
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (valid_ordered_row)
 
@@ -170,7 +170,7 @@ theorem ordinary_control_valid {m : Machine} {c : Code} (em : emit m = .ok c) {g
   let sig := rowPresentation m.language m.spec
   let ty := TypeExpr.base (layout m.language).state
   have stated : ty.baseNames ⊆ sig.typeNames := by
-    simp [sig,ty,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.typeNames,TypeDecl.plain,
+    simp [sig,ty,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.Source.typeNames,TypeDecl.plain,
       List.map_map,Function.comp_def,TypeExpr.baseNames]
   obtain ⟨_,quiet,a,b⟩ := ordinary_controls _ _ _ _ mem
   have witness := control_witness_at em source simple mem

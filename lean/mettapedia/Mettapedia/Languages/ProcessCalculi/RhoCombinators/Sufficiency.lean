@@ -315,7 +315,7 @@ theorem signature_admits_name_free_target (Sig : Signature) (term : SigTerm Sig)
 
 /-! ## The presentation's own signature
 
-The condition of §3 is about a `LanguageDef`'s declared constructors, so the
+The condition of §3 is about a `LanguageDef.Source`'s declared constructors, so the
 signature sufficiency applies to is the one the presentation declares: one shape
 per term constructor, with the arity that constructor declares and no other.
 -/

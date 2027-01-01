@@ -35,7 +35,7 @@ def returns (n : Layout) (code : Code) (terms : List GrammarRule) :=
 
 /-- On every actual operand vector and continuation the emitted row has
 exactly one possible returned configuration. Only the reduction control fits. -/
-theorem return_rows {n : Layout} {code : Code} {l : LanguageDef} {g : GrammarRule} (inLang : g ∈ l.terms)
+theorem return_rows {n : Layout} {code : Code} {l : LanguageDef.Source} {g : GrammarRule} (inLang : g ∈ l.terms)
     {i more} (recursive : code.fields g.label = some (i :: more)) :
     Implements (returns n code l.terms) (n.stem ++ "Data_" ++ g.label)
       (whole (n.reduce g.category) g n.forbidden) (whole (n.ret g.category) g n.forbidden) := by
@@ -44,11 +44,11 @@ theorem return_rows {n : Layout} {code : Code} {l : LanguageDef} {g : GrammarRul
 
 /-- Hidden value-root occurrences remain available to raw guest premises.
 Only constructor-headed rules can be classified this way. -/
-def visibleRoots (code : Code) (l : LanguageDef) : RootSelection l :=
+def visibleRoots (code : Code) (l : LanguageDef.Source) : RootSelection l :=
   ⟨l.rewrites.zipIdx.filter (fun (r,_) => match r.left with
     | .apply head _ => (code.fields head).isNone | _ => false),List.filter_sublist ..⟩
 
-theorem visible_iff {code : Code} {l : LanguageDef} {r : RewriteRule} {i : Nat} :
+theorem visible_iff {code : Code} {l : LanguageDef.Source} {r : RewriteRule} {i : Nat} :
     (r,i) ∈ (visibleRoots code l).val ↔ l.rewrites[i]? = some r ∧
       ∃ head args, r.left = .apply head args ∧ code.fields head = none := by
   simp only [visibleRoots,List.mem_filter,List.mk_mem_zipIdx_iff_getElem?]

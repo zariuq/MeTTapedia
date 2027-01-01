@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext)
 open TypedFirings (compile)
 open Quantified.Equations
 
-variable {L : LanguageDef} (env : RelationEnv) (S : Sites L) (free : FreeTypeContext)
+variable {L : LanguageDef.Source} (env : RelationEnv) (S : Sites L) (free : FreeTypeContext)
     (mode : LanguageReading) (a b : TypeExpr)
     (s : Class env L mode) (l : StepLabel) (t : Class env L mode) (q : Observation)
 

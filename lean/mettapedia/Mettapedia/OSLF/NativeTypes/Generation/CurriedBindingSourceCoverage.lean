@@ -22,7 +22,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.Binding
 open BindingSemanticAdmission
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem arrow_source_lambda {context : List String} {pattern : Pattern}
     {domain : String} {codomain : TypeExpr}
@@ -209,7 +209,7 @@ theorem exists_toPattern (admitted : Admitted language)
   exists_toPattern_of_size admitted (sizeOf pattern + 1) context pattern (Nat.lt_succ_self _)
     sort typed object canonical
 
-abbrev Source (language : LanguageDef) (context : List String) (sort : String) :=
+abbrev Source (language : LanguageDef.Source) (context : List String) (sort : String) :=
   {pattern : Pattern // HasType language FreeTypeContext.empty
       (Mettapedia.GSLT.Poly.BindingLanguage.typeContext context) pattern (.base sort) ∧
     isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true}

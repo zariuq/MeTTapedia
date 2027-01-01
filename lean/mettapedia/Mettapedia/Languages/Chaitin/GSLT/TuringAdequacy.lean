@@ -38,7 +38,7 @@ theorem machine_returns_iff (source : TuringMachine.Machine)
   · intro computed
     exact pureEval_generated (TuringInterpreter.eval_pure source computed)
 
-/-- Exact correspondence with the generated Turing LanguageDef, including
+/-- Exact correspondence with the generated Turing LanguageDef.Source, including
 the final configuration, rather than just its first-match interpreter. -/
 theorem authored_machine_returns_iff (source : TuringMachine.Machine)
     (deterministic : source.Deterministic) (configuration final : TuringMachine.Configuration) :

@@ -53,7 +53,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.LayeredDefinition (EqualAt theoryAt)
 
 /-- **What the transforms say**: one firing takes the atoms of the first term to those of the second. -/
-def InSpace (base : BasePremiseEvaluator) (language : LanguageDef) (reactions : List ReactionShape)
+def InSpace (base : BasePremiseEvaluator) (language : LanguageDef.Source) (reactions : List ReactionShape)
     (first second : Pattern) : Prop :=
   ∃ before after, Same base language "P" ↑(atoms "0" first) before ∧ Fires "0" reactions before after ∧
     Same base language "P" after ↑(atoms "0" second)
@@ -61,7 +61,7 @@ def InSpace (base : BasePremiseEvaluator) (language : LanguageDef) (reactions : 
 variable {base : BasePremiseEvaluator}
 
 /-- What one firing does to the number of atoms. -/
-theorem count {language : LanguageDef} {reaction : ReactionShape} {first second : Pattern}
+theorem count {language : LanguageDef.Source} {reaction : ReactionShape} {first second : Pattern}
     (fires : InSpace base language [reaction] first second) : ∃ taken made others,
       LanguageSteps.Takes reaction.take reaction.make taken made ∧
         (atoms "0" first).length = reaction.take.length + others ∧
@@ -98,7 +98,7 @@ def unary : GrammarRule where
   syntaxPattern := []
 
 /-- Terms side by side, `0`, `a`, `b`, `c` and `f(p)`, with these equations and rewrites. -/
-def toy (equations : List Equation) (rewrites : List RewriteRule) : LanguageDef where
+def toy (equations : List Equation) (rewrites : List RewriteRule) : LanguageDef.Source where
   name := "Toy"
   types := ["P"]
   terms := [composition, constant "0", constant "a", constant "b", constant "c", unary]
@@ -179,7 +179,7 @@ def copies : Equation where
   right := .collection .hashBag [.fvar "P", f (.fvar "P")] none
 
 /-- An instance of an equation of the definition, at the top of a term. -/
-theorem equal_of_instance {language : LanguageDef} {sort : String} {equation : Equation} {bindings : Bindings}
+theorem equal_of_instance {language : LanguageDef.Source} {sort : String} {equation : Equation} {bindings : Bindings}
     {first second : Pattern} (listed : equation ∈ language.equations) (raw : readsRaw equation = true)
     (free : equation.premises = [])
     (source : checkOpenPatternWellSorted language FreeTypeContext.empty [] (.base sort) first = true)
@@ -311,7 +311,7 @@ def set : GrammarRule where
   algebra? := some ⟨true, some "0"⟩
 
 /-- The composition beside this set, with `{a | ...rest} ~> {b | ...rest}`. -/
-def twoCollections : LanguageDef := { toy [] [rewrite [a] [b]] with terms := (toy [] []).terms ++ [set] }
+def twoCollections : LanguageDef.Source := { toy [] [rewrite [a] [b]] with terms := (toy [] []).terms ++ [set] }
 
 /-- The empty set `⟨⟩`. -/
 abbrev emptySet : Pattern := .collection .hashSet [] none
@@ -371,7 +371,7 @@ def names : GrammarRule where
   syntaxPattern := []
 
 /-- The composition beside a bag of names. -/
-def twoBags : LanguageDef :=
+def twoBags : LanguageDef.Source :=
   { toy [] [rewrite [a] [b]] with types := ["P", "N"], terms := (toy [] []).terms ++ [nameRule, names] }
 
 /-- **The members of the other bag are no terms of the sort**, so they are no atoms of a space. -/
@@ -438,7 +438,7 @@ section Nets
 open Petri (token)
 
 /-- The places `A`, `B`, `C`, `D` and markings of them, with these equations and transitions. -/
-def net (equations : List Equation) (rewrites : List RewriteRule) : LanguageDef :=
+def net (equations : List Equation) (rewrites : List RewriteRule) : LanguageDef.Source :=
   { Mettapedia.GSLT.Corpus.petri with equations := equations, rewrites := rewrites }
 
 /-- `{A} ~> {B}`, without a rest. -/

@@ -253,7 +253,7 @@ theorem constructorLabels_disjoint :
 generated signature is attached. -/
 theorem generatedConstructorArityRefines :
     ConstructorArityRefines source.language
-      generatedDefinition.toLanguageDef := by
+      generatedDefinition.toSource := by
   intro head arity valid
   have extended := languageHasConstructorArity_withAddedTerms
     source.language generatedTermRows constructorLabels_disjoint valid
@@ -272,7 +272,7 @@ theorem rootTyping_fixedConstructors
   fin_cases index <;> constructor <;> decide +kernel
 
 theorem authoredSource_fixedConstructors (slot : Occurrence demand) :
-    fixedConstructorsValid generatedDefinition.toLanguageDef
+    fixedConstructorsValid generatedDefinition.toSource
       (authoredSource demand slot) = true := by
   unfold authoredSource authoredPattern
   rw [fixedConstructorsValid_renameFVars, typingAt_eq_rootTyping]
@@ -280,7 +280,7 @@ theorem authoredSource_fixedConstructors (slot : Occurrence demand) :
     (rootTyping_fixedConstructors _).1
 
 theorem authoredTarget_fixedConstructors (slot : Occurrence demand) :
-    fixedConstructorsValid generatedDefinition.toLanguageDef
+    fixedConstructorsValid generatedDefinition.toSource
       (authoredTarget demand slot) = true := by
   unfold authoredTarget authoredPattern
   rw [fixedConstructorsValid_renameFVars, typingAt_eq_rootTyping]
@@ -288,7 +288,7 @@ theorem authoredTarget_fixedConstructors (slot : Occurrence demand) :
     (rootTyping_fixedConstructors _).2
 
 theorem authoredFocus_fixedConstructors (slot : Occurrence demand) :
-    fixedConstructorsValid generatedDefinition.toLanguageDef
+    fixedConstructorsValid generatedDefinition.toSource
       (authoredFocus demand slot) = true := by
   unfold authoredFocus authoredPattern
   rw [fixedConstructorsValid_renameFVars, typingAt_eq_rootTyping]
@@ -305,19 +305,19 @@ def targetOccurrenceAdmission (slot : Occurrence demand) :
   focus := ⟨authoredFocus_fixedConstructors slot⟩
 
 private theorem generatedDefinition_typeNames :
-    generatedDefinition.toLanguageDef.typeNames =
+    generatedDefinition.toSource.typeNames =
       source.language.typeNames ++ generatedTypeRows.map TypeDecl.name := by
-  simp [LanguageDef.typeNames, generatedDefinition_types, List.map_append]
+  simp [LanguageDef.Source.typeNames, generatedDefinition_types, List.map_append]
 
 private theorem generatedDefinition_constructorSignatures :
-    constructorSignatures generatedDefinition.toLanguageDef =
+    constructorSignatures generatedDefinition.toSource =
       constructorSignatures source.language ++
         generatedTermRows.map (fun declaration =>
           (declaration.label, declaration.params.length)) := by
   simp [constructorSignatures, generatedDefinition_terms, List.map_append]
 
 private theorem generatedDefinition_constructorLabels :
-    constructorLabels generatedDefinition.toLanguageDef =
+    constructorLabels generatedDefinition.toSource =
       constructorLabels source.language ++
         generatedTermRows.map (fun declaration => declaration.label) := by
   simp [constructorLabels, generatedDefinition_terms, List.map_append]
@@ -327,7 +327,7 @@ private theorem generatedDefinition_termLabels_nodup :
       (fun declaration => declaration.label)).Nodup := by
   rw [generatedDefinition_terms, List.map_append]
   exact List.Nodup.append
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil source.language source.valid)
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil source.language source.valid)
     (generatedLabelRows_perm.nodup_iff.mpr (by decide +kernel)) constructorLabels_disjoint
 
 set_option maxHeartbeats 800000 in
@@ -414,11 +414,11 @@ private theorem sourceSchemaNames_public :
         TptpFofSkolemLanguageDef.introducedNil,
         TptpFofSkolemLanguageDef.introducedCons,
         TptpFofSkolemLanguageDef.a,
-        LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames,
-        LanguageDef.premiseFvarNames,
-        LanguageDef.premisePatterns,
-        LanguageDef.premiseForAllParams,
+        LanguageDef.Source.patternFvarNames,
+        LanguageDef.Source.patternBinderNames,
+        LanguageDef.Source.premiseFvarNames,
+        LanguageDef.Source.premisePatterns,
+        LanguageDef.Source.premiseForAllParams,
         Pattern.freeFvarNames] <;> aesop
   exact bne_iff_ne.mp
     (List.all_eq_true.mp checked name (by
@@ -427,7 +427,7 @@ private theorem sourceSchemaNames_public :
 
 private def generatedExtendsFor (rewrite : RewriteRule)
     (membership : rewrite ∈ source.language.rewrites) :
-    ExtendsFor source.language generatedDefinition.toLanguageDef rewrite where
+    ExtendsFor source.language generatedDefinition.toSource rewrite where
   addedTypes := generatedTypeRows.map TypeDecl.name
   addedSignatures := generatedTermRows.map (fun declaration =>
     (declaration.label, declaration.params.length))
@@ -442,7 +442,7 @@ private def generatedExtendsFor (rewrite : RewriteRule)
 
 private theorem generatedDefinition_rewrites_validate :
     ∀ rewrite ∈ generatedDefinition.rewrites,
-      LanguageDef.validateRewrite generatedDefinition.toLanguageDef rewrite =
+      LanguageDef.Source.validateRewrite generatedDefinition.toSource rewrite =
         [] := by
   intro rewrite membership
   rw [generatedDefinition_rewrites] at membership
@@ -453,10 +453,10 @@ private theorem generatedDefinition_rewrites_validate :
       (generatedExtendsFor rewrite membership))
 
 private theorem generatedDefinition_typeNames_nodup :
-    generatedDefinition.toLanguageDef.typeNames.Nodup := by
+    generatedDefinition.toSource.typeNames.Nodup := by
   rw [generatedDefinition_typeNames]
   apply List.Nodup.append
-    (LanguageDef.typeNames_nodup_of_validate_eq_nil source.language source.valid)
+    (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil source.language source.valid)
   · decide +kernel
   · have checked : source.language.typeNames.all
         (fun name => decide (name ∉ generatedTypeRows.map TypeDecl.name)) = true := by
@@ -466,10 +466,10 @@ private theorem generatedDefinition_typeNames_nodup :
 
 private theorem generatedRows_validate :
     ∀ term ∈ generatedTermRows,
-      generatedDefinition.toLanguageDef.validateTerm term = [] := by
+      generatedDefinition.toSource.validateTerm term = [] := by
   have checked :
       generatedTermRows.all (fun term =>
-        (generatedDefinition.toLanguageDef.validateTerm term).isEmpty) = true := by
+        (generatedDefinition.toSource.validateTerm term).isEmpty) = true := by
     decide +kernel
   intro term member
   exact List.isEmpty_iff.mp (List.all_eq_true.mp checked term member)
@@ -478,23 +478,23 @@ set_option maxHeartbeats 800000 in
 /-- Reuse the authored validation, check the generated suffix, and transport
 the rewrite certificates across the capture-free signature extension. -/
 theorem generatedLanguage_validate :
-    generatedDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+    generatedDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · exact generatedDefinition_typeNames_nodup
   · exact generatedDefinition_termLabels_nodup
   · change (generatedDefinition.equations.map (·.name)).Nodup
     rw [generatedDefinition_equations]
-    exact LanguageDef.equationNames_nodup_of_validate_eq_nil source.language source.valid
+    exact LanguageDef.Source.equationNames_nodup_of_validate_eq_nil source.language source.valid
   · change (generatedDefinition.rewrites.map (·.name)).Nodup
     rw [generatedDefinition_rewrites]
-    exact LanguageDef.rewriteNames_nodup_of_validate_eq_nil source.language source.valid
+    exact LanguageDef.Source.rewriteNames_nodup_of_validate_eq_nil source.language source.valid
   · intro term membership
     change term ∈ generatedDefinition.terms at membership
     rw [generatedDefinition_terms] at membership
     rcases List.mem_append.mp membership with old | added
     · apply ConstructorSignatureExtension.validateTerm_mono source.language
-          generatedDefinition.toLanguageDef term
-        (LanguageDef.validateTerm_eq_nil_of_validate_eq_nil source.language source.valid term old)
+          generatedDefinition.toSource term
+        (LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil source.language source.valid term old)
       intro name member
       rw [generatedDefinition_typeNames]
       exact List.mem_append_left _ member
@@ -576,14 +576,14 @@ def sourceInclusion : StructuralMorphism source
 
 set_option maxHeartbeats 800000 in
 /-- The complete source-plus-generated object language belongs to the
-canonical LanguageDef wire fragment. -/
+canonical LanguageDef.Source wire fragment. -/
 theorem generatedLanguage_supported :
-    CanonicalWire.languageSupported generatedDefinition.toLanguageDef := by
+    CanonicalWire.languageSupported generatedDefinition.toSource := by
   decide +kernel
 
 theorem generatedLanguageWire_isSome :
     (CanonicalWire.renderLanguage?
-      generatedDefinition.toLanguageDef).isSome := by
+      generatedDefinition.toSource).isSome := by
   rw [CanonicalWire.renderLanguage?_isSome_eq_supported]
   exact generatedLanguage_supported
 
@@ -591,7 +591,7 @@ theorem generatedLanguageWire_isSome :
 literal authored operational rewrites. -/
 def generatedLanguageWire : String :=
   (CanonicalWire.renderLanguage?
-    generatedDefinition.toLanguageDef).getD ""
+    generatedDefinition.toSource).getD ""
 
 /-- Checker-facing calculus wire derived from the same validated flat
 definition. -/

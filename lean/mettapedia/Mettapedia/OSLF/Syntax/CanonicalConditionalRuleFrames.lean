@@ -142,7 +142,7 @@ mutual
 /-- One nonrecursive outcome, one recursive reduction request, or the body
 frames of a quantified premise, together with the exact assignment transition
 produced by the authored premise. -/
-inductive PremiseFrame (base : BasePremiseEvaluator) (lang : LanguageDef) :
+inductive PremiseFrame (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     Bindings → Premise → Bindings → Type where
   | freshness {initial final : Bindings} {condition : FreshnessCondition}
       (valid : ListedWitness (base lang initial (.freshness condition)) final) :
@@ -171,7 +171,7 @@ inductive PremiseFrame (base : BasePremiseEvaluator) (lang : LanguageDef) :
 
 /-- The frames of a quantified body at each element of a collection, in order,
 with the parameter bound to the element. -/
-inductive ForAllFrames (base : BasePremiseEvaluator) (lang : LanguageDef) :
+inductive ForAllFrames (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     Bindings → String → Premise → List Pattern → Type where
   | nil {bindings : Bindings} {parameter : String} {body : Premise} :
       ForAllFrames base lang bindings parameter body []
@@ -185,7 +185,7 @@ end
 mutual
 /-- The recursive children requested by a frame, in order: the one child of a
 step premise, and the children of each body frame of a quantified premise. -/
-def PremiseFrame.children {base : BasePremiseEvaluator} {lang : LanguageDef}
+def PremiseFrame.children {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {initial final : Bindings} {premise : Premise} :
     PremiseFrame base lang initial premise final → List (Pattern × Pattern)
   | .freshness _ | .relationQuery _ => []
@@ -196,7 +196,7 @@ def PremiseFrame.children {base : BasePremiseEvaluator} {lang : LanguageDef}
       [(applyBindings initial step.source, candidate)]
 
 /-- The recursive children requested by body frames, in element order. -/
-def ForAllFrames.children {base : BasePremiseEvaluator} {lang : LanguageDef}
+def ForAllFrames.children {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern} :
     ForAllFrames base lang bindings parameter body elements → List (Pattern × Pattern)
   | .nil => []
@@ -205,7 +205,7 @@ end
 
 mutual
 /-- All recursive requirements of a frame hold at one common depth. -/
-def PremiseFrame.ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
+def PremiseFrame.ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {initial final : Bindings} {premise : Premise}
     (fuel : Nat) : PremiseFrame base lang initial premise final → Prop
   | .freshness _ | .relationQuery _ => True
@@ -216,7 +216,7 @@ def PremiseFrame.ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
       StepAt base lang fuel (applyBindings initial step.source) candidate
 
 /-- All recursive requirements of body frames hold at one common depth. -/
-def ForAllFrames.ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
+def ForAllFrames.ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern}
     (fuel : Nat) : ForAllFrames base lang bindings parameter body elements → Prop
   | .nil => True
@@ -227,7 +227,7 @@ mutual
 /-- A frame's validity is exactly the satisfaction of the recursively
 addressed children. -/
 theorem PremiseFrame.validAt_iff_children
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {initial final : Bindings} {premise : Premise}
     (fuel : Nat) : ∀ (frame : PremiseFrame base lang initial premise final),
     frame.ValidAt fuel ↔
@@ -243,7 +243,7 @@ theorem PremiseFrame.validAt_iff_children
 
 /-- Body frames are valid exactly when their recursively addressed children are. -/
 theorem ForAllFrames.validAt_iff_children
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern}
     (fuel : Nat) : ∀ (frames : ForAllFrames base lang bindings parameter body elements),
     frames.ValidAt fuel ↔
@@ -261,7 +261,7 @@ namespace PremiseFrame
 /-- Splitting a canonical premise proof records its exact static outcome and
 leaves only the recursive children to discharge. -/
 theorem premiseAt_iff_exists_frame
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premise : Premise} :
     PremiseAt base lang fuel initial premise final ↔
       ∃ frame : PremiseFrame base lang initial premise final,
@@ -352,7 +352,7 @@ end PremiseFrame
 
 /-- A full ordered premise run, retaining each intermediate assignment.
 Recursive requests remain separate children of the rule constructor. -/
-inductive PremiseFrames (base : BasePremiseEvaluator) (lang : LanguageDef) :
+inductive PremiseFrames (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     Bindings → List Premise → Bindings → Type where
   | nil (bindings : Bindings) : PremiseFrames base lang bindings [] bindings
   | cons {initial middle final : Bindings} {premise : Premise}
@@ -365,7 +365,7 @@ namespace PremiseFrames
 
 /-- Recursive children occur in the same order as their authored premises.
 Equal endpoint pairs remain distinct list entries. -/
-def children {base : BasePremiseEvaluator} {lang : LanguageDef}
+def children {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {initial final : Bindings} {premises : List Premise} :
     PremiseFrames base lang initial premises final → List (Pattern × Pattern)
   | .nil _ => []
@@ -373,7 +373,7 @@ def children {base : BasePremiseEvaluator} {lang : LanguageDef}
 
 /-- All recursive requests in the ordered trace are discharged at one
 common contextual depth. -/
-def ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
+def ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {initial final : Bindings} {premises : List Premise}
     (fuel : Nat) : PremiseFrames base lang initial premises final → Prop
   | .nil _ => True
@@ -382,7 +382,7 @@ def ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
 /-- The ordered recursive-child list is complete: satisfying its entries is
 equivalent to satisfying the recursive parts of the premise trace. -/
 theorem validAt_iff_children
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {initial final : Bindings} {premises : List Premise}
     (fuel : Nat) (frames : PremiseFrames base lang initial premises final) :
     frames.ValidAt fuel ↔
@@ -410,7 +410,7 @@ theorem validAt_iff_children
 whose recursive requests are discharged. This also covers repeated premise
 occurrences and relation queries that extend the assignment. -/
 theorem premisesAt_iff_exists_frames
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premises : List Premise} :
     PremisesAt base lang fuel initial premises final ↔
       ∃ frames : PremiseFrames base lang initial premises final,
@@ -442,7 +442,7 @@ end PremiseFrames
 /-- A rule firing shape records the actual authored rule, its match, every
 ordered premise outcome, and its resulting target. The only missing data are
 recursive firings requested by congruence premises. -/
-structure RuleFrame (base : BasePremiseEvaluator) (lang : LanguageDef)
+structure RuleFrame (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (source target : Pattern) where
   rule : RewriteRule
   declared : ListedWitness lang.rewrites rule
@@ -454,11 +454,11 @@ structure RuleFrame (base : BasePremiseEvaluator) (lang : LanguageDef)
 
 namespace RuleFrame
 
-def children {base : BasePremiseEvaluator} {lang : LanguageDef}
+def children {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {source target : Pattern} (frame : RuleFrame base lang source target) :
     List (Pattern × Pattern) := frame.premises.children
 
-def ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
+def ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {source target : Pattern} (fuel : Nat)
     (frame : RuleFrame base lang source target) : Prop :=
   frame.premises.ValidAt fuel
@@ -466,7 +466,7 @@ def ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
 /-- A constructor is enabled precisely when all its listed recursive
 children are valid at the previous depth. -/
 theorem validAt_iff_children
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {source target : Pattern} (fuel : Nat)
     (frame : RuleFrame base lang source target) :
     frame.ValidAt fuel ↔
@@ -477,7 +477,7 @@ theorem validAt_iff_children
 /-- The bounded canonical rewrite judgment is generated by precisely these
 authored constructor shapes and their recursively discharged premises. -/
 theorem stepAt_iff_exists_frame
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat}
     {source target : Pattern} :
     StepAt base lang (fuel + 1) source target ↔
       ∃ frame : RuleFrame base lang source target, frame.ValidAt fuel := by
@@ -506,7 +506,7 @@ abbrev Judgment := Nat × Pattern × Pattern
 proof-relevant polynomial. Every recursive congruence occurrence receives its
 own list position, while guards and produced assignments live in the shape. -/
 def authoredPresentation (base : BasePremiseEvaluator)
-    (lang : LanguageDef) : FinitePresentation Unit (fun _ => Judgment) where
+    (lang : LanguageDef.Source) : FinitePresentation Unit (fun _ => Judgment) where
   Shape := fun _ judgment =>
     match judgment.1 with
     | 0 => Empty
@@ -523,7 +523,7 @@ def authoredPresentation (base : BasePremiseEvaluator)
 
 /-- An authored rule frame is a genuine constructor of the compiled
 polynomial at the next depth, with one address per recursive premise. -/
-def authoredShape (base : BasePremiseEvaluator) (lang : LanguageDef)
+def authoredShape (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (fuel : Nat) {source target : Pattern}
     (frame : RuleFrame base lang source target) :
     (authoredPresentation base lang).Shape ()
@@ -532,7 +532,7 @@ def authoredShape (base : BasePremiseEvaluator) (lang : LanguageDef)
 /-- Constructor validity is exactly validity of the recursive judgments
 listed by the canonical authored-premise compiler. -/
 theorem authoredShape_valid_iff_children
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (fuel : Nat) {source target : Pattern}
     (frame : RuleFrame base lang source target) :
     frame.ValidAt fuel ↔
@@ -555,7 +555,7 @@ theorem authoredShape_valid_iff_children
 derive exactly the same endpoint judgments. The polynomial keeps individual
 firing trees; `StepAt` is the proposition-valued image of their existence. -/
 theorem derivation_nonempty_iff_stepAt
-    (base : BasePremiseEvaluator) (lang : LanguageDef) :
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     ∀ (fuel : Nat) (source target : Pattern),
       Nonempty ((authoredPresentation base lang).Derivation ()
         (fuel, source, target)) ↔
@@ -626,7 +626,7 @@ theorem derivation_nonempty_iff_stepAt
 /-- Forgetting the complete firing tree gives precisely the least canonical
 relation, and every least derivation has a retained finite tree witness. -/
 theorem derivation_nonempty_iff_step
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (source target : Pattern) :
     (∃ fuel, Nonempty ((authoredPresentation base lang).Derivation ()
       (fuel, source, target))) ↔
@@ -638,7 +638,7 @@ theorem derivation_nonempty_iff_step
 /-- The existing executable bounded interpreter is complete and sound for
 inhabitation of the authored constructor tree at the same contextual depth. -/
 theorem mem_rewriteAt_iff_derivation
-    (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (fuel : Nat) (source target : Pattern) :
     target ∈ rewriteAt base lang fuel source ↔
       Nonempty ((authoredPresentation base lang).Derivation ()

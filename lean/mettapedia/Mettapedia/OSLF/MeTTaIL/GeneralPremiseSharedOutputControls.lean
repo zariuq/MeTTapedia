@@ -64,7 +64,7 @@ def rule : RewriteRule where
   premises := [.relationQuery "choose" [.fvar "Y"], quantified,
     .relationQuery "confirm" [.fvar "Y"]]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "compiled-shared-output-quantification"
   types := ["Term"]
   terms := [
@@ -247,7 +247,7 @@ theorem quantifier_search_completed :
       complete environment (quantifierGoal []) (quantifierState []) = true := by decide +kernel
 
 def unsafeRule : RewriteRule := {rule with premises := [quantified]}
-def unsafeLanguage : LanguageDef := {language with rewrites := [unsafeRule]}
+def unsafeLanguage : LanguageDef.Source := {language with rewrites := [unsafeRule]}
 def unsafeSnapshot : Snapshot := {snapshot with language := unsafeLanguage}
 
 theorem empty_capable_output_cannot_supply_required_binding :
@@ -280,9 +280,9 @@ def authoredRule : RewriteRule :=
     premises := [quantified]
     right := .apply "Accept" [zero, .fvar "element"]}
 
-def authoredLanguage : LanguageDef := {language with rewrites := [authoredRule]}
+def authoredLanguage : LanguageDef.Source := {language with rewrites := [authoredRule]}
 
-def selectedLanguage (nested : Bool) : LanguageDef :=
+def selectedLanguage (nested : Bool) : LanguageDef.Source :=
   if nested then {authoredLanguage with rewrites :=
     [{authoredRule with premises := [.forAll "L" "element" quantified]}]}
   else authoredLanguage
@@ -364,7 +364,7 @@ def authoredRule : RewriteRule :=
     left := .apply "SetWrap" [.collection .hashSet [] (some "L")]
     right := .apply "Accept" [zero, zero]}
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {SharedOutputControls.language with
     terms := SharedOutputControls.language.terms ++
       [{label := "SetWrap", category := "Term",
@@ -468,7 +468,7 @@ def liftRule : RewriteRule where
   right := box (.fvar "T")
   premises := [.congruence (.fvar "S") (.fvar "T")]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "child-presentation-boundary"
   types := ["Term"]
   terms := [{label := "A", category := "Term", params := [], syntaxPattern := []},
@@ -882,7 +882,7 @@ def authoredRule : RewriteRule where
   right := target
   premises := [premise]
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { ChildPresentation.language with
     terms := ChildPresentation.language.terms ++
       [{label := "Start", category := "Term", params := [], syntaxPattern := []},
@@ -919,7 +919,7 @@ theorem core_lowering_keeps_output_schema :
 
 /-- The literal provider always returns the same canonical row. Its output
 schema cannot consume two ordinary matching positions from that singleton. -/
-theorem literal_query_refused (bindings : Match.Bindings) (evaluatedLanguage : LanguageDef) :
+theorem literal_query_refused (bindings : Match.Bindings) (evaluatedLanguage : LanguageDef.Source) :
     Engine.premiseStepWithEnv relations evaluatedLanguage bindings premise = [] := by
   simp [premise, schema, rowValue, choice, a, relations, Engine.premiseStepWithEnv,
     Engine.relationQueryStep, Engine.builtinRelationTuples, Engine.matchRelationArgs,
@@ -978,8 +978,8 @@ theorem stepModulo_has_no_step {presented result : Pattern} :
   exact contextual_has_no_step stepped
 
 /-- The actual reduced rule differs only by its checked binding metadata. -/
-def loweredLanguage : LanguageDef :=
-  (CoreReduction.reduce language).toOption.getD (LanguageDef.empty "lowering-failed")
+def loweredLanguage : LanguageDef.Source :=
+  (CoreReduction.reduce language).toOption.getD (LanguageDef.Source.empty "lowering-failed")
 
 theorem lowered_rule_table :
     loweredLanguage.rewrites = [{authoredRule with bindings := some spec}] := by cbv
@@ -1254,7 +1254,7 @@ theorem cross_constructor_not_equivalent :
 /-- A named wrapper carries collection-valued data without exposing it as a
 base-sort bare carrier. Its declared data type licenses intrinsic kind laws;
 wrapper collapse remains independent. -/
-def wrappedOnlyLanguage : LanguageDef :=
+def wrappedOnlyLanguage : LanguageDef.Source :=
   {language with terms := language.terms.map fun rule =>
     if rule.label = "Choice" then {rule with collectionRepresentation := .wrapped} else rule}
 
@@ -1386,7 +1386,7 @@ def serviceRule : RewriteRule where
   right := done
   premises := [.relationQuery "supply" [.fvar "L"],quantified]
 
-def serviceLanguage : LanguageDef :=
+def serviceLanguage : LanguageDef.Source :=
   {SharedOutputControls.language with
     name := "finite-supplied-set-validation"
     terms := SharedOutputControls.language.terms ++
@@ -1715,7 +1715,7 @@ def allRule : RewriteRule where
   premises := [.relationQuery "tasks" [.fvar "T"],
     .forAll "T" "task" (.congruence (.fvar "task") (.fvar "answer"))]
 
-def directedLanguage : LanguageDef := {serviceLanguage with
+def directedLanguage : LanguageDef.Source := {serviceLanguage with
   name := "literal-directed-quantified-service"
   terms := serviceLanguage.terms ++
     [{label := "Lift",category := "Term",params := [.simple "body" term],syntaxPattern := []},
@@ -2175,7 +2175,7 @@ def depthRule : RewriteRule where
   right := .fvar "P"
   premises := []
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "recursive-ordinary-scoped-readback"
   types := ["Term"]
   terms := [
@@ -2352,7 +2352,7 @@ open Mettapedia.GSLT.LanguageDef WellSorted EquationSemantics
 open ChildPresentation (term a b)
 
 /-- The same declared field, varying only its collection type. -/
-def wrappedLanguage (kind : CollType) : LanguageDef :=
+def wrappedLanguage (kind : CollType) : LanguageDef.Source :=
   {RetainedCollections.OutputBoundary.wrappedOnlyLanguage with
     name := "wrapped-kind-source-boundary"
     terms := RetainedCollections.OutputBoundary.wrappedOnlyLanguage.terms.map fun rule =>
@@ -2497,7 +2497,7 @@ def unrelatedCarrier (kind : CollType) : GrammarRule where
   syntaxPattern := []
   collectionRepresentation := .bare
 
-def extendedLanguage (kind : CollType) : LanguageDef :=
+def extendedLanguage (kind : CollType) : LanguageDef.Source :=
   {wrappedLanguage kind with
     types := (wrappedLanguage kind).types ++ [TypeDecl.plain "Extra"]
     terms := (wrappedLanguage kind).terms ++ [unrelatedCarrier kind]}
@@ -2525,7 +2525,7 @@ theorem unrelated_extension_conservative (kind : CollType) (relEnv : Engine.Rela
     (no_authored_equations kind) (no_algebra_declarations kind) rfl
     (by cases kind <;> cbv) (wrapped_source_collections kind)
 
-def nestedLanguage : LanguageDef :=
+def nestedLanguage : LanguageDef.Source :=
   {wrappedLanguage .hashSet with
     name := "nested-wrapped-kind-source-boundary"
     terms := (wrappedLanguage .hashSet).terms.map fun rule =>
@@ -2665,7 +2665,7 @@ def parentRule : RewriteRule where
   premises := [.relationQuery "nested" [nestedRule.left],
     .forAll "inside" "item" (.congruence (.fvar "item") childSchema)]
 
-def language : LanguageDef := {RecursiveReadbackControls.language with
+def language : LanguageDef.Source := {RecursiveReadbackControls.language with
   name := "recursive-conditional-source-readback"
   rewrites := [childRule,parentRule]}
 
@@ -2815,7 +2815,7 @@ def untypedRestRule : RewriteRule where
   right := atom "C"
   premises := []
 
-def untypedRestLanguage : LanguageDef := {language with rewrites := [untypedRestRule]}
+def untypedRestLanguage : LanguageDef.Source := {language with rewrites := [untypedRestRule]}
 
 def untypedRestEnvironment : Environment where
   language := untypedRestLanguage
@@ -3259,7 +3259,7 @@ def inputRule : RewriteRule where
   right := atom "C"
   premises := [.relationQuery "bag-input" [inputSchema]]
 
-def inputLanguage : LanguageDef := {RecursiveReadbackControls.language with
+def inputLanguage : LanguageDef.Source := {RecursiveReadbackControls.language with
   name := "literal-structured-input-separator", rewrites := [inputRule]}
 
 def inputProvider : ProviderSnapshot where
@@ -3390,7 +3390,7 @@ def spec : RuleBindingSpec := {GeneralRuleBindingInference.inferredSpec authored
   ⟨"x",.premise 0 0 1,[0,0,0,0],[]⟩,⟨"inside",.premise 0 0 1,[0,0,0,1],[]⟩,
   ⟨"x",.premise 0 0 1,[0,1],[]⟩,⟨"outside",.premise 0 0 1,[0,2],[]⟩,⟨"x",.right,[],[]⟩]}
 
-def language : LanguageDef := {RecursiveReadbackControls.language with
+def language : LanguageDef.Source := {RecursiveReadbackControls.language with
   name := "actual-mixed-collection-source-query", rewrites := [authoredRule]}
 
 def signature : Signature := ⟨"mixed-nested",[.collection .hashBag term,term],[.input,.output]⟩
@@ -3570,7 +3570,7 @@ def abstractRule : RewriteRule where
 
 def abstractSpec : RuleBindingSpec := GeneralRuleBindingInference.inferredSpec abstractRule
 
-def abstractLanguage : LanguageDef := {RecursiveReadbackControls.language with rewrites := [abstractRule]}
+def abstractLanguage : LanguageDef.Source := {RecursiveReadbackControls.language with rewrites := [abstractRule]}
 
 def abstractFree : FreeTypeContext := fun name =>
   if name = "abstract-bag" then some (.collection .hashBag term) else none
@@ -3666,7 +3666,7 @@ def spec : RuleBindingSpec := {GeneralRuleBindingInference.inferredSpec authored
   ⟨"x",.premise 0 1 1,[0,0,0,0],[]⟩,⟨"inside",.premise 0 1 1,[0,0,0,1],[]⟩,
   ⟨"x",.premise 0 1 1,[0,1],[]⟩,⟨"outside",.premise 0 1 1,[0,2],[]⟩]}
 
-def language : LanguageDef := {RecursiveReadbackControls.language with
+def language : LanguageDef.Source := {RecursiveReadbackControls.language with
   name := "quantified-recursive-original-query", rewrites := [authoredRule]}
 
 def signature : Signature := ⟨"nested-per-member",[term,term],[.input,.output]⟩
@@ -4030,7 +4030,7 @@ def rule : RewriteRule where
   left := .collection .hashBag [] (some "rest")
   right := .collection .hashBag [.apply "A" []] none
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "caller-fibre-separator"
   types := ["Place","Node"]
   terms := [{label := "A",category := "Place",params := [],syntaxPattern := []},

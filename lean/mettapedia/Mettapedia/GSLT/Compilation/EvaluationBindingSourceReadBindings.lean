@@ -19,17 +19,17 @@ open Control.AuthoredEvaluation (Spec)
 open SourceInventory
 open LanguageDef.ModuleSource
 
-private theorem type_inclusion (l : LanguageDef) (s : Spec) :
+private theorem type_inclusion (l : LanguageDef.Source) (s : Spec) :
     l.typeNames ⊆ (rowPresentation l s).typeNames := by
   intro t h
   change t ∈ (((DeclarationKeys.allTypes l) ++ _).map TypeDecl.name)
   simp only [DeclarationKeys.allTypes,List.map_append,List.mem_append]
   exact .inl (.inl h)
 
-theorem install_contraction {l : LanguageDef} (s : Spec) (r : RewriteRule) {d : RuleBindingSpec}
+theorem install_contraction {l : LanguageDef.Source} (s : Spec) (r : RewriteRule) {d : RuleBindingSpec}
     (given : r.bindings = some d) (admitted : admittedFor r d = true)
     (declaredTypes : dependencySortsDeclared l d = true) (canonical : r.eraseBinderMetadata = r)
-    (idx : Nat) (root : String) (sigs : List LogicRelationDecl) {sig : LanguageDef}
+    (idx : Nat) (root : String) (sigs : List LogicRelationDecl) {sig : LanguageDef.Source}
     (sorts : sig.typeNames = (rowPresentation l s).typeNames) :
     let n := layout l
     let w := contractionRule n r idx root (n.wrapperName r)
@@ -72,7 +72,7 @@ theorem install_contraction {l : LanguageDef} (s : Spec) (r : RewriteRule) {d : 
 /-- At every located guest sort the real inference call and binding
 installation both accept this explicit rule. The input variable context and
 binding declaration survive both passes in the generated grammar. -/
-theorem qualified_contraction {l : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem qualified_contraction {l : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (r : RewriteRule) {d : RuleBindingSpec} (given : r.bindings = some d)
     (admitted : admittedFor r d = true) (declaredTypes : dependencySortsDeclared l d = true)
     (canonical : r.eraseBinderMetadata = r) (quiet : r.premises = [])

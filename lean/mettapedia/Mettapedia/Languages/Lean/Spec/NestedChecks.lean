@@ -90,6 +90,21 @@ def checkOutput (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equati
   (each (checkRecord ext pg EP eqL fuel) (blockInfos d false)).bind fun _ =>
     each (checkEquation ext pg EP eqL fuel) (blockEqns d false)
 
+/-- Public projection is certified only when substitution preserves
+occurrences throughout the written telescopes. Missing evidence leaves
+the expansion undecided. -/
+def checkDomains (p : Expansion) : Res Unit :=
+  if domainViews (restore p) = domainViews p.auxiliary ∧ RawUniform (restore p) then
+    .ok ()
+  else .out
+
+theorem checkDomains_ok {p : Expansion} {x} (ok : checkDomains p = .ok x) :
+    domainViews (restore p) = domainViews p.auxiliary ∧ RawUniform (restore p) := by
+  unfold checkDomains at ok
+  split at ok
+  · assumption
+  · cases ok
+
 /-- Check the candidate computed by expansion. This alone gives no
 identification of the candidate with a source declaration. -/
 def checkExpansion (E : Env) (eqL : List Equation) (prior : List InductDecl) (p : Expansion)
@@ -97,9 +112,10 @@ def checkExpansion (E : Env) (eqL : List Equation) (prior : List InductDecl) (p 
     Res Unit :=
   let d := restore p
   (Res.guard (decide (0 < p.copies.length) && freshB E d && parametersB p.auxiliary)).bind fun _ =>
-    (Check.verdict ext pg {} E eqL [] fuel (.inductDecl false p.auxiliary)).bind fun _ =>
-      (checkStaged ext pg E eqL prior fuel d).bind fun _ =>
-        checkOutput ext pg E eqL fuel d
+    (checkDomains p).bind fun _ =>
+      (Check.verdict ext pg {} E eqL [] fuel (.inductDecl false p.auxiliary)).bind fun _ =>
+        (checkStaged ext pg E eqL prior fuel d).bind fun _ =>
+          checkOutput ext pg E eqL fuel d
 
 /-- The source entry point. The generated copies and their declaration
 come exclusively from expansion in the current environment. -/

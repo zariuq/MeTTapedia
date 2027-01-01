@@ -152,7 +152,7 @@ abbrev Library := List (String × Mettapedia.GSLT.LanguageDef.ModuleSource.Modul
 
 /-- The elaborated language of a theory of a module, with the algebras it declares. -/
 def stage (library : Library) (m : Mettapedia.GSLT.LanguageDef.ModuleSource.Module)
-    (thy : String) : Option LanguageDef :=
+    (thy : String) : Option LanguageDef.Source :=
   (Mettapedia.GSLT.LanguageDef.ModuleSource.applyTheory library m [thy] []).toOption.map
     fun p => Mettapedia.GSLT.LanguageDef.ModuleSource.presented p.1 p.2
 
@@ -164,7 +164,7 @@ def tableOf (library : Library) (m : Mettapedia.GSLT.LanguageDef.ModuleSource.Mo
   | none => fun _ => none
 
 /-- The left side of the rewrite of a language with the given name. -/
-def templateOf (language : LanguageDef) (name : String) : Option Pattern :=
+def templateOf (language : LanguageDef.Source) (name : String) : Option Pattern :=
   (language.rewrites.find? (·.name == name)).map (·.left)
 
 /-- The left side of a rule of the theory `thy`. -/

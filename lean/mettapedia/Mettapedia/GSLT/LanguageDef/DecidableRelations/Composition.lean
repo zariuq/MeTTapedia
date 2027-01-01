@@ -32,12 +32,12 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-- **Two languages joined**: their sorts, constructors, equations and rewrites, the first's before the second's. -/
-def join (first second : LanguageDef) : LanguageDef :=
+def join (first second : LanguageDef.Source) : LanguageDef.Source :=
   ⟨first.name, first.types ++ second.types, first.terms ++ second.terms, first.equations ++ second.equations,
     first.rewrites ++ second.rewrites⟩
 
 /-- **Privacy survives joins** with rules that do not apply to equality and disequality judgments. -/
-theorem private_join {first second : LanguageDef} {signature : List (String × Nat)}
+theorem private_join {first second : LanguageDef.Source} {signature : List (String × Nat)}
     (privacy : Private first signature)
     (apart : ∀ rule ∈ second.rewrites, rule ∉ disequalityRules signature → ∀ arguments,
       matchRule rule (.apply equalJudgment arguments) = [] ∧
@@ -49,7 +49,7 @@ theorem private_join {first second : LanguageDef} {signature : List (String × N
   · exact apart rule inSecond notGenerated arguments
 
 /-- **Equality stays complemented in a join** that keeps it private. -/
-theorem equality_complemented_join {relEnv : RelationEnv} {first second : LanguageDef} {signature : List (String × Nat)}
+theorem equality_complemented_join {relEnv : RelationEnv} {first second : LanguageDef.Source} {signature : List (String × Nat)}
     (rules : ∀ rule ∈ disequalityRules signature, rule ∈ first.rewrites) (privacy : Private first signature)
     (apart : ∀ rule ∈ second.rewrites, rule ∉ disequalityRules signature → ∀ arguments,
       matchRule rule (.apply equalJudgment arguments) = [] ∧
@@ -78,10 +78,10 @@ theorem disequalityRules_subset {smaller larger : List (String × Nat)} (within 
 namespace Parts
 
 /-- The rules generated for `[A]` and for `[B]`, joined. -/
-def joined : LanguageDef := ⟨"Parts", [], [], [], disequalityRules [("A", 0)] ++ disequalityRules [("B", 0)]⟩
+def joined : LanguageDef.Source := ⟨"Parts", [], [], [], disequalityRules [("A", 0)] ++ disequalityRules [("B", 0)]⟩
 
 /-- The rules generated for the joined signature `[A, B]`. -/
-def whole : LanguageDef := ⟨"Whole", [], [], [], disequalityRules [("A", 0), ("B", 0)]⟩
+def whole : LanguageDef.Source := ⟨"Whole", [], [], [], disequalityRules [("A", 0), ("B", 0)]⟩
 
 def a : Pattern := .apply "A" []
 def b : Pattern := .apply "B" []

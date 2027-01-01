@@ -73,16 +73,16 @@ theorem _root_.Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation.Vari
     PatternPlan.erase, Function.comp_def]
 
 /-- Source list execution is the general ordered fold on the checked image. -/
-def runVariablePremisePlans (relations : RelationEnv) (language : LanguageDef)
+def runVariablePremisePlans (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List VariablePremisePlan) (seed : Bindings) : List Bindings :=
   runPremisePlans relations language (plans.map VariablePremisePlan.toPlan) seed
 
 @[simp] theorem runVariablePremisePlans_nil (relations : RelationEnv)
-    (language : LanguageDef) (seed : Bindings) :
+    (language : LanguageDef.Source) (seed : Bindings) :
     runVariablePremisePlans relations language [] seed = [seed] := rfl
 
 @[simp] theorem runVariablePremisePlans_cons (relations : RelationEnv)
-    (language : LanguageDef) (plan : VariablePremisePlan)
+    (language : LanguageDef.Source) (plan : VariablePremisePlan)
     (plans : List VariablePremisePlan) (seed : Bindings) :
     runVariablePremisePlans relations language (plan :: plans) seed =
       (plan.run relations language seed).flatMap
@@ -933,7 +933,7 @@ private theorem builtin_fallback_returns (state : State) (relation : String) (ar
                   matchAtom, Subst.lookup, caller, selected, builtinEnvironment]
   · exact symbol_returns program selected state "LNil"
 
-private theorem builtin_arguments_returns (state : State) (language : LanguageDef) (arguments : List Pattern) :
+private theorem builtin_arguments_returns (state : State) (language : LanguageDef.Source) (arguments : List Pattern) :
     PureReturns program (builtinEnvironment "eq" arguments) state builtinArguments state
       (tuplesValue (Mettapedia.OSLF.MeTTaIL.Engine.builtinRelationTuples language "eq" arguments)) := by
   by_cases rightArity : arguments.length = 2
@@ -975,7 +975,7 @@ private theorem builtin_arguments_returns (state : State) (language : LanguageDe
     simpa [empty, tuplesTerm, encodeList, CettaWireAtom.encode] using
       builtin_fallback_returns state "eq" arguments rightArity
 
-private theorem builtin_body_returns (state : State) (language : LanguageDef)
+private theorem builtin_body_returns (state : State) (language : LanguageDef.Source)
     (relation : String) (arguments : List Pattern) :
     PureReturns program (builtinEnvironment relation arguments) state builtinEquation.body state
       (tuplesValue (Mettapedia.OSLF.MeTTaIL.Engine.builtinRelationTuples language relation arguments)) := by
@@ -998,7 +998,7 @@ private theorem builtin_body_returns (state : State) (language : LanguageDef)
 
 /-- Only canonical binary equality supplies builtins; its two witness
 occurrences remain distinct even when both tuples have identical payloads. -/
-theorem builtin_tuples_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem builtin_tuples_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (relation : String) (arguments : List Pattern) (one two : Atom)
     (captured : [one, two].map (applySubst caller) = [encoded (.string relation), patternsValue arguments]) :
     PureReturns program caller state (a "gslt:rule:builtin-tuples" [one, two]) state
@@ -1015,7 +1015,7 @@ theorem builtin_tuples_captured_returns (caller : Subst) (state : State) (langua
   · rw [captured]
     exact builtin_clause relation arguments
 
-theorem builtin_tuples_returns (state : State) (language : LanguageDef)
+theorem builtin_tuples_returns (state : State) (language : LanguageDef.Source)
     (relation : String) (arguments : List Pattern) :
     PureReturns program [] state
       (a "gslt:rule:builtin-tuples" [encoded (.string relation), patternsValue arguments]) state
@@ -1066,7 +1066,7 @@ private theorem query_clause
   simp [formals, queryEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem query_body_returns (state : State) (language : LanguageDef)
+private theorem query_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : VariablePremisePlan) (seed : Bindings) :
     PureReturns program (queryEnvironment rows plan seed) state queryEquation.body state
@@ -1135,7 +1135,7 @@ private theorem query_body_returns (state : State) (language : LanguageDef)
 /-- The retained query prepares its schemas and substituted arguments, gathers
 canonical builtin and provider occurrences, then performs canonical literal
 matching. All intermediate lists and binding order come from actual execution. -/
-theorem relation_query_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem relation_query_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : VariablePremisePlan) (seed : Bindings) (one two three four : Atom)
     (captured : [one, two, three, four].map (applySubst caller) =
@@ -1160,14 +1160,14 @@ def relationQueryTerm
   .application "gslt:rule:relation-query"
     [.string plan.relation, namesTerm plan.arguments, providerRowsTerm rows, bindingsTerm seed]
 
-theorem relation_query_returns (state : State) (language : LanguageDef)
+theorem relation_query_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : VariablePremisePlan) (seed : Bindings) :
     PureReturns program [] state (encoded (relationQueryTerm rows plan seed)) state
       (resultsValue (plan.run (providerEnv rows) language seed)) :=
   relation_query_captured_returns [] state language rows plan seed _ _ _ _ (by simp)
 
-theorem relation_query_completed_iff (state : State) (language : LanguageDef)
+theorem relation_query_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : VariablePremisePlan) (seed : Bindings) (after : State) (answers input output : List Atom) :
     (∃ fuel, run program fuel
@@ -1178,7 +1178,7 @@ theorem relation_query_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (relation_query_returns state language rows plan seed) after answers input output
 
-theorem relation_query_derivation_iff (state : State) (language : LanguageDef)
+theorem relation_query_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : VariablePremisePlan) (seed : Bindings) (after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program
@@ -1267,13 +1267,13 @@ theorem noncontextual_premises {source : List RewriteRule}
     ∀ rule ∈ source, Mettapedia.OSLF.MeTTaIL.ContextualStep.NoncontextualPremises rule.premises :=
   compiled.val.noncontextual_premises
 
-theorem run_eq_rootFrontier (relations : RelationEnv) (language : LanguageDef)
+theorem run_eq_rootFrontier (relations : RelationEnv) (language : LanguageDef.Source)
     (compiled : VariableSourceProgram language.rewrites) (subject : Pattern) :
     compiled.plans.flatMap (fun plan => plan.run relations language subject) =
       rewriteStepWithPremisesUsing relations language subject :=
   compiled.val.run_eq_rootFrontier relations language subject
 
-theorem rootFrontier_firstOrder (relations : RelationEnv) (language : LanguageDef)
+theorem rootFrontier_firstOrder (relations : RelationEnv) (language : LanguageDef.Source)
     (relationsFirstOrder : FirstOrderRelations relations)
     (compiled : VariableSourceProgram language.rewrites)
     (subject : Pattern) (subjectFirstOrder : isMatchCorrectAux subject = true) (target : Pattern)
@@ -1459,7 +1459,7 @@ private theorem result_append_captured_returns (caller : Subst) (state : State) 
       (left.map bindingsTerm) (right.map bindingsTerm) (v "head") (v "tail")
       (by simpa only [results_as_list] using captured)
 
-private theorem foldResults_body_returns (state : State) (language : LanguageDef)
+private theorem foldResults_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan)
     (allSeeds : ∀ seed : Bindings,
       PureReturns program (foldEnvironment .premises plans rows (bindingsValue seed)) state
@@ -1516,7 +1516,7 @@ private theorem foldResults_body_returns (state : State) (language : LanguageDef
         simpa only [foldResultsConsBody, List.flatMap_cons] using
           PureData.let_bindings_return computed state foldResultsConsResult _ appended
 
-private theorem premises_body_returns (state : State) (language : LanguageDef)
+private theorem premises_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan) :
     ∀ seed : Bindings,
       PureReturns program (foldEnvironment .premises plans rows (bindingsValue seed)) state
@@ -1576,7 +1576,7 @@ private theorem premises_body_returns (state : State) (language : LanguageDef)
 
 /-- The retained premise fold realizes the existing ordered interpreter for
 every seed, including branching and duplicate successful tuple occurrences. -/
-theorem premises_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem premises_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan)
     (seed : Bindings) (one two three : Atom)
     (captured : [one, two, three].map (applySubst caller) =
@@ -1590,7 +1590,7 @@ def premisesQueryTerm (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.Provid
     (plans : List VariablePremisePlan) (seed : Bindings) : Term :=
   .application "gslt:rule:premises" [variablePremisesTerm plans, providerRowsTerm rows, bindingsTerm seed]
 
-theorem premises_returns (state : State) (language : LanguageDef)
+theorem premises_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan) (seed : Bindings) :
     PureReturns program [] state (encoded (premisesQueryTerm rows plans seed)) state
       (resultsValue (runVariablePremisePlans (providerEnv rows) language plans seed)) :=
@@ -1598,7 +1598,7 @@ theorem premises_returns (state : State) (language : LanguageDef)
 
 /-- Each incoming choice continues the same authored premise suffix; append
 retains choice order and all duplicate binding observations. -/
-theorem premise_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem premise_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan)
     (results : List Bindings) (one two three : Atom)
     (captured : [one, two, three].map (applySubst caller) =
@@ -1612,14 +1612,14 @@ def premiseResultsQueryTerm (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.
     (plans : List VariablePremisePlan) (results : List Bindings) : Term :=
   .application "gslt:rule:premise-results" [variablePremisesTerm plans, providerRowsTerm rows, bindingResultsTerm results]
 
-theorem premise_results_returns (state : State) (language : LanguageDef)
+theorem premise_results_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan)
     (results : List Bindings) :
     PureReturns program [] state (encoded (premiseResultsQueryTerm rows plans results)) state
       (resultsValue (results.flatMap (runVariablePremisePlans (providerEnv rows) language plans))) :=
   premise_results_captured_returns [] state language rows plans results _ _ _ (by simp)
 
-theorem premises_completed_iff (state : State) (language : LanguageDef)
+theorem premises_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan) (seed : Bindings)
     (after : State) (answers input output : List Atom) :
     (∃ fuel, run program fuel { state, control := .evaluate [] (encoded (premisesQueryTerm rows plans seed)) } =
@@ -1629,7 +1629,7 @@ theorem premises_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _ (premises_returns state language rows plans seed)
     after answers input output
 
-theorem premises_derivation_iff (state : State) (language : LanguageDef)
+theorem premises_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan) (seed : Bindings)
     (after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program
@@ -1640,7 +1640,7 @@ theorem premises_derivation_iff (state : State) (language : LanguageDef)
   pure_returns_derivation_iff program [] state state _ _ (premises_returns state language rows plans seed)
     after answers input output
 
-theorem premise_results_derivation_iff (state : State) (language : LanguageDef)
+theorem premise_results_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan)
     (results : List Bindings) (after : State) (answers input output : List Atom) :
     DeclarativeSpec.Runs program
@@ -1654,7 +1654,7 @@ theorem premise_results_derivation_iff (state : State) (language : LanguageDef)
 /-- The names-only source fold realizes a general plan only through this
 explicit checked local retraction. -/
 theorem checked_premises_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
+    (language : LanguageDef.Source) (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plans : List PremisePlan)
     (view : { specialized : List VariablePremisePlan // specialized.map VariablePremisePlan.toPlan = plans })
     (seed : Bindings) (one two three : Atom)
@@ -1832,14 +1832,14 @@ def Fixture.expectedTerm (fixture : Fixture) : Term :=
   | .tuples plan values => bindingResultsTerm (values.filterMap (plan.matchTuple? fixture.seed))
   | .names values => InferenceCettaWire.encodePatterns (values.map Pattern.fvar)
   | .builtin relation arguments => tuplesTerm
-      (Mettapedia.OSLF.MeTTaIL.Engine.builtinRelationTuples (LanguageDef.empty fixture.name) relation arguments)
+      (Mettapedia.OSLF.MeTTaIL.Engine.builtinRelationTuples (LanguageDef.Source.empty fixture.name) relation arguments)
   | .argumentNames names => namesTerm names
   | .provider relation rows => tuplesTerm (providerTuples rows relation)
-  | .query plan rows => bindingResultsTerm (plan.run (providerEnv rows) (LanguageDef.empty fixture.name) fixture.seed)
+  | .query plan rows => bindingResultsTerm (plan.run (providerEnv rows) (LanguageDef.Source.empty fixture.name) fixture.seed)
   | .premises plans rows => bindingResultsTerm
-      (runVariablePremisePlans (providerEnv rows) (LanguageDef.empty fixture.name) plans fixture.seed)
+      (runVariablePremisePlans (providerEnv rows) (LanguageDef.Source.empty fixture.name) plans fixture.seed)
   | .results plans rows choices => bindingResultsTerm
-      (choices.flatMap (runVariablePremisePlans (providerEnv rows) (LanguageDef.empty fixture.name) plans))
+      (choices.flatMap (runVariablePremisePlans (providerEnv rows) (LanguageDef.Source.empty fixture.name) plans))
 
 theorem Fixture.returns (fixture : Fixture) (state : State) :
     PureReturns program [] state (CettaWireAtom.encode fixture.queryTerm) state
@@ -1863,7 +1863,7 @@ theorem Fixture.returns (fixture : Fixture) (state : State) :
         names_patterns_returns state values
   | builtin relation arguments =>
       simpa [Fixture.queryTerm, Fixture.expectedTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
-        builtin_tuples_returns state (LanguageDef.empty name) relation arguments
+        builtin_tuples_returns state (LanguageDef.Source.empty name) relation arguments
   | argumentNames names =>
       simpa [Fixture.queryTerm, Fixture.expectedTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
         argument_names_returns state names
@@ -1871,11 +1871,11 @@ theorem Fixture.returns (fixture : Fixture) (state : State) :
       simpa [Fixture.queryTerm, Fixture.expectedTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
         provider_tuples_returns state relation rows
   | query plan rows =>
-      exact relation_query_returns state (LanguageDef.empty name) rows plan seed
+      exact relation_query_returns state (LanguageDef.Source.empty name) rows plan seed
   | premises plans rows =>
-      exact premises_returns state (LanguageDef.empty name) rows plans seed
+      exact premises_returns state (LanguageDef.Source.empty name) rows plans seed
   | results plans rows choices =>
-      exact premise_results_returns state (LanguageDef.empty name) rows plans choices
+      exact premise_results_returns state (LanguageDef.Source.empty name) rows plans choices
 
 #print axioms variable_source_view_accepts
 #print axioms variable_source_view_refuses_constructed

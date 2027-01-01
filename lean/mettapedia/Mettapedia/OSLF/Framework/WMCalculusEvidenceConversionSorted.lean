@@ -50,7 +50,7 @@ theorem evidenceConversion_atomsTyped_iff (free : FreeTypeContext)
 /-- Complete generated evidence conversion stays within any exact native
 open-pattern fiber in which its first endpoint is admitted. -/
 theorem evidenceConversion_openPatternWellSorted_iff_bound
-    (lang : LanguageDef) (declared : lang.terms = coreTerms)
+    (lang : LanguageDef.Source) (declared : lang.terms = coreTerms)
     (free : FreeTypeContext) (bound : List TypeExpr)
     {first second : WMTerm .evidence}
     (conversion : EvidenceConversion first second) :
@@ -66,7 +66,7 @@ theorem evidenceConversion_openPatternWellSorted_iff_bound
 one endpoint is admitted. The semantic hypothesis supplies conversion via the
 existing syntactic quotient model; it does not define typing. -/
 theorem allReadingsAgree_preserves_native_open
-    (lang : LanguageDef) (declared : lang.terms = coreTerms)
+    (lang : LanguageDef.Source) (declared : lang.terms = coreTerms)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (first second : WMTerm .evidence)
     (agree : ∀ (State Query V : Type) (reading : WMReading State Query V),

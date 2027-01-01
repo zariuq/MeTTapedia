@@ -48,9 +48,9 @@ theorem patterns (g : Graph) (levels : Levels) :
     ∀ p ∈ (group g levels).ctors, Pattern (group g levels) p.2 := by
   rintro ⟨i,c⟩ present
   obtain ⟨bound,rfl | rfl⟩ := row_iff.mp present
-  · exact ⟨rfl,rfl,rfl⟩
+  · exact ⟨rfl,rfl,rfl,rfl⟩
   · have fit := direct levels i 1 (g.bounded i bound)
-    exact ⟨rfl,congrArg (List.cons _) fit.1,congrArg (List.cons _) fit.2⟩
+    exact ⟨rfl,rfl,congrArg (List.cons _) fit.1,congrArg (List.cons _) fit.2⟩
 
 theorem stated (g : Graph) (levels : Levels) : PublicFormation.Stated (group g levels) := by
   intro ty inBlock

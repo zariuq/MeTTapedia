@@ -61,7 +61,7 @@ theorem ccsRep_aligned : ReferenceProfile ccsRep := by
 /-! ## With the declarations of its core rows -/
 
 /-- **The core of CCS with replication**: its rows, each with the binding declaration its binder names give. -/
-def ccsRepCore : LanguageDef := module_language_view% (ccsRep.toCore.toOption.map (·.language))
+def ccsRepCore : LanguageDef.Source := module_language_view% (ccsRep.toCore.toOption.map (·.language))
 
 theorem ccsRepCore_reduced : ccsRep.toCore.toOption.map (·.language) = some ccsRepCore := by decide_cbv
 
@@ -74,7 +74,7 @@ theorem ccsRepCore_canonical : ∀ e ∈ ccsRepCore.equations, e.bindings.isSome
 /-- **The canonical presentation of CCS with replication, its equations carrying the declarations of its core rows**,
 the one the compiler reads (`EquationRules.compile`): each equation carries the canonical declaration of its core row
 (`CoreReduction.withCoreDeclarations`), and the binders no display names. -/
-def ccsRepDeclaredCanonical : LanguageDef :=
+def ccsRepDeclaredCanonical : LanguageDef.Source :=
   module_language_view% (some (withCoreDeclarations ccsRep ccsRepCore).eraseBinderMetadata)
 
 theorem ccsRep_coreDeclarations_canonical :

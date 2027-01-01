@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.Core.IndexedOperational
 # Generic self-modelling of reserves
 
 A self-model of budgets is a *reading* of the `spendLift` writer, not a
-second evaluator and not a Cost LanguageDef.
+second evaluator and not a Cost LanguageDef.Source.
 
 The subject fibre is first projection (`π`).  The ledger fibre is second
 projection.  Neither recovers the pair:

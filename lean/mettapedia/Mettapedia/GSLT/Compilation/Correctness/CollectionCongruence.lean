@@ -184,7 +184,7 @@ private theorem finish (after : Bindings) :
   rw [Inputs.resolve?,c.known]
   exact c.return_merge x y tail
 
-variable {l : LanguageDef} {S : Sites l} {env : RelationEnv} {T : Typing} {Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {S : Sites l} {env : RelationEnv} {T : Typing} {Γ : List TypeExpr}
   {a : TypeExpr} {vs : List S.Site} {ws : List Witness} {after : Bindings}
   {locals : TypedOccurrences.Context}
 
@@ -280,7 +280,7 @@ theorem fires_iff (row : S.rule s = c.rule name ctx f g)
 
 open CollectionViews (Choice)
 
-variable {base : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {base : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
 
 def label (i : Choice base) := i.map fun u => (base.terms.get u).label
 

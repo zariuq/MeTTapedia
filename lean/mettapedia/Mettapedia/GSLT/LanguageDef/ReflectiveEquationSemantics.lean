@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 /-!
 # Equational semantics of a reflection extension
 
-The five-field core generates `EquationEquiv` from authored equations alone.
+The five-field presentation generates `EquationEquiv` from authored equations alone.
 This module adds canonical equality selected by an explicit
 `ReflectionProfile`.  The separate relation makes the semantic dependency on
 the extension visible and provides an exact embedding of the core relation.
@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 placed in a structural context. -/
 inductive ReflectiveEquationContextStep
     (profile : ReflectionProfile)
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Pattern → Pattern → Prop where
   | core {left right : Pattern} :
       EquationContextStep base language left right →
@@ -47,13 +47,13 @@ inductive ReflectiveEquationContextStep
 equations and the explicitly attached reflection profile. -/
 def ReflectiveEquationEquiv
     (profile : ReflectionProfile)
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Pattern → Pattern → Prop :=
   Relation.EqvGen (ReflectiveEquationContextStep profile base language)
 
 def reflectiveEquationSetoid
     (profile : ReflectionProfile)
-    (base : BasePremiseEvaluator) (language : LanguageDef) : Setoid Pattern where
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) : Setoid Pattern where
   r := ReflectiveEquationEquiv profile base language
   iseqv :=
     ⟨Relation.EqvGen.refl,
@@ -64,7 +64,7 @@ def reflectiveEquationSetoid
 fibre. -/
 def reflectiveOpenPatternEquationGenerator
     (profile : ReflectionProfile) (base : BasePremiseEvaluator)
-    (language : LanguageDef) (free : WellSorted.FreeTypeContext)
+    (language : LanguageDef.Source) (free : WellSorted.FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr)
     (left right : ReflectiveWellSorted.OpenPattern
       profile language free bound type) : Prop :=
@@ -73,7 +73,7 @@ def reflectiveOpenPatternEquationGenerator
 /-- Reflective equation equivalence restricted to one exact typed open fibre. -/
 def reflectiveOpenPatternEquationSetoid
     (profile : ReflectionProfile) (base : BasePremiseEvaluator)
-    (language : LanguageDef) (free : WellSorted.FreeTypeContext)
+    (language : LanguageDef.Source) (free : WellSorted.FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) :
     Setoid (ReflectiveWellSorted.OpenPattern profile language free bound type) where
   r := fun left right =>
@@ -85,14 +85,14 @@ def reflectiveOpenPatternEquationSetoid
       fun relation => Relation.EqvGen.symm _ _ relation,
       fun first second => Relation.EqvGen.trans _ _ _ first second⟩
 
-/-- Every generator authorized jointly by the five-field core and a
+/-- Every generator authorized jointly by the five-field presentation and a
 reflection profile preserves each exact reflective open fibre in both
 directions.  Keeping this property on the explicit profile prevents
 reflection-specific canonical equality from being attributed to the core
 language. -/
 def ReflectiveOpenEquationFiberStable
     (profile : ReflectionProfile) (base : BasePremiseEvaluator)
-    (language : LanguageDef) : Prop :=
+    (language : LanguageDef.Source) : Prop :=
   ∀ {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {left right : Pattern},
     ReflectiveEquationContextStep profile base language left right →
@@ -105,7 +105,7 @@ def ReflectiveOpenEquationFiberStable
 equivalence. -/
 theorem reflectiveOpenPatternEquationSetoid_to_equiv
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     {left right : ReflectiveWellSorted.OpenPattern
       profile language free bound type}
@@ -127,7 +127,7 @@ theorem reflectiveOpenPatternEquationSetoid_to_equiv
 /-- Every core equation equivalence remains valid after attaching reflection. -/
 theorem core_equivalent
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {left right : Pattern}
+    {language : LanguageDef.Source} {left right : Pattern}
     (equivalent : EquationEquiv base language left right) :
     ReflectiveEquationEquiv profile base language left right := by
   induction equivalent with
@@ -176,14 +176,14 @@ theorem canonicalize_fill_congr
 
 theorem equationInstance_equivalent
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {source target : Pattern}
+    {language : LanguageDef.Source} {source target : Pattern}
     (equationWitness : EquationInstance base language source target) :
     ReflectiveEquationEquiv profile base language source target :=
   core_equivalent (EquationSemantics.equationInstance_equivalent equationWitness)
 
 theorem equationInstance_fill_equivalent
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {source target : Pattern}
+    {language : LanguageDef.Source} {source target : Pattern}
     (context : OneHoleContext)
     (equationWitness : EquationInstance base language source target) :
     ReflectiveEquationEquiv profile base language
@@ -193,7 +193,7 @@ theorem equationInstance_fill_equivalent
 
 theorem reflective_fill_equivalent
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {declaration : ReflectivePresentationDecl} {left right : Pattern}
     (membership : List.Mem declaration profile.presentations)
     (context : OneHoleContext)
@@ -206,7 +206,7 @@ theorem reflective_fill_equivalent
 
 theorem canonicalize_equationEquiv_self
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+    {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
     (membership : List.Mem declaration profile.presentations)
     (pattern : Pattern) :
     ReflectiveEquationEquiv profile base language
@@ -217,7 +217,7 @@ theorem canonicalize_equationEquiv_self
 
 theorem equationEquiv_fill
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (context : OneHoleContext) {left right : Pattern}
     (equivalent : ReflectiveEquationEquiv profile base language left right) :
     ReflectiveEquationEquiv profile base language
@@ -245,7 +245,7 @@ theorem equationEquiv_fill
 
 theorem equationEquiv_apply_of_forall₂
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} (constructor : String)
+    {language : LanguageDef.Source} (constructor : String)
     {left right : List Pattern}
     (pointwise : List.Forall₂
       (ReflectiveEquationEquiv profile base language) left right) :
@@ -270,7 +270,7 @@ theorem equationEquiv_apply_of_forall₂
 
 theorem equationEquiv_collection_of_forall₂
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef} (collectionType : CollType)
+    {language : LanguageDef.Source} (collectionType : CollType)
     (rest : Option String) {left right : List Pattern}
     (pointwise : List.Forall₂
       (ReflectiveEquationEquiv profile base language) left right) :
@@ -297,7 +297,7 @@ theorem equationEquiv_collection_of_forall₂
 theorem equationEquiv_map_of_contextStep
     {sourceProfile targetProfile : ReflectionProfile}
     {base : BasePremiseEvaluator}
-    {sourceLanguage targetLanguage : LanguageDef}
+    {sourceLanguage targetLanguage : LanguageDef.Source}
     (map : Pattern → Pattern)
     (generatorPreserves : ∀ {left right : Pattern},
       ReflectiveEquationContextStep sourceProfile base sourceLanguage left right →
@@ -320,7 +320,7 @@ theorem equationEquiv_map_of_contextStep
 equivalence is exactly syntactic equality. -/
 theorem equationEquiv_iff_eq_of_no_generators
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (equationFree : language.isEquationFree = true)
     (presentationsEmpty : profile.presentations = [])
     (source target : Pattern) :

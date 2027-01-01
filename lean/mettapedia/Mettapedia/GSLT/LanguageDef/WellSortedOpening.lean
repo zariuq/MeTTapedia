@@ -33,7 +33,7 @@ theorem matchesParameterRepresentation_openFVar_iff
       case bvar => split_ifs <;> rfl
 
 mutual
-  theorem HasType.openLast {language : LanguageDef} {free : FreeTypeContext}
+  theorem HasType.openLast {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {binderType : TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free (bound ++ [binderType]) pattern type)
       (name : String) (lookup : free name = some binderType) :
@@ -85,7 +85,7 @@ mutual
         simpa only [openBVar] using HasType.collectionConstructor member shape
           (elementsTyped.openLast name lookup)
 
-  theorem ArgumentsHaveTypes.openLast {language : LanguageDef} {free : FreeTypeContext}
+  theorem ArgumentsHaveTypes.openLast {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {binderType : TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free (bound ++ [binderType]) arguments parameters)
@@ -98,7 +98,7 @@ mutual
         exact .cons ((matchesParameterRepresentation_openFVar_iff _ _ _ _).mpr represented)
           expected (head.openLast name lookup) (tail.openLast name lookup)
 
-  theorem ElementsHaveType.openLast {language : LanguageDef} {free : FreeTypeContext}
+  theorem ElementsHaveType.openLast {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {binderType : TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language free (bound ++ [binderType]) elements elementType)

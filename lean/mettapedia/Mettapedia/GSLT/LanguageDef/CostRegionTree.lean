@@ -179,7 +179,7 @@ end
 /-- Ordered constructor typing is stable under appending unused outer
 binders, pointwise through the exact authored parameter spine. -/
 theorem WellSorted.ArgumentsHaveTypes.extendOuter
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (typed : WellSorted.ArgumentsHaveTypes language free bound arguments
@@ -200,7 +200,7 @@ theorem WellSorted.ArgumentsHaveTypes.extendOuter
 /-- Homogeneous collection typing is stable under appending unused outer
 binders. -/
 theorem WellSorted.ElementsHaveType.extendOuter
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
     (typed : WellSorted.ElementsHaveType language free bound elements
       elementType) (outer : List TypeExpr) :
@@ -499,7 +499,7 @@ mutual
   scope premise is the exact certificate that every de Bruijn lookup remains
   in the retained inner prefix. -/
   theorem WellSorted.HasType.restrictOuterOfScoped
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {inner outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : WellSorted.HasType language free (inner ++ outer) pattern type)
       (scopeSafe : pattern.isWellScopedAt inner.length = true) :
@@ -546,7 +546,7 @@ mutual
 
   /-- Argument-spine companion to outer-context restriction. -/
   theorem WellSorted.ArgumentsHaveTypes.restrictOuterOfScoped
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {inner outer : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : WellSorted.ArgumentsHaveTypes language free (inner ++ outer)
@@ -563,7 +563,7 @@ mutual
 
   /-- Collection-spine companion to outer-context restriction. -/
   theorem WellSorted.ElementsHaveType.restrictOuterOfScoped
-      {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+      {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
       {inner outer : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : WellSorted.ElementsHaveType language free (inner ++ outer)
@@ -583,7 +583,7 @@ ordinary scope certificate identifies the retained prefix; reflective scope
 is lowered through the same prefix without changing the authored quotation
 boundary. -/
 theorem WellSorted.OpenPatternWellSorted.restrictOuterOfScoped
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {inner outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (wellSorted : WellSorted.OpenPatternWellSorted language free
       (inner ++ outer) type pattern)
@@ -596,7 +596,7 @@ theorem WellSorted.OpenPatternWellSorted.restrictOuterOfScoped
 /-- The ordinary open-object carrier is stable under an unused outer binder
 suffix. -/
 theorem WellSorted.OpenPatternWellSorted.extendOuter
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (wellSorted : WellSorted.OpenPatternWellSorted language free bound type
       pattern)
@@ -610,7 +610,7 @@ theorem WellSorted.OpenPatternWellSorted.extendOuter
 /-- Reflective open-object admission has the same outer-suffix invariance;
 quote boundaries remain sealed because reflective scope is monotone. -/
 theorem ReflectiveWellSorted.OpenPatternWellSorted.extendOuter
-    {profile : ReflectionProfile} {language : LanguageDef}
+    {profile : ReflectionProfile} {language : LanguageDef.Source}
     {free : WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {pattern : Pattern}
     (wellSorted : ReflectiveWellSorted.OpenPatternWellSorted profile language
@@ -626,7 +626,7 @@ theorem ReflectiveWellSorted.OpenPatternWellSorted.extendOuter
 /-- Executable typing cannot observe an unused outer binder suffix on an
 object pattern already scoped within the retained prefix. -/
 theorem WellSorted.checkHasType_append_outer_eq_of_scoped
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {inner outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (object : WellSorted.isObjectPattern pattern = true)
     (scopeSafe : pattern.isWellScopedAt inner.length = true) :
@@ -645,7 +645,7 @@ theorem WellSorted.checkHasType_append_outer_eq_of_scoped
 /-- Executable constructor-argument checking has the same suffix
 invariance, position by position. -/
 theorem WellSorted.checkArgumentsHaveTypes_append_outer_eq_of_scoped
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {inner outer : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (objects : WellSorted.isObjectPatternList arguments = true)
@@ -676,7 +676,7 @@ theorem WellSorted.checkArgumentsHaveTypes_append_outer_eq_of_scoped
 /-- Executable homogeneous-collection checking has the same suffix
 invariance, position by position. -/
 theorem WellSorted.checkElementsHaveType_append_outer_eq_of_scoped
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {inner outer : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (objects : WellSorted.isObjectPatternList elements = true)
@@ -700,7 +700,7 @@ theorem WellSorted.checkElementsHaveType_append_outer_eq_of_scoped
 /-- Reflective-support safety depends on the typing judgment, not on the
 particular proof term witnessing that judgment. -/
 theorem WellSorted.HasType.ReflectiveSupportSafeAt.reindex
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     {typed typed' : WellSorted.HasType language free bound pattern type}
     {profile : ReflectionProfile}
@@ -715,7 +715,7 @@ theorem WellSorted.HasType.ReflectiveSupportSafeAt.reindex
 /-- Transport reflective-support safety across an extensional equality of
 the indexed raw pattern. -/
 theorem WellSorted.HasType.ReflectiveSupportSafeAt.transportPattern
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourcePattern targetPattern : Pattern}
     {type : TypeExpr}
     {sourceTyped : WellSorted.HasType language free bound sourcePattern type}
@@ -732,7 +732,7 @@ theorem WellSorted.HasType.ReflectiveSupportSafeAt.transportPattern
 
 /-- Transport a typing derivation along equality of its raw pattern index. -/
 theorem WellSorted.HasType.transportPattern
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourcePattern targetPattern : Pattern}
     {type : TypeExpr}
     (patternEquality : sourcePattern = targetPattern)
@@ -743,7 +743,7 @@ theorem WellSorted.HasType.transportPattern
 /-- Transport an argument-spine typing derivation along equality of its
 ordered raw argument list. -/
 theorem WellSorted.ArgumentsHaveTypes.transportArguments
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourceArguments targetArguments : List Pattern}
     {parameters : List TermParam}
     (argumentsEquality : sourceArguments = targetArguments)
@@ -756,7 +756,7 @@ theorem WellSorted.ArgumentsHaveTypes.transportArguments
 /-- Transport a homogeneous collection-spine derivation along equality of
 its ordered element list. -/
 theorem WellSorted.ElementsHaveType.transportElements
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourceElements targetElements : List Pattern}
     {elementType : TypeExpr}
     (elementsEquality : sourceElements = targetElements)
@@ -769,7 +769,7 @@ theorem WellSorted.ElementsHaveType.transportElements
 /-- Argument-spine reflective safety is independent of the particular proof
 term of the same typing judgment. -/
 theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.reindex
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     {typed typed' : WellSorted.ArgumentsHaveTypes language free bound arguments
@@ -785,7 +785,7 @@ theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.reindex
 /-- Collection-spine reflective safety is independent of the particular
 proof term of the same typing judgment. -/
 theorem WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.reindex
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     {typed typed' : WellSorted.ElementsHaveType language free bound elements
@@ -1816,7 +1816,7 @@ The `inner` prefix is shared verbatim and accounts for binders introduced
 inside the traversed pattern. -/
 theorem WellSorted.HasType.thickenAmbientBVars
     {source : CIGSLT} {color : CostStaticColor}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound inner : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr}
     (typed : WellSorted.HasType language free
@@ -1832,7 +1832,7 @@ theorem WellSorted.HasType.thickenAmbientBVars
 pointwise, without changing arity or parameter representation. -/
 theorem WellSorted.ArgumentsHaveTypes.thickenAmbientBVars
     {source : CIGSLT} {color : CostStaticColor}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound inner : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam}
     (typed : WellSorted.ArgumentsHaveTypes language free
@@ -1849,7 +1849,7 @@ theorem WellSorted.ArgumentsHaveTypes.thickenAmbientBVars
 pointwise. -/
 theorem WellSorted.ElementsHaveType.thickenAmbientBVars
     {source : CIGSLT} {color : CostStaticColor}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound inner : List TypeExpr}
     {elements : List Pattern} {elementType : TypeExpr}
     (typed : WellSorted.ElementsHaveType language free
@@ -1867,7 +1867,7 @@ support suffixes remain in the exact target fibre, while only the typed
 skeleton indices are embedded. -/
 theorem WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
     {source : CIGSLT} {color : CostStaticColor}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound inner : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr}
     {typed : WellSorted.HasType language free
@@ -1886,7 +1886,7 @@ theorem WellSorted.HasType.ReflectiveSupportSafeAt.thickenAmbientBVars
 binder insertion. -/
 theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.thickenAmbientBVars
     {source : CIGSLT} {color : CostStaticColor}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound inner : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam}
     {typed : WellSorted.ArgumentsHaveTypes language free
@@ -1905,7 +1905,7 @@ theorem WellSorted.ArgumentsHaveTypes.ReflectiveSupportSafeAt.thickenAmbientBVar
 binder insertion. -/
 theorem WellSorted.ElementsHaveType.ReflectiveSupportSafeAt.thickenAmbientBVars
     {source : CIGSLT} {color : CostStaticColor}
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {sourceBound targetBound inner : List TypeExpr}
     {elements : List Pattern} {elementType : TypeExpr}
     {typed : WellSorted.ElementsHaveType language free
@@ -6675,7 +6675,7 @@ theorem CIGSLT.materializeDeclaredCostConstructor_eq_of_mem_of_label
         rule.label) :
     source.materializeDeclaredCostConstructor constructor = rule := by
   apply List.inj_on_of_nodup_map
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       source.costWholeLanguage source.costWholeLanguage_validate)
   · simpa only [source.costWholeLanguage_terms] using
       source.materializeDeclaredCostConstructor_mem constructor
@@ -6853,7 +6853,7 @@ remain distinct: a direct homogeneous collection returns its structural type,
 whereas an authored bare-collection declaration returns a base sort and its
 exact selected element fiber. -/
 theorem WellSorted.HasType.collectionData
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {collectionType : CollType}
     {elements : List Pattern} {rest : Option String} {type : TypeExpr}
     (typed : WellSorted.HasType language free bound
@@ -7752,7 +7752,7 @@ theorem exists_buildCostStaticArgumentPlan?_of_typed
 as an explicit equality avoids dependent elimination through a mapped static
 fiber while retaining the exact authored argument derivation. -/
 theorem WellSorted.HasType.applicationData
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {wireName : String} {arguments : List Pattern}
     {type : TypeExpr}
     (typed : WellSorted.HasType language free bound
@@ -11156,7 +11156,7 @@ theorem buildFor?_fields {source : CIGSLT}
 
 /-- Search every authored source sort for one successful root in a fixed
 static color.  The finite enumeration is derived from the exact source
-`LanguageDef.typeNames`; it is not a parallel registry of admissible sorts. -/
+`LanguageDef.Source.typeNames`; it is not a parallel registry of admissible sorts. -/
 def buildForColor? {source : CIGSLT}
     {targetFree : WellSorted.FreeTypeContext} {targetBound : List TypeExpr}
     {targetSort : LangSort source.costWholeLanguage}
@@ -11327,7 +11327,7 @@ theorem buildForColorCandidates_nodup {source : CIGSLT}
     exact congrArg Subtype.val
       (firstFields.2.symm.trans secondFields.2)
   · apply List.nodup_attach.mpr
-    exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+    exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       source.theory.presentation.presentation.language
       source.theory.presentation.presentation.valid
 
@@ -12614,7 +12614,7 @@ namespace CostStaticSourceTerm
 /-- One source-authored core-or-reflection equation edge between terms
 carrying the static-fragment evidence needed by the Cost action.  The
 reflection profile is an explicit index of the source, so reflective steps
-must not be silently projected back to the five-field core. -/
+must not be silently projected back to the five-field presentation. -/
 def generator {source : CIGSLT} {color : CostStaticColor}
     {free : WellSorted.FreeTypeContext} {support : ContextSupport.Support}
     {sourceBound targetBound : List TypeExpr}
@@ -12992,7 +12992,7 @@ def _root_.CostStaticCanonicalPathSafe (source : CIGSLT) : Prop :=
 been lifted to the exact support-safe fiber and its finite child values are
 pointwise equivalent to the original boundary contents.  The theorem stores
 no canonicalizer or equation policy: both hypotheses refer to the sole
-`LanguageDef` equation relation and the existing finite assignments. -/
+`LanguageDef.Source` equation relation and the existing finite assignments. -/
 theorem normalizeRawWith_equationEquiv {source : CIGSLT}
     {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
     (node : CostStaticRegionNode source color targetFree)
@@ -13722,7 +13722,7 @@ theorem CostStaticRegionNode.exists_ofPlan_buildStatic?_eq_some
 
 /-- Compile an authored constructor's argument spine using an already
 indexed recursive decomposition callback.  The parameter list is the one
-stored in the sole generated `LanguageDef`; no secondary arity table is
+stored in the sole generated `LanguageDef.Source`; no secondary arity table is
 consulted. -/
 def CostRegionArgumentTrees.build? {source : CIGSLT}
     {targetFree : WellSorted.FreeTypeContext}
@@ -14987,7 +14987,7 @@ private theorem CostRegionTree.buildFuel?_isSome_neutral_arguments
 /-- Direct totality of one generated application layer.  Intrinsic
 constructor identity separates static roots from equation-neutral apparatus;
 both branches recurse only through the exact typing derivation supplied by
-the sole generated `LanguageDef`. -/
+the sole generated `LanguageDef.Source`. -/
 theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
     {source : CIGSLT} {targetFree : WellSorted.FreeTypeContext}
     (fuel : Nat)
@@ -15102,7 +15102,7 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
       let sourceSort :
           LangSort source.theory.presentation.presentation.language :=
         ⟨preimage.sourceConstructor.1.category,
-          LanguageDef.termCategory_mem_of_validate_eq_nil
+          LanguageDef.Source.termCategory_mem_of_validate_eq_nil
             source.theory.presentation.presentation.language
             source.theory.presentation.presentation.valid
             preimage.sourceConstructor.1 preimage.sourceConstructor.2⟩
@@ -15224,7 +15224,7 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_bareCollection
       let sourceSort :
           LangSort source.theory.presentation.presentation.language :=
         ⟨sourceRule.category,
-          LanguageDef.termCategory_mem_of_validate_eq_nil
+          LanguageDef.Source.termCategory_mem_of_validate_eq_nil
             source.theory.presentation.presentation.language
             source.theory.presentation.presentation.valid sourceRule
               sourceMembership⟩
@@ -15583,7 +15583,7 @@ def CostRegionTree.build? {source : CIGSLT}
 
 /-- The canonical executable fuel bound succeeds on every admitted open
 object.  This is the direct compiler-totality theorem: unlike the relative
-tree theorem below, it assumes only the sole `LanguageDef` carrier. -/
+tree theorem below, it assumes only the sole `LanguageDef.Source` carrier. -/
 theorem CostRegionTree.build?_isSome_of_wellSorted
     {source : CIGSLT} {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
@@ -15637,7 +15637,7 @@ theorem CostRegionTree.exists_build?_eq_some_of_tree
 
 /-- Deterministically elaborate one admitted open Cost term into its complete
 proof-relevant alternating region tree.  Totality is discharged from the
-sole `LanguageDef`-derived open carrier; no default tree and no classical
+sole `LanguageDef.Source`-derived open carrier; no default tree and no classical
 choice enter the executable path. -/
 def CostRegionTree.buildOpenTerm {source : CIGSLT}
     {targetFree : WellSorted.FreeTypeContext}
@@ -15667,7 +15667,7 @@ theorem CostRegionTree.build?_eq_some_buildOpenTerm {source : CIGSLT}
 
 /-! ## Proof-relevant open Cost elaborations
 
-The generated `LanguageDef` remains the sole authored presentation.  An
+The generated `LanguageDef.Source` remains the sole authored presentation.  An
 elaboration is additional checked evidence for one term of that presentation:
 it records every static colour, source fibre, collection declaration, binder
 slice, and finite boundary selected by decomposition.  Compact raw syntax is
@@ -16060,7 +16060,7 @@ of any enclosing parameter.  A simple parameter imposes no shape.  A binder
 parameter cannot contain a base-typed term in the first place, so the
 apparently stronger cases are eliminated by the source typing derivation. -/
 theorem matchesParameterRepresentation_of_base_typed
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {sourcePattern targetPattern : Pattern}
     {sort : String} (parameter : TermParam)
     (sourceTyped : WellSorted.HasType language free bound sourcePattern
@@ -18030,7 +18030,7 @@ theorem TypedCostRegionBoundaryTable.Values.original_append
 
 /-- Repackage child-first normalization in the established open-pattern
 carrier.  The decomposition certificate is only a view of the authored Cost
-term; the returned object remains in the sole `LanguageDef`-derived carrier. -/
+term; the returned object remains in the sole `LanguageDef.Source`-derived carrier. -/
 def CostRegionTree.normalizeOpen {source : CIGSLT}
     {targetFree : WellSorted.FreeTypeContext}
     {available outer : List TypeExpr} {pattern : Pattern} {type : TypeExpr}

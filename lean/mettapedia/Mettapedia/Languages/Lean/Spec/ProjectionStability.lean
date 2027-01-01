@@ -119,11 +119,11 @@ end FieldGuard
 
 namespace Block
 
-variable {J JT : Judgment} {inEnv : InductDecl → Prop}
+variable {J JT : Judgment} {inEnv : InductDecl → Prop} {marked : Bool}
   {decl : InductDecl} {Γ : List Expr} {fs : List Field}
   {t : InductiveType} {dc : Nat × Constructor} {f : Field}
 
-theorem FieldsWF.field_bound (h : FieldsWF J decl Γ fs) (mem : f ∈ fs) :
+theorem FieldsWF.field_bound (h : FieldsWF J decl Γ fs marked) (mem : f ∈ fs) :
     decl.resultLevel ≈ .zero ∨ f.level ≤ decl.resultLevel := by
   induction fs generalizing Γ with
   | nil => cases mem
@@ -132,7 +132,7 @@ theorem FieldsWF.field_bound (h : FieldsWF J decl Γ fs) (mem : f ∈ fs) :
     · exact h.1.2.2.1
     · exact ih h.2 later
 
-theorem WF.field_bound (h : WF J inEnv JT decl)
+theorem WF.field_bound (h : WF J inEnv JT decl marked)
     (ty : t ∈ decl.types) (ctor : dc ∈ decl.ctors) (mem : f ∈ dc.2.fields) :
     t.level ≈ .zero ∨ f.level ≤ t.level := by
   have eq := (h.2.2.2.1 t ty).2.1
@@ -143,7 +143,7 @@ theorem WF.field_bound (h : WF J inEnv JT decl)
     rw [VLevel.equiv_def.mp eq ρ]
     exact le ρ
 
-theorem WF.projection_stable (h : WF J inEnv JT decl)
+theorem WF.projection_stable (h : WF J inEnv JT decl marked)
     (ty : t ∈ decl.types) (ctor : dc ∈ decl.ctors) (mem : f ∈ dc.2.fields)
     (us : List VLevel) :
     projFieldAllowed .semEqZero (t.level.inst us) (f.level.inst us) ↔

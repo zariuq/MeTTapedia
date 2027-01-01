@@ -17,7 +17,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 mutual
-theorem type_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem type_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType first free bound pattern type) : HasType second free bound pattern type := by
   cases typed with
@@ -33,7 +33,7 @@ theorem type_transport {first second : LanguageDef} (same : first.terms = second
       exact .collectionConstructor (same ▸ declared) representation (elements_transport same elements) rest
 termination_by sizeOf pattern
 
-theorem arguments_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem arguments_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {patterns : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes first free bound patterns parameters) :
     ArgumentsHaveTypes second free bound patterns parameters := by
@@ -43,7 +43,7 @@ theorem arguments_transport {first second : LanguageDef} (same : first.terms = s
       exact .cons representation expected (type_transport same head) (arguments_transport same tail)
 termination_by sizeOf patterns
 
-theorem elements_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem elements_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {patterns : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType first free bound patterns type) : ElementsHaveType second free bound patterns type := by
   cases typed with

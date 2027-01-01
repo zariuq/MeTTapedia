@@ -14,7 +14,7 @@ public import Mettapedia.OSLF.Framework.ConstructorCategory
 fact about the *serialized presentations* currently in the tree: which sort
 name each presentation's rewrite heads carry, and whether any unary sort
 crossing has that name as its domain.  Those are facts about authored
-LanguageDef data.  They are **not** theorems about the running MeTTa
+LanguageDef.Source data.  They are **not** theorems about the running MeTTa
 engines, and they must not be read as any of the following:
 
 * that MeTTa atoms do not evaluate — real HE, PeTTa, and the Prime C draft evaluate
@@ -36,7 +36,7 @@ machine-style serializations yield none, because in each of them nothing has
 the reduction sort as a domain.  Whether that reflects the surface semantics
 is exactly the question the observed-realization structure is built to
 answer.  The PeTTa mainline call guard is an abstract typed operational GSLT,
-rather than a serialized `LanguageDef`, so it is intentionally outside this
+rather than a serialized `LanguageDef.Source`, so it is intentionally outside this
 census.
 -/
 
@@ -50,7 +50,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 
 /-- The constructor category of a rewrite's head symbol, `?` when the
 left-hand side is not a constructor application. -/
-def headCategory (language : LanguageDef) (rule : RewriteRule) : String :=
+def headCategory (language : LanguageDef.Source) (rule : RewriteRule) : String :=
   match rule.left with
   | .apply head _ =>
       ((language.terms.find? (·.label = head)).map (·.category)).getD "?"
@@ -58,12 +58,12 @@ def headCategory (language : LanguageDef) (rule : RewriteRule) : String :=
 
 /-- The distinct reduction sorts of a presentation: the categories of its
 rewrite heads. -/
-def reductionSorts (language : LanguageDef) : List String :=
+def reductionSorts (language : LanguageDef.Source) : List String :=
   (language.rewrites.map (headCategory language)).eraseDups
 
 /-- Whether some unary crossing has the given sort as its domain, i.e. whether
 the derivation would produce a quoting arrow for that reduction sort. -/
-def hasQuotingCrossing (language : LanguageDef) (reductionSort : String) : Bool :=
+def hasQuotingCrossing (language : LanguageDef.Source) (reductionSort : String) : Bool :=
   (unaryCrossings language).any (fun crossing => crossing.2.1 == reductionSort)
 
 /-! ## Reduction sorts, per presentation -/

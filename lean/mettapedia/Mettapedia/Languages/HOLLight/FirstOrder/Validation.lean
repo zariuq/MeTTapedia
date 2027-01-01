@@ -89,7 +89,7 @@ mutual
     | tree :: trees => .constructor (.cons (tree_schema tree) (.cons (treeList_schema trees) .nil))
 end
 
-private abbrev dataLanguage := (holCalculus []).toLanguageDef
+private abbrev dataLanguage := (holCalculus []).toSource
 
 private theorem constructor_fixed {name : String} {arguments : List Pattern}
     (arity : languageHasConstructorArity dataLanguage name arguments.length = true)

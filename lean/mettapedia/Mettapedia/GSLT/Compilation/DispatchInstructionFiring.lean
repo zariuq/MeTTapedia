@@ -18,7 +18,7 @@ and answer that a rule uses. The store can be an arbitrarily large term.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule GrammarRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern RewriteRule GrammarRule)
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings matchPattern applyBindings isMatchCorrectAux)
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (matchPattern_correct)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (matchRule ruleReduct?)
@@ -124,7 +124,7 @@ theorem inventory_fires_iff (n : RegisterNames) (p : String) (f : Interface) (d 
 
 /-- In the actual open extension, none of the variables declared by a
     synthesized rewrite is a constructor of the inherited module. -/
-theorem declared_variables_fresh {l : LanguageDef} {p : String} {f : Interface} {d : Declaration} {r : RewriteRule}
+theorem declared_variables_fresh {l : LanguageDef.Source} {p : String} {f : Interface} {d : Declaration} {r : RewriteRule}
     (generated : r ∈ controlInventory (RegisterNames.forLanguage l) p f d)
     {key : String} (inRule : key ∈ r.typeContext.map Prod.fst) : key ∉ l.terms.map GrammarRule.label := by
   apply RegisterNames.fresh

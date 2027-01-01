@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Hosting
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern CollType TypeExpr LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern CollType TypeExpr LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.Substitution (closeFVar liftBVars instantiateBVar instantiateBVarAt freeVars)
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext isObjectPattern)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (Block Prenex mentions mentionsList mentionsList_eq_any labels
@@ -142,7 +142,7 @@ theorem closeNamesAt_fvar_split (depth : ℕ) {name : String} (first : List Stri
 
 /-- **Closed names become variables of the context**: closing names of one sort keeps the type of a pattern over free
 names, the last name innermost. -/
-theorem closeNamesAt_typed {language : LanguageDef} {free : FreeTypeContext} {pattern : Pattern}
+theorem closeNamesAt_typed {language : LanguageDef.Source} {free : FreeTypeContext} {pattern : Pattern}
     {type : TypeExpr} (typed : HasType language free [] pattern type) {sort : TypeExpr}
     (sorted : ∀ name, free name = some sort) :
     ∀ names : List String, HasType language free (List.replicate names.length sort) (closeNamesAt 0 names pattern) type

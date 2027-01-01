@@ -28,7 +28,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredReadOfTyping
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-! ## When an authored rule reads -/
 

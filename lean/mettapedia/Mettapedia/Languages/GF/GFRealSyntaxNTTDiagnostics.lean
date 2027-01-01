@@ -57,7 +57,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-- Kernel-reducible syntax-only PaperAmbiguity language from the literal function list. -/
-def paperSyntaxLangKR : LanguageDef :=
+def paperSyntaxLangKR : LanguageDef.Source :=
   gfSyntaxLanguageDefFromList "PaperAmbiguity"
     Algorithms.GF.Generated.PaperAmbiguitySig.funsList
 

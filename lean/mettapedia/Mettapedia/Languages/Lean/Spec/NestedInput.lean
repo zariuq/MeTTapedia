@@ -27,29 +27,6 @@ inductive Error where
   | inference
   deriving Repr, DecidableEq
 
-/-- At the parameter prefix check the whole application, without treating
-its partially applied subterms as additional occurrences. An overapplication
-is visited again one argument down, so every index is inspected. -/
-def prefixCheck (src : InductDecl) (k : Nat) (e : Expr) : Option Bool :=
-  let (f, xs) := e.unApp
-  match f with
-  | .const n us =>
-    if src.typeNames.any (nameEqB · n) && decide (xs.length ≤ src.nparams) then
-      some (decide (src.nparams ≤ k ∧ us = VLevel.params src.uvars ∧
-        xs = bvarsFrom (k - src.nparams) src.nparams))
-    else none
-  | _ => none
-
-/-- Syntactic uniformity, checked before reducing or erasing any argument. -/
-def uniform (src : InductDecl) : Nat → Expr → Bool
-  | k, .const n us => (prefixCheck src k (.const n us)).getD true
-  | k, .app f a =>
-    (prefixCheck src k (.app f a)).getD (uniform src k f && uniform src k a)
-  | k, .lam A b | k, .forallE A b => uniform src k A && uniform src (k+1) b
-  | k, .letE A v b => uniform src k A && uniform src k v && uniform src (k+1) b
-  | k, .proj _ _ s => uniform src k s
-  | _, _ => true
-
 theorem appN_unApp (e : Expr) : appN e.unApp.1 e.unApp.2 = e := by
   induction e with
   | app f a ih => simp only [unApp, appN_append, appN_cons, appN_nil, ih]

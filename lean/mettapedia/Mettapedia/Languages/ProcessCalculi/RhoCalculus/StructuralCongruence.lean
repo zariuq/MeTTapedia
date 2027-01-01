@@ -15,7 +15,7 @@ following Meredith & Radestock (2005), "A Reflective Higher-order Calculus", pag
 ## Locally Nameless semantic boundary
 
 Source patterns retain binder display names for diagnostics.  The generic
-`LanguageDef` semantic boundary erases that metadata while de Bruijn indices
+`LanguageDef.Source` semantic boundary erases that metadata while de Bruijn indices
 carry binding, so α-equivalence is **syntactic equality on admitted terms**.
 This eliminates:
 - `alphaRename` function (not needed)

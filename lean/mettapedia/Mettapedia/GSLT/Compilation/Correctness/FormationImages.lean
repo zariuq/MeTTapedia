@@ -72,7 +72,7 @@ theorem shared (Ω Δ) : types s (nested Ω Δ) = nested (types s Ω) (types s �
   simp only [types,nested,List.length_map]
   split <;> rfl
 
-variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef}
+variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef.Source}
   (f : PresentationMap env next l k)
   {F : FreeTypeContext} {Γ Ω : List TypeExpr}
 

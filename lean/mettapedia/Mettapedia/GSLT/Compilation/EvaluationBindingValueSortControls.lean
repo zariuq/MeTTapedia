@@ -41,7 +41,7 @@ protected def parameter := TermParam.abstractionNamed (some "bound") "contents" 
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (parameter)
 protected def closureCtor := constructorRow "Close" "Expr" [parameter]
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (closureCtor)
-protected def grammar : LanguageDef :=
+protected def grammar : LanguageDef.Source :=
   { name := "BindingValueExample", types := ["Name","Body","Expr"].map TypeDecl.plain,
     terms := [closureCtor,constructorRow "operand0" "Name" [],constructorRow "continuation" "Expr" []], equations := [], rewrites := [] }
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (grammar)

@@ -28,7 +28,7 @@ open ScopedRootRules (captureOperands lower)
 open Mettapedia.Tools.Formats.GSLT
 open ScopedEvaluationWire (wire wireList)
 
-structure Checked (language : LanguageDef) (env : Engine.RelationEnv)
+structure Checked (language : LanguageDef.Source) (env : Engine.RelationEnv)
     (subject : Pattern) (sort : TypeExpr) (free : FreeTypeContext := .empty)
     (bound : List TypeExpr := []) where
   target : Pattern
@@ -42,7 +42,7 @@ private def openPort : Nat → Pattern → Except String Pattern
   | n+1, .apply "PcBinder" [body] => openPort n body
   | _+1, _ => throw "a premise proof is missing its scope"
 
-private def readPremises (language : LanguageDef) (env : Engine.RelationEnv) (sites : Pattern) (bound : List TypeExpr)
+private def readPremises (language : LanguageDef.Source) (env : Engine.RelationEnv) (sites : Pattern) (bound : List TypeExpr)
     (replay : List TypeExpr → TypeExpr → Pattern → Pattern → Except String (Pattern × Witness)) :
     List Premise → List ScopedPremises.Call → List Pattern → Bindings → Except String (List Witness)
   | [], [], [], _ => pure []
@@ -74,7 +74,7 @@ private def readPremises (language : LanguageDef) (env : Engine.RelationEnv) (si
     throw "the relation reply does not match the source rule"
   | _, _, _, _ => throw "the receipt has the wrong premise ports"
 
-private def readReceipt (language : LanguageDef) (env : Engine.RelationEnv) (free : FreeTypeContext)
+private def readReceipt (language : LanguageDef.Source) (env : Engine.RelationEnv) (free : FreeTypeContext)
     (relations : List LogicRelationDecl) :
     Nat → (bound : List TypeExpr) → (sort : TypeExpr) → (subject receipt : Pattern) →
       Except String (Checked language env subject sort free bound)
@@ -116,7 +116,7 @@ decreasing_by
     simp_wf
     omega
 
-@[no_expose] def check (language : LanguageDef) (env : Engine.RelationEnv) (sort : TypeExpr)
+@[no_expose] def check (language : LanguageDef.Source) (env : Engine.RelationEnv) (sort : TypeExpr)
     (subject value receipt : Pattern) (free : FreeTypeContext := .empty)
     (relations : List LogicRelationDecl := []) :
     Except String (Checked language env subject sort free) := do
@@ -127,12 +127,12 @@ decreasing_by
     throw "the result differs from the checked reduct"
   return step
 
-theorem checked_step {language : LanguageDef} {env : Engine.RelationEnv} {subject : Pattern}
+theorem checked_step {language : LanguageDef.Source} {env : Engine.RelationEnv} {subject : Pattern}
     {sort : TypeExpr} {free : FreeTypeContext} (receipt : Checked language env subject sort free) :
     Step env language subject receipt.target :=
   ⟨receipt.witness,receipt.step⟩
 
-theorem checked_reference {language : LanguageDef} {env : Engine.RelationEnv} {subject : Pattern}
+theorem checked_reference {language : LanguageDef.Source} {env : Engine.RelationEnv} {subject : Pattern}
     {sort : TypeExpr} {free : FreeTypeContext} (receipt : Checked language env subject sort free) :
     checkStep env language subject receipt.witness = some receipt.target :=
   (checkStep_eq_some_iff env language receipt.witness).mpr receipt.step

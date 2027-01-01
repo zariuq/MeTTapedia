@@ -183,7 +183,7 @@ def contextRules : List RewriteRule :=
 
 def computationRules : List RewriteRule := rootRules ++ contextRules
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { Binding.language with
     name := "prime-canonical-hol-native-computation-v1"
     terms := Binding.language.terms ++

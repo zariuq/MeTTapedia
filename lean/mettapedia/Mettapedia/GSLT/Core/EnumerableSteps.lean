@@ -47,7 +47,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-- The fixed-input relation of a language, with equality as equations. -/
-def referenceTheory (relEnv : RelationEnv) (language : LanguageDef) : GSLT.{0} where
+def referenceTheory (relEnv : RelationEnv) (language : LanguageDef.Source) : GSLT.{0} where
   Term := Pattern
   equations := equality Pattern
   rewrites := Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step relEnv language
@@ -58,16 +58,16 @@ def referenceTheory (relEnv : RelationEnv) (language : LanguageDef) : GSLT.{0} w
     cases same
     exact moved
 
-instance (relEnv : RelationEnv) (language : LanguageDef) : Coded (referenceTheory relEnv language).Term :=
+instance (relEnv : RelationEnv) (language : LanguageDef.Source) : Coded (referenceTheory relEnv language).Term :=
   inferInstanceAs (Coded Pattern)
 
 /-- Fixed-input steps are recursively enumerable for a computable relation environment. -/
 theorem referenceSteps_enumerable (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) : EnumerableSteps (referenceTheory relEnv language) :=
+    (language : LanguageDef.Source) : EnumerableSteps (referenceTheory relEnv language) :=
   Mettapedia.OSLF.MeTTaIL.EngineCoded.fixedStep_enumerable relEnv language relations
 
 /-- Fixed-input steps with the empty provider are recursively enumerable on codes. -/
-theorem referenceSteps_enumerable_closed (language : LanguageDef) :
+theorem referenceSteps_enumerable_closed (language : LanguageDef.Source) :
     EnumerableSteps (referenceTheory RelationEnv.empty language) :=
   referenceSteps_enumerable RelationEnv.empty ((CodeComputable.const []).of_eq fun _ => rfl) language
 

@@ -41,7 +41,7 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same arrange arrange_mem canon
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
-variable {language : LanguageDef} {sort : String}
+variable {language : LanguageDef.Source} {sort : String}
 
 /-! ## Heights -/
 
@@ -301,7 +301,7 @@ theorem MemberStep.request {rule : RewriteRule} {p : Premise} {x y : String} {s 
 /-- **A set language whose rules' premises hold at canonical captures or step a member**, its left sides nested
 element patterns with at most `width` elements and rest at each of `depth` levels, with distinct names, both sides of
 each rule read by the capture convention. -/
-structure StepSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule) (width depth : ℕ) :
+structure StepSetLanguage (relEnv : RelationEnv) (language : LanguageDef.Source) (carrier : GrammarRule) (width depth : ℕ) :
     Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category (List.replicate depth width) rule.left ∧

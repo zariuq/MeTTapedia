@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Languages.Lean.Spec.FamilyBasis
 public import Mettapedia.Languages.Lean.Spec.Versions.Independent
+public import Mettapedia.Languages.Lean.Spec.Versions.MarkedSupport
 
 /-!
 # Reusing an entire declaration after growth of a theory
@@ -62,7 +63,7 @@ theorem simultaneous (more : Grows t u)
     obtain ⟨type,value,scope,terms⟩ := group.scope d m
     exact ⟨type,value,scope,more.allowed terms⟩
   · exact fun d m => Derives.weakenTheory more (group.domains d m)
-  · exact fun d m => Derives.weakenTheory (append more _) (group.bodies d m)
+  · exact fun d m => Marked.Body.grow (append more _) (group.bodies d m)
 
 theorem permissions (r : Request)
     (keep : ∀ ⦃n f⦄, index n = some f → later n = some f) :

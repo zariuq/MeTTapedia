@@ -92,7 +92,7 @@ theorem rules_present : rules?.isSome = true := rfl
 
 def heapRules : List RewriteRule := rules?.get rules_present
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredHeapMerge", types := [], terms := [], equations := [],
     rewrites := PlainBnfRankSourceExecution.language.rewrites ++ heapRules }
 
@@ -182,7 +182,7 @@ theorem rank_conservative_extension (env : RelationEnv) (fuel : Nat) (source : P
       (List.all_eq_true.mp heap_heads rule member) headed
   · exact headed
 
-theorem skip_unmatched_prefix (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem skip_unmatched_prefix (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (before after : List RewriteRule) (partition : lang.rewrites = before ++ after)
     (fuel : Nat) (source : Pattern)
     (unmatched : ∀ rule ∈ before, matchPattern rule.left source = []) :

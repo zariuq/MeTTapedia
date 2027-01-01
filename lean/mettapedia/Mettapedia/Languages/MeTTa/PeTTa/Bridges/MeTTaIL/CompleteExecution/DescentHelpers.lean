@@ -86,7 +86,7 @@ theorem descent_binding_admitted_returns (state : State) (rule : RewriteRule) (s
     (PremiseOperationsExecution.GeneralExecution.AdmissionLower.Assembly.admitted_captured_returns _ state rule spec
       (.var "rule") (.var "spec") (by metta_reads))
 
-theorem descent_check_assignment_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem descent_check_assignment_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec) (assignment : Assignment) :
     PureReturns descentLibrary.runtime [] state
       (apply "gslt:premise:check-assignment"
@@ -169,7 +169,7 @@ theorem descent_query_obligations_returns (state : State) (reasons : List Query.
   rw [← same]
   exact lowered
 
-theorem descent_source_type_returns (state : State) (language : LanguageDef) (rule : RewriteRule) (source : Pattern) :
+theorem descent_source_type_returns (state : State) (language : LanguageDef.Source) (rule : RewriteRule) (source : Pattern) :
     PureReturns descentLibrary.runtime [] state
       (apply "gslt:premise:source-type"
         [encoded (encodeList InferenceCettaWire.AuthoredRule.typingDeclarationTerm language.terms),

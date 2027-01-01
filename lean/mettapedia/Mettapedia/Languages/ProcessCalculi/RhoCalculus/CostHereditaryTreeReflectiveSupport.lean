@@ -258,7 +258,7 @@ theorem rhoCostReflectiveSupportSafeAt_retype_of_object
 pattern.  Typing proofs remain proof-irrelevant after the syntax indices have
 been aligned. -/
 private theorem reflectiveSupportSafeAt_castPattern
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {sourcePattern targetPattern : Pattern}
     {type : TypeExpr} {sourceTyped : HasType language free bound sourcePattern type}
     {targetTyped : HasType language free bound targetPattern type}
@@ -276,7 +276,7 @@ private theorem reflectiveSupportSafeAt_castPattern
 /-- Invert support safety at a multi-lambda without exposing dependent
 constructor equalities to the caller's termination proof. -/
 private theorem reflectiveSupportSafeAt_multiLambda_inversion
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arity : Nat} {binders : List String}
     {body : Pattern} {domain codomain : TypeExpr}
     {typed : HasType language free bound (.multiLambda arity binders body)
@@ -295,7 +295,7 @@ private theorem reflectiveSupportSafeAt_multiLambda_inversion
   | multiLambda bodySafe => exact ⟨_, bodySafe⟩
 
 private theorem reflectiveSupportSafeAt_lambda_inversion
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {binder : Option String} {body : Pattern}
     {domain codomain : TypeExpr}
     {typed : HasType language free bound (.lambda binder body)
@@ -312,7 +312,7 @@ private theorem reflectiveSupportSafeAt_lambda_inversion
   | lambda bodySafe => exact ⟨_, bodySafe⟩
 
 private theorem reflectiveSupportSafeAt_collection_inversion
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {collectionType : CollType}
     {elements : List Pattern} {rest : Option String} {elementType : TypeExpr}
     {typed : HasType language free bound
@@ -334,7 +334,7 @@ actual authored rule is retained because raw label/category indices alone do
 not definitionally determine its parameter spine. -/
 private inductive ApplicationReflectiveSupportView
     (profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile)
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (support : ContextSupport.Support) (bound : List TypeExpr)
     (label : String) (arguments : List Pattern) (type : TypeExpr)
     (available : List TypeExpr) (binderImage : TypeExpr → TypeExpr) : Prop where
@@ -365,7 +365,7 @@ private inductive ApplicationReflectiveSupportView
 
 private theorem applicationReflectiveSupportView
     {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {label : String} {arguments : List Pattern} {type : TypeExpr}
     {typed : HasType language free bound (.apply label arguments) type}

@@ -23,7 +23,7 @@ open ConversionReads (Ports generated)
 open ScopedEquationExecution (Orientation)
 open ResolvedEquations (Visit)
 
-variable {l : LanguageDef} {S : Sites l} {env dst : RelationEnv} {T U : Theory}
+variable {l : LanguageDef.Source} {S : Sites l} {env dst : RelationEnv} {T U : Theory}
   {policy : Columns} {judge : Typing}
 
 theorem available_join {p q : Ports} :
@@ -33,7 +33,7 @@ theorem available_join {p q : Ports} :
 
 /-- The subgoals that justify an execution are shared by all
 replays of this exact tree. -/
-def Supported (l : LanguageDef) (env : RelationEnv) (T : Theory) (p : Ports)
+def Supported (l : LanguageDef.Source) (env : RelationEnv) (T : Theory) (p : Ports)
     (P : RelationEnv → Theory → Prop) : Prop :=
   p.available env l T ∧ ∀ dst U, p.available dst l U → P dst U
 
@@ -137,7 +137,7 @@ theorem available_here (p : Ports) : p.available (provider p) l (generated p.equ
 
 namespace Law
 
-variable {notationLanguage signature : LanguageDef} {R : TypedOccurrenceReader.Reading signature}
+variable {notationLanguage signature : LanguageDef.Source} {R : TypedOccurrenceReader.Reading signature}
   (v : Visit notationLanguage R) (side : Orientation) (policy : Columns) (judge : Typing)
   (Γ : List TypeExpr) (s t : Pattern) (d : ResolvedEquations.Use.Receipt)
   (env : RelationEnv) (S : Sites l) (T : Theory) (gs : List (Tree S.Site))

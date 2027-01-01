@@ -25,7 +25,7 @@ private theorem projected_filter (rs : List RewriteRule) (q : ControlShape) :
     (rs.map operationalRow).filter (fun r => q.admits r.left) = (rs.filter (fun r => q.admits r.left)).map operationalRow := by
   rw [List.filter_map]; rfl
 
-private theorem projected_selection (q : ControlShape) (l : LanguageDef) :
+private theorem projected_selection (q : ControlShape) (l : LanguageDef.Source) :
     (q.select? l).map operationalRow = q.select? {l with «rewrites» := l.rewrites.map operationalRow} := by
   unfold ControlShape.select?
   change (match l.rewrites.filter _ with | [r] => if r.premises.isEmpty then some r else none | _ => none).map operationalRow =
@@ -37,7 +37,7 @@ private theorem projected_selection (q : ControlShape) (l : LanguageDef) :
     | nil => cases emp : r.premises.isEmpty <;> simp [emp,operationalRow]
     | cons hd tail => rfl
 
-private theorem any_selected {a b : LanguageDef} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
+private theorem any_selected {a b : LanguageDef.Source} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
     (q : ControlShape) (f : RewriteRule → Bool) (respects : ∀ r, f (operationalRow r) = f r) :
     (q.select? a).any f = (q.select? b).any f := by
   have eq : (q.select? a).map operationalRow = (q.select? b).map operationalRow := by
@@ -50,17 +50,17 @@ private theorem any_selected {a b : LanguageDef} (same : a.rewrites.map operatio
   exact (keep _).symm.trans ((congrArg (fun o : Option RewriteRule => o.any f) eq).trans (keep _))
 
 
-private theorem layouts {a b : LanguageDef} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
+private theorem layouts {a b : LanguageDef.Source} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
     {arity : Nat} {avoid : List String} (name : String) (s t : OperandView arity avoid) : selectsLayout a name s t = selectsLayout b name s t :=
   any_selected same _ _ (fun _ => rfl)
 
-private theorem traversal_eq {a b : LanguageDef} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
+private theorem traversal_eq {a b : LanguageDef.Source} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
     (m : Machine) (n : Layout) (g : GrammarRule) : SortedExecution.traversalChecks m n a g g.category =
       SortedExecution.traversalChecks m n b g g.category := by
   simp only [SortedExecution.traversalChecks,StrictExecution.traversalFor,StrictExecution.enterFor,StrictExecution.resumeFor,layouts same]
 
-private theorem table_eq {a b : LanguageDef} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
-    (l : LanguageDef) (n : Layout) (sort head : String) :
+private theorem table_eq {a b : LanguageDef.Source} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
+    (l : LanguageDef.Source) (n : Layout) (sort head : String) :
     ScopedContraction.table n l a sort head = ScopedContraction.table n l b sort head := by
   let src := l.rewrites.zipIdx.filter (fun ri => Administration.possibleHead head ri.1.left)
   let elig := src.all (fun e => ScopedContraction.reads n e.1 e.2 sort)
@@ -71,7 +71,7 @@ private theorem table_eq {a b : LanguageDef} (same : a.rewrites.map operationalR
     (elig && (b.rewrites.filter choose).map operationalRow == goal)
   rw [←projected_filter a.rewrites q,←projected_filter b.rewrites q,same]
 
-theorem check_respects_operational_rows {a b : LanguageDef} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
+theorem check_respects_operational_rows {a b : LanguageDef.Source} (same : a.rewrites.map operationalRow = b.rewrites.map operationalRow)
     (m : Machine) (n : Layout) (root : String) :
     SortedExecution.check m n a root = SortedExecution.check m n b root := by
   have arrow (sort head) : BindingExecution.arrowCheck n a sort head = BindingExecution.arrowCheck n b sort head :=
@@ -91,7 +91,7 @@ and equality of represented and raw operational rows at the representation
 stage. Sort inference, binding installation, ordering and uniqueness are
 discharged by the preceding theorems. -/
 theorem read_checks {m : Machine} (ordinary : OrdinarySource m.language) {c : Code} (em : emit m = .ok c)
-    {root : String} (rootDeclared : root ∈ m.language.typeNames) {represented : LanguageDef} {entry : ModuleProgram.Entry}
+    {root : String} (rootDeclared : root ∈ m.language.typeNames) {represented : LanguageDef.Source} {entry : ModuleProgram.Entry}
     (staged : (withEntry [] c.module_ CheckedViews.rows).toOption = some represented)
     (resolved : ContextualApplications.language represented = .ok represented)
     (specified : represented.rewrites.all CheckedBindingRead.alreadySpecified = true)

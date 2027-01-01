@@ -87,8 +87,8 @@ def inspect (swap : Bool) (e : Entry) : Decode Nat := do
     ("scoped request",sourceStep.premises == [.congruence given last] &&
       step.premises == [.congruence given last]),
     ("bound A and constructor A",pairRule.left == first && pairRule.right == last),
-    ("law retains binders",LanguageDef.patternBinderNames ex.left == ["A","B"] &&
-      LanguageDef.patternBinderNames ex.right == ["B","A"]),
+    ("law retains binders",LanguageDef.Source.patternBinderNames ex.left == ["A","B"] &&
+      LanguageDef.Source.patternBinderNames ex.right == ["B","A"]),
     ("ordered rules",names == ["Without","Inspect","Witness"]),
     ("retained B",accepted one),
     ("repeated B",accepted (test swap false (pair b b) (pair (.bvar 0) (.bvar 0)))),

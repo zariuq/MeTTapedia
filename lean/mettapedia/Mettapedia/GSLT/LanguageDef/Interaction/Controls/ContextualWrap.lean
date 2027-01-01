@@ -36,7 +36,7 @@ def wrapCongRule : RewriteRule where
 
 /-- The contact signature with the contact rule and reduction under the
 wrapper. -/
-def contactWithWrapCong : LanguageDef :=
+def contactWithWrapCong : LanguageDef.Source :=
   { name := "Contact"
     types := ["Proc"]
     terms := terms
@@ -44,8 +44,8 @@ def contactWithWrapCong : LanguageDef :=
     rewrites := [syncRule, wrapCongRule] }
 
 theorem wrapCongRule_validates :
-    LanguageDef.validateRewrite contactWithWrapCong wrapCongRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite contactWithWrapCong wrapCongRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T") <;>
     first
       | rfl
@@ -54,7 +54,7 @@ theorem wrapCongRule_validates :
 
 /-- The theory passes the declaration gate. -/
 theorem contactWithWrapCong_validate_eq_nil : contactWithWrapCong.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide
@@ -67,7 +67,7 @@ theorem contactWithWrapCong_validate_eq_nil : contactWithWrapCong.validate = [] 
       have listed : rewrite ∈ [syncRule, wrapCongRule] := membership
       simpa using listed
     rcases cases with rfl | rfl
-    · rw [LanguageDef.validateRewrite_congr_signature (first := contactWithWrapCong)
+    · rw [LanguageDef.Source.validateRewrite_congr_signature (first := contactWithWrapCong)
         (second := contactWith []) rfl rfl]
       exact syncRule_validates []
     · exact wrapCongRule_validates

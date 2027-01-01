@@ -349,7 +349,7 @@ theorem target_presents : Language.Presents target [] where
   rightDetermined := fun _ impossible => by cases impossible
 
 /-- The same fusion is witnessed inside the existing full lambda-Pi
-`LanguageDef` generation. It is not just a comparison of displayed syntax. -/
+`LanguageDef.Source` generation. It is not just a comparison of displayed syntax. -/
 theorem generated_languages_fuse
     (base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator) (argument : LF.Term) :
     Relation.ReflTransGen
@@ -548,20 +548,20 @@ theorem surfaces_agree : english = symbolic := rfl
 theorem surface_admitted : (admit? symbolic).isSome = true := by cbv
 
 theorem authored_call_parses :
-    enumDerives symbolic.toLanguageDef 3 "Expr" ["alias", "(", "mid", "(", "seed", ")", ")"] =
+    enumDerives symbolic.base 3 "Expr" ["alias", "(", "mid", "(", "seed", ")", ")"] =
       [.apply "Alias" [.apply "Mid" [.apply "Seed" []]]] := by decide
 
 theorem missing_operand_rejected :
-    enumDerives symbolic.toLanguageDef 3 "Expr" ["mid", "(", ")"] = [] := by decide
+    enumDerives symbolic.base 3 "Expr" ["mid", "(", ")"] = [] := by decide
 
 theorem unknown_notation_rejected :
-    enumDerives symbolic.toLanguageDef 3 "Expr" ["alien", "(", "seed", ")"] = [] := by decide
+    enumDerives symbolic.base 3 "Expr" ["alien", "(", "seed", ")"] = [] := by decide
 
 /-! ## The same authored language is a qualified GSLT-ML fibre -/
 
-theorem equation_free : symbolic.toLanguageDef.isEquationFree = true := by decide
+theorem equation_free : symbolic.base.isEquationFree = true := by decide
 
-theorem nonrecursive : ∀ rule ∈ symbolic.rewrites,
+theorem nonrecursive : ∀ rule ∈ symbolic.base.rewrites,
     Mettapedia.OSLF.MeTTaIL.ContextualStep.NoncontextualPremises rule.premises :=
   (Mettapedia.OSLF.MeTTaIL.ContextualStep.check_noncontextualRules_iff _).mp (by decide +kernel)
 
@@ -571,26 +571,26 @@ def stage : Pattern := .apply "Functions" []
 relation is introduced for the quotations. -/
 def commandRoute (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) :
     Mettapedia.GSLT.IndexedOperational.CoveredTranslation
-      (Mettapedia.OSLF.Framework.ScopedTypeSynthesis.scopedGSLTUsing relations symbolic.toLanguageDef)
+      (Mettapedia.OSLF.Framework.ScopedTypeSynthesis.scopedGSLTUsing relations symbolic.base)
       (GSLTIL.FibreExecution.theory stage
-        (Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing relations symbolic.toLanguageDef)) :=
-  GSLTIL.FibreExecution.language_coveredTranslation relations symbolic.toLanguageDef stage
+        (Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing relations symbolic.base)) :=
+  GSLTIL.FibreExecution.language_coveredTranslation relations symbolic.base stage
     equation_free nonrecursive
 
 theorem command_paths_reflect (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (initial : Pattern) {answer : Pattern}
     (path : (GSLTIL.FibreExecution.theory stage
-      (Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing relations symbolic.toLanguageDef)).MultiStep
+      (Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing relations symbolic.base)).MultiStep
       (GSLTIL.atPattern stage initial) answer) :
     ∃ final, answer = GSLTIL.atPattern stage final ∧
-      (Mettapedia.OSLF.Framework.ScopedTypeSynthesis.scopedGSLTUsing relations symbolic.toLanguageDef).MultiStep
+      (Mettapedia.OSLF.Framework.ScopedTypeSynthesis.scopedGSLTUsing relations symbolic.base).MultiStep
         initial final :=
-  GSLTIL.FibreExecution.language_paths_reflect relations symbolic.toLanguageDef stage
+  GSLTIL.FibreExecution.language_paths_reflect relations symbolic.base stage
     equation_free nonrecursive initial path
 
 theorem authored_call_successor :
     Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing
-      Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv.empty symbolic.toLanguageDef
+      Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv.empty symbolic.base
       (.apply "Alias" [.apply "Mid" [.apply "Seed" []]]) =
         [.apply "Mid" [.apply "Mid" [.apply "Seed" []]]] := by cbv
 
@@ -613,25 +613,25 @@ def lowerRule (rule : Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule) :
     pure ⟨left, right⟩
   else none
 
-def lowerRules (language : LanguageDef) : Option (List Dedukti.RewriteRule) :=
+def lowerRules (language : LanguageDef.Source) : Option (List Dedukti.RewriteRule) :=
   if language.equations.isEmpty then language.rewrites.mapM lowerRule else none
 
 theorem symbolic_templates_exact :
-    lowerRules symbolic.toLanguageDef = some [midRule, aliasRule] := by decide
+    lowerRules symbolic.base = some [midRule, aliasRule] := by decide
 
 theorem english_templates_exact :
-    lowerRules english.toLanguageDef = some [midRule, aliasRule] := by decide
+    lowerRules english.base = some [midRule, aliasRule] := by decide
 
 /-- The authored rule templates enter the actual checked translation under
 the supplied typed signature. Signature lowering is not inferred from this. -/
 theorem checked_symbolic_templates :
-    ∃ rules, lowerRules symbolic.toLanguageDef = some rules ∧
+    ∃ rules, lowerRules symbolic.base = some rules ∧
       translation.Respects (Theory.ofSig sourceSig rules) target ∧
       translation.Typed LFProfile.standardLF (Theory.ofSig sourceSig rules) target :=
   ⟨[midRule, aliasRule], symbolic_templates_exact, source_respects, source_typed⟩
 
 theorem checked_english_templates :
-    ∃ rules, lowerRules english.toLanguageDef = some rules ∧
+    ∃ rules, lowerRules english.base = some rules ∧
       translation.Respects (Theory.ofSig sourceSig rules) target ∧
       translation.Typed LFProfile.standardLF (Theory.ofSig sourceSig rules) target := by
   rw [surfaces_agree]
@@ -672,7 +672,7 @@ def extraEquation : Equation where
   right := .apply "Mid" [.apply "Seed" []]
 
 theorem equation_not_erased :
-    lowerRules { (symbolic.toLanguageDef) with «equations» := [extraEquation] } = none := by decide
+    lowerRules { (symbolic.base) with «equations» := [extraEquation] } = none := by decide
 
 end Surface
 

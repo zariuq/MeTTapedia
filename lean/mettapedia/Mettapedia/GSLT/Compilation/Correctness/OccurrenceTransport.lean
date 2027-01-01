@@ -414,7 +414,7 @@ open TypedFirings (compile)
 open Engine (RelationEnv)
 open ConversionReads (Ports)
 
-variable {l r : LanguageDef} {S : Sites l} {D : Sites r}
+variable {l r : LanguageDef.Source} {S : Sites l} {D : Sites r}
   {env dst : RelationEnv} {Γ : List TypeExpr} {a b : TypeExpr} {s t : Pattern}
   {p : I → S.Site} {q : I → D.Site} {w : Tree I}
 
@@ -466,7 +466,7 @@ theorem replay_iff_ports (check : ResolvedEquations.Use.Check K) (testU : Conver
 theorem Aligned.refl (p : I → S.Site) (w : Tree I) : Aligned S S p p w :=
   fun _ _ => Corresponds.refl
 
-theorem Aligned.trans {other : LanguageDef} {E : Sites other} {z : I → E.Site}
+theorem Aligned.trans {other : LanguageDef.Source} {E : Sites other} {z : I → E.Site}
     (f : Aligned S D p q w) (g : Aligned D E q z w) :
     Aligned S E p z w := fun u mem => (f u mem).trans (g u mem)
 

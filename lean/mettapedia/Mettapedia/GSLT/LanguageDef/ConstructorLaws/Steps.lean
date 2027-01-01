@@ -46,7 +46,7 @@ theorem stepOf_asked {condition : Premise} (outside : asked condition = true) : 
   cases condition <;> first | rfl | cases outside
 
 /-- **The conditions of a rewrite hold**, one after the other, when a step in a condition is read as `step`. -/
-inductive Holds (base : BasePremiseEvaluator) (language : LanguageDef) (step : Pattern → Pattern → Prop) :
+inductive Holds (base : BasePremiseEvaluator) (language : LanguageDef.Source) (step : Pattern → Pattern → Prop) :
     Bindings → List Premise → Bindings → Prop where
   | nil (found : Bindings) : Holds base language step found [] found
   | ask {condition : Premise} {conditions : List Premise} {first middle last : Bindings}
@@ -59,7 +59,7 @@ inductive Holds (base : BasePremiseEvaluator) (language : LanguageDef) (step : P
       (merged : mergeBindings first more = some middle) (later : Holds base language step middle conditions last) :
       Holds base language step first (condition :: conditions) last
 
-theorem Holds.mono {base : BasePremiseEvaluator} {language : LanguageDef} {step other : Pattern → Pattern → Prop}
+theorem Holds.mono {base : BasePremiseEvaluator} {language : LanguageDef.Source} {step other : Pattern → Pattern → Prop}
     (weaker : ∀ first second, step first second → other first second) {first last : Bindings}
     {conditions : List Premise} (holds : Holds base language step first conditions last) :
     Holds base language other first conditions last := by
@@ -70,7 +70,7 @@ theorem Holds.mono {base : BasePremiseEvaluator} {language : LanguageDef} {step 
 
 /-- **One step up to the laws**: they are used before it, after it, and in the same way for the steps in its
 conditions. -/
-def StepUpTo (base : BasePremiseEvaluator) (language : LanguageDef) (laws : Laws) : ℕ → Pattern → Pattern → Prop
+def StepUpTo (base : BasePremiseEvaluator) (language : LanguageDef.Source) (laws : Laws) : ℕ → Pattern → Pattern → Prop
   | 0, _, _ => False
   | fuel + 1, first, second => ∃ rewrite ∈ language.rewrites, ∃ (source : Pattern) (found values : Bindings),
       laws.canonical source = laws.canonical first ∧ MatchRel rewrite.left source found ∧
@@ -120,7 +120,7 @@ def asks (rewrite : RewriteRule) (part : List Pattern) : Bool :=
     | .apply label [] => if laws.unit = some label then part = [] else true
     | _ => true
 
-variable (base : BasePremiseEvaluator) (language : LanguageDef)
+variable (base : BasePremiseEvaluator) (language : LanguageDef.Source)
 
 /-- **The values with which the conditions hold**, if `next` lists the steps of a term. -/
 def holding (next : Pattern → List Pattern) : List Premise → Bindings → List Bindings
@@ -169,7 +169,7 @@ def Laws.reads (laws : Laws) (rewrite : RewriteRule) : Bool :=
       | none => asked condition
 
 /-- **What is asked of a definition.** The answers from outside have to be the same for canonical values. -/
-structure Readable (base : BasePremiseEvaluator) (language : LanguageDef) (laws : Laws) : Prop where
+structure Readable (base : BasePremiseEvaluator) (language : LanguageDef.Source) (laws : Laws) : Prop where
   unordered : laws.kind ≠ .vec
   apart : laws.Apart
   reads : ∀ rewrite ∈ language.rewrites, laws.reads rewrite = true
@@ -180,7 +180,7 @@ structure Readable (base : BasePremiseEvaluator) (language : LanguageDef) (laws 
 
 section Complete
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {laws : Laws}
 
 theorem mem_holding {next : Pattern → List Pattern} {condition : Premise} {conditions : List Premise}
     {found values : Bindings} : values ∈ laws.holding base language next (condition :: conditions) found ↔

@@ -35,11 +35,11 @@ namespace Mettapedia.GSLT.LanguageDef.CollectionInputGuardControls
 
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise RuleBinding ScopedRuleMatching
 
-def authored : LanguageDef := CollectionNestedInputPetri.language.toOption.getD (LanguageDef.empty "")
+def authored : LanguageDef.Source := CollectionNestedInputPetri.language.toOption.getD (LanguageDef.Source.empty "")
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   (authored.toCore.toOption.map (·.language)).getD
-    (LanguageDef.empty "")
+    (LanguageDef.Source.empty "")
 
 #guard CollectionNestedInputPetri.language.isOk
 #guard authored.toCore.isOk
@@ -141,8 +141,8 @@ namespace Mettapedia.GSLT.LanguageDef.CollectionQueryControls
 
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise RuleBinding ScopedRuleMatching
 
-def authored : LanguageDef := CollectionNestedOutputPetri.language.toOption.getD (LanguageDef.empty "")
-def language : LanguageDef := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def authored : LanguageDef.Source := CollectionNestedOutputPetri.language.toOption.getD (LanguageDef.Source.empty "")
+def language : LanguageDef.Source := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 def a : Pattern := CollectionNestedConsumerControls.token "A"
 def b : Pattern := CollectionNestedConsumerControls.token "B"
 def bag (values : List Pattern) : Pattern := CollectionNestedConsumerControls.marking values
@@ -170,7 +170,7 @@ def search (copies : Nat := 1) (inputValues : List Pattern := [a, b])
 #guard CollectionOccurrenceMachine.checkGuardFragment (plan)
 #guard checkCanonicalProviderRows (provider)
 #guard !checkCanonicalProviderRows (provider 1 [b, a])
-def noPremises : LanguageDef := { authored with
+def noPremises : LanguageDef.Source := { authored with
   «rewrites» := authored.rewrites.map fun rule => { rule with premises := [] } }
 #guard !noPremises.toCore.isOk
 #guard !CollectionOccurrenceAdmission.check (GeneralExecutionAdmission.compile
@@ -269,9 +269,9 @@ namespace Mettapedia.GSLT.LanguageDef.CollectionQuantifierControls
 
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise RuleBinding ScopedRuleMatching
 
-def authored : LanguageDef := CollectionQuantifiedWorkflow.language.toOption.getD (LanguageDef.empty "")
-def language : LanguageDef :=
-  (authored.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def authored : LanguageDef.Source := CollectionQuantifiedWorkflow.language.toOption.getD (LanguageDef.Source.empty "")
+def language : LanguageDef.Source :=
+  (authored.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 
 #guard CollectionQuantifiedWorkflow.language.isOk
 #guard authored.toCore.isOk
@@ -305,7 +305,7 @@ def plan (copies : Nat := 1) (lastRow : Bool := true) := (admission copies lastR
 
 /-- Local outputs and quantified parameters cannot become an outer result.
 The core check rejects the dangling use before a plan can be emitted. -/
-def escapingAuthored (metavariable : String) : LanguageDef :=
+def escapingAuthored (metavariable : String) : LanguageDef.Source :=
   {authored with «rewrites» := authored.rewrites.map fun rule =>
     {rule with right := .apply "Accept" [.fvar metavariable, .fvar "outer"]}}
 

@@ -50,7 +50,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `CHRGroundKernel.module`, read from its module source. -/
-def chrGround : LanguageDef := module_language_view% CHRGroundKernel.language.toOption
+def chrGround : LanguageDef.Source := module_language_view% CHRGroundKernel.language.toOption
 
 theorem chrGround_loaded : CHRGroundKernel.language.toOption = some chrGround := by decide +kernel
 

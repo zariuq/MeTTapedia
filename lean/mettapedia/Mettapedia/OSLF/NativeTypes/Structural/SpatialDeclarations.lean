@@ -29,7 +29,7 @@ structure SpatialShape where
   algebra : CollectionAlgebra
   deriving DecidableEq, Repr
 
-def unitAuthored? (language : LanguageDef) (declaration : GrammarRule)
+def unitAuthored? (language : LanguageDef.Source) (declaration : GrammarRule)
     (algebra : CollectionAlgebra) : Bool :=
   match algebra.unit with
   | none => true
@@ -37,7 +37,7 @@ def unitAuthored? (language : LanguageDef) (declaration : GrammarRule)
       candidate.label == unit && candidate.category == declaration.category &&
         candidate.params.isEmpty
 
-def spatialShape? (language : LanguageDef) (declaration : GrammarRule) : Option SpatialShape :=
+def spatialShape? (language : LanguageDef.Source) (declaration : GrammarRule) : Option SpatialShape :=
   if declaration.collectionRepresentation = .bare then
     match declaration.params, declaration.algebra? with
     | [.simple name (.collection .hashBag (.base category))], some algebra =>
@@ -46,7 +46,7 @@ def spatialShape? (language : LanguageDef) (declaration : GrammarRule) : Option 
     | _, _ => none
   else none
 
-theorem spatialShape?_bare {language : LanguageDef} {declaration : GrammarRule}
+theorem spatialShape?_bare {language : LanguageDef.Source} {declaration : GrammarRule}
     {shape : SpatialShape} (checked : spatialShape? language declaration = some shape) :
     declaration.collectionRepresentation = .bare := by
   by_cases bare : declaration.collectionRepresentation = .bare
@@ -54,7 +54,7 @@ theorem spatialShape?_bare {language : LanguageDef} {declaration : GrammarRule}
   · simp only [spatialShape?, bare, ↓reduceIte] at checked
     cases checked
 
-theorem unitAuthored?_sound {language : LanguageDef} {declaration : GrammarRule}
+theorem unitAuthored?_sound {language : LanguageDef.Source} {declaration : GrammarRule}
     {algebra : CollectionAlgebra} (checked : unitAuthored? language declaration algebra = true) :
     ∀ unit, algebra.unit = some unit →
       ∃ unitRule ∈ language.terms, unitRule.label = unit ∧
@@ -65,7 +65,7 @@ theorem unitAuthored?_sound {language : LanguageDef} {declaration : GrammarRule}
   rcases checked with ⟨unitRule, member, ⟨label, category⟩, params⟩
   exact ⟨unitRule, member, label, category, params⟩
 
-theorem spatialShape?_sound {language : LanguageDef} {declaration : GrammarRule}
+theorem spatialShape?_sound {language : LanguageDef.Source} {declaration : GrammarRule}
     {shape : SpatialShape} (checked : spatialShape? language declaration = some shape) :
     declaration.params = [.simple shape.parameterName
       (.collection .hashBag (.base declaration.category))] ∧
@@ -84,7 +84,7 @@ theorem spatialShape?_sound {language : LanguageDef} {declaration : GrammarRule}
     · cases checked
   · cases checked
 
-theorem spatialShape?_algebraRule {language : LanguageDef} {former : Former}
+theorem spatialShape?_algebraRule {language : LanguageDef.Source} {former : Former}
     (member : former ∈ structuralFormers language) {shape : SpatialShape}
     (checked : spatialShape? language former.declaration = some shape) :
     AlgebraRule language former.declaration .hashBag shape.algebra := by
@@ -93,7 +93,7 @@ theorem spatialShape?_algebraRule {language : LanguageDef} {former : Former}
     ⟨shape.parameterName, params⟩, unitAuthored?_sound unit⟩
 
 /-- The real typed binary join of two process values in the bag carrier. -/
-def SpatialHolds (language : LanguageDef) (free : FreeTypeContext)
+def SpatialHolds (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (equation : Pattern → Pattern → Prop)
     (former : Former) (first second : Pattern → Prop) (term : Pattern) : Prop :=
   former ∈ structuralFormers language ∧
@@ -102,7 +102,7 @@ def SpatialHolds (language : LanguageDef) (free : FreeTypeContext)
         HasType language free bound right (.base former.declaration.category) ∧
         equation term (.collection .hashBag [left, right] none) ∧ first left ∧ second right
 
-theorem spatial_equation_invariant {language : LanguageDef} {free : FreeTypeContext}
+theorem spatial_equation_invariant {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : Pattern → Pattern → Prop}
     (laws : Equivalence equation) (former : Former) (first second : Pattern → Prop)
     {left right : Pattern} (related : equation left right) :

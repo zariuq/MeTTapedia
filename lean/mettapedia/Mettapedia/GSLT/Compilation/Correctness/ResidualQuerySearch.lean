@@ -122,7 +122,7 @@ private theorem next_queries {n k : Nat} {left right : Image n} (provider : left
     exact ⟨_,read_column provider single x t bs,rfl⟩
 
 private theorem next_root {a b : Question → List Response} (env : Engine.RelationEnv)
-    (l : LanguageDef) (h : Replay (width l) a b) (s : Pattern) :
+    (l : LanguageDef.Source) (h : Replay (width l) a b) (s : Pattern) :
     (List.finRange l.rewrites.length).flatMap (fun i =>
       let code := (translate env l).rules.get i
       (ScopedPatterns.run code.left s).flatMap fun bs => bodyAnswers a (code.start i.val bs)) =
@@ -137,7 +137,7 @@ private theorem next_root {a b : Question → List Response} (env : Engine.Relat
   exact h.start bs (l.rewrites.get i) i (fun p hp =>
     separated (List.mem_append_left _ (List.mem_flatMap.mpr ⟨_,List.get_mem _ i,hp⟩)))
 
-variable (env : Engine.RelationEnv) (l : LanguageDef)
+variable (env : Engine.RelationEnv) (l : LanguageDef.Source)
   {present : Supply} (single : ∀ i, Once (present i)) (hints : List Pattern)
 
 include single in

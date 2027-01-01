@@ -109,11 +109,11 @@ theorem qualifiedExports_merge {limits : Limits} (first second merged : Catalog 
 /-- A concrete use of the existing layer product: structured module catalogs
 and the established proof-calculus authoring language share a term-language
 base while retaining separate payloads and their complete authored theories. -/
-def moduleCalculusLayer (limits : Limits) : CompositionalLayer LanguageDef :=
-  (catalogLayer LanguageDef limits).product calculusLayer
+def moduleCalculusLayer (limits : Limits) : CompositionalLayer LanguageDef.Source :=
+  (catalogLayer LanguageDef.Source limits).product calculusLayer
 
 /-- Canonical mixed quotation recovers both complete components. -/
-theorem moduleCalculus_roundtrip (limits : Limits) (language : LanguageDef)
+theorem moduleCalculus_roundtrip (limits : Limits) (language : LanguageDef.Source)
     (catalog : Catalog limits) (calculus : ProofCalculus) :
     (moduleCalculusLayer limits).elaborate language
         ((moduleCalculusLayer limits).quote language (catalog, calculus)) =
@@ -122,10 +122,10 @@ theorem moduleCalculus_roundtrip (limits : Limits) (language : LanguageDef)
 
 /-- Module-only authoring supplies precisely the authored empty calculus;
 it cannot fabricate proof declarations from export spelling or payload data. -/
-theorem moduleCalculus_modules_only (limits : Limits) (language : LanguageDef)
+theorem moduleCalculus_modules_only (limits : Limits) (language : LanguageDef.Source)
     (source : (catalogSystem limits).authoring.theory.Term) :
     (moduleCalculusLayer limits).elaborate language [Sum.inl source] =
       (elaborateCatalog? limits source).map fun catalog => (catalog, ProofCalculus.empty) :=
-  (catalogLayer LanguageDef limits).product_elaborates_left_only calculusLayer language source
+  (catalogLayer LanguageDef.Source limits).product_elaborates_left_only calculusLayer language source
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat

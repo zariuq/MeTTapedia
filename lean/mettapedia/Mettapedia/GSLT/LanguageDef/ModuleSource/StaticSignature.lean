@@ -16,17 +16,17 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-structure Inclusion (required supplied : LanguageDef) : Prop where
+structure Inclusion (required supplied : LanguageDef.Source) : Prop where
   static : required.rewrites = []
   equationFree : required.isEquationFree = true
   types : required.types ⊆ supplied.types
   constructors : required.terms ⊆ supplied.terms
 
-def check (required supplied : LanguageDef) : Bool :=
+def check (required supplied : LanguageDef.Source) : Bool :=
   required.rewrites.isEmpty && required.isEquationFree &&
     required.types.all (supplied.types.contains ·) && required.terms.all (supplied.terms.contains ·)
 
-theorem check_iff (required supplied : LanguageDef) : check required supplied = true ↔ Inclusion required supplied := by
+theorem check_iff (required supplied : LanguageDef.Source) : check required supplied = true ↔ Inclusion required supplied := by
   simp only [check,Bool.and_eq_true,List.isEmpty_iff,List.all_eq_true,List.contains_iff_mem]
   constructor
   · rintro ⟨⟨⟨static,free⟩,types⟩,terms⟩
@@ -35,13 +35,13 @@ theorem check_iff (required supplied : LanguageDef) : check required supplied = 
     exact ⟨⟨⟨static,free⟩,fun _ h => types h⟩,fun _ h => terms h⟩
 
 /-- Literal inclusion preserves the types of contextual and open terms. -/
-theorem Inclusion.preserves {required supplied : LanguageDef} (h : Inclusion required supplied)
+theorem Inclusion.preserves {required supplied : LanguageDef.Source} (h : Inclusion required supplied)
     {free : WellSorted.FreeTypeContext} {bound : List TypeExpr} {term : Pattern} {type : TypeExpr}
     (typed : WellSorted.HasType required free bound term type) :
     WellSorted.HasType supplied free bound term type :=
   WellSorted.HasType.of_terms_subset h.constructors typed
 
-theorem Inclusion.preserves_carriers {required supplied : LanguageDef} (h : Inclusion required supplied)
+theorem Inclusion.preserves_carriers {required supplied : LanguageDef.Source} (h : Inclusion required supplied)
     {free : WellSorted.FreeTypeContext} {bound : List TypeExpr} {term : Pattern} {type : TypeExpr}
     (typed : CarrierWellSorted.HasType required free bound term type) :
     CarrierWellSorted.HasType supplied free bound term type :=

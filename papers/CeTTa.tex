@@ -1824,15 +1824,15 @@ one-step reduction relation into MeTTa as data:
   forms), $\Diamond\phi$ when some successor does.
 \end{itemize}
 
-The De~Morgan law $\Box\phi = \lnot\Diamond\lnot\phi$ is installed as
-a runtime self-test; it is the executable mirror of the Galois
-connection proven once and for all in the Mettapedia OSLF framework,
-where $\mathrm{LanguageDef}\to\mathrm{RewriteSystem}\to
-\mathrm{ReductionSpan}\to(\Diamond,\Box)$ is derived generically and
-\code{langGalois} establishes the adjunction.  Native behavioral types
-in the sense of Native Type Theory arise as predicates over exactly
-this reduction span; the runtime implementation and the Lean derivation
-describe the same object at two levels.
+The runtime tests the De~Morgan law
+$\Box_{\rm fwd}\phi = \lnot\Diamond_{\rm fwd}\lnot\phi$.
+Both operators inspect successors. The Galois connection in
+MeTTapedia uses a different box. Starting from a
+\code{LanguageDef.Source} grammar, \code{langGalois} pairs the
+forward diamond with the universal quantifier over \emph{predecessors}.
+For a step from $p$ to $q$, the forward box at $p$ tests $q$ and
+the backward box at $q$ tests $p$. The OSLF query language spells
+these operators \code{box} and \code{alwaysBefore}.
 
 Multiplicity discipline: \code{transitions} preserves the result
 \emph{bag} (duplicate successors are semantically real), while the
@@ -3352,9 +3352,9 @@ budgeted run yields an occurrence-bearing runtime path, a declarative funded
 trace, and a rewrite path in the pure GSLT mechanically derived from
 \code{rhoCalc}, with exactly one pure step per runtime firing.
 
-The pure-rho boundary is theorem-backed as well.  The source rho
-\code{LanguageDef} supplies the strict syntax and primitive COMM definition;
-its compiled matcher, normalization, substitution, and supported COMM contracta
+The pure-rho boundary is theorem-backed as well. The rho grammar
+\code{LanguageDef.Source} supplies the strict syntax and primitive COMM definition.
+Its compiled matcher, normalization, substitution, and supported COMM contracta
 are proved to agree with the independently established semantic development.
 The pure GSLT used for erasure is itself derived from that source declaration;
 full equivalence of its complete contextual relation with the independently
@@ -3405,9 +3405,9 @@ runtime-model wave-to-matching square under the occurrence-claim postcondition;
 the compiled-C correspondence remains the bounded differential, receipt-replay,
 and sanitizer evidence stated above rather than a universal theorem about C.
 
-\paragraph{A strict source LanguageDef and the corrected algebra.} The profile implements
+\paragraph{The strict source grammar and the corrected algebra.} The profile implements
 funded rho and no Datalog architecture.  Its strict syntax and primitive \textsc{comm}
-definition come from the source \code{LanguageDef}; the compiled artifacts are
+definition come from \code{LanguageDef.Source}. The compiled artifacts are
 proved to agree with the established pure semantics on supported COMM contracta,
 while the GSLT used for the cost-erasure theorem is mechanically derived from
 that source declaration.  Other implementations are bounded encoding
@@ -3432,7 +3432,7 @@ development, the Lean side
 \href{https://github.com/zariuq/MeTTapedia/blob/main/lean/mettapedia/Mettapedia/GSLT/LanguageDef/Cost/Construction.lean}{\code{Cost/Construction.lean}})
 treats Cost not as a one-off wrapping of rho but
 as a construction on \emph{continued interactive GSLTs}: a language
-mechanically derived from one source \code{LanguageDef}, equipped with
+mechanically derived from one \code{LanguageDef.Source} grammar, equipped with
 one ordered interaction cut (a contact constructor plus program and
 environment operands with selected continuation positions), a computable
 canonical section of every typed open fiber, and a
@@ -5362,6 +5362,16 @@ computed codomains whose truth values still contain free variables.
 \section{Generated Readers: the LanguageDef as Syntax Authority}
 \label{sec:gslt2parse}
 
+In the Lean API, \code{LanguageDef L} pairs a base with a layer $L$
+of declarations. The five source fields form \code{LanguageDef.Source}.
+Checking them with \code{toCore} produces a \code{CoreLanguageDef} or
+an error. A parser can inspect surface spellings before this check.
+A strategy that selects rule positions can instead use the checked core
+as its base. In the portable representation, \code{LanguageDefV3}
+carries a schema name, the \code{LanguageDefV2} source rows and the
+declarations. Projecting the rows leaves validation of the layer to
+its own reader.
+
 A tranche begun in July 2026 replaces
 hand-maintained readers with parsers \emph{generated from the source
 grammars themselves}.  Each language's concrete syntax is written as a
@@ -5907,9 +5917,10 @@ versioned experimental profile while its abstract laws and cross-dialect
 interpretations are established.
 
 \paragraph{One semantic root, three derived uses of native types.}
-The Lean development sends Zero's actual composed
-\code{ExtendedLanguageDef} and relation environment through OSLF, rather
-than constructing a parallel transition relation:
+Zero has type \code{LanguageDef authoredExtensionComposition}.
+It combines its term language with logic and oracle declarations.
+The Lean development passes the term language and the resulting
+relation environment to OSLF.
 
 \begin{center}
 $\text{Zero language definition}

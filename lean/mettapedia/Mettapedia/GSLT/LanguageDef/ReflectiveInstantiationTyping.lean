@@ -27,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 open Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCoherent
 
-variable {language : LanguageDef} {declaration : ReflectivePresentationDecl}
+variable {language : LanguageDef.Source} {declaration : ReflectivePresentationDecl}
 
 theorem unary_constructor_hasType
     {free : FreeTypeContext} {bound : List TypeExpr}
@@ -55,7 +55,7 @@ theorem unary_constructor_hasType
   · rw [parameters]
     exact .cons trivial rfl typed .nil
 
-theorem drop_hasType (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+theorem drop_hasType (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {name : Pattern}
     (typed : HasSort language free bound name declaration.nameSort) :
     HasSort language free bound (.apply declaration.dropConstructor [name]) declaration.processSort := by
@@ -63,7 +63,7 @@ theorem drop_hasType (witness : LanguageDef.ReflectivePresentationWitness langua
     (by intros; simp) typed
   simpa only [witness.dropCategory] using result
 
-theorem quote_hasType (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+theorem quote_hasType (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {process : Pattern}
     (typed : HasSort language free bound process declaration.processSort) :
     HasSort language free bound (.apply declaration.quoteConstructor [process]) declaration.nameSort := by
@@ -92,7 +92,7 @@ theorem atomicOrClosed_of_closed {pattern : Pattern}
   generalize normalizeReflective declaration pattern = result at normalized ⊢
   cases result <;> first | rfl | exact normalized
 
-theorem receive_hasType (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+theorem receive_hasType (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {name : Pattern}
     (typed : HasSort language free bound name declaration.nameSort) :
     HasSort language free bound (receive declaration declaration.dropConstructor name)
@@ -163,7 +163,7 @@ theorem parallelLeaves_typed {free : FreeTypeContext} {bound : List TypeExpr}
 
 /-- Resolving one application keeps its declared type. -/
 theorem finishResolveApply_hasType
-    (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+    (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound : List TypeExpr} {constructor : String}
     {arguments : List Pattern} {result : TypeExpr}
     (typed : HasType language free bound (.apply constructor arguments) result) :
@@ -204,7 +204,7 @@ private theorem resolution_representation
 mutual
   /-- Resolving quotations preserves every declaration-derived type. -/
   theorem resolveQuotes_hasType
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free bound pattern type) :
       HasType language free bound (resolveQuotes declaration pattern) type := by
@@ -223,7 +223,7 @@ mutual
         exact .collectionConstructor membership parameters (resolveQuotes_elements witness elementsTyped)
 
   theorem resolveQuotes_arguments
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {patterns : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound patterns parameters) :
@@ -235,7 +235,7 @@ mutual
           (resolveQuotes_hasType witness headTyped) (resolveQuotes_arguments witness tailTyped)
 
   theorem resolveQuotes_elements
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound : List TypeExpr}
       {patterns : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound patterns type) :
@@ -271,7 +271,7 @@ mutual
   /-- Structural binder elimination on resolved, sealed code keeps the type
   derived from the authored constructor rows. -/
   theorem substituteResolved_hasType
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound binders : List TypeExpr}
       {body replacement : Pattern} {result : TypeExpr}
       (typed : HasType language free (binders ++ .base declaration.nameSort :: bound) body result)
@@ -371,7 +371,7 @@ mutual
         simpa [substituteResolved] using HasType.collectionConstructor membership parameters elements
 
   theorem substituteResolved_arguments
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound binders : List TypeExpr}
       {patterns : List Pattern} {parameters : List TermParam} {replacement : Pattern}
       (typed : ArgumentsHaveTypes language free (binders ++ .base declaration.nameSort :: bound)
@@ -392,7 +392,7 @@ mutual
           (substituteResolved_arguments witness tailTyped sealed.2 replacementTyped)
 
   theorem substituteResolved_elements
-      (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+      (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
       {free : FreeTypeContext} {bound binders : List TypeExpr}
       {patterns : List Pattern} {type : TypeExpr} {replacement : Pattern}
       (typed : ElementsHaveType language free (binders ++ .base declaration.nameSort :: bound) patterns type)
@@ -416,7 +416,7 @@ while retaining the type derived from the exact authored constructor rows.
 The name-form premise is not used: every drop either receives the selected
 name or is substituted through. -/
 theorem instantiate_hasType
-    (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+    (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound binders : List TypeExpr}
     {body replacement : Pattern} {result : TypeExpr}
     (typed : HasType language free (binders ++ .base declaration.nameSort :: bound) body result)
@@ -430,7 +430,7 @@ theorem instantiate_hasType
     (resolveQuotes_binderSafeAt declaration sealed) replacementTyped
 
 theorem instantiate_arguments_hasType
-    (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+    (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound binders : List TypeExpr}
     {patterns : List Pattern} {parameters : List TermParam} {replacement : Pattern}
     (typed : ArgumentsHaveTypes language free (binders ++ .base declaration.nameSort :: bound)
@@ -453,7 +453,7 @@ theorem instantiate_arguments_hasType
             (ih tailTyped sealed.2 _names.2)
 
 theorem instantiate_elements_hasType
-    (witness : LanguageDef.ReflectivePresentationWitness language declaration)
+    (witness : LanguageDef.Source.ReflectivePresentationWitness language declaration)
     {free : FreeTypeContext} {bound binders : List TypeExpr}
     {patterns : List Pattern} {type : TypeExpr} {replacement : Pattern}
     (typed : ElementsHaveType language free (binders ++ .base declaration.nameSort :: bound) patterns type)

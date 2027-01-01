@@ -28,14 +28,14 @@ open Mettapedia.UniversalAlgebra
 
 /-- Both original syntax trees are encoded using the same authored context,
 then judged by the independent typed display-formation rules. -/
-def SourceEquationFormed (language : LanguageDef) (law : Law)
+def SourceEquationFormed (language : LanguageDef.Source) (law : Law)
     (profile : Profile (signature language)) : Prop :=
   ∃ valuation sort left right,
     encode language (law.context.map Prod.fst) law.left = some left ∧
     encode language (law.context.map Prod.fst) law.right = some right ∧
     Formed profile valuation left sort ∧ Formed profile valuation right sort
 
-theorem encoded_source_formation_iff (language : LanguageDef) (law : Law)
+theorem encoded_source_formation_iff (language : LanguageDef.Source) (law : Law)
     (equation : Mettapedia.UniversalAlgebra.Equation (signature language))
     (encoded : encodeLaw language law = some equation) (profile : Profile (signature language)) :
     SourceEquationFormed language law profile ↔ CoherentEquation profile equation := by
@@ -50,11 +50,11 @@ theorem encoded_source_formation_iff (language : LanguageDef) (law : Law)
   · rintro ⟨valuation, sort, first, second⟩
     exact ⟨valuation, sort, equation.1, equation.2, leftEncoded, rightEncoded, first, second⟩
 
-def checkCompiled? {language : LanguageDef} (compiled : Compilation language)
+def checkCompiled? {language : LanguageDef.Source} (compiled : Compilation language)
     (profile : Profile (signature language)) : Option Bool :=
   if compiled.diagnostics = [] then some (check compiled.system profile) else none
 
-theorem checkCompiled?_some_iff {language : LanguageDef} (compiled : Compilation language)
+theorem checkCompiled?_some_iff {language : LanguageDef.Source} (compiled : Compilation language)
     (profile : Profile (signature language)) (answer : Bool) :
     checkCompiled? compiled profile = some answer ↔
       compiled.diagnostics = [] ∧ check compiled.system profile = answer := by
@@ -62,7 +62,7 @@ theorem checkCompiled?_some_iff {language : LanguageDef} (compiled : Compilation
 
 /-- Every original authored law is covered. A check cannot succeed merely
 because a failed encoding was removed from the compiled equation list. -/
-theorem compiled_check_exact_source (language : LanguageDef) (laws : List Law)
+theorem compiled_check_exact_source (language : LanguageDef.Source) (laws : List Law)
     (profile : Profile (signature language)) :
     checkCompiled? (compileLaws language laws) profile = some true ↔
       (compileLaws language laws).diagnostics = [] ∧
@@ -82,13 +82,13 @@ theorem compiled_check_exact_source (language : LanguageDef) (laws : List Law)
     obtain ⟨law, declared, encoded⟩ := (compiled_equation_member _ _ _).mp member
     exact (encoded_source_formation_iff _ _ _ encoded profile).mp (source law declared)
 
-def checkLanguage? (language : LanguageDef) (profile : Profile (signature language)) : Option Bool :=
+def checkLanguage? (language : LanguageDef.Source) (profile : Profile (signature language)) : Option Bool :=
   checkCompiled? (equations language) profile
 
-def languageCenter (language : LanguageDef) : Finset (Profile (signature language)) :=
+def languageCenter (language : LanguageDef.Source) : Finset (Profile (signature language)) :=
   Finset.univ.filter fun profile => checkLanguage? language profile = some true
 
-theorem original_equation_check_exact (language : LanguageDef) (profile : Profile (signature language)) :
+theorem original_equation_check_exact (language : LanguageDef.Source) (profile : Profile (signature language)) :
     checkLanguage? language profile = some true ↔
       (equations language).diagnostics = [] ∧
         ∀ equation index, (equation, index) ∈ language.equations.zipIdx →
@@ -105,7 +105,7 @@ theorem original_equation_check_exact (language : LanguageDef) (profile : Profil
     obtain ⟨equation, index, declared, rfl⟩ := (equation_law_origin _ _).mp member
     exact formed equation index declared
 
-theorem mem_languageCenter_iff (language : LanguageDef) (profile : Profile (signature language)) :
+theorem mem_languageCenter_iff (language : LanguageDef.Source) (profile : Profile (signature language)) :
     profile ∈ languageCenter language ↔
       (equations language).diagnostics = [] ∧
         ∀ equation index, (equation, index) ∈ language.equations.zipIdx →
@@ -113,7 +113,7 @@ theorem mem_languageCenter_iff (language : LanguageDef) (profile : Profile (sign
   simp only [languageCenter, Finset.mem_filter, Finset.mem_univ, true_and,
     original_equation_check_exact]
 
-theorem no_authored_equations_whole_cube (language : LanguageDef) (empty : language.equations = []) :
+theorem no_authored_equations_whole_cube (language : LanguageDef.Source) (empty : language.equations = []) :
     languageCenter language = Finset.univ := by
   have complete : (equations language).diagnostics = [] := by
     simp [equations, compileLaws, equationLaws, empty]
@@ -123,10 +123,10 @@ theorem no_authored_equations_whole_cube (language : LanguageDef) (empty : langu
 
 /-- Directed source laws have a separate check: they do not become equations
 merely because their source and target displays can form together. -/
-def checkDirected? (language : LanguageDef) (profile : Profile (signature language)) : Option Bool :=
+def checkDirected? (language : LanguageDef.Source) (profile : Profile (signature language)) : Option Bool :=
   checkCompiled? (rewrites language) profile
 
-theorem original_directed_check_exact (language : LanguageDef) (profile : Profile (signature language)) :
+theorem original_directed_check_exact (language : LanguageDef.Source) (profile : Profile (signature language)) :
     checkDirected? language profile = some true ↔
       (rewrites language).diagnostics = [] ∧
         ∀ rule index, (rule, index) ∈ language.rewrites.zipIdx →

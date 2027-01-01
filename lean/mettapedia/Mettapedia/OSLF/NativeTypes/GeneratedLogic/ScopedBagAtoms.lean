@@ -33,22 +33,22 @@ def dataType (process : String) : TypeExpr → Bool
 def dataArguments (process : String) (params : List TermParam) : Bool :=
   params.all fun p => (parameterType? p).any (dataType process)
 
-def dataClosed (language : LanguageDef) (process : String) : Bool :=
+def dataClosed (language : LanguageDef.Source) (process : String) : Bool :=
   language.terms.all fun r => r.category == process || dataArguments process r.params
 
 /-- The selected constructor has no process-valued parameter. -/
-def atomLabel (language : LanguageDef) (process unit restrict name : String) : Bool :=
+def atomLabel (language : LanguageDef.Source) (process unit restrict name : String) : Bool :=
   name != unit && name != restrict &&
     language.terms.all (fun r => r.label != name || dataArguments process r.params)
 
-def atomic (language : LanguageDef) (process unit restrict : String) : Pattern → Bool
+def atomic (language : LanguageDef.Source) (process unit restrict : String) : Pattern → Bool
   | .apply f _ => atomLabel language process unit restrict f
   | _ => false
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit restrict : String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit restrict : String}
     {free : FreeTypeContext} {bound : List TypeExpr}
 
-abbrev Good (language : LanguageDef) (bag : GrammarRule) (bound : List TypeExpr) (term : Pattern) : Prop :=
+abbrev Good (language : LanguageDef.Source) (bag : GrammarRule) (bound : List TypeExpr) (term : Pattern) : Prop :=
   Admissible language FreeTypeContext.empty bound (.base bag.category) term
 
 private theorem fixed_args {xs : List Pattern} {params : List TermParam}

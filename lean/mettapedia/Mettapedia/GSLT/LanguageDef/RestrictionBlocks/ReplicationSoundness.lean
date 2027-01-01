@@ -25,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn)
 
-variable {language : LanguageDef} {block : ReplicationBlock} [laws : ReplicationSignature language block]
+variable {language : LanguageDef.Source} {block : ReplicationBlock} [laws : ReplicationSignature language block]
 
 /-- **Replication of a bag is the bag of the replications.** -/
 theorem replicate_bag_equivalent {free : FreeTypeContext} {bound : List TypeExpr} :

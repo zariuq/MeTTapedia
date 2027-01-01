@@ -75,7 +75,10 @@ partial def stripBlockComments (text : String) : String :=
 
 /-- The syntax categories of the format: its own, and those of the rows of `languageDef!` it uses. -/
 def formatCategories : List Name :=
-  [`moduleFile, `moduleStrategy, `localWordRow, `localWordItem, `localFieldVisit, `strategyHead, `strategySeq, `strategyContext, `strategyMark, `strategyWild, `moduleImport, `moduleEntry, `moduleTheory, `moduleParam, `moduleExpr, `moduleBlock,
+  [`moduleFile, `moduleStrategy, `localWordRow, `localWordItem, `fallbackWordItem, `localFieldVisit,
+    `strategyHead, `strategySeq, `strategyContext, `strategyMark, `strategyWild,
+    `questionPlan, `askedArgument, `askedRow, `digitForm, `computedArgument, `computedRow, `questionItem, `questionRow,
+    `moduleImport, `moduleEntry, `moduleTheory, `moduleParam, `moduleExpr, `moduleBlock,
     `judgmentDecl, `judgmentFormation, `judgmentSign, `judgmentCall, `judgmentPremise, `judgmentInference,
     `moduleSortRow, `moduleExport, `moduleReplacement, `moduleEquation, `moduleRewrite,
     `moduleRegexItem, `moduleTermRow, `modulePriorityGroup, `modulePriorityName, `moduleOperationRow, `moduleOperationParam, `moduleInductiveFamily, `moduleInductiveConstructor, `moduleInductiveBinder, `moduleInductiveTerm,

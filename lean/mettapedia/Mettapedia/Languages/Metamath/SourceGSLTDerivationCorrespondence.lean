@@ -45,15 +45,15 @@ open Mettapedia.Languages.Metamath.SourceGSLTStatementAuthority
 /-! ## The two honest grammar interfaces -/
 
 /-- The authored productions are present in `L`. -/
-def BaseRules (L : LanguageDef) : Prop :=
+def BaseRules (L : LanguageDef.Source) : Prop :=
   ∀ r ∈ sourceProductions, r ∈ L.terms
 
 /-- Some leaf rule of `L` derives `tok` at lexical sort `sort`. -/
-def TokenLeaf (L : LanguageDef) (sort tok : String) : Prop :=
+def TokenLeaf (L : LanguageDef.Source) (sort tok : String) : Prop :=
   ∃ r ∈ L.terms, r.category = sort ∧ r.params = [] ∧
     r.syntaxPattern = [.terminal tok]
 
-theorem TokenLeaf.derives {L : LanguageDef} {sort tok : String}
+theorem TokenLeaf.derives {L : LanguageDef.Source} {sort tok : String}
     (h : TokenLeaf L sort tok) :
     ∃ tree, Derives L sort [tok] tree := by
   obtain ⟨r, hr, hcat, hparams, hsyn⟩ := h
@@ -63,7 +63,7 @@ theorem TokenLeaf.derives {L : LanguageDef} {sort tok : String}
 
 /-! ## The generic lexicalized extension satisfies both interfaces -/
 
-theorem baseRule_mem_lexicalized (language : LanguageDef)
+theorem baseRule_mem_lexicalized (language : LanguageDef.Source)
     (declarations : List LexicalDeclaration)
     (source : ClassifiedSource) {r : GrammarRule}
     (h : r ∈ language.terms) :
@@ -99,7 +99,7 @@ theorem lexicalGrammarRulesFrom_mem
         | some s => exact List.Mem.tail _ hindex
 
 /-- **The lexicalized language leaf-covers its classified tokens.** -/
-theorem tokenLeaf_lexicalized (language : LanguageDef)
+theorem tokenLeaf_lexicalized (language : LanguageDef.Source)
     (declarations : List LexicalDeclaration)
     (source : ClassifiedSource) {token : ClassifiedToken} {sort : String}
     (htok : token ∈ source.tokens)
@@ -179,7 +179,7 @@ def RawStatement.tokenStrings : RawStatement → List String
 /-! ## List-sort derivations -/
 
 /-- Nonempty symbol lists derive `symbol_list`. -/
-theorem symbolList_derives {L : LanguageDef} (hbase : BaseRules L) :
+theorem symbolList_derives {L : LanguageDef.Source} (hbase : BaseRules L) :
     ∀ (names : List String), names ≠ [] →
       (∀ n ∈ names, TokenLeaf L symbolTokenSort n) →
       ∃ tree, Derives L symbolListSort names tree
@@ -230,7 +230,7 @@ theorem symbolList_derives {L : LanguageDef} (hbase : BaseRules L) :
 
 /-- A segmented `$v` statement derives the authored `statement_var`
 production over exactly its token strings. -/
-theorem varDecl_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem varDecl_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {site : Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
     {names : List LocatedName}
     {terminator : Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
@@ -275,7 +275,7 @@ theorem varDecl_derives {L : LanguageDef} (hbase : BaseRules L)
 
 /-- A segmented `$f` statement derives the authored `statement_float`
 production over exactly its token strings. -/
-theorem floating_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem floating_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {site terminator :
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
     {label typecode variableName : LocatedName}
@@ -495,7 +495,7 @@ theorem outer_database_more_mem :
 /-! ## Remaining list-sort derivations -/
 
 /-- Two-or-more symbol lists derive `disjoint_symbol_list`. -/
-theorem disjointList_derives {L : LanguageDef} (hbase : BaseRules L) :
+theorem disjointList_derives {L : LanguageDef.Source} (hbase : BaseRules L) :
     ∀ (names : List String), 2 ≤ names.length →
       (∀ n ∈ names, TokenLeaf L symbolTokenSort n) →
       ∃ tree, Derives L disjointSymbolListSort names tree
@@ -551,7 +551,7 @@ theorem disjointList_derives {L : LanguageDef} (hbase : BaseRules L) :
       simpa using this
 
 /-- Nonempty proof-step lists (labels or `?`) derive `proof_list`. -/
-theorem proofList_derives {L : LanguageDef} (hbase : BaseRules L) :
+theorem proofList_derives {L : LanguageDef.Source} (hbase : BaseRules L) :
     ∀ (steps : List String), steps ≠ [] →
       (∀ s ∈ steps,
         TokenLeaf L proofLabelTokenSort s ∨ s = "?") →
@@ -621,7 +621,7 @@ theorem proofList_derives {L : LanguageDef} (hbase : BaseRules L) :
         simpa using this
 
 /-- Header label lists (possibly empty) derive `proof_header_list`. -/
-theorem headerList_derives {L : LanguageDef} (hbase : BaseRules L) :
+theorem headerList_derives {L : LanguageDef.Source} (hbase : BaseRules L) :
     ∀ (labels : List String),
       (∀ s ∈ labels, TokenLeaf L proofLabelTokenSort s) →
       ∃ tree, Derives L proofHeaderListSort labels tree
@@ -656,7 +656,7 @@ theorem headerList_derives {L : LanguageDef} (hbase : BaseRules L) :
       simpa using this
 
 /-- Nonempty compressed-word lists derive `compressed_word_list`. -/
-theorem compressedList_derives {L : LanguageDef} (hbase : BaseRules L) :
+theorem compressedList_derives {L : LanguageDef.Source} (hbase : BaseRules L) :
     ∀ (words : List String), words ≠ [] →
       (∀ w ∈ words, TokenLeaf L compressedWordTokenSort w) →
       ∃ tree, Derives L compressedWordListSort words tree
@@ -703,7 +703,7 @@ theorem compressedList_derives {L : LanguageDef} (hbase : BaseRules L) :
 
 /-- A segmented `$c` statement derives the authored (outer-only)
 `statement_const` production. -/
-theorem constDecl_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem constDecl_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {site terminator :
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
     {names : List LocatedName}
@@ -740,7 +740,7 @@ theorem constDecl_derives {L : LanguageDef} (hbase : BaseRules L)
   simpa using this
 
 /-- A segmented `$d` statement derives `statement_disjoint`. -/
-theorem djDecl_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem djDecl_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {site terminator :
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
     {names : List LocatedName}
@@ -775,7 +775,7 @@ theorem djDecl_derives {L : LanguageDef} (hbase : BaseRules L)
   simpa using this
 
 /-- Shared assembly for the `$e`/`$a` shapes. -/
-private theorem labeledFormula_derives {L : LanguageDef}
+private theorem labeledFormula_derives {L : LanguageDef.Source}
     (hbase : BaseRules L)
     (rule : GrammarRule) (hrule : rule ∈ L.terms)
     (keyword : String)
@@ -821,7 +821,7 @@ private theorem labeledFormula_derives {L : LanguageDef}
   simpa using this
 
 /-- A segmented `$e` statement derives `statement_essential`. -/
-theorem essential_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem essential_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {site terminator :
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
     {label typecode : LocatedName} {body : List LocatedName}
@@ -836,7 +836,7 @@ theorem essential_derives {L : LanguageDef} (hbase : BaseRules L)
     rfl rfl rfl rfl hlabel htype hbody
 
 /-- A segmented `$a` statement derives `statement_axiom`. -/
-theorem axiomatic_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem axiomatic_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {site terminator :
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
     {label typecode : LocatedName} {body : List LocatedName}
@@ -852,7 +852,7 @@ theorem axiomatic_derives {L : LanguageDef} (hbase : BaseRules L)
 
 /-- A segmented normal-proof `$p` statement derives
 `statement_theorem_normal`. -/
-theorem provable_normal_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem provable_normal_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {site separator terminator :
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
     {label typecode : LocatedName}
@@ -931,7 +931,7 @@ theorem provable_normal_derives {L : LanguageDef} (hbase : BaseRules L)
 
 /-- A segmented compressed `$p` statement derives
 `statement_theorem_compressed`. -/
-theorem provable_compressed_derives {L : LanguageDef}
+theorem provable_compressed_derives {L : LanguageDef.Source}
     (hbase : BaseRules L)
     {site openParen closeParen separator terminator :
       Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan}
@@ -1075,7 +1075,7 @@ def StatementArity : RawStatement → Prop
   | _ => True
 
 /-- Leaf coverage for one proof payload. -/
-def ProofLeaves (L : LanguageDef) : ProofPayload → Prop
+def ProofLeaves (L : LanguageDef.Source) : ProofPayload → Prop
   | .normal steps =>
       ∀ s ∈ steps, TokenLeaf L proofLabelTokenSort s.name ∨ s.name = "?"
   | .compressed _ header _ words =>
@@ -1084,7 +1084,7 @@ def ProofLeaves (L : LanguageDef) : ProofPayload → Prop
 
 /-- Leaf coverage for one statement: every consumed name token has a
 leaf rule at its lexical sort. -/
-def StatementLeaves (L : LanguageDef) : RawStatement → Prop
+def StatementLeaves (L : LanguageDef.Source) : RawStatement → Prop
   | .openScope _ => True
   | .closeScope _ => True
   | .constDecl _ names _ =>
@@ -1113,20 +1113,20 @@ def StatementLeaves (L : LanguageDef) : RawStatement → Prop
 
 /-! ## Database chains and the block production -/
 
-theorem database_nil_derives {L : LanguageDef} (hbase : BaseRules L) :
+theorem database_nil_derives {L : LanguageDef.Source} (hbase : BaseRules L) :
     Derives L databaseSort [] (.apply "database_empty" []) := by
   refine Derives.rule _ (hbase _
     (List.mem_of_getElem? database_empty_mem)) _ rfl [] [] ?_
   exact DerivesItems.nil _
 
-theorem outerDatabase_nil_derives {L : LanguageDef}
+theorem outerDatabase_nil_derives {L : LanguageDef.Source}
     (hbase : BaseRules L) :
     Derives L outerDatabaseSort [] (.apply "outer_database_empty" []) := by
   refine Derives.rule _ (hbase _
     (List.mem_of_getElem? outer_database_empty_mem)) _ rfl [] [] ?_
   exact DerivesItems.nil _
 
-theorem database_cons_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem database_cons_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {stoks rtoks : List String} {stree rtree : Pattern}
     (hs : Derives L statementSort stoks stree)
     (hr : Derives L databaseSort rtoks rtree) :
@@ -1150,7 +1150,7 @@ theorem database_cons_derives {L : LanguageDef} (hbase : BaseRules L)
     [.nonTerminal "rest"] rtoks [rtree] (by simpa using hrest)
   simpa using this
 
-theorem outerDatabase_cons_derives {L : LanguageDef}
+theorem outerDatabase_cons_derives {L : LanguageDef.Source}
     (hbase : BaseRules L)
     {stoks rtoks : List String} {stree rtree : Pattern}
     (hs : Derives L outerStatementSort stoks stree)
@@ -1175,7 +1175,7 @@ theorem outerDatabase_cons_derives {L : LanguageDef}
     [.nonTerminal "rest"] rtoks [rtree] (by simpa using hrest)
   simpa using this
 
-theorem outer_inner_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem outer_inner_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {toks : List String} {tree : Pattern}
     (h : Derives L statementSort toks tree) :
     Derives L outerStatementSort toks
@@ -1193,7 +1193,7 @@ theorem outer_inner_derives {L : LanguageDef} (hbase : BaseRules L)
     (DerivesItems.nil _)
   simpa using this
 
-theorem block_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem block_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {inner : List String} {tree : Pattern}
     (h : Derives L databaseSort inner tree) :
     Derives L statementSort ("${" :: inner ++ ["$}"])
@@ -1218,7 +1218,7 @@ theorem block_derives {L : LanguageDef} (hbase : BaseRules L)
 
 /-- Dispatcher: every non-marker, non-`$c` statement with leaf coverage
 and grammar arity derives `statement`. -/
-theorem atom_statement_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem atom_statement_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {s : RawStatement}
     (hmarker : isMarker s = false) (hconst : isConst s = false)
     (hleaf : StatementLeaves L s) (harity : StatementArity s) :
@@ -1274,7 +1274,7 @@ inductive NestSeq : Bool → List RawStatement → Prop where
 /-- **Forward nesting correspondence.**  A nested statement sequence
 with leaf coverage and grammar arities derives the (outer) database
 sort over exactly its concatenated token strings. -/
-theorem nestSeq_derives {L : LanguageDef} (hbase : BaseRules L)
+theorem nestSeq_derives {L : LanguageDef.Source} (hbase : BaseRules L)
     {outer : Bool} {ss : List RawStatement} (h : NestSeq outer ss)
     (hfacts : ∀ s ∈ ss, StatementLeaves L s ∧ StatementArity s) :
     ∃ tree,
@@ -3378,7 +3378,7 @@ token image, from leaf coverage plus the two segmenter-owned arities
 (both discharged by `segmentStatements_normalSteps` and
 `segmentStatements_compressedWords` when the statements come from the
 segmenter, as in `runSource_derives_outerDatabase`). -/
-theorem statements_derive_outerDatabase {L : LanguageDef}
+theorem statements_derive_outerDatabase {L : LanguageDef.Source}
     (hbase : BaseRules L) {statements : List RawStatement}
     {state final : Mettapedia.Languages.Metamath.SourceGSLTState.SourceState}
     {obligations : List TheoremObligation}
@@ -3408,7 +3408,7 @@ theorem runSource_derives_outerDatabase {files : FileMap}
     {state : Mettapedia.Languages.Metamath.SourceGSLTState.SourceState}
     {obligations : List TheoremObligation}
     (h : runSource files policy root fuel = .ok state obligations)
-    {L : LanguageDef} (hbase : BaseRules L) :
+    {L : LanguageDef.Source} (hbase : BaseRules L) :
     ∃ (tokens : List LocatedToken) (statements : List RawStatement),
       segmentStatements tokens = .ok statements ∧
         foldStatements

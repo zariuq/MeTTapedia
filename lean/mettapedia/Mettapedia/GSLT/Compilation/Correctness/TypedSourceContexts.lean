@@ -42,12 +42,12 @@ def ruleBody (r : RewriteRule) : Body := (r.name,r.premises,r.left,r.right)
 def missing (s : Schema) : List String :=
   s.variables.filter (fun x => !(s.typeContext.map Prod.fst).contains x)
 
-def accepts (l : LanguageDef) (s : Schema) (extra : Context) : Bool :=
+def accepts (l : LanguageDef.Source) (s : Schema) (extra : Context) : Bool :=
   decide (s.typeContext.map Prod.fst).Nodup &&
   extra.map Prod.fst == missing s &&
   (s.typeContext ++ extra).all (fun p => p.2.baseNames.all (l.typeNames.contains ·))
 
-theorem accepts_iff (l : LanguageDef) (s : Schema) (extra : Context) :
+theorem accepts_iff (l : LanguageDef.Source) (s : Schema) (extra : Context) :
     accepts l s extra ↔ ((s.typeContext.map Prod.fst).Nodup ∧ extra.map Prod.fst = missing s) ∧
       ∀ p ∈ s.typeContext ++ extra, ∀ b ∈ p.2.baseNames, b ∈ l.typeNames := by
   simp only [accepts, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
@@ -56,7 +56,7 @@ theorem accepts_iff (l : LanguageDef) (s : Schema) (extra : Context) :
 /-- At fixed types the core reads the actual binding occurrences.
 Its canonical capture form is allowed only after the same structural
 checks used for an explicit declaration. -/
-def declaration (dir : CoreReduction.Direction) (g : LanguageDef) (r : RewriteRule) : Except String (Option RuleBindingSpec) := do
+def declaration (dir : CoreReduction.Direction) (g : LanguageDef.Source) (r : RewriteRule) : Except String (Option RuleBindingSpec) := do
   if CheckedBindingRead.alreadySpecified r then
     unless CheckedBindingRead.valid g r r.bindings do
       throw s!"invalid binding declaration in {r.name}"
@@ -73,7 +73,7 @@ def declaration (dir : CoreReduction.Direction) (g : LanguageDef) (r : RewriteRu
   unless CheckedBindingRead.valid g r d do throw s!"unavailable binding argument in {r.name}"
   return d
 
-def select (dir : CoreReduction.Direction) (g : LanguageDef) (r : RewriteRule) (extra : Context) :
+def select (dir : CoreReduction.Direction) (g : LanguageDef.Source) (r : RewriteRule) (extra : Context) :
     Except String (Context × Option RuleBindingSpec) := do
   unless accepts g (.ofRule r) extra do throw s!"incorrect variable assignment in {r.name}"
   let ctx := r.typeContext ++ extra
@@ -112,8 +112,8 @@ theorem annotate_ordered {A : Type} {choose : A → Context → Except String (C
           obtain rfl := Except.ok.inj ok
           simp [keep,ih q]
 
-def checkWithContexts (l : LanguageDef) (signatures : List LogicRelationDecl)
-    (c : Contexts) : Except String LanguageDef := do
+def checkWithContexts (l : LanguageDef.Source) (signatures : List LogicRelationDecl)
+    (c : Contexts) : Except String LanguageDef.Source := do
   let g := CoreReduction.canonicalGrammar l
   let es ← annotate (fun e => select .equation g (orientedRule e .forward))
     (fun e ctx b => {e with typeContext := ctx, bindings := b}) l.equations c.equations

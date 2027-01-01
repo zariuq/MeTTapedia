@@ -74,7 +74,7 @@ open Mettapedia.Logic.LP
 abbrev ILPat  := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 abbrev ILCT   := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
 abbrev ILRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-abbrev ILLang := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev ILLang := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 abbrev ILBind := Mettapedia.OSLF.MeTTaIL.Match.Bindings
 
 abbrev ilApplyBindings : ILBind → ILPat → ILPat :=
@@ -213,7 +213,7 @@ def rewriteRuleToLPClause (r : ILRule) : Clause mettailLPSig where
   head.args   := ![patternToLPTerm r.left, patternToLPTerm r.right]
   body        := []
 
-/-- Compile a LanguageDef to an LP KnowledgeBase. -/
+/-- Compile a LanguageDef.Source to an LP KnowledgeBase. -/
 def languageDefToLPKB (lang : ILLang) : KnowledgeBase mettailLPSig where
   prog := lang.rewrites.map rewriteRuleToLPClause
   db   := ∅

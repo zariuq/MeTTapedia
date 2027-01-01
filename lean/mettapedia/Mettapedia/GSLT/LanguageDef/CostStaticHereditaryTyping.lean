@@ -304,7 +304,7 @@ mutual
   witness as well as ordinary typing. -/
   theorem WellSorted.HasTypeWithConstructors.thickenAmbientBVars
       {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : WellSorted.FreeTypeContext}
       {sourceBound targetBound inner : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr}
@@ -383,7 +383,7 @@ mutual
 
   theorem WellSorted.ArgumentsHaveTypesWithConstructors.thickenAmbientBVars
       {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : WellSorted.FreeTypeContext}
       {sourceBound targetBound inner : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
@@ -410,7 +410,7 @@ mutual
 
   theorem WellSorted.ElementsHaveTypeWithConstructors.thickenAmbientBVars
       {source : CIGSLT} {color : CostStaticColor}
-      {language : LanguageDef} {allowed : String → Prop}
+      {language : LanguageDef.Source} {allowed : String → Prop}
       {free : WellSorted.FreeTypeContext}
       {sourceBound targetBound inner : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}

@@ -44,7 +44,7 @@ def resume : RewriteRule :=
     name := "Resume"
     premises := [leafPremise .early,test .late] }
 
-def finalTable : LanguageDef := {table with rewrites := extended ++ [resume]}
+def finalTable : LanguageDef.Source := {table with rewrites := extended ++ [resume]}
 
 def twice : Phase :=
   {SplitCopies.applied with copies := fun i n => if i = 3 ∧ n = 0 then 2 else 1}

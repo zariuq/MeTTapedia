@@ -129,7 +129,7 @@ theorem structural_query_arguments_retained :
 
 /-- This control snapshot enables one unsupported authored rule. Its empty
 equation family is explicit; the unresolved rule remains operationally enabled. -/
-def unsupportedLanguage : LanguageDef :=
+def unsupportedLanguage : LanguageDef.Source :=
   { language with equations := [], rewrites := [unsupportedRule] }
 
 def unsupportedModel :=
@@ -146,7 +146,7 @@ theorem unsupported_queue_has_no_completeness :
     unsupportedSnapshot.receipts = [] ∧ Framework.ResumableEquationOccurrenceFrontier.quiescent unsupportedSnapshot = false := by
   decide +kernel
 
-def structuralQueryLanguage : LanguageDef :=
+def structuralQueryLanguage : LanguageDef.Source :=
   { language with equations := [], rewrites := [structuralQueryRule] }
 
 def structuralQueryModel :=

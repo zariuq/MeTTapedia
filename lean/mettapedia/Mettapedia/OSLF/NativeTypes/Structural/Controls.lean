@@ -110,7 +110,7 @@ theorem admitted_false_formula (term : Pattern) :
     exact .bottom _ (by decide)
   · exact formed_bottom_is_false _ _
 
-def bindingLanguage : LanguageDef where
+def bindingLanguage : LanguageDef.Source where
   name := "BindingStructural"
   types := [TypeDecl.plain "Name", TypeDecl.plain "Proc"]
   terms := [
@@ -184,7 +184,7 @@ def assocEquation : Equation where
   left := assocLeft "Parallel"
   right := assocRight "Parallel"
 
-def acLanguage : LanguageDef :=
+def acLanguage : LanguageDef.Source :=
   { unitLanguage with name := "ACStructural", equations := [commEquation, assocEquation] }
 
 def acFormer : Former := ⟨2, acLanguage.terms[2]'(by decide)⟩

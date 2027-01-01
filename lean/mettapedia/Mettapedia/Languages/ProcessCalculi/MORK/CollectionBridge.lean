@@ -36,7 +36,7 @@ theorem collectionContext_lensRel
 /-- If the collection-shaped frame is authored by a language rule, the bridge
 retains both the authorizing rule witness and the exact zipper realization. -/
 theorem authoredCollectionContext_lensRel
-    {lang : LanguageDef} {sourceSort targetSort : String}
+    {lang : LanguageDef.Source} {sourceSort targetSort : String}
     {collectionType : CollType} {before after : List ILPattern}
     {rest : Option String}
     (authored : AuthoredContextFrame lang sourceSort targetSort
@@ -67,7 +67,7 @@ example :
     collectionContext_lensRel .hashBag [.fvar "before"] [] none
       (.fvar "x") (.fvar "y")
 
-private def noContextLanguage : LanguageDef where
+private def noContextLanguage : LanguageDef.Source where
   name := "no-context-rules"
   types := []
   terms := []

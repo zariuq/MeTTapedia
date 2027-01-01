@@ -77,7 +77,7 @@ end Reception
 
 /-- **The reception of a constructor of an elaborated language**: a constructor whose only
 parameter is a collection, with the algebra the language declares for it. -/
-def receptionOf (language : LanguageDef) (label : String) : Option Reception :=
+def receptionOf (language : LanguageDef.Source) (label : String) : Option Reception :=
   (language.terms.find? (·.label == label)).bind fun rule =>
     match rule.params with
     | [.simple _ (.collection kind _)] => some ⟨label, kind, rule.algebra?⟩
@@ -121,12 +121,12 @@ abbrev Table := String → Option Reception
 
 /-- The receptions of a route's replacements in the elaborated target language: a replaced
 label whose new constructor is a collection constructor of the target. -/
-def table (replaced : List (String × String)) (target : LanguageDef) : Table :=
+def table (replaced : List (String × String)) (target : LanguageDef.Source) : Table :=
   fun h => (replaced.lookup h).bind (receptionOf target)
 
 /-- The renamings of a route's replacements: a replaced label whose new constructor is not a
 collection constructor of the target, such as a constant `A => Last`. -/
-def renameOf (replaced : List (String × String)) (target : LanguageDef) : String → String :=
+def renameOf (replaced : List (String × String)) (target : LanguageDef.Source) : String → String :=
   fun h => match replaced.lookup h with
     | some l => if (receptionOf target l).isSome then h else l
     | none => h

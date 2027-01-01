@@ -35,7 +35,7 @@ import all Init.Data.String.Pattern.Char
 /-!
 # Official TPTP include-directive transformation
 
-This finite `LanguageDef` transforms the official ParserPack include AST into
+This finite `LanguageDef.Source` transforms the official ParserPack include AST into
 an operationally useful directive value.  It does not parse TPTP text, open
 files, resolve paths, or expand includes.  Those responsibilities remain at
 the source-loading and include-DAG layers.
@@ -341,10 +341,10 @@ def signatureExtension : CalculusLanguageExtension :=
 def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
-def signatureLanguage : LanguageDef :=
-  signatureCalculusLanguage.toLanguageDef
+def signatureLanguage : LanguageDef.Source :=
+  signatureCalculusLanguage.toSource
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpOfficialIncludeDirective"
   types := signatureLanguage.types
   terms := signatureLanguage.terms
@@ -420,7 +420,7 @@ theorem signatureLanguage_validate : signatureLanguage.validate = [] := by
       addedTypes.map (·.name) := by
   simp [language, signatureLanguage, signatureCalculusLanguage,
     signatureExtension, signatureBase, ConstructorSignatureExtension.ofLists,
-    LanguageDef.typeNames]
+    LanguageDef.Source.typeNames]
 
 @[simp] theorem constructorSignatures_exact :
     RewriteValidationCertificate.constructorSignatures language =
@@ -570,14 +570,14 @@ local macro "certify_subset_row" : tactic =>
       decodedSelection, implicitAll, explicitAll, namedSelection,
       decodeFileName, decodedFileName, decodeSpaceName, decodedSpaceName,
       noSpace, someSpace, decodeDirective, decodedDirective, mkRule,
-      congruence, typed, a, v, LanguageDef.premisePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+      congruence, typed, a, v, LanguageDef.Source.premisePatterns,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead, requiredTypes,
       requiredSignatures, constructorLabelNamespaced,
       RewriteValidationCertificate.allPatternsScopedCheck,
@@ -674,7 +674,7 @@ private theorem rewrite_names_nodup :
 private theorem constructor_labels_nodup :
     (language.terms.map (·.label)).Nodup := by
   simpa [language] using
-    LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
 
 private theorem rewrites_valid :
@@ -685,15 +685,15 @@ private theorem rewrites_valid :
   exact every_rewrite_certificate rewrite membership
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
   · simp [language]
   · exact rewrite_names_nodup
   · intro term membership
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate term membership
   · intro equation membership
     simp [language] at membership

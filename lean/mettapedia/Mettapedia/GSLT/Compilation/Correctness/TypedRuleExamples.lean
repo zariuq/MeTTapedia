@@ -49,7 +49,7 @@ def receive : RewriteRule where
   right := .multiLambda 2 [] splice
   bindings := some spec
 
-def lang : LanguageDef := {CollectionRun.Controls.language with rewrites := [receive,supplyRule]}
+def lang : LanguageDef.Source := {CollectionRun.Controls.language with rewrites := [receive,supplyRule]}
 
 def proof : Witness := .premiseStep (.rule 1 [] []) caller stored stored
 def env := Engine.RelationEnv.empty
@@ -182,7 +182,7 @@ namespace Computed
 
 open ResultDependencies.Examples (choose chooseSpec final ann initial)
 
-def voters : LanguageDef := {lang with rewrites := [choose], terms :=
+def voters : LanguageDef.Source := {lang with rewrites := [choose], terms :=
   [{label := "Ann", category := "Person", params := [], syntaxPattern := [.terminal "ann"]}]}
 
 def acceptsReply (bs : Bindings) :=

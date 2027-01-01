@@ -25,7 +25,7 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
 open Mettapedia.UniversalAlgebra
 
-def SourceEquationStable (language : LanguageDef) (law : Law)
+def SourceEquationStable (language : LanguageDef.Source) (law : Law)
     (profile : Profile (signature language)) : Prop :=
   SourceEquationFormed language law profile ∧
     ∀ left right,
@@ -33,7 +33,7 @@ def SourceEquationStable (language : LanguageDef) (law : Law)
       encode language (law.context.map Prod.fst) law.right = some right →
       ∀ valuation sort, Formed profile valuation left sort ↔ Formed profile valuation right sort
 
-theorem encoded_source_stable_iff (language : LanguageDef) (law : Law)
+theorem encoded_source_stable_iff (language : LanguageDef.Source) (law : Law)
     (equation : Mettapedia.UniversalAlgebra.Equation (signature language))
     (encoded : encodeLaw language law = some equation) (profile : Profile (signature language)) :
     SourceEquationStable language law profile ↔ StableEquation profile equation := by
@@ -51,17 +51,17 @@ theorem encoded_source_stable_iff (language : LanguageDef) (law : Law)
     subst right
     exact uniform
 
-def checkStableCompiled? {language : LanguageDef} (compiled : Compilation language)
+def checkStableCompiled? {language : LanguageDef.Source} (compiled : Compilation language)
     (profile : Profile (signature language)) : Option Bool :=
   if compiled.diagnostics = [] then some (checkStable compiled.system profile) else none
 
-theorem checkStableCompiled?_some_iff {language : LanguageDef} (compiled : Compilation language)
+theorem checkStableCompiled?_some_iff {language : LanguageDef.Source} (compiled : Compilation language)
     (profile : Profile (signature language)) (answer : Bool) :
     checkStableCompiled? compiled profile = some answer ↔
       compiled.diagnostics = [] ∧ checkStable compiled.system profile = answer := by
   by_cases complete : compiled.diagnostics = [] <;> simp [checkStableCompiled?, complete]
 
-theorem compiled_stable_check_exact_source (language : LanguageDef) (laws : List Law)
+theorem compiled_stable_check_exact_source (language : LanguageDef.Source) (laws : List Law)
     (profile : Profile (signature language)) :
     checkStableCompiled? (compileLaws language laws) profile = some true ↔
       (compileLaws language laws).diagnostics = [] ∧
@@ -81,13 +81,13 @@ theorem compiled_stable_check_exact_source (language : LanguageDef) (laws : List
     obtain ⟨law, declared, encoded⟩ := (compiled_equation_member _ _ _).mp member
     exact (encoded_source_stable_iff _ _ _ encoded profile).mp (source law declared)
 
-def checkStableLanguage? (language : LanguageDef) (profile : Profile (signature language)) : Option Bool :=
+def checkStableLanguage? (language : LanguageDef.Source) (profile : Profile (signature language)) : Option Bool :=
   checkStableCompiled? (equations language) profile
 
-def stableLanguageCenter (language : LanguageDef) : Finset (Profile (signature language)) :=
+def stableLanguageCenter (language : LanguageDef.Source) : Finset (Profile (signature language)) :=
   Finset.univ.filter fun profile => checkStableLanguage? language profile = some true
 
-theorem original_stable_equation_check_exact (language : LanguageDef) (profile : Profile (signature language)) :
+theorem original_stable_equation_check_exact (language : LanguageDef.Source) (profile : Profile (signature language)) :
     checkStableLanguage? language profile = some true ↔
       (equations language).diagnostics = [] ∧
         ∀ equation index, (equation, index) ∈ language.equations.zipIdx →
@@ -104,7 +104,7 @@ theorem original_stable_equation_check_exact (language : LanguageDef) (profile :
     obtain ⟨equation, index, declared, rfl⟩ := (equation_law_origin _ _).mp member
     exact stable equation index declared
 
-theorem mem_stableLanguageCenter_iff (language : LanguageDef) (profile : Profile (signature language)) :
+theorem mem_stableLanguageCenter_iff (language : LanguageDef.Source) (profile : Profile (signature language)) :
     profile ∈ stableLanguageCenter language ↔
       (equations language).diagnostics = [] ∧
         ∀ equation index, (equation, index) ∈ language.equations.zipIdx →
@@ -112,7 +112,7 @@ theorem mem_stableLanguageCenter_iff (language : LanguageDef) (profile : Profile
   simp only [stableLanguageCenter, Finset.mem_filter, Finset.mem_univ, true_and,
     original_stable_equation_check_exact]
 
-theorem no_authored_equations_stable_whole_cube (language : LanguageDef) (empty : language.equations = []) :
+theorem no_authored_equations_stable_whole_cube (language : LanguageDef.Source) (empty : language.equations = []) :
     stableLanguageCenter language = Finset.univ := by
   have complete : (equations language).diagnostics = [] := by
     simp [equations, compileLaws, equationLaws, empty]
@@ -122,10 +122,10 @@ theorem no_authored_equations_stable_whole_cube (language : LanguageDef) (empty 
 
 /-- Directed law preservation is a separately earned formation comparison,
 not an equation-center condition. -/
-def checkStableDirected? (language : LanguageDef) (profile : Profile (signature language)) : Option Bool :=
+def checkStableDirected? (language : LanguageDef.Source) (profile : Profile (signature language)) : Option Bool :=
   checkStableCompiled? (rewrites language) profile
 
-theorem original_stable_directed_check_exact (language : LanguageDef) (profile : Profile (signature language)) :
+theorem original_stable_directed_check_exact (language : LanguageDef.Source) (profile : Profile (signature language)) :
     checkStableDirected? language profile = some true ↔
       (rewrites language).diagnostics = [] ∧
         ∀ rule index, (rule, index) ∈ language.rewrites.zipIdx →

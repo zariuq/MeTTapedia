@@ -36,7 +36,7 @@ open Control (FrameRelation SortedSelection)
 open TypedOccurrences.WithTyping (Assigned)
 open TypedFirings (typing)
 
-variable {l : LanguageDef} {free : FreeTypeContext} {Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {free : FreeTypeContext} {Γ : List TypeExpr}
   {f : Option String} {k : CollType} {xs ys : List Pattern} {a b : TypeExpr} {i : Nat}
 
 theorem order (y : Pattern) (h : i < xs.length) :

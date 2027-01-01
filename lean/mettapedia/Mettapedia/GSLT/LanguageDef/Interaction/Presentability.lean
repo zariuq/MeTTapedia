@@ -34,14 +34,14 @@ open StructuralMorphism
 
 /-- A language definition admits an interactive presentation when some
 validated interactive presentation retains exactly that definition. -/
-def AdmitsInteractivePresentation (language : LanguageDef) : Prop :=
+def AdmitsInteractivePresentation (language : LanguageDef.Source) : Prop :=
   ∃ presentation : InteractivePresentation,
     presentation.presentation.language = language
 
 /-- Premise evidence for a list containing a premise that asks for a
 reduction contains a reduction at the same depth. -/
 theorem exists_stepAt_of_premisesAt
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat} :
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {fuel : Nat} :
     ∀ (premises : List Premise) (initial final : Mettapedia.OSLF.MeTTaIL.Match.Bindings),
       PremisesAt base lang fuel initial premises final →
       ∀ premise ∈ premises, asksReduction premise = true →
@@ -62,7 +62,7 @@ theorem exists_stepAt_of_premisesAt
 /-- A theory all of whose rewrites ask for a reduction of a subterm has no
 derivation of any depth: each rule defers to a strictly smaller one. -/
 theorem not_stepAt_of_rewrites_ask_reduction
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (ask : ∀ rule ∈ lang.rewrites, ∃ premise ∈ rule.premises,
       asksReduction premise = true) :
     ∀ (fuel : Nat) (source target : Pattern), ¬ StepAt base lang fuel source target
@@ -77,7 +77,7 @@ theorem not_stepAt_of_rewrites_ask_reduction
 
 /-- A theory with no rule free of such a premise has no reduction. -/
 theorem not_step_of_rewrites_ask_reduction
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     (ask : ∀ rule ∈ lang.rewrites, ∃ premise ∈ rule.premises,
       asksReduction premise = true)
     (source target : Pattern) : ¬ Step base lang source target := by
@@ -87,7 +87,7 @@ theorem not_step_of_rewrites_ask_reduction
 /-- A theory that reduces at all has a rule none of whose premises asks for a
 reduction. -/
 theorem exists_rewrite_asking_nothing_of_step
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {source target : Pattern}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {source target : Pattern}
     (step : Step base lang source target) :
     ∃ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises, asksReduction premise = false := by
   by_contra none
@@ -123,7 +123,7 @@ theorem InteractivePresentation.admits (presentation : InteractivePresentation) 
 
 /-- An authored language is interactive when it has an interacting sort, a
 same-sort contact on it, and a base rewrite headed by that contact. -/
-def IsInteractive (language : LanguageDef) : Prop :=
+def IsInteractive (language : LanguageDef.Source) : Prop :=
   ∃ presentation : InteractivePresentation,
     presentation.presentation.language = language ∧ presentation.BaseInteraction
 
@@ -140,14 +140,14 @@ theorem IGSLT.isInteractive (theory : IGSLT) :
   theory.presentation.isInteractive theory.baseInteraction
 
 /-- An interactive language admits an interactive presentation. -/
-theorem IsInteractive.admits {language : LanguageDef}
+theorem IsInteractive.admits {language : LanguageDef.Source}
     (interactive : IsInteractive language) : AdmitsInteractivePresentation language := by
   obtain ⟨presentation, exact, -⟩ := interactive
   exact ⟨presentation, exact⟩
 
 /-- A language none of whose rewrites is a base rewrite is not interactive,
 whatever it selects. -/
-theorem not_isInteractive_of_no_baseRewrite {language : LanguageDef}
+theorem not_isInteractive_of_no_baseRewrite {language : LanguageDef.Source}
     (noBase : ∀ rewrite ∈ language.rewrites, ¬ IsBaseRewrite rewrite) :
     ¬ IsInteractive language := by
   rintro ⟨presentation, rfl, base⟩
@@ -155,7 +155,7 @@ theorem not_isInteractive_of_no_baseRewrite {language : LanguageDef}
 
 /-- A language with no rewrite has nothing to select as its interaction rule. -/
 theorem not_admitsInteractivePresentation_of_rewrites_eq_nil
-    {language : LanguageDef} (noRewrites : language.rewrites = []) :
+    {language : LanguageDef.Source} (noRewrites : language.rewrites = []) :
     ¬ AdmitsInteractivePresentation language := by
   rintro ⟨presentation, rfl⟩
   obtain ⟨rewrite, membership⟩ := presentation.interactionRewrite
@@ -164,7 +164,7 @@ theorem not_admitsInteractivePresentation_of_rewrites_eq_nil
 
 /-- The exact obstruction: no declared sort, constructor and rewrite satisfy
 the same-sort contact requirement and the heading requirement together. -/
-theorem not_admitsInteractivePresentation_iff (language : LanguageDef) :
+theorem not_admitsInteractivePresentation_iff (language : LanguageDef.Source) :
     ¬ AdmitsInteractivePresentation language ↔
       language.validate = [] →
         ∀ sort : TypeDecl, List.Mem sort language.types →
@@ -252,7 +252,7 @@ theorem contactRepresentation?_eq_none_of_three_le
 /-- A signature none of whose constructors brings operands of its own sort
 together admits no interactive presentation, whatever its rules are. -/
 theorem not_admitsInteractivePresentation_of_no_contact
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (noContact : ∀ constructor ∈ language.terms, ∀ sort : TypeDecl,
       contactRepresentation? sort constructor = none) :
     ¬ AdmitsInteractivePresentation language := by
@@ -268,7 +268,7 @@ application admit an interactive presentation only through a constructor of
 that label with a same-sort contact representation.  When every such
 constructor fails the same-sort requirement at every sort, none exists. -/
 theorem not_admitsInteractivePresentation_of_heads
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (headed : ∀ rewrite ∈ language.rewrites,
       ∃ label arguments, rewrite.left = .apply label arguments ∧
         ∀ constructor ∈ language.terms, constructor.label = label →

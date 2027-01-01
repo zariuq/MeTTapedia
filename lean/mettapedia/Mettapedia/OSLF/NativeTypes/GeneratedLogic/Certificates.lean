@@ -65,11 +65,11 @@ def certificateStructure (certificate : Certificate A) : FiniteStructure A where
 
 /-- Every model respects the equations of an equation-free language. -/
 theorem respectsEquations_of_isEquationFree (certificate : Certificate A) (relEnv : RelationEnv)
-    {language : LanguageDef} (free : language.isEquationFree = true) :
+    {language : LanguageDef.Source} (free : language.isEquationFree = true) :
     RespectsEquations certificate relEnv language :=
   fun _ _ equivalent => by rw [(objectEquivalent_iff_eq_of_isEquationFree free).mp equivalent]
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
 
 open Mettapedia.OSLF.Framework.FiniteModels in
 /-- The semantics of a binder sees its scope and the value passed to its
@@ -159,20 +159,20 @@ def certificateHom (certificate : Certificate A) (checked : certificate.contextu
   inRelation := fun _ => rfl
 
 /-- The rules of the language are interpreted alike by the reference and the contextual relations. -/
-def aligned (language : LanguageDef) : Bool := language.rewrites.all ruleAligned
+def aligned (language : LanguageDef.Source) : Bool := language.rewrites.all ruleAligned
 
 theorem profile_of_aligned (checked : aligned language = true) : ReferenceProfile language :=
   fun rule member => List.all_eq_true.mp checked rule member
 
 /-- **A certificate proves a universal formula at a term**: it is valid, it respects the equations, the
 rules are aligned, and the formula holds at the term's value. -/
-def proves (certificate : Certificate A) (language : LanguageDef) (formula : Formula 0) (term : Pattern) : Bool :=
+def proves (certificate : Certificate A) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) : Bool :=
   certificate.contextualValid language && Certificate.equationsValid certificate language && aligned language && MatchProjection.checked language &&
     formula.universal && (certificateStructure certificate).check formula (value certificate.model term)
 
 /-- **A certificate refutes an existential formula at a term**: it is valid, it respects the equations,
 the rules are aligned, and the formula fails at the term's value. -/
-def refutes (certificate : Certificate A) (language : LanguageDef) (formula : Formula 0) (term : Pattern) : Bool :=
+def refutes (certificate : Certificate A) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) : Bool :=
   certificate.contextualValid language && Certificate.equationsValid certificate language && aligned language && MatchProjection.checked language &&
     formula.existential && !(certificateStructure certificate).check formula (value certificate.model term)
 

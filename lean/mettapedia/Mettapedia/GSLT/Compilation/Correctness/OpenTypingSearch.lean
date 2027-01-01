@@ -85,7 +85,7 @@ end Test
 
 open Test
 
-variable (lang : LanguageDef) (free : FreeTypeContext)
+variable (lang : LanguageDef.Source) (free : FreeTypeContext)
 
 def direct (k : CollType) (expected : TypeExpr) (E : TypeExpr → Prop)
     (test : ∀ t, Test (E t)) : Test (∃ t, expected = .collection k t ∧ E t) := by

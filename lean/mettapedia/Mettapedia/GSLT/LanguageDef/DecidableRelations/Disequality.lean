@@ -38,7 +38,7 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-- The judgment at fixed inputs, using the same literal comparison as
 `matchRule`. The schematic judgment `Derives` also allows contextual inputs. -/
-def DerivesFixed (relEnv : RelationEnv) (language : LanguageDef)
+def DerivesFixed (relEnv : RelationEnv) (language : LanguageDef.Source)
     (judgment : String) (arguments : List Pattern) : Prop :=
   Fixed.Step relEnv language (.apply judgment arguments) yes
 
@@ -157,7 +157,7 @@ theorem matchRule_of_mem_disequalityRules {signature : List (String × Nat)} {ru
   matchRule_eq_matchPattern (leftByCapture_of_mem_disequalityRules member) term
 
 /-- **The language's other rules do not apply to equality and disequality judgments.** -/
-def Private (language : LanguageDef) (signature : List (String × Nat)) : Prop :=
+def Private (language : LanguageDef.Source) (signature : List (String × Nat)) : Prop :=
   ∀ rule ∈ language.rewrites, rule ∉ disequalityRules signature →
     ∀ arguments, matchRule rule (.apply equalJudgment arguments) = [] ∧
       matchRule rule (.apply unequalJudgment arguments) = []
@@ -370,7 +370,7 @@ theorem isMatchCorrect_unequal (first second : String × Nat) :
     isMatchCorrectList_variablesFrom]
 
 /-- A rule reading its left side by capture fires as one step from a matched term, given its premises' witnesses. -/
-theorem stepValid_of_rule {relEnv : RelationEnv} {language : LanguageDef} {rule : RewriteRule} {term : Pattern}
+theorem stepValid_of_rule {relEnv : RelationEnv} {language : LanguageDef.Source} {rule : RewriteRule} {term : Pattern}
     {initial final : Bindings} {witnesses : List Witness} (member : rule ∈ language.rewrites)
     (plain : leftByCapture rule = true) (matched : initial ∈ matchPattern rule.left term)
     (premises : Fixed.PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final)
@@ -388,7 +388,7 @@ theorem stepValid_of_rule {relEnv : RelationEnv} {language : LanguageDef} {rule 
     (by rw [Inputs.left_literal,matchRule_eq_matchPattern plain]; exact matched) premises reduced⟩
 
 /-- **The data of a step to the verdict**: a rule of the language matched the term, and its premises held. -/
-theorem stepValid_yes_cases {relEnv : RelationEnv} {language : LanguageDef} {term : Pattern} {witness : Witness}
+theorem stepValid_yes_cases {relEnv : RelationEnv} {language : LanguageDef.Source} {term : Pattern} {witness : Witness}
     (step : Fixed.StepValid relEnv language term witness yes) :
     ∃ rule ∈ language.rewrites, ∃ initial final witnesses, initial ∈ matchRule rule term ∧
       Fixed.PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final := by
@@ -400,7 +400,7 @@ theorem stepValid_yes_cases {relEnv : RelationEnv} {language : LanguageDef} {ter
 
 section Judgments
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {signature : List (String × Nat)}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {signature : List (String × Nat)}
 
 /-- The rules other than equality do not apply to an equality judgment. -/
 theorem matchPattern_equal_eq_nil {rule : RewriteRule} (member : rule ∈ disequalityRules signature)

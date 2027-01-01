@@ -82,7 +82,7 @@ def unary : GrammarRule where
   syntaxPattern := []
 
 /-- Collections of this kind, `0`, `a`, `b`, `c`, `d` and `f(p)`, with these rewrites and without equations. -/
-def toy (kind : CollType) (rewrites : List RewriteRule) : LanguageDef where
+def toy (kind : CollType) (rewrites : List RewriteRule) : LanguageDef.Source where
   name := "Toy"
   types := ["P"]
   terms := [composition kind, constant "0", constant "a", constant "b", constant "c", constant "d", unary]
@@ -567,7 +567,7 @@ end Vectors
 /-! ## Process calculi -/
 
 /-- The constructors of a definition for collections that flatten, with their kinds and units. -/
-def flattening (language : LanguageDef) : List (GrammarRule × CollType × Option String) :=
+def flattening (language : LanguageDef.Source) : List (GrammarRule × CollType × Option String) :=
   language.terms.filterMap fun rule =>
     match rule.params, rule.algebra? with
     | [.simple _ (.collection kind (.base sort))], some ⟨true, unit⟩ =>
@@ -575,7 +575,7 @@ def flattening (language : LanguageDef) : List (GrammarRule × CollType × Optio
     | _, _ => none
 
 /-- The definition has such a constructor, and no rewrite has to be tried at a part of its collections. -/
-def noParts (language : LanguageDef) : Bool :=
+def noParts (language : LanguageDef.Source) : Bool :=
   !(flattening language).isEmpty && (flattening language).all fun (rule, kind, unit) =>
     language.rewrites.all fun rewrite => reach rule kind unit rewrite == .none
 

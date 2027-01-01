@@ -56,7 +56,7 @@ theorem parameters (r : GrammarRule) :
     (core r).params = r.params.map (fun p => (CoreReduction.canonicalParam p).1) := by
   simp [core,CoreReduction.canonicalGrammarRule_eq,Function.comp_def]
 
-private theorem vocabulary {l : LanguageDef} {c : ParametricDecode.Context}
+private theorem vocabulary {l : LanguageDef.Source} {c : ParametricDecode.Context}
     (read : CollectionViews.vocabulary l = .ok c) :
     l.terms.mapM (CollectionViews.signatureOf (heads c.families)) =
       .ok c.signature.constructors := by
@@ -70,7 +70,7 @@ private theorem vocabulary {l : LanguageDef} {c : ParametricDecode.Context}
     exact cs
   · contradiction
 
-private theorem constructors_read {l : LanguageDef} {rels} {c : ParametricDecode.Context}
+private theorem constructors_read {l : LanguageDef.Source} {rels} {c : ParametricDecode.Context}
     (read : TypedOccurrenceReader.signature l rels = .ok c) :
     l.terms.mapM (CollectionViews.signatureOf (heads c.families)) =
       .ok c.signature.constructors := by

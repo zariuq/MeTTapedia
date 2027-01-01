@@ -145,7 +145,7 @@ theorem malformed_declaration_rejects_bundle :
   apply append_rejected_right
   simp [elaborateDocument?, DeclarationDocument.values, decode?, decodeRaw?, Value.record?]
 
-def termLanguage : LanguageDef := {
+def termLanguage : LanguageDef.Source := {
   name := "Core"
   types := ["Expr"]
   terms := []
@@ -265,7 +265,7 @@ open Mettapedia.GSLT.LanguageDef.InferenceCettaWire.AuthoredRule.Controls
 /-- The transport workload includes syntax operators, collection laws, binders,
 scoped/quantified premises, explicit substitutions and rule-local dependencies.
 Static language admission remains a separate operation. -/
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "Portable λ\n\"scope\""
   types := [⟨"Name", .ast⟩, ⟨"Proc", .ast⟩, ⟨"Text", .builtinString⟩]
   terms := [
@@ -285,9 +285,8 @@ def language : LanguageDef where
       right := annotatedRule.right, bindings := annotatedRule.bindings }]
   rewrites := [annotatedRule, annotatedRule]
 
-def theory : ExtendedLanguageDef (calculusLayer.product exportLayer) where
-  toLanguageDef := language
-  extension := (proofCalculus, ["Proc", "Name"])
+def theory : LanguageDef (calculusLayer.product exportLayer) :=
+  ⟨language, proofCalculus, ["Proc", "Name"]⟩
 
 def codec := Portable.productCodec Portable.calculusCodec Portable.exportsCodec
 
@@ -299,13 +298,13 @@ theorem complete_scoped_text_roundtrip :
 
 theorem rule_occurrences_survive :
     (Portable.readTheory? "calculus+exports/1" codec theoryText).map
-      (fun read => read.rewrites.length) = some 2 := by
+      (fun read => read.base.rewrites.length) = some 2 := by
   rw [complete_scoped_text_roundtrip]
   rfl
 
 theorem scoped_body_survives :
     (Portable.readTheory? "calculus+exports/1" codec theoryText).map
-      (fun read => read.equations.head?.map Equation.right) =
+      (fun read => read.base.equations.head?.map Equation.right) =
       some (some (.lambda (some "display") (.subst (.bvar 1) (.bvar 0)))) := by
   rw [complete_scoped_text_roundtrip]
   rfl
@@ -317,9 +316,9 @@ theorem product_layers_survive :
   rfl
 
 def origin : Term := .application "Origin" [.string "library/example", .natural 7]
-def entry : Entry Term Term (ExtendedLanguageDef (calculusLayer.product exportLayer)) :=
+def entry : Entry Term Term (LanguageDef (calculusLayer.product exportLayer)) :=
   ⟨origin, .string "ProcessTheory", theory⟩
-def otherOriginEntry : Entry Term Term (ExtendedLanguageDef (calculusLayer.product exportLayer)) :=
+def otherOriginEntry : Entry Term Term (LanguageDef (calculusLayer.product exportLayer)) :=
   { entry with origin := .application "Origin" [.string "library/other", .natural 7] }
 
 theorem duplicate_source_entries_survive_text :
@@ -339,7 +338,7 @@ private theorem label_collision (first second : Entry Term Term Term)
     ImportContract.coherentOrigin.check? [first, second] = none := by
   have incompatible : ImportContract.coherentOrigin.entryCompatible first second = false := by
     rw [ImportContract.coherentOrigin_formula]
-    simp only [if_neg different, sameLabel]
+    simp only [ite_eq_right different, sameLabel]
     split <;> rfl
   simp [ImportContract.check?, List.unionCompatible?, List.insertCompatible?,
     Ne.symm different, incompatible]
@@ -389,7 +388,7 @@ theorem dropping_rules_changes_the_portable_presentation :
     NativeAuthoring.Wire.language language ≠ NativeAuthoring.Wire.language
       { language with rewrites := [] } := by
   intro same
-  have := congrArg LanguageDef.rewrites (NativeAuthoring.Wire.language_injective same)
+  have := congrArg LanguageDef.Source.rewrites (NativeAuthoring.Wire.language_injective same)
   cases this
 
 theorem capturing_a_bound_slot_changes_text :

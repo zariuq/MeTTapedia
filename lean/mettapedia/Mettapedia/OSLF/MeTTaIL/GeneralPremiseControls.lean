@@ -65,7 +65,7 @@ def parent : RewriteRule where
     .forAll "L" "element" (.relationQuery "seen" [.fvar "element"]),
     .scopedStep ⟨[name], term, .apply "Successor" [.fvar "X"], .fvar "Y"⟩]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "ordered-guarded-scoped-premises"
   types := ["Term", "Name"]
   terms := [
@@ -252,7 +252,7 @@ def service : DynamicProvider where
   rows_exact := fun _ _ _ => ⟨nativeRows_sound, nativeRows_complete⟩
 
 def guardedChild : RewriteRule := { child with premises := [.relationQuery "seen" [.fvar "X"]] }
-def dynamicLanguage : LanguageDef := { language with rewrites := [guardedChild, parent] }
+def dynamicLanguage : LanguageDef.Source := { language with rewrites := [guardedChild, parent] }
 def dynamicProvider : ProviderSnapshot where
   signatures := [⟨"seen", [term], [.input]⟩, ⟨"mirror", [term, term], [.input, .output]⟩,
     ⟨"empty", [], []⟩, ⟨"unavailable", [], []⟩]

@@ -20,7 +20,7 @@ open Administration
 def argumentSort (g : GrammarRule) (pos : Nat) :=
   ((readSlot g pos).toOption.map OperandSlot.sort).getD g.category
 
-abbrev traversalChecks (m : Machine) (n : Layout) (out : LanguageDef) (g : GrammarRule) (sort : String) :=
+abbrev traversalChecks (m : Machine) (n : Layout) (out : LanguageDef.Source) (g : GrammarRule) (sort : String) :=
   StrictExecution.traversalFor (argumentSort g) m n out g sort
 
 /-- Ordinary rows can have base arguments at different sorts. The binding
@@ -28,14 +28,14 @@ value case uses the ordinary reader's expanded lambda schema. -/
 def ordinaryParams (g : GrammarRule) : Bool :=
   g.params.all fun | .simple _ (.base _) => true | _ => false
 
-def rowCheck (m : Machine) (n : Layout) (out : LanguageDef) (g : GrammarRule) : Bool :=
+def rowCheck (m : Machine) (n : Layout) (out : LanguageDef.Source) (g : GrammarRule) : Bool :=
   !LanguageDef.WellSorted.usesBareCollection? g &&
   if ordinaryParams g then traversalChecks m n out g g.category &&
     (if g.label ∈ m.spec.values then true else ScopedContraction.table n m.language out g.category g.label)
   else BindingExecution.unaryBinder g.params && m.spec.values.contains g.label && (m.spec.order g.label).isEmpty &&
     BindingExecution.arrowCheck n out g.category g.label
 
-def check (m : Machine) (n : Layout) (out : LanguageDef) (root : String) : Bool :=
+def check (m : Machine) (n : Layout) (out : LanguageDef.Source) (root : String) : Bool :=
   m.language.terms.all (rowCheck m n out) && RootExecution.haltChecked n out root &&
     RootExecution.finishedChecked n out root
 

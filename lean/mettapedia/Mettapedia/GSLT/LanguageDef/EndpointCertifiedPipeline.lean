@@ -286,7 +286,7 @@ structure AuthoredMachine
       family Request) where
   definition : CalculusLanguageDef
   admitted : definition.isAdmitted = true
-  reductionLaws : ReductionRespectsEquations definition.toLanguageDef
+  reductionLaws : ReductionRespectsEquations definition.toSource
   submit : Request -> (definition.toGSLT admitted reductionLaws).Term
   completed : SubmissionOutcome family.PackedClaim ->
     (definition.toGSLT admitted reductionLaws).Term
@@ -533,11 +533,11 @@ def evenGoal : GoalState :=
 def zeroPattern : Pattern := .apply "z" []
 
 def evenLaws : ReductionRespectsEquations
-    Example.evenNumbers.toLanguageDef :=
+    Example.evenNumbers.toSource :=
   ReductionRespectsEquations.of_equation_free rfl
 
 private abbrev evenLanguageTheory : GSLT :=
-  languageGSLT Example.evenNumbers.toLanguageDef evenLaws
+  languageGSLT Example.evenNumbers.toSource evenLaws
 
 private abbrev evenProofTheory : GSLT :=
   proofSearchGSLT

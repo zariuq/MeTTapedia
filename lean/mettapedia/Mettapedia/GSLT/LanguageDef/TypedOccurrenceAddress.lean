@@ -27,7 +27,7 @@ set_option autoImplicit false
 /-- Typed zipper descent adds precisely one type per crossed binder, counting
 the body of an explicit substitution and every multi-binder component. -/
 theorem TypedAt.focusBound_length
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {focus : Pattern} {context : OneHoleContext}
     {bound focusBound : List TypeExpr} {type result : TypeExpr}
     (selected : TypedAt language free focus context bound type
@@ -59,7 +59,7 @@ authored fvar sort and a binder prefix whose length matches the executable
 depth count. The prefix types are retained as data for checking supplied
 dependency arguments. -/
 theorem HasType.typedAtAddress
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
     {path : List Nat} {name : String} {context : OneHoleContext}
@@ -87,7 +87,7 @@ theorem HasType.typedAtAddress
 typed zipper and binder-sort list. This is the bridge for concrete rule rows
 whose executable address data is checked by computation. -/
 theorem HasType.typedAtAddress_of_summary
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
     {path : List Nat} {name : String} {depth : Nat}
@@ -134,7 +134,7 @@ set_option autoImplicit false
 /-- A rest-aware schema derivation supplies the same typed ordinary term
 occurrences after forgetting only its extra rest premises. -/
 theorem HasType.typedAtAddress
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
     {path : List Nat} {name : String} {context : OneHoleContext}
@@ -150,7 +150,7 @@ theorem HasType.typedAtAddress
   typed.forget.typedAtAddress decoded
 
 theorem HasType.typedAtAddress_of_summary
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
     {path : List Nat} {name : String} {depth : Nat}

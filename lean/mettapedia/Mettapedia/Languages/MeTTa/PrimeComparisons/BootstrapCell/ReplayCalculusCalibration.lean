@@ -329,11 +329,11 @@ theorem wrongArityCache_disagrees :
   have same : wrongArityCache = modusPonensCell :=
     Except.ok.inj (agrees.symm.trans modusPonensCell_agrees)
   have arities :
-      wrongArityCache.toLanguageDef.terms.map (fun term => term.params.length) ≠
-        modusPonensCell.toLanguageDef.terms.map (fun term => term.params.length) := by
+      wrongArityCache.toSource.terms.map (fun term => term.params.length) ≠
+        modusPonensCell.toSource.terms.map (fun term => term.params.length) := by
     decide +kernel
   exact arities (congrArg (fun definition : CalculusLanguageDef =>
-    definition.toLanguageDef.terms.map (fun term => term.params.length)) same)
+    definition.toSource.terms.map (fun term => term.params.length)) same)
 
 /-- The atom of the modus ponens rule omitted from the cache. -/
 def missingAtomCache : CalculusLanguageDef :=
@@ -351,10 +351,10 @@ theorem missingAtomCache_disagrees :
   have same : missingAtomCache = modusPonensCell :=
     Except.ok.inj (agrees.symm.trans modusPonensCell_agrees)
   have counts :
-      missingAtomCache.toLanguageDef.terms.length ≠ modusPonensCell.toLanguageDef.terms.length := by
+      missingAtomCache.toSource.terms.length ≠ modusPonensCell.toSource.terms.length := by
     decide +kernel
   exact counts (congrArg (fun definition : CalculusLanguageDef =>
-    definition.toLanguageDef.terms.length) same)
+    definition.toSource.terms.length) same)
 
 /-! ## Controls on the modus ponens package -/
 

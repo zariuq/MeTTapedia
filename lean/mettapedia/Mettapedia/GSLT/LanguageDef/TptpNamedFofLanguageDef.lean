@@ -11,9 +11,9 @@ public import Mettapedia.OSLF.Framework.TypeSynthesis
 @[expose] public section
 
 /-!
-# Named semantic FOF LanguageDef
+# Named semantic FOF LanguageDef.Source
 
-This inert, validated LanguageDef is the semantic target between the official
+This inert, validated LanguageDef.Source is the semantic target between the official
 grammar-shaped FOF AST and capture-avoiding binder resolution.  Its
 constructors retain variable spellings and lossless semantic symbol heads but
 do not assign occurrence identities to binders.  Binder resolution is a
@@ -94,7 +94,7 @@ def ownTypes : List TypeDecl := [
   "TptpNamedFof:Name", "TptpNamedFof:Term", "TptpNamedFof:Terms",
   "TptpNamedFof:Formula"]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpNamedFof"
   types := TptpFofSymbolLanguageDef.language.types ++ ownTypes
   terms

@@ -23,7 +23,7 @@ demanded by some axiom, that's a repair candidate.
 ```
 SUMO KIF subclass edges
   ↓
-sumoHierarchyLangDef : LanguageDef
+sumoHierarchyLangDef : LanguageDef.Source
   ↓ (langOSLF — automatic)
 OSLFTypeSystem with ◇ ⊣ □
   ↓ (langNativeType — automatic)
@@ -82,7 +82,7 @@ def foetEdgesClosed : List (String × String) :=
 def layer1Edges := foetEdges
 def layer1EdgesClosed := foetEdgesClosed
 
-/-! ## The Hierarchy as a LanguageDef
+/-! ## The Hierarchy as a LanguageDef.Source
 
 Sorts = SUMO class names.
 Terms = "lift" constructors (identity at each sort) + coercion rules.
@@ -121,7 +121,7 @@ def subclassRewrite (child parent : String) : RewriteRule :=
   , left := .apply s!"lift_{child}" [.fvar "x"]
   , right := .apply s!"lift_{parent}" [.fvar "x"] }
 
-/-! ## The LanguageDef -/
+/-! ## The LanguageDef.Source -/
 
 /-- The SUMO class hierarchy modeled as a GSLT.
 
@@ -130,7 +130,7 @@ def subclassRewrite (child parent : String) : RewriteRule :=
     - **Rewrites**: subclass-as-reduction (child ⇝ parent)
 
     This is a fresh encoding from KIF data — independent of Enache's GF. -/
-def sumoHierarchyLangDef : LanguageDef :=
+def sumoHierarchyLangDef : LanguageDef.Source :=
   { name := "SUMO_Hierarchy_NTT"
   , types := foetClasses
   , terms := (foetClasses.map liftRule)

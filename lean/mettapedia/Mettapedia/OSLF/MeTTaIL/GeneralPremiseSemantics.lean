@@ -27,7 +27,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open ConditionalEquationExecution (AssignmentTyped AssignmentObjects)
 
 structure Environment where
-  language : LanguageDef
+  language : LanguageDef.Source
   free : FreeTypeContext
   provider : ProviderSnapshot
   specifications : List (Nat × RuleBindingSpec)

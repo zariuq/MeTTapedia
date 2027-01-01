@@ -583,7 +583,7 @@ private theorem admissionTermDisjoint
     {newTerm oldTerm : GrammarRule}
     (newMember : newTerm ∈ admissionExtension.newTerms)
     (oldMember : oldTerm ∈
-      DefinitionConversionKernel.definition.toLanguageDef.terms) :
+      DefinitionConversionKernel.definition.toSource.terms) :
     newTerm.label ≠ oldTerm.label := by
   have disjoint := admissionExtension_disjoint
   unfold CalculusLanguageExtension.disjointFrom at disjoint
@@ -591,7 +591,7 @@ private theorem admissionTermDisjoint
   have fresh := List.all_eq_true.mp disjoint.1.1.1.1.2 newTerm newMember
   intro equalLabels
   have collision :
-      DefinitionConversionKernel.definition.toLanguageDef.terms.any
+      DefinitionConversionKernel.definition.toSource.terms.any
           (fun existing => existing.label == newTerm.label) = true :=
     List.any_eq_true.mpr
       ⟨oldTerm, oldMember, by simp [equalLabels]⟩
@@ -619,15 +619,15 @@ private theorem admissionJudgmentDisjoint
 private theorem constructorLookup_preserved (head : String) (arity : Nat)
     (sourceValid :
       languageHasConstructorArity
-        DefinitionConversionKernel.definition.toLanguageDef head arity = true) :
-    languageHasConstructorArity definition.toLanguageDef head arity = true := by
+        DefinitionConversionKernel.definition.toSource head arity = true) :
+    languageHasConstructorArity definition.toSource head arity = true := by
   unfold languageHasConstructorArity at sourceValid ⊢
-  rw [show definition.toLanguageDef.terms =
-      DefinitionConversionKernel.definition.toLanguageDef.terms ++
+  rw [show definition.toSource.terms =
+      DefinitionConversionKernel.definition.toSource.terms ++
         admissionExtension.newTerms by rfl,
     List.filter_append]
   generalize sourceFiltered :
-      DefinitionConversionKernel.definition.toLanguageDef.terms.filter
+      DefinitionConversionKernel.definition.toSource.terms.filter
         (fun declaration => declaration.label == head) = filtered at sourceValid ⊢
   cases filtered with
   | nil => simp at sourceValid
@@ -636,7 +636,7 @@ private theorem constructorLookup_preserved (head : String) (arity : Nat)
       | nil =>
           have declarationFiltered :
               declaration ∈
-                DefinitionConversionKernel.definition.toLanguageDef.terms.filter
+                DefinitionConversionKernel.definition.toSource.terms.filter
                   (fun candidate => candidate.label == head) := by
             rw [sourceFiltered]
             simp
@@ -707,8 +707,8 @@ mutual
   private theorem fixedConstructorsValid_preserved (pattern : Pattern)
       (sourceValid :
         fixedConstructorsValid
-          DefinitionConversionKernel.definition.toLanguageDef pattern = true) :
-      fixedConstructorsValid definition.toLanguageDef pattern = true := by
+          DefinitionConversionKernel.definition.toSource pattern = true) :
+      fixedConstructorsValid definition.toSource pattern = true := by
     cases pattern with
     | bvar index => simp [fixedConstructorsValid]
     | fvar name => simp [fixedConstructorsValid]
@@ -733,8 +733,8 @@ mutual
   private theorem fixedConstructorListsValid_preserved (patterns : List Pattern)
       (sourceValid :
         fixedConstructorListsValid
-          DefinitionConversionKernel.definition.toLanguageDef patterns = true) :
-      fixedConstructorListsValid definition.toLanguageDef patterns = true := by
+          DefinitionConversionKernel.definition.toSource patterns = true) :
+      fixedConstructorListsValid definition.toSource patterns = true := by
     cases patterns with
     | nil => simp [fixedConstructorListsValid]
     | cons pattern patterns =>
@@ -847,8 +847,8 @@ theorem definition_valid : definition.isValid = true := by
       (RuleSchema.isValidIn definition) = true
     simp only [List.all_append, hbaseRulesInTarget, hadditionalRulesIn,
       Bool.and_self]
-  have hvalidate : definition.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  have hvalidate : definition.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [definition, definition, additionalConstructors,
         DefinitionConversionKernel.definition,
         DefinitionConversionKernel.additionalConstructors,
@@ -862,7 +862,7 @@ theorem definition_valid : definition.isValid = true := by
         TermQuantifiedKernel.constructors,
         TermQuantifiedKernel.expressionType,
         TermQuantifiedKernel.expressionConstructor,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames]
   have hstatic :
       definition.hasValidLocalRules = true ∧
@@ -1107,14 +1107,14 @@ theorem definition_ruleLookupRefines :
   apply RuleLookupRefines.of_rules_eq_append additionalRules
   rfl
 
-def coGSLTDefinition : ExtendedLanguageDef calculusLayer :=
+def coGSLTDefinition : LanguageDef calculusLayer :=
   definition.toExtended
 
 def coGSLTSource : coGSLTDefinition.authoredGSLT.Term :=
   coGSLTDefinition.authoredSource
 
 @[simp] theorem coGSLT_source_elaborates :
-    calculusLayer.elaborate definition.toLanguageDef coGSLTSource =
+    calculusLayer.elaborate definition.toSource coGSLTSource =
       some definition.toCalculus :=
   definition.toExtended_elaborate_authoredSource
 

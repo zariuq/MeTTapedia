@@ -1,14 +1,14 @@
 /-
 # GF → OSLF Bridge: Types for GF Languages
 
-Expresses GF grammars as OSLF LanguageDef instances so the OSLF pipeline
+Expresses GF grammars as OSLF LanguageDef.Source instances so the OSLF pipeline
 automatically generates a spatial-behavioral type system (◇, □, Galois
 connection, native types) for any GF-defined grammar.
 
 ## Pipeline
 
 ```
-GF Grammar ──→ LanguageDef ──→ langOSLF ──→ OSLFTypeSystem
+GF Grammar ──→ LanguageDef.Source ──→ langOSLF ──→ OSLFTypeSystem
   (Category,     (types,         (Pred, ◇, □,
    FunctionSig,   GrammarRule,    Galois connection)
    AbstractNode)  Pattern)
@@ -54,9 +54,9 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.CategoryBridge
 
-/-! ## Phase 1: GF Grammar → LanguageDef
+/-! ## Phase 1: GF Grammar → LanguageDef.Source
 
-Convert GF abstract syntax structures into OSLF LanguageDef components.
+Convert GF abstract syntax structures into OSLF LanguageDef.Source components.
 -/
 
 /-- Encode a GF Category as a string sort name, preserving arrow structure.
@@ -104,20 +104,20 @@ def gfAbstractToPattern : AbstractNode → Pattern
   | .leaf name _ => .fvar name
   | .apply f args => .apply f.name (args.map gfAbstractToPattern)
 
-/-- Build an OSLF LanguageDef from GF abstract syntax components. -/
+/-- Build an OSLF LanguageDef.Source from GF abstract syntax components. -/
 def gfGrammarLanguageDef
     (name : String)
     (cats : List Category)
     (funs : List FunctionSig)
     (rewrites : List RewriteRule := [])
-    (equations : List Equation := []) : LanguageDef :=
+    (equations : List Equation := []) : LanguageDef.Source :=
   { name := name
   , types := cats.map (TypeDecl.plain ∘ gfCategoryToType)
   , terms := funs.map gfFunctionSigToGrammarRule
   , equations := equations
   , rewrites := rewrites }
 
-/-! ## Phase 2: Czech GF Fragment as LanguageDef
+/-! ## Phase 2: Czech GF Fragment as LanguageDef.Source
 
 A concrete Czech GF grammar with non-trivial rewrite dynamics.
 
@@ -277,13 +277,13 @@ def allTenseRewrites : List RewriteRule :=
 def allSemanticRewrites : List RewriteRule :=
   [ activePassiveRewrite ] ++ allTenseRewrites
 
-/-- The full GF RGL grammar as an OSLF LanguageDef.
+/-- The full GF RGL grammar as an OSLF LanguageDef.Source.
 
     Includes all 169 core grammar functions and identity-wrapper
     elimination rewrites so that ◇/□ are non-vacuous:
     terms like `UseN(house)` can reduce to `house`, giving the modal
     operators actual behavioral content. -/
-def gfLegacySemanticLanguageDef : LanguageDef :=
+def gfLegacySemanticLanguageDef : LanguageDef.Source :=
   { name := "GF_RGL"
   , types := Category.allCategoryNames.map TypeDecl.plain
   , terms := allGFGrammarRules
@@ -295,7 +295,7 @@ theorem gfLegacy_rulesAligned :
   List.all_eq_true.mp (by decide +kernel)
 
 /-- Czech GF grammar — same abstract syntax as full RGL but named for Czech. -/
-def czechGFLanguageDef : LanguageDef := gfLegacySemanticLanguageDef
+def czechGFLanguageDef : LanguageDef.Source := gfLegacySemanticLanguageDef
 
 /-! ## Phase 3: OSLF Type System for Czech GF
 
@@ -516,7 +516,7 @@ dependent OSLF predicate types for one shared abstract calculus.
 -/
 
 /-- English GF uses the one shared RGL semantic presentation. -/
-def englishGFLanguageDef : LanguageDef := gfLegacySemanticLanguageDef
+def englishGFLanguageDef : LanguageDef.Source := gfLegacySemanticLanguageDef
 
 /-- The rewrite system generated from English GF grammar. -/
 def englishGFRewriteSystem : RewriteSystem :=
@@ -579,7 +579,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 
     This is the master bridge: GF abstract syntax → OSLF semantics. -/
 theorem gfAbstract_checkSat_sound
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     (aligned : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : AtomSem}
     (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
@@ -600,7 +600,7 @@ theorem gfAbstract_checkSat_sound
 
     ◇(φ)(tree) holds when tree ⇝ q and φ(q). -/
 theorem gfAbstract_diamond_of_reduces
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {φ : EquationPredicate (langGSLT lang)}
     {node : AbstractNode} {q : Pattern}
     (hReduce : langSemanticReduces lang (gfAbstractToPattern node) q)
@@ -614,7 +614,7 @@ theorem gfAbstract_diamond_of_reduces
     Uses the soundness/completeness bridge: if the rewrite engine produces
     `q` from the Pattern of a GF tree, then `langReduces` holds. -/
 theorem gfAbstract_exec_implies_reduces
-    {lang : LanguageDef} {node : AbstractNode} {q : Pattern} {contextFuel : Nat}
+    {lang : LanguageDef.Source} {node : AbstractNode} {q : Pattern} {contextFuel : Nat}
     (h : q ∈ Mettapedia.OSLF.MeTTaIL.ContextualStep.rewriteAt
       (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises .empty)
       lang contextFuel (gfAbstractToPattern node)) :
@@ -628,7 +628,7 @@ theorem gfAbstract_exec_implies_reduces
     This is the practical bridge: run the rewriter, get a reduct,
     check a predicate on it, conclude ◇-satisfaction. -/
 theorem gfAbstract_diamond_of_exec
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {φ : EquationPredicate (langGSLT lang)}
     {node : AbstractNode} {q : Pattern} {contextFuel : Nat}
     (hExec : q ∈ Mettapedia.OSLF.MeTTaIL.ContextualStep.rewriteAt

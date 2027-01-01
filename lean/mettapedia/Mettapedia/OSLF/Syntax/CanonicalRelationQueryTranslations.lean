@@ -29,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 /-- A translation of the actual relation-query tables at every language,
 assignment and query. It explicitly maps selected row positions. -/
 structure TableMap (source target : RelationEnv) where
-  onTuple : ∀ (lang : LanguageDef) (initial : Bindings)
+  onTuple : ∀ (lang : LanguageDef.Source) (initial : Bindings)
     (relation : String) (arguments : List Pattern),
     Fin (relationTuples source lang initial relation arguments).length →
       Fin (relationTuples target lang initial relation arguments).length
@@ -153,7 +153,7 @@ end TableMap
 argument match and merge equation are unchanged because the tuple value is
 preserved exactly. -/
 def mapEvent {source target : RelationEnv} (translation : TableMap source target)
-    {lang : LanguageDef} {initial final : Bindings}
+    {lang : LanguageDef.Source} {initial final : Bindings}
     {relation : String} {arguments : List Pattern}
     (event : Event source lang initial relation arguments final) :
     Event target lang initial relation arguments final where
@@ -168,7 +168,7 @@ def mapEvent {source target : RelationEnv} (translation : TableMap source target
   merge := event.merge
 
 theorem mapEvent_id {source : RelationEnv}
-    {lang : LanguageDef} {initial final : Bindings}
+    {lang : LanguageDef.Source} {initial final : Bindings}
     {relation : String} {arguments : List Pattern}
     (event : Event source lang initial relation arguments final) :
     mapEvent (TableMap.id source) event = event := by
@@ -177,7 +177,7 @@ theorem mapEvent_id {source : RelationEnv}
 
 theorem mapEvent_comp {first middle last : RelationEnv}
     (f : TableMap first middle) (g : TableMap middle last)
-    {lang : LanguageDef} {initial final : Bindings}
+    {lang : LanguageDef.Source} {initial final : Bindings}
     {relation : String} {arguments : List Pattern}
     (event : Event first lang initial relation arguments final) :
     mapEvent (TableMap.comp f g) event =
@@ -190,7 +190,7 @@ the two tuples and their final assignments are equal. -/
 theorem mapEvent_distinct_tuple_positions
     {source target : RelationEnv} (translation : TableMap source target)
     (faithful : translation.Faithful)
-    {lang : LanguageDef} {initial final : Bindings}
+    {lang : LanguageDef.Source} {initial final : Bindings}
     {relation : String} {arguments : List Pattern}
     (first second : Event source lang initial relation arguments final)
     (different : first.selectedTuple.position ≠
@@ -205,7 +205,7 @@ theorem mapEvent_distinct_tuple_positions
 result to an executable query result in the target environment. -/
 theorem query_result_mono
     {source target : RelationEnv} (translation : TableMap source target)
-    {lang : LanguageDef} {initial final : Bindings}
+    {lang : LanguageDef.Source} {initial final : Bindings}
     {relation : String} {arguments : List Pattern}
     (result : final ∈ relationQueryStep source lang initial
       relation arguments) :
@@ -218,7 +218,7 @@ canonical contextual derivation, including ordered relation-query premises
 and recursively discharged congruence premises. -/
 theorem stepAt_mono_tableMap
     {source target : RelationEnv} (translation : TableMap source target)
-    {lang : LanguageDef} {fuel : Nat} {before after : Pattern}
+    {lang : LanguageDef.Source} {fuel : Nat} {before after : Pattern}
     (evidence : StepAt (engineBasePremises source) lang fuel before after) :
     StepAt (engineBasePremises target) lang fuel before after := by
   induction fuel generalizing before after with
@@ -235,7 +235,7 @@ theorem stepAt_mono_tableMap
 /-- The unbounded least relation inherits the same table-translation law. -/
 theorem step_mono_tableMap
     {source target : RelationEnv} (translation : TableMap source target)
-    {lang : LanguageDef} {before after : Pattern}
+    {lang : LanguageDef.Source} {before after : Pattern}
     (evidence : Step (engineBasePremises source) lang before after) :
     Step (engineBasePremises target) lang before after := by
   obtain ⟨fuel, bounded⟩ := evidence
@@ -245,7 +245,7 @@ theorem step_mono_tableMap
 at the same contextual fuel. This does not identify distinct firing trees. -/
 theorem rewriteAt_mono_tableMap
     {source target : RelationEnv} (translation : TableMap source target)
-    (lang : LanguageDef) (fuel : Nat) (before after : Pattern)
+    (lang : LanguageDef.Source) (fuel : Nat) (before after : Pattern)
     (result : after ∈ rewriteAt (engineBasePremises source) lang fuel before) :
     after ∈ rewriteAt (engineBasePremises target) lang fuel before :=
   mem_rewriteAt_iff_stepAt.mpr

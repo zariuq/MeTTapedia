@@ -30,12 +30,12 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-- The rules of the language carry no premise and move no metavariable
 across a binder. -/
-def PlainRules (lang : LanguageDef) : Prop :=
+def PlainRules (lang : LanguageDef.Source) : Prop :=
   ∀ rule ∈ lang.rewrites, rule.premises = [] ∧ ruleDepthAligned rule = true
 
 /-- A step of a plain-rule language is a rule whose left side matches the
 source and whose right side, under the same bindings, is the target. -/
-theorem step_iff_exists_match {relEnv : RelationEnv} {lang : LanguageDef}
+theorem step_iff_exists_match {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (plain : PlainRules lang) {source target : Pattern} :
     Step (engineBasePremises relEnv) lang source target ↔
       ∃ rule ∈ lang.rewrites, ∃ bindings ∈ matchPattern rule.left source,
@@ -61,7 +61,7 @@ theorem step_iff_exists_match {relEnv : RelationEnv} {lang : LanguageDef}
 
 /-- With left sides matched exactly, a step is the two sides of one rule
 under one substitution. -/
-theorem sides_of_step {relEnv : RelationEnv} {lang : LanguageDef}
+theorem sides_of_step {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (plain : PlainRules lang)
     (exact : ∀ rule ∈ lang.rewrites, Pattern.isMatchCorrect rule.left = true)
     {source target : Pattern}

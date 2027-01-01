@@ -48,7 +48,7 @@ open Mettapedia.Languages.MeTTa
 open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
 open Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
 
 /-! ## Matching, one node at a time -/
 

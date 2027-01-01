@@ -72,11 +72,11 @@ private theorem offers_read {ps : List TermParam} {contexts : List (List Mark)} 
 /-- An authored context family is sequential for this constructor when
 one declared grammar row types its patterns and their occurrence multiset
 is the one-hole expansion of the indicated demand order. -/
-def OrderedContexts (l : LanguageDef) (head : String) (contexts : List (List Mark)) (order : List Nat) : Prop :=
+def OrderedContexts (l : LanguageDef.Source) (head : String) (contexts : List (List Mark)) (order : List Nat) : Prop :=
   ∃ g, l.terms.filter (fun row => row.label == head) = [g] ∧
     ∃ rows, List.Forall₂ (WrittenSite g.params) contexts rows ∧ Focus.Represents rows order
 
-theorem parameters_iff (l : LanguageDef) (head : String) (ps : List TermParam) :
+theorem parameters_iff (l : LanguageDef.Source) (head : String) (ps : List TermParam) :
     parameters l head = .ok ps ↔ ∃ g, l.terms.filter (fun row => row.label == head) = [g] ∧ g.params = ps := by
   unfold parameters
   cases found : l.terms.filter (fun row => row.label == head) with
@@ -107,7 +107,7 @@ private theorem regular_sites {ps : List TermParam} {xs : List (List Mark)} {row
   · exact List.nodup_range.filter _
 
 
-theorem focusOrder_iff (l : LanguageDef) (head : String) (contexts : List (List Mark)) (o : Order) :
+theorem focusOrder_iff (l : LanguageDef.Source) (head : String) (contexts : List (List Mark)) (o : Order) :
     focusOrder l head contexts = .ok o ↔ o.head = head ∧ OrderedContexts l head contexts o.positions := by
   obtain ⟨name,order⟩ := o
   simp only [OrderedContexts]
@@ -131,7 +131,7 @@ theorem focusOrder_iff (l : LanguageDef) (head : String) (contexts : List (List 
     have read := (map_sites (head := name)).mpr typed
     simp [focusOrder,ps,read,(Focus.classify_iff (regular_sites typed) order).mpr denotes,bind,Except.bind,pure,Except.pure]
 
-theorem OrderedContexts.word {l : LanguageDef} {head : String} {contexts : List (List Mark)} {order : List Nat}
+theorem OrderedContexts.word {l : LanguageDef.Source} {head : String} {contexts : List (List Mark)} {order : List Nat}
     (admitted : OrderedContexts l head contexts order) (pending : Nat → Bool) :
     sourceOffers contexts pending = (order.find? pending).toList := by
   obtain ⟨_,_,rows,typed,denotes⟩ := admitted
@@ -155,10 +155,10 @@ theorem traversal_iff {α β ε : Type} (f : α → Except ε β) (rel : α → 
     | nil => rfl
     | @cons a b xs ys h _ ih => simp [List.mapM_cons,(one _ _).mpr h,ih,bind,Except.bind,pure,Except.pure]
 
-def ValueHead (l : LanguageDef) (v : String × Nat) (head : String) : Prop :=
+def ValueHead (l : LanguageDef.Source) (v : String × Nat) (head : String) : Prop :=
   ∃ g, l.terms.filter (fun row => row.label == v.1) = [g] ∧ g.params.length = v.2 ∧ v.1 = head
 
-theorem value_iff (l : LanguageDef) (v : String × Nat) (head : String) :
+theorem value_iff (l : LanguageDef.Source) (v : String × Nat) (head : String) :
     resolveValue l v = .ok head ↔ ValueHead l v head := by
   unfold resolveValue ValueHead
   constructor
@@ -172,12 +172,12 @@ theorem value_iff (l : LanguageDef) (v : String × Nat) (head : String) :
   · rintro ⟨g,found,arity,rfl⟩
     simp [(parameters_iff ..).mpr ⟨g,found,rfl⟩,arity,bind,Except.bind,pure,Except.pure]
 
-def FocusSpec (l : LanguageDef) (values : List (String × Nat)) (rs : List (String × List Mark)) (s : Spec) : Prop :=
+def FocusSpec (l : LanguageDef.Source) (values : List (String × Nat)) (rs : List (String × List Mark)) (s : Spec) : Prop :=
   List.Forall₂ (ValueHead l) values s.values ∧
   List.Forall₂ (fun head o => o.head = head ∧ OrderedContexts l head (atHead head rs) o.positions)
     (rs.map Prod.fst).eraseDups s.orders
 
-theorem resolve_focus_iff (target : String) (l : LanguageDef) (name theoryName : String)
+theorem resolve_focus_iff (target : String) (l : LanguageDef.Source) (name theoryName : String)
     (vs : List (String × Nat)) (rs : List (String × List Mark)) (s : Spec) :
     resolveStrategy target l (.focus name theoryName vs rs) = .ok s ↔ theoryName = target ∧ FocusSpec l vs rs s := by
   have values := traversal_iff (resolveValue l) _ (value_iff l) vs
@@ -190,7 +190,7 @@ theorem resolve_focus_iff (target : String) (l : LanguageDef) (name theoryName :
       simp [bind,Except.bind,pure,Except.pure]
   · simp [resolveStrategy,resolveWith,same,throw,bind,Except.bind]
 
-private theorem table_word {heads : List String} {os : List Order} {l : LanguageDef} {rs : List (String × List Mark)}
+private theorem table_word {heads : List String} {os : List Order} {l : LanguageDef.Source} {rs : List (String × List Mark)}
     (read : List.Forall₂ (fun h o => o.head = h ∧ OrderedContexts l h (atHead h rs) o.positions) heads os)
     (head : String) (appears : head ∈ heads) (pending : Nat → Bool) :
     sourceOffers (atHead head rs) pending = ((((os.find? (fun o => o.head == head)).map Order.positions).getD []).find? pending).toList := by

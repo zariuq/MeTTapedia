@@ -108,7 +108,7 @@ def sharedRunRules : List RewriteRule := [runRewrite] ++ spatialCongruences
 the candidate in which atoms reduce, the rewrites of the ambient
 presentation, the root step of a run, the six congruences beneath a run, and
 beta, release and the step of a run beneath a run. -/
-def containedRun : LanguageDef :=
+def containedRun : LanguageDef.Source :=
   { name := "metta-prime-ambient-space-contained-run"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms :=
@@ -166,17 +166,17 @@ theorem contained_rewrites_checked :
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, rootRule, rootPremise,
       runRewrite, runAppFunctionRule, runAppArgumentRule, runPiDomainRule, runPiBodyRule,
       runLamDomainRule, runLamBodyRule, runBetaRule, runReleaseRule, runRunRule, runPattern,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
 
 /-- The contained, scoped, and headed variants share these static declarations. -/
 theorem contained_signature_valid :
-    ({ containedRun with rewrites := [] } : LanguageDef).validate = [] := by
+    ({ containedRun with rewrites := [] } : LanguageDef.Source).validate = [] := by
   exact RewriteValidationCertificate.validate_signature_of_plain_equations (lang := containedRun)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
@@ -194,7 +194,7 @@ def containedPresentation : ValidatedLanguageDef := ⟨containedRun, contained_v
 /-- **The ambient presentation with a scoped run**: the constructors of the
 candidate in which atoms reduce, the rewrites of the ambient presentation, and
 the eight rewrites of that candidate about a run. -/
-def scopedRun : LanguageDef :=
+def scopedRun : LanguageDef.Source :=
   { name := "metta-prime-ambient-space-scoped-run"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms :=
@@ -251,10 +251,10 @@ theorem scoped_rewrites_checked :
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, rootRule, rootPremise,
       runRewrite, runAppFunctionRule, runAppArgumentRule, runPiDomainRule, runPiBodyRule,
       runLamDomainRule, runLamBodyRule, runSubjectRule, runPattern,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -474,7 +474,7 @@ def regionEvaluator (admits : Pattern → Bool) (ambientSpace : Pattern) : BaseP
 
 /-- What it answers to the premise of the ambient root step. -/
 theorem regionEvaluator_rootPremise (admits : Pattern → Bool) (ambientSpace : Pattern)
-    (lang : LanguageDef) (bindings : Bindings) :
+    (lang : LanguageDef.Source) (bindings : Bindings) :
     regionEvaluator admits ambientSpace lang bindings rootPremise =
       (admittedAnswers admits ambientSpace (applyBindings bindings (.fvar "subject"))).map
         fun result => ("answer", result) :: bindings :=
@@ -482,7 +482,7 @@ theorem regionEvaluator_rootPremise (admits : Pattern → Bool) (ambientSpace : 
 
 /-- What it answers to the premise of the root step of a run. -/
 theorem regionEvaluator_runPremise (admits : Pattern → Bool) (ambientSpace : Pattern)
-    (lang : LanguageDef) (bindings : Bindings) :
+    (lang : LanguageDef.Source) (bindings : Bindings) :
     regionEvaluator admits ambientSpace lang bindings runPremise =
       (admittedAnswers admits (applyBindings bindings (.fvar "space"))
         (applyBindings bindings (.fvar "subject"))).map
@@ -491,7 +491,7 @@ theorem regionEvaluator_runPremise (admits : Pattern → Bool) (ambientSpace : P
 
 /-- **Without a guard it answers the ambient root step as the member of the
 ambient family at the ambient space does.** -/
-theorem regionEvaluator_rootPremise_any (ambientSpace : Pattern) (lang : LanguageDef)
+theorem regionEvaluator_rootPremise_any (ambientSpace : Pattern) (lang : LanguageDef.Source)
     (bindings : Bindings) :
     regionEvaluator anySubject ambientSpace lang bindings rootPremise =
       ambientEvaluator ambientSpace lang bindings rootPremise :=
@@ -499,7 +499,7 @@ theorem regionEvaluator_rootPremise_any (ambientSpace : Pattern) (lang : Languag
 
 /-- **Without a guard it answers the root step of a run as the matching
 evaluator does**: from the space of the run, whatever the ambient space is. -/
-theorem regionEvaluator_runPremise_any (ambientSpace : Pattern) (lang : LanguageDef)
+theorem regionEvaluator_runPremise_any (ambientSpace : Pattern) (lang : LanguageDef.Source)
     (bindings : Bindings) :
     regionEvaluator anySubject ambientSpace lang bindings runPremise =
       matchingEvaluator lang bindings runPremise :=
@@ -507,7 +507,7 @@ theorem regionEvaluator_runPremise_any (ambientSpace : Pattern) (lang : Language
 
 /-- **Negative**: it answers no congruence premise. -/
 theorem regionEvaluator_congruence (admits : Pattern → Bool) (ambientSpace : Pattern)
-    (lang : LanguageDef) (bindings : Bindings) (source target : Pattern) :
+    (lang : LanguageDef.Source) (bindings : Bindings) (source target : Pattern) :
     regionEvaluator admits ambientSpace lang bindings (.congruence source target) = [] :=
   rfl
 
@@ -525,7 +525,7 @@ theorem regionEvaluator_congr (admits : Pattern → Bool) {first second : Patter
 /-- **The answer to the root step of a run does not mention the ambient
 space.** -/
 theorem regionEvaluator_runPremise_ambient_irrelevant (admits : Pattern → Bool)
-    (first second : Pattern) (lang : LanguageDef) (bindings : Bindings) :
+    (first second : Pattern) (lang : LanguageDef.Source) (bindings : Bindings) :
     regionEvaluator admits first lang bindings runPremise =
       regionEvaluator admits second lang bindings runPremise :=
   rfl
@@ -536,7 +536,7 @@ theorem regionEvaluator_runPremise_ambient_irrelevant (admits : Pattern → Bool
 guard and at every ambient space, in every language whose static equivalence
 is that of quotation and dropping and whose premises are the premise of the
 ambient root step, the premise of the root step of a run, or congruences. -/
-theorem regionEvaluator_respectsStatics_of_premises {lang : LanguageDef}
+theorem regionEvaluator_respectsStatics_of_premises {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang)
     (premises : ∀ premise ∈ presentedPremises lang,
       premise = rootPremise ∨ premise = runPremise ∨

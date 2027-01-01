@@ -5,7 +5,7 @@ import all Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 /-!
 # Contextual semantics of Walters--Zantema DA
 
-The generated `LanguageDef` contains exactly the premise-free root rules from
+The generated `LanguageDef.Source` contains exactly the premise-free root rules from
 the paper.  This file gives those roots their standard term-rewriting meaning:
 substitution followed by closure under the DA constructors.  Administrative
 congruence rules used by an executable generic engine belong to a later

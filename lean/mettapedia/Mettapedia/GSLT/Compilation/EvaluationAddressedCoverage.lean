@@ -46,12 +46,12 @@ def CaptureRow (r : RewriteRule) (ports : List (List Nat)) : Prop :=
 theorem captures_iff (r : RewriteRule) (ports : List (List Nat)) : captures r ports = true ↔ CaptureRow r ports := by
   simp [captures,captureConvention,CaptureRow,and_assoc]
 
-def LiteralAt (l : LanguageDef) (r : RewriteRule) (t : TypeExpr) : Prop :=
+def LiteralAt (l : LanguageDef.Source) (r : RewriteRule) (t : TypeExpr) : Prop :=
   ConstructorRow r ∧ freeVars r.left = [] ∧
   (∃ a : Term (signatureOf l) [] t, CanonicalObject a ∧ erase a = r.left) ∧
   (∃ b : Term (signatureOf l) [] t, CanonicalObject b ∧ erase b = r.right)
 
-theorem literal_iff (l : LanguageDef) (r : RewriteRule) (t : TypeExpr) :
+theorem literal_iff (l : LanguageDef.Source) (r : RewriteRule) (t : TypeExpr) :
     (∃ sides, literalSides? l r t = some sides) ↔ LiteralAt l r t := by
   simp only [LiteralAt,←ordinary_iff,←EvaluationAuthoredScopedRule.WorldObjects.object_exact]
   by_cases eligible : ordinary r = true ∧ freeVars r.left = []
@@ -64,14 +64,14 @@ theorem literal_iff (l : LanguageDef) (r : RewriteRule) (t : TypeExpr) :
     simp [literalSides?,no,guard]
     tauto
 
-def CoveredAt (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr) : Prop :=
+def CoveredAt (l : LanguageDef.Source) (j : Fin l.rewrites.length) (t : TypeExpr) : Prop :=
   ((l.rewrites.get j).premises = [] ∧ (LiteralAt l (l.rewrites.get j) t ∨
     ∃ a b, elaborateAuthoredSchema? l j .left t = some a ∧ elaborateAuthoredOutput? l j .right t = some b ∧
       (Shape a b ∨ ConstructorRow (l.rewrites.get j) ∨ CaptureRow (l.rewrites.get j) (inputPorts a)))) ∨
     ((l.rewrites.get j).premises ≠ [] ∧ ∃ qs, qs.map EvaluationPremiseMachine.Request.premise = (l.rewrites.get j).premises ∧
       EvaluationPremiseMachine.Descending (l.rewrites.get j) qs)
 
-theorem prepared_iff (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr) :
+theorem prepared_iff (l : LanguageDef.Source) (j : Fin l.rewrites.length) (t : TypeExpr) :
     (∃ c, prepare l j t = .ok c) ↔ CoveredAt l j t := by
   simp only [CoveredAt,←ordinary_iff,←captures_iff,List.get_eq_getElem]
   by_cases quiet : l.rewrites[j.val].premises = []
@@ -107,11 +107,11 @@ theorem prepared_iff (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr
       · simp [prepare,List.get_eq_getElem,quiet,calls,show ∃ qs, qs.map EvaluationPremiseMachine.Request.premise = l.rewrites[j.val].premises ∧
             EvaluationPremiseMachine.Descending l.rewrites[j.val] qs from ⟨qs,fields.1,desc⟩]
 
-def Covered (l : LanguageDef) : Prop :=
+def Covered (l : LanguageDef.Source) : Prop :=
   ∀ j : Fin l.rewrites.length, ruleSorts l (l.rewrites.get j) ≠ [] ∧
     ∀ t ∈ ruleSorts l (l.rewrites.get j), CoveredAt l j t
 
-private theorem built_at (l : LanguageDef) (j : Fin l.rewrites.length) :
+private theorem built_at (l : LanguageDef.Source) (j : Fin l.rewrites.length) :
     (∃ rows, atSorts l j = .ok rows) ↔ ruleSorts l (l.rewrites.get j) ≠ [] ∧
       ∀ t ∈ ruleSorts l (l.rewrites.get j), CoveredAt l j t := by
   dsimp only [atSorts,EvaluationAuthoredScopedRule.scanSorts]
@@ -129,7 +129,7 @@ private theorem built_at (l : LanguageDef) (j : Fin l.rewrites.length) :
     rw [←prepared_iff]
     cases h : prepare l j t <;> simp [buildRow,h,Except.mapError,Except.map]
 
-theorem table_iff (l : LanguageDef) : (∃ rows, buildRows l = .ok rows) ↔ Covered l := by
+theorem table_iff (l : LanguageDef.Source) : (∃ rows, buildRows l = .ok rows) ↔ Covered l := by
   have inv := mapM_total_iff (atSorts l) (List.finRange l.rewrites.length)
   simp only [List.mem_finRange,forall_true_left,built_at] at inv
   unfold Covered
@@ -166,14 +166,14 @@ theorem Compiled.guest_admitted (p : Compiled) : EvaluationPremiseMachine.Admitt
     exact ⟨qs,(EvaluationPremiseMachine.requests_iff _ _).mpr ⟨syntax_,Or.inr decreases⟩⟩
 
 /-- Report every missing sort and unsupported row, including those after the first refusal. -/
-def admissionIssues (l : LanguageDef) := EvaluationAuthoredScopedRule.inspectRows (prepare l)
+def admissionIssues (l : LanguageDef.Source) := EvaluationAuthoredScopedRule.inspectRows (prepare l)
 
-theorem issues_empty_iff (l : LanguageDef) : admissionIssues l = [] ↔ Covered l := by
+theorem issues_empty_iff (l : LanguageDef.Source) : admissionIssues l = [] ↔ Covered l := by
   simp only [admissionIssues,EvaluationAuthoredScopedRule.inspectRows_empty,prepared_iff,Covered]
 
-def Row.key {l : LanguageDef} (r : Row l) := (r.ordinal.val,r.sort)
+def Row.key {l : LanguageDef.Source} (r : Row l) := (r.ordinal.val,r.sort)
 
-private theorem sort_word {l : LanguageDef} (j : Fin l.rewrites.length) (rows : List (Row l))
+private theorem sort_word {l : LanguageDef.Source} (j : Fin l.rewrites.length) (rows : List (Row l))
     (ok : atSorts l j = .ok rows) :
     rows.map Row.key = (ruleSorts l (l.rewrites.get j)).map (fun t => (j.val,t)) := by
   dsimp only [atSorts,EvaluationAuthoredScopedRule.scanSorts] at ok

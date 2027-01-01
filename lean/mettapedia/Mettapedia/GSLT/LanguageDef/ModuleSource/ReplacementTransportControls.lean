@@ -31,8 +31,8 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.InterpretationAgreement
 
 def row : Replacement := ⟨"K", ReplacementTypingControls.reordered⟩
 def result : Value := (elaborateReplacement ReplacementTypingControls.value row).toOption.getD ReplacementTypingControls.value
-def source : LanguageDef := flattenRaw "Source" ReplacementTypingControls.value
-def target : LanguageDef := flattenRaw "Target" result
+def source : LanguageDef.Source := flattenRaw "Source" ReplacementTypingControls.value
+def target : LanguageDef.Source := flattenRaw "Target" result
 
 theorem accepted : elaborateReplacement ReplacementTypingControls.value row = .ok result := by
   have hOk : (elaborateReplacement ReplacementTypingControls.value row).isOk = true := by decide +kernel
@@ -128,8 +128,8 @@ def badLabels : Value :=
 
 theorem bad_label_check_refused : checkTermLabelsCoherent badLabels = false := by decide +kernel
 
-def authored : LanguageDef := NamedReplacementControl.language.toOption.getD (LanguageDef.empty "")
-def language : LanguageDef := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def authored : LanguageDef.Source := NamedReplacementControl.language.toOption.getD (LanguageDef.Source.empty "")
+def language : LanguageDef.Source := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 
 #guard NamedReplacementControl.language.isOk
 #guard authored.toCore.isOk

@@ -20,7 +20,7 @@ open DeclarationKeys (allTypes allTerms)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (BaseParams)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
-theorem emitted_base_params (l : LanguageDef) (s : Spec) (src : OrdinarySource l) :
+theorem emitted_base_params (l : LanguageDef.Source) (s : Spec) (src : OrdinarySource l) :
     ∀ g ∈ allTerms l s, BaseParams g.params := by
   have original (g : GrammarRule) (mem : g ∈ l.terms) : BaseParams g.params := by
     intro p ins
@@ -81,7 +81,7 @@ protected theorem ordinary_controls (n : Layout) (s : Spec) (g : GrammarRule) (s
         | some q => exact pair _ (.metavariable _) (frame _ _)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 
-theorem rows_first_order {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem rows_first_order {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (source : FirstOrderRows l) : ∀ r ∈ rawRows c, r.premises = [] ∧ FirstOrder r.left ∧ FirstOrder r.right := by
   intro r member
   rw [emitted_rows em] at member
@@ -95,7 +95,7 @@ theorem rows_first_order {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l
     obtain ⟨prem,a,b⟩ := source guest (List.fst_mem_of_mem_zipIdx idx)
     exact ⟨prem,pair _ a (.metavariable _),pair _ b (.metavariable _)⟩
 
-theorem rows_undeclared {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+theorem rows_undeclared {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (source : OrdinarySource l) : ∀ r ∈ rawRows c, r.bindings = none := by
   intro r member
   rw [emitted_rows em] at member

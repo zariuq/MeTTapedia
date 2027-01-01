@@ -25,7 +25,7 @@ open PathsModulo (Library)
 open ScopedEquationExecution (Orientation orientedRule)
 open EquationFirings (Reading declareWith)
 
-variable (input : Inputs) (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (input : Inputs) (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def compile : Library lang.rewrites.length :=
   ⟨RequestInputs.translate input env lang, lang.equations.map (declareWith input), DerivedInstance lang⟩

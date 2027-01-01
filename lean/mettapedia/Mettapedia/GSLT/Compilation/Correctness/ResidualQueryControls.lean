@@ -31,7 +31,7 @@ def row : RewriteRule :=
     some ⟨[("X",[])],[]⟩⟩
 
 def source : CoreLanguageDef :=
-  CoreLanguageDef.ofResolved (LanguageDef.ofCore "Apart" [.plain "Term"] [] [] [row])
+  CoreLanguageDef.ofResolved (LanguageDef.Source.ofRows "Apart" [.plain "Term"] [] [] [row])
     (by decide +kernel)
 
 def runScoped (l : CoreLanguageDef) (s : Pattern) : List Pattern :=
@@ -67,7 +67,7 @@ theorem unresolved_guard :
   decide +kernel
 
 theorem namespace_essential :
-    ¬ ∃ execute : LanguageDef → List Pattern,
+    ¬ ∃ execute : LanguageDef.Source → List Pattern,
       ∀ c : CoreLanguageDef, execute c.language = runScoped c (.fvar "b") := by
   rintro ⟨execute,exactAt⟩
   have wrong := (exactAt source).symm.trans
@@ -77,8 +77,8 @@ theorem namespace_essential :
 
 /-- An authored relation may start with the entire previous prefix.
 A law guarded under a quantifier also participates in the reservation. -/
-def mixed : LanguageDef :=
-  LanguageDef.ofCore "Mixed" [.plain "Term"] []
+def mixed : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Mixed" [.plain "Term"] []
     [⟨"Law",row.typeContext,[.forAll "X" "p" (.relationQuery "######a" [.fvar "p"]),
       .forAll "X" "p" (.freshness ⟨"a",.fvar "p"⟩)],row.left,row.right,row.bindings⟩]
     [{row with premises := .relationQuery "###a" [] :: row.premises}]
@@ -105,7 +105,7 @@ theorem input_only :
 /-- Merely changing the tag changes what the generic validator treats
 as an output. Validation must run on the original presentation first. -/
 theorem invalid_source :
-    let validate (p : Premise) := LanguageDef.validateRulePatterns "bad" []
+    let validate (p : Premise) := LanguageDef.Source.validateRulePatterns "bad" []
       [("X",.base "Term")] [p] (.apply "Unit" []) (.fvar "X")
     let p := Premise.freshness ⟨"a",.fvar "X"⟩
     (validate p).isEmpty = false ∧ (validate (lower 3 p)).isEmpty = true := by
@@ -162,7 +162,7 @@ the test across the call would change the outcome. -/
 def provides : Engine.RelationEnv where
   tuples _ _ := [[.fvar "b"], [.fvar "c"], [.fvar "c"]]
 
-def sequence (early : Bool) : LanguageDef :=
+def sequence (early : Bool) : LanguageDef.Source :=
   let guard := Premise.freshness ⟨"a",.fvar "X"⟩
   let supply := Premise.relationQuery "###a" [.fvar "a"]
   {source.language with «rewrites» := [{row with
@@ -206,7 +206,7 @@ def constructor (label : String) : GrammarRule :=
     syntaxPattern := [.terminal label,.nonTerminal "t"]}
 
 def conditional : CoreLanguageDef :=
-  CoreLanguageDef.ofResolved (LanguageDef.ofCore "Change" [.plain "Term"] [constructor "Before",constructor "After"]
+  CoreLanguageDef.ofResolved (LanguageDef.Source.ofRows "Change" [.plain "Term"] [constructor "Before",constructor "After"]
     [equation] []) (by decide +kernel)
 
 theorem orientations :
@@ -289,7 +289,7 @@ def bodyRule : RewriteRule :=
       [⟨"X",.left,[0,0],[.bvar 0]⟩,⟨"X",.right,[0,0],[.bvar 0]⟩]⟩}
 
 def bindingProgram : CoreLanguageDef :=
-  CoreLanguageDef.ofResolved (LanguageDef.ofCore "Binder" [.plain "Term"] [binder "L",binder "R"]
+  CoreLanguageDef.ofResolved (LanguageDef.Source.ofRows "Binder" [.plain "Term"] [binder "L",binder "R"]
     [⟨"Across",bodyRule.typeContext,bodyRule.premises,bodyRule.left,bodyRule.right,bodyRule.bindings⟩]
     [bodyRule]) (by decide +kernel)
 

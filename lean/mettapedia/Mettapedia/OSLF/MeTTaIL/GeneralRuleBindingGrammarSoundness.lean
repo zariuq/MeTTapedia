@@ -29,7 +29,7 @@ theorem unique?_member {α : Type} [DecidableEq α] {items : List α} {item : α
     exact List.mem_eraseDups.mp (same ▸ (by simp))
   next => contradiction
 
-theorem constructor?_origin {language : LanguageDef} {label : String} {declaration : GrammarRule}
+theorem constructor?_origin {language : LanguageDef.Source} {label : String} {declaration : GrammarRule}
     (found : constructor? language label = some declaration) :
     declaration ∈ language.terms ∧ declaration.label = label := by
   unfold constructor? at found
@@ -53,7 +53,7 @@ theorem lookupType_origin {context : List (String × TypeExpr)} {name : String} 
     simpa only [← nameEq, ← typeEq, Prod.mk.eta] using declared
   next => contradiction
 
-inductive Head (language : LanguageDef) (context : List (String × TypeExpr)) :
+inductive Head (language : LanguageDef.Source) (context : List (String × TypeExpr)) :
     List TypeExpr → Pattern → TypeExpr → Prop where
   | free {bound name type} : (name, type) ∈ context → Head language context bound (.fvar name) type
   | bound {bound index type} : bound[index]? = some type → Head language context bound (.bvar index) type
@@ -67,7 +67,7 @@ inductive Head (language : LanguageDef) (context : List (String × TypeExpr)) :
       Head language context (domain :: bound) body expected →
       Head language context bound (.subst body replacement) expected
 
-theorem headType?_sound {language : LanguageDef} {context : List (String × TypeExpr)}
+theorem headType?_sound {language : LanguageDef.Source} {context : List (String × TypeExpr)}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (found : headType? language context bound pattern = some expected) :
     Head language context bound pattern expected := by
@@ -94,7 +94,7 @@ theorem headType?_sound {language : LanguageDef} {context : List (String × Type
   | lambda _ _ | multiLambda _ _ _ => cases found
 termination_by sizeOf pattern
 
-inductive Location (language : LanguageDef) (context : List (String × TypeExpr)) :
+inductive Location (language : LanguageDef.Source) (context : List (String × TypeExpr)) :
     List TypeExpr → TypeExpr → Pattern → List Nat → List TypeExpr → TypeExpr → Prop where
   | free {bound expected name} :
       Location language context bound expected (.fvar name) [] bound expected
@@ -135,7 +135,7 @@ inductive Location (language : LanguageDef) (context : List (String × TypeExpr)
       Location language context bound expected (.collection kind elements (some name))
         [elements.length] bound (.collection kind elementType)
 
-theorem collectionElement?_origin {language : LanguageDef} {kind : CollType}
+theorem collectionElement?_origin {language : LanguageDef.Source} {kind : CollType}
     {expected elementType : TypeExpr}
     (found : collectionElement? language kind expected = some elementType) :
     expected = .collection kind elementType ∨ ∃ declaration ∈ language.terms,
@@ -146,7 +146,7 @@ theorem collectionElement?_origin {language : LanguageDef} {kind : CollType}
   · obtain ⟨declaration, declared, selected⟩ := List.mem_filterMap.mp authored
     exact Or.inr ⟨declaration, declared, selected⟩
 
-theorem contextAt?_sound {language : LanguageDef} {context : List (String × TypeExpr)}
+theorem contextAt?_sound {language : LanguageDef.Source} {context : List (String × TypeExpr)}
     {bound localBound : List TypeExpr} {expected result : TypeExpr} {pattern : Pattern} {path : List Nat}
     (found : contextAt? language context bound expected pattern path = some (localBound, result)) :
     Location language context bound expected pattern path localBound result := by

@@ -49,8 +49,8 @@ variable {E : Env} {src : InductDecl} {fuel : Nat} {ext : Bool}
 type in any field, and the result indices cannot contain one either. -/
 theorem WrittenCtor.inert {row : Row} {c : Constructor} {t : Telescope}
     {names : List Name} {so : Block.SortOracle}
-    {whnf : List Expr → Expr → Check.Res Expr} {depth : Nat}
-    (written : WrittenCtor E src rs names so whnf depth row t c)
+    {whnf : List Expr → Expr → Check.Res Expr} {marked : Bool} {depth : Nat}
+    (written : WrittenCtor E src rs names so whnf marked depth row t c)
     (included : ∀ n ∈ rs.map Request.temporary, n ∈ names.drop src.ntypes)
     (original : row.name ∉ rs.map Request.temporary)
     (empty : InductDecl.recFields c.fields = []) :

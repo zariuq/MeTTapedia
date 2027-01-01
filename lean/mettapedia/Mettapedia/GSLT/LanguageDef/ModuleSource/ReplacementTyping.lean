@@ -235,7 +235,7 @@ theorem planArgAction_pack_eq {old new : GrammarRule} {name sort : String} {kind
       rcases hEq with ⟨rfl, rfl, rfl⟩
       rfl
 
-private theorem homogeneous_arguments {language : LanguageDef} {free : FreeTypeContext}
+private theorem homogeneous_arguments {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam} {type : TypeExpr}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
     (homogeneous : ∀ parameter ∈ parameters, ∃ name, parameter = .simple name type) :
@@ -253,7 +253,7 @@ private theorem homogeneous_arguments {language : LanguageDef} {free : FreeTypeC
 
 /-- Every verified `ReplacementPlan`, either a typed permutation or homogeneous
 binary collection packing, transports the whole typed argument spine. -/
-theorem planArgAction_typed {language : LanguageDef} {free : FreeTypeContext}
+theorem planArgAction_typed {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {old new : GrammarRule} {arguments : List Pattern}
     (plan : ReplacementPlan old new)
     (typed : ArgumentsHaveTypes language free bound arguments old.params) :

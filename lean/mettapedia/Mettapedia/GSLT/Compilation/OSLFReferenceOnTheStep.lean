@@ -232,7 +232,7 @@ theorem reaches_iff (source : GSLT.{u}) (E : Encoding source.Term) (frontier : s
 
 /-- Instance of the reference bridge for the existing executable OSLF root
 frontier over the canonical authored semantics. -/
-theorem oslf_reaches_iff (relations : RelationEnv) (language : LanguageDef)
+theorem oslf_reaches_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (noEquations : language.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ language.rewrites, NoncontextualPremises rule.premises)
     (first last : Pattern) :
@@ -247,7 +247,7 @@ theorem oslf_reaches_iff (relations : RelationEnv) (language : LanguageDef)
 /-- On the overlap, the directly lowered root schemas and the interpreter
 have the same row successors. The reference built-in relation can therefore check
 this observation of a more selective compiler. -/
-theorem direct_agrees_with_reference (relations : RelationEnv) {language : LanguageDef}
+theorem direct_agrees_with_reference (relations : RelationEnv) {language : LanguageDef.Source}
     {direct : List (Tm × Tm)} (compiled : RootRewritesOnTheStep.compile language = .ok direct)
     (first : Pattern) (row : Expr) :
     row ∈ Executable.successors (builtins patternEncoding (rewriteStepWithPremisesUsing relations language))
@@ -275,8 +275,8 @@ namespace Controls
 def identity : Pattern := .lambda none (.bvar 0)
 def constant : Pattern := .lambda none (.lambda none (.bvar 1))
 
-def language : LanguageDef :=
-  { LanguageDef.empty "BindingRewrite" with
+def language : LanguageDef.Source :=
+  { LanguageDef.Source.empty "BindingRewrite" with
     rewrites := [{ name := "change", typeContext := [], premises := [], left := identity, right := constant }] }
 
 private theorem root_binder_frontier :

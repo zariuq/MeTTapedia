@@ -15,11 +15,11 @@ open Control.AuthoredEvaluation (Spec)
 open SourceInventory (slots frames)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
-def allTypes (l : LanguageDef) : List TypeDecl :=
+def allTypes (l : LanguageDef.Source) : List TypeDecl :=
   let n := layout l
   l.types ++ (n.state :: l.typeNames.map n.kont).map TypeDecl.plain
 
-def allTerms (l : LanguageDef) (s : Spec) : List GrammarRule :=
+def allTerms (l : LanguageDef.Source) (s : Spec) : List GrammarRule :=
   let n := layout l
   l.terms ++ l.typeNames.flatMap (sortCtors n) ++ l.terms.flatMap (frames n s)
 
@@ -29,10 +29,10 @@ def fixedKeys (sort : String) : List (Tag × String) :=
 def frameKeys (s : Spec) (g : GrammarRule) : List (Tag × String) :=
   (List.range (s.order g.label).length).map (fun i => (Tag.frame,staged g.label i))
 
-def grammarKeys (l : LanguageDef) (s : Spec) :=
+def grammarKeys (l : LanguageDef.Source) (s : Spec) :=
   l.typeNames.flatMap fixedKeys ++ l.terms.flatMap (frameKeys s)
 
-private theorem before (l : LanguageDef) {x : String} (old : x ∈ l.terms.map GrammarRule.label ∨ x ∈ l.typeNames) (tail : String) :
+private theorem before (l : LanguageDef.Source) {x : String} (old : x ∈ l.terms.map GrammarRule.label ∨ x ∈ l.typeNames) (tail : String) :
     x ≠ (layout l).stem ++ tail := by
   apply layout_stem_fresh
   apply List.mem_append_left
@@ -47,8 +47,8 @@ private theorem frame_in {k : Tag × String} {g : GrammarRule} {s : Spec} (membe
     ∃ i, k = (.frame,staged g.label i) := by
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp member; exact ⟨i,rfl⟩
 
-theorem grammarKeys_nodup (l : LanguageDef) (s : Spec) (valid : l.validate = []) : (grammarKeys l s).Nodup := by
-  have tnames := LanguageDef.typeNames_nodup_of_validate_eq_nil l valid
+theorem grammarKeys_nodup (l : LanguageDef.Source) (s : Spec) (valid : l.validate = []) : (grammarKeys l s).Nodup := by
+  have tnames := LanguageDef.Source.typeNames_nodup_of_validate_eq_nil l valid
   have fixed : (l.typeNames.flatMap fixedKeys).Nodup := by
     refine List.nodup_flatMap.mpr ⟨fun sort _ => by simp [fixedKeys],?_⟩
     apply tnames.imp
@@ -62,7 +62,7 @@ theorem grammarKeys_nodup (l : LanguageDef) (s : Spec) (valid : l.validate = [])
       intro i j eq
       exact (staged_inj (congrArg Prod.snd eq)).2
     · have heads : List.Pairwise (fun a b : GrammarRule => a.label ≠ b.label) l.terms :=
-        List.pairwise_map.mp (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid)
+        List.pairwise_map.mp (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid)
       apply heads.imp
       intro a b diff; apply List.disjoint_left.mpr; intro key first second
       obtain ⟨i,rfl⟩ := frame_in first
@@ -90,14 +90,14 @@ private theorem frame_names (n : Layout) (s : Spec) (g : GrammarRule) :
   rw [map_stages]
   simp [slots,frameKeys,renderKey,f,name,Layout.frame,Tag.text,staged,List.map_map,Function.comp_def,String.append_assoc]
 
-theorem term_names (l : LanguageDef) (s : Spec) :
+theorem term_names (l : LanguageDef.Source) (s : Spec) :
     (allTerms l s).map GrammarRule.label = l.terms.map GrammarRule.label ++ (grammarKeys l s).map (renderKey (layout l)) := by
   simp [allTerms,grammarKeys,List.map_flatMap,fixed_names,frame_names,List.append_assoc]
 
-theorem distinct_term_headers (l : LanguageDef) (s : Spec) (valid : l.validate = []) :
+theorem distinct_term_headers (l : LanguageDef.Source) (s : Spec) (valid : l.validate = []) :
     ((allTerms l s).map GrammarRule.label).Nodup := by
   rw [term_names]
-  refine List.nodup_append.mpr ⟨LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid,?_,?_⟩
+  refine List.nodup_append.mpr ⟨LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid,?_,?_⟩
   · apply (grammarKeys_nodup l s valid).map
     rintro ⟨k,x⟩ ⟨j,y⟩ eq
     exact Prod.ext (name_inj eq).1 (name_inj eq).2
@@ -105,9 +105,9 @@ theorem distinct_term_headers (l : LanguageDef) (s : Spec) (valid : l.validate =
     obtain ⟨key,_,eq⟩ := List.mem_map.mp added
     exact before l (.inl old) _ (by simpa only [renderKey,name,String.append_assoc] using eq.symm)
 
-theorem distinct_type_headers (l : LanguageDef) (valid : l.validate = []) : ((allTypes l).map TypeDecl.name).Nodup := by
+theorem distinct_type_headers (l : LanguageDef.Source) (valid : l.validate = []) : ((allTypes l).map TypeDecl.name).Nodup := by
   let n := layout l
-  have sources := LanguageDef.typeNames_nodup_of_validate_eq_nil l valid
+  have sources := LanguageDef.Source.typeNames_nodup_of_validate_eq_nil l valid
   have konts : (l.typeNames.map n.kont).Nodup :=
     sources.map (fun _ _ h => (String.append_right_inj _).mp h)
   have state : n.state ∉ l.typeNames.map n.kont := by
@@ -117,7 +117,7 @@ theorem distinct_type_headers (l : LanguageDef) (valid : l.validate = []) : ((al
     simp at impossible
   have target : (n.state :: l.typeNames.map n.kont).Nodup := List.nodup_cons.mpr ⟨state,konts⟩
   have h : (allTypes l).map TypeDecl.name = l.typeNames ++ n.state :: l.typeNames.map n.kont := by
-    simp [allTypes,LanguageDef.typeNames,n,TypeDecl.plain,List.map_map,Function.comp_def]
+    simp [allTypes,LanguageDef.Source.typeNames,n,TypeDecl.plain,List.map_map,Function.comp_def]
   rw [h]; refine List.nodup_append.mpr ⟨sources,target,?_⟩
   rintro x orig y added rfl
   rcases List.mem_cons.mp added with eq | more

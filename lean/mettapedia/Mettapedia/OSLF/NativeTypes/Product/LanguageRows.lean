@@ -125,7 +125,7 @@ open Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls (endsAt forever
 
 /-- A language row: the language's file, the language, the formula, the term, the budget, the expected answer in
 brief, and the premise fuel. -/
-abbrev LanguageRow := String × LanguageDef × Formula 0 × Pattern × ℕ × String × ℕ
+abbrev LanguageRow := String × LanguageDef.Source × Formula 0 × Pattern × ℕ × String × ℕ
 
 def LanguageRow.matrixRow : LanguageRow → MatrixRow
   | (file, _, formula, term, budget, expected, fuel) =>
@@ -137,9 +137,9 @@ def LanguageRow.answer : LanguageRow → Answer
 
 def LanguageRow.agrees (row : LanguageRow) : Bool := asExpected row.2.2.2.2.2.1 row.answer
 
-def lambdaCalc : LanguageDef := Mettapedia.OSLF.Framework.LambdaInstance.lambdaCalc
-def tinyML : LanguageDef := Mettapedia.OSLF.Framework.TinyMLInstance.tinyML
-def peano : LanguageDef :=
+def lambdaCalc : LanguageDef.Source := Mettapedia.OSLF.Framework.LambdaInstance.lambdaCalc
+def tinyML : LanguageDef.Source := Mettapedia.OSLF.Framework.TinyMLInstance.tinyML
+def peano : LanguageDef.Source :=
   Mettapedia.GSLT.Dedukti.Language.dkLanguage Instances.Dedukti.Controls.names
     Mettapedia.GSLT.Dedukti.PeanoFiber.peanoRules
 
@@ -181,7 +181,7 @@ def petriRows : List LanguageRow :=
    ("Petri.module", PetriControls.petriCore, .is PetriControls.ab, PetriControls.ba, 4, "P canonical", 2)]
 
 /-- π's parallel fragment: its rules without its restriction laws, the language its certified forms are for. -/
-def piParallel : LanguageDef := Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance.piParallelFragment
+def piParallel : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance.piParallelFragment
 
 def piRows : List LanguageRow :=
   [("PiParallel.module", piParallel, PiControls.endsAt PiControls.zero,
@@ -195,7 +195,7 @@ def piRows : List LanguageRow :=
      4, "R canonical", 3)]
 
 /-- The π-calculus with its restriction laws. -/
-def piFull : LanguageDef := Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance.piCalc
+def piFull : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance.piCalc
 
 def piFullRows : List LanguageRow :=
   [("Pi.module", piFull, PiControls.endsAt (PiControls.restrict (PiControls.output (.bvar 0) PiPrenexControls.w)),
@@ -210,7 +210,7 @@ def piFullRows : List LanguageRow :=
    ("Pi.module", piFull, .possibly (PiPartnerControls.beside (PiControls.output PiPrenexControls.w PiPrenexControls.w))
      .top, PiPartnerControls.receiver, 4, "R decided", 3)]
 
-def ccsRepCalc : LanguageDef := Mettapedia.Languages.ProcessCalculi.CCS.Replicated.ccsRepCalc
+def ccsRepCalc : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.CCS.Replicated.ccsRepCalc
 
 def ccsRepRows : List LanguageRow :=
   [("CCSRep.module", ccsRepCalc,
@@ -220,7 +220,7 @@ def ccsRepRows : List LanguageRow :=
    ("CCSRep.module", ccsRepCalc, PiControls.forever, CCSRepControls.partners, 4, "P canonical", 3),
    ("CCSRep.module", ccsRepCalc, CCSControls.steps, CCSRepControls.privateServer, 4, "R canonical", 3)]
 
-def ambientNuCalc : LanguageDef := Mettapedia.Languages.ProcessCalculi.Ambient.Full.ambientNuCalc
+def ambientNuCalc : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.Ambient.Full.ambientNuCalc
 
 def ambientNuRows : List LanguageRow :=
   [("AmbientNu.module", ambientNuCalc,
@@ -247,7 +247,7 @@ def ambientNuRows : List LanguageRow :=
      AmbientNuControls.amb AmbientNuControls.b (AmbientNuControls.restrict (AmbientNuControls.amb AmbientNuControls.x
        (AmbientNuControls.leave AmbientNuControls.b AmbientNuControls.zero))), 3, "P canonical", 8)]
 
-def ambientCommCalc : LanguageDef := Mettapedia.Languages.ProcessCalculi.Ambient.Comm.ambientCommCalc
+def ambientCommCalc : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.Ambient.Comm.ambientCommCalc
 
 /-- Mobile ambients with communication, in two-level contexts. -/
 def ambientCommRows : List LanguageRow :=
@@ -266,7 +266,7 @@ def ambientCommRows : List LanguageRow :=
       "a" AmbientContextControls.zero), AmbientContextControls.leave AmbientContextControls.b AmbientContextControls.zero,
       4, "P decided", 2)]
 
-def ccsCalc : LanguageDef := Mettapedia.Languages.ProcessCalculi.CCS.ccsCalc
+def ccsCalc : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.CCS.ccsCalc
 
 open Mettapedia.Languages.ProcessCalculi.CCS (nil act coact) in
 /-- CCS with its sums and restriction laws. -/
@@ -281,7 +281,7 @@ def ccsRows : List LanguageRow :=
      CCSPartnerControls.action, 3, "R decided", 4)]
 
 /-- The ρ-calculus with its equations. -/
-def rhoCalc : LanguageDef := Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc
+def rhoCalc : LanguageDef.Source := Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc
 
 /-- ρ, at the premise fuel its forms are certified for. -/
 def rhoRows : List LanguageRow :=
@@ -299,7 +299,7 @@ def languageRows : List LanguageRow :=
 def languageMatrixRows : List MatrixRow := languageRows.map LanguageRow.matrixRow
 
 /-- The instance languages written as files, by file name. -/
-def instanceLanguages : List (String × LanguageDef) :=
+def instanceLanguages : List (String × LanguageDef.Source) :=
   [("Lambda", lambdaCalc), ("TinyML", tinyML), ("Petri", { GeneratedLogic.PetriControls.petriCore with «name» := "Petri" }),
    ("Peano", peano), ("Pi", piFull), ("PiParallel", piParallel), ("CCS", ccsCalc), ("CCSRep", ccsRepCalc),
    ("AmbientNu", ambientNuCalc), ("AmbientComm", ambientCommCalc), ("Rho", rhoCalc),

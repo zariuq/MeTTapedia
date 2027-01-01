@@ -31,7 +31,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- Exact typed descent at an operationally permitted zipper. The typing
 derivation identifies binder sorts and the authored constructor parameters. -/
-structure Site (language : LanguageDef) (free : FreeTypeContext)
+structure Site (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern) where
   context : OneHoleContext
@@ -44,7 +44,7 @@ structure Site (language : LanguageDef) (free : FreeTypeContext)
 
 namespace Site
 
-variable {language : LanguageDef} {free : FreeTypeContext}
+variable {language : LanguageDef.Source} {free : FreeTypeContext}
   {bound : List TypeExpr} {expected : TypeExpr}
   {permissions : List OneHoleContext} {source : Pattern}
 
@@ -97,7 +97,7 @@ structure Outcome where
 
 /-- An actual local firing is plugged back into its original typed context.
 The final check rejects representation or sorting changes in the surroundings. -/
-def fillReceipt? (language : LanguageDef) (free : FreeTypeContext)
+def fillReceipt? (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (contextIndex ruleIndex : Nat)
     (context : OneHoleContext) (focusBound : List TypeExpr) (focusType : TypeExpr)
     (atomic : ConditionalEquationExecution.Receipt) : Option Receipt :=
@@ -106,7 +106,7 @@ def fillReceipt? (language : LanguageDef) (free : FreeTypeContext)
     some ⟨contextIndex, context, focusBound, focusType, ruleIndex, atomic, target⟩
   else none
 
-def applyAt (relEnv : Engine.RelationEnv) (language : LanguageDef) (free : FreeTypeContext)
+def applyAt (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (source : Pattern) (contextIndex ruleIndex : Nat) (rule : RewriteRule)
     (site : Site language free bound expected permissions source) : Outcome :=
@@ -119,7 +119,7 @@ def applyAt (relEnv : Engine.RelationEnv) (language : LanguageDef) (free : FreeT
       ⟨contextIndex, site.context, ruleIndex, reason⟩ }
 
 /-- Enumerate actual authored rule positions at every supplied licensed site. -/
-def executeSites (relEnv : Engine.RelationEnv) (language : LanguageDef)
+def executeSites (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (sites : List (Site language free bound expected permissions source)) : Outcome :=
@@ -130,7 +130,7 @@ def executeSites (relEnv : Engine.RelationEnv) (language : LanguageDef)
   { receipts := results.flatMap Outcome.receipts
     pending := results.flatMap Outcome.pending }
 
-theorem fillReceipt?_readout (language : LanguageDef) (free : FreeTypeContext)
+theorem fillReceipt?_readout (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (contextIndex ruleIndex : Nat)
     (context : OneHoleContext) (focusBound : List TypeExpr) (focusType : TypeExpr)
     (atomic : ConditionalEquationExecution.Receipt) (receipt : Receipt)
@@ -154,7 +154,7 @@ theorem fillReceipt?_readout (language : LanguageDef) (free : FreeTypeContext)
 
 /-- A returned contextual firing retains its exact atomic occurrence and
 reconstructs the target by the same zipper that selected its source. -/
-theorem applyAt_readout (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem applyAt_readout (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex ruleIndex : Nat) (rule : RewriteRule)
@@ -173,7 +173,7 @@ theorem applyAt_readout (relEnv : Engine.RelationEnv) (language : LanguageDef)
   exact ⟨atomic, member, fillReceipt?_readout language free bound expected
     contextIndex ruleIndex site.context site.focusBound site.focusType atomic receipt finished⟩
 
-theorem executeSites_readout (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem executeSites_readout (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (sites : List (Site language free bound expected permissions source)) (receipt : Receipt)

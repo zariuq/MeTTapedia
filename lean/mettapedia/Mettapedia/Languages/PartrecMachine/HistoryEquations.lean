@@ -134,7 +134,7 @@ def meetRule : RewriteRule where
   right := meet (.fvar "x") (.fvar "y")
 
 /-- The machine's runs as an equational theory with one interaction rule. -/
-def historyMachine : LanguageDef :=
+def historyMachine : LanguageDef.Source :=
   { name := "HistoryMachine"
     types := ["Nat", "Nats", "Code", "Cont", "Cfg", "Hist"]
     terms := historyTerms
@@ -145,16 +145,16 @@ def historyMachine : LanguageDef :=
 
 /-- Every generated equation passes the row test of the declaration gate. -/
 theorem historyEquations_ok :
-    historyMachine.equations.all (LanguageDef.plainEquationOk historyMachine) = true := by
+    historyMachine.equations.all (LanguageDef.Source.plainEquationOk historyMachine) = true := by
   decide +kernel
 
 /-- The interaction rule passes the row test of the declaration gate. -/
-theorem meetRule_ok : LanguageDef.plainRewriteOk historyMachine meetRule = true := by
+theorem meetRule_ok : LanguageDef.Source.plainRewriteOk historyMachine meetRule = true := by
   decide +kernel
 
 /-- The language passes the structural declaration gate. -/
 theorem historyMachine_validate_eq_nil : historyMachine.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   · decide +kernel
   · decide +kernel
   · decide +kernel
@@ -163,23 +163,23 @@ theorem historyMachine_validate_eq_nil : historyMachine.validate = [] := by
   · decide +kernel
   · decide +kernel
   · intro equation membership
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp historyEquations_ok equation membership)
   · intro rewrite membership
     obtain rfl : rewrite = meetRule := List.mem_singleton.mp membership
-    exact LanguageDef.validateRewrite_eq_nil_of_plainRewriteOk meetRule_ok
+    exact LanguageDef.Source.validateRewrite_eq_nil_of_plainRewriteOk meetRule_ok
 
 /-- Every equation has the same variables on both sides, and the interaction
 rule binds its right side on its left. -/
-theorem historyMachine_plainFlowOk : LanguageDef.plainFlowOk historyMachine = true := by
+theorem historyMachine_plainFlowOk : LanguageDef.Source.plainFlowOk historyMachine = true := by
   decide +kernel
 
 /-- The language passes the ordered binding-flow gate with no relation mode. -/
 theorem historyMachine_executionAdmissionErrors_eq_nil :
     historyMachine.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes historyMachine
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes historyMachine
     historyMachine_validate_eq_nil
-    (LanguageDef.executionFlowErrors_eq_nil_of_plainFlowOk historyMachine_plainFlowOk [])
+    (LanguageDef.Source.executionFlowErrors_eq_nil_of_plainFlowOk historyMachine_plainFlowOk [])
 
 /-! ## The interactive theory -/
 

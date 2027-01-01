@@ -37,7 +37,7 @@ open Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
 
 /-- The authored contextual WM language, including exactly the congruence
 rules used by the typed contextual-reduction adequacy theorem. -/
-abbrev contextualWMLanguage : LanguageDef :=
+abbrev contextualWMLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong
     Mettapedia.OSLF.Framework.WMCalculusLanguageDef.wmExtVertexMinimal
 

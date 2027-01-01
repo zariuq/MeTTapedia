@@ -26,12 +26,12 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
 /-- The declaration gate, row by row, for a language with concrete notation
 and authored equations. -/
 theorem validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (htypes : lang.typeNames.Nodup)
     (hconstructors : (lang.terms.map (·.label)).Nodup)
     (hequations : (lang.equations.map (·.name)).Nodup)
@@ -78,7 +78,7 @@ structure EquationFlows (equation : Equation) : Prop where
 /-- **Flow admission by shape, with equations.**  A language whose every
 rewrite has one of the two rule shapes and whose every equation binds what it
 reads in both directions passes the binding-flow gate. -/
-theorem executionFlowErrors_eq_nil_of_ruleAndEquationFlows (lang : LanguageDef)
+theorem executionFlowErrors_eq_nil_of_ruleAndEquationFlows (lang : LanguageDef.Source)
     (modes : RelationModeTable)
     (rules : ∀ rule ∈ lang.rewrites, RuleFlows rule)
     (equations : ∀ equation ∈ lang.equations, EquationFlows equation) :
@@ -105,6 +105,6 @@ theorem executionFlowErrors_eq_nil_of_ruleAndEquationFlows (lang : LanguageDef)
                    right := equation.left })
         (.plain flows.premiseFree flows.leftBound)
 
-end LanguageDef
+end LanguageDef.Source
 
 end Mettapedia.OSLF.MeTTaIL.Syntax

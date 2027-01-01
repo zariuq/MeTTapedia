@@ -64,7 +64,7 @@ def targetRuleShare : RuleSchema :=
 
 def sourcePresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "certificate-gslt-source")
+    (LanguageDef.Source.empty "certificate-gslt-source")
     { judgments :=
         [{ head := "CertificateGSLT-A", arity := 0 },
          { head := "CertificateGSLT-C", arity := 0 }]
@@ -72,7 +72,7 @@ def sourcePresentation : CalculusLanguageDef :=
 
 def targetPresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend
-    (LanguageDef.empty "certificate-gslt-target")
+    (LanguageDef.Source.empty "certificate-gslt-target")
     { judgments :=
         [{ head := "CertificateGSLT-A", arity := 0 },
          { head := "CertificateGSLT-B", arity := 0 },
@@ -80,12 +80,12 @@ def targetPresentation : CalculusLanguageDef :=
       rules := [targetRuleAB, targetRuleBC, targetRuleShare] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 private theorem emptyLanguage_terms (name : String) :
-    (LanguageDef.empty name).terms = [] :=
+    (LanguageDef.Source.empty name).terms = [] :=
   rfl
 
 theorem sourcePresentation_valid :

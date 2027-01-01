@@ -481,7 +481,7 @@ def terms : List GrammarRule := [
 
 /-- The first StructuredC slice.  Its syntax is closed; environment access,
 external calls, and case selection remain explicit relational interfaces. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "StructuredC"
   types := [
     { name := "Integer", carrier := .builtinInt },

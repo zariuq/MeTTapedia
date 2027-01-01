@@ -194,7 +194,7 @@ end
 /-! ## Fixed-input equation premises only add bindings -/
 
 /-- **A premise only adds bindings.** -/
-theorem premiseValid_extends {relEnv : RelationEnv} {language : LanguageDef} {sites : Pattern} {initial : Bindings}
+theorem premiseValid_extends {relEnv : RelationEnv} {language : LanguageDef.Source} {sites : Pattern} {initial : Bindings}
     {premise : Premise} {witness : Witness} {result : Bindings}
     (valid : Fixed.PremiseValid relEnv language sites initial premise witness result) : BindingsExtends initial result := by
   cases valid with
@@ -212,7 +212,7 @@ theorem premiseValid_extends {relEnv : RelationEnv} {language : LanguageDef} {si
   | forAll _ _ => exact fun _ _ found => found
 
 /-- **Premises only add bindings.** -/
-theorem premisesValid_extends {relEnv : RelationEnv} {language : LanguageDef} {sites : Pattern} :
+theorem premisesValid_extends {relEnv : RelationEnv} {language : LanguageDef.Source} {sites : Pattern} :
     ∀ {initial : Bindings} {premises : List Premise} {witnesses : List Witness} {final : Bindings},
       Fixed.PremisesValid relEnv language sites initial premises witnesses final → BindingsExtends initial final
   | _, [], _, _, valid => by
@@ -273,7 +273,7 @@ def equationCheck (equation : Equation) : Bool :=
 
 /-- **The model respects the language's collection laws**: set joins are idempotent when the language has sets, and
 every declared algebra's laws hold. -/
-def collectionLawsValid (language : LanguageDef) : Bool :=
+def collectionLawsValid (language : LanguageDef.Source) : Bool :=
   (!language.usesCollection .hashSet || setIdempotent certificate) &&
   (language.terms.all fun rule =>
     match rule.algebra?, rule.params with
@@ -281,20 +281,20 @@ def collectionLawsValid (language : LanguageDef) : Bool :=
     | _, _ => true)
 
 /-- **The model respects the language's equations**: its collection laws, and every authored equation holds. -/
-def equationsValid (language : LanguageDef) : Bool :=
+def equationsValid (language : LanguageDef.Source) : Bool :=
   collectionLawsValid certificate language && language.equations.all (equationCheck certificate)
 
 end Certificate
 
 /-- **The model respects the language's equations**, in a reading: equivalent object terms have one value. -/
-def RespectsEquations [DecidableEq A] (certificate : Certificate A) (relEnv : RelationEnv) (language : LanguageDef)
+def RespectsEquations [DecidableEq A] (certificate : Certificate A) (relEnv : RelationEnv) (language : LanguageDef.Source)
     (reading : LanguageReading := .syntax) : Prop :=
   ∀ first second, ObjectEquivalent relEnv language reading first second →
     value certificate.model first = value certificate.model second
 
 /-- **A model respecting the syntax theory respects every reading**, each being contained in it. -/
 theorem RespectsEquations.reading [DecidableEq A] {certificate : Certificate A} {relEnv : RelationEnv}
-    {language : LanguageDef} (respects : RespectsEquations certificate relEnv language) (reading : LanguageReading) :
+    {language : LanguageDef.Source} (respects : RespectsEquations certificate relEnv language) (reading : LanguageReading) :
     RespectsEquations certificate relEnv language reading :=
   fun first second equivalent => respects first second equivalent.toSyntax
 
@@ -302,7 +302,7 @@ theorem RespectsEquations.reading [DecidableEq A] {certificate : Certificate A} 
 
 namespace Certificate
 
-variable [DecidableEq A] {certificate : Certificate A} {language : LanguageDef}
+variable [DecidableEq A] {certificate : Certificate A} {language : LanguageDef.Source}
 
 theorem collectionLawsValid_parts (checked : collectionLawsValid certificate language = true) :
     (language.usesCollection .hashSet = true → setIdempotent certificate = true) ∧
@@ -521,7 +521,7 @@ end Certificate
 
 /-- **A model that passes the equation checks respects the equations.** -/
 theorem respectsEquations_of_equationsValid [DecidableEq A] {certificate : Certificate A} {relEnv : RelationEnv}
-    {language : LanguageDef} (contextual : certificate.contextualValid language = true)
+    {language : LanguageDef.Source} (contextual : certificate.contextualValid language = true)
     (equations : Certificate.equationsValid certificate language = true) : RespectsEquations certificate relEnv language := by
   intro first second equivalent
   induction equivalent with

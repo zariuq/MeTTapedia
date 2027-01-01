@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)
 
 section
-variable {m : Machine} {layout : Layout} {target : LanguageDef} {sort : String}
+variable {m : Machine} {layout : Layout} {target : LanguageDef.Source} {sort : String}
 variable (checked : check m layout target sort = true) (guestEnv targetEnv : RelationEnv)
 include checked
 

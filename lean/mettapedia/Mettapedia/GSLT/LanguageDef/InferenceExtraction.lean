@@ -32,10 +32,10 @@ def EvidenceProfile.relationJudgment (profile : EvidenceProfile)
     (relation : String) (arguments : List Pattern) : Pattern :=
   .apply (profile.relationHead relation) arguments
 
-def findConstructor? (language : LanguageDef) (head : String) : Option GrammarRule :=
+def findConstructor? (language : LanguageDef.Source) (head : String) : Option GrammarRule :=
   language.terms.find? fun declaration => declaration.label == head
 
-def evidenceArguments? (profile : EvidenceProfile) (language : LanguageDef) :
+def evidenceArguments? (profile : EvidenceProfile) (language : LanguageDef.Source) :
     Pattern → Option (List Pattern)
   | .apply head arguments => do
       let declaration ← findConstructor? language head
@@ -127,7 +127,7 @@ def extractedSchema (profile : EvidenceProfile) (rule : RewriteRule)
 /-- Proof-erased rule extraction used by the generated definition.  It has
 the same recognizers and the same `extractedSchema` constructor as the
 proof-producing `extractRule?` boundary below. -/
-def extractRuleSchema? (profile : EvidenceProfile) (language : LanguageDef)
+def extractRuleSchema? (profile : EvidenceProfile) (language : LanguageDef.Source)
     (rule : RewriteRule) : Option RuleSchema := do
   let proof ← checkedInputProof? profile rule.left
   let result ← checkedOutputResult? profile rule.right
@@ -226,7 +226,7 @@ theorem checkedOutputResult?_eq_checkedOutput?_map
   | subst body replacement => rfl
   | collection kind elements rest => rfl
 
-def extractRule? (profile : EvidenceProfile) (language : LanguageDef)
+def extractRule? (profile : EvidenceProfile) (language : LanguageDef.Source)
     (rule : RewriteRule) : Option (RuleExtraction profile) := do
   let input ← checkedInput? profile rule.left
   let output ← checkedOutput? profile rule.right
@@ -258,7 +258,7 @@ def extractRule? (profile : EvidenceProfile) (language : LanguageDef)
 generated definition is exactly the schema carried by the corresponding
 proof-producing extraction certificate. -/
 theorem extractRuleSchema?_eq_extractRule?_schema
-    (profile : EvidenceProfile) (language : LanguageDef)
+    (profile : EvidenceProfile) (language : LanguageDef.Source)
     (rule : RewriteRule) :
     extractRuleSchema? profile language rule =
       (extractRule? profile language rule).map (·.schema) := by
@@ -297,7 +297,7 @@ theorem RuleExtraction.sourceOutputJudgment?_applyBindings
     Mettapedia.OSLF.MeTTaIL.Match.applyBindings]
 
 def relationJudgmentDecls (profile : EvidenceProfile)
-    (language : LanguageDef) : List JudgmentDecl :=
+    (language : LanguageDef.Source) : List JudgmentDecl :=
   language.rewrites.flatMap fun rule =>
     rule.premises.filterMap fun premise =>
       match premise with
@@ -305,7 +305,7 @@ def relationJudgmentDecls (profile : EvidenceProfile)
           some { head := profile.relationHead relation, arity := arguments.length }
       | _ => none
 
-def referencedRelations (language : LanguageDef) : List String :=
+def referencedRelations (language : LanguageDef.Source) : List String :=
   language.rewrites.flatMap fun rule =>
     rule.premises.filterMap fun premise =>
       match premise with
@@ -313,7 +313,7 @@ def referencedRelations (language : LanguageDef) : List String :=
       | _ => none
 
 def relationFactRules (profile : EvidenceProfile)
-    (language : LanguageDef) (logic : LogicProgram := []) : List RuleSchema :=
+    (language : LanguageDef.Source) (logic : LogicProgram := []) : List RuleSchema :=
   let referenced := referencedRelations language
   let facts := (datalogClosureTuples logic).filter fun fact =>
     referenced.contains fact.1
@@ -324,7 +324,7 @@ def relationFactRules (profile : EvidenceProfile)
       conclusion := profile.relationJudgment fact.1 fact.2 }
 
 def rawDefinition? (profile : EvidenceProfile)
-    (language : LanguageDef) (logic : LogicProgram := []) :
+    (language : LanguageDef.Source) (logic : LogicProgram := []) :
     Option CalculusLanguageDef := do
   let rules ← language.rewrites.mapM (extractRuleSchema? profile language)
   pure <| CalculusLanguageDef.extend language
@@ -337,7 +337,7 @@ def rawDefinition? (profile : EvidenceProfile)
 It is convenient for kernel reasoning; `rawDefinition?` remains the
 tail-recursive executable implementation. -/
 def rawDefinitionStructural? (profile : EvidenceProfile)
-    (language : LanguageDef) (logic : LogicProgram := []) :
+    (language : LanguageDef.Source) (logic : LogicProgram := []) :
     Option CalculusLanguageDef := do
   let rules ← language.rewrites.mapM'
     (extractRuleSchema? profile language)
@@ -350,7 +350,7 @@ def rawDefinitionStructural? (profile : EvidenceProfile)
 /-- Executable and structurally recursive definition assembly agree
 exactly. -/
 theorem rawDefinition?_eq_structural (profile : EvidenceProfile)
-    (language : LanguageDef) (logic : LogicProgram := []) :
+    (language : LanguageDef.Source) (logic : LogicProgram := []) :
     rawDefinition? profile language logic =
       rawDefinitionStructural? profile language logic := by
   rw [rawDefinitionStructural?]
@@ -358,7 +358,7 @@ theorem rawDefinition?_eq_structural (profile : EvidenceProfile)
   rw [List.mapM'_eq_mapM]
 
 def validatedDefinition? (profile : EvidenceProfile)
-    (language : LanguageDef) (logic : LogicProgram := []) :
+    (language : LanguageDef.Source) (logic : LogicProgram := []) :
     Option ValidatedCalculusLanguageDef := do
   let definition ← rawDefinition? profile language logic
   definition.validate?

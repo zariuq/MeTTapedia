@@ -17,14 +17,14 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL
 open Syntax CaptureBindingSpec RuleBinding Substitution
 
-def stableAt (l : LanguageDef) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) : Prop :=
+def stableAt (l : LanguageDef.Source) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) : Prop :=
   ∃ a b, (a,b) ∈ table l r side ∧ a.occurrence.path = row.path ∧ a.occurrence.name = row.name ∧
     b.occurrence.path = row.path ∧ ∀ t ∈ row.arguments, liftBVars 0 (b.depth-a.depth) t = t
 
-def stable (l : LanguageDef) (r : RewriteRule) (row : MetavariableOccurrence) : Prop :=
+def stable (l : LanguageDef.Source) (r : RewriteRule) (row : MetavariableOccurrence) : Prop :=
   match row.site with | .left => stableAt l r .left row | .right => stableAt l r .right row | .premise .. => False
 
-private theorem fixed_side (l : LanguageDef) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) :
+private theorem fixed_side (l : LanguageDef.Source) (r : RewriteRule) (side : End) (row : MetavariableOccurrence) :
     relocateAt? l r side row = some row ↔ stableAt l r side row := by
   constructor
   · intro retained
@@ -48,7 +48,7 @@ private theorem fixed_side (l : LanguageDef) (r : RewriteRule) (side : End) (row
     rw [relocateAt?_eq,read]
     simp [name,dst,List.map_eq_self_iff.mpr args]
 
-theorem fixed_iff (l : LanguageDef) (r : RewriteRule) (row : MetavariableOccurrence) :
+theorem fixed_iff (l : LanguageDef.Source) (r : RewriteRule) (row : MetavariableOccurrence) :
     relocate? l r row = some row ↔ stable l r row := by
   cases h : row.site with
   | left => simpa [h,relocate?,stable] using fixed_side l r .left row
@@ -69,7 +69,7 @@ private theorem mapM_self_iff {α : Type} (f : α → Option α) (xs : List α) 
     · intro all
       exact ⟨x,all x List.mem_cons_self,xs,ih.mpr (fun z hz => all z (List.mem_cons_of_mem _ hz)),rfl,rfl⟩
 
-theorem stable_declaration_iff (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec) :
+theorem stable_declaration_iff (l : LanguageDef.Source) (r : RewriteRule) (d : RuleBindingSpec) :
     relocateSpec? l r d = some d ↔ ∀ old ∈ d.occurrences, stable l r old := by
   rw [relocateSpec?_eq,Option.map_eq_some_iff]
   constructor
@@ -79,7 +79,7 @@ theorem stable_declaration_iff (l : LanguageDef) (r : RewriteRule) (d : RuleBind
   · intro all
     exact ⟨d.occurrences,(mapM_self_iff _ _).mpr (fun e mem => (fixed_iff l r e).mpr (all e mem)),rfl⟩
 
-theorem canonical_explicit_iff (grammar : LanguageDef) (sigs : List LogicRelationDecl)
+theorem canonical_explicit_iff (grammar : LanguageDef.Source) (sigs : List LogicRelationDecl)
     {r : RewriteRule} {d : RuleBindingSpec} (given : r.bindings = some d) (canonical : r.eraseBinderMetadata = r) :
     CheckedBindingRead.rewrite sigs grammar r = .ok r ↔ admittedFor r d = true ∧ dependencySortsDeclared grammar d = true := by
   have fixed : CheckedBindingRead.alreadySpecified r = true := by simp [CheckedBindingRead.alreadySpecified,canonical,given]

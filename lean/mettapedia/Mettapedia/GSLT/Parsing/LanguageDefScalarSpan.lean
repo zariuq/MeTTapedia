@@ -36,7 +36,7 @@ theorem sequence_slice {input points : List Nat} {start stop : Nat}
         Option.some.injEq] using found
 
 theorem render_slice {literalScalars? : String → Option (List Nat)} {profile : ParserProfileLayer}
-    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} {input : List Nat}
+    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source} {input : List Nat}
     {sort : String} {start stop : Nat} {tree : PresentationExprSemantics.CST}
     (source : LanguageDefScalarSyntax.DerivesAt literalScalars? profile language input sort start stop tree) :
     (input.drop start).take (stop - start) = render source :=

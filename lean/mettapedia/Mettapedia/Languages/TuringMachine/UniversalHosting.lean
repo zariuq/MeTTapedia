@@ -180,7 +180,7 @@ theorem bag_equiv {machine : Machine} {configuration : Configuration}
 
 /-- The static equivalence of the terms of an interface is contained in that
 of the patterns. -/
-theorem equationEquiv_of_termSetoid {language : LanguageDef} {interface : Interface}
+theorem equationEquiv_of_termSetoid {language : LanguageDef.Source} {interface : Interface}
     {first second : Term language interface}
     (equivalent : (termSetoid base language interface).r first second) :
     EquationEquiv base language first.1 second.1 := by

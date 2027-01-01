@@ -30,7 +30,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open LbnfDecode (Decode)
 open Judgments (Blocks)
 
@@ -128,7 +128,7 @@ theorem inference_label (H : Sorts) (a : Judgments.Inference) (b : Scheme H Rule
   obtain rfl := Except.ok.inj out
   rfl
 
-theorem choice_label (l : LanguageDef) {H : Sorts} (d : ParametricDecode.Declarations H)
+theorem choice_label (l : LanguageDef.Source) {H : Sorts} (d : ParametricDecode.Declarations H)
     (position : Nat → Nat) (a : Judgments.Inference × Nat) (b : Scheme H Rule)
     (ok : JudgmentFormation.choose l d a.1 (position a.2) = .ok b) :
     b.body.label = a.1.name := by
@@ -143,7 +143,7 @@ theorem names_checked {x y : ParametricDecode.Context}
 
 /-- The selected sequence contains one position per written inference.
 Repeated names do not identify positions. -/
-theorem orderedAt {l : LanguageDef} {bs : List Blocks} {r : JudgmentFormation.Reading}
+theorem orderedAt {l : LanguageDef.Source} {bs : List Blocks} {r : JudgmentFormation.Reading}
     {position : Nat → Nat} (h : JudgmentFormation.readAt position l bs = .ok r) :
     r.formation = bs.flatMap Blocks.formation ∧
     r.context.signature.rules.map (·.body.label) =
@@ -162,7 +162,7 @@ theorem orderedAt {l : LanguageDef} {bs : List Blocks} {r : JudgmentFormation.Re
     (choice_label l _ position) read
   rwa [← List.map_map,List.zipIdx_map_fst] at mapped
 
-theorem ordered {l : LanguageDef} {bs : List Blocks} {r : JudgmentFormation.Reading}
+theorem ordered {l : LanguageDef.Source} {bs : List Blocks} {r : JudgmentFormation.Reading}
     (h : JudgmentFormation.read l bs = .ok r) :
     r.formation = bs.flatMap Blocks.formation ∧
     r.context.signature.rules.map (·.body.label) =
@@ -173,7 +173,7 @@ theorem ordered {l : LanguageDef} {bs : List Blocks} {r : JudgmentFormation.Read
 
 /-- If every declared rule has a formation, each selected source
 inference is the target of an actual compiled site, at its own index. -/
-theorem reachable_position {l : LanguageDef} {bs : List Blocks} {r : JudgmentFormation.Reading}
+theorem reachable_position {l : LanguageDef.Source} {bs : List Blocks} {r : JudgmentFormation.Reading}
     (h : JudgmentFormation.read l bs = .ok r)
     (admission : FamilyFormation.Admissible r.context.signature)
     (i : Fin (bs.flatMap Blocks.inferences).length) :

@@ -503,7 +503,7 @@ theorem rho_collectionPlan_isStaticRoot
 
 /-- Every member of a typed element list is typed at the list's element
 type. -/
-theorem hasType_of_mem_elements {language : LanguageDef}
+theorem hasType_of_mem_elements {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr}
     {elements : List Pattern} {elementType : TypeExpr}
     (typed : WellSorted.ElementsHaveType language free bound elements

@@ -25,7 +25,7 @@ def lookup (free : FreeTypeContext) (extra : List TypeExpr) : Assignment
   | .loose i => extra[i]?
 
 mutual
-  def generate (L : LanguageDef) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) : Constraint :=
+  def generate (L : LanguageDef.Source) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) : Constraint :=
     match p with
     | .bvar i =>
       if i < bound.length then .test (bound[i]? == some T) else .hasSort (.loose (i-bound.length)) T
@@ -53,7 +53,7 @@ mutual
         | none => .test false) L.terms
       .both (.test rest.isNone) (.either direct authored)
 
-  def genArgs (L : LanguageDef) (bound : List TypeExpr) : List Pattern → List TermParam → Constraint
+  def genArgs (L : LanguageDef.Source) (bound : List TypeExpr) : List Pattern → List TermParam → Constraint
     | [], [] => .test true
     | p :: ps, param :: params =>
       match parameterType? param with
@@ -62,12 +62,12 @@ mutual
       | none => .test false
     | _, _ => .test false
 
-  def genElems (L : LanguageDef) (bound : List TypeExpr) : List Pattern → TypeExpr → Constraint
+  def genElems (L : LanguageDef.Source) (bound : List TypeExpr) : List Pattern → TypeExpr → Constraint
     | [], _ => .test true
     | x :: xs, T => .both (generate L bound x T) (genElems L bound xs T)
 end
 
-private theorem args_correct (L : LanguageDef) (bound extra : List TypeExpr) (free : FreeTypeContext)
+private theorem args_correct (L : LanguageDef.Source) (bound extra : List TypeExpr) (free : FreeTypeContext)
     (args : List Pattern) (params : List TermParam)
     (ih : ∀ p ∈ args, ∀ T, (generate L bound p T).holds (lookup free extra) =
       checkHasType L free (bound ++ extra) p T) :
@@ -84,7 +84,7 @@ private theorem args_correct (L : LanguageDef) (bound extra : List TypeExpr) (fr
         simp only [genArgs, checkArgumentsHaveTypes, h, Constraint.holds,
           ih p (.head ps) T, tail params (fun q inTail => ih q (.tail _ inTail))]
 
-private theorem elems_correct (L : LanguageDef) (bound extra : List TypeExpr) (free : FreeTypeContext)
+private theorem elems_correct (L : LanguageDef.Source) (bound extra : List TypeExpr) (free : FreeTypeContext)
     (ps : List Pattern) (T : TypeExpr)
     (ih : ∀ p ∈ ps, ∀ A, (generate L bound p A).holds (lookup free extra) =
       checkHasType L free (bound ++ extra) p A) :
@@ -95,7 +95,7 @@ private theorem elems_correct (L : LanguageDef) (bound extra : List TypeExpr) (f
     simp only [genElems, checkElementsHaveType, Constraint.holds, ih p (.head ps) T,
       tail (fun q member => ih q (.tail _ member))]
 
-theorem generate_correct (L : LanguageDef) (free : FreeTypeContext) (extra bound : List TypeExpr)
+theorem generate_correct (L : LanguageDef.Source) (free : FreeTypeContext) (extra bound : List TypeExpr)
     (p : Pattern) (T : TypeExpr) :
     (generate L bound p T).holds (lookup free extra) = checkHasType L free (bound ++ extra) p T := by
   induction p using Pattern.inductionOn generalizing bound T with
@@ -173,10 +173,10 @@ theorem contexts_agree (e : Store) (filler : TypeExpr) :
 
 /-- Constraints already supplied by a caller are retained on every branch.
 An empty store asks the existential type query used by the compiler. -/
-def acceptsFrom (known : Store) (L : LanguageDef) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) : Bool :=
+def acceptsFrom (known : Store) (L : LanguageDef.Source) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) : Bool :=
   ((generate L bound p T).first known some).isSome
 
-theorem acceptsFrom_iff (known : Store) (L : LanguageDef) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
+theorem acceptsFrom_iff (known : Store) (L : LanguageDef.Source) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
     acceptsFrom known L bound p T = true ↔
       ∃ (free : FreeTypeContext) (extra : List TypeExpr), Constraint.Agrees (lookup free extra) known ∧
         checkHasType L free (bound ++ extra) p T = true := by
@@ -194,18 +194,18 @@ theorem acceptsFrom_iff (known : Store) (L : LanguageDef) (bound : List TypeExpr
 
 def accepts := acceptsFrom []
 
-theorem accepts_iff (L : LanguageDef) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
+theorem accepts_iff (L : LanguageDef.Source) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
     accepts L bound p T = true ↔
       ∃ (free : FreeTypeContext) (extra : List TypeExpr), checkHasType L free (bound ++ extra) p T = true := by
   simp [accepts, acceptsFrom_iff, Constraint.Agrees]
 
 /-- Return one actual typing context of the open term. Holes unconstrained
 by the term use the expected sort as their filler. -/
-def inferContext? (L : LanguageDef) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
+def inferContext? (L : LanguageDef.Source) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
     Option (FreeTypeContext × List TypeExpr) :=
   ((generate L bound p T).first [] some).map (contexts · T)
 
-theorem inferred_checks {L : LanguageDef} {bound : List TypeExpr} {p : Pattern} {T : TypeExpr}
+theorem inferred_checks {L : LanguageDef.Source} {bound : List TypeExpr} {p : Pattern} {T : TypeExpr}
     {env : FreeTypeContext × List TypeExpr} (answer : inferContext? L bound p T = some env) :
     checkHasType L env.1 (bound ++ env.2) p T = true := by
   rw [inferContext?, Constraint.first_solution] at answer
@@ -218,7 +218,7 @@ open RootRewritesOnTheStep (encode)
 
 /-- On every object pattern, checking shared sort requirements is equivalent
 to the emitted unification relation, with no restriction on free names or loose indices. -/
-theorem open_iff_compiled {L : LanguageDef} {R program} (typed : TypedProgram L R program)
+theorem open_iff_compiled {L : LanguageDef.Source} {R program} (typed : TypedProgram L R program)
     (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) (object : isObjectPattern p = true) :
     accepts L bound p T = true ↔
       Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))

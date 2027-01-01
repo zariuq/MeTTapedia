@@ -5,10 +5,10 @@ public meta import Mettapedia.OSLF.MeTTaIL.Syntax
 public import Mettapedia.OSLF.MeTTaIL.BinderApplications
 
 /-!
-# Generic `language!`-Style DSL for Any `LanguageDef`
+# Generic `language!`-Style DSL for Any `LanguageDef.Source`
 
 This module provides reusable notation and builders for authoring
-`Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef` values.
+`Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source` values.
 
 Positive example:
 - a language module can use `T!`, `N!`, `P!`, `App!`, `Rel!` and `mkLang`
@@ -130,6 +130,8 @@ scoped syntax ident langDefPattern+ : langDefPattern
 /-- A pattern in parentheses. `(C a b)` reads as the application `C a b` and `(subst b r)` as `subst b r`;
 neither has a second, parenthesized form, so a text has one parse. -/
 scoped syntax "(" langDefPattern ")" : langDefPattern
+/-- Parentheses around a pair of sides denote the object constructor of the same name. -/
+scoped syntax "(" langDefPattern "~>" langDefPattern ")" : langDefPattern
 scoped syntax "^" ident "." langDefPattern : langDefPattern
 scoped syntax "^" ident ".(" langDefPattern ")" : langDefPattern
 scoped syntax "^" ident "." "(" langDefPattern ")" : langDefPattern
@@ -607,6 +609,8 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
       let sourceArgs := String.intercalate ", " (args'.map (·.sourceText))
       let term ← `(Pattern.apply (Pattern.literalHead $(mkStrTerm ctorName)) $argsTerm)
       pure (mkExpandedPattern term s!"{ctor.getId.toString}({sourceArgs})")
+  | `(langDefPattern| ($left:langDefPattern ~> $right:langDefPattern)) => do
+      expandPatternInfo (← `(langDefPattern| "~>"($left:langDefPattern, $right:langDefPattern)))
   | `(langDefPattern| ($inner:langDefPattern)) => do
       let inner' ← expandPatternInfo inner
       pure (mkExpandedPattern inner'.term s!"({inner'.sourceText})")
@@ -1122,8 +1126,8 @@ scoped macro
     let termDeclsTerm ← mkTermList termDecls'
     let eqDeclsTerm ← mkTermList eqDecls'
     let rwDeclsTerm ← mkTermList rwDecls'
-    `(LanguageDef.resolveNullaryPatterns
-      (LanguageDef.ofCore
+    `(LanguageDef.Source.resolveNullaryPatterns
+      (LanguageDef.Source.ofRows
         $langName
         $typeDeclsTerm
         $termDeclsTerm
@@ -1150,8 +1154,8 @@ macro_rules
       equations : $eqns,
       rewrites : $rws
     }) =>
-      `(LanguageDef.resolveNullaryPatterns
-        (LanguageDef.ofCore $langName $tys $tmRules $eqns $rws))
+      `(LanguageDef.Source.resolveNullaryPatterns
+        (LanguageDef.Source.ofRows $langName $tys $tmRules $eqns $rws))
 
 /-! ## Generic Builders -/
 
@@ -1178,8 +1182,8 @@ def mkLang
     (typeDecls : List TypeDecl)
     (termRules : List GrammarRule)
     (rewriteRules : List RewriteRule)
-    (eqRules : List Equation := []) : LanguageDef :=
-  LanguageDef.ofCore langName typeDecls termRules eqRules rewriteRules
+    (eqRules : List Equation := []) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows langName typeDecls termRules eqRules rewriteRules
 
 end
 

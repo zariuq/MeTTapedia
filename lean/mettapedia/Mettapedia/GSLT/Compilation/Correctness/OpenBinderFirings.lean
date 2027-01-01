@@ -38,7 +38,7 @@ def answer (x y : Pattern) (w : Witness) :=
 
 namespace Schema
 
-variable (b : Schema) {E : Engine.RelationEnv} {L : LanguageDef}
+variable (b : Schema) {E : Engine.RelationEnv} {L : LanguageDef.Source}
 
 def wrap (x : Pattern) (display : Option String := none) :=
   Pattern.apply b.op [.lambda display x]

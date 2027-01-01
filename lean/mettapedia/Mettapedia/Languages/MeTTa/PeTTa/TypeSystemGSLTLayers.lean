@@ -177,7 +177,7 @@ private theorem languageValidate : language.validate = [] := language_validate
 theorem union_admitted :
     AdmittedOver language .empty unionLayer := by
   unfold AdmittedOver CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  rw [show (CalculusLanguageDef.extend language (mergeOf .empty unionLayer)).toLanguageDef.validate
+  rw [show (CalculusLanguageDef.extend language (mergeOf .empty unionLayer)).toSource.validate
       = [] from languageValidate]
   admissionSimp
   decide
@@ -186,7 +186,7 @@ theorem union_admitted :
 theorem consistency_admitted_over_union :
     AdmittedOver language unionLayer consistencyLayer := by
   unfold AdmittedOver CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  rw [show (CalculusLanguageDef.extend language (mergeOf unionLayer consistencyLayer)).toLanguageDef.validate
+  rw [show (CalculusLanguageDef.extend language (mergeOf unionLayer consistencyLayer)).toSource.validate
       = [] from languageValidate]
   admissionSimp
   decide
@@ -197,7 +197,7 @@ dependency graph, proved rather than observed. -/
 theorem valueTyping_independent_of_consistency :
     AdmittedOver language unionLayer valueTypingLayer := by
   unfold AdmittedOver CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  rw [show (CalculusLanguageDef.extend language (mergeOf unionLayer valueTypingLayer)).toLanguageDef.validate
+  rw [show (CalculusLanguageDef.extend language (mergeOf unionLayer valueTypingLayer)).toSource.validate
       = [] from languageValidate]
   admissionSimp
   decide
@@ -207,7 +207,7 @@ theorem stageOne :
     AdmittedOver language .empty (mergeOf consistencyLayer unionLayer) := by
   unfold AdmittedOver CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [show (CalculusLanguageDef.extend language
-      (mergeOf .empty (mergeOf consistencyLayer unionLayer))).toLanguageDef.validate
+      (mergeOf .empty (mergeOf consistencyLayer unionLayer))).toSource.validate
       = [] from languageValidate]
   admissionSimp
   decide
@@ -217,7 +217,7 @@ theorem stageTwo :
     AdmittedOver language (mergeOf consistencyLayer unionLayer) valueTypingLayer := by
   unfold AdmittedOver CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [show (CalculusLanguageDef.extend language
-      (mergeOf (mergeOf consistencyLayer unionLayer) valueTypingLayer)).toLanguageDef.validate
+      (mergeOf (mergeOf consistencyLayer unionLayer) valueTypingLayer)).toSource.validate
       = [] from languageValidate]
   admissionSimp
   decide
@@ -229,7 +229,7 @@ theorem stageThree :
   unfold AdmittedOver CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [show (CalculusLanguageDef.extend language
       (mergeOf (mergeOf (mergeOf consistencyLayer unionLayer) valueTypingLayer)
-        guardLayer)).toLanguageDef.validate
+        guardLayer)).toSource.validate
       = [] from languageValidate]
   admissionSimp
   decide
@@ -419,7 +419,7 @@ theorem assembledSource_admitted :
 preserves the exact PeTTa term language, elaborates to the exact live calculus,
 and reduces every derivability question to reachability in a genuine GSLT. -/
 theorem typeSystem_conservativeExtension (goals : GoalState) :
-    checked.1.toLanguageDef = language ∧
+    checked.1.toSource = language ∧
       elaborate assembledSource = some checked.1.toCalculus ∧
       (Nonempty (DerivationList checked goals) ↔
         (proofSearchGSLT checked).MultiStep goals []) :=

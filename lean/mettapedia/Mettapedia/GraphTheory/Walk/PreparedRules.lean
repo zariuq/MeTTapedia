@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 /-!
 # Prepared execution of the authored graph-walk rules
 
-Use the existing first-order rule compiler on the graph-walk LanguageDef.
+Use the existing first-order rule compiler on the graph-walk LanguageDef.Source.
 Adjacency and the vertex map remain the declared relation inputs. The
 compiled frontier keeps the order and multiplicity of the authored rules.
 -/

@@ -39,7 +39,7 @@ scope (files whose nearest README is this one) is 54.
 | Computable spec | `HE/` | Fuel-bounded interpreter from `interpreter.rs` + `metta.md`; 37 conformance theorems (see `HE/README.md`) |
 | Pure metatheory | `Pure/` | Typed pure MeTTa; subject reduction (`Pure/SubjectReduction.lean`) and confluence (`Pure/Confluence.lean`) proven |
 | Prolog evaluation | `PeTTa/` | PeTTa evaluation pipeline; LP soundness and bridge theorems |
-| OSLF instance | `OSLFCore/` | Full-language OSLF `LanguageDef` (state-indexed, legacy) |
+| OSLF instance | `OSLFCore/` | Full-language OSLF `LanguageDef.Source` (state-indexed, legacy) |
 
 Supporting modules and data:
 - `TwoSortKernel/` — declaration kernel (inductive types as MeTTa atoms)

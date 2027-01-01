@@ -119,7 +119,7 @@ def receiptsEq : (xs ys : List (Receipt I)) → Decidable (xs = ys)
     exact decidable_of_iff _ (eq_iff_iff.mp (List.cons.injEq ..)).symm
 end
 
-variable {L : LanguageDef} (R : TypedOccurrenceReader.Reading L)
+variable {L : LanguageDef.Source} (R : TypedOccurrenceReader.Reading L)
 
 theorem record_injective : Function.Injective (ModuleReplay.record R) := by
   intro x y same

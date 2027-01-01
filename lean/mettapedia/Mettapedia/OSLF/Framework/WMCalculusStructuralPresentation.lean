@@ -77,8 +77,8 @@ def computationalRules : List RewriteRule :=
 
 /-- A second presentation of the same typed signature. Structural equations
 change representatives; only authored rewrite rules denote computations. -/
-def wmStructuralLanguageDef : LanguageDef :=
-  LanguageDef.ofCore "WMCalculusStructural" wmCoreLanguageDef.types
+def wmStructuralLanguageDef : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "WMCalculusStructural" wmCoreLanguageDef.types
     coreTerms structuralEquations (computationalRules ++ coreCongruenceRules)
 
 theorem structural_signature_eq_core :
@@ -109,7 +109,7 @@ theorem combine_assoc_not_rewrite :
     ∀ rule ∈ wmStructuralLanguageDef.rewrites,
       rule.name ≠ combineAssocEquation.name := by
   intro rule member
-  simp [wmStructuralLanguageDef, LanguageDef.ofCore, computationalRules,
+  simp [wmStructuralLanguageDef, LanguageDef.Source.ofRows, computationalRules,
     coreCongruenceRules, ruleEvidenceAdd, ruleRevisionComm, ruleRevisionAssoc,
     ruleReviseCongLeft, ruleReviseCongRight,
     ruleExtractCongLeft, ruleExtractCongRight,
@@ -126,7 +126,7 @@ theorem directed_vs_structural_rules :
   constructor
   · simp [wmCoreLanguageDef, coreRules]
   constructor
-  · simp [wmStructuralLanguageDef, LanguageDef.ofCore, computationalRules,
+  · simp [wmStructuralLanguageDef, LanguageDef.Source.ofRows, computationalRules,
       coreCongruenceRules, ruleCombineComm, ruleEvidenceAdd,
       ruleRevisionComm, ruleRevisionAssoc,
       ruleReviseCongLeft, ruleReviseCongRight, ruleExtractCongLeft,
@@ -134,31 +134,31 @@ theorem directed_vs_structural_rules :
   · exact combine_assoc_is_equation
 
 private theorem same_term_validation (term : GrammarRule) :
-    LanguageDef.validateTerm wmStructuralLanguageDef term =
-      LanguageDef.validateTerm
+    LanguageDef.Source.validateTerm wmStructuralLanguageDef term =
+      LanguageDef.Source.validateTerm
         (wmExtVertexLanguageDefWithCong wmExtVertexMinimal) term := rfl
 
 private theorem same_rewrite_validation (rule : RewriteRule) :
-    LanguageDef.validateRewrite wmStructuralLanguageDef rule =
-      LanguageDef.validateRewrite
+    LanguageDef.Source.validateRewrite wmStructuralLanguageDef rule =
+      LanguageDef.Source.validateRewrite
         (wmExtVertexLanguageDefWithCong wmExtVertexMinimal) rule := rfl
 
 private theorem combine_comm_equation_valid :
-    LanguageDef.validateEquation wmStructuralLanguageDef combineCommEquation = [] := by
-  simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames]
+    LanguageDef.Source.validateEquation wmStructuralLanguageDef combineCommEquation = [] := by
+  simp only [LanguageDef.Source.validateEquation, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 private theorem combine_assoc_equation_valid :
-    LanguageDef.validateEquation wmStructuralLanguageDef combineAssocEquation = [] := by
-  simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames]
+    LanguageDef.Source.validateEquation wmStructuralLanguageDef combineAssocEquation = [] := by
+  simp only [LanguageDef.Source.validateEquation, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 private theorem combine_zero_equation_valid :
-    LanguageDef.validateEquation wmStructuralLanguageDef combineZeroEquation = [] := by
-  simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames]
+    LanguageDef.Source.validateEquation wmStructuralLanguageDef combineZeroEquation = [] := by
+  simp only [LanguageDef.Source.validateEquation, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 private theorem structural_rule_in_contextual
@@ -177,28 +177,28 @@ private theorem structural_rule_in_contextual
 
 theorem structural_validation : wmStructuralLanguageDef.validate = [] := by
   have termRows : wmStructuralLanguageDef.terms.flatMap
-      (LanguageDef.validateTerm wmStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateTerm wmStructuralLanguageDef) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro term member
     rw [same_term_validation]
-    apply LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    apply LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       _ contextual_validation
     exact member
   have equationRows : wmStructuralLanguageDef.equations.flatMap
-      (LanguageDef.validateEquation wmStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateEquation wmStructuralLanguageDef) = [] := by
     change [combineCommEquation, combineAssocEquation, combineZeroEquation].flatMap
-      (LanguageDef.validateEquation wmStructuralLanguageDef) = []
+      (LanguageDef.Source.validateEquation wmStructuralLanguageDef) = []
     simp only [List.flatMap_cons, List.flatMap_nil,
       combine_comm_equation_valid, combine_assoc_equation_valid,
       combine_zero_equation_valid, List.nil_append]
   have rewriteRows : wmStructuralLanguageDef.rewrites.flatMap
-      (LanguageDef.validateRewrite wmStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateRewrite wmStructuralLanguageDef) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro rule member
     rw [same_rewrite_validation]
-    exact LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
       _ contextual_validation rule (structural_rule_in_contextual member)
-  unfold LanguageDef.validate
+  unfold LanguageDef.Source.validate
   simp only [termRows, equationRows, rewriteRows,
     List.append_nil]
   decide +kernel
@@ -770,7 +770,7 @@ theorem state_pattern_not_evidence (free : FreeTypeContext) :
       checkHasType wmStructuralLanguageDef free []
         (pRevise (.fvar "w1") (.fvar "w2"))
         (.base "BinaryEvidence") = false := by
-    simp [checkHasType, wmStructuralLanguageDef, LanguageDef.ofCore, coreTerms,
+    simp [checkHasType, wmStructuralLanguageDef, LanguageDef.Source.ofRows, coreTerms,
       reviseDecl, extractDecl, combineDecl, evidenceZeroDecl,
       pRevise]
   rw [rejected] at accepted

@@ -69,7 +69,7 @@ def stepResults {Evidence : Type} (oracle : StepOracle Evidence)
 returned occurrence located. Collection quantification remains unsupported by
 the base evaluator and supplies no result here. -/
 def rootResults {Evidence : Type} (relEnv : RelationEnv)
-    (lang : LanguageDef) (spec : RuleBindingSpec) (ambient index : Nat)
+    (lang : LanguageDef.Source) (spec : RuleBindingSpec) (ambient index : Nat)
     (premise : Premise) (assignment : Assignment) :
     List (PremiseEvent Evidence × Assignment) :=
   if hasOccurrenceAt spec index then [] else
@@ -84,7 +84,7 @@ def rootResults {Evidence : Type} (relEnv : RelationEnv)
 /-- The new step case uses contextual matching. Other cases retain the
 restricted root adapter until their own contextual interpretation is proved. -/
 def premiseResults {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (lang : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat)
     (premise : Premise) (assignment : Assignment) :
     List (PremiseEvent Evidence × Assignment) :=
@@ -101,7 +101,7 @@ def premiseResults {Evidence : Type} (oracle : StepOracle Evidence)
 /-- Ordered premise execution retains the evidence for each selected firing
 in source order. -/
 def runPremises {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (lang : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient : Nat) :
     Nat → List Premise → Assignment →
       List (Assignment × List (PremiseEvent Evidence))
@@ -117,7 +117,7 @@ def runPremises {Evidence : Type} (oracle : StepOracle Evidence)
 authored premise, including root checks and binder-local reductions. -/
 theorem runPremises_history_length {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+    (lang : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient index : Nat) (premises : List Premise)
     (initial final : Assignment) (history : List (PremiseEvent Evidence))
     (h : (final, history) ∈ runPremises oracle relEnv lang rule spec
@@ -171,7 +171,7 @@ theorem finish?_scoped {Evidence : Type} (rule : RewriteRule)
 
 /-- Apply one authored rule with the contextual premise interpreter. -/
 def applyRuleWithOracle {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (lang : LanguageDef) (ambient : Nat)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (term : Pattern) : List (RuleFiring Evidence) :=
   match rule.bindings with
   | none => []
@@ -187,7 +187,7 @@ def applyRuleWithOracle {Evidence : Type} (oracle : StepOracle Evidence)
 matching capture, the ordered premise run, and an in-scope reduct. -/
 theorem mem_applyRuleWithOracle_iff {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (ambient : Nat) (rule : RewriteRule)
+    (lang : LanguageDef.Source) (ambient : Nat) (rule : RewriteRule)
     (term : Pattern) (firing : RuleFiring Evidence) :
     firing ∈ applyRuleWithOracle oracle relEnv lang ambient rule term ↔
       ∃ spec captured completed history,
@@ -218,7 +218,7 @@ theorem mem_applyRuleWithOracle_iff {Evidence : Type}
 
 theorem applyRuleWithOracle_scoped {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (ambient : Nat) (rule : RewriteRule)
+    (lang : LanguageDef.Source) (ambient : Nat) (rule : RewriteRule)
     (term : Pattern) (firing : RuleFiring Evidence)
     (h : firing ∈ applyRuleWithOracle oracle relEnv lang ambient rule term) :
     firing.target.isWellScopedAt ambient = true := by
@@ -235,7 +235,7 @@ deriving Repr
 /-- Fuel bounds the height of nested authored step premises. Rule and oracle
 list positions remain in the returned history rather than being quotiented by
 equal endpoints. -/
-def rewriteAt (relEnv : RelationEnv) (lang : LanguageDef) :
+def rewriteAt (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Nat → StepOracle RuleHistory
   | 0, _, _ => []
   | fuel + 1, ambient, source =>
@@ -246,7 +246,7 @@ def rewriteAt (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- Every bounded result comes from a located authored rule and one complete
 contextual premise run at the preceding depth. -/
-theorem mem_rewriteAt_succ_iff (relEnv : RelationEnv) (lang : LanguageDef)
+theorem mem_rewriteAt_succ_iff (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern) (history : RuleHistory) :
     (history, target) ∈ rewriteAt relEnv lang (fuel + 1) ambient source ↔
       ∃ rule ruleIndex, (rule, ruleIndex) ∈ lang.rewrites.zipIdx ∧
@@ -263,13 +263,13 @@ theorem mem_rewriteAt_succ_iff (relEnv : RelationEnv) (lang : LanguageDef)
       by cases hhistory; cases htarget; rfl⟩
 
 /-- No recursive premise can fire at depth zero. -/
-theorem rewriteAt_zero (relEnv : RelationEnv) (lang : LanguageDef)
+theorem rewriteAt_zero (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (source : Pattern) :
     rewriteAt relEnv lang 0 ambient source = [] := rfl
 
 /-- The fuel-indexed evaluator always returns a reduct in the context it was
 asked to rewrite, regardless of how many premise binders were traversed. -/
-theorem rewriteAt_scoped (relEnv : RelationEnv) (lang : LanguageDef)
+theorem rewriteAt_scoped (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern) (history : RuleHistory)
     (h : (history, target) ∈ rewriteAt relEnv lang fuel ambient source) :
     target.isWellScopedAt ambient = true := by

@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.Framework.TypeSynthesis
 # The mixed native rule presentation and its generated OSLF
 
 The mixed HOL/native computation relation has both an intrinsic presentation
-and executable `LanguageDef` rule data.  This module identifies the OSLF
+and executable `LanguageDef.Source` rule data.  This module identifies the OSLF
 generated from that rule data with the intrinsic computational component.
 
 Universe-head equality remains a separate semantic service.  A finite rewrite

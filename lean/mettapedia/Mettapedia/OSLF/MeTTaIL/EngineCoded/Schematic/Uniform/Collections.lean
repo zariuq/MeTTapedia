@@ -47,7 +47,7 @@ theorem patternListDecEq : CodeComputable₂ fun left right : List Pattern => de
 @[simp] theorem representation_signature (rule : GrammarRule) :
     (signature rule).representation = rule.collectionRepresentation := rfl
 
-theorem signature_at {language : LanguageDef} {index : ℕ} {s : Signature}
+theorem signature_at {language : LanguageDef.Source} {index : ℕ} {s : Signature}
     (found : (language.terms.map signature)[index]? = some s) :
     ∃ rule, language.terms[index]? = some rule ∧ s = signature rule := by
   rw [List.getElem?_map] at found
@@ -57,7 +57,7 @@ theorem signature_at {language : LanguageDef} {index : ℕ} {s : Signature}
       simp only [rule?, Option.map_some, Option.some.injEq] at found
       exact ⟨rule, rfl, found.symm⟩
 
-theorem signature_index {language : LanguageDef} {index : ℕ} {rule : GrammarRule}
+theorem signature_index {language : LanguageDef.Source} {index : ℕ} {rule : GrammarRule}
     (found : language.terms[index]? = some rule) : (language.terms.map signature)[index]? = some (signature rule) := by
   simp [List.getElem?_map, found]
 
@@ -242,7 +242,7 @@ theorem selfSorted_iff (params : List TermParam) (kind : CollType) (category : S
   · rintro ⟨name, same⟩
     simp [same, singleSimple, simpleParts]
 
-theorem unitAuthored_iff (language : LanguageDef) (category : String) (unit : Option String) :
+theorem unitAuthored_iff (language : LanguageDef.Source) (category : String) (unit : Option String) :
     unitAuthored (language.terms.map signature) category unit = true ↔
       ∀ name, unit = some name → ∃ unitRule ∈ language.terms,
         unitRule.label = name ∧ unitRule.category = category ∧ unitRule.params = [] := by
@@ -258,7 +258,7 @@ theorem unitAuthored_iff (language : LanguageDef) (category : String) (unit : Op
       · rintro ⟨unitRule, member, label, category', params⟩
         exact ⟨unitRule, member, decide_eq_true label, decide_eq_true category', params⟩
 
-theorem algebraOf_iff (language : LanguageDef) {rule : GrammarRule} (member : rule ∈ language.terms)
+theorem algebraOf_iff (language : LanguageDef.Source) {rule : GrammarRule} (member : rule ∈ language.terms)
     (kind : CollType) (algebra : CollectionAlgebra) :
     algebraOf (language.terms.map signature) (signature rule) kind = some algebra ↔
       AlgebraRule language rule kind algebra := by
@@ -329,7 +329,7 @@ def sortedCheck (terms : List Signature) (free : List (String × TypeExpr)) (bou
     (lines : List (Typing × TypingLabel)) (pattern : Pattern) (category : String) : Bool :=
   certifies (typingRules terms) lines (.term free bound pattern (.base category))
 
-theorem sortedAt_iff (language : LanguageDef) (pattern : Pattern) (category : String) :
+theorem sortedAt_iff (language : LanguageDef.Source) (pattern : Pattern) (category : String) :
     SortedAt language pattern category ↔
       ∃ free bound lines, sortedCheck (language.terms.map signature) free bound lines pattern category = true := by
   constructor
@@ -351,7 +351,7 @@ def collectionTypedCheck (terms : List Signature) (s : Signature) (kind : CollTy
     certifies (typingRules terms) lines (.occurs kind element p.typeExpr) &&
       certifies (typingRules terms) lines (.term free bound (.collection kind elements none) (.collection kind element))
 
-theorem collectionTyped_sound (language : LanguageDef) {rule : GrammarRule} {kind : CollType}
+theorem collectionTyped_sound (language : LanguageDef.Source) {rule : GrammarRule} {kind : CollType}
     {elements : List Pattern} {parameter : ℕ} {element : TypeExpr} {free : List (String × TypeExpr)}
     {bound : List TypeExpr} {lines : List (Typing × TypingLabel)}
     (checked : collectionTypedCheck (language.terms.map signature) (signature rule) kind elements parameter element
@@ -365,7 +365,7 @@ theorem collectionTyped_sound (language : LanguageDef) {rule : GrammarRule} {kin
     typing_sound language (derivable_iff.mpr ⟨lines, both.2⟩)
   exact ⟨p, List.mem_of_getElem? found, element, occurs, freeTypes free, bound, typed⟩
 
-theorem collectionTyped_complete (language : LanguageDef) {rule : GrammarRule} {kind : CollType}
+theorem collectionTyped_complete (language : LanguageDef.Source) {rule : GrammarRule} {kind : CollType}
     {elements : List Pattern} (typed : CollectionTypedAt language rule kind elements) :
     ∃ parameter element free bound lines, collectionTypedCheck (language.terms.map signature) (signature rule) kind
       elements parameter element free bound lines = true := by
@@ -506,7 +506,7 @@ def derivedCheck (terms : List Signature) (source target : Pattern) (e : LawEvid
 
 section Laws
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 theorem typedBy_sound {e : LawEvidence} {kind : CollType} {elements : List Pattern}
     (checked : typedBy (language.terms.map signature) e kind elements = true) :

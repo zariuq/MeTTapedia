@@ -47,7 +47,7 @@ def baseRule : RewriteRule where
   right := zero
   premises := []
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "finite-recursive-receipts"
   types := ["Nat"]
   terms := [
@@ -184,7 +184,7 @@ def rule : RewriteRule where
   left := .collection .hashBag [zero] (some "tail")
   right := .collection .hashBag [] (some "tail")
   premises := []
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "source-rest-receipt"
   types := ["Term"]
   terms := [{label := "Zero", category := "Term", params := [], syntaxPattern := []}]

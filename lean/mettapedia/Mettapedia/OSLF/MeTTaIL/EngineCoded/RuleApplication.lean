@@ -321,24 +321,24 @@ theorem applyBindingsScoped_computable :
 /-! ## Rules without reflective data -/
 
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical in
-theorem matchPatternForRule_eq (language : LanguageDef) (rule : RewriteRule) (term : Pattern) :
+theorem matchPatternForRule_eq (language : LanguageDef.Source) (rule : RewriteRule) (term : Pattern) :
     matchPatternForRule language rule term = matchPattern rule.left term := by
   simp [matchPatternForRule, matchPatternForRuleUsing, ReflectiveSubstitution.matchingPresentationForRule?,
     ReflectiveSubstitution.reflectiveRuleForRule?]
 
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution in
-theorem applyBindingsForRule_eq (language : LanguageDef) (rule : RewriteRule) (bindings : Bindings) :
+theorem applyBindingsForRule_eq (language : LanguageDef.Source) (rule : RewriteRule) (bindings : Bindings) :
     applyBindingsForRule language rule bindings = applyBindingsScoped rule.left bindings 0 rule.right := by
   simp [applyBindingsForRule, applyRuleBindings]
 
 /-- **Matching a fixed rule against a term is computable on codes.** -/
-theorem matchPatternForRule_computable (language : LanguageDef) (rule : RewriteRule) :
+theorem matchPatternForRule_computable (language : LanguageDef.Source) (rule : RewriteRule) :
     CodeComputable fun term : Pattern => ReflectiveCanonical.matchPatternForRule language rule term :=
   (matchPattern_computable.comp (pair (const rule.left) id)).of_eq fun term =>
     (matchPatternForRule_eq language rule term).symm
 
 /-- **Building a fixed rule's reduct from bindings is computable on codes.** -/
-theorem applyBindingsForRule_computable (language : LanguageDef) (rule : RewriteRule) :
+theorem applyBindingsForRule_computable (language : LanguageDef.Source) (rule : RewriteRule) :
     CodeComputable fun bindings : Bindings => ReflectiveSubstitution.applyBindingsForRule language rule bindings :=
   (applyBindingsScoped_computable.comp (pair (pair (const rule.left) (pair id (const 0))) (const rule.right))).of_eq
     fun bindings => (applyBindingsForRule_eq language rule bindings).symm

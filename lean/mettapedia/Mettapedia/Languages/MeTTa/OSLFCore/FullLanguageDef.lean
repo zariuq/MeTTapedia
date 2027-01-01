@@ -9,9 +9,9 @@ public import Mettapedia.Languages.MeTTa.OSLFCore.Premises
 public meta import Mettapedia.Languages.MeTTa.OSLFCore.Premises
 
 /-!
-# MeTTa Full Legacy LanguageDef (First Spec-Facing Slice)
+# MeTTa Full Legacy LanguageDef.Source (First Spec-Facing Slice)
 
-This module provides a first `LanguageDef` client aimed at fuller MeTTa-style
+This module provides a first `LanguageDef.Source` client aimed at fuller MeTTa-style
 machine semantics:
 
 - explicit `State` sort
@@ -39,7 +39,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 This model is retained as a backward-compatible legacy profile while the active
 runtime-facing targets move toward HE/PeTTa-aligned profiles.
 -/
-def mettaFullLegacy : LanguageDef := {
+def mettaFullLegacy : LanguageDef.Source := {
   name := "MeTTaFullLegacyState",
   types := ["State", "Instr", "Atom", "Space"],
   terms := [
@@ -319,7 +319,7 @@ def mettaFullLegacy : LanguageDef := {
 }
 
 /-- Compatibility alias retained for downstream imports during migration. -/
-abbrev mettaFull : LanguageDef := mettaFullLegacy
+abbrev mettaFull : LanguageDef.Source := mettaFullLegacy
 
 /-- OSLF synthesis for the first full-legacy MeTTa language slice. -/
 def mettaFullLegacyOSLF := langOSLF mettaFullLegacy "State"

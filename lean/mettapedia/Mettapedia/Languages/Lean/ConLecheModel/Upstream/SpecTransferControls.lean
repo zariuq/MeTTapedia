@@ -125,8 +125,8 @@ theorem checkDecls_defn_any_name (pg : ProjGuardPolicy) (n : Lean.Name)
       [.defnDecl n 0 (.sort (.succ .zero)) (.sort .zero) .safe] = true := by
   have hq' : Check.quotNameB n = false := (Check.isQuotFamily_eq n) ▸ hq
   have hl : (Check.envOf [] false).lookup n = none := rfl
-  simp only [Check.checkDecls, Check.checkDecl, hl, hq', Option.isNone_none, Bool.not_false,
-    Bool.true_and, Bool.and_true, reduceCtorEq, ite_false]
+  simp only [Check.checkDecls, Check.checkDecl, Check.Decl.parametersB, hl, hq',
+    Option.isNone_none, Bool.not_false, Bool.true_and, Bool.and_true, reduceCtorEq, ite_false]
   cases pg <;> decide +kernel
 
 /-- **con-leche's basis pins Lean's own `Eq`**: the translation of `Eq` as Lean declares it passes
@@ -244,7 +244,7 @@ theorem empty_laws (V : Type u) [ConLeche.SetTheory V] (pg : ProjGuardPolicy) :
     ∃ M : SModel V, M.Models (admitted []).1 (admitted []).2 .safe ∧
       EnvClosed (admitted []).1 (admitted []).2 ∧ ProjLaws M pg (admitted []).1 :=
   FieldLawConLeche.specModel_laws_of_upstream (fuel := 0) rfl (fun _ h => nomatch h)
-    (fun h _ _ => nomatch h) empty_accepted
+    (fun _ _ h => nomatch h) (fun h _ _ => nomatch h) empty_accepted
 
 /-- The records of the standard prelude. -/
 def stdRecords : List ConstInfo := CheckDeclControls.stdPrelude.flatMap Check.Decl.infos
@@ -281,6 +281,34 @@ theorem stdPrelude_indexedFieldless {ctorNm : Lean.Name} {ctorU : Nat} {ctorTy :
   simp only [hn, hi, Bool.and_self, Bool.not_true, Bool.false_or, beq_iff_eq] at h
   exact h
 
+/-- **The structure of the standard prelude that is declared in `Prop` and has a field, `Nonempty`,
+shows its sort**, as the kernel computes: the premise of `specModel_laws_of_upstream` under the
+semantic policy holds there. -/
+theorem stdPrelude_propStructuresWritten :
+    FieldLawConLeche.PropStructuresWritten CheckDeclControls.stdPrelude := by
+  intro D hD t ht hti _ _ _ _
+  have h : (CheckDeclControls.stdPrelude.all fun d => match d with
+      | .inductDecl false D => (D.types.take D.norig).all fun t =>
+        !t.indices.isEmpty || (t.type.arity? D.nparams).isSome
+      | _ => true) = true := by
+    decide +kernel
+  have hd : (D.types.take D.norig).all (fun t =>
+      !t.indices.isEmpty || (t.type.arity? D.nparams).isSome) = true :=
+    List.all_eq_true.mp h _ hD
+  have hshown := List.all_eq_true.mp hd t ht
+  rw [hti] at hshown
+  simpa using hshown
+
+/-- **Negative control: a structure declared in `Prop` with a field that does not show its sort does
+not meet the premise**: its type is a constant, which may be defined to be `Prop`. -/
+theorem hiddenProp_not_written :
+    ¬ FieldLawConLeche.PropStructuresWritten [.inductDecl false
+      ⟨0, [], [⟨`P, .const `MyProp [], [], .zero, [⟨`P.mk, [],
+        [⟨.sort .zero, .sort .zero, .succ .zero, .nonrecursive⟩], []⟩], none⟩]⟩] := fun h => by
+  have := h _ (List.mem_singleton_self _) _ (List.mem_singleton_self _) rfl _ rfl
+    (List.cons_ne_nil _ _) (VLevel.equiv_def.mpr fun _ => rfl)
+  exact absurd this (by decide)
+
 /-- **The standard prelude has a model in the set semantics with the whole projection laws**,
 given con-leche's verified acceptance of its translation. -/
 theorem stdPrelude_laws_of_upstream (V : Type u) [ConLeche.SetTheory V] (pg : ProjGuardPolicy)
@@ -293,7 +321,8 @@ theorem stdPrelude_laws_of_upstream (V : Type u) [ConLeche.SetTheory V] (pg : Pr
           (admitted CheckDeclControls.stdPrelude).2 ∧
         ProjLaws M pg (admitted CheckDeclControls.stdPrelude).1 :=
   FieldLawConLeche.specModel_laws_of_upstream (CheckedHistory.standard_checked pg)
-    stdPrelude_noHole stdPrelude_indexedFieldless accepted
+    stdPrelude_noHole (fun _ => stdPrelude_propStructuresWritten) stdPrelude_indexedFieldless
+    accepted
 
 /-- **The standard prelude's model makes every judgment of the specification with its extensions
 hold**, given con-leche's verified acceptance of its translation: the indexed premise of
@@ -309,7 +338,8 @@ theorem stdPrelude_model_ext (V : Type u) [ConLeche.SetTheory V] (pg : ProjGuard
           (admitted CheckDeclControls.stdPrelude).2 U .safe Γ e₁ e₂ A →
         ∀ ns : List Nat, M.Holds ns Γ e₁ e₂ A :=
   FieldLawConLeche.specModel_of_upstream_ext (CheckedHistory.standard_checked pg)
-    stdPrelude_noHole stdPrelude_indexedFieldless accepted
+    stdPrelude_noHole (fun _ => stdPrelude_propStructuresWritten) stdPrelude_indexedFieldless
+    accepted
 
 /-- **The standard prelude proves no `False` with the extensions on**, given con-leche's verified
 acceptance of its translation and ω strongly inaccessible cardinals. -/
@@ -320,7 +350,8 @@ theorem stdPrelude_consistent_ext (hω : OmegaInaccessibles.{u}) (pg : ProjGuard
     ¬ ∃ e, TypedHasType ext pg (admitted CheckDeclControls.stdPrelude).1
       (admitted CheckDeclControls.stdPrelude).2 U .safe [] e falseExpr :=
   FieldLawConLeche.specConsistent_of_upstream_ext hω (CheckedHistory.standard_checked pg)
-    stdPrelude_noHole stdPrelude_indexedFieldless accepted ext U
+    stdPrelude_noHole (fun _ => stdPrelude_propStructuresWritten) stdPrelude_indexedFieldless
+    accepted ext U
 
 /-- **Every model of the standard prelude has its points constructed**, with no reference to
 con-leche: the structure-like families by `pointConstructedAt_of_admitted`, the indexed one,
@@ -356,7 +387,7 @@ theorem stdPrelude_unguarded_fails {V : Type u} [ConLeche.SetTheory V] (M : SMod
         M.proj nonemptyName 0 (appList (M.const nonemptyIntroName [1]) args) =
           args.getD 1 ConLeche.SetTheory.empty := by
   intro h
-  obtain ⟨-, -, -, hfound⟩ := admitted_blocks (fun _ h => nomatch h)
+  obtain ⟨-, -, -, -, hfound⟩ := admitted_blocks (fun _ h => nomatch h)
     (CheckedHistory.standard_checked .semEqZero) false CheckDeclControls.nonemptyDecl
     (by simp [CheckDeclControls.stdPrelude])
   -- the family and its constructor are members of their types

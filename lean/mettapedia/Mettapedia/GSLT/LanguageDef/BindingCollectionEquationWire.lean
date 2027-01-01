@@ -26,7 +26,7 @@ open Mettapedia.OSLF.Binding
 open Mettapedia.OSLF.Binding.WireCodec
 open EquationSemantics CollectionEquationFamily
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 def patternCodec := CertificateDataEncoding.patternCodec
 def patternsCodec := Codec.list patternCodec
@@ -95,7 +95,7 @@ def endpoints? (first second left right : Pattern) :
     Option (PLift (first = left ∧ second = right)) :=
   if same : first = left ∧ second = right then some ⟨same⟩ else none
 
-abbrev WitnessAt (language : LanguageDef) (category : String) (left right : Pattern) :=
+abbrev WitnessAt (language : LanguageDef.Source) (category : String) (left right : Pattern) :=
   {witness : DerivedGeneratorWitness language left right // (declaringRule witness).category = category}
 
 def castWitness {category : String} {first second left right : Pattern}
@@ -298,7 +298,7 @@ theorem get_putWitness {category : String} {left right : Pattern}
         endpoints?, and_self, castWitness]
       rfl
 
-def endpointCodec (language : LanguageDef) :
+def endpointCodec (language : LanguageDef.Source) :
     Codec (Σ context : List TypeExpr, Σ category : String,
       Term (signatureOf language) context (.base category) × Term (signatureOf language) context (.base category)) :=
   Codec.sigma (Codec.list Wire.typeCodec) (fun context =>
@@ -314,7 +314,7 @@ def putDeclaration (declaration : DeclaredAxiom language) : Data :=
 /-- Both endpoint terms are decoded at the submitted original context and
 category. Their source typing supplies exactly the sort premise used by the
 law reader; no external semantic guard is accepted. -/
-def getDeclaration (language : LanguageDef) : Data → Option (DeclaredAxiom language)
+def getDeclaration (language : LanguageDef.Source) : Data → Option (DeclaredAxiom language)
   | .pair endpointData witnessData => do
       let ⟨context, category, left, right⟩ ← (endpointCodec language).get endpointData
       let sorted : SortedAt language (erase left) category :=
@@ -335,13 +335,13 @@ theorem get_putDeclaration (declaration : DeclaredAxiom language) :
         SortedAt language (erase left) category) witness sameCategory]
       rfl
 
-def declarationCodec (language : LanguageDef) : Codec (DeclaredAxiom language) :=
+def declarationCodec (language : LanguageDef.Source) : Codec (DeclaredAxiom language) :=
   ⟨putDeclaration, getDeclaration language, get_putDeclaration⟩
 
 /-- Each decoded table entry contains its actual checked original law
 witness, including the declaring row and any alternative typed elaboration.
 The list preserves row order and multiplicity. -/
-def tableCodec (language : LanguageDef) : Codec (List (DeclaredAxiom language)) :=
+def tableCodec (language : LanguageDef.Source) : Codec (List (DeclaredAxiom language)) :=
   Codec.list (declarationCodec language)
 
 namespace Controls
@@ -362,8 +362,8 @@ def wrapperRule : GrammarRule where
   syntaxPattern := []
   collectionRepresentation := .wrapped
 
-def packetLanguage : LanguageDef :=
-  LanguageDef.ofCore "NestedKindPacket" ["Term"] [atomRule "A",atomRule "B",wrapperRule] [] []
+def packetLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "NestedKindPacket" ["Term"] [atomRule "A",atomRule "B",wrapperRule] [] []
 
 theorem language_valid : packetLanguage.validate = [] := by decide +kernel
 
@@ -520,8 +520,8 @@ def carrier (label : String) (rep : CollectionRepresentation) : GrammarRule wher
 def plain := carrier "Bare" .bare
 def named := carrier "Named" .wrapped
 
-def terms : LanguageDef :=
-  LanguageDef.ofCore "AlgebraEndpoints" ["Term"] [atomRule "A",plain,named] [] []
+def terms : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "AlgebraEndpoints" ["Term"] [atomRule "A",plain,named] [] []
 
 def element : Pattern := .apply "A" []
 def bareValue := collectionValue plain .hashBag [element]

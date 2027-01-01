@@ -127,7 +127,7 @@ def checks (p : Program) (t : Table) (sort : String) :=
 /-- All language metadata outside the rule table is immaterial to this
 qualification. A checked live snapshot applies to any reference language
 whose operational rule inventory is that exact ordered list. -/
-theorem qualified {p : Program} {t : Table} {l : LanguageDef} {sort : String}
+theorem qualified {p : Program} {t : Table} {l : LanguageDef.Source} {sort : String}
     (same : l.rewrites = t.rows) (ok : checks p t sort = true) : Physical.check p layout l sort = true := by
   let base := {p.language with rewrites := t.rows}
   have eq : l.rewrites = base.rewrites := same
@@ -182,7 +182,7 @@ theorem verify_iff (lib : ModuleProgram.Library) (d : LanguageDef.ModuleSource.D
     | ok t =>
       cases selected : d.atTheory which <;> simp [verify,build,readRows,selected,bind,Except.bind,throw,accept_iff]
 
-theorem native_value {p : Program} {t : Table} {l : LanguageDef} {sort : String} {term : Pattern}
+theorem native_value {p : Program} {t : Table} {l : LanguageDef.Source} {sort : String} {term : Pattern}
     (same : l.rewrites = t.rows) (ok : checks p t sort = true) (env : Engine.RelationEnv)
     (val : Control.StructuralValues.Value (V := Control.TermView.ofPattern) p.code.fields term)
     {free : FreeTypeContext} {bound} (typed : HasType p.language free bound term (.base sort))

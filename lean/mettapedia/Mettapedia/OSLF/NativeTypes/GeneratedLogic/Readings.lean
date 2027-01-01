@@ -46,7 +46,7 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern)
 
-variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (present canon : Pattern → Pattern)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (present canon : Pattern → Pattern)
 
 /-! ## The structure of a reading -/
 

@@ -125,7 +125,7 @@ theorem reserved : Reserved d.symbols := by
   rw [beq_iff_eq,beq_iff_eq]
   exact (d.operations x).2.2
 
-def checkGroup (l k : Syntax.LanguageDef) (kind : CollType) :=
+def checkGroup (l k : Syntax.LanguageDef.Source) (kind : CollType) :=
   match (compatible l).group () kind [] none with
   | none => true
   | some (unit,_) =>
@@ -140,7 +140,7 @@ theorem reflects_iff (unit : Option String) :
     simp only [Option.all_some,Names.unique_iff,ReflectsUnit,Option.map_some,Option.some.injEq]
     exact ⟨fun ok c eq => (ok _ eq.symm).symm,fun ok c eq => (ok _ eq.symm).symm⟩
 
-theorem group_iff (l k : Syntax.LanguageDef) (kind : CollType) :
+theorem group_iff (l k : Syntax.LanguageDef.Source) (kind : CollType) :
     d.checkGroup l k kind = true ↔ ∀ unit,
       (compatible l).group () kind [] none = some (unit,()) →
       (compatible k).group () kind [] none = some (unit.map d.symbols.constructor,()) ∧
@@ -152,10 +152,10 @@ theorem group_iff (l k : Syntax.LanguageDef) (kind : CollType) :
     obtain ⟨u,⟨⟩⟩ := p
     simp [reflects_iff]
 
-def groups (l k : Syntax.LanguageDef) :=
+def groups (l k : Syntax.LanguageDef.Source) :=
   [CollType.vec,.hashBag,.hashSet].all (d.checkGroup l k)
 
-theorem groups_iff (l k : Syntax.LanguageDef) :
+theorem groups_iff (l k : Syntax.LanguageDef.Source) :
     d.groups l k = true ↔ FrameAction d.symbols id (compatible l) (compatible k) := by
   rw [groups,List.all_eq_true]
   constructor
@@ -182,11 +182,11 @@ theorem included_iff {α : Type} [DecidableEq α] (f : α → α) (xs ys : List 
   change _ ↔ ∀ x ∈ xs, f x ∈ ys
   simp [included]
 
-def positionsOk (l k : Syntax.LanguageDef) :=
+def positionsOk (l k : Syntax.LanguageDef.Source) :=
   (List.finRange l.rewrites.length).all fun i =>
     decide (k.rewrites[d.position i.val]? = some (mapRewriteRule d.symbols (l.rewrites.get i)))
 
-theorem positions_iff (l k : Syntax.LanguageDef) :
+theorem positions_iff (l k : Syntax.LanguageDef.Source) :
     d.positionsOk l k ↔ ∀ i r, l.rewrites[i]? = some r →
       k.rewrites[d.position i]? = some (mapRewriteRule d.symbols r) := by
   simp only [positionsOk,List.all_eq_true,List.mem_finRange,forall_const,decide_eq_true_eq]
@@ -196,7 +196,7 @@ theorem positions_iff (l k : Syntax.LanguageDef) :
     exact ok ⟨i,bound⟩
   · exact fun ok i => ok _ _ (List.getElem?_eq_some_iff.mpr ⟨i.isLt,rfl⟩)
 
-def verify (l k : Syntax.LanguageDef) :=
+def verify (l k : Syntax.LanguageDef.Source) :=
   decide (d.symbols.relation "eq" = "eq") &&
     d.groups l k &&
     included (mapTypeDecl d.symbols) l.types k.types &&
@@ -204,7 +204,7 @@ def verify (l k : Syntax.LanguageDef) :=
     included (mapEquation d.symbols) l.equations k.equations &&
     d.positionsOk l k
 
-structure Admitted (l k : Syntax.LanguageDef) : Prop where
+structure Admitted (l k : Syntax.LanguageDef.Source) : Prop where
   fixed : d.symbols.relation "eq" = "eq"
   frames : FrameAction d.symbols id (compatible l) (compatible k)
   types : ∀ t, List.Mem t l.types → List.Mem (mapTypeDecl d.symbols t) k.types
@@ -213,17 +213,17 @@ structure Admitted (l k : Syntax.LanguageDef) : Prop where
   sites : ∀ i r, l.rewrites[i]? = some r →
     k.rewrites[d.position i]? = some (mapRewriteRule d.symbols r)
 
-theorem verify_iff (l k : Syntax.LanguageDef) :
+theorem verify_iff (l k : Syntax.LanguageDef.Source) :
     d.verify l k = true ↔ d.Admitted l k := by
   simp only [verify,Bool.and_eq_true,decide_eq_true_eq,groups_iff,included_iff,positions_iff]
   exact ⟨fun ⟨⟨⟨⟨⟨b,c⟩,e⟩,g⟩,h⟩,i⟩ => ⟨b,c,e,g,h,i⟩,
     fun h => ⟨⟨⟨⟨⟨h.fixed,h.frames⟩,h.types⟩,h.terms⟩,h.equations⟩,h.sites⟩⟩
 
-def Admitted.presentation {d : Table} {l k : Syntax.LanguageDef} (a : d.Admitted l k) :
+def Admitted.presentation {d : Table} {l k : Syntax.LanguageDef.Source} (a : d.Admitted l k) :
     PresentationMap Engine.RelationEnv.empty Engine.RelationEnv.empty l k :=
   ⟨d.symbols,⟨d.reserved,.empty a.fixed,d.position,a.sites⟩,a.types,a.terms,a.equations⟩
 
-def read (l k : Syntax.LanguageDef) :
+def read (l k : Syntax.LanguageDef.Source) :
     Option (PresentationMap Engine.RelationEnv.empty Engine.RelationEnv.empty l k) :=
   if ok : d.verify l k then
     some ((d.verify_iff l k).mp ok).presentation

@@ -39,23 +39,23 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 
 /-- The neutral element for the portfolio of certified decision procedures. -/
-def noDecider {env : RelationEnv} {language : LanguageDef} {reading : LanguageReading} : Decider env language reading where
+def noDecider {env : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading} : Decider env language reading where
   decide _ _ := none
   exact decided := by cases decided
 
 /-- Pair the canonical forms with a decider at their actual reading. In particular
 an interpreted rule action such as ρ's does not require comparing functions for equality. -/
-structure CertifiedProfile (language : LanguageDef) (fuel : ℕ) (env : RelationEnv := RelationEnv.empty) where
+structure CertifiedProfile (language : LanguageDef.Source) (fuel : ℕ) (env : RelationEnv := RelationEnv.empty) where
   forms : CanonicalForms env language fuel
   decider : ℕ → Decider env language forms.reading := fun _ => noDecider
 
 /-- A language with a profile at every premise fuel where coverage has been proved. -/
 structure Certified where
   name : String
-  language : LanguageDef
+  language : LanguageDef.Source
   profile : (fuel : ℕ) → Option (CertifiedProfile language fuel)
 
-def atFuel {language : LanguageDef} (certifiedFuel : ℕ) (forms : CanonicalForms RelationEnv.empty language certifiedFuel)
+def atFuel {language : LanguageDef.Source} (certifiedFuel : ℕ) (forms : CanonicalForms RelationEnv.empty language certifiedFuel)
     (fuel : ℕ) : Option (CertifiedProfile language fuel) :=
   if same : certifiedFuel = fuel then some { forms := same ▸ forms } else none
 
@@ -68,7 +68,7 @@ def rhoProfileIn (env : RelationEnv) : (fuel : ℕ) → Option (CertifiedProfile
 def rhoProfile := rhoProfileIn RelationEnv.empty
 
 /-- In a supplied environment install only profiles proved for that environment. -/
-def certifiedProfileIn (env : RelationEnv) (language : LanguageDef) (fuel : ℕ) :
+def certifiedProfileIn (env : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) :
     Option (CertifiedProfile language fuel env) :=
   if same : rhoCalc = language then same ▸ rhoProfileIn env fuel else none
 
@@ -91,7 +91,7 @@ def certified : List Certified :=
    ⟨"wrapped", CanonicalUnwrapControls.wrapped, atFuel 2 CanonicalUnwrapControls.wrapForms⟩]
 
 /-- Selection by equality of the whole authored presentation, including its rules and binding declarations. -/
-def certifiedProfileOf (language : LanguageDef) (fuel : ℕ) : Option (CertifiedProfile language fuel) :=
+def certifiedProfileOf (language : LanguageDef.Source) (fuel : ℕ) : Option (CertifiedProfile language fuel) :=
   go certified
 where
   go : List Certified → Option (CertifiedProfile language fuel)

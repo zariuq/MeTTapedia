@@ -92,7 +92,7 @@ end Reverse
 
 section Extend
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {unit : Option String} {bound : List TypeExpr} {rewrite : RewriteRule}
 
 /-- **A match with a rest, and the same match beside other members**: the values of all other unknowns stay, and the
@@ -280,7 +280,7 @@ theorem depth_memberContext (rule : GrammarRule) (kind : CollType) (before after
   cases rule.collectionRepresentation <;> simp [depth]
 
 /-- **The place is a member of a collection `{...}`.** -/
-def AtMember (language : LanguageDef) (rule : GrammarRule) (kind : CollType) (bound : List TypeExpr) (type : TypeExpr)
+def AtMember (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType) (bound : List TypeExpr) (type : TypeExpr)
     (context : OneHoleContext) (focus : Pattern) (inner : List TypeExpr) (holeType : TypeExpr) : Prop :=
   holeType = .base rule.category ∧ ∃ outer before after, context = outer.comp (memberContext rule kind before after) ∧
     TypedAt language FreeTypeContext.empty (written rule kind (before ++ focus :: after) none) outer bound type inner
@@ -288,7 +288,7 @@ def AtMember (language : LanguageDef) (rule : GrammarRule) (kind : CollType) (bo
 
 /-- **One use of a law or of an equation at a place that is needed**: an equation between collections `{...}` that hands
 on the rest is not used at a member of such a collection. -/
-inductive Move (relations : RelationEnv) (language : LanguageDef) (rule : GrammarRule) (kind : CollType)
+inductive Move (relations : RelationEnv) (language : LanguageDef.Source) (rule : GrammarRule) (kind : CollType)
     (bound : List TypeExpr) (type : TypeExpr) : Pattern → Pattern → Prop where
   | law (context : OneHoleContext) {redex contractum : Pattern} {inner : List TypeExpr} {holeType : TypeExpr}
       (place : TypedAt language FreeTypeContext.empty redex context bound type inner holeType)
@@ -306,7 +306,7 @@ inductive Move (relations : RelationEnv) (language : LanguageDef) (rule : Gramma
 
 section Moves
 
-variable {relations : RelationEnv} {language : LanguageDef} {rule : GrammarRule} {kind : CollType}
+variable {relations : RelationEnv} {language : LanguageDef.Source} {rule : GrammarRule} {kind : CollType}
   {unit : Option String} {bound : List TypeExpr} {type : TypeExpr}
 
 theorem fill_facts {focus : Pattern} : ∀ {context : OneHoleContext},

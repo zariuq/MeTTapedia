@@ -23,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.ReflectionExtension
 open Canonical CanonicalSupport LanguageDefCanonicalSection LanguageDefGSLT
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem quote_hasSort (inventory : CanonicalInventory language)
     {free : FreeTypeContext} {bound : List TypeExpr} {process : Pattern}

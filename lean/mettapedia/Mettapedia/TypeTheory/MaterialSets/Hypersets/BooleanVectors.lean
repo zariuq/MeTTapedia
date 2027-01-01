@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Data.List.OfFn
-
 public import Mettapedia.TypeTheory.IndexedPolynomialVectorRepresentation
 public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
 
@@ -88,23 +86,60 @@ def model (n : ℕ) : (Fin n → Bool) ≃ {x : HSet.{0} // x ∈ carrier n} whe
   left_inv := bits_code
   right_inv x := Subtype.ext (code_bits _ x.property)
 
-def tabulate (n : ℕ) : ListVector Bool n ≃ (Fin n → Bool) where
-  toFun xs i := xs.val.get (Fin.cast xs.property.symm i)
-  invFun f := ⟨List.ofFn f, List.length_ofFn⟩
-  left_inv := by
-    rintro ⟨xs, rfl⟩
-    exact Subtype.ext (List.ofFn_get xs)
-  right_inv := by
-    intro f
-    funext i
-    simp
-
 def vectorModel (n : ℕ) : VectorP Bool n ≃ {x : HSet.{0} // x ∈ carrier n} :=
-  ((listRepresentation Bool).toEquiv .star n).trans ((tabulate n).trans (model n))
+  (entries n).trans (model n)
 
 theorem vector_index (xs : VectorP Bool n) (k : ℕ) :
     (vectorModel n xs).val ∈ carrier k ↔ n = k :=
   at_index (tabulate n (encode n xs)) k
+
+/-- A position in the material output answers exactly the predicate
+applied to the corresponding entry of the input. -/
+theorem mapped_bit {A : Type*} (f : A → Bool) (x : VectorP A n) (i : Fin n) :
+    ordinal i.val ∈ (vectorModel n (mapEntries f n x)).val ↔ f (entries n x i) = true := by
+  rw [← entry_map f x i]
+  exact bit (entries n (mapEntries f n x)) i
+
+/-- Keeping a subset of the input entries is sufficient for all queried
+bits precisely when the requested positions are retained or the predicate
+has constant value. Necessity includes empty vectors and empty alphabets. -/
+theorem retain_iff {A : Type*} (f : A → Bool) (keep want : Set (Fin n)) :
+    (∀ x y : VectorP A n, (∀ i ∈ keep, entries n x i = entries n y i) →
+      ∀ i ∈ want, (ordinal i.val ∈ (vectorModel n (mapEntries f n x)).val ↔
+                    ordinal i.val ∈ (vectorModel n (mapEntries f n y)).val)) ↔
+    want ⊆ keep ∨ ∀ a b, f a = f b := by
+  have key := read_map_iff (id : A → A) f keep want
+  simp only [entry_map, id] at key
+  simp only [mapped_bit, Bool.eq_iff_iff.symm]
+  rw [key]
+  constructor
+  · intro h
+    by_cases hw : want ⊆ keep
+    · exact Or.inl hw
+    · right
+      intro a b
+      by_contra diff
+      apply hw
+      intro i hi
+      by_contra outside
+      exact diff (h i hi a b fun inside => (outside inside).elim)
+  · rintro (kept | constant) i hi a b e
+    · exact congrArg f (e (kept hi))
+    · exact constant a b
+
+theorem identity_needs_all (keep want : Set (Fin n)) :
+    (∀ x y : VectorP Bool n, (∀ i ∈ keep, entries n x i = entries n y i) →
+      ∀ i ∈ want, (ordinal i.val ∈ (vectorModel n (mapEntries id n x)).val ↔
+                    ordinal i.val ∈ (vectorModel n (mapEntries id n y)).val)) ↔
+    want ⊆ keep := by
+  rw [retain_iff]
+  exact or_iff_left fun h => Bool.false_ne_true (h false true)
+
+#print axioms Mettapedia.TypeTheory.IndexedPolynomial.VectorRepresentation.length_after_map
+#print axioms Mettapedia.TypeTheory.IndexedPolynomial.VectorRepresentation.read_map_iff
+#print axioms mapped_bit
+#print axioms retain_iff
+#print axioms identity_needs_all
 
 end
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.BooleanVectors

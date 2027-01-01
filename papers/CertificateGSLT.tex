@@ -50,7 +50,7 @@
 \begin{abstract}
 A \CertificateGSLT{} is a validated inference presentation --- a finite family of
 judgment forms and generating rules layered over a validated
-\code{LanguageDef} syntax --- regarded as a finite presentation of a
+\code{LanguageDef.Source} grammar --- regarded as a finite presentation of a
 proof-relevant multisorted theory.  We present a Lean~4 formalization of the
 category theory and executable proof checking of such presentations.  The
 development contains: a strict rule-retaining preorder of presentations whose
@@ -97,7 +97,7 @@ constructible-duality logic, or a colimit of all languages.
 \section{Introduction}
 \label{sec:intro}
 
-A validated \code{LanguageDef} finitely presents a language through its
+A validated \code{LanguageDef.Source} presents a language through its
 sorts, constructors, binders, equations and rewrite rules.  These determine
 the terms, equations and steps of a \emph{graph-structured lambda theory}
 (\GSLT{}). The same presentation can supply a parser, a rewrite engine
@@ -120,12 +120,13 @@ generic checker over validated presentations suffices, and that the
 interpretation, semantic realization) form categorical structure worth
 proving once, at the framework level.
 
-Concretely, a \CertificateGSLT{} is presented by a validated inference
-presentation: judgments and rules are additional fields of the same
-authoritative \code{LanguageDef} that carries the syntax, so there is no
-second syntax authority, and judgments are ordinary \code{Pattern} terms of
-the shared syntax IR.  The generic checker consumes exactly this data.
-Everything in this paper is stated and proved against that boundary.
+In Lean, \code{LanguageDef calculusLayer} pairs a source grammar with
+judgment declarations, inference rules and an optional conversion
+interface. The checker uses the flat record \code{CalculusLanguageDef}.
+The equivalence \code{CalculusLanguageDef.equivExtended} converts between
+the two representations in both directions. Judgments use the same
+\code{Pattern} syntax as terms. Checking the proof calculus is a separate
+operation from issuing a \code{CoreLanguageDef} for reduction.
 
 \subsection{Contributions}
 
@@ -232,7 +233,7 @@ the verification statement.
     v
 CertificateGSLT ------ generic proof-checkable semantics of presentations
     |    |
-    |    +-----> MeTTaIL companion (LanguageDef, engines, instances)
+    |    +-----> MeTTaIL companion (source syntax, engines, instances)
     |    +-----> Metamath / MM0 instantiation targets
     |
     +----------> CeTTa / Prime proof packs, MettaKernel curriculum
@@ -244,29 +245,29 @@ CertificateGSLT ------ generic proof-checkable semantics of presentations
 
 The trusted boundary is the generic inference checker
 (\codepath{Mettapedia/GSLT/LanguageDef/InferenceChecker.lean}).  A
-\code{Presentation} is a derived view of the proof-calculus fields of the
-authoritative \code{LanguageDef}: a list of judgment declarations (outer
-head and arity) and a list of \code{RuleSchema} values, each with declared
+\code{CalculusLanguageDef} supplies the source grammar, a list of judgment
+declarations (outer head and arity) and a list of \code{RuleSchema} values,
+each with declared
 metavariables, ordered premises, and one conclusion, all over the shared
 \code{Pattern} syntax.
 
-Validation is two-stage.  V1 fixes the instantiation discipline: every
+Local validation fixes the instantiation discipline. Every
 metavariable has one exact occurrence depth, instantiation replaces only
 declared free metavariables at that depth, collection-rest metavariables are
 rejected, and binder metadata must be canonical --- no implicit lifting is
-performed.  V2 adds the finite structural judgment signature: every premise
+performed. The checker also validates the judgment signature. Every premise
 and conclusion resolves against a declared judgment head and arity, and
 fixed nested constructor occurrences resolve against the underlying
-\code{LanguageDef}.  A \code{ValidatedPresentation} is a presentation with
-\code{isValidV2 = true}, and
+\code{LanguageDef.Source}. A \code{ValidatedCalculusLanguageDef} carries
+the definition and a proof that \code{isValid = true}, including validation
+of any declared conversion interface.
 
 \begin{lstlisting}
 structure Object where
-  presentation : ValidatedPresentation
+  definition : ValidatedCalculusLanguageDef
 \end{lstlisting}
 
-\noindent
-is the object of every category in this paper
+The categories in this paper share this object type
 (\codepath{Mettapedia/GSLT/LanguageDef/CertificateGSLT.lean}).
 
 Three layers of proof data sit over an object, from trusted to untrusted:
@@ -363,11 +364,12 @@ ordered context $\Gamma$ of premise \emph{occurrences}
 (\codepath{Mettapedia/GSLT/LanguageDef/CertificateGSLTOpen.lean}):
 
 \begin{lstlisting}
-inductive OpenDerivation (P : ValidatedPresentation)
+inductive OpenDerivation (P : ValidatedCalculusLanguageDef)
     (context : List Pattern) : Pattern -> Type where
   | assumption (index : Fin context.length) :
       OpenDerivation P context (context.get index)
-  | byRule (i : RuleInstance) (application : RuleApplication P i ps c)
+  | byRule (i : RuleInstance) {ps : List Pattern} {c : Pattern}
+      (application : RuleApplication P i ps c)
       (children : OpenDerivationList P context ps) :
       OpenDerivation P context c
 \end{lstlisting}
@@ -745,7 +747,7 @@ counterexample \code{congruence\_is\_not\_free} exhibits a language with
 $a\to b$ but no step $f(a)\to f(b)$, permanently excluding that convention.
 
 The corrected generator is fail-closed at the premise boundary.  A
-\code{DirectTraceLanguage} packages a \code{LanguageDef} with evidence that
+\code{DirectTraceLanguage} packages a \code{LanguageDef.Source} with evidence that
 every rewrite premise belongs to the directly translated congruence
 fragment.  Only this proof-carrying source is accepted by
 \code{stepPresentation}; a language containing a relation-query premise is
@@ -763,7 +765,7 @@ gate: it checks metavariable depths, collection-rest freedom, constructor
 references, and judgment signatures.
 
 The collection-rest theorem is another exact format boundary.
-\code{isValidV2\_eq\_false\_of\_collectionRest\_rule} proves that a schema
+\code{isValid\_eq\_false\_of\_collectionRest\_rule} proves that a schema
 containing a bag-rest pattern cannot enter the current checker.  This does
 not place bag semantics beyond \CertificateGSLT{}: one may present decomposition
 and exchange as explicit inference, or extend the checker with a verified
@@ -1154,9 +1156,9 @@ refinement of the Boolean lanes, not a consequence of the present theorems.
 \label{sec:applications}
 
 \paragraph{\MeTTaIL{}-authored presentations.}
-Because judgments and rules are fields of \code{LanguageDef}, every authored
-\GSLT{} presentation that declares them is already a \CertificateGSLT{} object;
-the companion \code{MeTTaIL.tex} describes the authoring pipeline.  The
+Once the checker accepts a \code{CalculusLanguageDef}, its validated
+definition gives a \CertificateGSLT{} object. The companion
+\code{MeTTaIL.tex} describes the authoring pipeline. The
 framework then supplies, without further authorship: a proof calculus with
 substitution, an interpretation category, model pullback, and two checked
 evidence formats.
@@ -1289,7 +1291,7 @@ assumed.
   authored proof systems compiled into the shared IR, but it is not yet a
   category of arbitrary syntax translations.  The next layer adds syntax-
   and judgment-translating interpretations over the existing structural
-  \code{LanguageDef} morphisms, with the same transport theorems.
+  morphisms of source presentations, with the same transport theorems.
 \item \textbf{Interpretation of artifacts by rule templates.}  Premise-hole
   substitution of checked artifacts is constructed
   (\S\ref{sec:dagsubstitution}), with exact expansion and additive compact

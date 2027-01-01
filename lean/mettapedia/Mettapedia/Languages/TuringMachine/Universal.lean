@@ -255,7 +255,7 @@ def edgeLeftRule : RewriteRule where
     (some "rest")
 
 /-- **The universal theory.**  Its rewrites mention no table. -/
-def universalTheory : LanguageDef :=
+def universalTheory : LanguageDef.Source :=
   { name := "UniversalTuringMachine"
     types := ["State", "Symbol", "Cells", "Tape", "Move", "Soup"]
     terms := universalTerms
@@ -269,15 +269,15 @@ def universalReferences : List (String × Nat) :=
 
 theorem universalReferences_declared :
     ∀ reference ∈ universalReferences,
-      LanguageDef.referenceDeclared universalTerms reference = true := by
+      LanguageDef.Source.referenceDeclared universalTerms reference = true := by
   decide
 
 /-- Discharge the obligations of one of the four rules. -/
 local macro "validate_universal_rule" : tactic =>
   `(tactic|
-    (apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    (apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
      · rfl
-     · simp [universalTheory, ruleContext, LanguageDef.typeNames, TypeExpr.baseNames,
+     · simp [universalTheory, ruleContext, LanguageDef.Source.typeNames, TypeExpr.baseNames,
          TypeDecl.plain]
      · intro reference membership
        apply universalReferences_declared
@@ -293,14 +293,14 @@ local macro "validate_universal_rule" : tactic =>
        tauto
      · intro context
        simp [universalTheory, universalTerms, mixConstructor, ruleContext, rowPattern, row,
-         run, tapeAt, cell, emptyCells, moveTerm, symbolTerm, LanguageDef.validateRulePatterns,
+         run, tapeAt, cell, emptyCells, moveTerm, symbolTerm, LanguageDef.Source.validateRulePatterns,
          Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-         LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-         LanguageDef.patternBinderNames]))
+         LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+         LanguageDef.Source.patternBinderNames]))
 
 /-- The theory passes the declaration gate. -/
 theorem universalTheory_validate_eq_nil : universalTheory.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · show (["State", "Symbol", "Cells", "Tape", "Move", "Soup"] : List String).Nodup
     decide

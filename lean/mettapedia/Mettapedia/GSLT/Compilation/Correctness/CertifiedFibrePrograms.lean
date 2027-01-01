@@ -61,8 +61,8 @@ def symbols : Phase → List GrammarRule
   | .source => [symbol "A" "a",symbol "B" "b"]
   | .receiver => [symbol "C" "c"]
 
-def program (i : Phase) : LanguageDef :=
-  LanguageDef.ofCore ("Fibres." ++ i.title) [.plain "T"]
+def program (i : Phase) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows ("Fibres." ++ i.title) [.plain "T"]
     (i.symbols ++ [wrapper,ask,symbol "Done" "done"]) []
     [simple "Left" (i.value 0),simple "Right" (i.value 1),i.query false,i.query true]
 

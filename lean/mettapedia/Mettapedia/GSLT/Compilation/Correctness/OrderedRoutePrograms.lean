@@ -24,15 +24,15 @@ open ContextualReduction (Observation segment)
 open EvaluationScopedValues (scope)
 open Engine (RelationEnv)
 
-def localCalls (v : View) (E : RelationEnv) (L : LanguageDef) (c : Call) :=
+def localCalls (v : View) (E : RelationEnv) (L : LanguageDef.Source) (c : Call) :=
   (read v E L c).map calls
 
-variable {E F : RelationEnv} {L K : LanguageDef}
+variable {E F : RelationEnv} {L K : LanguageDef.Source}
     {a : Call} {r : Route} {v : View} {ms : List Mark}
 
 namespace Route
 
-inductive Aligned (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef) : Call → Prop
+inductive Aligned (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef.Source) : Call → Prop
   | node {c : Call} {cs : List Call} :
       r.Fits c → localCalls v E L c = some cs →
       (∀ d ∈ cs, Aligned v r E L d) → Aligned v r E L c

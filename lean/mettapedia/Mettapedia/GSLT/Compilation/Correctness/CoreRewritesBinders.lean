@@ -49,7 +49,7 @@ open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.OSLF.Binding.ContextualFamily (Assignment Judgment)
 open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm)
 open Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms (Bodies toFamily)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr Pattern RewriteRule RuleBindingSpec Premise
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr Pattern RewriteRule RuleBindingSpec Premise
   ScopedStepPremise GrammarRule TermParam TypeDecl)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax (signatureOf erase)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration (metaArities)
@@ -63,7 +63,7 @@ section BinderClass
 open Mettapedia.OSLF.MeTTaIL.Match (captureDepth)
 open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (captureSpine)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- **The binders and endpoints of a premise under binders**: a step premise, under its local binders, from a
 metavariable to a metavariable. -/
@@ -126,7 +126,7 @@ open Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule (alignBodies)
 open Mettapedia.GSLT.Compilation.ScopedStepInference (premiseOperand)
 open Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms (toListSchema list_roundtrip)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- **The contextual instance of a rule's side at an ambient context is its scoped instantiation** there. -/
 theorem instance_eq_scoped {rule : RewriteRule} {spec : RuleBindingSpec} {Γ : List TypeExpr} {sort : TypeExpr}
@@ -299,7 +299,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.RawInstantiatio
 open Mettapedia.GSLT.Compilation.ScopedStepInference (premiseOperand)
 open Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms (toListSchema)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 theorem binderEndpoints_eq_some {premise : Premise} {binders : List TypeExpr} {x y : String} :
     binderEndpoints premise = some (binders, x, y) ↔ ∃ ρ, premise = .scopedStep ⟨binders, ρ, .fvar x, .fvar y⟩ := by
@@ -665,7 +665,7 @@ theorem ruleReduct?_eq_of_reduct?_ambient {rule : RewriteRule} {spec : RuleBindi
 /-- **The premises of a rule of the binder class hold** from bindings holding each source's value and no target,
 when each source steps to its target's value under the premise's binders: each premise steps its source in place,
 at the depth it is captured at, and binds its target to the result. -/
-theorem premisesValid_binder {relEnv : Engine.RelationEnv} {language : LanguageDef} {sites : Pattern} :
+theorem premisesValid_binder {relEnv : Engine.RelationEnv} {language : LanguageDef.Source} {sites : Pattern} :
     ∀ (premises : List Premise) (steps : List (String × Pattern × String × Pattern)) (bindings : Bindings),
       List.Forall₂ (fun premise (step : String × Pattern × String × Pattern) =>
           (∃ binders ρ, premise = .scopedStep ⟨binders, ρ, .fvar step.1, .fvar step.2.2.1⟩ ∧
@@ -1060,7 +1060,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.AmbientCorrespo
 open Mettapedia.GSLT.Compilation.ScopedStepInference (premiseOperand)
 open Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms (toListSchema list_roundtrip)
 
-variable {language : LanguageDef} {n : Fin language.rewrites.length} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {n : Fin language.rewrites.length} {ty : TypeExpr}
 
 /-- A term erasing to a bound variable is that variable. -/
 theorem var_of_erase_bvar {bound : List TypeExpr} {sort : TypeExpr} :
@@ -1262,7 +1262,7 @@ open Mettapedia.OSLF.MeTTaIL.Match (Bindings captureDepth mergeBindings)
 /-- **The premises of a rule of the binder class, read back from their witnesses.** Valid witnesses for premises
 under binders, from bindings holding each source and no target, step each source's value, read in place under the
 premise's binders, to a candidate by a smaller witness, and bind each target to its candidate, in order. -/
-theorem premisesValid_binder_inv {relEnv : Engine.RelationEnv} {language : LanguageDef} {sites : Pattern} :
+theorem premisesValid_binder_inv {relEnv : Engine.RelationEnv} {language : LanguageDef.Source} {sites : Pattern} :
     ∀ (premises : List Premise) (witnesses : List ReferenceStep.Witness) (bindings final : Bindings),
       ReferenceStep.Fixed.PremisesValid relEnv language sites bindings premises witnesses final →
       (∀ premise ∈ premises, ∃ binders x y ρ, premise = .scopedStep ⟨binders, ρ, .fvar x, .fvar y⟩ ∧
@@ -1378,7 +1378,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.RawInstantiatio
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.AmbientCorrespondence (AmbientBodies
   scopedInstantiation scopedArguments emptyAmbientSub input_capture_canonical_iff input_action_canonical_iff)
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec} {ambient : List TypeExpr}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec} {ambient : List TypeExpr}
 
 theorem erase_cast_ctx {first second : List TypeExpr} {sort : TypeExpr} (same : first = second)
     (term : Term (signatureOf language) first sort) : erase (castTermCtx same term) = erase term := by
@@ -2123,7 +2123,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.AmbientCorrespo
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.AmbientMatching (authored_left_match_canonical_iff)
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification (CanonicalObject)
 
-variable {language : LanguageDef} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {ty : TypeExpr}
 
 /-- **The scoped matcher reads at every ambient context**: a scoped match of a canonical object of any ambient
 context reads canonical bodies at that context, which the match captures and every extension of which instantiates
@@ -2627,7 +2627,7 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting (RuleTypesRedexesOn instanceCon
 open Mettapedia.OSLF.MeTTaIL.GeneralPremise.SchemaTyping (checkSchemaType declaredDomains
   checkSchemaType_complete_of_object)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- **Why the core does not read a rule.** -/
 inductive CoreRefusal where
@@ -2664,12 +2664,12 @@ theorem headLabel?_eq_some {pattern : Pattern} {label : String} (headed : headLa
   exact ⟨_, by rw [headed]⟩
 
 /-- The sorts of the objects a left side headed by `label` matches: the categories of the constructors so labelled. -/
-def redexSorts (language : LanguageDef) (label : String) : List TypeExpr :=
+def redexSorts (language : LanguageDef.Source) (label : String) : List TypeExpr :=
   (language.terms.filter fun rule => rule.label == label).map fun rule => .base rule.category
 
 /-- The core's refusal of a rule at one sort, if any. A side that does not elaborate is refused as untyped when the
 sort check of its source fails there, and as uncompiled otherwise. -/
-def refusalAt? (language : LanguageDef) (n : Fin language.rewrites.length) (sort : TypeExpr) :
+def refusalAt? (language : LanguageDef.Source) (n : Fin language.rewrites.length) (sort : TypeExpr) :
     Option CoreRefusal :=
   match Authored.read language n sort with
   | some source => if binderRule source then none else some (.outsideClass sort)
@@ -2686,7 +2686,7 @@ def refusalAt? (language : LanguageDef) (n : Fin language.rewrites.length) (sort
       else some (.premiseUnread sort)
 
 /-- **The core reading of a rule**: its refusal, if any, checked at every sort of its redexes. -/
-def coreRefusal? (language : LanguageDef) (n : Fin language.rewrites.length) : Option CoreRefusal :=
+def coreRefusal? (language : LanguageDef.Source) (n : Fin language.rewrites.length) : Option CoreRefusal :=
   match (language.rewrites.get n).bindings with
   | none => some .undeclared
   | some spec =>
@@ -2864,7 +2864,7 @@ end CoreReading
 /-! ## Reference steps of a language, by inversion -/
 
 /-- A pattern that no rule matches does not step. -/
-theorem stuck_of_unmatched_in {relEnv : Engine.RelationEnv} {language : LanguageDef} {source : Pattern}
+theorem stuck_of_unmatched_in {relEnv : Engine.RelationEnv} {language : LanguageDef.Source} {source : Pattern}
     (unmatched : ∀ rule ∈ language.rewrites, ReferenceStep.matchRule rule source = []) :
     ∀ witness p, ¬ ReferenceStep.Fixed.StepValid relEnv language source witness p := by
   intro witness p valid
@@ -2940,8 +2940,8 @@ def pairRule : RewriteRule where
   right := .apply "C" []
   bindings := some pairSpec
 
-def binderLanguage : LanguageDef :=
-  LanguageDef.ofCore "LamCong" [TypeDecl.plain "T"] [zGrammar, cGrammar, fGrammar, gGrammar, lamGrammar] []
+def binderLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "LamCong" [TypeDecl.plain "T"] [zGrammar, cGrammar, fGrammar, gGrammar, lamGrammar] []
     [dropRule, lamRule, pairRule]
 
 theorem drop_reads : (Authored.read binderLanguage ⟨0, by decide⟩ T).isSome = true := by decide +kernel
@@ -3186,7 +3186,7 @@ theorem fy_steps {relEnv : Engine.RelationEnv} {witness : ReferenceStep.Witness}
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
       have member := List.mem_of_getElem? found
-      simp only [binderLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+      simp only [binderLanguage, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
       rw [ReferenceStep.Inputs.left_literal] at matched
       rcases member with rfl | rfl | rfl
       · have only : ReferenceStep.matchRule dropRule fyPattern = [[("M", yPattern)]] := by decide +kernel
@@ -3211,7 +3211,7 @@ theorem lamFy_reference (relEnv : Engine.RelationEnv) (p : Pattern) :
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
         have member := List.mem_of_getElem? found
-        simp only [binderLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+        simp only [binderLanguage, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
         rw [ReferenceStep.Inputs.left_literal] at matched
         rcases member with rfl | rfl | rfl
         · have none : ReferenceStep.matchRule dropRule lamFyPattern = [] := by decide +kernel
@@ -3297,7 +3297,7 @@ theorem lamGxy_reference (relEnv : Engine.RelationEnv) :
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
         have member := List.mem_of_getElem? found
-        simp only [binderLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+        simp only [binderLanguage, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
         rw [ReferenceStep.Inputs.left_literal] at matched
         rcases member with rfl | rfl | rfl
         · have none : ReferenceStep.matchRule dropRule lamGxyPattern = [] := by decide +kernel
@@ -4069,8 +4069,8 @@ def outsideRule : RewriteRule where
   right := .fvar "M'"
   bindings := some outsideSpec
 
-def outsideLanguage : LanguageDef :=
-  LanguageDef.ofCore "Outside" [TypeDecl.plain "T"] [zGrammar, cGrammar, fGrammar, gGrammar, lamGrammar] []
+def outsideLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Outside" [TypeDecl.plain "T"] [zGrammar, cGrammar, fGrammar, gGrammar, lamGrammar] []
     [dropRule, outsideRule]
 
 theorem outside_reads : (Authored.read outsideLanguage ⟨1, by decide⟩ T).isSome = true := by decide +kernel
@@ -4117,8 +4117,8 @@ def sortSwapRule : RewriteRule where
   right := .apply "K" []
   bindings := some dropSpec
 
-def sortSwapLanguage : LanguageDef :=
-  LanguageDef.ofCore "SortSwap" [TypeDecl.plain "T", TypeDecl.plain "U"] [zGrammar, fGrammar, kGrammar] []
+def sortSwapLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "SortSwap" [TypeDecl.plain "T", TypeDecl.plain "U"] [zGrammar, fGrammar, kGrammar] []
     [sortSwapRule]
 
 /-- `F(Z)`. -/
@@ -4160,7 +4160,7 @@ theorem sortSwap_inadequate (relEnv : Engine.RelationEnv) :
   intro adequate
   obtain ⟨t, -, erased⟩ := adequate.mpr (sortSwap_control relEnv).2.1
   obtain ⟨rule, member, labelled, sorted⟩ := erase_apply t erased
-  simp only [sortSwapLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+  simp only [sortSwapLanguage, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl
   · exact absurd labelled (by decide +kernel)
   · exact absurd labelled (by decide +kernel)
@@ -4168,7 +4168,7 @@ theorem sortSwap_inadequate (relEnv : Engine.RelationEnv) :
 
 /-- **An object of a sort without constructors is built from a variable of that sort**, so the sort has no object
 in a context without one. -/
-theorem mem_of_unconstructed {language : LanguageDef} {category : String}
+theorem mem_of_unconstructed {language : LanguageDef.Source} {category : String}
     (unconstructed : ∀ rule ∈ language.terms, rule.category ≠ category) :
     ∀ {Γ : List TypeExpr} {sort : TypeExpr}, Term (signatureOf language) Γ sort → sort = .base category →
       .base category ∈ Γ
@@ -4207,8 +4207,8 @@ def deadRule : RewriteRule where
   bindings := some deadSpec
 
 /-- The sort `E` is declared and has no constructor. -/
-def deadLanguage : LanguageDef :=
-  LanguageDef.ofCore "Dead" [TypeDecl.plain "T", TypeDecl.plain "E"] [zGrammar, fGrammar] [] [deadRule]
+def deadLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Dead" [TypeDecl.plain "T", TypeDecl.plain "E"] [zGrammar, fGrammar] [] [deadRule]
 
 theorem fzDead_reified : (reifiedObject? deadLanguage deadRule deadSpec [] fzPattern T).isSome = true := by
   decide +kernel
@@ -4223,7 +4223,7 @@ theorem fzDead_canonical : CanonicalObject fzDead ∧ erase fzDead = fzPattern :
 /-- No constructor of the language is of the sort `E`. -/
 theorem dead_unconstructed : ∀ rule ∈ deadLanguage.terms, rule.category ≠ "E" := by
   intro rule member
-  simp only [deadLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+  simp only [deadLanguage, LanguageDef.Source.ofRows, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl <;> decide +kernel
 
 /-- **A dead declaration: a rule the reference steps by, that no derivation uses.** The language validates and
@@ -4265,8 +4265,8 @@ def undeclaredRule : RewriteRule where
   right := .fvar "M"
   bindings := none
 
-def undeclaredLanguage : LanguageDef :=
-  LanguageDef.ofCore "Undeclared" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [undeclaredRule]
+def undeclaredLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Undeclared" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [undeclaredRule]
 
 theorem fzUndeclared_reified :
     (reifiedObject? undeclaredLanguage dropRule dropSpec [] fzPattern T).isSome = true := by
@@ -4306,8 +4306,8 @@ def strayDependencyRule : RewriteRule where
   right := .fvar "M"
   bindings := some strayDependencySpec
 
-def strayDependencyLanguage : LanguageDef :=
-  LanguageDef.ofCore "StrayDependency" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [strayDependencyRule]
+def strayDependencyLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "StrayDependency" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [strayDependencyRule]
 
 theorem fzStray_reified :
     (reifiedObject? strayDependencyLanguage dropRule dropSpec [] fzPattern T).isSome = true := by
@@ -4347,8 +4347,8 @@ def congruencePremiseRule : RewriteRule where
   right := .fvar "M'"
   bindings := some congruencePremiseSpec
 
-def congruencePremiseLanguage : LanguageDef :=
-  LanguageDef.ofCore "CongruencePremise" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [dropRule, congruencePremiseRule]
+def congruencePremiseLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "CongruencePremise" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [dropRule, congruencePremiseRule]
 
 /-- `F(F(Z))`. -/
 def ffzPattern : Pattern := .apply "F" [fzPattern]
@@ -4403,8 +4403,8 @@ def unadmittedRule : RewriteRule where
   right := .fvar "M"
   bindings := some emptySpec
 
-def unadmittedLanguage : LanguageDef :=
-  LanguageDef.ofCore "Unadmitted" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [unadmittedRule]
+def unadmittedLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Unadmitted" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [unadmittedRule]
 
 theorem fzUnadmitted_reified :
     (reifiedObject? unadmittedLanguage dropRule dropSpec [] fzPattern T).isSome = true := by
@@ -4436,8 +4436,8 @@ def misdeclaredRule : RewriteRule where
   right := .fvar "M"
   bindings := some dropSpec
 
-def misdeclaredLanguage : LanguageDef :=
-  LanguageDef.ofCore "Misdeclared" [TypeDecl.plain "T", TypeDecl.plain "U"] [zGrammar, fGrammar, kGrammar] []
+def misdeclaredLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Misdeclared" [TypeDecl.plain "T", TypeDecl.plain "U"] [zGrammar, fGrammar, kGrammar] []
     [misdeclaredRule]
 
 theorem fzMisdeclared_reified :
@@ -4474,8 +4474,8 @@ def unheadedRule : RewriteRule where
   right := .apply "Z" []
   bindings := some dropSpec
 
-def unheadedLanguage : LanguageDef :=
-  LanguageDef.ofCore "Unheaded" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [unheadedRule]
+def unheadedLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Unheaded" [TypeDecl.plain "T"] [zGrammar, fGrammar] [] [unheadedRule]
 
 theorem fzUnheaded_reified :
     (reifiedObject? unheadedLanguage dropRule dropSpec [] fzPattern T).isSome = true := by
@@ -4522,7 +4522,7 @@ theorem dead_untyped {signatures : List Syntax.LogicRelationDecl}
   rintro ⟨sorts, atT, typed⟩
   have sorted := canonical_erase_open_sorted fzDead fzDead_canonical.1 free
   rw [fzDead_canonical.2] at sorted
-  obtain ⟨scope, matchSorted, -⟩ := typed deadRule (by simp [deadLanguage, LanguageDef.ofCore]) empty atT sorted
+  obtain ⟨scope, matchSorted, -⟩ := typed deadRule (by simp [deadLanguage, LanguageDef.Source.ofRows]) empty atT sorted
     (MatchSpec.matchPattern_sound (bs := [("M", .apply "Z" [])]) (by decide +kernel))
   exact absurd (matchSorted.declaredBound ("D", .base "E") (by decide +kernel)) (by decide +kernel)
 

@@ -327,6 +327,9 @@ def previous : Equation := ⟨"g", [], .symbol "old"⟩
 
 def replacement : Equation := ⟨"g", [], .symbol "new"⟩
 
+/-- `(= (g $x) new)` -/
+def unaryReplacement : Equation := ⟨"g", [.var "x"], .symbol "new"⟩
+
 def defined : List Atom := [previous.toAtom]
 
 def atDefinition : Site (List Atom) := ⟨defined, defined, defined, defined⟩
@@ -352,6 +355,18 @@ theorem equation_edits_outside_gap :
       [call "g"] ∧
     answers live (.seq (.edit (.remove (· == previous.toAtom))) (headCall "g")) =
       [call "g"] := by
+  decide +kernel
+
+/-- One corner is inside the gap. The program removes the only equation of `g` and
+then reaches `(g (add-atom &self (= (g $x) new)))`, whose argument defines `g` again.
+The live reading decides that `g` is no function when the application is reached,
+before the argument, and gives data. Best SWI-PeTTa has decided at the entry that
+it is a call, and finds the new equation when the argument has been evaluated. -/
+theorem lost_and_defined_again_by_the_argument :
+    let defineAgain : Body := .apply "g" (.cons (.edit (.append [unaryReplacement.toAtom])) .nil)
+    let body : Body := .seq (.edit (.remove (· == previous.toAtom))) defineAgain
+    answers live body = [call "g" [Effects.boolean true]] ∧
+    answers (staged .call) body = [.symbol "new"] := by
   decide +kernel
 
 /-! ## Inlining ahead of the call -/
@@ -408,6 +423,7 @@ theorem refreshed_translation_calls_late_definition :
 #print axioms late_type_assignment_holds_argument
 #print axioms modes_unchanged_by_declaration
 #print axioms equation_edits_outside_gap
+#print axioms lost_and_defined_again_by_the_argument
 #print axioms inlining_ahead_of_the_call
 #print axioms refreshed_translation_calls_late_definition
 

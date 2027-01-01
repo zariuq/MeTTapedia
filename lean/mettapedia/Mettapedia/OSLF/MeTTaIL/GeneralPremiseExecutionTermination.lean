@@ -106,7 +106,7 @@ def treeEvaluate (environment : Environment) (outer : Goal) (goal : Goal)
       exact .cons (treeQuery environment outer request (Query.start environment request)
         0 tail continued) .nil
     | freshness condition =>
-      simp only [expand, evaluate, evaluatePremise]
+      simp only [expand, evaluate, evaluatePremise, evaluateCall]
       split
       · exact .nil
       · split
@@ -186,7 +186,7 @@ decreasing_by
   all_goals dsimp only [Goal.rank, premiseWorkWeight, Context.next, Context.quantified]
   all_goals simp only [Prod.lex_def]
   all_goals simp
-  all_goals omega
+  exact decrease
 
 def treeStart (environment : Environment) (goal : Goal) :
     Tree environment goal (.evaluate goal (.done goal)) :=

@@ -38,7 +38,7 @@ open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.NullaryGuards Mettapedia.OSLF
 open Mettapedia.OSLF.NativeTypes.Generation Mettapedia.OSLF.NativeTypes.Generation.BindingCenter Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.CenterStability
 
 theorem checked_carrier_contextual_satisfaction
-    {language : LanguageDef} {provider : ProviderSnapshot}
+    {language : LanguageDef.Source} {provider : ProviderSnapshot}
     (constructors : Constructors language) {law : Law}
     (stable : BindingSemanticStable language provider constructors law)
     {type : TypeExpr} (candidate : type ∈ carrierCandidates language law)
@@ -60,7 +60,7 @@ theorem checked_carrier_contextual_satisfaction
   subst checkedGuards
   exact singleton_satisfies_contextually constructors _ (semantic active)
 
-inductive SourceInstance (language : LanguageDef) (provider : ProviderSnapshot) (laws : List Law) :
+inductive SourceInstance (language : LanguageDef.Source) (provider : ProviderSnapshot) (laws : List Law) :
     {bound : List TypeExpr} → {type : TypeExpr} →
       Term (signatureOf language) bound type → Term (signatureOf language) bound type → Prop where
   | source (law : Law) (original : law ∈ laws) (type : TypeExpr)
@@ -79,7 +79,7 @@ inductive SourceInstance (language : LanguageDef) (provider : ProviderSnapshot) 
         (ContextualAssignment.instantiate body ambient ordinary compiled.right.term)
 
 theorem source_instance_sound
-    {language : LanguageDef} {provider : ProviderSnapshot} {laws : List Law}
+    {language : LanguageDef.Source} {provider : ProviderSnapshot} {laws : List Law}
     (constructors : Constructors language)
     (checked : ∀ law ∈ laws, BindingSemanticStable language provider constructors law)
     {bound : List TypeExpr} {type : TypeExpr}
@@ -95,7 +95,7 @@ theorem source_instance_sound
 
 mutual
 
-inductive Consequence (language : LanguageDef) (provider : ProviderSnapshot) (laws : List Law) :
+inductive Consequence (language : LanguageDef.Source) (provider : ProviderSnapshot) (laws : List Law) :
     {bound : List TypeExpr} → {type : TypeExpr} →
       Term (signatureOf language) bound type → Term (signatureOf language) bound type → Prop where
   | source {bound : List TypeExpr} {type : TypeExpr}
@@ -120,7 +120,7 @@ inductive Consequence (language : LanguageDef) (provider : ProviderSnapshot) (la
       Consequence language provider laws first second →
         Consequence language provider laws (bind environment first) (bind environment second)
 
-inductive ArgumentConsequence (language : LanguageDef) (provider : ProviderSnapshot) (laws : List Law) :
+inductive ArgumentConsequence (language : LanguageDef.Source) (provider : ProviderSnapshot) (laws : List Law) :
     {arity : List (List TypeExpr × TypeExpr)} → {bound : List TypeExpr} →
       Args (signatureOf language) arity bound → Args (signatureOf language) arity bound → Prop where
   | nil {bound : List TypeExpr} : ArgumentConsequence language provider laws (Args.nil (Γ := bound)) .nil
@@ -135,7 +135,7 @@ end
 mutual
 
 theorem consequences_sound
-    {language : LanguageDef} {provider : ProviderSnapshot} {laws : List Law}
+    {language : LanguageDef.Source} {provider : ProviderSnapshot} {laws : List Law}
     (constructors : Constructors language)
     (checked : ∀ law ∈ laws, BindingSemanticStable language provider constructors law) :
     ∀ {bound : List TypeExpr} {type : TypeExpr}
@@ -157,7 +157,7 @@ theorem consequences_sound
         (consequences_sound constructors checked earlier)
 
 theorem argument_consequences_sound
-    {language : LanguageDef} {provider : ProviderSnapshot} {laws : List Law}
+    {language : LanguageDef.Source} {provider : ProviderSnapshot} {laws : List Law}
     (constructors : Constructors language)
     (checked : ∀ law ∈ laws, BindingSemanticStable language provider constructors law) :
     ∀ {arity : List (List TypeExpr × TypeExpr)} {bound : List TypeExpr}
@@ -172,7 +172,7 @@ theorem argument_consequences_sound
 end
 
 theorem equivalence_closure_sound
-    {language : LanguageDef} {provider : ProviderSnapshot} {laws : List Law}
+    {language : LanguageDef.Source} {provider : ProviderSnapshot} {laws : List Law}
     (constructors : Constructors language)
     (checked : ∀ law ∈ laws, BindingSemanticStable language provider constructors law)
     {bound : List TypeExpr} {type : TypeExpr}
@@ -186,7 +186,7 @@ theorem equivalence_closure_sound
   | trans first middle last _ _ firstEqual lastEqual => exact firstEqual.trans lastEqual
 
 theorem Consequence.renamed
-    {language : LanguageDef} {provider : ProviderSnapshot} {laws : List Law}
+    {language : LanguageDef.Source} {provider : ProviderSnapshot} {laws : List Law}
     {bound target : List TypeExpr} {type : TypeExpr}
     {first second : Term (signatureOf language) bound type}
     (relation : Consequence language provider laws first second)

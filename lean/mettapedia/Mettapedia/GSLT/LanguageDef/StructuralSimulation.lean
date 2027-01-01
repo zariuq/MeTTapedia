@@ -45,7 +45,7 @@ open Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 The general theorem needs no injectivity. -/
 theorem stepAt_mapLanguageDef
     {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (constructorInjective : Function.Injective symbols.constructor)
     (mapsBaseResults : MapsBasePremiseResults symbols base base')
     {fuel : Nat} {source target : Pattern}
@@ -59,7 +59,7 @@ theorem stepAt_mapLanguageDef
 presentation. -/
 theorem step_mapLanguageDef
     {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     (constructorInjective : Function.Injective symbols.constructor)
     (mapsBaseResults : MapsBasePremiseResults symbols base base')
     {source target : Pattern}
@@ -137,7 +137,7 @@ def sourceRuleAB : RewriteRule :=
     left := .apply "a" []
     right := .apply "b" [] }
 
-def simulationSourceLanguage : LanguageDef :=
+def simulationSourceLanguage : LanguageDef.Source :=
   { name := "simulation-source"
     types := [TypeDecl.plain "Proc"]
     terms :=
@@ -160,7 +160,7 @@ def targetRuleCA : RewriteRule :=
     left := .apply "sim:c" []
     right := .apply "sim:a" [] }
 
-def simulationTargetLanguage : LanguageDef :=
+def simulationTargetLanguage : LanguageDef.Source :=
   { name := "simulation-target"
     types := [TypeDecl.plain "Proc"]
     terms :=
@@ -189,7 +189,7 @@ private theorem taggingConstructorInjective :
 
 private theorem simulationSourceLanguage_validate :
     simulationSourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   · rfl
   · decide
   · decide
@@ -200,18 +200,18 @@ private theorem simulationSourceLanguage_validate :
   · intro rewrite membership
     cases membership with
     | head =>
-        simp [LanguageDef.validateRewrite, simulationSourceLanguage,
-          sourceRuleAB, LanguageDef.validatePatternConstructors,
-          LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-          LanguageDef.patternBinderNames, Pattern.constructorRefs,
+        simp [LanguageDef.Source.validateRewrite, simulationSourceLanguage,
+          sourceRuleAB, LanguageDef.Source.validatePatternConstructors,
+          LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+          LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
           Pattern.constructorRefsList, Pattern.freeFvarNames,
           Pattern.isWellScoped, Pattern.isWellScopedAt,
-          Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain]
+          Pattern.isWellScopedListAt, LanguageDef.Source.typeNames, TypeDecl.plain]
     | tail _ inner => cases inner
 
 private theorem simulationTargetLanguage_validate :
     simulationTargetLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   · rfl
   · decide
   · decide
@@ -221,24 +221,24 @@ private theorem simulationTargetLanguage_validate :
   · decide
   · intro rewrite membership
     have targetRuleValid : ∀ authoredRule ∈ [targetRuleAB, targetRuleCA],
-        LanguageDef.validateRewrite simulationTargetLanguage authoredRule = [] := by
+        LanguageDef.Source.validateRewrite simulationTargetLanguage authoredRule = [] := by
       intro authoredRule ruleMembership
       rcases List.mem_cons.mp ruleMembership with rfl | inner
-      · simp [LanguageDef.validateRewrite, simulationTargetLanguage,
-          targetRuleAB, LanguageDef.validatePatternConstructors,
-          LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-          LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      · simp [LanguageDef.Source.validateRewrite, simulationTargetLanguage,
+          targetRuleAB, LanguageDef.Source.validatePatternConstructors,
+          LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+          LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
           Pattern.constructorRefsList, Pattern.freeFvarNames,
           Pattern.isWellScoped, Pattern.isWellScopedAt,
-          Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain]
+          Pattern.isWellScopedListAt, LanguageDef.Source.typeNames, TypeDecl.plain]
       · rcases List.mem_singleton.mp inner with rfl
-        simp [LanguageDef.validateRewrite, simulationTargetLanguage,
-          targetRuleCA, LanguageDef.validatePatternConstructors,
-          LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-          LanguageDef.patternBinderNames, Pattern.constructorRefs,
+        simp [LanguageDef.Source.validateRewrite, simulationTargetLanguage,
+          targetRuleCA, LanguageDef.Source.validatePatternConstructors,
+          LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+          LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
           Pattern.constructorRefsList, Pattern.freeFvarNames,
           Pattern.isWellScoped, Pattern.isWellScopedAt,
-          Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain]
+          Pattern.isWellScopedListAt, LanguageDef.Source.typeNames, TypeDecl.plain]
     exact targetRuleValid rewrite membership
 
 private def simulationSource : ValidatedLanguageDef where
@@ -356,13 +356,13 @@ theorem engineBasePremises_empty_mapping_requires_eq_name :
         (engineBasePremises RelationEnv.empty) := by
   intro mapsResults
   have member : ([] : Bindings) ∈
-      engineBasePremises RelationEnv.empty (LanguageDef.empty "eq-canary") []
+      engineBasePremises RelationEnv.empty (LanguageDef.Source.empty "eq-canary") []
         (.relationQuery "eq" [.apply "atom" [], .apply "atom" []]) := by
     simp +decide [engineBasePremises, premiseStepWithEnv, relationQueryStep,
       builtinRelationTuples, RelationEnv.empty, matchRelationArgs,
       matchRelationArgument, matchPattern, matchArgs, applyBindings,
       mergeBindings, List.foldlM_nil]
-  have mapped := mapsResults (LanguageDef.empty "eq-canary") [] _ [] member
+  have mapped := mapsResults (LanguageDef.Source.empty "eq-canary") [] _ [] member
   exact absurd mapped (by decide)
 
 /-! ## Axiom audit -/

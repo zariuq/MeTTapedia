@@ -17,7 +17,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
 theorem languageGSLTUsing_no_step_of_no_rewrites {relations : RelationEnv}
-    {language : LanguageDef} {laws : ReductionRespectsEquationsUsing relations language}
+    {language : LanguageDef.Source} {laws : ReductionRespectsEquationsUsing relations language}
     (noRewrites : language.rewrites = []) {source target : Pattern} :
     ¬ (languageGSLTUsing relations language laws).Step source target := by
   intro reduction
@@ -25,7 +25,7 @@ theorem languageGSLTUsing_no_step_of_no_rewrites {relations : RelationEnv}
   cases step with
   | rule member => simp [noRewrites] at member
 
-theorem languageGSLT_no_step_of_no_rewrites {language : LanguageDef}
+theorem languageGSLT_no_step_of_no_rewrites {language : LanguageDef.Source}
     {laws : ReductionRespectsEquations language} (noRewrites : language.rewrites = [])
     {source target : Pattern} : ¬ (languageGSLT language laws).Step source target :=
   languageGSLTUsing_no_step_of_no_rewrites noRewrites

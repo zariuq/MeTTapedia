@@ -21,7 +21,7 @@ open Syntax ScopedRuleMatching
 open LanguageDef.BindingSyntax
 open ScopedElaboration ScopedElaboration.SchemaElaboration ScopedElaboration.TargetReification
 open EvaluationScopedSchemaTerms
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr}
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr}
 
 private theorem unique_index {r : RewriteRule} {x : String} {u : TypeExpr}
     (ctx : r.typeContext = [(x,u)]) (s t : RuleBindingSpec)

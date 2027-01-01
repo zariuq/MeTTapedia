@@ -27,7 +27,7 @@ private theorem member_binderFree {patterns : List Pattern} {pattern : Pattern}
     · exact parts.1
     · exact ih parts.2 later
 
-theorem contextAt?_binderFree (language : LanguageDef) (context : List (String × TypeExpr))
+theorem contextAt?_binderFree (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern) (address : List Nat)
     (localBound : List TypeExpr) (result : TypeExpr)
     (free : binderFree pattern = true)
@@ -84,7 +84,7 @@ private theorem traverse_property {α β : Type} (compile : α → Option β) (p
         · exact each input List.mem_cons_self value first
         · exact ih results (fun child present => each child (List.mem_cons_of_mem input present)) tail value later
 
-theorem inspect_binderFree (language : LanguageDef) (context : List (String × TypeExpr))
+theorem inspect_binderFree (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (site : RulePatternSite) (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern)
     (rows : List Occurrence) (free : binderFree pattern = true)
     (read : inspect language context site bound expected pattern = some rows) :
@@ -110,7 +110,7 @@ theorem specification_zero (context : List (String × TypeExpr)) (rows : List Oc
     have noBinders := empty row (List.mem_of_find?_eq_some found)
     simp [noBinders]
 
-theorem infer_binderFree_zero (language : LanguageDef) (rule : RewriteRule) (result : Inference)
+theorem infer_binderFree_zero (language : LanguageDef.Source) (rule : RewriteRule) (result : Inference)
     (left : binderFree rule.left = true) (right : binderFree rule.right = true)
     (premises : rule.premises = []) (inferred : infer? language rule = some result) :
     GeneralPremise.checkZeroDependencies result.spec = true := by
@@ -128,11 +128,11 @@ theorem infer_binderFree_zero (language : LanguageDef) (rule : RewriteRule) (res
     · exact inspect_binderFree language rule.typeContext .right [] expected rule.right rightRows right rightRead row fromRight
   · contradiction
 
-example (language : LanguageDef) :
+example (language : LanguageDef.Source) :
     contextAt? language [] [] (.base "Proc") (.fvar "P") [] = some ([], .base "Proc") := by
   simp [contextAt?]
 
-example (language : LanguageDef) :
+example (language : LanguageDef.Source) :
     contextAt? language [] [] (.arrow (.base "Name") (.base "Proc"))
       (.lambda "x" (.fvar "P")) [0] ≠ some ([], .base "Proc") := by
   simp [contextAt?]
@@ -143,7 +143,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 open Syntax Match RuleBinding
 
-theorem compile_binderFree_zero (language : LanguageDef) (rule : RewriteRule) (binding : BindingPlan)
+theorem compile_binderFree_zero (language : LanguageDef.Source) (rule : RewriteRule) (binding : BindingPlan)
     (omitted : rule.bindings = none) (left : binderFree rule.left = true) (right : binderFree rule.right = true)
     (premises : rule.premises = []) (compiled : compile? language rule = some binding) :
     GeneralPremise.checkZeroDependencies binding.spec = true := by

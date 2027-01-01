@@ -102,7 +102,7 @@ theorem signed_fits (profile : ContinuationDecorationProfile cut) :
   asks := by simp [signatureToll]
 
 /-- The Cost language in which a signed redex goes on without a funding. -/
-def signedLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef :=
+def signedLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef.Source :=
   { profile.costWholeLanguage with rewrites := [profile.signedRewrite] }
 
 /-- What fires without a funding is a signed redex, and with a funding it takes its signature off the top. -/

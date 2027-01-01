@@ -46,7 +46,7 @@ abbrev BindingQuery := Pattern × List Pattern
 /-- Evidence is a bag of matcher-produced binding maps. -/
 abbrev BindingBag := Bindings → ℕ
 
-protected abbrev wmLanguage : LanguageDef :=
+protected abbrev wmLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- Multiplicity of one binding map in the matcher results for a candidate. -/

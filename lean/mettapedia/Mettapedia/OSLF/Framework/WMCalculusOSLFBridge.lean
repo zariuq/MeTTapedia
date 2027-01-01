@@ -287,11 +287,11 @@ inductive WMTermEncodes : Pattern → WMTerm s → Prop where
 /-! ## Section 6: Encoding Soundness (Layer 2)
 
 Soundness theorems: reductions on encoded terms correspond to
-BinaryWorldModel axiom applications.  Each theorem witnesses a LanguageDef
+BinaryWorldModel axiom applications.  Each theorem witnesses a LanguageDef.Source
 reduction step together with a WMTermEncodes proof for the result. -/
 
 /-- BinaryEvidence-add soundness: if `pw₁` encodes `tw₁`, `pw₂` encodes `tw₂`, and
-    `pq` encodes `tq`, then the LanguageDef reduction
+    `pq` encodes `tq`, then the LanguageDef.Source reduction
     `Extract(Revise(pw₁,pw₂), pq) ↦ Combine(Extract(pw₁,pq), Extract(pw₂,pq))`
     fires and the result encodes `combine(extract(tw₁,tq), extract(tw₂,tq))`. -/
 theorem wm_evidence_add_sound (v : WMExtVertex)
@@ -376,7 +376,7 @@ If vertex `v` is weaker than `w` (fewer rules), then ◇ at `w` implies ◇ at `
     then the ◇-property propagates.  This witnesses the GSLT fiber morphism
     in terms of modal logic. -/
 theorem diamond_monotone_of_rules_subset
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (hsub : ∀ p q, langSemanticReduces L₁ p q →
       langSemanticReduces L₂ p q)
     {φ₁ : GSLTTypeSynthesis.EquationPredicate (langGSLT L₁)}
@@ -745,11 +745,11 @@ when `Extract(W, q)` can reduce to a non-zero combined result. -/
 
 /-- A WM state exhibits evidence for query `q` when it can be extracted
     and combined into non-zero evidence. -/
-def wmHasEvidenceBarb (lang : LanguageDef) (p : Pattern) (q : Pattern) : Prop :=
+def wmHasEvidenceBarb (lang : LanguageDef.Source) (p : Pattern) (q : Pattern) : Prop :=
   ∃ e, langSemanticReduces lang (pExtract p q) e ∧ ¬ isZeroEvidence e
 
 /-- Weak evidence barb: reachable via multi-step reduction. -/
-def wmHasWeakEvidenceBarb (lang : LanguageDef) (p : Pattern) (q : Pattern) : Prop :=
+def wmHasWeakEvidenceBarb (lang : LanguageDef.Source) (p : Pattern) (q : Pattern) : Prop :=
   ∃ p', LangReducesStar lang p p' ∧ wmHasEvidenceBarb lang p' q
 
 /-- Revised states exhibit evidence barbs via evidence-add:

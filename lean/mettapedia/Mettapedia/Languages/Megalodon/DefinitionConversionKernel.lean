@@ -855,14 +855,14 @@ set_option maxRecDepth 100000
 
 end Lookups
 
-def coGSLTDefinition : ExtendedLanguageDef calculusLayer :=
+def coGSLTDefinition : LanguageDef calculusLayer :=
   definition.toExtended
 
 def coGSLTSource : coGSLTDefinition.authoredGSLT.Term :=
   coGSLTDefinition.authoredSource
 
 @[simp] theorem coGSLT_source_elaborates :
-    calculusLayer.elaborate definition.toLanguageDef coGSLTSource =
+    calculusLayer.elaborate definition.toSource coGSLTSource =
       some definition.toCalculus :=
   definition.toExtended_elaborate_authoredSource
 

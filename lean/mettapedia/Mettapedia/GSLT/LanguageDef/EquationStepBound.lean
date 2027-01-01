@@ -163,13 +163,13 @@ def declaredLaw (source target : Pattern) (r : GrammarRule) : Bool :=
 
 /-- Permutations and set idempotence act on the payload. Algebra
 laws need a declaration, including the actual name of the unit. -/
-def lawBound (language : LanguageDef) (source target : Pattern) : Bool :=
+def lawBound (language : LanguageDef.Source) (source target : Pattern) : Bool :=
   (match source, target with
    | .collection .hashBag xs none, .collection .hashBag ys none => decide (xs.Perm ys)
    | .collection .hashSet xs none, .collection .hashSet ys none => decide (xs.Perm ys) || dropsDuplicate xs ys
    | _, _ => false) || language.terms.any (declaredLaw source target)
 
-theorem lawBound_of_operation {language : LanguageDef} {r : GrammarRule} {k : CollType}
+theorem lawBound_of_operation {language : LanguageDef.Source} {r : GrammarRule} {k : CollType}
     {a : CollectionAlgebra} {xs : List Pattern} {y : Pattern}
     (law : AlgebraRule language r k a) (root : operationLaw r k a xs y) :
     lawBound language (collectionValue r k xs) y := by
@@ -178,7 +178,7 @@ theorem lawBound_of_operation {language : LanguageDef} {r : GrammarRule} {k : Co
   simpa only [declaredLaw,law.declared,params,payload_value,Option.any_some] using root
 
 /-- **Every law of a collection is within the bound.** -/
-theorem lawBound_of_derived {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
+theorem lawBound_of_derived {language : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern} (derived : SortedDerivedInstance language bound type source target) :
     lawBound language source target = true := by
   cases derived with
@@ -204,7 +204,7 @@ theorem lawBound_of_derived {language : LanguageDef} {bound : List TypeExpr} {ty
 
 /-- **What an orientation of an equation gives a match**: its instance, by the capture convention's applier for an
 equation the ordinary matcher reads, and under its declaration otherwise. -/
-def orientationReduct (language : LanguageDef) (equation : Equation) (orientation : Orientation)
+def orientationReduct (language : LanguageDef.Source) (equation : Equation) (orientation : Orientation)
     (bindings : Bindings) : Option Pattern :=
   if readsRaw equation then some (applyBindingsForRule language (orientedRule equation orientation) bindings)
   else ruleReduct? (orientedRule equation orientation) bindings
@@ -217,14 +217,14 @@ def orientationMatches (equation : Equation) (orientation : Orientation) (source
 
 /-- **What an orientation of an equation relates, read without typings**: its matched side matches the source with
 bindings whose instance is the target; any match, for an equation with premises. -/
-def orientationBound (language : LanguageDef) (equation : Equation) (orientation : Orientation)
+def orientationBound (language : LanguageDef.Source) (equation : Equation) (orientation : Orientation)
     (source target : Pattern) : Bool :=
   (orientationMatches equation orientation source).any fun bindings =>
     !equation.premises.isEmpty || decide (orientationReduct language equation orientation bindings = some target)
 
 /-- **The bound on the generators**: an orientation of an equation relates the terms, or a law of a collection
 does. -/
-def rootBound (language : LanguageDef) (source target : Pattern) : Bool :=
+def rootBound (language : LanguageDef.Source) (source target : Pattern) : Bool :=
   language.equations.any (fun equation =>
       orientationBound language equation .forward source target ||
         orientationBound language equation .reverse source target) ||
@@ -232,7 +232,7 @@ def rootBound (language : LanguageDef) (source target : Pattern) : Bool :=
 
 /-- **An instance of an equation is the reduct of a match of one of its orientations**, when the equation has no
 premises. -/
-theorem reduct_of_instanceAt {base : BasePremiseEvaluator} {language : LanguageDef} {bound : List TypeExpr}
+theorem reduct_of_instanceAt {base : BasePremiseEvaluator} {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {fuel : ℕ} {source target : Pattern}
     (instance' : SortedEquationInstanceAt base language bound type fuel source target) :
     ∃ equation ∈ language.equations, ∃ orientation,
@@ -253,7 +253,7 @@ theorem reduct_of_instanceAt {base : BasePremiseEvaluator} {language : LanguageD
         fun _ => by simp [orientationReduct, notRaw, reduct]⟩
 
 /-- **Every instance of an equation is within the bound of an orientation of it.** -/
-theorem orientationBound_of_instanceAt {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem orientationBound_of_instanceAt {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {bound : List TypeExpr} {type : TypeExpr} {fuel : ℕ} {source target : Pattern}
     (instance' : SortedEquationInstanceAt base language bound type fuel source target) :
     ∃ equation ∈ language.equations, ∃ orientation,
@@ -265,7 +265,7 @@ theorem orientationBound_of_instanceAt {base : BasePremiseEvaluator} {language :
   · simp [premiseFree]
 
 /-- **Every generator is within the bound.** -/
-theorem rootBound_of_generator {base : BasePremiseEvaluator} {language : LanguageDef} {bound : List TypeExpr}
+theorem rootBound_of_generator {base : BasePremiseEvaluator} {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {source target : Pattern}
     (generator : SortedEquationGenerator base language bound type source target) :
     rootBound language source target = true := by
@@ -277,14 +277,14 @@ theorem rootBound_of_generator {base : BasePremiseEvaluator} {language : Languag
 
 /-- **The reducts of a term**: the instances of the matches of each orientation of each equation against it, read as
 the generators read them. -/
-def instanceReducts (language : LanguageDef) (source : Pattern) : List (Option Pattern) :=
+def instanceReducts (language : LanguageDef.Source) (source : Pattern) : List (Option Pattern) :=
   language.equations.flatMap fun equation =>
     [Orientation.forward, Orientation.reverse].flatMap fun orientation =>
       (orientationMatches equation orientation source).map (orientationReduct language equation orientation)
 
 /-- **Every sorted instance from a term is one of its reducts**, at every binder context and sort, when the equations
 have no premises. -/
-theorem reduct_mem_of_instance {base : BasePremiseEvaluator} {language : LanguageDef} {bound : List TypeExpr}
+theorem reduct_mem_of_instance {base : BasePremiseEvaluator} {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {source target : Pattern}
     (premiseFree : ∀ equation ∈ language.equations, equation.premises = [])
     (instance' : SortedEquationInstance base language bound type source target) :
@@ -298,11 +298,11 @@ theorem reduct_mem_of_instance {base : BasePremiseEvaluator} {language : Languag
 /-! ## The steps -/
 
 /-- **The bound on the sorted equation steps of a presentation**: one replacement, related by `rootBound`. -/
-def stepBound (language : LanguageDef) : Pattern → Pattern → Bool :=
+def stepBound (language : LanguageDef.Source) : Pattern → Pattern → Bool :=
   oneReplacement (rootBound language)
 
 /-- **Every sorted equation step is within the bound**, at every binder context and sort. -/
-theorem stepBound_of_contextStep {base : BasePremiseEvaluator} {language : LanguageDef} {bound : List TypeExpr}
+theorem stepBound_of_contextStep {base : BasePremiseEvaluator} {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {source target : Pattern}
     (step : SortedEquationContextStep base language bound type source target) :
     stepBound language source target = true := by
@@ -310,7 +310,7 @@ theorem stepBound_of_contextStep {base : BasePremiseEvaluator} {language : Langu
   | inContext context _ _ generator => exact oneReplacement_fill (rootBound_of_generator generator) context
 
 /-- **Two terms outside the bound take no sorted equation step**, at any binder context and sort. -/
-theorem no_contextStep {base : BasePremiseEvaluator} {language : LanguageDef} {bound : List TypeExpr}
+theorem no_contextStep {base : BasePremiseEvaluator} {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {source target : Pattern} (outside : stepBound language source target = false) :
     ¬ SortedEquationContextStep base language bound type source target := fun step => by
   rw [stepBound_of_contextStep step] at outside

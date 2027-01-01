@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.SelectedFamilies
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.Parametric
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Frames (Frame)
@@ -33,7 +33,7 @@ open TypedOccurrenceReader (Reading)
 open ModuleGrammar (Entry Reader Files)
 open ModuleReplay (Offer accept record)
 
-variable {l : LanguageDef} (R : Reading l)
+variable {l : LanguageDef.Source} (R : Reading l)
 
 /-- Reattach the label at the original position, even when two
 otherwise identical declarations have different labels. -/

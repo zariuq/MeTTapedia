@@ -17,7 +17,7 @@ reflexivity, and beta/projection reductions. It has no cumulative universe
 hierarchy or identity eliminator. Calling these two heads a pair of
 Russell universes obscures the actual typing rules.
 
-`Pattern/Core.lean` supplies a concrete `LanguageDef`, not an initiality theorem.
+`Pattern/Core.lean` supplies a concrete `LanguageDef.Source`, not an initiality theorem.
 `Pattern/Confluence.lean` and `Pattern/SubjectReduction.lean` prove properties of their
 stated reduction and typing relations. Those statements neither choose a
 Prime kernel nor prove the full Prime metatheory.

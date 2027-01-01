@@ -34,7 +34,7 @@ open ResolvedEquations (Tables)
 open ScopedEquationExecution (Orientation)
 open DerivedContexts (OneHoleContext)
 
-variable {l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (B : Tables P.notationLanguage R) (env : Engine.RelationEnv)
   (γ : P.Caller) (domain : Objects.Domain) (Γ : List TypeExpr)
   (s t : Pattern)

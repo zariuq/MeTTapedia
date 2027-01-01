@@ -165,7 +165,7 @@ theorem exchange_communicates : ∃ program, clausesOf piDeclaredCanonical [] = 
 a row without a declaration is, and the exchange's two sides are one pattern. -/
 
 /-- **π read by the capture convention**: its canonical presentation, its rows without declarations. -/
-def piCapture : LanguageDef :=
+def piCapture : LanguageDef.Source :=
   { piCanonical with «equations» := piCanonical.equations.map fun equation => { equation with bindings := none } }
 
 /-- **The compiled run of π read by the capture convention is its sorted GSLT**, a corollary of the checks

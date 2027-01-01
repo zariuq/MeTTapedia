@@ -106,7 +106,7 @@ noncomputable def cocone :
     (Coproduct.isColimit rightCompatibility)
     (Coproduct.cofan combinedCompatibility)
 
-/-- **LanguageDef disjoint-extension theorem.**  Compatible independent
+/-- **LanguageDef.Source disjoint-extension theorem.**  Compatible independent
 structural extensions glue by a genuine categorical pushout. -/
 noncomputable def isColimit :
     IsColimit

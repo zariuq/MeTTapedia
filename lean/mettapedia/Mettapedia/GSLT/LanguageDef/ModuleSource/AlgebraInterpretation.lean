@@ -318,19 +318,19 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-abbrev Carrier (base : BasePremiseEvaluator) (language : LanguageDef) :=
+abbrev Carrier (base : BasePremiseEvaluator) (language : LanguageDef.Source) :=
   Quotient (equationSetoid base language)
 
-def classOf (base : BasePremiseEvaluator) (language : LanguageDef) (pattern : Pattern) :
+def classOf (base : BasePremiseEvaluator) (language : LanguageDef.Source) (pattern : Pattern) :
     Carrier base language := Quotient.mk _ pattern
 
 /-- Constructor congruence makes representative selection independent of the
 chosen representatives. The carrier is the actual source equation quotient. -/
-noncomputable def operations (base : BasePremiseEvaluator) (language : LanguageDef)
+noncomputable def operations (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (label : String) (arguments : List (Carrier base language)) : Carrier base language :=
   classOf base language (.apply label (arguments.map Quotient.out))
 
-theorem operations_classOf (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem operations_classOf (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (label : String) (arguments : List Pattern) :
     operations base language label (arguments.map (classOf base language)) =
       classOf base language (.apply label arguments) := by
@@ -361,7 +361,7 @@ private theorem lookup_table (names : List String) (values : String → Pattern)
 mutual
   /-- Reading a first-order schema in the quotient returns its actual
   substitution instance, for any finite environment covering its variables. -/
-  theorem read_instance (base : BasePremiseEvaluator) (language : LanguageDef)
+  theorem read_instance (base : BasePremiseEvaluator) (language : LanguageDef.Source)
       (assignment : String → Carrier base language) (environment : Bindings)
       {schema : Pattern} (shape : FirstOrder schema)
       (consistent : ∀ identifier ∈ schema.freeFvarNames,
@@ -380,7 +380,7 @@ mutual
             (arguments.map (applyBindings environment)))
   termination_by sizeOf schema
 
-  theorem read_arguments (base : BasePremiseEvaluator) (language : LanguageDef)
+  theorem read_arguments (base : BasePremiseEvaluator) (language : LanguageDef.Source)
       (assignment : String → Carrier base language) (environment : Bindings)
       {schemas : List Pattern} (shapes : ∀ schema ∈ schemas, FirstOrder schema)
       (consistent : ∀ identifier ∈ schemas.flatMap Pattern.freeFvarNames,
@@ -413,7 +413,7 @@ private theorem empty_instance {schema : Pattern} (shape : FirstOrder schema) :
             (List.map_id arguments)
   | hbvar | hlambda | hmultiLambda | hsubst | hcollection => cases shape
 
-theorem read_classOf (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem read_classOf (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     {schema : Pattern} (shape : FirstOrder schema) :
     read? (operations base language) (fun identifier => classOf base language (.fvar identifier)) schema =
       some (classOf base language schema) := by
@@ -439,7 +439,7 @@ theorem binderFree_of_firstOrder {pattern : Pattern} (shape : FirstOrder pattern
 /-- An actual premise-free first-order equation holds in its own quotient.
 The right-side variable condition is essential for ordinary matching to
 read the same finite substitution on both sides. -/
-theorem equation_holds (base : BasePremiseEvaluator) {language : LanguageDef} {row : Equation}
+theorem equation_holds (base : BasePremiseEvaluator) {language : LanguageDef.Source} {row : Equation}
     (member : row ∈ language.equations) (unconditional : row.premises = [])
     (leftShape : FirstOrder row.left) (rightShape : FirstOrder row.right) (arity : nullary row = true)
     (closed : ∀ identifier ∈ row.right.freeFvarNames, identifier ∈ row.left.freeFvarNames) :

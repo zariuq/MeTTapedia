@@ -30,7 +30,7 @@ def Carries (m : Change) (A B : Family) (ps : List Receipt) : Prop :=
 
 def Change.row (m : Change) (r : Row) : Row := ⟨m.answer r.toAnswer,m.origin r.origin⟩
 
-variable {m n : Change} {A B C : Family} {L K D : LanguageDef} {v : Native.View}
+variable {m n : Change} {A B C : Family} {L K D : LanguageDef.Source} {v : Native.View}
     {ps : List Receipt} {c : Call}
 
 theorem Carries.rows (h : Carries m A B ps) :
@@ -63,13 +63,13 @@ theorem Carries.grows (h : Carries .identity A B ps) {qs : List Receipt} (more :
   exact B.more more
 
 /-- Only the image of the supplied batch is used in the exact comparison. -/
-def Acts (v : Native.View) (m : Change) (A : Family) (L : LanguageDef)
-    (B : Family) (K : LanguageDef) (ps : List Receipt) (c : Call) : Prop :=
+def Acts (v : Native.View) (m : Change) (A : Family) (L : LanguageDef.Source)
+    (B : Family) (K : LanguageDef.Source) (ps : List Receipt) (c : Call) : Prop :=
   Carries m A B ps ∧
   Native.Linked v m.image (A.provider ps) L (B.provider (ps.map m.send)) K c
 
-def transport (v : Native.View) (m : Change) (A : Family) (L : LanguageDef)
-    (B : Family) (K : LanguageDef) (ps : List Receipt) (c : Call) : Bool :=
+def transport (v : Native.View) (m : Change) (A : Family) (L : LanguageDef.Source)
+    (B : Family) (K : LanguageDef.Source) (ps : List Receipt) (c : Call) : Bool :=
   ps.all (accepts m A B) &&
     Native.accepts v m.image (A.provider ps) L (B.provider (ps.map m.send)) K c
 

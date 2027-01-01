@@ -2,7 +2,10 @@ module
 
 public import Mathlib.Data.List.Pairwise
 public import Mathlib.Data.List.Nodup
+import all Mathlib.Data.List.Sort
 public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.QueensWake
+public import Mettapedia.Languages.MeTTa.Relay.PostingRevisions
 public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.QuotationDemand
 public import Mettapedia.TypeTheory.TarskiCumulativeCodeCoherenceBoundary
 public import Mettapedia.TypeTheory.JointObservationDependentDescent
@@ -256,7 +259,7 @@ def requirementReferences : List RequirementReference :=
       "Use ordinary shared term syntax for native declarations; a separate typing relation need not require a separate term language.",
       compiled, "section 2 (Desiderata)/INV-TT-004"⟩,
    ⟨"INV-TT-005", "compiled-desiderata-2026-08-27",
-      "Nondeterminism, spaces, quotation and staging are typed natively by modalities derived from the authored LanguageDef.",
+      "Nondeterminism, spaces, quotation and staging are typed natively by modalities derived from the authored LanguageDef.Source.",
       compiled, "section 2 (Desiderata)/INV-TT-005"⟩,
    ⟨"INV-TT-006", "compiled-desiderata-2026-08-27",
       "Prove that the Russell/Tarski universe presentation agrees with its presheaf-universe interpretation, with the required strength explicit.",
@@ -294,8 +297,8 @@ def requirementReferences : List RequirementReference :=
    ⟨"KG3", "kernel-generation-requirements-2026-09-10",
       "Select, host, compose or specialize appropriate decision, proof, operation and external-certificate services under semantic and trust requirements; native derived rules need admissibility or conservative-extension evidence.",
       kernel, "sec:kernel-generation-requirements/KG3 (Appropriate native capabilities)"⟩,
-   ⟨"KG4", "kernel-generation-requirements-2026-09-10",
-      "Bind generated kernels to admitted presentations, feature interactions and their GSLT meaning; distinguish source/artifact and execution qualification, formation, contextual preservation, conversion safety and checking from evidence search and unfolding termination.",
+   ⟨"KG4", "kernel-generation-requirements-2026-12-30",
+      "Generation is optional. Default to the fastest measured correct implementation for the requested profile. Bind generated kernels to admitted presentations, feature interactions and their GSLT meaning. Qualify translation and execution separately, including formation, contextual preservation and conversion safety. Keep checking distinct from evidence search and unfolding termination.",
       kernel, "sec:kernel-generation-requirements/KG4 (Checked kernel generation)"⟩,
    ⟨"KG5", "kernel-generation-requirements-2026-09-10",
       "Compare generation, specialization, execution, checking, translation, memory and evidence costs only after preserving required semantics; qualify strategy and provider-sharing transformations against their declared observations, without a universal optimality claim.",
@@ -304,7 +307,7 @@ def requirementReferences : List RequirementReference :=
       "Bind artifacts and dependent replies to complete requests and qualified requirement, assumption and lookup dependencies; revisions require transport or renewed admission, and cached reuse must not silently reinterpret claims, rerun effects or restore old mutable state.",
       kernel, "sec:kernel-generation-requirements/KG6 (Revisable qualification)"⟩,
    ⟨"KG7", "kernel-generation-requirements-2026-09-10",
-      "Reuse binding, substitution, declarations, checking and execution through explicit interaction contracts; qualify the actual combined rules, captured environments, native result families, full outcomes and service replies independently, preserving required proof identity, effects and model meanings.",
+      "Reuse binding, substitution, declarations, checking and execution through explicit interaction laws. Qualify the actual combined rules, captured environments, native result families, full outcomes and service replies independently, preserving required proof identity, effects and model meanings.",
       kernel, "sec:kernel-generation-requirements/KG7 (Reusable kernel components)"⟩,
    ⟨"KG8", "kernel-generation-requirements-2026-09-10",
       "Ordinary metaprograms and direct mathematical clients use the same qualified services; pure theorem development need not acquire client-language evaluation semantics, while each service implementation retains its own GSLT and realization obligations.",
@@ -350,19 +353,43 @@ structure Selection where
   reconsiderWhen : List String
   deriving Repr
 
+/-- A direction for the assembled language can constrain several families
+without choosing an implementation of any one of them. The qualification
+obligations are read against the development plan. -/
+def relayDirection : Selection where
+  assembly := "MeTTa Relay (2026-12-30)"
+  decisionRecord := "MeTTa Relay full goal §§2–3, shared backend agreement and 30 December decision on drafts and KG4"
+  rationale := "Compare execution, dependent judgments and sets on the same programs. Justify the distinctions that programs need. Compare alternatives with laws, examples and counterexamples. Revise any of the three readings when they lose an essential distinction."
+  scope := "Relay.module is a partial draft. No other requirement waits for generation. Choose the fastest measured correct implementation for the promised observations. Keep strategies and mathematical hosts explicit."
+  pendingQualification := ["TRACE-004", "ASM-005", "HAND-001"]
+  reconsiderWhen := [
+    "An ordinary calculus repeatedly requires its own evaluator or new exceptions in a kernel.",
+    "An interpretation identifies observations a client must distinguish."]
+
+/-- A restriction on the design space can precede the choice of a
+particular assembly. The keys point to a result and a limit in the
+same study. Neither the keys nor the policy text entail a theorem. -/
+structure ScopedPolicy where
+  source : String
+  commitment : String
+  exampleId : String
+  limitId : String
+  deriving Repr
+
 structure Study where
   requirementIds : List String
   requirement : String
   scope : String
   alternatives : List String
   constraints : List CheckedClaim
+  policy : ScopedPolicy
   selection : Option Selection
   remaining : List Investigation
 
 /-- Actual object substitution and admitted raw/refined families share one
 declared code view. The arity-changing J control shows the substitution
 premises are inhabited; the retained-level control excludes universal descent.
-This records the scoped view contract, not an identity-theory selection. -/
+This example alone places no further restriction on the choice of identity theory. -/
 def contextualDescentEvidence : CheckedClaim :=
   checked "VIEW-003" "actual substitution and admitted contextual J descent"
     (And.intro (@substitution_admitted_descent_and_refinedJ)
@@ -382,11 +409,11 @@ def specializedChartEvidence : CheckedClaim :=
               UniformListInductionChart.chart_leaves_do_not_replace_induction)))))
 
 /-- Actual HOL contexts and revisioned premise tables distinguish all four
-view contracts. The erasure countermodel is closed-context; the cons-step
-and live-source contracts retain their ambient context. No physical cache or
+view requirements. The erasure countermodel is closed-context; the cons-step
+and live-source predicates retain their ambient context. No physical cache or
 candidate-native proof admission follows from this qualification. -/
 def revisionViewsEvidence : CheckedClaim :=
-  checked "VIEW-006" "four view contracts on revision-bound HOL induction"
+  checked "VIEW-006" "four observation criteria on revision-bound HOL induction"
     (And.intro (@UniformListInductionRevisionViews.Induction.four_view_contracts)
       (@UniformListInductionRevisionViews.Induction.stale_retained_source_is_not_live))
 
@@ -452,7 +479,7 @@ def sharedJudgmentEvidence : CheckedClaim :=
 meet an independently authored operational backend. Its generated native type
 observes the same complete-world occurrences. This qualifies one typed service
 crossing followed by a finite native body, not arbitrary nested service calls,
-raw proof-byte parsing, or the full model/universe contract. -/
+raw proof-byte parsing, or the full model and universe requirements. -/
 def operationalServiceEvidence : CheckedClaim :=
   checked "ASM-SERVICE-001" "actual shared service calls with native admission and generated OSLF meaning"
     (And.intro (@SharedJudgmentServiceOSLF.request_crossing_iff)
@@ -513,7 +540,7 @@ def retainedSemanticEvidence : CheckedClaim :=
   checked "ASM-RETAINED-NATIVE-001" "joint native semantics with retained identity inputs, actual services and nonempty declaration requirements"
     SharedJudgmentQuotientRetainedSemantics.Controls.common_qualified
 
-/-- One fixed computational fragment witnesses the scoped identity contract,
+/-- One fixed computational fragment witnesses the scoped identity requirements,
 its retained-motive interpretation and all-input preservation together. This
 does not qualify arbitrary future datatype or guest extensions. -/
 def scopedIdentityEvidence : CheckedClaim :=
@@ -526,6 +553,9 @@ the universe levels of a future host or candidate. -/
 def study : Decision → Study
   | .observation =>
     { requirementIds := ["INV-TT-007", "INV-TT-008", "REQ-VIEWS-001", "KG1", "KG6", "KG9"]
+      policy := ⟨"Prime settled decisions §11 (2026-10-19), INV-TT-008",
+        "Count occurrences in the open result bag. Order, first answer and provenance require their own observations.",
+        "OBS-067", "OBS-068"⟩
       requirement := "Support context-indexed families of views while retaining the observations and operations promised to mathematical and cognitive consumers."
       scope := "Heterogeneous policy families have conditional operation closure. Actual substitution and raw/refined dependent families share a declared type-code view; a retained-level consumer rejects that loss."
       alternatives := ["distinct value support", "counted results", "causal and occurrence-sensitive observations"]
@@ -695,13 +725,38 @@ def study : Decision → Study
             Mettapedia.Languages.FiniteChoice.RoundTrip.superpose_collapse_eq_iff),
         checked "OBS-066" "intersecting compatible ground completions is lawful; values alone cannot recover discarded search coverage and faults in the outcome model"
           (And.intro (@Mettapedia.TypeTheory.GroundBindingCategory.completion_extensions_intersection.{0, 0})
-            Mettapedia.Languages.FiniteChoice.RoundTrip.no_restoration_of_outcome)]
+            Mettapedia.Languages.FiniteChoice.RoundTrip.no_restoration_of_outcome),
+        checked "OBS-067" "the queens solver can recover all future answer and question bags without the continuations of answered guards"
+          (@Trinity.Queens.Natural.Recorded.read),
+        checked "OBS-068" "two clients can agree on the old record and disagree after another row witnesses the same attack"
+          Trinity.Queens.Natural.Recorded.reads_origin,
+        checked "OBS-069" "keeping only waiting histories loses the difference between searches for one and two rows"
+          Trinity.Queens.Natural.Recorded.needs_waiting,
+        checked "OBS-070" "with inhabited outputs, recovering every program's bag needs code for replacements and only the question at withdrawal"
+          (@Mettapedia.Languages.MeTTa.Relay.RequestFrontier.Saved.recover_view_iff),
+        checked "OBS-071" "returned routes and pending guards project to separated board prefixes and the next unanswered proposals"
+          (@Trinity.Queens.Partial.agree),
+        checked "OBS-072" "checking distinct columns suffices for the counted open result when each proposal history is weighted by its choices"
+          (@Trinity.Queens.Partial.weighted),
+        checked "OBS-073" "repaired queens rows recover the counted result of indexed derivations and the geometric set of boards and questions"
+          (@Trinity.Queens.Partial.Rows.comparison),
+        checked "OBS-074" "one and two rows can expose exactly the same waiting questions but need different continuations"
+          Trinity.Queens.Partial.Rows.depth_needed,
+        checked "OBS-075" "at separated queens prefixes every old guard decision survives exactly when each answered offer at a reached prefix retains evidence"
+          (@Trinity.Queens.Partial.Rows.retained_iff),
+        checked "OBS-076" "readiness for any board agrees for repaired rows and the support of indexed derivations"
+          (@Trinity.Queens.Partial.Wake.readers),
+        checked "OBS-077" "a board can be available while ordered output still needs a rejection"
+          Trinity.Queens.Partial.Wake.Office.ordered_wait]
       selection := none
       remaining := [⟨.semanticRequirement,
-        "Which policy family does each public operation promise at each context and revision?",
+        "Beyond the result bag, which distinctions must each public operation retain across contexts and revisions?",
         "First answer means any accepted answer first discovered by the engine; stronger ordering is strategy-specific. This does not determine effect isolation, cancellation or liveness. Origin/current references and handled ground conflicts have executable scope and no-manufactured-binding laws. Actual ground refinement computes categorical common extensions, but its rejection does not select a public failure handler or silence. Qualify resolved-value capture versus delayed role computation, coherent live-read boundaries, and public error/empty handling in the actual source interpreter. A rejected proposal neither invalidates the prior context nor establishes its own assignment. Ordinary data, no accepted result, unfinished search and execution faults remain distinguishable for consumers that ask; execution faults do not supply logical refutations. Close each operation's views under its promised continuations; no global empty-result or mandatory-history representation follows."⟩] }
   | .identity =>
     { requirementIds := ["INV-TT-007", "INV-TT-008", "Q-TT-003", "KG1", "KG7", "KG9"]
+      policy := ⟨"DEC-ID-20260912, Prime settled decisions §1",
+        "Keep J and its computation stable under substitution. Any identification of paths needs a scoped justification.",
+        "ID-001", "ID-003"⟩
       requirement := "Support dependent transport in qualified regions without converting arbitrary histories into equality proofs."
       scope := "CumulativeTower native J/iota and its existing substitution-compatible semantic image; external route elimination is a different capability."
       alternatives := ["J without extra K", "locally justified proof-irrelevant regions", "stronger explicitly named guest identity theories"]
@@ -963,22 +1018,25 @@ def study : Decision → Study
         scopedIdentityEvidence]
       selection := some {
         assembly := "scoped-identity-retained-presentation/2026-09-12.1"
-        rationale := "Develop simple named mathematical contexts with locally proved or explicitly assumed identity principles, while retaining inspectable presentations when requested. Original-reference recovery and equivalent reconstruction are different contracts. The direction is selected for development, not forced by a prior implementation."
+        rationale := "Develop simple named mathematical contexts with locally proved or explicitly assumed identity principles, while retaining inspectable presentations when requested. Original-reference recovery and equivalent reconstruction are different observations. The direction is selected for development, not forced by a prior implementation."
         decisionRecord := "DEC-ID-20260912"
         scope := "The retained native J interface and its scoped identity/context extensions. No global K, erasure mandate, explicit-only equality search, universal history or per-use proof replay follows. Stronger guest profiles need separate compatibility evidence."
         pendingQualification := ["TRACE-004", "ASM-005", "HAND-001", "HAND-002"]
         reconsiderWhen := [
-          "A counterexample refutes the selected scoped contract, rather than only a realization shortcut.",
+          "A counterexample refutes a scoped requirement of this choice, independently of implementation shortcuts.",
           "A required mathematical or cognitive consumer cannot be supported through the retained interfaces.",
           "An incompatible profile combination or measured cost requires a new user-visible tradeoff."] }
       remaining := [⟨.compatibilityProof,
-        "Which additional datatype, universe or guest profiles satisfy the selected scope and observation contracts?",
+        "Which additional datatype, universe or guest profiles satisfy the selected scope and observation requirements?",
         "FORK-ID is qualified on the actual Boolean/J fragment: seven-root preservation, a nontrivial quotient interpretation, retained native motives, internal Hedberg, derived and assumed small-carrier regions, conditional export/discharge, and typed named application. This is not an unbounded extension theorem. New definitional uniqueness, eta, univalence or stronger universe profiles must separately preserve their promised substitutions and observations. A guest realizing Boolean swap cannot also identify all those paths. The earlier canonical family-only attachment remains refuted in its original interpretation, not silently reclassified as this Boolean model. No new global J/K/UIP choice is requested for the selected fragment."⟩,
         ⟨.experiment,
         "Which ergonomic defaults and implementations realize the qualified retained/current interfaces efficiently?",
-        "FORK-OBS chooses the promised public views; HAND-001/002 compare the runtime with the proved contracts. Original inspection and current applicability are distinct, with exact recovery only when a reference was retained. A coarse observation is not unconditional erasure or new equality authority. Measure actual demanded work; no mandatory history, diagnostics namespace or per-use proof replay follows."⟩] }
+        "FORK-OBS chooses the promised public views; HAND-001/002 compare the runtime with the proved statements. Original inspection and current applicability are distinct, with exact recovery only when a reference was retained. A coarse observation is not unconditional erasure or new equality authority. Measure actual demanded work; no mandatory history, diagnostics namespace or per-use proof replay follows."⟩] }
   | .admission =>
     { requirementIds := ["INV-TT-001", "INV-TT-002", "INV-TT-003", "INV-TT-004", "KG3", "KG4", "KG6", "KG7"]
+      policy := ⟨"INV-TT-002, INV-TT-003 (2026-08-27)",
+        "Require evidence at the named boundary. Rejection of a proof alone leaves the proposition open.",
+        "ADM-039", "ADM-040"⟩
       requirement := "Admit formed proofs while allowing incomplete or diverging metaprograms to construct candidates without acquiring proof authority."
       scope := "Formation-sensitive cumulative List/J/relator package versus raw root checking and the separately specified regular two-sort judgment."
       alternatives := ["formation-sensitive native package", "regular two-sort fragment", "other explicitly formed judgments with qualified conversion"]
@@ -1109,9 +1167,12 @@ def study : Decision → Study
       selection := none
       remaining := [⟨.compatibilityProof,
         "Which rules and conversion operations form the first jointly qualified checked fragment?",
-        "The shared semantic interface indexes formed contexts while raw terms and requests remain representable. Actual typed substitution does not infer source formation. The same quotient data qualify admission, dependent Pi/Sigma, Id/reflexivity, native motive frames/boundaries, universes and the required four-face service contract. Exact J meaning through canonical family-only frames remains refuted. The separate retained-input profile supplies a jointly qualified constructor interface without changing those failed requirements. General public consumers and operational/host comparisons remain open. Keep rejected proof evidence, actual proposition refutation and exhausted search distinct."⟩] }
+        "The shared semantic interface indexes formed contexts while raw terms and requests remain representable. Actual typed substitution does not infer source formation. The same quotient data qualify admission, dependent Pi/Sigma, Id/reflexivity, native motive frames/boundaries, universes and the required four-face service specification. Exact J meaning through canonical family-only frames remains refuted. The separate retained-input profile supplies a jointly qualified constructor interface without changing those failed requirements. General public consumers and operational/host comparisons remain open. Keep rejected proof evidence, actual proposition refutation and exhausted search distinct."⟩] }
   | .evaluation =>
     { requirementIds := ["INV-TT-005", "INV-TT-008", "Q-TT-002", "KG4", "KG5", "KG7"]
+      policy := ⟨"Prime settled decisions §11 (2026-10-19)",
+        "Specify sharing, resampling, scheduling and effects per region. The open result bag fixes no traversal.",
+        "EVAL-031", "EVAL-032"⟩
       requirement := "Retain code as data and support controlled sharing, effects and choice with efficient realizations."
       scope := "CBPV structure, demand strategy, sharing identity, choice scope and observation are distinct dimensions."
       alternatives := ["shared demand", "fresh demand", "explicit eager computations within a mixed-strategy interface"]
@@ -1184,7 +1245,27 @@ def study : Decision → Study
         checked "EVAL-029" "per-candidate and per-source sharing derive the same ordered result list for every program, call, store and environment in the call-time-choice semantics"
           (@CallSharingVerdict.perCandidate_iff_perSource),
         checked "EVAL-030" "none of the four compared sharing policies gives the residual discriminator's 4/9/7 answer counts"
-          (@CallSharingVerdict.Witness.keep_no_policy_gives_4_9_7)]
+          (@CallSharingVerdict.Witness.keep_no_policy_gives_4_9_7),
+        checked "EVAL-031" "reordering the queens choices and repairing a changed guard table commute on the whole saved record"
+          (@Trinity.Queens.Natural.Recorded.repair_square),
+        checked "EVAL-032" "two orders give the same final boards and open bag but expose different answers before the first wait"
+          Trinity.Queens.Frontier.prefix_changes,
+        checked "EVAL-033" "with stable matches, inspect just the inserted block and check conversion for each earlier call"
+          (@Mettapedia.Languages.MeTTa.Relay.RequestFrontier.Postings.inserted_iff),
+        checked "EVAL-034" "an insertion can miss every relevant operand while a changed conversion prevents resumption"
+          Mettapedia.Languages.MeTTa.Relay.RequestFrontier.Postings.conversion_changed,
+        checked "EVAL-035" "reordering compact queens rows commutes with repair, including replies below waits"
+          (@Trinity.Queens.Partial.Rows.repair_square),
+        checked "EVAL-036" "one withdrawn guard can be removed from every occurrence without either reply table"
+          (@Trinity.Queens.Partial.Rows.withdraw_start),
+        checked "EVAL-037" "with distinct columns one withdrawal inspects at most the depth times the number of offers in guard slots"
+          (@Trinity.Queens.Partial.Rows.inspected_le),
+        checked "EVAL-038" "local notifications suffice exactly when no silent path turns a blocked operation into an enabled one"
+          (@Mettapedia.GSLT.Coordination.Notification.WaitSystem.local_iff.{0, 0, 0}),
+        checked "EVAL-039" "for independent replies a blocked board search need only watch the pending questions on feasible completions"
+          (@Trinity.Queens.Partial.Wake.least),
+        checked "EVAL-040" "a mask of occupied columns and diagonals decides membership in the least current subscription for positive queens columns"
+          (@Trinity.Queens.Partial.Wake.by_masks)]
       selection := none
       remaining := [⟨.compatibilityProof,
         "Which capture-safe CBPV, sharing and effect equations hold for the assembly's own operations and contextual observers?",
@@ -1194,6 +1275,9 @@ def study : Decision → Study
         "The four-policy study already separates per-use and per-origin sharing from per-source sharing under ordered answer observation, and proves per-candidate/per-source equivalence for all calls in its declared semantics. This narrows that comparison class; it does not select a whole language or account for every receipt-history observer. Compare explicit resampling, sibling branches and premise-revision changes at the intended observers before timing."⟩] }
   | .mathematicalHost =>
     { requirementIds := ["INV-TT-006", "INV-TT-009", "REQ-UNIFORM-001", "KG1", "KG2", "KG8"]
+      policy := ⟨"Prime settled decisions §§4–6, §8, open theories clarification (2026-12-28)",
+        "Give types set interpretations with explicit assumptions. Compare hosts by interpretations and the distinctions they preserve. No greatest host is required.",
+        "HOST-067", "HOST-069"⟩
       requirement := "Keep uniform higher-order mathematical expression and reusable proofs while enabling appropriately specialized checking and execution."
       scope := "A common set-family model is compatibility evidence, not a full HOTG interpretation or recovery of intensional syntax."
       alternatives := ["shared simple fragment with dependent extension", "HOL-hosted set theories with declared assumptions", "specialized execution charts retaining the HO representation"]
@@ -1351,7 +1435,7 @@ def study : Decision → Study
           SharedJudgmentServiceTypeCoherence.Controls.isomorphism_does_not_transport_term_meaning,
         checked "HOST-067" "actual list append and membership services implement externally stated set meanings under input admission"
           (@FiniteSetRepresentationService.union_then_membership.{0}),
-        checked "HOST-068" "dropping the right input cannot satisfy the same externally stated union contract"
+        checked "HOST-068" "dropping the right input cannot satisfy the same externally stated union property"
           (@FiniteSetRepresentationService.no_left_only_union_admission.{0}),
         checked "HOST-069" "unadmitted finite-set input still computes but lacks the promised mathematical meaning"
           FiniteSetRepresentationService.Controls.unadmitted_input_still_computes,
@@ -1712,12 +1796,15 @@ def study : Decision → Study
       selection := none
       remaining := [⟨.compatibilityProof,
         "What interpretations connect this assembly's contexts, substitutions, proofs and universe codes to its shared simple/dependent and set-theory hosts?",
-        "The actual quotient interpretation binds formed contexts, dependent Pi/Sigma, Id/reflexivity, native motive frames/boundaries, cumulative universe meanings, installed declarations and the required four-face specimen to one CwF. Twenty-eight of 31 native component predicates and three declaration clauses are proved; required-entry presence needs actual instances. SEM-ID-004 is refuted for the canonical family-only-frame/exact-quotient attachment: an applied motive family forgets a function still observed by native J. Retaining its typed function class now gives a jointly qualified 33-clause native profile, together with the actual source assembly, original four-face service contract and nonempty required wire/HOL declarations. This repairs that component, not the full operational/host comparison. SEM-ID-005/007 are not separately refuted. Operational-presheaf and independent host comparisons remain open; no HOTG, K/UIP or optimal host is selected."⟩,
+        "The actual quotient interpretation binds formed contexts, dependent Pi/Sigma, Id/reflexivity, native motive frames/boundaries, cumulative universe meanings, installed declarations and the required four-face specimen to one CwF. Twenty-eight of 31 native component predicates and three declaration clauses are proved; required-entry presence needs actual instances. SEM-ID-004 is refuted for the canonical family-only-frame/exact-quotient attachment: an applied motive family forgets a function still observed by native J. Retaining its typed function class now gives a jointly qualified 33-clause native profile, together with the actual source assembly, original four-face service specification and nonempty required wire/HOL declarations. This repairs that component, not the full operational/host comparison. SEM-ID-005/007 are not separately refuted. Operational-presheaf and independent host comparisons remain open; no HOTG, K/UIP or optimal host is selected."⟩,
         ⟨.comparison,
         "Which shared fragment and host routes preserve uniform expression, proof dependencies and the required semantic distinctions?",
         "Represent induction once, instantiate it for multiple predicates, run eligible FO/propositional leaves through charts, and reconstruct the HO proofs. Compare representation, transport, discovery and checking costs independently."⟩] }
   | .reasoning =>
     { requirementIds := ["INV-TT-002", "INV-TT-003", "REQ-NIK-001", "KG3", "KG5", "KG6", "KG8", "KG9"]
+      policy := ⟨"INV-TT-002, INV-TT-003, KG6",
+        "Keep empirical fit, proof, counterexample and incomplete search distinct. Revisit affected claims on revision.",
+        "HO-074", "HO-073"⟩
       requirement := "Compose HO search, learning, model discrimination and imported theorem proving as native services without confusing outcomes."
       scope := "The four SemanticService faces and checked TH0 waist are interfaces; capability lists are not implementations of all HO algorithms."
       alternatives := ["native proof services", "native operations and decisions", "certificate boundaries as one service form"]
@@ -1821,7 +1908,7 @@ def study : Decision → Study
             SharedJudgmentServiceRegistry.Controls.four_native_representations),
         checked "HO-046" "an empty operation input domain cannot satisfy the fixed caller interface"
           SharedJudgmentServiceRegistry.Controls.empty_source_cannot_meet_contract,
-        checked "HO-047" "changing the native surface fails the request contract despite separate formation and meaning"
+        checked "HO-047" "changing the native surface violates the request requirements despite separate formation and meaning"
           SharedJudgmentServiceRegistry.Controls.changed_surface_cannot_meet_contract,
         checked "HO-048" "checking only an incomplete service subfamily does not qualify the complete required family"
           SharedJudgmentServiceRegistry.Controls.incomplete_subfamily_passes,
@@ -1832,7 +1919,7 @@ def study : Decision → Study
         checked "HO-051" "a nontrivial premise-free equation tolerates the same ordinary rewrite extension"
           (And.intro Mettapedia.GSLT.LanguageDef.EquationPremiseStability.Controls.unconditional_equations_stable
             Mettapedia.GSLT.LanguageDef.EquationPremiseStability.Controls.unconditional_nontrivial),
-        checked "HO-052" "restriction preserves fixed request contracts; complete required-index coverage reflects qualification"
+        checked "HO-052" "restriction preserves fixed request requirements. Complete required-index coverage reflects qualification"
           (And.intro (@SharedJudgmentServiceRegistry.Data.required_restrict_satisfies.{0, 0, 0, 0, 0, 0, 0, 0})
             (@SharedJudgmentServiceRegistry.Data.required_satisfies_of_restrict.{0, 0, 0, 0, 0, 0, 0, 0})),
         checked "HO-053" "an actual assembly callback decides independently specified submitted-receipt admission"
@@ -1866,11 +1953,11 @@ def study : Decision → Study
           SharedJudgmentServiceNaturality.HOLControls.lifted_environment_and_result_admitted,
         checked "HO-066" "changed HOL premises remain an explicit residual after target-scope substitution"
           SharedJudgmentServiceNaturality.HOLControls.altered_premises_remain_residual,
-        checked "HO-067" "the unchanged four-face request contract is qualified on the same actual quotient interpretation as native constructors and universes"
+        checked "HO-067" "the unchanged four-face request specification is qualified on the same actual quotient interpretation as native constructors and universes"
           SharedJudgmentQuotientServices.required_registry_qualified,
         checked "HO-068" "all four original calls retain their actual native meaning through a filled dependent caller"
           (@SharedJudgmentQuotientServices.four_filled_calls),
-        checked "HO-069" "wrong-face, empty-source and independently meaningful changed-payload services fail the unchanged required contract"
+        checked "HO-069" "wrong-face, empty-source and independently meaningful changed-payload services fail the original service requirements"
           (And.intro SharedJudgmentQuotientServices.Controls.wrong_face_rejected
             (And.intro SharedJudgmentQuotientServices.Controls.vacuous_source_rejected
               SharedJudgmentQuotientServices.Controls.changed_payload_rejected)),
@@ -1942,7 +2029,7 @@ def study : Decision → Study
             (And.intro (@Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedOperationalDecomposition.encodedHeadEqual_native_step)
               (And.intro (@Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedOperationalDecomposition.computational_preserves)
                 (@Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedOperationalDecomposition.distinct_level_spelling_control)))),
-        checked "HO-090" "one flat fifty-five-rule LanguageDef executes every computational step and finite derivation of the unchanged mixed native profile, preserving helper execution exactly; reverse soundness of all matcher outputs remains separate"
+        checked "HO-090" "one flat fifty-five-rule LanguageDef.Source executes every computational step and finite derivation of the unchanged mixed native profile, preserving helper execution exactly; reverse soundness of all matcher outputs remains separate"
           (And.intro (@Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleData.binding_service_unchanged)
             (And.intro (@Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleData.native_step_complete)
               (And.intro (@Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleData.native_derivation_complete)
@@ -1955,10 +2042,23 @@ def study : Decision → Study
         "Which integrated HO workloads distinguish useful service compositions?",
         "Learn an HO hypothesis, seek a finite countermodel, import a proof, and change a premise revision. Keep sample fit, proof, countermodel, bounded miss and tool failure distinct."⟩] }
 
-/-- Machine-readable remaining choices. This computes the recorded selection
-state; it is not a theorem that mathematics can never settle those choices. -/
+/-- Families without a versioned assembly selection in this index. A family
+in this list still has a scoped policy, evidence and outstanding questions. -/
 def unselected : List Decision :=
   decisions.filter (fun decision => (study decision).selection.isNone)
+
+/-- Check links within the family. An identifier found in another study
+would be a misleading match even if it named a valid theorem. -/
+def Study.linksPolicy (s : Study) (p : ScopedPolicy) : Bool :=
+  !p.source.isEmpty && !p.commitment.isEmpty && p.exampleId != p.limitId &&
+  s.constraints.any (·.id == p.exampleId) && s.constraints.any (·.id == p.limitId)
+
+/-- Scope, assembly choice and outstanding investigations are independent
+coordinates. Use this query when reporting what remains to be decided. -/
+def policyReview : List (Decision × ScopedPolicy × Option Selection × List Investigation) :=
+  decisions.map fun d =>
+    let s := study d
+    (d, s.policy, s.selection, s.remaining)
 
 def investigations : List (Decision × Investigation) :=
   decisions.flatMap (fun decision => (study decision).remaining.map (decision, ·))
@@ -1993,132 +2093,22 @@ def claims : List CheckedClaim :=
 def findClaim? (id : String) : Option CheckedClaim :=
   claims.find? (fun claim => claim.id == id)
 
+private def identifierCode (id : String) : Nat :=
+  id.toList.foldl (fun n char => n * 256 + char.toNat) 0
+
+private theorem unique_of_sorted_codes (codes : List Nat)
+    (sorted : (codes.insertionSort (· ≤ ·)).IsChain (· < ·)) : codes.Nodup :=
+  (List.perm_insertionSort (· ≤ ·) codes).nodup_iff.mp
+    (List.Pairwise.nodup (List.isChain_iff_pairwise.mp sorted))
+
+set_option maxHeartbeats 1600000 in
 set_option maxRecDepth 8192 in
-/-- Registry identifiers are checked through a finite numeric certificate.
-The projection ignores carried proof bodies; block permutation and strict
-ordering are verified by the kernel, without assuming a globally injective code. -/
+/-- Check the actual keys in the kernel. A strictly increasing sort of
+the projected codes suffices, even without global injectivity of the
+encoding. There is no separate list of identifiers to keep in sync. -/
 theorem claim_ids_unique : (claims.map CheckedClaim.id).Nodup := by
-  let code := fun id : String => id.toList.foldl (fun n char => n * 256 + char.toNat) 0
-  apply List.Nodup.of_map code
-  let c0 : List Nat := [
-    22309448167993393, 22309448167993394, 22309448167993395, 22309448167993396, 22309448167993397, 22309448167993398, 22309448167993399, 22309448167993400,
-    22309448167993401, 22309448167993648, 22309448167993649, 22309448167993650, 22309448167993651, 22309448167993652, 22309448167993653, 22309448167993654,
-    22309448167993655, 22309448167993656, 22309448167993657, 22309448167993904, 22309448167993905, 22309448167993906, 22309448167993907, 22309448167993908,
-    22309448167993909, 22309448167993910, 22309448167993911, 22309448167993912, 22309448167993913, 22309448167994160, 22309448167994161, 22309448167994162,
-    22309448167994163, 22309448167994164, 22309448167994165, 22309448167994166, 22309448167994167, 22309448167994168, 22309448167994169, 22309448167994416,
-    22309448167994417, 22309448167994418, 22309448167994419, 22309448167994420, 22309448167994421, 22309448167994422, 22309448167994423, 22309448167994424,
-    22309448167994425, 22309448167994672, 22309448167994673, 22309448167994674, 22309448167994675, 22309448167994676, 22309448167994677, 22309448167994678,
-    22309448167994679, 22309448167994680, 22309448167994681, 22309448167994928, 22309448167994929, 22309448167994930, 22309448167994931, 22309448167994932,
-    22309448167994933, 22309448167994934
-  ]
-  let c1 : List Nat := [
-    80557164736561, 80557164736562, 80557164736563, 80557164736564, 80557164736565, 80557164736566, 80557164736567, 80557164736568,
-    80557164736569, 80557164736816, 80557164736817, 80557164736818, 80557164736819, 80557164736820, 80557164736821, 80557164736822,
-    80557164736823, 80557164736824, 80557164736825, 80557164737072, 80557164737073, 80557164737074, 80557164737075, 80557164737076,
-    80557164737077, 80557164737078, 80557164737079, 80557164737080, 80557164737081, 80557164737328, 80557164737329, 80557164737330,
-    80557164737331, 80557164737332, 80557164737333, 80557164737334, 80557164737335, 80557164737336, 80557164737337, 80557164737584,
-    80557164737585, 80557164737586, 80557164737587, 80557164737588, 80557164737589, 80557164737590, 80557164737591, 80557164737592,
-    80557164737593, 80557164737840, 80557164737841, 80557164737842, 80557164737843, 80557164737844, 80557164737845, 80557164737846,
-    80557164737847, 80557164737848, 80557164737849, 80557164738096, 80557164738097, 80557164738098, 80557164738099, 80557164738100,
-    80557164738101, 80557164738102, 80557164738103, 80557164738104, 80557164738105, 80557164738352, 80557164738353, 80557164738354,
-    80557164738355, 80557164738356, 80557164738357, 80557164738358, 80557164738359, 80557164738360, 80557164738361, 80557164738608,
-    80557164738609, 80557164738610, 80557164738611, 80557164738612, 80557164738613, 80557164738614, 80557164738615, 80557164738616,
-    80557164738617, 80557164738864, 80557164738865
-  ]
-  let c2 : List Nat := [
-    102757960093996106140261669659274446393516034633777
-  ]
-  let c3 : List Nat := [
-    18370971747495985, 18370971747495986, 18370971747495987, 18370971747495988, 18370971747495989, 18370971747495990, 18370971747495991, 18370971747495992,
-    18370971747495993, 18370971747496240, 18370971747496241, 18370971747496242, 18370971747496243, 18370971747496244, 18370971747496245, 18370971747496246,
-    18370971747496247, 18370971747496248, 18370971747496249, 18370971747496496, 18370971747496497, 18370971747496498, 18370971747496499, 18370971747496500,
-    18370971747496501, 18370971747496502, 18370971747496503, 18370971747496504, 18370971747496505, 18370971747496752, 18370971747496753, 18370971747496754,
-    18370971747496755, 18370971747496756, 18370971747496757, 18370971747496758, 18370971747496759, 18370971747496760, 18370971747496761, 18370971747497008,
-    18370971747497009, 18370971747497010, 18370971747497011, 18370971747497012, 18370971747497013, 18370971747497014, 18370971747497015, 18370971747497016,
-    18370971747497017, 18370971747497264, 18370971747497265, 18370971747497266, 18370971747497267, 18370971747497268, 18370971747497269, 18370971747497270,
-    18370971747497271, 18370971747497272
-  ]
-  let c4 : List Nat := [
-    4996252632045596721, 4996252632045596722, 4996252632045596723, 4996252632045596724, 4996252632045596725, 4996252632045596726, 4996252632045596727, 4996252632045596728,
-    4996252632045596729, 4996252632045596976, 4996252632045596977, 4996252632045596978, 4996252632045596979, 4996252632045596980, 4996252632045596981, 4996252632045596982,
-    4996252632045596983, 4996252632045596984, 4996252632045596985, 4996252632045597232, 4996252632045597233, 4996252632045597234, 4996252632045597235, 4996252632045597236,
-    4996252632045597237, 4996252632045597238, 4996252632045597239, 4996252632045597240, 4996252632045597241, 4996252632045597488
-  ]
-  let c5 : List Nat := [
-    5210474914891444273, 5210474914891444274, 5210474914891444275, 5210474914891444276, 5210474914891444277, 5210474914891444278, 5210474914891444279, 5210474914891444280,
-    5210474914891444281, 5210474914891444528, 5210474914891444529, 5210474914891444530, 5210474914891444531, 5210474914891444532, 5210474914891444533, 5210474914891444534,
-    5210474914891444535, 5210474914891444536, 5210474914891444537, 5210474914891444784, 5210474914891444785, 5210474914891444786, 5210474914891444787, 5210474914891444788,
-    5210474914891444789, 5210474914891444790, 5210474914891444791, 5210474914891444792, 5210474914891444793, 5210474914891445040, 5210474914891445041, 5210474914891445042,
-    5210474914891445043, 5210474914891445044, 5210474914891445045, 5210474914891445046, 5210474914891445047, 5210474914891445048, 5210474914891445049, 5210474914891445296,
-    5210474914891445297, 5210474914891445298, 5210474914891445299, 5210474914891445300, 5210474914891445301, 5210474914891445302, 5210474914891445303, 5210474914891445304,
-    5210474914891445305, 5210474914891445552, 5210474914891445553, 5210474914891445554, 5210474914891445555, 5210474914891445556, 5210474914891445557, 5210474914891445558,
-    5210474914891445559, 5210474914891445560, 5210474914891445561, 5210474914891445808, 5210474914891445809, 5210474914891445810, 5210474914891445811, 5210474914891445812,
-    5210474914891445813, 5210474914891445814, 5210474914891445815, 5210474914891445816, 5210474914891445817, 5210474914891446064, 5210474914891446065, 5210474914891446066,
-    5210474914891446067, 5210474914891446068, 5210474914891446069, 5210474914891446070, 5210474914891446071, 5210474914891446072, 5210474914891446073, 5210474914891446320,
-    5210474914891446321, 5210474914891446322, 5210474914891446323, 5210474914891446324, 5210474914891446325, 5210474914891446326, 5210474914891446327, 5210474914891446328,
-    5210474914891446329, 5210474914891446576, 5210474914891446577, 5210474914891446578, 5210474914891446579, 5210474914891446580, 5210474914891446581, 5210474914891446582,
-    5210474914891446583, 5210474914891446584, 5210474914891446585, 5210474914891509808, 5210474914891509809, 5210474914891509810, 5210474914891509811, 5210474914891509812,
-    5210474914891509813, 5210474914891509814, 5210474914891509815, 5210474914891509816, 5210474914891509817, 5210474914891510064, 5210474914891510065, 5210474914891510066,
-    5210474914891510067, 5210474914891510068, 5210474914891510069, 5210474914891510070, 5210474914891510071, 5210474914891510072, 5210474914891510073, 5210474914891510320,
-    5210474914891510321, 5210474914891510322, 5210474914891510323, 5210474914891510324, 5210474914891510325, 5210474914891510326, 5210474914891510327, 5210474914891510328,
-    5210474914891510329, 5210474914891510576, 5210474914891510577, 5210474914891510578, 5210474914891510579, 5210474914891510580, 5210474914891510581, 5210474914891510582,
-    5210474914891510583, 5210474914891510584, 5210474914891510585, 5210474914891510832, 5210474914891510833, 5210474914891510834, 5210474914891510835, 5210474914891510836,
-    5210474914891510837, 5210474914891510838, 5210474914891510839, 5210474914891510840, 5210474914891510841, 5210474914891511088, 5210474914891511089, 5210474914891511090,
-    5210474914891511091, 5210474914891511092, 5210474914891511093, 5210474914891511094, 5210474914891511095, 5210474914891511096, 5210474914891511097, 5210474914891511344,
-    5210474914891511345
-  ]
-  let c6 : List Nat := [
-    79504897749041, 79504897749042, 79504897749043, 79504897749044, 79504897749045, 79504897749046, 79504897749047, 79504897749048,
-    79504897749049, 79504897749296, 79504897749297, 79504897749298, 79504897749299, 79504897749300, 79504897749301, 79504897749302,
-    79504897749303, 79504897749304, 79504897749305, 79504897749552, 79504897749553, 79504897749554, 79504897749555, 79504897749556,
-    79504897749557, 79504897749558, 79504897749559, 79504897749560, 79504897749561, 79504897749808, 79504897749809, 79504897749810,
-    79504897749811, 79504897749812, 79504897749813, 79504897749814, 79504897749815, 79504897749816, 79504897749817, 79504897750064,
-    79504897750065, 79504897750066, 79504897750067, 79504897750068, 79504897750069, 79504897750070, 79504897750071, 79504897750072,
-    79504897750073, 79504897750320, 79504897750321, 79504897750322, 79504897750323, 79504897750324, 79504897750325, 79504897750326,
-    79504897750327, 79504897750328, 79504897750329, 79504897750576, 79504897750577, 79504897750578, 79504897750579, 79504897750580,
-    79504897750581, 79504897750582, 79504897750583, 79504897750584, 79504897750585, 79504897750832, 79504897750833, 79504897750834,
-    79504897750835, 79504897750836, 79504897750837, 79504897750838, 79504897750839, 79504897750840, 79504897750841, 79504897751088,
-    79504897751089, 79504897751090, 79504897751091, 79504897751092, 79504897751093, 79504897751094, 79504897751095, 79504897751096,
-    79504897751097, 79504897751344
-  ]
-  let c7 : List Nat := [
-    18387464421912625
-  ]
-  let c8 : List Nat := [
-    1324956446866658708880645495468081
-  ]
-  let c9 : List Nat := [
-    6217577001284284467, 6217577001284284469, 6217577001284284470
-  ]
-  let c10 : List Nat := [
-    18387464421912626, 18387464421912627, 18387464421912628
-  ]
-  let c11 : List Nat := [
-    24441132483380865776928797871150121833369154121379889
-  ]
-  let c12 : List Nat := [
-    339188850397874129980113674910576689
-  ]
-  let c13 : List Nat := [
-    1456805019569793046788179365241951757083357233
-  ]
-  let c14 : List Nat := [
-    95473173764208801741158151946204477368189047550001
-  ]
-  let c15 : List Nat := [
-    26873309362349265494651918853085508725185797545685676485015253041
-  ]
-  let c16 : List Nat := [
-    6256929915923040203392325793287381515238458687531003953
-  ]
-  have encoded : (claims.map CheckedClaim.id).map code =
-      ([c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16] : List (List Nat)).flatten := by rfl
-  rw [encoded]
-  have reordered : ([c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16] : List (List Nat)).Perm
-      [c6, c1, c3, c7, c10, c0, c4, c5, c9, c8, c12, c13, c14, c2, c11, c16, c15] := by decide +kernel
-  apply reordered.flatten.nodup_iff.mpr
-  apply List.Pairwise.nodup (r := (· < ·))
-  apply List.isChain_iff_pairwise.mp
+  apply List.Nodup.of_map identifierCode
+  apply unique_of_sorted_codes
   decide +kernel
 
 theorem requirement_ids_unique :
@@ -2147,15 +2137,29 @@ theorem retained_semantic_references_resolve :
       ∀ id ∈ SharedJudgmentRetainedSemanticRequirements.Requirement.references requirement,
         id ∈ requirementReferences.map RequirementReference.id := by decide
 
-/-- The scoped identity direction has been selected for development; the
-other five families have no selection record. This checks recorded policy,
-not the missing qualification obligations listed by that record. -/
+/-- The assembly selection is distinct from the fragment's qualification. -/
 theorem identity_direction_selected :
     (study .identity).selection.isSome = true := by decide
 
+/-- The five missing assembly records do not count open design questions. -/
 theorem unselected_families :
     unselected = [.observation, .admission, .evaluation, .mathematicalHost, .reasoning] := by
   decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 800000 in
+/-- A registry check on every family, including those without a selection.
+The scope of the evidence is given by the cited theorem terms. -/
+theorem policy_links_and_open_questions (d : Decision) :
+    (study d).linksPolicy (study d).policy = true ∧ (study d).remaining.isEmpty = false := by
+  cases d <;> decide
+
+theorem misplaced_policy_rejected :
+    (study .observation).linksPolicy (study .evaluation).policy = false := by
+  decide
+
+#print axioms policy_links_and_open_questions
+#print axioms misplaced_policy_rejected
 
 #print axioms study
 #print axioms queryFirstAssemblyEvidence

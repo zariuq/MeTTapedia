@@ -89,7 +89,7 @@ structure Source where
   choices : Signatures := sourceSignatures
   reading : ScopedContexts.Reading := .equational
   select : Nat → Bool := fun _ => true
-  positions : LanguageDef → FrameSet := ContextualReduction.compatible
+  positions : LanguageDef.Source → FrameSet := ContextualReduction.compatible
 
 namespace Source
 

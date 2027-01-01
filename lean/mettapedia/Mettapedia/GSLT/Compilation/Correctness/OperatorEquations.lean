@@ -26,7 +26,7 @@ open ContextSubstitution (Assignment substitute)
 open Control.OperatorTemplates (Action Linear term build lift_build substitution)
 open LanguageDef.EquationSemantics (DerivedInstance no_derivedInstance_of_no_derived_laws)
 
-variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef}
+variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef.Source}
   {f : Action} {x y : Pattern} {e : Equation} {d : Orientation} {T : Theory}
 
 theorem instance_iff (h : Shape (orientedRule e d)) (n : Nat) :
@@ -55,13 +55,13 @@ theorem instance_iff (h : Shape (orientedRule e d)) (n : Nat) :
 
 abbrev Letter := Nat × Orientation
 
-def use (k : Syntax.LanguageDef) (p : Letter) (x : Pattern) : Option Pattern := do
+def use (k : Syntax.LanguageDef.Source) (p : Letter) (x : Pattern) : Option Pattern := do
   let law ← k.equations[p.1]?
   let r := orientedRule law p.2
   guard (read r).isSome
   run r x
 
-def path (k : Syntax.LanguageDef) : List Letter → Pattern → Option Pattern
+def path (k : Syntax.LanguageDef.Source) : List Letter → Pattern → Option Pattern
   | [],x => some x
   | a :: as,x => (use k a x).bind (path k as)
 
@@ -87,7 +87,7 @@ theorem path_instance {letters : List Letter} (yes : path k letters x = some y) 
       (.rel _ _ (.apply .hole (.inr ⟨law,member,p.2,0,(instance_iff h 0).mpr
         (natural h applied σ)⟩))) (ih tail)
 
-def implements (f : Action) (k : Syntax.LanguageDef) (r : RewriteRule) (steps : List Letter) : Bool :=
+def implements (f : Action) (k : Syntax.LanguageDef.Source) (r : RewriteRule) (steps : List Letter) : Bool :=
   match read r with
   | none => false
   | some h => (run r h.subject).any fun out =>
@@ -107,7 +107,7 @@ theorem discharge {steps : List Letter} (ok : implements f k (orientedRule e d) 
 
 abbrev Routes := List (List Letter × List Letter)
 
-def laws (f : Action) (paths : Routes) (l k : Syntax.LanguageDef) :=
+def laws (f : Action) (paths : Routes) (l k : Syntax.LanguageDef.Source) :=
   decide (paths.length = l.equations.length) &&
   (List.finRange l.equations.length).all fun i =>
     (paths[i.val]?).any fun pair =>

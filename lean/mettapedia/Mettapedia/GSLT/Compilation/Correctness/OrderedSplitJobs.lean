@@ -92,7 +92,7 @@ def exterior : Schedule :=
 def first := (use front 2).send original
 def last := (use back 3).send original
 
-def split (l : LanguageDef) (r : Schedule) (env : RelationEnv := Batch.target) :=
+def split (l : LanguageDef.Source) (r : Schedule) (env : RelationEnv := Batch.target) :=
   Schedule.accepts .rows r Batch.source l env l original
 
 def visit (env : RelationEnv) (c : Call) : (stage env).Visit :=

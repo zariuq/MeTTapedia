@@ -21,7 +21,8 @@
            {≠}{$\neq$}1 {¬}{$\lnot$}1 {⊣}{$\dashv$}1
            {π}{$\pi$}1 {σ}{$\sigma$}1 {φ}{$\phi$}1 {ψ}{$\psi$}1
            {∈}{$\in$}1 {⊓}{$\sqcap$}1 {⨅}{$\bigsqcap$}1 {⨆}{$\bigsqcup$}1
-           {⟨}{$\langle$}1 {⟩}{$\rangle$}1
+           {⟨}{$\langle$}1 {⟩}{$\rangle$}1 {⊛}{$\circledast$}1
+           {≤}{$\leq$}1 {∉}{$\notin$}1 {₁}{$_1$}1 {₂}{$_2$}1
 }
 \usepackage{float}
 \restylefloat{table}
@@ -41,7 +42,9 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{definition}[theorem]{Definition}
 
-\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\texttt{\def\_{\textunderscore\allowbreak}#1}}
+\pdfstringdefDisableCommands{\def\code#1{#1}}
+\setlength{\emergencystretch}{3em}
 \newcommand{\Dia}{\ensuremath{\diamondsuit}}
 \newcommand{\Bx}{\ensuremath{\blacksquare}}
 \newcommand{\OSLF}{\textup{OSLF}}
@@ -441,10 +444,10 @@ rules handling sibilants, consonant+y, final~-o, etc.), \emph{irregular}
 past, past participle, present participle) with 12~irregular verbs and
 3~auxiliary paradigms (be/have/do with contracted negation forms).
 
-\paragraph{Sentence construction.}  16 tense/aspect/polarity combinations
-($4 \times 2 \times 2$: present/past/future/conditional $\times$
-simple/perfect $\times$ positive/negative), with do-support for questions
-and negation, and relative clause formation.
+\paragraph{Sentence construction.}  Four tenses (present, past, future and
+conditional), simple or perfect aspect, and positive or negative polarity
+give $4 \times 2 \times 2 = 16$ combinations. The grammar also handles
+do-support in questions and negation, and forms relative clauses.
 
 \paragraph{Adjective comparison.}  Three strategies: synthetic
 (big$\to$bigger$\to$biggest), analytic (beautiful$\to$more
@@ -511,7 +514,7 @@ form counts for all 14~paradigms, and phonological regression tests.
 \subsection{GF as a Language Definition}
 
 The bridge (\code{OSLFBridge.lean}, 581~lines) converts \GF{} abstract syntax
-into an \OSLF{} \code{LanguageDef}.  The key transformation:
+into an \OSLF{} \code{LanguageDef.Source}.  The key transformation:
 
 \begin{lstlisting}[language=ml,caption={Abstract tree to pattern conversion}]
 def gfAbstractToPattern : AbstractNode → Pattern
@@ -564,10 +567,9 @@ for the evidence-semantics layer.
 
 \subsection{Automatic Galois Connection}
 
-The \OSLF{} pipeline produces a type system with zero manual proof effort:
+The general Galois connection specializes to the source presentation.
 \begin{lstlisting}[language=ml,caption={Automatic type system construction}]
--- Zero-effort Galois connection
-theorem langGalois (lang : LanguageDef) :
+theorem langGalois (lang : LanguageDef.Source) :
     GaloisConnection (langDiamond lang) (langBox lang)
 \end{lstlisting}
 
@@ -580,7 +582,7 @@ composition of adjoint functors $\exists_{\text{src}} \dashv
 \begin{tikzpicture}[>=Stealth, node distance=2cm]
   \node (an) {\code{AbstractNode}};
   \node (pat) [right=2.5cm of an] {\code{Pattern}};
-  \node (ld) [right=2.5cm of pat] {\code{LanguageDef}};
+  \node (ld) [right=2.5cm of pat] {\small\code{LanguageDef.Source}};
   \node (rs) [below=1.5cm of ld] {\code{RewriteSystem}};
   \node (span) [left=2.5cm of rs] {Reduction Span};
   \node (oslf) [left=2.5cm of span] {$\Dia \dashv \Bx$ + Galois};
@@ -638,7 +640,7 @@ Formally, equal argument patterns imply equal result patterns.
 This section presents warm-up theorems about lexical containment,
 structural invariance, and contextual ambiguity
 (\code{LinguisticInvariance.lean} together with
-\code{English/ContextualDisambiguation.lean}).  These results demonstrate that the
+\code{English/\allowbreak ContextualDisambiguation.lean}).  These results demonstrate that the
 \GF{}$\to$\OSLF{} bridge carries genuine linguistic content; the deeper
 semantic results (scope completeness, pronoun-binding locality,
 store-environment invariance) follow in \S\ref{sec:visible} and
@@ -960,9 +962,11 @@ At the tree level, denotation is
 \]
 At the formula level, the primary endpoint is
 \[
-  \texttt{gfWMFormulaSemE}\; W\; \varphi\; p
-  := \texttt{semE}(\texttt{langReduces}\;\texttt{gfRGLLanguageDef},
+  \begin{aligned}
+  &\texttt{gfWMFormulaSemE}\; W\; \varphi\; p \\
+  &\qquad := \texttt{semE}(\texttt{langReduces}\;\texttt{gfRGLLanguageDef},
       \texttt{gfEvidenceAtomSemFromWM}\; W,\; \varphi,\; p).
+  \end{aligned}
 \]
 The paper-facing bridge theorems are already proved in Lean:
 \code{translation\_preserves\_evidence\_allW},
@@ -1181,7 +1185,7 @@ Proofs use sound kernel reduction throughout:
 It is important to be precise about what our formalization \emph{does} and
 \emph{does not} provide.
 
-\paragraph{What ``semantics'' means here.}  The predicates in
+\paragraph{Behavioral semantics.}  The predicates in
 \S\ref{sec:invariance} (\code{containsLexical}, \code{gfConstructorCheck})
 capture \emph{lexical containment} and \emph{reduction accessibility}---they
 determine which words appear in a parse tree and which constructor
@@ -1235,7 +1239,7 @@ were originally out of scope.
   theorems); \textbf{Open} = not yet formalized.}
 \label{tab:negative}
 \small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}p{3.9cm}llp{5.7cm}@{}}
 \toprule
 \textbf{Property} & \textbf{Status} & \textbf{Module} & \textbf{Mechanism} \\
 \midrule
@@ -1691,7 +1695,7 @@ further assumptions:
   \textbf{Conditional} = proved under a named assumption.}
 \label{tab:status}
 \small
-\begin{tabular}{@{}llp{6.5cm}@{}}
+\begin{tabular}{@{}llp{6.0cm}@{}}
 \toprule
 \textbf{Theorem} & \textbf{Status} & \textbf{Statement sketch} \\
 \midrule

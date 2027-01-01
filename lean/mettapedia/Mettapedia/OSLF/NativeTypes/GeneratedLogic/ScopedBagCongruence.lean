@@ -30,10 +30,10 @@ def bindingSlot (process name : String) : List TermParam → Bool
   | [.abstractionNamed _ _ (.arrow (.base input) (.base output))] => input == name && output == process
   | _ => false
 
-def binding (language : LanguageDef) (process name label : String) : Bool :=
+def binding (language : LanguageDef.Source) (process name label : String) : Bool :=
   language.terms.all fun r => r.label != label || bindingSlot process name r.params
 
-variable {language : LanguageDef} {bag : GrammarRule} {name label : String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {name label : String}
     {bound : List TypeExpr} {s t : Pattern}
 
 theorem slot_shape {ps : List TermParam} (ok : bindingSlot bag.category name ps) :

@@ -25,7 +25,7 @@ open ObserverReconstruction
 
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {opened bags : List String} {free : FreeTypeContext} {Γ : List TypeExpr}
 
 theorem terms_included : lang.terms ⊆ (extend lang cut opened bags).terms :=

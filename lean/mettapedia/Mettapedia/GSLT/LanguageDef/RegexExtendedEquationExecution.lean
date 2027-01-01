@@ -10,7 +10,7 @@ public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEval
 /-!
 # Executing the authored selection compiler equations
 
-The program below is extracted from the actual finite LanguageDef equation
+The program below is extracted from the actual finite LanguageDef.Source equation
 list. The existing fuelled deterministic-equation evaluator supplies its
 operational interpretation. A separately structural symbolic emitter supplies
 the result specification; it is not the definition of equation evaluation.

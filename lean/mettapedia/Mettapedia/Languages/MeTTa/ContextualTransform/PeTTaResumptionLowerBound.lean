@@ -29,10 +29,13 @@ public section
 /-!
 # The cost of reading a mutable constructor on resumption
 
-The PeTTa term `(S (pick))` wraps each answer of an already entered generator.
-In the absence of an equation, `(S x)` is data. A consumer may install or
-remove the single equation `(= (S $x) (T $x))` before requesting another
-answer. The expression, payload and selected alternatives can all stay the same.
+The PeTTa term `(let $x (pick) (S $x))` wraps each answer of an already entered
+generator. In the absence of an equation, `(S x)` is data. The application
+`(S $x)` is reached anew for each answer. A consumer may install or remove the
+single equation `(= (S $x) (T $x))` before requesting another answer. The
+expression, payload and selected alternatives can all stay the same. In
+`(S (pick))` the application is reached only once, before its argument, and
+whether it is data is decided there.
 
 The direct SWI clause shape `p(['S',X], Y, ['S',D]) :- p(X,Y,D).`
 unifies the output tag before the recursive call. The rigid-head theorem
@@ -89,7 +92,9 @@ def model (alternatives : List Atom) : Model Bool Head Atom Bool Head where
     | .pick, _ => Search.superpose alternatives
     | .s, args => pure (.expression (.symbol "T" :: args))
 
-def source : Expr Head Atom Bool := .apply .s (.cons (.apply .pick .nil) .nil)
+/-- `(let $x (pick) (S $x))` -/
+def source : Expr Head Atom Bool :=
+  .letE (.apply .pick .nil) fun x => .apply .s (.cons (.value x) .nil)
 
 private theorem pick_eq (xs : List Atom) :
     eval (model xs) (.apply .pick .nil) = Search.superpose xs := by
@@ -98,18 +103,11 @@ private theorem pick_eq (xs : List Atom) :
   funext world
   exact PeTTaWorldSemantics.Trace.append_done (Search.superpose xs world)
 
-private theorem invoke_s (xs : List Atom) (x : Atom) :
-    invokeAtEntry (model xs) .s [x] = fun world => pure (wrap world x) world := by
+private theorem wrap_value (xs : List Atom) (x : Atom) :
+    eval (model xs) (.apply .s (.cons (.value x) .nil)) =
+      fun world => pure (wrap world x) world := by
   funext world
   cases world <;> rfl
-
-private theorem wrap_expr (xs : List Atom) (arg : Expr Head Atom Bool) :
-    eval (model xs) (.apply .s (.cons arg .nil)) =
-      (eval (model xs) arg).bind fun x world => pure (wrap world x) world := by
-  change (((eval (model xs) arg).bind fun x =>
-    (pure ([] : List Atom)).bind fun tail => pure (x :: tail)).bind
-      (invokeAtEntry (model xs) .s)) = _
-  simp only [PeTTaWorldSemantics.Search.pure_bind, PeTTaWorldSemantics.Search.bind_assoc, invoke_s]
 
 /-- The remaining values are fixed while each application of `S` takes the
 world passed by the consumer at that particular resumption. -/
@@ -118,7 +116,14 @@ def pending : List Atom → Search Bool Atom
   | x :: xs, world => .answer (wrap world x) world (pending xs)
 
 theorem source_trace (xs : List Atom) : eval (model xs) source = pending xs := by
-  rw [source, wrap_expr, pick_eq]
+  have each : eval (model xs) source =
+      (Search.superpose xs).bind fun x world => pure (wrap world x) world := by
+    change (eval (model xs) (.apply .pick .nil)).bind
+      (fun x => eval (model xs) (.apply .s (.cons (.value x) .nil))) = _
+    rw [pick_eq]
+    exact congrArg _ (funext (wrap_value xs))
+  rw [each]
+  clear each
   induction xs with
   | nil => rfl
   | cons x xs ih =>
@@ -331,28 +336,39 @@ private theorem build_commutes (f : Atom → Atom) (n : Nat) (x : Atom) :
   | zero => rfl
   | succ n ih => exact ih (f x)
 
-/-- The argument can edit and yield repeatedly. The pure homogeneous layers
-around each answer run in that answer's world. -/
-theorem nested_one_interval_per_answer (xs : List Atom) (n : Nat) (arg : Expr Head Atom Bool) :
-    eval (model xs) (nested n arg) =
-      (eval (model xs) arg).bind fun x w => pure (build (wrap w) n x) w := by
+/-- Layers around a value are reached in one world, and nothing in them changes it. -/
+private theorem nested_value (xs : List Atom) (n : Nat) (x : Atom) :
+    eval (model xs) (nested n (.value x)) = fun w => pure (build (wrap w) n x) w := by
   induction n with
-  | zero => exact (PeTTaWorldSemantics.Search.bind_pure _).symm
+  | zero => rfl
   | succ n ih =>
-    rw [nested, wrap_expr, ih, PeTTaWorldSemantics.Search.bind_assoc]
-    apply congrArg ((eval (model xs) arg).bind)
-    funext x w
-    change (pure (wrap w (build (wrap w) n x)) w).append Trace.done =
-      pure (build (wrap w) n (wrap w x)) w
-    rw [build_commutes]
-    rfl
+    funext w
+    have layer : eval (model xs) (nested (n + 1) (.value x)) w =
+        (((eval (model xs) (nested n (.value x))).bind fun v =>
+          (pure ([] : List Atom)).bind fun tail => pure (v :: tail)).bind fun values =>
+            if w then invokeAtEntry (model xs) .s values
+            else pure ((model xs).data .s values)) w := by
+      cases w <;> rfl
+    rw [layer, ih]
+    cases w with
+    | false => exact congrArg (Trace.answer · false Trace.done) (build_commutes (wrap false) n x).symm
+    | true => exact congrArg (Trace.answer · true Trace.done) (build_commutes (wrap true) n x).symm
+
+/-- The argument of the `let` can edit and yield repeatedly. The pure homogeneous
+layers in `(let $x arg (S .. (S $x)))` are reached anew for each answer, and run in
+that answer's world. In `(S .. (S arg))` they are reached before `arg`, once for
+all its answers. -/
+theorem nested_one_interval_per_answer (xs : List Atom) (n : Nat) (arg : Expr Head Atom Bool) :
+    eval (model xs) (.letE arg fun x => nested n (.value x)) =
+      (eval (model xs) arg).bind fun x w => pure (build (wrap w) n x) w :=
+  congrArg (eval (model xs) arg).bind (funext (nested_value xs n))
 
 /-- One read per produced answer suffices at every positive depth, even
 when the consumer can install or remove `S` between successive answers. -/
 theorem one_read_per_answer_at_any_depth (xs : List Atom) (n : Nat) (arg : Expr Head Atom Bool) :
     let q (x : Atom) : Program Unit Bool Atom := .read () fun b => .pure (build (wrap b) (n + 1) x)
     (∀ (w : Bool) x, (run (fun _ => w) (q x)).reads.length = 1) ∧
-      eval (model xs) (nested (n + 1) arg) =
+      eval (model xs) (.letE arg fun x => nested (n + 1) (.value x)) =
         (eval (model xs) arg).bind fun x w => pure (run (fun _ => w) (q x)).answer w :=
   ⟨fun _ _ => rfl, nested_one_interval_per_answer xs (n + 1) arg⟩
 

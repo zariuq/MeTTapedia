@@ -165,7 +165,7 @@ theorem applyBindings_of_encode (bindings : Bindings) {pattern : Pattern} :
 
 /-! ## The steps of a first-order language -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 open Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection (FirstOrder)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Algebraic)
@@ -286,7 +286,7 @@ theorem sat_reachFormula_iff_reaches (free : language.isEquationFree = true) (pr
 
 /-- **Whether backward search applies to a language**: equation-free, its rules without premises, aligned, first-order
 and binding every variable of their right sides. -/
-def backwardApplies (language : LanguageDef) : Bool :=
+def backwardApplies (language : LanguageDef.Source) : Bool :=
   language.isEquationFree && isUnconditionalAligned language && language.rewrites.all ruleAligned && profileCheck language
 
 /-- The goals of a disjunction of names. -/
@@ -332,14 +332,14 @@ theorem reachGoals?_eq {formula : Formula 0} {goals : List Pattern} (read : reac
 def groundGoals (goals : List Pattern) : Bool := goalsCheck goals && goals.all fun goal => (encode [] goal).isSome
 
 /-- Some run of breadth-first backward search, up to the rounds, gives the answer. -/
-def backwardDecides (language : LanguageDef) (goals : List Pattern) (term : Pattern) (rounds : ℕ)
+def backwardDecides (language : LanguageDef.Source) (goals : List Pattern) (term : Pattern) (rounds : ℕ)
     (answer : Presentation.Answer) : Bool :=
   (List.range (rounds + 1)).any fun fuel =>
     Mettapedia.OSLF.Framework.HerbrandBridge.answer language goals
       Mettapedia.GSLT.Core.BranchingTemporal.Scheduler.breadthFirst fuel term == answer
 
 /-- **Backward search establishes a reach formula**: it reaches the goals, or its dual saturates without them. -/
-def reachEstablishes (language : LanguageDef) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
+def reachEstablishes (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
   match reachGoals? formula with
   | some goals => backwardApplies language && groundGoals goals && backwardDecides language goals term rounds .reaches
   | none => match reachGoals? formula.dual with
@@ -347,7 +347,7 @@ def reachEstablishes (language : LanguageDef) (formula : Formula 0) (term : Patt
     | none => false
 
 /-- **Backward search refutes a reach formula**: it saturates without the goals, or its dual reaches them. -/
-def reachRefutes (language : LanguageDef) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
+def reachRefutes (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
   match reachGoals? formula with
   | some goals => backwardApplies language && groundGoals goals && backwardDecides language goals term rounds .cannotReach
   | none => match reachGoals? formula.dual with
@@ -567,11 +567,11 @@ theorem pastReachGoals?_eq {formula : Formula 0} {goals : List Pattern} (read : 
   · cases read
 
 /-- Some goal reaches the term, by backward search from the term. -/
-def pastFound (language : LanguageDef) (goals : List Pattern) (term : Pattern) (rounds : ℕ) : Bool :=
+def pastFound (language : LanguageDef.Source) (goals : List Pattern) (term : Pattern) (rounds : ℕ) : Bool :=
   goals.any fun goal => backwardDecides language [term] goal rounds .reaches
 
 /-- No goal reaches the term, by backward search from the term. -/
-def pastExcluded (language : LanguageDef) (goals : List Pattern) (term : Pattern) (rounds : ℕ) : Bool :=
+def pastExcluded (language : LanguageDef.Source) (goals : List Pattern) (term : Pattern) (rounds : ℕ) : Bool :=
   goals.all fun goal => backwardDecides language [term] goal rounds .cannotReach
 
 /-- **What backward search decides about ancestry.** -/
@@ -595,7 +595,7 @@ theorem sat_past_of_backward (applies : backwardApplies language = true) {goals 
     exact (sat_reach_of_backward applies termGround reference).2 (List.all_eq_true.mp excluded goal member) reaches
 
 /-- **Backward search establishes an ancestry formula**: a goal reaches the term, or, for the dual, none does. -/
-def pastEstablishes (language : LanguageDef) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
+def pastEstablishes (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
   match pastReachGoals? formula with
   | some goals => backwardApplies language && groundGoals goals && groundGoals [term] &&
       pastFound language goals term rounds
@@ -605,7 +605,7 @@ def pastEstablishes (language : LanguageDef) (formula : Formula 0) (term : Patte
     | none => false
 
 /-- **Backward search refutes an ancestry formula**: no goal reaches the term, or, for the dual, one does. -/
-def pastRefutes (language : LanguageDef) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
+def pastRefutes (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
   match pastReachGoals? formula with
   | some goals => backwardApplies language && groundGoals goals && groundGoals [term] &&
       pastExcluded language goals term rounds
@@ -694,11 +694,11 @@ theorem pastRefutes_mono {formula : Formula 0} {term : Pattern} {rounds more : �
 /-! ## Backward evidence -/
 
 /-- **Backward search establishes the formula**: a reach formula or an ancestry formula, or the dual of one. -/
-def backwardEstablishes (language : LanguageDef) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
+def backwardEstablishes (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
   reachEstablishes language formula term rounds || pastEstablishes language formula term rounds
 
 /-- **Backward search refutes the formula.** -/
-def backwardRefutes (language : LanguageDef) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
+def backwardRefutes (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Bool :=
   reachRefutes language formula term rounds || pastRefutes language formula term rounds
 
 theorem backwardEstablishes_sound {formula : Formula 0} {term : Pattern} {rounds : ℕ}

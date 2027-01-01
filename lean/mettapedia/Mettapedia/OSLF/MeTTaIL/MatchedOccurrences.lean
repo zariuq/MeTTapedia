@@ -156,12 +156,12 @@ example : supports (.collection .hashBag [] (some "r"))
 /-- A class of declarations for which a successful witness itself
 gives the agreement of the fixed-input matcher. This includes rules
 that move open terms, provided their declared spines are retained. -/
-def Direct (l : LanguageDef) : Prop :=
+def Direct (l : LanguageDef.Source) : Prop :=
   ∀ r ∈ l.rewrites, r.premises = [] ∧
     ((r.bindings = none ∧ keepsCaptures r.left r.left = true) ∨ (leftByCapture r = true ∧ supports r.left r.right = true ∧
       ∀ spec, r.bindings = some spec → computedResult r spec = false))
 
-theorem direct_aligned {l : LanguageDef} {env : Engine.RelationEnv} {s t : Pattern}
+theorem direct_aligned {l : LanguageDef.Source} {env : Engine.RelationEnv} {s t : Pattern}
     {w : Witness} {input : Inputs} (direct : Direct l)
     (clean : s.hasCanonicalBinderMetadata) (ok : input.StepValid env l s w t) : Fixed.Aligned l w := by
   cases ok with
@@ -189,7 +189,7 @@ theorem direct_aligned {l : LanguageDef} {env : Engine.RelationEnv} {s t : Patte
         rw [matchRule_eq_matchPattern plain] at raw
         exact match_covers_right empty raw support
 
-theorem direct_iff {l : LanguageDef} (env : Engine.RelationEnv) {s t : Pattern}
+theorem direct_iff {l : LanguageDef.Source} (env : Engine.RelationEnv) {s t : Pattern}
     (direct : Direct l) (clean : s.hasCanonicalBinderMetadata) : Fixed.Step env l s t ↔ Step env l s t := by
   constructor
   · rintro ⟨w,ok⟩

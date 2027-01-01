@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `CollectionQuantifiedWorkflow.module`, read from its module source. -/
-def quantifiedWorkflow : LanguageDef := module_language_view% CollectionQuantifiedWorkflow.language.toOption
+def quantifiedWorkflow : LanguageDef.Source := module_language_view% CollectionQuantifiedWorkflow.language.toOption
 
 theorem quantifiedWorkflow_loaded :
     CollectionQuantifiedWorkflow.language.toOption = some quantifiedWorkflow := by decide +kernel

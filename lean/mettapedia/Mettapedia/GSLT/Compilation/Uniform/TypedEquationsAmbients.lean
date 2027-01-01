@@ -109,7 +109,7 @@ def apartOpen : Pattern := aPar [aOpen 1, aAmb 0]
 
 /-- **The core of mobile ambients with communication**: its rows, each with the binding declaration its binder names
 give. -/
-def ambientCommCore : LanguageDef := module_language_view% (ambientComm.toCore.toOption.map (·.language))
+def ambientCommCore : LanguageDef.Source := module_language_view% (ambientComm.toCore.toOption.map (·.language))
 
 theorem ambientCommCore_reduced : ambientComm.toCore.toOption.map (·.language) = some ambientCommCore := by decide_cbv
 
@@ -122,7 +122,7 @@ theorem ambientCommCore_canonical : ∀ e ∈ ambientCommCore.equations, e.bindi
 /-- **The canonical presentation of mobile ambients with communication, its equations carrying the declarations of its
 core rows**, the one the compiler reads (`EquationRules.compile`): each equation carries the canonical declaration of
 its core row (`CoreReduction.withCoreDeclarations`), and the binders no display names. -/
-def ambientCommDeclaredCanonical : LanguageDef :=
+def ambientCommDeclaredCanonical : LanguageDef.Source :=
   module_language_view% (some (withCoreDeclarations ambientComm ambientCommCore).eraseBinderMetadata)
 
 theorem ambientComm_coreDeclarations_canonical :
@@ -281,7 +281,7 @@ theorem ambientComm_apartOpen_no_step :
 
 /-- **The core of mobile ambients with restriction**: its rows, each with the binding declaration its binder names give.
 -/
-def ambientNuCore : LanguageDef := module_language_view% (ambientNu.toCore.toOption.map (·.language))
+def ambientNuCore : LanguageDef.Source := module_language_view% (ambientNu.toCore.toOption.map (·.language))
 
 theorem ambientNuCore_reduced : ambientNu.toCore.toOption.map (·.language) = some ambientNuCore := by decide_cbv
 
@@ -294,7 +294,7 @@ theorem ambientNuCore_canonical : ∀ e ∈ ambientNuCore.equations, e.bindings.
 /-- **The canonical presentation of mobile ambients with restriction, its equations carrying the declarations of its
 core rows**, the one the compiler reads (`EquationRules.compile`): each equation carries the canonical declaration of
 its core row (`CoreReduction.withCoreDeclarations`), and the binders no display names. -/
-def ambientNuDeclaredCanonical : LanguageDef :=
+def ambientNuDeclaredCanonical : LanguageDef.Source :=
   module_language_view% (some (withCoreDeclarations ambientNu ambientNuCore).eraseBinderMetadata)
 
 theorem ambientNu_coreDeclarations_canonical :

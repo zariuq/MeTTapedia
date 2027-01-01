@@ -15,7 +15,7 @@ public meta import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 The `inferenceTheory!` quotation reuses every `moduleTheory!` core block.
 `Judgments` names provable sorts; `Inferences` adds ordered premises and
 explicitly typed formals. These are independent compositional layers over
-the same `LanguageDef`, rather than another language syntax carrier.
+the same `LanguageDef.Source`, rather than another language syntax carrier.
 
 Nullary names are resolved after assembling the full syntax, with rule
 formals protected from resolution. Quotation and layer assembly do not
@@ -46,30 +46,29 @@ def ruleCodec : ExactDeclarationCodec Rule Rule where
   decode_encode := fun _ => rfl
   encode_decode := fun _ => rfl
 
-def inferenceLayer : CompositionalLayer LanguageDef :=
-  exportLayer.product ((CompositionalLayer.ofCodec LanguageDef exportCodec).product
-    (CompositionalLayer.ofCodec LanguageDef ruleCodec))
+def inferenceLayer : CompositionalLayer LanguageDef.Source :=
+  exportLayer.product ((CompositionalLayer.ofCodec LanguageDef.Source exportCodec).product
+    (CompositionalLayer.ofCodec LanguageDef.Source ruleCodec))
 
-abbrev QuotedInferenceTheory := ExtendedLanguageDef inferenceLayer
+abbrev QuotedInferenceTheory := LanguageDef inferenceLayer
 
 def attach (syntaxTheory : QuotedTheory) (judgments : List String) (rules : List Rule) :
-    QuotedInferenceTheory where
-  toLanguageDef := syntaxTheory.toLanguageDef
-  extension := (syntaxTheory.extension, (judgments, rules))
+    QuotedInferenceTheory :=
+  ⟨syntaxTheory.base, syntaxTheory.extension, judgments, rules⟩
 
 def core (source : QuotedInferenceTheory) : QuotedTheory :=
-  ofCore source.toLanguageDef source.extension.1
+  ofCore source.base source.extension.1
 
 def judgmentSorts (source : QuotedInferenceTheory) : List String := source.extension.2.1
 
-def resolveRule (language : LanguageDef) (rule : Rule) : Rule :=
+def resolveRule (language : LanguageDef.Source) (rule : Rule) : Rule :=
   { rule with row := { rule.row with
       premises := rule.row.premises.map (fun pattern =>
         pattern.resolveNullary language.nullaryLabels rule.row.vars)
       conclusion := rule.row.conclusion.resolveNullary language.nullaryLabels rule.row.vars } }
 
 def rules (source : QuotedInferenceTheory) : List Rule :=
-  source.extension.2.2.map (resolveRule source.toLanguageDef)
+  source.extension.2.2.map (resolveRule source.base)
 
 def assemble (displayName : String) (sources : List QuotedInferenceTheory) : QuotedInferenceTheory :=
   attach (UpstreamTheoryQuotation.assemble displayName (sources.map core))
@@ -86,9 +85,9 @@ def renderRule? (rule : Rule) : Option String := do
   pure ("(SortedRuleV1 " ++ row ++ " " ++ renderList declaredTypes ++ ")")
 
 /-- The canonical core wire and independent authoring layers remain separate.
-No reduced constructor inventory replaces the complete LanguageDef payload. -/
+No reduced constructor inventory replaces the complete LanguageDef.Source payload. -/
 def render? (source : QuotedInferenceTheory) : Option String := do
-  let language ← CanonicalWire.renderLanguage? source.toLanguageDef
+  let language ← CanonicalWire.renderLanguage? source.base
   let inferenceRows ← (rules source).mapM renderRule?
   pure ("(GSLTInferenceTheoryWireV1\n  " ++ language ++ "  " ++
     renderList (source.extension.1.map reprStr) ++ "\n  " ++
@@ -96,14 +95,14 @@ def render? (source : QuotedInferenceTheory) : Option String := do
     renderList inferenceRows ++ ")")
 
 theorem assembled_core (displayName : String) (sources : List QuotedInferenceTheory) :
-    (assemble displayName sources).toLanguageDef =
-      (UpstreamTheoryQuotation.assemble displayName (sources.map core)).toLanguageDef := rfl
+    (assemble displayName sources).base =
+      (UpstreamTheoryQuotation.assemble displayName (sources.map core)).base := rfl
 
 /-- Formals and premises retain authored order through layer composition. -/
 theorem assembled_rules (displayName : String) (sources : List QuotedInferenceTheory) :
     rules (assemble displayName sources) =
       (sources.flatMap (fun source => source.extension.2.2)).map
-        (resolveRule (assemble displayName sources).toLanguageDef) := rfl
+        (resolveRule (assemble displayName sources).base) := rfl
 
 declare_syntax_cat moduleInferenceDecl
 declare_syntax_cat inferenceTheoryBlock

@@ -45,7 +45,7 @@ entire search subtree rooted at `p` without exploring any successors. -/
 
 /-- If no reduction of `p` satisfies `φ`, every individual successor fails `φ`.
     The engine can skip exploring `p`'s successors for `φ`. -/
-theorem diamond_false_early_termination (relEnv : RelationEnv) (lang : LanguageDef)
+theorem diamond_false_early_termination (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern)
     (h : ¬ langDiamondUsing relEnv lang φ p) :
     ∀ q, langSemanticReducesUsing relEnv lang p q → ¬ φ.1 q := by
@@ -60,7 +60,7 @@ No re-checking needed. -/
 
 /-- If all predecessors of `p` satisfy `φ`, any specific predecessor satisfies `φ`.
     The engine can safely memoize `□φ` results. -/
-theorem box_memoization_safe (relEnv : RelationEnv) (lang : LanguageDef)
+theorem box_memoization_safe (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern)
     (h : langBoxUsing relEnv lang φ p) :
     ∀ q, langSemanticReducesUsing relEnv lang q p → φ.1 q :=
@@ -74,7 +74,7 @@ instead of search. -/
 
 /-- If reduction at `p` is deterministic (unique successor `q`), then
     `◇φ p ↔ φ q`. The engine can skip search and direct-dispatch to `q`. -/
-theorem deterministic_diamond_collapse (relEnv : RelationEnv) (lang : LanguageDef)
+theorem deterministic_diamond_collapse (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p q : Pattern)
     (hred : langSemanticReducesUsing relEnv lang p q)
     (hdet : ∀ q', langSemanticReducesUsing relEnv lang p q' → q' = q) :
@@ -89,7 +89,7 @@ theorem deterministic_diamond_collapse (relEnv : RelationEnv) (lang : LanguageDe
 /-- Corollary: deterministic reduction also collapses □.
     `□φ p ↔ (∀ q, langReducesUsing relEnv lang q p → φ q)` is already the
     spec, but in the deterministic-predecessor case we get a simpler form. -/
-theorem deterministic_box_collapse (relEnv : RelationEnv) (lang : LanguageDef)
+theorem deterministic_box_collapse (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p q : Pattern)
     (hred : langSemanticReducesUsing relEnv lang q p)
     (hdet : ∀ q', langSemanticReducesUsing relEnv lang q' p → q' = q) :
@@ -116,7 +116,7 @@ fragments without re-checking reductions established in weaker fragments. -/
     (eqnLookup, typeOf, cast, groundedCall), and for ANY `RelationEnv`
     (including trie-backed stores). -/
 theorem specialization_preserves_reduction
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (equationFree₁ : lang₁.isEquationFree = true)
     {relEnv : RelationEnv} {p q : Pattern}
@@ -134,7 +134,7 @@ the preservation map justified by their equation-aware language morphism. -/
 /-- A semantic one-step simulation transports diamond observations when the
 source and target predicates agree on authored representatives. -/
 theorem diamond_mono_semantic
-    {lang₁ lang₂ : LanguageDef} {relEnv : RelationEnv}
+    {lang₁ lang₂ : LanguageDef.Source} {relEnv : RelationEnv}
     (preservesStep : ∀ {p q},
       langSemanticReducesUsing relEnv lang₁ p q →
         langSemanticReducesUsing relEnv lang₂ p q)
@@ -151,7 +151,7 @@ theorem diamond_mono_semantic
 /-- A semantic one-step simulation transports box observations
 contravariantly when the predicates agree on authored representatives. -/
 theorem box_contra_semantic
-    {lang₁ lang₂ : LanguageDef} {relEnv : RelationEnv}
+    {lang₁ lang₂ : LanguageDef.Source} {relEnv : RelationEnv}
     (preservesStep : ∀ {p q},
       langSemanticReducesUsing relEnv lang₁ p q →
         langSemanticReducesUsing relEnv lang₂ p q)
@@ -171,7 +171,7 @@ theorem box_contra_semantic
     The engine can lift diamond-witnesses from weaker fragments.
     Works for any `RelationEnv` (including trie-backed stores). -/
 theorem diamond_mono_rules
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (equationFree₁ : lang₁.isEquationFree = true)
     (equationFree₂ : lang₂.isEquationFree = true)
@@ -195,7 +195,7 @@ theorem diamond_mono_rules
     moving to a stronger language.
     Works for any `RelationEnv` (including trie-backed stores). -/
 theorem box_contra_rules
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (hrules : ∀ r, r ∈ lang₁.rewrites → r ∈ lang₂.rewrites)
     (equationFree₁ : lang₁.isEquationFree = true)
     (equationFree₂ : lang₂.isEquationFree = true)
@@ -226,7 +226,7 @@ reduction passes into a single traversal. -/
     process both in a single traversal.
 
     Re-exported from BeckChevalleyOSLF for the optimization-theorem API. -/
-theorem substitution_reduction_fusion (lang : LanguageDef) (q : Pattern)
+theorem substitution_reduction_fusion (lang : LanguageDef.Source) (q : Pattern)
     (substitutionRespectsEquations : ∀ {left right : Pattern},
       (langGSLT lang).Equiv left right →
         (langGSLT lang).Equiv

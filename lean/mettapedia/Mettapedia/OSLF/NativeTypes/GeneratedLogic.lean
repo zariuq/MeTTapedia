@@ -33,6 +33,10 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ReachabilityPolicy
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScheduledProgress
 public import Mettapedia.GSLT.Core.KeyedProgressControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartialProgress
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CommandCoverage
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CommandMemory
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ChoiceProjection
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ModalBasis
 public import Mettapedia.GSLT.Core.InevitableRanksControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.WorldQueries
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedBagQueries
@@ -328,6 +332,20 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoint
 - `ReachabilityPolicy` gives one positional policy for all states that satisfy the
   turn-based reachability formula, and characterizes failure by a region the controller
   cannot escape against every reply.
+- `CommandReachability` and `CommandViews` separate choosing a command from
+  receiving its reply. On a closed table, the full-information policy of
+  `FiniteCommands` meets every deadline attainable with additional memory.
+  `CommandCoverage` gives lower and upper regions when replies are missing
+  and proves sufficient conditions for meeting or missing a deadline
+  under every completion of a partial graph.
+  `CommandMemory` reduces visible histories to sets of possible unfinished
+  states, preserving the deadlines a controller can meet.
+- `ChoiceProjection` characterizes which moves can be omitted while preserving
+  existential or universal success at every deadline. Keeping a shortest path
+  to each reachable normal form also preserves terminal observations.
+- `ModalBasis` gives the minimum number of occurrences preserving a
+  single threshold on distinct successors and keeping a live row live.
+  The dual test counts counterexamples.
 - `PartialProgress` decides universal progress on a finite region of witnessed steps, even when
   some states have unlisted successors. `InevitableCompletions` characterizes the two extremes
   over independent completions. `InevitableListings` removes the need to enumerate missing edges.
@@ -368,11 +386,11 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoint
 - `ClosedExploration`: a closed region (complete successor lists, all parts, no duplicates) decides every
   forward formula exactly: stuckness, ∀∃ alternations and counting of results included.
 - `CanonicalRegions`: closed regions modulo equations. Along a step morphism every behavioural formula is
-  preserved and reflected; canonical forms that meet their contract, with coherence, make a closed region
-  of canonical terms decide those formulas exactly for the language read modulo its equations. A region
+  preserved and reflected. Under the canonical form laws and coherence, a closed region
+  of canonical terms decides those formulas exactly for the language read modulo its equations. A region
   lists each state's steps at its presentations, terms with it as canonical form, and checks that they are.
 - `BagCanonicalForms`: canonical forms for bags, every bag sorted bottom up, on object terms with no set
-  whose bags are sorted at a bag carrier. They meet the contract in a language with no authored equation
+  whose bags are sorted at a bag carrier. They satisfy the canonical form laws in a language with no authored equation
   and no collection algebra, and rules whose premises are guards (relation queries with no arguments) are
   coherent with them: matching commutes with sorting, and instantiation respects it.
 - `AlgebraCanonicalForms`, `PiCanonicalForms`: canonical forms for a collection algebra in one sort, from the
@@ -554,8 +572,8 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoint
   the front door proves and refutes splits of markings.
 - `GroundSetParts`, `GroundSetPartsControls`, `SetMembershipPartsControls`: the parts of sets, by coverings, whose
   parts may share members, for ground sets and for hereditary sets; the pair pool's sets split into overlapping parts
-  at the front door, and the membership language decides its splits through the generic contract with the same
-  verdicts as its own set decider. Bags, vectors and sets decide their splits through one contract, and certified
+  at the front door, and the membership language decides its splits through the generic interface with the same
+  verdicts as its own set decider. Bags, vectors and sets use the same interface, and certified
   deciders never disagree.
 - `ExactMorphism`: a bounded morphism that is onto, whose image's predecessors come from predecessors, and that
   commutes with application under a body. Along it every formula transfers, past modalities and quantifiers over a

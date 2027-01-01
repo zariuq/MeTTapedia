@@ -13,7 +13,7 @@ whitespace, and fixed keyword spellings.
 
 The exported artifact is consumed by GSLT2Parse.  It is not a second authored
 grammar: `compiledRules_preserve_source` and `compiledRules_preserve_syntax`
-tie every generated structural rule back to the ordered `LanguageDef` root.
+tie every generated structural rule back to the ordered `LanguageDef.Source` root.
 -/
 
 

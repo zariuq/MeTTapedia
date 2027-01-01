@@ -34,7 +34,7 @@ open Rendering (encode encode_scoped encode_inst encode_beta_endpoints)
 
 /-- Only the generated operational table is consumed by the scoped executor.
 Concrete source syntax and static Agda judgments have separate interfaces. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "agda-intrinsic-operations"
     types := [.plain "Term"]
     terms := []

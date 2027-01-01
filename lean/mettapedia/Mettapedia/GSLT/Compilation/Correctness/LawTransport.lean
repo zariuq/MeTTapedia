@@ -63,7 +63,7 @@ theorem Extension.tests {n m : Nat} {P : Program n} {Q : Program m}
 
 namespace Law
 
-variable {l r l₀ r₀ sig₁ sig₂ : LanguageDef} {S : Sites l} {D : Sites r}
+variable {l r l₀ r₀ sig₁ sig₂ : LanguageDef.Source} {S : Sites l} {D : Sites r}
   {A : TypedOccurrenceReader.Reading sig₁} {B : TypedOccurrenceReader.Reading sig₂}
   {v : Visit l₀ A} {z : Visit r₀ B} {side : Orientation} {d : Receipt}
   {env dst : RelationEnv} {p : I → S.Site} {q : I → D.Site} {ws : List (Tree I)}
@@ -77,7 +77,7 @@ structure Retains (v : Visit l₀ A) (z : Visit r₀ B) (side : Orientation) : P
 
 theorem Retains.refl : Retains v v side := ⟨rfl,rfl⟩
 
-theorem Retains.trans {other root : LanguageDef} {C : TypedOccurrenceReader.Reading other}
+theorem Retains.trans {other root : LanguageDef.Source} {C : TypedOccurrenceReader.Reading other}
     {w : Visit root C} (f : Retains v z side) (g : Retains z w side) : Retains v w side :=
   ⟨g.equation.trans f.equation,g.formation.trans f.formation⟩
 

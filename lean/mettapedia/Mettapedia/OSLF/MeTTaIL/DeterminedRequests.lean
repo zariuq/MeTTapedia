@@ -48,7 +48,7 @@ termination_by structural _ _ _ p => p
 
 def supported (r : RewriteRule) := accepts (test (captureSites r)) r
 
-variable {l : LanguageDef} {env : RelationEnv} {p : Premise} {s t : Pattern}
+variable {l : LanguageDef.Source} {env : RelationEnv} {p : Premise} {s t : Pattern}
   {sites : Pattern} {keys : List Slot} {f : Frame} {bs : Bindings} {d : Nat}
 
 theorem send (bs : Bindings) (ok : suppliedAt f sites d s) :

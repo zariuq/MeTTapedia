@@ -154,12 +154,12 @@ theorem normalize_idempotent (p : Pattern) : normalize unit (normalize unit p) =
 
 end Compute
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : String} {env : RelationEnv}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : String} {env : RelationEnv}
 
-def uniqueSorts (language : LanguageDef) : Bool :=
+def uniqueSorts (language : LanguageDef.Source) : Bool :=
   language.terms.all fun r => language.terms.all fun t => r.label != t.label || r.category == t.category
 
-structure Grammar (language : LanguageDef) (bag : GrammarRule) (unit : String) : Prop where
+structure Grammar (language : LanguageDef.Source) (bag : GrammarRule) (unit : String) : Prop where
   laws : BareBagTheory language bag (some unit)
   unique : uniqueSorts language
 
@@ -169,10 +169,10 @@ theorem grammar_of_check (laws : bagTheoryCheck language bag (some unit))
 
 abbrev reading := AlgebraTyped.reading
 
-def domain (language : LanguageDef) (bag : GrammarRule) (unit : String) (p : Pattern) : Bool :=
+def domain (language : LanguageDef.Source) (bag : GrammarRule) (unit : String) (p : Pattern) : Bool :=
   AlgebraForms.domain language bag p && AlgebraForms.domain language bag (normalize unit p)
 
-def canon (language : LanguageDef) (bag : GrammarRule) (unit : String) (p : Pattern) : Pattern :=
+def canon (language : LanguageDef.Source) (bag : GrammarRule) (unit : String) (p : Pattern) : Pattern :=
   if domain language bag unit p then normalize unit p else p
 
 namespace Grammar

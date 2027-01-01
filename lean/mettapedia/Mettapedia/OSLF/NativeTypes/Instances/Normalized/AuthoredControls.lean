@@ -46,7 +46,7 @@ def Source (source : Pattern) : Prop :=
   OpenPatternWellSorted plan.snapshot.language
     (snapshot true).free [] term source
 
-theorem source_cases_of_typed (actual : LanguageDef) (grammar : actual.terms = language.terms)
+theorem source_cases_of_typed (actual : LanguageDef.Source) (grammar : actual.terms = language.terms)
     {source : Pattern} (typed : HasType actual
       (snapshot true).free [] source term) (object : isObjectPattern source = true) :
     source = one ∨ source = two ∨ source = done := by

@@ -32,9 +32,9 @@ structure Ports where
   queries : List Use
   equalities : List Pairing
 
-variable {l : LanguageDef} {env dst : Engine.RelationEnv} {T U : Theory}
+variable {l : LanguageDef.Source} {env dst : Engine.RelationEnv} {T U : Theory}
 
-def Ports.available (p : Ports) (env : Engine.RelationEnv) (l : LanguageDef) (T : Theory) :=
+def Ports.available (p : Ports) (env : Engine.RelationEnv) (l : LanguageDef.Source) (T : Theory) :=
   (∀ u ∈ p.queries, Available l env u) ∧ (∀ ab ∈ p.equalities, Accepts T ab)
 
 def Ports.nil : Ports := ⟨[],[]⟩
@@ -43,7 +43,7 @@ theorem Ports.empty : Ports.nil.available env l T := by simp [Ports.nil,Ports.av
 
 /-- Every port is used. This object retains the actual events, including
 the answer seen at each individual occurrence of a query. -/
-structure Trace (l : LanguageDef) (focus : Control CallConversion.RequestAt Response Empty)
+structure Trace (l : LanguageDef.Source) (focus : Control CallConversion.RequestAt Response Empty)
     (value : Response) (p : Ports) where
   events : List (EventAt (generated p.equalities) (RelationReads.extend .empty p.queries) l)
   run : Evaluation (calls (generated p.equalities)
@@ -66,7 +66,7 @@ theorem trace_iff {focus value} :
       (by rw [t.pairs]; exact e) (by rw [t.records]; exact q)
     exact ⟨events,run⟩
 
-abbrev Root (l : LanguageDef) (s : Pattern) (w : Witness) (t : Pattern) (p : Ports) :=
+abbrev Root (l : LanguageDef.Source) (s : Pattern) (w : Witness) (t : Pattern) (p : Ports) :=
   Trace l (.call (.inl s)) (answer (w,t)) p
 
 theorem root_iff {s w t} :
@@ -74,7 +74,7 @@ theorem root_iff {s w t} :
       ∃ p, Nonempty (Root l s w t p) ∧ p.available env l T :=
   RelationReads.executes_iff.symm.trans trace_iff
 
-abbrev BodyTrace (l : LanguageDef) (tests : List Test) (initial final : Bindings) (p : Ports) :=
+abbrev BodyTrace (l : LanguageDef.Source) (tests : List Test) (initial final : Bindings) (p : Ports) :=
   Trace l (.run (CallConversion.nested
     (CallFirings.visit perform tests initial fun _ result => .yield (.inr result)))) (.inr final) p
 
@@ -83,7 +83,7 @@ theorem finish_iff {tests initial final} :
       ∃ p, Nonempty (BodyTrace l tests initial final p) ∧ p.available env l T :=
   (body_iff _ _).trans trace_iff
 
-inductive Firing (l : LanguageDef) (depth : Nat) (s t : Pattern) :
+inductive Firing (l : LanguageDef.Source) (depth : Nat) (s t : Pattern) :
     Reading → Ports → Type where
   | plain {domain : EquationFirings.Domain} {code : ToTransform.Code} {p initial final}
       (source : domain.accepts depth s = true) (target : domain.accepts depth t = true)
@@ -142,7 +142,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance)
 
 /-- An edge identifies the original equation occurrence even when the
 two orientations or several evaluated instances have the same endpoints. -/
-inductive Edge (l : LanguageDef) : Pattern → Pattern → Ports → Type where
+inductive Edge (l : LanguageDef.Source) : Pattern → Pattern → Ports → Type where
   | structureLaw (c : OneHoleContext) {s t} (law : DerivedInstance l s t) :
       Edge l (c.fill s) (c.fill t) .nil
   | declared (c : OneHoleContext) (i : Fin l.equations.length)

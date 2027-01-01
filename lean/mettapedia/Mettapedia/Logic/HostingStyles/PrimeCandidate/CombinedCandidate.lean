@@ -63,7 +63,7 @@ variable {names : List String} {rules : List Dedukti.RewriteRule}
 
 /-- **A step, from a rule, a match of its left side, its premises and the
 instance of its right side.** -/
-theorem step_of_matched {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+theorem step_of_matched {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) {fuel : Nat} {initial final : Bindings}
     {source target : Pattern} (matched : initial ∈ matchPattern rule.left source)
     (premises : PremisesAt base lang fuel initial rule.premises final)
@@ -77,7 +77,7 @@ theorem step_of_matched {base : BasePremiseEvaluator} {lang : LanguageDef} {rule
 
 /-- **Premises that are queries are answered alike in two languages where the
 evaluator answers alike.** -/
-theorem premisesAt_of_queries {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef}
+theorem premisesAt_of_queries {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef.Source}
     {fuel : Nat}
     (same : ∀ (bindings : Bindings) (premise : Premise),
       base lang bindings premise = base' lang' bindings premise) :
@@ -108,7 +108,7 @@ theorem premisesAt_of_queries {base base' : BasePremiseEvaluator} {lang lang' : 
 
 /-- **The probe with a run constructor and a space that is a term, together
 with the language of a theory of the λΠ-calculus modulo.** -/
-def spaceWithLambdaPi (names : List String) (rules : List Dedukti.RewriteRule) : LanguageDef :=
+def spaceWithLambdaPi (names : List String) (rules : List Dedukti.RewriteRule) : LanguageDef.Source :=
   withLambdaPi probeWithSpace names rules
 
 /-- No constructor of the probe with a space is of a sort of the calculus. -/
@@ -363,7 +363,7 @@ theorem spaceWithLambdaPi_hostOf_firstOrderInstances
 /-! ## The union with the pure calculus passes the declaration gate -/
 
 /-- **The probe with a space together with the pure calculus.** -/
-def pureCombined : LanguageDef := spaceWithLambdaPi [] []
+def pureCombined : LanguageDef.Source := spaceWithLambdaPi [] []
 
 theorem pureCombined_typeNames : pureCombined.typeNames =
     ["Atom", "Space", "Process", "Alternatives", "CandidateName", "CandidateReceipt", "LFSort",
@@ -414,17 +414,17 @@ theorem pureCombined_calculus_checked :
 /-- **The probe with a space together with the pure calculus passes the
 declaration gate.** -/
 theorem pureCombined_validate : pureCombined.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · decide +kernel
   · intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          pureCombined.equations.all (LanguageDef.plainEquationOk pureCombined) = true)
+          pureCombined.equations.all (LanguageDef.Source.plainEquationOk pureCombined) = true)
         equation member)
   · intro rewrite member
     refine RewriteValidationCertificate.validateRewrite_eq_nil_of_check (by decide +kernel) ?_

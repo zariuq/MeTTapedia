@@ -63,7 +63,7 @@ private theorem ports_cost {code : EvaluationStructuralValues.Code} {g : Grammar
     simp only [List.map_cons,ih,List.cons.injEq,and_true]
     rw [atPort]
 
-private theorem walk_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : GrammarRule} (env : Engine.RelationEnv)
+private theorem walk_reading {mode : Inputs} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule} (env : Engine.RelationEnv)
     (code : EvaluationStructuralValues.Code) (as : Fin g.params.length → Pattern) (k : Pattern)
     (ps : List (Port g)) (j : Nat) (ok : resumes n l g j ps = true)
     (children : ∀ p ∈ ps, ∀ outer,
@@ -82,7 +82,7 @@ private theorem walk_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g :
     have tail := ih (j+1) rows (fun q h => children q (List.mem_cons_of_mem _ h))
     exact (returned.append resume).append tail
 
-private theorem typed_port {g : GrammarRule} {guest : LanguageDef} {free : FreeTypeContext} {bound args}
+private theorem typed_port {g : GrammarRule} {guest : LanguageDef.Source} {free : FreeTypeContext} {bound args}
     (typed : ArgumentsHaveTypes guest free bound args g.params) {p : Port g} {i} (read : readPort g i = some p) :
     HasType guest free bound (args[p.index.val]'(typed.length_eq.symm ▸ p.index.isLt)) (.base p.sort) := by
   obtain ⟨_,x,atParam⟩ := port_read read
@@ -98,7 +98,7 @@ private theorem value_shape {V : Control.TermView} {r : Control.StructuralValues
   cases val
   exact ⟨_,_,rfl⟩
 
-theorem value_run_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv)
+theorem value_run_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv)
     {root : String} (checked : check p n l root = true) {t : Pattern}
     (value : Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : FreeTypeContext} {bound sort} (typed : HasType p.language free bound t (.base sort))
@@ -155,7 +155,7 @@ decreasing_by
   subst_vars
   exact Control.Pattern.size_arg (List.getElem_mem ..)
 
-theorem value_run {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {root : String}
+theorem value_run {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv) {root : String}
     (checked : check p n l root = true) {t : Pattern} (value : Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : FreeTypeContext} {bound sort} (typed : HasType p.language free bound t (.base sort))
     (canonical : t.hasCanonicalBinderMetadata = true) (outer : Pattern) :
@@ -164,7 +164,7 @@ theorem value_run {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.Rel
 
 /-- Only the original input can be published after loading a typed value with canonical binder metadata.
 Every physical successor on the way to publication is forced. -/
-theorem loaded_value_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv)
+theorem loaded_value_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv)
     {sort : String} (checked : check p n l sort = true) {t : Pattern}
     (value : Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort))
@@ -176,14 +176,14 @@ theorem loaded_value_reading {mode : Inputs} {p : Program} {n : Layout} {l : Lan
     (Forced.one (R := fun a b => ∃ w, Inputs.StepValid mode env l a w b)
       (fun u => publish_reading_iff (mode := mode) halt env t u))
 
-theorem loaded_value {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {sort : String}
+theorem loaded_value {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv) {sort : String}
     (checked : check p n l sort = true) {t : Pattern} (value : Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort))
     (canonical : t.hasCanonicalBinderMetadata = true) :
     Forced (Step env l) (load n sort t) (returnCost p.code t + 1) (EvaluationMachineLowering.value n sort t) :=
   loaded_value_reading (mode := .schematic) env checked value typed canonical
 
-theorem published_iff_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv)
+theorem published_iff_reading {mode : Inputs} {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv)
     {sort : String} (checked : check p n l sort = true) {t : Pattern}
     (val : Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort))
@@ -199,14 +199,14 @@ theorem published_iff_reading {mode : Inputs} {p : Program} {n : Layout} {l : La
     simpa [EvaluationMachineLowering.value] using eq
   · rintro rfl; exact path.reachable
 
-theorem published_iff {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {sort : String}
+theorem published_iff {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv) {sort : String}
     (checked : check p n l sort = true) {t : Pattern} (val : Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort))
     (canonical : t.hasCanonicalBinderMetadata = true) (u : Pattern) :
     Relation.ReflTransGen (Step env l) (load n sort t) (value n sort u) ↔ u = t :=
   published_iff_reading (mode := .schematic) env checked val typed canonical u
 
-theorem published_iff_fixed {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {sort : String}
+theorem published_iff_fixed {p : Program} {n : Layout} {l : LanguageDef.Source} (env : Engine.RelationEnv) {sort : String}
     (checked : check p n l sort = true) {t : Pattern} (val : Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort))
     (canonical : t.hasCanonicalBinderMetadata = true) (u : Pattern) :

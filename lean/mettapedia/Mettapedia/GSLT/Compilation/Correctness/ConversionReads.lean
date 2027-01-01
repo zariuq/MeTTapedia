@@ -27,7 +27,7 @@ open RelationReads (Use Available EventAt image reads uses extend)
 
 abbrev Pairing := Pattern × Pattern
 
-variable {l : LanguageDef} {env dst : Engine.RelationEnv} {T U : Setoid Pattern}
+variable {l : LanguageDef.Source} {env dst : Engine.RelationEnv} {T U : Setoid Pattern}
 
 def pairs : Evidence T (image env l) → List Pairing
   | .change p => [(p.input,p.redex),(p.contractum,p.output)]

@@ -99,14 +99,14 @@ theorem definition_valid : definition.isValid = true := by
 
 def validated : ValidatedCalculusLanguageDef := ⟨definition, definition_valid⟩
 
-def coGSLTDefinition : ExtendedLanguageDef calculusLayer :=
+def coGSLTDefinition : LanguageDef calculusLayer :=
   definition.toExtended
 
 def coGSLTSource : coGSLTDefinition.authoredGSLT.Term :=
   coGSLTDefinition.authoredSource
 
 @[simp] theorem coGSLT_source_elaborates :
-    calculusLayer.elaborate definition.toLanguageDef coGSLTSource =
+    calculusLayer.elaborate definition.toSource coGSLTSource =
       some definition.toCalculus :=
   definition.toExtended_elaborate_authoredSource
 

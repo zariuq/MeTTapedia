@@ -30,7 +30,7 @@ abbrev Terms (domain : Pattern → Bool) := {p : Pattern // domain p = true}
 /-- Restrict the existing structural equivalence and native visible step
 to the admitted object terms. An observation can select a rule or a
 context through its existing native label. -/
-abbrev region (L : LanguageDef) (reading : LanguageReading) (domain : Pattern → Bool)
+abbrev region (L : LanguageDef.Source) (reading : LanguageReading) (domain : Pattern → Bool)
     (states : ∀ {p}, domain p = true → IsState p) (label : StepLabel) : GSLT where
   Term := Terms domain
   equations := ⟨fun p q => ObjectEquivalent RelationEnv.empty L reading p.1 q.1,
@@ -44,7 +44,7 @@ abbrev region (L : LanguageDef) (reading : LanguageReading) (domain : Pattern �
     rintro s t t' ⟨hs, _, r, c, w, placed, hr, ok, hc, after, permitted⟩ equal
     exact ⟨hs, states t'.2, r, c, w, placed, hr, ok, hc, .trans _ _ _ after equal, permitted⟩
 
-variable {L : LanguageDef} {reading : LanguageReading} {domain : Pattern → Bool}
+variable {L : LanguageDef.Source} {reading : LanguageReading} {domain : Pattern → Bool}
     {states : ∀ {p}, domain p = true → IsState p} {label : StepLabel} {nf : Pattern → Pattern}
 
 def sectionOf (forms : Canonical RelationEnv.empty L nf domain reading) :
@@ -84,7 +84,7 @@ theorem coversOf (forms : Canonical RelationEnv.empty L nf domain reading) (targ
 
 /-- The equations are the specified static reading; the middle step is a
 literal reaction of the authored module. -/
-theorem module_step_iff (moduleL : LanguageDef)
+theorem module_step_iff (moduleL : LanguageDef.Source)
     (forms : Canonical RelationEnv.empty L nf domain reading)
     (agrees : ∀ r c, domain r = true →
       ((∃ w, RuleValid RelationEnv.empty L reading.rules r w c) ↔ Step base moduleL r c))

@@ -29,7 +29,7 @@ open Match MatchSpec ReferenceStep
 open ReferenceStep.RigidArguments (Same Safe unmarked rigid)
 open ScopedBags.Frames (bag)
 
-structure Row (language : LanguageDef) (b : Block) (carrier : GrammarRule)
+structure Row (language : LanguageDef.Source) (b : Block) (carrier : GrammarRule)
     (r : RewriteRule) (inputs outputs : List Pattern) (rest : String) : Prop extends
     ScopedBags.Reaction language carrier b.unit b.restrict r inputs outputs rest where
   category : carrier.category = b.proc
@@ -41,7 +41,7 @@ structure Row (language : LanguageDef) (b : Block) (carrier : GrammarRule)
   linear : ∀ p ∈ inputs, p.freeFvarNames.Nodup
   unique : (unmarked (relevant r) (Pattern.freeFvarNamesList inputs ++ [rest])).Nodup
 
-def action (language : LanguageDef) (b : Block) (carrier : GrammarRule) (r : RewriteRule) : Bool :=
+def action (language : LanguageDef.Source) (b : Block) (carrier : GrammarRule) (r : RewriteRule) : Bool :=
   match r.left,r.right with
   | .collection .hashBag ins (some rest),.collection .hashBag outs _ =>
     ScopedBags.action language carrier b.unit b.restrict r && carrier.category == b.proc &&
@@ -51,7 +51,7 @@ def action (language : LanguageDef) (b : Block) (carrier : GrammarRule) (r : Rew
     decide (unmarked (relevant r) (Pattern.freeFvarNamesList ins ++ [rest])).Nodup
   | _,_ => false
 
-variable {language : LanguageDef} {b : Block} {r : RewriteRule} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {r : RewriteRule} {carrier : GrammarRule}
     {free : FreeTypeContext} {bound : List TypeExpr} {p t : Pattern}
     {ps ts : List Pattern} {rest : String} {inputs outputs : List Pattern}
 

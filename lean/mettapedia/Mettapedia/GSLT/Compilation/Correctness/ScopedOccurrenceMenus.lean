@@ -23,15 +23,15 @@ open Quiver
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open HistoryResolver ScopedSearch
 
-structure Subject (l : LanguageDef) (env : Engine.RelationEnv := .empty) where
+structure Subject (l : LanguageDef.Source) (env : Engine.RelationEnv := .empty) where
   term : Pattern
 
-instance {l : LanguageDef} {env : Engine.RelationEnv} : Quiver (Subject l env) where
+instance {l : LanguageDef.Source} {env : Engine.RelationEnv} : Quiver (Subject l env) where
   Hom s t := {w : Witness // StepValid env l s.term w t.term}
 
 local instance : DecidableEq Witness := witnessEq
 
-variable {l : LanguageDef} {env : Engine.RelationEnv}
+variable {l : LanguageDef.Source} {env : Engine.RelationEnv}
 
 def byLevel (hints : List Pattern) (s : Subject l env) (n : Nat) : List (Witness × Pattern) :=
   ((List.range (n + 1)).flatMap fun k => steps env l k s.term hints).eraseDups

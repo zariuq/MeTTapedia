@@ -40,7 +40,7 @@ end
 mutual
   /-- Check one raw pattern against an expected type in the exact authored
   free and bound contexts. -/
-  def schemaCheckHasType (language : LanguageDef) (free : FreeTypeContext)
+  def schemaCheckHasType (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Bool :=
     match pattern with
     | .bvar index => bound[index]? == some expected
@@ -79,7 +79,7 @@ mutual
 
   /-- Ordered argument-spine checker compiled from the authored parameter
   list. -/
-  def schemaCheckArguments (language : LanguageDef)
+  def schemaCheckArguments (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) :
       List Pattern → List TermParam → Bool
     | [], [] => true
@@ -93,7 +93,7 @@ mutual
     | _, _ => false
 
   /-- Pointwise checker for collection elements. -/
-  def schemaCheckElements (language : LanguageDef)
+  def schemaCheckElements (language : LanguageDef.Source)
       (free : FreeTypeContext) (bound : List TypeExpr) :
       List Pattern → TypeExpr → Bool
     | [], _ => true
@@ -105,7 +105,7 @@ end
 /-- Soundness of the argument-spine checker, assuming soundness for every
 immediate argument pattern. -/
 theorem schemaCheckArguments_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (argumentSound : ∀ argument ∈ arguments, ∀ expected,
@@ -146,7 +146,7 @@ theorem schemaCheckArguments_sound_of
 /-- Soundness of the collection-element checker, assuming soundness for every
 immediate element pattern. -/
 theorem schemaCheckElements_sound_of
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (elementSound : ∀ element ∈ elements,
@@ -167,9 +167,9 @@ theorem schemaCheckElements_sound_of
           checked.2)
 
 /-- Every successful executable check is a derivation in the sole declarative
-typing relation authored by `LanguageDef`. -/
+typing relation authored by `LanguageDef.Source`. -/
 theorem schemaCheckHasType_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (checked : schemaCheckHasType language free bound pattern expected = true) :
     HasType language free bound pattern expected := by
@@ -262,7 +262,7 @@ theorem schemaCheckHasType_sound
 /-- Every successful homogeneous element-spine check is a derivation in the
 sole authored typing relation. -/
 theorem schemaCheckElements_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (checked : schemaCheckElements language free bound elements
@@ -277,7 +277,7 @@ mutual
   /-- Every independently typed substitution-free source schema is accepted.
   Collection tails remain in the source and do not require object admission. -/
   theorem schemaCheckHasType_complete
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
       (typed : HasType language free bound pattern expected)
       (object : substitutionFree pattern = true) :
@@ -331,7 +331,7 @@ mutual
 
   /-- Completeness companion for ordered constructor arguments. -/
   theorem schemaCheckArguments_complete
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -352,7 +352,7 @@ mutual
 
   /-- Completeness companion for collection elements. -/
   theorem schemaCheckElements_complete
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType)
@@ -370,7 +370,7 @@ end
 /-- On substitution-free authored schemas, executable checking is exactly
 the independent declarative typing relation. -/
 theorem schemaCheckHasType_iff
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (object : substitutionFree pattern = true) :
     schemaCheckHasType language free bound pattern expected = true ↔
@@ -381,17 +381,17 @@ theorem schemaCheckHasType_iff
 
 /-- A false result decides ill typing only inside the classified schema
 profile. An unclassified substitution remains an explicit unresolved result. -/
-def schemaTypingStatus? (language : LanguageDef) (free : FreeTypeContext)
+def schemaTypingStatus? (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (source : Pattern) (expected : TypeExpr) : Option Bool :=
   if substitutionFree source then some (schemaCheckHasType language free bound source expected) else none
 
-theorem schemaTypingStatus?_some_iff (language : LanguageDef) (free : FreeTypeContext)
+theorem schemaTypingStatus?_some_iff (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (source : Pattern) (expected : TypeExpr) (accepted : Bool) :
     schemaTypingStatus? language free bound source expected = some accepted ↔
       substitutionFree source = true ∧ schemaCheckHasType language free bound source expected = accepted := by
   simp [schemaTypingStatus?]
 
-theorem substitution_status_unresolved (language : LanguageDef) (free : FreeTypeContext)
+theorem substitution_status_unresolved (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (body replacement : Pattern) (expected : TypeExpr) :
     schemaTypingStatus? language free bound (.subst body replacement) expected = none := rfl
 

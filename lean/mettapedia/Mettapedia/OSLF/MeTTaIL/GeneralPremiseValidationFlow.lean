@@ -31,20 +31,20 @@ private theorem query_outputs_subset (arguments : List Pattern) (modes : List Re
         · exact List.mem_append_left _ first
         · exact List.mem_append_right _ (ih _ later)
 
-theorem premiseFlow_available (language : LanguageDef) (provider : ProviderSnapshot)
+theorem premiseFlow_available (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) (available : List String) (premise : Premise) :
     (premiseFlow language provider rule spec available premise).available ⊆
-      available ++ LanguageDef.premiseProducedFvarNames [] premise := by
+      available ++ LanguageDef.Source.premiseProducedFvarNames [] premise := by
   cases premise with
   | relationQuery relation arguments =>
     cases found : signature? provider relation arguments.length with
-    | none => simpa only [premiseFlow,found] using (List.subset_append_left available (LanguageDef.premiseProducedFvarNames [] (.relationQuery relation arguments)))
+    | none => simpa only [premiseFlow,found] using (List.subset_append_left available (LanguageDef.Source.premiseProducedFvarNames [] (.relationQuery relation arguments)))
     | some signature =>
       intro name member
       simp only [premiseFlow,found] at member
       rcases List.mem_append.mp (List.mem_eraseDups.mp member) with output | old
       · apply List.mem_append_right
-        simpa [LanguageDef.premiseProducedFvarNames,LanguageDef.patternFvarNames] using query_outputs_subset arguments signature.modes output
+        simpa [LanguageDef.Source.premiseProducedFvarNames,LanguageDef.Source.patternFvarNames] using query_outputs_subset arguments signature.modes output
       · exact List.mem_append_left _ old
   | freshness _ => exact List.subset_append_left _ _
   | forAll _ _ _ => exact List.subset_append_left _ _
@@ -52,19 +52,19 @@ theorem premiseFlow_available (language : LanguageDef) (provider : ProviderSnaps
     intro name member
     rcases List.mem_append.mp (List.mem_eraseDups.mp member) with output | old
     · apply List.mem_append_right
-      simpa [LanguageDef.premiseProducedFvarNames,LanguageDef.patternFvarNames] using output
+      simpa [LanguageDef.Source.premiseProducedFvarNames,LanguageDef.Source.patternFvarNames] using output
     · exact List.mem_append_left _ old
   | scopedStep step =>
     intro name member
     rcases List.mem_append.mp (List.mem_eraseDups.mp member) with output | old
     · apply List.mem_append_right
-      simpa [LanguageDef.premiseProducedFvarNames,LanguageDef.patternFvarNames] using output
+      simpa [LanguageDef.Source.premiseProducedFvarNames,LanguageDef.Source.patternFvarNames] using output
     · exact List.mem_append_left _ old
 
-theorem premisesFlow_available (language : LanguageDef) (provider : ProviderSnapshot)
+theorem premisesFlow_available (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) (available : List String) (premises : List Premise) :
     (premisesFlow language provider rule spec available premises).available ⊆
-      available ++ premises.flatMap (LanguageDef.premiseProducedFvarNames []) := by
+      available ++ premises.flatMap (LanguageDef.Source.premiseProducedFvarNames []) := by
   induction premises generalizing available with
   | nil => intro _ member; exact List.mem_append_left _ member
   | cons premise premises ih =>
@@ -77,18 +77,18 @@ theorem premisesFlow_available (language : LanguageDef) (provider : ProviderSnap
       · exact List.mem_append_right _ (List.mem_append_left _ output)
     · exact List.mem_append_right _ (List.mem_append_right _ tail)
 
-theorem validator_right_bound (language : LanguageDef) (provider : ProviderSnapshot)
+theorem validator_right_bound (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (checked : rulePremisesAdmitted language provider rule spec = true) :
-    ∀ name ∈ (LanguageDef.patternFvarNames [] rule.right).eraseDups,
-      name ∈ LanguageDef.patternFvarNames [] rule.left ++
-        rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []) := by
+    ∀ name ∈ (LanguageDef.Source.patternFvarNames [] rule.right).eraseDups,
+      name ∈ LanguageDef.Source.patternFvarNames [] rule.left ++
+        rule.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames []) := by
   have available := (Bool.and_eq_true_iff.mp checked).2
   intro name member
   have used : name ∈ rule.right.freeFvarNames := by
-    simpa [LanguageDef.patternFvarNames] using List.mem_eraseDups.mp member
+    simpa [LanguageDef.Source.patternFvarNames] using List.mem_eraseDups.mp member
   have bound := namesAvailable_sound _ _ available name used
-  simpa [LanguageDef.patternFvarNames] using premisesFlow_available language provider rule spec rule.left.freeFvarNames rule.premises bound
+  simpa [LanguageDef.Source.patternFvarNames] using premisesFlow_available language provider rule spec rule.left.freeFvarNames rule.premises bound
 
 #print axioms validator_right_bound
 

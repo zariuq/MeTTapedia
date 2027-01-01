@@ -10,9 +10,9 @@ inventing output captures, even when a variable has a constructor's spelling.
 
 set_option autoImplicit false
 
-namespace Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+namespace Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 
-theorem validated_premise_free_bound (language : LanguageDef) (rule : RewriteRule)
+theorem validated_premise_free_bound (language : LanguageDef.Source) (rule : RewriteRule)
     (valid : language.validate = []) (member : rule ∈ language.rewrites) (premiseFree : rule.premises = []) :
     ∀ name ∈ rule.right.freeFvarNames, name ∈ rule.left.freeFvarNames := by
   have rowChecked := validateRewrite_eq_nil_of_validate_eq_nil language valid rule member
@@ -27,4 +27,4 @@ theorem validated_premise_free_bound (language : LanguageDef) (rule : RewriteRul
 
 #print axioms validated_premise_free_bound
 
-end Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+end Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source

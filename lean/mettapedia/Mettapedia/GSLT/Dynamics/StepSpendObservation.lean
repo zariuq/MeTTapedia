@@ -11,7 +11,7 @@ an accumulated grade.  This module exposes its exact graded occurrences as an
 observation discipline.  The generic `spendLift` is then characterized by one
 base occurrence together with the monoidal update of its accumulator.
 
-This places graded `LanguageDef` semantics inside the general observation
+This places graded `LanguageDef.Source` semantics inside the general observation
 architecture: the base GSLT determines execution, `StepSpend` supplies
 occurrences, and a monoidal readout internalizes those occurrences in the
 state.  A partial grading remains partial; reflection is obtained only from

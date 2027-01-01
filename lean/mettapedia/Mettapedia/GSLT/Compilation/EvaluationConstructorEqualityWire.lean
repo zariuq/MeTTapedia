@@ -68,7 +68,7 @@ def Case.result : Case → Pattern
   | .heads _ c d ss ts =>
     if c == d then question (encode (fields ss (vars "left" ss.length) (vars "right" ts.length)) rv) yv nv else nv
 
-abbrev Check (l : LanguageDef) (d : Case) := Certified l "CekCompare" d.args d.result
+abbrev Check (l : LanguageDef.Source) (d : Case) := Certified l "CekCompare" d.args d.result
 def fieldContext (prefix_ : String) (ss : List String) : List (String × TypeExpr) :=
   ss.zipIdx.map fun (s,i) => (prefix_ ++ toString i,.base s)
 
@@ -77,7 +77,7 @@ def Case.context : Case → List (String × TypeExpr)
   | .heads _ _ _ ss ts => fieldContext "left" ss ++ fieldContext "right" ts ++
       [("rest",.base "CekEqualityWork"),("yes",.base "CekState"),("no",.base "CekState")]
 
-def checkCase (l : LanguageDef) (d : Case) : Option (Check l d) := do
+def checkCase (l : LanguageDef.Source) (d : Case) : Option (Check l d) := do
   let cert ← SymbolicTransfer.check l "CekCompare" d.args d.result
   guard (cert.row.typeContext.Perm d.context)
   return cert
@@ -135,19 +135,19 @@ private theorem pair_step {l s c d ss ts} (cert : Check l (.heads s c d ss ts)) 
   congr 1
   cases same : c == d <;> simp [Case.result,same,question,subst_app,subst_fields,fieldsEq]
 
-def constructors (l : LanguageDef) (s : String) :=
+def constructors (l : LanguageDef.Source) (s : String) :=
   (declarations l).filter (fun entry => entry.2.1 == s)
 
-def casesFor (l : LanguageDef) (sorts : List String) : List Case := .finish :: sorts.flatMap fun s =>
+def casesFor (l : LanguageDef.Source) (sorts : List String) : List Case := .finish :: sorts.flatMap fun s =>
   (constructors l s).flatMap fun (c,_,ss) => (constructors l s).map fun (d,_,ts) => .heads s c d ss ts
 
-structure Installed (source target : LanguageDef) (sorts : List String) : Type where
+structure Installed (source target : LanguageDef.Source) (sorts : List String) : Type where
   checked : (casesFor source sorts).all (fun op => (checkCase target op).isSome) = true
   privateNames : ∀ r ∈ target.rewrites.filter (Control.LocalStrategy.candidateAt "CekCompare"),
     r.name ∉ source.rewrites.map RewriteRule.name
   closed : ∀ s ∈ sorts, ∀ h ∈ constructors source s, h.2.2 ⊆ sorts
 
-def install (source target : LanguageDef) (sorts : List String) : Option (Installed source target sorts) :=
+def install (source target : LanguageDef.Source) (sorts : List String) : Option (Installed source target sorts) :=
   if ok : (casesFor source sorts).all (fun op => (checkCase target op).isSome) = true ∧
       (∀ r ∈ target.rewrites.filter (Control.LocalStrategy.candidateAt "CekCompare"), r.name ∉ source.rewrites.map RewriteRule.name) ∧
       ∀ s ∈ sorts, ∀ h ∈ constructors source s, h.2.2 ⊆ sorts then some ⟨ok.1,ok.2.1,ok.2.2⟩ else none
@@ -155,7 +155,7 @@ def install (source target : LanguageDef) (sorts : List String) : Option (Instal
 private def Installed.row {l target sorts} (inst : Installed l target sorts) {op} (member : op ∈ casesFor l sorts) :
     Check target op := (checkCase target op).get (List.all_eq_true.mp inst.checked op member)
 
-protected theorem known {l : LanguageDef} {s h ss} (decl : signature l h = some (s,ss)) :
+protected theorem known {l : LanguageDef.Source} {s h ss} (decl : signature l h = some (s,ss)) :
     (h,s,ss) ∈ constructors l s := by
   obtain ⟨⟨label,sort,ss'⟩,found,eq⟩ := Option.map_eq_some_iff.mp decl
   have name := List.find?_some found

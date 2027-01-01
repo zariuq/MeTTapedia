@@ -388,7 +388,7 @@ theorem not_commDiWitnessLifting_rho_example :
 /-- Therefore the generic COMM/pathSem-lifting assumptions in BC transfer
 lemmas cannot be dropped in full generality. -/
 theorem commDiWitnessLifting_not_derivable_globally :
-    ∃ (lang : LanguageDef) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
+    ∃ (lang : LanguageDef.Source) (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
       (seed q : Pattern) (φ : Pattern → Prop),
       ¬ commDiWitnessLifting lang s seed q φ := by
   exact ⟨rhoCalc, rhoProc, commLiftSeed, basePat, commLiftPred,

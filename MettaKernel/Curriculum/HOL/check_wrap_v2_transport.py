@@ -58,7 +58,7 @@ def compare_receiver_outputs(out, native):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tcalc", type=Path, default=WORKSPACE / "tcalc")
-    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE / "hyperon/cetta-megalodon-source-20261104")
+    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE / "hyperon/lean-arena")
     parser.add_argument("--proof", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hol-max-depth", type=int, default=32768)

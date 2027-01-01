@@ -46,7 +46,7 @@ def ctor (label : String) : GrammarRule := {
   evalPolicy? := none
 }
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "PatternEqualityDecision"
   types := ["PatternEqualityDecision:Result"]
   terms := [

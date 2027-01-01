@@ -33,17 +33,17 @@ private theorem role_not_constructor (role : Names.Role) : Names.encode role ∉
   cases role <;> simp [Names.encode,Join.relationSlot,Join.literalSlot,Join.logicalVariable,
     Join.anonymousVariable,String.toList_append] at different
 
-private theorem references_declared {language : LanguageDef} {free : FreeTypeContext}
+private theorem references_declared {language : LanguageDef.Source} {free : FreeTypeContext}
     {pattern : Pattern} {type : TypeExpr} (typed : HasType language free [] pattern type) :
     ∀ reference ∈ pattern.constructorRefs, reference ∈ RewriteValidationCertificate.constructorSignatures language := by
   intro reference member
   obtain ⟨declaration,present,named,arity⟩ := typed.constructorReferencesDeclared reference member
   exact List.mem_map.mpr ⟨declaration,present,Prod.ext named arity⟩
 
-theorem body_pattern (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem body_pattern (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? pools ordinal clause = some rule)
-    (pattern : Pattern) (member : pattern ∈ rule.premises.flatMap LanguageDef.premisePatterns) :
+    (pattern : Pattern) (member : pattern ∈ rule.premises.flatMap LanguageDef.Source.premisePatterns) :
     VectorFirstOrder pattern ∧ ∃ type, HasType language (GeneralPremise.lookupRuleType? rule) [] pattern type := by
   obtain ⟨premise,present,inside⟩ := List.mem_flatMap.mp member
   obtain ⟨relation,arguments,rfl⟩ := ProjectionAdmission.rule_queries pools ordinal clause rule compiled premise present
@@ -55,7 +55,7 @@ theorem rewrite_valid (program : Program) (seeds : List GroundFact) (prepared : 
     (accepted : Executable.prepare program seeds = .ok prepared) (ordinal : Nat) (clause : Clause)
     (source : ProgramGrounding.ClauseAt program ordinal clause) (rule : RewriteRule)
     (compiled : Query.compileClause? prepared.vocabulary ordinal clause = some rule) :
-    LanguageDef.validateRewrite prepared.compiled rule = [] := by
+    LanguageDef.Source.validateRewrite prepared.compiled rule = [] := by
   have terms : prepared.compiled.terms = Query.baseLanguage.terms := SourcePlan.plan_grammar program seeds prepared accepted []
   have labelsUnique : (prepared.compiled.terms.map GrammarRule.label).Nodup := by rw [terms]; decide +kernel
   have typeNames : prepared.compiled.typeNames = Query.baseLanguage.typeNames := by
@@ -86,16 +86,16 @@ theorem rewrite_valid (program : Program) (seeds : List GroundFact) (prepared : 
       (show (rule.typeContext.lookup name).isSome = true by rw [found]; rfl)
     rw [beq_iff_eq.mp same]
     exact contextAvoids entry present
-  have premiseTypes : rule.premises.flatMap LanguageDef.premiseStepTypeExprs = [] := by
+  have premiseTypes : rule.premises.flatMap LanguageDef.Source.premiseStepTypeExprs = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro premise member
     obtain ⟨relation,arguments,rfl⟩ := queries premise member
     rfl
-  have premiseBinders : (rule.premises.flatMap LanguageDef.premisePatterns).flatMap LanguageDef.patternBinderNames = [] := by
+  have premiseBinders : (rule.premises.flatMap LanguageDef.Source.premisePatterns).flatMap LanguageDef.Source.patternBinderNames = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro pattern member
-    exact LanguageDef.patternBinderNames_eq_nil_of_binderFree pattern (vector_binderFree (bodyTyped pattern member).1)
-  have quantifiers : rule.premises.flatMap LanguageDef.premiseForAllParams = [] := by
+    exact LanguageDef.Source.patternBinderNames_eq_nil_of_binderFree pattern (vector_binderFree (bodyTyped pattern member).1)
+  have quantifiers : rule.premises.flatMap LanguageDef.Source.premiseForAllParams = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro premise member
     obtain ⟨relation,arguments,rfl⟩ := queries premise member
@@ -136,19 +136,19 @@ theorem rewrite_valid (program : Program) (seeds : List GroundFact) (prepared : 
     rcases List.mem_append.mp used with sides | body
     · rcases List.mem_append.mp sides with left | right
       · apply fvarsAvoid _ _ leftShape leftTyped
-        simpa [LanguageDef.patternFvarNames] using left
+        simpa [LanguageDef.Source.patternFvarNames] using left
       · apply fvarsAvoid _ _ rightShape rightTyped
-        simpa [LanguageDef.patternFvarNames] using right
+        simpa [LanguageDef.Source.patternFvarNames] using right
     · obtain ⟨premise,present,inPremise⟩ := List.mem_flatMap.mp body
       obtain ⟨relation,arguments,rfl⟩ := queries premise present
       have used : name ∈ arguments.flatMap Pattern.freeFvarNames := by
-        simpa [LanguageDef.premiseFvarNames,LanguageDef.patternFvarNames] using inPremise
+        simpa [LanguageDef.Source.premiseFvarNames,LanguageDef.Source.patternFvarNames] using inPremise
       obtain ⟨pattern,inside,inPattern⟩ := List.mem_flatMap.mp used
       obtain ⟨shape,type,typed⟩ := bodyTyped pattern (List.mem_flatMap.mpr ⟨.relationQuery relation arguments,present,inside⟩)
       exact fvarsAvoid pattern type shape typed name inPattern
   · intro name member
-    simp only [LanguageDef.patternBinderNames_eq_nil_of_binderFree _ (vector_binderFree leftShape),
-      LanguageDef.patternBinderNames_eq_nil_of_binderFree _ (vector_binderFree rightShape),premiseBinders,quantifiers,
+    simp only [LanguageDef.Source.patternBinderNames_eq_nil_of_binderFree _ (vector_binderFree leftShape),
+      LanguageDef.Source.patternBinderNames_eq_nil_of_binderFree _ (vector_binderFree rightShape),premiseBinders,quantifiers,
       List.nil_append,List.eraseDups_nil] at member
     cases member
 

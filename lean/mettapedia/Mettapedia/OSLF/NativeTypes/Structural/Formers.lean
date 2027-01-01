@@ -31,10 +31,10 @@ structure Former where
   deriving Repr, DecidableEq
 
 /-- One former per declaration, including distinct repeated declarations. -/
-def structuralFormers (language : LanguageDef) : List Former :=
+def structuralFormers (language : LanguageDef.Source) : List Former :=
   language.terms.zipIdx.map fun entry => ⟨entry.2, entry.1⟩
 
-theorem mem_structuralFormers_iff (language : LanguageDef) (former : Former) :
+theorem mem_structuralFormers_iff (language : LanguageDef.Source) (former : Former) :
     former ∈ structuralFormers language ↔
       language.terms[former.index]? = some former.declaration := by
   simp only [structuralFormers, List.mem_map]
@@ -46,14 +46,14 @@ theorem mem_structuralFormers_iff (language : LanguageDef) (former : Former) :
     exact ⟨(former.declaration, former.index),
       (List.mem_zipIdx_iff_getElem?).mpr lookup, by cases former; rfl⟩
 
-theorem structuralFormers_length (language : LanguageDef) :
+theorem structuralFormers_length (language : LanguageDef.Source) :
     (structuralFormers language).length = language.terms.length := by
   simp [structuralFormers]
 
 /-- The actual typed introduction of one declaration, before taking equations.
 Binder representation and parameter order are checked by `ArgumentsHaveTypes`.
 -/
-inductive ConstructorValue (language : LanguageDef) (free : FreeTypeContext)
+inductive ConstructorValue (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (declaration : GrammarRule) : Type where
   | ordinary (arguments : List Pattern)
       (ordinary : ¬ UsesBareCollection declaration)
@@ -66,7 +66,7 @@ inductive ConstructorValue (language : LanguageDef) (free : FreeTypeContext)
 
 namespace ConstructorValue
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {declaration : GrammarRule}
 
 def pattern : ConstructorValue language free bound declaration → Pattern
@@ -102,7 +102,7 @@ end ConstructorValue
 
 /-- Structural membership is the typed constructor image modulo the actual
 equations. Equal representatives may have different syntactic roots. -/
-def StructuralHolds (language : LanguageDef) (free : FreeTypeContext)
+def StructuralHolds (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (equation : Pattern → Pattern → Prop)
     (former : Former) (term : Pattern) : Prop :=
   former ∈ structuralFormers language ∧
@@ -111,7 +111,7 @@ def StructuralHolds (language : LanguageDef) (free : FreeTypeContext)
 
 /-- Membership classifies exactly the typed constructor image; this follows
 from the enumeration and introductions, rather than an authored root table. -/
-theorem structural_former_exact (language : LanguageDef) (free : FreeTypeContext)
+theorem structural_former_exact (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (equation : Pattern → Pattern → Prop)
     (former : Former) (term : Pattern) :
     StructuralHolds language free bound equation former term ↔
@@ -138,7 +138,7 @@ theorem structural_former_exact (language : LanguageDef) (free : FreeTypeContext
     · exact ⟨.ordinary arguments ordinary typed, related⟩
     · exact ⟨.collection parameterName kind elementType elements rest shape typed, related⟩
 
-theorem structural_equation_invariant {language : LanguageDef} {free : FreeTypeContext}
+theorem structural_equation_invariant {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {equation : Pattern → Pattern → Prop}
     (laws : Equivalence equation) (former : Former) {left right : Pattern}
     (related : equation left right) :
@@ -152,7 +152,7 @@ theorem structural_equation_invariant {language : LanguageDef} {free : FreeTypeC
 
 /-- With no equations and an ordinary declaration, the structural former is
 the positional typed constructor root. -/
-theorem structural_free_root {language : LanguageDef} {free : FreeTypeContext}
+theorem structural_free_root {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {former : Former} (member : former ∈ structuralFormers language)
     (ordinary : ¬ UsesBareCollection former.declaration) (term : Pattern) :
     StructuralHolds language free bound Eq former term ↔

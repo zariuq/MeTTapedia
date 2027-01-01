@@ -51,7 +51,7 @@ theorem payload_composition {environment : Environment} {bound : List TypeExpr} 
   simp only [payload, NativeContextualSubstitution.assignment_composition,
     ContextSubstitution.substitute_comp, historySquare]
 
-def compose {language : LanguageDef} {free : FreeTypeContext} {source middle target : List TypeExpr}
+def compose {language : LanguageDef.Source} {free : FreeTypeContext} {source middle target : List TypeExpr}
     (first : TypedBoundAssignment language free source middle)
     (second : TypedBoundAssignment language free middle target) :
     TypedBoundAssignment language free source target where
@@ -93,7 +93,7 @@ theorem transported_rechecked {environment : Environment} {bound target : List T
   apply recheck_complete ready.prerequisites.recursive
   exact (transport ready substitution canonical objects original).valid
 
-def identity {language : LanguageDef} {free : FreeTypeContext} (bound : List TypeExpr) :
+def identity {language : LanguageDef.Source} {free : FreeTypeContext} (bound : List TypeExpr) :
     TypedBoundAssignment language free bound bound where
   assignment := Pattern.bvar
   typed := fun selected => .bvar selected

@@ -67,7 +67,7 @@ theorem swap_keepsPlace : keepsPlace swap = true := by decide +kernel
 theorem rename_keepsPlace : keepsPlace rename = true := by decide +kernel
 
 /-- A language whose one equation is `F(X, Y) = F(Y, X)`. -/
-def swapLanguage : LanguageDef := { LanguageDef.empty "Swap" with equations := [swap] }
+def swapLanguage : LanguageDef.Source := { LanguageDef.Source.empty "Swap" with equations := [swap] }
 
 /-- **An instance of an equation that keeps its places is a plain substitution.** -/
 theorem swap_instance (base : BasePremiseEvaluator) :
@@ -89,7 +89,7 @@ theorem eta_forward_unread : readsOriented eta .forward = false := by decide +ke
 theorem eta_reverse_read : readsOriented eta .reverse = true := by decide +kernel
 
 /-- A language whose one equation is eta. -/
-def etaLanguage : LanguageDef := { LanguageDef.empty "Eta" with equations := [eta] }
+def etaLanguage : LanguageDef.Source := { LanguageDef.Source.empty "Eta" with equations := [eta] }
 
 /-- `^x. App(#1, #0)`: `#0` read back through eta under an outer binder. -/
 def expanded : Pattern := .lambda none (.apply "App" [.bvar 1, .bvar 0])

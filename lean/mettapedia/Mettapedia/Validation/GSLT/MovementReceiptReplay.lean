@@ -268,7 +268,7 @@ theorem occurrence {i : T.Index} {n : Nat} {Γ : Context n} {hs : List (Call T.j
   exact Motion.source_position T seen
 
 include r in
-theorem returned (host : LanguageDef) (env : Engine.RelationEnv) :
+theorem returned (host : LanguageDef.Source) (env : Engine.RelationEnv) :
     let G := Native.joint T host env
     ∃ tree, JudgmentCalls.returns G.layout (.claim q) tree :=
   ((Native.checked_iff T host env q).mp ⟨_,_,r.accepted⟩).2.2

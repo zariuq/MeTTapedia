@@ -49,20 +49,20 @@ def lowerEquation (e : Equation) : Except String Equation :=
 def RepresentsLaw (e d : Equation) : Prop :=
   ∃ side, Represents (orientedRule e side) (orientedRule d side)
 
-def conflictingSubject (l : LanguageDef) : Option (String × String) :=
+def conflictingSubject (l : LanguageDef.Source) : Option (String × String) :=
   (l.rewrites.findSome? fun r =>
     (CoreReduction.freshnessConflict .rewrite r).map (r.name,·)).orElse fun _ =>
     l.equations.findSome? fun e =>
       (CoreReduction.freshnessConflict .equation (orientedRule e .forward)).map (e.name,·)
 
-def language (l : LanguageDef) : Except String LanguageDef := do
+def language (l : LanguageDef.Source) : Except String LanguageDef.Source := do
   if let some (name,binder) := conflictingSubject l then
     throw s!"{name}: binder {binder} occurs free in its own freshness subject"
   let rs ← l.rewrites.mapM lower
   let es ← l.equations.mapM lowerEquation
   return {l with «rewrites» := rs, equations := es}
 
-structure Preserves (source target : LanguageDef) : Prop where
+structure Preserves (source target : LanguageDef.Source) : Prop where
   types : target.types = source.types
   constructors : target.terms = source.terms
   rules : List.Forall₂ Represents source.rewrites target.rewrites
@@ -81,7 +81,7 @@ theorem equation_represents {e d : Equation} (calculated : lowerEquation e = .ok
       exact ⟨.reverse, by rw [read_orientation]; exact represents ok⟩
     · cases calculated
 
-theorem preserves {source result : LanguageDef} (h : language source = .ok result) :
+theorem preserves {source result : LanguageDef.Source} (h : language source = .ok result) :
     Preserves source result := by
   unfold language at h
   split at h
@@ -119,7 +119,7 @@ private theorem map_labels {α : Type} {rel : α → α → Prop} (f : α → St
   | nil => rfl
   | cons h _ ih => exact congrArg₂ List.cons (keep _ _ h).symm ih
 
-theorem Preserves.sites {source target : LanguageDef} (ok : Preserves source target) :
+theorem Preserves.sites {source target : LanguageDef.Source} (ok : Preserves source target) :
     target.rewrites.map RewriteRule.name = source.rewrites.map RewriteRule.name ∧
     target.equations.map Equation.name = source.equations.map Equation.name :=
   ⟨map_labels _ (fun _ _ h => names h) ok.rules,

@@ -27,7 +27,7 @@ open ScopedElaboration.SchemaElaboration
 open EvaluationScopedSchemaTerms (toFamily toListSchema)
 open EvaluationScopedExtraction (Generated)
 
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr}
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr}
 
 /-- The original produced schema after its two reader receipts agree on the installed declaration. -/
 def outputTerm (a : AuthoredSchema l n .left ty) (b : AuthoredOutputSchema l n .right ty) :
@@ -38,7 +38,7 @@ def outputTerm (a : AuthoredSchema l n .left ty) (b : AuthoredOutputSchema l n .
   rw [same,noBinders] at term
   exact term
 
-structure Program (l : LanguageDef) (n : Fin l.rewrites.length) (ty : TypeExpr) where
+structure Program (l : LanguageDef.Source) (n : Fin l.rewrites.length) (ty : TypeExpr) where
   input : AuthoredSchema l n .left ty
   output : AuthoredOutputSchema l n .right ty
   generated : Generated (metaArities (language := l) (l.rewrites.get n) input.spec).get [] ty
@@ -58,7 +58,7 @@ def fromSides (a : AuthoredSchema l n .left ty) (b : AuthoredOutputSchema l n .r
 
 /-- Distinguish a missing scope or typing on either side from a well-read
 rule with several holes or a non-pattern capture. -/
-def prepare (l : LanguageDef) (n : Fin l.rewrites.length) (ty : TypeExpr) : Except Refusal (Program l n ty) :=
+def prepare (l : LanguageDef.Source) (n : Fin l.rewrites.length) (ty : TypeExpr) : Except Refusal (Program l n ty) :=
   if (l.rewrites.get n).premises = [] then
     match elaborateAuthoredSchema? l n .left ty, elaborateAuthoredOutput? l n .right ty with
     | none,_ => .error .inputSchema
@@ -66,18 +66,18 @@ def prepare (l : LanguageDef) (n : Fin l.rewrites.length) (ty : TypeExpr) : Exce
     | some a,some b => fromSides a b
   else .error .premises
 
-def derive? (l : LanguageDef) (n : Fin l.rewrites.length) (ty : TypeExpr) : Option (Program l n ty) :=
+def derive? (l : LanguageDef.Source) (n : Fin l.rewrites.length) (ty : TypeExpr) : Option (Program l n ty) :=
   (prepare l n ty).toOption
 
-abbrev Selected (l : LanguageDef) (ty : TypeExpr) := (n : Fin l.rewrites.length) × Program l n ty
+abbrev Selected (l : LanguageDef.Source) (ty : TypeExpr) := (n : Fin l.rewrites.length) × Program l n ty
 
-def row? (l : LanguageDef) (i : Nat) (ty : TypeExpr) : Option (Selected l ty) :=
+def row? (l : LanguageDef.Source) (i : Nat) (ty : TypeExpr) : Option (Selected l ty) :=
   if h : i < l.rewrites.length then (derive? l ⟨i,h⟩ ty).map (fun c => ⟨⟨i,h⟩,c⟩) else none
 
 /-- The compiler reads ordinary objects with canonical binder displays and
 materializes a redundant capture spec only when the reference matches and
 reducts agree. Witness ordinals are preserved on the premise-free class. -/
-def effective (l : LanguageDef) := EvaluationImplicitCapture.language l.eraseBinderMetadata
+def effective (l : LanguageDef.Source) := EvaluationImplicitCapture.language l.eraseBinderMetadata
 
 /-- The selected entry is the ordinary reader's entry, with its installed
 dependency declaration. Quotienting binder displays preserves that declaration. -/

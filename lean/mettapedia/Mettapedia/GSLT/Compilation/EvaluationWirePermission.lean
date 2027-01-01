@@ -19,7 +19,7 @@ observer of the chosen operand separates these two behaviours.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
@@ -48,7 +48,7 @@ namespace OppositeOrders
 open scoped LanguageDef.ModuleSource.Commands LanguageDef.ModuleSource.ComputedViews
 #module_file "../../../../../metta/gslt/examples/evaluation/PortOrders.module"
 
-protected def lang : LanguageDef := module_language_view% PortOrders.language.toOption
+protected def lang : LanguageDef.Source := module_language_view% PortOrders.language.toOption
 open Mettapedia.GSLT.Compilation.EvaluationWirePaths.OppositeOrders (lang)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (model)
 protected def order : Control.AuthoredEvaluation.Spec :=

@@ -96,7 +96,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.NativeSignature.Installation
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.TypeTheory.Calculi.NativeDependent
 
-variable {language : LanguageDef} (installed : Installation language)
+variable {language : LanguageDef.Source} (installed : Installation language)
 
 def primitiveTyping (constructor : installed.Constructor) {n : Nat}
     (context : Refinement.ContextExpr installed.symbols n)

@@ -30,34 +30,34 @@ def captureSort (name : String) : TypeExpr :=
 
 def captureContext : FreeTypeContext := fun name => some (captureSort name)
 
-theorem capture_hole_typed (language : LanguageDef) (bound : List TypeExpr) (name : String) :
+theorem capture_hole_typed (language : LanguageDef.Source) (bound : List TypeExpr) (name : String) :
     HasType language captureContext bound (hole name) (captureSort ("ml:" ++ name)) := .fvar rfl
 
-theorem environment_capture_typed (language : LanguageDef) (bound : List TypeExpr) :
+theorem environment_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) :
     HasType language captureContext bound (hole "environment") (.base "MlEnvironment") := by
   simpa [captureSort] using capture_hole_typed language bound "environment"
 
-theorem continuation_capture_typed (language : LanguageDef) (bound : List TypeExpr) :
+theorem continuation_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) :
     HasType language captureContext bound (hole "continuation") (.base "MlContinuation") := by
   simpa [captureSort] using capture_hole_typed language bound "continuation"
 
-theorem body_capture_typed (language : LanguageDef) (bound : List TypeExpr) :
+theorem body_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) :
     HasType language captureContext bound (hole "body") (.base "MlCode") := by
   simpa [captureSort] using capture_hole_typed language bound "body"
 
-theorem later_capture_typed (language : LanguageDef) (bound : List TypeExpr) :
+theorem later_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) :
     HasType language captureContext bound (hole "later") (.base "MlClauses") := by
   simpa [captureSort] using capture_hole_typed language bound "later"
 
-theorem argument_capture_typed (language : LanguageDef) (bound : List TypeExpr) :
+theorem argument_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) :
     HasType language captureContext bound (hole "argument") (.base "MlValue") := by
   simpa [captureSort] using capture_hole_typed language bound "argument"
 
-theorem variable_capture_typed (language : LanguageDef) (bound : List TypeExpr) :
+theorem variable_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) :
     HasType language captureContext bound (hole "variable") (.base "MlValue") := by
   simpa [captureSort] using capture_hole_typed language bound "variable"
 
-theorem tail_capture_typed (language : LanguageDef) (bound : List TypeExpr) :
+theorem tail_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) :
     HasType language captureContext bound (hole "tail") (.base "MlEnvironment") := by
   simpa [captureSort] using capture_hole_typed language bound "tail"
 
@@ -77,7 +77,7 @@ theorem captureSort_default (name : String) (byte : UInt8)
   have noLater := different "ml:later" 108 rfl later
   simp only [captureSort, noEnvironment, noTail, noContinuation, noBody, noLater, or_self, if_false]
 
-theorem pattern_capture_typed (language : LanguageDef) (bound : List TypeExpr) (index : Nat) :
+theorem pattern_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) (index : Nat) :
     HasType language captureContext bound (hole ("pattern:" ++ toString index)) (.base "MlValue") := by
   have head : ("ml:" ++ ("pattern:" ++ toString index)).toByteArray.data[3]? = some (112 : UInt8) := by
     simp only [String.toByteArray_append, ByteArray.data_append]
@@ -86,7 +86,7 @@ theorem pattern_capture_typed (language : LanguageDef) (bound : List TypeExpr) (
   rw [← captureSort_default _ 112 head (by decide) (by decide) (by decide) (by decide) (by decide)]
   exact capture_hole_typed language bound _
 
-theorem skip_capture_typed (language : LanguageDef) (bound : List TypeExpr) (index : Nat) :
+theorem skip_capture_typed (language : LanguageDef.Source) (bound : List TypeExpr) (index : Nat) :
     HasType language captureContext bound (hole ("skip:" ++ toString index)) (.base "MlValue") := by
   have head : ("ml:" ++ ("skip:" ++ toString index)).toByteArray.data[3]? = some (115 : UInt8) := by
     simp only [String.toByteArray_append, ByteArray.data_append]
@@ -95,7 +95,7 @@ theorem skip_capture_typed (language : LanguageDef) (bound : List TypeExpr) (ind
   rw [← captureSort_default _ 115 head (by decide) (by decide) (by decide) (by decide) (by decide)]
   exact capture_hole_typed language bound _
 
-theorem extend_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem extend_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (bindings : List Pattern) (captured : Pattern)
     (items : ∀ item ∈ bindings, HasType language free bound item (.base "MlValue"))
     (environment : HasType language free bound captured (.base "MlEnvironment")) :
@@ -107,7 +107,7 @@ theorem extend_schema_typed (language : LanguageDef) (terms : language.terms = b
       exact nonbare_constructor_typed terms [("head", .base "MlValue"), ("tail", .base "MlEnvironment")] _
         (by decide +kernel) (.cons (items first List.mem_cons_self) (.cons environment .nil))
 
-theorem grammar_labels_unique (language : LanguageDef) (terms : language.terms = baseLanguage.terms) :
+theorem grammar_labels_unique (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms) :
     (language.terms.map GrammarRule.label).Nodup := by
   rw [terms]
   decide +kernel

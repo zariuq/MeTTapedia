@@ -29,7 +29,7 @@ open ClosedValues (ground)
 open ScopedHeapTransfer (coded)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr} (c : Program l n ty)
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr} (c : Program l n ty)
 variable {s : Spec} {k} (ctx : Context s.declaration.signature () k) {root : String} (focus : Pattern)
 
 private theorem local_value (child : Term (signatureOf l) [] ty) (canon : CanonicalObject child) (view : erase child = focus)

@@ -46,7 +46,7 @@ theorem matchesParameterRepresentation_closeTails (parameter : TermParam) (argum
 
 mutual
   /-- **Closing tails keeps typing**: the type of a collection does not read its tail. -/
-  theorem _root_.Mettapedia.GSLT.LanguageDef.WellSorted.HasType.closeTails {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+  theorem _root_.Mettapedia.GSLT.LanguageDef.WellSorted.HasType.closeTails {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr} (typed : HasType language free bound pattern type) :
       HasType language free bound (RestrictionBlocks.closeTails pattern) type := by
     cases typed with
@@ -71,7 +71,7 @@ mutual
         rw [RestrictionBlocks.closeTails, closeTailsList_eq_map]
         exact .collectionConstructor member shape elementsTyped.closeTails
 
-  theorem _root_.Mettapedia.GSLT.LanguageDef.WellSorted.ArgumentsHaveTypes.closeTails {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+  theorem _root_.Mettapedia.GSLT.LanguageDef.WellSorted.ArgumentsHaveTypes.closeTails {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
       ArgumentsHaveTypes language free bound (arguments.map RestrictionBlocks.closeTails) parameters := by
@@ -81,7 +81,7 @@ mutual
         exact .cons (matchesParameterRepresentation_closeTails _ _ representation) parameterType
           argumentTyped.closeTails rest.closeTails
 
-  theorem _root_.Mettapedia.GSLT.LanguageDef.WellSorted.ElementsHaveType.closeTails {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+  theorem _root_.Mettapedia.GSLT.LanguageDef.WellSorted.ElementsHaveType.closeTails {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {type : TypeExpr} (typed : ElementsHaveType language free bound elements type) :
       ElementsHaveType language free bound (elements.map RestrictionBlocks.closeTails) type := by
     cases typed with
@@ -186,14 +186,14 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 /-- **A chain of laws through object terms** of a type. -/
-def ObjectChain (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) :
+def ObjectChain (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) :
     Pattern → Pattern → Prop :=
   Relation.EqvGen fun first second =>
     SortedStep language free bound type first second ∧ isObjectPattern first = true ∧ isObjectPattern second = true
 
 namespace ObjectChain
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
 
 theorem toSortedEquiv {first second : Pattern} (chain : ObjectChain language free bound type first second) :
     SortedEquiv language free bound type first second :=
@@ -234,7 +234,7 @@ end ObjectChain
 
 section Language
 
-variable {language : LanguageDef} {block : ReplicationBlock}
+variable {language : LanguageDef.Source} {block : ReplicationBlock}
 
 open Mettapedia.OSLF.MeTTaIL.Match (matchPattern matchArgs mergeBindings matchBag applyBindings)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff)
@@ -576,7 +576,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationGenerator)
 /-- **Shapes of a language's laws that read through object terms**: every generator of the static theory relates its
 two terms by a shape, one way or the other; a shape keeps pending substitutions, has no abstraction on either side,
 keeps its shape with its tails closed, and between typed object terms at a hole is a chain through object terms. -/
-structure ObjectShapes (language : LanguageDef) (block : ReplicationBlock) (Shape : Pattern → Pattern → Prop) :
+structure ObjectShapes (language : LanguageDef.Source) (block : ReplicationBlock) (Shape : Pattern → Pattern → Prop) :
     Prop where
   generator : ∀ {base : BasePremiseEvaluator} {source target : Pattern},
     EquationGenerator base language source target → Shape source target ∨ Shape target source

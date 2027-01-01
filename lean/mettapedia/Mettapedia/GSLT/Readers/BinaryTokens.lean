@@ -730,7 +730,7 @@ and, for the one-byte sorts, their bytes. -/
 
 structure Spec where
   name : String
-  grammar : LanguageDef
+  grammar : LanguageDef.Source
   profile : Profile
   start : String
 

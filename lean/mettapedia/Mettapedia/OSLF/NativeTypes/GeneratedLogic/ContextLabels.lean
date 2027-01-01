@@ -41,7 +41,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
 
 /-! ## Steps in a context -/
 

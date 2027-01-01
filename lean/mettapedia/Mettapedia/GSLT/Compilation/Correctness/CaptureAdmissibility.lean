@@ -20,12 +20,12 @@ open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep OccurrenceDependencies
 open Mettapedia.GSLT.LanguageDef WellSorted TypedSlots
 open ScopedPatterns TypedTemplate ScopedPremiseCorrespondence
 
-variable {l : LanguageDef} {f : FreeTypeContext} {A Γ Δ : List TypeExpr} {s : TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {A Γ Δ : List TypeExpr} {s : TypeExpr}
     {bs : Bindings} {r : RewriteRule} {b : RuleBindingSpec} {sites : Pattern}
     {x : String} {path : List ℕ} {kind : Option CollType}
     {origins : String → List TypeExpr}
 
-def allows (l : LanguageDef) (f : FreeTypeContext) (A Δ : List TypeExpr)
+def allows (l : LanguageDef.Source) (f : FreeTypeContext) (A Δ : List TypeExpr)
     (r : RewriteRule) (b : RuleBindingSpec) (bs : Bindings) (sites : Pattern)
     (x : String) (path : List ℕ) (Γ : List TypeExpr) (s : TypeExpr) (kind : Option CollType) : Bool :=
   (TypedTemplate.Check.read l f A Δ r b bs x path Γ s kind).any fun c =>
@@ -61,7 +61,7 @@ theorem allows_tail {k : CollType} :
     have origin := ((TypedTemplate.Check.read_iff c).mp read).2.1
     exact ⟨c,read,Option.isNone_iff_eq_none.mpr ((remainder_iff sites c origin.found shape).mpr actual)⟩
 
-def Safe (l : LanguageDef) (f : FreeTypeContext) (A : List TypeExpr)
+def Safe (l : LanguageDef.Source) (f : FreeTypeContext) (A : List TypeExpr)
     (origins : String → List TypeExpr) (r : RewriteRule) (b : RuleBindingSpec)
     (bs : Bindings) (sites : Pattern) : Test :=
   fun x path Γ s kind => allows l f A (origins x) r b bs sites x path Γ s kind

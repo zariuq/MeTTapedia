@@ -42,7 +42,7 @@ def nestedRule : GrammarRule :=
     params := [.abstractionNamed none "body"
       (.arrow typeA (.arrow (.multiBinder typeC) typeB))], syntaxPattern := [] }
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "TypedSiteControls"
   types := []
   terms := [bodyRule, wrapA, wrapC, nestedRule]

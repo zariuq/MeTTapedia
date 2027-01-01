@@ -255,7 +255,7 @@ private theorem baseParallelRule_params :
 private def sourceSort (configuration : RhoCostLayerConfiguration) :
     LangSort (configuration.source).theory.presentation.presentation.language :=
   ⟨baseParallelRule.category,
-    Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.termCategory_mem_of_validate_eq_nil
+    Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.termCategory_mem_of_validate_eq_nil
       _ (configuration.source).theory.presentation.presentation.valid _
         (baseParallelRule_mem configuration)⟩
 

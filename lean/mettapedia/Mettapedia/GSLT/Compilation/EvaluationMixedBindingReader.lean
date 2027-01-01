@@ -37,7 +37,7 @@ def ReadableConstructor (g : GrammarRule) : Prop :=
 
 /-- Sort, scope and representation data on a guest schema before wrapping
 it in evaluator control or attaching the continuation. -/
-structure ReadableRule (l : LanguageDef) (r : RewriteRule) : Prop where
+structure ReadableRule (l : LanguageDef.Source) (r : RewriteRule) : Prop where
   left : LocatedSyntax l r.left
   right : LocatedSyntax l r.right
   leftForm : RepresentedGuest l r.left
@@ -46,7 +46,7 @@ structure ReadableRule (l : LanguageDef) (r : RewriteRule) : Prop where
   binding : (r.bindings = none ∧ Match.binderFree r.left = true ∧ Match.binderFree r.right = true) ∨
     ∃ d, r.bindings = some d ∧ admittedFor r d = true ∧ dependencySortsDeclared l d = true ∧ r.eraseBinderMetadata = r
 
-theorem LocatedSyntax.unapplied {l : LanguageDef} {p : Pattern}
+theorem LocatedSyntax.unapplied {l : LanguageDef.Source} {p : Pattern}
     (located : LocatedSyntax l p) (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead) :
     ContextualApplications.Unapplied p := by
   induction located with
@@ -57,7 +57,7 @@ theorem LocatedSyntax.unapplied {l : LanguageDef} {p : Pattern}
   | multi a bs _ ih => exact .group a bs ih
   | subst _ _ left right => exact .subst left right
 
-theorem readable_scopes {l : LanguageDef}
+theorem readable_scopes {l : LanguageDef.Source}
     (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)
     (rules : ∀ r ∈ l.rewrites, ReadableRule l r) : SourceInventory.ResolvedSource l := by
   refine ⟨regular,fun r h => ?_⟩
@@ -66,7 +66,7 @@ theorem readable_scopes {l : LanguageDef}
   · exact .implicit none (g.left.unapplied regular) (g.right.unapplied regular)
   · exact .declared given proper
 
-theorem premise_free_contraction {l : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem premise_free_contraction {l : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)
     {r : RewriteRule} (quiet : r.premises = []) (guest : ReadableRule l r) (idx : Nat) (root : String)
     (atRoot : .base root ∈ Uniform.WellFormedCheck.ruleSorts l r) :
@@ -88,7 +88,7 @@ theorem premise_free_contraction {l : LanguageDef} (s : Spec) (valid : l.validat
     exact congrArg Except.toOption (ordinary_binding_read _ w binds quiet L R w.typeContext)
   · exact congrArg Except.toOption ((qualified_contraction s valid r given proper declared canon quiet guest.left guest.right idx root decl vars).2)
 
-theorem unary_raw_only (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec} (base : BaseSlotsFor l s)
+theorem unary_raw_only (exit : ValueSorts.Exit) {l : LanguageDef.Source} {s : Spec} (base : BaseSlotsFor l s)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)
     (selected : exit.applies s g.label)
     {r : RewriteRule} (mem : r ∈ controlRules (layout l) s g (slots s g)) :
@@ -105,7 +105,7 @@ theorem unary_raw_only (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec} (ba
       simp [controlRules,selected,slots,no,field,rawInputFor,ValueSorts.Exit.target,ValueSorts.Exit.label,operand,continuation,controlRule]
   exact List.mem_singleton.mp (one ▸ mem)
 
-theorem unary_control_shape (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+theorem unary_control_shape (exit : ValueSorts.Exit) {l : LanguageDef.Source} {s : Spec} (valid : l.validate = [])
     (base : BaseSlotsFor l s)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)
     (regular : g.label ≠ Pattern.evalHead) (selected : exit.applies s g.label)
@@ -114,7 +114,7 @@ theorem unary_control_shape (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec
   rw [unary_raw_only exit base source field depth selected mem]
   exact represented_for exit s valid source field depth regular
 
-protected theorem unary_control_read (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+protected theorem unary_control_read (exit : ValueSorts.Exit) {l : LanguageDef.Source} {s : Spec} (valid : l.validate = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)
     (regular : g.label ≠ Pattern.evalHead) (selected : exit.applies s g.label)

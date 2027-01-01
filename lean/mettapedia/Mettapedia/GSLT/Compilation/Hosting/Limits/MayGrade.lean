@@ -62,7 +62,7 @@ open Nat.Partrec (Code)
 
 /-- **Steps transfer between two presentations** when every rule of the first whose left-hand side matches and whose
 premises hold has a rule of the second with the same left-hand side, premises and right-hand side. -/
-theorem stepAt_transfer {first second : LanguageDef} {relEnv : RelationEnv}
+theorem stepAt_transfer {first second : LanguageDef.Source} {relEnv : RelationEnv}
     (rules : ∀ rule ∈ first.rewrites, ∀ (fuel : ℕ) (source : Pattern) (initial final : Bindings),
       initial ∈ matchPatternForRule first rule source →
       PremisesAt (engineBasePremises relEnv) first fuel initial rule.premises final →
@@ -109,7 +109,7 @@ theorem nowhere_diverges (n : ℕ) : ¬ (nowhere.eval n).Dom := by
 theorem universal_rewrites (c : Code) : (universal c).rewrites = judgmentRewrites ++ [relationRule c] := rfl
 
 /-- **The steps of a presentation with the rules of the judgment module are steps of `universal c`.** -/
-theorem stepAt_universal {L : LanguageDef} (cores : L.rewrites.map ruleCore = judgmentRewrites.map ruleCore)
+theorem stepAt_universal {L : LanguageDef.Source} (cores : L.rewrites.map ruleCore = judgmentRewrites.map ruleCore)
     (c : Code) {fuel : ℕ} {source target : Pattern}
     (stepped : StepAt (engineBasePremises RelationEnv.empty) L fuel source target) :
     StepAt (engineBasePremises RelationEnv.empty) (universal c) fuel source target := by
@@ -120,7 +120,7 @@ theorem stepAt_universal {L : LanguageDef} (cores : L.rewrites.map ruleCore = ju
 
 /-- **The steps of `universal nowhere` are steps of a presentation with the rules of the judgment module**: the rule of
 the relation of `nowhere` never applies. -/
-theorem stepAt_of_universal {L : LanguageDef} (cores : L.rewrites.map ruleCore = judgmentRewrites.map ruleCore)
+theorem stepAt_of_universal {L : LanguageDef.Source} (cores : L.rewrites.map ruleCore = judgmentRewrites.map ruleCore)
     {fuel : ℕ} {source target : Pattern}
     (stepped : StepAt (engineBasePremises RelationEnv.empty) (universal nowhere) fuel source target) :
     StepAt (engineBasePremises RelationEnv.empty) L fuel source target := by
@@ -137,7 +137,7 @@ theorem stepAt_of_universal {L : LanguageDef} (cores : L.rewrites.map ruleCore =
 
 /-- **A judgment that a code halts moves to `true` exactly when the code halts**, in every presentation with the rules
 of the judgment module. -/
-theorem judgment_step_iff {L : LanguageDef} (cores : L.rewrites.map ruleCore = judgmentRewrites.map ruleCore)
+theorem judgment_step_iff {L : LanguageDef.Source} (cores : L.rewrites.map ruleCore = judgmentRewrites.map ruleCore)
     (d : Code) (n : ℕ) :
     Mettapedia.OSLF.MeTTaIL.ContextualStep.Step (engineBasePremises RelationEnv.empty) L
       (haltsP (codePattern d) (num n)) trueP ↔ (d.eval n).Dom := by
@@ -179,7 +179,7 @@ theorem codePattern_object (d : Code) : (codePattern d).hasCanonicalBinderMetada
         ih.2.2]
 
 /-- **A halting judgment is an object term of the sort of judgments.** -/
-theorem halts_wellSorted {L : LanguageDef} (terms : L.terms = judgmentTerms) (d : Code) (n : ℕ) :
+theorem halts_wellSorted {L : LanguageDef.Source} (terms : L.terms = judgmentTerms) (d : Code) (n : ℕ) :
     OpenPatternWellSorted L FreeTypeContext.empty [] judgmentSort (haltsP (codePattern d) (num n)) := by
   refine ⟨HasType.of_terms_subset (source := language) (by rw [terms]; exact List.subset_append_left _ _)
     (HasType.constructor (rule := former "halts" "wff" [codeSort, natSort]) (by simp [language])
@@ -190,7 +190,7 @@ theorem halts_wellSorted {L : LanguageDef} (terms : L.terms = judgmentTerms) (d 
     WellSorted.ScopeSafeAt]
 
 /-- **`true` is an object term of the sort of judgments.** -/
-theorem true_wellSorted {L : LanguageDef} (terms : L.terms = judgmentTerms) :
+theorem true_wellSorted {L : LanguageDef.Source} (terms : L.terms = judgmentTerms) :
     OpenPatternWellSorted L FreeTypeContext.empty [] judgmentSort trueP := by
   refine ⟨HasType.constructor (rule := former "true" "wff" []) (by rw [terms]; simp [judgmentTerms])
     (former_notBare _ _ _ (by simp)) .nil, ?_, ?_, ?_⟩ <;>

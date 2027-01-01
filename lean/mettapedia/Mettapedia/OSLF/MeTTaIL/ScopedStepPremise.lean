@@ -278,9 +278,9 @@ theorem ScopedStepPremise.canonicalize_isWellScopedAt (ambient : Nat)
 names for every authored binder prefix. -/
 theorem ScopedStepPremise.canonicalize_premiseLocallyScoped
     (premise : ScopedStepPremise) :
-    LanguageDef.premiseLocallyScoped (.scopedStep premise.canonicalize) =
-      LanguageDef.premiseLocallyScoped (.scopedStep premise) := by
-  simpa only [LanguageDef.premiseLocallyScoped,
+    LanguageDef.Source.premiseLocallyScoped (.scopedStep premise.canonicalize) =
+      LanguageDef.Source.premiseLocallyScoped (.scopedStep premise) := by
+  simpa only [LanguageDef.Source.premiseLocallyScoped,
     ScopedStepPremise.isWellScopedAt, Nat.add_zero] using
     premise.canonicalize_isWellScopedAt 0
 

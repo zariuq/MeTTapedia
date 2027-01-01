@@ -46,9 +46,9 @@ open Mettapedia.GSLT.Readers.BinaryTokens
 #module_file "../../../../../../metta/gslt/module/readers/vibe/CheckStreamSyntax.module"
 
 /-- The grammar the `.module` elaborates to. -/
-def grammar? : Option LanguageDef := CheckStreamSyntax.language.toOption
+def grammar? : Option LanguageDef.Source := CheckStreamSyntax.language.toOption
 
-def grammar : LanguageDef := grammar?.get (by decide +kernel)
+def grammar : LanguageDef.Source := grammar?.get (by decide +kernel)
 
 theorem grammar_elaborated : grammar? = some grammar := (Option.some_get _).symm
 

@@ -159,7 +159,7 @@ structure Theory where
   /-- The strategy. -/
   mode : String
   /-- The theory that extends it. -/
-  extension : LanguageDef
+  extension : LanguageDef.Source
   /-- The atoms of a relation, each with its place in the order of declaration. -/
   atoms : String → List (ℕ × List Pattern)
   /-- Which of two waiting rewrites fires first. -/
@@ -173,7 +173,7 @@ def endSort : TypeExpr → Option String
 
 /-- The sorts a theory computes in: those of the sides of its rewrites and equations, and every sort that has a
 constructor with a field of such a sort. -/
-def reached (l : LanguageDef) : List String :=
+def reached (l : LanguageDef.Source) : List String :=
   let sort : Pattern → List String
     | .apply c _ => (l.terms.filter (·.label == c)).map (·.category)
     | _ => []
@@ -183,7 +183,7 @@ def reached (l : LanguageDef) : List String :=
   more^[l.terms.length] first
 
 /-- The fields of a constructor, with their names. -/
-def namedFields (l : LanguageDef) (c : String) : List (String × Field) :=
+def namedFields (l : LanguageDef.Source) (c : String) : List (String × Field) :=
   match l.terms.filter (·.label == c) with
   | g :: _ => g.params.map fun q => (q.bodyName,
       if (endSort q.typeExpr).any (reached l).contains then
@@ -197,7 +197,7 @@ def namedFields (l : LanguageDef) (c : String) : List (String × Field) :=
 /-- The conditions of an equation say only that its binders are not free in its variables. -/
 def independent (e : Equation) : Bool :=
   e.premises.all fun
-    | .freshness ⟨x, .fvar _⟩ => (LanguageDef.patternBinderNames e.left).contains x
+    | .freshness ⟨x, .fvar _⟩ => (LanguageDef.Source.patternBinderNames e.left).contains x
     | _ => false
 
 /-- A side of an equation, its variables put for terms of the place where the equation is used. -/
@@ -215,14 +215,25 @@ def table? (r : RewriteRule) : Option (String × String) :=
   | _, _ => none
 
 /-- The first extending rewrite that the table interpretation cannot read. -/
-def unsupportedExtension (base extension : LanguageDef) :=
+def unsupportedExtension (base extension : LanguageDef.Source) :=
   let names := base.rewrites.map (·.name)
   extension.rewrites.find? fun r => !names.contains r.name && (table? r).isNone
 
-theorem unsupportedExtension_eq_none (base extension : LanguageDef) :
+theorem unsupportedExtension_eq_none (base extension : LanguageDef.Source) :
     unsupportedExtension base extension = none ↔
       ∀ r ∈ extension.rewrites, r.name ∉ base.rewrites.map (·.name) → (table? r).isSome := by
   simp [unsupportedExtension,List.find?_eq_none,Option.isNone_iff_eq_none,Option.isSome_iff_ne_none]
+
+/-- Attach the comparison declarations to an already selected computation.
+The declaration order for definitions is read in the extending theory. -/
+def Theory.attach (program : Program) (mode theory : String) (language : LanguageDef.Source)
+    (blocks : List Control.AuthoredEvaluation.Named.StrategyBlock)
+    (atoms : String → List (ℕ × List Pattern)) : Except String Theory := do
+  if let some r := unsupportedExtension program.presentation language then
+    throw s!"{theory}: {r.name} needs a table lookup with distinct key variables and a separate result variable"
+  let comparisons := Control.StrategyRoles.forRole language .comparison blocks
+  let first ← First.read comparisons theory ((language.rewrites.filter (table? · |>.isSome)).map (·.name))
+  return ⟨program, mode, language, atoms, first⟩
 
 /-- The theory of a module: `base` is the theory that computes by the strategy `mode`, and `extension` extends it, with a
 strategy that says which of two waiting rewrites fires first. -/
@@ -230,10 +241,7 @@ def Theory.read (library : ModuleProgram.Library) (document : LanguageDef.Module
     (atoms : String → List (ℕ × List Pattern)) : Except String Theory := do
   let program ← EvaluationLocalWords.compileLocal library document mode (some base)
   let (theory, language) ← EvaluationLocalWords.readLocal library document (some extension)
-  if let some r := unsupportedExtension program.presentation language then
-    throw s!"{theory}: {r.name} needs a table lookup with distinct key variables and a separate result variable"
-  let first ← First.read document.strategies theory ((language.rewrites.filter (table? · |>.isSome)).map (·.name))
-  return ⟨program, mode, language, atoms, first⟩
+  Theory.attach program mode theory language document.strategies atoms
 
 namespace Theory
 

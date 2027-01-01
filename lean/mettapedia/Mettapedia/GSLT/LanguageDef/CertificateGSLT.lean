@@ -61,7 +61,7 @@ certificate-GSLT object. -/
 /-- Elaborating the source together with its base recovers the exact
 checker-facing definition. -/
 @[simp] theorem authoredSource_recovers (object : Object) :
-    elaborateDefinition? object.definition.1.toLanguageDef object.authoredSource =
+    elaborateDefinition? object.definition.1.toSource object.authoredSource =
       some object.definition.1 := by
   simp [authoredSource]
 

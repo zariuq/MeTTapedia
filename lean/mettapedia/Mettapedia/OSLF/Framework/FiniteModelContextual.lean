@@ -113,7 +113,7 @@ def contextualRuleCheck (rule : RewriteRule) : Bool :=
 
 /-- **Validity for the contextual semantics**: a preorder, left-commutative unordered collection joins, and every rule
 checked with its premises. -/
-def contextualValid (language : LanguageDef) : Bool :=
+def contextualValid (language : LanguageDef.Source) : Bool :=
   certificate.preorderValid && language.rewrites.all certificate.contextualRuleCheck
 
 end Certificate
@@ -469,16 +469,16 @@ end
 
 /-- **The evaluator of the other premises only adds bindings**, at every premise of the language that
 is not a congruence between metavariables. -/
-def BaseExtends (base : BasePremiseEvaluator) (language : LanguageDef) : Prop :=
+def BaseExtends (base : BasePremiseEvaluator) (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, ∀ premise ∈ rule.premises, congruencePair? premise = none →
     ∀ bindings result, result ∈ base language bindings premise → BindingsExtends bindings result
 
 /-- Every premise of the language is a congruence between metavariables. -/
-def congruencesOnly (language : LanguageDef) : Bool :=
+def congruencesOnly (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rule => rule.premises.all fun premise => (congruencePair? premise).isSome
 
 /-- **A language whose premises are all congruences needs nothing of the evaluator.** -/
-theorem baseExtends_of_congruencesOnly {language : LanguageDef} (checked : congruencesOnly language = true)
+theorem baseExtends_of_congruencesOnly {language : LanguageDef.Source} (checked : congruencesOnly language = true)
     (base : BasePremiseEvaluator) : BaseExtends base language := by
   intro rule member premise inside none _ _ _
   simp only [congruencesOnly, List.all_eq_true] at checked
@@ -488,7 +488,7 @@ theorem baseExtends_of_congruencesOnly {language : LanguageDef} (checked : congr
 
 /-- **The engine's evaluator only adds bindings**: a freshness or quantified premise keeps them, and a
 relation query merges into them. -/
-theorem engine_extends (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef) :
+theorem engine_extends (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source) :
     BaseExtends (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relations) language := by
   intro _ _ premise _ _ bindings result member
   cases premise with
@@ -512,7 +512,7 @@ theorem engine_extends (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) 
 
 section Premises
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : ℕ}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {fuel : ℕ}
 
 theorem extends_of_premiseAt {bindings result : Bindings} {premise : Premise}
     (fromBase : congruencePair? premise = none →
@@ -589,7 +589,7 @@ end Premises
 
 namespace Certificate
 
-variable {certificate : Certificate A} {language : LanguageDef} {base : BasePremiseEvaluator}
+variable {certificate : Certificate A} {language : LanguageDef.Source} {base : BasePremiseEvaluator}
 
 theorem contextual_preorder (checked : certificate.contextualValid language = true) : certificate.preorderValid = true := by
   simp only [contextualValid, Bool.and_eq_true] at checked
@@ -765,14 +765,14 @@ end Certificate
 /-! ## Verdicts over the contextual semantics -/
 
 /-- MeTTaIL's contextual semantics of a language, as a span. -/
-def contextualSpan (base : BasePremiseEvaluator) (language : LanguageDef) : ReductionSpan Pattern where
+def contextualSpan (base : BasePremiseEvaluator) (language : LanguageDef.Source) : ReductionSpan Pattern where
   Edge := {pair : Pattern × Pattern // Mettapedia.OSLF.MeTTaIL.ContextualStep.Step base language pair.1 pair.2}
   source edge := edge.1.1
   target edge := edge.1.2
 
 namespace Certificate
 
-variable {certificate : Certificate A} {language : LanguageDef} {base : BasePremiseEvaluator}
+variable {certificate : Certificate A} {language : LanguageDef.Source} {base : BasePremiseEvaluator}
 
 /-- **The contextual semantics goes down**, when the evaluator of the other premises only adds bindings. -/
 theorem contextualGoesDown (checked : certificate.contextualValid language = true)
@@ -785,7 +785,7 @@ variable (certificate) in
 /-- **Decide that a state cannot reach the goals under the contextual semantics**: the certificate is
 valid for rules with congruence premises, every goal instance is accepted, and no accepted element lies
 below the value of the state. -/
-def cannotReachContextual (language : LanguageDef) (goals : List Pattern) (accept : A → Bool) (state : Pattern) : Bool :=
+def cannotReachContextual (language : LanguageDef.Source) (goals : List Pattern) (accept : A → Bool) (state : Pattern) : Bool :=
   certificate.contextualValid language && goals.all (certificate.goalCheck accept) &&
     certificate.apart accept (value certificate.model state)
 
@@ -802,7 +802,7 @@ theorem cannotReachContextual_of_check {goals : List Pattern} {accept : A → Bo
 variable (certificate) in
 /-- **Decide that a state never reaches an accepted value under the contextual semantics**: the accepted
 elements are a native type the model selects. -/
-def cannotReachContextualAccepted (language : LanguageDef) (accept : A → Bool) (state : Pattern) : Bool :=
+def cannotReachContextualAccepted (language : LanguageDef.Source) (accept : A → Bool) (state : Pattern) : Bool :=
   certificate.contextualValid language && certificate.apart accept (value certificate.model state)
 
 theorem cannotReachContextualAccepted_of_check {accept : A → Bool} {state : Pattern}

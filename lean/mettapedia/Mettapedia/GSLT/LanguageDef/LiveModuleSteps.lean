@@ -18,7 +18,7 @@ open RootRewriting
 open EquationSemantics DefinitionalEquations DecidableRelations LiveModuleEdits
 open Mettapedia.GSLT.Contracts.ScopedAliasDispatch (RootStep)
 
-private theorem literal_roots (l : LanguageDef) (ok : admitted l = true) : LiteralRoots l := by
+private theorem literal_roots (l : LanguageDef.Source) (ok : admitted l = true) : LiteralRoots l := by
   intro r member
   simp only [admitted, Bool.and_eq_true, List.all_eq_true] at ok
   have safe := ok.2 r member
@@ -27,7 +27,7 @@ private theorem literal_roots (l : LanguageDef) (ok : admitted l = true) : Liter
 
 /-- The acyclic specialization selects the same rules as the general
 equation theory; it does not impose acyclicity on the source step. -/
-theorem modulo_step_iff (base : BasePremiseEvaluator) (l : LanguageDef) (ok : admitted l = true)
+theorem modulo_step_iff (base : BasePremiseEvaluator) (l : LanguageDef.Source) (ok : admitted l = true)
     (x y : Pattern) : StepModuloEquations base l x y ↔ RootStep base l (·.left) (·.right) l.rewrites x y := by
   rw [literal_root_iff base l (literal_roots l ok)]
   classical
@@ -39,7 +39,7 @@ theorem modulo_step_iff (base : BasePremiseEvaluator) (l : LanguageDef) (ok : ad
     exact ⟨r, ⟨authored, source⟩, target⟩
 
 theorem updated_successors_iff {D : Type*} (base : BasePremiseEvaluator) (o : Order)
-    (l : LanguageDef) (valid : admitted l = true) (es : List (Edit D)) {out}
+    (l : LanguageDef.Source) (valid : admitted l = true) (es : List (Edit D)) {out}
     (loaded : run? o l (build l) es = some out) (x y : Pattern) :
     let after := resulting o l es
     expand (definitions after) y ∈ (answers after out x).map (fun r => expand (definitions after) r.right) ↔

@@ -15,7 +15,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralPremise.Static
 
 open Syntax RuleBinding GeneralFirstOrderProjection
 
-theorem raw_flow_append (language : LanguageDef) (provider : ProviderSnapshot)
+theorem raw_flow_append (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) (first second : List Premise) (available : List String) :
     GeneralPremise.premisesFlow language provider rule spec available (first ++ second) =
       let front := GeneralPremise.premisesFlow language provider rule spec available first
@@ -77,7 +77,7 @@ mutual
   termination_by sizeOf schemas
 end
 
-theorem vector_projection_of_typed {language : LanguageDef} {rule : RewriteRule}
+theorem vector_projection_of_typed {language : LanguageDef.Source} {rule : RewriteRule}
     {site : RulePatternSite} {path : List Nat} {schema : Pattern} {type : TypeExpr}
     (unique : (rule.typeContext.map Prod.fst).Nodup) (shape : VectorFirstOrder schema)
     (coherent : NameCoherent rule site path schema)

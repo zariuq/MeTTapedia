@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredStages.Derived.Ordered
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Engine (RelationEnv)
 
-variable (v : View) (E : RelationEnv) (L K : LanguageDef)
+variable (v : View) (E : RelationEnv) (L K : LanguageDef.Source)
 
 mutual
 theorem same_one : ∀ (w : Witness) (s : Frame) (bs : Bindings) (p : Premise),
@@ -60,7 +60,7 @@ theorem same_panels (h : L.rewrites = K.rewrites) (c : Call) :
 
 namespace Interpretation
 
-variable {F : RelationEnv} {M N : LanguageDef}
+variable {F : RelationEnv} {M N : LanguageDef.Source}
 
 theorem same_visit (source : L.rewrites = K.rewrites) (target : M.rewrites = N.rewrites)
     (n : Nat) (r : Interpretation) (c : Call) :

@@ -29,14 +29,14 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- The syntax half of a future Megalodon port.  `Lexes` is explicit because
 byte-to-token correctness is distinct from the grammar derivation. -/
 structure SyntaxPort where
-  language : LanguageDef
+  language : LanguageDef.Source
   startSort : String
   Lexes : ByteArray → List String → Prop
   equations_empty : language.equations = []
   rewrites_empty : language.rewrites = []
 
 /-- A Megalodon syntax certificate accounts for both lexical projection and
-a derivation in the exact authored syntax `LanguageDef`. -/
+a derivation in the exact authored syntax `LanguageDef.Source`. -/
 structure SyntaxCertificate (syntaxPort : SyntaxPort) (input : ByteArray) where
   tokens : List String
   tree : Pattern

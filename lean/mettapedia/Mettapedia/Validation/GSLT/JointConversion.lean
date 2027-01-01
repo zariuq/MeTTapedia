@@ -42,7 +42,7 @@ def done := Pattern.apply "Done" []
 def permit : Use := ⟨"permit",[],[]⟩
 def aliasLaw : Equation := ⟨"Activate",[],[.relationQuery "permit" []],cold,ready,none⟩
 def finish : RewriteRule := ⟨"Finish",[],[],ready,done,none⟩
-def language := LanguageDef.ofCore "Doors" [] [] [aliasLaw] [finish]
+def language := LanguageDef.Source.ofRows "Doors" [] [] [aliasLaw] [finish]
 
 def calculus : System Room Room Application Application where
   language _ := language

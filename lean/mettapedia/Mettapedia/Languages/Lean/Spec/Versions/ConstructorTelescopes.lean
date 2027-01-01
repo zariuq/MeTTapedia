@@ -46,7 +46,7 @@ variable {t : Revision.Theory} {s : Lean.DefinitionSafety} {d : InductDecl} {Δ 
 
 /-- The domain chosen for a recursive argument has the same type as
 the domain declared by the user, by an actual equality at this level. -/
-theorem type_eq {f : Spec.Field} (wf : Block.FieldWF (familyJ t s) d Δ f) :
+theorem type_eq {marked : Bool} {f : Spec.Field} (wf : Block.FieldWF (familyJ t s) d Δ f marked) :
     familyJ t s d.uvars Δ f.type (canonical d (Δ.length - d.nparams) f) (.sort f.level) := by
   obtain ⟨_,declared,_,shape⟩ := wf
   cases h : f.kind with
@@ -58,14 +58,14 @@ theorem type_eq {f : Spec.Field} (wf : Block.FieldWF (familyJ t s) d Δ f) :
     rw [canonical,h]
     exact shape.2.2.2.2.2
 
-theorem domain_eq {f : Spec.Field} (wf : Block.FieldWF (familyJ t s) d Δ f) :
+theorem domain_eq {marked : Bool} {f : Spec.Field} (wf : Block.FieldWF (familyJ t s) d Δ f marked) :
     familyJ t s d.uvars Δ f.dom (canonical d (Δ.length - d.nparams) f) (.sort f.level) :=
   Derives.trans (Derives.symm wf.2.1) (type_eq wf)
 
 /-- Use the type of the earlier fields in both comparisons. Replacing
 the context by any of the other telescopes would require conversion
 of the context itself. -/
-theorem domains_eq {fs : List Spec.Field} (wf : Block.FieldsWF (familyJ t s) d Δ fs)
+theorem domains_eq {marked : Bool} {fs : List Spec.Field} (wf : Block.FieldsWF (familyJ t s) d Δ fs marked)
     (ahead : d.nparams ≤ Δ.length) :
     Block.Judgment.TelDefEq (familyJ t s) d.uvars Δ
       (fs.map (·.dom)) (fs.map (·.type)) ∧
@@ -84,7 +84,7 @@ theorem domains_eq {fs : List Spec.Field} (wf : Block.FieldsWF (familyJ t s) d �
     exact ⟨⟨⟨_,Derives.symm given⟩,more.1⟩,⟨⟨_,Derives.symm (type_eq wf.1)⟩,more.2.1⟩,
       ⟨⟨_,Derives.trans given (Derives.symm given)⟩,more.2.2⟩⟩
 
-theorem constructor_domains {k : Nat} {c : Spec.Constructor} (wf : Block.CtorWF (familyJ t s) d k c) :
+theorem constructor_domains {marked : Bool} {k : Nat} {c : Spec.Constructor} (wf : Block.CtorWF (familyJ t s) d k c marked) :
     Block.Judgment.TelDefEq (familyJ t s) d.uvars d.params.reverse
       (c.fields.map (·.dom)) (c.fields.map (·.type)) ∧
     Block.Judgment.TelDefEq (familyJ t s) d.uvars d.params.reverse
@@ -125,7 +125,7 @@ without invoking external uniqueness of typing. -/
 def bound (u : VLevel) (fs : List Field) : VLevel :=
   fs.foldr (fun f v => .imax f.level v) u
 
-theorem fields {fs : List Field} (wf : Block.FieldsWF (familyJ t s) d Δ fs)
+theorem fields {marked : Bool} {fs : List Field} (wf : Block.FieldsWF (familyJ t s) d Δ fs marked)
     (ahead : d.nparams ≤ Δ.length)
     (result : familyJ t s d.uvars ((fs.map Field.type).reverse ++ Δ) P P (.sort u)) :
     let common := forallTel (fs.map Field.type) P

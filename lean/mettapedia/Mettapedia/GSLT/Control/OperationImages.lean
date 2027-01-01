@@ -90,7 +90,7 @@ theorem realize {sig : Alphabet} {p : Pattern} (ok : Alphabet.admits sig p) :
   refine (Alphabet.equal_iff (templates _) a).mp ?_ _ ok
   exact List.all_eq_true.mpr (fun _ m => beq_iff_eq.mpr (a.probe m))
 
-theorem at_type {l : Syntax.LanguageDef} {F Γ p t} (ok : HasType l F Γ p t) :
+theorem at_type {l : Syntax.LanguageDef.Source} {F Γ p t} (ok : HasType l F Γ p t) :
     term (a.images (Alphabet.declared l)) p = f p :=
   a.realize (Alphabet.typed ok)
 

@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Causality.CollectedRequests
 public import Mettapedia.Languages.MeTTa.Relay.RequestFrontier
+public import Mettapedia.GSLT.Dynamics.FiniteLearning
 public import Mathlib.Data.Multiset.Bind
 
 /-!
@@ -206,5 +207,76 @@ theorem insert_left (k : K) (l : L) :
       exact none b h
 
 end Joined
+
+namespace LiveStudy
+
+open Mettapedia.GSLT.Dynamics.FiniteLearning.Study
+
+variable {H E S : Type}
+
+/- A trial asks its station for a column of judgments. Its questions
+can include the current definitions of helpers. A negative lookup is
+a reply (for example an empty posting), not an unanswered question. -/
+variable (station : E → Program Q R A) (old now : Known R)
+
+noncomputable def column (e : E) := (reading old id station e).2
+
+theorem computed (e : E) : Runs old [] (station e) (column station old e) :=
+  Classical.choose_spec (realizes old [] (station e))
+
+/-- For a closed column even failed alternatives must retain their reads.
+This test is exact for reusing the derivation. A projected vote may be
+unchanged when the derivation has changed. -/
+theorem keep_iff (e : E)
+    (closed : RetainedAnswers.pending (visible (column station old e)) = 0) :
+    Current now (column station old e).consumed ↔
+      column station old e = column station now e := by
+  rw [(computed station old e).closed_iff closed]
+  constructor
+  · exact fun h => h.2.unique (computed station now e)
+  · intro h
+    rw [h]
+    exact ⟨by simp [Current], computed station now e⟩
+
+/-- Only use a finished column if every consumed reply is current.
+The choice of replacement below specifies a fresh run on a miss. -/
+noncomputable def refresh (e : E) : Tree Q R A := by
+  classical
+  let f := column station old e
+  exact if RetainedAnswers.pending (visible f) = 0 ∧ Current now f.consumed
+        then f else column station now e
+
+theorem refresh_exact (e : E) :
+    refresh station old now e = column station now e := by
+  classical
+  unfold refresh
+  dsimp only
+  split
+  · rename_i h
+    exact (keep_iff station old now e h.1).mp h.2
+  · rfl
+
+variable (vote : H → Multiset (Branch Q R A) → Option Bool)
+
+/-- Operational repair, a derivation for each retained column, and
+selection in the new version space agree at every withdrawal of
+evidence. The result also permits new trials and repeated candidates. -/
+theorem selection_iff (ts : List (Trial S E)) (live : Set S) (h : H) (rivals : List H) :
+    let judge := fun m e => vote m (visible (refresh station old now e))
+    let summary := fun m => ts.foldl (record judge m) ⟨[], []⟩
+    ((summary h).clear live ∧ ∀ g ∈ rivals, Active live (summary g).against) ↔
+      Selected (fun m e => vote m (run now (station e))) ts live h rivals := by
+  have observed (e : E) : visible (refresh station old now e) = run now (station e) := by
+    rw [refresh_exact]
+    exact (computed station now e).visible_eq
+  dsimp only
+  simp only [observed]
+  simpa using selection_after (fun m e => vote m (run now (station e))) ts [] live h rivals
+
+#print axioms keep_iff
+#print axioms refresh_exact
+#print axioms selection_iff
+
+end LiveStudy
 end Column
 end Mettapedia.Languages.MeTTa.Relay.RequestFrontier

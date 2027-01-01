@@ -44,7 +44,7 @@ structure Judgment where
 fixes only the carrier of nonrecursive base events; recursive results are
 absent from the shape and enter through child positions. -/
 structure RuleSkeleton (Evidence : Type) (relEnv : RelationEnv)
-    (lang : LanguageDef) (ambient : Nat)
+    (lang : LanguageDef.Source) (ambient : Nat)
     (source target : Pattern) where
   rule : RewriteRule
   ruleIndex : Nat
@@ -63,14 +63,14 @@ structure RuleSkeleton (Evidence : Type) (relEnv : RelationEnv)
 /-- Each listed child is one actual recursive premise of the rule shape,
 with its own context and endpoints. -/
 def RuleSkeleton.children {Evidence : Type} {relEnv : RelationEnv}
-    {lang : LanguageDef} {ambient : Nat}
+    {lang : LanguageDef.Source} {ambient : Nat}
     {source target : Pattern}
     (shape : RuleSkeleton Evidence relEnv lang ambient source target) :
     List (Nat × Pattern × Pattern) :=
   shape.premises.children
 
 theorem RuleSkeleton.children_length_le {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {ambient : Nat} {source target : Pattern}
     (shape : RuleSkeleton Evidence relEnv lang ambient source target) :
     shape.children.length ≤ shape.rule.premises.length :=
@@ -79,7 +79,7 @@ theorem RuleSkeleton.children_length_le {Evidence : Type}
 /-- A rule with one authored scoped premise requests precisely one child in
 that premise's binder extension, independent of its selected occurrence. -/
 theorem RuleSkeleton.single_scoped_child {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {ambient : Nat} {source target : Pattern}
     (shape : RuleSkeleton Evidence relEnv lang ambient source target)
     {step : ScopedStepPremise}
@@ -112,7 +112,7 @@ theorem finish?_reduct {Evidence : Type}
 rule position, all intermediate assignments, and the checked reduct. -/
 noncomputable def RuleConstructorFrame.toSkeleton {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {ambient : Nat}
+    {lang : LanguageDef.Source} {ambient : Nat}
     {rule : RewriteRule} {source : Pattern}
     {firing : RuleFiring Evidence}
     (ruleIndex : Nat)
@@ -139,7 +139,7 @@ noncomputable def RuleConstructorFrame.toSkeleton {Evidence : Type}
 has a selected result in the same oracle, at its own binder-local context. -/
 theorem RuleConstructorFrame.toSkeleton_children_selected
     {Evidence : Type} {oracle : StepOracle Evidence}
-    {relEnv : RelationEnv} {lang : LanguageDef} {ambient : Nat}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source} {ambient : Nat}
     {rule : RewriteRule} {source : Pattern}
     {firing : RuleFiring Evidence}
     (ruleIndex : Nat)
@@ -160,7 +160,7 @@ theorem RuleConstructorFrame.toSkeleton_children_selected
 premise order, including each child history and oracle result ordinal. -/
 def RuleConstructorFrame.childRequests {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {ambient : Nat}
+    {lang : LanguageDef.Source} {ambient : Nat}
     {rule : RewriteRule} {source : Pattern}
     {firing : RuleFiring Evidence}
     (frame : RuleConstructorFrame oracle relEnv lang ambient
@@ -171,7 +171,7 @@ def RuleConstructorFrame.childRequests {Evidence : Type}
 the selected recursive requests of the executable rule frame. -/
 theorem RuleConstructorFrame.toSkeleton_children_eq_requests
     {Evidence : Type} {oracle : StepOracle Evidence}
-    {relEnv : RelationEnv} {lang : LanguageDef} {ambient : Nat}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source} {ambient : Nat}
     {rule : RewriteRule} {source : Pattern}
     {firing : RuleFiring Evidence}
     (ruleIndex : Nat)
@@ -189,7 +189,7 @@ theorem RuleConstructorFrame.toSkeleton_children_eq_requests
 rule skeleton recovers the exact ordered event list of the firing. -/
 theorem RuleConstructorFrame.materializeEvents_selected
     {oracle : StepOracle RuleHistory} {relEnv : RelationEnv}
-    {lang : LanguageDef} {ambient : Nat}
+    {lang : LanguageDef.Source} {ambient : Nat}
     {rule : RewriteRule} {source : Pattern}
     {firing : RuleFiring RuleHistory}
     (ruleIndex : Nat)
@@ -206,7 +206,7 @@ theorem RuleConstructorFrame.materializeEvents_selected
 
 /-- A fixed finite-premise presentation. Shapes do not depend on the
 recursive evidence family; each child position is a premise-list position. -/
-def presentation (relEnv : RelationEnv) (lang : LanguageDef) :
+def presentation (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     FinitePresentation Unit (fun _ => Judgment) where
   Shape := fun _ judgment =>
     match judgment.fuel with
@@ -224,7 +224,7 @@ def presentation (relEnv : RelationEnv) (lang : LanguageDef) :
 presentation, including the authored rule position in its retained history.
 This is the sound direction of the source/execution bridge. -/
 theorem runtime_has_shape_with_history
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern)
     (history : RuleHistory)
     (executed : (history, target) ∈
@@ -243,7 +243,7 @@ theorem runtime_has_shape_with_history
 
 /-- Forgetting the retained history yields an inhabited constructor shape
 at the exact bounded judgment. -/
-theorem runtime_has_shape (relEnv : RelationEnv) (lang : LanguageDef)
+theorem runtime_has_shape (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern)
     (history : RuleHistory)
     (executed : (history, target) ∈

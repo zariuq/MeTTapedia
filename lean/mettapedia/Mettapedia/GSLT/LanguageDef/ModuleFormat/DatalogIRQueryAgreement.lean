@@ -41,7 +41,7 @@ private theorem matched_argument (initial matched : Bindings) (head : String)
     rw [same]
     simp [mergeBindings]
 
-theorem query_answers_exact (known : List Pattern) (language : LanguageDef)
+theorem query_answers_exact (known : List Pattern) (language : LanguageDef.Source)
     (initial final : Bindings) (head : String) (arguments : List Pattern) :
     final ∈ premiseStepWithEnv (environment known) language initial
       (.relationQuery factRelation [.apply head arguments]) ↔
@@ -62,7 +62,7 @@ theorem query_answers_exact (known : List Pattern) (language : LanguageDef)
     apply List.mem_filterMap.mpr
     exact ⟨matched,(matched_argument _ _ _ _ _).mpr ⟨found,by simp [merged]⟩,merged⟩
 
-theorem lookup_query_exact (known : List Pattern) (language : LanguageDef)
+theorem lookup_query_exact (known : List Pattern) (language : LanguageDef.Source)
     (sourceEnvironment : Engine.RelationEnv) (initial final : Bindings)
     (head : String) (arguments : List Pattern) :
     final ∈ premiseStepWithEnv (environment known) language initial

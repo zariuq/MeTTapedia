@@ -39,7 +39,7 @@ theorem erase_map (f : Image) (ms : List Mark) :
   intro m _
   cases m <;> rfl
 
-variable {E F E' F' : RelationEnv} {L K : LanguageDef} {v : View} {a : Call}
+variable {E F E' F' : RelationEnv} {L K : LanguageDef.Source} {v : View} {a : Call}
     {s : Frame} {bs z : Bindings} {p : Premise} {m : Mark} {ms : List Mark}
     {ps : List Premise} {ws : List Witness} {f : Image}
 
@@ -148,7 +148,7 @@ theorem Linked.forget (h : Linked .rows f E L F K a) :
     Linked .native f E L F K a :=
   h.more (.refl _) (.refl _)
 
-theorem growing_iff (L : LanguageDef) (a : Call) :
+theorem growing_iff (L : LanguageDef.Source) (a : Call) :
     accepts .native .identity E L E' L a ↔ checkStep E L a.start a.proof = some a.finish := by
   rw [accepts_iff,checkStep_eq_some_iff]
   exact ⟨fun h => h.sound.1,fun valid =>

@@ -142,7 +142,7 @@ theorem applyBindings_bagPair {first second : Pattern} {rest : String} {bindings
 /-- **Every instance of a rule that rewrites two members of a bag is a
 step.**  The two members may stand anywhere in the bag; the reduct has the
 rewritten members first and then the others. -/
-theorem step_of_bagPair {relEnv : RelationEnv} {lang : LanguageDef} (plain : PlainRules lang)
+theorem step_of_bagPair {relEnv : RelationEnv} {lang : LanguageDef.Source} (plain : PlainRules lang)
     {rule : RewriteRule} (member : rule ∈ lang.rewrites)
     {first second newFirst newSecond : Pattern} {rest : String}
     (leftShape : rule.left = .collection .hashBag [first, second] (some rest))

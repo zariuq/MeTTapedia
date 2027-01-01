@@ -40,7 +40,7 @@ def groundRow (p : Layouts) (a b : RewriteRule) : Bool :=
   | some t,some u => Layout.aligned p a.left b.left && Layout.aligned p t u
   | _,_ => false
 
-def groundTable (p : Layouts) (a b : LanguageDef) : Bool :=
+def groundTable (p : Layouts) (a b : LanguageDef.Source) : Bool :=
   decide (List.Forall₂ (fun r s => groundRow p r s = true) a.rewrites b.rewrites)
 
 private theorem row_iff (p : Layouts) (a b : RewriteRule) : groundRow p a b = true ↔
@@ -48,7 +48,7 @@ private theorem row_iff (p : Layouts) (a b : RewriteRule) : groundRow p a b = tr
       Layout.Related (V := Control.TermView.ofPattern) p a.left b.left ∧ Layout.Related (V := Control.TermView.ofPattern) p t u := by
   cases x : literal a <;> cases y : literal b <;> simp [groundRow,x,y,Layout.aligned_iff]
 
-theorem ground_inverse {p : Layouts} {a b : LanguageDef} (ok : groundTable p a b = true) :
+theorem ground_inverse {p : Layouts} {a b : LanguageDef.Source} (ok : groundTable p a b = true) :
     groundTable (fun c => (p c).symm) b a = true := by
   rw [groundTable,decide_eq_true_eq] at ok ⊢
   generalize a.rewrites = xs at ok ⊢
@@ -59,7 +59,7 @@ theorem ground_inverse {p : Layouts} {a b : LanguageDef} (ok : groundTable p a b
     obtain ⟨t,u,x,y,f,g⟩ := (row_iff ..).mp h
     exact .cons ((row_iff ..).mpr ⟨u,t,y,x,f.inverse,g.inverse⟩) ih
 
-theorem ground_guest {p : Layouts} {a b : LanguageDef} (ok : groundTable p a b = true) (env : Engine.RelationEnv) :
+theorem ground_guest {p : Layouts} {a b : LanguageDef.Source} (ok : groundTable p a b = true) (env : Engine.RelationEnv) :
     Guest p id a b env := by
   rw [groundTable,decide_eq_true_eq,List.forall₂_iff_get] at ok
   intro t u v e pair fire
@@ -100,7 +100,7 @@ private theorem literal_clause {r : RewriteRule} {out} (read : literal r = some 
 
 /-- Compare ordered scans by checking the contribution at each shared rule
 ordinal. Both calls may have their own recursive continuation. -/
-theorem scan_by_ordinal {a b : LanguageDef} (call call' : Pattern → EvaluationPremiseMachine.Answers) {t u : Pattern}
+theorem scan_by_ordinal {a b : LanguageDef.Source} (call call' : Pattern → EvaluationPremiseMachine.Answers) {t u : Pattern}
     {R : (Witness × Pattern) → (Witness × Pattern) → Prop} (len : a.rewrites.length = b.rewrites.length)
     (each : ∀ i (inside : i < a.rewrites.length) (other : i < b.rewrites.length),
       List.Forall₂ R (((row? a.rewrites[i]).toList).flatMap (fun row => row.fire i call t))
@@ -118,7 +118,7 @@ theorem scan_by_ordinal {a b : LanguageDef} (call call' : Pattern → Evaluation
   · have past : b.rewrites.length ≤ i := len ▸ Nat.le_of_not_gt inside
     simp [List.getElem?_eq_none (Nat.le_of_not_gt inside),List.getElem?_eq_none past]
 
-private theorem scan_related {p : Layouts} {a b : LanguageDef} (ok : groundTable p a b = true)
+private theorem scan_related {p : Layouts} {a b : LanguageDef.Source} (ok : groundTable p a b = true)
     (call call' : Pattern → EvaluationPremiseMachine.Answers) {t u : Pattern}
     (pair : Layout.Related (V := Control.TermView.ofPattern) p t u) :
     List.Forall₂ (Layout.Labeled (Layout.Related (V := Control.TermView.ofPattern) p))

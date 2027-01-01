@@ -1740,7 +1740,7 @@ def chapter21 : List Obligation :=
       construction := "NativeTypes/Structural/Logic.lean takes a chosen connective-strength fragment and "
         ++ "independently specifies formula formation. Mettapedia/OSLF/NativeTypes/Generation/Core.lean consumes that "
         ++ "fragment. This does not infer categorical strength merely from an enum or from raw "
-        ++ "LanguageDef syntax."
+        ++ "LanguageDef.Source syntax."
       provedTheorem := "Mettapedia.OSLF.NativeTypes.Structural.elaborate_success_iff and unsupported_connective_refused; "
         ++ "Mettapedia.OSLF.NativeTypes.Generation.Controls.connective_refusal_is_not_false. Accepted formulas have the "
         ++ "supplied fragment's independent formation derivation. Mettapedia.OSLF.NativeTypes.Generation.ReadoutSound "

@@ -166,7 +166,7 @@ theorem trace_support_iff {s : WMSort} {source target : WMTerm s} :
         exact ⟨.tail trace event⟩
 
 /-- Existence of an occurrence trace is exactly execution in the authored
-contextual LanguageDef, for encoded typed endpoints. This is a support
+contextual LanguageDef.Source, for encoded typed endpoints. This is a support
 equivalence; the authored relation still does not name the trace. -/
 theorem trace_authored_iff {s : WMSort} (source target : WMTerm s) :
     Nonempty (WMTrace source target) ↔

@@ -19,7 +19,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open OracleExtension OracleRealization OracleTraces
 
 universe u
-variable {L : LanguageDef} {lib : AdmittedLibrary L} {W : Type u}
+variable {L : LanguageDef.Source} {lib : AdmittedLibrary L} {W : Type u}
 
 def Determinate (allows : Behavior lib W) : Prop :=
   ∀ (w : W) (q : Request lib) (r s : Pattern) (u v : W),

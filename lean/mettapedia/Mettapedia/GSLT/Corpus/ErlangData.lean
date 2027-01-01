@@ -33,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `ErlangData.module`, read from its module source. -/
-def erlangData : LanguageDef := module_language_view% ErlangData.language.toOption
+def erlangData : LanguageDef.Source := module_language_view% ErlangData.language.toOption
 
 theorem erlangData_loaded : ErlangData.language.toOption = some erlangData := by decide +kernel
 

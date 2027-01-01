@@ -72,7 +72,7 @@ def dependentsRows : List Rewrite :=
 
 def dependentsRules : List RewriteRule := (dependentsRows.mapM lowerRule?).get (by rfl)
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredRun", types := [], terms := [], equations := [],
     rewrites := PlainBnfWakeSourceFamily.language.rewrites ++
       PlainBnfHeapCombineSourceExecution.combineRules ++ dependentsRules ++ rules }

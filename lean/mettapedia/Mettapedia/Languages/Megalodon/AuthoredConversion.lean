@@ -90,7 +90,7 @@ def typeEta : Pattern × Pattern × List Premise :=
     [.freshness ⟨"a", .fvar "f"⟩])
 
 /-- The fields of a constructor, each with whether it is a plain one. -/
-def plainFields (l : LanguageDef) (c : String) : Option (List (String × Bool)) :=
+def plainFields (l : LanguageDef.Source) (c : String) : Option (List (String × Bool)) :=
   (parameters l c).toOption.map fun ps => ps.map fun q => (q.bodyName, match q with | .simple .. => true | _ => false)
 
 /-- **What a theory must have been read as.** -/
@@ -589,7 +589,7 @@ theorem view_lam (reads : Reads S) (a t : Pattern) :
   have fields : S.fields "Lam" = [.fixed, .body] :=
     reads.fields_eq (fs := [("domain", .fixed), ("body", .body)]) (by simp [constructors])
   simp [Theory.view, both, Theory.viewBy, left, right, EvaluationComparison.independent, premises,
-    LanguageDef.patternBinderNames, LanguageDef.patternBinderNamesList, Theory.fixedBindings,
+    LanguageDef.Source.patternBinderNames, LanguageDef.Source.patternBinderNamesList, Theory.fixedBindings,
     EvaluationComparison.instantiate, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList, applyBindingsScoped,
     captureDepth, captureDepthList, Substitution.liftBVars_zero, fields, split]
 
@@ -603,7 +603,7 @@ theorem view_typeLam (reads : Reads S) (t : Pattern) :
   obtain ⟨left, right, premises⟩ := second
   have fields : S.fields "TypeLam" = [.body] := reads.fields_eq (fs := [("body", .body)]) (by simp [constructors])
   simp [Theory.view, both, Theory.viewBy, left₁, right₁, left, right, EvaluationComparison.independent, premises,
-    LanguageDef.patternBinderNames, LanguageDef.patternBinderNamesList, Theory.fixedBindings,
+    LanguageDef.Source.patternBinderNames, LanguageDef.Source.patternBinderNamesList, Theory.fixedBindings,
     EvaluationComparison.instantiate, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList, applyBindingsScoped,
     captureDepth, captureDepthList, fields, split]
 

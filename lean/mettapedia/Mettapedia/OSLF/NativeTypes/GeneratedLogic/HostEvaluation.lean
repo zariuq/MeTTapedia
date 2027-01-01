@@ -60,18 +60,18 @@ def hostRule (rule : GrammarRule) : RewriteRule where
   right := .fvar resultName
 
 /-- The host rules of a language's host-evaluated constructors. -/
-def hostRules (language : LanguageDef) : List RewriteRule := (language.terms.filter hostEvaluated).map hostRule
+def hostRules (language : LanguageDef.Source) : List RewriteRule := (language.terms.filter hostEvaluated).map hostRule
 
 /-- **A language with its host rules**, after its own. -/
-def withHost (language : LanguageDef) : LanguageDef :=
+def withHost (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with «rewrites» := language.rewrites ++ hostRules language }
 
 /-- A language with no host-evaluated constructor is unchanged. -/
-theorem withHost_of_none {language : LanguageDef} (none : language.terms.filter hostEvaluated = []) :
+theorem withHost_of_none {language : LanguageDef.Source} (none : language.terms.filter hostEvaluated = []) :
     withHost language = language := by
   simp [withHost, hostRules, none]
 
-theorem withHost_equations (language : LanguageDef) : (withHost language).equations = language.equations := rfl
+theorem withHost_equations (language : LanguageDef.Source) : (withHost language).equations = language.equations := rfl
 
 /-! ## Names -/
 
@@ -104,7 +104,7 @@ theorem relationOf_ne_eq (rule : GrammarRule) : relationOf rule ≠ "eq" := by
   have : "eq".length = 2 := by decide
   omega
 
-theorem builtinRelationTuples_host (language : LanguageDef) (rule : GrammarRule) (arguments : List Pattern) :
+theorem builtinRelationTuples_host (language : LanguageDef.Source) (rule : GrammarRule) (arguments : List Pattern) :
     builtinRelationTuples language (relationOf rule) arguments = [] := by
   unfold builtinRelationTuples
   split
@@ -287,7 +287,7 @@ theorem host_output (rule : GrammarRule) (bs : Bindings) :
   simp only [ruleReduct?,show (hostRule rule).bindings = none from rfl,sites]
   exact applyBindingsMoved?_of_keepsCaptures (hostRule_keepsCaptures rule) _
 
-theorem host_query (env : RelationEnv) (l : LanguageDef) (rule : GrammarRule) (initial : Bindings) :
+theorem host_query (env : RelationEnv) (l : LanguageDef.Source) (rule : GrammarRule) (initial : Bindings) :
     Guard.observe (Inputs.schematic.scope (Inputs.schematic.start (hostRule rule))) env l initial
         (.relationQuery (relationOf rule) ((argumentNames rule).map .fvar ++ [Pattern.fvar resultName])) =
       (env.tuples (relationOf rule)
@@ -302,7 +302,7 @@ theorem host_query (env : RelationEnv) (l : LanguageDef) (rule : GrammarRule) (i
 
 /-- The selected host rule steps precisely on a response with matching
 inputs and the specified answer. Its argument labels may differ. -/
-theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : ℕ} {rule : GrammarRule}
+theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef.Source) {index : ℕ} {rule : GrammarRule}
     (found : (withHost language).rewrites[index]? = some (hostRule rule)) (source target : Pattern) :
     (∃ initial witnesses, StepValid relEnv (withHost language) source (.rule index initial witnesses) target) ↔
       ∃ arguments, source = .apply rule.label arguments ∧ arguments.length = rule.params.length ∧
@@ -371,7 +371,7 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
     exact ⟨initial, _, valid⟩
 
 /-- **Without a host nothing is evaluated**: with no relation provided, a host rule never steps. -/
-theorem no_hostStep_of_empty (language : LanguageDef) {index : ℕ} {rule : GrammarRule}
+theorem no_hostStep_of_empty (language : LanguageDef.Source) {index : ℕ} {rule : GrammarRule}
     (found : (withHost language).rewrites[index]? = some (hostRule rule)) (source target : Pattern) :
     ¬ ∃ initial witnesses, StepValid RelationEnv.empty (withHost language) source (.rule index initial witnesses) target := by
   rw [hostStep_iff RelationEnv.empty language found]

@@ -566,26 +566,26 @@ def definition : CalculusLanguageDef :=
         { head := "MTermProves", arity := 4 } ]
     rules }
 
-def coGSLTDefinition : ExtendedLanguageDef calculusLayer :=
+def coGSLTDefinition : LanguageDef calculusLayer :=
   definition.toExtended
 
 def coGSLTSource : coGSLTDefinition.authoredGSLT.Term :=
   coGSLTDefinition.authoredSource
 
 @[simp] theorem coGSLT_source_elaborates :
-    calculusLayer.elaborate definition.toLanguageDef coGSLTSource =
+    calculusLayer.elaborate definition.toSource coGSLTSource =
       some definition.toCalculus :=
   definition.toExtended_elaborate_authoredSource
 
-theorem language_validate : definition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+theorem language_validate : definition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [definition, constructors, expressionType, expressionConstructor,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
 set_option maxRecDepth 100000 in
 theorem definition_valid : definition.isValid = true := by
-  have hvalidate : definition.toLanguageDef.validate = [] := by
+  have hvalidate : definition.toSource.validate = [] := by
     simpa [definition] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

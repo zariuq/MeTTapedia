@@ -67,7 +67,7 @@ theorem variableIndex?_rename (permutation : String ≃ String) (names : List St
 
 mutual
 
-theorem encode_rename (language : LanguageDef) (permutation : String ≃ String) (names : List String) :
+theorem encode_rename (language : LanguageDef.Source) (permutation : String ≃ String) (names : List String) :
     (pattern : Pattern) →
       encode language (names.map permutation) (renameVariables permutation pattern) =
         encode language names pattern
@@ -87,7 +87,7 @@ theorem encode_rename (language : LanguageDef) (permutation : String ≃ String)
         simp only [renameVariables, encode, renameVariablesList_length, encodeList_rename,
           Option.map_none, Option.map_some, variableIndex?_rename]
 
-theorem encodeList_rename (language : LanguageDef) (permutation : String ≃ String) (names : List String) :
+theorem encodeList_rename (language : LanguageDef.Source) (permutation : String ≃ String) (names : List String) :
     (patterns : List Pattern) →
       encodeList language (names.map permutation) (renameVariablesList permutation patterns) =
         encodeList language names patterns
@@ -98,7 +98,7 @@ theorem encodeList_rename (language : LanguageDef) (permutation : String ≃ Str
 
 end
 
-theorem evaluate_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem evaluate_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (names : List String) (model : Model (signature language) HSort)
     (valuation : Nat → HSort) (pattern : Pattern) :
     evaluate? language (names.map permutation) model valuation (renameVariables permutation pattern) =
@@ -121,7 +121,7 @@ theorem renamed_context_names (permutation : String ≃ String) (law : Law) :
       (law.context.map Prod.fst).map permutation := by
   simp [renameLawVariables, List.map_map, Function.comp_def]
 
-theorem source_law_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem source_law_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (law : Law) (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) :
     SourceLawHolds language (renameLawVariables permutation law) vertex ↔
       SourceLawHolds language law vertex := by
@@ -135,19 +135,19 @@ theorem source_law_rename (language : LanguageDef) (permutation : String ≃ Str
       (renameVariables permutation law.right) = some value) ↔ _
   simp only [evaluate_rename]
 
-theorem unresolved_rename (language : LanguageDef) (permutation : String ≃ String) (law : Law) :
+theorem unresolved_rename (language : LanguageDef.Source) (permutation : String ≃ String) (law : Law) :
     unresolved language (renameLawVariables permutation law) = unresolved language law := by
   simp only [unresolved, renamed_context_names]
   simp only [List.nodup_map_iff permutation.injective, renameLawVariables,
     encode_rename]
   rfl
 
-theorem encodeLaw_rename (language : LanguageDef) (permutation : String ≃ String) (law : Law) :
+theorem encodeLaw_rename (language : LanguageDef.Source) (permutation : String ≃ String) (law : Law) :
     encodeLaw language (renameLawVariables permutation law) = encodeLaw language law := by
   simp only [encodeLaw, unresolved_rename, renamed_context_names]
   simp only [renameLawVariables, encode_rename]
 
-theorem compile_renamed_system (language : LanguageDef) (permutation : String ≃ String)
+theorem compile_renamed_system (language : LanguageDef.Source) (permutation : String ≃ String)
     (laws : List Law) :
     (compileLaws language (laws.map (renameLawVariables permutation))).system =
       (compileLaws language laws).system := by
@@ -156,7 +156,7 @@ theorem compile_renamed_system (language : LanguageDef) (permutation : String �
   congr 1
   simp [List.filterMap_map, encodeLaw_rename]
 
-theorem compile_renamed_diagnostics (language : LanguageDef) (permutation : String ≃ String)
+theorem compile_renamed_diagnostics (language : LanguageDef.Source) (permutation : String ≃ String)
     (laws : List Law) :
     (compileLaws language (laws.map (renameLawVariables permutation))).diagnostics =
       (compileLaws language laws).diagnostics := by
@@ -164,13 +164,13 @@ theorem compile_renamed_diagnostics (language : LanguageDef) (permutation : Stri
 
 /-- The actual table decision is invariant under bijective renaming of the
 source variable declarations and their template occurrences. -/
-theorem source_check_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem source_check_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (laws : List Law) (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) :
     (compileLaws language (laws.map (renameLawVariables permutation))).check? vertex =
       (compileLaws language laws).check? vertex := by
   simp only [Compilation.check?, compile_renamed_diagnostics, compile_renamed_system]
 
-theorem profile_source_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem profile_source_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (law : Law) (profile : Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language)) :
     Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.SourceEquationFormed language (renameLawVariables permutation law) profile ↔
       Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.SourceEquationFormed language law profile := by
@@ -184,7 +184,7 @@ theorem profile_source_rename (language : LanguageDef) (permutation : String ≃
     Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Formed profile valuation right sort) ↔ _
   simp only [encode_rename]
 
-theorem profile_check_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem profile_check_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (laws : List Law) (profile : Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language)) :
     Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkCompiled? (compileLaws language (laws.map (renameLawVariables permutation))) profile =
       Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkCompiled? (compileLaws language laws) profile := by
@@ -192,7 +192,7 @@ theorem profile_check_rename (language : LanguageDef) (permutation : String ≃ 
 
 /-- The finite simultaneous-formation center is invariant under the actual
 authored variable action, with the original law origins and diagnostics retained. -/
-theorem profile_center_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem profile_center_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (laws : List Law) :
     (Finset.univ.filter fun profile : Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language) =>
       Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkCompiled? (compileLaws language (laws.map (renameLawVariables permutation)))
@@ -201,7 +201,7 @@ theorem profile_center_rename (language : LanguageDef) (permutation : String ≃
       Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkCompiled? (compileLaws language laws) profile = some true) := by
   simp only [profile_check_rename]
 
-theorem stable_profile_source_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem stable_profile_source_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (law : Law) (profile : Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language)) :
     Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.SourceEquationStable language (renameLawVariables permutation law) profile ↔
       Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.SourceEquationStable language law profile := by
@@ -216,14 +216,14 @@ theorem stable_profile_source_rename (language : LanguageDef) (permutation : Str
         Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Formed profile valuation right sort) ↔ _
   simp only [encode_rename]
 
-theorem stable_profile_check_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem stable_profile_check_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (laws : List Law) (profile : Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language)) :
     Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkStableCompiled? (compileLaws language (laws.map (renameLawVariables permutation)))
         profile =
       Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkStableCompiled? (compileLaws language laws) profile := by
   simp only [Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkStableCompiled?, compile_renamed_diagnostics, compile_renamed_system]
 
-theorem stable_profile_center_rename (language : LanguageDef) (permutation : String ≃ String)
+theorem stable_profile_center_rename (language : LanguageDef.Source) (permutation : String ≃ String)
     (laws : List Law) :
     (Finset.univ.filter fun profile : Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language) =>
       Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.checkStableCompiled? (compileLaws language (laws.map (renameLawVariables permutation)))

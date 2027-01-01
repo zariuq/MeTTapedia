@@ -88,7 +88,7 @@ def dataHeads : List String := ["prime-space-empty", "prime-space-add", "prime-q
 every rewrite other than the ambient root step is headed by a constructor of
 atoms, and the constructors of spaces and of names are the two of a space and
 quotation. -/
-structure AtomsAreRedexes (lang : LanguageDef) : Prop where
+structure AtomsAreRedexes (lang : LanguageDef.Source) : Prop where
   headed : ∀ rule ∈ lang.rewrites, rule = rootRule ∨
     ∃ label parameters, rule.left = .apply label parameters ∧ label ∈ redexHeads
   atoms : ∀ rule ∈ lang.terms, rule.label ∈ redexHeads → rule.category = "Atom"
@@ -154,7 +154,7 @@ theorem probeWithRun_not_atomsAreRedexes : ¬ AtomsAreRedexes probeWithRun := by
 
 /-- **A term of sort `Space` or of the sort of names, at a stage of atoms, is
 headed by a constructor of spaces or by quotation.** -/
-theorem dataHead_of_sorted {lang : LanguageDef} (reduces : AtomsAreRedexes lang)
+theorem dataHead_of_sorted {lang : LanguageDef.Source} (reduces : AtomsAreRedexes lang)
     {stage : List TypeExpr} (atomStage : ∀ type ∈ stage, type = .base "Atom") {sort : String}
     (isData : sort = "Space" ∨ sort = "CandidateName") {pattern : Pattern}
     (sorted : OpenPatternWellSorted lang FreeTypeContext.empty stage (.base sort) pattern) :
@@ -202,7 +202,7 @@ variable {admits : Pattern → Bool}
 space and no name has a transition**, at every stage of atoms: in every
 language in which only an atom is a redex, the ambient root step aside, and
 whose static equivalence is that of quotation and dropping. -/
-theorem guarded_data_static {lang : LanguageDef} (reduces : AtomsAreRedexes lang)
+theorem guarded_data_static {lang : LanguageDef.Source} (reduces : AtomsAreRedexes lang)
     (quoteSorted : QuoteDropSorted lang) (refuses : RefusesData admits) (ambientSpace : Pattern)
     {stage : List TypeExpr} (atomStage : ∀ type ∈ stage, type = .base "Atom") {sort : String}
     (isData : sort = "Space" ∨ sort = "CandidateName")
@@ -310,7 +310,7 @@ theorem scoped_name_static (refuses : RefusesData admits) (ambientSpace : Patter
 /-! ## Without the guard, and what the head does not say -/
 
 /-- The empty space, as a closed space of each presentation. -/
-def emptySpaceIn (lang : LanguageDef) (declared : emptySpaceConstructor ∈ lang.terms) :
+def emptySpaceIn (lang : LanguageDef.Source) (declared : emptySpaceConstructor ∈ lang.terms) :
     Contexts.Term lang closedSpace :=
   ⟨emptySpace, wellSorted_apply_zero (lang := lang) (label := "prime-space-empty") declared⟩
 

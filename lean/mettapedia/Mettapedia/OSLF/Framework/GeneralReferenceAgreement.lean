@@ -33,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL
 open MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+variable {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
 
 /-- **On an aligned first-order profile the general typed semantics is the reference relation.** -/
 theorem FirstOrderProfile.general_step_iff_reference (profile : FirstOrderProfile language provider)
@@ -381,7 +381,7 @@ theorem freshness_toReference {environment : GeneralPremise.Environment} {contex
           have subjectRaw : applyBindings (ordinary initial) condition.term = subject := by
             rw [specification] at instantiated
             exact instantiation_readout shape roots instantiated
-          simp only [Engine.premiseStepWithEnv,namedRaw,subjectRaw]
+          simp only [Engine.premiseStepWithEnv,Engine.runCall_input, namedRaw,subjectRaw]
           rw [ite_eq_left (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
             (GeneralPremise.syntactic_freshness_iff _ _).mpr fresh)]
           exact List.mem_singleton_self _
@@ -771,7 +771,7 @@ theorem validation_toReference_bindings {environment : GeneralPremise.Environmen
             (apply_eq_of_same_lookups subjectShape (fun name _ => (lookups name).symm)).trans subjectRead
           have member : bindings ∈ Engine.premiseStepWithEnv relEnv environment.language bindings
               (.freshness condition) := by
-            simp only [Engine.premiseStepWithEnv,rawNamed,rawSubject]
+            simp only [Engine.premiseStepWithEnv,Engine.runCall_input, rawNamed,rawSubject]
             rw [ite_eq_left (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
               (GeneralPremise.syntactic_freshness_iff _ _).mpr fresh)]
             exact List.mem_singleton_self _
@@ -1028,7 +1028,7 @@ theorem query_fromReference_bindings {environment : GeneralPremise.Environment}
       exact ⟨final,rowIndex,origins,traced,
         bindingAgreement_of_scopedCompatible compatible finalUnique rawUnique finalBound rawNames⟩
 
-private theorem valuesTyped_object_scope {language : LanguageDef} {free : FreeTypeContext}
+private theorem valuesTyped_object_scope {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {values : List Pattern} {types : List TypeExpr}
     (typed : GeneralPremise.ValuesTyped language free bound values types) :
     ∀ value ∈ values,isObjectPattern value = true ∧ value.isWellScopedAt bound.length = true := by
@@ -1104,7 +1104,7 @@ theorem query_fromReference_recursive {environment : GeneralPremise.Environment}
 
 
 /-- Preserve every rest role checked by the actual ordered schema gate. -/
-theorem schemaValuesChecked_restAware {language : LanguageDef} {rule : RewriteRule}
+theorem schemaValuesChecked_restAware {language : LanguageDef.Source} {rule : RewriteRule}
     {bound : List TypeExpr} {patterns : List Pattern} {types : List TypeExpr}
     (shapes : binderFreeList patterns = true)
     (checked : GeneralPremise.schemaValuesChecked language rule bound patterns types = true) :
@@ -1786,7 +1786,7 @@ theorem root_iff_reference {environment : GeneralPremise.Environment} {rule : Re
 
 /-- Without directed child calls, the reference premise judgment reads the
 provider environment and capture sites, but no language rewrite table. -/
-theorem validation_reference_language {first second : LanguageDef} (relEnv : Engine.RelationEnv)
+theorem validation_reference_language {first second : LanguageDef.Source} (relEnv : Engine.RelationEnv)
     {premise : Premise} (shape : Validation premise) {sites : Pattern} {bindings result : Bindings}
     {witness : ReferenceStep.Witness}
     (valid : ReferenceStep.Fixed.PremiseValid relEnv first sites bindings premise witness result) :
@@ -1813,7 +1813,7 @@ theorem validation_reference_language {first second : LanguageDef} (relEnv : Eng
               cases validated with
               | cons head tail => exact .cons (ih head) (tailIH tail)
 
-theorem premises_reference_language {first second : LanguageDef} (relEnv : Engine.RelationEnv)
+theorem premises_reference_language {first second : LanguageDef.Source} (relEnv : Engine.RelationEnv)
     {premises : List Premise} (shapes : ∀ premise ∈ premises,Validation premise)
     {sites : Pattern} {bindings result : Bindings} {witnesses : List ReferenceStep.Witness}
     (valid : ReferenceStep.Fixed.PremisesValid relEnv first sites bindings premises witnesses result) :
@@ -2502,7 +2502,7 @@ theorem directed_premise_toReference_of_forward {Schema : Pattern → Prop} [Bin
           have rawSubject : applyBindings bindings condition.term = subject :=
             (applyBindings_eq_of_lookup_agreement _ (fun name _ => (lookups name).symm)).trans subjectRead
           have member : bindings ∈ Engine.premiseStepWithEnv relEnv environment.language bindings (.freshness condition) := by
-            simp only [Engine.premiseStepWithEnv,rawNamed,rawSubject]
+            simp only [Engine.premiseStepWithEnv,Engine.runCall_input, rawNamed,rawSubject]
             rw [ite_eq_left (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
               (GeneralPremise.syntactic_freshness_iff _ _).mpr fresh)]
             exact List.mem_singleton_self _
@@ -3563,7 +3563,7 @@ mutual
 /-- The existing reference witness is invariant under rule changes that preserve the indexed left, right and
 premise fields, between languages whose rules read both sides by the capture convention: their matches and
 reducts read nothing else. -/
-theorem reference_step_same_core {first second : LanguageDef}
+theorem reference_step_same_core {first second : LanguageDef.Source}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
@@ -3603,7 +3603,7 @@ theorem reference_step_same_core {first second : LanguageDef}
  termination_by sizeOf witness
 
 /-- Premise-list transport keeps exact witnesses and completed bindings. -/
-theorem reference_premises_same_core {first second : LanguageDef}
+theorem reference_premises_same_core {first second : LanguageDef.Source}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
@@ -3624,7 +3624,7 @@ theorem reference_premises_same_core {first second : LanguageDef}
 
 /-- The transport covers the full reference premise syntax, including
 quantifiers and object-binder scopes, without changing scope instantiation. -/
-theorem reference_premise_same_core {first second : LanguageDef}
+theorem reference_premise_same_core {first second : LanguageDef.Source}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
@@ -3647,7 +3647,7 @@ theorem reference_premise_same_core {first second : LanguageDef}
 
 /-- Quantified transport preserves every local source witness and its
 carrier order. It does not identify their evidence occurrences. -/
-theorem reference_elements_same_core {first second : LanguageDef}
+theorem reference_elements_same_core {first second : LanguageDef.Source}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
@@ -3669,7 +3669,7 @@ end
 
 /-- Indexed rule-core equality preserves and reflects the original full reference relation, between languages whose
 rules read both sides by the capture convention. -/
-theorem reference_step_same_core_iff {first second : LanguageDef}
+theorem reference_step_same_core_iff {first second : LanguageDef.Source}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)

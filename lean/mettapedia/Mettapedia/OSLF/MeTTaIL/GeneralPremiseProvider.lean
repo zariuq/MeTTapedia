@@ -154,7 +154,7 @@ theorem signature?_readout (provider : ProviderSnapshot) (relation : String) (ar
   · contradiction
 
 /-- Heterogeneous row typing against the declared argument sorts. -/
-inductive ValuesTyped (language : LanguageDef) (free : FreeTypeContext)
+inductive ValuesTyped (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) : List Pattern → List TypeExpr → Prop where
   | nil : ValuesTyped language free bound [] []
   | cons {value : Pattern} {values : List Pattern} {type : TypeExpr}
@@ -163,7 +163,7 @@ inductive ValuesTyped (language : LanguageDef) (free : FreeTypeContext)
       ValuesTyped language free bound values types →
       ValuesTyped language free bound (value :: values) (type :: types)
 
-def checkValues (language : LanguageDef) (free : FreeTypeContext)
+def checkValues (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) : List Pattern → List TypeExpr → Bool
   | [], [] => true
   | value :: values, type :: types =>
@@ -171,7 +171,7 @@ def checkValues (language : LanguageDef) (free : FreeTypeContext)
         checkValues language free bound values types
   | _, _ => false
 
-theorem checkValues_sound (language : LanguageDef) (free : FreeTypeContext)
+theorem checkValues_sound (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (values : List Pattern) (types : List TypeExpr)
     (checked : checkValues language free bound values types = true) :
     ValuesTyped language free bound values types := by
@@ -188,7 +188,7 @@ theorem checkValues_sound (language : LanguageDef) (free : FreeTypeContext)
           exact .cons (checkOpenPatternWellSorted_sound checked.1)
             (inductionHypothesis types checked.2)
 
-theorem checkValues_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem checkValues_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {values : List Pattern} {types : List TypeExpr}
     (typed : ValuesTyped language free bound values types) :
     checkValues language free bound values types = true := by
@@ -197,29 +197,29 @@ theorem checkValues_complete {language : LanguageDef} {free : FreeTypeContext}
   | cons head _ inductionHypothesis =>
       simp [checkValues, checkOpenPatternWellSorted_complete head, inductionHypothesis]
 
-theorem ValuesTyped.length {language : LanguageDef} {free : FreeTypeContext}
+theorem ValuesTyped.length {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {values : List Pattern} {types : List TypeExpr}
     (typed : ValuesTyped language free bound values types) : values.length = types.length := by
   induction typed <;> simp_all
 
-def RowTyped (language : LanguageDef) (free : FreeTypeContext)
+def RowTyped (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (signature : Signature) (row : ProviderRow) : Prop :=
   row.relation = signature.relation ∧
     ValuesTyped language free bound row.values signature.argumentTypes
 
-def checkRow (language : LanguageDef) (free : FreeTypeContext)
+def checkRow (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (signature : Signature) (row : ProviderRow) : Bool :=
   row.relation == signature.relation &&
     checkValues language free bound row.values signature.argumentTypes
 
-theorem checkRow_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem checkRow_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {signature : Signature} {row : ProviderRow}
     (checked : checkRow language free bound signature row = true) :
     RowTyped language free bound signature row := by
   simp only [checkRow, Bool.and_eq_true, beq_iff_eq] at checked
   exact ⟨checked.1, checkValues_sound _ _ _ _ _ checked.2⟩
 
-theorem checkRow_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem checkRow_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {signature : Signature} {row : ProviderRow}
     (typed : RowTyped language free bound signature row) :
     checkRow language free bound signature row = true := by
@@ -227,7 +227,7 @@ theorem checkRow_complete {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Closed rows can be checked once as a finite admission obligation. Queries
 still validate them in their actual full caller contexts. -/
-def checkProviderClosed (language : LanguageDef) (free : FreeTypeContext)
+def checkProviderClosed (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider : ProviderSnapshot) : Bool :=
   provider.signatures.all (fun signature =>
     signature.argumentTypes.length == signature.modes.length) &&
@@ -238,7 +238,7 @@ def checkProviderClosed (language : LanguageDef) (free : FreeTypeContext)
     | none => false
     | some signature => checkRow language free [] signature row)
 
-theorem checkProviderClosed_row (language : LanguageDef) (free : FreeTypeContext)
+theorem checkProviderClosed_row (language : LanguageDef.Source) (free : FreeTypeContext)
     (provider : ProviderSnapshot) (checked : checkProviderClosed language free provider = true)
     (row : ProviderRow) (member : row ∈ provider.rows) :
     ∃ signature, signature? provider row.relation row.values.length = some signature ∧
@@ -261,7 +261,7 @@ open RuleBinding
 open ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem check_values_congr_free (language : LanguageDef)
+theorem check_values_congr_free (language : LanguageDef.Source)
     (first second : FreeTypeContext) (bound : List TypeExpr)
     (values : List Pattern) (types : List TypeExpr)
     (agreement : ∀ name ∈ values.flatMap Pattern.freeFvarNames, first name = second name) :
@@ -277,7 +277,7 @@ theorem check_values_congr_free (language : LanguageDef)
             (fun name membership => agreement name (by simp [membership]))]
           rw [inductionHypothesis types (fun name membership => agreement name (by simp [membership]))]
 
-theorem check_row_congr_free (language : LanguageDef)
+theorem check_row_congr_free (language : LanguageDef.Source)
     (first second : FreeTypeContext) (bound : List TypeExpr)
     (signature : Signature) (row : ProviderRow)
     (agreement : ∀ name ∈ row.values.flatMap Pattern.freeFvarNames, first name = second name) :
@@ -295,7 +295,7 @@ theorem provider_free_lookup (provider : ProviderSnapshot) (free : FreeTypeConte
   rw [FreeTypeContext.ofList_entriesOn, ite_eq_left]
   exact List.mem_flatMap.mpr ⟨row, member, occurs⟩
 
-theorem check_row_provider_finite_free (language : LanguageDef) (free : FreeTypeContext)
+theorem check_row_provider_finite_free (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (provider : ProviderSnapshot) (signature : Signature)
     (row : ProviderRow) (member : row ∈ provider.rows) :
     checkRow language (FreeTypeContext.ofList (free.entriesOn (providerFreeNames provider)))
@@ -304,14 +304,14 @@ theorem check_row_provider_finite_free (language : LanguageDef) (free : FreeType
   intro name occurs
   exact provider_free_lookup provider free row member name occurs
 
-theorem check_row_provider_cursor_finite_free (language : LanguageDef) (free : FreeTypeContext)
+theorem check_row_provider_cursor_finite_free (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (provider : ProviderSnapshot) (signature : Signature)
     (cursor : Nat) (row : ProviderRow) (found : provider.rows[cursor]? = some row) :
     checkRow language (FreeTypeContext.ofList (free.entriesOn (providerFreeNames provider)))
       bound signature row = checkRow language free bound signature row :=
   check_row_provider_finite_free language free bound provider signature row
     (List.mem_of_getElem? found)
-theorem check_row_snapshot (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+theorem check_row_snapshot (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (provider : ProviderSnapshot) (signature : Signature) (row : ProviderRow)
     (member : row ∈ provider.rows) (footprint : List String)
     (covers : ∀ name ∈ providerFreeNames provider, name ∈ footprint) :

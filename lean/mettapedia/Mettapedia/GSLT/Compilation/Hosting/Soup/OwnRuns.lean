@@ -39,7 +39,7 @@ open Mettapedia.GSLT.LanguageDef.LayeredDefinition (EqualAt theoryAt)
 
 section Carriers
 
-variable (language : LanguageDef) (sort unit : String)
+variable (language : LanguageDef.Source) (sort unit : String)
 
 /-- **A closed term of the sort**: it has the sort without any free name, and no rest of a collection is open in it. -/
 def Closed (term : Pattern) : Prop := OpenPatternWellSorted language FreeTypeContext.empty [] (.base sort) term
@@ -52,7 +52,7 @@ end Carriers
 
 section Same
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort member unit : String}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort member unit : String}
   {reactions : List ReactionShape}
 
 theorem Closed.typed {term : Pattern} (closed : Closed language sort term) :
@@ -153,7 +153,7 @@ end Same
 
 section Theories
 
-variable (base : BasePremiseEvaluator) (language : LanguageDef) (sort unit : String) (reactions : List ReactionShape)
+variable (base : BasePremiseEvaluator) (language : LanguageDef.Source) (sort unit : String) (reactions : List ReactionShape)
 
 /-- **The definition at the sort of its composition**: closed terms, its steps, and its equations at their sorts. -/
 def ownTheory : GSLT where
@@ -185,7 +185,7 @@ end Theories
 
 section Isomorphism
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort unit : String} {reactions : List ReactionShape}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort unit : String} {reactions : List ReactionShape}
 
 /-- The space of a term. -/
 def spaceOf (own : OwnSpace language sort unit reactions) (term : (ownTheory base language sort).Term) :

@@ -70,7 +70,7 @@ def ScopedRestHasType (metaContext : MetaContext) (bound : List TypeExpr) (kind 
 mutual
   /-- Schema typing in a metavariable context that reads the binders above each
   occurrence.  Every other rule is the rest-aware schema typing. -/
-  inductive ScopedHasType (language : LanguageDef) (metaContext : MetaContext) :
+  inductive ScopedHasType (language : LanguageDef.Source) (metaContext : MetaContext) :
       List TypeExpr → Pattern → TypeExpr → Prop where
     | bvar {bound : List TypeExpr} {index : Nat} {type : TypeExpr} :
         bound[index]? = some type →
@@ -120,7 +120,7 @@ mutual
           (.base rule.category)
 
   /-- Ordered constructor arguments in a metavariable context. -/
-  inductive ScopedArgumentsHaveTypes (language : LanguageDef) (metaContext : MetaContext) :
+  inductive ScopedArgumentsHaveTypes (language : LanguageDef.Source) (metaContext : MetaContext) :
       List TypeExpr → List Pattern → List TermParam → Prop where
     | nil {bound : List TypeExpr} :
         ScopedArgumentsHaveTypes language metaContext bound [] []
@@ -135,7 +135,7 @@ mutual
           (argument :: arguments) (parameter :: parameters)
 
   /-- Collection elements in a metavariable context. -/
-  inductive ScopedElementsHaveType (language : LanguageDef) (metaContext : MetaContext) :
+  inductive ScopedElementsHaveType (language : LanguageDef.Source) (metaContext : MetaContext) :
       List TypeExpr → List Pattern → TypeExpr → Prop where
     | nil (bound : List TypeExpr) (elementType : TypeExpr) :
         ScopedElementsHaveType language metaContext bound [] elementType
@@ -158,7 +158,7 @@ theorem ScopedRestHasType.forget {metaContext : MetaContext} {free : FreeTypeCon
 mutual
   /-- A metavariable context that answers only what `free` answers forgets to
   the rest-aware schema typing. -/
-  theorem ScopedHasType.forget {language : LanguageDef} {metaContext : MetaContext}
+  theorem ScopedHasType.forget {language : LanguageDef.Source} {metaContext : MetaContext}
       {free : FreeTypeContext}
       (sound : ∀ bound name type, metaContext bound name = some type → free name = some type)
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
@@ -177,7 +177,7 @@ mutual
     | collectionConstructor membership shape elements rest =>
         exact .collectionConstructor membership shape (elements.forget sound) (rest.forget sound)
 
-  theorem ScopedArgumentsHaveTypes.forget {language : LanguageDef} {metaContext : MetaContext}
+  theorem ScopedArgumentsHaveTypes.forget {language : LanguageDef.Source} {metaContext : MetaContext}
       {free : FreeTypeContext}
       (sound : ∀ bound name type, metaContext bound name = some type → free name = some type)
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
@@ -188,7 +188,7 @@ mutual
     | cons representation expected argument rest =>
         exact .cons representation expected (argument.forget sound) (rest.forget sound)
 
-  theorem ScopedElementsHaveType.forget {language : LanguageDef} {metaContext : MetaContext}
+  theorem ScopedElementsHaveType.forget {language : LanguageDef.Source} {metaContext : MetaContext}
       {free : FreeTypeContext}
       (sound : ∀ bound name type, metaContext bound name = some type → free name = some type)
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
@@ -268,7 +268,7 @@ theorem ScopedRestHasType.mono {first second : MetaContext}
 
 mutual
   /-- **A schema typing survives a larger metavariable context.** -/
-  theorem ScopedHasType.mono {language : LanguageDef} {first second : MetaContext}
+  theorem ScopedHasType.mono {language : LanguageDef.Source} {first second : MetaContext}
       (larger : ∀ bound name type, first bound name = some type → second bound name = some type)
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : ScopedHasType language first bound pattern type) :
@@ -285,7 +285,7 @@ mutual
     | collectionConstructor membership shape elements rest =>
         exact .collectionConstructor membership shape (elements.mono larger) (rest.mono larger)
 
-  theorem ScopedArgumentsHaveTypes.mono {language : LanguageDef} {first second : MetaContext}
+  theorem ScopedArgumentsHaveTypes.mono {language : LanguageDef.Source} {first second : MetaContext}
       (larger : ∀ bound name type, first bound name = some type → second bound name = some type)
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ScopedArgumentsHaveTypes language first bound arguments parameters) :
@@ -295,7 +295,7 @@ mutual
     | cons representation expected argument rest =>
         exact .cons representation expected (argument.mono larger) (rest.mono larger)
 
-  theorem ScopedElementsHaveType.mono {language : LanguageDef} {first second : MetaContext}
+  theorem ScopedElementsHaveType.mono {language : LanguageDef.Source} {first second : MetaContext}
       (larger : ∀ bound name type, first bound name = some type → second bound name = some type)
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       (typed : ScopedElementsHaveType language first bound elements elementType) :
@@ -414,11 +414,11 @@ def premiseOuterVariables : Premise → List String
   | .forAll collection _ _ => [collection]
 
 /-- **The names quantified bodies bind**: what the body of a universal premise
-binds when it holds (`LanguageDef.premiseProducedFvarNames []`: the variables of
+binds when it holds (`LanguageDef.Source.premiseProducedFvarNames []`: the variables of
 a step premise's target and of a query's arguments), under every level of
 quantification. -/
 def quantifiedBinds : Premise → List String
-  | .forAll _ _ body => LanguageDef.premiseProducedFvarNames [] body ++ quantifiedBinds body
+  | .forAll _ _ body => LanguageDef.Source.premiseProducedFvarNames [] body ++ quantifiedBinds body
   | _ => []
 
 /-- **The variables local to quantified bodies**: those a quantified body binds
@@ -434,7 +434,7 @@ less the parameters its universal premises quantify.  A quantified parameter
 takes one value per element inside its premise. -/
 def premiseContext (rule : RewriteRule) : List (String × TypeExpr) :=
   rule.typeContext.filter fun entry =>
-    !(rule.premises.flatMap LanguageDef.premiseForAllParams).contains entry.1
+    !(rule.premises.flatMap LanguageDef.Source.premiseForAllParams).contains entry.1
 
 /-- **The variables of a rule's instances**: those its premises are typed over,
 less the variables local to quantified bodies (`bodyLocalNames`). -/
@@ -466,10 +466,10 @@ theorem ofList_filter_sound {keep : String → Bool} {typeContext : List (String
 /-- A variable that no universal premise quantifies is a variable the premises
 are typed over, at its declared sort. -/
 theorem ofList_premiseContext {rule : RewriteRule} {name : String}
-    (unquantified : name ∉ rule.premises.flatMap LanguageDef.premiseForAllParams) :
+    (unquantified : name ∉ rule.premises.flatMap LanguageDef.Source.premiseForAllParams) :
     FreeTypeContext.ofList (premiseContext rule) name = FreeTypeContext.ofList rule.typeContext name := by
   have filtered := ofList_filter (keep := fun candidate =>
-    !(rule.premises.flatMap LanguageDef.premiseForAllParams).contains candidate) rule.typeContext name
+    !(rule.premises.flatMap LanguageDef.Source.premiseForAllParams).contains candidate) rule.typeContext name
   rw [ite_eq_left (by simpa using unquantified)] at filtered
   exact filtered
 
@@ -504,7 +504,7 @@ theorem premiseContext_sound {rule : RewriteRule} {name : String} {type : TypeEx
     (lookup : FreeTypeContext.ofList (premiseContext rule) name = some type) :
     FreeTypeContext.ofList rule.typeContext name = some type :=
   ofList_filter_sound
-    (keep := fun candidate => !(rule.premises.flatMap LanguageDef.premiseForAllParams).contains candidate)
+    (keep := fun candidate => !(rule.premises.flatMap LanguageDef.Source.premiseForAllParams).contains candidate)
     lookup
 
 /-- **The variables of the instances are variables of the premises**, at the
@@ -538,7 +538,7 @@ the type with every variable captured exactly in its scope, the right side is a
 schema of the type in the metavariable context the scope-correct applier
 induces, and the right side carries canonical binder metadata, as object terms
 do. -/
-structure RuleTyping (language : LanguageDef) (rule : RewriteRule) (scope : BinderScope)
+structure RuleTyping (language : LanguageDef.Source) (rule : RewriteRule) (scope : BinderScope)
     (type : TypeExpr) : Prop where
   left : ScopedHasType language (captureContext scope (instanceContext rule)) [] rule.left type
   right : ScopedHasType language (ruleUseContext rule.left scope (instanceContext rule)) []
@@ -547,7 +547,7 @@ structure RuleTyping (language : LanguageDef) (rule : RewriteRule) (scope : Bind
 
 /-- **A typed rule passes the static check.**  Forgetting the scopes leaves the
 rest-aware schema typing of both sides at one type. -/
-theorem RuleTyping.rewriteHasType {language : LanguageDef} {rule : RewriteRule}
+theorem RuleTyping.rewriteHasType {language : LanguageDef.Source} {rule : RewriteRule}
     {scope : BinderScope} {type : TypeExpr} (typed : RuleTyping language rule scope type) :
     RestAwareTyping.RewriteHasType language rule :=
   ⟨type, typed.left.forget fun bound name type lookup =>
@@ -557,7 +557,7 @@ theorem RuleTyping.rewriteHasType {language : LanguageDef} {rule : RewriteRule}
 
 /-- **The left side of a typed rule is typed over the variables of its
 premises**, which hold those of its instances. -/
-theorem RuleTyping.left_premiseContext {language : LanguageDef} {rule : RewriteRule}
+theorem RuleTyping.left_premiseContext {language : LanguageDef.Source} {rule : RewriteRule}
     {scope : BinderScope} {type : TypeExpr} (typed : RuleTyping language rule scope type) :
     ScopedHasType language (captureContext scope (premiseContext rule)) [] rule.left type :=
   typed.left.mono (captureContext_mono fun _ _ => instanceContext_premiseContext)
@@ -591,7 +591,7 @@ def RestsSpliced (pattern : Pattern) (bindings : Bindings) : Prop :=
 mutual
   /-- **A rest of a typed schema is declared at a collection type**, at the
   binders of its occurrence. -/
-  theorem ScopedHasType.restDeclared {language : LanguageDef} {metaContext : MetaContext} :
+  theorem ScopedHasType.restDeclared {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         ScopedHasType language metaContext bound pattern type →
         ∀ {name : String}, name ∈ restNames pattern →
@@ -632,7 +632,7 @@ mutual
               subst inRest
               exact ⟨bound, kind, elementType, rest⟩
 
-  theorem ScopedArgumentsHaveTypes.restDeclared {language : LanguageDef}
+  theorem ScopedArgumentsHaveTypes.restDeclared {language : LanguageDef.Source}
       {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
         ScopedArgumentsHaveTypes language metaContext bound arguments parameters →
@@ -645,7 +645,7 @@ mutual
         · exact ScopedHasType.restDeclared argument here
         · exact ScopedArgumentsHaveTypes.restDeclared arguments later
 
-  theorem ScopedElementsHaveType.restDeclared {language : LanguageDef}
+  theorem ScopedElementsHaveType.restDeclared {language : LanguageDef.Source}
       {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr},
         ScopedElementsHaveType language metaContext bound elements elementType →

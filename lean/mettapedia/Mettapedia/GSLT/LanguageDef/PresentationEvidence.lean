@@ -39,7 +39,7 @@ inductive Kind where
 
 /-- Evidence attached to one presentation.  Descriptions remain reports;
 operational claims require the corresponding `BagExact` witness. -/
-inductive Evidence (language : LanguageDef) : Type 1
+inductive Evidence (language : LanguageDef.Source) : Type 1
   | authoredProbe (notice : String)
   | reportedModel (Carrier : Type) (candidate : Carrier) (description : String)
   | exactFragment (scope : String)
@@ -50,12 +50,12 @@ inductive Evidence (language : LanguageDef) : Type 1
       {Surface Machine Answer Observation : Type}
       (realization : BagExact Surface Machine Answer Observation)
       (samePresentation : realization.language = language)
-      (exporter : LanguageDef → String) (artifact : String)
+      (exporter : LanguageDef.Source → String) (artifact : String)
       (artifactIdentity : exporter language = artifact)
 
 /-- A nominal discriminator for the supplied evidence, not a measure of
 semantic authority, implementation correctness, or language quality. -/
-def Evidence.kind {language : LanguageDef} : Evidence language → Kind
+def Evidence.kind {language : LanguageDef.Source} : Evidence language → Kind
   | .authoredProbe _ => .authoredProbe
   | .reportedModel _ _ _ => .reportedModel
   | .exactFragment _ _ _ => .exactFragment

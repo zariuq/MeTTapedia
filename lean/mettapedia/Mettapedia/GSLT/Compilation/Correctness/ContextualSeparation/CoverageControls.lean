@@ -165,14 +165,14 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## The modules -/
 
 /-- The language of the entry theory of `Shapes`, as module elaboration computes it. -/
-def shapes : LanguageDef := module_language_view% Shapes.language.toOption
+def shapes : LanguageDef.Source := module_language_view% Shapes.language.toOption
 
 theorem shapes_loaded : Shapes.language.toOption = some shapes := by kernel_reflexivity
 
 theorem shapes_valid : shapes.validate = [] := by decide +kernel
 
 /-- The language of the entry theory of `Policy`, as module elaboration computes it. -/
-def policy : LanguageDef := module_language_view% Policy.language.toOption
+def policy : LanguageDef.Source := module_language_view% Policy.language.toOption
 
 theorem policy_loaded : Policy.language.toOption = some policy := by kernel_reflexivity
 
@@ -194,26 +194,26 @@ def plain (label category : String) (params : List TermParam) : GrammarRule wher
   syntaxPattern := []
 
 /-- A set collection: the runtime lists no element of a set. -/
-def withSet : LanguageDef := LanguageDef.ofCore "WithSet" [.plain "Proc"]
+def withSet : LanguageDef.Source := LanguageDef.Source.ofRows "WithSet" [.plain "Proc"]
   [plain "Nil" "Proc" [], plain "Set" "Proc" [.simple "ps" (.collection .hashSet (.base "Proc"))]]
   [] []
 
 /-- A binder slot whose binder is an abstraction, not a name of a base sort. -/
-def withHigher : LanguageDef := LanguageDef.ofCore "WithHigher" [.plain "Proc", .plain "Name"]
+def withHigher : LanguageDef.Source := LanguageDef.Source.ofRows "WithHigher" [.plain "Proc", .plain "Name"]
   [plain "Nil" "Proc" [],
     plain "Ho" "Proc"
       [.abstractionNamed none "body" (.arrow (.arrow (.base "Name") (.base "Proc")) (.base "Proc"))]]
   [] []
 
 /-- A binder of a variable number of names. -/
-def withMulti : LanguageDef := LanguageDef.ofCore "WithMulti" [.plain "Proc", .plain "Name"]
+def withMulti : LanguageDef.Source := LanguageDef.Source.ofRows "WithMulti" [.plain "Proc", .plain "Name"]
   [plain "Nil" "Proc" [],
     plain "Many" "Proc"
       [.multiAbstractionNamed ["xs"] "body" (.arrow (.multiBinder (.base "Name")) (.base "Proc"))]]
   [] []
 
 /-- A repeated label. -/
-def twice : LanguageDef := LanguageDef.ofCore "Twice" [.plain "Proc"]
+def twice : LanguageDef.Source := LanguageDef.Source.ofRows "Twice" [.plain "Proc"]
   [plain "Nil" "Proc" [], plain "Nil" "Proc" []] [] []
 
 theorem set_outside : ¬ Listable withSet := by decide +kernel
@@ -466,7 +466,7 @@ theorem beside_covered :
 
 /-- **The declared laws keep the constructors of a pattern within an alphabet** that contains every
 collection constructor with laws and its unit. -/
-theorem laws_within {lang : LanguageDef} {allowed : String → Prop}
+theorem laws_within {lang : LanguageDef.Source} {allowed : String → Prop}
     (carriers : RedexSupport.includesCarriers allowed lang) {p q : Pattern} (h : Laws lang p q) :
     ConstructorsWithin allowed p ↔ ConstructorsWithin allowed q := by
   induction h with

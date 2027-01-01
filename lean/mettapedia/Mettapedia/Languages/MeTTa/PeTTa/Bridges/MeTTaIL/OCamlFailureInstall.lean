@@ -46,7 +46,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit OCamlControllerSource
 
-theorem append_returns (state : State) (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem append_returns (state : State) (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : List (String × TypeExpr)) (snapshot : ProviderSnapshot) (fields : ProviderCacheExecution.Fields)
     (signatures : snapshot.signatures = provider.signatures) (index : Nat) (argument : OCaml.Value) :
     PureReturns runtime [] state

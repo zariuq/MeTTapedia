@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `Semantics.module`, read from its module source. -/
-def pythonSemantics : LanguageDef := module_language_view% PythonSemanticsGSLT.language.toOption
+def pythonSemantics : LanguageDef.Source := module_language_view% PythonSemanticsGSLT.language.toOption
 
 theorem pythonSemantics_loaded : PythonSemanticsGSLT.language.toOption = some pythonSemantics := by decide +kernel
 

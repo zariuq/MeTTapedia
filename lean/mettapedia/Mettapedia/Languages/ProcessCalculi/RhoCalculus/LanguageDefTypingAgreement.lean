@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.LanguageDef.WellSorted
 public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 
 /-!
-# Agreement of generic LanguageDef sorting with rho sorting
+# Agreement of generic LanguageDef.Source sorting with rho sorting
 
 The generic judgment generated from constructor signatures accepts every term
 of the established reflective-presentation judgment.  This is the first half

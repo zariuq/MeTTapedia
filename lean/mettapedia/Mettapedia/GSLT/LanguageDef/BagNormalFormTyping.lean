@@ -39,7 +39,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit : Option String}
 
 /-! ## Lists read pointwise -/
 
@@ -87,7 +87,7 @@ theorem hasCanonicalBinderMetadataList_iff {patterns : List Pattern} :
 
 /-- A pattern sorted at a type, with no pending substitution or open
 collection tail, and with canonical binder metadata. -/
-structure Admissible (language : LanguageDef) (free : FreeTypeContext)
+structure Admissible (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern) : Prop where
   typed : HasType language free bound pattern type
   canonical : pattern.hasCanonicalBinderMetadata = true
@@ -609,8 +609,8 @@ def wrappedBag : GrammarRule :=
     syntaxPattern := [], collectionRepresentation := .wrapped
     algebra? := some { flatten := true, unit := some "A" } }
 
-def wrappedLanguage : LanguageDef :=
-  LanguageDef.ofCore "WrappedBagAlgebra" [TypeDecl.plain "Token"]
+def wrappedLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "WrappedBagAlgebra" [TypeDecl.plain "Token"]
     [{ label := "A", category := "Token", params := [], syntaxPattern := [] },
      { label := "B", category := "Token", params := [], syntaxPattern := [] },
      wrappedBag] [] []
@@ -652,7 +652,7 @@ theorem normalization_breaks_wrapped_typing :
 for admissible terms at collection-free types. The countermodel uses the
 same language, bag declaration, typing context and normalizer throughout. -/
 theorem algebraic_laws_do_not_ensure_typing_preservation :
-    ¬ (∀ (language : LanguageDef) (bag : GrammarRule) (unit : Option String),
+    ¬ (∀ (language : LanguageDef.Source) (bag : GrammarRule) (unit : Option String),
       BagTheory language bag unit →
       ∀ (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr) (pattern : Pattern),
         Admissible language free bound type pattern → collectionFree type = true →

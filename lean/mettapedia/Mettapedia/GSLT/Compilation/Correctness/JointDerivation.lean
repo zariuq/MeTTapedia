@@ -37,7 +37,7 @@ inductive Goal (Context Judgment : Type) where
   | path (γ : Context) (s t : Pattern)
 
 structure System (Context Judgment Instance Label : Type) where
-  language : Context → LanguageDef
+  language : Context → LanguageDef.Source
   ambient : Context → Engine.RelationEnv
   requests : Context → Use → Judgment → Prop
   origin : Instance → Label

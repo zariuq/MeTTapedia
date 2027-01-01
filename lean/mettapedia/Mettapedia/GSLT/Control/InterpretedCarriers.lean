@@ -24,12 +24,12 @@ open LanguageDef.WellSorted
 open LanguageDef.EquationSemantics (AlgebraRule SortedAt DerivedInstance collectionValue)
 open ContextSubstitution (substitute substituteList_eq_map)
 
-def parameter (k : Syntax.LanguageDef) (p : TermParam) :=
+def parameter (k : Syntax.LanguageDef.Source) (p : TermParam) :=
   if p.typeExpr.mentionsCollection .hashBag || p.typeExpr.mentionsCollection .hashSet then
     k.terms.any fun s => s.params.any fun q => decide (q.typeExpr = p.typeExpr)
   else true
 
-def unitAt (f : Action) (k : Syntax.LanguageDef) (r : GrammarRule) (u : String) : Bool :=
+def unitAt (f : Action) (k : Syntax.LanguageDef.Source) (r : GrammarRule) (u : String) : Bool :=
   decide (term f (.apply u []) = .apply u []) &&
   k.terms.any fun s => decide (s.label = u ∧ s.category = r.category ∧ s.params = [])
 
@@ -42,15 +42,15 @@ def carriesOperation (f : Action) (r s : GrammarRule) : Bool :=
   | .wrapped, .wrapped => decide (expression f r = .apply s.label [.bvar 0])
   | _, _ => false
 
-def retained (f : Action) (k : Syntax.LanguageDef) (r : GrammarRule) (a : CollectionAlgebra) : Bool :=
+def retained (f : Action) (k : Syntax.LanguageDef.Source) (r : GrammarRule) (a : CollectionAlgebra) : Bool :=
   (k.terms.any fun s => carriesOperation f r s && decide
     (s.category = r.category ∧ s.params = r.params ∧ s.algebra? = some a)) &&
   a.unit.all (unitAt f k r)
 
-def carriers (l k : Syntax.LanguageDef) (f : Action) :=
+def carriers (l k : Syntax.LanguageDef.Source) (f : Action) :=
   l.terms.all fun r => r.params.all (parameter k) && r.algebra?.all (retained f k r)
 
-variable {l k : Syntax.LanguageDef} {f : Action} {r : GrammarRule}
+variable {l k : Syntax.LanguageDef.Source} {f : Action} {r : GrammarRule}
     {ct : CollType} {xs : List Pattern} {a : CollectionAlgebra}
 
 theorem inherited (ok : signature l k f) (law : carriers l k f) (declared : r ∈ l.terms)

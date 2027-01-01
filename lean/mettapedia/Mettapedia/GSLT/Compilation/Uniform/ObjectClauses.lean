@@ -503,7 +503,7 @@ end Objects
 mutual
   /-- A typing under a context and some binders beyond it is a typing under the context, for a term whose indices are
   below its length. -/
-  theorem hasType_of_append {language : LanguageDef} {free : FreeTypeContext} {ctx : List TypeExpr}
+  theorem hasType_of_append {language : LanguageDef.Source} {free : FreeTypeContext} {ctx : List TypeExpr}
       {p : Pattern} {T : TypeExpr} (typed : HasType language free ctx p T) {inner outer : List TypeExpr}
       (split : ctx = inner ++ outer) (withinScope : p.isWellScopedAt inner.length = true) :
       HasType language free inner p T := by
@@ -534,7 +534,7 @@ mutual
         exact .collectionConstructor member shape
           (elementsHaveType_of_append elements split (by simpa [Pattern.isWellScopedAt] using withinScope))
 
-  theorem argumentsHaveTypes_of_append {language : LanguageDef} {free : FreeTypeContext} {ctx : List TypeExpr}
+  theorem argumentsHaveTypes_of_append {language : LanguageDef.Source} {free : FreeTypeContext} {ctx : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free ctx arguments parameters) {inner outer : List TypeExpr}
       (split : ctx = inner ++ outer) (withinScope : Pattern.isWellScopedListAt inner.length arguments = true) :
@@ -546,7 +546,7 @@ mutual
         exact .cons representation expected (hasType_of_append argument split withinScope.1)
           (argumentsHaveTypes_of_append rest split withinScope.2)
 
-  theorem elementsHaveType_of_append {language : LanguageDef} {free : FreeTypeContext} {ctx : List TypeExpr}
+  theorem elementsHaveType_of_append {language : LanguageDef.Source} {free : FreeTypeContext} {ctx : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language free ctx elements elementType) {inner outer : List TypeExpr}
       (split : ctx = inner ++ outer) (withinScope : Pattern.isWellScopedListAt inner.length elements = true) :
@@ -561,7 +561,7 @@ end
 
 section Place
 
-variable {language : LanguageDef} {R : Relations} {program : List Clause}
+variable {language : LanguageDef.Source} {R : Relations} {program : List Clause}
 
 /-- **The clauses of objects and of typing at a context decide the object terms of a place**: a term passes both
 exactly when it is an object term of the place's type under its binders, in the empty free context. -/

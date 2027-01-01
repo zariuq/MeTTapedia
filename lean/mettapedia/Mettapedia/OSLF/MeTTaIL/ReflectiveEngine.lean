@@ -27,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 /-- Apply one rewrite using a separately authored reflection profile. -/
 def applyRuleWithPremisesUsingReflection
     (profile : ReflectionProfile) (relationEnvironment : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (term : Pattern) : List Pattern :=
   (matchPatternForRuleUsing profile rule term).flatMap fun bindings =>
     (applyPremisesWithEnv relationEnvironment language rule.premises bindings).map
@@ -36,20 +36,20 @@ def applyRuleWithPremisesUsingReflection
 
 /-- Apply one rewrite with reflection and the empty relation environment. -/
 def applyRuleWithReflection
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (rule : RewriteRule) (term : Pattern) : List Pattern :=
   applyRuleWithPremisesUsingReflection profile RelationEnv.empty language rule term
 
 /-- Apply every root rewrite using a separately authored reflection profile. -/
 def rewriteStepWithPremisesUsingReflection
     (profile : ReflectionProfile) (relationEnvironment : RelationEnv)
-    (language : LanguageDef) (term : Pattern) : List Pattern :=
+    (language : LanguageDef.Source) (term : Pattern) : List Pattern :=
   language.rewrites.flatMap fun rule =>
     applyRuleWithPremisesUsingReflection profile relationEnvironment language rule term
 
 /-- Root rewriting with reflection and the empty relation environment. -/
 def rewriteStepWithReflection
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (term : Pattern) : List Pattern :=
   rewriteStepWithPremisesUsingReflection profile RelationEnv.empty language term
 

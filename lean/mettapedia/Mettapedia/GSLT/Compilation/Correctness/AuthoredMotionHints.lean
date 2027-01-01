@@ -32,7 +32,7 @@ def suggest (fuel : Nat) (i : P.Invocation) (hints : List P.Hint) : Option P.Sit
   let h ← propose P.ordinary.entry fuel (P.fire i).obligations.checks
   P.issue ⟨i,h,hints⟩
 
-variable (host : LanguageDef) (env : Engine.RelationEnv)
+variable (host : LanguageDef.Source) (env : Engine.RelationEnv)
   (sites : List P.Site) (questions : List Use)
 
 def guide : Search.Presentation (P.joint host env) where

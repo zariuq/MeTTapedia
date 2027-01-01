@@ -80,14 +80,14 @@ open Mettapedia.GSLT.Compilation.BindingAdmissionControls (compiles)
 
 /-- A second lambda necessarily returns a function, so it cannot inhabit
 the base codomain demanded by a fixed unary abstraction. -/
-theorem wrong_type_at_fixed_slot {l : LanguageDef} {ctx : LanguageDef.WellSorted.FreeTypeContext}
+theorem wrong_type_at_fixed_slot {l : LanguageDef.Source} {ctx : LanguageDef.WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {b₁ b₂ : Option String} {body : Pattern} {domain : TypeExpr} {result : String} :
     ¬ LanguageDef.WellSorted.HasType l ctx bound (.lambda b₁ (.lambda b₂ body)) (.arrow domain (.base result)) := by
   intro h
   cases h with
   | lambda inner => cases inner
 
-theorem simultaneous_at_fixed_slot {l : LanguageDef} {ctx : LanguageDef.WellSorted.FreeTypeContext}
+theorem simultaneous_at_fixed_slot {l : LanguageDef.Source} {ctx : LanguageDef.WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {arity : Nat} {names : List String} {body : Pattern} {domain : String} {result : TypeExpr} :
     ¬ LanguageDef.WellSorted.HasType l ctx bound (.multiLambda arity names body) (.arrow (.base domain) result) := by
   intro h
@@ -166,7 +166,7 @@ protected def row : RewriteRule :=
   ⟨"Identity",[("p",.base "A")],[],.fvar "p",.fvar "p",none⟩
 open Mettapedia.GSLT.Compilation.BindingAdmissionControls (row)
 
-protected def grammar : LanguageDef := ⟨"A",[⟨"A",.ast⟩],[],[],[]⟩
+protected def grammar : LanguageDef.Source := ⟨"A",[⟨"A",.ast⟩],[],[],[]⟩
 open Mettapedia.GSLT.Compilation.BindingAdmissionControls (grammar)
 protected def explicitSpec : RuleBindingSpec :=
   ⟨[("p",[])],[⟨"p",.left,[],[]⟩,⟨"p",.right,[],[]⟩]⟩
@@ -198,7 +198,7 @@ private theorem compiled_of_checks (theoryName : String)
 
 open scoped LanguageDef.ModuleSource.ComputedViews
 
-private def preservedLanguage : LanguageDef := module_language_view% (elaborate [] (entry "Preserved")).toOption
+private def preservedLanguage : LanguageDef.Source := module_language_view% (elaborate [] (entry "Preserved")).toOption
 
 private theorem preserved_inventory :
     ((ModuleProgram.read [] (entry "Preserved")).toOption.map
@@ -272,8 +272,8 @@ protected def originalAndCore (m : ModuleData) : Option (RewriteRule × RewriteR
   return (← l.rewrites.head?, ← c.rewrites.head?)
 open Mettapedia.GSLT.Compilation.BindingAdmissionControls (originalAndCore)
 
-private def grown : LanguageDef := module_language_view% (elaborate [] (entry "AnonymousGrowth")).toOption
-private def grownCore : LanguageDef := module_language_view% (grown.toCore.toOption.map (·.language))
+private def grown : LanguageDef.Source := module_language_view% (elaborate [] (entry "AnonymousGrowth")).toOption
+private def grownCore : LanguageDef.Source := module_language_view% (grown.toCore.toOption.map (·.language))
 
 private theorem grown_loaded : (elaborate [] (entry "AnonymousGrowth")).toOption = some grown := by decide +kernel
 private theorem grown_core_loaded : grown.toCore.toOption.map (·.language) = some grownCore := by decide +kernel

@@ -673,7 +673,7 @@ theorem elaborate_rewrite {source target : CalculusSyntax}
 /-! ## The indexed extension layer -/
 
 /-- Every term language admits an independently authored inference layer. -/
-def layer : CoGSLTLayer LanguageDef where
+def layer : CoGSLTLayer LanguageDef.Source where
   Fiber := fun _ => ProofCalculus
   sourceGSLT := fun _ => calculusSyntaxGSLT
   elaborate := fun _ => elaborate
@@ -683,19 +683,19 @@ def layer : CoGSLTLayer LanguageDef where
   elaborate_rewrite := fun _ => elaborate_rewrite
 
 /-- Attaching a proof calculus does not change the term language. -/
-@[simp] theorem erase_attached (language : LanguageDef)
+@[simp] theorem erase_attached (language : LanguageDef.Source)
     (extension : ProofCalculus) :
     layer.erase (layer.attach language extension) = language :=
   rfl
 
 /-! ## Positive and negative canaries -/
 
-private def canaryLanguage : LanguageDef := LanguageDef.empty "inference-layer-canary"
+private def canaryLanguage : LanguageDef.Source := LanguageDef.Source.empty "inference-layer-canary"
 /-- One term language supports distinct authored proof calculi. -/
 def inferenceLayerNonTrivialFiber :
     NonTrivialFiber layer.erase (fun attached => attached.2) where
-  left := layer.attach (LanguageDef.empty "inference-layer-canary") .empty
-  right := layer.attach (LanguageDef.empty "inference-layer-canary") { judgments := [⟨"Canary", 1⟩] }
+  left := layer.attach (LanguageDef.Source.empty "inference-layer-canary") .empty
+  right := layer.attach (LanguageDef.Source.empty "inference-layer-canary") { judgments := [⟨"Canary", 1⟩] }
   sameShadow := rfl
   differentValue := by
     intro equality

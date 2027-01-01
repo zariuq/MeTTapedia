@@ -78,7 +78,7 @@ def Meaning {rewrite : RewriteRule} (relations : RelationEnv)
 /-- Exact deterministic contract for a fully bound external query.  The
 boolean is fixed by equality with the actual relation table; it is not an
 additional authority. -/
-structure EchoContract (relations : RelationEnv) (language : LanguageDef)
+structure EchoContract (relations : RelationEnv) (language : LanguageDef.Source)
     {rewrite : RewriteRule} (view : View rewrite) (bindings : Bindings) where
   typed : view.WellTyped
   bound : BoundArguments view bindings
@@ -93,7 +93,7 @@ structure EchoContract (relations : RelationEnv) (language : LanguageDef)
 the exact concrete echo row or empty.  The table equality fixes the outcome;
 this constructor does not decide a second relation. -/
 def EchoContract.ofEchoOrEmpty
-    {relations : RelationEnv} {language : LanguageDef}
+    {relations : RelationEnv} {language : LanguageDef.Source}
     {rewrite : RewriteRule} {view : View rewrite} {bindings : Bindings}
     (typed : view.WellTyped) (bound : BoundArguments view bindings)
     (noBuiltin :
@@ -118,14 +118,14 @@ def EchoContract.ofEchoOrEmpty
 namespace EchoContract
 
 /-- Proof-facing truth projection of an exact echo contract. -/
-def Holds {relations : RelationEnv} {language : LanguageDef}
+def Holds {relations : RelationEnv} {language : LanguageDef.Source}
     {rewrite : RewriteRule} {view : View rewrite} {bindings : Bindings}
     (contract : EchoContract relations language view bindings) : Prop :=
   contract.outcome = true
 
 /-- The boolean projection agrees with the independently declared relation
 row at the concrete substituted arguments. -/
-theorem holds_iff_meaning {relations : RelationEnv} {language : LanguageDef}
+theorem holds_iff_meaning {relations : RelationEnv} {language : LanguageDef.Source}
     {rewrite : RewriteRule} {view : View rewrite} {bindings : Bindings}
     (contract : EchoContract relations language view bindings) :
     contract.Holds ↔ Meaning relations bindings view := by
@@ -135,7 +135,7 @@ theorem holds_iff_meaning {relations : RelationEnv} {language : LanguageDef}
 /-- Exact executable boundary: an enabled fully bound echo query preserves
 the binding environment once; a disabled query produces no continuation. -/
 theorem relationQueryStep_eq
-    {relations : RelationEnv} {language : LanguageDef}
+    {relations : RelationEnv} {language : LanguageDef.Source}
     {rewrite : RewriteRule} {view : View rewrite} {bindings : Bindings}
     (contract : EchoContract relations language view bindings) :
     relationQueryStep relations language bindings view.relation
@@ -147,7 +147,7 @@ theorem relationQueryStep_eq
 
 /-- The same exactness theorem through the public premise evaluator. -/
 theorem premiseStepWithEnv_eq
-    {relations : RelationEnv} {language : LanguageDef}
+    {relations : RelationEnv} {language : LanguageDef.Source}
     {rewrite : RewriteRule} {view : View rewrite} {bindings : Bindings}
     (contract : EchoContract relations language view bindings) :
     premiseStepWithEnv relations language bindings view.encode =
@@ -155,7 +155,7 @@ theorem premiseStepWithEnv_eq
   simpa [View.encode, premiseStepWithEnv] using contract.relationQueryStep_eq
 
 private theorem premiseAt_relationQuery_iff
-    {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {fuel : Nat}
     {bindings final : Bindings} {relation : String}
     {arguments : List Pattern} :
     PremiseAt base language fuel bindings
@@ -170,7 +170,7 @@ private theorem premiseAt_relationQuery_iff
 /-- Exact relational boundary for one guarded query.  Besides its independent
 truth, the theorem records that a covered query cannot change bindings. -/
 theorem premiseAt_iff
-    {relations : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {relations : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {rewrite : RewriteRule} {view : View rewrite}
     {bindings final : Bindings}
     (contract : EchoContract relations language view bindings) :
@@ -188,7 +188,7 @@ theorem premiseAt_iff
 /-- The generated-independent relation meaning is exactly one ordinary
 MeTTaIL premise witness at any contextual fuel. -/
 theorem meaning_iff_premiseAt
-    {relations : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {relations : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {rewrite : RewriteRule} {view : View rewrite} {bindings : Bindings}
     (contract : EchoContract relations language view bindings) :
     Meaning relations bindings view ↔
@@ -201,7 +201,7 @@ end EchoContract
 
 /-- Ordered exact echo contracts for an authored view row.  This dependent
 list retains repeated premise occurrences and their authored order. -/
-inductive ContractRow (relations : RelationEnv) (language : LanguageDef)
+inductive ContractRow (relations : RelationEnv) (language : LanguageDef.Source)
     {rewrite : RewriteRule} (bindings : Bindings) :
     List (View rewrite) → Type where
   | nil : ContractRow relations language bindings []
@@ -256,7 +256,7 @@ theorem meanings_iff_forall_get
 
 /-- Every exact contract in the ordered row is enabled. -/
 inductive AllHold
-    {relations : RelationEnv} {language : LanguageDef}
+    {relations : RelationEnv} {language : LanguageDef.Source}
     {rewrite : RewriteRule} {bindings : Bindings} :
     {views : List (View rewrite)} →
       ContractRow relations language bindings views → Prop where
@@ -270,7 +270,7 @@ inductive AllHold
 /-- Contract booleans are only an executable view: a complete ordered row
 holds exactly when the independently interpreted relation claims hold. -/
 theorem allHold_iff_meanings
-    {relations : RelationEnv} {language : LanguageDef}
+    {relations : RelationEnv} {language : LanguageDef.Source}
     {rewrite : RewriteRule} {bindings : Bindings}
     {views : List (View rewrite)}
     (contracts : ContractRow relations language bindings views) :
@@ -302,7 +302,7 @@ ordinary proof-relevant `PremisesAt` semantics.  Successful covered premises
 preserve the environment, and no disabled premise or alternative final
 environment can be invented. -/
 theorem premisesAt_iff
-    {relations : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {relations : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {rewrite : RewriteRule} {bindings final : Bindings}
     {views : List (View rewrite)}
     (contracts : ContractRow relations language bindings views) :
@@ -342,7 +342,7 @@ theorem premisesAt_iff
 ordered claim row is equivalent to the ordinary authored-premise semantics,
 including exact final bindings. -/
 theorem premisesAt_iff_meanings
-    {relations : RelationEnv} {language : LanguageDef} {fuel : Nat}
+    {relations : RelationEnv} {language : LanguageDef.Source} {fuel : Nat}
     {rewrite : RewriteRule} {bindings final : Bindings}
     {views : List (View rewrite)}
     (contracts : ContractRow relations language bindings views) :
@@ -391,8 +391,8 @@ def yValue : Pattern :=
 def bindings : Bindings :=
   [("x", xValue), ("y", yValue)]
 
-def language : LanguageDef :=
-  LanguageDef.empty "bound-evidence-language"
+def language : LanguageDef.Source :=
+  LanguageDef.Source.empty "bound-evidence-language"
 
 def allowRelations : RelationEnv where
   tuples relation arguments :=

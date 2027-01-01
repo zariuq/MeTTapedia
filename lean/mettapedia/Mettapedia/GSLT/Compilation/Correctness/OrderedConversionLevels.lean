@@ -30,7 +30,7 @@ def depthList : List Proof → ℕ
   | p :: ps => max p.depth (depthList ps)
 end
 
-variable (env : RelationEnv) (lang : LanguageDef)
+variable (env : RelationEnv) (lang : LanguageDef.Source)
 
 def Within (n : ℕ) (q : Claim) := ∃ p : Proof, p.verify env lang q ∧ p.depth ≤ n
 

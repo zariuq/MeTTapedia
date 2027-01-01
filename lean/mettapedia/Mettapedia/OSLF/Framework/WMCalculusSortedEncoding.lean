@@ -67,7 +67,7 @@ theorem encodeWM_isWellScopedAt {s : WMSort} (term : WMTerm s)
       Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
 
 /-- The actual authored checker accepts exactly the consistent atom typings. -/
-theorem check_encodeWM_iff (lang : LanguageDef) (declared : lang.terms = coreTerms)
+theorem check_encodeWM_iff (lang : LanguageDef.Source) (declared : lang.terms = coreTerms)
     {s : WMSort} (free : FreeTypeContext)
     (term : WMTerm s) :
     checkHasType lang free [] (encodeWM term) (sortType s) = true ↔
@@ -81,7 +81,7 @@ theorem check_encodeWM_iff (lang : LanguageDef) (declared : lang.terms = coreTer
 
 /-- Encoded WM terms contain no bound indices, so their sorting criterion is
 independent of the surrounding binder stack. -/
-theorem check_encodeWM_iff_bound (lang : LanguageDef)
+theorem check_encodeWM_iff_bound (lang : LanguageDef.Source)
     (declared : lang.terms = coreTerms) {s : WMSort}
     (free : FreeTypeContext) (bound : List TypeExpr) (term : WMTerm s) :
     checkHasType lang free bound (encodeWM term) (sortType s) = true ↔
@@ -94,7 +94,7 @@ theorem check_encodeWM_iff_bound (lang : LanguageDef)
       usesBareCollection?, matchesParameterRepresentation?]
 
 /-- This is the declaration-derived sorting judgment, not a parallel type system. -/
-theorem encodeWM_hasType_iff (lang : LanguageDef) (declared : lang.terms = coreTerms)
+theorem encodeWM_hasType_iff (lang : LanguageDef.Source) (declared : lang.terms = coreTerms)
     {s : WMSort} (free : FreeTypeContext)
     (term : WMTerm s) :
     HasType lang free [] (encodeWM term) (sortType s) ↔
@@ -102,7 +102,7 @@ theorem encodeWM_hasType_iff (lang : LanguageDef) (declared : lang.terms = coreT
   (checkHasType_eq_true_iff (encodeWM_isObject term)).symm.trans
     (check_encodeWM_iff lang declared free term)
 
-theorem encodeWM_hasType_iff_bound (lang : LanguageDef)
+theorem encodeWM_hasType_iff_bound (lang : LanguageDef.Source)
     (declared : lang.terms = coreTerms) {s : WMSort}
     (free : FreeTypeContext) (bound : List TypeExpr) (term : WMTerm s) :
     HasType lang free bound (encodeWM term) (sortType s) ↔
@@ -113,7 +113,7 @@ theorem encodeWM_hasType_iff_bound (lang : LanguageDef)
 /-- The complete native open-pattern admission criterion for a WM encoding
 is exactly the sorting of its named atoms. The non-typing checks are genuine
 properties of the encoder, not additional assumptions. -/
-theorem encodeWM_openPatternWellSorted_iff_bound (lang : LanguageDef)
+theorem encodeWM_openPatternWellSorted_iff_bound (lang : LanguageDef.Source)
     (declared : lang.terms = coreTerms) {s : WMSort}
     (free : FreeTypeContext) (bound : List TypeExpr) (term : WMTerm s) :
     OpenPatternWellSorted lang free bound (sortType s) (encodeWM term) ↔

@@ -44,7 +44,7 @@ theorem premiseCode_body (collection parameter : String) (body : Premise) :
 
 section Trace
 
-variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : ι → LanguageDef)
+variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : ι → LanguageDef.Source)
 
 /-- What the local trace of a premise reads: the index of the environment, the frame, the bindings, the premise and
 the witness. -/
@@ -329,7 +329,7 @@ end Trace
 
 section Premises
 
-variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : ι → LanguageDef)
+variable {ι : Type} [Coded ι] (env : ι → RelationEnv) (language : ι → LanguageDef.Source)
 
 /-- One step of the trace of a list of premises: the trace of the next premise at the current frame. -/
 def premisesStep (i : ι) (state : Option (Frame × Bindings × List Claim)) (item : Premise × Witness) :
@@ -439,7 +439,7 @@ end Premises
 
 section Steps
 
-variable {ι : Type} [Coded ι] {env : ι → RelationEnv} {language : ι → LanguageDef}
+variable {ι : Type} [Coded ι] {env : ι → RelationEnv} {language : ι → LanguageDef.Source}
 variable (relations : TuplesComputable env)
 include relations
 
@@ -542,7 +542,7 @@ end Steps
 tuples are computable on codes, the public checker of the language with the given rules is computable on codes in the
 rules, the index, the source and the witness. -/
 theorem checkStep_rules {ι : Type} [Coded ι] {env : ι → RelationEnv} (relations : TuplesComputable env)
-    (base : LanguageDef) :
+    (base : LanguageDef.Source) :
     CodeComputable fun x : List RewriteRule × ι × Pattern × Witness =>
       checkStep (env x.2.1) { base with rewrites := x.1 } x.2.2.1 x.2.2.2 :=
   ((checkStep_uniform (ι := List RewriteRule × ι) (env := fun p => env p.2)
@@ -553,7 +553,7 @@ theorem checkStep_rules {ι : Type} [Coded ι] {env : ι → RelationEnv} (relat
 /-- **The public checker of one language is computable on codes**, in the index of the environment, the source and
 the witness, when the tuples of the environments are: the constant family of languages in `checkStep_uniform`. -/
 theorem _root_.Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic.checkStep_computable {ι : Type} [Coded ι]
-    {env : ι → RelationEnv} (language : LanguageDef) (relations : TuplesComputable env) :
+    {env : ι → RelationEnv} (language : LanguageDef.Source) (relations : TuplesComputable env) :
     CodeComputable fun x : ι × Pattern × Witness => checkStep (env x.1) language x.2.1 x.2.2 :=
   checkStep_uniform (language := fun _ => language) relations (const language.rewrites)
 
@@ -564,7 +564,7 @@ theorem _root_.Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic.checkStep_computabl
 
 section Rules
 
-variable (E : RelationEnv) {L L' : LanguageDef}
+variable (E : RelationEnv) {L L' : LanguageDef.Source}
 
 theorem observe_language (f : Frame) (bs : Bindings) (p : Premise) :
     ReferenceStep.Guard.observe (some f) E L bs p = ReferenceStep.Guard.observe (some f) E L' bs p := by
@@ -623,13 +623,13 @@ end Rules
 /-- **One program checks every witness of every language**, reading the language from its rules: a single computable
 function on codes takes the code of the rules, the index, the source and the witness to the code of the verdict. -/
 theorem one_program_every_language {ι : Type} [Coded ι] {env : ι → RelationEnv} (relations : TuplesComputable env) :
-    ∃ track : ℕ → ℕ, Computable track ∧ ∀ (L : LanguageDef) (i : ι) (s : Pattern) (w : Witness),
+    ∃ track : ℕ → ℕ, Computable track ∧ ∀ (L : LanguageDef.Source) (i : ι) (s : Pattern) (w : Witness),
       track (code (L.rewrites, i, s, w)) = code (checkStep (env i) L s w) := by
-  obtain ⟨track, computable, tracks⟩ := checkStep_rules relations (LanguageDef.empty "")
+  obtain ⟨track, computable, tracks⟩ := checkStep_rules relations (LanguageDef.Source.empty "")
   refine ⟨track, computable, fun L i s w => ?_⟩
   rw [tracks (L.rewrites, i, s, w)]
   exact congrArg Coded.code
-    (checkStep_language (env i) (L := { LanguageDef.empty "" with rewrites := L.rewrites }) (L' := L) rfl s w)
+    (checkStep_language (env i) (L := { LanguageDef.Source.empty "" with rewrites := L.rewrites }) (L' := L) rfl s w)
 
 #print axioms premiseTrace_uniform
 #print axioms premisesTrace_uniform

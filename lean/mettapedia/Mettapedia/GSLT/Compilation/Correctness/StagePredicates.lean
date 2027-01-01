@@ -120,7 +120,7 @@ theorem index_fails : ¬ Coherent growing (fun i _ => i = 0) := by
   cases impossible
 
 def stepOnly : FilteredExecution.Stage :=
-  ⟨LanguageDef.ofCore "Step" [] [] [] [CallConversion.Examples.first],Engine.RelationEnv.empty,.presentation⟩
+  ⟨LanguageDef.Source.ofRows "Step" [] [] [] [CallConversion.Examples.first],Engine.RelationEnv.empty,.presentation⟩
 
 def copies : FilteredExecution.Diagram ℕ where
   stage _ := stepOnly

@@ -21,21 +21,21 @@ theorem represented (e : Entry) :
       (normalizeSyntax (unwrapLanguage (presented e.name e.value))) = .ok e.language :=
   e.checked
 
-theorem bare {l : LanguageDef} {op : String} {k : CollType}
+theorem bare {l : LanguageDef.Source} {op : String} {k : CollType}
     (declared : (bareLabels l).lookup op = some k)
     (xs : List Pattern) (rest : Option String) (written : CollType) :
     unwrap (bareLabels l) (.apply op [.collection written xs rest]) =
       .collection k (xs.map (unwrap (bareLabels l))) rest := by
   simp [unwrap,unwrapList_eq_map,declared]
 
-theorem retained {l : LanguageDef} {op : String}
+theorem retained {l : LanguageDef.Source} {op : String}
     (absent : (bareLabels l).lookup op = none)
     (xs : List Pattern) (rest : Option String) (written : CollType) :
     unwrap (bareLabels l) (.apply op [.collection written xs rest]) =
       .apply op [.collection written (xs.map (unwrap (bareLabels l))) rest] := by
   simp [unwrap,unwrapList_eq_map,absent]
 
-theorem below (l : LanguageDef) (x : Option String) (body arg : Pattern) :
+theorem below (l : LanguageDef.Source) (x : Option String) (body arg : Pattern) :
     unwrap (bareLabels l) (.lambda x (.subst body arg)) =
       .lambda x (.subst (unwrap (bareLabels l) body) (unwrap (bareLabels l) arg)) := by
   rw [unwrap,unwrap]

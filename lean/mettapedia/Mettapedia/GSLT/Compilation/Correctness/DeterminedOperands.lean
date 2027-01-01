@@ -138,7 +138,7 @@ open FormationChoices (constraints schema)
 open TypedSourceContexts (missing)
 open ResolvedCollections (structural solutions)
 
-variable {l : LanguageDef} (R : Reading l)
+variable {l : LanguageDef.Source} (R : Reading l)
 
 /-- Read the two fields after structural collection resolution.
 The type supplied later for the omitted name is arbitrary. -/

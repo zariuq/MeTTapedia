@@ -283,7 +283,7 @@ def boundAfter : List String → List Premise → List String
   | bound, [] => bound
   | bound, premise :: premises => boundAfter (nextBound bound premise) premises
 
-variable (relEnv : RelationEnv) (language : LanguageDef) in
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) in
 /-- **What a premise states**, for a relation `S` of steps and binding sites `sites`, under the bindings of an
 instance, with the names `visible` bound before it. Its inputs are read at the visible names, a name not bound yet
 standing for itself: a query's arguments match a row its relation offers for the arguments read so, every name
@@ -315,7 +315,7 @@ def PremiseHolds (S : Pattern → Pattern → Prop) (sites : Pattern) (good : Bi
             lookupOrFvar result name = lookupOrFvar (bindParameter bindings parameter element) name) ∧
           PremiseHolds S (bodySites sites collection parameter) good (scopeOf visible parameter) result body
 
-variable (relEnv : RelationEnv) (language : LanguageDef) in
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) in
 /-- **What premises state** under the bindings of an instance, read along them from the names bound before the first. -/
 def Hold (S : Pattern → Pattern → Prop) (sites : Pattern) (good : Bindings → Prop) (bindings : Bindings) :
     List String → List Premise → Prop
@@ -347,7 +347,7 @@ def openQueries : List String → List Premise → List OpenQuery
   | _, [] => []
   | bound, premise :: premises => premiseOpenQueries bound premise ++ openQueries (nextBound bound premise) premises
 
-variable (relEnv : RelationEnv) (language : LanguageDef) in
+variable (relEnv : RelationEnv) (language : LanguageDef.Source) in
 /-- **The rows a query that leaves a bag or a set open can match are data.** Such a request carries an open tail
 and is no datum, so rows of data for requests of data (`DataRows`) say nothing of what it gets. The law asks only of
 the rows its arguments match, at data bindings of the names bound before it, the match reading those names as the
@@ -361,24 +361,24 @@ def OpenRows (bound : List String) (premises : List Premise) : Prop :=
       (∀ name ∈ query.bound, ∀ value, (name, value) ∈ found → value = lookupOrFvar bindings name) →
       isDataList row = true
 
-theorem openRows_of_closed {relEnv : RelationEnv} {language : LanguageDef} {bound : List String}
+theorem openRows_of_closed {relEnv : RelationEnv} {language : LanguageDef.Source} {bound : List String}
     {premises : List Premise} (closed : openQueries bound premises = []) : OpenRows relEnv language bound premises := by
   intro query inside
   rw [closed] at inside
   exact absurd inside List.not_mem_nil
 
-theorem OpenRows.tail {relEnv : RelationEnv} {language : LanguageDef} {bound : List String} {premise : Premise}
+theorem OpenRows.tail {relEnv : RelationEnv} {language : LanguageDef.Source} {bound : List String} {premise : Premise}
     {premises : List Premise} (rows : OpenRows relEnv language bound (premise :: premises)) :
     OpenRows relEnv language (nextBound bound premise) premises :=
   fun query inside => rows query (List.mem_append_right _ inside)
 
-theorem OpenRows.body {relEnv : RelationEnv} {language : LanguageDef} {bound : List String}
+theorem OpenRows.body {relEnv : RelationEnv} {language : LanguageDef.Source} {bound : List String}
     {collection parameter : String} {body : Premise} {premises : List Premise}
     (rows : OpenRows relEnv language bound (.forAll collection parameter body :: premises)) :
     OpenRows relEnv language (scopeOf bound parameter) [body] :=
   fun query inside => rows query (List.mem_append_left _ (by simpa [openQueries, premiseOpenQueries] using inside))
 
-theorem OpenRows.here {relEnv : RelationEnv} {language : LanguageDef} {bound : List String} {relation : String}
+theorem OpenRows.here {relEnv : RelationEnv} {language : LanguageDef.Source} {bound : List String} {relation : String}
     {arguments : List Pattern} {premises : List Premise}
     (rows : OpenRows relEnv language bound (.relationQuery relation arguments :: premises))
     (opened : ¬ (kindedRestsList arguments).all (fun pair => bound.contains pair.1) = true) :
@@ -393,7 +393,7 @@ theorem OpenRows.here {relEnv : RelationEnv} {language : LanguageDef} {bound : L
 /-- **The built-in equality, its left side a name bound before it, answers data wherever its arguments match**, in
 every relation environment whose own rows for it are data: the echo of the right side matches only when it is the
 left side's value, a datum. -/
-theorem openRows_eq {relEnv : RelationEnv} {language : LanguageDef}
+theorem openRows_eq {relEnv : RelationEnv} {language : LanguageDef.Source}
     (own : ∀ asked row, row ∈ relEnv.tuples "eq" asked → isDataList row = true) {bound : List String}
     {name : String} (named : name ∈ bound) (other : Pattern) :
     OpenRows relEnv language bound [.relationQuery "eq" [.fvar name, other]] := by
@@ -430,23 +430,20 @@ theorem resolve_iff (bindings : Bindings) (varName name : String) :
       obtain ⟨key, value⟩ := entry
       cases value <;> simp
 
-open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName) in
+open Mettapedia.OSLF.MeTTaIL.Engine (premiseStepWithEnv_freshness_mem
+  premiseStepWithEnv_freshness_check runCall_input) in
 /-- **The evaluator passes a freshness condition** exactly when it holds, and keeps the bindings. -/
-theorem fresh_mem {relEnv : RelationEnv} {language : LanguageDef} {bindings result : Bindings}
+theorem fresh_mem {relEnv : RelationEnv} {language : LanguageDef.Source} {bindings result : Bindings}
     {condition : FreshnessCondition} :
     result ∈ premiseStepWithEnv relEnv language bindings (.freshness condition) ↔
       result = bindings ∧ FreshHolds bindings condition := by
-  simp only [premiseStepWithEnv]
   constructor
   · intro inside
-    split at inside
-    · rename_i name resolved
-      split at inside
-      · rename_i checked
-        exact ⟨List.mem_singleton.mp inside, name, (resolve_iff bindings condition.varName name).mp resolved, checked⟩
-      · exact absurd inside List.not_mem_nil
-    · exact absurd inside List.not_mem_nil
+    obtain ⟨name,resolved,checked⟩ := premiseStepWithEnv_freshness_check inside
+    exact ⟨premiseStepWithEnv_freshness_mem inside, name,
+      (resolve_iff bindings condition.varName name).mp resolved, checked⟩
   · rintro ⟨rfl, name, looked, checked⟩
+    simp only [premiseStepWithEnv, runCall_input]
     rw [(resolve_iff result condition.varName name).mpr looked]
     simp only
     rw [ite_eq_left checked]
@@ -461,7 +458,7 @@ structure TripleShape (left right : Pattern) (premises : List Premise) : Prop wh
   rightCanonical : right.hasCanonicalBinderMetadata = true
   flows : ∃ last, Flows (vectorRests left) (bagRests left) (names left) premises last
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-! ## What premises state -/
 
@@ -831,7 +828,7 @@ mutual
   /-- **Whether a step witness closes its splices**: its rule's instance binds every rest of the rule's right side to a
   closed collection of the rest's kind, at the bindings its premise witnesses end with, and every step its premises take
   closes its own. -/
-  def closes (language : LanguageDef) : Witness → Bool
+  def closes (language : LanguageDef.Source) : Witness → Bool
     | .rule index initial witnesses =>
         (match language.rewrites[index]? with
           | some rule => bagsSettled (finalOf initial witnesses) (kindedRests rule.right)
@@ -839,12 +836,12 @@ mutual
     | _ => false
 
   /-- Whether every step some premise witnesses take closes its splices. -/
-  def premisesClose (language : LanguageDef) : List Witness → Bool
+  def premisesClose (language : LanguageDef.Source) : List Witness → Bool
     | [] => true
     | witness :: witnesses => premiseCloses language witness && premisesClose language witnesses
 
   /-- Whether every step a premise witness takes closes its splices. -/
-  def premiseCloses (language : LanguageDef) : Witness → Bool
+  def premiseCloses (language : LanguageDef.Source) : Witness → Bool
     | .base _ => true
     | .premiseStep step _ _ _ => closes language step
     | .forAll bodies => premisesClose language bodies

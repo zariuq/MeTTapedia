@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.LanguageDef.RadixDigitMachine
 public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
-# Reified radix-digit-machine LanguageDef
+# Reified radix-digit-machine LanguageDef.Source
 
 This is the first-order presentation consumed by external transformers.  The
 instruction vocabulary is explicit; the bounded primitive transition relation
@@ -205,7 +205,7 @@ def transitions : List RewriteRule := [
   resourceFaultTransition
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "RadixDigitMachine"
   types := [
     "Config", "Program", "Buffers", "Registers", "Fuel", "Receipt",
@@ -220,15 +220,15 @@ set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
 private theorem rewrites_validate :
     ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
-  have rows : LanguageDef.rewriteRowsValid language = true := by decide +kernel
+      LanguageDef.Source.validateRewrite language rewrite = [] := by
+  have rows : LanguageDef.Source.rewriteRowsValid language = true := by decide +kernel
   intro rewrite member
   exact List.isEmpty_iff.mp (List.all_eq_true.mp rows rewrite member)
 
 /-- The exact authored radix-digit-machine presentation passes the shared
 validation gate. -/
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
     (hrewriteValid := rewrites_validate)
   all_goals decide
 

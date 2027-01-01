@@ -22,7 +22,7 @@ open TypedOccurrences (Sites)
 
 namespace TypedOccurrences.Sites
 
-variable {l : LanguageDef} (S T : Sites l)
+variable {l : LanguageDef.Source} (S T : Sites l)
 
 def restrict (allowed : S.Site → Prop) : Sites l where
   Site := {i : S.Site // allowed i}
@@ -44,7 +44,7 @@ private theorem pieces {α β : Type} {R : α → β → Prop} {as bs : List α}
   · simpa only [List.take_left] using List.forall₂_take as.length h
   · simpa only [List.drop_left] using List.forall₂_drop as.length h
 
-variable {l : LanguageDef} {S T : Sites l} {env : RelationEnv} {typed : Typing}
+variable {l : LanguageDef.Source} {S T : Sites l} {env : RelationEnv} {typed : Typing}
 
 /-- Moving to new sites requires no global bijection. Each of the
 actual visits must retain the declaration, its formation and its resolved body. -/

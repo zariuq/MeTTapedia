@@ -57,19 +57,19 @@ open Mettapedia.Languages.GF.GFCoreNTTDiagnostics
     the OSLF rewrite engine as premises, the resulting modal types still
     form a Galois pair. The logic layer composes with the modal layer
     without breaking the adjunction. -/
-theorem modal_logic_galois (relEnv : RelationEnv) (lang : LanguageDef) :
+theorem modal_logic_galois (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     GaloisConnection (langDiamondUsing relEnv lang) (langBoxUsing relEnv lang) :=
   langGaloisUsing relEnv lang
 
 /-- Diamond specification with logic: ◇ accounts for premise-aware reductions. -/
-theorem modal_logic_diamond_spec (relEnv : RelationEnv) (lang : LanguageDef)
+theorem modal_logic_diamond_spec (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langDiamondUsing relEnv lang φ p ↔
     ∃ q, langSemanticReducesUsing relEnv lang p q ∧ φ.1 q :=
   langDiamondUsing_spec relEnv lang φ p
 
 /-- Box specification with logic: □ accounts for premise-aware predecessors. -/
-theorem modal_logic_box_spec (relEnv : RelationEnv) (lang : LanguageDef)
+theorem modal_logic_box_spec (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) (p : Pattern) :
     langBoxUsing relEnv lang φ p ↔
     ∀ q, langSemanticReducesUsing relEnv lang q p → φ.1 q :=
@@ -80,23 +80,23 @@ theorem modal_logic_box_spec (relEnv : RelationEnv) (lang : LanguageDef)
 -- ═══════════════════════════════════════════════════════════════════
 
 /-- The composed ◇ is monotone: if φ ≤ ψ then ◇_logic(φ) ≤ ◇_logic(ψ). -/
-theorem modal_logic_diamond_mono (relEnv : RelationEnv) (lang : LanguageDef) :
+theorem modal_logic_diamond_mono (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Monotone (langDiamondUsing relEnv lang) :=
   (modal_logic_galois relEnv lang).monotone_l
 
 /-- The composed □ is monotone: if φ ≤ ψ then □_logic(φ) ≤ □_logic(ψ). -/
-theorem modal_logic_box_mono (relEnv : RelationEnv) (lang : LanguageDef) :
+theorem modal_logic_box_mono (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Monotone (langBoxUsing relEnv lang) :=
   (modal_logic_galois relEnv lang).monotone_u
 
 /-- The Galois unit: φ ≤ □_logic(◇_logic(φ)). -/
-theorem modal_logic_unit (relEnv : RelationEnv) (lang : LanguageDef)
+theorem modal_logic_unit (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     φ ≤ langBoxUsing relEnv lang (langDiamondUsing relEnv lang φ) :=
   (modal_logic_galois relEnv lang).le_u_l φ
 
 /-- The Galois counit: ◇_logic(□_logic(φ)) ≤ φ. -/
-theorem modal_logic_counit (relEnv : RelationEnv) (lang : LanguageDef)
+theorem modal_logic_counit (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     langDiamondUsing relEnv lang (langBoxUsing relEnv lang φ) ≤ φ :=
   (modal_logic_galois relEnv lang).l_u_le φ
@@ -107,7 +107,7 @@ theorem modal_logic_counit (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- Scope ordering is preserved by the logic-aware ◇.
     Same as `diamond_scope_composition` but parameterized by relEnv. -/
-theorem modal_logic_scope_composition (relEnv : RelationEnv) (lang : LanguageDef)
+theorem modal_logic_scope_composition (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (scopeInverse sourceOrderScope :
       EquationPredicate (langGSLTUsing relEnv lang))
     (h : scopeInverse ≤ sourceOrderScope) :
@@ -150,11 +150,11 @@ theorem gf_modal_with_any_logic (relEnv : RelationEnv) :
     parametric in the relation environment, so plugging in LP.Core-derived
     facts preserves the adjunction.
 
-    The LanguageDef is the single source of truth:
+    The LanguageDef.Source is the single source of truth:
     - `.rewrites` → structural layer
     - `.logic` (DatalogClause) → propositional layer
     - OSLF framework → modal layer (automatic) -/
-theorem hypercube_three_layers (lang : LanguageDef) (relEnv : RelationEnv) :
+theorem hypercube_three_layers (lang : LanguageDef.Source) (relEnv : RelationEnv) :
     -- (1) The Galois connection holds with logic
     GaloisConnection (langDiamondUsing relEnv lang) (langBoxUsing relEnv lang) ∧
     -- (2) ◇ is monotone (preserves predicate ordering)

@@ -92,7 +92,7 @@ def readRule : RewriteRule where
   right := termNil
 
 /-- The contact theory with the marks and the rule that reads one of them. -/
-def markingLanguage : LanguageDef :=
+def markingLanguage : LanguageDef.Source :=
   { name := "Marking"
     types := ["Proc"]
     terms := terms ++ markDeclarations
@@ -106,10 +106,10 @@ theorem marking_rules (rule : RewriteRule) (membership : rule ∈ markingLanguag
 
 theorem marking_rules_validate :
     ∀ rewrite ∈ markingLanguage.rewrites,
-      LanguageDef.validateRewrite markingLanguage rewrite = [] := by
+      LanguageDef.Source.validateRewrite markingLanguage rewrite = [] := by
   intro rewrite membership
   rcases marking_rules rewrite membership with rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
@@ -117,7 +117,7 @@ theorem marking_rules_validate :
           markDeclarations, join, termA, termB, termX, termY, termNil]
 
 theorem marking_validate_eq_nil : markingLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide
@@ -138,7 +138,7 @@ def markingPresentation : InteractivePresentation where
   interactionHeaded := by rfl
 
 theorem marking_executionFlowErrors_eq_nil : markingLanguage.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     rcases marking_rules rule membership with rfl | rfl | rfl | rfl <;> rfl
@@ -158,7 +158,7 @@ def marking : IGSLT where
     { relationModes := []
       admitted :=
         { lang := markingLanguage
-          admitted := LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes _
+          admitted := LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes _
             marking_validate_eq_nil marking_executionFlowErrors_eq_nil }
       exactLanguage := rfl }
 

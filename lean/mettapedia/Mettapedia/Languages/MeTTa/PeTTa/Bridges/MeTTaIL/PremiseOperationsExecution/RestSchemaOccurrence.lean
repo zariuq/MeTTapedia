@@ -18,7 +18,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding RestOccurrenceAddress DerivedContexts OccurrenceZipperAddress
 open WellSorted RestAwareTyping
 
-theorem interpreted_occurrence_typed (host : Effects.State) (language : LanguageDef)
+theorem interpreted_occurrence_typed (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (completed : ∃ fuel, Eval.run interpretedRuntime fuel
       {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =
@@ -28,7 +28,7 @@ theorem interpreted_occurrence_typed (host : Effects.State) (language : Language
       binderPrefix path name :=
   (interpreted_true_source_typed host language free bound pattern expected completed).occurrenceAt_typed observed
 
-theorem interpreted_rest_site_typed (host : Effects.State) (language : LanguageDef)
+theorem interpreted_rest_site_typed (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (completed : ∃ fuel, Eval.run interpretedRuntime fuel
       {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =
@@ -45,7 +45,7 @@ theorem interpreted_rest_site_typed (host : Effects.State) (language : LanguageD
 
 /-- Every address reached after the completed check keeps its full source
 classification and the dependent capture-instantiation obligation. -/
-theorem interpreted_occurrence_instantiation (host : Effects.State) (language : LanguageDef)
+theorem interpreted_occurrence_instantiation (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (completed : ∃ fuel, Eval.run interpretedRuntime fuel
       {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =

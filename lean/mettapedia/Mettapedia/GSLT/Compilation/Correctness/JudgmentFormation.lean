@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.JudgmentFormation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr)
 open Mettapedia.GSLT.LanguageDef.Parametric
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open ParametricDecode (Rule Hypothesis Judgment)
@@ -84,14 +84,14 @@ def determined {H : Sorts} (d : ParametricDecode.Declarations H) (r : Judgments.
   | .error _ => false
   | .ok s => (ParametricSource.elaborate d s.body).isOk
 
-def options {H : Sorts} (l : LanguageDef) (d : ParametricDecode.Declarations H)
+def options {H : Sorts} (l : LanguageDef.Source) (d : ParametricDecode.Declarations H)
     (r : Judgments.Inference) :=
   match JudgmentViews.alternatives l r with
   | [] => []
   | [x] => [x]
   | xs => xs.filter (determined d) ++ xs.filter (fun x => !determined d x)
 
-theorem options_iff {H : Sorts} (l : LanguageDef) (d : ParametricDecode.Declarations H)
+theorem options_iff {H : Sorts} (l : LanguageDef.Source) (d : ParametricDecode.Declarations H)
     (r candidate : Judgments.Inference) :
     candidate ∈ options l d r ↔ candidate ∈ JudgmentViews.alternatives l r := by
   unfold options
@@ -102,12 +102,12 @@ theorem options_iff {H : Sorts} (l : LanguageDef) (d : ParametricDecode.Declarat
     rw [eq]
   · cases h : determined d candidate <;> simp [h]
 
-def choose {H : Sorts} (l : LanguageDef) (d : ParametricDecode.Declarations H)
+def choose {H : Sorts} (l : LanguageDef.Source) (d : ParametricDecode.Declarations H)
     (r : Judgments.Inference) (n : Nat) : Decode (Scheme H Rule) := do
   let some selected := (options l d r)[n]? | throw s!"no such collection reading in {r.name}"
   inference H selected
 
-theorem chosen_iff {H : Sorts} (l : LanguageDef) (d : ParametricDecode.Declarations H)
+theorem chosen_iff {H : Sorts} (l : LanguageDef.Source) (d : ParametricDecode.Declarations H)
     (r : Judgments.Inference) (s : Scheme H Rule) :
     (∃ i, choose l d r i = .ok s) ↔
       ∃ candidate ∈ JudgmentViews.alternatives l r, inference H candidate = .ok s := by
@@ -126,7 +126,7 @@ structure Reading where
   context : ParametricDecode.Context
   formation : List (String × String)
 
-def readAt (choice : Nat → Nat) (l : LanguageDef) (blocks : List Judgments.Blocks) : Decode Reading := do
+def readAt (choice : Nat → Nat) (l : LanguageDef.Source) (blocks : List Judgments.Blocks) : Decode Reading := do
   let vocab ← CollectionViews.vocabulary l
   let H := ParametricDecode.heads vocab.families
   let js ← (blocks.flatMap Judgments.Blocks.declarations).mapM (declaration H)

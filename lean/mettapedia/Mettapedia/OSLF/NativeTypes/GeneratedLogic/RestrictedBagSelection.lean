@@ -36,7 +36,7 @@ structure Selection where
 def Selection.above (x : Selection) := { x with depth := x.depth + 1 }
 
 /-- The last rule in a proof and the parts on which it acts. -/
-def inspect (language : LanguageDef) : Pattern → Witness → Option Selection
+def inspect (language : LanguageDef.Source) : Pattern → Witness → Option Selection
   | .apply _ [.lambda _ p],.rule _ _ [.premiseStep w _ _ _] =>
     (inspect language p w).map Selection.above
   | .collection .hashBag xs none,.rule i bs [] => do
@@ -46,7 +46,7 @@ def inspect (language : LanguageDef) : Pattern → Witness → Option Selection
     return ⟨0,i,xs.diff kept⟩
   | _,_ => none
 
-variable {language : LanguageDef} {b : Block} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {carrier : GrammarRule}
     {xs ps qs kept actual : List Pattern} {r : RewriteRule} {i n depth : ℕ}
     {bs : Bindings} {inputs : List Pattern} {rest : String}
 
@@ -112,19 +112,19 @@ theorem Scoped.iff_card (ok : Scoped depth ps) : Fits n ps ↔ (support depth ps
   ⟨fun h => h.card depth,fun le => ⟨support depth ps,le,
     fun p m j h => mem_support.mpr ⟨ok p m j h,p,m,h⟩⟩⟩
 
-def delegates (language : LanguageDef) (b : Block) (i : ℕ) : Bool :=
+def delegates (language : LanguageDef.Source) (b : Block) (i : ℕ) : Bool :=
   (language.rewrites[i]?).any (fun r => ScopedBags.under r b.restrict)
 
 /-- A rule label specifies the action or just an enclosing congruence.
 Every required enclosing premise gives the action one more local name. -/
-def Allows (language : LanguageDef) (b : Block) (index : ℕ) (parts : List Pattern) :
+def Allows (language : LanguageDef.Source) (b : Block) (index : ℕ) (parts : List Pattern) :
     ℕ → StepLabel → Prop
   | _,.any => True
   | n,.rule i => delegates language b i = true ∨ (i = index ∧ Fits n parts)
   | n,.under i l => delegates language b i = true ∧ Allows language b index parts (n+1) l
   | _,.context .. => False
 
-def Selection.check (language : LanguageDef) (b : Block) (q : Selection) :
+def Selection.check (language : LanguageDef.Source) (b : Block) (q : Selection) :
     ℕ → StepLabel → Bool
   | _,.any => true
   | n,.rule i => delegates language b i || (i == q.index && decide ((support q.depth q.parts).length ≤ n))

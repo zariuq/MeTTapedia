@@ -29,7 +29,7 @@ open EquationClosure (Theory)
 def collapse : Equation :=
   ⟨"Forget",[("z",item)],[],.fvar "z",a,some ⟨[("z",[])],[⟨"z",.left,[],[]⟩]⟩⟩
 
-def lang := LanguageDef.ofCore "Sorts" [.plain "Item",.plain "Other"]
+def lang := LanguageDef.Source.ofRows "Sorts" [.plain "Item",.plain "Other"]
   [atom "A",atom "B",{atom "O" with category := "Other"},op .wrapped "Red",op .wrapped "Blue"]
   [gate,localLaw,aliasLaw,collapse,changed] [consume]
 

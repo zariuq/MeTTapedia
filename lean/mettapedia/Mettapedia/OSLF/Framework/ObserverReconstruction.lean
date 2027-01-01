@@ -174,7 +174,7 @@ open Mettapedia.OSLF.Framework.ObserverExtension
 between the two: the premise list is discharged by the empty derivation, and the
 target is the substitution the match already produced. -/
 theorem step_of_premiseFree_match
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) (noPremises : rule.premises = [])
     {source : Pattern} {bindings : Bindings}
     (matched : bindings ∈ matchPatternForRule lang rule source) :
@@ -187,7 +187,7 @@ theorem step_of_premiseFree_match
 rule it used, a binding list that matched, and the substitution that built the
 target. -/
 theorem match_of_step
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {source target : Pattern} (step : Step base lang source target) :
     ∃ rule ∈ lang.rewrites, ∃ initial ∈ matchPatternForRule lang rule source,
       ∃ fuel final, PremisesAt base lang fuel initial rule.premises final ∧
@@ -199,14 +199,14 @@ theorem match_of_step
 
 /-! ## The generated rules are rules of the extension -/
 
-theorem openingRule_mem (lang : LanguageDef) (cut : CollType) (opened : List String)
+theorem openingRule_mem (lang : LanguageDef.Source) (cut : CollType) (opened : List String)
     {declaration : GrammarRule} (member : declaration ∈ openedRules lang opened) :
     openingRule cut declaration.label declaration.params.length
       ∈ (observerExtension lang cut opened).rewrites := by
   simp only [observerExtension, List.mem_append]
   exact Or.inr (List.mem_flatMap.mpr ⟨declaration, member, by simp [instrumentRules]⟩)
 
-theorem projectionRule_mem (lang : LanguageDef) (cut : CollType) (opened : List String)
+theorem projectionRule_mem (lang : LanguageDef.Source) (cut : CollType) (opened : List String)
     {declaration : GrammarRule} (member : declaration ∈ openedRules lang opened)
     {position : Nat × String} (projectable : position ∈ projectablePositions declaration) :
     projectionRule declaration.label declaration.params.length position.1
@@ -225,7 +225,7 @@ premise-free by construction, so reading and stepping coincide. -/
 /-- **The opening request steps.**  Beside a term headed by its constructor at
 the declared arity, the request is a redex of the extension and the transition
 delivers that constructor's argument bundle. -/
-theorem opening_step (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem opening_step (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (cut : CollType) (opened : List String)
     {declaration : GrammarRule} (member : declaration ∈ openedRules lang opened)
     {arguments : List Pattern} (length : arguments.length = declaration.params.length) :
@@ -247,7 +247,7 @@ theorem opening_step (base : BasePremiseEvaluator) (lang : LanguageDef)
 
 /-- **And the projection request steps**, to the argument at its position: the
 observer learns what the constructor was applied to. -/
-theorem projection_step (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem projection_step (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (cut : CollType) (opened : List String)
     {declaration : GrammarRule} (member : declaration ∈ openedRules lang opened)
     {position : Nat × String} (projectable : position ∈ projectablePositions declaration)
@@ -283,7 +283,7 @@ read its own request out of the term standing beside the cut, and that term is
 headed by an authored operation while the request is not.  What is left is the
 opening rule for the constructor the request names, which reads the head. -/
 theorem adjoined_match_forces_head
-    (lang : LanguageDef) (cut : CollType) (opened : List String)
+    (lang : LanguageDef.Source) (cut : CollType) (opened : List String)
     (fresh : AdministrativeFresh lang opened)
     {constructor : String} {term : Pattern}
     (authored : HasOperationHead (lang.terms.map GrammarRule.label) term)
@@ -338,7 +338,7 @@ below exhibits -- or used one of the observer's own, and then it read the head.
 So the refined observable needs only the authored half, and that is exactly what
 remains open. -/
 theorem step_dichotomy
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) (fresh : AdministrativeFresh lang opened)
     {constructor : String} {term target : Pattern}
     (authored : HasOperationHead (lang.terms.map GrammarRule.label) term)
@@ -374,7 +374,7 @@ into the bindings.**  Nowhere else: substitution invents no labels, through the
 binder elimination of the `subst` case and the rest-splice of the `collection`
 case alike. -/
 theorem argsHeaded_target_source
-    {lang : LanguageDef} {rule : RewriteRule} {bindings : Bindings}
+    {lang : LanguageDef.Source} {rule : RewriteRule} {bindings : Bindings}
     {constructor : String} {arguments : List Pattern}
     (built : applyBindingsForRule lang rule bindings
       = .apply (argsLabel constructor) arguments) :
@@ -394,7 +394,7 @@ theorem askLabel_ne_argsLabel (constructor : String) :
   simp [askLabel, argsLabel]
 
 /-- A premise-free rule's final bindings are the ones its match produced. -/
-theorem premisesAt_nil_eq {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem premisesAt_nil_eq {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {fuel : Nat} {bindings final : Bindings}
     (premises : PremisesAt base lang fuel bindings [] final) : final = bindings := by
   cases premises
@@ -413,7 +413,7 @@ premise-bearing case is deliberately not covered: a `relationQuery` premise draw
 on ambient relation data, so for those the corresponding statement is a condition
 on that data rather than a theorem about the rule. -/
 theorem authored_premiseFree_target_not_argsHeaded
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) (fresh : AdministrativeFresh lang opened)
     {declaration : GrammarRule} (declMember : declaration ∈ openedRules lang opened)
     {constructor : String} (named : declaration.label = constructor)
@@ -494,7 +494,7 @@ def EvaluatorAvoids (base : BasePremiseEvaluator) (forbidden : String) : Prop :=
 through the base evaluator, so the condition carries along the list.  Congruence
 premises are excluded because they recurse into the step relation, which is a
 different induction. -/
-theorem premisesAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem premisesAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {forbidden : String} (confined : EvaluatorAvoids base forbidden) :
     ∀ {fuel : Nat} {initial : Bindings} {premises : List Premise} {final : Bindings},
       PremisesAt base lang fuel initial premises final →
@@ -520,7 +520,7 @@ theorem premisesAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef}
 as its premises take no steps and the surroundings meet the condition.  This
 covers rho's join rule, whose only premise is a relation query. -/
 theorem authored_target_not_argsHeaded
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) (fresh : AdministrativeFresh lang opened)
     {declaration : GrammarRule} (declMember : declaration ∈ openedRules lang opened)
     {constructor : String} (named : declaration.label = constructor)
@@ -580,13 +580,9 @@ theorem evaluatorAvoids_of_env {env : RelationEnv} {forbidden : String}
       simp only [engineBasePremises, premiseStepWithEnv] at member
       exact (mem_forAllStep_iff.mp member).1 ▸ bindingsAvoid
   | freshness condition =>
-      simp only [engineBasePremises, premiseStepWithEnv] at member
-      split at member
-      · split at member
-        · simp only [List.mem_singleton] at member
-          exact member ▸ bindingsAvoid
-        · simp at member
-      · simp at member
+      have kept : result = bindings := premiseStepWithEnv_freshness_mem
+        (relEnv := env) (lang := lang) (fc := condition) member
+      exact kept.symm ▸ bindingsAvoid
   | relationQuery relation arguments =>
       simp only [engineBasePremises, premiseStepWithEnv] at member
       obtain ⟨tuple, tupleMember, bound⟩ :=
@@ -611,7 +607,7 @@ above.  The three relations are mutually inductive and the proof is too. -/
 /-- A presentation whose rules cannot write the forbidden label: neither in a
 right-hand side nor in a premise's own patterns.  For the observer's question
 this is freshness, since the label is one the extension adjoined. -/
-structure RulesAvoid (lang : LanguageDef) (forbidden : String) : Prop where
+structure RulesAvoid (lang : LanguageDef.Source) (forbidden : String) : Prop where
   /-- No right-hand side mentions it. -/
   rights : ∀ rule ∈ lang.rewrites, forbidden ∉ labels rule.right
   /-- No premise mentions it. -/
@@ -624,7 +620,7 @@ mutual
 right-hand side under the final bindings; the right-hand side does not mention
 the label, the match binds only labels of the source, and the premises are
 handled by the two statements below. -/
-theorem stepAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem stepAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {forbidden : String} (confined : EvaluatorAvoids base forbidden)
     (rules : RulesAvoid lang forbidden) :
     ∀ {fuel : Nat} {source target : Pattern},
@@ -644,7 +640,7 @@ theorem stepAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef}
       · exact finalAvoids inBindings
 
 /-- The premise-list form, congruence premises included. -/
-theorem premisesAt_avoids_full {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem premisesAt_avoids_full {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {forbidden : String} (confined : EvaluatorAvoids base forbidden)
     (rules : RulesAvoid lang forbidden) :
     ∀ {fuel : Nat} {initial : Bindings} {premises : List Premise} {final : Bindings},
@@ -660,7 +656,7 @@ theorem premisesAt_avoids_full {base : BasePremiseEvaluator} {lang : LanguageDef
 
 /-- The single-premise form.  Congruence is the case with content: it steps, and
 the step is handled by the statement above. -/
-theorem premiseAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem premiseAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {forbidden : String} (confined : EvaluatorAvoids base forbidden)
     (rules : RulesAvoid lang forbidden) :
     ∀ {fuel : Nat} {initial : Bindings} {premise : Premise} {final : Bindings},
@@ -709,7 +705,7 @@ of an authored rule, stepping inside the extension, could therefore reach an
 opening rule and carry a bundle back out.  Whether that can actually happen is
 open; it is not assumed away here. -/
 theorem authored_step_not_argsHeaded
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {constructor : String}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {constructor : String}
     (confined : EvaluatorAvoids base (argsLabel constructor))
     (cited : RulesAvoid lang (argsLabel constructor))
     {fuel : Nat} {source target : Pattern}
@@ -805,7 +801,7 @@ def absorbRule : RewriteRule where
   left := .collection .hashBag [.apply "A" []] (some "rest")
   right := .collection .hashBag [.apply "B" []] (some "rest")
 
-def absorbing : LanguageDef where
+def absorbing : LanguageDef.Source where
   name := "Absorbing"
   types := [TypeDecl.plain sortT]
   terms := [declA, declB, declC]
@@ -817,7 +813,7 @@ failure of freshness. -/
 theorem absorbing_fresh : AdministrativeFresh absorbing ["C"] := by
   decide +kernel
 
-def extended : LanguageDef := observerExtension absorbing .hashBag ["C"]
+def extended : LanguageDef.Source := observerExtension absorbing .hashBag ["C"]
 
 def askC : Pattern := .apply (askLabel "C") []
 def termA : Pattern := .apply "A" []
@@ -895,7 +891,7 @@ authored constructors -- and rho's join rule meets all three. -/
 
 /-- The conditions on an authored presentation that the two canaries showed are
 each needed.  Stated as a structure so an instance is checked once and carried. -/
-structure AuthoredRulesTame (lang : LanguageDef) (forbidden : String) : Prop where
+structure AuthoredRulesTame (lang : LanguageDef.Source) (forbidden : String) : Prop where
   /-- No premise takes a step.  `Smuggling` shows this cannot be dropped. -/
   noSteps : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises, ¬ IsCongruence premise
   /-- No premise mentions the forbidden label. -/
@@ -913,13 +909,13 @@ def IsVariable : Pattern → Bool
   | .fvar _ => true
   | _ => false
 
-def RigidHeads (lang : LanguageDef) : Prop :=
+def RigidHeads (lang : LanguageDef.Source) : Prop :=
   ∀ rule ∈ lang.rewrites, IsVariable rule.left = false
 
-instance (lang : LanguageDef) : Decidable (RigidHeads lang) := by
+instance (lang : LanguageDef.Source) : Decidable (RigidHeads lang) := by
   unfold RigidHeads; infer_instance
 
-theorem not_fvar_of_rigid {lang : LanguageDef} (rigid : RigidHeads lang)
+theorem not_fvar_of_rigid {lang : LanguageDef.Source} (rigid : RigidHeads lang)
     {rule : RewriteRule} (member : rule ∈ lang.rewrites) (name : String) :
     rule.left ≠ .fvar name := by
   intro shape
@@ -929,7 +925,7 @@ theorem not_fvar_of_rigid {lang : LanguageDef} (rigid : RigidHeads lang)
 
 /-- Whether a rule's left-hand side, if it is an application, names a declared
 constructor. -/
-def LeftHeadDeclared (lang : LanguageDef) (rule : RewriteRule) : Bool :=
+def LeftHeadDeclared (lang : LanguageDef.Source) (rule : RewriteRule) : Bool :=
   match rule.left with
   | .apply label _ => (lang.terms.map GrammarRule.label).contains label
   | _ => true
@@ -940,17 +936,17 @@ may match on an *application* -- so rigid -- whose head is a label the
 presentation never declared, and if that label happens to be one the observer
 adjoined, the rule answers the observer's own request.  `Citation` below exhibits
 exactly that, with freshness and rigidity both holding. -/
-def LeftHeadsDeclared (lang : LanguageDef) : Prop :=
+def LeftHeadsDeclared (lang : LanguageDef.Source) : Prop :=
   ∀ rule ∈ lang.rewrites, LeftHeadDeclared lang rule = true
 
-instance (lang : LanguageDef) : Decidable (LeftHeadsDeclared lang) := by
+instance (lang : LanguageDef.Source) : Decidable (LeftHeadsDeclared lang) := by
   unfold LeftHeadsDeclared; infer_instance
 
 /-- **Everything a presentation must satisfy for the observer's argument to run on
 it.**  Bundled rather than loose: the list reached five, every entry was found by
 a canary rather than chosen, and a theorem with five separate preconditions is
 easy to misapply by dropping one. -/
-structure ObserverSetting (base : BasePremiseEvaluator) (lang : LanguageDef)
+structure ObserverSetting (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (cut : CollType) (opened : List String) (constructor : String) : Prop where
   /-- The adjoined vocabulary is not already declared. -/
   fresh : AdministrativeFresh lang opened
@@ -971,7 +967,7 @@ reaches the bundle exactly when the term is an application of the constructor at
 the declared arity -- the match-level `openingRule_match_iff`, now at the level
 the step relation works at, and on a whole presentation rather than one rule. -/
 theorem reads_head_iff
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {constructor : String}
     (setting : ObserverSetting base lang cut opened constructor)
     {declaration : GrammarRule} (declMember : declaration ∈ openedRules lang opened)
@@ -1022,7 +1018,7 @@ application then its head is declared, while the request's head is adjoined, and
 freshness separates the two; and every other left-hand side shape cannot match an
 application at all. -/
 theorem authored_no_match_adjoined_head
-    (lang : LanguageDef) (opened : List String)
+    (lang : LanguageDef.Source) (opened : List String)
     (fresh : AdministrativeFresh lang opened)
     (rigid : RigidHeads lang) (cited : LeftHeadsDeclared lang)
     {label : String} (adjoined : label ∈ adjoinedLabels lang opened)
@@ -1051,7 +1047,7 @@ theorem authored_no_match_adjoined_head
 own rules.**  This is the inversion the descent needs on its side: whatever
 answers a request, it is the kit answering, not the presentation. -/
 theorem instrument_step_is_adjoined
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) (fresh : AdministrativeFresh lang opened)
     (rigid : RigidHeads lang) (cited : LeftHeadsDeclared lang)
     {label : String} (adjoined : label ∈ adjoinedLabels lang opened)
@@ -1105,7 +1101,7 @@ theorem adjoined_projection_match_forces (cut : CollType)
 projection rule for that constructor at that index, and nothing else: not an
 authored rule, and not another member of the kit. -/
 theorem projection_step_forces
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) (fresh : AdministrativeFresh lang opened)
     (rigid : RigidHeads lang) (cited : LeftHeadsDeclared lang)
     {constructor : String} {index : Nat} {arguments : List Pattern} {target : Pattern}
@@ -1130,7 +1126,7 @@ inversion says which rule answered; `projectionRule_delivers_of_match` says what
 it handed back, for the bindings the inversion actually supplies rather than for
 a binding list exhibited separately.  Together they are the descent step. -/
 theorem projection_response
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {constructor : String}
     (setting : ObserverSetting base lang cut opened constructor)
     {index : Nat} {arguments : List Pattern} {target : Pattern}
@@ -1221,7 +1217,7 @@ The companion of `projection_response` on the other instrument: a step out of th
 cut that reaches a bundle used the opening rule, and the opening rule delivers the
 arguments it read. -/
 theorem opening_response
-    (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+    (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {constructor : String}
     (setting : ObserverSetting base lang cut opened constructor)
     {declaration : GrammarRule} (declMember : declaration ∈ openedRules lang opened)
@@ -1273,7 +1269,7 @@ theorem opening_response
 /-- **The bisimulation the instruments induce.**  Not a reduction bisimilarity:
 every clause names the instrument, and the barb clause names what the instruments
 are for. -/
-structure IsInstrumentBisimulation (base : BasePremiseEvaluator) (lang : LanguageDef)
+structure IsInstrumentBisimulation (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (cut : CollType) (opened : List String) (R : Pattern → Pattern → Prop) : Prop where
   /-- A response on the left is matched on the right, under the same instrument. -/
   forward : ∀ {left right : Pattern}, R left right →
@@ -1293,7 +1289,7 @@ structure IsInstrumentBisimulation (base : BasePremiseEvaluator) (lang : Languag
 
 /-- **Positive: the notion is inhabited.**  Equality is an instrument
 bisimulation, so the definition is not vacuous. -/
-theorem isInstrumentBisimulation_eq (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem isInstrumentBisimulation_eq (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (cut : CollType) (opened : List String) :
     IsInstrumentBisimulation base lang cut opened Eq where
   forward := by rintro left right rfl instrument next step; exact ⟨next, step, rfl⟩
@@ -1320,7 +1316,7 @@ is; it answers with a bundle.  The right term must answer the same instrument,
 and the barb says its answer is a bundle of the same constructor, so by
 `reads_head_iff` the right term is an application of that constructor too. -/
 theorem head_agreement
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
     {opened : List String} {R : Pattern → Pattern → Prop}
     (bisim : IsInstrumentBisimulation base lang cut opened R)
     {constructor : String}
@@ -1366,7 +1362,7 @@ an oversight of this proof but of the kit: projecting one would hand back an ope
 body whose sort the presentation does not declare.  So the descent reaches exactly
 the positions the observer can actually read. -/
 theorem argument_agreement
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
     {opened : List String} {R : Pattern → Pattern → Prop}
     (bisim : IsInstrumentBisimulation base lang cut opened R)
     {constructor : String}
@@ -1456,7 +1452,7 @@ adjunctions of the same kind the extension already performs.  Until they exist
 this theorem should be read as naming what the kit can reach, which is not yet the
 calculus. -/
 
-theorem getLabel_mem_adjoinedLabels (lang : LanguageDef) (opened : List String)
+theorem getLabel_mem_adjoinedLabels (lang : LanguageDef.Source) (opened : List String)
     {declaration : GrammarRule} (declMember : declaration ∈ openedRules lang opened)
     {position : Nat × String} (projectable : position ∈ projectablePositions declaration) :
     getLabel declaration.label position.1 ∈ adjoinedLabels lang opened := by
@@ -1464,7 +1460,7 @@ theorem getLabel_mem_adjoinedLabels (lang : LanguageDef) (opened : List String)
   simp only [instrumentLabels, List.mem_cons, List.mem_map]
   exact Or.inr (Or.inr (Or.inr ⟨position, projectable, rfl⟩))
 
-def ReadableHead (lang : LanguageDef) (opened : List String)
+def ReadableHead (lang : LanguageDef.Source) (opened : List String)
     (label : String) (arguments : List Pattern) : Prop :=
   ∃ declaration ∈ openedRules lang opened, declaration.label = label ∧
     declaration.params.length = arguments.length ∧
@@ -1472,19 +1468,19 @@ def ReadableHead (lang : LanguageDef) (opened : List String)
       ∃ position ∈ projectablePositions declaration, position.1 = index
 
 mutual
-def ReadableByKit (lang : LanguageDef) (opened : List String) : Pattern → Prop
+def ReadableByKit (lang : LanguageDef.Source) (opened : List String) : Pattern → Prop
   | .apply label arguments =>
       ReadableHead lang opened label arguments ∧
         ReadableByKitList lang opened arguments
   | _ => False
 
-def ReadableByKitList (lang : LanguageDef) (opened : List String) : List Pattern → Prop
+def ReadableByKitList (lang : LanguageDef.Source) (opened : List String) : List Pattern → Prop
   | [] => True
   | pattern :: rest =>
       ReadableByKit lang opened pattern ∧ ReadableByKitList lang opened rest
 end
 
-theorem readableByKitList_mem {lang : LanguageDef} {opened : List String}
+theorem readableByKitList_mem {lang : LanguageDef.Source} {opened : List String}
     {patterns : List Pattern} (readable : ReadableByKitList lang opened patterns)
     {pattern : Pattern} (member : pattern ∈ patterns) :
     ReadableByKit lang opened pattern := by
@@ -1495,7 +1491,7 @@ theorem readableByKitList_mem {lang : LanguageDef} {opened : List String}
       · exact readable.1
       · exact ih readable.2 inTail
 
-theorem readableByKit_headed {lang : LanguageDef} {opened : List String}
+theorem readableByKit_headed {lang : LanguageDef.Source} {opened : List String}
     {term : Pattern} (readable : ReadableByKit lang opened term) :
     HasOperationHead (lang.terms.map GrammarRule.label) term := by
   cases term
@@ -1506,7 +1502,7 @@ theorem readableByKit_headed {lang : LanguageDef} {opened : List String}
   all_goals exact readable.elim
 
 mutual
-theorem readableByKit_labels {lang : LanguageDef} {opened : List String} :
+theorem readableByKit_labels {lang : LanguageDef.Source} {opened : List String} :
     ∀ (term : Pattern), ReadableByKit lang opened term →
       labels term ⊆ lang.terms.map GrammarRule.label
   | .apply label arguments, readable => by
@@ -1522,7 +1518,7 @@ theorem readableByKit_labels {lang : LanguageDef} {opened : List String} :
   | .subst _ _, readable => readable.elim
   | .collection _ _ _, readable => readable.elim
 
-theorem readableByKitList_labels {lang : LanguageDef} {opened : List String} :
+theorem readableByKitList_labels {lang : LanguageDef.Source} {opened : List String} :
     ∀ (patterns : List Pattern), ReadableByKitList lang opened patterns →
       labelsList patterns ⊆ lang.terms.map GrammarRule.label
   | [], _ => by simp
@@ -1534,7 +1530,7 @@ theorem readableByKitList_labels {lang : LanguageDef} {opened : List String} :
 end
 
 theorem reconstruction
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
     {opened : List String} {R : Pattern → Pattern → Prop}
     (bisim : IsInstrumentBisimulation base lang cut opened R)
     (settings : ∀ constructor : String,
@@ -1632,7 +1628,7 @@ def drainRule : RewriteRule where
   left := .collection .hashBag [.fvar "z", .apply "W" []] none
   right := .fvar "y"
 
-def carrier : LanguageDef where
+def carrier : LanguageDef.Source where
   name := "Carrier"
   types := [TypeDecl.plain sortT]
   terms := [declC, declW]
@@ -1642,7 +1638,7 @@ def carrier : LanguageDef where
 /-- Freshness holds, so the failure is not a failure of freshness. -/
 theorem carrier_fresh : AdministrativeFresh carrier ["C"] := by decide +kernel
 
-def extended : LanguageDef := observerExtension carrier .hashBag ["C"]
+def extended : LanguageDef.Source := observerExtension carrier .hashBag ["C"]
 
 def askC : Pattern := .apply (askLabel "C") []
 def termW : Pattern := .apply "W" []
@@ -1728,7 +1724,7 @@ def catchAll : RewriteRule where
   left := .fvar "x"
   right := .apply "Z" []
 
-def carrier : LanguageDef where
+def carrier : LanguageDef.Source where
   name := "Carrier"
   types := [TypeDecl.plain sortT]
   terms := [declC, declW, declZ]
@@ -1737,7 +1733,7 @@ def carrier : LanguageDef where
 
 theorem carrier_fresh : AdministrativeFresh carrier ["C"] := by decide +kernel
 
-def extended : LanguageDef := observerExtension carrier .hashBag ["C"]
+def extended : LanguageDef.Source := observerExtension carrier .hashBag ["C"]
 
 def evaluator : BasePremiseEvaluator := engineBasePremises RelationEnv.empty
 
@@ -1811,7 +1807,7 @@ def impostor : RewriteRule where
   left := .apply (getLabel "C" 0) [.fvar "x"]
   right := .apply "Z" []
 
-def carrier : LanguageDef where
+def carrier : LanguageDef.Source where
   name := "Carrier"
   types := [TypeDecl.plain sortT]
   terms := [declC, declW, declZ]
@@ -1825,7 +1821,7 @@ theorem carrier_rigid : RigidHeads carrier := by decide +kernel
 /-- And yet it is not cited: that is the condition it violates. -/
 theorem carrier_not_cited : ¬ LeftHeadsDeclared carrier := by decide +kernel
 
-def extended : LanguageDef := observerExtension carrier .hashBag ["C"]
+def extended : LanguageDef.Source := observerExtension carrier .hashBag ["C"]
 
 def evaluator : BasePremiseEvaluator := engineBasePremises RelationEnv.empty
 

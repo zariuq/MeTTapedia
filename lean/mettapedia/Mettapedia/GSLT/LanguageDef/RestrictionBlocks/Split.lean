@@ -240,7 +240,7 @@ theorem second_part_renaming (parts : SplitParts count first second) {component 
 
 section Drop
 
-variable {language : LanguageDef} {block : Block} [laws : BlockSignature language block]
+variable {language : LanguageDef.Source} {block : Block} [laws : BlockSignature language block]
 
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext)
 

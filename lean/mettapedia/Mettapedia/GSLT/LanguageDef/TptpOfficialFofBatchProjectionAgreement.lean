@@ -687,7 +687,7 @@ def canonicalRolePattern (role : FormulaRole)
 
 /-- A prepared official source is projection-ready exactly when its retained
 role syntax is one of the two official lower-word presentations implemented by
-the projection LanguageDef.  This is representation evidence, not semantic
+the projection LanguageDef.Source.  This is representation evidence, not semantic
 authority: the decoded `FormulaRole` and its polarity remain independently
 established by `PreparedSource`. -/
 structure PreparedProjection where

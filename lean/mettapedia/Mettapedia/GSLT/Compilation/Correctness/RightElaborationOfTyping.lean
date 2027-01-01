@@ -50,7 +50,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaborati
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification
 open Mettapedia.GSLT.Compilation.Correctness.LeftElaborationAtFiring (boundPosition?_isSome)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-! ## Patterns whose collections are vectors -/
 
@@ -536,8 +536,8 @@ def pushRule : RewriteRule :=
     left := .collection .vec [] (some "R"), right := .collection .vec [.apply "Zero" []] (some "R"),
     bindings := some restSpec }
 
-def controlLanguage : LanguageDef :=
-  LanguageDef.ofCore "right-elaboration-controls" ["T", "U"] [boxDeclaration, zeroDeclaration] []
+def controlLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "right-elaboration-controls" ["T", "U"] [boxDeclaration, zeroDeclaration] []
     [reboxRule, bagRule, pushRule]
 
 def reboxIndex : Fin controlLanguage.rewrites.length := ⟨0, by decide⟩
@@ -602,8 +602,8 @@ def zeroRule : RewriteRule :=
   { name := "stay", typeContext := [], premises := [], left := .apply "Zero" [], right := .apply "Zero" [],
     bindings := some emptySpec }
 
-def repeatedLanguage : LanguageDef :=
-  LanguageDef.ofCore "repeated-label-controls" ["T", "U"] [zeroDeclaration, otherZeroDeclaration] [] [zeroRule]
+def repeatedLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "repeated-label-controls" ["T", "U"] [zeroDeclaration, otherZeroDeclaration] [] [zeroRule]
 
 def zeroIndex : Fin repeatedLanguage.rewrites.length := ⟨0, by decide⟩
 
@@ -642,8 +642,8 @@ def doubleRule : RewriteRule :=
   { name := "double", typeContext := [], premises := [], left := .collection .vec [.apply "Zero" []] none,
     right := .collection .vec [.apply "Zero" [], .apply "Zero" []] none, bindings := some emptySpec }
 
-def carrierLanguage : LanguageDef :=
-  LanguageDef.ofCore "vector-carrier-controls" ["T", "L"] [zeroDeclaration, listDeclaration, seqDeclaration] []
+def carrierLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "vector-carrier-controls" ["T", "L"] [zeroDeclaration, listDeclaration, seqDeclaration] []
     [doubleRule]
 
 def doubleIndex : Fin carrierLanguage.rewrites.length := ⟨0, by decide⟩

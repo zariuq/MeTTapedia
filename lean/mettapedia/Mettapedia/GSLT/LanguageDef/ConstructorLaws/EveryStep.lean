@@ -27,7 +27,7 @@ open RestMatching (restSplice_top)
 
 section Complete
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {laws : Laws}
 
 /-! ## The members are a context -/
 

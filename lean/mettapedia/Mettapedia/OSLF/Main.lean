@@ -666,7 +666,7 @@ OSLF/
 │   ├── DerivedModalities.lean     -- Derived ◇/□ from adjoint triple (0 sorries)
 │   ├── CategoryBridge.lean        -- Categorical lift: GaloisConnection → Adjunction
 │   ├── FULLStatus.lean            -- FULL-OSLF done/missing tracker
-│   ├── TypeSynthesis.lean         -- LanguageDef → OSLFTypeSystem (auto Galois)
+│   ├── TypeSynthesis.lean         -- LanguageDef.Source → OSLFTypeSystem (auto Galois)
 │   ├── ScopedTypeSynthesis.lean   -- Fixed-input interpreted rules modulo equations
 │   ├── SchematicReduction.lean    -- Framed guard requests and locally complete edge decisions
 │   ├── GeneratedTyping.lean       -- Generated typing rules from grammar
@@ -674,14 +674,14 @@ OSLF/
 │   ├── PetriNetInstance.lean      -- Petri net OSLF instance (3rd, binder-free)
 │   ├── TinyMLInstance.lean        -- CBV λ-calculus + booleans/pairs/thunks (4th, multi-sort)
 │   ├── MeTTaMinimalInstance.lean  -- MeTTa state client (eval/unify/chain/collapse/superpose/return)
-│   ├── ConstructorCategory.lean   -- Sort quiver + free category from LanguageDef
+│   ├── ConstructorCategory.lean   -- Sort quiver + free category from LanguageDef.Source
 │   ├── ConstructorFibration.lean  -- SubobjectFibration + ChangeOfBase over constructors
 │   ├── ModalEquivalence.lean      -- Constructor change-of-base ↔ OSLF modalities
 │   ├── DerivedTyping.lean         -- Generic typing rules from categorical structure
 │   ├── PLNSelectorGSLT.lean       -- Core PLN selector rules as OSLF/GSLT rewrite system
 │   └── BeckChevalleyOSLF.lean    -- Substitution ↔ change-of-base (Beck-Chevalley)
 ├── MeTTaIL/
-│   ├── Syntax.lean          -- LanguageDef AST (types, terms, equations, rewrites)
+│   ├── Syntax.lean          -- LanguageDef.Source AST (types, terms, equations, rewrites)
 │   ├── Semantics.lean       -- InterpObj, pattern interpretation
 │   ├── Substitution.lean    -- Capture-avoiding substitution
 │   ├── Match.lean           -- Generic pattern matching (multiset, locally nameless)
@@ -744,7 +744,7 @@ export Mettapedia.OSLF.MeTTaIL.Syntax (
   Premise
   Equation
   RewriteRule
-  LanguageDef
+  LanguageDef.Source
   rhoCalc
 )
 

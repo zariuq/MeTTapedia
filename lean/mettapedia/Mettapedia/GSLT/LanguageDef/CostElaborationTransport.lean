@@ -3,6 +3,7 @@ module
 public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
 public import Mettapedia.GSLT.LanguageDef.EquationOccurrence
 public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-!
 # Fiber transport for proof-relevant Cost decorations
@@ -61,12 +62,12 @@ def mapCostStatic (source : CIGSLT) (color : CostStaticColor)
           BindingsCoverPattern initialBindings equation.1.right := by
         intro name rightMembership
         apply leftCovered name
-        simpa [LanguageDef.patternFvarNames_nil] using
+        simpa [LanguageDef.Source.patternFvarNames_nil] using
           rightFvar_mem_left_of_validatedEquation_noPremises
             source.theory.presentation.presentation.language
             source.theory.presentation.presentation.valid equation.1
             equation.2 retypable.premiseFree name
-            (by simpa [LanguageDef.patternFvarNames_nil] using rightMembership)
+            (by simpa [LanguageDef.Source.patternFvarNames_nil] using rightMembership)
       refine .forward fuel
         ⟨costStaticEquationDecl source color equation.1,
           costStaticEquationDecl_mem source color equation.1 equation.2⟩
@@ -111,7 +112,7 @@ def mapCostStatic (source : CIGSLT) (color : CostStaticColor)
         intro name leftMembership
         apply rightCovered name
         exact
-          LanguageDef.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
+          LanguageDef.Source.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
             source.theory.presentation.presentation.language
             source.theory.executionProfile.relationModes
             source.sourceExecutionFlowErrors_eq_nil equation.1 equation.2

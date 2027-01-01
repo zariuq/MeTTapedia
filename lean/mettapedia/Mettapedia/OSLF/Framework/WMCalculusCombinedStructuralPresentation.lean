@@ -37,8 +37,8 @@ retained on its authored rule. -/
 def extensionComputations : List RewriteRule :=
   [ruleOverlapExtract, ruleForgetOutside, ruleForgetIdempotent]
 
-def combinedStructuralLanguageDef : LanguageDef :=
-  LanguageDef.ofCore "WMCalculusCombinedStructural"
+def combinedStructuralLanguageDef : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "WMCalculusCombinedStructural"
     ["State", "Query", "BinaryEvidence", "Overlap", "Scope"]
     [reviseDecl, extractDecl, combineDecl, evidenceZeroDecl,
       overlapMergeDecl, overlapFactorDecl, overlapCorrectDecl, forgetDecl]
@@ -46,8 +46,8 @@ def combinedStructuralLanguageDef : LanguageDef :=
     (computationalRules ++ extensionComputations ++ coreCongruenceRules ++
       combinedExtensionCongruenceRules)
 
-private def checkedSignature : LanguageDef :=
-  LanguageDef.ofCore "WMCalculusCombinedSignature"
+private def checkedSignature : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "WMCalculusCombinedSignature"
     ["State", "Query", "BinaryEvidence", "Overlap", "Scope"]
     [reviseDecl, extractDecl, combineDecl, evidenceZeroDecl,
       overlapMergeDecl, overlapFactorDecl, overlapCorrectDecl, forgetDecl] [] []
@@ -92,32 +92,32 @@ private theorem sameRewriteSignatureValidation (rule : RewriteRule) :
 private theorem checked_combineComm :
     combinedStructuralLanguageDef.validateEquation combineCommEquation = [] := by
   rw [sameEquationSignatureValidation]
-  simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
+  simp only [LanguageDef.Source.validateEquation, LanguageDef.Source.validateRulePatterns,
     checkedSignature_typeNames, checkedSignature_terms, combineCommEquation,
-    LanguageDef.patternFvarNames]
+    LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 private theorem checked_combineAssoc :
     combinedStructuralLanguageDef.validateEquation combineAssocEquation = [] := by
   rw [sameEquationSignatureValidation]
-  simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
+  simp only [LanguageDef.Source.validateEquation, LanguageDef.Source.validateRulePatterns,
     checkedSignature_typeNames, checkedSignature_terms, combineAssocEquation,
-    LanguageDef.patternFvarNames]
+    LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 private theorem checked_combineZero :
     combinedStructuralLanguageDef.validateEquation combineZeroEquation = [] := by
   rw [sameEquationSignatureValidation]
-  simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
+  simp only [LanguageDef.Source.validateEquation, LanguageDef.Source.validateRulePatterns,
     checkedSignature_typeNames, checkedSignature_terms, combineZeroEquation,
-    LanguageDef.patternFvarNames]
+    LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 private theorem checked_existingTerm (term : GrammarRule)
     (member : term ∈ combinedStructuralLanguageDef.terms) :
     combinedStructuralLanguageDef.validateTerm term = [] := by
   rw [sameTermValidation]
-  exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil _ combined_validation
+  exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil _ combined_validation
     term (by
       change term ∈ [reviseDecl, extractDecl, combineDecl, evidenceZeroDecl,
         overlapMergeDecl, overlapFactorDecl, overlapCorrectDecl, forgetDecl] at member
@@ -129,24 +129,24 @@ private theorem checked_existingRewrite (rule : RewriteRule)
     (member : rule ∈ (wmExtVertexLanguageDef combinedVertex).rewrites) :
     combinedStructuralLanguageDef.validateRewrite rule = [] := by
   rw [sameRewriteValidation]
-  exact LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil _ combined_validation
+  exact LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil _ combined_validation
     rule member
 
 theorem combinedStructural_validation :
     combinedStructuralLanguageDef.validate = [] := by
   have termRows : combinedStructuralLanguageDef.terms.flatMap
-      (LanguageDef.validateTerm combinedStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateTerm combinedStructuralLanguageDef) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro term member
     exact checked_existingTerm term member
   have equationRows : combinedStructuralLanguageDef.equations.flatMap
-      (LanguageDef.validateEquation combinedStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateEquation combinedStructuralLanguageDef) = [] := by
     change [combineCommEquation, combineAssocEquation, combineZeroEquation].flatMap
-      (LanguageDef.validateEquation combinedStructuralLanguageDef) = []
+      (LanguageDef.Source.validateEquation combinedStructuralLanguageDef) = []
     simp only [List.flatMap_cons, List.flatMap_nil, checked_combineComm,
       checked_combineAssoc, checked_combineZero, List.nil_append]
   have computationalRows : computationalRules.flatMap
-      (LanguageDef.validateRewrite combinedStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateRewrite combinedStructuralLanguageDef) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro rule member
     apply checked_existingRewrite
@@ -158,7 +158,7 @@ theorem combinedStructural_validation :
       [ruleForgetOutside, ruleForgetIdempotent]
     simp [memberCore]
   have extensionRows : extensionComputations.flatMap
-      (LanguageDef.validateRewrite combinedStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateRewrite combinedStructuralLanguageDef) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro rule member
     apply checked_existingRewrite
@@ -170,27 +170,27 @@ theorem combinedStructural_validation :
       or_false]
     tauto
   have coreCongruenceRows : coreCongruenceRules.flatMap
-      (LanguageDef.validateRewrite combinedStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateRewrite combinedStructuralLanguageDef) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro rule member
     rw [sameRewriteSignatureValidation]
     simp only [coreCongruenceRules, List.mem_cons, List.not_mem_nil,
       or_false] at member
     rcases member with rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp only [LanguageDef.validateRewrite,
+      simp only [LanguageDef.Source.validateRewrite,
         ruleReviseCongLeft, ruleReviseCongRight, ruleExtractCongLeft,
         ruleExtractCongRight, ruleCombineCongLeft, ruleCombineCongRight,
         congruencePatternChecks_eq] <;>
       decide +kernel
   have extensionCongruenceRows : combinedExtensionCongruenceRules.flatMap
-      (LanguageDef.validateRewrite combinedStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateRewrite combinedStructuralLanguageDef) = [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro rule member
     rw [sameRewriteSignatureValidation]
     simp only [combinedExtensionCongruenceRules, List.mem_cons,
       List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp only [LanguageDef.validateRewrite,
+      simp only [LanguageDef.Source.validateRewrite,
         ruleOverlapMergeCongLeft, ruleOverlapMergeCongRight,
         ruleOverlapFactorCongFirst, ruleOverlapFactorCongSecond,
         ruleOverlapFactorCongQuery, ruleOverlapCorrectCongFirst,
@@ -199,13 +199,13 @@ theorem combinedStructural_validation :
         congruencePatternChecks_eq] <;>
       decide +kernel
   have rewriteRows : combinedStructuralLanguageDef.rewrites.flatMap
-      (LanguageDef.validateRewrite combinedStructuralLanguageDef) = [] := by
+      (LanguageDef.Source.validateRewrite combinedStructuralLanguageDef) = [] := by
     change (computationalRules ++ extensionComputations ++ coreCongruenceRules ++
       combinedExtensionCongruenceRules).flatMap
-        (LanguageDef.validateRewrite combinedStructuralLanguageDef) = []
+        (LanguageDef.Source.validateRewrite combinedStructuralLanguageDef) = []
     simp only [List.flatMap_append, computationalRows, extensionRows,
       coreCongruenceRows, extensionCongruenceRows, List.nil_append]
-  unfold LanguageDef.validate
+  unfold LanguageDef.Source.validate
   simp only [termRows, equationRows, rewriteRows, List.append_nil]
   decide +kernel
 

@@ -120,7 +120,7 @@
 (= (mm0:includes:hex-path $file $text $position $size $pieces)
    (if (<= (+ $position 4) $size)
      (let $digits (str:byte-slice $text (+ $position 2) (+ $position 4))
-       (case (str:all-in? xdigit $digits)
+       (case (str:is-all-in xdigit $digits)
          ((True
            (let* (($spelling (str:concat "\\x" $digits))
                   ($decoded (str:unescape metta $spelling))

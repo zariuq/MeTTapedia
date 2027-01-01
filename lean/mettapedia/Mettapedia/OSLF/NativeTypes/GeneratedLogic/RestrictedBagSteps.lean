@@ -29,7 +29,7 @@ open ScopedBags (scope Delegates)
 open ScopedBags.Frames (bag)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff)
 
-variable {language : LanguageDef} {b : Block} {carrier : GrammarRule}
+variable {language : LanguageDef.Source} {b : Block} {carrier : GrammarRule}
     {free : FreeTypeContext} {bound : List TypeExpr} {env : RelationEnv}
     {r : RewriteRule} {s t : Pattern} {inputs outputs : List Pattern} {rest : String}
     {i : ℕ} {initial final : Bindings} {ws : List Witness}
@@ -64,7 +64,7 @@ namespace Profile
 
 variable (profile : Profile language b carrier)
 
-def Realized (language : LanguageDef) (b : Block) (free : FreeTypeContext) (bound : List TypeExpr)
+def Realized (language : LanguageDef.Source) (b : Block) (free : FreeTypeContext) (bound : List TypeExpr)
     (s : Pattern) (w : Witness) (t : Pattern) : Prop :=
   HasType language free bound t (.base b.proc) ∧ isObjectPattern t = true ∧
     ∃ count, ∃ selected : Selected language b, ∃ kept seen : List Pattern,

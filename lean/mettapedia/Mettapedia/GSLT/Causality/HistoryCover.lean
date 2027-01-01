@@ -16,7 +16,7 @@ places that object in the category of GSLTs:
 * `Element.forget` is `π` on `toWriter`.
 
 Reversible (backward) steps stay in `Trace.ReversibleStep`.  They are a path
-category, not a second GSLT of stored history.  No LanguageDef.
+category, not a second GSLT of stored history.  No LanguageDef.Source.
 -/
 
 @[expose] public section

@@ -29,7 +29,7 @@ open SourceSExprPatternInstantiation (pattern patternList)
 open SourceSExprPatternCodec (encode)
 open scoped Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredWake", types := [], terms := [], equations := [],
     rewrites := PlainBnfHeapSourceExecution.language.rewrites ++
       PlainBnfReadinessSourceExecution.language.rewrites ++

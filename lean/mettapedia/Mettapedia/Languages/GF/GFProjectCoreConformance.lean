@@ -27,7 +27,7 @@ are intentionally regression-style:
 
 - load the generated English and Czech abstract signatures,
 - confirm the abstract function layer is identical,
-- build syntax-only `LanguageDef`s,
+- build syntax-only `LanguageDef.Source`s,
 - verify zero equations / zero rewrites / clean validation,
 - check a few real core terms against both signatures,
 - confirm the syntax-only lane still has no executable reductions.
@@ -67,10 +67,10 @@ private def sortedFunNames (sig : GrammarSig) : List String :=
 private def sortedCatNames (sig : GrammarSig) : List String :=
   sig.categories.qsort (fun a b => a < b) |>.toList
 
-private def sortedTypeNames (lang : LanguageDef) : List String :=
+private def sortedTypeNames (lang : LanguageDef.Source) : List String :=
   (lang.types.map (fun t => t.name)).toArray.qsort (fun a b => a < b) |>.toList
 
-private def sortedTermNames (lang : LanguageDef) : List String :=
+private def sortedTermNames (lang : LanguageDef.Source) : List String :=
   (lang.terms.map GrammarRule.label).toArray.qsort (fun a b => a < b) |>.toList
 
 private def checkedPattern? (sig : GrammarSig) (t : RawTerm) : Option Pattern :=
@@ -147,29 +147,29 @@ private def runProjectCoreSummary : IO Unit := do
   ensureBool "project-core abstract categories align"
     (sortedCatNames engSig == sortedCatNames czeSig)
 
-  ensureEq "project-core LanguageDef type count (Eng)"
+  ensureEq "project-core LanguageDef.Source type count (Eng)"
     (toString engLang.types.length) "90"
-  ensureEq "project-core LanguageDef type count (Cze)"
+  ensureEq "project-core LanguageDef.Source type count (Cze)"
     (toString czeLang.types.length) "90"
-  ensureEq "project-core LanguageDef term count (Eng)"
+  ensureEq "project-core LanguageDef.Source term count (Eng)"
     (toString engLang.terms.length) "384"
-  ensureEq "project-core LanguageDef term count (Cze)"
+  ensureEq "project-core LanguageDef.Source term count (Cze)"
     (toString czeLang.terms.length) "384"
-  ensureEq "project-core LanguageDef rewrite count (Eng)"
+  ensureEq "project-core LanguageDef.Source rewrite count (Eng)"
     (toString engLang.rewrites.length) "0"
-  ensureEq "project-core LanguageDef rewrite count (Cze)"
+  ensureEq "project-core LanguageDef.Source rewrite count (Cze)"
     (toString czeLang.rewrites.length) "0"
-  ensureEq "project-core LanguageDef equation count (Eng)"
+  ensureEq "project-core LanguageDef.Source equation count (Eng)"
     (toString engLang.equations.length) "0"
-  ensureEq "project-core LanguageDef equation count (Cze)"
+  ensureEq "project-core LanguageDef.Source equation count (Cze)"
     (toString czeLang.equations.length) "0"
   ensureBool "project-core type inventories align after lowering"
     (sortedTypeNames engLang == sortedTypeNames czeLang)
   ensureBool "project-core term inventories align after lowering"
     (sortedTermNames engLang == sortedTermNames czeLang)
-  ensureBool "project-core Eng validates cleanly" (LanguageDef.validate engLang == [])
-  ensureBool "project-core Cze validates cleanly" (LanguageDef.validate czeLang == [])
-  ensureBool "project-core rendered LanguageDef agrees across Eng/Cze"
+  ensureBool "project-core Eng validates cleanly" (LanguageDef.Source.validate engLang == [])
+  ensureBool "project-core Cze validates cleanly" (LanguageDef.Source.validate czeLang == [])
+  ensureBool "project-core rendered LanguageDef.Source agrees across Eng/Cze"
     (Export.renderLanguage engLang == Export.renderLanguage czeLang)
 
 private def runProjectCoreExamples : IO Unit := do

@@ -63,7 +63,7 @@ def relates (relation source target : Pattern) : Pattern :=
 def mapRel (relation sources targets : Pattern) : Pattern :=
   .apply "MIL.MapRel" [relation, sources, targets]
 
-def listRelationLanguage : LanguageDef :=
+def listRelationLanguage : LanguageDef.Source :=
   { name := "prime-mil-native-list-relator"
     types := [TypeDecl.plain "MILValue"]
     terms :=
@@ -84,13 +84,13 @@ def baseDefinition : CalculusLanguageDef :=
 
 private theorem listRelationLanguage_validate :
     listRelationLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly listRelationLanguage <;>
-    simp [listRelationLanguage, valueConstructor, LanguageDef.typeNames,
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly listRelationLanguage <;>
+    simp [listRelationLanguage, valueConstructor, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem baseDefinition_valid :
     baseDefinition.isValid = true := by
-  have hvalidate : baseDefinition.toLanguageDef.validate = [] := by
+  have hvalidate : baseDefinition.toSource.validate = [] := by
     simpa [baseDefinition] using listRelationLanguage_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]
@@ -149,7 +149,7 @@ theorem learned_policy :
 
 theorem learned_target_valid :
     (learnedDelta.apply base.1).isValid = true := by
-  have hvalidate : (learnedDelta.apply base.1).toLanguageDef.validate = [] := by
+  have hvalidate : (learnedDelta.apply base.1).toSource.validate = [] := by
     simpa [learnedDelta, CalculusLanguageExtension.apply, base,
       baseDefinition] using listRelationLanguage_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules

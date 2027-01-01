@@ -43,6 +43,173 @@ Theories* (2008) for the graph-model / Böhm-tree core, and G. Meredith,
 path-integral superstructure. **OSLF takes a GSLT as input** and builds its
 modal and Galois type theory from the presentation.
 
+## Writing a language and checking its core
+
+[`LanguageDef L`](LanguageDef/Authoring.lean) is a language with a layer
+of declarations. The parameter `L` determines the type of the base and
+which declarations belong to that base. There is no default layer.
+
+| What the caller has | Lean type |
+|---|---|
+| An unchecked name, sorts, constructors, equations and rules | [`LanguageDef.Source`](../OSLF/MeTTaIL/Syntax.lean) |
+| Resolved binders and checked, ordered clauses | [`CoreLanguageDef`](../OSLF/MeTTaIL/CoreLanguageDef.lean) |
+| A base paired with its declarations | [`LanguageDef L`](LanguageDef/Authoring.lean) |
+
+Call `source.toCore` to check the source. Keep the successful result for
+execution. Its `.presentation` reconstructs the resolved source for
+observers that refer to the author's relations. For a checked core `c`,
+`languageDef! (c)` gives a language with no additional declarations.
+To combine two layers, write
+`languageDef! (c) with layer (L) { x } and layer (R) { y }`.
+The result has type `LanguageDef (L.product R)`. Its `.base` is exactly `c`,
+and `.extension` is the pair of declarations. With no layers there is only
+the empty document, so storing the base suffices. For a source layer,
+[`L.onCore`](LanguageDef/CheckedLayers.lean) uses the resolved presentation
+of each core. For a document `d : LanguageDef L` over source syntax, the call
+`d.toCore transport` checks the source and then transports its declarations
+to the resolved spelling. The error indicates which of those two steps
+failed. [`LanguageDef.toCore_iff`](LanguageDef/CheckedLayers.lean)
+specifies the exact core and payload of a successful result. Use
+`d.lower` when the declarations themselves change type.
+
+In a [portable module](LanguageDef/ModuleFormat/Portable.lean),
+`LanguageDefV3` holds a schema name, a `LanguageDefV2` source record
+and declarations for that source. The reader checks the schema before
+decoding those declarations. Issuing a checked core is a separate step.
+
+The [coin example](Control/StrategyExamples.lean) attaches two different
+[strategy catalogues](Control/StrategyLayer.lean) to one checked language.
+In `tossBoth`, the caller chooses to toss and the environment can reply
+with either face. In `chooseFace`, the caller can ask for heads directly.
+`same_moves` proves both catalogues give the same steps after forgetting
+the commands. `control_matters` distinguishes their winning regions.
+
+An author can use rule names before a core exists. Import
+[`Mettapedia.GSLT.Control.StrategyExamples`](Control/StrategyExamples.lean)
+and try the same toss with both rules under one command.
+
+```lean
+import Mettapedia.GSLT.Control.StrategyExamples
+
+open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.GSLT.Control.StrategyLayer
+
+def toss : LanguageDef declarations :=
+  languageDef! (Example.coinGame) with layer (declarations) {
+    [.rule "toss" "TossH", .rule "toss" "TossT"] }
+
+#check install toss
+#check Example.install_both
+```
+
+[`install`](Control/Strategies.lean) checks the source, then resolves
+the names to positions in that core's clauses. The resulting
+`LanguageDef strategies` has a `CoreLanguageDef` as its base.
+`install_iff` characterizes success. An unknown rule or two commands
+claiming the same clause fail before either can select a move.
+
+A [module with two red proofs](../../../../metta/gslt/tests/module/Draws.module)
+illustrates a different choice. The `Look` strategy asks for every colour.
+`One` asks for the first, and `Back` asks which jars can give a supplied colour.
+The same file also names an evaluator `Look`. Import
+[`StrategyModuleExamples`](Control/StrategyModuleExamples.lean) and try both directions.
+
+```lean
+import Mettapedia.GSLT.Control.StrategyModuleExamples
+
+open Mettapedia.GSLT.Control.StrategyLayer
+open DrawsExample
+
+#eval (plan "Look").map (·.inputs)
+#eval (plan "Back").map (·.inputs)
+#check installModule [] Draws.document
+#check lookup_module
+```
+
+[`installModule`](Control/StrategyModule.lean) selects an entry, checks
+the language and attaches its local strategies. `lookup_module` proves
+that looking up a name for evaluation, comparison or search gives
+the same declaration or the same refusal after checking. An import
+can supply a theory without prescribing the caller's evaluation order.
+The judgment reader keeps the search plan in `X.strategies` and the
+derivation rules in `X.judgments`. The two can change independently.
+A negative premise asks a separate question, even when a caller
+requests only the first proof. For a parameterized theory, the
+default application policy checks nominal provenance. An author
+can explicitly request static or positive inclusion. The
+[application examples](Control/StrategyModuleExamples.lean) show
+which one can admit an argument with additional rules.
+
+## When can two evaluation orders share a program?
+
+In the [pair example](Control/StrategyModeExamples.lean), one evaluator
+calls itself. Two others take turns. All three choose the left field
+first, including inside nested pairs. A fourth agrees at the outer pair
+and switches to right-first inside the first field.
+
+[StrategyNativeTypes](Control/StrategyNativeTypes.lean) treats the
+controller as a GSLT. An atomic test inspects a slot or checks whether
+the input is accepted. A diamond follows the call at that slot. The
+theorem `share_iff` says exactly when two modes can share one body.
+The quotient preserves [ordered transitions and continuations](Control/LocalStrategyCore.lean).
+[`folded_native`](Control/StrategyPresentation.lean) proves that a
+question about any sequence of calls keeps its answer when read on
+the shared program.
+For a finite menu, [`bits_depth_iff`](Control/StrategyQuestions.lean)
+gives the joint condition on the number of binary answers and the
+depth of the questions. A single sequence of calls and one test
+can [distinguish any pair](Control/StrategyInspection.lean) that a
+Boolean combination of that depth can distinguish. With `b ≥ 2` distinct
+bodies, at most `b − 2` nested calls are needed. [`Chain.sharp`](Control/StrategyModeExamples.lean)
+attains this bound for every such `b`. Neither minimum bounds runtime.
+
+[OperandInterleaving](Control/OperandInterleaving.lean) asks what a
+declared order hides. It lets any demanded field move, keeping the
+requirements for a root step. Two independent field updates commute.
+An active field behind a stuck operand shows why relaxing the order
+can introduce behavior.
+
+What if the author supplies the permitted questions? With four possible
+first fields, four individual field tests can be reduced to three.
+Omit two and both untested fields give identical answers. Two Boolean
+combinations can identify all four. [StrategyObservations](Control/StrategyObservations.lean)
+proves both bounds for a finite selection, treats complementary tests
+as one split and characterizes when all questions can disappear.
+`Records.sufficient_iff` relates the native predicates on the shared
+program to pairs of original programs.
+
+For each test, count how many distinct reports give the less frequent
+answer. If each count is at most `m`, then `k` tests can distinguish
+at most `1 + k*m` reports with the same initial information. The proof
+of `QuestionBasis.sparse` uses the fact that at most one report can
+give the majority answer to every test. CeTTa uses this bound when
+selecting from the predicates supplied to `--strategies`.
+
+A particular execution may erase further distinctions. For example,
+two orders can finish at the same value but take different numbers of
+steps. [ProgressDeadlines](../OSLF/NativeTypes/GeneratedLogic/ProgressDeadlines.lean)
+identifies every deadline that separates their possible or guaranteed
+success. [ProgressBasis](../OSLF/NativeTypes/GeneratedLogic/ProgressBasis.lean)
+proves that the minimum number of moves for these questions can be
+attained in all rows simultaneously. [StrategySelection](Control/StrategySelection.lean)
+gives the criterion for committing to one evaluator while another is
+still running.
+
+[StrategyInterfaces](Control/StrategyInterfaces.lean) treats the
+questions in proof search and lazy conversion. Keeping the first
+proof suffices for existence. A caller that asks for a list can
+detect repeated proofs. Even a single proof distinguishes reaching
+a quota from exhausting the search if the caller sees the stopping
+reason. The theorem `retain_iff` characterizes which input ports are
+needed for a given observation.
+
+For conversion, `order_visible` reduces a comparison of two execution
+traces to one bounded modal query. Look for distinct waiting heads of
+unequal rank. Until such a pair is reached it makes no difference
+which definition the strategy would unfold first. In the
+[alias example](Control/StrategyExamples.lean) both orders eventually
+succeed. One answers at budget 9 and the other at 13.
+
 ## Following a question through the compiler
 
 [Follow TwoVisits from source to a common receiver](Compilation/Correctness/README.md).
@@ -167,7 +334,7 @@ binding completion. Each completed execution returns exactly the canonical
 ordered match list and instrumented structural counters, with the store
 unchanged and no I/O. The whole-run judgment has the same characterization.
 These statements use constructor-data inputs and the existing quotation
-boundary; they do not prove textual-reader correctness. The LanguageDef wire
+boundary; they do not prove textual-reader correctness. The `LanguageDef.Source` wire
 adapter is a matching projection and does not admit scoped operational rules.
 
 The retained rule-operation extension
@@ -305,10 +472,15 @@ changes its declaration. The projection preserves that distinction.
 `readingEquiv` identifies the quotient with the fixed points of reduction.
 For open proofs, `reflects_open_iff` also requires exact rule instances and
 tests whether one spelling of a hypothesis can derive each equivalent spelling.
-The [higher-order compiler](Compilation/Correctness/ScopedContexts.lean)
-currently takes a general `LanguageDef`. Factoring execution through the
-projection still requires a proof that the relevant observations, including
-the responses to premise queries, respect it.
+The [source compiler](Compilation/Correctness/AuthoredCompilation.lean)
+proves this correspondence for rule applications. Its `firings` theorem
+retains rule occurrences, chosen fresh names and ordered premise proofs,
+up to the display of bound names. It assumes
+[`BinderProjection.Independent`](Compilation/Correctness/GuardProjection.lean).
+After erasing binder displays, a query must give the same list of replies
+whether or not its inputs had already been erased. A fixed table of
+facts satisfies this condition. A provider that selects a fact by the
+printed name of a binder can violate it.
 
 [Binding layouts](LanguageDef/BindingLayout.lean) record which sorted binder
 positions each argument uses. Terminal permutations preserve these layouts,
@@ -475,7 +647,7 @@ go on below a restriction (`Pi.refused`).
 
 ### Definitions as equations of the language
 
-A definition is an authored equation of a `LanguageDef`: no premises, a left
+A definition is an equation in a `LanguageDef.Source`. It has no premises, a left
 side that is a constructor applied to distinct metavariables, and a
 first-order right side over them. No second notion of definitional equality
 is introduced; the equality is the language's own equation theory.
@@ -623,16 +795,11 @@ represent that intervention as a function on displayed states.
 
 ## OSLF interface (how the rest of Mettapedia uses GSLT)
 
-GSLT supplies the *spec* that OSLF turns into an executable modal type theory. The
-operational front-end is `LanguageDef` (in the OSLF MeTTaIL modules): you declare
-**sorts** (with one designated *process* sort), **constructor terms** for syntax and
-state, **equations** for structural equality/normalization, **small-step rewrite
-rules**, and any **premise** constraints (freshness, congruence, `relationQuery`).
-A `RelationEnv` is optional — needed only if you use `relationQuery` premises.
-
-From a `LanguageDef` you get the type-synthesis entry points
-`langRewriteSystem`, `langDiamond`, `langBox`, `langGalois`, and `langOSLF`
-(each with a `…Using` variant that threads an explicit `RelationEnv`):
+OSLF derives a modal type theory from the operational presentation.
+The source-level entry points `langRewriteSystem`, `langDiamond`,
+`langBox`, `langGalois` and `langOSLF` take a `LanguageDef.Source`.
+The `…Using` variants also take a `RelationEnv` for external premises.
+Here the process sort is the one declared by the ρ-calculus.
 
 ```lean
 import Mettapedia.OSLF.MeTTaIL.Syntax
@@ -643,7 +810,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.MeTTaIL.Engine
 
-def myLang : LanguageDef := { /- sorts, terms, equations, rewrites, premises -/ }
+def myLang : LanguageDef.Source := rhoCalc
 def myRelEnv : RelationEnv := RelationEnv.empty
 
 def myOSLF    := langOSLF myLang "Proc"
@@ -659,8 +826,7 @@ Worked examples to copy: `OSLF/Framework/TinyMLInstance.lean`,
 `OSLF/MeTTaIL/ContextualStep.lean`,
 `OSLF/Tools/ExportTinyMLSmokeRoundTrip.lean`.
 
-`LanguageDef` is the *executable* ingestion layer; the `Topos/` modules give the
-matching **categorical semantics**, and the presheaf/predicate-fibration layer is the
+The `Topos/` modules give the matching **categorical semantics**, and the presheaf/predicate-fibration layer is the
 infrastructure used by the Native Type Theory formalization. Paper-parity and strict
 claim counts are tracked in `OSLF/Framework/NTTClaimTracker.lean`,
 `PaperClaimTracker.lean`, and `FULLStatus.lean` (those trackers are authoritative —

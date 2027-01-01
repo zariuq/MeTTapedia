@@ -110,7 +110,7 @@ def sharedRight : GrammarRule :=
 def sharedUnit : GrammarRule :=
   { label := "U", category := "A", params := [], syntaxPattern := [] }
 
-def sharedLanguage : LanguageDef :=
+def sharedLanguage : LanguageDef.Source :=
   { name := "SharedLabel", types := [{ name := "A" }],
     terms := [sharedLeft, sharedRight, sharedUnit], equations := [], rewrites := [] }
 
@@ -189,7 +189,7 @@ def bagRule : GrammarRule :=
   { label := "Bag", category := "A",
     params := [.simple "xs" (.collection .hashBag (.base "A"))], syntaxPattern := [] }
 
-def bagLanguage : LanguageDef :=
+def bagLanguage : LanguageDef.Source :=
   { name := "Bag", types := [{ name := "A" }], terms := [bagRule],
     equations := [], rewrites := [] }
 
@@ -220,7 +220,7 @@ def multiRule : GrammarRule :=
   { label := "M", category := "A",
     params := [.multiAbstractionNamed [] "body" (.base "A")], syntaxPattern := [] }
 
-def multiLanguage : LanguageDef :=
+def multiLanguage : LanguageDef.Source :=
   { name := "Multi", types := [{ name := "A" }], terms := [multiRule],
     equations := [], rewrites := [] }
 

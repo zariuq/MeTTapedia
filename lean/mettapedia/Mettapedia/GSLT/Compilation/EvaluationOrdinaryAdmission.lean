@@ -50,7 +50,7 @@ private theorem ordinary_syntax (lhs : Pattern) {p : Pattern} (fo : FirstOrder p
   | metavariable x => cases h : captureDepth x 0 lhs <;> simp [noExplicitSubst,restNames,extraNotDeeper,h,captureDepthList]
   | constructor h xs _ ih => exact list_syntax lhs xs ih
 
-private theorem no_collectors (l : LanguageDef) (base : BaseGrammar l) (t : String) :
+private theorem no_collectors (l : LanguageDef.Source) (base : BaseGrammar l) (t : String) :
     collectionChoiceCheck l.terms = true ∧ checkBindersClosed l (.base t) = true := by
   have coll (g : GrammarRule) (mem : g ∈ l.terms) (n k ty) :
       g.bareParams ≠ [.simple n (.collection k ty)] := by
@@ -78,7 +78,7 @@ private theorem no_collectors (l : LanguageDef) (base : BaseGrammar l) (t : Stri
       rfl
     simp [checkBindersClosed,no,binderTypes]
 
-private theorem only_sort {l : LanguageDef} (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
+private theorem only_sort {l : LanguageDef.Source} (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
     (type : TypeExpr) : stepSorts l type = [type] := by
   have no (ss : List TypeExpr) : reachedSorts l ss = [] := by
     apply List.flatMap_eq_nil_iff.mpr
@@ -92,7 +92,7 @@ structure BoundContext (r : RewriteRule) : Prop where
   distinct : ((instanceContext r).map Prod.fst).Nodup
   supplied : ∀ e ∈ instanceContext r, e.1 ∈ r.left.freeFvarNames
 
-private theorem checked_at {l : LanguageDef} {r : RewriteRule} {t : TypeExpr}
+private theorem checked_at {l : LanguageDef.Source} {r : RewriteRule} {t : TypeExpr}
     (ctx : BoundContext r) (quiet : r.premises = []) (left : FirstOrder r.left) (right : FirstOrder r.right)
     (typed : RuleTyping l r (ruleScope l r t) t) (sigs : List LogicRelationDecl) :
     checkMatchSorted sigs l r (ruleScope l r t) t = true := by
@@ -114,7 +114,7 @@ private theorem aligned {r : RewriteRule} (quiet : r.premises = []) (decl : r.bi
     ReferenceStep.keepsCaptures_of_premiseFree quiet left.binderFree,
     Uniform.StepPremises.captureCompatible,Uniform.DirectLeftMatching.admits,Uniform.Totality.freshFlows]
 
-private theorem state_candidate {l : LanguageDef} {r : RewriteRule} {t : TypeExpr} (headed : ∃ h args, r.left = .apply h args)
+private theorem state_candidate {l : LanguageDef.Source} {r : RewriteRule} {t : TypeExpr} (headed : ∃ h args, r.left = .apply h args)
     (typed : RuleTyping l r (ruleScope l r t) t) : t ∈ ruleSorts l r := by
   obtain ⟨h,args,head⟩ := headed
   have identified : rootSorts l (instanceContext r) r.left =
@@ -126,7 +126,7 @@ private theorem state_candidate {l : LanguageDef} {r : RewriteRule} {t : TypeExp
 over an arbitrarily many-sorted ordinary grammar. Variables in a rule carry
 the sorts supplied in its declared context; all redex and result schemata
 have the control-state sort. -/
-theorem uniform_of_typed {l : LanguageDef} {t : String} (base : BaseGrammar l) (empty : l.equations = [])
+theorem uniform_of_typed {l : LanguageDef.Source} {t : String} (base : BaseGrammar l) (empty : l.equations = [])
     (valid : l.validate = [])
     (rows : ∀ r ∈ l.rewrites, (∃ h args, r.left = .apply h args) ∧ r.bindings = none ∧ r.premises = [] ∧
       FirstOrder r.left ∧ FirstOrder r.right ∧ BoundContext r ∧ RuleTyping l r (ruleScope l r (.base t)) (.base t))

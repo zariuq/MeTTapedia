@@ -85,7 +85,7 @@ end GeneratedLogic.Rho
 
 namespace Product
 
-private theorem settles {env : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+private theorem settles {env : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
     {d : Decider env language reading} {f : Formula 0} {t : Pattern} {b : Bool}
     (known : d.decide f t = some b)
     (other : Decider env language reading) (prior : Answer) :

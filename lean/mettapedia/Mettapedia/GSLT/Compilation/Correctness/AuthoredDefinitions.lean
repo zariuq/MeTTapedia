@@ -76,7 +76,7 @@ theorem binderFree_sites (op : String) (names : List String) :
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hp
   rfl
 
-variable (env : Engine.RelationEnv) (l : LanguageDef)
+variable (env : Engine.RelationEnv) (l : LanguageDef.Source)
 
 theorem application {i : Nat} {e : Equation} {op : String} {params : List String}
     (decl : l.equations[i]? = some e)

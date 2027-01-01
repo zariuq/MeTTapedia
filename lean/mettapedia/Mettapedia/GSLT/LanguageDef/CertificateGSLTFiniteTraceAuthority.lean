@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
 # Finite OSLF traces from locally checked CertificateGSLT judgments
 
 The direct-trace generator is one convenient way to obtain local `Step`
-judgments from a syntactic `LanguageDef`; it is not the boundary of finite
+judgments from a syntactic `LanguageDef.Source`; it is not the boundary of finite
 trace auditability.  The actual boundary is local evidence: for every edge in
 the trace, some named authority must check evidence whose proved meaning is
 the one-step relation of the admitted GSLT.

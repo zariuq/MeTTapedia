@@ -413,7 +413,7 @@ theorem coreMain_nativeType_piOmegaProp_constructor_transport_bundle
     (S : L₁.Obj)
     (predicateFamily : Set (L₁.fibration.Sub S))
     (φ ψ : L₁.fibration.Sub S)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     {A B C : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeType lang}
     (f : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeTypeHom lang A B)
     (g : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeTypeHom lang B C) :
@@ -439,7 +439,7 @@ theorem coreMain_nativeType_comp_piOmegaProp_constructor_transport_bundle
     (S : L₁.Obj)
     (predicateFamily : Set (L₁.fibration.Sub S))
     (φ ψ : L₁.fibration.Sub S)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     {A B C : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeType lang}
     (f : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeTypeHom lang A B)
     (g : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeTypeHom lang B C) :
@@ -542,7 +542,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- CoreMain-facing canonical representable Π/Σ transport endpoint routed
 through the Prop-12 ΠΣ predicate-rule pack. -/
 theorem coreMain_representable_patternPred_piSigma_transport_via_rulePack
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
     (φ : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
@@ -594,7 +594,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- CoreMain-facing canonical representable Π/Σ transport endpoint routed
 through the Prop-12 ΠΣ predicate-rule pack. -/
 theorem coreMain_representable_patternPred_piSigma_transport_via_prop12_pack
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
     (φ : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
@@ -641,7 +641,7 @@ theorem coreMain_representable_patternPred_piSigma_transport_via_prop12_pack
 /-- CoreMain-facing packaged representable Π/Σ transport API (Σ-BC + Σ/Π
 transport), routed through the Prop-12 predicate-fibration rule exports. -/
 theorem coreMain_representable_patternPred_piSigma_transport_pack_via_rulePack
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
     (φ : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
@@ -666,7 +666,7 @@ theorem coreMain_representable_patternPred_piSigma_transport_pack_via_rulePack
 /-- CoreMain-facing packaged representable Π/Σ transport API (Σ-BC + Σ/Π
 transport), routed through the Prop-12 predicate-fibration rule exports. -/
 theorem coreMain_representable_patternPred_piSigma_transport_pack
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (s : Mettapedia.OSLF.Framework.ConstructorCategory.LangSort lang)
     (seed : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
     (φ : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
@@ -722,7 +722,7 @@ abbrev coreMain_nativeType_constructor_grothendieck_endpoint :=
 /-- CoreMain-facing scoped roundtrip endpoint:
 constructor transport -> Grothendieck morphism -> constructor transport. -/
 theorem coreMain_nativeType_constructor_groth_roundtrip
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     {A B : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeType lang}
     (h : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeTypeHom lang A B) :
     Mettapedia.OSLF.PresheafNativeType.grothHom_to_constructorNativeTypeHom
@@ -737,7 +737,7 @@ theorem coreMain_nativeType_piOmegaProp_grothendieck_package
     (S : L₁.Obj)
     (predicateFamily : Set (L₁.fibration.Sub S))
     (φ ψ : L₁.fibration.Sub S)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     {A B : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeType lang}
     (h : Mettapedia.OSLF.PresheafNativeType.ConstructorNativeTypeHom lang A B) :
     (F.mapPred (Mettapedia.OSLF.PresheafNativeType.piType L₁ S predicateFamily) =
@@ -764,7 +764,7 @@ abbrev coreMain_nativeType_full_presheaf_morphism_endpoint :=
 
 /-- CoreMain-facing composition law for scoped full-presheaf morphisms. -/
 theorem coreMain_nativeType_full_presheaf_morphism_comp
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     {A B C : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang}
     (f : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPredHom lang A B)
     (g : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPredHom lang B C) :
@@ -776,7 +776,7 @@ theorem coreMain_nativeType_full_presheaf_morphism_comp
 /-- CoreMain-facing scoped comparison package between constructor and
 full-presheaf endpoints. -/
 theorem coreMain_nativeType_scoped_full_constructor_comparison_package
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang)
     {B C : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang}
     (f : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPredHom lang A B)
@@ -891,7 +891,7 @@ theorem coreMain_theorem1_substitutability_imageFinite
 modulo-equations semantic relation, under explicit finiteness of both the forward and
 predecessor images. -/
 theorem coreMain_theorem1_langSemanticReduces_of_finite
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (I : Mettapedia.OSLF.Formula.AtomSem)
     (hImageFinite : ∀ p : Mettapedia.OSLF.Framework.Pat,
       Set.Finite {q : Mettapedia.OSLF.Framework.Pat |
@@ -990,7 +990,7 @@ theorem coreMain_hm_endpoint_recommendation_map :
 projects Theorem-1 canonical contract, fragment-parametric reachable full-route
 comparison, and TOGL graph-composition laws. -/
 theorem coreMain_paper_parity_theorem_package
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (R : Mettapedia.OSLF.Framework.Pat → Mettapedia.OSLF.Framework.Pat → Prop)
     (I : Mettapedia.OSLF.Formula.AtomSem)
     (A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang)
@@ -1044,7 +1044,7 @@ modulo-equations semantic relation:
 returns Theorem-1 equivalence on the canonical relation plus the existing
 fragment and TOGL composition endpoint fields. -/
 theorem coreMain_paper_parity_theorem_package_langSemanticReduces_of_finite
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (I : Mettapedia.OSLF.Formula.AtomSem)
     (A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang)
     (Frag : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang → Prop)
@@ -1103,7 +1103,7 @@ theorem coreMain_paper_parity_theorem_package_langSemanticReduces_of_finite
 packages the modulo-equations Theorem-1 endpoint, fragment-parametric full-route
 comparison, and TOGL graph-composition law in one field-based API. -/
 structure CoreMainPaperParityCanonicalPackage
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (I : Mettapedia.OSLF.Formula.AtomSem)
     (A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang)
     (Frag : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang → Prop) : Prop where
@@ -1152,7 +1152,7 @@ structure CoreMainPaperParityCanonicalPackage
 /-- CoreMain-facing canonical paper-parity package endpoint:
 builds the field-based contract from the existing specialized theorem package. -/
 theorem coreMain_paper_parity_canonical_package
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (I : Mettapedia.OSLF.Formula.AtomSem)
     (A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang)
     (Frag : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang → Prop)
@@ -1178,7 +1178,7 @@ This bundles:
 - M3: Full internal logic bridge (⊤/⊥/∧/∨/→/¬, Π/Σ)
 - M4: TOGL complete bridge (2-step + n-step + modal iteration) -/
 theorem coreMain_paper_parity_full_package
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (I : Mettapedia.OSLF.Formula.AtomSem)
     (A : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang)
     (Frag : Mettapedia.OSLF.PresheafNativeType.ScopedConstructorPred lang → Prop)

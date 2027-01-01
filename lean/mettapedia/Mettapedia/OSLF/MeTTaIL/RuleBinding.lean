@@ -179,14 +179,14 @@ def admittedFor (rule : RewriteRule) (spec : RuleBindingSpec) : Bool :=
 /-- Every dependency sort in this rule's binding declaration is named by the
 authored language. The ordinary language validator checks the result sorts in
 `typeContext`, but does not yet inspect this newer declaration field. -/
-def dependencySortsDeclared (lang : LanguageDef) (spec : RuleBindingSpec) : Bool :=
+def dependencySortsDeclared (lang : LanguageDef.Source) (spec : RuleBindingSpec) : Bool :=
   spec.dependencies.all fun (_, sorts) =>
     sorts.all fun sort => sort.baseNames.all fun name => name ∈ lang.typeNames
 
 /-- Structural validation of an authored language and every rewrite binding
 declaration. This does not assert that the chosen premise interpreter supports
 all premise forms; that is a separate execution-profile check. -/
-def bindingDeclarationsValid (lang : LanguageDef) : Bool :=
+def bindingDeclarationsValid (lang : LanguageDef.Source) : Bool :=
   lang.validate.isEmpty && lang.rewrites.all fun rule =>
     match rule.bindings with
     | none => false
@@ -194,7 +194,7 @@ def bindingDeclarationsValid (lang : LanguageDef) : Bool :=
 
 /-- A ready presentation supplies a structurally admitted binding declaration
 for each authored rewrite rule. -/
-theorem bindingDeclarationsValid_rule {lang : LanguageDef}
+theorem bindingDeclarationsValid_rule {lang : LanguageDef.Source}
     (hready : bindingDeclarationsValid lang = true) {rule : RewriteRule}
     (hmem : rule ∈ lang.rewrites) :
     ∃ spec, rule.bindings = some spec ∧ admittedFor rule spec = true ∧

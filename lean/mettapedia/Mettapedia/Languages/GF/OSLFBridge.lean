@@ -20,7 +20,7 @@ GFCore.GrammarSig loaded at runtime from ParseEng (115K functions).
 ## Authority boundary
 
 `gfSyntaxLanguageDef` / `gfSyntaxLanguageDefFromList` are the authoritative
-"real GF in LanguageDef" entry points. They contain exactly the categories
+"real GF in LanguageDef.Source" entry points. They contain exactly the categories
 and constructors present in the checked/generated GF signature, with no
 invented equations or rewrites.
 
@@ -32,14 +32,14 @@ about the actual GF→IR→Lean pipeline.
 
 A GF grammar is an operational theory in the hypercube sense:
 term formers = FunDecl, base rewrites = identity eliminations,
-reduction = the modulo-equations LanguageDef step relation. The OSLF
+reduction = the modulo-equations LanguageDef.Source step relation. The OSLF
 framework automatically generates a modal type system (◇ ⊣ □) from this
 operational data.
 
 ## Pipeline
 
 ```
-GFCore.GrammarSig ──→ LanguageDef ──→ langOSLF ──→ OSLFTypeSystem
+GFCore.GrammarSig ──→ LanguageDef.Source ──→ langOSLF ──→ OSLFTypeSystem
   (FunDecl,            (types,         (Pred, ◇, □,
    CheckedExpr)         GrammarRule,    Galois connection)
                         Pattern)
@@ -111,7 +111,7 @@ def internalGrammarRule
 -- Added conservatively — each type must be referenced by at least one
 -- support constructor, and all support constructors must be self-consistent.
 -- NEVER add constructors for functions that might exist in generated grammars
--- (duplicate constructors break LanguageDef.validate).
+-- (duplicate constructors break LanguageDef.Source.validate).
 def gfSemanticSupportTypes : List TypeDecl :=
   [ TypeDecl.plain "TimeOffset", TypeDecl.plain "SC"
   , TypeDecl.plain "QS", TypeDecl.plain "AP"
@@ -249,7 +249,7 @@ def gfSemanticSupportTerms : List GrammarRule :=
 -- ═══════════════════════════════════════════════════════════════════
 
 /-- Shared GF semantic-kernel fragment authored in direct `languageDef!` form. -/
-@[reducible] def gfSemanticKernelLanguageDef : LanguageDef :=
+@[reducible] def gfSemanticKernelLanguageDef : LanguageDef.Source :=
   SemanticKernelDSL.gfSemanticKernelLanguageDef
 
 /-- UseN identity equation: UseN(x) = x (bidirectional). -/
@@ -352,10 +352,10 @@ def gfSemanticSupportTerms : List GrammarRule :=
   SemanticKernelDSL.allSemanticRewrites
 
 -- ═══════════════════════════════════════════════════════════════════
--- Phase 3: LanguageDef construction from GrammarSig
+-- Phase 3: LanguageDef.Source construction from GrammarSig
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- Build an OSLF LanguageDef from a list of function declarations.
+/-- Build an OSLF LanguageDef.Source from a list of function declarations.
     This is the kernel-reducible version (no HashMap.fold). -/
 def gfFunsListToLanguageDef
     (grammarName : String)
@@ -363,19 +363,19 @@ def gfFunsListToLanguageDef
     (extraTypes : List TypeDecl := [])
     (extraTerms : List GrammarRule := [])
     (rwRules : List RewriteRule := [])
-    (eqRules : List Equation := []) : LanguageDef :=
+    (eqRules : List Equation := []) : LanguageDef.Source :=
   let allCats := funs.foldl (init := ([] : List String)) fun acc (_, d) =>
     acc ++ d.argCats.toList ++ [d.resultCat]
   let termRules := funs.foldl (init := []) fun acc (_, d) =>
       gfFunDeclToGrammarRule d :: acc
-  LanguageDef.ofCore
+  LanguageDef.Source.ofRows
     grammarName
     ((allCats.eraseDups.map TypeDecl.plain) ++ extraTypes).eraseDups
     (termRules ++ extraTerms)
     eqRules
     rwRules
 
-/-- Build an OSLF LanguageDef from a real GFCore GrammarSig.
+/-- Build an OSLF LanguageDef.Source from a real GFCore GrammarSig.
     Categories are extracted from function declarations.
     Rewrites and equations are passed in (default: RGL semantics).
     NOTE: Uses HashMap.fold — not kernel-reducible. For kernel-checked
@@ -385,48 +385,48 @@ def gfSigToLanguageDef
     (extraTypes : List TypeDecl := [])
     (extraTerms : List GrammarRule := [])
     (rwRules : List RewriteRule := [])
-    (eqRules : List Equation := []) : LanguageDef :=
+    (eqRules : List Equation := []) : LanguageDef.Source :=
   let allCats := sig.funs.fold (init := ([] : List String)) fun acc _ d =>
     acc ++ d.argCats.toList ++ [d.resultCat]
   let termRules := sig.funs.fold (init := []) fun acc _ d =>
       gfFunDeclToGrammarRule d :: acc
-  LanguageDef.ofCore
+  LanguageDef.Source.ofRows
     sig.grammar
     ((allCats.eraseDups.map TypeDecl.plain) ++ extraTypes).eraseDups
     (termRules ++ extraTerms)
     eqRules
     rwRules
 
-/-- Authoritative syntax-only `LanguageDef` from a literal GF function list.
+/-- Authoritative syntax-only `LanguageDef.Source` from a literal GF function list.
     This is the real GF syntax in the MeTTaIL DSL: categories + constructors,
     with no authored semantic overlay. -/
 def gfSyntaxLanguageDefFromList
     (grammarName : String)
-    (funs : List (String × FunDecl)) : LanguageDef :=
+    (funs : List (String × FunDecl)) : LanguageDef.Source :=
   gfFunsListToLanguageDef grammarName funs [] [] [] []
 
-/-- Authoritative syntax-only `LanguageDef` from a real GFCore `GrammarSig`.
+/-- Authoritative syntax-only `LanguageDef.Source` from a real GFCore `GrammarSig`.
     This is the entry point for "actual GF through the DSL". -/
-def gfSyntaxLanguageDef (sig : GrammarSig) : LanguageDef :=
+def gfSyntaxLanguageDef (sig : GrammarSig) : LanguageDef.Source :=
   gfSigToLanguageDef sig [] [] [] []
 
-def gfSemanticValidationSeed (sig : GrammarSig) : LanguageDef :=
+def gfSemanticValidationSeed (sig : GrammarSig) : LanguageDef.Source :=
   gfSigToLanguageDef sig gfSemanticSupportTypes gfSemanticSupportTerms [] []
 
 /-- Kernel-reducible validation seed from a literal function list. -/
 def gfSemanticValidationSeedFromList
-    (grammarName : String) (funs : List (String × FunDecl)) : LanguageDef :=
+    (grammarName : String) (funs : List (String × FunDecl)) : LanguageDef.Source :=
   gfFunsListToLanguageDef grammarName funs gfSemanticSupportTypes gfSemanticSupportTerms [] []
 
 def equationSupportedBySig (sig : GrammarSig) (eqn : Equation) : Bool :=
   let baseLang := gfSemanticValidationSeed sig
   let testLang := baseLang.addEquation eqn
-  LanguageDef.validate testLang = []
+  LanguageDef.Source.validate testLang = []
 
 def rewriteSupportedBySig (sig : GrammarSig) (rw : RewriteRule) : Bool :=
   let baseLang := gfSemanticValidationSeed sig
   let testLang := baseLang.addRewrite rw
-  LanguageDef.validate testLang = []
+  LanguageDef.Source.validate testLang = []
 
 /-- Semantic equations supported by a concrete generated GF signature, after
     adding the small internal semantic extension used by the OSLF bridge. -/
@@ -444,7 +444,7 @@ def gfSemanticRewritesForSig (sig : GrammarSig) : List RewriteRule :=
     that still study the authored OSLF semantics.
 
     Prefer `gfSyntaxLanguageDef` for any trust-critical real-GF claim. -/
-def gfLegacySemanticLanguageDef (sig : GrammarSig) : LanguageDef :=
+def gfLegacySemanticLanguageDef (sig : GrammarSig) : LanguageDef.Source :=
   gfSigToLanguageDef sig
     gfSemanticSupportTypes
     gfSemanticSupportTerms
@@ -466,18 +466,18 @@ def equationSupportedByList
     (grammarName : String) (funs : List (String × FunDecl)) (eqn : Equation) : Bool :=
   let baseLang := gfSemanticValidationSeedFromList grammarName funs
   let testLang := baseLang.addEquation eqn
-  LanguageDef.validate testLang = []
+  LanguageDef.Source.validate testLang = []
 
 def rewriteSupportedByList
     (grammarName : String) (funs : List (String × FunDecl)) (rw : RewriteRule) : Bool :=
   let baseLang := gfSemanticValidationSeedFromList grammarName funs
   let testLang := baseLang.addRewrite rw
-  LanguageDef.validate testLang = []
+  LanguageDef.Source.validate testLang = []
 
 /-- Kernel-reducible legacy authored semantic overlay from a literal function
     list. -/
 def gfLegacySemanticLanguageDefFromList
-    (grammarName : String) (funs : List (String × FunDecl)) : LanguageDef :=
+    (grammarName : String) (funs : List (String × FunDecl)) : LanguageDef.Source :=
   gfFunsListToLanguageDef grammarName funs
     gfSemanticSupportTypes
     gfSemanticSupportTerms
@@ -544,7 +544,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
     Master bridge: GF parse → OSLF semantics. -/
 theorem gfCheckedExpr_checkSat_sound
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {I_check : AtomCheck} {I_sem : EquationAtomSem lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {node : CheckedExpr} {φ : OSLFFormula}
@@ -555,7 +555,7 @@ theorem gfCheckedExpr_checkSat_sound
 
 /-- If a GF parse tree reduces under a language, the ◇ modality witnesses it. -/
 theorem gfCheckedExpr_diamond_of_reduces
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {φ : EquationPredicate (langGSLT lang)} {node : CheckedExpr} {q : Pattern}
     (hReduce : langReduces lang (gfCheckedExprToPattern node) q)
     (hφ : φ.1 q) :
@@ -566,7 +566,7 @@ theorem gfCheckedExpr_diamond_of_reduces
 /-- Membership in the bounded contextual compiler for a GF tree implies the
 least authored reduction relation. -/
 theorem gfCheckedExpr_mem_rewriteAt_implies_reduces
-    {lang : LanguageDef} {contextDepth : Nat}
+    {lang : LanguageDef.Source} {contextDepth : Nat}
     {node : CheckedExpr} {q : Pattern}
     (h : q ∈ rewriteAt (engineBasePremises RelationEnv.empty) lang contextDepth
       (gfCheckedExprToPattern node)) :
@@ -577,7 +577,7 @@ theorem gfCheckedExpr_mem_rewriteAt_implies_reduces
 /-- Practical bridge: run the rewriter on a GF tree, check a predicate
     on the result, conclude ◇-satisfaction in the OSLF type system. -/
 theorem gfCheckedExpr_diamond_of_rewriteAt
-    {lang : LanguageDef} {contextDepth : Nat}
+    {lang : LanguageDef.Source} {contextDepth : Nat}
     {φ : EquationPredicate (langGSLT lang)} {node : CheckedExpr} {q : Pattern}
     (hExec : q ∈ rewriteAt (engineBasePremises RelationEnv.empty) lang contextDepth
       (gfCheckedExprToPattern node))

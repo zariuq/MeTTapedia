@@ -68,7 +68,7 @@ def lowerRule? (source : Rewrite) : Option RewriteRule := do
 def rows : List Rewrite :=
   (PlainBnfCollectorSourceAdmission.discoverySource.rewrites.drop 58).take 2
 def rules : List RewriteRule := (rows.mapM lowerRule?).get (by rfl)
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredReadiness", types := [], terms := [], equations := [],
     rewrites := PlainBnfProductiveSourceExecution.language.rewrites ++
       PlainBnfNullableSourceExecution.nullableRules ++ rules }

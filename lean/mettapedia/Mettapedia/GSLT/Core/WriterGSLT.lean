@@ -29,7 +29,7 @@ not an endofunctor of the behavioral category: a `GSLT.Morphism` need not
 preserve steps, so it cannot be applied to grades.
 
 Prime zoom is this object plus a lattice of coarser erasures (Mazurkiewicz,
-term-key).  The evaluator still keys on `π`.  No LanguageDef.
+term-key).  The evaluator still keys on `π`.  No LanguageDef.Source.
 -/
 
 @[expose] public section

@@ -118,7 +118,7 @@ its selected event in the ordered history. This is the base case for the
 finite list polynomial of conditional scoped premises. -/
 theorem singleScopedRun_hasChild {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+    (lang : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : Nat) (step : ScopedStepPremise)
     (initial final : Assignment) (history : List (PremiseEvent Evidence))
     (wellScoped : step.isWellScopedAt ambient = true)

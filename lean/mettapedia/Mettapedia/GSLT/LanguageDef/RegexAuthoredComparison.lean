@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.ContextualBindingExtension
 /-!
 # Authored regex evaluation correspondence
 
-The finite-depth observations of the declared `LanguageDef` rules are compared
+The finite-depth observations of the declared `LanguageDef.Source` rules are compared
 with independently structural regex requests. The interpreter is the actual
 ordered-premise contextual engine, with data-only scalar comparisons.
 -/

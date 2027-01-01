@@ -64,7 +64,7 @@ theorem objects_lift {substitution : ContextSubstitution.Assignment}
   · rfl
   · simpa only [isObjectPattern_liftBVars] using objects (index - arity)
 
-theorem well_sorted {language : LanguageDef} {free : FreeTypeContext}
+theorem well_sorted {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {type : TypeExpr} {actual : Pattern}
     (substitution : TypedBoundAssignment language free source target)
     (canonical : ∀ index, (substitution.assignment index).hasCanonicalBinderMetadata = true)

@@ -7,7 +7,7 @@ public meta import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
 /-!
 # Profiles: named law bundles that extend a language
 
-A profile adds declared laws to a `LanguageDef`. Laws change behavior, so a profile is never
+A profile adds declared laws to a `LanguageDef.Source`. Laws change behavior, so a profile is never
 applied silently: a language either names it or does not have it.
 
 `collectionLaws` is the standard bundle: a bag or set constructor whose elements are its own
@@ -37,11 +37,11 @@ def withCollectionLaw (rule : GrammarRule) : GrammarRule :=
   | _, _ => rule
 
 /-- **The standard collection-laws profile.** -/
-def collectionLaws (language : LanguageDef) : LanguageDef :=
+def collectionLaws (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with terms := language.terms.map withCollectionLaw }
 
 /-- The profile changes only collection algebra declarations. -/
-theorem collectionLaws_same_rules (language : LanguageDef) :
+theorem collectionLaws_same_rules (language : LanguageDef.Source) :
     (collectionLaws language).rewrites = language.rewrites ∧
       (collectionLaws language).equations = language.equations ∧
       (collectionLaws language).types = language.types ∧

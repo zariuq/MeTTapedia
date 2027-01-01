@@ -26,13 +26,13 @@ structure Reply where
   extension : Bindings
   deriving DecidableEq
 
-def replies (env : RelationEnv) (L : LanguageDef) (s : Frame) (bs : Bindings)
+def replies (env : RelationEnv) (L : LanguageDef.Source) (s : Frame) (bs : Bindings)
     (label : String) (args : List Pattern) (result : Bindings) : List Reply :=
   (Guard.provided (some s) env L bs label args).flatMap fun t =>
     ((Guard.accept (some s) bs args t).filter fun δ => decide (mergeBindings bs δ = some result)).map
       (Reply.mk t)
 
-variable {E F : RelationEnv} {L K : LanguageDef} {s : Frame} {bs result : Bindings}
+variable {E F : RelationEnv} {L K : LanguageDef.Source} {s : Frame} {bs result : Bindings}
   {label : String} {args : List Pattern}
 
 theorem mem_replies (r : Reply) :

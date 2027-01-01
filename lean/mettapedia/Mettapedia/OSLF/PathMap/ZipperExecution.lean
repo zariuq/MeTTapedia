@@ -154,7 +154,7 @@ theorem zam_semantic_reduction_sound {Z V : Type*}
     (zs : ZipperSpace Z V)
     (flatEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (hagree : StoresAgree zs flatEnv.tuples)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (p q : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
     Mettapedia.OSLF.Framework.TypeSynthesis.langSemanticReducesUsing
       (toRelationEnv zs) lang p q ↔
@@ -173,7 +173,7 @@ theorem zam_diamond_sound {Z V : Type*}
     (zs : ZipperSpace Z V)
     (flatEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (hagree : StoresAgree zs flatEnv.tuples)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (φ : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
     (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
     Mettapedia.OSLF.Framework.TypeSynthesis.langDiamondUsing
@@ -198,7 +198,7 @@ theorem zam_box_sound {Z V : Type*}
     (zs : ZipperSpace Z V)
     (flatEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (hagree : StoresAgree zs flatEnv.tuples)
-    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (φ : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
     (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
     Mettapedia.OSLF.Framework.TypeSynthesis.langBoxUsing

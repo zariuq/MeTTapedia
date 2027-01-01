@@ -134,8 +134,8 @@ theorem at_head (xs : List Pattern) :
       (xs.map (specPattern plan))) :=
   Change.at_constructor plan xs
 
-def grammar (b : Scope) : Syntax.LanguageDef :=
-  Syntax.LanguageDef.ofCore "" (b.sorts.map (·.head)) (b.constructors.filterMap profile) [] []
+def grammar (b : Scope) : Syntax.LanguageDef.Source :=
+  Syntax.LanguageDef.Source.ofRows "" (b.sorts.map (·.head)) (b.constructors.filterMap profile) [] []
 
 def applications (b : Scope) := b.rules.flatMap fun s => operands s.body
 

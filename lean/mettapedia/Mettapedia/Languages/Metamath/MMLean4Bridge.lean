@@ -18,7 +18,7 @@ Positive example:
   `toFrame`, and `toDatabase`, not opaque stand-ins
 
 Negative example:
-- this file does not define a shadow Metamath `LanguageDef`
+- this file does not define a shadow Metamath `LanguageDef.Source`
 - this file does not hide semantics behind opaque relation declarations
 -/
 

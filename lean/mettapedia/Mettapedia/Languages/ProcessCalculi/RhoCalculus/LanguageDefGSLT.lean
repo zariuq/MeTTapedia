@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewrite
 /-!
 # The rho GSLT derived from `rhoCalc`
 
-The authored rho `LanguageDef` supplies the grammar and primitive contextual
+The authored rho `LanguageDef.Source` supplies the grammar and primitive contextual
 rules.  `LanguageDefRewriteSystem` derives its closed, sort-indexed term
 carrier and process rewrite system.  This module adds the equational quotient
 required by a graph-structured lambda theory:

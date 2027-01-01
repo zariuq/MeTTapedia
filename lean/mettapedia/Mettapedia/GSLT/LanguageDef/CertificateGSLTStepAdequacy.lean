@@ -85,7 +85,7 @@ def congruenceF : RewriteRule :=
     left := termF (.fvar "p")
     right := termF (.fvar "q") }
 
-def stepLanguage : LanguageDef :=
+def stepLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-step-adequacy-fixture"
     types := [genType]
     terms := [genA, genB, genF]
@@ -108,10 +108,10 @@ private theorem congFRule_id_spelling :
     ("step-rewrite-" ++ "cong-f" : String) = "step-rewrite-cong-f" := rfl
 
 private theorem stepAdequacy_validate :
-    (stepTraceDefinition directStepLanguage).toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    (stepTraceDefinition directStepLanguage).toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [stepTraceDefinition, directStepLanguage, stepLanguage, genType, genA, genB, genF,
-      LanguageDef.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
+      LanguageDef.Source.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
       TypeDecl.plain]
 
 theorem stepAdequacy_valid :
@@ -774,7 +774,7 @@ theorem steps_adequacy {source target : Pattern}
 existence of a reduct satisfying the predicate. -/
 theorem derivedDiamond_langSpanUsing_iff
     (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (φ : Pattern → Prop) (source : Pattern) :
+    (language : LanguageDef.Source) (φ : Pattern → Prop) (source : Pattern) :
     derivedDiamond (langSpanUsing relEnv language) φ source ↔
       ∃ target,
         langSemanticReducesUsing relEnv language source target ∧ φ target := by

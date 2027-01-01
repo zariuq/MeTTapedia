@@ -30,7 +30,7 @@ open Step.Bridges.Machines.Table (successors Schema)
 open RootRewritesOnTheStep (encode)
 
 structure Program where
-  language : LanguageDef
+  language : LanguageDef.Source
   schemas : List Schema
   compiled : RootRewritesOnTheStep.compile language = .ok schemas
 
@@ -40,7 +40,7 @@ inductive Refusal (ε : Type) where
   deriving Repr
 
 /-- Preserve the chosen module reader's diagnostics and use the public root compiler. -/
-def prepare {ε : Type} : Except ε LanguageDef → Except (Refusal ε) Program
+def prepare {ε : Type} : Except ε LanguageDef.Source → Except (Refusal ε) Program
   | .error reason => .error (.source reason)
   | .ok l => match checked : RootRewritesOnTheStep.compile l with
     | .error reason => .error (.compiler reason)
@@ -109,14 +109,14 @@ theorem answers_iff_firing (p : Program) {sourceType outputType : TypeExpr} {s t
 end Program
 
 /-- Run a query against any specified source reading, retaining its failure if present. -/
-def run {ε : Type} (source : Except ε LanguageDef) (sourceType outputType : TypeExpr) (s : Pattern) :
+def run {ε : Type} (source : Except ε LanguageDef.Source) (sourceType outputType : TypeExpr) (s : Pattern) :
     Except (Refusal ε) (List Pattern) :=
   (prepare source).map fun p => p.answers sourceType outputType s
 
 @[simp] theorem run_source_error {ε : Type} (reason : ε) (sourceType outputType : TypeExpr) (s : Pattern) :
     run (.error reason) sourceType outputType s = .error (.source reason) := rfl
 
-theorem run_compiler_error {ε : Type} (lang : LanguageDef) (reason : RootRewritesOnTheStep.Refusal)
+theorem run_compiler_error {ε : Type} (lang : LanguageDef.Source) (reason : RootRewritesOnTheStep.Refusal)
     (refused : RootRewritesOnTheStep.compile lang = .error reason) (sourceType outputType : TypeExpr) (s : Pattern) :
     run (ε := ε) (.ok lang) sourceType outputType s = .error (.compiler reason) := by
   simp only [run,prepare]

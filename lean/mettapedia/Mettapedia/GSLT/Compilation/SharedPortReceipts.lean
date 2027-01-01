@@ -13,7 +13,7 @@ requested handle. The former provider is needed only in the proof. -/
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (stepsAt)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -24,12 +24,12 @@ abbrev Reading := Request × List (List Pattern)
 def readings (env : RelationEnv) (qs : List Request) : List Reading :=
   qs.map fun q => (q,env.tuples q.1 q.2)
 
-structure Receipt (l : LanguageDef) (fuel : Nat) (source : Pattern) where
+structure Receipt (l : LanguageDef.Source) (fuel : Nat) (source : Pattern) where
   rows : Candidates
   trace : List Reading
   origin : ∃ env, rows = stepsAt env l fuel source ∧ trace = readings env (requests env l fuel source)
 
-def Receipt.capture (env : RelationEnv) (l : LanguageDef) (fuel : Nat) (source : Pattern) : Receipt l fuel source :=
+def Receipt.capture (env : RelationEnv) (l : LanguageDef.Source) (fuel : Nat) (source : Pattern) : Receipt l fuel source :=
   ⟨stepsAt env l fuel source,readings env (requests env l fuel source),env,rfl,rfl⟩
 
 def Receipt.current {l n s} (r : Receipt l n s) (now : RelationEnv) : Bool :=
@@ -47,7 +47,7 @@ theorem Receipt.replay {l n s} (r : Receipt l n s) (now : RelationEnv) (fresh : 
 
 /-- An entry may be transferred between arenas or provider revisions
 when the new handle denotes the same syntax and its recorded reads pass. -/
-def Memo.restore? {l : LanguageDef} {s : Pattern} {vs : List Tree} (now : RelationEnv)
+def Memo.restore? {l : LanguageDef.Source} {s : Pattern} {vs : List Tree} (now : RelationEnv)
     (c : Memo (candidates l now) vs) (i : Nat) (r : Receipt l 1 s) : Option (Memo (candidates l now) vs) :=
   match at_ : vs[i]? with
   | none => none

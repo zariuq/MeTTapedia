@@ -71,7 +71,7 @@ theorem option_mapM_member_image {α β : Type} (inputs : List α) (emit : α �
               · obtain ⟨output, member, found⟩ := ih remaining restRead later
                 exact ⟨output, List.mem_cons_of_mem firstOutput member, found⟩
 
-theorem inspect_name_covered {language : LanguageDef} {context : List (String × TypeExpr)} {schema : Pattern}
+theorem inspect_name_covered {language : LanguageDef.Source} {context : List (String × TypeExpr)} {schema : Pattern}
     {expected : TypeExpr} {rows : List Occurrence} (shape : VectorFirstOrder schema)
     (read : inspect language context .left [] expected schema = some rows) (name : String)
     (present : name ∈ schema.freeFvarNames) :

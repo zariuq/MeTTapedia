@@ -23,7 +23,7 @@ def marked (heads : String → Bool) : Pattern → Bool
   | .apply c _ => heads c
   | _ => false
 
-theorem put_head {l : LanguageDef} {t : Pattern} {f place_} (ok : place l t f = some place_)
+theorem put_head {l : LanguageDef.Source} {t : Pattern} {f place_} (ok : place l t f = some place_)
     (heads : String → Bool) (v : Pattern) : marked heads (place_.val.put v) = marked heads t := by
   cases t <;> try contradiction
   rename_i h args

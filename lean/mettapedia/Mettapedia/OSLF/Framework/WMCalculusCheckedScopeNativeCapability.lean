@@ -35,7 +35,7 @@ open Mettapedia.GSLT.Topos
 
 set_option autoImplicit false
 
-abbrev CoreLanguage : LanguageDef :=
+abbrev CoreLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- Holding a scope fixed, its outside queries form an extensional WM
@@ -54,7 +54,7 @@ theorem checked_premise_supports {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     (provider : WMCalculusCheckedScopeRelationProvider.CheckedProvider
       Scope Query reading.inScope)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (scopeHandle worldHandle queryHandle : Pattern)
     (scope : Scope) (query : Query) (state : State)
     (scopeDecode : WMCalculusCheckedScopeRelationProvider.lookupHandle
@@ -77,7 +77,7 @@ theorem checked_premise_native_answer {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     (provider : WMCalculusCheckedScopeRelationProvider.CheckedProvider
       Scope Query reading.inScope)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (scopeHandle worldHandle queryHandle : Pattern)
     (scope : Scope) (query : Query) (state : State)
     (scopeDecode : WMCalculusCheckedScopeRelationProvider.lookupHandle
@@ -102,7 +102,7 @@ theorem checked_premise_sigma_support {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     (provider : WMCalculusCheckedScopeRelationProvider.CheckedProvider
       Scope Query reading.inScope)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (scopeHandle worldHandle queryHandle : Pattern)
     (scope : Scope) (query : Query) (state : State)
     (scopeDecode : WMCalculusCheckedScopeRelationProvider.lookupHandle

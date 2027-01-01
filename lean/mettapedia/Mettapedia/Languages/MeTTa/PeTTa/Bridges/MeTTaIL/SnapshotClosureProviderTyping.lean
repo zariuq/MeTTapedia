@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit
 
-theorem rowsAccepted_iff_typed (language : LanguageDef) (free : List (String × TypeExpr))
+theorem rowsAccepted_iff_typed (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (signatures : List Signature) (rows : List ProviderRow) :
     rowsAccepted language free bound signatures rows = true ↔
       ∀ row ∈ rows, ∃ signature,

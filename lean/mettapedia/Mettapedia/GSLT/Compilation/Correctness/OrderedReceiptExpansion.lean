@@ -110,7 +110,7 @@ theorem wire_all (ps : List (Entry I J)) (a b : TypeExpr)
 
 end Continuation
 
-variable {L K M : LanguageDef} {S : Sites L} {T : Sites K} {U : Sites M}
+variable {L K M : LanguageDef.Source} {S : Sites L} {T : Sites K} {U : Sites M}
     {X Y Z : Setoid Pattern} {E F G : RelationEnv} {a : Request S.Site}
     {q : Judgment} {p : Path S.Site T.Site} {k : Continuation S.Site T.Site U.Site}
 

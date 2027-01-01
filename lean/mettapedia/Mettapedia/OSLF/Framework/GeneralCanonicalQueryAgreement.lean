@@ -239,7 +239,7 @@ end
 its dependency list is empty. -/
 theorem dependencies_of_typed {rule : RewriteRule} (unique : (rule.typeContext.map Prod.fst).Nodup)
     {environment : Bindings} {names : List String} (defined : Defined environment names)
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     (typed : CapturesTyped language free bound rule.typeContext environment) :
     ∀ name ∈ names, dependencies? (GeneralRuleBindingInference.inferredSpec rule) name = some [] := by
   intro name member
@@ -372,7 +372,7 @@ theorem relationArgs_names : ∀ {arguments values : List Pattern} {seed extensi
 
 /-- **Typing.** Arguments typed by the declared sorts, matched against values of
 those sorts, capture typed values. -/
-theorem relationArgs_typed {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem relationArgs_typed {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {context : List (String × TypeExpr)} (valid : language.validate = []) :
     ∀ {arguments values : List Pattern} {types : List TypeExpr} {seed extension : Bindings},
     (∀ argument ∈ arguments, FirstOrder argument) →
@@ -508,7 +508,7 @@ theorem relationArgs_instance (environment : Bindings) :
 
 /-- The builtin relation `eq` is the only relation the canonical engine answers
 without its relation environment. -/
-theorem builtinRelationTuples_eq_nil {language : LanguageDef} {relation : String}
+theorem builtinRelationTuples_eq_nil {language : LanguageDef.Source} {relation : String}
     (distinct : relation ≠ "eq") (arguments : List Pattern) :
     Engine.builtinRelationTuples language relation arguments = [] := by
   unfold Engine.builtinRelationTuples
@@ -669,7 +669,7 @@ theorem sitePattern_query {rule : RewriteRule} {index position : Nat} {relation 
 
 /-- Moded arguments reconstruct at their actual authored sites, including
 arbitrary quantifier depth. The location hypotheses read the real rule tree. -/
-theorem tracedArguments_construct_at {language : LanguageDef} {free : FreeTypeContext}
+theorem tracedArguments_construct_at {language : LanguageDef.Source} {free : FreeTypeContext}
     {ruleIndex premiseIndex quantifierDepth : Nat} {rule : RewriteRule} {bound : List TypeExpr}
     (unique : (rule.typeContext.map Prod.fst).Nodup) {arguments : List Pattern}
     (locations : ∀ position schema, arguments[position]? = some schema →
@@ -753,7 +753,7 @@ theorem tracedArguments_construct_at {language : LanguageDef} {free : FreeTypeCo
 /-- **Construction.** Moded arguments whose instance under a typed environment is
 a row are traced from any assignment compatible with that environment that binds
 the input names. -/
-theorem tracedArguments_construct {language : LanguageDef} {free : FreeTypeContext}
+theorem tracedArguments_construct {language : LanguageDef.Source} {free : FreeTypeContext}
     {ruleIndex premiseIndex : Nat} {rule : RewriteRule} {bound : List TypeExpr}
     (unique : (rule.typeContext.map Prod.fst).Nodup) {relation : String} {arguments : List Pattern}
     (declared : rule.premises[premiseIndex]? = some (.relationQuery relation arguments))
@@ -1107,7 +1107,7 @@ theorem matchRelationArgs_lengths : ∀ {arguments values : List Pattern} {seed 
 
 /-- Recursive relation outputs retain every authored capture role, including
 collection rests, when matched against actually typed provider values. -/
-theorem relationArgs_typed_recursive {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem relationArgs_typed_recursive {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {context : List (String × TypeExpr)} (valid : language.validate = [])
     (choices : CollectionChoiceDeterministic language) :
     ∀ {arguments values : List Pattern} {types : List TypeExpr} {seed extension : Bindings},
@@ -1195,7 +1195,7 @@ theorem relationArgs_covers_recursive : ∀ {arguments values : List Pattern} {s
 Outputs use their real recursive matching witness. Inputs keep the established
 first-order literal-read boundary and the actual projection-site certificate;
 no equality of unordered raw presentations is assumed. -/
-theorem tracedArguments_construct_recursive {language : LanguageDef} {free : FreeTypeContext}
+theorem tracedArguments_construct_recursive {language : LanguageDef.Source} {free : FreeTypeContext}
     (context : GeneralPremise.Context)
     (admitted : admittedFor context.rule context.spec = true)
     (zero : GeneralPremise.checkZeroDependencies context.spec = true)

@@ -220,7 +220,7 @@ def Sequence (Γ : List TypeExpr) (locals : Context) (before : Bindings) :
 termination_by structural _ _ ws => ws
 end
 
-variable {l : LanguageDef} (env : RelationEnv) (S : Sites l)
+variable {l : LanguageDef.Source} (env : RelationEnv) (S : Sites l)
 
 theorem step_iff (Γ a b s t w) :
     Step (machine (compile env S)) policy judge T Γ a b s t w ↔

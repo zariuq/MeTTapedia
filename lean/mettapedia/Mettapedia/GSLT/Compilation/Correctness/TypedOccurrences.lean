@@ -76,7 +76,7 @@ structure Formation where
 /-- A formation can resolve a constructor at this particular occurrence.
 The source ordinal stays fixed even when different visits use different
 operation heads. Ordinary declarations already have their final shape. -/
-structure Sites (l : LanguageDef) where
+structure Sites (l : LanguageDef.Source) where
   Site : Type
   index : Site → Fin l.rewrites.length
   formation : Site → Formation
@@ -84,7 +84,7 @@ structure Sites (l : LanguageDef) where
 
 /-- The original index alone determines the instruction precisely when
 no choice at a visit changes the stored syntax. -/
-def Sites.direct {l : LanguageDef} (s : Sites l) : Prop :=
+def Sites.direct {l : LanguageDef.Source} (s : Sites l) : Prop :=
   ∀ i, s.rule i = l.rewrites.get (s.index i)
 
 /-- Object formation is a parameter of the operational semantics. Each
@@ -139,7 +139,7 @@ def Assigned (judge : Typing) (Γ : List TypeExpr)
     (locals : Context) (values : Bindings) : Prop :=
   ∀ x Δ a, (x,Δ,a) ∈ locals → ∀ t, values.lookup x = some t → judge (Δ ++ Γ) t a
 
-variable (env : RelationEnv) (l : LanguageDef) (sites : Sites l) (judge : Typing)
+variable (env : RelationEnv) (l : LanguageDef.Source) (sites : Sites l) (judge : Typing)
 
 mutual
 /-- Evidence for one typed rule occurrence. `i` retains the formation even
@@ -221,10 +221,10 @@ end WithTyping
 
 /-- Ordinary well-sorted computation takes its formation judgment from
 the source language and its free context. -/
-abbrev Assigned (l : LanguageDef) (free : FreeTypeContext) :=
+abbrev Assigned (l : LanguageDef.Source) (free : FreeTypeContext) :=
   WithTyping.Assigned (HasType l free)
 
-variable (env : RelationEnv) (l : LanguageDef) (sites : Sites l) (free : FreeTypeContext)
+variable (env : RelationEnv) (l : LanguageDef.Source) (sites : Sites l) (free : FreeTypeContext)
 
 abbrev Trace := WithTyping.Trace env l sites (HasType l free)
 abbrev Port := WithTyping.Port env l sites (HasType l free)

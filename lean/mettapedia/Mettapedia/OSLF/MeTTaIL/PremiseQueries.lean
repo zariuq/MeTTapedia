@@ -26,7 +26,7 @@ open Syntax Match Engine
 
 /-- The premises the language's evaluator decides. -/
 def isBase : Premise → Bool
-  | .freshness _ | .relationQuery _ _ => true
+  | OrderedQueries.Call.source (.input _ _) | OrderedQueries.Call.source (.table _ _) => true
   | _ => false
 
 namespace Frame
@@ -89,13 +89,13 @@ def accept : Option Frame → Bindings → List Pattern → List Pattern → Lis
   | none => matchRelationArgs
   | some f => fun seed => f.readFields seed 0
 
-def provided (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef)
+def provided (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source)
     (bs : Bindings) (rel : String) (args : List Pattern) : List (List Pattern) :=
   match offer scope bs args with
   | none => []
   | some request => builtinRelationTuples lang rel request ++ env.tuples rel request
 
-def query (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef)
+def query (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source)
     (bs : Bindings) (rel : String) (args : List Pattern) : List Bindings :=
   (provided scope env lang bs rel args).flatMap fun tuple =>
     (accept scope bs args tuple).filterMap (mergeBindings bs)
@@ -258,6 +258,8 @@ def nameAt : Option Frame → Bindings → String → Option Pattern
     | none => some (.fvar x)
     | some t => moveBVars ((captureDepth x 0 f.sites).getD 0) f.depth t
 
+/-- Source observation for the name test, with both operands read at
+the same depth. The issued reader below uses the input-only operation. -/
 def fresh (scope : Option Frame) (bs : Bindings) (condition : FreshnessCondition) : List Bindings :=
   match subject scope bs condition.term, nameAt scope bs condition.varName with
   | some value, some x => if independent value x then [bs] else []
@@ -265,30 +267,51 @@ def fresh (scope : Option Frame) (bs : Bindings) (condition : FreshnessCondition
 
 #print axioms independent_iff
 
-def observe (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef) (bs : Bindings) :
+def runCall (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source) (bs : Bindings) :
+    OrderedQueries.Call → List Bindings
+  | .input name term => fresh scope bs ⟨name,term⟩
+  | .table label args => query scope env lang bs label args
+
+theorem input_observation (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source)
+    (bs : Bindings) (c : FreshnessCondition) :
+    runCall scope env lang bs (.input c.varName c.term) =
+      OrderedQueries.Call.filter bs (subject scope bs c.term) (nameAt scope bs c.varName) independent := by
+  simp only [runCall, fresh]
+  cases subject scope bs c.term <;> cases nameAt scope bs c.varName <;> rfl
+
+def observe (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source) (bs : Bindings) :
     Premise → List Bindings :=
   match scope with
   | none => premiseStepWithEnv env lang bs
-  | some f => fun
-    | .freshness c => fresh (some f) bs c
-    | .relationQuery name args => query (some f) env lang bs name args
-    | _ => []
+  | some f => fun p =>
+    ((OrderedQueries.Call.ofSource? p).map (runCall (some f) env lang bs)).getD []
 
-theorem read_query (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef)
+theorem read_query (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source)
     (bs : Bindings) (name : String) (args : List Pattern) :
     observe scope env lang bs (.relationQuery name args) = query scope env lang bs name args := by
   cases scope <;> rfl
 
-theorem read_fresh (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef)
+theorem read_fresh (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source)
     (bs : Bindings) (condition : FreshnessCondition) :
     observe scope env lang bs (.freshness condition) = fresh scope bs condition := by
   cases scope with
   | some => rfl
   | none =>
-    simp only [observe, premiseStepWithEnv, fresh, subject, nameAt]
+    simp only [observe, premiseStepWithEnv, Engine.runCall, fresh, subject, nameAt]
     cases resolveFreshVarName bs condition.varName <;> rfl
 
-theorem provided_mono {scope : Option Frame} {env other : RelationEnv} {l m : LanguageDef}
+/-- The issued query sees the same binding frame as its source.
+The order and multiplicity of table answers are preserved. -/
+theorem runCall_issued (scope : Option Frame) (env : RelationEnv) (lang : LanguageDef.Source)
+    (bs : Bindings) {k : Nat} {p : Premise} (safe : OrderedQueries.avoids k p)
+    {q : OrderedQueries.Call} (issued : (OrderedQueries.Condition.issue k p).query? k = some q) :
+    runCall scope env lang bs q = observe scope env lang bs p := by
+  rw [OrderedQueries.Condition.query_issue safe] at issued
+  cases p <;> cases issued
+  · exact (read_fresh ..).symm
+  · exact (read_query ..).symm
+
+theorem provided_mono {scope : Option Frame} {env other : RelationEnv} {l m : LanguageDef.Source}
     (bigger : ∀ name input, env.tuples name input ⊆ other.tuples name input)
     (bs : Bindings) (name : String) (args : List Pattern) :
     provided scope env l bs name args ⊆ provided scope other m bs name args := by
@@ -299,7 +322,7 @@ theorem provided_mono {scope : Option Frame} {env other : RelationEnv} {l m : La
     intro tuple read
     exact List.mem_append.mpr ((List.mem_append.mp read).imp id (fun m => bigger name input m))
 
-theorem observe_mono {scope : Option Frame} {env other : RelationEnv} {l m : LanguageDef}
+theorem observe_mono {scope : Option Frame} {env other : RelationEnv} {l m : LanguageDef.Source}
     (bigger : ∀ name input, env.tuples name input ⊆ other.tuples name input)
     {bs : Bindings} {p : Premise} (base : isBase p = true) :
     observe scope env l bs p ⊆ observe scope other m bs p := by

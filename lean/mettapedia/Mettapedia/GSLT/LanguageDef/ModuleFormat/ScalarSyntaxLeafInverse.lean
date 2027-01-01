@@ -52,7 +52,7 @@ theorem readLeaf?_inverse {description : Description} {row : Fin description.pro
     · cases read
   · cases read
 
-theorem constructor?_meaning {grammar : LanguageDef} {label sort : String} {row : GrammarRule}
+theorem constructor?_meaning {grammar : LanguageDef.Source} {label sort : String} {row : GrammarRule}
     (selected : constructor? grammar label sort = some row) :
     row ∈ grammar.terms ∧ row.label = label ∧ row.category = sort := by
   unfold constructor? at selected

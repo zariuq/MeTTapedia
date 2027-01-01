@@ -4,7 +4,7 @@
 Wires the flattened SUMO-GF abstract syntax into the GF→OSLF→WM pipeline,
 exactly as we do for English and Czech.  The generic `gfGrammarLanguageDef`
 function converts SUMO-GF categories and function signatures into an OSLF
-LanguageDef, which then automatically gets:
+LanguageDef.Source, which then automatically gets:
 - Sort assignments, grammar rules, rewrite dynamics (◇/□)
 - Galois connection (proven)
 - Native type theory (via Grothendieck construction)
@@ -115,14 +115,14 @@ def allReflEquations : List Equation :=
 def sumoAllRewrites : List RewriteRule :=
   allReflElimRewrites ++ allTransitiveRewrites ++ [notNotElimRewrite]
 
-/-! ## SUMO-GF LanguageDef -/
+/-! ## SUMO-GF LanguageDef.Source -/
 
-/-- The SUMO-GF grammar as an OSLF LanguageDef.
+/-- The SUMO-GF grammar as an OSLF LanguageDef.Source.
 
 Includes ~50 class sorts (flattened from dependent types), ~300+ function
 signatures (relations, coercions, quantifiers), and identity-coercion
 elimination rewrites for non-vacuous ◇/□. -/
-def sumoGFLanguageDef : LanguageDef :=
+def sumoGFLanguageDef : LanguageDef.Source :=
   gfGrammarLanguageDef "SUMO_GF"
     sumoAllCategories
     sumoAllFunctionsFull

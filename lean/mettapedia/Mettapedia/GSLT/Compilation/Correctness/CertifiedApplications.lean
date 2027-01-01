@@ -41,7 +41,7 @@ def give (name : String) :=
 one equation at a time suffices for calls and comparisons in this module.
 Higher-order hypotheses are delegated intact to the original functions. -/
 
-def view (l : LanguageDef) : Judgments.Premise → List Judgments.Premise
+def view (l : LanguageDef.Source) : Judgments.Premise → List Judgments.Premise
   | .call c => (JudgmentViews.call l c).map .call
   | .proving k a b x y =>
     (CollectionViews.term (JudgmentViews.views l) x).flatMap fun u =>

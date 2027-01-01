@@ -6,7 +6,7 @@ public import Mathlib.Data.Finsupp.Order
 public import Mathlib.Data.Finsupp.Pointwise
 public import Mathlib.LinearAlgebra.Finsupp.LSum
 public import Mathlib.Algebra.Order.Kleene
-public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Basic.ENNReal.Operations
 public import Mathlib.Data.Matrix.Mul
 
 /-!

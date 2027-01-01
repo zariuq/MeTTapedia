@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 
 /-!
-# Binder alpha semantics at the LanguageDef carrier boundary
+# Binder alpha semantics at the LanguageDef.Source carrier boundary
 
 Authored patterns retain binder display names for diagnostics and export.
 Object-language binding is carried by de Bruijn indices, and every admitted
@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- Generic open semantic terms contain exactly one representative of each
 alpha class. -/
 theorem openPattern_alphaEquiv_iff_eq
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (left right : WellSorted.OpenPattern language free bound type) :
     Pattern.AlphaEquiv left.1 right.1 ↔ left = right := by
@@ -46,7 +46,7 @@ theorem openPattern_alphaEquiv_iff_eq
 /-- Generic closed semantic terms contain exactly one representative of each
 alpha class. -/
 theorem closedTerm_alphaEquiv_iff_eq
-    {language : LanguageDef} {sort : LangSort language}
+    {language : LanguageDef.Source} {sort : LangSort language}
     (left right : WellSorted.ClosedTerm language sort) :
     Pattern.AlphaEquiv left.1 right.1 ↔ left = right := by
   constructor
@@ -61,7 +61,7 @@ theorem closedTerm_alphaEquiv_iff_eq
 /-- Adding an admitted reflection profile does not reintroduce binder display
 names into an open semantic term. -/
 theorem reflectiveOpenPattern_alphaEquiv_iff_eq
-    {profile : ReflectionProfile} {language : LanguageDef}
+    {profile : ReflectionProfile} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
     (left right : ReflectiveWellSorted.OpenPattern profile language free bound type) :
     Pattern.AlphaEquiv left.1 right.1 ↔ left = right := by
@@ -77,7 +77,7 @@ theorem reflectiveOpenPattern_alphaEquiv_iff_eq
 /-- Adding an admitted reflection profile does not reintroduce binder display
 names into a closed semantic term. -/
 theorem reflectiveClosedTerm_alphaEquiv_iff_eq
-    {profile : ReflectionProfile} {language : LanguageDef}
+    {profile : ReflectionProfile} {language : LanguageDef.Source}
     {sort : LangSort language}
     (left right : ReflectiveWellSorted.ClosedTerm profile language sort) :
     Pattern.AlphaEquiv left.1 right.1 ↔ left = right := by

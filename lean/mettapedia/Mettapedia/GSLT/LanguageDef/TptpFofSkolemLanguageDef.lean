@@ -12,7 +12,7 @@ public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# Canonical evidence-bearing Skolem FOF LanguageDef
+# Canonical evidence-bearing Skolem FOF LanguageDef.Source
 
 This inert presentation is the target carrier for authored Skolemization.  It
 keeps original and generated function symbols in distinct constructors,
@@ -86,7 +86,7 @@ declare_base_sort_operators skolemTerms (a, ctor) [
     [(formula : "TptpFofSkolem:Formula"), (next : "TptpResolvedFof:Index"), (introduced : "TptpFofSkolem:IntroducedList")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofSkolem"
   types := TptpFofPrenexLanguageDef.language.types ++ [
     ("TptpFofSkolem:Term" : TypeDecl),

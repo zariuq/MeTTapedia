@@ -33,7 +33,7 @@ open FamilyFormation (Solved)
 open SortEnumeration (ordinary sorts choices together)
 open LbnfDecode (Decode)
 
-variable {l : LanguageDef}
+variable {l : LanguageDef.Source}
 
 /-- One sort per name, selected once for all occurrences of the name. -/
 def contexts (stock : List TypeExpr) : List String → List Context
@@ -86,7 +86,7 @@ theorem specialized {r : RewriteRule} {a : Annotations l} {p q}
 
 variable (R : Reading l)
 
-abbrev Position (l : LanguageDef) := Fin l.rewrites.length
+abbrev Position (l : LanguageDef.Source) := Fin l.rewrites.length
 abbrev problem := SortInference.Problem (heads R.source.families) (Parameter [])
 
 def constraints (r : RewriteRule) (raw : DeclaredApplications.Prepared)
@@ -185,7 +185,7 @@ theorem eventually (s : R.Selection) :
 /-- The extra constraint imposed by a source file is the constructor
 written at each collection, when there is one. An unlabelled source
 position admits every view validated in the signature. -/
-def within (e : ModuleGrammar.Entry) (source : LanguageDef) (i : Position l) (n : Nat) : List R.Selection :=
+def within (e : ModuleGrammar.Entry) (source : LanguageDef.Source) (i : Position l) (n : Nat) : List R.Selection :=
   (stage R i n).filter fun s => e.permitsAt l source s.position.val s.annotations.collections
 
 def authored (e : ModuleGrammar.Entry) (i : Position l) (n : Nat) : List R.Selection :=

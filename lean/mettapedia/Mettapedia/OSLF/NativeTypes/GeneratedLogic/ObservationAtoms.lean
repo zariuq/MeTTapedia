@@ -48,7 +48,7 @@ def Declared (observations : List Observation) (observation : Observation) : Pro
   observations.find? (fun other => other.name == observation.name) = some observation
 
 theorem relationHolds_observationEnv (base : RelationEnv) {observations : List Observation}
-    {observation : Observation} (declared : Declared observations observation) (language : LanguageDef)
+    {observation : Observation} (declared : Declared observations observation) (language : LanguageDef.Source)
     (term : Pattern) :
     relationHolds (observationEnv base observations) language observation.name term = observation.observe term := by
   rw [Bool.eq_iff_iff, relationHolds_iff]
@@ -59,7 +59,7 @@ theorem relationHolds_observationEnv (base : RelationEnv) {observations : List O
 
 /-- **A declared observation is its relation atom**, at object terms of an equation-free language. -/
 theorem sat_observed_iff (base : RelationEnv) {observations : List Observation} {observation : Observation}
-    (declared : Declared observations observation) {language : LanguageDef} (free : language.isEquationFree = true)
+    (declared : Declared observations observation) {language : LanguageDef.Source} (free : language.isEquationFree = true)
     (term : Pattern) :
     (referenceStructure (observationEnv base observations) language).sat Env.closed (.inRelation observation.name)
         term ↔ IsObject term ∧ observation.observe term = true := by
@@ -68,7 +68,7 @@ theorem sat_observed_iff (base : RelationEnv) {observations : List Observation} 
 
 /-! ## Readings with observations -/
 
-variable {driver : Driver} {base : RelationEnv} {observations : List Observation} {language : LanguageDef} {m k : ℕ}
+variable {driver : Driver} {base : RelationEnv} {observations : List Observation} {language : LanguageDef.Source} {m k : ℕ}
   {positive negative : driver.Leaf → Fin m}
 
 /-- The variables of a driver's tests and of its observations: the observations' pairs follow the tests'. -/

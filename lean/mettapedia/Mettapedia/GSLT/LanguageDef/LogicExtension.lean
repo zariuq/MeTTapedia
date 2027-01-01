@@ -88,10 +88,10 @@ def relationDeclared (program : LogicProgram) (relation : String)
   program.relationDeclarations.countP (fun signature =>
     signature.name == relation && signature.argTypes.length == arity) == 1
 
-def typeDeclaredBy (language : LanguageDef) (type : TypeExpr) : Bool :=
+def typeDeclaredBy (language : LanguageDef.Source) (type : TypeExpr) : Bool :=
   type.baseNames.all fun name => name ∈ language.typeNames
 
-def signatureAdmissible (language : LanguageDef)
+def signatureAdmissible (language : LanguageDef.Source)
     (signature : LogicRelationDecl) : Bool :=
   !signature.name.isEmpty &&
     signature.argTypes.all (typeDeclaredBy language)
@@ -112,7 +112,7 @@ def premiseRelationsAdmitted (program : LogicProgram)
       program.relationDeclared call.1 call.2
 
 /-- Exact admission gate for a logic program over one base language. -/
-def AdmissibleFor (program : LogicProgram) (language : LanguageDef) : Bool :=
+def AdmissibleFor (program : LogicProgram) (language : LanguageDef.Source) : Bool :=
   decide program.relationKeys.Nodup &&
     program.relationDeclarations.all (signatureAdmissible language) &&
     program.clauses.all (program.clauseAdmissible) &&
@@ -122,7 +122,7 @@ def AdmissibleFor (program : LogicProgram) (language : LanguageDef) : Bool :=
       program.premiseRelationsAdmitted rewrite.premises)
 
 /-- **Admission reads a language's sort names and the premises of its rows only.** -/
-theorem admissibleFor_congr (program : LogicProgram) {first second : LanguageDef}
+theorem admissibleFor_congr (program : LogicProgram) {first second : LanguageDef.Source}
     (types : first.typeNames = second.typeNames)
     (equations : first.equations.map (·.premises) = second.equations.map (·.premises))
     (rewrites : first.rewrites.map (·.premises) = second.rewrites.map (·.premises)) :
@@ -148,7 +148,7 @@ theorem admissibleFor_congr (program : LogicProgram) {first second : LanguageDef
 
 end LogicProgram
 
-abbrev AdmittedProgram (language : LanguageDef) :=
+abbrev AdmittedProgram (language : LanguageDef.Source) :=
   { program : LogicProgram //
     LogicProgram.AdmissibleFor program language = true }
 
@@ -159,7 +159,7 @@ def logicAuthoringGSLT : DeclarationAuthoringGSLT LogicDeclaration :=
 def logicDocumentGSLT : GSLT :=
   logicAuthoringGSLT.authoring.theory
 
-def elaborateProgram? (language : LanguageDef)
+def elaborateProgram? (language : LanguageDef.Source)
     (source : DeclarationDocument LogicSyntax) :
     Option (AdmittedProgram language) :=
   let program := logicCodec.elaborate source
@@ -168,13 +168,13 @@ def elaborateProgram? (language : LanguageDef)
   else
     none
 
-def quoteProgram (language : LanguageDef)
+def quoteProgram (language : LanguageDef.Source)
     (program : AdmittedProgram language) : DeclarationDocument LogicSyntax :=
   logicCodec.quote program.1
 
 /-- Typed logic programs form a coGSLT-authored dependent layer over the
 five-field term language. -/
-def layer : CoGSLTLayer LanguageDef where
+def layer : CoGSLTLayer LanguageDef.Source where
   Fiber := AdmittedProgram
   sourceGSLT := fun _ => logicDocumentGSLT
   elaborate := elaborateProgram?
@@ -191,15 +191,15 @@ def layer : CoGSLTLayer LanguageDef where
     intro language source target impossible
     exact False.elim impossible
 
-@[simp] theorem erase_attach (language : LanguageDef)
+@[simp] theorem erase_attach (language : LanguageDef.Source)
     (program : AdmittedProgram language) :
     layer.erase (layer.attach language program) = language :=
   rfl
 
 /-! ## Positive and negative canaries -/
 
-def exampleLanguage : LanguageDef :=
-  { LanguageDef.empty "logic-example" with
+def exampleLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "logic-example" with
     types := [TypeDecl.plain "Obj"] }
 
 def edgeSignature : LogicDeclaration :=

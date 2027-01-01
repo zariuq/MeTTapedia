@@ -30,7 +30,7 @@ open Control.ListedStageRoutes (StageArrow listed)
 open OpenTypingSearch (Test)
 
 structure Stage where
-  lang : LanguageDef
+  lang : LanguageDef.Source
   env : Engine.RelationEnv
   policy : InternalBoundaryPolicy
   select : Nat → Bool

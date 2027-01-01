@@ -32,7 +32,7 @@ open private names_fresh from Mettapedia.GSLT.Compilation.EvaluationScopedContra
 
 /-- Each constructor in a schema belongs to the guest. The noncollection
 forms include locally open binders and explicit substitutions. -/
-inductive LocatedSyntax (l : LanguageDef) : Pattern → Prop where
+inductive LocatedSyntax (l : LanguageDef.Source) : Pattern → Prop where
   | fvar (x : String) : LocatedSyntax l (.fvar x)
   | bvar (i : Nat) : LocatedSyntax l (.bvar i)
   | app (g : GrammarRule) (decl : g ∈ l.terms) (xs : List Pattern)
@@ -41,7 +41,7 @@ inductive LocatedSyntax (l : LanguageDef) : Pattern → Prop where
   | multi (a : Nat) (bs : List String) {x : Pattern} (body : LocatedSyntax l x) : LocatedSyntax l (.multiLambda a bs x)
   | subst {x y : Pattern} (body : LocatedSyntax l x) (value : LocatedSyntax l y) : LocatedSyntax l (.subst x y)
 
-private theorem find_decl {l : LanguageDef} (unique : (l.terms.map GrammarRule.label).Nodup)
+private theorem find_decl {l : LanguageDef.Source} (unique : (l.terms.map GrammarRule.label).Nodup)
     {g : GrammarRule} (mem : g ∈ l.terms) : constructorRule? l g.label = some g := by
   cases h : l.terms.find? (fun o => o.label == g.label) with
   | none => exact ((List.find?_eq_none.mp h) g mem (by simp)).elim
@@ -50,7 +50,7 @@ private theorem find_decl {l : LanguageDef} (unique : (l.terms.map GrammarRule.l
     obtain rfl := List.inj_on_of_nodup_map unique (List.mem_of_find?_eq_some h) mem (eq_of_beq eq)
     exact h
 
-private theorem positions_extend {l : LanguageDef} (s : Spec) (valid : l.validate = [])
+private theorem positions_extend {l : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     {x : Pattern} (formed : LocatedSyntax l x) : ∀ Γ ty,
     occurrences (rowPresentation l s) Γ ty x = occurrences l Γ ty x := by
   induction formed with
@@ -75,7 +75,7 @@ private theorem positions_extend {l : LanguageDef} (s : Spec) (valid : l.validat
         simp only [argumentOccurrences,rec_ (fun t h => ih t (List.mem_cons_of_mem _ h)) ps]
         cases parameterType? p <;> simp [ih x List.mem_cons_self]
 
-private theorem root_type {l : LanguageDef} (s : Spec) (valid : l.validate = []) {g : GrammarRule}
+private theorem root_type {l : LanguageDef.Source} (s : Spec) (valid : l.validate = []) {g : GrammarRule}
     (mem : g ∈ (rowPresentation l s).terms) (ctx : List (String × TypeExpr)) (args : List Pattern) :
     rootSorts (rowPresentation l s) ctx (.apply g.label args) = some [.base g.category] := by
   let select := fun r : GrammarRule => if r.label = g.label then some (TypeExpr.base r.category) else none
@@ -112,11 +112,11 @@ private theorem complete_reading {r : RewriteRule} {found : List Occurrence}
 
 /-- The declarations on the guest row already give the unique sorts of all
 its metavariables at this root. This test precedes wrapping. -/
-def SuppliedSorts (l : LanguageDef) (r : RewriteRule) (root : String) : Prop :=
+def SuppliedSorts (l : LanguageDef.Source) (r : RewriteRule) (root : String) : Prop :=
   (∀ x ∈ r.left.freeFvarNames ++ r.right.freeFvarNames, (FreeTypeContext.ofList r.typeContext x).isSome) ∧
   ∀ e ∈ pairOccurrences l r.left r.right (.base root), FreeTypeContext.ofList r.typeContext e.name = some e.sort
 
-theorem infer_contraction (l : LanguageDef) (s : Spec) (valid : l.validate = []) (r : RewriteRule)
+theorem infer_contraction (l : LanguageDef.Source) (s : Spec) (valid : l.validate = []) (r : RewriteRule)
     (quiet : r.premises = []) (left : LocatedSyntax l r.left) (right : LocatedSyntax l r.right)
     (idx : Nat) (root : String) (decl : root ∈ l.typeNames) (vars : SuppliedSorts l r root) :
     let n := layout l

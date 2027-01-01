@@ -11,7 +11,7 @@ The control machine retains the existing scoped `Code`, its actual native
 environment, and syntax-valued continuation frames. Each request has an
 explicit submitted and returned state; the crossing carries the existing
 `Invocation`. Native leaves execute through the authored effect-tree
-LanguageDef, not through the source world evaluator. The ordered work queue
+LanguageDef.Source, not through the source world evaluator. The ordered work queue
 preserves private worlds and chronological per-world request/reply histories.
 
 This is a typed GSLT composition backend. It is not a Pattern codec or parser

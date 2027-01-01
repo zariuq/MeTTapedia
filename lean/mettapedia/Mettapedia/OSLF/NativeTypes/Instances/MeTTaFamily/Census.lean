@@ -100,7 +100,7 @@ structure Row where
   seededTop : List String
 
 /-- A row is exact for a presentation. -/
-def RowHolds (language : LanguageDef) (row : Row) : Prop :=
+def RowHolds (language : LanguageDef.Source) (row : Row) : Prop :=
   Supported language ∧
   ∀ sort ∈ language.types.map TypeDecl.name,
     (sort ∈ closure (ClosedInhabitation.clauses language)
@@ -111,21 +111,21 @@ def RowHolds (language : LanguageDef) (row : Row) : Prop :=
     (Derives (seeded language (paperTop language)) ∅ (.base sort, .star) ↔
       sort ∈ row.seededTop)
 
-instance (language : LanguageDef) (row : Row) : Decidable (RowHolds language row) := by
+instance (language : LanguageDef.Source) (row : Row) : Decidable (RowHolds language row) := by
   unfold RowHolds; infer_instance
 
 /-- An exact row decides closed inhabitation by its first column. -/
-theorem RowHolds.inhabited_iff {language : LanguageDef} {row : Row} (holds : RowHolds language row)
+theorem RowHolds.inhabited_iff {language : LanguageDef.Source} {row : Row} (holds : RowHolds language row)
     {sort : String} (declared : sort ∈ language.types.map TypeDecl.name) :
     Inhabited language sort ↔ sort ∈ row.inhabited := by
   rw [ClosedInhabitation.inhabited_iff_closure holds.1]
   exact (holds.2 sort declared).1
 
 /-- The declared carrier names of a presentation. -/
-abbrev names (language : LanguageDef) : List String := language.types.map TypeDecl.name
+abbrev names (language : LanguageDef.Source) : List String := language.types.map TypeDecl.name
 
 /-- Assemble a row from its four columns. -/
-theorem RowHolds.intro {language : LanguageDef} {row : Row} (supported : Supported language)
+theorem RowHolds.intro {language : LanguageDef.Source} {row : Row} (supported : Supported language)
     (inhabited : ∀ sort ∈ names language,
       (sort ∈ closure (ClosedInhabitation.clauses language)
         (fuelFor (ClosedInhabitation.clauses language)) ∅ ↔ sort ∈ row.inhabited))
@@ -142,35 +142,35 @@ theorem RowHolds.intro {language : LanguageDef} {row : Row} (supported : Support
     ⟨inhabited sort member, seededOrigin sort member, top sort member, seededTop sort member⟩⟩
 
 /-- When no slot ranges over a target carrier, the top column is empty. -/
-theorem untyped_top_column {language : LanguageDef} (unbound : TargetsUnbound (interfaces language)) :
+theorem untyped_top_column {language : LanguageDef.Source} (unbound : TargetsUnbound (interfaces language)) :
     ∀ sort ∈ names language,
       (Derives (paperTop language) ∅ (.base sort, .star) ↔ sort ∈ ([] : List String)) :=
   fun _ _ => ⟨fun derived => absurd derived (paperTop_untyped language unbound _), nofun⟩
 
 /-- When the seeded origin types every declared carrier, so does the seeded top. -/
-theorem full_seededTop_column {language : LanguageDef}
+theorem full_seededTop_column {language : LanguageDef.Source}
     (all : ∀ sort ∈ names language, Derives (seeded language (paperOrigin language)) ∅ (.base sort, .star)) :
     ∀ sort ∈ names language,
       (Derives (seeded language (paperTop language)) ∅ (.base sort, .star) ↔ sort ∈ names language) :=
   fun sort member => ⟨fun _ => member, fun _ => seededOrigin_le_seededTop language (all sort member)⟩
 
 /-- The paper's completion at its origin types no carrier of any presentation. -/
-theorem paperOrigin_untyped (language : LanguageDef) (carrier : TypeExpr) :
+theorem paperOrigin_untyped (language : LanguageDef.Source) (carrier : TypeExpr) :
     ¬ Derives (paperOrigin language) ∅ (carrier, .star) :=
   origin_has_no_types _ _ carrier
 
 /-- A site of the presentation, located by rule name and address, with the
 given interface. -/
-def HasSite (language : LanguageDef) (rule : String) (position : List Nat)
+def HasSite (language : LanguageDef.Source) (rule : String) (position : List Nat)
     (interface : Interface) : Prop :=
   ∃ site ∈ generate language, site.rule.name = rule ∧ site.position = position ∧
     interfaceOf? language site = some interface
 
-instance (language : LanguageDef) (rule : String) (position : List Nat) (interface : Interface) :
+instance (language : LanguageDef.Source) (rule : String) (position : List Nat) (interface : Interface) :
     Decidable (HasSite language rule position interface) := by
   unfold HasSite; infer_instance
 
-theorem HasSite.interface_mem {language : LanguageDef} {rule : String} {position : List Nat}
+theorem HasSite.interface_mem {language : LanguageDef.Source} {rule : String} {position : List Nat}
     {interface : Interface} (located : HasSite language rule position interface) :
     interface ∈ interfaces language := by
   obtain ⟨site, member, _, _, read⟩ := located
@@ -178,7 +178,7 @@ theorem HasSite.interface_mem {language : LanguageDef} {rule : String} {position
 
 /-- A located site's slot counts follow from its interface: the paper's count,
 and the count of `Slots.modalFamily`, which omits the index slots. -/
-theorem HasSite.slotCounts {language : LanguageDef} {rule : String} {position : List Nat}
+theorem HasSite.slotCounts {language : LanguageDef.Source} {rule : String} {position : List Nat}
     {interface : Interface} (located : HasSite language rule position interface) :
     ∃ site ∈ generate language,
       SiteInterfaces.slotCount site = interface.index.length + interface.rely.length + 1 ∧
@@ -189,7 +189,7 @@ theorem HasSite.slotCounts {language : LanguageDef} {rule : String} {position : 
 
 /-! ## The lambda calculus -/
 
-abbrev lambda : LanguageDef := Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer.language
+abbrev lambda : LanguageDef.Source := Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer.language
 
 theorem lambda_row : RowHolds lambda ⟨["Term"], [], ["Term"], ["Term"]⟩ := by decide +kernel
 
@@ -198,7 +198,7 @@ theorem lambda_beta_site : HasSite lambda "Beta" [0] (betaInterface (.base "Term
 
 /-! ## The rho calculus -/
 
-abbrev rhoPaper : LanguageDef := Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry.language
+abbrev rhoPaper : LanguageDef.Source := Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry.language
 
 theorem rhoPaper_row :
     RowHolds rhoPaper ⟨["Proc", "Name"], ["Proc", "Name"], ["Proc", "Name"], ["Proc", "Name"]⟩ := by
@@ -226,7 +226,7 @@ theorem rhoCalc_receive_site :
 
 /-! ## The MeTTa calculus -/
 
-abbrev mettaCalculus : LanguageDef := Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.mettaCalc
+abbrev mettaCalculus : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.mettaCalc
 
 theorem mettaCalculus_row :
     RowHolds mettaCalculus ⟨["Proc", "Name", "Term"], ["Proc", "Name", "Term"],
@@ -242,7 +242,7 @@ theorem mettaCalculus_comm_site :
 
 /-! ## MeTTa Zero -/
 
-abbrev zero : LanguageDef := Mettapedia.Languages.MeTTa.MeTTaZero.language
+abbrev zero : LanguageDef.Source := Mettapedia.Languages.MeTTa.MeTTaZero.language
 
 /-- **No closed term in any carrier**, and closed types only with constructor
 types at the top vertex. -/
@@ -263,7 +263,7 @@ def sortConstant (marker carrier : String) : GrammarRule where
   params := []
   syntaxPattern := []
 
-def withSortConstants (language : LanguageDef) : LanguageDef :=
+def withSortConstants (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with
     terms := language.terms ++ (names language).flatMap fun carrier =>
       [sortConstant "star:" carrier, sortConstant "box:" carrier] }
@@ -292,7 +292,7 @@ theorem zero_space_site :
 
 /-! ## HE MeTTa, the machine -/
 
-abbrev heMachine : LanguageDef := Mettapedia.Languages.MeTTa.HE.LanguageDef.mettaHE
+abbrev heMachine : LanguageDef.Source := Mettapedia.Languages.MeTTa.HE.LanguageDef.mettaHE
 
 /-- No slot of the machine ranges over states, the only targets. -/
 theorem heMachine_targets_unbound : TargetsUnbound (interfaces heMachine) := by decide +kernel
@@ -310,7 +310,7 @@ theorem heMachine_row :
 
 /-! ## A MeTTa program -/
 
-abbrev program : LanguageDef := programLanguage "metta-program" sampleProgram
+abbrev program : LanguageDef.Source := programLanguage "metta-program" sampleProgram
 
 theorem program_row :
     RowHolds program ⟨["GroundAtom", "GroundList"],
@@ -325,7 +325,7 @@ theorem program_head_site :
 
 /-! ## PeTTa, the machine -/
 
-abbrev pettaMachine : LanguageDef :=
+abbrev pettaMachine : LanguageDef.Source :=
   Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef.language
 
 private def pettaWitness (sort : String) : Interface :=
@@ -426,7 +426,7 @@ theorem piSigmaId_identity_site :
 
 /-! ## Let and case -/
 
-abbrev letCase : LanguageDef := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
+abbrev letCase : LanguageDef.Source := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
 
 /-- `return v` under `let`: the body is the only rely variable. -/
 theorem letCase_return_site :
@@ -441,8 +441,8 @@ theorem letCase_row :
 
 /-! ## The HOL kernels -/
 
-abbrev hol4 : LanguageDef := HOLKernelProfiles.hol4LcfKernel
-abbrev holLight : LanguageDef := HOLKernelProfiles.holLightEqKernel
+abbrev hol4 : LanguageDef.Source := HOLKernelProfiles.hol4LcfKernel
+abbrev holLight : LanguageDef.Source := HOLKernelProfiles.holLightEqKernel
 
 /-- The carriers of the HOL kernels. -/
 def holCarriers : List String := ["HolTerm", "HolHyps", "HolThm", "HolProof", "HolJudgment", "HolSubst"]
@@ -488,7 +488,7 @@ theorem holLight_has_no_mp : ∀ rule ∈ holLight.rewrites, rule.name ≠ "HL_M
 
 /-! ## The MM0 kernel -/
 
-abbrev mm0 : LanguageDef :=
+abbrev mm0 : LanguageDef.Source :=
   checkingLanguage Mettapedia.Languages.MM0.Presentation.Calculus.definition "MM0Data"
 
 theorem mm0_targets_unbound : TargetsUnbound (interfaces mm0) := by decide +kernel

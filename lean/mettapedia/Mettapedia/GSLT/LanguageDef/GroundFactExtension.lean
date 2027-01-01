@@ -32,7 +32,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- The object-language coordinate of every validated calculus is itself a
 validated language definition. -/
 theorem validated_languageValid (definition : ValidatedCalculusLanguageDef) :
-    definition.1.toLanguageDef.validate = [] := by
+    definition.1.toSource.validate = [] := by
   have valid := definition.2
   simp only [CalculusLanguageDef.isValid, Bool.and_eq_true] at valid
   have localRules : definition.1.hasValidLocalRules = true := valid.1.1.1
@@ -43,15 +43,15 @@ theorem validated_languageValid (definition : ValidatedCalculusLanguageDef) :
 
 /-- Add constructor rows while leaving every other language coordinate
 unchanged. -/
-def withAddedTerms (base : LanguageDef) (added : List GrammarRule) :
-    LanguageDef :=
+def withAddedTerms (base : LanguageDef.Source) (added : List GrammarRule) :
+    LanguageDef.Source :=
   { base with terms := base.terms ++ added }
 
 /-- A successful constructor lookup survives appending a disjoint constructor
 family.  This is the precise stability fact needed by proof-calculus layers
 whose wire patterns use only older constructors. -/
 theorem languageHasConstructorArity_withAddedTerms
-    (base : LanguageDef) (added : List GrammarRule)
+    (base : LanguageDef.Source) (added : List GrammarRule)
     (disjoint :
       List.Disjoint (base.terms.map (fun term => term.label))
         (added.map (fun term => term.label)))
@@ -102,7 +102,7 @@ theorem languageHasConstructorArity_withAddedTerms
 
 /-- Constructor-arity refinement is the exact hypothesis under which fixed
 schema fragments remain valid. -/
-def ConstructorArityRefines (source target : LanguageDef) : Prop :=
+def ConstructorArityRefines (source target : LanguageDef.Source) : Prop :=
   ∀ {head : String} {arity : Nat},
     languageHasConstructorArity source head arity = true →
       languageHasConstructorArity target head arity = true
@@ -110,7 +110,7 @@ def ConstructorArityRefines (source target : LanguageDef) : Prop :=
 mutual
 
 theorem fixedConstructorsValid_of_refines
-    {source target : LanguageDef}
+    {source target : LanguageDef.Source}
     (refines : ConstructorArityRefines source target)
     (pattern : Pattern)
     (valid : fixedConstructorsValid source pattern = true) :
@@ -143,7 +143,7 @@ theorem fixedConstructorsValid_of_refines
 termination_by sizeOf pattern
 
 theorem fixedConstructorListsValid_of_refines
-    {source target : LanguageDef}
+    {source target : LanguageDef.Source}
     (refines : ConstructorArityRefines source target)
     (patterns : List Pattern)
     (valid : fixedConstructorListsValid source patterns = true) :
@@ -256,7 +256,7 @@ end
 
 /-- One fact row.  The outer judgment head is supplied by the family; the row
 owns a unique rule identifier and the exact closed argument vector. -/
-structure Row (language : LanguageDef) (judgment : JudgmentDecl) where
+structure Row (language : LanguageDef.Source) (judgment : JudgmentDecl) where
   id : RuleId
   arguments : List Pattern
   idNonempty : (id.value != "") = true
@@ -267,23 +267,23 @@ structure Row (language : LanguageDef) (judgment : JudgmentDecl) where
 
 namespace Row
 
-def conclusion {language : LanguageDef} {judgment : JudgmentDecl}
+def conclusion {language : LanguageDef.Source} {judgment : JudgmentDecl}
     (row : Row language judgment) : Pattern :=
   .apply judgment.head row.arguments
 
-def rule {language : LanguageDef} {judgment : JudgmentDecl}
+def rule {language : LanguageDef.Source} {judgment : JudgmentDecl}
     (row : Row language judgment) : RuleSchema where
   id := row.id
   metavariables := []
   premises := []
   conclusion := row.conclusion
 
-theorem conclusion_ground {language : LanguageDef}
+theorem conclusion_ground {language : LanguageDef.Source}
     {judgment : JudgmentDecl} (row : Row language judgment) :
     row.conclusion.isGround = true := by
   simpa [conclusion, Pattern.isGround, Pattern.isGroundAt] using row.ground
 
-theorem rule_isLocallyValid {language : LanguageDef}
+theorem rule_isLocallyValid {language : LanguageDef.Source}
     {judgment : JudgmentDecl} (row : Row language judgment) :
     RuleSchema.isLocallyValid row.rule = true := by
   have occurrences : RuleSchema.occurrences row.rule = [] := by
@@ -307,7 +307,7 @@ theorem rule_isLocallyValid {language : LanguageDef}
 end Row
 
 /-- A finite family admitted independently of any base proof calculus. -/
-structure Family (language : LanguageDef) where
+structure Family (language : LanguageDef.Source) where
   judgment : JudgmentDecl
   rows : List (Row language judgment)
   languageValid : language.validate = []
@@ -324,17 +324,17 @@ structure Family (language : LanguageDef) where
 
 namespace Family
 
-def calculus {language : LanguageDef} (family : Family language) :
+def calculus {language : LanguageDef.Source} (family : Family language) :
     ProofCalculus where
   judgments := [family.judgment]
   rules := family.rows.map Row.rule
   conversion := none
 
-def definition {language : LanguageDef} (family : Family language) :
+def definition {language : LanguageDef.Source} (family : Family language) :
     CalculusLanguageDef :=
   CalculusLanguageDef.extend language family.calculus
 
-theorem rules_locallyValid {language : LanguageDef}
+theorem rules_locallyValid {language : LanguageDef.Source}
     (family : Family language) :
     family.definition.rules.all RuleSchema.isLocallyValid = true := by
   apply List.all_eq_true.mpr
@@ -342,7 +342,7 @@ theorem rules_locallyValid {language : LanguageDef}
   rcases List.mem_map.mp member with ⟨row, rowMember, rfl⟩
   exact row.rule_isLocallyValid
 
-theorem rule_isValidIn {language : LanguageDef}
+theorem rule_isValidIn {language : LanguageDef.Source}
     (family : Family language) (row : Row language family.judgment) :
     RuleSchema.isValidIn family.definition row.rule = true := by
   unfold RuleSchema.isValidIn
@@ -352,7 +352,7 @@ theorem rule_isValidIn {language : LanguageDef}
     CalculusLanguageDef.lookupJudgment?, row.arity,
     row.fixedConstructors]
 
-theorem rules_validIn {language : LanguageDef}
+theorem rules_validIn {language : LanguageDef.Source}
     (family : Family language) :
     family.definition.rules.all (RuleSchema.isValidIn family.definition) =
       true := by
@@ -363,7 +363,7 @@ theorem rules_validIn {language : LanguageDef}
 
 /-- Ground facts form a valid proof calculus before they are attached to any
 larger calculus. -/
-theorem definition_valid {language : LanguageDef}
+theorem definition_valid {language : LanguageDef.Source}
     (family : Family language) : family.definition.isValid = true := by
   have localRules : family.definition.hasValidLocalRules = true := by
     unfold CalculusLanguageDef.hasValidLocalRules
@@ -396,7 +396,7 @@ theorem definition_valid {language : LanguageDef}
   simp [CalculusLanguageDef.isValid, localRules, signature,
     family.rules_validIn, conversion]
 
-def validated {language : LanguageDef} (family : Family language) :
+def validated {language : LanguageDef.Source} (family : Family language) :
     ValidatedCalculusLanguageDef :=
   ⟨family.definition, family.definition_valid⟩
 
@@ -407,7 +407,7 @@ end Family
 /-- A fact family whose sole judgment and every rule identifier are fresh for
 one validated base calculus. -/
 structure Over (base : ValidatedCalculusLanguageDef) where
-  family : Family base.1.toLanguageDef
+  family : Family base.1.toSource
   judgmentFresh :
     (!(base.1.judgments.any fun existing =>
       existing.head == family.judgment.head)) = true
@@ -457,7 +457,7 @@ theorem compatible {base : ValidatedCalculusLanguageDef}
 theorem delta_apply_eq_merge {base : ValidatedCalculusLanguageDef}
     (over : Over base) :
     over.delta.apply base.1 =
-      CalculusLanguageDef.extend base.1.toLanguageDef
+      CalculusLanguageDef.extend base.1.toSource
         (mergeOf base.1.toCalculus over.family.calculus) := by
   apply CalculusLanguageDef.ext <;>
     simp [delta, CalculusLanguageExtension.apply,
@@ -466,11 +466,11 @@ theorem delta_apply_eq_merge {base : ValidatedCalculusLanguageDef}
 theorem target_valid {base : ValidatedCalculusLanguageDef}
     (over : Over base) : (over.delta.apply base.1).isValid = true := by
   have baseValid :
-      (CalculusLanguageDef.extend base.1.toLanguageDef
+      (CalculusLanguageDef.extend base.1.toSource
         base.1.toCalculus).isValid = true := by
     simpa using base.2
   have glued :=
-    (gluing_of_compatible base.1.toLanguageDef base.1.toCalculus
+    (gluing_of_compatible base.1.toSource base.1.toCalculus
       over.family.calculus baseValid over.family.definition_valid
       over.compatible).2
   rw [over.delta_apply_eq_merge]

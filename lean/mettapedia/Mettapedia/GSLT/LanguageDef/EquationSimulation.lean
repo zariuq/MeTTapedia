@@ -85,7 +85,7 @@ theorem mapAssignment_extendClosed (symbols : LanguageDefSymbolMap) (ambient : N
 /-- **A declared instance maps to a declared instance of the image equation**, with its premises transported like
 the premises of a rewrite. -/
 theorem declaredInstanceAt_map_of_rewrites
-    {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator} {source target : LanguageDef}
+    {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator} {source target : LanguageDef.Source}
     (mapsRules : ∀ rule, List.Mem rule source.rewrites → List.Mem (mapRewriteRule symbols rule) target.rewrites)
     (mapsBaseResults : MapsBasePremiseResultsAt symbols base base' source target)
     {fuel ambient : Nat} {equation : Equation}
@@ -115,7 +115,7 @@ end Declared
 the image equation, in the same orientation and at the same depth. -/
 theorem equationInstanceAt_map_of_rewrites
     {symbols : LanguageDefSymbolMap} {base base' : BasePremiseEvaluator}
-    {source target : LanguageDef}
+    {source target : LanguageDef.Source}
     (mapsEquations : ∀ equation, List.Mem equation source.equations →
       List.Mem (mapEquation symbols equation) target.equations)
     (mapsRules : ∀ rule, List.Mem rule source.rewrites →
@@ -249,14 +249,14 @@ theorem collectionTypedAt_map_of_structuralMorphism
 
 /-- The constructor map fixes every unit that a collection algebra of the
 language declares. -/
-def FixesDeclaredUnits (symbols : LanguageDefSymbolMap) (language : LanguageDef) : Prop :=
+def FixesDeclaredUnits (symbols : LanguageDefSymbolMap) (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.terms, ∀ algebra, rule.algebra? = some algebra →
     ∀ unit, algebra.unit = some unit → symbols.constructor unit = unit
 
 /-- A language whose constructors declare no collection algebra has no
 declared unit to fix. -/
 theorem fixesDeclaredUnits_of_no_algebra (symbols : LanguageDefSymbolMap)
-    {language : LanguageDef} (none : language.hasAlgebraDeclarations = false) :
+    {language : LanguageDef.Source} (none : language.hasAlgebraDeclarations = false) :
     FixesDeclaredUnits symbols language := by
   intro rule membership algebra declared
   have absent := List.any_eq_false.mp none rule membership
@@ -265,7 +265,7 @@ theorem fixesDeclaredUnits_of_no_algebra (symbols : LanguageDefSymbolMap)
 
 /-- A constructor map that is the identity fixes every declared unit. -/
 theorem fixesDeclaredUnits_of_constructor_id (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef) (fixed : ∀ label, symbols.constructor label = label) :
+    (language : LanguageDef.Source) (fixed : ∀ label, symbols.constructor label = label) :
     FixesDeclaredUnits symbols language :=
   fun _ _ _ _ unit _ => fixed unit
 
@@ -311,7 +311,7 @@ theorem derivedInstance_transport_of_structuralMorphism
 equivalence closure.  The target equivalence pulls back to an equivalence on
 the source, so Mathlib's closure elimination discharges the common law. -/
 theorem equationEquiv_map_of_contextSteps {base base' : BasePremiseEvaluator}
-    {source target : LanguageDef} (mapping : Pattern → Pattern)
+    {source target : LanguageDef.Source} (mapping : Pattern → Pattern)
     (maps : ∀ {left right : Pattern}, EquationContextStep base source left right →
       EquationContextStep base' target (mapping left) (mapping right))
     {left right : Pattern} (equivalent : EquationEquiv base source left right) :
@@ -324,7 +324,7 @@ theorem equationEquiv_map_of_contextSteps {base base' : BasePremiseEvaluator}
 preserves a step modulo equations.  This law does not assume that the map is
 injective, or that every target step has a source preimage. -/
 theorem stepModuloEquations_map_of_contextSteps {base base' : BasePremiseEvaluator}
-    {source target : LanguageDef} (mapping : Pattern → Pattern)
+    {source target : LanguageDef.Source} (mapping : Pattern → Pattern)
     (mapsEquations : ∀ {left right : Pattern}, EquationContextStep base source left right →
       EquationContextStep base' target (mapping left) (mapping right))
     (mapsSteps : ∀ {left right : Pattern}, Step base source left right →

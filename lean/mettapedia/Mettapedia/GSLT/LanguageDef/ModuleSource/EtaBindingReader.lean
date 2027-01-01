@@ -25,10 +25,10 @@ private theorem update_erased {r : RewriteRule} (canonical : r.eraseBinderMetada
 /-- At the eta boundary, an explicit fixed-dependency reading passes the
 real public row installer when later spelling/sort passes have left this
 canonical row at that boundary. The reader checks the actual declaration. -/
-theorem explicit_install (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec)
+theorem explicit_install (l : LanguageDef.Source) (r : RewriteRule) (d : RuleBindingSpec)
     (source : admittedFor r d = true) (sides : ∀ e ∈ d.occurrences, e.site = .left ∨ e.site = .right)
     (canonical : (etaLongRule l r).eraseBinderMetadata = etaLongRule l r)
-    (grammar : LanguageDef) (sorts : dependencySortsDeclared grammar d = true) (sigs : List LogicRelationDecl) :
+    (grammar : LanguageDef.Source) (sorts : dependencySortsDeclared grammar d = true) (sigs : List LogicRelationDecl) :
     ∃ d', relocateSpec? l r d = some d' ∧ List.Forall₂ (Move l r) d.occurrences d'.occurrences ∧
       let row := {etaLongRule l r with bindings := some d'}
       CheckedBindingRead.rewrite sigs grammar row = .ok row := by
@@ -48,7 +48,7 @@ theorem explicit_install (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpe
 the source names, installing its canonical form returns exactly the same
 public row as leaving the inference to the named reader. This includes
 canonicalization to the ordinary capture convention. -/
-theorem named_agreement (grammar : LanguageDef) (sigs : List LogicRelationDecl) (row core : RewriteRule)
+theorem named_agreement (grammar : LanguageDef.Source) (sigs : List LogicRelationDecl) (row core : RewriteRule)
     {d : RuleBindingSpec} (unwritten : row.bindings = none) (requiresNames : CheckedBindingRead.alreadySpecified row = false)
     (read : CheckedBindingRead.namedRow .rewrite sigs grammar row = .ok core) (agrees : core.bindings = some d)
     (coreValid : CheckedBindingRead.valid grammar core core.bindings = true)
@@ -91,8 +91,8 @@ theorem named_agreement (grammar : LanguageDef) (sigs : List LogicRelationDecl) 
 /-- Compare a reindexed annotation to the independent lexical reading of a
 fully represented row that has yet to receive a declaration. A successful
 comparison returns the canonical declaration actually selected by that reader. -/
-def namedTransport? (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec)
-    (grammar : LanguageDef) (sigs : List LogicRelationDecl) (finalRow : RewriteRule) :
+def namedTransport? (l : LanguageDef.Source) (r : RewriteRule) (d : RuleBindingSpec)
+    (grammar : LanguageDef.Source) (sigs : List LogicRelationDecl) (finalRow : RewriteRule) :
     Option (Option RuleBindingSpec) :=
   match finalRow.bindings,CheckedBindingRead.alreadySpecified finalRow,relocateSpec? l r d,
       CheckedBindingRead.namedRow .rewrite sigs grammar finalRow with
@@ -102,7 +102,7 @@ def namedTransport? (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec)
     then some (canonicalDeclaration core) else none
   | _,_,_,_ => none
 
-theorem named_transport_exact {l grammar : LanguageDef} {r finalRow : RewriteRule} {d : RuleBindingSpec}
+theorem named_transport_exact {l grammar : LanguageDef.Source} {r finalRow : RewriteRule} {d : RuleBindingSpec}
     {sigs : List LogicRelationDecl} {selected : Option RuleBindingSpec}
     (compared : namedTransport? l r d grammar sigs finalRow = some selected) :
     ∃ moved core, relocateSpec? l r d = some moved ∧

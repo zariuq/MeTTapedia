@@ -538,14 +538,148 @@ structure MutualDef where
 def mutualInfos (U : Nat) (s : DefinitionSafety) (defs : List MutualDef) : List ConstInfo :=
   defs.map fun d => .defnInfo d.name U d.type d.value s
 
+/-- Rules available to the syntax-directed introduction of a marked
+body. The two declaration systems use their own conversion judgment
+and projection permissions. -/
+structure BodyRules where
+  env : Env
+  guard : ProjGuardPolicy
+  extended : Bool
+  strings : Prop
+  projection : Name → Prop
+  field : VLevel → VLevel → Prop
+  equality : Nat → DefinitionSafety → List LocalDecl → Expr → Expr → Expr → Prop
+
+/-- Under simultaneous definitions delta may be used for a type
+comparison. It cannot provide the introduction of the very expression
+whose value was just put into the signature for recursive references. -/
+inductive Introduced (r : BodyRules) (U : Nat) (safety : DefinitionSafety) :
+    List LocalDecl → Expr → Expr → Prop where
+  | var {Γ i A} : LocalTyLookup Γ i A → Introduced r U safety Γ (.bvar i) A
+  | sort {Γ l} : l.WF U → Introduced r U safety Γ (.sort l) (.sort (.succ l))
+  | const {Γ n ci ls} :
+      r.env.lookup n = some ci → constAllowed safety ci →
+      ci.type.LevelWF ci.uvars → (∀ l ∈ ls, l.WF U) → ls.length = ci.uvars →
+      Introduced r U safety Γ (.const n ls) (ci.type.instL ls)
+  | app {Γ f a A B} :
+      Introduced r U safety Γ f (.forallE A B) →
+      Introduced r U safety Γ a A →
+      Introduced r U safety Γ (.app f a) (B.inst a)
+  | lam {Γ A u b B} :
+      Introduced r U safety Γ A (.sort u) →
+      Introduced r U safety (.cdecl A :: Γ) b B →
+      Introduced r U safety Γ (.lam A b) (.forallE A B)
+  | pi {Γ A u b v} :
+      Introduced r U safety Γ A (.sort u) →
+      Introduced r U safety (.cdecl A :: Γ) b (.sort v) →
+      Introduced r U safety Γ (.forallE A b) (.sort (.imax u v))
+  | letE {Γ A u v b B} :
+      r.extended = true →
+      Introduced r U safety Γ A (.sort u) →
+      Introduced r U safety Γ v A →
+      Introduced r U safety (.ldecl A v :: Γ) b B →
+      Introduced r U safety Γ (.letE A v b) (B.inst v)
+  | cast {Γ x A B u} :
+      Introduced r U safety Γ x A → r.equality U safety Γ A B (.sort u) →
+      Introduced r U safety Γ x B
+  | nat {Γ n} :
+      r.extended = true →
+      r.env.lookup natName = some natInductInfo →
+      r.equality U safety Γ (natLitToConstructor n) (natLitToConstructor n) (.const natName []) →
+      Introduced r U safety Γ (.lit (.natVal n)) (.const natName [])
+  | string {Γ text} :
+      r.strings →
+      (∃ ci, r.env.lookup stringName = some ci ∧ constAllowed safety ci) →
+      r.equality U safety Γ (strLitToConstructor text) (strLitToConstructor text) (.const stringName []) →
+      Introduced r U safety Γ (.lit (.strVal text)) (.const stringName [])
+  | projection {Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+            i ls params indices s₁ fieldLvl fieldTy}
+      {ΓT ΔC : List Expr} {lT vT : VLevel} {BC : Expr}
+      {rTys stepDoms stepBodies : List Expr} {finalBody : Expr} :
+      r.projection tn →
+      r.env.lookup tn =
+        some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
+      r.env.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
+      T.ArityForm indU (nP + nI) ΓT lT →
+      (T.arity? (nP + nI) = none →
+        r.equality U safety Γ (T.instL ls) ((Expr.forallTel ΓT (.sort lT)).instL ls) (.sort vT)) →
+      ΔC.length = nP + nF →
+      i < nF →
+      params.length = nP →
+      indices.length = nI →
+      ls.length = indU →
+      ls.length = ctorU →
+      (∀ l ∈ ls, l.WF U) →
+      (Expr.forallTel ΔC BC).LevelWF ctorU →
+      r.equality U safety Γ
+        ((Expr.const tn ls).appN (params ++ indices))
+        ((Expr.const tn ls).appN (params ++ indices))
+        (.sort (lT.inst ls)) →
+      Introduced r U safety Γ s₁ ((Expr.const tn ls).appN (params ++ indices)) →
+      rTys.length = nP + i + 1 →
+      stepDoms.length = nP + i →
+      stepBodies.length = nP + i →
+      rTys[0]? = some ((Expr.forallTel ΔC BC).instL ls) →
+      (∀ k : Fin (nP + i),
+        rTys[k.val]? = some (.forallE (stepDoms.getD k.val (.sort .zero))
+          (stepBodies.getD k.val (.sort .zero)))) →
+      (∀ k : Fin (nP + i),
+        rTys[k.val + 1]? = some ((stepBodies.getD k.val (.sort .zero)).inst
+          ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val
+            (.sort .zero)))) →
+      (∀ k : Fin (nP + i),
+        nP ≤ k.val → ¬ projStructNeverProp r.guard (lT.inst ls) →
+        (stepBodies.getD k.val (.sort .zero)).hasLooseBVar 0 = true →
+        r.equality U safety Γ
+          (stepDoms.getD k.val (.sort .zero)) (stepDoms.getD k.val (.sort .zero)) (.sort .zero)) →
+      rTys[nP + i]? = some (.forallE fieldTy finalBody) →
+      r.equality U safety Γ fieldTy fieldTy (.sort fieldLvl) →
+      r.field (lT.inst ls) fieldLvl →
+      Introduced r U safety Γ (.proj tn i s₁) fieldTy
+
+def BodyRules.earlier (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation → Prop) :
+    BodyRules :=
+  ⟨E,pg,ext,ext = true,fun _ => ext = true,projFieldAllowed pg,TypedDefEq ext pg E eqs⟩
+
+abbrev IntroducedAt (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation → Prop)
+    (U : Nat) (s : DefinitionSafety) : List LocalDecl → Expr → Expr → Prop :=
+  Introduced (.earlier ext pg E eqs) U s
+
+/-- The syntax-directed evidence entails the original typing judgment. -/
+theorem IntroducedAt.typed {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
+    {eqs : Equation → Prop} {U : Nat} {s : DefinitionSafety} {Γ : List LocalDecl} {x A : Expr}
+    (h : IntroducedAt ext pg E eqs U s Γ x A) : TypedHasType ext pg E eqs U s Γ x A := by
+  induction h with
+  | var found => exact .bvar found
+  | sort wf => exact .sortDF wf wf rfl
+  | const hit ok wf levels size =>
+    exact .constDF hit ok wf levels levels size (forall₂_equiv_refl _)
+  | app _ _ f a => exact .appDF f a
+  | lam _ _ dom body => exact .lamDF dom body
+  | pi _ _ dom body => exact .forallEDF dom body
+  | letE on _ _ _ dom value body => exact .letDF on dom value body
+  | cast _ equality value => exact .defeqDF equality value
+  | nat on hit value =>
+    have step := TypedDefEq.natLitDF (ext := ext) (pg := pg) (E := E) (eqs := eqs)
+      (U := U) (safety := s) on hit value
+    exact .trans step (.symm step)
+  | string old hit value =>
+    have step := TypedDefEq.strLitDF (ext := ext) (pg := pg) (E := E) (eqs := eqs)
+      (U := U) (safety := s) old hit value
+    exact .trans step (.symm step)
+  | projection grant hl hlc hΓT eq hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
+      sort _ hrTys hstepDoms hstepBodies hr0 hsteps hrnext deps hfinal field hallowed obj =>
+    exact .projDF grant hl hlc hΓT eq hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
+      sort obj hrTys hstepDoms hstepBodies hr0 hsteps hrnext deps hfinal field hallowed
+
 /-- One declaration admitted to `(E, eqs)` under the session policy `policy`: its universe
 parameters are positions `0 … U-1`, and its type and value are typed in the empty context, at the
 safety the kernel checks it at. A definition that is not `unsafe`, a theorem and an opaque
 constant are checked as safe declarations, in `E`; an axiom at its own safety. A block of mutual
 `partial` or `unsafe` definitions (`addMutual`) has its types checked at its safety in `E` and its
-closed values in `E` extended by the whole block, so that its members may use each other and
-themselves;
-an `unsafe` definition on its own is a block of one (`TypedDeclStep.addUnsafeDef`), as the
+closed values introduced by syntax in `E` extended by the whole block. Members may use one
+another and themselves. An `unsafe` definition on its own is a block of one
+(`TypedDeclStep.addUnsafeDef`), as the
 kernel checks both. Under an axiom whitelist, the standard axioms are admitted only with their
 canonical statements (`StdAxiomCanonical`). The quotient is one declaration (`addQuot`), as in the
 kernel: once, after `Eq` as the kernel checks it, it installs the four constants with their
@@ -604,7 +738,7 @@ inductive TypedDeclStep (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolic
       (hclosedV : ∀ d ∈ defs, d.value.ClosedN 0)
       (hty : ∀ d ∈ defs, TypedHasType ext pg E eqs U s [] d.type (.sort d.level))
       (hval : ∀ d ∈ defs,
-        TypedHasType ext pg ((mutualInfos U s defs).foldl Env.extend E) eqs U s [] d.value
+        IntroducedAt ext pg ((mutualInfos U s defs).foldl Env.extend E) eqs U s [] d.value
           d.type) :
       TypedDeclStep ext pg policy (E, eqs) ((mutualInfos U s defs).foldl Env.extend E, eqs)
   | addQuot {E eqs}
@@ -620,7 +754,7 @@ inductive TypedDeclStep (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolic
       (hwf : Block.WF (typedJ ext pg E eqs (if isUnsafe then .unsafe else .safe))
         (Block.InEnvOf E eqs (if isUnsafe then .unsafe else .safe))
         (typedJ ext pg ((Block.typeInfos decl isUnsafe).foldl Env.extend E) eqs
-          (if isUnsafe then .unsafe else .safe)) decl)
+          (if isUnsafe then .unsafe else .safe)) decl isUnsafe)
       (hlaid : Block.LaidOut (Block.InEnvOf E eqs (if isUnsafe then .unsafe else .safe)) decl) :
       TypedDeclStep ext pg policy (E, eqs)
         ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
@@ -634,7 +768,7 @@ theorem TypedDeclStep.addUnsafeDef {ext : Bool} {pg : ProjGuardPolicy} {policy :
     (hfresh : E.lookup nm = none) (hnotq : isQuotFamily nm = false)
     (hpol : policy.allowUnsafe = true) (hscopeT : ty.LevelWF U) (hscopeV : val.LevelWF U)
     (hclosedV : val.ClosedN 0) (hty : TypedHasType ext pg E eqs U .unsafe [] ty (.sort u))
-    (hval : TypedHasType ext pg (E.extend (.defnInfo nm U ty val .unsafe)) eqs U .unsafe []
+    (hval : IntroducedAt ext pg (E.extend (.defnInfo nm U ty val .unsafe)) eqs U .unsafe []
       val ty) :
     TypedDeclStep ext pg policy (E, eqs) (E.extend (.defnInfo nm U ty val .unsafe), eqs) :=
   .addMutual U .unsafe [⟨nm, ty, val, u⟩] (List.cons_ne_nil _ _) (fun h => nomatch h)

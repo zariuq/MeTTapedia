@@ -491,6 +491,39 @@ theorem literalHead_of_match {σ σ' : Subst} {pattern : Atom}
   | expr_cons first _ =>
     cases first <;> simp_all [literalHead, Atoms.applicationHead]
 
+/-- Use one subsequence so that named and unnamed equations keep
+their interleaving. The head is read from the value of the call. -/
+def Program.forCall (P : Program) (c : Atom) : Program :=
+  P.filter fun e => e.defines = none ∨ e.defines = literalHead c
+
+/-- All matches, with their substitutions, including repeated uses.
+The program may mix variable, literal and computed heads. -/
+theorem Program.uses_forCall (P : Program) (c : Atom) :
+    (P.forCall c).uses c = P.uses c := by
+  rw [Program.uses, Program.uses, Program.forCall, List.filterMap_filter]
+  refine List.filterMap_congr fun e _ => ?_
+  cases fits : matchAtom [] e.left c with
+  | none => simp
+  | some σ =>
+    cases key : e.defines with
+    | none => simp
+    | some name => simp [literalHead_of_match (matchAtom_iff.mp fits) key]
+
+/-- At a grounded operator only unnamed patterns can contribute. -/
+theorem Program.uses_grounded (P : Program) (v : GroundedValue) (args : List Atom) :
+    let call := Atom.expression (.grounded v :: args)
+    Program.uses (P.filter fun e => e.defines = none) call = P.uses call := by
+  simpa [Program.forCall, literalHead, Atoms.applicationHead] using
+    P.uses_forCall (.expression (.grounded v :: args))
+
+/-- The selected subsequences need agree only on reached, non-builtin calls.
+A change farther down a computed application can therefore matter. -/
+theorem Program.answers_of_forCall {ops : Operations} {n : ℕ}
+    (same : ∀ made ∈ P.callsMade ops n c, ops made = none → Q.forCall made = P.forCall made) :
+    Q.answers ops n c = P.answers ops n c := by
+  refine Program.answers_congr fun made reached ordinary => ?_
+  rw [← Q.uses_forCall made, same made reached ordinary, P.uses_forCall]
+
 theorem Program.Named.defines_of_fits (named : P.Named) {e : Equation} (member : e ∈ P) {σ : Subst}
     (fits : matchAtom [] e.left c = some σ) : e.defines = literalHead c := by
   obtain ⟨t, defines⟩ := named e member
@@ -1488,6 +1521,20 @@ private def x : Atom := .var "x"
 private def y : Atom := .var "y"
 private def f : Atom := .var "f"
 private def five : Atom := .grounded (.int 5)
+
+/-- A variable-headed pattern between two copies of a literal pattern
+contributes a different answer at its own position. -/
+theorem interleaved_heads :
+    let five := Atom.grounded (.int 5)
+    let hit : Equation := ⟨.expression [five, .var "x"], .quote (.symbol "literal")⟩
+    let anyHead : Equation := ⟨.expression [.var "f", .var "x"], .var "f"⟩
+    let named : Equation := ⟨.expression [.symbol "other", .var "x"], .quote (.symbol "other")⟩
+    let q := Atom.expression [five, .symbol "arg"]
+    Program.answers noOperations [named, hit, anyHead, hit] 1 q =
+      [.symbol "literal", five, .symbol "literal"] ∧
+    Program.answers noOperations [named, hit, hit] 1 q ≠
+      [.symbol "literal", five, .symbol "literal"] := by
+  decide +kernel
 
 /-- A call with the single answer `v` at every depth from `k` on has no other answer. -/
 private theorem only_answer {ops : Operations} {P : Program} {c v w : Atom} (k : ℕ)

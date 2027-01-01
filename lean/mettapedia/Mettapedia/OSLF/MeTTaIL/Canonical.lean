@@ -136,7 +136,7 @@ def renderRuleBindings : Option RuleBindingSpec → String
 /-- Lean-side verbose canonical rendering. Preserves full authored details
     (parameter names, types, syntax patterns, declaration order).
     NOT the same as Rust's zone1_shared_core, which sorts and projects. -/
-def verboseCanonical (lang : LanguageDef) : String :=
+def verboseCanonical (lang : LanguageDef.Source) : String :=
   Id.run do
     let mut out := ""
     out := out ++ s!"name:{lang.name}\n"
@@ -173,7 +173,7 @@ def renderTermZone1Shared (rule : GrammarRule) : String :=
     Declarations are sorted alphabetically by name and term details are
     projected to label/category/arity/shape.  Runtime configuration is a
     separate extension and therefore absent from this language identity. -/
-def zone1SharedCore (lang : LanguageDef) : String :=
+def zone1SharedCore (lang : LanguageDef.Source) : String :=
   Id.run do
     let mut out := ""
     out := out ++ s!"name:{lang.name}\n"
@@ -204,7 +204,7 @@ def termPolicy : Option TermEvalPolicy → CanonicalEvalPolicy
   | some .oracle => .hostCodeOnly
   | _ => .rewrite
 
-def zone2WithEvalPolicy (lang : LanguageDef) : String :=
+def zone2WithEvalPolicy (lang : LanguageDef.Source) : String :=
   Id.run do
     let mut out := zone1SharedCore lang
     out := out ++ "term-policies:\n"
@@ -221,7 +221,7 @@ structural validation. -/
 
 /-- Equal names and sorted structural contents yield equal Zone-1 renderings. -/
 theorem zone1SharedCore_determined_by_sorted_content
-    (lang1 lang2 : LanguageDef)
+    (lang1 lang2 : LanguageDef.Source)
     (hname : lang1.name = lang2.name)
     (htypes : lang1.types.toArray.qsort (fun a b => a.name < b.name) =
               lang2.types.toArray.qsort (fun a b => a.name < b.name))

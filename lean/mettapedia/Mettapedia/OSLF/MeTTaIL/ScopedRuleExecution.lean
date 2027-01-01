@@ -51,7 +51,7 @@ def noPremiseOccurrenceArguments (spec : RuleBindingSpec) : Bool :=
 validated binding declarations, root-context premises, and no occurrence
 substitutions inside premises. Richer premise forms are deliberately outside
 this interpreter until their contextual semantics is supplied. -/
-def scopedRewritesExecutable (lang : LanguageDef) : Bool :=
+def scopedRewritesExecutable (lang : LanguageDef.Source) : Bool :=
   bindingDeclarationsValid lang && lang.rewrites.all fun rule =>
     rule.premises.all rootPremiseShape &&
       match rule.bindings with
@@ -60,7 +60,7 @@ def scopedRewritesExecutable (lang : LanguageDef) : Bool :=
 
 /-- The presentation-level check makes the binding and premise restrictions
 available separately for each authored rule. -/
-theorem scopedRewritesExecutable_rule {lang : LanguageDef}
+theorem scopedRewritesExecutable_rule {lang : LanguageDef.Source}
     (hready : scopedRewritesExecutable lang = true) {rule : RewriteRule}
     (hmem : rule ∈ lang.rewrites) :
     ∃ spec, rule.bindings = some spec ∧ admittedFor rule spec = true ∧
@@ -77,7 +77,7 @@ theorem scopedRewritesExecutable_rule {lang : LanguageDef}
 
 /-- Retain the captured assignment for an unconditional rule. For an ordered
 premise list, reconcile every result of the existing premise interpreter. -/
-def completeAssignments (relEnv : RelationEnv) (lang : LanguageDef)
+def completeAssignments (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (spec : RuleBindingSpec)
     (captured : Assignment) : List Assignment :=
   match rule.premises with
@@ -95,7 +95,7 @@ def completeAssignments (relEnv : RelationEnv) (lang : LanguageDef)
 list retains matching and premise occurrences. -/
 def applyRuleComparedWithAt (compare : String → Pattern → Pattern → Bool)
     (operation : Pattern → Pattern → Pattern)
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (term : Pattern) : List Pattern :=
   match rule.bindings with
   | none => []
@@ -108,12 +108,12 @@ def applyRuleComparedWithAt (compare : String → Pattern → Pattern → Bool)
 
 /-- Literal comparison specializes the same contextual execution pipeline. -/
 def applyRuleWithAt (operation : Pattern → Pattern → Pattern)
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (term : Pattern) : List Pattern :=
   applyRuleComparedWithAt literalBodyComparison operation relEnv lang ambient rule term
 
 /-- Ordinary execution specializes the same matching and premise pipeline. -/
-def applyRuleAt (relEnv : RelationEnv) (lang : LanguageDef)
+def applyRuleAt (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (term : Pattern) : List Pattern :=
   applyRuleWithAt Substitution.instantiateBVar relEnv lang ambient rule term
 
@@ -121,7 +121,7 @@ def applyRuleAt (relEnv : RelationEnv) (lang : LanguageDef)
 produced by the matcher and the ordered premise machine. -/
 theorem mem_applyRuleComparedWithAt_iff (compare : String → Pattern → Pattern → Bool)
     (operation : Pattern → Pattern → Pattern)
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (term result : Pattern) :
     result ∈ applyRuleComparedWithAt compare operation relEnv lang ambient rule term ↔
       ∃ spec captured assignment,
@@ -150,7 +150,7 @@ theorem mem_applyRuleComparedWithAt_iff (compare : String → Pattern → Patter
         simp [applyRuleComparedWithAt, hspec, hfalse]
 
 theorem mem_applyRuleWithAt_iff (operation : Pattern → Pattern → Pattern)
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (term result : Pattern) :
     result ∈ applyRuleWithAt operation relEnv lang ambient rule term ↔
       ∃ spec captured assignment,
@@ -162,7 +162,7 @@ theorem mem_applyRuleWithAt_iff (operation : Pattern → Pattern → Pattern)
   mem_applyRuleComparedWithAt_iff literalBodyComparison operation relEnv lang ambient rule term result
 
 /-- Ordinary execution retains the same exact assignment witnesses. -/
-theorem mem_applyRuleAt_iff (relEnv : RelationEnv) (lang : LanguageDef)
+theorem mem_applyRuleAt_iff (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (rule : RewriteRule) (term result : Pattern) :
     result ∈ applyRuleAt relEnv lang ambient rule term ↔
       ∃ spec captured assignment,
@@ -176,11 +176,11 @@ theorem mem_applyRuleAt_iff (relEnv : RelationEnv) (lang : LanguageDef)
 /-- Apply the scoped rules of an authored language at the root of an explicit
 ambient context, retaining rule and match multiplicities. Rules without a
 binding declaration do not enter this scoped route. -/
-def rewriteStepAt (relEnv : RelationEnv) (lang : LanguageDef)
+def rewriteStepAt (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (term : Pattern) : List Pattern :=
   lang.rewrites.flatMap fun rule => applyRuleAt relEnv lang ambient rule term
 
-theorem mem_rewriteStepAt_iff (relEnv : RelationEnv) (lang : LanguageDef)
+theorem mem_rewriteStepAt_iff (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : Nat) (term result : Pattern) :
     result ∈ rewriteStepAt relEnv lang ambient term ↔
       ∃ rule ∈ lang.rewrites, result ∈ applyRuleAt relEnv lang ambient rule term := by

@@ -153,7 +153,7 @@ private theorem gather_exact {xs : List α} {k : α → Option (List β)} {rows}
 
 end Alternatives
 
-variable (base : LanguageDef) {l : LanguageDef} (R : Reading l)
+variable (base : LanguageDef.Source) {l : LanguageDef.Source} (R : Reading l)
 
 /-- Read the sort assignments of one already resolved rule with all
 local variables accounted for. An earlier rejection needs no solver. -/

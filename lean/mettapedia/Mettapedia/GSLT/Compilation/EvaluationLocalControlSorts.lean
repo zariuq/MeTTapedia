@@ -31,15 +31,15 @@ open private extended from Mettapedia.GSLT.Compilation.EvaluationBindingSourceRe
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private control_head from Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
-protected theorem static_valid {l : LanguageDef} (s : Spec) (valid : l.validate = []) :
+protected theorem static_valid {l : LanguageDef.Source} (s : Spec) (valid : l.validate = []) :
     (withRows (rowPresentation l s) [] []).validate = [] :=
-  LanguageDef.validate_eq_nil_of_rows _ (SortVocabulary.close_distinct
+  LanguageDef.Source.validate_eq_nil_of_rows _ (SortVocabulary.close_distinct
     (writtenPresentation l s) (DeclarationKeys.distinct_type_headers l valid))
     (DeclarationKeys.distinct_term_headers l s valid) List.nodup_nil List.nodup_nil
     (fun _ mem => valid_constructor valid mem) (fun _ mem => nomatch mem) (fun _ mem => nomatch mem)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (static_valid)
 
-private theorem choice {l : LanguageDef} (s : Spec) (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) :
+private theorem choice {l : LanguageDef.Source} (s : Spec) (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) :
     CollectionChoiceDeterministic (withRows (rowPresentation l s) [] []) := by
   intro g h n _ kind ty _ mem _ shape
   have good := extended s params g mem
@@ -66,7 +66,7 @@ theorem infer_local_control {m : Machine} {code : Code} (em : emit m = .ok code)
     syntax_.2.1 syntax_.2.2.1 syntax_.2.2.2 rooted typing keeps
   simpa only [leanGrammar,positionContext,inferRuleTypeContext_withRows,pairOccurrences_withRows] using result
 
-theorem ordinary_binding_read (sig : LanguageDef) (r : RewriteRule) (plain : r.bindings = none)
+theorem ordinary_binding_read (sig : LanguageDef.Source) (r : RewriteRule) (plain : r.bindings = none)
     (quiet : r.premises = []) (lhs : Match.binderFree r.left = true)
     (rhs : Match.binderFree r.right = true) (ctx : List (String × TypeExpr)) :
     let q := {r with typeContext := ctx}

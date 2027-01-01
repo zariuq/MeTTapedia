@@ -180,7 +180,7 @@ open Mettapedia.OSLF.Formula
     - **Expr constructors**: `App`, `If`, `Fst`, `Snd`, `Inject` (Val→Expr)
     - **Val constructors**: `BoolT`, `BoolF`, `Lam`, `PairV`, `Thunk` (Expr→Val)
     - **Reductions**: β, force, ifTrue, ifFalse, fstPair, sndPair -/
-def tinyML : LanguageDef := {
+def tinyML : LanguageDef.Source := {
   name := "TinyML",
   types := ["Expr", "Val"],
   terms := [

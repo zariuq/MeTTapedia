@@ -44,7 +44,7 @@ theorem zero_aligned : ReferenceProfile Mettapedia.Languages.MeTTa.MeTTaZero.lan
 
 /-- The path recorder for a contextual graph computes the scoped endpoint
 at every pair of budgets when that graph is aligned. -/
-theorem recorded_endpoint {lang : LanguageDef} (aligned : ReferenceProfile lang) (env : RelationEnv)
+theorem recorded_endpoint {lang : LanguageDef.Source} (aligned : ReferenceProfile lang) (env : RelationEnv)
     (laws : TotalGSLT.ReductionRespectsEquationsUsing env lang) (depth steps : ℕ) (source : Pattern) :
     (NormalizationPath.normalizeFirstRunUsing env lang laws depth steps source).endpoint =
       ScopedReduction.normalizeFirstUsing env lang depth steps source :=

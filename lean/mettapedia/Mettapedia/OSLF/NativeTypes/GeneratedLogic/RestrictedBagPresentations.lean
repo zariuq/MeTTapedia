@@ -27,7 +27,7 @@ open ScopedBags (view)
 
 def prepared (b : Block) (s : Pattern) := view b.unit b.restrict (canon b s)
 
-variable {language : LanguageDef} {b : Block} {s : Pattern}
+variable {language : LanguageDef.Source} {b : Block} {s : Pattern}
     {free : FreeTypeContext} {bound : List TypeExpr}
     [laws : BlockLanguage language b]
 include laws

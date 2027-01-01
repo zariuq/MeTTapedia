@@ -303,14 +303,14 @@ theorem AnswersByStoredRules.reads {answers : Pattern → Pattern → List Patte
 
 /-- So their evaluator respects the static equivalence. -/
 theorem AnswersByStoredRules.respectsStatics {answers : Pattern → Pattern → List Pattern}
-    (weak : AnswersByStoredRules answers) {lang : LanguageDef} (only : QuoteDropOnly lang)
+    (weak : AnswersByStoredRules answers) {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) : RespectsStatics (runEvaluator answers) lang :=
   runEvaluator_respectsStatics only rules fun _ _ _ _ spaces subjects => by
     rw [weak.reads spaces subjects]
 
 /-- **A step out of a run is an instance, at the root of the subject, of a
 rule read off a stored atom.** -/
-theorem storedRules_step_instance {lang : LanguageDef}
+theorem storedRules_step_instance {lang : LanguageDef.Source}
     (rules : lang.rewrites = probeWithRun.rewrites) {base : BasePremiseEvaluator}
     {answers : Pattern → Pattern → List Pattern} (byRun : AnswersRunBy base answers)
     {read : Pattern → Option (Pattern × Pattern)}
@@ -331,7 +331,7 @@ theorem storedRules_step_instance {lang : LanguageDef}
 
 /-- A step out of a run keeps the size of its space, for every evaluator that
 answers the run premise by a function. -/
-theorem answered_step_storeSize {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem answered_step_storeSize {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) {base : BasePremiseEvaluator}
     {answers : Pattern → Pattern → List Pattern} (byRun : AnswersRunBy base answers)
     {interface : Contexts.Interface} {source target : Contexts.Term lang interface}
@@ -350,7 +350,7 @@ theorem answered_step_storeSize {lang : LanguageDef} (only : QuoteDropOnly lang)
 /-- **A run has at most as many reducts, pairwise apart, as its space stores
 atoms**, under every evaluator whose answers to the run premise are answers by
 stored rules. -/
-theorem storedRules_reducts_le_storeSize {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem storedRules_reducts_le_storeSize {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (sorted : QuoteDropSorted lang) (rules : lang.rewrites = probeWithRun.rewrites)
     {base : BasePremiseEvaluator} {answers : Pattern → Pattern → List Pattern}
     (byRun : AnswersRunBy base answers) (weak : AnswersByStoredRules answers)

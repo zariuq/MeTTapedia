@@ -15,7 +15,7 @@ public meta import Mettapedia.GSLT.Control.DispatchMachine
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchRunRefinement.Controls
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open GuardedResolution.DispatchMachine (Mode)
 open AuthoredDispatchMachine (Interface modeName)
@@ -33,7 +33,7 @@ def expected : Mode → Result
   | .preview => (.commit "Offer" (node "ReadClean"),clean)
   | .speculative => (.commit "Offer" (node "ReadClean"),written)
 
-def sourceLanguage : LanguageDef := module_language_view% EffectfulDispatch.language.toOption
+def sourceLanguage : LanguageDef.Source := module_language_view% EffectfulDispatch.language.toOption
 def source (mode : Mode) : DispatchSourceResolution.Source := ⟨sourceLanguage,RelationEnv.empty,{},mode⟩
 
 private theorem actual_plan (mode : Mode) :

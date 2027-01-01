@@ -20,7 +20,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 private theorem index_shape (index : Nat) : VectorFirstOrder (patternId index) :=
   node_vector_all _ _ (vector_list_cons (digits_vector index) vector_list_nil)
 
-theorem match_index_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem match_index_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (pool : List OCaml.MatchPattern) (index : Nat) (argument : OCaml.Value) (body : OCaml.Code)
     (captured : OCaml.Environment) (rest : OCaml.Continuation) (encodedRest : Pattern)
     (resolved : continuation? pool rest = some encodedRest) :
@@ -37,7 +37,7 @@ theorem match_index_request_open (language : LanguageDef) (terms : language.term
         (.cons (code_typed language terms free [] body) (.cons (environment_typed language terms free [] captured)
           (.cons (continuation?_typed language terms free [] pool rest encodedRest resolved) .nil)))))
 
-theorem clause_index_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem clause_index_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (pool : List OCaml.MatchPattern) (index : Nat) (argument : OCaml.Value) (body : OCaml.Code)
     (clauses : List OCaml.Clause) (later : Pattern) (clauseResolved : clauseList? pool clauses = some later)
     (captured : OCaml.Environment) (rest : OCaml.Continuation) (encodedRest : Pattern)

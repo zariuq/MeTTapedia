@@ -16,7 +16,7 @@ the existing space models, not a shared definition of dialect evaluation. -/
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.LiteralRealization
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.GSLT.LanguageDef.LiveModuleEdits
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -77,10 +77,10 @@ private theorem history_add (o : Order) (a : Atom) (rs : List Atom) :
 
 /-- Batch interpretation of the physical atoms above a fixed authored base.
 It neither reads nor updates an index. -/
-def view? (o : Order) (base : LanguageDef) (rs : List Atom) : Option LanguageDef :=
+def view? (o : Order) (base : LanguageDef.Source) (rs : List Atom) : Option LanguageDef.Source :=
   (readEvents 0 (history o rs)).map (resulting o base)
 
-theorem view_after_insert (o : Order) (base : LanguageDef) (rs : List Atom) (a : Atom)
+theorem view_after_insert (o : Order) (base : LanguageDef.Source) (rs : List Atom) (a : Atom)
     {l e} (before : view? o base rs = some l) (added : decode rs.length a = some e) :
     view? o base (o.insert a rs) = some (publish o l e) := by
   unfold view? at before ⊢
@@ -94,14 +94,14 @@ theorem view_after_insert (o : Order) (base : LanguageDef) (rs : List Atom) (a :
     rw [history_add, readEvents_snoc _ _ _ parsed found]
     simp [resulting, List.foldl_append]
 
-noncomputable def reference? (premises : BasePremiseEvaluator) (o : Order) (base : LanguageDef)
+noncomputable def reference? (premises : BasePremiseEvaluator) (o : Order) (base : LanguageDef.Source)
     (rs : List Atom) (q : Pattern) :=
   (view? o base rs).map fun l =>
     Mettapedia.GSLT.Contracts.ScopedAliasDispatch.moduloRead premises l (·.left) q l.rewrites
 
 /-- After the raw insertion, reading from scratch and updating the prior
 materialized view agree on all ordered ground-key queries in the slice. -/
-theorem lookup_after_insert (premises : BasePremiseEvaluator) (o : Order) (base : LanguageDef)
+theorem lookup_after_insert (premises : BasePremiseEvaluator) (o : Order) (base : LanguageDef.Source)
     (rs : List Atom) (a : Atom) {l e} (before : view? o base rs = some l)
     (added : decode rs.length a = some e) (valid : admitted l = true)
     (keys : Keys l) (correct : keys = build l) {out} (installed : update? o l keys e = some out)
@@ -112,7 +112,7 @@ theorem lookup_after_insert (premises : BasePremiseEvaluator) (o : Order) (base 
 
 /-- The HE list model prepends. This is that traversal profile, not a
 language-wide order guarantee for HE. -/
-theorem he_add (premises : BasePremiseEvaluator) (base : LanguageDef) (s : HE.Space) (a : Atom)
+theorem he_add (premises : BasePremiseEvaluator) (base : LanguageDef.Source) (s : HE.Space) (a : Atom)
     {l e} (before : view? .front base s.atoms = some l) (added : decode s.atoms.length a = some e)
     (valid : admitted l = true) (keys : Keys l) (correct : keys = build l) {out}
     (installed : update? .front l keys e = some out) (q : Pattern) :
@@ -121,7 +121,7 @@ theorem he_add (premises : BasePremiseEvaluator) (base : LanguageDef) (s : HE.Sp
 
 /-- PeTTa insertion at a readable handle appends. Observe *that handle* in
 the actual successor store, not a synthetic copy in the other dialect. -/
-theorem petta_insert (premises : BasePremiseEvaluator) (base : LanguageDef)
+theorem petta_insert (premises : BasePremiseEvaluator) (base : LanguageDef.Source)
     (s after : PeTTa.Effects.State) (h : PeTTa.NamedSpaces.Handle) (a : Atom)
     (inserted : PeTTa.Effects.insert s h a = some after) (rs : List Atom) (reads : s.read h = some rs)
     {l e} (before : view? .back base rs = some l) (added : decode rs.length a = some e)

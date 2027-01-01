@@ -14,14 +14,14 @@ form, the explicit binding-declaration attachment can be removed.
 
 namespace Mettapedia.GSLT.Compilation.ElaboratedOperationalCorrespondence
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.CoreReduction (withCoreDeclarations withReadDeclarations)
 open Mettapedia.GSLT.LanguageDef.ModuleSource (elaborate)
 open Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows (withCoreDeclarations_elaborate)
 open Uniform.CompiledGSLT (RunsAsSortedGSLT)
 
-variable {language core canonical declared : LanguageDef}
+variable {language core canonical declared : LanguageDef.Source}
 
 theorem declarations {library module}
     (loaded : (elaborate library module).toOption = some language)

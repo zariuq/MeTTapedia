@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# Static reducts of canonical LanguageDef semantics
+# Static reducts of canonical LanguageDef.Source semantics
 
 Forgetting operational steps always keeps the semantic equation relation.
 Deleting the rewrite declarations of a presentation realizes the same
@@ -28,7 +28,7 @@ namespace Mettapedia.GSLT.Compilation.LangDefStaticPart
 open _root_.CategoryTheory
 open scoped _root_.CategoryTheory
 open Mettapedia.GSLT.IndexedOperational
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern GrammarRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern GrammarRule)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
   (engineBasePremises engineBasePremises_language_independent NoncontextualPremises
@@ -44,16 +44,16 @@ open Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate (validate_eq_nil_i
 
 /-- Remove the directed rules while retaining authored equations and the
 grammar that generates the collection equations. -/
-def withoutRewrites (language : LanguageDef) : LanguageDef := { language with rewrites := [] }
+def withoutRewrites (language : LanguageDef.Source) : LanguageDef.Source := { language with rewrites := [] }
 
 def validatedReduct (language : ValidatedLanguageDef) : ValidatedLanguageDef :=
   ⟨withoutRewrites language.language,
     ((validate_eq_nil_iff_signature_and_rewrites _).mp language.valid).1⟩
 
-abbrev semantics (relations : RelationEnv) (language : LanguageDef) : OperationalTheory :=
+abbrev semantics (relations : RelationEnv) (language : LanguageDef.Source) : OperationalTheory :=
   ⟨langGSLTUsing relations language⟩
 
-theorem no_step (relations : RelationEnv) (language : LanguageDef) :
+theorem no_step (relations : RelationEnv) (language : LanguageDef.Source) :
     StaticPart.StepFree (semantics relations (withoutRewrites language)) := by
   rintro s t ⟨before, after, _, stepped, _⟩
   exact (not_step_of_matchPatternForRule_eq_nil fun _ member =>
@@ -85,7 +85,7 @@ def reductIso (relations : RelationEnv) (language : ValidatedLanguageDef)
 
 /-- The standard base evaluator is independent of the program rewrite list.
 Consequently, nonrecursive equation premises need no semantic side check. -/
-theorem agreement_of_noncontextual (relations : RelationEnv) (language : LanguageDef)
+theorem agreement_of_noncontextual (relations : RelationEnv) (language : LanguageDef.Source)
     (noncontextual : ∀ equation ∈ language.equations, NoncontextualPremises equation.premises) :
     PremisesAgree (engineBasePremises relations) (engineBasePremises relations)
       language (withoutRewrites language) := by
@@ -104,7 +104,7 @@ def reductIso_of_noncontextual (relations : RelationEnv) (language : ValidatedLa
 
 /-- The syntax comparison also applies to this erasure, regardless of any
 operational dependencies of the authored equations. -/
-def reductFrames (language : LanguageDef) :=
+def reductFrames (language : LanguageDef.Source) :=
   SyntaxOnFrames.contextsEquivalence (left := withoutRewrites language) (right := language) rfl
 
 namespace Controls
@@ -135,7 +135,7 @@ def bagConstructor : GrammarRule :=
     params := [.simple "elements" (.collection .hashBag (.base "Term"))]
     syntaxPattern := [] }
 
-def bagLanguage : LanguageDef :=
+def bagLanguage : LanguageDef.Source :=
   { before with terms := [constant "A", constant "B", bagConstructor], equations := [], rewrites := [] }
 
 def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none

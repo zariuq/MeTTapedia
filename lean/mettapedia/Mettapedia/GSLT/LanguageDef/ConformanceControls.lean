@@ -22,7 +22,7 @@ open Mettapedia.GSLT.LanguageDef.Conformance
 open Mettapedia.GSLT.LanguageDef.WellSorted (ClosedTermWellSorted)
 
 /-- One sort `T`: `Z`, `S(T)` and `L(^x. T)`. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "Tally", types := [{ name := "T" }],
     terms :=
       [{ label := "Z", category := "T", params := [], syntaxPattern := [.terminal "Z"] },
@@ -87,7 +87,7 @@ section Queries
 
 open Mettapedia.OSLF.MeTTaIL Engine ReferenceStep
 
-def probe : LanguageDef :=
+def probe : LanguageDef.Source :=
   let check : RewriteRule := {
     name := "Query"
     typeContext := [("x",.base "T")]

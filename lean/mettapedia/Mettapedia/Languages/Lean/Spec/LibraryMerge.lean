@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Languages.Lean.Spec.EnvironmentViews
+public import Mettapedia.Languages.Lean.Spec.BodyTransport
 
 /-!
 # Combining independent extensions of a typed environment
@@ -180,7 +181,7 @@ theorem one (step : TypedDeclStep ext pg p x y) (clear : Separate x.1 y.1 other.
     exact .addMutual U s ds nonempty unsafeMode allowed permit
       (Separate.fresh_block clear free distinct) distinct aScope bScope closed
       (fun d m => (type d m).envMono (le_union E env).lookup fun _ h => .inl h)
-      (fun d m => (value d m).envMono (block_le E env _).lookup fun _ h => .inl h)
+      (fun d m => IntroducedAt.envMono (block_le E env _).lookup (fun _ h => .inl h) (value d m))
   | @addQuot E eqs start eq free =>
     have fresh : ∀ c ∈ quotInfos, (union E env).lookup c.name = none :=
       fun c m => Separate.fresh (A := E.addQuot) clear (free c m) (E.addQuot_lookup_quot m)

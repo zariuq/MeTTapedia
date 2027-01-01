@@ -37,7 +37,7 @@ def rewrite (edge : Fin 3 × Fin 3) : RewriteRule where
   left := term edge.1
   right := term edge.2
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "RetryProcess"
   types := [TypeDecl.plain "State"]
   terms := [0,1,2].map fun (i : Fin 3) => {label := label i, category := "State", params := [], syntaxPattern := []}

@@ -94,7 +94,7 @@ def a (label : String) (arguments : List Pattern := []) : Pattern :=
 
 /-- Checked resolution certificates over the unchanged resolution input
 presentation. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "FirstOrderResolutionExampleTrace"
   types := [
     { name := "String", carrier := .builtinString },

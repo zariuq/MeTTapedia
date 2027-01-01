@@ -250,7 +250,7 @@ theorem Splitting.subterm_mem {term : Pattern} (splitting : Splitting term) :
 
 /-- The subterm side exposes a redex: it matches the left side of a base
 rewrite. -/
-def Splitting.ExposesRedex (language : LanguageDef) {term : Pattern}
+def Splitting.ExposesRedex (language : LanguageDef.Source) {term : Pattern}
     (splitting : Splitting term) : Prop :=
   ∃ rule ∈ language.rewrites, IsBaseRewrite rule ∧
     ∃ bindings, bindings ∈ matchPatternForRule language rule splitting.subterm
@@ -264,27 +264,27 @@ theorem Splitting.context_eq_hole_of_whole {term : Pattern} (splitting : Splitti
 
 /-- **An available event.**  The subterm is contracted by a base rewrite
 whose side conditions hold, and the context is one in which rewrites fire. -/
-def Splitting.Fires (relEnv : RelationEnv) (language : LanguageDef) {term : Pattern}
+def Splitting.Fires (relEnv : RelationEnv) (language : LanguageDef.Source) {term : Pattern}
     (splitting : Splitting term) : Prop :=
   (∃ residual, Reactive language splitting.context residual) ∧
     ∃ reduct, BaseStep relEnv language splitting.subterm reduct
 
 /-- An available event with its result: the reduct returned in the context
 that the reactive context pairs with it. -/
-def Splitting.FiresTo (relEnv : RelationEnv) (language : LanguageDef) {term : Pattern}
+def Splitting.FiresTo (relEnv : RelationEnv) (language : LanguageDef.Source) {term : Pattern}
     (splitting : Splitting term) (next : Pattern) : Prop :=
   ∃ residual reduct, Reactive language splitting.context residual ∧
     BaseStep relEnv language splitting.subterm reduct ∧ residual.fill reduct = next
 
 /-- An available event exposes a redex. -/
-theorem Splitting.exposesRedex_of_fires {relEnv : RelationEnv} {language : LanguageDef}
+theorem Splitting.exposesRedex_of_fires {relEnv : RelationEnv} {language : LanguageDef.Source}
     {term : Pattern} {splitting : Splitting term} (fires : splitting.Fires relEnv language) :
     splitting.ExposesRedex language := by
   obtain ⟨-, reduct, rule, listed, base, initial, matched, -⟩ := fires
   exact ⟨rule, listed, base, initial, matched⟩
 
 /-- An available event has a result. -/
-theorem Splitting.fires_iff_exists_firesTo {relEnv : RelationEnv} {language : LanguageDef}
+theorem Splitting.fires_iff_exists_firesTo {relEnv : RelationEnv} {language : LanguageDef.Source}
     {term : Pattern} {splitting : Splitting term} :
     splitting.Fires relEnv language ↔ ∃ next, splitting.FiresTo relEnv language next := by
   constructor
@@ -294,7 +294,7 @@ theorem Splitting.fires_iff_exists_firesTo {relEnv : RelationEnv} {language : La
     exact ⟨⟨residual, reactive⟩, reduct, contraction⟩
 
 /-- **An available event is a direction in which the state can move.** -/
-theorem Splitting.step_of_firesTo {relEnv : RelationEnv} {language : LanguageDef}
+theorem Splitting.step_of_firesTo {relEnv : RelationEnv} {language : LanguageDef.Source}
     {term next : Pattern} {splitting : Splitting term}
     (fires : splitting.FiresTo relEnv language next) :
     Step (engineBasePremises relEnv) language term next := by
@@ -306,7 +306,7 @@ theorem Splitting.step_of_firesTo {relEnv : RelationEnv} {language : LanguageDef
 The statement restates the decomposition of a reduction through the bundle
 of events: the state reduces to `next` exactly when one of its splittings
 fires with result `next`. -/
-theorem step_iff_exists_firesTo {relEnv : RelationEnv} {language : LanguageDef}
+theorem step_iff_exists_firesTo {relEnv : RelationEnv} {language : LanguageDef.Source}
     (rules : FiresInContexts language) {state next : Pattern} :
     Step (engineBasePremises relEnv) language state next ↔
       ∃ splitting : Splitting state, splitting.FiresTo relEnv language next := by
@@ -319,7 +319,7 @@ theorem step_iff_exists_firesTo {relEnv : RelationEnv} {language : LanguageDef}
     exact splitting.step_of_firesTo fires
 
 /-- A state can move exactly when one of its cuts is an available event. -/
-theorem exists_step_iff_exists_fires {relEnv : RelationEnv} {language : LanguageDef}
+theorem exists_step_iff_exists_fires {relEnv : RelationEnv} {language : LanguageDef.Source}
     (rules : FiresInContexts language) {state : Pattern} :
     (∃ next, Step (engineBasePremises relEnv) language state next) ↔
       ∃ splitting : Splitting state, splitting.Fires relEnv language := by
@@ -334,7 +334,7 @@ theorem exists_step_iff_exists_fires {relEnv : RelationEnv} {language : Language
 /-! ## Base contractions of premise-free rules -/
 
 /-- A premise-free rule contracts whatever its left side matches. -/
-theorem BaseStep.of_match {relEnv : RelationEnv} {language : LanguageDef}
+theorem BaseStep.of_match {relEnv : RelationEnv} {language : LanguageDef.Source}
     {rule : RewriteRule} {redex reduct : Pattern} (listed : rule ∈ language.rewrites)
     (premiseFree : rule.premises = []) (aligned : ruleDepthAligned rule = true)
     (matched : ∃ bindings ∈ matchPattern rule.left redex,
@@ -349,7 +349,7 @@ theorem BaseStep.of_match {relEnv : RelationEnv} {language : LanguageDef}
     exact applied
 
 /-- A term that no rule's left side matches has no base contraction. -/
-theorem not_baseStep_of_no_match {relEnv : RelationEnv} {language : LanguageDef}
+theorem not_baseStep_of_no_match {relEnv : RelationEnv} {language : LanguageDef.Source}
     {redex : Pattern}
     (unmatched : ∀ rule ∈ language.rewrites, matchPattern rule.left redex = [])
     (reduct : Pattern) : ¬ BaseStep relEnv language redex reduct := by
@@ -359,7 +359,7 @@ theorem not_baseStep_of_no_match {relEnv : RelationEnv} {language : LanguageDef}
   cases membership
 
 /-- In a language with no congruence rule, rewrites fire only at the root. -/
-theorem Reactive.eq_hole_of_base {language : LanguageDef}
+theorem Reactive.eq_hole_of_base {language : LanguageDef.Source}
     (base : ∀ rule ∈ language.rewrites, IsBaseRewrite rule)
     {context residual : OneHoleContext} (reactive : Reactive language context residual) :
     context = .hole ∧ residual = .hole := by
@@ -399,7 +399,7 @@ theorem patternHead?_of_match {schema term : Pattern} {bindings : Bindings}
 /-- **Exposed redexes sit at the family.**  When every base rewrite is headed
 by a member of a family, the subterm of a splitting that exposes a redex is
 headed by a member of the family. -/
-theorem Splitting.headed_of_exposesRedex {language : LanguageDef}
+theorem Splitting.headed_of_exposesRedex {language : LanguageDef.Source}
     {family : List PatternHead} (headed : BaseRewritesHeadedBy language family)
     {term : Pattern} {splitting : Splitting term}
     (exposes : splitting.ExposesRedex language) :
@@ -411,7 +411,7 @@ theorem Splitting.headed_of_exposesRedex {language : LanguageDef}
 
 /-- **Every other cut is inert.**  A splitting whose subterm is not headed by
 the family exposes no redex, and is therefore not an available event. -/
-theorem Splitting.not_fires_of_head {relEnv : RelationEnv} {language : LanguageDef}
+theorem Splitting.not_fires_of_head {relEnv : RelationEnv} {language : LanguageDef.Source}
     {family : List PatternHead} (headed : BaseRewritesHeadedBy language family)
     {term : Pattern} (splitting : Splitting term)
     (other : ∀ head ∈ family, patternHead? splitting.subterm ≠ some head) :

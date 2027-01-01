@@ -28,7 +28,7 @@ def unique? {α : Type} [DecidableEq α] (items : List α) : Option α :=
   | [item] => some item
   | _ => none
 
-def constructor? (language : LanguageDef) (label : String) : Option GrammarRule :=
+def constructor? (language : LanguageDef.Source) (label : String) : Option GrammarRule :=
   match language.terms.filter (fun declaration => declaration.label == label) with
   | [declaration] => some declaration
   | _ => none
@@ -36,7 +36,7 @@ def constructor? (language : LanguageDef) (label : String) : Option GrammarRule 
 def lookupType (context : List (String × TypeExpr)) (name : String) : Option TypeExpr :=
   unique? (context.filterMap fun entry => if entry.1 == name then some entry.2 else none)
 
-def collectionElement? (language : LanguageDef) (kind : CollType)
+def collectionElement? (language : LanguageDef.Source) (kind : CollType)
     (expected : TypeExpr) : Option TypeExpr :=
   unique? ((match expected with
     | .collection actual element => if actual == kind then [element] else []
@@ -45,7 +45,7 @@ def collectionElement? (language : LanguageDef) (kind : CollType)
 
 /-- Infer only a uniquely determined grammar head. Binder nodes require their
 expected arrow and are handled by the address traversal below. -/
-def headType? (language : LanguageDef) (context : List (String × TypeExpr))
+def headType? (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (bound : List TypeExpr) : Pattern → Option TypeExpr
   | .fvar name => lookupType context name
   | .bvar index => bound[index]?
@@ -62,7 +62,7 @@ def headType? (language : LanguageDef) (context : List (String × TypeExpr))
 /-- Read the complete binder context and expected result sort at one actual
 metavariable address. The terminal collection-tail address is distinguished
 from an element address. -/
-def contextAt? (language : LanguageDef) (context : List (String × TypeExpr))
+def contextAt? (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern)
     (address : List Nat) : Option (List TypeExpr × TypeExpr) :=
   match pattern, address with
@@ -133,7 +133,7 @@ structure Occurrence extends Address where
   result : TypeExpr
   deriving DecidableEq, Repr
 
-def inspect (language : LanguageDef) (context : List (String × TypeExpr))
+def inspect (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (site : RulePatternSite) (bound : List TypeExpr) (expected : TypeExpr)
     (pattern : Pattern) : Option (List Occurrence) :=
   (addresses site [] pattern).mapM fun address => do
@@ -161,7 +161,7 @@ def specification (context : List (String × TypeExpr)) (occurrences : List Occu
   occurrences := occurrences.map fun row =>
     ⟨row.name, row.site, row.path, (List.range row.bound.length).map Pattern.bvar⟩
 
-def premiseOccurrences (language : LanguageDef) (context : List (String × TypeExpr))
+def premiseOccurrences (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (index quantifiers : Nat) : Premise → Option (List Occurrence)
   | .freshness condition => do
       let expected ← headType? language context [] condition.term
@@ -195,7 +195,7 @@ def elaborate (rule : RewriteRule) (inference : Inference) : RewriteRule :=
     typeContext := rule.typeContext ++ inference.extraTypes
     bindings := some inference.spec}
 
-def infer? (language : LanguageDef) (rule : RewriteRule) : Option Inference := do
+def infer? (language : LanguageDef.Source) (rule : RewriteRule) : Option Inference := do
   let expected ← headType? language rule.typeContext [] rule.left
   let leftRows ← inspect language rule.typeContext .left [] expected rule.left
   let rightRows ← inspect language rule.typeContext .right [] expected rule.right
@@ -217,7 +217,7 @@ theorem elaborate_source (rule : RewriteRule) (inference : Inference) :
       (elaborate rule inference).premises = rule.premises := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-theorem infer_admitted {language : LanguageDef} {rule : RewriteRule} {result : Inference}
+theorem infer_admitted {language : LanguageDef.Source} {rule : RewriteRule} {result : Inference}
     (inferred : infer? language rule = some result) :
     admittedFor (elaborate rule result) result.spec = true ∧
       dependencySortsDeclared language result.spec = true := by

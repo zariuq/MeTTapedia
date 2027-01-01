@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
 # GSLT and generated native types for maximal-token MM2 syntax
 
 This module exposes the authored syntax language through the generic
-LanguageDef-to-GSLT and OSLF constructions.  Syntax has no rewrite rules;
+LanguageDef.Source-to-GSLT and OSLF constructions.  Syntax has no rewrite rules;
 execution remains the responsibility of the independently authored MM2
 work-queue GSLT.
 -/

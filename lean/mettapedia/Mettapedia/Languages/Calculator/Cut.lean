@@ -36,7 +36,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 /-- The directed laws bind every variable of their right sides on the left. -/
 theorem calculatorRewriting_executionFlowErrors_eq_nil :
     calculatorRewriting.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     simp only [calculatorRewriting, laws, List.map_cons, List.map_nil, List.mem_cons,
@@ -58,7 +58,7 @@ def calculatorRewritingIGSLT : IGSLT where
     { relationModes := []
       admitted :=
         { lang := calculatorRewriting
-          admitted := LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes
+          admitted := LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes
             calculatorRewriting calculatorRewriting_validate_eq_nil
             calculatorRewriting_executionFlowErrors_eq_nil }
       exactLanguage := rfl }

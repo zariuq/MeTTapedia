@@ -70,7 +70,7 @@ def communication (binder : Pattern) (applied : Pattern) : RewriteRule :=
 def nested : Pattern := .lambda (some "X") (.lambda (some "d") (.fvar "P"))
 def simultaneous : Pattern := .multiLambda 2 ["X", "d"] (.fvar "P")
 
-def withRule (input : GrammarRule) (rule : RewriteRule) : LanguageDef :=
+def withRule (input : GrammarRule) (rule : RewriteRule) : LanguageDef.Source :=
   { name := "Receive", types := ["Proc", "Data", "Name"], terms := input :: otherTerms, equations := [],
     rewrites := [rule] }
 
@@ -80,7 +80,7 @@ def simultaneousLanguage := withRule inputSingle (communication simultaneous sim
 def namedLanguage := withRule inputNamed (communication simultaneous simultaneous)
 
 /-- The core rule, if the language has a core. -/
-def coreRule (language : LanguageDef) : Option (Pattern × Pattern) :=
+def coreRule (language : LanguageDef.Source) : Option (Pattern × Pattern) :=
   match language.toCore with
   | .ok core => core.language.rewrites.head?.map fun rule => (rule.left, rule.right)
   | .error _ => none
@@ -96,7 +96,7 @@ def expected : Pattern × Pattern :=
 #guard coreRule simultaneousLanguage == some expected
 #guard coreRule namedLanguage == some expected
 
-def namedLeft (language : LanguageDef) : Option Pattern := do
+def namedLeft (language : LanguageDef.Source) : Option Pattern := do
   let named ← (present language).toOption
   return (← named.rewrites.head?).left
 
@@ -107,7 +107,7 @@ def namedLeft (language : LanguageDef) : Option Pattern := do
 
 -- Renaming both binders changes the presentation while the entire
 -- reduced language, including the dependency declaration, stays fixed.
-def renamedLanguage : LanguageDef :=
+def renamedLanguage : LanguageDef.Source :=
   let binder := Pattern.lambda (some "Y") (.lambda (some "v") (.fvar "P"))
   withRule inputSingle (communication binder binder)
 
@@ -116,7 +116,7 @@ def renamedLanguage : LanguageDef :=
 #guard namedLanguage.toCore.toOption.map (·.language) == nestedLanguage.toCore.toOption.map (·.language)
 
 /-- Both names and the associated syntax remain available for display. -/
-def namedReceive (language : LanguageDef) : Option (List TermParam × List SyntaxItem) :=
+def namedReceive (language : LanguageDef.Source) : Option (List TermParam × List SyntaxItem) :=
   match present language with
   | .ok named => (named.terms.find? (·.label == "In")).map fun rule => (rule.params, rule.syntaxPattern)
   | .error _ => none
@@ -132,7 +132,7 @@ def receiving : Pattern :=
 
 def received : Pattern := .apply "Par" [.apply "Nil" [], .apply "Out" [.apply "N" [], .apply "Nil" [], .apply "D" []]]
 
-def coreOf (language : LanguageDef) : LanguageDef :=
+def coreOf (language : LanguageDef.Source) : LanguageDef.Source :=
   match language.toCore with
   | .ok core => core.language
   | .error _ => language

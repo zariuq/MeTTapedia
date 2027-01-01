@@ -42,7 +42,7 @@ theorem iterate_add (next : Pattern → List Pattern) (start : List Pattern) (ro
   | extra + 1 => by
     rw [← Nat.add_assoc, iterate_succ, iterate_add next start rounds extra, ← iterate_succ]
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
 
 theorem reachable_eq_iterate (term : Pattern) : ∀ rounds,
     reachable relEnv language fuel term rounds =
@@ -229,21 +229,21 @@ theorem find?_congr {α : Type} {first second : α → Bool} : ∀ {elements : L
       find?_congr fun other inside => same other (List.mem_cons_of_mem _ inside)]
 
 /-- The canonical forms' function, or the identity. -/
-def canonOf {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+def canonOf {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
     (forms : Option (CanonicalForms relEnv language fuel)) : Pattern → Pattern :=
   match forms with
   | some forms => forms.canon
   | none => id
 
 /-- The canonical forms' presentations, or each term as itself. -/
-def presentationsOf {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+def presentationsOf {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
     (forms : Option (CanonicalForms relEnv language fuel)) : Pattern → List Pattern :=
   match forms with
   | some forms => forms.presentations
   | none => List.singleton
 
 /-- The canonical forms' reading of the rules, or the reference relation. -/
-def rulesOf {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+def rulesOf {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
     (forms : Option (CanonicalForms relEnv language fuel)) : RuleReading :=
   (formsReading forms).rules
 

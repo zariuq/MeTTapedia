@@ -109,7 +109,7 @@ theorem reduct (bs : Bindings) :
   simp only [Inputs.start] at h
   simp only [ruleReduct?,a.bindings,h]
 
-variable {env : Engine.RelationEnv} {l : LanguageDef} {i : Nat} {x y : Pattern}
+variable {env : Engine.RelationEnv} {l : LanguageDef.Source} {i : Nat} {x y : Pattern}
   {bs : Bindings} {ds : List Witness} {policy : InternalBoundaryPolicy}
 
 include a in

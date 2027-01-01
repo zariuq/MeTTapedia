@@ -28,21 +28,21 @@ open Mettapedia.GSLT.LanguageDef
 that empty declaration to the existing reifier. It is never executed. -/
 def closedInput (p : Pattern) : RewriteRule := ⟨"",[],[],p,p,none⟩
 
-def object? (l : LanguageDef) (ty : TypeExpr) (p : Pattern) :=
+def object? (l : LanguageDef.Source) (ty : TypeExpr) (p : Pattern) :=
   reifiedObject? l (closedInput p) ⟨[],[]⟩ [] p ty
 
-theorem object_exact {l : LanguageDef} (ty : TypeExpr) (p : Pattern) (t : Term (signatureOf l) [] ty) :
+theorem object_exact {l : LanguageDef.Source} (ty : TypeExpr) (p : Pattern) (t : Term (signatureOf l) [] ty) :
     object? l ty p = some t ↔ CanonicalObject t ∧ erase t = p :=
   reifiedObject?_eq_some_iff _ _ _ _ _ _
 
-theorem same_object {l : LanguageDef} (ty : TypeExpr) (p : Pattern) (r : RewriteRule) (d : RuleBindingSpec) :
+theorem same_object {l : LanguageDef.Source} (ty : TypeExpr) (p : Pattern) (r : RewriteRule) (d : RuleBindingSpec) :
     object? l ty p = reifiedObject? l r d [] p ty := by
   apply Option.ext
   intro t
   exact (object_exact ty p t).trans (reifiedObject?_eq_some_iff r d [] p ty t).symm
 
-variable {l : LanguageDef}
-abbrev Metas (l : LanguageDef) := EvaluationScopedSchemaTerms.Decl l
+variable {l : LanguageDef.Source}
+abbrev Metas (l : LanguageDef.Source) := EvaluationScopedSchemaTerms.Decl l
 
 
 mutual

@@ -66,7 +66,7 @@ theorem apart_computable :
 
 set_option maxHeartbeats 1500000
 
-variable {env : ι → RelationEnv} {language : ι → LanguageDef}
+variable {env : ι → RelationEnv} {language : ι → LanguageDef.Source}
   (relations : TuplesComputable env) (data : CodeComputable fun i => Conversion.dataOf (language i))
 
 include relations data

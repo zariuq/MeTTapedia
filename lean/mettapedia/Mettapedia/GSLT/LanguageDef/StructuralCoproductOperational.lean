@@ -34,7 +34,7 @@ open Mettapedia.GSLT.LanguageDef.SymbolMapSimulation (lookup_mapBindings mapBind
 the semantic datum that a structural presentation map alone cannot invent. -/
 def PremiseEvaluatorCommutes
     (symbols : LanguageDefSymbolMap)
-    (source target : LanguageDef)
+    (source target : LanguageDef.Source)
     (sourceBase targetBase : BasePremiseEvaluator) : Prop :=
   ∀ bindings premise,
     targetBase target (mapBindings symbols bindings)
@@ -44,7 +44,7 @@ def PremiseEvaluatorCommutes
 /-- The same change-of-base law restricted to one authored premise. -/
 def PremiseEvaluatorCommutesAt
     (symbols : LanguageDefSymbolMap)
-    (source target : LanguageDef)
+    (source target : LanguageDef.Source)
     (sourceBase targetBase : BasePremiseEvaluator)
     (premise : Premise) : Prop :=
   ∀ bindings,
@@ -58,7 +58,7 @@ quantifiers included.  This avoids imposing behavior on premise forms that the
 operational theory never authors or never asks. -/
 def RulePremiseEvaluatorsCommute
     (symbols : LanguageDefSymbolMap)
-    (source target : LanguageDef)
+    (source target : LanguageDef.Source)
     (sourceBase targetBase : BasePremiseEvaluator) : Prop :=
   ∀ rule ∈ source.rewrites, ∀ premise ∈ rule.premises.flatMap baseQueries,
     PremiseEvaluatorCommutesAt symbols source target sourceBase targetBase
@@ -67,7 +67,7 @@ def RulePremiseEvaluatorsCommute
 private theorem premiseStepUsing_equivariance
     (symbols : LanguageDefSymbolMap)
     (constructorInjective : Function.Injective symbols.constructor)
-    (source target : LanguageDef)
+    (source target : LanguageDef.Source)
     (sourceBase targetBase : BasePremiseEvaluator)
     (premise : Premise)
     (baseCommutes : ∀ query ∈ baseQueries premise, PremiseEvaluatorCommutesAt symbols source target
@@ -154,7 +154,7 @@ private theorem premiseStepUsing_equivariance
 private theorem premisesUsing_equivariance
     (symbols : LanguageDefSymbolMap)
     (constructorInjective : Function.Injective symbols.constructor)
-    (source target : LanguageDef)
+    (source target : LanguageDef.Source)
     (sourceBase targetBase : BasePremiseEvaluator)
     (sourceRecursive targetRecursive : Pattern → List Pattern)
     (recursiveCommutes : ∀ term,
@@ -194,7 +194,7 @@ private theorem premisesUsing_equivariance
 private theorem applyRuleUsing_equivariance
     (symbols : LanguageDefSymbolMap)
     (constructorInjective : Function.Injective symbols.constructor)
-    (source target : LanguageDef)
+    (source target : LanguageDef.Source)
     (sourceBase targetBase : BasePremiseEvaluator)
     (rule : RewriteRule)
     (baseCommutes : ∀ premise ∈ rule.premises.flatMap baseQueries,
@@ -232,7 +232,7 @@ private theorem applyRuleUsing_equivariance
 private theorem mappedRules_apply_exact
     (symbols : LanguageDefSymbolMap)
     (constructorInjective : Function.Injective symbols.constructor)
-    (source target : LanguageDef)
+    (source target : LanguageDef.Source)
     (sourceBase targetBase : BasePremiseEvaluator)
     (sourceRecursive targetRecursive : Pattern → List Pattern)
     (recursiveCommutes : ∀ term,
@@ -268,7 +268,7 @@ private theorem crossRule_apply_eq_nil
     (imagesDisjoint : ∀ leftConstructor rightConstructor,
       leftSymbols.constructor leftConstructor ≠
         rightSymbols.constructor rightConstructor)
-    (targetBase : BasePremiseEvaluator) (target : LanguageDef)
+    (targetBase : BasePremiseEvaluator) (target : LanguageDef.Source)
     (targetRecursive : Pattern → List Pattern)
     (rewrite : RewriteRule) (rooted : ConstructorRooted rewrite)
     (term : Pattern) :
@@ -305,7 +305,7 @@ private theorem reverseCrossRule_apply_eq_nil
     (imagesDisjoint : ∀ leftConstructor rightConstructor,
       leftSymbols.constructor leftConstructor ≠
         rightSymbols.constructor rightConstructor)
-    (targetBase : BasePremiseEvaluator) (target : LanguageDef)
+    (targetBase : BasePremiseEvaluator) (target : LanguageDef.Source)
     (targetRecursive : Pattern → List Pattern)
     (rewrite : RewriteRule) (rooted : ConstructorRooted rewrite)
     (term : Pattern) :

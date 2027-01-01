@@ -563,7 +563,7 @@ def rewriteRowsTerm (contexts premises : RewriteRule → Term) (rows : List Rewr
 /-- This five-field value is a matching-face projection with retained supplied
 metadata. It is not a parser or operational admission certificate: the wire
 itself has no scoped binding metadata. -/
-def matchingProjectionTerm (language : LanguageDef) (types terms equations : Term)
+def matchingProjectionTerm (language : LanguageDef.Source) (types terms equations : Term)
     (contexts premises : RewriteRule → Term) : Term :=
   .application "GSLTLanguageDefWireV1" [.string language.name, types, terms, equations,
     rewriteRowsTerm contexts premises language.rewrites]
@@ -670,13 +670,13 @@ theorem rewrite_patterns_returns (state : State) (contexts premises : RewriteRul
 private def languagePatternsEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:language-patterns")[0]'(by decide +kernel)
 
-private def languagePatternsEnvironment (language : LanguageDef) (types terms equationRows : Term)
+private def languagePatternsEnvironment (language : LanguageDef.Source) (types terms equationRows : Term)
     (contexts premises : RewriteRule → Term) : Subst :=
   [("rewrites", encoded (rewriteRowsTerm contexts premises language.rewrites)),
     ("equations", encoded equationRows), ("terms", encoded terms), ("types", encoded types),
     ("name", encoded (.string language.name))]
 
-theorem language_patterns_returns (state : State) (language : LanguageDef)
+theorem language_patterns_returns (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term) :
     PureReturns program [] state (a "gslt:automata:language-patterns"
       [encoded (matchingProjectionTerm language types terms equationRows contexts premises)]) state
@@ -741,7 +741,7 @@ private theorem language_call (driver : Driver) (state : State) (wire : Term) (s
     simp [formals, languageEnvironment, SpaceSemantics.matchValue,
       SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem language_body_returns (driver : Driver) (state : State) (language : LanguageDef)
+private theorem language_body_returns (driver : Driver) (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language) :
@@ -783,7 +783,7 @@ private theorem language_body_returns (driver : Driver) (state : State) (languag
 
 /-- The matching face of an authored language composes with the retained top driver.
 The premise admits its exact ordered LHS list, without an operational metadata claim. -/
-theorem language_top_returns (state : State) (language : LanguageDef)
+theorem language_top_returns (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language) :
@@ -793,7 +793,7 @@ theorem language_top_returns (state : State) (language : LanguageDef)
   language_call .top state _ subject _
     (language_body_returns .top state language types terms equationRows contexts premises patterns subject admitted)
 
-theorem language_bottom_returns (state : State) (language : LanguageDef)
+theorem language_bottom_returns (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language) :
@@ -804,17 +804,17 @@ theorem language_bottom_returns (state : State) (language : LanguageDef)
     (language_body_returns .bottom state language types terms equationRows contexts premises patterns subject admitted)
 
 /-- The language matching query retains the supplied five-field projection. -/
-def languageTopQuery (language : LanguageDef) (types terms equationRows : Term)
+def languageTopQuery (language : LanguageDef.Source) (types terms equationRows : Term)
     (contexts premises : RewriteRule → Term) (subject : PatternPlan) : Atom :=
   a "gslt:automata:language-top"
     [encoded (matchingProjectionTerm language types terms equationRows contexts premises), patternValue subject]
 
-def languageBottomQuery (language : LanguageDef) (types terms equationRows : Term)
+def languageBottomQuery (language : LanguageDef.Source) (types terms equationRows : Term)
     (contexts premises : RewriteRule → Term) (subject : PatternPlan) : Atom :=
   a "gslt:automata:language-bottom"
     [encoded (matchingProjectionTerm language types terms equationRows contexts premises), patternValue subject]
 
-theorem language_top_completed_iff (state : State) (language : LanguageDef)
+theorem language_top_completed_iff (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language)
@@ -827,7 +827,7 @@ theorem language_top_completed_iff (state : State) (language : LanguageDef)
     (language_top_returns state language types terms equationRows contexts premises patterns subject admitted)
     after answers input output
 
-theorem language_bottom_completed_iff (state : State) (language : LanguageDef)
+theorem language_bottom_completed_iff (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language)
@@ -840,7 +840,7 @@ theorem language_bottom_completed_iff (state : State) (language : LanguageDef)
     (language_bottom_returns state language types terms equationRows contexts premises patterns subject admitted)
     after answers input output
 
-theorem language_top_derivation_iff (state : State) (language : LanguageDef)
+theorem language_top_derivation_iff (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language)
@@ -853,7 +853,7 @@ theorem language_top_derivation_iff (state : State) (language : LanguageDef)
     (language_top_returns state language types terms equationRows contexts premises patterns subject admitted)
     after answers input output
 
-theorem language_bottom_derivation_iff (state : State) (language : LanguageDef)
+theorem language_bottom_derivation_iff (state : State) (language : LanguageDef.Source)
     (types terms equationRows : Term) (contexts premises : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language)

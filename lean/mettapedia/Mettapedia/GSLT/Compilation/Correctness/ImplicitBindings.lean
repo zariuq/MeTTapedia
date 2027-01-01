@@ -36,13 +36,13 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReificati
 open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm)
 open ScopedStepInference (claim)
 
-variable {language : LanguageDef} {r : RewriteRule}
+variable {language : LanguageDef.Source} {r : RewriteRule}
 
 open CaptureBindingSpec (captureBindingSpec spineOccurrences SpineOccurrence)
 
 /-- A premise result lives at the telescope opened to produce it. Inputs
 retain their original scope if they also occur in a premise target. -/
-def inferredDeclaration (language : LanguageDef) (r : RewriteRule) (sort : TypeExpr) : RuleBindingSpec :=
+def inferredDeclaration (language : LanguageDef.Source) (r : RewriteRule) (sort : TypeExpr) : RuleBindingSpec :=
   let inputs := inputScope language r sort
   let scopes := fun name =>
     if r.left.freeFvarNames.contains name then inputs name
@@ -65,7 +65,7 @@ def inferredDeclaration (language : LanguageDef) (r : RewriteRule) (sort : TypeE
 
 /-- The matched constructor selects a result sort. Read dependencies from
 its fields. A rule with its own declaration retains it verbatim. -/
-def inferBinding (language : LanguageDef) (r : RewriteRule) : RewriteRule :=
+def inferBinding (language : LanguageDef.Source) (r : RewriteRule) : RewriteRule :=
   if r.bindings.isSome then r else
   match r.left with
   | .apply head _ =>
@@ -74,7 +74,7 @@ def inferBinding (language : LanguageDef) (r : RewriteRule) : RewriteRule :=
     | _ => r
   | _ => r
 
-def withBindings (language : LanguageDef) : LanguageDef :=
+def withBindings (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with «rewrites» := language.rewrites.map (inferBinding language) }
 
 /-- Equivalence of the two ways to read a modified rule can be checked
@@ -83,10 +83,10 @@ def sameCapture (r s : RewriteRule) : Bool :=
   r.bindings == s.bindings ||
     (leftByCapture r && leftByCapture s && readsByCapture r && readsByCapture s)
 
-def captureCompatible (language : LanguageDef) : Bool :=
+def captureCompatible (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rule => sameCapture rule (inferBinding language rule)
 
-theorem binding_fields (language : LanguageDef) (r : RewriteRule) :
+theorem binding_fields (language : LanguageDef.Source) (r : RewriteRule) :
     (inferBinding language r).left = r.left ∧
     (inferBinding language r).right = r.right ∧
     (inferBinding language r).premises = r.premises := by
@@ -114,7 +114,7 @@ theorem binding_readings (ok : sameCapture r (inferBinding language r) = true) :
 
 /-- At each index the rule reads the same redexes and produces the same
 reducts. The whole premise list and its capture sites agree literally. -/
-def SameInstructions (l m : LanguageDef) : Prop :=
+def SameInstructions (l m : LanguageDef.Source) : Prop :=
   ∀ (i : Nat) r, l.rewrites[i]? = some r →
     ∃ s, m.rewrites[i]? = some s ∧ matchRule s = matchRule r ∧
       ruleReduct? s = ruleReduct? r ∧ captureSites s = captureSites r ∧ s.premises = r.premises
@@ -138,7 +138,7 @@ theorem same_instructions (ok : captureCompatible language = true) :
     obtain ⟨a, b, c, d⟩ := atRule i r read
     exact ⟨r, read, a.symm, b.symm, c.symm, d.symm⟩
 
-variable {l m : LanguageDef} {env : Engine.RelationEnv}
+variable {l m : LanguageDef.Source} {env : Engine.RelationEnv}
 
 mutual
 theorem transfer_step (same : SameInstructions l m) :
@@ -205,7 +205,7 @@ theorem step_infer_iff (ok : captureCompatible language = true)
   exact exists_congr fun w => by rw [checkStep_infer ok]
 
 /-- A source check for implicit as well as explicit declarations. -/
-def acceptsBindings (language : LanguageDef) : Bool :=
+def acceptsBindings (language : LanguageDef.Source) : Bool :=
   captureCompatible language && typedBinderLanguage (withBindings language)
 
 theorem transform_adequate_of_inferred_bindings {ty : TypeExpr}
@@ -223,7 +223,7 @@ theorem transform_adequate_of_inferred_bindings {ty : TypeExpr}
 
 namespace BinderControls
 
-def implicitLanguage : LanguageDef :=
+def implicitLanguage : LanguageDef.Source :=
   {binderLanguage with «rewrites» := binderLanguage.rewrites.map fun r => {r with bindings := none}}
 
 theorem implicit_checked : acceptsBindings implicitLanguage = true := by decide +kernel
@@ -262,7 +262,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.SyntacticCalls
 open Mettapedia.OSLF.MeTTaIL Syntax
 open ScopedPremiseCorrespondence (answer)
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 open CoreRewrites
 open Mettapedia.OSLF.Binding

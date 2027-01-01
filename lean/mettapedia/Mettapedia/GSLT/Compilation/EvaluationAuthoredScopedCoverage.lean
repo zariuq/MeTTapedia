@@ -24,14 +24,14 @@ open EvaluationScopedExtraction (sites focus? Focus)
 open Uniform.WellFormedCheck (ruleSorts)
 open private mapM_total_iff from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
-def Shape {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr}
+def Shape {l : LanguageDef.Source} {j : Fin l.rewrites.length} {t : TypeExpr}
     (a : AuthoredSchema l j .left t) (b : AuthoredOutputSchema l j .right t) : Prop :=
   let left := toFamily a.compiled.term
   let right := toFamily (outputTerm a b)
   ∃ x p q u v, sites [] left = [(x,p)] ∧ sites [] right = [(x,q)] ∧ focus? x left p = some u ∧
     focus? x right q = some v ∧ EvaluationScopedRootRule.proper u.context = true ∧ (recognizeVariableArguments u.args).isSome = true
 
-private theorem fromSides_total {l : LanguageDef} {j : Fin l.rewrites.length} {t : TypeExpr}
+private theorem fromSides_total {l : LanguageDef.Source} {j : Fin l.rewrites.length} {t : TypeExpr}
     (a : AuthoredSchema l j .left t) (b : AuthoredOutputSchema l j .right t) :
     (∃ c,fromSides a b = .ok c) ↔ Shape a b := by
   let left := toFamily a.compiled.term
@@ -46,11 +46,11 @@ private theorem fromSides_total {l : LanguageDef} {j : Fin l.rewrites.length} {t
   · rw [show EvaluationScopedExtraction.extract? left right = none from h]; simp
   · exact ⟨fun _ => ⟨_,h⟩,fun _ => ⟨_,rfl⟩⟩
 
-def CoveredAt (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr) : Prop :=
+def CoveredAt (l : LanguageDef.Source) (j : Fin l.rewrites.length) (t : TypeExpr) : Prop :=
   (l.rewrites.get j).premises = [] ∧ ∃ a b, elaborateAuthoredSchema? l j .left t = some a ∧
     elaborateAuthoredOutput? l j .right t = some b ∧ Shape a b
 
-theorem prepared_iff (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr) :
+theorem prepared_iff (l : LanguageDef.Source) (j : Fin l.rewrites.length) (t : TypeExpr) :
     (∃ c, prepare l j t = .ok c) ↔ CoveredAt l j t := by
   unfold prepare CoveredAt
   split
@@ -68,11 +68,11 @@ theorem prepared_iff (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr
     · rintro ⟨_,h⟩; cases h
     · intro h; exact (no h.1).elim
 
-def Covered (l : LanguageDef) : Prop :=
+def Covered (l : LanguageDef.Source) : Prop :=
   ∀ j : Fin l.rewrites.length, ruleSorts l (l.rewrites.get j) ≠ [] ∧
     ∀ t ∈ ruleSorts l (l.rewrites.get j), CoveredAt l j t
 
-private theorem built_at (l : LanguageDef) (j : Fin l.rewrites.length) :
+private theorem built_at (l : LanguageDef.Source) (j : Fin l.rewrites.length) :
     (∃ rows, atSorts l j = .ok rows) ↔ ruleSorts l (l.rewrites.get j) ≠ [] ∧
       ∀ t ∈ ruleSorts l (l.rewrites.get j), CoveredAt l j t := by
   dsimp only [atSorts,scanSorts]
@@ -88,7 +88,7 @@ private theorem built_at (l : LanguageDef) (j : Fin l.rewrites.length) :
     rw [←prepared_iff]
     cases h : prepare l j t <;> simp [buildRow,h,Except.mapError,Except.map]
 
-theorem buildRows_iff (l : LanguageDef) : (∃ rows,buildRows l = .ok rows) ↔ Covered l := by
+theorem buildRows_iff (l : LanguageDef.Source) : (∃ rows,buildRows l = .ok rows) ↔ Covered l := by
   have all := mapM_total_iff (atSorts l) (List.finRange l.rewrites.length)
   simp only [List.mem_finRange,forall_true_left,built_at] at all
   unfold Covered

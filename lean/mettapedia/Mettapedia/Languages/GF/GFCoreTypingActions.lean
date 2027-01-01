@@ -77,7 +77,7 @@ def gfTypingActionSupportTerms : List GrammarRule :=
   , internalGrammarRule "⊛embedded" "SC" [("cl", .base "Cl")]
   ]
 
-abbrev paperLangKR : LanguageDef :=
+abbrev paperLangKR : LanguageDef.Source :=
   Mettapedia.Languages.GF.GFCoreOSLFBridge.gfFunsListToLanguageDef
     "PaperAmbiguity"
     Algorithms.GF.Generated.PaperAmbiguitySig.funsList

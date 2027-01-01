@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 /-!
 # Every presentation with a parallel context rule is closed beside
 
-A presentation is the tree's five-field `LanguageDef`; its reduction is the least relation generated
+A presentation is the tree's five-field `LanguageDef.Source`; its reduction is the least relation generated
 by its authored rewrite rules (`ContextualStep.Step`, and under an explicit rule interpretation
 `InterpretedContextualStep.Step`), and OSLF reads it modulo the presentation's equations
 (`EquationSemantics.StepModuloEquations`). Contextual authority comes only from authored rules
@@ -86,7 +86,7 @@ def IsParallelContextRule (kind : CollType) (rule : RewriteRule) : Prop :=
     rule.right = (parallelFrame kind rest).fill (.fvar target)
 
 /-- **A presentation has a parallel context rule** of a kind: one of its declared rewrites is one. -/
-def HasParallelContextRule (kind : CollType) (language : LanguageDef) : Prop :=
+def HasParallelContextRule (kind : CollType) (language : LanguageDef.Source) : Prop :=
   ∃ rule ∈ language.rewrites, IsParallelContextRule kind rule
 
 /-- A parallel context rule authorizes the parallel frame in the tree's sense. -/
@@ -103,20 +103,20 @@ theorem rhoCalc_hasParallelContextRule : HasParallelContextRule .hashBag rhoCalc
 
 /-- An interpretation **reads a rule syntactically**: it matches the rule's left side structurally
 and instantiates its right side by binding application. -/
-def ReadsSyntactically (interpretation : RuleInterpretation) (language : LanguageDef)
+def ReadsSyntactically (interpretation : RuleInterpretation) (language : LanguageDef.Source)
     (rule : RewriteRule) : Prop :=
   (∀ term, interpretation.matchRule language rule term = matchPattern rule.left term) ∧
     ∀ bindings, interpretation.instantiateRule language rule bindings =
       applyRuleBindings rule bindings
 
 /-- The syntactic interpretation reads every rule syntactically. -/
-theorem syntactic_reads (language : LanguageDef) (rule : RewriteRule) :
+theorem syntactic_reads (language : LanguageDef.Source) (rule : RewriteRule) :
     ReadsSyntactically .syntactic language rule :=
   ⟨fun _ => rfl, fun _ => rfl⟩
 
 /-- A reflection profile reads syntactically every rule for which it selects no presentation. -/
 theorem reflection_reads {profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile}
-    (language : LanguageDef) {rule : RewriteRule}
+    (language : LanguageDef.Source) {rule : RewriteRule}
     (noMatching : Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.matchingPresentationForRule?
       profile rule = none)
     (noSubstitution :
@@ -153,7 +153,7 @@ theorem parallel_match (kind : CollType) {source rest : String} (apart : source 
 /-- **A step of `p` is a step of `p` in front of any other components**, under every interpretation
 that reads a parallel context rule of the presentation syntactically. -/
 theorem step_besideAll {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {kind : CollType} {rule : RewriteRule}
+    {language : LanguageDef.Source} {kind : CollType} {rule : RewriteRule}
     (member : rule ∈ language.rewrites) (parallel : IsParallelContextRule kind rule)
     (reads : ReadsSyntactically interpretation language rule) {p q : Pattern}
     (step : Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.Step interpretation base language p q)
@@ -187,11 +187,11 @@ theorem step_besideAll {interpretation : RuleInterpretation} {base : BasePremise
 /-- An interpretation **has a parallel context rule** of a presentation: a declared parallel context
 rule that it reads syntactically. -/
 def HasParallelContextRuleUnder (interpretation : RuleInterpretation) (kind : CollType)
-    (language : LanguageDef) : Prop :=
+    (language : LanguageDef.Source) : Prop :=
   ∃ rule ∈ language.rewrites, IsParallelContextRule kind rule ∧
     ReadsSyntactically interpretation language rule
 
-theorem HasParallelContextRule.syntactic {kind : CollType} {language : LanguageDef}
+theorem HasParallelContextRule.syntactic {kind : CollType} {language : LanguageDef.Source}
     (has : HasParallelContextRule kind language) :
     HasParallelContextRuleUnder .syntactic kind language := by
   obtain ⟨rule, member, parallel⟩ := has
@@ -199,7 +199,7 @@ theorem HasParallelContextRule.syntactic {kind : CollType} {language : LanguageD
 
 /-- **Closed beside, under every interpretation that reads a parallel context rule syntactically.** -/
 theorem closedBeside_interpreted {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {language : LanguageDef} {kind : CollType}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {kind : CollType}
     (has : HasParallelContextRuleUnder interpretation kind language) :
     ClosedBeside (Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.Step interpretation base language)
       (beside kind) := by
@@ -209,7 +209,7 @@ theorem closedBeside_interpreted {interpretation : RuleInterpretation}
 
 /-- **The reduction of every presentation with a parallel context rule is closed beside**, whatever
 its other rules are. -/
-theorem closedBeside_contextual {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem closedBeside_contextual {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {kind : CollType} (has : HasParallelContextRule kind language) :
     ClosedBeside (Mettapedia.OSLF.MeTTaIL.ContextualStep.Step base language) (beside kind) := by
   intro p q r step
@@ -220,13 +220,13 @@ theorem closedBeside_contextual {base : BasePremiseEvaluator} {language : Langua
     base language _ _).mp interpreted
 
 /-- Equation equivalence is a congruence for putting a term beside another. -/
-theorem equationEquiv_beside {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem equationEquiv_beside {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (kind : CollType) {p p' : Pattern} (equivalent : EquationEquiv base language p p')
     (r : Pattern) : EquationEquiv base language (beside kind p r) (beside kind p' r) :=
   equationEquiv_fill (.collection kind [] .hole [r] none) equivalent
 
 /-- **The reduction modulo equations is closed beside** too: the reduction OSLF reads. -/
-theorem closedBeside_moduloEquations {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem closedBeside_moduloEquations {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {kind : CollType} (has : HasParallelContextRule kind language) :
     ClosedBeside (StepModuloEquations base language) (beside kind) := by
   rintro p q r ⟨redex, contractum, before, step, after⟩
@@ -237,14 +237,14 @@ theorem closedBeside_moduloEquations {base : BasePremiseEvaluator} {language : L
 
 /-- **No relation that a parallel component switches off is the reduction of a presentation with a
 parallel context rule.** -/
-theorem contextual_not_switchedOff {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem contextual_not_switchedOff {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {kind : CollType} (has : HasParallelContextRule kind language) {R : Pattern → Pattern → Prop}
     (switched : SwitchedOffBeside R (beside kind)) :
     ¬ ∀ x y, Mettapedia.OSLF.MeTTaIL.ContextualStep.Step base language x y ↔ R x y :=
   not_iff_of_switchedOff (closedBeside_contextual has) switched
 
 /-- The same for the reduction modulo equations. -/
-theorem moduloEquations_not_switchedOff {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem moduloEquations_not_switchedOff {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {kind : CollType} (has : HasParallelContextRule kind language) {R : Pattern → Pattern → Prop}
     (switched : SwitchedOffBeside R (beside kind)) :
     ¬ ∀ x y, StepModuloEquations base language x y ↔ R x y :=
@@ -289,7 +289,7 @@ theorem absenceStep_switchedOff {kind : CollType} {c P : Pattern} (a : Pattern)
 
 /-- **The absence step is not the reduction of any presentation with a parallel context rule**, for
 every `c` that some pattern lacks as a component. -/
-theorem contextual_not_absenceStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem contextual_not_absenceStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {kind : CollType} (has : HasParallelContextRule kind language) {c P : Pattern} (a : Pattern)
     (absent : ¬ Component kind c P) :
     ¬ ∀ x y, Mettapedia.OSLF.MeTTaIL.ContextualStep.Step base language x y ↔
@@ -307,14 +307,14 @@ theorem rhoCalc_not_absenceStep (base : BasePremiseEvaluator) {c : Pattern} (a :
 /-! ## The presentation as a calculus with a parallel composition -/
 
 /-- Success modulo equations: an equation-equivalent pattern has `ω` as a parallel component. -/
-def ShowsModulo (base : BasePremiseEvaluator) (language : LanguageDef) (kind : CollType)
+def ShowsModulo (base : BasePremiseEvaluator) (language : LanguageDef.Source) (kind : CollType)
     (ω t : Pattern) : Prop :=
   ∃ t', EquationEquiv base language t t' ∧ Component kind ω t'
 
 /-- **A presentation as a calculus with a parallel composition**: patterns, reduction modulo
 equations, the composition `beside`, success "`ω` is a component modulo equations", and the
 equations as static equivalence. -/
-def presentationCalculus (base : BasePremiseEvaluator) (language : LanguageDef) (kind : CollType)
+def presentationCalculus (base : BasePremiseEvaluator) (language : LanguageDef.Source) (kind : CollType)
     (ω : Pattern) : ParallelCalculus where
   Term := Pattern
   step := StepModuloEquations base language
@@ -325,7 +325,7 @@ def presentationCalculus (base : BasePremiseEvaluator) (language : LanguageDef) 
 
 /-- **Every presentation with a parallel context rule is persistent**: its reduction modulo equations
 is closed beside, success persists beside, and reachable success is read modulo equations. -/
-theorem presentationCalculus_persistent {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem presentationCalculus_persistent {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {kind : CollType} (has : HasParallelContextRule kind language) (ω : Pattern) :
     (presentationCalculus base language kind ω).Persistent where
   closed := closedBeside_moduloEquations has
@@ -368,7 +368,7 @@ def parallelBag : GrammarRule where
   syntaxPattern := [.terminal "{", .nonTerminal "ps", .separator "|", .terminal "}"]
 
 /-- **A presentation with a parallel composition and no context rule for it.** -/
-def withoutContext : LanguageDef where
+def withoutContext : LanguageDef.Source where
   name := "AtomsBeside"
   types := ["Proc"]
   terms := [parallelBag]
@@ -376,10 +376,10 @@ def withoutContext : LanguageDef where
   rewrites := [aToB]
 
 /-- The same presentation with rho's `ParCong` added. -/
-def withContext : LanguageDef := { withoutContext with rewrites := [aToB, rhoParCongRewrite] }
+def withContext : LanguageDef.Source := { withoutContext with rewrites := [aToB, rhoParCongRewrite] }
 
 /-- `a ~> b` at the root, in both presentations. -/
-theorem step_aToB {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem step_aToB {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (member : aToB ∈ language.rewrites) :
     Mettapedia.OSLF.MeTTaIL.ContextualStep.Step base language atomA atomB := by
   refine ⟨1, .rule (initialBindings := []) (finalBindings := []) member ?_ (.nil []) ?_⟩

@@ -77,7 +77,7 @@ theorem step (ok : t.Valid)
     (distinct : (r.records.map ConstInfo.name).Nodup)
     (reserved : ∀ ci ∈ r.records, isQuotFamily ci.name = false)
     (formed : Formation .v438 (familyJ t r.safety) (Available t r.safety)
-      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d)
+      (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d r.isUnsafe)
     (laid : LaidOut (Available t r.safety) r.d) :
     Step α t (addFamily t r) := by
   have block := RecursorFormation.revised ok shape inherited known permitted fresh distinct

@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineOneRecordSimulati
 
 The one-record square is composed here into a continuous execution result.
 Each semantic transition contributes one exact singleton rewrite of the
-authored `LanguageDef`; halted configurations contribute no target rewrite.
+authored `LanguageDef.Source`; halted configurations contribute no target rewrite.
 -/
 
 

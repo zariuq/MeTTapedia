@@ -24,7 +24,7 @@ inductive Event where
   | unfold (source : Pattern) (rank : Nat) (target : Pattern)
   | equation (ordinal : Nat) (head value : Pattern)
 
-def readNode (language : LanguageDef) (nodes : Table Pattern) (tag : String) (fields : List Json) :
+def readNode (language : LanguageDef.Source) (nodes : Table Pattern) (tag : String) (fields : List Json) :
     Except String (List Json × Option Event) := do
   let read := TermGraph.readRef ScopedEvaluationWire.reader nodes
   let object := fun ref => read ref >>= ScopedEvaluationWire.term language
@@ -49,7 +49,7 @@ def readNode (language : LanguageDef) (nodes : Table Pattern) (tag : String) (fi
 
 /-- Follow only trace ports. Term fields can share constructors with the
 trace carrier without becoming additional evidence. -/
-def read (language : LanguageDef) (nodes : Table Pattern) (root : Json)
+def read (language : LanguageDef.Source) (nodes : Table Pattern) (root : Json)
     (wireNodes : Array Json) : Except String (List Event) := do
   let mut wire : Table (String × List Json) := ∅
   for node in wireNodes do

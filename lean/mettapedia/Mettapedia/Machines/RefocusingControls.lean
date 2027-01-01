@@ -1055,7 +1055,7 @@ def done : Pattern := .apply "Done" []
 def rule (name : String) (left right : Pattern) : RewriteRule :=
   { name := name, typeContext := [], premises := [], left := left, right := right }
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "QueryEmission"
   types := ["Term"]
   terms := ["Query", "Fault", "Work", "Done", "Absent"].map fun name =>

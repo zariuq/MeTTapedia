@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.Extension
 open CollectionViews (Choice)
 open CarrierChoices (restore store possible)
 
-variable {l : LanguageDef} {base : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {l : LanguageDef.Source} {base : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
 
 theorem Visit.offer_injective : Function.Injective (Visit.offer (notationLanguage := base) (R := R)) := by
   intro v w same
@@ -34,7 +34,7 @@ theorem Visit.offer_injective : Function.Injective (Visit.offer (notationLanguag
   have y := (accept_iff base R v.offer w).mpr same.symm
   exact Option.some.inj (x.symm.trans y)
 
-structure Application (base : LanguageDef) (R : TypedOccurrenceReader.Reading l) where
+structure Application (base : LanguageDef.Source) (R : TypedOccurrenceReader.Reading l) where
   site : Occurrence l
   labels : DeclarationDocument (Choice base)
   fields : Occurrence.Parameters R

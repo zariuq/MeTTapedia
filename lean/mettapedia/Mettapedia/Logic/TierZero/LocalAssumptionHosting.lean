@@ -76,7 +76,7 @@ open TypedEquations (notFree_of_sortedGenerator)
 /-! ## The authored presentation and its installation -/
 
 /-- `LocalAssumptionSearch.module`, read from its module source. -/
-def language : LanguageDef := module_language_view% LocalAssumptionSearch.language.toOption
+def language : LanguageDef.Source := module_language_view% LocalAssumptionSearch.language.toOption
 
 theorem language_loaded : LocalAssumptionSearch.language.toOption = some language := by decide +kernel
 

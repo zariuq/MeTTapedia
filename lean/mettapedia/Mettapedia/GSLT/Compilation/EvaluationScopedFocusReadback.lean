@@ -55,7 +55,7 @@ private theorem fill_comp {S : Signature} {a b k : Scope S} (p : BindingContext 
   | nil => rfl
   | cons prev f ih => exact congrArg f.fill ih
 
-variable {l : LanguageDef} {r : RewriteRule} {d : RuleBindingSpec} {s : Spec}
+variable {l : LanguageDef.Source} {r : RewriteRule} {d : RuleBindingSpec} {s : Spec}
 variable {root : String} {k : s.declaration.signature.Kind}
 
 structure Cut (obj : Term (signatureOf l) [] (.base root)) (r : RewriteRule) (d : RuleBindingSpec)

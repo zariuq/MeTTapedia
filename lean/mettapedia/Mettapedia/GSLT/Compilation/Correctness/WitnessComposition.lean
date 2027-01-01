@@ -66,7 +66,7 @@ end
 
 namespace Readback
 
-variable {A B C : AuthoredStages.Stage} {l m n : Syntax.LanguageDef}
+variable {A B C : AuthoredStages.Stage} {l m n : Syntax.LanguageDef.Source}
   {a b c : Engine.RelationEnv} {x y z : Pattern} {d e h : Witness}
 
 theorem via (one : transfer f i m b l a x d = some (e,y))

@@ -387,7 +387,7 @@ theorem ContinuationRetypingPlan.authoredConstructorLabel_injective
   intro left right equality
   apply Subtype.ext
   exact List.inj_on_of_nodup_map
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       presentation.language presentation.valid)
     left.2 right.2 equality
 
@@ -618,7 +618,7 @@ theorem usesBareCollection_baseConstructor_iff (profile : ContinuationDecoration
 def wrappedLabels (profile : ContinuationDecorationProfile cut) : List String :=
   profile.constructorClosure.map (·.1.label)
 
-def generatedLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef :=
+def generatedLanguage (profile : ContinuationDecorationProfile cut) : LanguageDef.Source :=
   { name := "$cost:continuation-signature:" ++
       theory.presentation.presentation.language.name
     types :=

@@ -21,7 +21,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralExecutionAdmission
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem pattern_row_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem pattern_row_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (parameter : OCaml.MatchPattern) (index : Nat) (row : RewriteRule) (member : row ∈ patternRules index parameter) :
     HasType language captureContext [] row.left (.base "MlConfig") ∧
       HasType language captureContext [] row.right (.base "MlConfig") := by
@@ -56,7 +56,7 @@ theorem pattern_row_admitted (snapshot : Snapshot) (terms : snapshot.language.te
   have typed := pattern_row_schema_typed snapshot.language terms parameter patternIndex row member
   exact generated_typed_row_admitted snapshot terms index row ⟨shapes.1, shapes.2.1⟩ fields.1 fields.2.1
     shapes.2.2 typed.1 typed.2 fields.2.2.2 fields.2.2.1
-    (LanguageDef.validated_premise_free_bound snapshot.language row valid authored shapes.2.2)
+    (LanguageDef.Source.validated_premise_free_bound snapshot.language row valid authored shapes.2.2)
 
 #print axioms pattern_row_schema_typed
 #print axioms pattern_row_admitted

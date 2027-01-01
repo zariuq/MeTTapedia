@@ -74,7 +74,7 @@ def rules? : Option (List RewriteRule) := rows.mapM lowerRule?
 
 theorem rules_present : rules?.isSome = true := rfl
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredTrieOverwrite", types := [], terms := [], equations := [],
     rewrites := rules?.get rules_present }
 
@@ -539,7 +539,7 @@ theorem insufficient_depth_has_no_partial_value (key : List Scalar) (payload : S
 
 /-- A duplicated actual matching source occurrence produces two answers. The
 singleton theorem depends on the admitted six-row family, not deduplication. -/
-def duplicateValueLanguage : LanguageDef :=
+def duplicateValueLanguage : LanguageDef.Source :=
   { language with rewrites := language.rewrites ++ (language.rewrites.drop 1).take 1 }
 
 theorem duplicate_matching_occurrence_is_observable (payload : SExpr) :

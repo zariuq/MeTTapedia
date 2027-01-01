@@ -53,7 +53,7 @@ def trans {v w u : Vertex A} : CubePath A v w → CubePath A w u → CubePath A 
 end CubePath
 
 structure LanguageFiber (A : AxisBundle) where
-  lang : Vertex A → LanguageDef
+  lang : Vertex A → LanguageDef.Source
   morph : ∀ {v w : Vertex A}, AxisStep A v w →
     LanguageMorphism (lang v) (lang w) Eq
 
@@ -299,7 +299,7 @@ theorem transport_canonical_forward
 /-! ## Executable Demo Fiber -/
 
 /-- Identity language morphism (`Eq`-up-to) for a fixed language. -/
-def idLanguageMorphism (lang : LanguageDef) : LanguageMorphism lang lang Eq where
+def idLanguageMorphism (lang : LanguageDef.Source) : LanguageMorphism lang lang Eq where
   mapTerm := id
   map_equiv := fun equivalent => equivalent
   forward_sim := by
@@ -310,12 +310,12 @@ def idLanguageMorphism (lang : LanguageDef) : LanguageMorphism lang lang Eq wher
     exact ⟨t, LangReducesStar.single h, rfl⟩
 
 /-- Constant language family over all PLN/WM vertices (demo scaffold). -/
-def constantFiber (lang : LanguageDef) : WMLanguageFiber where
+def constantFiber (lang : LanguageDef.Source) : WMLanguageFiber where
   lang := fun _ => lang
   morph := fun _ => idLanguageMorphism lang
 
 @[simp] theorem mapAlongPath_constant
-    (lang : LanguageDef) {v w : WMVertex}
+    (lang : LanguageDef.Source) {v w : WMVertex}
     (π : CubePath wmAxes v w) (p : Pattern) :
     mapAlongPath (A := wmAxes) (constantFiber lang) π p = p := by
   induction π with
@@ -326,7 +326,7 @@ def constantFiber (lang : LanguageDef) : WMLanguageFiber where
 
 /-- The canonical path transport is immediately runnable on a constant fiber. -/
 theorem transport_canonical_forward_constant
-    (lang : LanguageDef) {p q : Pattern}
+    (lang : LanguageDef.Source) {p q : Pattern}
     (hred : LangReducesStar lang p q) :
     ∃ q', LangReducesStar lang p q' ∧ q' = q := by
   have h :=

@@ -83,7 +83,7 @@ def takeQuote : RewriteRule where
   right := .collection .hashBag [.fvar "p"] (some "rest")
 
 /-- The terms and the equation of the ρ-calculus with this rewrite. -/
-def quoting : LanguageDef := { rho with rewrites := [takeQuote] }
+def quoting : LanguageDef.Source := { rho with rewrites := [takeQuote] }
 
 /-- **Both readings of a name are found**: `@0!(0)` goes to `0`, and as `@(*(@0))!(0)` to `*(@0)`. -/
 theorem unquoted : laws.check quoting = true ∧
@@ -115,7 +115,7 @@ def under : RewriteRule where
   right := .apply "new" [.lambda none (.fvar "T")]
 
 /-- `{a | b} ~> c`, and steps go through collections, `f` and `new`. -/
-def nested : LanguageDef := toy .hashBag [through .hashBag, inside, under, takes .hashBag [a, b] none c]
+def nested : LanguageDef.Source := toy .hashBag [through .hashBag, inside, under, takes .hashBag [a, b] none c]
 
 abbrev laws : Laws := Laws.declared nested
 
@@ -158,7 +158,7 @@ def go : RewriteRule where
   right := c
 
 /-- The constants `a`, `b` and `c`, with `a = b` and `b ~> c`. -/
-def renamed : LanguageDef where
+def renamed : LanguageDef.Source where
   name := "Renamed"
   types := ["P"]
   terms := [constant "a", constant "b", constant "c"]

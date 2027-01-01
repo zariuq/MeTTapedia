@@ -24,7 +24,7 @@ open DerivedContexts (OneHoleContext)
 open Control.OperatorTemplates (Action Linear term build lift_build args)
 open LanguageDef.EquationSemantics (DerivedInstance no_derivedInstance_of_no_derived_laws)
 
-variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef}
+variable {env next : Engine.RelationEnv} {l k : Syntax.LanguageDef.Source}
   {f : Action} {x y : Pattern} {T : Theory} {paths : Routes}
 
 private theorem under (c : OneHoleContext) (eq : (generate .schematic next k T).r x y) :
@@ -46,7 +46,7 @@ private theorem argument (linear : Linear f) (c : String) (left right : List Pat
   rwa [List.set_append_right _ _ le_rfl,Nat.sub_self,List.set_cons_zero] at action
 
 def Congruent (f : Action) :=
-  ∀ {next : Engine.RelationEnv} {k : Syntax.LanguageDef} {T : Theory}
+  ∀ {next : Engine.RelationEnv} {k : Syntax.LanguageDef.Source} {T : Theory}
     {x y : Pattern} (c : String) (left right : List Pattern),
     (generate .schematic next k T).r x y →
     (generate .schematic next k T).r (build f c (left ++ x :: right))
@@ -71,10 +71,10 @@ theorem contextual (congruent : Congruent f) (c : OneHoleContext)
     simp only [OneHoleContext.fill,term,args,List.map_append,List.map_cons]
     exact under (.collection c _ .hole _ tail) ih
 
-def NoAlgebras (l : Syntax.LanguageDef) :=
+def NoAlgebras (l : Syntax.LanguageDef.Source) :=
   !l.usesCollection .hashBag && !l.usesCollection .hashSet && !l.hasAlgebraDeclarations
 
-def Carriers (f : Action) (l k : Syntax.LanguageDef) :=
+def Carriers (f : Action) (l k : Syntax.LanguageDef.Source) :=
   ∀ x y, DerivedInstance l x y → DerivedInstance k (term f x) (term f y)
 
 theorem noCarriers (h : NoAlgebras l) : Carriers f l k := by

@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ScopedValues
 
 open Mettapedia.GSLT.Scope.DisparitySearch
   (diagonal exists_diagonal_eq diagonal_sum_le)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef GrammarRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef.Source GrammarRule)
 
 /-- A bare collection constructor takes any number of elements. Other
 heads take their declared number of fields. -/
@@ -31,7 +31,7 @@ def arity (op : GrammarRule) : Option Nat :=
   | [.simple _ (.collection _ _)] => none
   | _ => some op.params.length
 
-def ofLanguage (lang : LanguageDef) : Heads :=
+def ofLanguage (lang : LanguageDef.Source) : Heads :=
   lang.terms.map fun op => (op.label,arity op)
 
 def head (ops : Heads) (i : Nat) := ops[i]?.getD (Pattern.evalHead, some 2)
@@ -243,7 +243,7 @@ theorem supplied {t : Pattern} :
 /-- Every finite list of proposed elements can be packed in a declared
 bare carrier. A fixed-arity constructor needs exactly its own fields.
 The judgment still checks the elements and their types. -/
-theorem constructor (lang : LanguageDef) (op : GrammarRule) (declared : op ∈ lang.terms)
+theorem constructor (lang : LanguageDef.Source) (op : GrammarRule) (declared : op ∈ lang.terms)
     {xs : List Pattern} (size : arity op = none ∨ arity op = some xs.length)
     (args : ∀ t ∈ xs, ∃ n, t ∈ supply (ofLanguage lang) n) :
     ∃ n, Pattern.apply op.label xs ∈ supply (ofLanguage lang) n := by

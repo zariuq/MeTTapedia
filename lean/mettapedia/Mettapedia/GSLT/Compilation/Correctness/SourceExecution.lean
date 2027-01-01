@@ -34,7 +34,7 @@ structure Question where
   supported : FreeNames.ProviderSupport provider literals
   reading : ScopedContexts.Reading := .equational
   select : Nat → Bool := fun _ => false
-  positions : LanguageDef → FrameSet := ContextualReduction.compatible
+  positions : LanguageDef.Source → FrameSet := ContextualReduction.compatible
   natural : ∀ l, (positions l).Equivariant
   input : Pattern
   observation : Test

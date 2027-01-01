@@ -29,7 +29,7 @@ def vocabulary (c : ParametricDecode.Context) := {c.signature with rules := []}
 
 /-- The inference at an ordinal was compiled from a specific reading
 of its collection literals. This identifies the entire scheme. -/
-theorem traversal {l : LanguageDef} {bs : List Blocks} {x : JudgmentFormation.Reading}
+theorem traversal {l : LanguageDef.Source} {bs : List Blocks} {x : JudgmentFormation.Reading}
     (seen : JudgmentFormation.read l bs = .ok x) :
     List.Forall₂ (fun r s => choose l (vocabulary x.context) r 0 = .ok s)
       (bs.flatMap Blocks.inferences) x.context.signature.rules := by

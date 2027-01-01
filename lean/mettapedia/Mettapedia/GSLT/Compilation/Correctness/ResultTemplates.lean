@@ -25,7 +25,7 @@ open Mettapedia.GSLT.LanguageDef WellSorted
 open TypedOccurrences (Formation Context)
 open ScopedPatterns (Template Result emit build buildList)
 
-variable {α : Type} (l : LanguageDef) (free : FreeTypeContext) (locals : Context)
+variable {α : Type} (l : LanguageDef.Source) (free : FreeTypeContext) (locals : Context)
   (reader : Resolver (HasType l free) locals α)
 
 abbrev Body (Δ : List TypeExpr) (u : TypeExpr) (t : Template α) :=

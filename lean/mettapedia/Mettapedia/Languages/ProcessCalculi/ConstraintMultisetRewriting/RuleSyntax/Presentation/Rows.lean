@@ -140,7 +140,7 @@ def storeFormer : GrammarRule :=
 
 section Typing
 
-variable {L : LanguageDef} (formersIn : rowFormers ⊆ L.terms) (free : FreeTypeContext) (bound : List TypeExpr)
+variable {L : LanguageDef.Source} (formersIn : rowFormers ⊆ L.terms) (free : FreeTypeContext) (bound : List TypeExpr)
 
 theorem not_bare_of_simple {rule : GrammarRule} {name : String} {sort : String} {rest : List TermParam}
     (params : rule.params = .simple name (.base sort) :: rest) : ¬ UsesBareCollection rule := by
@@ -377,7 +377,7 @@ theorem storeCode_of_same {rows : List Expr} {q : Pattern} (same : Same (storeCo
 
 section Equations
 
-variable {base : BasePremiseEvaluator} {L : LanguageDef}
+variable {base : BasePremiseEvaluator} {L : LanguageDef.Source}
 
 /-- Without authored equations and collection algebra, every generator of the equations is a permutation of an
 unordered collection. -/

@@ -43,7 +43,7 @@ def forwardRule : RewriteRule :=
     left := .apply "Fwd" [.fvar "n", .fvar "p"], right := .apply "Send" [.apply "Next" [.fvar "n"], .fvar "p"],
     bindings := none }
 
-def courier : LanguageDef :=
+def courier : LanguageDef.Source :=
   { name := "Courier", types := ["Name", "Proc"],
     terms := [name "A" 0, name "B" 0, name "Next" 1, process "Nil" false, process "Send" true, process "Fwd" true],
     equations := [], rewrites := [forwardRule] }

@@ -26,7 +26,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Declared
@@ -35,7 +35,7 @@ open DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedAt)
 
-variable {source : LanguageDef} {env : RelationEnv}
+variable {source : LanguageDef.Source} {env : RelationEnv}
 
 namespace Multiple
 

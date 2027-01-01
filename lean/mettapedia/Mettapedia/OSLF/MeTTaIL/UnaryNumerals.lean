@@ -9,7 +9,7 @@ A language that indexes states, symbols or channels by natural numbers can
 author them with a nullary constructor and a unary constructor of one sort.
 This module fixes that encoding once, for arbitrary constructor labels, and
 proves the facts a generated rule needs before it can pass
-`LanguageDef.validate`: which constructors a numeral mentions, that it has no
+`LanguageDef.Source.validate`: which constructors a numeral mentions, that it has no
 metavariable, binder or dangling index, and that the encoding is injective.
 -/
 
@@ -116,18 +116,18 @@ theorem mem_constructorRefs_unary {zero succ : String} {count : Nat}
 end Pattern
 
 /-- A numeral introduces no binder name. -/
-@[simp] theorem LanguageDef.patternBinderNames_unary (zero succ : String)
+@[simp] theorem LanguageDef.Source.patternBinderNames_unary (zero succ : String)
     (count : Nat) :
-    LanguageDef.patternBinderNames (Pattern.unary zero succ count) = [] := by
+    LanguageDef.Source.patternBinderNames (Pattern.unary zero succ count) = [] := by
   induction count with
-  | zero => simp [LanguageDef.patternBinderNames]
+  | zero => simp [LanguageDef.Source.patternBinderNames]
   | succ count inductionHypothesis =>
-      simp [LanguageDef.patternBinderNames, inductionHypothesis]
+      simp [LanguageDef.Source.patternBinderNames, inductionHypothesis]
 
 /-- A numeral contributes no metavariable to a rule. -/
-@[simp] theorem LanguageDef.patternFvarNames_unary (bound : List String)
+@[simp] theorem LanguageDef.Source.patternFvarNames_unary (bound : List String)
     (zero succ : String) (count : Nat) :
-    LanguageDef.patternFvarNames bound (Pattern.unary zero succ count) = [] := by
-  simp [LanguageDef.patternFvarNames]
+    LanguageDef.Source.patternFvarNames bound (Pattern.unary zero succ count) = [] := by
+  simp [LanguageDef.Source.patternFvarNames]
 
 end Mettapedia.OSLF.MeTTaIL.Syntax

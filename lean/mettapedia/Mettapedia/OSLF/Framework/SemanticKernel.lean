@@ -10,7 +10,7 @@ public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 # Semantic kernel of OSLF
 
 OSLF is a construction on a rewrite theory, not a sibling of GSLT and not
-a LanguageDef. A presentation (however spelled) presents a GSLT. The
+a LanguageDef.Source. A presentation (however spelled) presents a GSLT. The
 logic is induced from that GSLT's one-step span.
 
 This file records the primitive data, the two decorations, and the
@@ -52,7 +52,7 @@ does not take Meredith's packaging as the only source.
 
 ## Not in the kernel
 
-LanguageDef, generated Cost languages, hypercubes, PathMap, NTT
+LanguageDef.Source, generated Cost languages, hypercubes, PathMap, NTT
 presheaf uplift, sentience, origins. Those spend this coin.
 
 Weight is an endofunctor of rates, not claimed as a monad (Finding Mind
@@ -203,7 +203,7 @@ theorem enabled_event_erases_to_labeled {source : S.Term}
 /-! ## Interactive theories
 
 Kernel iGSLT is a GSLT with a named meeting site. A cut is a site only
-once contraction is a step. LanguageDef `IGSLT` and Meredith cut
+once contraction is a step. LanguageDef.Source `IGSLT` and Meredith cut
 combinators spell this object; they are not a second theory.
 -/
 

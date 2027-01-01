@@ -10,7 +10,7 @@ Davis–Putnam induction on the atom set. A restriction `Γ[n↦⊤]` drops
 clauses containing `n` and erases `¬n`. A refutation of both restrictions
 lifts to a refutation of `Γ`.
 
-No Foundation. No LanguageDef.
+No Foundation. No LanguageDef.Source.
 -/
 
 @[expose] public section

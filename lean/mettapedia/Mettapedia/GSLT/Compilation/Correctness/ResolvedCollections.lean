@@ -32,7 +32,7 @@ def body (r : RewriteRule) : Body :=
   (r, (r.bindings.map RuleBindingSpec.occurrences).getD [])
 
 def expressions (r : RewriteRule) : List Pattern :=
-  r.premises.flatMap LanguageDef.premisePatterns ++
+  r.premises.flatMap LanguageDef.Source.premisePatterns ++
     [r.left,r.right] ++ (body r).2.flatMap (·.arguments)
 
 def move (r t : RewriteRule) (o : MetavariableOccurrence) : Option MetavariableOccurrence := do
@@ -59,7 +59,7 @@ def place (r : RewriteRule) (chosen : Body) : Decode RewriteRule := do
       | throw s!"a collection choice in {r.name} lost a declared occurrence"
     return {row with bindings := some {b with occurrences := uses}}
 
-variable (notationLanguage signature : LanguageDef)
+variable (notationLanguage signature : LanguageDef.Source)
 
 /-- In particular, changing the named head of any existing application
 is forbidden, even if both applications have the same type. -/
@@ -142,13 +142,13 @@ open ContextualApplications (Endpoints readback)
 /-- Arguments supplied by a match or an earlier reply cannot be
 reconstructed by inspecting binder names alone. Recover the application
 and require the original addressing pass to reproduce every operand. -/
-def supplied (kind : Endpoints) (l : LanguageDef) (r : RewriteRule) : Decode RewriteRule := do
+def supplied (kind : Endpoints) (l : LanguageDef.Source) (r : RewriteRule) : Decode RewriteRule := do
   let original ← readback r
   unless bindNamesRule original = original ∧ AppliedDeclarations.matchesAt kind l original r do
     throw s!"the application of {r.name} does not restore its written operand"
   return original
 
-theorem supplied_iff {kind : Endpoints} {l : LanguageDef} {original : RewriteRule} :
+theorem supplied_iff {kind : Endpoints} {l : LanguageDef.Source} {original : RewriteRule} :
     supplied kind l r = .ok original ↔ readback r = .ok original ∧
       bindNamesRule original = original ∧ AppliedDeclarations.Written kind l original r := by
   unfold supplied
@@ -171,10 +171,10 @@ theorem supplied_iff {kind : Endpoints} {l : LanguageDef} {original : RewriteRul
 /-- A supplied spine records an application even if its arguments happen
 to be a permutation of the local variables. An admitted canonical row
 already has all the evidence required by the core. -/
-def addressed (l : LanguageDef) (row : RewriteRule) :=
+def addressed (l : LanguageDef.Source) (row : RewriteRule) :=
   row.bindings.isSome && !coreRule l row
 
-theorem computed_is_addressed {l : LanguageDef} {row : RewriteRule}
+theorem computed_is_addressed {l : LanguageDef.Source} {row : RewriteRule}
     (used : EquationClosure.needsAssignment .schematic row) : addressed l row := by
   cases h : row.bindings with
   | none => simp [EquationClosure.needsAssignment,h] at used
@@ -203,7 +203,7 @@ theorem boundRests_iff :
 /-- At this point only the operation choices are fixed. The caller
 submits the missing variable sorts and the typed occurrence check
 then computes any implicit applications under the chosen heads. -/
-def resolve (notationLanguage signature : LanguageDef) (r : RewriteRule)
+def resolve (notationLanguage signature : LanguageDef.Source) (r : RewriteRule)
     (cs : List (Choice notationLanguage)) : Decode RewriteRule := do
   let row ← select notationLanguage signature r cs
   unless bindNamesRule row = row ∧ boundRests row do
@@ -212,7 +212,7 @@ def resolve (notationLanguage signature : LanguageDef) (r : RewriteRule)
     let _ ← supplied .rewrite signature row
   return row
 
-structure Resolved (notationLanguage signature : LanguageDef) (r row : RewriteRule)
+structure Resolved (notationLanguage signature : LanguageDef.Source) (r row : RewriteRule)
     (cs : List (Choice notationLanguage)) : Prop where
   placed : Placement notationLanguage signature r row cs
   lexical : bindNamesRule row = row

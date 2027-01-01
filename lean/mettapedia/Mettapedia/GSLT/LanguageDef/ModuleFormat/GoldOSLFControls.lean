@@ -7,7 +7,7 @@ public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilat
 public import Mettapedia.Languages.OCaml.Examples
 public meta import Mettapedia.Languages.OCaml.Examples
 
-/-! Independent front-door checks of the actual indexed machine LanguageDef.
+/-! Independent front-door checks of the actual indexed machine LanguageDef.Source.
 These ask the reference operational relation, not the emitted runner. More
 language instances are installed with their operational IRs, not their source
 grammars. -/

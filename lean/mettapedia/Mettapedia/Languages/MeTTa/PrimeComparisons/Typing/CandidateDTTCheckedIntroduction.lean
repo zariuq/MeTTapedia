@@ -25,7 +25,7 @@ candidate and two independently specified typing references:
 
 The OSLF types and the authored DTT judgments are deliberately not identified.
 The final non-factorization theorem specializes the generic obstruction showing
-that a `LanguageDef` cannot determine an authored typing relation.  These are
+that a `LanguageDef.Source` cannot determine an authored typing relation.  These are
 narrow agreement and separation canaries, not a claim that either DTT reference
 is a complete semantics for an adopted language or the current CeTTa runtime.
 -/

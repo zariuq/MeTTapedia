@@ -12,7 +12,7 @@ slot. The interpreter first selects the phase without unfolding its branch
 bodies. Each phase and argument mode is then realized using the handler's
 projection, query, decision, and delta laws. `observation_iff` and
 `normalized_observation` connect the resulting state to the executor's step
-and the first-reduct normalization of the StructuredC LanguageDef.
+and the first-reduct normalization of the StructuredC LanguageDef.Source.
 -/
 
 
@@ -352,7 +352,7 @@ theorem observation_iff (control next : ExecuteControl) (live : ∀ o, control �
   · exact observation_exact control next
 
 /-- The observation as the first-reduct normalization of the StructuredC
-LanguageDef: the invocation halts at a configuration whose state slot is the
+LanguageDef.Source: the invocation halts at a configuration whose state slot is the
 next state. -/
 theorem normalized_observation (control next : ExecuteControl)
     (step : executeStep? control = some next) :

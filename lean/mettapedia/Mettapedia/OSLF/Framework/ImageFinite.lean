@@ -10,7 +10,7 @@ Finite-branching lemmas for the explicitly bounded contextual compiler, plus
 a direct HM-converse wrapper for that relation.
 
 The unbounded least contextual relation is not image-finite for an arbitrary
-`LanguageDef`: a recursive rule can repeatedly wrap the result of its own
+`LanguageDef.Source`: a recursive rule can repeatedly wrap the result of its own
 congruence premise.  Recovering unbounded image-finiteness therefore requires
 a separate guarded-context theorem for the particular language; it is not a
 property of the shared `Pattern` representation.
@@ -31,7 +31,7 @@ open Mettapedia.OSLF.Framework.KSUnificationSketch
 /-- At fixed contextual depth, successors are exactly members of one finite
 compiler result list. -/
 theorem imageFinite_langReducesAtUsing
-    (relEnv : RelationEnv) (lang : LanguageDef) (contextFuel : Nat)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (contextFuel : Nat)
     (p : Pattern) :
     Set.Finite {q : Pattern |
       langReducesAtUsing relEnv lang contextFuel p q} := by
@@ -44,7 +44,7 @@ theorem imageFinite_langReducesAtUsing
 
 /-- HM converse for the explicitly bounded contextual relation. -/
 theorem hm_converse_langReducesAtUsing
-    (relEnv : RelationEnv) (lang : LanguageDef) (contextFuel : Nat)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (contextFuel : Nat)
     (I : AtomSem)
     {p q : Pattern}
     (hobs : OSLFObsEq

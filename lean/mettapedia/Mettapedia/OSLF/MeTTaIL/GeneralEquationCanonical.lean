@@ -64,7 +64,7 @@ theorem representation_erase {parameter : TermParam} {argument : Pattern}
   cases parameter <;> cases argument <;> simp_all [MatchesParameterRepresentation, Pattern.eraseBinderMetadata]
 
 mutual
-  theorem typed_erase {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+  theorem typed_erase {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
       {pattern : Pattern} {type : TypeExpr} (typed : HasType language free bound pattern type) :
       HasType language free bound pattern.eraseBinderMetadata type := by
     cases typed with
@@ -80,7 +80,7 @@ mutual
     | @collectionConstructor bound rule parameter kind elements rest type authored shape typedElements =>
         simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.collectionConstructor (rest := rest) authored shape (elements_typed_erase typedElements)
 
-  theorem arguments_typed_erase {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+  theorem arguments_typed_erase {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters) :
       ArgumentsHaveTypes language free bound (arguments.map Pattern.eraseBinderMetadata) parameters := by
@@ -89,7 +89,7 @@ mutual
     | cons represented expected head tail =>
         exact .cons (representation_erase represented) expected (typed_erase head) (arguments_typed_erase tail)
 
-  theorem elements_typed_erase {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+  theorem elements_typed_erase {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
       {elements : List Pattern} {type : TypeExpr}
       (typed : ElementsHaveType language free bound elements type) :
       ElementsHaveType language free bound (elements.map Pattern.eraseBinderMetadata) type := by
@@ -145,7 +145,7 @@ mutual
   termination_by sizeOf patterns
 end
 
-theorem open_typed_erase {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem open_typed_erase {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type) (object : isObjectPattern pattern = true)
     (scope : pattern.isWellScopedAt bound.length = true) :
@@ -206,7 +206,7 @@ theorem canonicalTargets_spec (targets : List Pattern) (target : Pattern) :
     exact ⟨raw, member, by simpa only [Pattern.AlphaEquiv,
       Pattern.eraseBinderMetadata_eq_self_of_canonical canonical] using equivalent⟩
 
-theorem universe_contains_alpha_representative {language : LanguageDef} {free : FreeTypeContext}
+theorem universe_contains_alpha_representative {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} {source : Pattern} (providerTerms : List Pattern)
     (typed : HasType language free bound source type) (object : isObjectPattern source = true)
     (scope : source.isWellScopedAt bound.length = true) :

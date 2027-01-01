@@ -247,7 +247,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (gsltSpan)
 
 def haltedGoal : List Pattern := [CounterAbstractions.halted]
 
-def askHerbrand (rules : LanguageDef) (fuel : ℕ) (state : Pattern) : Presentation.Answer :=
+def askHerbrand (rules : LanguageDef.Source) (fuel : ℕ) (state : Pattern) : Presentation.Answer :=
   answer rules haltedGoal Scheduler.breadthFirst fuel state
 
 #guard askHerbrand crashing 2 (counter 5) == .reaches
@@ -283,7 +283,7 @@ open Mettapedia.OSLF.Framework.HerbrandBridge (pastBox Grammar compiled_pastBox_
 def numeralCounters : List Pattern :=
   [.apply "Counter" [.apply "Zero" []], .apply "Counter" [.apply "Succ" [.fvar "n"]]]
 
-def askPast (rules : LanguageDef) (types : List Pattern) (allowance : ℕ) : PastBox :=
+def askPast (rules : LanguageDef.Source) (types : List Pattern) (allowance : ℕ) : PastBox :=
   pastBox rules types "State" allowance halted
 
 #guard askPast crashing numeralCounters 1 == .proved

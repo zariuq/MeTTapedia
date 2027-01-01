@@ -31,7 +31,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Declared
@@ -40,10 +40,10 @@ open DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedAt)
 
-variable {source : LanguageDef} {env : RelationEnv}
+variable {source : LanguageDef.Source} {env : RelationEnv}
 
 /-- The pullback of the fixed-point equality along metadata erasure. -/
-def theory (env : RelationEnv) (source : LanguageDef) : Setoid Pattern where
+def theory (env : RelationEnv) (source : LanguageDef.Source) : Setoid Pattern where
   r p q := ReferenceStep.Equivalent env source p.eraseBinderMetadata q.eraseBinderMetadata
   iseqv := ⟨fun _ => (ReferenceStep.equivalentSetoid env source).refl _,
     fun h => (ReferenceStep.equivalentSetoid env source).symm h,

@@ -25,7 +25,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
-variable {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+variable {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 /-- No reduction context lies inside a collection of a flattening kind. -/
 def NoLawDescent (laws : List Laws) (permissions : OperationalPermissions) : Prop :=
@@ -203,7 +203,7 @@ theorem licensed_normalize (admission : LawsTyped laws language free) {permissio
       site'.focus = normalize laws site.focus ∧ site'.focusBound = site.focusBound ∧
       site'.focusType = site.focusType ∧ site'.typingFrames = site.typingFrames ∧
       (∀ hole hole', LawSame laws hole hole' → LawSame laws (site.context.fill hole) (site'.context.fill hole')) ∧
-      (∀ (target : LanguageDef) hole hole', LawSame laws hole hole' →
+      (∀ (target : LanguageDef.Source) hole hole', LawSame laws hole hole' →
         replacementRepresentations? target site.context site.typingFrames hole =
           replacementRepresentations? target site'.context site'.typingFrames hole') := by
   induction licensed with

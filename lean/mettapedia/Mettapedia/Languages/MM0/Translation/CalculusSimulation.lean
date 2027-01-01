@@ -74,7 +74,7 @@ abbrev wffSort : TypeExpr := .base "wff"
 
 /-- Numerals in bijective binary, strings of character codes, first-order patterns and
 their lists, and one sort of judgments. -/
-def universalLanguage : LanguageDef :=
+def universalLanguage : LanguageDef.Source :=
   { name := "FirstOrderPatterns"
     types := [TypeDecl.plain "num", TypeDecl.plain "str", TypeDecl.plain "pat",
       TypeDecl.plain "pats", TypeDecl.plain "wff"]

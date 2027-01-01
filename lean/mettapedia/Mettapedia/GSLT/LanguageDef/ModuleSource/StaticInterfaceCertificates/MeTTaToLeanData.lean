@@ -65,9 +65,9 @@ theorem argumentRead : (evalExpr ⟨allTheories,[]⟩ 0 input).run 0 = .ok argum
   decide_cbv
 theorem member : argument.1.instanceOf.contains expected.name = true := by decide +kernel
 
-def written : LanguageDef := module_language_view% (some ({LanguageDef.empty "constructor table" with
+def written : LanguageDef.Source := module_language_view% (some ({LanguageDef.Source.empty "constructor table" with
   «types» := typeRows row
-  terms := constructors row} : LanguageDef))
+  terms := constructors row} : LanguageDef.Source))
 theorem sortsKnown : typeRows row = written.types := by rfl
 theorem constructorsKnown : constructors row = written.terms := by rfl
 def rs := finalRules row

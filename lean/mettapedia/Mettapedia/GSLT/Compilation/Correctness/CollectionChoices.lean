@@ -22,7 +22,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.CollectionViews
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 
-variable {l : LanguageDef} {A B C D : Type}
+variable {l : LanguageDef.Source} {A B C D : Type}
 
 abbrev Plan := StateM (List CollType)
 
@@ -167,16 +167,16 @@ theorem rule_aligned (p : Body) :
   intro site
   exact (Aligned.mapM term_aligned site.arguments).bind fun _ _ => pure_aligned _ _
 
-def choices (l : LanguageDef) (p : Body) : List (List (Choice l)) :=
+def choices (l : LanguageDef.Source) (p : Body) : List (List (Choice l)) :=
   List.sections ((kinds p).map (candidates l))
 
 /-- Restrict alternatives before constructing assignments. The structural
 value belongs to the collection sort itself, at every declaration. -/
-def visible (l : LanguageDef) (scope : Option (List String)) : Choice l → Bool
+def visible (l : LanguageDef.Source) (scope : Option (List String)) : Choice l → Bool
   | none => true
   | some i => scope.all (·.contains (l.terms.get i).label)
 
-def choicesAt (l : LanguageDef) (scope : Option (List String)) (p : Body) :=
+def choicesAt (l : LanguageDef.Source) (scope : Option (List String)) (p : Body) :=
   List.sections (((kinds p).map (candidates l)).map (·.filter (visible l scope)))
 
 private theorem filtered {test : A → Bool} {cs : List A} {menus : List (List A)} :
@@ -214,7 +214,7 @@ theorem mem_choices {p out : Body} {cs : List (Choice l)}
       rw [choices,shape,eq,List.mem_sections]
       exact given
 
-def options (l : LanguageDef) (p : DeclaredApplications.Prepared) := choices l (prepared p)
+def options (l : LanguageDef.Source) (p : DeclaredApplications.Prepared) := choices l (prepared p)
 
 theorem mem_options {p out : DeclaredApplications.Prepared} {cs : List (Choice l)}
     (ok : apply (l := l) p cs = .ok out) : cs ∈ options l p := by

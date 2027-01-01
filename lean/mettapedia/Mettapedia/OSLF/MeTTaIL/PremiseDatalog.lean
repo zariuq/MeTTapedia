@@ -161,7 +161,7 @@ deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.Ba
 structure RelDecl where
   /-- Relation name (e.g., "eqnLookup"). -/
   name : String
-  /-- Parameter type names from the LanguageDef (e.g., ["Space", "Atom", "Atom"]).
+  /-- Parameter type names from the LanguageDef.Source (e.g., ["Space", "Atom", "Atom"]).
       Used by backends for type annotations. -/
   paramTypes : List String
   /-- Whether this relation participates in stratified negation.
@@ -175,7 +175,7 @@ deriving instance Inhabited for _root_.Mettapedia.OSLF.MeTTaIL.PremiseDatalog.Re
 /-- A complete premise program: datalog rules + required builtins.
 
 This is the backend-agnostic specification of all premise-driven semantics
-for a language. Combined with a `LanguageDef` (which provides types, terms,
+for a language. Combined with a `LanguageDef.Source` (which provides types, terms,
 and rewrite rules), it fully specifies the runtime behavior. -/
 structure PremiseProgram where
   /-- Relation declarations with type information. -/

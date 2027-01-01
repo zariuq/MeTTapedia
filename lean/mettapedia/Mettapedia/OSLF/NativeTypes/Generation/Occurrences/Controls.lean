@@ -40,7 +40,7 @@ def bindingEquation : Equation where
   left := .lambda none (.apply "Join" [.apply "Join" [.fvar "p", .fvar "q"], .fvar "r"])
   right := .lambda none (.apply "Join" [.fvar "p", .apply "Join" [.fvar "q", .fvar "r"]])
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "GeneratedBindingSites"
   types := ["Term", "Name"]
   terms := [

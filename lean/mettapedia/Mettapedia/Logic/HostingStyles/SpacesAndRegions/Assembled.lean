@@ -108,7 +108,7 @@ theorem assembledRewrites_mono {spell : GrammarRule → RootSpelling} {fewer mor
 the three sorts and the equation of quotation and dropping of the candidate
 in which atoms reduce, the given constructors, and the rewrites generated
 from them. -/
-def assembledOver (name : String) (constructors : List GrammarRule) : LanguageDef :=
+def assembledOver (name : String) (constructors : List GrammarRule) : LanguageDef.Source :=
   { name := name
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms := constructors
@@ -119,7 +119,7 @@ def assembledOver (name : String) (constructors : List GrammarRule) : LanguageDe
 constructors of the candidate in which atoms reduce.  It keeps the name
 under which the presentation with every root step headed was written, so
 that the two are one presentation. -/
-def spacesAndRegions : LanguageDef := assembledOver allHeaded.name atomsReduce.terms
+def spacesAndRegions : LanguageDef.Source := assembledOver allHeaded.name atomsReduce.terms
 
 /-- **Its rewrites are those of `allHeaded`.** -/
 theorem spacesAndRegions_rewrites : spacesAndRegions.rewrites = allHeaded.rewrites := by
@@ -174,7 +174,7 @@ def constructorsWithPair : List GrammarRule := atomsReduce.terms ++ [pairConstru
 /-- **The pair, with the root steps written by hand**: the constructors with
 the pair and the rewrites of `allHeaded`, which were written before the pair
 was added. -/
-def writtenWithPair : LanguageDef :=
+def writtenWithPair : LanguageDef.Source :=
   { name := "metta-prime-spaces-and-regions-pair-written-roots"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms := constructorsWithPair
@@ -183,7 +183,7 @@ def writtenWithPair : LanguageDef :=
 
 /-- **The pair, with the root steps generated**: the presentation of spaces
 and regions over the constructors with the pair. -/
-def generatedWithPair : LanguageDef :=
+def generatedWithPair : LanguageDef.Source :=
   assembledOver "metta-prime-spaces-and-regions-pair" constructorsWithPair
 
 /-- The two have the same sorts, constructors and equation. -/
@@ -225,7 +225,7 @@ theorem generatedWithPair_rewrites_ne : generatedWithPair.rewrites ≠ allHeaded
 
 /-- The rewrites of an atom pass their rows of the declaration gate, in
 every language with the three sorts and the constructors with the pair. -/
-theorem withPair_atomRules_checked {lang : LanguageDef}
+theorem withPair_atomRules_checked {lang : LanguageDef.Source}
     (types : lang.typeNames = ["Atom", "Space", "CandidateName"])
     (signatures : RewriteValidationCertificate.constructorSignatures lang =
       [("=", 2), ("prime-unit", 0), ("prime-quote", 1), ("prime-drop", 1),
@@ -249,7 +249,7 @@ theorem withPair_atomRules_checked {lang : LanguageDef}
 
 /-- The rewrites about a run pass their rows of the declaration gate, in
 every such language. -/
-theorem withPair_runRules_checked {lang : LanguageDef}
+theorem withPair_runRules_checked {lang : LanguageDef.Source}
     (types : lang.typeNames = ["Atom", "Space", "CandidateName"])
     (signatures : RewriteValidationCertificate.constructorSignatures lang =
       [("=", 2), ("prime-unit", 0), ("prime-quote", 1), ("prime-drop", 1),

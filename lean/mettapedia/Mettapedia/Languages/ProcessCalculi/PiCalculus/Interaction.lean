@@ -58,16 +58,16 @@ theorem piCalc_rewrites : piCalc.rewrites =
   rfl
 
 theorem piCommRewrite_validates :
-    LanguageDef.validateRewrite piCalc piCommRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    LanguageDef.Source.validateRewrite piCalc piCommRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [piCommRewrite, piCalc]
 
 theorem piParCongRewrite_validates :
-    LanguageDef.validateRewrite piCalc piParCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite piCalc piParCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T") <;>
     first
       | rfl
@@ -75,8 +75,8 @@ theorem piParCongRewrite_validates :
       | rule_patterns [piParCongRewrite, piCalc]
 
 theorem piResCongRewrite_validates :
-    LanguageDef.validateRewrite piCalc piResCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S")
+    LanguageDef.Source.validateRewrite piCalc piResCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S")
     (target := "T") <;>
     first
       | rfl
@@ -85,7 +85,7 @@ theorem piResCongRewrite_validates :
 
 /-- The asynchronous pi calculus passes the declaration gate. -/
 theorem piCalc_validate_eq_nil : piCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -96,7 +96,7 @@ theorem piCalc_validate_eq_nil : piCalc.validate = [] := by
   · intro equation membership
     simp only [piCalc, List.mem_cons, List.not_mem_nil, or_false] at membership
     rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+      apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
         first
           | rfl
           | decide
@@ -115,7 +115,7 @@ contextual rules read only their reduction hypotheses, and each restriction law
 has the same variables on both sides. -/
 theorem piCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     piCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     rw [piCalc_rewrites] at membership
     simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
@@ -145,7 +145,7 @@ theorem piCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 /-- The calculus passes the ordered binding-flow gate with no relation mode. -/
 theorem piCalc_executionAdmissionErrors_eq_nil :
     piCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes piCalc piCalc_validate_eq_nil
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes piCalc piCalc_validate_eq_nil
     (piCalc_executionFlowErrors_eq_nil [])
 
 /-! ## The interactive presentation -/

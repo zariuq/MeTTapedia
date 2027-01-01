@@ -21,7 +21,7 @@ execution, not generated PeTTa, native runtime time limits, or a C theorem.
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerCompletedAnswers
 
 open Algorithms.MeTTa.Simple.Parser (SExpr)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open PlainBnfStructuredDiscoveryGraph (definitionsFromDocument HistoryScoped graphKnown)
 open PlainBnfStructuredEnumeration (candidates)
@@ -50,7 +50,7 @@ private theorem singleton_of_mem_length {α : Type} (items : List α) (answer : 
 
 /-- A theorem about the established contextual answer lists, not another
 evaluator. The occurrence bound and total exact relation are separate inputs. -/
-private theorem eventual_singleton (base : BasePremiseEvaluator) (lang : LanguageDef)
+private theorem eventual_singleton (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (source answer : Pattern)
     (exactAnswer : ∀ target, Step base lang source target ↔ target = answer)
     (bound : ∀ fuel, (rewriteAt base lang fuel source).length ≤ 1) :

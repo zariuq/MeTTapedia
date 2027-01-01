@@ -1350,7 +1350,8 @@ theorem evaluate_freshness_none_eq (environment : Environment) (outer : Executio
       context.quantifierDepth initial condition = none) :
     Execution.evaluate environment outer (.premise context (.freshness condition) initial) tail =
       { unresolved := [.freshnessProjection context.premiseIndex context.quantifierDepth] } := by
-  rw [Execution.evaluate.eq_1, Execution.evaluatePremise.eq_2]
+  rw [Execution.evaluate.eq_1]
+  simp only [Execution.evaluatePremise, Execution.evaluateCall]
   split
   · rfl
   · rename_i atom subject found
@@ -1363,7 +1364,8 @@ theorem evaluate_freshness_false_eq (environment : Environment) (outer : Executi
       context.quantifierDepth initial condition = some (atom, subject))
     (checked : Substitution.isFresh atom subject = false) :
     Execution.evaluate environment outer (.premise context (.freshness condition) initial) tail = {} := by
-  rw [Execution.evaluate.eq_1, Execution.evaluatePremise.eq_2]
+  rw [Execution.evaluate.eq_1]
+  simp only [Execution.evaluatePremise, Execution.evaluateCall]
   split
   · rename_i unavailable
     simp [read] at unavailable
@@ -1384,7 +1386,8 @@ theorem evaluate_freshness_true_eq (environment : Environment) (outer : Executio
     Execution.evaluate environment outer (.premise context (.freshness condition) initial) tail =
       { tasks := [.deliver (.premise initial (.freshness context.premiseIndex context.quantifierDepth atom subject)
           (.freshness read ((syntactic_freshness_iff atom subject).mp checked))) tail] } := by
-  rw [Execution.evaluate.eq_1, Execution.evaluatePremise.eq_2]
+  rw [Execution.evaluate.eq_1]
+  simp only [Execution.evaluatePremise, Execution.evaluateCall]
   split
   · rename_i unavailable
     simp [read] at unavailable
@@ -1608,7 +1611,7 @@ theorem fresh_returns (caller : Subst) (state : State) (name : String) (pattern 
   · simpa [aliases, applySubst, Subst.lookup] using captured
   · exact PremiseOperationsExecution.fresh_captured_returns caller state name pattern one two captured
 
-theorem source_type_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem source_type_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rule : RewriteRule) (source : Pattern) (one two three : Atom)
     (captured : [one, two, three].map (applySubst caller) =
       [encoded (DeclarationTyping.declarationsTerm language.terms), ruleValue rule, patternValue source]) :
@@ -2326,6 +2329,7 @@ theorem evaluate_query_returns (program : Program) (agreement : ProgramAgreement
         Subst.lookup, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
         PureData.template_return program selected state _ (query_request_template program agreement)
     · simpa [queryStartData, expansionValue, expansionTerm, PremiseSchedulerExecution.schedulerExpansionTerm, Execution.evaluate, Execution.evaluatePremise,
+        Execution.evaluateCall,
         request, Query.start, queryStateTerm, PremiseSchedulerExecution.schedulerStateTerm, queryTaskTerm, taskTerm, encodeOption, encodeList,
         requested, selected, caller, premiseContextCaller, premiseGoalCaller, goalCaller, environmentCaller, callee, Helper.names,
         applySubst, applySubst.applySubstList, Subst.lookup, CettaWireAtom.encode, CettaWireAtom.encodeMany] using

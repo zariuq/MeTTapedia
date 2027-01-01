@@ -333,7 +333,7 @@ section CoherenceBundle
 
 variable {State Srt Ctx₁ Ctx₂ : Type*} {Query : Srt → Type*}
 variable {Q Q' : Type*}
-variable {L₁ L₂ : LanguageDef}
+variable {L₁ L₂ : LanguageDef.Source}
 variable [EvidenceType State] [WorldModelSigma State Srt Query]
 variable [Monoid Q] [CompleteLattice Q]
 variable [Monoid Q'] [CompleteLattice Q']
@@ -732,7 +732,7 @@ end CoherenceBundle
 section SelectorCoherence
 
 variable {State Srt : Type*} {Query : Srt → Type*}
-variable {L₁ L₂ : LanguageDef}
+variable {L₁ L₂ : LanguageDef.Source}
 variable [EvidenceType State] [WorldModelSigma State Srt Query]
 
 /-- `id`-quantale specialization of typed WM/query-encoder coherence.

@@ -23,7 +23,7 @@ open Mettapedia.GSLT.LanguageDef WellSorted TypedSlots
 open CollectionRun (Run raw resolved)
 open ScopedPatterns
 
-variable {α : Type} {l : LanguageDef} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
+variable {α : Type} {l : LanguageDef.Source} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
     {s : TypeExpr} {p v : Pattern} {x : String} {path : List ℕ} {d : ℕ} {k : CollType}
     {bs : Bindings} {values : ScopedRuleMatching.Assignment} {fields : Operands} {routes : Routes}
 

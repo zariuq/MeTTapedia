@@ -81,7 +81,7 @@ theorem valid_iff {x : Pattern} {p : Member L} : valid γ r x p ↔ Justified γ
   exact ⟨fun ⟨⟨⟨a,b⟩,c⟩,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨⟨⟨h.reviewed,h.head⟩,h.actual⟩,h.answer⟩⟩
 
 theorem requested {x : Pattern} {p : Member L} (ok : Justified γ r x p)
-    {l : LanguageDef} {env : Engine.RelationEnv} (present : Available l env p.citation.use) :
+    {l : LanguageDef.Source} {env : Engine.RelationEnv} (present : Available l env p.citation.use) :
     PremiseValid env l r.localFrame (r.atMember x) r.body p.witness p.answer := by
   apply Inputs.PremiseValid.base (by rfl)
   rw [body,Guard.read_query,Inputs.scope,Guard.query]
@@ -100,7 +100,7 @@ theorem check_iff {xs : List Pattern} {ps : List (Member L)} :
   | nil => cases ps <;> simp [check]
   | cons x xs ih => cases ps <;> simp [check,valid_iff,ih]
 
-theorem holds {l : LanguageDef} {env : Engine.RelationEnv}
+theorem holds {l : LanguageDef.Source} {env : Engine.RelationEnv}
     {xs : List Pattern} {ps : List (Member L)}
     (ok : List.Forall₂ (Justified γ r) xs ps)
     (available : ∀ p ∈ ps, Available l env p.citation.use) :
@@ -140,7 +140,7 @@ def witness := Witness.rule p.rule p.initial
 def environment (base : Engine.RelationEnv) :=
   extend base ((p.members.map Member.citation).map (·.use))
 
-def locate (base : Engine.RelationEnv) (l : LanguageDef) : Option Traversal := do
+def locate (base : Engine.RelationEnv) (l : LanguageDef.Source) : Option Traversal := do
   let r ← l.rewrites[p.rule]?
   let .forAll xs name (.relationQuery pred args) ← r.premises[p.previous.length]? | none
   let earlier := r.premises.take p.previous.length

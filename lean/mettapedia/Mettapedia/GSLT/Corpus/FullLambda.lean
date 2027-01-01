@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `FullLambda.module`, read from its module source. -/
-def fullLambda : LanguageDef := module_language_view% FullLambda.language.toOption
+def fullLambda : LanguageDef.Source := module_language_view% FullLambda.language.toOption
 
 theorem fullLambda_loaded : FullLambda.language.toOption = some fullLambda := by decide +kernel
 

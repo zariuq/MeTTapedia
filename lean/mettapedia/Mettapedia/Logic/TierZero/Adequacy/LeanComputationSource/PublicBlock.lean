@@ -98,6 +98,11 @@ theorem reconstruct (pick : Assignment)
   refine ⟨fun p m => ⟨(found p m).1.fields.size,(found p m).2⟩,fun prior => ?_⟩
   rw [Revision.Layout.Formation.ordinary _ next.plain]
   apply PublicFormation.ordinary next.plain next.positive next.literal next.declared
+  · intro p mem _
+    rw [FieldUniverses.constructors] at mem
+    obtain ⟨q,there,rfl⟩ := List.mem_map.mp mem
+    exact (FamilyReconstruction.pattern pick (direct q there)).uniform next.plain
+      (FamilyReconstruction.row pick (found q there).1)
   intro p mem
   rw [FieldUniverses.constructors] at mem
   obtain ⟨q,there,rfl⟩ := List.mem_map.mp mem

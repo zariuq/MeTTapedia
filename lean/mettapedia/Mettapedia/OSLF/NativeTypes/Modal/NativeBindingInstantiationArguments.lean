@@ -23,7 +23,7 @@ namespace Mettapedia.OSLF.NativeTypes.Modal.NativeBindingInstantiationArguments
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem grammar_equal {language : LanguageDef}
+theorem grammar_equal {language : LanguageDef.Source}
     (labels : (language.terms.map (·.label)).Nodup)
     {left right : GrammarRule} (leftMember : left ∈ language.terms)
     (rightMember : right ∈ language.terms) (same : left.label = right.label) : left = right := by
@@ -62,7 +62,7 @@ theorem instantiated_argument {operation : Pattern → Pattern → Pattern}
           obtain ⟨selected, selectedAt, computed⟩ := ih tailComputed located
           exact ⟨selected, selectedAt, by simpa only [Nat.add_assoc, Nat.add_comm 1 index] using computed⟩
 
-theorem typed_argument {language : LanguageDef} {free : FreeTypeContext}
+theorem typed_argument {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     {index : Nat} {argument : Pattern} {parameter : TermParam} {expected : TypeExpr}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)

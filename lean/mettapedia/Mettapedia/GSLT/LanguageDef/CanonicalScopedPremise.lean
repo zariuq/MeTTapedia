@@ -44,12 +44,12 @@ def CanonicalPremise.toAuthored : CanonicalPremise → Premise
 
 /-- The only sorts inferred for bare root notation are declared base sorts.
 Authors can use `scopedStep` for a compound or otherwise underdetermined sort. -/
-def rootSortCandidates (language : LanguageDef) : List TypeExpr :=
+def rootSortCandidates (language : LanguageDef.Source) : List TypeExpr :=
   language.types.map fun declaration => .base declaration.name
 
 /-- Infer a root step's sort only when exactly one declared base sort checks
 both endpoints in the supplied rule context. -/
-def inferRootSort? (language : LanguageDef) (free : FreeTypeContext)
+def inferRootSort? (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (source target : Pattern) : Option TypeExpr :=
   match (rootSortCandidates language).filter fun resultType =>
       check language free ambient
@@ -60,7 +60,7 @@ def inferRootSort? (language : LanguageDef) (free : FreeTypeContext)
 /-- Inference returns only a sort at which both endpoints passed the actual
 authored checker. Uniqueness is enforced by the singleton result shape. -/
 theorem inferRootSort?_sound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {source target : Pattern}
     {resultType : TypeExpr}
     (inferred : inferRootSort? language free ambient source target =
@@ -92,7 +92,7 @@ theorem inferRootSort?_sound
   exact (List.mem_filter.mp member).2
 
 /-- Compile one surface premise into the checked scoped interface. -/
-def compile? (language : LanguageDef) (free : FreeTypeContext)
+def compile? (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) : Premise → Option CanonicalPremise
   | .freshness condition => some (.freshness condition)
   | .congruence source target => do
@@ -113,7 +113,7 @@ def compile? (language : LanguageDef) (free : FreeTypeContext)
 
 /-- Elaborate an ordered premise list without reordering or collapsing its
 entries. Each element is checked in the same ambient rule context. -/
-def compileList? (language : LanguageDef) (free : FreeTypeContext)
+def compileList? (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) : List Premise → Option (List CanonicalPremise)
   | [] => some []
   | premise :: rest => do
@@ -123,7 +123,7 @@ def compileList? (language : LanguageDef) (free : FreeTypeContext)
 
 /-- A successful list compilation retains its exact number of premises. -/
 theorem compileList?_length
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {premises : List Premise}
     {compiled : List CanonicalPremise}
     (h : compileList? language free ambient premises = some compiled) :
@@ -153,7 +153,7 @@ def freeFromRuleContext (context : List (String × TypeExpr)) :
 
 /-- Compile every ordered premise of one actual authored rewrite. Duplicate
 schema-variable declarations are ambiguous and therefore rejected. -/
-def compileRulePremises? (language : LanguageDef) (rule : RewriteRule) :
+def compileRulePremises? (language : LanguageDef.Source) (rule : RewriteRule) :
     Option (List CanonicalPremise) :=
   if (rule.typeContext.map Prod.fst).Nodup then
     compileList? language (freeFromRuleContext rule.typeContext) [] rule.premises
@@ -161,7 +161,7 @@ def compileRulePremises? (language : LanguageDef) (rule : RewriteRule) :
 
 /-- Compiling a rule cannot invent or discard premise positions. -/
 theorem compileRulePremises?_length
-    {language : LanguageDef} {rule : RewriteRule}
+    {language : LanguageDef.Source} {rule : RewriteRule}
     {compiled : List CanonicalPremise}
     (h : compileRulePremises? language rule = some compiled) :
     compiled.length = rule.premises.length := by
@@ -172,7 +172,7 @@ theorem compileRulePremises?_length
 
 /-- A checked explicit step elaborates without losing its binders or sort. -/
 theorem compile_scopedStep_of_check
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (step : ScopedStepPremise)
     (checked : check language free ambient step = true) :
     compile? language free ambient (.scopedStep step) = some (.step step) := by
@@ -180,7 +180,7 @@ theorem compile_scopedStep_of_check
 
 /-- An explicit step that fails the sorted admission check is not compiled. -/
 theorem compile_scopedStep_of_rejected
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (step : ScopedStepPremise)
     (rejected : check language free ambient step = false) :
     compile? language free ambient (.scopedStep step) = none := by
@@ -188,7 +188,7 @@ theorem compile_scopedStep_of_rejected
 
 /-- Every successful explicit-step compilation carries a typed premise. -/
 theorem compile_scopedStep_typed
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {step : ScopedStepPremise}
     (compiled : compile? language free ambient (.scopedStep step) =
       some (.step step)) :
@@ -201,7 +201,7 @@ theorem compile_scopedStep_typed
 
 /-- A successfully elaborated bare congruence is exactly a typed root step. -/
 theorem compile_congruence_typed
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {source target : Pattern}
     {payload : ScopedStepPremise}
     (compiled : compile? language free ambient (.congruence source target) =
@@ -220,7 +220,7 @@ theorem compile_congruence_typed
 behavior, for every recursive step function and binding assignment. -/
 theorem scoped_root_execution_eq_congruence
     (base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator)
-    (language : LanguageDef) (recursiveStep : Pattern → List Pattern)
+    (language : LanguageDef.Source) (recursiveStep : Pattern → List Pattern)
     (bindings : Mettapedia.OSLF.MeTTaIL.Match.Bindings)
     (resultType : TypeExpr) (source target : Pattern) :
     Mettapedia.OSLF.MeTTaIL.ContextualStep.premiseStepUsing

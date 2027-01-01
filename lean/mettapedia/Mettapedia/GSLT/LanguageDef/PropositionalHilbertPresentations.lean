@@ -53,7 +53,7 @@ def binary (label : String) : GrammarRule :=
     params := [.simple "left" wff, .simple "right" wff], syntaxPattern := [] }
 
 /-- One sort of formulas; falsity, conjunction, disjunction, implication. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PropositionalHilbert"
     types := [TypeDecl.plain "wff"]
     terms := [nullary "falsum", binary "and", binary "or", binary "imp"]

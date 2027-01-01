@@ -8,7 +8,7 @@ from common import WORKSPACE
 from lesson import CETTA, display, parse
 from sources import run
 
-CETTA_SOURCE = WORKSPACE / "hyperon/cetta-megalodon-source-20261104"
+CETTA_SOURCE = WORKSPACE / "hyperon/lean-arena"
 
 
 def spine(term):

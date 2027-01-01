@@ -30,7 +30,7 @@ open Mettapedia.GSLT.Compilation.ClosedPremises.Installation.ControlTable (nativ
 protected abbrev Entry := Σ g : GrammarRule, ConstructorPlan g
 open Mettapedia.GSLT.Compilation.ClosedPremises.Installation.ControlTable (Entry)
 
-def FreshControlHeads (l : LanguageDef) (plans : List Entry) : Prop :=
+def FreshControlHeads (l : LanguageDef.Source) (plans : List Entry) : Prop :=
   ∀ s ∈ activeSorts l plans,
     native.eval s ∉ l.terms.map GrammarRule.label ∧ native.reduce s ∉ l.terms.map GrammarRule.label ∧
     native.ret s ∉ l.terms.map GrammarRule.label ∧ native.done_ s ∉ l.terms.map GrammarRule.label
@@ -41,7 +41,7 @@ theorem root_stage_ne_ret (g : GrammarRule) (ps : List (Port g)) (s : String) :
   | nil => exact (ret_ne_eval native s g.category).symm
   | cons => exact reduce_ne_ret native g.category s
 
-protected theorem entry_sort_active {l : LanguageDef} {plans : List Entry} {e : Entry} (inside : e ∈ plans)
+protected theorem entry_sort_active {l : LanguageDef.Source} {plans : List Entry} {e : Entry} (inside : e ∈ plans)
     (used : (!e.2.ports.isEmpty || e.2.terminal != .ordinary || l.rewrites.any (candidateAt e.1.label)) = true) :
     e.1.category ∈ activeSorts l plans := by
   apply List.mem_eraseDups.mpr
@@ -55,12 +55,12 @@ protected theorem entry_sort_active {l : LanguageDef} {plans : List Entry} {e : 
     simp
 open Mettapedia.GSLT.Compilation.ClosedPremises.Installation.ControlTable (entry_sort_active)
 
-private theorem port_sort_active {l : LanguageDef} {plans : List Entry} {e : Entry} (inside : e ∈ plans)
+private theorem port_sort_active {l : LanguageDef.Source} {plans : List Entry} {e : Entry} (inside : e ∈ plans)
     {q : Port e.1} (visited : q ∈ e.2.ports) : q.sort ∈ activeSorts l plans := by
   apply List.mem_eraseDups.mpr
   exact List.mem_flatMap.mpr ⟨e,inside,List.mem_append_right _ (List.mem_map_of_mem visited)⟩
 
-private theorem hit_left {l : LanguageDef} {source : Program l} {stage sort head : String} {r : RewriteRule}
+private theorem hit_left {l : LanguageDef.Source} {source : Program l} {stage sort head : String} {r : RewriteRule}
     (hit : r ∈ emitRootHits source stage sort head) : ∃ xs k, r.left = .apply stage [.apply head xs,k] := by
   obtain ⟨a,chosen,rfl⟩ := List.mem_map.mp hit
   obtain ⟨h,xs,left⟩ := a.head
@@ -68,7 +68,7 @@ private theorem hit_left {l : LanguageDef} {source : Program l} {stage sort head
   obtain rfl : h = head := by simpa [candidateAt,left] using seen
   exact ⟨xs,.fvar (register a),by simp [emitHit,left]⟩
 
-theorem terminal_left {l : LanguageDef} {source : Program l} {g : GrammarRule} {plan : ConstructorPlan g} {r : RewriteRule}
+theorem terminal_left {l : LanguageDef.Source} {source : Program l} {g : GrammarRule} {plan : ConstructorPlan g} {r : RewriteRule}
     (inside : r ∈ terminalRows source g plan) : ∃ xs k,
       r.left = .apply (terminalStage native g plan.ports) [.apply g.label xs,k] := by
   cases choice : plan.terminal with
@@ -83,7 +83,7 @@ theorem terminal_left {l : LanguageDef} {source : Program l} {g : GrammarRule} {
     · exact hit_left hits
     · exact ⟨_,_,rfl⟩
 
-theorem terminalRows_select {l : LanguageDef} (source : Program l) (g : GrammarRule) (plan : ConstructorPlan g)
+theorem terminalRows_select {l : LanguageDef.Source} (source : Program l) (g : GrammarRule) (plan : ConstructorPlan g)
     (phase head : String) : (terminalRows source g plan).filter (fun r => (ControlShape.first phase head).admits r.left) =
       if terminalStage native g plan.ports == phase && g.label == head then terminalRows source g plan else [] := by
   have row (r) (seen : r ∈ terminalRows source g plan) : (ControlShape.first phase head).admits r.left =
@@ -93,7 +93,7 @@ theorem terminalRows_select {l : LanguageDef} (source : Program l) (g : GrammarR
   rw [List.filter_congr row]
   cases terminalStage native g plan.ports == phase && g.label == head <;> simp
 
-private theorem raw_left {l : LanguageDef} (source : SourceTyping.Checked l) {r : RewriteRule}
+private theorem raw_left {l : LanguageDef.Source} (source : SourceTyping.Checked l) {r : RewriteRule}
     (inside : r ∈ emitRawRows l) : ∃ h xs, r.left = .apply h xs ∧ h ∈ l.terms.map GrammarRule.label := by
   obtain ⟨⟨rule,i⟩,position,rfl⟩ := List.mem_map.mp inside
   obtain ⟨a,member,rfl⟩ := List.mem_map.mp (source.program.inventory.symm ▸ List.fst_mem_of_mem_zipIdx position)
@@ -108,7 +108,7 @@ private theorem raw_left {l : LanguageDef} (source : SourceTyping.Checked l) {r 
     have key : g.label = h := congrArg Prod.fst (Option.some.inj same)
     exact ⟨h,xs,left,key ▸ List.mem_map_of_mem declared⟩
 
-private theorem raw_first {l : LanguageDef} (source : SourceTyping.Checked l) {phase : String} (head : String)
+private theorem raw_first {l : LanguageDef.Source} (source : SourceTyping.Checked l) {phase : String} (head : String)
     (fresh : phase ∉ l.terms.map GrammarRule.label) :
     (emitRawRows l).filter (fun r => (ControlShape.first phase head).admits r.left) = [] := by
   apply List.filter_eq_nil_iff.mpr
@@ -121,7 +121,7 @@ private theorem raw_first {l : LanguageDef} (source : SourceTyping.Checked l) {p
     | nil => simp [left,ControlShape.admits]
     | cons b tail => cases tail <;> simp [left,ControlShape.admits,apart]
 
-private theorem raw_second {l : LanguageDef} (source : SourceTyping.Checked l) {phase : String} (frame : String)
+private theorem raw_second {l : LanguageDef.Source} (source : SourceTyping.Checked l) {phase : String} (frame : String)
     (fresh : phase ∉ l.terms.map GrammarRule.label) :
     (emitRawRows l).filter (fun r => (ControlShape.second phase frame).admits r.left) = [] := by
   apply List.filter_eq_nil_iff.mpr
@@ -157,7 +157,7 @@ private theorem frame_left {g : GrammarRule} {ps : List (Port g)} {r : RewriteRu
     · exact .inl ⟨List.cons_ne_nil _ _,_,_,rfl⟩
     · exact .inr (resume_left (p::rest) 0 later)
 
-private theorem terminal_sort_active {l : LanguageDef} {source : Program l} {plans : List Entry}
+private theorem terminal_sort_active {l : LanguageDef.Source} {source : Program l} {plans : List Entry}
     {e : Entry} (inside : e ∈ plans) {r : RewriteRule} (hits : r ∈ terminalRows source e.1 e.2) :
     e.1.category ∈ activeSorts l plans := by
   apply entry_sort_active inside
@@ -174,7 +174,7 @@ private theorem terminal_sort_active {l : LanguageDef} {source : Program l} {pla
 
 /-- Every generated control rule is insulated from the raw proof service by
 fresh control heads. No premise about matching the emitted rows is needed. -/
-theorem enclosing_isolated {l : LanguageDef} (source : Program l) (plans : List Entry)
+theorem enclosing_isolated {l : LanguageDef.Source} (source : Program l) (plans : List Entry)
     (fresh : FreshControlHeads l plans) :
     (enclosingRows source plans).all (disjointHead (alphabet l)) = true := by
   apply List.all_eq_true.mpr
@@ -220,7 +220,7 @@ private theorem halts_at_terminal (sorts : List String) (g : GrammarRule) (ps : 
   obtain ⟨s,_,rfl⟩ := List.mem_map.mp seen
   simp [emitHaltRow,haltTransfer,controlRule,ControlShape.admits,Ne.symm (root_stage_ne_ret g ps s)]
 
-private theorem terminal_inventory_at_terminal {l : LanguageDef} (source : Program l) {plans : List Entry}
+private theorem terminal_inventory_at_terminal {l : LanguageDef.Source} (source : Program l) {plans : List Entry}
     (unique : (plans.map (fun e => e.1.label)).Nodup) {e : Entry} (inside : e ∈ plans) :
     (plans.flatMap (fun x => terminalRows source x.1 x.2)).filter (fun r =>
       (ControlShape.first (terminalStage native e.1 e.2.ports) e.1.label).admits r.left) = terminalRows source e.1 e.2 := by
@@ -276,7 +276,7 @@ private theorem halts_away_from_frames (sorts : List String) (g : GrammarRule) (
     obtain ⟨s,_,rfl⟩ := List.mem_map.mp seen
     simp [emitHaltRow,haltTransfer,controlRule,ControlShape.admits,possibleHead,Ne.symm (frame_ne_halt native g.label j s)]
 
-private theorem terminals_away_from_frames {l : LanguageDef} (source : Program l) {plans : List Entry}
+private theorem terminals_away_from_frames {l : LanguageDef.Source} (source : Program l) {plans : List Entry}
     (unique : (plans.map (fun e => e.1.label)).Nodup) {e : Entry} (inside : e ∈ plans) :
     FrameDisjoint native e.1 e.2.ports (plans.flatMap (fun x => terminalRows source x.1 x.2)) := by
   constructor
@@ -315,7 +315,7 @@ theorem emitted_frames {p : EvaluationLocalWords.Program} {mode : String} {plans
 
 theorem emitted_frame_checks {p : EvaluationLocalWords.Program} {mode : String} {plans : List Entry}
     (read : readPlans p mode = .ok plans) (source : SourceTyping.Checked p.presentation)
-    (fresh : FreshControlHeads p.presentation plans) {e : Entry} (inside : e ∈ plans) {l : LanguageDef}
+    (fresh : FreshControlHeads p.presentation plans) {e : Entry} (inside : e ∈ plans) {l : LanguageDef.Source}
     (rows : l.rewrites = emitRawRows p.presentation ++ enclosingRows source.program plans) :
     (e.2.ports ≠ [] → Physical.entry native l e.1 e.2.ports = true) ∧
       Physical.resumes native l e.1 0 e.2.ports = true := by
@@ -346,7 +346,7 @@ theorem emitted_frame_checks {p : EvaluationLocalWords.Program} {mode : String} 
 
 /-- The public halt frame selects its sole publishing row even in the
 presence of the raw service and every other constructor's continuations. -/
-theorem emitted_publication {l target : LanguageDef} (source : SourceTyping.Checked l) {plans : List Entry}
+theorem emitted_publication {l target : LanguageDef.Source} (source : SourceTyping.Checked l) {plans : List Entry}
     (fresh : FreshControlHeads l plans) {s : String} (active : s ∈ activeSorts l plans)
     (rows : target.rewrites = emitRawRows l ++ enclosingRows source.program plans) :
     publishes native target s = true := by
@@ -402,7 +402,7 @@ unchanged constructor under the return continuation. -/
 theorem emitted_value_step {p : EvaluationLocalWords.Program} {mode : String} {plans : List Entry}
     (read : readPlans p mode = .ok plans) (source : SourceTyping.Checked p.presentation)
     (fresh : FreshControlHeads p.presentation plans) {e : Entry} (inside : e ∈ plans)
-    (returns : e.2.terminal = .returns) {target : LanguageDef}
+    (returns : e.2.terminal = .returns) {target : LanguageDef.Source}
     (rows : target.rewrites = emitRawRows p.presentation ++ enclosingRows source.program plans)
     (env : Engine.RelationEnv) (args : Fin e.1.params.length → Pattern) (k out : Pattern) :
     ReferenceStep.Step env target (.apply (terminalStage native e.1 e.2.ports) [.apply e.1.label (List.ofFn args),k]) out ↔
@@ -433,7 +433,7 @@ private theorem control_tag_ne_done (n : Layout) (tag t s : String)
   | cons c cs => exact head (by simpa [h] using first)
 
 /-- Published values have no outgoing firings in the generated table. -/
-theorem emitted_finished {l target : LanguageDef} (source : SourceTyping.Checked l) {plans : List Entry}
+theorem emitted_finished {l target : LanguageDef.Source} (source : SourceTyping.Checked l) {plans : List Entry}
     (fresh : FreshControlHeads l plans) {s : String} (active : s ∈ activeSorts l plans)
     (rows : target.rewrites = emitRawRows l ++ enclosingRows source.program plans) :
     RootExecution.finishedChecked native target s = true := by

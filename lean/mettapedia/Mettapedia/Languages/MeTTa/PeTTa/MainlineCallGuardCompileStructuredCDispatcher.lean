@@ -280,7 +280,7 @@ def assembleFunction? (bodies : List Pattern) : Option Pattern := do
     body)
 
 /-- Complete source-to-target construction for the cold dispatcher. -/
-def lowerDecodedColdFunction? (source : LanguageDef) : Option Pattern := do
+def lowerDecodedColdFunction? (source : LanguageDef.Source) : Option Pattern := do
   let bodies ← lowerDecodedLanguage? source
   assembleFunction? bodies
 
@@ -532,7 +532,7 @@ theorem language_lowers_to_generated_function :
 
 /-- Successful generation retains exact source authority and has one target. -/
 theorem lowerDecodedColdFunction?_eq_some_iff
-    (source : LanguageDef) (target : Pattern) :
+    (source : LanguageDef.Source) (target : Pattern) :
     lowerDecodedColdFunction? source = some target ↔
       source.rewrites = transitions ∧ target = generatedColdFunction := by
   constructor

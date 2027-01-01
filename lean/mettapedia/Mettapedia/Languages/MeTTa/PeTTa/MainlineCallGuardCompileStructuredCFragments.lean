@@ -562,7 +562,7 @@ def allMatchedFamilyBodies : List Pattern :=
 
 /-- Decode the complete source inventory before constructing any target body
 inventory. -/
-def lowerDecodedLanguage? (source : LanguageDef) : Option (List Pattern) :=
+def lowerDecodedLanguage? (source : LanguageDef.Source) : Option (List Pattern) :=
   (decodeLanguage? source).map (List.map lowerMatchedFamilyBody)
 
 theorem language_lowers_all_families :
@@ -574,7 +574,7 @@ theorem language_lowers_all_families :
 /-- Complete lowering succeeds exactly for the authored source row inventory
 and returns exactly the fifteen generated bodies. -/
 theorem lowerDecodedLanguage?_eq_some_iff
-    (source : LanguageDef) (bodies : List Pattern) :
+    (source : LanguageDef.Source) (bodies : List Pattern) :
     lowerDecodedLanguage? source = some bodies ↔
       source.rewrites = transitions ∧ bodies = allMatchedFamilyBodies := by
   constructor

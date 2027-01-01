@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.RuleBinding (sitePattern? quantifiedBody?)
 open EquationSemantics (BinderScope)
 
-variable {l : LanguageDef} {r : RewriteRule} {relations : List LogicRelationDecl}
+variable {l : LanguageDef.Source} {r : RewriteRule} {relations : List LogicRelationDecl}
   {D : BinderScope} {c : Convention} {δ : Declarations} {Γ : List TypeExpr}
   {i q j : Nat} {s : TypeExpr} {p : Pattern} {site : RulePatternSite}
 
@@ -76,7 +76,7 @@ def fieldsAt (i q : Nat) : Nat → List Pattern → List Record
 
 def premiseAt (i : Nat) : Nat → Premise → List Record
   | q,.forAll _ _ p => premiseAt i (q+1) p
-  | q,p => fieldsAt i q 0 (LanguageDef.premisePatterns p)
+  | q,p => fieldsAt i q 0 (LanguageDef.Source.premisePatterns p)
 
 def premisesAt : Nat → List Premise → List Record
   | _,[] => []
@@ -147,19 +147,19 @@ theorem premiseAt_valid {rec : Record} {outer : Premise} (selected : r.premises[
     ∀ {q p}, quantifiedBody? q outer = some p → rec ∈ premiseAt i q p → validAt r rec
   | _,.forAll _ _ p,h,m => premiseAt_valid selected (p := p) (deeper h) m
   | _,.congruence s t,h,m => by
-    simp only [premiseAt,LanguageDef.premisePatterns,fieldsAt,List.mem_cons,List.not_mem_nil,
+    simp only [premiseAt,LanguageDef.Source.premisePatterns,fieldsAt,List.mem_cons,List.not_mem_nil,
       or_false] at m
     rcases m with rfl | rfl
     · exact ⟨s,by simp [sitePattern?,written,selected,h],rfl⟩
     · exact ⟨t,by simp [sitePattern?,written,selected,h],rfl⟩
   | _,.scopedStep st,h,m => by
-    simp only [premiseAt,LanguageDef.premisePatterns,fieldsAt,List.mem_cons,List.not_mem_nil,
+    simp only [premiseAt,LanguageDef.Source.premisePatterns,fieldsAt,List.mem_cons,List.not_mem_nil,
       or_false] at m
     rcases m with rfl | rfl
     · exact ⟨st.source,by simp [sitePattern?,written,selected,h],rfl⟩
     · exact ⟨st.target,by simp [sitePattern?,written,selected,h],rfl⟩
   | _,.freshness g,h,m => by
-    simp only [premiseAt,LanguageDef.premisePatterns,fieldsAt,List.mem_singleton] at m
+    simp only [premiseAt,LanguageDef.Source.premisePatterns,fieldsAt,List.mem_singleton] at m
     subst rec
     exact ⟨g.term,by simp [sitePattern?,written,selected,h],rfl⟩
   | q,.relationQuery j xs,h,m => by

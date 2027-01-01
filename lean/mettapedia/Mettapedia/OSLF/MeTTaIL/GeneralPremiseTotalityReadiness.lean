@@ -170,7 +170,7 @@ theorem checkGoalReady_sound (environment : Environment) (outer goal : Goal)
       | relationQuery relation arguments => rfl
       | freshness condition =>
           simp only [checkGoalReady] at checked
-          rw [evaluatePremise.eq_2]
+          simp only [evaluatePremise, evaluateCall]
           split
           · simp_all
           · split <;> rfl

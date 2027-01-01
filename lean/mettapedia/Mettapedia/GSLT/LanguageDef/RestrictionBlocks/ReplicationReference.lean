@@ -35,7 +35,7 @@ open Mettapedia.OSLF.MeTTaIL.Match (applyBindings applyBindingsScoped captureDep
 
 /-- **Plain laws**: no law has premises, and a raw law is read in both orientations and instantiates its other side
 plainly, no metavariable deeper than where the first side captured it. -/
-structure PlainLaws (language : LanguageDef) : Prop where
+structure PlainLaws (language : LanguageDef.Source) : Prop where
   premises : ∀ equation ∈ language.equations, equation.premises = []
   read : ∀ equation ∈ language.equations, readsRaw equation = true → ∀ orientation,
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsOriented equation orientation = true
@@ -44,14 +44,14 @@ structure PlainLaws (language : LanguageDef) : Prop where
       notDeeper (captureSitesOf equation.right equation.premises) 0 equation.left = true
 
 /-- **A raw plain law keeps its places.** -/
-theorem PlainLaws.keepsPlace {language : LanguageDef} (plain : PlainLaws language) {equation : Equation}
+theorem PlainLaws.keepsPlace {language : LanguageDef.Source} (plain : PlainLaws language) {equation : Equation}
     (member : equation ∈ language.equations) (raw : readsRaw equation = true) :
     Mettapedia.GSLT.LanguageDef.EquationSemantics.keepsPlace equation = true := by
   simp [Mettapedia.GSLT.LanguageDef.EquationSemantics.keepsPlace, plain.read _ member raw,
     (plain.aligned _ member raw).1, (plain.aligned _ member raw).2]
 
 /-- **An authored instance of the reference relation is an instance of the static theory**, for plain laws. -/
-theorem authored_iff_instance_of_plain {language : LanguageDef} (plain : PlainLaws language) (relEnv : RelationEnv)
+theorem authored_iff_instance_of_plain {language : LanguageDef.Source} (plain : PlainLaws language) (relEnv : RelationEnv)
     (base : BasePremiseEvaluator) {source target : Pattern} :
     AuthoredEquation relEnv language source target ↔ EquationInstance base language source target := by
   constructor
@@ -100,7 +100,7 @@ theorem authored_iff_instance_of_plain {language : LanguageDef} (plain : PlainLa
           (by simp [notPlain])
 
 /-- **The reference equation steps are the static theory's**, for plain laws. -/
-theorem equationStep_iff_of_plain {language : LanguageDef} (plain : PlainLaws language) (relEnv : RelationEnv)
+theorem equationStep_iff_of_plain {language : LanguageDef.Source} (plain : PlainLaws language) (relEnv : RelationEnv)
     (base : BasePremiseEvaluator) {first second : Pattern} :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.EquationStep relEnv language first second ↔
       EquationContextStep base language first second := by
@@ -114,7 +114,7 @@ theorem equationStep_iff_of_plain {language : LanguageDef} (plain : PlainLaws la
     · exact .inContext context (.inl ((authored_iff_instance_of_plain plain relEnv base).mpr equationInstance))
     · exact .inContext context (.inr derived)
 
-variable {language : LanguageDef} {block : ReplicationBlock} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} {block : ReplicationBlock} [laws : ReplicationLanguage language block]
 
 include laws in
 /-- Every law of a calculus with restriction and replication has no premise. -/

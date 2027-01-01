@@ -87,7 +87,7 @@ end WeaknessTransport
 
 section LanguageTransport
 
-variable {L₁ L₂ : LanguageDef}
+variable {L₁ L₂ : LanguageDef.Source}
 
 /-- Single reachable state transport through a `LanguageMorphism` (Eq case). -/
 theorem mapTerm_reachable_of_reachable
@@ -102,7 +102,7 @@ end LanguageTransport
 
 section CoherenceBundle
 
-variable {L₁ L₂ : LanguageDef}
+variable {L₁ L₂ : LanguageDef.Source}
 variable {Q Q' : Type*}
 variable [Monoid Q] [CompleteLattice Q]
 variable [Monoid Q'] [CompleteLattice Q']

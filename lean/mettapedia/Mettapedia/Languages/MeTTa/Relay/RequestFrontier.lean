@@ -29,6 +29,10 @@ def Current (w : Known R) (reads : Reads R) : Prop :=
     Current w (⟨q,a⟩ :: r) ↔ w q = some a ∧ Current w r := by
   simp [Current]
 
+@[simp] theorem current_append {w : Known R} {r s : Reads R} :
+    Current w (r ++ s) ↔ Current w r ∧ Current w s := by
+  simp [Current, or_imp, forall_and]
+
 inductive Tree (Q : Type) (R : Q → Type) (A : Type) where
   | answer : A → Reads R → Tree Q R A
   | noneLeft : Reads R → Tree Q R A
@@ -72,6 +76,54 @@ theorem realizes (w : Known R) (r : Reads R) (p : Program Q R A) :
     | some a =>
       obtain ⟨_, h⟩ := ih a (⟨q,a⟩ :: r)
       exact ⟨_, .reply e h⟩
+
+/-- The replies consumed on every path. A failed arm still contributes
+its past reads, and a suspended request contributes no reply of its own. -/
+def Tree.consumed : Tree Q R A → Reads R
+  | .answer _ r | .noneLeft r | .wait _ _ r => r
+  | .both l h => l.consumed ++ h.consumed
+
+theorem Runs.current (h : Runs w r p f) (initial : Current w r) : Current w f.consumed := by
+  induction h with
+  | done | failed | stop => exact initial
+  | fork _ _ l h => exact current_append.mpr ⟨l initial, h initial⟩
+  | reply e _ next => exact next (current_cons.mpr ⟨e, initial⟩)
+
+theorem Runs.keeps_read (h : Runs w r p f) : ∀ i ∈ r, i ∈ f.consumed := by
+  induction h with
+  | done | failed | stop => exact fun _ seen => seen
+  | fork _ _ l _ => exact fun i seen => List.mem_append_left _ (l i seen)
+  | reply _ _ next => exact fun i seen => next i (List.mem_cons_of_mem _ seen)
+
+/-- This criterion uses the saved tree alone. No source program or
+chosen enumeration of its possible replies is needed. -/
+theorem Tree.resume_iff (f : Tree Q R A) (v : Known R) :
+    (∃ next, Resumes v f next) ↔ Current v f.consumed := by
+  induction f with
+  | answer a r =>
+    constructor
+    · rintro ⟨_, h⟩
+      cases h with | keep c => exact c
+    · exact fun c => ⟨_, .keep c⟩
+  | noneLeft r =>
+    constructor
+    · rintro ⟨_, h⟩
+      cases h with | still c => exact c
+    · exact fun c => ⟨_, .still c⟩
+  | wait q k r =>
+    constructor
+    · rintro ⟨_, h⟩
+      cases h with | wake c _ => exact c
+    · intro c
+      obtain ⟨_, run⟩ := realizes v r (.ask q k)
+      exact ⟨_, .wake c run⟩
+  | both l h il ih =>
+    rw [Tree.consumed, current_append, ← il, ← ih]
+    constructor
+    · rintro ⟨_, t⟩
+      cases t with | pair x y => exact ⟨⟨_, x⟩, ⟨_, y⟩⟩
+    · rintro ⟨⟨_, x⟩, ⟨_, y⟩⟩
+      exact ⟨_, .pair x y⟩
 
 theorem Runs.visible_eq (h : Runs w r p f) : visible f = run w p := by
   induction h with
@@ -128,6 +180,34 @@ theorem Runs.replay_iff (h : Runs w r p f) :
         obtain rfl := Option.some.inj (he.symm.trans m)
         exact u
 
+/-- Once a collector has no pending question, any permitted resumption
+keeps every branch, including those with no returned row. -/
+theorem Resumes.fixed (h : Resumes v f g) (closed : pending (visible f) = 0) : g = f := by
+  induction h with
+  | keep | still => rfl
+  | wake => simp [pending, visible] at closed
+  | @pair a b _ _ _ _ l h =>
+    have parts : pending (visible a) = 0 ∧ pending (visible b) = 0 := by
+      rw [visible, pending, Multiset.add_bind] at closed
+      have sizes := congrArg Multiset.card closed
+      rw [Multiset.card_add, Multiset.card_zero] at sizes
+      exact ⟨Multiset.card_eq_zero.mp (Nat.eq_zero_of_add_eq_zero_right sizes),
+             Multiset.card_eq_zero.mp (Nat.eq_zero_of_add_eq_zero_left sizes)⟩
+    rw [l parts.1, h parts.2]
+
+/-- Prior reads suffice to preserve a complete derivation on the new
+server. Keeping only the visible answers would miss failed lookups. -/
+theorem Runs.closed_iff (h : Runs w r p f) (closed : pending (visible f) = 0) :
+    Current v f.consumed ↔ Current v r ∧ Runs v r p f := by
+  constructor
+  · intro valid
+    obtain ⟨next, reuse⟩ := (f.resume_iff v).mpr valid
+    obtain rfl := reuse.fixed closed
+    obtain ⟨start, _, fresh⟩ := h.replay_iff.mp reuse
+    exact ⟨start, fresh⟩
+  · rintro ⟨start, fresh⟩
+    exact fresh.current start
+
 theorem Runs.reusable (h : Runs w r p f) :
     (∃ next, Resumes v f next) ↔ Current v r ∧ Preserves w v p := by
   constructor
@@ -172,4 +252,100 @@ theorem constant_result :
   rw [h.reusable]
   simp [client, Preserves, old, more]
 
+namespace Postings
+
+/- A rule occurrence keeps its identity, body and binding context in
+one common order. Each presentation can hide different occurrences.
+Distinct occurrences can have the same instantiation or answer.
+Terms and occurrences may carry binders. Matching stays in the
+language, and the same match is used in both presentations. -/
+
+variable {X I : Type}
+
+def select (order : List I) (active : I → Bool) (fits : I → X → Bool) (x : X) :=
+  order.filter fun i => active i && fits i x
+
+theorem select_iff (order : List I) (was now : I → Bool) (fits : I → X → Bool) (x : X) :
+    select order now fits x = select order was fits x ↔
+      ∀ i ∈ order, now i ≠ was i → fits i x = false := by
+  constructor
+  · intro same i hi diff
+    have mem : i ∈ select order now fits x ↔ i ∈ select order was fits x := by rw [same]
+    cases a : now i <;> cases b : was i <;> simp [select, hi, a, b] at diff mem ⊢
+    all_goals exact mem
+  · intro clear
+    apply List.filter_congr
+    intro i hi
+    by_cases same : now i = was i
+    · rw [same]
+    · simp [clear i hi same]
+
+/-- A request returns both ordered selections and the effective call.
+An unresolved input conversion leaves this request pending. -/
+abbrev Reply (X I : Type) (_ : X) := X × List I × List I
+
+def table (order : List I) (active : I → Bool) (fits : I → X → Bool)
+    (convert : X → Option X) : Known (Reply X I) := fun x =>
+  (convert x).map fun y => (y, select order active fits x, select order active fits y)
+
+theorem retained_iff {order : List I} {was now : I → Bool} {fits : I → X → Bool}
+    {before after : X → Option X} {p : Program X (Reply X I) A} {saved : Tree X (Reply X I) A}
+    (prior : Runs (table order was fits before) [] p saved) :
+    (∃ next, Resumes (table order now fits after) saved next) ↔
+      ∀ use ∈ saved.consumed,
+        after use.1 = some use.2.1 ∧
+        ∀ i ∈ order, now i ≠ was i → fits i use.1 = false ∧ fits i use.2.1 = false := by
+  rw [Tree.resume_iff]
+  have seen := prior.current (by simp [Current])
+  unfold Current
+  apply forall_congr'
+  rintro ⟨x, y, l, r⟩
+  apply forall_congr'
+  intro occurs
+  have old := seen _ occurs
+  simp [table] at old
+  obtain ⟨_, rfl, rfl⟩ := old
+  simp [table, select_iff, forall_and]
+
+section Controls
+
+-- A raw 0 becomes a 1. Two different occurrences share the key 2.
+-- The third request has no conversion until the next edition.
+private abbrev Row := Nat × Bool
+private def rows : List Row := [(1,false), (2,false), (2,true), (7,false)]
+private def accepts (i : Row) (x : Nat) := i.1 == x
+private def installed (i : Row) := i == (2,false)
+private def normalize (x : Nat) : Option Nat := some (if x == 0 then 1 else x)
+private def prior (x : Nat) := if x == 4 then none else normalize x
+private def readThree : Program Nat (Reply Nat Row) Nat :=
+  .ask 0 fun _ => .ask 2 fun _ => .ask 4 fun y => .ret y.1
+private def waiting : Tree Nat (Reply Nat Row) Nat :=
+  .wait 4 (fun y => .ret y.1)
+    [⟨2, 2, [(2,false)], [(2,false)]⟩, ⟨0, 1, [], []⟩]
+
+private theorem waiting_run : Runs (table rows installed accepts prior) [] readThree waiting := by
+  apply Runs.reply (a := (1, [], [])) rfl
+  apply Runs.reply (a := (2, [(2,false)], [(2,false)])) rfl
+  exact .stop rfl
+
+example : ∃ next, Resumes (table rows (fun i => installed i || i.1 == 7) accepts normalize)
+    waiting next := by
+  rw [retained_iff waiting_run]
+  decide +kernel
+
+example : ¬ ∃ next, Resumes (table rows (fun i => installed i || i.1 == 1) accepts normalize)
+    waiting next := by
+  rw [retained_iff waiting_run]
+  decide +kernel
+
+example : ¬ ∃ next, Resumes (table rows (fun i => i.1 == 2) accepts normalize) waiting next := by
+  rw [retained_iff waiting_run]
+  decide +kernel
+
+end Controls
+
+end Postings
+
 end Mettapedia.Languages.MeTTa.Relay.RequestFrontier
+
+#print axioms Mettapedia.Languages.MeTTa.Relay.RequestFrontier.Postings.retained_iff

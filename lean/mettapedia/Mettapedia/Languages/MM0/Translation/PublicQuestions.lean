@@ -181,7 +181,7 @@ open Mettapedia.OSLF.MeTTaIL
 higher-order patterns, whenever its external relation tuples are computable.
 It concerns the fixed-input reference step, before quotienting by equations. -/
 theorem reference_steps (env : Engine.RelationEnv) (effective : CodeComputable₂ env.tuples)
-    (language : Syntax.LanguageDef) :
+    (language : Syntax.LanguageDef.Source) :
     ∃ c : Code, ∀ x y, ReferenceStep.Fixed.Step env language x y ↔
       Proves c (Nat.pair (PatternCode.patternCode x) (PatternCode.patternCode y)) :=
   (steps_iff (GSLT.EnumerableSteps.referenceTheory env language)).mp
@@ -190,7 +190,7 @@ theorem reference_steps (env : Engine.RelationEnv) (effective : CodeComputable�
 /-- Certify a *particular* explanation of a reference step. The encoding
 includes the premise witnesses and the bindings at each use. -/
 theorem reference_witnesses (env : Engine.RelationEnv) (effective : CodeComputable₂ env.tuples)
-    (language : Syntax.LanguageDef) :
+    (language : Syntax.LanguageDef.Source) :
     ∃ c : Code, ∀ x w y, ReferenceStep.Fixed.StepValid env language x w y ↔
       Proves c (Computability.code (x,w,y)) := by
   obtain ⟨c,h⟩ := (enumerable_iff _).mp
@@ -198,7 +198,7 @@ theorem reference_witnesses (env : Engine.RelationEnv) (effective : CodeComputab
   exact ⟨c,fun x w y => h x (w,y)⟩
 
 theorem reference_paths (env : Engine.RelationEnv) (effective : CodeComputable₂ env.tuples)
-    (language : Syntax.LanguageDef) :
+    (language : Syntax.LanguageDef.Source) :
     ∃ c : Code, ∀ x y, Relation.ReflTransGen (ReferenceStep.Fixed.Step env language) x y ↔
       Proves c (Computability.code (x,y)) :=
   (enumerable_iff _).mp (GSLT.EnumerableSteps.reference_paths_enumerable env effective language)

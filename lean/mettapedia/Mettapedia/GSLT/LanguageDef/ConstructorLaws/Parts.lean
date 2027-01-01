@@ -31,7 +31,7 @@ open RestMatching (without Only merge_with merge_without without_of_absent find_
 
 section Complete
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {laws : Laws}
 
 /-! ## Which parts are needed -/
 

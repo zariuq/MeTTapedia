@@ -73,7 +73,7 @@ def Test.ofPredicate (predicate : EquationPredicate
 /-- A formula of the invariant structural-modal semantics determines an
 equation predicate. This construction reuses the existing invariance proof;
 no decidability or termination is inferred from it. -/
-def structuralPredicate (environment : Engine.RelationEnv) (language : LanguageDef)
+def structuralPredicate (environment : Engine.RelationEnv) (language : LanguageDef.Source)
     (formula : Mettapedia.OSLF.StructuralModal.Formula) :
     EquationPredicate (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing environment language) :=
   Mettapedia.OSLF.StructuralModal.EquationInvariance.moduloPredicate environment language formula

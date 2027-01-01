@@ -48,7 +48,7 @@ private theorem sorted_children {sig : Signature} {sort : String → String} {ss
       · exact ⟨s,this⟩
       · exact children _ m
 
-private theorem sorted_ranked {l : LanguageDef} {sort : String → String} {s : String} {p : Pattern}
+private theorem sorted_ranked {l : LanguageDef.Source} {sort : String → String} {s : String} {p : Pattern}
     (typed : sortedPattern (signature l) sort s p = true) : ranked (alphabet l) true p = true := by
   induction p using Pattern.inductionOn generalizing s with
   | hfvar _ => rfl
@@ -68,7 +68,7 @@ private theorem sorted_ranked {l : LanguageDef} {sort : String → String} {s : 
       exact (rankedList_iff xs).mpr (fun x mem => by obtain ⟨r,well⟩ := positions x mem; exact ih x mem well)
   | hbvar | hlambda | hmultiLambda | hsubst | hcollection => cases typed
 
-private theorem flow_of_requests {l : LanguageDef} {rhs : Pattern}
+private theorem flow_of_requests {l : LanguageDef.Source} {rhs : Pattern}
     (order : FirstOrder rhs) (rank : ranked (alphabet l) true rhs = true)
     (qs : List Request) (names : List String)
     (targets : ∀ q ∈ qs, FirstOrder q.target) (uses : ∀ q ∈ qs, q.input ∈ names)
@@ -88,7 +88,7 @@ private theorem flow_of_requests {l : LanguageDef} {rhs : Pattern}
         (by simpa [outputs,List.append_assoc] using outputs_)
     exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨bound,(targets q List.mem_cons_self).isMatchCorrect⟩,next⟩
 
-private theorem closed_source_row {l : LanguageDef} {a : Arm} (typed : SourceTyping.sortedArm l a = true) :
+private theorem closed_source_row {l : LanguageDef.Source} {a : Arm} (typed : SourceTyping.sortedArm l a = true) :
     Isolation.ruleClosed (alphabet l) a.rule = true := by
   obtain ⟨h,xs,left⟩ := a.head
   have rankedOutput : ranked (alphabet l) true a.rule.right = true := by
@@ -102,24 +102,24 @@ private theorem closed_source_row {l : LanguageDef} {a : Arm} (typed : SourceTyp
   have premiseList := (request_fields a.requests).1
   exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨by simp [a.plain],a.firstOrder.isMatchCorrect⟩,premiseList ▸ flow⟩
 
-protected def rawNames (l : LanguageDef) := numbered "CekGuest/" l.rewrites.length
+protected def rawNames (l : LanguageDef.Source) := numbered "CekGuest/" l.rewrites.length
 open Mettapedia.GSLT.Compilation.ClosedPremises.Installation (rawNames)
 
-protected def emitRawRow (l : LanguageDef) (r : RewriteRule) (i : Nat) : RewriteRule :=
+protected def emitRawRow (l : LanguageDef.Source) (r : RewriteRule) (i : Nat) : RewriteRule :=
   {r with name := GeneratedVariableNames.choose (l.rewrites.map RewriteRule.name) (rawNames l) ("CekGuest/" ++ toString i)}
 open Mettapedia.GSLT.Compilation.ClosedPremises.Installation (emitRawRow)
 
-def emitRawRows (l : LanguageDef) : List RewriteRule :=
+def emitRawRows (l : LanguageDef.Source) : List RewriteRule :=
   l.rewrites.zipIdx.map fun (r,i) => emitRawRow l r i
 
-theorem emitRawRows_length (l : LanguageDef) : (emitRawRows l).length = l.rewrites.length := by simp [emitRawRows]
+theorem emitRawRows_length (l : LanguageDef.Source) : (emitRawRows l).length = l.rewrites.length := by simp [emitRawRows]
 
-theorem emitRawRows_cores (l : LanguageDef) : (emitRawRows l).map ruleCore = l.rewrites.map ruleCore := by
+theorem emitRawRows_cores (l : LanguageDef.Source) : (emitRawRows l).map ruleCore = l.rewrites.map ruleCore := by
   rw [←List.zipIdx_map_fst 0 l.rewrites,List.map_map]
   rw [emitRawRows,List.map_map]
   rfl
 
-theorem emitRawRows_names (l : LanguageDef) : ((emitRawRows l).map RewriteRule.name).Nodup := by
+theorem emitRawRows_names (l : LanguageDef.Source) : ((emitRawRows l).map RewriteRule.name).Nodup := by
   let choose := GeneratedVariableNames.choose (l.rewrites.map RewriteRule.name) (rawNames l)
   have ordinals : (l.rewrites.zipIdx.map (fun entry => "CekGuest/" ++ toString entry.2)) = rawNames l := by
     rw [rawNames,numbered,List.range_eq_range',←List.zipIdx_map_snd 0 l.rewrites,List.map_map]
@@ -135,12 +135,12 @@ theorem emitRawRows_names (l : LanguageDef) : ((emitRawRows l).map RewriteRule.n
   intro a ha b hb equal
   exact (GeneratedVariableNames.injective_on ha hb).mp equal
 
-private theorem rawRows_captures {l : LanguageDef} (p : Program l) : captures l := by
+private theorem rawRows_captures {l : LanguageDef.Source} (p : Program l) : captures l := by
   intro r mem
   obtain ⟨a,_,rfl⟩ := List.mem_map.mp (p.inventory.symm ▸ mem)
   exact ⟨by simp [readsByCapture,a.plain,a.keepsCaptures],a.capture⟩
 
-private theorem rawRows_types (l : LanguageDef) (xs : List RewriteRule) (start : Nat) :
+private theorem rawRows_types (l : LanguageDef.Source) (xs : List RewriteRule) (start : Nat) :
     (((xs.zipIdx start).map fun (r,i) => emitRawRow l r i).zip xs).all (fun (w,r) =>
       decide (w.typeContext.Perm r.typeContext ∧ w.name ∉ l.rewrites.map RewriteRule.name)) = true := by
   induction xs generalizing start with
@@ -149,7 +149,7 @@ private theorem rawRows_types (l : LanguageDef) (xs : List RewriteRule) (start :
     simp only [List.zipIdx_cons,List.map_cons,List.zip_cons_cons,List.all_cons,ih,Bool.and_true]
     exact decide_eq_true ⟨.refl _,GeneratedVariableNames.fresh _ _ _⟩
 
-private theorem emitRawRow_bindings (l : LanguageDef) (a : Arm) (i : Nat) :
+private theorem emitRawRow_bindings (l : LanguageDef.Source) (a : Arm) (i : Nat) :
     readsByCapture (emitRawRow l a.rule i) = true ∧ leftByCapture (emitRawRow l a.rule i) = true := by
   have bare : (emitRawRow l a.rule i).bindings = none := a.plain
   have kept : keepsCaptures (captureSites (emitRawRow l a.rule i)) (emitRawRow l a.rule i).right = true :=
@@ -159,7 +159,7 @@ private theorem emitRawRow_bindings (l : LanguageDef) (a : Arm) (i : Nat) :
 /-- Copy the source clauses into the private prefix with the same order and
 typing. A disjoint enclosing table can then use raw proof occurrences at
 every admitted constructor term. -/
-theorem emitted_prefix_qualifies {l : LanguageDef} (source : SourceTyping.Checked l) {packet : Wire.Packet}
+theorem emitted_prefix_qualifies {l : LanguageDef.Source} (source : SourceTyping.Checked l) {packet : Wire.Packet}
     {tail : List RewriteRule} (emitted : packet.table.rows = emitRawRows l ++ tail)
     (disjoint : tail.all (Isolation.disjointHead (alphabet l)) = true) :
     ∃ cert, prefix? l packet = .ok cert ∧ EvaluationPremiseMachine.Admitted (raw l packet) := by
@@ -201,7 +201,7 @@ theorem emitted_prefix_qualifies {l : LanguageDef} (source : SourceTyping.Checke
     change (requests? a.rule).isSome = true
     simp [a.requests]
 
-theorem control_head_isolated {l : LanguageDef} {r : RewriteRule} {head : String} {xs : List Pattern}
+theorem control_head_isolated {l : LanguageDef.Source} {r : RewriteRule} {head : String} {xs : List Pattern}
     (left : r.left = .apply head xs) (fresh : head ∉ l.terms.map GrammarRule.label) :
     Isolation.disjointHead (alphabet l) r = true := by
   apply List.all_eq_true.mpr
@@ -216,7 +216,7 @@ theorem control_head_isolated {l : LanguageDef} {r : RewriteRule} {head : String
   have apart : head ≠ h.label := fun eq => fresh (eq.symm ▸ declared)
   simp [left,possibleHead,apart]
 
-theorem root_hits_isolated {l : LanguageDef} (source : Program l) {stage : String} (sort head : String)
+theorem root_hits_isolated {l : LanguageDef.Source} (source : Program l) {stage : String} (sort head : String)
     (fresh : stage ∉ l.terms.map GrammarRule.label) :
     (emitRootHits source stage sort head).all (Isolation.disjointHead (alphabet l)) = true := by
   apply List.all_eq_true.mpr
@@ -224,7 +224,7 @@ theorem root_hits_isolated {l : LanguageDef} (source : Program l) {stage : Strin
   obtain ⟨a,_,rfl⟩ := List.mem_map.mp inside
   exact control_head_isolated rfl fresh
 
-theorem guarded_block_isolated {l : LanguageDef} (source : Program l) {stage : String} (sort head : String)
+theorem guarded_block_isolated {l : LanguageDef.Source} (source : Program l) {stage : String} (sort head : String)
     (fields : List String) (fresh : stage ∉ l.terms.map GrammarRule.label) :
     (emitGuardedBlock source stage sort head fields).all (Isolation.disjointHead (alphabet l)) = true := by
   apply List.all_eq_true.mpr

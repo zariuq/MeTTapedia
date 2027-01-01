@@ -27,7 +27,7 @@ open CaptureBindingSpec (captureSpine occurrenceAssignment_captureSpine substitu
 open Substitution (liftBVars liftBVarsList_eq_map)
 open WellSorted
 
-variable {l : LanguageDef} {f : FreeTypeContext} {Γ ds ambient locals : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {Γ ds ambient locals : List TypeExpr}
     {k : CollType} {s : TypeExpr}
 
 theorem closedElements_iff {p : Pattern} {xs : List Pattern} :

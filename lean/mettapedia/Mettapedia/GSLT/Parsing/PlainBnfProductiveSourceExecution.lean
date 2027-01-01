@@ -79,7 +79,7 @@ def dependencies : List RewriteRule :=
   PlainBnfKnownNamesSourceExecution.language.rewrites ++
   PlainBnfReferenceCollectionSourceExecution.lookupLanguage.rewrites ++
   PlainBnfLexicalMatcherSourceExecution.language.rewrites
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredProductiveExpressions", types := [], terms := [], equations := [],
     rewrites := dependencies ++ rules }
 

@@ -54,7 +54,7 @@ unsafe def load (roots : List System.FilePath) (cache : IO.Ref Library)
   cache.modify ((key, resolved) :: ·)
   return resolved
 
-def reason (l : LanguageDef) (r : RewriteRule) : String := Id.run do
+def reason (l : LanguageDef.Source) (r : RewriteRule) : String := Id.run do
   let some b := r.bindings | return "no-binding-declaration"
   if !sourceBinderRule r then
     for i in List.finRange r.premises.length do
@@ -86,7 +86,7 @@ def reason (l : LanguageDef) (r : RewriteRule) : String := Id.run do
 def safe (text : String) : String :=
   ((text.replace "\n" " ").replace "\t" " ").take 180 |>.toString
 
-def inspectLanguage (explicit : Bool) (file entry : String) (original : LanguageDef) : IO Unit := do
+def inspectLanguage (explicit : Bool) (file entry : String) (original : LanguageDef.Source) : IO Unit := do
   let kind := if explicit then "inferred" else "binder"
   let l := if explicit then withBindings original else original
   let typed := if explicit then acceptsBindings original else typedBinderLanguage original
@@ -115,7 +115,7 @@ open Mettapedia.GSLT.Compilation.ScopedPremiseCorrespondence
 additional restrictions of the intrinsically typed presentation.
 For one matchable premise-free rule per language ask for the first proof layer and
 replay every reply, including alternative matches of that input. -/
-def inspectCalls (file entry : String) (l : LanguageDef) : IO Unit := do
+def inspectCalls (file entry : String) (l : LanguageDef.Source) : IO Unit := do
   let env := Engine.RelationEnv.empty
   let image := ToTransform.translate env l
   let mut ports := 0
@@ -155,7 +155,7 @@ def inspectCalls (file entry : String) (l : LanguageDef) : IO Unit := do
         if used == index then selected := r.name
   IO.println s!"calls\t{file}\t{entry}\t{n}\t{ports}\t{summary}\t{safe selected}\t{checked}"
 
-def inspectEntry (file entry : String) (result : Except Error LanguageDef) : IO Unit :=
+def inspectEntry (file entry : String) (result : Except Error LanguageDef.Source) : IO Unit :=
   match result with
   | .ok l => do
     inspectLanguage false file entry l
@@ -166,7 +166,7 @@ def inspectEntry (file entry : String) (result : Except Error LanguageDef) : IO 
 
 /-- Preserve each nominal diagnostic. A different application is recorded
 under its own name. An indexed backend is counted separately from a
-LanguageDef compiled by the scoped rewrite compiler. -/
+LanguageDef.Source compiled by the scoped rewrite compiler. -/
 def inspectApplication (file : String) (library : Library)
     (src : Mettapedia.GSLT.LanguageDef.ModuleSource.ModuleData) : IO Unit := do
   let basic := elaborate library src
@@ -189,7 +189,7 @@ def inspectApplication (file : String) (library : Library)
 /-- Reconstruct every occurrence using intrinsic binding terms. The older
 classification describes the source shapes even when no longer needed
 for admission. -/
-def inspectTypedOccurrences (l : LanguageDef) : IO Unit := do
+def inspectTypedOccurrences (l : LanguageDef.Source) : IO Unit := do
   let .ok external := Mettapedia.GSLT.LanguageDef.LanguageSortInference.inferLanguageSignatures l []
     | throw (IO.userError "the language has an unresolved relation signature")
   let reading ← IO.ofExcept (Mettapedia.GSLT.Compilation.Correctness.TypedOccurrenceReader.read l external)
@@ -218,7 +218,7 @@ def inspectTypedOccurrences (l : LanguageDef) : IO Unit := do
 
 /-- Use the same input and constants as the earlier composition example,
 and execute the scoped instruction vector directly. -/
-def inspectComposition (l : LanguageDef) : IO Unit := do
+def inspectComposition (l : LanguageDef.Source) : IO Unit := do
   let env := Engine.RelationEnv.empty
   let image := ToTransform.translate env l
   let literal := Mettapedia.GSLT.Compilation.ComposedTranslationReplay.zero

@@ -14,7 +14,7 @@ This file is the authority for the compact cursor presentation consumed by
 the native typed-graph decoder.  The presentation links three existing
 sources instead of copying their decisions into the neural implementation:
 
-* the authored MM2 syntax `LanguageDef`;
+* the authored MM2 syntax `LanguageDef.Source`;
 * the authored support-transform execution presentation;
 * the proved reflective-worker boundary of the OEIS fragment.
 

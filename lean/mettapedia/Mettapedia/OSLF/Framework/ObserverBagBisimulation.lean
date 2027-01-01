@@ -26,17 +26,17 @@ namespace Bag
 universe u
 
 variable {A : Type u} {observe : Pattern → A}
-  {base : BasePremiseEvaluator} {lang : LanguageDef} {sort : String}
+  {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {sort : String}
   {R : List Pattern → List Pattern → Prop}
 
-structure Bisimulation (base : BasePremiseEvaluator) (lang : LanguageDef) (sort : String)
+structure Bisimulation (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (sort : String)
     (observe : Pattern → A) (R : List Pattern → List Pattern → Prop) : Prop where
   symmetric : ∀ {xs ys}, R xs ys → R ys xs
   next : ∀ {xs ys item rest}, R xs ys → Peels base lang sort xs item rest →
     ∃ choice tail, Peels base lang sort ys choice tail ∧
       observe item = observe choice ∧ R rest tail
 
-def Bisimilar (base : BasePremiseEvaluator) (lang : LanguageDef) (sort : String)
+def Bisimilar (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (sort : String)
     (observe : Pattern → A) (xs ys : List Pattern) : Prop :=
   ∃ R, Bisimulation base lang sort observe R ∧ R xs ys
 

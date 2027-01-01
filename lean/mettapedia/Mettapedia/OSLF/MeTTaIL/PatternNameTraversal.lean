@@ -45,27 +45,27 @@ mutual
 
 theorem Pattern.names_eq : ∀ pattern : Pattern,
     pattern.names =
-      ⟨pattern.freeFvarNames, LanguageDef.patternBinderNames pattern⟩
-  | .bvar _ => by simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.patternBinderNames]
-  | .fvar _ => by simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.patternBinderNames]
+      ⟨pattern.freeFvarNames, LanguageDef.Source.patternBinderNames pattern⟩
+  | .bvar _ => by simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames]
+  | .fvar _ => by simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames]
   | .apply _ arguments => by
-      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.patternBinderNames,
+      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames,
         namesList_eq arguments]
   | .lambda binder body => by
       cases binder <;>
-        simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.patternBinderNames, names_eq body]
+        simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames, names_eq body]
   | .multiLambda _ _ body => by
-      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.patternBinderNames, names_eq body]
+      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames, names_eq body]
   | .subst body argument => by
-      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.patternBinderNames,
+      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames,
         names_eq body, names_eq argument, PatternNames.append]
   | .collection _ elements _ => by
-      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.patternBinderNames,
+      simp [Pattern.names, Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames,
         namesList_eq elements]
 
 theorem Pattern.namesList_eq : ∀ patterns : List Pattern,
     Pattern.namesList patterns =
-      ⟨patterns.flatMap Pattern.freeFvarNames, patterns.flatMap LanguageDef.patternBinderNames⟩
+      ⟨patterns.flatMap Pattern.freeFvarNames, patterns.flatMap LanguageDef.Source.patternBinderNames⟩
   | [] => rfl
   | head :: tail => by
       simp [Pattern.namesList, names_eq head, namesList_eq tail, PatternNames.append]
@@ -75,12 +75,12 @@ end
 def Pattern.freeNamesOutside (bound : List String) (pattern : Pattern) : List String :=
   pattern.names.free.filter (fun name => !bound.contains name)
 
-theorem LanguageDef.patternFvarNames_eq_traversal (bound : List String) :
+theorem LanguageDef.Source.patternFvarNames_eq_traversal (bound : List String) :
     patternFvarNames bound = Pattern.freeNamesOutside bound := by
   funext pattern
   simp [patternFvarNames, Pattern.freeNamesOutside, pattern.names_eq]
 
-theorem LanguageDef.patternBinderNames_eq_traversal :
+theorem LanguageDef.Source.patternBinderNames_eq_traversal :
     patternBinderNames = fun pattern => pattern.names.binders := by
   funext pattern
   simp [pattern.names_eq]
@@ -97,15 +97,15 @@ def Premise.freeNamesOutside (bound : List String) : Premise → List String
   | .forAll _ name body => Premise.freeNamesOutside (name :: bound) body
 
 private theorem premiseFreeNames_eq (premise : Premise) (bound : List String) :
-    LanguageDef.premiseFvarNames bound premise = premise.freeNamesOutside bound := by
+    LanguageDef.Source.premiseFvarNames bound premise = premise.freeNamesOutside bound := by
   induction premise generalizing bound with
   | forAll _ name body ih =>
-      simpa only [LanguageDef.premiseFvarNames, Premise.freeNamesOutside] using ih (name :: bound)
+      simpa only [LanguageDef.Source.premiseFvarNames, Premise.freeNamesOutside] using ih (name :: bound)
   | freshness _ | congruence _ _ | scopedStep _ | relationQuery _ _ =>
-      simp only [LanguageDef.premiseFvarNames, Premise.freeNamesOutside,
-        LanguageDef.patternFvarNames_eq_traversal]
+      simp only [LanguageDef.Source.premiseFvarNames, Premise.freeNamesOutside,
+        LanguageDef.Source.patternFvarNames_eq_traversal]
 
-theorem LanguageDef.premiseFvarNames_eq_traversal (bound : List String) :
+theorem LanguageDef.Source.premiseFvarNames_eq_traversal (bound : List String) :
     premiseFvarNames bound = Premise.freeNamesOutside bound :=
   funext fun premise => premiseFreeNames_eq premise bound
 
@@ -117,7 +117,7 @@ def Premise.producedNamesOutside (bound : List String) : Premise → List String
   | .scopedStep step => Pattern.freeNamesOutside bound step.target
   | .relationQuery _ arguments => arguments.flatMap (Pattern.freeNamesOutside bound)
 
-theorem LanguageDef.premiseProducedFvarNames_eq_traversal (bound : List String) :
+theorem LanguageDef.Source.premiseProducedFvarNames_eq_traversal (bound : List String) :
     premiseProducedFvarNames bound = Premise.producedNamesOutside bound := by
   funext premise
   cases premise <;>

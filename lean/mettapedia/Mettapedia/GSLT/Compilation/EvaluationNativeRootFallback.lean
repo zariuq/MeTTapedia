@@ -23,7 +23,7 @@ open EvaluationMachineLowering
 open EvaluationStructuralValues
 abbrev Sh := Shape String
 
-def signature (l : LanguageDef) : SortedSignature TermView.ofPattern where
+def signature (l : LanguageDef.Source) : SortedSignature TermView.ofPattern where
   Sorts := String
   constructors s := ((l.terms.filter fun g => g.category == s && g.params.all (fun p => match p with | .simple _ (.base _) => true | _ => false)).map GrammarRule.label).eraseDups
   arguments h := ((l.terms.find? fun g => g.label == h).map fun g =>
@@ -137,7 +137,7 @@ theorem absent {rows : List Arm} (t : Pattern) :
       a.unconditional a.linear t
     cases yes : fits a.left t <;> cases result : outcomes a.rule t <;> simp_all [sourceEdges,List.any_map]
 
-structure Group (l : LanguageDef) (stage next ret head sort : String) where
+structure Group (l : LanguageDef.Source) (stage next ret head sort : String) where
   hits : List (Hit stage next)
   misses : List (Miss stage ret)
   arity : Nat
@@ -209,7 +209,7 @@ def miss? (stage ret head : String) (row : RewriteRule) : Option (Miss stage ret
   let w ← wrap? stage ret pat pat row
   if unique : pat.freeFvarNames.Nodup then some ⟨pat,mask,read_,unique,w⟩ else none
 
-def sourceRows (l : LanguageDef) (head : String) :=
+def sourceRows (l : LanguageDef.Source) (head : String) :=
   l.rewrites.filter (fun r => Control.LocalStrategy.candidateAt head r)
 def targetRows (t : NativeTable.Table) (stage head : String) :=
   t.rows.filter fun r => (Administration.ControlShape.first stage head).admits r.left
@@ -246,7 +246,7 @@ theorem Site.ready {p m h} (s : Site p m h) (xs : List Pattern)
 
 /-- At each visited port the emitted frame must select the designated child
 and resume in order. With no demanded fields the initial state is the root. -/
-def Site.frames {p m h} (s : Site p m h) (l : LanguageDef) : Bool :=
+def Site.frames {p m h} (s : Site p m h) (l : LanguageDef.Source) : Bool :=
   if s.fields.isEmpty then true else
     ((s.fields.mapM (Physical.readPort s.constructor)).any fun ps =>
       Physical.entry NativeTable.layout l s.constructor ps && Physical.resumes NativeTable.layout l s.constructor 0 ps)
@@ -269,7 +269,7 @@ def site (p : EvaluationLocalWords.Program) (mode head : String) : Except String
 /-- The wrapper adds exactly one continuation to the guest declaration.
 Both sides type-check in that declaration and every output variable was
 present in the matched term. -/
-def Hit.contextOK {a b} (h : Hit a b) (l : LanguageDef) (sort : String) : Bool :=
+def Hit.contextOK {a b} (h : Hit a b) (l : LanguageDef.Source) (sort : String) : Bool :=
   let r := h.arm.rule
   let ctx := r.typeContext
   let free := LanguageDef.WellSorted.FreeTypeContext.ofList ctx
@@ -281,7 +281,7 @@ def Hit.contextOK {a b} (h : Hit a b) (l : LanguageDef) (sort : String) : Bool :
 
 /-- A miss has precisely the variables it reads and a continuation of
 the result sort. Read its argument sorts from the source grammar. -/
-def Miss.contextOK {a b} (m : Miss a b) (l : LanguageDef) (sort : String) : Bool :=
+def Miss.contextOK {a b} (m : Miss a b) (l : LanguageDef.Source) (sort : String) : Bool :=
   let ctx := m.physical.row.typeContext
   let free := LanguageDef.WellSorted.FreeTypeContext.ofList ctx
   decide ((ctx.map Prod.fst).Perm (m.residual.freeFvarNames ++ [m.physical.k])) &&

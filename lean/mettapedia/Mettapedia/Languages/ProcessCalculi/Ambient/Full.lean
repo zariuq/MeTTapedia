@@ -158,7 +158,7 @@ def ambCongRule : RewriteRule where
   distribution and duplication of replication; restriction crossing an ambient boundary; besides the laws of the
   parallel bag
 - **Reductions**: In, Out, Open, ParCong, ResCong and AmbCong -/
-def ambientNuCalc : LanguageDef :=
+def ambientNuCalc : LanguageDef.Source :=
   { name := "MobileAmbientsNu"
     types := ["Proc", "Name"]
     terms := terms
@@ -172,22 +172,22 @@ theorem ambientNuCalc_rewrites :
 /-! ## Admission -/
 
 theorem baseRules_validate :
-    ∀ rule ∈ [inRule, outRule, openRule], LanguageDef.validateRewrite ambientNuCalc rule = [] := by
+    ∀ rule ∈ [inRule, outRule, openRule], LanguageDef.Source.validateRewrite ambientNuCalc rule = [] := by
   intro rule membership
   simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | rule_patterns [inRule, outRule, openRule, ambientNuCalc, terms, prefixRule, amb, par]
 
 theorem contextualRules_validate :
-    ∀ rule ∈ [parCongRule, resCongRule, ambCongRule], LanguageDef.validateRewrite ambientNuCalc rule = [] := by
+    ∀ rule ∈ [parCongRule, resCongRule, ambCongRule], LanguageDef.Source.validateRewrite ambientNuCalc rule = [] := by
   intro rule membership
   simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
@@ -196,12 +196,12 @@ theorem contextualRules_validate :
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (restrictionNilOf restrictionExchangeOf scopeExtrusionOf blockLaws
   replicationUnfoldOf replicationNilOf replicationTwiceOf replicationParOf replicationIdempotentOf replicationLaws) in
 theorem equations_validate :
-    ∀ equation ∈ ambientNuCalc.equations, LanguageDef.validateEquation ambientNuCalc equation = [] := by
+    ∀ equation ∈ ambientNuCalc.equations, LanguageDef.Source.validateEquation ambientNuCalc equation = [] := by
   intro equation membership
   simp only [ambientNuCalc, replicationBlockLaws, blockLaws, replicationLaws, List.map_nil, List.append_nil,
     List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
       first
         | rfl
         | decide
@@ -211,7 +211,7 @@ theorem equations_validate :
 
 /-- The calculus passes the declaration gate. -/
 theorem ambientNuCalc_validate_eq_nil : ambientNuCalc.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -237,7 +237,7 @@ open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (restrictionNilOf restriction
 reduction hypotheses, and each law has the same variables on both sides. -/
 theorem ambientNuCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
     ambientNuCalc.executionFlowErrors modes = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_ruleAndEquationFlows
   · intro rule membership
     rw [ambientNuCalc_rewrites] at membership
     simp only [List.mem_cons, List.not_mem_nil, or_false] at membership
@@ -276,7 +276,7 @@ theorem ambientNuCalc_executionFlowErrors_eq_nil (modes : RelationModeTable) :
 
 /-- The calculus passes the ordered binding-flow gate with no relation mode. -/
 theorem ambientNuCalc_executionAdmissionErrors_eq_nil : ambientNuCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes ambientNuCalc ambientNuCalc_validate_eq_nil
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes ambientNuCalc ambientNuCalc_validate_eq_nil
     (ambientNuCalc_executionFlowErrors_eq_nil [])
 
 end Mettapedia.Languages.ProcessCalculi.Ambient.Full

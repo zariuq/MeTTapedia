@@ -55,7 +55,7 @@ def bindingSpec : RuleBindingSpec := profile.costActivePairBindingSpec sourceBin
 
 def rule : RewriteRule := { profile.costActivePairRewrite with bindings := some bindingSpec }
 
-def language : LanguageDef := { profile.costWholeRedexLanguage with rewrites := [rule] }
+def language : LanguageDef.Source := { profile.costWholeRedexLanguage with rewrites := [rule] }
 
 theorem binding_admitted : admittedFor rule bindingSpec = true := by decide +kernel
 

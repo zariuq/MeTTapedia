@@ -11,7 +11,7 @@ public meta import Mettapedia.Languages.GF.GFRealSyntaxBridge
 Pre-computed structural facts for the authoritative syntax-only GF lane.
 
 `paperSyntaxLang := gfSyntaxLanguageDef paperSig` is the real
-GF→IR→Lean→LanguageDef object for `PaperAmbiguitySig`: only categories and
+GF→IR→Lean→LanguageDef.Source object for `PaperAmbiguitySig`: only categories and
 constructors from the generated grammar, with zero invented equations or
 rewrites.
 
@@ -34,8 +34,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 def paperSig : GrammarSig :=
   Algorithms.GF.Generated.PaperAmbiguitySig.sig
 
-/-- The authoritative syntax-only LanguageDef computed from `PaperAmbiguitySig`. -/
-def paperSyntaxLang : LanguageDef :=
+/-- The authoritative syntax-only LanguageDef.Source computed from `PaperAmbiguitySig`. -/
+def paperSyntaxLang : LanguageDef.Source :=
   gfSyntaxLanguageDef paperSig
 
 /-- Pre-computed category names for `paperSyntaxLang.types`. -/
@@ -98,7 +98,7 @@ private def ensureEq (label : String) (actual expected : String) : IO Unit :=
     (toString paperSyntaxLang.rewrites.length) (toString paperRewriteCount)
 
 #eval do
-  let errs := LanguageDef.validate paperSyntaxLang
+  let errs := LanguageDef.Source.validate paperSyntaxLang
   if errs.isEmpty then
     IO.println "OK: validation clean"
   else

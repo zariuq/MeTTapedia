@@ -25,7 +25,7 @@ open Mettapedia.GSLT.LanguageDef (ValidatedLanguageDef)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.EquationPremiseStability (derivedInstance_forward_of_same_grammar)
 
-private theorem plain_of_core {l : LanguageDef} (ok : isResolved l) {e : Equation}
+private theorem plain_of_core {l : LanguageDef.Source} (ok : isResolved l) {e : Equation}
     (member : e ∈ l.equations) (raw : readsRaw e) : keepsPlace e := by
   simp only [isResolved,Bool.and_eq_true,List.all_eq_true] at ok
   have checked := ok.2 e member
@@ -35,11 +35,11 @@ private theorem plain_of_core {l : LanguageDef} (ok : isResolved l) {e : Equatio
     simp only [readsRaw,b,Option.isNone_some, Bool.false_or,Bool.and_eq_true] at raw
     exact keepsPlace_of_binderFree raw.1.1 raw.1.2 raw.2
 
-private theorem valid_core {l : LanguageDef} (ok : isResolved l) : l.validate = [] := by
+private theorem valid_core {l : LanguageDef.Source} (ok : isResolved l) : l.validate = [] := by
   simp only [isResolved,Bool.and_eq_true,List.isEmpty_iff] at ok
   exact ok.1.1
 
-variable (env : Engine.RelationEnv) {l : LanguageDef} (ok : isResolved l)
+variable (env : Engine.RelationEnv) {l : LanguageDef.Source} (ok : isResolved l)
 
 include ok in
 theorem instanceAt_iff (fuel : Nat) (s t : Pattern) :

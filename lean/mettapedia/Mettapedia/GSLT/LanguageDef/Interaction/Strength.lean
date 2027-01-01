@@ -55,7 +55,7 @@ def patternHead? : Pattern → Option PatternHead
 
 /-- **Second strength.**  Every base rewrite of the language is headed by a
 member of the family. -/
-def BaseRewritesHeadedBy (language : LanguageDef) (family : List PatternHead) : Prop :=
+def BaseRewritesHeadedBy (language : LanguageDef.Source) (family : List PatternHead) : Prop :=
   ∀ rewrite ∈ language.rewrites, IsBaseRewrite rewrite →
     ∃ head ∈ family, patternHead? rewrite.left = some head
 
@@ -166,7 +166,7 @@ end InteractivePresentation
 constructor uses its bare representation and declares the flattening algebra
 with a unit, every pattern sorted
 at its sort is equal to the two-component bag of itself and the unit. -/
-theorem equationEquiv_cut_with_unit {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem equationEquiv_cut_with_unit {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra} {unit : String}
     (algebraRule : AlgebraRule language rule kind algebra)
     (representation : rule.collectionRepresentation = .bare)

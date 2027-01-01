@@ -66,7 +66,7 @@ def radixValidated : ValidatedLanguageDef where
   language := RadixDigitLanguageDef.language
   valid := RadixDigitLanguageDef.language_validate
 
-def combinedLanguage : LanguageDef :=
+def combinedLanguage : LanguageDef.Source :=
   rawCoproduct "ArithmeticTargetMachines" externalSymbols radixSymbols
     ExternalCallMachine.externalCallLanguage RadixDigitLanguageDef.language
 
@@ -93,12 +93,12 @@ private theorem mappedExternalRewrite_validate_of
         rewrite.right.constructorRefs.map fun reference =>
           (externalSymbols.constructor reference.1, reference.2))
     (premiseReferences : ∀ pattern ∈
-      rewrite.premises.flatMap LanguageDef.premisePatterns,
+      rewrite.premises.flatMap LanguageDef.Source.premisePatterns,
       (mapPattern externalSymbols pattern).constructorRefs =
         pattern.constructorRefs.map fun reference =>
           (externalSymbols.constructor reference.1, reference.2))
     (wildcardClean :
-      LanguageDef.validateRulePatterns
+      LanguageDef.Source.validateRulePatterns
         s!"rewrite {(mapRewriteRule externalSymbols rewrite).name}"
         (combinedLanguage.terms.map (·.label))
         (mapTypeContext externalSymbols rewrite.typeContext)
@@ -107,7 +107,7 @@ private theorem mappedExternalRewrite_validate_of
         (mapPattern externalSymbols rewrite.right) = []) :
     combinedLanguage.validateRewrite
       (mapRewriteRule externalSymbols rewrite) = [] := by
-  unfold LanguageDef.validateRewrite at sourceClean ⊢
+  unfold LanguageDef.Source.validateRewrite at sourceClean ⊢
   simp only [List.append_eq_nil_iff] at sourceClean ⊢
   rcases sourceClean with
     ⟨⟨⟨⟨⟨sourceTypesClean, sourcePremiseTypesClean⟩, sourceLeftClean⟩,
@@ -116,7 +116,7 @@ private theorem mappedExternalRewrite_validate_of
   · rw [List.flatMap_eq_nil_iff]
     intro mappedEntry mappedMembership
     obtain ⟨entry, entryMembership, rfl⟩ := List.mem_map.mp mappedMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro mappedName mappedNameMembership
     rw [mapTypeExpr_baseNames] at mappedNameMembership
     obtain ⟨sourceName, sourceNameMembership, rfl⟩ :=
@@ -131,7 +131,7 @@ private theorem mappedExternalRewrite_validate_of
     apply List.mem_append_left
     apply List.mem_map.mpr
     refine ⟨sourceName, ?_, rfl⟩
-    apply LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+    apply LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
       ExternalCallMachine.externalCallLanguage.typeNames
       s!"rewrite {rewrite.name}" entry.2
       ((List.flatMap_eq_nil_iff.mp sourceTypesClean) entry entryMembership)
@@ -139,11 +139,11 @@ private theorem mappedExternalRewrite_validate_of
   · rw [List.flatMap_eq_nil_iff]
     intro mappedType mappedTypeMembership
     change mappedType ∈ (rewrite.premises.map (mapPremise externalSymbols)).flatMap
-      LanguageDef.premiseStepTypeExprs at mappedTypeMembership
+      LanguageDef.Source.premiseStepTypeExprs at mappedTypeMembership
     rw [premiseStepTypeExprs_mapPremises] at mappedTypeMembership
     obtain ⟨sourceType, sourceTypeMembership, rfl⟩ :=
       List.mem_map.mp mappedTypeMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro mappedName mappedNameMembership
     rw [mapTypeExpr_baseNames] at mappedNameMembership
     obtain ⟨sourceName, sourceNameMembership, rfl⟩ :=
@@ -158,7 +158,7 @@ private theorem mappedExternalRewrite_validate_of
     apply List.mem_append_left
     apply List.mem_map.mpr
     refine ⟨sourceName, ?_, rfl⟩
-    apply LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+    apply LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
       ExternalCallMachine.externalCallLanguage.typeNames s!"rewrite {rewrite.name} premise" sourceType
       ((List.flatMap_eq_nil_iff.mp sourcePremiseTypesClean) sourceType
         sourceTypeMembership)
@@ -177,8 +177,8 @@ private theorem mappedExternalRewrite_validate_of
       RadixDigitLanguageDef.language rewrite.right rightReferences sourceRightClean
   · change
       ((rewrite.premises.map (mapPremise externalSymbols)).flatMap
-          LanguageDef.premisePatterns).flatMap
-          (LanguageDef.validatePatternConstructors
+          LanguageDef.Source.premisePatterns).flatMap
+          (LanguageDef.Source.validatePatternConstructors
             s!"rewrite {(mapRewriteRule externalSymbols rewrite).name} premise"
             combinedLanguage.terms) = []
     rw [premisePatterns_mapPremises, List.flatMap_eq_nil_iff]
@@ -207,12 +207,12 @@ private theorem mappedRadixRewrite_validate_of
         rewrite.right.constructorRefs.map fun reference =>
           (radixSymbols.constructor reference.1, reference.2))
     (premiseReferences : ∀ pattern ∈
-      rewrite.premises.flatMap LanguageDef.premisePatterns,
+      rewrite.premises.flatMap LanguageDef.Source.premisePatterns,
       (mapPattern radixSymbols pattern).constructorRefs =
         pattern.constructorRefs.map fun reference =>
           (radixSymbols.constructor reference.1, reference.2))
     (wildcardClean :
-      LanguageDef.validateRulePatterns
+      LanguageDef.Source.validateRulePatterns
         s!"rewrite {(mapRewriteRule radixSymbols rewrite).name}"
         (combinedLanguage.terms.map (·.label))
         (mapTypeContext radixSymbols rewrite.typeContext)
@@ -220,7 +220,7 @@ private theorem mappedRadixRewrite_validate_of
         (mapPattern radixSymbols rewrite.left)
         (mapPattern radixSymbols rewrite.right) = []) :
     combinedLanguage.validateRewrite (mapRewriteRule radixSymbols rewrite) = [] := by
-  unfold LanguageDef.validateRewrite at sourceClean ⊢
+  unfold LanguageDef.Source.validateRewrite at sourceClean ⊢
   simp only [List.append_eq_nil_iff] at sourceClean ⊢
   rcases sourceClean with
     ⟨⟨⟨⟨⟨sourceTypesClean, sourcePremiseTypesClean⟩, sourceLeftClean⟩,
@@ -229,7 +229,7 @@ private theorem mappedRadixRewrite_validate_of
   · rw [List.flatMap_eq_nil_iff]
     intro mappedEntry mappedMembership
     obtain ⟨entry, entryMembership, rfl⟩ := List.mem_map.mp mappedMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro mappedName mappedNameMembership
     rw [mapTypeExpr_baseNames] at mappedNameMembership
     obtain ⟨sourceName, sourceNameMembership, rfl⟩ :=
@@ -244,18 +244,18 @@ private theorem mappedRadixRewrite_validate_of
     apply List.mem_append_right
     apply List.mem_map.mpr
     refine ⟨sourceName, ?_, rfl⟩
-    apply LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+    apply LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
       RadixDigitLanguageDef.language.typeNames s!"rewrite {rewrite.name}"
       entry.2 ((List.flatMap_eq_nil_iff.mp sourceTypesClean) entry entryMembership)
       sourceNameMembership
   · rw [List.flatMap_eq_nil_iff]
     intro mappedType mappedTypeMembership
     change mappedType ∈ (rewrite.premises.map (mapPremise radixSymbols)).flatMap
-      LanguageDef.premiseStepTypeExprs at mappedTypeMembership
+      LanguageDef.Source.premiseStepTypeExprs at mappedTypeMembership
     rw [premiseStepTypeExprs_mapPremises] at mappedTypeMembership
     obtain ⟨sourceType, sourceTypeMembership, rfl⟩ :=
       List.mem_map.mp mappedTypeMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro mappedName mappedNameMembership
     rw [mapTypeExpr_baseNames] at mappedNameMembership
     obtain ⟨sourceName, sourceNameMembership, rfl⟩ :=
@@ -270,7 +270,7 @@ private theorem mappedRadixRewrite_validate_of
     apply List.mem_append_right
     apply List.mem_map.mpr
     refine ⟨sourceName, ?_, rfl⟩
-    apply LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
+    apply LanguageDef.Source.baseName_mem_of_validateTypeExpr_eq_nil
       RadixDigitLanguageDef.language.typeNames s!"rewrite {rewrite.name} premise" sourceType
       ((List.flatMap_eq_nil_iff.mp sourcePremiseTypesClean) sourceType
         sourceTypeMembership)
@@ -289,8 +289,8 @@ private theorem mappedRadixRewrite_validate_of
       RadixDigitLanguageDef.language rewrite.right rightReferences sourceRightClean
   · change
       ((rewrite.premises.map (mapPremise radixSymbols)).flatMap
-          LanguageDef.premisePatterns).flatMap
-          (LanguageDef.validatePatternConstructors
+          LanguageDef.Source.premisePatterns).flatMap
+          (LanguageDef.Source.validatePatternConstructors
             s!"rewrite {(mapRewriteRule radixSymbols rewrite).name} premise"
             combinedLanguage.terms) = []
     rw [premisePatterns_mapPremises, List.flatMap_eq_nil_iff]
@@ -315,7 +315,7 @@ private theorem mappedExternalRewrites_validate :
         (mapRewriteRule externalSymbols rewrite) = [] := by
   intro rewrite membership
   have sourceClean :=
-    LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+    LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
       ExternalCallMachine.externalCallLanguage
       ExternalCallMachine.externalCallLanguage_validate rewrite membership
   change rewrite ∈ ExternalCallMachine.externalCallLanguageTransitions at membership
@@ -355,11 +355,11 @@ private theorem mappedExternalRewrites_validate :
         ExternalCallMachine.returnResourceFaultTransition,
         RadixDigitLanguageDef.language, RadixDigitLanguageDef.terms,
         RadixDigitLanguageDef.instructionTerms, RadixDigitLanguageDef.ctor,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-        LanguageDef.premiseFvarNames,
-        LanguageDef.premiseProducedFvarNames, LanguageDef.premiseLocallyScoped,
-        LanguageDef.premiseForAllParams, Pattern.constructorRefs,
+        LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+        LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+        LanguageDef.Source.premiseFvarNames,
+        LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseLocallyScoped,
+        LanguageDef.Source.premiseForAllParams, Pattern.constructorRefs,
         Pattern.constructorRefsList, Pattern.freeFvarNames,
         Pattern.isWellScoped, Pattern.isWellScopedAt,
         Pattern.isWellScopedListAt]
@@ -372,7 +372,7 @@ private theorem mappedRadixRewrites_validate :
         (mapRewriteRule radixSymbols rewrite) = [] := by
   intro rewrite membership
   have sourceClean :=
-    LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+    LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
       RadixDigitLanguageDef.language RadixDigitLanguageDef.language_validate
       rewrite membership
   change rewrite ∈ RadixDigitLanguageDef.transitions at membership
@@ -403,11 +403,11 @@ private theorem mappedRadixRewrites_validate :
         RadixDigitLanguageDef.resourceFaultTransition,
         RadixDigitLanguageDef.missingProgramCounterTransition,
         RadixDigitLanguageDef.fuelExhaustedTransition,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-        LanguageDef.premiseFvarNames,
-        LanguageDef.premiseProducedFvarNames, LanguageDef.premiseLocallyScoped,
-        LanguageDef.premiseForAllParams, Pattern.constructorRefs,
+        LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+        LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+        LanguageDef.Source.premiseFvarNames,
+        LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseLocallyScoped,
+        LanguageDef.Source.premiseForAllParams, Pattern.constructorRefs,
         Pattern.constructorRefsList, Pattern.freeFvarNames,
         Pattern.isWellScoped, Pattern.isWellScopedAt,
         Pattern.isWellScopedListAt]
@@ -415,7 +415,7 @@ private theorem mappedRadixRewrites_validate :
 set_option maxHeartbeats 16000000 in
 set_option maxRecDepth 100000 in
 theorem combinedLanguage_validate : combinedLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
   · unfold combinedLanguage rawCoproduct renameLanguage externalSymbols radixSymbols tag
     decide +kernel
   · unfold combinedLanguage rawCoproduct renameLanguage externalSymbols radixSymbols tag
@@ -430,7 +430,7 @@ theorem combinedLanguage_validate : combinedLanguage.validate = [] := by
     decide +kernel
   · unfold combinedLanguage rawCoproduct renameLanguage externalSymbols radixSymbols tag
     decide +kernel
-  · unfold LanguageDef.rewriteRowsValid
+  · unfold LanguageDef.Source.rewriteRowsValid
     simp only [List.all_eq_true]
     intro rewrite membership
     apply List.isEmpty_iff.mpr
@@ -514,50 +514,50 @@ theorem compatibility :
   leftRewritesRooted := externalRewritesRooted
   rightRewritesRooted := radixRewritesRooted
   typeNamesNodup :=
-    LanguageDef.typeNames_nodup_of_validate_eq_nil combinedLanguage
+    LanguageDef.Source.typeNames_nodup_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
   constructorNamesNodup :=
-    LanguageDef.constructorLabels_nodup_of_validate_eq_nil combinedLanguage
+    LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
   equationNamesNodup :=
-    LanguageDef.equationNames_nodup_of_validate_eq_nil combinedLanguage
+    LanguageDef.Source.equationNames_nodup_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
   rewriteNamesNodup :=
-    LanguageDef.rewriteNames_nodup_of_validate_eq_nil combinedLanguage
+    LanguageDef.Source.rewriteNames_nodup_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
   leftTermsStable := by
     intro term membership
-    apply LanguageDef.validateTerm_eq_nil_of_validate_eq_nil combinedLanguage
+    apply LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
     exact List.mem_append_left _
       (List.mem_map.mpr ⟨term, membership, rfl⟩)
   rightTermsStable := by
     intro term membership
-    apply LanguageDef.validateTerm_eq_nil_of_validate_eq_nil combinedLanguage
+    apply LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
     exact List.mem_append_right _
       (List.mem_map.mpr ⟨term, membership, rfl⟩)
   leftEquationsStable := by
     intro equation membership
-    apply LanguageDef.validateEquation_eq_nil_of_validate_eq_nil combinedLanguage
+    apply LanguageDef.Source.validateEquation_eq_nil_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
     exact List.mem_append_left _
       (List.mem_map.mpr ⟨equation, membership, rfl⟩)
   rightEquationsStable := by
     intro equation membership
-    apply LanguageDef.validateEquation_eq_nil_of_validate_eq_nil combinedLanguage
+    apply LanguageDef.Source.validateEquation_eq_nil_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
     exact List.mem_append_right _
       (List.mem_map.mpr ⟨equation, membership, rfl⟩)
   leftRewritesStable := by
     intro rewrite membership
-    apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil combinedLanguage
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
     exact List.mem_append_left _
       (List.mem_map.mpr ⟨rewrite, membership, rfl⟩)
   rightRewritesStable := by
     intro rewrite membership
-    apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil combinedLanguage
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil combinedLanguage
       combinedLanguage_validate
     exact List.mem_append_right _
       (List.mem_map.mpr ⟨rewrite, membership, rfl⟩)

@@ -33,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `OCamlIR.module`, read from its module source. -/
-def ocamlIR : LanguageDef := module_language_view% OCamlIR.language.toOption
+def ocamlIR : LanguageDef.Source := module_language_view% OCamlIR.language.toOption
 
 theorem ocamlIR_loaded : OCamlIR.language.toOption = some ocamlIR := by decide +kernel
 

@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.Syntax.ScopedMatching
 /-!
 # The scoped matcher's contextual-dependency boundary
 
-All schemas and targets use the existing LanguageDef-derived signature.
+All schemas and targets use the existing LanguageDef.Source-derived signature.
 Actual matching results are compared with actual instantiation witnesses.
 These controls exercise whole-slot, subset and permuted dependencies, while
 including recursive rigid operators beneath accumulated binders.

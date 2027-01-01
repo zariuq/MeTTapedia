@@ -104,15 +104,15 @@ theorem Fits.comp {r s : Route} {a : Call} (left : r.Fits a)
     exact List.ne_nil_of_mem (List.mem_flatMap.mpr ⟨c,hit,mem⟩)
   · exact follow_expand s _ _ _ left.2 next
 
-inductive Sends (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) : Call → Prop
+inductive Sends (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) : Call → Prop
   | node {c : Call} {ms : List Mark} :
       read v E L c = some ms →
       (∀ f ∈ r.phases, read v F K (f.plan.send c) = some (ms.map f.mark)) →
       r.Fits c →
       (∀ d ∈ calls ms, Sends v r E L F K d) → Sends v r E L F K c
 
-variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef}
+variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef.Source}
   {a : Call} {r s : Route} {f : Image} {ms : List Mark}
 
 namespace Sends
@@ -191,8 +191,8 @@ theorem via_iff :
         exact moved
       · exact ⟨by simp [steps,via],by simp [steps,via,follow,Plan.send]⟩
 
-def visit (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) : Nat → Call → Bool
+def visit (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) : Nat → Call → Bool
   | 0,_ => false
   | n+1,c =>
     match read v E L c with
@@ -201,8 +201,8 @@ def visit (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef)
         r.phases.all (fun f => decide (read v F K (f.plan.send c) = some (ms.map f.mark))) &&
         (calls ms).all (visit v r E L F K n)
 
-def accepts (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (c : Call) :=
+def accepts (v : View) (r : Route) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (c : Call) :=
   visit v r E L F K (height c.proof) c
 
 theorem verified {n : Nat} (yes : visit v r E L F K n a) : Sends v r E L F K a := by

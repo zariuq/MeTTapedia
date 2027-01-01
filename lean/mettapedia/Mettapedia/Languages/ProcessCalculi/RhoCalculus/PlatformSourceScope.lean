@@ -172,7 +172,7 @@ theorem drop_chain_sortedParts (step : Nat) :
 /-! ## The atoms, and the scope -/
 
 /-- The presentation, at the one arity the chain uses. -/
-abbrev platform : LanguageDef := rhoPlatform [2]
+abbrev platform : LanguageDef.Source := rhoPlatform [2]
 
 /-- The two part predicates: "is the terminated process, as a part" and "is the
 output, as a part".  A part is a one-element composition, because that is how

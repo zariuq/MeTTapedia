@@ -113,14 +113,14 @@ theorem routeRule_direct {rule : GrammarRule} (direct : DirectOrder rule) (child
 
 /-- The declared AST is related to the syntax-order AST by actual routing at
 all nodes. Source trees and their spans may be retained separately. -/
-inductive Routed (language : LanguageDef) : Pattern → Pattern → Prop where
+inductive Routed (language : LanguageDef.Source) : Pattern → Pattern → Prop where
   | node (rule : GrammarRule) (member : rule ∈ language.terms)
       (syntaxChildren children arguments : List Pattern)
       (subtrees : List.Forall₂ (Routed language) syntaxChildren children)
       (routed : routeRule rule children = some arguments) :
       Routed language (.apply rule.label syntaxChildren) (.apply rule.label arguments)
 
-theorem derives_routed_self {language : LanguageDef}
+theorem derives_routed_self {language : LanguageDef.Source}
     (direct : ∀ rule ∈ language.terms, DirectOrder rule)
     {sort : String} {tokens : List String} {tree : Pattern}
     (derived : Derives language sort tokens tree) : Routed language tree tree := by

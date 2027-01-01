@@ -49,7 +49,7 @@ def underLam : RewriteRule where
   premises := [.congruence (.fvar "B") (.fvar "C")]
   typeContext := [("B",term),("C",term)]
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { declaredPremiseLanguage with name := "ScopedOutput", rewrites := [copy, underLam], terms :=
     { label := "Lam", category := "Term", params := [.abstractionNamed none "body" (.arrow term term)],
       syntaxPattern := [.terminal "lam", .nonTerminal "body"] } :: declaredPremiseLanguage.terms }
@@ -116,11 +116,11 @@ theorem modal_separation :
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../artifacts/oslf-languages/ScopedOutput.module"
 
-def loaded : Option LanguageDef :=
+def loaded : Option LanguageDef.Source :=
   ((moduleInput ScopedOutput.library ScopedOutput.module none).toOption.bind fun input =>
     match input with
     | .observation _ => none
-    | .ordinary l => some l)
+    | .ordinary reading => some reading.presentation)
 
 def fromFile (i : Nat) : Option Answer :=
   (readQuestion (moduleInput ScopedOutput.library ScopedOutput.module none)
@@ -129,7 +129,7 @@ def fromFile (i : Nat) : Option Answer :=
 
 /-- The file leaves variable occurrences implicit. Its core installs the
 occurrences explicitly, including the scope of the congruence premise. -/
-def authored : LanguageDef :=
+def authored : LanguageDef.Source :=
   { language with «rewrites» := [{ copy with «bindings» := none }, underLam] }
 
 /-- The legacy path also captures when the surface leaves the binding
@@ -173,7 +173,7 @@ theorem raw_not_preserved :
   rw [raw_saturated] at later
   exact (by decide : lam preserved ∉ [lam captured]) later
 
-def core : Option LanguageDef := authored.toCore.toOption.map (·.language)
+def core : Option LanguageDef.Source := authored.toCore.toOption.map (·.language)
 
 -- These controls exercise the file reader and both public query spellings.
 #guard loaded == core && loaded.isSome

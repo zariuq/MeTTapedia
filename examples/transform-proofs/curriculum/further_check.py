@@ -53,7 +53,7 @@ def check(path, work, header=None):
 
         s = read_source(path.read_text())
         f, k, _ = native_run(
-            s, WORKSPACE / "hyperon/cetta-megalodon-source-20261104/cetta", work, measure=True
+            s, WORKSPACE / "hyperon/lean-arena/cetta", work, measure=True
         )
         mm = Receiver(s, f, WORKSPACE / "repos/Micromath", work)
         root = mm.proof("involution")
@@ -64,7 +64,7 @@ def check(path, work, header=None):
         bad = read_source(
             path.read_text().replace("(= (twice x y) (f x y))", "(= (twice x y) (f y x))")
         )
-        f, _, _ = native_run(bad, WORKSPACE / "hyperon/cetta-megalodon-source-20261104/cetta", work)
+        f, _, _ = native_run(bad, WORKSPACE / "hyperon/lean-arena/cetta", work)
         assert not any(t[0] == "proved" for t in f)
         return [
             f"involution: 4 proof characters, {k} firings; stock Micromath used {len(mm.instructions)} slots"

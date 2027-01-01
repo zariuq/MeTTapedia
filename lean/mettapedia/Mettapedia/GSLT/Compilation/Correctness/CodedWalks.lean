@@ -129,7 +129,7 @@ open Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic (TuplesComputable list_code_i
 open ScopedPremiseCorrespondence
 open SchematicEnumeration (listing listing_computable stepValid_iff_listed witnessTarget_injective)
 
-variable (env : I → RelationEnv) (lang : I → LanguageDef)
+variable (env : I → RelationEnv) (lang : I → LanguageDef.Source)
 
 /-- One actual return of the schematic Transform program when internal
 calls use the written endpoints. -/
@@ -170,11 +170,11 @@ variable [Coded I]
 providers and rule bodies at different stages, including an infinite
 index of stages. Each catalogue entry is an ordinary public language. -/
 theorem catalogue (relations : TuplesComputable env)
-    (base : LanguageDef) (languages : List LanguageDef)
+    (base : LanguageDef.Source) (languages : List LanguageDef.Source)
     {select : I → ℕ} (choice : CodeComputable select)
     (atStage : ∀ i, lang i = languages.getD (select i) base) :
     CodeComputable₂ (offers env lang) := by
-  let reader (L : LanguageDef) (x : ℕ × I × Pattern) := listing env L x.2.1 x.1 x.2.2
+  let reader (L : LanguageDef.Source) (x : ℕ × I × Pattern) := listing env L x.2.1 x.1 x.2.2
   have one (L) : CodeComputable (reader L) :=
     (listing_computable env L relations).comp
       (pair (fst.comp snd) (pair fst (snd.comp snd)))
@@ -202,7 +202,7 @@ theorem enumerable (effective : CodeComputable₂ (offers env lang)) :
   · rintro ⟨n,h⟩
     exact spec.sound n p h
 
-theorem fixed_language (relations : TuplesComputable env) (L : LanguageDef) :
+theorem fixed_language (relations : TuplesComputable env) (L : LanguageDef.Source) :
     EnumerableOnCodes (fun (s : I × Pattern) (p : Record) =>
       Walk (Returns env (fun _ => L) s.1) s.2 p.2 p.1) :=
   enumerable env _ (catalogue env _ relations L [] (const 0) (fun _ => rfl))
@@ -422,7 +422,7 @@ open Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic (TuplesComputable)
 
 theorem plain_computable
     (relations : TuplesComputable (fun k => (D.stage k).provider))
-    (base : LanguageDef) (languages : List LanguageDef)
+    (base : LanguageDef.Source) (languages : List LanguageDef.Source)
     {select : J → ℕ} (choice : CodeComputable select)
     (atStage : ∀ k, (D.stage k).language = languages.getD (select k) base) :
     CodeComputable₂ (plain D) := by
@@ -437,7 +437,7 @@ The route program and tuple providers must be uniform in the stage. -/
 theorem catalogue_iff [IsFiltered J] (focus : J → ℕ → Bool) (covers : Cofinal probes)
     (prepare : CodeComputable₂ (request D probes))
     (relations : TuplesComputable (fun k => (D.stage k).provider))
-    (base : LanguageDef) (languages : List LanguageDef)
+    (base : LanguageDef.Source) (languages : List LanguageDef.Source)
     {select : J → ℕ} (choice : CodeComputable select)
     (atStage : ∀ k, (D.stage k).language = languages.getD (select k) base)
     (free : ∀ k, (D.stage k).language.isEquationFree = true) :
@@ -586,7 +586,7 @@ contraction tracker follows from the tuple program and the catalogue.
 There may be equations on either side of every contraction. -/
 theorem catalogue_contractions
     (relations : TuplesComputable (fun k => (D.stage k).provider))
-    (base : LanguageDef) (languages : List LanguageDef)
+    (base : LanguageDef.Source) (languages : List LanguageDef.Source)
     {select : J → ℕ} (choice : CodeComputable select)
     (atStage : ∀ k, (D.stage k).language = languages.getD (select k) base)
     (written : ∀ k, (D.stage k).reading = .presentation ∨
@@ -611,7 +611,7 @@ is necessary and sufficient for an effective listing of all local logs.
 No normalization algorithm for the equations is required. -/
 theorem catalogue_histories
     (relations : TuplesComputable (fun k => (D.stage k).provider))
-    (base : LanguageDef) (languages : List LanguageDef)
+    (base : LanguageDef.Source) (languages : List LanguageDef.Source)
     {select : J → ℕ} (choice : CodeComputable select)
     (atStage : ∀ k, (D.stage k).language = languages.getD (select k) base)
     (written : ∀ k, (D.stage k).reading = .presentation ∨

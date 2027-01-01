@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Framework.SuccessorFrontier
 /-!
 # Execution and observation specifications for authored GSLT commands
 
-The existing command LanguageDef generates a GSLT under its chosen relation
+The existing command LanguageDef.Source generates a GSLT under its chosen relation
 environment. Its root executor is already proved adequate for that authored
 step relation. The shared frontier lemmas therefore give exact Boolean
 diamond, forward-box and quiescence observations of the same GSLT.
@@ -126,7 +126,7 @@ open Mettapedia.OSLF.Framework.ScopedTypeSynthesis
 /-- The root query realizes the canonical language diamond once the
 authored structure makes that query complete. -/
 theorem language_frontier_any_iff_diamond
-    (relations : RelationEnv) (lang : LanguageDef)
+    (relations : RelationEnv) (lang : LanguageDef.Source)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (test : Pattern → Bool) (state : Pattern) :
@@ -138,7 +138,7 @@ theorem language_frontier_any_iff_diamond
     test state
 
 theorem language_frontier_all_iff_forwardBox
-    (relations : RelationEnv) (lang : LanguageDef)
+    (relations : RelationEnv) (lang : LanguageDef.Source)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (test : Pattern → Bool) (state : Pattern) :
@@ -151,7 +151,7 @@ theorem language_frontier_all_iff_forwardBox
     test state
 
 theorem language_frontier_nil_iff_normal
-    (relations : RelationEnv) (lang : LanguageDef)
+    (relations : RelationEnv) (lang : LanguageDef.Source)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (state : Pattern) :
@@ -218,7 +218,7 @@ def advanceVector : RewriteRule :=
     left := vector ready
     right := vector (.fvar "next") }
 
-def guest : LanguageDef :=
+def guest : LanguageDef.Source :=
   { name := "conditional-vector-binding-control"
     types := [TypeDecl.plain "State"]
     terms :=
@@ -250,7 +250,7 @@ theorem conditional_binder_vector_frontier :
       [vector done, vector done] := by decide +kernel
 
 theorem guest_validates : guest.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   all_goals decide +kernel
 
 theorem duplicate_command_answers :
@@ -259,7 +259,7 @@ theorem duplicate_command_answers :
       language (atPattern stage ready) =
         [atPattern stage done, atPattern stage done] := by decide +kernel
 
-def bagGuest : LanguageDef :=
+def bagGuest : LanguageDef.Source :=
   { guest with terms := guest.terms ++
       [{ label := "Bag", category := "State",
          params := [.simple "elements" (.collection .hashBag (.base "State"))],
@@ -287,7 +287,7 @@ def stateAlias : Equation :=
   { name := "alias", typeContext := [], premises := [],
     left := atom "Alias", right := ready }
 
-def equationalGuest : LanguageDef :=
+def equationalGuest : LanguageDef.Source :=
   { guest with equations := [stateAlias] }
 
 theorem alias_root_empty :
@@ -328,7 +328,7 @@ def advance : RewriteRule :=
 def underBox : RewriteRule :=
   { name := "under-box", typeContext := [], premises := [.congruence ready done],
     left := box ready, right := box done }
-def guest : LanguageDef :=
+def guest : LanguageDef.Source :=
   { name := "recursive-premise-control", types := ["State"],
     terms := [{ label := "Ready", category := "State", params := [], syntaxPattern := [] },
       { label := "Done", category := "State", params := [], syntaxPattern := [] },
@@ -337,7 +337,7 @@ def guest : LanguageDef :=
     equations := [], rewrites := [advance, underBox] }
 
 theorem guest_validates : guest.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   all_goals decide +kernel
 
 theorem guest_equation_free : guest.isEquationFree = true := by decide +kernel

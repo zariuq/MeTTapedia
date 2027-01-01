@@ -234,7 +234,7 @@ theorem labeledRootStep_step
     Step (engineBasePremises RelationEnv.empty) metamathCore p q := by
   exact ⟨1, mem_rewriteAt_iff_stepAt.mp (labeledRootStep_mem_rewriteAt h)⟩
 
-/-! ## LanguageDef acceptance layer -/
+/-! ## LanguageDef.Source acceptance layer -/
 
 /-- One-step authored Metamath reduction in the least contextual relation. -/
 abbrev LanguageDefStep (p q : Pattern) : Prop :=

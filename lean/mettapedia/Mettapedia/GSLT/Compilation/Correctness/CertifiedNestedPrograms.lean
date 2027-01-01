@@ -40,7 +40,7 @@ def query (name head : String) : RewriteRule :=
   ⟨name,[("x",T)],[.relationQuery head [.fvar "x"]],.apply "Ask" [.fvar "x"],constant "Done",none⟩
 
 def language (name : String) (init : GrammarRule) (steps : List RewriteRule) :=
-  LanguageDef.ofCore name [.plain "T"] [init,symbol "B" "b",ask,symbol "Done" "done"] [] steps
+  LanguageDef.Source.ofRows name [.plain "T"] [init,symbol "B" "b",ask,symbol "Done" "done"] [] steps
 
 def witness (i : Nat) := Witness.rule i [] []
 def chain (x : Pattern) (i : Nat) : Chain Witness := [((T,x),witness i,(T,B))]
@@ -48,7 +48,7 @@ def reflexive (x : Pattern) : Lines := [(.conv x x,.refl)]
 
 namespace Phase
 
-def program : Phase → LanguageDef
+def program : Phase → LanguageDef.Source
   | .early => Transfers.language "Transfers.Early" (symbol "A" "a")
       [simple "First" A,simple "Again" A,query "Use" "valid"]
   | .late => Transfers.language "Transfers.Late" (symbol "C" "c")

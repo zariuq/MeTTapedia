@@ -262,7 +262,7 @@ def equations : List Equation := [
       (row (a "re:save" [a "re:close" [v "at"], v "g", a "End", v "k"])
         (emitAcc (v "p") (a "re:close" [v "at"]) (a "re:body" [v "at"]) (v "tail"))))]
 
-def theory : LanguageDef where
+def theory : LanguageDef.Source where
   name := "RegexSelectionCompilerV1"
   types := [⟨"ReValue", .builtinString⟩]
   terms := terms
@@ -271,7 +271,7 @@ def theory : LanguageDef where
 
 open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
-def authored : LanguageDef := languageDef! {
+def authored : LanguageDef.Source := languageDef! {
   name : "RegexSelectionCompilerV1"
   types { ![str] as ReValue }
   terms {
@@ -487,13 +487,13 @@ def authored : LanguageDef := languageDef! {
 
 theorem authored_exact : authored = theory := rfl
 
-def portableText : String := Text.render (Portable.coreCodec.encode authored)
+def portableText : String := Text.render (Portable.sourceCodec.encode authored)
 
-def readPortable? (source : String) : Option LanguageDef :=
-  (Text.read? source).bind Portable.coreCodec.decode
+def readPortable? (source : String) : Option LanguageDef.Source :=
+  (Text.read? source).bind Portable.sourceCodec.decode
 
 theorem portable_recovery : readPortable? portableText = some theory := by
-  simp [readPortable?, portableText, Portable.coreCodec.decode_encode, authored_exact]
+  simp [readPortable?, portableText, Portable.sourceCodec.decode_encode, authored_exact]
 
 theorem equation_count : theory.equations.length = 58 := by decide
 theorem term_count : theory.terms.length = 50 := by decide

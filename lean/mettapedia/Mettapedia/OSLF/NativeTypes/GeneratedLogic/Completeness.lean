@@ -72,10 +72,10 @@ theorem subset_of_addNew_eq {seen terms : List Pattern} (same : addNew seen term
 
 /-! ## Growing a region -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
 
 /-- What a term adds to a region: its listed successors when it is a state, and its parts. -/
-abbrev nextTerms (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (state : Pattern) : List Pattern :=
+abbrev nextTerms (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (state : Pattern) : List Pattern :=
   (if isStateBool state then (ScopedSearch.steps relEnv language fuel state).map (·.2) else []) ++ shapeParts state
 
 theorem grow_succ (term : Pattern) (rounds : ℕ) :
@@ -92,7 +92,7 @@ theorem grow_nodup (term : Pattern) : ∀ rounds, (grow relEnv language fuel ter
 
 /-- **A closure of a term**: a list that contains it, the listed successors of each of its states, and the
 parts of each of its terms. -/
-structure Closure (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (term : Pattern)
+structure Closure (relEnv : RelationEnv) (language : LanguageDef.Source) (fuel : ℕ) (term : Pattern)
     (closure : List Pattern) : Prop where
   start : term ∈ closure
   closed : ∀ state ∈ closure, ∀ other ∈ nextTerms relEnv language fuel state, other ∈ closure

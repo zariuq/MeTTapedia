@@ -35,7 +35,7 @@ mutual
   the only non-structural field: it retains safety at the current `available`,
   rather than asking for a class-wide root-footprint law. -/
   inductive ReflectiveSupportOccurrenceValuesSafeAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       {binderImage : TypeExpr → TypeExpr}
@@ -198,7 +198,7 @@ mutual
 
   /-- Argument-spine companion to occurrence-local assignment safety. -/
   inductive ReflectiveArgumentsSupportOccurrenceValuesSafeAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       {binderImage : TypeExpr → TypeExpr}
@@ -250,7 +250,7 @@ mutual
 
   /-- Collection-spine companion to occurrence-local assignment safety. -/
   inductive ReflectiveElementsSupportOccurrenceValuesSafeAt
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport : ContextSupport.Support}
       {profile : ReflectionProfile}
       {binderImage : TypeExpr → TypeExpr}
@@ -301,7 +301,7 @@ end
 exact reflection profile.  In particular, evidence indexed by one profile
 cannot launder a value-safety certificate produced for another profile. -/
 theorem ReflectiveSupportOccurrenceValuesSafeAt.fvar_valueSafe_at_carrierProfile
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {typingSupport inputSupport outputSupport : ContextSupport.Support}
     {profile : ReflectionProfile}
     (assignment : SupportedAssignment language source target typingSupport)
@@ -328,7 +328,7 @@ mutual
   substitution.  Unlike the class-level theorem, this result never inserts an
   unverified ambient coeffect prefix into an assignment value. -/
   theorem HasType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtOccurrences
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {bound available : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       {typed : HasType language source bound pattern type}
@@ -478,7 +478,7 @@ mutual
   termination_by 3 * sizeOf pattern + 2
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtOccurrences
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {bound available : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
@@ -523,7 +523,7 @@ mutual
   termination_by 3 * sizeOf arguments + 1
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.substitutePreservingReflectiveSupportAtOccurrences
-      {language : LanguageDef} {source target : FreeTypeContext}
+      {language : LanguageDef.Source} {source target : FreeTypeContext}
       {typingSupport inputSupport outputSupport : ContextSupport.Support}
       {bound available : List TypeExpr}
       {elements : List Pattern} {elementType : TypeExpr}
@@ -595,7 +595,7 @@ theorem occurrenceCanarySourceLookup (valueType : TypeExpr) :
       some (.arrow valueType valueType) := by
   simp [occurrenceCanarySourceFree]
 
-def occurrenceCanaryAssignment (language : LanguageDef)
+def occurrenceCanaryAssignment (language : LanguageDef.Source)
     (valueType : TypeExpr) : SupportedAssignment language
       (occurrenceCanarySourceFree valueType)
       (occurrenceCanaryTargetFree valueType) occurrenceCanaryTypingSupport where
@@ -611,21 +611,21 @@ def occurrenceCanaryAssignment (language : LanguageDef)
       exact .lambda (.fvar (by simp [occurrenceCanaryTargetFree]))
     · simp [occurrenceCanarySourceFree, selected] at lookup
 
-theorem occurrenceCanarySourceTyped (language : LanguageDef)
+theorem occurrenceCanarySourceTyped (language : LanguageDef.Source)
     (valueType : TypeExpr) :
     HasType language (occurrenceCanarySourceFree valueType) []
       (.fvar "source") (.arrow valueType valueType) :=
   .fvar (occurrenceCanarySourceLookup valueType)
 
 theorem occurrenceCanarySourceSafe (profile : ReflectionProfile)
-    (language : LanguageDef) (valueType : TypeExpr) :
+    (language : LanguageDef.Source) (valueType : TypeExpr) :
     (occurrenceCanarySourceTyped language valueType).ReflectiveSupportSafeAt
       profile occurrenceCanaryInputSupport [] id :=
   .fvar (by simp [occurrenceCanarySourceFree]) []
     ⟨[], by simp [occurrenceCanaryInputSupport]⟩
 
 theorem occurrenceCanaryAligned (profile : ReflectionProfile)
-    (language : LanguageDef) (valueType : TypeExpr) :
+    (language : LanguageDef.Source) (valueType : TypeExpr) :
     ReflectiveSupportSubstitutionAlignedAt occurrenceCanaryTypingSupport
       (occurrenceCanarySourceSafe profile language valueType) :=
   .fvar (lookup := occurrenceCanarySourceLookup valueType)
@@ -634,7 +634,7 @@ theorem occurrenceCanaryAligned (profile : ReflectionProfile)
       occurrenceCanaryInputSupport]⟩
 
 private theorem occurrenceCanaryValueSafe (profile : ReflectionProfile)
-    (language : LanguageDef) (valueType : TypeExpr) :
+    (language : LanguageDef.Source) (valueType : TypeExpr) :
     ((occurrenceCanaryAssignment language valueType).typed
       (by simp [occurrenceCanarySourceFree] :
         occurrenceCanarySourceFree valueType "source" =
@@ -658,7 +658,7 @@ private theorem occurrenceCanaryValueSafe (profile : ReflectionProfile)
 occurrence even though the lambda's free target name has nonempty support and
 that support is not a suffix of the assignment value's root availability. -/
 theorem lambdaValue_substitution_succeeds_without_rootFootprint
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (valueType : TypeExpr) :
     (∃ outputTyped : HasType language (occurrenceCanaryTargetFree valueType) []
         (ReflectiveContextSupport.substituteAt profile
@@ -685,7 +685,7 @@ theorem lambdaValue_substitution_succeeds_without_rootFootprint
     simp [occurrenceCanaryInputSupport, occurrenceCanaryOutputSupport] at lengths
 
 theorem lambdaValue_not_safe_when_localSupport_tooLarge
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (marker valueType : TypeExpr) :
     ¬ ((occurrenceCanaryAssignment language valueType).typed
       (occurrenceCanarySourceLookup valueType)).ReflectiveSupportSafeAt
@@ -715,7 +715,7 @@ at its inner free-name occurrence.  The carrier projection exposes safety at
 the carrier's own profile, so evidence from another profile cannot be used to
 fill this gap. -/
 theorem lambdaValue_not_occurrenceSafe_when_localSupport_tooLarge
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (marker valueType : TypeExpr) :
     ¬ ReflectiveSupportOccurrenceValuesSafeAt
       (profile := profile) (binderImage := id)

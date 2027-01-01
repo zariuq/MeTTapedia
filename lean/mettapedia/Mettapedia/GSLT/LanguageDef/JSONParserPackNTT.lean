@@ -55,7 +55,7 @@ def halted (outcome : Pattern) : Pattern :=
 /-- Backend-neutral operational ParserPack target.  `Forest` is deliberately
 not quotiented to one tree: ambiguity and derivation multiplicity remain in
 the authored result. -/
-def parserPack : LanguageDef := {
+def parserPack : LanguageDef.Source := {
   name := "ParserPack"
   types := [
     "Grammar", "Input", "Worklist", "Forest", "Fuel", "Diagnostic",
@@ -323,7 +323,7 @@ theorem empty_environment_does_not_complete :
 /-- JSON values preserve exact number lexemes and object-member occurrence
 identity.  Map, first-wins, last-wins, and duplicate-rejecting views are later
 explicit projections rather than constructors of this carrier. -/
-def jsonValue : LanguageDef := {
+def jsonValue : LanguageDef.Source := {
   name := "OccurrencePreservingJSON"
   types := [
     { name := "Bool", carrier := .builtinBool },

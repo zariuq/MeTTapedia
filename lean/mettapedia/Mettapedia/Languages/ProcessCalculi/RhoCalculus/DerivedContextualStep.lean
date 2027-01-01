@@ -13,7 +13,7 @@ public import Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
 /-!
 # Rho contextual reduction derived from the authored rules
 
-The canonical rho `LanguageDef` already authors `Comm` and `ParCong`.
+The canonical rho `LanguageDef.Source` already authors `Comm` and `ParCong`.
 This module instantiates the generic least contextual relation and records its
 paper boundary: parallel-bag closure is admitted, while free Drop, quotation
 descent, and finite-set descent are not.
@@ -684,7 +684,7 @@ theorem rhoStepAt_sound
             inductionHypothesis innerTyped innerStep)
 
 /-- Unbounded form: the least finite contextual relation compiled from the
-authored rho `LanguageDef` is sound for the established `COMM`/`PAR`/`EQUIV` relation on the
+authored rho `LanguageDef.Source` is sound for the established `COMM`/`PAR`/`EQUIV` relation on the
 derived well-sorted carrier. -/
 theorem rhoStep_sound
     {free : FreeSortContext} {bound : List String}

@@ -23,7 +23,7 @@ a theory and no entry.
 - **Sorts that constructors use and nothing declares are declared**, as CeTTa's reader declares them: GödelClaw's
   component schema has no `Types` block, and its rule rows use the token categories `String` and `Integer`.
 - **The language has a core**: its evaluation premises, an instance of a pattern stepping to a pattern, are lowered
-  (`LanguageDef.toCore`), so the command line answers over it (`artifacts/oslf-languages/matrix.txt`).
+  (`LanguageDef.Source.toCore`), so the command line answers over it (`artifacts/oslf-languages/matrix.txt`).
 -/
 
 
@@ -41,7 +41,7 @@ namespace Mettapedia.OSLF.NativeTypes.Product.ReaderParityControls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- The regex theory as the Lean reader reads it. -/
-def read : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef :=
+def read : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef.Source :=
   Mettapedia.GSLT.LanguageDef.ModuleSource.elaborateTheory RegexCore.library RegexCore.module ["RegexDerivatives"]
 
 #guard match read with
@@ -59,7 +59,7 @@ def read : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef :=
 
 #guard match read with
   | .ok language =>
-    match Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.toCore language with
+    match Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.toCore language with
     | .ok _ => true
     | .error _ => false
   | .error _ => false
@@ -102,7 +102,8 @@ open GeneratedLogic.JudgmentControls in
 
 -- The complete presentation selects the certificate checker. A changed rule with the same name cannot.
 #guard match moduleInput FullLambda.library FullLambda.module none with
-  | .ok (.ordinary l) =>
+  | .ok (.ordinary reading) =>
+      let l := reading.presentation
       l == Executable.FiniteModelControls.fullLambda &&
         (certifiedPresentation { l with «rewrites» := l.rewrites.drop 1 }).isNone
   | _ => false

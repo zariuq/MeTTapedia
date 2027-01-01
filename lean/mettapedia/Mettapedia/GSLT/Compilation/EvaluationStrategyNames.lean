@@ -64,7 +64,7 @@ theorem select_rename {f bs t n} (safe : ReflectsKey f bs t n) :
 /-- Constructor and field spelling, arity, sorts and binders are retained
 in a grammar-preserving import. Control elaborates to the same declaration
 after qualifying the selected theory, for both kinds of strategy. -/
-theorem resolve_renamed {l l' : LanguageDef} (grammar : l'.terms = l.terms)
+theorem resolve_renamed {l l' : LanguageDef.Source} (grammar : l'.terms = l.terms)
     (f : String → String) (b : StrategyBlock) :
     resolveStrategy (f b.target) l' (renameTheory f b) = resolveStrategy b.target l b := by
   have values : Control.AuthoredEvaluation.Named.resolveValue l' = Control.AuthoredEvaluation.Named.resolveValue l := by

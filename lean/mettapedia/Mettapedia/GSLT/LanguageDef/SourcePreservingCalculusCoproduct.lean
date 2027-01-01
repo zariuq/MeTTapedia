@@ -51,7 +51,7 @@ def sourceBase (source : ValidatedLanguageDef) : CalculusLanguageDef :=
   CalculusLanguageDef.extend source.language ProofCalculus.empty
 
 /-- An authored language with no inference rows is admitted exactly through
-its existing `LanguageDef` validation evidence. -/
+its existing `LanguageDef.Source` validation evidence. -/
 theorem sourceBase_valid (source : ValidatedLanguageDef) :
     (sourceBase source).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
@@ -151,7 +151,7 @@ structure Compatibility (source : ValidatedLanguageDef)
   policy : (extension symbols generated).policyHolds
     (sourceBase source) .newJudgmentsOnly = true
   languageValid :
-    (definition source symbols generated).toLanguageDef.validate = []
+    (definition source symbols generated).toSource.validate = []
   rulesLocallyValid :
     (definition source symbols generated).rules.all
       RuleSchema.isLocallyValid = true
@@ -201,8 +201,8 @@ def validatedExtension
 proof rows are not serialized into its five fields. -/
 theorem erase_calculus
     (compatible : Compatibility source symbols generated) :
-    compatible.target.1.toLanguageDef =
-      (definition source symbols generated).toLanguageDef :=
+    compatible.target.1.toSource =
+      (definition source symbols generated).toSource :=
   rfl
 
 /-- The authored source language embeds by the identity symbol action.  Its

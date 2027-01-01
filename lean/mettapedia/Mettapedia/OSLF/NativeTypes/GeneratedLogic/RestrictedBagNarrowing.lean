@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
   (DerivedInstance derivedInstance_equivalent EquationEquiv)
 open ContextualStep (engineBasePremises)
 
-variable {language : LanguageDef} {b : Block} {env : RelationEnv}
+variable {language : LanguageDef.Source} {b : Block} {env : RelationEnv}
     {s t : Pattern} {count limit : ℕ} {ps extra : List Pattern} {hidden : List ℕ}
 
 /-- Hide all the indices outside a supporting list. This works even if
@@ -47,10 +47,10 @@ theorem Fits.hide (h : Fits limit ps) (count : ℕ) :
   obtain ⟨low,absent⟩ := mem_outsideOf.mp h
   exact by_contra fun missing => absent (mem_outsideOf.mpr ⟨low,missing⟩)
 
-abbrev Components (language : LanguageDef) (b : Block) (n : ℕ) :=
+abbrev Components (language : LanguageDef.Source) (b : Block) (n : ℕ) :=
   Members language b (names b) (locals b n [])
 
-abbrev Static (language : LanguageDef) :=
+abbrev Static (language : LanguageDef.Source) :=
   EquationEquiv (engineBasePremises RelationEnv.empty) language
 
 theorem Components.swap (members : Components language b count (ps ++ extra)) :

@@ -36,7 +36,7 @@ def carrierRow : GrammarRule :=
 def literalLabelRow : GrammarRule :=
   {boxRow with label := "if", evalPolicy? := some .rewrite}
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {name := "ConstructorScanControls", types := [⟨"Value",.ast⟩],
     terms := (List.range 9).map (fun index =>
       {label := "Unused" ++ toString index, category := "Value", params := [], syntaxPattern := []}) ++

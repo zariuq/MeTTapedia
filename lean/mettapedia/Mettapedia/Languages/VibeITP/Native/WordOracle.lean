@@ -35,7 +35,7 @@ open Mettapedia.Languages.VibeITP.Spec
 open Mettapedia.Languages.VibeITP.Presentation
 
 /-- The base language of the Vibe kernel. -/
-def vibeLanguage : LanguageDef := cacheLanguage kernelProfile constructorArities
+def vibeLanguage : LanguageDef.Source := cacheLanguage kernelProfile constructorArities
 
 def dataType : TypeExpr := .base "VibeData"
 

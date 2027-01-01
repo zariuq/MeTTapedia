@@ -28,7 +28,7 @@ index is `Ob`: the set of constructors the observer may open.
 The construction is mechanical in the presentation — adjoin some atoms, add
 rules per constructor, stop — which is why it composes with the equally
 mechanical generation of the logic.  It is realised here as a transformation of
-`LanguageDef`s, so the extended theory is an ordinary presentation and every
+`LanguageDef.Source`s, so the extended theory is an ordinary presentation and every
 result about presentations applies to it unchanged.
 
 ## What is deliberately excluded
@@ -244,7 +244,7 @@ declarations.  An instrument is a constructor *name*; its arity and the sorts of
 its arguments come from the theory rather than from a table written beside it,
 so an instrument cannot cite a constructor the theory does not have and cannot
 disagree with it about arity. -/
-def openedRules (lang : LanguageDef) (opened : List String) : List GrammarRule :=
+def openedRules (lang : LanguageDef.Source) (opened : List String) : List GrammarRule :=
   lang.terms.filter fun rule => opened.contains rule.label
 
 /-- The fresh sort adjoined for one opened constructor. -/
@@ -299,8 +299,8 @@ administrative formers per opened constructor, and their rules are adjoined, so
 the extended theory is an ordinary presentation in which every rule cites only
 declared constructors.  With a declared `choice`, the opened constructors are
 its summands: they meet the cut inside it, and open there. -/
-def observerExtension (lang : LanguageDef) (cut : CollType)
-    (opened : List String) (choice : Option GrammarRule := none) : LanguageDef where
+def observerExtension (lang : LanguageDef.Source) (cut : CollType)
+    (opened : List String) (choice : Option GrammarRule := none) : LanguageDef.Source where
   name := lang.name ++ "+Obs"
   types := lang.types ++ (openedRules lang opened).flatMap instrumentSorts
   terms := lang.terms ++ (openedRules lang opened).flatMap
@@ -314,7 +314,7 @@ def observerExtension (lang : LanguageDef) (cut : CollType)
       | some sum => summandRules cut sum)
 
 /-- The extension retains every authored rule. -/
-theorem mem_rewrites_of_mem (lang : LanguageDef) (cut : CollType)
+theorem mem_rewrites_of_mem (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {rule : RewriteRule}
     (member : rule ∈ lang.rewrites) (choice : Option GrammarRule := none) :
     rule ∈ (observerExtension lang cut opened choice).rewrites := by
@@ -322,7 +322,7 @@ theorem mem_rewrites_of_mem (lang : LanguageDef) (cut : CollType)
   exact Or.inl member
 
 /-- And every authored declaration. -/
-theorem mem_terms_of_mem (lang : LanguageDef) (cut : CollType)
+theorem mem_terms_of_mem (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {rule : GrammarRule}
     (member : rule ∈ lang.terms) (choice : Option GrammarRule := none) :
     rule ∈ (observerExtension lang cut opened choice).terms := by
@@ -331,19 +331,19 @@ theorem mem_terms_of_mem (lang : LanguageDef) (cut : CollType)
 
 /-- The extension retains the authored equations, so it presents the same
 equation theory on the authored vocabulary. -/
-theorem observerExtension_equations (lang : LanguageDef) (cut : CollType)
+theorem observerExtension_equations (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) :
     (observerExtension lang cut opened).equations = lang.equations := rfl
 
 /-- An opened constructor is one the presentation declares. -/
-theorem openedRules_mem (lang : LanguageDef) (opened : List String)
+theorem openedRules_mem (lang : LanguageDef.Source) (opened : List String)
     {rule : GrammarRule} (member : rule ∈ openedRules lang opened) :
     rule ∈ lang.terms := (List.mem_filter.mp member).1
 
 /-! ### Every adjoined rule cites only declared constructors -/
 
 /-- The request former of an opened constructor is declared. -/
-theorem askDeclaration_mem (lang : LanguageDef) (cut : CollType)
+theorem askDeclaration_mem (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {rule : GrammarRule}
     (member : rule ∈ openedRules lang opened) :
     askDeclaration rule ∈ (observerExtension lang cut opened).terms := by
@@ -351,7 +351,7 @@ theorem askDeclaration_mem (lang : LanguageDef) (cut : CollType)
   exact Or.inr ⟨rule, member, by simp [instrumentDeclarations]⟩
 
 /-- The freely adjoined argument former is declared. -/
-theorem argsDeclaration_mem (lang : LanguageDef) (cut : CollType)
+theorem argsDeclaration_mem (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {rule : GrammarRule}
     (member : rule ∈ openedRules lang opened) :
     argsDeclaration rule ∈ (observerExtension lang cut opened).terms := by
@@ -359,7 +359,7 @@ theorem argsDeclaration_mem (lang : LanguageDef) (cut : CollType)
   exact Or.inr ⟨rule, member, by simp [instrumentDeclarations]⟩
 
 /-- The build former is declared. -/
-theorem buildDeclaration_mem (lang : LanguageDef) (cut : CollType)
+theorem buildDeclaration_mem (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {rule : GrammarRule}
     (member : rule ∈ openedRules lang opened) :
     buildDeclaration rule ∈ (observerExtension lang cut opened).terms := by
@@ -368,7 +368,7 @@ theorem buildDeclaration_mem (lang : LanguageDef) (cut : CollType)
 
 /-- **The fresh sort is declared.**  Stated on the declared sort names, which is
 what the grammar is indexed by. -/
-theorem answerSort_declared (lang : LanguageDef) (cut : CollType)
+theorem answerSort_declared (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {rule : GrammarRule}
     (member : rule ∈ openedRules lang opened) :
     answerSort rule.label ∈
@@ -379,7 +379,7 @@ theorem answerSort_declared (lang : LanguageDef) (cut : CollType)
     ⟨rule, member, by simp [instrumentSorts]⟩, rfl⟩
 
 /-- The build rule is adjoined. -/
-theorem buildRule_mem (lang : LanguageDef) (cut : CollType)
+theorem buildRule_mem (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {rule : GrammarRule}
     (member : rule ∈ openedRules lang opened) (choice : Option GrammarRule := none) :
     buildRule rule.label rule.params.length ∈
@@ -403,19 +403,19 @@ def instrumentLabels (rule : GrammarRule) : List String :=
     (projectablePositions rule).map fun position => getLabel rule.label position.1
 
 /-- Every label the extension adjoins. -/
-def adjoinedLabels (lang : LanguageDef) (opened : List String) : List String :=
+def adjoinedLabels (lang : LanguageDef.Source) (opened : List String) : List String :=
   (openedRules lang opened).flatMap instrumentLabels
 
 /-- **The administrative vocabulary is fresh**: none of the labels or sorts the
 extension adjoins is already declared by the presentation.  Decidable, so a
 presentation can be checked rather than trusted. -/
-def AdministrativeFresh (lang : LanguageDef) (opened : List String) : Prop :=
+def AdministrativeFresh (lang : LanguageDef.Source) (opened : List String) : Prop :=
   (∀ label ∈ adjoinedLabels lang opened,
       label ∉ lang.terms.map GrammarRule.label) ∧
     ∀ rule ∈ openedRules lang opened,
       answerSort rule.label ∉ lang.types.map TypeDecl.name
 
-instance (lang : LanguageDef) (opened : List String) :
+instance (lang : LanguageDef.Source) (opened : List String) :
     Decidable (AdministrativeFresh lang opened) := by
   unfold AdministrativeFresh; infer_instance
 
@@ -449,7 +449,7 @@ theorem instrumentRules_cases (cut : CollType) {declaration : GrammarRule}
 opening rule asks for a cut, and the build and projection rules ask for a head
 the presentation does not declare. -/
 theorem matchPattern_adjoined_eq_nil
-    (lang : LanguageDef) (cut : CollType) (opened : List String)
+    (lang : LanguageDef.Source) (cut : CollType) (opened : List String)
     {names : List String}
     (namesAuthored : ∀ name ∈ names, name ∈ lang.terms.map GrammarRule.label)
     (fresh : AdministrativeFresh lang opened)
@@ -488,7 +488,7 @@ presentation rewrites exactly as the authored one does — same results, same
 order, same multiplicity.  The observer gains instruments; it changes nothing
 about what the theory already did. -/
 theorem rewriteAt_eq_of_authored_head
-    (lang : LanguageDef) (cut : CollType) (opened : List String)
+    (lang : LanguageDef.Source) (cut : CollType) (opened : List String)
     {names : List String}
     (namesAuthored : ∀ name ∈ names, name ∈ lang.terms.map GrammarRule.label)
     (fresh : AdministrativeFresh lang opened)
@@ -506,7 +506,7 @@ theorem rewriteAt_eq_of_authored_head
 /-! ## Monotonicity in the instrument set -/
 
 /-- A larger instrument set opens at least as many declared constructors. -/
-theorem openedRules_mono (lang : LanguageDef) {smaller larger : List String}
+theorem openedRules_mono (lang : LanguageDef.Source) {smaller larger : List String}
     (inclusion : ∀ name, name ∈ smaller → name ∈ larger)
     {rule : GrammarRule} (member : rule ∈ openedRules lang smaller) :
     rule ∈ openedRules lang larger := by
@@ -516,7 +516,7 @@ theorem openedRules_mono (lang : LanguageDef) {smaller larger : List String}
   exact inclusion rule.label opened
 
 /-- A larger instrument set retains every rule of a smaller one. -/
-theorem rules_mono (lang : LanguageDef) (cut : CollType)
+theorem rules_mono (lang : LanguageDef.Source) (cut : CollType)
     {smaller larger : List String}
     (inclusion : ∀ name, name ∈ smaller → name ∈ larger)
     (rule : RewriteRule)
@@ -531,7 +531,7 @@ theorem rules_mono (lang : LanguageDef) (cut : CollType)
 /-- **Monotonicity.**  Every step available to a smaller instrument set is
 available to a larger one.  An observer that holds more instruments therefore
 distinguishes at least as much: bisimilarity shrinks as `Ob` grows. -/
-theorem step_mono (lang : LanguageDef) (cut : CollType)
+theorem step_mono (lang : LanguageDef.Source) (cut : CollType)
     {smaller larger : List String}
     (inclusion : ∀ name, name ∈ smaller → name ∈ larger)
     {relEnv : RelationEnv} {source target : Pattern}
@@ -543,7 +543,7 @@ theorem step_mono (lang : LanguageDef) (cut : CollType)
 
 /-- In particular the authored theory's steps survive into every extension:
 the observer gains instruments, it does not lose behaviour. -/
-theorem step_of_base (lang : LanguageDef) (cut : CollType)
+theorem step_of_base (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String)
     {relEnv : RelationEnv} {source target : Pattern}
     (step : Step (engineBasePremises relEnv) lang source target)
@@ -589,7 +589,7 @@ unforgeability.  Free adjunction cannot deliver unforgeability by itself — a
 theory whose tokens are forgeable without any observer stays forgeable — so what
 this theorem says is that the construction does not *introduce* a forgery
 route. -/
-theorem no_instrument_rules_for_minting (lang : LanguageDef) (_cut : CollType)
+theorem no_instrument_rules_for_minting (lang : LanguageDef.Source) (_cut : CollType)
     {opened minting : List String}
     (admissible : ObAdmissible opened minting)
     {constructor : String} (isMinting : constructor ∈ minting)
@@ -1018,7 +1018,7 @@ def declE : GrammarRule where
   syntaxPattern := [.terminal "E"]
 
 /-- A presentation with three inert constructors and no rules at all. -/
-def inertPair : LanguageDef where
+def inertPair : LanguageDef.Source where
   name := "InertPair"
   types := [TypeDecl.plain sortT]
   terms := [declC, declD, declE]
@@ -1029,7 +1029,7 @@ def inertPair : LanguageDef where
 def opened : List String := ["C", "E"]
 
 /-- The extended presentation. -/
-def extended : LanguageDef := observerExtension inertPair .hashBag opened
+def extended : LanguageDef.Source := observerExtension inertPair .hashBag opened
 
 /-- The opening request. -/
 def askC : Pattern := .apply (askLabel "C") []
@@ -1097,7 +1097,7 @@ theorem inertPair_fresh : AdministrativeFresh inertPair opened := by
 
 /-- A presentation that already declares the request former.  It is here to
 show the condition is not vacuous. -/
-def collidingPair : LanguageDef where
+def collidingPair : LanguageDef.Source where
   name := "CollidingPair"
   types := [TypeDecl.plain sortT]
   terms :=

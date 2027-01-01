@@ -127,7 +127,7 @@ theorem emitted_exact {T : Theory} (covers : ∀ t, Enumerates (fun n => give n 
       obtain ⟨k,seen⟩ := (ConditionalSearch.finished covers image values _ _).complete _ done
       exact ⟨k,fun m le => (emitted_at ..).mpr ⟨hs,ht,hit,seen m le,reconcile,out⟩⟩
 
-variable {notationLanguage l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   {judge : Typing} (inspect : Check judge) (env : Engine.RelationEnv) (Γ : List TypeExpr)
   (x : Pattern) (B : Tables notationLanguage R)
 

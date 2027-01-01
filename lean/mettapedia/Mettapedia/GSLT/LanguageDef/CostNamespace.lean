@@ -5,10 +5,10 @@ public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
 /-!
 # Typed generated namespaces for Cost
 
-The Cost signature is generated from one authored `LanguageDef`.  Its
+The Cost signature is generated from one authored `LanguageDef.Source`.  Its
 mathematical namespace is therefore an inductive sum of source names and
 fixed apparatus names.  Rendering into the existing string-based
-`LanguageDef` is a proved-faithful serialization boundary, not the semantic
+`LanguageDef.Source` is a proved-faithful serialization boundary, not the semantic
 definition of a generated name.
 -/
 
@@ -264,7 +264,7 @@ theorem map_comp (first : SourceSort → MiddleSort)
   cases sort <;> rfl
 
 /-- Faithful rendering of the intrinsic generated sort namespace into the
-current `LanguageDef` wire names. -/
+current `LanguageDef.Source` wire names. -/
 def render (renderSource : SourceSort → String) : CostSort SourceSort → String
   | .base source => costBaseSortName (renderSource source)
   | .wrapped => costWrappedSortName
@@ -343,7 +343,7 @@ theorem map_comp (first : SourceConstructor → MiddleConstructor)
   cases constructor <;> rfl
 
 /-- Faithful rendering of the intrinsic generated constructor namespace into
-the current `LanguageDef` wire names. -/
+the current `LanguageDef.Source` wire names. -/
 def render (renderSource : SourceConstructor → String) :
     CostConstructor SourceConstructor → String
   | .base source => costBaseConstructorName (renderSource source)

@@ -319,7 +319,7 @@ def inventedEmptyRewrite : RewriteRule :=
     (runPattern (metavariable "program") (metavariable "state") (metavariable "branch"))
     (donePattern nilPattern)
 
-def enlargedLanguage : LanguageDef :=
+def enlargedLanguage : LanguageDef.Source :=
   { language with rewrites := inventedEmptyRewrite :: language.rewrites }
 
 theorem enlargement_preserves_steps {source target : Pattern}

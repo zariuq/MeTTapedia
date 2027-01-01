@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 # Syntax derived from a reflective presentation
 
 A `ReflectiveProcessSignature` names the constructors and sorts of a
-reflective process calculus inside its authored `LanguageDef`.  The judgments
+reflective process calculus inside its authored `LanguageDef.Source`.  The judgments
 below provide the corresponding induction principle on the shared `Pattern`
 carrier.  They are indexed by the proof-oriented signature data; they are not
 a second term syntax and contain no hard-coded rho constructor names.

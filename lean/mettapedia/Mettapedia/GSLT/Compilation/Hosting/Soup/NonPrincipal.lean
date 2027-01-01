@@ -109,7 +109,7 @@ theorem countLabel_instance {c : String} {e : Equation} (b : Bindings) (keeps : 
     (unknowns.map _).sum_eq]
 
 /-- Specialize the additive invariant to the count of one label. -/
-theorem countLabel_equationEquiv {base : BasePremiseEvaluator} {L : LanguageDef} {c : String}
+theorem countLabel_equationEquiv {base : BasePremiseEvaluator} {L : LanguageDef.Source} {c : String}
     (laws : ∀ e ∈ L.equations, KeepsAtEveryInstance c e)
     (sets : L.usesCollection .hashSet = false)
     (neutral : NeutralAlgebras L (labelWeight c))
@@ -122,7 +122,7 @@ theorem countLabel_equationEquiv {base : BasePremiseEvaluator} {L : LanguageDef}
   exact ⟨premises, left, right, place⟩
 
 /-- The theory relates a pattern to the result of one equation instance. -/
-theorem equationEquiv_of_instance {base : BasePremiseEvaluator} {L : LanguageDef} {fuel : ℕ} {s t : Pattern}
+theorem equationEquiv_of_instance {base : BasePremiseEvaluator} {L : LanguageDef.Source} {fuel : ℕ} {s t : Pattern}
     (inst : EquationInstanceAt base L fuel s t) : EquationEquiv base L s t :=
   Relation.EqvGen.rel _ _ (EquationContextStep.inContext OneHoleContext.hole (Or.inl (Exists.intro fuel inst)))
 

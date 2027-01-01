@@ -263,8 +263,8 @@ def use : RewriteRule :=
   ⟨"Use",[],[.congruence (atom "P") (atom "End")],atom "Start",atom "End",none⟩
 
 abbrev emptyEnv := Engine.RelationEnv.empty
-def initial := LanguageDef.ofCore "Mutual" [] [] [toP,toQ] [finish,use]
-def extended := LanguageDef.ofCore "WithSeed" [] [] [toP,toQ] [seed,finish,use]
+def initial := LanguageDef.Source.ofRows "Mutual" [] [] [toP,toQ] [finish,use]
+def extended := LanguageDef.Source.ofRows "WithSeed" [] [] [toP,toQ] [seed,finish,use]
 def before : Stage := ⟨initial,emptyEnv,.equational⟩
 def after : Stage := ⟨extended,emptyEnv,.equational⟩
 
@@ -283,7 +283,7 @@ theorem stuck {p : Pattern} (which : p = atom "P" ∨ p = atom "Q") (t : Pattern
   cases h with
   | @rule _ _ _ r _ _ _ found matched _ _ =>
     have inside : r = finish ∨ r = use := by
-      simpa [initial, LanguageDef.ofCore] using List.mem_of_getElem? found
+      simpa [initial, LanguageDef.Source.ofRows] using List.mem_of_getElem? found
     have none : Inputs.schematic.matchLeft r p = [] := by
       rcases inside with rfl | rfl <;> rcases which with rfl | rfl <;> decide +kernel
     rw [none] at matched
@@ -310,7 +310,7 @@ theorem no_instance {T : Theory} (identical : ∀ x y, T.r x y ↔ x = y)
     {e dir depth a b} (given : e ∈ initial.equations) :
     ¬ Instance .schematic emptyEnv initial T e dir depth a b := by
   have possible : e = toP ∨ e = toQ := by
-    simpa [initial,LanguageDef.ofCore] using given
+    simpa [initial,LanguageDef.Source.ofRows] using given
   intro r
   have raw : Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw e = true := by
     rcases possible with rfl | rfl <;> decide +kernel

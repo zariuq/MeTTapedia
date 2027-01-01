@@ -39,7 +39,7 @@ def node? : Packet → Option (String × List Packet)
       (label, ·) <$> children? body
   | _ => none
 
-def structuralRow? (grammar : LanguageDef) (label : String) : Option GrammarRule :=
+def structuralRow? (grammar : LanguageDef.Source) (label : String) : Option GrammarRule :=
   match grammar.terms.filter (fun row => row.label == label) with
   | [row] => some row
   | _ => none
@@ -51,7 +51,7 @@ def lexicalRow? (profile : ParserProfileLayer) (label : String) : Option Lexical
 
 /-- Reconstruction consumes terminals from the actual declaration, rather
 than guessing spelling from production labels. Duplicate labels are refused. -/
-def readbackFuel? (grammar : LanguageDef) (profile : ParserProfileLayer) :
+def readbackFuel? (grammar : LanguageDef.Source) (profile : ParserProfileLayer) :
     Nat → String → Packet → Option String
   | 0, _, _ => none
   | fuel + 1, expected, packet => do
@@ -84,13 +84,13 @@ def readbackFuel? (grammar : LanguageDef) (profile : ParserProfileLayer) :
                   remaining := rest
             if remaining.isEmpty then some text else none
 
-def readback? (grammar : LanguageDef) (profile : ParserProfileLayer)
+def readback? (grammar : LanguageDef.Source) (profile : ParserProfileLayer)
     (expected : String) (packet : Packet) : Option String :=
   readbackFuel? grammar profile (packetNodes packet + 1) expected packet
 
 /-- Exact readback is a frontend admission check, not parser completeness or
 semantic equivalence of a lowered program. -/
-def validates (grammar : LanguageDef) (profile : ParserProfileLayer)
+def validates (grammar : LanguageDef.Source) (profile : ParserProfileLayer)
     (expected input : String) (packet : Packet) : Bool :=
   readback? grammar profile expected packet == some input
 

@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingSemanticAgree
 # Semantic agreement of authored definitional CNF generation
 
 Typed definitionally named outputs induce executions of the authored CNF
-LanguageDef.  An explicit alignment witness ties every definition row to the
+LanguageDef.Source.  An explicit alignment witness ties every definition row to the
 introduced-predicate row carrying the same id and the enclosing variable
 arity.  The final theorem identifies the engine result with the independent
 three-clause semantics exactly.

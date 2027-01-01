@@ -38,8 +38,8 @@ open Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
 
 /-- The left extension includes into any gluing over it, with identity symbol
 action: `glue` keeps every left declaration verbatim in append-left position. -/
-def leftInclusionMorphism (name : String) (base : LanguageDef)
-    {left right : LanguageDef}
+def leftInclusionMorphism (name : String) (base : LanguageDef.Source)
+    {left right : LanguageDef.Source}
     (leftValid : left.validate = [])
     (gluedValid : (glue name base left right).validate = []) :
     StructuralMorphism ⟨left, leftValid⟩ ⟨glue name base left right, gluedValid⟩ :=
@@ -61,7 +61,7 @@ lost, because the left extension already carries it verbatim.
 The `types` field is stated with `List.Mem`, as in `StructuralMorphism`,
 because the `Membership String (List TypeDecl)` instance in the syntax module
 captures `∈` on type-declaration lists through its out-param. -/
-structure RightBaseCollisionsCovered (base left right : LanguageDef) : Prop where
+structure RightBaseCollisionsCovered (base left right : LanguageDef.Source) : Prop where
   types : ∀ declaration : TypeDecl, List.Mem declaration right.types →
     declaration.name ∈ base.typeNames → List.Mem declaration left.types
   terms : ∀ rule ∈ right.terms,
@@ -78,7 +78,7 @@ are covered, with
 identity symbol action.  A right declaration either passes the gluing filter
 (append-right membership) or collides with the base on its key, in which case
 coherence places it verbatim in the left extension (append-left membership). -/
-def rightInclusionMorphism (name : String) {base left right : LanguageDef}
+def rightInclusionMorphism (name : String) {base left right : LanguageDef.Source}
     (collisionsCovered : RightBaseCollisionsCovered base left right)
     (rightValid : right.validate = [])
     (gluedValid : (glue name base left right).validate = []) :
@@ -123,7 +123,7 @@ declaration comes either from the left extension or through the gluing filter
 from the right one, and is mapped accordingly.  This special case does not
 cover a general cocone, whose maps need only agree after restriction to the
 shared base. -/
-def sameActionMediator (name : String) {base left right : LanguageDef}
+def sameActionMediator (name : String) {base left right : LanguageDef.Source}
     {target : ValidatedLanguageDef}
     {leftValid : left.validate = []} {rightValid : right.validate = []}
     (gluedValid : (glue name base left right).validate = [])
@@ -168,7 +168,7 @@ def sameActionMediator (name : String) {base left right : LanguageDef}
 
 /-- The left triangle commutes on the nose. -/
 theorem sameActionMediator_comp_left_inclusion (name : String)
-    {base left right : LanguageDef} {target : ValidatedLanguageDef}
+    {base left right : LanguageDef.Source} {target : ValidatedLanguageDef}
     {leftValid : left.validate = []} {rightValid : right.validate = []}
     (gluedValid : (glue name base left right).validate = [])
     (leftMorphism : StructuralMorphism ⟨left, leftValid⟩ target)
@@ -183,7 +183,7 @@ theorem sameActionMediator_comp_left_inclusion (name : String)
 /-- The right triangle commutes on the nose, given the shared symbol action;
 the coherence witness is needed only to state the right inclusion. -/
 theorem sameActionMediator_comp_right_inclusion (name : String)
-    {base left right : LanguageDef} {target : ValidatedLanguageDef}
+    {base left right : LanguageDef.Source} {target : ValidatedLanguageDef}
     (collisionsCovered : RightBaseCollisionsCovered base left right)
     {leftValid : left.validate = []} {rightValid : right.validate = []}
     (gluedValid : (glue name base left right).validate = [])
@@ -207,28 +207,28 @@ equal, although the total symbol actions are unequal.  A piecewise mediator
 exists and satisfies both triangles in the quotient category.
 -/
 
-def agreementBase : LanguageDef :=
+def agreementBase : LanguageDef.Source :=
   { name := "gluing-base-agreement-base"
     types := [TypeDecl.plain "B"]
     terms := []
     equations := []
     rewrites := [] }
 
-def agreementLeft : LanguageDef :=
+def agreementLeft : LanguageDef.Source :=
   { name := "gluing-base-agreement-left"
     types := [TypeDecl.plain "B", TypeDecl.plain "L"]
     terms := []
     equations := []
     rewrites := [] }
 
-def agreementRight : LanguageDef :=
+def agreementRight : LanguageDef.Source :=
   { name := "gluing-base-agreement-right"
     types := [TypeDecl.plain "B", TypeDecl.plain "R"]
     terms := []
     equations := []
     rewrites := [] }
 
-def agreementTarget : LanguageDef :=
+def agreementTarget : LanguageDef.Source :=
   { name := "gluing-base-agreement-target"
     types := [TypeDecl.plain "B", TypeDecl.plain "TL", TypeDecl.plain "TR"]
     terms := []
@@ -236,28 +236,28 @@ def agreementTarget : LanguageDef :=
     rewrites := [] }
 
 theorem agreementBase_validate : agreementBase.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [agreementBase, LanguageDef.typeNames, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [agreementBase, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 theorem agreementLeft_validate : agreementLeft.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [agreementLeft, LanguageDef.typeNames, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [agreementLeft, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 theorem agreementRight_validate : agreementRight.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [agreementRight, LanguageDef.typeNames, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [agreementRight, LanguageDef.Source.typeNames, TypeDecl.plain]
 
 theorem agreementTarget_validate : agreementTarget.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [agreementTarget, LanguageDef.typeNames, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [agreementTarget, LanguageDef.Source.typeNames, TypeDecl.plain]
 
-def agreementGlued : LanguageDef :=
+def agreementGlued : LanguageDef.Source :=
   glue "gluing-base-agreement" agreementBase agreementLeft agreementRight
 
 theorem agreementGlued_validate : agreementGlued.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [agreementGlued, glue, agreementBase, agreementLeft, agreementRight,
-      LanguageDef.typeNames, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TypeDecl.plain]
 
 def renameSort (source target : String) (name : String) : String :=
   if name = source then target else name
@@ -353,7 +353,7 @@ theorem agreementRightBaseCollisionsCovered :
       exact List.Mem.head _
     · have head := List.mem_singleton.mp tail
       subst declaration
-      simp [agreementBase, LanguageDef.typeNames, TypeDecl.plain] at collision
+      simp [agreementBase, LanguageDef.Source.typeNames, TypeDecl.plain] at collision
   terms rule membership := by
     change List.Mem rule [] at membership
     cases membership

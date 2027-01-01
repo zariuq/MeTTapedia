@@ -642,7 +642,7 @@ def fixtureCombine : RuleSchema :=
     conclusion := fixtureC }
 
 def fixturePresentation : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "inference-dag-fixture"
+  { toSource := LanguageDef.Source.empty "inference-dag-fixture"
     judgments :=
       [{ head := "DAGA", arity := 0 },
        { head := "DAGB", arity := 0 },
@@ -650,9 +650,9 @@ def fixturePresentation : CalculusLanguageDef :=
     rules := [fixtureAxA, fixtureAxB, fixtureCombine] }
 
 private theorem fixture_emptyLanguage_validate :
-    (LanguageDef.empty "inference-dag-fixture").validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty "inference-dag-fixture").validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem fixturePresentation_valid :
     fixturePresentation.isValid = true := by

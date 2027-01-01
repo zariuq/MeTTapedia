@@ -29,7 +29,7 @@ def next : GrammarRule where
 def rule : RewriteRule :=
   ⟨"Choose",[("x",obj),("w",obj)],[],.apply "Next" [.fvar "x"],.fvar "w",none⟩
 
-def language := LanguageDef.ofCore "Naming" [.plain "T"]
+def language := LanguageDef.Source.ofRows "Naming" [.plain "T"]
   [constant "A",constant "B",next] [] [rule]
 def reader := (TypedOccurrenceReader.read language []).toOption.get (by decide +kernel)
 abbrev program := compile Engine.RelationEnv.empty reader.sites
@@ -116,7 +116,7 @@ namespace Generated
 def request : RewriteRule :=
   { rule with premises := [.relationQuery "value" [.fvar "w"]] }
 
-def signature := LanguageDef.ofCore "Generated" [.plain "T"]
+def signature := LanguageDef.Source.ofRows "Generated" [.plain "T"]
   [constant "A",constant "B",next] [] [request]
 
 def values : Engine.RelationEnv := ⟨fun name _ =>

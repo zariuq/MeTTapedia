@@ -131,7 +131,7 @@ def Conditions.map (go : Convert W V) :
   | _,_,.nil => .nil
   | _,_,.cons p ps => .cons (p.map go) (ps.map go)
 
-variable {l : LanguageDef} {r : RewriteRule} {a b : TypeExpr}
+variable {l : LanguageDef.Source} {r : RewriteRule} {a b : TypeExpr}
 
 /-- A witness exists for every typing. All possible witnesses are
 retained as the type of readings at that site. -/

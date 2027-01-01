@@ -15,7 +15,7 @@ three properties of the generic compiler at once:
 * reordering authored rows changes residual execution in exactly the same way
   as it changes the source semantics.
 
-Both source languages pass the ordinary `LanguageDef` validator.  The canary
+Both source languages pass the ordinary `LanguageDef.Source` validator.  The canary
 therefore exercises the reusable compilation boundary rather than a private
 fixture representation.
 -/
@@ -73,13 +73,13 @@ def fallbackRule : RewriteRule :=
     (.apply "Fallback" [.fvar "X", .fvar "Y"])
 
 /-- The original authored order: specific, repeated-variable, fallback. -/
-def language : LanguageDef :=
-  LanguageDef.ofCore "PatternMatrixTransferCanary" [termType] terms []
+def language : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "PatternMatrixTransferCanary" [termType] terms []
     [specificRule, repeatedRule, fallbackRule]
 
 /-- A load-bearing mutation that moves the fallback rule first. -/
-def reorderedLanguage : LanguageDef :=
-  LanguageDef.ofCore "PatternMatrixTransferCanaryReordered" [termType] terms []
+def reorderedLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "PatternMatrixTransferCanaryReordered" [termType] terms []
     [fallbackRule, repeatedRule, specificRule]
 
 private theorem term_category_of_mem {term : GrammarRule}
@@ -114,64 +114,64 @@ private theorem syntax_of_mem {term : GrammarRule}
   exact syntaxValid term membership
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes =>
-    simp [language, LanguageDef.ofCore, LanguageDef.typeNames, termType,
+    simp [language, LanguageDef.Source.ofRows, LanguageDef.Source.typeNames, termType,
       TypeDecl.plain]
   case hconstructors => decide
   case hrewrites => decide
   case hcategory =>
     intro term membership
     have category := term_category_of_mem (by
-      simpa [language, LanguageDef.ofCore] using membership)
-    simpa [language, LanguageDef.ofCore, LanguageDef.typeNames] using category
+      simpa [language, LanguageDef.Source.ofRows] using membership)
+    simpa [language, LanguageDef.Source.ofRows, LanguageDef.Source.typeNames] using category
   case hparams =>
     intro term termMembership param paramMembership typeName typeMembership
     have parameterType := parameter_type_of_mem
-      (by simpa [language, LanguageDef.ofCore] using termMembership)
+      (by simpa [language, LanguageDef.Source.ofRows] using termMembership)
       paramMembership typeMembership
-    simpa [language, LanguageDef.ofCore, LanguageDef.typeNames] using
+    simpa [language, LanguageDef.Source.ofRows, LanguageDef.Source.typeNames] using
       parameterType
   case hsyntax =>
     intro term membership
     apply syntax_of_mem
-    simpa [language, LanguageDef.ofCore] using membership
+    simpa [language, LanguageDef.Source.ofRows] using membership
   case hrewriteValid =>
     intro rule membership
-    simp only [language, LanguageDef.ofCore, List.mem_cons,
+    simp only [language, LanguageDef.Source.ofRows, List.mem_cons,
       List.mem_nil_iff, or_false] at membership
     rcases membership with rfl | rfl | rfl
     all_goals decide +kernel
 
 theorem reorderedLanguage_validate : reorderedLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes =>
-    simp [reorderedLanguage, LanguageDef.ofCore, LanguageDef.typeNames,
+    simp [reorderedLanguage, LanguageDef.Source.ofRows, LanguageDef.Source.typeNames,
       termType, TypeDecl.plain]
   case hconstructors => decide
   case hrewrites => decide
   case hcategory =>
     intro term membership
     have category := term_category_of_mem (by
-      simpa [reorderedLanguage, LanguageDef.ofCore] using membership)
-    simpa [reorderedLanguage, LanguageDef.ofCore, LanguageDef.typeNames] using
+      simpa [reorderedLanguage, LanguageDef.Source.ofRows] using membership)
+    simpa [reorderedLanguage, LanguageDef.Source.ofRows, LanguageDef.Source.typeNames] using
       category
   case hparams =>
     intro term termMembership param paramMembership typeName typeMembership
     have parameterType := parameter_type_of_mem
-      (by simpa [reorderedLanguage, LanguageDef.ofCore] using termMembership)
+      (by simpa [reorderedLanguage, LanguageDef.Source.ofRows] using termMembership)
       paramMembership typeMembership
-    simpa [reorderedLanguage, LanguageDef.ofCore, LanguageDef.typeNames] using
+    simpa [reorderedLanguage, LanguageDef.Source.ofRows, LanguageDef.Source.typeNames] using
       parameterType
   case hsyntax =>
     intro term membership
     apply syntax_of_mem
-    simpa [reorderedLanguage, LanguageDef.ofCore] using membership
+    simpa [reorderedLanguage, LanguageDef.Source.ofRows] using membership
   case hrewriteValid =>
     intro rule membership
-    simp only [reorderedLanguage, LanguageDef.ofCore, List.mem_cons,
+    simp only [reorderedLanguage, LanguageDef.Source.ofRows, List.mem_cons,
       List.mem_nil_iff, or_false] at membership
     rcases membership with rfl | rfl | rfl
     all_goals decide +kernel
@@ -186,12 +186,12 @@ abbrev base : BasePremiseEvaluator :=
   fun _ _ _ => []
 
 /-- Run the generic compiler with scoped rule application at depth one. -/
-def run (definition : LanguageDef) (source : Pattern) : List Pattern :=
+def run (definition : LanguageDef.Source) (source : Pattern) : List Pattern :=
   Matrix.scopedRun base definition 1 source
 
 /-- Residual execution is exactly source execution for every language, not
 only for the two canary values. -/
-theorem run_eq_rewriteAt (definition : LanguageDef) (source : Pattern) :
+theorem run_eq_rewriteAt (definition : LanguageDef.Source) (source : Pattern) :
     run definition source = rewriteAt base definition 1 source :=
   Matrix.scopedRun_eq base definition 1 source
 

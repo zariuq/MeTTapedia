@@ -61,7 +61,7 @@ theorem continuationConstructors_nodup {theory : IGSLT}
   apply List.Nodup.filter
   apply List.nodup_attach.mpr
   exact List.Nodup.of_map (fun constructor => constructor.label)
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       theory.presentation.presentation.language theory.presentation.presentation.valid)
 
 /-- A profile whose closure is every authored constructor other than the two
@@ -246,7 +246,7 @@ theorem wrappedLabels_def (plan : ContinuationRetypingPlan cut) :
   rfl
 
 /-- The declaration-level signature in which wrappability is checked. -/
-def generatedLanguage (plan : ContinuationRetypingPlan cut) : LanguageDef :=
+def generatedLanguage (plan : ContinuationRetypingPlan cut) : LanguageDef.Source :=
   (ofRetypingPlan plan).generatedLanguage
 
 /-- Source types embedded in the base namespace, followed by the one new
@@ -372,14 +372,14 @@ theorem generatedTerm_syntaxPattern_eq_nil
   (ofRetypingPlan plan).generatedTerm_syntaxPattern_eq_nil term termMembership
 
 /-- The declaration-derived continuation signature passes the same
-`LanguageDef.validate` gate as every authored language definition. -/
+`LanguageDef.Source.validate` gate as every authored language definition. -/
 theorem generatedLanguage_validate
     (plan : ContinuationRetypingPlan cut) :
     plan.generatedLanguage.validate = [] :=
   (ofRetypingPlan plan).generatedLanguage_validate plan.noDuplicates
 
 /-- The validated generated signature retains its derivation from the exact
-source `LanguageDef`; it is not independently authored data. -/
+source `LanguageDef.Source`; it is not independently authored data. -/
 def generatedPresentation
     (plan : ContinuationRetypingPlan cut) : ValidatedLanguageDef :=
   (ofRetypingPlan plan).generatedPresentation plan.noDuplicates

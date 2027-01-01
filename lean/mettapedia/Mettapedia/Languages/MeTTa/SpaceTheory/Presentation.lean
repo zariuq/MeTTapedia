@@ -31,7 +31,7 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule Equation TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern RewriteRule Equation TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator PremisesAt)
 open Mettapedia.OSLF.MeTTaIL.Match (applyBindings binderFree matchPattern ruleDepthAligned_of_binderFree)
 open Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
@@ -171,7 +171,7 @@ private theorem binderFree_of_firstOrder {term : Pattern} (first : FirstOrder te
           rest (fun other member => each other (by simp [member])), Bool.and_self]
     simpa only [Mettapedia.OSLF.MeTTaIL.Match.binderFree] using all arguments inner
 
-theorem aliasEquations_connect (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem aliasEquations_connect (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (anchor : Pattern) (members : List Pattern) (groundAnchor : FirstOrder anchor)
     (groundMembers : ∀ t ∈ members, FirstOrder t)
     (authored : aliasEquations anchor members ⊆ language.equations)
@@ -223,7 +223,7 @@ def contribution? (vars : Variables) : Content → Option Contribution :=
 def projections? (atoms : List Atom) (vars : Variables := .literal) : Option (List Contribution) :=
   (atoms.map content).mapM (contribution? vars)
 
-def assemble (order : Order) (core : LanguageDef) (parts : List Contribution) : LanguageDef :=
+def assemble (order : Order) (core : LanguageDef.Source) (parts : List Contribution) : LanguageDef.Source :=
   let stored := parts.flatMap Contribution.rewrites
   { core with
     rewrites := match order with
@@ -231,8 +231,8 @@ def assemble (order : Order) (core : LanguageDef) (parts : List Contribution) : 
       | .back => core.rewrites ++ stored
     equations := core.equations ++ parts.flatMap Contribution.equations }
 
-def present? (order : Order) (core : LanguageDef) (atoms : List Atom)
-    (vars : Variables := .literal) : Option LanguageDef :=
+def present? (order : Order) (core : LanguageDef.Source) (atoms : List Atom)
+    (vars : Variables := .literal) : Option LanguageDef.Source :=
   (projections? atoms vars).map (assemble order core)
 
 theorem contribution_rule_origin
@@ -282,8 +282,8 @@ private theorem contribution_literal {atom : Content} {p : Contribution}
 /-- The ground property is supplied by a successful read, not by a
 second test over the materialized rules. Only the fixed base needs its
 own separate proof. -/
-theorem present_literal (order : Order) (core : LanguageDef) (groundBase : LiteralRoots core)
-    (atoms : List Atom) {language : LanguageDef} (loaded : present? order core atoms = some language) :
+theorem present_literal (order : Order) (core : LanguageDef.Source) (groundBase : LiteralRoots core)
+    (atoms : List Atom) {language : LanguageDef.Source} (loaded : present? order core atoms = some language) :
     LiteralRoots language := by
   obtain ⟨parts, readParts, rfl⟩ := Option.map_eq_some_iff.mp loaded
   have stored : ∀ r ∈ parts.flatMap Contribution.rewrites,
@@ -302,7 +302,7 @@ theorem present_literal (order : Order) (core : LanguageDef) (groundBase : Liter
     · exact groundBase r fromBase
     · exact stored r fromStore
 
-theorem assemble_aligned (order : Order) (core : LanguageDef)
+theorem assemble_aligned (order : Order) (core : LanguageDef.Source)
     (baseAligned : isUnconditionalAligned core = true)
     {definitionTerm equalityTerm : Atom → Option Pattern}
     {equalityTerms : List Atom → Option (List Pattern)}
@@ -329,9 +329,9 @@ theorem assemble_aligned (order : Order) (core : LanguageDef)
 
 /-- The same presentation construction admits metavariables without
 introducing binder shifts or changing how equations are generated. -/
-theorem present_aligned (order : Order) (core : LanguageDef)
+theorem present_aligned (order : Order) (core : LanguageDef.Source)
     (baseAligned : isUnconditionalAligned core = true)
-    (atoms : List Atom) (vars : Variables) {language : LanguageDef}
+    (atoms : List Atom) (vars : Variables) {language : LanguageDef.Source}
     (loaded : present? order core atoms vars = some language) :
     isUnconditionalAligned language = true := by
   obtain ⟨_, readParts, rfl⟩ := Option.map_eq_some_iff.mp loaded
@@ -343,9 +343,9 @@ root rewriting modulo equations and the types the assignments derive.
 Raw inspection sees all the atoms, including the written declarations. -/
 structure PresentedSpace where
   atoms : List Atom
-  language : LanguageDef
+  language : LanguageDef.Source
 
-def present (order : Order) (core : LanguageDef) (atoms : List Atom) :
+def present (order : Order) (core : LanguageDef.Source) (atoms : List Atom) :
     Option PresentedSpace :=
   (present? order core atoms .schematic).map fun language => ⟨atoms, language⟩
 
@@ -356,7 +356,7 @@ def PresentedSpace.HasType (space : PresentedSpace) (baseType baseSubtype : Atom
     (term type : Atom) : Prop :=
   Assignments.HasType baseType baseSubtype space.atoms term type
 
-theorem core_definitions_included (order : Order) (core : LanguageDef) (atoms : List Atom)
+theorem core_definitions_included (order : Order) (core : LanguageDef.Source) (atoms : List Atom)
     {space : PresentedSpace} (loaded : present order core atoms = some space) :
     core.rewrites ⊆ space.language.rewrites := by
   obtain ⟨language, built, rfl⟩ := Option.map_eq_some_iff.mp loaded
@@ -369,7 +369,7 @@ theorem core_definitions_included (order : Order) (core : LanguageDef) (atoms : 
 /-- Every positive base root rewrite remains a rewrite in the extension.
 This does not claim that a new definition preserves bisimilarity, or that
 it preserves an answer that depended on *no* definition applying. -/
-theorem positive_base_step_preserved (order : Order) (core : LanguageDef) (atoms : List Atom)
+theorem positive_base_step_preserved (order : Order) (core : LanguageDef.Source) (atoms : List Atom)
     {space : PresentedSpace} (loaded : present order core atoms = some space)
     (baseAligned : isUnconditionalAligned core = true) (base : BasePremiseEvaluator)
     {input output : Pattern} (fired : Mettapedia.OSLF.MeTTaIL.ContextualStep.Step base core input output) :
@@ -384,7 +384,7 @@ theorem positive_base_step_preserved (order : Order) (core : LanguageDef) (atoms
   exact (step_iff_mem_rootReducts base _ aligned _ _).mpr
     (List.mem_flatMap.mpr ⟨rule, core_definitions_included order core atoms loaded authored, reduced⟩)
 
-theorem presented_step_iff (order : Order) (core : LanguageDef) (atoms : List Atom)
+theorem presented_step_iff (order : Order) (core : LanguageDef.Source) (atoms : List Atom)
     {space : PresentedSpace} (loaded : present order core atoms = some space)
     (baseAligned : isUnconditionalAligned core = true) (base : BasePremiseEvaluator)
     (input output : Pattern) :
@@ -446,7 +446,7 @@ theorem projections_sublist {before after : List Atom} (kept : after.Sublist bef
     rw [List.map_cons]
     exact Mettapedia.Data.List.option_mapM_cons_of_some _ head found
 
-theorem present_after_retraction (order : Order) (core : LanguageDef)
+theorem present_after_retraction (order : Order) (core : LanguageDef.Source)
     {before after : List Atom} (kept : after.Sublist before)
     {space : PresentedSpace} (prior : present order core before = some space) :
     ∃ remaining, present order core after = some remaining ∧
@@ -466,7 +466,7 @@ theorem present_after_retraction (order : Order) (core : LanguageDef)
 /-- Data changes the raw occurrence store but not this rule-and-equation
 presentation. A cache of *answers that read data* still needs its own
 data protection; it cannot use this compilation fact as justification. -/
-theorem data_insertion_leaves_theory (core : LanguageDef) (atoms : List Atom) (atom : Atom)
+theorem data_insertion_leaves_theory (core : LanguageDef.Source) (atoms : List Atom) (atom : Atom)
     {ps} (loaded : projections? atoms = some ps) (ordinary : (classify atom).kind = .data) :
     present? .front core (atom :: atoms) = present? .front core atoms ∧
       present? .back core (atoms ++ [atom]) = present? .back core atoms := by
@@ -479,14 +479,14 @@ theorem data_insertion_leaves_theory (core : LanguageDef) (atoms : List Atom) (a
   · rw [present?, projections_snoc atoms atom loaded added, present?, loaded]
     simp [assemble, List.flatMap_append]
 
-noncomputable def candidates? (base : BasePremiseEvaluator) (order : Order) (core : LanguageDef)
+noncomputable def candidates? (base : BasePremiseEvaluator) (order : Order) (core : LanguageDef.Source)
     (atoms : List Atom) (q : Pattern) : Option (List RewriteRule) :=
   (present? order core atoms).map fun l => moduloRead base l RewriteRule.left q l.rewrites
 
 /-- Selected ground-root dispatch, reading from raw atoms. A declined
 language view is not evidence of no source behavior. -/
-theorem at_snapshot (base : BasePremiseEvaluator) (order : Order) (core : LanguageDef)
-    (atoms : List Atom) {l : LanguageDef} (view : present? order core atoms = some l)
+theorem at_snapshot (base : BasePremiseEvaluator) (order : Order) (core : LanguageDef.Source)
+    (atoms : List Atom) {l : LanguageDef.Source} (view : present? order core atoms = some l)
     (literal : LiteralRoots l) (q y : Pattern) :
     (∃ picked, candidates? base order core atoms q = some picked ∧
       ∃ r ∈ picked, EquationEquiv base l r.right y) ↔ StepModuloEquations base l q y := by
@@ -495,7 +495,7 @@ theorem at_snapshot (base : BasePremiseEvaluator) (order : Order) (core : Langua
     cases same
     exact ⟨r, member, result⟩, fun found => ⟨_, rfl, found⟩⟩
 
-theorem he_after_add (base : BasePremiseEvaluator) (core : LanguageDef) (s : HE.Space)
+theorem he_after_add (base : BasePremiseEvaluator) (core : LanguageDef.Source) (s : HE.Space)
     (a : Atom) {ps p} (view : projections? s.atoms = some ps)
     (added : contribution? .literal (content a) = some p)
     (ready : LiteralRoots (assemble .front core (p :: ps))) (q y : Pattern) :
@@ -505,7 +505,7 @@ theorem he_after_add (base : BasePremiseEvaluator) (core : LanguageDef) (s : HE.
   at_snapshot base .front core _
     (by simp [HE.Space.add, present?, projections_cons a s.atoms added view]) ready q y
 
-theorem petta_after_insert (base : BasePremiseEvaluator) (core : LanguageDef)
+theorem petta_after_insert (base : BasePremiseEvaluator) (core : LanguageDef.Source)
     (s after : PeTTa.Effects.State) (h : PeTTa.NamedSpaces.Handle) (a : Atom) (atoms : List Atom)
     (reads : s.read h = some atoms) (inserted : PeTTa.Effects.insert s h a = some after)
     {ps p} (view : projections? atoms = some ps) (added : contribution? .literal (content a) = some p)
@@ -531,7 +531,7 @@ def ok : Pattern := .apply "OK" []
 def sourceRule : Atom :=
   .expression [.symbol "=", atomCall "Inspect" (atomCall "Next" a), .symbol "OK"]
 def cycle : Atom := .expression [.symbol "=e", a, atomCall "Next" a]
-def core : LanguageDef := .empty "space-presentation"
+def core : LanguageDef.Source := .empty "space-presentation"
 def raw : HE.Space := .ofList [sourceRule]
 def rewrite : RewriteRule :=
   { name := "space definition", typeContext := [], premises := [],
@@ -539,8 +539,8 @@ def rewrite : RewriteRule :=
 def equality : Equation :=
   { name := "space alias", typeContext := [], premises := [],
     left := .apply "A" [], right := .apply "Next" [.apply "A" []] }
-def earlier : LanguageDef := { core with rewrites := [rewrite] }
-def later : LanguageDef := { earlier with equations := [equality] }
+def earlier : LanguageDef.Source := { core with rewrites := [rewrite] }
+def later : LanguageDef.Source := { earlier with equations := [equality] }
 
 private theorem literal_later : LiteralRoots later := by
   intro r hr
@@ -598,7 +598,7 @@ theorem open_definition_and_subtype_are_not_data :
 
 theorem variadic_preference_is_not_a_rewrite :
     let spell (op : String) := [.expression [.symbol op, .symbol "A", .symbol "B", .symbol "C"]]
-    let declared : LanguageDef :=
+    let declared : LanguageDef.Source :=
       { core with equations := aliasEquations (.apply "A" []) [.apply "B" [], .apply "C" []] }
     present? .back core (spell "=e") = some declared ∧
     present? .back core (spell "=e>") = some declared ∧

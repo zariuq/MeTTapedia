@@ -17,7 +17,7 @@ open LanguageDef.SchemaSortInference
 open LanguageDef.EquationSortInference
 open LanguageDef.EquationSemantics (BinderScope)
 
-private theorem ordinary_locations (l : LanguageDef) (bs : List TypeExpr) {p : Pattern} (ordinary : FirstOrder p) :
+private theorem ordinary_locations (l : LanguageDef.Source) (bs : List TypeExpr) {p : Pattern} (ordinary : FirstOrder p) :
     ∀ t, ∀ o ∈ occurrences l bs t p, o.binders = bs := by
   induction ordinary with
   | metavariable x =>
@@ -47,7 +47,7 @@ private theorem ordinary_locations (l : LanguageDef) (bs : List TypeExpr) {p : P
 
 /-- On ordinary syntax the occurrence-derived capture scope is empty,
 regardless of the variable names or the number of sorted positions. -/
-theorem scope_empty (l : LanguageDef) {r : RewriteRule} (t : TypeExpr) (left : FirstOrder r.left)
+theorem scope_empty (l : LanguageDef.Source) {r : RewriteRule} (t : TypeExpr) (left : FirstOrder r.left)
     (right : FirstOrder r.right) : Uniform.WellFormedCheck.ruleScope l r t = BinderScope.empty := by
   funext x
   unfold Uniform.WellFormedCheck.ruleScope scopeOf
@@ -69,7 +69,7 @@ private theorem names_sublist (assign : FreeTypeContext) (xs : List String) : ((
 /-- Completing declarations from typed occurrences preserves unique names.
 When both sides and the declarations use only redex variables, the reader
 introduces no variable requiring a new supply. -/
-theorem position_bound (l : LanguageDef) (t : TypeExpr) {r : RewriteRule} (quiet : r.premises = [])
+theorem position_bound (l : LanguageDef.Source) (t : TypeExpr) {r : RewriteRule} (quiet : r.premises = [])
     (original : (r.typeContext.map Prod.fst).Nodup) (inputs : r.typeContext.map Prod.fst ⊆ r.left.freeFvarNames)
     (outputs : r.right.freeFvarNames ⊆ r.left.freeFvarNames) : BoundContext {r with typeContext := positionContext l t r} := by
   let sch := Schema.ofRule r

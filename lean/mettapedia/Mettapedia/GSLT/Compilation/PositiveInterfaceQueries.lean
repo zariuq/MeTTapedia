@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationContextStep)
 open Mettapedia.GSLT.LanguageDef.PositiveInterface (check check_iff)
 
-variable {small large : LanguageDef} {env : RelationEnv} {bound : List TypeExpr} {ty : TypeExpr}
+variable {small large : LanguageDef.Source} {env : RelationEnv} {bound : List TypeExpr} {ty : TypeExpr}
 
 def embed (included : DeclarationInclusion small large) (x : ObjectTerm small bound ty) :
     ObjectTerm large bound ty := ⟨x.val,openSorted_of_terms_subset included.terms x.property⟩

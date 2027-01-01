@@ -94,7 +94,7 @@ def ordinal : Slot → Nat
   | .parent => 1
   | _ => 0
 
-def program (l : LanguageDef) (room : 1 < l.rewrites.length) : Sites l where
+def program (l : LanguageDef.Source) (room : 1 < l.rewrites.length) : Sites l where
   Site := Slot
   index i := ⟨ordinal i,by cases i <;> simp only [ordinal] <;> omega⟩
   formation := formationAt
@@ -103,7 +103,7 @@ def program (l : LanguageDef) (room : 1 < l.rewrites.length) : Sites l where
 def signature :=
   [constant "Seed", constant "Chosen", constant "Both", carrier "Group" "G", carrier "More" "M"].map wrapped
 
-variable {l : LanguageDef} (room : 1 < l.rewrites.length)
+variable {l : LanguageDef.Source} (room : 1 < l.rewrites.length)
     (available : ∀ op ∈ signature, op ∈ l.terms)
 
 include available in
@@ -152,7 +152,7 @@ theorem two_calls (env : Engine.RelationEnv) :
   · rfl
   · rfl
 
-def syntaxTable := LanguageDef.ofCore "Choices" [.plain "Item",.plain "G",.plain "M"]
+def syntaxTable := LanguageDef.Source.ofRows "Choices" [.plain "Item",.plain "G",.plain "M"]
   signature [] [select,both]
 
 /-- The ordinary checker runs the two distinct instructions. Projecting

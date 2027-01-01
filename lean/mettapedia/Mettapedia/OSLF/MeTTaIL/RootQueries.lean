@@ -50,7 +50,7 @@ def checkedRule (r : RewriteRule) : Bool :=
   r.bindings.isNone && leftByCapture r && decide r.left.freeFvarNames.Nodup &&
     binderFree (captureSites r) && r.premises.all accepts
 
-def checked (l : LanguageDef) := l.rewrites.all checkedRule
+def checked (l : LanguageDef.Source) := l.rewrites.all checkedRule
 
 def frame (sites : Pattern) : Frame := ⟨sites,none,0⟩
 
@@ -217,7 +217,7 @@ theorem columns {args : List Pattern} (ok : Columns args) :
 def Provider (i j : Inputs) (env : RelationEnv) :=
   ∀ rel asked answered, answered ∈ env.tuples rel asked → Preserves i j asked answered
 
-variable {env : RelationEnv} {l : LanguageDef}
+variable {env : RelationEnv} {l : LanguageDef.Source}
 
 theorem provide {n : String} {xs : List String} {o : Inputs}
     (root : binderFree sites) (ne : n ≠ "eq") :
@@ -400,10 +400,10 @@ open Syntax LinearCongruence
 
 /-- Agreement checked separately at the selected source of each rule.
 Neither the verdict nor an answer of the full search is an input. -/
-def LocalReading (env : Engine.RelationEnv) (l : LanguageDef) (subject : Pattern) : Prop :=
+def LocalReading (env : Engine.RelationEnv) (l : LanguageDef.Source) (subject : Pattern) : Prop :=
   ∀ r ∈ l.rewrites, ∀ i j, LocalAgreement env l r subject i j
 
-theorem LocalReading.transfer {env : Engine.RelationEnv} {l : LanguageDef} {s t : Pattern}
+theorem LocalReading.transfer {env : Engine.RelationEnv} {l : LanguageDef.Source} {s t : Pattern}
     {i j : Inputs} {w : Witness} (ok : LocalReading env l s)
     (step : i.StepValid env l s w t) : j.StepValid env l s w t := by
   cases step with
@@ -411,12 +411,12 @@ theorem LocalReading.transfer {env : Engine.RelationEnv} {l : LanguageDef} {s t 
     obtain ⟨next,valid,eq⟩ := ok _ (List.mem_of_getElem? found) i j hit ps
     exact .rule found next valid (eq.symm.trans reduce)
 
-theorem LocalReading.iff {env : Engine.RelationEnv} {l : LanguageDef} {s t : Pattern}
+theorem LocalReading.iff {env : Engine.RelationEnv} {l : LanguageDef.Source} {s t : Pattern}
     {w : Witness} (ok : LocalReading env l s) :
     Fixed.StepValid env l s w t ↔ StepValid env l s w t :=
   ⟨ok.transfer,ok.transfer⟩
 
-theorem LocalReading.direct {env : Engine.RelationEnv} {l : LanguageDef}
+theorem LocalReading.direct {env : Engine.RelationEnv} {l : LanguageDef.Source}
     (profile : ReferenceProfile l) (ok : MatchedOccurrences.Direct l)
     (s : Pattern) (clean : s.hasCanonicalBinderMetadata) : LocalReading env l s := by
   intro r m i j
@@ -436,7 +436,7 @@ theorem LocalReading.direct {env : Engine.RelationEnv} {l : LanguageDef}
 
 #print axioms LocalReading.direct
 
-theorem RootQueries.reading {env : Engine.RelationEnv} {l : LanguageDef}
+theorem RootQueries.reading {env : Engine.RelationEnv} {l : LanguageDef.Source}
     (checked : RootQueries.checked l) (echo : RootQueries.Echoes env) (s : Pattern) :
     LocalReading env l s := by
   intro r m i j

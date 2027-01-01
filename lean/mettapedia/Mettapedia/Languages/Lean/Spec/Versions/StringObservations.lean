@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Languages.Lean.Spec.Versions.ByteObservations
+public import Mettapedia.Languages.Lean.Spec.Versions.StringProjection
 
 /-!
 # Strings as byte arrays with a dependent proof field
@@ -23,14 +23,11 @@ open Bytes Lean4Lean Check
 variable {t : Theory} {Γ : List LocalDecl} {k : Constructors}
   {e b x y p : Expr} {s : String}
 
-def typeOf := Expr.const stringName []
 def predicate := Expr.const `ByteArray.IsValidUTF8 []
 def valid := Expr.app predicate
 def body := Expr.forallE (valid (.bvar 0)) typeOf
 def ctor := Expr.const `String.ofByteArray []
 def mk (a h : Expr) := Expr.app (.app ctor a) h
-def field := Expr.proj stringName 0
-def evidence := Expr.proj stringName 1
 def utf8 (s : String) := s.toByteArray.data.toList
 
 def family := ConstInfo.inductInfo stringName 0 kind 0 0 0 [stringName] [`String.ofByteArray]
@@ -67,78 +64,38 @@ theorem reads_iff : reads t = true ↔ Access t := by
 
 local notation "J" => Derives t 0 _root_.Lean.DefinitionSafety.safe Γ
 
-private theorem type_checked (a : Access t) : J typeOf typeOf kind :=
-  .constDF a.header (by decide) (by decide) (fun _ m => nomatch m)
-    (fun _ m => nomatch m) rfl .nil
+namespace Shape
 
-private theorem build_checked (a : Access t) : J ctor ctor (.forallE bytes body) :=
-  .constDF a.builder (by decide) (by decide) (fun _ m => nomatch m)
-    (fun _ m => nomatch m) rfl .nil
+theorem canonical_iff :
+    Installed t canonical ∧ t.allow Features.projections stringName ↔ Access t := by
+  constructor
+  · rintro ⟨installed,proj⟩
+    exact ⟨installed.revision,proj,installed.family,installed.constructor,installed.byteType,
+      of_decide_eq_true (installed.declared (.applied _) rfl)⟩
+  · intro a
+    refine ⟨⟨a.revision,a.header,a.builder,a.fieldType,?_⟩,a.project⟩
+    intro g mem
+    cases Option.some.inj (Option.mem_def.mp mem)
+    exact decide_eq_true a.proofType
 
-private theorem pred (a : Access t) (h : J x y bytes) : J (valid x) (valid y) (.sort .zero) :=
-  .appDF (A := bytes) (B := .sort .zero) (Core.lift (constJ_sound a.proofType)) h
+end Shape
 
-private theorem instantiated (x : Expr) :
-    body.inst x = .forallE (valid x) typeOf := by
-  simp [body,valid,predicate,typeOf,Expr.inst,Expr.instVar,Expr.liftN_zero]
-
-private theorem construct (a : Access t) (h : J x y bytes) {p q : Expr}
-    (proof : J p q (valid x)) : J (mk x p) (mk y q) typeOf := by
-  have b := Derives.appDF (A := bytes) (B := body) (build_checked a) h
-  rw [instantiated] at b
-  exact .appDF (A := valid x) (B := typeOf) b proof
-
-private theorem data_guard (a : Access t) (f : VLevel) :
-    t.fieldGuard ((VLevel.succ .zero).inst []) f := by
-  rw [Theory.fieldGuard,a.revision]
-  intro ρ h
-  cases h
+private theorem shape (a : Access t) : Shape.Installed t Shape.canonical :=
+  (Shape.canonical_iff.mpr a).1
 
 theorem Access.first (a : Access t) (h : J e e typeOf) :
-    J (field e) (field e) bytes := by
-  exact .projLiteral (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero)
-    (ls := []) (params := []) (indices := []) (BC := typeOf)
-    (fieldLvl := .succ .zero) (rTys := [.forallE bytes body])
-    (stepDoms := []) (stepBodies := []) (finalBody := body)
-    a.project a.header a.builder rfl rfl (by decide) rfl rfl rfl rfl
-    (fun _ m => nomatch m) (by decide) (type_checked a) h rfl rfl rfl rfl
-    (fun p => Fin.elim0 p) (fun p => Fin.elim0 p) (fun p => Fin.elim0 p) rfl
-    (Core.lift (constJ_sound a.fieldType)) (data_guard a _)
+    J (field e) (field e) bytes :=
+  (shape a).first a.project h
 
 theorem Access.second (a : Access t) (h : J e e typeOf) :
-    J (evidence e) (evidence e) (valid (field e)) := by
-  refine .projLiteral (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero)
-    (ls := []) (params := []) (indices := []) (BC := typeOf)
-    (fieldLvl := .zero) (rTys := [.forallE bytes body,.forallE (valid (field e)) typeOf])
-    (stepDoms := [bytes]) (stepBodies := [body]) (finalBody := typeOf)
-    a.project a.header a.builder rfl rfl (by decide) rfl rfl rfl rfl
-    (fun _ m => nomatch m) (by decide) (type_checked a) h rfl rfl rfl rfl
-    ?_ ?_ ?_ rfl (pred a (a.first h)) (data_guard a _)
-  · intro j
-    rw [show j = 0 by apply Fin.ext; omega]
-    rfl
-  · intro j
-    rw [show j = 0 by apply Fin.ext; omega]
-    exact congrArg some (instantiated (field e)).symm
-  · intro _ _ bad
-    exact False.elim (bad (by
-      rw [Theory.guard,a.revision]
-      exact fun z => nomatch VLevel.equiv_def.mp z []))
-
-private theorem assemble (a : Access t) (eta : t.allow Features.eta stringName)
-    (typed : J e e typeOf) (bytesEqual : J (field e) b bytes)
-    (same : J (evidence e) p (valid (field e))) : J e (mk b p) typeOf := by
-  have rewrap := construct a bytesEqual same
-  refine .trans ?_ rewrap
-  exact .structEta (ΔC := [bytes,valid (.bvar 0)]) (BC := typeOf)
-    (ls := []) (params := []) eta a.header a.builder rfl rfl rfl
-    typed (.trans rewrap (.symm rewrap))
+    J (evidence e) (evidence e) (valid (field e)) :=
+  (shape a).evidence (g := .applied `ByteArray.IsValidUTF8) a.project rfl h
 
 /-- The two projections suffice to transport the original evidence
 to the new domain. There is no need to expand the entire string. -/
 theorem Access.reuse (a : Access t) (typed : J e e typeOf)
     (data : J (field e) b bytes) : J (evidence e) (evidence e) (valid b) :=
-  .defeqDF (pred a data) (a.second typed)
+  (shape a).retain (g := .applied `ByteArray.IsValidUTF8) a.project rfl typed data
 
 /-- Keep the proof in its original domain for dependent application.
 This case uses no comparison of distinct proofs. -/
@@ -146,7 +103,7 @@ theorem as_pair (yes : compareString t) (typed : J e e typeOf)
     (data : J (field e) b bytes) : J e (mk b (evidence e)) typeOf := by
   obtain ⟨read,eta⟩ := Bool.and_eq_true_iff.mp yes
   have a := reads_iff.mp read
-  exact assemble a eta typed data (a.second typed)
+  exact (shape a).open_major a.project eta typed data
 
 /-- The caller supplies a proof of validity of the candidate byte
 sequence. Equality of the byte fields transports it into the domain
@@ -156,9 +113,8 @@ theorem to_constructor (yes : compareString t) (typed : J e e typeOf)
     J e (mk b p) typeOf := by
   obtain ⟨read,eta⟩ := Bool.and_eq_true_iff.mp yes
   have a := reads_iff.mp read
-  have transported := Derives.defeqDF (pred a (.symm bytesEqual)) proof
-  have same := Derives.proofIrrel (pred a (a.first typed)) (a.second typed) transported
-  exact assemble a eta typed bytesEqual same
+  exact (shape a).compare (p := some p) a.project eta typed bytesEqual
+    (.typed (g := .applied `ByteArray.IsValidUTF8) proof)
 
 structure Observed (t : Theory) (k : Constructors) (Γ : List LocalDecl)
     (s : String) (e b : Expr) : Prop where
@@ -171,25 +127,10 @@ theorem Access.realize (a : Access t) (read : payload t k)
     Observed t k Γ s (Text.mk (expand k (utf8 s)) p) (expand k (utf8 s)) := by
   let xs := expand k (utf8 s)
   have seen : Bytes.Observed t k Γ (utf8 s) xs := (payload_sound read).realize _
-  have made := construct a seen.typed proof
-  have either : ∀ j : Fin 2, j = 0 ∨ j = 1 := by decide
-  refine ⟨made,?_,seen⟩
-  refine .projBeta (ΔC := [bytes,valid (.bvar 0)])
-    (ls := []) (BC := typeOf) (args := [xs,p])
-    (aTys := [.forallE bytes body,.forallE (valid xs) typeOf,typeOf])
-    (aDoms := [bytes,valid xs]) (aBodies := [body,typeOf])
-    a.project a.header a.builder rfl rfl (by decide) rfl rfl rfl rfl rfl rfl
-    ?_ ?_ ?_ (a.first made) seen.typed
-  · intro j
-    rcases either j with rfl | rfl <;> rfl
-  · intro j
-    rcases either j with rfl | rfl
-    · exact congrArg some (instantiated xs).symm
-    · rfl
-  · intro j
-    rcases either j with rfl | rfl
-    · exact seen.typed
-    · exact proof
+  have witness : Shape.ProofAt t Γ xs Shape.canonical.condition (some p) (some p) :=
+    .typed (g := .applied `ByteArray.IsValidUTF8) proof
+  exact ⟨(shape a).construct seen.typed witness,
+    (shape a).payload a.project seen.typed witness,seen⟩
 
 theorem Observed.to_expansion (seen : Observed t k Γ s e b)
     (yes : compareExpanded t k) (proof : J p p (valid (expand k (utf8 s)))) :

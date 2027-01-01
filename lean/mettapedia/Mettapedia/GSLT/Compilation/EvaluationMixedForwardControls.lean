@@ -21,11 +21,11 @@ open scoped LanguageDef.ModuleSource.ComputedViews
 
 protected abbrev exchange := DeclaredRewriteRuleControls.PermutingRule.module
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (exchange)
-protected def raw : LanguageDef := module_language_view% ((withEntry [] exchange CheckedViews.rows).toOption)
+protected def raw : LanguageDef.Source := module_language_view% ((withEntry [] exchange CheckedViews.rows).toOption)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (raw)
-protected def named : LanguageDef := module_language_view% ((CheckedViews.readOutput raw).map Prod.fst)
+protected def named : LanguageDef.Source := module_language_view% ((CheckedViews.readOutput raw).map Prod.fst)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (named)
-protected def guest : LanguageDef := named.eraseBinderMetadata
+protected def guest : LanguageDef.Source := named.eraseBinderMetadata
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest)
 protected def strategy : Spec := ⟨["Result","Nu"],[]⟩
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (strategy)
@@ -39,7 +39,7 @@ protected theorem named_read : CheckedViews.readOutput raw = some (named,[]) := 
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (named_read)
 
 protected theorem guest_read :
-    DeclaredRewriteRuleControls.PermutingRule.language.toOption.map LanguageDef.eraseBinderMetadata = some guest := by
+    DeclaredRewriteRuleControls.PermutingRule.language.toOption.map LanguageDef.Source.eraseBinderMetadata = some guest := by
   have eq : DeclaredRewriteRuleControls.PermutingRule.language.toOption = some named :=
     (CheckedViews.of_rows raw_read named_read).1
   rw [eq]; rfl
@@ -52,7 +52,7 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedFo
 /-- Kernel-certified membership of the authored exchange after display
 erasure. The stored occurrence permutation survives that erasure. -/
 theorem certified_guest : ∃ m : Machine,
-    DeclaredRewriteRuleControls.PermutingRule.language.toOption.map LanguageDef.eraseBinderMetadata = some m.language ∧
+    DeclaredRewriteRuleControls.PermutingRule.language.toOption.map LanguageDef.Source.eraseBinderMetadata = some m.language ∧
     derive guest strategy = .ok m ∧ mixedForwardCheck m.language m.spec = true := by
   have quiet := (mixedSourceCheck_iff ..).mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp source_gate).1).1
   let m : Machine := ⟨guest,strategy,by

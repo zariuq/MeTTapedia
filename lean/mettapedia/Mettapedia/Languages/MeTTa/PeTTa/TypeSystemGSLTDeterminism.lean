@@ -576,18 +576,18 @@ abbrev definition : CalculusLanguageDef :=
         coversHereVar, coversHereMatch, coversThere,
         exhaustiveBoolRule ] }
 
-def language : LanguageDef := definition.toLanguageDef
+def language : LanguageDef.Source := definition.toSource
 def calculus : ProofCalculus := definition.toCalculus
 /-! ## Receipts -/
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly language <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly language <;>
     simp [language, termType, termConstructor,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
 theorem definition_valid : definition.isValid = true := by
-  have hvalidate : definition.toLanguageDef.validate = [] := by
+  have hvalidate : definition.toSource.validate = [] := by
     simpa [definition, language] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

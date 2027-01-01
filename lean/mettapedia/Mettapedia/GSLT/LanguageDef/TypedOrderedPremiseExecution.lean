@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 The index is part of the requirement because occurrence sites are indexed by
 premise position. -/
 def PremiseTypeAction {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (index : Nat) (premise : Premise) : Prop :=
@@ -43,7 +43,7 @@ def PremiseTypeAction {Evidence : Type}
 
 /-- One action specification for each premise in source order. -/
 def OrderedPremiseTypeActions {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) : Nat → List Premise → Prop
@@ -57,7 +57,7 @@ def OrderedPremiseTypeActions {Evidence : Type}
 /-- Ordered execution composes the per-premise actions while retaining the
 exact selected history and final assignment. -/
 theorem runPremises_preserves_assignment_types {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (index : Nat) (premises : List Premise)
@@ -91,7 +91,7 @@ theorem runPremises_preserves_assignment_types {Evidence : Type}
 spine has the required action. The oracle's output-typing requirement is stated
 at the premise's own declared result sort. -/
 theorem scopedStep_fvar_partialSpine_typeAction {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies : List TypeExpr) (index : Nat)
     (step : ScopedStepPremise) (name : String)

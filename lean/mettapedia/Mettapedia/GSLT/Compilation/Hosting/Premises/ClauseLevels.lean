@@ -320,7 +320,7 @@ end Check
 /-! ## The run rule by rule -/
 
 /-- **A passing level check saturates the run rule by rule**, at every term, when the settled calls are finite. -/
-theorem perRule_saturates_of_levelCheck (relEnv : RelationEnv) (language : LanguageDef) (clauses : List Clause)
+theorem perRule_saturates_of_levelCheck (relEnv : RelationEnv) (language : LanguageDef.Source) (clauses : List Clause)
     {fact : ℕ → Option ℤ} {level : ℕ → ℕ} {path : ℕ → ℕ → List Bool} {within settled : List ℕ}
     (settledFinite : ∀ relation ∈ settled, ∀ v : Expr, CallFinite (DemandRules.premiseRelations relEnv language)
       (Compiler.perRuleProgram language clauses) (relation, v))
@@ -333,7 +333,7 @@ theorem perRule_saturates_of_levelCheck (relEnv : RelationEnv) (language : Langu
 
 /-- **A level check that passes with the library of unification settled saturates the run rule by rule**, at every
 term: the settled calls are finite by `library_callFinite`. -/
-theorem perRule_saturates_of_libraryLevelCheck (relEnv : RelationEnv) {language : LanguageDef}
+theorem perRule_saturates_of_libraryLevelCheck (relEnv : RelationEnv) {language : LanguageDef.Source}
     {supply : List String} {program : List Clause} (computed : EquationRules.clausesOf language supply = .ok program)
     {fact : ℕ → Option ℤ} {level : ℕ → ℕ} {path : ℕ → ℕ → List Bool} {within : List ℕ}
     (checked : levelCheck fact level path within librarySettled (Compiler.perRuleProgram language program) []

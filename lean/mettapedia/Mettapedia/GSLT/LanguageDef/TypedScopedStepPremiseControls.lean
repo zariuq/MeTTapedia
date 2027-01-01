@@ -47,32 +47,32 @@ def lambdaCongRule : RewriteRule where
   left := .apply "Lam" [.lambda none lambdaBodyStep.source]
   right := .apply "Lam" [.lambda none lambdaBodyStep.target]
 
-def lambdaWithCongruence : LanguageDef :=
+def lambdaWithCongruence : LanguageDef.Source :=
   { Mettapedia.OSLF.Framework.LambdaInstance.lambdaCalc with
     rewrites :=
       Mettapedia.OSLF.Framework.LambdaInstance.lambdaCalc.rewrites ++
         [lambdaCongRule] }
 
 theorem lambdaWithCongruence_valid : lambdaWithCongruence.validate = [] := by
-  simp [LanguageDef.validate, lambdaWithCongruence, lambdaCongRule,
+  simp [LanguageDef.Source.validate, lambdaWithCongruence, lambdaCongRule,
     Mettapedia.OSLF.Framework.LambdaInstance.lambdaCalc,
-    LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors, LanguageDef.premisePatterns,
-    LanguageDef.premiseLocallyScoped, LanguageDef.premiseStepTypeExprs,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.constructorRefs,
+    LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseLocallyScoped, LanguageDef.Source.premiseStepTypeExprs,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseProducedFvarNames,
+    LanguageDef.Source.premiseForAllParams, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
     Pattern.constructorRefsList, Pattern.freeFvarNames,
     Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, LanguageDef.typeNames,
+    Pattern.isWellScopedListAt, LanguageDef.Source.typeNames,
     lambdaBodyStep, term, TypeDecl.plain, TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr]
 
 /-- The same authored rule is rejected if its premise refers to a variable
 outside the one binder it declares. -/
-def escapingLambdaCongruence : LanguageDef :=
+def escapingLambdaCongruence : LanguageDef.Source :=
   { lambdaWithCongruence with
     rewrites := [
       { lambdaCongRule with

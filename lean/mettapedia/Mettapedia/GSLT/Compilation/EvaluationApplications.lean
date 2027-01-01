@@ -22,18 +22,18 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Control.AuthoredEvaluation (Spec)
 open LanguageDef.ModuleSource.ContextualApplications (Unapplied Resolved)
 
-structure ResolvedSource (l : LanguageDef) : Prop where
+structure ResolvedSource (l : LanguageDef.Source) : Prop where
   regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead
   resolved : ∀ r ∈ l.rewrites, Resolved r
 
-def ResolvedSource.check (l : LanguageDef) : Bool :=
+def ResolvedSource.check (l : LanguageDef.Source) : Bool :=
   (l.terms.all (fun g => g.label != Pattern.evalHead)) &&
   (l.rewrites.all fun r =>
     match r.bindings with
     | none => Unapplied.test r.left && Unapplied.test r.right
     | some d => RuleBinding.admittedFor r d)
 
-theorem ResolvedSource.check_iff (l : LanguageDef) : ResolvedSource.check l ↔ ResolvedSource l := by
+theorem ResolvedSource.check_iff (l : LanguageDef.Source) : ResolvedSource.check l ↔ ResolvedSource l := by
   simp only [check,Bool.and_eq_true,List.all_eq_true,bne_iff_ne]
   constructor
   · intro read
@@ -121,7 +121,7 @@ private theorem surround (n : Layout) (r : RewriteRule) (i : Nat) (sort : String
     exact .declared (d := completedBindings (n.wrapperName r) d)
       (by simp [contractionRule,stated]) (contraction_admitted n r i sort d stated ok)
 
-theorem ResolvedSource.instructions {l : LanguageDef} (h : ResolvedSource l) (s : Spec)
+theorem ResolvedSource.instructions {l : LanguageDef.Source} (h : ResolvedSource l) (s : Spec)
     (r : RewriteRule) (member : r ∈ rows l s false) : Resolved r := by
   simp only [rows,Bool.false_eq_true,↓reduceIte,List.nil_append,List.mem_append] at member
   rcases member with (control | stop) | wrap

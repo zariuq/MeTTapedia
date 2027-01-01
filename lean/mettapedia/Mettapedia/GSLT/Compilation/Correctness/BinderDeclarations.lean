@@ -32,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode (Decode)
 open CoreReduction (Site)
 open RuleBinding (sitePattern? siteBinderDepth? quantifiedBody?)
 
-variable {l : LanguageDef} {r : RewriteRule}
+variable {l : LanguageDef.Source} {r : RewriteRule}
 
 open CoreReduction (Call)
 open CoreReduction.Call (read depth)

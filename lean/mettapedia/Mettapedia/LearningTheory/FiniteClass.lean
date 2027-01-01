@@ -79,7 +79,8 @@ section FiniteDomain
 variable [Fintype Point]
 
 /-- A probability distribution on a finite domain. -/
-abbrev Distribution (Point : Type*) [Fintype Point] := ↥(stdSimplex ℝ Point)
+abbrev Distribution (Point : Type*) [Fintype Point] :=
+  {w : Point → ℝ // (∀ x, 0 ≤ w x) ∧ ∑ x, w x = 1}
 
 /-- The probability of an event. -/
 noncomputable def prob (distribution : Distribution Point) (event : Point → Prop) : ℝ :=
@@ -91,7 +92,8 @@ theorem prob_nonneg (distribution : Distribution Point) (event : Point → Prop)
 
 theorem prob_add_prob_not (distribution : Distribution Point) (event : Point → Prop) :
     prob distribution event + prob distribution (fun x => ¬ event x) = 1 := by
-  rw [prob, prob, ← sum_add_distrib, ← distribution.2.2]
+  rw [prob, prob, ← sum_add_distrib]
+  refine Eq.trans ?_ distribution.2.2
   exact sum_congr rfl fun x _ => by split_ifs <;> simp_all
 
 /-- The true risk of a hypothesis against a target. -/

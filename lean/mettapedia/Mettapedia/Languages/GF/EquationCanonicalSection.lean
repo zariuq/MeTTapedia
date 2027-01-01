@@ -13,7 +13,7 @@ exactly unary `UseN` constructors.  Other GF identity wrappers are directed
 rewrites and are deliberately not erased here.
 
 The normalization proof connects the executable representative function to
-the equation relation generated from the `LanguageDef`; it is used by
+the equation relation generated from the `LanguageDef.Source`; it is used by
 equation-invariant evidence observations without introducing a second GF
 semantics.
 -/

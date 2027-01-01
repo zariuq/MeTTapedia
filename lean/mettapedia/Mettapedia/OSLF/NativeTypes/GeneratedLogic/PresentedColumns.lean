@@ -231,7 +231,7 @@ theorem fields_canon {ts : List Pattern} (linear : xs.Nodup)
           have k := merge_names (eq := (· == ·)) out z
           rw [k,← or_assoc,← j,names,j,key,List.mem_cons,or_assoc]
 
-variable {f : Frame} {n : String} {ps : List Pattern} {l : LanguageDef} {env : RelationEnv}
+variable {f : Frame} {n : String} {ps : List Pattern} {l : LanguageDef.Source} {env : RelationEnv}
 
 theorem ask_at (ok : QueryColumns.check f n ps) (bs : Bindings) :
     Guard.provided (some f) env l bs n ps =

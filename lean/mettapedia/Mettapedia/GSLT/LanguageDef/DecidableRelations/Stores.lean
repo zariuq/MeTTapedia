@@ -172,7 +172,7 @@ theorem matchRelationArgs_firstOrder (seed : Bindings) : ∀ {arguments : List P
 
 /-- **A query of first-order arguments is answered exactly by the tuples equal to it**, among the built-in tuples
 and the store's. -/
-theorem answers_iff {relEnv : RelationEnv} {language : LanguageDef} {relation : String} {arguments : List Pattern}
+theorem answers_iff {relEnv : RelationEnv} {language : LanguageDef.Source} {relation : String} {arguments : List Pattern}
     (first : ∀ argument ∈ arguments, FirstOrder argument) :
     Answers relEnv language relation arguments ↔
       arguments ∈ builtinRelationTuples language relation arguments ++ relEnv.tuples relation arguments := by
@@ -202,14 +202,14 @@ def ofDecision (relation complement : String) (decide : List Pattern → Bool) :
     else []
 
 /-- The built-in relations are `eq` alone. -/
-theorem builtinRelationTuples_eq_nil {language : LanguageDef} {relation : String} (notEq : relation ≠ "eq")
+theorem builtinRelationTuples_eq_nil {language : LanguageDef.Source} {relation : String} (notEq : relation ≠ "eq")
     (arguments : List Pattern) : builtinRelationTuples language relation arguments = [] := by
   unfold builtinRelationTuples
   split
   · rename_i lhs rhs; exact absurd rfl notEq
   · rfl
 
-variable {relation complement : String} {decide : List Pattern → Bool} {language : LanguageDef}
+variable {relation complement : String} {decide : List Pattern → Bool} {language : LanguageDef.Source}
 
 /-- The store answers the relation exactly where the procedure says yes. -/
 theorem ofDecision_answers_iff (notEq : relation ≠ "eq") {arguments : List Pattern}

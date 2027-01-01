@@ -80,7 +80,7 @@ theorem card_of_readsBag {O : Type} {s : SState O} {bag : Multiset Expr} (reads 
   rw [Multiset.card_map]
   rfl
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {program : List SRule}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {program : List SRule}
 
 /-- Every compiled rule takes rows and makes rows, and reads, tells and checks nothing. -/
 theorem rule_shape (compiled : compile language = .ok program) {r : SRule} (member : r ∈ program) :
@@ -323,7 +323,7 @@ theorem spend_root_refused :
       ∃ program, compile spend = .ok program := by
   refine ⟨?_, spend_compiles⟩
   simp [RootRewritesOnTheStep.compile, spend, languageOf, rewrite, token, leftWon, rightWon,
-    LanguageDef.hasAlgebraDeclarations, RootRewritesOnTheStep.lowerRules, RootRewritesOnTheStep.lowerRule,
+    LanguageDef.Source.hasAlgebraDeclarations, RootRewritesOnTheStep.lowerRules, RootRewritesOnTheStep.lowerRule,
     RootRewritesOnTheStep.lower?, ruleDepthAligned, depthAligned, depthAlignedList, captureDepth,
     captureDepthList]
 

@@ -59,7 +59,7 @@ set_option backward.isDefEq.respectTransparency false in
 consume representable BC-square transport together with the Π-facing transport
 endpoint that is routed explicitly via `prop12_piSigmaPredicateRulePack`. -/
 theorem representable_bc_with_prop12_pi_fixture
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
@@ -102,7 +102,7 @@ set_option backward.isDefEq.respectTransparency false in
 consume BC-square transport together with the unified Π/Σ transport endpoint
 that is routed explicitly via the Prop-12 ΠΣ pack. -/
 theorem representable_bc_with_prop12_piSigma_fixture
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
@@ -152,7 +152,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Canonical regression fixture: consume the packaged representable Π/Σ
 transport API directly (Σ-BC + Σ/Π transport). -/
 theorem representable_transport_pack_fixture
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
@@ -199,7 +199,7 @@ theorem representable_transport_pack_fixture
 /-- Canonical regression fixture: consume the Topos-facing representable Π/Σ
 transport-pack endpoint directly (not just the Beck-Chevalley layer). -/
 theorem topos_representable_transport_pack_fixture
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (seed : Pattern) (φ : Pattern → Prop)
     (hNat : languageSortPredNaturality lang s seed φ)
     {D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}

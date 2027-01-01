@@ -36,18 +36,18 @@ open Mettapedia.GSLT.Core.NonFactorization
 open Mettapedia.GSLT.LanguageDef.Extension
 open Mettapedia.GSLT.LanguageDef.ExtensionComposition (CompositionalLayer)
 open Mettapedia.OSLF.MeTTaIL (CoreLanguageDef)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 
 /-- Lines that order constructors of a language. -/
-structure Admitted (l : LanguageDef) (d : Declaration String) : Prop where
+structure Admitted (l : LanguageDef.Source) (d : Declaration String) : Prop where
   known : ∀ line ∈ d, ∀ g ∈ line, ∀ x ∈ g.members, x ∈ l.terms.map (·.label)
   consistent : Consistent d
 
-instance (l : LanguageDef) (d : Declaration String) : Decidable (Admitted l d) :=
+instance (l : LanguageDef.Source) (d : Declaration String) : Decidable (Admitted l d) :=
   decidable_of_iff ((∀ line ∈ d, ∀ g ∈ line, ∀ x ∈ g.members, x ∈ l.terms.map (·.label)) ∧ Consistent d)
     ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.1, h.2⟩⟩
 
-variable {l : LanguageDef} {c : CoreLanguageDef}
+variable {l : LanguageDef.Source} {c : CoreLanguageDef}
 
 theorem Admitted.anti {d e : Declaration String} (sub : d ⊆ e) (h : Admitted l e) : Admitted l d :=
   ⟨fun line hl => h.known line (sub hl), h.consistent.anti sub⟩
@@ -62,9 +62,9 @@ theorem admitted_append {d e : Declaration String} (hd : Admitted l d) (he : Adm
   ⟨Admitted.consistent, fun ok => ⟨List.forall_mem_append.mpr ⟨hd.known, he.known⟩, ok⟩⟩
 
 /-- A declaration of the order of operators over a language. -/
-abbrev Over (l : LanguageDef) := {d : Declaration String // Admitted l d}
+abbrev Over (l : LanguageDef.Source) := {d : Declaration String // Admitted l d}
 
-def over? (l : LanguageDef) (d : Declaration String) : Option (Over l) :=
+def over? (l : LanguageDef.Source) (d : Declaration String) : Option (Over l) :=
   if h : Admitted l d then some ⟨d, h⟩ else none
 
 theorem over_eq_some_iff {d : Declaration String} {o : Over l} : over? l d = some o ↔ o.1 = d := by

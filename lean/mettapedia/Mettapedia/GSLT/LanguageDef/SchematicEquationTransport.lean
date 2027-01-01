@@ -77,7 +77,7 @@ theorem Image.reduct (m : Image s a b) (spec : RuleBindingSpec) (d : Nat) (as : 
   rw [m.right]
   exact fun _ => instantiate_map s m.toRuleMaps spec d .right _ [] 0 as _
 
-variable {env other : Engine.RelationEnv} {l k : Syntax.LanguageDef}
+variable {env other : Engine.RelationEnv} {l k : Syntax.LanguageDef.Source}
   (f : Rules s env other l k) {T U : Theory}
 
 include f in

@@ -430,20 +430,20 @@ def headed : Pattern → Bool
 /-- **The languages hosted by their own rules**: accepted by the flat lowering of root rewrites (premise-free,
 first-order, every result variable bound on the left), without equations, aligned with the reference step, and
 with every left side an application. -/
-structure Admitted (lang : LanguageDef) : Prop where
+structure Admitted (lang : LanguageDef.Source) : Prop where
   compiled : ∃ schemas, compile lang = .ok schemas
   equationFree : lang.isEquationFree = true
   profile : ReferenceProfile lang
   headed : ∀ rule ∈ lang.rewrites, ∃ c args, rule.left = .apply c args
 
 /-- The class as a computation. -/
-def admits (lang : LanguageDef) : Bool :=
+def admits (lang : LanguageDef.Source) : Bool :=
   (match compile lang with
     | .ok _ => true
     | .error _ => false) &&
     lang.isEquationFree && lang.rewrites.all ruleAligned && lang.rewrites.all (fun rule => headed rule.left)
 
-theorem admitted_iff (lang : LanguageDef) : Admitted lang ↔ admits lang = true := by
+theorem admitted_iff (lang : LanguageDef.Source) : Admitted lang ↔ admits lang = true := by
   have compiledIff : (∃ schemas, compile lang = .ok schemas) ↔
       (match compile lang with
         | .ok _ => true
@@ -461,13 +461,13 @@ theorem admitted_iff (lang : LanguageDef) : Admitted lang ↔ admits lang = true
     exact ⟨compiledIff.mpr accepted.1.1.1, accepted.1.1.2, accepted.1.2,
       fun rule member => (headedIff rule).mpr (accepted.2 rule member)⟩
 
-instance (lang : LanguageDef) : Decidable (Admitted lang) := decidable_of_iff _ (admitted_iff lang).symm
+instance (lang : LanguageDef.Source) : Decidable (Admitted lang) := decidable_of_iff _ (admitted_iff lang).symm
 
 /-! ## The root contraction of an admitted language -/
 
 /-- **The root contraction of an admitted language is the instances of its rewrites**, at terms that are not
 values. -/
-theorem root_iff (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (r u : Pattern) :
+theorem root_iff (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (r u : Pattern) :
     Root env lang spec r u ↔ spec.declaration.isValue r = false ∧
       ∃ rule ∈ lang.rewrites, ∃ bindings : Bindings,
         applyBindings bindings rule.left = r ∧ applyBindings bindings rule.right = u := by
@@ -494,7 +494,7 @@ theorem root_iff (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Ad
 
 /-- **The root contraction the schemas express**: an instance of the two sides of a live rewrite under a sorted
 substitution. -/
-def Contracts (lang : LanguageDef) (a b : Tree) : Prop :=
+def Contracts (lang : LanguageDef.Source) (a b : Tree) : Prop :=
   ∃ rule ∈ lang.rewrites, live d rule.left = true ∧ ∃ σ : Sub d,
     instantiate σ.1 (schema (sortOf d rule.left) rule.left) = a ∧
       instantiate σ.1 (schema (sortOf d rule.left) rule.right) = b
@@ -502,7 +502,7 @@ def Contracts (lang : LanguageDef) (a b : Tree) : Prop :=
 /-- **The schemas contract exactly the source's ready redexes.** On the encoding of a term, an instance of a live
 schema under a sorted substitution is a contraction of a ready non-value redex by the language's root step, and
 conversely; the contractum is the encoding of the source's. -/
-theorem contracts_iff (env : RelationEnv) {lang : LanguageDef} (spec : Spec) (ok : Admitted lang) (r : Pattern)
+theorem contracts_iff (env : RelationEnv) {lang : LanguageDef.Source} (spec : Spec) (ok : Admitted lang) (r : Pattern)
     (b : Tree) :
     Contracts spec.declaration lang (tree r) b ↔ reaction spec.declaration (Root env lang spec) (tree r) b := by
   obtain ⟨compiledSchemas, compiled⟩ := ok.compiled

@@ -30,7 +30,7 @@ the coeffect retained after substitution.  The suffix field is deliberately
 finite: it is required only for free names that the selected assignment value
 actually contains. -/
 structure ReflectiveSupportSafeAssignment (profile : ReflectionProfile)
-    (language : LanguageDef) (source target : FreeTypeContext)
+    (language : LanguageDef.Source) (source target : FreeTypeContext)
     (typingSupport inputSupport outputSupport : ContextSupport.Support)
     (binderImage : TypeExpr → TypeExpr := id)
     extends SupportedAssignment language source target typingSupport where
@@ -49,7 +49,7 @@ mutual
   (for example, outside a reflective quotation).  Only prefix lengths are
   identified, so the reflective binder interpretation remains arbitrary. -/
   inductive ReflectiveSupportSubstitutionAlignedAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inputSupport : ContextSupport.Support}
       (typingSupport : ContextSupport.Support) :
       {bound : List TypeExpr} → {pattern : Pattern} → {type : TypeExpr} →
@@ -167,7 +167,7 @@ mutual
 
   /-- Argument-spine companion to substitution alignment. -/
   inductive ReflectiveArgumentsSupportSubstitutionAlignedAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inputSupport : ContextSupport.Support}
       (typingSupport : ContextSupport.Support) :
       {bound : List TypeExpr} → {arguments : List Pattern} →
@@ -203,7 +203,7 @@ mutual
 
   /-- Collection-spine companion to substitution alignment. -/
   inductive ReflectiveElementsSupportSubstitutionAlignedAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {inputSupport : ContextSupport.Support}
       (typingSupport : ContextSupport.Support) :
       {bound : List TypeExpr} → {elements : List Pattern} →
@@ -238,7 +238,7 @@ end
 /-- Positive boundary canary: a variable whose typing and reflective supports
 are exact needs neither active insertion nor a sealed outer context. -/
 theorem HasType.ReflectiveSupportSafeAt.fvar_substitutionAligned_exact
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {inputSupport : ContextSupport.Support}
     {name : String} {type : TypeExpr}
     (lookup : free name = some type)
@@ -259,7 +259,7 @@ theorem HasType.ReflectiveSupportSafeAt.fvar_substitutionAligned_exact
 active typing prefix.  A coeffect with one extra active binder cannot be
 aligned with an unchanged exact typing context. -/
 theorem HasType.ReflectiveSupportSafeAt.fvar_not_substitutionAligned_extra
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {inputSupport : ContextSupport.Support}
     {name : String} {type marker : TypeExpr}
     (lookup : free name = some type)

@@ -139,7 +139,7 @@ mutual
   constructor witness used by proof-relevant typing.  In particular, the
   syntax-invisible constructor selected for a bare collection is unchanged. -/
   theorem HasTypeWithConstructors.renameFVars
-      {language : LanguageDef} {allowed : String -> Prop}
+      {language : LanguageDef.Source} {allowed : String -> Prop}
       {sourceFree targetFree : FreeTypeContext}
       {sourceSupport targetSupport : ContextSupport.Support}
       (mapping : ReflectiveFVarRenaming sourceFree targetFree
@@ -189,7 +189,7 @@ mutual
             (elementsTyped.renameFVars mapping))
 
   theorem ArgumentsHaveTypesWithConstructors.renameFVars
-      {language : LanguageDef} {allowed : String -> Prop}
+      {language : LanguageDef.Source} {allowed : String -> Prop}
       {sourceFree targetFree : FreeTypeContext}
       {sourceSupport targetSupport : ContextSupport.Support}
       (mapping : ReflectiveFVarRenaming sourceFree targetFree
@@ -210,7 +210,7 @@ mutual
           (argumentsTyped.renameFVars mapping)
 
   theorem ElementsHaveTypeWithConstructors.renameFVars
-      {language : LanguageDef} {allowed : String -> Prop}
+      {language : LanguageDef.Source} {allowed : String -> Prop}
       {sourceFree targetFree : FreeTypeContext}
       {sourceSupport targetSupport : ContextSupport.Support}
       (mapping : ReflectiveFVarRenaming sourceFree targetFree
@@ -232,7 +232,7 @@ end
 /-- Fibre-preserving free-variable renaming preserves typing and the full
 constructor-facing reflective-support certificate for any binder image. -/
 theorem HasType.ReflectiveSupportSafeAt.renameFVars
-    {profile : ReflectionProfile} {language : LanguageDef}
+    {profile : ReflectionProfile} {language : LanguageDef.Source}
     {sourceFree targetFree : FreeTypeContext}
     {sourceSupport targetSupport : ContextSupport.Support}
     (mapping : ReflectiveFVarRenaming sourceFree targetFree

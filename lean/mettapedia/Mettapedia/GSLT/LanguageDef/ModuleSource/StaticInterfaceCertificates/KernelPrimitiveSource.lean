@@ -134,12 +134,12 @@ theorem reading_calls :
 
 private theorem unpack (n : Nat) (row : Theory) (owner : String) :
     flattenRaw owner (tag owner (package n row)) =
-      ({ LanguageDef.empty owner with
+      ({ LanguageDef.Source.empty owner with
          «types» := typeRows row, terms := constructors row, «rewrites» := (finalRules row).map
            (Lexical.readRule (nullaries (withTerms n (withTypes n empty (typeRows row)) (constructors row)))) } :
-           LanguageDef) := by
+           LanguageDef.Source) := by
   simp [flattenRaw,tag,package,withRewrites,withTerms,withTypes,termItems,typeItems,empty,newItem,
-    List.filterMap_map,LanguageDef.empty,Lexical.rewrite]
+    List.filterMap_map,LanguageDef.Source.empty,Lexical.rewrite]
 
 private theorem nullaries_independent (n : Nat) (row : Theory) :
     nullaries (withTerms n (withTypes n empty (typeRows row)) (constructors row)) =

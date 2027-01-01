@@ -114,7 +114,7 @@ theorem atomRootHeads_exclude :
 
 /-- **The contained presentation with headed root steps**: the contained
 presentation, with the eight root steps in place of the ambient root step. -/
-def headedContained : LanguageDef :=
+def headedContained : LanguageDef.Source :=
   { name := "metta-prime-ambient-space-contained-run-headed-roots"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms :=
@@ -227,7 +227,7 @@ theorem headedContained_namesOnlyDropped : NamesOnlyDropped headedContained unqu
 language whose static equivalence is that of quotation and dropping and whose
 premises are a query of the ambient root step for a first-order subject, the
 premise of the root step of a run, or congruences. -/
-theorem regionEvaluator_respectsStatics_of_queries {lang : LanguageDef}
+theorem regionEvaluator_respectsStatics_of_queries {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang)
     (premises : ∀ premise ∈ presentedPremises lang,
       (∃ subject, isMatchCorrectAux subject = true ∧
@@ -266,7 +266,7 @@ subject pattern**: the answers of the ambient space for the instance of the
 subject.  The eight root steps ask such queries; the evaluator is not
 changed for them. -/
 theorem regionEvaluator_ambientQuery (admits : Pattern → Bool) (ambientSpace : Pattern)
-    (lang : LanguageDef) (bindings : Bindings) (subject : Pattern) :
+    (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern) :
     regionEvaluator admits ambientSpace lang bindings
         (.relationQuery "AmbientStep" [subject, .fvar "answer"]) =
       (admittedAnswers admits ambientSpace (applyBindings bindings subject)).map
@@ -333,7 +333,7 @@ abbrev headedTheory (admits : Pattern → Bool) (space : Pattern) : ContextTheor
 
 /-! ## A root step by one of the eight, on patterns -/
 
-variable {lang : LanguageDef} {admits : Pattern → Bool} {ambientSpace : Pattern}
+variable {lang : LanguageDef.Source} {admits : Pattern → Bool} {ambientSpace : Pattern}
 
 /-- **A headed root step**: from a pattern that the left side matches to an
 answer of the ambient space for it that the guard admitted. -/

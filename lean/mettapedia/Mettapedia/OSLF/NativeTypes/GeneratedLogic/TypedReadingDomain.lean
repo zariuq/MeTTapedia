@@ -21,7 +21,7 @@ open Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted (ReflectiveScopeSafeAt)
 
 /-- The object sort is determined by variable lookup, by a constructor label, or
 by the language's typing of a bare collection. -/
-theorem object_base_sort_unique {language : LanguageDef} {free : FreeTypeContext}
+theorem object_base_sort_unique {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {term : Pattern} {first second : String}
     (labelSort : ∀ ⦃left right : GrammarRule⦄,
       left ∈ language.terms → right ∈ language.terms → left.label = right.label →
@@ -75,7 +75,7 @@ theorem eqvGen_map_on_domain {α : Type*} {R S : α → α → Prop} {P : α →
 
 /-- A Boolean or propositional object domain characterized by one base sort in the
 name context of the reading. Sort uniqueness constrains the connecting typed steps. -/
-structure TypedReadingDomain (language : LanguageDef) (names : Option String) (sort : String)
+structure TypedReadingDomain (language : LanguageDef.Source) (names : Option String) (sort : String)
     (admitted : Pattern → Prop) : Prop where
   typed : ∀ ⦃term⦄, admitted term →
     HasType language (EquationReading.nameContext names) [] term (.base sort)
@@ -88,7 +88,7 @@ structure TypedReadingDomain (language : LanguageDef) (names : Option String) (s
 
 namespace TypedReadingDomain
 
-variable {language : LanguageDef} {names : Option String} {sort : String} {admitted : Pattern → Prop}
+variable {language : LanguageDef.Source} {names : Option String} {sort : String} {admitted : Pattern → Prop}
 variable {relEnv : RelationEnv} {discipline : EquationDiscipline} {profile : ReflectionProfile}
 variable {rules : RuleReading} {first second : Pattern}
 
@@ -137,7 +137,7 @@ end TypedReadingDomain
 
 /-- A formed generator at a base sort supplies one generator of the full typed reading. -/
 theorem objectStep_of_typed_base
-    {language : LanguageDef} {names : Option String} {sort : String} {relEnv : RelationEnv}
+    {language : LanguageDef.Source} {names : Option String} {sort : String} {relEnv : RelationEnv}
     {discipline : EquationDiscipline} {profile : ReflectionProfile} {rules : RuleReading}
     {first second : Pattern}
     (step : TypedStep relEnv language discipline (EquationReading.nameContext names) [] (.base sort)

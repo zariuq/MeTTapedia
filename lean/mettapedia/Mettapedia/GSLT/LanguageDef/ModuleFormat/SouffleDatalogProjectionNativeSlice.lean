@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax Match
 
 abbrev sourceLanguage := ProgramProjection.language
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {sourceLanguage with rewrites := sourceLanguage.rewrites.drop 2}
 
 def heads : List String :=

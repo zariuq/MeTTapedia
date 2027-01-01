@@ -33,7 +33,7 @@ open Mettapedia.OSLF.Binding.ScopedPremiseFrameLists
 congruence premises store the exact child shape and selected ordinal. Base
 premises retain the selected root result and its result-list ordinal. -/
 inductive PremiseSkeleton (Evidence : Type)
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient index : Nat) :
     Premise → Assignment → Assignment → Type where
@@ -74,7 +74,7 @@ inductive PremiseSkeleton (Evidence : Type)
 
 /-- The optional recursive judgment requested by one premise shape. -/
 def PremiseSkeleton.child? {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -88,7 +88,7 @@ def PremiseSkeleton.child? {Evidence : Type}
 /-- The position of a selected recursive result is part of its constructor
 label. A target model may use it to retain multiplicity at equal endpoints. -/
 def PremiseSkeleton.selectedOrdinal? {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -102,7 +102,7 @@ def PremiseSkeleton.selectedOrdinal? {Evidence : Type}
 /-- Two selections at distinct positions remain distinct constructors,
 even when their source, target, and matching assignment coincide. -/
 theorem PremiseSkeleton.scopedStep_ordinals_distinct {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {step : ScopedStepPremise}
     {initial final : Assignment}
@@ -120,7 +120,7 @@ theorem PremiseSkeleton.scopedStep_ordinals_distinct {Evidence : Type}
 /-- A scoped child's context is exactly the caller's context extended by
 the premise-local binders, independently of recursive evidence. -/
 theorem scoped_child_context {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {step : ScopedStepPremise}
     {initial final : Assignment}
@@ -136,7 +136,7 @@ theorem scoped_child_context {Evidence : Type}
 premise's admissible shape and base evidence. -/
 noncomputable def PremiseFrame.toSkeleton {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premise : Premise} {initial final : Assignment}
     {event : PremiseEvent Evidence}
@@ -157,7 +157,7 @@ noncomputable def PremiseFrame.toSkeleton {Evidence : Type}
 evidence and ordinal are retained in addition to its scoped endpoints. -/
 def PremiseFrame.childRequest? {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premise : Premise} {initial final : Assignment}
     {event : PremiseEvent Evidence}
@@ -171,7 +171,7 @@ def PremiseFrame.childRequest? {Evidence : Type}
 oracle-independent skeleton projection. -/
 theorem PremiseFrame.toSkeleton_childRequest {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premise : Premise} {initial final : Assignment}
     {event : PremiseEvent Evidence}
@@ -207,7 +207,7 @@ theorem PremiseFrame.toSkeleton_childRequest {Evidence : Type}
 occurs in the oracle list at its recorded ordinal. -/
 theorem PremiseFrame.childRequest_selected {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premise : Premise} {initial final : Assignment}
     {event : PremiseEvent Evidence}
@@ -241,7 +241,7 @@ private theorem member_of_zipIdx {Value : Type}
 selected result of the oracle at exactly that child's scoped judgment. -/
 theorem PremiseFrame.toSkeleton_child_selected {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premise : Premise} {initial final : Assignment}
     {event : PremiseEvent Evidence}
@@ -283,7 +283,7 @@ theorem PremiseFrame.toSkeleton_child_selected {Evidence : Type}
 /-- An ordered list of premise shapes retains every intermediate assignment
 but none of the recursive child evidence. -/
 inductive RunSkeleton (Evidence : Type)
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : Nat) :
     Nat → List Premise → Assignment → Assignment → Type where
@@ -300,7 +300,7 @@ inductive RunSkeleton (Evidence : Type)
 /-- The finite ordered list of recursive child judgments. Repeated child
 endpoints occupy separate list positions. -/
 def RunSkeleton.children {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     (run : RunSkeleton Evidence relEnv lang rule spec ambient index
@@ -312,7 +312,7 @@ def RunSkeleton.children {Evidence : Type}
 /-- Reconstruct one premise event from its constructor and, in a recursive
 case, the precise history of its selected child. -/
 def PremiseSkeleton.materializeEvent?
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -331,7 +331,7 @@ def PremiseSkeleton.materializeEvent?
 ordered recursive positions. The function rejects a missing or extra child;
 it does not consult an oracle. -/
 def RunSkeleton.materializeEvents?
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -363,7 +363,7 @@ def RunSkeleton.materializeEvents?
 /-- A single scoped step contributes exactly one recursive judgment in its
 declared local binder extension. -/
 theorem RunSkeleton.single_scoped_child {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {step : ScopedStepPremise}
     {initial final : Assignment}
@@ -382,7 +382,7 @@ theorem RunSkeleton.single_scoped_child {Evidence : Type}
 /-- The single-premise law also applies when the list is obtained from an
 authored rule declaration rather than written literally in the index. -/
 theorem RunSkeleton.single_scoped_child_of_eq {Evidence : Type}
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {ambient index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -397,7 +397,7 @@ theorem RunSkeleton.single_scoped_child_of_eq {Evidence : Type}
 /-- At most one recursive child is requested by each authored premise. -/
 theorem RunSkeleton.children_length_le {Evidence : Type}
     {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     (run : RunSkeleton Evidence relEnv lang rule spec ambient index
@@ -415,7 +415,7 @@ theorem RunSkeleton.children_length_le {Evidence : Type}
 skeleton with the same assignments and authored premise order. -/
 noncomputable def RunFrame.toSkeleton {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     {history : List (PremiseEvent Evidence)}
@@ -432,7 +432,7 @@ noncomputable def RunFrame.toSkeleton {Evidence : Type}
 run, retaining each request's history and oracle ordinal. -/
 def RunFrame.childRequests {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     {history : List (PremiseEvent Evidence)}
@@ -448,7 +448,7 @@ def RunFrame.childRequests {Evidence : Type}
 to precisely the child positions of the fixed rule skeleton. -/
 theorem RunFrame.toSkeleton_children_eq_requests {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     {history : List (PremiseEvent Evidence)}
@@ -469,7 +469,7 @@ theorem RunFrame.toSkeleton_children_eq_requests {Evidence : Type}
 the oracle list, even when other requests have the same endpoints. -/
 theorem RunFrame.childRequests_selected {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     {history : List (PremiseEvent Evidence)}
@@ -492,7 +492,7 @@ constructor skeleton and the selected child histories in their positions.
 This retains premise order, result ordinals and root-result events. -/
 theorem RunFrame.materializeEvents_selected
     {oracle : StepOracle RuleHistory} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     {history : List (PremiseEvent RuleHistory)}
@@ -532,7 +532,7 @@ theorem RunFrame.materializeEvents_selected
 its step oracle. This retains the exact premise-local context and endpoints. -/
 theorem RunFrame.toSkeleton_children_selected {Evidence : Type}
     {oracle : StepOracle Evidence} {relEnv : RelationEnv}
-    {lang : LanguageDef} {rule : RewriteRule}
+    {lang : LanguageDef.Source} {rule : RewriteRule}
     {spec : RuleBindingSpec} {ambient index : Nat}
     {premises : List Premise} {initial final : Assignment}
     {history : List (PremiseEvent Evidence)}
@@ -557,7 +557,7 @@ theorem RunFrame.toSkeleton_children_selected {Evidence : Type}
 oracle-independent premise skeleton with at most one child per premise. -/
 theorem runPremises_hasSkeleton {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (lang : LanguageDef) (rule : RewriteRule)
+    (lang : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat)
     (premises : List Premise) (initial final : Assignment)
     (history : List (PremiseEvent Evidence))

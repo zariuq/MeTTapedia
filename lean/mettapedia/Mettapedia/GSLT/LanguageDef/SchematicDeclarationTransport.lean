@@ -61,9 +61,9 @@ theorem supplied_names (s : LanguageDefSymbolMap) (p : Premise) :
   cases p <;> simp only [supplied,mapPremise,names,List.flatMap_map]
 
 theorem locals (s : LanguageDefSymbolMap) (p : Premise) :
-    Syntax.LanguageDef.premiseForAllParams (mapPremise s p) =
-      Syntax.LanguageDef.premiseForAllParams p := by
-  induction p <;> simp_all only [mapPremise,Syntax.LanguageDef.premiseForAllParams]
+    Syntax.LanguageDef.Source.premiseForAllParams (mapPremise s p) =
+      Syntax.LanguageDef.Source.premiseForAllParams p := by
+  induction p <;> simp_all only [mapPremise,Syntax.LanguageDef.Source.premiseForAllParams]
 
 theorem Image.earlierNames (m : Image s a b) (i j k : Nat) :
     earlier b i j k = earlier a i j k := by

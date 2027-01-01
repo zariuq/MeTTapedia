@@ -383,7 +383,7 @@ abbrev candidateUnder (base : BasePremiseEvaluator) : ContextTheory.{0} :=
 
 /-- A term of a stage is a term of the stage extended by binders that none of
 its variables reaches. -/
-theorem wellSorted_extendOuter {lang : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
+theorem wellSorted_extendOuter {lang : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr}
     {pattern : Pattern}
     (sorted : OpenPatternWellSorted lang FreeTypeContext.empty bound type pattern)
     (outer : List TypeExpr) :

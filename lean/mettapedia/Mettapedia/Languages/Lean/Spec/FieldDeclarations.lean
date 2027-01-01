@@ -26,7 +26,7 @@ open Expr FieldGuard Block
 open Revision.ConstructorTelescopes (canonical domains displayed)
 open FieldAlignment (Aligned)
 
-variable {E F : Env} {eqs more : Equation → Prop} {safety : DefinitionSafety}
+variable {marked : Bool} {E F : Env} {eqs more : Equation → Prop} {safety : DefinitionSafety}
     {Γ : List LocalDecl} {U i : Nat} {s t a b x y : Expr}
     {levels : List VLevel} {pg : ProjGuardPolicy} {ext : Bool}
     {d : InductDecl} {f : Field} {fs : List Field} {ty : InductiveType}
@@ -90,7 +90,7 @@ theorem specialize (stable : ext = true → pg = .strictNeverZero)
     (fun enabled => by rw [stable enabled]; exact projGuardStable_strict us)
     (TypedDefEq.envMono names.lookup laws h))
 
-theorem domain (ok : FieldWF (uniform E eqs safety) d Δ f) :
+theorem domain (ok : FieldWF (uniform E eqs safety) d Δ f marked) :
     Instances E eqs safety (Δ.map .cdecl) f.type
       (canonical d (Δ.length - d.nparams) f) (.sort f.level) := by
   obtain ⟨_,given,_,shape⟩ := ok
@@ -103,7 +103,7 @@ theorem domain (ok : FieldWF (uniform E eqs safety) d Δ f) :
     rw [canonical,h]
     exact shape.2.2.2.2.2
 
-theorem fields (closed : EnvClosed E eqs) (ok : FieldsWF (uniform E eqs safety) d Δ fs)
+theorem fields (closed : EnvClosed E eqs) (ok : FieldsWF (uniform E eqs safety) d Δ fs marked)
     (past : d.nparams ≤ Δ.length) (result : Expr) :
     Aligned E eqs safety (Δ.map .cdecl)
       (forallTel (fs.map Field.dom) result)
@@ -146,7 +146,7 @@ def display (d : InductDecl) (i : Nat) (c : Constructor) :=
 /-- The constructor need only pass its ordinary formation tests.
 The field levels are the levels on its own declaration. -/
 theorem constructor (closed : EnvClosed E eqs)
-    (ok : CtorWF (uniform E eqs safety) d i c)
+    (ok : CtorWF (uniform E eqs safety) d i c marked)
     (publicRow : d.containerOf i = none) :
     ∃ us, us.length = d.nparams ∧ Aligned E eqs safety [] (d.ctorType i c)
       (display d i c) (us ++ c.fields.map Field.level) := by
@@ -160,7 +160,7 @@ theorem constructor (closed : EnvClosed E eqs)
 theorem admitted (closed : EnvClosed F more)
     (stable : ext = true → pg = .strictNeverZero)
     (names : E.LE F) (laws : ∀ e, eqs e → more e)
-    (ok : CtorWF (typedJ ext pg E eqs safety) d i c) (publicRow : i < d.norig) :
+    (ok : CtorWF (typedJ ext pg E eqs safety) d i c marked) (publicRow : i < d.norig) :
     ∃ us, us.length = d.nparams ∧ Aligned F more safety [] (d.ctorType i c)
       (display d i c) (us ++ c.fields.map Field.level) :=
   constructor closed (ok.mono (fun _ _ _ _ _ h => specialize stable names laws h))
@@ -188,7 +188,7 @@ theorem earlier (ok : Verified .v436 .strictNeverZero policy E eqs r index)
     (closed : EnvClosed F more) (item : (i,c) ∈ r.d.ctors) (publicRow : i < r.d.norig) :
     ∃ us, us.length = r.d.nparams ∧ Aligned F more r.safety [] (r.d.ctorType i c)
       (display r.d i c) (us ++ c.fields.map Field.level) := by
-  have formed : WF _ _ _ r.d := ok.formed
+  have formed : WF _ _ _ r.d r.isUnsafe := ok.formed
   exact admitted closed (fun _ => rfl) ((installed ok).trans names) laws
     (formed.2.2.2.2 _ item) publicRow
 

@@ -142,7 +142,7 @@ theorem carrierNames_append {source : ValidatedLanguageDef}
     SelectedNativeTypeFoundation.stableCarrierNames demand.foundation ++
         additionalCarrierNames demand =
       (CarrierObjectLanguageDef.indexedDefinition
-        (augmentedRequest demand)).toLanguageDef.typeNames := by
+        (augmentedRequest demand)).toSource.typeNames := by
   have applied := CarrierObjectLanguageDef.indexedAppendExtension_apply
     demand.foundation.carrierObjects (authoredRequest demand)
   have typesEqual := congrArg
@@ -154,7 +154,7 @@ theorem carrierNames_append {source : ValidatedLanguageDef}
     SelectedNativeTypeFoundation.stableCarrierTypes,
     CarrierObjectLanguageDef.indexedDefinition,
     CalculusLanguageExtension.apply_types,
-    LanguageDef.typeNames, List.map_append] using namesEqual
+    LanguageDef.Source.typeNames, List.map_append] using namesEqual
 
 /-- Resolving any retained source carrier yields a name in the exact combined
 carrier namespace; failure defaults never enter this covered theorem. -/

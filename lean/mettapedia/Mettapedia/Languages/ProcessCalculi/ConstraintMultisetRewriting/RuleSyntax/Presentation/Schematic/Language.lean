@@ -142,7 +142,7 @@ def schematicRewrite (index : ℕ) (r : SRule) : RewriteRule where
 
 /-- **The presentation of a program with unknowns**: the sorts and constructors of the ground
 presentation, no equations, one rewrite per rule. -/
-def presentSchematic (rules : List SRule) : LanguageDef where
+def presentSchematic (rules : List SRule) : LanguageDef.Source where
   name := "StepOfAProgramWithUnknowns"
   types := ["Nat", "Row", "Store"]
   terms := rowFormers ++ [storeFormer]
@@ -212,11 +212,11 @@ where
 
 variable {relEnv : RelationEnv}
 
-theorem builtin_eq (L : LanguageDef) (a b : Pattern) : builtinRelationTuples L "eq" [a, b] = [[a, a], [b, b]] := by
+theorem builtin_eq (L : LanguageDef.Source) (a b : Pattern) : builtinRelationTuples L "eq" [a, b] = [[a, a], [b, b]] := by
   simp [builtinRelationTuples]
 
 /-- **A query of the builtin equality**, when the relation environment adds nothing to it. -/
-theorem relationQuery_eq_iff (noEq : ∀ args, relEnv.tuples "eq" args = []) (L : LanguageDef) (b : Bindings)
+theorem relationQuery_eq_iff (noEq : ∀ args, relEnv.tuples "eq" args = []) (L : LanguageDef.Source) (b : Bindings)
     (a1 a2 : Pattern) (res : Bindings) :
     res ∈ premiseStepWithEnv relEnv L b (.relationQuery "eq" [a1, a2]) ↔
       ∃ v, (v = applyBindings b a1 ∨ v = applyBindings b a2) ∧
@@ -331,7 +331,7 @@ theorem matchRelationArgument_sound {seed h final : Bindings} {a v : Pattern} (c
 variable (relEnv)
 
 /-- **An equation premise's result makes the two sides equal under every extension.** -/
-theorem equationPremise_sound (noEq : ∀ args, relEnv.tuples "eq" args = []) {L : LanguageDef} {b res : Bindings}
+theorem equationPremise_sound (noEq : ∀ args, relEnv.tuples "eq" args = []) {L : LanguageDef.Source} {b res : Bindings}
     {e : Tm × Tm} (member : res ∈ premiseStepWithEnv relEnv L b (equationPremise e)) :
     BindingsExtends b res ∧ ∀ final, BindingsExtends res final →
       applyBindings final (termCode e.1) = applyBindings final (termCode e.2) := by
@@ -348,7 +348,7 @@ theorem equationPremise_sound (noEq : ∀ args, relEnv.tuples "eq" args = []) {L
     matchRelationArgument_sound (isMatchCorrect_termCode _) h2Member extExt h2Ext]
 
 /-- **A read premise's result sends the read pattern into the rest under every extension.** -/
-theorem readPremise_sound (noEq : ∀ args, relEnv.tuples "eq" args = []) {L : LanguageDef} {b res : Bindings}
+theorem readPremise_sound (noEq : ∀ args, relEnv.tuples "eq" args = []) {L : LanguageDef.Source} {b res : Bindings}
     {j : ℕ} {q : Tm} {B : List Pattern}
     (restBound : b.find? (·.1 == "rest") = some ("rest", .collection .hashBag B none))
     (member : res ∈ premiseStepWithEnv relEnv L b (readPremise j q)) :
@@ -424,7 +424,7 @@ theorem matchRelationArgument_complete (f : String → Option Pattern) (θ : ℕ
 
 /-- **An equation premise has a result** where the two sides have equal instances and the unknowns of the
 first side are bound. -/
-theorem equationPremise_complete (noEq : ∀ args, relEnv.tuples "eq" args = []) (L : LanguageDef)
+theorem equationPremise_complete (noEq : ∀ args, relEnv.tuples "eq" args = []) (L : LanguageDef.Source)
     (f : String → Option Pattern) (θ : ℕ → Expr) (agreeθ : ∀ x, f (unknownName x) = some (rowCode (θ x)))
     {b : Bindings} (agrees : Agrees f b) {e : Tm × Tm}
     (bound : ∀ x ∈ e.1.freeVars, (unknownName x, rowCode (θ x)) ∈ b) (holds : inst θ e.1 = inst θ e.2) :
@@ -448,7 +448,7 @@ def readBag (rem : List Expr) (row : Expr) : Pattern :=
   .collection .hashBag ((rem.map rowCode).eraseIdx (rem.idxOf row)) none
 
 /-- **A read premise has a result** where the read pattern's instance is a row of the rest. -/
-theorem readPremise_complete (noEq : ∀ args, relEnv.tuples "eq" args = []) (L : LanguageDef)
+theorem readPremise_complete (noEq : ∀ args, relEnv.tuples "eq" args = []) (L : LanguageDef.Source)
     (f : String → Option Pattern) (θ : ℕ → Expr) (agreeθ : ∀ x, f (unknownName x) = some (rowCode (θ x)))
     {b : Bindings} (agrees : Agrees f b) {j : ℕ} {q : Tm} {rem : List Expr}
     (restIn : ("rest", .collection .hashBag (rem.map rowCode) none) ∈ b) (inRest : inst θ q ∈ rem)
@@ -496,7 +496,7 @@ theorem readPremise_complete (noEq : ∀ args, relEnv.tuples "eq" args = []) (L 
 variable {relEnv}
 
 /-- **Every premise along a derivation constrains its final bindings.** -/
-theorem premisesAt_sound {base : BasePremiseEvaluator} {L : LanguageDef} {fuel : ℕ}
+theorem premisesAt_sound {base : BasePremiseEvaluator} {L : LanguageDef.Source} {fuel : ℕ}
     (allowed : Premise → Prop) (Inv : Bindings → Prop) (Q : Premise → Bindings → Prop)
     (each : ∀ b p res, allowed p → Inv b → PremiseAt base L fuel b p res →
       BindingsExtends b res ∧ Inv res ∧ ∀ final, BindingsExtends res final → Q p final) :
@@ -518,7 +518,7 @@ theorem premisesAt_sound {base : BasePremiseEvaluator} {L : LanguageDef} {fuel :
           · exact holdsRest q member final' finalExt
 
 /-- **A list of premises each of which has a result has a derivation.** -/
-theorem premisesAt_complete {base : BasePremiseEvaluator} {L : LanguageDef} {fuel : ℕ}
+theorem premisesAt_complete {base : BasePremiseEvaluator} {L : LanguageDef.Source} {fuel : ℕ}
     (allowed : Premise → Prop) (Inv : Bindings → Prop) (Q : Premise → Bindings → Prop)
     (upward : ∀ p b b', Q p b → (∀ e ∈ b, e ∈ b') → Q p b')
     (each : ∀ b p, allowed p → Inv b →
@@ -536,7 +536,7 @@ theorem premisesAt_complete {base : BasePremiseEvaluator} {L : LanguageDef} {fue
       · exact upward _ _ _ holds superFinal
       · exact holdsRest q member
 
-theorem premisesAt_append {base : BasePremiseEvaluator} {L : LanguageDef} {fuel : ℕ} :
+theorem premisesAt_append {base : BasePremiseEvaluator} {L : LanguageDef.Source} {fuel : ℕ} :
     ∀ {ps qs : List Premise} {b final : Bindings},
       PremisesAt base L fuel b (ps ++ qs) final ↔ ∃ mid, PremisesAt base L fuel b ps mid ∧ PremisesAt base L fuel mid qs final
   | [], qs, b, final => by

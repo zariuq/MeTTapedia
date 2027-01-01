@@ -21,7 +21,7 @@ set_option autoImplicit false
 mutual
   /-- Row witnesses on the supported constructor fragment suffice for typing transport. -/
   theorem HasTypeWithConstructors.mapRows
-      {source target : LanguageDef} {allowed : String → Prop}
+      {source target : LanguageDef.Source} {allowed : String → Prop}
       (symbols : LanguageDefSymbolMap)
       (rows : ∀ rule ∈ source.terms, allowed rule.label →
         ∃ targetRule ∈ target.terms,
@@ -119,7 +119,7 @@ mutual
 
   /-- Supported row witnesses preserve ordered argument typing. -/
   theorem ArgumentsHaveTypesWithConstructors.mapRows
-      {source target : LanguageDef} {allowed : String → Prop}
+      {source target : LanguageDef.Source} {allowed : String → Prop}
       (symbols : LanguageDefSymbolMap)
       (rows : ∀ rule ∈ source.terms, allowed rule.label →
         ∃ targetRule ∈ target.terms,
@@ -153,7 +153,7 @@ mutual
 
   /-- Supported row witnesses preserve collection-element typing. -/
   theorem ElementsHaveTypeWithConstructors.mapRows
-      {source target : LanguageDef} {allowed : String → Prop}
+      {source target : LanguageDef.Source} {allowed : String → Prop}
       (symbols : LanguageDefSymbolMap)
       (rows : ∀ rule ∈ source.terms, allowed rule.label →
         ∃ targetRule ∈ target.terms,

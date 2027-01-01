@@ -176,6 +176,9 @@ inductive OSLFClaim where
   | theory
   | ntt
   | presentation
+  | issuedCore
+  | languageLayer
+  | strategyLayer
   | synthesis
   | tiny
   | context
@@ -426,9 +429,22 @@ def renderOSLFClaim : OSLFClaim → String
         (advVP (tr "develop" (defn (qual "categorical" "construction")))
           (prep "in" (refNP (link "Native Type Theory" "https://doi.org/10.4204/EPTCS.372.9"))))
   | .presentation =>
-      says (quoted "LanguageDef" "MeTTaIL/Syntax.lean") "describe"
+      says (quoted "LanguageDef.Source" "MeTTaIL/Syntax.lean") "describe"
         (linConjNP and_Conj [linMassPluralNP (word "sort"), linMassPluralNP (word "constructor"),
           linMassPluralNP (word "equation"), linMassPluralNP (qual "rewrite" "rule")])
+  | .issuedCore =>
+      clause (quoted "LanguageDef.Source.toCore" "MeTTaIL/CoreLanguageDef.lean")
+        (advVP (tr "return" (quoted "CoreLanguageDef" "MeTTaIL/CoreLanguageDef.lean"))
+          (prep "after" (linMassNP (qual "successful" "validation"))))
+  | .languageLayer =>
+      clause (quoted "LanguageDef L" "../GSLT/LanguageDef/Authoring.lean")
+        (advVP (tr "combine" (indef (word "base")))
+          (prep "with" (indef (linked (rel (word "layer") "of" (linMassPluralNP (word "declaration")))
+            "../GSLT/LanguageDef/CheckedLayers.lean"))))
+  | .strategyLayer =>
+      clause (quoted "StrategyExamples" "../GSLT/Control/StrategyExamples.lean")
+        (advVP (tr "compare" (quant "two" .Pl (qual "strategy" "catalogue")))
+          (prep "on" (quant "one" .Sg (qual "checked" "core"))))
   | .synthesis =>
       clause (quoted "langOSLFUsing" "Framework/TypeSynthesis.lean")
         (tr "use" (linMassPluralNP (qual "equation-invariant" "predicate")))
@@ -714,7 +730,7 @@ def oslfReadmeBlocks : List ReadmeBlock :=
   , prose [.api, .regression]
   , sectionTitle .theory
   , prose [.start, .generated]
-  , bullets [.presentation, .context, .synthesis, .tiny, .finite, .complete, .limit]
+  , bullets [.presentation, .issuedCore, .languageLayer, .strategyLayer, .context, .synthesis, .tiny, .finite, .complete, .limit]
   , prose [.game, .force, .reply]
   , sectionTitle .reading
   , prose [.theory, .ntt, .runtimePaper, .trackers]
@@ -850,6 +866,9 @@ def allOSLFClaims : List OSLFClaim :=
   , .theory
   , .ntt
   , .presentation
+  , .issuedCore
+  , .languageLayer
+  , .strategyLayer
   , .synthesis
   , .tiny
   , .context

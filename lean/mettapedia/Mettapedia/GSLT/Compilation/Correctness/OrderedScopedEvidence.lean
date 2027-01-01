@@ -101,14 +101,14 @@ theorem values_capture (d : Nat) (s : Frame) (bs : Bindings) :
 written premise frames. A nested rule starts in its caller's local
 context, so a sequence of scope openings accumulates. -/
 mutual
-def record (L : LanguageDef) (d : Nat) : Witness → Option Proof
+def record (L : LanguageDef.Source) (d : Nat) : Witness → Option Proof
   | .rule i bs ws => do
     let r ← L.rewrites[i]?
     let s := schematic.start r
     return .rule i (capture d s bs) (← recordList L d s r.premises ws)
   | _ => none
 
-def recordOne (L : LanguageDef) (d : Nat) (s : Frame) (p : Premise) : Witness → Option Proof
+def recordOne (L : LanguageDef.Source) (d : Nat) (s : Frame) (p : Premise) : Witness → Option Proof
   | .rule .. => none
   | .base z => if isBase p then some (.base (capture d s z)) else none
   | .premiseStep child y ms z => do
@@ -119,14 +119,14 @@ def recordOne (L : LanguageDef) (d : Nat) (s : Frame) (p : Premise) : Witness �
     let .forAll col x body := p | none
     return .group (← recordMembers L d (schematic.localSites s col x body) body ws)
 
-def recordMembers (L : LanguageDef) (d : Nat) (s : Frame) (p : Premise) :
+def recordMembers (L : LanguageDef.Source) (d : Nat) (s : Frame) (p : Premise) :
     List Witness → Option (List Proof)
   | [] => some []
   | w :: ws => do
     let first ← recordOne L d s p w
     return first :: (← recordMembers L d s p ws)
 
-def recordList (L : LanguageDef) (d : Nat) (s : Frame) (ps : List Premise) :
+def recordList (L : LanguageDef.Source) (d : Nat) (s : Frame) (ps : List Premise) :
     List Witness → Option (List Proof)
   | [] => if ps.isEmpty then some [] else none
   | w :: ws => do
@@ -135,10 +135,10 @@ def recordList (L : LanguageDef) (d : Nat) (s : Frame) (ps : List Premise) :
     return first :: (← recordList L d (schematic.next s) ps ws)
 end
 
-def annotate (L : LanguageDef) (a : Call) : Option Application := do
+def annotate (L : LanguageDef.Source) (a : Call) : Option Application := do
   return ⟨a.depth,a.start,← record L a.depth a.proof,a.finish⟩
 
-variable {L : LanguageDef}
+variable {L : LanguageDef.Source}
 
 mutual
 theorem erase_record : ∀ (w : Witness) {d : Nat} {t : Proof},

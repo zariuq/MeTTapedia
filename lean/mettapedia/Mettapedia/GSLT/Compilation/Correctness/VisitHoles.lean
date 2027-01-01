@@ -32,26 +32,26 @@ open EquationSemantics (AlgebraRule)
 open ContextualReduction (Judgment)
 open SchematicTransport (Terms)
 
-def application (l : Syntax.LanguageDef) (i : Judgment) (t : TypeExpr)
+def application (l : Syntax.LanguageDef.Source) (i : Judgment) (t : TypeExpr)
     (c : String) (xs : List Pattern) (n : Nat) (p : TermParam) :=
   ∃ r ∈ l.terms, r.label = c ∧ t = .base r.category ∧ ¬UsesBareCollection r ∧
     ArgumentsHaveTypes l i.free i.ambient xs r.params ∧ r.params[n]? = some p
 
-def argument (l : Syntax.LanguageDef) (i : Judgment) (t : TypeExpr)
+def argument (l : Syntax.LanguageDef.Source) (i : Judgment) (t : TypeExpr)
     (c : String) (xs : List Pattern) (n : Nat) (a : TypeExpr) :=
   ∃ name, application l i t c xs n (.simple name a)
 
-def port (l : Syntax.LanguageDef) (i : Judgment) (t : TypeExpr)
+def port (l : Syntax.LanguageDef.Source) (i : Judgment) (t : TypeExpr)
     (c : String) (xs : List Pattern) (n : Nat) (d a : TypeExpr) :=
   ∃ p, application l i t c xs n p ∧ binderSorts p = some (d,a)
 
-def element (l : Syntax.LanguageDef) (i : Judgment) (t : TypeExpr)
+def element (l : Syntax.LanguageDef.Source) (i : Judgment) (t : TypeExpr)
     (k : CollType) (xs : List Pattern) (a : TypeExpr) :=
   ElementsHaveType l i.free i.ambient xs a ∧
     (t = .collection k a ∨ ∃ r ∈ l.terms, t = .base r.category ∧
       ∃ name, r.bareParams = [.simple name (.collection k a)])
 
-def group (l : Syntax.LanguageDef) (i : Judgment) (t : TypeExpr)
+def group (l : Syntax.LanguageDef.Source) (i : Judgment) (t : TypeExpr)
     (k : CollType) (xs : List Pattern) (unit : Option String) :=
   ∃ r alg, AlgebraRule l r k alg ∧ alg.flatten = true ∧ alg.unit = unit ∧
     t = .base r.category ∧ (∃ name, r.bareParams = [.simple name (.collection k t)]) ∧

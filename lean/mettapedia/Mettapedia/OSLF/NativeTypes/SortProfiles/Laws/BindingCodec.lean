@@ -39,14 +39,14 @@ def typeParts : TypeExpr → List TypeExpr
   | type@(.multiBinder domain) => type :: typeParts domain
   | type@(.collection _ element) => type :: typeParts element
 
-def typeCandidates (language : LanguageDef) (rule : RewriteRule)
+def typeCandidates (language : LanguageDef.Source) (rule : RewriteRule)
     (locals : List TypeExpr) (expected : TypeExpr) : List TypeExpr :=
   ((language.types.map fun declaration => TypeExpr.base declaration.name) ++
     (rule.typeContext.map Prod.snd).flatMap typeParts ++ locals.flatMap typeParts ++
     language.terms.flatMap (fun declaration => declaration.params.flatMap fun parameter =>
       (parameterType? parameter).toList.flatMap typeParts) ++ typeParts expected).eraseDups
 
-structure Compiled (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+structure Compiled (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (locals : List TypeExpr) (source : Pattern) (type : TypeExpr) where
   term : Term (SchemaSignature language rule spec) (locals ++ []) type
   source_readback : readback term = source
@@ -54,7 +54,7 @@ structure Compiled (language : LanguageDef) (rule : RewriteRule) (spec : RuleBin
   inputOccurrences : List (InputEvidence language rule spec)
   constructorOccurrences : List (List Nat × Fin language.terms.length)
 
-def Compiled.lambda {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+def Compiled.lambda {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {locals : List TypeExpr} {source : Pattern} {domain codomain : TypeExpr}
     (body : Compiled language rule spec (domain :: locals) source codomain) :
     Compiled language rule spec locals (.lambda none source) (.arrow domain codomain) where
@@ -64,7 +64,7 @@ def Compiled.lambda {language : LanguageDef} {rule : RewriteRule} {spec : RuleBi
   inputOccurrences := body.inputOccurrences
   constructorOccurrences := body.constructorOccurrences
 
-def Compiled.substitution {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+def Compiled.substitution {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {locals : List TypeExpr} {body replacement : Pattern} {domain codomain : TypeExpr}
     (first : Compiled language rule spec (domain :: locals) body codomain)
     (second : Compiled language rule spec locals replacement domain) :
@@ -77,7 +77,7 @@ def Compiled.substitution {language : LanguageDef} {rule : RewriteRule} {spec : 
   inputOccurrences := first.inputOccurrences ++ second.inputOccurrences
   constructorOccurrences := first.constructorOccurrences ++ second.constructorOccurrences
 
-def compileWithFuel? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def compileWithFuel? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (site : RulePatternSite) : Nat → (locals : List TypeExpr) → (path : List Nat) →
       (source : Pattern) → (type : TypeExpr) → Option (Compiled language rule spec locals source type)
   | 0, _, _, _, _ => none
@@ -108,7 +108,7 @@ def lawRule (law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law) :
   {name := law.name, typeContext := law.context, premises := law.premises,
     left := law.left, right := law.right, bindings := law.bindings}
 
-structure CompiledLaw (language : LanguageDef) (law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law) (type : TypeExpr) where
+structure CompiledLaw (language : LanguageDef.Source) (law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law) (type : TypeExpr) where
   spec : RuleBindingSpec
   attached : (lawRule law).bindings = some spec
   admitted : admittedFor (lawRule law) spec = true
@@ -116,7 +116,7 @@ structure CompiledLaw (language : LanguageDef) (law : Mettapedia.OSLF.NativeType
   left : Compiled language (lawRule law) spec [] law.left type
   right : Compiled language (lawRule law) spec [] law.right type
 
-def compileLaw? (language : LanguageDef) (law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law) (type : TypeExpr) :
+def compileLaw? (language : LanguageDef.Source) (law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law) (type : TypeExpr) :
     Option (CompiledLaw language law type) := do
   let spec ← (lawRule law).bindings
   if attached : (lawRule law).bindings = some spec then
@@ -129,20 +129,20 @@ def compileLaw? (language : LanguageDef) (law : Mettapedia.OSLF.NativeTypes.Sort
     else none
   else none
 
-theorem compilation_retains_original_source {language : LanguageDef} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law}
+theorem compilation_retains_original_source {language : LanguageDef.Source} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law}
     {type : TypeExpr} {compiled : CompiledLaw language law type}
     (_computed : compileLaw? language law type = some compiled) :
     HasType language (FreeTypeContext.ofList (lawRule law).typeContext) [] law.left type ∧
       HasType language (FreeTypeContext.ofList (lawRule law).typeContext) [] law.right type := by
   exact ⟨compiled.left.source_typed, compiled.right.source_typed⟩
 
-theorem compilation_exact_readback {language : LanguageDef} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law}
+theorem compilation_exact_readback {language : LanguageDef.Source} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law}
     {type : TypeExpr} {compiled : CompiledLaw language law type}
     (_computed : compileLaw? language law type = some compiled) :
     readback compiled.left.term = law.left ∧ readback compiled.right.term = law.right :=
   ⟨compiled.left.source_readback, compiled.right.source_readback⟩
 
-def CompiledLaw.check? {language : LanguageDef} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law} {type : TypeExpr}
+def CompiledLaw.check? {language : LanguageDef.Source} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law} {type : TypeExpr}
     (compiled : CompiledLaw language law type) (constructors : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding.Constructors language) :
     Option Bool :=
   if finiteMetas : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding.finiteMetaContext (metaArities (language := language) (lawRule law) compiled.spec) = true then
@@ -152,7 +152,7 @@ def CompiledLaw.check? {language : LanguageDef} {law : Mettapedia.OSLF.NativeTyp
     else none
   else none
 
-theorem compiled_semantic_check_exact {language : LanguageDef} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law}
+theorem compiled_semantic_check_exact {language : LanguageDef.Source} {law : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.Law}
     {type : TypeExpr} (compiled : CompiledLaw language law type)
     (constructors : Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding.Constructors language) :
     compiled.check? constructors = some true ↔

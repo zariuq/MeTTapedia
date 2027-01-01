@@ -61,7 +61,7 @@ def store (table : Table) : RelationEnv := ⟨table.tuples⟩
 
 end Table
 
-variable {language : LanguageDef} {table : Table}
+variable {language : LanguageDef.Source} {table : Table}
 
 /-- **A table holds of exactly its rows**, on first-order tuples. -/
 theorem table_answers_iff (notEq : table.relation ≠ "eq") {arguments : List Pattern}

@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.Core.SemanticInvariant
 /-!
 # Changing terminal notation in authored language grammars
 
-A terminal bijection changes a `LanguageDef`'s concrete notation while
+A terminal bijection changes a `LanguageDef.Source`'s concrete notation while
 retaining constructor labels, categories, parameter scopes and all equations
 and rewrites. The existing grammar derivation relation is preserved and
 reflected with the exact same syntax tree. Its bounded complete enumerator
@@ -34,7 +34,7 @@ def mapItem (tokens : String ≃ String) : SyntaxItem → SyntaxItem
 def mapRule (tokens : String ≃ String) (rule : GrammarRule) : GrammarRule :=
   { rule with syntaxPattern := rule.syntaxPattern.map (mapItem tokens) }
 
-def mapLanguage (tokens : String ≃ String) (lang : LanguageDef) : LanguageDef :=
+def mapLanguage (tokens : String ≃ String) (lang : LanguageDef.Source) : LanguageDef.Source :=
   { lang with terms := lang.terms.map (mapRule tokens) }
 
 @[simp] theorem paramSort_mapRule (tokens : String ≃ String)
@@ -50,12 +50,12 @@ def mapLanguage (tokens : String ≃ String) (lang : LanguageDef) : LanguageDef 
   cases rule
   simp [mapRule, List.map_map, Function.comp_def]
 
-@[simp] theorem mapLanguage_inverse (tokens : String ≃ String) (lang : LanguageDef) :
+@[simp] theorem mapLanguage_inverse (tokens : String ≃ String) (lang : LanguageDef.Source) :
     mapLanguage tokens.symm (mapLanguage tokens lang) = lang := by
   cases lang
   simp [mapLanguage, List.map_map, Function.comp_def]
 
-theorem mapLanguage_comp (first second : String ≃ String) (lang : LanguageDef) :
+theorem mapLanguage_comp (first second : String ≃ String) (lang : LanguageDef.Source) :
     mapLanguage second (mapLanguage first lang) = mapLanguage (first.trans second) lang := by
   have itemLaw : ∀ item, mapItem second (mapItem first item) =
       mapItem (first.trans second) item := by
@@ -70,7 +70,7 @@ theorem mapLanguage_comp (first second : String ≃ String) (lang : LanguageDef)
   simp [mapLanguage, List.map_map, Function.comp_def, ruleLaw]
 
 /-- Every source derivation remains valid with the same complete tree. -/
-theorem derives_map (tokens : String ≃ String) {lang : LanguageDef}
+theorem derives_map (tokens : String ≃ String) {lang : LanguageDef.Source}
     {sort : String} {input : List String} {tree : Pattern}
     (derivation : Derives lang sort input tree) :
     Derives (mapLanguage tokens lang) sort (input.map tokens) tree := by
@@ -95,7 +95,7 @@ theorem derives_map (tokens : String ≃ String) {lang : LanguageDef}
         (input.map tokens) children mappedTail)
 
 /-- Reflection rules out invented parses after a notation change. -/
-theorem derives_map_iff (tokens : String ≃ String) (lang : LanguageDef)
+theorem derives_map_iff (tokens : String ≃ String) (lang : LanguageDef.Source)
     (sort : String) (input : List String) (tree : Pattern) :
     Derives (mapLanguage tokens lang) sort (input.map tokens) tree ↔
       Derives lang sort input tree := by
@@ -108,7 +108,7 @@ theorem derives_map_iff (tokens : String ≃ String) (lang : LanguageDef)
 
 /-- Any fixed constructor-directed lowering sees the same results through
 either notation. Correctness of the lowering itself is a separate theorem. -/
-theorem lowered_map_iff {Payload : Type} (tokens : String ≃ String) (lang : LanguageDef)
+theorem lowered_map_iff {Payload : Type} (tokens : String ≃ String) (lang : LanguageDef.Source)
     (sort : String) (input : List String) (lower : Pattern → Option Payload)
     (payload : Payload) :
     (∃ tree, Derives (mapLanguage tokens lang) sort (input.map tokens) tree ∧
@@ -118,13 +118,13 @@ theorem lowered_map_iff {Payload : Type} (tokens : String ≃ String) (lang : La
 
 /-- The existing complete bounded producer has identical tree membership;
 no second parser or enumeration semantics is introduced. -/
-theorem enumDerives_map_iff (tokens : String ≃ String) (lang : LanguageDef)
+theorem enumDerives_map_iff (tokens : String ≃ String) (lang : LanguageDef.Source)
     (fuel : Nat) (sort : String) (input : List String) (tree : Pattern) :
     tree ∈ enumDerives (mapLanguage tokens lang) fuel sort (input.map tokens) ↔
       tree ∈ enumDerives lang fuel sort input := by
   rw [mem_enumDerives_iff, mem_enumDerives_iff, derives_map_iff]
 
-theorem uniqueDerivation_map_iff (tokens : String ≃ String) (lang : LanguageDef)
+theorem uniqueDerivation_map_iff (tokens : String ≃ String) (lang : LanguageDef.Source)
     (sort : String) (input : List String) :
     UniqueDerivation (mapLanguage tokens lang) sort (input.map tokens) ↔
       UniqueDerivation lang sort input := by
@@ -169,14 +169,14 @@ theorem vocabulary_append (first second : List Command) :
         Function.comp_apply]
 
 structure State where
-  presentation : LanguageDef
+  presentation : LanguageDef.Source
   history : List Command
   pending : List Command
 
 /-- A command changes the actual grammar descriptor and its vocabulary map,
 and is then consumed. Equation and rewrite declarations are retained. -/
 inductive Step : State → State → Prop where
-  | edit (presentation : LanguageDef) (history : List Command)
+  | edit (presentation : LanguageDef.Source) (history : List Command)
       (command : Command) (rest : List Command) :
       Step ⟨presentation, history, command :: rest⟩
         ⟨mapLanguage (Equiv.swap command.1 command.2) presentation,

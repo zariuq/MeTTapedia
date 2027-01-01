@@ -381,9 +381,9 @@ def syntaxExtension : CalculusLanguageExtension :=
 def syntaxDefinition : CalculusLanguageDef :=
   syntaxExtension.apply officialDefinition
 
-def syntaxLanguage : LanguageDef := syntaxDefinition.toLanguageDef
+def syntaxLanguage : LanguageDef.Source := syntaxDefinition.toSource
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   syntaxLanguage with rewrites := termRewrites
 }
 
@@ -429,7 +429,7 @@ private theorem syntaxLanguage_typeNames :
         namedAdditionalTypes.map (·.name) := by
   simp [syntaxLanguage, syntaxDefinition, syntaxExtension,
     officialDefinition, ConstructorSignatureExtension.ofLists,
-    LanguageDef.typeNames]
+    LanguageDef.Source.typeNames]
 
 private theorem namedTypeName_mem_syntaxLanguage
     (name : String)
@@ -440,7 +440,7 @@ private theorem namedTypeName_mem_syntaxLanguage
       name = "String" ∨ name ∈ namedAdditionalTypes.map (·.name) := by
     simpa [namedAdditionalTypes, TptpNamedFofLanguageDef.language,
       TptpNamedFofLanguageDef.ownTypes,
-      TptpFofSymbolLanguageDef.language, LanguageDef.typeNames]
+      TptpFofSymbolLanguageDef.language, LanguageDef.Source.typeNames]
       using membership
   rcases sharedOrAdditional with rfl | additional
   · exact List.mem_append_left _ (by decide +kernel)
@@ -458,13 +458,13 @@ private theorem unaryRequest_validate
     (targetMembership : target ∈ syntaxLanguage.typeNames)
     (sourceMembership : source ∈ syntaxLanguage.typeNames) :
     syntaxLanguage.validateTerm (unaryRequest label target source) = [] := by
-  simp only [LanguageDef.validateTerm, unaryRequest, ctor,
+  simp only [LanguageDef.Source.validateTerm, unaryRequest, ctor,
     List.map_cons, List.map_nil, List.append_eq_nil_iff]
   refine ⟨⟨?_, ?_⟩, by simp⟩
   · simp [targetMembership]
   · rw [List.flatMap_eq_nil_iff]
     intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name nameMembership
     simp only [List.mem_singleton] at parameterMembership
     subst parameter
@@ -479,13 +479,13 @@ private theorem bodyRequest_validate
     (formulaMembership :
       "TptpNamedFof:Formula" ∈ syntaxLanguage.typeNames) :
     syntaxLanguage.validateTerm (bodyRequest label source) = [] := by
-  simp only [LanguageDef.validateTerm, bodyRequest, ctor,
+  simp only [LanguageDef.Source.validateTerm, bodyRequest, ctor,
     List.map_cons, List.map_nil, List.append_eq_nil_iff]
   refine ⟨⟨?_, ?_⟩, by simp⟩
   · simp [formulaMembership]
   · rw [List.flatMap_eq_nil_iff]
     intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name nameMembership
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at parameterMembership
     rcases parameterMembership with rfl | rfl
@@ -513,7 +513,7 @@ theorem syntaxLanguage_validate : syntaxLanguage.validate = [] := by
     simp only [List.mem_append] at membership
     rcases membership with namedOrLexeme | requestMembership
     · rcases namedOrLexeme with namedMembership | lexemeMembership
-      · have clean := LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+      · have clean := LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
           TptpNamedFofLanguageDef.language
           TptpNamedFofLanguageDef.language_validate term namedMembership
         exact ConstructorSignatureExtension.validateTerm_mono TptpNamedFofLanguageDef.language
@@ -555,7 +555,7 @@ theorem named_string_is_shared :
 private theorem constructorLabels_nodup :
     (language.terms.map (·.label)).Nodup := by
   simpa [language] using
-    LanguageDef.constructorLabels_nodup_of_validate_eq_nil syntaxLanguage
+    LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil syntaxLanguage
       syntaxLanguage_validate
 
 private def plainTerms : List RewriteRule := termRewrites.take 7
@@ -601,19 +601,19 @@ theorem termRewrite_validate (rewrite : RewriteRule)
     constructorLabels_nodup termRewrites_checked rewrite membership
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · simpa [language, LanguageDef.typeNames] using
-      LanguageDef.typeNames_nodup_of_validate_eq_nil syntaxLanguage
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · simpa [language, LanguageDef.Source.typeNames] using
+      LanguageDef.Source.typeNames_nodup_of_validate_eq_nil syntaxLanguage
         syntaxLanguage_validate
   · simpa [language] using
-      LanguageDef.constructorLabels_nodup_of_validate_eq_nil syntaxLanguage
+      LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil syntaxLanguage
         syntaxLanguage_validate
   · change syntaxLanguage.equations.map (·.name) |>.Nodup
-    exact LanguageDef.equationNames_nodup_of_validate_eq_nil syntaxLanguage
+    exact LanguageDef.Source.equationNames_nodup_of_validate_eq_nil syntaxLanguage
       syntaxLanguage_validate
   · decide +kernel
   · intro term membership
-    have clean := LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    have clean := LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       syntaxLanguage syntaxLanguage_validate term membership
     exact clean
   · intro equation membership

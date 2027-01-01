@@ -21,7 +21,7 @@ inductive AdmissionIssue where
   | refused (ordinal : Nat) (sort : TypeExpr) (reason : Refusal)
   deriving BEq, Repr
 
-variable {l : LanguageDef} {R : Fin l.rewrites.length → TypeExpr → Type}
+variable {l : LanguageDef.Source} {R : Fin l.rewrites.length → TypeExpr → Type}
   (reader : (j : Fin l.rewrites.length) → (t : TypeExpr) → Except Refusal (R j t))
 
 def reason (j : Fin l.rewrites.length) (t : TypeExpr) : Option AdmissionIssue :=
@@ -74,19 +74,19 @@ theorem inspectRows_empty : inspectRows reader = [] ↔
     · obtain ⟨_,ok⟩ := each t inside
       cases failed.symm.trans ok
 
-def issuesAt (l : LanguageDef) := inspectSorts (prepare l)
-def admissionIssues (l : LanguageDef) := inspectRows (prepare l)
+def issuesAt (l : LanguageDef.Source) := inspectSorts (prepare l)
+def admissionIssues (l : LanguageDef.Source) := inspectRows (prepare l)
 
-theorem issues_at_iff (l : LanguageDef) (j : Fin l.rewrites.length) (item : AdmissionIssue) :
+theorem issues_at_iff (l : LanguageDef.Source) (j : Fin l.rewrites.length) (item : AdmissionIssue) :
     item ∈ issuesAt l j ↔
       (ruleSorts l (l.rewrites.get j) = [] ∧ item = .noSort j.val) ∨
       ∃ t ∈ ruleSorts l (l.rewrites.get j), ∃ why, prepare l j t = .error why ∧ item = .refused j.val t why :=
   inspectSorts_iff (prepare l) j item
 
-theorem issues_empty_iff (l : LanguageDef) : admissionIssues l = [] ↔ Covered l := by
+theorem issues_empty_iff (l : LanguageDef.Source) : admissionIssues l = [] ↔ Covered l := by
   simp only [admissionIssues,inspectRows_empty,prepared_iff,Covered]
 
-theorem issues_detect_refusal (l : LanguageDef) : admissionIssues l ≠ [] ↔ ∃ e,buildRows l = .error e := by
+theorem issues_detect_refusal (l : LanguageDef.Source) : admissionIssues l ≠ [] ↔ ∃ e,buildRows l = .error e := by
   rw [ne_eq,issues_empty_iff,←buildRows_iff]
   cases buildRows l <;> simp
 

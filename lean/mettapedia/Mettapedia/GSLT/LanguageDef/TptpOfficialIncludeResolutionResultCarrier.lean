@@ -182,14 +182,14 @@ def signatureExtension : CalculusLanguageExtension :=
 def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
-def language : LanguageDef := signatureCalculusLanguage.toLanguageDef
+def language : LanguageDef.Source := signatureCalculusLanguage.toSource
 
 @[simp] theorem typeNames_exact :
     language.typeNames = TptpOfficialIncludeResolutionCarrier.language.typeNames ++
       addedTypes.map (·.name) := by
   simp [language, signatureCalculusLanguage, signatureExtension,
     signatureBase, ConstructorSignatureExtension.ofLists,
-    LanguageDef.typeNames]
+    LanguageDef.Source.typeNames]
 
 @[simp] theorem constructorSignatures_exact :
     RewriteValidationCertificate.constructorSignatures language =
@@ -206,10 +206,10 @@ theorem added_type_names_nodup :
   decide +kernel
 
 theorem added_type_names_disjoint :
-    List.Disjoint signatureBase.toLanguageDef.typeNames
+    List.Disjoint signatureBase.toSource.typeNames
       (addedTypes.map (·.name)) := by
   have baseSeparate :
-      signatureBase.toLanguageDef.typeNames.all
+      signatureBase.toSource.typeNames.all
         (fun name => !(name.startsWith "TptpIncludeResult:")) = true := by
     decide +kernel
   have addedNamespaced :

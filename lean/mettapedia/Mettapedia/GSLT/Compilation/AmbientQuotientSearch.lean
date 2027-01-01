@@ -23,7 +23,7 @@ open Mettapedia.Languages.ProcessCalculi.Ambient
 
 /-- A supported family of label observations, with a complete finite
 enumerator on canonical objects. -/
-structure Profile (Label : Type) (L : LanguageDef) (reading : LanguageReading) where
+structure Profile (Label : Type) (L : LanguageDef.Source) (reading : LanguageReading) where
   canon : Pattern → Pattern
   domain : Pattern → Bool
   canonical : Canonical RelationEnv.empty L canon domain reading
@@ -39,7 +39,7 @@ structure Profile (Label : Type) (L : LanguageDef) (reading : LanguageReading) w
 
 namespace Profile
 
-variable {Label : Type} {L : LanguageDef} {reading : LanguageReading} (F : Profile Label L reading)
+variable {Label : Type} {L : LanguageDef.Source} {reading : LanguageReading} (F : Profile Label L reading)
 
 def successors (l : Label) (s : Pattern) := ((F.list l (F.canon s)).map F.canon).eraseDups
 

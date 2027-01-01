@@ -52,7 +52,7 @@ def permitsContext (permissions : OperationalPermissions) : OneHoleContext → B
 
 /-- A licensed source-schema occurrence. The constructors refer only to
 authored typing, source positions and permission data, not to a site generator. -/
-inductive Licensed (language : LanguageDef) (free : FreeTypeContext)
+inductive Licensed (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) :
     List TypeExpr → TypeExpr → Pattern → SiteData → Prop where
   | here {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern} :
@@ -108,7 +108,7 @@ inductive Licensed (language : LanguageDef) (free : FreeTypeContext)
 
 namespace Licensed
 
-variable {language : LanguageDef} {free : FreeTypeContext} {permissions : OperationalPermissions}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {permissions : OperationalPermissions}
   {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern} {site : SiteData}
 
 theorem enabled (licensed : Licensed language free permissions bound expected source site) :

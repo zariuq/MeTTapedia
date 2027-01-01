@@ -3,7 +3,7 @@ module
 public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
-# Generic grammar derivability over a `LanguageDef`
+# Generic grammar derivability over a `LanguageDef.Source`
 
 `Derives lang sort toks tree` — the parse RELATION of a languageDef's grammar
 rows: `toks` derives at `sort` with derivation tree `tree` (constructor
@@ -44,13 +44,13 @@ def paramSort? (r : GrammarRule) (n : String) : Option String :=
 
 mutual
 
-inductive Derives (lang : LanguageDef) : String → List String → Pattern → Prop where
+inductive Derives (lang : LanguageDef.Source) : String → List String → Pattern → Prop where
   | rule (r : GrammarRule) (hr : r ∈ lang.terms) (sort : String)
       (hsort : r.category = sort) (toks : List String) (kids : List Pattern)
       (hitems : DerivesItems lang r r.syntaxPattern toks kids) :
       Derives lang sort toks (.apply r.label kids)
 
-inductive DerivesItems (lang : LanguageDef) :
+inductive DerivesItems (lang : LanguageDef.Source) :
     GrammarRule → List SyntaxItem → List String → List Pattern → Prop where
   | nil (r : GrammarRule) : DerivesItems lang r [] [] []
   | terminal (r : GrammarRule) (tok : String) (rest : List SyntaxItem)
@@ -70,7 +70,7 @@ end
 /-- Per-string uniqueness — the honest, decidable-per-formula shape of an
 "unambiguity" claim (a certificate target, never a decision procedure for the
 grammar). -/
-def UniqueDerivation (lang : LanguageDef) (sort : String)
+def UniqueDerivation (lang : LanguageDef.Source) (sort : String)
     (toks : List String) : Prop :=
   ∀ t₁ t₂, Derives lang sort toks t₁ → Derives lang sort toks t₂ → t₁ = t₂
 
@@ -138,7 +138,7 @@ of fuel admits one more level of rule application. Sound (`enumDerives_sound`),
 complete up to fuel (`enumDerives_complete`), and exact
 (`mem_enumDerives_iff`). The output list may contain repetitions; theorems are
 stated via membership. -/
-def enumDerives (lang : LanguageDef) (fuel : Nat) (sort : String)
+def enumDerives (lang : LanguageDef.Source) (fuel : Nat) (sort : String)
     (toks : List String) : List Pattern :=
   match fuel with
   | 0 => []
@@ -151,7 +151,7 @@ def enumDerives (lang : LanguageDef) (fuel : Nat) (sort : String)
 
 /-! ## Soundness: everything enumerated derives -/
 
-theorem enumDerivesItems_sound {lang : LanguageDef} {r : GrammarRule}
+theorem enumDerivesItems_sound {lang : LanguageDef.Source} {r : GrammarRule}
     {recur : String → List String → List Pattern}
     (hrec : ∀ sort sub tree, tree ∈ recur sort sub → Derives lang sort sub tree) :
     ∀ (items : List SyntaxItem) (toks : List String) (kids : List Pattern),
@@ -189,7 +189,7 @@ theorem enumDerivesItems_sound {lang : LanguageDef} {r : GrammarRule}
   | .op _ :: _, _, _, h => by simp [enumDerivesItems] at h
 
 /-- SOUNDNESS: everything the bounded enumerator finds is a derivation. -/
-theorem enumDerives_sound (lang : LanguageDef) :
+theorem enumDerives_sound (lang : LanguageDef.Source) :
     ∀ (fuel : Nat) (sort : String) (toks : List String) (t : Pattern),
       t ∈ enumDerives lang fuel sort toks → Derives lang sort toks t
   | 0, _, _, _, h => by simp [enumDerives] at h
@@ -265,7 +265,7 @@ theorem enumDerivesItems_height_le {r : GrammarRule}
   | .op _ :: _, _, _, h => by simp [enumDerivesItems] at h
 
 /-- Everything enumerated at `fuel` has height ≤ `fuel`. -/
-theorem enumDerives_height_le (lang : LanguageDef) :
+theorem enumDerives_height_le (lang : LanguageDef.Source) :
     ∀ (fuel : Nat) (sort : String) (toks : List String) (t : Pattern),
       t ∈ enumDerives lang fuel sort toks → patternHeight t ≤ fuel
   | 0, _, _, _, h => by simp [enumDerives] at h
@@ -286,7 +286,7 @@ theorem enumDerives_height_le (lang : LanguageDef) :
 
 /-! ## Fuel-completeness: every derivation of height ≤ fuel is enumerated -/
 
-theorem enumDerivesItems_complete {lang : LanguageDef} {r : GrammarRule}
+theorem enumDerivesItems_complete {lang : LanguageDef.Source} {r : GrammarRule}
     {recur : String → List String → List Pattern} {fuel : Nat}
     (hrec : ∀ sort sub tree, Derives lang sort sub tree →
       patternHeight tree ≤ fuel → tree ∈ recur sort sub) :
@@ -315,7 +315,7 @@ theorem enumDerivesItems_complete {lang : LanguageDef} {r : GrammarRule}
 
 /-- FUEL-COMPLETENESS: every derivation tree of height ≤ `fuel` is found by
 the fuel-`fuel` enumerator. -/
-theorem enumDerives_complete (lang : LanguageDef) :
+theorem enumDerives_complete (lang : LanguageDef.Source) :
     ∀ (fuel : Nat) (sort : String) (toks : List String) (t : Pattern),
       Derives lang sort toks t → patternHeight t ≤ fuel →
       t ∈ enumDerives lang fuel sort toks
@@ -337,7 +337,7 @@ theorem enumDerives_complete (lang : LanguageDef) :
 
 /-- Exact characterization: the fuel-`fuel` enumerator lists precisely the
 derivation trees of height ≤ `fuel` (the two-way fuel/`Derives` connection). -/
-theorem mem_enumDerives_iff (lang : LanguageDef) (fuel : Nat) (sort : String)
+theorem mem_enumDerives_iff (lang : LanguageDef.Source) (fuel : Nat) (sort : String)
     (toks : List String) (t : Pattern) :
     t ∈ enumDerives lang fuel sort toks ↔
       Derives lang sort toks t ∧ patternHeight t ≤ fuel :=
@@ -349,7 +349,7 @@ theorem mem_enumDerives_iff (lang : LanguageDef) (fuel : Nat) (sort : String)
 
 /-- Fuel-bounded per-string uniqueness: all derivations of height ≤ `fuel`
 agree. The honest bounded form of `UniqueDerivation`. -/
-def UniqueDerivationUpTo (lang : LanguageDef) (fuel : Nat) (sort : String)
+def UniqueDerivationUpTo (lang : LanguageDef.Source) (fuel : Nat) (sort : String)
     (toks : List String) : Prop :=
   ∀ t₁ t₂, Derives lang sort toks t₁ → Derives lang sort toks t₂ →
     patternHeight t₁ ≤ fuel → patternHeight t₂ ≤ fuel → t₁ = t₂
@@ -358,7 +358,7 @@ def UniqueDerivationUpTo (lang : LanguageDef) (fuel : Nat) (sort : String)
 fixed tree `w`, uniqueness holds up to that fuel. The premise is checkable on
 concrete inputs (`Pattern` has `DecidableEq`; `enumDerives` is structurally
 recursive, so kernel evaluation goes through). -/
-theorem uniqueDerivationUpTo_of_enum {lang : LanguageDef} {fuel : Nat}
+theorem uniqueDerivationUpTo_of_enum {lang : LanguageDef.Source} {fuel : Nat}
     {sort : String} {toks : List String} (w : Pattern)
     (h : ∀ t ∈ enumDerives lang fuel sort toks, t = w) :
     UniqueDerivationUpTo lang fuel sort toks :=
@@ -367,7 +367,7 @@ theorem uniqueDerivationUpTo_of_enum {lang : LanguageDef} {fuel : Nat}
       (h t₂ (enumDerives_complete lang fuel sort toks t₂ h₂ hh₂)).symm
 
 /-- BRIDGE: uniqueness at every fuel is exactly unbounded uniqueness. -/
-theorem uniqueDerivation_iff_upTo (lang : LanguageDef) (sort : String)
+theorem uniqueDerivation_iff_upTo (lang : LanguageDef.Source) (sort : String)
     (toks : List String) :
     UniqueDerivation lang sort toks ↔
       ∀ fuel, UniqueDerivationUpTo lang fuel sort toks := by
@@ -393,18 +393,18 @@ def RuleConsumes (r : GrammarRule) : Prop :=
   ∃ tok, SyntaxItem.terminal tok ∈ r.syntaxPattern
 
 /-- Every production consumes ≥ 1 token. -/
-def ConsumingGrammar (lang : LanguageDef) : Prop :=
+def ConsumingGrammar (lang : LanguageDef.Source) : Prop :=
   ∀ r ∈ lang.terms, RuleConsumes r
 
 /-- Executable check for `ConsumingGrammar`. -/
-def consumingGrammarB (lang : LanguageDef) : Bool :=
+def consumingGrammarB (lang : LanguageDef.Source) : Bool :=
   lang.terms.all fun r =>
     r.syntaxPattern.any fun i =>
       match i with
       | .terminal _ => true
       | _ => false
 
-theorem consumingGrammarB_sound {lang : LanguageDef}
+theorem consumingGrammarB_sound {lang : LanguageDef.Source}
     (h : consumingGrammarB lang = true) : ConsumingGrammar lang := by
   intro r hr
   obtain ⟨i, hi, hterm⟩ :=
@@ -417,7 +417,7 @@ theorem consumingGrammarB_sound {lang : LanguageDef}
   | op _ => simp at hterm
 
 /-- An item list containing a terminal only derives nonempty token lists. -/
-theorem derivesItems_toks_pos {lang : LanguageDef} {r : GrammarRule} :
+theorem derivesItems_toks_pos {lang : LanguageDef.Source} {r : GrammarRule} :
     ∀ (items : List SyntaxItem) (toks : List String) (kids : List Pattern),
       DerivesItems lang r items toks kids →
       (∃ tok, SyntaxItem.terminal tok ∈ items) → 0 < toks.length
@@ -443,7 +443,7 @@ theorem derivesItems_toks_pos {lang : LanguageDef} {r : GrammarRule} :
 /-- Items-level height bound: given the outer bound `N` and either a terminal
 still ahead in the items or strict slack `toks.length < N`, all children stay
 strictly below `N`. -/
-theorem derivesItems_heights_lt {lang : LanguageDef} {r : GrammarRule} {N : Nat}
+theorem derivesItems_heights_lt {lang : LanguageDef.Source} {r : GrammarRule} {N : Nat}
     (hrec : ∀ (sort : String) (sub : List String) (tree : Pattern),
       Derives lang sort sub tree → sub.length < N →
       patternHeight tree ≤ sub.length) :
@@ -485,7 +485,7 @@ theorem derivesItems_heights_lt {lang : LanguageDef} {r : GrammarRule} {N : Nat}
   | .delimiter _ _ :: _, _, _, h, _, _ => by cases h
   | .op _ :: _, _, _, h, _, _ => by cases h
 
-theorem derives_height_le_length {lang : LanguageDef}
+theorem derives_height_le_length {lang : LanguageDef.Source}
     (hcons : ConsumingGrammar lang) :
     ∀ (N : Nat) (sort : String) (toks : List String) (t : Pattern),
       toks.length ≤ N → Derives lang sort toks t →
@@ -514,14 +514,14 @@ theorem derives_height_le_length {lang : LanguageDef}
 
 /-- For consuming grammars, derivation height never exceeds the token count —
 so `enumDerives lang toks.length` already sees EVERY derivation. -/
-theorem derives_height_le {lang : LanguageDef} (hcons : ConsumingGrammar lang)
+theorem derives_height_le {lang : LanguageDef.Source} (hcons : ConsumingGrammar lang)
     {sort : String} {toks : List String} {t : Pattern}
     (h : Derives lang sort toks t) : patternHeight t ≤ toks.length :=
   derives_height_le_length hcons toks.length sort toks t le_rfl h
 
 /-- UNCONDITIONAL CERTIFICATE for consuming grammars: a singleton enumeration
 at any fuel ≥ `toks.length` seals full `UniqueDerivation`. -/
-theorem uniqueDerivation_of_enum {lang : LanguageDef}
+theorem uniqueDerivation_of_enum {lang : LanguageDef.Source}
     (hcons : ConsumingGrammar lang) {fuel : Nat} {sort : String}
     {toks : List String} (hfuel : toks.length ≤ fuel) (w : Pattern)
     (h : ∀ t ∈ enumDerives lang fuel sort toks, t = w) :

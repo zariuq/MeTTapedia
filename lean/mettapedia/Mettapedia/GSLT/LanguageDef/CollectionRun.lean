@@ -22,13 +22,13 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open WellSorted SortedRewriting
 open BagNormalForm (elementsHaveType_iff isObjectPatternList_iff hasCanonicalBinderMetadataList_iff)
 
-variable {l : LanguageDef} {f : FreeTypeContext} {Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {Γ : List TypeExpr}
     {k : CollType} {s : TypeExpr}
 
-abbrev Run (l : LanguageDef) (f : FreeTypeContext) (Γ : List TypeExpr) (s : TypeExpr) :=
+abbrev Run (l : LanguageDef.Source) (f : FreeTypeContext) (Γ : List TypeExpr) (s : TypeExpr) :=
   List (OpenPattern l f Γ s)
 
-abbrev Value (l : LanguageDef) (f : FreeTypeContext) (Γ : List TypeExpr)
+abbrev Value (l : LanguageDef.Source) (f : FreeTypeContext) (Γ : List TypeExpr)
     (k : CollType) (s : TypeExpr) := OpenPattern l f Γ (.collection k s)
 
 def raw (xs : Run l f Γ s) : List Pattern := xs.map Subtype.val
@@ -78,7 +78,7 @@ theorem pack_injective (kind : CollType) :
   intro x y h
   exact raw_injective (Pattern.collection.inj (congrArg Subtype.val h)).2.1
 
-inductive Content (l : LanguageDef) (f : FreeTypeContext) (Γ : List TypeExpr)
+inductive Content (l : LanguageDef.Source) (f : FreeTypeContext) (Γ : List TypeExpr)
     (k : CollType) (s : TypeExpr) where
   | free (name : String) (slot : f name = some (.collection k s))
   | bound (index : Nat) (slot : Γ[index]? = some (.collection k s))
@@ -128,7 +128,7 @@ theorem write_injective :
 @[simp] theorem read_write (c : Content l f Γ k s) : read (write c) = c :=
   write_injective (write_read _)
 
-def classify (l : LanguageDef) (f : FreeTypeContext) (Γ : List TypeExpr)
+def classify (l : LanguageDef.Source) (f : FreeTypeContext) (Γ : List TypeExpr)
     (k : CollType) (s : TypeExpr) : Value l f Γ k s ≃ Content l f Γ k s :=
   ⟨read, write, write_read, read_write⟩
 

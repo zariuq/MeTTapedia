@@ -40,18 +40,18 @@ def Value (base : String → Type u) : TypeExpr → Type u
   | .multiBinder domain => Nat → Value base domain
   | .collection _ element => List (Value base element)
 
-abbrev Context (language : LanguageDef) (base : String → Type u) (Γ : List TypeExpr) : Type u :=
+abbrev Context (language : LanguageDef.Source) (base : String → Type u) (Γ : List TypeExpr) : Type u :=
   contextOf (S := signatureOf language) (Value base) Γ
 
-abbrev Power (language : LanguageDef) (base : String → Type u) (Γ : List TypeExpr) (sort : TypeExpr) : Type u :=
+abbrev Power (language : LanguageDef.Source) (base : String → Type u) (Γ : List TypeExpr) (sort : TypeExpr) : Type u :=
   Context language base Γ → Value base sort
 
-abbrev Family (language : LanguageDef) (base : String → Type u) (arity : List (List TypeExpr × TypeExpr)) : Type u :=
+abbrev Family (language : LanguageDef.Source) (base : String → Type u) (arity : List (List TypeExpr × TypeExpr)) : Type u :=
   familyOf (S := signatureOf language) (Power language base) arity
 
 /-- The actual authored grammar rows supply constructor interpretations;
 their arguments retain exactly the parameter scopes from the declaration. -/
-structure Constructors (language : LanguageDef) (base : String → Type u) where
+structure Constructors (language : LanguageDef.Source) (base : String → Type u) where
   ordinary : ∀ (rule : GrammarRule) (_member : rule ∈ language.terms)
     (_notCollection : ¬ WellSorted.UsesBareCollection rule)
     {arity : List (List TypeExpr × TypeExpr)}
@@ -63,20 +63,20 @@ structure Constructors (language : LanguageDef) (base : String → Type u) where
     List (Value base element) → base rule.category
 
 /-- A declared finite multiple binder reads the supplied sequence in order. -/
-def sequencePrefix (language : LanguageDef) (base : String → Type u) (domain : TypeExpr) :
+def sequencePrefix (language : LanguageDef.Source) (base : String → Type u) (domain : TypeExpr) :
     (count : Nat) → (Nat → Value base domain) → Context language base (List.replicate count domain)
   | 0, _ => PUnit.unit
   | count + 1, values => (values 0, sequencePrefix language base domain count (fun n => values (n + 1)))
 
 /-- Nonbinding arguments are evaluated at the unique empty assignment. -/
-def listArguments (language : LanguageDef) (base : String → Type u) (element : TypeExpr) :
+def listArguments (language : LanguageDef.Source) (base : String → Type u) (element : TypeExpr) :
     (count : Nat) → Family language base (List.replicate count ([], element)) → List (Value base element)
   | 0, _ => []
   | count + 1, args => args.1 PUnit.unit :: listArguments language base element count args.2
 
 /-- Interpret all actual signature operators, including its structural
 lambda, simultaneous-binder and explicit-substitution representations. -/
-def operator {language : LanguageDef} {base : String → Type u}
+def operator {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) :
     {sort : TypeExpr} → (op : Operator language sort) →
       Family language base ((signatureOf language).arity op) → Value base sort
@@ -94,7 +94,7 @@ def operator {language : LanguageDef} {base : String → Type u}
 
 /-- The categorical model uses actual functions as its chosen binder powers.
 Its universal curry laws are proved independently of constructor semantics. -/
-abbrev model {language : LanguageDef} {base : String → Type u}
+abbrev model {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) : Model (signatureOf language) (Type u) where
   sort := Value base
   power := Power language base
@@ -113,13 +113,13 @@ abbrev model {language : LanguageDef} {base : String → Type u}
 
 /-- Arbitrary natural semantic values, not merely interpretations of syntax,
 form the existing full binding clone at the one-point stage. -/
-def algebra {language : LanguageDef} {base : String → Type u}
+def algebra {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) :
     BindingCloneAlgebra.Algebra.{u + 1} (signatureOf language) :=
   (model constructors).stage PUnit.{u + 1}
 
 /-- Read a full natural semantic value at an ordinary ordered valuation. -/
-def read {language : LanguageDef} {base : String → Type u}
+def read {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ : List TypeExpr} {sort : TypeExpr}
     (value : (algebra constructors).substitution.Carrier Γ sort)
     (assignment : (type : TypeExpr) → Var Γ type → Value base type) : Value base sort :=
@@ -127,7 +127,7 @@ def read {language : LanguageDef} {base : String → Type u}
 
 /-- The complete mixed-sort valuation is substituted, including function
 values and any annotations inside them. -/
-theorem read_substitute {language : LanguageDef} {base : String → Type u}
+theorem read_substitute {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ Δ : List TypeExpr} {sort : TypeExpr}
     (env : BindingSubstitutionAlgebra.Environment (signatureOf language)
       (algebra constructors).substitution.Carrier Γ Δ)
@@ -139,14 +139,14 @@ theorem read_substitute {language : LanguageDef} {base : String → Type u}
   change value.value PUnit (𝟙 _) _ PUnit.unit = value.value PUnit (𝟙 _) _ PUnit.unit
   congr 2
 
-theorem read_variable {language : LanguageDef} {base : String → Type u}
+theorem read_variable {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ : List TypeExpr} {sort : TypeExpr}
     (v : Var Γ sort) (assignment : (type : TypeExpr) → Var Γ type → Value base type) :
     read constructors ((algebra constructors).substitution.injectVar v) assignment =
       assignment sort v := rfl
 
 /-- Interpret the existing intrinsic term, with no decoder restriction. -/
-def interpret {language : LanguageDef} {base : String → Type u}
+def interpret {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf language) Γ sort) :
     (algebra constructors).substitution.Carrier Γ sort :=
@@ -154,7 +154,7 @@ def interpret {language : LanguageDef} {base : String → Type u}
 
 /-- The actual simultaneous source substitution is preserved by the full
 constructor fold, including every declaration-derived binder list. -/
-theorem interpret_bind {language : LanguageDef} {base : String → Type u}
+theorem interpret_bind {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ Δ : List TypeExpr} {sort : TypeExpr}
     (env : Sub (signatureOf language) Γ Δ) (term : Term (signatureOf language) Γ sort) :
     interpret constructors (bind env term) =
@@ -162,7 +162,7 @@ theorem interpret_bind {language : LanguageDef} {base : String → Type u}
         (fun type v => interpret constructors (env type v)) (interpret constructors term) :=
   BindingCloneFoldSubstitution.interpret_bind (algebra constructors) env term
 
-theorem read_bind {language : LanguageDef} {base : String → Type u}
+theorem read_bind {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ Δ : List TypeExpr} {sort : TypeExpr}
     (env : Sub (signatureOf language) Γ Δ) (term : Term (signatureOf language) Γ sort)
     (assignment : (type : TypeExpr) → Var Δ type → Value base type) :
@@ -173,7 +173,7 @@ theorem read_bind {language : LanguageDef} {base : String → Type u}
 
 /-- A full function of ordered valuations determines a natural semantic
 value. This is not restricted to the image of source terms. -/
-def ofFunction {language : LanguageDef} {base : String → Type u}
+def ofFunction {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ : List TypeExpr} {sort : TypeExpr}
     (function : Context language base Γ → Value base sort) :
     (algebra constructors).substitution.Carrier Γ sort where
@@ -185,14 +185,14 @@ def ofFunction {language : LanguageDef} {base : String → Type u}
     exact _root_.CategoryTheory.Category.assoc _ _ _
 
 /-- The whole function is read at an actual ordered context value. -/
-def readContext {language : LanguageDef} {base : String → Type u}
+def readContext {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ : List TypeExpr} {sort : TypeExpr}
     (value : (algebra constructors).substitution.Carrier Γ sort)
     (assignment : Context language base Γ) : Value base sort :=
   value.value (Context language base Γ) (TypeCat.ofHom fun _ => PUnit.unit)
     ((model constructors).projections Γ) assignment
 
-theorem readContext_ofFunction {language : LanguageDef} {base : String → Type u}
+theorem readContext_ofFunction {language : LanguageDef.Source} {base : String → Type u}
     (constructors : Constructors language base) {Γ : List TypeExpr} {sort : TypeExpr}
     (function : Context language base Γ → Value base sort)
     (assignment : Context language base Γ) :

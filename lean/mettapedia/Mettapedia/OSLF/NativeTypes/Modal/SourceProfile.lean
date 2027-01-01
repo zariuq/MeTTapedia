@@ -48,7 +48,7 @@ def doneGrammar : GrammarRule :=
   {label := "Done", category := "Term", params := [], syntaxPattern := []}
 def boxGrammar : GrammarRule :=
   {label := "Box", category := "Term", params := [.simple "body" functionCarrier], syntaxPattern := []}
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "function-slot-introduction"
   types := ["Term"]
   terms := [doneGrammar, boxGrammar]

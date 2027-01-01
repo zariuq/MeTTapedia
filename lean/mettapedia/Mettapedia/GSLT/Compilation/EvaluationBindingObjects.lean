@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)
 
-abbrev Object (l : LanguageDef) (sort : String) (p : Pattern) := OpenPatternWellSorted l FreeTypeContext.empty [] (.base sort) p
+abbrev Object (l : LanguageDef.Source) (sort : String) (p : Pattern) := OpenPatternWellSorted l FreeTypeContext.empty [] (.base sort) p
 
 def simpleParams (sort : String) (ps : List TermParam) :=
   ps.all (fun | .simple _ (.base name) => name == sort | _ => false)
@@ -44,7 +44,7 @@ private theorem simple_cons_iff (sort : String) (p : TermParam) (ps : List TermP
   | simple x t => cases t <;> simp [simpleParams]
   | abstractionNamed | multiAbstractionNamed => simp [simpleParams]
 
-private theorem ordinary_args {l : LanguageDef} {sort : String} {xs : List Pattern} {ps : List TermParam}
+private theorem ordinary_args {l : LanguageDef.Source} {sort : String} {xs : List Pattern} {ps : List TermParam}
     (checked : simpleParams sort ps = true) :
     ArgumentsHaveTypes l FreeTypeContext.empty [] xs ps ↔ xs.length = ps.length ∧
       ∀ p ∈ xs, HasType l FreeTypeContext.empty [] p (.base sort) := by
@@ -90,7 +90,7 @@ theorem forms {xs : List Pattern} :
       obtain ⟨tc,to_,ts⟩ := ih.mpr (fun k h => all k (List.mem_cons_of_mem _ h))
       exact ⟨⟨hc,tc⟩,⟨ho,to_⟩,hs,ts⟩
 
-theorem simple_object_iff {l : LanguageDef} (valid : l.validate = []) {g : GrammarRule} (inLang : g ∈ l.terms)
+theorem simple_object_iff {l : LanguageDef.Source} (valid : l.validate = []) {g : GrammarRule} (inLang : g ∈ l.terms)
     {sort : String} (cat : g.category = sort) (simple : simpleParams sort g.params = true)
     (visible : ¬UsesBareCollection g) (xs : List Pattern) :
     Object l sort (.apply g.label xs) ↔ xs.length = g.params.length ∧ ∀ x ∈ xs, Object l sort x := by
@@ -100,7 +100,7 @@ theorem simple_object_iff {l : LanguageDef} (valid : l.validate = []) {g : Gramm
     generalize label : g.label = head at typed
     cases typed with
     | @constructor _ choice _ found _ args =>
-      obtain rfl := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid) inLang found label
+      obtain rfl := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid) inLang found label
       obtain ⟨len,ts⟩ := (ordinary_args simple).mp args
       exact ⟨len,fun x mem => ⟨ts x mem,children x mem⟩⟩
   · rintro ⟨len,all⟩
@@ -112,7 +112,7 @@ theorem simple_object_iff {l : LanguageDef} (valid : l.validate = []) {g : Gramm
 /-- At the empty term-variable contexts, object formation in a base sort
 forces a constructor head unless the presentation represents that sort by a
 bare collection. -/
-theorem object_head {l : LanguageDef} {sort : String} {p : Pattern}
+theorem object_head {l : LanguageDef.Source} {sort : String} {p : Pattern}
     (noBare : ∀ g ∈ l.terms, g.category = sort → ¬UsesBareCollection g) (obj : Object l sort p) :
     ∃ g ∈ l.terms, g.category = sort ∧ ∃ xs, p = .apply g.label xs ∧ xs.length = g.params.length := by
   obtain ⟨typed,_,object,_⟩ := obj

@@ -346,9 +346,9 @@ open Mettapedia.GSLT.LanguageDef.LogicExtension
 open Mettapedia.GSLT.LanguageDef.OracleExtension
 open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
-/-- Positive smoke example: the five core blocks parse into one `LanguageDef`,
+/-- Positive smoke example: the five core blocks parse into one `LanguageDef.Source`,
 and binder names survive on the relevant `TermParam`s. -/
-def smokeLang : LanguageDef :=
+def smokeLang : LanguageDef.Source :=
   languageDef! {
     name : "SmokeLang"
     types {
@@ -386,7 +386,7 @@ private def nth? {α : Type} : List α → Nat → Option α
   | x :: _, 0 => some x
   | _ :: xs, n + 1 => nth? xs n
 
-private def binderNamesAt (lang : LanguageDef) (termIdx paramIdx : Nat) : List String :=
+private def binderNamesAt (lang : LanguageDef.Source) (termIdx paramIdx : Nat) : List String :=
   match nth? lang.terms termIdx with
   | some g =>
       match nth? g.params paramIdx with
@@ -394,7 +394,7 @@ private def binderNamesAt (lang : LanguageDef) (termIdx paramIdx : Nat) : List S
       | none => []
   | none => []
 
-private def rewriteShape (lang : LanguageDef) : Nat × Nat :=
+private def rewriteShape (lang : LanguageDef.Source) : Nat × Nat :=
   match nth? lang.rewrites 0 with
   | some rw => (rw.typeContext.length, rw.premises.length)
   | none => (0, 0)
@@ -410,7 +410,7 @@ example : rewriteShape smokeLang = (1, 1) := rfl
 /-- Positive smoke example: compact Rust-style single-binder authoring forms
     like `^x.p:[...]` and `^x.P` parse directly rather than requiring spaced
     fallback spellings. -/
-def compactBinderLang : LanguageDef :=
+def compactBinderLang : LanguageDef.Source :=
   languageDef! {
     name : "CompactBinderLang"
     types {
@@ -495,7 +495,7 @@ example :
 
 /-- Positive smoke example: uppercase metavariables remain metavariables, while
     authored binder/rest spellings are preserved for export. -/
-def authoredPatternLang : LanguageDef :=
+def authoredPatternLang : LanguageDef.Source :=
   languageDef! {
     name : "AuthoredPatternLang"
     types {
@@ -554,12 +554,12 @@ example : hasSubstring "^x.(Keep X)" (Export.renderLanguage authoredPatternLang)
   certify_rendered_infix rendered_authoredPattern
 example : hasSubstring "X # ...rest" (Export.renderLanguage authoredPatternLang) = true := by
   certify_rendered_infix rendered_authoredPattern
-example : isError (CoreSyntaxBridge.specToCoreLanguage authoredPatternLang) = true := by
+example : isError (CoreSyntaxBridge.toRuntimeGrammar authoredPatternLang) = true := by
   decide +kernel
 
 /-- Positive smoke example: quantified premises now parse, but core lowering
     rejects them explicitly rather than erasing them. -/
-def forAllLang : LanguageDef :=
+def forAllLang : LanguageDef.Source :=
   languageDef! {
     name : "ForAllLang"
     types {
@@ -574,7 +574,7 @@ def forAllLang : LanguageDef :=
     }
   }
 
-example : isError (CoreSyntaxBridge.specToCoreLanguage forAllLang) = true := by
+example : isError (CoreSyntaxBridge.toRuntimeGrammar forAllLang) = true := by
   decide +kernel
 private theorem rendered_forAll :
     Export.renderLanguage forAllLang =
@@ -585,9 +585,9 @@ example : hasSubstring "forAll(xs, x, seen(x))" (Export.renderLanguage forAllLan
   certify_rendered_infix rendered_forAll
 
 /-- Positive smoke example: Rust-style metasyntax operators parse into the
-    single Lean `LanguageDef`, export faithfully, and are rejected by the flat
+    single Lean `LanguageDef.Source`, export faithfully, and are rejected by the flat
     core bridge rather than silently flattened. -/
-def syntaxOpsLang : LanguageDef :=
+def syntaxOpsLang : LanguageDef.Source :=
   languageDef! {
     name : "SyntaxOpsLang"
     types {
@@ -647,14 +647,14 @@ example : hasSubstring "*zip(ns, xs).*map(|n, x| x \"<-\" n).*sep(\",\")" (Expor
   certify_rendered_infix rendered_syntaxOps
 example : hasSubstring "*opt(x)" (Export.renderLanguageWithUserSyntax syntaxOpsLang) = true := by
   certify_rendered_infix rendered_syntaxOps
-example : isError (CoreSyntaxBridge.specToCoreLanguage syntaxOpsLang) = true := by
+example : isError (CoreSyntaxBridge.toRuntimeGrammar syntaxOpsLang) = true := by
   decide +kernel
 
 /-- Positive smoke example: rule-side Rust-style pattern operators and mapped
     freshness sugar parse into structured `Pattern` / `Premise` forms, export
     faithfully through stored source text, and are rejected explicitly by the
     flat core bridge. -/
-def rulePatternOpsLang : LanguageDef :=
+def rulePatternOpsLang : LanguageDef.Source :=
   languageDef! {
     name : "RulePatternOpsLang"
     types {
@@ -739,13 +739,13 @@ example :
         (Export.renderLanguageWithUserSyntax rulePatternOpsLang) = true := by
   certify_rendered_infix rendered_rulePatternOps
 
-example : isError (CoreSyntaxBridge.specToCoreLanguage rulePatternOpsLang) = true := by
+example : isError (CoreSyntaxBridge.toRuntimeGrammar rulePatternOpsLang) = true := by
   decide +kernel
 
 /-- Syntax-sugar smoke example: keep mapped-freshness sugar and prefix-style
     pattern forms alive as authored syntax, even when canonical RhoCalc uses the
     more stable structural spelling today. -/
-def ruleSyntaxSugarLang : LanguageDef :=
+def ruleSyntaxSugarLang : LanguageDef.Source :=
   languageDef! {
     name : "RuleSyntaxSugarLang"
     types {
@@ -810,11 +810,11 @@ example :
       (Export.renderLanguageWithUserSyntax ruleSyntaxSugarLang) = true := by
   certify_rendered_infix rendered_ruleSyntaxSugar
 
-example : isError (CoreSyntaxBridge.specToCoreLanguage ruleSyntaxSugarLang) = true := by
+example : isError (CoreSyntaxBridge.toRuntimeGrammar ruleSyntaxSugarLang) = true := by
   decide +kernel
 
 /-- Semantic validation examples on authored `languageDef!` values. -/
-def badValidationLang : LanguageDef :=
+def badValidationLang : LanguageDef.Source :=
   languageDef! {
     name : "BadValidation"
     types {
@@ -830,21 +830,21 @@ def badValidationLang : LanguageDef :=
     }
   }
 
-example : hasValidationMessage "duplicate type `Expr`" (LanguageDef.validate badValidationLang) = true := by
+example : hasValidationMessage "duplicate type `Expr`" (LanguageDef.Source.validate badValidationLang) = true := by
   simp only [hasValidationMessage, String.contains_string_eq_internal]
   decide +kernel
-example : hasValidationMessage "unknown syntax parameter `y`" (LanguageDef.validate badValidationLang) = true := by
+example : hasValidationMessage "unknown syntax parameter `y`" (LanguageDef.Source.validate badValidationLang) = true := by
   simp only [hasValidationMessage, String.contains_string_eq_internal]
   decide +kernel
 example : LogicProgram.AdmissibleFor [] badValidationLang = false := by
   decide
-example : hasValidationMessage "unknown constructor `Unknown/1`" (LanguageDef.validate badValidationLang) = true := by
+example : hasValidationMessage "unknown constructor `Unknown/1`" (LanguageDef.Source.validate badValidationLang) = true := by
   simp only [hasValidationMessage, String.contains_string_eq_internal]
   decide +kernel
 
 /-- Validation should recurse through authored syntax operators rather than
     silently skipping nested references. -/
-def badNestedSyntaxValidationLang : LanguageDef :=
+def badNestedSyntaxValidationLang : LanguageDef.Source :=
   languageDef! {
     name : "BadNestedSyntaxValidation"
     types {
@@ -861,25 +861,25 @@ def badNestedSyntaxValidationLang : LanguageDef :=
 
 example :
     hasValidationMessage "unknown syntax parameter `ys`"
-      (LanguageDef.validate badNestedSyntaxValidationLang) = true := by
+      (LanguageDef.Source.validate badNestedSyntaxValidationLang) = true := by
   simp only [hasValidationMessage, String.contains_string_eq_internal]
   decide +kernel
 
 example :
     hasValidationMessage "unknown syntax parameter `y`"
-      (LanguageDef.validate badNestedSyntaxValidationLang) = true := by
+      (LanguageDef.Source.validate badNestedSyntaxValidationLang) = true := by
   simp only [hasValidationMessage, String.contains_string_eq_internal]
   decide +kernel
 
 example :
     hasValidationMessage "unknown syntax parameter `q`"
-      (LanguageDef.validate badNestedSyntaxValidationLang) = true := by
+      (LanguageDef.Source.validate badNestedSyntaxValidationLang) = true := by
   simp only [hasValidationMessage, String.contains_string_eq_internal]
   decide +kernel
 
 /-- Eval-policy parsing/exporting examples: fold/oracle/rewrite annotations on
     term declarations are preserved in `GrammarRule.evalPolicy?`. -/
-def termEvalPolicyLang : LanguageDef :=
+def termEvalPolicyLang : LanguageDef.Source :=
   languageDef! {
     name : "TermEvalPolicyLang"
     types {
@@ -934,7 +934,7 @@ example :
       (Export.renderLanguageWithUserSyntax termEvalPolicyLang) = true := by
   certify_rendered_infix rendered_termEvalPolicy
 
-example : isError (CoreSyntaxBridge.specToCoreLanguage termEvalPolicyLang) = true := by
+example : isError (CoreSyntaxBridge.toRuntimeGrammar termEvalPolicyLang) = true := by
   decide +kernel
 
 private theorem rendered_termPolicies :
@@ -1022,7 +1022,7 @@ local elab "isolated_rejection" cmd:command : command => do
 /-- error: unsupported carrier `mystery` -/
 #guard_msgs in
 isolated_rejection
-def badCarrierLang : LanguageDef :=
+def badCarrierLang : LanguageDef.Source :=
   languageDef! {
     name : "BadCarrier"
     types {
@@ -1036,7 +1036,7 @@ def badCarrierLang : LanguageDef :=
 /-- error: unsupported congruence collection `Maybe` -/
 #guard_msgs in
 isolated_rejection
-def badTypeCollectionLang : LanguageDef :=
+def badTypeCollectionLang : LanguageDef.Source :=
   languageDef! {
     name : "BadTypeCollection"
     types {

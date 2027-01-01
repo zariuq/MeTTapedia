@@ -70,7 +70,7 @@ theorem written_refusal (a : ℕ) (values : ScopedRuleMatching.Assignment)
       ScopedRuleMatching.instantiateAt? r b a site path d values p = none := by
   rw [← written_exact _ _ _ _ _ _ _ _ scope,Option.map_eq_none_iff]
 
-variable {l : LanguageDef} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {f δ : FreeTypeContext} {A Γ : List TypeExpr}
     {s : TypeExpr} {p : Pattern} {bs : Bindings}
     {values : ScopedRuleMatching.Assignment} {fields : Operands}
     {r : RewriteRule} {b : RuleBindingSpec} {frame : Frame}

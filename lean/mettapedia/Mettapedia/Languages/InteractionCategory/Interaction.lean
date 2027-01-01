@@ -58,7 +58,7 @@ def theory (reading : Reading) : IGSLT where
     { relationModes := []
       admitted :=
         { lang := interactionCategory reading
-          admitted := LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes _
+          admitted := LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes _
             (interactionCategory_validate_eq_nil reading)
             (interactionCategory_executionFlowErrors_eq_nil reading) }
       exactLanguage := rfl }

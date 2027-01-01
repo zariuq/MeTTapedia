@@ -33,7 +33,7 @@ open ContextualReduction (Judgment)
 open Converting (Ledger check check_iff check_sound ready deferComparisons)
 local instance : DecidableEq Witness := witnessEq
 
-variable {I J R : Type} {L K M : LanguageDef} {S : Sites L} {T : Sites K} {U : Sites M}
+variable {I J R : Type} {L K M : LanguageDef.Source} {S : Sites L} {T : Sites K} {U : Sites M}
     {E F G : RelationEnv} {X Y : Setoid Pattern} {f g : Action}
     {site : S.Site → T.Site} {next : T.Site → U.Site}
     {a : Request S.Site} {q h : Judgment}

@@ -4,9 +4,9 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 public meta import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
-# HE MeTTa Language Definition (OSLF LanguageDef)
+# HE MeTTa Language Definition (OSLF LanguageDef.Source)
 
-Defines the Hyperon Experimental MeTTa interpreter as a `LanguageDef` state machine.
+Defines the Hyperon Experimental MeTTa interpreter as a `LanguageDef.Source` state machine.
 This is the source-of-truth for generating Rust/Ascent backends via `ExportBackend`.
 
 ## Design Mapping
@@ -34,7 +34,7 @@ Unlike MeTTaFull (which returns AFalse on type mismatch), HE constructs explicit
 
 ## Relation to HE Formalization
 
-This LanguageDef is *derived from* the HE interpreter in `Interpreter.lean`.
+This LanguageDef.Source is *derived from* the HE interpreter in `Interpreter.lean`.
 Conformance is established by showing that the state machine's reachable
 states correspond to the interpreter's `ResultSet` outputs.
 
@@ -59,7 +59,7 @@ def instr : TypeExpr := .base "Instr"
 
 def simple (n : String) (t : TypeExpr := atom) : TermParam := .simple n t
 
-/-! ## HE MeTTa LanguageDef
+/-! ## HE MeTTa LanguageDef.Source
 
 ### Types
 - **State**: The evaluation state `⟨instr | space | out⟩`
@@ -90,7 +90,7 @@ def simple (n : String) (t : TypeExpr := atom) : TermParam := .simple n t
 | BadType | (BadType expected actual) | |
 -/
 
-def mettaHE : LanguageDef := {
+def mettaHE : LanguageDef.Source := {
   name := "MeTTaHE",
   types := ["State", "Instr", "Atom", "Space"],
   terms := [

@@ -7,7 +7,7 @@ ref=$workspace/tcalc/reference
 mkdir -p "$2"
 out=$(CDPATH= cd -- "$2" && pwd)
 theory=$3
-repo=$workspace/hyperon/cetta-megalodon-source-20261104
+repo=$workspace/hyperon/lean-arena
 source=$here/$theory.tcalc
 case "$theory" in
     induction|decision)

@@ -21,7 +21,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ProgramText.Directed.Examples
 
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern GrammarRule Equation)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern GrammarRule Equation)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.OSLF.MeTTaIL.Match (matchPattern matchArgs mergeBindings applyBindings)
 open Mettapedia.OSLF.Binding (Term)
@@ -49,7 +49,7 @@ def binary (s : String) : GrammarRule where
   params := [.simple "x" (.base "Term"),.simple "y" (.base "Term")]
   syntaxPattern := []
 
-def definitions : LanguageDef := LanguageDef.ofCore "Definitions" [.plain "Term",.plain "Entry"]
+def definitions : LanguageDef.Source := LanguageDef.Source.ofRows "Definitions" [.plain "Term",.plain "Entry"]
   [symbol "A",symbol "B",symbol "C",binary "Equal",binary "~>"] [law "B",law "C"] []
 
 variable (base : BasePremiseEvaluator)

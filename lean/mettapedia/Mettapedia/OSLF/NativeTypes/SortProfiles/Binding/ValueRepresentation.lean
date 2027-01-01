@@ -28,7 +28,7 @@ open _root_.CategoryTheory
 
 universe u
 
-variable {language : LanguageDef} {base : String → Type u}
+variable {language : LanguageDef.Source} {base : String → Type u}
 
 theorem value_factors_through_context
     (constructors : Valuation.Constructors language base)

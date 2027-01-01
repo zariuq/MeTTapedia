@@ -474,7 +474,7 @@ mutual
 /-- The independent typed support judgment supplies every local admission
 needed by the executable support action. -/
 theorem typed_supportsAvailable
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type)
@@ -541,7 +541,7 @@ theorem typed_supportsAvailable
         elements_supportsAvailable elementsTyped elementsSupported
 
 theorem arguments_supportsAvailable
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -569,7 +569,7 @@ theorem arguments_supportsAvailable
         arguments_supportsAvailable (bound := bound) argumentsTyped tailSupported⟩
 
 theorem elements_supportsAvailable
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {elements : List Pattern} {elementType : TypeExpr}
     (typed : ElementsHaveType language free bound elements elementType)
@@ -599,7 +599,7 @@ end
 /-- An independently typed supported assignment executes successfully through
 the partial provider, and its actual result has the required authored type. -/
 theorem substituteSupportedAt?_typed
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {support : ContextSupport.Support} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr}
     (assignment : SupportedAssignment language source target support)
@@ -616,7 +616,7 @@ theorem substituteSupportedAt?_typed
 its use depth is matched with the authored ambient context. -/
 theorem executePacket_typed
     (packet : SupportedSubstitutionPacket)
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (depth : packet.useDepth = bound.length)
     (assignmentTyped : ∀ {name type}, source name = some type →
@@ -641,7 +641,7 @@ theorem executePacket_typed
 action; no function-world equality or untyped name replacement is assumed. -/
 theorem executeWire_typed
     (packet : CanonicalPacket)
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (depth : packet.val.useDepth = bound.length)
     (assignmentTyped : ∀ {name type}, source name = some type →
@@ -668,7 +668,7 @@ def supportX : ContextSupport.Support :=
 def assignmentX : ContextSupport.Assignment :=
   fun name => if name = "x" then .bvar 0 else .fvar name
 
-theorem typed_lambda_context (language : LanguageDef) :
+theorem typed_lambda_context (language : LanguageDef.Source) :
     HasType language FreeTypeContext.empty [typeA]
       (.lambda none (.bvar 1)) (.arrow typeA typeA) := by
   exact HasType.lambda (HasType.bvar rfl)
@@ -826,7 +826,7 @@ authored typing contract.  Capture-depth checks alone do not infer types. -/
 theorem checkSupportedBinding_preservesTyping (model : Model)
     {support : ContextSupport.Support} {depth : Nat}
     {pattern body value instantiated : Pattern} {bindings : Bindings} {occurrence : Nat}
-    {language : LanguageDef} {source target : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {source target : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr}
     (checked : checkSupportedBinding model support depth pattern body value instantiated
       bindings occurrence = true)

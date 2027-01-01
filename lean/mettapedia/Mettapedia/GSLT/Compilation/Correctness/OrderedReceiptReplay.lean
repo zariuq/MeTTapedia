@@ -52,7 +52,7 @@ structure Path (I J : Type) where
   natural : Control.SyntaxAction term
   entries : List (Entry I J)
 
-variable {I J R : Type} {L K : LanguageDef} {S : Sites L} {T : Sites K}
+variable {I J R : Type} {L K : LanguageDef.Source} {S : Sites L} {T : Sites K}
     {X Y : Setoid Pattern} {E F : RelationEnv}
 
 def Request.call (before : I → Nat) (a : Request I) : Call :=

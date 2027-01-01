@@ -22,7 +22,7 @@ open DeclaredConstructorPrinter (constructor?)
 abbrev LexicalDecoder := String → Option (CST → Option Pattern)
 
 mutual
-  def lower? (language : LanguageDef) (lexical : LexicalDecoder) (sort : String) :
+  def lower? (language : LanguageDef.Source) (lexical : LexicalDecoder) (sort : String) :
       CST → Option Pattern
     | tree@(.node label _ _ children) =>
       match lexical sort with
@@ -34,7 +34,7 @@ mutual
     | _ => none
     termination_by tree => (sizeOf tree, 0)
 
-  def lowerItems? (language : LanguageDef) (lexical : LexicalDecoder) (rule : GrammarRule)
+  def lowerItems? (language : LanguageDef.Source) (lexical : LexicalDecoder) (rule : GrammarRule)
       (items : List SyntaxItem) (children : List CST) : Option (List Pattern) :=
     match items, children with
     | [], [] => some []
@@ -48,7 +48,7 @@ mutual
     termination_by (sizeOf children, items.length + 1)
 end
 
-theorem lower?_lexical (language : LanguageDef) (lexical : LexicalDecoder)
+theorem lower?_lexical (language : LanguageDef.Source) (lexical : LexicalDecoder)
     (sort label : String) (start stop : Nat) (children : List CST)
     (readLeaf : CST → Option Pattern) (selected : lexical sort = some readLeaf) :
     lower? language lexical sort (.node label start stop children) =

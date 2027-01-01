@@ -56,8 +56,8 @@ obligation for an interface that specifies behavior.
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def signature (sort : String) : LanguageDef :=
-  { LanguageDef.empty "interface" with
+def signature (sort : String) : LanguageDef.Source :=
+  { LanguageDef.Source.empty "interface" with
     «types» := [TypeDecl.plain "A", TypeDecl.plain "B"]
     terms := [{label := "Read", category := sort, params := [], syntaxPattern := []}] }
 

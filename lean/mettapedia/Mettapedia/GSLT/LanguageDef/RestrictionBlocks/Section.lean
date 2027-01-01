@@ -29,7 +29,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory (LangSort)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (closed_of_admissible)
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-- The empty context is a context of base sorts. -/
 theorem emptyContext_base : BaseContext FreeTypeContext.empty [] :=

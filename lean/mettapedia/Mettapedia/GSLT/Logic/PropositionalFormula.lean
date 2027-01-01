@@ -11,7 +11,7 @@ The logic is not cut-elimination. Cut-elim is a dynamics on proofs
 equations, empty rewrite relation. Inference is the resolution GSLT.
 CNF is a translation, not a morphism.
 
-No Foundation. No LanguageDef.
+No Foundation. No LanguageDef.Source.
 -/
 
 @[expose] public section

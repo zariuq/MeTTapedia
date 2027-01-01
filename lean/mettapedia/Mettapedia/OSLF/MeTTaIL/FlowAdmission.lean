@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
-namespace LanguageDef
+namespace LanguageDef.Source
 
 /-- A rule passes the binding-flow gate by its shape. -/
 inductive RuleFlows (rule : RewriteRule) : Prop where
@@ -86,7 +86,7 @@ theorem directedRuleFlowErrors_eq_nil_of_ruleFlows (modes : RelationModeTable)
 
 /-- **Flow admission by shape.**  A language with no authored equation whose
 every rule has one of the two shapes passes the binding-flow gate. -/
-theorem executionFlowErrors_eq_nil_of_ruleFlows (lang : LanguageDef)
+theorem executionFlowErrors_eq_nil_of_ruleFlows (lang : LanguageDef.Source)
     (modes : RelationModeTable) (equationsEmpty : lang.equations = [])
     (rules : ∀ rule ∈ lang.rewrites, RuleFlows rule) :
     lang.executionFlowErrors modes = [] := by
@@ -97,6 +97,6 @@ theorem executionFlowErrors_eq_nil_of_ruleFlows (lang : LanguageDef)
   intro rule membership
   exact directedRuleFlowErrors_eq_nil_of_ruleFlows modes _ (rules rule membership)
 
-end LanguageDef
+end LanguageDef.Source
 
 end Mettapedia.OSLF.MeTTaIL.Syntax

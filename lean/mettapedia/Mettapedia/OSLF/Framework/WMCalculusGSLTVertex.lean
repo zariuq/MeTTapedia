@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.Framework.WMProbabilityEmbedding
 /-!
 # WM Calculus as GSLT Vertex Family
 
-This module packages the WM calculus `LanguageDef` family as GSLT vertices,
+This module packages the WM calculus `LanguageDef.Source` family as GSLT vertices,
 providing:
 
 1. A `WMLanguageFiber` over the 4-axis WM hypercube (`WMVertex`), with
@@ -18,7 +18,7 @@ providing:
 
 ## Key Structural Insight
 
-For the 4-axis case, all WM vertices produce the *same* `LanguageDef`
+For the 4-axis case, all WM vertices produce the *same* `LanguageDef.Source`
 (since the axis-dependent rules are currently semantic/predicate-level
 differences, not syntactic rewrite differences).  The fiber morphisms
 are therefore identity morphisms.
@@ -49,7 +49,7 @@ open Mettapedia.ProbabilityTheory.Hypercube
 
 /-! ## 4-Axis WM Language Equality -/
 
-/-- All 4-axis WM vertices produce the same LanguageDef, because the
+/-- All 4-axis WM vertices produce the same LanguageDef.Source, because the
     axis-dependent rule lists are all empty (the differences between
     boolean/heyting, point/bounds, etc. are semantic, not syntactic). -/
 theorem wmVertexLanguageDef_eq (v w : WMVertex) :
@@ -67,7 +67,7 @@ theorem wmVertexLanguageDef_eq (v w : WMVertex) :
 /-! ## 4-Axis WM Language Fiber -/
 
 /-- Identity-on-terms language morphism between any two WM vertices.
-    Since both vertices produce the same LanguageDef, this is trivially
+    Since both vertices produce the same LanguageDef.Source, this is trivially
     a full bidirectional simulation. -/
 def wmVertexIdMorphism (v w : WMVertex) :
     LanguageMorphism (wmVertexLanguageDef v) (wmVertexLanguageDef w) Eq where
@@ -88,18 +88,18 @@ def wmVertexIdMorphism (v w : WMVertex) :
     exact h
 
 /-- The 4-axis WM calculus as a `WMLanguageFiber`.
-    Each vertex gets the same LanguageDef with identity morphisms. -/
+    Each vertex gets the same LanguageDef.Source with identity morphisms. -/
 def wmLanguageFiber : WMLanguageFiber where
   lang := wmVertexLanguageDef
   morph := fun _ => wmVertexIdMorphism _ _
 
 /-! ## Connection to Probability Hypercube -/
 
-/-- LanguageDef at a probability vertex, via the WM embedding projection. -/
-def wmAtProbabilityVertex (pv : ProbabilityVertex) : LanguageDef :=
+/-- LanguageDef.Source at a probability vertex, via the WM embedding projection. -/
+def wmAtProbabilityVertex (pv : ProbabilityVertex) : LanguageDef.Source :=
   wmVertexLanguageDef (probabilityToWMVertex pv)
 
-/-- Any two probability vertices yield the same WM LanguageDef
+/-- Any two probability vertices yield the same WM LanguageDef.Source
     (since all 4-axis WM vertices are equal). -/
 theorem wmAtProbabilityVertex_eq (pv₁ pv₂ : ProbabilityVertex) :
     wmAtProbabilityVertex pv₁ = wmAtProbabilityVertex pv₂ := by
@@ -155,7 +155,7 @@ theorem wmVertexOSLF_eq (v w : WMVertex) :
 
 /-- The current pure NTT extraction is blind to the 4 model-level axes.
     All 24 base-axis combinations produce the same native type because
-    they produce the same LanguageDef.  Therefore the NTT pass is exact
+    they produce the same LanguageDef.Source.  Therefore the NTT pass is exact
     for the 9 syntactic axes and intentionally insensitive to the
     4 model-level axes (logic, truth-value, interval, typing). -/
 theorem wmVertexNativeType_eq (ρ : MeTTaIL.Engine.RelationEnv) (v w : WMVertex) :
@@ -163,7 +163,7 @@ theorem wmVertexNativeType_eq (ρ : MeTTaIL.Engine.RelationEnv) (v w : WMVertex)
     langNativeTypeUsing ρ (wmVertexLanguageDef w) := by
   rw [wmVertexLanguageDef_eq v w]
 
-/-! ## Extended 6-Axis Vertex LanguageDef -/
+/-! ## Extended 6-Axis Vertex LanguageDef.Source -/
 
 /-- OSLF type system for any extended WM vertex. -/
 noncomputable def wmExtVertexOSLF (v : WMExtVertex) :=
@@ -223,7 +223,7 @@ theorem wmFullVertexMinimal_rewrites_eq_core :
         provenanceRules, fixpointRules, costRules,
         conservationRules, experimentRules, kripkeRules, carrierRules]
 
-/-- Reductions at one full vertex transfer to any other with the same LanguageDef. -/
+/-- Reductions at one full vertex transfer to any other with the same LanguageDef.Source. -/
 theorem wmFullCalc_transport {v w : WMFullVertex} {p q : Pattern}
     (heq : wmFullVertexLanguageDef v = wmFullVertexLanguageDef w)
     (hred : LangReducesStar (wmFullVertexLanguageDef v) p q) :

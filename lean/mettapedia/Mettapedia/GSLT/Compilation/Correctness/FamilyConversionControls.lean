@@ -160,7 +160,7 @@ def route : Routing (grow F) where
   position _ := rfl
   law v := (read.2.1.trans (all_laws v).symm).trans (LanguageDef.mapEquation_id _).symm
 
-private theorem old_applies (E : Engine.RelationEnv) (l : LanguageDef) (T : Setoid Pattern)
+private theorem old_applies (E : Engine.RelationEnv) (l : LanguageDef.Source) (T : Setoid Pattern)
     (q : Equation) (eq : q = old) :
     EquationClosure.Instance .schematic E l T q .forward 0 a c := by
   subst q
@@ -196,14 +196,14 @@ theorem separate :
     ¬ (ResolvedEquations.equality before.source.literals before.reading .empty).r a b :=
   HeadSeparation.separates seesB (by decide +kernel) .empty (by decide +kernel)
 
-private theorem new_applies (l : LanguageDef) (T : Setoid Pattern) :
+private theorem new_applies (l : LanguageDef.Source) (T : Setoid Pattern) :
     EquationClosure.Instance .schematic .empty l T written .forward 0 a b := by
   unfold EquationClosure.Instance
   dsimp only
   rw [ite_eq_left (by decide +kernel)]
   exact ⟨rfl,[],by decide +kernel,[],[],.equationalNil _,by decide +kernel⟩
 
-private theorem new_equality {l base : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+private theorem new_equality {l base : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     (v : ResolvedEquations.Visit base R) (ok : v.law = written) :
     (ResolvedEquations.equality base R .empty).r a b := by
   let newTable : ResolvedEquations.Tables base R := ⟨[v],[]⟩

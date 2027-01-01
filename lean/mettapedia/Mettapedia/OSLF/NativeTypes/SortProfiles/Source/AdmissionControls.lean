@@ -41,7 +41,7 @@ def rule : RewriteRule where
   left := first
   right := second
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "ClassifiedConstructors"
   types := [TypeDecl.plain "Value"]
   terms := [
@@ -147,7 +147,7 @@ def commutativeEquation : Equation where
   left := .apply "Pair" [.fvar "x", .fvar "y"]
   right := .apply "Pair" [.fvar "y", .fvar "x"]
 
-def commutativeLanguage : LanguageDef := {language with equations := [commutativeEquation]}
+def commutativeLanguage : LanguageDef.Source := {language with equations := [commutativeEquation]}
 def commutativeSnapshot : Snapshot := ⟨commutativeLanguage, [], ⟨[], [], []⟩⟩
 def commutativeChosen := selectedSnapshot commutativeSnapshot fragment
 def commutativeWrongVertex : Mettapedia.OSLF.NativeTypes.SortProfiles.Derived.CubeVertex commutativeChosen.language :=

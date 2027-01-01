@@ -31,12 +31,12 @@ open NativeLocalTypeFormers ContextualLocalUniverses
 open DisplayedPresheafTransport DisplayedPresheafComprehension
 open DisplayedPresheafParameterFamilies NativeNondependentFunctionComparison
 
-variable {language : MeTTaIL.Syntax.LanguageDef}
+variable {language : MeTTaIL.Syntax.LanguageDef.Source}
 
-abbrev Worlds (language : MeTTaIL.Syntax.LanguageDef) :=
+abbrev Worlds (language : MeTTaIL.Syntax.LanguageDef.Source) :=
   ContextObject (algebra language).substitution.toClone
 
-abbrev emptyNativeScope (language : MeTTaIL.Syntax.LanguageDef) :=
+abbrev emptyNativeScope (language : MeTTaIL.Syntax.LanguageDef.Source) :=
   Refinement.Scope.nil (Worlds language)
 
 noncomputable def sortFamily (position : Fin language.types.length) :

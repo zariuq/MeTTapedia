@@ -83,7 +83,7 @@ Both the older and revised verifiers establish it below. -/
 structure HeaderStage (t : Theory) (r : Request) : Prop where
   closed : EnvClosed t.visible t.equations
   present : ∀ ci ∈ typeInfos r.d r.isUnsafe, t.visible.lookup ci.name = some ci
-  formed : ∃ old, Block.WF (familyJ t r.safety) old (familyJ t r.safety) r.d
+  formed : ∃ old, Block.WF (familyJ t r.safety) old (familyJ t r.safety) r.d r.isUnsafe
 
 namespace HeaderStage
 
@@ -144,7 +144,7 @@ theorem scope (stage : HeaderStage t r) : r.d.Scoped := by
   exact wf.scoped bounded bounded
 
 theorem constructor (stage : HeaderStage t r) {i : Nat} {c : Constructor}
-    (member : (i,c) ∈ r.d.ctors) : CtorWF (familyJ t r.safety) r.d i c := by
+    (member : (i,c) ∈ r.d.ctors) : CtorWF (familyJ t r.safety) r.d i c r.isUnsafe := by
   obtain ⟨_,wf⟩ := stage.formed
   exact wf.2.2.2.2 _ member
 

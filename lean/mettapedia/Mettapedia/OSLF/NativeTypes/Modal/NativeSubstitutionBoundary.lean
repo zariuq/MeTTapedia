@@ -30,7 +30,7 @@ def condition : FreshnessCondition := ⟨"a", .fvar "X"⟩
 def rule : RewriteRule := {
   «name» := "FreshLoop", typeContext := [("X", term)], premises := [.freshness condition],
   left := .fvar "X", right := .fvar "X", bindings := some binding }
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   «name» := "FreshnessBoundary", types := [{«name» := "Term"}], terms := [], equations := [], rewrites := [rule] }
 def free : FreeTypeContext := fun name => if name = "a" then some term else none
 

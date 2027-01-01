@@ -13,7 +13,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 def NamesField (ps : List TermParam) (spelling : String) (slot : Fin ps.length) : Prop :=
   (∃ ty, ps.get slot = .simple spelling ty) ∧ ∀ j : Fin ps.length, (ps.get j).bodyName = spelling → j = slot
 
-def SeqRow (l : LanguageDef) (row : String × List String) (order : Order) : Prop :=
+def SeqRow (l : LanguageDef.Source) (row : String × List String) (order : Order) : Prop :=
   order.head = row.1 ∧ row.2.Nodup ∧ ∃ g, l.terms.filter (fun r => r.label == row.1) = [g] ∧
     ∃ slots : List (Fin g.params.length), List.Forall₂ (NamesField g.params) row.2 slots ∧ order.positions = slots.map Fin.val
 
@@ -21,7 +21,7 @@ private theorem fields_iff (head : String) (ps : List TermParam) (words : List S
     words.mapM (field head ps) = .ok slots ↔ List.Forall₂ (NamesField ps) words slots :=
   traversal_iff _ _ (fun x i => field_iff (head := head) (name := x) (i := i)) words slots
 
-theorem namedOrder_iff (l : LanguageDef) (row : String × List String) (o : Order) :
+theorem namedOrder_iff (l : LanguageDef.Source) (row : String × List String) (o : Order) :
     namedOrder l row = .ok o ↔ SeqRow l row o := by
   obtain ⟨head,words⟩ := row
   obtain ⟨label,order⟩ := o
@@ -45,16 +45,16 @@ theorem namedOrder_iff (l : LanguageDef) (row : String × List String) (o : Orde
     have checked := (parameters_iff ..).mpr ⟨g,found,rfl⟩
     simp [namedOrder,checked,distinct,(fields_iff ..).mpr typed,bind,Except.bind,pure,Except.pure]
 
-def SeqSpec (l : LanguageDef) (b : Block) (s : Spec) : Prop :=
+def SeqSpec (l : LanguageDef.Source) (b : Block) (s : Spec) : Prop :=
   List.Forall₂ (ValueHead l) b.values s.values ∧ List.Forall₂ (SeqRow l) b.sequences s.orders
 
-def Means (target : String) (l : LanguageDef) (b : StrategyBlock) (s : Spec) : Prop :=
+def Means (target : String) (l : LanguageDef.Source) (b : StrategyBlock) (s : Spec) : Prop :=
   b.target = target ∧ match b with
     | .structural .. => False
     | .named named => SeqSpec l named s
     | .focus _ _ values contexts => FocusSpec l values contexts s
 
-theorem resolve_iff_means (target : String) (l : LanguageDef) (b : StrategyBlock) (s : Spec) :
+theorem resolve_iff_means (target : String) (l : LanguageDef.Source) (b : StrategyBlock) (s : Spec) :
     resolveStrategy target l b = .ok s ↔ Means target l b s := by
   cases b with
   | structural n t vs body => cases body <;> simp [Means,resolveStrategy]

@@ -70,7 +70,7 @@ def bagDecl (label : String) (element : TypeExpr) : GrammarRule :=
 def pairDecl : GrammarRule :=
   { label := "Pair", category := "Proc", params := [.simple "left" proc,.simple "right" proc], syntaxPattern := [] }
 
-def alternatives (bags : List GrammarRule) : LanguageDef :=
+def alternatives (bags : List GrammarRule) : LanguageDef.Source :=
   { rho with terms := bags ++ [pairDecl], rewrites := [], equations := [] }
 
 def ambiguous : Pattern := .apply "Pair" [.collection .hashBag [.fvar "x"] none,.fvar "x"]

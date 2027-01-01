@@ -44,7 +44,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 
-variable (relations : RelationEnv) (source : LanguageDef)
+variable (relations : RelationEnv) (source : LanguageDef.Source)
 
 /-! ## Reachability in the reference machine -/
 
@@ -840,7 +840,7 @@ theorem annotatedStep_rank {current next : ReceiptState}
 
 /-- Complete ordered observation obtained by recursively advancing the actual
 machine operations.  Strict rank decrease proves that this fold terminates. -/
-def allEmissions (relations : RelationEnv) (source : LanguageDef) (current : ReceiptState) : List (MeTTaILFirstOrderRuleCompilation.RuleEmission Nat) :=
+def allEmissions (relations : RelationEnv) (source : LanguageDef.Source) (current : ReceiptState) : List (MeTTaILFirstOrderRuleCompilation.RuleEmission Nat) :=
   match current.state with
   | .done _ => current.emission?.toList
   | _ => (annotatedStep relations source current).attach.flatMap fun next => allEmissions relations source next.val
@@ -849,7 +849,7 @@ decreasing_by exact annotatedStep_rank _ _ next.property
 
 /-- Number of frontier operations in complete depth-first traversal, counting
 failed and terminal states as well as successful publications. -/
-def completionWork (relations : RelationEnv) (source : LanguageDef) (current : ReceiptState) : Nat :=
+def completionWork (relations : RelationEnv) (source : LanguageDef.Source) (current : ReceiptState) : Nat :=
   match current.state with
   | .done _ => 1
   | _ => 1 + ((annotatedStep relations source current).attach.map fun next => completionWork relations source next.val).sum
@@ -1705,7 +1705,7 @@ namespace ReceiptControls
 def value : Pattern := .apply "Left" []
 def other : Pattern := .apply "Right" []
 def input : Pattern := .apply "Input" []
-def fixtureLanguage : LanguageDef := LanguageDef.empty "ordered-receipts"
+def fixtureLanguage : LanguageDef.Source := LanguageDef.Source.empty "ordered-receipts"
 
 def provider : RelationEnv where
   tuples relation _ :=

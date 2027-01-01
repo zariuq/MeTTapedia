@@ -51,7 +51,7 @@ theorem full_table (declared : Declared plan footprint) :
     | none => rfl
     | some type => exact absurd (declared name type found) member
 
-theorem sorted_within (declared : Declared plan footprint) {language : LanguageDef} {bound : List TypeExpr}
+theorem sorted_within (declared : Declared plan footprint) {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {pattern : Pattern}
     (checked : checkOpenPatternWellSorted language plan.snapshot.free bound type pattern = true) :
     ∀ name ∈ pattern.freeFvarNames, name ∈ footprint := by
@@ -73,7 +73,7 @@ theorem fill_within {context : DerivedContexts.OneHoleContext} {focus : Pattern}
   · exact outside name out
   · exact inside name ins
 
-theorem context_within {language : LanguageDef} {free : FreeTypeContext} {permissions : GeneralTypedSites.OperationalPermissions}
+theorem context_within {language : LanguageDef.Source} {free : FreeTypeContext} {permissions : GeneralTypedSites.OperationalPermissions}
     {source : Pattern} {site : GeneralTypedSites.SiteData}
     (licensed : Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed language free permissions bound expected
       source site)
@@ -85,7 +85,7 @@ theorem context_within {language : LanguageDef} {free : FreeTypeContext} {permis
   rw [← Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed.source_eq licensed]
   exact (Mettapedia.OSLF.Framework.DisplayedContextProfile.mem_freeFvarNames_fill_iff _ _ _).mpr (.inl member)
 
-theorem focus_within {language : LanguageDef} {free : FreeTypeContext} {permissions : GeneralTypedSites.OperationalPermissions}
+theorem focus_within {language : LanguageDef.Source} {free : FreeTypeContext} {permissions : GeneralTypedSites.OperationalPermissions}
     {source : Pattern} {site : GeneralTypedSites.SiteData}
     (licensed : Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed language free permissions bound expected
       source site)
@@ -178,7 +178,7 @@ theorem reduct_within (scope : Scope plan footprint) {source : Pattern} {lane : 
     (Substitution.instantiate_bvar_free_within footprint) lane.job.equation.rule lane.job.equation.binding.spec
     (lane_admitted scope member) _ .right [] 0 completed lane.job.equation.rule.right raw stored reduced
 
-theorem well_sorted_within (declared : Declared plan footprint) {language : LanguageDef} {bound : List TypeExpr}
+theorem well_sorted_within (declared : Declared plan footprint) {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {pattern : Pattern}
     (sorted : Mettapedia.GSLT.LanguageDef.WellSorted.OpenPatternWellSorted language plan.snapshot.free bound type
       pattern) :

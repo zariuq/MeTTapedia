@@ -35,7 +35,7 @@ deriving Repr, DecidableEq
 
 /-- Generation retains proved sites and concrete unfinished work. Coverage
 is earned separately against the licensed typed-site judgment. -/
-structure GeneratedSites (language : LanguageDef) (free : FreeTypeContext)
+structure GeneratedSites (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (source : Pattern) where
   sites : List (Site language free bound expected permissions source)
@@ -43,7 +43,7 @@ structure GeneratedSites (language : LanguageDef) (free : FreeTypeContext)
 
 /-- The actual root generator checks the complete object carrier. Non-root
 permissions remain pending instead of being silently discarded. -/
-def rootSites (language : LanguageDef) (free : FreeTypeContext)
+def rootSites (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (source : Pattern) : GeneratedSites language free bound expected permissions source :=
   if sorted : checkOpenPatternWellSorted language free bound expected source = true then
@@ -53,7 +53,7 @@ def rootSites (language : LanguageDef) (free : FreeTypeContext)
         SiteGenerationIssue.unexploredContext }
   else ⟨[], [.unavailableTyping]⟩
 
-theorem rootSites_has_root (language : LanguageDef) (free : FreeTypeContext)
+theorem rootSites_has_root (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (source : Pattern)
     (sorted : checkOpenPatternWellSorted language free bound expected source = true)
@@ -63,7 +63,7 @@ theorem rootSites_has_root (language : LanguageDef) (free : FreeTypeContext)
         site.focusBound = bound ∧ site.focusType = expected := by
   simp [rootSites, sorted, permitted, Site.root]
 
-theorem rootSites_nonroot_pending (language : LanguageDef) (free : FreeTypeContext)
+theorem rootSites_nonroot_pending (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (source : Pattern)
     (sorted : checkOpenPatternWellSorted language free bound expected source = true)
@@ -73,7 +73,7 @@ theorem rootSites_nonroot_pending (language : LanguageDef) (free : FreeTypeConte
       (rootSites language free bound expected permissions source).unresolved := by
   simp [rootSites, sorted, List.mem_filter, permitted, nonroot]
 
-theorem rootSites_unavailable (language : LanguageDef) (free : FreeTypeContext)
+theorem rootSites_unavailable (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (source : Pattern)
     (rejected : checkOpenPatternWellSorted language free bound expected source ≠ true) :
@@ -83,14 +83,14 @@ theorem rootSites_unavailable (language : LanguageDef) (free : FreeTypeContext)
 
 /-- This is a mathematical coverage predicate, not an input field accepted
 by execution. Concrete site generators must prove it on their admitted profile. -/
-def SitesCover (language : LanguageDef) (free : FreeTypeContext)
+def SitesCover (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (source : Pattern)
     (generated : GeneratedSites language free bound expected permissions source) : Prop :=
   ∀ site : Site language free bound expected permissions source,
     ∃ contextIndex, (site, contextIndex) ∈ generated.sites.zipIdx
 
-theorem root_only_site_unique (language : LanguageDef) (free : FreeTypeContext)
+theorem root_only_site_unique (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern)
     (typed : HasType language free bound source expected)
     (site : Site language free bound expected [.hole] source) :
@@ -103,7 +103,7 @@ theorem root_only_site_unique (language : LanguageDef) (free : FreeTypeContext)
 
 /-- The root generator earns complete typed-site coverage for every object
 term of any language with the root-only operational permission profile. -/
-theorem rootSites_covers_root_only (language : LanguageDef) (free : FreeTypeContext)
+theorem rootSites_covers_root_only (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern)
     (sorted : checkOpenPatternWellSorted language free bound expected source = true) :
     SitesCover language free bound expected [.hole] source
@@ -114,7 +114,7 @@ theorem rootSites_covers_root_only (language : LanguageDef) (free : FreeTypeCont
     (checkOpenPatternWellSorted_sound sorted).1 site]
   simp [rootSites, sorted]
 
-theorem rootSites_root_only_resolved (language : LanguageDef) (free : FreeTypeContext)
+theorem rootSites_root_only_resolved (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern)
     (sorted : checkOpenPatternWellSorted language free bound expected source = true) :
     (rootSites language free bound expected [.hole] source).unresolved = [] := by
@@ -144,7 +144,7 @@ structure RuleOutcome where
   pending : List Obligation
 deriving Repr, DecidableEq
 
-def applyEquationAt (relEnv : Engine.RelationEnv) (language : LanguageDef)
+def applyEquationAt (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex equationIndex : Nat) (equation : Equation) (orientation : Orientation)
@@ -155,7 +155,7 @@ def applyEquationAt (relEnv : Engine.RelationEnv) (language : LanguageDef)
     pending := result.pending.map fun blocked =>
       .equation blocked.contextIndex equationIndex blocked.context orientation blocked.reason }
 
-def executeEquations (relEnv : Engine.RelationEnv) (language : LanguageDef)
+def executeEquations (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (generated : GeneratedSites language free bound expected permissions source) : EquationOutcome :=
@@ -168,7 +168,7 @@ def executeEquations (relEnv : Engine.RelationEnv) (language : LanguageDef)
     pending := generated.unresolved.map Obligation.siteGeneration ++
       results.flatMap EquationOutcome.pending }
 
-def executeRules (relEnv : Engine.RelationEnv) (language : LanguageDef)
+def executeRules (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (generated : GeneratedSites language free bound expected permissions source) : RuleOutcome :=
@@ -189,7 +189,7 @@ structure ContextualEvidence (Receipt : Type) where
   declarationIndex : Receipt → Nat
   localTarget : Receipt → Pattern
   target : Receipt → Pattern
-  atomic : Engine.RelationEnv → LanguageDef → FreeTypeContext → List TypeExpr → TypeExpr →
+  atomic : Engine.RelationEnv → LanguageDef.Source → FreeTypeContext → List TypeExpr → TypeExpr →
     Nat → RewriteRule → Pattern → Receipt → Prop
 
 /-- The existing query-only atomic judgment remains the default. -/
@@ -222,7 +222,7 @@ def referenceEvidence (mode : ReferenceStep.Inputs) : ContextualEvidence (Nat ×
 
 /-- A filled atomic instance is judged independently of contextual execution.
 The actual indexed root derivation and exact zipper fill are both retained. -/
-inductive ContextualInstance (relEnv : Engine.RelationEnv) (language : LanguageDef)
+inductive ContextualInstance (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex declarationIndex : Nat) (rule : RewriteRule)
@@ -245,7 +245,7 @@ inductive ContextualInstance (relEnv : Engine.RelationEnv) (language : LanguageD
 
 /-- The default evidence view has exactly the original query-only judgment
 and receipt fields. General evidence adds no default execution cases. -/
-theorem ContextualInstance.conditional_iff (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem ContextualInstance.conditional_iff (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex declarationIndex : Nat) (rule : RewriteRule)
@@ -270,7 +270,7 @@ theorem ContextualInstance.conditional_iff (relEnv : Engine.RelationEnv) (langua
     exact .fill origin context focusBound focusType declaration atomic target scoping typing
 
 /-- Changing selected reduction rows leaves the same typed occurrence zipper. -/
-theorem typedAt_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem typedAt_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {focus : Pattern} {context : OneHoleContext}
     {bound focusBound : List TypeExpr} {expected focusType : TypeExpr}
     (typed : TypedAt first free focus context bound expected focusBound focusType) :
@@ -295,7 +295,7 @@ theorem typedAt_transport {first second : LanguageDef} (same : first.terms = sec
 
 /-- Original grammar equality transports the complete licensed site data,
 including declaration positions and retained typing alternatives. -/
-theorem licensed_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem licensed_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {permissions : GeneralTypedSites.OperationalPermissions}
     {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern} {site : GeneralTypedSites.SiteData}
     (licensed : Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed
@@ -319,7 +319,7 @@ theorem licensed_transport {first second : LanguageDef} (same : first.terms = se
         (GeneralLanguageTyping.elements_transport same elements) objects selected ih
 
 
-theorem contextual_sound (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem contextual_sound (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex declarationIndex : Nat) (rule : RewriteRule)
@@ -338,7 +338,7 @@ theorem contextual_sound (relEnv : Engine.RelationEnv) (language : LanguageDef)
   rw [← atomicEq] at instanceReadout target
   exact .fill origin context focusBound focusType declaration instanceReadout target scoping typing
 
-theorem contextual_complete (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem contextual_complete (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex declarationIndex : Nat) (rule : RewriteRule)
@@ -367,7 +367,7 @@ theorem contextual_complete (relEnv : Engine.RelationEnv) (language : LanguageDe
       cases receipt
       simp_all
 
-def EquationInstance (relEnv : Engine.RelationEnv) (language : LanguageDef)
+def EquationInstance (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex equationIndex : Nat) (equation : Equation) (orientation : Orientation)
@@ -376,7 +376,7 @@ def EquationInstance (relEnv : Engine.RelationEnv) (language : LanguageDef)
     ContextualInstance relEnv language free bound expected permissions source contextIndex
       equationIndex (orientedRule equation orientation) site origin.contextual
 
-theorem applyEquationAt_sound (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem applyEquationAt_sound (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex equationIndex : Nat) (equation : Equation) (orientation : Orientation)
@@ -391,7 +391,7 @@ theorem applyEquationAt_sound (relEnv : Engine.RelationEnv) (language : Language
   exact ⟨rfl, rfl, contextual_sound relEnv language free bound expected permissions source
     contextIndex equationIndex (orientedRule equation orientation) site receipt receiptMember⟩
 
-theorem applyEquationAt_complete (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem applyEquationAt_complete (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (contextIndex equationIndex : Nat) (equation : Equation) (orientation : Orientation)
@@ -413,7 +413,7 @@ theorem applyEquationAt_complete (relEnv : Engine.RelationEnv) (language : Langu
   cases origin
   simp_all
 
-theorem executeEquations_sound (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem executeEquations_sound (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (generated : GeneratedSites language free bound expected permissions source) (origin : EquationOrigin)
@@ -433,7 +433,7 @@ theorem executeEquations_sound (relEnv : Engine.RelationEnv) (language : Languag
 
 /-- Completeness covers the complete firing receipt at an actual generated
 site and authored declaration, rather than merely its endpoint. -/
-theorem executeEquations_complete (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem executeEquations_complete (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (generated : GeneratedSites language free bound expected permissions source)
@@ -456,7 +456,7 @@ theorem executeEquations_complete (relEnv : Engine.RelationEnv) (language : Lang
   exact ⟨_, ⟨(site, contextIndex), selected, (equation, equationIndex), declared,
     orientation, orientationPresent, rfl⟩, present⟩
 
-theorem executeRules_sound (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem executeRules_sound (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (generated : GeneratedSites language free bound expected permissions source)
@@ -474,7 +474,7 @@ theorem executeRules_sound (relEnv : Engine.RelationEnv) (language : LanguageDef
     contextual_sound relEnv language free bound expected permissions source
       contextIndex ruleIndex rule site receipt firing⟩
 
-theorem executeRules_complete (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem executeRules_complete (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext) (source : Pattern)
     (generated : GeneratedSites language free bound expected permissions source)
@@ -497,7 +497,7 @@ theorem executeRules_complete (relEnv : Engine.RelationEnv) (language : Language
 
 /-- The shared queue receives distinct equation and primitive providers.
 Every generation/root obligation remains attached to its processing phase. -/
-def model (relEnv : Engine.RelationEnv) (language : LanguageDef) (free : FreeTypeContext)
+def model (relEnv : Engine.RelationEnv) (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (permissions : List OneHoleContext)
     (generate : ∀ source, GeneratedSites language free bound expected permissions source) :
     Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Model Pattern
@@ -509,7 +509,7 @@ def model (relEnv : Engine.RelationEnv) (language : LanguageDef) (free : FreeTyp
     let result := executeRules relEnv language free bound expected permissions source (generate source)
     ⟨result.receipts.map (fun receipt => (receipt, receipt.target)), result.pending⟩
 
-theorem model_equations_sound (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem model_equations_sound (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext)
     (generate : ∀ source, GeneratedSites language free bound expected permissions source)
@@ -528,7 +528,7 @@ theorem model_equations_sound (relEnv : Engine.RelationEnv) (language : Language
   exact ⟨rfl, executeEquations_sound relEnv language free bound expected permissions source
     (generate source) origin present⟩
 
-theorem model_firings_sound (relEnv : Engine.RelationEnv) (language : LanguageDef)
+theorem model_firings_sound (relEnv : Engine.RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (permissions : List OneHoleContext)
     (generate : ∀ source, GeneratedSites language free bound expected permissions source)
@@ -548,7 +548,7 @@ theorem model_firings_sound (relEnv : Engine.RelationEnv) (language : LanguageDe
     (generate source) receipt present⟩
 
 theorem model_equations_retains_generation_issue (relEnv : Engine.RelationEnv)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (permissions : List OneHoleContext)
     (generate : ∀ source, GeneratedSites language free bound expected permissions source)
     (source : Pattern) (issue : SiteGenerationIssue)
@@ -558,7 +558,7 @@ theorem model_equations_retains_generation_issue (relEnv : Engine.RelationEnv)
   exact List.mem_append_left _ (List.mem_map.mpr ⟨issue, unfinished, rfl⟩)
 
 theorem model_firings_retains_generation_issue (relEnv : Engine.RelationEnv)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (permissions : List OneHoleContext)
     (generate : ∀ source, GeneratedSites language free bound expected permissions source)
     (source : Pattern) (issue : SiteGenerationIssue)
@@ -593,7 +593,7 @@ end
 mutual
 /-- A real indexed embedding of rules, with the same matched side read the same way, premises and reduct,
 transports the full derivation with its chosen request discipline. -/
-theorem stepValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
+theorem stepValid_reindex {first second : LanguageDef.Source} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
         mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧
@@ -616,7 +616,7 @@ theorem stepValid_reindex {first second : LanguageDef} {mode : Inputs} (rename :
 termination_by sizeOf witness
 decreasing_by simp_wf
 
-theorem premisesValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
+theorem premisesValid_reindex {first second : LanguageDef.Source} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
         mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧
@@ -635,7 +635,7 @@ theorem premisesValid_reindex {first second : LanguageDef} {mode : Inputs} (rena
         (premiseValid_reindex rename rows relEnv head) (premisesValid_reindex rename rows relEnv tail)
 termination_by sizeOf witnesses
 
-theorem premiseValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
+theorem premiseValid_reindex {first second : LanguageDef.Source} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
         mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧
@@ -661,7 +661,7 @@ theorem premiseValid_reindex {first second : LanguageDef} {mode : Inputs} (renam
         (forAllValid_reindex rename rows relEnv bodies)
 termination_by sizeOf witness
 
-theorem forAllValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
+theorem forAllValid_reindex {first second : LanguageDef.Source} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
         mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧

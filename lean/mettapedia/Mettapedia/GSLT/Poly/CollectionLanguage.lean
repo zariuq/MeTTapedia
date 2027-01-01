@@ -317,7 +317,7 @@ def vecRule : GrammarRule :=
   { label := "Vec", category := "A",
     params := [.simple "xs" (.collection .vec (.base "A"))], syntaxPattern := [] }
 
-def collectionLanguage : LanguageDef :=
+def collectionLanguage : LanguageDef.Source :=
   { name := "Collections", types := [{ name := "A" }],
     terms := [atomURule, atomWRule, hashBagRule, vecRule],
     equations := [], rewrites := [] }

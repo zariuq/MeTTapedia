@@ -739,7 +739,7 @@ theorem admittedFor_map {source target : RewriteRule} (maps : RuleMaps symbols s
 
 /-- **A constructor map carries every declared equation instance to an instance of the mapped equation**, in any
 language: declared instances read no language rule. -/
-theorem applyEquationAt_mapEquation {language language' : LanguageDef} {ambient : Nat} {equation : Equation}
+theorem applyEquationAt_mapEquation {language language' : LanguageDef.Source} {ambient : Nat} {equation : Equation}
     {orientation : Orientation} {source target : Pattern}
     (firing : target ∈ applyEquationAt language ambient equation orientation source) :
     mapPattern symbols target ∈
@@ -775,16 +775,16 @@ def unwrap : Equation where
 def inert : Pattern := .apply "Z" []
 
 theorem unwrap_instance :
-    inert ∈ applyEquationAt (LanguageDef.empty "Unwrap") 0 unwrap .forward (.apply "A" [inert]) := by
+    inert ∈ applyEquationAt (LanguageDef.Source.empty "Unwrap") 0 unwrap .forward (.apply "A" [inert]) := by
   decide +kernel
 
 theorem unmapped_no_instance :
-    applyEquationAt (LanguageDef.empty "Unwrap") 0 unwrap .forward (.apply "B" [inert]) = [] := by
+    applyEquationAt (LanguageDef.Source.empty "Unwrap") 0 unwrap .forward (.apply "B" [inert]) = [] := by
   decide +kernel
 
 /-- **A map that identifies constructors creates an instance the source lacks.** -/
 theorem identifying_map_creates_instance :
-    mapPattern collapse inert ∈ applyEquationAt (LanguageDef.empty "Unwrap") 0 (mapEquation collapse unwrap)
+    mapPattern collapse inert ∈ applyEquationAt (LanguageDef.Source.empty "Unwrap") 0 (mapEquation collapse unwrap)
       .forward (mapPattern collapse (.apply "B" [inert])) := by
   decide +kernel
 

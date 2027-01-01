@@ -64,18 +64,18 @@ def termOf (text : String) : Pattern :=
   | .error _ => .apply "unreadable" []
 
 /-- The constructors of a language with their numbers of arguments. -/
-def constructorsOf (language : LanguageDef) : List (String × ℕ) :=
+def constructorsOf (language : LanguageDef.Source) : List (String × ℕ) :=
   language.terms.map fun rule => (rule.label, rule.params.length)
 
 /-- The collection kinds a language's constructors take. -/
-def collectionKindsOf (language : LanguageDef) : List CollType :=
+def collectionKindsOf (language : LanguageDef.Source) : List CollType :=
   (language.terms.flatMap fun rule => rule.params.filterMap fun param =>
     match param with
     | .simple _ (.collection kind _) => some kind
     | _ => none).dedup
 
 /-- Whether a language's constructors bind. -/
-def bindsOf (language : LanguageDef) : Bool :=
+def bindsOf (language : LanguageDef.Source) : Bool :=
   language.terms.any fun rule => rule.params.any fun param =>
     match param with
     | .simple _ _ => false
@@ -87,7 +87,7 @@ def repeatFormula (formula : Formula 0) : ℕ → Formulas 0
   | count + 1 => .cons formula (repeatFormula formula count)
 
 /-- **The formulas of every former a language's signature supports**, each with its former's name. -/
-def featureFormulas (language : LanguageDef) (sample : Pattern) : List (String × Formula 0) :=
+def featureFormulas (language : LanguageDef.Source) (sample : Pattern) : List (String × Formula 0) :=
   [("top", .top), ("bot", .bot), ("and", .and (.possibly .any .top) (.necessarily .any .bot)),
    ("or", .or (.necessarily .any .bot) (.possibly .any (.necessarily .any .bot))),
    ("dia", .possibly .any .top), ("box", .necessarily .any .bot),
@@ -110,7 +110,7 @@ def featureFormulas (language : LanguageDef) (sample : Pattern) : List (String �
   else [])
 
 /-- A language of the grid: its file, the language, its sample terms, premise fuel and budget. -/
-abbrev GridLanguage := String × LanguageDef × List Pattern × ℕ × ℕ
+abbrev GridLanguage := String × LanguageDef.Source × List Pattern × ℕ × ℕ
 
 def gridLanguages : List GridLanguage :=
   [("Halting.module", Executable.Explored.CounterAbstractions.halting,

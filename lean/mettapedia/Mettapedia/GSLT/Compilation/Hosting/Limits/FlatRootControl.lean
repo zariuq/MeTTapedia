@@ -99,7 +99,7 @@ theorem bagCode_singleton (e : Expr) : bagCode {e} = Nat.succ (Nat.pair (exprCod
 scoped instance rewritingCoded (rules : List SRule) : Coded (rewriting rules).Term := ⟨bagCode⟩
 
 /-- The terms of the flat root source, coded as patterns, scoped to `Hosting.Limits`. -/
-scoped instance rootSourceCoded (relEnv : RelationEnv) (language : LanguageDef) :
+scoped instance rootSourceCoded (relEnv : RelationEnv) (language : LanguageDef.Source) :
     Coded (sourceSystem relEnv language).Term :=
   inferInstanceAs (Coded Pattern)
 
@@ -292,7 +292,7 @@ theorem encode_codeComputable : CodeComputable encode := by
 
 /-- **The flat root compiler accepts the ground program.** -/
 theorem groundProgram_compiles : ∃ schemas, compile groundProgram = .ok schemas := by
-  simp [compile, groundProgram, groundRule, LanguageDef.hasAlgebraDeclarations, lowerRules, lowerRule, lower?,
+  simp [compile, groundProgram, groundRule, LanguageDef.Source.hasAlgebraDeclarations, lowerRules, lowerRule, lower?,
     lowerList?, freeVars, ruleDepthAligned, depthAligned, depthAlignedList]
 
 /-- **The steps of the ground program**: `A` steps to `B`, and nothing else steps. -/

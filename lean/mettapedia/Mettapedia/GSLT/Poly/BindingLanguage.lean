@@ -256,7 +256,7 @@ def plainOccurrence (parameters : List TermParam)
 /-- The binding signature of the fragment. An operator of a sort is a
 constructor of that category whose parameters lie in the fragment, together
 with the multi-binder counts of one occurrence. -/
-abbrev signature (language : LanguageDef) : Signature where
+abbrev signature (language : LanguageDef.Source) : Signature where
   Srt := String
   Op sort :=
     Σ rule : {rule : GrammarRule //
@@ -273,7 +273,7 @@ theorem not_usesBareCollection {rule : GrammarRule} (bound : BinderRule rule) :
     (by simp [parameterShape.2])
   simp [bindingDecl?] at ok
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- Bound context of a binding context: each variable has its base sort. -/
 def typeContext (Γ : List String) : List TypeExpr :=

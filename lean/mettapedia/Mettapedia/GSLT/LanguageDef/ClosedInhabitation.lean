@@ -63,17 +63,17 @@ def ruleClause (rule : GrammarRule) : Clause String :=
   ⟨rule.params.filterMap fun param => (paramGoal param).bind id, rule.category⟩
 
 /-- The clauses of a presentation. -/
-def clauses (language : LanguageDef) : List (Clause String) := language.terms.map ruleClause
+def clauses (language : LanguageDef.Source) : List (Clause String) := language.terms.map ruleClause
 
 /-- Every parameter has a supported shape. -/
-def Supported (language : LanguageDef) : Prop :=
+def Supported (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.terms, ∀ param ∈ rule.params, (paramGoal param).isSome = true
 
-instance (language : LanguageDef) : Decidable (Supported language) := by
+instance (language : LanguageDef.Source) : Decidable (Supported language) := by
   unfold Supported; infer_instance
 
 /-- A closed object pattern of the sort exists. -/
-def Inhabited (language : LanguageDef) (sort : String) : Prop :=
+def Inhabited (language : LanguageDef.Source) (sort : String) : Prop :=
   ∃ pattern, isObjectPattern pattern = true ∧
     HasType language (fun _ => none) [] pattern (.base sort)
 
@@ -182,7 +182,7 @@ theorem boundOK_nil : BoundOK [] := by simp [BoundOK]
 
 theorem typeGoal_multiBinder (type : TypeExpr) : typeGoal (.multiBinder type) = none := rfl
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 mutual
   theorem derives_of_hasType {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}

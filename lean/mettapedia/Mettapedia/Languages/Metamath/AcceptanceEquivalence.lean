@@ -145,9 +145,9 @@ theorem traceLabelsAuthored_of_fold_ok
   rw [← Array.foldlM_toList] at hList
   exact traceLabelsAuthored_list_of_fold_ok (checkBytesDB bytes) proof.toList pr0 prFinal hList step hMem
 
-/-- LanguageDef-side acceptance witness:
+/-- LanguageDef.Source-side acceptance witness:
 an implementation acceptance witness whose trace tokens are all authored rewrite
-labels in the Lean `metamathCore` LanguageDef. -/
+labels in the Lean `metamathCore` LanguageDef.Source. -/
 def LanguageDefTraceWitness
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula) : Prop :=
   ∃ (proof : Array String) (prFinal : Metamath.Verify.ProofState) (f' : Metamath.Verify.Formula),
@@ -175,7 +175,7 @@ theorem authoredTraceCompleteness_from_runtime
   exact traceLabelsAuthored_of_fold_ok
     bytes proof (initialProofState bytes label f) prFinal hFold
 
-/-- Forward simulation: any LanguageDef-trace acceptance witness implies
+/-- Forward simulation: any LanguageDef.Source-trace acceptance witness implies
 spec acceptance. -/
 theorem languageDefTraceWitness_to_specAccepts
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
@@ -185,7 +185,7 @@ theorem languageDefTraceWitness_to_specAccepts
   have hImpl : ImplAccepts bytes label f := ⟨proof, prFinal, f', hFold, hSize, hTop, hExpr⟩
   exact (implAccepts_iff_specAccepts bytes label f hSuccess).1 hImpl
 
-/-- Backward simulation: spec acceptance yields a LanguageDef-trace acceptance
+/-- Backward simulation: spec acceptance yields a LanguageDef.Source-trace acceptance
 witness with authored-trace completeness discharged from runtime provenance. -/
 theorem specAccepts_to_languageDefTraceWitness
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
@@ -216,7 +216,7 @@ theorem languageDefTraceWitness_iff_specAccepts
     exact specAccepts_to_languageDefTraceWitness bytes label f hSuccess hSpec
 
 /-- Trace compatibility: each token has a labeled authored root-step witness
-in the LanguageDef simulation layer. -/
+in the LanguageDef.Source simulation layer. -/
 def EngineTokenLift (step : String) : Prop :=
   ∃ p q, LabeledRootStep p q step
 
@@ -248,7 +248,7 @@ theorem engineBackedTraceWitness_to_specAccepts
     bytes label f ⟨proof, prFinal, f', hNoErr, hAuthored, hFold, hSize, hTop, hExpr⟩
 
 /-- Stronger trace witness that pins proof tokens to a concrete path in the
-least authored LanguageDef reduction relation, not only wrapper stepping. -/
+least authored LanguageDef.Source reduction relation, not only wrapper stepping. -/
 def RuntimeTokenMatchesEngineLabel (tok engineLabel : String) : Prop :=
   tok = engineLabel
 
@@ -343,7 +343,7 @@ def RuntimeProvenanceDisjointFromAuthored (bytes : ByteArray) : Prop :=
 
 /-- Honest weaker witness: a successful runtime proof-checking trace together
 with some declarative engine acceptance path, without identifying proof tokens
-with LanguageDef rewrite labels. -/
+with LanguageDef.Source rewrite labels. -/
 def EngineAcceptanceWitness
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula) : Prop :=
   ∃ (proof : Array String) (prFinal : Metamath.Verify.ProofState)
@@ -512,7 +512,7 @@ theorem engineRefinedAlignmentComplete_to_engineAcceptanceComplete
   exact ⟨start, finish, labeledLanguageDefEngineTraceWitness_accepts engTrace⟩
 
 /-- Under the weaker engine-acceptance completeness invariant, any
-LanguageDef-trace witness can be lifted to an honest engine-acceptance witness. -/
+LanguageDef.Source-trace witness can be lifted to an honest engine-acceptance witness. -/
 theorem languageDefTraceWitness_to_engineAcceptanceWitness_of_complete
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
     (hComplete : EngineAcceptanceComplete bytes label f)
@@ -525,7 +525,7 @@ theorem languageDefTraceWitness_to_engineAcceptanceWitness_of_complete
   exact ⟨proof, prFinal, f', start, finish, hNoErr, hAuthored,
     hAccepts, hFold, hSize, hTop, hExpr⟩
 
-/-- Under refined-alignment completeness, any LanguageDef-trace witness can be
+/-- Under refined-alignment completeness, any LanguageDef.Source-trace witness can be
 lifted to a refined engine witness. -/
 theorem languageDefTraceWitness_to_engineRefinedTraceWitness_of_complete
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
@@ -539,7 +539,7 @@ theorem languageDefTraceWitness_to_engineRefinedTraceWitness_of_complete
   exact ⟨proof, prFinal, f', start, finish, hNoErr, hAuthored,
     ⟨engTrace, hRefined⟩, hFold, hSize, hTop, hExpr⟩
 
-/-- Under the alignment-completeness invariant, any LanguageDef-trace witness
+/-- Under the alignment-completeness invariant, any LanguageDef.Source-trace witness
 can be lifted to an engine-aligned witness. -/
 theorem languageDefTraceWitness_to_engineAlignedTraceWitness_of_complete
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
@@ -553,7 +553,7 @@ theorem languageDefTraceWitness_to_engineAlignedTraceWitness_of_complete
   exact ⟨proof, prFinal, f', start, finish, hNoErr, hAuthored,
     ⟨engTrace, hLabels⟩, hFold, hSize, hTop, hExpr⟩
 
-/-- An engine-aligned witness contains the underlying LanguageDef runtime
+/-- An engine-aligned witness contains the underlying LanguageDef.Source runtime
 acceptance witness. Positive example: use this when only spec acceptance is
 needed. Negative example: do not keep carrying token/label alignment data once
 the goal has dropped to plain runtime acceptance. -/
@@ -663,7 +663,7 @@ theorem engineAcceptanceWitness_to_engineAccepts
       hAccepts, _hFold, _hSize, _hTop, _hExpr⟩
   exact ⟨start, finish, hAccepts⟩
 
-/-- The honest weak engine witness contains the underlying LanguageDef runtime
+/-- The honest weak engine witness contains the underlying LanguageDef.Source runtime
 acceptance witness. Positive example: use this to recover the spec-facing
 trace witness directly. Negative example: do not reprove runtime acceptance
 facts by unpacking the full engine witness manually each time. -/
@@ -690,7 +690,7 @@ theorem languageDefTraceWitness_to_engineAcceptanceWitness
     bytes label f (engineAcceptanceComplete_trivial bytes label f) hTrace
 
 /-- The current honest weak engine witness is equivalent to the underlying
-LanguageDef runtime/spec trace witness.
+LanguageDef.Source runtime/spec trace witness.
 Positive example: this states openly that the weak layer preserves the runtime
 acceptance evidence without adding token/rewrite coincidence.
 Negative example: this equivalence should not be mistaken for a stronger
@@ -705,7 +705,7 @@ theorem engineAcceptanceWitness_iff_languageDefTraceWitness
     exact languageDefTraceWitness_to_engineAcceptanceWitness bytes label f hTrace
 
 /-- Structural characterization of the honest weak witness: it is exactly a
-LanguageDef runtime witness paired with some declarative engine acceptance
+LanguageDef.Source runtime witness paired with some declarative engine acceptance
 path. Positive example: downstream lemmas can work against the two smaller
 components. Negative example: this does not reintroduce token/rewrite-label
 coincidence, which belongs only to the stronger aligned scaffold. -/
@@ -746,7 +746,7 @@ theorem engineAcceptanceWitness_to_engineAndSpec
   · exact engineAcceptanceWitness_to_specAccepts bytes label f hTrace
 
 /-- Sanity check: the current aligned witness shape forces every proof token
-to also be an authored LanguageDef rewrite name. This is a strong coincidence
+to also be an authored LanguageDef.Source rewrite name. This is a strong coincidence
 condition, not generic parser completeness. -/
 theorem engineAlignedTraceWitness_proof_labels_are_rewrite_names
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
@@ -781,7 +781,7 @@ theorem engineAlignedTraceWitness_proof_labels_are_rewrite_names
 
 /-- Conditional backward simulation at the engine-aligned layer:
 if alignment completeness is available, spec acceptance yields an
-engine-aligned LanguageDef witness. -/
+engine-aligned LanguageDef.Source witness. -/
 theorem specAccepts_to_engineAlignedTraceWitness_of_complete
     (bytes : ByteArray) (label : String) (f : Metamath.Verify.Formula)
     (hSuccess : (checkBytesDB bytes).error? = none)
@@ -1368,7 +1368,7 @@ theorem minimalAxiomBytes_languageDefTraceWitness_to_specAccepts
   exact languageDefTraceWitness_to_specAccepts minimalAxiomBytes label f hTrace
 
 /-- Negative fixture: parse-failing include input cannot admit a
-LanguageDef-trace witness (no-success-side condition is impossible). -/
+LanguageDef.Source-trace witness (no-success-side condition is impossible). -/
 theorem brokenIncludeBytes_no_languageDefTraceWitness
     (label : String) (f : Metamath.Verify.Formula) :
     ¬ LanguageDefTraceWitness brokenIncludeBytes label f := by

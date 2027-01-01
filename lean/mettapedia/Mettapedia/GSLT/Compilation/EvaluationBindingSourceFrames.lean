@@ -30,10 +30,10 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 /-- The pattern passes in the representation phase of the public module reader,
 applied to one rewrite. The last pass only accesses the grammar. -/
-def representRow (l : LanguageDef) (r : RewriteRule) : RewriteRule :=
+def representRow (l : LanguageDef.Source) (r : RewriteRule) : RewriteRule :=
   CollectionLiteralKinds.rekindRule l (explicitSubstRule (bindNamesRule (etaLongRule l r)))
 
-private theorem params_found {l : LanguageDef} (distinct : (l.terms.map GrammarRule.label).Nodup)
+private theorem params_found {l : LanguageDef.Source} (distinct : (l.terms.map GrammarRule.label).Nodup)
     {g : GrammarRule} (member : g ∈ l.terms) : paramsOf l g.label = g.params := by
   cases h : l.terms.find? (fun row => row.label == g.label) with
   | none => exact absurd (by simp) ((List.find?_eq_none.mp h) g member)
@@ -43,7 +43,7 @@ private theorem params_found {l : LanguageDef} (distinct : (l.terms.map GrammarR
     subst other
     simp [paramsOf,h]
 
-private theorem expanded {sig : LanguageDef} {n : Layout} {sort head : String} {p : TermParam}
+private theorem expanded {sig : LanguageDef.Source} {n : Layout} {sort head : String} {p : TermParam}
     (guest : paramsOf sig head = [p]) (depth : slotDepth p = 1) (regular : head ≠ Pattern.evalHead)
     (control : String) (ps : paramsOf sig control = [baseParam "term" sort,baseParam "kont" (n.kont sort)])
     (x k : String) (seen : List (String × Nat)) :
@@ -54,7 +54,7 @@ private theorem expanded {sig : LanguageDef} {n : Layout} {sort head : String} {
   · have zero (x t : String) : slotDepth (.simple x (.base t)) = 0 := rfl
     simp [etaLong,special,regular,ps,guest,etaArguments,depth,zero,wrapBinders,baseParam]
 
-private theorem represented_value {sig : LanguageDef} (n : Layout) (sort head : String) {p : TermParam}
+private theorem represented_value {sig : LanguageDef.Source} (n : Layout) (sort head : String) {p : TermParam}
     (guest : paramsOf sig head = [p]) (depth : slotDepth p = 1) (regular : head ≠ Pattern.evalHead)
     (fixed : ∀ h ∈ [n.eval sort,n.ret sort], paramsOf sig h = [baseParam "term" sort,baseParam "kont" (n.kont sort)])
     (ctx : List (String × TypeExpr)) :
@@ -76,7 +76,7 @@ private theorem represented_value {sig : LanguageDef} (n : Layout) (sort head : 
 /-- The unique raw entry row, read with the constructor parameters of the
 generated signature, fires on every abstraction with precisely the original
 body. The only scheduling tests concern the source constructors and rules. -/
-theorem binding_value_frame {l : LanguageDef} {s : Spec} {g : GrammarRule} {p : TermParam}
+theorem binding_value_frame {l : LanguageDef.Source} {s : Spec} {g : GrammarRule} {p : TermParam}
     (valid : l.validate = []) (inside : g ∈ l.terms) (decl : g.category ∈ l.typeNames)
     (binder : g.params = [p]) (depth : slotDepth p = 1) (regular : g.label ≠ Pattern.evalHead)
     (value : g.label ∈ s.values) (base : BaseSlotsFor l s) (located : LocatedRootsFor l) :

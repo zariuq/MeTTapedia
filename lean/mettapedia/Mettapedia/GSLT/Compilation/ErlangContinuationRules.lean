@@ -116,11 +116,11 @@ theorem authored_ports :
       ["ReturnLet","ReturnSequence","BindLetMore","BindLetDone","BindLetShort","BindLetLong","RaiseLet","RaiseSequence"] := by
   decide +kernel
 
-def install (l : LanguageDef) : LanguageDef := {l with «rewrites» := l.rewrites.filter (fun r => !port r.left) ++ rows}
+def install (l : LanguageDef.Source) : LanguageDef.Source := {l with «rewrites» := l.rewrites.filter (fun r => !port r.left) ++ rows}
 
-theorem inherited {l : LanguageDef} {r : RewriteRule} (inL : r ∈ l.rewrites) (outside : port r.left = false) :
+theorem inherited {l : LanguageDef.Source} {r : RewriteRule} (inL : r ∈ l.rewrites) (outside : port r.left = false) :
     r ∈ (install l).rewrites := List.mem_append_left _ (List.mem_filter.mpr ⟨inL,by simp [outside]⟩)
 
-theorem included (l : LanguageDef) {r : RewriteRule} (used : r ∈ rows) : r ∈ (install l).rewrites := List.mem_append_right _ used
+theorem included (l : LanguageDef.Source) {r : RewriteRule} (used : r ∈ rows) : r ∈ (install l).rewrites := List.mem_append_right _ used
 
 end Mettapedia.GSLT.Compilation.ErlangContinuationRules

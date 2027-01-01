@@ -31,7 +31,7 @@ open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-- Pretty syntax for layouts, observations, and explicit transformation
 requests. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   languageDef! {
     name : "FiniteGraphRepresentations"
     types {

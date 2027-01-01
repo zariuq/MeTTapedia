@@ -282,10 +282,10 @@ theorem wmFull_product : 24 * 128 = 3072 := by decide
 
 /-! ## §7: PeTTa Modal Analysis
 
-PeTTa programs produce a concrete `LanguageDef` via the artifact bridge:
-- Runtime: `Algorithms.MeTTa.PeTTa.toLanguageDef : FrozenPeTTaConfig → LanguageDef`
+PeTTa programs produce a concrete `LanguageDef.Source` via the artifact bridge:
+- Runtime: `Algorithms.MeTTa.PeTTa.toRuntimeGrammar : FrozenPeTTaConfig → RuntimeGrammar`
   (`Mettapedia/lean/algorithms/Algorithms/MeTTa/PeTTa/Lowering.lean:79`)
-- Formal: `pettaSpaceToLangDef : PeTTaSpace → LanguageDef`
+- Formal: `pettaSpaceToLangDef : PeTTaSpace → LanguageDef.Source`
   (`Mettapedia/lean/mettapedia/Mettapedia/Languages/MeTTa/PeTTa/LPSoundness.lean:71`)
 - The retired artifact bridge (`_archive/petta-retirement-2026-10-05`) showed that
   `frozenConfigToPeTTaSpace` produces the same rewrite rules; it did not prove
@@ -300,11 +300,11 @@ The total modal type-system family has ∏ᵢ 2^(nᵢ + 1) vertices.
 
 **Semantic enrichment opportunity**: Bidirectional PeTTa rules
 (e.g., `(= (foo X) (bar X))` used in both directions) are effectively
-equations. Detecting these in `Algorithms.MeTTa.PeTTa.Lowering.toLanguageDef`
+equations. Detecting these in `Algorithms.MeTTa.PeTTa.toRuntimeGrammar`
 and adding them to `equations` would enable equational collapse. -/
 
 /-- An unconstrained presentation: no equations ⟹ all assignments admissible.
-    This is the modal presentation for any rule in a PeTTa LanguageDef. -/
+    This is the modal presentation for any rule in a PeTTa LanguageDef.Source. -/
 def unconstrainedPres (n : Nat) : ModalPresentation n where
   admissible _ := true
 
@@ -330,18 +330,18 @@ theorem petta_5rule_modal_vertices : (2 ^ 3) ^ 5 = 32768 := by decide
 
 /-! ## §8: HE MeTTa Modal Analysis
 
-HE MeTTa has its own separate `LanguageDef` at
+HE MeTTa has its own separate `LanguageDef.Source` at
 `Mettapedia/Languages/MeTTa/HE/HELanguageDef.lean` with:
 - 4 sorts: State, Instr, Atom, Space
 - ~60 rewrite rules
 - `equations := []`
 
-Like PeTTa, HE currently has no equations in its LanguageDef, so all
+Like PeTTa, HE currently has no equations in its LanguageDef.Source, so all
 modalities get full naive cubes.
 
 **Missing equations opportunity**: HE MeTTa's Space is semantically a bag
 (multiset), implying commutativity of parallel atoms. If this were captured
-as an equation in the LanguageDef, it would force the weak-monoid collapse
+as an equation in the LanguageDef.Source, it would force the weak-monoid collapse
 on every Space-carrier modality — the same 4× reduction per commutativity
 that we see in the WM calculus.
 
@@ -368,16 +368,16 @@ actively collapse the modal type-system family. PeTTa and HE are candidates
 for enrichment: adding detected equations to their LanguageDefs would enable
 collapse and reduce the type-system family size. -/
 
-/-! ## §10: Modal Profile — Stored Artifact for Any LanguageDef
+/-! ## §10: Modal Profile — Stored Artifact for Any LanguageDef.Source
 
 A `ModalProfile` records the modal type-system family structure for a
-concrete `LanguageDef`. This is a **stored artifact**: computed once from
+concrete `LanguageDef.Source`. This is a **stored artifact**: computed once from
 the LanguageDef's rewrite rules and equations, then exported alongside
 other artifacts (execution contract, scope contract, etc.).
 
 Source: the PeTTa artifact pipeline
-(`Algorithms.MeTTa.PeTTa.toLanguageDef` → `pettaSpaceToLangDef` →
-`LanguageDef` → OSLF). The modal profile lives at the same level as the
+(`Algorithms.MeTTa.PeTTa.toRuntimeGrammar` → `pettaSpaceToLangDef` →
+`LanguageDef.Source` → OSLF). The modal profile lives at the same level as the
 execution contract. -/
 
 /-- Per-rule modal slot analysis: how many rely vars and slots a rule has. -/
@@ -389,7 +389,7 @@ structure RuleSlotInfo where
 derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ModalHypercube.RuleSlotInfo
 deriving instance DecidableEq for _root_.Mettapedia.OSLF.Framework.ModalHypercube.RuleSlotInfo
 
-/-- Modal profile for a LanguageDef: the complete sort-assignment analysis. -/
+/-- Modal profile for a LanguageDef.Source: the complete sort-assignment analysis. -/
 structure ModalProfile where
   languageName : String
   numRules : Nat
@@ -401,10 +401,10 @@ derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ModalHypercube.ModalProfile
 
 namespace ModalProfile
 
-/-- Compute a modal profile from a LanguageDef.
+/-- Compute a modal profile from a LanguageDef.Source.
     Each rewrite rule contributes slots = (number of typed parameters) + 1.
     The equations field determines whether collapse is possible. -/
-def ofLanguageDef (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : ModalProfile :=
+def ofLanguageDef (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) : ModalProfile :=
   let ruleSlots := lang.rewrites.map fun r =>
     let nVars := r.typeContext.length
     { ruleName := r.name

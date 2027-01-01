@@ -52,7 +52,7 @@ theorem projectNames?_one_unbound (ambient : Nat) (assignment : Assignment)
     projectNames? ambient assignment [name] = some [] := by
   simp only [projectNames?, missing]
 
-def queryResults {Evidence : Type} (relEnv : RelationEnv) (language : LanguageDef)
+def queryResults {Evidence : Type} (relEnv : RelationEnv) (language : LanguageDef.Source)
     (spec : RuleBindingSpec) (ambient index : Nat) (relation : String)
     (arguments : List Pattern) (assignment : Assignment) :
     List (PremiseEvent Evidence × Assignment) :=
@@ -66,7 +66,7 @@ def queryResults {Evidence : Type} (relEnv : RelationEnv) (language : LanguageDe
           some (.root index resultIndex, completed)
 
 theorem queryResults_readout {Evidence : Type} (relEnv : RelationEnv)
-    (language : LanguageDef) (spec : RuleBindingSpec) (ambient index : Nat)
+    (language : LanguageDef.Source) (spec : RuleBindingSpec) (ambient index : Nat)
     (relation : String) (arguments : List Pattern) (assignment completed : Assignment)
     (event : PremiseEvent Evidence)
     (present : (event, completed) ∈ queryResults relEnv language spec ambient index
@@ -95,7 +95,7 @@ theorem queryResults_readout {Evidence : Type} (relEnv : RelationEnv)
           represented.2 ▸ reconciliation, represented.1.symm⟩
 
 def premiseResults {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat) (premise : Premise)
     (assignment : Assignment) : List (PremiseEvent Evidence × Assignment) :=
   match premise with
@@ -105,7 +105,7 @@ def premiseResults {Evidence : Type} (oracle : StepOracle Evidence)
       ambient index other assignment
 
 def runPremises {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient : Nat) :
     Nat → List Premise → Assignment → List (Assignment × List (PremiseEvent Evidence))
   | _, [], assignment => [(assignment, [])]
@@ -116,7 +116,7 @@ def runPremises {Evidence : Type} (oracle : StepOracle Evidence)
             (final, history) => (final, event :: history)
 
 theorem runPremises_history_length {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat) (premises : List Premise)
     (initial final : Assignment) (history : List (PremiseEvent Evidence))
     (present : (final, history) ∈ runPremises oracle relEnv language rule spec
@@ -135,7 +135,7 @@ theorem runPremises_history_length {Evidence : Type} (oracle : StepOracle Eviden
 /-- A singleton premise run exposes the selected query event and its whole
 completed contextual assignment. -/
 theorem runPremises_singleton_iff {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef) (rule : RewriteRule)
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient index : Nat) (premise : Premise)
     (initial final : Assignment) (history : List (PremiseEvent Evidence)) :
     (final, history) ∈ runPremises oracle relEnv language rule spec ambient index [premise] initial ↔
@@ -169,7 +169,7 @@ theorem finish_readout {Evidence : Type} (rule : RewriteRule)
       · simp [reading, wellScoped] at finished
 
 def applyRuleWithOracle {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef) (ambient : Nat)
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (ambient : Nat)
     (rule : RewriteRule) (source : Pattern) : List (RuleFiring Evidence) :=
   match rule.bindings with
   | none => []
@@ -182,7 +182,7 @@ def applyRuleWithOracle {Evidence : Type} (oracle : StepOracle Evidence)
       else []
 
 theorem mem_applyRuleWithOracle_iff {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef) (ambient : Nat) (rule : RewriteRule)
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (ambient : Nat) (rule : RewriteRule)
     (source : Pattern) (firing : RuleFiring Evidence) :
     firing ∈ applyRuleWithOracle oracle relEnv language ambient rule source ↔
       ∃ spec captured completed history,
@@ -205,7 +205,7 @@ theorem mem_applyRuleWithOracle_iff {Evidence : Type} (oracle : StepOracle Evide
       simp [applyRuleWithOracle, declared, rejected]
 
 theorem applyRuleWithOracle_scoped {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef) (ambient : Nat) (rule : RewriteRule)
+    (relEnv : RelationEnv) (language : LanguageDef.Source) (ambient : Nat) (rule : RewriteRule)
     (source : Pattern) (firing : RuleFiring Evidence)
     (present : firing ∈ applyRuleWithOracle oracle relEnv language ambient rule source) :
     firing.target.isWellScopedAt ambient = true := by
@@ -213,14 +213,14 @@ theorem applyRuleWithOracle_scoped {Evidence : Type} (oracle : StepOracle Eviden
     (mem_applyRuleWithOracle_iff oracle relEnv language ambient rule source firing).mp present
   exact ScopedPremiseExecution.finish?_scoped rule spec ambient captured completed history firing finished
 
-def rewriteAt (relEnv : RelationEnv) (language : LanguageDef) : Nat → StepOracle RuleHistory
+def rewriteAt (relEnv : RelationEnv) (language : LanguageDef.Source) : Nat → StepOracle RuleHistory
   | 0, _, _ => []
   | fuel + 1, ambient, source =>
       language.rewrites.zipIdx.flatMap fun (rule, ruleIndex) =>
         (applyRuleWithOracle (rewriteAt relEnv language fuel) relEnv language ambient rule source).map fun
           firing => (.fire ruleIndex firing.history, firing.target)
 
-theorem mem_rewriteAt_succ_iff (relEnv : RelationEnv) (language : LanguageDef)
+theorem mem_rewriteAt_succ_iff (relEnv : RelationEnv) (language : LanguageDef.Source)
     (fuel ambient : Nat) (source target : Pattern) (history : RuleHistory) :
     (history, target) ∈ rewriteAt relEnv language (fuel + 1) ambient source ↔
       ∃ rule ruleIndex, (rule, ruleIndex) ∈ language.rewrites.zipIdx ∧

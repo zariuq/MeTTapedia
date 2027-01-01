@@ -29,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- **The numerals of a declared zero and successor are terms of their
 sort.** -/
-theorem hasType_unary {language : LanguageDef} {zeroRule succRule : GrammarRule}
+theorem hasType_unary {language : LanguageDef.Source} {zeroRule succRule : GrammarRule}
     {parameterName : String}
     (zeroMember : zeroRule ∈ language.terms) (succMember : succRule ∈ language.terms)
     (zeroParams : zeroRule.params = [])

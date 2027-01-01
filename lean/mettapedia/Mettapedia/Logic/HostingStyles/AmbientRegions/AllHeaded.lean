@@ -70,7 +70,7 @@ open Mettapedia.Logic.HostingStyles.AtomsReduce
 open Mettapedia.Logic.HostingStyles.AmbientSpace
 open Mettapedia.Logic.HostingStyles.ContextReadings
 
-variable {lang : LanguageDef} {admits : Pattern → Bool}
+variable {lang : LanguageDef.Source} {admits : Pattern → Bool}
 
 /-! ## The eight root steps of a run -/
 
@@ -128,7 +128,7 @@ theorem headedRunRoots_lefts :
 /-- **The contained presentation with every root step headed**: the eight
 root steps in place of the ambient root step, and the eight root steps of a
 run in place of the root step of a run. -/
-def allHeaded : LanguageDef :=
+def allHeaded : LanguageDef.Source :=
   { name := "metta-prime-ambient-space-contained-run-all-roots-headed"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms :=
@@ -240,10 +240,10 @@ theorem allHeaded_atomRules_checked :
       allHeaded_typeNames, allHeaded_signatures, allHeaded_labels,
       betaRule, betaLeft, appFunctionRule, appArgumentRule, piDomainRule, piBodyRule,
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, headedRootRule,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -273,10 +273,10 @@ theorem allHeaded_runRules_checked :
       betaLeft, appLeft, piLeft, lamLeft, headedRunRootRule, runAppFunctionRule,
       runAppArgumentRule, runPiDomainRule, runPiBodyRule, runLamDomainRule, runLamBodyRule,
       runBetaRule, runReleaseRule, runRunRule, runPattern,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -346,7 +346,7 @@ subject pattern**: the answers of the space of the run for the instance of
 the subject.  The eight root steps of a run ask such queries; the evaluator
 is not changed for them. -/
 theorem regionEvaluator_runQuery (admits : Pattern → Bool) (ambientSpace : Pattern)
-    (lang : LanguageDef) (bindings : Bindings) (subject : Pattern) :
+    (lang : LanguageDef.Source) (bindings : Bindings) (subject : Pattern) :
     regionEvaluator admits ambientSpace lang bindings
         (.relationQuery "PrimeStep" [.fvar "space", subject, .fvar "answer"]) =
       (admittedAnswers admits (applyBindings bindings (.fvar "space"))
@@ -357,7 +357,7 @@ theorem regionEvaluator_runQuery (admits : Pattern → Bool) (ambientSpace : Pat
 language whose static equivalence is that of quotation and dropping and whose
 premises are a query of the ambient root step or of the root step of a run
 for a first-order subject, or congruences. -/
-theorem regionEvaluator_respectsStatics_of_headedQueries {lang : LanguageDef}
+theorem regionEvaluator_respectsStatics_of_headedQueries {lang : LanguageDef.Source}
     (only : QuoteDropOnly lang)
     (premises : ∀ premise ∈ presentedPremises lang,
       (∃ subject, isMatchCorrectAux subject = true ∧

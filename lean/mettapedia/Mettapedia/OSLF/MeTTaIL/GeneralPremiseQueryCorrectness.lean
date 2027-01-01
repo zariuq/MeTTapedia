@@ -1261,7 +1261,7 @@ open Syntax RuleBinding ScopedRuleMatching GeneralPremise Mettapedia.GSLT.Langua
 
 variable {table : List String}
 
-theorem valuesTyped_covered {language : LanguageDef} {free : FreeTypeContext}
+theorem valuesTyped_covered {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {values : List Pattern} {types : List TypeExpr}
     (typed : ValuesTyped language free bound values types) {footprint : List String}
     (declarations : ∀ rule ∈ language.terms, rule.label ∈ table)

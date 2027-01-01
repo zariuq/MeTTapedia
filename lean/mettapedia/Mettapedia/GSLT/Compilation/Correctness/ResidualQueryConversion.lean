@@ -33,7 +33,7 @@ open ScopedContexts (Place Load Layer Focused converted modulo)
 open Mettapedia.OSLF.MeTTaIL.PatternEnumeration (initial covered)
 open scoped Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 
-variable (T : Setoid Pattern) (env : Engine.RelationEnv) (l : LanguageDef)
+variable (T : Setoid Pattern) (env : Engine.RelationEnv) (l : LanguageDef.Source)
 
 open Classical
 private noncomputable def representatives : ScopedSearch.Supply := fun n p =>

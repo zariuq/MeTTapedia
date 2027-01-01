@@ -15,14 +15,14 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
 
 open Syntax RuleBinding
 
-theorem constructor?_transport {first second : LanguageDef} (terms : first.terms = second.terms) (label : String) :
+theorem constructor?_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms) (label : String) :
     constructor? first label = constructor? second label := by simp only [constructor?, terms]
 
-theorem collectionElement?_transport {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem collectionElement?_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (kind : CollType) (expected : TypeExpr) : collectionElement? first kind expected = collectionElement? second kind expected := by
   simp only [collectionElement?, terms]
 
-theorem headType?_transport {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem headType?_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (context : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) :
     headType? first context bound pattern = headType? second context bound pattern := by
   cases pattern with
@@ -34,7 +34,7 @@ theorem headType?_transport {first second : LanguageDef} (terms : first.terms = 
   | _ => simp only [headType?, constructor?_transport terms, terms]
 termination_by sizeOf pattern
 
-theorem contextAt?_transport {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem contextAt?_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (context : List (String × TypeExpr)) (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern)
     (address : List Nat) : contextAt? first context bound expected pattern address = contextAt? second context bound expected pattern address := by
   induction address generalizing bound expected pattern with
@@ -84,12 +84,12 @@ theorem contextAt?_transport {first second : LanguageDef} (terms : first.terms =
             exact ih _ _ _
           · rfl
 
-theorem inspect_transport {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem inspect_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (context : List (String × TypeExpr)) (site : RulePatternSite) (bound : List TypeExpr) (expected : TypeExpr)
     (pattern : Pattern) : inspect first context site bound expected pattern = inspect second context site bound expected pattern := by
   simp only [inspect, contextAt?_transport terms]
 
-theorem premiseOccurrences_transport {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem premiseOccurrences_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (context : List (String × TypeExpr)) (index depth : Nat) (premise : Premise) :
     premiseOccurrences first context index depth premise = premiseOccurrences second context index depth premise := by
   cases premise with
@@ -97,7 +97,7 @@ theorem premiseOccurrences_transport {first second : LanguageDef} (terms : first
   | _ => simp only [premiseOccurrences, headType?_transport terms, inspect_transport terms]
 termination_by sizeOf premise
 
-theorem infer?_transport {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem infer?_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (types : first.typeNames = second.typeNames) (rule : RewriteRule) : infer? first rule = infer? second rule := by
   simp only [infer?, headType?_transport terms, inspect_transport terms, premiseOccurrences_transport terms,
     dependencySortsDeclared, types]
@@ -109,7 +109,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 open Syntax RuleBinding
 
-theorem compile?_transport {first second : LanguageDef} (terms : first.terms = second.terms)
+theorem compile?_transport {first second : LanguageDef.Source} (terms : first.terms = second.terms)
     (types : first.typeNames = second.typeNames) (rule : RewriteRule) : compile? first rule = compile? second rule := by
   simp only [compile?, dependencySortsDeclared, types, grammarPlan?, GeneralRuleBindingGrammar.infer?_transport terms types]
   rfl

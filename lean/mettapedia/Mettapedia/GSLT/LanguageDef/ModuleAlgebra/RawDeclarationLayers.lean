@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.Authoring
 public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
 public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginView
 
@@ -12,7 +12,7 @@ the selected category and an ordered field list. This codec concerns raw data;
 type admission is a separate obligation. In particular it does not license an
 arbitrary schema's equations or rewrites as a semantics-preserving elaborator.
 Its compositional GSLT is the established declaration-document construction,
-not a new primitive in LanguageDef. Two independently authored layers compose
+not a new primitive in LanguageDef.Source. Two independently authored layers compose
 using the existing product authoring GSLT.
 -/
 
@@ -111,26 +111,26 @@ def codec : ExactDeclarationCodec Source Declaration where
     apply reencode_decoded
     exact (Option.some_get source.property).symm
 
-def declarationLayer : CompositionalLayer LanguageDef := CompositionalLayer.ofCodec LanguageDef codec
+def declarationLayer : CompositionalLayer LanguageDef.Source := CompositionalLayer.ofCodec LanguageDef.Source codec
 
 /-- Quotation and elaboration retain the complete row list, not its set. -/
-theorem elaborate_quote (base : LanguageDef) (rows : List Declaration) :
+theorem elaborate_quote (base : LanguageDef.Source) (rows : List Declaration) :
     declarationLayer.elaborate base (declarationLayer.quote base rows) = some rows :=
   declarationLayer.elaborate_quote base rows
 
 /-- Independent declarations retain both components through product authoring. -/
-theorem compose_quote (base : LanguageDef) (left right : List Declaration) :
+theorem compose_quote (base : LanguageDef.Source) (left right : List Declaration) :
     (declarationLayer.product declarationLayer).elaborate base
       ((declarationLayer.product declarationLayer).quote base (left, right)) = some (left, right) :=
   (declarationLayer.product declarationLayer).elaborate_quote base (left, right)
 
-def assembled (base : LanguageDef) (left right : List Declaration) :
-    ExtendedLanguageDef (declarationLayer.product declarationLayer) :=
-  ExtendedLanguageDef.ofProduct base declarationLayer declarationLayer left right
+def assembled (base : LanguageDef.Source) (left right : List Declaration) :
+    LanguageDef (declarationLayer.product declarationLayer) :=
+  LanguageDef.ofProduct base declarationLayer declarationLayer left right
 
-theorem assembled_core (base : LanguageDef) (left right : List Declaration) :
-    (assembled base left right).toLanguageDef = base :=
-  ExtendedLanguageDef.ofProduct_language base declarationLayer declarationLayer left right
+theorem assembled_core (base : LanguageDef.Source) (left right : List Declaration) :
+    (assembled base left right).base = base :=
+  LanguageDef.ofProduct_base base declarationLayer declarationLayer left right
 
 /-- Portable identity is independent of schema/category/field equality. -/
 def entry (declaration : Declaration) : Entry (String × String) (String × String) Declaration :=

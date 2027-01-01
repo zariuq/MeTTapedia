@@ -52,7 +52,7 @@ def atomDelta : Pattern := .apply "atom-delta" []
 def holdsJ (atom : Pattern) : Pattern := .apply "Holds" [atom]
 def deniedJ (atom : Pattern) : Pattern := .apply "Denied" [atom]
 
-def evidenceCore : LanguageDef :=
+def evidenceCore : LanguageDef.Source :=
   { name := "certificate-gslt-evidence-database"
     types := [evidenceType]
     terms := [atomRule "atom-alpha", atomRule "atom-beta",
@@ -89,10 +89,10 @@ def deniedRules : List RuleSchema :=
 /-! ## The database is the join of the two tables -/
 
 private theorem evidenceCore_validate (rules : List RuleSchema) :
-    (rulesDefinition evidenceCore evidenceCalculus rules).toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    (rulesDefinition evidenceCore evidenceCalculus rules).toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [rulesDefinition, evidenceCore, evidenceType, atomRule,
-      LanguageDef.typeNames, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TypeDecl.plain]
 
 theorem holds_valid :
     (rulesDefinition evidenceCore evidenceCalculus holdsRules).isValid = true := by

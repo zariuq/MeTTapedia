@@ -144,7 +144,7 @@ by an accepted provider row and hence a semantic outside-scope fact. -/
 theorem premise_success_implies_outside
     {Scope Query : Type} {inScope : Scope → Query → Prop}
     (provider : CheckedProvider Scope Query inScope)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (scopeHandle worldHandle queryHandle : Pattern)
     (scope : Scope) (query : Query)
     (scopeDecode : lookupHandle provider.handles.scopes scopeHandle = some scope)
@@ -323,7 +323,7 @@ private theorem decode_unique {Value : Type} {table : List (Pattern × Value)}
 and leave `S` free, some decoded scope erases the decoded revision and
 excludes the decoded query. -/
 private theorem erasedOutside_of_success (certified : CertifiesErasure F handles env)
-    (lang : LanguageDef) (bindings : Bindings) (revisionHandle queryHandle : Pattern)
+    (lang : LanguageDef.Source) (bindings : Bindings) (revisionHandle queryHandle : Pattern)
     {Δ : State} {q : Query}
     (freeS : bindings.find? (·.1 == "S") = none)
     (foundD : bindings.find? (·.1 == "D") = some ("D", revisionHandle))
@@ -376,7 +376,7 @@ private theorem erasedOutside_of_success (certified : CertifiesErasure F handles
 `Extract(D, q)`, some decoded scope erases the decoded revision and excludes
 the decoded query. -/
 theorem erasedOutside_of_antiHallucination (certified : CertifiesErasure F handles env)
-    (lang : LanguageDef) (revisionHandle queryHandle : Pattern) {Δ : State} {q : Query}
+    (lang : LanguageDef.Source) (revisionHandle queryHandle : Pattern) {Δ : State} {q : Query}
     (revisionDecode : lookupHandle handles.states revisionHandle = some Δ)
     (queryDecode : lookupHandle handles.queries queryHandle = some q)
     {final : Bindings}
@@ -388,7 +388,7 @@ theorem erasedOutside_of_antiHallucination (certified : CertifiesErasure F handl
 
 /-- The same for Noether conservation's redex `Extract(Revise(W, D), q)`. -/
 theorem erasedOutside_of_noetherConservation (certified : CertifiesErasure F handles env)
-    (lang : LanguageDef) (worldHandle revisionHandle queryHandle : Pattern)
+    (lang : LanguageDef.Source) (worldHandle revisionHandle queryHandle : Pattern)
     {Δ : State} {q : Query}
     (revisionDecode : lookupHandle handles.states revisionHandle = some Δ)
     (queryDecode : lookupHandle handles.queries queryHandle = some q)
@@ -403,7 +403,7 @@ theorem erasedOutside_of_noetherConservation (certified : CertifiesErasure F han
 `LeakageBudget(S, D, EvidenceZero)`, forgetting the decoded scope erases the
 decoded revision. -/
 theorem erased_of_zeroLeakage (certified : CertifiesErasure F handles env)
-    (lang : LanguageDef) (scopeHandle revisionHandle : Pattern) {S : Scope} {Δ : State}
+    (lang : LanguageDef.Source) (scopeHandle revisionHandle : Pattern) {S : Scope} {Δ : State}
     (scopeDecode : lookupHandle handles.scopes scopeHandle = some S)
     (revisionDecode : lookupHandle handles.states revisionHandle = some Δ)
     {final : Bindings}
@@ -439,7 +439,7 @@ theorem erased_of_zeroLeakage (certified : CertifiesErasure F handles env)
 `Extract(Forget(S, W), q)`, the decoded query lies outside the decoded
 scope. -/
 theorem outside_of_forgetOutside (certified : CertifiesErasure F handles env)
-    (lang : LanguageDef) (scopeHandle worldHandle queryHandle : Pattern)
+    (lang : LanguageDef.Source) (scopeHandle worldHandle queryHandle : Pattern)
     {S : Scope} {q : Query}
     (scopeDecode : lookupHandle handles.scopes scopeHandle = some S)
     (queryDecode : lookupHandle handles.queries queryHandle = some q)
@@ -470,7 +470,7 @@ theorem outside_of_forgetOutside (certified : CertifiesErasure F handles env)
 handles, forgetting the scope leaves the query's evidence unchanged on every
 base, by the layer's outside invariant. -/
 theorem forgetOutside_sound (certified : CertifiesErasure F handles env)
-    (lang : LanguageDef) (scopeHandle worldHandle queryHandle : Pattern)
+    (lang : LanguageDef.Source) (scopeHandle worldHandle queryHandle : Pattern)
     {S : Scope} {q : Query}
     (scopeDecode : lookupHandle handles.scopes scopeHandle = some S)
     (queryDecode : lookupHandle handles.queries queryHandle = some q)
@@ -500,7 +500,7 @@ handles, the revision carries no evidence at the query, as in
 `antiHallucination_outsideScope_of_erases`. -/
 theorem antiHallucination_sound (certified : CertifiesErasure F handles env)
     (hzero : GenericWorldModelZeroPreserving (State := State) (Query := Query) (Ev := Ev))
-    (lang : LanguageDef) (revisionHandle queryHandle : Pattern) {Δ : State} {q : Query}
+    (lang : LanguageDef.Source) (revisionHandle queryHandle : Pattern) {Δ : State} {q : Query}
     (revisionDecode : lookupHandle handles.states revisionHandle = some Δ)
     (queryDecode : lookupHandle handles.queries queryHandle = some q)
     {final : Bindings}
@@ -516,7 +516,7 @@ handles, adding the revision changes the query's evidence on no base, as in
 `outsideScopeEvidence_conserved_of_erases`. -/
 theorem noetherConservation_sound (certified : CertifiesErasure F handles env)
     (hzero : GenericWorldModelZeroPreserving (State := State) (Query := Query) (Ev := Ev))
-    (lang : LanguageDef) (worldHandle revisionHandle queryHandle : Pattern)
+    (lang : LanguageDef.Source) (worldHandle revisionHandle queryHandle : Pattern)
     {Δ : State} {q : Query}
     (revisionDecode : lookupHandle handles.states revisionHandle = some Δ)
     (queryDecode : lookupHandle handles.queries queryHandle = some q)
@@ -535,7 +535,7 @@ the revision's outside-scope leakage budget is zero, as in
 `outsideLeakageBudget_zero_of_erases`. -/
 theorem zeroLeakage_sound (certified : CertifiesErasure F handles env)
     (hzero : GenericWorldModelZeroPreserving (State := State) (Query := Query) (Ev := Ev))
-    (lang : LanguageDef) (scopeHandle revisionHandle : Pattern) {S : Scope} {Δ : State}
+    (lang : LanguageDef.Source) (scopeHandle revisionHandle : Pattern) {S : Scope} {Δ : State}
     (scopeDecode : lookupHandle handles.scopes scopeHandle = some S)
     (revisionDecode : lookupHandle handles.states revisionHandle = some Δ)
     {final : Bindings}
@@ -654,7 +654,7 @@ theorem clean_of_row (P : CheckedSupportProvider F)
 
 /-- **Absorption is sound**: when its premise succeeds on decoded handles,
 forgetting after the revision equals forgetting before it, on every base. -/
-theorem forgetAbsorbSupported_sound (P : CheckedSupportProvider F) (lang : LanguageDef)
+theorem forgetAbsorbSupported_sound (P : CheckedSupportProvider F) (lang : LanguageDef.Source)
     (scopeHandle worldHandle revisionHandle : Pattern) {S : Scope} {Δ : State}
     (scopeDecode : lookupHandle P.handles.scopes scopeHandle = some S)
     (revisionDecode : lookupHandle P.handles.states revisionHandle = some Δ)
@@ -670,7 +670,7 @@ theorem forgetAbsorbSupported_sound (P : CheckedSupportProvider F) (lang : Langu
 
 /-- **The clean-base identity is sound**: when its premise succeeds on decoded
 handles, forgetting fixes the decoded state. -/
-theorem forgetClean_sound (P : CheckedSupportProvider F) (lang : LanguageDef)
+theorem forgetClean_sound (P : CheckedSupportProvider F) (lang : LanguageDef.Source)
     (scopeHandle worldHandle : Pattern) {S : Scope} {W : State}
     (scopeDecode : lookupHandle P.handles.scopes scopeHandle = some S)
     (worldDecode : lookupHandle P.handles.states worldHandle = some W)
@@ -686,7 +686,7 @@ theorem forgetClean_sound (P : CheckedSupportProvider F) (lang : LanguageDef)
 /-- When both premises succeed, the revision of the clean base is undone
 exactly, as in `SupportTrackedForgettingLayer.exactInverse_of_clean`. -/
 theorem forgetAbsorbSupported_forgetClean_sound (P : CheckedSupportProvider F)
-    (lang : LanguageDef) (scopeHandle worldHandle revisionHandle : Pattern)
+    (lang : LanguageDef.Source) (scopeHandle worldHandle revisionHandle : Pattern)
     {S : Scope} {W Δ : State}
     (scopeDecode : lookupHandle P.handles.scopes scopeHandle = some S)
     (worldDecode : lookupHandle P.handles.states worldHandle = some W)
@@ -819,10 +819,10 @@ def premiseFreeInverse : RewriteRule := {
 }
 
 /-- The maximal calculus. -/
-abbrev maximalCalculus : LanguageDef := wmFullVertexLanguageDef wmFullVertexMaximal
+abbrev maximalCalculus : LanguageDef.Source := wmFullVertexLanguageDef wmFullVertexMaximal
 
 /-- The maximal calculus with the premise-free rule added. -/
-def withPremiseFreeInverse : LanguageDef :=
+def withPremiseFreeInverse : LanguageDef.Source :=
   { maximalCalculus with rewrites := premiseFreeInverse :: maximalCalculus.rewrites }
 
 def unsupportedRedex : Pattern := pForget scopeZero (pRevise baseOne revisionZeroTwo)
@@ -1197,7 +1197,7 @@ def premiseFreeForgetOutside : RewriteRule :=
     premises := [] }
 
 /-- The maximal calculus with the premise-free rule added. -/
-def withPremiseFreeForgetOutside : LanguageDef :=
+def withPremiseFreeForgetOutside : LanguageDef.Source :=
   { maximalCalculus with rewrites := premiseFreeForgetOutside :: maximalCalculus.rewrites }
 
 theorem withPremiseFreeForgetOutside_noncontextual :

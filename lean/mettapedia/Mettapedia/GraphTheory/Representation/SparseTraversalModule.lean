@@ -58,7 +58,7 @@ def quoted : QuotedTheory := moduleTheory! Theory SparseTraversal() {
   Exports { Name; Scalar; Entry; Entries; State; }
 }
 
-def language : LanguageDef := quoted.toLanguageDef
+def language : LanguageDef.Source := quoted.base
 
 def consumeRule : RewriteRule :=
   RewriteRule.mk (bindings := none) "Consume" [] []
@@ -296,7 +296,7 @@ theorem read_successors (source : State) :
     ((ModuleFormat.readText? ModuleFormat.upstreamLimits moduleText).bind (fun parsed =>
       parsed.val.exports.head?.bind (fun entry =>
         ModuleFormat.Portable.admitSpecification? schema ModuleFormat.Portable.exportsCodec entry.spec))).map
-        (fun theory => rewriteAt (engineBasePremises RelationEnv.empty) theory.toLanguageDef 1
+        (fun theory => rewriteAt (engineBasePremises RelationEnv.empty) theory.base 1
           (statePattern source)) = some ((step? source).toList.map statePattern) := by
   rw [read_export]
   exact congrArg some (rootSuccessors_state source)
@@ -320,7 +320,7 @@ theorem duplicate_references_retain_two_occurrences :
 
 /-- Removing Consume keeps the signature but prevents a nonempty row from
 advancing. The generic executor observes the missing behavior. -/
-def withoutConsume : LanguageDef := { language with «rewrites» := [finishRule] }
+def withoutConsume : LanguageDef.Source := { language with «rewrites» := [finishRule] }
 
 theorem missing_consume_stalls :
     rewriteAt (engineBasePremises RelationEnv.empty) withoutConsume 1

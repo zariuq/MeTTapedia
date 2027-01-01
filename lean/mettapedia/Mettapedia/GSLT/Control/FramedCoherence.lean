@@ -791,7 +791,7 @@ structure FrameSet.ShapeOnly (F : FrameSet) : Prop where
     F.group () ct elems rest = F.group () ct elems' rest
 
 /-- **The frames a language declares read only the shape.** -/
-theorem declared_shapeOnly (lang : LanguageDef) : (FrameSet.declared lang).ShapeOnly :=
+theorem declared_shapeOnly (lang : LanguageDef.Source) : (FrameSet.declared lang).ShapeOnly :=
   ⟨fun _ _ _ _ same => by simp [FrameSet.declared, same], fun _ _ _ _ same => by simp [FrameSet.declared, same],
     fun _ _ _ _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
 

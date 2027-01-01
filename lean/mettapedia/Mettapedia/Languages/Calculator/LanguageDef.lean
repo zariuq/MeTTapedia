@@ -80,7 +80,7 @@ def mulSucc : Equation where
 def laws : List Equation := [addZero, addSucc, mulZero, mulSucc]
 
 /-- The calculator: arithmetic as an equational theory, with no rewrite. -/
-def calculator : LanguageDef :=
+def calculator : LanguageDef.Source :=
   { name := "Calculator"
     types := ["Num"]
     terms := terms
@@ -96,7 +96,7 @@ def directed (equation : Equation) : RewriteRule where
   right := equation.right
 
 /-- The same signature with the laws read as directed rules. -/
-def calculatorRewriting : LanguageDef :=
+def calculatorRewriting : LanguageDef.Source :=
   { name := "CalculatorRewriting"
     types := ["Num"]
     terms := terms
@@ -111,28 +111,28 @@ def signatureReferences : List (String × Nat) :=
 
 theorem signatureReferences_declared :
     ∀ reference ∈ signatureReferences,
-      LanguageDef.referenceDeclared terms reference = true := by
+      LanguageDef.Source.referenceDeclared terms reference = true := by
   decide
 
 /-- Each law validates as an equation. -/
 theorem laws_validate :
-    ∀ equation ∈ laws, LanguageDef.validateEquation calculator equation = [] := by
+    ∀ equation ∈ laws, LanguageDef.Source.validateEquation calculator equation = [] := by
   intro equation membership
   simp only [laws, List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | (intro context
          simp [addZero, addSucc, mulZero, mulSucc, calculator, terms,
-           LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-           Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-           LanguageDef.patternBinderNames])
+           LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+           Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+           LanguageDef.Source.patternBinderNames])
 
 /-- The calculator passes the declaration gate. -/
 theorem calculator_validate_eq_nil : calculator.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   · decide
   · decide
   · decide
@@ -147,24 +147,24 @@ theorem calculator_validate_eq_nil : calculator.validate = [] := by
 /-- Each law validates as a directed rule. -/
 theorem directedLaws_validate :
     ∀ rewrite ∈ laws.map directed,
-      LanguageDef.validateRewrite calculatorRewriting rewrite = [] := by
+      LanguageDef.Source.validateRewrite calculatorRewriting rewrite = [] := by
   intro rewrite membership
   simp only [laws, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false]
     at membership
   rcases membership with rfl | rfl | rfl | rfl <;>
-    apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+    apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
       | rfl
       | decide
       | (intro context
          simp [directed, addZero, addSucc, mulZero, mulSucc, calculatorRewriting, terms,
-           LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-           Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-           LanguageDef.patternBinderNames])
+           LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+           Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+           LanguageDef.Source.patternBinderNames])
 
 /-- The rewriting calculator passes the declaration gate. -/
 theorem calculatorRewriting_validate_eq_nil : calculatorRewriting.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide

@@ -65,7 +65,7 @@ def firstRule : RewriteRule :=
 
 theorem firstRule_leftByCapture : leftByCapture firstRule = true := leftByCapture_of_binderFree rfl rfl
 
-def wrapped : LanguageDef :=
+def wrapped : LanguageDef.Source :=
   { name := "Wrapped", types := ["Term"], terms := [wrapRule, pairRule, constantRule "Ok", constantRule "Err"],
     equations := [unwrapEquation], rewrites := [firstRule] }
 

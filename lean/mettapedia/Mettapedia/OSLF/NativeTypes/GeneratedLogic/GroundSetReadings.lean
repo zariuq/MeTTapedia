@@ -62,10 +62,10 @@ structure GroundSetRule (rule : RewriteRule) (takes gives : List String) (rest :
   leftByCapture : leftByCapture rule = true
 
 /-- Every rule of the language is a ground set rule. -/
-def GroundRules (language : LanguageDef) : Prop :=
+def GroundRules (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, ∃ takes gives rest, GroundSetRule rule takes gives rest
 
-theorem GroundRules.noPremises {language : LanguageDef} (rules : GroundRules language) :
+theorem GroundRules.noPremises {language : LanguageDef.Source} (rules : GroundRules language) :
     ∀ rule ∈ language.rewrites, rule.premises = [] := fun rule member => by
   obtain ⟨_, _, _, ground⟩ := rules rule member
   exact ground.noPremises
@@ -136,7 +136,7 @@ theorem matchAtoms_exists : ∀ {takes : List String} {rest : String} {kind : Co
     simp only [List.map_cons, List.count_cons]
     omega
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 theorem applyBindingsScoped_tokens (lhs : Pattern) (bindings : Bindings) (depth : ℕ) (labels : List String) :
     (labels.map token).map (applyBindingsScoped lhs bindings depth) = labels.map token := by
@@ -207,18 +207,18 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (arrange arrange_mem arrange_eq_of_pr
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (sortLex sortLex_perm)
 
 /-- An atom of the sort: a constructor of it with no parameters. -/
-def AtomOf (language : LanguageDef) (sort label : String) : Prop :=
+def AtomOf (language : LanguageDef.Source) (sort label : String) : Prop :=
   ∃ rule ∈ language.terms, rule.label = label ∧ rule.category = sort ∧ rule.params = []
 
 /-- **A bare carrier of sets of a sort**: an authored constructor whose one parameter is a set of that sort. -/
-structure SetCarrier (language : LanguageDef) (carrier : GrammarRule) (sort : String) : Prop where
+structure SetCarrier (language : LanguageDef.Source) (carrier : GrammarRule) (sort : String) : Prop where
   authored : carrier ∈ language.terms
   shape : ∃ name, carrier.params = [.simple name (.collection .hashSet (.base sort))]
   bare : carrier.collectionRepresentation = .bare
 
 /-- **A ground set language**: no authored equations and no collection algebra, a bare carrier of sets of atoms
 of one sort, and ground set rules. -/
-structure GroundSetLanguage (language : LanguageDef) (carrier : GrammarRule) (sort : String) : Prop where
+structure GroundSetLanguage (language : LanguageDef.Source) (carrier : GrammarRule) (sort : String) : Prop where
   noEquations : language.equations = []
   noAlgebra : language.hasAlgebraDeclarations = false
   setCarrier : SetCarrier language carrier sort
@@ -227,11 +227,11 @@ structure GroundSetLanguage (language : LanguageDef) (carrier : GrammarRule) (so
     ∀ label ∈ takes ++ gives, AtomOf language sort label
 
 /-- Every value is an atom of the sort. -/
-def Atoms (language : LanguageDef) (sort : String) (values : List Pattern) : Prop :=
+def Atoms (language : LanguageDef.Source) (sort : String) (values : List Pattern) : Prop :=
   ∀ value ∈ values, ∃ label, value = token label ∧ AtomOf language sort label
 
 /-- Every value is a closed object term of the sort. -/
-def Elements (language : LanguageDef) (sort : String) (values : List Pattern) : Prop :=
+def Elements (language : LanguageDef.Source) (sort : String) (values : List Pattern) : Prop :=
   ∀ value ∈ values, (∀ free bound, HasType language free bound value (.base sort)) ∧ IsState value
 
 variable {carrier : GrammarRule} {sort : String}
@@ -561,7 +561,7 @@ theorem keep_residual_mem {values residual taken : List Pattern} {copies : ℕ}
     simp only [inValues, iff_false]
     omega
 
-theorem width_takes {language : LanguageDef} {rule : RewriteRule} {takes gives : List String} {rest : String}
+theorem width_takes {language : LanguageDef.Source} {rule : RewriteRule} {takes gives : List String} {rest : String}
     (member : rule ∈ language.rewrites) (ground : GroundSetRule rule takes gives rest) :
     takes.length ≤ setWidth language := by
   have := width_le member
@@ -947,10 +947,10 @@ def keepParts (rule : RewriteRule) : List RewriteRule :=
         { rule with right := .collection .hashSet (given ++ part) (some rest), bindings := none }
   | _, _ => [rule]
 
-def giveBackLanguage (language : LanguageDef) : LanguageDef :=
+def giveBackLanguage (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with rewrites := language.rewrites.map giveBack }
 
-def keepPartsLanguage (language : LanguageDef) : LanguageDef :=
+def keepPartsLanguage (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with rewrites := language.rewrites.flatMap keepParts }
 
 theorem giveBack_eq {rule : RewriteRule} {takes gives : List String} {rest : String}
@@ -1233,7 +1233,7 @@ theorem onlyA_atoms : Atoms pool "Atom" [token "A"] := fun value member =>
 
 /-- **Keep cannot encode consume**: for no language of rules that put their rest back does the keep reading contain
 the consume reading of the pool, since consume steps from `{A}` to `{B}` and keep never loses a member. -/
-theorem keep_cannot_encode_consume {other : LanguageDef} (rules : other.rewrites.all keepsRest = true) :
+theorem keep_cannot_encode_consume {other : LanguageDef.Source} (rules : other.rewrites.all keepsRest = true) :
     ¬ ∀ source target, (consumeStructure relEnv pool).step source .any target →
       (keepStructure relEnv other).step source .any target := by
   intro contains
@@ -1256,7 +1256,7 @@ def useAB : RewriteRule :=
     left := .collection .hashSet [token "A", token "B"] (some "rest"),
     right := .collection .hashSet [token "C"] (some "rest"), bindings := some (restOccurrences [2]) }
 
-def pairPool : LanguageDef :=
+def pairPool : LanguageDef.Source :=
   { name := "SetReadings.PairPool", types := [⟨"Atom", .ast⟩, ⟨"Pool", .ast⟩],
     terms := [atomRule "A", atomRule "B", atomRule "C", poolRule], equations := [], rewrites := [useAB] }
 

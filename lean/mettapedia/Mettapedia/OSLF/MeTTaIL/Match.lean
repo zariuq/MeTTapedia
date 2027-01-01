@@ -1593,17 +1593,17 @@ def applyRuleWithGroundOutput (rule : RewriteRule) (term : Pattern) : List Patte
     (matchPattern rule.left term).filterMap fun b => applyBindingsGround? b rule.right
   else []
 
-/-- Apply all rewrite rules from a LanguageDef to a term (top-level).
+/-- Apply all rewrite rules from a LanguageDef.Source to a term (top-level).
     Returns all possible reducts from all applicable rules. -/
-def rewriteStep (lang : LanguageDef) (term : Pattern) : List Pattern :=
+def rewriteStep (lang : LanguageDef.Source) (term : Pattern) : List Pattern :=
   lang.rewrites.flatMap fun rule => applyRule rule term
 
 /-- Apply all no-premise rules while rejecting unresolved output bindings. -/
-def rewriteStepWithCheckedOutput (lang : LanguageDef) (term : Pattern) : List Pattern :=
+def rewriteStepWithCheckedOutput (lang : LanguageDef.Source) (term : Pattern) : List Pattern :=
   lang.rewrites.flatMap fun rule => applyRuleWithCheckedOutput rule term
 
 /-- Apply all no-premise rules while requiring ground outputs. -/
-def rewriteStepWithGroundOutput (lang : LanguageDef) (term : Pattern) : List Pattern :=
+def rewriteStepWithGroundOutput (lang : LanguageDef.Source) (term : Pattern) : List Pattern :=
   lang.rewrites.flatMap fun rule => applyRuleWithGroundOutput rule term
 
 section CheckedOutputFixtures
@@ -1642,7 +1642,7 @@ private def reboundOutputRule : RewriteRule :=
 end CheckedOutputFixtures
 
 /-- Reduce to normal form (deterministic: pick first reduct, with fuel). -/
-def rewriteToNormalForm (lang : LanguageDef) (term : Pattern)
+def rewriteToNormalForm (lang : LanguageDef.Source) (term : Pattern)
     (fuel : Nat := 1000) : Pattern :=
   match fuel with
   | 0 => term

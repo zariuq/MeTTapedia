@@ -41,12 +41,12 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- Every rule of a language leaves its metavariables at the depth they were
 matched at. -/
-def languageDepthAligned (lang : LanguageDef) : Bool :=
+def languageDepthAligned (lang : LanguageDef.Source) : Bool :=
   lang.rewrites.all ruleDepthAligned
 
 /-- **A depth-aligned language computes exactly the reducts it computed before
 the correction.** -/
-theorem rewriteStep_eq_old (lang : LanguageDef) (term : Pattern)
+theorem rewriteStep_eq_old (lang : LanguageDef.Source) (term : Pattern)
     (aligned : languageDepthAligned lang = true) :
     rewriteStep lang term
       = lang.rewrites.flatMap (fun rule =>
@@ -60,14 +60,14 @@ theorem rewriteStep_eq_old (lang : LanguageDef) (term : Pattern)
     (List.all_eq_true.mp aligned rule membership)
 
 /-- Every rule of a language is between binder-free patterns. -/
-def languageBinderFree (lang : LanguageDef) : Bool :=
+def languageBinderFree (lang : LanguageDef.Source) : Bool :=
   lang.rewrites.all (fun rule => binderFree rule.left && binderFree rule.right)
 
 /-- **A language that never binds is depth-aligned**, so the whole class of
 such languages is untouched with no per-language check.  This is what keeps the
 audit from being an enumeration: the correction can only reach a rule that moves
 a metavariable across a binder, and a language with no binders has none. -/
-theorem languageDepthAligned_of_binderFree (lang : LanguageDef)
+theorem languageDepthAligned_of_binderFree (lang : LanguageDef.Source)
     (free : languageBinderFree lang = true) : languageDepthAligned lang = true := by
   simp only [languageDepthAligned, List.all_eq_true]
   intro rule membership
@@ -75,7 +75,7 @@ theorem languageDepthAligned_of_binderFree (lang : LanguageDef)
   simp only [Bool.and_eq_true] at h
   exact ruleDepthAligned_of_binderFree rule h.1 h.2
 
-theorem rewriteStep_eq_old_of_binderFree (lang : LanguageDef) (term : Pattern)
+theorem rewriteStep_eq_old_of_binderFree (lang : LanguageDef.Source) (term : Pattern)
     (free : languageBinderFree lang = true) :
     rewriteStep lang term
       = lang.rewrites.flatMap (fun rule =>
@@ -160,7 +160,7 @@ theorem determinacyCarrier_depthAligned :
 
 /-! ### What the audit covers, and what it does not
 
-Over two hundred files of the development define a `LanguageDef`, so an
+Over two hundred files of the development define a `LanguageDef.Source`, so an
 exhaustive table is not what is on offer and none is claimed.  What is on offer
 is three things, and they are what a change of executable semantics owes.
 

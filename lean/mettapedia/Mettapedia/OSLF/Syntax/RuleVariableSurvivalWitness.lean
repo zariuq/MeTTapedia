@@ -119,10 +119,10 @@ def unboundRule : RewriteRule :=
 
 /-- The existing syntax validator reports the unresolved output name. -/
 theorem unboundRule_has_pattern_error :
-    (LanguageDef.validateRulePatterns "test" [] unboundRule.typeContext
+    (LanguageDef.Source.validateRulePatterns "test" [] unboundRule.typeContext
       unboundRule.premises unboundRule.left unboundRule.right).isEmpty = false := by
-  simp [unboundRule, unboundLhs, unboundRhs, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+  simp [unboundRule, unboundLhs, unboundRhs, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
 
@@ -157,12 +157,12 @@ def unboundRestRule : RewriteRule :=
 
 /-- The established validator counts rests and reports this unresolved name. -/
 theorem unboundRestRule_has_pattern_error :
-    (LanguageDef.validateRulePatterns "test" [] unboundRestRule.typeContext
+    (LanguageDef.Source.validateRulePatterns "test" [] unboundRestRule.typeContext
       unboundRestRule.premises unboundRestRule.left unboundRestRule.right).isEmpty
       = false := by
   simp [unboundRestRule, unboundRestLhs, unboundRestRhs,
-    LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.freeFvarNames,
+    LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, Pattern.freeFvarNames,
     Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
 
 /-- **And the blind reading misses it.**  `freeVars` gathers a collection's

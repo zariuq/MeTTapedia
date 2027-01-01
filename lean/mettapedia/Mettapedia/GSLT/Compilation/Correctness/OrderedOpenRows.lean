@@ -27,14 +27,14 @@ open ContextSubstitution (Assignment substitute lift)
 open EngineCoded.Schematic.Uniform
 open Conversion (Claim Label rules dataOf)
 
-variable {D : Type} {v : View} {E : RelationEnv} {L : LanguageDef}
+variable {D : Type} {v : View} {E : RelationEnv} {L : LanguageDef.Source}
     {Γ : List (D → Claim)} {s : Frame} {bs z : D → Bindings}
     {p : Premise} {marks : D → List Mark}
 
 /-- The slots in a local observation, in their original order.
 The proof of the claim may use the corresponding assumptions at
 their indices, including independent occurrences of equal calls. -/
-def Built (E : RelationEnv) (L : LanguageDef) (marks : D → List Mark) (q : D → Claim) :=
+def Built (E : RelationEnv) (L : LanguageDef.Source) (marks : D → List Mark) (q : D → Claim) :=
   ∃ slots : List (D → Call), (∀ δ, calls (marks δ) = slots.map (· δ)) ∧
     ∀ Γ : List (D → Claim), (∀ i : Fin slots.length,
       Open E L Γ (fun δ => (slots.get i δ).claim)) → Open E L Γ q

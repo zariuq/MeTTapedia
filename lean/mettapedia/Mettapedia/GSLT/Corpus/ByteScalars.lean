@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `ByteScalars.module`, read from its module source. -/
-def byteScalars : LanguageDef := module_language_view% ByteScalars.language.toOption
+def byteScalars : LanguageDef.Source := module_language_view% ByteScalars.language.toOption
 
 theorem byteScalars_loaded : ByteScalars.language.toOption = some byteScalars := by decide +kernel
 

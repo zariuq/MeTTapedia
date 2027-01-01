@@ -89,7 +89,7 @@ theorem expand (s : Interpretation) (cs : List Call) (x y : Pattern)
     rw [List.flatMap_cons,follow_append,(each c List.mem_cons_self).2,Option.bind_some]
     exact ih _ tail (fun _ m => each _ (List.mem_cons_of_mem _ m))
 
-variable {r s : Interpretation} {v : View} {E F G : RelationEnv} {L K M : LanguageDef} {a : Call}
+variable {r s : Interpretation} {v : View} {E F G : RelationEnv} {L K M : LanguageDef.Source} {a : Call}
 
 theorem Fits.comp (left : r.Fits a) (next : ∀ c ∈ r.steps a, s.Fits c) :
     (r.comp s).Fits a := by

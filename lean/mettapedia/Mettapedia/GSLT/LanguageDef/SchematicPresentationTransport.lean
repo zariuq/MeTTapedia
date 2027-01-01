@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax Match ReferenceStep Engine
 open EquationClosure (Theory equality level Edge)
 
-structure PresentationMap (env other : RelationEnv) (l k : Syntax.LanguageDef) where
+structure PresentationMap (env other : RelationEnv) (l k : Syntax.LanguageDef.Source) where
   symbols : LanguageDefSymbolMap
   rules : Rules symbols env other l k
   types : ∀ t, List.Mem t l.types → List.Mem (mapTypeDecl symbols t) k.types
@@ -33,7 +33,7 @@ structure PresentationMap (env other : RelationEnv) (l k : Syntax.LanguageDef) w
 
 namespace PresentationMap
 
-variable {env other last : RelationEnv} {l k w : Syntax.LanguageDef}
+variable {env other last : RelationEnv} {l k w : Syntax.LanguageDef.Source}
 
 @[ext] theorem ext {f g : PresentationMap env other l k}
     (names : f.symbols = g.symbols) (numbering : f.rules.index = g.rules.index) : f = g := by

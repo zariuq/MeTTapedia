@@ -41,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.LayeredDefinition (theoryAt)
 
 /-- A term is closed if the computed typing says so. -/
-theorem closed_of_check {language : LanguageDef} {sort : String} {term : Pattern}
+theorem closed_of_check {language : LanguageDef.Source} {sort : String} {term : Pattern}
     (checked : checkOpenPatternWellSorted language FreeTypeContext.empty [] (.base sort) term = true) :
     Closed language sort term := checkOpenPatternWellSorted_sound checked
 
@@ -61,7 +61,7 @@ theorem takes_length {takes makes taken made : List Pattern} (fits : LanguageSte
       omega
 
 /-- **Where no transform finds enough atoms, no step is possible.** -/
-theorem stuck_of_few {base : BasePremiseEvaluator} {language : LanguageDef} {sort unit : String}
+theorem stuck_of_few {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort unit : String}
     {reactions : List ReactionShape} (own : OwnSpace language sort unit reactions) {first second : Pattern}
     (one : Closed language sort first) (two : Closed language sort second)
     (few : ∀ reaction ∈ reactions, (atoms unit first).length < reaction.take.length) :
@@ -223,7 +223,7 @@ def insideOutput : RewriteRule where
   right := .apply "POutput" [.fvar "n", .fvar "T"]
 
 /-- The ρ-calculus with steps inside an output too. -/
-def rhoInside : LanguageDef := { rho with rewrites := rho.rewrites ++ [insideOutput] }
+def rhoInside : LanguageDef.Source := { rho with rewrites := rho.rewrites ++ [insideOutput] }
 
 /-- **With steps inside an output the parallel composition is no space**: `@0!({@0?.{*x} | @0!(0)})` goes to
 `@0!({*@0})`, but in the space it is one atom, and the transform takes two. The recognizer refuses this definition. -/

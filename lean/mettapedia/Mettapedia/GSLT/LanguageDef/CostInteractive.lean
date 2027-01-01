@@ -104,7 +104,7 @@ theorem sourceExecutionFlowErrors_eq_nil (source : WrappableIGSLT) :
         source.theory.executionProfile.relationModes = [] := by
   have admitted := source.theory.executionProfile.admitted.admitted
   rw [source.theory.executionProfile.exactLanguage] at admitted
-  unfold LanguageDef.executionAdmissionErrors at admitted
+  unfold LanguageDef.Source.executionAdmissionErrors at admitted
   simp only [List.append_eq_nil_iff] at admitted
   exact admitted.2
 
@@ -184,7 +184,7 @@ theorem costStaticEquation_leftFvar_mem_right (source : WrappableIGSLT)
     rw [costBaseEquationDecl_right_freeFvarNames]
     apply List.mem_map.mpr
     exact ⟨sourceName,
-      LanguageDef.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
+      LanguageDef.Source.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
         source.theory.presentation.presentation.language
         source.theory.executionProfile.relationModes
         source.sourceExecutionFlowErrors_eq_nil sourceEquation
@@ -199,7 +199,7 @@ theorem costStaticEquation_leftFvar_mem_right (source : WrappableIGSLT)
     rw [costWrappedEquationDecl_right_freeFvarNames]
     apply List.mem_map.mpr
     exact ⟨sourceName,
-      LanguageDef.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
+      LanguageDef.Source.equation_leftFvar_mem_right_of_executionFlowErrors_eq_nil
         source.theory.presentation.presentation.language
         source.theory.executionProfile.relationModes
         source.sourceExecutionFlowErrors_eq_nil sourceEquation
@@ -209,7 +209,7 @@ theorem costStaticEquation_leftFvar_mem_right (source : WrappableIGSLT)
 
 theorem costWholeLanguage_executionFlowErrors_eq_nil (source : WrappableIGSLT) :
     source.costWholeLanguage.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree_withEquations
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree_withEquations
   · intro rule membership
     simp only [costWholeLanguage_rewrites, List.mem_singleton] at membership
     subst rule
@@ -230,7 +230,7 @@ the existing ordered execution-flow gate. -/
 theorem costWholeLanguage_executionAdmissionErrors_eq_nil
     (source : WrappableIGSLT) :
     source.costWholeLanguage.executionAdmissionErrors [] = [] := by
-  exact LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes
+  exact LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes
     source.costWholeLanguage source.costWholeLanguage_validate
       source.costWholeLanguage_executionFlowErrors_eq_nil
 

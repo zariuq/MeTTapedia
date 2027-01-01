@@ -99,15 +99,15 @@ theorem apply_extension {first second : CalculusLanguageDef}
 /-- Constructor permutation preserves the carrier-name environment exactly. -/
 theorem typeNames_eq {first second : CalculusLanguageDef}
     (permutation : ConstructorPermutation first second) :
-    first.toLanguageDef.typeNames = second.toLanguageDef.typeNames := by
-  simp [LanguageDef.typeNames, permutation.types]
+    first.toSource.typeNames = second.toSource.typeNames := by
+  simp [LanguageDef.Source.typeNames, permutation.types]
 
 private theorem validateTerm_eq_of_typeNames
-    (first second : LanguageDef) (term : GrammarRule)
+    (first second : LanguageDef.Source) (term : GrammarRule)
     (typeNames : first.typeNames = second.typeNames) :
-    LanguageDef.validateTerm first term =
-      LanguageDef.validateTerm second term := by
-  unfold LanguageDef.validateTerm
+    LanguageDef.Source.validateTerm first term =
+      LanguageDef.Source.validateTerm second term := by
+  unfold LanguageDef.Source.validateTerm
   rw [typeNames]
 
 /-- Reordering constructor rows preserves structural validity for a
@@ -117,31 +117,31 @@ theorem target_validate_of_constructorOnly
     (permutation : ConstructorPermutation first second)
     (firstEquations : first.equations = [])
     (firstRewrites : first.rewrites = [])
-    (firstValid : first.toLanguageDef.validate = []) :
-    second.toLanguageDef.validate = [] := by
+    (firstValid : first.toSource.validate = []) :
+    second.toSource.validate = [] := by
   have typeNames :
-      first.toLanguageDef.typeNames = second.toLanguageDef.typeNames :=
+      first.toSource.typeNames = second.toSource.typeNames :=
     permutation.typeNames_eq
   have secondEquations : second.equations = [] := by
     rw [← permutation.equations, firstEquations]
   have secondRewrites : second.rewrites = [] := by
     rw [← permutation.rewrites, firstRewrites]
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · rw [← typeNames]
-    exact LanguageDef.typeNames_nodup_of_validate_eq_nil
-      first.toLanguageDef firstValid
+    exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
+      first.toSource firstValid
   · exact ((permutation.terms.map (·.label)).nodup_iff).mp
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        first.toLanguageDef firstValid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
+        first.toSource firstValid)
   · simp [secondEquations]
   · simp [secondRewrites]
   · intro term membership
     have firstMembership : term ∈ first.terms :=
       permutation.terms.mem_iff.mpr membership
-    rw [validateTerm_eq_of_typeNames second.toLanguageDef
-      first.toLanguageDef term typeNames.symm]
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
-      first.toLanguageDef firstValid term firstMembership
+    rw [validateTerm_eq_of_typeNames second.toSource
+      first.toSource term typeNames.symm]
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
+      first.toSource firstValid term firstMembership
   · intro equation membership
     simp [secondEquations] at membership
   · intro rewrite membership
@@ -180,10 +180,10 @@ def reordered : CalculusLanguageDef where
   equations := []
   rewrites := []
 
-private theorem authored_valid : authored.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+private theorem authored_valid : authored.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [authored, carrier, firstTerm, secondTerm, TypeDecl.plain,
-      LanguageDef.typeNames]
+      LanguageDef.Source.typeNames]
 
 private theorem reorderedRows :
     ConstructorPermutation authored reordered where
@@ -197,7 +197,7 @@ private theorem reorderedRows :
   conversion := rfl
 
 /-- A genuine row permutation retains structural validity. -/
-theorem reordered_valid : reordered.toLanguageDef.validate = [] :=
+theorem reordered_valid : reordered.toSource.validate = [] :=
   reorderedRows.target_validate_of_constructorOnly rfl rfl authored_valid
 
 def dropped : CalculusLanguageDef where

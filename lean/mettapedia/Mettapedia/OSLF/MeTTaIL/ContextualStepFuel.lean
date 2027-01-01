@@ -18,7 +18,7 @@ namespace Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Syntax Match
 
 theorem premiseStepUsing_mono_reduction
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {first second : Pattern → List Pattern}
     (inclusion : ∀ source, first source ⊆ second source)
     (bindings : Bindings) (premise : Premise) :
@@ -45,7 +45,7 @@ theorem premiseStepUsing_mono_reduction
     exact Engine.forAllStep_mono (fun inner => bodyMono inner) bindings _ _
 
 theorem premisesUsing_mono_reduction
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {first second : Pattern → List Pattern}
     (inclusion : ∀ source, first source ⊆ second source)
     (premises : List Premise) (bindings : Bindings) :
@@ -60,7 +60,7 @@ theorem premisesUsing_mono_reduction
     exact ⟨middle, premiseStepUsing_mono_reduction inclusion _ _ head, ih _ tail⟩
 
 theorem applyRuleUsing_mono_reduction
-    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {first second : Pattern → List Pattern}
     (inclusion : ∀ source, first source ⊆ second source)
     (rule : RewriteRule) (source : Pattern) :
@@ -73,7 +73,7 @@ theorem applyRuleUsing_mono_reduction
     premisesUsing_mono_reduction inclusion _ _ premises, outputEq⟩
 
 theorem rewriteAt_subset_succ (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (fuel : Nat) (source : Pattern) :
+    (lang : LanguageDef.Source) (fuel : Nat) (source : Pattern) :
     rewriteAt base lang fuel source ⊆ rewriteAt base lang (fuel + 1) source := by
   induction fuel generalizing source with
   | zero => simp [rewriteAt]
@@ -84,7 +84,7 @@ theorem rewriteAt_subset_succ (base : BasePremiseEvaluator)
     exact ⟨rule, available, applyRuleUsing_mono_reduction ih _ _ step⟩
 
 theorem rewriteAt_mono_fuel (base : BasePremiseEvaluator)
-    (lang : LanguageDef) {first second : Nat} (le : first ≤ second)
+    (lang : LanguageDef.Source) {first second : Nat} (le : first ≤ second)
     (source : Pattern) :
     rewriteAt base lang first source ⊆ rewriteAt base lang second source := by
   induction le with
@@ -93,20 +93,20 @@ theorem rewriteAt_mono_fuel (base : BasePremiseEvaluator)
     intro output member
     exact rewriteAt_subset_succ base lang fuel source (ih member)
 
-theorem StepAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem StepAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {first second : Nat} {source target : Pattern}
     (step : StepAt base lang first source target) (le : first ≤ second) :
     StepAt base lang second source target := by
   apply mem_rewriteAt_iff_stepAt.mp
   exact rewriteAt_mono_fuel base lang le source (mem_rewriteAt_iff_stepAt.mpr step)
 
-theorem PremiseAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem PremiseAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {first second : Nat} {initial final : Bindings} {premise : Premise}
     (evidence : PremiseAt base lang first initial premise final) (le : first ≤ second) :
     PremiseAt base lang second initial premise final :=
   evidence.imp (fun member => member) (fun member => member) fun step => step.mono_fuel le
 
-theorem PremisesAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem PremisesAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {first second : Nat} {initial final : Bindings} {premises : List Premise}
     (evidence : PremisesAt base lang first initial premises final) (le : first ≤ second) :
     PremisesAt base lang second initial premises final :=

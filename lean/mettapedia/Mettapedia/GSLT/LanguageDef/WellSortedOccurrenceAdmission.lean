@@ -117,7 +117,7 @@ theorem OneHoleContext.admissionProfileEquivalent_fill
 /-- Typed occurrence replacement transports the exact native open-pattern
 carrier, not merely its `HasType` component. -/
 theorem TypedAt.replace_openPatternWellSorted
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : Pattern} {context : OneHoleContext}
     {bound focusBound : List TypeExpr} {ambientType focusType : TypeExpr}
     (selected : TypedAt language free source context bound ambientType

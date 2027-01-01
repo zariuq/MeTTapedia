@@ -22,7 +22,7 @@ open Mettapedia.OSLF.NativeTypes.Semantics.Presheaf
 open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def generateLanguage (language : LanguageDef) : Except Pipeline.Issue Pipeline.Installed :=
+def generateLanguage (language : LanguageDef.Source) : Except Pipeline.Issue Pipeline.Installed :=
   Pipeline.generate (BindingPipeline.Controls.snapshot language) BindingPipeline.Controls.fragment
     BindingPipeline.Controls.fullLogic (fun _ => .star, fun _ => .star) []
 
@@ -39,7 +39,7 @@ def generateLanguage (language : LanguageDef) : Except Pipeline.Issue Pipeline.I
   | .accepted => pure ()
   | _ => throw (IO.userError "Generated formation certificate rejected")
 
-@[noinline] def runOne (language : LanguageDef) (position : Nat) : IO Unit := do
+@[noinline] def runOne (language : LanguageDef.Source) (position : Nat) : IO Unit := do
   IO.eprintln ("Generating " ++ language.name)
   let .ok installed := generateLanguage language
     | throw (IO.userError ("Indexed formation refused: " ++ language.name))
@@ -47,7 +47,7 @@ def generateLanguage (language : LanguageDef) : Except Pipeline.Issue Pipeline.I
     checkOne installed ⟨position, inRange⟩
   else throw (IO.userError "Generated index outside catalogue")
 
-@[noinline] def runFormation (language : LanguageDef) : IO Unit := do
+@[noinline] def runFormation (language : LanguageDef.Source) : IO Unit := do
   IO.eprintln ("Generating " ++ language.name)
   let .ok installed := generateLanguage language
     | throw (IO.userError ("Indexed formation refused: " ++ language.name))

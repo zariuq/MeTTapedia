@@ -17,11 +17,11 @@ namespace Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.GrammarDerives
 
-def ArgumentPrintable (language : LanguageDef) (literal : String → List Nat) (lexical : LexicalPrinter)
+def ArgumentPrintable (language : LanguageDef.Source) (literal : String → List Nat) (lexical : LexicalPrinter)
     (parameter : TermParam) (child : Pattern) : Prop :=
   ∃ name sort, parameter = .simple name (.base sort) ∧ ∃ text, print? language literal lexical sort child = some text
 
-theorem items_total (language : LanguageDef) (literal : String → List Nat) (lexical : LexicalPrinter)
+theorem items_total (language : LanguageDef.Source) (literal : String → List Nat) (lexical : LexicalPrinter)
     (row : GrammarRule) (items : List SyntaxItem) (parameters : List TermParam) (children : List Pattern)
     (layout : GrammarArgumentLayout.parameters? row items = some parameters)
     (arguments : List.Forall₂ (ArgumentPrintable language literal lexical) parameters children) :

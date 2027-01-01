@@ -20,7 +20,7 @@ open ConstructorEquality (sortedPattern)
 open ConstructorEquality.Wire (signature)
 open ConstructorEquality.Probe (sortOf)
 
-def sortedArm (l : LanguageDef) (a : Arm) : Bool :=
+def sortedArm (l : LanguageDef.Source) (a : Arm) : Bool :=
   match a.rule.left with
   | .apply h _ =>
     (signature l h).any fun (s,_) =>
@@ -29,11 +29,11 @@ def sortedArm (l : LanguageDef) (a : Arm) : Bool :=
       a.qs.all (fun q => sortedPattern (signature l) (sortOf a.rule) (sortOf a.rule q.input) q.target)
   | _ => false
 
-structure Checked (l : LanguageDef) where
+structure Checked (l : LanguageDef.Source) where
   program : ClosedPremises.Program l
   sorted : ∀ a ∈ program.arms, sortedArm l a = true
 
-def check (l : LanguageDef) : Except String (Checked l) := do
+def check (l : LanguageDef.Source) : Except String (Checked l) := do
   let program ← ClosedPremises.compile l
   match found : program.arms.find? (fun a => ! sortedArm l a) with
   | some a => throw s!"{a.rule.name}: a raw rule has a term outside its constructor sort"

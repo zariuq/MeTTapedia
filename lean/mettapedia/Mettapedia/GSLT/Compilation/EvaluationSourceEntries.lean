@@ -87,7 +87,7 @@ theorem flat_at {α β : Type} [DecidableEq α] (needle : α) (output : α → L
 /-- All other constructor entries, resume rows, returns and contractions
 are excluded from the complete Eval selector using only the source grammar
 and its ordinary validation. -/
-theorem eval_candidates {l : LanguageDef} {s : Spec} {code : Code}
+theorem eval_candidates {l : LanguageDef.Source} {s : Spec} {code : Code}
     (valid : l.validate = []) (emitted : emitFor l s false = .ok code) {g : GrammarRule} (declared : g ∈ l.terms) :
     (rawRows code).filter (fun r => (ControlShape.first ((layout l).eval g.category) g.label).admits r.left) =
       (controlRules (layout l) s g (slots s g)).take 1 := by
@@ -104,7 +104,7 @@ theorem eval_candidates {l : LanguageDef} {s : Spec} {code : Code}
     obtain ⟨⟨row,idx⟩,_,one⟩ := List.mem_flatMap.mp member
     obtain ⟨ty,_,rfl⟩ := List.mem_map.mp one
     simp [p,contractionRule,wrapRule,ControlShape.admits,reduce_ne_eval]
-  have unique := LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid
+  have unique := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid
   have just : (l.terms.flatMap (fun x => controlRules n s x (slots s x))).filter p =
         (controlRules n s g (slots s g)).take 1 := by
     rw [List.filter_flatMap]
@@ -120,7 +120,7 @@ theorem eval_candidates {l : LanguageDef} {s : Spec} {code : Code}
 
 /-- Every legal Eval input has exactly one raw candidate, with its input
 constructor and no premises, before the ordinary reader infers types. -/
-theorem eval_unique {l : LanguageDef} {s : Spec} {code : Code} (valid : l.validate = [])
+theorem eval_unique {l : LanguageDef.Source} {s : Spec} {code : Code} (valid : l.validate = [])
     (emitted : emitFor l s false = .ok code) {g : GrammarRule} (declared : g ∈ l.terms) :
     let n := layout l
     ∃ r, (rawRows code).filter (fun row => (ControlShape.first (n.eval g.category) g.label).admits row.left) = [r] ∧
@@ -129,7 +129,7 @@ theorem eval_unique {l : LanguageDef} {s : Spec} {code : Code} (valid : l.valida
   rw [eval_candidates valid emitted declared]
   exact source_entry s g (slots s g)
 
-private theorem choose_entry {l : LanguageDef} {s : Spec} {c : Code} (valid : l.validate = [])
+private theorem choose_entry {l : LanguageDef.Source} {s : Spec} {c : Code} (valid : l.validate = [])
     (emitted : emitFor l s false = .ok c) {g : GrammarRule} (declared : g ∈ l.terms)
     {r : RewriteRule} (head : (controlRules (layout l) s g (slots s g)).take 1 = [r])
     (emp : r.premises = []) :
@@ -145,7 +145,7 @@ open Administration (whole atSlot selectsLayout OperandView vars_rows operands k
 /-- Source-only symbolic admission of the complete initial control check
 on the raw output, for every validated grammar and every legal strict
 order, including genuine sort changes. -/
-theorem enter_checked {l : LanguageDef} {s : Spec} {c : Code} (valid : l.validate = [])
+theorem enter_checked {l : LanguageDef.Source} {s : Spec} {c : Code} (valid : l.validate = [])
     (emitted : emitFor l s false = .ok c) {g : GrammarRule} (declared : g ∈ l.terms) :
     StrictExecution.enterFor (SortedExecution.argumentSort g) s (layout l) {l with «rewrites» := rawRows c} g g.category = true := by
   let n := layout l

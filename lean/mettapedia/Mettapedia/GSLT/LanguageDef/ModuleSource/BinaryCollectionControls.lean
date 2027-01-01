@@ -65,8 +65,8 @@ def wrappedRow : Replacement :=
 def result (row : Replacement) : Value :=
   (elaborateReplacement sourceValue row).toOption.getD sourceValue
 
-def source : LanguageDef := flattenRaw "Source" sourceValue
-def target (row : Replacement) : LanguageDef := flattenRaw "Target" (result row)
+def source : LanguageDef.Source := flattenRaw "Source" sourceValue
+def target (row : Replacement) : LanguageDef.Source := flattenRaw "Target" (result row)
 def item : TypeExpr := .base "Item"
 def free : FreeTypeContext := fun _ => some item
 
@@ -292,7 +292,7 @@ theorem undeclared_flattening_keeps_nested_carrier :
 /-- The existing native checker realizes the generic lowered typing result.
 The object-pattern condition is the checker's actual domain, and is separate
 from declarative typing of explicit substitutions or open collection tails. -/
-theorem native_typed_returns {source target : LanguageDef} {old new : GrammarRule}
+theorem native_typed_returns {source target : LanguageDef.Source} {old new : GrammarRule}
     {parameterName carrierSort : String} {kind : CollType}
     (signature : Signature source target old new)
     (representation : Representation source target old new kind)
@@ -314,8 +314,8 @@ theorem native_typed_returns {source target : LanguageDef} {old new : GrammarRul
     Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.DeclarationTyping.check_has_type_returns
       target context bound (translated target old new kind pattern) expected state
 
-def authored : LanguageDef := BinaryCollectionJoin.language.toOption.getD (LanguageDef.empty "")
-def language : LanguageDef := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+def authored : LanguageDef.Source := BinaryCollectionJoin.language.toOption.getD (LanguageDef.Source.empty "")
+def language : LanguageDef.Source := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 
 #guard BinaryCollectionJoin.language.isOk
 #guard authored.toCore.isOk

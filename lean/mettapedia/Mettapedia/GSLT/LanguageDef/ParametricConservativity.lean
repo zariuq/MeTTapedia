@@ -98,11 +98,11 @@ theorem slots_arity {V} (σ : Parameter [] → Ty nullary V)
     simp only [slots, List.map_cons, ih, Field.arity_map, slot_arity]
     simp [mapArities, mapArity, Function.comp_def]
 
-variable {L : LanguageDef}
+variable {L : LanguageDef.Source}
 
 /-- The possible authored applications, including a bare collection of
 any length accepted by the original signature. -/
-inductive Site (L : LanguageDef) where
+inductive Site (L : LanguageDef.Source) where
   | term (r : GrammarRule) (member : r ∈ L.terms) (ordinary : ¬ UsesBareCollection r)
       {as : List (List TypeExpr × TypeExpr)} (scopes : ParameterScopes r.params as)
   | bare (r : GrammarRule) (member : r ∈ L.terms)
@@ -116,11 +116,11 @@ def entry : Site L → Scheme nullary Constructor
       ⟨[], .nil, ⟨r.label, List.replicate n ⟨name,[],embed e⟩, embed (.base r.category),
         r.syntaxPattern⟩⟩
 
-abbrev constructors (L : LanguageDef) : Schemes nullary Constructor := ⟨Site L,entry⟩
+abbrev constructors (L : LanguageDef.Source) : Schemes nullary Constructor := ⟨Site L,entry⟩
 
-abbrev signature (L : LanguageDef) := Constructor.signature (constructors L) Empty
+abbrev signature (L : LanguageDef.Source) := Constructor.signature (constructors L) Empty
 
-abbrev Op (L : LanguageDef) := Constructor.Operator (constructors L) Empty
+abbrev Op (L : LanguageDef.Source) := Constructor.Operator (constructors L) Empty
 
 theorem no_parameters (s : Site L) (x : Parameter (entry s).names) : False := by
   obtain ⟨n,h⟩ := x
@@ -152,7 +152,7 @@ theorem sendOp_arity {t : TypeExpr} (o : BindingSyntax.Operator L t) :
 
 /-- Every primitive of the ordinary syntax has its original binding arity
 over the embedded sorts. -/
-def inclusion (L : LanguageDef) : SigMor (signatureOf L) (signature L) where
+def inclusion (L : LanguageDef.Source) : SigMor (signatureOf L) (signature L) where
   sortMap := embed
   opMap o := ⟨sendOp o, sendOp_result o⟩
   carriesArity := sendOp_arity
@@ -195,7 +195,7 @@ theorem selected {t : TypeExpr} (o : (signature L).Op (embed t)) :
   exact moved (readOp o.val).2 _
 
 /-- All operations at an embedded result sort have a unique source. -/
-def reader (L : LanguageDef) : (inclusion L).OperatorReader where
+def reader (L : LanguageDef.Source) : (inclusion L).OperatorReader where
   read o := some (select o)
   projects := by
     intro t o p h
@@ -219,7 +219,7 @@ def project {Γ : List TypeExpr} {s : TypeExpr}
 
 /-- Original and parameter-free terms coincide bijectively at *every*
 ambient context. Both maps are executable. -/
-def terms (L : LanguageDef) (Γ : List TypeExpr) (s : TypeExpr) :
+def terms (L : LanguageDef.Source) (Γ : List TypeExpr) (s : TypeExpr) :
     Term (signatureOf L) Γ s ≃ Term (signature L) (Γ.map embed) (embed s) where
   toFun := (inclusion L).onTerm
   invFun := project
@@ -230,7 +230,7 @@ def terms (L : LanguageDef) (Γ : List TypeExpr) (s : TypeExpr) :
 
 /-- The extension is conservative also on terms with contextual
 metavariables. Every dependency list is taken through the same map. -/
-theorem schemas_bijective (L : LanguageDef) (metas : List (MetaArity (signatureOf L)))
+theorem schemas_bijective (L : LanguageDef.Source) (metas : List (MetaArity (signatureOf L)))
     (Γ : List TypeExpr) (s : TypeExpr) :
     Function.Bijective (((inclusion L).withMetas metas).onTerm (Γ := Γ) (s := s)) := by
   let F := inclusion L
@@ -244,7 +244,7 @@ theorem schemas_bijective (L : LanguageDef) (metas : List (MetaArity (signatureO
 
 /-- This covers the full ordinary closed sorting judgment, including
 named binders, variadic binders, substitutions and bare collections. -/
-theorem typed_iff (L : LanguageDef) (Γ : List TypeExpr) (p : Pattern) (s : TypeExpr) :
+theorem typed_iff (L : LanguageDef.Source) (Γ : List TypeExpr) (p : Pattern) (s : TypeExpr) :
     HasType L FreeTypeContext.empty Γ p s ↔
       ∃ t : Term (signature L) (Γ.map embed) (embed s),
         BindingSyntax.SourceReadback.check (project t) p = true := by

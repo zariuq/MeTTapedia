@@ -34,7 +34,7 @@ of complete occurrence lists. The original target and alternative position
 remain attached to the shifted occurrence. -/
 def shiftEvidence
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (fuel : Nat) (source answer : Pattern)
     (sameLists :
       rewriteAtOccurrences secondBase secondLanguage fuel source =
@@ -50,7 +50,7 @@ def shiftEvidence
 
 @[simp] theorem shiftEvidence_occurrence
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (fuel : Nat) (source answer : Pattern)
     (sameLists :
       rewriteAtOccurrences secondBase secondLanguage fuel source =
@@ -66,7 +66,7 @@ def shiftEvidence
 does not merge formerly different occurrences. -/
 theorem shiftEvidence_injective
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (fuel : Nat) (source answer : Pattern)
     (sameLists :
       rewriteAtOccurrences secondBase secondLanguage fuel source =
@@ -84,7 +84,7 @@ old preimage. In particular no new successful route is silently assumed to
 be a transported old route. -/
 theorem shiftEvidence_surjective
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (fuel : Nat) (source answer : Pattern)
     (sameLists :
       rewriteAtOccurrences secondBase secondLanguage fuel source =
@@ -113,7 +113,7 @@ theorem shiftEvidence_surjective
 faithfulness and completeness were proved for the list-level action. -/
 noncomputable def evidenceEquivOfShift
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (fuel : Nat) (source answer : Pattern)
     (sameLists :
       rewriteAtOccurrences secondBase secondLanguage fuel source =
@@ -131,7 +131,7 @@ noncomputable def evidenceEquivOfShift
 
 @[simp] theorem evidenceEquivOfShift_occurrence
     (firstBase secondBase : BasePremiseEvaluator)
-    (firstLanguage secondLanguage : LanguageDef)
+    (firstLanguage secondLanguage : LanguageDef.Source)
     (fuel : Nat) (source answer : Pattern)
     (sameLists :
       rewriteAtOccurrences secondBase secondLanguage fuel source =

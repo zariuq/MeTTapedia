@@ -33,7 +33,7 @@ def op (label : String) (params : List TermParam) (category : String := "Term") 
 
 def lit := Pattern.collection .hashSet [] (some "xs")
 
-def grammar := LanguageDef.ofCore "Scoped"
+def grammar := LanguageDef.Source.ofRows "Scoped"
   [.plain "Term",.plain "Pool",.plain "Other"]
   [op "A" [],op "Box" [.abstractionNamed (some "v") "body" (.arrow term term)],
     op "Tray" [.simple "items" setOf] "Pool",op "Shelf" [.simple "items" setOf] "Other",

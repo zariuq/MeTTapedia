@@ -21,8 +21,8 @@ namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredStages.Derived.Ordered
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Engine (RelationEnv)
 
-inductive Maps (v : View) (d : Phase) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) : Call → Prop
+inductive Maps (v : View) (d : Phase) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) : Call → Prop
   | node {c : Call} {i : Nat} {xs : List (List Mark)} :
       panels v E L c = some (i,xs) →
       panels v F K (d.send c) = some (d.image.plan.site i,d.deliver i xs) →
@@ -31,7 +31,7 @@ inductive Maps (v : View) (d : Phase) (E : RelationEnv) (L : LanguageDef)
 
 namespace Maps
 
-variable {v : View} {d e : Phase} {E F G : RelationEnv} {L K M : LanguageDef}
+variable {v : View} {d e : Phase} {E F G : RelationEnv} {L K M : LanguageDef.Source}
     {a c : Call} {i n m : Nat} {xs : List (List Mark)} {ms : List Mark}
 
 theorem received (h : Maps v d E L F K c) (seen : panels v E L c = some (i,xs)) :

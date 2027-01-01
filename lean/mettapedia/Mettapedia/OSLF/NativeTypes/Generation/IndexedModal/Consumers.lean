@@ -21,7 +21,7 @@ def sharedRule : RewriteRule :=
   {name := "Shared", typeContext := [("x", focus)], premises := [],
    left := .apply "Pair" [.fvar "x", .fvar "x"], right := .apply "Done" []}
 
-def sharedLanguage : LanguageDef :=
+def sharedLanguage : LanguageDef.Source :=
   {name := "SharedFocus", types := ["Focus", "Program"], terms :=
     [{label := "F0", category := "Focus", params := [], syntaxPattern := []},
      {label := "Pair", category := "Program", params :=
@@ -38,7 +38,7 @@ def underBinderSource : Pattern := .apply "Lam" [.lambda none
 def underBinderTarget : Pattern := .apply "Lam" [.lambda none (.bvar 0)]
 def relySource : Pattern := .apply "App" [.apply "App" [lambdaIdentity, lambdaIdentity], lambdaIdentity]
 
-def generate (language : LanguageDef) : Except Joined.Issue Joined.Installed :=
+def generate (language : LanguageDef.Source) : Except Joined.Issue Joined.Installed :=
   Joined.generate (BindingPipeline.Controls.snapshot language) BindingPipeline.Controls.fragment
     BindingPipeline.Controls.fullLogic (fun _ => .star, fun _ => .star) []
 

@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open ContextSubstitution (substitute substituteList_eq_map)
 open LanguageDef.WellSorted
 
-variable {l k : Syntax.LanguageDef} {free : FreeTypeContext}
+variable {l k : Syntax.LanguageDef.Source} {free : FreeTypeContext}
   {Γ Δ : List TypeExpr} {ps qs : List TermParam} {xs : List Pattern}
 
 def permits : TermParam → TermParam → Bool
@@ -116,7 +116,7 @@ theorem atInputs {x : Pattern} {s : TypeExpr}
 nodes use the ordinary checker, whose binder and collection rules
 already account for local variables. -/
 mutual
-def check (k : Syntax.LanguageDef) (ps : List TermParam) (Δ : List TypeExpr) :
+def check (k : Syntax.LanguageDef.Source) (ps : List TermParam) (Δ : List TypeExpr) :
     Pattern → TypeExpr → Bool
   | .apply op args,s => k.terms.any fun r =>
     op == r.label && s == .base r.category && !usesBareCollection? r &&
@@ -124,7 +124,7 @@ def check (k : Syntax.LanguageDef) (ps : List TermParam) (Δ : List TypeExpr) :
   | x,s => checkHasType k .empty Δ x s
 termination_by structural x _ => x
 
-def fields (k : Syntax.LanguageDef) (ps : List TermParam) (Δ : List TypeExpr) :
+def fields (k : Syntax.LanguageDef.Source) (ps : List TermParam) (Δ : List TypeExpr) :
     List Pattern → List TermParam → Bool
   | [],[] => true
   | x :: more,p :: rest =>

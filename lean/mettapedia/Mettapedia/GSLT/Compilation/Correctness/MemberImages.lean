@@ -115,7 +115,7 @@ open ReferenceStep Match Engine
 
 /-- An ordered traversal keeps a witness for each element. The local
 binding returned by its body does not enter the next element. -/
-theorem witnesses {input : Inputs} {env : RelationEnv} {l : LanguageDef} {sites : Frame}
+theorem witnesses {input : Inputs} {env : RelationEnv} {l : LanguageDef.Source} {sites : Frame}
     {bs : Bindings} {x : String} {body : Premise} {mode : InternalBoundaryPolicy}
     {ws : List Witness} :
     Inputs.ForAllValid input env l sites bs x body xs ws mode ↔
@@ -160,7 +160,7 @@ private theorem pairs {R : Pattern → E → Prop} {ws : List E} (h : List.Foral
 /-- A proof of each mapped premise suffices for the actual universal
 premise. The map can fuse two set slots. Only the chosen image witnesses
 occur in the new proof. -/
-theorem forAll {i j : Inputs} {u v : RelationEnv} {l m : LanguageDef} {a b : Frame}
+theorem forAll {i j : Inputs} {u v : RelationEnv} {l m : LanguageDef.Source} {a b : Frame}
     {bs cs : Bindings} {x y : String} {p q : Premise} {s t : InternalBoundaryPolicy}
     {ws : List Witness} (f : Pattern → Pattern) (g : Pattern → Witness → Witness)
     (source : Inputs.ForAllValid i u l a bs x p xs ws s)

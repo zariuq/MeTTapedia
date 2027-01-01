@@ -29,7 +29,7 @@ open ConversionReads (Ports)
 
 open Converting (Request Ready)
 
-variable {I J R : Type} {L K : LanguageDef} {idx : I → Nat}
+variable {I J R : Type} {L K : LanguageDef.Source} {idx : I → Nat}
 
 mutual
 theorem retains : ∀ (w : Receipt I) {t : Receipt I},

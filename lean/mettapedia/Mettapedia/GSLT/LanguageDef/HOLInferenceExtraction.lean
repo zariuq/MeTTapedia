@@ -48,19 +48,19 @@ def hol4ValidatedDefinition? : Option ValidatedCalculusLanguageDef :=
   validatedDefinition? hol4EvidenceProfile hol4LcfKernel hol4Logic.1
 
 def extractedEvidenceArity? (profile : EvidenceProfile)
-    (language : LanguageDef) : Option (List Nat) := do
+    (language : LanguageDef.Source) : Option (List Nat) := do
   let rules ← language.rewrites.mapM (extractRule? profile language)
   pure <| rules.map (·.evidencePremises.length)
 
 def extractedSideArity? (profile : EvidenceProfile)
-    (language : LanguageDef) : Option (List Nat) := do
+    (language : LanguageDef.Source) : Option (List Nat) := do
   let rules ← language.rewrites.mapM (extractRule? profile language)
   pure <| rules.map (·.sidePremises.length)
 
 /-- Check every authored generated rule, including its ordered premises and
 conclusion, against the proved source/checker instantiation fragment. -/
 def extractedRulesInBindingFragment? (profile : EvidenceProfile)
-    (language : LanguageDef) : Option Bool := do
+    (language : LanguageDef.Source) : Option Bool := do
   let rules ← language.rewrites.mapM (extractRule? profile language)
   pure <| rules.all fun extraction =>
     (RuleSchema.patterns extraction.schema).all

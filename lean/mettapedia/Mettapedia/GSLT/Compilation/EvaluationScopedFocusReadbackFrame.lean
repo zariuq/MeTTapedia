@@ -17,7 +17,7 @@ open ScopedEncoding (Scope BindingContext BindingFrame fillContext argumentsAt a
 open EvaluationScopedSchemaTerms (toFamily toFamilyArgs toListSchema list_args_roundtrip object)
 open EvaluationScopedSchemaInstantiation (address)
 open Control.AuthoredEvaluation (Spec)
-variable {l : LanguageDef} {r : RewriteRule} {d : RuleBindingSpec}
+variable {l : LanguageDef.Source} {r : RewriteRule} {d : RuleBindingSpec}
 
 local instance {S : Signature} : Quiver (Scope S) := ScopedEncoding.bindingFrameQuiver S
 

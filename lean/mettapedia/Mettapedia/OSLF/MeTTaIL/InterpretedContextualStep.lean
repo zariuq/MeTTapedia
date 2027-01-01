@@ -9,7 +9,7 @@ public import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
 The five-field language authors rule syntax and premises.  Matching and
 contractum instantiation are interpretation choices: the ordinary syntactic
 interpretation is canonical, while an admitted reflection profile can supply
-a different interpretation without becoming a field of `LanguageDef`.
+a different interpretation without becoming a field of `LanguageDef.Source`.
 
 This module parameterizes both the executable contextual compiler and its
 inductive specification by that choice and proves them extensionally equal.
@@ -29,8 +29,8 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-- The two operations required to interpret an authored rewrite schema. -/
 structure RuleInterpretation where
-  matchRule : LanguageDef → RewriteRule → Pattern → List Bindings
-  instantiateRule : LanguageDef → RewriteRule → Bindings → Pattern
+  matchRule : LanguageDef.Source → RewriteRule → Pattern → List Bindings
+  instantiateRule : LanguageDef.Source → RewriteRule → Bindings → Pattern
 
 namespace RuleInterpretation
 
@@ -49,14 +49,14 @@ def reflection (profile : ReflectionProfile) : RuleInterpretation where
     applyBindingsForRuleUsing profile rule bindings
 
 @[simp] theorem reflection_matchRule
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (rule : RewriteRule) (term : Pattern) :
     (reflection profile).matchRule language rule term =
       matchPatternForRuleUsing profile rule term :=
   rfl
 
 @[simp] theorem reflection_instantiateRule
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (rule : RewriteRule) (bindings : Bindings) :
     (reflection profile).instantiateRule language rule bindings =
       applyBindingsForRuleUsing profile rule bindings :=
@@ -67,7 +67,7 @@ end RuleInterpretation
 /-- Apply one rule with a supplied interpretation and recursive congruence. -/
 def applyRuleUsing
     (interpretation : RuleInterpretation)
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern)
     (rule : RewriteRule) (term : Pattern) : List Pattern :=
   (interpretation.matchRule language rule term).flatMap fun initialBindings =>
@@ -78,7 +78,7 @@ def applyRuleUsing
 /-- Fuel-indexed compilation of contextual reduction under an interpretation. -/
 def rewriteAt
     (interpretation : RuleInterpretation)
-    (base : BasePremiseEvaluator) (language : LanguageDef) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Nat → Pattern → List Pattern
   | 0, _ => []
   | fuel + 1, term =>
@@ -90,7 +90,7 @@ mutual
   /-- Evidence for one premise at a fixed interpreted recursive depth. -/
   inductive PremiseAt
       (interpretation : RuleInterpretation)
-      (base : BasePremiseEvaluator) (language : LanguageDef) :
+      (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       Nat → Bindings → Premise → Bindings → Prop where
     | freshness {bindings result : Bindings} {condition : FreshnessCondition} :
         result ∈ base language bindings (.freshness condition) →
@@ -131,7 +131,7 @@ mutual
   order, with the parameter bound to the element. -/
   inductive ForAllAt
       (interpretation : RuleInterpretation)
-      (base : BasePremiseEvaluator) (language : LanguageDef) :
+      (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       Nat → Bindings → String → Premise → List Pattern → Prop where
     | nil {fuel : Nat} {bindings : Bindings} {parameter : String} {body : Premise} :
         ForAllAt interpretation base language fuel bindings parameter body []
@@ -146,7 +146,7 @@ mutual
   /-- Evidence for an ordered list of interpreted premises. -/
   inductive PremisesAt
       (interpretation : RuleInterpretation)
-      (base : BasePremiseEvaluator) (language : LanguageDef) :
+      (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       Nat → Bindings → List Premise → Bindings → Prop where
     | nil (bindings : Bindings) :
         PremisesAt interpretation base language fuel bindings [] bindings
@@ -160,7 +160,7 @@ mutual
   /-- One interpreted authored-rule step at a bounded contextual depth. -/
   inductive StepAt
       (interpretation : RuleInterpretation)
-      (base : BasePremiseEvaluator) (language : LanguageDef) :
+      (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
       Nat → Pattern → Pattern → Prop where
     | rule
         {fuel : Nat} {source target : Pattern} {rule : RewriteRule}
@@ -174,7 +174,7 @@ mutual
 end
 
 theorem PremiseAt.scopedRoot_iff_congruence {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {depth : Nat} {initial final : Match.Bindings} {step : ScopedStepPremise} (empty : step.binders = []) :
     PremiseAt interpretation base language depth initial (.scopedStep step) final ↔
       PremiseAt interpretation base language depth initial (.congruence step.source step.target) final := by
@@ -188,13 +188,13 @@ theorem PremiseAt.scopedRoot_iff_congruence {interpretation : RuleInterpretation
 
 /-- The least finite contextual relation under an explicit interpretation. -/
 def Step (interpretation : RuleInterpretation)
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (source target : Pattern) : Prop :=
   ∃ fuel, StepAt interpretation base language fuel source target
 
 /-- **Evidence for a quantified body** is evidence at each element. -/
 theorem forAllAt_iff {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {fuel : Nat}
     {bindings : Bindings} {parameter : String} {body : Premise} :
     ∀ {elements : List Pattern},
       ForAllAt interpretation base language fuel bindings parameter body elements ↔
@@ -218,7 +218,7 @@ theorem forAllAt_iff {interpretation : RuleInterpretation}
 
 private theorem mem_premiseStepUsing_iff
     {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {fuel : Nat}
     {recursiveStep : Pattern → List Pattern}
     (recursiveExact : ∀ {source target},
       target ∈ recursiveStep source ↔
@@ -267,7 +267,7 @@ private theorem mem_premiseStepUsing_iff
 
 private theorem mem_premisesUsing_iff
     {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {fuel : Nat}
     {recursiveStep : Pattern → List Pattern}
     (recursiveExact : ∀ {source target},
       target ∈ recursiveStep source ↔
@@ -300,7 +300,7 @@ private theorem mem_premisesUsing_iff
 /-- The interpreted compiler and its independent bounded relation agree. -/
 theorem mem_rewriteAt_iff_stepAt
     {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : Nat}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source} {fuel : Nat}
     {source target : Pattern} :
     target ∈ rewriteAt interpretation base language fuel source ↔
       StepAt interpretation base language fuel source target := by
@@ -343,7 +343,7 @@ theorem mem_rewriteAt_iff_stepAt
 contextual compiler at every finite recursive depth.  This is an operational
 compiler theorem; it does not define a second OSLF construction. -/
 theorem rewriteAt_syntactic_eq_contextual
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (fuel : Nat) (source : Pattern) :
     rewriteAt .syntactic base language fuel source =
       Mettapedia.OSLF.MeTTaIL.ContextualStep.rewriteAt
@@ -369,7 +369,7 @@ theorem rewriteAt_syntactic_eq_contextual
 /-- The least relational syntactic interpretation is exactly the core
 contextual relation. -/
 theorem step_syntactic_iff_contextual
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (source target : Pattern) :
     Step .syntactic base language source target ↔
       Mettapedia.OSLF.MeTTaIL.ContextualStep.Step
@@ -389,7 +389,7 @@ theorem step_syntactic_iff_contextual
 /-- A single authored congruence premise lifts one interpreted recursive step. -/
 theorem step_of_single_congruence_rule
     {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {rule : RewriteRule} {source target : Pattern}
     {initialBindings finalBindings premiseBindings : Bindings}
     {premiseSource premiseTarget candidate : Pattern}

@@ -89,7 +89,7 @@ abbrev publicInferences (D : ValidatedCalculusLanguageDef) : InferenceTheory :=
 /-- Compile a stage from its actual calculus declaration and underlying
 language, retaining every premise and side condition. -/
 theorem authored (X : Object) :
-    read? X.definition.val.toLanguageDef X.authoredSource = some (compile X.definition) := by
+    read? X.definition.val.toSource X.authoredSource = some (compile X.definition) := by
   rw [AuthoredExtensions.read_eq]
   simp [LanguageDef.CalculusExtension.admit?, X.authoredSource_recovers,
     LanguageDef.CalculusLanguageDef.validate?, X.definition.property]

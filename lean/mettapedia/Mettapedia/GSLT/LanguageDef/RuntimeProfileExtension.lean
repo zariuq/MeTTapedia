@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 Runtime strategy, backend selection, and diagnostic controls do not identify
 the mathematical language being executed.  They therefore live in a separate
-dependent layer rather than in `LanguageDef`.  A setting that changes the
+dependent layer rather than in `LanguageDef.Source`.  A setting that changes the
 language's denotation is intentionally absent: such a parameter must elaborate
 to a different five-field language definition.
 -/
@@ -79,7 +79,7 @@ def ProfileAdmissible (profile : List RuntimeSetting) : Bool :=
   decide (profile.map (fun setting => setting.key)).Nodup &&
     profile.all fun setting => !setting.key.isEmpty
 
-abbrev AdmittedProfile (_language : LanguageDef) :=
+abbrev AdmittedProfile (_language : LanguageDef.Source) :=
   { profile : List RuntimeSetting // ProfileAdmissible profile = true }
 
 /-- The law-bearing authored GSLT for runtime-setting sequences. -/
@@ -89,7 +89,7 @@ def runtimeProfileAuthoringGSLT : DeclarationAuthoringGSLT RuntimeSetting :=
 def runtimeProfileDocumentGSLT : GSLT :=
   runtimeProfileAuthoringGSLT.authoring.theory
 
-def elaborateProfile? (language : LanguageDef)
+def elaborateProfile? (language : LanguageDef.Source)
     (source : DeclarationDocument RuntimeSettingSyntax) :
     Option (AdmittedProfile language) :=
   let profile := settingCodec.elaborate source
@@ -98,12 +98,12 @@ def elaborateProfile? (language : LanguageDef)
   else
     none
 
-def quoteProfile (language : LanguageDef)
+def quoteProfile (language : LanguageDef.Source)
     (profile : AdmittedProfile language) :
     DeclarationDocument RuntimeSettingSyntax :=
   settingCodec.quote profile.1
 
-def layer : CoGSLTLayer LanguageDef where
+def layer : CoGSLTLayer LanguageDef.Source where
   Fiber := AdmittedProfile
   sourceGSLT := fun _ => runtimeProfileDocumentGSLT
   elaborate := elaborateProfile?
@@ -120,13 +120,13 @@ def layer : CoGSLTLayer LanguageDef where
     intro language source target impossible
     exact False.elim impossible
 
-@[simp] theorem erase_attach (language : LanguageDef)
+@[simp] theorem erase_attach (language : LanguageDef.Source)
     (profile : AdmittedProfile language) :
     layer.erase (layer.attach language profile) = language :=
   rfl
 
-def exampleLanguage : LanguageDef :=
-  LanguageDef.empty "runtime-profile-example"
+def exampleLanguage : LanguageDef.Source :=
+  LanguageDef.Source.empty "runtime-profile-example"
 
 def deterministicSetting : RuntimeSetting :=
   { key := "scheduler"

@@ -102,54 +102,54 @@ open Presentation Presentation.Declaration
 open BindingSignatureEmbedding
 
 /-- Finite declaration positions determine structural native names. -/
-@[expose] def sortDeclName (language : LanguageDef) (position : Fin language.types.length) : DeclName :=
+@[expose] def sortDeclName (language : LanguageDef.Source) (position : Fin language.types.length) : DeclName :=
   .num (.str (.str .anonymous language.name) "GSLT.authored.sort") position.val
 
-def constructorDeclName (language : LanguageDef) (position : Fin language.terms.length) : DeclName :=
+def constructorDeclName (language : LanguageDef.Source) (position : Fin language.terms.length) : DeclName :=
   .num (.str (.str .anonymous language.name) "GSLT.authored.constructor") position.val
 
-theorem sortDeclName_injective (language : LanguageDef) :
+theorem sortDeclName_injective (language : LanguageDef.Source) :
     Function.Injective (sortDeclName language) := by
   intro first second same
   apply Fin.ext
   exact (Lean.Name.num.inj same).2
 
-theorem constructorDeclName_injective (language : LanguageDef) :
+theorem constructorDeclName_injective (language : LanguageDef.Source) :
     Function.Injective (constructorDeclName language) := by
   intro first second same
   apply Fin.ext
   exact (Lean.Name.num.inj same).2
 
-theorem constructor_ne_sort (language : LanguageDef)
+theorem constructor_ne_sort (language : LanguageDef.Source)
     (constructor : Fin language.terms.length) (sort : Fin language.types.length) :
     constructorDeclName language constructor ≠ sortDeclName language sort := by
   simp [constructorDeclName, sortDeclName]
 
 /-- Original decoded arrow carriers become actual native function types. -/
-def carrierType {language : LanguageDef} : NativeSignature.Carrier language → Tower.Tm 0
+def carrierType {language : LanguageDef.Source} : NativeSignature.Carrier language → Tower.Tm 0
   | .sort position => .const (sortDeclName language position)
   | .function domain codomain => closedArrow (carrierType domain) (carrierType codomain)
 
-def parameterTypes {language : LanguageDef} :
+def parameterTypes {language : LanguageDef.Source} :
     List (NativeSignature.Carrier language) → Tower.Tm 0 → Tower.Tm 0
   | [], result => result
   | parameter :: parameters, result =>
       closedArrow (carrierType parameter) (parameterTypes parameters result)
 
-def headerType {language : LanguageDef} (header : NativeSignature.Header language) : Tower.Tm 0 :=
+def headerType {language : LanguageDef.Source} (header : NativeSignature.Header language) : Tower.Tm 0 :=
   parameterTypes header.parameters (.const (sortDeclName language header.result))
 
 def sortEntry : Entry Tower.Head := ⟨.head (.sort Tower.zero), none⟩
 
-def headerEntry {language : LanguageDef} (header : NativeSignature.Header language) : Entry Tower.Head :=
+def headerEntry {language : LanguageDef.Source} (header : NativeSignature.Header language) : Entry Tower.Head :=
   ⟨headerType header, none⟩
 
-def sortDeclarations (language : LanguageDef) : List (DeclName × Entry Tower.Head) :=
+def sortDeclarations (language : LanguageDef.Source) : List (DeclName × Entry Tower.Head) :=
   List.ofFn (fun position => (sortDeclName language position, sortEntry))
 
 namespace Headers
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 def constructorDeclarations (source : NativeSignature.Installation language) :
     List (DeclName × Entry Tower.Head) :=
@@ -353,26 +353,26 @@ open Presentation Presentation.Declaration BindingSignatureEmbedding
 
 namespace Source
 
-abbrev CarrierSort (language : LanguageDef) := Fin language.types.length
+abbrev CarrierSort (language : LanguageDef.Source) := Fin language.types.length
 
-@[expose] def sortName (language : LanguageDef) (position : CarrierSort language) : String :=
+@[expose] def sortName (language : LanguageDef.Source) (position : CarrierSort language) : String :=
   language.types[position.val].name
 
-abbrev signature (language : LanguageDef) :=
+abbrev signature (language : LanguageDef.Source) :=
   (CurriedBindingLanguage.signature language).reindexSorts (sortName language)
 
-@[expose] def projection (language : LanguageDef) :=
+@[expose] def projection (language : LanguageDef.Source) :=
   (CurriedBindingLanguage.signature language).reindexProjection (sortName language)
 
-theorem sortName_injective {language : LanguageDef} (unique : language.typeNames.Nodup) :
+theorem sortName_injective {language : LanguageDef.Source} (unique : language.typeNames.Nodup) :
     Function.Injective (sortName language) := by
   intro first second same
   apply Fin.ext
-  apply (unique.getElem_inj_iff (hi := by simpa only [LanguageDef.typeNames, List.length_map] using first.isLt)
-    (hj := by simpa only [LanguageDef.typeNames, List.length_map] using second.isLt)).mp
-  simpa only [LanguageDef.typeNames, List.getElem_map, sortName] using same
+  apply (unique.getElem_inj_iff (hi := by simpa only [LanguageDef.Source.typeNames, List.length_map] using first.isLt)
+    (hj := by simpa only [LanguageDef.Source.typeNames, List.length_map] using second.isLt)).mp
+  simpa only [LanguageDef.Source.typeNames, List.getElem_map, sortName] using same
 
-theorem findSort_roundtrip {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem findSort_roundtrip {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     (sort : CarrierSort language) :
     NativeSignature.findSort? language (sortName language sort) = some sort := by
   obtain ⟨found, accepted⟩ := NativeSignature.findSort?_complete (language := language)
@@ -381,12 +381,12 @@ theorem findSort_roundtrip {language : LanguageDef} (unique : language.typeNames
   cases same
   exact accepted
 
-abbrev Operator (language : LanguageDef) := (sort : CarrierSort language) × (signature language).Op sort
+abbrev Operator (language : LanguageDef.Source) := (sort : CarrierSort language) × (signature language).Op sort
 
-def operatorIndex {language : LanguageDef} (operator : Operator language) :
+def operatorIndex {language : LanguageDef.Source} (operator : Operator language) :
     Fin language.terms.length := operator.2.original.index
 
-def operator? {language : LanguageDef} (admitted : BindingSemanticAdmission.Admitted language)
+def operator? {language : LanguageDef.Source} (admitted : BindingSemanticAdmission.Admitted language)
     (index : Fin language.terms.length) : Option (Operator language) :=
   match selected : NativeSignature.findSort? language language.terms[index.val].category with
   | none => none
@@ -398,11 +398,11 @@ def operator? {language : LanguageDef} (admitted : BindingSemanticAdmission.Admi
         (NativeSignature.findSort? language)
         (fun _ _ known => NativeSignature.findSort?_sound known) original).map (Sigma.mk result)
 
-def operators {language : LanguageDef} (admitted : BindingSemanticAdmission.Admitted language) :
+def operators {language : LanguageDef.Source} (admitted : BindingSemanticAdmission.Admitted language) :
     List (Operator language) :=
   (List.finRange language.terms.length).filterMap (operator? admitted)
 
-private theorem origin_ext {language : LanguageDef} {sort : String}
+private theorem origin_ext {language : LanguageDef.Source} {sort : String}
     {first second : CurriedBindingLanguage.Origin language sort}
     (same : first.index = second.index) : first = second := by
   rcases first with ⟨first, _, _⟩
@@ -410,7 +410,7 @@ private theorem origin_ext {language : LanguageDef} {sort : String}
   cases same
   rfl
 
-theorem operatorIndex_injective {language : LanguageDef} (unique : language.typeNames.Nodup) :
+theorem operatorIndex_injective {language : LanguageDef.Source} (unique : language.typeNames.Nodup) :
     Function.Injective (operatorIndex (language := language)) := by
   rintro ⟨firstSort, first⟩ ⟨secondSort, second⟩ same
   change first.original.index = second.original.index at same
@@ -422,7 +422,7 @@ theorem operatorIndex_injective {language : LanguageDef} (unique : language.type
   cases equal
   rfl
 
-theorem operator?_roundtrip {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem operator?_roundtrip {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     (admitted : BindingSemanticAdmission.Admitted language) (operator : Operator language) :
     operator? admitted (operatorIndex operator) = some operator := by
   rcases operator with ⟨sort, operator⟩
@@ -445,7 +445,7 @@ theorem operator?_roundtrip {language : LanguageDef} (unique : language.typeName
       (findSort_roundtrip unique) operator
     exact congrArg (Option.map (Sigma.mk sort)) lifted
 
-theorem operator_mem {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem operator_mem {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     (admitted : BindingSemanticAdmission.Admitted language) (operator : Operator language) :
     operator ∈ operators admitted := by
   exact List.mem_filterMap.mpr ⟨operatorIndex operator, List.mem_finRange _,
@@ -470,7 +470,7 @@ private theorem binderSpine_names {type : TypeExpr} {domains : List String} {res
   | binder domain spine inductionHypothesis =>
       simp only [TypeExpr.baseNames, inductionHypothesis, List.cons_append, List.nil_append]
 
-private theorem admittedType_names {language : LanguageDef} {type : TypeExpr}
+private theorem admittedType_names {language : LanguageDef.Source} {type : TypeExpr}
     (formed : NativeSignature.AdmittedType language type) :
     ∀ name ∈ type.baseNames, ∃ position : CarrierSort language, sortName language position = name := by
   induction formed with
@@ -504,7 +504,7 @@ private theorem interpreted_slot_names {parameter : TermParam} {scope : List Str
       simpa [TypeExpr.baseNames, binderSpine_names spine,
         List.mem_append, List.mem_reverse, or_assoc, or_left_comm, or_comm] using member
 
-theorem arity_available {language : LanguageDef}
+theorem arity_available {language : LanguageDef.Source}
     (headers : ∀ index, NativeSignature.AdmittedHeader language index)
     {sort : String} (operator : (CurriedBindingLanguage.signature language).Op sort) :
     ∃ arity, ((CurriedBindingLanguage.signature language).arity operator).mapM
@@ -530,7 +530,7 @@ theorem arity_available {language : LanguageDef}
   simp [Binding.SortArityDecoder.decodeArity, boundDecoded, resultDecoded]
 
 
-theorem operator?_complete {language : LanguageDef}
+theorem operator?_complete {language : LanguageDef.Source}
     (headers : ∀ index, NativeSignature.AdmittedHeader language index)
     (admitted : BindingSemanticAdmission.Admitted language) (index : Fin language.terms.length) :
     ∃ operator, operator? admitted index = some operator := by
@@ -559,7 +559,7 @@ theorem operator?_complete {language : LanguageDef}
       cases missing
     · exact ⟨_, rfl⟩
 
-theorem operator?_index {language : LanguageDef}
+theorem operator?_index {language : LanguageDef.Source}
     (admitted : BindingSemanticAdmission.Admitted language)
     (index : Fin language.terms.length) (operator : Operator language)
     (accepted : operator? admitted index = some operator) : operatorIndex operator = index := by
@@ -574,7 +574,7 @@ theorem operator?_index {language : LanguageDef}
       (fun _ _ known => NativeSignature.findSort?_sound known) _ lifted decoded
     exact congrArg CurriedBindingLanguage.Origin.index original
 
-theorem operators_origins {language : LanguageDef}
+theorem operators_origins {language : LanguageDef.Source}
     (headers : ∀ index, NativeSignature.AdmittedHeader language index)
     (admitted : BindingSemanticAdmission.Admitted language) :
     (operators admitted).map operatorIndex = List.finRange language.terms.length := by
@@ -590,7 +590,7 @@ theorem operators_origins {language : LanguageDef}
         operator?_index admitted index operator accepted, inductionHypothesis]
 
 
-theorem operators_length {language : LanguageDef}
+theorem operators_length {language : LanguageDef.Source}
     (headers : ∀ index, NativeSignature.AdmittedHeader language index)
     (admitted : BindingSemanticAdmission.Admitted language) :
     (operators admitted).length = language.terms.length := by
@@ -604,26 +604,26 @@ theorem operators_length {language : LanguageDef}
   simpa only [List.length_finRange] using exactLength
 
 
-def context? (language : LanguageDef) (bound : List String) :
+def context? (language : LanguageDef.Source) (bound : List String) :
     Option (List (CarrierSort language)) := bound.mapM (NativeSignature.findSort? language)
 
-theorem context?_readback {language : LanguageDef} {bound : List String}
+theorem context?_readback {language : LanguageDef.Source} {bound : List String}
     {decoded : List (CarrierSort language)} (accepted : context? language bound = some decoded) :
     decoded.map (sortName language) = bound :=
   Binding.SortArityDecoder.mapM_sound (sortName language) (NativeSignature.findSort? language)
     (fun _ _ known => NativeSignature.findSort?_sound known) bound decoded accepted
 
-theorem context?_roundtrip {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem context?_roundtrip {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     (bound : List (CarrierSort language)) :
     context? language (bound.map (sortName language)) = some bound :=
   Binding.SortArityDecoder.mapM_roundtrip (sortName language) (NativeSignature.findSort? language)
     (findSort_roundtrip unique) bound
 
-@[expose] def readback {language : LanguageDef} {bound : Binding.Ctx (signature language)}
+@[expose] def readback {language : LanguageDef.Source} {bound : Binding.Ctx (signature language)}
     {sort : CarrierSort language} (term : Binding.Term (signature language) bound sort) : Pattern :=
   CurriedBindingLanguage.toPattern ((projection language).onTerm term)
 
-theorem readback_typed {language : LanguageDef} {bound : Binding.Ctx (signature language)}
+theorem readback_typed {language : LanguageDef.Source} {bound : Binding.Ctx (signature language)}
     {sort : CarrierSort language} (term : Binding.Term (signature language) bound sort) :
     Mettapedia.GSLT.LanguageDef.WellSorted.HasType language
       Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty
@@ -631,7 +631,7 @@ theorem readback_typed {language : LanguageDef} {bound : Binding.Ctx (signature 
       (readback term) (.base (sortName language sort)) :=
   CurriedBindingLanguage.toPattern_typed ((projection language).onTerm term)
 
-theorem readback_parsed {language : LanguageDef}
+theorem readback_parsed {language : LanguageDef.Source}
     (binding : BindingSemanticAdmission.Admitted language)
     (labels : (language.terms.map (·.label)).Nodup)
     {bound : Binding.Ctx (signature language)} {sort : CarrierSort language}
@@ -642,7 +642,7 @@ theorem readback_parsed {language : LanguageDef}
   CurriedBindingLanguage.SourceChecking.parse?_printed binding labels ((projection language).onTerm term)
 
 
-theorem reindex_original_complete {language : LanguageDef}
+theorem reindex_original_complete {language : LanguageDef.Source}
     (unique : language.typeNames.Nodup)
     (headers : ∀ index, NativeSignature.AdmittedHeader language index)
     {bound : List (CarrierSort language)} {sort : CarrierSort language}
@@ -664,25 +664,25 @@ theorem reindex_original_complete {language : LanguageDef}
   · exact ⟨_, rfl⟩
 
 
-theorem sort_declared {language : LanguageDef} (sort : CarrierSort language) :
+theorem sort_declared {language : LanguageDef.Source} (sort : CarrierSort language) :
     sortName language sort ∈ language.typeNames := by
   exact List.mem_map.mpr ⟨language.types[sort.val], List.getElem_mem sort.isLt, rfl⟩
 
-theorem findSort_declared {language : LanguageDef} {name : String} {sort : CarrierSort language}
+theorem findSort_declared {language : LanguageDef.Source} {name : String} {sort : CarrierSort language}
     (accepted : NativeSignature.findSort? language name = some sort) : name ∈ language.typeNames := by
   rw [← NativeSignature.findSort?_sound accepted]
   exact sort_declared sort
 
-theorem findSort_exists {language : LanguageDef} {name : String}
+theorem findSort_exists {language : LanguageDef.Source} {name : String}
     (declared : name ∈ language.typeNames) :
     ∃ sort, NativeSignature.findSort? language name = some sort := by
   obtain ⟨index, bound, same⟩ := List.mem_iff_getElem.mp declared
   have bound' : index < language.types.length := by
-    simpa only [LanguageDef.typeNames, List.length_map] using bound
+    simpa only [LanguageDef.Source.typeNames, List.length_map] using bound
   apply NativeSignature.findSort?_complete
-  exact ⟨⟨index, bound'⟩, by simpa only [LanguageDef.typeNames, List.getElem_map] using same⟩
+  exact ⟨⟨index, bound'⟩, by simpa only [LanguageDef.Source.typeNames, List.getElem_map] using same⟩
 
-theorem context?_complete {language : LanguageDef} {bound : List String}
+theorem context?_complete {language : LanguageDef.Source} {bound : List String}
     (declared : ∀ name ∈ bound, name ∈ language.typeNames) :
     ∃ decoded, context? language bound = some decoded :=
   mapM_exists (NativeSignature.findSort? language) bound (fun name member => findSort_exists (declared name member))
@@ -691,11 +691,11 @@ theorem context?_complete {language : LanguageDef} {bound : List String}
 end Source
 
 
-def names (language : LanguageDef) : BindingSignatureEmbedding.Names (Source.signature language) where
+def names (language : LanguageDef.Source) : BindingSignatureEmbedding.Names (Source.signature language) where
   sort := sortDeclName language
   operator := fun operator => constructorDeclName language operator.original.index
 
-private theorem carrier_source_injective {language : LanguageDef}
+private theorem carrier_source_injective {language : LanguageDef.Source}
     (unique : language.typeNames.Nodup) :
     Function.Injective (NativeSignature.Carrier.source (language := language)) := by
   intro first
@@ -726,12 +726,12 @@ private theorem spine_type {type : TypeExpr} {domains : List String} {result : S
   | result => rfl
   | binder domain spine inductionHypothesis => exact congrArg (TypeExpr.arrow (.base domain)) inductionHypothesis
 
-private def spineCarrier {language : LanguageDef} :
+private def spineCarrier {language : LanguageDef.Source} :
     List (Source.CarrierSort language) → Source.CarrierSort language → NativeSignature.Carrier language
   | [], result => .sort result
   | domain :: domains, result => .function (.sort domain) (spineCarrier domains result)
 
-private theorem spineCarrier_source {language : LanguageDef}
+private theorem spineCarrier_source {language : LanguageDef.Source}
     (domains : List (Source.CarrierSort language)) (result : Source.CarrierSort language) :
     (spineCarrier domains result).source = spineType (domains.map (Source.sortName language)) (Source.sortName language result) := by
   induction domains with
@@ -739,7 +739,7 @@ private theorem spineCarrier_source {language : LanguageDef}
   | cons domain domains inductionHypothesis =>
       exact congrArg (TypeExpr.arrow (.base (Source.sortName language domain))) inductionHypothesis
 
-private theorem telescopeType_append {language : LanguageDef}
+private theorem telescopeType_append {language : LanguageDef.Source}
     (first second : List (Source.CarrierSort language)) (result : Tower.Tm 0) :
     telescopeType (names language) (first ++ second) result =
       telescopeType (names language) second (telescopeType (names language) first result) := by
@@ -747,7 +747,7 @@ private theorem telescopeType_append {language : LanguageDef}
   | nil => rfl
   | cons sort first inductionHypothesis => exact inductionHypothesis _
 
-private theorem spineCarrier_type {language : LanguageDef}
+private theorem spineCarrier_type {language : LanguageDef.Source}
     (domains : List (Source.CarrierSort language)) (result : Source.CarrierSort language) :
     carrierType (spineCarrier domains result) = bindingType (names language) domains.reverse result := by
   induction domains with
@@ -759,7 +759,7 @@ private theorem spineCarrier_type {language : LanguageDef}
 
 /-- Original independently decoded parameter carriers agree with the native
 function telescope of their exact finite binding arity. -/
-theorem parameter_type {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem parameter_type {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     {parameter : TermParam} {scope : List String} {result : String}
     (meaning : BindingSemanticAdmission.ParameterMeaning parameter scope result)
     (carrier : NativeSignature.Carrier language)
@@ -775,7 +775,7 @@ theorem parameter_type {language : LanguageDef} (unique : language.typeNames.Nod
       ← ordered, List.reverse_reverse, resultRead]
   rw [carrier_source_injective unique sourceEqual, spineCarrier_type, List.reverse_reverse]
 
-private theorem parameterTypes_agree {language : LanguageDef} (unique : language.typeNames.Nodup)
+private theorem parameterTypes_agree {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     (parameters : List TermParam)
     (supported : ∀ parameter ∈ parameters, ∃ scope result,
       BindingSemanticAdmission.ParameterMeaning parameter scope result)
@@ -809,7 +809,7 @@ private theorem parameterTypes_agree {language : LanguageDef} (unique : language
 
 /-- The two independently constructed constructor types agree on the actual
 original decoded header, including all finite binding spines. -/
-theorem operator_type {language : LanguageDef} (source : NativeSignature.Installation language)
+theorem operator_type {language : LanguageDef.Source} (source : NativeSignature.Installation language)
     (unique : language.typeNames.Nodup) {sort : Source.CarrierSort language}
     (operator : (Source.signature language).Op sort) :
     headerType source.headers[Headers.constructorFor source operator.original.index] =
@@ -849,7 +849,7 @@ private theorem related_left {A B : Type} {relation : A → B → Prop}
       · exact ⟨_, first⟩
       · exact inductionHypothesis value inRest
 
-private theorem header_admitted {language : LanguageDef} {index : Fin language.terms.length}
+private theorem header_admitted {language : LanguageDef.Source} {index : Fin language.terms.length}
     {header : NativeSignature.Header language}
     (decoded : NativeSignature.decodeHeader? language index = some header) :
     NativeSignature.AdmittedHeader language index := by
@@ -861,7 +861,7 @@ private theorem header_admitted {language : LanguageDef} {index : Fin language.t
     exact ⟨carrier.source, interpreted, carrier.admitted⟩
   · exact ⟨header.result, correct.2⟩
 
-private theorem installation_admitted {language : LanguageDef}
+private theorem installation_admitted {language : LanguageDef.Source}
     (source : NativeSignature.Installation language) :
     ∀ index, NativeSignature.AdmittedHeader language index := by
   intro index
@@ -871,13 +871,13 @@ private theorem installation_admitted {language : LanguageDef}
 
 /-- Signature admission retains original header decoding, binder meanings
 and both authored name inventories. Rule and equation authority are separate. -/
-structure Installation (language : LanguageDef) where
+structure Installation (language : LanguageDef.Source) where
   original : NativeSignature.Installation language
   sortNames : language.typeNames.Nodup
   constructorNames : (language.terms.map (·.label)).Nodup
   binding : BindingSemanticAdmission.Admitted language
 
-def install? (language : LanguageDef) : Option (Installation language) :=
+def install? (language : LanguageDef.Source) : Option (Installation language) :=
   if sortNames : language.typeNames.Nodup then
     if constructorNames : (language.terms.map (·.label)).Nodup then
       if supported : BindingSemanticAdmission.check language = true then
@@ -888,7 +888,7 @@ def install? (language : LanguageDef) : Option (Installation language) :=
     else none
   else none
 
-theorem install?_complete {language : LanguageDef} (sortNames : language.typeNames.Nodup)
+theorem install?_complete {language : LanguageDef.Source} (sortNames : language.typeNames.Nodup)
     (constructorNames : (language.terms.map (·.label)).Nodup)
     (binding : BindingSemanticAdmission.Admitted language)
     (headers : ∀ index, NativeSignature.AdmittedHeader language index) :
@@ -899,7 +899,7 @@ theorem install?_complete {language : LanguageDef} (sortNames : language.typeNam
     dite_eq_left ((BindingSemanticAdmission.check_exact language).mpr binding), decoded]
   exact ⟨_, rfl⟩
 
-theorem install?_exact (language : LanguageDef) :
+theorem install?_exact (language : LanguageDef.Source) :
     (∃ installed, install? language = some installed) ↔
       language.typeNames.Nodup ∧ (language.terms.map (·.label)).Nodup ∧
       BindingSemanticAdmission.Admitted language ∧
@@ -911,16 +911,16 @@ theorem install?_exact (language : LanguageDef) :
   · rintro ⟨sortNames, constructorNames, binding, headers⟩
     exact install?_complete sortNames constructorNames binding headers
 
-theorem install?_complete_of_validate {language : LanguageDef}
+theorem install?_complete_of_validate {language : LanguageDef.Source}
     (valid : language.validate = []) (binding : BindingSemanticAdmission.Admitted language) :
     ∃ installed, install? language = some installed :=
-  install?_complete (LanguageDef.typeNames_nodup_of_validate_eq_nil language valid)
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) binding
+  install?_complete (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil language valid)
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil language valid) binding
     (BindingSemanticAdmission.admittedHeaders_of_validate valid binding)
 
 namespace Installation
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 def declarationList (installed : Installation language) :=
   Headers.declarationList installed.original
@@ -995,7 +995,7 @@ theorem schema_judgment (installed : Installation language)
   BindingSignatureEmbedding.Schema.compile_judgment installed.realization
     bodies environment valuation schema
 
-abbrev Parsed (language : LanguageDef) (bound : List (Source.CarrierSort language))
+abbrev Parsed (language : LanguageDef.Source) (bound : List (Source.CarrierSort language))
     (sort : Source.CarrierSort language) (pattern : Pattern) :=
   {term : Binding.Term (Source.signature language) bound sort // Source.readback term = pattern}
 
@@ -1110,7 +1110,7 @@ theorem source_readback_injective (installed : Installation language)
 
 /-- A named request retains its exact original scope and result sort while
 carrying the finite indices earned by declaration admission. -/
-structure NamedParsed (language : LanguageDef) (bound : List String) (sort : String)
+structure NamedParsed (language : LanguageDef.Source) (bound : List String) (sort : String)
     (pattern : Pattern) where
   context : List (Source.CarrierSort language)
   result : Source.CarrierSort language
@@ -1211,17 +1211,17 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
-abbrev Carrier (language : LanguageDef) := NativeSignature.Carrier language
+abbrev Carrier (language : LanguageDef.Source) := NativeSignature.Carrier language
 
-abbrev signature (language : LanguageDef) :=
+abbrev signature (language : LanguageDef.Source) :=
   (signatureOf language).reindexSorts (NativeSignature.Carrier.source (language := language))
 
-@[expose] def projection (language : LanguageDef) :=
+@[expose] def projection (language : LanguageDef.Source) :=
   (signatureOf language).reindexProjection (NativeSignature.Carrier.source (language := language))
 
-theorem decodeType_source {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem decodeType_source {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     (carrier : Carrier language) : NativeSignature.decodeType? language carrier.source = some carrier := by
   induction carrier with
   | sort position =>
@@ -1231,43 +1231,43 @@ theorem decodeType_source {language : LanguageDef} (unique : language.typeNames.
       simp only [NativeSignature.Carrier.source, NativeSignature.decodeType?, domainIH, codomainIH,
         Option.bind_eq_bind, Option.bind_some, pure]
 
-theorem carrier_source_injective {language : LanguageDef} (unique : language.typeNames.Nodup) :
+theorem carrier_source_injective {language : LanguageDef.Source} (unique : language.typeNames.Nodup) :
     Function.Injective (NativeSignature.Carrier.source (language := language)) := by
   intro first second same
   have decoded := congrArg (NativeSignature.decodeType? language) same
   exact Option.some.inj (by simpa only [decodeType_source unique] using decoded)
 
-def readback {language : LanguageDef} {bound : Binding.Ctx (signature language)}
+def readback {language : LanguageDef.Source} {bound : Binding.Ctx (signature language)}
     {sort : Carrier language} (term : Binding.Term (signature language) bound sort) : Pattern :=
   erase ((projection language).onTerm term)
 
-theorem readback_typed {language : LanguageDef} {bound : Binding.Ctx (signature language)}
+theorem readback_typed {language : LanguageDef.Source} {bound : Binding.Ctx (signature language)}
     {sort : Carrier language} (term : Binding.Term (signature language) bound sort) :
     Mettapedia.GSLT.LanguageDef.WellSorted.HasType language
       Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty
       (bound.map NativeSignature.Carrier.source) (readback term) sort.source :=
   erase_typed ((projection language).onTerm term)
 
-def operator? {language : LanguageDef} {result : Carrier language}
+def operator? {language : LanguageDef.Source} {result : Carrier language}
     (original : (signatureOf language).Op result.source) :
     Option ((signature language).Op result) :=
   (signatureOf language).reindexOperator? NativeSignature.Carrier.source
     (NativeSignature.decodeType? language) (fun _ _ known => NativeSignature.decodeType?_sound known) original
 
-theorem operator?_roundtrip {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem operator?_roundtrip {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     {result : Carrier language} (operator : (signature language).Op result) :
     operator? operator.original = some operator :=
   (signatureOf language).reindexOperator?_roundtrip NativeSignature.Carrier.source
     (NativeSignature.decodeType? language) (fun _ _ known => NativeSignature.decodeType?_sound known)
     (decodeType_source unique) operator
 
-def term? {language : LanguageDef} {bound : List (Carrier language)} {sort : Carrier language}
+def term? {language : LanguageDef.Source} {bound : List (Carrier language)} {sort : Carrier language}
     (original : Binding.Term (signatureOf language) (bound.map NativeSignature.Carrier.source) sort.source) :
     Option (Binding.Term (signature language) bound sort) :=
   (signatureOf language).reindexTerm? NativeSignature.Carrier.source (NativeSignature.decodeType? language)
     (fun _ _ known => NativeSignature.decodeType?_sound known) original
 
-theorem term?_readback {language : LanguageDef} {bound : List (Carrier language)} {sort : Carrier language}
+theorem term?_readback {language : LanguageDef.Source} {bound : List (Carrier language)} {sort : Carrier language}
     (original : Binding.Term (signatureOf language) (bound.map NativeSignature.Carrier.source) sort.source)
     (selected : Binding.Term (signature language) bound sort) (accepted : term? original = some selected) :
     (projection language).onTerm selected = original :=
@@ -1275,7 +1275,7 @@ theorem term?_readback {language : LanguageDef} {bound : List (Carrier language)
     (NativeSignature.decodeType? language) (fun _ _ known => NativeSignature.decodeType?_sound known)
     original selected accepted
 
-theorem term?_roundtrip {language : LanguageDef} (unique : language.typeNames.Nodup)
+theorem term?_roundtrip {language : LanguageDef.Source} (unique : language.typeNames.Nodup)
     {bound : List (Carrier language)} {sort : Carrier language}
     (selected : Binding.Term (signature language) bound sort) :
     term? ((projection language).onTerm selected) = some selected :=
@@ -1284,10 +1284,10 @@ theorem term?_roundtrip {language : LanguageDef} (unique : language.typeNames.No
     (decodeType_source unique) selected
 
 /-- The source constructor metadata selects its actual declaration row. -/
-def constructorIndex {language : LanguageDef} (rule : GrammarRule) (member : rule ∈ language.terms) :
+def constructorIndex {language : LanguageDef.Source} (rule : GrammarRule) (member : rule ∈ language.terms) :
     Fin language.terms.length := ⟨language.terms.idxOf rule, List.idxOf_lt_length_iff.mpr member⟩
 
-theorem constructorIndex_read {language : LanguageDef} (rule : GrammarRule) (member : rule ∈ language.terms) :
+theorem constructorIndex_read {language : LanguageDef.Source} (rule : GrammarRule) (member : rule ∈ language.terms) :
     language.terms[(constructorIndex rule member).val] = rule :=
   List.getElem_idxOf (List.idxOf_lt_length_iff.mpr member)
 
@@ -1387,7 +1387,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 private theorem singleton_scope {A : Type} (map : A → TypeExpr)
     {bound : List A} {domain : TypeExpr} (read : [domain] = bound.map map) :
@@ -1518,7 +1518,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 private theorem singleton_preimage {A B : Type} (map : A → B)
     {value : B} {values : List A} (read : [value] = values.map map) :
@@ -1631,7 +1631,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The original structural abstraction, with its actual decoded binding scope. -/
 def abstraction {bound : List (Carrier language)} {domain result : Carrier language}
@@ -1752,11 +1752,11 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- A virtual name for the shared derived identity program. It is never
 installed as a polymorphic constant declaration. -/
-def identityName (language : LanguageDef) : DeclName :=
+def identityName (language : LanguageDef.Source) : DeclName :=
   .str (.str .anonymous language.name) "GSLT.authored.identity"
 
 private theorem constructor_ne_identity (position : Fin language.terms.length) :
@@ -1802,7 +1802,7 @@ def virtualNames (source : NativeSignature.Installation language) : Names (signa
 
 /-- Only the shared program name expands. Actual finite constructor names
 retain their independently formed declarations. -/
-def expansion (language : LanguageDef) : ConstantExpansion.Bodies Tower.Head :=
+def expansion (language : LanguageDef.Source) : ConstantExpansion.Bodies Tower.Head :=
   fun name => if name = identityName language then ClosedOperators.Derived.identity else .const name
 
 /-- The primitive expansion law is proved from each original operation. -/
@@ -1983,7 +1983,7 @@ def repeatedOutput := (outputAssembly L repeatedRule repeatedSpec .right).walk
 def repeatedBodies : (index : Fin (metaArities (language := L) repeatedRule repeatedSpec).length) →
     Term (signatureOf L) ((metaArities repeatedRule repeatedSpec).get index).1
       ((metaArities repeatedRule repeatedSpec).get index).2 := caseDistinctBodies
-def repeatedLanguage : LanguageDef := { L with rewrites := [repeatedRule] }
+def repeatedLanguage : LanguageDef.Source := { L with rewrites := [repeatedRule] }
 
 
 /-- Independent source and target observations for the actual LetCase declarations. -/
@@ -2143,7 +2143,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- Independent admission for an actual used operator's argument scopes. -/
 def FunctionalArity {sort : TypeExpr} (operator : Operator language sort) : Prop :=
@@ -2151,7 +2151,7 @@ def FunctionalArity {sort : TypeExpr} (operator : Operator language sort) : Prop
     (∀ type ∈ slot.1, NativeSignature.AdmittedType language type) ∧
       NativeSignature.AdmittedType language slot.2
 
-abbrev operatorReader (language : LanguageDef) :=
+abbrev operatorReader (language : LanguageDef.Source) :=
   (signatureOf language).reindexOperatorReader NativeSignature.Carrier.source
     (NativeSignature.decodeType? language) (fun _ _ known => NativeSignature.decodeType?_sound known)
 
@@ -2262,11 +2262,11 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation Presentation.Declaration BindingSignatureEmbedding
 set_option autoImplicit false
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- Actual source declaration positions, with independently decoded dependency
 and result sorts. The original rule and its binding specification remain owners. -/
-structure RuleMetavariables (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) where
+structure RuleMetavariables (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) where
   entries : List (Binding.MetaArity (signature language))
   decoded : (metaArities (language := language) rule spec).mapM
     (Binding.SortArityDecoder.decodeArity (NativeSignature.decodeType? language)) = some entries
@@ -2275,7 +2275,7 @@ def RuleMetavariables.toInterface (metadata : RuleMetavariables language rule sp
     Binding.SortArityDecoder.Interface (NativeSignature.decodeType? language)
       (metaArities (language := language) rule spec) := ⟨metadata.entries, metadata.decoded⟩
 
-def ruleMetavariables? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+def ruleMetavariables? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
     Option (RuleMetavariables language rule spec) :=
   match decoded : (metaArities (language := language) rule spec).mapM
       (Binding.SortArityDecoder.decodeArity (NativeSignature.decodeType? language)) with
@@ -2296,7 +2296,7 @@ theorem RuleMetavariables.length (metadata : RuleMetavariables language rule spe
     (metaArities_length (language := language) rule spec)
 
 /-- Coverage is stated on the original meta-interface, before native decoding. -/
-def MetavariablesAdmitted (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) : Prop :=
+def MetavariablesAdmitted (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) : Prop :=
   ∀ entry ∈ metaArities (language := language) rule spec,
     (∀ type ∈ entry.1, NativeSignature.AdmittedType language type) ∧
       NativeSignature.AdmittedType language entry.2
@@ -2389,7 +2389,7 @@ theorem RuleMetavariables.parameterContext_formed (metadata : RuleMetavariables 
 
 
 /-- Rule positions and metavariable positions are separate structural tags. -/
-def RuleMetavariables.namePrefix (language : LanguageDef) (ruleIndex : Nat) : DeclName :=
+def RuleMetavariables.namePrefix (language : LanguageDef.Source) (ruleIndex : Nat) : DeclName :=
   .num (.str (.str .anonymous language.name) "GSLT.authored.metavariable") ruleIndex
 
 def RuleMetavariables.declarationName (metadata : RuleMetavariables language rule spec)
@@ -2568,7 +2568,7 @@ open Mettapedia.OSLF.NativeTypes.Generation
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation Presentation.Declaration BindingSignatureEmbedding
 set_option autoImplicit false
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 def RuleMetavariables.templateRules (metadata : RuleMetavariables language rule spec)
     (source : NativeSignature.Installation language) (ruleIndex : Nat)
@@ -2826,7 +2826,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 set_option autoImplicit false
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 private def castSchemaRows {source : Binding.Signature}
     {first second : List (Binding.MetaArity source)} (same : first = second)
@@ -2954,7 +2954,7 @@ def rule : RewriteRule := {
   name := "ScopedOutput", typeContext := [], premises := [.scopedStep step],
   left := .apply "Unit" [], right := .apply "Unit" [],
   bindings := some { dependencies := [] } }
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { Mettapedia.OSLF.NativeTypes.Instances.LetCase.language with rewrites := [rule] }
 
 def checks : List (String × Bool) := [
@@ -3017,7 +3017,7 @@ def rule (argument : Pattern) : RewriteRule := {
   name := "GroundDependency", typeContext := [("B", C)], premises := [],
   left := .apply "Let" [.apply "Return" [unit], .lambda none (.fvar "B")],
   right := .fvar "B", bindings := some (spec argument) }
-def language (argument : Pattern) : LanguageDef :=
+def language (argument : Pattern) : LanguageDef.Source :=
   { Mettapedia.OSLF.NativeTypes.Instances.LetCase.language with rewrites := [rule argument] }
 def ground? (source : Pattern) (sort : TypeExpr) :=
   groundOutputTerm? (language pair) (rule pair) (spec pair) .right [] source sort
@@ -3168,7 +3168,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation Presentation.Declaration BindingSignatureEmbedding
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- Read the actual parameter context position at the retained source row. -/
 def RuleMetavariables.sourceIndex (metadata : RuleMetavariables language rule spec)

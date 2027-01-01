@@ -98,7 +98,7 @@ theorem source'_switchable : source'.Switchable :=
 /-- **No translation homomorphic on pairs of non-empty stores** into any presentation with a parallel
 context rule, modulo its equations. -/
 theorem no_uniformTranslation_presentation' {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePremiseEvaluator}
-    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+    {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     {kind : Mettapedia.OSLF.MeTTaIL.Syntax.CollType} (has : HasParallelContextRule kind language)
     (ω : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
     IsEmpty (UniformTranslation source' (presentationCalculus base language kind ω)) :=

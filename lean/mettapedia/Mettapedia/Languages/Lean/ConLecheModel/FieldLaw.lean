@@ -14,8 +14,9 @@ the fields of a constructed value: a law the model must satisfy, which con-leche
 constructor values).
 
 **The law** (`FieldLaw`): for every single-constructor family `tn` of the environment, indexed or
-not, declared at `∀ Γ, Sort l`, with constructor `ctorNm` of type `∀ Δ, B`, at a use that
-instantiates its universe parameters by levels `ls` (read at values `us` of the use's own
+not, declared at a type that stands for `∀ Γ, Sort l` (`StandsFor`: it is written so, or a
+definition hides it and the model reads both alike), with constructor `ctorNm` of type `∀ Δ, B`,
+at a use that instantiates its universe parameters by levels `ls` (read at values `us` of the use's own
 universe parameters) and at arguments `args` fitting `Δ`, the reading of field `i` of the
 constructed value is the field, for every field the kernel's projection guard admits at that use
 (`projFieldAllowed pg structLvl fieldLvl`). As in the kernel, which tests the structure's actual
@@ -46,7 +47,8 @@ its use from the three.
 **The non-point field law** (`NonPointFieldLaw`): along a fit of the constructor's telescope, a
 reading of a field that is not the point is the field, with no guard. **The η law** (`EtaLaw`): a
 member of a structure-like family, where the family is a type, is the constructor at the
-parameters and its projections. The five laws together are `ProjLaws`.
+parameters and its projections. Neither, nor the point's construction, reads the sort of the
+family, so they ask nothing of its declared type. The five laws together are `ProjLaws`.
 
 **Controls.**
 * A hand model of the Prelude's `Prod`, its constructor building a pair chain and its projection
@@ -74,6 +76,9 @@ parameters and its projections. The five laws together are `ProjLaws`.
   that returns `{pt}` at every field is not the point and not the field (`badRead_fails`).
 * The η law: the hand model of `Nonempty` has it (`nonemptyModel_etaLaw`); the junk model of `Box`
   does not, at `Box Prop` (`junkBox_eta_fails`).
+* A type former declared at a definition: `S : Named` with `Named := Type` stands for `Type`
+  (`named_stands`) and not for `Prop` (`named_not_prop`), and the law reads its field
+  (`named_field`).
 -/
 
 @[expose] public section
@@ -92,20 +97,33 @@ universe u
 
 variable {V : Type u} [SetTheory V]
 
+/-- **What a declared type stands for**, as the model reads it at the levels `ns`: the type `T` has
+the value of the telescope `∀ Γ, Sort l`. -/
+def StandsFor (M : SModel V) (ns : List Nat) (T : Spec.Expr) (Γ : List Spec.Expr) (l : VLevel) :
+    Prop :=
+  M.evalS ns [] T = M.evalS ns [] (forallTel Γ (.sort l))
+
+/-- A type written as the telescope stands for it. -/
+theorem StandsFor.written {M : SModel V} {ns : List Nat} {Γ : List Spec.Expr} {l : VLevel} :
+    StandsFor M ns (forallTel Γ (.sort l)) Γ l :=
+  rfl
+
 /-- **The constructor-field law at a use, for the families with (`indexed`) or without
 indices**: at a use instantiating the family's universe parameters by `ls`, the projection
 reading recovers from a constructed value every field the kernel's projection guard admits at
-that use, the structure's sort there being the declared sort instantiated at `ls` (up to
-equivalence) and the field's sort one holding its domain at the fit. -/
+that use, the structure's sort there being the sort of the telescope its declared type stands for,
+instantiated at `ls` (up to equivalence), and the field's sort one holding its domain at the
+fit. -/
 def FieldLawAt (M : SModel V) (pg : ProjGuardPolicy) (E : Spec.Env) (indexed : Bool) : Prop :=
   ∀ {tn ctorNm : Lean.Name} {indU nP nI nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr},
-    E.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP nI nN allNms [ctorNm]
-      isRec isRefl uInd) →
+    {isRec isRefl uInd uCtor : Bool} {T : Spec.Expr} {Γ Δ : List Spec.Expr} {l : VLevel}
+    {B : Spec.Expr},
+    E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
     E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel Δ B) tn 0 nP nF uCtor) →
-    Γ.length = nP + nI → Δ.length = nP + nF → decide (nI ≠ 0) = indexed →
+    T.ArityForm indU (nP + nI) Γ l → Δ.length = nP + nF → decide (nI ≠ 0) = indexed →
     ∀ (ls : List VLevel), ls.length = ctorU → ∀ (us : List Nat),
-    ∀ (args : List V), FitsS (teleS M (ls.map (VLevel.eval us)) Δ []) args →
+    StandsFor M (ls.map (VLevel.eval us)) T Γ l → ∀ (args : List V),
+    FitsS (teleS M (ls.map (VLevel.eval us)) Δ []) args →
     ∀ i < nF, ∀ (structLvl fieldLvl : VLevel), structLvl ≈ l.inst ls →
       M.evalS (ls.map (VLevel.eval us)) (args.take (nP + i)).reverse
           (Δ.getD (nP + i) (.sort .zero)) ∈ˢ (univ (fieldLvl.eval us) : V) →
@@ -126,8 +144,8 @@ theorem fieldLawAt_indexed_of_noFields {M : SModel V} {pg : ProjGuardPolicy} {E 
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) → nI ≠ 0 →
       nF = 0) :
     FieldLawAt M pg E true := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B ht hc _ _ hix
-    ls _ us args _ i hi _ _ _ _ _
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Γ Δ l B ht hc _ _ hix
+    ls _ us _ args _ i hi _ _ _ _ _
   have hnI : nI ≠ 0 := by simpa using hix
   have := h ht hc hnI
   omega
@@ -284,15 +302,16 @@ at a use instantiating the family's universe parameters by `ls`, a member `x` of
 parameters `ps` and indices `is`, where the family there is a type of the structure's sort at the
 use (`l.inst ls`), projects at field `i` into the field's domain read at the parameters and the
 earlier projections of `x`, wherever the structure's sort at the use is never `Prop` under the
-policy or `x` is not the point. -/
+policy or `x` is not the point. The sort is that of the telescope the declared type stands for. -/
 def ProjTypeLawAt (M : SModel V) (pg : ProjGuardPolicy) (E : Spec.Env) (indexed : Bool) : Prop :=
   ∀ {tn ctorNm : Lean.Name} {indU nP nI nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr},
-    E.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP nI nN allNms [ctorNm]
-      isRec isRefl uInd) →
+    {isRec isRefl uInd uCtor : Bool} {T : Spec.Expr} {Γ Δ : List Spec.Expr} {l : VLevel}
+    {B : Spec.Expr},
+    E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
     E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel Δ B) tn 0 nP nF uCtor) →
-    Γ.length = nP + nI → Δ.length = nP + nF → decide (nI ≠ 0) = indexed →
-    ∀ (ls : List VLevel), ls.length = ctorU → ∀ (us : List Nat) (ps is : List V) (x : V),
+    T.ArityForm indU (nP + nI) Γ l → Δ.length = nP + nF → decide (nI ≠ 0) = indexed →
+    ∀ (ls : List VLevel), ls.length = ctorU → ∀ (us : List Nat),
+    StandsFor M (ls.map (VLevel.eval us)) T Γ l → ∀ (ps is : List V) (x : V),
     ps.length = nP → is.length = nI →
     appList (M.const tn (ls.map (VLevel.eval us))) (ps ++ is) ∈ˢ
       (univ ((l.inst ls).eval us) : V) →
@@ -314,8 +333,8 @@ theorem projTypeLawAt_indexed_of_noFields {M : SModel V} {pg : ProjGuardPolicy} 
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) → nI ≠ 0 →
       nF = 0) :
     ProjTypeLawAt M pg E true := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B ht hc _ _ hix
-    _ _ _ _ _ _ _ _ _ _ i hi _
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Γ Δ l B ht hc _ _ hix
+    _ _ _ _ _ _ _ _ _ _ _ i hi _
   have hnI : nI ≠ 0 := by simpa using hix
   have := h ht hc hnI
   omega
@@ -325,11 +344,10 @@ field**: where the point is a member of the family at a use, at parameters `ps` 
 the constructor applied to `ps` and fields along a fit of the constructor's declared telescope. -/
 def PointConstructedAt (M : SModel V) (E : Spec.Env) (indexed : Bool) : Prop :=
   ∀ {tn ctorNm : Lean.Name} {indU nP nI nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr},
-    E.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP nI nN allNms [ctorNm]
-      isRec isRefl uInd) →
+    {isRec isRefl uInd uCtor : Bool} {T : Spec.Expr} {Δ : List Spec.Expr} {B : Spec.Expr},
+    E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
     E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel Δ B) tn 0 nP nF uCtor) →
-    Γ.length = nP + nI → Δ.length = nP + nF → decide (nI ≠ 0) = indexed → 0 < nF →
+    Δ.length = nP + nF → decide (nI ≠ 0) = indexed → 0 < nF →
     ∀ (ls : List VLevel), ls.length = ctorU → ∀ (us : List Nat) (ps is : List V),
     ps.length = nP → is.length = nI →
     (pt : V) ∈ˢ appList (M.const tn (ls.map (VLevel.eval us))) (ps ++ is) →
@@ -350,7 +368,7 @@ theorem pointConstructedAt_indexed_of_noFields {M : SModel V} {E : Spec.Env}
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) → nI ≠ 0 →
       nF = 0) :
     PointConstructedAt M E true := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B ht hc _ _ hix hF
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Δ B ht hc _ hix hF
   have hnI : nI ≠ 0 := by simpa using hix
   have := h ht hc hnI
   omega
@@ -364,12 +382,13 @@ every use), and the fields nothing depends on do not reach the domain. -/
 theorem proj_pt_mem_of_fit {M : SModel V} {pg : ProjGuardPolicy} {E : Spec.Env} {indexed : Bool}
     (hFL : FieldLawAt M pg E indexed)
     {tn ctorNm : Lean.Name} {indU nP nI nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr}
-    (h1 : E.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+    {isRec isRefl uInd uCtor : Bool} {T : Spec.Expr} {Γ Δ : List Spec.Expr} {l : VLevel}
+    {B : Spec.Expr}
+    (h1 : E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (h2 : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel Δ B) tn 0 nP nF uCtor))
-    (hΓ : Γ.length = nP + nI) (hΔ : Δ.length = nP + nF) (hix : decide (nI ≠ 0) = indexed)
-    {ls : List VLevel} (hls : ls.length = ctorU) (us : List Nat) {ps fs : List V}
+    (hT : T.ArityForm indU (nP + nI) Γ l) (hΔ : Δ.length = nP + nF)
+    (hix : decide (nI ≠ 0) = indexed) {ls : List VLevel} (hls : ls.length = ctorU) (us : List Nat)
+    (hst : StandsFor M (ls.map (VLevel.eval us)) T Γ l) {ps fs : List V}
     (hps : ps.length = nP) (hfit : FitsS (teleS M (ls.map (VLevel.eval us)) Δ []) (ps ++ fs))
     (hpt : appList (M.const ctorNm (ls.map (VLevel.eval us))) (ps ++ fs) = pt)
     {i : Nat} (hi : i < nF)
@@ -392,7 +411,7 @@ theorem proj_pt_mem_of_fit {M : SModel V} {pg : ProjGuardPolicy} {E : Spec.Env} 
   have hread : ∀ m < nF, M.evalS (ls.map (VLevel.eval us)) (ps ++ fs.take m).reverse
       (Δ.getD (nP + m) (.sort .zero)) ∈ˢ (univ 0 : V) → M.proj tn m pt = fs.getD m empty := by
     intro m hm hdom
-    have h := hFL h1 h2 hΓ hΔ hix ls hls us (ps ++ fs) hfit m hm (l.inst ls) .zero
+    have h := hFL h1 h2 hT hΔ hix ls hls us hst (ps ++ fs) hfit m hm (l.inst ls) .zero
       (VLevel.equiv_def.mpr fun _ => rfl) (by rw [htake]; exact hdom)
       (.inr (VLevel.equiv_def.mpr fun _ => rfl))
     rw [hpt, hget] at h
@@ -454,12 +473,13 @@ theorem proj_mem_of_laws {M : SModel V} {pg : ProjGuardPolicy} {E : Spec.Env} {i
     (hT : ProjTypeLawAt M pg E indexed) (hFL : FieldLawAt M pg E indexed)
     (hP : PointConstructedAt M E indexed)
     {tn ctorNm : Lean.Name} {indU nP nI nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr}
-    (h1 : E.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+    {isRec isRefl uInd uCtor : Bool} {T : Spec.Expr} {Γ Δ : List Spec.Expr} {l : VLevel}
+    {B : Spec.Expr}
+    (h1 : E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (h2 : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel Δ B) tn 0 nP nF uCtor))
-    (hΓ : Γ.length = nP + nI) (hΔ : Δ.length = nP + nF) (hix : decide (nI ≠ 0) = indexed)
-    {ls : List VLevel} (hls : ls.length = ctorU) (us : List Nat) {ps is : List V} {x : V}
+    (hT' : T.ArityForm indU (nP + nI) Γ l) (hΔ : Δ.length = nP + nF)
+    (hix : decide (nI ≠ 0) = indexed) {ls : List VLevel} (hls : ls.length = ctorU) (us : List Nat)
+    (hst : StandsFor M (ls.map (VLevel.eval us)) T Γ l) {ps is : List V} {x : V}
     (hps : ps.length = nP) (his : is.length = nI)
     (hS : appList (M.const tn (ls.map (VLevel.eval us))) (ps ++ is) ∈ˢ
       (univ ((l.inst ls).eval us) : V))
@@ -476,14 +496,14 @@ theorem proj_mem_of_laws {M : SModel V} {pg : ProjGuardPolicy} {E : Spec.Env} {i
     M.proj tn i x ∈ˢ M.evalS (ls.map (VLevel.eval us))
       (ps ++ (List.range i).map fun j => M.proj tn j x).reverse (Δ.getD (nP + i) (.sort .zero)) := by
   by_cases hnp : projStructNeverProp pg (l.inst ls)
-  · exact hT h1 h2 hΓ hΔ hix ls hls us ps is x hps his hS hx i hi (.inl hnp)
+  · exact hT h1 h2 hT' hΔ hix ls hls us hst ps is x hps his hS hx i hi (.inl hnp)
   by_cases hxp : x = pt
   · subst hxp
     have hzero : fieldLvl ≈ VLevel.zero := hguard.resolve_left hnp
     rw [univ_eval_of_equiv_zero hzero, ← univ_zero] at hdom
-    obtain ⟨fs, hfit, hpt⟩ := hP h1 h2 hΓ hΔ hix (by omega) ls hls us ps is hps his hx
-    exact proj_pt_mem_of_fit hFL h1 h2 hΓ hΔ hix hls us hps hfit hpt hi (hdep hnp) hdom
-  · exact hT h1 h2 hΓ hΔ hix ls hls us ps is x hps his hS hx i hi (.inr hxp)
+    obtain ⟨fs, hfit, hpt⟩ := hP h1 h2 hΔ hix (by omega) ls hls us ps is hps his hx
+    exact proj_pt_mem_of_fit hFL h1 h2 hT' hΔ hix hls us hst hps hfit hpt hi (hdep hnp) hdom
+  · exact hT h1 h2 hT' hΔ hix ls hls us hst ps is x hps his hS hx i hi (.inr hxp)
 
 /-! ## The non-point field law and the η law
 
@@ -498,11 +518,10 @@ field `i` of the constructed value that is not the point is the field. A reading
 is not constrained, so the law needs no guard. -/
 def NonPointFieldLawAt (M : SModel V) (E : Spec.Env) (indexed : Bool) : Prop :=
   ∀ {tn ctorNm : Lean.Name} {indU nP nI nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr},
-    E.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP nI nN allNms [ctorNm]
-      isRec isRefl uInd) →
+    {isRec isRefl uInd uCtor : Bool} {T : Spec.Expr} {Δ : List Spec.Expr} {B : Spec.Expr},
+    E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
     E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel Δ B) tn 0 nP nF uCtor) →
-    Γ.length = nP + nI → Δ.length = nP + nF → decide (nI ≠ 0) = indexed →
+    Δ.length = nP + nF → decide (nI ≠ 0) = indexed →
     ∀ (ls : List VLevel), ls.length = ctorU → ∀ (us : List Nat) (args : List V),
     FitsS (teleS M (ls.map (VLevel.eval us)) Δ []) args → ∀ i < nF,
     M.proj tn i (appList (M.const ctorNm (ls.map (VLevel.eval us))) args) ≠ pt →
@@ -523,7 +542,7 @@ theorem nonPointFieldLawAt_indexed_of_noFields {M : SModel V} {E : Spec.Env}
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) → nI ≠ 0 →
       nF = 0) :
     NonPointFieldLawAt M E true := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B ht hc _ _ hix
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Δ B ht hc _ hix
     _ _ _ _ _ i hi _
   have hnI : nI ≠ 0 := by simpa using hix
   have := h ht hc hnI
@@ -534,11 +553,10 @@ the family at parameters, where the family there is a type, is the constructor a
 parameters and to the member's projections. -/
 def EtaLaw (M : SModel V) (E : Spec.Env) : Prop :=
   ∀ {tn ctorNm : Lean.Name} {indU nP nN ctorU nF : Nat} {allNms : List Lean.Name}
-    {isRefl uInd uCtor : Bool} {Γ Δ : List Spec.Expr} {l : VLevel} {B : Spec.Expr},
-    E.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP 0 nN allNms [ctorNm]
-      false isRefl uInd) →
+    {isRefl uInd uCtor : Bool} {T : Spec.Expr} {Δ : List Spec.Expr} {B : Spec.Expr},
+    E.lookup tn = some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd) →
     E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel Δ B) tn 0 nP nF uCtor) →
-    Γ.length = nP → Δ.length = nP + nF →
+    Δ.length = nP + nF →
     ∀ (ls : List VLevel), ls.length = indU → ∀ (us : List Nat) (ps : List V) (x : V),
     ps.length = nP → IsTy (appList (M.const tn (ls.map (VLevel.eval us))) ps) →
     x ∈ˢ appList (M.const tn (ls.map (VLevel.eval us))) ps →
@@ -618,8 +636,8 @@ theorem prodEnv_lookup (n : Lean.Name) : prodEnv.lookup n =
 theorem prodModel_fieldLaw (pg : ProjGuardPolicy) :
     FieldLaw (prodModel (V := V)) pg prodEnv := by
   suffices h : ∀ b, FieldLawAt (prodModel (V := V)) pg prodEnv b from ⟨h false, h true⟩
-  intro b tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B _ hc _ hΔ _
-    ls _ us args hfit i hi _ _ _ _ _
+  intro b tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Γ Δ l B _ hc _ hΔ _
+    ls _ us _ args hfit i hi _ _ _ _ _
   generalize ls.map (VLevel.eval us) = ns at hfit ⊢
   rw [prodEnv_lookup] at hc
   by_cases h1 : ctorNm = `Prod.mk
@@ -736,14 +754,14 @@ theorem boxModel_read {tn ctorNm : Lean.Name} {nP nF ctorU : Nat} {uCtor : Bool}
 /-- **The hand model of `Box` has the law**, at every use. -/
 theorem boxModel_fieldLaw (pg : ProjGuardPolicy) : FieldLaw (boxModel (V := V)) pg boxEnv := by
   suffices h : ∀ b, FieldLawAt (boxModel (V := V)) pg boxEnv b from ⟨h false, h true⟩
-  intro b tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B _ hc _ hΔ _
-    ls _ us args hfit i hi _ _ _ _ _
+  intro b tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Γ Δ l B _ hc _ hΔ _
+    ls _ us _ args hfit i hi _ _ _ _ _
   exact boxModel_read hc hΔ hfit hi
 
 /-- **Positive control: the hand model of `Box` has the non-point field law**, at every use. -/
 theorem boxModel_nonPointFieldLaw : NonPointFieldLaw (boxModel (V := V)) boxEnv := by
   suffices h : ∀ b, NonPointFieldLawAt (boxModel (V := V)) boxEnv b from ⟨h false, h true⟩
-  intro b tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B _ hc _ hΔ _
+  intro b tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Δ B _ hc hΔ _
     ls _ us args hfit i hi _
   exact boxModel_read hc hΔ hfit hi
 
@@ -789,7 +807,8 @@ theorem boxModel_val_at_one (pg : ProjGuardPolicy) {α a : V} (hα : α ∈ˢ (u
     simpa [SModel.evalS, mkTel, VLevel.eval] using hα
   exact (boxModel_fieldLaw pg).1 (tn := `Box) (ctorNm := `Box.mk) (Γ := [.sort (.param 0)])
     (Δ := mkTel) (l := .param 0) (B := .app (.const `Box [.param 0]) (.bvar 1))
-    boxEnv_lookup_Box boxEnv_lookup_mk rfl rfl rfl [.succ .zero] rfl [] [α, a] hfit 0
+    boxEnv_lookup_Box boxEnv_lookup_mk (.literal rfl) rfl rfl [.succ .zero] rfl [] .written [α, a]
+    hfit 0
     (by decide) (.succ .zero) (.succ .zero) (VLevel.equiv_def.mpr fun _ => rfl) hdom
     (box_use_admitted pg)
 
@@ -857,8 +876,8 @@ theorem junkBox_projType_fails (pg : ProjGuardPolicy) :
     rw [junkBox_empty]; exact mem_unitSet_iff.mpr rfl
   have := h (tn := `Box) (ctorNm := `Box.mk) (Γ := [.sort (.param 0)]) (Δ := mkTel)
     (l := .param 0) (B := .app (.const `Box [.param 0]) (.bvar 1))
-    boxEnv_lookup_Box boxEnv_lookup_mk rfl rfl rfl [.succ .zero] rfl [] [empty] [] pt rfl rfl hS hx
-    0 (by decide) (.inl (neverProp_one pg))
+    boxEnv_lookup_Box boxEnv_lookup_mk (.literal rfl) rfl rfl [.succ .zero] rfl [] .written [empty]
+    [] pt rfl rfl hS hx 0 (by decide) (.inl (neverProp_one pg))
   have hf : (junkBoxModel (V := V)).proj `Box 0 pt = pt := ConLeche.Sem.field_pt 1
   rw [hf] at this
   exact not_mem_empty _ (by simpa [SModel.evalS, mkTel] using this)
@@ -870,9 +889,9 @@ theorem junkBox_point_unconstructed :
   have hx : (pt : V) ∈ˢ appList ((junkBoxModel (V := V)).const `Box
       ([VLevel.succ .zero].map (VLevel.eval []))) ([empty] ++ []) := by
     rw [junkBox_empty]; exact mem_unitSet_iff.mpr rfl
-  obtain ⟨fs, hfit, -⟩ := h (tn := `Box) (ctorNm := `Box.mk) (Γ := [.sort (.param 0)])
-    (Δ := mkTel) (l := .param 0) (B := .app (.const `Box [.param 0]) (.bvar 1))
-    boxEnv_lookup_Box boxEnv_lookup_mk rfl rfl rfl (by decide) [.succ .zero] rfl [] [empty] []
+  obtain ⟨fs, hfit, -⟩ := h (tn := `Box) (ctorNm := `Box.mk) (Δ := mkTel)
+    (B := .app (.const `Box [.param 0]) (.bvar 1))
+    boxEnv_lookup_Box boxEnv_lookup_mk rfl rfl (by decide) [.succ .zero] rfl [] [empty] []
     rfl rfl hx
   match fs, hfit with
   | [a], ⟨_, ha, _⟩ => exact not_mem_empty a (by simpa [SModel.evalS, mkTel] using ha)
@@ -905,9 +924,9 @@ theorem junkBox_eta_fails : ¬ EtaLaw (junkBoxModel (V := V)) boxEnv := fun h =>
   have hty : IsTy (appList ((junkBoxModel (V := V)).const `Box
       ([VLevel.succ .zero].map (VLevel.eval []))) [univ 0]) := by
     rw [hS]; exact IsTy_of_mem_univ (unitSet_mem_univ 0)
-  have := h (tn := `Box) (ctorNm := `Box.mk) (Γ := [.sort (.param 0)]) (Δ := mkTel)
-    (l := .param 0) (B := .app (.const `Box [.param 0]) (.bvar 1))
-    boxEnv_lookup_Box boxEnv_lookup_mk rfl rfl [.succ .zero] rfl [] [univ 0] pt rfl hty hx
+  have := h (tn := `Box) (ctorNm := `Box.mk) (Δ := mkTel)
+    (B := .app (.const `Box [.param 0]) (.bvar 1))
+    boxEnv_lookup_Box boxEnv_lookup_mk rfl [.succ .zero] rfl [] [univ 0] pt rfl hty hx
   have hne : lamV (univ 0 : V) (fun a => boxVal a) ≠ pt :=
     lamV_ne_pt_of (empty_mem_univ 0) (boxVal_ne_pt (ne_pt_of_mem_univZero
       (univ_zero (V := V) ▸ empty_mem_univ 0)))
@@ -1000,13 +1019,13 @@ theorem mem_nonempty {n : Nat} {α x : V}
   · rw [ite_eq_right hα] at h
     exact absurd h (not_mem_empty _)
 
-/-- The one structure of the environment: `Nonempty`, declared at `Prop`, with one parameter, no
-index, and the constructor `Nonempty.intro`. -/
+/-- The one structure of the environment: `Nonempty`, with one parameter, no index, the constructor
+`Nonempty.intro`, and its declared type. -/
 theorem lookup_struct {tn ctorNm : Lean.Name} {indU nP nI nN : Nat} {allNms : List Lean.Name}
-    {isRec isRefl uInd : Bool} {Γ : List Spec.Expr} {l : VLevel}
-    (h : nonemptyEnv.lookup tn = some (.inductInfo tn indU (forallTel Γ (.sort l)) nP nI nN
-      allNms [ctorNm] isRec isRefl uInd)) (hΓ : Γ.length = nP + nI) :
-    tn = `Nonempty ∧ ctorNm = `Nonempty.intro ∧ nP = 1 ∧ nI = 0 ∧ l = .zero := by
+    {isRec isRefl uInd : Bool} {T : Spec.Expr}
+    (h : nonemptyEnv.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl
+      uInd)) :
+    tn = `Nonempty ∧ ctorNm = `Nonempty.intro ∧ nP = 1 ∧ nI = 0 ∧ T = nonemptyTy := by
   rw [nonemptyEnv_lookup] at h
   by_cases h1 : tn = `Nonempty.intro
   · rw [ite_eq_left h1] at h; cases h
@@ -1016,10 +1035,7 @@ theorem lookup_struct {tn ctorNm : Lean.Name} {indU nP nI nN : Nat} {allNms : Li
     simp only [Option.some.injEq, ConstInfo.inductInfo.injEq] at h
     obtain ⟨-, -, hty, rfl, rfl, -, -, hcs, -⟩ := h
     injection hcs with hcs
-    obtain ⟨-, hB⟩ := forallTel_inj_of_length (Δ := [.sort (.param 0)]) (Δ' := Γ)
-      (by rw [hΓ]; rfl) hty
-    cases hB
-    exact ⟨h2, hcs.symm, rfl, rfl, rfl⟩
+    exact ⟨h2, hcs.symm, rfl, rfl, hty.symm⟩
   · rw [ite_eq_right h2] at h; cases h
 
 /-- The one constructor of the environment: `Nonempty.intro`, over `mkTel`. -/
@@ -1060,9 +1076,10 @@ theorem intro_val {ns : List Nat} {α a : V} (hα : α ∈ˢ (univ (ns.getD 0 0)
 law asks nothing of the point. -/
 theorem nonemptyModel_projTypeLaw (pg : ProjGuardPolicy) :
     ProjTypeLawAt (nonemptyModel (V := V)) pg nonemptyEnv false := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B h1 _ hΓ _ _
-    ls _ us ps is x hps his _ hx i _ hguard
-  obtain ⟨rfl, -, rfl, rfl, rfl⟩ := lookup_struct h1 hΓ
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Γ Δ l B h1 _ hT _ _
+    ls _ us _ ps is x hps his _ hx i _ hguard
+  obtain ⟨rfl, -, rfl, rfl, rfl⟩ := lookup_struct h1
+  obtain ⟨-, rfl⟩ := Spec.Expr.ArityForm.literal_eq (Δ := [.sort (.param 0)]) (l := .zero) hT rfl
   match ps, is, hps, his with
   | [α], [], _, _ =>
     rw [const_nonempty] at hx
@@ -1075,10 +1092,11 @@ theorem nonemptyModel_projTypeLaw (pg : ProjGuardPolicy) :
 field is a proof, a member of a proposition, which is the point, as is the field's reading. -/
 theorem nonemptyModel_fieldLaw (pg : ProjGuardPolicy) :
     FieldLawAt (nonemptyModel (V := V)) pg nonemptyEnv false := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B h1 h2 hΓ hΔ _
-    ls _ us args hfit i hi structLvl fieldLvl hlink hdom hguard
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Γ Δ l B h1 h2 hT hΔ _
+    ls _ us _ args hfit i hi structLvl fieldLvl hlink hdom hguard
   obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := lookup_ctor h2 hΔ
-  obtain ⟨-, -, -, -, rfl⟩ := lookup_struct h1 hΓ
+  obtain ⟨-, -, -, rfl, rfl⟩ := lookup_struct h1
+  obtain ⟨-, rfl⟩ := Spec.Expr.ArityForm.literal_eq (Δ := [.sort (.param 0)]) (l := .zero) hT rfl
   have hz : structLvl ≈ VLevel.zero :=
     VLevel.equiv_def.mpr fun ns => by rw [VLevel.equiv_def.mp hlink ns]; rfl
   have hfl := hguard.resolve_left fun h => not_equiv_zero_of_neverProp h hz
@@ -1098,9 +1116,9 @@ theorem nonemptyModel_fieldLaw (pg : ProjGuardPolicy) :
 makes `α` have a member, and `Nonempty.intro` there is the point. -/
 theorem nonemptyModel_pointConstructed :
     PointConstructedAt (nonemptyModel (V := V)) nonemptyEnv false := by
-  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor Γ Δ l B h1 h2 hΓ hΔ _ _
+  intro tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Δ B h1 h2 hΔ _ _
     ls _ us ps is hps his hx
-  obtain ⟨rfl, rfl, rfl, rfl, -⟩ := lookup_struct h1 hΓ
+  obtain ⟨rfl, rfl, rfl, rfl, -⟩ := lookup_struct h1
   obtain ⟨-, -, -, rfl, rfl⟩ := lookup_ctor h2 hΔ
   match ps, is, hps, his with
   | [α], [], _, _ =>
@@ -1135,8 +1153,8 @@ theorem nonempty_point_projects (pg : ProjGuardPolicy) {α a : V} (hα : α ∈�
     nonemptyModel_pointConstructed (tn := `Nonempty) (ctorNm := `Nonempty.intro)
     (Γ := [.sort (.param 0)]) (Δ := mkTel) (l := .zero)
     (B := .app (.const `Nonempty [.param 0]) (.bvar 1))
-    nonemptyEnv_lookup_Nonempty nonemptyEnv_lookup_intro rfl rfl rfl (ls := [.zero]) rfl []
-    rfl rfl hS hx (i := 0) (by decide) hdom (.inr (VLevel.equiv_def.mpr fun _ => rfl))
+    nonemptyEnv_lookup_Nonempty nonemptyEnv_lookup_intro (.literal rfl) rfl rfl (ls := [.zero]) rfl
+    [] .written rfl rfl hS hx (i := 0) (by decide) hdom (.inr (VLevel.equiv_def.mpr fun _ => rfl))
     (fun _ k hk => absurd hk (Nat.not_lt_zero k))
   simpa [SModel.evalS, mkTel] using h
 
@@ -1165,9 +1183,9 @@ theorem lamV_pt (A : V) : lamV A (fun _ => (pt : V)) = pt := by
 /-- **Positive control: the hand model of `Nonempty` has the η law**: a member of `Nonempty α` is
 the point, and so is `Nonempty.intro` at `α` and any field. -/
 theorem nonemptyModel_etaLaw : EtaLaw (nonemptyModel (V := V)) nonemptyEnv := by
-  intro tn ctorNm indU nP nN ctorU nF allNms isRefl uInd uCtor Γ Δ l B h1 h2 hΓ hΔ
+  intro tn ctorNm indU nP nN ctorU nF allNms isRefl uInd uCtor T Δ B h1 h2 hΔ
     ls _ us ps x hps _ hx
-  obtain ⟨rfl, rfl, rfl, -, -⟩ := lookup_struct h1 (by rw [hΓ]; rfl)
+  obtain ⟨rfl, rfl, rfl, -, -⟩ := lookup_struct h1
   obtain ⟨-, -, -, rfl, -⟩ := lookup_ctor h2 hΔ
   match ps, hps with
   | [α], _ =>
@@ -1234,7 +1252,7 @@ theorem noncollision_fails (pg : ProjGuardPolicy) (pr : Lean.Name → Nat → V 
       rw [app_lamV hp, app_lamV hx]
   have law := fun (p x : V) (hp : p ∈ˢ (univ 0 : V)) (hx : x ∈ˢ (univ 0 : V)) =>
     h.1 (tn := `S) (ctorNm := `S.mk) (Γ := [.sort .zero]) (Δ := mkTel) (l := .succ .zero)
-      sEnv_lookup_S sEnv_lookup_mk rfl rfl rfl [] rfl [] [p, x]
+      sEnv_lookup_S sEnv_lookup_mk (.literal rfl) rfl rfl [] rfl [] .written [p, x]
       (And.intro hp (And.intro hx trivial)) 0
       (by decide) (.succ .zero) (.succ .zero) (Lean4Lean.VLevel.equiv_def.mpr fun _ => rfl)
       (univ_mem_univ 0) (.inl hguard)
@@ -1272,12 +1290,114 @@ theorem badRead_fails : ¬ NonPointFieldLawAt (badReadModel (V := V)) boxEnv fal
       trivial⟩
   have hne : (unitSet : V) ≠ pt :=
     ne_pt_of_mem_univZero (univ_zero (V := V) ▸ unitSet_mem_univ_zero)
-  have := h (tn := `Box) (ctorNm := `Box.mk) (Γ := [.sort (.param 0)])
-    (Δ := BoxControl.mkTel) (l := .param 0) (B := .app (.const `Box [.param 0]) (.bvar 1))
-    boxEnv_lookup_Box boxEnv_lookup_mk rfl rfl rfl [.succ .zero] rfl [] [univ 0, empty] hfit 0
+  have := h (tn := `Box) (ctorNm := `Box.mk) (Δ := BoxControl.mkTel)
+    (B := .app (.const `Box [.param 0]) (.bvar 1))
+    boxEnv_lookup_Box boxEnv_lookup_mk rfl rfl [.succ .zero] rfl [] [univ 0, empty] hfit 0
     (by decide) hne
   exact empty_ne_unitSet this.symm
 
 end BadReadControl
+
+/-! ## A type former declared at a definition -/
+
+namespace NamedTypeControl
+
+open BoxControl
+
+/-- The definition the structure is declared at: `Named := Type`. -/
+def named : Spec.Expr := .const `Named []
+
+/-- The constructor's binders: `(val : Prop)`. -/
+def mkTel : List Spec.Expr := [.sort .zero]
+
+/-- The environment with `S : Named` and `S.mk : Prop → S`. -/
+def sEnv : Spec.Env :=
+  (Spec.Env.empty.extend (.inductInfo `S 0 named 0 0 0 [`S] [`S.mk] false false false))
+    |>.extend (.ctorInfo `S.mk 0 (forallTel mkTel (.const `S [])) `S 0 0 1 false)
+
+/-- **The hand model**: `Named` is the universe of types, `S.mk` builds the chain with one field,
+and a projection reads the chain. -/
+noncomputable def sModel : SModel V where
+  const c _ :=
+    if c = `Named then univ 1 else if c = `S.mk then lamV (univ 0) fun x => boxVal x else empty
+  proj _ i x := ConLeche.field (i + 1) x
+
+theorem lookup_mk : sEnv.lookup `S.mk =
+    some (.ctorInfo `S.mk 0 (forallTel mkTel (.const `S [])) `S 0 0 1 false) :=
+  Spec.Env.lookup_extend_self _ _
+
+theorem lookup_S :
+    sEnv.lookup `S = some (.inductInfo `S 0 named 0 0 0 [`S] [`S.mk] false false false) :=
+  (Spec.Env.lookup_extend_ne _ _ (by simp [ConstInfo.name])).trans
+    (Spec.Env.lookup_extend_self _ _)
+
+/-- The declared type is not written as a sort, and stands for `Type`. -/
+theorem named_form : named.ArityForm 0 0 [] (.succ .zero) :=
+  ⟨rfl, .inr ⟨rfl, trivial, trivial⟩⟩
+
+theorem named_stands (ns : List Nat) :
+    StandsFor (sModel (V := V)) ns named [] (.succ .zero) := by
+  simp [StandsFor, named, sModel, SModel.evalS, VLevel.eval, forallTel]
+
+/-- **Negative control**: it does not stand for `Prop`. -/
+theorem named_not_prop (ns : List Nat) : ¬ StandsFor (sModel (V := V)) ns named [] .zero :=
+  fun h => by
+    have same : (univ 1 : V) = univ 0 := by
+      simpa [StandsFor, named, sModel, SModel.evalS, VLevel.eval, forallTel] using h
+    have lower : (univ 0 : V) ∈ˢ univ 1 := univ_mem_univ 0
+    rw [same] at lower
+    exact not_mem_self _ lower
+
+/-- **Positive control: the hand model of `S` has the field law.** -/
+theorem sModel_fieldLaw (pg : ProjGuardPolicy) : FieldLaw (sModel (V := V)) pg sEnv := by
+  suffices h : ∀ b, FieldLawAt (sModel (V := V)) pg sEnv b from ⟨h false, h true⟩
+  intro b tn ctorNm indU nP nI nN ctorU nF allNms isRec isRefl uInd uCtor T Γ Δ l B _ hc _ hΔ _
+    ls _ us _ args hfit i hi _ _ _ _ _
+  generalize ls.map (VLevel.eval us) = ns at hfit ⊢
+  have found : sEnv.lookup ctorNm = if ctorNm = `S.mk then
+      some (.ctorInfo `S.mk 0 (forallTel mkTel (.const `S [])) `S 0 0 1 false)
+    else if ctorNm = `S then
+      some (.inductInfo `S 0 named 0 0 0 [`S] [`S.mk] false false false) else none := rfl
+  rw [found] at hc
+  by_cases h1 : ctorNm = `S.mk
+  · rw [ite_eq_left h1] at hc
+    simp only [Option.some.injEq, ConstInfo.ctorInfo.injEq] at hc
+    obtain ⟨-, -, hty, rfl, -, rfl, rfl, -⟩ := hc
+    subst h1
+    obtain ⟨rfl, -⟩ := forallTel_inj_of_length (Δ := mkTel) (Δ' := Δ) (by rw [hΔ]; rfl) hty
+    match args, hfit, i, hi with
+    | [a], ⟨ha, _⟩, 0, _ =>
+      have ha' : a ∈ˢ (univ 0 : V) := by
+        simpa [SModel.evalS, Lean4Lean.VLevel.eval, mkTel] using ha
+      have hval : appList ((sModel (V := V)).const `S.mk ns) [a] = boxVal a := by
+        show app ((sModel (V := V)).const `S.mk ns) a = _
+        simp only [sModel, reduceCtorEq, ↓reduceIte, Lean.Name.str.injEq, String.reduceEq, and_false]
+        exact app_lamV ha'
+      show ConLeche.field 1 _ = _
+      rw [hval]
+      simp [boxVal, ConLeche.field, sfst_spair, ssnd_spair]
+  · rw [ite_eq_right h1] at hc
+    by_cases h2 : ctorNm = `S
+    · rw [ite_eq_left h2] at hc; cases hc
+    · rw [ite_eq_right h2] at hc; cases hc
+
+/-- The field of `S.mk p`, for a proposition `p`, is `p`: the sort of the telescope that `Named`
+stands for is never `Prop`, so the guard admits it. -/
+theorem named_field (pg : ProjGuardPolicy) {p : V} (hp : p ∈ˢ (univ 0 : V)) :
+    (sModel (V := V)).proj `S 0 (appList ((sModel (V := V)).const `S.mk []) [p]) = p := by
+  have hguard : projStructNeverProp pg (.succ .zero) := by
+    cases pg
+    · exact fun ls => by simp [VLevel.eval]
+    · intro h
+      have := VLevel.equiv_def.mp h []
+      simp [VLevel.eval] at this
+  have fits : FitsS (teleS (sModel (V := V)) [] mkTel []) [p] := by
+    simpa [mkTel, teleS, FitsS, SModel.evalS, VLevel.eval] using hp
+  exact (sModel_fieldLaw pg).1 (tn := `S) (ctorNm := `S.mk) (Γ := []) (Δ := mkTel)
+    (l := .succ .zero) (B := .const `S []) lookup_S lookup_mk named_form rfl rfl [] rfl []
+    (named_stands _) [p] fits 0 (by decide) (.succ .zero) (.succ .zero)
+    (VLevel.equiv_def.mpr fun _ => rfl) (univ_mem_univ 0) (.inl hguard)
+
+end NamedTypeControl
 
 end Mettapedia.Languages.Lean.ConLecheModel

@@ -34,7 +34,7 @@ abbrev c := atom "C"
 def back : RewriteRule := ⟨"Back",[],[],c,b,none⟩
 
 abbrev counter : Language :=
-  ⟨⟨LanguageDef.ofCore "Counter" [] [] [aliasLaw] [first,back],
+  ⟨⟨LanguageDef.Source.ofRows "Counter" [] [] [aliasLaw] [first,back],
      Engine.RelationEnv.empty, .equational⟩, fun _ => true⟩
 
 def toC : Instance := ⟨b,c,[],[]⟩

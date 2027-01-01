@@ -17,8 +17,8 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private theorem declareAlgebras_nil (l : LanguageDef) : declareAlgebras l [] = l := by
-  have keep : ∀ (rows : List GrammarRule) (acc : LanguageDef),
+private theorem declareAlgebras_nil (l : LanguageDef.Source) : declareAlgebras l [] = l := by
+  have keep : ∀ (rows : List GrammarRule) (acc : LanguageDef.Source),
       rows.foldl (extractAlgebra l []) acc = acc := by
     intro rows
     induction rows with
@@ -29,17 +29,17 @@ private theorem declareAlgebras_nil (l : LanguageDef) : declareAlgebras l [] = l
       simp [extractAlgebra]
   exact keep _ _
 
-def compactSignature (value : Value) : LanguageDef :=
-  let written : LanguageDef := { LanguageDef.empty "" with
+def compactSignature (value : Value) : LanguageDef.Source :=
+  let written : LanguageDef.Source := { LanguageDef.Source.empty "" with
     «types» := value.entries.filterMap fun i => match i.body with | .sort d => some d | _ => none
     terms := value.entries.filterMap fun i => match i.body with | .term r => some r | _ => none }
   let grammar := keepDeclaredBare value.declaredBare (retainSharedCollectionLabels written [])
-  { LanguageDef.empty "signature" with
+  { LanguageDef.Source.empty "signature" with
     «types» := grammar.types ++ implicitSorts grammar
     terms := grammar.terms.map Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammarRule }
 
 theorem compactSignature_correct (n : String) (v : Value) (basic : v.binaryCollections = []) (plain : v.lexical = []) :
-    ({ LanguageDef.empty "signature" with «types» := (represent n v).types, terms := (represent n v).terms } : LanguageDef) =
+    ({ LanguageDef.Source.empty "signature" with «types» := (represent n v).types, terms := (represent n v).terms } : LanguageDef.Source) =
       compactSignature v := by
   have noBinary : binaryCollectionLabels v = [] := by simp [binaryCollectionLabels,basic]
   simp only [represent,normalizeSyntax,flatten,presented,noBinary,presentationGrammar,plain,List.isEmpty_nil,ite_true,declareAlgebras_nil]
@@ -50,7 +50,7 @@ theorem supplied_projection (lib : List (String × Module)) (m : Module) (p : Pa
     suppliedSignature lib m p args =
       (applyTheory lib m p args).toOption.map (fun (n,v) =>
         if v.binaryCollections.isEmpty && v.lexical.isEmpty then compactSignature v else
-        { LanguageDef.empty "signature" with «types» := (represent n v).types, terms := (represent n v).terms }) := by
+        { LanguageDef.Source.empty "signature" with «types» := (represent n v).types, terms := (represent n v).terms }) := by
   unfold suppliedSignature
   cases h : (applyTheory lib m p args).toOption with
   | none => rfl

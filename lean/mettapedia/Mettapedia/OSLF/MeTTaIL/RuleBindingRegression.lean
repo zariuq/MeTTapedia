@@ -32,7 +32,7 @@ def premiseOutputRule : RewriteRule where
   left := .apply "f" [.fvar "X"]
   right := .lambda none (.fvar "Y")
 
-def premiseOutputLanguage : LanguageDef where
+def premiseOutputLanguage : LanguageDef.Source where
   name := "premise-output-regression"
   types := []
   terms := []
@@ -42,13 +42,13 @@ def premiseOutputLanguage : LanguageDef where
 /-- Name availability passes the existing syntax check; this is not a
 capture-avoidance certificate. -/
 theorem premise_output_passes_pattern_validation :
-    LanguageDef.validateRulePatterns "test" [] premiseOutputRule.typeContext
+    LanguageDef.Source.validateRulePatterns "test" [] premiseOutputRule.typeContext
       premiseOutputRule.premises premiseOutputRule.left premiseOutputRule.right = [] := by
-  simp [premiseOutputRule, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseLocallyScoped,
+  simp [premiseOutputRule, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseLocallyScoped,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
 
@@ -79,24 +79,24 @@ def localPremise : Premise :=
 /-- The established premise analysis does not export local bindings. -/
 theorem quantified_premise_exports_no_bindings
     (bound : List String) (collection parameter : String) (body : Premise) :
-    LanguageDef.premiseProducedFvarNames bound
+    LanguageDef.Source.premiseProducedFvarNames bound
       (.forAll collection parameter body) = [] := rfl
 
 /-- In contrast, a top-level congruence can produce its target bindings. -/
 theorem top_level_congruence_exports_target :
-    LanguageDef.premiseProducedFvarNames []
+    LanguageDef.Source.premiseProducedFvarNames []
       (.congruence (.fvar "x") (.fvar "Y")) = ["Y"] := by
-  simp [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames,
+  simp [LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames,
     Pattern.freeFvarNames]
 
 /-- The actual validator rejects an attempted escape from a quantified premise. -/
 theorem quantified_local_escape_is_rejected :
-    (LanguageDef.validateRulePatterns "test" [] [] [localPremise]
+    (LanguageDef.Source.validateRulePatterns "test" [] [] [localPremise]
       (.apply "f" []) (.fvar "Y")).isEmpty = false := by
-  simp [localPremise, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
+  simp [localPremise, LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premisePatterns,
+    LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]
 

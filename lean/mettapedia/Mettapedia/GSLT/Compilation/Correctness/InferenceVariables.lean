@@ -66,7 +66,7 @@ def ports (headers : List Header) (js : List LogicRelationDecl) :
   | .proving _ s t a b => ([(a,s),(b,t)],[])
 
 /-- The positions whose enclosing declaration supplies a sort, including collection rests. -/
-def uses (l : LanguageDef) (fields : Fields) : List Use := fields.flatMap fun (p,t) =>
+def uses (l : LanguageDef.Source) (fields : Fields) : List Use := fields.flatMap fun (p,t) =>
   (Captures.implicitSites [] p).filterMap fun site => do
     let o ← EquationSortInference.occurrenceAt? l [] t p site.path
     guard (site.names.length == o.binders.length)
@@ -114,7 +114,7 @@ def addNeeded (scope own extra need : Scope) : Scope :=
   if (Captures.positional (Scope.labels need) (Scope.labels available)).isSome then extra
   else (need.filter fun (n,_) => n.isSome && !(Scope.labels available).contains n) ++ extra
 
-def needed (l : LanguageDef) (bounds : Scope) (seen : List Use) (scope : Scope)
+def needed (l : LanguageDef.Source) (bounds : Scope) (seen : List Use) (scope : Scope)
     (inputs : Fields) : Scope :=
   (uses l inputs).foldl (fun extra u =>
     if binding scope u.name then extra
@@ -141,7 +141,7 @@ def ready (bound : List String) (seen : List Use) (q : Question) :=
 
 /-- Process an available premise first. A cycle with no source has an
 unconstrained input at the root. Reconsider uses after a shallower output. -/
-def pass (l : LanguageDef) (bound : List String) (bounds : Scope) :
+def pass (l : LanguageDef.Source) (bound : List String) (bounds : Scope) :
     Nat → List Question → List Use → List Use
   | 0, _, seen => seen
   | _+1, [], seen => seen
@@ -157,7 +157,7 @@ def pass (l : LanguageDef) (bound : List String) (bounds : Scope) :
     let found := (localNames here (uses l q.outputs)).map fun u => {u with scope := u.scope ++ here}
     pass l bound bounds k (pending.eraseIdx i) (now ++ found)
 
-def settle (l : LanguageDef) (bound : List String) (bounds : Scope) (qs : List Question) :
+def settle (l : LanguageDef.Source) (bound : List String) (bounds : Scope) (qs : List Question) :
     Nat → List Use → Decode (List Use)
   | 0, _ => throw "the scopes of the inferred arguments do not settle"
   | k+1, seen => do
@@ -172,7 +172,7 @@ def frame (scope : Scope) : Captures.Frame :=
 def rewriteCall (env : Captures.Env) (scope : Scope) (c : Judgments.Call) : Decode Judgments.Call := do
   return {c with args := ← Captures.termsIn env (frame scope) true [] c.args}
 
-variable (l : LanguageDef) (headers : List Header) (js : List LogicRelationDecl)
+variable (l : LanguageDef.Source) (headers : List Header) (js : List LogicRelationDecl)
     (bounds : Scope) (seen : List Use) (env : Captures.Env)
 
 mutual

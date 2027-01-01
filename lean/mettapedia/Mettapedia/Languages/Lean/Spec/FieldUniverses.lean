@@ -131,7 +131,13 @@ theorem recursive : Block.isRecB (group pick d) = Block.isRecB d := by
   simp only [Block.isRecB,mentions,constructors,List.any_map,Function.comp_def,annotate,calls]
 
 theorem reflexive : Block.isReflexiveB (group pick d) = Block.isReflexiveB d := by
-  simp only [Block.isReflexiveB,constructors,List.any_map,Function.comp_def,annotate,calls]
+  simp only [Block.isReflexiveB,Block.writtenReflexive,constructors,names,List.any_map]
+  apply congrArg (List.any d.ctors)
+  funext p
+  have kept := congrArg (fun terms => terms.any (Block.writtenFunction d.typeNames))
+    (observed Field.dom (fun _ _ => rfl) p.2.fields (pick p.2))
+  simp only [List.any_map] at kept
+  exact congrArg (fun b => p.2.params.any (Block.writtenFunction d.typeNames) || b) kept
 
 theorem header (b : Bool) (ty : InductiveType) :
     Block.typeInfo (group pick d) b (member pick ty) = Block.typeInfo d b ty := by

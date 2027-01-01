@@ -10,7 +10,7 @@ An interaction cut is additional structure on an iGSLT.  It does not supply
 an independent contraction callback.  Instead it selects the introductions,
 continuation positions, residual constructor, and ordered source
 factorization of the interaction rewrite already authored by the retained
-`LanguageDef`.  The rewrite schema and its least declarative interpretation
+`LanguageDef.Source`.  The rewrite schema and its least declarative interpretation
 remain the sole authority for contraction.
 
 An operand meets the contact either as itself or as one summand of a declared

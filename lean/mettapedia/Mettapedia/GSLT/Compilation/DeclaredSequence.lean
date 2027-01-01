@@ -17,11 +17,11 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.DeclaredSequence
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 
 /-- Choose two constructors in the supplied signature. The declaration
 does not change their names, payloads or the signature's remaining rows. -/
-structure View (language : LanguageDef) where
+structure View (language : LanguageDef.Source) where
   sort : String
   elementSort : String
   nil : String
@@ -34,7 +34,7 @@ structure View (language : LanguageDef) where
 
 namespace View
 
-variable {language : LanguageDef} (view : View language)
+variable {language : LanguageDef.Source} (view : View language)
 
 /-- The authored sequence spine. Element patterns are not normalized. -/
 def put : List Pattern → Pattern

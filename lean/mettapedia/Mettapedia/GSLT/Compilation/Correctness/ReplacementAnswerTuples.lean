@@ -78,7 +78,7 @@ theorem readFields (d i : Nat) (ps xs : List Pattern)
         rw [accepted]
         exact List.mem_filterMap.mpr ⟨more,next,merged⟩
 
-variable {l k : Syntax.LanguageDef} {env other : RelationEnv} {T U : Setoid Pattern}
+variable {l k : Syntax.LanguageDef.Source} {env other : RelationEnv} {T U : Setoid Pattern}
 
 theorem presented (provider : Supplies r.action env other) (le : Preserves r.action T U)
     (d : Nat) {rel args out} (good : Sites.linear (.relationQuery rel args))

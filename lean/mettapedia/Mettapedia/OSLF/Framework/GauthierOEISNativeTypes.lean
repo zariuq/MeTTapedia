@@ -42,7 +42,7 @@ def opRule (label : String) (args : List String) : GrammarRule :=
 The first sixteen grammar rules are the OEIS operator vocabulary.  The
 `evalObs` constructor is a bridge-side observation form used to state native
 types for certified evaluator results. -/
-def gauthierOEIS : LanguageDef := {
+def gauthierOEIS : LanguageDef.Source := {
   name := "GauthierOEIS",
   types := [
     { name := "Prog", carrier := .ast },

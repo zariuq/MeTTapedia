@@ -35,12 +35,12 @@ def exits (a : Key) (e : Equation) : List Key :=
   | some l,some r => (if l = a then [r] else []) ++ (if r = a then [l] else [])
   | _,_ => []
 
-def steps (l : LanguageDef) (a : Key) : Option (List Key) :=
+def steps (l : LanguageDef.Source) (a : Key) : Option (List Key) :=
   if respects l [] && l.rewrites.all (usesKey a)
     then some (successors l a ++ l.equations.flatMap (exits a))
     else none
 
-variable {l : LanguageDef} {env : Engine.RelationEnv} {policy : InternalBoundaryPolicy}
+variable {l : LanguageDef.Source} {env : Engine.RelationEnv} {policy : InternalBoundaryPolicy}
     {a : Key} {out : List Key} {s t : Pattern}
 
 theorem rewrite (known : steps l a = some out) (src : head s = some a)
@@ -105,12 +105,12 @@ abbrev Cell (I : Type) := I × Key
 
 def view (i : I) (p : Pattern) := (head p).map (i,·)
 
-def graph (langs : I → LanguageDef) (edges : List (Arrow I)) : Graph (Cell I) where
+def graph (langs : I → LanguageDef.Source) (edges : List (Arrow I)) : Graph (Cell I) where
   moves p := (steps (langs p.1) p.2).map fun out => (out.map (p.1,·)).toFinset
   arrows p := some ((edges.filterMap fun f =>
     if f.src = p.1 then some (f.dst,f.action.key p.2) else none).toFinset)
 
-variable (langs : I → LanguageDef) (edges : List (Arrow I)) (i : I)
+variable (langs : I → LanguageDef.Source) (edges : List (Arrow I)) (i : I)
 
 theorem one (h : StepWith policy env (langs i) s t) :
     May (graph langs edges).moves (view i s) (view i t) := by
@@ -226,7 +226,7 @@ namespace Examples
 open ScopedPremiseCorrespondence.Controls (atom)
 open FilteredExecution.Examples (early late growing later_answer)
 
-def language : Bool → LanguageDef
+def language : Bool → LanguageDef.Source
   | false => early.language
   | true => late.language
 

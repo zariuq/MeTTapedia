@@ -133,7 +133,7 @@ def decodeType : TypeTerm → TypeExpr
 
 /-! ## The equations a pattern generates -/
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 mutual
   /-- **The equations a pattern generates** at an expected type, under the types of the binders around it, at a

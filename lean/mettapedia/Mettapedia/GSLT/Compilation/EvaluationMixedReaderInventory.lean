@@ -101,7 +101,7 @@ theorem public_inventory {m : Machine} (covered : MixedSource m.language m.spec)
   rw [read] at out
   change some (e.language,e.signatures) = _ at out
   obtain ⟨rs,local_,pair⟩ := Option.map_eq_some_iff.mp out.symm
-  have rowsEq := congrArg (fun (v : LanguageDef × List LogicRelationDecl) => v.1.rewrites) pair
+  have rowsEq := congrArg (fun (v : LanguageDef.Source × List LogicRelationDecl) => v.1.rewrites) pair
   change rs = e.language.rewrites at rowsEq
   have inventory := map_read (readInstruction? m.language m.spec) operationalRow
     (fun r => operationalRow (representRow (rowPresentation m.language m.spec) r)) (rows m.language m.spec false)

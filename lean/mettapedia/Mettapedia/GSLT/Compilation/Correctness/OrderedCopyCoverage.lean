@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredStages.Derived.Ordered
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Engine (RelationEnv)
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef} {a c : Call}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source} {a c : Call}
     {d : Phase} {p q : Address}
 
 theorem Maps.backward (h : Maps v d E L F K c) (occ : Occurs v F K (d.send c) q) :
@@ -50,10 +50,10 @@ theorem Maps.ancestor (h : Maps v d E L F K c) (occ : Occurs v F K (d.send c) q)
 
 namespace Interpretation
 
-def Covers (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef) (c : Call) :=
+def Covers (v : View) (r : Interpretation) (E : RelationEnv) (L : LanguageDef.Source) (c : Call) :=
   ∀ p, Occurs v E L c p → ∃ d ∈ r.phases, d.uses p
 
-inductive Connected (v : View) (E : RelationEnv) (L : LanguageDef) : Interpretation → Call → Prop
+inductive Connected (v : View) (E : RelationEnv) (L : LanguageDef.Source) : Interpretation → Call → Prop
   | node {r : Interpretation} {c : Call} {i : Nat} {xs : List (List Mark)} :
       panels v E L c = some (i,xs) → r.Fits c →
       (∀ (n : Nat) ms, xs[n]? = some ms → ∀ a ∈ calls ms,

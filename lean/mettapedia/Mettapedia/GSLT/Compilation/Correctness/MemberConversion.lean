@@ -28,7 +28,7 @@ open ResolvedEquations (Tables equality)
 open MemberPresentations (Visit carrier View key)
 open OpenTypingSearch (Test)
 
-variable {l : LanguageDef} (base : LanguageDef) (R : TypedOccurrenceReader.Reading l)
+variable {l : LanguageDef.Source} (base : LanguageDef.Source) (R : TypedOccurrenceReader.Reading l)
   (env : RelationEnv)
 
 abbrev equivalent (s t : Pattern) := (equality base R env).r s t
@@ -165,7 +165,7 @@ theorem Reading.pairing (h : Reading base R env xs site) (notSet : site.kind ≠
 Two different symbols can share every bit of this finite observation. -/
 abbrev Marks := List (String → Bool)
 
-def profile (base l : LanguageDef) (marks : Marks) (x : Pattern) : List Bool :=
+def profile (base l : LanguageDef.Source) (marks : Marks) (x : Pattern) : List Bool :=
   (marks.filter fun f => HeadSeparation.check f base l).map fun f =>
     HeadSeparation.observes f x.eraseBinderMetadata
 
@@ -175,7 +175,7 @@ theorem profile_same {x y : Pattern} (eq : same base R env x y) (marks : Marks) 
   intro f inside
   exact HeadSeparation.invariant f (List.mem_filter.mp inside).2 eq
 
-def separates (base l : LanguageDef) (marks : Marks) (site : Visit) : Bool :=
+def separates (base l : LanguageDef.Source) (marks : Marks) (site : Visit) : Bool :=
   site.kind != .hashSet || decide (site.observed.map (profile base l marks)).Nodup
 
 theorem irredundant {marks} (ok : separates base l marks site) (set : site.kind = .hashSet) :

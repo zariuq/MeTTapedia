@@ -71,7 +71,7 @@ theorem elaboration_typing_iff
     {parameter : TermParam}
     (resolved : resolveDomain? slots binder = some domain)
     (elaborated : elaborateParameter? slots binder bodyName bodyType = some parameter)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (body : Pattern) (arguments : List Pattern) (parameters : List TermParam) :
     ArgumentsHaveTypes language free bound (.lambda none body :: arguments)
         (parameter :: parameters) ↔
@@ -113,7 +113,7 @@ theorem resolveDomain_map_types (slots : BinderSlots) (name : String)
 
 /-- Scope and object formation are unchanged by the wrapper, except for its
 one additional locally bound level. This excludes unresolved schema forms. -/
-theorem elaborated_object_iff (language : LanguageDef) (free : FreeTypeContext)
+theorem elaborated_object_iff (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (domain codomain : TypeExpr) (body : Pattern) :
     OpenPatternWellSorted language free bound (.arrow domain codomain) (.lambda none body) ↔
       OpenPatternWellSorted language free (domain :: bound) codomain body := by
@@ -132,7 +132,7 @@ theorem elaborated_object_iff (language : LanguageDef) (free : FreeTypeContext)
 def nameType := TypeExpr.base "Name"
 def exprType := TypeExpr.base "Expr"
 
-def bindingLanguage : LanguageDef where
+def bindingLanguage : LanguageDef.Source where
   name := "BindingValues"
   types := [⟨"Name", .ast⟩, ⟨"Expr", .ast⟩]
   terms := [

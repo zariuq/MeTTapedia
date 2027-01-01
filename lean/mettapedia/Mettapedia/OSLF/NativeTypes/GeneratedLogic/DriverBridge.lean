@@ -261,7 +261,7 @@ theorem forwardList_subst : ∀ {n m : ℕ} (substitution : Fin n → Formula m)
       forwardList_subst substitution formulas substituted holds.2⟩
 end
 
-variable (driver : Driver) (relEnv : RelationEnv) (language : LanguageDef) {m : ℕ}
+variable (driver : Driver) (relEnv : RelationEnv) (language : LanguageDef.Source) {m : ℕ}
   (positive negative : driver.Leaf → Fin m) (kindOf : ℕ → CollType)
 
 /-- **A faithful reading of a driver in a language's reference structure**, on a region of the driver's terms that

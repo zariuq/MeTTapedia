@@ -65,7 +65,7 @@ variable {A B C : Object}
 
 open Expansion (expand children)
 
-private theorem familyAction {l : LanguageDef} (F : Expansion.Family l) (env : Engine.RelationEnv) :
+private theorem familyAction {l : LanguageDef.Source} (F : Expansion.Family l) (env : Engine.RelationEnv) :
     SyntaxAction (F.render env) where
   substituteAt := F.substitute_render env
   variableAt _ := rfl

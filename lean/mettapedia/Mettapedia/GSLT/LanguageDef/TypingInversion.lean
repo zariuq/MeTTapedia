@@ -22,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- A typed constructor application is typed by a declared constructor with
 that label: its result sort is the type, and its parameters type the
 arguments. -/
-theorem HasType.apply_inv {language : LanguageDef} {free : FreeTypeContext}
+theorem HasType.apply_inv {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {label : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.apply label arguments) type) :
     ∃ rule, rule ∈ language.terms ∧ rule.label = label ∧ type = .base rule.category ∧

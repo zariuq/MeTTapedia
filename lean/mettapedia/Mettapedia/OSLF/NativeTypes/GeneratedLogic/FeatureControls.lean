@@ -51,7 +51,7 @@ def allOkRule : RewriteRule :=
     premises := [.forAll "items" "x" (.relationQuery "ok" [.fvar "x"])],
     left := .collection .vec [] (some "items"), right := done, bindings := none }
 
-def checks : LanguageDef :=
+def checks : LanguageDef.Source :=
   { name := "Checks", types := ["Item", "Batch"], terms := [item "A", item "B", doneRule, batchRule], equations := [],
     rewrites := [allOkRule] }
 
@@ -87,7 +87,7 @@ def swapRule : RewriteRule :=
     left := .collection .vec [.fvar "x", .fvar "y"] none, right := .collection .vec [.fvar "y", .fvar "x"] none,
     bindings := none }
 
-def swaps : LanguageDef :=
+def swaps : LanguageDef.Source :=
   { name := "Swaps", types := ["Item", "Batch"], terms := [item "A", item "B", batchRule], equations := [],
     rewrites := [swapRule] }
 
@@ -127,7 +127,7 @@ def boundRule : RewriteRule :=
   { name := "Bound", typeContext := [("X", .base "Item"), ("Y", .base "Item")], premises := [.freshness ⟨"X", .fvar "Y"⟩],
     left := .apply "Meta" [.fvar "X", .fvar "Y"], right := done, bindings := none }
 
-def fresh : LanguageDef :=
+def fresh : LanguageDef.Source :=
   { name := "Fresh", types := ["Item", "Batch"], terms := [item "A", item "B", doneRule, tag "Lit" 1, tag "Meta" 2],
     equations := [], rewrites := [literalRule, boundRule] }
 

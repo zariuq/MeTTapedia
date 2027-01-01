@@ -30,14 +30,14 @@ open Mettapedia.OSLF.Binding.ScopedPremiseElaborationExecution
 
 /-- Elaborate a rule at a declared ambient context. At the root this agrees
 exactly with the existing authored rule compiler. -/
-def compileRulePremisesAt? (language : LanguageDef) (rule : RewriteRule)
+def compileRulePremisesAt? (language : LanguageDef.Source) (rule : RewriteRule)
     (ambient : List TypeExpr) : Option (List CanonicalPremise) :=
   if (rule.typeContext.map Prod.fst).Nodup then
     compileList? language (freeFromRuleContext rule.typeContext)
       ambient rule.premises
   else none
 
-theorem compileRulePremisesAt?_root (language : LanguageDef)
+theorem compileRulePremisesAt?_root (language : LanguageDef.Source)
     (rule : RewriteRule) :
     compileRulePremisesAt? language rule [] =
       compileRulePremises? language rule := rfl
@@ -45,7 +45,7 @@ theorem compileRulePremisesAt?_root (language : LanguageDef)
 /-- Successful elaboration at any ambient context retains every authored
 premise position, including ordered collection and query positions. -/
 theorem compileRulePremisesAt?_length
-    {language : LanguageDef} {rule : RewriteRule}
+    {language : LanguageDef.Source} {rule : RewriteRule}
     {ambient : List TypeExpr} {premises : List CanonicalPremise}
     (compiled : compileRulePremisesAt? language rule ambient =
       some premises) :
@@ -58,7 +58,7 @@ theorem compileRulePremisesAt?_length
 /-- Run the canonical premise list in its declared ambient context. -/
 def applyWithCanonicalPremisesAt {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (ambient : List TypeExpr) (term : Pattern)
     (premises : List CanonicalPremise) : List (RuleFiring Evidence) :=
   match rule.bindings with
@@ -76,7 +76,7 @@ def applyWithCanonicalPremisesAt {Evidence : Type}
 declared ambient context. -/
 def applyCompiledRuleAt? {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (ambient : List TypeExpr) (term : Pattern) :
     Option (List (RuleFiring Evidence)) := do
   let premises ← compileRulePremisesAt? language rule ambient
@@ -87,7 +87,7 @@ def applyCompiledRuleAt? {Evidence : Type}
 list of old rule firings, at precisely the declared ambient depth. -/
 theorem applyWithCanonicalPremisesAt_eq
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (ambient : List TypeExpr) (term : Pattern)
     (premises : List CanonicalPremise)
     (compiled : compileRulePremisesAt? language rule ambient =
@@ -119,7 +119,7 @@ theorem applyWithCanonicalPremisesAt_eq
 
 theorem applyCompiledRuleAt?_eq
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (ambient : List TypeExpr) (term : Pattern)
     (premises : List CanonicalPremise)
     (compiled : compileRulePremisesAt? language rule ambient =
@@ -133,7 +133,7 @@ theorem applyCompiledRuleAt?_eq
 
 /-- Elaborate the complete authored rule list in declaration order, retaining
 each rule position. A failure in any declaration rejects the list. -/
-def compileRuleListAt? (language : LanguageDef)
+def compileRuleListAt? (language : LanguageDef.Source)
     (ambient : List TypeExpr) :
     List (RewriteRule × Nat) →
       Option (List (RewriteRule × Nat × List CanonicalPremise))
@@ -148,7 +148,7 @@ rule positions. This is an optional list so rejection is not confused with
 a language that has no possible step at the input. -/
 def applyCompiledLanguageAt? {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (ambient : List TypeExpr)
+    (language : LanguageDef.Source) (ambient : List TypeExpr)
     (term : Pattern) : Option (List (Nat × RuleFiring Evidence)) := do
   let rules ← compileRuleListAt? language ambient language.rewrites.zipIdx
   pure (rules.flatMap fun (rule, index, premises) =>
@@ -159,7 +159,7 @@ def applyCompiledLanguageAt? {Evidence : Type}
 result list, with rule indices and all firing witnesses in the same order. -/
 theorem compileRuleListAt?_results
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (ambient : List TypeExpr) (term : Pattern)
     (entries : List (RewriteRule × Nat))
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
@@ -195,7 +195,7 @@ its canonical scoped premises gives the same complete one-layer behavior as
 the current executor, provided every declaration compiled. -/
 theorem applyCompiledLanguageAt?_eq
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (ambient : List TypeExpr) (term : Pattern)
     (compiled : List (RewriteRule × Nat × List CanonicalPremise))
     (h : compileRuleListAt? language ambient
@@ -212,7 +212,7 @@ theorem applyCompiledLanguageAt?_eq
 declaration still supplies the occurrence sites and binding specification. -/
 def applyWithCanonicalPremises {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (term : Pattern) (premises : List CanonicalPremise) :
     List (RuleFiring Evidence) :=
   applyWithCanonicalPremisesAt oracle relEnv language rule [] term premises
@@ -221,7 +221,7 @@ def applyWithCanonicalPremises {Evidence : Type}
 operation. `none` reports a rejected or ambiguous source declaration. -/
 def applyCompiledRule? {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (term : Pattern) : Option (List (RuleFiring Evidence)) :=
   applyCompiledRuleAt? oracle relEnv language rule [] term
 
@@ -229,7 +229,7 @@ def applyCompiledRule? {Evidence : Type}
 ordered list of complete firings, rather than only endpoint membership. -/
 theorem applyWithCanonicalPremises_eq
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (term : Pattern)
     (premises : List CanonicalPremise)
     (compiled : compileRulePremises? language rule = some premises) :
@@ -242,7 +242,7 @@ theorem applyWithCanonicalPremises_eq
 All premise and oracle positions survive because the two lists are equal. -/
 theorem applyCompiledRule?_eq
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (term : Pattern)
     (premises : List CanonicalPremise)
     (compiled : compileRulePremises? language rule = some premises) :
@@ -255,7 +255,7 @@ theorem applyCompiledRule?_eq
 well-formed rule that simply has no firing for this input. -/
 theorem applyCompiledRule?_rejected
     {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (term : Pattern)
     (rejected : compileRulePremises? language rule = none) :
     applyCompiledRule? oracle relEnv language rule term = none := by

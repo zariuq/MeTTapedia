@@ -204,7 +204,7 @@ def bucket : GrammarRule :=
 def empty : GrammarRule :=
   { label := "Empty", category := "Term", params := [], syntaxPattern := [] }
 
-def declared := LanguageDef.ofCore "Collections" [] [bucket,empty] [] []
+def declared := LanguageDef.Source.ofRows "Collections" [] [bucket,empty] [] []
 
 #guard (List.range 5).map eventual.run == [false,false,false,false,true]
 #guard !(localPath withoutConversion (aliases 0) (atom "Ask") (atom "Done")).run 3
@@ -212,8 +212,8 @@ def declared := LanguageDef.ofCore "Collections" [] [bucket,empty] [] []
 #guard !(localPath late (aliases 0) (atom "Done") (atom "Ask")).run 3
 #guard (CollectionSearch.dedup declared (atom "Empty") []).tryAt.run 0
 #guard !(CollectionSearch.dedup declared (atom "Undeclared") []).tryAt.run 0
-#guard (CollectionSearch.emptyUnit declared ⟨bucket,by simp [declared,LanguageDef.ofCore]⟩ .hashSet "Empty").tryAt.run 0
-#guard !(CollectionSearch.emptyUnit declared ⟨bucket,by simp [declared,LanguageDef.ofCore]⟩ .hashBag "Empty").tryAt.run 0
+#guard (CollectionSearch.emptyUnit declared ⟨bucket,by simp [declared,LanguageDef.Source.ofRows]⟩ .hashSet "Empty").tryAt.run 0
+#guard !(CollectionSearch.emptyUnit declared ⟨bucket,by simp [declared,LanguageDef.Source.ofRows]⟩ .hashBag "Empty").tryAt.run 0
 #guard !(CollectionSearch.emptyUnit {declared with terms := [bucket]} ⟨bucket,by simp⟩ .hashSet "Empty").tryAt.run 0
 
 /-- Reindex the growing example by a monotone clock. Each arrow

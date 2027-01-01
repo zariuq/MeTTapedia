@@ -24,7 +24,7 @@ open DemandRules (premiseRelations)
 open OrderedMatching (isData)
 open EquationRules (moves placeRow moveRelation)
 
-private theorem path_decodes {language : LanguageDef} {env : RelationEnv} {program : List Clause}
+private theorem path_decodes {language : LanguageDef.Source} {env : RelationEnv} {program : List Clause}
     (accepted : compile? language = some program) (bound : List TypeExpr) (type : TypeExpr)
     {s : Pattern} {wire : Expr} (path : Relation.ReflTransGen (Moves (premiseRelations env language)
       program moves) (placeRow bound type s) wire) :
@@ -38,7 +38,7 @@ private theorem path_decodes {language : LanguageDef} {env : RelationEnv} {progr
 
 /-- Starting with data, compiled reachability preserves and reflects every
 finite reference path at its original place, including the empty path. -/
-theorem path_iff {language : LanguageDef} {env : RelationEnv} {program : List Clause}
+theorem path_iff {language : LanguageDef.Source} {env : RelationEnv} {program : List Clause}
     (accepted : compile? language = some program)
     (bound : List TypeExpr) (type : TypeExpr) {s t : Pattern} (data : isData s = true) :
     Relation.ReflTransGen (Moves (premiseRelations env language) program moves)

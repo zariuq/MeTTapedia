@@ -70,14 +70,14 @@ theorem binding_rule_instance {arities : List (MetaArity S)}
   ⟨congrArg observe (instantiate_objects bodies rule.lhs),
     congrArg observe (instantiate_objects bodies rule.rhs)⟩
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr)
 open LanguageDef.BindingSyntax (signatureOf)
 open LanguageDef.BindingSyntax.ScopedElaboration (metaArities)
 open LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (AuthoredSchema AuthoredOutputSchema)
 
 /-- Both sides of an authored conclusion use the declaration at its
 original rule occurrence. The output uses its elaborated substitution. -/
-def authoredRule {language : LanguageDef} {index : Fin language.rewrites.length} {sort : TypeExpr}
+def authoredRule {language : LanguageDef.Source} {index : Fin language.rewrites.length} {sort : TypeExpr}
     (left : AuthoredSchema language index .left sort)
     (right : AuthoredOutputSchema language index .right sort) :
     UnpositionedRewrite (withMetas (signatureOf language) (metaArities (language.rewrites.get index) left.spec)) where
@@ -86,7 +86,7 @@ def authoredRule {language : LanguageDef} {index : Fin language.rewrites.length}
   lhs := left.compiled.term
   rhs := EvaluationAuthoredScopedRule.outputTerm left right
 
-def ofAuthoredConclusion {language : LanguageDef} {index : Fin language.rewrites.length} {sort : TypeExpr}
+def ofAuthoredConclusion {language : LanguageDef.Source} {index : Fin language.rewrites.length} {sort : TypeExpr}
     (left : AuthoredSchema language index .left sort)
     (right : AuthoredOutputSchema language index .right sort) : Rewrite (signatureOf language) :=
   ofBindingRule (authoredRule left right)

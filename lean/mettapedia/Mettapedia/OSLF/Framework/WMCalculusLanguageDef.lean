@@ -5,10 +5,10 @@ public import Mettapedia.OSLF.Framework.TypeSynthesis
 public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
-# WM Calculus as LanguageDef Family (GSLT-Oriented)
+# WM Calculus as LanguageDef.Source Family (GSLT-Oriented)
 
 This module packages the world-model posterior-state calculus as a family of
-`LanguageDef`s indexed by `WMVertex` (the 4-axis WM hypercube from
+`LanguageDef.Source`s indexed by `WMVertex` (the 4-axis WM hypercube from
 `PLNWMHypercubeBasis`).
 
 ## Architecture
@@ -35,7 +35,7 @@ along the weakness order is `id`-on-terms with rule-subset containment.
 - `WorldModelOverlap.lean` — `OverlapLayer`
 - `GenericWorldModelForgetting.lean` — `ForgettingLayer`
 - `PLNWorldModelSupportForgetting.lean` — `SupportTrackedForgettingLayer`
-- `PLNSelectorLanguageDef.lean` — analogous PLN selector LanguageDef (pattern)
+- `PLNSelectorLanguageDef.lean` — analogous PLN selector LanguageDef.Source (pattern)
 -/
 
 
@@ -186,11 +186,11 @@ def coreRules : List RewriteRule :=
   [ruleEvidenceAdd, ruleRevisionComm, ruleRevisionAssoc,
    ruleCombineComm, ruleCombineZero]
 
-/-- The core WM calculus LanguageDef: only the 5 unconditional core rules
+/-- The core WM calculus LanguageDef.Source: only the 5 unconditional core rules
     (evidence-add, revision-comm, revision-assoc, combine-comm, combine-zero).
     Used as the core shared by all vertices, and as the reference
-    LanguageDef for encoding faithfulness (WMStep ↔ langReduces). -/
-def wmCoreLanguageDef : LanguageDef := {
+    LanguageDef.Source for encoding faithfulness (WMStep ↔ langReduces). -/
+def wmCoreLanguageDef : LanguageDef.Source := {
   name := "WMCalculusCore"
   types := ["State", "Query", "BinaryEvidence"]
   terms := coreTerms
@@ -210,7 +210,7 @@ theorem coreRules_subset_wmCore :
     - `heyting`: evidence distributes over meets (conjunction) -/
 def logicRules : WMLogic → List RewriteRule
   | .boolean => []
-  | .heyting => []  -- heyting adds no rewrite rules at the LanguageDef level;
+  | .heyting => []  -- heyting adds no rewrite rules at the LanguageDef.Source level;
                      -- the difference is in the predicate algebra (Frame vs Boolean)
 
 /-- Truth-value axis rules.
@@ -1033,7 +1033,7 @@ def carrierRules : WMCarrierMode → List RewriteRule
 
 Every side-conditioned rule carries its condition as a relation premise and
 fires only on a row that the relation environment returns, so each vertex has
-one LanguageDef (`wmExtVertexLanguageDef`, `wmFullVertexLanguageDef`) and its
+one LanguageDef.Source (`wmExtVertexLanguageDef`, `wmFullVertexLanguageDef`) and its
 congruence closure.  Under the empty relation environment exactly the
 premise-free rules fire.  Besides the forgetting, support-tracked and
 conservation relations, the premises name
@@ -1084,7 +1084,7 @@ def wmExtVertexFull : WMExtVertex := {
 
 /-- A 13-axis WM vertex covering all extension families.
     The 4 base axes (logic, truthValue, interval, typing) are model-level
-    (same LanguageDef, different semantics). The 9 extension axes add
+    (same LanguageDef.Source, different semantics). The 9 extension axes add
     genuinely new rewrite rules. -/
 structure WMFullVertex where
   base         : WMVertex
@@ -1157,7 +1157,7 @@ def wmExtToFull (v : WMExtVertex) : WMFullVertex := {
   carrier := .concrete
 }
 
-/-! ## LanguageDef Construction -/
+/-! ## LanguageDef.Source Construction -/
 
 /-- All types used by the WM calculus at a given vertex. -/
 def wmTypes (v : WMExtVertex) : List String :=
@@ -1185,9 +1185,9 @@ def wmFullTypes (v : WMFullVertex) : List String :=
   let modal := match v.kripke with | .none => [] | _ => ["ModalQuery", "PointedKripke"]
   base ++ overlap ++ scope ++ source ++ ruleset ++ schedule ++ channel ++ modal
 
-/-- Assemble the WM calculus LanguageDef for a given extended vertex.
+/-- Assemble the WM calculus LanguageDef.Source for a given extended vertex.
     Each vertex gets the core rules plus axis-dependent rules. -/
-def wmExtVertexLanguageDef (v : WMExtVertex) : LanguageDef := {
+def wmExtVertexLanguageDef (v : WMExtVertex) : LanguageDef.Source := {
   name := s!"WMCalculus"
   types := wmTypes v
   terms := coreTerms ++ overlapTerms v.overlap ++ forgettingTerms v.forgetting
@@ -1201,9 +1201,9 @@ def wmExtVertexLanguageDef (v : WMExtVertex) : LanguageDef := {
     ++ forgettingRules v.forgetting
 }
 
-/-- Assemble the full WM calculus LanguageDef for a 13-axis vertex.
+/-- Assemble the full WM calculus LanguageDef.Source for a 13-axis vertex.
     Each axis contributes its own set of rewrite rules. -/
-def wmFullVertexLanguageDef (v : WMFullVertex) : LanguageDef := {
+def wmFullVertexLanguageDef (v : WMFullVertex) : LanguageDef.Source := {
   name := "WMCalculusFull"
   types := wmFullTypes v
   terms := coreTerms ++ overlapTerms v.overlap ++ forgettingTerms v.forgetting
@@ -1225,8 +1225,8 @@ def wmFullVertexLanguageDef (v : WMFullVertex) : LanguageDef := {
     ++ carrierRules v.carrier
 }
 
-/-- LanguageDef for the basic 4-axis vertex (no overlap/forgetting). -/
-def wmVertexLanguageDef (v : WMVertex) : LanguageDef :=
+/-- LanguageDef.Source for the basic 4-axis vertex (no overlap/forgetting). -/
+def wmVertexLanguageDef (v : WMVertex) : LanguageDef.Source :=
   wmExtVertexLanguageDef { base := v, overlap := .additive, forgetting := .none }
 
 /-- The 6-axis and full LanguageDefs have the same rewrite rules (when extra axes are off).
@@ -1263,12 +1263,12 @@ theorem coreRules_subset_wmFullVertex (v : WMFullVertex) :
   simp only [wmFullVertexLanguageDef, List.mem_append] at hr ⊢
   repeat (first | exact hr | left)
 
-/-! ## LanguageDef Step Lemmas -/
+/-! ## LanguageDef.Source Step Lemmas -/
 
 /-- A premise-free authored WM rule generates a root step of the least
 contextual relation. -/
 private theorem contextualStep_of_premiseFree_rule
-    {relEnv : RelationEnv} {lang : LanguageDef} {source target : Pattern}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source} {source target : Pattern}
     (rule : RewriteRule) (ruleMember : rule ∈ lang.rewrites)
     (initialBindings : Bindings)
     (matched : initialBindings ∈
@@ -1432,7 +1432,7 @@ outside the scope.  The empty environment supplies none, so
 
 /-- Under the empty relation environment outside-scope invariance accepts no
 bindings. -/
-theorem ruleForgetOutside_refuse_empty (lang : LanguageDef) (bindings : Bindings) :
+theorem ruleForgetOutside_refuse_empty (lang : LanguageDef.Source) (bindings : Bindings) :
     applyPremisesWithEnv RelationEnv.empty lang ruleForgetOutside.premises bindings = [] := by
   simp [ruleForgetOutside, applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
     builtinRelationTuples, RelationEnv.empty]
@@ -1440,7 +1440,7 @@ theorem ruleForgetOutside_refuse_empty (lang : LanguageDef) (bindings : Bindings
 /-- Outside-scope invariance fires in any language containing it when the
 relation environment returns the row certifying that `q` lies outside `S`. -/
 theorem langReducesUsing_forgetOutside (relEnv : RelationEnv)
-    (lang : LanguageDef) (ruleMember : ruleForgetOutside ∈ lang.rewrites)
+    (lang : LanguageDef.Source) (ruleMember : ruleForgetOutside ∈ lang.rewrites)
     (pS pw pq : Pattern)
     (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
     langReducesUsing relEnv lang (pExtract (pForget pS pw) pq) (pExtract pw pq) := by
@@ -1481,7 +1481,7 @@ reduces under it, never applies them. -/
 /-- Under the empty relation environment no support-tracked rule accepts any
 bindings. -/
 theorem supportTrackedRules_refuse_empty (mode : WMForgettingMode)
-    (lang : LanguageDef) (bindings : Bindings) :
+    (lang : LanguageDef.Source) (bindings : Bindings) :
     ∀ rule ∈ supportTrackedRules mode,
       applyPremisesWithEnv RelationEnv.empty lang rule.premises bindings = [] := by
   cases mode <;>
@@ -1492,7 +1492,7 @@ theorem supportTrackedRules_refuse_empty (mode : WMForgettingMode)
 /-- Absorption fires in any language containing it when the relation
 environment returns the row certifying that `D` is supported in `S`. -/
 theorem langReducesUsing_forgetAbsorbSupported (relEnv : RelationEnv)
-    (lang : LanguageDef) (ruleMember : ruleForgetAbsorbSupported ∈ lang.rewrites)
+    (lang : LanguageDef.Source) (ruleMember : ruleForgetAbsorbSupported ∈ lang.rewrites)
     (pS pw pD : Pattern)
     (supported : [pS, pD] ∈ relEnv.tuples "supportedInScope" [pS, pD]) :
     langReducesUsing relEnv lang (pForget pS (pRevise pw pD)) (pForget pS pw) := by
@@ -1512,7 +1512,7 @@ theorem langReducesUsing_forgetAbsorbSupported (relEnv : RelationEnv)
 /-- The clean-base identity fires in any language containing it when the
 relation environment returns the row certifying that `W` is clean for `S`. -/
 theorem langReducesUsing_forgetClean (relEnv : RelationEnv)
-    (lang : LanguageDef) (ruleMember : ruleForgetClean ∈ lang.rewrites)
+    (lang : LanguageDef.Source) (ruleMember : ruleForgetClean ∈ lang.rewrites)
     (pS pw : Pattern)
     (clean : [pS, pw] ∈ relEnv.tuples "cleanForScope" [pS, pw]) :
     langReducesUsing relEnv lang (pForget pS pw) pw := by
@@ -1625,7 +1625,7 @@ in that position, and the returned row binds it. -/
 /-- Under the empty relation environment no conservation rule accepts any
 bindings. -/
 theorem conservationRules_refuse_empty (mode : WMConservationMode)
-    (lang : LanguageDef) (bindings : Bindings) :
+    (lang : LanguageDef.Source) (bindings : Bindings) :
     ∀ rule ∈ conservationRules mode,
       applyPremisesWithEnv RelationEnv.empty lang rule.premises bindings = [] := by
   cases mode <;>
@@ -1638,7 +1638,7 @@ the scope, when the environment returns a row certifying that forgetting the
 scope erases the revision and a row certifying that the query lies outside the
 scope.  `bindings` must already bind `D` and `q`, and not `S`. -/
 private theorem erasedOutsideScopePremises_accept (relEnv : RelationEnv)
-    (lang : LanguageDef) (bindings : Bindings) (pS pD pq : Pattern)
+    (lang : LanguageDef.Source) (bindings : Bindings) (pS pD pq : Pattern)
     (freeS : bindings.find? (·.1 == "S") = none)
     (foundD : bindings.find? (·.1 == "D") = some ("D", pD))
     (foundQ : bindings.find? (·.1 == "q") = some ("q", pq))
@@ -1682,7 +1682,7 @@ private theorem erasedOutsideScopePremises_accept (relEnv : RelationEnv)
 environment returns a row certifying that forgetting `S` erases `D` and a row
 certifying that `q` lies outside `S`. -/
 theorem langReducesUsing_antiHallucination (relEnv : RelationEnv)
-    (lang : LanguageDef) (ruleMember : ruleAntiHallucination ∈ lang.rewrites)
+    (lang : LanguageDef.Source) (ruleMember : ruleAntiHallucination ∈ lang.rewrites)
     (pS pD pq : Pattern)
     (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
     (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
@@ -1701,7 +1701,7 @@ theorem langReducesUsing_antiHallucination (relEnv : RelationEnv)
 /-- Noether conservation fires in any language containing it under the same two
 rows. -/
 theorem langReducesUsing_noetherConservation (relEnv : RelationEnv)
-    (lang : LanguageDef) (ruleMember : ruleNoetherConservation ∈ lang.rewrites)
+    (lang : LanguageDef.Source) (ruleMember : ruleNoetherConservation ∈ lang.rewrites)
     (pS pw pD pq : Pattern)
     (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [.fvar "S", pD])
     (outside : [pS, pq] ∈ relEnv.tuples "outsideScope" [pS, pq]) :
@@ -1721,7 +1721,7 @@ theorem langReducesUsing_noetherConservation (relEnv : RelationEnv)
 /-- Zero leakage fires in any language containing it when the relation
 environment returns the row certifying that forgetting `S` erases `D`. -/
 theorem langReducesUsing_zeroLeakage (relEnv : RelationEnv)
-    (lang : LanguageDef) (ruleMember : ruleZeroLeakage ∈ lang.rewrites)
+    (lang : LanguageDef.Source) (ruleMember : ruleZeroLeakage ∈ lang.rewrites)
     (pS pD : Pattern)
     (erases : [pS, pD] ∈ relEnv.tuples "erasesInScope" [pS, pD]) :
     langReducesUsing relEnv lang (pLeakageBudget pS pD pEvidenceZero)

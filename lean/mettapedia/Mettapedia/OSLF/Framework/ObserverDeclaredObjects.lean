@@ -27,7 +27,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 namespace Declared
@@ -36,7 +36,7 @@ open DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedAt)
 
-variable {source : LanguageDef} {env : RelationEnv}
+variable {source : LanguageDef.Source} {env : RelationEnv}
 
 def ordinarySort : TypeExpr → Bool
   | .base _ => true
@@ -55,7 +55,7 @@ theorem ordinary_object {ty : TypeExpr} (h : ordinarySort ty = true) :
     exact ih h
   | _ => cases h
 
-structure Unary (source : LanguageDef) : Prop extends Signature source where
+structure Unary (source : LanguageDef.Source) : Prop extends Signature source where
   ordinary : ∀ r ∈ source.terms, ¬ UsesBareCollection r → ordinaryFields r = true
   collections : ∀ r ∈ source.terms, ∀ n k e,
     r.bareParams = [.simple n (.collection k e)] → k = .hashBag

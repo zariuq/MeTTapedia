@@ -25,8 +25,8 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 /-- Mode objects currently represented in the framework. -/
 inductive ModeObj where
   | pure
-  | runtime (lang : LanguageDef)
-  | behavioral (lang : LanguageDef)
+  | runtime (lang : LanguageDef.Source)
+  | behavioral (lang : LanguageDef.Source)
 
 /-- Predicates carried by each mode. Runtime and behavioral predicates must
 respect the language's authored equations. -/
@@ -38,11 +38,11 @@ def ModePred : ModeObj → Type
 /-- Currently provable mode morphisms. -/
 inductive ModeHom : ModeObj → ModeObj → Type where
   | id : ModeHom X X
-  | runtimeMap {L₁ L₂ : LanguageDef} :
+  | runtimeMap {L₁ L₂ : LanguageDef.Source} :
       LanguageEqHom L₁ L₂ → ModeHom (.runtime L₁) (.runtime L₂)
-  | behavioralMap {L₁ L₂ : LanguageDef} :
+  | behavioralMap {L₁ L₂ : LanguageDef.Source} :
       LanguageEqHom L₁ L₂ → ModeHom (.behavioral L₁) (.behavioral L₂)
-  | runtimeToBehavioral {L₁ L₂ : LanguageDef} :
+  | runtimeToBehavioral {L₁ L₂ : LanguageDef.Source} :
       LanguageEqHom L₁ L₂ → ModeHom (.runtime L₁) (.behavioral L₂)
 
 namespace ModeHom
@@ -86,15 +86,15 @@ def termMap : ModeHom X Y → Pattern → Pattern
     (ModeHom.id (X := X)).termMap p = p := rfl
 
 @[simp] theorem termMap_runtimeMap
-    {L₁ L₂ : LanguageDef} (m : LanguageEqHom L₁ L₂) (p : Pattern) :
+    {L₁ L₂ : LanguageDef.Source} (m : LanguageEqHom L₁ L₂) (p : Pattern) :
     (ModeHom.runtimeMap m).termMap p = m.mapTerm p := rfl
 
 @[simp] theorem termMap_behavioralMap
-    {L₁ L₂ : LanguageDef} (m : LanguageEqHom L₁ L₂) (p : Pattern) :
+    {L₁ L₂ : LanguageDef.Source} (m : LanguageEqHom L₁ L₂) (p : Pattern) :
     (ModeHom.behavioralMap m).termMap p = m.mapTerm p := rfl
 
 @[simp] theorem termMap_runtimeToBehavioral
-    {L₁ L₂ : LanguageDef} (m : LanguageEqHom L₁ L₂) (p : Pattern) :
+    {L₁ L₂ : LanguageDef.Source} (m : LanguageEqHom L₁ L₂) (p : Pattern) :
     (ModeHom.runtimeToBehavioral m).termMap p = m.mapTerm p := rfl
 
 /-- Predicate pullback along mode morphisms. -/
@@ -129,13 +129,13 @@ def mapPred : ModeHom X Y → ModePred Y → ModePred X
 end ModeHom
 
 /-- Canonical runtime→behavioral edge for a fixed language. -/
-def runtimeToBehavioralCanonical (L : LanguageDef) :
+def runtimeToBehavioralCanonical (L : LanguageDef.Source) :
     ModeHom (.runtime L) (.behavioral L) :=
   .runtimeToBehavioral (idLanguageMorphism L)
 
 /-- Runtime→behavioral edge transports diamond witnesses. -/
 theorem runtimeToBehavioral_diamond_witness
-    (L : LanguageDef)
+    (L : LanguageDef.Source)
     {φ : EquationPredicate (langGSLT L)} {p : Pattern}
     (h : langDiamond L φ p) :
     ∃ q, langSemanticReduces L p q ∧ φ q ∧
@@ -146,7 +146,7 @@ theorem runtimeToBehavioral_diamond_witness
     (diamond_witness_transport (m := idLanguageMorphism L) (φ := φ) (p := p) h)
 
 /-- Behavioral mode carries the modal adjunction for every language object. -/
-noncomputable def behavioralModalAdjunction (L : LanguageDef) :
+noncomputable def behavioralModalAdjunction (L : LanguageDef.Source) :
     (langGaloisL L).monotone_l.functor ⊣
       (langGaloisL L).monotone_u.functor :=
   langModalAdjunction L

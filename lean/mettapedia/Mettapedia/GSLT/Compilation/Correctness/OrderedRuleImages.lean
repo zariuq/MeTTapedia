@@ -38,7 +38,7 @@ def levels : List Witness → Nat
 end
 
 variable {s : Frame} {bs result : Bindings} {ps : List Premise} {ws : List Witness}
-  {cs : List Call} {L K M : LanguageDef} {a : Call}
+  {cs : List Call} {L K M : LanguageDef.Source} {a : Call}
 
 theorem levels_bound (h : ordered s bs ps ws = some (cs,result)) :
     ∀ c ∈ cs, height c.proof ≤ levels ws := by
@@ -65,7 +65,7 @@ theorem levels_bound (h : ordered s bs ps ws = some (cs,result)) :
           exact le_max_left _ _
       · exact le_trans (ih tail c later) (le_max_right _ _)
 
-abbrev Call.read (L : LanguageDef) (a : Call) := children L a.start a.proof a.finish
+abbrev Call.read (L : LanguageDef.Source) (a : Call) := children L a.start a.proof a.finish
 
 theorem smaller (h : a.read L = some cs) :
     ∀ c ∈ cs, height c.proof < height a.proof := by
@@ -151,7 +151,7 @@ theorem scopes {n : Nat} (a : Call)
 
 end Plan
 
-inductive Linked (f : Plan) (L K : LanguageDef) : Call → Prop
+inductive Linked (f : Plan) (L K : LanguageDef.Source) : Call → Prop
   | rule {a : Call} {cs : List Call} :
       a.read L = some cs → (f.send a).read K = some (cs.map f.send) →
       (∀ c ∈ cs, Linked f L K c) → Linked f L K a
@@ -218,14 +218,14 @@ theorem at_index (h : Linked f L K a) (read : a.read L = some cs)
 
 end Linked
 
-def visit (f : Plan) (L K : LanguageDef) : Nat → Call → Bool
+def visit (f : Plan) (L K : LanguageDef.Source) : Nat → Call → Bool
   | 0,_ => false
   | n+1,a =>
     match a.read L with
     | none => false
     | some cs => decide ((f.send a).read K = some (cs.map f.send)) && cs.all (visit f L K n)
 
-def accepts (f : Plan) (L K : LanguageDef) (a : Call) := visit f L K (height a.proof) a
+def accepts (f : Plan) (L K : LanguageDef.Source) (a : Call) := visit f L K (height a.proof) a
 
 theorem verified {n : Nat} (yes : visit f L K n a) : Linked f L K a := by
   induction n generalizing a with

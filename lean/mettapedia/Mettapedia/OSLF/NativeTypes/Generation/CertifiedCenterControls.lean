@@ -30,7 +30,7 @@ open Mettapedia.OSLF.NativeTypes.SortProfiles.Source
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
 open ModalHypercube (HSort)
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables.Controls.theory with
     rewrites := [Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables.Controls.directedRule]}
 
@@ -153,7 +153,7 @@ theorem actual_selected_directed_law_contains_codes :
       have zero : index.val = 0 := by omega
       simp only [zero, List.getElem_cons_zero, Code.display]
 
-private theorem substitute_variables {sourceLanguage : LanguageDef} (code : Code sourceLanguage) :
+private theorem substitute_variables {sourceLanguage : LanguageDef.Source} (code : Code sourceLanguage) :
     code.substitute (fun index => Code.variableCode index) = code := by
   induction code with
   | variableCode index => rfl

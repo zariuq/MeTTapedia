@@ -44,7 +44,7 @@ open CodeComputable
 
 /-! ## Premise lists -/
 
-theorem premisesUsing_append (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem premisesUsing_append (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) : ∀ (first second : List Premise) (bindings : Bindings),
       premisesUsing base language recursive (first ++ second) bindings =
         (premisesUsing base language recursive first bindings).flatMap
@@ -56,7 +56,7 @@ theorem premisesUsing_append (base : BasePremiseEvaluator) (language : LanguageD
       funext middle
       exact premisesUsing_append base language recursive first second middle
 
-theorem premisesUsing_single (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem premisesUsing_single (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (premise : Premise) (bindings : Bindings) :
     premisesUsing base language recursive [premise] bindings =
       premiseStepUsing base language recursive bindings premise := by
@@ -71,22 +71,22 @@ def noRule : RewriteRule := { name := "", typeContext := [], premises := [], lef
 def noPremise : Premise := .relationQuery "" []
 
 /-- The rule at a position. -/
-def ruleAt (language : LanguageDef) (index : ℕ) : RewriteRule := language.rewrites.getD index noRule
+def ruleAt (language : LanguageDef.Source) (index : ℕ) : RewriteRule := language.rewrites.getD index noRule
 
 /-- The premise of a rule at a position. -/
-def premiseAt (language : LanguageDef) (index round : ℕ) : Premise :=
+def premiseAt (language : LanguageDef.Source) (index round : ℕ) : Premise :=
   (ruleAt language index).premises.getD round noPremise
 
 /-- How many premises the rule at a position has. -/
-def countAt (language : LanguageDef) (index : ℕ) : ℕ := (ruleAt language index).premises.length
+def countAt (language : LanguageDef.Source) (index : ℕ) : ℕ := (ruleAt language index).premises.length
 
-theorem countAt_computable (language : LanguageDef) : CodeComputable (countAt language) :=
+theorem countAt_computable (language : LanguageDef.Source) : CodeComputable (countAt language) :=
   (list_getD 0 (const (language.rewrites.map fun rule => rule.premises.length)) id).of_eq fun index => by
     simp only [countAt, ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
     cases language.rewrites[index]? <;> rfl
 
 /-- **Evaluating the rule at a position is computable on codes** when evaluating every rule is. -/
-theorem atRule_computable {γ δ : Type} [Coded γ] [Coded δ] (language : LanguageDef)
+theorem atRule_computable {γ δ : Type} [Coded γ] [Coded δ] (language : LanguageDef.Source)
     {evaluate : RewriteRule → γ → δ} (computable : ∀ rule, CodeComputable (evaluate rule)) :
     CodeComputable fun input : ℕ × γ => evaluate (ruleAt language input.1) input.2 := by
   refine (tableOr_computable (computable noRule) (language.rewrites.map evaluate) (fun f member => ?_)).of_eq
@@ -98,7 +98,7 @@ theorem atRule_computable {γ δ : Type} [Coded γ] [Coded δ] (language : Langu
 
 /-- **Evaluating the premise at a position is computable on codes** when evaluating every premise of every rule
 is. -/
-theorem atPremise_computable {γ δ : Type} [Coded γ] [Coded δ] (language : LanguageDef)
+theorem atPremise_computable {γ δ : Type} [Coded γ] [Coded δ] (language : LanguageDef.Source)
     {evaluate : RewriteRule → Premise → γ → δ} (computable : ∀ rule premise, CodeComputable (evaluate rule premise)) :
     CodeComputable fun input : ℕ × ℕ × γ =>
       evaluate (ruleAt language input.1) (premiseAt language input.1 input.2.1) input.2.2 := by
@@ -113,18 +113,18 @@ theorem atPremise_computable {γ δ : Type} [Coded γ] [Coded δ] (language : La
       cases rule.premises[input.1]? <;> rfl
   exact (atRule_computable language perRule).of_eq fun _ => rfl
 
-theorem matchAt_computable (language : LanguageDef) :
+theorem matchAt_computable (language : LanguageDef.Source) :
     CodeComputable fun input : ℕ × Pattern => matchPatternForRule language (ruleAt language input.1) input.2 :=
   atRule_computable language (evaluate := fun rule term => matchPatternForRule language rule term)
     (matchPatternForRule_computable language)
 
-theorem reductAt_computable (language : LanguageDef) :
+theorem reductAt_computable (language : LanguageDef.Source) :
     CodeComputable fun input : ℕ × Bindings => applyBindingsForRule language (ruleAt language input.1) input.2 :=
   atRule_computable language (evaluate := fun rule bindings => applyBindingsForRule language rule bindings)
     (applyBindingsForRule_computable language)
 
 /-- The length of the longest premise list of a language. -/
-def roundsOf (language : LanguageDef) : ℕ := (language.rewrites.map fun rule => rule.premises.length).foldr max 0
+def roundsOf (language : LanguageDef.Source) : ℕ := (language.rewrites.map fun rule => rule.premises.length).foldr max 0
 
 theorem le_foldr_max : ∀ (values : List ℕ) (value : ℕ), value ∈ values → value ≤ values.foldr max 0
   | [], _, member => absurd member List.not_mem_nil
@@ -133,7 +133,7 @@ theorem le_foldr_max : ∀ (values : List ℕ) (value : ℕ), value ∈ values �
       · rw [same, List.foldr_cons]; exact le_max_left _ _
       · rw [List.foldr_cons]; exact le_trans (le_foldr_max rest value later) (le_max_right _ _)
 
-theorem countAt_le_roundsOf (language : LanguageDef) (index : ℕ) : countAt language index ≤ roundsOf language := by
+theorem countAt_le_roundsOf (language : LanguageDef.Source) (index : ℕ) : countAt language index ≤ roundsOf language := by
   unfold countAt ruleAt roundsOf
   rw [List.getD_eq_getElem?_getD]
   cases found : language.rewrites[index]? with
@@ -282,7 +282,7 @@ def contextualQuestions : Bindings → Premise → List Pattern
   | _, .relationQuery _ _ => []
 
 /-- **A premise depends on its stepper only through its questions.** -/
-theorem premiseStepUsing_congr (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem premiseStepUsing_congr (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     {recursive other : Pattern → List Pattern} :
     ∀ (premise : Premise) (bindings : Bindings),
       (∀ question ∈ contextualQuestions bindings premise, recursive question = other question) →
@@ -338,7 +338,7 @@ theorem stepPremiseTable_computable (source target : Pattern) :
 
 /-- **A fixed premise against a table is computable on codes** in the table and the bindings, when the base
 premises are. -/
-theorem premiseStepUsingTable_computable (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem premiseStepUsingTable_computable (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
     ∀ premise : Premise, CodeComputable fun input : Table Pattern × Bindings =>
       premiseStepUsing base language (lookupTable input.1) input.2 premise
@@ -358,17 +358,17 @@ theorem premiseStepUsingTable_computable (base : BasePremiseEvaluator) (language
 /-! ## One depth as a dialogue -/
 
 /-- The rule instances that match a term: the position of each rule with the bindings of its left side. -/
-def matchesOf (language : LanguageDef) (term : Pattern) : List (ℕ × Bindings) :=
+def matchesOf (language : LanguageDef.Source) (term : Pattern) : List (ℕ × Bindings) :=
   (List.range language.rewrites.length).flatMap fun index =>
     (matchPatternForRule language (ruleAt language index) term).map fun bindings => (index, bindings)
 
 /-- What a rule instance asks in a round: what the premise of its rule there asks. -/
-def instanceQuestions (language : LanguageDef) (round : ℕ) (item : ℕ × Bindings) : List Pattern :=
+def instanceQuestions (language : LanguageDef.Source) (round : ℕ) (item : ℕ × Bindings) : List Pattern :=
   contextualQuestions item.2 (premiseAt language item.1 round)
 
 /-- A rule instance passes its premise of a round with a stepper; an instance whose premises are all passed
 stays as it is. -/
-def passOf (base : BasePremiseEvaluator) (language : LanguageDef) (round : ℕ) (recursive : Pattern → List Pattern)
+def passOf (base : BasePremiseEvaluator) (language : LanguageDef.Source) (round : ℕ) (recursive : Pattern → List Pattern)
     (item : ℕ × Bindings) : List (ℕ × Bindings) :=
   if round < countAt language item.1 then
     (premiseStepUsing base language recursive item.2 (premiseAt language item.1 round)).map fun bindings =>
@@ -376,18 +376,18 @@ def passOf (base : BasePremiseEvaluator) (language : LanguageDef) (round : ℕ) 
   else [item]
 
 /-- The questions of the next round. -/
-def askOf (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
+def askOf (base : BasePremiseEvaluator) (language : LanguageDef.Source) (term : Pattern)
     (answers : List (List (List Pattern))) : List Pattern :=
   nextQuestions (instanceQuestions language) (passOf base language) (matchesOf language term) answers
 
 /-- The reducts of the rule instances after the last round. -/
-def finishOf (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
+def finishOf (base : BasePremiseEvaluator) (language : LanguageDef.Source) (term : Pattern)
     (answers : List (List (List Pattern))) : List Pattern :=
   (instancesAfter (instanceQuestions language) (passOf base language) (matchesOf language term) answers).map
     fun item => applyBindingsForRule language (ruleAt language item.1) item.2
 
 /-- A rule instance depends on its stepper only through its questions. -/
-theorem passOf_congr (base : BasePremiseEvaluator) (language : LanguageDef) (round : ℕ) (item : ℕ × Bindings)
+theorem passOf_congr (base : BasePremiseEvaluator) (language : LanguageDef.Source) (round : ℕ) (item : ℕ × Bindings)
     {recursive other : Pattern → List Pattern}
     (agree : ∀ question ∈ instanceQuestions language round item, other question = recursive question) :
     passOf base language round other item = passOf base language round recursive item := by
@@ -395,7 +395,7 @@ theorem passOf_congr (base : BasePremiseEvaluator) (language : LanguageDef) (rou
   rw [premiseStepUsing_congr base language (premiseAt language item.1 round) item.2 agree]
 
 /-- A rule instance passes its premise of a round as the premise list does. -/
-theorem passOf_eq (base : BasePremiseEvaluator) (language : LanguageDef) (recursive : Pattern → List Pattern)
+theorem passOf_eq (base : BasePremiseEvaluator) (language : LanguageDef.Source) (recursive : Pattern → List Pattern)
     (round : ℕ) (item : ℕ × Bindings) :
     passOf base language round recursive item =
       (premisesUsing base language recursive ((ruleAt language item.1).premises[round]?.toList) item.2).map
@@ -411,7 +411,7 @@ theorem passOf_eq (base : BasePremiseEvaluator) (language : LanguageDef) (recurs
     simp [premisesUsing]
 
 /-- **After `r` rounds, the rule instances are the derivations of the first `r` premises of each rule.** -/
-theorem proceedFor_passOf (base : BasePremiseEvaluator) (language : LanguageDef) (recursive : Pattern → List Pattern)
+theorem proceedFor_passOf (base : BasePremiseEvaluator) (language : LanguageDef.Source) (recursive : Pattern → List Pattern)
     (term : Pattern) :
     ∀ r : ℕ, proceedFor (passOf base language) recursive (matchesOf language term) r =
       (matchesOf language term).flatMap fun item =>
@@ -427,7 +427,7 @@ theorem proceedFor_passOf (base : BasePremiseEvaluator) (language : LanguageDef)
       exact passOf_eq base language recursive r (item.1, bindings)
 
 /-- **One more depth is a dialogue with the depth before**: as many rounds as the longest premise list. -/
-theorem rewriteAt_succ_eq (base : BasePremiseEvaluator) (language : LanguageDef) (k : ℕ) (term : Pattern) :
+theorem rewriteAt_succ_eq (base : BasePremiseEvaluator) (language : LanguageDef.Source) (k : ℕ) (term : Pattern) :
     rewriteAt base language (k + 1) term =
       conversation (fun _ term answers => askOf base language term answers)
         (fun _ term answers => finishOf base language term answers) (rewriteAt base language k) k term
@@ -453,19 +453,19 @@ theorem rewriteAt_succ_eq (base : BasePremiseEvaluator) (language : LanguageDef)
 
 /-! ## Computability -/
 
-theorem matchesOf_computable (language : LanguageDef) : CodeComputable (matchesOf language) := by
+theorem matchesOf_computable (language : LanguageDef.Source) : CodeComputable (matchesOf language) := by
   have image : CodeComputable₂ fun (term : Pattern) (index : ℕ) =>
       (matchPatternForRule language (ruleAt language index) term).map fun bindings => (index, bindings) :=
     list_map ((matchAt_computable language).comp (pair snd fst)) (pair (snd.comp fst) snd)
   exact (list_flatMap (list_range (const language.rewrites.length)) image).of_eq fun _ => rfl
 
-theorem instanceQuestions_computable (language : LanguageDef) :
+theorem instanceQuestions_computable (language : LanguageDef.Source) :
     CodeComputable fun input : ℕ × (ℕ × Bindings) => instanceQuestions language input.1 input.2 :=
   ((atPremise_computable language (evaluate := fun _ premise bindings => contextualQuestions bindings premise)
     fun _ premise => contextualQuestions_computable premise).comp
       (pair (fst.comp snd) (pair fst (snd.comp snd)))).of_eq fun _ => rfl
 
-theorem passOf_computable (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem passOf_computable (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
     CodeComputable fun input : ℕ × Table Pattern × (ℕ × Bindings) =>
       passOf base language input.1 (lookupTable input.2.1) input.2.2 := by
@@ -487,20 +487,20 @@ theorem passOf_computable (base : BasePremiseEvaluator) (language : LanguageDef)
   unfold passOf
   by_cases within : input.1 < countAt language input.2.2.1 <;> simp [within]
 
-theorem askOf_computable (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem askOf_computable (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
     CodeComputable fun input : Pattern × List (List (List Pattern)) => askOf base language input.1 input.2 :=
   (nextQuestions_computable (instanceQuestions_computable language) (passOf_computable base language hBase)
     (matchesOf_computable language)).of_eq fun _ => rfl
 
-theorem finishOf_computable (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem finishOf_computable (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
     CodeComputable fun input : Pattern × List (List (List Pattern)) => finishOf base language input.1 input.2 :=
   (list_map (instancesAfter_computable (instanceQuestions_computable language) (passOf_computable base language hBase)
     (matchesOf_computable language)) ((reductAt_computable language).comp snd)).of_eq fun _ => rfl
 
 /-- **The rule engine is computable on codes** in the depth and the term, when its base premises are. -/
-theorem rewriteAt_computable (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem rewriteAt_computable (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
     CodeComputable₂ (rewriteAt base language) :=
   rounds (base := fun _ => []) (count := fun _ _ => roundsOf language)
@@ -511,7 +511,7 @@ theorem rewriteAt_computable (base : BasePremiseEvaluator) (language : LanguageD
 
 /-- **The executable rule engine with a relation environment computable on codes is computable on codes.** -/
 theorem reductsUsing_computable (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) : CodeComputable₂ (reductsUsing relEnv language) :=
+    (language : LanguageDef.Source) : CodeComputable₂ (reductsUsing relEnv language) :=
   rewriteAt_computable (engineBasePremises relEnv) language (basePremise_computable relEnv relations language)
 
 end Mettapedia.OSLF.MeTTaIL.EngineCoded

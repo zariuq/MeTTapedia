@@ -90,30 +90,30 @@ abbrev variablePremisesValue (plans : List VariablePremisePlan) : Atom :=
 
 /-- A source-shape specialization of the existing canonical trace fold. -/
 def variablePremiseTraces (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (plans : List VariablePremisePlan) : Bindings → List (List Nat × Bindings) :=
+    (language : LanguageDef.Source) (plans : List VariablePremisePlan) : Bindings → List (List Nat × Bindings) :=
   premiseTraces relations language (plans.map VariablePremisePlan.toPlan)
 
 @[simp] theorem variablePremiseTraces_nil (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (seed : Bindings) : variablePremiseTraces relations language [] seed = [([], seed)] := rfl
+    (language : LanguageDef.Source) (seed : Bindings) : variablePremiseTraces relations language [] seed = [([], seed)] := rfl
 
 @[simp] theorem variablePremiseTraces_cons (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (plan : VariablePremisePlan) (plans : List VariablePremisePlan) (seed : Bindings) :
+    (language : LanguageDef.Source) (plan : VariablePremisePlan) (plans : List VariablePremisePlan) (seed : Bindings) :
     variablePremiseTraces relations language (plan :: plans) seed =
       traceBranches 0 (plan.run relations language seed) (variablePremiseTraces relations language plans) := by
   simp only [variablePremiseTraces, List.map_cons, premiseTraces, VariablePremisePlan.toPlan_run]
 
 /-- Replay uses the same general checker after exact variable-source retraction. -/
 def replayVariablePremises? (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (plans : List VariablePremisePlan) : Bindings → List Nat → Option Bindings :=
+    (language : LanguageDef.Source) (plans : List VariablePremisePlan) : Bindings → List Nat → Option Bindings :=
   replayPremises? relations language (plans.map VariablePremisePlan.toPlan)
 
 @[simp] theorem replayVariablePremises?_nil (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (seed : Bindings) (path : List Nat) :
+    (language : LanguageDef.Source) (seed : Bindings) (path : List Nat) :
     replayVariablePremises? relations language [] seed path = (match path with | [] => some seed | _ => none) := by
   cases path <;> rfl
 
 @[simp] theorem replayVariablePremises?_cons (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
-    (language : LanguageDef) (plan : VariablePremisePlan) (plans : List VariablePremisePlan)
+    (language : LanguageDef.Source) (plan : VariablePremisePlan) (plans : List VariablePremisePlan)
     (seed : Bindings) (path : List Nat) :
     replayVariablePremises? relations language (plan :: plans) seed path =
       (match path with
@@ -322,7 +322,7 @@ private theorem branches_shape : (equation .branches).body =
     a "case" [v "choices", .expression (branchesCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem branches_body_returns (state : State) (language : LanguageDef)
+private theorem branches_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan)
     (continued : ∀ seed, PureReturns program (environment .premises [variablePremisesValue plans, rowsValue rows, bindingsValue seed])
       state (equation .premises).body state (tracesValue (variablePremiseTraces (providerEnv rows) language plans seed)))
@@ -415,7 +415,7 @@ private theorem premises_nil_template : PureData.Template program
     · exact .captured _
   · exact .symbol _
 
-private theorem premises_body_returns (state : State) (language : LanguageDef)
+private theorem premises_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan) (seed : Bindings) :
     PureReturns program (environment .premises [variablePremisesValue plans, rowsValue rows, bindingsValue seed])
       state (equation .premises).body state (tracesValue (variablePremiseTraces (providerEnv rows) language plans seed)) := by
@@ -473,7 +473,7 @@ private theorem premises_body_returns (state : State) (language : LanguageDef)
 
 /-- The actual source returns the canonical ordered premise fold decorated
 with each completed query alternative's physical ordinal. -/
-theorem variable_premise_traces_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem variable_premise_traces_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan) (seed : Bindings)
     (one two three : Atom)
     (captured : [one, two, three].map (applySubst caller) =
@@ -522,7 +522,7 @@ private theorem replay_shape : (equation .replay).body =
       .expression (replayCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem replay_body_returns (state : State) (language : LanguageDef)
+private theorem replay_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plans : List VariablePremisePlan) (seed : Bindings) (path : List Nat) :
     PureReturns program (environment .replay [variablePremisesValue plans, rowsValue rows, bindingsValue seed, encoded (pathTerm path)])
@@ -646,7 +646,7 @@ private theorem replay_body_returns (state : State) (language : LanguageDef)
 
 /-- The retained source replays each canonical query alternative, refusing
 missing, future and extra branch ordinals. -/
-theorem replay_variable_premises_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem replay_variable_premises_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List VariablePremisePlan)
     (seed : Bindings) (path : List Nat) (one two three four : Atom)
     (captured : [one, two, three, four].map (applySubst caller) =
@@ -656,7 +656,7 @@ theorem replay_variable_premises_captured_returns (caller : Subst) (state : Stat
   helper_call .replay caller state _ _ _ rfl captured (replay_body_returns state language rows plans seed path)
 
 /-- Checked general plans execute through their earned names-only source view. -/
-theorem premise_traces_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem premise_traces_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List PremisePlan)
     (view : {specialized : List VariablePremisePlan // specialized.map VariablePremisePlan.toPlan = plans})
     (seed : Bindings) (one two three : Atom)
@@ -671,7 +671,7 @@ theorem premise_traces_captured_returns (caller : Subst) (state : State) (langua
     (by simpa only [wire] using captured)
   simpa only [variablePremiseTraces, view.property] using returned
 
-theorem replay_premises_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem replay_premises_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plans : List PremisePlan)
     (view : {specialized : List VariablePremisePlan // specialized.map VariablePremisePlan.toPlan = plans})
     (seed : Bindings) (path : List Nat) (one two three four : Atom)
@@ -799,7 +799,7 @@ private theorem sides_shape : (equation .sides).body =
       .expression (sidesCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem sides_body_returns (state : State) (language : LanguageDef)
+private theorem sides_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (index : Nat)
     (orientation : EquationOrientation) (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan) :
     PureReturns program (environment .sides [number index, encoded (orientationTerm orientation),
@@ -855,7 +855,7 @@ private theorem sides_body_returns (state : State) (language : LanguageDef)
 
 /-- The actual orientation-specific source applies the canonical matcher,
 retains conditional witnesses and constructs the opposite authored side. -/
-theorem apply_sides_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem apply_sides_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (index : Nat)
     (orientation : EquationOrientation) (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan)
     (one two three four five six seven : Atom)
@@ -879,7 +879,7 @@ private theorem row_shape : (equation .row).body =
       .expression (rowCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem row_body_returns (state : State) (language : LanguageDef)
+private theorem row_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (index : Nat)
     (orientation : EquationOrientation) (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan) :
@@ -921,7 +921,7 @@ private theorem row_body_returns (state : State) (language : LanguageDef)
 
 /-- Physical equation identity and orientation remain explicit in the emitted
 receipt; source metadata is retained independently of pattern execution. -/
-theorem apply_row_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem apply_row_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (index : Nat)
     (orientation : EquationOrientation) (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan)
@@ -933,7 +933,7 @@ theorem apply_row_captured_returns (caller : Subst) (state : State) (language : 
       (encoded (receiptsTerm (rowReceipts (providerEnv rows) language index orientation plan subject.erase))) :=
   helper_call .row caller state _ _ _ rfl captured (row_body_returns state language rows contexts index orientation plan view subject)
 
-private def rootReceiptsAt (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef)
+private def rootReceiptsAt (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source)
     (next : Nat) (plans : List RulePlan) (source : Pattern) : List Receipt :=
   (plans.zipIdx next).flatMap fun row =>
     rowReceipts relations language row.2 .forward row.1 source ++
@@ -972,7 +972,7 @@ private theorem rootAt_shape : (equation .rootAt).body =
     a "case" [v "equations", .expression (rootCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem rootAt_body_returns (state : State) (language : LanguageDef)
+private theorem rootAt_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true)
@@ -1054,7 +1054,7 @@ private theorem root_shape : (equation .root).body =
     a "gslt:equation:root-at" [v "equations", v "rows", v "subject", number 0] := by
   decide +kernel
 
-private theorem root_body_returns (state : State) (language : LanguageDef)
+private theorem root_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan) :
@@ -1072,7 +1072,7 @@ private theorem root_body_returns (state : State) (language : LanguageDef)
 
 /-- Completed source execution is the complete ordered canonical authored
 instance frontier: equation order, forward/reverse order and premise witnesses. -/
-theorem root_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem root_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan)
@@ -1156,7 +1156,7 @@ private theorem validateActual_returns (caller : Subst) (state : State)
     · simpa [same, actual, Effects.boolean, MatchAutomataBindingExecution.patternOptionTerm, encoded, CettaWireAtom.encode] using
         symbol_returns program bound state "None"
 
-private theorem validateSides_body_returns (state : State) (language : LanguageDef)
+private theorem validateSides_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan) (initial completed : Bindings)
     (path : List Nat) (target : Pattern) :
@@ -1250,7 +1250,7 @@ private theorem validateSides_body_returns (state : State) (language : LanguageD
 
 /-- The retained validator checks the canonical matcher, exact branch replay,
 completed binding list and instantiated target, preserving the supplied state. -/
-theorem validate_sides_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem validate_sides_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan)
     (initial completed : Bindings) (path : List Nat) (target : Pattern)
     (one two three four five six seven eight nine : Atom)
@@ -1315,7 +1315,7 @@ private theorem validate_shape : (equation .validate).body =
     a "case" [v "receipt", .expression (validateCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem validateRow_returns (caller : Subst) (state : State) (language : LanguageDef)
+private theorem validateRow_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plan : RulePlan) (view : VariableRuleView plan) (subject : PatternPlan) (receipt : Receipt)
     (captured : [v "orientation", v "equation", v "rows", v "subject", v "initial", v "path", v "completed", v "target"].map
@@ -1383,7 +1383,7 @@ private theorem validateRow_returns (caller : Subst) (state : State) (language :
           (by simp [orientedPlan, selected, applySubst, Subst.lookup, rowsCaptured, subjectCaptured, initialCaptured,
               pathCaptured, completedCaptured, targetCaptured])
 
-private theorem validate_body_returns (state : State) (language : LanguageDef)
+private theorem validate_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan) (receipt : Receipt) :
@@ -1433,7 +1433,7 @@ private theorem validate_body_returns (state : State) (language : LanguageDef)
 
 /-- Every encoded receipt is checked against its physical authored row,
 orientation, initial match, complete premise replay and actual target. -/
-theorem validate_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem validate_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan) (receipt : Receipt)
@@ -1480,7 +1480,7 @@ def validateQueryTerm (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Te
   .application "gslt:equation:validate" [equationsTerm contexts plans, providerRowsTerm rows,
     InferenceCettaWire.encodePattern subject.erase, receiptTerm receipt]
 
-theorem root_returns (state : State) (language : LanguageDef)
+theorem root_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan) :
@@ -1489,7 +1489,7 @@ theorem root_returns (state : State) (language : LanguageDef)
   exact root_captured_returns [] state language rows contexts plans sourceViews subject _ _ _
     (by simp)
 
-theorem validate_returns (state : State) (language : LanguageDef)
+theorem validate_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true)
@@ -1501,7 +1501,7 @@ theorem validate_returns (state : State) (language : LanguageDef)
     (by simp)
 
 /-- Completion is exact in the store, answers and input/output observations. -/
-theorem root_completed_iff (state : State) (language : LanguageDef)
+theorem root_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan)
@@ -1513,7 +1513,7 @@ theorem root_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (root_returns state language rows contexts plans sourceViews subject) after answers input output
 
-theorem root_derivation_iff (state : State) (language : LanguageDef)
+theorem root_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true) (subject : PatternPlan)
@@ -1526,7 +1526,7 @@ theorem root_derivation_iff (state : State) (language : LanguageDef)
   pure_returns_derivation_iff program [] state state _ _
     (root_returns state language rows contexts plans sourceViews subject) after answers input output
 
-theorem validate_completed_iff (state : State) (language : LanguageDef)
+theorem validate_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true)
@@ -1538,7 +1538,7 @@ theorem validate_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (validate_returns state language rows contexts plans sourceViews subject receipt) after answers input output
 
-theorem validate_derivation_iff (state : State) (language : LanguageDef)
+theorem validate_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true)
@@ -1552,7 +1552,7 @@ theorem validate_derivation_iff (state : State) (language : LanguageDef)
 
 /-- Targets observed in actual retained source runs, rather than a separately
 supplied or evaluated reference frontier. -/
-def ObservesRootInstance (state : State) (_language : LanguageDef)
+def ObservesRootInstance (state : State) (_language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (source : PatternPlan) (target : Pattern) : Prop :=
@@ -1562,7 +1562,7 @@ def ObservesRootInstance (state : State) (_language : LanguageDef)
 
 /-- The independently generated canonical authored relation is both preserved
 and reflected by completed source observations. -/
-theorem observes_root_iff_instance (state : State) (language : LanguageDef)
+theorem observes_root_iff_instance (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (compiled : EquationProgram language.equations)
@@ -1583,7 +1583,7 @@ theorem observes_root_iff_instance (state : State) (language : LanguageDef)
 
 /-- The complete receipt is accepted by actual source execution exactly when
 it belongs to the canonical ordered authored instance frontier. -/
-theorem validates_receipt_iff (state : State) (language : LanguageDef)
+theorem validates_receipt_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan)
     (sourceViews : ∀ plan ∈ plans, plan.variablePremises?.isSome = true)
@@ -1600,7 +1600,7 @@ theorem validates_receipt_iff (state : State) (language : LanguageDef)
 
 /-- Literal query premises give the same authored support at every canonical
 premise depth; source execution has its separate instruction budget. -/
-theorem observes_root_iff_instanceAt (state : State) (language : LanguageDef)
+theorem observes_root_iff_instanceAt (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (compiled : EquationProgram language.equations)
@@ -1613,7 +1613,7 @@ theorem observes_root_iff_instanceAt (state : State) (language : LanguageDef)
 
 /-- Actual source validation supplies the existing canonical contextual
 witness. No reduction-context permission follows from this equation law. -/
-theorem validates_context_step (state : State) (language : LanguageDef)
+theorem validates_context_step (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (compiled : EquationProgram language.equations)

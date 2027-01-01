@@ -34,9 +34,9 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedFo
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (has_root)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_of_constructor)
 
-private def image (l : LanguageDef) (r : RewriteRule) :=
+private def image (l : LanguageDef.Source) (r : RewriteRule) :=
   (readInstruction? l strategy r).map RewriteRule.eraseBinderMetadata
-private def images (l : LanguageDef) := (rows l strategy false).map (image l)
+private def images (l : LanguageDef.Source) := (rows l strategy false).map (image l)
 
 private theorem projected {α β γ : Type} (f : α → Option β) (g : β → γ) (xs : List α) :
     (xs.mapM f).map (List.map g) = (xs.map (fun x => (f x).map g)).mapM id := by
@@ -46,11 +46,11 @@ private theorem projected {α β γ : Type} (f : α → Option β) (g : β → �
     simp only [List.map_cons,List.mapM_cons,id_eq,←ih]
     cases f a <;> cases xs.mapM f <;> rfl
 
-private def signature (l : LanguageDef) := withRows (rowPresentation l strategy) [] []
-private def expected (l : LanguageDef) : Option (LanguageDef × List LogicRelationDecl) :=
+private def signature (l : LanguageDef.Source) := withRows (rowPresentation l strategy) [] []
+private def expected (l : LanguageDef.Source) : Option (LanguageDef.Source × List LogicRelationDecl) :=
   ((images l).mapM id).map fun rs => (withRows (signature l) [] rs,[])
 
-protected def staticOK (l : LanguageDef) :=
+protected def staticOK (l : LanguageDef.Source) :=
   l.validate.isEmpty && l.isEquationFree && (BinderArity.first? l).isNone &&
     l.terms.all constructorCheck && l.rewrites.all (fun r => r.premises.isEmpty && hasRoot l r)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (staticOK)
@@ -60,7 +60,7 @@ open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPu
 protected theorem guest_ok : staticOK guest = true := by decide_cbv
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (guest_ok)
 
-protected theorem conditions {l : LanguageDef} (ok : staticOK l = true) :
+protected theorem conditions {l : LanguageDef.Source} (ok : staticOK l = true) :
     l.validate = [] ∧ l.equations = [] ∧ BinderArity.first? l = none ∧
     (∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) ∧
     (∀ r ∈ l.rewrites, r.premises = []) ∧ BaseSlotsFor l strategy ∧ LocatedRootsFor l := by
@@ -74,19 +74,19 @@ protected theorem conditions {l : LanguageDef} (ok : staticOK l = true) :
   cases requested
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (conditions)
 
-private theorem table {l : LanguageDef} (ok : staticOK l = true)
+private theorem table {l : LanguageDef.Source} (ok : staticOK l = true)
     (resolved : SourceInventory.ResolvedSource.check l = true) {c : Code} (em : emitFor l strategy false = .ok c) :
     (ModuleProgram.read [] c.module_).toOption.map (fun e => (e.language.eraseBinderMetadata,e.signatures)) = expected l := by
   obtain ⟨valid,empty,arity,params,quiet,base,located⟩ := conditions ok
   obtain ⟨c',em',seen⟩ := rows_of_source valid empty quiet arity params base located
     ((SourceInventory.ResolvedSource.check_iff _).mp resolved)
   obtain rfl := Except.ok.inj (em'.symm.trans em)
-  let erase := fun (pair : LanguageDef × List LogicRelationDecl) => (pair.1.eraseBinderMetadata,pair.2)
+  let erase := fun (pair : LanguageDef.Source × List LogicRelationDecl) => (pair.1.eraseBinderMetadata,pair.2)
   have both := congrArg (Option.map erase) seen
   have move := projected (readInstruction? l strategy) RewriteRule.eraseBinderMetadata (rows l strategy false)
   unfold expected images image
   rw [←move]
-  simpa only [Option.map_map,Function.comp_def,erase,LanguageDef.eraseBinderMetadata,withRows,signature,List.map_nil] using both
+  simpa only [Option.map_map,Function.comp_def,erase,LanguageDef.Source.eraseBinderMetadata,withRows,signature,List.map_nil] using both
 
 private theorem length_named : (images named).length = 7 := by simpa only [images,List.length_map] using (show (rows named strategy false).length = 7 by decide_cbv)
 private theorem length_guest : (images guest).length = 7 := by simpa only [images,List.length_map] using (show (rows guest strategy false).length = 7 by decide_cbv)

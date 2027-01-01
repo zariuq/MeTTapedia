@@ -64,7 +64,7 @@ def extensionTerms : List GrammarRule := [
   decl "Singleton" "State" ["PointedKripke"],
   decl "GenericEvidence" "BinaryEvidence" ["State", "Query"]]
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {wmFullVertexLanguageDefWithCong wmFullVertexMaximal with
     types := ((wmFullTypes wmFullVertexMaximal) ++ ["Proposition", "QuerySpace", "Cost"]).eraseDups
     terms := (wmFullVertexLanguageDef wmFullVertexMaximal).terms ++ extensionTerms}

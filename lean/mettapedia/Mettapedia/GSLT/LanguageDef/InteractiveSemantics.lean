@@ -8,15 +8,15 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinu
 public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
-# LanguageDef presentations of kernel interactive theories
+# LanguageDef.Source presentations of kernel interactive theories
 
 Objects of `IGSLT` and `CIGSLT` interpret as kernel `Interactive` and
-`KernelCut`. Morphisms of those LanguageDef categories induce behavioral
+`KernelCut`. Morphisms of those LanguageDef.Source categories induce behavioral
 maps (`IGSLT.semantics`); transporting Type-valued firings along
 `mapPattern` is a separate matching-commutation obligation and is not
 claimed here.
 
-No new LanguageDef. No Foundation.
+No new LanguageDef.Source. No Foundation.
 -/
 
 

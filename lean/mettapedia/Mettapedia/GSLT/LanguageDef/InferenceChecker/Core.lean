@@ -19,7 +19,7 @@ Collection-rest metavariables are rejected, and schema binder metadata must be
 canonical.  No implicit lifting is performed.  V2 adds a finite structural
 judgment signature: every premise and conclusion has a declared outer head and
 arity, and every fixed nested data-constructor occurrence resolves against the
-underlying `LanguageDef`.  Metavariable payloads remain deliberately
+underlying `LanguageDef.Source`.  Metavariable payloads remain deliberately
 unclassified until the source anchors determine their carrier discipline.
 -/
 
@@ -187,14 +187,14 @@ This does not validate inference-judgment constructor names against a separate
 judgment signature; V1 intentionally has no such signature yet. -/
 def _root_.Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.hasValidLocalRulesFast
     (definition : CalculusLanguageDef) : Bool :=
-  definition.toLanguageDef.validate.isEmpty &&
+  definition.toSource.validate.isEmpty &&
     definition.rules.all RuleSchema.isLocallyValid &&
     Mettapedia.Util.LinearHash.allDistinct definition.ruleIds
 
 @[implemented_by CalculusLanguageDef.hasValidLocalRulesFast]
 def _root_.Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.hasValidLocalRules
     (definition : CalculusLanguageDef) : Bool :=
-  definition.toLanguageDef.validate.isEmpty &&
+  definition.toSource.validate.isEmpty &&
     definition.rules.all RuleSchema.isLocallyValid &&
     (definition.ruleIds.eraseDups.length == definition.ruleIds.length)
 
@@ -207,9 +207,9 @@ theorem _root_.Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.hasValidLocalRule
   rw [Mettapedia.Util.LinearHash.allDistinct_eq_eraseDupsLength]
 
 /-- Fail-closed lookup of a data constructor at an exact arity.  Although a
-validated `LanguageDef` already has unique constructor labels, this helper is
+validated `LanguageDef.Source` already has unique constructor labels, this helper is
 also safe when used while validation is still in progress. -/
-def languageHasConstructorArity (language : LanguageDef)
+def languageHasConstructorArity (language : LanguageDef.Source)
     (head : String) (arity : Nat) : Bool :=
   match language.terms.filter (fun declaration => declaration.label == head) with
   | [declaration] => declaration.params.length == arity
@@ -220,7 +220,7 @@ the language at their authored arity.  Free variables are schema holes, so
 this predicate makes no claim about constructors later supplied by a rule
 instance. -/
 mutual
-def fixedConstructorsValid (language : LanguageDef) : Pattern → Bool
+def fixedConstructorsValid (language : LanguageDef.Source) : Pattern → Bool
   | .bvar _ | .fvar _ => true
   | .apply head arguments =>
       languageHasConstructorArity language head arguments.length &&
@@ -234,7 +234,7 @@ def fixedConstructorsValid (language : LanguageDef) : Pattern → Bool
 termination_by pattern => sizeOf pattern
 decreasing_by all_goals sizeOf_pattern_dec
 
-def fixedConstructorListsValid (language : LanguageDef) : List Pattern → Bool
+def fixedConstructorListsValid (language : LanguageDef.Source) : List Pattern → Bool
   | [] => true
   | pattern :: patterns =>
       fixedConstructorsValid language pattern &&
@@ -266,7 +266,7 @@ def _root_.Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.judgmentSchemaValid
     (definition : CalculusLanguageDef) : Pattern → Bool
   | .apply head arguments =>
       (definition.lookupJudgment? head arguments.length).isSome &&
-        fixedConstructorListsValid definition.toLanguageDef arguments
+        fixedConstructorListsValid definition.toSource arguments
   | _ => false
 
 /-- A generic side-condition declaration may only reference existing formal
@@ -302,11 +302,11 @@ def _root_.Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.judgmentSignatureVali
     (definition.judgmentHeads.eraseDups.length ==
       definition.judgmentHeads.length) &&
     definition.judgmentHeads.all (fun head =>
-      !(definition.toLanguageDef.terms.any fun declaration => declaration.label == head) &&
+      !(definition.toSource.terms.any fun declaration => declaration.label == head) &&
         !([Pattern.zipHead, Pattern.mapHead, Pattern.evalHead].contains head))
 
 /-- A rooted conversion interface names a nonempty, versioned binary judgment
-in the same `LanguageDef`; absence means that the language declares no
+in the same `LanguageDef.Source`; absence means that the language declares no
 conversion-certificate interface. -/
 def _root_.Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.conversionDeclarationValid
     (definition : CalculusLanguageDef) : Bool :=
@@ -441,7 +441,7 @@ theorem _root_.Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.judgmentSchemaVal
       definition.hasJudgmentShape judgment = true ∧
         match judgment with
         | .apply _ arguments =>
-            fixedConstructorListsValid definition.toLanguageDef arguments = true
+            fixedConstructorListsValid definition.toSource arguments = true
         | _ => False := by
   cases judgment <;>
     simp [CalculusLanguageDef.judgmentSchemaValid,

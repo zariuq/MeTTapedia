@@ -36,7 +36,7 @@ universe uStore uTrigger uObservation uReceipt
 activation policy over the same pattern carrier.  The record deliberately
 adds no implication between the coordinates.  Exact transition provenance is
 supplied separately by the policy's receipts. -/
-structure Profile (language : LanguageDef) (Store : Type uStore)
+structure Profile (language : LanguageDef.Source) (Store : Type uStore)
     (Trigger : Type uTrigger) (Observation : Type uObservation)
     (Receipt : Type uReceipt) where
   reduction : ReductionView language
@@ -44,7 +44,7 @@ structure Profile (language : LanguageDef) (Store : Type uStore)
 
 namespace Profile
 
-def role {language : LanguageDef} {Store : Type uStore}
+def role {language : LanguageDef.Source} {Store : Type uStore}
     {Trigger : Type uTrigger} {Observation : Type uObservation}
     {Receipt : Type uReceipt}
     (profile : Profile language Store Trigger Observation Receipt)
@@ -52,7 +52,7 @@ def role {language : LanguageDef} {Store : Type uStore}
     (arrow : SortArrow language domain codomain) : ConstructorRole :=
   profile.reduction.role arrow
 
-def CanFire {language : LanguageDef} {Store : Type uStore}
+def CanFire {language : LanguageDef.Source} {Store : Type uStore}
     {Trigger : Type uTrigger} {Observation : Type uObservation}
     {Receipt : Type uReceipt}
     (profile : Profile language Store Trigger Observation Receipt)

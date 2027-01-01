@@ -19,25 +19,25 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.ProgramProject
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 private theorem terms_valid : ∀ index : Fin language.terms.length,
-    LanguageDef.validateTerm language (language.terms.get index) = [] := by
+    LanguageDef.Source.validateTerm language (language.terms.get index) = [] := by
   intro index
   fin_cases index <;> decide +kernel
 
 private theorem rewrites_valid : ∀ index : Fin language.rewrites.length,
-    LanguageDef.validateRewrite language (language.rewrites.get index) = [] := by
+    LanguageDef.Source.validateRewrite language (language.rewrites.get index) = [] := by
   intro index
   fin_cases index
   all_goals
     conv_lhs => arg 2; cbv
-    simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, List.flatMap_cons, List.flatMap_nil, List.flatMap_append,
+    simp only [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
+      LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseProducedFvarNames, List.flatMap_cons, List.flatMap_nil, List.flatMap_append,
       List.append_nil, List.nil_append]
     decide +kernel
 
 theorem language_valid : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide +kernel
   · decide +kernel
   · decide +kernel

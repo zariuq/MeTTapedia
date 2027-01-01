@@ -156,7 +156,7 @@ theorem direct :
     ∀ q ∈ eqDecl.ctors, Spec.ConstructorFormation.Pattern eqDecl q.2 := by
   intro q h
   obtain rfl := List.mem_singleton.mp h
-  exact ⟨rfl,rfl,rfl⟩
+  exact ⟨rfl,rfl,rfl,rfl⟩
 
 /-- Here the extra index question is discharged by the authored
 variable clause. No formation or index evidence is assumed. -/

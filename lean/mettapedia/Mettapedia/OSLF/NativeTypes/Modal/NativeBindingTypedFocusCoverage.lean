@@ -37,7 +37,7 @@ theorem treeSchemas_member {patterns : List Pattern} {pattern : Pattern}
       · exact same ▸ shape.1
       · exact ih shape.2 later
 
-theorem instantiated_focus {language : LanguageDef} {schemaFree actualFree : FreeTypeContext}
+theorem instantiated_focus {language : LanguageDef.Source} {schemaFree actualFree : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {pattern : Pattern} {selected : SiteData}
     (licensed : Licensed language schemaFree permissions bound expected pattern selected)

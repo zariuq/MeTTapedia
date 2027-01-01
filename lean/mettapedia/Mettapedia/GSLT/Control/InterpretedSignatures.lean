@@ -40,17 +40,17 @@ theorem application (f : Action) (r : GrammarRule) (xs : List Pattern)
     simp [Function.comp_def,substitute,slots,List.getElem?_eq_getElem lt]
   · rfl
 
-def verify (k : Syntax.LanguageDef) (f : Action) (r : GrammarRule) : Bool :=
+def verify (k : Syntax.LanguageDef.Source) (f : Action) (r : GrammarRule) : Bool :=
   if usesBareCollection? r then
     k.terms.any fun s => decide (s.bareParams = r.bareParams ∧ s.category = r.category)
   else
     (r.params.mapM parameterType?).any fun Δ =>
       check k r.params Δ (expression f r) (.base r.category)
 
-def signature (l k : Syntax.LanguageDef) (f : Action) :=
+def signature (l k : Syntax.LanguageDef.Source) (f : Action) :=
   l.terms.all (verify k f)
 
-variable {l k : Syntax.LanguageDef} {f : Action}
+variable {l k : Syntax.LanguageDef.Source} {f : Action}
   {F : FreeTypeContext} {Γ : List TypeExpr} {xs : List Pattern} {r : GrammarRule}
 
 theorem received (ok : signature l k f) (declared : r ∈ l.terms) (tagged : ¬ UsesBareCollection r)

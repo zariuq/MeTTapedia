@@ -33,13 +33,13 @@ abbrev RootStep (Witness : Type u) := Witness → List TypeExpr → TypeExpr →
 variable {Witness : Type u}
 
 /-- A generated typed site and a witnessed firing of the root equation relation. -/
-def Fires (root : RootStep Witness) (language : LanguageDef) (permissions : OperationalPermissions)
+def Fires (root : RootStep Witness) (language : LanguageDef.Source) (permissions : OperationalPermissions)
     (bound : List TypeExpr) (type : TypeExpr) (source : Pattern)
     (site : SiteData) (witness : Witness) (contractum : Pattern) : Prop :=
   site ∈ generate language FreeTypeContext.empty permissions bound type source ∧
     root witness site.focusBound site.focusType site.focus contractum
 
-variable {root : RootStep Witness} {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {root : RootStep Witness} {base : BasePremiseEvaluator} {language : LanguageDef.Source}
   {permissions : OperationalPermissions} {bound : List TypeExpr} {type : TypeExpr}
 
 /-- Each choice uses exactly the carrier and address licensed by its site. -/

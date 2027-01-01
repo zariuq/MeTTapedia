@@ -56,7 +56,7 @@ theorem signature_returns (state : State) (provider : ProviderSnapshot) (relatio
   have runner := runner_from_base% ["relation","arity","provider"] common using RetainedMatchingWire.scopedPrimitive_agreement
   metta_lift checked ["relation","arity","provider"] runner
 
-theorem check_row_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_row_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (signature : Signature) (row : ProviderRow) :
     PureReturns runtime [] state
       (apply "gslt:premise:check-row"
@@ -90,7 +90,7 @@ theorem length_returns {α : Type} (element : α → Term) (state : State) (item
     (CompleteExecution.complete_length_returns element state items) using RetainedMatchingWire.scopedPrimitive_agreement
   metta_lift checked ["items"] runner
 
-def rowsAccepted (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+def rowsAccepted (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (signatures : List Signature) (rows : List ProviderRow) : Bool :=
   rows.all fun row =>
     match GeneralPremise.signature? ⟨signatures,[],[]⟩ row.relation row.values.length with
@@ -98,7 +98,7 @@ def rowsAccepted (language : LanguageDef) (free : List (String × TypeExpr)) (bo
     | some signature => GeneralPremise.checkRow language
         (Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.ofList free) bound signature row
 
-theorem check_rows_returns (state : State) (language : LanguageDef) (free : List (String × TypeExpr))
+theorem check_rows_returns (state : State) (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (signatures : List Signature) (rows : List ProviderRow) :
     PureReturns runtime [] state
       (apply "gslt:snapshot:check-rows"

@@ -31,7 +31,7 @@ open ModuleProgram (Entry Library)
 /-- Every failed presentation check has a witness in the declarations,
 rules, equations, relation interface, or supplied constructor labels. -/
 theorem presentation_failure_iff (signatures : List LogicRelationDecl)
-    (language : LanguageDef) (supply : List String) :
+    (language : LanguageDef.Source) (supply : List String) :
     presentationChecks signatures language supply = false ↔
       (∃ err, err ∈ language.validate) ∨
       (∃ rule ∈ language.rewrites, checkRuleWellFormed signatures language rule = false) ∨
@@ -55,7 +55,7 @@ theorem presentation_failure_iff (signatures : List LogicRelationDecl)
 collection-typed binder as witness. A candidate is determined by the
 checker and need not be an actual matching object term. -/
 theorem sort_failure_iff (signatures : List LogicRelationDecl)
-    (language : LanguageDef) (type : TypeExpr) :
+    (language : LanguageDef.Source) (type : TypeExpr) :
     sortChecks signatures language type = false ↔
       (∃ rule ∈ language.rewrites, ∃ sort ∈ TypesRedexesCheck.stepSorts language type,
         TypesRedexesCheck.checkRuleRedexesAt signatures language
@@ -69,7 +69,7 @@ theorem sort_failure_iff (signatures : List LogicRelationDecl)
 
 /-- Exactly when a declaration-sensitive equation passes its shape check.
 Every emitted orientation uses the existing renaming and preimage clauses. -/
-theorem declared_equation_shape_iff {language : LanguageDef} {equation : Equation}
+theorem declared_equation_shape_iff {language : LanguageDef.Source} {equation : Equation}
     (declared : readsRaw equation = false) :
     checkEquationCompilable language equation = true ↔
       (∃ orientation : Orientation, EquationRules.orientationEmitted language equation orientation = true) ∧

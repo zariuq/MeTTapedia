@@ -41,18 +41,18 @@ inductive Obligation where
 
 def orientations : List Orientation := [.forward, .reverse]
 
-def equationCases (language : LanguageDef) : List (Equation × Nat × Orientation) :=
+def equationCases (language : LanguageDef.Source) : List (Equation × Nat × Orientation) :=
   language.equations.zipIdx.flatMap fun (equation, index) =>
     orientations.map fun orientation => (equation, index, orientation)
 
-theorem equationCases_spec (language : LanguageDef) (equation : Equation)
+theorem equationCases_spec (language : LanguageDef.Source) (equation : Equation)
     (index : Nat) (orientation : Orientation) :
     (equation, index, orientation) ∈ equationCases language ↔
       (equation, index) ∈ language.equations.zipIdx := by
   cases orientation <;>
     simp [equationCases, orientations, List.mem_flatMap, Prod.mk.injEq]
 
-def equationBatch (relEnv : RelationEnv) (language : LanguageDef)
+def equationBatch (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) : Batch (ConditionalEquationExecution.EquationReceipt × Pattern) Obligation :=
   let cases := equationCases language
@@ -63,7 +63,7 @@ def equationBatch (relEnv : RelationEnv) (language : LanguageDef)
       (ConditionalEquationExecution.applyAt relEnv language free bound expected
         index equation orientation source).pending.map (.equation index orientation) }
 
-def firingBatch (relEnv : RelationEnv) (language : LanguageDef)
+def firingBatch (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) : Batch (RuleOrigin × Pattern) Obligation :=
   { answers := language.rewrites.zipIdx.flatMap fun (rule, index) =>
@@ -74,13 +74,13 @@ def firingBatch (relEnv : RelationEnv) (language : LanguageDef)
       (ConditionalEquationExecution.applyRuleAtOutcome relEnv language free bound expected
         rule source).pending.map (.rule index) }
 
-def model (relEnv : RelationEnv) (language : LanguageDef)
+def model (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr) :
     Model Pattern ConditionalEquationExecution.EquationReceipt RuleOrigin Obligation where
   equations := equationBatch relEnv language free bound expected
   firings := firingBatch relEnv language free bound expected
 
-theorem equationBatch_readout (relEnv : RelationEnv) (language : LanguageDef)
+theorem equationBatch_readout (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source target : Pattern) (receipt : ConditionalEquationExecution.EquationReceipt)
     (present : (receipt, target) ∈ (equationBatch relEnv language free bound expected source).answers) :
@@ -94,7 +94,7 @@ theorem equationBatch_readout (relEnv : RelationEnv) (language : LanguageDef)
   exact ⟨equation, index, orientation,
     (equationCases_spec language equation index orientation).mp declared, actualMember, rfl⟩
 
-theorem firingBatch_readout (relEnv : RelationEnv) (language : LanguageDef)
+theorem firingBatch_readout (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source target : Pattern) (origin : RuleOrigin)
     (present : (origin, target) ∈ (firingBatch relEnv language free bound expected source).answers) :
@@ -109,7 +109,7 @@ theorem firingBatch_readout (relEnv : RelationEnv) (language : LanguageDef)
   exact ⟨rule, index, receipt, declared, receiptMember, rfl, rfl, rfl⟩
 
 /-- Unsupported equation premises retain their declaration and orientation. -/
-theorem equationPending_retained (relEnv : RelationEnv) (language : LanguageDef)
+theorem equationPending_retained (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (equation : Equation) (index : Nat) (orientation : Orientation)
     (reason : ConditionalEquationExecution.Pending)
@@ -123,7 +123,7 @@ theorem equationPending_retained (relEnv : RelationEnv) (language : LanguageDef)
     (equationCases_spec language equation index orientation).mpr declared,
     List.mem_map.mpr ⟨reason, unfinished, rfl⟩⟩
 
-theorem rulePending_retained (relEnv : RelationEnv) (language : LanguageDef)
+theorem rulePending_retained (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (rule : RewriteRule) (index : Nat)
     (reason : ConditionalEquationExecution.Pending)

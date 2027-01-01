@@ -154,7 +154,7 @@ theorem source_iff {p : Program} {t rounds answers} (closed_ : sourceAnswers p t
   · rintro ⟨w,body⟩
     exact ⟨.ret v [],(source_path p ..).mpr ⟨w,Control.StructuralValues.runs_iff.mpr body⟩,rfl⟩
 
-private def targetNext (l : LanguageDef) (x : Pattern) :=
+private def targetNext (l : LanguageDef.Source) (x : Pattern) :=
   ((EvaluationPremiseMachine.run (EvaluationPremiseMachine.table l) x).map Prod.snd).toFinset
 
 private def published (name : String) : Pattern → Option Pattern
@@ -172,14 +172,14 @@ private theorem published_iff (h : String) (x v : Pattern) :
     cases seen; rw [beq_iff_eq.mp same]
   · rintro rfl; simp [published]
 
-private theorem target_edge {l : LanguageDef} (admitted : EvaluationPremiseMachine.Admitted l) (x y : Pattern) :
+private theorem target_edge {l : LanguageDef.Source} (admitted : EvaluationPremiseMachine.Admitted l) (x y : Pattern) :
     y ∈ targetNext l x ↔ Fixed.Step Engine.RelationEnv.empty l x y := by
   simp only [targetNext,List.mem_toFinset,List.mem_map]
   constructor
   · rintro ⟨⟨w,z⟩,hit,rfl⟩; exact ⟨w,(EvaluationPremiseMachine.run_iff l _ admitted ..).mp hit⟩
   · rintro ⟨w,valid⟩; exact ⟨(w,y),(EvaluationPremiseMachine.run_iff l _ admitted ..).mpr valid,rfl⟩
 
-private def targetAnswers (l : LanguageDef) (n : EvaluationMachineLowering.Layout) (sort : String) (t : Pattern) (rounds : Nat) :=
+private def targetAnswers (l : LanguageDef.Source) (n : EvaluationMachineLowering.Layout) (sort : String) (t : Pattern) (rounds : Nat) :=
   observations (targetNext l) (published (n.done_ sort)) (load n sort t) rounds
 
 private theorem target_iff {l n sort t rounds answers} (admitted : EvaluationPremiseMachine.Admitted l)
@@ -204,9 +204,9 @@ private def compare : Option (Finset Pattern) → Option (Finset Pattern) → Re
   | none,some _ => .pending .source
   | some _,none => .pending .target
 
-private def refused (l : LanguageDef) := l.rewrites.find? fun r => (EvaluationPremiseMachine.requests? r).isNone
+private def refused (l : LanguageDef.Source) := l.rewrites.find? fun r => (EvaluationPremiseMachine.requests? r).isNone
 
-private theorem eligible {l : LanguageDef} : refused l = none ↔ EvaluationPremiseMachine.Admitted l := by
+private theorem eligible {l : LanguageDef.Source} : refused l = none ↔ EvaluationPremiseMachine.Admitted l := by
   simp [refused,List.find?_eq_none,EvaluationPremiseMachine.Admitted,Option.isSome_iff_ne_none]
 
 /-- Independently explore both machines on one input. A complete disagreement

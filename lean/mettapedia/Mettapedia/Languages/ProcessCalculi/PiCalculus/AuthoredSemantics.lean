@@ -55,7 +55,7 @@ theorem piBagPresentation : BagPresentation piCalc piCalc.terms[1] (some "PiNil"
     exact ⟨piCalc.terms[0], List.getElem_mem (by decide), rfl, rfl, rfl⟩
 
 /-- **The parallel fragment**: the presentation's parallel monoid alone, without the restriction laws. -/
-def piParallelFragment : LanguageDef := { piCalc with name := "PiParallelFragment", equations := [] }
+def piParallelFragment : LanguageDef.Source := { piCalc with name := "PiParallelFragment", equations := [] }
 
 /-- The parallel fragment's whole static theory is the bag of its parallel constructor. -/
 theorem piParallelBagTheory : BagTheory piParallelFragment piCalc.terms[1] (some "PiNil") where

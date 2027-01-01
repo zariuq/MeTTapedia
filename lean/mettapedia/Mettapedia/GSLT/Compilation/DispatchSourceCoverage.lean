@@ -15,7 +15,7 @@ qualification concerns how the ordinary reader transports the two blocks.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern GrammarRule RewriteRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern GrammarRule RewriteRule)
 open LanguageDef.ModuleSource (ApplicationPolicy Module)
 open EvaluationMachineLowering (namespaceNames presentationNames)
 open EvaluationMachineLowering.Administration (possibleHead operationalRow)

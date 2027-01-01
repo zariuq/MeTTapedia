@@ -43,9 +43,9 @@ open Mettapedia.GSLT.Readers.TokenProfileV2
 #module_file "../../../../../../metta/gslt/module/readers/mm0/MM0Syntax.module"
 
 /-- The grammar the `.module` elaborates to. -/
-def grammar? : Option LanguageDef := MM0Syntax.language.toOption
+def grammar? : Option LanguageDef.Source := MM0Syntax.language.toOption
 
-def grammar : LanguageDef := grammar?.get (by decide +kernel)
+def grammar : LanguageDef.Source := grammar?.get (by decide +kernel)
 
 theorem grammar_elaborated : grammar? = some grammar := (Option.some_get _).symm
 

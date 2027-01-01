@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Objects
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open ConversionCoherence (StepStar stepStar_head_shape)
 
@@ -100,7 +100,7 @@ theorem shape_adjustment (h : shape e x = some u) (ok : shape e y = some w)
 
 #print axioms shape_adjustment
 
-variable {L : Language} {g host : LanguageDef} {Γ : Context n} {f : String} {xs : List Pattern}
+variable {L : Language} {g host : LanguageDef.Source} {Γ : Context n} {f : String} {xs : List Pattern}
   {i : ConstructorNames.Interpretation}
 
 /-- Quantification over all possible displays of a grammatical type

@@ -31,7 +31,7 @@ open private Unchanged Unchanged.mk Unchanged.slots Unchanged.eta Unchanged.name
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private params_found from Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
 
-private theorem argument_forms {sig : LanguageDef} {mc : MetaContext} {bound : List TypeExpr}
+private theorem argument_forms {sig : LanguageDef.Source} {mc : MetaContext} {bound : List TypeExpr}
     {xs : List Pattern} {ps : List TermParam} (typed : ScopedArgumentsHaveTypes sig mc bound xs ps)
     (forms : ∀ x ∈ xs, FirstOrder x)
     (visit : ∀ x ∈ xs, ∀ {ty}, ScopedHasType sig mc bound x ty → Unchanged sig x) :
@@ -54,7 +54,7 @@ private theorem argument_forms {sig : LanguageDef} {mc : MetaContext} {bound : L
         · simp only [slotArguments,slotDepth,(Unchanged.slots stable),List.nil_append,slots]
         · cases ty <;> cases form <;> simp only [etaArguments,slotDepth,(Unchanged.eta stable),eta]
 
-private theorem typed_form {sig : LanguageDef} (unique : (sig.terms.map GrammarRule.label).Nodup)
+private theorem typed_form {sig : LanguageDef.Source} (unique : (sig.terms.map GrammarRule.label).Nodup)
     {p : Pattern} (ordinary : FirstOrder p) {mc : MetaContext} {bound : List TypeExpr} :
     ∀ {ty}, ScopedHasType sig mc bound p ty → Unchanged sig p := by
   induction ordinary with
@@ -79,7 +79,7 @@ private theorem typed_form {sig : LanguageDef} (unique : (sig.terms.map GrammarR
 /-- The four syntax passes preserve any premise-free, typed first-order
 schema in a grammar with unique constructor labels. Each side may use a
 different scoped metavariable context. -/
-theorem represent_typed_first_order {sig : LanguageDef} (unique : (sig.terms.map GrammarRule.label).Nodup)
+theorem represent_typed_first_order {sig : LanguageDef.Source} (unique : (sig.terms.map GrammarRule.label).Nodup)
     (r : RewriteRule) (quiet : r.premises = []) (left : FirstOrder r.left) (right : FirstOrder r.right)
     {mc₁ mc₂ : MetaContext} {bound₁ bound₂ : List TypeExpr} {s₁ s₂ : TypeExpr}
     (lt : ScopedHasType sig mc₁ bound₁ r.left s₁) (rt : ScopedHasType sig mc₂ bound₂ r.right s₂) :

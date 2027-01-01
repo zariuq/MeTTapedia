@@ -27,7 +27,7 @@ structure Steps where
   headers : List Declaration
   rules : List Judgments.Inference
   env : Engine.RelationEnv
-  language : LanguageDef
+  language : LanguageDef.Source
   mode : Paths.Mode := .presentation
 
 def selectedSteps {input : ModuleGrammar.Files String} {q : Request}

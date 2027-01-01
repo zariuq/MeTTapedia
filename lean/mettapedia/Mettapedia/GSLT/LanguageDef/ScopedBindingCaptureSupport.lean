@@ -337,12 +337,12 @@ positions; freshness names and quantified collection inputs are additional
 runtime lookups. A quantified parameter shadows its outer capture. -/
 def premiseReadNames (bound : List String) : Premise → List String
   | .freshness condition => externalName bound condition.varName ++
-      LanguageDef.patternFvarNames bound condition.term
-  | .congruence source target => LanguageDef.patternFvarNames bound source ++
-      LanguageDef.patternFvarNames bound target
-  | .scopedStep step => LanguageDef.patternFvarNames bound step.source ++
-      LanguageDef.patternFvarNames bound step.target
-  | .relationQuery _ arguments => arguments.flatMap (LanguageDef.patternFvarNames bound)
+      LanguageDef.Source.patternFvarNames bound condition.term
+  | .congruence source target => LanguageDef.Source.patternFvarNames bound source ++
+      LanguageDef.Source.patternFvarNames bound target
+  | .scopedStep step => LanguageDef.Source.patternFvarNames bound step.source ++
+      LanguageDef.Source.patternFvarNames bound step.target
+  | .relationQuery _ arguments => arguments.flatMap (LanguageDef.Source.patternFvarNames bound)
   | .forAll collection parameter body => externalName bound collection ++
       premiseReadNames (parameter :: bound) body
 
@@ -384,9 +384,9 @@ private theorem mem_externalName {bound : List String} {name queried : String} :
   split <;> simp_all
 
 private theorem mem_patternFvarNames {bound : List String} {pattern : Pattern} {name : String} :
-    name ∈ LanguageDef.patternFvarNames bound pattern ↔
+    name ∈ LanguageDef.Source.patternFvarNames bound pattern ↔
       name ∈ pattern.freeFvarNames ∧ name ∉ bound := by
-  simp [LanguageDef.patternFvarNames]
+  simp [LanguageDef.Source.patternFvarNames]
 
 /-- Enumeration covers exactly the original operational fields and lexical
 scope. In particular neither primitive name lookup is omitted. -/
@@ -541,7 +541,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- Local named parameters are separate from object de Bruijn binders.
 The existing authored parameter list supplies their lexical order. -/
 def quantifiedParameters (count : Nat) (premise : Premise) : List String :=
-  ((LanguageDef.premiseForAllParams premise).take count).reverse
+  ((LanguageDef.Source.premiseForAllParams premise).take count).reverse
 
 theorem quantifiedBody?_reads : ∀ (count : Nat) (premise body : Premise),
     quantifiedBody? count premise = some body →
@@ -554,7 +554,7 @@ theorem quantifiedBody?_reads : ∀ (count : Nat) (premise body : Premise),
   | count + 1, .forAll collection parameter premise, body, found, bound, name, read => by
       apply PremiseReads.quantifiedBody
       apply quantifiedBody?_reads count premise body found (parameter :: bound) name
-      simpa [quantifiedParameters, LanguageDef.premiseForAllParams, List.take_succ_cons,
+      simpa [quantifiedParameters, LanguageDef.Source.premiseForAllParams, List.take_succ_cons,
         List.reverse_cons, List.append_assoc] using read
   | _ + 1, .freshness _, _, found, _, _, _ => by cases found
   | _ + 1, .congruence _ _, _, found, _, _, _ => by cases found
@@ -702,11 +702,11 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.NativeTypes.Certificates.Shared
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- One original declaration and its retained source packet. Only submitted
 positions are decoded; unused declarations receive no body value. -/
-structure SelectedEvidence (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+structure SelectedEvidence (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (entries : List (String × TypeExpr)) (ambient : List TypeExpr) (assignment : Assignment)
     (index : Fin (metaArities (language := language) rule spec).length) where
   original : ContextualValue
@@ -715,7 +715,7 @@ structure SelectedEvidence (language : LanguageDef) (rule : RewriteRule) (spec :
   parsed : EvidenceCaptured language entries ((metaArities rule spec).get index).1 ambient
     original ((metaArities rule spec).get index).2 evidence
 
-def selectEvidence? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def selectEvidence? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (entries : List (String × TypeExpr)) (ambient : List TypeExpr) (assignment : Assignment)
     (submitted : List (Nat × Data)) (index : Fin (metaArities (language := language) rule spec).length) :
     Option (SelectedEvidence language rule spec entries ambient assignment index) :=
@@ -752,13 +752,13 @@ theorem selectEvidence?_readout {entries : List (String × TypeExpr)} {ambient :
     exact ⟨provided, checked⟩
 
 /-- A family indexed only by the selected original declaration ordinals. -/
-abbrev SelectedFamily (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+abbrev SelectedFamily (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (entries : List (String × TypeExpr)) (ambient : List TypeExpr) (assignment : Assignment)
     (ordinals : List (Fin (metaArities (language := language) rule spec).length)) :=
   (position : Fin (MetaSelection.rows ordinals).length) →
     SelectedEvidence language rule spec entries ambient assignment (MetaSelection.sourceIndex ordinals position)
 
-def selectedFamily? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def selectedFamily? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (entries : List (String × TypeExpr)) (ambient : List TypeExpr) (assignment : Assignment)
     (submitted : List (Nat × Data))
     (ordinals : List (Fin (metaArities (language := language) rule spec).length)) :
@@ -982,21 +982,21 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open AmbientCorrespondence
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- Source field support selects original metadata ordinals, retaining their
 order and the original attached binding specification. -/
-def captureOrdinalsFor (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+def captureOrdinalsFor (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     (positions : List (Fin rule.typeContext.length)) :
     List (Fin (metaArities (language := language) rule spec).length) :=
   positions.map (metaIndex rule spec)
 
 
-def captureOrdinals (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+def captureOrdinals (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
     List (Fin (metaArities (language := language) rule spec).length) :=
   captureOrdinalsFor language rule spec (usedRows rule)
 
-theorem captureOrdinals_nodup (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+theorem captureOrdinals_nodup (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
     (captureOrdinals language rule spec).Nodup := by
   apply (usedRows_nodup rule).map
   intro first second same
@@ -1004,7 +1004,7 @@ theorem captureOrdinals_nodup (language : LanguageDef) (rule : RewriteRule) (spe
     congrArg Fin.val same
   exact Fin.ext values
 
-theorem captureOrdinals_rows (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+theorem captureOrdinals_rows (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
     MetaSelection.rows (captureOrdinals language rule spec) = metaArities (language := language) (captureView rule) spec := by
   simp only [MetaSelection.rows, captureOrdinals, captureOrdinalsFor, List.map_map, Function.comp_def]
   simp only [metaArities, captureView, captureViewFor, List.map_map, Function.comp_def, metaIndex,
@@ -1058,7 +1058,7 @@ def captureBodies {ambient : List TypeExpr}
 /-- Reuse the original output traversal with its primitive selected-row
 lookup exposed. Original full-rule admission is checked separately, rather
 than incorrectly asserted for the projected internal metadata view. -/
-def outputLocalAssembly (language : LanguageDef) (rule : RewriteRule)
+def outputLocalAssembly (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) : Assembly (OutputSchema language rule spec) :=
   { groundOutputAssembly language rule spec site with
     free := fun locals path name sort => do
@@ -1069,7 +1069,7 @@ def outputLocalAssembly (language : LanguageDef) (rule : RewriteRule)
 /-- All constructor, binder, substitution and collection proofs are the
 existing compiler's proofs. Only primitive occurrence selection is separated
 from the original full-interface admission guard. -/
-theorem outputLocalAssemblyInvariant (language : LanguageDef) (rule : RewriteRule)
+theorem outputLocalAssemblyInvariant (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) (ambient : List TypeExpr) :
     (outputLocalAssembly language rule spec site).Invariant
       (fun _ path _ _ compiled => OutputInstantiatesAt (ambient := ambient) compiled site path) where
@@ -1088,7 +1088,7 @@ theorem outputLocalAssemblyInvariant (language : LanguageDef) (rule : RewriteRul
       cases found
       exact output_free_instantiates occurrence
 
-theorem outputLocalAssembly_walk_instantiates (language : LanguageDef) (rule : RewriteRule)
+theorem outputLocalAssembly_walk_instantiates (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (site : RulePatternSite) (ambient : List TypeExpr)
     {fuel : Nat} {locals : List TypeExpr} {path : List Nat} {source : Pattern} {sort : TypeExpr}
     (compiled : OutputSchema language rule spec locals source sort)
@@ -1195,7 +1195,7 @@ example : Function.Injective (MetaSelection.embed onlyUsed (context := [false]) 
 
 def a : TypeExpr := .base "A"
 def e : TypeExpr := .base "Empty"
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "selected-original-captures"
   types := [{ name := "A" }, { name := "Empty" }]
   terms := []
@@ -1903,7 +1903,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open AmbientCorrespondence
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 private theorem erase_cast_context {first second : List TypeExpr} {sort : TypeExpr}
     (same : first = second) (term : Term (signatureOf language) first sort) :
@@ -1992,7 +1992,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open NamedBodies AmbientCorrespondence
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 
 theorem captureOrdinalsFor_rows (positions : List (Fin rule.typeContext.length)) :
@@ -2137,7 +2137,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open NamedBodies
 
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- The unchanged output compiler and actual selected source evidence earn
 the ORIGINAL whole output, after exact finite named-free restoration. This
@@ -2387,7 +2387,7 @@ open SchemaElaboration SchemaElaboration.NamedBodies
 
 def a : TypeExpr := .base "A"
 def emptySort : TypeExpr := .base "Empty"
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "named-output"
   types := [{ name := "A" }, { name := "Empty" }]
   terms := [{ label := "triple", category := "A", params := [.simple "x" a, .simple "y" a, .simple "z" a], syntaxPattern := [] }]
@@ -2606,20 +2606,20 @@ open Syntax RuleBinding ScopedRuleMatching GeneralExecutionAdmission
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open ScopedElaboration SchemaElaboration NamedBodies
 open Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
-variable {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+variable {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
 
 /-- The finite source rule interface is decoded in the full independently
 admitted TypeExpr carrier, preserving its original row order. -/
-structure Metadata (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
+structure Metadata (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec)
     extends SortArityDecoder.Interface (sort? language) (metaArities (language := language) rule spec)
 
-def metadata? (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) :
+def metadata? (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) :
     Option (Metadata language rule spec) :=
   (SortArityDecoder.decodeInterface? (sort? language) (metaArities rule spec)).map fun decoded => ⟨decoded⟩
 
 /-- This source admission predicate mentions only the original type
 expressions and authored declaration inventory. -/
-def MetadataDeclared (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec) : Prop :=
+def MetadataDeclared (language : LanguageDef.Source) (rule : RewriteRule) (spec : RuleBindingSpec) : Prop :=
   ∀ entry ∈ metaArities (language := language) rule spec,
     (∀ type ∈ entry.1, DeclaredType language type) ∧ DeclaredType language entry.2
 
@@ -2637,10 +2637,10 @@ theorem metadata?_exact :
         (sort?_exact language entry.2).mpr (admitted entry member).2⟩)
     exact ⟨⟨decoded⟩, by unfold metadata?; rw [accepted]; rfl⟩
 
-def projection (language : LanguageDef) : SigMor (sourceSignature language) (signatureOf language) :=
+def projection (language : LanguageDef.Source) : SigMor (sourceSignature language) (signatureOf language) :=
   (signatureOf language).reindexProjection (fun sort : DeclaredSort language => sort.val)
 
-def operatorReader (language : LanguageDef) : (projection language).OperatorReader :=
+def operatorReader (language : LanguageDef.Source) : (projection language).OperatorReader :=
   (signatureOf language).reindexOperatorReader (fun sort : DeclaredSort language => sort.val)
     (sort? language) (fun _ _ read => sort?_source read)
 
@@ -2942,7 +2942,7 @@ def source : RewriteRule where
   left := .fvar "P"
   right := .fvar "P"
   bindings := some spec
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "original-source-snapshot"
   types := [{ name := "A" }, { name := "Empty" }]
   terms := []

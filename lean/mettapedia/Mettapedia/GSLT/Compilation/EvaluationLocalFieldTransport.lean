@@ -18,11 +18,11 @@ whose constructors permute their fields. The algorithm recovers the target
 ordinals without assuming that either side has the same physical addresses.
 For every possible target program this theorem gives exact readback. -/
 theorem local_field_transport {lib lib' : ModuleProgram.Library} {d d' : Document} {p : Compiled} {key : String}
-    {which which' : Option String} {policy policy' : ApplicationPolicy} {src dst : Module} {l' : LanguageDef} {b : Block}
+    {which which' : Option String} {policy policy' : ApplicationPolicy} {src dst : Module} {l' : LanguageDef.Source} {b : Block}
     (source : compileLocal lib d key which policy = .ok p)
     (entry : d.atTheory which = some src) (entry' : d'.atTheory which' = some dst)
-    (pick : UniqueStrategy d.strategies (entryName src) key (.named b))
-    (pick' : UniqueStrategy d'.strategies (entryName dst) key (.named {b with theoryName := entryName dst}))
+    (pick : UniqueStrategy (Control.StrategyRoles.forRole p.machine.language .evaluation d.strategies) (entryName src) key (.named b))
+    (pick' : UniqueStrategy (Control.StrategyRoles.forRole l' .evaluation d'.strategies) (entryName dst) key (.named {b with theoryName := entryName dst}))
     (load : elaborate lib' dst policy' = .ok l')
     (values : ∀ v ∈ b.values, FieldLayout p.machine.language l' v.1)
     (fields : ∀ r ∈ b.sequences, FieldLayout p.machine.language l' r.1) :
@@ -41,12 +41,13 @@ theorem local_field_transport {lib lib' : ModuleProgram.Library} {d d' : Documen
     · intro compiled
       obtain ⟨dst',other,selected,unique,guest,actual⟩ := (local_iff ..).mp compiled
       obtain rfl : dst' = dst := Option.some.inj (selected.symm.trans entry')
-      obtain rfl : other = _ := Except.ok.inj (((select_iff ..).mpr unique).symm.trans ((select_iff ..).mpr pick'))
       have eq := Except.ok.inj (guest.symm.trans load)
+      rw [eq] at unique
+      obtain rfl : other = _ := Except.ok.inj (((select_iff ..).mpr unique).symm.trans ((select_iff ..).mpr pick'))
       rw [eq] at actual
       exact ⟨eq,Except.ok.inj (((resolve_iff_means ..).mpr actual).symm.trans ((resolve_iff_means ..).mpr target))⟩
     · rintro ⟨language,control⟩
-      exact (local_iff ..).mpr ⟨dst,_,entry',pick',language ▸ load,by simpa [language,control] using target⟩
+      exact (local_iff ..).mpr ⟨dst,_,entry',by rw [language]; exact pick',language ▸ load,by simpa [language,control] using target⟩
   refine ⟨t,moved,exactBuild,?_⟩
   constructor
   · rintro ⟨q,produced⟩

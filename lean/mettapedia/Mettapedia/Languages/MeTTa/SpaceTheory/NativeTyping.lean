@@ -22,7 +22,7 @@ namespace Mettapedia.Languages.MeTTa.SpaceTheory.NativeTyping
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.OSLFCore.Bridge
 open Mettapedia.Languages.ProcessCalculi.MORK (Subst applySubst atomFreeVars)
-open Mettapedia.OSLF.MeTTaIL.Syntax (GrammarRule LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (GrammarRule LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Match (applyBindings)
 open Mettapedia.GSLT.LanguageDef.WellSorted
   (FreeTypeContext isObjectPattern isObjectPatternList bareCollectionElementType?
@@ -206,7 +206,7 @@ must reject its nullary use at that label's declared nonzero arity. -/
 theorem literal_spelling_separates_the_two_checks :
     let spelling : Atom := .symbol "ground-atom-symbol-v1"
     HasType GroundData.dataLanguage (fun _ => none) [] (GroundData.schema spelling) atomSort ∧
-      (LanguageDef.validatePatternConstructors "literal"
+      (LanguageDef.Source.validatePatternConstructors "literal"
         GroundData.dataLanguage.terms (GroundData.schema spelling)).isEmpty = false := by
   refine ⟨(schema_has_type_iff _ _ _).mpr ?_, by decide +kernel⟩
   simp [atomFreeVars]

@@ -79,7 +79,7 @@ theorem mem_matchPattern_binary {c X Y : String} (distinct : X ≠ Y)
   · rintro ⟨first, second, rfl, rfl⟩
     simp [matchPattern, matchArgs, mergeBindings, distinct]
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
 
 /-- A left congruence rule lifts a step of the first argument. -/
 theorem LeftCongruenceShape.step {c X Y X' : String}
@@ -221,7 +221,7 @@ theorem coreCongruenceRule_mem_minimalVertexWithCong {rule : RewriteRule} (membe
 
 /-- An application of a core rule, in any language, is a `wmCoreLanguageDef`
 step. -/
-theorem coreLangReduces_of_coreRule {lang : LanguageDef} {fuel : Nat}
+theorem coreLangReduces_of_coreRule {lang : LanguageDef.Source} {fuel : Nat}
     {rule : RewriteRule} {source target : Pattern} {initial final : Bindings}
     (core : rule ∈ coreRules)
     (matched : initial ∈ matchPatternForRule lang rule source)

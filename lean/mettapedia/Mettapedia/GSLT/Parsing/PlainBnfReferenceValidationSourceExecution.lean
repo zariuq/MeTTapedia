@@ -84,7 +84,7 @@ def rules : List RewriteRule := (rows.mapM lowerRule?).get (by rfl)
 def dependencies : List RewriteRule :=
   PlainBnfDefinitionIndexSourceExecution.language.rewrites ++
     PlainBnfReferenceCollectionSourceExecution.lookupLanguage.rewrites
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredReferenceResolution", types := [], terms := [], equations := [],
     rewrites := dependencies ++ rules }
 

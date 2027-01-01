@@ -207,7 +207,7 @@ theorem laidOut (installed : BlocksInstalled E eqs) :
   obtain ⟨eqL, -, generated⟩ := h.generated
   obtain ⟨distinct, -, active⟩ := expand_keys generated
   obtain ⟨gs, known, grouped⟩ := expand_groups generated
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, h.publicUniform⟩
   · obtain ⟨t, ht, Δ, B, hmatch, written⟩ := parametersB_iff.mp h.written
     refine ⟨restoreType p 0 t, ?_, Δ, B, hmatch, written⟩
     rw [Option.mem_def, List.head?_eq_getElem?] at ht ⊢

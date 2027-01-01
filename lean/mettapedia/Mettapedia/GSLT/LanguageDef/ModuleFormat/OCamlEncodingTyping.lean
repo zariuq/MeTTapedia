@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 def constructor? (label : String) : Option GrammarRule := baseLanguage.terms.find? (fun row => row.label == label)
 
-theorem declared_constructor_typed {language : LanguageDef} (terms : language.terms = baseLanguage.terms)
+theorem declared_constructor_typed {language : LanguageDef.Source} (terms : language.terms = baseLanguage.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String} {parameters : List TermParam}
     {arguments : List Pattern}
     (declared : (constructor? label).map (fun row => (row.category, row.params)) = some (sort, parameters))
@@ -58,7 +58,7 @@ theorem constructor_not_bare {label : String} {parameters : List TermParam} {sor
   apply notCollection
   exact ⟨name, kind, element, (congrArg (fun fields => fields.2.2) fields).symm.trans shape⟩
 
-theorem constructor_typed_certificate {language : LanguageDef} (terms : language.terms = baseLanguage.terms)
+theorem constructor_typed_certificate {language : LanguageDef.Source} (terms : language.terms = baseLanguage.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String} {parameters bare : List TermParam}
     {arguments : List Pattern}
     (declared : (constructor? label).map (fun row => (row.category, row.params, row.bareParams)) = some (sort, parameters, bare))
@@ -82,12 +82,12 @@ theorem constructor_typed_certificate {language : LanguageDef} (terms : language
         (by rw [terms]; exact rowMember) ordinary (parameterParts.1.symm ▸ typed)
       simpa only [node, rowLabel, fieldParts.1] using result
 
-theorem typed_node_open {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem typed_node_open {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (shape : GeneralFirstOrderProjection.VectorFirstOrder pattern)
     (typed : HasType language free bound pattern type) : OpenPatternWellSorted language free bound type pattern :=
   ⟨typed, GeneralRuleBindingInference.vector_canonical shape, GeneralRuleBindingInference.vector_object shape, typed.isWellScopedAt⟩
 
-theorem simple_arguments_typed {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem simple_arguments_typed {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     (parameters : List (String × TypeExpr)) (arguments : List Pattern)
     (typed : List.Forall₂ (fun parameter argument => HasType language free bound argument parameter.2) parameters arguments) :
     ArgumentsHaveTypes language free bound arguments (parameters.map fun parameter => .simple parameter.1 parameter.2) := by
@@ -96,7 +96,7 @@ theorem simple_arguments_typed {language : LanguageDef} {free : FreeTypeContext}
   | @cons parameter argument parameters arguments head tail ih =>
       exact .cons trivial rfl head ih
 
-theorem simple_constructor_typed {language : LanguageDef} (terms : language.terms = baseLanguage.terms)
+theorem simple_constructor_typed {language : LanguageDef.Source} (terms : language.terms = baseLanguage.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String}
     (parameters : List (String × TypeExpr)) (arguments : List Pattern) (bare : List TermParam)
     (declared : (constructor? label).map (fun row => (row.category, row.params, row.bareParams)) =
@@ -115,7 +115,7 @@ theorem ordinaryConstructor_sound (row : GrammarRule) (checked : ordinaryConstru
   rintro ⟨name, kind, element, shape⟩
   simp only [ordinaryConstructor, shape, Bool.false_eq_true] at checked
 
-theorem nonbare_constructor_typed {language : LanguageDef} (terms : language.terms = baseLanguage.terms)
+theorem nonbare_constructor_typed {language : LanguageDef.Source} (terms : language.terms = baseLanguage.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String}
     (parameters : List (String × TypeExpr)) (arguments : List Pattern)
     (declared : (constructor? label).map (fun row => (row.category, row.params, ordinaryConstructor row)) =
@@ -134,14 +134,14 @@ theorem nonbare_constructor_typed {language : LanguageDef} (terms : language.ter
     exact ordinaryConstructor_sound row (Prod.mk.inj (Prod.mk.inj (Option.some.inj declared)).2).2
   · exact simple_arguments_typed parameters arguments typed
 
-theorem nibble_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem nibble_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (digit : Nat) (bounded : digit < 16) :
     HasType language free bound (node ("R16Nibble" ++ toString digit)) (.base "R16Nibble") := by
   interval_cases digit <;>
     exact constructor_typed_certificate (label := _) (parameters := []) (bare := [])
       terms (by decide +kernel) (by simp) .nil
 
-theorem digits_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem digits_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (number : Nat) :
     HasType language free bound (digits number) (.collection .vec (.base "R16Nibble")) := by
   apply HasType.collection
@@ -154,7 +154,7 @@ theorem digits_typed (language : LanguageDef) (terms : language.terms = baseLang
       exact .cons (nibble_typed language terms free bound first (each first List.mem_cons_self))
         (ih (fun digit member => each digit (List.mem_cons_of_mem first member)))
 
-theorem code_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem code_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (reference : Nat) :
     HasType language free bound (code reference) (.base "MlCode") := by
   exact constructor_typed_certificate (parameters := [.simple "digits" (.collection .vec (.base "R16Nibble"))])

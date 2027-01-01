@@ -69,7 +69,7 @@ open Mettapedia.Languages.TuringMachine
 
 /-- **The probe together with the universal Turing theory**: the sorts, the
 constructors and the rewrites of both, and the one equation of the probe. -/
-def probeWithTuring : LanguageDef :=
+def probeWithTuring : LanguageDef.Source :=
   { language with
     name := "metta-prime-spec-probe-with-universal-machine"
     types := language.types ++ universalTheory.types
@@ -127,10 +127,10 @@ theorem probeWithTuring_probe_checked :
       MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
       MeTTaZero.evaluationRequestPattern, MeTTaZero.evaluationAnswerPattern,
       MeTTaZero.metavariable,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]
@@ -160,7 +160,7 @@ theorem probeWithTuring_universal_checked :
         RewriteValidationCertificate.rightBoundCheck,
         probeWithTuring_typeNames, probeWithTuring_signatures, probeWithTuring_labels,
         interiorRightRule, rowPattern, row, run, tapeAt, cell, moveTerm, ruleContext,
-        LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, TypeExpr.baseNames,
+        LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames, TypeExpr.baseNames,
         Pattern.constructorRefs, Pattern.constructorRefsList,
         Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
         Pattern.isWellScopedListAt]
@@ -176,7 +176,7 @@ theorem probeWithTuring_universal_checked :
         RewriteValidationCertificate.rightBoundCheck,
         probeWithTuring_typeNames, probeWithTuring_signatures, probeWithTuring_labels,
         interiorLeftRule, rowPattern, row, run, tapeAt, cell, moveTerm, ruleContext,
-        LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, TypeExpr.baseNames,
+        LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames, TypeExpr.baseNames,
         Pattern.constructorRefs, Pattern.constructorRefsList,
         Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
         Pattern.isWellScopedListAt]
@@ -193,7 +193,7 @@ theorem probeWithTuring_universal_checked :
         probeWithTuring_typeNames, probeWithTuring_signatures, probeWithTuring_labels,
         edgeRightRule, rowPattern, row, run, tapeAt, cell, emptyCells, moveTerm, symbolTerm,
         ruleContext, Pattern.unary,
-        LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, TypeExpr.baseNames,
+        LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames, TypeExpr.baseNames,
         Pattern.constructorRefs, Pattern.constructorRefsList,
         Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
         Pattern.isWellScopedListAt]
@@ -210,7 +210,7 @@ theorem probeWithTuring_universal_checked :
         probeWithTuring_typeNames, probeWithTuring_signatures, probeWithTuring_labels,
         edgeLeftRule, rowPattern, row, run, tapeAt, cell, emptyCells, moveTerm, symbolTerm,
         ruleContext, Pattern.unary,
-        LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, TypeExpr.baseNames,
+        LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames, TypeExpr.baseNames,
         Pattern.constructorRefs, Pattern.constructorRefsList,
         Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
         Pattern.isWellScopedListAt]
@@ -218,7 +218,7 @@ theorem probeWithTuring_universal_checked :
 
 /-- **The union passes the declaration gate.** -/
 theorem probeWithTuring_validate : probeWithTuring.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   case htypes => decide +kernel
   case hconstructors => decide +kernel
   case hequations => decide +kernel
@@ -228,10 +228,10 @@ theorem probeWithTuring_validate : probeWithTuring.validate = [] := by
   case hsyntax => decide +kernel
   case hequationValid =>
     intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_plainEquationOk
+    exact LanguageDef.Source.validateEquation_eq_nil_of_plainEquationOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          probeWithTuring.equations.all (LanguageDef.plainEquationOk probeWithTuring) = true)
+          probeWithTuring.equations.all (LanguageDef.Source.plainEquationOk probeWithTuring) = true)
         equation member)
   case hrewriteValid =>
     intro rewrite member
@@ -248,7 +248,7 @@ def turingPresentation : ValidatedLanguageDef := ⟨probeWithTuring, probeWithTu
 /-- **The static laws of a language are those of quotation and dropping and
 of its bags**: its one authored equation is that of quotation and dropping,
 and it declares no set and no collection algebra. -/
-structure QuoteDropWithBags (lang : LanguageDef) : Prop where
+structure QuoteDropWithBags (lang : LanguageDef.Source) : Prop where
   equations : lang.equations = [quoteDropEquation]
   noSets : lang.usesCollection .hashSet = false
   noAlgebra : lang.hasAlgebraDeclarations = false
@@ -271,7 +271,7 @@ theorem probeWithTuring_not_quoteDropOnly : ¬ QuoteDropOnly probeWithTuring := 
 
 /-- An instance of the equation of quotation and dropping relates a pattern
 and its quoted dropping, in one of the two directions. -/
-theorem quoteDrop_instance {lang : LanguageDef} (equations : lang.equations = [quoteDropEquation])
+theorem quoteDrop_instance {lang : LanguageDef.Source} (equations : lang.equations = [quoteDropEquation])
     {base : BasePremiseEvaluator} {source target : Pattern}
     (authored : EquationInstance base lang source target) :
     source = quoted (dropped target) ∨ target = quoted (dropped source) := by
@@ -393,7 +393,7 @@ theorem settle_fill_congr :
 
 /-- **Equal patterns have one settled form**, in a language whose static laws
 are those of quotation and dropping and of its bags. -/
-theorem QuoteDropWithBags.settle_eq {lang : LanguageDef} (laws : QuoteDropWithBags lang)
+theorem QuoteDropWithBags.settle_eq {lang : LanguageDef.Source} (laws : QuoteDropWithBags lang)
     {base : BasePremiseEvaluator} {left right : Pattern}
     (equivalent : EquationEquiv base lang left right) : settle left = settle right := by
   apply equationEquiv_invariant settle (fun context _ _ same => settle_fill_congr context same) _

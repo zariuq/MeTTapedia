@@ -23,7 +23,7 @@ def rows (file : String) (source target wrong : Pattern) : List String :=
    row (.necessarily .any .bot) target 4 "established",
    row (.possibly .any .top) target 4 "refuted"]
 
-def readingRecord (file : String) (language : LanguageDef) : Lean.Json :=
+def readingRecord (file : String) (language : LanguageDef.Source) : Lean.Json :=
   Lean.Json.mkObj [
     ("file", .str file), ("compilerLanguage", .str language.name),
     ("readingChangesLanguage", .bool ((Product.readingOf (.ok language)).toOption != some language)),
@@ -31,7 +31,7 @@ def readingRecord (file : String) (language : LanguageDef) : Lean.Json :=
 
 abbrev Graph := List (Pattern × List Pattern)
 
-def discover (language : LanguageDef) : Nat → List Pattern → Graph → Except String Graph
+def discover (language : LanguageDef.Source) : Nat → List Pattern → Graph → Except String Graph
   | 0, _ :: _, _ => .error "finite graph discovery exhausted its budget"
   | _, [], graph => .ok graph
   | fuel + 1, source :: rest, graph =>
@@ -43,7 +43,7 @@ def discover (language : LanguageDef) : Nat → List Pattern → Graph → Excep
 def successorFormula (states : List Pattern) : Formula 0 :=
   states.foldr (fun state rest => .or (.is state) rest) .bot
 
-def graphRows (file : String) (language : LanguageDef) (source target wrong : Pattern) :
+def graphRows (file : String) (language : LanguageDef.Source) (source target wrong : Pattern) :
     Except String (List String × Lean.Json) := do
   let graph ← discover language 256 [source] []
   unless graph.any (·.1 == target) && !(graph.any (·.1 == wrong)) do

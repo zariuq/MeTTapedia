@@ -31,7 +31,7 @@ contractum while preserving equation/reflection identity and all local
 evidence. -/
 def atRedex
     {profile : ReflectionProfile} {base : BasePremiseEvaluator}
-    {language : LanguageDef}
+    {language : LanguageDef.Source}
     {left right : Pattern}
     (witness : ReflectiveAuthoredGeneratorWitness profile base language
       left right) :

@@ -20,7 +20,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 /-- Induct on an accepted application read, with the parameter guards and
 ordered prefix and suffix at each child available to the motive. -/
 @[elab_as_elim]
-private theorem readArguments_induct (language : LanguageDef) (bound : List TypeExpr)
+private theorem readArguments_induct (language : LanguageDef.Source) (bound : List TypeExpr)
     (declaration : Nat) (label : String) (allArguments : List Pattern)
     (P : (start : Nat) → List Pattern → List TermParam → List TypedOrigin →
       List OutputOrigin → List TypedOrigin → Prop)
@@ -65,7 +65,7 @@ private theorem readArguments_induct (language : LanguageDef) (bound : List Type
 /-- Collection rows have a fixed element type. The motive receives their
 exact ordered output sites and remaining source occurrences. -/
 @[elab_as_elim]
-private theorem readElements_induct (language : LanguageDef) (bound : List TypeExpr)
+private theorem readElements_induct (language : LanguageDef.Source) (bound : List TypeExpr)
     (element : TypeExpr) (frame : TypingFrame) (kind : CollType) (allElements : List Pattern)
     (P : (start : Nat) → List Pattern → List TypedOrigin → List OutputOrigin → List TypedOrigin → Prop)
     (empty : ∀ start origins, P start [] origins [] origins)
@@ -116,7 +116,7 @@ private theorem after_root_account {root : OutputOrigin} {head : TypedOrigin}
   rw [← entriesEq,← suffixEq,List.map_cons,List.cons_append,headRead,bodyAccount]
 
 /-- A collection read keeps the type and declaration of the actual output frame. -/
-private inductive CollectionReadFrame (language : LanguageDef) (kind : CollType) (origin : TypedOrigin) :
+private inductive CollectionReadFrame (language : LanguageDef.Source) (kind : CollType) (origin : TypedOrigin) :
     TypeExpr → TypingFrame → TypeExpr → Prop where
   | direct (element : TypeExpr) : CollectionReadFrame language kind origin
       (.collection kind element) (.directCollection kind) element
@@ -127,7 +127,7 @@ private inductive CollectionReadFrame (language : LanguageDef) (kind : CollType)
 
 /-- Exact success for a collection read, including the root, its selected
 typing frame, and the ordered child read and remainder. -/
-private theorem readAt_collection_eq_some_iff (language : LanguageDef) (bound : List TypeExpr)
+private theorem readAt_collection_eq_some_iff (language : LanguageDef.Source) (bound : List TypeExpr)
     (expected : TypeExpr) (kind : CollType) (elements : List Pattern) (rest : Option String)
     (origin : TypedOrigin) (remaining : List TypedOrigin) (entries : List OutputOrigin)
     (suffix : List TypedOrigin) :
@@ -205,19 +205,19 @@ private theorem readAt_collection_eq_some_iff (language : LanguageDef) (bound : 
 
 /-- Local value typing is indexed by the role and complete bound context
 stored at the actual original visit. It supplies no output zipper. -/
-def LocallyTyped (language : LanguageDef) (free : FreeTypeContext)
+def LocallyTyped (language : LanguageDef.Source) (free : FreeTypeContext)
     (origins : List TypedOrigin) : Prop :=
   ∀ origin ∈ origins, ∀ expected, origin.expected = some expected →
     HasType language free origin.bound origin.source.value expected
 
-private theorem locallyTyped_suffix {language : LanguageDef} {free : FreeTypeContext}
+private theorem locallyTyped_suffix {language : LanguageDef.Source} {free : FreeTypeContext}
     {first suffix origins : List TypedOrigin}
     (account : first ++ suffix = origins) (typed : LocallyTyped language free origins) :
     LocallyTyped language free suffix := by
   intro origin member expected role
   exact typed origin (account ▸ List.mem_append_right first member) expected role
 
-private theorem readAt_header (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr)
+private theorem readAt_header (language : LanguageDef.Source) (bound : List TypeExpr) (expected : TypeExpr)
     (target : Pattern) {origins : List TypedOrigin} {entries : List OutputOrigin} {suffix : List TypedOrigin}
     (accepted : readAt language bound expected target origins = some (entries,suffix)) :
     ∃ origin remaining, origins = origin :: remaining ∧
@@ -235,7 +235,7 @@ private theorem readAt_header (language : LanguageDef) (bound : List TypeExpr) (
 
 /-- A successfully read subtree uses precisely the next record's local
 context and role. No uniqueness of typing derivations is assumed. -/
-theorem readAt_target_typed (language : LanguageDef) (free : FreeTypeContext)
+theorem readAt_target_typed (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (target : Pattern)
     {origins : List TypedOrigin} {entries : List OutputOrigin} {suffix : List TypedOrigin}
     (typed : LocallyTyped language free origins)
@@ -249,7 +249,7 @@ theorem readAt_target_typed (language : LanguageDef) (free : FreeTypeContext)
 /-- The actual normalization trace supplies local typing for every survivor
 from its independently typed original visit and the checked role reducer. -/
 theorem reduceAtTagged_survivors_locallyTyped
-    {laws : List Laws} {language : LanguageDef}
+    {laws : List Laws} {language : LanguageDef.Source}
     (checked : checkBareHomogeneous laws language = true)
     (domains : List TypeExpr) (free : FreeTypeContext) (source : Pattern)
     {bound : List TypeExpr} {expected : TypeExpr}
@@ -280,7 +280,7 @@ def HeaderMatches (entry : OutputOrigin) : Prop :=
 
 /-- Output support uses the existing independently licensed typed-site
 judgment, including its declaration positions and complete binder context. -/
-def Supported (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+def Supported (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (target : Pattern) (entry : OutputOrigin) : Prop :=
   Licensed language free OperationalPermissions.all bound expected target entry.site ∧ HeaderMatches entry
 
@@ -303,7 +303,7 @@ private theorem object_at_row {rows : List Pattern} {index : Nat} {item : Patter
 /-- A successful child read consumes an exact ordered prefix of original
 visits. Licensing the output sites also needs the complete local typing
 and object evidence. -/
-private abbrev ReadbackObservation (language : LanguageDef) (bound : List TypeExpr)
+private abbrev ReadbackObservation (language : LanguageDef.Source) (bound : List TypeExpr)
     (expected : TypeExpr) (target : Pattern) (origins : List TypedOrigin)
     (entries : List OutputOrigin) (suffix : List TypedOrigin) : Prop :=
   entries.map OutputOrigin.origin ++ suffix = origins ∧
@@ -313,7 +313,7 @@ private abbrev ReadbackObservation (language : LanguageDef) (bound : List TypeEx
 /-- Read the argument spine once for all three observations. The frame license
     is supplied after the full argument typing has been recovered. -/
 private theorem readArguments_observations
-    (language : LanguageDef) (bound : List TypeExpr) (declaration : Nat) (label : String)
+    (language : LanguageDef.Source) (bound : List TypeExpr) (declaration : Nat) (label : String)
     (allArguments : List Pattern) (allParameters : List TermParam) (arguments : List Pattern) :
     ∀ (parameters : List TermParam) (start : Nat) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
@@ -357,7 +357,7 @@ private theorem readArguments_observations
 
 /-- The same ordered-prefix algebra for children with a uniform element type. -/
 private theorem readElements_observations
-    (language : LanguageDef) (bound : List TypeExpr) (element : TypeExpr) (frame : TypingFrame)
+    (language : LanguageDef.Source) (bound : List TypeExpr) (element : TypeExpr) (frame : TypingFrame)
     (kind : CollType) (allElements : List Pattern) (elements : List Pattern) :
     ∀ (start : Nat) (origins : List TypedOrigin) (entries : List OutputOrigin) (suffix : List TypedOrigin),
       allElements.drop start = elements →
@@ -395,7 +395,7 @@ private theorem readElements_observations
     · exact later.2 parentType parent objects outer entry inLater
 
 private theorem after_root_supported
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {expected : TypeExpr} {target : Pattern} {root : OutputOrigin}
     {children entries : List OutputOrigin} {last suffix : List TypedOrigin}
     (returned : (root :: children,last) = (entries,suffix))
@@ -413,7 +413,7 @@ private theorem after_root_supported
 
 
 private theorem readAt_head_supported
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
+    (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
     (target : Pattern) (origin : TypedOrigin) (remaining : List TypedOrigin)
     {entries : List OutputOrigin} {suffix : List TypedOrigin}
     (object : isObjectPattern target = true)
@@ -427,7 +427,7 @@ private theorem readAt_head_supported
   rw [boundRead,valueRead] at localTyping
   exact ⟨.here rfl object localTyping,valueRead.symm,boundRead.symm,roleRead⟩
 
-private theorem CollectionReadFrame.license_child {language : LanguageDef} {kind : CollType}
+private theorem CollectionReadFrame.license_child {language : LanguageDef.Source} {kind : CollType}
     {origin : TypedOrigin} {expected element : TypeExpr} {frame : TypingFrame}
     (admitted : CollectionReadFrame language kind origin expected frame element)
     (free : FreeTypeContext) (bound : List TypeExpr) (elements : List Pattern)
@@ -449,7 +449,7 @@ private theorem CollectionReadFrame.license_child {language : LanguageDef} {kind
 /-- One induction gives both the ordered account and the licensed output sites.
 The account holds for every accepted read. Licensing also needs an object
 pattern and independently typed original visits. -/
-private theorem readAt_observations (language : LanguageDef) (target : Pattern) :
+private theorem readAt_observations (language : LanguageDef.Source) (target : Pattern) :
     ∀ (bound : List TypeExpr) (expected : TypeExpr) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
       readAt language bound expected target origins = some (entries,suffix) →
@@ -594,7 +594,7 @@ private theorem readAt_observations (language : LanguageDef) (target : Pattern) 
 
 /-- Every successful subtree read consumes exactly its original prefix.
 Neither missing entries nor equal values allow a source visit to be reused. -/
-theorem readAt_account (language : LanguageDef) (target : Pattern) :
+theorem readAt_account (language : LanguageDef.Source) (target : Pattern) :
     ∀ (bound : List TypeExpr) (expected : TypeExpr) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
       readAt language bound expected target origins = some (entries,suffix) →
@@ -603,7 +603,7 @@ theorem readAt_account (language : LanguageDef) (target : Pattern) :
   exact (readAt_observations language target bound expected origins entries suffix accepted).1
 
 /-- A complete read returns exactly the entries of a subtree read with no suffix. -/
-private theorem readOutput_eq_some_iff (language : LanguageDef) (bound : List TypeExpr)
+private theorem readOutput_eq_some_iff (language : LanguageDef.Source) (bound : List TypeExpr)
     (expected : TypeExpr) (trace : TaggedReduction) (entries : List OutputOrigin) :
     readOutput language bound expected trace = some entries ↔
       readAt language bound expected trace.target trace.survivors = some (entries,[]) := by
@@ -622,7 +622,7 @@ private theorem readOutput_eq_some_iff (language : LanguageDef) (bound : List Ty
 
 /-- A complete readout accounts for the entire supplied survivor stream,
 with no hidden suffix and no origin reconstructed from equal output values. -/
-theorem readOutput_account (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr)
+theorem readOutput_account (language : LanguageDef.Source) (bound : List TypeExpr) (expected : TypeExpr)
     (trace : TaggedReduction) (entries : List OutputOrigin)
     (accepted : readOutput language bound expected trace = some entries) :
     entries.map OutputOrigin.origin = trace.survivors := by
@@ -633,7 +633,7 @@ theorem readOutput_account (language : LanguageDef) (bound : List TypeExpr) (exp
 /-- The finite completed readout carries the complete original survivor
 account, and the removed units/carriers remain separate administrations. -/
 theorem readOutput_original_account
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef.Source)
     (free : FreeTypeContext) (source : Pattern) (bound : List TypeExpr) (expected : TypeExpr)
     (entries : List OutputOrigin)
     (accepted : readOutput language bound expected
@@ -662,7 +662,7 @@ theorem readOutput_original_account
 /-- The finite reader constructs existing licensed output sites from exact
 recorded roles. Its declaration checks and representation checks are used
 in the proof; no arbitrary typing derivation is identified with a stored row. -/
-theorem readAt_supported (language : LanguageDef) (free : FreeTypeContext) (target : Pattern) :
+theorem readAt_supported (language : LanguageDef.Source) (free : FreeTypeContext) (target : Pattern) :
     ∀ (bound : List TypeExpr) (expected : TypeExpr) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
       isObjectPattern target = true → LocallyTyped language free origins →
@@ -674,7 +674,7 @@ theorem readAt_supported (language : LanguageDef) (free : FreeTypeContext) (targ
 /-- Successful complete readout yields actual licensed output occurrences,
 not just endpoint typings. Structural permission remains independently
 selectable by a caller after this all-context readout. -/
-theorem readOutput_supported (language : LanguageDef) (free : FreeTypeContext)
+theorem readOutput_supported (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (trace : TaggedReduction)
     (entries : List OutputOrigin) (object : isObjectPattern trace.target = true)
     (typed : LocallyTyped language free trace.survivors)
@@ -687,7 +687,7 @@ theorem readOutput_supported (language : LanguageDef) (free : FreeTypeContext)
 visits earn local value typing. The reader then transports every returned
 survivor to its actual normalized output zipper and exact typed frames. -/
 theorem reduceAtTagged_readOutput_supported
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : ReferenceStep.EquationDiscipline) (domains : List TypeExpr) (free : FreeTypeContext)
     (source : Pattern) {bound : List TypeExpr} {expected : TypeExpr}
@@ -707,7 +707,7 @@ theorem reduceAtTagged_readOutput_supported
 full sorted binder prefix. This reads an actual inverse success and does
 not claim that all authored equations preserve inverse-recovery success. -/
 theorem reduceAtTagged_readOutput_capture
-    {laws : List Laws} {language : LanguageDef} {relEnv : Engine.RelationEnv}
+    {laws : List Laws} {language : LanguageDef.Source} {relEnv : Engine.RelationEnv}
     (checked : checkBareHomogeneous laws language = true) (authorized : SourceAlgebras laws language)
     (discipline : ReferenceStep.EquationDiscipline) (domains : List TypeExpr) (free : FreeTypeContext)
     (source : Pattern) {bound : List TypeExpr} {expected : TypeExpr}

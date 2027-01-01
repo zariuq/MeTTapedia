@@ -1371,7 +1371,7 @@ a query-profile language, a well-sorted source and a budget that drains every
 job, the actual PeTTa run of the presentation entry completes with one
 observation. The receipts it carries have exactly the canonical engine's reducts
 over the provider's own relation environment, one for one and in order. -/
-theorem execute_reducts (state : State) {language : LanguageDef}
+theorem execute_reducts (state : State) {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} (profile : QueryProfile language provider)
     {bound : List TypeExpr} {type : TypeExpr} {source : Pattern}
     (sourceTyped : Mettapedia.GSLT.LanguageDef.WellSorted.OpenPatternWellSorted

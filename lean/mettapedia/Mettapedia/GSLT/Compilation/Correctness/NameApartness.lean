@@ -132,7 +132,7 @@ theorem permits_eq (t operand : Pattern) :
 /-- Both the raw engine and the scoped reader preserve their original
 name resolution and subject formation. The final test uses weakening. -/
 theorem observe (scope : Option ReferenceStep.Frame) (env : Engine.RelationEnv)
-    (l : LanguageDef) (bs : Match.Bindings) (c : FreshnessCondition) :
+    (l : LanguageDef.Source) (bs : Match.Bindings) (c : FreshnessCondition) :
     ReferenceStep.Guard.observe scope env l bs (.freshness c) =
       match ReferenceStep.Guard.subject scope bs c.term, ReferenceStep.Guard.nameAt scope bs c.varName with
       | some t, some x => if permits t x then [bs] else []

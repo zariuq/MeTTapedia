@@ -125,7 +125,7 @@ open DemandTransformation (Moves runRules)
 
 section ReadBack
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {scope : BinderScope}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} {scope : BinderScope}
   {typeContext : List (String × TypeExpr)}
 
 /-- The representation an authored parameter asks of a schema is the one its matched term has: matching keeps a
@@ -434,7 +434,7 @@ mutual
 end
 
 /-- A data object term of a type is an object term of it. -/
-theorem object_of_data {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem object_of_data {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {pattern : Pattern} (typed : HasType language free bound pattern type)
     (object : isObjectPattern pattern = true) (data : isData pattern = true) :
     OpenPatternWellSorted language free bound type pattern :=
@@ -551,7 +551,7 @@ end DataInstances
 mutual
   /-- **An object term holds only the labels of its grammar's constructors**: in the empty free context it has no
   free name. -/
-  theorem labels_of_hasType {language : LanguageDef} :
+  theorem labels_of_hasType {language : LanguageDef.Source} :
       ∀ {bound : List TypeExpr} {p : Pattern} {type : TypeExpr},
         HasType language FreeTypeContext.empty bound p type →
         ∀ label ∈ DataClauses.labelsOf p, ∃ rule ∈ language.terms, rule.label = label
@@ -574,7 +574,7 @@ mutual
     | _, _, _, .collectionConstructor _ _ elements, label, inside =>
         labels_of_elements elements label (by simpa [DataClauses.labelsOf] using inside)
 
-  theorem labels_of_arguments {language : LanguageDef} :
+  theorem labels_of_arguments {language : LanguageDef.Source} :
       ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
         ArgumentsHaveTypes language FreeTypeContext.empty bound arguments parameters →
         ∀ label ∈ DataClauses.labelsOfList arguments, ∃ rule ∈ language.terms, rule.label = label
@@ -583,7 +583,7 @@ mutual
         simp only [DataClauses.labelsOfList, List.mem_append] at inside
         exact inside.elim (labels_of_hasType head label) (labels_of_arguments tail label)
 
-  theorem labels_of_elements {language : LanguageDef} :
+  theorem labels_of_elements {language : LanguageDef.Source} :
       ∀ {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr},
         ElementsHaveType language FreeTypeContext.empty bound elements elementType →
         ∀ label ∈ DataClauses.labelsOfList elements, ∃ rule ∈ language.terms, rule.label = label
@@ -597,7 +597,7 @@ end
 
 /-- **The source of a law at a place is typed when its target is**: a law of bags and sets keeps the elements, and a
 law of an algebra types its source by its own premises. -/
-theorem sortedDerivedInstance_source_typed {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
+theorem sortedDerivedInstance_source_typed {language : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern} (derived : SortedDerivedInstance language bound type source target)
     (typed : HasType language FreeTypeContext.empty bound target type) :
     HasType language FreeTypeContext.empty bound source type := by
@@ -643,7 +643,7 @@ theorem sortedDerivedInstance_source_typed {language : LanguageDef} {bound : Lis
   | emptyUnit algebraRule _ => exact algebraRule.value_hasType (.nil _ _)
 
 /-- **A law at a place relates object terms of the place.** -/
-theorem sortedDerivedInstance_object_iff {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
+theorem sortedDerivedInstance_object_iff {language : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern} (derived : SortedDerivedInstance language bound type source target) :
     OpenPatternWellSorted language FreeTypeContext.empty bound type source ↔
       OpenPatternWellSorted language FreeTypeContext.empty bound type target := by
@@ -664,7 +664,7 @@ theorem sortedDerivedInstance_object_iff {language : LanguageDef} {bound : List 
 each orientation, read as a rule, that binds the variables of its instances is match-sorted at each of its sorts
 (`EquationSorts.orientationSorts`), at the scope its sides give there (`EquationSortInference.orientationScope`). A
 variable only a premise holds is under no binder of either side, so its scope there is empty. -/
-def OrientationsMatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef)
+def OrientationsMatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (contexts : Set (List TypeExpr)) (equation : Equation) : Prop :=
   ∀ orientation, EquationSorts.bindsDeclared (orientedRule equation orientation) = true →
     ∀ {type : TypeExpr}, type ∈ EquationSorts.orientationSorts language equation orientation →
@@ -681,7 +681,7 @@ theorem instanceContext_premiseFree {equation : Equation} {orientation : Orienta
 
 /-- **A premise-free equation matches sorted at the scopes its sides determine** when the ordinary matcher reads it,
 its declared names are distinct and its sides use the same rests. -/
-theorem orientationsMatchSorted_of_premiseFree {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem orientationsMatchSorted_of_premiseFree {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {contexts : Set (List TypeExpr)} {equation : Equation} (raw : readsRaw equation = true)
     (premiseFree : equation.premises = []) (distinct : (equation.typeContext.map Prod.fst).Nodup)
     (rests : restNames equation.left = restNames equation.right) :
@@ -712,7 +712,7 @@ theorem orientationsMatchSorted_of_premiseFree {signatures : List LogicRelationD
 /-- **The step premises of an equation's orientations step at the sorts `sorts`**: at each sort of an orientation that
 binds the variables of its instances, at the scope its sides give there, each of its step premises steps at sorts of
 `sorts`. -/
-def OrientationStepsIn (language : LanguageDef) (sorts : Set TypeExpr) (equation : Equation) : Prop :=
+def OrientationStepsIn (language : LanguageDef.Source) (sorts : Set TypeExpr) (equation : Equation) : Prop :=
   ∀ orientation, EquationSorts.bindsDeclared (orientedRule equation orientation) = true →
     ∀ {type : TypeExpr}, type ∈ EquationSorts.orientationSorts language equation orientation →
       ∀ premise ∈ (orientedRule equation orientation).premises,
@@ -720,7 +720,7 @@ def OrientationStepsIn (language : LanguageDef) (sorts : Set TypeExpr) (equation
           (premiseContext (orientedRule equation orientation)) premise
 
 /-- The orientations of a premise-free equation take no step. -/
-theorem orientationStepsIn_of_premiseFree {language : LanguageDef} {sorts : Set TypeExpr} {equation : Equation}
+theorem orientationStepsIn_of_premiseFree {language : LanguageDef.Source} {sorts : Set TypeExpr} {equation : Equation}
     (premiseFree : equation.premises = []) : OrientationStepsIn language sorts equation := by
   intro orientation _ _ _ premise inside
   rw [orientedRule_premises, premiseFree] at inside
@@ -732,7 +732,7 @@ alike where the compiler gives them clauses (`EquationRules.orientationEmitted`)
 equation with a binding declaration declares distinct names, the step premises of its orientations step at sorts of
 `sorts`, and the sides of its equations are free of explicit substitutions. An orientation without clauses, such as one
 that moves a value out from under a binder, is typed nowhere; the other orientation's converse reads it. -/
-structure EquationsOnObjects (signatures : List LogicRelationDecl) (language : LanguageDef)
+structure EquationsOnObjects (signatures : List LogicRelationDecl) (language : LanguageDef.Source)
     (contexts : Set (List TypeExpr)) (sorts : Set TypeExpr) : Prop where
   aligned : ∀ e ∈ language.equations, readsRaw e = true → ∀ orientation,
     EquationRules.orientationEmitted language e orientation = true → ruleAligned (orientedRule e orientation) = true
@@ -743,13 +743,13 @@ structure EquationsOnObjects (signatures : List LogicRelationDecl) (language : L
 
 /-- **A supply for the names the converses choose**: where an orientation of an equation has a name its other side
 lacks, which its converse chooses over the supply, the supply holds the labels of the grammar's constructors. -/
-def SuppliesChoices (language : LanguageDef) (supply : List String) : Prop :=
+def SuppliesChoices (language : LanguageDef.Source) (supply : List String) : Prop :=
   ∀ e ∈ language.equations, ∀ orientation,
     freeNames (orientedRule e orientation).left (orientedRule e orientation).right ≠ [] →
       ∀ rule ∈ language.terms, rule.label ∈ supply
 
 /-- A supply holding the labels of the grammar's constructors supplies every choice. -/
-theorem suppliesChoices_of_labels {language : LanguageDef} {supply : List String}
+theorem suppliesChoices_of_labels {language : LanguageDef.Source} {supply : List String}
     (supplied : ∀ rule ∈ language.terms, rule.label ∈ supply) : SuppliesChoices language supply :=
   fun _ _ _ _ => supplied
 
@@ -761,7 +761,7 @@ theorem premisesAligned_of_ruleAligned {equation : Equation} {orientation : Orie
   simpa only [captureSites, orientedRule_premises] using (ruleAligned_parts aligned).2.1
 
 /-- **The reference reduct of an aligned orientation is the rule applier's instance.** -/
-theorem instantiate_oriented (language : LanguageDef) {equation : Equation} {orientation : Orientation}
+theorem instantiate_oriented (language : LanguageDef.Source) {equation : Equation} {orientation : Orientation}
     (aligned : ruleAligned (orientedRule equation orientation) = true) (bindings : Bindings) :
     ruleReduct? (orientedRule equation orientation) bindings =
       some (applyBindingsForRule language (orientedRule equation orientation) bindings) := by
@@ -812,7 +812,7 @@ theorem orientedReduct_of_declared {equation : Equation} {orientation : Orientat
 /-! ## Orientations under binding declarations -/
 
 /-- **A typing against a declaration binds every declared variable on the matched side.** -/
-theorem declaredOnLeft_of_typing {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem declaredOnLeft_of_typing {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type) :
     ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames := by
   intro entry member
@@ -821,7 +821,7 @@ theorem declaredOnLeft_of_typing {language : LanguageDef} {rule : RewriteRule} {
     rule.left found
 
 /-- An orientation typed against its declaration binds the variables of its instances. -/
-theorem bindsDeclared_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+theorem bindsDeclared_of_declaredTyping {language : LanguageDef.Source} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type) :
     EquationSorts.bindsDeclared rule = true := by
   rw [EquationSorts.bindsDeclared_iff]
@@ -829,7 +829,7 @@ theorem bindsDeclared_of_declaredTyping {language : LanguageDef} {rule : Rewrite
 
 /-- **The bindings matching an object term against a side typed against a declaration are sorted** at the scope of
 the typing, when the declared names are distinct. -/
-theorem declaredBindings_sorted {language : LanguageDef} (valid : language.validate = [])
+theorem declaredBindings_sorted {language : LanguageDef.Source} (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language) {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type)
     (distinct : ((instanceContext rule).map Prod.fst).Nodup) {source : Pattern} {initial : Bindings}
@@ -843,7 +843,7 @@ theorem declaredBindings_sorted {language : LanguageDef} (valid : language.valid
 
 section Instances
 
-variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef}
+variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef.Source}
   {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr} {program : List Clause}
 
 /-- **On object terms, the reference reduct of an orientation at one of its sorts is a sorted instance at the
@@ -1177,7 +1177,7 @@ mutual
 end
 
 /-- A sorted generator is generated by an equation of the presentation or by one of its laws. -/
-theorem notFree_of_sortedGenerator {relEnv : RelationEnv} {language : LanguageDef} {bound : List TypeExpr}
+theorem notFree_of_sortedGenerator {relEnv : RelationEnv} {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {redex contractum : Pattern}
     (generator : SortedEquationGenerator (engineBasePremises relEnv) language bound type redex contractum) :
     language.isEquationFree = false := by
@@ -1189,7 +1189,7 @@ theorem notFree_of_sortedGenerator {relEnv : RelationEnv} {language : LanguageDe
 
 section Generators
 
-variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef}
+variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef.Source}
   {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr} {program : List Clause}
 
 /-- **A converse clause of an equation derives every sorted instance of its orientation backwards on object terms.**
@@ -1572,7 +1572,7 @@ theorem isObjectPattern_fill_inner : ∀ (context : OneHoleContext) {pattern : P
         ((Mettapedia.OSLF.MeTTaIL.GeneralPremise.objectList_iff _).mp object.2 _ (by simp))
 
 /-- **The focus of an object term is an object term of its place.** -/
-theorem focus_object {language : LanguageDef} {context : OneHoleContext} {bound focusBound : List TypeExpr}
+theorem focus_object {language : LanguageDef.Source} {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {type result : TypeExpr} {focus : Pattern}
     (selected : TypedAt language FreeTypeContext.empty focus context bound type focusBound result)
     (object : OpenPatternWellSorted language FreeTypeContext.empty bound type (context.fill focus)) :
@@ -1598,11 +1598,11 @@ def binderTypes : TypeExpr → List TypeExpr
   | .collection _ element => binderTypes element
 
 /-- **The binder types the grammar declares**: those of the types of its constructors' parameters. -/
-def grammarBinderTypes (language : LanguageDef) : List TypeExpr :=
+def grammarBinderTypes (language : LanguageDef.Source) : List TypeExpr :=
   language.terms.flatMap fun rule => rule.params.flatMap fun parameter =>
     ((parameterType? parameter).map binderTypes).getD []
 
-theorem mem_grammarBinderTypes {language : LanguageDef} {rule : GrammarRule} {parameter : TermParam}
+theorem mem_grammarBinderTypes {language : LanguageDef.Source} {rule : GrammarRule} {parameter : TermParam}
     {type binder : TypeExpr} (member : rule ∈ language.terms) (parameterMember : parameter ∈ rule.params)
     (typed : parameterType? parameter = some type) (inside : binder ∈ binderTypes type) :
     binder ∈ grammarBinderTypes language :=
@@ -1611,16 +1611,16 @@ theorem mem_grammarBinderTypes {language : LanguageDef} {rule : GrammarRule} {pa
 
 /-- **A family of contexts closed under the binders of the places of a type**: a context of the family extended by a
 binder that the type or a constructor of the grammar declares is in the family. -/
-def BindersClosed (language : LanguageDef) (type : TypeExpr) (contexts : Set (List TypeExpr)) : Prop :=
+def BindersClosed (language : LanguageDef.Source) (type : TypeExpr) (contexts : Set (List TypeExpr)) : Prop :=
   ∀ ambient ∈ contexts, ∀ binder ∈ binderTypes type ++ grammarBinderTypes language,
     binder :: ambient ∈ contexts
 
 /-- The family of all contexts is closed under binders. -/
-theorem bindersClosed_univ (language : LanguageDef) (type : TypeExpr) : BindersClosed language type Set.univ :=
+theorem bindersClosed_univ (language : LanguageDef.Source) (type : TypeExpr) : BindersClosed language type Set.univ :=
   fun _ _ _ _ => Set.mem_univ _
 
 /-- **The contexts with no variable of a collection type are closed under binders of no collection type.** -/
-theorem bindersClosed_collectionFree {language : LanguageDef} {type : TypeExpr} {free : FreeTypeContext}
+theorem bindersClosed_collectionFree {language : LanguageDef.Source} {type : TypeExpr} {free : FreeTypeContext}
     (declared : ∀ binder ∈ binderTypes type ++ grammarBinderTypes language, isCollectionType binder = false) :
     BindersClosed language type (collectionFreeContexts free) :=
   fun ambient closed binder member =>
@@ -1630,7 +1630,7 @@ theorem bindersClosed_collectionFree {language : LanguageDef} {type : TypeExpr} 
 /-- **The binders above a place inside an object term are declared**, by the term's type or by a constructor of the
 grammar: a place is reached through constructor arguments, abstractions and collection elements, and each binder on
 the way is the domain of an arrow along the type of the term or of a constructor parameter. -/
-theorem binderPrefix_declared {language : LanguageDef} {free : FreeTypeContext} {focus : Pattern}
+theorem binderPrefix_declared {language : LanguageDef.Source} {free : FreeTypeContext} {focus : Pattern}
     {context : OneHoleContext} {bound focusBound : List TypeExpr} {type result : TypeExpr}
     (selected : TypedAt language free focus context bound type focusBound result)
     (object : isObjectPattern (context.fill focus) = true) :
@@ -1691,7 +1691,7 @@ theorem binderPrefix_declared {language : LanguageDef} {free : FreeTypeContext} 
       · exact fromGrammar
 
 /-- **A family closed under the binders of a type holds the context of every place of its object terms.** -/
-theorem focus_inContext {language : LanguageDef} {contexts : Set (List TypeExpr)} {type : TypeExpr}
+theorem focus_inContext {language : LanguageDef.Source} {contexts : Set (List TypeExpr)} {type : TypeExpr}
     (closed : BindersClosed language type contexts) {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {result : TypeExpr} {focus : Pattern}
     (selected : TypedAt language FreeTypeContext.empty focus context bound type focusBound result)
@@ -1707,7 +1707,7 @@ theorem focus_inContext {language : LanguageDef} {contexts : Set (List TypeExpr)
 
 section Relation
 
-variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef}
+variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef.Source}
   {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr} {program : List Clause}
 
 /-- **On object terms the compiled equation relation at a place is the typed-place sorted equation step either way**,
@@ -1784,7 +1784,7 @@ end Relation
 
 /-- **One move of the sorted GSLT on the object terms of one place**: a sorted step at the place, or one typed-place
 sorted equation step either way. -/
-def ObjectMove (relEnv : RelationEnv) (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr)
+def ObjectMove (relEnv : RelationEnv) (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr)
     (s t : ObjectTerm language bound type) : Prop :=
   SortedStep (engineBasePremises relEnv) language FreeTypeContext.empty bound type s.1 t.1 ∨
     SortedEquationContextStep (engineBasePremises relEnv) language bound type s.1 t.1 ∨
@@ -1792,7 +1792,7 @@ def ObjectMove (relEnv : RelationEnv) (language : LanguageDef) (bound : List Typ
 
 /-- **The moves of the sorted GSLT are its rewrites modulo its equations**: a path of moves from an object term reaches
 exactly what rewrites of `objectGSLT` reach, followed by an equivalence of `objectEquations`. -/
-theorem objectMoves_iff {relEnv : RelationEnv} {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
+theorem objectMoves_iff {relEnv : RelationEnv} {language : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr}
     {s t : ObjectTerm language bound type} :
     Relation.ReflTransGen (ObjectMove relEnv language bound type) s t ↔
       ∃ u, Relation.ReflTransGen (objectGSLT (engineBasePremises relEnv) language bound type).Step s u ∧
@@ -1840,7 +1840,7 @@ theorem objectMoves_iff {relEnv : RelationEnv} {language : LanguageDef} {bound :
 
 section Run
 
-variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef}
+variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef.Source}
   {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr} {program : List Clause}
 
 /-- **On object terms, a move of the compiled run at a place is a move of the sorted GSLT**, and every move of the

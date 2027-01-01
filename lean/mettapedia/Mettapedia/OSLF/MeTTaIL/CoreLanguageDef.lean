@@ -10,7 +10,7 @@ The checked form uses de Bruijn indices, canonical collection representations
 and admitted binding declarations. Lexical resolution fixes the dependency
 arguments before remaining name tests become ordered input-only queries.
 
-Keep the value returned by `LanguageDef.toCore` for execution. Its `language`
+Keep the value returned by `LanguageDef.Source.toCore` for execution. Its `language`
 projection gives the guard-free declarations in the shared grammar. Its namespace distinguishes generated
 tests from authored relations. Use `c.reductsUsing env` for contextual
 execution. The scoped compiler and conditional-law reader provide
@@ -28,27 +28,27 @@ open Syntax
 
 /-- Canonical binding and collection form, checked before issuing a
 core. The ordered-query pass preserves this predicate. -/
-def isResolved (language : LanguageDef) : Bool :=
+def isResolved (language : LanguageDef.Source) : Bool :=
   language.validate.isEmpty && language.rewrites.all (coreRule language) &&
     language.equations.all (coreEquation language)
 
 /-- Exactly the canonical fragment representable by the executable
 conditions. Source guards must be resolved or lowered before this check. -/
-def isCore (language : LanguageDef) : Bool :=
+def isCore (language : LanguageDef.Source) : Bool :=
   isResolved language && OrderedQueries.noPrimitive language
 
-theorem resolved_of_core {l : LanguageDef} (ok : isCore l) : isResolved l :=
+theorem resolved_of_core {l : LanguageDef.Source} (ok : isCore l) : isResolved l :=
   (Bool.and_eq_true_iff.mp ok).1
 
-def reduceRewrite (grammar : LanguageDef) (r : RewriteRule) : Except Failure RewriteRule :=
+def reduceRewrite (grammar : LanguageDef.Source) (r : RewriteRule) : Except Failure RewriteRule :=
   (presentRewrite grammar r).map RewriteRule.eraseBinderMetadata
 
-def reduceEquation (grammar : LanguageDef) (e : Equation) : Except Failure Equation :=
+def reduceEquation (grammar : LanguageDef.Source) (e : Equation) : Except Failure Equation :=
   (presentEquation grammar e).map compareEquation
 
 /-- Canonicalize the authored presentation. This is the intermediate
-input of `LanguageDef.toCore`, before its namespace and tests are issued. -/
-def reduce (authored : LanguageDef) : Except Failure LanguageDef :=
+input of `LanguageDef.Source.toCore`, before its namespace and tests are issued. -/
+def reduce (authored : LanguageDef.Source) : Except Failure LanguageDef.Source :=
   (present authored).map comparison
 
 end Mettapedia.OSLF.MeTTaIL.CoreReduction
@@ -61,7 +61,7 @@ namespace OrderedQueries
 
 open CoreReduction
 
-theorem core_language (k : Nat) {l : LanguageDef} (ok : isResolved l) : isResolved (language k l) := by
+theorem core_language (k : Nat) {l : LanguageDef.Source} (ok : isResolved l) : isResolved (language k l) := by
   simp only [isResolved,Bool.and_eq_true,List.isEmpty_iff,List.all_eq_true] at ok ⊢
   refine ⟨⟨valid k ok.1.1,?_⟩,?_⟩
   · intro r member
@@ -83,7 +83,7 @@ structure CoreLanguageDef where
   equations : List OrderedQueries.Clause
   rewrites : List OrderedQueries.Clause
   namespaceWidth : Nat
-  issued : ∃ source : LanguageDef, CoreReduction.isResolved source = true ∧
+  issued : ∃ source : LanguageDef.Source, CoreReduction.isResolved source = true ∧
     namespaceWidth = OrderedQueries.width source ∧
     name = source.name ∧ types = source.types ∧ terms = source.terms ∧
     equations = source.equations.map (OrderedQueries.Clause.ofLaw namespaceWidth) ∧
@@ -94,37 +94,73 @@ namespace CoreLanguageDef
 open OrderedQueries (Clause Condition)
 
 /-- Issue an executable core after the declaration and binding checks. -/
-def ofResolved (source : LanguageDef) (checked : CoreReduction.isResolved source = true) : CoreLanguageDef :=
+def ofResolved (source : LanguageDef.Source) (checked : CoreReduction.isResolved source = true) : CoreLanguageDef :=
   let k := OrderedQueries.width source
   ⟨source.name,source.types,source.terms,
     source.equations.map (Clause.ofLaw k),source.rewrites.map (Clause.ofRule k),
     k,source,checked,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 /-- View the intrinsic clauses in the existing five-field grammar. -/
-def language (c : CoreLanguageDef) : LanguageDef :=
-  LanguageDef.ofCore c.name c.types c.terms
+def language (c : CoreLanguageDef) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows c.name c.types c.terms
     (c.equations.map Clause.equation) (c.rewrites.map Clause.rewrite)
 
-theorem language_ofResolved (source : LanguageDef) (ok : CoreReduction.isResolved source) :
+theorem language_ofResolved (source : LanguageDef.Source) (ok : CoreReduction.isResolved source) :
     (ofResolved source ok).language =
       OrderedQueries.language (OrderedQueries.width source) source := by
   simp only [language,ofResolved,List.map_map,Function.comp_def,Clause.project_rule,Clause.project_law]
   rfl
 
 /-- The resolved presentation, for source observations and binding layout. -/
-def presentation (c : CoreLanguageDef) : LanguageDef :=
+def presentation (c : CoreLanguageDef) : LanguageDef.Source :=
   OrderedQueries.presentation c.namespaceWidth c.language
 
-@[simp] theorem presentation_ofResolved (source : LanguageDef) (ok : CoreReduction.isResolved source) :
+@[simp] theorem presentation_ofResolved (source : LanguageDef.Source) (ok : CoreReduction.isResolved source) :
     (ofResolved source ok).presentation = source := by
   rw [presentation,language_ofResolved]
   exact OrderedQueries.readback source
 
 theorem induction {motive : CoreLanguageDef → Prop} (c : CoreLanguageDef)
-    (step : ∀ (l : LanguageDef) (checked : CoreReduction.isResolved l), motive (ofResolved l checked)) :
+    (step : ∀ (l : LanguageDef.Source) (checked : CoreReduction.isResolved l), motive (ofResolved l checked)) :
     motive c := by
   obtain ⟨_,_,_,_,_,_,source,checked,rfl,rfl,rfl,rfl,rfl,rfl⟩ := c
   exact step source checked
+
+/-- Inspect an issued query by occurrence, retaining coincident rules
+and duplicated premises. The depth counts enclosing member quantifiers. -/
+def rewriteQuery? (c : CoreLanguageDef) (row slot depth : Nat) : Option OrderedQueries.Call :=
+  c.rewrites[row]?.bind fun r => r.queryAt? c.namespaceWidth slot depth
+
+def equationQuery? (c : CoreLanguageDef) (row slot depth : Nat) : Option OrderedQueries.Call :=
+  c.equations[row]?.bind fun e => e.queryAt? c.namespaceWidth slot depth
+
+theorem rewriteQuery_exact (c : CoreLanguageDef) (row slot depth : Nat) :
+    c.rewriteQuery? row slot depth =
+      c.presentation.rewrites[row]?.bind (fun r => OrderedQueries.sourceQuery? r.premises slot depth) := by
+  induction c using CoreLanguageDef.induction with
+  | step source checked =>
+    rw [presentation_ofResolved]
+    simp only [rewriteQuery?, ofResolved, List.getElem?_map]
+    cases found : source.rewrites[row]? with
+    | none => rfl
+    | some r =>
+      exact OrderedQueries.issued_lookup (ps := r.premises) (width := OrderedQueries.width source)
+        slot depth (fun p hp => OrderedQueries.separated
+          (List.mem_append_left _ (List.mem_flatMap.mpr ⟨r,List.mem_of_getElem? found,hp⟩)))
+
+theorem equationQuery_exact (c : CoreLanguageDef) (row slot depth : Nat) :
+    c.equationQuery? row slot depth =
+      c.presentation.equations[row]?.bind (fun e => OrderedQueries.sourceQuery? e.premises slot depth) := by
+  induction c using CoreLanguageDef.induction with
+  | step source checked =>
+    rw [presentation_ofResolved]
+    simp only [equationQuery?, ofResolved, List.getElem?_map]
+    cases found : source.equations[row]? with
+    | none => rfl
+    | some e =>
+      exact OrderedQueries.issued_lookup (ps := e.premises) (width := OrderedQueries.width source)
+        slot depth (fun p hp => OrderedQueries.separated
+          (List.mem_append_right _ (List.mem_flatMap.mpr ⟨e,List.mem_of_getElem? found,hp⟩)))
 
 theorem emitted (c : CoreLanguageDef) :
     c.language = OrderedQueries.language c.namespaceWidth c.presentation := by
@@ -134,7 +170,7 @@ theorem emitted (c : CoreLanguageDef) :
     rfl
 
 theorem noPrimitive (c : CoreLanguageDef) : OrderedQueries.noPrimitive c.language = true := by
-  simp [OrderedQueries.noPrimitive,language,LanguageDef.ofCore,Clause.rewrite,Clause.equation,
+  simp [OrderedQueries.noPrimitive,language,LanguageDef.Source.ofRows,Clause.rewrite,Clause.equation,
     Condition.guard_free]
 
 theorem core (c : CoreLanguageDef) : CoreReduction.isCore c.language = true := by
@@ -147,7 +183,7 @@ theorem core (c : CoreLanguageDef) : CoreReduction.isCore c.language = true := b
 /-- There are no additional syntactic restrictions on projected
 declarations. An authored relation that looks private remains public
 when we issue this projection as a new presentation. -/
-theorem representable (l : LanguageDef) :
+theorem representable (l : LanguageDef.Source) :
     (∃ c : CoreLanguageDef, c.language = l) ↔ CoreReduction.isCore l := by
   constructor
   · rintro ⟨c,rfl⟩
@@ -199,7 +235,7 @@ end CoreLanguageDef
 /-- Resolution and ordered-query compilation form one checked read.
 Incorrect source rows are rejected before a query can be mistaken
 for a producer of a right-hand variable. -/
-def Syntax.LanguageDef.toCore (language : Syntax.LanguageDef) : Except CoreReduction.Failure CoreLanguageDef := do
+def Syntax.LanguageDef.Source.toCore (language : Syntax.LanguageDef.Source) : Except CoreReduction.Failure CoreLanguageDef := do
   let reduced ← CoreReduction.reduce language
   if checked : CoreReduction.isResolved reduced = true then
     return CoreLanguageDef.ofResolved reduced checked

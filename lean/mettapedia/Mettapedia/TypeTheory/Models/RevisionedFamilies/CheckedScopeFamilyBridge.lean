@@ -86,7 +86,7 @@ class, retaining the support proof and the exact extracted evidence. -/
 theorem checked_premise_observable_receipt {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     (provider : CheckedProvider Scope Query reading.inScope)
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (scopeHandle worldHandle queryHandle : Pattern)
     (scope : Scope) (query : Query) (state : State)
     (scopeDecode : lookupHandle provider.handles.scopes scopeHandle = some scope)

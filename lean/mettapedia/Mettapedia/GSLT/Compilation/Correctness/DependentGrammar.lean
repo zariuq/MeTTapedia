@@ -169,7 +169,7 @@ def profile (g : GrammarRule) := (g.label, g.category, g.params.map TermParam.ty
 def fields (i : ConstructorNames.Interpretation) :=
   i.source.available && i.source.kind == .operation
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 /-- Ordinary constructor declarations keep their own parameter groups,
 concrete notation and laws. A declaration supplied by the dependent
@@ -188,7 +188,7 @@ def families :=
   (ConstructorNames.labels (e.view.map (·.source)) .family).filterMap fun name =>
     if name ∈ l.typeNames then none else some (TypeDecl.plain name)
 
-def complete : Decode LanguageDef := do
+def complete : Decode LanguageDef.Source := do
   let gs ← (e.view.filter fields).mapM (add e l)
   return {l with types := l.types ++ families e l, terms := l.terms ++ gs.filterMap id}
 
@@ -236,7 +236,7 @@ theorem operation {q} (ok : complete e l = .ok q) {i : ConstructorNames.Interpre
 /-- The parameter used at a structural occurrence is the shape of the
 actual substituted domain in the dependent declaration. The field
 checks and result spine are those of this very application. -/
-theorem Formed.declared {L : Language} {q : LanguageDef} {Γ : Context n} {a : Term n}
+theorem Formed.declared {L : Language} {q : LanguageDef.Source} {Γ : Context n} {a : Term n}
     {f : String} {xs : List Pattern} {i : ConstructorNames.Interpretation}
     (ok : complete L.entry l = .ok q)
     (formed : DependentJudgments.Formed L)

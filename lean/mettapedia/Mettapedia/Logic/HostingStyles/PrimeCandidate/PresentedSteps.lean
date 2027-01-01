@@ -52,7 +52,7 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
 /-- **A bounded step moves to a language with more rewrites and to another
 evaluator**, when the second evaluator gives every answer of the first to the
 premises the first language asks it about (`baseQueries`). -/
-theorem StepAt.transport {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef}
+theorem StepAt.transport {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef.Source}
     (rules : ∀ rule ∈ lang.rewrites, rule ∈ lang'.rewrites)
     (answers : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises.flatMap baseQueries,
       ∀ bindings result : Bindings,
@@ -124,7 +124,7 @@ theorem StepAt.transport {base base' : BasePremiseEvaluator} {lang lang' : Langu
             exact targetEq
 
 /-- The same for steps. -/
-theorem Step.transport {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef}
+theorem Step.transport {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef.Source}
     (rules : ∀ rule ∈ lang.rewrites, rule ∈ lang'.rewrites)
     (answers : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises.flatMap baseQueries,
       ∀ bindings result : Bindings,
@@ -138,7 +138,7 @@ theorem Step.transport {base base' : BasePremiseEvaluator} {lang lang' : Languag
 the evaluator**: they are steps of every language with those rewrites, under
 every evaluator. -/
 theorem Step.transport_of_premiseFree {base base' : BasePremiseEvaluator}
-    {lang lang' : LanguageDef} (rules : ∀ rule ∈ lang.rewrites, rule ∈ lang'.rewrites)
+    {lang lang' : LanguageDef.Source} (rules : ∀ rule ∈ lang.rewrites, rule ∈ lang'.rewrites)
     (free : ∀ rule ∈ lang.rewrites, rule.premises = []) {source target : Pattern}
     (step : Step base lang source target) : Step base' lang' source target :=
   Step.transport rules
@@ -154,7 +154,7 @@ def plainConstructor (label category : String) (params : List TermParam) : Gramm
   { label := label, category := category, params := params, syntaxPattern := [] }
 
 /-- A declared constant is a term. -/
-theorem wellSorted_apply_zero {lang : LanguageDef} {bound : List TypeExpr} {label category : String}
+theorem wellSorted_apply_zero {lang : LanguageDef.Source} {bound : List TypeExpr} {label category : String}
     (declared : plainConstructor label category [] ∈ lang.terms) :
     OpenPatternWellSorted lang FreeTypeContext.empty bound (.base category) (.apply label []) := by
   refine ⟨.constructor (rule := plainConstructor label category []) declared (fun bare => ?_) .nil,
@@ -166,7 +166,7 @@ theorem wellSorted_apply_zero {lang : LanguageDef} {bound : List TypeExpr} {labe
     simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
 
 /-- A declared constructor of one argument, applied to a term, is a term. -/
-theorem wellSorted_apply_one {lang : LanguageDef} {bound : List TypeExpr}
+theorem wellSorted_apply_one {lang : LanguageDef.Source} {bound : List TypeExpr}
     {label category name sort : String} {argument : Pattern}
     (declared : plainConstructor label category [.simple name (.base sort)] ∈ lang.terms)
     (sorted : OpenPatternWellSorted lang FreeTypeContext.empty bound (.base sort) argument) :
@@ -185,7 +185,7 @@ theorem wellSorted_apply_one {lang : LanguageDef} {bound : List TypeExpr}
     simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, here]
 
 /-- A declared constructor of two arguments, applied to terms, is a term. -/
-theorem wellSorted_apply_two {lang : LanguageDef} {bound : List TypeExpr}
+theorem wellSorted_apply_two {lang : LanguageDef.Source} {bound : List TypeExpr}
     {label category firstName firstSort secondName secondSort : String} {first second : Pattern}
     (declared : plainConstructor label category
       [.simple firstName (.base firstSort), .simple secondName (.base secondSort)] ∈ lang.terms)
@@ -213,7 +213,7 @@ theorem wellSorted_apply_two {lang : LanguageDef} {bound : List TypeExpr}
 
 /-- **In a language with the seven rewrites, a step goes along an edge of the
 probe or is a step of running.** -/
-theorem runRules_step_heads {lang : LanguageDef} (rules : lang.rewrites = probeWithRun.rewrites)
+theorem runRules_step_heads {lang : LanguageDef.Source} (rules : lang.rewrites = probeWithRun.rewrites)
     {base : BasePremiseEvaluator} {source target : Pattern} (step : Step base lang source target) :
     (∃ edge ∈ probeEdges, head? source = some edge.1 ∧ head? target = some edge.2) ∨
       (head? source = some "prime-run" ∧ head? target = some "prime-run") := by
@@ -238,7 +238,7 @@ theorem runRules_step_heads {lang : LanguageDef} (rules : lang.rewrites = probeW
 /-- **A step out of a pattern that contracts to a run is a step of running**:
 the redex is a run, the evaluator answered its premise once, and the
 contractum is the right side under that answer. -/
-theorem run_step_shape {lang : LanguageDef} (rules : lang.rewrites = probeWithRun.rewrites)
+theorem run_step_shape {lang : LanguageDef.Source} (rules : lang.rewrites = probeWithRun.rewrites)
     {base : BasePremiseEvaluator} {redex contractum : Pattern}
     (runHead : head? (contract redex) = some "prime-run")
     (step : Step base lang redex contractum) :
@@ -277,7 +277,7 @@ theorem run_step_shape {lang : LanguageDef} (rules : lang.rewrites = probeWithRu
 
 /-- **Every transition lowers the rank of the probe, or goes from a run to a
 run**, for every evaluator. -/
-theorem runRules_termStep_lowers_or_runs {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem runRules_termStep_lowers_or_runs {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) {base : BasePremiseEvaluator}
     {interface : Contexts.Interface} {source target : Contexts.Term lang interface}
     (step : TermStep base lang source target) :
@@ -300,7 +300,7 @@ theorem runRules_termStep_lowers_or_runs {lang : LanguageDef} (only : QuoteDropO
 
 /-- Under the evaluator that answers nothing, a step of a language with the
 seven rewrites goes along an edge of the probe. -/
-theorem silent_step_heads_of_rules {lang : LanguageDef}
+theorem silent_step_heads_of_rules {lang : LanguageDef.Source}
     (rules : lang.rewrites = probeWithRun.rewrites) {source target : Pattern}
     (step : Step silentEvaluator lang source target) :
     ∃ edge ∈ probeEdges, head? source = some edge.1 ∧ head? target = some edge.2 := by

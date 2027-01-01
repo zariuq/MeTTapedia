@@ -36,6 +36,7 @@ def excludes (limit : Nat) (op : NatOp) (a b k : Nat) : Bool :=
   match op with
   | .add => a + b != k
   | .sub => a - b != k
+  | .mul => a * b != k
   | .shiftLeft => !matchesOffset a b k
   | .pow =>
     if limit < b then true
@@ -53,8 +54,8 @@ theorem sound {limit : Nat} {op : NatOp} {a b k : Nat} (bad : excludes limit op 
     ¬ Possible limit op a b k := by
   intro ok
   cases op with
-  | mul | beq | ble => contradiction
-  | add | sub =>
+  | beq | ble => contradiction
+  | add | sub | mul =>
     simp [excludes, Possible, NatOp.eval, litE] at bad ok
     exact bad ok
   | shiftLeft =>
@@ -70,11 +71,11 @@ theorem sound {limit : Nat} {op : NatOp} {a b k : Nat} (bad : excludes limit op 
       · next hz => simp [hz, hn] at bad
       · next nz => exact (Nat.ne_of_gt (Nat.pow_pos (Nat.pos_of_ne_zero nz))) (eq_of_beq bad)
 
-/-- The three exact tests have no false negatives either. -/
+/-- The four exact tests have no false negatives either. -/
 theorem exact_at (limit : Nat) (op : NatOp) (a b k : Nat)
-    (supported : op = .add ∨ op = .sub ∨ op = .shiftLeft) :
+    (supported : op = .add ∨ op = .sub ∨ op = .mul ∨ op = .shiftLeft) :
     excludes limit op a b k = false ↔ Possible limit op a b k := by
-  rcases supported with rfl | rfl | rfl <;>
+  rcases supported with rfl | rfl | rfl | rfl <;>
     simp [excludes, Possible, NatOp.eval, litE, matchesOffset_iff, offset]
 
 theorem within_width {limit a b k : Nat} (positive : a ≠ 0)

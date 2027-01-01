@@ -13,7 +13,7 @@ public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 /-!
 # Canonical evidence-bearing definitional CNF carrier
 
-This inert LanguageDef extends Skolem FOF with two explicit intermediate data
+This inert LanguageDef.Source extends Skolem FOF with two explicit intermediate data
 languages.  Named output retains its topologically ordered full-equivalence
 definitions and fresh-predicate ledger.  CNF output retains that named object
 beside the generated clause list, so later serialization or proof production
@@ -91,7 +91,7 @@ declare_base_sort_operators targetTerms (a, ctor) [
     [(named : "TptpFofNamed:Output"), (clauses : "TptpFofCnf:Clauses")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofDefinitionalCnf"
   types := TptpFofSkolemLanguageDef.language.types ++ [
     ("TptpFofNamed:Reference" : TypeDecl),

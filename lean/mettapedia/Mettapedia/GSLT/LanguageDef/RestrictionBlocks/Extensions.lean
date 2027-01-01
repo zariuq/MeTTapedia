@@ -218,7 +218,7 @@ theorem LawShape.avoids_iff {block : ReplicationBlock} (unitApart : block.unit �
 /-- **`large` extends `small` by constructors labelled in `added`**: it has the grammar of `small` and rules more, each
 labelled in `added` and with no collection among its parameters; no label `small` speaks of, a constructor's or a
 declared unit's, is added; and the two have the same laws, none with premises. -/
-structure TermExtension (small large : LanguageDef) (added : List String) : Prop where
+structure TermExtension (small large : LanguageDef.Source) (added : List String) : Prop where
   terms : small.terms ⊆ large.terms
   labelled : ∀ rule ∈ large.terms, rule ∉ small.terms → rule.label ∈ added
   noCollections : ∀ rule ∈ large.terms, rule ∉ small.terms → ∀ parameter ∈ rule.params, ∀ kind,
@@ -230,7 +230,7 @@ structure TermExtension (small large : LanguageDef) (added : List String) : Prop
 
 /-- **The laws of a language keep the terms that avoid some labels**: a generator relates a term that avoids them only
 to one that does. -/
-def KeepsAvoiding (base : BasePremiseEvaluator) (language : LanguageDef) (labels : List String) : Prop :=
+def KeepsAvoiding (base : BasePremiseEvaluator) (language : LanguageDef.Source) (labels : List String) : Prop :=
   ∀ source target, EquationGenerator base language source target →
     (avoids labels source = true ↔ avoids labels target = true)
 
@@ -238,7 +238,7 @@ def KeepsAvoiding (base : BasePremiseEvaluator) (language : LanguageDef) (labels
 
 section Mono
 
-variable {first second : LanguageDef}
+variable {first second : LanguageDef.Source}
 
 /-- **An instance of a law is one in every language with the law**, when the law has no premises. -/
 theorem equationInstanceAt_mono {base : BasePremiseEvaluator}
@@ -336,7 +336,7 @@ end Mono
 
 namespace TermExtension
 
-variable {small large : LanguageDef} {added : List String}
+variable {small large : LanguageDef.Source} {added : List String}
 
 theorem mem_of_label (extension : TermExtension small large added) {rule : GrammarRule}
     (member : rule ∈ large.terms) (notAdded : rule.label ∉ added) : rule ∈ small.terms := by
@@ -556,7 +556,7 @@ theorem step_extend (extension : TermExtension small large added) {base : BasePr
 variable {free : FreeTypeContext} {bound : List TypeExpr} {sort : TypeExpr}
 
 /-- **Laws that keep the terms avoiding some labels keep them along a chain.** -/
-theorem _root_.Mettapedia.GSLT.LanguageDef.RestrictionBlocks.SortedEquiv.avoids_iff {language : LanguageDef}
+theorem _root_.Mettapedia.GSLT.LanguageDef.RestrictionBlocks.SortedEquiv.avoids_iff {language : LanguageDef.Source}
     (keeps : KeepsAvoiding (engineBasePremises RelationEnv.empty) language labels) {first second : Pattern}
     (equivalent : SortedEquiv language free bound sort first second) :
     avoids labels first = true ↔ avoids labels second = true := by

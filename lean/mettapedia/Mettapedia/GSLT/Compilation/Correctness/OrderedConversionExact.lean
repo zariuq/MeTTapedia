@@ -21,7 +21,7 @@ open Engine (RelationEnv)
 open EngineCoded.Schematic.Uniform Conversion
 open EquationClosure (level)
 
-variable (env : RelationEnv) (lang : LanguageDef)
+variable (env : RelationEnv) (lang : LanguageDef.Source)
 
 theorem identical (n : ℕ) (x : Pattern) : Within env lang n (.conv x x) :=
   inside env lang n (label := .refl) rfl (premises := []) (by simp [rules])

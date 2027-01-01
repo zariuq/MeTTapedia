@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.Framework.DerivedTyping
 # Transport of constructor roles along presentation-symbol actions
 
 The OSLF constructor analysis classifies each unary sort-crossing
-constructor of a `LanguageDef` relative to a designated reduction sort:
+constructor of a `LanguageDef.Source` relative to a designated reduction sort:
 `quoting` when its domain is the reduction sort, `reflecting` when only its
 codomain is, and `neutral` otherwise (`classifyArrow`).  This module proves
 that the classification is a structural invariant of the presentation: it
@@ -46,12 +46,12 @@ open Mettapedia.OSLF.Framework.DerivedTyping
 
 /-- A sort of a presentation transports to a sort of its image under any
 symbol action. -/
-def mapLangSort (symbols : LanguageDefSymbolMap) {language : LanguageDef}
+def mapLangSort (symbols : LanguageDefSymbolMap) {language : LanguageDef.Source}
     (sort : LangSort language) : LangSort (mapLanguageDef symbols language) :=
   ⟨symbols.sort sort.val, sortName_mem_mapLanguageDef symbols sort.property⟩
 
 @[simp] theorem mapLangSort_val (symbols : LanguageDefSymbolMap)
-    {language : LanguageDef} (sort : LangSort language) :
+    {language : LanguageDef.Source} (sort : LangSort language) :
     (mapLangSort symbols sort).val = symbols.sort sort.val := rfl
 
 /-! ## The crossing table of an image presentation -/
@@ -68,7 +68,7 @@ private def crossingOf (rule : GrammarRule) : Option (String × String × String
     | none => none
   | _ => none
 
-private theorem unaryCrossings_eq_filterMap (language : LanguageDef) :
+private theorem unaryCrossings_eq_filterMap (language : LanguageDef.Source) :
     unaryCrossings language = language.terms.filterMap crossingOf := rfl
 
 /-- One rule of the crossing computation, transported.  Injectivity of the
@@ -111,7 +111,7 @@ source table: each crossing `(label, dom, cod)` becomes
 `(constructor label, sort dom, sort cod)`.  Injectivity is necessary
 (`unaryCrossings_not_transported_without_injectivity` below). -/
 theorem unaryCrossings_mapLanguageDef (symbols : LanguageDefSymbolMap)
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (sortInjective : Function.Injective symbols.sort) :
     unaryCrossings (mapLanguageDef symbols language) =
       (unaryCrossings language).map (fun entry =>
@@ -127,7 +127,7 @@ theorem unaryCrossings_mapLanguageDef (symbols : LanguageDefSymbolMap)
 
 /-- A sort-crossing arrow of a presentation transports to a sort-crossing
 arrow of its image, provided the sort action is injective. -/
-def mapSortArrow (symbols : LanguageDefSymbolMap) {language : LanguageDef}
+def mapSortArrow (symbols : LanguageDefSymbolMap) {language : LanguageDef.Source}
     {dom cod : LangSort language}
     (sortInjective : Function.Injective symbols.sort)
     (arrow : SortArrow language dom cod) :
@@ -139,7 +139,7 @@ def mapSortArrow (symbols : LanguageDefSymbolMap) {language : LanguageDef}
     exact List.mem_map_of_mem arrow.valid
 
 @[simp] theorem mapSortArrow_label (symbols : LanguageDefSymbolMap)
-    {language : LanguageDef} {dom cod : LangSort language}
+    {language : LanguageDef.Source} {dom cod : LangSort language}
     (sortInjective : Function.Injective symbols.sort)
     (arrow : SortArrow language dom cod) :
     (mapSortArrow symbols sortInjective arrow).label =
@@ -150,7 +150,7 @@ def mapSortArrow (symbols : LanguageDefSymbolMap) {language : LanguageDef}
 /-- Completes the characterization triple of `classifyArrow_eq_quoting_iff`
 and `classifyArrow_eq_reflecting_iff`: an arrow is neutral exactly when
 neither endpoint is the reduction sort. -/
-theorem classifyArrow_eq_neutral_iff (language : LanguageDef)
+theorem classifyArrow_eq_neutral_iff (language : LanguageDef.Source)
     (procSort : String) {dom cod : LangSort language}
     (arrow : SortArrow language dom cod) :
     classifyArrow language procSort arrow = .neutral ↔
@@ -171,7 +171,7 @@ neutral arrow (`classifyArrow_not_preserved_without_reduction_reflection`),
 and dropping injectivity already destroys the crossing table
 (`unaryCrossings_not_transported_without_injectivity`). -/
 theorem classifyArrow_mapLanguageDef (symbols : LanguageDefSymbolMap)
-    {language : LanguageDef} {dom cod : LangSort language}
+    {language : LanguageDef.Source} {dom cod : LangSort language}
     (sortInjective : Function.Injective symbols.sort)
     {procSort mappedProcSort : String}
     (procReflects : ∀ sortName,
@@ -202,7 +202,7 @@ A three-sort language with reduction sort `"Act"` and crossings
 `Freeze : Act → Sig` (quoting), `Thaw : Sig → Act` (reflecting), and
 `Pack : Sig → Tok` (neutral). -/
 
-def tinyLang : LanguageDef :=
+def tinyLang : LanguageDef.Source :=
   { name := "constructor-role-transport-canary"
     types := [TypeDecl.plain "Act", TypeDecl.plain "Sig", TypeDecl.plain "Tok"]
     terms :=

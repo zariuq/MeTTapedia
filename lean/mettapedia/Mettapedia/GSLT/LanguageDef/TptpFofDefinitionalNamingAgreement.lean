@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingLanguageDef
 /-!
 # Exact execution of authored definitional naming
 
-This module connects the authored linear naming LanguageDef to an independent
+This module connects the authored linear naming LanguageDef.Source to an independent
 syntax-directed derivation.  The derivation does not invoke the rewrite
 engine.  Its execution theorem proves exact singleton reduction, preserving
 order and multiplicity.

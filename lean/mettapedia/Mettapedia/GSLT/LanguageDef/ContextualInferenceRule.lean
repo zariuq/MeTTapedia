@@ -72,10 +72,10 @@ def definition : CalculusLanguageDef where
 
 /-- The generic context signature passes the ordinary calculus gate. -/
 theorem definition_valid : definition.isValid = true := by
-  have validate : definition.toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  have validate : definition.toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [definition, formulaType, contextType, emptyContextTerm,
-        extendContextTerm, LanguageDef.typeNames, TypeDecl.plain,
+        extendContextTerm, LanguageDef.Source.typeNames, TypeDecl.plain,
         TermParam.typeExpr, TypeExpr.baseNames]
   have uniqueHead :
       ["$gslt:derives"].eraseDups.length = 1 := by

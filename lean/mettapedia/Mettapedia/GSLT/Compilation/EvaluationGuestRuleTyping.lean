@@ -18,16 +18,16 @@ open LanguageDef.SortedRewriting
 open LanguageDef.EquationSortInference (rootSorts)
 open Uniform.WellFormedCheck (ruleSorts)
 
-theorem rhs_bound {l : LanguageDef} (valid : l.validate = []) {r : RewriteRule} (source : r ∈ l.rewrites)
+theorem rhs_bound {l : LanguageDef.Source} (valid : l.validate = []) {r : RewriteRule} (source : r ∈ l.rewrites)
     (quiet : r.premises = []) : r.right.freeFvarNames ⊆ r.left.freeFvarNames := by
   intro x mem
-  have good := LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil l valid r source
-  simp only [LanguageDef.validateRewrite,List.append_eq_nil_iff] at good
-  have bound := LanguageDef.right_supplied good.2 (x := x)
-    (by simpa [LanguageDef.patternFvarNames] using mem)
-  simpa [quiet,LanguageDef.patternFvarNames] using bound
+  have good := LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil l valid r source
+  simp only [LanguageDef.Source.validateRewrite,List.append_eq_nil_iff] at good
+  have bound := LanguageDef.Source.right_supplied good.2 (x := x)
+    (by simpa [LanguageDef.Source.patternFvarNames] using mem)
+  simpa [quiet,LanguageDef.Source.patternFvarNames] using bound
 
-private theorem candidates_agree {l : LanguageDef} (valid : l.validate = []) {ctx : List (String × TypeExpr)} {p : Pattern}
+private theorem candidates_agree {l : LanguageDef.Source} (valid : l.validate = []) {ctx : List (String × TypeExpr)} {p : Pattern}
     {t : TypeExpr} (fo : FirstOrder p) (typed : HasType l (FreeTypeContext.ofList ctx) [] p t) :
     ∀ u ∈ (rootSorts l ctx p).getD [], u = t := by
   cases fo with
@@ -41,7 +41,7 @@ private theorem candidates_agree {l : LanguageDef} (valid : l.validate = []) {ct
       obtain ⟨k,other,eq⟩ := List.mem_filterMap.mp mem
       split at eq
       · rename_i same
-        have identical : k = g := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid) other inside same
+        have identical : k = g := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid) other inside same
         subst k; exact (Option.some.inj eq).symm
       · cases eq
 
@@ -72,7 +72,7 @@ theorem guest_rule_typed {m : Machine} {guest : ModuleProgram.Entry} {supply : L
   have outer := candidates_agree m.admitted.valid a left (.base ctor.category)
     (by rw [head]; exact List.mem_filterMap.mpr ⟨ctor,inTerms,by simp⟩)
   have sort := TypeExpr.base.inj (same.trans outer.symm)
-  refine ⟨context ▸ match_.distinct,?_,same ▸ left,same ▸ right,sort ▸ LanguageDef.termCategory_mem_of_validate_eq_nil _ m.admitted.valid _ inTerms⟩
+  refine ⟨context ▸ match_.distinct,?_,same ▸ left,same ▸ right,sort ▸ LanguageDef.Source.termCategory_mem_of_validate_eq_nil _ m.admitted.valid _ inTerms⟩
   intro x inside
   obtain ⟨e,ins,rfl⟩ := List.mem_map.mp inside
   simpa [quiet] using match_.declaredBound e (context ▸ ins)

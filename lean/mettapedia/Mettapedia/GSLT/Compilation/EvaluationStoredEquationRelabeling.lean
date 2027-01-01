@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Control.AuthoredEvaluation (Machine)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Publication (Store Write Batch)
@@ -25,13 +25,13 @@ open AddressRelabeling
 
 variable {O P : Type}
 
-def Snapshot.relabel {l : LanguageDef} (snap : Snapshot O l) (e : O ≃ P) : Snapshot P l :=
+def Snapshot.relabel {l : LanguageDef.Source} (snap : Snapshot O l) (e : O ≃ P) : Snapshot P l :=
   ⟨e ∘ snap.occurrence,e.injective.comp snap.unique⟩
 
 def Receipt.relabel (r : Receipt O) (e : O ≃ P) : Receipt P :=
   ⟨r.ordinal,e r.declaration,e r.subject,r.path,r.lhs,r.rhs,r.redex,r.bindings,r.answer,r.result⟩
 
-theorem Snapshot.relabel_trans {l : LanguageDef} {Q : Type} (snap : Snapshot O l)
+theorem Snapshot.relabel_trans {l : LanguageDef.Source} {Q : Type} (snap : Snapshot O l)
     (e : O ≃ P) (f : P ≃ Q) :
     (snap.relabel e).relabel f = snap.relabel (e.trans f) := rfl
 
@@ -57,11 +57,11 @@ theorem Receipt.relabel_addresses (r : Receipt O) (e : O ≃ P) :
 
 variable [DecidableEq O] [DecidableEq P]
 
-@[simp] theorem Snapshot.held_relabel {l : LanguageDef} (snap : Snapshot O l)
+@[simp] theorem Snapshot.held_relabel {l : LanguageDef.Source} (snap : Snapshot O l)
     (e : O ≃ P) (s : Store O) : (snap.relabel e).Held (store e s) ↔ snap.Held s := by
   simp [Snapshot.Held,Snapshot.relabel]
 
-private theorem designated_relabel {l : LanguageDef} (snap : Snapshot O l)
+private theorem designated_relabel {l : LanguageDef.Source} (snap : Snapshot O l)
     (e : O ≃ P) (s : Store O) (i : Fin l.rewrites.length) :
     designated (snap.relabel e) (store e s) i = designated snap s i := by
   apply Option.ext

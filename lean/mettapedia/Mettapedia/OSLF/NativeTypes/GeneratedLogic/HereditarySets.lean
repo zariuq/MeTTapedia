@@ -28,24 +28,24 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (arrange arrange_mem)
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext isObjectPattern)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff isObjectPatternList_iff)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {carrier : GrammarRule} {sort : String}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {carrier : GrammarRule} {sort : String}
 
 /-! ## Hereditary terms -/
 
 /-- **Hereditary terms of a sort**: its atoms, and sets of hereditary terms. -/
-inductive Hereditary (language : LanguageDef) (sort : String) : Pattern → Prop
+inductive Hereditary (language : LanguageDef.Source) (sort : String) : Pattern → Prop
   | atom {label : String} : AtomOf language sort label → Hereditary language sort (token label)
   | members {values : List Pattern} : (∀ value ∈ values, Hereditary language sort value) →
       Hereditary language sort (set values)
 
 mutual
 /-- Whether a term is hereditary. -/
-def hereditary (language : LanguageDef) (sort : String) : Pattern → Bool
+def hereditary (language : LanguageDef.Source) (sort : String) : Pattern → Bool
   | .collection .hashSet values none => hereditaryList language sort values
   | term => isAtom language sort term
 
 /-- Whether every term of a list is hereditary. -/
-def hereditaryList (language : LanguageDef) (sort : String) : List Pattern → Bool
+def hereditaryList (language : LanguageDef.Source) (sort : String) : List Pattern → Bool
   | [] => true
   | value :: values => hereditary language sort value && hereditaryList language sort values
 end
@@ -211,7 +211,7 @@ termination_by term => sizeOf term
 
 /-- **A hereditary set language**: no authored equations, no collection algebra, and a bare carrier whose sets
 hold terms of its own sort. -/
-structure HereditaryLanguage (language : LanguageDef) (carrier : GrammarRule) : Prop where
+structure HereditaryLanguage (language : LanguageDef.Source) (carrier : GrammarRule) : Prop where
   noEquations : language.equations = []
   noAlgebra : language.hasAlgebraDeclarations = false
   setCarrier : SetCarrier language carrier carrier.category
@@ -533,7 +533,7 @@ theorem Covers.erase {width : ℕ} {terms others : List Pattern} (covers : Cover
 
 /-- Element patterns of a flat set rule: metavariables other than the rest, and closed hereditary canonical
 terms. -/
-def FlatElement (language : LanguageDef) (sort : String) (rest : Option String) (pattern : Pattern) : Prop :=
+def FlatElement (language : LanguageDef.Source) (sort : String) (rest : Option String) (pattern : Pattern) : Prop :=
   (∃ name, pattern = .fvar name ∧ rest ≠ some name) ∨
     (Hereditary language sort pattern ∧ BagForms.sortBags pattern = pattern)
 
@@ -712,7 +712,7 @@ def copiesPresentations (width : ℕ) : Pattern → List Pattern
 /-- **A flat set language**: a hereditary set language whose rules rewrite a set at the root, matching at most
 `width` members by metavariables or closed canonical terms, with no premises, both sides read by the capture
 convention. -/
-structure FlatSetLanguage (language : LanguageDef) (carrier : GrammarRule) (width : ℕ) : Prop where
+structure FlatSetLanguage (language : LanguageDef.Source) (carrier : GrammarRule) (width : ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ∃ patterns rest, rule.left = .collection .hashSet patterns rest ∧
     patterns.length ≤ width ∧ (∀ pattern ∈ patterns, FlatElement language carrier.category rest pattern) ∧

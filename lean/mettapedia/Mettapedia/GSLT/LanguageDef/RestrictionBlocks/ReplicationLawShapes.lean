@@ -242,7 +242,7 @@ theorem LawShape.substituted (assignment : Assignment) (plain : NoAbstractions a
 
 section Language
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 include laws in
 theorem replicate_not_multiset : block.replicate ∉ block.multisets := laws.replicateFresh.2.2

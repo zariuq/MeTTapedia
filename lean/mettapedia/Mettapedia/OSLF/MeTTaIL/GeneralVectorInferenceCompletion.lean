@@ -17,7 +17,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
 
 open Syntax RuleBinding GeneralFirstOrderProjection
 
-theorem vector_inference_complete (language : LanguageDef) (rule : RewriteRule)
+theorem vector_inference_complete (language : LanguageDef.Source) (rule : RewriteRule)
     (expected : TypeExpr) (leftRows rightRows : List Occurrence) (typeOf : String → TypeExpr)
     (empty : rule.typeContext = []) (premiseFree : rule.premises = [])
     (leftShape : VectorFirstOrder rule.left) (rightShape : VectorFirstOrder rule.right)

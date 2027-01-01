@@ -155,7 +155,7 @@ private theorem fire_label {clause : Clause} {index : Nat} {call : Pattern → A
   obtain ⟨target,_,rfl⟩ := Option.map_eq_some_iff.mp result
   exact ⟨.node premises.length [] :: premises.map key,by simp [key]⟩
 
-theorem scan_ordered {l : LanguageDef} (qualified : ClosedPremises.Program l) {call : Pattern → Answers}
+theorem scan_ordered {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) {call : Pattern → Answers}
     (sorted : ∀ s, (call s).Pairwise before) (subject : Pattern) :
     (scan (table l) call subject).Pairwise before := by
   have code : table l = qualified.arms.map (fun arm => some (Clause.mk arm.rule arm.qs)) := by
@@ -187,7 +187,7 @@ theorem scan_ordered {l : LanguageDef} (qualified : ClosedPremises.Program l) {c
         exact LabeledTree.TreeLt.label order
 
 /-- Every closed first-order menu is already in strict proof order. -/
-theorem run_ordered {l : LanguageDef} (qualified : ClosedPremises.Program l) (subject : Pattern) :
+theorem run_ordered {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) (subject : Pattern) :
     (run (table l) subject).Pairwise before := by
   suffices all : ∀ height term, (runAt (table l) height term).Pairwise before by
     exact all _ _
@@ -196,12 +196,12 @@ theorem run_ordered {l : LanguageDef} (qualified : ClosedPremises.Program l) (su
   | zero => intro term; exact .nil
   | succ height ih => intro term; exact scan_ordered qualified ih term
 
-theorem run_keys_nodup {l : LanguageDef} (qualified : ClosedPremises.Program l) (subject : Pattern) :
+theorem run_keys_nodup {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) (subject : Pattern) :
     ((run (table l) subject).map fun result => key result.1).Nodup := by
   apply List.pairwise_map.mpr
   exact (run_ordered qualified subject).imp (fun {_ _} ordered => ne_of_lt ordered)
 
-theorem sorted_menu_exact {l : LanguageDef} (qualified : ClosedPremises.Program l) (subject : Pattern)
+theorem sorted_menu_exact {l : LanguageDef.Source} (qualified : ClosedPremises.Program l) (subject : Pattern)
     {assembled : Answers} (complete : assembled.Perm (run (table l) subject))
     (sorted : assembled.Pairwise before) : assembled = run (table l) subject := by
   apply List.Perm.eq_of_pairwise _ sorted (run_ordered qualified subject) complete

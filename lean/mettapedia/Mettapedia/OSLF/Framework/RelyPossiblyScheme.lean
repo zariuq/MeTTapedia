@@ -551,7 +551,7 @@ open Mettapedia.OSLF.Framework.GeneratedModality
 
 /-- The frame the pattern presentation supplies.  A witness is a decomposition
 together with the step it licenses; what it produces is the step's target. -/
-def patternFrame (base : BasePremiseEvaluator) (lang : LanguageDef)
+def patternFrame (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (rule : RewriteRule) (pos : Position) : RelyFrame where
   Carrier := Pattern
   Env := Bindings
@@ -564,14 +564,14 @@ def patternFrame (base : BasePremiseEvaluator) (lang : LanguageDef)
 
 /-- The rely condition this carrier uses.  The firing guard is part of the
 index's admissibility, not part of the witness. -/
-def patternRely (base : BasePremiseEvaluator) (lang : LanguageDef)
+def patternRely (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (rule : RewriteRule) (pos : Position) (A : String → Pattern → Prop)
     (bindings : Bindings) : Prop :=
   RelySatisfied rule pos A bindings ∧ RuleFires base lang rule bindings
 
 /-- **The bridge.**  Not `rfl`: the scheme's single hypothesis has to be split
 into the two the carrier curries, and its single existential into two. -/
-theorem pattern_is_instance (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem pattern_is_instance (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (rule : RewriteRule) (pos : Position) (A : String → Pattern → Prop)
     (B : Pattern → Prop) (t : Pattern) :
     GeneratedModality.RelyPossibly base lang rule pos A B t ↔
@@ -586,7 +586,7 @@ theorem pattern_is_instance (base : BasePremiseEvaluator) (lang : LanguageDef)
 
 /-- The published monotonicity law of this carrier, statement unchanged,
 re-derived from the scheme. -/
-example {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+example {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B B' : Pattern → Prop}
     {t : Pattern} (weaker : ∀ q, B q → B' q)
     (ht : GeneratedModality.RelyPossibly base lang rule pos A B t) :
@@ -596,7 +596,7 @@ example {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
       ((pattern_is_instance base lang rule pos A B t).mp ht))
 
 /-- The published load-bearing-target law of this carrier, likewise. -/
-example {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+example {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern} {bindings : Bindings} (empty : ∀ q, ¬ B q)
     (hrely : RelySatisfied rule pos A bindings)
@@ -609,7 +609,7 @@ example {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
 /-- The published rely-congruence law of this carrier, likewise: all that is
 carrier-specific is that agreement on the rely variables preserves the rely
 condition, and the scheme supplies the rest. -/
-example {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+example {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A A' : String → Pattern → Prop} {B : Pattern → Prop}
     {t : Pattern} (hA : ∀ x ∈ relyVars rule.left pos, A x = A' x) :
     GeneratedModality.RelyPossibly base lang rule pos A B t ↔

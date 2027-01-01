@@ -62,7 +62,7 @@ def checkRestAt (free : FreeTypeContext) (occurrence : OccurrenceCheck) (bound :
 
 mutual
   /-- Read a schema with an additional obligation at every metavariable use. -/
-  def checkSchemaType (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+  def checkSchemaType (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
       (occurrence : OccurrenceCheck := fun _ _ _ => true) : Bool :=
     match pattern with
@@ -104,7 +104,7 @@ mutual
         direct || authored
 
   /-- Read an ordered constructor spine at its declared parameter sorts. -/
-  def checkSchemaArguments (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+  def checkSchemaArguments (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (arguments : List Pattern) (parameters : List TermParam)
       (occurrence : OccurrenceCheck := fun _ _ _ => true) : Bool :=
     match arguments, parameters with
@@ -118,7 +118,7 @@ mutual
     | _, _ => false
 
   /-- Read collection elements at the element sort of the selected carrier. -/
-  def checkSchemaElements (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
+  def checkSchemaElements (domains : List TypeExpr) (language : LanguageDef.Source) (free : FreeTypeContext)
       (bound : List TypeExpr) (elements : List Pattern) (expected : TypeExpr)
       (occurrence : OccurrenceCheck := fun _ _ _ => true) : Bool :=
     match elements with
@@ -131,7 +131,7 @@ end
 /-- Soundness of the argument-spine checker, assuming soundness for every
 immediate argument pattern. -/
 theorem checkSchemaArguments_sound_of
-    {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+    {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (argumentSound : ∀ argument ∈ arguments, ∀ expected,
@@ -172,7 +172,7 @@ theorem checkSchemaArguments_sound_of
 /-- Soundness of the collection-element checker, assuming soundness for every
 immediate element pattern. -/
 theorem checkSchemaElements_sound_of
-    {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+    {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (elementSound : ∀ element ∈ elements,
@@ -193,9 +193,9 @@ theorem checkSchemaElements_sound_of
           checked.2)
 
 /-- Every successful executable check is a derivation in the sole declarative
-typing relation authored by `LanguageDef`. -/
+typing relation authored by `LanguageDef.Source`. -/
 theorem checkSchemaType_sound
-    {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+    {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (checked : checkSchemaType domains language free bound pattern expected = true) :
     HasType language free bound pattern expected := by
@@ -293,7 +293,7 @@ theorem checkSchemaType_sound
 /-- Every successful homogeneous element-spine check is a derivation in the
 sole authored typing relation. -/
 theorem checkSchemaElements_sound
-    {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+    {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (checked : checkSchemaElements domains language free bound elements
@@ -309,7 +309,7 @@ mutual
   checker.  The object premise excludes schema-only substitutions and open
   collection tails, exactly matching the executable carrier. -/
   theorem checkSchemaType_complete_of_object
-      {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+      {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
       (typed : HasType language free bound pattern expected)
       (object : isObjectPattern pattern = true) :
@@ -364,7 +364,7 @@ mutual
 
   /-- Completeness companion for ordered constructor arguments. -/
   theorem checkSchemaArguments_complete_of_objects
-      {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+      {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free bound arguments parameters)
@@ -385,7 +385,7 @@ mutual
 
   /-- Completeness companion for collection elements. -/
   theorem checkSchemaElements_complete_of_objects
-      {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+      {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (typed : ElementsHaveType language free bound elements elementType)
@@ -403,7 +403,7 @@ end
 /-- On object patterns, executable checking is exactly the sole declarative
 typing relation rather than a parallel approximation. -/
 theorem checkSchemaType_eq_true_iff
-    {domains : List TypeExpr} {language : LanguageDef} {free : FreeTypeContext}
+    {domains : List TypeExpr} {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {expected : TypeExpr}
     (object : isObjectPattern pattern = true) :
     checkSchemaType domains language free bound pattern expected = true ↔
@@ -414,7 +414,7 @@ theorem checkSchemaType_eq_true_iff
 
 /-- Every admitted substitution uses the actual body and replacement typing
 checks, rather than the object checker's schema rejection. -/
-theorem checkSchemaType_subst {domains : List TypeExpr} {language : LanguageDef}
+theorem checkSchemaType_subst {domains : List TypeExpr} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {body replacement : Pattern}
     {domain expected : TypeExpr} (declared : domain ∈ domains)
     (bodyChecked : checkSchemaType domains language free (domain :: bound) body expected = true)
@@ -431,7 +431,7 @@ def typeVocabulary : TypeExpr → List TypeExpr
 
 /-- The finite schema domain vocabulary is data extracted from declarations,
 metavariable types, and the actual bound typing context. -/
-def declaredDomains (language : LanguageDef) (rule : RewriteRule)
+def declaredDomains (language : LanguageDef.Source) (rule : RewriteRule)
     (bound : List TypeExpr) : List TypeExpr :=
   ((language.types.map fun category => TypeExpr.base category.name) ++
     (language.terms.flatMap fun declaration =>

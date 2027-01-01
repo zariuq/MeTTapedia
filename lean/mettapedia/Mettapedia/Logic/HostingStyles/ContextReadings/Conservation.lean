@@ -286,7 +286,7 @@ def readRewrite : RewriteRule :=
     right := .apply "seen" [.fvar "datum", .apply "cell" [.fvar "datum"]] }
 
 /-- **A space that holds one datum, with a consuming receive and a read.** -/
-def cellLanguage : LanguageDef :=
+def cellLanguage : LanguageDef.Source :=
   { name := "cell"
     types := [TypeDecl.plain "Datum", TypeDecl.plain "Space", TypeDecl.plain "Process"]
     terms := [tokenRule, markRule, cellRule, takeRule, readRule, gotRule, seenRule]
@@ -295,7 +295,7 @@ def cellLanguage : LanguageDef :=
 
 /-- The language of the cell passes the declaration gate. -/
 theorem cellLanguage_validate : cellLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide +kernel
   case hconstructors => decide +kernel
@@ -305,10 +305,10 @@ theorem cellLanguage_validate : cellLanguage.validate = [] := by
   case hsyntax => decide +kernel
   case hrewriteValid =>
     intro rewrite member
-    exact LanguageDef.validateRewrite_eq_nil_of_plainRewriteOk
+    exact LanguageDef.Source.validateRewrite_eq_nil_of_plainRewriteOk
       (List.all_eq_true.mp
         (by decide +kernel :
-          cellLanguage.rewrites.all (LanguageDef.plainRewriteOk cellLanguage) = true)
+          cellLanguage.rewrites.all (LanguageDef.Source.plainRewriteOk cellLanguage) = true)
         rewrite member)
 
 /-- The language of the cell, as a presentation. -/

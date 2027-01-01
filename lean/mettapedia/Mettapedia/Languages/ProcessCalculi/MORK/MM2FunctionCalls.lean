@@ -94,7 +94,7 @@ def resolveCall (table : ProviderTable) (read : List Atom) (function argument : 
 abbrev ILTerm := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 
 /-- MeTTaIL language definitions. -/
-abbrev ILLanguage := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev ILLanguage := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 
 /-- Normal forms that top-level rewriting reaches within `fuel` steps. -/
 def normalForms (language : ILLanguage) : ℕ → ILTerm → List ILTerm

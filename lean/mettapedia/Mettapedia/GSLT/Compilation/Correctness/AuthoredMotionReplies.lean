@@ -157,7 +157,7 @@ namespace AuthoredMotion.Program
 
 open DependentJudgments
 
-variable (P : Program) (host : LanguageDef) (env : Engine.RelationEnv) (γ : P.Caller)
+variable (P : Program) (host : LanguageDef.Source) (env : Engine.RelationEnv) (γ : P.Caller)
 
 theorem actual (r : Reply (P.joint host env) γ) :
     (∀ a ∈ r.use.result, a.isGroundAt γ.depth) ∧

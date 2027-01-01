@@ -41,7 +41,7 @@ structure Header where
   arity : Nat
   deriving DecidableEq, Repr
 
-def headers (l : LanguageDef) := (ConstructorEquality.Wire.declarations l).map fun (h,s,ss) => Header.mk h s ss.length
+def headers (l : LanguageDef.Source) := (ConstructorEquality.Wire.declarations l).map fun (h,s,ss) => Header.mk h s ss.length
 
 theorem header_known {l h n} : Constructor l h n ↔ ∃ header ∈ headers l, header.label = h ∧ header.arity = n := by
   constructor

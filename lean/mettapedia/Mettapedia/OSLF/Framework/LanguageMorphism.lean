@@ -47,12 +47,12 @@ open Mettapedia.OSLF.Formula
 /-! ## Multi-Step Reduction for Generic Languages
 
 Reflexive-transitive closure of the modulo-equations semantic one-step
-relation for any `LanguageDef`.
+relation for any `LanguageDef.Source`.
 This parallels `ReducesStar` from the ρ-calculus but works for any language. -/
 
 /-- Multi-step reduction: `p` reduces to `q` in zero or more steps via `lang`.
     Prop-valued (unlike the ρ-calculus Type-valued ReducesStar). -/
-inductive LangReducesStar (lang : LanguageDef) : Pattern → Pattern → Prop where
+inductive LangReducesStar (lang : LanguageDef.Source) : Pattern → Pattern → Prop where
   | refl (p : Pattern) : LangReducesStar lang p p
   | step {p q r : Pattern} :
       langSemanticReduces lang p q →
@@ -63,14 +63,14 @@ notation:20 p " ⟶[" lang "]* " q => LangReducesStar lang p q
 namespace LangReducesStar
 
 /-- Multi-step reduction is transitive. -/
-theorem trans {lang : LanguageDef} {p q r : Pattern}
+theorem trans {lang : LanguageDef.Source} {p q r : Pattern}
     (h1 : p ⟶[lang]* q) (h2 : q ⟶[lang]* r) : p ⟶[lang]* r := by
   induction h1 with
   | refl => exact h2
   | step h_pq _ ih => exact .step h_pq (ih h2)
 
 /-- Single step gives multi-step. -/
-theorem single {lang : LanguageDef} {p q : Pattern}
+theorem single {lang : LanguageDef.Source} {p q : Pattern}
     (h : langSemanticReduces lang p q) : p ⟶[lang]* q :=
   .step h (.refl q)
 
@@ -83,7 +83,7 @@ For the π→ρ encoding, this wraps the ρ-calculus StructuralCongruence. -/
 
 /-- SC-equivalence relation for a target language. Parameterized so different
     languages can plug in their own SC. For languages without SC, use Eq. -/
-class TargetSC (lang : LanguageDef) where
+class TargetSC (lang : LanguageDef.Source) where
   /-- The structural congruence relation -/
   sc : Pattern → Pattern → Prop
   /-- SC is reflexive -/
@@ -114,7 +114,7 @@ instance : TargetSC lang where
     (not necessarily equal) to the encoding of the L₁ result.
 
     Reference: Gorla (2010), Definition of "valid encoding" -/
-structure LanguageMorphism (L₁ L₂ : LanguageDef) (sc : Pattern → Pattern → Prop) where
+structure LanguageMorphism (L₁ L₂ : LanguageDef.Source) (sc : Pattern → Pattern → Prop) where
   /-- Maps L₁ terms to L₂ terms -/
   mapTerm : Pattern → Pattern
 
@@ -138,7 +138,7 @@ structure LanguageMorphism (L₁ L₂ : LanguageDef) (sc : Pattern → Pattern �
 
 /-! ## Generic Theorems -/
 
-variable {L₁ L₂ : LanguageDef} {sc : Pattern → Pattern → Prop}
+variable {L₁ L₂ : LanguageDef.Source} {sc : Pattern → Pattern → Prop}
 
 /-- Forward simulation (simple version): when SC = Eq, no SC-gap folding needed. -/
 theorem LanguageMorphism.forward_multi_eq
@@ -278,14 +278,14 @@ theorem LanguageMorphism.operational_correspondence_forward
 
 These are the canonical identity/composition operations for the common
 `sc := Eq` specialization. They are used to package a category-like
-infrastructure over `LanguageDef` without overclaiming proof-field equality
+infrastructure over `LanguageDef.Source` without overclaiming proof-field equality
 for arbitrary `sc`.
 -/
 
-variable {L₃ L₄ : LanguageDef}
+variable {L₃ L₄ : LanguageDef.Source}
 
 /-- Identity language morphism (`Eq` specialization). -/
-def idLanguageMorphism (L : LanguageDef) : LanguageMorphism L L Eq where
+def idLanguageMorphism (L : LanguageDef.Source) : LanguageMorphism L L Eq where
   mapTerm := id
   map_equiv := fun equivalent => equivalent
   forward_sim := by
@@ -319,7 +319,7 @@ def composeLanguageMorphism
     subst hp₁
     rfl
 
-@[simp] theorem idLanguageMorphism_mapTerm (L : LanguageDef) (p : Pattern) :
+@[simp] theorem idLanguageMorphism_mapTerm (L : LanguageDef.Source) (p : Pattern) :
     (idLanguageMorphism L).mapTerm p = p := rfl
 
 @[simp] theorem composeLanguageMorphism_mapTerm
@@ -574,13 +574,13 @@ theorem sem_of_diaBoxFragment
 /-! ## Barb Preservation -/
 
 /-- A barb (observable action) on a pattern. Parameterized by language. -/
-def HasBarb (_lang : LanguageDef) (p : Pattern) (obs : Pattern) : Prop :=
+def HasBarb (_lang : LanguageDef.Source) (p : Pattern) (obs : Pattern) : Prop :=
   ∃ ps, p = .collection .hashBag ps none ∧
         ∃ q, .apply "POutput" [obs, q] ∈ ps ∨
              .apply "PiOut" [obs, q] ∈ ps
 
 /-- Weak barb: can reach a state with the barb via multi-step reduction. -/
-def HasWeakBarb (lang : LanguageDef) (p : Pattern) (obs : Pattern) : Prop :=
+def HasWeakBarb (lang : LanguageDef.Source) (p : Pattern) (obs : Pattern) : Prop :=
   ∃ p', LangReducesStar lang p p' ∧ HasBarb lang p' obs
 
 -- Barb preservation is language-pair-specific (depends on how the encoding

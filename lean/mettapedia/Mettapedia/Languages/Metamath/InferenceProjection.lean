@@ -614,7 +614,7 @@ theorem sourceVocabularyValidFast_eq_sourceVocabularyValid
 
 /-- Extend only the term-constructor vocabulary; the side-condition language
 and its carrier type remain unchanged. -/
-def languageWithSourceVocabulary (sourceHeads : List String) : LanguageDef :=
+def languageWithSourceVocabulary (sourceHeads : List String) : LanguageDef.Source :=
   { dataLanguage with
     name := "metamath-inference-prefix"
     terms := dataLanguage.terms ++ sourceHeads.map nullaryDataConstructor }

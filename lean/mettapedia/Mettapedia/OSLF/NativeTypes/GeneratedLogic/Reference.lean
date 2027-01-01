@@ -112,7 +112,7 @@ inductive JudgmentTypes where
   deriving DecidableEq, Repr
 
 /-- Whether a language's judgment types include a type. -/
-def JudgmentTypes.Admits (language : LanguageDef) : JudgmentTypes → TypeExpr → Prop
+def JudgmentTypes.Admits (language : LanguageDef.Source) : JudgmentTypes → TypeExpr → Prop
   | .sorts, type => ∃ sort, type = .base sort
   | .elements, type => (∃ sort, type = .base sort) ∨
       ∃ rule ∈ language.terms, ∃ param ∈ rule.params,
@@ -139,7 +139,7 @@ def EquationReading.nameContext : Option String → FreeTypeContext
 abbrev EquationReading.syntax : EquationReading := .instances .raw
 
 /-- One equation step in a reading. -/
-def readingStep (relEnv : RelationEnv) (language : LanguageDef) : EquationReading → Pattern → Pattern → Prop
+def readingStep (relEnv : RelationEnv) (language : LanguageDef.Source) : EquationReading → Pattern → Pattern → Prop
   | .instances .raw => EquationStep relEnv language
   | .instances discipline => DisciplinedStep relEnv language discipline
   | .typed discipline profile types names => fun first second =>
@@ -202,7 +202,7 @@ theorem RuleReading.eq_reference {rules : RuleReading} (reference : rules.isRefe
 
 /-- **One rule step in a reading of the rules**: a valid witness of the reference relation, or a step of the
 interpretation with the witness of no rule. -/
-def RuleValid (relEnv : RelationEnv) (language : LanguageDef) : RuleReading → Pattern → Witness → Pattern → Prop
+def RuleValid (relEnv : RelationEnv) (language : LanguageDef.Source) : RuleReading → Pattern → Witness → Pattern → Prop
   | .reference => StepValid relEnv language
   | .interpreted interpretation base => fun source witness target =>
     witness = .base [] ∧ Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.Step interpretation base language source target
@@ -220,16 +220,16 @@ structure LanguageReading where
 abbrev LanguageReading.syntax : LanguageReading := {}
 
 /-- One equation step between object terms, in a reading. -/
-def ObjectStep (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading) (first second : Pattern) :
+def ObjectStep (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading) (first second : Pattern) :
     Prop :=
   IsObject first ∧ IsObject second ∧ readingStep relEnv language reading.equations first second
 
 /-- **Equivalence of object terms modulo the equations**, in a reading, through object terms. -/
-def ObjectEquivalent (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading) :
+def ObjectEquivalent (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading) :
     Pattern → Pattern → Prop :=
   Relation.EqvGen (ObjectStep relEnv language reading)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
 
 /-- A step in a reading is a step of a discipline: of the one it reads instances through. -/
 theorem readingStep_disciplined {equations : EquationReading} {first second : Pattern}
@@ -474,18 +474,18 @@ theorem inRelation_of_relationHolds {relation : String} {term : Pattern} (object
   ⟨object, term, Relation.EqvGen.refl _, of_decide_eq_true holds⟩
 
 /-- The builtin relations are not unary. -/
-theorem builtinRelationTuples_single (language : LanguageDef) (relation : String) (term : Pattern) :
+theorem builtinRelationTuples_single (language : LanguageDef.Source) (relation : String) (term : Pattern) :
     Mettapedia.OSLF.MeTTaIL.Engine.builtinRelationTuples language relation [term] = [] := by
   unfold Mettapedia.OSLF.MeTTaIL.Engine.builtinRelationTuples
   split <;> simp_all
 
 /-- **Whether a query of a relation at a term succeeds** is whether the provided tuples there include the term. -/
-theorem relationHolds_iff (relEnv : RelationEnv) (language : LanguageDef) (relation : String) (term : Pattern) :
+theorem relationHolds_iff (relEnv : RelationEnv) (language : LanguageDef.Source) (relation : String) (term : Pattern) :
     relationHolds relEnv language relation term = true ↔ [term] ∈ relEnv.tuples relation [term] := by
   simp [relationHolds, builtinRelationTuples_single]
 
 /-- **Without provided relations no term is in a relation**: the builtin relations are not unary. -/
-theorem not_inRelation_empty {language : LanguageDef} {term : Pattern} {relation : String} :
+theorem not_inRelation_empty {language : LanguageDef.Source} {term : Pattern} {relation : String} :
     ¬ (referenceStructure RelationEnv.empty language reading).inRelation term relation := by
   rintro ⟨-, representative, -, member⟩
   simp [builtinRelationTuples_single, RelationEnv.empty] at member
@@ -505,7 +505,7 @@ theorem inRelation_iff_of_isEquationFree (free : language.isEquationFree = true)
     exact inRelation_of_relationHolds object holds
 
 /-- **Readings with the same equivalence place terms alike**, in any languages. -/
-theorem placed_eq_of_objectEquivalent_eq {otherEnv : RelationEnv} {other : LanguageDef}
+theorem placed_eq_of_objectEquivalent_eq {otherEnv : RelationEnv} {other : LanguageDef.Source}
     {first second : LanguageReading}
     (same : ObjectEquivalent relEnv language first = ObjectEquivalent otherEnv other second) :
     Placed relEnv language first = Placed otherEnv other second := by

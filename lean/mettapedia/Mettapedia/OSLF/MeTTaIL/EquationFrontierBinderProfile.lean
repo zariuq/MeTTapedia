@@ -111,7 +111,7 @@ def consumeRule : RewriteRule where
 
 /-- The two declarations intentionally have identical bodies. Their list
 positions remain distinct authored event origins. -/
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "GuardedBinderFrontier"
   types := ["Name", "Proc"]
   terms := [tokenRule .permit, tokenRule .reserve, tokenRule .revoked,

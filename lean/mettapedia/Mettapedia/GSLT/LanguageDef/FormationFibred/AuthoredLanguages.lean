@@ -11,7 +11,7 @@ public import Mettapedia.GSLT.Control.AddressedFrames
 /-!
 # The formation-fibred signature of an authored language
 
-An authored language (a `LanguageDef`) determines a formation-fibred signature (`signature`).
+An authored language (a `LanguageDef.Source`) determines a formation-fibred signature (`signature`).
 
 * **A sort** is a free typing context and a type (`Index`). Terms are locally closed: the body of a
   binder is entered by opening it at fresh names, so it has no sort of its own.
@@ -82,12 +82,12 @@ open Mettapedia.Logic.Relation.Guarded (GuardedConversion)
 abbrev Index : Type := FreeTypeContext × TypeExpr
 
 /-- **Formation**: an object term of the type in the context, under no ambient binder. -/
-def Formed (language : LanguageDef) (s : Index) (p : Pattern) : Prop :=
+def Formed (language : LanguageDef.Source) (s : Index) (p : Pattern) : Prop :=
   OpenPatternWellSorted language s.1 [] s.2 p
 
 /-- **The sort of an argument hole**: the type of the simple parameter there, when the occurrence's
 type is the category of the constructor its label names. -/
-def argumentSort (language : LanguageDef) (s : Index) (c : String) (i : Nat) : Option Index :=
+def argumentSort (language : LanguageDef.Source) (s : Index) (c : String) (i : Nat) : Option Index :=
   match language.terms.find? (·.label == c) with
   | some rule =>
       if s.2 = .base rule.category then
@@ -97,7 +97,7 @@ def argumentSort (language : LanguageDef) (s : Index) (c : String) (i : Nat) : O
       else none
   | none => none
 
-theorem argumentSort_eq_some {language : LanguageDef} {s s' : Index} {c : String} {i : Nat}
+theorem argumentSort_eq_some {language : LanguageDef.Source} {s s' : Index} {c : String} {i : Nat}
     (h : argumentSort language s c i = some s') :
     ∃ (rule : GrammarRule) (name : String) (type : TypeExpr), rule ∈ language.terms ∧
       rule.label = c ∧ s.2 = .base rule.category ∧ rule.params[i]? = some (.simple name type) ∧
@@ -138,7 +138,7 @@ theorem bareElement?_eq_some {ct : CollType} {rule : GrammarRule} {element : Typ
 /-- **The sort of an element hole**, read from the declaration. At a collection type, the hole has
 its element type. At a category, it has the element type of the category's bare-collection
 constructor of that kind. -/
-def elementSort (language : LanguageDef) (s : Index) (ct : CollType) : Option Index :=
+def elementSort (language : LanguageDef.Source) (s : Index) (ct : CollType) : Option Index :=
   match s.2 with
   | .collection ct' element => if ct' = ct then some (s.1, element) else none
   | .base category =>
@@ -148,7 +148,7 @@ def elementSort (language : LanguageDef) (s : Index) (ct : CollType) : Option In
       | none => none
   | _ => none
 
-theorem elementSort_eq_some {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem elementSort_eq_some {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     (h : elementSort language s ct = some s') :
     (∃ element, s.2 = .collection ct element ∧ s' = (s.1, element)) ∨
       (∃ (rule : GrammarRule) (name : String) (element : TypeExpr), rule ∈ language.terms ∧
@@ -214,7 +214,7 @@ def binderSorts : TermParam → Option (TypeExpr × TypeExpr)
 
 /-- **The sort of a port's opened body**: at a binder parameter, the body opened at names lives in
 the context extended by the names, each at the binder's domain, and has the codomain. -/
-def portSort (language : LanguageDef) (s : Index) (c : String) (i : Nat) :
+def portSort (language : LanguageDef.Source) (s : Index) (c : String) (i : Nat) :
     Option (List String → Index) :=
   match language.terms.find? (·.label == c) with
   | some rule =>
@@ -224,7 +224,7 @@ def portSort (language : LanguageDef) (s : Index) (c : String) (i : Nat) :
       else none
   | none => none
 
-theorem portSort_eq_some {language : LanguageDef} {s : Index} {c : String} {i : Nat}
+theorem portSort_eq_some {language : LanguageDef.Source} {s : Index} {c : String} {i : Nat}
     {opened : List String → Index} (h : portSort language s c i = some opened) :
     ∃ (rule : GrammarRule) (param : TermParam) (domain codomain : TypeExpr),
       rule ∈ language.terms ∧ rule.label = c ∧ s.2 = .base rule.category ∧
@@ -244,7 +244,7 @@ theorem portSort_eq_some {language : LanguageDef} {s : Index} {c : String} {i : 
 
 /-- **Whether a unit is formed at a sort**: there is none, or it names a nullary constructor of the
 sort's category. -/
-def unitFormedAt (language : LanguageDef) (s : Index) : Option String → Bool
+def unitFormedAt (language : LanguageDef.Source) (s : Index) : Option String → Bool
   | none => true
   | some label => (language.terms.find? (·.label == label)).any fun rule =>
       rule.params.isEmpty && s.2 == .base rule.category
@@ -252,13 +252,13 @@ def unitFormedAt (language : LanguageDef) (s : Index) : Option String → Bool
 /-- **The sort of a cut's part**: a part of a flattening carrier whose members have the carrier's own
 sort has that sort too. A single member packs as itself, several as a sub-collection, and none as
 the unit, which must then be formed there. -/
-def cutSort (language : LanguageDef) (s : Index) (ct : CollType) (unit : Option String) :
+def cutSort (language : LanguageDef.Source) (s : Index) (ct : CollType) (unit : Option String) :
     Option (Option String × Index) :=
   if (elementSort language s ct).map Prod.snd = some s.2 ∧ unitFormedAt language s unit = true then
     some (unit, s)
   else none
 
-theorem cutSort_eq_some {language : LanguageDef} {s : Index} {ct : CollType} {unit : Option String}
+theorem cutSort_eq_some {language : LanguageDef.Source} {s : Index} {ct : CollType} {unit : Option String}
     {cut : Option String × Index} (h : cutSort language s ct unit = some cut) :
     cut = (unit, s) ∧ elementSort language s ct = some s ∧ unitFormedAt language s unit = true := by
   unfold cutSort at h
@@ -278,7 +278,7 @@ theorem cutSort_eq_some {language : LanguageDef} {s : Index} {ct : CollType} {un
   · cases h
 
 /-- A carrier with cuts is a bare collection of its own category, its members of that category. -/
-theorem flattening_constructor {language : LanguageDef} {s : Index} {ct : CollType}
+theorem flattening_constructor {language : LanguageDef.Source} {s : Index} {ct : CollType}
     (element : elementSort language s ct = some s) :
     ∃ (rule : GrammarRule) (name : String), rule ∈ language.terms ∧
       rule.bareParams = [.simple name (.collection ct s.2)] ∧ s.2 = .base rule.category := by
@@ -305,7 +305,7 @@ theorem mem_splice {laws : Laws} {y e : Pattern} (mem : e ∈ splice laws y) :
     · exact .inl (List.mem_singleton.mp mem)
   · exact .inl (List.mem_singleton.mp mem)
 
-theorem elements_typed {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem elements_typed {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} :
     ∀ {l : List Pattern}, (∀ e ∈ l, HasType language free bound e type) →
       ElementsHaveType language free bound l type
@@ -317,7 +317,7 @@ theorem elements_typed {language : LanguageDef} {free : FreeTypeContext} {bound 
 the sorts their parameters declare, ports at the sort of the opened body, and element congruences at
 the element sorts their declarations give. Its cuts are those of its flattening carriers whose
 members have the carrier's own sort, at that sort. -/
-def frames (language : LanguageDef) : SortedFrameSet Index where
+def frames (language : LanguageDef.Source) : SortedFrameSet Index where
   argument s c args i :=
     ((FrameSet.declared language).argument () c args i).bind fun _ => argumentSort language s c i
   port s c args i :=
@@ -327,7 +327,7 @@ def frames (language : LanguageDef) : SortedFrameSet Index where
   group s ct elems rest :=
     ((FrameSet.declared language).group () ct elems rest).bind fun cut => cutSort language s ct cut.1
 
-theorem frames_argument {language : LanguageDef} {s s' : Index} {c : String} {args : List Pattern}
+theorem frames_argument {language : LanguageDef.Source} {s s' : Index} {c : String} {args : List Pattern}
     {i : Nat} (frame : (frames language).argument s c args i = some s') :
     ∃ (rule : GrammarRule) (name : String) (type : TypeExpr), rule ∈ language.terms ∧
       rule.label = c ∧ s.2 = .base rule.category ∧ rule.params[i]? = some (.simple name type) ∧
@@ -335,7 +335,7 @@ theorem frames_argument {language : LanguageDef} {s s' : Index} {c : String} {ar
   obtain ⟨_, -, sort⟩ := Option.bind_eq_some_iff.mp frame
   exact argumentSort_eq_some sort
 
-theorem frames_element {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem frames_element {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest : Option String} {i : Nat}
     (frame : (frames language).element s ct elems rest i = some s') :
     (∃ element, s.2 = .collection ct element ∧ s' = (s.1, element)) ∨
@@ -345,7 +345,7 @@ theorem frames_element {language : LanguageDef} {s s' : Index} {ct : CollType}
   obtain ⟨_, -, sort⟩ := Option.bind_eq_some_iff.mp frame
   exact elementSort_eq_some sort
 
-theorem frames_port {language : LanguageDef} {s : Index} {c : String} {args : List Pattern}
+theorem frames_port {language : LanguageDef.Source} {s : Index} {c : String} {args : List Pattern}
     {i : Nat} {opened : List String → Index} (frame : (frames language).port s c args i = some opened) :
     ∃ (rule : GrammarRule) (param : TermParam) (domain codomain : TypeExpr),
       rule ∈ language.terms ∧ rule.label = c ∧ s.2 = .base rule.category ∧
@@ -354,7 +354,7 @@ theorem frames_port {language : LanguageDef} {s : Index} {c : String} {args : Li
   obtain ⟨_, -, sort⟩ := Option.bind_eq_some_iff.mp frame
   exact portSort_eq_some sort
 
-theorem frames_group {language : LanguageDef} {s s' : Index} {ct : CollType} {elems : List Pattern}
+theorem frames_group {language : LanguageDef.Source} {s s' : Index} {ct : CollType} {elems : List Pattern}
     {rest unit : Option String} (frame : (frames language).group s ct elems rest = some (unit, s')) :
     s' = s ∧ elementSort language s ct = some s ∧ unitFormedAt language s unit = true ∧
       ∀ elems' rest' i, (frames language).element s ct elems' rest' i = some s := by
@@ -377,18 +377,18 @@ theorem frames_group {language : LanguageDef} {s s' : Index} {ct : CollType} {el
   exact element
 
 /-- Distinct wire labels make an authored language label-deterministic. -/
-theorem labelDeterministic_of_nodup {language : LanguageDef}
+theorem labelDeterministic_of_nodup {language : LanguageDef.Source}
     (nodup : (language.terms.map (·.label)).Nodup) : LabelDeterministic language :=
   fun left right same => List.inj_on_of_nodup_map nodup left right same
 
 /-- **Determinism of an authored language**: a wire label names one constructor, and a category has
 one bare collection of each kind. Then an occurrence determines the sorts of its holes. -/
-structure Deterministic (language : LanguageDef) : Prop where
+structure Deterministic (language : LanguageDef.Source) : Prop where
   label : LabelDeterministic language
   collection : CollectionChoiceDeterministic language
 
 /-- Determinism, decided: distinct wire labels, and the collection-choice check. -/
-theorem Deterministic.of_check {language : LanguageDef}
+theorem Deterministic.of_check {language : LanguageDef.Source}
     (nodup : (language.terms.map (·.label)).Nodup)
     (collections : collectionChoiceCheck language.terms = true) : Deterministic language :=
   ⟨labelDeterministic_of_nodup nodup, collectionChoiceDeterministic_of_check collections⟩
@@ -418,7 +418,7 @@ theorem forall_mem_set {P : Pattern → Prop} {l : List Pattern} {i : Nat} {y : 
 
 /-- **The body of a binder argument is typed** under as many variables of the binder's domain as it
 binds, at the codomain. -/
-theorem binder_body_typed {language : LanguageDef} {free : FreeTypeContext} {param : TermParam}
+theorem binder_body_typed {language : LanguageDef.Source} {free : FreeTypeContext} {param : TermParam}
     {b body : Pattern} {n : Nat} {domain codomain expected : TypeExpr}
     (sorts : binderSorts param = some (domain, codomain))
     (represented : MatchesParameterRepresentation param b)
@@ -447,7 +447,7 @@ theorem binder_body_typed {language : LanguageDef} {free : FreeTypeContext} {par
 
 /-- **Refilling a binder's body** with one typed under the binder's variables keeps the argument
 typed, in its parameter's representation. -/
-theorem binder_refill_typed {language : LanguageDef} {free : FreeTypeContext} {param : TermParam}
+theorem binder_refill_typed {language : LanguageDef.Source} {free : FreeTypeContext} {param : TermParam}
     {b body body' : Pattern} {n : Nat} {domain codomain expected : TypeExpr}
     (sorts : binderSorts param = some (domain, codomain))
     (represented : MatchesParameterRepresentation param b)
@@ -512,7 +512,7 @@ theorem openContext_entries (names : List String) (domain : TypeExpr) (p : Patte
 
 section
 
-variable {language : LanguageDef} (deterministic : Deterministic language)
+variable {language : LanguageDef.Source} (deterministic : Deterministic language)
 include deterministic
 
 /-- **The content of an argument frame** of a formed term is formed at the frame's sort. -/
@@ -773,7 +773,7 @@ end
 
 /-- **The formation-fibred signature of an authored language**: its declared argument frames, ports
 and element frames at their sorts, and its typing as formation. Nothing in it is dependent. -/
-def signature (language : LanguageDef) (deterministic : Deterministic language) :
+def signature (language : LanguageDef.Source) (deterministic : Deterministic language) :
     Signature Index where
   frames := frames language
   Formed := Formed language
@@ -788,14 +788,14 @@ def signature (language : LanguageDef) (deterministic : Deterministic language) 
   cut_refill := cut_refill deterministic
 
 /-- **The laws of an authored language**: its sorted steps from formed terms, at one sort. -/
-def laws (base : BasePremiseEvaluator) (language : LanguageDef) :
+def laws (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     (Index × Pattern → Index × Pattern → Prop) →o (Index × Pattern → Index × Pattern → Prop) where
   toFun _ a b := a.1 = b.1 ∧ Formed language a.1 a.2 ∧ SortedStep base language a.1.1 [] a.1.2 a.2 b.2
   monotone' _ _ _ _ _ holds := holds
 
 /-- **The laws of every authored language are sound**: a sorted step from a formed term ends at a
 term formed at the same sort, by the substitution lemma of rule instantiation. -/
-theorem lawsSound (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem lawsSound (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (deterministic : Deterministic language) :
     (signature language deterministic).LawsSound (laws base language) := by
   rintro R - ⟨s, p⟩ ⟨s', q⟩ ⟨same, formed, step⟩
@@ -805,7 +805,7 @@ theorem lawsSound (base : BasePremiseEvaluator) (language : LanguageDef)
 
 /-- **The bridge for every authored language**: on formed terms of one sort, the guarded
 conversion of raw judgments is the fibred conversion of the language's sorted steps. -/
-theorem bridge (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem bridge (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (deterministic : Deterministic language) {s : Index}
     {x y : (signature language deterministic).Carrier s} :
     GuardedConversion ((signature language deterministic).extrinsic (laws base language))
@@ -816,7 +816,7 @@ theorem bridge (base : BasePremiseEvaluator) (language : LanguageDef)
 
 /-- **Formation is the carrier** for every authored language: a raw judgment is formed in the
 guarded conversion exactly when its pattern is an object term of its sort. -/
-theorem formed_iff (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem formed_iff (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (deterministic : Deterministic language) {a : Index × Pattern} :
     Mettapedia.Logic.Relation.Guarded.Formed
         ((signature language deterministic).extrinsic (laws base language)) a ↔
@@ -828,7 +828,7 @@ matches the source relationally steps, sorted at a type, when it is typed there,
 sorted, its rests are spliced, and applying its bindings gives the target. The relation is the
 matcher's specification (`MatchSpec.matchRel_complete`), so a step at a symbolic name is a proof
 term rather than a run of the matcher. -/
-theorem sortedStep_of_matchRel {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem sortedStep_of_matchRel {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {rule : RewriteRule}
     {scope : BinderScope} {bindings : Bindings} {source target : Pattern}
     (member : rule ∈ language.rewrites) (premiseFree : rule.premises = [])
@@ -845,7 +845,7 @@ theorem sortedStep_of_matchRel {base : BasePremiseEvaluator} {language : Languag
     exact .nil _
 
 /-- A term formed in the empty context is formed in every context. -/
-theorem formed_closed {language : LanguageDef} {free : FreeTypeContext} {type : TypeExpr}
+theorem formed_closed {language : LanguageDef.Source} {free : FreeTypeContext} {type : TypeExpr}
     {p : Pattern} (formed : Formed language (FreeTypeContext.empty, type) p) :
     Formed language (free, type) p := by
   obtain ⟨typed, canonical, object, inScope⟩ := formed

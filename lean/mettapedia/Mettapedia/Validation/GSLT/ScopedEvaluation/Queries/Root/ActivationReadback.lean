@@ -52,7 +52,7 @@ structure Model where
   plan : SharedCalls.Effective program
   observe : Answer → Option WireAnswer
 
-def ordinary (language : LanguageDef) : Model :=
+def ordinary (language : LanguageDef.Source) : Model :=
   ⟨program (EvaluationPremiseMachine.table language),plan language,observeAnswer⟩
 
 protected structure Active (model : Model) where
@@ -164,14 +164,14 @@ def ScanState.charges {model : Model} (state : ScanState model) : Except String 
   let interrupted ← state.activeCharge
   return state.completed.map Activation.toCharge ++ interrupted.toList
 
-protected structure State (language : LanguageDef) where
+protected structure State (language : LanguageDef.Source) where
   scans : ScanState (ordinary language)
   pending : List LinkedEntry
   slots : Array (Nat × Pattern) := #[]
   rootMode : Option Nat := none
 open Mettapedia.GSLT.Compilation.PrivateCalls.Queries.Root.ActivationReadback (State)
 
-protected def step {language : LanguageDef} (asked : Pattern) (state : State language) :
+protected def step {language : LanguageDef.Source} (asked : Pattern) (state : State language) :
     Event → Except String (State language)
   | .request slot key => do
     let [handle] := key.arguments | throw "root scan requires one ordinary request argument"
@@ -256,7 +256,7 @@ def ScanState.checkClosed {model : Model} (state : ScanState model) (closed : Bo
     .ok ⟨fun finished q present => ⟨lastScan (current finished q present)⟩⟩
   else .error "closed root activation has a missing or stale final scan"
 
-structure Checked (language : LanguageDef) (asked : Pattern) (limit : Nat) where
+structure Checked (language : LanguageDef.Source) (asked : Pattern) (limit : Nat) where
   canonical : asked.hasCanonicalBinderMetadata
   journal : Journal
   work : Nat
@@ -300,7 +300,7 @@ protected def require (statement : Prop) [Decidable statement] (why : String) : 
   if valid : statement then pure ⟨valid⟩ else throw why
 open Mettapedia.GSLT.Compilation.PrivateCalls.Queries.Root.ActivationReadback (require)
 
-def verifyTable (language : LanguageDef) (asked : Pattern) {limit work : Nat}
+def verifyTable (language : LanguageDef.Source) (asked : Pattern) {limit work : Nat}
     (journal : Journal) (schedule : PrivateCalls.Schedule.Journal limit work)
     (identities : List (Nat × Option Nat)) : Except String (Checked language asked limit) := do
   unless schedule.prior + work ≤ limit do throw "root activation journal exceeds its allowance"
@@ -337,7 +337,7 @@ def verifyTable (language : LanguageDef) (asked : Pattern) {limit work : Nat}
       interrupted,accounted,charged,polls,isolated,keys,publications,fun closed => ⟨present closed,scopes.down closed⟩⟩
   else throw "published root replies differ from their active scans"
 
-def verify (language : LanguageDef) (asked : Pattern) (limit : Nat) (wire : Json) :
+def verify (language : LanguageDef.Source) (asked : Pattern) (limit : Nat) (wire : Json) :
     Except String (Checked language asked limit) := do
   let report ← PrivateCalls.Queries.Root.readActivationReport language wire
   let schedule ← PrivateCalls.Schedule.checkJournal limit report.work report.events

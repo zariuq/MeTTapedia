@@ -35,7 +35,7 @@ def rule : RewriteRule where
   left := source
   right := target
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {Mettapedia.OSLF.NativeTypes.Modal.SourceCarrierControls.language with name := "annotated-explicit-substitution", rewrites := [rule]}
 def snapshot : Snapshot := ⟨language, [], ⟨[], [], []⟩⟩
 def permissions : Permissions := {sites := .all}

@@ -32,7 +32,7 @@ def hold : GrammarRule :=
    syntaxPattern := [.terminal "hold",.nonTerminal "n",.nonTerminal "m",
      .nonTerminal "first",.nonTerminal "second"]}
 
-def language : LanguageDef := ⟨"Operands",[.plain "Elem"],[hold],[],[]⟩
+def language : LanguageDef.Source := ⟨"Operands",[.plain "Elem"],[hold],[],[]⟩
 def δ : Declarations := [("F",elem),("G",elem),("n",elem),("m",elem)]
 def inner := DeclaredApplications.applyAt "G" supplied
 def outer := DeclaredApplications.applyAt "F" [inner]

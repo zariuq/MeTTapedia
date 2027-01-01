@@ -32,13 +32,13 @@ theorem ParameterScope.wrap_lift
   cases scope <;> simp [ParameterScope.wrap, liftBVars]
 
 /-- Position compatibility for an intrinsic rho and a raw index shift. -/
-def ShiftsAtBy {language : LanguageDef} {bound target : List TypeExpr}
+def ShiftsAtBy {language : LanguageDef.Source} {bound target : List TypeExpr}
     (rho : Ren (signatureOf language) bound target) (cutoff amount : Nat) : Prop :=
   ∀ type position, variableIndex (rho type position) =
     if cutoff ≤ variableIndex position then variableIndex position + amount
     else variableIndex position
 
-theorem shiftsAtBy_liftRen {language : LanguageDef} {bound target : List TypeExpr}
+theorem shiftsAtBy_liftRen {language : LanguageDef.Source} {bound target : List TypeExpr}
     {rho : Ren (signatureOf language) bound target} {cutoff amount : Nat}
     (compatible : ShiftsAtBy rho cutoff amount) :
     ∀ binders, ShiftsAtBy (liftRen rho binders) (cutoff + binders.length) amount
@@ -59,7 +59,7 @@ theorem shiftsAtBy_liftRen {language : LanguageDef} {bound target : List TypeExp
             omega
 
 mutual
-theorem erase_rename_shiftBy {language : LanguageDef} :
+theorem erase_rename_shiftBy {language : LanguageDef.Source} :
     ∀ {bound target : List TypeExpr}
       (rho : Ren (signatureOf language) bound target) (cutoff amount : Nat),
       ShiftsAtBy rho cutoff amount → ∀ {type : TypeExpr}
@@ -117,7 +117,7 @@ decreasing_by
   all_goals simp only [termSize, argsSize]
   all_goals omega
 
-theorem eraseArguments_rename_shiftBy {language : LanguageDef} :
+theorem eraseArguments_rename_shiftBy {language : LanguageDef.Source} :
     ∀ {bound target : List TypeExpr}
       (rho : Ren (signatureOf language) bound target) (cutoff amount : Nat),
       ShiftsAtBy rho cutoff amount →
@@ -145,7 +145,7 @@ decreasing_by
   all_goals simp only [argsSize]
   all_goals omega
 
-theorem eraseConstructorArguments_rename_shiftBy {language : LanguageDef} :
+theorem eraseConstructorArguments_rename_shiftBy {language : LanguageDef.Source} :
     ∀ {bound target : List TypeExpr}
       (rho : Ren (signatureOf language) bound target) (cutoff amount : Nat),
       ShiftsAtBy rho cutoff amount →
@@ -171,7 +171,7 @@ decreasing_by
   all_goals omega
 end
 
-theorem erase_weaken {language : LanguageDef} {bound : List TypeExpr}
+theorem erase_weaken {language : LanguageDef.Source} {bound : List TypeExpr}
     {type added : TypeExpr} (term : Term (signatureOf language) bound type) :
     erase (weaken (t := added) term) = liftBVars 0 1 (erase term) := by
   apply erase_rename_shiftBy
@@ -179,13 +179,13 @@ theorem erase_weaken {language : LanguageDef} {bound : List TypeExpr}
   simp [variableIndex]
 
 /-- Compatibility of one intrinsic substitution with raw binder elimination. -/
-def InstAt {language : LanguageDef} {bound target : List TypeExpr}
+def InstAt {language : LanguageDef.Source} {bound target : List TypeExpr}
     (substitution : Sub (signatureOf language) bound target) (depth : Nat)
     (replacement : Pattern) : Prop :=
   ∀ type position, erase (substitution type position) =
     instantiateBVarAt depth replacement (.bvar (variableIndex position))
 
-theorem instAt_liftSub {language : LanguageDef} {bound target : List TypeExpr}
+theorem instAt_liftSub {language : LanguageDef.Source} {bound target : List TypeExpr}
     {substitution : Sub (signatureOf language) bound target} {depth : Nat}
     {replacement : Pattern} (compatible : InstAt substitution depth replacement) :
     ∀ binders, InstAt (liftSub substitution binders) (depth + binders.length) replacement
@@ -212,7 +212,7 @@ theorem ParameterScope.wrap_instantiate
   cases scope <;> simp [ParameterScope.wrap, instantiateBVarAt]
 
 mutual
-theorem erase_bind_inst {language : LanguageDef} :
+theorem erase_bind_inst {language : LanguageDef.Source} :
     ∀ {bound target : List TypeExpr}
       (substitution : Sub (signatureOf language) bound target) (depth : Nat)
       (replacement : Pattern), InstAt substitution depth replacement →
@@ -265,7 +265,7 @@ decreasing_by
   all_goals simp only [termSize, argsSize]
   all_goals omega
 
-theorem eraseArguments_bind_inst {language : LanguageDef} :
+theorem eraseArguments_bind_inst {language : LanguageDef.Source} :
     ∀ {bound target : List TypeExpr}
       (substitution : Sub (signatureOf language) bound target) (depth : Nat)
       (replacement : Pattern), InstAt substitution depth replacement →
@@ -293,7 +293,7 @@ decreasing_by
   all_goals simp only [argsSize]
   all_goals omega
 
-theorem eraseConstructorArguments_bind_inst {language : LanguageDef} :
+theorem eraseConstructorArguments_bind_inst {language : LanguageDef.Source} :
     ∀ {bound target : List TypeExpr}
       (substitution : Sub (signatureOf language) bound target) (depth : Nat)
       (replacement : Pattern), InstAt substitution depth replacement →
@@ -321,7 +321,7 @@ end
 
 /-- Eliminating a typed context variable commutes with the actual raw binder
 instantiation throughout declaration-derived syntax. -/
-theorem erase_bind_extend {language : LanguageDef} {bound : List TypeExpr}
+theorem erase_bind_extend {language : LanguageDef.Source} {bound : List TypeExpr}
     {domain codomain : TypeExpr} (replacement : Term (signatureOf language) bound domain)
     (body : Term (signatureOf language) (domain :: bound) codomain) :
     erase (bind (extend replacement) body) = instantiateBVar (erase replacement) (erase body) := by

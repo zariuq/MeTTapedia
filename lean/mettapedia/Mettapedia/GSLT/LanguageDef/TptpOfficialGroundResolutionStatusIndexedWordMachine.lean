@@ -257,7 +257,7 @@ theorem semanticExecution_verified :
   rw [officialCompilation_exact] at observed
   exact Option.some.inj observed
 
-/-! ## Continuous LanguageDef execution -/
+/-! ## Continuous LanguageDef.Source execution -/
 
 def wordHost := artifactHost statusServices initialMetadata wordArtifact
 
@@ -280,7 +280,7 @@ theorem executionRepresentationClosed :
     (program.length + 1)
 
 /-- The exact official program runs as a continuous trace of the declared
-derivation-word `LanguageDef`.  The final relative theorem is supplied by the
+derivation-word `LanguageDef.Source`.  The final relative theorem is supplied by the
 independently proved status-indexed service invariant, not by replaying the
 closed canary result. -/
 theorem wordTrace_sound :

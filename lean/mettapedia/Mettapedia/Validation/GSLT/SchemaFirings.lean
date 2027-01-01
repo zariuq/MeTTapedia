@@ -30,7 +30,7 @@ open SchemaSites (intrinsic source formation)
 open SchemaReconstruction (elem group)
 
 def identity : RewriteRule := ⟨"Identity",[],[],.fvar "x",.fvar "x",none⟩
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   ⟨"Variable",[.plain "Elem",.plain "Group"],[],[],[identity]⟩
 
 def root : Position language := ⟨0,by decide⟩

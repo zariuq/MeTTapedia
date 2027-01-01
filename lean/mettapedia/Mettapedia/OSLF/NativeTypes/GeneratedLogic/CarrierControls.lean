@@ -43,7 +43,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 /-- **A language with the builtin integers and strings.** -/
-def arith : LanguageDef :=
+def arith : LanguageDef.Source :=
   { «name» := "Arith",
     «types» := [⟨"Int", .builtinInt⟩, ⟨"Name", .builtinString⟩, ⟨"Expr", .ast⟩],
     «terms» := [

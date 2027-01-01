@@ -35,7 +35,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 open scoped ModuleSource.ComputedViews
 
-def language : LanguageDef := module_language_view% _root_.NativeNaturalCounter.language.toOption
+def language : LanguageDef.Source := module_language_view% _root_.NativeNaturalCounter.language.toOption
 
 theorem elaboration_succeeds : _root_.NativeNaturalCounter.language = .ok language := by
   have reading : _root_.NativeNaturalCounter.language.toOption = some language := by decide +kernel
@@ -210,8 +210,8 @@ theorem wrong_iota_result_refused (base : BasePremiseEvaluator) :
 def declaration : ModuleAlgebra.NativeAuthoring.Document :=
   .declaration (ModuleAlgebra.NativeAuthoring.coreDelta language)
 
-theorem declaration_elaborates (base : LanguageDef) :
-    (ModuleAlgebra.NativeAuthoring.coGSLT LanguageDef).elaborate base declaration =
+theorem declaration_elaborates (base : LanguageDef.Source) :
+    (ModuleAlgebra.NativeAuthoring.coGSLT LanguageDef.Source).elaborate base declaration =
       some (ModuleAlgebra.NativeAuthoring.coreDelta language) := by
   exact congrArg some (ModuleAlgebra.NativeAuthoring.compileDelta_declaration _)
 

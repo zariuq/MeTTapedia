@@ -98,7 +98,8 @@ theorem family_sound (laws : ∀ df ∈ eqL, t.equations df)
   refine ⟨shape,inherited,known,fun h => allowed.resolve_left (by simp [h]),fresh,nd,
     fun ci m => (isQuotFamily_eq ci.name).trans (names ci m).1,?_,
     laidOut_of_B (present_sound laws) laid,?_⟩
-  · have formed : Formation .v438 _ _ _ _ := stages_sound laws wf
+  · have formed : Formation .v438 _ _ _ _ _ := stages_sound laws wf
+    rw [r.marked] at formed
     refine formed.mono (fun _ _ _ _ _ proof => lift proof) (fun _ => id) ?_
     intro U Γ x y T h
     exact lift (TypedDefEq.ofView (Env.View.refl _) (fun _ a => (extend heads).laws a) h)

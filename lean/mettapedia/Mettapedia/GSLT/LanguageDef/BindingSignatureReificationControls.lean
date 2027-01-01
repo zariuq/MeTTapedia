@@ -72,7 +72,7 @@ def mistypedRewrite : RewriteRule where
 
 /-- The deliberately mistyped row is authored in this validator-accepted
 language, rather than supplied as an unrelated malformed query. -/
-def language : LanguageDef := LanguageDef.ofCore "ReificationControls"
+def language : LanguageDef.Source := LanguageDef.Source.ofRows "ReificationControls"
   ["Bool", "Nat", "Result"]
   [truthRule, countRule, flagRule, boxRule, pairRule] [] [mistypedRewrite]
 
@@ -135,7 +135,7 @@ theorem validation_does_not_supply_typed_reification :
     language.validate = [] ∧ mistypedRewrite ∈ language.rewrites ∧
     compilePattern? mistypedRewrite.left ≠ none ∧
     ¬ HasType language FreeTypeContext.empty [] mistypedRewrite.left (.base "Result") := by
-  exact ⟨language_valid, by simp [language, LanguageDef.ofCore],
+  exact ⟨language_valid, by simp [language, LanguageDef.Source.ofRows],
     authored_mistyped_input_is_firstOrder, authored_mistyped_input_is_not_typed⟩
 
 /-- This binder-containing term is typed by the original judgment but is not
@@ -163,7 +163,7 @@ def boxEquation : Equation where
 
 /-- Reuse the declared constructors, with the equation authored in the
 language itself and no deliberately mistyped rewrite in this fixture. -/
-def equationLanguage : LanguageDef :=
+def equationLanguage : LanguageDef.Source :=
   { language with rewrites := [], equations := [boxEquation] }
 
 def compiledBox : CompiledRow equationLanguage boxEquation (.base "Result") :=
@@ -232,8 +232,8 @@ def illShapedBinderRule : GrammarRule where
   params := [.abstractionNamed none "body" (.collection .vec (.base "Bool"))]
   syntaxPattern := [.nonTerminal "body"]
 
-def illShapedBinderLanguage : LanguageDef :=
-  LanguageDef.ofCore "IllShapedBinderControl" ["Bool"] [illShapedBinderRule] [] []
+def illShapedBinderLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "IllShapedBinderControl" ["Bool"] [illShapedBinderRule] [] []
 
 theorem validation_does_not_supply_parameter_shape :
     illShapedBinderLanguage.validate = [] ∧

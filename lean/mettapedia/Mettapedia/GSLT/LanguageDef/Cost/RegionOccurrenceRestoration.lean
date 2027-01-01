@@ -50,7 +50,7 @@ theorem sourceVariable_ne_token {size : Nat} (name : String) (slot : Fin size) :
   intro slot _member
   simpa only [beq_iff_eq] using (sourceVariable_ne_token name slot).symm
 
-variable {language : LanguageDef} {reflection : ReflectionProfile}
+variable {language : LanguageDef.Source} {reflection : ReflectionProfile}
   {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
   {occurrences : List CostRegionOccurrence}
 

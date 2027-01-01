@@ -52,11 +52,11 @@ private theorem from_stage {n : Layout} {s : Spec} {g : GrammarRule} {ps : List 
   · obtain ⟨⟨p,j⟩,_,rfl⟩ := List.mem_map.mp mem
     exact ⟨j,rfl⟩
 
-theorem return_keys_nodup (l : LanguageDef) (s : Spec) (valid : l.validate = []) : (returnKeys l s).Nodup := by
+theorem return_keys_nodup (l : LanguageDef.Source) (s : Spec) (valid : l.validate = []) : (returnKeys l s).Nodup := by
   let n := layout l
   let resumes := fun g : GrammarRule => resumeKeys n s g (slots s g)
   let ends := fun t : String => (n.ret t,n.halt t)
-  have names := LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid
+  have names := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid
   have localKeys (g : GrammarRule) : (resumes g).Nodup := by
     unfold resumes resumeKeys
     split
@@ -80,7 +80,7 @@ theorem return_keys_nodup (l : LanguageDef) (s : Spec) (valid : l.validate = [])
     obtain ⟨j,gj⟩ := from_stage second
     exact diff (frame_injective n (gi.symm.trans gj)).1
   have terminals : (l.typeNames.map ends).Nodup := by
-    apply (LanguageDef.typeNames_nodup_of_validate_eq_nil l valid).map
+    apply (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil l valid).map
     intro x y he
     simpa only [ends,Layout.ret,String.append_right_inj] using congrArg Prod.fst he
   apply List.nodup_append.mpr

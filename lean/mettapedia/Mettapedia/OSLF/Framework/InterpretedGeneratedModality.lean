@@ -29,12 +29,12 @@ open Mettapedia.OSLF.Framework.GeneratedModality (StablePath RelySatisfied)
 universe u v
 
 def RuleFires (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (rule : RewriteRule) (bindings : Bindings) : Prop :=
+    (lang : LanguageDef.Source) (rule : RewriteRule) (bindings : Bindings) : Prop :=
   Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.Step interpretation base lang
     (applyBindings bindings rule.left) (interpretation.instantiateRule lang rule bindings)
 
 def RelyPossibly (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (rule : RewriteRule) (pos : Position)
+    (lang : LanguageDef.Source) (rule : RewriteRule) (pos : Position)
     (A : String → Pattern → Prop) (B : Pattern → Prop) (term : Pattern) : Prop :=
   ∀ bindings : Bindings, RelySatisfied rule pos A bindings →
     RuleFires interpretation base lang rule bindings →
@@ -45,7 +45,7 @@ def RelyPossibly (interpretation : RuleInterpretation) (base : BasePremiseEvalua
 
 /-- The complete dependent result of one admitted filling. -/
 structure Outcome (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (rule : RewriteRule) (pos : Position) (term : Pattern)
+    (lang : LanguageDef.Source) (rule : RewriteRule) (pos : Position) (term : Pattern)
     (bindings : Bindings) (B : Pattern → Type u) where
   source : Pattern
   target : Pattern
@@ -56,7 +56,7 @@ structure Outcome (interpretation : RuleInterpretation) (base : BasePremiseEvalu
 
 /-- A supplied implementation of every admitted operational request. -/
 def RelyEvidence (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (rule : RewriteRule) (pos : Position)
+    (lang : LanguageDef.Source) (rule : RewriteRule) (pos : Position)
     (A : String → Pattern → Prop) (B : Pattern → Type u) (term : Pattern) : Type u :=
   ∀ bindings : Bindings, RelySatisfied rule pos A bindings →
     RuleFires interpretation base lang rule bindings →
@@ -64,7 +64,7 @@ def RelyEvidence (interpretation : RuleInterpretation) (base : BasePremiseEvalua
 
 /-- M-FORM changes only the predicates assigned to the actual rely variables. -/
 def relyEvidenceCongr {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-    {lang : LanguageDef} {rule : RewriteRule} {pos : Position}
+    {lang : LanguageDef.Source} {rule : RewriteRule} {pos : Position}
     {A A' : String → Pattern → Prop} {B : Pattern → Type u} {term : Pattern}
     (same : ∀ name ∈ relyVars rule.left pos, A name = A' name) :
     RelyEvidence interpretation base lang rule pos A B term ≃
@@ -85,7 +85,7 @@ def relyEvidenceCongr {interpretation : RuleInterpretation} {base : BasePremiseE
 /-- M-INTRO stores the supplied right-hand-side certificate and uses the
 checked stability theorem for the source filling. -/
 def introduce {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-    {lang : LanguageDef} {rule : RewriteRule} {pos : Position}
+    {lang : LanguageDef.Source} {rule : RewriteRule} {pos : Position}
     {A : String → Pattern → Prop} {B : Pattern → Type u} {term : Pattern}
     (stable : StablePath rule.left pos = true)
     (focus : subtermAt rule.left pos = some term)
@@ -102,7 +102,7 @@ def introduce {interpretation : RuleInterpretation} {base : BasePremiseEvaluator
 
 /-- M-STEP delivers the actual filled source, chosen target and genuine step. -/
 theorem step {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-    {lang : LanguageDef} {rule : RewriteRule} {pos : Position}
+    {lang : LanguageDef.Source} {rule : RewriteRule} {pos : Position}
     {A : String → Pattern → Prop} {B : Pattern → Type u} {term : Pattern}
     (implementation : RelyEvidence interpretation base lang rule pos A B term)
     (bindings : Bindings) (rely : RelySatisfied rule pos A bindings)
@@ -117,7 +117,7 @@ theorem step {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
 /-- M-ELIM returns the supplied witness at the actual target, without changing
 the target or replacing a dependent certificate by support. -/
 def result {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-    {lang : LanguageDef} {rule : RewriteRule} {pos : Position}
+    {lang : LanguageDef.Source} {rule : RewriteRule} {pos : Position}
     {A : String → Pattern → Prop} {B : Pattern → Type u} {term : Pattern}
     (implementation : RelyEvidence interpretation base lang rule pos A B term)
     (bindings : Bindings) (rely : RelySatisfied rule pos A bindings)
@@ -125,7 +125,7 @@ def result {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
   ⟨(implementation bindings rely fires).target, (implementation bindings rely fires).evidence⟩
 
 theorem introduce_result {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-    {lang : LanguageDef} {rule : RewriteRule} {pos : Position}
+    {lang : LanguageDef.Source} {rule : RewriteRule} {pos : Position}
     {A : String → Pattern → Prop} {B : Pattern → Type u} {term : Pattern}
     (stable : StablePath rule.left pos = true) (focus : subtermAt rule.left pos = some term)
     (implementation : ∀ bindings, RelySatisfied rule pos A bindings →
@@ -138,7 +138,7 @@ theorem introduce_result {interpretation : RuleInterpretation} {base : BasePremi
 
 /-- Predicate support of the supplied implementation is the modal specification. -/
 theorem evidence_support {interpretation : RuleInterpretation} {base : BasePremiseEvaluator}
-    {lang : LanguageDef} {rule : RewriteRule} {pos : Position}
+    {lang : LanguageDef.Source} {rule : RewriteRule} {pos : Position}
     {A : String → Pattern → Prop} {B : Pattern → Type u} {term : Pattern}
     (implementation : RelyEvidence interpretation base lang rule pos A B term) :
     RelyPossibly interpretation base lang rule pos A (fun target => Nonempty (B target)) term := by
@@ -148,7 +148,7 @@ theorem evidence_support {interpretation : RuleInterpretation} {base : BasePremi
 
 /-- The general interpretation agrees with the existing syntactic modality
 at the syntactic interpretation, including its operational premise. -/
-theorem syntactic_iff {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem syntactic_iff {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {rule : RewriteRule} {pos : Position} {A : String → Pattern → Prop}
     {B : Pattern → Prop} {term : Pattern} :
     RelyPossibly .syntactic base lang rule pos A B term ↔
@@ -159,7 +159,7 @@ theorem syntactic_iff {base : BasePremiseEvaluator} {lang : LanguageDef}
 
 /-- A live admitted firing prevents vacuous inhabitation at an empty result. -/
 theorem not_relyPossibly_empty {interpretation : RuleInterpretation}
-    {base : BasePremiseEvaluator} {lang : LanguageDef} {rule : RewriteRule}
+    {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {rule : RewriteRule}
     {pos : Position} {A : String → Pattern → Prop} {term : Pattern}
     (bindings : Bindings) (rely : RelySatisfied rule pos A bindings)
     (fires : RuleFires interpretation base lang rule bindings) :

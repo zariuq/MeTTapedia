@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 /-- Supplied arguments in the occurrence's full bound context, indexed by
 the precise dependency sort they replace. -/
-structure TypedOccurrenceArguments (language : LanguageDef)
+structure TypedOccurrenceArguments (language : LanguageDef.Source)
     (free : FreeTypeContext) (dependencies ambient locals : List TypeExpr) where
   argument : Fin dependencies.length → Pattern
   typed : ∀ index : Fin dependencies.length,
@@ -37,7 +37,7 @@ namespace TypedOccurrenceArguments
 /-- A list of authored occurrence arguments checked against the declared
 dependency sorts becomes the indexed argument family used by substitution.
 The list order is retained, including repeated occurrences of a variable. -/
-def ofForall₂ {language : LanguageDef} {free : FreeTypeContext}
+def ofForall₂ {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {arguments : List Pattern}
     (typed : List.Forall₂
@@ -56,14 +56,14 @@ def ofForall₂ {language : LanguageDef} {free : FreeTypeContext}
     simpa only [List.get_eq_getElem, Fin.getElem_fin] using
       typed.get argumentBound index.isLt
 
-def raw {language : LanguageDef} {free : FreeTypeContext}
+def raw {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     (arguments : TypedOccurrenceArguments language free
       dependencies ambient locals) : List Pattern :=
   List.ofFn arguments.argument
 
 @[simp] theorem raw_ofForall₂
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {arguments : List Pattern}
     (typed : List.Forall₂
@@ -76,7 +76,7 @@ def raw {language : LanguageDef} {free : FreeTypeContext}
   · intro index leftBound rightBound
     simp [raw, ofForall₂]
 
-theorem raw_getD {language : LanguageDef} {free : FreeTypeContext}
+theorem raw_getD {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     (arguments : TypedOccurrenceArguments language free
       dependencies ambient locals)
@@ -90,7 +90,7 @@ theorem raw_getD {language : LanguageDef} {free : FreeTypeContext}
 
 /-- The executor's concrete assignment is typed between exactly the source
 dependency-plus-ambient and target local-plus-ambient contexts. -/
-def assignment {language : LanguageDef} {free : FreeTypeContext}
+def assignment {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     (arguments : TypedOccurrenceArguments language free
       dependencies ambient locals) :
@@ -125,7 +125,7 @@ def assignment {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Every supplied argument passes the executor's scope check because its
 typing derivation carries the full local and ambient bound context. -/
-theorem raw_all_scoped {language : LanguageDef} {free : FreeTypeContext}
+theorem raw_all_scoped {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     (arguments : TypedOccurrenceArguments language free
       dependencies ambient locals) :
@@ -143,7 +143,7 @@ end TypedOccurrenceArguments
 /-- An authored typed body remains typed after the exact executable
 occurrence substitution, for arbitrary sorted dependencies and binders. -/
 theorem HasType.substituteOccurrence
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr}
     (typed : HasType language free (dependencies ++ ambient) body type)
@@ -158,7 +158,7 @@ theorem HasType.substituteOccurrence
 /-- The executable value-instantiation check returns the typed substitution
 whenever the body and every supplied argument carry their asserted types. -/
 theorem TypedOccurrenceArguments.instantiateValue?_typed
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr}
     (typed : HasType language free (dependencies ++ ambient) body type)
@@ -183,7 +183,7 @@ theorem TypedOccurrenceArguments.instantiateValue?_typed
 /-- The list stored on an authored occurrence row is sufficient to invoke
 the typed substitution law, with precisely the list used by the executor. -/
 theorem HasType.substituteOccurrenceList
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr} {arguments : List Pattern}
     (bodyTyped : HasType language free (dependencies ++ ambient) body type)
@@ -202,7 +202,7 @@ theorem HasType.substituteOccurrenceList
 /-- The same authored list passes the exact executable value-instantiation
 guard and returns the same sorted substitution term. -/
 theorem instantiateValue?_typedList
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr}
     {body : Pattern} {type : TypeExpr} {arguments : List Pattern}
     (bodyTyped : HasType language free (dependencies ++ ambient) body type)

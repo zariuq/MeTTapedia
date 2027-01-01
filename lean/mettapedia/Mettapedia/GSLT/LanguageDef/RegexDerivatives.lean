@@ -12,7 +12,7 @@ the only alphabet operation used by the derivative rules.
 
 Soundness and completeness connect these rules to the checked executable
 matcher and, through it, to independent language semantics. The raw
-`LanguageDef` presentation and its source correspondence are separate
+`LanguageDef.Source` presentation and its source correspondence are separate
 obligations; no textual parser or runtime host callback is defined here.
 -/
 

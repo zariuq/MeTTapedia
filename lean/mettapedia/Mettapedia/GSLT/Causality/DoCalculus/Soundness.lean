@@ -14,7 +14,7 @@ do-free expression reads only the observational joint.
 Rule 2 preserves that denotation when every parent of the exchanged set lies
 in the conditioned set. Rule 3 preserves it when every edge out of the deleted
 set lands in the intervention. Those are the theorems already proved for the
-g-formula. The surface rules in `LanguageDef` also carry a d-separation
+g-formula. The surface rules in `LanguageDef.Source` also carry a d-separation
 premise. The implication from that premise alone, for Pearl's full rule 2 and
 full rule 3, is not proved here.
 

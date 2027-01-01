@@ -192,14 +192,14 @@ theorem evaluate_covers {environment : Environment} {goal outer : Goal}
       | premise final event held =>
           cases held with
           | @query context relation arguments initial final rowIndex origins query =>
-              simp only [ExpansionAccepts, evaluate.eq_1, evaluatePremise.eq_1, List.not_mem_nil,
+              simp only [ExpansionAccepts, evaluate.eq_1, evaluatePremise, evaluateCall, List.not_mem_nil,
                 false_or, List.mem_singleton, exists_eq_left, TaskAccepts]
               exact ⟨Query.start_wellFormed _ _, by simp [Query.start],
                 ⟨rowIndex, final, origins, query⟩, Query.unread_start_of_valid MatchingExecution.ordinaryCursorLaws _ _ _, concludes⟩
           | @freshness context condition initial atom subject read fresh =>
               have checked := (syntactic_freshness_iff atom subject).mpr fresh
               rw [evaluate.eq_1]
-              rw [evaluatePremise.eq_2]
+              simp only [evaluatePremise, evaluateCall]
               split
               · rename_i unavailable
                 simp [read] at unavailable
@@ -740,7 +740,7 @@ theorem evaluate_premise_free_within (footprint : List String) (environment : En
         exact ⟨⟨admitted, stored⟩, Query.start_free_within footprint environment _ stored, continued⟩
       · intro answer member; cases member
   | freshness condition =>
-      simp only [Execution.evaluatePremise]
+      simp only [Execution.evaluatePremise, Execution.evaluateCall]
       split
       · constructor <;> intro item member <;> cases member
       · split

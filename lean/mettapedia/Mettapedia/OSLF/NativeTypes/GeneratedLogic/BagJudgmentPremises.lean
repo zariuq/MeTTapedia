@@ -620,11 +620,11 @@ theorem sizeOf_lt_rule {index : ℕ} {initial : Bindings} {witnesses : List Witn
 
 /-! ## Premises at canonical captures -/
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-- **A simulated step**: from any source with no set, it is matched by a step from the source's canonical form, with
 the same labels and a target with the same canonical form. -/
-def SimulatedBy (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) (step : Witness) : Prop :=
+def SimulatedBy (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef.Source) (step : Witness) : Prop :=
   ∀ {source target : Pattern}, setFree source = true → input.StepValid relEnv language source step target →
     ∃ step' target', input.StepValid relEnv language (canon source) step' target' ∧
       (∀ label : StepLabel, label.admits step = label.admits step') ∧ canon target' = canon target
@@ -832,7 +832,7 @@ theorem mem_tuple_of_matchRelationArgs : ∀ (arguments : List Pattern) {seed : 
       | _ => simp [isMetavariable] at metavariables
 
 /-- **A query over metavariables keeps captures free of sets**, in a store whose tuples have none. -/
-theorem queryResult_free {relEnv : RelationEnv} {language : LanguageDef} (tuplesFree : TuplesSetFree relEnv)
+theorem queryResult_free {relEnv : RelationEnv} {language : LanguageDef.Source} (tuplesFree : TuplesSetFree relEnv)
     {bindings result : Bindings} {relation : String} {arguments : List Pattern}
     (metavariables : arguments.all isMetavariable = true) (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
     (member : result ∈ premiseStepWithEnv relEnv language bindings (.relationQuery relation arguments)) :

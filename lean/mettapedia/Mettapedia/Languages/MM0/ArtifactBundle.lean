@@ -9,7 +9,7 @@ public import MeTTailCore.Crypto.SHA256
 Artifact export for descriptive MM0 syntax metadata.
 Exports JSON records with SHA-256 checksums.
 
-Does NOT replace MM0Lite (which is a minimal LanguageDef formalization).
+Does NOT replace MM0Lite (which is a minimal LanguageDef.Source formalization).
 This bundle is not an executable parser, a proof verifier, a language
 authority, or evidence that SemanticService hosts MM0.
 -/

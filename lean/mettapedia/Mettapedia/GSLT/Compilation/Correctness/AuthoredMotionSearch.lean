@@ -49,7 +49,7 @@ def tickets : Enumeration P.Ticket :=
   (P.invocations.sigma evidence).image (fun x => ⟨x.1,x.2.1,x.2.2⟩)
     (fun t => ⟨⟨t.invocation,t.proof,t.hints⟩,rfl⟩)
 
-variable (host : LanguageDef) (env : Engine.RelationEnv)
+variable (host : LanguageDef.Source) (env : Engine.RelationEnv)
 
 def offer (γ : P.Caller) (u : Use) : Option (Search.Offer (P.joint host env) γ) :=
   match found : Guards.request γ u with

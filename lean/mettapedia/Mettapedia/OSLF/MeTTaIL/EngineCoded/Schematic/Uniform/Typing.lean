@@ -429,7 +429,7 @@ inductive Typing where
   | occurs (kind : CollType) (element type : TypeExpr)
 
 /-- What a typing claim says about a language. -/
-def Typing.Holds (language : LanguageDef) : Typing → Prop
+def Typing.Holds (language : LanguageDef.Source) : Typing → Prop
   | .term free bound pattern type => HasType language (freeTypes free) bound pattern type
   | .arguments free bound given parameters => ArgumentsHaveTypes language (freeTypes free) bound given parameters
   | .elements free bound members type => ElementsHaveType language (freeTypes free) bound members type
@@ -597,7 +597,7 @@ def typingRules (terms : List Signature) : Rules Typing TypingLabel
 
 section Soundness
 
-variable (language : LanguageDef)
+variable (language : LanguageDef.Source)
 
 theorem term_sound {free : List (String × TypeExpr)} {bound : List TypeExpr} {type : TypeExpr}
     {label : TypingLabel} {premises : List Typing} :
@@ -851,7 +851,7 @@ theorem occurs_complete {terms : List Signature} {kind : CollType} {element type
 
 mutual
 
-theorem term_complete (language : LanguageDef) {free : List (String × TypeExpr)} {bound : List TypeExpr}
+theorem term_complete (language : LanguageDef.Source) {free : List (String × TypeExpr)} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : HasType language (freeTypes free) bound pattern type) :
     Derivable (typingRules (language.terms.map signature)) (.term free bound pattern type) := by
   cases typed with
@@ -873,7 +873,7 @@ theorem term_complete (language : LanguageDef) {free : List (String × TypeExpr)
         (by simp [List.getElem?_map, found]) ((bareElement_iff rule kind element).mpr ⟨name, shape⟩)
         (elements_complete language typedElements)
 
-theorem arguments_complete (language : LanguageDef) {free : List (String × TypeExpr)} {bound : List TypeExpr}
+theorem arguments_complete (language : LanguageDef.Source) {free : List (String × TypeExpr)} {bound : List TypeExpr}
     {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language (freeTypes free) bound arguments parameters) :
     Derivable (typingRules (language.terms.map signature)) (.arguments free bound arguments parameters) := by
@@ -883,7 +883,7 @@ theorem arguments_complete (language : LanguageDef) {free : List (String × Type
       exact derivable_arguments_cons fits typedParameter (term_complete language typedArgument)
         (arguments_complete language typedArguments)
 
-theorem elements_complete (language : LanguageDef) {free : List (String × TypeExpr)} {bound : List TypeExpr}
+theorem elements_complete (language : LanguageDef.Source) {free : List (String × TypeExpr)} {bound : List TypeExpr}
     {elements : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType language (freeTypes free) bound elements type) :
     Derivable (typingRules (language.terms.map signature)) (.elements free bound elements type) := by
@@ -895,7 +895,7 @@ theorem elements_complete (language : LanguageDef) {free : List (String × TypeE
 end
 
 /-- **Typing evidence is complete**: every claim that holds is derivable. -/
-theorem typing_complete (language : LanguageDef) : ∀ claim : Typing, claim.Holds language →
+theorem typing_complete (language : LanguageDef.Source) : ∀ claim : Typing, claim.Holds language →
     Derivable (typingRules (language.terms.map signature)) claim
   | .term _ _ _ _, typed => term_complete language typed
   | .arguments _ _ _ _, typed => arguments_complete language typed
@@ -903,12 +903,12 @@ theorem typing_complete (language : LanguageDef) : ∀ claim : Typing, claim.Hol
   | .occurs _ _ _, occurs => occurs_complete occurs
 
 /-- **Exactly the true typing claims are derivable.** -/
-theorem typing_iff (language : LanguageDef) (claim : Typing) :
+theorem typing_iff (language : LanguageDef.Source) (claim : Typing) :
     Derivable (typingRules (language.terms.map signature)) claim ↔ claim.Holds language :=
   ⟨typing_sound language, typing_complete language claim⟩
 
 /-- Whatever context types the free names of a pattern, a finite list typing them does as well. -/
-theorem term_iff (language : LanguageDef) (bound : List TypeExpr) (pattern : Pattern) (type : TypeExpr) :
+theorem term_iff (language : LanguageDef.Source) (bound : List TypeExpr) (pattern : Pattern) (type : TypeExpr) :
     (∃ free, HasType language free bound pattern type) ↔
       ∃ free, Derivable (typingRules (language.terms.map signature)) (.term free bound pattern type) := by
   constructor
@@ -919,7 +919,7 @@ theorem term_iff (language : LanguageDef) (bound : List TypeExpr) (pattern : Pat
     exact ⟨freeTypes free, typing_sound language derivable⟩
 
 /-- A bound variable has the type its context gives it; with an empty context it has none. -/
-theorem typing_examples (language : LanguageDef) :
+theorem typing_examples (language : LanguageDef.Source) :
     Derivable (typingRules (language.terms.map signature)) (.term [] [.base "A"] (.bvar 0) (.base "A")) ∧
       ¬ Derivable (typingRules (language.terms.map signature)) (.term [] [] (.bvar 0) (.base "A")) := by
   refine ⟨derivable_bvar rfl, fun derivable => ?_⟩

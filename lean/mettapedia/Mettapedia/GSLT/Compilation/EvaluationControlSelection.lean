@@ -99,12 +99,12 @@ theorem ControlShape.admits_of_match (shape : ControlShape) (rule : RewriteRule)
 
 /-- Every wildcard and every compatible constructor prefix stays in the
 candidate list. Only a singleton, premise-free result is certified. -/
-def ControlShape.select? (shape : ControlShape) (l : LanguageDef) : Option RewriteRule :=
+def ControlShape.select? (shape : ControlShape) (l : LanguageDef.Source) : Option RewriteRule :=
   match l.rewrites.filter (fun r => shape.admits r.left) with
   | [r] => if r.premises.isEmpty then some r else none
   | _ => none
 
-theorem ControlShape.sole {q : ControlShape} {l : LanguageDef} {r : RewriteRule}
+theorem ControlShape.sole {q : ControlShape} {l : LanguageDef.Source} {r : RewriteRule}
     (sel : q.select? l = some r) :
     l.rewrites.filter (fun row => q.admits row.left) = [r] ∧ r.premises = [] := by
   unfold select? at sel
@@ -116,7 +116,7 @@ theorem ControlShape.sole {q : ControlShape} {l : LanguageDef} {r : RewriteRule}
 
 /-- This is inversion for the entire reference step of the actual language,
 including competitors with declared binders and competitors with premises. -/
-theorem ControlShape.step_iff {q : ControlShape} {l : LanguageDef} {r : RewriteRule}
+theorem ControlShape.step_iff {q : ControlShape} {l : LanguageDef.Source} {r : RewriteRule}
     (sel : q.select? l = some r) (env : RelationEnv) (xs : List Pattern) (other out : Pattern) :
     Fixed.Step env l (q.input xs other) out ↔ Fires r (q.input xs other) out := by
   obtain ⟨rows,emp⟩ := q.sole sel
@@ -142,13 +142,13 @@ def OperandView.shape {arity : Nat} {avoid : List String} : OperandView arity av
 /-- Certify the unique candidate in an actual read language against an
 ordered operand layout and its proposed next layout. The rule's inferred
 type context may differ from the raw control schema. -/
-def selectsLayout {arity : Nat} {avoid : List String} (l : LanguageDef) (name : String) (s t : OperandView arity avoid) : Bool :=
+def selectsLayout {arity : Nat} {avoid : List String} (l : LanguageDef.Source) (name : String) (s t : OperandView arity avoid) : Bool :=
   (s.shape.select? l).any (fun r => {r with typeContext := []} == controlRule name [] s.schema t.schema)
 
 /-- The complete language step, for every input operand and continuation
 and arbitrary proposed output. The certificate checks only constructor
 shapes and rule syntax. -/
-theorem step_layout_iff {arity : Nat} {avoid : List String} {l : LanguageDef} {name : String} {s t : OperandView arity avoid}
+theorem step_layout_iff {arity : Nat} {avoid : List String} {l : LanguageDef.Source} {name : String} {s t : OperandView arity avoid}
     (checked : selectsLayout l name s t = true) (env : RelationEnv) (args : Fin arity → Pattern)
     (k out : Pattern) :
     Fixed.Step env l (s.render args k) out ↔ out = t.render args k := by
@@ -170,7 +170,7 @@ the unique whole-program successor. -/
 theorem step_focus_iff (n : Layout) (spec : Mettapedia.GSLT.Control.AuthoredEvaluation.Spec)
     (g : GrammarRule) (p : OperandSlot) (rest : List Nat) (active : g.label ∉ spec.values)
     (order : spec.order g.label = p.index :: rest) (read : readSlot g p.index = .ok p)
-    (fits : p.index < g.params.length) {l : LanguageDef}
+    (fits : p.index < g.params.length) {l : LanguageDef.Source}
     (checked : selectsLayout l (n.stem ++ "Focus_" ++ g.label) (whole (n.eval g.category) g n.forbidden)
       (atSlot n (n.eval p.sort) g 0 p fits) = true)
     (env : RelationEnv) (args : Fin g.params.length → Pattern) (k out : Pattern) :
@@ -196,7 +196,7 @@ theorem step_advance_iff (n : Layout) (spec : Mettapedia.GSLT.Control.AuthoredEv
     (v : spec.declaration.signature.Value ()) (p q : OperandSlot) (head : f.1.con = g.label)
     (here : (spec.order g.label)[f.1.index]? = some p.index)
     (next : (spec.order g.label)[f.1.index+1]? = some q.index) (read : readSlot g q.index = .ok q)
-    (hp : p.index < g.params.length) (hq : q.index < g.params.length) {l : LanguageDef}
+    (hp : p.index < g.params.length) (hq : q.index < g.params.length) {l : LanguageDef.Source}
     (checked : selectsLayout l (n.stem ++ "Resume_" ++ g.label ++ "_" ++ toString f.1.index)
       (atSlot n (n.ret p.sort) g f.1.index p hp) (atSlot n (n.eval q.sort) g (f.1.index+1) q hq) = true)
     (env : RelationEnv) (args : Fin g.params.length → Pattern) (k out : Pattern)
@@ -212,7 +212,7 @@ theorem step_finish_iff (n : Layout) (spec : Mettapedia.GSLT.Control.AuthoredEva
     (wf : spec.declaration.WellFormed) (g : GrammarRule) (f : spec.declaration.signature.Frame () ())
     (v : spec.declaration.signature.Value ()) (p : OperandSlot) (head : f.1.con = g.label)
     (here : (spec.order g.label)[f.1.index]? = some p.index) (last : (spec.order g.label)[f.1.index+1]? = none)
-    (hp : p.index < g.params.length) {l : LanguageDef}
+    (hp : p.index < g.params.length) {l : LanguageDef.Source}
     (checked : selectsLayout l (n.stem ++ "Resume_" ++ g.label ++ "_" ++ toString f.1.index)
       (atSlot n (n.ret p.sort) g f.1.index p hp) (whole (n.reduce g.category) g n.forbidden) = true)
     (env : RelationEnv) (args : Fin g.params.length → Pattern) (k out : Pattern)
@@ -229,7 +229,7 @@ theorem step_finish_iff (n : Layout) (spec : Mettapedia.GSLT.Control.AuthoredEva
 
 /-- The selected eta-expanded value rule determines every step from this control shape with a
 label-free abstraction at its operand. -/
-theorem step_arrow_iff {n : Layout} {sort head : String} {l : LanguageDef} {r : RewriteRule}
+theorem step_arrow_iff {n : Layout} {sort head : String} {l : LanguageDef.Source} {r : RewriteRule}
     (sel : (ControlShape.first (n.eval sort) head).select? l = some r)
     (read : readsArrowValue n sort head r = true) (env : RelationEnv) (body k out : Pattern) :
     Fixed.Step env l (.apply (n.eval sort) [.apply head [.lambda none body], k]) out ↔

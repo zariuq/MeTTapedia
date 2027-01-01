@@ -3,9 +3,9 @@ module
 public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
-# Relational MeTTa projection of LanguageDef inference rules
+# Relational MeTTa projection of LanguageDef.Source inference rules
 
-Renders the inference rules of a constructor-only `LanguageDef`
+Renders the inference rules of a constructor-only `LanguageDef.Source`
 calculus language definition as an EXECUTABLE MeTTa relational program: one ordered equation
 per rule, judgment applications as ordinary applications, metavariables as
 MeTTa variables, and premises as a `let`-chain over the private derivation

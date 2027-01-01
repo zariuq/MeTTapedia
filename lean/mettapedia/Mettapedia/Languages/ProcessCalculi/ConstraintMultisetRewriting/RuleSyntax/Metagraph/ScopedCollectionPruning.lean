@@ -28,7 +28,7 @@ open CollectionMovement ContextualMemberTransfer ScopedCollectionMovement
 open CollectionRoutes (Selector)
 open Publication
 
-private theorem typed_sublist {lang : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+private theorem typed_sublist {lang : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {xs ys : List Pattern} {ty : TypeExpr} (part : List.Sublist ys xs)
     (typed : ElementsHaveType lang free bound xs ty) : ElementsHaveType lang free bound ys ty := by
   induction part with
@@ -36,7 +36,7 @@ private theorem typed_sublist {lang : LanguageDef} {free : FreeTypeContext} {bou
   | cons _ _ ih => cases typed with | cons _ tail => exact ih tail
   | cons_cons _ _ ih => cases typed with | cons head tail => exact .cons head (ih tail)
 
-theorem take_keeps_type {lang : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem take_keeps_type {lang : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {p : Pattern} {ty : TypeExpr} {selector : Selector} {pick : Pick} (hit : pick ∈ take p selector)
     (typed : HasType lang free bound p ty) :
     HasType lang free bound pick.remaining ty := by
@@ -67,7 +67,7 @@ private theorem param_unchanged (ctx : OneHoleContext) (param : TermParam)
   | multiLambda _ names _ => cases names <;> cases param <;> rfl
   | _ => cases param <;> rfl
 
-private theorem representation_unchanged (lang : LanguageDef) (ctx : OneHoleContext) (frames : List TypingFrame)
+private theorem representation_unchanged (lang : LanguageDef.Source) (ctx : OneHoleContext) (frames : List TypingFrame)
     (kind : CollType) (xs ys : List Pattern) :
     replacementRepresentations? lang ctx frames (.collection kind xs none) =
       replacementRepresentations? lang ctx frames (.collection kind ys none) := by
@@ -92,7 +92,7 @@ private theorem representation_unchanged (lang : LanguageDef) (ctx : OneHoleCont
 /-- Only use this shortcut with evidence for the original site. A
 raw scope depth or a prior result from a no-longer-reached root is
 not an admission certificate. -/
-theorem source_replacement_admitted {lang : LanguageDef} {free : FreeTypeContext}
+theorem source_replacement_admitted {lang : LanguageDef.Source} {free : FreeTypeContext}
     {perm : OperationalPermissions} {bound : List TypeExpr} {sort : TypeExpr} {host : Pattern} {pt : SiteData}
     (entry : Licensed lang free perm bound sort host pt) {select : Selector} {pick : Pick}
     (picked : pick ∈ take pt.focus select) :
@@ -112,7 +112,7 @@ theorem source_replacement_admitted {lang : LanguageDef} {free : FreeTypeContext
   rw [out] at typ
   simp [TypedMemberPublication.allowed,objects,checkHasType_complete_of_object typ objects,accepts]
 
-variable {O : Type} {lang : LanguageDef} {free : FreeTypeContext}
+variable {O : Type} {lang : LanguageDef.Source} {free : FreeTypeContext}
   {perm : OperationalPermissions} {s : Store O}
 
 /-- The retained source evidence avoids rechecking the remaining

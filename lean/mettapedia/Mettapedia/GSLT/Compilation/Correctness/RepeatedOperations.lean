@@ -32,7 +32,7 @@ open Relation (TransGen ReflTransGen)
 
 namespace Copies
 
-private theorem each {env : Engine.RelationEnv} {l : Syntax.LanguageDef} {T : Theory}
+private theorem each {env : Engine.RelationEnv} {l : Syntax.LanguageDef.Source} {T : Theory}
     {σ τ : Assignment} (op : String)
     (same : ∀ i, (generate .schematic env l T).r (σ i) (τ i)) (js : List Nat)
     (pre : List Pattern) :
@@ -77,7 +77,7 @@ namespace Specification
 
 variable (f : Specification)
 
-def verifyCopies (l k : Syntax.LanguageDef) :=
+def verifyCopies (l k : Syntax.LanguageDef.Source) :=
   f.images.all Control.OperatorTemplates.Repetition.complete && f.groups l k &&
   reads f.images f.positions l k && laws f.images f.equations l k && NoAlgebras l
 

@@ -28,7 +28,7 @@ open TypedFirings (compile)
 open ScopedPremiseCorrespondence (answer)
 open OpenTypingSearch (Test)
 
-variable {L K : LanguageDef} {S : Sites L} {T : Sites K}
+variable {L K : LanguageDef.Source} {S : Sites L} {T : Sites K}
     {E F : RelationEnv} {X Y : Setoid Pattern} {I J : Type}
 
 def branch (env : RelationEnv) (sites : Sites L) (policy : Columns)
@@ -62,7 +62,7 @@ theorem accepted_iff (f : Image) (site : S.Site → T.Site) (E F : RelationEnv) 
 
 abbrev index (S : Sites L) (i : S.Site) := (S.index i).val
 
-def Run (E : RelationEnv) (L : LanguageDef) (X : Setoid Pattern)
+def Run (E : RelationEnv) (L : LanguageDef.Source) (X : Setoid Pattern)
     (x : Pattern) (w : Witness) (y : Pattern) (p : ConversionReads.Ports) :=
   Recorded E L X (.call (.inl x)) (answer (w,y)) p
 

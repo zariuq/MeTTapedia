@@ -50,7 +50,7 @@ def etaRule : RewriteRule where
   left := .apply "eta" [.fvar "F"]
   right := .lambda (some "x") (.apply "app" [.fvar "F", .bvar 0])
 
-def etaLang : LanguageDef where
+def etaLang : LanguageDef.Source where
   name := "eta"
   types := []
   terms := []
@@ -207,7 +207,7 @@ def lamEtaRule : RewriteRule where
   left := .lambda (some "z") (.fvar "F")
   right := .lambda (some "z") (.lambda (some "y") (.apply "app" [.fvar "F", .bvar 0]))
 
-def lamEtaLang : LanguageDef where
+def lamEtaLang : LanguageDef.Source where
   name := "eta-under-lambda"
   types := []
   terms := []

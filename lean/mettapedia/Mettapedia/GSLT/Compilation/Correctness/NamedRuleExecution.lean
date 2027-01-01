@@ -43,7 +43,7 @@ theorem declarations (p : NamedPresentation) :
   simp only [List.map_map,Function.comp_def,declaration]
 
 theorem literal {env : RelationEnv} (service : Independent env)
-    {l k : LanguageDef} (rules : l.rewrites.map rule = k.rewrites.map rule)
+    {l k : LanguageDef.Source} (rules : l.rewrites.map rule = k.rewrites.map rule)
     {s u : Pattern} (same : s.AlphaEquiv u) {w : Witness} {t : Pattern}
     (valid : StepValid env l s w t) :
     ∃ w' t', StepValid env k u w' t' ∧ witness w = witness w' ∧ t.AlphaEquiv t' := by
@@ -57,7 +57,7 @@ def observations (steps : Witness → Pattern → Prop) : Set (Witness × Patter
   {z | ∃ w t, steps w t ∧ (witness w,t.eraseBinderMetadata) = z}
 
 theorem observations_eq {env : RelationEnv} (service : Independent env)
-    {l k : LanguageDef} (rules : l.rewrites.map rule = k.rewrites.map rule)
+    {l k : LanguageDef.Source} (rules : l.rewrites.map rule = k.rewrites.map rule)
     {s u : Pattern} (same : s.AlphaEquiv u) :
     observations (fun w t => StepValid env l s w t) =
       observations (fun w t => StepValid env k u w t) := by

@@ -152,7 +152,7 @@ def descend : RewriteRule :=
     left := wrap (.fvar "old"), right := wrap (.fvar "new") }
 
 /-- The presentation of the contextual example with the given rules. -/
-def withRules (rules : List RewriteRule) : LanguageDef := { language with rewrites := rules }
+def withRules (rules : List RewriteRule) : LanguageDef.Source := { language with rewrites := rules }
 
 theorem union_is_example : withRules ([root] ++ [descend]) = language := rfl
 
@@ -199,7 +199,7 @@ theorem steps_of_union_not_union :
   · exact descend_part_stuck _ stuck
 
 /-- The black box of part `i` relates encoded terms by the steps of that part. -/
-def boxRelations (parts : List LanguageDef) : Relations :=
+def boxRelations (parts : List LanguageDef.Source) : Relations :=
   fun name arguments value => ∃ language ∈ parts[name]?, ∃ s t,
     arguments = [encode s] ∧ value = encode t ∧ Step base language s t
 
@@ -256,18 +256,18 @@ theorem lowerRules_append (inputs : String → ℕ → Bool) {first second : Lis
 
 /-- Compiling the union of two rule lists over one presentation gives the
 concatenation of the two compiled programs. -/
-theorem compile_union (inputs : String → ℕ → Bool) (language : LanguageDef)
+theorem compile_union (inputs : String → ℕ → Bool) (language : LanguageDef.Source)
     {first second : List RewriteRule} {firstRules secondRules : List (RuleWithCondition ℕ Tm)}
     (one : compile inputs { language with rewrites := first } = .ok firstRules)
     (two : compile inputs { language with rewrites := second } = .ok secondRules) :
     compile inputs { language with rewrites := first ++ second } = .ok (firstRules ++ secondRules) := by
   unfold compile at one two ⊢
   by_cases guard : (language.equations.isEmpty && !language.hasAlgebraDeclarations) = true
-  · simp only [LanguageDef.hasAlgebraDeclarations] at guard
-    simp only [LanguageDef.hasAlgebraDeclarations, guard, ite_true] at one two ⊢
+  · simp only [LanguageDef.Source.hasAlgebraDeclarations] at guard
+    simp only [LanguageDef.Source.hasAlgebraDeclarations, guard, ite_true] at one two ⊢
     exact lowerRules_append inputs one two
-  · simp only [LanguageDef.hasAlgebraDeclarations] at guard
-    simp only [LanguageDef.hasAlgebraDeclarations, guard] at one
+  · simp only [LanguageDef.Source.hasAlgebraDeclarations] at guard
+    simp only [LanguageDef.Source.hasAlgebraDeclarations, guard] at one
     cases one
 
 end Mettapedia.GSLT.Compilation.BlackBoxHosting

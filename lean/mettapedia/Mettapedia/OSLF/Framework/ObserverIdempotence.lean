@@ -41,7 +41,7 @@ set_option autoImplicit false
 /-- The original signature's operations remain authored operations of the
 extension, since the extension retains the authored grammar and only adjoins to
 it. -/
-theorem authored_in_extension (lang : LanguageDef) (cut : CollType)
+theorem authored_in_extension (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) {names : List String}
     (namesAuthored : ∀ name ∈ names, name ∈ lang.terms.map GrammarRule.label) :
     ∀ name ∈ names,
@@ -56,7 +56,7 @@ twice-extended theories produce the same reducts -- conditional on the second
 round's vocabulary being fresh for the first-extended theory, which is decidable
 and can fail. -/
 theorem rewriteAt_eq_of_second_extension
-    (lang : LanguageDef) (cut : CollType) (opened secondOpened : List String)
+    (lang : LanguageDef.Source) (cut : CollType) (opened secondOpened : List String)
     {names : List String}
     (namesAuthored : ∀ name ∈ names, name ∈ lang.terms.map GrammarRule.label)
     (freshSecond :
@@ -78,7 +78,7 @@ original theory, its extension and the extension of its extension all produce th
 same reducts on a term of the original signature.  So the instruments are added
 once; adding them again is inert where the authored vocabulary lives. -/
 theorem rewriteAt_eq_of_two_extensions
-    (lang : LanguageDef) (cut : CollType) (opened secondOpened : List String)
+    (lang : LanguageDef.Source) (cut : CollType) (opened secondOpened : List String)
     {names : List String}
     (namesAuthored : ∀ name ∈ names, name ∈ lang.terms.map GrammarRule.label)
     (freshFirst : AdministrativeFresh lang opened)
@@ -143,14 +143,14 @@ calibrate against is the one it started with, unchanged and unrenamed. -/
 /-- **The extension retains the authored equations exactly.**  Not one is
 dropped, added or rewritten, so there is no gap between the theory being
 calibrated and the theory calibrating it. -/
-theorem equations_preserved (lang : LanguageDef) (cut : CollType)
+theorem equations_preserved (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) :
     (observerExtension lang cut opened).equations = lang.equations := rfl
 
 /-- **And the authored sorts, grammar and rules survive as prefixes.**  The
 extension only appends, so every authored declaration is still present, in
 order, under its own name. -/
-theorem authored_retained (lang : LanguageDef) (cut : CollType)
+theorem authored_retained (lang : LanguageDef.Source) (cut : CollType)
     (opened : List String) :
     lang.types <+: (observerExtension lang cut opened).types
       ∧ lang.terms <+: (observerExtension lang cut opened).terms

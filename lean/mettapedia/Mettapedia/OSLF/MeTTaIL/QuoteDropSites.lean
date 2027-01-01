@@ -97,7 +97,7 @@ theorem matchesParameterRepresentation?_forward {parameter : TermParam} {left ri
 
 /-- **The replacement check survives forward chains** of the target and the normal form of the
 context. -/
-theorem replacementRepresentations?_forward {language : LanguageDef} :
+theorem replacementRepresentations?_forward {language : LanguageDef.Source} :
     ∀ (context : OneHoleContext) (frames : List TypingFrame) {target target' : Pattern},
       QuoteDropForward declaration target target' →
       replacementRepresentations? language context frames target = true →
@@ -158,7 +158,7 @@ theorem replacementRepresentations?_forward {language : LanguageDef} :
 
 /-! ## Typing of normal lists -/
 
-variable {language : LanguageDef} {free : FreeTypeContext}
+variable {language : LanguageDef.Source} {free : FreeTypeContext}
 
 theorem argumentsHaveTypes_normal (typedPresentation : QuoteDropTyped language declaration) {bound : List TypeExpr} :
     ∀ {arguments : List Pattern} {parameters : List TermParam},

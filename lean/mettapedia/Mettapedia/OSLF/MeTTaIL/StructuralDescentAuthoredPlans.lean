@@ -27,7 +27,7 @@ namespace Mettapedia.OSLF.MeTTaIL.StructuralDescent.AuthoredPlans
 open Mettapedia.OSLF.MeTTaIL.Syntax GeneralPremise GeneralExecutionAdmission
 open StructuralDescent.Controls
 
-def snapshot (language : LanguageDef) : Snapshot where
+def snapshot (language : LanguageDef.Source) : Snapshot where
   language := language
   freeTypes := []
   provider := {signatures := [], rows := []}
@@ -176,7 +176,7 @@ theorem partrec_plan_complete : partrecPlan.complete = true := by
     Mettapedia.Languages.PartrecMachine.partrecMachine_validate_eq_nil,
     List.isEmpty_nil, ite_true]
   simp +decide [List.zipIdx, selectedRules, selected, rootPermissions,
-    Mettapedia.Languages.PartrecMachine.partrecMachine, LanguageDef.ofCore,
+    Mettapedia.Languages.PartrecMachine.partrecMachine, LanguageDef.Source.ofRows,
     Mettapedia.Languages.PartrecMachine.rewrites,
     GeneralRuleBindingInference.compile?, GeneralRuleBindingInference.rootInput,
     GeneralRuleBindingInference.rootArguments, GeneralRuleBindingInference.rootDeclared,

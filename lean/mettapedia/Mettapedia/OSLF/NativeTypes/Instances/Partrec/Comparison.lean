@@ -64,7 +64,7 @@ open Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
   exact ⟨checked.1.1.1.1, checked.1.1.1.2, checked.1.1.2,
     checkHasType_sound checked.1.2, checkHasType_sound checked.2⟩
 
- theorem rootOnly_site {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+ theorem rootOnly_site {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {source : Pattern} {site : SiteData}
     (licensed : Licensed language free .rootOnly bound type source site) :
     site = SiteData.here bound type source := by

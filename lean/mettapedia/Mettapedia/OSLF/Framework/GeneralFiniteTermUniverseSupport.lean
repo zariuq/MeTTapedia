@@ -66,12 +66,12 @@ theorem terms_supported (alphabet : Alphabet) (indexBound budget : Nat) (pattern
           (by intro child occurs; exact ih child (rows_members _ _ _ rowMember child occurs))
 
 theorem typedUniverse_supported (alphabet : Alphabet) (indexBound budget : Nat)
-    (language : LanguageDef) (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext)
+    (language : LanguageDef.Source) (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern)
     (member : pattern ∈ typedUniverse alphabet indexBound budget language free bound expected) :
     Supported alphabet pattern := terms_supported alphabet indexBound budget pattern (List.mem_filter.mp member).1
 
-theorem sourceUniverse_supported (language : LanguageDef)
+theorem sourceUniverse_supported (language : LanguageDef.Source)
     (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (providerTerms : List Pattern) (pattern : Pattern)
     (member : pattern ∈ sourceUniverse language free bound expected source providerTerms) :

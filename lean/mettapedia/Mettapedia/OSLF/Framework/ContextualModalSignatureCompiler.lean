@@ -398,7 +398,7 @@ validator.  Validation is transported from the independently checked grouped
 specification through the explicit constructor-permutation certificate. -/
 theorem definition_language_validate {source : ValidatedLanguageDef}
     (demand : SelectedNativeTypeFoundation.Demand source) :
-    (definition demand).toLanguageDef.validate = [] := by
+    (definition demand).toSource.validate = [] := by
   apply (definition_constructorPermutation_grouped demand).symm
     |>.target_validate_of_constructorOnly
   · simp [ContextualModalExtension.language,

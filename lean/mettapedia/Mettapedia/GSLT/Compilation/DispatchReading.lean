@@ -180,7 +180,7 @@ private theorem frame (plain : r.bindings = none) (i : Inputs) :
 
 private theorem next (p : Pattern) (i : Inputs) : i.next ⟨p,none,0⟩ = ⟨p,none,0⟩ := by cases i <;> rfl
 
-variable {l : LanguageDef} {env : Engine.RelationEnv} {i : Inputs}
+variable {l : LanguageDef.Source} {env : Engine.RelationEnv} {i : Inputs}
   (closed : l.rewrites.all (ruleClosed a)) (j : Inputs)
 
 mutual

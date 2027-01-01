@@ -24,7 +24,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationInstance EquationIns
   EquationContextStep EquationEquiv keepsPlace keepsPlace_parts declaredInstanceAt_iff_applyEquationAt)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule)
 
-variable {relEnv : RelationEnv} {language : LanguageDef}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source}
 
 /-- **On unconditional equations, the engine's instances are the authored ones.** -/
 theorem authoredEquation_iff (unconditional : UnconditionalEquations language) {source target : Pattern} :
@@ -196,8 +196,8 @@ def lift : Equation where
   left := .apply "Wrap" [.fvar "x"]
   right := .apply "Abs" [.lambda none (.fvar "x")]
 
-def equational : LanguageDef :=
-  { LanguageDef.empty "equational" with
+def equational : LanguageDef.Source :=
+  { LanguageDef.Source.empty "equational" with
     types := [{ name := "T" }], terms := [pairRule, absRule, unary "Wrap", nullary "A", nullary "B"],
     equations := [swap, lift] }
 

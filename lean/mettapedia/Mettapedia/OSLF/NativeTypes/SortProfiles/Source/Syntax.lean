@@ -28,22 +28,22 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.UniversalAlgebra
 open ModalHypercube (HSort)
 
-def declaration (language : LanguageDef) (index : Fin language.terms.length) : GrammarRule :=
+def declaration (language : LanguageDef.Source) (index : Fin language.terms.length) : GrammarRule :=
   language.terms[index]
 
-def operation (language : LanguageDef) (index : Fin language.terms.length) :
+def operation (language : LanguageDef.Source) (index : Fin language.terms.length) :
     (Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.signature language).Operation :=
   Mettapedia.OSLF.NativeTypes.SortProfiles.Derived.constructorOperation language (declaration language index)
     (List.getElem_mem _)
 
-inductive Code (language : LanguageDef) where
+inductive Code (language : LanguageDef.Source) where
   | variableCode (index : Nat)
   | constructor (index : Fin language.terms.length)
       (arguments : Fin (declaration language index).params.length → Code language)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
-abbrev Profile (language : LanguageDef) :=
+abbrev Profile (language : LanguageDef.Source) :=
   Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.signature language)
 
 def Code.carrier? (carriers : Nat → TypeExpr) : Code language → Option TypeExpr

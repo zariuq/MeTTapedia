@@ -87,7 +87,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `CCSRep.module`, read from its module source. -/
-def ccsRep : LanguageDef := module_language_view% CCSRep.language.toOption
+def ccsRep : LanguageDef.Source := module_language_view% CCSRep.language.toOption
 
 theorem ccsRep_loaded : CCSRep.language.toOption = some ccsRep := by kernel_reflexivity
 
@@ -98,7 +98,7 @@ def ccsRepSignatures : List LogicRelationDecl :=
 theorem ccsRep_signatures : CCSRep.relations.toOption = some ccsRepSignatures := by kernel_reflexivity
 
 /-- The canonical presentation of `ccsRep`, its binders' display names erased. -/
-def ccsRepCanonical : LanguageDef := module_language_view% (some ccsRep.eraseBinderMetadata)
+def ccsRepCanonical : LanguageDef.Source := module_language_view% (some ccsRep.eraseBinderMetadata)
 
 theorem ccsRep_canonical : ccsRep.eraseBinderMetadata = ccsRepCanonical := by decide_cbv
 

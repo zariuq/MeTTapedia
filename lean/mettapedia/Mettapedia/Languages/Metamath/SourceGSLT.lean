@@ -13,7 +13,7 @@ open Mettapedia.GSLT.LanguageDef
 This module owns the declarative source grammar used to derive runnable
 parser artifacts and generic grammar-inference presentations. Concrete
 lexical syntax must be represented through ordinary GSLT data rather than
-privileged fields on `LanguageDef`.
+privileged fields on `LanguageDef.Source`.
 -/
 
 namespace Mettapedia.Languages.Metamath.SourceGSLT
@@ -49,9 +49,9 @@ def lexicalDeclarations : List LexicalDeclaration :=
 /-! ## Authored concrete lexical policy
 
 These finite codepoint sets are the concrete-syntax extension of the
-structural `LanguageDef`.  They live beside the structural root so that the
+structural `LanguageDef.Source`.  They live beside the structural root so that the
 parser exporter and the certificate checker consume the same authored data.
-The generic `LanguageDef` remains free of lexer-specific fields.
+The generic `LanguageDef.Source` remains free of lexer-specific fields.
 -/
 
 def integersFrom (first count : Nat) : List Nat :=
@@ -288,7 +288,7 @@ def sourceProductions : List GrammarRule :=
      parameter "rest" outerDatabaseSort]
     [.nonTerminal "statement", .nonTerminal "rest"]]
 
-def sourceGrammar : LanguageDef :=
+def sourceGrammar : LanguageDef.Source :=
   { name := "metamath-source-v0"
     types :=
       [labelTokenSort, symbolTokenSort, proofLabelTokenSort,

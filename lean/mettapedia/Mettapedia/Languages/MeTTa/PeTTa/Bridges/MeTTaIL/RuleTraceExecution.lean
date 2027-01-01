@@ -71,7 +71,7 @@ theorem providerEnv_firstOrder (rows : List ProviderRow)
 
 section Paths
 
-variable (state : State) (language : LanguageDef) (types terms : Term)
+variable (state : State) (language : LanguageDef.Source) (types terms : Term)
   (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
   (rows : List ProviderRow)
 
@@ -170,7 +170,7 @@ end Paths
 
 section Batches
 
-variable (state : State) (language : LanguageDef) (types terms : Term)
+variable (state : State) (language : LanguageDef.Source) (types terms : Term)
   (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
   (rows : List ProviderRow)
 
@@ -281,25 +281,25 @@ namespace Selection
 
 /-- An ordinal identifies one physical occurrence in the complete canonical
 frontier. Equal reduct values remain distinct possible receipts. -/
-abbrev Edge (language : LanguageDef) (rows : List ProviderRow)
+abbrev Edge (language : LanguageDef.Source) (rows : List ProviderRow)
     (before after : PatternPlan) :=
   { index : Nat //
     (rewriteStepWithPremisesUsing (providerEnv rows) language before.erase)[index]? = some after.erase }
 
 /-- Receipt-bearing paths reuse the existing proof-relevant route carrier. -/
-abbrev Path (language : LanguageDef) (rows : List ProviderRow) (source target : PatternPlan) :=
+abbrev Path (language : LanguageDef.Source) (rows : List ProviderRow) (source target : PatternPlan) :=
   Route (Edge language rows) source target
 
-def receipts {language : LanguageDef} {rows : List ProviderRow} {source target : PatternPlan}
+def receipts {language : LanguageDef.Source} {rows : List ProviderRow} {source target : PatternPlan}
     (path : Path language rows source target) : List Nat := Route.trace (fun edge => edge.val) path
 
-theorem receipts_length {language : LanguageDef} {rows : List ProviderRow} {source target : PatternPlan}
+theorem receipts_length {language : LanguageDef.Source} {rows : List ProviderRow} {source target : PatternPlan}
     (path : Path language rows source target) : (receipts path).length = path.length :=
   Route.trace_length _ path
 
 /-- At a fixed source, a frontier ordinal determines its reduct and its edge
 evidence. This concerns positions, independently of reduct equality. -/
-theorem edge_receipt_injective (language : LanguageDef) (rows : List ProviderRow) (source : PatternPlan) :
+theorem edge_receipt_injective (language : LanguageDef.Source) (rows : List ProviderRow) (source : PatternPlan) :
     Function.Injective (fun receipt : Σ target, Edge language rows source target => receipt.2.val) := by
   rintro ⟨first, ⟨left, leftSelected⟩⟩ ⟨second, ⟨right, rightSelected⟩⟩ same
   change left = right at same
@@ -311,7 +311,7 @@ theorem edge_receipt_injective (language : LanguageDef) (rows : List ProviderRow
 
 /-- The consumed ordinal list identifies the whole selected route and its
 endpoint, while retaining duplicate frontier occurrences. -/
-theorem receipts_injective (language : LanguageDef) (rows : List ProviderRow) (source : PatternPlan) :
+theorem receipts_injective (language : LanguageDef.Source) (rows : List ProviderRow) (source : PatternPlan) :
     Function.Injective (fun receipt : Σ target, Path language rows source target => receipts receipt.2) :=
   Route.trace_receipt_injective
     (fun {before after} (edge : Edge language rows before after) => edge.val)
@@ -319,7 +319,7 @@ theorem receipts_injective (language : LanguageDef) (rows : List ProviderRow) (s
 
 section
 
-variable (state : State) (language : LanguageDef) (types terms : Term)
+variable (state : State) (language : LanguageDef.Source) (types terms : Term)
   (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites)
   (rows : List ProviderRow)
 
@@ -435,14 +435,14 @@ def stoppedTerm (subject : PatternPlan) : Term :=
 def fuelTerm (subject : PatternPlan) (unread : List Nat) : Term :=
   .application "RuleTraceFuelExhausted" [InferenceCettaWire.encodePattern subject.erase, selectionsTerm unread]
 
-def refusedTerm (language : LanguageDef) (rows : List ProviderRow)
+def refusedTerm (language : LanguageDef.Source) (rows : List ProviderRow)
     (subject : PatternPlan) (unread : List Nat) : Term :=
   .application "RuleTraceRefused" [InferenceCettaWire.encodePattern subject.erase, selectionsTerm unread,
     InferenceCettaWire.encodePatterns (rewriteStepWithPremisesUsing (providerEnv rows) language subject.erase)]
 
 /-- Serialization of the existing selected route; each event retains the
 source, consumed receipt and complete ordered frontier of that source call. -/
-def pathTerm {language : LanguageDef} {rows : List ProviderRow} {source target : PatternPlan}
+def pathTerm {language : LanguageDef.Source} {rows : List ProviderRow} {source target : PatternPlan}
     (path : Path language rows source target) (terminal : Term) : Term :=
   (Route.trace (fun {before _after} edge =>
     (InferenceCettaWire.encodePattern before.erase, edge.val,
@@ -453,7 +453,7 @@ def pathTerm {language : LanguageDef} {rows : List ProviderRow} {source target :
 /-- Ending conditions distinguish exhausting receipts, exhausting the semantic
 step budget and refusing an unavailable frontier occurrence. A stopped receipt
 stream need not end at a normal form. The failed receipt remains unread. -/
-def Ending (language : LanguageDef) (rows : List ProviderRow) (subject : PatternPlan)
+def Ending (language : LanguageDef.Source) (rows : List ProviderRow) (subject : PatternPlan)
     (remaining : Nat) (unread : List Nat) (terminal : Term) : Prop :=
   (unread = [] ∧ terminal = stoppedTerm subject) ∨
   (unread ≠ [] ∧ remaining = 0 ∧ terminal = fuelTerm subject unread) ∨
@@ -464,7 +464,7 @@ def Ending (language : LanguageDef) (rows : List ProviderRow) (subject : Pattern
 /-- Every finite receipt stream has a bounded selected prefix and one of the
 three distinct endings. First-order compilation of actual provider values,
 together with source-row admission, earns every residual representation. -/
-theorem partition (language : LanguageDef) (compiled : RuleProgram language.rewrites)
+theorem partition (language : LanguageDef.Source) (compiled : RuleProgram language.rewrites)
     (rows : List ProviderRow) (providerAdmitted : providerFirstOrder rows = true)
     (source : PatternPlan) (selections : List Nat) (budget : Nat) :
     ∃ (target : PatternPlan) (path : Path language rows source target) (unread : List Nat) (terminal : Term),
@@ -524,7 +524,7 @@ attribute [local simp] a v encoded number patternValue patternsValue selectionsV
 private def driveEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:drive")[0]'(by decide +kernel)
 
-private def driveEnvironment (language : LanguageDef) (types terms : Term)
+private def driveEnvironment (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (selections : List Nat) (budget : Nat) : Subst :=
   [("budget", number budget), ("selections", selectionsValue selections), ("subject", patternValue subject),
@@ -564,7 +564,7 @@ private theorem drive_shape : driveEquation.body =
     a "case" [v "selections", .expression (driveCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem drive_clause (language : LanguageDef) (types terms : Term)
+private theorem drive_clause (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (selections : List Nat) (budget : Nat) :
     clauses program "gslt:rule:drive"
@@ -580,7 +580,7 @@ private theorem drive_clause (language : LanguageDef) (types terms : Term)
   simp [formals, driveEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem drive_call (caller : Subst) (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_call (caller : Subst) (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (selections : List Nat) (budget : Nat)
     (arguments : List Atom) (answer : Atom)
@@ -604,7 +604,7 @@ private theorem drive_call (caller : Subst) (state : State) (language : Language
   · rw [captured]
     exact drive_clause language types terms contexts compiled rows subject selections budget
 
-private theorem drive_nil_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_nil_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (budget : Nat) :
     PureReturns program (driveEnvironment language types terms contexts compiled rows subject [] budget) state
@@ -620,7 +620,7 @@ private theorem drive_nil_body_returns (state : State) (language : LanguageDef) 
       driveEnvironment] using constructor_variables_return program caller state "RuleTraceStopped" ["subject"]
         (by decide +kernel) (by decide)
 
-private theorem drive_cons_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_cons_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (index : Nat) (rest : List Nat) (budget : Nat) (answer : Atom)
     (continued : PureReturns program
@@ -638,7 +638,7 @@ private theorem drive_cons_body_returns (state : State) (language : LanguageDef)
       SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
       matchAtom, Subst.lookup, selected, consEnvironment, caller, driveEnvironment]
 
-private theorem drive_fuel_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_fuel_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (index : Nat) (rest : List Nat) :
     PureReturns program (driveEnvironment language types terms contexts compiled rows subject (index :: rest) 0)
@@ -660,7 +660,7 @@ private theorem drive_fuel_body_returns (state : State) (language : LanguageDef)
     constructor_variables_return program selected state "RuleTraceFuelExhausted" ["subject", "selections"]
       (by decide +kernel) (by decide)
 
-private theorem drive_more_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_more_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (index : Nat) (rest : List Nat) (budget : Nat) (answer : Atom)
     (continued : PureReturns program
@@ -692,7 +692,7 @@ private theorem drive_more_body_returns (state : State) (language : LanguageDef)
       (by simp [selected, consEnvironment, caller, driveEnvironment, applySubst, Subst.lookup])
   · simp [SpaceSemantics.matchValue, matchAtom, Subst.lookup, bound, selected, consEnvironment, caller, driveEnvironment]
 
-private theorem drive_refused_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_refused_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject : PatternPlan) (index : Nat) (rest : List Nat) (budget : Nat)
     (unavailable : (rewriteStepWithPremisesUsing (providerEnv rows) language subject.erase)[index]? = none) :
@@ -724,7 +724,7 @@ private theorem drive_refused_body_returns (state : State) (language : LanguageD
       constructor_variables_return program bound state "RuleTraceRefused" ["subject", "selections", "frontier"]
         (by decide +kernel) (by decide)
 
-private theorem drive_step_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_step_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (subject next : PatternPlan) (index : Nat) (rest : List Nat) (budget : Nat) (tail : Term)
     (selectedNext : (rewriteStepWithPremisesUsing (providerEnv rows) language subject.erase)[index]? = some next.erase)
@@ -792,7 +792,7 @@ private theorem drive_step_body_returns (state : State) (language : LanguageDef)
       constructor_variables_return program tailBound state "RuleTraceStep" ["subject", "index", "frontier", "tail"]
         (by decide +kernel) (by decide)
 
-private theorem drive_path_body_returns (state : State) (language : LanguageDef) (types terms : Term)
+private theorem drive_path_body_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     {source target : PatternPlan} (path : Path language rows source target)
     (unread : List Nat) (terminal : Term) (budget : Nat) (bounded : path.length ≤ budget)
@@ -826,7 +826,7 @@ private theorem drive_path_body_returns (state : State) (language : LanguageDef)
 /-- Actual five-argument retained-source execution of the selected path and
 its exact ending. Each success performs a fresh authorized frontier call and
 re-enters the source driver on the selected residual. The store and I/O stay pure. -/
-theorem drive_captured_returns (caller : Subst) (state : State) (language : LanguageDef) (types terms : Term)
+theorem drive_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     {source target : PatternPlan} (path : Path language rows source target)
     (unread : List Nat) (terminal : Term) (budget : Nat) (bounded : path.length ≤ budget)
@@ -840,14 +840,14 @@ theorem drive_captured_returns (caller : Subst) (state : State) (language : Lang
     arguments _ captured
     (drive_path_body_returns state language types terms contexts compiled rows path unread terminal budget bounded ending)
 
-def driveQueryTerm (language : LanguageDef) (types terms : Term) (contexts : RewriteRule → Term)
+def driveQueryTerm (language : LanguageDef.Source) (types terms : Term) (contexts : RewriteRule → Term)
     (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (source : PatternPlan) (selections : List Nat) (budget : Nat) : Term :=
   .application "gslt:rule:drive"
     [Conditional.languageTerm language types terms contexts compiled, RelationPremiseExecution.providerRowsTerm rows,
      InferenceCettaWire.encodePattern source.erase, selectionsTerm selections, .natural budget]
 
-theorem drive_returns (state : State) (language : LanguageDef) (types terms : Term)
+theorem drive_returns (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     {source target : PatternPlan} (path : Path language rows source target)
     (unread : List Nat) (terminal : Term) (budget : Nat) (bounded : path.length ≤ budget)
@@ -858,7 +858,7 @@ theorem drive_returns (state : State) (language : LanguageDef) (types terms : Te
   apply drive_captured_returns [] state language types terms contexts compiled rows path unread terminal budget bounded ending
   simp [CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst]
 
-theorem drive_completed_iff (state : State) (language : LanguageDef) (types terms : Term)
+theorem drive_completed_iff (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     {source target : PatternPlan} (path : Path language rows source target)
     (unread : List Nat) (terminal : Term) (budget : Nat) (bounded : path.length ≤ budget)
@@ -873,7 +873,7 @@ theorem drive_completed_iff (state : State) (language : LanguageDef) (types term
     (drive_returns state language types terms contexts compiled rows path unread terminal budget bounded ending)
     after answers input output
 
-theorem drive_derivation_iff (state : State) (language : LanguageDef) (types terms : Term)
+theorem drive_derivation_iff (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     {source target : PatternPlan} (path : Path language rows source target)
     (unread : List Nat) (terminal : Term) (budget : Nat) (bounded : path.length ≤ budget)
@@ -891,7 +891,7 @@ theorem drive_derivation_iff (state : State) (language : LanguageDef) (types ter
 /-- Every finite canonical input receipt stream completes with an exact route
 record and one distinct ending. The semantic budget bounds the selected steps;
 the sufficient PeTTa instruction fuel is derived from actual source execution. -/
-theorem drive_total (state : State) (language : LanguageDef) (types terms : Term)
+theorem drive_total (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (providerAdmitted : providerFirstOrder rows = true)
     (source : PatternPlan) (selections : List Nat) (budget : Nat) :
@@ -910,7 +910,7 @@ theorem drive_total (state : State) (language : LanguageDef) (types terms : Term
 /-- Complete observations preserve and reflect the bounded selected route,
 the exact consumed prefix, all ordered frontiers, the remaining receipts and
 the termination reason. No independent execution or trace carrier is assumed. -/
-theorem observations_iff (state : State) (language : LanguageDef) (types terms : Term)
+theorem observations_iff (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (providerAdmitted : providerFirstOrder rows = true)
     (source : PatternPlan) (selections : List Nat) (budget : Nat)
@@ -936,7 +936,7 @@ theorem observations_iff (state : State) (language : LanguageDef) (types terms :
       bounded ending after answers input output).mpr observation
     simpa only [consumed] using completed
 
-theorem derivations_iff (state : State) (language : LanguageDef) (types terms : Term)
+theorem derivations_iff (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (providerAdmitted : providerFirstOrder rows = true)
     (source : PatternPlan) (selections : List Nat) (budget : Nat)
@@ -956,7 +956,7 @@ theorem derivations_iff (state : State) (language : LanguageDef) (types terms : 
 /-- Every finite GSLT path on the admitted profile has a receipt stream whose
 real source driver consumes it and stops at the same target. Conversely every
 such recorded driver path is a canonical GSLT path of the same length. -/
-theorem stopped_paths_iff (state : State) (language : LanguageDef) (types terms : Term)
+theorem stopped_paths_iff (state : State) (language : LanguageDef.Source) (types terms : Term)
     (contexts : RewriteRule → Term) (compiled : VariableSourceProgram language.rewrites) (rows : List ProviderRow)
     (equationFree : language.isEquationFree = true) (providerAdmitted : providerFirstOrder rows = true)
     (source target : PatternPlan) (count : Nat) :

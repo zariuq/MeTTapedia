@@ -42,7 +42,7 @@ def rule : RewriteRule where
   left := successor (.fvar "X")
   right := accept (.fvar "X")
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "ConditionalLocalBinder"
   types := ["Term"]
   terms := [

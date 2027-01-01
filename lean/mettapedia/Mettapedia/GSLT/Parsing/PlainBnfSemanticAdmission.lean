@@ -472,7 +472,7 @@ theorem AdmittedInput.denoted_parameter_types_declared
 language.  This is the semantic handoff to generic ParserPack compilation. -/
 theorem AdmittedInput.denoted_language_valid (input : AdmittedInput) :
     input.denote.language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
       input.denote.language
   · rfl
   · exact input.denoted_type_names_nodup

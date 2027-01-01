@@ -141,7 +141,7 @@ def addedEquations : List Equation := [
     (reverse (a "re:not-lookbehind" [v "direction", v "p"]))
     (a "re:not-lookbehind" [v "direction", v "p"])]
 
-def theory : LanguageDef := { RegexSelectionAuthoring.theory with
+def theory : LanguageDef.Source := { RegexSelectionAuthoring.theory with
   name := "RegexExtendedCompilerV1"
   terms := RegexSelectionAuthoring.terms ++ addedTerms
   equations := RegexSelectionAuthoring.equations ++ addedEquations }
@@ -156,12 +156,12 @@ theorem regular_terms_retained (term : GrammarRule)
 
 theorem no_implicit_host_rewrites : theory.rewrites = [] := rfl
 
-def portableText : String := Text.render (Portable.coreCodec.encode theory)
-def readPortable? (text : String) : Option LanguageDef :=
-  (Text.read? text).bind Portable.coreCodec.decode
+def portableText : String := Text.render (Portable.sourceCodec.encode theory)
+def readPortable? (text : String) : Option LanguageDef.Source :=
+  (Text.read? text).bind Portable.sourceCodec.decode
 
 theorem portable_recovery : readPortable? portableText = some theory := by
-  simp [readPortable?, portableText, Portable.coreCodec.decode_encode]
+  simp [readPortable?, portableText, Portable.sourceCodec.decode_encode]
 
 def program : DeterministicEquations.Program :=
   (theory.equations.mapM RegexSelection.EquationExecution.equation?).getD []

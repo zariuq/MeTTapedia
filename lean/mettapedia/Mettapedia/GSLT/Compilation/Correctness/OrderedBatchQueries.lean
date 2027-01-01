@@ -31,7 +31,7 @@ def env (leg : Leg) := declare (rel leg) (eligible leg) 1
 def testimony (leg : Leg) (u : Pattern) (bs : Bindings) :=
   Mark.query 0 (rel leg) [u] bs [⟨[u],[]⟩]
 
-variable {s : Frame} {bs : Bindings} {x : String} {u : Pattern} {leg : Leg} {L : LanguageDef}
+variable {s : Frame} {bs : Bindings} {x : String} {u : Pattern} {leg : Leg} {L : LanguageDef.Source}
 
 theorem offer (lookup : bs.find? (·.1 == x) = some (x,u))
     (act : (s.sending bs 0 x [] s.depth).act u = some u) :

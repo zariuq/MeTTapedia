@@ -30,7 +30,7 @@ open Mettapedia.GSLT.Parsing.GrammarPresentationTransport
 open Mettapedia.GSLT.LanguageDef.MultiSortedClone
 open _root_.CategoryTheory
 
-def mapOperator (tokens : String ≃ String) {language : LanguageDef} :
+def mapOperator (tokens : String ≃ String) {language : LanguageDef.Source} :
     {sort : TypeExpr} → Operator language sort → Operator (mapLanguage tokens language) sort
   | _, .constructor rule member ordinary scopes =>
       .constructor (mapRule tokens rule) (List.mem_map_of_mem member) ordinary scopes
@@ -42,7 +42,7 @@ def mapOperator (tokens : String ≃ String) {language : LanguageDef} :
   | _, .subst domain codomain => .subst domain codomain
   | _, .collection kind element count => .collection kind element count
 
-theorem inverse_member (tokens : String ≃ String) {language : LanguageDef}
+theorem inverse_member (tokens : String ≃ String) {language : LanguageDef.Source}
     {rule : GrammarRule} (member : rule ∈ (mapLanguage tokens language).terms) :
     mapRule tokens.symm rule ∈ language.terms := by
   obtain ⟨original, belongs, same⟩ := List.mem_map.mp member
@@ -51,7 +51,7 @@ theorem inverse_member (tokens : String ≃ String) {language : LanguageDef}
 
 /-- Pull a target declaration back through the terminal bijection. Membership
 is recovered from its actual source declaration, not an invented rule. -/
-def unmapOperator (tokens : String ≃ String) {language : LanguageDef} :
+def unmapOperator (tokens : String ≃ String) {language : LanguageDef.Source} :
     {sort : TypeExpr} → Operator (mapLanguage tokens language) sort → Operator language sort
   | _, .constructor rule member ordinary scopes =>
       .constructor (mapRule tokens.symm rule) (inverse_member tokens member) ordinary scopes
@@ -63,7 +63,7 @@ def unmapOperator (tokens : String ≃ String) {language : LanguageDef} :
   | _, .subst domain codomain => .subst domain codomain
   | _, .collection kind element count => .collection kind element count
 
-theorem unmap_map_operator (tokens : String ≃ String) {language : LanguageDef}
+theorem unmap_map_operator (tokens : String ≃ String) {language : LanguageDef.Source}
     {sort : TypeExpr} (operator : Operator language sort) :
     unmapOperator tokens (mapOperator tokens operator) = operator := by
   cases operator with
@@ -84,7 +84,7 @@ theorem unmap_map_operator (tokens : String ≃ String) {language : LanguageDef}
   | subst => rfl
   | collection => rfl
 
-theorem map_unmap_operator (tokens : String ≃ String) {language : LanguageDef}
+theorem map_unmap_operator (tokens : String ≃ String) {language : LanguageDef.Source}
     {sort : TypeExpr} (operator : Operator (mapLanguage tokens language) sort) :
     mapOperator tokens (unmapOperator tokens operator) = operator := by
   have inverseItem (item : SyntaxItem) : mapItem tokens (mapItem tokens.symm item) = item := by
@@ -107,7 +107,7 @@ theorem map_unmap_operator (tokens : String ≃ String) {language : LanguageDef}
   | subst => rfl
   | collection => rfl
 
-def forward (tokens : String ≃ String) (language : LanguageDef) :
+def forward (tokens : String ≃ String) (language : LanguageDef.Source) :
     SigMor (signatureOf language) (signatureOf (mapLanguage tokens language)) where
   sortMap := id
   opMap := mapOperator tokens
@@ -118,7 +118,7 @@ def forward (tokens : String ≃ String) (language : LanguageDef) :
     rw [mapArities_id]
     cases operator <;> rfl
 
-def backward (tokens : String ≃ String) (language : LanguageDef) :
+def backward (tokens : String ≃ String) (language : LanguageDef.Source) :
     SigMor (signatureOf (mapLanguage tokens language)) (signatureOf language) where
   sortMap := id
   opMap := unmapOperator tokens
@@ -129,7 +129,7 @@ def backward (tokens : String ≃ String) (language : LanguageDef) :
     rw [mapArities_id]
     cases operator <;> rfl
 
-theorem forward_backward (tokens : String ≃ String) (language : LanguageDef) :
+theorem forward_backward (tokens : String ≃ String) (language : LanguageDef.Source) :
     (forward tokens language).comp (backward tokens language) =
       SigMor.ident (signatureOf language) := by
   unfold SigMor.comp forward backward SigMor.ident
@@ -137,7 +137,7 @@ theorem forward_backward (tokens : String ≃ String) (language : LanguageDef) :
   funext sort operator
   exact unmap_map_operator tokens operator
 
-theorem backward_forward (tokens : String ≃ String) (language : LanguageDef) :
+theorem backward_forward (tokens : String ≃ String) (language : LanguageDef.Source) :
     (backward tokens language).comp (forward tokens language) =
       SigMor.ident (signatureOf (mapLanguage tokens language)) := by
   unfold SigMor.comp forward backward SigMor.ident
@@ -145,19 +145,19 @@ theorem backward_forward (tokens : String ≃ String) (language : LanguageDef) :
   funext sort operator
   exact map_unmap_operator tokens operator
 
-def transport (tokens : String ≃ String) {language : LanguageDef}
+def transport (tokens : String ≃ String) {language : LanguageDef.Source}
     {context : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf language) context sort) :
     Term (signatureOf (mapLanguage tokens language)) context sort :=
   mapTerm (forward tokens language) (fun _ position => position) term
 
-def untransport (tokens : String ≃ String) {language : LanguageDef}
+def untransport (tokens : String ≃ String) {language : LanguageDef.Source}
     {context : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf (mapLanguage tokens language)) context sort) :
     Term (signatureOf language) context sort :=
   mapTerm (backward tokens language) (fun _ position => position) term
 
-theorem untransport_transport (tokens : String ≃ String) {language : LanguageDef}
+theorem untransport_transport (tokens : String ≃ String) {language : LanguageDef.Source}
     {context : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf language) context sort) :
     untransport tokens (transport tokens term) = term := by
@@ -169,7 +169,7 @@ theorem untransport_transport (tokens : String ≃ String) {language : LanguageD
   exact composed.trans (asIdentity.eq.trans
     ((mapTerm_ident (fun _ position => position) term).trans (rename_id term)))
 
-theorem transport_untransport (tokens : String ≃ String) {language : LanguageDef}
+theorem transport_untransport (tokens : String ≃ String) {language : LanguageDef.Source}
     {context : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf (mapLanguage tokens language)) context sort) :
     transport tokens (untransport tokens term) = term := by
@@ -181,7 +181,7 @@ theorem transport_untransport (tokens : String ≃ String) {language : LanguageD
   exact composed.trans (asIdentity.eq.trans
     ((mapTerm_ident (fun _ position => position) term).trans (rename_id term)))
 
-theorem transport_bind (tokens : String ≃ String) {language : LanguageDef}
+theorem transport_bind (tokens : String ≃ String) {language : LanguageDef.Source}
     {first second : List TypeExpr} {sort : TypeExpr}
     (environment : Sub (signatureOf language) first second)
     (term : Term (signatureOf language) first sort) :
@@ -195,7 +195,7 @@ theorem transport_bind (tokens : String ≃ String) {language : LanguageDef}
       (fun _ position => position) (environment sort position))
     (by intro sort position; rfl) term
 
-theorem transport_substVar (tokens : String ≃ String) {language : LanguageDef} :
+theorem transport_substVar (tokens : String ≃ String) {language : LanguageDef.Source} :
     ∀ (context : List TypeExpr) {target : List TypeExpr}
       (environment : (index : Fin context.length) →
         Term (signatureOf language) target (context.get index))
@@ -206,7 +206,7 @@ theorem transport_substVar (tokens : String ≃ String) {language : LanguageDef}
   | _ :: context, _, environment, _, .succ position =>
       transport_substVar tokens context (fun index => environment index.succ) position
 
-private theorem positions_agree (tokens : String ≃ String) (language : LanguageDef)
+private theorem positions_agree (tokens : String ≃ String) (language : LanguageDef.Source)
     (context : List TypeExpr) (index : Fin context.length) :
     varOfIdx (S := signatureOf language) context index =
       varOfIdx (S := signatureOf (mapLanguage tokens language)) context index := by
@@ -217,7 +217,7 @@ private theorem positions_agree (tokens : String ≃ String) (language : Languag
       | zero => rfl
       | succ index => exact congrArg Var.succ (ih index)
 
-def cloneTranslation (tokens : String ≃ String) (language : LanguageDef) :
+def cloneTranslation (tokens : String ≃ String) (language : LanguageDef.Source) :
     CloneTranslation (termClone (signatureOf language))
       (termClone (signatureOf (mapLanguage tokens language))) where
   map := transport tokens
@@ -241,14 +241,14 @@ def cloneTranslation (tokens : String ≃ String) (language : LanguageDef) :
     funext sort position
     exact transport_substVar tokens first environment position
 
-def contextFunctor (tokens : String ≃ String) (language : LanguageDef) :=
+def contextFunctor (tokens : String ≃ String) (language : LanguageDef.Source) :=
   (cloneTranslation tokens language).contextFunctor
 
 theorem contextFunctor_preservesFiniteProducts (tokens : String ≃ String)
-    (language : LanguageDef) : Limits.PreservesFiniteProducts (contextFunctor tokens language) :=
+    (language : LanguageDef.Source) : Limits.PreservesFiniteProducts (contextFunctor tokens language) :=
   (cloneTranslation tokens language).preservesFiniteProducts
 
-instance contextFunctor_faithful (tokens : String ≃ String) (language : LanguageDef) :
+instance contextFunctor_faithful (tokens : String ≃ String) (language : LanguageDef.Source) :
     (contextFunctor tokens language).Faithful where
   map_injective := by
     intro first second left right same
@@ -261,7 +261,7 @@ instance contextFunctor_faithful (tokens : String ≃ String) (language : Langua
     exact (untransport_transport tokens (left index)).symm.trans
       (reflected.trans (untransport_transport tokens (right index)))
 
-instance contextFunctor_full (tokens : String ≃ String) (language : LanguageDef) :
+instance contextFunctor_full (tokens : String ≃ String) (language : LanguageDef.Source) :
     (contextFunctor tokens language).Full where
   map_surjective := by
     intro first second environment
@@ -269,7 +269,7 @@ instance contextFunctor_full (tokens : String ≃ String) (language : LanguageDe
     funext index
     exact transport_untransport tokens (environment index)
 
-theorem contextFunctor_obj_surjective (tokens : String ≃ String) (language : LanguageDef) :
+theorem contextFunctor_obj_surjective (tokens : String ≃ String) (language : LanguageDef.Source) :
     Function.Surjective (contextFunctor tokens language).obj := by
   intro target
   cases target with
@@ -278,16 +278,16 @@ theorem contextFunctor_obj_surjective (tokens : String ≃ String) (language : L
       cases marker
       rfl
 
-instance contextFunctor_essSurj (tokens : String ≃ String) (language : LanguageDef) :
+instance contextFunctor_essSurj (tokens : String ≃ String) (language : LanguageDef.Source) :
     (contextFunctor tokens language).EssSurj :=
   Functor.essSurj_of_surj (contextFunctor_obj_surjective tokens language)
 
-instance contextFunctor_isEquivalence (tokens : String ≃ String) (language : LanguageDef) :
+instance contextFunctor_isEquivalence (tokens : String ≃ String) (language : LanguageDef.Source) :
     (contextFunctor tokens language).IsEquivalence where
 
 /-- The equivalence is earned from the concrete bijective operator and term
 maps. Its inverse recovers typed substitution arrows as well as objects. -/
-noncomputable def contextEquivalence (tokens : String ≃ String) (language : LanguageDef) :=
+noncomputable def contextEquivalence (tokens : String ≃ String) (language : LanguageDef.Source) :=
   (contextFunctor tokens language).asEquivalence
 
 end Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation

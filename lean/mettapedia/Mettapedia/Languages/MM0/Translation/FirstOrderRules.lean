@@ -163,7 +163,7 @@ theorem definitionalRows (presentation : Presentation) :
   presentation.definitional
 
 /-- Structural and semantic admission, after the ordinary syntax signature check. -/
-def checkBody (language : LanguageDef) (judgments : List String) (rules : List Rule) : Bool :=
+def checkBody (language : LanguageDef.Source) (judgments : List String) (rules : List Rule) : Bool :=
   checkDefinitional language && decide (language.rewrites = []) &&
     language.terms.all (fun constructor =>
       decide (constructor.evalPolicy? = none ∧ constructor.algebra? = none)) &&
@@ -171,7 +171,7 @@ def checkBody (language : LanguageDef) (judgments : List String) (rules : List R
     decide (rules.map (fun rule => rule.row.id)).Nodup &&
     rules.all (fun rule => rule.check language judgments)
 
-theorem checkBody_iff (language : LanguageDef) (judgments : List String) (rules : List Rule) :
+theorem checkBody_iff (language : LanguageDef.Source) (judgments : List String) (rules : List Rule) :
     checkBody language judgments rules = true ↔
       DefinitionalLanguage language (DefinitionalEquations.definitions language) ∧
       language.rewrites = [] ∧
@@ -184,11 +184,11 @@ theorem checkBody_iff (language : LanguageDef) (judgments : List String) (rules 
     List.contains_iff_mem, Rule.check_iff, checkDefinitional_iff_definitions]
   tauto
 
-def check (language : LanguageDef) (judgments : List String) (rules : List Rule) : Bool :=
+def check (language : LanguageDef.Source) (judgments : List String) (rules : List Rule) : Bool :=
   Signature.check language && checkBody language judgments rules
 
 /-- Construct all proof fields from executable admission of the authored data. -/
-def admit? (language : LanguageDef) (judgments : List String) (rules : List Rule) :
+def admit? (language : LanguageDef.Source) (judgments : List String) (rules : List Rule) :
     Option Presentation :=
   match signatureCheck : Signature.admit? language with
   | none => none
@@ -209,7 +209,7 @@ def admit? (language : LanguageDef) (judgments : List String) (rules : List Rule
           formedRules := by simpa only [retained] using checked.2.2.2.2.2 }
       else none
 
-theorem admit?_isSome_iff (language : LanguageDef) (judgments : List String) (rules : List Rule) :
+theorem admit?_isSome_iff (language : LanguageDef.Source) (judgments : List String) (rules : List Rule) :
     (admit? language judgments rules).isSome = true ↔ check language judgments rules = true := by
   unfold admit?
   split
@@ -225,7 +225,7 @@ theorem admit?_isSome_iff (language : LanguageDef) (judgments : List String) (ru
       by_cases admitted : checkBody language judgments rules = true <;>
         simp [check, accepted, admitted]
 
-theorem admit?_retains {language : LanguageDef} {judgments : List String} {rules : List Rule}
+theorem admit?_retains {language : LanguageDef.Source} {judgments : List String} {rules : List Rule}
     {source : Presentation} (admitted : admit? language judgments rules = some source) :
     source.syntaxSignature.language = language ∧ source.judgmentSorts = judgments ∧
       source.rules = rules := by
@@ -276,7 +276,7 @@ theorem theory_definitionSignature (presentation : Presentation) :
 theorem isEquationFree (presentation : Presentation)
     (equationFree : presentation.syntaxSignature.language.equations = []) :
     presentation.syntaxSignature.language.isEquationFree = true := by
-  simp [LanguageDef.isEquationFree, equationFree, presentation.definitional.noBags,
+  simp [LanguageDef.Source.isEquationFree, equationFree, presentation.definitional.noBags,
     presentation.definitional.noSets, presentation.definitional.noAlgebra]
 
 /-- Without equations there are no definitions. -/

@@ -117,7 +117,7 @@ theorem mem_words {α : Type} {alphabet : List α} : ∀ {length : Nat} {word : 
 
 section Plan
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 variable {step : Pattern → Pattern → Prop}
 
 /-- **A store plan for a calculus's reactions**: the keys a component reacts on, a redex's parts sharing one, and

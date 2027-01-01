@@ -48,19 +48,19 @@ open PremiseOperationsExecution.GeneralExecution.EnvironmentExecution (named_let
 
 abbrev patternsValue (patterns : List Pattern) : Atom := encoded (encodePatterns patterns)
 
-def generateValues (language : LanguageDef) (free : List (String × TypeExpr))
+def generateValues (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) : List Atom :=
   [encoded (declarationsTerm language.terms), encoded (freeContextTerm free), permissionsValue permissions,
    encoded (boundContextTerm bound), encoded (typeTerm expected), encoded (encodePattern source)]
 
-def collectionChildrenValues (language : LanguageDef) (free : List (String × TypeExpr))
+def collectionChildrenValues (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (type : TypeExpr) (kind : CollType)
     (elements : List Pattern) (origin : TypingFrame) (remaining : List Pattern) (index : Nat) : List Atom :=
   [encoded (declarationsTerm language.terms), encoded (freeContextTerm free), permissionsValue permissions,
    encoded (boundContextTerm bound), encoded (typeTerm type), encoded (InferenceCettaWire.encodeCollectionType kind),
    patternsValue elements, encoded (typingFrameTerm origin), patternsValue remaining, number index]
 
-def collectionChildrenSites (language : LanguageDef) (free : List (String × TypeExpr))
+def collectionChildrenSites (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (type : TypeExpr) (kind : CollType)
     (elements : List Pattern) (origin : TypingFrame) (remaining : List Pattern) (index : Nat) : List SiteData :=
   (remaining.zipIdx index).flatMap fun (element, position) =>
@@ -87,7 +87,7 @@ private theorem collection_children_shape : (equation .collectionChildren).body 
     a "case" [v "remaining", .expression (collectionChildrenCases.map fun row => .expression [row.1, row.2])] := by
   kernel_reflexivity
 
-theorem collection_children_returns_of (state : State) (language : LanguageDef)
+theorem collection_children_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (type : TypeExpr) (kind : CollType) (elements : List Pattern) (origin : TypingFrame)
     (remaining : List Pattern) (index : Nat)
@@ -199,14 +199,14 @@ private theorem collection_code_injective : Function.Injective InferenceCettaWir
   intro left right equal
   cases left <;> cases right <;> simp_all [InferenceCettaWire.encodeCollectionType]
 
-def directCollectionValues (language : LanguageDef) (free : List (String × TypeExpr))
+def directCollectionValues (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (kind : CollType)
     (elements : List Pattern) : List Atom :=
   [encoded (declarationsTerm language.terms), encoded (freeContextTerm free), permissionsValue permissions,
    encoded (boundContextTerm bound), encoded (typeTerm expected), encoded (InferenceCettaWire.encodeCollectionType kind),
    patternsValue elements]
 
-def directCollectionSites (language : LanguageDef) (free : List (String × TypeExpr))
+def directCollectionSites (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (kind : CollType)
     (elements : List Pattern) : List SiteData :=
   match expected with
@@ -232,7 +232,7 @@ private theorem direct_collection_shape : (equation .directCollection).body =
     a "case" [v "expected", .expression (directCollectionCases.map fun row => .expression [row.1, row.2])] := by
   kernel_reflexivity
 
-theorem direct_collection_returns_of (state : State) (language : LanguageDef)
+theorem direct_collection_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (kind : CollType) (elements : List Pattern)
     (children : ∀ type element, element ∈ elements →
@@ -326,7 +326,7 @@ private def DeclarationTraversal.subjects : DeclarationTraversal → String
 private def rowPrefix (form : DeclarationTraversal) : List Atom :=
   [v "declarations", v "free", v "permissions", v "bound", v "expected", v form.selector, v form.subjects]
 
-private def rowValues (language : LanguageDef) (free : List (String × TypeExpr))
+private def rowValues (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (selector : Term) (subjects : List Pattern) : List Atom :=
   [encoded (declarationsTerm language.terms), encoded (freeContextTerm free), permissionsValue permissions,
@@ -349,7 +349,7 @@ private theorem declaration_rows_shape (form : DeclarationTraversal) : (equation
   cases form <;> decide +kernel
 
 private theorem declaration_rows_returns_of (form : DeclarationTraversal) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (permissions : OperationalPermissions)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (permissions : OperationalPermissions)
     (bound : List TypeExpr) (expected : TypeExpr) (selector : Term) (subjects : List Pattern)
     (selectedSites : GrammarRule → Nat → List SiteData) (remaining : List GrammarRule) (index : Nat)
     (rows : ∀ row ∈ remaining, ∀ declaration,
@@ -429,7 +429,7 @@ private theorem declaration_rows_returns_of (form : DeclarationTraversal) (state
             MatchAutomataSourceExecution.listValue, ← List.map_append, encodeList_map, Function.comp_def, id_eq] using returned
 
 
-private def collectionRowSites (language : LanguageDef) (free : List (String × TypeExpr))
+private def collectionRowSites (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (kind : CollType)
     (elements : List Pattern) (row : GrammarRule) (declaration : Nat) : List SiteData :=
   match bareCollectionElementType? row kind expected with
@@ -508,7 +508,7 @@ private theorem collection_row_fallback (caller : Subst) (row : GrammarRule) (ex
               InferenceCettaWire.encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany,
               SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
               matchAtom, Subst.lookup, fresh, mode]
-private theorem collection_row_returns_of (state : State) (language : LanguageDef)
+private theorem collection_row_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (kind : CollType) (elements : List Pattern) (row : GrammarRule) (declaration : Nat)
     (children : ∀ type element, element ∈ elements →
@@ -612,7 +612,7 @@ private theorem collection_row_returns_of (state : State) (language : LanguageDe
         symbol_returns program selected state "LNil"
 
 
-private def applicationChildrenValues (language : LanguageDef) (free : List (String × TypeExpr))
+private def applicationChildrenValues (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (constructor : String)
     (arguments : List Pattern) (parameters : List TermParam) (declaration : Nat) (remaining : List Pattern)
     (index : Nat) : List Atom :=
@@ -620,7 +620,7 @@ private def applicationChildrenValues (language : LanguageDef) (free : List (Str
    encoded (boundContextTerm bound), encoded (.string constructor), patternsValue arguments,
    encoded (encodeList parameterTerm parameters), number declaration, patternsValue remaining, number index]
 
-private def applicationChildSites (language : LanguageDef) (free : List (String × TypeExpr))
+private def applicationChildSites (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (constructor : String)
     (arguments : List Pattern) (parameters : List TermParam) (declaration : Nat) (argument : Pattern)
     (index : Nat) : List SiteData :=
@@ -631,7 +631,7 @@ private def applicationChildSites (language : LanguageDef) (free : List (String 
     | none => []
   else []
 
-private def applicationChildCaller (language : LanguageDef) (free : List (String × TypeExpr))
+private def applicationChildCaller (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (constructor : String)
     (arguments : List Pattern) (parameters : List TermParam) (declaration : Nat) (argument : Pattern)
     (remaining : List Pattern) (index : Nat) : Subst :=
@@ -677,7 +677,7 @@ private theorem drop_patterns_returns (state : State) (count : Nat) (patterns : 
   simpa only [← List.map_drop, listValue, encodeList_map, Function.comp_def, id_eq,
     ← InferenceCettaWire.encodePatterns_eq_encodeList] using returned
 
-private theorem application_child_returns_of (state : State) (language : LanguageDef)
+private theorem application_child_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (constructor : String) (arguments : List Pattern) (parameters : List TermParam) (declaration : Nat)
     (argument : Pattern) (remaining : List Pattern) (index : Nat)
@@ -778,7 +778,7 @@ private theorem application_child_returns_of (state : State) (language : Languag
                         environment, Helper.names, applySubst, Subst.lookup]
 
 
-private def applicationChildrenSites (language : LanguageDef) (free : List (String × TypeExpr))
+private def applicationChildrenSites (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (constructor : String)
     (arguments : List Pattern) (parameters : List TermParam) (declaration : Nat) (remaining : List Pattern)
     (index : Nat) : List SiteData :=
@@ -799,7 +799,7 @@ private theorem application_children_shape : (equation .applicationChildren).bod
     a "case" [v "remaining", .expression (applicationChildrenCases.map fun row => .expression [row.1, row.2])] := by
   kernel_reflexivity
 
-private theorem application_children_returns_of (state : State) (language : LanguageDef)
+private theorem application_children_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (constructor : String) (arguments : List Pattern) (parameters : List TermParam) (declaration : Nat)
     (remaining : List Pattern) (index : Nat)
@@ -875,7 +875,7 @@ private theorem type_code_injective : Function.Injective typeTerm := by
   have decoded := congrArg InferenceCettaWire.AuthoredRule.decodeType? equal
   simpa only [InferenceCettaWire.AuthoredRule.decodeType?_typeTerm, Option.some.injEq] using decoded
 
-private def applicationRowSites (language : LanguageDef) (free : List (String × TypeExpr))
+private def applicationRowSites (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (constructor : String)
     (arguments : List Pattern) (row : GrammarRule) (declaration : Nat) : List SiteData :=
   if row.label = constructor ∧ expected = .base row.category ∧ usesBareCollection? row = false ∧
@@ -933,7 +933,7 @@ private theorem application_parameters_fallback (caller : Subst) (row : GrammarR
         | multiAbstractionNamed binders name type => simp [applicationRowParameterCases, parameterTerm, encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany,
             SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, fresh]
 
-private theorem application_row_returns_of (state : State) (language : LanguageDef)
+private theorem application_row_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (constructor : String) (arguments : List Pattern) (row : GrammarRule) (declaration : Nat)
     (children : ∀ type argument, argument ∈ arguments →
@@ -1057,7 +1057,7 @@ private theorem application_row_returns_of (state : State) (language : LanguageD
           symbol_returns program selected state "LNil"
 
 
-private def descendSites (language : LanguageDef) (free : List (String × TypeExpr))
+private def descendSites (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) : Pattern → List SiteData
   | .apply constructor arguments => language.terms.zipIdx.flatMap fun (row, declaration) =>
       applicationRowSites language free permissions bound expected constructor arguments row declaration
@@ -1089,7 +1089,7 @@ private theorem attach_zipIdx_flatMap {α β : Type} (items : List α) (index : 
     (List.map_zipIdx (f := Subtype.val) (l := items.attach) (k := index))
   simpa only [List.flatMap_map, Function.comp_def, Prod.map, id_eq, List.attach_map_subtype_val] using same
 
-private theorem generate_unfold (language : LanguageDef) (free : List (String × TypeExpr))
+private theorem generate_unfold (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) :
     generate language (FreeTypeContext.ofList free) permissions bound expected source =
       if permissions.enabled = true ∧ isObjectPattern source = true ∧
@@ -1174,7 +1174,7 @@ private def descentPermissions (permissions : OperationalPermissions) (caller : 
    ("slots", encoded (encodeList InferenceCettaWire.ContextObservation.slotTerm permissions.constructorArguments)),
    ("all", encoded (InferenceCettaWire.ContextObservation.booleanTerm permissions.allConstructorArguments)),
    ("enabled", encoded (InferenceCettaWire.ContextObservation.booleanTerm permissions.enabled))] ++ caller
-private def descentCaller (language : LanguageDef) (free : List (String × TypeExpr))
+private def descentCaller (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) : Subst :=
   descentPermissions permissions (environment .descend (generateValues language free permissions bound expected source))
 
@@ -1224,7 +1224,7 @@ private theorem descend_shape : (equation .descend).body =
     a "case" [v "permissions", .expression (descentOuterCases.map fun row => .expression [row.1, row.2])] := by
   kernel_reflexivity
 
-private theorem descend_dispatch_returns (state : State) (language : LanguageDef)
+private theorem descend_dispatch_returns (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (result : Atom)
     (returned : PureReturns program (descentCaller language free permissions bound expected source) state descentBody state result) :
@@ -1245,13 +1245,13 @@ private theorem descend_dispatch_returns (state : State) (language : LanguageDef
   · exact returned
 
 
-private def lambdaCaller (language : LanguageDef) (free : List (String × TypeExpr))
+private def lambdaCaller (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (binder : Option String) (body : Pattern) : Subst :=
   ("body", encoded (encodePattern body)) :: ("binder", encoded (InferenceCettaWire.encodeBinder binder)) ::
     descentCaller language free permissions bound expected (.lambda binder body)
 
-private theorem lambda_returns_of (state : State) (language : LanguageDef)
+private theorem lambda_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (binder : Option String) (body : Pattern)
     (child : ∀ inner type,
@@ -1354,13 +1354,13 @@ private theorem extend_count_captured_returns (caller : Subst) (state : State) (
     rcases found with rfl | rfl | rfl <;> exact Or.inr rfl
   · simpa only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil] using captured.symm
 
-private def multiCaller (language : LanguageDef) (free : List (String × TypeExpr))
+private def multiCaller (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (arity : Nat) (binders : List String) (body : Pattern) : Subst :=
   ("body", encoded (encodePattern body)) :: ("binders", encoded (encodeList Term.string binders)) :: ("arity", number arity) ::
     descentCaller language free permissions bound expected (.multiLambda arity binders body)
 
-private theorem multi_returns_of (state : State) (language : LanguageDef)
+private theorem multi_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (arity : Nat) (binders : List String) (body : Pattern)
     (child : ∀ inner type,
@@ -1436,13 +1436,13 @@ private theorem multi_returns_of (state : State) (language : LanguageDef)
       simpa [empty, sitesValue, encodeList, CettaWireAtom.encode] using symbol_returns program selected state "LNil"
 
 
-private def collectionCaller (language : LanguageDef) (free : List (String × TypeExpr))
+private def collectionCaller (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (kind : CollType) (elements : List Pattern) : Subst :=
   ("elements", patternsValue elements) :: ("kind", encoded (InferenceCettaWire.encodeCollectionType kind)) ::
     descentCaller language free permissions bound expected (.collection kind elements none)
 
-private theorem collection_returns_of (state : State) (language : LanguageDef)
+private theorem collection_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (kind : CollType) (elements : List Pattern)
     (children : ∀ type element, element ∈ elements →
@@ -1498,7 +1498,7 @@ private theorem collection_returns_of (state : State) (language : LanguageDef)
     · simpa [permitted, descendSites, sitesValue, encodeList, CettaWireAtom.encode] using
         symbol_returns program caller state "LNil"
 
-private theorem descend_returns_of (state : State) (language : LanguageDef)
+private theorem descend_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern)
     (children : ∀ child, sizeOf child < sizeOf source → ∀ inner type,
@@ -1601,7 +1601,7 @@ private theorem generation_shape : (equation .generate).body =
     a "case" [v "permissions", .expression (generationCases.map fun row => .expression [row.1, row.2])] := by
   kernel_reflexivity
 
-private theorem generate_returns_of (state : State) (language : LanguageDef)
+private theorem generate_returns_of (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern)
     (children : ∀ child, sizeOf child < sizeOf source → ∀ inner type,
@@ -1702,7 +1702,7 @@ private theorem generate_returns_of (state : State) (language : LanguageDef)
                         PureData.template_return program final state _ templated
 
 /-- The authored traversal computes the original ordered typed occurrence list. -/
-theorem generate_returns (state : State) (language : LanguageDef)
+theorem generate_returns (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) :
     PureReturns program [] state
@@ -1713,7 +1713,7 @@ theorem generate_returns (state : State) (language : LanguageDef)
   exact generate_returns state language free permissions inner type child
 termination_by sizeOf source
 
-theorem generate_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem generate_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (arguments : List Atom)
     (captured : arguments.map (applySubst caller) = generateValues language free permissions bound expected source) :
@@ -1730,7 +1730,7 @@ private theorem jobs_shape : (equation .jobs).body = a "let"
 
 /-- Enumeration retains selected rule order, declaration alternatives and every
 physical typed occurrence, including duplicate sites from distinct derivations. -/
-theorem jobs_returns (state : State) (language : LanguageDef)
+theorem jobs_returns (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (rules : List GeneralExecutionAdmission.RulePlan) :
     PureReturns program [] state
@@ -1753,7 +1753,7 @@ theorem jobs_returns (state : State) (language : LanguageDef)
   · apply cross_rules_captured_returns selected state rules sites 0
     simp [selected, caller, values, generateValues, environment, Helper.names, applySubst, Subst.lookup]
 
-theorem jobs_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem jobs_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (rules : List GeneralExecutionAdmission.RulePlan) (arguments : List Atom)
     (captured : arguments.map (applySubst caller) =

@@ -39,7 +39,7 @@ def loopCong : RewriteRule where
   right := .collection .hashBag [.fvar "S"] (some "rest")
 
 /-- The root rule `a ~> b` beside the loop rule. -/
-def withLoop : LanguageDef := { withoutContext with rewrites := [aToB, loopCong] }
+def withLoop : LanguageDef.Source := { withoutContext with rewrites := [aToB, loopCong] }
 
 /-- The loop rule authorizes the parallel frame in the tree's sense. -/
 theorem loopCong_authorizes : RuleAuthorizesContext loopCong (parallelFrame .hashBag "rest") :=

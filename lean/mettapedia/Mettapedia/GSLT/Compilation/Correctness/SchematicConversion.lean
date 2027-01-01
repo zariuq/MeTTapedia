@@ -129,18 +129,18 @@ theorem modulo_certified_of_provider (provider : ProviderEnumerable env) :
 codes** over an enumerable provider: for each of them one enumerable relation lists it for every index and every
 language, read from the code of the index and of the data of the language. -/
 theorem conversion_of_provider (provider : ProviderEnumerable env) :
-    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef) (left right : Pattern),
+    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef.Source) (left right : Pattern),
       listed (code (i, dataOf L), code (left, right)) ↔ Equivalent (env i) L left right) ∧
-    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef) (source : Pattern) (witness : Witness)
+    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef.Source) (source : Pattern) (witness : Witness)
       (target : Pattern), listed (code (i, dataOf L), code (source, witness, target)) ↔
         StepValid (env i) L source witness target (declaredBoundaryPolicy (env i) L)) ∧
-    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef) (source target : Pattern),
+    (∃ listed : ℕ × ℕ → Prop, REPred listed ∧ ∀ (i : ι) (L : LanguageDef.Source) (source target : Pattern),
       listed (code (i, dataOf L), code (source, target)) ↔ StepModulo (env i) L source target) := by
   obtain ⟨approx, stages⟩ := approximated_of_provider provider
   exact ⟨Conversion.equivalent_enumerable approx stages, Conversion.stepValid_enumerable approx stages,
     Conversion.stepModulo_enumerable approx stages⟩
 
-variable {language : ι → LanguageDef}
+variable {language : ι → LanguageDef.Source}
 
 /-- **Conversion along a family of languages** whose data are computable on codes in the index. -/
 theorem family_conversion (provider : ProviderEnumerable env) (data : CodeComputable fun i => dataOf (language i)) :
@@ -206,24 +206,24 @@ theorem tuples_empty : TuplesEnumerable RelationEnv.empty :=
   tuples_of_computable (E := RelationEnv.empty) (const ([] : List (List Pattern)))
 
 /-- **Without equations or collection laws, conversion is equality.** -/
-theorem equivalent_iff_eq {E : RelationEnv} {L : LanguageDef} (free : L.isEquationFree = true) {a b : Pattern} :
+theorem equivalent_iff_eq {E : RelationEnv} {L : LanguageDef.Source} (free : L.isEquationFree = true) {a b : Pattern} :
     Equivalent E L a b ↔ a = b :=
   (Conversion.derivable_iff E L (.conv a b)).symm.trans (Conversion.conv_iff_eq_of_isEquationFree E L free)
 
 /-- **Conversion is enumerable on codes** over an environment with enumerable tuples. -/
-theorem conversion_enumerable {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef) :
+theorem conversion_enumerable {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef.Source) :
     EnumerableOnCodes (Equivalent E L) :=
   (family_conversion (env := fun _ : ℕ => E) (language := fun _ => L) (provider_of_tuples tuples) (const _)).comap
     (f := fun s : Pattern => ((0 : ℕ), s)) (g := fun _ t => t) (pair (const 0) CodeComputable.id) snd
 
 /-- **Steps modulo the equations are enumerable on codes** over an environment with enumerable tuples. -/
-theorem modulo_enumerable {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef) :
+theorem modulo_enumerable {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef.Source) :
     EnumerableOnCodes (StepModulo E L) :=
   (family_modulo (env := fun _ : ℕ => E) (language := fun _ => L) (provider_of_tuples tuples) (const _)).comap
     (f := fun s : Pattern => ((0 : ℕ), s)) (g := fun _ t => t) (pair (const 0) CodeComputable.id) snd
 
 /-- **Conversion is decidable on codes exactly when it and its complement are enumerable on codes.** -/
-theorem conversion_decidable_iff (E : RelationEnv) (L : LanguageDef) :
+theorem conversion_decidable_iff (E : RelationEnv) (L : LanguageDef.Source) :
     DecidableOnCodes (Equivalent E L) ↔
       EnumerableOnCodes (Equivalent E L) ∧ EnumerableOnCodes fun s t => ¬ Equivalent E L s t :=
   decidable_iff_enumerable_compl EngineCoded.Schematic.pattern.read EngineCoded.Schematic.pattern.computable
@@ -232,7 +232,7 @@ theorem conversion_decidable_iff (E : RelationEnv) (L : LanguageDef) :
 
 /-- **Steps modulo the equations are decidable on codes exactly when they and their complement are enumerable on
 codes.** -/
-theorem modulo_decidable_iff (E : RelationEnv) (L : LanguageDef) :
+theorem modulo_decidable_iff (E : RelationEnv) (L : LanguageDef.Source) :
     DecidableOnCodes (StepModulo E L) ↔
       EnumerableOnCodes (StepModulo E L) ∧ EnumerableOnCodes fun s t => ¬ StepModulo E L s t :=
   decidable_iff_enumerable_compl EngineCoded.Schematic.pattern.read EngineCoded.Schematic.pattern.computable
@@ -240,13 +240,13 @@ theorem modulo_decidable_iff (E : RelationEnv) (L : LanguageDef) :
     EngineCoded.Schematic.pattern.read_code
 
 /-- **Over enumerable tuples, conversion is decidable on codes exactly when non-conversion is enumerable.** -/
-theorem conversion_decidable_iff_of_tuples {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef) :
+theorem conversion_decidable_iff_of_tuples {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef.Source) :
     DecidableOnCodes (Equivalent E L) ↔ EnumerableOnCodes fun s t => ¬ Equivalent E L s t :=
   (conversion_decidable_iff E L).trans (and_iff_right (conversion_enumerable tuples L))
 
 /-- **Over enumerable tuples, steps modulo the equations are decidable on codes exactly when the pairs that are not
 steps are enumerable.** -/
-theorem modulo_decidable_iff_of_tuples {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef) :
+theorem modulo_decidable_iff_of_tuples {E : RelationEnv} (tuples : TuplesEnumerable E) (L : LanguageDef.Source) :
     DecidableOnCodes (StepModulo E L) ↔ EnumerableOnCodes fun s t => ¬ StepModulo E L s t :=
   (modulo_decidable_iff E L).trans (and_iff_right (modulo_enumerable tuples L))
 
@@ -320,8 +320,8 @@ open ScopedSearch.Parameter (oracle packet packet_computable)
 builtin tuples included. -/
 def SameSeen (E E' : RelationEnv) : Prop :=
   ∀ relation request tuple, tuple.length = request.length →
-    (tuple ∈ builtinRelationTuples (LanguageDef.empty "") relation request ++ E.tuples relation request ↔
-      tuple ∈ builtinRelationTuples (LanguageDef.empty "") relation request ++ E'.tuples relation request)
+    (tuple ∈ builtinRelationTuples (LanguageDef.Source.empty "") relation request ++ E.tuples relation request ↔
+      tuple ∈ builtinRelationTuples (LanguageDef.Source.empty "") relation request ++ E'.tuples relation request)
 
 /-- A request has one value per argument. -/
 theorem offer_length (f : Frame) (bindings : Bindings) :
@@ -369,8 +369,8 @@ def premiseAsks : Premise → List String
 length, the builtin tuples included. -/
 def SameSeenAt (names : List String) (E E' : RelationEnv) : Prop :=
   ∀ relation ∈ names, ∀ request tuple, tuple.length = request.length →
-    (tuple ∈ builtinRelationTuples (LanguageDef.empty "") relation request ++ E.tuples relation request ↔
-      tuple ∈ builtinRelationTuples (LanguageDef.empty "") relation request ++ E'.tuples relation request)
+    (tuple ∈ builtinRelationTuples (LanguageDef.Source.empty "") relation request ++ E.tuples relation request ↔
+      tuple ∈ builtinRelationTuples (LanguageDef.Source.empty "") relation request ++ E'.tuples relation request)
 
 theorem SameSeenAt.symm {names : List String} {E E' : RelationEnv} (same : SameSeenAt names E E') :
     SameSeenAt names E' E :=
@@ -432,20 +432,20 @@ theorem rules_congr {E E' : RelationEnv} (same : SameSeen E E') (data : Language
 /-- **Steps see a provider only through the tuples of the request's length**, the builtin tuples included: every
 claim, conversion, step and step modulo the equations holds for one provider exactly when it holds for another that
 looks alike. -/
-theorem holds_congr {E E' : RelationEnv} (same : SameSeen E E') (L : LanguageDef) (claim : Claim) :
+theorem holds_congr {E E' : RelationEnv} (same : SameSeen E E') (L : LanguageDef.Source) (claim : Claim) :
     claim.Holds E L ↔ claim.Holds E' L := by
   rw [← Conversion.derivable_iff E L claim, ← Conversion.derivable_iff E' L claim, rules_congr same]
 
-theorem modulo_congr {E E' : RelationEnv} (same : SameSeen E E') (L : LanguageDef) (s t : Pattern) :
+theorem modulo_congr {E E' : RelationEnv} (same : SameSeen E E') (L : LanguageDef.Source) (s t : Pattern) :
     StepModulo E L s t ↔ StepModulo E' L s t :=
   holds_congr same L (.modulo s t)
 
-theorem equivalent_congr {E E' : RelationEnv} (same : SameSeen E E') (L : LanguageDef) (s t : Pattern) :
+theorem equivalent_congr {E E' : RelationEnv} (same : SameSeen E E') (L : LanguageDef.Source) (s t : Pattern) :
     Equivalent E L s t ↔ Equivalent E' L s t :=
   holds_congr same L (.conv s t)
 
 /-- **The relation names a language queries**: those of the premises of its rules and of its equations. -/
-def languageAsks (L : LanguageDef) : List String :=
+def languageAsks (L : LanguageDef.Source) : List String :=
   L.rewrites.flatMap (fun rule => rule.premises.flatMap premiseAsks) ++
     L.equations.flatMap fun equation => equation.premises.flatMap premiseAsks
 
@@ -465,7 +465,7 @@ theorem rules_congrAt {names : List String} {E E' : RelationEnv} (same : SameSee
 
 /-- **A claim rests only on claims that query the language's names**: a rule step and an edge bring in the premises
 of a rule or an equation of the language, and every other label passes on premises of the claim, or none. -/
-theorem rules_asks {E : RelationEnv} {L : LanguageDef} {names : List String} (language : languageAsks L ⊆ names)
+theorem rules_asks {E : RelationEnv} {L : LanguageDef.Source} {names : List String} (language : languageAsks L ⊆ names)
     {claim : Claim} {label : Label} {premises : List Claim} (asked : claimAsks claim ⊆ names)
     (found : rules E (dataOf L) claim label = some premises) : ∀ premise ∈ premises, claimAsks premise ⊆ names := by
   have ofRule : ∀ (index : ℕ) (rule : RewriteRule), (dataOf L).1[index]? = some rule →
@@ -655,7 +655,7 @@ theorem rules_asks {E : RelationEnv} {L : LanguageDef} {names : List String} (la
     | _ => simp [rules] at found
 
 theorem derivable_congrAt {names : List String} {E E' : RelationEnv} (same : SameSeenAt names E E')
-    {L : LanguageDef} (language : languageAsks L ⊆ names) {claim : Claim}
+    {L : LanguageDef.Source} (language : languageAsks L ⊆ names) {claim : Claim}
     (derivable : Derivable (rules E (dataOf L)) claim) :
     claimAsks claim ⊆ names → Derivable (rules E' (dataOf L)) claim := by
   induction derivable with
@@ -666,25 +666,25 @@ theorem derivable_congrAt {names : List String} {E E' : RelationEnv} (same : Sam
 
 /-- **A language sees a provider only at the relation names it queries**: a claim whose premises query only those
 names holds for one provider exactly when it holds for another that looks alike there. -/
-theorem holds_congrAt {names : List String} {E E' : RelationEnv} (same : SameSeenAt names E E') {L : LanguageDef}
+theorem holds_congrAt {names : List String} {E E' : RelationEnv} (same : SameSeenAt names E E') {L : LanguageDef.Source}
     (language : languageAsks L ⊆ names) {claim : Claim} (asked : claimAsks claim ⊆ names) :
     claim.Holds E L ↔ claim.Holds E' L := by
   rw [← Conversion.derivable_iff E L claim, ← Conversion.derivable_iff E' L claim]
   exact ⟨fun derivable => derivable_congrAt same language derivable asked,
     fun derivable => derivable_congrAt same.symm language derivable asked⟩
 
-theorem modulo_congrAt {E E' : RelationEnv} {L : LanguageDef} (same : SameSeenAt (languageAsks L) E E')
+theorem modulo_congrAt {E E' : RelationEnv} {L : LanguageDef.Source} (same : SameSeenAt (languageAsks L) E E')
     (s t : Pattern) : StepModulo E L s t ↔ StepModulo E' L s t :=
   holds_congrAt (claim := .modulo s t) same (List.Subset.refl _) (List.nil_subset _)
 
-theorem equivalent_congrAt {E E' : RelationEnv} {L : LanguageDef} (same : SameSeenAt (languageAsks L) E E')
+theorem equivalent_congrAt {E E' : RelationEnv} {L : LanguageDef.Source} (same : SameSeenAt (languageAsks L) E E')
     (s t : Pattern) : Equivalent E L s t ↔ Equivalent E' L s t :=
   holds_congrAt (claim := .conv s t) same (List.Subset.refl _) (List.nil_subset _)
 
 /-- The tuples of a provider that the steps can see: those of the request's length that no builtin relation offers. -/
 def seen (E : RelationEnv) : RelationEnv where
   tuples relation request := (E.tuples relation request).filter fun tuple =>
-    decide (tuple.length = request.length ∧ tuple ∉ builtinRelationTuples (LanguageDef.empty "") relation request)
+    decide (tuple.length = request.length ∧ tuple ∉ builtinRelationTuples (LanguageDef.Source.empty "") relation request)
 
 theorem seen_same (E : RelationEnv) : SameSeen E (seen E) := by
   intro relation request tuple length
@@ -692,7 +692,7 @@ theorem seen_same (E : RelationEnv) : SameSeen E (seen E) := by
   constructor
   · rintro (builtin | offered)
     · exact Or.inl builtin
-    · by_cases builtin : tuple ∈ builtinRelationTuples (LanguageDef.empty "") relation request
+    · by_cases builtin : tuple ∈ builtinRelationTuples (LanguageDef.Source.empty "") relation request
       · exact Or.inl builtin
       · exact Or.inr ⟨offered, length, builtin⟩
   · rintro (builtin | ⟨offered, -, -⟩)
@@ -702,8 +702,8 @@ theorem seen_same (E : RelationEnv) : SameSeen E (seen E) := by
 /-- **A sharper sufficient condition.** It is enough that the tuples the steps can see are enumerable on codes. -/
 theorem enumerable_of_seen {E : RelationEnv}
     (enumerable : EnumerableOnCodes fun (q : String × List Pattern) tuple => tuple ∈ E.tuples q.1 q.2 ∧
-      tuple.length = q.2.length ∧ tuple ∉ builtinRelationTuples (LanguageDef.empty "") q.1 q.2)
-    (L : LanguageDef) : EnumerableOnCodes (StepModulo E L) ∧ EnumerableOnCodes (Equivalent E L) := by
+      tuple.length = q.2.length ∧ tuple ∉ builtinRelationTuples (LanguageDef.Source.empty "") q.1 q.2)
+    (L : LanguageDef.Source) : EnumerableOnCodes (StepModulo E L) ∧ EnumerableOnCodes (Equivalent E L) := by
   have tuples : TuplesEnumerable (seen E) := enumerable.of_iff fun q tuple => by
     simp only [seen, List.mem_filter, decide_eq_true_eq]
   exact ⟨(modulo_enumerable tuples L).of_iff fun s t => (modulo_congr (seen_same E) L s t).symm,
@@ -836,7 +836,7 @@ def asksAbout (relation : String) : RewriteRule :=
   ⟨"Ask", [], [.relationQuery relation [.fvar "x"]], .fvar "x", .apply "Yes" [], none⟩
 
 /-- The one-rule language whose rule asks the provider about its subject, through the relation `relation`. -/
-def askingLanguage (relation : String) : LanguageDef := LanguageDef.ofCore "Ask" [] [] [] [asksAbout relation]
+def askingLanguage (relation : String) : LanguageDef.Source := LanguageDef.Source.ofRows "Ask" [] [] [] [asksAbout relation]
 
 theorem askingLanguage_known : askingLanguage "known" = ScopedSearch.Parameter.language := rfl
 
@@ -1047,7 +1047,7 @@ theorem nonHalting_asked (c : Nat.Partrec.Code) (x y : Pattern) :
 /-- **The seen tuples of `nonHalting` are not enumerable on codes.** -/
 theorem nonHalting_seen : ¬ EnumerableOnCodes fun (q : String × List Pattern) (tuple : List Pattern) =>
     tuple ∈ nonHalting.tuples q.1 q.2 ∧ tuple.length = q.2.length ∧
-      tuple ∉ builtinRelationTuples (LanguageDef.empty "") q.1 q.2 := by
+      tuple ∉ builtinRelationTuples (LanguageDef.Source.empty "") q.1 q.2 := by
   classical
   rintro ⟨listed, re, agrees⟩
   have request : CodeComputable fun n : ℕ => (nameNumbered n, [answer]) :=
@@ -1060,7 +1060,7 @@ theorem nonHalting_seen : ¬ EnumerableOnCodes fun (q : String × List Pattern) 
   refine enumerated.of_eq fun c => ?_
   rw [show track (Encodable.encode c) = code (nameNumbered (Encodable.encode c), [answer]) from
     tracks (Encodable.encode c), agrees, ← nonHaltingName_iff]
-  have builtin : builtinRelationTuples (LanguageDef.empty "") (nameNumbered (Encodable.encode c)) [answer] = [] := by
+  have builtin : builtinRelationTuples (LanguageDef.Source.empty "") (nameNumbered (Encodable.encode c)) [answer] = [] := by
     unfold builtinRelationTuples
     split <;> simp_all
   simp only [nonHalting, builtin]
@@ -1079,7 +1079,7 @@ theorem confirmAt_tuples (names : List String) : TuplesEnumerable (confirmAt nam
 
 /-- **In every language, the steps over `nonHalting` are enumerable**: they are the steps over the provider that
 confirms at the finitely many names the language queries whose program does not halt. -/
-theorem nonHalting_language (L : LanguageDef) :
+theorem nonHalting_language (L : LanguageDef.Source) :
     EnumerableOnCodes (StepModulo nonHalting L) ∧ EnumerableOnCodes (Equivalent nonHalting L) := by
   classical
   let kept := (languageAsks L).filter fun relation => decide (NonHaltingName relation)
@@ -1110,7 +1110,7 @@ its names its steps are not enumerable. -/
 theorem seen_not_necessary :
     ∃ E : RelationEnv,
       ¬ EnumerableOnCodes (fun (q : String × List Pattern) tuple => tuple ∈ E.tuples q.1 q.2 ∧
-        tuple.length = q.2.length ∧ tuple ∉ builtinRelationTuples (LanguageDef.empty "") q.1 q.2) ∧
+        tuple.length = q.2.length ∧ tuple ∉ builtinRelationTuples (LanguageDef.Source.empty "") q.1 q.2) ∧
       (∀ L, EnumerableOnCodes (StepModulo E L) ∧ EnumerableOnCodes (Equivalent E L)) ∧
       ¬ EnumerableOnCodes fun (q : ℕ × Pattern) (y : Pattern) =>
         StepModulo E (askingLanguage (nameNumbered q.1)) q.2 y :=
@@ -1184,12 +1184,12 @@ theorem bounded_miss :
 
 /-- **What can be certified: conversion.** A pair converts exactly when the uniform checker accepts a certificate for
 it, and every accepted certificate is a proof. -/
-theorem conversion_certified (E : RelationEnv) (L : LanguageDef) (s t : Pattern) :
+theorem conversion_certified (E : RelationEnv) (L : LanguageDef.Source) (s t : Pattern) :
     Equivalent E L s t ↔ ∃ lines, certifies (rules E (dataOf L)) lines (.conv s t) = true :=
   (Conversion.derivable_iff E L (.conv s t)).symm.trans derivable_iff
 
 /-- **What can be certified: steps modulo the equations**, with their conversions inside premises. -/
-theorem modulo_certified (E : RelationEnv) (L : LanguageDef) (s t : Pattern) :
+theorem modulo_certified (E : RelationEnv) (L : LanguageDef.Source) (s t : Pattern) :
     StepModulo E L s t ↔ ∃ lines, certifies (rules E (dataOf L)) lines (.modulo s t) = true :=
   (Conversion.derivable_iff E L (.modulo s t)).symm.trans derivable_iff
 

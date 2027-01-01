@@ -30,7 +30,7 @@ open SchemaSortInference (inferRuleTypeContext inferEquationTypeContext)
 abbrev Kind := CoreReduction.Direction
 
 /-- Infer the sorts of the core reading against the selected relation signatures. -/
-def namedRow (kind : Kind) (signatures : List LogicRelationDecl) (grammar : LanguageDef)
+def namedRow (kind : Kind) (signatures : List LogicRelationDecl) (grammar : LanguageDef.Source)
     (row : RewriteRule) : Except Failure RewriteRule := do
   let sorts := match kind with
     | .rewrite => inferRuleTypeContext grammar signatures
@@ -39,10 +39,10 @@ def namedRow (kind : Kind) (signatures : List LogicRelationDecl) (grammar : Lang
   let core ← reduceRule grammar sorts ⟨row.name, row.typeContext, row.premises, row.left, row.right, kind⟩
   return ⟨row.name, core.typeContext, core.premises, core.left, core.right, some core.bindings⟩
 
-theorem named_rewrite_empty (grammar : LanguageDef) (row : RewriteRule) :
+theorem named_rewrite_empty (grammar : LanguageDef.Source) (row : RewriteRule) :
     namedRow .rewrite [] grammar row = CoreReduction.readRewrite grammar row := rfl
 
-theorem named_equation_empty (grammar : LanguageDef) (e : Equation) :
+theorem named_equation_empty (grammar : LanguageDef.Source) (e : Equation) :
     namedRow .equation [] grammar (orientedRule e .forward) =
       (CoreReduction.readEquation grammar e).map (fun r => orientedRule r .forward) := by
   unfold namedRow CoreReduction.readEquation
@@ -51,12 +51,12 @@ theorem named_equation_empty (grammar : LanguageDef) (e : Equation) :
 
 /-- The declarations executed on this row must use actual sites, in-scope
 arguments and declared dependency sorts. -/
-def valid (grammar : LanguageDef) (row : RewriteRule) (d : Option RuleBindingSpec) : Bool :=
+def valid (grammar : LanguageDef.Source) (row : RewriteRule) (d : Option RuleBindingSpec) : Bool :=
   d.all fun spec => admittedFor row spec && dependencySortsDeclared grammar spec
 
 open CoreReduction (outer fromCore written_arguments)
 
-theorem outer_admitted {g : LanguageDef} {r : RewriteRule} {d : Option RuleBindingSpec}
+theorem outer_admitted {g : LanguageDef.Source} {r : RewriteRule} {d : Option RuleBindingSpec}
     (ok : valid g r d = true) : d.map (outer r) = d := by
   cases d with
   | none => rfl
@@ -73,9 +73,9 @@ def alreadySpecified (row : RewriteRule) : Bool :=
   decide (row.eraseBinderMetadata = row) &&
     (row.bindings.isSome ||
       (Match.binderFree row.left && Match.binderFree row.right &&
-        row.premises.all (fun premise => (LanguageDef.premisePatterns premise).all Match.binderFree)))
+        row.premises.all (fun premise => (LanguageDef.Source.premisePatterns premise).all Match.binderFree)))
 
-theorem fromCore_admitted {g : LanguageDef} {r : RewriteRule} {d : Option RuleBindingSpec}
+theorem fromCore_admitted {g : LanguageDef.Source} {r : RewriteRule} {d : Option RuleBindingSpec}
     (ok : valid g r d = true) (named : alreadySpecified r ≠ true) : fromCore r d = d := by
   have openScope : CoreReduction.closedClause r = false := by
     apply Bool.eq_false_iff.mpr
@@ -95,7 +95,7 @@ theorem erase_eq_of_specified {row : RewriteRule} (h : alreadySpecified row = tr
     row.eraseBinderMetadata = row :=
   of_decide_eq_true ((Bool.and_eq_true_iff.mp h).1)
 
-def declaration (kind : Kind) (signatures : List LogicRelationDecl) (grammar : LanguageDef)
+def declaration (kind : Kind) (signatures : List LogicRelationDecl) (grammar : LanguageDef.Source)
     (row : RewriteRule) : Except Failure (Option RuleBindingSpec) := do
   if alreadySpecified row then
     if valid grammar row row.bindings then return row.bindings
@@ -108,7 +108,7 @@ def declaration (kind : Kind) (signatures : List LogicRelationDecl) (grammar : L
     if valid grammar row d then return d else throw (.notAdmitted row.name)
 
 /-- Every failure to read a name-sensitive row reaches the caller unchanged. -/
-theorem named_failure {kind : Kind} {signatures : List LogicRelationDecl} {grammar : LanguageDef}
+theorem named_failure {kind : Kind} {signatures : List LogicRelationDecl} {grammar : LanguageDef.Source}
     {row : RewriteRule} {reason : Failure} (changed : alreadySpecified row ≠ true)
     (failed : namedRow kind signatures grammar row = .error reason) :
     declaration kind signatures grammar row = .error reason := by
@@ -116,7 +116,7 @@ theorem named_failure {kind : Kind} {signatures : List LogicRelationDecl} {gramm
 
 /-- Evidence behind a reported declaration. The scope reading retains its
 full row and can therefore distinguish capture from a permutation. -/
-inductive Reads (kind : Kind) (signatures : List LogicRelationDecl) (grammar : LanguageDef)
+inductive Reads (kind : Kind) (signatures : List LogicRelationDecl) (grammar : LanguageDef.Source)
     (row : RewriteRule) : Option RuleBindingSpec → Prop where
   | canonical (fixed : alreadySpecified row = true) (accepted : valid grammar row row.bindings = true) :
       Reads kind signatures grammar row row.bindings
@@ -127,7 +127,7 @@ inductive Reads (kind : Kind) (signatures : List LogicRelationDecl) (grammar : L
       (accepted : valid grammar row (fromCore row (canonicalDeclaration read)) = true) :
       Reads kind signatures grammar row (fromCore row (canonicalDeclaration read))
 
-theorem declaration_iff {kind : Kind} {signatures : List LogicRelationDecl} {grammar : LanguageDef}
+theorem declaration_iff {kind : Kind} {signatures : List LogicRelationDecl} {grammar : LanguageDef.Source}
     {row : RewriteRule} {d : Option RuleBindingSpec} :
     declaration kind signatures grammar row = .ok d ↔ Reads kind signatures grammar row d := by
   constructor
@@ -160,17 +160,17 @@ theorem declaration_iff {kind : Kind} {signatures : List LogicRelationDecl} {gra
     · simp [declaration,fixed,accepted,pure,Except.pure]
     · simp [declaration,changed,read,coreOk,agrees,accepted,bind,Except.bind,pure,Except.pure]
 
-def rewrite (signatures : List LogicRelationDecl) (grammar : LanguageDef) (row : RewriteRule) :
+def rewrite (signatures : List LogicRelationDecl) (grammar : LanguageDef.Source) (row : RewriteRule) :
     Except Failure RewriteRule := do
   let d ← declaration .rewrite signatures grammar row
   return {row with bindings := d}
 
-def equation (signatures : List LogicRelationDecl) (grammar : LanguageDef) (row : Equation) :
+def equation (signatures : List LogicRelationDecl) (grammar : LanguageDef.Source) (row : Equation) :
     Except Failure Equation := do
   let d ← declaration .equation signatures grammar (orientedRule row .forward)
   return {row with bindings := d}
 
-def install (signatures : List LogicRelationDecl) (language : LanguageDef) : Except Failure LanguageDef := do
+def install (signatures : List LogicRelationDecl) (language : LanguageDef.Source) : Except Failure LanguageDef.Source := do
   let grammar := canonicalGrammar language
   let rewrites ← language.rewrites.mapM (rewrite signatures grammar)
   let equations ← language.equations.mapM (equation signatures grammar)
@@ -178,7 +178,7 @@ def install (signatures : List LogicRelationDecl) (language : LanguageDef) : Exc
 
 /-- Syntax, order, and multiplicity of the source rows survive attachment of
 the checked declarations; the program can carry its existing logic layer. -/
-structure Installed (signatures : List LogicRelationDecl) (input output : LanguageDef) : Prop where
+structure Installed (signatures : List LogicRelationDecl) (input output : LanguageDef.Source) : Prop where
   name : output.name = input.name
   types : output.types = input.types
   terms : output.terms = input.terms
@@ -187,7 +187,7 @@ structure Installed (signatures : List LogicRelationDecl) (input output : Langua
   equations : List.Forall₂ (fun r s => ∃ d, Reads .equation signatures (canonicalGrammar input)
     (orientedRule r .forward) d ∧ s = {r with bindings := d}) input.equations output.equations
 
-theorem install_sound {signatures : List LogicRelationDecl} {input output : LanguageDef}
+theorem install_sound {signatures : List LogicRelationDecl} {input output : LanguageDef.Source}
     (h : install signatures input = .ok output) : Installed signatures input output := by
   unfold install at h
   cases rs : input.rewrites.mapM (rewrite signatures (canonicalGrammar input)) with
@@ -220,7 +220,7 @@ private theorem fixed_map {α β : Type} {P : α → β → Prop} {update : α �
     rw [List.map_cons,List.cons.injEq] at h
     rw [List.map_cons,commute,h.1,fixed_map commute tail h.2]
 
-theorem Installed.rows {sigs : List LogicRelationDecl} {input output : LanguageDef}
+theorem Installed.rows {sigs : List LogicRelationDecl} {input output : LanguageDef.Source}
     (h : Installed sigs input output) {fr : RewriteRule → RewriteRule} {fe : Equation → Equation}
     (cr : ∀ (r : RewriteRule) (d : Option RuleBindingSpec), fr {r with bindings := d} = {fr r with bindings := d})
     (ce : ∀ (e : Equation) (d : Option RuleBindingSpec), fe {e with bindings := d} = {fe e with bindings := d})
@@ -235,7 +235,7 @@ private theorem maps_agree {α β γ : Type} {P : α → β → Prop} {xs : List
   | nil => rfl
   | @cons a b xs ys hab rest ih => simp [eq a b hab,ih]
 
-theorem Installed.admissible {signatures : List LogicRelationDecl} {input output : LanguageDef}
+theorem Installed.admissible {signatures : List LogicRelationDecl} {input output : LanguageDef.Source}
     (h : Installed signatures input output) (program : LogicExtension.LogicProgram) :
     program.AdmissibleFor output = program.AdmissibleFor input :=
   LogicExtension.LogicProgram.admissibleFor_congr program (congrArg (List.map TypeDecl.name) h.types)

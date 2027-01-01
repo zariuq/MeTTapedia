@@ -5,7 +5,7 @@ public import Mettapedia.OSLF.Syntax.EquationalQuotient
 /-!
 # Scoped closed rewrite presentations
 
-The canonical LanguageDef already carries signature declarations, equations,
+The canonical LanguageDef.Source already carries signature declarations, equations,
 and conditional rewrite rules. This scoped record is a separate unconditional
 construction, with selected positions attached to its rules and closed root
 instances. It does not replace the canonical language definition. Deriving the
@@ -131,7 +131,7 @@ theorem stepModE_resp_right {M : List (MetaArity S)}
 end UnpositionedRewrite
 
 /-- The unconditional fragment of the source's bare signature/equations/rules
-triple. Conditional premises belong to the canonical `LanguageDef` layer. -/
+triple. Conditional premises belong to the canonical `LanguageDef.Source` layer. -/
 structure UnpositionedPresentation (S : Signature) where
   metas : List (MetaArity S)
   eqs : List (EqAxiom S metas)

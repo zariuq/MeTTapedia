@@ -178,7 +178,7 @@ theorem inferred_iff {written} {uses : Occurrences r}
 def localOnly (dir : Orientation) (r : RewriteRule) : Bool :=
   r.premises.all fun p => !retain dir r p || guardFree p
 
-def localLanguage (l : LanguageDef) : Bool :=
+def localLanguage (l : LanguageDef.Source) : Bool :=
   l.rewrites.all (localOnly .rewrite) &&
     l.equations.all (fun e => localOnly .equation (orientedRule e .forward))
 
@@ -197,7 +197,7 @@ theorem attach_iff (dir : Orientation) (r : RewriteRule) (spec : Option RuleBind
 /-- The actual ordered module elaboration emits no primitive freshness
 premises exactly on declarations whose tests all resolve to local slots.
 This includes the equation list, not just directed rules. -/
-theorem plan_iff {e : ModuleGrammar.Entry} {l : LanguageDef} {R : Reading l}
+theorem plan_iff {e : ModuleGrammar.Entry} {l : LanguageDef.Source} {R : Reading l}
     (out : AuthoredFormation.Plan e R) :
     noPrimitive out.language ↔ localLanguage e.language := by
   let clean (b : Body) := b.2.1.all guardFree

@@ -809,7 +809,7 @@ the authored executor for a rule list of COMM, ParCong and possibly Drop,
 from a well-sorted closed process in the translated fragment, reaches a
 translated process, and the two translations are related by one firing
 tree of the presented calculus between their equation classes. -/
-theorem simulation (language : LanguageDef) (rest : List (Rule sig metas))
+theorem simulation (language : LanguageDef.Source) (rest : List (Rule sig metas))
     (hrules : ∀ rule ∈ language.rewrites,
       rule = rhoCommRewrite ∨ rule = rhoParCongRewrite ∨ rule = rhoDropRewrite)
     (hdrop : rhoDropRewrite ∈ language.rewrites →

@@ -525,4 +525,176 @@ end HE
 
 end Controls
 
+namespace Lexical
+
+/- Relay's single-name binders introduce a new local even when a name
+is already in scope. The producer uses the old environment. Free
+requests may fail, branch, suspend or have effects in the chosen monad.
+Only local reads are guaranteed to return a previously computed value.
+Pattern matching and comparisons against a literal are separate cases. -/
+
+variable {M : Type → Type} [Monad M] (request : String → M ℤ)
+
+def meaning : Env → Ex → M ℤ
+  | ρ, .var x => match ρ x with
+    | none => request x
+    | some v => pure v
+  | _, .lit v => pure v
+  | ρ, .add a b => do
+    let x ← meaning ρ a
+    let y ← meaning ρ b
+    pure (x+y)
+  | ρ, .let_ x producer body => do
+    let v ← meaning ρ producer
+    meaning (Function.update ρ x (some v)) body
+  | ρ, .chain producer x body =>
+    meaning ρ producer >>= fun v => meaning (Function.update ρ x (some v)) body
+  | ρ, .ite c a b => do
+    let v ← meaning ρ c
+    if v ≠ 0 then meaning ρ a else meaning ρ b
+
+/-- Only external requests retain a name. The extra slot is available
+to the continuation, never to its producer or to a sibling. -/
+inductive Code : Nat → Type where
+  | localAt {n} (i : Fin n) : Code n
+  | ask {n} (x : String) : Code n
+  | lit {n} (v : ℤ) : Code n
+  | add {n} (a b : Code n) : Code n
+  | bind {n} (producer : Code n) (body : Code (n+1)) : Code n
+  | branch {n} (c a b : Code n) : Code n
+
+abbrev Layout (n : Nat) := String → Option (Fin n)
+
+def push {n : Nat} (Γ : Layout n) (x : String) : Layout (n+1) :=
+  fun y => if y = x then some 0 else (Γ y).map Fin.succ
+
+def lower : {n : Nat} → Layout n → Ex → Code n
+  | _, Γ, .var x => match Γ x with
+    | none => .ask x
+    | some i => .localAt i
+  | _, _, .lit v => .lit v
+  | _, Γ, .add a b => .add (lower Γ a) (lower Γ b)
+  | _, Γ, .let_ x v b | _, Γ, .chain v x b => .bind (lower Γ v) (lower (push Γ x) b)
+  | _, Γ, .ite c a b => .branch (lower Γ c) (lower Γ a) (lower Γ b)
+
+abbrev Slots (n : Nat) := Fin n → ℤ
+
+def execute : {n : Nat} → Slots n → Code n → M ℤ
+  | _, s, .localAt i => pure (s i)
+  | _, _, .ask x => request x
+  | _, _, .lit v => pure v
+  | _, s, .add a b => execute s a >>= fun x => execute s b >>= fun y => pure (x+y)
+  | _, s, .bind v b => execute s v >>= fun y => execute (Fin.cases y s) b
+  | _, s, .branch c a b => execute s c >>= fun v =>
+      if v ≠ 0 then execute s a else execute s b
+
+def agrees {n : Nat} (Γ : Layout n) (s : Slots n) (ρ : Env) :=
+  ∀ y, (Γ y).map s = ρ y
+
+theorem extend {n : Nat} {Γ : Layout n} {s : Slots n} {ρ : Env}
+    (h : agrees Γ s ρ) (x : String) (v : ℤ) :
+    agrees (push Γ x) (Fin.cases v s) (Function.update ρ x (some v)) := by
+  intro y
+  by_cases e : y = x
+  · subst y
+    simp [push]
+  · simp [push, e, Option.map_map, Function.comp_def, h y]
+
+/-- The order of effects and the multiplicity of answers are inherited
+from the chosen bind. No commutativity or idempotence law is needed. -/
+theorem exact_slots (e : Ex) {n : Nat} (Γ : Layout n) (s : Slots n) (ρ : Env)
+    (h : agrees Γ s ρ) :
+    execute request s (lower Γ e) = meaning request ρ e := by
+  induction e generalizing n ρ with
+  | var x =>
+    rw [lower, meaning, ← h x]
+    cases Γ x <;> rfl
+  | lit => rfl
+  | add a b ia ib => simp only [lower, execute, meaning, ia Γ s ρ h, ib Γ s ρ h]
+  | ite c a b ic ia ib =>
+    simp only [lower, execute, meaning, ic Γ s ρ h, ia Γ s ρ h, ib Γ s ρ h]
+  | let_ x a b ia ib | chain a x b ia ib =>
+    rw [lower, execute, meaning, ia Γ s ρ h]
+    exact congrArg (fun k => meaning request ρ a >>= k) (funext fun v => ib _ _ _ (extend h x v))
+
+/-- The same plan for both orders of the binding syntax is correct in
+the lexical reading. A comparison binder would give no value here. -/
+theorem chain_let (ρ : Env) (x : String) (a b : Ex) :
+    meaning request ρ (.chain a x b) = meaning request ρ (.let_ x a b) := by
+  rw [meaning, meaning]
+
+/-- A slot map may identify equal values. This fragment has no test of
+a local variable's identity. Under a binder leave slot zero alone. -/
+def under {n m : Nat} (f : Fin n → Fin m) : Fin (n+1) → Fin (m+1) :=
+  Fin.cases 0 (fun i => (f i).succ)
+
+def remap : {n m : Nat} → (Fin n → Fin m) → Code n → Code m
+  | _, _, f, .localAt i => .localAt (f i)
+  | _, _, _, .ask x => .ask x
+  | _, _, _, .lit v => .lit v
+  | _, _, f, .add a b => .add (remap f a) (remap f b)
+  | _, _, f, .bind v b => .bind (remap f v) (remap (under f) b)
+  | _, _, f, .branch c a b => .branch (remap f c) (remap f a) (remap f b)
+
+theorem remap_exact {n m : Nat} (e : Code n) (f : Fin n → Fin m) (s : Slots m) :
+    execute request s (remap f e) = execute request (s ∘ f) e := by
+  induction e generalizing m with
+  | localAt | ask | lit => rfl
+  | add a b ia ib => simp only [remap, execute, ia, ib]
+  | branch c a b ic ia ib => simp only [remap, execute, ic, ia, ib]
+  | bind v b iv ib =>
+    simp only [remap, execute, iv, ib]
+    apply congrArg (fun k => execute request (s ∘ f) v >>= k)
+    funext y
+    have commute : (Fin.cases y s : Slots (m+1)) ∘ under f =
+        (Fin.cases y (s ∘ f) : Slots (_+1)) := by
+      funext i
+      cases i using Fin.cases <;> simp [under]
+    rw [commute]
+
+/-- A local alias needs no new runtime slot. The old slot is read by
+the body, including beneath other binders. A request cannot be
+substituted by this law, as it might produce several answers. -/
+theorem local_alias [LawfulMonad M] {n : Nat} (s : Slots n) (i : Fin n) (body : Code (n+1)) :
+    execute request s (.bind (.localAt i) body) =
+      execute request s (remap (Fin.cases i id) body) := by
+  rw [remap_exact, execute, execute, pure_bind]
+  have same : (Fin.cases (s i) s : Slots (n+1)) = s ∘ Fin.cases i id := by
+    funext j
+    cases j using Fin.cases <;> simp
+  rw [same]
+
+/-- In the lexical reading the identity continuation can disappear
+even if the producer has effects and the binder shadows an input. -/
+theorem return_slot [LawfulMonad M] {n : Nat} (s : Slots n) (v : Code n) :
+    execute request s (.bind v (.localAt 0)) = execute request s v := by
+  simp [execute]
+
+def shadow : Ex := .let_ "x" (.lit 3)
+  (.add (.chain (.add (.var "x") (.lit 1)) "x" (.var "x")) (.var "x"))
+
+theorem restore_outer :
+    execute (fun _ => none) (n := 0) Fin.elim0 (lower (fun _ => none) shadow) = some 7 ∧
+    mach (fun _ => none) (.let_ "x" (.lit 3)
+      (.let_ "x" (.add (.var "x") (.lit 1)) (.var "x"))) = none := by
+  decide
+
+theorem repeated_reads :
+    let twice := Ex.add (.var "x") (.var "x")
+    let alternatives : String → List ℤ := fun _ => [1,1,2]
+    execute alternatives (n := 0) Fin.elim0
+        (lower (fun _ => none) (.chain (.var "offer") "x" twice)) = [2,2,4] ∧
+    (meaning alternatives (fun _ => none) twice).length = 9 := by
+  decide
+
+#print axioms remap_exact
+#print axioms local_alias
+#print axioms return_slot
+#print axioms exact_slots
+#print axioms chain_let
+#print axioms restore_outer
+#print axioms repeated_reads
+
+end Lexical
+
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.LetScopes

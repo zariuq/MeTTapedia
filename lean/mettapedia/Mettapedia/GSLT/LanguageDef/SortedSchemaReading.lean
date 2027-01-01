@@ -24,13 +24,13 @@ open WellSorted (FreeTypeContext)
 open EquationSemantics (BinderScope)
 open SortedRewriting
 
-variable {l : LanguageDef} {r : RewriteRule} {D : BinderScope}
+variable {l : LanguageDef.Source} {r : RewriteRule} {D : BinderScope}
   {δ : Declarations} {Γ Δ : List TypeExpr} {s : TypeExpr} {relations : List LogicRelationDecl}
   {i q : Nat} {p : Premise}
 
 /-- The additional source facts at actual addresses. A relation in an
 open quantified body needs the argument typings in that body. -/
-def Aligned (l : LanguageDef) (relations : List LogicRelationDecl) (D : BinderScope)
+def Aligned (l : LanguageDef.Source) (relations : List LogicRelationDecl) (D : BinderScope)
     (bound : List TypeExpr) : Declarations → List TypeExpr → Premise → Prop
   | _,ambient,.congruence .. => ambient <:+ bound
   | _,ambient,.scopedStep step => bound = step.binders ++ ambient
@@ -87,7 +87,7 @@ theorem condition_of_typing (typed : PremiseTyping l relations D δ Δ p)
     exact child
 
 /-- Each obligation can have its own local telescope. -/
-def PremisesTyped (l : LanguageDef) (relations : List LogicRelationDecl)
+def PremisesTyped (l : LanguageDef.Source) (relations : List LogicRelationDecl)
     (D : BinderScope) (δ : Declarations) (ps : List Premise) : Prop :=
   ∀ p ∈ ps, ∃ Δ, PremiseTyping l relations D δ Δ p ∧ Aligned l relations D Δ δ [] p
 

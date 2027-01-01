@@ -38,7 +38,7 @@ open Mettapedia.Languages.MeTTa.HE.LanguageDef (mettaHE)
 open Mettapedia.Languages.MeTTa.PeTTa
 
 /-- A proved verdict of the front door holds. -/
-theorem sat_of_verdict {relEnv : RelationEnv} {language : LanguageDef} {fuel rounds : ℕ} {formula : Formula 0}
+theorem sat_of_verdict {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel rounds : ℕ} {formula : Formula 0}
     {term : Pattern} (decided : verdictOf (ask relEnv [] language fuel formula term none rounds) = some true) :
     (referenceStructure relEnv language).sat Env.closed formula term := by
   cases answered : ask relEnv [] language fuel formula term none rounds with
@@ -47,7 +47,7 @@ theorem sat_of_verdict {relEnv : RelationEnv} {language : LanguageDef} {fuel rou
   | unknown _ => simp [answered, verdictOf] at decided
 
 /-- A refuted verdict of the front door fails. -/
-theorem not_sat_of_verdict {relEnv : RelationEnv} {language : LanguageDef} {fuel rounds : ℕ} {formula : Formula 0}
+theorem not_sat_of_verdict {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel rounds : ℕ} {formula : Formula 0}
     {term : Pattern} (decided : verdictOf (ask relEnv [] language fuel formula term none rounds) = some false) :
     ¬ (referenceStructure relEnv language).sat Env.closed formula term := by
   cases answered : ask relEnv [] language fuel formula term none rounds with

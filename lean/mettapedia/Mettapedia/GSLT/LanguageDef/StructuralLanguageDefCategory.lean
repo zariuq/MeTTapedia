@@ -11,7 +11,7 @@ uses only finitely many declared symbols.  Raw equality of total symbol
 functions therefore observes irrelevant values and prevents ordinary tagged
 unions from satisfying categorical uniqueness.  This module quotients
 structural morphisms by equality of their action on every declaration of the
-source `LanguageDef`.  Composition respects that equality because structural
+source `LanguageDef.Source`.  Composition respects that equality because structural
 morphisms carry declared symbols to declared symbols.
 
 The object wrapper `ExtensionalLanguageDef` keeps this quotient category
@@ -161,7 +161,7 @@ instance structuralMorphismSetoid (source target : ValidatedLanguageDef) :
   r := Equivalent
   iseqv := ⟨Equivalent.refl, Equivalent.symm, Equivalent.trans⟩
 
-/-- Structural maps modulo equality on the exact source `LanguageDef`. -/
+/-- Structural maps modulo equality on the exact source `LanguageDef.Source`. -/
 abbrev Arrow (source target : ValidatedLanguageDef) :=
   Quotient (structuralMorphismSetoid source target)
 
@@ -276,7 +276,7 @@ namespace Coproduct
 open Mettapedia.GSLT.LanguageDef.StructuralCoproduct
 
 /-- Copair two functions across disjoint, injective images.  Values outside
-the two images are observationally irrelevant to the source LanguageDef. -/
+the two images are observationally irrelevant to the source LanguageDef.Source. -/
 noncomputable def copairFunction
     (left right leftTarget rightTarget : String → String)
     (value : String) : String := by
@@ -389,7 +389,7 @@ theorem rightSymbols_comp_copairSymbols
       compatible.symbolImagesDisjoint.rewrite value
 
 /-- Raw mediating structural morphism.  The quotient category below removes
-its arbitrary action on strings absent from the coproduct LanguageDef. -/
+its arbitrary action on strings absent from the coproduct LanguageDef.Source. -/
 noncomputable def copairMorphism
     {name : String} {leftSymbols rightSymbols : LanguageDefSymbolMap}
     {left right target : ValidatedLanguageDef}
@@ -573,7 +573,7 @@ theorem equivalent_of_component_equivalent
         mapRewriteRule_comp] using
         rightEquivalent.rewrites source sourceMember
 
-/-- Categorical injection of the left LanguageDef. -/
+/-- Categorical injection of the left LanguageDef.Source. -/
 def leftArrow
     {name : String} {leftSymbols rightSymbols : LanguageDefSymbolMap}
     {left right : ValidatedLanguageDef}
@@ -581,7 +581,7 @@ def leftArrow
     object left ⟶ object compatible.combinedLanguage :=
   Arrow.ofMorphism compatible.leftInclusion
 
-/-- Categorical injection of the right LanguageDef. -/
+/-- Categorical injection of the right LanguageDef.Source. -/
 def rightArrow
     {name : String} {leftSymbols rightSymbols : LanguageDefSymbolMap}
     {left right : ValidatedLanguageDef}

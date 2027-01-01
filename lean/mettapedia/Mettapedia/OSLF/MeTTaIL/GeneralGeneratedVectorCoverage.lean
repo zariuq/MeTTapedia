@@ -17,7 +17,7 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 open Syntax RuleBinding
 
-theorem generated_grammar_origin {language : LanguageDef} {rule : RewriteRule} {binding : BindingPlan}
+theorem generated_grammar_origin {language : LanguageDef.Source} {rule : RewriteRule} {binding : BindingPlan}
     (omitted : rule.bindings = none) (empty : rule.typeContext = [])
     (hasInput : rule.left.freeFvarNames ≠ []) (compiled : compile? language rule = some binding) :
     ∃ inference, GeneralRuleBindingGrammar.infer? language rule = some inference ∧

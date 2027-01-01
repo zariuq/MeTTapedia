@@ -113,7 +113,7 @@ theorem counter_ne_halted (count : ℕ) : counter count ≠ halted := by
   simp [counter, halted]
 
 /-- **Halted, as an atom**: the abstraction of a state is `halted` exactly where `is halted` holds. -/
-theorem halted_atom {rules : LanguageDef} (free : rules.isEquationFree = true) (classes : CountClasses) (state : Pattern) :
+theorem halted_atom {rules : LanguageDef.Source} (free : rules.isEquationFree = true) (classes : CountClasses) (state : Pattern) :
     (abstract classes state == halted) = true ↔
       (referenceStructure RelationEnv.empty rules).sat Env.closed (.is halted) state := by
   show _ ↔ IsObject state ∧ _
@@ -352,7 +352,7 @@ def unaryRule (label category parameter parameterType : String) : GrammarRule :=
   { label := label, category := category, params := [.simple parameter (.base parameterType)], syntaxPattern := [] }
 
 /-- `Loop ⇒ Back`, `Back ⇒ Loop`, `Loop ⇒ Grow(Z)`, `Grow(n) ⇒ Grow(S(n))`: a cycle beside a branch that grows forever. -/
-def spinner : LanguageDef :=
+def spinner : LanguageDef.Source :=
   { name := "Spinner", types := ["State", "Nat"],
     terms := [constantRule "Loop" "State", constantRule "Back" "State", unaryRule "Grow" "State" "n" "Nat",
       constantRule "Z" "Nat", unaryRule "S" "Nat" "n" "Nat"],

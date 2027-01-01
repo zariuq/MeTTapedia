@@ -40,7 +40,7 @@ theorem applied_group (σ : Assignment) (ws : List Proof) :
     (Proof.group ws).applyTo σ = .forAll (ws.map (Proof.applyTo σ)) := by
   rw [Proof.applyTo,Change.proof,Proof.erase,assignedList]
 
-variable {D : Type} {v : View} {E : RelationEnv} {L : LanguageDef} {s : Frame}
+variable {D : Type} {v : View} {E : RelationEnv} {L : LanguageDef.Source} {s : Frame}
     {bs z : D → Bindings} {marks : D → List Mark} {ws : D → List Witness}
     {x col : String} {p : Premise} {ts : D → List Pattern} {i : Nat}
 

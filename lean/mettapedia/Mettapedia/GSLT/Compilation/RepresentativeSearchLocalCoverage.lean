@@ -335,7 +335,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Engine
 def loopEdge := edge "A" "A"
 def rooted := rewriteStepWithPremisesUsing RelationEnv.empty reachability
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-private def materialized : LanguageDef := module_language_view% (some reachability)
+private def materialized : LanguageDef.Source := module_language_view% (some reachability)
 private theorem materialized_rules : reachability.rewrites = materialized.rewrites := by cbv
 
 private theorem run_materialized (x : Pattern) :

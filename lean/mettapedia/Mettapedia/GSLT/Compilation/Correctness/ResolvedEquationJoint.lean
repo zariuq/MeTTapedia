@@ -49,7 +49,7 @@ private theorem available_iff (p : Ports) :
 
 namespace Tables
 
-variable {notationLanguage l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (B : Tables notationLanguage R)
 
 /-- An equation site carries a physical index. Its table entry gives

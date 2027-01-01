@@ -59,11 +59,11 @@ open QueryRulesOnTheStep (compile relations DataCarrier EncodedBag relationStep_
   compiled_restricted compile_origins)
 open RootRewritesOnTheStep (encode encode_injective sourceSystem)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {inputs : String → ℕ → Bool}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {inputs : String → ℕ → Bool}
   {program : List (RuleWithCondition ℕ Tm)} {carrier : Pattern → Prop}
 
 /-- **The compiled program at the graph of the presentation's relations**: the program the hosting fires. -/
-abbrev graphProgram (relEnv : RelationEnv) (language : LanguageDef) (program : List (RuleWithCondition ℕ Tm)) :
+abbrev graphProgram (relEnv : RelationEnv) (language : LanguageDef.Source) (program : List (RuleWithCondition ℕ Tm)) :
     Program (OneFrame.Terms Tm) :=
   specialized ComputedConditions.rows (relationGraph (relations relEnv language)) {ρ | ρ ∈ program}
 

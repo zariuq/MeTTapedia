@@ -107,7 +107,7 @@ inductive Local (m : Machine) (env : RelationEnv) : Node m → Node m → Prop w
 /-- A decision admitted by the actual grammar reads as a semantic
 configuration. Its reconstruction hands groundness to both the selected
 child and the newly suspended frame. -/
-theorem dispatch_wire {m : Machine} {n : Layout} {sort : String} {l : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
+theorem dispatch_wire {m : Machine} {n : Layout} {sort : String} {l : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source}
     {g : Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule} (checked : checksFor m n l g sort = true)
     (category : g.category = sort) {ctx : Frames m ()} (groundCtx : StackGood m (alphabet m.language sort) ctx)
     {d : Decision (Sig m) ()} (full : Ground (alphabet m.language sort) d.reconstruct)

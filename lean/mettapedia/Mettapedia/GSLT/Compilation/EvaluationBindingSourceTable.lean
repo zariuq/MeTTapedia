@@ -52,7 +52,7 @@ private theorem contraction_law (n : Layout) (sort : String) (r : RewriteRule) (
 and qualification of each rule at this head, the generated raw table
 reflects and preserves the entire guest step. There is no assumption about
 the generated competitors and no uniqueness requirement on source rules. -/
-theorem raw_contractions_iff {l : LanguageDef} {s : Control.AuthoredEvaluation.Spec}
+theorem raw_contractions_iff {l : LanguageDef.Source} {s : Control.AuthoredEvaluation.Spec}
     (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     (heads : ∀ r ∈ l.rewrites, ∃ h args, r.left = .apply h args)
     {g : GrammarRule} (inLang : g ∈ l.terms)

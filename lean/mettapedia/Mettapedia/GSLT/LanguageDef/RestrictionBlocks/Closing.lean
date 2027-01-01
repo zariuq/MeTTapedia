@@ -29,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationContextStep EquationEquiv)
 open Prenex
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-! ## Closing and the operations of the laws -/
 

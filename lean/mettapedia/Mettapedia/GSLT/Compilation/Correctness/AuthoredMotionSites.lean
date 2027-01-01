@@ -93,7 +93,7 @@ theorem issued (s : P.Site) : P.issue s.toTicket = some s := by
     rfl
   · grind
 
-variable (host : LanguageDef) (env : Engine.RelationEnv)
+variable (host : LanguageDef.Source) (env : Engine.RelationEnv)
 
 def joint : System P.Caller P.Claim P.Site (Nat ⊕ P.Index) where
   language _ := host

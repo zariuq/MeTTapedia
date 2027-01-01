@@ -27,7 +27,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open ModuleGrammar (Files)
 open scoped Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 
-variable (L : Language) (host : LanguageDef) (env : Engine.RelationEnv)
+variable (L : Language) (host : LanguageDef.Source) (env : Engine.RelationEnv)
 
 def joint : JointDerivation.System (Caller L) (Request L.judgments) (Site L) (Nat ⊕ Index L) where
   language _ := host

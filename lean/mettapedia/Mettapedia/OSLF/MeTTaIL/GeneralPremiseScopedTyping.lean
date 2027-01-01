@@ -22,7 +22,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- Read the authored dependency arguments and type them in the occurrence's
 local binder context, in declaration order. -/
-def dependencyArgumentsChecked (language : LanguageDef) (domains : List TypeExpr)
+def dependencyArgumentsChecked (language : LanguageDef.Source) (domains : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (site : RulePatternSite) : OccurrenceCheck :=
   fun bound path name =>
     match dependencies? spec name, arguments? rule spec name site path with
@@ -32,7 +32,7 @@ def dependencyArgumentsChecked (language : LanguageDef) (domains : List TypeExpr
     | _, _ => false
 
 /-- Every checked dependency spine has one typed argument per declared dependency. -/
-theorem dependencyArgumentsChecked_sound {language : LanguageDef} {domains : List TypeExpr}
+theorem dependencyArgumentsChecked_sound {language : LanguageDef.Source} {domains : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite}
     {bound : List TypeExpr} {path : List Nat} {name : String}
     (checked : dependencyArgumentsChecked language domains rule spec site bound path name = true) :
@@ -54,7 +54,7 @@ theorem dependencyArgumentsChecked_sound {language : LanguageDef} {domains : Lis
 
 /-- Type both scoped templates, including their dependency applications,
 under the telescope written on the premise. -/
-def checkScopedEndpoints (language : LanguageDef) (domains : List TypeExpr)
+def checkScopedEndpoints (language : LanguageDef.Source) (domains : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index quantifiers : Nat)
     (step : ScopedStepPremise) : Bool :=
   let endpoint := fun argument pattern =>
@@ -64,7 +64,7 @@ def checkScopedEndpoints (language : LanguageDef) (domains : List TypeExpr)
   endpoint 0 step.source && endpoint 1 step.target
 
 /-- Locate a scoped premise at its authored index and quantifier depth. -/
-def scopedTelescopeChecked (language : LanguageDef) (domains : List TypeExpr → List TypeExpr)
+def scopedTelescopeChecked (language : LanguageDef.Source) (domains : List TypeExpr → List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index : Nat) : Nat → Premise → Bool
   | quantifiers, .scopedStep step =>
       checkScopedEndpoints language (domains step.binders) rule spec index quantifiers step
@@ -72,13 +72,13 @@ def scopedTelescopeChecked (language : LanguageDef) (domains : List TypeExpr →
   | _, _ => true
 
 /-- Check each scoped premise of the selected authored declaration. -/
-def scopedTelescopesChecked (language : LanguageDef) (domains : List TypeExpr → List TypeExpr)
+def scopedTelescopesChecked (language : LanguageDef.Source) (domains : List TypeExpr → List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) : Bool :=
   rule.premises.zipIdx.all fun (premise, index) =>
     scopedTelescopeChecked language domains rule spec index 0 premise
 
 
-private theorem scopedTelescopeChecked_of_body {language : LanguageDef}
+private theorem scopedTelescopeChecked_of_body {language : LanguageDef.Source}
     {domains : List TypeExpr → List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec}
     {index offset depth : Nat} {premise : Premise} {step : ScopedStepPremise}
     (checked : scopedTelescopeChecked language domains rule spec index offset premise = true)
@@ -97,7 +97,7 @@ private theorem scopedTelescopeChecked_of_body {language : LanguageDef}
       exact ih checked selected
 
 /-- Read the endpoint check at a declared premise index and quantifier depth. -/
-theorem scopedTelescopesChecked_at {language : LanguageDef}
+theorem scopedTelescopesChecked_at {language : LanguageDef.Source}
     {domains : List TypeExpr → List TypeExpr} {rule : RewriteRule} {spec : RuleBindingSpec}
     {index depth : Nat} {premise : Premise} {step : ScopedStepPremise}
     (checked : scopedTelescopesChecked language domains rule spec = true)
@@ -109,7 +109,7 @@ theorem scopedTelescopesChecked_at {language : LanguageDef}
   simpa only [Nat.zero_add] using scopedTelescopeChecked_of_body atIndex selected
 
 
-theorem dependencyArgumentsChecked_grammar {first second : LanguageDef}
+theorem dependencyArgumentsChecked_grammar {first second : LanguageDef.Source}
     (terms : first.terms = second.terms)
     (domains : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec) (site : RulePatternSite) :
     dependencyArgumentsChecked first domains rule spec site =
@@ -117,7 +117,7 @@ theorem dependencyArgumentsChecked_grammar {first second : LanguageDef}
   funext bound address name
   simp only [dependencyArgumentsChecked, checkSchemaType_grammar terms]
 
-theorem checkScopedEndpoints_grammar {first second : LanguageDef}
+theorem checkScopedEndpoints_grammar {first second : LanguageDef.Source}
     (terms : first.terms = second.terms) (domains : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index quantifiers : Nat) (step : ScopedStepPremise) :
     checkScopedEndpoints first domains rule spec index quantifiers step =
@@ -129,7 +129,7 @@ theorem checkScopedEndpoints_grammar {first second : LanguageDef}
     checkSchemaType_grammar terms domains _ _ _ _ (dependencyArgumentsChecked second domains rule spec (.premise index quantifiers 0)),
     checkSchemaType_grammar terms domains _ _ _ _ (dependencyArgumentsChecked second domains rule spec (.premise index quantifiers 1))]
 
-theorem scopedTelescopeChecked_grammar {first second : LanguageDef}
+theorem scopedTelescopeChecked_grammar {first second : LanguageDef.Source}
     (terms : first.terms = second.terms) (domains : List TypeExpr → List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (index quantifiers : Nat) (premise : Premise) :
     scopedTelescopeChecked first domains rule spec index quantifiers premise =
@@ -138,7 +138,7 @@ theorem scopedTelescopeChecked_grammar {first second : LanguageDef}
     simp only [scopedTelescopeChecked, checkScopedEndpoints_grammar terms, *]
 
 /-- Admission's scope check depends on the grammar and the authored declaration. -/
-theorem scopedTelescopesChecked_grammar {first second : LanguageDef}
+theorem scopedTelescopesChecked_grammar {first second : LanguageDef.Source}
     (terms : first.terms = second.terms) (types : first.typeNames = second.typeNames)
     (rule : RewriteRule) (spec : RuleBindingSpec) :
     scopedTelescopesChecked first (declaredDomains first rule) rule spec =
@@ -149,19 +149,19 @@ theorem scopedTelescopesChecked_grammar {first second : LanguageDef}
   rw [sameDomains]
   simp only [scopedTelescopeChecked_grammar terms]
 
-theorem scopedTelescopeChecked_of_noScopedStep (language : LanguageDef)
+theorem scopedTelescopeChecked_of_noScopedStep (language : LanguageDef.Source)
     (domains : List TypeExpr → List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
     (index quantifiers : Nat) (premise : Premise)
-    (noScoped : LanguageDef.premiseStepTypeExprs premise = []) :
+    (noScoped : LanguageDef.Source.premiseStepTypeExprs premise = []) :
     scopedTelescopeChecked language domains rule spec index quantifiers premise = true := by
   induction premise generalizing quantifiers with
-  | scopedStep step => simp [LanguageDef.premiseStepTypeExprs] at noScoped
+  | scopedStep step => simp [LanguageDef.Source.premiseStepTypeExprs] at noScoped
   | forAll collection parameter body ih => exact ih (quantifiers + 1) noScoped
   | _ => rfl
 
-theorem scopedTelescopesChecked_of_noScopedStep (language : LanguageDef)
+theorem scopedTelescopesChecked_of_noScopedStep (language : LanguageDef.Source)
     (domains : List TypeExpr → List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec)
-    (noScoped : rule.premises.flatMap LanguageDef.premiseStepTypeExprs = []) :
+    (noScoped : rule.premises.flatMap LanguageDef.Source.premiseStepTypeExprs = []) :
     scopedTelescopesChecked language domains rule spec = true := by
   apply List.all_eq_true.mpr
   intro ⟨premise, index⟩ member

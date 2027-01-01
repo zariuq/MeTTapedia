@@ -14,7 +14,7 @@ The revised Hypercube presentation separates ordinary equations from finite
 matching of displayed type occurrences.  This construction has the complete
 index/rely/target interface of each authored site.  Its generated type
 metavariables are fresh labels, not program metavariable names.  Bare
-`LanguageDef` equations contain program syntax only and hence supply no typed
+`LanguageDef.Source` equations contain program syntax only and hence supply no typed
 occurrence matching.  Their conversion semantics remains a separate layer.
 
 Explicit matching can be supplied as finite pairs of these typed occurrences;
@@ -54,34 +54,34 @@ theorem interface_length (site : Site) :
     (interface site).length = (indexNames site).length + site.relyNames.length + 1 := by
   simp [interface, Nat.add_assoc]
 
-abbrev Slot (language : LanguageDef) :=
+abbrev Slot (language : LanguageDef.Source) :=
   Σ site : Fin (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language).length,
     Fin (interface (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language)[site]).length
 
-abbrev ModalVertex (language : LanguageDef) := Slot language → HSort
+abbrev ModalVertex (language : LanguageDef.Source) := Slot language → HSort
 
-abbrev Vertex (language : LanguageDef) :=
+abbrev Vertex (language : LanguageDef.Source) :=
   ModalVertex language × Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Profile (signature language)
 
-def slots (language : LanguageDef) : List (Slot language) :=
+def slots (language : LanguageDef.Source) : List (Slot language) :=
   (List.ofFn fun site : Fin (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language).length => site).flatMap fun site =>
     List.ofFn fun position : Fin (interface (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language)[site]).length =>
       (⟨site, position⟩ : Slot language)
 
-theorem slots_complete (language : LanguageDef) (slot : Slot language) : slot ∈ slots language := by
+theorem slots_complete (language : LanguageDef.Source) (slot : Slot language) : slot ∈ slots language := by
   apply List.mem_flatMap.mpr
   exact ⟨slot.1, List.mem_ofFn.mpr ⟨slot.1, rfl⟩, List.mem_ofFn.mpr ⟨slot.2, rfl⟩⟩
 
-def slotLabel (language : LanguageDef) (slot : Slot language) : LocalSlot :=
+def slotLabel (language : LanguageDef.Source) (slot : Slot language) : LocalSlot :=
   (interface (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language)[slot.1])[slot.2]
 
 /-- Omitted binding metadata is earned from the actual authored grammar. -/
-def effectiveRule (language : LanguageDef) (site : Site) : RewriteRule :=
+def effectiveRule (language : LanguageDef.Source) (site : Site) : RewriteRule :=
   match compile? language site.rule with
   | some binding => binding.elaborate site.rule
   | none => site.rule
 
-def carrier? (language : LanguageDef) (slot : Slot language) : Option TypeExpr :=
+def carrier? (language : LanguageDef.Source) (slot : Slot language) : Option TypeExpr :=
   let site := (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language)[slot.1]
   let rule := effectiveRule language site
   match slotLabel language slot with
@@ -99,18 +99,18 @@ inductive Role where
 
 /-- The label is the fresh generated type-code metavariable, not the authored
 program variable. Its site and role class are part of its identity. -/
-structure TypeMeta (language : LanguageDef) where
+structure TypeMeta (language : LanguageDef.Source) where
   site : Fin (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language).length
   label : LocalSlot
   deriving DecidableEq, Repr
 
-structure TypeOccurrence (language : LanguageDef) where
+structure TypeOccurrence (language : LanguageDef.Source) where
   slot : Slot language
   role : Role
   codeName : TypeMeta language
   deriving DecidableEq
 
-def ordinaryMeta (language : LanguageDef) (slot : Slot language) : TypeMeta language :=
+def ordinaryMeta (language : LanguageDef.Source) (slot : Slot language) : TypeMeta language :=
   ⟨slot.1, slotLabel language slot⟩
 
 def variableLabel? (site : Site) (name : String) : Option LocalSlot :=
@@ -120,7 +120,7 @@ def variableLabel? (site : Site) (name : String) : Option LocalSlot :=
 
 /-- A displayed variable target reads the generated type metavariable of its
 index/rely declaration. External ambient declarations have no profile slot. -/
-def targetMeta (language : LanguageDef) (slot : Slot language) : TypeMeta language :=
+def targetMeta (language : LanguageDef.Source) (slot : Slot language) : TypeMeta language :=
   let site := (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language)[slot.1]
   match slotLabel language slot, site.rule.right with
   | .target, .fvar name =>
@@ -131,7 +131,7 @@ def targetMeta (language : LanguageDef) (slot : Slot language) : TypeMeta langua
 
 /-- Finite displayed occurrences in the formation, introduction and
 elimination rule templates. Type-code labels are generated once and reused. -/
-def slotOccurrences (language : LanguageDef) (slot : Slot language) :
+def slotOccurrences (language : LanguageDef.Source) (slot : Slot language) :
     List (TypeOccurrence language) :=
   match slotLabel language slot with
   | .index _ | .rely _ =>
@@ -142,38 +142,38 @@ def slotOccurrences (language : LanguageDef) (slot : Slot language) :
       [.mk slot .continuation (ordinaryMeta language slot),
        .mk slot .targetPremise (targetMeta language slot)]
 
-def occurrences (language : LanguageDef) : List (TypeOccurrence language) :=
+def occurrences (language : LanguageDef.Source) : List (TypeOccurrence language) :=
   (slots language).flatMap (slotOccurrences language)
 
-def sameCarrier (language : LanguageDef) (first second : Slot language) : Bool :=
+def sameCarrier (language : LanguageDef.Source) (first second : Slot language) : Bool :=
   match carrier? language first, carrier? language second with
   | some firstType, some secondType => decide (firstType = secondType)
   | _, _ => false
 
-def matchable (language : LanguageDef) (first second : TypeOccurrence language) : Bool :=
+def matchable (language : LanguageDef.Source) (first second : TypeOccurrence language) : Bool :=
   decide (first.codeName = second.codeName) && sameCarrier language first.slot second.slot
 
 /-- Independently specified shared-type-metavariable constraint. -/
-def SharedType (language : LanguageDef) (first second : Slot language) : Prop :=
+def SharedType (language : LanguageDef.Source) (first second : Slot language) : Prop :=
   ∃ left ∈ occurrences language, ∃ right ∈ occurrences language,
     left.slot = first ∧ right.slot = second ∧ left.codeName = right.codeName ∧
       ∃ carrier, carrier? language first = some carrier ∧
         carrier? language second = some carrier
 
-def intrinsicEdges (language : LanguageDef) : List (Slot language × Slot language) :=
+def intrinsicEdges (language : LanguageDef.Source) : List (Slot language × Slot language) :=
   let catalogue := occurrences language
   catalogue.flatMap fun first =>
     (catalogue.filter fun second => matchable language first second).map
       fun second => (first.slot, second.slot)
 
-theorem sameCarrier_exact (language : LanguageDef) (first second : Slot language) :
+theorem sameCarrier_exact (language : LanguageDef.Source) (first second : Slot language) :
     sameCarrier language first second = true ↔
       ∃ carrier, carrier? language first = some carrier ∧ carrier? language second = some carrier := by
   cases firstType : carrier? language first <;> cases secondType : carrier? language second <;>
     simp [sameCarrier, firstType, secondType]
   exact ⟨fun equal => equal.symm, fun equal => equal.symm⟩
 
-theorem intrinsic_edge_exact (language : LanguageDef) (first second : Slot language) :
+theorem intrinsic_edge_exact (language : LanguageDef.Source) (first second : Slot language) :
     (first, second) ∈ intrinsicEdges language ↔ SharedType language first second := by
   simp only [intrinsicEdges, List.mem_flatMap, List.mem_map, List.mem_filter]
   constructor
@@ -197,25 +197,25 @@ theorem intrinsic_edge_exact (language : LanguageDef) (first second : Slot langu
 
 /-- Explicit equation matching is data between actual generated typed
 occurrences. Carrier checking is earned independently of the supplied pair. -/
-structure EquationMatching (language : LanguageDef) where
+structure EquationMatching (language : LanguageDef.Source) where
   equation : Fin language.equations.length
   first : TypeOccurrence language
   firstPresent : first ∈ occurrences language
   second : TypeOccurrence language
   secondPresent : second ∈ occurrences language
 
-def equationEdges (language : LanguageDef) (matching : List (EquationMatching language)) :
+def equationEdges (language : LanguageDef.Source) (matching : List (EquationMatching language)) :
     List (Slot language × Slot language) :=
   matching.filterMap fun pair =>
     if sameCarrier language pair.first.slot pair.second.slot then
       some (pair.first.slot, pair.second.slot) else none
 
-def EquationMatch (language : LanguageDef) (matching : List (EquationMatching language))
+def EquationMatch (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (first second : Slot language) : Prop :=
   ∃ pair ∈ matching, pair.first.slot = first ∧ pair.second.slot = second ∧
     ∃ carrier, carrier? language first = some carrier ∧ carrier? language second = some carrier
 
-theorem equation_edge_exact (language : LanguageDef) (matching : List (EquationMatching language))
+theorem equation_edge_exact (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (first second : Slot language) :
     (first, second) ∈ equationEdges language matching ↔ EquationMatch language matching first second := by
   simp only [equationEdges, List.mem_filterMap]
@@ -238,32 +238,32 @@ theorem equation_edge_exact (language : LanguageDef) (matching : List (EquationM
     simp only [matchingCarriers, ↓reduceIte]
     exact congrArg some (Prod.ext firstEq secondEq)
 
-def edges (language : LanguageDef) (matching : List (EquationMatching language)) :
+def edges (language : LanguageDef.Source) (matching : List (EquationMatching language)) :
     List (Slot language × Slot language) :=
   intrinsicEdges language ++ equationEdges language matching
 
-def Constraint (language : LanguageDef) (matching : List (EquationMatching language))
+def Constraint (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (first second : Slot language) : Prop :=
   SharedType language first second ∨ EquationMatch language matching first second
 
-def Connected (language : LanguageDef) (matching : List (EquationMatching language)) :
+def Connected (language : LanguageDef.Source) (matching : List (EquationMatching language)) :
     Slot language → Slot language → Prop :=
   Relation.EqvGen (Constraint language matching)
 
-def Consistent (language : LanguageDef) (matching : List (EquationMatching language))
+def Consistent (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (vertex : Vertex language) : Prop :=
   ∀ first second, Connected language matching first second → vertex.1 first = vertex.1 second
 
-def check (language : LanguageDef) (matching : List (EquationMatching language))
+def check (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (vertex : Vertex language) : Bool :=
   (edges language matching).all fun pair => decide (vertex.1 pair.1 = vertex.1 pair.2)
 
-theorem edge_exact (language : LanguageDef) (matching : List (EquationMatching language))
+theorem edge_exact (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (first second : Slot language) :
     (first, second) ∈ edges language matching ↔ Constraint language matching first second := by
   simp only [edges, List.mem_append, intrinsic_edge_exact, equation_edge_exact, Constraint]
 
-theorem check_exact (language : LanguageDef) (matching : List (EquationMatching language))
+theorem check_exact (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (vertex : Vertex language) : check language matching vertex = true ↔ Consistent language matching vertex := by
   rw [check, List.all_eq_true]
   constructor
@@ -278,26 +278,26 @@ theorem check_exact (language : LanguageDef) (matching : List (EquationMatching 
     exact decide_eq_true (consistent pair.1 pair.2
       (.rel _ _ ((edge_exact _ _ _ _).mp present)))
 
-def allStar (language : LanguageDef) : Vertex language := (fun _ => .star, fun _ => .star)
+def allStar (language : LanguageDef.Source) : Vertex language := (fun _ => .star, fun _ => .star)
 
-theorem allStar_consistent (language : LanguageDef) (matching : List (EquationMatching language)) :
+theorem allStar_consistent (language : LanguageDef.Source) (matching : List (EquationMatching language)) :
     Consistent language matching (allStar language) := fun _ _ _ => rfl
 
-theorem allStar_checked (language : LanguageDef) (matching : List (EquationMatching language)) :
+theorem allStar_checked (language : LanguageDef.Source) (matching : List (EquationMatching language)) :
     check language matching (allStar language) = true :=
   (check_exact _ _ _).mpr (allStar_consistent _ _)
 
-def center (language : LanguageDef) (matching : List (EquationMatching language)) :
+def center (language : LanguageDef.Source) (matching : List (EquationMatching language)) :
     Finset (Vertex language) := Finset.univ.filter fun vertex => check language matching vertex = true
 
-theorem center_exact (language : LanguageDef) (matching : List (EquationMatching language))
+theorem center_exact (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (vertex : Vertex language) : vertex ∈ center language matching ↔ Consistent language matching vertex := by
   simp only [center, Finset.mem_filter, Finset.mem_univ, true_and, check_exact]
 
-theorem no_matching_keeps_intrinsic_graph (language : LanguageDef) :
+theorem no_matching_keeps_intrinsic_graph (language : LanguageDef.Source) :
     edges language [] = intrinsicEdges language := by simp [edges, equationEdges]
 
-theorem no_equations_no_matching (language : LanguageDef) (empty : language.equations = [])
+theorem no_equations_no_matching (language : LanguageDef.Source) (empty : language.equations = [])
     (matching : List (EquationMatching language)) : matching = [] := by
   cases matching with
   | nil => rfl
@@ -305,20 +305,20 @@ theorem no_equations_no_matching (language : LanguageDef) (empty : language.equa
       have impossible := pair.equation.isLt
       simp [empty] at impossible
 
-inductive DisplayedName (language : LanguageDef) where
+inductive DisplayedName (language : LanguageDef.Source) where
   | programMeta (name : String)
   | nativeMeta (codeName : TypeMeta language)
   deriving DecidableEq
 
 /-- The actual equation context and both complete free-name traversals remain
 program names. They are not relabeled as generated type-code metavariables. -/
-def bareEquationNames (language : LanguageDef) (index : Fin language.equations.length) :
+def bareEquationNames (language : LanguageDef.Source) (index : Fin language.equations.length) :
     List (DisplayedName language) :=
   let equation := language.equations[index]
   ((equation.typeContext.map Prod.fst) ++ equation.left.freeFvarNames ++ equation.right.freeFvarNames).map
     DisplayedName.programMeta
 
-theorem bare_equation_has_no_generated_type_meta (language : LanguageDef)
+theorem bare_equation_has_no_generated_type_meta (language : LanguageDef.Source)
     (index : Fin language.equations.length) (codeName : TypeMeta language) :
     DisplayedName.nativeMeta codeName ∉ bareEquationNames language index := by
   intro present
@@ -327,28 +327,28 @@ theorem bare_equation_has_no_generated_type_meta (language : LanguageDef)
 
 /-- The unannotated authored language has no explicit typed occurrence pairs;
 this is the bare-presentation policy, not omission of its program equations. -/
-def bareMatching (language : LanguageDef) : List (EquationMatching language) := []
+def bareMatching (language : LanguageDef.Source) : List (EquationMatching language) := []
 
-def bareCheck (language : LanguageDef) (vertex : Vertex language) : Bool :=
+def bareCheck (language : LanguageDef.Source) (vertex : Vertex language) : Bool :=
   check language (bareMatching language) vertex
 
-theorem bare_check_exact (language : LanguageDef) (vertex : Vertex language) :
+theorem bare_check_exact (language : LanguageDef.Source) (vertex : Vertex language) :
     bareCheck language vertex = true ↔ Consistent language [] vertex := check_exact _ _ _
 
-def carriersKnown (language : LanguageDef) : Bool :=
+def carriersKnown (language : LanguageDef.Source) : Bool :=
   (slots language).all fun slot => (carrier? language slot).isSome
 
-def admit? (language : LanguageDef) (matching : List (EquationMatching language))
+def admit? (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (vertex : Vertex language) : Option Bool :=
   if carriersKnown language then some (check language matching vertex) else none
 
-theorem admission_exact (language : LanguageDef) (matching : List (EquationMatching language))
+theorem admission_exact (language : LanguageDef.Source) (matching : List (EquationMatching language))
     (vertex : Vertex language) :
     admit? language matching vertex = some true ↔
       carriersKnown language = true ∧ Consistent language matching vertex := by
   by_cases known : carriersKnown language = true <;> simp [admit?, known, check_exact]
 
-def legacySlot (language : LanguageDef) (slot : ModalSlot language) : Slot language :=
+def legacySlot (language : LanguageDef.Source) (slot : ModalSlot language) : Slot language :=
   let site := (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language)[slot.1]
   ⟨slot.1, ⟨(indexNames site).length + slot.2.val, by
     have below : slot.2.val < site.relyNames.length + 1 := by
@@ -357,12 +357,12 @@ def legacySlot (language : LanguageDef) (slot : ModalSlot language) : Slot langu
     dsimp only [site] at *
     omega⟩⟩
 
-def project (language : LanguageDef) (vertex : Vertex language) : CubeVertex language :=
+def project (language : LanguageDef.Source) (vertex : Vertex language) : CubeVertex language :=
   (fun slot => vertex.1 (legacySlot language slot), vertex.2)
 
 /-- Legacy rely and target coordinates are copied exactly; missing index
 coordinates receive the separately declared constant sort. -/
-def extend (language : LanguageDef) (legacy : CubeVertex language) (indexSort : HSort) : Vertex language :=
+def extend (language : LanguageDef.Source) (legacy : CubeVertex language) (indexSort : HSort) : Vertex language :=
   (fun slot =>
     let site := (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language)[slot.1]
     if before : slot.2.val < (indexNames site).length then indexSort
@@ -373,7 +373,7 @@ def extend (language : LanguageDef) (legacy : CubeVertex language) (indexSort : 
       dsimp only [site] at *
       omega⟩⟩, legacy.2)
 
-theorem project_extend (language : LanguageDef) (legacy : CubeVertex language) (indexSort : HSort) :
+theorem project_extend (language : LanguageDef.Source) (legacy : CubeVertex language) (indexSort : HSort) :
     project language (extend language legacy indexSort) = legacy := by
   apply Prod.ext
   · funext slot
@@ -386,7 +386,7 @@ theorem project_extend (language : LanguageDef) (legacy : CubeVertex language) (
       · simp
   · rfl
 
-theorem extend_allStar (language : LanguageDef) :
+theorem extend_allStar (language : LanguageDef.Source) :
     extend language (fun _ => .star, fun _ => .star) .star = allStar language := by
   apply Prod.ext
   · funext slot

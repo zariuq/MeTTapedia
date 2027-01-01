@@ -42,7 +42,7 @@ def oneSortTerms : List GrammarRule := terms.map (mapGrammarRule oneSort)
 
 /-- **The one-sort presentation of a machine**: the same constructors and the
 same rules, with every sort replaced by one. -/
-def oneSortMachine (machine : Machine) : LanguageDef :=
+def oneSortMachine (machine : Machine) : LanguageDef.Source :=
   { name := "TuringMachineOneSort"
     types := ["Config"]
     terms := oneSortTerms
@@ -52,7 +52,7 @@ def oneSortMachine (machine : Machine) : LanguageDef :=
 /-- The one-sort presentation of every machine passes the declaration gate. -/
 theorem oneSortMachine_validate_eq_nil (machine : Machine) :
     (oneSortMachine machine).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · show (["Config"] : List String).Nodup
     decide
@@ -123,14 +123,14 @@ theorem oneSort_step_iff (machine : Machine) {evaluator : BasePremiseEvaluator}
 /-- Neither presentation generates a static equation. -/
 theorem turingMachine_equationFree (machine : Machine) :
     (turingMachine machine).isEquationFree = true := by
-  show (LanguageDef.isEquationFree
+  show (LanguageDef.Source.isEquationFree
     { name := "TuringMachine", types := ["State", "Symbol", "Cells", "Tape", "Config"],
       terms := terms, equations := [], rewrites := [] }) = true
   decide
 
 theorem oneSortMachine_equationFree (machine : Machine) :
     (oneSortMachine machine).isEquationFree = true := by
-  show (LanguageDef.isEquationFree
+  show (LanguageDef.Source.isEquationFree
     { name := "TuringMachineOneSort", types := ["Config"], terms := oneSortTerms,
       equations := [], rewrites := [] }) = true
   decide

@@ -23,7 +23,7 @@
     font=\small},
   hot/.style={draw, rounded corners, align=center, inner sep=6pt,
     font=\small, thick}]
-\node[box] (ld) {rho \code{LanguageDef}\\one authored declaration};
+\node[box] (ld) {authored $\rho$ rules\\\code{LanguageDef.Source}};
 \node[box, right=of ld] (fib) {native fiber at \code{Name}\\complete
   \emph{Heyting} algebra\\(sieves over term syntax)};
 \node[hot, right=of fib] (q) {$Q$ := paths factoring through\\
@@ -42,8 +42,7 @@
 \draw[-{Stealth}] (fib) -- (em)
   node[midway,left,font=\scriptsize]{at $Q$};
 \draw[-{Stealth}] (q) -- (nums)
-  node[midway,right,font=\scriptsize]{\emph{one} scalar $\nu$, read
-    twice};
+  node[midway,right,font=\scriptsize]{two readings};
 \end{tikzpicture}
 \end{center}
 

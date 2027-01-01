@@ -48,7 +48,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
     EquationInstanceAt)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-- **An equation the ordinary matcher reads**: one declaring no binding dependencies, or one whose sides hold no
 binder, where a declaration says nothing the matcher does not. -/
@@ -141,7 +141,7 @@ def OnePass.equivalentSetoid : Setoid Pattern where
     fun first second => Relation.EqvGen.trans _ _ _ first second⟩
 
 /-- Presentations for which one application of the generator is enough. -/
-def UnconditionalEquations (selected : LanguageDef) : Prop :=
+def UnconditionalEquations (selected : LanguageDef.Source) : Prop :=
   ∀ equation ∈ selected.equations, equation.premises = []
 
 /-- Outer equation closure of the same reference family with an explicit internal policy. -/
@@ -601,7 +601,7 @@ open CanonicalBags (BagStep Same arrange)
 /-- Evidence at one actual unordered collection occurrence. A vector uses no
 collection equation. Each unordered node supplies an actual declared parameter
 type occurrence and typing at its collection-data type. -/
-def CollectionLawSite (language : LanguageDef) (kind : CollType) (values : List Pattern) : Prop :=
+def CollectionLawSite (language : LanguageDef.Source) (kind : CollType) (values : List Pattern) : Prop :=
   kind = .vec ∨ ∃ rule,rule ∈ language.terms ∧
     Mettapedia.GSLT.LanguageDef.WellSorted.CollectionTypedAt language rule kind values
 
@@ -609,7 +609,7 @@ def CollectionLawSite (language : LanguageDef) (kind : CollType) (values : List 
 Every rest-free unordered node has an actual declared collection-type occurrence. The
 certificate recurses through the existing syntax, including nested collection
 data and binder/substitution scopes; it does not imply whole-term typing. -/
-inductive SourceCollections (language : LanguageDef) : Pattern → Prop where
+inductive SourceCollections (language : LanguageDef.Source) : Pattern → Prop where
   | bvar (index : Nat) : SourceCollections language (.bvar index)
   | fvar (key : String) : SourceCollections language (.fvar key)
   | apply {head : String} {arguments : List Pattern} :
@@ -884,7 +884,7 @@ theorem equivalent_openPatternWellSorted
 
 /-- Adding declarations preserves the existing finite collection-type
 eligibility evidence, including its original declaring rules. -/
-theorem SourceCollections.of_terms_subset {first second : LanguageDef}
+theorem SourceCollections.of_terms_subset {first second : LanguageDef.Source}
     (included : ∀ rule ∈ first.terms,rule ∈ second.terms) {pattern : Pattern}
     (good : SourceCollections first pattern) : SourceCollections second pattern := by
   induction good with
@@ -903,7 +903,7 @@ theorem SourceCollections.of_terms_subset {first second : LanguageDef}
 /-- Intrinsic source equivalence on an eligible original term is conservative
 under adding declarations. Authored equations and algebra remain outside this
 certificate, so unrelated declarations cannot create new intrinsic equality. -/
-theorem equivalent_iff_of_terms_subset {first second : LanguageDef}
+theorem equivalent_iff_of_terms_subset {first second : LanguageDef.Source}
     (included : ∀ rule ∈ first.terms,rule ∈ second.terms)
     (firstEquations : first.equations = [])
     (firstAlgebra : first.hasAlgebraDeclarations = false)

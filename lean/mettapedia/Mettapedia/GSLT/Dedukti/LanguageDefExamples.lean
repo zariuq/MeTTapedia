@@ -48,7 +48,7 @@ open Mettapedia.GSLT.LanguageDef.LF
 open Mettapedia.GSLT.LanguageDef.LFTyping (lookupBody lift)
 open Mettapedia.GSLT.LanguageDef.WellSorted (parameterType? isObjectPattern isObjectPatternList)
 open Mettapedia.GSLT.LanguageDef.Contexts (contextTheory)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern GrammarRule LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern GrammarRule LanguageDef.Source)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.GSLT.Dedukti.TwoRoutes (holTheory holSig termArrow termOf arr bool)
 
@@ -64,7 +64,7 @@ theorem metaName_one : metaName 1 = "xx" := by decide
 
 theorem dkLanguage_terms_valid :
     ∀ term ∈ (dkLanguage names rules).terms,
-      LanguageDef.validateTerm (dkLanguage names rules) term = [] := by
+      LanguageDef.Source.validateTerm (dkLanguage names rules) term = [] := by
   intro term member
   rcases List.mem_append.mp member with lf | named
   · rw [lfLanguageDef_terms] at lf
@@ -76,32 +76,32 @@ theorem dkLanguage_terms_valid :
 the list of its constructor labels. -/
 local macro "validate_congruence" rule:ident labels:ident source:str target:str : tactic =>
   `(tactic|
-    (apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := $source)
+    (apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := $source)
        (target := $target)
      · rfl
      · simp [$rule:ident]
      · decide
      · decide
      · intro context
-       simp [LanguageDef.validateRulePatterns, $labels:ident, Pattern.isWellScoped,
-         Pattern.isWellScopedAt, Pattern.isWellScopedListAt, LanguageDef.patternFvarNames,
-         Pattern.freeFvarNames, LanguageDef.patternBinderNames, LanguageDef.premiseLocallyScoped,
-         LanguageDef.premiseFvarNames, LanguageDef.premisePatterns, LanguageDef.premiseForAllParams,
-         LanguageDef.premiseProducedFvarNames, $rule:ident, appLeft, piLeft, lamLeft]))
+       simp [LanguageDef.Source.validateRulePatterns, $labels:ident, Pattern.isWellScoped,
+         Pattern.isWellScopedAt, Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames,
+         Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseLocallyScoped,
+         LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseForAllParams,
+         LanguageDef.Source.premiseProducedFvarNames, $rule:ident, appLeft, piLeft, lamLeft]))
 
 /-- Discharge the side conditions of beta in a `dkLanguage`, given the list
 of its constructor labels. -/
 local macro "validate_beta" labels:ident : tactic =>
   `(tactic|
-    (apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    (apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
      · rfl
      · simp [betaRule]
      · decide
      · decide
      · intro context
-       simp [LanguageDef.validateRulePatterns, $labels:ident, Pattern.isWellScoped,
-         Pattern.isWellScopedAt, Pattern.isWellScopedListAt, LanguageDef.patternFvarNames,
-         Pattern.freeFvarNames, LanguageDef.patternBinderNames, betaRule, betaLeft]))
+       simp [LanguageDef.Source.validateRulePatterns, $labels:ident, Pattern.isWellScoped,
+         Pattern.isWellScopedAt, Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames,
+         Pattern.freeFvarNames, LanguageDef.Source.patternBinderNames, betaRule, betaLeft]))
 
 /-! ## `holTheory` -/
 
@@ -119,7 +119,7 @@ theorem holLanguage_labels : (dkLanguage holNames [termArrow]).terms.map (·.lab
       "c:term", "c:eq", "c:proof", "c:REFL", "c:ABS_THM"] := by decide
 
 theorem holLanguage_validate : (dkLanguage holNames [termArrow]).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide
   · decide
   · decide
@@ -139,16 +139,16 @@ theorem holLanguage_validate : (dkLanguage holNames [termArrow]).validate = [] :
     · validate_congruence piBodyRule holLanguage_labels "B" "D"
     · validate_congruence lamDomainRule holLanguage_labels "A" "C"
     · validate_congruence lamBodyRule holLanguage_labels "B" "D"
-    · apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    · apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
       · rfl
       · simp [declaredRule]
       · decide
       · decide
       · intro context
         rw [holLanguage_labels]
-        simp [LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-          Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-          LanguageDef.patternBinderNames, declaredRule, toPattern, metaName_zero, metaName_one,
+        simp [LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+          Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+          LanguageDef.Source.patternBinderNames, declaredRule, toPattern, metaName_zero, metaName_one,
           termArrow, termOf, arr, encode, nameLabel]
 
 /-- **`holTheory`, presented.** -/
@@ -284,7 +284,7 @@ theorem simplyTypedLanguage_labels :
 
 theorem simplyTypedLanguage_validate :
     (dkLanguage simplyTypedNames simplyTypedRules).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
+  apply LanguageDef.Source.validate_eq_nil_of_rows
   · decide
   · decide
   · decide
@@ -304,27 +304,27 @@ theorem simplyTypedLanguage_validate :
     · validate_congruence piBodyRule simplyTypedLanguage_labels "B" "D"
     · validate_congruence lamDomainRule simplyTypedLanguage_labels "A" "C"
     · validate_congruence lamBodyRule simplyTypedLanguage_labels "B" "D"
-    · apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    · apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
       · rfl
       · simp [declaredRule]
       · decide
       · decide
       · intro context
         rw [simplyTypedLanguage_labels]
-        simp [LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-          Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-          LanguageDef.patternBinderNames, declaredRule, toPattern, codeRule, El, sortCode,
+        simp [LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+          Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+          LanguageDef.Source.patternBinderNames, declaredRule, toPattern, codeRule, El, sortCode,
           codeType, encode, nameLabel, Symbol.name]
-    · apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    · apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
       · rfl
       · simp [declaredRule]
       · decide
       · decide
       · intro context
         rw [simplyTypedLanguage_labels]
-        simp [LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-          Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-          LanguageDef.patternBinderNames, declaredRule, toPattern, prodRule, El, prodCode,
+        simp [LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+          Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+          LanguageDef.Source.patternBinderNames, declaredRule, toPattern, prodRule, El, prodCode,
           LFProfile.typeTypeType, metaName_zero, metaName_one, encode, nameLabel, Symbol.name]
 
 /-- **The embedding of the simply typed λ-calculus, presented.** -/

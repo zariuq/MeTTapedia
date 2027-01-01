@@ -28,7 +28,7 @@ section
 open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-- The surface declaration retains its lambda-body step as a scoped premise. -/
-def lambdaScoped : LanguageDef :=
+def lambdaScoped : LanguageDef.Source :=
   languageDef! {
     name : "LambdaScoped"
     types { Term }

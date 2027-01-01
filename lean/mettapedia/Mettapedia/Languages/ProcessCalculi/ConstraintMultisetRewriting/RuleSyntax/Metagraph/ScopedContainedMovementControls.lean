@@ -49,8 +49,8 @@ protected def parcelRule : GrammarRule :=
   {label := "parcel", category := "World", params := [.simple "payload" (.arrow B A)], syntaxPattern := []}
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedContainedMovement.Controls (parcelRule)
 
-protected def lang (dom : TypeExpr) : LanguageDef :=
-  { LanguageDef.empty "first-class receiver" with terms := [receiverRule dom, parcelRule] }
+protected def lang (dom : TypeExpr) : LanguageDef.Source :=
+  { LanguageDef.Source.empty "first-class receiver" with terms := [receiverRule dom, parcelRule] }
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedContainedMovement.Controls (lang)
 
 protected def free : FreeTypeContext := .empty
@@ -227,8 +227,8 @@ protected def signRule (name : String) : GrammarRule :=
   {label := name, category := "Sign", params := [], syntaxPattern := []}
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedContainedMovement.Controls (signRule)
 
-protected def liveLang : LanguageDef :=
-  { LanguageDef.empty "open shelter" with terms :=
+protected def liveLang : LanguageDef.Source :=
+  { LanguageDef.Source.empty "open shelter" with terms :=
     [receiverRule A,parcelRule,{parcelRule with params := [.simple "payload" (.arrow B B)]},
       shelterRule "house" A,shelterRule "room" B,signRule "old-sign",signRule "new-sign"] }
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedContainedMovement.Controls (liveLang)

@@ -50,7 +50,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `ErlangMailbox.module`, read from its module source. -/
-def erlangMailbox : LanguageDef := module_language_view% ErlangMailbox.language.toOption
+def erlangMailbox : LanguageDef.Source := module_language_view% ErlangMailbox.language.toOption
 
 theorem erlangMailbox_loaded : ErlangMailbox.language.toOption = some erlangMailbox := by decide +kernel
 

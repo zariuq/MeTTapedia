@@ -32,13 +32,13 @@ open Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation
 
 /-- Closure under every canonically admitted, result-sorted authored rule
 constructor and its ordered recursive premise list. -/
-def AuthoredRuleClosed (relEnv : RelationEnv) (lang : LanguageDef)
+def AuthoredRuleClosed (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) (predicate : Judgment → Prop) : Prop :=
   (presentation relEnv lang free).RuleClosed (fun _ => predicate)
 
 /-- Complete free firing trees are the least predicate closed under the
 canonically admitted result-sorted rule constructors. -/
-theorem derivation_least (relEnv : RelationEnv) (lang : LanguageDef)
+theorem derivation_least (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) (predicate : Judgment → Prop)
     (closed : AuthoredRuleClosed relEnv lang free predicate)
     (judgment : Judgment)
@@ -49,20 +49,20 @@ theorem derivation_least (relEnv : RelationEnv) (lang : LanguageDef)
     closed () judgment tree
 
 /-- The canonically sorted authored rule presentation. -/
-def authoredRules (relEnv : RelationEnv) (lang : LanguageDef)
+def authoredRules (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) : Presentation Unit where
   Judgment := fun _ => Judgment
   rules := (presentation relEnv lang free).polynomial
 
 /-- Its initial proof-relevant operational model. -/
-def freeAuthoredRules (relEnv : RelationEnv) (lang : LanguageDef)
+def freeAuthoredRules (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) : Equipped Unit :=
   IndexedOperationalPresentationCategory.free
     (authoredRules relEnv lang free)
 
 /-- Each sorted constructor maps to its original scoped operational
 constructor without losing or merging recursive premise positions. -/
-def toContextSorted (relEnv : RelationEnv) (lang : LanguageDef)
+def toContextSorted (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) :
     authoredRules relEnv lang free ⟶
       SortIndexedScopedFreeModel.authoredRules relEnv lang where
@@ -71,7 +71,7 @@ def toContextSorted (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- The cartesian map acts on complete free firing trees. -/
 noncomputable def toContextSortedFree (relEnv : RelationEnv)
-    (lang : LanguageDef) (free : FreeTypeContext) :
+    (lang : LanguageDef.Source) (free : FreeTypeContext) :
     freeAuthoredRules relEnv lang free ⟶
       SortIndexedScopedFreeModel.freeAuthoredRules relEnv lang :=
   freeMap (toContextSorted relEnv lang free)
@@ -79,7 +79,7 @@ noncomputable def toContextSortedFree (relEnv : RelationEnv)
 /-- A complete one-fuel raw firing carries a single root constructor.
 Its source declaration canonically admits that constructor exactly when
 its ordered premises can be annotated at the selected ambient context. -/
-def OneFuelCanonical (relEnv : RelationEnv) (lang : LanguageDef)
+def OneFuelCanonical (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (ambient : List TypeExpr) (source target : Pattern)
     (tree : (SortIndexedScopedOperationalPresentation.presentation
       relEnv lang).Derivation () ⟨1, ambient, source, target⟩) : Prop :=
@@ -94,7 +94,7 @@ canonically compiled declaration lifts to the result-sorted free model.
 No recursive child can be present at fuel one, by the established raw
 zero-fuel exclusion. -/
 noncomputable def admitOneFuelTree (relEnv : RelationEnv)
-    (lang : LanguageDef) (free : FreeTypeContext)
+    (lang : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (resultType : TypeExpr)
     (source target : Pattern)
     (sourceTyped : HasType lang free ambient source resultType)
@@ -121,7 +121,7 @@ noncomputable def admitOneFuelTree (relEnv : RelationEnv)
 /-- Forgetting the admission certificate returns the exact original
 one-fuel firing tree, not just another tree at the same endpoints. -/
 theorem admitOneFuelTree_erase (relEnv : RelationEnv)
-    (lang : LanguageDef) (free : FreeTypeContext)
+    (lang : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (resultType : TypeExpr)
     (source target : Pattern)
     (sourceTyped : HasType lang free ambient source resultType)
@@ -146,7 +146,7 @@ theorem admitOneFuelTree_erase (relEnv : RelationEnv)
 /-- Interpreting the free result-sorted operational model is equivalent to
 interpreting its canonically admitted rule constructors in a target model. -/
 noncomputable def freeHomEquiv (relEnv : RelationEnv)
-    (lang : LanguageDef) (free : FreeTypeContext)
+    (lang : LanguageDef.Source) (free : FreeTypeContext)
     (target : Equipped Unit) :
     (freeAuthoredRules relEnv lang free ⟶ target) ≃
       (authoredRules relEnv lang free ⟶ target.presentation) :=
@@ -156,7 +156,7 @@ noncomputable def freeHomEquiv (relEnv : RelationEnv)
 /-- Interpretation after forgetting result sorts is precomposition by the
 cartesian constructor map. This includes maps of firing evidence. -/
 theorem interpretation_restricts (relEnv : RelationEnv)
-    (lang : LanguageDef) (free : FreeTypeContext)
+    (lang : LanguageDef.Source) (free : FreeTypeContext)
     (target : Equipped Unit)
     (interpretation : SortIndexedScopedFreeModel.freeAuthoredRules
       relEnv lang ⟶ target) :

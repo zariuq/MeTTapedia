@@ -41,14 +41,14 @@ def deepRule : RewriteRule :=
       none,
     right := .fvar "x", bindings := none }
 
-def deepSets : LanguageDef :=
+def deepSets : LanguageDef.Source :=
   { name := "SetReadings.Deep", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [], rewrites := [deepRule] }
 
 theorem deep_hereditary : HereditaryLanguage deepSets hfRule :=
   ⟨rfl, by decide, ⟨by simp [deepSets], ⟨"members", rfl⟩, rfl⟩⟩
 
 /-- **The deep rule's left side is a nested element pattern under the bounds `[1, 1, 3]`**, in any language. -/
-theorem deepLeft_nested (language : LanguageDef) : NestedElement language hfRule.category [1, 1, 3] deepRule.left := by
+theorem deepLeft_nested (language : LanguageDef.Source) : NestedElement language hfRule.category [1, 1, 3] deepRule.left := by
   refine .set (by decide) fun outer outerMember => ?_
   rw [List.mem_singleton] at outerMember
   subst outerMember
@@ -109,7 +109,7 @@ theorem two_members_stuck :
 /-- The deep rule, guarded by `enabled`. -/
 def guardedRule : RewriteRule := { deepRule with name := "GuardedDeep", premises := [.relationQuery "enabled" []] }
 
-def guardedDeep : LanguageDef := { deepSets with name := "SetReadings.GuardedDeep", rewrites := [guardedRule] }
+def guardedDeep : LanguageDef.Source := { deepSets with name := "SetReadings.GuardedDeep", rewrites := [guardedRule] }
 
 /-- A relation environment that holds `enabled`. -/
 def enabling : RelationEnv := ⟨fun relation _ => if relation = "enabled" then [[]] else []⟩

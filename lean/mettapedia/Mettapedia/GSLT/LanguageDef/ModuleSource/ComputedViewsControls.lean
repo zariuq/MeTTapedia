@@ -16,7 +16,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-def source : LanguageDef := {
+def source : LanguageDef.Source := {
   name := "name := \"quoted\"\nλ😀",
   types := [⟨"Value", .ast⟩],
   terms := [{ label := "Quoted", category := "Value", params := [], syntaxPattern := [.terminal "first line\nsecond line", .terminal "name := \\\"kept\\\""] }],
@@ -29,7 +29,7 @@ def profile : ParserProfileLayer := {
 
 local syntax "name" : term
 
-def quotedSource : LanguageDef := module_language_view% (some source)
+def quotedSource : LanguageDef.Source := module_language_view% (some source)
 def quotedProfile : ParserProfileLayer := module_profile_view% (some profile)
 
 theorem source_proposal_exact : quotedSource = source := by rfl

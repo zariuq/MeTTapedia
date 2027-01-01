@@ -5,6 +5,8 @@
 %%   or: pdflatex leanGF.tex
 
 \documentclass[]{article}
+\usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{3em}
 \usepackage{url}
 \usepackage[hyperindex,breaklinks]{hyperref}
 %\usepackage{breakurl} % incompatible with tectonic
@@ -423,10 +425,10 @@ $\to$ \textbf{hypothesis}: ``hydrogen is the most common element in the sun''
 
 Sent1 extracts cleanly: \code{Inheritance(sun, star)}.
 
-However, sent2's top-1 parse treats ``common element in'' as a compound
-adjective (\code{CompoundAP(element\_1\_N, in\_1\_A)}), yielding
-\code{Opaque} rather than the expected \code{Evaluation2(element\_in,
-hydrogen, star)}. This prevents the substitution rule from firing.
+The highest-ranked parse of sent2 treats ``common element in'' as a
+compound adjective. Its tree contains \code{CompoundAP(element\_1\_N,
+in\_1\_A)}. The extractor returns \code{Opaque}. The substitution rule
+requires \code{Evaluation2(element\_in, hydrogen, star)}, so it cannot fire.
 
 \subsection{Sense Disambiguation via PLN Evidence Propagation}
 
@@ -793,7 +795,7 @@ closure, yielding all 208,907 provable IsA facts.
 
 The authoritative real-GF bridge is now the syntax-only
 \code{GFRealSyntaxBridge} module.  It connects checked GF trees and
-generated GF signatures to the \code{LanguageDef} / OSLF layer without
+generated GF signatures to the \code{LanguageDef.Source} grammar used by OSLF without
 adding hand-authored equations or rewrites.  In this lane, GF
 contributes:
 \begin{itemize}
@@ -814,12 +816,13 @@ The bridge requires only three functions:
 \begin{lstlisting}
 def gfCheckedExprToPattern : CheckedExpr -> Pattern
 def gfFunDeclToGrammarRule : FunDecl -> GrammarRule
-def gfSigToLanguageDef : GrammarSig -> LanguageDef
+def gfSyntaxLanguageDef (sig : GrammarSig) : LanguageDef.Source :=
+  gfSigToLanguageDef sig [] [] [] []
 \end{lstlisting}
 
 \code{gfCheckedExprToPattern} is the central bridge: checked GF nodes
 become \code{Pattern.apply} terms with the GF function name and
-recursively converted children.  The resulting \code{LanguageDef}
+recursively converted children.  The resulting \code{LanguageDef.Source}
 contains exactly the categories and constructors exported by the real
 grammar signature, with zero invented equations and zero invented
 rewrites.
@@ -868,7 +871,7 @@ Two grounded slices are currently in the live lane:
 \begin{description}
 \item[\code{PaperAmbiguity}.] A small generated English/Czech grammar used
   for exact end-to-end conformance.  The authoritative syntax-only
-  \code{LanguageDef} has 16 categories, 26 constructors, 0 equations,
+  \code{LanguageDef.Source} has 16 categories, 26 constructors, 0 equations,
   and 0 rewrites.  English and Czech witness parses recover the same
   checked patterns for both telescope readings and both Anna readings.
 
@@ -877,7 +880,7 @@ Two grounded slices are currently in the live lane:
   and Czech JSON exports have identical abstract signatures: 384 abstract
   functions over 90 categories, with start category \code{S}.  Lowering
   either export through \code{gfSyntaxLanguageDef} yields the same
-  syntax-only \code{LanguageDef}, again with 0 equations and 0 rewrites.
+  syntax-only \code{LanguageDef.Source}, again with 0 equations and 0 rewrites.
   We additionally generate a theorem-usable \code{ProjectCoreSig.funsList},
   so the larger slice is not only regression-checked but also available to
   Lean as a kernel-reducible constructor interface.
@@ -921,13 +924,12 @@ relabeling hand-authored semantic rules as if they were native to GF.
 
 \subsection{Typed Datalog for Logic Rules}
 
-The \code{LanguageDef.logic} field now supports typed Datalog clauses
-via \code{DatalogClause}, bridged to the LP.Core formalization which
-provides the T$_P$ immediate consequence operator and the least
-Herbrand model (via Tarski's fixpoint theorem).  This gives
-\code{LanguageDef} logic rules strictly stronger semantics than the
-Rust Ascent compilation: Lean proves the rules are correct, Rust
-runs them fast.
+The optional logic layer pairs a source grammar with relation signatures
+and typed \code{DatalogClause} declarations. In Lean,
+\code{LogicExtension.AdmittedProgram} is indexed by the grammar whose
+sorts the signatures use. The LP.Core formalization supplies the
+immediate consequence operator $T_P$ and least Herbrand model.
+Admitting a program leaves the underlying GF grammar unchanged.
 
 %% ================================================================
 \section{LLM-Guided Gap Filling with Provenance}

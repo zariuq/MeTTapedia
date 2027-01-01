@@ -39,17 +39,17 @@ def Mode.Proof : Mode → Type
   | .declared => Witness × Lines
   | .modulo => Lines
 
-def certified (env : RelationEnv) (l : LanguageDef) (lines : Lines)
+def certified (env : RelationEnv) (l : LanguageDef.Source) (lines : Lines)
     (claim : Conversion.Claim) :=
   certifies (Conversion.rules env (Conversion.dataOf l)) lines claim
 
-theorem certified_iff (env : RelationEnv) (l : LanguageDef) (c : Conversion.Claim) :
+theorem certified_iff (env : RelationEnv) (l : LanguageDef.Source) (c : Conversion.Claim) :
     (∃ lines, certified env l lines c) ↔ c.Holds env l :=
   Mettapedia.Computability.derivable_iff.symm.trans (Conversion.derivable_iff env l c)
 
 namespace Mode
 
-variable (m : Mode) (env : RelationEnv) (l : LanguageDef)
+variable (m : Mode) (env : RelationEnv) (l : LanguageDef.Source)
 
 def action (x y : Pattern) : Prop :=
   match m with
@@ -105,11 +105,11 @@ theorem exact_paths (A B : TypeExpr) (x y : Pattern) :
 
 end Mode
 
-def equation (env : RelationEnv) (l : LanguageDef) : Check Lines :=
+def equation (env : RelationEnv) (l : LanguageDef.Source) : Check Lines :=
   fun x lines y => x.2.isWellScopedAt 0 && y.2.isWellScopedAt 0 && decide (x.1 = y.1) &&
     certified env l lines (.conv x.2 y.2)
 
-theorem equation_iff (m : Mode) (env : RelationEnv) (l : LanguageDef) (x y : State) :
+theorem equation_iff (m : Mode) (env : RelationEnv) (l : LanguageDef.Source) (x y : State) :
     (∃ lines, equation env l x lines y) ↔
       (m.guards env l).holds .equation x.1 y.1 x.2 y.2 := by
   simp only [equation,Bool.and_eq_true,exists_and_left,decide_eq_true_eq,
@@ -137,7 +137,7 @@ theorem apart_iff (g : Guards) (depth : Nat) (x y : State) :
 
 /-- The small witness-only test previously used for step search
 covers precisely the closed, zero-link paths. -/
-theorem witness_only_path (env : RelationEnv) (l : LanguageDef) (ws : List Witness)
+theorem witness_only_path (env : RelationEnv) (l : LanguageDef.Source) (ws : List Witness)
     (x y : State) (depth : Nat) :
     (native env l ws).check .path x.1 y.1 x.2 y.2 depth ↔
       x.2.isWellScopedAt 0 ∧ replay (Mode.step .presentation env l) x [] y := by

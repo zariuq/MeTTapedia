@@ -155,10 +155,10 @@ private theorem members {rules : List RewriteRule} {roots : List Clause} (mapped
 
 /-- All roots are directional. The installed renaming helper relations do
 not emit an inverse root step. -/
-def compile? (language : LanguageDef) : Option (List Clause) :=
+def compile? (language : LanguageDef.Source) : Option (List Clause) :=
   if language.isEquationFree then (language.rewrites.mapM lower?).map (· ++ helpers) else none
 
-structure Installed (language : LanguageDef) (program : List Clause) : Prop where
+structure Installed (language : LanguageDef.Source) (program : List Clause) : Prop where
   collection : CollectionProgram program
   build : Instantiation.BuildClauses program
   renameRows : RenamingClauses.RenamingProgram program
@@ -177,7 +177,7 @@ private theorem helper_moded : ∀ c ∈ helpers, Moded c := by
   · exact RenamingClauses.renamingClauses_moded c inside
   · exact EquationRules.moveClauses_moded _ List.mem_cons_self
 
-theorem installed {language : LanguageDef} {program} (accepted : compile? language = some program) :
+theorem installed {language : LanguageDef.Source} {program} (accepted : compile? language = some program) :
     Installed language program := by
   unfold compile? at accepted
   split at accepted
@@ -221,7 +221,7 @@ private theorem declared_reduct {rule : RewriteRule} {spec : RuleBindingSpec}
   rw [ruleReduct?_of_declared decl different]
   simp only [captureSites, (DeclaredTriples.declaredReads_parts reads).1]
 
-private theorem soundAt {language : LanguageDef} {env : RelationEnv} {program : List Clause}
+private theorem soundAt {language : LanguageDef.Source} {env : RelationEnv} {program : List Clause}
     (rows : Installed language program) :
     ∀ (n : Nat) {s : Pattern} {w : Expr}, DerivesAt (premiseRelations env language) program n
       stepRelation (encode s) w → ∃ t, w = encode t ∧ Fixed.Step env language s t
@@ -251,7 +251,7 @@ private theorem soundAt {language : LanguageDef} {env : RelationEnv} {program : 
         (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, DirectLeftMatching.matchRule_eq_matchPattern direct]; exact matchPattern_iff_matchRel.mpr matched)
         passed ((declared_reduct decl different reads b).trans built)⟩
 
-private theorem complete {language : LanguageDef} {env : RelationEnv} {program s t}
+private theorem complete {language : LanguageDef.Source} {env : RelationEnv} {program s t}
     (rows : Installed language program) (dataRows : DataRows env language) (data : isData s = true)
     (step : Fixed.Step env language s t) :
     Derives (premiseRelations env language) program stepRelation (encode s) (encode t) := by
@@ -293,14 +293,14 @@ private theorem complete {language : LanguageDef} {env : RelationEnv} {program s
       exact DeclaredTripleInstances.declaredTriple_complete rows.collection rows.build rows.renameRows reads lowered
         data (matchPattern_sound matched) ((declared_reduct decl different reads initial).symm.trans reduced)
 
-private theorem empty_premise_inclusion (env : RelationEnv) (language : LanguageDef) {f xs y}
+private theorem empty_premise_inclusion (env : RelationEnv) (language : LanguageDef.Source) {f xs y}
     (answered : premiseRelations RelationEnv.empty language f xs y) : premiseRelations env language f xs y := by
   rcases answered with ⟨rel,request,row,funEq,argsEq,outEq,inRows⟩ | fresh
   · exact Or.inl ⟨rel,request,row,funEq,argsEq,outEq,List.mem_append_left _ (by
       simpa only [QueryPremises.queryRows, RelationEnv.empty, List.append_nil] using inRows)⟩
   · exact Or.inr fresh
 
-private theorem from_empty_table (env : RelationEnv) (language : LanguageDef) (program : List Clause) :
+private theorem from_empty_table (env : RelationEnv) (language : LanguageDef.Source) (program : List Clause) :
     ∀ n r x y, DerivesAt (premiseRelations RelationEnv.empty language) program n r x y →
       DerivesAt (premiseRelations env language) program n r x y
   | 0, _, _, _, h => h.elim
@@ -311,7 +311,7 @@ private theorem from_empty_table (env : RelationEnv) (language : LanguageDef) (p
     | query condition => exact empty_premise_inclusion env language (goals _ inside)
     | ask rel a b => exact from_empty_table env language program n _ _ _ (goals _ inside)
 
-private theorem empty_reference {language : LanguageDef} {env : RelationEnv} {program s t}
+private theorem empty_reference {language : LanguageDef.Source} {env : RelationEnv} {program s t}
     (rows : Installed language program) (step : Fixed.Step env language s t) : Fixed.Step RelationEnv.empty language s t := by
   obtain ⟨_,valid⟩ := step
   cases valid with
@@ -327,7 +327,7 @@ private theorem empty_reference {language : LanguageDef} {env : RelationEnv} {pr
 
 /-- Exactly one directional source step on data, for any external relation
 environment. No admitted rule consults the environment. -/
-theorem derives_step_iff {language : LanguageDef} {env : RelationEnv} {program s t}
+theorem derives_step_iff {language : LanguageDef.Source} {env : RelationEnv} {program s t}
     (accepted : compile? language = some program) (data : isData s = true) :
     Derives (premiseRelations env language) program stepRelation (encode s) (encode t) ↔ Fixed.Step env language s t := by
   constructor
@@ -339,7 +339,7 @@ theorem derives_step_iff {language : LanguageDef} {env : RelationEnv} {program s
       (empty_reference (installed accepted) step)
     exact ⟨n,from_empty_table env language program n _ _ _ h⟩
 
-theorem typed_step_iff {language : LanguageDef} {env : RelationEnv} {program s t}
+theorem typed_step_iff {language : LanguageDef.Source} {env : RelationEnv} {program s t}
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
     (accepted : compile? language = some program)
     (typed : OpenPatternWellSorted language free bound type s) :
@@ -384,7 +384,7 @@ private theorem extended_data {initial : Bindings} (data : DataOn initial) (rena
 /-- Each reference successor of data is data. The declared case reconstructs
 the occurrence-specific copies of matched terms and checks the scope-correct
 instantiation of the renamed result. -/
-theorem step_preserves_data {language : LanguageDef} {env : RelationEnv} {program s t}
+theorem step_preserves_data {language : LanguageDef.Source} {env : RelationEnv} {program s t}
     (accepted : compile? language = some program) (data : isData s = true) (step : Fixed.Step env language s t) :
     isData t = true := by
   obtain ⟨_,valid⟩ := step
@@ -421,7 +421,7 @@ theorem step_preserves_data {language : LanguageDef} {env : RelationEnv} {progra
 open EquationRules (moveRelation stepMoveClause placeRow inst_placeTerm)
 open TypingClauses (contextRow typeRow)
 
-private theorem onlyMove {language : LanguageDef} {program} (accepted : compile? language = some program) :
+private theorem onlyMove {language : LanguageDef.Source} {program} (accepted : compile? language = some program) :
     stepMoveClause ∈ program ∧ ∀ c ∈ program, c.relation = moveRelation → c = stepMoveClause := by
   unfold compile? at accepted
   split at accepted
@@ -436,7 +436,7 @@ private theorem onlyMove {language : LanguageDef} {program} (accepted : compile?
 
 /-- All moves between place rows preserve the binder context and sort of
 the input row. Their term components make one forward reference step. -/
-theorem move_iff {language : LanguageDef} {env : RelationEnv} {program : List Clause}
+theorem move_iff {language : LanguageDef.Source} {env : RelationEnv} {program : List Clause}
     (accepted : compile? language = some program) (bound : List TypeExpr)
     (type : TypeExpr) {s t : Pattern} (data : isData s = true) :
     Derives (premiseRelations env language) program moveRelation (placeRow bound type s) (placeRow bound type t) ↔
@@ -461,7 +461,7 @@ theorem move_iff {language : LanguageDef} {env : RelationEnv} {program : List Cl
 
 /-- Even an arbitrary target row of an actual move is a term at the input
 place. This stronger soundness statement also covers intermediate rows. -/
-theorem move_decodes {language : LanguageDef} {env : RelationEnv} {program : List Clause}
+theorem move_decodes {language : LanguageDef.Source} {env : RelationEnv} {program : List Clause}
     (accepted : compile? language = some program) (bound : List TypeExpr) (type : TypeExpr)
     {s : Pattern} {wire : Expr} (move : DemandTransformation.Moves (premiseRelations env language)
       program EquationRules.moves (placeRow bound type s) wire) :
@@ -480,7 +480,7 @@ theorem move_decodes {language : LanguageDef} {env : RelationEnv} {program : Lis
     obtain ⟨t,reduced,step⟩ := soundAt (installed accepted) n asked
     exact ⟨t,by rw [←output,input.1,input.2.1,reduced]; rfl,step⟩
 
-theorem moded {language : LanguageDef} {program} (accepted : compile? language = some program) :
+theorem moded {language : LanguageDef.Source} {program} (accepted : compile? language = some program) :
     ∀ c ∈ program, Moded c := (installed accepted).moded
 
 /-- A public ordinary-module output for a declared base sort. This adapter

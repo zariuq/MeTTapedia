@@ -70,7 +70,7 @@ theorem selected_right_sourceBound (slot : Occurrence) :
     change language.rewrites[rootIndexAt slot] ∈ language.rewrites
     exact List.get_mem language.rewrites (rootIndexAt slot)
   have rightEraseMember :
-      name ∈ (LanguageDef.patternFvarNames []
+      name ∈ (LanguageDef.Source.patternFvarNames []
         (rootTyping (rootIndexAt slot)).site.rewrite.right).eraseDups := by
     rw [List.mem_eraseDups]
     simpa [patternFvarNames_nil] using rightMember
@@ -84,7 +84,7 @@ theorem selected_right_sourceBound (slot : Occurrence) :
     obtain ⟨relation, arguments, premiseEq, argumentsBound⟩ :=
       rootPremises_sourceBound (rootIndexAt slot) premise premiseMember
     subst premise
-    simp only [LanguageDef.premiseProducedFvarNames] at nameProduced
+    simp only [LanguageDef.Source.premiseProducedFvarNames] at nameProduced
     rw [List.mem_flatMap] at nameProduced
     obtain ⟨argument, argumentMember, nameMember⟩ := nameProduced
     obtain ⟨sourceName, argumentEq, sourceMember⟩ :=

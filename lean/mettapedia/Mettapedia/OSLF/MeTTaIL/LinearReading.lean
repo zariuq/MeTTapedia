@@ -182,7 +182,7 @@ open Syntax Match
 /-- Two ways to justify literal comparison at a subject. Nonlinear
 patterns may have repeated occurrences, so their subjects must present
 any captured binders with canonical display metadata. -/
-def Comparable (l : LanguageDef) (s : Pattern) : Prop :=
+def Comparable (l : LanguageDef.Source) (s : Pattern) : Prop :=
   s.hasCanonicalBinderMetadata ∨ ∀ r ∈ l.rewrites, r.left.freeFvarNames.Nodup
 
 theorem identical {r : RewriteRule} {s : Pattern} (simple : Fixed.Simple r)
@@ -200,7 +200,7 @@ theorem identical {r : RewriteRule} {s : Pattern} (simple : Fixed.Simple r)
         ((LinearReading.term Frame.agrees (· == ·) identityReading [] 0 r.left s linear).agree.trans
           (Fixed.at_capture plain s .literal).symm)
 
-private theorem move {l : LanguageDef} {env : Engine.RelationEnv} {s t : Pattern}
+private theorem move {l : LanguageDef.Source} {env : Engine.RelationEnv} {s t : Pattern}
     {w : Witness} {input : Inputs} (output : Inputs)
     (direct : Direct l) (test : Comparable l s) (ok : input.StepValid env l s w t) :
     output.StepValid env l s w t := by
@@ -228,12 +228,12 @@ private theorem move {l : LanguageDef} {env : Engine.RelationEnv} {s t : Pattern
     cases input <;> cases output <;> simpa only [Fixed.reduct sites ready] using out
 
 /-- Agreement preserves even the witness, including the selected index. -/
-theorem witness_iff (env : Engine.RelationEnv) {l : LanguageDef} {s t : Pattern} {w : Witness}
+theorem witness_iff (env : Engine.RelationEnv) {l : LanguageDef.Source} {s t : Pattern} {w : Witness}
     (direct : Direct l) (test : Comparable l s) :
     Fixed.StepValid env l s w t ↔ StepValid env l s w t :=
   ⟨move .schematic direct test, move .literal direct test⟩
 
-theorem at_subject (env : Engine.RelationEnv) {l : LanguageDef} {s t : Pattern}
+theorem at_subject (env : Engine.RelationEnv) {l : LanguageDef.Source} {s t : Pattern}
     (direct : Direct l) (test : Comparable l s) : Fixed.Step env l s t ↔ Step env l s t :=
   exists_congr fun _ => witness_iff env direct test
 

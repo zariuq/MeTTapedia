@@ -199,11 +199,11 @@ theorem solvabilityEnv_fails {items : List Pattern} {item : Pattern} (fails : ¬
     solvabilityEnv.tuples "solvable" [bag items, item] = [] := by
   simp [solvabilityEnv, bag, fails]
 
-theorem builtin_solvable (L : LanguageDef) (arguments : List Pattern) :
+theorem builtin_solvable (L : LanguageDef.Source) (arguments : List Pattern) :
     builtinRelationTuples L "solvable" arguments = [] := by
   simp [builtinRelationTuples]
 
-theorem mem_relationQuery {relEnv : RelationEnv} {L : LanguageDef} {b res : Bindings} {relation : String}
+theorem mem_relationQuery {relEnv : RelationEnv} {L : LanguageDef.Source} {b res : Bindings} {relation : String}
     {arguments : List Pattern} :
     res ∈ premiseStepWithEnv relEnv L b (.relationQuery relation arguments) ↔
       ∃ tuple ∈ builtinRelationTuples L relation (arguments.map (applyBindings b)) ++
@@ -225,7 +225,7 @@ def tellKnowledgeRewrite : RewriteRule where
   right := .collection .hashBag [.apply "Row" [.fvar "y"], rowItem (sym 9), toldPattern] (some "rest")
 
 /-- The language of that rewrite. -/
-def knowledgeLanguage : LanguageDef where
+def knowledgeLanguage : LanguageDef.Source where
   name := "TellWithTheKnowledgeInTheTerm"
   types := ["Item"]
   terms := []

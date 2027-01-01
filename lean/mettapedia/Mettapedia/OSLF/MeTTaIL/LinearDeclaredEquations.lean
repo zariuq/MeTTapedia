@@ -39,7 +39,7 @@ def LinearDeclaration (e : Equation) (dir : Orientation) :=
   readsRaw e = false ∧ needsAssignment .schematic (orientedRule e dir) = false ∧
   (orientedRule e dir).left.freeFvarNames.Nodup
 
-variable {env : Engine.RelationEnv} {l : LanguageDef} {T : Theory} {e : Equation} {dir : Orientation}
+variable {env : Engine.RelationEnv} {l : LanguageDef.Source} {T : Theory} {e : Equation} {dir : Orientation}
 
 theorem keeps_inputs (ok : LinearDeclaration e dir)
     (valid : Instance .schematic env l T e dir d s t) :

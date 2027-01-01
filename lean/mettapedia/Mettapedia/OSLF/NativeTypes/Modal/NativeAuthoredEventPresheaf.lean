@@ -26,7 +26,7 @@ open CurriedBindingLanguage BindingSemanticAdmission
 open IntrinsicScopedConditionalPresheaf
 open NativeAuthoredEventAction
 
-variable {environment : Environment} {language : LanguageDef}
+variable {environment : Environment} {language : LanguageDef.Source}
 
 def morphismSub {X Y : Base (algebra language)} (morphism : X ⟶ Y) :
     Sub (signature language) X.unop.context Y.unop.context :=

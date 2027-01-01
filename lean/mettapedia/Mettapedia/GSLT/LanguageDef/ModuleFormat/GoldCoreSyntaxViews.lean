@@ -32,9 +32,9 @@ open ScalarSyntaxCore
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 def profile : ParserProfileLayer := module_profile_view% (GoldCoreSyntax.OCaml.description?.map (·.profile))
-def ocamlGrammar : LanguageDef := module_language_view% (GoldCoreSyntax.OCaml.description?.map (·.grammar))
-def maudeGrammar : LanguageDef := module_language_view% (GoldCoreSyntax.Maude.description?.map (·.grammar))
-def erlangGrammar : LanguageDef := module_language_view% (GoldCoreSyntax.Erlang.description?.map (·.grammar))
+def ocamlGrammar : LanguageDef.Source := module_language_view% (GoldCoreSyntax.OCaml.description?.map (·.grammar))
+def maudeGrammar : LanguageDef.Source := module_language_view% (GoldCoreSyntax.Maude.description?.map (·.grammar))
+def erlangGrammar : LanguageDef.Source := module_language_view% (GoldCoreSyntax.Erlang.description?.map (·.grammar))
 
 theorem ocaml_description_exact : GoldCoreSyntax.OCaml.description? = some ⟨ocamlGrammar, profile⟩ := by
   apply SourceSyntax.description_of_views

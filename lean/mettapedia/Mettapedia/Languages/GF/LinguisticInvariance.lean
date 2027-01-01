@@ -302,7 +302,7 @@ theorem abstract_translation_preserves_semantic_observation
 
 /-! ### OSLF-Level Cross-Lingual Invariance
 
-English and Czech do not share literally identical `LanguageDef` records:
+English and Czech do not share literally identical `LanguageDef.Source` records:
 the `name` field differs. Their equations and authored rewrite rules are the
 same, so their derived contexts, reduction, and modal semantics coincide
 extensionally.
@@ -314,7 +314,7 @@ theorem english_czech_operational_fields_eq :
   exact ⟨rfl, rfl⟩
 
 private theorem gf_rule_premises_eq_nil
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (rewritesEq : lang.rewrites = allIdentityRewrites ++ allSemanticRewrites)
     (rule : RewriteRule) (ruleMember : rule ∈ lang.rewrites) :
     rule.premises = [] := by
@@ -337,7 +337,7 @@ private theorem gf_rule_premises_eq_nil
         rfl
 
 private theorem gf_rewrites_noncontextual
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (rewritesEq : lang.rewrites = allIdentityRewrites ++ allSemanticRewrites)
     (rule : RewriteRule) (ruleMember : rule ∈ lang.rewrites) :
     Mettapedia.OSLF.MeTTaIL.ContextualStep.NoncontextualPremises

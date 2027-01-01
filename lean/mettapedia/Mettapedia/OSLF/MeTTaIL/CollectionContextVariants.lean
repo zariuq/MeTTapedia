@@ -121,7 +121,7 @@ frames. The new address is computed from the reconstructed context. -/
 def recontext (site : SiteData) (context : OneHoleContext) : SiteData :=
   { site with context, address := contextAddress context }
 
-private theorem arguments_same {language : LanguageDef} {free : FreeTypeContext}
+private theorem arguments_same {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments others : List Pattern} {parameters : List TermParam}
     (same : List.Forall₂ Same arguments others)
     (typed : ArgumentsHaveTypes language free bound arguments parameters) :
@@ -177,7 +177,7 @@ private theorem splice_drop {α : Type} {items : List α} {index : Nat} {item : 
 
 /-- Every generated residual variant is a licensed occurrence in its source
 presentation, with the original dependent focus and declaration frames. -/
-theorem contextVariants_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem contextVariants_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)
@@ -306,7 +306,7 @@ theorem siteVariants_source {site : SiteData} {variant : SiteVariant}
   obtain ⟨context, generated, rfl⟩ := List.mem_map.mp member
   exact contextVariants_source site.focus site.context generated
 
-theorem siteVariants_typed_source {language : LanguageDef}
+theorem siteVariants_typed_source {language : LanguageDef.Source}
     {free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr} {site : SiteData} {variant : SiteVariant}
     (member : variant ∈ siteVariants site)
@@ -316,7 +316,7 @@ theorem siteVariants_typed_source {language : LanguageDef}
       (variant.site.context.fill variant.site.focus) :=
   openPatternWellSorted_of_eqvGen ((same_iff _ _).mp (siteVariants_source member)) typed
 
-theorem siteVariants_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem siteVariants_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData} {variant : SiteVariant}
     (licensed : Licensed language free permissions bound expected source site)
@@ -328,12 +328,12 @@ theorem siteVariants_licensed {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Residual choices extend the existing grammar-derived occurrence generator.
 They do not replace its typing or permission checks. -/
-def generatedVariants (language : LanguageDef) (free : FreeTypeContext)
+def generatedVariants (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) : List SiteVariant :=
   (generate language free permissions bound expected source).flatMap siteVariants
 
-theorem generatedVariants_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem generatedVariants_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {variant : SiteVariant}
     (member : variant ∈ generatedVariants language free permissions bound expected source) :
@@ -349,7 +349,7 @@ theorem generatedVariants_sound {language : LanguageDef} {free : FreeTypeContext
   · rw [← licensed.source_eq]
     exact siteVariants_source residual
 
-theorem generatedVariants_focus {language : LanguageDef} {free : FreeTypeContext}
+theorem generatedVariants_focus {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {variant : SiteVariant}
     (member : variant ∈ generatedVariants language free permissions bound expected source) :
@@ -384,7 +384,7 @@ def refocus (site : SiteData) (focus : Pattern) : SiteData := { site with focus 
 
 /-- Collection equality transports the licensed occurrence itself, not just
 the type of its endpoint. No new permission or declaration choice is made. -/
-theorem refocus_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem refocus_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site)

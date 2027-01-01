@@ -8,7 +8,7 @@ public meta import Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
 /-!
 # Source-binding to inference-schema instantiation
 
-This module relates the binding application used by `LanguageDef` rewrite
+This module relates the binding application used by `LanguageDef.Source` rewrite
 semantics to the ordered-argument instantiation used by the generated
 proof-relevant inference checker.
 

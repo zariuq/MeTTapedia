@@ -22,7 +22,7 @@ namespace Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
-private theorem arguments_append {language : LanguageDef} {free : FreeTypeContext}
+private theorem arguments_append {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {left right : List Pattern}
     {leftParameters rightParameters : List TermParam}
     (front : ArgumentsHaveTypes language free bound left leftParameters)
@@ -34,7 +34,7 @@ private theorem arguments_append {language : LanguageDef} {free : FreeTypeContex
   | .cons representation parameterType typed rest =>
       .cons representation parameterType typed (arguments_append rest back)
 
-private theorem elements_append {language : LanguageDef} {free : FreeTypeContext}
+private theorem elements_append {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elementType : TypeExpr}
     {left right : List Pattern}
     (front : ElementsHaveType language free bound left elementType)
@@ -90,7 +90,7 @@ theorem lambda_to_variable_not_representationCompatible
 /-- A typed replacement stays typed at the same ambient result type. This
 uses the exact occurrence chosen by the original derivation; it does not
 assume a deterministic grammar or invent a second context representation. -/
-theorem TypedAt.replace {language : LanguageDef} {free : FreeTypeContext}
+theorem TypedAt.replace {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : Pattern} {context : OneHoleContext}
     {bound focusBound : List TypeExpr} {ambientType focusType : TypeExpr}
     (selected : TypedAt language free source context bound ambientType
@@ -169,7 +169,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 /-- Retain the exact original zipper, parameter choices and binder-context
 indices when rebuilding its focus. This records one local replacement;
 no origin map through a subsequent whole-tree reduction is inferred. -/
-theorem TypedAt.replaceAt {language : LanguageDef} {free : FreeTypeContext}
+theorem TypedAt.replaceAt {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : Pattern} {context : OneHoleContext}
     {bound focusBound : List TypeExpr} {ambientType focusType : TypeExpr}
     (selected : TypedAt language free source context bound ambientType

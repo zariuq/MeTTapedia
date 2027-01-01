@@ -45,7 +45,7 @@ The rho presentation authors the `Comm` contractum as an explicit substitution
 node.  Two interpretations of that node are in play:
 
 * the syntactic interpretation, used by the language-generated GSLT of the
-  five-field core, instantiates the binder structurally, so a receiver that
+  five-field presentation, instantiates the binder structurally, so a receiver that
   drops the received name is left with the drop of a quotation; and
 * the declared reflective interpretation, selected by rho's reflection
   profile, exposes the payload at a matched drop, which is the paper's

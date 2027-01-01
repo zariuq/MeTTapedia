@@ -32,7 +32,7 @@ open TypedOccurrences (Demand)
 open ParametricDecode (heads)
 open DeclaredApplications (Prepared)
 
-variable {l : LanguageDef}
+variable {l : LanguageDef.Source}
 
 /-- The whole premise tree, including nested iterations, is compared
 at the active scope. This same comparison applies to a rewrite. -/

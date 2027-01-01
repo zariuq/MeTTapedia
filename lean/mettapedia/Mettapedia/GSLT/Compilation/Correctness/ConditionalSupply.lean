@@ -27,7 +27,7 @@ open RelationReads (Use Available extend)
 open EquationClosure (Theory)
 
 structure Supply where
-  language : LanguageDef
+  language : LanguageDef.Source
   ambient : Engine.RelationEnv
   grant : Use → Prop
 

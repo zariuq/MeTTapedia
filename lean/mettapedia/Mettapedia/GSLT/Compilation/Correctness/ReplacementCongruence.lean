@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Match Engine
 open LanguageDef.ModuleSource
 open Control.OperatorTemplates (term)
 
-variable {old new : GrammarRule} {r : Image old new} {l k : Syntax.LanguageDef}
+variable {old new : GrammarRule} {r : Image old new} {l k : Syntax.LanguageDef.Source}
   (g : Program r l k) {env other : RelationEnv} (provider : Supplies r.action env other)
   {T U : Setoid Pattern} (le : Preserves r.action T U)
 
@@ -29,7 +29,7 @@ open EquationClosure (Theory Instance Edge level)
 open ScopedEquationExecution (Orientation orientedRule)
 open LanguageDef.ModuleSource.ReplacementTransport (Signature)
 
-structure Laws (r : Image old new) (l k : Syntax.LanguageDef) : Prop where
+structure Laws (r : Image old new) (l k : Syntax.LanguageDef.Source) : Prop where
   signature : Signature l k old new
   algebra : Image.SameAlgebra old new
   declarations : l.equations.all eligible

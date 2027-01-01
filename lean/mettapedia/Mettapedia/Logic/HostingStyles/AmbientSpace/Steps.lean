@@ -51,7 +51,7 @@ open Mettapedia.Logic.HostingStyles.AtomsReduce
 
 /-- **The root step**, under the evaluator at a space: from a pattern to an
 answer of the space for it, both read up to the static equivalence. -/
-theorem step_root {lang : LanguageDef} (member : rootRule ∈ lang.rewrites)
+theorem step_root {lang : LanguageDef.Source} (member : rootRule ∈ lang.rewrites)
     {space subject answer : Pattern}
     (found : answer ∈ matchResults (contract space) (contract subject)) :
     StepAt (ambientEvaluator space) lang 1 subject answer := by
@@ -69,7 +69,7 @@ theorem step_root {lang : LanguageDef} (member : rootRule ∈ lang.rewrites)
   · simp [applyRuleBindings, rootRule, applyBindings]
 
 /-- What a root step is, under the evaluator at a space. -/
-theorem root_inv {lang : LanguageDef} {space : Pattern} {fuel : Nat} {source : Pattern}
+theorem root_inv {lang : LanguageDef.Source} {space : Pattern} {fuel : Nat} {source : Pattern}
     {initial final : Bindings} (matched : initial ∈ matchPattern rootRule.left source)
     (premises : PremisesAt (ambientEvaluator space) lang fuel initial rootRule.premises final) :
     ∃ answer, answer ∈ matchResults (contract space) (contract source) ∧
@@ -95,7 +95,7 @@ theorem root_inv {lang : LanguageDef} {space : Pattern} {fuel : Nat} {source : P
 
 /-- **Negative**: under the evaluator that answers nothing there is no root
 step. -/
-theorem silent_no_root {lang : LanguageDef} {fuel : Nat} {initial final : Bindings} :
+theorem silent_no_root {lang : LanguageDef.Source} {fuel : Nat} {initial final : Bindings} :
     ¬ PremisesAt silentEvaluator lang fuel initial rootRule.premises final := by
   intro premises
   have premises' : PremisesAt silentEvaluator lang fuel initial [rootPremise] final := premises

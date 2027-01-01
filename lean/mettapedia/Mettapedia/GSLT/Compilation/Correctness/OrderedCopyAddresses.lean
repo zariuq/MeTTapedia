@@ -37,7 +37,7 @@ inductive Track (d : Phase) : Address → Address → Prop
       Order.Origin (d.copies i) n m → Track d left right →
       Track d (.nested i n j left) (.nested (d.image.plan.site i) m j right)
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef} {a c : Call}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source} {a c : Call}
     {d e : Phase} {p q r : Address}
 
 namespace Track
@@ -88,7 +88,7 @@ theorem compose_use (h : Track d p q) (second : e.uses q) : (d.comp e).uses p :=
 
 end Track
 
-inductive Occurs (v : View) (E : RelationEnv) (L : LanguageDef) : Call → Address → Prop
+inductive Occurs (v : View) (E : RelationEnv) (L : LanguageDef.Source) : Call → Address → Prop
   | here {c : Call} {i n : Nat} {xs : List (List Mark)} {ms : List Mark} :
       panels v E L c = some (i,xs) → xs[n]? = some ms → Occurs v E L c (.here i n)
   | nested {c a : Call} {i n j : Nat} {xs : List (List Mark)} {ms : List Mark} {p : Address} :

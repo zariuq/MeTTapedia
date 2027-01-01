@@ -28,7 +28,7 @@ structure Session (p : Compiled) where
 
 /-- Reify the initial objects, intern rule and object symbols together, and
 allocate one store occurrence per input, including equal inputs. -/
-def WorldObjects.loadStore? (l : LanguageDef) (ruleSymbols : List Nat) (inputs : Inputs) :
+def WorldObjects.loadStore? (l : LanguageDef.Source) (ruleSymbols : List Nat) (inputs : Inputs) :
     Option (List Nat × Store Nat) := do
   let terms ← inputs.mapM fun pair => (WorldObjects.object? l pair.1 pair.2).map
     (fun t => (⟨pair.1,t⟩ : (s : TypeExpr) × Mettapedia.OSLF.Binding.Term (signatureOf l) [] s))

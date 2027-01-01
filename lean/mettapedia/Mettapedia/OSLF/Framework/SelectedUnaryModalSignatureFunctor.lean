@@ -9,7 +9,7 @@ public import Mettapedia.OSLF.Framework.SelectedUnaryModalSignature
 An occurrence-preserving map embeds a finite authored site list into a larger
 one.  This module extends that finite embedding canonically to natural-number
 slots and uses the reversible generated namespace to obtain a structural map
-of the emitted `LanguageDef`s.
+of the emitted `LanguageDef.Source`s.
 
 The resulting functor is the first literal GSLT-to-GSLT slice of OSLF in this
 development.  It covers only the modal signature; generated typing judgments,

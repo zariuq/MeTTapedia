@@ -27,7 +27,7 @@ open Lean4Lean Check
 open NatLitArith (litE natE)
 
 variable {t : Theory} {Γ : List LocalDecl} {k : Constructors} {xs : List UInt8}
-  {e x : Expr} {n : Name} {T : Expr}
+  {e x y : Expr} {n : Name} {T : Expr}
 
 local notation "J" => Derives t 0 _root_.Lean.DefinitionSafety.safe Γ
 
@@ -59,15 +59,17 @@ private theorem numeral (ok : Ready t.visible k) (i : Nat) :
   have red := Derives.natLitDF (n := i) ok.nat build
   exact .trans red (.symm red)
 
+theorem Ready.byte_revised (ok : Ready t.visible k) (x : UInt8) :
+    J (byteOf x) (byteOf x) byte :=
+  .appDF (A := natE) (B := byte) (typedConst ok.fromNat) (numeral ok _)
+
 theorem Ready.elements_revised (ok : Ready t.visible k) (xs : List UInt8) :
     J (elements xs) (elements xs) Bytes.list := by
   induction xs with
   | nil => exact ok.applied_revised ok.nil
   | cons x xs ih =>
-    have val : J (byteOf x) (byteOf x) byte :=
-      .appDF (A := natE) (B := byte) (typedConst ok.fromNat) (numeral ok _)
     exact .appDF (A := Bytes.list) (B := Bytes.list)
-      (.appDF (A := byte) (B := .forallE Bytes.list Bytes.list) (ok.applied_revised ok.cons) val) ih
+      (.appDF (A := byte) (B := .forallE Bytes.list Bytes.list) (ok.applied_revised ok.cons) (ok.byte_revised x)) ih
 
 theorem Ready.data_revised (ok : Ready t.visible k) (xs : List UInt8) :
     J (Bytes.data xs) (Bytes.data xs) (array k) :=
@@ -99,6 +101,20 @@ theorem payload_sound (yes : payload t k) : Access t k := by
   rw [Theory.allow,Bool.or_eq_true]
   exact .inr project
 
+theorem Access.project_equal (a : Access t k) (equal : J x y bytes) :
+    J (.proj `ByteArray 0 x) (.proj `ByteArray 0 y) (array k) := by
+  refine .projLiteral (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
+    (ls := []) (params := []) (indices := []) (BC := bytes)
+    (fieldLvl := .succ .zero) (rTys := [.forallE (array k) bytes])
+    (stepDoms := []) (stepBodies := []) (finalBody := bytes) a.project
+    a.inductiveType a.constructorInfo rfl rfl (by decide) rfl rfl rfl rfl
+    (fun _ m => nomatch m) ?_ (Core.lift (constJ_sound a.ready.result)) equal rfl rfl rfl rfl
+    (fun p => Fin.elim0 p) (fun p => Fin.elim0 p) (fun p => Fin.elim0 p) rfl
+    (a.ready.applied_revised a.arrayType) ?_
+  · simp [Expr.forallTel,array,byte,bytes,Expr.LevelWF,VLevel.WF]
+  · rw [Theory.fieldGuard,a.revision]
+    exact fun _ h => h
+
 structure Observed (t : Theory) (k : Constructors) (Γ : List LocalDecl)
     (xs : List UInt8) (e : Expr) : Prop where
   typed : Derives t 0 .safe Γ e e bytes
@@ -110,18 +126,7 @@ theorem Access.realize (ok : Access t k) (xs : List UInt8) :
     Observed t k Γ xs (expand k xs) := by
   have made : J (expand k xs) (expand k xs) bytes := ok.ready.typed_revised xs
   have items : J (data xs) (data xs) (array k) := ok.ready.data_revised xs
-  have project : J (.proj `ByteArray 0 (expand k xs)) (.proj `ByteArray 0 (expand k xs)) (array k) := by
-    refine .projLiteral (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
-      (ls := []) (params := []) (indices := []) (BC := bytes)
-      (fieldLvl := .succ .zero) (rTys := [.forallE (array k) bytes])
-      (stepDoms := []) (stepBodies := []) (finalBody := bytes) ok.project
-      ok.inductiveType ok.constructorInfo rfl rfl (by decide) rfl rfl rfl rfl
-      (fun _ m => nomatch m) ?_ (typedConst ok.ready.result) made rfl rfl rfl rfl
-      (fun p => Fin.elim0 p) (fun p => Fin.elim0 p) (fun p => Fin.elim0 p) rfl
-      (ok.ready.applied_revised ok.arrayType) ?_
-    · simp [Expr.forallTel,array,byte,bytes,Expr.LevelWF,VLevel.WF]
-    · rw [Theory.fieldGuard,ok.revision]
-      exact fun _ h => h
+  have project := ok.project_equal made
   have only (j : Fin 1) : j = 0 := Fin.ext (by omega)
   refine ⟨made,.projBeta (ΔC := [array k])
     (ls := []) (BC := bytes) (args := [data xs])

@@ -79,7 +79,7 @@ def fires (declaration : MultiRewriteDecl)
 /-- A retained join certificate: representatives, the common binding, and
 its actual membership in executable matching. Equal supports need not have
 the same certificate. -/
-structure JoinWitness (relEnv : RelationEnv) (language : LanguageDef)
+structure JoinWitness (relEnv : RelationEnv) (language : LanguageDef.Source)
     (declaration : MultiRewriteDecl) (sources targets : List Pattern) where
   matchedSources : List Pattern
   bindings : Bindings
@@ -88,11 +88,11 @@ structure JoinWitness (relEnv : RelationEnv) (language : LanguageDef)
   target_eq : Pointwise (langGSLTUsing relEnv language).Equiv
     (instantiate bindings declaration.targets) targets
 
-def firesModulo (relEnv : RelationEnv) (language : LanguageDef)
+def firesModulo (relEnv : RelationEnv) (language : LanguageDef.Source)
     (declaration : MultiRewriteDecl) (sources targets : List Pattern) : Prop :=
   Nonempty (JoinWitness relEnv language declaration sources targets)
 
-theorem fires_to_modulo (relEnv : RelationEnv) (language : LanguageDef)
+theorem fires_to_modulo (relEnv : RelationEnv) (language : LanguageDef.Source)
     {declaration : MultiRewriteDecl} {sources targets : List Pattern}
     (firing : fires declaration sources targets) :
     firesModulo relEnv language declaration sources targets := by
@@ -101,8 +101,8 @@ theorem fires_to_modulo (relEnv : RelationEnv) (language : LanguageDef)
     Pointwise.refl (langGSLTUsing relEnv language).equations.refl _, matched,
     Pointwise.refl (langGSLTUsing relEnv language).equations.refl _⟩⟩
 
-@[expose] def schematicTheoryUsing (relEnv : RelationEnv)
-    (language : LanguageDef) (library : AdmittedLibrary) :
+def schematicTheoryUsing (relEnv : RelationEnv)
+    (language : LanguageDef.Source) (library : AdmittedLibrary) :
     MultiRewriteTheory where
   Term := Pattern
   equations := (langGSLTUsing relEnv language).equations
@@ -133,20 +133,20 @@ theorem fires_to_modulo (relEnv : RelationEnv) (language : LanguageDef)
         (fun first second => (langGSLTUsing relEnv language).equations.trans first second)
         join.target_eq equiv
 
-@[expose] def schematicTheory (language : LanguageDef) (library : AdmittedLibrary) :
+def schematicTheory (language : LanguageDef.Source) (library : AdmittedLibrary) :
     MultiRewriteTheory := schematicTheoryUsing RelationEnv.empty language library
 
-@[expose] def schematicGSLTUsing (relEnv : RelationEnv)
-    (language : LanguageDef) (library : AdmittedLibrary) : GSLT :=
+def schematicGSLTUsing (relEnv : RelationEnv)
+    (language : LanguageDef.Source) (library : AdmittedLibrary) : GSLT :=
   (schematicTheoryUsing relEnv language library).toGSLT
 
-@[expose] def schematicGSLT (language : LanguageDef) (library : AdmittedLibrary) : GSLT :=
+def schematicGSLT (language : LanguageDef.Source) (library : AdmittedLibrary) : GSLT :=
   schematicGSLTUsing RelationEnv.empty language library
 
 /-- The support relation forgets which join declaration and binding fired.
 Clients that retain events use this witness instead. The unary branch uses
 the canonical kernel relation; it does not reconstruct an engine proof tree. -/
-inductive RuleWitness (relEnv : RelationEnv) (language : LanguageDef)
+inductive RuleWitness (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (sources targets : List Pattern) : Type where
   | unary : (ofUnary (langGSLTUsing relEnv language)).rewrites sources targets →
       RuleWitness relEnv language library sources targets
@@ -154,7 +154,7 @@ inductive RuleWitness (relEnv : RelationEnv) (language : LanguageDef)
       (firing : JoinWitness relEnv language declaration sources targets) :
       RuleWitness relEnv language library sources targets
 
-theorem ruleWitness_iff (relEnv : RelationEnv) (language : LanguageDef)
+theorem ruleWitness_iff (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (sources targets : List Pattern) :
     Nonempty (RuleWitness relEnv language library sources targets) ↔
       (schematicTheoryUsing relEnv language library).rewrites sources targets := by
@@ -170,12 +170,12 @@ theorem ruleWitness_iff (relEnv : RelationEnv) (language : LanguageDef)
 /-- Retain the chosen window (hence ordered occurrences), and the particular
 join certificate. Its erasure is the existing kernel window, not a second
 transition system. -/
-structure RetainedEvent (relEnv : RelationEnv) (language : LanguageDef)
+structure RetainedEvent (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (source target : List Pattern) where
   window : (schematicTheoryUsing relEnv language library).WindowWitness source target
   rule : RuleWitness relEnv language library window.sources window.targets
 
-theorem retainedEvent_iff_step (relEnv : RelationEnv) (language : LanguageDef)
+theorem retainedEvent_iff_step (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (source target : List Pattern) :
     Nonempty (RetainedEvent relEnv language library source target) ↔
       (schematicGSLTUsing relEnv language library).Step source target := by
@@ -186,14 +186,14 @@ theorem retainedEvent_iff_step (relEnv : RelationEnv) (language : LanguageDef)
     obtain ⟨rule⟩ := (ruleWitness_iff _ _ _ _ _).mpr window.rule
     exact ⟨⟨window, rule⟩⟩
 
-def RuleWitness.joinLabel? {relEnv : RelationEnv} {language : LanguageDef}
+def RuleWitness.joinLabel? {relEnv : RelationEnv} {language : LanguageDef.Source}
     {library : AdmittedLibrary} {sources targets : List Pattern} :
     RuleWitness relEnv language library sources targets → Option String
   | .unary _ => none
   | .join declaration _ _ => some declaration.name
 
 /-- Equal endpoint support cannot identify distinct authored join labels. -/
-theorem join_witnesses_distinct {relEnv : RelationEnv} {language : LanguageDef}
+theorem join_witnesses_distinct {relEnv : RelationEnv} {language : LanguageDef.Source}
     {library : AdmittedLibrary} {sources targets : List Pattern}
     (first second : MultiRewriteDecl) (firstMember : first ∈ library.1)
     (secondMember : second ∈ library.1)
@@ -222,7 +222,7 @@ theorem matchSources_length {patterns source : List Pattern} {bindings : Binding
           obtain ⟨tail, member, _⟩ := List.mem_filterMap.mp tailMatch
           exact congrArg Nat.succ (ih member)
 
-theorem JoinWitness.arities {relEnv : RelationEnv} {language : LanguageDef}
+theorem JoinWitness.arities {relEnv : RelationEnv} {language : LanguageDef.Source}
     {declaration : MultiRewriteDecl} {sources targets : List Pattern}
     (witness : JoinWitness relEnv language declaration sources targets) :
     sources.length = declaration.sources.length ∧
@@ -235,7 +235,7 @@ def NoUnaryDeclarations (library : AdmittedLibrary) : Prop :=
   ∀ declaration ∈ library.1,
     declaration.sources.length ≠ 1 ∨ declaration.targets.length ≠ 1
 
-theorem singleton_rewrite_iff (relEnv : RelationEnv) (language : LanguageDef)
+theorem singleton_rewrite_iff (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (nonUnary : NoUnaryDeclarations library)
     (source target : Pattern) :
     (schematicTheoryUsing relEnv language library).rewrites [source] [target] ↔
@@ -252,7 +252,7 @@ theorem singleton_rewrite_iff (relEnv : RelationEnv) (language : LanguageDef)
 
 /-- On equation-free presentations, the unary fragment is precisely the
 existing finite-depth executable matcher, including its premise checks. -/
-theorem singleton_rewrite_iff_exec (relEnv : RelationEnv) (language : LanguageDef)
+theorem singleton_rewrite_iff_exec (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (nonUnary : NoUnaryDeclarations library)
     (equationFree : language.isEquationFree = true) (source target : Pattern) :
     (schematicTheoryUsing relEnv language library).rewrites [source] [target] ↔
@@ -264,7 +264,7 @@ theorem singleton_rewrite_iff_exec (relEnv : RelationEnv) (language : LanguageDe
 
 /-- Window closure introduces no new singleton behavior under the same
 arity restriction. Empty and proper subwindows cannot hide an atomic join. -/
-theorem singleton_step_iff (relEnv : RelationEnv) (language : LanguageDef)
+theorem singleton_step_iff (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (nonUnary : NoUnaryDeclarations library)
     (source target : Pattern) :
     (schematicGSLTUsing relEnv language library).Step [source] [target] ↔
@@ -314,7 +314,7 @@ theorem singleton_step_iff (relEnv : RelationEnv) (language : LanguageDef)
 /-- For general equations the execution certificate includes representatives.
 This is not an algorithm for finding those representatives. -/
 theorem singleton_step_iff_exec_representatives
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (library : AdmittedLibrary) (nonUnary : NoUnaryDeclarations library)
     (source target : Pattern) :
     (schematicGSLTUsing relEnv language library).Step [source] [target] ↔
@@ -333,7 +333,7 @@ theorem singleton_step_iff_exec_representatives
       exec_to_langReducesUsing relEnv language step, targetEq⟩
 
 theorem pointwise_eq_of_equationFree (relEnv : RelationEnv)
-    {language : LanguageDef} (equationFree : language.isEquationFree = true)
+    {language : LanguageDef.Source} (equationFree : language.isEquationFree = true)
     {sources targets : List Pattern}
     (equiv : Pointwise (langGSLTUsing relEnv language).Equiv sources targets) :
     sources = targets := by
@@ -344,7 +344,7 @@ theorem pointwise_eq_of_equationFree (relEnv : RelationEnv)
         ((gsltModuloEquations_equiv_iff_eq_of_no_generators equationFree _ _).mp head) ih
 
 theorem firesModulo_iff_of_equationFree (relEnv : RelationEnv)
-    {language : LanguageDef} (equationFree : language.isEquationFree = true)
+    {language : LanguageDef.Source} (equationFree : language.isEquationFree = true)
     (declaration : MultiRewriteDecl) (sources targets : List Pattern) :
     firesModulo relEnv language declaration sources targets ↔
       fires declaration sources targets := by
@@ -380,19 +380,19 @@ theorem matchArgs_two_same_disagree
 
 /-! ## Join declaration: two sources, one name -/
 
-@[expose] def exampleLanguage : LanguageDef :=
-  LanguageDef.empty "schematic-join-example"
+def exampleLanguage : LanguageDef.Source :=
+  LanguageDef.Source.empty "schematic-join-example"
 
-@[expose] def joinDecl : MultiRewriteDecl :=
+def joinDecl : MultiRewriteDecl :=
   { name := "joinN"
     sources := [.fvar "n", .fvar "n"]
     targets := [.fvar "n"] }
 
-@[expose] def joinLibrary : AdmittedLibrary :=
+def joinLibrary : AdmittedLibrary :=
   ⟨[joinDecl], by decide⟩
 
-@[expose] def chA : Pattern := .apply "A" []
-@[expose] def chB : Pattern := .apply "B" []
+def chA : Pattern := .apply "A" []
+def chB : Pattern := .apply "B" []
 
 private theorem chA_ne_chB : chA ≠ chB := by
   decide
@@ -501,7 +501,7 @@ def guardedRule : RewriteRule := {
   right := .fvar "x"
 }
 
-def guardedLanguage : LanguageDef := {
+def guardedLanguage : LanguageDef.Source := {
   name := "canonical-unary-controls"
   types := [{ name := "Term" }]
   terms := [
@@ -563,7 +563,7 @@ def equationAB : Equation := {
   name := "AB", typeContext := [], premises := [], left := chA, right := chB
 }
 
-def equationLanguage : LanguageDef :=
+def equationLanguage : LanguageDef.Source :=
   { guardedLanguage with equations := [equationAB] }
 
 private theorem a_equiv_b :

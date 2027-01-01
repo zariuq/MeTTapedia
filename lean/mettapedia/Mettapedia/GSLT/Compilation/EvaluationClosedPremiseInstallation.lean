@@ -25,9 +25,9 @@ open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement (ruleCore)
 open EvaluationMachineLowering
 open EvaluationStructuralValues (NativeTable.layout)
 
-def combined (l : LanguageDef) (packet : Wire.Packet) := {l with rewrites := packet.table.rows}
-def raw (l : LanguageDef) (packet : Wire.Packet) := {l with rewrites := packet.table.rows.take l.rewrites.length}
-def alphabet (l : LanguageDef) := (Physical.headers l).map (fun h => (h.label,h.arity))
+def combined (l : LanguageDef.Source) (packet : Wire.Packet) := {l with rewrites := packet.table.rows}
+def raw (l : LanguageDef.Source) (packet : Wire.Packet) := {l with rewrites := packet.table.rows.take l.rewrites.length}
+def alphabet (l : LanguageDef.Source) := (Physical.headers l).map (fun h => (h.label,h.arity))
 
 open Mettapedia.GSLT.Compilation.ConstructorEquality.Wire (known)
 open private child_typed from Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRounds
@@ -48,24 +48,24 @@ theorem typed_ground {l sort t} (typed : ConstructorEquality.Object (Constructor
       exact ih x m obj
   | hbvar | hfvar | hlambda | hmultiLambda | hsubst | hcollection => cases typed
 
-def captures (l : LanguageDef) :=
+def captures (l : LanguageDef.Source) :=
   ∀ r ∈ l.rewrites, readsByCapture r = true ∧ leftByCapture r = true
 
-instance decCaptures (l : LanguageDef) : Decidable (captures l) :=
+instance decCaptures (l : LanguageDef.Source) : Decidable (captures l) :=
   inferInstanceAs (Decidable (∀ r ∈ l.rewrites, readsByCapture r = true ∧ leftByCapture r = true))
 
-def prefixTypes (l : LanguageDef) (packet : Wire.Packet) :=
+def prefixTypes (l : LanguageDef.Source) (packet : Wire.Packet) :=
   ((raw l packet).rewrites.zip l.rewrites).all fun (w,r) =>
     decide (w.typeContext.Perm r.typeContext ∧ w.name ∉ l.rewrites.map RewriteRule.name)
 
-structure Prefix (l : LanguageDef) (packet : Wire.Packet) : Type where
+structure Prefix (l : LanguageDef.Source) (packet : Wire.Packet) : Type where
   cores : (raw l packet).rewrites.map ruleCore = l.rewrites.map ruleCore
   types : prefixTypes l packet = true
   sourceReads : captures l
   rawReads : captures (raw l packet)
   isolated : RecursiveGuestLowering.Isolation.check (alphabet l) (raw l packet) (combined l packet) = true
 
-def prefix? (l : LanguageDef) (packet : Wire.Packet) : Except String (Prefix l packet) :=
+def prefix? (l : LanguageDef.Source) (packet : Wire.Packet) : Except String (Prefix l packet) :=
   if ok : (raw l packet).rewrites.map ruleCore = l.rewrites.map ruleCore ∧ prefixTypes l packet = true ∧ captures l ∧ captures (raw l packet) ∧
       RecursiveGuestLowering.Isolation.check (alphabet l) (raw l packet) (combined l packet) = true then
     .ok ⟨ok.1,ok.2.1,ok.2.2.1,ok.2.2.2.1,ok.2.2.2.2⟩

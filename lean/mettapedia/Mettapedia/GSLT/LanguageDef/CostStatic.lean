@@ -263,7 +263,7 @@ It adds no Cost apparatus or reduction: only the two declaration-derived
 images of the source equations and reflective presentations. -/
 def ContinuationDecorationProfile.reflectiveRetypingLanguage {theory : IGSLT}
     {cut : InteractionCutPresentation theory}
-    (profile : ContinuationDecorationProfile cut) : LanguageDef :=
+    (profile : ContinuationDecorationProfile cut) : LanguageDef.Source :=
   { profile.generatedLanguage with
     equations :=
       theory.presentation.presentation.language.equations.map
@@ -274,7 +274,7 @@ def ContinuationDecorationProfile.reflectiveRetypingLanguage {theory : IGSLT}
 /-- The intermediate language of the two-slot plan. -/
 def reflectiveRetypingLanguage {theory : IGSLT}
     {cut : InteractionCutPresentation theory}
-    (plan : ContinuationRetypingPlan cut) : LanguageDef :=
+    (plan : ContinuationRetypingPlan cut) : LanguageDef.Source :=
   (ContinuationDecorationProfile.ofRetypingPlan plan).reflectiveRetypingLanguage
 
 theorem reflectiveRetypingLanguage_def {theory : IGSLT}

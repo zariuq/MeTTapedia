@@ -221,7 +221,7 @@ theorem returns_iff (image : Image size) (q : Question) (v : Response) :
   rw [Returns, moves, program_image]
   rfl
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def compile := program (translate env lang)
 

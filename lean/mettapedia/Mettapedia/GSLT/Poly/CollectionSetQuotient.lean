@@ -42,7 +42,7 @@ def hashSetRule : GrammarRule :=
     syntaxPattern := [] }
 
 /-- Nullary atoms and one hash set of the same sort. -/
-def setLanguage : LanguageDef :=
+def setLanguage : LanguageDef.Source :=
   { name := "Sets", types := [{ name := "A" }],
     terms := [atomURule, atomWRule, hashSetRule],
     equations := [], rewrites := [] }
@@ -494,7 +494,7 @@ theorem setLanguage_uniqueBare : UniqueBare setLanguage := by
     · simp [bareCollection?] at bare₂
     · rfl
 
-theorem elementsHaveType_of_mem {language : LanguageDef} {free : FreeTypeContext}
+theorem elementsHaveType_of_mem {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
     {element : Pattern}
     (typed : ElementsHaveType language free bound elements elementType)
@@ -519,7 +519,7 @@ theorem object_of_mem {element : Pattern} {elements : List Pattern}
       | tail _ member => exact inductionHypothesis objects.2 member
 
 theorem apply_rule_of_hasType
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {label : String} {arguments : List Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.apply label arguments) type) :
     ∃ rule ∈ language.terms,
@@ -532,7 +532,7 @@ theorem apply_rule_of_hasType
       exact ⟨_, membership, notBare, rfl, rfl, argumentsTyped⟩
 
 theorem collection_rule_of_hasType
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {kind : CollType} {elements : List Pattern} {rest : Option String}
     {type : TypeExpr}
     (typed : HasType language free bound (.collection kind elements rest) type) :

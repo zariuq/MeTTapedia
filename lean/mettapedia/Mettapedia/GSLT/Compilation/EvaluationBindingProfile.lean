@@ -22,10 +22,10 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)
 open Administration
 
-def arrowCheck (n : Layout) (target : LanguageDef) (sort head : String) : Bool :=
+def arrowCheck (n : Layout) (target : LanguageDef.Source) (sort head : String) : Bool :=
   ((ControlShape.first (n.eval sort) head).select? target).any (readsArrowValue n sort head)
 
-def rowCheck (m : Machine) (n : Layout) (target : LanguageDef) (g : GrammarRule) (sort : String) : Bool :=
+def rowCheck (m : Machine) (n : Layout) (target : LanguageDef.Source) (g : GrammarRule) (sort : String) : Bool :=
   !usesBareCollection? g &&
   if simpleParams sort g.params then
     StrictExecution.traversalChecks m n target g sort &&
@@ -34,7 +34,7 @@ def rowCheck (m : Machine) (n : Layout) (target : LanguageDef) (g : GrammarRule)
     unaryBinder g.params && m.spec.values.contains g.label && (m.spec.order g.label).isEmpty &&
       arrowCheck n target sort g.label
 
-def check (m : Machine) (n : Layout) (target : LanguageDef) (sort : String) : Bool :=
+def check (m : Machine) (n : Layout) (target : LanguageDef.Source) (sort : String) : Bool :=
   m.language.terms.all (fun g => if g.category == sort then rowCheck m n target g sort else true) &&
     RootExecution.haltChecked n target sort && RootExecution.finishedChecked n target sort
 

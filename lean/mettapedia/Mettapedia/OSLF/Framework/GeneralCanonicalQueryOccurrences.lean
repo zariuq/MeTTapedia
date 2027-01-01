@@ -101,7 +101,7 @@ def premiseEvent {environment : GeneralPremise.Environment} {context : GeneralPr
 
 /-- Instrument the canonical premise fold using its independently specified
 recorded query events. Equal tuples remain separate selected occurrences. -/
-def recordedPremiseRuns (relations : Engine.RelationEnv) (language : LanguageDef) :
+def recordedPremiseRuns (relations : Engine.RelationEnv) (language : LanguageDef.Source) :
     List Premise → Nat → Bindings → List RecordedPremiseRun
   | [], _, initial => [⟨initial, []⟩]
   | .relationQuery relation arguments :: remaining, position, initial =>
@@ -114,13 +114,13 @@ def recordedPremiseRuns (relations : Engine.RelationEnv) (language : LanguageDef
 
 /-- Record the original canonical root match and every selected premise row
 before instantiating the authored right-hand side. -/
-def recordedRootRuns (relations : Engine.RelationEnv) (language : LanguageDef)
+def recordedRootRuns (relations : Engine.RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (source : Pattern) : List RecordedRootRun :=
   (matchPattern rule.left source).flatMap fun initial =>
     (recordedPremiseRuns relations language rule.premises 0 initial).map fun completed =>
       ⟨initial, completed, applyBindings completed.bindings rule.right⟩
 
-def recordedGuardedRootRuns (relations : Engine.RelationEnv) (language : LanguageDef)
+def recordedGuardedRootRuns (relations : Engine.RelationEnv) (language : LanguageDef.Source)
     (provider : GeneralPremise.ProviderSnapshot) (rule : RewriteRule)
     (type : TypeExpr) (source : Pattern) : List RecordedRootRun :=
   if rootSortGuard language provider rule type then recordedRootRuns relations language rule source else []
@@ -131,12 +131,12 @@ structure RecordedRuleRun where
 
 /-- The original authored rule order is retained before any unsuccessful
 matches are filtered. Equal rules and equal query tuples stay distinct. -/
-def recordedRootOccurrences (relations : Engine.RelationEnv) (language : LanguageDef)
+def recordedRootOccurrences (relations : Engine.RelationEnv) (language : LanguageDef.Source)
     (source : Pattern) : List RecordedRuleRun :=
   language.rewrites.zipIdx.flatMap fun entry =>
     (recordedRootRuns relations language entry.1 source).map fun run => ⟨entry.2, run⟩
 
-def rootInvocationGuard (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def rootInvocationGuard (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (type : TypeExpr) (ordinal : Nat) : Bool :=
   match (environment language provider).language.rewrites[ordinal]? with
   | none => false
@@ -144,13 +144,13 @@ def rootInvocationGuard (language : LanguageDef) (provider : GeneralPremise.Prov
 
 /-- Enumerate original authored rules and query events, with checked invocation
 selection supplied by the typed declaration at the same original ordinal. -/
-def recordedGuardedRootOccurrences (relations : Engine.RelationEnv) (language : LanguageDef)
+def recordedGuardedRootOccurrences (relations : Engine.RelationEnv) (language : LanguageDef.Source)
     (provider : GeneralPremise.ProviderSnapshot) (type : TypeExpr) (source : Pattern) : List RecordedRuleRun :=
   language.rewrites.zipIdx.flatMap fun entry =>
     (if rootInvocationGuard language provider type entry.2 then
       recordedRootRuns relations language entry.1 source else []).map fun run => ⟨entry.2, run⟩
 
-theorem recordedRootRuns_eq_of_ruleCore (relations : Engine.RelationEnv) (language : LanguageDef)
+theorem recordedRootRuns_eq_of_ruleCore (relations : Engine.RelationEnv) (language : LanguageDef.Source)
     {first second : RewriteRule} (core : ruleCore first = ruleCore second) (source : Pattern) :
     recordedRootRuns relations language first source = recordedRootRuns relations language second source := by
   simp only [ruleCore, Prod.mk.injEq] at core
@@ -158,7 +158,7 @@ theorem recordedRootRuns_eq_of_ruleCore (relations : Engine.RelationEnv) (langua
 
 /-- Forgetting provenance returns the actual canonical engine's complete
 ordered result list, not merely its membership relation. -/
-theorem recordedPremiseRuns_bindings (relations : Engine.RelationEnv) (language : LanguageDef)
+theorem recordedPremiseRuns_bindings (relations : Engine.RelationEnv) (language : LanguageDef.Source)
     (premises : List Premise) (position : Nat) (initial : Bindings) :
     (recordedPremiseRuns relations language premises position initial).map RecordedPremiseRun.bindings =
       Engine.applyPremisesWithEnv relations language premises initial := by
@@ -285,7 +285,7 @@ private theorem zipIdx_filterMap_flatMap (initial : Bindings) (relation : String
 
 /-- **The canonical events of a provided relation are its rows' events, in row
 order.** -/
-theorem recordedEvents_provider (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+theorem recordedEvents_provider (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (initial : Bindings) {relation : String} (distinct : relation ≠ "eq") (arguments : List Pattern) :
     recordedEvents (providerRelEnv provider) language initial relation arguments =
       rowEvents initial relation arguments provider.rows 0 := by
@@ -341,7 +341,7 @@ theorem tupleEvents_ne_nil {initial : Bindings} {arguments tuple : List Pattern}
 bindings, which are typed, unique, and name only available names, all of which
 the general assignment binds. This is the invariant of the canonical-to-general
 step agreement. -/
-structure QueryInvariant (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+structure QueryInvariant (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (bound : List TypeExpr) (available : List String)
     (assignment : Assignment) (bindings : Bindings) : Prop where
   compatible : ScopedCompatible bound.length bindings assignment
@@ -351,7 +351,7 @@ structure QueryInvariant (language : LanguageDef) (provider : GeneralPremise.Pro
   names : ∀ name ∈ bindings.map Prod.fst, name ∈ available
   unique : (bindings.map Prod.fst).Nodup
 
-variable {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
+variable {language : LanguageDef.Source} {provider : GeneralPremise.ProviderSnapshot}
 
 theorem QueryInvariant.ordinary_compatible {rule : RewriteRule} {bound : List TypeExpr}
     {available : List String} {assignment : Assignment} {bindings : Bindings}
@@ -540,7 +540,7 @@ theorem relationPosition_succ {rows : List GeneralPremise.ProviderRow} {relation
 /-- A general query answer and a canonical event are the same occurrence: the same
 provider row, at that row's tuple position and first match, with corresponding
 states. -/
-structure SameOccurrence (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+structure SameOccurrence (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (bound : List TypeExpr) (relation : String) (available : List String)
     {request : GeneralPremise.Query.Request}
     (answer : GeneralPremise.Query.Answer (environment language provider) request)
@@ -982,7 +982,7 @@ def canonicalMachine (events : List RecordedEvent) : OrderedSystem CanonicalNode
 retained task for the canonical events of its eventual answers, an answer for
 its own event. An unresolved obligation stands for nothing, so a block
 simulation cannot pass one silently. -/
-def queryBlock (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) (rule : RewriteRule)
+def queryBlock (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) (rule : RewriteRule)
     (bound : List TypeExpr) (relation : String) (available : List String)
     {request : GeneralPremise.Query.Request}
     (admission : GeneralPremise.Query.InputAdmission (environment language provider) request) :
@@ -1025,7 +1025,7 @@ private theorem flatten_singletons {α β : Type} (items : List α) (wrap : α �
   | nil => rfl
   | cons item items ih => simp [ih]
 
-private theorem emitted_blocks (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+private theorem emitted_blocks (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (bound : List TypeExpr) (relation : String) (available : List String)
     {request : GeneralPremise.Query.Request}
     (admission : GeneralPremise.Query.InputAdmission (environment language provider) request) :
@@ -1038,7 +1038,7 @@ private theorem emitted_blocks (language : LanguageDef) (provider : GeneralPremi
   | _, _, .cons head rest =>
     .cons ⟨_, head, rfl⟩ (emitted_blocks language provider rule bound relation available admission rest)
 
-private theorem pending_blocks (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+private theorem pending_blocks (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (bound : List TypeExpr) (relation : String) (available : List String)
     {request : GeneralPremise.Query.Request}
     (admission : GeneralPremise.Query.InputAdmission (environment language provider) request) :
@@ -1057,7 +1057,7 @@ private theorem pending_blocks (language : LanguageDef) (provider : GeneralPremi
 
 /-- **The query machine is a block simulation of the canonical query step**,
 for every event list that its start task's answers correspond to. -/
-theorem query_blockSimulation (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+theorem query_blockSimulation (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (bound : List TypeExpr) (relation : String) (available : List String)
     {request : GeneralPremise.Query.Request}
     (admission : GeneralPremise.Query.InputAdmission (environment language provider) request)
@@ -1114,7 +1114,7 @@ theorem query_blockSimulation (language : LanguageDef) (provider : GeneralPremis
     | unresolved => cases isStable
 
 /-- **One canonical query step is one saturated step of the query machine.** -/
-theorem query_saturated (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+theorem query_saturated (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (bound : List TypeExpr) (relation : String) (available : List String)
     {request : GeneralPremise.Query.Request}
     (admission : GeneralPremise.Query.InputAdmission (environment language provider) request)
@@ -1256,7 +1256,7 @@ theorem map_eq_of_forall₂ {α β : Type} {f : α → β} :
 
 /-- Common checked query facts do not require constructor-headed roots;
 invocations may select a rule through its checked sort instead. -/
-structure QueryProfileFacts (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) : Prop where
+structure QueryProfileFacts (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) : Prop where
   firstOrder : FirstOrderProfileFacts language provider
   stepless : ∀ {index : Nat} {rule : RewriteRule},
     (environment language provider).language.rewrites[index]? = some rule →
@@ -1264,7 +1264,7 @@ structure QueryProfileFacts (language : LanguageDef) (provider : GeneralPremise.
 
 /-- A first-order profile whose premises are freshness conditions and queries:
 no rule asks for a child step. -/
-structure QueryProfile (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) : Prop where
+structure QueryProfile (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) : Prop where
   firstOrder : FirstOrderProfile language provider
   stepless : ∀ {index : Nat} {rule : RewriteRule},
     (environment language provider).language.rewrites[index]? = some rule →
@@ -1277,7 +1277,7 @@ instance : Coe (QueryProfile language provider) (QueryProfileFacts language prov
   ⟨QueryProfile.toFacts⟩
 
 /-- No executed rule asks for a child step. -/
-def checkStepless (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) : Bool :=
+def checkStepless (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) : Bool :=
   (environment language provider).language.rewrites.all fun rule =>
     rule.premises.all fun premise =>
       match premise with
@@ -1286,7 +1286,7 @@ def checkStepless (language : LanguageDef) (provider : GeneralPremise.ProviderSn
 
 /-- The common query profile admits finite first-order wildcard roots while
 retaining all existing provider, row, typing and flow checks. -/
-def checkQueryProfileFacts (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) : Bool :=
+def checkQueryProfileFacts (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) : Bool :=
   checkFirstOrderProfileFacts language provider && checkStepless language provider
 
 theorem QueryProfileFacts.of_check (checked : checkQueryProfileFacts language provider = true) :
@@ -1300,7 +1300,7 @@ theorem QueryProfileFacts.of_check (checked : checkQueryProfileFacts language pr
   simp at premiseChecked
 
 /-- The query profile as one decidable check. -/
-def checkQueryProfile (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot) : Bool :=
+def checkQueryProfile (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot) : Bool :=
   checkFirstOrderProfile language provider && checkStepless language provider
 
 theorem QueryProfile.of_check (checked : checkQueryProfile language provider = true) :
@@ -1452,7 +1452,7 @@ theorem freshness_occurrences {position : Nat} {condition : FreshnessCondition}
       rw [root_value_readout (roots _ _ foundAssignment)]
       cases value.body <;> rfl
   rw [GeneralPremise.Execution.results]
-  simp only [Engine.premiseStepWithEnv, subjectSame]
+  simp only [Engine.premiseStepWithEnv, Engine.runCall_input, subjectSame]
   cases resolved : resolveFreshVarName current condition.varName with
   | none =>
     have absent : GeneralPremise.freshnessSubject? rule (GeneralRuleBindingInference.inferredSpec rule)
@@ -1848,7 +1848,7 @@ theorem root_matches {type : TypeExpr} {source : Pattern}
 omit profile declared in
 /-- The actual root firing loop tests capture typing after matching. The raw
 matcher is left intact, including a wildcard match later refused by this test. -/
-def typedRootMatchAnswers (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def typedRootMatchAnswers (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (index : Nat) (rule : RewriteRule) (bound : List TypeExpr) (source : Pattern) :=
   (GeneralScopedMatchMachine.emits (rootMatchRequest rule bound source)
     (GeneralScopedMatchMachine.start (rootMatchRequest rule bound source)) .start 0).filter fun answer =>
@@ -1923,7 +1923,7 @@ theorem root_matches_bindingAgreement {type : TypeExpr} {source : Pattern}
 
 /-- Full root correspondence keeps both unique-key stores, their exact
 bound-name domains, all lookups, the chosen query rows and the rule ordinal. -/
-structure RootRunAgreement (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+structure RootRunAgreement (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (rule : RewriteRule) (index : Nat) (raw : RootReadout) (run : RecordedRootRun) : Prop where
   ordinal : raw.ordinal = index
   captured : BindingAgreement rule.left.freeFvarNames raw.captured run.initial
@@ -2310,7 +2310,7 @@ theorem root_receipt_recorded_occurrences (profile : QueryProfile language provi
 
 /-- The original rule ordinal selects the executed typed row; the recorded
 run itself is enumerated by the original authored language. -/
-def RuleRunAgreement (language : LanguageDef) (provider : GeneralPremise.ProviderSnapshot)
+def RuleRunAgreement (language : LanguageDef.Source) (provider : GeneralPremise.ProviderSnapshot)
     (raw : RootReadout) (recorded : RecordedRuleRun) : Prop :=
   ∃ rule, (environment language provider).language.rewrites[recorded.ordinal]? = some rule ∧
     RootRunAgreement language provider rule recorded.ordinal raw recorded.run

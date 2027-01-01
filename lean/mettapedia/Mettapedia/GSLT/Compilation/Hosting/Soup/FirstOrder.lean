@@ -31,7 +31,7 @@ open Mettapedia.OSLF.Binding.ContextualFamily
 
 section TermSignature
 
-variable (L : LanguageDef) (shape : Shape)
+variable (L : LanguageDef.Source) (shape : Shape)
 
 /-- A parameter at sorts of a list stands at sorts of any longer list. -/
 theorem paramIn_mono {known known' : List String} (sub : ∀ t ∈ known, t ∈ known') (p : TermParam)
@@ -142,7 +142,7 @@ theorem ccsPrefix_termSort :
     IsTermSort ccsPrefix (some "Proc") = true ∧ IsTermSort ccsPrefix (some "Name") = true := by decide +kernel
 
 /-- Prefix CCS with a sort of streams whose one constructor needs a stream. -/
-def ccsStream : LanguageDef :=
+def ccsStream : LanguageDef.Source :=
   { ccsPrefix with
     name := "CCSPrefixStream"
     types := ccsPrefix.types ++ [TypeDecl.plain "Stream"]

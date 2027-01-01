@@ -135,13 +135,15 @@ theorem claims (le : f ≤ g) (d : InductDecl) :
     let ok := fun k => checkB ext pg E ET eqL s k d
     let dg := fun k => if ok k then Diagnosis.side else
       diagClaims ext pg E ET eqL s k
-        (Block.blockClaims (sortOf ext pg E eqL s k) (fieldOracle ext pg ET eqL s k) d)
+        (Block.blockClaims (sortOf ext pg E eqL s k) (fieldOracle ext pg ET eqL s k) d
+          (decide (s = .unsafe)))
     Stable (ok f) (ok g) (dg f) (dg g) := by
   dsimp only
   by_cases b : checkB ext pg E ET eqL s f d = true
   · simp only [checkB_true_mono le b, b, ite_true]; exact .same _ _
   simp only [Bool.not_eq_true _ |>.mp b, Bool.false_eq_true, ite_false]
-  cases h : Block.blockClaims (sortOf ext pg E eqL s f) (fieldOracle ext pg ET eqL s f) d with
+  cases h : Block.blockClaims (sortOf ext pg E eqL s f) (fieldOracle ext pg ET eqL s f) d
+          (decide (s = .unsafe)) with
   | out => exact .inl ⟨rfl, rfl⟩
   | no =>
     simp [checkB_eq_false_of_no le h, blockClaims_no_mono le h, diagClaims]

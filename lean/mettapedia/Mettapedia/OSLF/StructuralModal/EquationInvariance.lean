@@ -57,7 +57,7 @@ theorem not_admissible_headed (constructor : String) (arguments : List Formula) 
 
 section Modalities
 
-variable (relEnv : RelationEnv) (lang : LanguageDef)
+variable (relEnv : RelationEnv) (lang : LanguageDef.Source)
 
 /-- Step-future over the saturated span respects the equations. -/
 theorem derivedDiamond_langSpanUsing_equationInvariant
@@ -118,7 +118,7 @@ end Modalities
 /-- Every admissible formula denotes an equation-invariant predicate over the
 saturated span of any language. -/
 theorem satisfiesOver_langSpanUsing_equationInvariant
-    (relEnv : RelationEnv) (lang : LanguageDef) {formula : Formula}
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) {formula : Formula}
     (admissible : Admissible formula) :
     EquationInvariant (langGSLTUsing relEnv lang)
       (satisfiesOver (langSpanUsing relEnv lang) formula) := by
@@ -141,7 +141,7 @@ theorem satisfiesOver_langSpanUsing_equationInvariant
       exact derivedBox_langSpanUsing_equationInvariant relEnv lang _
 
 /-- Default-environment form. -/
-theorem satisfies_equationInvariant (lang : LanguageDef) {formula : Formula}
+theorem satisfies_equationInvariant (lang : LanguageDef.Source) {formula : Formula}
     (admissible : Admissible formula) :
     EquationInvariant (langGSLT lang) (satisfies lang formula) :=
   satisfiesOver_langSpanUsing_equationInvariant RelationEnv.empty lang admissible
@@ -189,19 +189,19 @@ mutual
 end
 
 /-- Structural-modal satisfaction modulo the equations of a language. -/
-def satisfiesModuloUsing (relEnv : RelationEnv) (lang : LanguageDef) :
+def satisfiesModuloUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     Formula → Pattern → Prop :=
   satisfiesModuloOver (langGSLTUsing relEnv lang).Equiv (langSpanUsing relEnv lang)
 
 /-- Default-environment satisfaction modulo the equations. -/
-def satisfiesModulo (lang : LanguageDef) : Formula → Pattern → Prop :=
+def satisfiesModulo (lang : LanguageDef.Source) : Formula → Pattern → Prop :=
   satisfiesModuloUsing RelationEnv.empty lang
 
 /-- The whole language is invariant when the spatial former is read modulo the
 equations.  The spatial case needs only that equivalence composes; the
 argument formulas are evaluated on the representative's children. -/
 theorem satisfiesModuloUsing_equationInvariant
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ∀ formula : Formula,
       EquationInvariant (langGSLTUsing relEnv lang)
         (satisfiesModuloUsing relEnv lang formula)
@@ -252,12 +252,12 @@ theorem satisfiesModuloUsing_equationInvariant
           leftHolds, rightHolds⟩
 
 /-- Default-environment form. -/
-theorem satisfiesModulo_equationInvariant (lang : LanguageDef) (formula : Formula) :
+theorem satisfiesModulo_equationInvariant (lang : LanguageDef.Source) (formula : Formula) :
     EquationInvariant (langGSLT lang) (satisfiesModulo lang formula) :=
   satisfiesModuloUsing_equationInvariant RelationEnv.empty lang formula
 
 /-- Every formula denotes a predicate of the sole OSLF predicate frame. -/
-def moduloPredicate (relEnv : RelationEnv) (lang : LanguageDef) (formula : Formula) :
+def moduloPredicate (relEnv : RelationEnv) (lang : LanguageDef.Source) (formula : Formula) :
     EquationPredicate (langGSLTUsing relEnv lang) :=
   ⟨satisfiesModuloUsing relEnv lang formula,
     satisfiesModuloUsing_equationInvariant relEnv lang formula⟩

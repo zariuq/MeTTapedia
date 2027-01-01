@@ -46,7 +46,7 @@ private theorem zip_lookup_complete (names : List String) (sorts : List HSort)
             have different : (name == first) = false := by simpa using equal
             simpa only [List.zip_cons_cons, List.lookup_cons, different] using ih sorts tails tailMember
 
-private theorem modal_assignment_member (language : LanguageDef) (vertex : CubeVertex language)
+private theorem modal_assignment_member (language : LanguageDef.Source) (vertex : CubeVertex language)
     (index : Fin (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language).length) :
     modalAssignment language vertex.1 index ∈ assignments language vertex := by
   apply List.mem_append_left
@@ -54,7 +54,7 @@ private theorem modal_assignment_member (language : LanguageDef) (vertex : CubeV
 
 /-- A matching computed coordinate covers the complete independently read
 rely context, even when the two occurrence traversals order names differently. -/
-theorem assignment_rely_sort_complete (language : LanguageDef) (vertex : CubeVertex language)
+theorem assignment_rely_sort_complete (language : LanguageDef.Source) (vertex : CubeVertex language)
     (declaration : RulePlan)
     (declared : (declaration.authored, declaration.declarationIndex) ∈ language.rewrites.zipIdx)
     (position : RedexPosition.Position) (assignment : Assignment)

@@ -105,7 +105,7 @@ private theorem introduction_of_typed_application {rule : GrammarRule}
       have shape := Pattern.apply.inj patternEq
       have same : selected = rule :=
         List.inj_on_of_nodup_map
-          (LanguageDef.constructorLabels_nodup_of_validate_eq_nil rhoCalc rhoCalc_validate_eq_nil)
+          (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil rhoCalc rhoCalc_validate_eq_nil)
           membership member shape.1.symm
       subst selected
       exact ⟨.ordinary actual ordinary argumentsTyped, rfl⟩

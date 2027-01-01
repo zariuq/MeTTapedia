@@ -120,7 +120,7 @@ theorem columns {xs : List String} {ts : List Pattern}
           · exact .inl ⟨_,found,by simp⟩
           exact (ih later z m).imp_right fun last => last.right finish
 
-theorem Satisfies.query {env : RelationEnv} {l : LanguageDef} {n : String} {xs : List String}
+theorem Satisfies.query {env : RelationEnv} {l : LanguageDef.Source} {n : String} {xs : List String}
     (held : Satisfies a keys) (hit : b ∈ relationQueryStep env l a n (xs.map .fvar)) :
     Satisfies b (keys ++ offered xs) := by
   obtain ⟨ts,_,extension,selected,join⟩ := by

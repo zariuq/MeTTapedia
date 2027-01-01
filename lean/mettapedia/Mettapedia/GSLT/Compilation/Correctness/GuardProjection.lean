@@ -53,7 +53,7 @@ theorem independent_table (facts : String → List (List Pattern)) :
 def service (env : RelationEnv) : RelationEnv :=
   ⟨fun n ps => (env.tuples n ps).map tuple⟩
 
-theorem builtin (l k : LanguageDef) (n : String) (ps : List Pattern) :
+theorem builtin (l k : LanguageDef.Source) (n : String) (ps : List Pattern) :
     builtinRelationTuples k n (tuple ps) = (builtinRelationTuples l n ps).map tuple := by
   by_cases e : n = "eq"
   · subst n
@@ -65,7 +65,7 @@ theorem builtin (l k : LanguageDef) (n : String) (ps : List Pattern) :
     rfl
 
 theorem provided {env : RelationEnv} (ok : Independent env)
-    (l k : LanguageDef) (f : Frame) (a : Bindings) (n : String) (ps : List Pattern) :
+    (l k : LanguageDef.Source) (f : Frame) (a : Bindings) (n : String) (ps : List Pattern) :
     Guard.provided (some (frame f)) (service env) k (project a) n (tuple ps) =
       (Guard.provided (some f) env l a n ps).map tuple := by
   simp only [Guard.provided,Guard.offer,tuple,offer]
@@ -76,7 +76,7 @@ theorem provided {env : RelationEnv} (ok : Independent env)
     rw [builtin l k n xs,ok]
 
 theorem query {env : RelationEnv} (ok : Independent env)
-    (l k : LanguageDef) (f : Frame) (a : Bindings) (n : String) (ps : List Pattern) :
+    (l k : LanguageDef.Source) (f : Frame) (a : Bindings) (n : String) (ps : List Pattern) :
     Guard.query (some (frame f)) (service env) k (project a) n (tuple ps) =
       (Guard.query (some f) env l a n ps).map project := by
   rw [Guard.query,Guard.query,provided ok l,List.flatMap_map,List.map_flatMap]

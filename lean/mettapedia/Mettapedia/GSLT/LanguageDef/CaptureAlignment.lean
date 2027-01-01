@@ -46,7 +46,7 @@ def CapturedAtScope (scope : BinderScope) (sites : Pattern) : Prop :=
   ∀ name depth, captureDepth name 0 sites = some depth → depth = (scope name).length
 
 section
-variable {language : LanguageDef} {scope : BinderScope} {typeContext : List (String × TypeExpr)} {sites : Pattern}
+variable {language : LanguageDef.Source} {scope : BinderScope} {typeContext : List (String × TypeExpr)} {sites : Pattern}
 
 mutual
 /-- **A pattern typed by the capture context uses no metavariable deeper than its capture**, when every capture is at
@@ -312,7 +312,7 @@ private theorem forall₂_exists_of_mem {α β : Type} {relation : α → β →
 /-- **The binding sites a sorted rule's premises add capture at the scope**: walking the premises in order, each step
 premise's target is typed under as many binders as it steps at, which the sites before it already fix, since its source
 reads only names bound before it; each query's arguments are typed at the root. -/
-theorem sitesAtScope_foldl {language : LanguageDef} {signatures : List LogicRelationDecl} {scope : BinderScope}
+theorem sitesAtScope_foldl {language : LanguageDef.Source} {signatures : List LogicRelationDecl} {scope : BinderScope}
     {typeContext : List (String × TypeExpr)} {full : Pattern} :
     ∀ (premises : List Premise) (sites : List Pattern) (names rests : List String),
       full = .apply "" (premises.foldl (fun sites premise => sites ++ premiseSites sites premise) sites) →
@@ -375,7 +375,7 @@ theorem sitesAtScope_foldl {language : LanguageDef} {signatures : List LogicRela
           | freshness => simp [premiseSites] at new
           | forAll _ _ _ => simp [premiseSites] at new
       refine sitesAtScope_foldl premises (sites ++ premiseSites sites premise)
-        (names ++ LanguageDef.premiseProducedFvarNames [] premise) (rests ++ premiseRests premise)
+        (names ++ LanguageDef.Source.premiseProducedFvarNames [] premise) (rests ++ premiseRests premise)
         (by rw [fullIs]; rfl) (fun other member => typed other (List.mem_cons_of_mem _ member)) flows.2 ?_ newAtScope
       intro name member
       rcases List.mem_append.mp member with old | produced
@@ -384,26 +384,26 @@ theorem sitesAtScope_foldl {language : LanguageDef} {signatures : List LogicRela
       · apply captureDepthList_append_isSome
         cases premise with
         | congruence source target =>
-            simp only [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, List.mem_filter] at produced
+            simp only [LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames, List.mem_filter] at produced
             refine captureDepthList_isSome_of_mem (site := .multiLambda (stepDepth (.apply "" sites)
               (.congruence source target)) [] target) (by simp [premiseSites]) ?_
             simpa only [captureDepth] using captureDepth_isSome_of_mem produced.1 _
         | scopedStep step =>
-            simp only [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, List.mem_filter] at produced
+            simp only [LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames, List.mem_filter] at produced
             refine captureDepthList_isSome_of_mem (site := .multiLambda (stepDepth (.apply "" sites)
               (.scopedStep step)) [] step.target) (by simp [premiseSites]) ?_
             simpa only [captureDepth] using captureDepth_isSome_of_mem produced.1 _
         | relationQuery relation arguments =>
-            simp only [LanguageDef.premiseProducedFvarNames, List.mem_flatMap, LanguageDef.patternFvarNames,
+            simp only [LanguageDef.Source.premiseProducedFvarNames, List.mem_flatMap, LanguageDef.Source.patternFvarNames,
               List.mem_filter] at produced
             obtain ⟨argument, inArguments, named, -⟩ := produced
             exact captureDepthList_isSome_of_mem (by simpa [premiseSites] using inArguments)
               (captureDepth_isSome_of_mem named _)
-        | freshness _ => simp [LanguageDef.premiseProducedFvarNames] at produced
-        | forAll _ _ _ => simp [LanguageDef.premiseProducedFvarNames] at produced
+        | freshness _ => simp [LanguageDef.Source.premiseProducedFvarNames] at produced
+        | forAll _ _ _ => simp [LanguageDef.Source.premiseProducedFvarNames] at produced
 
 /-- **The binding sites of a sorted rule capture every metavariable at the length of its scope.** -/
-theorem MatchSorted.capturedAtScope {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem MatchSorted.capturedAtScope {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : BinderScope}
     {type : TypeExpr} (sorted : MatchSorted signatures language free contexts rule scope type) :
     CapturedAtScope scope (captureSites rule) := by
@@ -455,7 +455,7 @@ def collectionsCaptured (sites : Pattern) : Premise → Bool
 /-- **A premise typed at the depth it steps at is aligned**, at binding sites that capture at the scope, when its
 scoped steps declare no binders and the collections it quantifies over are captured: a compound step source is typed
 at the root, so each of its metavariables sits exactly at the length of its scope, its capture depth. -/
-theorem premiseAligned_of_typed {language : LanguageDef} {signatures : List LogicRelationDecl}
+theorem premiseAligned_of_typed {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
     {scope : BinderScope} :
     ∀ {sites : Pattern} {typeContext : List (String × TypeExpr)} {binders : List TypeExpr} {premise : Premise},
       CapturedAtScope scope sites →
@@ -498,7 +498,7 @@ theorem premiseAligned_of_typed {language : LanguageDef} {signatures : List Logi
 
 /-- **The premises of a sorted rule are aligned**, when its scoped steps declare no binders and the collections its
 premises quantify over are captured: alignment follows from the typing at the step depth. -/
-theorem MatchSorted.premisesAligned {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem MatchSorted.premisesAligned {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : BinderScope}
     {type : TypeExpr} (sorted : MatchSorted signatures language free contexts rule scope type)
     (unscoped : rule.premises.all scopedBindersEmpty = true)
@@ -536,7 +536,7 @@ theorem usedAtCapture_of_lookup {lhs : Pattern} {scope : BinderScope} {typeConte
       rw [use]
 
 section Right
-variable {language : LanguageDef} {lhs : Pattern} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
+variable {language : LanguageDef.Source} {lhs : Pattern} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
 
 mutual
 /-- **Every occurrence of a pattern typed under the applier's binder convention uses its metavariable at its
@@ -732,7 +732,7 @@ end Right
 collections its premises quantify over are captured: it reads its right side by capture, its premises are aligned,
 the names only its premises bind are used no deeper than they are bound, and its left side reads by capture. Each
 follows from the typing: every occurrence sits at its capture, or, on the right side, under at least its capture. -/
-theorem MatchSorted.ruleAligned {signatures : List LogicRelationDecl} {language : LanguageDef}
+theorem MatchSorted.ruleAligned {signatures : List LogicRelationDecl} {language : LanguageDef.Source}
     {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : BinderScope}
     {type : TypeExpr} (sorted : MatchSorted signatures language free contexts rule scope type)
     (undeclared : rule.bindings = none)

@@ -49,7 +49,7 @@ def ruleShare : RuleSchema :=
     conclusion := judgmentC }
 
 def subPresentation : CalculusLanguageDef :=
-  CalculusLanguageDef.extend (LanguageDef.empty "certificate-gslt-sub")
+  CalculusLanguageDef.extend (LanguageDef.Source.empty "certificate-gslt-sub")
     { judgments :=
         [{ head := "CertificateGSLT-Sub-A", arity := 0 },
          { head := "CertificateGSLT-Sub-B", arity := 0 },
@@ -57,9 +57,9 @@ def subPresentation : CalculusLanguageDef :=
       rules := [ruleAB, ruleShare] }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem subPresentation_valid :
     subPresentation.isValid = true := by

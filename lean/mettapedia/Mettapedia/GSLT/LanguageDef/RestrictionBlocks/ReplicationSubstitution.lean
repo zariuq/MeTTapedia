@@ -57,7 +57,7 @@ theorem NoAbstractions.single {datum : Pattern} (notLambda : ∀ binder body, da
 
 section Language
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 include laws in
 /-- **A substitution keeps what one step keeps**: pending substitutions, binding restrictions and the object reading's

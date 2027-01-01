@@ -22,12 +22,12 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open WellSorted EquationSemantics
 open StructuralMorphism (mapCollectionAlgebra)
 
-def Terms (s : LanguageDefSymbolMap) (l k : LanguageDef) :=
+def Terms (s : LanguageDefSymbolMap) (l k : LanguageDef.Source) :=
   ∀ r ∈ l.terms, mapGrammarRule s r ∈ k.terms
 
 namespace Terms
 
-variable {s : LanguageDefSymbolMap} {l k : LanguageDef}
+variable {s : LanguageDefSymbolMap} {l k : LanguageDef.Source}
   {F : FreeTypeContext}
 
 mutual

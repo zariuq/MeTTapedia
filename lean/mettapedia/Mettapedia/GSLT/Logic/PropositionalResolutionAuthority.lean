@@ -14,7 +14,7 @@ as replay certificates. Unsatisfiability *is* derivability of the empty
 clause (`empty_iff_unsat`). That is the strongest native statement; it
 is not a DTT or HOTG wrapping.
 
-No Foundation. No LanguageDef.
+No Foundation. No LanguageDef.Source.
 
 Formerly `Mettapedia.GSLT.Logic.PropositionalResolutionNIK`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/

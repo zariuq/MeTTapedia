@@ -50,7 +50,7 @@ theorem finiteCollection?_canonical {ambient : Nat} {assignment : Assignment}
   | intro kindEqual elementsEqual =>
     simpa only [Pattern.hasCanonicalBinderMetadata, elementsEqual] using canonical
 
-theorem ValuesTyped.canonical {language : LanguageDef}
+theorem ValuesTyped.canonical {language : LanguageDef.Source}
     {free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext} {bound : List TypeExpr}
     {values : List Pattern} {types : List TypeExpr}
     (typed : ValuesTyped language free bound values types) :

@@ -229,7 +229,7 @@ def callCallRewrite : RewriteRule where
   empty sum, besides the laws of the parallel bag and of the multiset of summands
 - **Reductions**: React, Tau, ParCong and ResCong, and CallTau, CallAct, CallCoAct and CallCall through the
   definitions -/
-def ccsRecCalc : LanguageDef :=
+def ccsRecCalc : LanguageDef.Source :=
   { name := "CCSRec"
     types := ["Proc", "Name", "Guard", "Const", "Args"]
     terms := [ccsCalc.terms[0], ccsCalc.terms[1], ccsCalc.terms[2], ccsCalc.terms[3], ccsCalc.terms[4],

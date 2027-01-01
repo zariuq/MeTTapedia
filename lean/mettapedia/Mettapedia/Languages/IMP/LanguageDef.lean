@@ -5,7 +5,7 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # IMP Language Definition
 
-A Software-Foundations-style imperative core, rendered as a `LanguageDef`
+A Software-Foundations-style imperative core, rendered as a `LanguageDef.Source`
 with explicit continuation/state-machine semantics.
 
 Current interface:
@@ -32,7 +32,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 abbrev tbase (name : String) : TypeExpr := .base name
 abbrev simple (name ty : String) : TermParam := .simple name (tbase ty)
 
-def imp : LanguageDef := {
+def imp : LanguageDef.Source := {
   name := "IMP"
   types := ["Nat", "ImpVar", "Bool", "AAtom", "AMul", "AExp", "BAtom", "BNeg", "BConj", "BExp",
             "StmtAtom", "Stmt", "Control", "Kont", "Store", "Status", "State"]

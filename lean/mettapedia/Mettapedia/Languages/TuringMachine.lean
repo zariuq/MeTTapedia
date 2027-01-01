@@ -24,7 +24,7 @@ public import Mettapedia.Languages.TuringMachine.Bridges.GSLTILControls
 /-!
 # Turing machines as authored languages
 
-A transition table authored as a `LanguageDef`, one pair of rewrites for each
+A transition table authored as a `LanguageDef.Source`, one pair of rewrites for each
 row; its steps and their sorts; why it admits no interactive presentation and
 how it is nevertheless hosted in an interactive theory; its configurations and
 their agreement with Mathlib's tape; machines from the classic papers and

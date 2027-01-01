@@ -29,7 +29,7 @@ matching, instantiation, and base-premise semantics remain stable. -/
 theorem StepAt.mono_language
     {interpretation : RuleInterpretation}
     {base : BasePremiseEvaluator}
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (rulesMono : ∀ rule, rule ∈ lang₁.rewrites → rule ∈ lang₂.rewrites)
     (matchStable : ∀ rule source,
       interpretation.matchRule lang₁ rule source =
@@ -106,7 +106,7 @@ same explicit semantic-stability hypotheses. -/
 theorem Step.mono_language
     {interpretation : RuleInterpretation}
     {base : BasePremiseEvaluator}
-    {lang₁ lang₂ : LanguageDef}
+    {lang₁ lang₂ : LanguageDef.Source}
     (rulesMono : ∀ rule, rule ∈ lang₁.rewrites → rule ∈ lang₂.rewrites)
     (matchStable : ∀ rule source,
       interpretation.matchRule lang₁ rule source =

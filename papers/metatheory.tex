@@ -119,7 +119,7 @@ An observer-indexed realization theorem distinguishes selecting a witness
 from retaining an entire evidence family. In an infinite archive with a
 consumable specimen, the single-run questions are the union of incompatible
 Boolean languages and the reusable ones are their intersection. No greatest
-language exists under this contract, even though each policy language
+language exists under these assumptions, even though each policy language
 models the same atomless theory.
 \end{abstract}
 
@@ -211,34 +211,26 @@ The following are representative proved statements with explicit domains.
   \leanname{DisplayedEvidence} theory treats arbitrary evidence families and
   reason types; native adapters instantiate it rather than copy its states.
 \item[History transport.]
-  \leanname{EventTransport.transportedPathEquiv} reconstructs complete event
-  histories in a pushed-forward presentation when the state map is injective.
-  The non-injective control admits newly composable target histories with no
-  source history. This reflection result is stronger than forward simulation.
+  An injective state map lets us recover whole histories after transport
+  (\leanname{EventTransport.transportedPathEquiv}). Identifying two states
+  can join steps that could never follow one another in the source.
 \item[Algebra and representation.]
-  \leanname{BagNormalForm.BagTheory} states algebraic bag laws independently
-  of the constructor's representation. Its refinement
-  \leanname{BareBagTheory} supplies the representation assumption used by
-  bare normal-form sections and their typing results. The forward invariance
-  theorem \leanname{normalForm_eq_of_equationEquiv} needs only
-  \leanname{BagTheory}. A wrapped profile satisfies the algebraic
-  laws and admits a well-typed wrapper term, while
-  \leanname{normalization_breaks_wrapped_typing} proves that bare bag
-  normalization makes that term ill typed. Algebraic validity therefore
-  does not supply a representation-independent typing theorem.
+  The laws of \leanname{BagNormalForm.BagTheory} suffice for
+  \leanname{normalForm_eq_of_equationEquiv}. Bare sections and their typing
+  also use the representation assumed by \leanname{BareBagTheory}.
+  A wrapper can satisfy the laws yet lose its type under bare normalization
+  (\leanname{normalization_breaks_wrapped_typing}).
 \item[One joint witness.]
   \leanname{SharedJudgmentQuotientRetainedSemantics.Controls.common_qualified}
-  qualifies source, retained semantics, required services and declarations on
-  the same actual assembly. Its changed-payload control preserves component
-  meanings while failing the caller's contract. Neither theorem characterizes
-  a complete class of higher-order languages.
+  qualifies source, retained semantics, services and declarations together
+  for one assembly. Changing the payload preserves the component meanings
+  but changes the output requested by the caller.
 \item[Strategy comparisons.]
-  \leanname{CallSharingVerdict.perCandidate_iff_perSource} covers every call
-  in its declared call-time-choice semantics. The four-policy separating
-  workload retains exactly those two policies under ordered answer observation.
-  The probability controls give equal marginals with different joint laws and
-  preserve the joint law through finite resumption. These are stated profiles
-  and observers, not a universal choice of evaluation strategy.
+  \leanname{CallSharingVerdict.perCandidate_iff_perSource} equates sharing
+  per candidate and per source in the call-time choice model.
+  Only these two of four policies preserve ordered
+  answers on the separating workload. Equal marginals can hide different
+  joint laws. Finite resumption preserves the joint law in the examples.
 \end{description}
 
 The tier-0 Flower separates source formation and checker faithfulness from the
@@ -246,45 +238,74 @@ choice of HOTG interpretation or dependent host. Each embedding still needs
 an image, preservation and reflection, an interpretation and native qualification.
 Framework adequacy and conservativity remain open.
 
-The candidate index selects one direction for scoped identity and leaves five
-decision families open (\leanname{Specification.identity_direction_selected},
-\leanname{Specification.unselected_families}). The option graph refines these choices.
-The profiles studied so far leave the general admissibility criterion open.
+Relay compares three readings of one program (\leanname{Specification.relayDirection}).
+All six families have scoped policies (\leanname{policyReview}). Only identity
+selects a specific assembly. Joint adequacy remains open (\leanname{relay_pending}).
 
-\section{Digest: what is known about HO MeTTa Prime, and how firmly}
+\section{HO MeTTa Prime results and limits}
 \label{sec:digest}
 
-A method can outlive its answer. Permission to act can expire before either.\par
-Promoting a match adds at most two queue segments (\leanname{DeferredSelection.promote_size}).\par
-A saved join keeps its old tariff (\leanname{JoinFrontier.resume}, \leanname{Columns.restrict_run}).\par
-A proved cancellation can preserve comparison yet change the printed normal form (\leanname{InvolutionBubble.transfer}, \leanname{spelling_iff}).\par
-For unary chains, transport is path independent iff each allowed step before normalization preserves the value (\leanname{carry_independent_iff}).\par
-Closed hyperset stages have common enlargements. Theories requiring membership induction and a self-singleton have no common extension on one membership (\leanname{hclosed_directed}, \leanname{no_common_admitted_extension}).\par
-Replay needs failed reads too. An edit may make them succeed.\par
-A wake asks the reader to try again. A successful publication invalidates rival offers (\leanname{Waiting.excludes_rival}).\par
-Receipts followed by pending mail recover the stream so far, even after revocation (\leanname{FIFO.Run.conserved}).\par
-A fresh join sees an insertion iff the row has a partner (\leanname{Column.insert_left}).\par
-With $n>0$ fixed rows at one key, a maximal self-join gives $\lfloor n/2\rfloor$ pairs for two takes, $n-1$ for a take and a read (\leanname{KeyedJoin.drain_length}).\par
-In a finite delegated run the local losses sum to the gap from optimal play (\leanname{SmallController.loss_eq}).\par
-An entry check suffices for step counts and residuals exactly when permission survives every step that can continue (\leanname{GuardedDispatch.once_iff}).\par
-Fields can hide inherited names before adding their own (\leanname{FieldRevision.preserves_iff}).\par
-Unknown calls can travel unevaluated. Count each reply once (\leanname{Occurrences.exact_iff}). First choice preserves reply and wait counts iff at most one clause survives (\leanname{ClauseOccurrences.exact_iff}).\par
-Written inputs, types and target fix exact instances (\leanname{ArgumentProjection.visible_iff}). A name recovers matches iff at most one exists (\leanname{Occurs.recover_iff}).\par
-On exact instances a visible index in the second field's type recovers the first with identical checking evidence (\leanname{publishPair_eq_explicit}).\par
-With \leanname{fits}, a fresh proof sort, an available type and no added equations, direct checker firings capture derivability (\leanname{ExplicitContexts.direct_checker_iff}). Premises share one assignment (\leanname{first_rule_iff}). Lookup counts skipped copies (\leanname{lookup_steps_iff}).\par
+Open matches are the common instances (\leanname{OpenRuleMatching.comparison}, \leanname{covers_answer}). Two copies test uniqueness (\leanname{Arguments.determined_iff}).\par
+Tower method extraction preserves typed equality (\leanname{ExtractedMethod.Use.equal}).\par
+Reuse exact certificates iff answers and ordered reads agree (\leanname{reissue_iff}). Preserve offered steps (\leanname{External.safe_iff}).\par
+Minimal supports decide withdrawals (\leanname{Study.withdrawal_iff}). Recheck changed columns (\leanname{LiveStudy.selection_iff}, \leanname{Revision.revised_choice}).\par
+Count models once despite multiple proofs (\leanname{FiniteInterpretations.complete}, \leanname{two_witnesses}).\par
+Promotion adds $\leq2$ segments (\leanname{DeferredSelection.promote_size}). Paused joins keep cost (\leanname{JoinFrontier.resume}, \leanname{Columns.restrict_run}).\par
+Sharing preserves ordered answers iff keys fix observations (\leanname{MemoizationObserver.batch_iff}, \leanname{batch_count}). At exact prices one try costs $\leq2$ times optimum plus delay losses (\leanname{Batch.Prices.repeated}, \leanname{paused_cost}).\par
+Two counts decide predecessor coverage (\leanname{LinkedEquations.Source.compile_iff}). Arithmetic readings agree (\leanname{mixed_transport}). Only $n=0,2$ satisfy $2n=n^2$ (\leanname{square_to_double_iff}).\par
+Mapped defaults determine list map iff nonconstant (\leanname{MapQuestions.positions_alone}).
+Natural vector operations select unique positions (\leanname{VectorPositions.classification}).
+Blank slots fix layout multiplicities (\leanname{NamedTemplates.fibre}). Each selected row contributes a permutation type, so ordered counts factor through row frequencies (\leanname{TileCounts.factor}, \leanname{TileCounts.batch}).\par
+Connected inputs decide possible reuse (\leanname{PartialSelections.possible}).
+Restricted methods preserve evaluation (\leanname{SelectedMethods.evaluation}).
+Literal cases need a bijection (\leanname{GroundedCases.criterion}). Branch equations restrict methods to the tested graph (\leanname{ComputedMotive.graphEquiv}). Singleton tests can miss changes to suspended code (\leanname{SequenceActions.latent_change}). With a shared world, test each skipped call under every outgoing state (\leanname{SharedFilter.suffix_iff}).\par
+Length fixes tuple and subset counts (\leanname{FactoredMeasure.bySide_rows}, \leanname{Traversal.subsets}, \leanname{shareFold}). Rotation preserves sums (\leanname{Traversal.sum_separates}). One score serves all cuts and repays installation exactly when saved work exceeds overhead (\leanname{paid_rotation}, \leanname{QueryCost.series}). Exact cuts need injectivity (\leanname{InstalledMeasure.exact_batch_iff}).\par
+Grants separate readers (\leanname{reissued_delivery}) and preserve charges (\leanname{MeteredRead.resumed}). Lexical slots preserve effects (\leanname{Lexical.exact_slots}, \leanname{local_alias}).\par
+Each standard queens solution fixes its route (\leanname{queensExact}). Permutation commutes with repair (\leanname{Rows.repair_square}). Check issued prefixes (\leanname{issued_iff}).\par
+When successful checks read only present entries within a group, any visiting order recovers a constructible group. Agreement on the saved external reads exactly preserves its final observations (\leanname{Reproof.any_order}, \leanname{Reproof.reuse_iff}).\par
+Mark changed checks and external reads, then their users. With the same positivity condition the remaining declarations give the same final table as restarting. In fixed order the calls form a subsequence, though their reads may grow (\leanname{Reproof.selective}, \leanname{Visits.saving}, \leanname{Visits.Controls.more_reads}).\par
+Moving a threshold test across a total additive map requires one silent return on each discarded input and the threshold law in every remaining model. Every finite prefix admits a misleading continuation (\leanname{Retune.under_revision}, \leanname{Retune.finite_trap}).\par
+Validate a miss at a common cut of its reads. Publication also checks the program and destination reads (\leanname{JointReview.miss}, \leanname{JointReview.publish_current}).\par
+After instantiation, linear matching against closed data gives a principal refinement. Disjoint support in the old visible images suffices for privacy. A visible projection recovering a newly fixed hole witnesses a strict refinement (\leanname{ContextualLocalSpecialization.specialize_principal}, \leanname{private_let}, \leanname{shared_tell}).\par
+A dependent reply over each completion can preserve all worlds while restricting the visible slot. Choosing one method must preserve any successful continuation under consideration. Erasing evidence from a sharing key requires its readout to be constant in that fibre (\leanname{DependentGuard.visibility}, \leanname{first_iff}, \leanname{erase_iff}).\par
+At a fixed location, exact payments are sets of occurrence indices whose heads sum to the demand. After finite interruptions and final exhaustion, every payment and host reply position occurs once, even for equal replies. Recover the remaining stacks from the original snapshot (\leanname{LocatedChoices.funded}, \leanname{recover_residual}).\par
+Subtract chosen heads in any order (\leanname{LocatedChoices.payment_iff}). A first-reply reader permits arbitrary enumeration precisely when the cheapest occurrences agree on its observation (\leanname{FirstReply.reorder_iff}).\par
+For $n$ independent finite calls served in rotation, the first reply arrives on turn $kn+i+1$ when the first minimum needs $k$ silent turns and has $i$ earlier competitors. All page cuts determine the prices. Adaptive queries realize this law with one turn per read. To replay a scheduled prefix with its exact read multiset, preserve the answers already read (\leanname{FirstReply.cut}, \leanname{cuts_iff}, \leanname{PricedQueries.first_at}, \leanname{replay_iff}, \leanname{AdaptiveQueue.Search.observation}).\par
+For completed visits, running a matched operand agrees with returning its syntax precisely when every constant return-state probe observes one equal projected answer in the entry state and the prescribed final state. A dispatch key must separate conflicting demands when both matter. With complete finite request and world lists, one can compute a least-cost policy for any feasible key. Refining the key repays its overhead exactly when the avoidable call prices exceed it (\leanname{LocalDemand.data_iff}, \leanname{key_iff}, \leanname{finite_best}, \leanname{cheaper_iff}). A client that sees the evidence or a deadline can distinguish equal answers (\leanname{Controls.same_value}, \leanname{Controls.deadline}).\par
+With finite interference, a private adaptive transaction validated on its reads occupies one place among its rivals. Every discarded proposal has a changed read (\leanname{PrivateSearch.placement}).\par
+Prefixes give support. Multiply offer counts through waits (\leanname{Partial.agree}, \leanname{Partial.weighted}). With distinct offers a withdrawal inspects at most one row per depth (\leanname{Rows.inspected_le}).\par
+Queens edits preserve agreement with proof and geometry (\leanname{Rows.Service.readings}). The first changed delivery is exact (\leanname{Service.changed_iff}).\par
+With independent edits and positive columns, occupied sets select the least pending subscription for board existence (\leanname{Wake.least}, \leanname{by_masks}). Order can require more (\leanname{Office.ordered_wait}).\par
+With fixed matching, recheck conversion and new clauses on both forms (\leanname{Postings.rearmed_iff}).\par
+Cancellation can change spelling (\leanname{InvolutionBubble.transfer}, \leanname{spelling_iff}). Unary paths agree iff each allowed first step preserves value (\leanname{carry_independent_iff}). Indexed round trips are exact iff they preserve constructors, including stops (\leanname{ConstructorCongruence.fixes_iff}, \leanname{Itinerary.back_iff}).\par
+Closed hyperset stages admit common extensions. Induction excludes self-membership (\leanname{hclosed_directed}, \leanname{no_common_admitted_extension}).\par
+Revision sums detect restored writes (\leanname{Revisions.stamp_unchanged_iff}). Shared cuts preserve views (\leanname{SharedExploration.interleaving}). A finished scan offers exactly the witnessed successors (\leanname{Single.offers_iff}).\par
+Local wake-ups suffice iff silence preserves blockage (\leanname{WaitSystem.local_iff}). Read versions before testing (\leanname{Registration.notice}).\par
+Repeated argument equality can require waiting (\leanname{RepeatedPatterns.Controls.wait_for_equality}).\par
+Quorums can order joint takes from an agreed store (\leanname{NamedTakes.joint_history}). For independent approvals in arbitrary order, key by conflict component (\leanname{Routing.factors}).\par
+Joins see insertions with partners (\leanname{Column.insert_left}). Maximal self-joins of $n>0$ rows at one key give $\lfloor n/2\rfloor$ pairs for two takes, $n-1$ for take/read (\leanname{KeyedJoin.drain_length}).\par
+Finite delegation loses the sum of local losses (\leanname{SmallController.loss_eq}).\par
+One entry check preserves counts and residuals iff permission survives each continuing step (\leanname{GuardedDispatch.once_iff}).\par
+Fields can hide inherited names (\leanname{FieldRevision.preserves_iff}). Grounded operators skip named heads (\leanname{Program.uses_grounded}).\par
+Pass unknown calls. Count once (\leanname{Occurrences.exact_iff}). First choice preserves reply and wait counts iff $\leq1$ clause survives (\leanname{ClauseOccurrences.exact_iff}).\par
+For fixed replies and a nonempty default, arm outputs suffice for all inputs iff each value arm yields a verdict (\leanname{ArrowChecks.continuation_iff}).\par
+Recheck both lists at cuts (\leanname{Postings.rechecked_iff}). Stable order and matching permit scanning only edits (\leanname{edited_iff}).\par
+Judgments resolve alike iff free names keep nullary status (\leanname{Lexical.Index.declarations_iff}).\par
+Inputs, types and goal fix exact instances (\leanname{ArgumentProjection.visible_iff}). Names suffice iff matches are unique (\leanname{Occurs.recover_iff}).\par
+On exact pairs an index in field two's type recovers field one and its evidence (\leanname{publishPair_eq_explicit}).\par
+Both Relay profiles check directly, recover in context and reject on exhaustion (\leanname{Profile.derives_iff}, \leanname{recovered_iff}, \leanname{rejected_iff}).\par
 A linear continuation over all binders splits off (\leanname{ContextualContinuation.separate}).\par
-One operand tests delayed substitution (\leanname{QuestionTelescope.all_calls_iff}). Two calls share one sequence of domains (\leanname{NeutralArguments.paired_iff}).\par
-In $x,y:A$, only weakening preserves the written type at every typed input (\leanname{SharedDomain.preserves_iff}).\par
-Closed sums compare by value at three independent levels (\leanname{Indices.compare_iff}). Even with hidden definitions $n+n=6$ forces $n=3$ (\leanname{Indices.twice}).\par
+One operand tests delayed substitution (\leanname{QuestionTelescope.all_calls_iff}). Two calls share domains (\leanname{NeutralArguments.paired_iff}).\par
+In $x,y:A$, only weakening preserves the written type on all typed inputs (\leanname{SharedDomain.preserves_iff}).\par
+Closed sums compare by value at three levels (\leanname{Indices.compare_iff}). Even under hidden definitions $n+n=6$ forces $n=3$ (\leanname{Indices.twice}).\par
 Recursion, path carrier and path motive have separate principal maxima (\leanname{Eliminators.joint_iff}).\par
-With only direct recursive fields, closed values have unique finite constructor trees (\leanname{NumbersWithFamilies.canonical}). With closed payloads, a family is inhabited iff a childless constructor has all its inputs (\leanname{inhabited_iff}).\par
-Proof fields can cite earlier values. Induction returns the answer at the original constructor (\leanname{Prefix.compute_source}). Its methods can precede the value (\leanname{Declaration.apply_principle}).\par
-Filling arguments preserves and reflects equality (\leanname{WrittenPrefix.expand_iff}). A target can recover the function type (\leanname{Reading.guided}, \leanname{guided_eq}).\par
-For syntax-directed inference, checking agrees with finite proof (\leanname{Reading.has_iff}, \leanname{equal_iff}).\par
-After adding fresh families, a proved directed question returns to the earlier library exactly when all its written names were there (\leanname{Reading.return_iff}, \leanname{return_eq_iff}).\par
-A shared proof survives revision exactly when all the signature tests it used still pass (\leanname{DeclarativeArticles.graph_revision}).\par
-If any part of that proof containing the claim and all its premises survives, the smallest such part survives (\leanname{migrate_optimal}).\par
-After reading the families, any successful mix of search and proof checking admits a full replay (\leanname{FamilyImports.replayable}).\par
+With direct recursion alone, closed values have unique finite constructor trees (\leanname{NumbersWithFamilies.canonical}). Closed payloads give inhabitation iff a leaf can be filled (\leanname{inhabited_iff}).\par
+Proof fields can cite prior values. Induction computes at the source constructor (\leanname{Prefix.compute_source}). Methods may come first (\leanname{Declaration.apply_principle}).\par
+Argument filling preserves and reflects equality (\leanname{WrittenPrefix.expand_iff}). Targets can reveal function types (\leanname{Reading.guided}, \leanname{guided_eq}).\par
+Syntax-directed checking agrees with finite proof (\leanname{Reading.has_iff}, \leanname{equal_iff}).\par
+Proved directed judgments descend iff all names are old (\leanname{Reading.return_iff}, \leanname{return_eq_iff}).\par
+A proof survives iff its signature tests pass (\leanname{DeclarativeArticles.graph_revision}). Its least closed slice for a claim survives if any does (\leanname{migrate_optimal}).\par
+After family import, mixed search and checking admit replay (\leanname{FamilyImports.replayable}).\par
 A public proof applies wherever the selected names have checked implementations (\leanname{Public.apply_at}).\par
 Two affine laws of orders $k,m$ need at most $k+m+1$ matching terms to agree forever. One fewer can fail (\leanname{AffineForecast.extra_iff}).\par
 A finite scan of competing affine forecasts finds the first informative reading, if one exists (\leanname{first_probe}, \leanname{no_probe}).\par
@@ -449,7 +470,7 @@ The top & The kernel's universe rules are independent of the set profile.
   supply the ambient mathematics remains open. & Proved layering,
   cofinality conditional &
   Layer $\langle 0.80, 0.88\rangle$; Top $\langle 0.50, 0.86\rangle$ $[0.30,0.70]$\\
-Operational contract & Twelve clauses: evaluation positions, binding,
+Operational criteria & Twelve clauses cover evaluation positions, binding,
   quotation, held data positions, shared and independent choice, ignored
   divergence, answer order, two kinds of effect, step/pause/resume, stale
   dependencies, \code{once} versus \code{select}. The call-by-need default
@@ -617,9 +638,9 @@ No generic envelope theorem can make that choice on their behalf.  Following
 Martin-L\"of's judgmental discipline, the shared identity capability must include
 formation, reflexivity, dependent elimination, its reflexivity computation rule,
 and stability of that computation under substitution \cite{MartinLofITT}.  A
-native tower specimen now validates this complete contract with proof-relevant
+native tower specimen validates these conditions with proof-relevant
 computation receipts.  Neither global uniqueness of identity proofs nor equality
-reflection follows from the contract; those remain separately licensed profile
+reflection follows from those conditions. Both remain separately licensed profile
 properties.
 
 \paragraph{A line between programs is not a change of source.}
@@ -698,8 +719,11 @@ native kernel, the trusted implementation, and the cost of using it.
   admissibility or conservative-extension obligation must be proved.
   Certificate replay is one service boundary, not the definition of NIK.
 \item[KG4: Checked kernel generation.]
-  Generate feature-selected kernels and their implementations from admitted
-  presentations and explicit feature-interaction laws. Their operational stages
+  Feature-selected kernels and their implementations may be generated from
+  admitted presentations and explicit feature-interaction laws. No other
+  requirement waits for generation. The default is always the correct
+  implementation with the best measured performance, whether it is written by
+  hand or generated. A generated kernel's operational stages
   remain GSLTs; an implementation has an independently justified relation to
   that operational meaning. The generated artifact must be bound to the
   selected semantics and profile, with separate source-to-artifact and
@@ -892,7 +916,7 @@ native kernel, the trusted implementation, and the cost of using it.
   repeating these qualifications at every use.
 \end{description}
 
-Current evidence covers parts of this contract: the two-profile
+Current evidence covers some of these requirements. The two-profile
 \nolinkurl{SimpleDependentCapabilitySelection} proves least sufficiency for
 constant and genuinely varying family specimens, not for arbitrary calculi;
 \nolinkurl{CapabilitySelection} selects within a finite licensed family for
@@ -1592,7 +1616,7 @@ can also accept an unscoped hypothesis that cannot satisfy the exact typed
 hypothesis interface. Model qualification, resource failure and formation
 failure are therefore not interchangeable verdicts.
 
-\paragraph{The next choice is a formation and conversion contract.}
+\paragraph{Choosing formation and conversion principles.}
 Three credible implementation organizations remain to be discriminated:
 a native formation-sensitive dependent value calculus with a shared simple
 fragment and set-theoretic library; a simple logical host with explicit
@@ -1955,18 +1979,17 @@ check and invalidates the evidence. The removed chain branch is independently
 observable on its own code. This is sufficient proof-local support, not a
 minimal kernel or a replacement for formation and new-profile qualification.
 
-Each profile must justify its binders, conversion, identity elimination,
-universe bounds, implicit lifts, local rules and effects. Given a type and
-a fresh proof sort, the checker accepts some proof exactly when the page
-derives the claim (\leanname{JudgmentsWithProofs.runs_iff}). Its inferences
-must read successfully and ask only for declared judgments and equations.
-Equations may require search. For the inferences alone,
-\leanname{ExplicitContexts.checker_iff} gives this result with an explicit
-stack of facts. Each premise adds its hypotheses to the weakened stack.
-Lookup at depth $k$ takes $4k+2$ call events. Relay's
-\leanname{ExplicitPaths} admits an unannotated binder at a supplied
-domain. \leanname{Core} rejects it. Each profile still owes a semantic
-interpretation. Total conversion requires termination and completeness.
+With a type and fresh proof sort, checkers capture derivability for
+successfully read rules asking for judgments and equations
+(\leanname{JudgmentsWithProofs.runs_iff}). Equations can require search.
+The 164 Core and 222 ExplicitPaths inferences of \leanname{Dependent.module}
+use judgments alone. At fixed sorts, structural matches with completed
+residuals preserve firings (\leanname{OpenRuleMatching.program_eq}).
+Child sequents share one assignment and retain local hypotheses
+(\leanname{application_iff}). Lookup at depth $k$ takes $4k+2$ call events
+(\leanname{lookup_steps_iff}). Direct firings agree with the Boolean reader
+(\leanname{ExplicitContexts.direct_proof_iff}). Native correspondence,
+interpretation and total conversion remain separate.
 
 \paragraph{Extension contract for experimental implementations.}
 The \nolinkurl{InferenceRuleSupport} theorem gives a concrete proof-local
@@ -2078,7 +2101,7 @@ The draft now exposes computation in a selected admitted scope, with an
 isolated policy that uses its published equations and a strict policy that
 also refuses conflicting ordinary rules at admitted heads.  These are local
 execution choices.  Ordinary MeTTa evaluation retains its own rule selection.
-The symbolic contract is provided by
+The symbolic soundness result is
 \leanname{TypedEquality.Normalization.ExecutableEvaluation.run_sound}:
 the existing synthesis, reduction and readback checks produce typed equality
 of the source and the returned term.  Its \leanname{run_substitution} and
@@ -4704,13 +4727,13 @@ tuples as products (\leanname{Tuples.reference_iff_tupleHOLTyped}), meta-types
 as a classification theory (\leanname{MetaTypes.metaAccepts_iff_entailed}), and
 \code{\%Undefined\%} as the unknown type of abstract gradual typing
 (\leanname{Gradual.corePlusR2Consistent_iff_top}) \cite{GarciaClarkTanterAGT}.
-Furthermore, the first-order HOL typing contract is proved to agree across all
+Furthermore, the first-order HOL typing judgment is proved to agree across all
 three native kernel realizations---HOL Light, Megalodon
 (\leanname{MathdataKernel.inferTerm}) and MM0 (\leanname{Preterm.infer})
 (\leanname{KernelRealizations}).
 At run time Prime answers HE-style declarations inside these fragments from the
 hosted HOL Light checker, never HE's type engine; a Prime candidate may
-implement that contract only as a replaceable backend with proved
+implement that judgment only as a replaceable backend with proved
 correspondence. A failed check inside the
 fragments is a genuine refutation; outside them the answer is undetermined and
 never a reason to prune an alternative.
@@ -4718,13 +4741,13 @@ never a reason to prune an alternative.
 The \code{he-prime} profile extends HE with named binders, as in
 \code{(-> (: \$p Fact) (WitnessOf \$p))}, for which upstream HE gives no type.
 These are genuinely dependent and lie outside every simple fragment. The proposed treatment is a stable $\lambda\Pi$
-contract, of which the HOL contract is the simple slice, checked by a hosted
+typing discipline, of which HOL typing is the simple fragment, checked by a hosted
 logical-framework kernel. Until then such declarations are left undetermined.
 
 \subsection{Demand, sharing and effects}
 \label{sec:demand-effects}
 
-The operational contract requires that a shared value be computed once, that an
+The proposed semantics require that a shared value be computed once, that an
 effect happen once, and that a bounded observation bound both work and effects.
 Figure~\ref{fig:select-timeline} contrasts an eager and a bounded run of
 \code{(select 2 (gen))}, where each of four alternatives writes an atom before
@@ -4872,7 +4895,7 @@ Speculative readout & observer & $\mathsf{Spec}$ observes ordered runs; order
 \subsection{Open decisions}
 
 \begin{enumerate}[leftmargin=*]
-\item The stable $\lambda\Pi$ contract for dependent HE declarations, and the
+\item The proposed $\lambda\Pi$ typing discipline for dependent HE declarations, and the
   hosted kernel that checks it.
 \item Pairing conversion bubbles (\leanname{BubbleWeakness}) with axiomatic
   little-theory nodes (\leanname{HenkinInstitution}), cross-base feature
@@ -8097,16 +8120,14 @@ marshalling and overflow recovery. The bound is not a prediction
 of processor time, nor does it cover any third implementation.
 
 \paragraph{When one recursive definition calls another.}
-Index each helper by its position in the earlier signature.
-Only a self-call must decrease the first argument. An earlier
-definition can be applied to two computed arguments. Linking expands
-its closed term under the caller's binders. Simultaneous substitution
-commutes with this expansion. Induction over the signature gives
-typing and directed computation on all natural inputs for every
-entry (\leanname{LinkedEquations.Library.typed}, \leanname{realizes}).
-For instance, addition can supply the step of multiplication, and
-multiplication that of exponentiation. This does not allow arbitrary
-mutual recursion.
+For $f(0,x)$ and $f(k+1,x)$, self-calls take $k$ and a computed
+argument. Earlier helpers take two computed arguments. At $(0,0)$
+each base clause gives one answer. With a unique base, each step
+clause gives one at $(1,0)$. Thus singleton answers at both inputs
+characterize exact coverage, counting duplicates. Linking the selected
+bodies commutes with substitution and gives typed computation at all
+inputs (\leanname{LinkedEquations.Source.compile_iff},
+\leanname{Library.typed}, \leanname{realizes}).
 
 \paragraph{Returning a function.}
 The same two-variable definition may instead consume only $n$
@@ -8173,16 +8194,12 @@ on all four inputs (\leanname{NaturalPolynomialLinearity.probe_iff},
 \leanname{threshold_counterexample}). These are tests of a clause
 after establishing its algebraic form, not samples of a black box.
 
-In fact no fixed finite collection of numerical queries determines
-all programs even with two linked definitions. For any proposed
-collection let $d$ bound its first arguments. Take a predecessor
-helper ignoring its second argument and a caller that strips $d$
-successors from its first argument. Compare the caller that strips
-$d+1$. Both give zero on the whole collection. At depth $d+1$
-they give one and zero for \emph{every} second argument.
-The witnesses are programs in the typed fragment, not arbitrary
-external functions (\leanname{LinkedEquations.Cutoff.no_finite_test}).
-The executable control checks both readings at cutoffs 1, 4 and 8.
+No fixed finite sample determines all programs with two linked
+definitions. Let $d$ bound the sampled first arguments. Using a
+predecessor helper, strip $d$ or $d+1$ successors. Both typed callers
+give zero throughout the sample. At depth $d+1$ they give one and zero
+for every second argument (\leanname{LinkedEquations.Cutoff.no_finite_test}).
+The executable checks cutoffs 1, 4 and 8.
 
 Use the test on both clauses. A base $c+dx$ and step $y+a+bx$
 give $c+dx+n(a+bx)$ at depth $n$. Earlier successful summaries are
@@ -10338,10 +10355,9 @@ equality, a scan constructs it for each message
 sampling test for universal agreement. In \texttt{meaning.metta} a
 reference type-checks at both receivers yet denotes different numbers.
 
-After a failed read, a changed clock prompts a new attempt. Publication
-requires an unchanged clock since that attempt, a live grant and an
-unspent ticket. It excludes rival offers at the same cut. A message
-can come and go between visits (\leanname{Waiting.deliver_iff},
+Receipts and queue recover the stream (\leanname{FIFO.Run.conserved}).
+Retry on change. Publishing requires the same clock, live grant and
+unspent ticket. A message can come and go between visits (\leanname{Waiting.deliver_iff},
 \leanname{excludes_rival}, \leanname{fleeting}).
 
 \paragraph{Which part of a consultation survives?}
@@ -10698,16 +10714,15 @@ Moving one function from $n+1$ to $n+2$ breaks it. Moving both restores
 it with a different intermediate judgment (\leanname{two_scales},
 \nolinkurl{measurement_revision.metta}).
 
-A smaller executable representation illustrates a second coding
-of the same mathematical family. Encode $v:\mathrm{Vec}(\mathrm{Bool},n)$
-as $\{n\}\cup\{i<n\mid v_i\}$. The marker distinguishes trailing
-false bits. The carrier is precisely
-$\{X\in\mathcal P(n+1)\mid n\in X\}$, using finite ordinals.
-The maps are inverse (\leanname{BooleanVectors.vectorModel},
-\leanname{vector_index}). In \nolinkurl{ambient_scientist.metta}
-two measured bits make a checked vector; membership recovers a term
-checked again at the receiver. This is a translation, not a new
-definitional equality.
+Code $v:\mathrm{Vec}(\mathrm{Bool},n)$ by $\{n\}\cup\{i<n\mid v_i\}$.
+The marker retains trailing false bits. The carrier is
+$\{X\in\mathcal P(n+1)\mid n\in X\}$
+(\leanname{BooleanVectors.vectorModel}, \leanname{vector_index},
+\nolinkurl{ambient_scientist.metta}).
+Mapping preserves length (\leanname{length_after_map}). For $f:A\to
+\mathrm{Bool}$, positions $K$ determine the image bits in $W$ for
+all inputs exactly when $W\subseteq K$ or $f$ is constant
+(\leanname{mapped_bit}, \leanname{retain_iff}, \nolinkurl{mapped_bits.indent.metta}).
 
 \paragraph{One diagram, two possible sources.}
 The finite-depth projections of the compact hyperuniverse form
@@ -20576,7 +20591,7 @@ A Grothendieck--Indra atlas consists of:
 The atlas data alone supplies neither a larger universe nor a final coalgebra.
 Its foundational strength is exactly that of the host theories and construction
 principles used to instantiate its stages.  Before those stages and coherence
-maps are built, the atlas is an indexing contract.  A finite colored graph is a
+maps are built, the atlas is an indexing scheme.  A finite colored graph is a
 negative boundary specimen for local visibility, not a small model of the
 claimed infinite object.
 \end{warning}
@@ -22545,8 +22560,8 @@ one native handler and an independently authored primitive-world function.
 Exact realization and preservation of dependent results qualify admitted
 source programs under refined substitution. Concrete misindexed and
 unrealized implementations refute either implication between these two
-requirements. The resulting inhabited shared study is not yet the whole
-candidate contract.
+requirements. The inhabited study leaves further conditions on the candidate
+open.
 
 \texttt{SharedJudgmentFragment} now supplies a raw assembly of actual
 declarations, scoped execution, receipt reconstruction, intrinsic HOL proof
@@ -22691,13 +22706,11 @@ intrinsic HOL checker also cannot acquire unconditional junk-model truth.
 Neither arbitrary external proof-byte checking, required service coverage,
 nor a full common interpretation follows from these fragment controls.
 
-\nolinkurl{SharedJudgmentServiceRegistry} now fixes required interfaces outside
-the proposed implementations: the guest proof system, operation input target,
-certificate carrier and exact native surface are part of the caller's
-contract. Independent face/target qualification cannot replace these bindings.
-A native operation with an empty input domain satisfies the weaker face laws
-but fails the required interface; a differently scoped native payload fails
-the surface contract despite independent formation and meaning. Four actual
+\nolinkurl{SharedJudgmentServiceRegistry} records the caller's required guest
+proof system, input domain, certificate carrier and exact native surface
+independently of the proposed implementations. A native operation with an
+empty input domain satisfies the weaker face laws but fails this test.
+A well-formed payload with a different scope also fails it. Four actual
 wire invocations qualify on one shared fragment interpretation. This does not
 extend that interpretation to the whole native mathematical host.
 
@@ -24708,7 +24721,7 @@ framework with a theory, a theory with a model, or a target with a service.
   Intrinsic HOL invariant transport is instantiated on the actual call-guard
   compiler, with a paired accepted Megalodon theorem and a rejected altered
   interpretation. See Section~\ref{sec:draft-critical-judgments} for the
-  contracts and the distinctions from a general dependent checker, source
+  criteria and the distinctions from a general dependent checker, source
   importer or full C realization.
 \item \textbf{Closed-term constant interpretations act on genuine Henkin models.}
   The existing \nolinkurl{substConst} induces a model reduct with unchanged

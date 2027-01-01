@@ -27,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
 open ModalHypercube (HSort)
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   {Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables.Controls.theory with
     terms := Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables.Controls.declaredFormers ++
       [{label := "Zero", category := "Term", params := [], syntaxPattern := []}]}

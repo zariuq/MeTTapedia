@@ -84,7 +84,7 @@ def beginRule : RewriteRule := ⟨"Begin",[],[],A,B,none⟩
 def endRule : RewriteRule := ⟨"End",[],[],D,C,none⟩
 def bridgeLaw : Equation := ⟨"Bridge",[],[],B,D,none⟩
 
-def language := LanguageDef.ofCore "Crossing" [.plain "Input",.plain "Middle",.plain "Output"]
+def language := LanguageDef.Source.ofRows "Crossing" [.plain "Input",.plain "Middle",.plain "Output"]
   [symbol "A" "Input",symbol "B" "Middle",symbol "D" "Middle",symbol "C" "Output"]
   [bridgeLaw] [beginRule,endRule]
 

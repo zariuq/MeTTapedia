@@ -79,7 +79,7 @@ end Atoms
 
 /-- **A constructor for bags**: `{...}` of the sort `sort` takes terms of the sort `member`, written as a plain
 collection, and no constructor of `sort` takes a plain bag of another type. -/
-structure Bagged (language : LanguageDef) (sort member : String) : Prop where
+structure Bagged (language : LanguageDef.Source) (sort member : String) : Prop where
   own : ∃ rule ∈ language.terms, rule.category = sort ∧
     ∃ name, rule.bareParams = [.simple name (.collection .hashBag (.base member))]
   only : ∀ rule ∈ language.terms, rule.category = sort → ∀ name elementType,
@@ -88,7 +88,7 @@ structure Bagged (language : LanguageDef) (sort member : String) : Prop where
 /-- **A constructor that composes terms of its own sort**: `{...}` takes terms of the sort `sort`, written as a plain
 collection, opens nested compositions, and has the unit `unit`. No constructor of the sort takes a plain bag of another
 type. -/
-structure Composition (language : LanguageDef) (sort unit : String) : Prop where
+structure Composition (language : LanguageDef.Source) (sort unit : String) : Prop where
   own : ∃ rule, AlgebraRule language rule .hashBag ⟨true, some unit⟩ ∧ rule.category = sort ∧
     rule.collectionRepresentation = .bare
   only : ∀ rule ∈ language.terms, rule.category = sort → ∀ name elementType,
@@ -96,13 +96,13 @@ structure Composition (language : LanguageDef) (sort unit : String) : Prop where
 
 /-- **The parallel composition of a definition**: a constructor that composes terms of its own sort, and the only one of
 this sort whose collections have laws. -/
-structure Parallel (language : LanguageDef) (sort unit : String) : Prop extends Composition language sort unit where
+structure Parallel (language : LanguageDef.Source) (sort unit : String) : Prop extends Composition language sort unit where
   laws : ∀ rule kind algebra, AlgebraRule language rule kind algebra → rule.category = sort →
     kind = .hashBag ∧ rule.collectionRepresentation = .bare ∧ ∀ other, algebra.unit = some other → other = unit
 
 section Equal
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort unit : String}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort unit : String}
 
 /-- No constructor of the sort takes such a collection. -/
 theorem no_collection {equation : Equation} {kind : CollType} {elements : List Pattern} {rest : Option String}
@@ -226,7 +226,7 @@ theorem instance_atoms (between : ∀ equation ∈ language.equations, betweenAt
   exact ⟨atoms_apply (.inl one), atoms_apply (.inl two)⟩
 
 /-- Atoms one to one, each equal to its partner. -/
-abbrev Same (base : BasePremiseEvaluator) (language : LanguageDef) (sort : String) : Multiset Pattern →
+abbrev Same (base : BasePremiseEvaluator) (language : LanguageDef.Source) (sort : String) : Multiset Pattern →
     Multiset Pattern → Prop := Multiset.Rel (EqualAt base language (.base sort))
 
 theorem Same.refl (atoms : Multiset Pattern) : Same base language sort atoms atoms :=
@@ -361,10 +361,10 @@ abbrev bag (terms : List Pattern) : Pattern := .collection .hashBag terms none
 
 section Compose
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort unit : String}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort unit : String}
 
 /-- The terms are closed terms of the sort. -/
-def Typed (language : LanguageDef) (sort : String) (terms : List Pattern) : Prop :=
+def Typed (language : LanguageDef.Source) (sort : String) (terms : List Pattern) : Prop :=
   ∀ term ∈ terms, HasType language FreeTypeContext.empty [] term (.base sort)
 
 theorem typed_append {first second : List Pattern} :
@@ -647,7 +647,7 @@ structure Reads (unit : String) (rewrite : RewriteRule) (reaction : ReactionShap
 /-- **The parallel composition of a definition is a space**: every rewrite is the congruence of the composition or one
 of the transforms, a transform without a rest comes with the congruence, and the equations are between atoms or at other
 sorts. -/
-structure OwnSpace (language : LanguageDef) (sort unit : String) (reactions : List ReactionShape) : Prop where
+structure OwnSpace (language : LanguageDef.Source) (sort unit : String) (reactions : List ReactionShape) : Prop where
   parallel : Parallel language sort unit
   between : ∀ equation ∈ language.equations, betweenAtoms language sort unit equation = true
   read : ∀ rewrite ∈ language.rewrites, LanguageSteps.Congruence rewrite ∨
@@ -665,7 +665,7 @@ def Fires (unit : String) (reactions : List ReactionShape) (before after : Multi
 
 section Steps
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort unit : String} {reactions : List ReactionShape}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort unit : String} {reactions : List ReactionShape}
 
 /-- What a transform takes are atoms. -/
 theorem taken_atoms {takes makes taken made : List Pattern} (headed : ∀ form ∈ takes, Headed unit form)

@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Syntax.TermClone
 # The authored WM constructors in the intrinsic binding term algebra
 
 The four core operators are taken from the declarations of the structural
-`LanguageDef`. Their arguments and results are intrinsically sorted. The
+`LanguageDef.Source`. Their arguments and results are intrinsically sorted. The
 generic binding-term substitution and clone laws therefore apply without a
 second WM-specific substitution operation. Erasure compares these terms with
 the patterns used by the existing WM operational semantics.
@@ -37,23 +37,23 @@ abbrev Query := TypeExpr.base "Query"
 abbrev Evidence := TypeExpr.base "BinaryEvidence"
 
 def reviseOperator : WMSignature.Op State :=
-  .constructor reviseDecl (by simp [wmStructuralLanguageDef, LanguageDef.ofCore, coreTerms])
+  .constructor reviseDecl (by simp [wmStructuralLanguageDef, LanguageDef.Source.ofRows, coreTerms])
     (by simp [UsesBareCollection, reviseDecl])
     (.cons (.simple "first" State) (.cons (.simple "second" State) .nil))
 
 def extractOperator : WMSignature.Op Evidence :=
-  .constructor extractDecl (by simp [wmStructuralLanguageDef, LanguageDef.ofCore, coreTerms])
+  .constructor extractDecl (by simp [wmStructuralLanguageDef, LanguageDef.Source.ofRows, coreTerms])
     (by simp [UsesBareCollection, extractDecl])
     (.cons (.simple "world" State) (.cons (.simple "query" Query) .nil))
 
 def combineOperator : WMSignature.Op Evidence :=
-  .constructor combineDecl (by simp [wmStructuralLanguageDef, LanguageDef.ofCore, coreTerms])
+  .constructor combineDecl (by simp [wmStructuralLanguageDef, LanguageDef.Source.ofRows, coreTerms])
     (by simp [UsesBareCollection, combineDecl])
     (.cons (.simple "first" Evidence) (.cons (.simple "second" Evidence) .nil))
 
 def zeroOperator : WMSignature.Op Evidence :=
   .constructor evidenceZeroDecl
-    (by simp [wmStructuralLanguageDef, LanguageDef.ofCore, coreTerms])
+    (by simp [wmStructuralLanguageDef, LanguageDef.Source.ofRows, coreTerms])
     (by simp [UsesBareCollection, evidenceZeroDecl]) .nil
 
 /-- The four operator arities are computed from the authored parameter rows. -/

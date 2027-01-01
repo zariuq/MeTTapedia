@@ -74,7 +74,7 @@ def beta : RewriteRule :=
     left := .apply "App" [.apply "Lam" [.lambda none (.fvar "body")], .fvar "argument"],
     right := .subst (.fvar "body") (.fvar "argument") }
 
-def lambdaCalculus : LanguageDef :=
+def lambdaCalculus : LanguageDef.Source :=
   { name := "Lambda", types := ["Term"], terms := lambdaTerms, equations := [], rewrites := [beta] }
 
 def lam (body : Pattern) : Pattern := .apply "Lam" [.lambda none body]
@@ -130,7 +130,7 @@ def letTwo : RewriteRule :=
     left := .apply "Let2" [.fvar "first", .fvar "second", .multiLambda 2 [] (.fvar "body")],
     right := .subst (.subst (.fvar "body") (.fvar "second")) (.fvar "first") }
 
-def letCalculus : LanguageDef :=
+def letCalculus : LanguageDef.Source :=
   { name := "LetTwo", types := ["Term"], terms := lambdaTerms ++ [
       { label := "Let2", category := "Term",
         params := [.simple "first" termSort, .simple "second" termSort,
@@ -183,7 +183,7 @@ def comm : RewriteRule :=
     left := .apply "Par" [.apply "Out" [.fvar "x", .fvar "y"], .apply "In" [.fvar "x", .lambda none (.fvar "P")]],
     right := .subst (.fvar "P") (.fvar "y") }
 
-def namePassing : LanguageDef :=
+def namePassing : LanguageDef.Source :=
   { name := "NamePassing", types := ["Name", "Proc"], terms := piTerms, equations := [], rewrites := [comm] }
 
 def par (left right : Pattern) : Pattern := .apply "Par" [left, right]
@@ -291,7 +291,7 @@ def rhoComm : RewriteRule :=
       [.apply "Out" [.fvar "x", .fvar "Q"], .apply "In" [.fvar "x", .lambda none (.fvar "P")]] (some "rest"),
     right := .collection .hashBag [.subst (.fvar "P") (.apply "Quote" [.fvar "Q"])] (some "rest") }
 
-def rhoCalculus : LanguageDef :=
+def rhoCalculus : LanguageDef.Source :=
   { name := "Rho", types := ["Name", "Proc"], terms := rhoTerms, equations := [], rewrites := [rhoComm] }
 
 def bag (processes : List Pattern) : Pattern := .collection .hashBag processes none
@@ -351,7 +351,7 @@ def dropSecond : RewriteRule :=
     left := .collection .vec [.fvar "x", .fvar "y"] (some "rest"),
     right := .collection .vec [.fvar "x"] (some "rest") }
 
-def queues : LanguageDef :=
+def queues : LanguageDef.Source :=
   { name := "Queues", types := ["Term"], terms := lambdaTerms, equations := [], rewrites := [dropSecond] }
 
 def queue (items : List Pattern) : Pattern := .collection .vec items none

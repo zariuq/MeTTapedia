@@ -116,7 +116,7 @@ theorem lambda_language_compiled_firings
   exact applyCompiledLanguageAt?_eq oracle RelationEnv.empty language []
     source _ lambda_rules_compile
 
-def rejectedLanguage : LanguageDef :=
+def rejectedLanguage : LanguageDef.Source :=
   { language with «rewrites» := [betaRule, escapingRule] }
 
 /-- One bad scoped declaration rejects the entire canonical rule list; it

@@ -488,20 +488,20 @@ theorem ambient_stepAt_tokens (quote : counted "prime-quote" = false)
 /-! ## Typing along an inclusion of constructors -/
 
 /-- **A term of a language is a term of every language that declares its constructors.** -/
-theorem hasType_of_terms_subset {small large : LanguageDef}
+theorem hasType_of_terms_subset {small large : LanguageDef.Source}
     (subset : ∀ rule ∈ small.terms, rule ∈ large.terms) {free : FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType small free bound pattern type) : HasType large free bound pattern type :=
   HasType.of_terms_subset (fun rule member => subset rule member) typed
 
-theorem argumentsHaveTypes_of_terms_subset {small large : LanguageDef}
+theorem argumentsHaveTypes_of_terms_subset {small large : LanguageDef.Source}
     (subset : ∀ rule ∈ small.terms, rule ∈ large.terms) {free : FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes small free bound arguments parameters) :
     ArgumentsHaveTypes large free bound arguments parameters :=
   ArgumentsHaveTypes.of_terms_subset (fun rule member => subset rule member) typed
 
-theorem elementsHaveType_of_terms_subset {small large : LanguageDef}
+theorem elementsHaveType_of_terms_subset {small large : LanguageDef.Source}
     (subset : ∀ rule ∈ small.terms, rule ∈ large.terms) {free : FreeTypeContext}
     {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
     (typed : ElementsHaveType small free bound elements elementType) :
@@ -510,7 +510,7 @@ theorem elementsHaveType_of_terms_subset {small large : LanguageDef}
 
 /-- A term of a language is a term of every language that declares its
 constructors. -/
-theorem wellSorted_of_terms_subset {small large : LanguageDef}
+theorem wellSorted_of_terms_subset {small large : LanguageDef.Source}
     (subset : ∀ rule ∈ small.terms, rule ∈ large.terms) {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (sorted : OpenPatternWellSorted small free bound type pattern) :
@@ -521,7 +521,7 @@ mutual
   /-- **A term without a counted constructor is a term of every language that
   declares the constructors that are not counted**, when no constructor is a
   bare collection. -/
-  theorem hasType_of_tokens_eq_zero {large small : LanguageDef}
+  theorem hasType_of_tokens_eq_zero {large small : LanguageDef.Source}
       (kept : ∀ rule ∈ large.terms, counted rule.label = false → rule ∈ small.terms)
       (plain : ∀ rule ∈ large.terms, usesBareCollection? rule = false)
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
@@ -553,7 +553,7 @@ mutual
         rw [plain _ member] at bare
         cases bare
 
-  theorem argumentsHaveTypes_of_tokens_eq_zero {large small : LanguageDef}
+  theorem argumentsHaveTypes_of_tokens_eq_zero {large small : LanguageDef.Source}
       (kept : ∀ rule ∈ large.terms, counted rule.label = false → rule ∈ small.terms)
       (plain : ∀ rule ∈ large.terms, usesBareCollection? rule = false)
       {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern}
@@ -569,7 +569,7 @@ mutual
           (hasType_of_tokens_eq_zero kept plain argumentTyped (by omega))
           (argumentsHaveTypes_of_tokens_eq_zero kept plain argumentsTyped (by omega))
 
-  theorem elementsHaveType_of_tokens_eq_zero {large small : LanguageDef}
+  theorem elementsHaveType_of_tokens_eq_zero {large small : LanguageDef.Source}
       (kept : ∀ rule ∈ large.terms, counted rule.label = false → rule ∈ small.terms)
       (plain : ∀ rule ∈ large.terms, usesBareCollection? rule = false)
       {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern}
@@ -587,7 +587,7 @@ end
 
 /-- A term without a counted constructor is a term of every language that
 declares the constructors that are not counted. -/
-theorem wellSorted_of_tokens_eq_zero {large small : LanguageDef}
+theorem wellSorted_of_tokens_eq_zero {large small : LanguageDef.Source}
     (kept : ∀ rule ∈ large.terms, counted rule.label = false → rule ∈ small.terms)
     (plain : ∀ rule ∈ large.terms, usesBareCollection? rule = false)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
@@ -598,7 +598,7 @@ theorem wellSorted_of_tokens_eq_zero {large small : LanguageDef}
 mutual
   /-- **A term of a language none of whose constructors is counted has no
   counted constructor.** -/
-  theorem tokens_eq_zero_of_hasType {lang : LanguageDef}
+  theorem tokens_eq_zero_of_hasType {lang : LanguageDef.Source}
       (absent : ∀ rule ∈ lang.terms, counted rule.label = false) {free : FreeTypeContext}
       {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType lang free bound pattern type) (object : isObjectPattern pattern = true) :
@@ -626,7 +626,7 @@ mutual
         rw [tokens]
         exact tokensList_eq_zero_of_elements absent elementsTyped object.2
 
-  theorem tokensList_eq_zero_of_arguments {lang : LanguageDef}
+  theorem tokensList_eq_zero_of_arguments {lang : LanguageDef.Source}
       (absent : ∀ rule ∈ lang.terms, counted rule.label = false) {free : FreeTypeContext}
       {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes lang free bound arguments parameters)
@@ -638,7 +638,7 @@ mutual
         rw [tokensList, tokens_eq_zero_of_hasType absent argumentTyped object.1,
           tokensList_eq_zero_of_arguments absent argumentsTyped object.2]
 
-  theorem tokensList_eq_zero_of_elements {lang : LanguageDef}
+  theorem tokensList_eq_zero_of_elements {lang : LanguageDef.Source}
       (absent : ∀ rule ∈ lang.terms, counted rule.label = false) {free : FreeTypeContext}
       {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType lang free bound elements elementType)

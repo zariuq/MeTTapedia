@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef EquationSemantics
 open Mettapedia.GSLT.Compilation.Correctness.RedexSupport
 open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec ContextualStep OccurringLabels
 
-variable {l : LanguageDef} {s t : Pattern} {pub allowed keep : List String}
+variable {l : LanguageDef.Source} {s t : Pattern} {pub allowed keep : List String}
   {env : Engine.RelationEnv} {base : BasePremiseEvaluator}
 
 /-- Restrict all labels written directly in a rule or requested by
@@ -39,7 +39,7 @@ def ruleCheck (pub : List String) (r : RewriteRule) : Bool :=
   (labels r.right ++ r.premises.flatMap premiseLabels).all
     (fun c => (pub ++ labels r.left).contains c)
 
-def checkLanguage (pub : List String) (l : LanguageDef) : Bool :=
+def checkLanguage (pub : List String) (l : LanguageDef.Source) : Bool :=
   l.terms.all (covers pub) && l.equations.all (balanced pub) &&
     l.rewrites.all (ruleCheck pub)
 
@@ -78,7 +78,7 @@ def Replies (env : Engine.RelationEnv) (keep : List String) : Prop :=
     labelsList tuple ⊆ keep ++ labelsList arguments
 
 /-- The nonrecursive premise boundary. -/
-def Confined (base : BasePremiseEvaluator) (l : LanguageDef) (allowed : List String) : Prop :=
+def Confined (base : BasePremiseEvaluator) (l : LanguageDef.Source) (allowed : List String) : Prop :=
   ∀ bs p result, result ∈ base l bs p → bindingLabels bs ⊆ allowed →
     premiseLabels p ⊆ allowed → bindingLabels result ⊆ allowed
 
@@ -89,12 +89,9 @@ theorem replies_confined (ok : Replies env keep) (retained : keep ⊆ allowed) :
   | congruence _ _ => simp [engineBasePremises] at hit
   | scopedStep _ => simp [engineBasePremises,Engine.premiseStepWithEnv] at hit
   | freshness condition =>
-    simp only [engineBasePremises, Engine.premiseStepWithEnv] at hit
-    split at hit
-    · split at hit
-      · exact (List.mem_singleton.mp hit).symm ▸ initial
-      · cases hit
-    · cases hit
+    have kept : result = bs := Engine.premiseStepWithEnv_freshness_mem
+      (relEnv := env) (lang := l) (fc := condition) hit
+    exact kept.symm ▸ initial
   | forAll _ _ _ =>
     simp only [engineBasePremises,Engine.premiseStepWithEnv] at hit
     exact (Engine.mem_forAllStep_iff.mp hit).1.symm ▸ initial
@@ -194,7 +191,7 @@ theorem no_manufacture (checked : checkLanguage pub l) (services : Replies env k
 
 /-- Permit a different service environment at every step. The new
 reserve contains the old one and bounds replies of that step. -/
-def WithIssues (l : LanguageDef) (x y : Pattern × List String) : Prop :=
+def WithIssues (l : LanguageDef.Source) (x y : Pattern × List String) : Prop :=
   x.2 ⊆ y.2 ∧ ∃ env, Replies env y.2 ∧ StepModuloEquations (engineBasePremises env) l x.1 y.1
 
 theorem protected_run (checked : checkLanguage pub l) {x y : Pattern × List String}
@@ -221,7 +218,7 @@ def atom : Pattern := .apply "Private7" []
 def publicLabels := ["Zero", "Delay", "Done", "Other"]
 def openRule : RewriteRule :=
   ⟨"Open", [("x", .base "Term")], [], delay (.fvar "x"), .fvar "x", none⟩
-def dataLanguage : LanguageDef :=
+def dataLanguage : LanguageDef.Source :=
   {language with terms := constant "Private7" :: language.terms, rewrites := [openRule, inner]}
 
 theorem accepted : checkLanguage publicLabels dataLanguage = true := by decide +kernel
@@ -243,7 +240,7 @@ theorem cannot_make :
 def erased : Syntax.Equation :=
   ⟨"Erase",[("x",.base "Term")],[],delay (.fvar "x"),zero,none⟩
 
-def erasingLanguage : LanguageDef := {dataLanguage with equations := [erased]}
+def erasingLanguage : LanguageDef.Source := {dataLanguage with equations := [erased]}
 
 theorem rejected : checkLanguage publicLabels erasingLanguage = false := by decide +kernel
 
@@ -268,7 +265,7 @@ def lookup : RewriteRule :=
   ⟨"Lookup", [("x", .base "Term")], [.relationQuery "Lookup" [.fvar "x"]],
     zero, .fvar "x", none⟩
 
-def serviceLanguage : LanguageDef := {dataLanguage with rewrites := [lookup]}
+def serviceLanguage : LanguageDef.Source := {dataLanguage with rewrites := [lookup]}
 
 def freshReply : RelationEnv := ⟨fun _ _ => [[atom]]⟩
 

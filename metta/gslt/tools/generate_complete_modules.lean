@@ -45,7 +45,8 @@ example : CollectionNestedControl.module = _root_.CollectionNestedControl.module
 #module_file "../module/NamedReplacementControl.module"
 example : NamedReplacementControl.module = _root_.NamedReplacementControl.module := by rfl
 #module_file "../module/BinaryCollectionJoin.module"
-example : BinaryCollectionJoin.module = _root_.BinaryCollectionJoin.module := by rfl
+example : BinaryCollectionJoin.module =
+    ModuleSource.BinaryCollectionControls.BinaryCollectionJoin.module := by rfl
 end CurrentAuthoredInputs
 open Mettapedia.Machines.ResumableSearchRunner (Machine Phase)
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
@@ -64,7 +65,7 @@ end FreshCollectionModules
 
 /-- Compare fresh text parsing/lowering with the snapshots imported by the
 compiler consumers. This also detects stale objects after module-text edits. -/
-def freshCoreMatches (loaded : Except ModuleSource.Error LanguageDef) (stored : LanguageDef) : Bool :=
+def freshCoreMatches (loaded : Except ModuleSource.Error LanguageDef.Source) (stored : LanguageDef.Source) : Bool :=
   (loaded.toOption.bind fun language => language.toCore.toOption).map
     (fun core => reprStr core.language) == some (reprStr stored)
 
@@ -272,7 +273,7 @@ def namedReplacementSpec (expected : TypeExpr := .base "A") : Spec :=
 /-- The established native checker consumes the actual packed declaration
 and lowered pattern. These are representation checks, not equation-profile
 admission or operational-coverage certificates. -/
-def binaryTypingControl (label : String) (language : LanguageDef)
+def binaryTypingControl (label : String) (language : LanguageDef.Source)
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : String :=
   let context := [("x", .base "Item"), ("y", .base "Item"), ("z", .base "Item")]
   let declarations := PremiseOperationsExecution.DeclarationTyping.declarationsTerm language.terms

@@ -164,7 +164,7 @@ private def wrapArguments : {parameters : List TermParam} →
       (wrapArguments scopes tail).map (scope.wrap head :: ·)
   | _, _, _, _ => none
 
-private theorem wrapArguments_erase {language : LanguageDef} :
+private theorem wrapArguments_erase {language : LanguageDef.Source} :
     ∀ {parameters : List TermParam} {arity : List (List TypeExpr × TypeExpr)}
       {bound : List TypeExpr} (scopes : ParameterScopes parameters arity)
       (arguments : Args (signatureOf language) arity bound),
@@ -196,7 +196,7 @@ private theorem wrapArguments_map (symbols : LanguageDefSymbolMap) :
       rw [ParameterScope.wrap_map]
       rfl
 
-private def representOperator {language : LanguageDef} :
+private def representOperator {language : LanguageDef.Source} :
     {type : TypeExpr} → Operator language type → List Pattern → Option Pattern
   | _, .constructor rule _ _ scopes, arguments =>
       (wrapArguments scopes arguments).map (.apply rule.label)
@@ -208,7 +208,7 @@ private def representOperator {language : LanguageDef} :
   | _, .collection kind _ _, arguments => some (.collection kind arguments none)
   | _, _, _ => none
 
-private theorem representOperator_erase {language : LanguageDef} {bound : List TypeExpr}
+private theorem representOperator_erase {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} (operator : Operator language type)
     (arguments : Args (signatureOf language) ((signatureOf language).arity operator) bound) :
     representOperator operator (eraseArguments arguments) = some (erase (.op operator arguments)) := by
@@ -253,7 +253,7 @@ private theorem representOperator_map {source target : ValidatedLanguageDef}
           | cons replacement tail => cases tail with | nil => rfl | cons _ _ => rfl
   | collection => rfl
 
-private theorem eraseArguments_cast {language : LanguageDef}
+private theorem eraseArguments_cast {language : LanguageDef.Source}
     {first second : List (List TypeExpr × TypeExpr)} {bound : List TypeExpr}
     (same : first = second) (arguments : Args (signatureOf language) first bound) :
     eraseArguments (castArgsArity same arguments) = eraseArguments arguments := by
@@ -322,7 +322,7 @@ private theorem index_mapVar (f : TypeExpr → TypeExpr) :
   | _, _, .succ position => congrArg (· + 1) (index_mapVar f _ position)
 
 /-- The actual intrinsic signature action commutes with erasure to the existing
-structural LanguageDef action, including all binder wrappers and argument order. -/
+structural LanguageDef.Source action, including all binder wrappers and argument order. -/
 theorem erase_onTerm {source target : ValidatedLanguageDef}
     (morphism : StructuralMorphism source target) {bound : List TypeExpr}
     {type : TypeExpr} (term : Term (signatureOf source.language) bound type) :
@@ -368,7 +368,7 @@ private theorem scopes_unique {parameters : List TermParam}
           cases ih others
           rfl
 
-private theorem constructor_heq {language : LanguageDef} {first second : GrammarRule}
+private theorem constructor_heq {language : LanguageDef.Source} {first second : GrammarRule}
     {a b : List (List TypeExpr × TypeExpr)}
     (firstMember : first ∈ language.terms) (secondMember : second ∈ language.terms)
     (firstOrdinary : ¬ UsesBareCollection first) (secondOrdinary : ¬ UsesBareCollection second)
@@ -381,7 +381,7 @@ private theorem constructor_heq {language : LanguageDef} {first second : Grammar
   cases scopes_unique firstScopes secondScopes
   rfl
 
-private theorem collectionConstructor_heq {language : LanguageDef} {first second : GrammarRule}
+private theorem collectionConstructor_heq {language : LanguageDef.Source} {first second : GrammarRule}
     (firstMember : first ∈ language.terms) (secondMember : second ∈ language.terms)
     (name : String) (kind : CollType) (element other : TypeExpr)
     (firstShape : first.bareParams = [.simple name (.collection kind element)])

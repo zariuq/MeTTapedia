@@ -31,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `CollectionNestedGuardedPetri.module`, read from its module source. -/
-def guardedPetri : LanguageDef := module_language_view% CollectionNestedGuardedPetri.language.toOption
+def guardedPetri : LanguageDef.Source := module_language_view% CollectionNestedGuardedPetri.language.toOption
 
 theorem guardedPetri_loaded : CollectionNestedGuardedPetri.language.toOption = some guardedPetri := by decide +kernel
 

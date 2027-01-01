@@ -491,7 +491,7 @@ theorem publication_eq_completed_of_static (plan : GeneralExecutionAdmission.Pla
 open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement in
 /-- Query-only first-order admission earns publication at the actual drain
 bound, without requiring a separate static-checker premise. -/
-theorem root_publication_eq_completed_of_queries {language : LanguageDef}
+theorem root_publication_eq_completed_of_queries {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} (facts : QueryProfileFacts language provider)
     (queries : ∀ {index : Nat} {rule : RewriteRule},
       (environment language provider).language.rewrites[index]? = some rule →
@@ -513,7 +513,7 @@ open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement in
 /-- At every budget, published receipts followed by the actual retained
 withheld suffix have the full source-root correspondence, including bindings,
 query histories and rule origins through their original ordinals. -/
-theorem root_publication_guarded_conservation {language : LanguageDef}
+theorem root_publication_guarded_conservation {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} (facts : QueryProfileFacts language provider)
     {bound : List TypeExpr} {type : TypeExpr} {source : Pattern}
     (sourceShape : GeneralFirstOrderProjection.FirstOrder source)
@@ -532,7 +532,7 @@ theorem root_publication_guarded_conservation {language : LanguageDef}
 open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement in
 /-- The public prefix corresponds to precisely the same number of original
 source occurrences; withheld later jobs cannot overtake earlier pending work. -/
-theorem root_publication_guarded_prefix {language : LanguageDef}
+theorem root_publication_guarded_prefix {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} (facts : QueryProfileFacts language provider)
     {bound : List TypeExpr} {type : TypeExpr} {source : Pattern}
     (sourceShape : GeneralFirstOrderProjection.FirstOrder source)
@@ -556,7 +556,7 @@ theorem root_publication_guarded_prefix {language : LanguageDef}
 open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement in
 /-- At the earned tree bound, the public results themselves have the complete
 ordered original-source correspondence, including binding and query receipts. -/
-theorem root_publication_guarded_complete {language : LanguageDef}
+theorem root_publication_guarded_complete {language : LanguageDef.Source}
     {provider : GeneralPremise.ProviderSnapshot} (facts : QueryProfileFacts language provider)
     (queries : ∀ {index : Nat} {rule : RewriteRule},
       (environment language provider).language.rewrites[index]? = some rule →

@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 # OSLF modalities and production/demand cones
 
 This module pins the variance between the one-step OSLF modalities generated
-from a `LanguageDef` and the reflexive-transitive cones of its semantic
+from a `LanguageDef.Source` and the reflexive-transitive cones of its semantic
 production relation on equation classes.
 
 For a reduction `[p] ⟶ [q]`, `langDiamond φ p` asks whether a successor class
@@ -37,14 +37,14 @@ open Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 
 /-- The semantic term carrier of a generated language is its authored pattern
 carrier modulo the equations declared by the language. -/
-abbrev LangSemanticTermUsing (relEnv : RelationEnv) (lang : LanguageDef) :=
+abbrev LangSemanticTermUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :=
   SemanticTerm (langGSLTUsing relEnv lang)
 
 /-- The generated one-step diamond descends exactly to the step image under
 the reversed semantic relation. This is the variance-correct set-transformer
 view; no equation-blind OSLF is involved. -/
 theorem langDiamondUsing_eq_stepImage_swap
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     descendPredicate (langGSLTUsing relEnv lang)
         (langDiamondUsing relEnv lang φ) =
@@ -72,7 +72,7 @@ theorem langDiamondUsing_eq_stepImage_swap
 /-- The generated one-step box descends to universal quantification over
 immediate predecessor classes. -/
 theorem langBoxUsing_eq_immediateOnlyFrom
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     descendPredicate (langGSLTUsing relEnv lang)
         (langBoxUsing relEnv lang φ) =
@@ -87,34 +87,34 @@ theorem langBoxUsing_eq_immediateOnlyFrom
   exact gsltBox_spec (semanticTheory (langGSLTUsing relEnv lang))
     (descendPredicate (langGSLTUsing relEnv lang) φ) target
 
-/-- Reflexive-transitive demand modality for a `LanguageDef`: states that can
+/-- Reflexive-transitive demand modality for a `LanguageDef.Source`: states that can
 reach a demanded semantic state satisfying `φ`. -/
-def langDiamondStarUsing (relEnv : RelationEnv) (lang : LanguageDef) :
+def langDiamondStarUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     (LangSemanticTermUsing relEnv lang → Prop) →
       (LangSemanticTermUsing relEnv lang → Prop) :=
   fun φ x => x ∈ backwardCone (SemanticStep (langGSLTUsing relEnv lang)) (Set.ofPred φ)
 
-/-- Reflexive-transitive provenance box for a `LanguageDef`: states all of
+/-- Reflexive-transitive provenance box for a `LanguageDef.Source`: states all of
 whose reachable semantic predecessors satisfy `φ`. -/
-def langBoxStarUsing (relEnv : RelationEnv) (lang : LanguageDef) :
+def langBoxStarUsing (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     (LangSemanticTermUsing relEnv lang → Prop) →
       (LangSemanticTermUsing relEnv lang → Prop) :=
   fun φ x => x ∈ onlyFrom (SemanticStep (langGSLTUsing relEnv lang)) (Set.ofPred φ)
 
 /-- Default-environment reachability diamond. -/
-def langDiamondStar (lang : LanguageDef) :
+def langDiamondStar (lang : LanguageDef.Source) :
     (LangSemanticTermUsing RelationEnv.empty lang → Prop) →
       (LangSemanticTermUsing RelationEnv.empty lang → Prop) :=
   langDiamondStarUsing RelationEnv.empty lang
 
 /-- Default-environment reachability box. -/
-def langBoxStar (lang : LanguageDef) :
+def langBoxStar (lang : LanguageDef.Source) :
     (LangSemanticTermUsing RelationEnv.empty lang → Prop) →
       (LangSemanticTermUsing RelationEnv.empty lang → Prop) :=
   langBoxStarUsing RelationEnv.empty lang
 
 @[simp] theorem langDiamondStarUsing_spec
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : LangSemanticTermUsing relEnv lang → Prop)
     (source : LangSemanticTermUsing relEnv lang) :
     langDiamondStarUsing relEnv lang φ source ↔
@@ -123,7 +123,7 @@ def langBoxStar (lang : LanguageDef) :
   Iff.rfl
 
 @[simp] theorem langBoxStarUsing_spec
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : LangSemanticTermUsing relEnv lang → Prop)
     (target : LangSemanticTermUsing relEnv lang) :
     langBoxStarUsing relEnv lang φ target ↔
@@ -135,7 +135,7 @@ def langBoxStar (lang : LanguageDef) :
 /-- Demand over reachability is forward production in the opposite
 direction. -/
 theorem langDiamondStarUsing_eq_forwardCone_swap
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : LangSemanticTermUsing relEnv lang → Prop) :
     langDiamondStarUsing relEnv lang φ =
       (· ∈ forwardCone
@@ -145,14 +145,14 @@ theorem langDiamondStarUsing_eq_forwardCone_swap
 /-- The reachability diamond and provenance box retain the generic cone
 Galois connection. -/
 theorem langReachabilityGaloisUsing
-    (relEnv : RelationEnv) (lang : LanguageDef) :
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     GaloisConnection (langDiamondStarUsing relEnv lang)
       (langBoxStarUsing relEnv lang) :=
   fun φ ψ => gc_backward (SemanticStep (langGSLTUsing relEnv lang)) (Set.ofPred φ) (Set.ofPred ψ)
 
 /-- Every immediate demand is a reachable demand. -/
 theorem langDiamondUsing_le_langDiamondStarUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     descendPredicate (langGSLTUsing relEnv lang)
         (langDiamondUsing relEnv lang φ) ≤
@@ -166,7 +166,7 @@ theorem langDiamondUsing_le_langDiamondStarUsing
 /-- Reachability provenance is stronger than immediate-predecessor
 provenance. -/
 theorem langBoxStarUsing_le_langBoxUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     langBoxStarUsing relEnv lang
         (descendPredicate (langGSLTUsing relEnv lang) φ) ≤

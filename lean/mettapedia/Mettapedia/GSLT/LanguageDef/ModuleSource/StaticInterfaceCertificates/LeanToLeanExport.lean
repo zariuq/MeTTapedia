@@ -24,7 +24,7 @@ set_option maxRecDepth 16384
 
 namespace LeanToLeanExportView
 
-private def supplied : LanguageDef := module_language_view% (suppliedSignature Source.library Source.module ["ln","Syntax"] [.apply ["le","Syntax"] [.apply ["prim","Prim"] []]])
+private def supplied : LanguageDef.Source := module_language_view% (suppliedSignature Source.library Source.module ["ln","Syntax"] [.apply ["le","Syntax"] [.apply ["prim","Prim"] []]])
 private theorem supplied_known : suppliedSignature Source.library Source.module ["ln","Syntax"] [.apply ["le","Syntax"] [.apply ["prim","Prim"] []]] = some supplied := by
   decide_cbv
 

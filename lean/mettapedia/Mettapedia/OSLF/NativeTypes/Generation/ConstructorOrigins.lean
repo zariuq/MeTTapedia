@@ -20,7 +20,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-theorem installGenerated_retains (authored : LanguageDef) (generated : Generated)
+theorem installGenerated_retains (authored : LanguageDef.Source) (generated : Generated)
     (logic : NativeLogic.Fragment) (installed : Installed)
     (accepted : installGenerated authored generated logic = .ok installed) :
     installed.authored = authored ∧ installed.generated = generated ∧ installed.logic = logic := by

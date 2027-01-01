@@ -26,22 +26,22 @@ protected theorem ref_head (h : String) (ps : List Pattern) :
   split at mem <;> first | exact mem | exact List.mem_cons_of_mem _ mem
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ref_head)
 
-protected theorem no_binders {p : Pattern} (ordinary : FirstOrder p) : LanguageDef.patternBinderNames p = [] := by
+protected theorem no_binders {p : Pattern} (ordinary : FirstOrder p) : LanguageDef.Source.patternBinderNames p = [] := by
   induction ordinary with
   | metavariable x => rfl
   | constructor h xs children ih =>
-    change LanguageDef.patternBinderNamesList xs = []
+    change LanguageDef.Source.patternBinderNamesList xs = []
     clear children
     induction xs with
     | nil => rfl
-    | cons x xs rec_ => rw [LanguageDef.patternBinderNamesList,ih _ List.mem_cons_self,rec_ (fun y mem => ih y (List.mem_cons_of_mem _ mem))]; rfl
+    | cons x xs rec_ => rw [LanguageDef.Source.patternBinderNamesList,ih _ List.mem_cons_self,rec_ (fun y mem => ih y (List.mem_cons_of_mem _ mem))]; rfl
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (no_binders)
 
-private structure Formation (l : LanguageDef) (free : FreeTypeContext) (p : Pattern) : Prop where
+private structure Formation (l : LanguageDef.Source) (free : FreeTypeContext) (p : Pattern) : Prop where
   heads : p.constructorRefs ⊆ constructorSignatures l
   freeSorts : ∀ x ∈ p.freeFvarNames, ∃ t, free x = some t ∧ t.baseNames ⊆ l.typeNames
 
-private theorem spine {l : LanguageDef} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
+private theorem spine {l : LanguageDef.Source} {free : FreeTypeContext} {xs : List Pattern} {ps : List TermParam}
     (typed : ArgumentsHaveTypes l free [] xs ps) (base : BaseParams ps) (known : ∀ p ∈ ps, p.typeExpr.baseNames ⊆ l.typeNames)
     (ih : ∀ x ∈ xs, ∀ {ty : TypeExpr}, HasType l free [] x ty → ty.baseNames ⊆ l.typeNames → Formation l free x) :
     Pattern.constructorRefsList xs ⊆ constructorSignatures l ∧
@@ -60,7 +60,7 @@ private theorem spine {l : LanguageDef} {free : FreeTypeContext} {xs : List Patt
       exact ⟨fun _ mem => (List.mem_append.mp mem).elim (fun inside => h.heads inside) (fun inside => rest.1 inside),
         fun z mem => (List.mem_append.mp mem).elim (h.freeSorts z) (rest.2 z)⟩
 
-private theorem formation {l : LanguageDef} (base : BaseGrammar l)
+private theorem formation {l : LanguageDef.Source} (base : BaseGrammar l)
     (declared : ∀ g ∈ l.terms, ∀ p ∈ g.params, p.typeExpr.baseNames ⊆ l.typeNames)
     {free : FreeTypeContext} {p : Pattern} (ordinary : FirstOrder p) :
     ∀ {ty : TypeExpr}, HasType l free [] p ty → ty.baseNames ⊆ l.typeNames → Formation l free p := by
@@ -82,12 +82,12 @@ private theorem formation {l : LanguageDef} (base : BaseGrammar l)
 
 /-- Distinct constructor labels, a represented sort for each parameter,
 and ordinary typing discharge all structural checks for a rewrite. -/
-theorem valid_row_of_typing {l : LanguageDef} (base : BaseGrammar l)
+theorem valid_row_of_typing {l : LanguageDef.Source} (base : BaseGrammar l)
     (declared : ∀ g ∈ l.terms, ∀ p ∈ g.params, p.typeExpr.baseNames ⊆ l.typeNames)
     (unique : (l.terms.map GrammarRule.label).Nodup) {r : RewriteRule} {ty : TypeExpr}
     (tyOk : ty.baseNames ⊆ l.typeNames) (w : RowWitness l ty r) (quiet : r.premises = [])
     (left : FirstOrder r.left) (right : FirstOrder r.right)
-    (hygiene : ∀ x ∈ r.left.freeFvarNames, x ∉ r.typeContext.map Prod.fst → x ∉ constructorLabels l) : LanguageDef.validateRewrite l r = [] := by
+    (hygiene : ∀ x ∈ r.left.freeFvarNames, x ∉ r.typeContext.map Prod.fst → x ∉ constructorLabels l) : LanguageDef.Source.validateRewrite l r = [] := by
   obtain ⟨ctx,keeps,typed⟩ := w.typable
   have context : instanceContext {r with typeContext := ctx} = ctx := by simp [instanceContext,premiseContext,bodyLocalNames,quiet]
   have a := (typed.left.forget captureContext_sound).forget
@@ -109,16 +109,16 @@ theorem valid_row_of_typing {l : LanguageDef} (base : BaseGrammar l)
     have bScoped : r.right.isWellScopedAt 0 = true := b.isWellScopedAt
     simp [quiet,Pattern.isWellScoped,aScoped,bScoped]
   · intro x mem
-    simp [LanguageDef.patternFvarNames,quiet] at mem
+    simp [LanguageDef.Source.patternFvarNames,quiet] at mem
     exact hygiene x (mem.elim id (fun hit => w.uses hit))
   · simp [quiet,no_binders left,no_binders right]
   · intro e mem unused
     apply False.elim
     apply unused
     have occurs := w.declared (List.mem_map_of_mem (f := Prod.fst) mem)
-    simp [LanguageDef.patternFvarNames,occurs]
+    simp [LanguageDef.Source.patternFvarNames,occurs]
   · intro x mem
-    simp [LanguageDef.patternFvarNames,quiet] at mem ⊢
+    simp [LanguageDef.Source.patternFvarNames,quiet] at mem ⊢
     exact w.uses mem
 
 #print axioms valid_row_of_typing

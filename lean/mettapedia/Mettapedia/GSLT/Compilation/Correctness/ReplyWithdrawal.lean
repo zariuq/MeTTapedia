@@ -27,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef
 open ReferenceStep (Witness)
 
-variable {s t : Pattern} {l : LanguageDef} {env : Engine.RelationEnv}
+variable {s t : Pattern} {l : LanguageDef.Source} {env : Engine.RelationEnv}
 
 namespace RelationReads
 
@@ -340,7 +340,7 @@ theorem needs_ready :
 supports its own read and cannot restore a read of the old one. -/
 def namedUse (id : Pattern) : Use := ⟨"Approved",[zero,.fvar "id"],[zero,id]⟩
 
-def namedLanguage : LanguageDef := {language with
+def namedLanguage : LanguageDef.Source := {language with
   terms := constant "First" :: constant "Second" :: language.terms
   rewrites := [{action with
     typeContext := [("id",.base "Term")]

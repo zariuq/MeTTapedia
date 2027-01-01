@@ -31,7 +31,7 @@ open OpenTypingSearch (Test)
 open OpenTypingSearch.Test (exactTest impossible)
 open LbnfDecode (Decode)
 
-variable {notationLanguage l : LanguageDef} {R : Reading l}
+variable {notationLanguage l : LanguageDef.Source} {R : Reading l}
   (v : Visit notationLanguage R) (side : Orientation)
 
 /-- A declaration has one result sort shared by both matchers, even

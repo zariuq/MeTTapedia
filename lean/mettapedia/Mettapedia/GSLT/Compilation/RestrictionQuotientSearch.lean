@@ -36,7 +36,7 @@ abbrev base := engineBasePremises RelationEnv.empty
 /-- The executable one-step semantics uses the ordered firing rows.
 Equality of their actions under an arbitrary recursive step transfers
 the complete fuel-indexed computation. -/
-theorem rewriteAt_layers {L K : LanguageDef}
+theorem rewriteAt_layers {L K : LanguageDef.Source}
     (same : ∀ (next : Pattern → List Pattern) (s : Pattern),
       L.rewrites.flatMap (fun r => applyRuleUsing base L next r s) =
         K.rewrites.flatMap (fun r => applyRuleUsing base K next r s)) (n : Nat) :
@@ -45,7 +45,7 @@ theorem rewriteAt_layers {L K : LanguageDef}
   | zero => rfl
   | succ n ih => funext s; simp only [rewriteAt, ih, same]
 
-theorem step_of_layers {L K : LanguageDef}
+theorem step_of_layers {L K : LanguageDef.Source}
     (same : ∀ n, rewriteAt base L n = rewriteAt base K n) (s t : Pattern) :
     Step base L s t ↔ Step base K s t := by
   simp only [← exists_mem_rewriteAt_iff_step, same]

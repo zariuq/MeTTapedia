@@ -31,7 +31,7 @@ open ParametricSource (At environment)
 open TypedOccurrences (Formation Demand Sites)
 open LbnfDecode (Decode)
 
-variable {H : Sorts} {V : Type} {l : LanguageDef}
+variable {H : Sorts} {V : Type} {l : LanguageDef.Source}
 
 /-- Use the declared sorts of external relation arguments. A relation
 does not become an object constructor. -/
@@ -39,7 +39,7 @@ def relation (H : Sorts) (j : LogicRelationDecl) : Decode (Scheme H ParametricDe
   let ts ← j.argTypes.mapM (ParametricImports.ordinarySort H)
   return ⟨[],.nil,⟨⟨j.name,ParametricDecode.judgment.slots 0 ts,[]⟩,.ordinary⟩⟩
 
-def signature (l : LanguageDef) (relations : List LogicRelationDecl) : Decode ParametricDecode.Context := do
+def signature (l : LanguageDef.Source) (relations : List LogicRelationDecl) : Decode ParametricDecode.Context := do
   let c ← CollectionViews.vocabulary l
   let js ← relations.mapM (relation (heads c.families))
   ParametricImports.checkNames {c with signature := {c.signature with judgments := js}}
@@ -54,19 +54,19 @@ structure LiteralScopes where
   deriving DecidableEq
 
 /-- Keep the source of a signature as well as the checked declaration data. -/
-structure Reading (l : LanguageDef) where
+structure Reading (l : LanguageDef.Source) where
   relations : List LogicRelationDecl
   source : ParametricDecode.Context
   accepted : signature l relations = .ok source
   scopes : Option LiteralScopes := none
 
-def readAt (l : LanguageDef) (relations : List LogicRelationDecl) (scopes : Option LiteralScopes) :
+def readAt (l : LanguageDef.Source) (relations : List LogicRelationDecl) (scopes : Option LiteralScopes) :
     Decode (Reading l) :=
   match h : signature l relations with
   | .error msg => .error msg
   | .ok c => .ok ⟨relations,c,h,scopes⟩
 
-def read (l : LanguageDef) (relations : List LogicRelationDecl) : Decode (Reading l) :=
+def read (l : LanguageDef.Source) (relations : List LogicRelationDecl) : Decode (Reading l) :=
   readAt l relations none
 
 theorem readAt_iff (r : Reading l) (relations : List LogicRelationDecl) (scopes : Option LiteralScopes) :
@@ -347,7 +347,7 @@ structure Code (d : Declarations H) where
 /-- A site can supply a sort for an unannotated variable and select a
 different constructor at every bare collection occurrence. Neither
 changes the statement stored at the source index. -/
-structure Annotations (l : LanguageDef) where
+structure Annotations (l : LanguageDef.Source) where
   extra : TypedSourceContexts.Context := []
   collections : List (CollectionViews.Choice l) := []
 
@@ -366,7 +366,7 @@ theorem written_operands {r : RewriteRule} {p} (accepted : written r = .ok p) :
   · assumption
   · contradiction
 
-def specialize (l : LanguageDef) (r : RewriteRule) (a : Annotations l)
+def specialize (l : LanguageDef.Source) (r : RewriteRule) (a : Annotations l)
     (raw : DeclaredApplications.Prepared) : Decode DeclaredApplications.Prepared := do
   let bound := CoreReduction.bindNamesRule r
   let schema := Mettapedia.GSLT.LanguageDef.SchemaSortInference.Schema.ofRule bound
@@ -375,7 +375,7 @@ def specialize (l : LanguageDef) (r : RewriteRule) (a : Annotations l)
   let applied ← CollectionViews.apply (l := l) raw a.collections
   return {applied with rule := {applied.rule with typeContext := applied.rule.typeContext ++ a.extra}}
 
-def issue (l : LanguageDef) (d : Declarations H) (r : RewriteRule) (a : Annotations l)
+def issue (l : LanguageDef.Source) (d : Declarations H) (r : RewriteRule) (a : Annotations l)
     (ts : SortChoices H) : Decode {result : Code d // result.source = r} := do
   let prepared ← written r
   let s ← ParametricImports.preparedRule H (← specialize l r a prepared.val)

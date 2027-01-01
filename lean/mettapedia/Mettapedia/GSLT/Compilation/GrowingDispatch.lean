@@ -32,7 +32,7 @@ occur from the very same closed, well-formed input.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.GrowingDispatch
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern RewriteRule)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
@@ -45,7 +45,7 @@ open scoped LanguageDef.ModuleSource.ComputedViews
 open private control_fires from Mettapedia.GSLT.Compilation.DispatchInstructionFiring
 
 def input := {DispatchRunRefinement.Controls.EffectfulDispatch.module with entry := some (["GrowingStore"],[])}
-def language : LanguageDef := module_language_view% (LanguageDef.ModuleSource.elaborate [] input).toOption
+def language : LanguageDef.Source := module_language_view% (LanguageDef.ModuleSource.elaborate [] input).toOption
 def source : Source := ⟨language,RelationEnv.empty,{},.immediate⟩
 
 set_option maxRecDepth 8192 in

@@ -54,7 +54,7 @@ def parallelRule : GrammarRule where
   syntaxPattern := []
 
 /-- A name constructor whose body binds another name.  This is legal in a
-generic validated `LanguageDef`, but it makes binder occurrence identity
+generic validated `LanguageDef.Source`, but it makes binder occurrence identity
 observable at the reflective Quote/Drop boundary. -/
 def nameBinderRule : GrammarRule where
   label := "NBind"
@@ -86,7 +86,7 @@ def binderOccurrenceProfile : ReflectionProfile where
 
 /-- A fully validated reflective presentation with an additional
 abstraction-bearing name constructor. -/
-def binderOccurrenceLanguage : LanguageDef where
+def binderOccurrenceLanguage : LanguageDef.Source where
   name := "BinderOccurrenceCollision"
   types := ["Proc", "Name"]
   terms := [zeroRule, dropRule, quoteRule, parallelRule, nameBinderRule]
@@ -95,16 +95,16 @@ def binderOccurrenceLanguage : LanguageDef where
 
 theorem binderOccurrenceLanguage_valid :
     binderOccurrenceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorEquationsAndRewrites
   all_goals
     simp [binderOccurrenceLanguage, zeroRule, dropRule, quoteRule,
       parallelRule, nameBinderRule, quoteDropEquation,
-      LanguageDef.typeNames, TypeDecl.plain, TypeExpr.name, TypeExpr.proc,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.name, TypeExpr.proc,
       TypeExpr.baseType,
-      LanguageDef.validateEquation, LanguageDef.validateTypeExpr_eq_nil_iff,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
+      LanguageDef.Source.validateEquation, LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+      LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, TermParam.typeExpr, TypeExpr.baseNames]
@@ -116,7 +116,7 @@ theorem binderOccurrenceLanguage_valid :
 
 private theorem presentation_valid :
     binderOccurrenceLanguage.validateReflectivePresentation presentation = [] := by
-  apply LanguageDef.validateReflectivePresentation_eq_nil_of_unique
+  apply LanguageDef.Source.validateReflectivePresentation_eq_nil_of_unique
       (quote := quoteRule) (drop := dropRule) (unit := zeroRule)
       (equation := quoteDropEquation)
       (quoteParameter := "process") (dropParameter := "name")
@@ -124,7 +124,7 @@ private theorem presentation_valid :
   all_goals
     simp [binderOccurrenceLanguage, zeroRule, dropRule, quoteRule,
       parallelRule, nameBinderRule, quoteDropEquation, presentation,
-      LanguageDef.typeNames,
+      LanguageDef.Source.typeNames,
       TypeDecl.plain, TypeExpr.name, TypeExpr.proc, TypeExpr.baseType]
 
 private theorem binderOccurrenceProfile_valid :

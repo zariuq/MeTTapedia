@@ -5332,7 +5332,7 @@ def notConstructor : GrammarRule :=
     params := [.simple "inner" (.base "Prop")], syntaxPattern := [] }
 
 /-- Underlying constructor-only language for `constructiveCorpusDef`. -/
-def constructiveLangDef : LanguageDef :=
+def constructiveLangDef : LanguageDef.Source :=
   { name := "constructive-dn-corpus"
     types := [TypeDecl.plain "Prop"]
     terms := [atomConstructor, notConstructor]
@@ -5340,21 +5340,21 @@ def constructiveLangDef : LanguageDef :=
     rewrites := [] }
 
 theorem constructiveLangDef_validate : constructiveLangDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
-  · simp [constructiveLangDef, LanguageDef.typeNames]
+  · simp [constructiveLangDef, LanguageDef.Source.typeNames]
   · simp [constructiveLangDef, atomConstructor, notConstructor]
-  · simp [constructiveLangDef, LanguageDef.typeNames, TypeDecl.plain, atomConstructor,
+  · simp [constructiveLangDef, LanguageDef.Source.typeNames, TypeDecl.plain, atomConstructor,
       notConstructor]
-  · simp [constructiveLangDef, LanguageDef.typeNames, TypeDecl.plain, atomConstructor,
+  · simp [constructiveLangDef, LanguageDef.Source.typeNames, TypeDecl.plain, atomConstructor,
       notConstructor, TermParam.typeExpr, TypeExpr.baseNames]
   · simp [constructiveLangDef, atomConstructor, notConstructor]
 
 /-- A concrete non-classical GSLT calculus proving `Holds(Not(Not(Atom)))` without proving
 `Holds(Atom)`. -/
 def constructiveCorpusDef : CalculusLanguageDef :=
-  { toLanguageDef := constructiveLangDef
+  { toSource := constructiveLangDef
     judgments := [judgmentDecl "Holds" 1]
     rules := [dnAtomRule] }
 

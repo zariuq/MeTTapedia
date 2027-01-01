@@ -38,7 +38,7 @@ variable [DecidableEq Formula] [DecidableEq Rule] [DecidableEq Evidence]
   [DecidableEq ServiceState]
 
 theorem applyRuleUsing_empty_of_no_left_match
-    (base : BasePremiseEvaluator) (targetLanguage : LanguageDef)
+    (base : BasePremiseEvaluator) (targetLanguage : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (rule : RewriteRule)
     (term : Pattern)
     (noMatch :

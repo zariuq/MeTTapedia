@@ -128,7 +128,7 @@ partial def freeNames : Pattern → List String
 
 /-- **An equation with a declared binding, written with named binders** whose reduction is the equation, when there
 are such names; the equation as it is otherwise. -/
-def namedEquation (language : LanguageDef) (row : Equation) : Equation :=
+def namedEquation (language : LanguageDef.Source) (row : Equation) : Equation :=
   match row.bindings with
   | none => row
   | some spec =>
@@ -145,7 +145,7 @@ def namedEquation (language : LanguageDef) (row : Equation) : Equation :=
 
 /-- **A rewrite with a declared binding, written with named binders** whose reduction is the rewrite, when there are
 such names; the rewrite as it is otherwise. -/
-def namedRewrite (language : LanguageDef) (row : RewriteRule) : RewriteRule :=
+def namedRewrite (language : LanguageDef.Source) (row : RewriteRule) : RewriteRule :=
   match row.bindings with
   | none => row
   | some spec =>
@@ -164,13 +164,13 @@ def namedRewrite (language : LanguageDef) (row : RewriteRule) : RewriteRule :=
 
 /-- **The bare constructors to declare bare**: those whose collection kind another constructor shares, which the
 module's shared-carrier protection would otherwise wrap (`ModuleSource.retainSharedCollectionLabels`). -/
-def declaredBareOf (language : LanguageDef) : List String :=
+def declaredBareOf (language : LanguageDef.Source) : List String :=
   ((language.terms.zip (retainSharedCollectionLabels language).terms).filter fun (written, protected_) =>
     written.collectionRepresentation == .bare && protected_.collectionRepresentation == .wrapped).map (·.1.label)
 
 /-- The theory of a language: its sorts, constructors (those the protection would wrap declared bare), equations and
 rewrites, declared rows with named binders. -/
-def theoryOf (language : LanguageDef) : Theory where
+def theoryOf (language : LanguageDef.Source) : Theory where
   «name» := language.«name»
   params := []
   body := .extend none [.types language.«types», .terms language.«terms» (declaredBareOf language),
@@ -178,13 +178,13 @@ def theoryOf (language : LanguageDef) : Theory where
     .rewrites (language.rewrites.map (namedRewrite language))]
 
 /-- **A language as a module** with one theory, which the module elaborates to. -/
-def moduleOf (language : LanguageDef) : Module where
+def moduleOf (language : LanguageDef.Source) : Module where
   imports := []
   «name» := language.«name»
   theories := [theoryOf language]
   entry := some ([language.«name»], [])
 
 /-- A language as `.module` text. -/
-def moduleText (language : LanguageDef) : String := Printer.print (moduleOf language)
+def moduleText (language : LanguageDef.Source) : String := Printer.print (moduleOf language)
 
 end Mettapedia.OSLF.NativeTypes.Product

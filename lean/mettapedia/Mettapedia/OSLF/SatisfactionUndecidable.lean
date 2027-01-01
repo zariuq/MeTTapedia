@@ -215,7 +215,7 @@ theorem sem_reachesIrreducible_probe_not_computable (I : AtomSem) :
 predicate and closes nothing, so formula satisfaction in that frame is the
 ambient satisfaction along the same step relation. -/
 theorem semEnv_equationFrame_iff_full
-    (relEnv : RelationEnv) {lang : LanguageDef}
+    (relEnv : RelationEnv) {lang : LanguageDef.Source}
     (equationFree : lang.isEquationFree = true) (interpretation : AtomSem) :
     ∀ formula env term,
       semEnv (langSemanticReducesUsing relEnv lang) (equationFrameUsing relEnv lang)

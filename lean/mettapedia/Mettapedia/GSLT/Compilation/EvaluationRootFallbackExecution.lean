@@ -21,11 +21,11 @@ open LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (sourceHeight
 open EvaluationMachineLowering
 open EvaluationStructuralValues
 
-def label (l : LanguageDef) (tag : RewriteRule → Option String) : Witness × Pattern → Option (Option String × Pattern)
+def label (l : LanguageDef.Source) (tag : RewriteRule → Option String) : Witness × Pattern → Option (Option String × Pattern)
   | (.rule i ..,u) => l.rewrites[i]?.map fun r => (tag r,u)
   | _ => none
 
-def scanEvents (l : LanguageDef) (tag : RewriteRule → Option String) (s : Pattern) :=
+def scanEvents (l : LanguageDef.Source) (tag : RewriteRule → Option String) (s : Pattern) :=
   (run (table l) s).filterMap (label l tag)
 
 private theorem indexed {A B : Type} (xs : List A) (f : A → List B) :
@@ -36,7 +36,7 @@ private theorem indexed {A B : Type} (xs : List A) (f : A → List B) :
     simp only [List.length_cons,List.range_succ_eq_map,List.flatMap_cons,List.flatMap_map,
       List.getElem?_cons_zero,List.getElem?_cons_succ,Option.toList_some,List.flatMap_nil,List.append_nil,ih]
 
-theorem scanEvents_exact (l : LanguageDef) (tag : RewriteRule → Option String) (head : String) (args : List Pattern)
+theorem scanEvents_exact (l : LanguageDef.Source) (tag : RewriteRule → Option String) (head : String) (args : List Pattern)
     (ready : ∀ r ∈ l.rewrites, ∀ b ∈ matchRule r (.apply head args), r.premises = []) :
     scanEvents l tag (.apply head args) = edges l.rewrites tag (.apply head args) := by
   unfold scanEvents run
@@ -104,7 +104,7 @@ theorem Installed.scan {p mode head tbl} (cert : Installed p mode head tbl) (xs 
 
 /-- The selected source rule at each position survives with its successor.
 The relation below keeps separate occurrences in the same list. -/
-def Delivers (l : LanguageDef) (stage : String) (k : Pattern) (e : Witness × Pattern)
+def Delivers (l : LanguageDef.Source) (stage : String) (k : Pattern) (e : Witness × Pattern)
     (reported : Option String × Pattern) : Prop :=
   ∃ i initial premises r, e.1 = .rule i initial premises ∧ l.rewrites[i]? = some r ∧
     reported = (some r.name,.apply stage [e.2,k])

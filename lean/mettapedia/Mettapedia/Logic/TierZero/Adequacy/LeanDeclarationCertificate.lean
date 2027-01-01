@@ -8,7 +8,9 @@ public import Mettapedia.Logic.TierZero.Adequacy.LeanCheckedDeclaration
 Emit one proof with implicit arguments per claim, in order. The second list uses the
 environment extended by the type formers or mutual definitions. The logical
 checker can replay the two lists without running the fuel-based checker.
-The owner additionally checks declaration side conditions. The source link
+The owner's separate conditions include the structural introduction of
+each marked body, with tier-0 claims for the type changes. Replaying a
+pair of lists alone cannot discharge these conditions. The source link
 records which declaration was translated and what it installs.
 -/
 
@@ -62,7 +64,7 @@ theorem claims_accepted {cs : List DeclClaim} {bs : List Certificate}
         ⟨Certificate.accepted_iff_replay.mpr ⟨b,h.1⟩, ih h.2⟩
 
 /-- The owner may rely on replay in the two scopes, together with its own checks. -/
-theorem owner {p : Packet} (checks : p.request.Checks policy E eqs)
+theorem owner {p : Packet} (checks : p.request.Checks ext pg policy fr E eqs)
     (ok : p.replay ext pg E eqs fr = true) :
     OwnerStep ext pg policy fr (E, eqs) (p.request.install E eqs) := by
   rw [replay, Bool.and_eq_true] at ok
@@ -83,7 +85,7 @@ structure Verified (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (f
     (ops : List NatOp) (f : ℕ) (d : Decl) (p : Packet) : Prop where
   translated : prepare ext pg E eqL ops f d = some p.request
   installs : p.request.install E eqs = (d.env E, d.eqs eqs)
-  conditions : p.request.Checks policy E eqs
+  conditions : p.request.Checks ext pg policy fr E eqs
   checked : p.replay ext pg E eqs fr = true
 
 theorem Verified.step {p : Packet} (v : Verified ext pg policy fr E eqs eqL ops f d p) :

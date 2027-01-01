@@ -45,7 +45,7 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 
-variable {language : LanguageDef} {sort : String}
+variable {language : LanguageDef.Source} {sort : String}
 
 /-! ## Canonical captures -/
 
@@ -290,7 +290,7 @@ theorem capture_transfer {bounds : List ℕ} {pattern : Pattern} (element : Nest
 
 /-- **Premises that hold at canonical captures**: whenever they hold from some captures, they hold from their canonical
 forms, to the canonical forms of the results, and neither derivation takes a premise step. -/
-def PremisesCanon (relEnv : RelationEnv) (language : LanguageDef) (f : Frame)
+def PremisesCanon (relEnv : RelationEnv) (language : LanguageDef.Source) (f : Frame)
     (premises : List Premise) : Prop :=
   ∀ {initial final : Bindings} {witnesses : List Witness},
     PremisesValid relEnv language f initial premises witnesses final →
@@ -299,7 +299,7 @@ def PremisesCanon (relEnv : RelationEnv) (language : LanguageDef) (f : Frame)
           (BagForms.canonBindings final) ∧ premiseStepsList witnesses' = []
 
 /-- A single premise uses the frame at its position in the rule. -/
-def PremiseCanon (relEnv : RelationEnv) (language : LanguageDef) (f : Frame) (premise : Premise) : Prop :=
+def PremiseCanon (relEnv : RelationEnv) (language : LanguageDef.Source) (f : Frame) (premise : Premise) : Prop :=
   ∀ {initial result : Bindings} {witness : Witness},
     PremiseValid relEnv language f initial premise witness result →
       premiseSteps witness = [] ∧ ∃ witness',
@@ -428,7 +428,7 @@ theorem premiseCanon_forAll {relEnv : RelationEnv} {collection parameter : Strin
 /-- **A set language with canonical captures, under bounds by depth**: a hereditary set language whose rules' left
 sides are nested element patterns under the bounds, with distinct names, and whose rules' premises hold at canonical
 captures, both sides of each rule read by the capture convention. -/
-structure CaptureSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule)
+structure CaptureSetLanguage (relEnv : RelationEnv) (language : LanguageDef.Source) (carrier : GrammarRule)
     (bounds : List ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧

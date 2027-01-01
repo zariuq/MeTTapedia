@@ -42,7 +42,7 @@ theorem readWitness_iff {t : Pattern} {v w} :
   rcases v with (⟨⟨a,y⟩⟩ | ⟨xs,bs⟩) | bs <;> simp [readWitness,answer,ite_eq_iff]
   tauto
 
-variable (l : LanguageDef) (env : Engine.RelationEnv)
+variable (l : LanguageDef.Source) (env : Engine.RelationEnv)
 
 def witnesses (s t : Pattern) (n : Nat) : List Witness :=
   (ScopedSearch.level (image env l) (ConditionalSearch.representatives [s] env l) n

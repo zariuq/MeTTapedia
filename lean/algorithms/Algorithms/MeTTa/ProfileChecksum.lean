@@ -95,7 +95,7 @@ private def checksumRewriteRule (rule : RewriteRule) : Nat :=
   let h3 := mix h2 (checksumPattern rule.left)
   mix h3 (checksumPattern rule.right)
 
-def checksumLanguageDef (lang : LanguageDef) : Nat :=
+def checksumRuntimeGrammar (lang : RuntimeGrammar) : Nat :=
   let h0 := mix 257 (checksumString lang.name)
   let h1 := mix h0 (checksumList checksumString lang.types)
   let h2 := mix h1 (checksumList checksumGrammarRule lang.terms)

@@ -97,13 +97,13 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting (ObjectTerm collectionFreeConte
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
 open Mettapedia.GSLT.Compilation.Uniform
 
-def row (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr)
+def row (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr)
     (s : ObjectTerm language bound type) := EquationRules.placeRow bound type s.val
 
-abbrev objectSystem (env : RelationEnv) (language : LanguageDef) (bound : List TypeExpr) (type : TypeExpr) :=
+abbrev objectSystem (env : RelationEnv) (language : LanguageDef.Source) (bound : List TypeExpr) (type : TypeExpr) :=
   equalityGSLT (ObjectTerm language bound type) (TypedEquations.ObjectMove env language bound type)
 
-theorem compiled_words {env : RelationEnv} {authored canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+theorem compiled_words {env : RelationEnv} {authored canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (verified : CompiledGSLT.RunsAsSortedGSLT env authored canonical type supply) :
     ∃ program, EquationRules.clausesOf canonical supply = .ok program ∧
       EquationRules.compile authored supply = .ok (DemandTransformation.runRules program EquationRules.moves) ∧

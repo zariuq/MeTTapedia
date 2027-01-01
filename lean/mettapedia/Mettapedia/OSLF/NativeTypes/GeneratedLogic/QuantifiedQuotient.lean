@@ -126,7 +126,7 @@ namespace Equations
 
 abbrev State := {p : Pattern // IsState p}
 
-variable (env : RelationEnv) (L : LanguageDef) (reading : LanguageReading)
+variable (env : RelationEnv) (L : LanguageDef.Source) (reading : LanguageReading)
 
 def relation : Setoid State where
   r x y := ObjectEquivalent env L reading x.val y.val

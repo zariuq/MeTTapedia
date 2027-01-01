@@ -90,11 +90,11 @@ theorem index_not_hidden {site : Site} {name : String} (index : name ∈ indexNa
 def slotCount (site : Site) : Nat := (indexNames site).length + site.relyNames.length + 1
 
 /-- The interface adds the index slots to the rely-and-output family. -/
-theorem slotCount_eq_family (language : LanguageDef) (site : Site) :
+theorem slotCount_eq_family (language : LanguageDef.Source) (site : Site) :
     slotCount site = (indexNames site).length + (Slots.modalFamily language site).slotCount := by
   rw [Slots.modal_slot_count, slotCount, Nat.add_assoc]
 
-theorem slotCount_eq_family_of_no_index (language : LanguageDef) (site : Site)
+theorem slotCount_eq_family_of_no_index (language : LanguageDef.Source) (site : Site)
     (none : indexNames site = []) :
     slotCount site = (Slots.modalFamily language site).slotCount := by
   rw [slotCount_eq_family, none, List.length_nil, Nat.zero_add]

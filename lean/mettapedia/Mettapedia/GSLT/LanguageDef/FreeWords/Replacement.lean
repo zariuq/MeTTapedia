@@ -207,7 +207,7 @@ theorem orientedUses (ignores : Ignores new equation) {orientation : Orientation
 end Ignores
 
 /-- What has no conditions binds no more names. -/
-theorem premises_nil {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : ℕ} {initial final : Bindings}
+theorem premises_nil {base : BasePremiseEvaluator} {language : LanguageDef.Source} {fuel : ℕ} {initial final : Bindings}
     (evidence : PremisesAt base language fuel initial [] final) : final = initial := by
   cases evidence
   rfl
@@ -996,7 +996,7 @@ theorem make_act (ambient : ℕ) (site : RulePatternSite) (pattern : Pattern) : 
 
 section Instances
 
-variable {R} {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {R} {base : BasePremiseEvaluator} {language : LanguageDef.Source}
 
 /-- **An instance of an equation stays one when the words are replaced.** -/
 theorem instance_act (ignores : ∀ equation ∈ language.equations, Ignores R.new equation) {fuel : ℕ} {source target :
@@ -1058,7 +1058,7 @@ theorem instance_act (ignores : ∀ equation ∈ language.equations, Ignores R.n
         captured target applied
 
 /-- What is put in the place of the words respects what is equal. -/
-def Respects (R : Replacement) (base : BasePremiseEvaluator) (language : LanguageDef) : Prop :=
+def Respects (R : Replacement) (base : BasePremiseEvaluator) (language : LanguageDef.Source) : Prop :=
   ∀ label ∈ R.new, ∀ {parts others : List Pattern}, List.Forall₂ (EquationEquiv base language) parts others →
     EquationEquiv base language (R.put label parts) (R.put label others)
 

@@ -81,7 +81,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 abbrev repBlock : ReplicationBlock := ⟨⟨"RNil", "RNu", "Proc", "Name", [], []⟩, "RRep", false⟩
 
 /-- **A minimal calculus with restriction and replication.** -/
-def repCalc : LanguageDef := {
+def repCalc : LanguageDef.Source := {
   name := "RepCalc",
   types := ["Proc", "Name"],
   terms := [

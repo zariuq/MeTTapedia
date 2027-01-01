@@ -95,7 +95,7 @@ theorem fresh_test_iff (p q : Pattern) :
 
 namespace Site
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {s : Site}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {s : Site}
   {as bs : List Pattern} {leftName rightName : Option String} {p q : Pattern}
 
 theorem one_probe (take : Isolated lang s.take s.projection)

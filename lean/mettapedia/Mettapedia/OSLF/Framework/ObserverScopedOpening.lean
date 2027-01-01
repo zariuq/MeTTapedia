@@ -34,10 +34,10 @@ def canReturn (label : String) : Pattern → Bool
 def canIssue (constructor : String) (r : RewriteRule) : Bool :=
   cutHead r.left && canReturn (argsLabel constructor) r.right
 
-def Opening (lang : LanguageDef) (cut : CollType) (constructor : String) (arity : ℕ) :=
+def Opening (lang : LanguageDef.Source) (cut : CollType) (constructor : String) (arity : ℕ) :=
   lang.rewrites.filter (canIssue constructor) = [openingRule cut constructor arity]
 
-def Returns (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+def Returns (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (constructor : String) (subject : Pattern) (args : List Pattern) : Prop :=
   Step base lang (.collection cut [.apply (askLabel constructor) [],subject] none)
     (.apply (argsLabel constructor) args)
@@ -60,7 +60,7 @@ theorem canReturn_of_firing {lhs rhs : Pattern} {b : Bindings} {label : String}
 
 /-- This covers the full premise language. The check looks only at the two
 outer patterns of competing rules. -/
-theorem opening_iff {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem opening_iff {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {cut : CollType} {name : String} {n : ℕ} (clear : Opening lang cut name n)
     (p : Pattern) (args : List Pattern) :
     Returns base lang cut name p args ↔ p = .apply name args ∧ args.length = n := by
@@ -93,7 +93,7 @@ theorem opening_iff {base : BasePremiseEvaluator} {lang : LanguageDef}
 
 /-- The extension still realizes every old constructor opening, without
 the additional assumption required for exclusivity. -/
-theorem opening_generated {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem opening_generated {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {cut : CollType} {opened bags : List String} {r : GrammarRule}
     (member : r ∈ openedRules lang opened) {args : List Pattern}
     (len : args.length = r.params.length) :
@@ -109,18 +109,18 @@ theorem opening_generated {base : BasePremiseEvaluator} {lang : LanguageDef}
 
 namespace Site
 
-structure Available (lang : LanguageDef) (cut : CollType) (s : Site) : Prop where
+structure Available (lang : LanguageDef.Source) (cut : CollType) (s : Site) : Prop where
   opening : Opening lang cut s.constructor s.arity
   take : Isolated lang s.take s.projection
   use : Isolated lang s.use s.application
   bound : s.index < s.arity
 
-def Applied (base : BasePremiseEvaluator) (lang : LanguageDef) (cut : CollType)
+def Applied (base : BasePremiseEvaluator) (lang : LanguageDef.Source) (cut : CollType)
     (s : Site) (subject value result : Pattern) : Prop :=
   ∃ args, Returns base lang cut s.constructor subject args ∧
     Observes base lang s args value result
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {s : Site} {args : List Pattern} {name : Option String} {body : Pattern}
 
 /-- Three actual requests in the extended presentation, including

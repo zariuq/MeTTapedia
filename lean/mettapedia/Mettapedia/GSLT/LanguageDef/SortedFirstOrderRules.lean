@@ -246,13 +246,13 @@ structure Rule where
   deriving Repr, DecidableEq
 
 /-- A source statement has an authored judgment sort, independently of any backend. -/
-def Statement (language : LanguageDef) (judgmentSorts : List String)
+def Statement (language : LanguageDef.Source) (judgmentSorts : List String)
     (context : List TypeExpr) (pattern : Pattern) : Prop :=
   ∃ name, name ∈ judgmentSorts ∧
     HasType language FreeTypeContext.empty context pattern (.base name)
 
 /-- Admission checks all schemas and formal sorts, not only the final goal. -/
-structure Rule.WellFormed (language : LanguageDef) (judgmentSorts : List String)
+structure Rule.WellFormed (language : LanguageDef.Source) (judgmentSorts : List String)
     (rule : Rule) : Prop where
   distinctNames : rule.row.vars.Nodup
   arity : rule.variableTypes.length = rule.row.vars.length
@@ -265,7 +265,7 @@ structure Rule.WellFormed (language : LanguageDef) (judgmentSorts : List String)
   conclusion : Statement language judgmentSorts rule.variableTypes
     (numbered rule.row.vars rule.row.conclusion)
 
-theorem Rule.WellFormed.instPremises_numbered {language : LanguageDef}
+theorem Rule.WellFormed.instPremises_numbered {language : LanguageDef.Source}
     {judgmentSorts : List String} {rule : Rule}
     (formed : rule.WellFormed language judgmentSorts)
     (arguments : List Pattern) (arity : arguments.length = rule.row.vars.length) :
@@ -277,7 +277,7 @@ theorem Rule.WellFormed.instPremises_numbered {language : LanguageDef}
     Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substituteList_eq_map,
     List.map_map, Function.comp_def] using same
 
-theorem Rule.WellFormed.instConclusion_numbered {language : LanguageDef}
+theorem Rule.WellFormed.instConclusion_numbered {language : LanguageDef.Source}
     {judgmentSorts : List String} {rule : Rule}
     (formed : rule.WellFormed language judgmentSorts)
     (arguments : List Pattern) (arity : arguments.length = rule.row.vars.length) :
@@ -287,7 +287,7 @@ theorem Rule.WellFormed.instConclusion_numbered {language : LanguageDef}
   formed.conclusionSchema.instantiate_numbered formed.distinctNames arguments arity
 
 /-- Source derivability checks argument types at every application. -/
-inductive Derives (language : LanguageDef) (rules : List Rule)
+inductive Derives (language : LanguageDef.Source) (rules : List Rule)
     (context : List TypeExpr) (hypotheses : List Pattern) : Pattern → Prop where
   | hypothesis {pattern : Pattern} : pattern ∈ hypotheses →
       Derives language rules context hypotheses pattern

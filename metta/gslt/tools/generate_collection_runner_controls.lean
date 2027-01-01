@@ -421,7 +421,7 @@ def recursiveHandoffControl (label : String) (request : RecursiveCollectionMachi
         (RecursiveCollectionHandoff.prepare request answer))],
       call "==" ["$bad", "None"]]])
 
-def representationControl (label : String) (language : LanguageDef) (source : Pattern)
+def representationControl (label : String) (language : LanguageDef.Source) (source : Pattern)
     (expected : TypeExpr) (accepted : Bool) : String :=
   let quote (term : Term) := call "quote" [term.render]
   let declarations := encodeList InferenceCettaWire.AuthoredRule.typingDeclarationTerm language.terms
@@ -1084,8 +1084,8 @@ open Mettapedia.GSLT.LanguageDef CettaWire
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise RuleBinding ScopedRuleMatching
 open CollectionOccurrenceHandoff RecursiveCollectionHandoff CollectionOccurrenceBatch
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL
-private def authored : LanguageDef := CollectionNestedInputPetri.language.toOption.getD (LanguageDef.empty "")
-private def language : LanguageDef := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.empty "")
+private def authored : LanguageDef.Source := CollectionNestedInputPetri.language.toOption.getD (LanguageDef.Source.empty "")
+private def language : LanguageDef.Source := (authored.toCore.toOption.map (·.language)).getD (LanguageDef.Source.empty "")
 private def inputType : TypeExpr :=
   (language.rewrites.head?.bind fun rule => rule.typeContext.lookup "rest").getD (.base "Marking")
 private def token (label : String) : Pattern := .apply label []
@@ -1735,7 +1735,7 @@ open CollectionPresentationExecution.ConstructorTyping.Controls
 open BagNormalForm.WithAuthoredEquations.AlgebraFocus.RecursiveView
 open InferenceCettaWire.AuthoredRule (typeTerm typingDeclarationTerm)
 
-def control (label : String) (sourceLanguage : LanguageDef)
+def control (label : String) (sourceLanguage : LanguageDef.Source)
     (schemaBound : List TypeExpr) (focus : Focus) (head : String)
     (schemas sources : List Pattern) (row : GrammarRule) (expected : Bool) : IO String := do
   let parameters := { Controls.parameters with language := sourceLanguage }

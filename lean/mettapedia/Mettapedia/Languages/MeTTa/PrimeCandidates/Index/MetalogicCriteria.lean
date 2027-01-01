@@ -181,11 +181,13 @@ theorem exhausted_silence_is_not_closed_absence :
     Not (Observation.EstablishesClosedAbsence exhaustedSilence) :=
   exhausted_silence_does_not_establish_closed_absence
 
-/-! ## Current superposition typing is too coarse for occurrence clients -/
+/-! ## The staged superposition rule forgets multiplicity -/
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective.SuperpositionOccurrencePressure
 
-/-- The current result-type observer cannot express duplicated occurrence. -/
+/-- The result type of `superpose_intro` in the staged scoped-reflective
+calculus cannot distinguish duplicates. The argument concerns this
+observer alone. A judgment on a whole answer frontier may see both. -/
 theorem current_type_is_not_occurrence_adequate :
     Not (duplicationProblem.GoalVisibleAt typeObserver) :=
   duplication_not_visible_to_current_type

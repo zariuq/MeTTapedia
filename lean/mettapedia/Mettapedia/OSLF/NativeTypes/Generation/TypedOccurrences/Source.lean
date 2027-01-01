@@ -26,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem every_typed_source_has_root {language : LanguageDef} {free : FreeTypeContext}
+theorem every_typed_source_has_root {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr} {source : Pattern}
     (typed : HasType language free bound source expected)
     (classified : substitutionFree source = true) :
@@ -35,7 +35,7 @@ theorem every_typed_source_has_root {language : LanguageDef} {free : FreeTypeCon
 
 /-- The raw source zipper determines the generated occurrence; the complete
 focus context and carrier are recovered from its actual typing derivation. -/
-theorem every_typed_source_occurrence {language : LanguageDef} {free : FreeTypeContext}
+theorem every_typed_source_occurrence {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {expected : TypeExpr} {source focus : Pattern}
     {context : OneHoleContext}
     (typed : HasType language free bound source expected)
@@ -61,20 +61,20 @@ structure Enumeration where
   typingStatus : Option Bool
   deriving Repr
 
-def generateWithStatus (language : LanguageDef) (free : FreeTypeContext)
+def generateWithStatus (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) : Enumeration :=
   ⟨generate language free permissions bound expected source,
     schemaTypingStatus? language free bound source expected⟩
 
-theorem typed_source_status {language : LanguageDef} {free : FreeTypeContext}
+theorem typed_source_status {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} (typed : HasType language free bound source expected)
     (classified : substitutionFree source = true) :
     (generateWithStatus language free permissions bound expected source).typingStatus = some true := by
   simp [generateWithStatus, schemaTypingStatus?, classified, schemaCheckHasType_complete typed classified]
 
-theorem unclassified_source_status (language : LanguageDef) (free : FreeTypeContext)
+theorem unclassified_source_status (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (unclassified : substitutionFree source = false) :
     (generateWithStatus language free permissions bound expected source).typingStatus = none := by
@@ -82,7 +82,7 @@ theorem unclassified_source_status (language : LanguageDef) (free : FreeTypeCont
 
 /-- A pending substitution can be genuinely typed while its finite typing
 classification remains unresolved. An empty catalogue is not a denial. -/
-theorem typed_substitution_is_unresolved {language : LanguageDef} {free : FreeTypeContext}
+theorem typed_substitution_is_unresolved {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {body replacement : Pattern} {domain codomain : TypeExpr}
     (bodyTyped : HasType language free (domain :: bound) body codomain)
     (replacementTyped : HasType language free bound replacement domain) :

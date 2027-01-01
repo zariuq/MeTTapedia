@@ -22,9 +22,9 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding (depthCoherent_left depthCoherent_right
 open Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch (Extends)
 open Mettapedia.OSLF.Framework.FiniteModels
 
-variable {A B : Type} {host : FiniteModel A} {covers : A → A → Prop} {d : LanguageDef}
+variable {A B : Type} {host : FiniteModel A} {covers : A → A → Prop} {d : LanguageDef.Source}
 
-def Includes (covers : A → A → Prop) (host : FiniteModel A) (d : LanguageDef) : Prop :=
+def Includes (covers : A → A → Prop) (host : FiniteModel A) (d : LanguageDef.Source) : Prop :=
   ∀ c ∈ d.rewrites, ∀ operands, covers (question host c operands) (answer host c operands)
 
 structure Positive (covers : A → A → Prop) (host : FiniteModel A) : Prop where

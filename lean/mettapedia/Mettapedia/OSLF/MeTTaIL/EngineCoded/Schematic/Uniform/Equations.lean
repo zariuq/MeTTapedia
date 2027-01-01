@@ -506,7 +506,7 @@ def levelParameter (premise : Premise) (level : ℕ) : List String :=
   Option.casesOn (motive := fun _ => List String) (quantifiedBody? level premise) [] forAllParameter
 
 theorem forAllParams_take (count : ℕ) : ∀ premise : Premise,
-    (LanguageDef.premiseForAllParams premise).take count = (List.range count).flatMap (levelParameter premise) := by
+    (LanguageDef.Source.premiseForAllParams premise).take count = (List.range count).flatMap (levelParameter premise) := by
   induction count with
   | zero => intro _; rfl
   | succ count recurse =>
@@ -514,12 +514,12 @@ theorem forAllParams_take (count : ℕ) : ∀ premise : Premise,
       rw [List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
       cases premise with
       | forAll collection parameter body =>
-          simp only [LanguageDef.premiseForAllParams, List.take_succ_cons, levelParameter, quantifiedBody?,
+          simp only [LanguageDef.Source.premiseForAllParams, List.take_succ_cons, levelParameter, quantifiedBody?,
             forAllParameter, casePremise, List.singleton_append]
           rw [recurse body]
           rfl
       | _ =>
-          simp only [LanguageDef.premiseForAllParams, List.take_nil, levelParameter, quantifiedBody?, forAllParameter,
+          simp only [LanguageDef.Source.premiseForAllParams, List.take_nil, levelParameter, quantifiedBody?, forAllParameter,
             casePremise, List.nil_append]
           symm
           exact List.flatMap_eq_nil_iff.mpr fun _ _ => rfl

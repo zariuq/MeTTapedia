@@ -51,7 +51,7 @@ def dataModeOf (program environment observed : Pattern) : MigrationMode :=
 
 /-- A rule read as a cut across an ordered binary constructor that is not a
 same-sort contact. -/
-structure HeterogeneousCutReading (language : LanguageDef) where
+structure HeterogeneousCutReading (language : LanguageDef.Source) where
   rule : RewriteRule
   ruleMember : rule ∈ language.rewrites
   contact : GrammarRule
@@ -96,7 +96,7 @@ theorem mem_freeFvarNames_fill (context : OneHoleContext) {pattern : Pattern}
 
 namespace HeterogeneousCutReading
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The variables the environment operand brings that the program operand
 does not share. -/
@@ -206,7 +206,7 @@ theorem contact_label_ne (presentation : InteractivePresentation)
     (reading : HeterogeneousCutReading presentation.presentation.language) :
     reading.contact.label ≠ presentation.contactConstructor.1.label := by
   intro sameLabel
-  have labels := LanguageDef.constructorLabels_nodup_of_validate_eq_nil _
+  have labels := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _
     presentation.presentation.valid
   exact reading.contact_not_selected presentation
     (List.inj_on_of_nodup_map labels reading.contactMember presentation.contactConstructor.2

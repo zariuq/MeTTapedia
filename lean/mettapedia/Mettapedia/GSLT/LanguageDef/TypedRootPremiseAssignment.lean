@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 /-- Every stored value carries its authored dependency context, its caller
 ambient context, and a typing derivation at the declared result sort. -/
-def AssignmentHasTypes (language : LanguageDef) (free : FreeTypeContext)
+def AssignmentHasTypes (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (assignment : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment) : Prop :=
   ∀ name value, (name, value) ∈ assignment →
@@ -80,7 +80,7 @@ theorem recoverValue?_root_exact (dependencies : List TypeExpr)
 
 /-- The raw premise machine's output typing condition. It may produce repeated names,
 but every supplied pattern must have the declared sort in the caller context. -/
-def RootOutputsHaveTypes (language : LanguageDef) (free : FreeTypeContext)
+def RootOutputsHaveTypes (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr)
     (raw : Mettapedia.OSLF.MeTTaIL.Match.Bindings) : Prop :=
   ∀ name result, (name, result) ∈ raw →
@@ -88,7 +88,7 @@ def RootOutputsHaveTypes (language : LanguageDef) (free : FreeTypeContext)
       HasType language free ambient result resultType
 
 private theorem rootStep_preserves_types
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (assignment updated : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)
     (name : String) (result : Pattern)
@@ -136,7 +136,7 @@ value's sort and both contexts when its raw outputs satisfy their typing
 requirements. Repeated outputs are checked by the runtime and retain the existing
 typed value. -/
 theorem extendRoot?_preserves_types
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)
     (raw : Mettapedia.OSLF.MeTTaIL.Match.Bindings)
@@ -174,7 +174,7 @@ the typed scoped assignment. The only external typing hypothesis concerns
 raw patterns supplied by the premise machine; the event ordinal and selected
 assignment are the executable outputs. -/
 theorem rootResults_preserves_types {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (relEnv : RelationEnv) (index : Nat) (premise : Premise)
     (initial final : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)

@@ -75,7 +75,7 @@ theorem restrictionsBind_of_fill (base : Block) (context : OneHoleContext) {fill
 
 section Language
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 include laws in
 /-- **Every generator of the static theory keeps the object reading's canonical block.** -/

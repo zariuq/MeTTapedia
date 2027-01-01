@@ -187,7 +187,7 @@ def grammar (label category : String) (parameters : List (String × String)) : G
     params := parameters.map fun (name, sort) => .simple name (.base sort),
     syntaxPattern := parameters.map fun (name, _) => .nonTerminal name }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "ChaitinPureEvaluator"
     types := ["Data", "Continuation", "Configuration"]
     terms := [
@@ -217,63 +217,63 @@ def language : LanguageDef :=
 theorem equationFree : language.isEquationFree = true := by decide
 
 local macro "validate_core_rule" : tactic =>
-  `(tactic| simp [LanguageDef.validateRewrite, LanguageDef.typeNames, TypeDecl.plain,
+  `(tactic| simp [LanguageDef.Source.validateRewrite, LanguageDef.Source.typeNames, TypeDecl.plain,
       atomRule, callRule, quoteRule, conditionalRule, functionNilRule, functionConsRule,
       positiveRule, negativeRule, argumentNilRule, argumentConsRule, primitiveRule, evalRule, lambdaRule,
       schema, node, metavariable, nilData, query, outputNames, ruleContext, language, grammar,
-      LanguageDef.validatePatternConstructors,
+      LanguageDef.Source.validatePatternConstructors,
       Pattern.constructorRefs, Pattern.constructorRefsList,
-      LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premisePatterns, LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseForAllParams]
+      LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+      Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseStepTypeExprs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseLocallyScoped,
+      LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseForAllParams]
     <;> (repeat' apply And.intro)
-    <;> apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    <;> apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     <;> decide)
 
-theorem atomRule_validates : LanguageDef.validateRewrite language atomRule = [] := by
+theorem atomRule_validates : LanguageDef.Source.validateRewrite language atomRule = [] := by
   validate_core_rule
 
-theorem callRule_validates : LanguageDef.validateRewrite language callRule = [] := by
+theorem callRule_validates : LanguageDef.Source.validateRewrite language callRule = [] := by
   validate_core_rule
 
-theorem quoteRule_validates : LanguageDef.validateRewrite language quoteRule = [] := by
+theorem quoteRule_validates : LanguageDef.Source.validateRewrite language quoteRule = [] := by
   validate_core_rule
 
-theorem conditionalRule_validates : LanguageDef.validateRewrite language conditionalRule = [] := by
+theorem conditionalRule_validates : LanguageDef.Source.validateRewrite language conditionalRule = [] := by
   validate_core_rule
 
-theorem functionNilRule_validates : LanguageDef.validateRewrite language functionNilRule = [] := by
+theorem functionNilRule_validates : LanguageDef.Source.validateRewrite language functionNilRule = [] := by
   validate_core_rule
 
-theorem functionConsRule_validates : LanguageDef.validateRewrite language functionConsRule = [] := by
+theorem functionConsRule_validates : LanguageDef.Source.validateRewrite language functionConsRule = [] := by
   validate_core_rule
 
-theorem positiveRule_validates : LanguageDef.validateRewrite language positiveRule = [] := by
+theorem positiveRule_validates : LanguageDef.Source.validateRewrite language positiveRule = [] := by
   validate_core_rule
 
-theorem negativeRule_validates : LanguageDef.validateRewrite language negativeRule = [] := by
+theorem negativeRule_validates : LanguageDef.Source.validateRewrite language negativeRule = [] := by
   validate_core_rule
 
-theorem argumentNilRule_validates : LanguageDef.validateRewrite language argumentNilRule = [] := by
+theorem argumentNilRule_validates : LanguageDef.Source.validateRewrite language argumentNilRule = [] := by
   validate_core_rule
 
-theorem argumentConsRule_validates : LanguageDef.validateRewrite language argumentConsRule = [] := by
+theorem argumentConsRule_validates : LanguageDef.Source.validateRewrite language argumentConsRule = [] := by
   validate_core_rule
 
-theorem primitiveRule_validates : LanguageDef.validateRewrite language primitiveRule = [] := by
+theorem primitiveRule_validates : LanguageDef.Source.validateRewrite language primitiveRule = [] := by
   validate_core_rule
 
-theorem evalRule_validates : LanguageDef.validateRewrite language evalRule = [] := by
+theorem evalRule_validates : LanguageDef.Source.validateRewrite language evalRule = [] := by
   validate_core_rule
 
-theorem lambdaRule_validates : LanguageDef.validateRewrite language lambdaRule = [] := by
+theorem lambdaRule_validates : LanguageDef.Source.validateRewrite language lambdaRule = [] := by
   validate_core_rule
 
 theorem language_validates : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
   · decide
   · decide

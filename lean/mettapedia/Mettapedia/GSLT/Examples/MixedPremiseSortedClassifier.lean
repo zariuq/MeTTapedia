@@ -68,7 +68,7 @@ open Mettapedia.OSLF.Binding.SelectedResultSortedMixedPremises
 
 protected def term : TypeExpr := .base "Term"
 
-def recursiveLanguage : LanguageDef :=
+def recursiveLanguage : LanguageDef.Source :=
   { mixedLanguage with «rewrites» := [betaRule, mixedRule] }
 
 def firstHistory : RuleHistory :=

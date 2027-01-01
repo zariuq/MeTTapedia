@@ -84,11 +84,11 @@ end InferSort
 
 /-- **A block checked by inference passes the block check** over the specification's judgment,
 in `E` and in `E` extended by the block's type formers `ET`. -/
-theorem Block.blockCheck_wf {soE : Block.SortOracle} {soT : Block.FieldOracle} {decl : InductDecl}
-    {cs csT : List Block.Claim} {ET : Env} (h : Block.blockClaims soE soT decl = .ok (cs, csT))
+theorem Block.blockCheck_wf {marked : Bool} {soE : Block.SortOracle} {soT : Block.FieldOracle} {decl : InductDecl}
+    {cs csT : List Block.Claim} {ET : Env} (h : Block.blockClaims soE soT decl marked = .ok (cs, csT))
     (hc : cs.all (checkClaim ext E safety fuel) = true)
     (hcT : csT.all (checkClaim ext ET safety fuel) = true) (inEnv : InductDecl → Prop) :
-    Block.WF (typedJ ext pg E eqs safety) inEnv (typedJ ext pg ET eqs safety) decl :=
+    Block.WF (typedJ ext pg E eqs safety) inEnv (typedJ ext pg ET eqs safety) decl marked :=
   Block.blockClaims_wf h (allAt_of_check hc) (allAt_of_check hcT) inEnv
 
 /-- **A block checked by inference is admitted** once its parameters are written in the type of its
@@ -96,7 +96,7 @@ first type former, its names are fresh and distinct, not the quotient's, and the
 safety. -/
 theorem TypedDeclStep.ofBlockCheck {policy : AxiomPolicy} {isUnsafe : Bool} {decl : InductDecl}
     {soE : Block.SortOracle} {soT : Block.FieldOracle} {cs csT : List Block.Claim}
-    (h : Block.blockClaims soE soT decl = .ok (cs, csT))
+    (h : Block.blockClaims soE soT decl isUnsafe = .ok (cs, csT))
     (hc : cs.all (checkClaim ext E (if isUnsafe then .unsafe else .safe) fuel) = true)
     (hcT : csT.all (checkClaim ext ((Block.typeInfos decl isUnsafe).foldl Env.extend E)
       (if isUnsafe then .unsafe else .safe) fuel) = true)
@@ -109,20 +109,22 @@ theorem TypedDeclStep.ofBlockCheck {policy : AxiomPolicy} {isUnsafe : Bool} {dec
       ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe) :=
   .addInductive isUnsafe decl hpol hnotq hfresh hnodup (Block.blockCheck_wf h hc hcT _)
-    (.ordinary (Block.blockClaims_ordinary h) written)
+    (.ordinary (Block.blockClaims_ordinary h) written (Block.blockClaims_uniform h))
 
 /-- **The block check by inference**, as a decision: the claims are defined, with inference as the
 sort oracle, and every claim is checked, in `E` and in `E` extended by the type formers `ET`. -/
 def Block.checkB (ext : Bool) (E ET : Env) (safety : DefinitionSafety) (fuel : Nat)
     (decl : InductDecl) : Bool :=
-  match Block.blockClaims (inferSort ext E safety fuel) (.written (inferSort ext ET safety fuel)) decl with
+  match Block.blockClaims (inferSort ext E safety fuel) (.written (inferSort ext ET safety fuel))
+      decl (decide (safety = .unsafe)) with
   | .ok (cs, csT) =>
     cs.all (checkClaim ext E safety fuel) && csT.all (checkClaim ext ET safety fuel)
   | _ => false
 
 theorem Block.checkB_wf {ET : Env} {decl : InductDecl}
     (h : Block.checkB ext E ET safety fuel decl = true) (inEnv : InductDecl → Prop) :
-    Block.WF (typedJ ext pg E eqs safety) inEnv (typedJ ext pg ET eqs safety) decl := by
+    Block.WF (typedJ ext pg E eqs safety) inEnv (typedJ ext pg ET eqs safety) decl
+      (decide (safety = .unsafe)) := by
   unfold Block.checkB at h
   split at h
   · next cs csT hb =>
@@ -136,6 +138,13 @@ theorem Block.checkB_ordinary {ET : Env} {decl : InductDecl}
   unfold Block.checkB at h
   split at h
   · next hb => exact Block.blockClaims_ordinary hb
+  · cases h
+
+theorem Block.checkB_uniform {ET : Env} {decl : InductDecl}
+    (h : Block.checkB ext E ET safety fuel decl = true) : Block.RawUniform decl := by
+  unfold Block.checkB at h
+  split at h
+  · next hb => exact Block.blockClaims_uniform hb
   · cases h
 
 /-- **A block that passes the check by inference is admitted** once its parameters are written in
@@ -152,7 +161,8 @@ theorem TypedDeclStep.ofCheckB {policy : AxiomPolicy} {isUnsafe : Bool} {decl : 
     TypedDeclStep ext pg policy (E, eqs)
       ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe) :=
-  .addInductive isUnsafe decl hpol hnotq hfresh hnodup (Block.checkB_wf h _)
-    (.ordinary (Block.checkB_ordinary h) written)
+  .addInductive isUnsafe decl hpol hnotq hfresh hnodup
+    (by cases isUnsafe <;> exact Block.checkB_wf h _)
+    (.ordinary (Block.checkB_ordinary h) written (Block.checkB_uniform h))
 
 end Mettapedia.Languages.Lean.Spec

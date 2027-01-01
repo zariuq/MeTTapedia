@@ -29,7 +29,7 @@ second way needs an unknown that the system's start shares with the neighbour (`
   success persisting beside; the relation-level theorem (`not_iff_of_switchedOff`); the criterion
   (`UniformTranslation`: homomorphic on parallel composition up to the target's static equivalence,
   preserving and reflecting reachable success) and the separation (`no_uniformTranslation`).
-* `Presentations`: every `LanguageDef` with a parallel context rule, read off its declared rules
+* `Presentations`: every `LanguageDef.Source` with a parallel context rule, read off its declared rules
   (`HasParallelContextRule`), has a reduction closed beside, primitive and modulo equations
   (`closedBeside_contextual`, `closedBeside_moduloEquations`); no relation a parallel component
   switches off is its reduction (`contextual_not_switchedOff`), the absence step on patterns among

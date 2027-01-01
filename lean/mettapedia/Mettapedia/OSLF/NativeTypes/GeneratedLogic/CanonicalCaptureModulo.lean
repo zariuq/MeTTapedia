@@ -58,7 +58,7 @@ open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 
-variable {language : LanguageDef} {sort : String}
+variable {language : LanguageDef.Source} {sort : String}
 
 /-! ## Object terms -/
 
@@ -574,7 +574,7 @@ kept: a freshness condition on a subject without explicit substitutions; a relat
 premise whose source instantiates to an object term and whose target is a nested element pattern with distinct
 names; a quantified premise whose parameter is not a rest, whose body is admitted, and whose body does not step when
 every label is kept. -/
-def ModuloPremise (language : LanguageDef) (sort : String) (bounds : List ℕ) (rests : List String) (deep : Bool) :
+def ModuloPremise (language : LanguageDef.Source) (sort : String) (bounds : List ℕ) (rests : List String) (deep : Bool) :
     Premise → Prop
   | .freshness condition => substFree condition.term = true
   | .relationQuery _ arguments => arguments.all BagForms.isMetavariable = true
@@ -588,7 +588,7 @@ def ModuloPremise (language : LanguageDef) (sort : String) (bounds : List ℕ) (
 
 /-- **A rule admitted modulo the set laws**: its left side is a nested element pattern under the bounds, with distinct
 names; its right side instantiates to an object term; its premises are admitted. -/
-structure ModuloRule (language : LanguageDef) (sort : String) (bounds : List ℕ) (deep : Bool) (rule : RewriteRule) :
+structure ModuloRule (language : LanguageDef.Source) (sort : String) (bounds : List ℕ) (deep : Bool) (rule : RewriteRule) :
     Prop where
   left : NestedElement language sort bounds rule.left
   distinct : (patternNames rule.left).Nodup
@@ -597,7 +597,7 @@ structure ModuloRule (language : LanguageDef) (sort : String) (bounds : List ℕ
 
 /-- **A relation environment that answers alike requests alike**: asked about object terms, every answer holds object
 terms, and a request alike to it has an answer alike. -/
-def AnswersAlike (relEnv : RelationEnv) (language : LanguageDef) : Prop :=
+def AnswersAlike (relEnv : RelationEnv) (language : LanguageDef.Source) : Prop :=
   ∀ (relation : String) (request request' : List Pattern), (∀ value ∈ request, IsObject value) →
     List.Forall₂ Same request request' →
     ∀ tuple ∈ builtinRelationTuples language relation request ++ relEnv.tuples relation request,
@@ -648,7 +648,7 @@ def checkedSites (r : RewriteRule) : Bool :=
 
 /-- **A hereditary set language read modulo the set laws**, under bounds by depth, keeping every label when `deep`, both
 sides of each rule read by the capture convention. -/
-structure ModuloSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule) (bounds : List ℕ)
+structure ModuloSetLanguage (relEnv : RelationEnv) (language : LanguageDef.Source) (carrier : GrammarRule) (bounds : List ℕ)
     (deep : Bool) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ModuloRule language carrier.category bounds deep rule
@@ -827,7 +827,7 @@ theorem mem_of_lookup {bindings : Bindings} {name : String} {value : Pattern}
   exact ⟨entry, List.mem_of_find?_eq_some hit, rfl⟩
 
 /-- The claim of `modulo_listed` for steps whose witnesses are smaller than `size`. -/
-def ListedBelow (relEnv : RelationEnv) (language : LanguageDef) (bounds : List ℕ) (deep : Bool) (size : ℕ) : Prop :=
+def ListedBelow (relEnv : RelationEnv) (language : LanguageDef.Source) (bounds : List ℕ) (deep : Bool) (size : ℕ) : Prop :=
   ∀ (witness : Witness), sizeOf witness < size → ∀ {redex contractum : Pattern},
     StepValid relEnv language redex witness contractum (.equational setLaws) → IsObject redex →
       IsObject contractum ∧ ∃ shown ∈ capturePresentations bounds (BagForms.sortBags redex), ∃ witness' contractum',

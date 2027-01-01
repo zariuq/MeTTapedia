@@ -72,7 +72,7 @@ theorem atRoot_reference (patterns : List Pattern) (subject : PatternPlan) :
 /-- Resolve the retained occurrence in the actual authored rule list. A bad
 index cannot create a rule application. Premises and binder-depth-aware
 instantiation remain the canonical operations. -/
-def dispatchMatch (base : BasePremiseEvaluator) (language : LanguageDef)
+def dispatchMatch (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (matched : BoundMatch) : List Pattern :=
   match language.rewrites[matched.location.occurrence]? with
   | none => []
@@ -80,11 +80,11 @@ def dispatchMatch (base : BasePremiseEvaluator) (language : LanguageDef)
       (premisesUsing base language recursiveStep rule.premises matched.bindings).map
         (RuleInterpretation.syntactic.instantiateRule language rule)
 
-def dispatchRoot (base : BasePremiseEvaluator) (language : LanguageDef)
+def dispatchRoot (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (observations : List BoundMatch) : List Pattern :=
   (atRoot observations).flatMap (dispatchMatch base language recursiveStep)
 
-theorem dispatch_reference (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem dispatch_reference (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (subject : PatternPlan) :
     dispatchRoot base language recursiveStep (reference (languagePatterns language) subject) =
       language.rewrites.flatMap
@@ -115,7 +115,7 @@ open. The physical row lookup, canonical premise fold and rule
 instantiation are unchanged. -/
 theorem dispatch_matcher_exact (implementation : OrderedMatcher)
     (exactMatches : MatchingExact implementation)
-    (base : BasePremiseEvaluator) (language : LanguageDef)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (subject : PatternPlan) :
     dispatchRoot base language recursiveStep
       (implementation (languagePatterns language) subject) =
@@ -123,7 +123,7 @@ theorem dispatch_matcher_exact (implementation : OrderedMatcher)
         (applyRuleUsing .syntactic base language recursiveStep · subject.erase) := by
   rw [exactMatches, dispatch_reference]
 
-theorem normalizedTopDown_dispatch_exact (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem normalizedTopDown_dispatch_exact (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (subject : PatternPlan) :
     dispatchRoot base language recursiveStep (normalizedTopDown (languagePatterns language) subject) =
       language.rewrites.flatMap
@@ -131,14 +131,14 @@ theorem normalizedTopDown_dispatch_exact (base : BasePremiseEvaluator) (language
   dispatch_matcher_exact normalizedTopDown normalizedTopDown_matching_exact
     base language recursiveStep subject
 
-theorem bottomUp_dispatch_exact (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem bottomUp_dispatch_exact (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (subject : PatternPlan) :
     dispatchRoot base language recursiveStep (bottomUp (languagePatterns language) subject) =
       language.rewrites.flatMap
         (applyRuleUsing .syntactic base language recursiveStep · subject.erase) := by
   exact dispatch_matcher_exact bottomUp bottomUp_matching_exact base language recursiveStep subject
 
-theorem topDown_dispatch_exact (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem topDown_dispatch_exact (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern) (subject : PatternPlan) :
     dispatchRoot base language recursiveStep (topDown (languagePatterns language) subject) =
       language.rewrites.flatMap
@@ -147,7 +147,7 @@ theorem topDown_dispatch_exact (base : BasePremiseEvaluator) (language : Languag
 
 inductive Strategy where | bottomUp | topDown
 
-def runAt (strategy : Strategy) (base : BasePremiseEvaluator) (language : LanguageDef) :
+def runAt (strategy : Strategy) (base : BasePremiseEvaluator) (language : LanguageDef.Source) :
     Nat → PatternPlan → List Pattern
   | 0, _ => []
   | fuel + 1, subject =>
@@ -156,7 +156,7 @@ def runAt (strategy : Strategy) (base : BasePremiseEvaluator) (language : Langua
         | .topDown => topDown (languagePatterns language) subject
       dispatchRoot base language (rewriteAt .syntactic base language fuel) observations
 
-theorem runAt_exact (strategy : Strategy) (base : BasePremiseEvaluator) (language : LanguageDef)
+theorem runAt_exact (strategy : Strategy) (base : BasePremiseEvaluator) (language : LanguageDef.Source)
     (fuel : Nat) (subject : PatternPlan) :
     runAt strategy base language fuel subject = rewriteAt .syntactic base language fuel subject.erase := by
   cases fuel with
@@ -169,7 +169,7 @@ theorem runAt_exact (strategy : Strategy) (base : BasePremiseEvaluator) (languag
 contextual derivation depth. Equational representatives require the GSLT's
 own closure; the executable root result list does not orient equations. -/
 theorem runAt_iff_gslt_step (strategy : Strategy) (relations : RelationEnv)
-    (language : LanguageDef) (equationFree : language.isEquationFree = true)
+    (language : LanguageDef.Source) (equationFree : language.isEquationFree = true)
     (subject : PatternPlan) (target : Pattern) :
     (∃ fuel, target ∈ runAt strategy (engineBasePremises relations) language fuel subject) ↔
       (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing relations language).Step

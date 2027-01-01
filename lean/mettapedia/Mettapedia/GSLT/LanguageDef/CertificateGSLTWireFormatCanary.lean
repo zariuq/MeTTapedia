@@ -63,7 +63,7 @@ def needK : RuleSchema :=
     premises := []
     conclusion := judgK (.fvar "x") }
 
-def wireLanguage : LanguageDef :=
+def wireLanguage : LanguageDef.Source :=
   { name := "certificate-gslt-wire-format-canary"
     types := [wireType]
     terms := [wireA]
@@ -78,10 +78,10 @@ def wireCalculus :
 def wireDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend wireLanguage wireCalculus
 
-private theorem wire_validate : wireDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+private theorem wire_validate : wireDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [wireDefinition, wireLanguage, wireType, wireA,
-      LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
 theorem wire_valid : wireDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
@@ -320,7 +320,7 @@ def extraJ : RuleSchema :=
     premises := []
     conclusion := judgJ termA }
 
-def extendedLanguage : LanguageDef :=
+def extendedLanguage : LanguageDef.Source :=
   wireLanguage
 
 def extendedCalculus :
@@ -331,10 +331,10 @@ def extendedDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend extendedLanguage extendedCalculus
 
 private theorem extended_validate :
-    extendedDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    extendedDefinition.toSource.validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [extendedDefinition, extendedLanguage, wireLanguage, wireType,
-      wireA, LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
+      wireA, LanguageDef.Source.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
 theorem extended_valid : extendedDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules

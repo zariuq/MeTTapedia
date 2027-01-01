@@ -26,9 +26,9 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
 open Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables.Controls
 
-def allStar (language : LanguageDef) : Profile (signature language) := fun _ => .star
+def allStar (language : LanguageDef.Source) : Profile (signature language) := fun _ => .star
 
-def separatedOutput (language : LanguageDef) : Profile (signature language) :=
+def separatedOutput (language : LanguageDef.Source) : Profile (signature language) :=
   fun slot => if slot.1.val = Key.constructor "G" 1 && slot.2.val = 1 then .box else .star
 
 theorem equal_profiles_admitted : checkLanguage? theory (allStar theory) = some true := by
@@ -53,7 +53,7 @@ theorem proper_nonempty_profile_center :
   rw [full]
   exact Finset.mem_univ _
 
-def binaryTheory : LanguageDef where
+def binaryTheory : LanguageDef.Source where
   name := "TypedCommutativeProfile"
   types := ["Proc"]
   terms := [{ label := "Parallel", category := "Proc", params := [.simple "first" (.base "Proc"), .simple "second" (.base "Proc")], syntaxPattern := [] }]

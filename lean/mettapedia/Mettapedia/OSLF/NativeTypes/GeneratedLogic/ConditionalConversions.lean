@@ -129,7 +129,7 @@ open Mettapedia.GSLT.Compilation.ScopedPremiseCorrespondence (answer)
 open TypedFirings (compile)
 open TypedConversion (source machine)
 
-variable {L : LanguageDef} {S : Sites L} {env : RelationEnv}
+variable {L : LanguageDef.Source} {S : Sites L} {env : RelationEnv}
 
 theorem conversions_exact (env : RelationEnv) (S : Sites L) (J : Typing) (policy : Columns) (T : Theory) :
     observed (TypedConversion.index (compile env S)) (machine (compile env S)) J policy T =

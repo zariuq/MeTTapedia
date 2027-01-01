@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Languages.Lean.Spec.InductDecl
+public import Mettapedia.Languages.Lean.Spec.FieldPolicy
 
 /-!
 # Inductive blocks: the records and equations a block generates, and its check
@@ -18,11 +18,12 @@ Upstream at `23fd034` leaves the predicate and operation unspecified.
 * **The block check over a judgment** (`Block.WF J inEnv JT decl`) uses `J` in the base
   environment, `JT` after adding the type formers and `inEnv` to identify containers
   for nested occurrences. The check is monotone in all three arguments (`Block.WF.mono`).
-  At lean4lean's typing judgment the embedding `InductDecl.ofV` preserves and reflects
-  the extension's block check (`Block.wf_ofV_iff`).
+  With the default strict positivity check, the embedding `InductDecl.ofV` preserves and
+  reflects lean4lean's block judgment (`Block.wf_ofV_iff`). Marked declarations use
+  `Block.WF J inEnv JT decl true` and retain the recursive telescope and index checks.
 * **How a block is laid out** (`Block.LaidOut inEnv decl`): the parameters are written in the type
-  of the first type former, and the auxiliary type formers come in whole groups. No judgment is
-  asked; the admission of a declaration demands this beside the block check.
+  of the first type former, public constructor occurrences are uniform before reduction,
+  and the auxiliary type formers come in whole groups. Admission requires this in both modes.
 * **The check never reads the parts `strip` erases** (`Block.WF.strip_iff`), and neither do the
   records and equations a block installs (`Block.blockInfos_strip`, `Block.blockEqns_strip`).
 * **Over judgments that agree with lean4lean's on lean4lean's terms** (`Block.WF.iff_image`): a
@@ -85,9 +86,9 @@ constructor has a recursive field. -/
 def isRecB : Bool :=
   decl.isRec || decl.ctors.any fun p => !(InductDecl.recFields p.2.fields).isEmpty
 
-/-- The block is reflexive: a recursive field is a function into a type former of the block. -/
-def isReflexiveB : Bool :=
-  decl.ctors.any fun p => (InductDecl.recFields p.2.fields).any fun r => !r.2.1.isEmpty
+/-- The historical bit reads syntax before reduction. In particular,
+a function mentioning the family in its domain can have no recursive call. -/
+def isReflexiveB : Bool := writtenReflexive decl
 
 /-- The recursors eliminate by the K-rule: one type former, in `Prop`, with one constructor
 without fields. -/
@@ -244,9 +245,10 @@ theorem isRecB_strip : isRecB decl.strip = isRecB decl := by
   rw [InductDecl.isRec_strip, InductDecl.any_ctors_strip decl
     (fun p => !(InductDecl.recFields p.2.fields).isEmpty) fun _ _ => rfl]
 
-theorem isReflexiveB_strip : isReflexiveB decl.strip = isReflexiveB decl :=
-  InductDecl.any_ctors_strip decl
-    (fun p => (InductDecl.recFields p.2.fields).any fun r => !r.2.1.isEmpty) fun _ _ => rfl
+theorem isReflexiveB_strip : isReflexiveB decl.strip = isReflexiveB decl := by
+  simp only [isReflexiveB, writtenReflexive, InductDecl.typeNames_strip]
+  refine decl.any_ctors_strip _ fun _ c => ?_
+  simp only [Constructor.erase, List.any_map, Function.comp_def, writtenFunction_strip]
 
 theorem kTarget_strip : kTarget decl.strip = kTarget decl := by
   unfold kTarget
@@ -371,31 +373,34 @@ end Judgment
 
 open Expr in
 /-- A field's type is its declared domain, lies in a sort no larger than the block's (unless the
-block is a proposition), and is read correctly (strict positivity), in the context `Γ` of the
-parameters and the earlier fields. -/
-def FieldWF (J : Judgment) (decl : InductDecl) (Γ : List Expr) (f : Field) : Prop :=
+block is a proposition), and is read in the context of earlier fields and parameters.
+The ordinary reading is strictly positive. A marked one retains uniform applications
+and the check of the telescope and its terminal. -/
+def FieldWF (J : Judgment) (decl : InductDecl) (Γ : List Expr) (f : Field)
+    (marked : Bool := false) : Prop :=
   let U := decl.uvars
   f.level.WF U ∧
   J U Γ f.type f.dom (.sort f.level) ∧
   (decl.resultLevel ≈ .zero ∨ f.level ≤ decl.resultLevel) ∧
   match f.kind with
   | .nonrecursive =>
-    ∃ A, J U Γ f.type A (.sort f.level) ∧ A.mentions decl.typeNames = false
+    ∃ A, J U Γ f.type A (.sort f.level) ∧ conflict marked decl Γ.length f.dom f.type A = false
   | .recursive xs j is =>
     j < decl.ntypes ∧
     Judgment.TelWF J U Γ xs ∧
     Judgment.ArgsWF J U (xs.reverse ++ Γ) is
       (liftTel (Γ.length - decl.nparams + xs.length) 0 (decl.indicesOf j)) ∧
-    (∀ x ∈ xs, x.mentions decl.typeNames = false) ∧
+    Inputs marked decl Γ.length f xs j is ∧
     (∀ e ∈ is, e.mentions decl.typeNames = false) ∧
     J U Γ f.type (forallTel xs (decl.typeApp j (Γ.length - decl.nparams + xs.length) is))
       (.sort f.level)
 
 /-- The fields of a constructor, each in the context of the parameters and the fields before
 it. -/
-def FieldsWF (J : Judgment) (decl : InductDecl) : List Expr → List Field → Prop
-  | _, [] => True
-  | Γ, f :: fs => FieldWF J decl Γ f ∧ FieldsWF J decl (f.type :: Γ) fs
+def FieldsWF (J : Judgment) (decl : InductDecl) : List Expr → List Field → optParam Bool false → Prop
+  | _, [], _ => True
+  | Γ, f :: fs, marked =>
+    FieldWF J decl Γ f marked ∧ FieldsWF J decl (f.type :: Γ) fs marked
 
 /-- The container `C` is a declared type former of a block that `inEnv` reads as present, at
 that block's numbers of universe parameters and of parameters, with constructors named `ns`. -/
@@ -430,11 +435,12 @@ open Expr in
 type former's indices and not mentioning the block, and either parameter binders equal to the
 block's and a type, or, for an auxiliary type former, its container's constructor at the
 parameters taking these fields to this result. -/
-def CtorWF (J : Judgment) (decl : InductDecl) (d : Nat) (c : Constructor) : Prop :=
-  FieldsWF J decl decl.params.reverse c.fields ∧
+def CtorWF (J : Judgment) (decl : InductDecl) (d : Nat) (c : Constructor)
+    (marked : Bool := false) : Prop :=
+  FieldsWF J decl decl.params.reverse c.fields marked ∧
   Judgment.ArgsWF J decl.uvars ((c.fields.map (·.type)).reverse ++ decl.params.reverse) c.ret
     (liftTel c.fields.length 0 (decl.indicesOf d)) ∧
-  (∀ e ∈ c.ret, e.mentions decl.typeNames = false) ∧
+  ResultIndices marked decl d c ∧
   match decl.containerOf d with
   | none =>
     Judgment.TelDefEq J decl.uvars [] c.params decl.params ∧
@@ -447,11 +453,12 @@ def CtorWF (J : Judgment) (decl : InductDecl) (d : Nat) (c : Constructor) : Prop
 `inEnv` reads the blocks present there, and `JT` is the judgment of the environment extended by
 the block's type formers. A parameter telescope, well-formed type formers, and well-formed
 constructors once the type formers are declared. -/
-def WF (J : Judgment) (inEnv : InductDecl → Prop) (JT : Judgment) (decl : InductDecl) : Prop :=
+def WF (J : Judgment) (inEnv : InductDecl → Prop) (JT : Judgment) (decl : InductDecl)
+    (marked : Bool := false) : Prop :=
   0 < decl.norig ∧ (∀ t ∈ decl.types.drop decl.norig, t.container.isSome) ∧
   Judgment.TelWF J decl.uvars [] decl.params ∧
   (∀ t ∈ decl.types, TypeWF J inEnv decl t) ∧
-  ∀ dc ∈ decl.ctors, CtorWF JT decl dc.1 dc.2
+  ∀ dc ∈ decl.ctors, CtorWF JT decl dc.1 dc.2 marked
 
 /-- The containers of one group of auxiliary type formers: all declared type formers of a block, in
 their order, at the same levels and arguments. -/
@@ -463,6 +470,17 @@ either literally or after stripping head kernel type annotations (`optParam`, `a
 `outParam`, `semiOutParam`), mirroring `consume_type_annotations` in Lean's kernel. -/
 def ParamMatches (A A' : Expr) : Prop :=
   A = A' ∨ A = Expr.consumeTypeAnnotations A'
+
+/-- Every written occurrence in a public constructor has the shared
+universe and parameter prefix. This test precedes any erasure by
+reduction or specialization, independently of positivity. -/
+def RawUniform (decl : InductDecl) : Prop :=
+  ∀ dc ∈ decl.ctors, dc.1 < decl.norig →
+    Nested.uniform decl 0 (decl.ctorType dc.1 dc.2) = true
+
+instance {decl : InductDecl} : Decidable (RawUniform decl) := by
+  unfold RawUniform
+  infer_instance
 
 /-- **How a block is laid out**, apart from its typing.
 
@@ -489,6 +507,7 @@ structure LaidOut (inEnv : InductDecl → Prop) (decl : InductDecl) : Prop where
   once : ((decl.types.drop decl.norig).map (·.container)).Nodup
   nested : ∀ t ∈ decl.types.drop decl.norig, ∀ C ∈ t.container,
     C.args.any (·.mentions decl.typeNames) = true
+  uniform : RawUniform decl
 
 /-- `T` is written as products whose binder domains match `Δ` (literally or after stripping head
 kernel type annotations). -/
@@ -539,17 +558,20 @@ theorem parametersB_iff {decl : InductDecl} : parametersB decl = true ↔
   · next h => simp [h]
 
 /-- A block without auxiliary type formers is laid out when its parameters are written in the type
-of its first type former. -/
+of its first type former and the written constructor applications are uniform. -/
 theorem LaidOut.ordinary {inEnv : InductDecl → Prop} {decl : InductDecl}
-    (all : decl.norig = decl.types.length) (parameters : parametersB decl = true) :
+    (all : decl.norig = decl.types.length) (parameters : parametersB decl = true)
+    (uniform : RawUniform decl) :
     LaidOut inEnv decl := by
   have none : decl.types.drop decl.norig = [] := by rw [all, List.drop_length]
-  refine ⟨parametersB_iff.mp parameters, ⟨[], fun _ h => (nomatch h), ?_⟩, ?_, ?_⟩ <;> simp [none]
+  refine ⟨parametersB_iff.mp parameters, ⟨[], fun _ h => (nomatch h), ?_⟩, ?_, ?_, uniform⟩ <;>
+    simp [none]
 
 theorem LaidOut.mono {inEnv inEnv' : InductDecl → Prop} (hI : ∀ c, inEnv c → inEnv' c)
     {decl : InductDecl} (h : LaidOut inEnv decl) : LaidOut inEnv' decl :=
   let ⟨gs, present, same⟩ := h.groups
-  ⟨h.parameters, ⟨gs, fun g hg => ⟨hI _ (present g hg).1, (present g hg).2⟩, same⟩, h.once, h.nested⟩
+  ⟨h.parameters, ⟨gs, fun g hg => ⟨hI _ (present g hg).1, (present g hg).2⟩, same⟩,
+    h.once, h.nested, h.uniform⟩
 
 /-- **What was declared together is there together**: a block with a container `C` has, for every type
 former declared together with that of `C`, its application at the same levels and arguments. -/
@@ -588,8 +610,8 @@ theorem Judgment.ArgsWF.mono {U : Nat} {Γ : List Expr} :
   | _ :: _, _ :: _, ⟨h, h'⟩ => ⟨hJ _ _ _ _ _ h, Judgment.ArgsWF.mono h'⟩
   | [], _ :: _, h | _ :: _, [], h => h.elim
 
-theorem FieldWF.mono {decl : InductDecl} {Γ : List Expr} {f : Field} :
-    FieldWF J decl Γ f → FieldWF J' decl Γ f := by
+theorem FieldWF.mono {marked : Bool} {decl : InductDecl} {Γ : List Expr} {f : Field} :
+    FieldWF J decl Γ f marked → FieldWF J' decl Γ f marked := by
   unfold FieldWF
   intro ⟨h1, h2, h3, h4⟩
   refine ⟨h1, hJ _ _ _ _ _ h2, h3, ?_⟩
@@ -598,12 +620,12 @@ theorem FieldWF.mono {decl : InductDecl} {Γ : List Expr} {f : Field} :
   · obtain ⟨a, b, c, d, e, g⟩ := h4
     exact ⟨a, b.mono hJ, c.mono hJ, d, e, hJ _ _ _ _ _ g⟩
 
-theorem FieldsWF.mono {decl : InductDecl} : ∀ {Γ fs}, FieldsWF J decl Γ fs → FieldsWF J' decl Γ fs
+theorem FieldsWF.mono {marked : Bool} {decl : InductDecl} : ∀ {Γ fs}, FieldsWF J decl Γ fs marked → FieldsWF J' decl Γ fs marked
   | _, [], _ => trivial
   | _, _ :: _, ⟨h, h'⟩ => ⟨h.mono hJ, FieldsWF.mono h'⟩
 
-theorem CtorWF.mono {decl : InductDecl} {d : Nat} {c : Constructor} :
-    CtorWF J decl d c → CtorWF J' decl d c := by
+theorem CtorWF.mono {marked : Bool} {decl : InductDecl} {d : Nat} {c : Constructor} :
+    CtorWF J decl d c marked → CtorWF J' decl d c marked := by
   unfold CtorWF
   intro ⟨h1, h2, h3, h4⟩
   refine ⟨h1.mono hJ, h2.mono hJ, h3, ?_⟩
@@ -626,18 +648,18 @@ theorem TypeWF.mono {inEnv inEnv' : InductDecl → Prop} (hJ : ∀ U Γ e e' A, 
 end Mono
 
 /-- **The block check is monotone** in the judgments and in the reading of the environment. -/
-theorem WF.mono {J J' JT JT' : Judgment} {inEnv inEnv' : InductDecl → Prop}
+theorem WF.mono {marked : Bool} {J J' JT JT' : Judgment} {inEnv inEnv' : InductDecl → Prop}
     (hJ : ∀ U Γ e e' A, J U Γ e e' A → J' U Γ e e' A) (hI : ∀ c, inEnv c → inEnv' c)
     (hT : ∀ U Γ e e' A, JT U Γ e e' A → JT' U Γ e e' A) {decl : InductDecl} :
-    WF J inEnv JT decl → WF J' inEnv' JT' decl :=
+    WF J inEnv JT decl marked → WF J' inEnv' JT' decl marked :=
   fun ⟨h1, h2, h3, h4, h5⟩ =>
     ⟨h1, h2, h3.mono hJ, fun t ht => (h4 t ht).mono hJ hI, fun dc hdc => (h5 dc hdc).mono hT⟩
 
 /-- The block check depends on its arguments only pointwise. -/
-theorem WF.congr {J J' JT JT' : Judgment} {inEnv inEnv' : InductDecl → Prop}
+theorem WF.congr {marked : Bool} {J J' JT JT' : Judgment} {inEnv inEnv' : InductDecl → Prop}
     (hJ : ∀ U Γ e e' A, J U Γ e e' A ↔ J' U Γ e e' A) (hI : ∀ c, inEnv c ↔ inEnv' c)
     (hT : ∀ U Γ e e' A, JT U Γ e e' A ↔ JT' U Γ e e' A) {decl : InductDecl} :
-    WF J inEnv JT decl ↔ WF J' inEnv' JT' decl :=
+    WF J inEnv JT decl marked ↔ WF J' inEnv' JT' decl marked :=
   ⟨WF.mono (fun _ _ _ _ _ => (hJ _ _ _ _ _).mp) (fun _ => (hI _).mp)
       (fun _ _ _ _ _ => (hT _ _ _ _ _).mp),
     WF.mono (fun _ _ _ _ _ => (hJ _ _ _ _ _).mpr) (fun _ => (hI _).mpr)
@@ -718,7 +740,7 @@ theorem fieldWF_ofV {decl : VInductDecl} {vΓ : List VExpr} {f : VField} :
     (and_congr (by rw [InductDecl.resultLevel_ofV]; exact Iff.rfl) ?_))
   cases kind with
   | nonrecursive =>
-    simp only [Field.ofV, FieldKind.ofV, InductDecl.typeNames_ofV]
+    simp only [conflict, Bool.false_eq_true, ↓reduceIte, Field.ofV, FieldKind.ofV, InductDecl.typeNames_ofV]
     constructor
     · rintro ⟨A, hA, hm⟩
       obtain ⟨ve, vA, vs, he, rfl, hs, h⟩ := Judgment.image_map_ofV.mp hA
@@ -728,7 +750,7 @@ theorem fieldWF_ofV {decl : VInductDecl} {vΓ : List VExpr} {f : VField} :
     · rintro ⟨A, hA, hm⟩
       exact ⟨ofV A, (Judgment.image_ofV (A := .sort level)).mpr hA, by rwa [mentions_ofV]⟩
   | recursive xs j is =>
-    simp only [Field.ofV, FieldKind.ofV, InductDecl.ntypes_ofV, InductDecl.nparams_ofV,
+    simp only [Inputs, Bool.false_eq_true, ↓reduceIte, Field.ofV, FieldKind.ofV, InductDecl.ntypes_ofV, InductDecl.nparams_ofV,
       InductDecl.typeNames_ofV, InductDecl.indicesOf_ofV, List.length_map, ← List.map_reverse,
       ← List.map_append, ← map_ofV_liftTel, List.forall_mem_map, mentions_ofV,
       InductDecl.typeApp_ofV, ← ofV_forallTel]
@@ -802,7 +824,8 @@ theorem ctorWF_ofV {decl : VInductDecl} {d : Nat} {c : VConstructor} :
       Constructor.ret_ofV, List.length_map, ← List.map_reverse, ← List.map_append,
       ← map_ofV_liftTel]
     exact argsWF_ofV env
-  · simp only [Constructor.ret_ofV, List.forall_mem_map, mentions_ofV, InductDecl.typeNames_ofV]
+  · simp only [ResultIndices, Bool.false_eq_true, ↓reduceIte,
+      Constructor.ret_ofV, List.forall_mem_map, mentions_ofV, InductDecl.typeNames_ofV]
   · rw [InductDecl.containerOf_ofV]
     cases decl.containerOf d with
     | none =>
@@ -848,7 +871,8 @@ variable {J : Judgment}
 
 theorem FieldWF.strip_iff {decl : InductDecl} {Γ : List Expr} {f : Field} :
     FieldWF J decl.strip Γ f ↔ FieldWF J decl Γ f := by
-  simp only [FieldWF, InductDecl.uvars_strip, InductDecl.resultLevel_strip,
+  simp only [FieldWF, conflict, Inputs, Bool.false_eq_true, ↓reduceIte,
+    InductDecl.uvars_strip, InductDecl.resultLevel_strip,
     InductDecl.typeNames_strip, InductDecl.ntypes_strip, InductDecl.nparams_strip,
     InductDecl.indicesOf_strip, InductDecl.typeApp_strip]
 
@@ -870,7 +894,8 @@ theorem TypeWF.strip_iff {inEnv : InductDecl → Prop} {decl : InductDecl} {t : 
 theorem CtorWF.strip_iff {decl : InductDecl} {d : Nat} {c : Constructor} :
     CtorWF J decl.strip d c ↔ CtorWF J decl d c := by
   unfold CtorWF
-  simp only [FieldsWF.strip_iff, InductDecl.uvars_strip, InductDecl.params_strip,
+  simp only [FieldsWF.strip_iff, ResultIndices, Bool.false_eq_true, ↓reduceIte,
+    InductDecl.uvars_strip, InductDecl.params_strip,
     InductDecl.indicesOf_strip, InductDecl.typeNames_strip, InductDecl.containerOf_strip,
     InductDecl.ctorType_strip, InductDecl.ctorApp_strip, InductDecl.typeApp_strip]
 
@@ -1161,8 +1186,8 @@ theorem Judgment.ArgsWF.closed {U : Nat} {Γ : List Expr} (hΓ : TelClosed 0 Γ.
     · exact Judgment.ArgsWF.closed hΓ hs a' h'
   | [], _ :: _, h | _ :: _, [], h => h.elim
 
-theorem FieldsWF.scoped {decl : InductDecl} : ∀ {Γ : List Expr} {fs : List Field},
-    TelClosed 0 Γ.reverse → FieldsWF J decl Γ fs →
+theorem FieldsWF.scoped {marked : Bool} {decl : InductDecl} : ∀ {Γ : List Expr} {fs : List Field},
+    TelClosed 0 Γ.reverse → FieldsWF J decl Γ fs marked →
       InductDecl.FieldsScoped decl Γ.length fs ∧ TelClosed 0 ((fs.map (·.type)).reverse ++ Γ).reverse
   | _, [], hΓ, _ => ⟨trivial, by simpa using hΓ⟩
   | Γ, f :: fs, hΓ, ⟨⟨_, hty, _, hk⟩, hs⟩ => by
@@ -1179,8 +1204,8 @@ theorem FieldsWF.scoped {decl : InductDecl} : ∀ {Γ : List Expr} {fs : List Fi
 
 omit hJ in
 /-- **The block check over judgments whose judged terms are closed makes the data scoped.** -/
-theorem WF.scoped {J JT : Judgment} (hJ : J.Closed) (hT : JT.Closed) {inEnv : InductDecl → Prop}
-    {decl : InductDecl} (h : WF J inEnv JT decl) : InductDecl.Scoped decl := by
+theorem WF.scoped {marked : Bool} {J JT : Judgment} (hJ : J.Closed) (hT : JT.Closed) {inEnv : InductDecl → Prop}
+    {decl : InductDecl} (h : WF J inEnv JT decl marked) : InductDecl.Scoped decl := by
   obtain ⟨-, -, hpar, htypes, hctors⟩ := h
   have hp : TelClosed 0 decl.params := hpar.telClosed hJ (Γ := []) trivial
   have hpc : TelClosed 0 decl.params.reverse.reverse := by simpa using hp
@@ -1213,8 +1238,8 @@ theorem WF.scoped {J JT : Judgment} (hJ : J.Closed) (hT : JT.Closed) {inEnv : In
 omit hJ in
 /-- The check over a judgment whose judged terms are closed makes the types of the type formers'
 records closed; it reads only the judgment of the environment. -/
-theorem WF.typeInfos_closed {J JT : Judgment} (hJ : J.Closed) {inEnv : InductDecl → Prop}
-    {decl : InductDecl} (h : WF J inEnv JT decl) (isUnsafe : Bool) :
+theorem WF.typeInfos_closed {marked : Bool} {J JT : Judgment} (hJ : J.Closed) {inEnv : InductDecl → Prop}
+    {decl : InductDecl} (h : WF J inEnv JT decl marked) (isUnsafe : Bool) :
     ∀ ci ∈ typeInfos decl isUnsafe, ci.type.ClosedN 0 := by
   intro ci hci
   obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hci
@@ -1329,8 +1354,8 @@ theorem Judgment.ArgsWF.finite {U : Nat} {Γ : List Expr} : ∀ {as Δ : List Ex
     ⟨(U, Γ, a, a, A) :: cs, at_cons h hcs, List.mem_cons_self .., hw.mono ofList_le_cons⟩
   | [], _ :: _, h | _ :: _, [], h => h.elim
 
-theorem FieldWF.finite {decl : InductDecl} {Γ : List Expr} {f : Field}
-    (h : FieldWF J decl Γ f) : FinSupp (fun J => FieldWF J decl Γ f) J := by
+theorem FieldWF.finite {marked : Bool} {decl : InductDecl} {Γ : List Expr} {f : Field}
+    (h : FieldWF J decl Γ f marked) : FinSupp (fun J => FieldWF J decl Γ f marked) J := by
   obtain ⟨dom, type, level, kind⟩ := f
   cases kind with
   | nonrecursive =>
@@ -1353,8 +1378,8 @@ theorem FieldWF.finite {decl : InductDecl} {Γ : List Expr} {f : Field}
         (List.mem_append_right _ h)),
       hmx, hmi, List.mem_cons_of_mem _ (List.mem_cons_self ..)⟩
 
-theorem FieldsWF.finite {decl : InductDecl} : ∀ {Γ : List Expr} {fs : List Field},
-    FieldsWF J decl Γ fs → FinSupp (fun J => FieldsWF J decl Γ fs) J
+theorem FieldsWF.finite {marked : Bool} {decl : InductDecl} : ∀ {Γ : List Expr} {fs : List Field},
+    FieldsWF J decl Γ fs marked → FinSupp (fun J => FieldsWF J decl Γ fs marked) J
   | _, [], _ => ⟨[], (fun _ h => nomatch h), trivial⟩
   | _, _ :: _, ⟨h, h'⟩ =>
     let ⟨cs₁, hcs₁, hw₁⟩ := FieldWF.finite h
@@ -1379,8 +1404,8 @@ theorem TypeWF.finite {inEnv : InductDecl → Prop} {decl : InductDecl} {t : Ind
         Expr.appN (.const C.name C.levels) C.args, Expr.forallTel indices (.sort level)) :: cs₁,
       at_cons happ hcs₁, h1, h2, hw₁.mono ofList_le_cons, hl, List.mem_cons_self .., rest⟩
 
-theorem CtorWF.finite {decl : InductDecl} {d : Nat} {c : Constructor}
-    (h : CtorWF J decl d c) : FinSupp (fun J => CtorWF J decl d c) J := by
+theorem CtorWF.finite {marked : Bool} {decl : InductDecl} {d : Nat} {c : Constructor}
+    (h : CtorWF J decl d c marked) : FinSupp (fun J => CtorWF J decl d c marked) J := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   obtain ⟨cs₁, hcs₁, hw₁⟩ := h1.finite
   obtain ⟨cs₂, hcs₂, hw₂⟩ := h2.finite
@@ -1411,10 +1436,10 @@ theorem CtorWF.finite {decl : InductDecl} {d : Nat} {c : Constructor}
 omit J in
 /-- **The block check rests on finitely many judgments**: a block that passes the check over `J`
 and `JT` passes it over finite lists of instances of `J` and of `JT`. -/
-theorem WF.finite {J JT : Judgment} {inEnv : InductDecl → Prop} {decl : InductDecl}
-    (h : WF J inEnv JT decl) :
+theorem WF.finite {marked : Bool} {J JT : Judgment} {inEnv : InductDecl → Prop} {decl : InductDecl}
+    (h : WF J inEnv JT decl marked) :
     ∃ cs csT : List Claim, (∀ c ∈ cs, J.At c) ∧ (∀ c ∈ csT, JT.At c) ∧
-      WF (Judgment.ofList cs) inEnv (Judgment.ofList csT) decl := by
+      WF (Judgment.ofList cs) inEnv (Judgment.ofList csT) decl marked := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   have forall_finite : ∀ {α : Type} {K : Judgment} {P : Judgment → α → Prop}
       (mono : ∀ {K K' : Judgment}, (∀ U Γ e e' A, K U Γ e e' A → K' U Γ e e' A) →
@@ -1434,15 +1459,15 @@ theorem WF.finite {J JT : Judgment} {inEnv : InductDecl → Prop} {decl : Induct
   obtain ⟨cs₂, hcs₂, hw₂⟩ := forall_finite (P := fun K t => TypeWF K inEnv decl t)
     (fun hK _ h => h.mono hK fun _ h => h) decl.types fun t ht => (h4 t ht).finite
   obtain ⟨csT, hcsT, hwT⟩ := forall_finite (P := fun K (dc : Nat × Constructor) =>
-    CtorWF K decl dc.1 dc.2) (fun hK _ h => h.mono hK) decl.ctors fun dc hdc => (h5 dc hdc).finite
+    CtorWF K decl dc.1 dc.2 marked) (fun hK _ h => h.mono hK) decl.ctors fun dc hdc => (h5 dc hdc).finite
   exact ⟨cs₁ ++ cs₂, csT, at_append hcs₁ hcs₂, hcsT, h1, h2, hw₁.mono ofList_le_append_left,
     fun t ht => (hw₂ t ht).mono ofList_le_append_right fun _ h => h, hwT⟩
 
 /-- **The check over finitely many claims**, each an instance of the judgment, is the check over
 the judgment. -/
-theorem WF.of_claims {J JT : Judgment} {inEnv : InductDecl → Prop} {decl : InductDecl}
+theorem WF.of_claims {marked : Bool} {J JT : Judgment} {inEnv : InductDecl → Prop} {decl : InductDecl}
     {cs csT : List Claim} (hcs : ∀ c ∈ cs, J.At c) (hcsT : ∀ c ∈ csT, JT.At c)
-    (h : WF (Judgment.ofList cs) inEnv (Judgment.ofList csT) decl) : WF J inEnv JT decl :=
+    (h : WF (Judgment.ofList cs) inEnv (Judgment.ofList csT) decl marked) : WF J inEnv JT decl marked :=
   h.mono (of_ofList hcs) (fun _ h => h) (of_ofList hcsT)
 
 end Claims

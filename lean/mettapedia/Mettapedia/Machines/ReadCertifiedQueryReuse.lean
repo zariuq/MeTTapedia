@@ -261,6 +261,47 @@ theorem populate_recorded (family : Authority → Query → Program Key Value An
     Recorded family (populate family authority query store) :=
   Supported.populate_recorded _ _ _
 
+/-- Reusing the *whole certificate* for every query under another
+authority is possible exactly when the two interpretations have the
+same answers and ordered reads in every store. The forward direction
+uses the fact that the original store satisfies its own recorded reads.
+There is no assertion here that either reader has permission to run. -/
+theorem reissue_iff (family : Authority → Query → Program Key Value Answer)
+    (old new : Authority) :
+    (∀ entry : Entry Authority Query Key Value Answer,
+        entry.authority = old → Recorded family entry →
+          Recorded family { entry with authority := new }) ↔
+    ∀ q store, run store (family old q) = run store (family new q) := by
+  constructor
+  · intro issue q store
+    obtain ⟨⟨owner, other⟩, ownerEq, same⟩ :=
+      issue _ rfl (populate_recorded family old q store)
+    change new = owner at ownerEq
+    change run store (family old q) = run other (family owner q) at same
+    subst owner
+    have reads := run_agrees store (family old q)
+    rw [same] at reads
+    exact same.trans (run_eq_of_agrees other store _ reads).symm
+  · intro agree entry fromOld recorded
+    obtain ⟨⟨owner, before⟩, ownerEq, same⟩ := recorded
+    change entry.authority = owner at ownerEq
+    change entry.value = run before (family owner entry.key) at same
+    refine ⟨(new, before), rfl, ?_⟩
+    change entry.value = run before (family new entry.key)
+    rw [same, ← ownerEq, fromOld, agree]
+
+/-- An owner can issue another copy of a method under a fresh grant
+when the grant does not participate in resolving the query. -/
+theorem reissue_same_edition {Edition : Type*} (edition : Authority → Edition)
+    (resolve : Edition → Query → Program Key Value Answer)
+    {entry : Entry Authority Query Key Value Answer} (new : Authority)
+    (same : edition entry.authority = edition new)
+    (history : Recorded (fun a => resolve (edition a)) entry) :
+    Recorded (fun a => resolve (edition a)) { entry with authority := new } := by
+  apply (reissue_iff (fun a => resolve (edition a)) entry.authority new).mpr _ entry rfl history
+  intro q store
+  rw [same]
+
 def admissible [DecidableEq Authority] [DecidableEq Query] [DecidableEq Value]
     (authority : Authority) (query : Query) (store : Key → Value)
     (entry : Entry Authority Query Key Value Answer) : Bool :=
@@ -407,6 +448,26 @@ theorem different_query_recomputes :
 theorem unchanged_branch_reuses :
     reuse family 1 0 firstBranch (populate family 1 0 firstBranch) =
       (some (.inr 7), 0) := by decide
+
+/-- Two readers add the same two fields in opposite orders. Agreement
+on every answer does not justify moving the ordered evidence. -/
+def sumFields (reverse : Bool) (q : Nat) : Program Nat Nat Nat :=
+  let first := if reverse then q + 1 else q
+  let second := if reverse then q else q + 1
+  .read first (fun a => .read second (fun b => .pure (a + b)))
+
+theorem same_sum_different_reads :
+    (∀ q store, (run store (sumFields false q)).answer =
+      (run store (sumFields true q)).answer) ∧
+    ¬ (∀ entry : Entry Bool Nat Nat Nat Nat, entry.authority = false →
+      Recorded sumFields entry → Recorded sumFields { entry with authority := true }) := by
+  constructor
+  · intro q store
+    exact Nat.add_comm (store q) (store (q + 1))
+  · intro issue
+    have h := (reissue_iff sumFields false true).mp issue 0 id
+    have first := congrArg (fun obs => obs.reads.head?.map Prod.fst) h
+    exact (by decide : (some 0 : Option Nat) ≠ some 1) first
 
 /-- A no-read program still has a specific, governing meaning. -/
 def constantFamily (answer : Nat) (_authority _query : Nat) : Program Nat Nat Nat :=

@@ -58,7 +58,7 @@ theorem matchRelationArgs_bound_prefix_eq_of_stable
 /-- Read an exact single response to an ordered echo prefix. The supplied row
 check accounts for both the builtin and environment tuples. -/
 theorem premiseStepWithEnv_relationQuery_bound_reply_eq
-    {env : RelationEnv} {lang : LanguageDef} {seed : Bindings} {relation : String}
+    {env : RelationEnv} {lang : LanguageDef.Source} {seed : Bindings} {relation : String}
     {names : List String} {values : List Pattern} {argument reply : Pattern}
     (aligned : List.Forall₂ (fun name value => seed.lookup name = some value) names values)
     (rows :

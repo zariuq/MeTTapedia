@@ -142,7 +142,7 @@ theorem derived_processes_typed {free : FreeSortContext} {bound : List String} {
 termination_by sizeOf processes
 end
 
-def reflectiveWitness : LanguageDef.ReflectivePresentationWitness language
+def reflectiveWitness : LanguageDef.Source.ReflectivePresentationWitness language
     rhoReflectivePresentation.toReflectivePresentationDecl where
   quote := quoteRule
   drop := dropRule

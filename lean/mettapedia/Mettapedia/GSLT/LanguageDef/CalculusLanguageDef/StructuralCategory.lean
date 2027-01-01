@@ -16,7 +16,7 @@ The outer head of a judgment is a different namespace from the constructors
 inside its arguments.  `CalculusLanguageSymbols` records that distinction,
 and `mapJudgmentPattern` applies it structurally.  This makes the category a
 usable codomain for syntax-generating operations: transporting only the five
-ordinary `LanguageDef` rows is not enough to transport a generated type
+ordinary `LanguageDef.Source` rows is not enough to transport a generated type
 theory.
 -/
 
@@ -185,7 +185,7 @@ The ordinary language remains validated because its validation is a conjunct
 of calculus-language admission. -/
 def toValidatedLanguageDef (definition : ValidatedCalculusLanguageDef) :
     ValidatedLanguageDef :=
-  ⟨definition.1.toLanguageDef, by
+  ⟨definition.1.toSource, by
     have valid := definition.2
     unfold CalculusLanguageDef.isValid at valid
     simp only [Bool.and_eq_true] at valid
@@ -197,7 +197,7 @@ def toValidatedLanguageDef (definition : ValidatedCalculusLanguageDef) :
 @[simp] theorem toValidatedLanguageDef_language
     (definition : ValidatedCalculusLanguageDef) :
     definition.toValidatedLanguageDef.language =
-      definition.1.toLanguageDef :=
+      definition.1.toSource :=
   rfl
 
 end ValidatedCalculusLanguageDef
@@ -402,19 +402,19 @@ def judgment : JudgmentDecl :=
   { head := "calculus-structural-map:judgment", arity := 0 }
 
 def sourceDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "calculus-structural-map:source"
+  { toSource := LanguageDef.Source.empty "calculus-structural-map:source"
     judgments := [judgment] }
 
 def emptyDefinition : CalculusLanguageDef :=
-  { toLanguageDef := LanguageDef.empty "calculus-structural-map:empty" }
+  { toSource := LanguageDef.Source.empty "calculus-structural-map:empty" }
 
 private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
+    (LanguageDef.Source.empty name).validate = [] := by
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.Source.empty, LanguageDef.Source.typeNames]
 
 theorem source_valid : sourceDefinition.isValid = true := by
-  have validate : sourceDefinition.toLanguageDef.validate = [] := by
+  have validate : sourceDefinition.toSource.validate = [] := by
     exact emptyLanguage_validate _
   have uniqueHead :
       ["calculus-structural-map:judgment"].eraseDups.length = 1 := by
@@ -426,10 +426,10 @@ theorem source_valid : sourceDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid,
     CalculusLanguageDef.judgmentHeads,
     CalculusLanguageDef.ruleIds, uniqueHead,
-    LanguageDef.empty, Pattern.zipHead, Pattern.mapHead, Pattern.evalHead]
+    LanguageDef.Source.empty, Pattern.zipHead, Pattern.mapHead, Pattern.evalHead]
 
 theorem empty_valid : emptyDefinition.isValid = true := by
-  have validate : emptyDefinition.toLanguageDef.validate = [] := by
+  have validate : emptyDefinition.toSource.validate = [] := by
     exact emptyLanguage_validate _
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validate]

@@ -35,7 +35,7 @@ theorem objectList_member {elements : List Pattern} {element : Pattern}
 
 /-- Every independently typed and operationally permitted object occurrence
 admits a licensed witness with the same exact zipper, focus and binder sorts. -/
-theorem typedAt_licensed {language : LanguageDef} {free : FreeTypeContext}
+theorem typedAt_licensed {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {focus : Pattern} {context : OneHoleContext}
     {bound focusBound : List TypeExpr} {expected focusType : TypeExpr}
     (selected : TypedAt language free focus context bound expected focusBound focusType)

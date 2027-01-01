@@ -158,7 +158,7 @@ theorem not_canActivate_of_no_premise_evidence
 
 namespace Canary
 
-def language : LanguageDef := LanguageDef.empty "activation-canary"
+def language : LanguageDef.Source := LanguageDef.Source.empty "activation-canary"
 
 def missing : Premise :=
   .relationQuery "activation-canary:missing" []

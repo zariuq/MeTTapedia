@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermLanguageDef
 
 This module proves that every independent structural derivation of a target
 term shift, environment operation, variable-vector construction, lookup, or
-source-term translation has exactly one authored `LanguageDef` reduct.  The
+source-term translation has exactly one authored `LanguageDef.Source` reduct.  The
 relation below does not call the rewrite engine; the execution theorem is the
 bridge between the two independently defined authorities.
 -/

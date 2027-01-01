@@ -74,7 +74,7 @@ theorem strict_liftWeak (fragment : ∀ r ∈ rules, RangeRestrictedPositive r)
 
 end Lift
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {schemas : List (Tm × Tm)}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
 
 /-! ## The rows layer -/
 
@@ -227,7 +227,7 @@ theorem no_residue (compiled : compile language = .ok schemas) {a : Pattern} {M 
   exact lt_irrefl _ smaller'
 
 /-- **A language with an authored equation is refused**, by the existing refusal. -/
-theorem compile_refuses_equations {language : LanguageDef} (equations : language.equations ≠ []) :
+theorem compile_refuses_equations {language : LanguageDef.Source} (equations : language.equations ≠ []) :
     compile language = .error .staticEquations := by
   have notEmpty : language.equations.isEmpty = false := by
     cases isIs : language.equations with
@@ -236,7 +236,7 @@ theorem compile_refuses_equations {language : LanguageDef} (equations : language
   simp [compile, notEmpty]
 
 /-- **An accepted language has no authored equation and no algebra declaration.** -/
-theorem compile_equationFree {language : LanguageDef} {schemas : List (Tm × Tm)}
+theorem compile_equationFree {language : LanguageDef.Source} {schemas : List (Tm × Tm)}
     (compiled : compile language = .ok schemas) :
     language.equations = [] ∧ language.hasAlgebraDeclarations = false := by
   unfold compile at compiled
@@ -261,7 +261,7 @@ def swap : Equation where
   right := .apply "Choose" [.fvar "y", .fvar "x"]
 
 /-- The choice language with the equation that makes `Choose` commutative. -/
-def choiceSwap : LanguageDef := { choice with equations := [swap] }
+def choiceSwap : LanguageDef.Source := { choice with equations := [swap] }
 
 /-- **Control: with the equation the language is refused**; without it, it compiles. -/
 theorem choiceSwap_refused :

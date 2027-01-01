@@ -33,7 +33,7 @@ import all Init.Data.String.Pattern.Char
 /-!
 # Authored evidence-bearing definitional CNF generation
 
-This LanguageDef converts a definitionally named Skolem FOF matrix to clauses.
+This LanguageDef.Source converts a definitionally named Skolem FOF matrix to clauses.
 It traverses the definition and introduced-predicate ledgers in lockstep, so
 the arity and identity used to construct each defined atom come from the
 evidence already retained by naming.  A mismatch leaves the request
@@ -336,7 +336,7 @@ def rewrites : List RewriteRule :=
 
 theorem rewrite_count : rewrites.length = 14 := by decide
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofDefinitionalCnfGeneration"
   types := TptpFofDefinitionalCnfLanguageDef.language.types ++ [
     ("TptpFofCnfGeneration:VariablesResult" : TypeDecl),
@@ -475,7 +475,7 @@ private theorem constructorLabels_nodup :
   decide +kernel
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     exact RewriteValidationCertificate.validateRewrite_eq_nil

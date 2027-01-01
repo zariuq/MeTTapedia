@@ -23,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.UniversalAlgebra
 open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 
-def interpret? (language : LanguageDef) (model : Model (signature language) HSort)
+def interpret? (language : LanguageDef.Source) (model : Model (signature language) HSort)
     (key : Key) (arguments : List HSort) : Option HSort := do
   let operation ← operation? language key
   if length : arguments.length = (signature language).arity operation then
@@ -34,7 +34,7 @@ def interpret? (language : LanguageDef) (model : Model (signature language) HSor
 mutual
 
 /-- Independent evaluation of the original authored pattern. -/
-def evaluate? (language : LanguageDef) (names : List String)
+def evaluate? (language : LanguageDef.Source) (names : List String)
     (model : Model (signature language) HSort) (valuation : Nat → HSort) :
     Pattern → Option HSort
   | .bvar index => interpret? language model (.bound index) []
@@ -60,7 +60,7 @@ def evaluate? (language : LanguageDef) (names : List String)
             interpret? language model (.collection kind elements.length true)
               (values ++ [valuation index])
 
-def evaluateList? (language : LanguageDef) (names : List String)
+def evaluateList? (language : LanguageDef.Source) (names : List String)
     (model : Model (signature language) HSort) (valuation : Nat → HSort) :
     List Pattern → Option (List HSort)
   | [] => some []
@@ -69,7 +69,7 @@ def evaluateList? (language : LanguageDef) (names : List String)
 
 end
 
-theorem evaluate_assemble (language : LanguageDef) (model : Model (signature language) HSort)
+theorem evaluate_assemble (language : LanguageDef.Source) (model : Model (signature language) HSort)
     (valuation : Nat → HSort) (key : Key) (arguments : List (Term (signature language))) :
     (assemble? language key arguments).map (Term.evaluate model valuation) =
       interpret? language model key (arguments.map (Term.evaluate model valuation)) := by
@@ -83,7 +83,7 @@ theorem evaluate_assemble (language : LanguageDef) (model : Model (signature lan
     · simp [Term.evaluate, List.getElem_map]
     · rfl
 
-private theorem option_map_assemble (language : LanguageDef)
+private theorem option_map_assemble (language : LanguageDef.Source)
     (model : Model (signature language) HSort) (valuation : Nat → HSort) (key : Key)
     (arguments : Option (List (Term (signature language)))) :
     (arguments.bind (assemble? language key)).map (Term.evaluate model valuation) =
@@ -95,7 +95,7 @@ private theorem option_map_assemble (language : LanguageDef)
 mutual
 
 /-- The actual compiler agrees with the independently evaluated source tree. -/
-theorem encode_evaluate (language : LanguageDef) (names : List String)
+theorem encode_evaluate (language : LanguageDef.Source) (names : List String)
     (model : Model (signature language) HSort) (valuation : Nat → HSort) :
     (pattern : Pattern) →
       (encode language names pattern).map (Term.evaluate model valuation) =
@@ -149,7 +149,7 @@ theorem encode_evaluate (language : LanguageDef) (names : List String)
                 rw [List.map_append, List.map_cons, List.map_nil] at compared
                 simpa only [found, Option.map_some, Option.bind_some, Term.evaluate] using compared
 
-theorem encodeList_evaluate (language : LanguageDef) (names : List String)
+theorem encodeList_evaluate (language : LanguageDef.Source) (names : List String)
     (model : Model (signature language) HSort) (valuation : Nat → HSort) :
     (patterns : List Pattern) →
       (encodeList language names patterns).map (List.map (Term.evaluate model valuation)) =
@@ -163,7 +163,7 @@ theorem encodeList_evaluate (language : LanguageDef) (names : List String)
 
 end
 
-theorem source_evaluation_of_encoding (language : LanguageDef) (names : List String)
+theorem source_evaluation_of_encoding (language : LanguageDef.Source) (names : List String)
     (model : Model (signature language) HSort) (valuation : Nat → HSort)
     (pattern : Pattern) (term : Term (signature language))
     (encoded : encode language names pattern = some term) :
@@ -171,7 +171,7 @@ theorem source_evaluation_of_encoding (language : LanguageDef) (names : List Str
   rw [← encode_evaluate, encoded]
   rfl
 
-theorem encodeLaw_components (language : LanguageDef) (law : Law)
+theorem encodeLaw_components (language : LanguageDef.Source) (law : Law)
     (equation : Mettapedia.UniversalAlgebra.Equation (signature language))
     (encoded : encodeLaw language law = some equation) :
     unresolved language law = [] ∧
@@ -187,7 +187,7 @@ theorem encodeLaw_components (language : LanguageDef) (law : Law)
     exact ⟨complete, leftEncoded, rightEncoded⟩
   · cases encoded
 
-theorem encodeLaw_exists_of_no_diagnostics (language : LanguageDef) (law : Law)
+theorem encodeLaw_exists_of_no_diagnostics (language : LanguageDef.Source) (law : Law)
     (complete : unresolved language law = []) :
     ∃ equation, encodeLaw language law = some equation := by
   cases leftEncoded : encode language (law.context.map Prod.fst) law.left with
@@ -197,7 +197,7 @@ theorem encodeLaw_exists_of_no_diagnostics (language : LanguageDef) (law : Law)
     | none => simp [unresolved, rightEncoded] at complete
     | some right => exact ⟨(left, right), by simp [encodeLaw, complete, leftEncoded, rightEncoded]⟩
 
-def SourceLawHolds (language : LanguageDef) (law : Law)
+def SourceLawHolds (language : LanguageDef.Source) (law : Law)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) : Prop :=
   ∀ valuation, ∃ value,
     evaluate? language (law.context.map Prod.fst)
@@ -205,7 +205,7 @@ def SourceLawHolds (language : LanguageDef) (law : Law)
     evaluate? language (law.context.map Prod.fst)
       (Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.model _ vertex) valuation law.right = some value
 
-theorem encoded_law_source_iff (language : LanguageDef) (law : Law)
+theorem encoded_law_source_iff (language : LanguageDef.Source) (law : Law)
     (equation : Mettapedia.UniversalAlgebra.Equation (signature language))
     (encoded : encodeLaw language law = some equation)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) :
@@ -223,14 +223,14 @@ theorem encoded_law_source_iff (language : LanguageDef) (law : Law)
       source_evaluation_of_encoding _ _ _ _ _ _ leftEncoded, ?_⟩
     rw [source_evaluation_of_encoding _ _ _ _ _ _ rightEncoded, holds valuation]
 
-theorem complete_laws (language : LanguageDef) (laws : List Law)
+theorem complete_laws (language : LanguageDef.Source) (laws : List Law)
     (complete : (compileLaws language laws).diagnostics = [])
     (law : Law) (member : law ∈ laws) : unresolved language law = [] := by
   apply List.flatMap_eq_nil_iff.mp complete law member
 
 /-- A successful table check is exactly the universal interpretation of all
 original source laws; unsupported laws remain unresolved. -/
-theorem compiled_check_exact_source (language : LanguageDef) (laws : List Law)
+theorem compiled_check_exact_source (language : LanguageDef.Source) (laws : List Law)
     (vertex : Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter.Vertex (signature language)) :
     (compileLaws language laws).check? vertex = some true ↔
       (compileLaws language laws).diagnostics = [] ∧

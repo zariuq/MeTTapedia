@@ -157,7 +157,7 @@ def sorts (rows : List GrammarRule) : List String :=
   (rows.flatMap fun row => row.category :: row.params.filterMap fun
     | .simple _ (.base sort) => some sort | _ => none).eraseDups
 
-def grammar (profile : Profile) : LanguageDef := {
+def grammar (profile : Profile) : LanguageDef.Source := {
   name := if profile.dialect == .iso then "ISOPrologSentence" else "SWIPrologSentence"
   types := sorts (rows profile), terms := rows profile, equations := [], rewrites := [] }
 

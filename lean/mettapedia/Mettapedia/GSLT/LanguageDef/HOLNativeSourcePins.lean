@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.HOLSourceKernel
 /-!
 # Pinned native HOL kernel sources
 
-This module binds the source-scale HOL `LanguageDef` rule tables to exact
+This module binds the source-scale HOL `LanguageDef.Source` rule tables to exact
 upstream kernel artifacts.  The pins are source identities, not adequacy
 proofs: the latter must still relate generated generic derivations to an
 independent semantics of the selected primitive rules.

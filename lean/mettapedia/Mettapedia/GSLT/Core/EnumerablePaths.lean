@@ -85,7 +85,7 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax Engine PatternCode ReferenceStep
 
 theorem reference_paths_enumerable (env : RelationEnv) (relations : CodeComputable₂ env.tuples)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     EnumerableOnCodes (Relation.ReflTransGen (Fixed.Step env language)) :=
   paths_enumerable patternCode_injective'
     (next := fun n x => (stepsAt env language n x).map Prod.snd)
@@ -130,7 +130,7 @@ termination_by structural a => a
 end
 
 theorem witnessed_steps_enumerable (env : RelationEnv) (relations : CodeComputable₂ env.tuples)
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     EnumerableOnCodes (fun x (p : Witness × Pattern) => Fixed.StepValid env language x p.1 p.2) := by
   have inj : Function.Injective (code : Witness × Pattern → ℕ) := by
     rintro ⟨w,a⟩ ⟨v,b⟩ h

@@ -13,6 +13,11 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Exec
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SnapshotMaximal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.GroupedCursors
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OccurrenceScan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.BinderChoices
+public import Mettapedia.Machines.Cursor.JointForced
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SynchronousUpdate
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneActiveRow
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Runs
@@ -55,6 +60,22 @@ state, and compares the ways of choosing the bag.
   `Collect` (what completeness asks, and what a collect query can say).
 * **A maximal bag**: `Maximal` (`Bag.admitsMaximal_iff`, `MaximalControls.lone_not_maximal`).
   `MaximalOneExtension` relates hereditary admission to member-local guards and gives the one-key test.
+* At fixed entry states, `local_guards` in `SnapshotGuards`
+  projects information onto predicate, count and collection checks. In `SnapshotResources`
+  and `SnapshotSteps`, an exclusive take conflicts with another take or explicit read.
+  `Cut.Complete.any_bag` and `Cut.Complete.conflict_free` in `SnapshotMaximal` compare the
+  graph with arbitrary openings for a complete match identity. `Plan.component_product`
+  and `Plan.force` in `Machines.Cursor.JointChoices` separate the independent choices.
+* At open entries, `Separation.local_iff` treats checks before and after the tells.
+  `Table.product` compares the separate groups with every opening at the same cut.
+  `Centers.connected` justifies connecting users of a row through one taker.
+  `OccurrenceScan.partition_iff` computes these links from any ordering by occurrence
+  with takers first. The scan emits at most one link per remaining entry.
+  `no_inversion` suffices to skip sorting. `whole_iff` characterizes when the
+  entire input is the sole maximal choice, so no search is needed.
+  `Table.grouped` composes their enumeration with bounded, resumable cursors.
+  `Binder.choices` and `Binder.cannot_filter` distinguish two counts in the presence
+  of a contextual unknown under an abstraction.
 * **Unique**: `Unique` (`Bag.AdmitsUnique`; `Neighbour`: a private neighbour switches `every`, `unique` and
   maximal bags off and leaves the one-match firing admitted).
 * **The bag without members**: `EmptyBag`.

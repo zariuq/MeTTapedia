@@ -67,7 +67,7 @@ abbrev wholeCalculus : ParallelCalculus :=
   presentationCalculus (engineBasePremises absenceRelation) wholeStore .hashBag (rowCode (.sym 12))
 
 /-- Reachable success of a presentation is read up to its equations. -/
-theorem presentation_respects {base : BasePremiseEvaluator} {language : LanguageDef} {kind : CollType}
+theorem presentation_respects {base : BasePremiseEvaluator} {language : LanguageDef.Source} {kind : CollType}
     {ω t t' : Pattern} (same : EquationEquiv base language t t')
     (succeeds : (presentationCalculus base language kind ω).Succeeds t') :
     (presentationCalculus base language kind ω).Succeeds t := by

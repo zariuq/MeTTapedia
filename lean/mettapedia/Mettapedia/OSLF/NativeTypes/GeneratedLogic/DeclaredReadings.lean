@@ -76,7 +76,7 @@ inductive DeclaredStates where
 
 /-- **A language with the set reading it declares**, and where its native types range. -/
 structure DeclaredLanguage where
-  language : LanguageDef
+  language : LanguageDef.Source
   sets : SetReading := .either
   states : DeclaredStates := .terms
 
@@ -97,9 +97,9 @@ def pointOf (term : Pattern) : Pattern :=
   | _ => BagForms.sortBags term
 
 /-- Whether a language's rules have no premises. -/
-def premiseFree (language : LanguageDef) : Bool := language.rewrites.all fun rule => rule.premises.isEmpty
+def premiseFree (language : LanguageDef.Source) : Bool := language.rewrites.all fun rule => rule.premises.isEmpty
 
-theorem premises_nil_of_premiseFree {language : LanguageDef} (free : premiseFree language = true) :
+theorem premises_nil_of_premiseFree {language : LanguageDef.Source} (free : premiseFree language = true) :
     ∀ rule ∈ language.rewrites, rule.premises = [] := fun rule member => by
   simpa using List.all_eq_true.mp free rule member
 
@@ -285,7 +285,7 @@ variable (relEnv) in
 /-- **Either fires the rules at any presentation and reads each internal boundary at any presentation**: under the
 language's own labels, a step of either is a step of the reference relation at some presentation of the state, each
 internal boundary read modulo the set laws, to an equivalent of the target. -/
-theorem either_step_iff (language : LanguageDef) {label : StepLabel} (own : label.isContext = false)
+theorem either_step_iff (language : LanguageDef.Source) {label : StepLabel} (own : label.isContext = false)
     {source target : Pattern} :
     (eitherStructure relEnv language).step source label target ↔
       IsState source ∧ IsState target ∧ ∃ presentation, ObjectEquivalent relEnv language .syntax source presentation ∧
@@ -310,7 +310,7 @@ variable (relEnv) in
 /-- **Consume fires the rules at the canonical presentation and reads each internal boundary at the canonical
 presentation**: its steps are the reference relation's at the state, through canonical forms at every internal boundary,
 taken to canonical targets. -/
-theorem consume_step_iff (language : LanguageDef) {label : StepLabel} {source target : Pattern} :
+theorem consume_step_iff (language : LanguageDef.Source) {label : StepLabel} {source target : Pattern} :
     (consumeStructure relEnv language).step source label target ↔
       IsState source ∧ IsState target ∧ ∃ witness contractum,
         StepValid relEnv language source witness contractum (.presented fun term => [BagForms.sortBags term]) ∧
@@ -329,7 +329,7 @@ theorem isState_of_sortBags {term : Pattern} (state : IsState (BagForms.sortBags
 variable (relEnv) in
 /-- **A step of consume is a step of either**, in a language whose states are equivalent to their canonical forms: the
 canonical presentation of the state and of each internal boundary is one of the presentations either may read. -/
-theorem consume_either (language : LanguageDef)
+theorem consume_either (language : LanguageDef.Source)
     (equivalent : ∀ term, IsState term → ObjectEquivalent relEnv language .syntax term (BagForms.sortBags term))
     {label : StepLabel} (own : label.isContext = false) {source target : Pattern}
     (step : (consumeStructure relEnv language).step source label target) :

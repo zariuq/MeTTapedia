@@ -42,7 +42,7 @@ def operation (k : CollType) (label unit : String) : GrammarRule where
 def group (k : CollType) := operation k "Group" "Zero"
 def more (k : CollType) := operation k "More" "One"
 
-def theory (k : CollType) := LanguageDef.ofCore "Booleans" [.plain "Item"]
+def theory (k : CollType) := LanguageDef.Source.ofRows "Booleans" [.plain "Item"]
   [group k, more k, constant "Zero", constant "One"] [] []
 
 def zero : Pattern := .apply "Zero" []
@@ -92,10 +92,10 @@ theorem units :
 /-- A normalizer which only visits the contents of a wrapped bag cannot
 decide its singleton law, even when there is just one operation. -/
 theorem wrapped_singleton :
-    ∃ l : LanguageDef, BagTheory l (group .hashBag) (some "Zero") ∧
+    ∃ l : LanguageDef.Source, BagTheory l (group .hashBag) (some "Zero") ∧
       DerivedInstance l (anyOf .hashBag [one]) one ∧
       normalForm (some "Zero") (anyOf .hashBag [one]) ≠ normalForm (some "Zero") one := by
-  let l := LanguageDef.ofCore "Join" [.plain "Item"] [group .hashBag, constant "Zero", constant "One"] [] []
+  let l := LanguageDef.Source.ofRows "Join" [.plain "Item"] [group .hashBag, constant "Zero", constant "One"] [] []
   have laws : BagTheory l (group .hashBag) (some "Zero") := bagTheory_of_check (by decide +kernel)
   refine ⟨l,laws,derivedInstance_of_sorted (.singleton (bound := []) laws.bagAlgebraRule rfl ?_),?_⟩
   · exact .constructor (rule := constant "One") (.tail _ (.tail _ (.head _)))

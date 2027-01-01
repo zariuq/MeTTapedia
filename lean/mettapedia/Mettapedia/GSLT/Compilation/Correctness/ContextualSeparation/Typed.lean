@@ -43,13 +43,13 @@ open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars instantiateBVarAt
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (argumentsHaveTypes_join isObjectPatternList_iff)
 
-variable {lang : LanguageDef}
+variable {lang : LanguageDef.Source}
 
 /-! ## Programs -/
 
 /-- **A program of a sort**: an object pattern typed at the sort with no free variable and no
 binder in scope. -/
-def Program (lang : LanguageDef) (sort : String) (p : Pattern) : Prop :=
+def Program (lang : LanguageDef.Source) (sort : String) (p : Pattern) : Prop :=
   isObjectPattern p = true ∧ HasType lang FreeTypeContext.empty [] p (.base sort)
 
 /-- A program is ground: no free variable, no collection rest and no loose index. -/
@@ -58,7 +58,7 @@ theorem Program.ground {sort : String} {p : Pattern} (program : Program lang sor
   HasType.empty_isGroundAt program.2 program.1 program.2.isWellScopedAt
 
 /-- The executable test for being a program. -/
-def checkProgram (lang : LanguageDef) (sort : String) (p : Pattern) : Bool :=
+def checkProgram (lang : LanguageDef.Source) (sort : String) (p : Pattern) : Bool :=
   isObjectPattern p && checkHasType lang FreeTypeContext.empty [] p (.base sort)
 
 theorem checkProgram_iff {sort : String} {p : Pattern} :
@@ -138,7 +138,7 @@ theorem directElement_eq_some {expected element : TypeExpr} {kind : CollType}
 the hole takes programs of sort `hole`, the context has type `expected` under the binders `Γ`,
 every frame on the path is a slot of a declared constructor, and every other argument is an
 object pattern typed at its slot under the binders above it. -/
-def checkContext (lang : LanguageDef) :
+def checkContext (lang : LanguageDef.Source) :
     List TypeExpr → String → TypeExpr → OneHoleContext → Bool
   | _, hole, expected, .hole => expected == .base hole
   | Γ, hole, expected, .apply label before inner after =>
@@ -631,7 +631,7 @@ theorem binder_slot_without_binder :
 
 /-- A presentation with a binder telescope, a collection beside another parameter and an
 ordered collection without collection laws. -/
-def shapes : LanguageDef where
+def shapes : LanguageDef.Source where
   name := "Shapes"
   types := ["Proc", "Name"]
   terms := [

@@ -28,7 +28,7 @@ open ConversionReads (Ports Firing)
 
 namespace Law
 
-variable {notationLanguage l lang : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {notationLanguage l lang : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
   (v : Visit notationLanguage R) (side : Orientation) (policy : Columns)
   (judge : Typing) (Γ : List TypeExpr) (s t : Pattern) (d : Receipt)
   (env : RelationEnv) (S : Sites lang) (T : Theory) (gs : List (Tree S.Site))
@@ -68,7 +68,7 @@ theorem identity_iff (ws : List Witness) (ids : List S.Site) :
     obtain ⟨trees,checked,witnesses,last,sites⟩ := (identity_sequence ..).mpr ports
     exact ⟨trees,⟨f,computed,typed,replace _ ⟨checked,last⟩⟩,witnesses,sites⟩
 
-private def recorded (lang : LanguageDef) (p : Ports) : ResolvedEquations.Use.Tests :=
+private def recorded (lang : LanguageDef.Source) (p : Ports) : ResolvedEquations.Use.Tests :=
   fun ts initial final =>
     Nonempty (ConversionReads.BodyTrace lang ts initial final p) ∧ (ts.isEmpty → p = .nil)
 

@@ -128,7 +128,7 @@ theorem WeakEvaluator.not_hostedBy_of_unboundedBranching {base : BasePremiseEval
 /-- At the empty space, an evaluator that reads its subject through the
 matches at the root gives every subject as many answers. -/
 theorem ReadsRootMatches.emptySpace_length {base : BasePremiseEvaluator}
-    (reads : ReadsRootMatches base) (lang : LanguageDef) (subject other : Pattern) :
+    (reads : ReadsRootMatches base) (lang : LanguageDef.Source) (subject other : Pattern) :
     (base lang [("subject", subject), ("space", emptySpace)] runPremise).length =
       (base lang [("subject", other), ("space", emptySpace)] runPremise).length := by
   obtain ⟨answers, byRun, through⟩ := reads
@@ -188,7 +188,7 @@ theorem matchingEvaluator_readsRootMatches : ReadsRootMatches matchingEvaluator 
 /-- The evaluator of a listing answers nothing at a subject that is no
 numeral. -/
 theorem stepEvaluator_bvar {Source : Type} (code : Source → Nat) (next : Source → List Source)
-    (lang : LanguageDef) (space : Pattern) :
+    (lang : LanguageDef.Source) (space : Pattern) :
     stepEvaluator code next lang [("subject", .bvar 0), ("space", space)] runPremise = [] := by
   show stepAnswers code next _ (.fvar "subject") "answer" = []
   unfold stepAnswers
@@ -203,7 +203,7 @@ theorem stepEvaluator_bvar {Source : Type} (code : Source → Nat) (next : Sourc
 
 /-- At the numeral of a term with a step it answers. -/
 theorem stepEvaluator_numeral_ne_nil {source : GSLT.{0}} (listing : StepListing source)
-    {term reduct : source.Term} (moved : source.rewrites term reduct) (lang : LanguageDef)
+    {term reduct : source.Term} (moved : source.rewrites term reduct) (lang : LanguageDef.Source)
     (space : Pattern) :
     stepEvaluator listing.code listing.next lang
       [("subject", numeral (listing.code term)), ("space", space)] runPremise ≠ [] := by
@@ -274,7 +274,7 @@ theorem determinedEvaluator_not_readsRootMatches : ¬ ReadsRootMatches determine
 of the sequence of a term, with the reduct at that place. -/
 theorem spellingEvaluator_spelled {source : GSLT.{0}} (enumeration : StepEnumeration source)
     {term next : source.Term} {depth : Nat} (found : enumeration.reduct term depth = some next)
-    (lang : LanguageDef) (space : Pattern) :
+    (lang : LanguageDef.Source) (space : Pattern) :
     spellingEvaluator enumeration.code enumeration.reduct lang
       [("subject", spelledAtom depth (enumeration.code term)), ("space", space)] runPremise ≠ [] := by
   have answered : (("answer", spelledAtom 0 (enumeration.code next)) ::
@@ -294,7 +294,7 @@ theorem spellingEvaluator_spelled {source : GSLT.{0}} (enumeration : StepEnumera
 
 /-- It answers nothing at a subject that is no spelled atom. -/
 theorem spellingEvaluator_bvar {Source : Type} (code : Source → Nat)
-    (reduct : Source → Nat → Option Source) (lang : LanguageDef) (space : Pattern) :
+    (reduct : Source → Nat → Option Source) (lang : LanguageDef.Source) (space : Pattern) :
     spellingEvaluator code reduct lang [("subject", .bvar 0), ("space", space)] runPremise = [] := by
   show spellingAnswers code reduct _ (.fvar "subject") "answer" = []
   unfold spellingAnswers

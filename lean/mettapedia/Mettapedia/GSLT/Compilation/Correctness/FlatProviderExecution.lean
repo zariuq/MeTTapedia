@@ -26,7 +26,7 @@ def witness (x y : Pattern) : Witness :=
   let b := [("y",y),("x",x)]
   .rule 10 b [.base b]
 
-def run (r : CollectionRepresentation) (l : LanguageDef) (x y : Pattern) :=
+def run (r : CollectionRepresentation) (l : LanguageDef.Source) (x y : Pattern) :=
   checkStep env l (subject r x y) (witness x y)
 
 def results (r : CollectionRepresentation) (good bad : Pattern)

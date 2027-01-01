@@ -29,7 +29,7 @@ open CollectionViews (Choice)
 
 namespace CarrierChoices
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 theorem recover_possible {p : Position} {x y : Choice l}
     (read : recoverAt l p x = some y) : possible l p y := by
@@ -72,11 +72,11 @@ namespace ResolvedCollections
 
 open CarrierChoices (Position possible restore store)
 
-variable {l : LanguageDef}
+variable {l : LanguageDef.Source}
 
 /-- The declaration fixes which sites need a carrier. Earlier formation
 choices can also supply the expected sorts at some of these sites. -/
-structure Occurrence (l : LanguageDef) where
+structure Occurrence (l : LanguageDef.Source) where
   position : Fin l.rewrites.length
   places : List Position
   shape : places.map Prod.fst = CollectionViews.kinds (body (l.rewrites.get position))
@@ -88,7 +88,7 @@ def openAt (i : Fin l.rewrites.length) : Occurrence l where
   places := (CollectionViews.kinds (body (l.rewrites.get i))).map (·,none)
   shape := by simp [Function.comp_def]
 
-variable (base : LanguageDef) (a : Occurrence l)
+variable (base : LanguageDef.Source) (a : Occurrence l)
 
 abbrev Labels := {xs : List (Choice base) // List.Forall₂ (possible base) a.places xs}
 

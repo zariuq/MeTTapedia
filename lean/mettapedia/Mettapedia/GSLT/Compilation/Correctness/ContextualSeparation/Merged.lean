@@ -136,7 +136,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## The language with a logged message and the merge -/
 
 /-- The language of `CommLog`, as module elaboration computes it. -/
-def logLanguage : LanguageDef := module_language_view% CommLog.language.toOption
+def logLanguage : LanguageDef.Source := module_language_view% CommLog.language.toOption
 
 theorem logLanguage_loaded : CommLog.language.toOption = some logLanguage := by kernel_reflexivity
 

@@ -85,14 +85,14 @@ theorem previous_runtime_agreement :
     | false => rfl
     | true => simp [retainedCallDeclaration, result] at fresh
 
-theorem interpreted_has_returns (host : Effects.State) (language : LanguageDef)
+theorem interpreted_has_returns (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) :
     PureReturns interpretedRuntime [] host (schemaCall language free bound pattern expected) host
       (Effects.boolean (RestAwareTyping.checkSchemaHasType language
         (WellSorted.FreeTypeContext.ofList free) bound pattern expected)) :=
   has_returns interpretedRuntime interpreted_runtime_agreement host language free pattern bound expected
 
-theorem interpreted_has_sufficient_fuel (host : Effects.State) (language : LanguageDef)
+theorem interpreted_has_sufficient_fuel (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) :
     ∃ fuel, Eval.run interpretedRuntime fuel
       {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =
@@ -100,7 +100,7 @@ theorem interpreted_has_sufficient_fuel (host : Effects.State) (language : Langu
         (WellSorted.FreeTypeContext.ofList free) bound pattern expected)] [] [] :=
   has_sufficient_fuel interpretedRuntime interpreted_runtime_agreement host language free bound pattern expected
 
-theorem interpreted_completed_iff (host after : Effects.State) (language : LanguageDef)
+theorem interpreted_completed_iff (host after : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (answers input output : List Atom) :
     (∃ fuel, Eval.run interpretedRuntime fuel
@@ -111,7 +111,7 @@ theorem interpreted_completed_iff (host after : Effects.State) (language : Langu
   completed_iff interpretedRuntime interpreted_runtime_agreement host after language free bound pattern expected
     answers input output
 
-theorem interpreted_true_iff (host : Effects.State) (language : LanguageDef)
+theorem interpreted_true_iff (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) :
     (∃ fuel, Eval.run interpretedRuntime fuel
       {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =
@@ -119,7 +119,7 @@ theorem interpreted_true_iff (host : Effects.State) (language : LanguageDef)
       RestAwareTyping.checkSchemaHasType language (WellSorted.FreeTypeContext.ofList free) bound pattern expected = true :=
   completed_true_iff interpretedRuntime interpreted_runtime_agreement host language free bound pattern expected
 
-theorem interpreted_true_source_typed (host : Effects.State) (language : LanguageDef)
+theorem interpreted_true_source_typed (host : Effects.State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr)
     (completed : ∃ fuel, Eval.run interpretedRuntime fuel
       {state := host, control := .evaluate [] (schemaCall language free bound pattern expected)} =

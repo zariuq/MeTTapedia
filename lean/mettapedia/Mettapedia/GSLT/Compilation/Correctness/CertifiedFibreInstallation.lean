@@ -116,7 +116,7 @@ theorem selected_blocks : i.stage.family.family.contents = i.blocks := by
   obtain ⟨_,_,eq⟩ := Option.map_eq_some_iff.mp read
   exact congrArg Example.Snapshot.blocks eq.symm
 
-def setup (l : LanguageDef) : Steps :=
+def setup (l : LanguageDef.Source) : Steps :=
   ⟨i.blocks.flatMap Blocks.declarations,i.blocks.flatMap Blocks.inferences,.empty,l,.presentation⟩
 
 theorem setup_eq : selectedSteps i.stage .empty = i.setup i.stage.definition := by

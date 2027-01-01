@@ -83,7 +83,7 @@ def appCongRRule : RewriteRule :=
 
 /-- All four Chapter 7 lambda reductions in one executable authored
 language. Existing Beta and LamCong retain their former rule positions. -/
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { Mettapedia.GSLT.Examples.ScopedLamCongExecution.language with
     «rewrites» :=
       [Mettapedia.GSLT.Examples.ScopedLamCongExecution.betaRule,
@@ -122,11 +122,11 @@ theorem authored_binding_declarations_valid :
     appCongRSpec, appCongLStep, appCongRStep,
     Mettapedia.GSLT.Examples.ScopedLamCongExecution.language,
     Mettapedia.GSLT.Examples.ScopedPremiseAuthoring.lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
+    LanguageDef.Source.resolveNullaryPatterns, LanguageDef.Source.resolveNullaryWith,
+    LanguageDef.Source.nullaryLabels, LanguageDef.Source.ofRows,
     admittedFor, dependencySortsDeclared, occurrenceDepthAtSite?,
     siteBinderDepth?, sitePattern?, occurrenceDepthAt?, quantifiedBody?,
-    dependencies?, LanguageDef.typeNames, termType]
+    dependencies?, LanguageDef.Source.typeNames, termType]
   decide +kernel
 
 /-- Both application premises elaborate to explicitly sorted, empty-local-

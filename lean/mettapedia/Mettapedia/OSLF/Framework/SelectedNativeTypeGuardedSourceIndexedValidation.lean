@@ -56,15 +56,15 @@ theorem constructor_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (term : GrammarRule)
     (membership : term ∈ (Target demand separated profile).terms) :
     languageHasConstructorArity
-      (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource
       term.label term.params.length = true := by
   unfold languageHasConstructorArity
-  rw [LanguageDef.filter_terms_by_label_eq_singleton _ term
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ languageValid)
+  rw [LanguageDef.Source.filter_terms_by_label_eq_singleton _ term
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ languageValid)
     membership]
   simp
 
@@ -314,10 +314,10 @@ theorem universeCode_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     {carrier : String} (membership : carrier ∈ retainedCarrierNames demand)
     (code : CarrierUniverseSignature.Code) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+    languageHasConstructorArity (Target demand separated profile).toSource
       (CarrierUniverseSignature.label code carrier) 0 = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
     (CarrierUniverseSignature.rule code carrier)
@@ -329,9 +329,9 @@ theorem variableClaim_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     {carrier : String} (membership : carrier ∈ retainedCarrierNames demand) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+    languageHasConstructorArity (Target demand separated profile).toSource
       (ContextualCarrierClaims.claimLabel .variable carrier) 1 = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
     (ContextualCarrierClaims.variableClaimTerm carrier)
@@ -344,9 +344,9 @@ theorem typingClaim_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     {carrier : String} (membership : carrier ∈ retainedCarrierNames demand) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+    languageHasConstructorArity (Target demand separated profile).toSource
       (ContextualCarrierClaims.claimLabel .typing carrier) 2 = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
     (ContextualCarrierClaims.typingClaimTerm carrier)
@@ -359,8 +359,8 @@ theorem emptyContext_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = []) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource.validate = []) :
+    languageHasConstructorArity (Target demand separated profile).toSource
       ContextualInference.emptyContextTerm.label 0 = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
     ContextualInference.emptyContextTerm
@@ -372,8 +372,8 @@ theorem extendContext_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = []) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource.validate = []) :
+    languageHasConstructorArity (Target demand separated profile).toSource
       ContextualInference.extendContextTerm.label 2 = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
     ContextualInference.extendContextTerm
@@ -385,9 +385,9 @@ theorem familyApplication_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+    languageHasConstructorArity (Target demand separated profile).toSource
       (auxiliaryLabel .familyApplication slot.val)
       ((bindingsAt demand slot).length + 1) = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
@@ -400,9 +400,9 @@ theorem modal_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+    languageHasConstructorArity (Target demand separated profile).toSource
       (SelectedModalNaming.label slot.val)
       ((bindingsAt demand slot).length + 1) = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
@@ -423,8 +423,8 @@ theorem contextCode_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = []) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource.validate = []) :
+    languageHasConstructorArity (Target demand separated profile).toSource
       ContextualInferenceCanonicalContext.contextCodeTerm.label 1 = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
     ContextualInferenceCanonicalContext.contextCodeTerm
@@ -436,10 +436,10 @@ theorem authoredVariableClaim_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand)
     (binding : SelectedNativeTypeAuthoredVariableClaim.Binding demand slot) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+    languageHasConstructorArity (Target demand separated profile).toSource
       (SelectedNativeTypeAuthoredVariableClaim.Naming.label
         slot.val binding.val) 1 = true := by
   have admitted := constructor_has_arity demand separated profile languageValid
@@ -452,11 +452,11 @@ theorem guardClaim_has_arity {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand)
     (premise : Fin
       (SelectedNativeTypeBoundRelationClaim.viewsAt profile slot).length) :
-    languageHasConstructorArity (Target demand separated profile).toLanguageDef
+    languageHasConstructorArity (Target demand separated profile).toSource
       (SelectedNativeTypeBoundRelationClaim.Naming.label slot.val premise.val)
       (SelectedNativeTypeBoundRelationClaim.authoredArguments
         profile slot premise).length = true := by
@@ -475,10 +475,10 @@ theorem sortCode_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     {carrier : String} (membership : carrier ∈ retainedCarrierNames demand)
     (code : CarrierUniverseSignature.Code) :
-    FixedPatternAdmission (Target demand separated profile).toLanguageDef
+    FixedPatternAdmission (Target demand separated profile).toSource
       (sortCode carrier code) := by
   apply FixedPatternAdmission.apply
   · simpa [sortCode] using
@@ -492,11 +492,11 @@ theorem modalType_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) (family : Pattern)
     (familyFixed : FixedPatternAdmission
-      (Target demand separated profile).toLanguageDef family) :
-    FixedPatternAdmission (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource family) :
+    FixedPatternAdmission (Target demand separated profile).toSource
       (modalType demand slot family) := by
   apply FixedPatternAdmission.apply
   · simpa [modalType, relyTypes] using
@@ -516,11 +516,11 @@ theorem authoredFamilyApplication_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) (family : Pattern)
     (familyFixed : FixedPatternAdmission
-      (Target demand separated profile).toLanguageDef family) :
-    FixedPatternAdmission (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource family) :
+    FixedPatternAdmission (Target demand separated profile).toSource
       (authoredFamilyApplication demand slot family) := by
   apply FixedPatternAdmission.apply
   · simpa [authoredFamilyApplication, authoredRelyValues,
@@ -539,10 +539,10 @@ theorem guardedAuthoredVariableClaims_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
     ∀ formula ∈ guardedAuthoredVariableClaims demand slot,
-      FixedPatternAdmission (Target demand separated profile).toLanguageDef
+      FixedPatternAdmission (Target demand separated profile).toSource
         formula := by
   intro formula membership
   rw [guardedAuthoredVariableClaims,
@@ -562,10 +562,10 @@ theorem authoredRelyVariableClaims_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
     ∀ formula ∈ authoredRelyVariableClaims demand slot,
-      FixedPatternAdmission (Target demand separated profile).toLanguageDef
+      FixedPatternAdmission (Target demand separated profile).toSource
         formula := by
   intro formula membership
   rw [authoredRelyVariableClaims, List.mem_ofFn] at membership
@@ -581,10 +581,10 @@ theorem authoredRelyTypingClaims_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
     ∀ formula ∈ authoredRelyTypingClaims demand slot,
-      FixedPatternAdmission (Target demand separated profile).toLanguageDef
+      FixedPatternAdmission (Target demand separated profile).toSource
         formula := by
   intro formula membership
   rw [authoredRelyTypingClaims, List.mem_ofFn] at membership
@@ -601,7 +601,7 @@ theorem relySortPremises_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
     ∀ sequent ∈
         SelectedNativeTypeSourceIndexedIntroduction.relySortPremises
@@ -632,7 +632,7 @@ theorem authoredResultSortPremise_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
     FixedSequentAdmission (Target demand separated profile)
       (authoredResultSortPremise demand slot) := by
@@ -665,11 +665,11 @@ structure TargetOccurrenceAdmission {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (slot : Occurrence demand) : Prop where
-  source : FixedPatternAdmission (Target demand separated profile).toLanguageDef
+  source : FixedPatternAdmission (Target demand separated profile).toSource
     (authoredSource demand slot)
-  target : FixedPatternAdmission (Target demand separated profile).toLanguageDef
+  target : FixedPatternAdmission (Target demand separated profile).toSource
     (authoredTarget demand slot)
-  focus : FixedPatternAdmission (Target demand separated profile).toLanguageDef
+  focus : FixedPatternAdmission (Target demand separated profile).toSource
     (authoredFocus demand slot)
 
 /-- One coherent target admission for the complete ordered authored guard
@@ -682,7 +682,7 @@ structure TargetGuardAdmission {source : ValidatedLanguageDef}
     (slot : Occurrence demand) : Prop where
   claim : ∀ premise : Fin
       (SelectedNativeTypeBoundRelationClaim.viewsAt profile slot).length,
-    FixedPatternAdmission (Target demand separated profile).toLanguageDef
+    FixedPatternAdmission (Target demand separated profile).toSource
       (SelectedNativeTypeBoundRelationClaim.authoredClaim profile slot premise)
 
 theorem authoredGuardClaims_fixed {source : ValidatedLanguageDef}
@@ -692,7 +692,7 @@ theorem authoredGuardClaims_fixed {source : ValidatedLanguageDef}
     (slot : Occurrence demand)
     (admission : TargetGuardAdmission demand separated profile slot) :
     ∀ formula ∈ authoredGuardClaims profile slot,
-      FixedPatternAdmission (Target demand separated profile).toLanguageDef
+      FixedPatternAdmission (Target demand separated profile).toSource
         formula := by
   intro formula membership
   unfold authoredGuardClaims
@@ -705,8 +705,8 @@ theorem emptyContext_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = []) :
-    FixedPatternAdmission (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource.validate = []) :
+    FixedPatternAdmission (Target demand separated profile).toSource
       (ContextualInference.encodeContext .empty) := by
   apply FixedPatternAdmission.apply
   · simpa [ContextualInference.encodeContext] using
@@ -719,7 +719,7 @@ theorem canonicalContextPremise_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (name : String) :
     FixedSequentAdmission (Target demand separated profile)
       (ContextualInferenceCanonicalContext.premise name) := by
@@ -740,7 +740,7 @@ theorem formationConclusion_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand) :
     FixedSequentAdmission (Target demand separated profile)
       (SelectedNativeTypeGuardedSourceIndexedIntroduction.formationRule
@@ -764,7 +764,7 @@ theorem guardedIntroductionBody_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand)
     (target : TargetOccurrenceAdmission demand separated profile slot)
     (guard : TargetGuardAdmission demand separated profile slot) :
@@ -804,7 +804,7 @@ theorem guardedIntroductionConclusion_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (slot : Occurrence demand)
     (target : TargetOccurrenceAdmission demand separated profile slot)
     (guard : TargetGuardAdmission demand separated profile slot) :
@@ -838,7 +838,7 @@ theorem universeAxiom_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     {carrier : String} (membership : carrier ∈ retainedCarrierNames demand) :
@@ -866,10 +866,10 @@ theorem canonicalContextSequent_fixed {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (wire : Pattern)
     (wireFixed : FixedPatternAdmission
-      (Target demand separated profile).toLanguageDef wire) :
+      (Target demand separated profile).toSource wire) :
     FixedSequentAdmission (Target demand separated profile)
       (ContextualInferenceCanonicalContext.sequent wire) := by
   refine
@@ -889,7 +889,7 @@ theorem liftTypingRule_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     {carrier : String} (membership : carrier ∈ retainedCarrierNames demand) :
@@ -914,7 +914,7 @@ theorem liftTypingRule_validIn {source : ValidatedLanguageDef}
     rw [typingJudgment_lookup demand separated profile headsNodup membership]
     simp [fixedConstructorListsValid, fixedConstructorsValid]
   have claimFixed := FixedPatternAdmission.typingClaim
-    (Target demand separated profile).toLanguageDef carrier
+    (Target demand separated profile).toSource carrier
     (.fvar "term") (.fvar "type")
     (typingClaim_has_arity demand separated profile languageValid membership)
     (FixedPatternAdmission.fvar _ _)
@@ -949,7 +949,7 @@ theorem universeAxioms_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (carriers : List String)
@@ -967,7 +967,7 @@ theorem bridgeRules_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (carriers : List String)
@@ -998,7 +998,7 @@ theorem canonicalContextNil_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup) :
     RuleSchema.isValidIn (Target demand separated profile)
@@ -1018,7 +1018,7 @@ theorem canonicalContextCons_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup) :
     RuleSchema.isValidIn (Target demand separated profile)
@@ -1028,7 +1028,7 @@ theorem canonicalContextCons_validIn {source : ValidatedLanguageDef}
     (canonicalContextPremise_fixed demand separated profile languageValid
       "tail")
   have extendedFixed : FixedPatternAdmission
-      (Target demand separated profile).toLanguageDef
+      (Target demand separated profile).toSource
       (.apply ContextualInference.extendContextTerm.label
         [.fvar "formula", .fvar "tail"]) := by
     apply FixedPatternAdmission.apply
@@ -1050,7 +1050,7 @@ theorem canonicalContextRules_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup) :
     ContextualInferenceCanonicalContext.extension.newRules.all
@@ -1066,7 +1066,7 @@ theorem signatureRules_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup) :
     (SelectedNativeTypeContextualCalculus.signature demand).rules.all
@@ -1092,7 +1092,7 @@ theorem carrierExtensionRules_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup) :
     (SelectedNativeTypeSourceIndexedCarrierSupport.extension demand).newRules.all
@@ -1157,7 +1157,7 @@ theorem ambientContextPremises_valid {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup) :
     (ambientContextPremises.map lowerSequent).all
@@ -1181,7 +1181,7 @@ theorem formationRule_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (slot : Occurrence demand)
@@ -1222,7 +1222,7 @@ theorem introductionRule_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (slot : Occurrence demand)
@@ -1270,7 +1270,7 @@ theorem rulesAt_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (slot : Occurrence demand)
@@ -1291,7 +1291,7 @@ theorem profiledRules_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (occurrence : ∀ slot, OccurrenceAdmission demand profile slot)
@@ -1315,7 +1315,7 @@ theorem rules_validIn {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (occurrence : ∀ slot, OccurrenceAdmission demand profile slot)
@@ -1338,7 +1338,7 @@ theorem definition_isValid {source : ValidatedLanguageDef}
     (separated : SupportSeparatedDemand demand)
     (profile : PremiseProfile demand)
     (languageValid :
-      (Target demand separated profile).toLanguageDef.validate = [])
+      (Target demand separated profile).toSource.validate = [])
     (headsNodup :
       ((Target demand separated profile).judgments.map JudgmentDecl.head).Nodup)
     (ruleIdsNodup : (Target demand separated profile).ruleIds.Nodup)

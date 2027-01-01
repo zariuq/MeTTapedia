@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 /-!
 # Structural maps of validated language definitions
 
-This module keeps `LanguageDef` as the sole source object.
+This module keeps `LanguageDef.Source` as the sole source object.
 Objects pair that exact value with its existing validation result.  Morphisms
 are structural maps of the five-field operational theory: they map sort and
 constructor symbols, preserve binder and collection shape, and carry declared
@@ -30,17 +30,17 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 /-- A language definition together with the result of its existing
 validation gate.  The declaration data is retained verbatim. -/
 structure ValidatedLanguageDef where
-  language : LanguageDef
+  language : LanguageDef.Source
   valid : language.validate = []
 
 namespace ValidatedLanguageDef
 
-instance : Coe ValidatedLanguageDef LanguageDef := ⟨ValidatedLanguageDef.language⟩
+instance : Coe ValidatedLanguageDef LanguageDef.Source := ⟨ValidatedLanguageDef.language⟩
 
 end ValidatedLanguageDef
 
 /-- Renaming data for the symbol namespaces occurring in the operational
-theory of a `LanguageDef`. -/
+theory of a `LanguageDef.Source`. -/
 @[ext]
 structure LanguageDefSymbolMap where
   sort : String → String
@@ -784,7 +784,7 @@ structure StructuralMorphism (source target : ValidatedLanguageDef) where
 namespace StructuralMorphism
 
 /-- Forget equation and rewrite preservation while retaining
-the exact typed-signature action of a structural `LanguageDef` map. -/
+the exact typed-signature action of a structural `LanguageDef.Source` map. -/
 def toSignature {source target : ValidatedLanguageDef}
     (morphism : StructuralMorphism source target) :
     SignatureMorphism source target where
@@ -825,7 +825,7 @@ theorem declaredSortName_injective (language : ValidatedLanguageDef) :
   intro left right equality
   apply Subtype.ext
   exact List.inj_on_of_nodup_map
-    (LanguageDef.typeNames_nodup_of_validate_eq_nil
+    (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       language.language language.valid)
     left.2 right.2 equality
 

@@ -35,7 +35,7 @@ def idem : Mettapedia.OSLF.MeTTaIL.Syntax.Equation where
   right := .fvar "P"
 
 /-- A presentation with a parallel context rule and the equation `Idem`. -/
-def idempotent : LanguageDef :=
+def idempotent : LanguageDef.Source :=
   { ParallelClosed.Controls.withContext with equations := [idem] }
 
 theorem idempotent_hasParallelContextRule : HasParallelContextRule .hashBag idempotent :=

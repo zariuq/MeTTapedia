@@ -17,7 +17,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompilation
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private theorem values_closed {language : LanguageDef} {free : FreeTypeContext}
+private theorem values_closed {language : LanguageDef.Source} {free : FreeTypeContext}
     {values : List Pattern} {types : List TypeExpr}
     (empty : ∀ name, free name = none) (typed : ValuesTyped language free [] values types) :
     values.flatMap Pattern.freeFvarNames = [] := by

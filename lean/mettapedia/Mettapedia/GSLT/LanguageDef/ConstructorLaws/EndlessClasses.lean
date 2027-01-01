@@ -60,7 +60,7 @@ def meet : RewriteRule where
   right := .apply "done" []
 
 /-- Numbers `z` and `s(n)`, pairs of numbers `c(m, n)`, and `done`. -/
-def climbing : LanguageDef where
+def climbing : LanguageDef.Source where
   name := "Climbing"
   types := ["N", "C"]
   terms := [constructor "z" "N" [], constructor "s" "N" [.simple "n" (.base "N")],

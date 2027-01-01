@@ -34,7 +34,7 @@ def accepts (r : RewriteRule) :=
   r.bindings.isNone && leftByCapture r && decide r.left.freeFvarNames.Nodup &&
     binderFree (captureSites r) && r.premises.all query
 
-variable {sites : Pattern} {seed : Bindings} {env : RelationEnv} {l : LanguageDef}
+variable {sites : Pattern} {seed : Bindings} {env : RelationEnv} {l : LanguageDef.Source}
 
 theorem one (root : binderFree sites) (port : Nat) (p t : Pattern) (ok : field p) :
     matchRelationArgument seed p t ⊆ (frame sites).receive seed port p t := by

@@ -51,7 +51,7 @@ are kernel-checked.
 | `TypeCheck.lean` | Type-checking pass |
 | `DependentTyping.lean` | Dependent typing as HE's specification states it: declared types, variables, tuples, telescopes, conversion, checked equations, let as an application; substitution, subject reduction, coherence |
 | `CoreFragment.lean` | Core expression fragment |
-| `HELanguageDef.lean` | Full OSLF `LanguageDef` with HE dispatch |
+| `HELanguageDef.lean` | Full OSLF `LanguageDef.Source` with HE dispatch |
 | `HEPremises.lean` | Premise specifications |
 | `ContractCatalog.lean` | Execution contracts |
 

@@ -41,7 +41,7 @@ theorem node {c : String} {xs : List Pattern}
   · rw [ite_eq_right selected]
     exact r.retains selected _
 
-variable {source target : Syntax.LanguageDef} {F : FreeTypeContext}
+variable {source target : Syntax.LanguageDef.Source} {F : FreeTypeContext}
   (signature : Signature source target old new)
 
 mutual
@@ -81,11 +81,11 @@ end
 
 /-- A named permutation preserves the existing field representation.
 Packing uses the carrier choice in the target grammar. -/
-def apply (target : Syntax.LanguageDef) (x : Pattern) :=
+def apply (target : Syntax.LanguageDef.Source) (x : Pattern) :=
   if namedArguments? old new then term r.action x
   else CoreReduction.unwrap (CoreReduction.bareLabels target) (term r.action x)
 
-def checks (source target : Syntax.LanguageDef) (old new : GrammarRule) : Bool :=
+def checks (source target : Syntax.LanguageDef.Source) (old new : GrammarRule) : Bool :=
   if namedArguments? old new then true
   else match new.params with
     | [.simple _ (.collection k (.base _))] =>

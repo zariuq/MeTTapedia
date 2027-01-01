@@ -206,7 +206,7 @@ def functionRules? (program : OCaml.Program) (pool : List OCaml.MatchPattern)
 structure Prepared where
   program : OCaml.Program
   patternPool : List OCaml.MatchPattern
-  compiled : LanguageDef
+  compiled : LanguageDef.Source
   deriving Repr
 
 def prepare (program : OCaml.Program) : Except String Prepared := do
@@ -219,7 +219,7 @@ def prepare (program : OCaml.Program) : Except String Prepared := do
     let some compiled := functionRules? program pool reference instruction | throw "function compilation refused"
     pure compiled
   let patternRules := pool.zipIdx.flatMap fun (pattern, index) => patternRules index pattern
-  let language : LanguageDef := { baseLanguage with
+  let language : LanguageDef.Source := { baseLanguage with
     name := "OCamlIndexedMachine"
     rewrites := baseLanguage.rewrites ++ dispatch ++ functions.flatten ++ patternRules }
   unless language.validate.isEmpty do throw s!"invalid compiled declarations: {reprStr language.validate}"

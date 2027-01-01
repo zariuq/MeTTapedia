@@ -33,7 +33,7 @@ def levels : List Witness → Nat
   | w :: ws => max (height w) (levels ws)
 end
 
-variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef} {f g : Image}
+variable {v : View} {E F G : RelationEnv} {L K M : LanguageDef.Source} {f g : Image}
     {s : Frame} {bs z : Bindings} {ps : List Premise} {ws : List Witness}
     {a : Call} {ms : List Mark}
 
@@ -111,8 +111,8 @@ theorem smaller (h : read v E L a = some ms) :
     obtain ⟨r,_,_,_,⟨marks,final⟩,seen,_,_,rfl⟩ := h
     exact fun c mem => Nat.lt_succ_of_le (sequence_bound seen c mem)
 
-inductive Linked (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) : Call → Prop
+inductive Linked (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) : Call → Prop
   | rule {a : Call} {ms : List Mark} :
       read v E L a = some ms →
       read v F K (f.plan.send a) = some (ms.map f.mark) →
@@ -185,8 +185,8 @@ theorem at_index (h : Linked v f E L F K a) (seen : read v E L a = some ms)
 
 end Linked
 
-def visit (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv)
-    (K : LanguageDef) : Nat → Call → Bool
+def visit (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv)
+    (K : LanguageDef.Source) : Nat → Call → Bool
   | 0,_ => false
   | n+1,a =>
     match read v E L a with
@@ -194,8 +194,8 @@ def visit (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef) (F : Relati
     | some ms => decide (read v F K (f.plan.send a) = some (ms.map f.mark)) &&
         (calls ms).all (visit v f E L F K n)
 
-def accepts (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv)
-    (K : LanguageDef) (a : Call) := visit v f E L F K (height a.proof) a
+def accepts (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv)
+    (K : LanguageDef.Source) (a : Call) := visit v f E L F K (height a.proof) a
 
 theorem verified {n : Nat} (yes : visit v f E L F K n a) : Linked v f E L F K a := by
   induction n generalizing a with
@@ -224,13 +224,13 @@ theorem accepts_iff : accepts v f E L F K a ↔ Linked v f E L F K a := by
       exact Bool.and_eq_true_iff.mpr ⟨decide_eq_true moved,List.all_eq_true.mpr fun c mem =>
         ih c mem n (Nat.le_of_lt_succ (lt_of_lt_of_le (smaller seen c mem) enough))⟩
 
-theorem identity_iff (v : View) (E : RelationEnv) (L : LanguageDef) (a : Call) :
+theorem identity_iff (v : View) (E : RelationEnv) (L : LanguageDef.Source) (a : Call) :
     accepts v .identity E L E L a ↔ checkStep E L a.start a.proof = some a.finish := by
   rw [accepts_iff,checkStep_eq_some_iff]
   exact ⟨fun h => h.sound.1,Linked.identity⟩
 
-theorem domain_iff (v : View) (E : RelationEnv) (L : LanguageDef) (a : Call) :
-    (∃ (f : Image) (F : RelationEnv) (K : LanguageDef), accepts v f E L F K a) ↔
+theorem domain_iff (v : View) (E : RelationEnv) (L : LanguageDef.Source) (a : Call) :
+    (∃ (f : Image) (F : RelationEnv) (K : LanguageDef.Source), accepts v f E L F K a) ↔
       checkStep E L a.start a.proof = some a.finish := by
   rw [checkStep_eq_some_iff]
   exact ⟨fun ⟨_,_,_,h⟩ => (accepts_iff.mp h).sound.1,

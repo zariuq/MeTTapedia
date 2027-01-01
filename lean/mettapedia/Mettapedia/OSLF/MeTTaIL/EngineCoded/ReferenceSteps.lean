@@ -70,7 +70,7 @@ theorem questionsOf_computable (sites : Pattern) :
 
 /-! ## Rules and premises by position -/
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-- Where the rule at a position binds its metavariables. -/
 def sitesAt (index : ℕ) : Pattern := captureSites (ruleAt language index)

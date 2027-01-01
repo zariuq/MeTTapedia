@@ -23,7 +23,7 @@ open Hosting.Premises.CallReturn.Enumeration (traverse)
 open ConversionReads (Ports)
 open EquationClosure (Theory)
 
-variable {l : LanguageDef} {S : Sites l} {env : RelationEnv} {T : Theory}
+variable {l : LanguageDef.Source} {S : Sites l} {env : RelationEnv} {T : Theory}
   {policy : Columns} {judge : Typing}
 
 mutual

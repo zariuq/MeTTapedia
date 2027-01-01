@@ -54,7 +54,7 @@ def isSimpleBase : Option TermParam → Bool
   | _ => false
 
 /-- Whether a unit names a nullary constructor of a category. -/
-def unitOfCategory (language : LanguageDef) (category : String) : Option String → Bool
+def unitOfCategory (language : LanguageDef.Source) (category : String) : Option String → Bool
   | none => true
   | some label => (language.terms.find? (·.label == label)).any fun rule =>
       rule.params.isEmpty && rule.category == category
@@ -62,7 +62,7 @@ def unitOfCategory (language : LanguageDef) (category : String) : Option String 
 /-- **A sorted declaration**, decided. Declared argument congruences are at simple parameters of base
 types, declared ports have base codomains, bare collections have base element types, and declared
 cuts are on carriers whose members have the carrier's own sort, with a unit formed there. -/
-def declaredSortedCheck (language : LanguageDef) : Bool :=
+def declaredSortedCheck (language : LanguageDef.Source) : Bool :=
   (language.terms.all fun rule =>
     ((List.range rule.params.length).all fun i =>
       (!(language.rewrites.any (FrameSet.argumentRule · rule.label rule.params.length i)) ||
@@ -86,7 +86,7 @@ theorem collType_mem (ct : CollType) : ct ∈ [CollType.hashBag, .hashSet, .vec]
 
 section
 
-variable {language : LanguageDef} (check : declaredSortedCheck language = true)
+variable {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
 include check
 
 theorem check_positions {rule : GrammarRule} (member : rule ∈ language.terms) {i : Nat}
@@ -117,7 +117,7 @@ theorem check_cuts {ct : CollType} {unit : Option String}
 
 end
 
-theorem arguments_length {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} :
+theorem arguments_length {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr} :
     ∀ {args : List Pattern} {params : List TermParam},
       ArgumentsHaveTypes language free bound args params → args.length = params.length := by
   intro args
@@ -132,7 +132,7 @@ theorem arguments_length {language : LanguageDef} {free : FreeTypeContext} {boun
       | cons _ _ _ rest => simp [ih rest]
 
 /-- The constructor a label names, found by the frame guards. -/
-theorem find_label {language : LanguageDef} (label : LabelDeterministic language)
+theorem find_label {language : LanguageDef.Source} (label : LabelDeterministic language)
     {rule : GrammarRule} (member : rule ∈ language.terms) :
     language.terms.find? (·.label == rule.label) = some rule := by
   obtain ⟨found, located⟩ := Option.isSome_iff_exists.mp
@@ -142,7 +142,7 @@ theorem find_label {language : LanguageDef} (label : LabelDeterministic language
   simp only [beq_iff_eq] at same
   rw [label (List.mem_of_find?_eq_some located) member same]
 
-theorem unitFormedAt_of_category {language : LanguageDef} {s : Index} {category : String}
+theorem unitFormedAt_of_category {language : LanguageDef.Source} {s : Index} {category : String}
     {unit : Option String} (sort : s.2 = .base category)
     (ok : unitOfCategory language category unit = true) : unitFormedAt language s unit = true := by
   cases unit with
@@ -157,7 +157,7 @@ theorem unitFormedAt_of_category {language : LanguageDef} {s : Index} {category 
 /-! ## The searched carrier, and the authored root -/
 
 /-- The constructor the element guard finds at a base sort, when a bare collection there types it. -/
-theorem element_found {language : LanguageDef} {s : Index} {ct : CollType} {rule : GrammarRule} {element : TypeExpr}
+theorem element_found {language : LanguageDef.Source} {s : Index} {ct : CollType} {rule : GrammarRule} {element : TypeExpr}
     (member : rule ∈ language.terms) (bare : bareElement? ct rule = some element)
     (sort : s.2 = .base rule.category) :
     ∃ found element', language.terms.find? (fun rule' => rule'.category == rule.category &&
@@ -174,7 +174,7 @@ theorem element_found {language : LanguageDef} {s : Index} {ct : CollType} {rule
     by simp [elementSort, sort, located, bare']⟩
 
 /-- The authored steps at every sort where the source is formed. -/
-def sortedRoot (base : BasePremiseEvaluator) (language : LanguageDef) (r r' : Pattern) : Prop :=
+def sortedRoot (base : BasePremiseEvaluator) (language : LanguageDef.Source) (r r' : Pattern) : Prop :=
   ∀ s : Index, Formed language s r → SortedStep base language s.1 [] s.2 r r'
 
 
@@ -187,7 +187,7 @@ of an address over a set of frames (`HoleAt`) are formed at one type, in the con
 extend, at every fresh choice of names. Over the searched frames the read type is theirs
 (`typeAt_of_holeAt`). -/
 
-theorem argumentSort_context (language : LanguageDef) (s : Index) (c : String) (i : Nat)
+theorem argumentSort_context (language : LanguageDef.Source) (s : Index) (c : String) (i : Nat)
     (free : FreeTypeContext) :
     argumentSort language (free, s.2) c i = (argumentSort language s c i).map fun s' => (free, s'.2) := by
   unfold argumentSort
@@ -202,7 +202,7 @@ theorem argumentSort_context (language : LanguageDef) (s : Index) (c : String) (
       · simp only [category, ite_false]
         rfl
 
-theorem elementSort_context (language : LanguageDef) (s : Index) (ct : CollType)
+theorem elementSort_context (language : LanguageDef.Source) (s : Index) (ct : CollType)
     (free : FreeTypeContext) :
     elementSort language (free, s.2) ct = (elementSort language s ct).map fun s' => (free, s'.2) := by
   obtain ⟨context, type⟩ := s
@@ -218,7 +218,7 @@ theorem elementSort_context (language : LanguageDef) (s : Index) (ct : CollType)
   | arrow _ _ => rfl
   | multiBinder _ => rfl
 
-theorem portSort_context (language : LanguageDef) (s : Index) (c : String) (i : Nat)
+theorem portSort_context (language : LanguageDef.Source) (s : Index) (c : String) (i : Nat)
     (free : FreeTypeContext) :
     (portSort language (free, s.2) c i).map (fun opened => (opened []).2) =
       (portSort language s c i).map fun opened => (opened []).2 := by
@@ -231,7 +231,7 @@ theorem portSort_context (language : LanguageDef) (s : Index) (c : String) (i : 
         cases rule.params[i]?.bind binderSorts <;> rfl
       · simp only [category, ite_false]
 
-theorem cutSort_context (language : LanguageDef) (s : Index) (ct : CollType) (unit : Option String)
+theorem cutSort_context (language : LanguageDef.Source) (s : Index) (ct : CollType) (unit : Option String)
     (free : FreeTypeContext) :
     cutSort language (free, s.2) ct unit = (cutSort language s ct unit).map fun cut => (cut.1, (free, cut.2.2)) := by
   have elements : (elementSort language (free, s.2) ct).map Prod.snd =
@@ -247,7 +247,7 @@ theorem cutSort_context (language : LanguageDef) (s : Index) (ct : CollType) (un
 
 /-- **The type of the hole at an address**, read from a start type and the declared heads. A port's
 body is read unopened. -/
-def typeAt (language : LanguageDef) : TypeExpr → Pattern → Address → Option TypeExpr
+def typeAt (language : LanguageDef.Source) : TypeExpr → Pattern → Address → Option TypeExpr
   | t, _, [] => some t
   | t, .apply c args, .argument i :: p =>
       match (frames language).argument (FreeTypeContext.empty, t) c args i, args[i]? with
@@ -272,17 +272,17 @@ def typeAt (language : LanguageDef) : TypeExpr → Pattern → Address → Optio
   | _, _, _ => none
 
 
-theorem argument_map (language : LanguageDef) (s : Index) (c : String) (args : List Pattern)
+theorem argument_map (language : LanguageDef.Source) (s : Index) (c : String) (args : List Pattern)
     (i : Nat) (f : Pattern → Pattern) :
     (frames language).argument s c (args.map f) i = (frames language).argument s c args i := by
   simp only [frames, FrameSet.declared, List.length_map]
 
-theorem port_map (language : LanguageDef) (s : Index) (c : String) (args : List Pattern)
+theorem port_map (language : LanguageDef.Source) (s : Index) (c : String) (args : List Pattern)
     (i : Nat) (f : Pattern → Pattern) :
     (frames language).port s c (args.map f) i = (frames language).port s c args i := by
   simp only [frames, FrameSet.declared, List.length_map]
 
-theorem element_map (language : LanguageDef) (s : Index) (ct : CollType) (elems : List Pattern)
+theorem element_map (language : LanguageDef.Source) (s : Index) (ct : CollType) (elems : List Pattern)
     (rest : Option String) (i : Nat) (f : Pattern → Pattern) :
     (frames language).element s ct (elems.map f) rest i = (frames language).element s ct elems rest i :=
   rfl
@@ -300,7 +300,7 @@ theorem binderOf_openBVar (k : Nat) (x : String) (b : Pattern) :
 
 /-- **Opening changes no read type**: the type at an address is the same on a term and on the term
 with a bound variable opened at a name. -/
-theorem typeAt_openBVar (language : LanguageDef) (x : String) :
+theorem typeAt_openBVar (language : LanguageDef.Source) (x : String) :
     ∀ (p : Address) (t : TypeExpr) (a : Pattern) (k : Nat),
       typeAt language t (Mettapedia.OSLF.MeTTaIL.Substitution.openBVar k (.fvar x) a) p =
         typeAt language t a p := by
@@ -358,7 +358,7 @@ theorem typeAt_openBVar (language : LanguageDef) (x : String) :
           simp only [Mettapedia.OSLF.MeTTaIL.Substitution.openBVar]
           cases sel <;> cases p <;> rfl
 
-theorem typeAt_openNames (language : LanguageDef) (p : Address) (t : TypeExpr) :
+theorem typeAt_openNames (language : LanguageDef.Source) (p : Address) (t : TypeExpr) :
     ∀ (names : List String) (a : Pattern) (k : Nat),
       typeAt language t (openNames k names a) p = typeAt language t a p
   | [], _, _ => rfl
@@ -369,7 +369,7 @@ theorem typeAt_openNames (language : LanguageDef) (p : Address) (t : TypeExpr) :
 /-- **The holes of an address** over a set of frames, at a sort: following the address from the term
 through the frames, every hole is formed at one type, in the context the ports extend, at every
 fresh choice of names. -/
-inductive HoleAt (language : LanguageDef) (guards : SortedFrameSet Index) :
+inductive HoleAt (language : LanguageDef.Source) (guards : SortedFrameSet Index) :
     Index → Pattern → Address → TypeExpr → Prop
   | here {s : Index} {a : Pattern} : Formed language s a → HoleAt language guards s a [] s.2
   | argument {s s' : Index} {c : String} {args : List Pattern} {i : Nat} {x : Pattern} {p : Address}
@@ -399,7 +399,7 @@ inductive HoleAt (language : LanguageDef) (guards : SortedFrameSet Index) :
       Formed language s (.collection .vec elems rest) →
       HoleAt language guards s (.collection .vec elems rest) [.segment start len] s'.2
 
-theorem frames_argument_context {language : LanguageDef} {s s' : Index} {c : String}
+theorem frames_argument_context {language : LanguageDef.Source} {s s' : Index} {c : String}
     {args : List Pattern} {i : Nat} (frame : (frames language).argument s c args i = some s') :
     (frames language).argument (FreeTypeContext.empty, s.2) c args i =
       some (FreeTypeContext.empty, s'.2) := by
@@ -409,7 +409,7 @@ theorem frames_argument_context {language : LanguageDef} {s s' : Index} {c : Str
   rw [declared]
   simp [argumentSort_context, sort]
 
-theorem frames_element_context {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem frames_element_context {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest : Option String} {i : Nat}
     (frame : (frames language).element s ct elems rest i = some s') :
     (frames language).element (FreeTypeContext.empty, s.2) ct elems rest i =
@@ -420,7 +420,7 @@ theorem frames_element_context {language : LanguageDef} {s s' : Index} {ct : Col
   rw [declared]
   simp [elementSort_context, sort]
 
-theorem frames_group_context {language : LanguageDef} {s s' : Index} {ct : CollType}
+theorem frames_group_context {language : LanguageDef.Source} {s s' : Index} {ct : CollType}
     {elems : List Pattern} {rest unit : Option String}
     (frame : (frames language).group s ct elems rest = some (unit, s')) :
     (frames language).group (FreeTypeContext.empty, s.2) ct elems rest =
@@ -432,13 +432,13 @@ theorem frames_group_context {language : LanguageDef} {s s' : Index} {ct : CollT
   simp [cutSort_context, sort]
 
 /-- The opened body of a port has one type, whatever the names. -/
-theorem port_codomain {language : LanguageDef} {s : Index} {c : String} {args : List Pattern}
+theorem port_codomain {language : LanguageDef.Source} {s : Index} {c : String} {args : List Pattern}
     {i : Nat} {opened : List String → Index} (frame : (frames language).port s c args i = some opened)
     (xs ys : List String) : (opened xs).2 = (opened ys).2 := by
   obtain ⟨_, _, _, _, _, _, _, _, _, rfl⟩ := frames_port frame
   rfl
 
-theorem frames_port_context {language : LanguageDef} {s : Index} {c : String}
+theorem frames_port_context {language : LanguageDef.Source} {s : Index} {c : String}
     {args : List Pattern} {i : Nat} {opened : List String → Index}
     (frame : (frames language).port s c args i = some opened) :
     ∃ opened', (frames language).port (FreeTypeContext.empty, s.2) c args i = some opened' ∧
@@ -455,7 +455,7 @@ theorem frames_port_context {language : LanguageDef} {s : Index} {c : String}
   exact found
 
 /-- **The read type is the holes' type.** -/
-theorem typeAt_of_holeAt {language : LanguageDef} {s : Index} {a : Pattern} {p : Address}
+theorem typeAt_of_holeAt {language : LanguageDef.Source} {s : Index} {a : Pattern} {p : Address}
     {t : TypeExpr} (hole : HoleAt language (frames language) s a p t) :
     typeAt language s.2 a p = some t := by
   induction hole with

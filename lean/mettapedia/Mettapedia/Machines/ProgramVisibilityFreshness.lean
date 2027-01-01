@@ -219,7 +219,7 @@ theorem retime_exact_iff [Nontrivial Time] [Nontrivial Value] [Nonempty Answer]
     have kept : (policy key).sample (apart grain base other) = base := by
       simp [sample_apart, different]
     simp only [run, ReadOnlyQuery.run, lookup, program, List.map_cons, List.map_nil,
-      moved, kept, history, apartTimes, if_true, if_false] at same
+      moved, kept, history, apartTimes, ite_true, ite_false] at same
     exact apartValues (List.cons.inj same).1.symm
   · intro unchanged history program
     have same : retime policy moved grain = policy := by

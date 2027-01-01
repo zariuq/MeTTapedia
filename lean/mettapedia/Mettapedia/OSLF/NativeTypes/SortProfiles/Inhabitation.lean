@@ -175,7 +175,7 @@ open Mettapedia.OSLF.NativeTypes.Generation.Occurrences (Site ruleFree generate)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 
 /-- The carrier a constructor declares at an argument position. -/
-def argumentCarrier? (language : LanguageDef) (label : String) (position : Nat) :
+def argumentCarrier? (language : LanguageDef.Source) (label : String) (position : Nat) :
     Option TypeExpr :=
   (language.terms.find? fun constructor => constructor.label == label).bind fun constructor =>
     (constructor.params[position]?).map TermParam.typeExpr
@@ -192,7 +192,7 @@ def bareCollectionOf (kind : CollType) (constructor : GrammarRule) : Bool :=
   | _ => false
 
 /-- The carrier of a collection's elements, given the collection's carrier. -/
-def elementCarrier? (language : LanguageDef) : Option TypeExpr → Option TypeExpr
+def elementCarrier? (language : LanguageDef.Source) : Option TypeExpr → Option TypeExpr
   | some (.collection _ element) => some element
   | some (.base category) =>
       (language.terms.find? fun constructor =>
@@ -209,7 +209,7 @@ mutual
   /-- The carrier expected at each metavariable occurrence of a pattern. A rest
   variable ranges over the remainder of its collection, with that collection's
   carrier. -/
-  def expectedCarriers (language : LanguageDef) (expected : Option TypeExpr) :
+  def expectedCarriers (language : LanguageDef.Source) (expected : Option TypeExpr) :
       Pattern → List (String × TypeExpr)
     | .fvar name => expected.toList.map fun carrier => (name, carrier)
     | .apply label arguments => argumentCarriers language label 0 arguments
@@ -222,14 +222,14 @@ mutual
           rest.toList.flatMap fun name => expected.toList.map fun carrier => (name, carrier)
     | .bvar _ => []
 
-  def argumentCarriers (language : LanguageDef) (label : String) (position : Nat) :
+  def argumentCarriers (language : LanguageDef.Source) (label : String) (position : Nat) :
       List Pattern → List (String × TypeExpr)
     | [] => []
     | argument :: arguments =>
         expectedCarriers language (argumentCarrier? language label position) argument ++
           argumentCarriers language label (position + 1) arguments
 
-  def elementCarriers (language : LanguageDef) (element : Option TypeExpr) :
+  def elementCarriers (language : LanguageDef.Source) (element : Option TypeExpr) :
       List Pattern → List (String × TypeExpr)
     | [] => []
     | pattern :: patterns =>
@@ -237,7 +237,7 @@ mutual
 end
 
 /-- The carrier of a rewrite's source: its head constructor's category. -/
-def sourceCarrier? (language : LanguageDef) : Pattern → Option TypeExpr
+def sourceCarrier? (language : LanguageDef.Source) : Pattern → Option TypeExpr
   | .apply label _ => (language.terms.find? fun constructor => constructor.label == label).map
       fun constructor => .base constructor.category
   | .collection kind _ _ => (language.terms.find? (bareCollectionOf kind)).map
@@ -245,7 +245,7 @@ def sourceCarrier? (language : LanguageDef) : Pattern → Option TypeExpr
   | _ => none
 
 /-- The carrier expected at the hole of a context. -/
-def holeCarrier? (language : LanguageDef) (expected : Option TypeExpr) :
+def holeCarrier? (language : LanguageDef.Source) (expected : Option TypeExpr) :
     OneHoleContext → Option TypeExpr
   | .hole => expected
   | .apply label before inner _ =>
@@ -258,7 +258,7 @@ def holeCarrier? (language : LanguageDef) (expected : Option TypeExpr) :
 
 /-- The declared carrier of a rule variable, or else the carrier its first
 occurrence position expects. -/
-def variableCarrier? (language : LanguageDef) (rule : RewriteRule) (name : String) :
+def variableCarrier? (language : LanguageDef.Source) (rule : RewriteRule) (name : String) :
     Option TypeExpr :=
   match ruleFree rule name with
   | some carrier => some carrier
@@ -269,7 +269,7 @@ def variableCarrier? (language : LanguageDef) (rule : RewriteRule) (name : Strin
 
 /-- The carrier interface of a generated site: the carriers of its index and
 rely variables, of its hole and of its source. `none` when one is unknown. -/
-def interfaceOf? (language : LanguageDef) (site : Site) : Option Interface := do
+def interfaceOf? (language : LanguageDef.Source) (site : Site) : Option Interface := do
   let source ← sourceCarrier? language site.rule.left
   let index ← (SiteInterfaces.indexNames site).mapM (variableCarrier? language site.rule)
   let rely ← site.relyNames.mapM (variableCarrier? language site.rule)
@@ -277,7 +277,7 @@ def interfaceOf? (language : LanguageDef) (site : Site) : Option Interface := do
   pure ⟨index, rely, hole, source⟩
 
 /-- The distinct interfaces of all generated sites of a presentation. -/
-def interfaces (language : LanguageDef) : List Interface :=
+def interfaces (language : LanguageDef.Source) : List Interface :=
   ((generate language).filterMap (interfaceOf? language)).dedup
 
 theorem mapM_some_length {α β : Type} {read : α → Option β} :
@@ -296,7 +296,7 @@ theorem mapM_some_length {α β : Type} {read : α → Option β} :
               simp [mapM_some_length rest]
 
 /-- An interface has one carrier per index variable and per rely variable. -/
-theorem interfaceOf?_lengths {language : LanguageDef} {site : Site} {interface : Interface}
+theorem interfaceOf?_lengths {language : LanguageDef.Source} {site : Site} {interface : Interface}
     (read : interfaceOf? language site = some interface) :
     interface.index.length = (SiteInterfaces.indexNames site).length ∧
       interface.rely.length = site.relyNames.length := by
@@ -318,7 +318,7 @@ theorem interfaceOf?_lengths {language : LanguageDef} {site : Site} {interface :
                   exact ⟨mapM_some_length index, mapM_some_length rely⟩
 
 /-- The interface fixes the site's slot count. -/
-theorem interfaceOf?_slotCount {language : LanguageDef} {site : Site} {interface : Interface}
+theorem interfaceOf?_slotCount {language : LanguageDef.Source} {site : Site} {interface : Interface}
     (read : interfaceOf? language site = some interface) :
     SiteInterfaces.slotCount site = interface.index.length + interface.rely.length + 1 := by
   obtain ⟨index, rely⟩ := interfaceOf?_lengths read
@@ -370,7 +370,7 @@ def constructorClause (rule : GrammarRule) : Clause Level :=
     (.base rule.category, .star)⟩
 
 /-- The carriers declared by a presentation. -/
-def carriers (language : LanguageDef) : List TypeExpr :=
+def carriers (language : LanguageDef.Source) : List TypeExpr :=
   language.types.map fun type => .base type.name
 
 /-- The carriers that have a closed type under a clause list. -/
@@ -645,27 +645,27 @@ theorem top_types_hole_of_bound_target {interfaces : List Interface} {carriers :
 /-! ## Regimes for a presentation -/
 
 /-- The paper's completion at its origin: sort constants and modal formers. -/
-def paperOrigin (language : LanguageDef) : List (Clause Level) :=
+def paperOrigin (language : LanguageDef.Source) : List (Clause Level) :=
   originClauses (interfaces language) (relevantCarriers (interfaces language) (carriers language))
 
 /-- The paper's completion at its top vertex, by its strongest profiles. -/
-def paperTop (language : LanguageDef) : List (Clause Level) :=
+def paperTop (language : LanguageDef.Source) : List (Clause Level) :=
   topClauses (interfaces language) (relevantCarriers (interfaces language) (carriers language))
 
 /-- Native constructor types beside a regime. -/
-def seeded (language : LanguageDef) (regime : List (Clause Level)) : List (Clause Level) :=
+def seeded (language : LanguageDef.Source) (regime : List (Clause Level)) : List (Clause Level) :=
   regime ++ language.terms.map constructorClause
 
 /-- The paper's top vertex of a presentation whose targets no slot binds
 types nothing. -/
-theorem paperTop_untyped (language : LanguageDef)
+theorem paperTop_untyped (language : LanguageDef.Source)
     (unbound : TargetsUnbound (interfaces language)) (carrier : TypeExpr) :
     ¬ Derives (paperTop language) ∅ (carrier, .star) :=
   top_untyped_of_unbound_targets _ _ unbound carrier
 
 /-- A hole whose interface has a slot over its target carrier is typed at the
 paper's top vertex. -/
-theorem paperTop_types_hole (language : LanguageDef) {interface : Interface}
+theorem paperTop_types_hole (language : LanguageDef.Source) {interface : Interface}
     (member : interface ∈ interfaces language)
     (bound : interface.target ∈ interface.index ++ interface.rely) :
     Derives (paperTop language) ∅ (interface.hole, .star) :=
@@ -673,7 +673,7 @@ theorem paperTop_types_hole (language : LanguageDef) {interface : Interface}
     (fun _ slot => slot_mem_relevant member _ (List.mem_append.mp slot)) bound
 
 /-- The top vertex of a presentation is decided by its strongest profiles. -/
-theorem paperTop_exact (language : LanguageDef) (extra : List (Clause Level))
+theorem paperTop_exact (language : LanguageDef.Source) (extra : List (Clause Level))
     (hypotheses : Finset Level) (level : Level) :
     Derives (fullClauses (interfaces language)
         (relevantCarriers (interfaces language) (carriers language)) ++ extra) hypotheses level ↔
@@ -681,7 +681,7 @@ theorem paperTop_exact (language : LanguageDef) (extra : List (Clause Level))
   full_iff_top _ _ (fun _ member _ slot => slot_mem_relevant member _ slot) extra hypotheses level
 
 /-- The seeded origin is contained in the seeded top. -/
-theorem seededOrigin_le_seededTop (language : LanguageDef) {hypotheses : Finset Level} {level : Level}
+theorem seededOrigin_le_seededTop (language : LanguageDef.Source) {hypotheses : Finset Level} {level : Level}
     (derivation : Derives (seeded language (paperOrigin language)) hypotheses level) :
     Derives (seeded language (paperTop language)) hypotheses level := by
   apply (paperTop_exact language _ hypotheses level).mp

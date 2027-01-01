@@ -33,7 +33,7 @@ namespace Mettapedia.OSLF.MeTTaIL.Orientation
 
 open Syntax
 
-variable (language : LanguageDef) (decl : OrientationDecl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl)
 
 /-- A pattern with no bound variable at all. -/
 abbrev Closed (pattern : Pattern) : Prop := pattern.isWellScopedAt 0 = true

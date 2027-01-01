@@ -52,7 +52,7 @@ def prepare (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env)
   | .inductDecl x d =>
     let et := (Block.typeInfos d x).foldl extendN E
     (blockClaims (sortOf ext pg E eqL (safetyOf x) f)
-      (fieldOracle ext pg et eqL (safetyOf x) f) d).toOption.map fun p => .inductD x d p.1 p.2
+      (fieldOracle ext pg et eqL (safetyOf x) f) d x).toOption.map fun p => .inductD x d p.1 p.2
   | .mutualDecl u s ds =>
     (ds.mapM (annotate (sortChecked ext pg E eqL ops u s f))).map (.mutualD u s)
 
@@ -110,11 +110,20 @@ private theorem mutual_admits (closed : Spec.EnvClosed E eqs)
     exact sortChecked_sound hL (hA _ _) hl
   have extClosed := mutualEnv_closed closed ty cl
   have le := Spec.Env.LE.foldl_extend fresh nd
+  have introduced : ∀ m ∈ defs, IntroducedAt ext pg
+      ((mutualInfos U s defs).foldl Spec.Env.extend E) eqs U s [] m.value m.type := by
+    intro m mem
+    obtain ⟨d,hd,rfl⟩ := List.mem_map.mp mem
+    have chk := hv d hd
+    rw [extendN_eq, ← infos] at chk
+    exact BodySearch.checked hL
+      (fun op hop Γ a b => (hA _ _ op hop Γ a b).envMono le.lookup (fun _ h => h)) chk
   refine ⟨.mutualD U s defs, ?_, ?_, ?_, ?_, ?_⟩
   · rw [prepare, annotate_all _ _ (fun d hd => (hm d hd).2)]
     rfl
   · simp only [LeanDecl.install, Decl.env, Decl.eqs, infos]
-  · refine ⟨?_, hs, safetyAllowed_of_B hpol, ?_, fresh, nd, ?_, ?_, cl⟩
+  · refine ⟨?_, hs, safetyAllowed_of_B hpol, ?_, fresh, nd, ?_, ?_, cl,
+      (bodyClaims_iff extClosed).mpr introduced⟩
     · simpa [defs] using hne
     · simp only [infos, mutualRecords, List.forall_mem_map]
       exact fun d hd => (isQuotFamily_eq _).trans (hm d hd).1.1.1.1.1
@@ -125,12 +134,7 @@ private theorem mutual_admits (closed : Spec.EnvClosed E eqs)
   · simp only [LeanDecl.claims, List.forall_mem_map]
     exact fun d hd => (accepted_iff closed _).mpr (ty d hd)
   · simp only [LeanDecl.typeClaims, List.forall_mem_map, LeanDecl.typesEnv]
-    intro m hm
-    obtain ⟨d,hd,rfl⟩ := List.mem_map.mp hm
-    have chk := hv d hd
-    rw [extendN_eq, ← infos] at chk
-    exact (accepted_iff extClosed _).mpr (Check.check_sound hL
-      (fun op hop Γ a b => (hA _ _ op hop Γ a b).envMono le.lookup (fun _ h => h)) chk)
+    exact fun m hm => (accepted_iff extClosed _).mpr (IntroducedAt.typed (introduced m hm))
 
 /-- A proposition holds once any procedure has decided it. -/
 private theorem of_decided {p : Prop} {procedure : Decidable p} (yes : decide p = true) : p := of_decide_eq_true yes
@@ -212,16 +216,20 @@ theorem prepare_checked (closed : Spec.EnvClosed E eqs)
     obtain ⟨⟨⟨hu, hn⟩, hnd⟩, hb⟩ := ok
     rw [extendN_eq] at hb
     have hw := checkB_wf hL hb (InEnvOf E eqs (safetyOf u))
+    have mark : decide ((if u then Lean.DefinitionSafety.unsafe else .safe) = .unsafe) = u := by
+      cases u <;> rfl
+    rw [mark] at hw
     have closedT := typesEnv_closed (isUnsafe := u) closed hw
     unfold Check.checkB at hb
     split at hb
     · next cs ct h =>
+      rw [mark] at h
       rw [Bool.and_eq_true] at hb
       refine ⟨.inductD u b cs ct, ?_, rfl,
         ⟨fun h => hu.resolve_left (by simp [h]),
           fun ci hc => (isQuotFamily_eq _).trans (hn ci hc).1, fun ci hc => (hn ci hc).2,
           nodup_of_namesNodupB hnd, blockClaims_wf_ofList h _,
-          .ordinary (blockClaims_ordinary h) written⟩,
+          .ordinary (blockClaims_ordinary h) written (blockClaims_uniform h)⟩,
         (accepted_block_iff closed (safetyOf u) cs).mpr (allAt_of_check hL hb.1),
         (accepted_block_iff closedT (safetyOf u) ct).mpr (allAt_of_check hL hb.2)⟩
       simp only [prepare, extendN_eq, safetyOf, h]; rfl

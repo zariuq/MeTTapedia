@@ -43,7 +43,7 @@ open Mettapedia.OSLF.NativeTypes.Instances.SpatialBag (driver installed)
 open FrontDoorAgreement Embeddings
 
 /-- **A payload language**: the atoms `a` and `b`. -/
-def payloadCalc : LanguageDef where
+def payloadCalc : LanguageDef.Source where
   name := "Payloads"
   types := ["Atom"]
   terms := [

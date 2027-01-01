@@ -372,7 +372,7 @@ def both : ValidatedCalculusLanguageDef := by
   have valid := selected.property
   simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,
     Bool.and_eq_true] at valid
-  have legal : (definition [seed,lift,direct]).toLanguageDef.validate.isEmpty = true :=
+  have legal : (definition [seed,lift,direct]).toSource.validate.isEmpty = true :=
     valid.1.1.1.1.1
   simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,legal,
     Bool.true_and]

@@ -111,7 +111,7 @@ def accumulatorRules? : Option (List RewriteRule) :=
 
 theorem accumulator_present : accumulatorRules?.isSome = true := rfl
 
-def accumulator : LanguageDef :=
+def accumulator : LanguageDef.Source :=
   { name := "EbnfSourceIterationAccumulator", types := [], terms := [], equations := [],
     rewrites := accumulatorRules?.get accumulator_present }
 

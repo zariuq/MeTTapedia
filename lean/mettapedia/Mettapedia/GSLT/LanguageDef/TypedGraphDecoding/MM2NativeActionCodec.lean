@@ -12,7 +12,7 @@ The neural decoder does not emit the constructors of the reader grammar.
 It emits a preorder code consisting of a program arity, list arities,
 task-local symbol references, and canonical variable references.  This module
 models that code directly and connects successful action decoding to the
-existing MM2 `LanguageDef` parser and lowering theorem.
+existing MM2 `LanguageDef.Source` parser and lowering theorem.
 
 The parsing relation is deliberately independent of the encoder.  The
 round-trip theorem is therefore a real adequacy result rather than a
@@ -243,7 +243,7 @@ mutual
 end
 
 /-- A complete source-bound witness connecting one native action trace to the
-MM2 parser generated from the authored reader `LanguageDef`. -/
+MM2 parser generated from the authored reader `LanguageDef.Source`. -/
 structure GSLTAdmission (symbols : List String) (actions : List Action) where
   nativeProgram : List NativeAtom
   atoms : List Atom

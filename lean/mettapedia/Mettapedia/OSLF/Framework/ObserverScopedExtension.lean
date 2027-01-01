@@ -3,7 +3,7 @@ module
 public import Mettapedia.OSLF.Framework.ObserverReconstruction
 
 /-!
-# Binding and multiset instruments in a LanguageDef
+# Binding and multiset instruments in a LanguageDef.Source
 
 A projection of an abstraction returns a value of an adjoined abstraction
 sort, keeping the lambda intact. Its application instrument takes an
@@ -41,16 +41,16 @@ def siteAt (r : GrammarRule) (i : Fin r.params.length) : Option Site :=
       some ⟨r.label,r.params.length,i.val,name,body,sort,sort⟩
   | _ => none
 
-def sites (lang : LanguageDef) (opened : List String) : List Site :=
+def sites (lang : LanguageDef.Source) (opened : List String) : List Site :=
   (openedRules lang opened).flatMap fun r =>
     (List.finRange r.params.length).filterMap (siteAt r)
 
-theorem site_iff (lang : LanguageDef) (opened : List String) (s : Site) :
+theorem site_iff (lang : LanguageDef.Source) (opened : List String) (s : Site) :
     s ∈ sites lang opened ↔
       ∃ r ∈ openedRules lang opened, ∃ i, siteAt r i = some s := by
   simp only [sites, List.mem_flatMap, List.mem_filterMap, List.mem_finRange, true_and]
 
-theorem site_declared {lang : LanguageDef} {opened : List String} {s : Site}
+theorem site_declared {lang : LanguageDef.Source} {opened : List String} {s : Site}
     (member : s ∈ sites lang opened) :
     s.index < s.arity ∧
       ∃ r ∈ openedRules lang opened, r.label = s.constructor ∧ r.params.length = s.arity ∧
@@ -155,7 +155,7 @@ end Bag
 
 /-- Adjoin the instruments to the same constructor extension that issues
 the opening requests. Original rule and declaration order is retained. -/
-def extend (lang : LanguageDef) (cut : CollType) (opened bags : List String) : LanguageDef :=
+def extend (lang : LanguageDef.Source) (cut : CollType) (opened bags : List String) : LanguageDef.Source :=
   let prior := observerExtension lang cut opened
   let fields := sites lang opened
   { prior with
@@ -165,7 +165,7 @@ def extend (lang : LanguageDef) (cut : CollType) (opened bags : List String) : L
     terms := prior.terms ++ fields.flatMap Site.declarations ++ bags.flatMap Bag.declarations
     rewrites := prior.rewrites ++ fields.flatMap Site.rules ++ bags.map Bag.rule }
 
-theorem binder_rules {lang : LanguageDef} {cut : CollType} {opened bags : List String}
+theorem binder_rules {lang : LanguageDef.Source} {cut : CollType} {opened bags : List String}
     {s : Site} (h : s ∈ sites lang opened) :
     s.projection ∈ (extend lang cut opened bags).rewrites ∧
     s.application ∈ (extend lang cut opened bags).rewrites := by
@@ -173,7 +173,7 @@ theorem binder_rules {lang : LanguageDef} {cut : CollType} {opened bags : List S
     (List.mem_flatMap.mpr ⟨s,h,.head _⟩)), List.mem_append_left _ (List.mem_append_right _
       (List.mem_flatMap.mpr ⟨s,h,.tail _ (.head _)⟩))⟩
 
-theorem bag_rule {lang : LanguageDef} {cut : CollType} {opened bags : List String}
+theorem bag_rule {lang : LanguageDef.Source} {cut : CollType} {opened bags : List String}
     {sort : String} (h : sort ∈ bags) :
     Bag.rule sort ∈ (extend lang cut opened bags).rewrites :=
   List.mem_append_right _ (List.mem_map.mpr ⟨_,h,rfl⟩)
@@ -186,7 +186,7 @@ def potential (label : String) (r : RewriteRule) : Bool :=
   | .apply op _ => op == label
   | _ => false
 
-def Isolated (lang : LanguageDef) (label : String) (r : RewriteRule) :=
+def Isolated (lang : LanguageDef.Source) (label : String) (r : RewriteRule) :=
   lang.rewrites.filter (potential label) = [r]
 
 theorem potential_of_match {r : RewriteRule} {label : String} {args : List Pattern}
@@ -197,7 +197,7 @@ theorem potential_of_match {r : RewriteRule} {label : String} {args : List Patte
   generalize r.left = p at rel ⊢
   cases rel <;> simp
 
-theorem isolated_iff {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem isolated_iff {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {label : String} {r : RewriteRule} (head : Isolated lang label r) (plain : r.premises = [])
     (args : List Pattern) (y : Pattern) :
     Step base lang (.apply label args) y ↔

@@ -68,14 +68,14 @@ theorem representation_preserved {old new : GrammarRule} (plan : ReplacementPlan
 
 /-- Per-declaration membership and uniqueness, rather than a supplied
 whole-term preservation theorem. The actual producer supplies these facts. -/
-structure Signature (source target : LanguageDef) (old new : GrammarRule) : Prop where
+structure Signature (source target : LanguageDef.Source) (old new : GrammarRule) : Prop where
   selected : old ∈ source.terms
   unique : ∀ rule ∈ source.terms, rule.label = old.label → rule = old
   replaced : renameUnitReferences old.label new.label new ∈ target.terms
   retained : ∀ rule ∈ source.terms, rule.label ≠ old.label →
     renameUnitReferences old.label new.label rule ∈ target.terms
 
-variable {source target : LanguageDef} {old new : GrammarRule}
+variable {source target : LanguageDef.Source} {old new : GrammarRule}
 
 mutual
   theorem typed (signature : Signature source target old new)

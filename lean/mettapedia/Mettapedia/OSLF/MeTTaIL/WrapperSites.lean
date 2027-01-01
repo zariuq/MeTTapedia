@@ -25,7 +25,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
-variable {laws : List Laws} {declaration : ReflectivePresentationDecl} {language : LanguageDef}
+variable {laws : List Laws} {declaration : ReflectivePresentationDecl} {language : LanguageDef.Source}
   {free : FreeTypeContext}
 
 /-! ## Parameter representations along forward chains -/
@@ -119,7 +119,7 @@ theorem licensed_wrapper (admission : WrappersTyped laws language) {permissions 
       site'.focusType = site.focusType ∧ NoLawCollections laws site.focusType ∧
       (∀ hole hole', QWForward laws declaration hole hole' →
         QWForward laws declaration (site.context.fill hole) (site'.context.fill hole')) ∧
-      (∀ (target : LanguageDef) hole hole', QWForward laws declaration hole hole' →
+      (∀ (target : LanguageDef.Source) hole hole', QWForward laws declaration hole hole' →
         replacementRepresentations? target site.context site.typingFrames hole = true →
         replacementRepresentations? target site'.context site'.typingFrames hole' = true) := by
   induction licensed with
@@ -203,7 +203,7 @@ theorem licensed_wrapper (admission : WrappersTyped laws language) {permissions 
             QWForward laws declaration
               ((inner.wrapCollection (.authoredCollection declarationIndex) kind elements index).context.fill hole)
               (site'.context.fill hole')) ∧
-          (∀ (target : LanguageDef) hole hole', QWForward laws declaration hole hole' →
+          (∀ (target : LanguageDef.Source) hole hole', QWForward laws declaration hole hole' →
             replacementRepresentations? target
               (inner.wrapCollection (.authoredCollection declarationIndex) kind elements index).context
               (inner.wrapCollection (.authoredCollection declarationIndex) kind elements index).typingFrames hole = true →

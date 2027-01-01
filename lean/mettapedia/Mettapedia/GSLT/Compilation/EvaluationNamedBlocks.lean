@@ -16,7 +16,7 @@ open Control.AuthoredEvaluation.Named (Block StrategyBlock)
 
 /-- A named block and a positional strategy use the same validated machine
 and clause compiler once their declarations have been resolved. -/
-def compileAtLanguage (l : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) (target : String) (block : StrategyBlock) :
+def compileAtLanguage (l : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) (target : String) (block : StrategyBlock) :
     Except BuildError Compiled := do
   let spec ← (Control.AuthoredEvaluation.Named.resolveStrategy target l block).mapError (BuildError.source ∘ DerivationError.syntax)
   let m ← (Control.AuthoredEvaluation.RecursiveSearch.derive l spec).mapError .source

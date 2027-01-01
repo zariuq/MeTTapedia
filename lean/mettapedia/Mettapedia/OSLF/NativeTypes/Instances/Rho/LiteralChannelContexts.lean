@@ -43,15 +43,15 @@ def remainderFrameKind? : OneHoleContext → Option CollType
   | .collection kind [] .hole [] (some _) => some kind
   | _ => none
 
-def authoredCollectionKinds (language : LanguageDef) : List CollType :=
+def authoredCollectionKinds (language : LanguageDef.Source) : List CollType :=
   (language.rewrites.flatMap compileRuleContexts).filterMap remainderFrameKind?
 
-def authoredCollectionPermissions (language : LanguageDef) : OperationalPermissions :=
+def authoredCollectionPermissions (language : LanguageDef.Source) : OperationalPermissions :=
   { collectionKinds := authoredCollectionKinds language }
 
 /-- Independent authority: one congruence rule replaces the chosen component
 while retaining an arbitrary collection remainder. -/
-def CollectionAuthority (language : LanguageDef) (kind : CollType) : Prop :=
+def CollectionAuthority (language : LanguageDef.Source) (kind : CollType) : Prop :=
   ∃ rule ∈ language.rewrites, ∃ rest,
     RuleAuthorizesContext rule (.collection kind [] .hole [] (some rest))
 
@@ -63,7 +63,7 @@ theorem remainderFrameKind_exact {context : OneHoleContext} {kind : CollType} :
     cases before <;> cases inner <;> cases after <;> cases rest <;>
       simp
 
-theorem authored_collection_kinds_exact (language : LanguageDef) (kind : CollType) :
+theorem authored_collection_kinds_exact (language : LanguageDef.Source) (kind : CollType) :
     kind ∈ authoredCollectionKinds language ↔ CollectionAuthority language kind := by
   constructor
   · intro present
@@ -79,7 +79,7 @@ theorem authored_collection_kinds_exact (language : LanguageDef) (kind : CollTyp
     exact List.mem_flatMap.mpr
       ⟨rule, declared, compileRuleContexts_complete authorized⟩
 
-inductive AuthoredCollectionContext (language : LanguageDef) : OneHoleContext → Prop where
+inductive AuthoredCollectionContext (language : LanguageDef.Source) : OneHoleContext → Prop where
   | hole : AuthoredCollectionContext language .hole
   | collection {kind : CollType} {before after : List Pattern} {inner : OneHoleContext} :
       CollectionAuthority language kind →
@@ -88,7 +88,7 @@ inductive AuthoredCollectionContext (language : LanguageDef) : OneHoleContext �
 
 /-- This is a whole-context theorem: arbitrary depth, positions and siblings
 are admitted exactly when every frame has independent authored authority. -/
-theorem authored_collection_contexts_exact (language : LanguageDef) (context : OneHoleContext) :
+theorem authored_collection_contexts_exact (language : LanguageDef.Source) (context : OneHoleContext) :
     (authoredCollectionPermissions language).permitsContext context = true ↔
       AuthoredCollectionContext language context := by
   constructor

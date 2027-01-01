@@ -102,9 +102,9 @@ theorem firstRow_result (tab : String) (key : List Pattern) (n) (len : key.lengt
 def describe (r : RewriteRule) := (table? r).map fun (h,t) =>
   LookupRule.mk h t (match r.left with | .apply _ xs => xs.length | _ => 0)
 
-def declarations (source : LanguageDef) := source.rewrites.filterMap describe
+def declarations (source : LanguageDef.Source) := source.rewrites.filterMap describe
 
-theorem declarations_map (source : LanguageDef) :
+theorem declarations_map (source : LanguageDef.Source) :
     (declarations source).map (fun r => (r.head,r.relation)) = source.rewrites.filterMap table? := by
   unfold declarations
   induction source.rewrites with

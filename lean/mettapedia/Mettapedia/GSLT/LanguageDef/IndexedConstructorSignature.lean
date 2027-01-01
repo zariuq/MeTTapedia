@@ -8,11 +8,11 @@ public import Mettapedia.OSLF.MeTTaIL.Syntax
 Large generated carriers should not repeatedly search a string-valued type
 table merely to prove that every constructor row is well sorted.  This module
 stores constructor result and parameter sorts as finite indices into the one
-authored type list, then proves once that projection to `LanguageDef` passes
+authored type list, then proves once that projection to `LanguageDef.Source` passes
 the ordinary structural validator whenever type and constructor names are
 duplicate-free.
 
-The result is still the ordinary five-field `LanguageDef`; this is an authored
+The result is still the ordinary five-field `LanguageDef.Source`; this is an authored
 schema for generating it, not a second checker or runtime representation.
 -/
 
@@ -53,7 +53,7 @@ def Constructor.toGrammarRule {types : List TypeDecl}
 /-- Project an intrinsically sorted constructor schema to the ordinary
 five-field language definition. -/
 def language (name : String) (types : List TypeDecl)
-    (constructors : List (Constructor types)) : LanguageDef := {
+    (constructors : List (Constructor types)) : LanguageDef.Source := {
   name := name
   types := types
   terms := constructors.map Constructor.toGrammarRule
@@ -104,7 +104,7 @@ theorem language_validate
     (typeNamesNodup : (types.map (·.name)).Nodup)
     (constructorLabelsNodup : (constructors.map (·.label)).Nodup) :
     (language name types constructors).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
   · simpa using typeNamesNodup
@@ -146,33 +146,33 @@ def second : Constructor types := {
   params := []
 }
 
-def validLanguage : LanguageDef := language "indexed-canary" types [first, second]
+def validLanguage : LanguageDef.Source := language "indexed-canary" types [first, second]
 
 theorem valid_language : validLanguage.validate = [] := by
   apply language_validate <;> decide +kernel
 
-def duplicateConstructorLanguage : LanguageDef :=
+def duplicateConstructorLanguage : LanguageDef.Source :=
   language "indexed-duplicate-constructor" types [first, first]
 
 theorem duplicate_constructor_rejected :
     duplicateConstructorLanguage.validate ≠ [] := by
   intro valid
-  have nodup := LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  have nodup := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
     duplicateConstructorLanguage valid
   simp [duplicateConstructorLanguage, language, first,
     Constructor.toGrammarRule] at nodup
 
 def duplicateTypes : List TypeDecl := ["indexed:A", "indexed:A"]
 
-def duplicateTypeLanguage : LanguageDef :=
+def duplicateTypeLanguage : LanguageDef.Source :=
   language "indexed-duplicate-type" duplicateTypes []
 
 theorem duplicate_type_rejected : duplicateTypeLanguage.validate ≠ [] := by
   intro valid
-  have nodup := LanguageDef.typeNames_nodup_of_validate_eq_nil
+  have nodup := LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
     duplicateTypeLanguage valid
   simp [duplicateTypeLanguage, language, duplicateTypes,
-    LanguageDef.typeNames, TypeDecl.plain] at nodup
+    LanguageDef.Source.typeNames, TypeDecl.plain] at nodup
 
 end Canary
 

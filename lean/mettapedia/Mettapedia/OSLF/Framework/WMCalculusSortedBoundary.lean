@@ -38,7 +38,7 @@ open Mettapedia.OSLF.Framework.RedexPosition
 /-- No constructor application can receive an authored type if the
 presentation declares no constructor grammar at all. -/
 theorem no_constructor_typing_of_empty_grammar
-    (lang : LanguageDef) (empty : lang.terms = [])
+    (lang : LanguageDef.Source) (empty : lang.terms = [])
     (free : FreeTypeContext) (bound : List TypeExpr)
     (ctor : String) (args : List Pattern) (expected : TypeExpr) :
     ¬ HasType lang free bound (.apply ctor args) expected := by
@@ -57,7 +57,7 @@ theorem contextual_grammar_declared :
 unary sort-crossing arrows. This is stronger than merely lacking a sorted
 proof for one rewrite rule. -/
 theorem no_unary_crossings_of_empty_grammar
-    (lang : LanguageDef) (empty : lang.terms = []) :
+    (lang : LanguageDef.Source) (empty : lang.terms = []) :
     unaryCrossings lang = [] := by
   simp [unaryCrossings, empty]
 
@@ -73,7 +73,7 @@ theorem contextual_unary_crossings_empty :
 The actual WM base category therefore has no cross-sort morphism supplied
 by its authored grammar. -/
 theorem no_cross_sort_path_of_empty_crossings
-    {lang : LanguageDef} (empty : unaryCrossings lang = [])
+    {lang : LanguageDef.Source} (empty : unaryCrossings lang = [])
     {source target : LangSort lang} (path : SortPath lang source target) :
     source = target := by
   induction path with
@@ -92,7 +92,7 @@ theorem core_sort_path_preserves_sort
 fibre of the actual WM constructor category is a subsingleton. The base
 category used by the current presheaf lift is therefore discrete. -/
 theorem sort_paths_subsingleton_of_empty_crossings
-    {lang : LanguageDef} (empty : unaryCrossings lang = [])
+    {lang : LanguageDef.Source} (empty : unaryCrossings lang = [])
     {source target : LangSort lang} :
     Subsingleton (SortPath lang source target) := by
   constructor
@@ -129,16 +129,16 @@ theorem contextual_sort_paths_subsingleton
 set_option maxHeartbeats 2000000 in
 /-- All core constructor and rewrite declarations pass the language gate. -/
 theorem core_validation : wmCoreLanguageDef.validate = [] := by
-  simp only [LanguageDef.validate, wmCoreLanguageDef, coreRules,
+  simp only [LanguageDef.Source.validate, wmCoreLanguageDef, coreRules,
     List.flatMap_cons, List.flatMap_nil]
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
+  simp only [LanguageDef.Source.validateRewrite, LanguageDef.Source.validateRulePatterns,
     ruleEvidenceAdd, ruleRevisionComm, ruleRevisionAssoc,
-    ruleCombineComm, ruleCombineZero, LanguageDef.patternFvarNames]
+    ruleCombineComm, ruleCombineZero, LanguageDef.Source.patternFvarNames]
   decide +kernel
 
 /-- Explicitly removing the grammar reproduces the formation obstruction. -/
-def missingGrammar : LanguageDef :=
-  LanguageDef.ofCore wmCoreLanguageDef.name wmCoreLanguageDef.types []
+def missingGrammar : LanguageDef.Source :=
+  LanguageDef.Source.ofRows wmCoreLanguageDef.name wmCoreLanguageDef.types []
     wmCoreLanguageDef.equations wmCoreLanguageDef.rewrites
 
 theorem missingGrammar_validation_first_diagnostics :
@@ -160,8 +160,8 @@ def congruencePatternChecks (ctx : String) (constructors : List String)
     fun n => if constructors.contains n && !(typeCtx.map Prod.fst).contains n then
       [{ context := ctx, message := s!"pattern variable `{n}` collides with declared constructor label `{n}` (silent wildcard)" }]
     else []) ++
-  ((LanguageDef.patternBinderNames left ++ LanguageDef.patternBinderNames right ++
-      (LanguageDef.patternBinderNames first ++ LanguageDef.patternBinderNames second)).eraseDups.flatMap
+  ((LanguageDef.Source.patternBinderNames left ++ LanguageDef.Source.patternBinderNames right ++
+      (LanguageDef.Source.patternBinderNames first ++ LanguageDef.Source.patternBinderNames second)).eraseDups.flatMap
     fun n => if constructors.contains n then
       [{ context := ctx, message := s!"binder `{n}` shadows declared constructor label `{n}`" }]
     else []) ++
@@ -177,22 +177,22 @@ def congruencePatternChecks (ctx : String) (constructors : List String)
 concrete terms; its tests and diagnostics remain unchanged. -/
 theorem congruencePatternChecks_eq (ctx : String) (constructors : List String)
     (typeCtx : List (String × TypeExpr)) (left right first second : Pattern) :
-    LanguageDef.validateRulePatterns ctx constructors typeCtx
+    LanguageDef.Source.validateRulePatterns ctx constructors typeCtx
       [.congruence first second] left right =
         congruencePatternChecks ctx constructors typeCtx left right first second := by
-  simp [LanguageDef.validateRulePatterns, congruencePatternChecks,
-    LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-    LanguageDef.premiseLocallyScoped, Bool.and_assoc,
+  simp [LanguageDef.Source.validateRulePatterns, congruencePatternChecks,
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseForAllParams,
+    LanguageDef.Source.premiseLocallyScoped, Bool.and_assoc,
     patternFvarNames_nil]
   rfl
 
 private theorem congruence_validation (rule : RewriteRule)
     (member : rule ∈ coreCongruenceRules) :
-    LanguageDef.validateRewrite wmCoreLanguageDef rule = [] := by
+    LanguageDef.Source.validateRewrite wmCoreLanguageDef rule = [] := by
   simp only [coreCongruenceRules, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp only [LanguageDef.validateRewrite,
+    simp only [LanguageDef.Source.validateRewrite,
       ruleReviseCongLeft, ruleReviseCongRight, ruleExtractCongLeft,
       ruleExtractCongRight, ruleCombineCongLeft, ruleCombineCongRight,
       congruencePatternChecks_eq] <;>
@@ -205,18 +205,18 @@ theorem contextual_validation :
   have eqs : (wmExtVertexLanguageDefWithCong wmExtVertexMinimal).equations =
       [] := rfl
   have coreRows : coreRules.flatMap
-      (LanguageDef.validateRewrite (wmExtVertexLanguageDefWithCong wmExtVertexMinimal)) =
+      (LanguageDef.Source.validateRewrite (wmExtVertexLanguageDefWithCong wmExtVertexMinimal)) =
         [] := by
     apply List.flatMap_eq_nil_iff.mpr
     intro rule member
-    exact LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil
       wmCoreLanguageDef core_validation rule member
   have congrRows : coreCongruenceRules.flatMap
-      (LanguageDef.validateRewrite (wmExtVertexLanguageDefWithCong wmExtVertexMinimal)) =
+      (LanguageDef.Source.validateRewrite (wmExtVertexLanguageDefWithCong wmExtVertexMinimal)) =
         [] := by
     apply List.flatMap_eq_nil_iff.mpr
     exact congruence_validation
-  rw [LanguageDef.validate]
+  rw [LanguageDef.Source.validate]
   simp only [rules, eqs, List.flatMap_append, coreRows, congrRows]
   decide +kernel
 
@@ -269,7 +269,7 @@ theorem same_name_state_query_encoding (atomName : String) :
 
 /-- One ordinary free-variable context cannot assign two different base
 sorts to the same raw pattern variable, in any authored language. -/
-theorem same_name_not_both_sorted (lang : LanguageDef)
+theorem same_name_not_both_sorted (lang : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (atomName : String) :
     ¬ (HasType lang free bound (encodeWM (WMTerm.state atomName)) (.base "State") ∧
        HasType lang free bound (encodeWM (WMTerm.query atomName)) (.base "Query")) := by
@@ -293,8 +293,8 @@ def binaryConstructorRule : GrammarRule :=
     params := [.simple "left" (.base "A"), .simple "right" (.base "A")]
     syntaxPattern := [] }
 
-def binaryConstructorProbe : LanguageDef :=
-  LanguageDef.ofCore "BinaryProbe"
+def binaryConstructorProbe : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "BinaryProbe"
     [TypeDecl.plain "A", TypeDecl.plain "B"]
     [binaryConstructorRule] [] []
 

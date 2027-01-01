@@ -21,7 +21,7 @@ namespace Mettapedia.Languages.MeTTa.SpaceTheory.NativeEquality
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-open Mettapedia.OSLF.MeTTaIL.Syntax (Equation LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (Equation LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics

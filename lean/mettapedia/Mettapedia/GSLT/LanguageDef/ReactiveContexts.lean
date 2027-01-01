@@ -137,7 +137,7 @@ structure BinderCongruence (rule : RewriteRule) (label source target : String) :
 to a fresh variable, both sides being built from constructors and variables
 alone, carries a reduction of that variable's value to a reduction of the
 whole instance. -/
-theorem step_of_exactCongruence {relEnv : RelationEnv} {language : LanguageDef}
+theorem step_of_exactCongruence {relEnv : RelationEnv} {language : LanguageDef.Source}
     {rule : RewriteRule} {source target : String}
     (listed : rule ∈ language.rewrites)
     (premises : rule.premises = [.congruence (.fvar source) (.fvar target)])
@@ -197,7 +197,7 @@ theorem step_of_exactCongruence {relEnv : RelationEnv} {language : LanguageDef}
 
 /-- **A reduction of an argument is a reduction of the application.**  The
 siblings are arbitrary terms and are left where they are. -/
-theorem ArgumentCongruence.step {relEnv : RelationEnv} {language : LanguageDef}
+theorem ArgumentCongruence.step {relEnv : RelationEnv} {language : LanguageDef.Source}
     {rule : RewriteRule} {label : String} {before after : List String}
     {source target : String}
     (congruence : ArgumentCongruence rule label before after source target)
@@ -255,7 +255,7 @@ theorem ArgumentCongruence.step {relEnv : RelationEnv} {language : LanguageDef}
 
 /-- **A reduction of a component is a reduction of the collection.**  The
 reduct is returned at the front; the other components keep their order. -/
-theorem ElementCongruence.step {relEnv : RelationEnv} {language : LanguageDef}
+theorem ElementCongruence.step {relEnv : RelationEnv} {language : LanguageDef.Source}
     {rule : RewriteRule} {kind : CollType} {source target rest : String}
     (congruence : ElementCongruence rule kind source target rest)
     (listed : rule ∈ language.rewrites) (before after : List Pattern)
@@ -312,7 +312,7 @@ theorem ElementCongruence.step {relEnv : RelationEnv} {language : LanguageDef}
   simp [restResolution, applyBindings, List.find?, targetRestBeq]
 
 /-- **A reduction of a binder's body is a reduction of the binding application.** -/
-theorem BinderCongruence.step {relEnv : RelationEnv} {language : LanguageDef}
+theorem BinderCongruence.step {relEnv : RelationEnv} {language : LanguageDef.Source}
     {rule : RewriteRule} {label source target : String}
     (congruence : BinderCongruence rule label source target)
     (listed : rule ∈ language.rewrites) (binder : Option String) {redex reduct : Pattern}
@@ -336,7 +336,7 @@ theorem BinderCongruence.step {relEnv : RelationEnv} {language : LanguageDef}
 
 /-- The contexts in which rewrites fire, each with the context the reduct is
 returned in. -/
-inductive Reactive (language : LanguageDef) : OneHoleContext → OneHoleContext → Prop where
+inductive Reactive (language : LanguageDef.Source) : OneHoleContext → OneHoleContext → Prop where
   | hole : Reactive language .hole .hole
   | argument {rule : RewriteRule} {label : String} {before after : List String}
       {source target : String} {inner residual : OneHoleContext}
@@ -365,7 +365,7 @@ inductive Reactive (language : LanguageDef) : OneHoleContext → OneHoleContext 
 
 /-- **Rewrites fire in these contexts.**  A reduction of the subterm is a
 reduction of the term, and the reduct is returned in the paired context. -/
-theorem Reactive.step {relEnv : RelationEnv} {language : LanguageDef}
+theorem Reactive.step {relEnv : RelationEnv} {language : LanguageDef.Source}
     {context residual : OneHoleContext} (reactive : Reactive language context residual)
     {redex reduct : Pattern}
     (inner : Step (engineBasePremises relEnv) language redex reduct) :
@@ -380,7 +380,7 @@ theorem Reactive.step {relEnv : RelationEnv} {language : LanguageDef}
       simpa [OneHoleContext.fill] using congruence.step listed name recurse
 
 /-- These contexts compose, and so do the contexts their reducts land in. -/
-theorem Reactive.comp {language : LanguageDef} {outer outerResidual : OneHoleContext}
+theorem Reactive.comp {language : LanguageDef.Source} {outer outerResidual : OneHoleContext}
     (first : Reactive language outer outerResidual) {inner innerResidual : OneHoleContext}
     (second : Reactive language inner innerResidual) :
     Reactive language (outer.comp inner) (outerResidual.comp innerResidual) := by
@@ -418,14 +418,14 @@ theorem noncontextualPremises_of_isBaseRewrite {rule : RewriteRule}
 
 /-- A base contraction: an instance of a base rewrite whose side conditions
 hold, applied at the root. -/
-def BaseStep (relEnv : RelationEnv) (language : LanguageDef) (redex reduct : Pattern) : Prop :=
+def BaseStep (relEnv : RelationEnv) (language : LanguageDef.Source) (redex reduct : Pattern) : Prop :=
   ∃ rule ∈ language.rewrites, IsBaseRewrite rule ∧
     ∃ initial ∈ matchPatternForRule language rule redex,
       ∃ final ∈ applyPremisesWithEnv relEnv language rule.premises initial,
         applyBindingsForRule language rule final = reduct
 
 /-- A base contraction is a reduction. -/
-theorem BaseStep.step {relEnv : RelationEnv} {language : LanguageDef} {redex reduct : Pattern}
+theorem BaseStep.step {relEnv : RelationEnv} {language : LanguageDef.Source} {redex reduct : Pattern}
     (contraction : BaseStep relEnv language redex reduct) :
     Step (engineBasePremises relEnv) language redex reduct := by
   obtain ⟨rule, listed, base, initial, matched, final, premises, targetEq⟩ := contraction
@@ -434,7 +434,7 @@ theorem BaseStep.step {relEnv : RelationEnv} {language : LanguageDef} {redex red
 
 /-- Every rule of the language is a base rewrite or says where rewrites
 fire. -/
-def FiresInContexts (language : LanguageDef) : Prop :=
+def FiresInContexts (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, IsBaseRewrite rule ∨
     (∃ label before after source target,
       ArgumentCongruence rule label before after source target) ∨
@@ -443,7 +443,7 @@ def FiresInContexts (language : LanguageDef) : Prop :=
 
 /-- A derivation ends in a base contraction beneath a context in which
 rewrites fire. -/
-theorem exists_baseStep_of_stepAt {relEnv : RelationEnv} {language : LanguageDef}
+theorem exists_baseStep_of_stepAt {relEnv : RelationEnv} {language : LanguageDef.Source}
     (rules : FiresInContexts language) :
     ∀ (fuel : Nat) (state next : Pattern),
       StepAt (engineBasePremises relEnv) language fuel state next →
@@ -635,7 +635,7 @@ theorem exists_baseStep_of_stepAt {relEnv : RelationEnv} {language : LanguageDef
 /-- **A reduction is a base rewrite in a context in which rewrites fire.**
 The right-to-left direction holds in every language; the left-to-right
 direction needs every rule to be a base rewrite or a congruence. -/
-theorem step_iff_baseStep_in_context {relEnv : RelationEnv} {language : LanguageDef}
+theorem step_iff_baseStep_in_context {relEnv : RelationEnv} {language : LanguageDef.Source}
     (rules : FiresInContexts language) {state next : Pattern} :
     Step (engineBasePremises relEnv) language state next ↔
       ∃ context residual redex reduct, Reactive language context residual ∧

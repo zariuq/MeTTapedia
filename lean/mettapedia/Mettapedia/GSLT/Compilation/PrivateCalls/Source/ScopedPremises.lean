@@ -63,14 +63,14 @@ def supported (premise : Premise) (relations : List LogicRelationDecl := []) : B
       (relationSignature relations name).any (·.argTypes.length == arguments.length)
   | _ => stepTree premise
 
-structure Plan (language : LanguageDef) (source : RewriteRule) (relations : List LogicRelationDecl := []) where
+structure Plan (language : LanguageDef.Source) (source : RewriteRule) (relations : List LogicRelationDecl := []) where
   origin : InputPlan language source
   calls : List Call
   callCount : calls.length = source.premises.length
   supportedCalls : source.premises.all (fun p => supported p relations) = true
   result : Operand
 
-private def scopeOf (language : LanguageDef) (captures : List Capture) (premise : Premise) :
+private def scopeOf (language : LanguageDef.Source) (captures : List Capture) (premise : Premise) :
     Except String (List TypeExpr × TypeExpr × Pattern × Pattern) := do
   match premise with
   | .congruence (.fvar name) target =>
@@ -83,7 +83,7 @@ private def scopeOf (language : LanguageDef) (captures : List Capture) (premise 
   | .scopedStep step => return (step.binders,step.resultType,step.source,step.target)
   | _ => throw "expected a step premise on a captured part"
 
-private def relationArguments (language : LanguageDef) (captures : List Capture) :
+private def relationArguments (language : LanguageDef.Source) (captures : List Capture) :
     List TypeExpr → List Pattern → Except String (List Operand × List Capture)
   | [], [] => pure ([],captures)
   | sort :: sorts, pattern :: patterns => do
@@ -92,7 +92,7 @@ private def relationArguments (language : LanguageDef) (captures : List Capture)
     return (first.term :: others, found)
   | _, _ => throw "relation query arity disagrees with its declaration"
 
-private def compileCall (language : LanguageDef) (bindingSites : Pattern) (sites : List (Nat × Pattern))
+private def compileCall (language : LanguageDef.Source) (bindingSites : Pattern) (sites : List (Nat × Pattern))
     (requireDescent : Bool) (relations : List LogicRelationDecl)
     (captures : List Capture) (premise : Premise) : Except String (Call × List Capture) := do
   if let .relationQuery "collection-member" [.fvar name,pattern] := premise then
@@ -121,7 +121,7 @@ private def compileCall (language : LanguageDef) (bindingSites : Pattern) (sites
   let response ← lower language .left .empty context sort captures output
   return (.step ⟨context,sort,request.term,response.term⟩,response.captures)
 
-private def compileCalls (language : LanguageDef) (bindingSites : Pattern) (sites : List (Nat × Pattern))
+private def compileCalls (language : LanguageDef.Source) (bindingSites : Pattern) (sites : List (Nat × Pattern))
     (requireDescent : Bool) (relations : List LogicRelationDecl)
     (captures : List Capture) : (premises : List Premise) →
     Except String ({calls : List Call // calls.length = premises.length} × List Capture)
@@ -131,7 +131,7 @@ private def compileCalls (language : LanguageDef) (bindingSites : Pattern) (site
     let (later,bindings) ← compileCalls language bindingSites sites requireDescent relations next rest
     return (⟨first :: later.val, by simp [later.property]⟩,bindings)
 
-@[no_expose] def compile (language : LanguageDef) (source : RewriteRule) (requireDescent : Bool := true)
+@[no_expose] def compile (language : LanguageDef.Source) (source : RewriteRule) (requireDescent : Bool := true)
     (relations : List LogicRelationDecl := []) : Except String (Plan language source relations) := do
   let origin ← compileInput language source
   let (calls,bindings) ← (compileCalls language (captureSites source) (descendants 0 source.left.eraseBinderMetadata)
@@ -179,11 +179,11 @@ private def Call.paper (call : Call) (index : Nat) : String :=
       ":carrier",if clause.kind == .hashSet then "set" else "PcVector"]
   | .relation clause => form "read" [relationAtom clause.name (clause.arguments.map (render .left 0))]
 
-def Plan.width {l : LanguageDef} {r : RewriteRule} {relations : List LogicRelationDecl}
+def Plan.width {l : LanguageDef.Source} {r : RewriteRule} {relations : List LogicRelationDecl}
     (plan : Plan l r relations) : Nat :=
   plan.origin.captures.length + plan.calls.length
 
-@[no_expose] def Plan.paper {l : LanguageDef} {r : RewriteRule} {relations : List LogicRelationDecl}
+@[no_expose] def Plan.paper {l : LanguageDef.Source} {r : RewriteRule} {relations : List LogicRelationDecl}
     (plan : Plan l r relations) (ordinal : Nat)
     (label judgment : String) (selectors : List String := []) : String :=
   let captures := plan.origin.captures.zipIdx.map fun (capture,index) => render .right 0 (captureTerm capture index)
@@ -202,7 +202,7 @@ private def packedCalls (terms : List String) : String :=
 /-- Project the same clause into a matched plan and a check of one
 ordered reply tuple. All requests read the initial match. Each reply
 pattern can add captures used by subsequent patterns and the result. -/
-@[no_expose] def Plan.joinPaper {l : LanguageDef} {r : RewriteRule} {relations : List LogicRelationDecl}
+@[no_expose] def Plan.joinPaper {l : LanguageDef.Source} {r : RewriteRule} {relations : List LogicRelationDecl}
     (plan : Plan l r relations)
     (ordinal : Nat) (single : Bool) : List String := Id.run do
   let calls := plan.calls.filterMap fun call => match call with | .step step => some step | _ => none

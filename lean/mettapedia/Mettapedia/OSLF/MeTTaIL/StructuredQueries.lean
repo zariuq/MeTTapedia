@@ -480,7 +480,7 @@ theorem Echoed.compare {ps ts : List Pattern} (root : binderFree sites)
 
 /-- A provider with an input prefix and one structured result can be
 read without testing unrelated names in the returned values. -/
-theorem echoed_query {l : LanguageDef} {env : RelationEnv} {n : String} {ps : List Pattern}
+theorem echoed_query {l : LanguageDef.Source} {env : RelationEnv} {n : String} {ps : List Pattern}
     (root : binderFree sites) (free : binderFreeList ps)
     (echo : ∀ ts ∈ builtinRelationTuples l n (ps.map (applyBindings seed)) ++
         env.tuples n (ps.map (applyBindings seed)), Echoed seed ps ts)
@@ -505,7 +505,7 @@ def ClosedAt (env : RelationEnv) (relation : String) : Prop :=
 
 def Closed (env : RelationEnv) : Prop := ∀ relation, ClosedAt env relation
 
-theorem builtin {l : LanguageDef} {n : String} {args tuple : List Pattern} (clean : Clean args)
+theorem builtin {l : LanguageDef.Source} {n : String} {args tuple : List Pattern} (clean : Clean args)
     (answer : tuple ∈ builtinRelationTuples l n args) : Clean tuple := by
   unfold builtinRelationTuples at answer
   split at answer
@@ -517,7 +517,7 @@ theorem builtin {l : LanguageDef} {n : String} {args tuple : List Pattern} (clea
       exact clean.2
   · contradiction
 
-variable {env : RelationEnv} {l : LanguageDef} {i j : Inputs}
+variable {env : RelationEnv} {l : LanguageDef.Source} {i j : Inputs}
 
 theorem query {n : String} {ps : List Pattern}
     (service : ClosedAt env n) (ok : Canonical.Values seed) (root : binderFree sites)
@@ -556,7 +556,7 @@ def allowed : Premise → Bool
 def checkedRule (r : RewriteRule) : Bool :=
   r.bindings.isNone && leftByCapture r && binderFree (captureSites r) && r.premises.all allowed
 
-def checked (l : LanguageDef) := l.rewrites.all checkedRule
+def checked (l : LanguageDef.Source) := l.rewrites.all checkedRule
 
 /-- Binder-free queries add only binder-free sites. -/
 theorem checkedRule_of_queries {r : RewriteRule} (raw : r.bindings = none) (left : binderFree r.left)
@@ -608,7 +608,7 @@ theorem premises {ps : List Premise} {ws : List Witness}
 
 /-- Each query sees the assignment extended by its predecessors. The
 shape of later replies is required only on reachable assignments. -/
-inductive Replies (env : RelationEnv) (l : LanguageDef) : Bindings → List Premise → Prop
+inductive Replies (env : RelationEnv) (l : LanguageDef.Source) : Bindings → List Premise → Prop
   | nil {bs} : Replies env l bs []
   | query {bs : Bindings} {n : String} {ps : List Pattern} {rest : List Premise} :
       (∀ ts ∈ builtinRelationTuples l n (ps.map (applyBindings bs)) ++ env.tuples n (ps.map (applyBindings bs)),

@@ -28,10 +28,10 @@ structure Host where
   term : Pattern
   deriving DecidableEq
 
-def arguments (lang : LanguageDef) (free : FreeTypeContext) (bound deps : List TypeExpr) :=
+def arguments (lang : LanguageDef.Source) (free : FreeTypeContext) (bound deps : List TypeExpr) :=
   RuleRouteAdmission.checkBoth (fun ty p => isObjectPattern p && checkHasType lang free bound p ty) deps
 
-theorem arguments_exact (lang : LanguageDef) (free : FreeTypeContext) (bound deps : List TypeExpr) (ps : List Pattern) :
+theorem arguments_exact (lang : LanguageDef.Source) (free : FreeTypeContext) (bound deps : List TypeExpr) (ps : List Pattern) :
     arguments lang free bound deps ps = true ↔
       List.Forall₂ (fun ty p => isObjectPattern p = true ∧ HasType lang free bound p ty) deps ps := by
   apply RuleRouteAdmission.both_exact
@@ -39,7 +39,7 @@ theorem arguments_exact (lang : LanguageDef) (free : FreeTypeContext) (bound dep
   simp only [Bool.and_eq_true]
   exact ⟨fun ⟨o,h⟩ => ⟨o,checkHasType_sound h⟩,fun ⟨o,h⟩ => ⟨o,checkHasType_complete_of_object h o⟩⟩
 
-def prepare (lang : LanguageDef) (free : FreeTypeContext) (deps : List TypeExpr)
+def prepare (lang : LanguageDef.Source) (free : FreeTypeContext) (deps : List TypeExpr)
     (capture use_ : List Pattern) (kind : CollType) (src dst : SiteData) : Option Pattern := do
   if !arguments lang free src.focusBound deps capture || !arguments lang free dst.focusBound deps use_ then none else
     let value ← ScopedRestReadback.transfer src.focusBound.length dst.focusBound.length capture use_ kind src.focus
@@ -51,13 +51,13 @@ structure Candidate where
   value : Pattern
   deriving DecidableEq
 
-def discover (lang : LanguageDef) (free : FreeTypeContext) (perm : OperationalPermissions)
+def discover (lang : LanguageDef.Source) (free : FreeTypeContext) (perm : OperationalPermissions)
     (src dst : Host) (deps : List TypeExpr) (capture use_ : List Pattern) (kind : CollType) : List Candidate :=
   (generate lang free perm src.bound src.sort src.term).flatMap fun a =>
     (generate lang free perm dst.bound dst.sort dst.term).filterMap fun b =>
       (prepare lang free deps capture use_ kind a b).map (fun v => ⟨a,b,v⟩)
 
-theorem discover_exact (lang : LanguageDef) (free : FreeTypeContext) (perm : OperationalPermissions)
+theorem discover_exact (lang : LanguageDef.Source) (free : FreeTypeContext) (perm : OperationalPermissions)
     (src dst : Host) (deps : List TypeExpr) (capture use_ : List Pattern) (kind : CollType) (a b : SiteData) (v : Pattern) :
     ⟨a,b,v⟩ ∈ discover lang free perm src dst deps capture use_ kind ↔
       Licensed lang free perm src.bound src.sort src.term a ∧ Licensed lang free perm dst.bound dst.sort dst.term b ∧
@@ -73,7 +73,7 @@ theorem discover_exact (lang : LanguageDef) (free : FreeTypeContext) (perm : Ope
     exact List.mem_flatMap.mpr ⟨a,(generate_spec ..).mpr hs,List.mem_filterMap.mpr
       ⟨b,(generate_spec ..).mpr ht,by simp [hit]⟩⟩
 
-theorem prepare_exact (lang : LanguageDef) (free : FreeTypeContext) (deps : List TypeExpr)
+theorem prepare_exact (lang : LanguageDef.Source) (free : FreeTypeContext) (deps : List TypeExpr)
     (cs us : List Pattern) (kind : CollType) (a b : SiteData) (v : Pattern) :
     prepare lang free deps cs us kind a b = some v ↔
       arguments lang free a.focusBound deps cs = true ∧ arguments lang free b.focusBound deps us = true ∧
@@ -92,7 +92,7 @@ theorem prepare_exact (lang : LanguageDef) (free : FreeTypeContext) (deps : List
 /-- The selected transfer is one addressed read/take/make, not two
 successive public operations. A distinct store occurrence suffices for
 separation even when both sites have the same term and binder depth. -/
-theorem publish {lang : LanguageDef} {free : FreeTypeContext} {perm : OperationalPermissions}
+theorem publish {lang : LanguageDef.Source} {free : FreeTypeContext} {perm : OperationalPermissions}
     {src dst : Host} {deps : List TypeExpr} {cs us : List Pattern} {kind : CollType} {a b : SiteData} {v : Pattern}
     (picked : Candidate.mk a b v ∈ discover lang free perm src dst deps cs us kind)
     {O : Type} [DecidableEq O] (s : Store O) (f t : O) (live₁ : f ∈ s.live) (live₂ : t ∈ s.live)

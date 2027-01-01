@@ -13,7 +13,7 @@ invent a different completed value or fault.
 
 This is a completed-result bridge. A CEK step is not a controller search tick,
 and the theorem does not identify their intermediate page counts or receipts.
-Prepared LanguageDef admission remains an explicit checked prerequisite.
+Prepared LanguageDef.Source admission remains an explicit checked prerequisite.
 -/
 
 @[expose] public section

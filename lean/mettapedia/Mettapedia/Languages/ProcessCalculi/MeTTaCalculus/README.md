@@ -49,7 +49,7 @@ avoid self-reference).
 
 | File | Contents |
 |------|----------|
-| `Syntax.lean` | Grammar as `Pattern` abbreviations; `commSymRule`, `reflRule`; `mettaCalc` / `mettaCalcCommOnly` `LanguageDef` |
+| `Syntax.lean` | Grammar as `Pattern` abbreviations; `commSymRule`, `reflRule`; `mettaCalc` / `mettaCalcCommOnly` `LanguageDef.Source` |
 | `StructuralCongruence.lean` | `SC` relation (11 constructors: refl, symm, trans, alpha as syntactic identity, par_singleton, par_nil_left/right, par_comm, par_assoc, par_perm, par_cong); paper-mapped equivalence theorems. Quote/drop is the `QuoteDrop` equation of the `mettaCalc` language definition, not an `SC` constructor |
 | `Reduction.lean` | Dot-substitution (`dotBindings`, `applyDot`); fuel-bounded MGU (256 steps, occurs check); the naive `step`, which can capture, kept only for the separating theorems |
 | `CorrectedUnification.lean` | First-order heads for MeTTa-IL patterns; principal idempotent occurs-checked unifier |

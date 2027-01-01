@@ -11,7 +11,7 @@ import all Init.Data.String.Basic
 # Grammar derivations as generic inference definitions
 
 This module generates a source-indexed inference definition from the
-terminal/nonterminal fragment of a `LanguageDef` grammar.  Parsing algorithms
+terminal/nonterminal fragment of a `LanguageDef.Source` grammar.  Parsing algorithms
 remain untrusted proof producers.  Their successful branches must lower to
 ordinary `RawProof` values accepted by the generic inference checker.
 
@@ -63,7 +63,7 @@ def derivesJudgmentHead : String := reservedPrefix ++ "GrammarDerives"
 
 /-- Length-tagged labels make source, token, sort, and boundary payloads
 distinct ground constructors.  Any collision with an authored constructor is
-rejected by ordinary `LanguageDef`/definition validation. -/
+rejected by ordinary `LanguageDef.Source`/definition validation. -/
 def literalLabel (kind value : String) : String :=
   reservedPrefix ++ "literal." ++ kind ++ "." ++ value
 
@@ -167,7 +167,7 @@ def ruleSupportedForInference (rule : GrammarRule) : Bool :=
     rule.params.map TermParam.bodyName == nonTerminalNames rule.syntaxPattern &&
     (rule.params.map TermParam.bodyName).eraseDups.length == rule.params.length
 
-def grammarSupportedForInference (language : LanguageDef) : Bool :=
+def grammarSupportedForInference (language : LanguageDef.Source) : Bool :=
   language.terms.all ruleSupportedForInference
 
 def parameterSortNames (rule : GrammarRule) : List String :=
@@ -182,7 +182,7 @@ def terminalNames (rule : GrammarRule) : List String :=
     | .terminal token => some token
     | _ => none
 
-def literalLabels (language : LanguageDef) (ledger : SourceLedger) : List String :=
+def literalLabels (language : LanguageDef.Source) (ledger : SourceLedger) : List String :=
   let source := [literalLabel "source" ledger.identity]
   let boundaries :=
     (List.range (ledger.tokens.length + 1)).map fun index =>
@@ -204,7 +204,7 @@ def checkerConstructorDecl (rule : GrammarRule) : GrammarRule :=
 /-- Extend only the constructor and data vocabulary used by generated
 judgments.  Grammar labels, categories, and parameters continue to determine
 the exact parse-tree constructors and arities. -/
-def encodedLanguage (language : LanguageDef) (ledger : SourceLedger) : LanguageDef :=
+def encodedLanguage (language : LanguageDef.Source) (ledger : SourceLedger) : LanguageDef.Source :=
   { language with
     types := language.types ++ [TypeDecl.plain dataTypeName]
     terms := language.terms.map checkerConstructorDecl ++
@@ -306,10 +306,10 @@ def productionRule? (rule : GrammarRule) : Option RuleSchema := do
     let built ← buildSyntaxItems rule rule.syntaxPattern 0 0
     pure (productionSchema rule built)
 
-def grammarRules (language : LanguageDef) : List RuleSchema :=
+def grammarRules (language : LanguageDef.Source) : List RuleSchema :=
   language.terms.filterMap productionRule?
 
-def rawDefinition (language : LanguageDef) (ledger : SourceLedger) : CalculusLanguageDef :=
+def rawDefinition (language : LanguageDef.Source) (ledger : SourceLedger) : CalculusLanguageDef :=
   CalculusLanguageDef.extend (encodedLanguage language ledger)
     { judgments :=
         [{ head := boundaryJudgmentHead, arity := 2 },
@@ -320,14 +320,14 @@ def rawDefinition (language : LanguageDef) (ledger : SourceLedger) : CalculusLan
 
 /-- Generate the raw source-indexed definition only for the exact supported
 grammar fragment and a syntactically valid source ledger. -/
-def generate? (language : LanguageDef) (ledger : SourceLedger) : Option CalculusLanguageDef :=
+def generate? (language : LanguageDef.Source) (ledger : SourceLedger) : Option CalculusLanguageDef :=
   if grammarSupportedForInference language && ledger.isValid then
     some (rawDefinition language ledger)
   else
     none
 
 /-- Generate and pass the result through the generic V2 admission boundary. -/
-def admit? (language : LanguageDef) (ledger : SourceLedger) :
+def admit? (language : LanguageDef.Source) (ledger : SourceLedger) :
     Option ValidatedCalculusLanguageDef := do
   let definition ← generate? language ledger
   definition.validate?
@@ -337,7 +337,7 @@ def admit? (language : LanguageDef) (ledger : SourceLedger) :
 /-- `DerivesSpan` relates the numeric boundaries used by the generated
 definition to the token-list relation in `GrammarDerives`.  The parsed
 segment is contiguous by construction. -/
-def DerivesSpan (language : LanguageDef) (ledger : SourceLedger)
+def DerivesSpan (language : LanguageDef.Source) (ledger : SourceLedger)
     (sort : String) (left right : Nat) (tree : Pattern) : Prop :=
   ∃ before parsed after,
     ledger.tokens = before ++ parsed ++ after ∧
@@ -351,7 +351,7 @@ def BoundaryAt (ledger : SourceLedger) (index : Nat) : Prop :=
     ledger.tokens = before ++ after ∧ before.length = index
 
 /-- Source-span interpretation of an ordered grammar-item derivation. -/
-def DerivesItemsSpan (language : LanguageDef) (ledger : SourceLedger)
+def DerivesItemsSpan (language : LanguageDef.Source) (ledger : SourceLedger)
     (rule : GrammarRule) (items : List SyntaxItem)
     (left right : Nat) (children : List Pattern) : Prop :=
   ∃ before parsed after,
@@ -384,7 +384,7 @@ private theorem prefix_unique
             (inductionHypothesis sameLength appendEquality.2)
 
 private theorem derivesSpan_start_boundary
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sort : String} {left right : Nat} {tree : Pattern}
     (span : DerivesSpan language ledger sort left right tree) :
     BoundaryAt ledger left := by
@@ -392,7 +392,7 @@ private theorem derivesSpan_start_boundary
   exact ⟨before, parsed ++ after, by simpa [List.append_assoc] using source, rfl⟩
 
 private theorem derivesSpan_end_boundary
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sort : String} {left right : Nat} {tree : Pattern}
     (span : DerivesSpan language ledger sort left right tree) :
     BoundaryAt ledger right := by
@@ -438,7 +438,7 @@ private theorem boundaryAt_of_le (ledger : SourceLedger) (index : Nat)
 /-- On the canonical whole-source boundaries, span derivability is exactly
 the existing grammar relation over the ledger's complete token list. -/
 theorem derivesSpan_whole_iff
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (sort : String) (tree : Pattern) :
     DerivesSpan language ledger sort 0 ledger.tokens.length tree ↔
       Derives language sort ledger.tokens tree := by
@@ -463,7 +463,7 @@ theorem derivesSpan_whole_iff
 /-- Semantic interpretation of the three generated judgment forms.  This is
 the target of the generic-checker soundness proof; it is independent of any
 particular parsing algorithm or forest representation. -/
-inductive JudgmentMeaning (language : LanguageDef) (ledger : SourceLedger) :
+inductive JudgmentMeaning (language : LanguageDef.Source) (ledger : SourceLedger) :
     Pattern → Prop where
   | boundary (index : Nat) (within : index ≤ ledger.tokens.length) :
       JudgmentMeaning language ledger
@@ -483,7 +483,7 @@ inductive JudgmentMeaning (language : LanguageDef) (ledger : SourceLedger) :
 /-- The semantic interpretation of a whole-source generated goal reduces to
 ordinary grammar derivability. -/
 theorem rootJudgment_has_meaning_iff
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (sort : String) (tree : Pattern) :
     JudgmentMeaning language ledger (rootJudgment ledger sort tree) ↔
       Derives language sort ledger.tokens tree := by
@@ -592,7 +592,7 @@ private theorem tokenFactRules_mem_iff
     simpa using tokenFactRule_mem_from ledger 0 before value after
 
 private theorem grammarRules_mem_iff
-    (language : LanguageDef) (schema : RuleSchema) :
+    (language : LanguageDef.Source) (schema : RuleSchema) :
     schema ∈ grammarRules language ↔
       ∃ rule, rule ∈ language.terms ∧ productionRule? rule = some schema := by
   simp [grammarRules]
@@ -600,7 +600,7 @@ private theorem grammarRules_mem_iff
 /-! ## Ground source facts -/
 
 def validatedRawDefinition
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDefinition language ledger).isValid = true) :
     ValidatedCalculusLanguageDef :=
   ⟨rawDefinition language ledger, valid⟩
@@ -737,7 +737,7 @@ private theorem derivesInstantiation_shape
                                 treeInstantiation, rfl⟩
 
 private theorem boundaryMeaning_inversion
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sourceValue boundaryValue : Pattern}
     (meaning : JudgmentMeaning language ledger
       (boundaryJudgment sourceValue boundaryValue)) :
@@ -761,7 +761,7 @@ private theorem boundaryMeaning_inversion
         derivesJudgmentHead, reservedPrefix] at hgoal
 
 private theorem tokenMeaning_inversion
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sourceValue leftValue rightValue : Pattern} {token : String}
     (meaning : JudgmentMeaning language ledger
       (tokenSpanJudgment sourceValue leftValue rightValue
@@ -795,7 +795,7 @@ private theorem tokenMeaning_inversion
         derivesJudgmentHead, reservedPrefix] at hgoal
 
 private theorem derivesMeaning_inversion
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sourceValue leftValue rightValue tree : Pattern} {sort : String}
     (meaning : JudgmentMeaning language ledger
       (derivesJudgment sourceValue (sortPattern sort)
@@ -831,7 +831,7 @@ private theorem derivesMeaning_inversion
         argumentEquality.2.2.2.1, derivation⟩
 
 private theorem terminal_span_cons
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {rule : GrammarRule} {token : String} {rest : List SyntaxItem}
     {before after : List String} {right : Nat} {children : List Pattern}
     (source : ledger.tokens = before ++ token :: after)
@@ -858,7 +858,7 @@ private theorem terminal_span_cons
       DerivesItems.terminal rule token rest parsed children tailItems⟩
 
 private theorem nonTerminal_span_cons
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {rule : GrammarRule} {name sort : String} {rest : List SyntaxItem}
     {left middle right : Nat} {tree : Pattern} {children : List Pattern}
     (sortLookup : paramSort? rule name = some sort)
@@ -889,7 +889,7 @@ private theorem nonTerminal_span_cons
         headDerives rest parsedTail children tailItems⟩
 
 private theorem buildSyntaxItems_semantic
-    (language : LanguageDef) (ledger : SourceLedger) (rule : GrammarRule)
+    (language : LanguageDef.Source) (ledger : SourceLedger) (rule : GrammarRule)
     (formals : List (String × Nat)) (arguments : List Pattern) :
     ∀ (items : List SyntaxItem) (boundaryIndex treeIndex : Nat)
       (built : SchemaBuild) (instantiated : List Pattern) (left : Nat),
@@ -1061,7 +1061,7 @@ private theorem buildSyntaxItems_semantic
 termination_by items => sizeOf items
 
 private theorem buildSyntaxItems_start
-    (language : LanguageDef) (ledger : SourceLedger) (rule : GrammarRule)
+    (language : LanguageDef.Source) (ledger : SourceLedger) (rule : GrammarRule)
     (formals : List (String × Nat)) (arguments : List Pattern)
     {items : List SyntaxItem} {boundaryIndex treeIndex : Nat}
     {built : SchemaBuild} {instantiated : List Pattern}
@@ -1206,7 +1206,7 @@ private theorem productionRule?_some_components
     simp [productionRule?, unsupported] at generated
 
 private theorem production_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDefinition language ledger).isValid = true)
     (rule : GrammarRule) (ruleMember : rule ∈ language.terms)
     (built : SchemaBuild)
@@ -1367,7 +1367,7 @@ private theorem groundConclusion_of_application
           simp [argumentsValidAt] at argumentsValid
 
 private theorem boundaryFact_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDefinition language ledger).isValid = true)
     (index : Nat) (within : index ≤ ledger.tokens.length)
     {ruleInstance : RuleInstance} {premises : List Pattern}
@@ -1385,7 +1385,7 @@ private theorem boundaryFact_application_meaning
   exact .boundary index within
 
 private theorem tokenFact_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDefinition language ledger).isValid = true)
     (before after : List String) (token : String)
     (source : ledger.tokens = before ++ token :: after)
@@ -1407,7 +1407,7 @@ private theorem tokenFact_application_meaning
 /-- Every application admitted from the generated source definition
 preserves the declarative grammar meaning. -/
 theorem generated_rule_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDefinition language ledger).isValid = true)
     (ruleInstance : RuleInstance) (premises : List Pattern)
     (conclusion : Pattern)
@@ -1458,7 +1458,7 @@ theorem generated_rule_application_meaning
 /-- The generic checker's Type-valued derivations over a generated grammar
 definition are semantically sound for the source-indexed grammar relation. -/
 theorem generated_derivation_sound
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDefinition language ledger).isValid = true)
     {goal : Pattern}
     (derivation : Derivation
@@ -1470,7 +1470,7 @@ theorem generated_derivation_sound
 /-- Any raw proof accepted for a whole-source parse goal denotes an ordinary
 `GrammarDerives.Derives` witness for the exact admitted token list. -/
 theorem checkedProof_root_sound
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDefinition language ledger).isValid = true)
     (sort : String) (tree : Pattern)
     (proof : CheckedProof (validatedRawDefinition language ledger valid)
@@ -1561,17 +1561,17 @@ def dagProductionRule (rule : GrammarRule) : Option RuleSchema := do
     let built ← buildDAGSyntaxItems rule rule.syntaxPattern 0
     pure (dagProductionSchema rule built)
 
-def dagGrammarRules (language : LanguageDef) : List RuleSchema :=
+def dagGrammarRules (language : LanguageDef.Source) : List RuleSchema :=
   language.terms.filterMap dagProductionRule
 
 private theorem dagGrammarRules_mem_iff
-    (language : LanguageDef) (schema : RuleSchema) :
+    (language : LanguageDef.Source) (schema : RuleSchema) :
     schema ∈ dagGrammarRules language ↔
       ∃ rule, rule ∈ language.terms ∧ dagProductionRule rule = some schema := by
   simp [dagGrammarRules]
 
 def rawDAGDefinition
-    (language : LanguageDef) (ledger : SourceLedger) : CalculusLanguageDef :=
+    (language : LanguageDef.Source) (ledger : SourceLedger) : CalculusLanguageDef :=
   CalculusLanguageDef.extend (encodedLanguage language ledger)
     { judgments :=
         [{ head := boundaryJudgmentHead, arity := 2 },
@@ -1583,7 +1583,7 @@ def rawDAGDefinition
 /-- Generate the shared proof-DAG definition from the same grammar and
 source ledger as the direct tree definition. -/
 def generateDAGDefinition
-    (language : LanguageDef) (ledger : SourceLedger) : Option CalculusLanguageDef :=
+    (language : LanguageDef.Source) (ledger : SourceLedger) : Option CalculusLanguageDef :=
   if grammarSupportedForInference language && ledger.isValid then
     some (rawDAGDefinition language ledger)
   else
@@ -1591,13 +1591,13 @@ def generateDAGDefinition
 
 /-- Generate and validate the shared proof-DAG definition. -/
 def admitDAGDefinition
-    (language : LanguageDef) (ledger : SourceLedger) :
+    (language : LanguageDef.Source) (ledger : SourceLedger) :
     Option ValidatedCalculusLanguageDef := do
   let definition ← generateDAGDefinition language ledger
   definition.validate?
 
 inductive DAGJudgmentMeaning
-    (language : LanguageDef) (ledger : SourceLedger) : Pattern → Prop where
+    (language : LanguageDef.Source) (ledger : SourceLedger) : Pattern → Prop where
   | boundary (index : Nat) (within : index ≤ ledger.tokens.length) :
       DAGJudgmentMeaning language ledger
         (boundaryJudgment (sourcePattern ledger) (boundaryPattern index))
@@ -1614,7 +1614,7 @@ inductive DAGJudgmentMeaning
           (boundaryPattern left) (boundaryPattern right))
 
 private theorem dagRootJudgment_has_meaning_iff
-    (language : LanguageDef) (ledger : SourceLedger) (sort : String) :
+    (language : LanguageDef.Source) (ledger : SourceLedger) (sort : String) :
     DAGJudgmentMeaning language ledger (dagRootJudgment ledger sort) ↔
       ∃ tree, Derives language sort ledger.tokens tree := by
   constructor
@@ -1650,7 +1650,7 @@ private theorem dagRootJudgment_has_meaning_iff
       ((derivesSpan_whole_iff language ledger sort tree).mpr derivation)
 
 def validatedRawDAGDefinition
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDAGDefinition language ledger).isValid = true) :
     ValidatedCalculusLanguageDef :=
   ⟨rawDAGDefinition language ledger, valid⟩
@@ -1687,7 +1687,7 @@ private theorem derivesNodeInstantiation_shape
                             leftInstantiation, rightInstantiation, rfl⟩
 
 private theorem dagBoundaryMeaning_inversion
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sourceValue boundaryValue : Pattern}
     (meaning : DAGJudgmentMeaning language ledger
       (boundaryJudgment sourceValue boundaryValue)) :
@@ -1711,7 +1711,7 @@ private theorem dagBoundaryMeaning_inversion
         derivesNodeJudgmentHead, reservedPrefix] at hgoal
 
 private theorem dagTokenMeaning_inversion
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sourceValue leftValue rightValue : Pattern} {token : String}
     (meaning : DAGJudgmentMeaning language ledger
       (tokenSpanJudgment sourceValue leftValue rightValue
@@ -1745,7 +1745,7 @@ private theorem dagTokenMeaning_inversion
         derivesNodeJudgmentHead, reservedPrefix] at hgoal
 
 private theorem dagDerivesMeaning_inversion
-    {language : LanguageDef} {ledger : SourceLedger}
+    {language : LanguageDef.Source} {ledger : SourceLedger}
     {sourceValue leftValue rightValue : Pattern} {sort : String}
     (meaning : DAGJudgmentMeaning language ledger
       (derivesNodeJudgment sourceValue (sortPattern sort)
@@ -1779,7 +1779,7 @@ private theorem dagDerivesMeaning_inversion
         argumentEquality.2.2.1, argumentEquality.2.2.2, derivation⟩
 
 private theorem buildDAGSyntaxItems_semantic
-    (language : LanguageDef) (ledger : SourceLedger) (rule : GrammarRule)
+    (language : LanguageDef.Source) (ledger : SourceLedger) (rule : GrammarRule)
     (formals : List (String × Nat)) (arguments : List Pattern) :
     ∀ (items : List SyntaxItem) (boundaryIndex : Nat)
       (built : DAGSchemaBuild) (instantiated : List Pattern) (left : Nat),
@@ -1941,7 +1941,7 @@ private theorem buildDAGSyntaxItems_semantic
 termination_by items => sizeOf items
 
 private theorem buildDAGSyntaxItems_start
-    (language : LanguageDef) (ledger : SourceLedger) (rule : GrammarRule)
+    (language : LanguageDef.Source) (ledger : SourceLedger) (rule : GrammarRule)
     (formals : List (String × Nat)) (arguments : List Pattern)
     {items : List SyntaxItem} {boundaryIndex : Nat}
     {built : DAGSchemaBuild} {instantiated : List Pattern}
@@ -2072,7 +2072,7 @@ private theorem dagProductionRule_some_components
     simp [dagProductionRule, unsupported] at generated
 
 private theorem dagProduction_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (rule : GrammarRule) (ruleMember : rule ∈ language.terms)
     (built : DAGSchemaBuild)
     (buildEquality :
@@ -2196,7 +2196,7 @@ private theorem dagProduction_application_meaning
               itemsDerivation⟩
 
 private theorem dagBoundaryFact_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (index : Nat) (within : index ≤ ledger.tokens.length)
     {definition : ValidatedCalculusLanguageDef}
     {ruleInstance : RuleInstance} {premises : List Pattern}
@@ -2212,7 +2212,7 @@ private theorem dagBoundaryFact_application_meaning
   exact .boundary index within
 
 private theorem dagTokenFact_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (before after : List String) (token : String)
     (source : ledger.tokens = before ++ token :: after)
     {definition : ValidatedCalculusLanguageDef}
@@ -2231,7 +2231,7 @@ private theorem dagTokenFact_application_meaning
 /-- Every application admitted from the generated shared proof-DAG
 definition preserves the declarative grammar meaning. -/
 theorem generated_dag_rule_application_meaning
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDAGDefinition language ledger).isValid = true)
     (ruleInstance : RuleInstance) (premises : List Pattern)
     (conclusion : Pattern)
@@ -2282,7 +2282,7 @@ theorem generated_dag_rule_application_meaning
 /-- Type-valued derivations over the generated shared proof-DAG definition
 are semantically sound for the source-indexed grammar relation. -/
 theorem generated_dag_derivation_sound
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDAGDefinition language ledger).isValid = true)
     {goal : Pattern}
     (derivation : Derivation
@@ -2294,7 +2294,7 @@ theorem generated_dag_derivation_sound
 /-- Any raw proof accepted for a shared proof-DAG whole-source goal
 reconstructs an ordinary grammar derivation for the exact admitted tokens. -/
 theorem checkedDAGProof_root_sound
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDAGDefinition language ledger).isValid = true)
     (sort : String)
     (proof : CheckedProof (validatedRawDAGDefinition language ledger valid)
@@ -2307,7 +2307,7 @@ theorem checkedDAGProof_root_sound
 /-- Successful chronological block checking reconstructs a grammar derivation
 for the exact admitted source.  Block boundaries are semantically inert. -/
 theorem checkedDAGBlocks_root_sound
-    (language : LanguageDef) (ledger : SourceLedger)
+    (language : LanguageDef.Source) (ledger : SourceLedger)
     (valid : (rawDAGDefinition language ledger).isValid = true)
     (sort : String) (rootId : Nat) (blocks : List (List DAGNode))
     (checked : checkDAGBlocks
@@ -2397,14 +2397,14 @@ def lexicalGrammarRules
   lexicalGrammarRulesFrom declarations source source.tokens 0
 
 /-- Add exactly the derived lexical leaf rules to the production grammar. -/
-def lexicalizedLanguage (language : LanguageDef)
+def lexicalizedLanguage (language : LanguageDef.Source)
     (declarations : List LexicalDeclaration)
-    (source : ClassifiedSource) : LanguageDef :=
+    (source : ClassifiedSource) : LanguageDef.Source :=
   { language with
     terms := lexicalGrammarRules declarations source ++ language.terms }
 
 private theorem baseRule_mem_lexicalizedLanguage
-    {language : LanguageDef} {declarations : List LexicalDeclaration}
+    {language : LanguageDef.Source} {declarations : List LexicalDeclaration}
     {source : ClassifiedSource} {rule : GrammarRule}
     (membership : rule ∈ language.terms) :
     rule ∈ (lexicalizedLanguage language declarations source).terms := by
@@ -2435,7 +2435,7 @@ def lexicalFactRules
     List RuleSchema :=
   lexicalFactRulesFrom declarations source source.tokens 0
 
-def rawLexicalDAGDefinition (language : LanguageDef)
+def rawLexicalDAGDefinition (language : LanguageDef.Source)
     (declarations : List LexicalDeclaration)
     (source : ClassifiedSource) : CalculusLanguageDef :=
   CalculusLanguageDef.extend (encodedLanguage language source.ledger)
@@ -2449,7 +2449,7 @@ def rawLexicalDAGDefinition (language : LanguageDef)
 
 /-- Generate the compact definition including deterministic `VarD`/`LexD`
 leaf rules. -/
-def generateLexicalDAGDefinition (language : LanguageDef)
+def generateLexicalDAGDefinition (language : LanguageDef.Source)
     (declarations : List LexicalDeclaration)
     (source : ClassifiedSource) : Option CalculusLanguageDef :=
   if grammarSupportedForInference language && source.isValid then
@@ -2459,14 +2459,14 @@ def generateLexicalDAGDefinition (language : LanguageDef)
 
 /-- Generate and validate the compact definition whose leaf rules are
 determined by the ordered lexical declarations. -/
-def admitLexicalDAGDefinition (language : LanguageDef)
+def admitLexicalDAGDefinition (language : LanguageDef.Source)
     (declarations : List LexicalDeclaration)
     (source : ClassifiedSource) : Option ValidatedCalculusLanguageDef := do
   let definition ← generateLexicalDAGDefinition language declarations source
   definition.validate?
 
 def validatedRawLexicalDAGDefinition
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (valid :
       (rawLexicalDAGDefinition language declarations source).isValid = true) :
@@ -2474,7 +2474,7 @@ def validatedRawLexicalDAGDefinition
   ⟨rawLexicalDAGDefinition language declarations source, valid⟩
 
 private theorem admittedLexicalDAGDefinition_is_generated
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource) (definition : ValidatedCalculusLanguageDef)
     (admitted :
       admitLexicalDAGDefinition language declarations source =
@@ -2607,7 +2607,7 @@ private theorem instantiate_lexicalFactConclusion
     instantiateSchemasAt?]
 
 private theorem lexicalFact_application_meaning
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (before : List ClassifiedToken) (token : ClassifiedToken)
     (after : List ClassifiedToken) (sort : String)
@@ -2651,7 +2651,7 @@ private theorem lexicalFact_application_meaning
 /-- Every rule application in the classified lexical definition preserves
 the ordinary grammar meaning of the lexicalized language. -/
 theorem generated_lexical_dag_rule_application_meaning
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (valid :
       (rawLexicalDAGDefinition language declarations source).isValid = true)
@@ -2725,7 +2725,7 @@ theorem generated_lexical_dag_rule_application_meaning
           lookup premiseMeanings
 
 theorem generated_lexical_dag_derivation_sound
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (valid :
       (rawLexicalDAGDefinition language declarations source).isValid = true)
@@ -2744,7 +2744,7 @@ theorem generated_lexical_dag_derivation_sound
 /-- Accepted classified proof-DAG blocks reconstruct an ordinary grammar
 derivation in the language extended only by the derived lexical leaf rules. -/
 theorem checkedLexicalDAGBlocks_root_sound
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (valid :
       (rawLexicalDAGDefinition language declarations source).isValid = true)
@@ -2766,7 +2766,7 @@ theorem checkedLexicalDAGBlocks_root_sound
 /-- Compact checking retains the exact reconstructed raw proof as well as its
 typed derivation and grammar meaning. -/
 theorem checkedLexicalDAGBlocks_root_exact
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (valid :
       (rawLexicalDAGDefinition language declarations source).isValid = true)
@@ -2799,7 +2799,7 @@ theorem checkedLexicalDAGBlocks_root_exact
 whole-source guarantee: accepted chronological DAG blocks reconstruct an
 ordinary grammar derivation for the exact admitted token sequence. -/
 theorem admittedLexicalDAGBlocks_root_sound
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (definition : ValidatedCalculusLanguageDef)
     (admitted :
@@ -2820,7 +2820,7 @@ theorem admittedLexicalDAGBlocks_root_sound
 
 /-- Public exact-erasure form of classified source admission. -/
 theorem admittedLexicalDAGBlocks_root_exact
-    (language : LanguageDef) (declarations : List LexicalDeclaration)
+    (language : LanguageDef.Source) (declarations : List LexicalDeclaration)
     (source : ClassifiedSource)
     (definition : ValidatedCalculusLanguageDef)
     (admitted :
@@ -2861,7 +2861,7 @@ def parenRule : GrammarRule :=
     params := [.simple "body" (.base "Expr")]
     syntaxPattern := [.terminal "(", .nonTerminal "body", .terminal ")"] }
 
-def exprLanguage : LanguageDef :=
+def exprLanguage : LanguageDef.Source :=
   { name := "grammar-inference-fixture"
     types := [exprType]
     terms := [zeroRule, parenRule]
@@ -2901,7 +2901,7 @@ theorem lexical_unmatched_token_rejects :
 def lexicalFixtureDeclarations : List LexicalDeclaration :=
   [.lexicalClass "identifier" "Expr"]
 
-def lexicalFixtureLanguage : LanguageDef :=
+def lexicalFixtureLanguage : LanguageDef.Source :=
   { name := "grammar-inference-lexical-fixture"
     types := [exprType]
     terms := [zeroRule]
@@ -2956,7 +2956,7 @@ decreasing_by
     (List.length_filter_le (fun candidate => !candidate == value) values)
 
 private theorem literalLabels_nodup
-    (language : LanguageDef) (ledger : SourceLedger) :
+    (language : LanguageDef.Source) (ledger : SourceLedger) :
     (literalLabels language ledger).Nodup := by
   unfold literalLabels
   exact string_eraseDups_nodup _
@@ -2974,21 +2974,21 @@ private theorem zeroLiteralLabels_eq :
 
 private theorem zeroEncodedLanguage_validate :
     (encodedLanguage exprLanguage zeroLedger).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly
   · rfl
   · rfl
   · simp [encodedLanguage, exprLanguage, exprType, dataTypeName,
-      reservedPrefix, LanguageDef.typeNames, TypeDecl.plain]
+      reservedPrefix, LanguageDef.Source.typeNames, TypeDecl.plain]
   · simp only [encodedLanguage, List.map_append, List.map_map]
     rw [zeroLiteralLabels_eq]
     simp [exprLanguage, zeroRule, parenRule, checkerConstructorDecl,
       dataTerm, literalLabel, reservedPrefix]
   · simp [encodedLanguage, checkerConstructorDecl, dataTerm,
       exprLanguage, exprType, zeroRule, parenRule, dataTypeName,
-      LanguageDef.typeNames, TypeDecl.plain]
+      LanguageDef.Source.typeNames, TypeDecl.plain]
   · simp [encodedLanguage, checkerConstructorDecl, dataTerm,
       exprLanguage, exprType, zeroRule, parenRule, dataTypeName,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
   · simp [encodedLanguage, checkerConstructorDecl, dataTerm,
       exprLanguage, zeroRule, parenRule]
@@ -3157,7 +3157,7 @@ private theorem zeroRulesValidIn :
       checkerConstructorDecl, TypeDecl.plain]
 
 private theorem zeroRawLanguageValidate :
-    (rawDefinition exprLanguage zeroLedger).toLanguageDef.validate = [] := by
+    (rawDefinition exprLanguage zeroLedger).toSource.validate = [] := by
   change (encodedLanguage exprLanguage zeroLedger).validate = []
   exact zeroEncodedLanguage_validate
 
@@ -3344,7 +3344,7 @@ private def unsupportedRule : GrammarRule :=
     params := []
     syntaxPattern := [.separator ","] }
 
-private def unsupportedLanguage : LanguageDef :=
+private def unsupportedLanguage : LanguageDef.Source :=
   { exprLanguage with terms := [zeroRule, unsupportedRule] }
 
 example : grammarSupportedForInference unsupportedLanguage = false := by decide

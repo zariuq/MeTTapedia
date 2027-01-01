@@ -75,7 +75,7 @@ open CompiledMoveObservations.Language (row)
 /-- On the public compiler's output, every deterministic finite-word observer
 of committed rows can be run equivalently on the sorted object moves.
 The observer state type itself can be infinite. -/
-theorem compiled {env : RelationEnv} {authored canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+theorem compiled {env : RelationEnv} {authored canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (verified : CompiledGSLT.RunsAsSortedGSLT env authored canonical type supply) :
     ∃ program, EquationRules.clausesOf canonical supply = .ok program ∧
       EquationRules.compile authored supply = .ok (runRules program EquationRules.moves) ∧
@@ -112,7 +112,7 @@ theorem physical_iff {O : Type} [DecidableEq O] [Infinite O] {R : Relations} {pr
     obtain ⟨out,observed,_⟩ := DemandCommitTraces.Occurrences.lift_word moded represented atStart trace
     exact ⟨w,out,observed,accepted⟩
 
-theorem compiled_occurrences {env : RelationEnv} {authored canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+theorem compiled_occurrences {env : RelationEnv} {authored canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (verified : CompiledGSLT.RunsAsSortedGSLT env authored canonical type supply) :
     ∃ program, EquationRules.clausesOf canonical supply = .ok program ∧
       EquationRules.compile authored supply = .ok (runRules program EquationRules.moves) ∧

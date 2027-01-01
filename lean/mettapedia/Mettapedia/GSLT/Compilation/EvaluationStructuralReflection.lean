@@ -20,11 +20,11 @@ open BindingExecution (Object)
 open LanguageDef.WellSorted
 open Control.StructuralValues (Runs Evaluates)
 
-def runCheck (p : Program) (n : Layout) (l : LanguageDef) (root : String) :=
+def runCheck (p : Program) (n : Layout) (l : LanguageDef.Source) (root : String) :=
   executionCheck p n l && p.language.terms.all (fun g => !usesBareCollection? g) &&
     Administration.publishes n l root && RootExecution.finishedChecked n l root
 
-private theorem next_node {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
+private theorem next_node {p : Program} {n : Layout} {l : LanguageDef.Source} {guest target : Engine.RelationEnv}
     {root : String} (checked : runCheck p n l root = true) (preserves : Preserves p guest)
     (node : Node p) (atRoot : node.root = root) {out : Pattern} (edge : Fixed.Step target l (node.wire n) out) :
     ∃ (next : Node p) (w : List Witness), next.root = root ∧ next.wire n = out ∧
@@ -83,7 +83,7 @@ private theorem next_node {p : Program} {n : Layout} {l : LanguageDef} {guest ta
     subst s
     exact (RootExecution.no_done_reading (i := .literal) terminal target v _ edge).elim
 
-theorem readback {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
+theorem readback {p : Program} {n : Layout} {l : LanguageDef.Source} {guest target : Engine.RelationEnv}
     {sort : String} (checked : runCheck p n l sort = true) (preserves : Preserves p guest)
     {t v : Pattern} (typed : Object p.language sort t)
     (path : Relation.ReflTransGen (Fixed.Step target l) (load n sort t) (value n sort v)) :
@@ -101,7 +101,7 @@ theorem readback {p : Program} {n : Layout} {l : LanguageDef} {guest target : En
   rw [done_source z n wire] at run
   exact ⟨w,Control.StructuralValues.runs_iff.mp run⟩
 
-theorem publication_iff {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
+theorem publication_iff {p : Program} {n : Layout} {l : LanguageDef.Source} {guest target : Engine.RelationEnv}
     {sort : String} (checked : runCheck p n l sort = true) (preserves : Preserves p guest)
     {t v : Pattern} (typed : Object p.language sort t) :
     Relation.ReflTransGen (Fixed.Step target l) (load n sort t) (value n sort v) ↔

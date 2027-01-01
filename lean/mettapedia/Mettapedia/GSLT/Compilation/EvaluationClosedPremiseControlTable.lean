@@ -69,14 +69,14 @@ def emitValueRow (n : Layout) (g : GrammarRule) (ps : List (Port g)) : RewriteRu
 def emitHaltRow (n : Layout) (sort : String) : RewriteRule :=
   haltTransfer n sort (sort ++ "/cekHalt") "cekV" [("cekV",.base sort)]
 
-def terminalRows {l : LanguageDef} (source : ClosedPremises.Program l) (g : GrammarRule) (plan : ConstructorPlan g) : List RewriteRule :=
+def terminalRows {l : LanguageDef.Source} (source : ClosedPremises.Program l) (g : GrammarRule) (plan : ConstructorPlan g) : List RewriteRule :=
   let stage := terminalStage NativeTable.layout g plan.ports
   match plan.terminal with
   | .ordinary => emitRootHits source stage g.category g.label
   | .returns => [emitValueRow NativeTable.layout g plan.ports]
   | .guarded => emitGuardedBlock source stage g.category g.label plan.fieldSorts
 
-protected def activeSorts (l : LanguageDef) (plans : List (Σ g : GrammarRule, ConstructorPlan g)) : List String :=
+protected def activeSorts (l : LanguageDef.Source) (plans : List (Σ g : GrammarRule, ConstructorPlan g)) : List String :=
   (plans.flatMap (fun ⟨g,plan⟩ =>
     let active := !plan.ports.isEmpty || plan.terminal != .ordinary || l.rewrites.any (candidateAt g.label)
     (if active then [g.category] else []) ++ plan.ports.map Port.sort)).eraseDups
@@ -85,7 +85,7 @@ open Mettapedia.GSLT.Compilation.ClosedPremises.Installation.ControlTable (activ
 def frameRows (plans : List (Σ g : GrammarRule, ConstructorPlan g)) : List RewriteRule :=
   plans.flatMap (fun ⟨g,plan⟩ => emitFrameRows NativeTable.layout g plan.ports)
 
-def enclosingRows {l : LanguageDef} (source : ClosedPremises.Program l)
+def enclosingRows {l : LanguageDef.Source} (source : ClosedPremises.Program l)
     (plans : List (Σ g : GrammarRule, ConstructorPlan g)) : List RewriteRule :=
   frameRows plans ++ (activeSorts l plans).map (emitHaltRow NativeTable.layout) ++
     plans.flatMap (fun ⟨g,plan⟩ => terminalRows source g plan)
@@ -111,7 +111,7 @@ def emitPacket (p : EvaluationLocalWords.Program) (mode theory : String) : Excep
     | throw s!"{mode} has no closed-step service for its selected roots"
   return packet
 
-def TerminalMeaning (l : LanguageDef) (values : EvaluationStructuralValues.Code) (g : GrammarRule)
+def TerminalMeaning (l : LanguageDef.Source) (values : EvaluationStructuralValues.Code) (g : GrammarRule)
     (ending : Control.LocalStrategy.Word) (ps : List (Port g)) (action : Terminal) : Prop :=
   let candidates := l.rewrites.filter (candidateAt g.label)
   match values.fields g.label with

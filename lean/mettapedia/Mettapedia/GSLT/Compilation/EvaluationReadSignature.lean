@@ -56,7 +56,7 @@ private theorem raw_signature (key : String) (v : Value) (lex : v.lexical = []) 
   rw [canonical flatBase]
   exact ⟨same,by change ((((flatten key v).equations.map _).map _).map _).map _ = []; rw [none]; rfl⟩
 
-private theorem inferred {l : LanguageDef} {input : LanguageDef.LogicExtension.layer.Total} (empty : l.equations = [])
+private theorem inferred {l : LanguageDef.Source} {input : LanguageDef.LogicExtension.layer.Total} (empty : l.equations = [])
     (read : inferSorts l = .ok input) : input.1.terms = l.terms ∧ input.1.equations = [] := by
   obtain ⟨sigs,ls,_,eqs,rs,_⟩ := inferSorts_spec read
   have e : inferEquationSorts l sigs = .ok l := by
@@ -65,8 +65,8 @@ private theorem inferred {l : LanguageDef} {input : LanguageDef.LogicExtension.l
   have same := Except.ok.inj (eqs.symm.trans e)
   subst ls
   have shape := (inferRuleSorts_spec rs).1
-  have st := congrArg LanguageDef.terms shape
-  have se := congrArg LanguageDef.equations shape
+  have st := congrArg LanguageDef.Source.terms shape
+  have se := congrArg LanguageDef.Source.equations shape
   exact ⟨st,se.trans empty⟩
 
 /-- The caller sees the exact generated grammar after sort inference and
@@ -95,7 +95,7 @@ theorem read_signature {m : Machine} (src : OrdinarySource m.language) {c : Code
     rw [prog] at raw
     change (do let p ← applyTheory [] _ ["Evaluation"] []; pure (flattenRaw p.1 p.2)) = _ at raw
     rw [made] at raw
-    exact ⟨congrArg LanguageDef.terms (Except.ok.inj raw),congrArg LanguageDef.equations (Except.ok.inj raw)⟩
+    exact ⟨congrArg LanguageDef.Source.terms (Except.ok.inj raw),congrArg LanguageDef.Source.equations (Except.ok.inj raw)⟩
   have base : BaseGrammar (flattenRaw key v) := fun g member => emitted_base_params l s src g (madeRaw.1 ▸ member)
   have shape := raw_signature key v lex bin bare base madeRaw.2
   have interpretedShape :

@@ -6,9 +6,9 @@ public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
 public import Mettapedia.Logic.Unification.ListSpliceTerms
 
 /-!
-# The LanguageDef core list and its form in each MeTTa dialect
+# The LanguageDef.Source core list and its form in each MeTTa dialect
 
-The core list of a LanguageDef is Lean's `List`, the free monoid in its
+The core list of a LanguageDef.Source is Lean's `List`, the free monoid in its
 `nil`/`cons` presentation. On the CeTTa wire it is written with `LNil` and
 `LCons` (`CettaWire.encodeList`). Each MeTTa dialect writes a list of its own
 terms as one of its terms, its **manifestation**:

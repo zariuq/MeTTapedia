@@ -15,7 +15,7 @@ unbounded finite paths.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)
@@ -23,7 +23,7 @@ open Mettapedia.Machines.Refocusing (State Context Configuration)
 open StrictExecution (Node Frames Sig Local stack initial Realization scanning_unique contract_guest)
 open Administration
 
-theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
+theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef.Source} {sort : String}
     (checked : check m n l sort = true) (guestEnv targetEnv : RelationEnv) (node : Node m)
     (good : Typed m sort node) (out : Pattern) :
     Step targetEnv l (Node.wire m n sort node) out ↔
@@ -71,7 +71,7 @@ def realization {lib : ModuleProgram.Library} {source : LanguageDef.ModuleSource
     {sort : String} {supply : List String} {policy : LanguageDef.ModuleSource.ApplicationPolicy}
     {guest : ModuleProgram.Output (.base sort)} (compiled : ModuleProgram.compileAt lib source (.base sort) supply policy = .ok guest)
     {m : Machine} (same : guest.entry.language.eraseBinderMetadata = m.language)
-    {n : Layout} {target : LanguageDef} (checked : check m n target sort = true)
+    {n : Layout} {target : LanguageDef.Source} (checked : check m n target sort = true)
     (env targetEnv : RelationEnv) (rows : guest.entry.SortedRows env) :
     StrictExecution.Realization m n target sort env targetEnv where
   Invariant := Typed m sort

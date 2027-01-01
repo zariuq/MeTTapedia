@@ -89,7 +89,7 @@ structure CheckedFlow where
   supported : Bool
   deriving DecidableEq, Repr
 
-def premiseFlow (language : LanguageDef) (provider : ProviderSnapshot)
+def premiseFlow (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) (premiseIndex quantifierDepth : Nat)
     (refinement : Refinement) : Premise → CheckedFlow
   | .relationQuery relation arguments =>
@@ -137,7 +137,7 @@ def premiseFlow (language : LanguageDef) (provider : ProviderSnapshot)
         checkRootProjectionSchema rule spec (.premise premiseIndex quantifierDepth 0) [] step.source &&
           namesAvailable refinement.available step.source.freeFvarNames⟩
 
-def premisesFlow (language : LanguageDef) (provider : ProviderSnapshot)
+def premisesFlow (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) :
     Nat → Refinement → List Premise → CheckedFlow
   | _, refinement, [] => ⟨refinement, true⟩
@@ -146,7 +146,7 @@ def premisesFlow (language : LanguageDef) (provider : ProviderSnapshot)
       let tail := premisesFlow language provider rule spec (index + 1) head.refinement premises
       ⟨tail.refinement, head.supported && tail.supported⟩
 
-def checkRule (language : LanguageDef) (provider : ProviderSnapshot)
+def checkRule (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) : Bool :=
   let flow := premisesFlow language provider rule spec 0 (initialRefinement rule) rule.premises
   checkZeroDependencies spec && flow.supported &&
@@ -251,7 +251,7 @@ mutual
   termination_by sizeOf schemas
 end
 
-theorem firstOrder_projection_of_typed {language : LanguageDef} {rule : RewriteRule}
+theorem firstOrder_projection_of_typed {language : LanguageDef.Source} {rule : RewriteRule}
     {site : RulePatternSite} {path : List Nat} {schema : Pattern} {type : TypeExpr}
     (unique : (rule.typeContext.map Prod.fst).Nodup) (shape : FirstOrder schema)
     (coherent : NameCoherent rule site path schema)
@@ -306,7 +306,7 @@ theorem checkQueryInputs_of_projection {rule : RewriteRule} {spec : RuleBindingS
 
 /-- The existing ordered admission fold supplies the supported local flow
 at every selected premise, with the available names earned by its prefix. -/
-theorem premiseFlow_supported_at (language : LanguageDef) (provider : ProviderSnapshot)
+theorem premiseFlow_supported_at (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) :
     ∀ (pending : List Premise) (available : List String) (offset : Nat) (premise : Premise),
       (GeneralPremise.premisesFlow language provider rule spec available pending).supported = true →
@@ -325,7 +325,7 @@ theorem premiseFlow_supported_at (language : LanguageDef) (provider : ProviderSn
 
 /-- Transport the existing admission flow through the richer static
 refinement. Static availability keeps list layout; only membership is used. -/
-theorem queryFlow_of_projection (language : LanguageDef) (provider : ProviderSnapshot)
+theorem queryFlow_of_projection (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (rule : RewriteRule) (spec : RuleBindingSpec) :
     ∀ (pending : List Premise) (position : Nat) (available : List String) (refinement : Refinement),
       available ⊆ refinement.available →

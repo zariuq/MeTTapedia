@@ -21,7 +21,7 @@ spec-facing minimal instruction set:
 5. `SuperposeBind`
 6. `Return`/`Done`
 
-This is intentionally minimal and executable in the current `LanguageDef`
+This is intentionally minimal and executable in the current `LanguageDef.Source`
 pipeline, so it can serve as the starting point for fuller MeTTa/OSLF lifting.
 -/
 
@@ -39,7 +39,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Formula
 
 /-- Minimal MeTTa-like state language with spec-facing instruction-tagged states. -/
-def mettaMinimal : LanguageDef := {
+def mettaMinimal : LanguageDef.Source := {
   name := "MeTTaMinimalState",
   types := ["State", "Instr", "Atom"],
   terms := [

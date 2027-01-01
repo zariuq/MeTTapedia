@@ -141,8 +141,8 @@ theorem mem_rulesFrom_row {table : Table n} {start : Nat} {rule : RewriteRule}
     · exact ⟨start, row, rfl⟩
     · exact ih member
 
-def language (table : Table n) : LanguageDef :=
-  { signature.toLanguageDef with «rewrites» := rulesFrom 0 table }
+def language (table : Table n) : LanguageDef.Source :=
+  { signature.base with «rewrites» := rulesFrom 0 table }
 
 def quoted (table : Table n) : QuotedTheory := ofCore (language table) ["Value", "State"]
 
@@ -174,7 +174,7 @@ theorem numeral_substitute (left : Pattern) (bindings : Bindings) (depth value :
 
 /-- A row has exactly one output when its two inputs match, and none otherwise.
 The supplied premise evaluator and recursive engine are not invoked. -/
-theorem apply_row (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem apply_row (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (index : Nat) (row : Row n) (a b : Fin n) :
     applyRuleUsing base lang recursive (rowRule index row) (request a b) =
       if row.left = a ∧ row.right = b then [returned row.result] else [] := by
@@ -186,7 +186,7 @@ theorem apply_row (base : BasePremiseEvaluator) (lang : LanguageDef)
       applyBindingsForRuleUsing_empty, applyRuleBindings, returned, numeral_substitute]
   · simp [matched]
 
-theorem execute_rulesFrom (base : BasePremiseEvaluator) (lang : LanguageDef)
+theorem execute_rulesFrom (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (recursive : Pattern → List Pattern) (table : Table n) (start : Nat) (a b : Fin n) :
     (rulesFrom start table).flatMap
         (fun rule => applyRuleUsing base lang recursive rule (request a b)) =
@@ -262,10 +262,10 @@ theorem numeral_free (value : Nat) : (numeral value).freeFvarNames = [] := by
   | zero => simp [numeral, Pattern.freeFvarNames]
   | succ value ih => simp [numeral, Pattern.freeFvarNames, ih]
 
-theorem numeral_binders (value : Nat) : LanguageDef.patternBinderNames (numeral value) = [] := by
+theorem numeral_binders (value : Nat) : LanguageDef.Source.patternBinderNames (numeral value) = [] := by
   induction value with
-  | zero => simp [numeral, LanguageDef.patternBinderNames]
-  | succ value ih => simp [numeral, LanguageDef.patternBinderNames, ih]
+  | zero => simp [numeral, LanguageDef.Source.patternBinderNames]
+  | succ value ih => simp [numeral, LanguageDef.Source.patternBinderNames, ih]
 
 theorem numeral_scoped (value depth : Nat) : (numeral value).isWellScopedAt depth = true := by
   induction value with
@@ -273,18 +273,18 @@ theorem numeral_scoped (value depth : Nat) : (numeral value).isWellScopedAt dept
   | succ value ih => simp [numeral, Pattern.isWellScopedAt, Pattern.isWellScopedListAt, ih]
 
 theorem numeral_valid (context : String) (value : Nat) :
-    LanguageDef.validatePatternConstructors context signature.terms (numeral value) = [] := by
+    LanguageDef.Source.validatePatternConstructors context signature.base.terms (numeral value) = [] := by
   induction value with
   | zero => rfl
   | succ value ih =>
-    unfold LanguageDef.validatePatternConstructors at ih ⊢
+    unfold LanguageDef.Source.validatePatternConstructors at ih ⊢
     rw [numeral, Pattern.constructorRefs_apply_singleton, List.flatMap_cons, ih]
     rfl
 
 theorem row_validates (table : Table n) (index : Nat) (row : Row n) :
-    LanguageDef.validateRewrite (language table) (rowRule index row) = [] := by
+    LanguageDef.Source.validateRewrite (language table) (rowRule index row) = [] := by
   have requestValid (context : String) :
-      LanguageDef.validatePatternConstructors context signature.terms
+      LanguageDef.Source.validatePatternConstructors context signature.base.terms
         (request row.left row.right) = [] := by
     have refs : (request row.left row.right).constructorRefs =
         ("Request",2) :: ((numeral row.left.val).constructorRefs ++ (numeral row.right.val).constructorRefs) := by
@@ -293,30 +293,30 @@ theorem row_validates (table : Table n) (index : Nat) (row : Row n) :
       rw [List.append_nil]
     have left := numeral_valid context row.left.val
     have right := numeral_valid context row.right.val
-    unfold LanguageDef.validatePatternConstructors at left right ⊢
+    unfold LanguageDef.Source.validatePatternConstructors at left right ⊢
     rw [refs, List.flatMap_cons, List.flatMap_append, left, right]
     rfl
   have returnedValid (context : String) :
-      LanguageDef.validatePatternConstructors context signature.terms (returned row.result) = [] := by
+      LanguageDef.Source.validatePatternConstructors context signature.base.terms (returned row.result) = [] := by
     have value := numeral_valid context row.result.val
-    unfold LanguageDef.validatePatternConstructors at value ⊢
+    unfold LanguageDef.Source.validatePatternConstructors at value ⊢
     rw [returned, Pattern.constructorRefs_apply_singleton, List.flatMap_cons, value]
     rfl
-  simp only [LanguageDef.validateRewrite, rowRule, language, List.flatMap_nil,
+  simp only [LanguageDef.Source.validateRewrite, rowRule, language, List.flatMap_nil,
     List.nil_append, List.append_nil, requestValid, returnedValid]
-  simp [LanguageDef.validateRulePatterns, request, returned,
-    LanguageDef.patternFvarNames, Pattern.freeFvarNames, numeral_free,
-    LanguageDef.patternBinderNames, numeral_binders,
+  simp [LanguageDef.Source.validateRulePatterns, request, returned,
+    LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames, numeral_free,
+    LanguageDef.Source.patternBinderNames, numeral_binders,
     Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt, numeral_scoped]
 
 theorem language_validates (table : Table n) : (language table).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   · rfl
-  · simp only [language, LanguageDef.typeNames]; decide
+  · simp only [language, LanguageDef.Source.typeNames]; decide
   · simp only [language]; decide
   · exact rulesFrom_names_nodup table 0
-  · simp only [language, LanguageDef.typeNames]; decide
-  · simp only [language, LanguageDef.typeNames]; decide
+  · simp only [language, LanguageDef.Source.typeNames]; decide
+  · simp only [language, LanguageDef.Source.typeNames]; decide
   · simp only [language]; decide
   · intro rule member
     change rule ∈ rulesFrom 0 table at member
@@ -329,7 +329,7 @@ theorem quoted_admitted (table : Table n) : (admit? (quoted table)).isSome = tru
   · change (language table).validate.isEmpty = true
     rw [language_validates]
     rfl
-  · simp only [exportsValid, quoted, ofCore, language, LanguageDef.typeNames]; decide
+  · simp only [exportsValid, quoted, ofCore, language, LanguageDef.Source.typeNames]; decide
 
 /-! ## Proof-relevant row occurrences -/
 
@@ -464,7 +464,7 @@ theorem moduleText_ne_of_carrier_ne {m : Nat} (first : Table n) (second : Table 
 the complete ordered answer still agrees with the independent table scan. -/
 theorem read_successors (table : Table n) (a b : Fin n) :
     (readOperation? n (moduleText table)).map
-      (fun theory => rewriteAt (engineBasePremises .empty) theory.toLanguageDef 1 (request a b)) =
+      (fun theory => rewriteAt (engineBasePremises .empty) theory.base 1 (request a b)) =
       some ((outputs table a b).map returned) := by
   rw [read_operation]
   exact congrArg some (successors_request table a b)

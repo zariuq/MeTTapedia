@@ -25,7 +25,7 @@ theorem primitiveResult_vector (result : OCaml.Result) : VectorFirstOrder (primi
   | ok actual => exact node_vector_all _ _ (vector_list_cons (value_vector actual) vector_list_nil)
   | error error => exact node_vector_all _ _ (vector_list_cons (fault_vector error) vector_list_nil)
 
-theorem primitiveResult_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem primitiveResult_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (result : OCaml.Result) :
     HasType language free bound (primitiveResult result) (.base "MlPrimitiveResult") := by
   cases result with
@@ -36,7 +36,7 @@ theorem primitiveResult_typed (language : LanguageDef) (terms : language.terms =
     exact nonbare_constructor_typed terms [("fault", .base "MlFaultData")] _ (by decide +kernel)
       (.cons (fault_typed language terms free bound error) .nil)
 
-theorem primitive_row_checked (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem primitive_row_checked (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (operator : OCaml.Primitive) (arguments : List OCaml.Value) (result : OCaml.Result) :
     GeneralPremise.checkRow language free []
       ⟨"ml-primitive", [.base "MlPrimitive", .base "MlValues", .base "MlPrimitiveResult"], [.input, .input, .output]⟩
@@ -47,7 +47,7 @@ theorem primitive_row_checked (language : LanguageDef) (terms : language.terms =
   · exact typed_node_open (valueList_vector arguments) (valueList_typed language terms free [] arguments)
   · exact typed_node_open (primitiveResult_vector result) (primitiveResult_typed language terms free [] result)
 
-theorem primitive_row_append_checked (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem primitive_row_append_checked (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (table : GeneralPremise.ProviderSnapshot)
     (signatures : table.signatures = provider.signatures)
     (operator : OCaml.Primitive) (arguments : List OCaml.Value) (result : OCaml.Result) :

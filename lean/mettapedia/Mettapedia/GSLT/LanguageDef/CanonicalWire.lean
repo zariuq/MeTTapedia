@@ -3,7 +3,7 @@ module
 public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
-# Canonical five-field LanguageDef wire projection
+# Canonical five-field LanguageDef.Source wire projection
 
 This renderer is deliberately partial.  It accepts the first-order constructor,
 free-variable, application, freshness, relation-query, and recursive-congruence profile
@@ -122,7 +122,7 @@ def renderRewrite? (rewrite : RewriteRule) : Option String :=
     none
 
 /-- Partial structural projection into `GSLTLanguageDefWireV1`. -/
-def renderLanguage? (language : LanguageDef) : Option String :=
+def renderLanguage? (language : LanguageDef.Source) : Option String :=
   if language.equations.isEmpty then do
     let terms ← language.terms.mapM renderGrammarRule?
     let rewrites ← language.rewrites.mapM renderRewrite?
@@ -201,7 +201,7 @@ theorem rewriteSupported_has_no_binding_metadata (rewrite : RewriteRule)
   exact Option.isNone_iff_eq_none.mp supported.1
 
 /-- The exact structural profile accepted by `renderLanguage?`. -/
-def languageSupported (language : LanguageDef) : Bool :=
+def languageSupported (language : LanguageDef.Source) : Bool :=
   language.equations.isEmpty &&
     language.terms.all grammarRuleSupported &&
     language.rewrites.all rewriteSupported
@@ -380,7 +380,7 @@ theorem annotated_rewrite_rejected (rewrite : RewriteRule) (spec : RuleBindingSp
 
 /-- Canonical-wire renderability is precisely the conjunction of its
 compositional row obligations. -/
-theorem renderLanguage?_isSome_eq_supported (language : LanguageDef) :
+theorem renderLanguage?_isSome_eq_supported (language : LanguageDef.Source) :
     (renderLanguage? language).isSome = languageSupported language := by
   have renderedTerms := mapM_isSome_eq_all renderGrammarRule? language.terms
   have supportedTerms :
@@ -405,7 +405,7 @@ theorem renderLanguage?_isSome_eq_supported (language : LanguageDef) :
 
 /-- Successful language rendering admits every authored row without losing
 rule-local binding metadata. -/
-theorem accepted_language_has_no_binding_metadata (language : LanguageDef)
+theorem accepted_language_has_no_binding_metadata (language : LanguageDef.Source)
     (accepted : (renderLanguage? language).isSome)
     (rewrite : RewriteRule) (membership : rewrite ∈ language.rewrites) :
     rewrite.bindings = none := by
@@ -416,7 +416,7 @@ theorem accepted_language_has_no_binding_metadata (language : LanguageDef)
 
 /-- An unrepresentable row rejects the enclosing language rather than
 silently projecting away its annotation. -/
-theorem annotated_language_rejected (language : LanguageDef)
+theorem annotated_language_rejected (language : LanguageDef.Source)
     (rewrite : RewriteRule) (spec : RuleBindingSpec)
     (membership : rewrite ∈ language.rewrites)
     (annotated : rewrite.bindings = some spec) : renderLanguage? language = none := by
@@ -467,7 +467,7 @@ def bindingSpec : RuleBindingSpec := {
 def annotatedRewrite : RewriteRule :=
   { unannotatedRewrite with bindings := some bindingSpec }
 
-def unannotatedLanguage : LanguageDef := {
+def unannotatedLanguage : LanguageDef.Source := {
   name := "wire-canary:language"
   types := ["Term"]
   terms := []
@@ -475,7 +475,7 @@ def unannotatedLanguage : LanguageDef := {
   rewrites := [unannotatedRewrite]
 }
 
-def annotatedLanguage : LanguageDef :=
+def annotatedLanguage : LanguageDef.Source :=
   { unannotatedLanguage with rewrites := [unannotatedRewrite, annotatedRewrite] }
 
 theorem unannotatedRewrite_renders :

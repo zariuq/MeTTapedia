@@ -30,10 +30,10 @@ open EvaluationPremiseMachine (table run_word)
 open private canonical from Mettapedia.GSLT.Compilation.EvaluationClosedPremiseInstallation
 open private child_height positive from Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
 
-private def indexed (l : LanguageDef) (test : RewriteRule → Bool) :=
+private def indexed (l : LanguageDef.Source) (test : RewriteRule → Bool) :=
   l.rewrites.zipIdx.filter (fun row => test row.1)
 
-private theorem indexed_rows (l : LanguageDef) (test : RewriteRule → Bool) :
+private theorem indexed_rows (l : LanguageDef.Source) (test : RewriteRule → Bool) :
     (indexed l test).map Prod.fst = l.rewrites.filter test := by
   symm
   rw [←List.zipIdx_map_fst 0 l.rewrites,List.filter_map]
@@ -137,7 +137,7 @@ private theorem childResult (e : Witness × Pattern) : (childReceipt e).2 = e.2 
   obtain ⟨w,t⟩ := e
   cases w <;> rfl
 
-private def observedRow (env : Engine.RelationEnv) (lang : LanguageDef) (at_ : Pattern) (fuel : Nat)
+private def observedRow (env : Engine.RelationEnv) (lang : LanguageDef.Source) (at_ : Pattern) (fuel : Nat)
     (visible : String → Option String) (e : RewriteRule × Nat) :=
   (scopedRow (readAt env lang fuel) at_ e.2 e.1).map (namedReceipt lang visible)
 

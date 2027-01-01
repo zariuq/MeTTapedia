@@ -47,7 +47,7 @@ set_option maxRecDepth 32768
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.LeanExportToMegalodonView.Primitive
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.CoreReduction
 
-protected def language (name : String) (row : Theory) := { LanguageDef.empty name with
+protected def language (name : String) (row : Theory) := { LanguageDef.Source.empty name with
   «types» := Blocks.typeRows row, terms := Blocks.constructors row, «rewrites» := Blocks.finalRules row }
 open Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.LeanExportToMegalodonView.Primitive (language)
 def primLanguage := language primName primRow

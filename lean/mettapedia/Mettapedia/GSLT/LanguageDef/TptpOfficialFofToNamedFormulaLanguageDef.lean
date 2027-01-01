@@ -580,7 +580,7 @@ def formulaRewrites : List RewriteRule :=
   delegationRules ++ nonassocRules ++ assocRules ++ [unaryNotRule] ++
     quantifierRules ++ atomicRules ++ sequentRules
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   syntaxLanguage with rewrites := termRewrites ++ formulaRewrites
 }
 
@@ -590,7 +590,7 @@ theorem formula_rewrite_count : formulaRewrites.length = 60 := by
 private theorem constructorLabels_nodup :
     (language.terms.map (·.label)).Nodup := by
   simpa [language] using
-    LanguageDef.constructorLabels_nodup_of_validate_eq_nil syntaxLanguage
+    LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil syntaxLanguage
       syntaxLanguage_validate
 
 private theorem delegationRules_checked :
@@ -641,17 +641,17 @@ theorem formulaRewrite_validate (rewrite : RewriteRule)
     constructorLabels_nodup formulaRewrites_checked rewrite membership
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · simpa [language, LanguageDef.typeNames] using
-      LanguageDef.typeNames_nodup_of_validate_eq_nil syntaxLanguage
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · simpa [language, LanguageDef.Source.typeNames] using
+      LanguageDef.Source.typeNames_nodup_of_validate_eq_nil syntaxLanguage
         syntaxLanguage_validate
   · exact constructorLabels_nodup
   · change syntaxLanguage.equations.map (·.name) |>.Nodup
-    exact LanguageDef.equationNames_nodup_of_validate_eq_nil syntaxLanguage
+    exact LanguageDef.Source.equationNames_nodup_of_validate_eq_nil syntaxLanguage
       syntaxLanguage_validate
   · decide +kernel
   · intro term membership
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil syntaxLanguage
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil syntaxLanguage
       syntaxLanguage_validate term membership
   · intro equation membership
     change equation ∈ syntaxLanguage.equations at membership

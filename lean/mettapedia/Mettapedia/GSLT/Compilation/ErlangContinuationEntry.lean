@@ -87,7 +87,7 @@ private theorem fetched {p : Program} {depth : Nat} {compiled : Prepared} {pc : 
     · contradiction
   · contradiction
 
-private theorem genericEntry (o : Order) (base : BasePremiseEvaluator) {l : LanguageDef} {pc : Nat} (p : ContextPlan)
+private theorem genericEntry (o : Order) (base : BasePremiseEvaluator) {l : LanguageDef.Source} {pc : Nat} (p : ContextPlan)
     (member : entryRow pc p ∈ l.rewrites) (env k : Pattern) :
     Step base (machine o l) (evaluate (code pc) env k) (enter p env k) := by
   have fired := instance_step (ErlangOperandMachine.inherited o (inherited member (by rfl)) (by rfl))
@@ -115,7 +115,7 @@ theorem enter_fetched (base : BasePremiseEvaluator) (o : Order) (p : Program) (d
 /-- Entry from a successful public derivation of the machine. The program and
 its code fetch are the same ones presented to the independent source step. -/
 theorem emitted_entry (base : BasePremiseEvaluator) (p : Program) (text : String) (depth pc : Nat)
-    (out : LanguageDef) (i : Instruction) (ctx : ContextPlan) (env : Environment) (stack : Continuation) (k : Pattern)
+    (out : LanguageDef.Source) (i : Instruction) (ctx : ContextPlan) (env : Environment) (stack : Continuation) (k : Pattern)
     (emitted : ErlangOperandMachine.derive text p depth = .ok out) (fetch : p.instruction? pc = some i)
     (selected : plan i = some ctx) :
     ∃ o, ErlangOperandMachine.read text = .ok o ∧

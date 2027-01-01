@@ -41,7 +41,7 @@ theorem Retains.left (h : Retains F G (xs ++ ys)) : Retains F G xs :=
 theorem Retains.right (h : Retains F G (xs ++ ys)) : Retains F G ys :=
   fun x member => h x (List.mem_append_right _ member)
 
-variable {l : LanguageDef} {Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {Γ : List TypeExpr}
 
 theorem typed {e : Pattern} {a : TypeExpr} (h : HasType l F Γ e a)
     (same : Retains F G e.freeFvarNames) : HasType l G Γ e a :=

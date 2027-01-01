@@ -21,7 +21,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement
 
-variable {language : LanguageDef} {headers : List (Header language)}
+variable {language : LanguageDef.Source} {headers : List (Header language)}
 
 abbrev declarations := signature language headers
 
@@ -99,7 +99,7 @@ theorem telescopeFormation_before (parameters : List (Carrier language))
 
 /-- Header formation is constructed from generated rules, rather than a
 global semantic model or a supplied formation predicate. -/
-def headerFormation (language : LanguageDef) (headers : List (Header language)) :
+def headerFormation (language : LanguageDef.Source) (headers : List (Header language)) :
     HeaderFormation (signature language headers) where
   typeHeader _ := emptyContext
   typeHeader_before _ := emptyContext_before 0

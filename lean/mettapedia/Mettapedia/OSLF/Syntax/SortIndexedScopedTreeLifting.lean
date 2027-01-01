@@ -26,13 +26,13 @@ open Mettapedia.OSLF.Binding.SortIndexedScopedOperationalPresentation
 open Mettapedia.OSLF.Binding.IndexedRulePolynomialMorphisms
 open Mettapedia.OSLF.Binding.FiniteRulePremiseLists
 
-abbrev oldPresentation (relEnv : RelationEnv) (lang : LanguageDef) :=
+abbrev oldPresentation (relEnv : RelationEnv) (lang : LanguageDef.Source) :=
   Mettapedia.OSLF.Binding.ScopedOperationalPresentation.presentation relEnv lang
 
 /-- Every old tree has a sort-indexed lift above a supplied root context
 whose length matches its old depth. The actual constructor and premise
 position at each node are retained. -/
-noncomputable def liftTree (relEnv : RelationEnv) (lang : LanguageDef) :
+noncomputable def liftTree (relEnv : RelationEnv) (lang : LanguageDef.Source) :
     ∀ (old : Mettapedia.OSLF.Binding.ScopedOperationalPresentation.Judgment),
       (oldPresentation relEnv lang).Derivation () old →
       ∀ (sorted : Judgment), sorted.depth = old →
@@ -57,7 +57,7 @@ noncomputable def liftTree (relEnv : RelationEnv) (lang : LanguageDef) :
 
 /-- At a fixed sorted root judgment, lifting is an ordinary map of the
 complete old derivation carrier into the new one. -/
-noncomputable def liftTreeAt (relEnv : RelationEnv) (lang : LanguageDef)
+noncomputable def liftTreeAt (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment) :
     (oldPresentation relEnv lang).Derivation () judgment.depth →
       (presentation relEnv lang).Derivation () judgment :=
@@ -80,7 +80,7 @@ private theorem cast_dependent_congr {A B : Type} {F : B → Type}
 /-- Erasing the sort-indexed lift gives the original proof tree, not merely
 another tree with the same endpoints. The proof uses the equivalence of
 individual premise positions and composes its dependent child transports. -/
-theorem erase_liftTree (relEnv : RelationEnv) (lang : LanguageDef)
+theorem erase_liftTree (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (old : Mettapedia.OSLF.Binding.ScopedOperationalPresentation.Judgment)
     (tree : (oldPresentation relEnv lang).Derivation () old) :
     ∀ (sorted : Judgment) (same : sorted.depth = old),
@@ -132,7 +132,7 @@ theorem erase_liftTree (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- Every old firing history survives sort annotation and erasure exactly
 at a chosen root context. -/
-theorem erase_liftTreeAt (relEnv : RelationEnv) (lang : LanguageDef)
+theorem erase_liftTreeAt (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (tree : (oldPresentation relEnv lang).Derivation () judgment.depth) :
     eraseTree relEnv lang judgment
@@ -142,14 +142,14 @@ theorem erase_liftTreeAt (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- Distinct depth-indexed firing histories stay distinct after lifting to
 the same chosen root sort context. -/
-theorem liftTreeAt_injective (relEnv : RelationEnv) (lang : LanguageDef)
+theorem liftTreeAt_injective (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment) :
     Function.Injective (liftTreeAt relEnv lang judgment) := by
   intro first second equal
   have erased := congrArg (eraseTree relEnv lang judgment) equal
   simpa only [erase_liftTreeAt] using erased
 
-private theorem liftTree_cast (relEnv : RelationEnv) (lang : LanguageDef)
+private theorem liftTree_cast (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {old newOld : Mettapedia.OSLF.Binding.ScopedOperationalPresentation.Judgment}
     (equal : old = newOld)
     (tree : (oldPresentation relEnv lang).Derivation () old)
@@ -162,7 +162,7 @@ private theorem liftTree_cast (relEnv : RelationEnv) (lang : LanguageDef)
 /-- Sorting a sorted free firing history after depth erasure returns the
 original history at every constructor and recursive premise position. This
 uses the exact child-context transport, not just equality of endpoints. -/
-theorem lift_eraseTree (relEnv : RelationEnv) (lang : LanguageDef)
+theorem lift_eraseTree (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (tree : (presentation relEnv lang).Derivation () judgment) :
     liftTreeAt relEnv lang judgment
@@ -252,7 +252,7 @@ theorem lift_eraseTree (relEnv : RelationEnv) (lang : LanguageDef)
 /-- At a fixed sorted judgment, raw sort-indexed and depth-indexed free
 firing trees are canonically equivalent. The equivalence retains complete
 constructor histories; it does not certify the authors' result sorts. -/
-noncomputable def derivationEquiv (relEnv : RelationEnv) (lang : LanguageDef)
+noncomputable def derivationEquiv (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment) :
     (presentation relEnv lang).Derivation () judgment ≃
       (oldPresentation relEnv lang).Derivation () judgment.depth where
@@ -262,7 +262,7 @@ noncomputable def derivationEquiv (relEnv : RelationEnv) (lang : LanguageDef)
   right_inv := erase_liftTreeAt relEnv lang judgment
 
 theorem depth_derivation_has_sorted_lift
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment)
     (available : Nonempty
       ((oldPresentation relEnv lang).Derivation () judgment.depth)) :
@@ -273,7 +273,7 @@ theorem depth_derivation_has_sorted_lift
 exactly the same endpoint judgments, as witnessed more strongly by
 `derivationEquiv` on complete firing trees. -/
 theorem derivation_nonempty_iff
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (judgment : Judgment) :
     Nonempty ((presentation relEnv lang).Derivation () judgment) ↔
       Nonempty ((oldPresentation relEnv lang).Derivation ()
@@ -286,7 +286,7 @@ The sorted indices record binder sorts but do not validate the authored
 typing of a constructor. A sort-sensitive classifier must refine which
 constructor shapes are admitted. -/
 theorem derivation_nonempty_congr_depth
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (first second : Judgment)
     (same : first.depth = second.depth) :
     Nonempty ((presentation relEnv lang).Derivation () first) ↔

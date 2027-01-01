@@ -27,9 +27,9 @@ private theorem projected {α β γ ε : Type} (f : α → Except ε β) (g : β
         obtain rfl : b::bs = ys := Except.ok.inj (by simpa only [head,rest,bind,Except.bind,pure,Except.pure] using h)
         simp only [List.map_cons,retained a b head,projected f g key retained as bs rest]
 
-def Row.key {l : LanguageDef} (r : Row l) := (r.ordinal.val,r.sort)
+def Row.key {l : LanguageDef.Source} (r : Row l) := (r.ordinal.val,r.sort)
 
-private theorem sort_word {l : LanguageDef} (j : Fin l.rewrites.length) (rows : List (Row l))
+private theorem sort_word {l : LanguageDef.Source} (j : Fin l.rewrites.length) (rows : List (Row l))
     (ok : atSorts l j = .ok rows) :
     rows.map Row.key = (ruleSorts l (l.rewrites.get j)).map (fun t => (j.val,t)) := by
   dsimp only [atSorts,scanSorts] at ok
@@ -41,7 +41,7 @@ private theorem sort_word {l : LanguageDef} (j : Fin l.rewrites.length) (rows : 
     | error e => simp [buildRow,h,Except.mapError,Except.map] at made
     | ok c => cases made.symm.trans (show buildRow l j t = .ok ⟨j,t,c⟩ by simp [buildRow,h,Except.mapError,Except.map]); rfl
 
-theorem inventory {l : LanguageDef} {rows : List (Row l)} (ok : buildRows l = .ok rows) :
+theorem inventory {l : LanguageDef.Source} {rows : List (Row l)} (ok : buildRows l = .ok rows) :
     rows.map Row.key = (List.finRange l.rewrites.length).flatMap (fun j =>
       (ruleSorts l (l.rewrites.get j)).map (fun t => (j.val,t))) := by
   cases h : (List.finRange l.rewrites.length).mapM (atSorts l) with

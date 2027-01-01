@@ -63,7 +63,7 @@ theorem stable_conditional_equation_not_discarded :
     checkStableLanguage? conditionalTheory (allStar conditionalTheory) = none := by
   decide +kernel
 
-def variableTheory : LanguageDef where
+def variableTheory : LanguageDef.Source where
   name := "IncompatibleVariableSorts"
   types := ["Term"]
   terms := []

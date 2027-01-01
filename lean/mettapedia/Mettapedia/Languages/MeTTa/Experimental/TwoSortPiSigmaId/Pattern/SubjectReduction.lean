@@ -1700,7 +1700,7 @@ theorem twoSortDependent_subject_reduction
 /-! ## TypedLangDef Assembly -/
 
 structure TypedLangDef where
-  lang : LanguageDef
+  lang : LanguageDef.Source
   Ctx : Type
   hasType : Ctx → Pattern → Pattern → Prop
   reduces : Pattern → Pattern → Prop

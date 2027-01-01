@@ -41,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.FreeWords (Own label_of_own own_of_occurs own_o
 /-- **`large` is `small` with the words `added`**: the other constructors are the same, none of the words takes a
 collection, only words are applied to words, and the equations are the same and speak neither of the words nor of their
 sorts. -/
-structure MoreWords (small large : LanguageDef) (added : List String) : Prop where
+structure MoreWords (small large : LanguageDef.Source) (added : List String) : Prop where
   old : ∀ rule ∈ large.terms, rule.label ∉ added → rule ∈ small.terms
   plain : ∀ rule ∈ large.terms, rule.label ∈ added → ∀ parameter ∈ rule.params, ∀ kind,
     parameter.typeExpr.mentionsCollection kind = false
@@ -51,7 +51,7 @@ structure MoreWords (small large : LanguageDef) (added : List String) : Prop whe
 
 section Own
 
-variable {small large : LanguageDef} {added : List String} {free : FreeTypeContext}
+variable {small large : LanguageDef.Source} {added : List String} {free : FreeTypeContext}
 
 theorem MoreWords.collection (more : MoreWords small large added) {rule : GrammarRule} (listed : rule ∈ large.terms)
     {parameter : TermParam} (present : parameter ∈ rule.params) {kind : CollType}
@@ -166,7 +166,7 @@ end Own
 
 section Schemas
 
-variable {small large : LanguageDef} {added : List String}
+variable {small large : LanguageDef.Source} {added : List String}
 
 theorem MoreWords.scoped (more : MoreWords small large added) {metaContext : MetaContext} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : ScopedHasType large metaContext bound pattern type) :
@@ -243,7 +243,7 @@ end Schemas
 
 section Laws
 
-variable {relations : RelationEnv} {small large : LanguageDef} {added : List String}
+variable {relations : RelationEnv} {small large : LanguageDef.Source} {added : List String}
 
 theorem MoreWords.oriented (more : MoreWords small large added) {equation : Equation}
     (listed : equation ∈ large.equations) (orientation : Orientation) :
@@ -394,7 +394,7 @@ end Laws
 
 section Beside
 
-variable {relations : RelationEnv} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef} {sort : String}
+variable {relations : RelationEnv} {w : Purse} {toll : RewriteRule → Toll} {language : LanguageDef.Source} {sort : String}
   {term next before after : Pattern}
 
 /-- **Beside a purse a term of the language does what it does in the language.** It goes to another one exactly when it
@@ -426,7 +426,7 @@ theorem own_modulo_iff_at_sorts (fit : FitsAll w toll language) (new : PairNew w
 
 /-- **The words of a purse are not used by the language**: no constructor of the language is named so, none of the words
 takes a collection, only words are applied to words, and no equation mentions one of the words or their sorts. -/
-def wordsNew (w : Purse) (sort : String) (language : LanguageDef) : Bool :=
+def wordsNew (w : Purse) (sort : String) (language : LanguageDef.Source) : Bool :=
   (withWords w language).terms.all (fun rule => decide (rule.label ∉ w.words) || rule.params.all fun parameter =>
     [CollType.vec, .hashBag, .hashSet].all fun kind => !parameter.typeExpr.mentionsCollection kind) &&
   FreeWords.apart w.words (withWords w language) &&

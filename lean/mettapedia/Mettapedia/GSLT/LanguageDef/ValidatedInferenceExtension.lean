@@ -28,17 +28,17 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-- The admitted proof-calculus fibre over one exact term language. -/
-abbrev AdmittedCalculus (language : LanguageDef) :=
+abbrev AdmittedCalculus (language : LanguageDef.Source) :=
   { calculus : ProofCalculus //
     (CalculusLanguageDef.extend language calculus).isValid = true }
 
 /-- Validated proof calculi form an indexed extension layer. -/
-def layer : ExtensionLayer LanguageDef where
+def layer : ExtensionLayer LanguageDef.Source where
   Fiber := AdmittedCalculus
 
 /-- Expose a validated flat definition as the explicit fibre total space. -/
 def toAttached (definition : ValidatedCalculusLanguageDef) : layer.Total :=
-  ⟨definition.1.toLanguageDef,
+  ⟨definition.1.toSource,
     ⟨definition.1.toCalculus, definition.2⟩⟩
 
 /-- Flatten a fibre object back into the canonical validated definition. -/
@@ -70,7 +70,7 @@ def lookupRule? (calculus : ProofCalculus) (id : RuleId) :
 
 The target may add judgments and rules.  It may also add the first conversion
 authority, but it cannot replace one already declared by the source. -/
-structure Refines {language : LanguageDef}
+structure Refines {language : LanguageDef.Source}
     (source target : AdmittedCalculus language) : Prop where
   judgments : ∀ declaration, declaration ∈ source.1.judgments →
     declaration ∈ target.1.judgments
@@ -81,14 +81,14 @@ structure Refines {language : LanguageDef}
 
 namespace Refines
 
-@[refl] theorem refl {language : LanguageDef}
+@[refl] theorem refl {language : LanguageDef.Source}
     (definition : AdmittedCalculus language) :
     Refines definition definition where
   judgments := fun _ member => member
   rules := fun _ _ found => found
   conversion := fun _ declared => declared
 
-@[trans] theorem trans {language : LanguageDef}
+@[trans] theorem trans {language : LanguageDef.Source}
     {first second third : AdmittedCalculus language}
     (firstSecond : Refines first second)
     (secondThird : Refines second third) :
@@ -106,14 +106,14 @@ end Refines
 
 /-- The underlying term language is exactly conserved by every admitted
 attachment. -/
-@[simp] theorem erase_attached (language : LanguageDef)
+@[simp] theorem erase_attached (language : LanguageDef.Source)
     (calculus : AdmittedCalculus language) :
     layer.erase (layer.attach language calculus) = language :=
   rfl
 
 /-- Negative canary: a fibre morphism cannot erase a declared conversion
 authority. -/
-theorem not_refines_of_conversion_removed {language : LanguageDef}
+theorem not_refines_of_conversion_removed {language : LanguageDef.Source}
     (source target : AdmittedCalculus language) (declaration : ConversionDecl)
     (sourceDeclared : source.1.conversion = some declaration)
     (targetRemoved : target.1.conversion = none) :

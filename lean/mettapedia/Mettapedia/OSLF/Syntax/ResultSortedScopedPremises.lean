@@ -51,7 +51,7 @@ def ResultSortedChild.eraseResult (child : ResultSortedChild) : SortedChild :=
 /-- The outer option records success of canonical sort admission; the
 inner option distinguishes a nonrecursive base premise from a step. -/
 def PremiseSkeleton.resultSortedChild?
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -74,7 +74,7 @@ def PremiseSkeleton.resultSortedChild?
 /-- Successful annotation of one premise retains its exact scoped child,
 if any; only its result sort has been added. -/
 theorem PremiseSkeleton.resultSortedChild?_erase
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -119,7 +119,7 @@ theorem PremiseSkeleton.resultSortedChild?_erase
 /-- An operationally available scoped step is still rejected as a sorted
 recursive child when its authored endpoint check fails. -/
 theorem PremiseSkeleton.scopedStep_rejected
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {step : ScopedStepPremise}
     {initial final : Assignment}
@@ -135,7 +135,7 @@ theorem PremiseSkeleton.scopedStep_rejected
 /-- A bare congruence with no unique authored root sort cannot enter the
 result-sorted constructor, even if the raw operational skeleton exists. -/
 theorem PremiseSkeleton.congruence_rejected
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {source target : Pattern}
     {initial final : Assignment}
@@ -152,7 +152,7 @@ theorem PremiseSkeleton.congruence_rejected
 every operational shape of the same premise. The selected firing ordinal
 and its captured endpoints do not affect declaration-level sort admission. -/
 theorem PremiseSkeleton.resultSortedChild?_of_compiled
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premise : Premise}
     {initial final : Assignment}
@@ -185,7 +185,7 @@ theorem PremiseSkeleton.resultSortedChild?_of_compiled
 /-- Annotate all recursive premises in author order. Any ambiguous bare
 congruence premise causes the entire annotation to fail. -/
 def RunSkeleton.resultSortedChildren?
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -203,7 +203,7 @@ def RunSkeleton.resultSortedChildren?
 annotate every recursive position in any matching operational run. This
 holds with multiple premises and repeated equal child judgments. -/
 theorem RunSkeleton.resultSortedChildren?_of_compiled
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -236,7 +236,7 @@ theorem RunSkeleton.resultSortedChildren?_of_compiled
 children after result-sort erasure. No recursive premise is added, merged,
 or omitted. -/
 theorem RunSkeleton.resultSortedChildren?_erase
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -274,7 +274,7 @@ theorem RunSkeleton.resultSortedChildren?_erase
 Its sole recursive child retains precisely the authored binder list and
 result sort. -/
 theorem RunSkeleton.single_scoped_result_child
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {step : ScopedStepPremise}
     {initial final : Assignment}
@@ -295,7 +295,7 @@ theorem RunSkeleton.single_scoped_result_child
               PremiseSkeleton.resultSortedChild?, checked]⟩
 
 theorem RunSkeleton.single_scoped_result_child_of_eq
-    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef}
+    {Evidence : Type} {relEnv : RelationEnv} {lang : LanguageDef.Source}
     {rule : RewriteRule} {spec : RuleBindingSpec}
     {index : Nat} {premises : List Premise}
     {initial final : Assignment}
@@ -314,7 +314,7 @@ theorem RunSkeleton.single_scoped_result_child_of_eq
 /-- The annotation of a whole authored rule constructor is the ordered
 annotation of its actual premise skeleton. -/
 def RuleSkeleton.resultSortedChildren?
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr) (free : FreeTypeContext)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory
@@ -323,7 +323,7 @@ def RuleSkeleton.resultSortedChildren?
   RunSkeleton.resultSortedChildren? ambient free shape.premises
 
 theorem RuleSkeleton.resultSortedChildren?_erase
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr) (free : FreeTypeContext)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory
@@ -338,7 +338,7 @@ theorem RuleSkeleton.resultSortedChildren?_erase
     shape.premises children accepted
 
 theorem RuleSkeleton.single_scoped_result_child
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr) (free : FreeTypeContext)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory
@@ -358,7 +358,7 @@ theorem RuleSkeleton.single_scoped_result_child
 elaboration used for authored rules, at its actual ambient context. The
 schema-variable context must have unique names. -/
 def RuleSkeleton.canonicalResultChildren?
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory
@@ -370,7 +370,7 @@ def RuleSkeleton.canonicalResultChildren?
     RuleSkeleton.resultSortedChildren? ambient free shape
 
 theorem RuleSkeleton.canonicalResultChildren?_of_compiled
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory
@@ -390,7 +390,7 @@ operational shape has a canonical ordered result-sort annotation. This
 establishes shape-level admission; typing of instantiated conclusion and
 child endpoints remains a separate theorem. -/
 theorem RuleSkeleton.canonicalResultChildren?_exists_of_compiled
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory
@@ -415,7 +415,7 @@ theorem RuleSkeleton.canonicalResultChildren?_exists_of_compiled
 /-- An operational shape cannot acquire sorted recursive children when its
 authored premise list fails canonical elaboration. -/
 theorem RuleSkeleton.canonicalResultChildren?_rejected
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory
@@ -429,7 +429,7 @@ theorem RuleSkeleton.canonicalResultChildren?_rejected
 /-- Canonical declaration admission adds result-sort information without
 changing any ordered recursive child of the chosen operational shape. -/
 theorem RuleSkeleton.canonicalResultChildren?_erase
-    {relEnv : RelationEnv} {lang : LanguageDef}
+    {relEnv : RelationEnv} {lang : LanguageDef.Source}
     (ambient : List TypeExpr)
     {source target : Pattern}
     (shape : ScopedOperationalPresentation.RuleSkeleton RuleHistory

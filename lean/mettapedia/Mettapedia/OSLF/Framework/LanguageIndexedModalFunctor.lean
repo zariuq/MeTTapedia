@@ -52,10 +52,10 @@ open Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 open _root_.CategoryTheory
 open scoped _root_.CategoryTheory
 
-abbrev LanguageEqHom (L₁ L₂ : LanguageDef) := LanguageMorphism L₁ L₂ Eq
+abbrev LanguageEqHom (L₁ L₂ : LanguageDef.Source) := LanguageMorphism L₁ L₂ Eq
 
 /-- Predicate pullback along an equation-preserving language morphism. -/
-def predPullback {L₁ L₂ : LanguageDef}
+def predPullback {L₁ L₂ : LanguageDef.Source}
     (m : LanguageEqHom L₁ L₂) :
     EquationPredicate (langGSLT L₂) →
       EquationPredicate (langGSLT L₁) :=
@@ -64,7 +64,7 @@ def predPullback {L₁ L₂ : LanguageDef}
       intro left right equivalent
       exact ψ.2 (m.map_equiv equivalent)⟩
 
-@[simp] theorem predPullback_id (L : LanguageDef)
+@[simp] theorem predPullback_id (L : LanguageDef.Source)
     (ψ : EquationPredicate (langGSLT L)) :
     predPullback (idLanguageMorphism L) ψ = ψ := by
   apply Subtype.ext
@@ -72,7 +72,7 @@ def predPullback {L₁ L₂ : LanguageDef}
   rfl
 
 @[simp] theorem predPullback_comp
-    {L₁ L₂ L₃ : LanguageDef}
+    {L₁ L₂ L₃ : LanguageDef.Source}
     (m₁₂ : LanguageEqHom L₁ L₂)
     (m₂₃ : LanguageEqHom L₂ L₃)
     (ψ : EquationPredicate (langGSLT L₃)) :
@@ -84,14 +84,14 @@ def predPullback {L₁ L₂ : LanguageDef}
 
 /-- Minimal functor package for language-indexed predicate transport. -/
 structure IndexedPredFunctor where
-  mapHom : ∀ {L₁ L₂ : LanguageDef}, LanguageEqHom L₁ L₂ →
+  mapHom : ∀ {L₁ L₂ : LanguageDef.Source}, LanguageEqHom L₁ L₂ →
     EquationPredicate (langGSLT L₂) →
       EquationPredicate (langGSLT L₁)
-  map_id : ∀ (L : LanguageDef)
+  map_id : ∀ (L : LanguageDef.Source)
     (ψ : EquationPredicate (langGSLT L)),
     mapHom (idLanguageMorphism L) ψ = ψ
   map_comp :
-    ∀ {L₁ L₂ L₃ : LanguageDef}
+    ∀ {L₁ L₂ L₃ : LanguageDef.Source}
       (m₁₂ : LanguageEqHom L₁ L₂)
       (m₂₃ : LanguageEqHom L₂ L₃)
       (ψ : EquationPredicate (langGSLT L₃)),
@@ -106,7 +106,7 @@ def runtimePredicatePullbackFunctor : IndexedPredFunctor where
 
 /-- Diamond witness transport along an Eq-language morphism. -/
 theorem diamond_witness_transport
-    {L₁ L₂ : LanguageDef}
+    {L₁ L₂ : LanguageDef.Source}
     (m : LanguageEqHom L₁ L₂)
     {φ : EquationPredicate (langGSLT L₁)} {p : Pattern}
     (h : langDiamond L₁ φ p) :
@@ -117,7 +117,7 @@ theorem diamond_witness_transport
 
 /-- Composition-level form of diamond witness transport. -/
 theorem diamond_witness_transport_comp
-    {L₁ L₂ L₃ : LanguageDef}
+    {L₁ L₂ L₃ : LanguageDef.Source}
     (m₁₂ : LanguageEqHom L₁ L₂)
     (m₂₃ : LanguageEqHom L₂ L₃)
     {φ : EquationPredicate (langGSLT L₁)} {p : Pattern}

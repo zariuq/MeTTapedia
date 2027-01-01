@@ -45,7 +45,7 @@ def scopedParCongBindingSpec : RuleBindingSpec :=
 def scopedParCongRewrite : RewriteRule :=
   { declaredParCongRewrite with «bindings» := some scopedParCongBindingSpec }
 
-def rhoCalcWithScopedSchemas : LanguageDef :=
+def rhoCalcWithScopedSchemas : LanguageDef.Source :=
   { rhoCalcWithDeclaredSchemas with «rewrites» :=
       [scopedCommRewrite, scopedParCongRewrite] }
 

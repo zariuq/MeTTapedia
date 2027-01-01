@@ -64,7 +64,7 @@ theorem reduct_direct (ok : eligible r bs) :
   rw [← RequestInputs.emit_result, emit_direct r bs ok]
 
 /-- Every entry of a translated language, at the end of its ordered premises. -/
-theorem compiled_direct (env : Engine.RelationEnv) (lang : LanguageDef) (i : Fin lang.rewrites.length)
+theorem compiled_direct (env : Engine.RelationEnv) (lang : LanguageDef.Source) (i : Fin lang.rewrites.length)
     (ok : eligible (lang.rewrites.get i) bs) :
     emit ((RequestInputs.translate .schematic env lang).rules.get i).right bs =
       applyBindingsMoved? (Inputs.schematic.sites (lang.rewrites.get i)) bs 0

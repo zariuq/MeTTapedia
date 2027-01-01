@@ -21,7 +21,7 @@ Both orientations are matched independently. General output occurrence
 substitutions need not be invertible by the variable-spine matcher. No general
 reversibility or completeness claim is made for those substitutions.
 
-The results enumerate instances of `LanguageDef.equations`, retaining equation,
+The results enumerate instances of `LanguageDef.Source.equations`, retaining equation,
 orientation and match occurrences. They are not directed language rewrites.
 The generated equation relations read declared equations through this interpreter.
 -/
@@ -116,7 +116,7 @@ theorem occurrenceDepthAtSite?_exchanged (equation : Equation)
 /-- Run one premise-free equation orientation in the exact ambient context.
 The shared matcher reads the oriented occurrence declaration, and the shared
 instantiator emits the exact opposite side. -/
-def applyEquationAt (language : LanguageDef) (ambient : Nat)
+def applyEquationAt (language : LanguageDef.Source) (ambient : Nat)
     (equation : Equation) (orientation : Orientation) (source : Pattern) : List Pattern :=
   if equation.premises.isEmpty then
     if source.isWellScopedAt ambient then
@@ -128,7 +128,7 @@ def applyEquationAt (language : LanguageDef) (ambient : Nat)
 
 /-- The endpoint checks and the reused rule firing are all necessary and
 sufficient for a returned equation instance. -/
-theorem mem_applyEquationAt_rule_iff (language : LanguageDef) (ambient : Nat)
+theorem mem_applyEquationAt_rule_iff (language : LanguageDef.Source) (ambient : Nat)
     (equation : Equation) (orientation : Orientation) (source target : Pattern) :
     target ∈ applyEquationAt language ambient equation orientation source ↔
       equation.premises = [] ∧ source.isWellScopedAt ambient = true ∧
@@ -146,7 +146,7 @@ theorem mem_applyEquationAt_rule_iff (language : LanguageDef) (ambient : Nat)
 
 /-- A premise-free equation execution retains the exact scoped assignment
 recovered by matching; no root projection discards its dependencies. -/
-theorem mem_applyEquationAt_iff (language : LanguageDef) (ambient : Nat)
+theorem mem_applyEquationAt_iff (language : LanguageDef.Source) (ambient : Nat)
     (equation : Equation) (orientation : Orientation) (source target : Pattern) :
     target ∈ applyEquationAt language ambient equation orientation source ↔
       equation.premises = [] ∧ source.isWellScopedAt ambient = true ∧
@@ -173,7 +173,7 @@ theorem mem_applyEquationAt_iff (language : LanguageDef) (ambient : Nat)
     simp [completeAssignments, premisesEmpty]
 
 /-- Every returned instance starts and ends in the supplied ambient scope. -/
-theorem applyEquationAt_scoped {language : LanguageDef} {ambient : Nat}
+theorem applyEquationAt_scoped {language : LanguageDef.Source} {ambient : Nat}
     {equation : Equation} {orientation : Orientation} {source target : Pattern}
     (firing : target ∈ applyEquationAt language ambient equation orientation source) :
     source.isWellScopedAt ambient = true ∧ target.isWellScopedAt ambient = true := by
@@ -182,7 +182,7 @@ theorem applyEquationAt_scoped {language : LanguageDef} {ambient : Nat}
   exact ⟨sourceScoped, targetScoped⟩
 
 /-- Premises remain a declared execution boundary of this interpreter. -/
-theorem applyEquationAt_of_nonempty_premises (language : LanguageDef) (ambient : Nat)
+theorem applyEquationAt_of_nonempty_premises (language : LanguageDef.Source) (ambient : Nat)
     (equation : Equation) (orientation : Orientation) (source : Pattern)
     (nonempty : equation.premises ≠ []) :
     applyEquationAt language ambient equation orientation source = [] := by
@@ -191,7 +191,7 @@ theorem applyEquationAt_of_nonempty_premises (language : LanguageDef) (ambient :
   simp [applyEquationAt, notEmpty]
 
 /-- A declaration without dependency metadata cannot enter the scoped route. -/
-theorem applyEquationAt_of_no_bindings (language : LanguageDef) (ambient : Nat)
+theorem applyEquationAt_of_no_bindings (language : LanguageDef.Source) (ambient : Nat)
     (equation : Equation) (orientation : Orientation) (source : Pattern)
     (missing : equation.bindings = none) :
     applyEquationAt language ambient equation orientation source = [] := by
@@ -201,13 +201,13 @@ theorem applyEquationAt_of_no_bindings (language : LanguageDef) (ambient : Nat)
 
 /-- Enumerate the actual authored equation list in both orientations, retaining
 the list multiplicity of declarations and all scoped matching choices. -/
-def equationResultsAt (language : LanguageDef) (ambient : Nat) (source : Pattern) :
+def equationResultsAt (language : LanguageDef.Source) (ambient : Nat) (source : Pattern) :
     List Pattern :=
   language.equations.flatMap fun equation =>
     applyEquationAt language ambient equation .forward source ++
       applyEquationAt language ambient equation .reverse source
 
-theorem mem_equationResultsAt_iff (language : LanguageDef) (ambient : Nat)
+theorem mem_equationResultsAt_iff (language : LanguageDef.Source) (ambient : Nat)
     (source target : Pattern) :
     target ∈ equationResultsAt language ambient source ↔
       ∃ equation ∈ language.equations,
@@ -216,7 +216,7 @@ theorem mem_equationResultsAt_iff (language : LanguageDef) (ambient : Nat)
   simp only [equationResultsAt, List.mem_flatMap, List.mem_append]
 
 /-- Language-level equation enumeration has the same scope contract. -/
-theorem equationResultsAt_scoped {language : LanguageDef} {ambient : Nat}
+theorem equationResultsAt_scoped {language : LanguageDef.Source} {ambient : Nat}
     {source target : Pattern}
     (firing : target ∈ equationResultsAt language ambient source) :
     source.isWellScopedAt ambient = true ∧ target.isWellScopedAt ambient = true := by
@@ -227,7 +227,7 @@ theorem equationResultsAt_scoped {language : LanguageDef} {ambient : Nat}
 
 /-- **A declared equation's instances do not depend on the language's rules**: the scoped route runs equations
 without premises, so the premise machine never consults the language. -/
-theorem applyEquationAt_language (first second : LanguageDef) (ambient : Nat) (equation : Equation)
+theorem applyEquationAt_language (first second : LanguageDef.Source) (ambient : Nat) (equation : Equation)
     (orientation : Orientation) (source : Pattern) :
     applyEquationAt first ambient equation orientation source =
       applyEquationAt second ambient equation orientation source := by
@@ -261,7 +261,7 @@ theorem reduct?_headed {rule : RewriteRule} {spec : RuleBindingSpec} {ambient : 
   exact ⟨results, (Option.some.inj emitted).symm⟩
 
 /-- A declared instance consumes a term headed by its matched side's constructor. -/
-theorem applyEquationAt_source_headed {language : LanguageDef} {ambient : Nat}
+theorem applyEquationAt_source_headed {language : LanguageDef.Source} {ambient : Nat}
     {equation : Equation} {orientation : Orientation} {source target : Pattern}
     (firing : target ∈ applyEquationAt language ambient equation orientation source)
     {head : String} {schema : List Pattern}
@@ -272,7 +272,7 @@ theorem applyEquationAt_source_headed {language : LanguageDef} {ambient : Nat}
   exact matchRuleAt_headed matched side
 
 /-- A declared instance produces a term headed by its emitted side's constructor. -/
-theorem applyEquationAt_target_headed {language : LanguageDef} {ambient : Nat}
+theorem applyEquationAt_target_headed {language : LanguageDef.Source} {ambient : Nat}
     {equation : Equation} {orientation : Orientation} {source target : Pattern}
     (firing : target ∈ applyEquationAt language ambient equation orientation source)
     {head : String} {schema : List Pattern}

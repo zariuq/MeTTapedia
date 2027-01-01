@@ -43,7 +43,7 @@ def rule (i : Judgments.Inference) : Decode JudgmentTelescopes.Rule := do
   let args ← i.context.mapM (fun (n,t) => JudgmentTelescopes.ordinary n t)
   return ⟨i.name,args,i.premises,i.conclusion,none,[]⟩
 
-def guardReadings (l : LanguageDef) (m : Movements.Movement) :
+def guardReadings (l : LanguageDef.Source) (m : Movements.Movement) :
     ParametricDecode.Hypothesis TypeExpr → List Judgments.Premise
   | .call c => [.call c]
   | .proving k [] (some (a,b)) x y => [.proving k a b x y]
@@ -71,7 +71,7 @@ theorem diagonals (h : FormationLaws.Header) (s : Site) (m : Movements.Movement)
       (m.context.map Prod.fst ++ r.indices.map Prod.fst).Nodup) := by
   exact ⟨rfl,rfl,FormationLaws.formal_sorts _ _ _,FormationLaws.formal_fresh _ _ _⟩
 
-def diagonalRules (l : LanguageDef) (hs : List FormationLaws.Header) (e : Entry)
+def diagonalRules (l : LanguageDef.Source) (hs : List FormationLaws.Header) (e : Entry)
     (ds : Signature) (advice : Motion.Advice) (s : Site) (m : Movements.Movement) :
     Decode (List Statement) := do
   let raw := Statement.movement (.ofSyntax m)
@@ -86,7 +86,7 @@ def diagonalRules (l : LanguageDef) (hs : List FormationLaws.Header) (e : Entry)
   if guards.isEmpty then throw s!"unresolved formation premise at {m.label}"
   guards.mapM fun gs => do return .inference (← rule (instanceAt h s m gs).inference)
 
-def inferenceReadings (l : LanguageDef) (r : JudgmentTelescopes.Rule) : List Statement := do
+def inferenceReadings (l : LanguageDef.Source) (r : JudgmentTelescopes.Rule) : List Statement := do
   let ps ← r.premises.mapM (JudgmentViews.premise l)
   let c ← JudgmentViews.call l r.conclusion
   return .inference {r with premises := ps, conclusion := c}
@@ -101,7 +101,7 @@ def marked (src : Selection) (n : Nat) : List String :=
 
 /-- A marked literal notation hides implicit competitors only at the
 same result type and kind. The named constructor remains available. -/
-def notationAt (l : LanguageDef) (marks : List String) : LanguageDef :=
+def notationAt (l : LanguageDef.Source) (marks : List String) : LanguageDef.Source :=
   let priorities := l.terms.filterMap fun c => do
     guard (marks.contains c.label)
     return (c.category,← CollectionViews.kind c)
@@ -116,7 +116,7 @@ def notationAt (l : LanguageDef) (marks : List String) : LanguageDef :=
 /-- Use the types of the elaborated endpoints to constrain a literal.
 In particular a constructor returning D cannot supply a literal demanded
 at P merely because the same collection type occurs inside it. -/
-def endpoints (l : LanguageDef) (e : Entry) (ds : Signature) (advice : Motion.Advice)
+def endpoints (l : LanguageDef.Source) (e : Entry) (ds : Signature) (advice : Motion.Advice)
     (s : Site) (m v : Movements.Movement) : Bool := Id.run do
   let site := {s with statement := Statement.movement (.ofSyntax v)}
   let some r := Motion.lower e ds (advice e site) site | return false

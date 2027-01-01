@@ -19,6 +19,9 @@ separate preservation and reflection proofs.
 
 namespace Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
 
+open MeTTailCore.MeTTaIL.Syntax (RuntimeGrammar)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
+
 abbrev CoreCollType := MeTTailCore.MeTTaIL.Syntax.CollType
 abbrev SpecCollType := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
 
@@ -49,8 +52,6 @@ abbrev SpecEquation := Mettapedia.OSLF.MeTTaIL.Syntax.Equation
 abbrev CoreRewriteRule := MeTTailCore.MeTTaIL.Syntax.RewriteRule
 abbrev SpecRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
 
-abbrev CoreLanguageDef := MeTTailCore.MeTTaIL.Syntax.LanguageDef
-abbrev SpecLanguageDef := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
 abbrev SpecTypeDecl := Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl
 
 private def coreToSpecTypeDecl (typeName : String) : Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl :=
@@ -60,7 +61,7 @@ def specToCoreTypeName (typeDecl : SpecTypeDecl) : Except String String := do
   match typeDecl.carrier with
   | .ast => pure typeDecl.name
   | carrier =>
-      throw s!"Cannot lower type '{typeDecl.name}' with non-AST carrier '{repr carrier}' to core LanguageDef.types : List String."
+      throw s!"Cannot lower type '{typeDecl.name}' with non-AST carrier '{repr carrier}' to RuntimeGrammar.types : List String."
 
 def specToCoreCollType : SpecCollType → CoreCollType
   | .vec => .vec
@@ -218,7 +219,10 @@ def specToCoreRewriteRule (r : SpecRewriteRule) : Except String CoreRewriteRule 
       left := ← specToCorePattern r.left
       right := ← specToCorePattern r.right }
 
-def specToCoreLanguage (lang : SpecLanguageDef) : Except String CoreLanguageDef := do
+/-- Export the flat fragment to the separate MeTTailCore package.
+To issue checked MeTTapedia clauses, use `LanguageDef.Source.toCore`. -/
+def toRuntimeGrammar (lang : LanguageDef.Source) :
+    Except String RuntimeGrammar := do
   let coreTypes ← lang.types.mapM specToCoreTypeName
   let coreTerms ← lang.terms.mapM specToCoreGrammarRule
   let coreEquations ← lang.equations.mapM specToCoreEquation

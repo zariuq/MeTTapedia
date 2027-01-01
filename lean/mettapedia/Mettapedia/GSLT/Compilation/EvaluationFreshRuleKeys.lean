@@ -12,19 +12,19 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Control.AuthoredEvaluation (Spec)
 open SourceInventory (slots rows wrappers)
 
-def wrapperKeys (l : LanguageDef) (ri : RewriteRule × Nat) : List RuleKey :=
+def wrapperKeys (l : LanguageDef.Source) (ri : RewriteRule × Nat) : List RuleKey :=
   ((Uniform.WellFormedCheck.ruleSorts l ri.1).filterMap (fun | .base t => some t | _ => none)).map (.contract ri.2)
 
-def ruleKeys (l : LanguageDef) (s : Spec) :=
+def ruleKeys (l : LanguageDef.Source) (s : Spec) :=
   l.terms.flatMap (controlKeys s) ++ l.typeNames.map RuleKey.returning ++ l.rewrites.zipIdx.flatMap (wrapperKeys l)
 
-private theorem wrapped_names (n : Layout) (l : LanguageDef) (ri : RewriteRule × Nat) :
+private theorem wrapped_names (n : Layout) (l : LanguageDef.Source) (ri : RewriteRule × Nat) :
     (wrappers n l ri).map RewriteRule.name = (wrapperKeys l ri).map (RuleKey.text n) := by
   simp [wrappers,wrapperKeys,List.map_map,Function.comp_def,contractionRule,wrapRule,RuleKey.text,RuleKey.data,
     name,Tag.text,contracted,String.append_assoc]
   congr 2
 
-theorem rule_names (l : LanguageDef) (s : Spec) :
+theorem rule_names (l : LanguageDef.Source) (s : Spec) :
     (rows l s false).map RewriteRule.name = (ruleKeys l s).map (RuleKey.text (layout l)) := by
   simp [rows,ruleKeys,List.map_flatMap,numbered_controls,wrapped_names,List.map_map,Function.comp_def,RuleKey.text,
     RuleKey.data,name,Tag.text,haltRule,controlRule,String.append_assoc]
@@ -43,7 +43,7 @@ private theorem controls_owned {k : RuleKey} {g : GrammarRule} {s : Spec} (membe
     · cases rest
     · obtain ⟨j,_,rfl⟩ := List.mem_map.mp rest; rfl
 
-private theorem keys_of_wrapper {k : RuleKey} {l : LanguageDef} {ri : RewriteRule × Nat}
+private theorem keys_of_wrapper {k : RuleKey} {l : LanguageDef.Source} {ri : RewriteRule × Nat}
     (mem : k ∈ wrapperKeys l ri) : ∃ t, k = .contract ri.2 t := by
   obtain ⟨t,_,rfl⟩ := List.mem_map.mp mem
   exact ⟨t,rfl⟩
@@ -63,7 +63,7 @@ private theorem control_unique (s : Spec) (g : GrammarRule) : (controlKeys s g).
     · apply (List.nodup_range).map
       intro i j eq; exact (RuleKey.resume.inj eq).2
 
-private theorem wrapped_unique (l : LanguageDef) (ri : RewriteRule × Nat) : (wrapperKeys l ri).Nodup := by
+private theorem wrapped_unique (l : LanguageDef.Source) (ri : RewriteRule × Nat) : (wrapperKeys l ri).Nodup := by
   unfold wrapperKeys
   apply List.Nodup.map
   · intro x y h; exact (RuleKey.contract.inj h).2
@@ -71,18 +71,18 @@ private theorem wrapped_unique (l : LanguageDef) (ri : RewriteRule × Nat) : (wr
     intro a b ty one two
     cases a <;> cases b <;> simp_all
 
-theorem rule_keys_nodup (l : LanguageDef) (s : Spec) (valid : l.validate = []) : (ruleKeys l s).Nodup := by
+theorem rule_keys_nodup (l : LanguageDef.Source) (s : Spec) (valid : l.validate = []) : (ruleKeys l s).Nodup := by
   have controls : (l.terms.flatMap (controlKeys s)).Nodup := by
     refine List.nodup_flatMap.mpr ⟨fun g _ => control_unique s g,?_⟩
     have sources : List.Pairwise (fun a b : GrammarRule => a.label ≠ b.label) l.terms :=
-      List.pairwise_map.mp (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid)
+      List.pairwise_map.mp (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid)
     apply sources.imp
     intro g h diff
     apply List.disjoint_left.mpr
     intro k first second
     exact diff (Option.some.inj ((controls_owned first).symm.trans (controls_owned second)))
   have returns : (l.typeNames.map RuleKey.returning).Nodup :=
-    (LanguageDef.typeNames_nodup_of_validate_eq_nil l valid).map (fun _ _ h => RuleKey.returning.inj h)
+    (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil l valid).map (fun _ _ h => RuleKey.returning.inj h)
   have opens : (l.terms.flatMap (controlKeys s) ++ l.typeNames.map RuleKey.returning).Nodup := by
     refine List.nodup_append.mpr ⟨controls,returns,?_⟩
     rintro a first b second rfl
@@ -109,7 +109,7 @@ theorem rule_keys_nodup (l : LanguageDef) (s : Spec) (valid : l.validate = []) :
   · obtain ⟨g,_,ins⟩ := List.mem_flatMap.mp before; exact nomatch controls_owned ins
   · obtain ⟨_,_,eq⟩ := List.mem_map.mp ret; cases eq
 
-theorem distinct_rewrite_headers (l : LanguageDef) (s : Spec) (valid : l.validate = []) :
+theorem distinct_rewrite_headers (l : LanguageDef.Source) (s : Spec) (valid : l.validate = []) :
     ((rows l s false).map RewriteRule.name).Nodup := by
   rw [rule_names]
   exact (rule_keys_nodup l s valid).map (RuleKey.text_injective _)

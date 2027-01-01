@@ -42,7 +42,7 @@ theorem assignLawSame_normalize : ∀ assignment : ScopedRuleMatching.Assignment
   | (_, value) :: rest => .cons ⟨rfl, rfl, rfl, to_normalize laws value.body⟩ (assignLawSame_normalize rest)
 
 /-- **Law-equal object terms have the same types**, for strictly typed laws. -/
-theorem LawSame.hasType {language : LanguageDef} {free : FreeTypeContext}
+theorem LawSame.hasType {language : LanguageDef.Source} {free : FreeTypeContext}
     (admission : LawsTypedStrict laws language free) {left right : Pattern} (same : LawSame laws left right)
     {bound : List TypeExpr} {type : TypeExpr} (boundOk : ∀ entry ∈ bound, LawTypeOk laws language entry)
     (typeOk : LawTypeOk laws language type) (object : isObjectPattern left = true)

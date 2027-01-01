@@ -36,7 +36,7 @@ def earlier (r : RewriteRule) (i q n : Nat) : List String :=
   match r.premises[i]? with
   | none => outer
   | some p =>
-    let localNames := (LanguageDef.premiseForAllParams p).take q
+    let localNames := (LanguageDef.Source.premiseForAllParams p).take q
     let fields := match quantifiedBody? q p with
       | some (.relationQuery _ args) => (args.take n).flatMap Pattern.freeFvarNames
       | _ => []

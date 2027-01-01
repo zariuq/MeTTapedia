@@ -23,7 +23,7 @@ private def vector {α : Type*} (xs : List α) {n : Nat} (len : xs.length = n) (
 private theorem list_vector {α : Type*} (xs : List α) {n : Nat} (len : xs.length = n) :
     List.ofFn (vector xs len) = xs := by subst n; exact List.ofFn_getElem
 
-theorem inspectingFor (hole : Nat → String) {m : Machine} {n : Layout} {l : LanguageDef} {g : GrammarRule}
+theorem inspectingFor (hole : Nat → String) {m : Machine} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule}
     (checked : traversalFor hole m n l g g.category = true) (env : RelationEnv) (xs : List Pattern)
     (len : xs.length = g.params.length) (k : Pattern) :
     ∃ w, renderDecision n m.spec g k (m.spec.declaration.inspect () (.apply g.label xs)) = some w ∧
@@ -50,7 +50,7 @@ theorem inspectingFor (hole : Nat → String) {m : Machine} {n : Layout} {l : La
       exact ⟨_,inspect_focus n m.spec g args k value ⟨i,hole i⟩ rest order read fits,
         fun out => step_layout_iff row env args k out⟩
 
-theorem resumingFor (hole : Nat → String) {m : Machine} {n : Layout} {l : LanguageDef} {g : GrammarRule}
+theorem resumingFor (hole : Nat → String) {m : Machine} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule}
     (checked : traversalFor hole m n l g g.category = true) (env : RelationEnv) (f : (Sig m).Frame () ())
     (v : (Sig m).Value ()) (k : Pattern) (head : f.1.con = g.label)
     (len : (f.1.before ++ v.1 :: f.1.after).length = g.params.length) :
@@ -86,14 +86,14 @@ theorem resumingFor (hole : Nat → String) {m : Machine} {n : Layout} {l : Lang
     exact ⟨_,read,fun out => by rw [step_advance_iff n m.spec m.admitted.strategy.wellFormed g f v p q head here next qread
         fits qfits row env args k out full,read,Option.some.injEq]; exact eq_comm⟩
 
-theorem inspecting {m : Machine} {n : Layout} {l : LanguageDef} {g : GrammarRule}
+theorem inspecting {m : Machine} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule}
     (checked : traversalChecks m n l g g.category = true) (env : RelationEnv) (xs : List Pattern)
     (len : xs.length = g.params.length) (k : Pattern) :
     ∃ w, renderDecision n m.spec g k (m.spec.declaration.inspect () (.apply g.label xs)) = some w ∧
       ∀ out, Step env l (.apply (n.eval g.category) [.apply g.label xs,k]) out ↔ out = w :=
   inspectingFor (fun _ => g.category) checked env xs len k
 
-theorem resuming {m : Machine} {n : Layout} {l : LanguageDef} {g : GrammarRule}
+theorem resuming {m : Machine} {n : Layout} {l : LanguageDef.Source} {g : GrammarRule}
     (checked : traversalChecks m n l g g.category = true) (env : RelationEnv) (f : (Sig m).Frame () ())
     (v : (Sig m).Value ()) (k : Pattern) (head : f.1.con = g.label)
     (len : (f.1.before ++ v.1 :: f.1.after).length = g.params.length) :
@@ -117,7 +117,7 @@ theorem scanning_unique {m : Machine} {env : RelationEnv} {s : State (Sig m) ()}
 
 /-- This witness comes from independent inspection or resumption of the
 semantic frame stack. Every physical successor is its one concrete wire. -/
-theorem search_exact {m : Machine} {n : Layout} {sort : String} {l : LanguageDef}
+theorem search_exact {m : Machine} {n : Layout} {sort : String} {l : LanguageDef.Source}
     (checked : check m n l sort = true) (guestEnv targetEnv : RelationEnv) (s : State (Sig m) ())
     (good : Node.Good m (alphabet m.language sort) (.scanning s)) :
     ∃ next, Local m guestEnv (.scanning s) next ∧ Node.Good m (alphabet m.language sort) next ∧

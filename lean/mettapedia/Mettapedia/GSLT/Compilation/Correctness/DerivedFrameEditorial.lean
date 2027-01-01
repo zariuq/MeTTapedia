@@ -72,7 +72,7 @@ def stage (env : RelationEnv) : Stage where
   select := fun _ => true
   places := FrameSet.declared entry.language
 
-def access (l : LanguageDef) : List Bool :=
+def access (l : LanguageDef.Source) : List Bool :=
   let places := FrameSet.declared l
   let body := Pattern.lambda (some "editor") (.bvar 0)
   [ (places.port () "Box" [body] 0).isSome,
@@ -82,10 +82,10 @@ def access (l : LanguageDef) : List Bool :=
     (places.argument () "Start" [Batch.a,Batch.a,Batch.a] 1).isSome ]
 
 theorem original_permissions : access Ordered.Split.entry.language = [true,false,false,false,false] := by
-  have rep (l k : LanguageDef) (same : l.rewrites = k.rewrites) : access l = access k := by
+  have rep (l k : LanguageDef.Source) (same : l.rewrites = k.rewrites) : access l = access k := by
     unfold access
     simp only [FrameSet.declared,same]
-  rw [rep _ {LanguageDef.empty "Split" with rewrites := Ordered.Split.OpenJob.book}
+  rw [rep _ {LanguageDef.Source.empty "Split" with rewrites := Ordered.Split.OpenJob.book}
     Ordered.Split.OpenJob.rules]
   decide +kernel
 

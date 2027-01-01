@@ -23,7 +23,7 @@ open Syntax Match Engine ReferenceStep
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext)
 open TypedFirings (visits portVisits memberVisits childVisits Fires compile typing)
 
-variable {l : LanguageDef} {env : RelationEnv} {free : FreeTypeContext}
+variable {l : LanguageDef.Source} {env : RelationEnv} {free : FreeTypeContext}
   {A B : Sites l}
 
 theorem visits_rule (j : B.Site) {i : Fin l.rewrites.length} {f : Formation} {r : RewriteRule}

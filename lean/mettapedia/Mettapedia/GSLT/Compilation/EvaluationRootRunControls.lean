@@ -29,7 +29,7 @@ open Examples
 private def fair := "(evaluation (values \"Answer\"))"
 private def roots := "(evaluation (values \"True\" \"False\" \"Boom\"))"
 
-private def withoutRules (l : LanguageDef) (missing : List String) : LanguageDef.ModuleSource.Module :=
+private def withoutRules (l : LanguageDef.Source) (missing : List String) : LanguageDef.ModuleSource.Module :=
   let rules := l.rewrites.filter (fun r => !missing.contains r.name)
   let th : LanguageDef.ModuleSource.Theory :=
     ⟨"Search",[],.extend none [.types l.types,.terms l.terms,.equations l.equations,.rewrites rules]⟩

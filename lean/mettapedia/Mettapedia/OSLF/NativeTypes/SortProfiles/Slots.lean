@@ -36,7 +36,7 @@ structure Family where
   outputs : List TypeExpr
   deriving DecidableEq, Repr
 
-def modalFamily (language : LanguageDef) (site : Site) : Family :=
+def modalFamily (language : LanguageDef.Source) (site : Site) : Family :=
   ⟨.modal site.declaration site.position,
     site.relyNames.map (fun name => (name, ruleFree site.rule name)),
     sourceCandidates language site.rule⟩
@@ -46,21 +46,21 @@ def structuralFamily (entry : GrammarRule × Nat) : Family :=
     entry.1.params.map (fun parameter =>
       (parameter.bodyName, some parameter.typeExpr)), [.base entry.1.category]⟩
 
-def families (language : LanguageDef) : List Family :=
+def families (language : LanguageDef.Source) : List Family :=
   (Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language).map (modalFamily language) ++
     language.terms.zipIdx.map structuralFamily
 
 /-- One slot for each input and one output, computed from the declaration. -/
 def Family.slotCount (family : Family) : Nat := family.inputs.length + 1
 
-def globalCount (language : LanguageDef) : Nat :=
+def globalCount (language : LanguageDef.Source) : Nat :=
   ((families language).map Family.slotCount).sum
 
-abbrev GlobalVertex (language : LanguageDef) := Fin (globalCount language) → HSort
+abbrev GlobalVertex (language : LanguageDef.Source) := Fin (globalCount language) → HSort
 
 def rawCube (family : Family) : Finset (Fin family.slotCount → HSort) := Finset.univ
 
-theorem modal_slot_count (language : LanguageDef) (site : Site) :
+theorem modal_slot_count (language : LanguageDef.Source) (site : Site) :
     (modalFamily language site).slotCount = site.relyNames.length + 1 := by
   simp [modalFamily, Family.slotCount]
 
@@ -68,7 +68,7 @@ theorem structural_slot_count (entry : GrammarRule × Nat) :
     (structuralFamily entry).slotCount = entry.1.params.length + 1 := by
   simp [structuralFamily, Family.slotCount]
 
-theorem family_origin_iff (language : LanguageDef) (family : Family) :
+theorem family_origin_iff (language : LanguageDef.Source) (family : Family) :
     family ∈ families language ↔
       (∃ site ∈ Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language, family = modalFamily language site) ∨
       ∃ entry ∈ language.terms.zipIdx, family = structuralFamily entry := by
@@ -81,19 +81,19 @@ theorem family_origin_iff (language : LanguageDef) (family : Family) :
     · exact Or.inl ⟨site, member, equal.symm⟩
     · exact Or.inr ⟨entry, member, equal.symm⟩
 
-theorem modal_family_generated {language : LanguageDef} {site : Site}
+theorem modal_family_generated {language : LanguageDef.Source} {site : Site}
     (member : site ∈ Mettapedia.OSLF.NativeTypes.Generation.Occurrences.generate language) :
     modalFamily language site ∈ families language :=
   (family_origin_iff _ _).mpr (Or.inl ⟨site, member, rfl⟩)
 
-theorem structural_family_generated (language : LanguageDef) (entry : GrammarRule × Nat)
+theorem structural_family_generated (language : LanguageDef.Source) (entry : GrammarRule × Nat)
     (member : entry ∈ language.terms.zipIdx) :
     structuralFamily entry ∈ families language :=
   (family_origin_iff _ _).mpr (Or.inr ⟨entry, member, rfl⟩)
 
 /-- The geometry itself is unaffected by equation choices; admission to it
 is separately checked by the equational-center algorithm. -/
-theorem equation_independent_slots (language : LanguageDef) (equations : List Equation) :
+theorem equation_independent_slots (language : LanguageDef.Source) (equations : List Equation) :
     families {language with equations := equations} = families language := rfl
 
 theorem rawCube_card (family : Family) : (rawCube family).card = 2 ^ family.slotCount := by

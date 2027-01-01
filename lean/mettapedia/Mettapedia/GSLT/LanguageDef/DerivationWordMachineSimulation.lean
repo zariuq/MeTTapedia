@@ -433,7 +433,7 @@ theorem apply_lifted_record_of_rejected_prefix
     (generic_record_left_match_exact _ _ _ _ _ _ _ facts.1) facts.2 plan
 
 private theorem singleFieldReply_step_eq
-    {env : RelationEnv} {lang : LanguageDef} {seed : Bindings} {relation : String}
+    {env : RelationEnv} {lang : LanguageDef.Source} {seed : Bindings} {relation : String}
     {names : List String} {values : List Pattern} {constructor outputName : String}
     {output : Pattern}
     (aligned : List.Forall₂ (fun name value => seed.lookup name = some value) names values)
@@ -480,7 +480,7 @@ theorem indexAdvance_premise_field_eq
   rfl
 
 private theorem unmatchedReply_step_eq_nil
-    {env : RelationEnv} {lang : LanguageDef} {seed : Bindings} {relation : String}
+    {env : RelationEnv} {lang : LanguageDef.Source} {seed : Bindings} {relation : String}
     {names : List String} {values : List Pattern} {schema reply : Pattern}
     (aligned : List.Forall₂ (fun name value => seed.lookup name = some value) names values)
     (rows :
@@ -494,7 +494,7 @@ private theorem unmatchedReply_step_eq_nil
   rw [premiseStepWithEnv_relationQuery_bound_reply_eq aligned rows (by simp [rejected]), rejected]
   rfl
 
-private theorem binaryDecision_premise_empty (env : RelationEnv) (lang : LanguageDef)
+private theorem binaryDecision_premise_empty (env : RelationEnv) (lang : LanguageDef.Source)
     (relation : String) (seed : Bindings) (first second : String)
     (valueFirst valueSecond schema reply : Pattern)
     (firstBound : seed.lookup first = some valueFirst)

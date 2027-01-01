@@ -21,7 +21,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar.Movements
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.Parametric
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Movements (Movement Section)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open ParametricDecode (Rule Context heads)
 open JudgmentViews (views)
 open CollectionViews (term)
@@ -103,7 +103,7 @@ def collect (docs : Files Authored) : LbnfDecode.Decode (Prepared docs) := do
 and the derived sort vocabulary. A receiver chooses what to retain
 when the entire chosen signature has been admitted. -/
 structure Selection (Result : Type) where
-  language : LanguageDef
+  language : LanguageDef.Source
   family : Owned.Family Section
   vocabulary : Context
   receive : (c : Context) → FamilyFormation.Admissible c.signature → Result

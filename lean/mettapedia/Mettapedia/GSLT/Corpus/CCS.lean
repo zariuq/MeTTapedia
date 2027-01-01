@@ -47,7 +47,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `CCS.module`, read from its module source. -/
-def ccs : LanguageDef := module_language_view% CCS.language.toOption
+def ccs : LanguageDef.Source := module_language_view% CCS.language.toOption
 
 theorem ccs_loaded : CCS.language.toOption = some ccs := by decide +kernel
 
@@ -58,7 +58,7 @@ def ccsSignatures : List LogicRelationDecl :=
 theorem ccs_signatures : CCS.relations.toOption = some ccsSignatures := by decide +kernel
 
 /-- The canonical presentation of `ccs`, its binders' display names erased. -/
-def ccsCanonical : LanguageDef := module_language_view% (some ccs.eraseBinderMetadata)
+def ccsCanonical : LanguageDef.Source := module_language_view% (some ccs.eraseBinderMetadata)
 
 theorem ccs_canonical : ccs.eraseBinderMetadata = ccsCanonical := by decide_cbv
 

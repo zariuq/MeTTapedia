@@ -32,7 +32,7 @@ theorem extends_of_ordinary (same : P.Ordinary) : P.Extends := by
   rw [show P.schemes = _ from same]
   exact List.mem_map_of_mem m
 
-variable (host : LanguageDef) (env : Engine.RelationEnv)
+variable (host : LanguageDef.Source) (env : Engine.RelationEnv)
   {n : Nat} {D : P.Claim → Prop}
 
 theorem apply_at (closed : P.Closed host env D)

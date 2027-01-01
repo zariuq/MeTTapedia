@@ -95,17 +95,20 @@ def delivered (environment : Environment) (outer : Goal) {goal : Goal}
               cursor := 0
               tail := tail }] }
 
-def evaluatePremise (environment : Environment) (outer : Goal) (context : Context)
-    (premise : Premise) (initial : Assignment)
-    (tail : Continuation environment (.premise context premise initial) outer) :
+/-- A scoped table request may return new assignments. An input
+test can only succeed with the incoming assignment, fail, or leave
+an obligation if its subject cannot yet be read. -/
+def evaluateCall (environment : Environment) (outer : Goal) (context : Context)
+    (call : OrderedQueries.Call) (initial : Assignment)
+    (tail : Continuation environment (.premise context call.source initial) outer) :
     Scheduler.Expansion (Task environment outer) (Result environment outer) Obligation :=
-  match premise with
-  | .relationQuery relation arguments =>
+  match call with
+  | .table relation arguments =>
       let request : Query.Request := ⟨context, relation, arguments, initial⟩
       { tasks := [.query request (Query.start environment request) 0 tail] }
-  | .freshness condition =>
+  | .input name term =>
       match read : freshnessSubject? context.rule context.spec context.bound context.premiseIndex
-          context.quantifierDepth initial condition with
+          context.quantifierDepth initial ⟨name,term⟩ with
       | none => { unresolved := [.freshnessProjection context.premiseIndex context.quantifierDepth] }
       | some (atom, subject) =>
           if checked : Substitution.isFresh atom subject then
@@ -113,6 +116,16 @@ def evaluatePremise (environment : Environment) (outer : Goal) (context : Contex
                 (.freshness context.premiseIndex context.quantifierDepth atom subject)
                 (.freshness read ((syntactic_freshness_iff atom subject).mp checked))) tail] }
           else {}
+
+def evaluatePremise (environment : Environment) (outer : Goal) (context : Context)
+    (premise : Premise) (initial : Assignment)
+    (tail : Continuation environment (.premise context premise initial) outer) :
+    Scheduler.Expansion (Task environment outer) (Result environment outer) Obligation :=
+  match premise with
+  | OrderedQueries.Call.source (.table name args) =>
+      evaluateCall environment outer context (.table name args) initial tail
+  | OrderedQueries.Call.source (.input name term) =>
+      evaluateCall environment outer context (.input name term) initial tail
   | .forAll collection parameter body =>
       match read : finiteCollection? context.bound.length initial collection with
       | none => { unresolved := [.collectionProjection context.premiseIndex context.quantifierDepth collection] }
@@ -157,6 +170,20 @@ def evaluatePremise (environment : Environment) (outer : Goal) (context : Contex
           { tasks := [.evaluate
               (.steps (step.binders ++ context.bound) step.resultType actualSource context.ruleIndex)
               (.stepped call tail)] }
+
+/-- A queried leaf of an issued clause preserves the entire scheduler
+expansion, including suspended requests and the typed continuation. -/
+theorem evaluate_issued (environment : Environment) (outer : Goal) (context : Context)
+    {k : Nat} {p : Premise} (safe : OrderedQueries.avoids k p)
+    {call : OrderedQueries.Call}
+    (issued : (OrderedQueries.Condition.issue k p).query? k = some call)
+    (initial : Assignment) (tail : Continuation environment (.premise context p initial) outer) :
+    ∃ h : p = call.source, evaluatePremise environment outer context p initial tail =
+      evaluateCall environment outer context call initial (h ▸ tail) := by
+  rw [OrderedQueries.Condition.query_issue safe] at issued
+  have eq : p = call.source := by cases p <;> cases issued <;> rfl
+  subst p
+  exact ⟨rfl, by cases call <;> rfl⟩
 
 def evaluateRoot (environment : Environment) (outer : Goal) (bound : List TypeExpr)
     (type : TypeExpr) (source : Pattern) (index : Nat)

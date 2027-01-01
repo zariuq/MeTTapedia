@@ -42,11 +42,11 @@ open Mettapedia.GSLT.LanguageDef.EquationSortInference (candidates)
 /-- Both sides of an equation have the same sort. The notation can
 then suggest types for a shared remainder. A rewrite instead supplies
 independent endpoint sorts in the occurrence reader. -/
-def contextualSorts (l : LanguageDef) (s : Schema) (roots : List TypeExpr) :=
+def contextualSorts (l : LanguageDef.Source) (s : Schema) (roots : List TypeExpr) :=
   if (CoreReduction.bareLabels l).isEmpty || (TypedSourceContexts.missing s).isEmpty then s.typeContext
   else (inferTypeContext l (signatureSorts []) s roots).toOption.getD s.typeContext
 
-theorem contextualSorts_keeps {l : LanguageDef} {s : Schema} {roots : List TypeExpr}
+theorem contextualSorts_keeps {l : LanguageDef.Source} {s : Schema} {roots : List TypeExpr}
     {x : String} {a : TypeExpr} (given : FreeTypeContext.ofList s.typeContext x = some a) :
     FreeTypeContext.ofList (contextualSorts l s roots) x = some a := by
   unfold contextualSorts
@@ -56,7 +56,7 @@ theorem contextualSorts_keeps {l : LanguageDef} {s : Schema} {roots : List TypeE
     | error => exact given
     | ok ctx => exact (inferTypeContext_sorted h).1 _ _ given
 
-def spelling : LanguageDef :=
+def spelling : LanguageDef.Source :=
   let written := normalizeSyntax e.operations
   let l := e.language
   {written with
@@ -73,10 +73,10 @@ theorem spelling_bodies :
 
 /-- Elaboration of addresses is performed on the term that will be
 executed. In particular a retained collection head contributes a port. -/
-def presentation : Except String LanguageDef :=
+def presentation : Except String LanguageDef.Source :=
   (ContextualApplications.language e.spelling).map fun l => {l with terms := e.operations.terms}
 
-theorem presentation_grammar {p : LanguageDef} (h : e.presentation = .ok p) :
+theorem presentation_grammar {p : LanguageDef.Source} (h : e.presentation = .ok p) :
     p.terms = e.operations.terms ∧
       ContextualApplications.language e.spelling = .ok (CoreReduction.canonicalGrammar p) := by
   unfold presentation at h
@@ -89,7 +89,7 @@ theorem presentation_grammar {p : LanguageDef} (h : e.presentation = .ok p) :
     change l.terms = e.operations.terms.map CoreReduction.canonicalGrammarRule at kept
     exact ⟨rfl,by simp only [CoreReduction.canonicalGrammar,← kept]⟩
 
-theorem selected_constructor {p : LanguageDef} (h : e.presentation = .ok p)
+theorem selected_constructor {p : LanguageDef.Source} (h : e.presentation = .ok p)
     {i : Nat} {op : GrammarRule} (used : (presented e.name e.value).terms[i]? = some op) :
     p.terms[i]? = some {op with collectionRepresentation := .wrapped} ∧
       e.language.terms[i]? = some (CoreReduction.canonicalGrammarRule op) := by
@@ -98,13 +98,13 @@ theorem selected_constructor {p : LanguageDef} (h : e.presentation = .ok p)
     (presented e.name e.value).terms.map CoreReduction.canonicalGrammarRule at kept
   simp [(e.presentation_grammar h).1,operations,BareCollectionSpelling.wrappedGrammar,used,kept]
 
-theorem readback {p : LanguageDef} (h : e.presentation = .ok p) :
+theorem readback {p : LanguageDef.Source} (h : e.presentation = .ok p) :
     List.Forall₂ ContextualApplications.Represents e.spelling.rewrites p.rewrites ∧
     List.Forall₂ ContextualApplications.RepresentsLaw e.spelling.equations p.equations := by
   have kept := ContextualApplications.preserves (e.presentation_grammar h).2
   exact ⟨kept.rules,kept.laws⟩
 
-theorem lengths {p : LanguageDef} (h : e.presentation = .ok p) :
+theorem lengths {p : LanguageDef.Source} (h : e.presentation = .ok p) :
     p.rewrites.length = e.language.rewrites.length ∧ p.equations.length = e.language.equations.length := by
   obtain ⟨rules,laws⟩ := e.readback h
   rw [← rules.length_eq,← laws.length_eq,← e.original.rules.length_eq,← e.original.laws.length_eq]
@@ -117,12 +117,12 @@ theorem lengths {p : LanguageDef} (h : e.presentation = .ok p) :
 of the binding or typing judgment. -/
 abbrev Failure := String ⊕ CoreReduction.Failure
 
-def readWith {α : Type} (f : LanguageDef → Except CoreReduction.Failure α) : Except Failure α :=
+def readWith {α : Type} (f : LanguageDef.Source → Except CoreReduction.Failure α) : Except Failure α :=
   match e.presentation with
   | .error msg => .error (.inl msg)
   | .ok p => (f p).mapError Sum.inr
 
-theorem readWith_ok {α : Type} {f : LanguageDef → Except CoreReduction.Failure α} {v : α} :
+theorem readWith_ok {α : Type} {f : LanguageDef.Source → Except CoreReduction.Failure α} {v : α} :
     e.readWith f = .ok v ↔ ∃ p, e.presentation = .ok p ∧ f p = .ok v := by
   unfold readWith
   cases h : e.presentation with
@@ -175,7 +175,7 @@ theorem read_iff (e : Entry) (a : Resolution) :
 
 /-- Keeping the named reading neither loses a core nor conceals a
 diagnostic from the core reader. -/
-theorem read_core (e : Entry) : (read e).map core = e.readWith LanguageDef.toCore := by
+theorem read_core (e : Entry) : (read e).map core = e.readWith LanguageDef.Source.toCore := by
   have keep : (read e).map core =
       (e.readWith NamedPresentation.read).map NamedPresentation.toCore := by
     unfold read
@@ -186,12 +186,12 @@ theorem read_core (e : Entry) : (read e).map core = e.readWith LanguageDef.toCor
   | error msg => rfl
   | ok l =>
     change ((NamedPresentation.read l).mapError Sum.inr).map NamedPresentation.toCore =
-      (LanguageDef.toCore l).mapError Sum.inr
+      (LanguageDef.Source.toCore l).mapError Sum.inr
     rw [← NamedPresentation.read_toCore]
     cases NamedPresentation.read l <;> rfl
 
 theorem refused (e : Entry) (reason : Entry.Failure) :
-    read e = .error reason ↔ e.readWith LanguageDef.toCore = .error reason := by
+    read e = .error reason ↔ e.readWith LanguageDef.Source.toCore = .error reason := by
   rw [← read_core]
   cases read e <;> simp [Except.map]
 

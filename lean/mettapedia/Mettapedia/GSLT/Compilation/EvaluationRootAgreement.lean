@@ -35,7 +35,7 @@ private theorem accepted {r : RewriteRule} (raw : r.bindings = none) (empty : r.
   have direct := leftByCapture_of_binderFree raw (Match.binderFree_of_isMatchCorrectAux _ left)
   simp [Selected.accepts,Selected.eligible,empty,Uniform.DirectLeftMatching.admits,raw,direct]
 
-private theorem selected {l : LanguageDef} {q : ControlShape} {expected : RewriteRule}
+private theorem selected {l : LanguageDef.Source} {q : ControlShape} {expected : RewriteRule}
     (sel : (q.select? l).any fun r => operationalRow r == expected)
     (ok : Selected.accepts true expected) (env : RelationEnv) {xs : List Pattern} {k : Pattern}
     (clean : (q.input xs k).hasCanonicalBinderMetadata) : LocalReading env l (q.input xs k) := by
@@ -49,7 +49,7 @@ private theorem selected {l : LanguageDef} {q : ControlShape} {expected : Rewrit
   change Selected.accepts true (operationalRow r)
   rwa [beq_iff_eq.mp eq]
 
-private theorem contraction_selected {n : Layout} {guest target : LanguageDef} {sort head : String}
+private theorem contraction_selected {n : Layout} {guest target : LanguageDef.Source} {sort head : String}
     (table : contractionTable n guest target sort head) : Selected.check n guest sort head true := by
   apply List.all_eq_true.mpr
   rintro ⟨r,i⟩ member
@@ -59,7 +59,7 @@ private theorem contraction_selected {n : Layout} {guest target : LanguageDef} {
   exact Bool.and_eq_true_iff.mpr ⟨accepted flat.ordinary flat.plain flat.left,
     accepted wrapped.ordinary wrapped.plain wrapped.left⟩
 
-variable {m : Machine} {layout : Layout} {target : LanguageDef} {sort : String}
+variable {m : Machine} {layout : Layout} {target : LanguageDef.Source} {sort : String}
 variable (checked : check m layout target sort = true)
 include checked
 

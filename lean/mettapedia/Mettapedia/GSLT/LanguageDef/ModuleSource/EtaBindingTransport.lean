@@ -21,11 +21,11 @@ abbrev Key := String × RulePatternSite × List Nat
 def key (row : MetavariableOccurrence) : Key := (row.name,row.site,row.path)
 
 /-- The old row key read back from a new endpoint address. -/
-def sourceKey? (l : LanguageDef) (r : RewriteRule) (k : Key) : Option Key :=
+def sourceKey? (l : LanguageDef.Source) (r : RewriteRule) (k : Key) : Option Key :=
   let seek := fun side => (backward? l r side k.2.2).map fun pair => (k.1,k.2.1,pair.1.occurrence.path)
   match k.2.1 with | .left => seek .left | .right => seek .right | .premise .. => none
 
-structure Move (l : LanguageDef) (r : RewriteRule) (old new_ : MetavariableOccurrence) : Prop where
+structure Move (l : LanguageDef.Source) (r : RewriteRule) (old new_ : MetavariableOccurrence) : Prop where
   inverse : sourceKey? l r (key new_) = some (key old)
   site : new_.site = old.site
   name : new_.name = old.name
@@ -34,7 +34,7 @@ structure Move (l : LanguageDef) (r : RewriteRule) (old new_ : MetavariableOccur
     occurrenceDepthAtSite? (etaLongRule l r) new_.site new_.path = some after_ ∧ before ≤ after_ ∧
     new_.arguments = old.arguments.map (Substitution.liftBVars 0 (after_ - before))
 
-private theorem total_at (l : LanguageDef) (r : RewriteRule) (side : End) (old : MetavariableOccurrence)
+private theorem total_at (l : LanguageDef.Source) (r : RewriteRule) (side : End) (old : MetavariableOccurrence)
     (site : old.site = side.site) (given : occurrenceDeclared r old = true) :
     ∃ new_, relocate? l r old = some new_ ∧ Move l r old new_ := by
   have found : occurrenceAt? (side.term r) old.path = some old.name := by
@@ -69,7 +69,7 @@ private theorem map_all {α β : Type} (f : α → Option β) (R : α → β →
     obtain ⟨ys,hy,rest⟩ := ih (fun x mem => each x (List.mem_cons_of_mem _ mem))
     exact ⟨b::ys,by simp [List.mapM_cons,hb,hy],.cons ab rest⟩
 
-private theorem unique_moves {l : LanguageDef} {r : RewriteRule} {xs ys : List MetavariableOccurrence}
+private theorem unique_moves {l : LanguageDef.Source} {r : RewriteRule} {xs ys : List MetavariableOccurrence}
     (pairs : List.Forall₂ (Move l r) xs ys) (unique : (xs.map key).Nodup) : (ys.map key).Nodup := by
   have back : (ys.map key).map (sourceKey? l r) = (xs.map key).map some := by
     clear unique
@@ -92,7 +92,7 @@ private theorem move_lookup {α β : Type} {R : α → β → Prop} {xs ys} (pai
 /-- All explicit left and right occurrence rows of an admitted declaration
 are transported successfully. Their paths, dependency counts and argument
 groundness pass the production declaration validator on the eta-long rule. -/
-theorem admitted_transport (l : LanguageDef) (r : RewriteRule) (d : RuleBindingSpec)
+theorem admitted_transport (l : LanguageDef.Source) (r : RewriteRule) (d : RuleBindingSpec)
     (source : admittedFor r d = true)
     (sides : ∀ e ∈ d.occurrences, e.site = .left ∨ e.site = .right) :
     ∃ d', relocateSpec? l r d = some d' ∧ d'.dependencies = d.dependencies ∧

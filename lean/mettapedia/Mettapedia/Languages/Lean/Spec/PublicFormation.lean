@@ -87,7 +87,7 @@ theorem public_block
 theorem ordinary
     (all : d.norig = d.ntypes) (nonempty : 0 < d.norig)
     (shape : Stated d) (formed : Formed t d) (old : InductDecl → Prop)
-    {later : Theory}
+    (uniform : Block.RawUniform d) {later : Theory}
     (constructors : ∀ dc ∈ d.ctors, Block.CtorWF (familyJ later .safe) d dc.1 dc.2) :
     Block.WF (familyJ t .safe) old (familyJ later .safe) d ∧ Block.LaidOut old d := by
   have plain : publicTypes d = d.types := by rw [publicTypes,all,InductDecl.ntypes,List.take_length]
@@ -103,7 +103,7 @@ theorem ordinary
     | nil => exact .nil
     | cons _ _ ih => exact .cons (.inl rfl) ih
   refine ⟨⟨nonempty,?_,formed.1,fun ty mem => formed.2 old ty (plain.symm ▸ mem),constructors⟩,
-    Block.LaidOut.ordinary all atHead⟩
+    Block.LaidOut.ordinary all atHead uniform⟩
   rw [all,InductDecl.ntypes,List.drop_length]
   exact fun _ h => nomatch h
 

@@ -92,7 +92,7 @@ def innerOpening : Pattern := aNu (aNu (aPar [aOpen 0, aAmb 1]))
 /-- **No step leaves `ν x. ν y. {x.0, ~y.0}`** in a calculus whose rules match the action and the coaction nowhere,
 and match the bag and the restrictions only through a congruence on a component or on the body: the action and the
 coaction are on different names. -/
-theorem outerAction_rewriteAt {language : LanguageDef}
+theorem outerAction_rewriteAt {language : LanguageDef.Source}
     (guards : ∀ value ∈ [cAct 1, cCoAct 0], ∀ rule ∈ language.rewrites, matchPattern rule.left value = [])
     (bag : ∀ rule ∈ language.rewrites, ∀ bindings ∈ matchPatternForRule language rule (cPar [cAct 1, cCoAct 0]),
       rule.premises = [.congruence (.fvar "S") (.fvar "T")] ∧
@@ -118,7 +118,7 @@ theorem outerAction_rewriteAt {language : LanguageDef}
 /-- **No step leaves `ν x. ν y. {open x. 0, y[0]}`** in a calculus whose rules match the opening and `0` nowhere, and
 match the ambient, the bag and the restrictions only through a congruence on its body, a component or the body: the
 opening and the ambient are on different names. -/
-theorem outerOpening_rewriteAt {language : LanguageDef}
+theorem outerOpening_rewriteAt {language : LanguageDef.Source}
     (stuck : ∀ value ∈ [aOpen 1, aZero], ∀ rule ∈ language.rewrites, matchPattern rule.left value = [])
     (ambient : ∀ rule ∈ language.rewrites, ∀ bindings ∈ matchPatternForRule language rule (aAmb 0),
       rule.premises = [.congruence (.fvar "S") (.fvar "T")] ∧ applyBindings bindings (.fvar "S") ∈ [aZero])
@@ -154,13 +154,13 @@ theorem outerOpening_rewriteAt {language : LanguageDef}
 
 /-- **A canonical presentation read by the capture convention**: its equations without declarations.
 Elaboration declares the restriction exchange, so a calculus's canonical presentation is not its capture reading. -/
-def captureReading (language : LanguageDef) : LanguageDef :=
+def captureReading (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with «equations» := language.equations.map fun equation => { equation with bindings := none } }
 
 /-! ## CCS -/
 
 /-- **CCS read by the capture convention**: its canonical presentation, its equations without declarations. -/
-def ccsCapture : LanguageDef := captureReading ccsCanonical
+def ccsCapture : LanguageDef.Source := captureReading ccsCanonical
 
 /-- **The compiled run of CCS read by the capture convention is its sorted GSLT**, a corollary of the checks
 (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own canonical presentation. -/
@@ -246,7 +246,7 @@ theorem ccs_capture_no_exchange_move : ∃ program, clausesOf ccsCapture [] = .o
 
 /-- **CCS with replication read by the capture convention**: its canonical presentation, its equations without
 declarations. -/
-def ccsRepCapture : LanguageDef := captureReading ccsRepCanonical
+def ccsRepCapture : LanguageDef.Source := captureReading ccsRepCanonical
 
 /-- **The compiled run of CCS with replication read by the capture convention is its sorted GSLT**, a corollary of the
 checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own canonical
@@ -327,7 +327,7 @@ theorem ccsRep_capture_no_exchange_move : ∃ program, clausesOf ccsRepCapture [
 
 /-- **CCS with recursion read by the capture convention**: its canonical presentation, its equations without
 declarations. -/
-def ccsRecCapture : LanguageDef := captureReading ccsRecCanonical
+def ccsRecCapture : LanguageDef.Source := captureReading ccsRecCanonical
 
 /-- **The compiled run of CCS with recursion read by the capture convention is its sorted GSLT**, a corollary of the
 checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own canonical
@@ -410,7 +410,7 @@ theorem ccsRec_capture_no_exchange_move : ∃ program, clausesOf ccsRecCapture [
 
 /-- **Mobile ambients with communication read by the capture convention**: its canonical presentation, its equations
 without declarations. -/
-def ambientCommCapture : LanguageDef := captureReading ambientCommCanonical
+def ambientCommCapture : LanguageDef.Source := captureReading ambientCommCanonical
 
 /-- **The compiled run of mobile ambients with communication read by the capture convention is its sorted GSLT**, a
 corollary of the checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own
@@ -499,7 +499,7 @@ theorem ambientComm_capture_no_exchange_move : ∃ program, clausesOf ambientCom
 
 /-- **Mobile ambients with restriction read by the capture convention**: its canonical presentation, its equations
 without declarations. -/
-def ambientNuCapture : LanguageDef := captureReading ambientNuCanonical
+def ambientNuCapture : LanguageDef.Source := captureReading ambientNuCanonical
 
 /-- **The compiled run of mobile ambients with restriction read by the capture convention is its sorted GSLT**, a
 corollary of the checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own

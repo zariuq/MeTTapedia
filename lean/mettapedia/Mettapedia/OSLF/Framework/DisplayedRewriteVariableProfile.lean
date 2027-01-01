@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- Duplicate-free free-variable support of the fixed context frames. -/
 def contextNames (site : DisplayedRewriteSite language) : List String :=
@@ -53,21 +53,21 @@ def focusParameterNames (site : DisplayedRewriteSite language) : List String :=
   (focusNames site).filter fun name => !(contextNames site).contains name
 
 @[simp]
-theorem relyNames_root (language : LanguageDef)
+theorem relyNames_root (language : LanguageDef.Source)
     (index : Fin language.rewrites.length) :
     relyNames (DisplayedRewriteSite.root language index) = [] := by
   simp [relyNames, contextNames, focusNames, DisplayedRewriteSite.root,
     DisplayedContextProfile.externalFreeFvarNames]
 
 @[simp]
-theorem sharedNames_root (language : LanguageDef)
+theorem sharedNames_root (language : LanguageDef.Source)
     (index : Fin language.rewrites.length) :
     sharedNames (DisplayedRewriteSite.root language index) = [] := by
   simp [sharedNames, contextNames, focusNames, DisplayedRewriteSite.root,
     DisplayedContextProfile.externalFreeFvarNames]
 
 @[simp]
-theorem focusParameterNames_root (language : LanguageDef)
+theorem focusParameterNames_root (language : LanguageDef.Source)
     (index : Fin language.rewrites.length) :
     focusParameterNames (DisplayedRewriteSite.root language index) =
       language.rewrites[index].left.freeFvarNames.eraseDups := by

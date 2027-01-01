@@ -22,7 +22,7 @@ def collectionParameterKind (rule : GrammarRule) : Option CollType :=
 /-- The normalizer selects collection laws by kind only when the language
 has one constructor of that kind. Extraction must use the same boundary:
 otherwise deleting a source equation would leave no law implementing it. -/
-def uniqueCollectionKind (language : LanguageDef) (rule : GrammarRule) : Bool :=
+def uniqueCollectionKind (language : LanguageDef.Source) (rule : GrammarRule) : Bool :=
   match Mettapedia.OSLF.MeTTaIL.CollectionLaws.bareKind rule with
   | none => false
   | some kind =>
@@ -38,7 +38,7 @@ def collectionAlgebraCandidate (rule : GrammarRule) (binaryLabels : List String)
 /-- A collection kind used in another constructor parameter also has a data
 role. The recursive type traversal includes nested collections and binder
 and arrow slots, independently of the other constructor's arity. -/
-def otherCollectionParameter (language : LanguageDef) (rule : GrammarRule)
+def otherCollectionParameter (language : LanguageDef.Source) (rule : GrammarRule)
     (kind : CollType) : Bool :=
   language.terms.any fun other =>
     other.label != rule.label &&
@@ -50,7 +50,7 @@ carrier as data. Existing declared profiles retain the prior shared-operation
 protection. The equations of pending extraction remain
 available to the ordinary equation machinery. This finite guard does not
 certify reflection for arbitrary root values or free-variable types. -/
-def retainSharedCollectionLabels (language : LanguageDef) (binaryLabels : List String := []) : LanguageDef :=
+def retainSharedCollectionLabels (language : LanguageDef.Source) (binaryLabels : List String := []) : LanguageDef.Source :=
   { language with terms := language.terms.map fun rule =>
       match collectionParameterKind rule with
       | none => rule

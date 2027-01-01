@@ -125,7 +125,7 @@ def main():
         raise ValueError("the file has no theorems")
     workspace = PROJECT.parent
     cetta = args.cetta or choose(
-        "cetta", workspace / "hyperon/cetta-megalodon-source-20261104/cetta"
+        "cetta", workspace / "hyperon/lean-arena/cetta"
     )
     stock = args.stock or Path(os.environ.get("MICROMATH_ROOT", workspace / "repos/Micromath"))
     with tempfile.TemporaryDirectory() as d:

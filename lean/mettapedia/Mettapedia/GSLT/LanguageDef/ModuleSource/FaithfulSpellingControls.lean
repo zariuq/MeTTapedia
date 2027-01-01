@@ -34,7 +34,7 @@ import all Init.Control.Except
 /-!
 # Controls for the format's faithful spellings
 
-Each row of a `LanguageDef` has a spelling that reads back as itself:
+Each row of a `LanguageDef.Source` has a spelling that reads back as itself:
 - an anonymous binder `^.p`, its bound variable `#0`;
 - an abstraction parameter without a binder name `^body:[Name -> Proc]`;
 - the substitution for an open body's bound variable `[z/#0]body`;
@@ -82,10 +82,10 @@ Module Spell {
 
 #module_roundtrip Spell
 
-def spell : LanguageDef :=
+def spell : LanguageDef.Source :=
   match elaborateAuthored Spell.library Spell.module with
   | .ok language => language
-  | .error _ => LanguageDef.empty "failed"
+  | .error _ => LanguageDef.Source.empty "failed"
 
 /-! ## Names -/
 

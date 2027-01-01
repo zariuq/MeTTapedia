@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.CostInteractionClosure
 /-!
 # Structural certificates for authored rewrite validation
 
-`LanguageDef.validateRewrite` is the semantic authority.  This module exposes
+`LanguageDef.Source.validateRewrite` is the semantic authority.  This module exposes
 a proof-oriented certificate for the same checks: type references,
 constructor signatures, scoping, use of shadowing declarations, and output binding.  The
 certificate's soundness theorem concludes the actual validator result; it is
@@ -25,22 +25,22 @@ namespace Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-def constructorSignatures (language : LanguageDef) : List (String × Nat) :=
+def constructorSignatures (language : LanguageDef.Source) : List (String × Nat) :=
   language.terms.map fun declaration =>
     (declaration.label, declaration.params.length)
 
-def constructorLabels (language : LanguageDef) : List String :=
+def constructorLabels (language : LanguageDef.Source) : List String :=
   language.terms.map (·.label)
 
 theorem validatePatternConstructors_eq_nil_of_signatures
-    (language : LanguageDef)
+    (language : LanguageDef.Source)
     (labelsNodup : (language.terms.map (·.label)).Nodup)
     (context : String) (pattern : Pattern)
     (declared : ∀ reference ∈ pattern.constructorRefs,
       reference ∈ constructorSignatures language) :
-    LanguageDef.validatePatternConstructors context language.terms pattern =
+    LanguageDef.Source.validatePatternConstructors context language.terms pattern =
       [] := by
-  unfold LanguageDef.validatePatternConstructors
+  unfold LanguageDef.Source.validatePatternConstructors
   apply List.flatMap_eq_nil_iff.mpr
   intro reference referenceMembership
   have signatureMembership :
@@ -57,60 +57,60 @@ theorem validatePatternConstructors_eq_nil_of_signatures
     congrArg Prod.snd declarationSignature
   subst label
   dsimp only
-  rw [LanguageDef.filter_terms_by_label_eq_singleton language.terms
+  rw [LanguageDef.Source.filter_terms_by_label_eq_singleton language.terms
     declaration labelsNodup declarationMembership]
   simp [arityEquality]
 
-structure Certificate (language : LanguageDef)
+structure Certificate (language : LanguageDef.Source)
     (rewrite : RewriteRule) : Prop where
   contextTypes : ∀ entry ∈ rewrite.typeContext,
     ∀ name ∈ entry.2.baseNames, name ∈ language.typeNames
   premiseTypes : ∀ type ∈
-      rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs,
+      rewrite.premises.flatMap LanguageDef.Source.premiseStepTypeExprs,
     ∀ name ∈ type.baseNames, name ∈ language.typeNames
   leftDeclared : ∀ reference ∈ rewrite.left.constructorRefs,
     reference ∈ constructorSignatures language
   rightDeclared : ∀ reference ∈ rewrite.right.constructorRefs,
     reference ∈ constructorSignatures language
   premisesDeclared : ∀ pattern ∈
-      rewrite.premises.flatMap LanguageDef.premisePatterns,
+      rewrite.premises.flatMap LanguageDef.Source.premisePatterns,
     ∀ reference ∈ pattern.constructorRefs,
       reference ∈ constructorSignatures language
   allPatternsScoped :
     (rewrite.left.isWellScoped && rewrite.right.isWellScoped &&
-      rewrite.premises.all LanguageDef.premiseLocallyScoped) = true
+      rewrite.premises.all LanguageDef.Source.premiseLocallyScoped) = true
   unboundAvoidConstructors : ∀ name ∈
-      ((LanguageDef.patternFvarNames [] rewrite.left ++
-        LanguageDef.patternFvarNames [] rewrite.right ++
+      ((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+        LanguageDef.Source.patternFvarNames [] rewrite.right ++
         rewrite.premises.flatMap
-          (LanguageDef.premiseFvarNames [])).eraseDups),
+          (LanguageDef.Source.premiseFvarNames [])).eraseDups),
     name ∉ rewrite.typeContext.map Prod.fst → name ∉ constructorLabels language
   bindersAvoidConstructors : ∀ name ∈
-      ((LanguageDef.patternBinderNames rewrite.left ++
-        LanguageDef.patternBinderNames rewrite.right ++
-        (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-          LanguageDef.patternBinderNames ++
+      ((LanguageDef.Source.patternBinderNames rewrite.left ++
+        LanguageDef.Source.patternBinderNames rewrite.right ++
+        (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+          LanguageDef.Source.patternBinderNames ++
         rewrite.premises.flatMap
-          LanguageDef.premiseForAllParams).eraseDups),
+          LanguageDef.Source.premiseForAllParams).eraseDups),
     name ∉ constructorLabels language
   unusedAvoidConstructors : ∀ entry ∈ rewrite.typeContext,
-    entry.1 ∉ (LanguageDef.patternFvarNames [] rewrite.left ++
-      LanguageDef.patternFvarNames [] rewrite.right ++
-      rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups →
+    entry.1 ∉ (LanguageDef.Source.patternFvarNames [] rewrite.left ++
+      LanguageDef.Source.patternFvarNames [] rewrite.right ++
+      rewrite.premises.flatMap (LanguageDef.Source.premiseFvarNames [])).eraseDups →
     entry.1 ∉ constructorLabels language
   rightBound : ∀ name ∈
-      (LanguageDef.patternFvarNames [] rewrite.right).eraseDups,
-    name ∈ LanguageDef.patternFvarNames [] rewrite.left ++
+      (LanguageDef.Source.patternFvarNames [] rewrite.right).eraseDups,
+    name ∈ LanguageDef.Source.patternFvarNames [] rewrite.left ++
       rewrite.premises.flatMap
-        (LanguageDef.premiseProducedFvarNames [])
+        (LanguageDef.Source.premiseProducedFvarNames [])
 
 theorem Certificate.patternsClean
-    {language : LanguageDef} {rewrite : RewriteRule}
+    {language : LanguageDef.Source} {rewrite : RewriteRule}
     (certificate : Certificate language rewrite) (context : String := s!"rewrite {rewrite.name}") :
-    LanguageDef.validateRulePatterns context
+    LanguageDef.Source.validateRulePatterns context
       (constructorLabels language) rewrite.typeContext rewrite.premises
       rewrite.left rewrite.right = [] := by
-  unfold LanguageDef.validateRulePatterns
+  unfold LanguageDef.Source.validateRulePatterns
   simp only [certificate.allPatternsScoped, ite_true,
     List.append_eq_nil_iff, true_and]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
@@ -124,9 +124,9 @@ theorem Certificate.patternsClean
     simp [certificate.bindersAvoidConstructors name membership]
   · apply List.filterMap_eq_nil_iff.mpr
     intro entry membership
-    by_cases used : entry.1 ∈ (LanguageDef.patternFvarNames [] rewrite.left ++
-        LanguageDef.patternFvarNames [] rewrite.right ++
-        rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups
+    by_cases used : entry.1 ∈ (LanguageDef.Source.patternFvarNames [] rewrite.left ++
+        LanguageDef.Source.patternFvarNames [] rewrite.right ++
+        rewrite.premises.flatMap (LanguageDef.Source.premiseFvarNames [])).eraseDups
     · rw [List.contains_iff_mem.mpr used]
       simp
     · simp [certificate.unusedAvoidConstructors entry membership used]
@@ -136,21 +136,21 @@ theorem Certificate.patternsClean
     rfl
 
 theorem validateRewrite_eq_nil
-    {language : LanguageDef} {rewrite : RewriteRule}
+    {language : LanguageDef.Source} {rewrite : RewriteRule}
     (labelsNodup : (language.terms.map (·.label)).Nodup)
     (certificate : Certificate language rewrite) :
     language.validateRewrite rewrite = [] := by
-  unfold LanguageDef.validateRewrite
+  unfold LanguageDef.Source.validateRewrite
   simp only [List.append_eq_nil_iff]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · constructor
     · apply List.flatMap_eq_nil_iff.mpr
       intro entry entryMembership
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
       exact certificate.contextTypes entry entryMembership
     · apply List.flatMap_eq_nil_iff.mpr
       intro type typeMembership
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
       exact certificate.premiseTypes type typeMembership
   · exact validatePatternConstructors_eq_nil_of_signatures language
       labelsNodup _ rewrite.left certificate.leftDeclared
@@ -161,67 +161,67 @@ theorem validateRewrite_eq_nil
     exact validatePatternConstructors_eq_nil_of_signatures language
       labelsNodup _ pattern
       (certificate.premisesDeclared pattern patternMembership)
-  · change LanguageDef.validateRulePatterns _
+  · change LanguageDef.Source.validateRulePatterns _
       (language.terms.map fun declaration => declaration.label) _ _ _ _ = []
     simpa only [constructorLabels] using certificate.patternsClean
 
-def contextTypesCheck (language : LanguageDef)
+def contextTypesCheck (language : LanguageDef.Source)
     (rewrite : RewriteRule) : Bool :=
   rewrite.typeContext.all fun entry =>
     entry.2.baseNames.all fun name => decide (name ∈ language.typeNames)
 
-def premiseTypesCheck (language : LanguageDef)
+def premiseTypesCheck (language : LanguageDef.Source)
     (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs).all fun type =>
+  (rewrite.premises.flatMap LanguageDef.Source.premiseStepTypeExprs).all fun type =>
     type.baseNames.all fun name => decide (name ∈ language.typeNames)
 
-def patternDeclaredCheck (language : LanguageDef)
+def patternDeclaredCheck (language : LanguageDef.Source)
     (pattern : Pattern) : Bool :=
   pattern.constructorRefs.all fun reference =>
     decide (reference ∈ constructorSignatures language)
 
-def premisesDeclaredCheck (language : LanguageDef)
+def premisesDeclaredCheck (language : LanguageDef.Source)
     (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premisePatterns).all
+  (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).all
     (patternDeclaredCheck language)
 
 def allPatternsScopedCheck (rewrite : RewriteRule) : Bool :=
   rewrite.left.isWellScoped && rewrite.right.isWellScoped &&
-    rewrite.premises.all LanguageDef.premiseLocallyScoped
+    rewrite.premises.all LanguageDef.Source.premiseLocallyScoped
 
-def fvarsAvoidConstructorsCheck (language : LanguageDef)
+def fvarsAvoidConstructorsCheck (language : LanguageDef.Source)
     (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternFvarNames [] rewrite.left ++
-    LanguageDef.patternFvarNames [] rewrite.right ++
+  ((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+    LanguageDef.Source.patternFvarNames [] rewrite.right ++
     rewrite.premises.flatMap
-      (LanguageDef.premiseFvarNames [])).eraseDups).all fun name =>
+      (LanguageDef.Source.premiseFvarNames [])).eraseDups).all fun name =>
     decide (name ∉ rewrite.typeContext.map Prod.fst → name ∉ constructorLabels language)
 
-def bindersAvoidConstructorsCheck (language : LanguageDef)
+def bindersAvoidConstructorsCheck (language : LanguageDef.Source)
     (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternBinderNames rewrite.left ++
-    LanguageDef.patternBinderNames rewrite.right ++
-    (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-      LanguageDef.patternBinderNames ++
+  ((LanguageDef.Source.patternBinderNames rewrite.left ++
+    LanguageDef.Source.patternBinderNames rewrite.right ++
+    (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+      LanguageDef.Source.patternBinderNames ++
     rewrite.premises.flatMap
-      LanguageDef.premiseForAllParams).eraseDups).all fun name =>
+      LanguageDef.Source.premiseForAllParams).eraseDups).all fun name =>
     decide (name ∉ constructorLabels language)
 
-def contextAvoidsConstructorsCheck (language : LanguageDef)
+def contextAvoidsConstructorsCheck (language : LanguageDef.Source)
     (rewrite : RewriteRule) : Bool :=
   rewrite.typeContext.all fun entry =>
-    decide (entry.1 ∉ (LanguageDef.patternFvarNames [] rewrite.left ++
-      LanguageDef.patternFvarNames [] rewrite.right ++
-      rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups →
+    decide (entry.1 ∉ (LanguageDef.Source.patternFvarNames [] rewrite.left ++
+      LanguageDef.Source.patternFvarNames [] rewrite.right ++
+      rewrite.premises.flatMap (LanguageDef.Source.premiseFvarNames [])).eraseDups →
       entry.1 ∉ constructorLabels language)
 
 def rightBoundCheck (rewrite : RewriteRule) : Bool :=
-  let supplied := LanguageDef.patternFvarNames [] rewrite.left ++
-    rewrite.premises.flatMap (LanguageDef.premiseProducedFvarNames [])
-  (LanguageDef.patternFvarNames [] rewrite.right).eraseDups.all fun name =>
+  let supplied := LanguageDef.Source.patternFvarNames [] rewrite.left ++
+    rewrite.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames [])
+  (LanguageDef.Source.patternFvarNames [] rewrite.right).eraseDups.all fun name =>
     decide (name ∈ supplied)
 
-def check (language : LanguageDef) (rewrite : RewriteRule) : Bool :=
+def check (language : LanguageDef.Source) (rewrite : RewriteRule) : Bool :=
   contextTypesCheck language rewrite &&
     (premiseTypesCheck language rewrite &&
       (patternDeclaredCheck language rewrite.left &&
@@ -235,7 +235,7 @@ def check (language : LanguageDef) (rewrite : RewriteRule) : Bool :=
 
 /-- The executable check decides exactly the conditions of a certificate,
 including the uses of declared variables that share a constructor name. -/
-theorem check_iff {language : LanguageDef} {rewrite : RewriteRule} :
+theorem check_iff {language : LanguageDef.Source} {rewrite : RewriteRule} :
     check language rewrite = true ↔ Certificate language rewrite := by
   simp only [check, contextTypesCheck, premiseTypesCheck, premisesDeclaredCheck,
     patternDeclaredCheck, fvarsAvoidConstructorsCheck, bindersAvoidConstructorsCheck,
@@ -249,7 +249,7 @@ theorem check_iff {language : LanguageDef} {rewrite : RewriteRule} :
 
 /-- Validating a row reads just the names of the sorts and the arities
 of the declared constructors. Other rules and equations are immaterial. -/
-theorem check_congr {language other : LanguageDef}
+theorem check_congr {language other : LanguageDef.Source}
     (types : language.typeNames = other.typeNames)
     (signatures : constructorSignatures language = constructorSignatures other)
     (labels : constructorLabels language = constructorLabels other)
@@ -262,13 +262,13 @@ theorem check_congr {language other : LanguageDef}
     contextAvoidsConstructorsCheck, types, labels]
 
 theorem certificate_of_check
-    {language : LanguageDef} {rewrite : RewriteRule}
+    {language : LanguageDef.Source} {rewrite : RewriteRule}
     (checked : check language rewrite = true) :
     Certificate language rewrite :=
   check_iff.mp checked
 
 theorem validateRewrite_eq_nil_of_check
-    {language : LanguageDef} {rewrite : RewriteRule}
+    {language : LanguageDef.Source} {rewrite : RewriteRule}
     (labelsNodup : (language.terms.map (·.label)).Nodup)
     (checked : check language rewrite = true) :
     language.validateRewrite rewrite = [] :=

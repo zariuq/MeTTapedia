@@ -178,7 +178,7 @@ theorem formerFrom_spec {shape : Shape} {B : BagFormer S} (h : formerFrom X shap
 
 /-- **A former of a member**: the lexicon's former of a constructor other than the bag and the unit, at the soup
 sort. -/
-theorem mem_memberHeads {L : LanguageDef} {shape : Shape} {proc : S.Srt} {o : S.Op proc} {g : GrammarRule}
+theorem mem_memberHeads {L : LanguageDef.Source} {shape : Shape} {proc : S.Srt} {o : S.Op proc} {g : GrammarRule}
     (inside : g ∈ L.terms) (notBag : g.label ≠ shape.bag) (notUnit : g.label ≠ shape.unit)
     (former : X.former g.label = some ⟨proc, o⟩) : o ∈ memberHeads X L shape proc := by
   refine List.mem_filterMap.mpr ⟨g, inside, ?_⟩
@@ -192,7 +192,7 @@ end Lexicon
 
 section TermSignature
 
-variable (L : LanguageDef) (shape : Shape)
+variable (L : LanguageDef.Source) (shape : Shape)
 
 /-- The former of a label at its sort. -/
 theorem termFormer_eq {s c : String} (hs : IsTermSort L (some s) = true) (hc : IsTermFormer L s c = true) :

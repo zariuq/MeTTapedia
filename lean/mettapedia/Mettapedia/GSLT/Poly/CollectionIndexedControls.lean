@@ -48,7 +48,7 @@ def bagRule : GrammarRule :=
     syntaxPattern := [] }
 
 /-- Two sorts, one binder, and one bag. Not the ρ calculus. -/
-def binderBagLanguage : LanguageDef :=
+def binderBagLanguage : LanguageDef.Source :=
   { name := "BinderBag", types := [{ name := "A" }, { name := "B" }],
     terms := [unitRule, wrapRule, bagRule], equations := [], rewrites := [] }
 
@@ -202,7 +202,7 @@ def rightVecRule : GrammarRule :=
     params := [.simple "xs" (.collection .vec (.base "A"))], syntaxPattern := [] }
 
 /-- Two bare vector rules, with distinct labels, of one element sort. -/
-def twoBareLanguage : LanguageDef :=
+def twoBareLanguage : LanguageDef.Source :=
   { name := "TwoBare", types := [{ name := "A" }],
     terms := [leftVecRule, rightVecRule], equations := [], rewrites := [] }
 

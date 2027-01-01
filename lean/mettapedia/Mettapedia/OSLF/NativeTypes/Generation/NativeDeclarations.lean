@@ -23,16 +23,16 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.TypeTheory.Calculi.NativeDependent
 
-structure Installation (language : LanguageDef) where
+structure Installation (language : LanguageDef.Source) where
   headers : List (Header language)
   decoded : decodeHeaders? language = some headers
 
-def install? (language : LanguageDef) : Option (Installation language) :=
+def install? (language : LanguageDef.Source) : Option (Installation language) :=
   match decoded : decodeHeaders? language with
   | none => none
   | some headers => some ⟨headers, decoded⟩
 
-theorem install?_complete {language : LanguageDef}
+theorem install?_complete {language : LanguageDef.Source}
     (formed : ∀ origin, AdmittedHeader language origin) :
     ∃ installed, install? language = some installed := by
   obtain ⟨headers, decoded⟩ := decodeHeaders?_complete formed
@@ -45,7 +45,7 @@ theorem install?_complete {language : LanguageDef}
 
 namespace Installation
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 abbrev symbols (installed : Installation language) := NativeSignature.symbols language installed.headers
 

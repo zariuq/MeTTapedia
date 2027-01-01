@@ -24,7 +24,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
-variable {laws : List Laws} {language : LanguageDef} {free : FreeTypeContext}
+variable {laws : List Laws} {language : LanguageDef.Source} {free : FreeTypeContext}
 
 /-! ## The law-normal form only sees normal forms of subterms -/
 
@@ -86,7 +86,7 @@ theorem LawSame.fill (context : OneHoleContext) {x y : Pattern} (same : LawSame 
     exact LawSame.lift (f := fun z => .collection kind (before ++ z :: after) rest) (fun step => .element step) ih
 
 /-- The replacement check of one context sees only the shape of law-equal fills. -/
-theorem replacementRepresentations?_lawSame_target (target : LanguageDef) :
+theorem replacementRepresentations?_lawSame_target (target : LanguageDef.Source) :
     ∀ (context : OneHoleContext) (frames : List TypingFrame) {hole hole' : Pattern}, LawSame laws hole hole' →
       replacementRepresentations? target context frames hole = replacementRepresentations? target context frames hole'
   | .hole, [], _, _, _ => rfl
@@ -142,7 +142,7 @@ inductive Flattened (permissions : OperationalPermissions) (bound : List TypeExp
       (focus : site'.focus = site.focus) (focusBound : site'.focusBound = site.focusBound)
       (focusType : site'.focusType = site.focusType)
       (fill : ∀ hole hole', LawSame laws hole hole' → LawSame laws (site.context.fill hole) (site'.context.fill hole'))
-      (accepts : ∀ (target : LanguageDef) hole hole', LawSame laws hole hole' →
+      (accepts : ∀ (target : LanguageDef.Source) hole hole', LawSame laws hole hole' →
         replacementRepresentations? target site.context site.typingFrames hole =
           replacementRepresentations? target site'.context site'.typingFrames hole')
       (shorter : site'.typingFrames.length < site.typingFrames.length)
@@ -155,7 +155,7 @@ inductive Flattened (permissions : OperationalPermissions) (bound : List TypeExp
       (focusBound : site'.focusBound = site.focusBound)
       (fill : ∀ inner hole', LawSame laws (.collection law.kind (front ++ inner ++ back) none) hole' →
         LawSame laws (site.context.fill (.collection law.kind inner none)) (site'.context.fill hole'))
-      (accepts : ∀ (target : LanguageDef) inner hole', LawSame laws (.collection law.kind (front ++ inner ++ back) none) hole' →
+      (accepts : ∀ (target : LanguageDef.Source) inner hole', LawSame laws (.collection law.kind (front ++ inner ++ back) none) hole' →
         replacementRepresentations? target site.context site.typingFrames (.collection law.kind inner none) =
           replacementRepresentations? target site'.context site'.typingFrames hole')
       (shorter : site'.typingFrames.length < site.typingFrames.length)
@@ -196,7 +196,7 @@ theorem Licensed.accepts_self {permissions : OperationalPermissions} {bound : Li
 /-- **The replacement check splits along a licensed outer path.** -/
 theorem Licensed.replacement_comp {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData} (licensed : Licensed language free permissions bound expected source site)
-    (target : LanguageDef) (context : OneHoleContext) (frames : List TypingFrame) (hole : Pattern) :
+    (target : LanguageDef.Source) (context : OneHoleContext) (frames : List TypingFrame) (hole : Pattern) :
     replacementRepresentations? target (site.context.comp context) (site.typingFrames ++ frames) hole =
       (replacementRepresentations? target site.context site.typingFrames (context.fill hole) &&
         replacementRepresentations? target context frames hole) := by

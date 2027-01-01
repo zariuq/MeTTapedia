@@ -32,7 +32,7 @@ def groupWidth : List Witness → Nat
   | w :: ws => (width w + groupWidth ws) + 1
 end
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef} {a : Call}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source} {a : Call}
     {s : Frame} {bs z : Bindings} {ps : List Premise} {ws : List Witness} {ms : List Mark}
 
 mutual
@@ -98,7 +98,7 @@ def pieces : Witness → List Mark → Nat × List (List Mark)
   | .rule i _ ws,ms => (i,cuts ws ms)
   | _,_ => (0,[])
 
-def panels (v : View) (E : RelationEnv) (L : LanguageDef) (c : Call) :=
+def panels (v : View) (E : RelationEnv) (L : LanguageDef.Source) (c : Call) :=
   (read v E L c).map (pieces c.proof)
 
 theorem read_flatten {i : Nat} {xs : List (List Mark)}

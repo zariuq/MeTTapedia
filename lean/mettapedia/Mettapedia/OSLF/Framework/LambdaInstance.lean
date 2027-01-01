@@ -24,7 +24,7 @@ Simple untyped lambda calculus with:
 ## Pipeline
 
 ```
-lambdaCalc : LanguageDef
+lambdaCalc : LanguageDef.Source
     ↓ langRewriteSystem
 lambdaRS : RewriteSystem
     ↓ langSpan
@@ -35,7 +35,7 @@ lambdaOSLF : OSLFTypeSystem  (with proven Galois connection)
 
 ## Limitations
 
-This `LanguageDef` authors no contextual rule, so β-reduction fires only at
+This `LanguageDef.Source` authors no contextual rule, so β-reduction fires only at
 the top level. Inner sub-applications reduce only after the language explicitly
 adds the corresponding evaluation-context schemas.
 
@@ -59,7 +59,7 @@ open Mettapedia.OSLF.Formula
 
 /-! ## Language Definition -/
 
-/-- Simple untyped lambda calculus as a `LanguageDef`.
+/-- Simple untyped lambda calculus as a `LanguageDef.Source`.
 
     - **Types**: `["Term"]`
     - **Constructors**: `App(f, a)`, `Lam(x.body)`
@@ -67,7 +67,7 @@ open Mettapedia.OSLF.Formula
 
     Free variables use `Pattern.fvar`, bound variables use `Pattern.bvar`
     (locally nameless representation). -/
-def lambdaCalc : LanguageDef := {
+def lambdaCalc : LanguageDef.Source := {
   name := "LambdaCalc",
   types := ["Term"],
   terms := [
@@ -94,14 +94,14 @@ def lambdaCalc : LanguageDef := {
 /-- The sole authored lambda-calculus presentation passes the structural
 declaration gate. -/
 theorem lambdaCalc_validate_eq_nil : lambdaCalc.validate = [] := by
-  simp [LanguageDef.validate, lambdaCalc, LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns, Pattern.constructorRefs,
+  simp [LanguageDef.Source.validate, lambdaCalc, LanguageDef.Source.validateRewrite, LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns, Pattern.constructorRefs,
     Pattern.constructorRefsList, Pattern.freeFvarNames,
     Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.typeNames,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.typeNames,
     TypeDecl.plain, TypeExpr.baseNames, TermParam.bodyName,
     TermParam.typeExpr]
 
@@ -109,7 +109,7 @@ theorem lambdaCalc_validate_eq_nil : lambdaCalc.validate = [] := by
 variables already available from its redex. -/
 theorem lambdaCalc_executionFlowErrors_eq_nil :
     lambdaCalc.executionFlowErrors [] = [] := by
-  apply LanguageDef.executionFlowErrors_eq_nil_of_premiseFree
+  apply LanguageDef.Source.executionFlowErrors_eq_nil_of_premiseFree
   · rfl
   · intro rule membership
     simp [lambdaCalc] at membership
@@ -125,7 +125,7 @@ theorem lambdaCalc_executionFlowErrors_eq_nil :
 lambda-calculus presentation. -/
 theorem lambdaCalc_executionAdmissionErrors_eq_nil :
     lambdaCalc.executionAdmissionErrors [] = [] :=
-  LanguageDef.executionAdmissionErrors_eq_nil_of_emptyModes
+  LanguageDef.Source.executionAdmissionErrors_eq_nil_of_emptyModes
     lambdaCalc lambdaCalc_validate_eq_nil
       lambdaCalc_executionFlowErrors_eq_nil
 

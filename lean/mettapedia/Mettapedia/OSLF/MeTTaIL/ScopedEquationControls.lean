@@ -80,7 +80,7 @@ def constantSpineEquation : Equation where
        { name := "X", site := .right, path := [0],
          arguments := [.apply "Atom" []] }] }
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "ScopedEquationControls"
   types := ["Proc"]
   terms := []

@@ -86,7 +86,7 @@ def stepRule (leg : Leg) : RewriteRule :=
 
 def body : BindingField.Schema := ⟨"Body","Box",[("S",.base "T"),("U",.base "T")],0⟩
 
-def selected (l k : LanguageDef) := [l.rewrites[0]?,l.rewrites[2]?,l.rewrites[3]?,
+def selected (l k : LanguageDef.Source) := [l.rewrites[0]?,l.rewrites[2]?,l.rewrites[3]?,
   k.rewrites[0]?,k.rewrites[2]?,k.rewrites[3]?,k.rewrites[4]?,k.rewrites[5]?,
   k.rewrites[6]?,k.rewrites[7]?]
 

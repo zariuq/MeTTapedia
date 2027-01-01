@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
 /-!
 # Source-derived decision program for the PeTTa call-guard language
 
-The cold call-guard `LanguageDef` is compiled by the generic ordered
+The cold call-guard `LanguageDef.Source` is compiled by the generic ordered
 pattern-matrix compiler.  The residual decision program carries exact source
 rewrite indices.  It performs only conservative constructor dispatch; the
 canonical MeTTaIL matcher, premise evaluator, and right-hand-side
@@ -46,7 +46,7 @@ export Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation.Matrix
 end SourceCompiler
 
 /-- The independently authored and validated source language. -/
-abbrev sourceLanguage : LanguageDef := coldSource.language
+abbrev sourceLanguage : LanguageDef.Source := coldSource.language
 
 /-- Exact source occurrence indices carried by the residual program. -/
 abbrev SourceOccurrence := SourceCompiler.RuleOccurrence sourceLanguage
@@ -106,7 +106,7 @@ theorem mem_compiledReducts_iff_stepAt
   exact mem_rewriteAt_iff_stepAt
 
 /-- Reverse adequacy: the residual program cannot invent a call-guard
-transition absent from the authored `LanguageDef`. -/
+transition absent from the authored `LanguageDef.Source`. -/
 theorem compiledReducts_no_invention
     (recursiveFuel : Nat) {source target : Pattern}
     (member : target ∈ compiledReducts recursiveFuel source) :

@@ -20,7 +20,7 @@ structure Selection where
   library : ModuleProgram.Library
   document : LanguageDef.ModuleSource.Document
   theory : String
-  presentation : LanguageDef
+  presentation : LanguageDef.Source
 
 public meta section
 

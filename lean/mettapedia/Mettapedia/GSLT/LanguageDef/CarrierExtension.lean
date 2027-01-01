@@ -19,7 +19,7 @@ namespace Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 
-theorem builtin_of_signature_inclusion {source target : LanguageDef}
+theorem builtin_of_signature_inclusion {source target : LanguageDef.Source}
     (types : source.types ⊆ target.types) {spelling : String} {sort : TypeExpr}
     (typed : BuiltinAtomHasType source spelling sort) :
     BuiltinAtomHasType target spelling sort := by
@@ -27,7 +27,7 @@ theorem builtin_of_signature_inclusion {source target : LanguageDef}
   exact ⟨decl, types member, sortEq, accepted⟩
 
 mutual
-theorem HasType.of_signature_inclusion {source target : LanguageDef} {free : FreeTypeContext}
+theorem HasType.of_signature_inclusion {source target : LanguageDef.Source} {free : FreeTypeContext}
     (types : source.types ⊆ target.types) (terms : source.terms ⊆ target.terms) :
     ∀ {bound : List TypeExpr} {pattern : Pattern} {sort : TypeExpr},
       HasType source free bound pattern sort → HasType target free bound pattern sort
@@ -45,7 +45,7 @@ theorem HasType.of_signature_inclusion {source target : LanguageDef} {free : Fre
       .collectionConstructor (terms member) shape (elements.of_signature_inclusion types terms)
 
 theorem ArgumentsHaveTypes.of_signature_inclusion
-    {source target : LanguageDef} {free : FreeTypeContext}
+    {source target : LanguageDef.Source} {free : FreeTypeContext}
     (types : source.types ⊆ target.types) (terms : source.terms ⊆ target.terms) :
     ∀ {bound : List TypeExpr} {patterns : List Pattern} {params : List TermParam},
       ArgumentsHaveTypes source free bound patterns params →
@@ -56,7 +56,7 @@ theorem ArgumentsHaveTypes.of_signature_inclusion
         (tail.of_signature_inclusion types terms)
 
 theorem ElementsHaveTypes.of_signature_inclusion
-    {source target : LanguageDef} {free : FreeTypeContext}
+    {source target : LanguageDef.Source} {free : FreeTypeContext}
     (types : source.types ⊆ target.types) (terms : source.terms ⊆ target.terms) :
     ∀ {bound : List TypeExpr} {patterns : List Pattern} {sort : TypeExpr},
       ElementsHaveTypes source free bound patterns sort →

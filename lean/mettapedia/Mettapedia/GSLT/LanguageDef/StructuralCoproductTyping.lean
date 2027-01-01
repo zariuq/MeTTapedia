@@ -80,7 +80,7 @@ private theorem usesBareCollection?_map
   exact usesBareCollection_mapGrammarRule_iff symbols rule
 
 private def constructorCandidate
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (constructor : String)
     (arguments : List Pattern) (expected : TypeExpr)
     (rule : GrammarRule) : Bool :=
@@ -90,7 +90,7 @@ private def constructorCandidate
     checkArgumentsHaveTypes language free bound arguments rule.params
 
 private def bareCollectionCandidate
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (collectionType : CollType)
     (elements : List Pattern) (expected : TypeExpr)
     (rule : GrammarRule) : Bool :=
@@ -112,7 +112,7 @@ private theorem list_any_congr_of_mem {carrier : Type}
         agree other (by simp [membership]))]
 
 private theorem checkHasType_apply_eq_any
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (constructor : String)
     (arguments : List Pattern) (expected : TypeExpr) :
     checkHasType language free bound (.apply constructor arguments) expected =

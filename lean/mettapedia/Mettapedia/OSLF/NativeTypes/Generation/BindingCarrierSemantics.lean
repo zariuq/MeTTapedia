@@ -39,7 +39,7 @@ def supportedParameter : TermParam → Bool
   | .abstractionNamed _ _ (.arrow (.base _) (.base _)) => true
   | _ => false
 
-def checkProfile (language : LanguageDef) : Bool :=
+def checkProfile (language : LanguageDef.Source) : Bool :=
   language.terms.all (fun declaration => declaration.params.all supportedParameter) &&
     decide (language.terms.map (·.label)).Nodup
 
@@ -58,7 +58,7 @@ theorem parameter_binding_fragment (parameter : TermParam)
       | collection kind element => simp [supportedParameter] at supported
   | multiAbstractionNamed names bodyName type => simp [supportedParameter] at supported
 
-theorem profile_sound (language : LanguageDef) (checked : checkProfile language = true) :
+theorem profile_sound (language : LanguageDef.Source) (checked : checkProfile language = true) :
     (∀ declaration ∈ language.terms, Mettapedia.GSLT.Poly.BindingLanguage.BinderRule declaration) ∧
       (language.terms.map (·.label)).Nodup := by
   simp only [checkProfile, Bool.and_eq_true, decide_eq_true_eq] at checked
@@ -67,13 +67,13 @@ theorem profile_sound (language : LanguageDef) (checked : checkProfile language 
   exact parameter_binding_fragment parameter
     (List.all_eq_true.mp (List.all_eq_true.mp checked.1 declaration declared) parameter member)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
-abbrev algebra (language : LanguageDef) := BindingCloneAlgebra.terms (Mettapedia.GSLT.Poly.BindingLanguage.signature language)
+abbrev algebra (language : LanguageDef.Source) := BindingCloneAlgebra.terms (Mettapedia.GSLT.Poly.BindingLanguage.signature language)
 
 /-- Typed object patterns without binder labels: labels are presentation data, and the semantic patterns are the
 unlabelled ones. -/
-abbrev TypedObject (language : LanguageDef) (context : List String) (sort : String) :=
+abbrev TypedObject (language : LanguageDef.Source) (context : List String) (sort : String) :=
   {pattern : Pattern // HasType language FreeTypeContext.empty (Mettapedia.GSLT.Poly.BindingLanguage.typeContext context)
       pattern (.base sort) ∧ isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true}
 
@@ -138,7 +138,7 @@ noncomputable def functionBodyEquiv
 
 /-- Authored binder display metadata remains a parameter of the independent
 source argument judgment; the semantic arguments are the unlabelled ones. -/
-abbrev BindingArgument (language : LanguageDef) (context : List String)
+abbrev BindingArgument (language : LanguageDef.Source) (context : List String)
     (binder : Option String) (bodyName domain codomain : String) :=
   {pattern : Pattern //
     MatchesParameterRepresentation (.abstractionNamed binder bodyName (.arrow (.base domain) (.base codomain)))

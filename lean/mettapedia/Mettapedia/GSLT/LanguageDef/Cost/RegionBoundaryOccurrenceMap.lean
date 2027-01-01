@@ -21,7 +21,7 @@ namespace Mettapedia.GSLT.LanguageDef.CostRegionBoundaryEvidence.TypedCostRegion
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Reflection
 
-variable {language : LanguageDef} {reflection : ReflectionProfile}
+variable {language : LanguageDef.Source} {reflection : ReflectionProfile}
   {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
 
 /-- Construct the existing dependent vector from its actual typed positions. -/

@@ -29,7 +29,7 @@ open Mettapedia.UniversalAlgebra
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.NullaryGuards Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardedSource
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence
 
-def activeEquations? (language : LanguageDef) (provider : ProviderSnapshot) :
+def activeEquations? (language : LanguageDef.Source) (provider : ProviderSnapshot) :
     List Law → Option (List (Equation (signature language)))
   | [] => some []
   | law :: laws => do
@@ -38,7 +38,7 @@ def activeEquations? (language : LanguageDef) (provider : ProviderSnapshot) :
       let rest ← activeEquations? language provider laws
       pure (if enabled guards then equation :: rest else rest)
 
-theorem check_is_active_system (language : LanguageDef) (provider : ProviderSnapshot)
+theorem check_is_active_system (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (laws : List Law) :
     checkLaws? language provider profile laws =
       (activeEquations? language provider laws).map (fun equations => checkStable ⟨equations⟩ profile) := by
@@ -59,7 +59,7 @@ theorem check_is_active_system (language : LanguageDef) (provider : ProviderSnap
           cases active : enabled guards <;>
             simp [Option.bind_eq_bind, active, checkStable]
 
-theorem active_equation_origin (language : LanguageDef) (provider : ProviderSnapshot)
+theorem active_equation_origin (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (laws : List Law) (equations : List (Equation (signature language)))
     (computed : activeEquations? language provider laws = some equations)
     (equation : Equation (signature language)) :
@@ -103,7 +103,7 @@ theorem active_equation_origin (language : LanguageDef) (provider : ProviderSnap
           exact Or.inl (Option.some.inj (bodyRead.symm.trans originalBody))
         · exact Or.inr ⟨original, tail, witnesses, read, enabled, bodyRead⟩
 
-theorem checked_active_system_stable (language : LanguageDef) (provider : ProviderSnapshot)
+theorem checked_active_system_stable (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (laws : List Law)
     (equations : List (Equation (signature language)))
     (computed : activeEquations? language provider laws = some equations)
@@ -112,7 +112,7 @@ theorem checked_active_system_stable (language : LanguageDef) (provider : Provid
   rw [check_is_active_system, computed, Option.map_some] at admitted
   exact (checkStable_iff _ _).mp (Option.some.inj admitted)
 
-theorem active_typed_quotient_readout (language : LanguageDef) (provider : ProviderSnapshot)
+theorem active_typed_quotient_readout (language : LanguageDef.Source) (provider : ProviderSnapshot)
     (profile : Profile (signature language)) (laws : List Law)
     (equations : List (Equation (signature language)))
     (computed : activeEquations? language provider laws = some equations)

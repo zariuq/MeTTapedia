@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.VariableArgumentRecognitionControls
 /-!
 # Bound-prefix projection with a nonempty ordinary context
 
-These are actual arguments over the LanguageDef-derived signature. The ordinary
+These are actual arguments over the LanguageDef.Source-derived signature. The ordinary
 context remains nonempty, including variables with the very same sort as bound
 arguments. Projection and variable recognition remain separate operations.
 -/

@@ -52,7 +52,7 @@ theorem Reaches.demands (h : Reaches read a b) :
     exact fun _ seen => List.mem_append_right _ (List.mem_flatMap.mpr ⟨_,m,seen⟩)
   | trans _ _ left right => exact List.Subset.trans right left
 
-variable {env : Engine.RelationEnv} {lang : LanguageDef}
+variable {env : Engine.RelationEnv} {lang : LanguageDef.Source}
   {hints : List Pattern} {rank : Nat} {step : Stepper} {full : Bool} {bound : Nat}
 
 mutual
@@ -71,13 +71,13 @@ end
 
 /-- A table can discard child proofs with identical endpoints. Full
 enumeration keeps every selected child, including repeated uses. -/
-def Supplied (env : Engine.RelationEnv) (lang : LanguageDef) (present : Present) (step : Stepper)
+def Supplied (env : Engine.RelationEnv) (lang : LanguageDef.Source) (present : Present) (step : Stepper)
     (rank : Nat) (full : Bool) (bound : Nat) : Option Pattern → Prop
   | none => bound ≤ rank
   | some s => ∀ w t, depth w < bound → StepValid env lang s w t (.presented present) →
       ∃ other, (other,t) ∈ step s ∧ (full → other = w)
 
-def Ready (env : Engine.RelationEnv) (lang : LanguageDef) (present : Present)
+def Ready (env : Engine.RelationEnv) (lang : LanguageDef.Source) (present : Present)
     (hints : List Pattern) (rank : Nat) (step : Stepper) (full : Bool) (bound : Nat)
     (b : Continuation) : Prop :=
   ∀ d ∈ asked present (ask env lang present hints rank step) b,
@@ -165,7 +165,7 @@ theorem resume_port {sites : Frame} {bs final : Bindings} {p : Premise}
       (RequestInputs.readPort .schematic sites bs p next) (next other final) := by
   cases valid with
   | @presentedFreshness _ _ _ _ c found =>
-    rw [RequestInputs.readPort,inspect]
+    rw [RequestInputs.readPort, readCall, inspect]
     rw [Guard.read_fresh,← fresh_exact] at found
     have m : Sum.inr final ∈ ask env lang present hints rank step
         (.inr (.fresh bs (ScopedPatterns.nameOperand (Inputs.schematic.scope sites) c.varName)

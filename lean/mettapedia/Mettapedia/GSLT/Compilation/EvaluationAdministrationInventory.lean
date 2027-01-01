@@ -45,7 +45,7 @@ private theorem map_member {A B E : Type*} (f : A → Except E B) {xs : List A} 
 
 /-- The selected emitter retains the original rule order, including the
 optional guest prefix for programs whose premises call the guest itself. -/
-theorem emitted_rows_for {lang : LanguageDef} {spec : Mettapedia.GSLT.Control.AuthoredEvaluation.Spec}
+theorem emitted_rows_for {lang : LanguageDef.Source} {spec : Mettapedia.GSLT.Control.AuthoredEvaluation.Spec}
     {keep : Bool} {selected : RootSelection lang} {code : Code} (emitted : emitFor lang spec keep selected = .ok code) :
     code.layout = layout lang ∧ code.sort = (layout lang).state ∧ ∃ parts roots,
       lang.terms.mapM (constructorCode (layout lang) spec) = .ok parts ∧

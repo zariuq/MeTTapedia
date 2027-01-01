@@ -158,7 +158,7 @@ def expectOf : TermParam → Expect
 
 section Reading
 
-variable (L : LanguageDef)
+variable (L : LanguageDef.Source)
 
 /-- The constructor with a label. -/
 def ctor? (label : String) : Option GrammarRule := L.terms.find? fun g => g.label == label
@@ -232,7 +232,7 @@ deriving DecidableEq, Repr
 
 section Rewrites
 
-variable (L : LanguageDef) (soupSort : String)
+variable (L : LanguageDef.Source) (soupSort : String)
 
 /-- **Classify a rewrite**: the bag's congruence, a reaction around a kept rest, a rewrite of one member at the
 soup sort, or something else. -/
@@ -305,7 +305,7 @@ end Rewrites
 
 section Equations
 
-variable (L : LanguageDef)
+variable (L : LanguageDef.Source)
 
 /-- The sort of an equation: the sort of its left side's former, or of its left side's unknown. -/
 def equationSort (e : Equation) : Option String :=
@@ -369,7 +369,7 @@ end Equations
 /-! ## The recognizer -/
 
 /-- **The recognizer.** -/
-def recognize (L : LanguageDef) : Except Refusal Shape :=
+def recognize (L : LanguageDef.Source) : Except Refusal Shape :=
   match L.terms.filterMap (bagOf? L) with
   | [] => .error .noBag
   | [(soupSort, bag, unit)] =>
@@ -409,13 +409,13 @@ def recognize (L : LanguageDef) : Except Refusal Shape :=
   | bags => .error (.severalBags (bags.map (·.2.1)))
 
 /-- The verdict on a presentation. -/
-def verdict (L : LanguageDef) : Verdict :=
+def verdict (L : LanguageDef.Source) : Verdict :=
   match recognize L with
   | .ok shape => .accepted shape
   | .error reason => .refused reason
 
 /-- An accepted presentation is read as its shape. -/
-theorem recognize_of_accepted {L : LanguageDef} {shape : Shape} (accepted : verdict L = .accepted shape) :
+theorem recognize_of_accepted {L : LanguageDef.Source} {shape : Shape} (accepted : verdict L = .accepted shape) :
     recognize L = .ok shape := by
   unfold verdict at accepted
   cases h : recognize L with
@@ -428,7 +428,7 @@ theorem recognize_of_accepted {L : LanguageDef} {shape : Shape} (accepted : verd
       cases accepted
 
 /-- A refused presentation is refused for its reason. -/
-theorem recognize_of_refused {L : LanguageDef} {reason : Refusal} (refused : verdict L = .refused reason) :
+theorem recognize_of_refused {L : LanguageDef.Source} {reason : Refusal} (refused : verdict L = .refused reason) :
     recognize L = .error reason := by
   unfold verdict at refused
   cases h : recognize L with
@@ -464,7 +464,7 @@ theorem rho_accepted : verdict rho = .accepted rhoShape := by decide +kernel
 
 /-- **CCS without restriction**: the corpus presentation without `CNu`, the equations that mention it, and its
 congruence. -/
-def ccsWithoutRestriction : LanguageDef :=
+def ccsWithoutRestriction : LanguageDef.Source :=
   { ccs with
     name := "CCSWithoutRestriction"
     terms := ccs.terms.filter fun g => g.label != "CNu"
@@ -497,7 +497,7 @@ def ccsTau : RewriteRule where
   right := .collection .hashBag [.fvar "p"] (some "rest")
 
 /-- **Prefix CCS without restriction**: guards are prefixes, names are `a₀, a₁, …`. -/
-def ccsPrefix : LanguageDef where
+def ccsPrefix : LanguageDef.Source where
   name := "CCSPrefix"
   types := ["Proc", "Name"]
   terms := [
@@ -542,7 +542,7 @@ def ccsIdleRule : RewriteRule where
   right := .collection .hashBag [.apply "CNil" []] (some "rest")
 
 /-- Prefix CCS with the rule that takes the unit. -/
-def ccsIdle : LanguageDef :=
+def ccsIdle : LanguageDef.Source :=
   { ccsPrefix with name := "CCSPrefixIdle", rewrites := ccsPrefix.rewrites ++ [ccsIdleRule] }
 
 /-- **A reaction that takes the unit is refused**, naming the reaction and the unit. -/
@@ -557,7 +557,7 @@ def ccsEmptyBagRule : RewriteRule where
   right := .collection .hashBag [.apply "CPar" [.collection .hashBag [] none]] (some "rest")
 
 /-- Prefix CCS with the rule that takes the empty bag. -/
-def ccsEmptyBag : LanguageDef :=
+def ccsEmptyBag : LanguageDef.Source :=
   { ccsPrefix with name := "CCSPrefixEmptyBag", rewrites := ccsPrefix.rewrites ++ [ccsEmptyBagRule] }
 
 /-- **A reaction that takes a bag is refused**, naming the reaction and the bag. -/
@@ -573,7 +573,7 @@ def swapEquation : Equation where
   right := .apply "POutput" [.fvar "M", .apply "POutput" [.fvar "N", .fvar "P"]]
 
 /-- The paper's reflective calculus with outputs that commute. -/
-def rhoSwap : LanguageDef := { rho with name := "RhoSwap", equations := rho.equations ++ [swapEquation] }
+def rhoSwap : LanguageDef.Source := { rho with name := "RhoSwap", equations := rho.equations ++ [swapEquation] }
 
 /-- **The extra equation is refused, with the reason**: its sort is the sort of the members of communication. -/
 theorem rhoSwap_refused : verdict rhoSwap = .refused (.notPrincipal "Swap" "Comm") := by decide +kernel

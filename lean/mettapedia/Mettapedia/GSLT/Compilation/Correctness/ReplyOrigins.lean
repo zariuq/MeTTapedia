@@ -27,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open OccurrenceAllocationRenaming (Cursor Name erase finish)
 
-variable {O : Type} {s t : Pattern} {l : LanguageDef} {w : Witness}
+variable {O : Type} {s t : Pattern} {l : LanguageDef.Source} {w : Witness}
   {T : Setoid Pattern} {env : Engine.RelationEnv} {rows : List (O × Use)}
 
 structure Citation (O : Type) where
@@ -38,7 +38,7 @@ namespace Citation
 
 /-- An ambient premise can continue to hold for different reasons.
 A supplied one must be offered by the specified occurrence. -/
-def Offered (l : LanguageDef) (env : Engine.RelationEnv) (rows : List (O × Use)) (a : Citation O) : Prop :=
+def Offered (l : LanguageDef.Source) (env : Engine.RelationEnv) (rows : List (O × Use)) (a : Citation O) : Prop :=
   match a.origin with
   | none => Available l env a.use
   | some k => (erase k, a.use) ∈ rows
@@ -47,7 +47,7 @@ def Current (c : Cursor O) (a : Citation O) : Prop :=
   ∀ k, a.origin = some k → c.current (erase k) = k
 
 /-- An ordered list of choices over the ordinary machine trace. -/
-def Issued (T : Setoid Pattern) (l : LanguageDef) (env : Engine.RelationEnv)
+def Issued (T : Setoid Pattern) (l : LanguageDef.Source) (env : Engine.RelationEnv)
     (rows : List (O × Use)) (s : Pattern) (w : Witness) (t : Pattern)
     (c : Cursor O) (cs : List (Citation O)) : Prop :=
   (∃ tr, Executes T l (extend env (rows.map Prod.snd)) s w t tr ∧ reads tr = cs.map Citation.use) ∧

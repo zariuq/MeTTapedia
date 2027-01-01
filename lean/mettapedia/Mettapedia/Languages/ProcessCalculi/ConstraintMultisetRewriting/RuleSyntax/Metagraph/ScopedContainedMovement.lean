@@ -35,7 +35,7 @@ open ContainedCollectionMovement (Entry Departure enter exit enter_exact exit_ex
 /-- The nested occurrence is checked inside the selected member using
 the enclosing collection's actual binding context. A set's logical
 receiver is its canonical class, as in `memberAt`. -/
-structure Nested (lang : LanguageDef) (free : FreeTypeContext)
+structure Nested (lang : LanguageDef.Source) (free : FreeTypeContext)
     (perm : OperationalPermissions) (parent : SiteData) where
   key : MemberId
   owner : Pattern
@@ -44,7 +44,7 @@ structure Nested (lang : LanguageDef) (free : FreeTypeContext)
   point : SiteData
   licensed : Licensed lang free perm parent.focusBound ownerSort owner point
 
-variable {lang : LanguageDef} {free : FreeTypeContext}
+variable {lang : LanguageDef.Source} {free : FreeTypeContext}
   {perm : OperationalPermissions} {parent : SiteData}
 
 theorem Nested.read (site : Nested lang free perm parent) :
@@ -52,7 +52,7 @@ theorem Nested.read (site : Nested lang free perm parent) :
   rw [site.licensed.address_eq, ← site.licensed.source_eq]
   exact TypedMemberPublication.zipper_reads ..
 
-def arguments (lang : LanguageDef) (free : FreeTypeContext) (tr : Transport)
+def arguments (lang : LanguageDef.Source) (free : FreeTypeContext) (tr : Transport)
     (source target : SiteData) : Bool :=
   TypedRestFiring.arguments lang free source.focusBound tr.dependencies tr.capture &&
     TypedRestFiring.arguments lang free target.focusBound tr.dependencies tr.actual

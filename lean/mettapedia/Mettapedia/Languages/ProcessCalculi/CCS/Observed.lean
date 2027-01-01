@@ -41,7 +41,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.Framework.ObserverExtension
 
 /-- CCS with an observer holding one instrument: opening the action prefix, a summand of the sum. -/
-def observedCCS : LanguageDef := observerExtension ccsCalc .hashBag ["CAct"] (some ccsCalc.terms[2])
+def observedCCS : LanguageDef.Source := observerExtension ccsCalc .hashBag ["CAct"] (some ccsCalc.terms[2])
 
 /-- The rules of the extension. -/
 theorem observedCCS_rewrites : observedCCS.rewrites =
@@ -68,19 +68,19 @@ local macro "observer_fresh" : tactic =>
 /-- Discharge the side conditions of one literal premise-free rule of the extension. -/
 local macro "validate_observer_rule" : tactic =>
   `(tactic|
-    (apply LanguageDef.validateRewrite_eq_nil_of_premiseFree
+    (apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree
      · rfl
      · decide +kernel
      · decide +kernel
      · decide +kernel
      · intro context
        set_option linter.unusedSimpArgs false in
-       simp [LanguageDef.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
-         Pattern.isWellScopedListAt, LanguageDef.patternFvarNames, Pattern.freeFvarNames,
-         LanguageDef.patternBinderNames]
+       simp [LanguageDef.Source.validateRulePatterns, Pattern.isWellScoped, Pattern.isWellScopedAt,
+         Pattern.isWellScopedListAt, LanguageDef.Source.patternFvarNames, Pattern.freeFvarNames,
+         LanguageDef.Source.patternBinderNames]
        try decide +kernel))
 
-theorem observedCCS_react_validates : LanguageDef.validateRewrite observedCCS ccsReactRewrite = [] := by
+theorem observedCCS_react_validates : LanguageDef.Source.validateRewrite observedCCS ccsReactRewrite = [] := by
   rw [show ccsReactRewrite =
     { name := "React"
       typeContext := [("a", .base "Name"), ("p", .base "Proc"), ("q", .base "Proc")]
@@ -92,7 +92,7 @@ theorem observedCCS_react_validates : LanguageDef.validateRewrite observedCCS cc
       right := .collection .hashBag [.fvar "p", .fvar "q"] (some "rest") } from rfl]
   validate_observer_rule
 
-theorem observedCCS_tau_validates : LanguageDef.validateRewrite observedCCS ccsTauRewrite = [] := by
+theorem observedCCS_tau_validates : LanguageDef.Source.validateRewrite observedCCS ccsTauRewrite = [] := by
   rw [show ccsTauRewrite =
     { name := "Tau"
       typeContext := [("p", .base "Proc")]
@@ -101,22 +101,22 @@ theorem observedCCS_tau_validates : LanguageDef.validateRewrite observedCCS ccsT
       right := .fvar "p" } from rfl]
   validate_observer_rule
 
-theorem observedCCS_parCong_validates : LanguageDef.validateRewrite observedCCS ccsParCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem observedCCS_parCong_validates : LanguageDef.Source.validateRewrite observedCCS ccsParCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
       | (rule_patterns [ccsParCongRewrite]; all_goals observer_fresh)
 
-theorem observedCCS_resCong_validates : LanguageDef.validateRewrite observedCCS ccsResCongRewrite = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
+theorem observedCCS_resCong_validates : LanguageDef.Source.validateRewrite observedCCS ccsResCongRewrite = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence (source := "S") (target := "T") <;>
     first
       | rfl
       | decide
       | (rule_patterns [ccsResCongRewrite]; all_goals observer_fresh)
 
 theorem observedCCS_opening_validates :
-    LanguageDef.validateRewrite observedCCS (summandOpeningRule .hashBag "CSum" "CAct" 2) = [] := by
+    LanguageDef.Source.validateRewrite observedCCS (summandOpeningRule .hashBag "CSum" "CAct" 2) = [] := by
   rw [show summandOpeningRule .hashBag "CSum" "CAct" 2 =
     { name := "open-CAct", typeContext := [], premises := []
       left := .collection .hashBag
@@ -127,7 +127,7 @@ theorem observedCCS_opening_validates :
   validate_observer_rule
 
 theorem observedCCS_build_validates :
-    LanguageDef.validateRewrite observedCCS (buildRule "CAct" 2) = [] := by
+    LanguageDef.Source.validateRewrite observedCCS (buildRule "CAct" 2) = [] := by
   rw [show buildRule "CAct" 2 =
     { name := "build-CAct", typeContext := [], premises := []
       left := .apply "Bld⟨CAct⟩" [.apply "Args⟨CAct⟩" [.fvar "obsArg0", .fvar "obsArg1"]]
@@ -135,7 +135,7 @@ theorem observedCCS_build_validates :
   validate_observer_rule
 
 theorem observedCCS_projection_validates (index : Fin 2) :
-    LanguageDef.validateRewrite observedCCS (projectionRule "CAct" 2 index) = [] := by
+    LanguageDef.Source.validateRewrite observedCCS (projectionRule "CAct" 2 index) = [] := by
   match index with
   | ⟨0, _⟩ =>
       rw [show projectionRule "CAct" 2 (0 : Nat) =
@@ -154,7 +154,7 @@ theorem observedCCS_projection_validates (index : Fin 2) :
 
 /-- **The extension is a presentation**: it passes the declaration gate. -/
 theorem observedCCS_validate_eq_nil : observedCCS.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxEquationsAndRewrites
   · decide +kernel
   · decide +kernel
   · decide +kernel
@@ -165,7 +165,7 @@ theorem observedCCS_validate_eq_nil : observedCCS.validate = [] := by
   · intro equation membership
     simp only [observedCCS, observerExtension, ccsCalc, List.mem_cons, List.not_mem_nil, or_false] at membership
     rcases membership with rfl | rfl | rfl | rfl <;>
-      apply LanguageDef.validateEquation_eq_nil_of_premiseFree <;>
+      apply LanguageDef.Source.validateEquation_eq_nil_of_premiseFree <;>
         first
           | rfl
           | decide +kernel

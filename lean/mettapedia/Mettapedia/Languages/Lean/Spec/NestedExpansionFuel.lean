@@ -33,11 +33,11 @@ theorem whnf_le (le : f ≤ g) (Γ : List Expr) (e : Expr) :
   exact Check.run_le f k _
 
 variable {so so' : Block.SortOracle} {w₁ w₂ : List Expr → Expr → Check.Res Expr}
-  {names : List Name} {rs : List Request}
+  {names : List Name} {rs : List Request} {marked : Bool}
 
 theorem classify_le (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g)
     (k : Nat) (Γ : List Expr) (A : Expr) :
-    Refines (classify src names w₁ f k Γ A) (classify src names w₂ g k Γ A) := by
+    Refines (classify src names w₁ marked f k Γ A) (classify src names w₂ marked g k Γ A) := by
   unfold classify
   split
   · rcases Block.deepWhnfField_le hw le Γ (Expr.consumeTypeAnnotations A) with hOut | hEq
@@ -49,7 +49,7 @@ theorem classify_le (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g)
 
 theorem fields_le (more : so.Le so') (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g)
     (k : Nat) (Γ ds : List Expr) :
-    Refines (readFields src names so w₁ f k Γ ds) (readFields src names so' w₂ g k Γ ds) := by
+    Refines (readFields src names so w₁ marked f k Γ ds) (readFields src names so' w₂ marked g k Γ ds) := by
   induction ds generalizing k Γ with
   | nil => exact .refl _
   | cons A ds ih =>
@@ -66,10 +66,11 @@ theorem fields_le (more : so.Le so') (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e))
 
 theorem ctor_le (more : so.Le so') (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g)
     (r : Row) (t : Telescope) :
-    Refines (readCtor E src rs names so w₁ f r t) (readCtor E src rs names so' w₂ g r t) := by
+    Refines (readCtor E src rs names so w₁ marked f r t) (readCtor E src rs names so' w₂ marked g r t) := by
   unfold readCtor
   apply Refines.bind (.refl _)
   intro body
+  unfold readBody
   split
   · simp only
     split
@@ -78,7 +79,7 @@ theorem ctor_le (more : so.Le so') (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (
   · exact .refl _
 
 theorem row_le (more : so.Le so') (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g) (r : Row) :
-    Refines (readRow E src rs names so w₁ f r) (readRow E src rs names so' w₂ g r) :=
+    Refines (readRow E src rs names so w₁ marked f r) (readRow E src rs names so' w₂ marked g r) :=
   (Refines.mapM (ctor_le more hw le r) r.ctors).bind fun _ => .refl _
 
 end Fuel

@@ -207,7 +207,7 @@ theorem simpleTypes?_complete {parameters : List TermParam} {types : List TypeEx
 
 /-- One declaration carries the head, its parameters are the formals with
 declared sorts, and the body is typed at it. -/
-def Row.checkTyped (language : LanguageDef) (row : Row) : Bool :=
+def Row.checkTyped (language : LanguageDef.Source) (row : Row) : Bool :=
   match language.terms.filter (fun rule => rule.label == row.head) with
   | [declaration] =>
       match simpleTypes? declaration.params with
@@ -218,7 +218,7 @@ def Row.checkTyped (language : LanguageDef) (row : Row) : Bool :=
       | none => false
   | _ => false
 
-theorem Row.checkTyped_iff {language : LanguageDef} {row : Row} (formed : row.WellFormed) :
+theorem Row.checkTyped_iff {language : LanguageDef.Source} {row : Row} (formed : row.WellFormed) :
     row.checkTyped language = true ↔ row.Typed language := by
   constructor
   · intro checked
@@ -246,12 +246,12 @@ theorem Row.checkTyped_iff {language : LanguageDef} {row : Row} (formed : row.We
 
 /-- The definitions a language states, or none when an equation has another
 shape. -/
-def definitions (language : LanguageDef) : List Row :=
+def definitions (language : LanguageDef.Source) : List Row :=
   (rows? language.equations).getD []
 
 /-- The equations of the language are typed definitions in acyclic order,
 and the language has no collection laws. -/
-def checkDefinitional (language : LanguageDef) : Bool :=
+def checkDefinitional (language : LanguageDef.Source) : Bool :=
   match rows? language.equations with
   | some rows =>
       checkAcyclic rows && rows.all (Row.checkTyped language) &&
@@ -260,7 +260,7 @@ def checkDefinitional (language : LanguageDef) : Bool :=
   | none => false
 
 /-- A language that passes the check is a definitional language. -/
-theorem checkDefinitional_sound {language : LanguageDef}
+theorem checkDefinitional_sound {language : LanguageDef.Source}
     (checked : checkDefinitional language = true) :
     DefinitionalLanguage language (definitions language) := by
   unfold checkDefinitional at checked
@@ -283,13 +283,13 @@ theorem checkDefinitional_sound {language : LanguageDef}
 
 /-- A definitional language has one list of definitions: the rows read off
 its equations. -/
-theorem DefinitionalLanguage.rows_eq {language : LanguageDef} {rows : List Row}
+theorem DefinitionalLanguage.rows_eq {language : LanguageDef.Source} {rows : List Row}
     (definitional : DefinitionalLanguage language rows) : rows = definitions language := by
   simp [definitions, rows?_complete definitional.authored]
 
 /-- **The check is exact.** A language passes exactly when it is a
 definitional language. -/
-theorem checkDefinitional_iff (language : LanguageDef) :
+theorem checkDefinitional_iff (language : LanguageDef.Source) :
     checkDefinitional language = true ↔ ∃ rows, DefinitionalLanguage language rows := by
   constructor
   · intro checked
@@ -305,7 +305,7 @@ theorem checkDefinitional_iff (language : LanguageDef) :
 
 /-- The check decides that the rows read off the language make it
 definitional. -/
-theorem checkDefinitional_iff_definitions (language : LanguageDef) :
+theorem checkDefinitional_iff_definitions (language : LanguageDef.Source) :
     checkDefinitional language = true ↔ DefinitionalLanguage language (definitions language) :=
   ⟨checkDefinitional_sound,
     fun definitional => (checkDefinitional_iff language).mpr ⟨_, definitional⟩⟩

@@ -38,13 +38,13 @@ open Mettapedia.OSLF.Framework.WMCalculusCombinedNamedFirstOrder
 
 set_option autoImplicit false
 
-protected abbrev CombinedLang : LanguageDef :=
+protected abbrev CombinedLang : LanguageDef.Source :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- Check that every free name actually used by one open pattern has a base
 sort declared by the same authored language. Unused ambient assignments do
 not affect admission. -/
-def checkUsedFreeSortsDeclared (language : LanguageDef)
+def checkUsedFreeSortsDeclared (language : LanguageDef.Source)
     (free : FreeTypeContext) (pattern : Pattern) : Bool :=
   pattern.freeFvarNames.all fun variableName =>
     match free variableName with
@@ -53,7 +53,7 @@ def checkUsedFreeSortsDeclared (language : LanguageDef)
 
 /-- The finite executable declaration check says exactly that every used
 external handle is assigned an authored base sort. -/
-theorem checkUsedFreeSortsDeclared_iff (language : LanguageDef)
+theorem checkUsedFreeSortsDeclared_iff (language : LanguageDef.Source)
     (free : FreeTypeContext) (pattern : Pattern) :
     checkUsedFreeSortsDeclared language free pattern = true ↔
       ∀ variableName, variableName ∈ pattern.freeFvarNames →
@@ -83,7 +83,7 @@ theorem checkUsedFreeSortsDeclared_iff (language : LanguageDef)
 
 /-- Two ordinary authored parameters have exactly two typed arguments. -/
 private theorem simplePair
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {patterns : List Pattern} {firstName secondName : String}
     {firstType secondType : TypeExpr}
     (typed : ArgumentsHaveTypes language free bound patterns
@@ -107,7 +107,7 @@ private theorem simplePair
 
 /-- Three ordinary authored parameters have exactly three typed arguments. -/
 private theorem simpleTriple
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {patterns : List Pattern} {firstName secondName thirdName : String}
     {firstType secondType thirdType : TypeExpr}
     (typed : ArgumentsHaveTypes language free bound patterns

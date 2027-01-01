@@ -10,7 +10,7 @@ constructor languages require a least fixed point. This module adds that
 finitary polynomial layer without changing the existing modal semantics.
 
 A recursive signature is indexed by guest-owned states. Every branch carries
-an exact constructor/arity witness from the supplied `LanguageDef`; recursive
+an exact constructor/arity witness from the supplied `LanguageDef.Source`; recursive
 arguments name another state, while nonrecursive arguments use an ordinary
 structural-modal formula. `Satisfies` is the initial algebra of this signature, exposed by
 an unfolding theorem and a leastness theorem.
@@ -62,7 +62,7 @@ deriving Repr
 /-- A recursive spatial signature whose branches are witnessed constructors
 of one supplied language specification. -/
 structure Signature (Index : Type uIndex) where
-  language : LanguageDef
+  language : LanguageDef.Source
   Branch : Type uBranch
   describe : Branch → BranchDescription Index
   declared : ∀ branch,
@@ -256,7 +256,7 @@ construction was built beside this module instead of on it. -/
 namespace CollectionBranch
 
 /-- A presentation with a bag carrier and one nullary constructor. -/
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "BagPair"
   types := [TypeDecl.plain "T"]
   terms :=

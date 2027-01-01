@@ -22,14 +22,14 @@ open Syntax Match ReferenceStep Engine
 open StructuralRenamingSemantics (mapBindings)
 open SymbolMapSimulation (lookup_mapBindings_collection mapBindings_bindParameter)
 
-structure Rules (s : LanguageDefSymbolMap) (env other : RelationEnv) (l k : Syntax.LanguageDef) where
+structure Rules (s : LanguageDefSymbolMap) (env other : RelationEnv) (l k : Syntax.LanguageDef.Source) where
   reserved : Reserved s
   providers : Providers s env other
   index : Nat → Nat
   lookup : ∀ i r, l.rewrites[i]? = some r →
     k.rewrites[index i]? = some (mapRewriteRule s r)
 
-variable {s u : LanguageDefSymbolMap} {env other last : RelationEnv} {l k w : Syntax.LanguageDef}
+variable {s u : LanguageDefSymbolMap} {env other last : RelationEnv} {l k w : Syntax.LanguageDef.Source}
 
 namespace Rules
 

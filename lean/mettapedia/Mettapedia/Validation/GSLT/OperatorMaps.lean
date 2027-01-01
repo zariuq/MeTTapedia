@@ -91,7 +91,7 @@ def under (x : Pattern) := Pattern.apply "Cell" [.lambda (some "z") x]
 def start := under (select (.bvar 0) a)
 def finish := under (.bvar 0)
 
-def located (l : LanguageDef) : Option Event := do
+def located (l : LanguageDef.Source) : Option Event := do
   let root := select localName a
   let d ← HeadRule.replay l 0 root
   return ⟨start,start,[.port 0],⟨[["u"]],root,d,localName⟩,finish,finish,0,0⟩

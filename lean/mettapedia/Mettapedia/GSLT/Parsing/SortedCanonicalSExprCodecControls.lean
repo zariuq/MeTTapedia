@@ -61,7 +61,7 @@ def profile : Notation where
   safeSymbol := fun spelling => spelling != "$x"
 
 def schema : Schema :=
-  (schemaOfLanguage? expressions.toLanguageDef tokenShape listShape lexicalControl).get (by rfl)
+  (schemaOfLanguage? expressions.base tokenShape listShape lexicalControl).get (by rfl)
 
 def context : Context := ⟨schema, profile, "Expr"⟩
 
@@ -174,8 +174,8 @@ theorem reserved_heads_are_not_grammar_constructors :
       decode? reservedSchema profile "Expr" (.expression [.symbol "c:Symbol"]) = none :=
   ⟨rfl, rfl⟩
 
-def withoutAddition : LanguageDef := { expressions.toLanguageDef with
-  «terms» := expressions.terms.filter (fun row => row.label != "Add") }
+def withoutAddition : LanguageDef.Source := { expressions.base with
+  «terms» := expressions.base.terms.filter (fun row => row.label != "Add") }
 
 def smallerSchema : Schema :=
   (schemaOfLanguage? withoutAddition tokenShape listShape lexicalControl).get (by rfl)
@@ -199,7 +199,7 @@ def similarlyNamedSorts : UpstreamTheoryQuotation.QuotedTheory :=
   }
 
 def numberedSchema : Schema :=
-  (schemaOfLanguage? similarlyNamedSorts.toLanguageDef (fun _ => none)
+  (schemaOfLanguage? similarlyNamedSorts.base (fun _ => none)
     (fun _ => none) (fun _ _ => false)).get (by rfl)
 
 /-- Numeric suffixes carry no implicit sort-equivalence policy. -/
@@ -272,7 +272,7 @@ def bindingRow : GrammarRule := {
   syntaxPattern := [.nonTerminal "body"] }
 
 theorem extraction_rejects_binding_without_erasure :
-    (schemaOfLanguage? { expressions.toLanguageDef with «terms» := [bindingRow] }
+    (schemaOfLanguage? { expressions.base with «terms» := [bindingRow] }
       tokenShape listShape lexicalControl).isSome = false := rfl
 
 #print axioms quotation_is_admitted

@@ -90,7 +90,7 @@ def traceBatchControls : List String := Id.run do
   let route := Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution.Controls.path state
   let queries := Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution.queryTerms
     state fixture.language (.symbol "LNil") (.symbol "LNil") (fun _ => .symbol "LNil")
-    fixture.compiled fixture.rows route
+    (fixture.sourceCompiled (by decide +kernel)) fixture.rows route
   let expected := Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution.Controls.expectedFrontiers
   let renderAnswers := fun (answers : List Term) => "(" ++ String.intercalate " " (answers.map Term.render) ++ ")"
   let query := "(collapse (superpose " ++ renderAnswers queries ++ "))"
@@ -254,12 +254,12 @@ open ModuleAlgebra.NativeAuthoring
 private def renderList (rows : List String) : String :=
   rows.foldr (fun row rest => "(LCons " ++ row ++ " " ++ rest ++ ")") "LNil"
 
-private def languageText (language : LanguageDef) : IO String := do
+private def languageText (language : LanguageDef.Source) : IO String := do
   let some rendered := CanonicalWire.renderLanguage? language
     | throw (IO.userError s!"module fixture {language.name} is outside the canonical wire profile")
   return rendered
 
-private def fragmentText (fragments : List LanguageDef) : IO String := do
+private def fragmentText (fragments : List LanguageDef.Source) : IO String := do
   return renderList (← fragments.mapM languageText)
 
 private def observe (name query expected : String) : String :=
@@ -267,10 +267,10 @@ private def observe (name query expected : String) : String :=
 
 private def assemblyControls : IO (List String) := do
   let source := MeTTaILFirstOrderContextualExecution.Controls.language
-  let empty := LanguageDef.empty "Empty"
-  let first : LanguageDef := { empty with name := "First", rewrites := source.rewrites.take 2 }
-  let last : LanguageDef := { empty with name := "Last", rewrites := source.rewrites.drop 2 }
-  let syntaxFragment : LanguageDef :=
+  let empty := LanguageDef.Source.empty "Empty"
+  let first : LanguageDef.Source := { empty with name := "First", rewrites := source.rewrites.take 2 }
+  let last : LanguageDef.Source := { empty with name := "Last", rewrites := source.rewrites.drop 2 }
+  let syntaxFragment : LanguageDef.Source :=
     { empty with
       name := "Syntax"
       types := [⟨"Term", .ast⟩]
@@ -293,10 +293,10 @@ private def executionControls : IO (List String) := do
   let source := MeTTaILFirstOrderContextualExecution.Controls.language
   let guarded := MeTTaILFirstOrderContextualExecution.Controls.guardedLanguage
   let subject := MeTTaILFirstOrderContextualExecution.Controls.subject
-  let empty := LanguageDef.empty "Empty"
-  let children : LanguageDef := { empty with rewrites := source.rewrites.take 3 }
-  let wrapper : LanguageDef := { empty with rewrites := source.rewrites.drop 3 }
-  let guardedWrapper : LanguageDef := { empty with rewrites := guarded.rewrites.drop 3 }
+  let empty := LanguageDef.Source.empty "Empty"
+  let children : LanguageDef.Source := { empty with rewrites := source.rewrites.take 3 }
+  let wrapper : LanguageDef.Source := { empty with rewrites := source.rewrites.drop 3 }
+  let guardedWrapper : LanguageDef.Source := { empty with rewrites := guarded.rewrites.drop 3 }
   let rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow :=
     [⟨"allow", [MeTTaILFirstOrderContextualExecution.Controls.start]⟩,
      ⟨"allow", [MeTTaILFirstOrderContextualExecution.Controls.start]⟩]
@@ -342,7 +342,7 @@ private def executionControls : IO (List String) := do
   return result
 
 private def refusalControls : IO (List String) := do
-  let empty ← languageText (LanguageDef.empty "Empty")
+  let empty ← languageText (LanguageDef.Source.empty "Empty")
   let bad := ["(LCons BrokenFragment LNil)", "BrokenTail",
     "(LCons (GSLTLanguageDefWireV1 \"MissingField\" LNil LNil LNil) LNil)",
     "(LCons " ++ empty ++ " (LCons BrokenFragment LNil))"]
@@ -409,17 +409,17 @@ private def importControls : List String := Id.run do
 private def checkedExecutionControls : IO (List String) := do
   let source := MeTTaILFirstOrderContextualExecution.Controls.language
   let subject := MeTTaILFirstOrderContextualExecution.Controls.subject
-  let empty := LanguageDef.empty "Empty"
-  let children : LanguageDef := { empty with name := "Children", rewrites := source.rewrites.take 3 }
-  let wrapper : LanguageDef := { empty with name := "Wrapper", rewrites := source.rewrites.drop 3 }
-  let changed : LanguageDef := { children with rewrites := [] }
-  let body := fun (language : LanguageDef) =>
+  let empty := LanguageDef.Source.empty "Empty"
+  let children : LanguageDef.Source := { empty with name := "Children", rewrites := source.rewrites.take 3 }
+  let wrapper : LanguageDef.Source := { empty with name := "Wrapper", rewrites := source.rewrites.drop 3 }
+  let changed : LanguageDef.Source := { children with rewrites := [] }
+  let body := fun (language : LanguageDef.Source) =>
     Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution.matchingProjectionTerm
       language (.symbol "LNil") (.symbol "LNil") (.symbol "LNil") (fun _ => .symbol "LNil")
       (fun rule => (Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution.premisesTerm?
         rule.premises).getD (.symbol "LNil"))
   let catalogue := [children, wrapper, empty, changed]
-  let entry := fun (origin label : String) (language : LanguageDef) =>
+  let entry := fun (origin label : String) (language : LanguageDef.Source) =>
     (⟨.string origin, .string label, body language⟩ : ModuleAlgebra.Entry Term Term Term)
   let shared := entry "Shared" "children" children
   let left := entry "Left" "wrapper" wrapper
@@ -536,7 +536,7 @@ def renderLanguageControl : Option String := do
   let rules := source.patterns.zipIdx.map fun row =>
     Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule.mk
       ("rule-" ++ toString row.2) [] [] row.1 (.apply "done" []) none
-  let language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+  let language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
     { name := "AutomataControl", types := [], terms := [], equations := [], rewrites := rules }
   let rendered ← CanonicalWire.renderLanguage? language
   let subject := Term.render (InferenceCettaWire.encodePattern source.subject.erase)
@@ -564,7 +564,7 @@ def renderStreamControl (control : Derivative.StreamControl) : String :=
 def exportMatchControls (output : String) : IO Unit := do
   let all := controls ++ generatedControls ++ [sharedControl]
   let some languageControl := renderLanguageControl
-    | throw (IO.userError "canonical LanguageDef fixture is not renderable")
+    | throw (IO.userError "canonical LanguageDef.Source fixture is not renderable")
   let text := "; Generated from MatchAutomataControls and the canonical Lean binding matcher.\n" ++
     String.join (all.map renderControl) ++ languageControl ++
     String.join (Derivative.streamControls.map renderStreamControl)

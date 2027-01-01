@@ -41,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.BagNormalForm
 relation. -/
 def reading : LanguageReading := { equations := .typed .raw .empty .sorts none }
 
-variable (language : LanguageDef) (unit : Option String) (sorts : List String)
+variable (language : LanguageDef.Source) (unit : Option String) (sorts : List String)
 
 /-- **Every closed object of a sort has a listed sort.** -/
 def SortsCover : Prop :=

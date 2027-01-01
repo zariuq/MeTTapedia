@@ -74,7 +74,7 @@ def parent (inference : Atom) : Decode Unit := do
 
 /-- Recover the public names from their owners before matching against
 the issued table. Internal equation names can include instance marks. -/
-def authored : LanguageDef :=
+def authored : LanguageDef.Source :=
   let entry := c.stages.S2.reading.entry
   presented entry.name (authoredNames entry.value)
 

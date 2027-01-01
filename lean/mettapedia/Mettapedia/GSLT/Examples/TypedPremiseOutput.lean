@@ -52,29 +52,29 @@ def sortedPremiseRule : RewriteRule :=
     left := .lambda none (.apply "f" [.fvar "X"])
     right := .lambda none (.fvar "Y") }
 
-def sortedPremiseLanguage : LanguageDef :=
+def sortedPremiseLanguage : LanguageDef.Source :=
   { Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.declaredPremiseLanguage with
     rewrites := [sortedPremiseRule] }
 
 theorem sortedPremiseLanguage_validates :
     sortedPremiseLanguage.validate = [] := by
-  simp [LanguageDef.validate, sortedPremiseLanguage, sortedPremiseRule,
+  simp [LanguageDef.Source.validate, sortedPremiseLanguage, sortedPremiseRule,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.declaredPremiseLanguage,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.premiseLanguage,
     Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.premiseRule,
     Mettapedia.OSLF.MeTTaIL.RuleBindingRegression.premiseOutputLanguage,
     Mettapedia.OSLF.MeTTaIL.RuleBindingRegression.premiseOutputRule,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTerm, LanguageDef.validateRewrite,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns,
-    LanguageDef.typeNames, TypeDecl.plain, TypeExpr.term, TypeExpr.baseType,
+    LanguageDef.Source.duplicateErrors, LanguageDef.Source.duplicateErrorsAux,
+    LanguageDef.Source.validateTerm, LanguageDef.Source.validateRewrite,
+    LanguageDef.Source.validateTypeExpr_eq_nil_iff,
+    LanguageDef.Source.validatePatternConstructors,
+    LanguageDef.Source.validateRulePatterns,
+    LanguageDef.Source.typeNames, TypeDecl.plain, TypeExpr.term, TypeExpr.baseType,
     TypeExpr.baseNames,
     TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
+    LanguageDef.Source.patternFvarNames, LanguageDef.Source.patternBinderNames,
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.premiseForAllParams,
     Pattern.constructorRefs, Pattern.constructorRefsList,
     Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
     Pattern.isWellScopedListAt]

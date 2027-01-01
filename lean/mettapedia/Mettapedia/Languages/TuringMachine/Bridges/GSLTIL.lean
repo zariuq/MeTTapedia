@@ -7,7 +7,7 @@ public import Mettapedia.Languages.TuringMachine.UniversalTable
 # Turing tables in the shared GSLT-IL execution boundary
 
 One authored table is registered as a fibre. Its successor query executes
-that table's existing LanguageDef with the shared premise-aware engine; it
+that table's existing LanguageDef.Source with the shared premise-aware engine; it
 does not store a list of all configuration edges. The query is qualified
 against the independent table-step relation, including every target answer.
 

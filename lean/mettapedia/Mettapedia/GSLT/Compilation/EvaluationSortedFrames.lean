@@ -34,7 +34,7 @@ theorem constructor_found {m : Machine} {g : GrammarRule} (inLang : g ∈ m.lang
   | some other =>
     have test : (other.label == g.label) = true := List.find?_some (p := fun row : GrammarRule => row.label == g.label) h
     have label := eq_of_beq test
-    rw [List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid)
+    rw [List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil m.language m.admitted.valid)
       (List.mem_of_find?_eq_some h) inLang label]
 
 /-- At the root only the declared root sort is available. With a frame its
@@ -83,7 +83,7 @@ private theorem slot_param {g : GrammarRule} {inner : String} {i : Nat} (h : Str
 
 /-- Split the actual guest typing derivation at a strict operand. The
 sort of the result can differ from the sort selected for the hole. -/
-theorem split_at_language {l : LanguageDef} (valid : l.validate = []) {g : GrammarRule} (inLang : g ∈ l.terms)
+theorem split_at_language {l : LanguageDef.Source} (valid : l.validate = []) {g : GrammarRule} (inLang : g ∈ l.terms)
     {f : Declaration.Slot TermView.ofPattern} (head : f.con = g.label) (inner : String)
     (slot : StrictExecution.slotCheck g inner f.before.length = true) {x : Pattern}
     (whole : Object l g.category (f.plug x)) :
@@ -98,7 +98,7 @@ theorem split_at_language {l : LanguageDef} (valid : l.validate = []) {g : Gramm
   generalize eqSort : g.category = resultSort at typed
   cases typed with
   | @constructor _ choice _ member ordinary args =>
-    have same := List.inj_on_of_nodup_map (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid)
+    have same := List.inj_on_of_nodup_map (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid)
       inLang member eqName
     subst choice
     obtain ⟨pre,param,post,expected,parts,len,left,_,result,child,right⟩ := args.append_cons_split

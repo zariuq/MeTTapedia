@@ -133,11 +133,11 @@ materializes an edge list as an adjacency matrix by consuming one stored edge
 occurrence per rewrite.  Its executable step function is exactly equivalent to
 its relational semantics, every step preserves an exact completion invariant,
 and its terminal matrix is proved equal to the independent refinement.
-The same construction is authored as a nonempty sorted \code{LanguageDef}:
+The same construction is authored as a nonempty sorted \code{LanguageDef.Source}:
 its generic executor consumes one edge occurrence per \code{Write} rule and
 builds one persistent symmetric-update node, while an independent denotation
 commutes with the detailed matrix machine.
-The second detailed LanguageDef moves inside graph mathematics itself.  It
+The second presentation moves inside graph mathematics itself.  It
 executes append, reverse, and homomorphic map on finite-graph walks, one edge
 at a time.  Repeated endpoint indices and explicit adjacency queries make
 malformed joins and forged non-edges fail closed; proof-relevant executions
@@ -523,11 +523,11 @@ non-edge \(0--2\) stays false.  A one-vertex carrier containing only a loop
 materializes to the empty matrix.  These examples distinguish occurrence
 consumption, no-invention, and loop erasure.
 
-\subsection{The rewrite-bearing LanguageDef}
+\subsection{A presentation with rewrite rules}
 \label{sec:matrix-langdef}
 
 The detailed state machine also has an authored source in the shared
-\code{LanguageDef} format.  It declares five sorts and nine sorted
+\code{LanguageDef.Source} format.  It declares five sorts and nine sorted
 constructors:
 \[
 \begin{array}{rcl@{\quad}rcl}
@@ -543,11 +543,11 @@ constructors:
 \mathsf{Done}&:&\mathsf{Matrix}\to\mathsf{State}.&&
 \end{array}
 \]
-The actual definition is assembled as a five-field \code{LanguageDef}; the
-only operational authority is its two explicit rewrite rows:
+The five source fields include two explicit rewrite rows. They determine
+which transitions are possible.
 \begin{lstlisting}[style=graphlang,language={}]
-def language : LanguageDef :=
-  LanguageDef.ofCore "EdgeListToMatrix" types terms []
+def language : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "EdgeListToMatrix" types terms []
     [writeRule, finishRule]
 
 Write:
@@ -560,7 +560,7 @@ Finish:
 \end{lstlisting}
 There is no constructor named \code{convert}, \code{route}, or \code{via},
 and neither rewrite invokes a host conversion function.  The generic
-\code{LanguageDef} executor matches and instantiates these rows directly.
+\code{LanguageDef.Source} executor matches and instantiates these rows directly.
 For every canonical typed state (s), the formalization proves the exact list
 equality
 \[
@@ -606,7 +606,7 @@ For the detailed materializer, exact endpoint equality strengthens this
 denotational theorem and shows that the small-step machine implements the same
 carrier function used by the refinement layer.
 
-\section{Walk algebra as an operational LanguageDef}
+\section{A language for walk operations}
 \label{sec:walk-langdef}
 
 Representation conversion is not the only place where graph mathematics has
@@ -614,15 +614,15 @@ useful operational structure.  A Mathlib walk is already an indexed object:
 \(\mathsf{Walk}_G(u,v)\) carries its start and end vertices, and every
 constructor carries evidence that its next pair is adjacent.  This makes
 walk append, reverse, and homomorphic map a particularly clean second
-LanguageDef vertical.
+language example.
 
 The authored language has five sorts,
 \(\mathsf{Vertex}\), \(\mathsf{WalkNode}\), \(\mathsf{Walk}\),
 \(\mathsf{Frames}\), and \(\mathsf{State}\), and thirteen rewrite rows.  Its
 definition is not a wrapper around the three Mathlib functions:
 \begin{lstlisting}[style=graphlang,language={}]
-def language : LanguageDef :=
-  LanguageDef.ofCore "FiniteGraphWalkOperations"
+def language : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "FiniteGraphWalkOperations"
     types terms []
     [ AppendStart, AppendScanCons, AppendScanNil,
       AppendRebuildCons, AppendRebuildNil,
@@ -1481,10 +1481,10 @@ argument; retaining the gap explicitly is more informative than preserving a
 name without a theorem.
 
 \clearpage
-\section{When a LanguageDef has transformation semantics}
+\section{When a presentation specifies transformations}
 \label{sec:vocabulary}
 
-An earlier draft included a validated \code{LanguageDef} that declared names
+An earlier draft included a validated \code{LanguageDef.Source} that declared names
 for graphs, layouts, routes, plans, and commands while providing no equations
 or rewrites.  That declaration has been removed from the active graph
 umbrella and from the claimed formal stack.  Validation of a constructor
@@ -1494,7 +1494,7 @@ or execution.
 
 The negative criterion is simple.  If two incompatible conversion functions
 can be placed behind the same declared route name without changing the
-\code{LanguageDef}, then the declaration is not an authority for that
+\code{LanguageDef.Source}, then the declaration is not an authority for that
 conversion.  Similarly, a term such as \code{via(plan, graph)} has no
 operational content until its graph encoding, typed plan elaboration, and
 rewrite behavior are derived from inspectable rules.
@@ -1507,13 +1507,13 @@ ordinary walk operations and proves exact correspondence with Mathlib.  Both
 are genuine operational language definitions; neither delegates its complete
 operation to an external relation.
 
-Section~\ref{sec:walk-ntt} adds a second test: a useful LanguageDef should
+Section~\ref{sec:walk-ntt} adds a second test: a useful presentation should
 support derived judgments that actually depend on its syntax and dynamics.
 The walk native type depends simultaneously on generated sort checking,
 constructor fibres, and successful guarded execution.  Removing the adjacency
 premise changes the negative theorem, and changing the rewrite table changes
 the behavioral modality.  The type theory is therefore downstream of the
-LanguageDef rather than administrative metadata placed beside it.
+source presentation itself.
 
 It is not yet a general graph-plan language.  Such a language still needs a
 canonical graph payload codec, endpoint-safe typed plan elaboration, local
@@ -1642,7 +1642,7 @@ are connected by named theorems.}
 
 At the formalization snapshot described here, the graph-representation umbrella
 builds successfully with the operational matrix-construction and walk
-\code{LanguageDef}s included and the earlier empty graph vocabulary excluded.
+source presentations included and the earlier empty graph vocabulary excluded.
 Focused audits of this tranche
 find no proof placeholders, theorem wishlists, native-decision shortcuts, or
 new project axioms.  Axiom reports for the selected theorems remain within
@@ -1817,7 +1817,7 @@ The remaining research programme is:
         machines;
   \item add terminating and confluent immediate-backtrack cancellation plus incremental
         trail/path admission;
-  \item generalize the selected operational \code{LanguageDef} into a
+  \item generalize the selected operational \code{LanguageDef.Source} into a
         canonical graph-payload codec and endpoint-safe typed plan compiler;
   \item connect structural grades to selected physical implementations and
         measurements;

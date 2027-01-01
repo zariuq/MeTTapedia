@@ -32,7 +32,7 @@ open Syntax
 
 section Settled
 
-variable (language : LanguageDef) (decl : OrientationDecl)
+variable (language : LanguageDef.Source) (decl : OrientationDecl)
 
 mutual
   /-- **A settled term the walks see whole**, from `depth` binders: no action node but decorations, and
@@ -128,7 +128,7 @@ end Settled
 
 section Identity
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 mutual
   /-- **The walk of identities is the identity.** -/
@@ -234,7 +234,7 @@ end Identity
 
 section Settle
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 theorem settle_bvar (type : TypeExpr) (index : Nat) :
     settle language decl type (.bvar index) = .bvar index := by
@@ -568,7 +568,7 @@ end Settle
 
 section Authored
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- Instantiating the variable one level out by the payload, then the variable of the level by the
 datum: the module's two explicit substitutions, `depth` binders inside the body. -/
@@ -1101,7 +1101,7 @@ end Authored
 
 section KeepSettled
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 
 /-- The data and variable branches of a settledness step; leaves the structural branch with `settled`
 unfolded and `structural` for the walk's result. -/
@@ -1244,7 +1244,7 @@ end KeepSettled
 
 section AuthoredEquivariance
 
-variable {language : LanguageDef} {decl : OrientationDecl}
+variable {language : LanguageDef.Source} {decl : OrientationDecl}
 variable {G : Type} [Group G] {reading : DataReading decl G}
 
 /-- **A readable word has no variable letter.** -/

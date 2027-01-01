@@ -33,7 +33,7 @@ namespace Mettapedia.GSLT.LanguageDef.OracleRealization
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.OracleExtension
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The admitted declarations of a library. -/
 abbrev Admitted (library : AdmittedLibrary language) :=

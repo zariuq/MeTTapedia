@@ -21,7 +21,7 @@ import all Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
 /-!
 # Vibe-ITP presentation: the kernel as a calculus language definition
 
-The fixed kernel package is one `CalculusLanguageDef`: its `LanguageDef`
+The fixed kernel package is one `CalculusLanguageDef`: its `LanguageDef.Source`
 declares the data constructors of `Syntax` over one data sort, its judgments
 are the kernel judgments, and its rules are `kernelRules`.
 

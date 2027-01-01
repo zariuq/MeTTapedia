@@ -60,7 +60,7 @@ theorem OrderedContexts.permute {l head xs order} (checked : OrderedContexts l h
   obtain ⟨other,read,shuffled⟩ := List.perm_comp_forall₂ perm.symm typed
   exact ⟨g,found,other,read,distinct,(shuffled.map Focus.shape).trans word⟩
 
-theorem reordered_admission (l : LanguageDef) (head : String) (xs ys : List (List Focus.Mark)) (perm : xs.Perm ys) (o : Order) :
+theorem reordered_admission (l : LanguageDef.Source) (head : String) (xs ys : List (List Focus.Mark)) (perm : xs.Perm ys) (o : Order) :
     focusOrder l head xs = .ok o ↔ focusOrder l head ys = .ok o := by
   rw [focusOrder_iff,focusOrder_iff]
   exact and_congr_right (fun _ => ⟨(·.permute perm),(·.permute perm.symm)⟩)

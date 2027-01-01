@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open WellSorted (FreeTypeContext OpenPatternWellSorted)
 open EquationSemantics (BinderScope SortedBindings)
 
-variable {small large : LanguageDef}
+variable {small large : LanguageDef.Source}
 
 theorem scoped_of_terms_subset (terms : small.terms ⊆ large.terms) {metaContext : MetaContext}
     {bound : List TypeExpr} {p : Pattern} {ty : TypeExpr} (typed : ScopedHasType small metaContext bound p ty) :

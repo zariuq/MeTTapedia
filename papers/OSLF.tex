@@ -245,8 +245,14 @@ A language presentation supplies sorts, constructors with their binding
 structure, equations and directed rules. A rule can depend on other
 steps, a freshness condition or a relation supplied by the user. We fix
 the interpretation of these premises throughout a question. The Lean
-input is a \lean{MeTTaIL/Syntax}{LanguageDef} together with a
+source is a \lean{MeTTaIL/Syntax}{LanguageDef.Source} together with a
 \lean{MeTTaIL/Engine}{RelationEnv} for the external relations.
+On successful elaboration, \code{toCore} issues a
+\lean{MeTTaIL/CoreLanguageDef}{CoreLanguageDef} with resolved binders
+and ordered queries. A \href{\leanroot/GSLT/LanguageDef/Authoring.lean}{\code{LanguageDef L}}
+attaches the declarations of layer $L$ to a chosen base. A strategy can therefore
+refer to the rule positions of a checked core while leaving all of
+its possible steps available for analysis.
 
 \subsection{Steps in context}
 

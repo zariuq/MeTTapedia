@@ -122,7 +122,7 @@ def namedRewrite (R : Reading) (index : ℕ) (r : Rule Rows) : RewriteRule :=
 
 /-- **The presentation of a program under a reading**: the sorts of numerals, rows and stores; the row formers
 and the union of stores; no equations; one rewrite per rule whose guards hold. -/
-def presentWith (R : Reading) (rules : List (Rule Rows)) : LanguageDef where
+def presentWith (R : Reading) (rules : List (Rule Rows)) : LanguageDef.Source where
   name := "StepOfAProgram"
   types := ["Nat", "Row", "Store"]
   terms := rowFormers ++ [storeFormer]
@@ -130,7 +130,7 @@ def presentWith (R : Reading) (rules : List (Rule Rows)) : LanguageDef where
   rewrites := (rules.filter guardsHold).mapIdx fun index r => namedRewrite R index r
 
 /-- **The presentation of a program**, under the step's reading. -/
-abbrev present (rules : List (Rule Rows)) : LanguageDef := presentWith standard rules
+abbrev present (rules : List (Rule Rows)) : LanguageDef.Source := presentWith standard rules
 
 variable {R : Reading} {rules : List (Rule Rows)}
 

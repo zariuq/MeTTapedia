@@ -47,6 +47,8 @@ public import Mettapedia.Machines.ReceiptReachability
 public import Mettapedia.Machines.RunObservation
 public import Mettapedia.Machines.IdentityPressureSchedule
 public import Mettapedia.Machines.RefusalObservation
+public import Mettapedia.Machines.RepeatedCalls
+public import Mettapedia.Machines.SelfReadingTable
 public import Mettapedia.Machines.TraceObservationBoundary
 public import Mettapedia.Machines.OSLFConeBridge
 public import Mettapedia.Machines.SpaceServiceChecks
@@ -64,6 +66,8 @@ public import Mettapedia.Machines.NativeProviderPolicy
 public import Mettapedia.Machines.NativeProviderClaims
 public import Mettapedia.Machines.Kernel
 public import Mettapedia.Machines.VersionedValidation
+public import Mettapedia.Machines.MixedExecution
+public import Mettapedia.Machines.VariableCells
 public import Mettapedia.Machines.NameSupplies.Shares
 public import Mettapedia.Machines.NameSupplies.Pools
 public import Mettapedia.Machines.NameSupplies.SharedSupplies

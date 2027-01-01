@@ -144,7 +144,7 @@ variable (A : Language) (weights : List (WeightedRuleDecl V))
 
 def authored : GradedLanguageDef V := ⟨A.stage.language,weights⟩
 
-private theorem reads_occurrence {env : Engine.RelationEnv} {L : LanguageDef}
+private theorem reads_occurrence {env : Engine.RelationEnv} {L : LanguageDef.Source}
     {x i initial premises y p}
     (h : StepValid env L x (.rule i initial premises) y p) :
     ∃ r, L.rewrites[i]? = some r := by

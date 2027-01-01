@@ -46,7 +46,7 @@ structure Hit (O : Type) where
   state : State ClosedValues.T O
   derivation : Option ReferenceStep.Witness := none
 
-variable {l : LanguageDef} {j : Fin l.rewrites.length} {ty : TypeExpr}
+variable {l : LanguageDef.Source} {j : Fin l.rewrites.length} {ty : TypeExpr}
 
 def captureConvention (r : RewriteRule) : Bool :=
   ReferenceStep.leftByCapture r && ReferenceStep.readsByCapture r
@@ -78,7 +78,7 @@ def captures (r : RewriteRule) (ports : List Path) : Bool :=
 
 inductive Route where | literal | scoped | firstOrder | captureSubstitution | stepPremises deriving DecidableEq, BEq, Repr
 
-inductive Plan (l : LanguageDef) (j : Fin l.rewrites.length) (ty : TypeExpr) where
+inductive Plan (l : LanguageDef.Source) (j : Fin l.rewrites.length) (ty : TypeExpr) where
   | literal (lhs rhs : Term (signatureOf l) [] ty)
   | scoped (code : EvaluationAuthoredScopedRule.Program l j ty)
   | firstOrder (input : AuthoredSchema l j .left ty) (output : AuthoredOutputSchema l j .right ty)
@@ -102,13 +102,13 @@ def Plan.symbols : Plan l j ty → List Nat
   | .firstOrder a b | .captureSubstitution a b _ => EvaluationScopedSchemaTerms.symbols (toFamily a.compiled.term) ++
       EvaluationScopedSchemaTerms.symbols (toFamily (EvaluationAuthoredScopedRule.outputTerm a b))
 
-def literalSides? (l : LanguageDef) (r : RewriteRule) (ty : TypeExpr) := do
+def literalSides? (l : LanguageDef.Source) (r : RewriteRule) (ty : TypeExpr) := do
   guard (ordinary r && (freeVars r.left).isEmpty)
   let a ← WorldObjects.object? l ty r.left
   let b ← WorldObjects.object? l ty r.right
   return (a,b)
 
-def prepare (l : LanguageDef) (j : Fin l.rewrites.length) (ty : TypeExpr) : Except EvaluationAuthoredScopedRule.Refusal (Plan l j ty) :=
+def prepare (l : LanguageDef.Source) (j : Fin l.rewrites.length) (ty : TypeExpr) : Except EvaluationAuthoredScopedRule.Refusal (Plan l j ty) :=
   let r := l.rewrites.get j
   if r.premises = [] then
     match literalSides? l r ty with
@@ -127,16 +127,16 @@ def prepare (l : LanguageDef) (j : Fin l.rewrites.length) (ty : TypeExpr) : Exce
     | some qs => .ok (.stepPremises qs (EvaluationPremiseMachine.table l))
     | none => .error .premises
 
-structure Row (l : LanguageDef) where
+structure Row (l : LanguageDef.Source) where
   ordinal : Fin l.rewrites.length
   sort : TypeExpr
   plan : Plan l ordinal sort
 
-def buildRow (l : LanguageDef) (j : Fin l.rewrites.length) (t : TypeExpr) : Except BuildError (Row l) :=
+def buildRow (l : LanguageDef.Source) (j : Fin l.rewrites.length) (t : TypeExpr) : Except BuildError (Row l) :=
   ((prepare l j t).mapError (.row j t)).map fun plan => ⟨j,t,plan⟩
 
-def atSorts (l : LanguageDef) := scanSorts l (buildRow l)
-def buildRows (l : LanguageDef) := scanRows l (atSorts l)
+def atSorts (l : LanguageDef.Source) := scanSorts l (buildRow l)
+def buildRows (l : LanguageDef.Source) := scanRows l (atSorts l)
 
 structure Compiled where
   machine : Control.AuthoredEvaluation.RecursiveSearch.Search
@@ -179,7 +179,7 @@ theorem literal_fires {store : Store O} {k : EquationStore Tree} {can : Write O 
   exact CollectionPublication.putLiteral store k can RulePositions.anywhere _ old made (by rfl)
     dst out ((consistent_iff k).mp valid) live (by simpa [RulePositions.anywhere_exact] using read) edit grant
 
-abbrev ObjectFamily (l : LanguageDef) := EvaluationScopedSchemaTerms.Family (signatureOf l) ([] : WorldObjects.Metas l)
+abbrev ObjectFamily (l : LanguageDef.Source) := EvaluationScopedSchemaTerms.Family (signatureOf l) ([] : WorldObjects.Metas l)
 
 /-- The selected object has no metavariables, so its readback is total. -/
 def readObject {Γ : List TypeExpr} {s : TypeExpr} (v : Term (ObjectFamily l) Γ s) : Pattern :=
@@ -219,12 +219,12 @@ def publishTargets (ordinal : Nat) (sort : TypeExpr) (targets : Pattern → List
 def literalTargets {sort : TypeExpr} (a b : Term (signatureOf l) [] sort) (f : Pattern) :=
   if erase a = f then [b] else []
 
-def constructorTargets (l : LanguageDef) (sort : TypeExpr) (r : RewriteRule) (focus : Pattern) :=
+def constructorTargets (l : LanguageDef.Source) (sort : TypeExpr) (r : RewriteRule) (focus : Pattern) :=
   (EvaluationStoredEquation.instances r.left r.right focus).filterMap fun candidate => WorldObjects.object? l sort candidate.2
 
 /-- Instantiate every output use with the same matched bindings. Substitution
 beneath or out of a binder uses the capture depth of that name in this rule. -/
-def captureTargets (l : LanguageDef) (sort : TypeExpr) (r : RewriteRule) (focus : Pattern) :=
+def captureTargets (l : LanguageDef.Source) (sort : TypeExpr) (r : RewriteRule) (focus : Pattern) :=
   (Match.matchPattern r.left focus).filterMap fun bindings =>
     WorldObjects.object? l sort (Match.applyBindingsScoped (ReferenceStep.captureSites r) bindings 0 r.right)
 

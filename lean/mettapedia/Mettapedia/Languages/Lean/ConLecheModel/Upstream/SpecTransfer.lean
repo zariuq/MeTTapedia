@@ -644,13 +644,13 @@ theorem extendS {pg : ProjGuardPolicy} {fuel : Nat} {all : List Check.Decl}
           (Check.Decl.envs ds (Check.envOf rcis q, eqs)).2
   | [], _, _, _, _, _, _, hh, hc, _, _, _ => ⟨hh, hc⟩
   | d :: ds, rcis, q, eqs, eqL, hsub, hrc, hh, hc0, hnu, hL, h => by
-    rw [Check.checkDecls, Bool.and_eq_true] at h
+    rw [Check.checkDecls, Bool.and_eq_true, Bool.and_eq_true] at h
     have hd : d ∈ all := hsub d List.mem_cons_self
     have hmut : ∀ U s defs, d ≠ .mutualDecl U s defs := by
       rintro U s defs rfl
-      have h1 := h.1
+      have h1 := h.1.1
       cases s <;> simp [Check.checkDecl, Check.safetyAllowedB, AxiomPolicy.standard] at h1
-    have step := Check.checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1
+    have step := Check.checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1.1 h.1.2
     have hcl : ∀ {c ci}, (d.env (Check.envOf rcis q)).lookup c = some ci →
         (Check.envOf rcis q).lookup c = none → ¬ IsTypeOrCtor ci →
           ConLeche.ModelOf model (readCL ci) := by

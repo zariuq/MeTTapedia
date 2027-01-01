@@ -29,7 +29,7 @@ open OpenTypingSearch (Test)
 open OpenTypingSearch.Test (exactTest known impossible among)
 open CollectionSearch (carrier declaredUnit)
 
-variable (l : Syntax.LanguageDef) (i : Judgment) (t : TypeExpr)
+variable (l : Syntax.LanguageDef.Source) (i : Judgment) (t : TypeExpr)
   (c : String) (k : CollType) (xs : List Pattern) (n : Nat)
 
 def fields : FormationOptions (application l i t c xs n) := by

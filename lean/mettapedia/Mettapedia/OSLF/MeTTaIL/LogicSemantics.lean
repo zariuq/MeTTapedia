@@ -59,9 +59,9 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.Logic.LP
 open Mettapedia.GSLT.LanguageDef.LogicExtension
 
-/-! ## Section 1: The LanguageDef LP Signature -/
+/-! ## Section 1: The LanguageDef.Source LP Signature -/
 
-/-- String-based function-free LP signature for LanguageDef logic rules.
+/-- String-based function-free LP signature for LanguageDef.Source logic rules.
 
     - Constants = String (Pattern constructor names, lexical items)
     - Variables = String (from rule typeContext)
@@ -69,7 +69,7 @@ open Mettapedia.GSLT.LanguageDef.LogicExtension
     - Functions = Empty (Datalog = function-free)
 
     The relation arity is set to 0 here because LP.Core requires
-    a fixed arity per relation symbol, but LanguageDef uses dynamic
+    a fixed arity per relation symbol, but LanguageDef.Source uses dynamic
     List-based arguments. The bridge handles arity checking per-clause. -/
 def langDefLPSig : LPSignature where
   constants := String
@@ -101,7 +101,7 @@ def arityDefLPSig : LPSignature where
   functionSymbols := Empty
   functionArity := Empty.elim
 
-/-- The arity-preserving LanguageDef LP signature is function-free. -/
+/-- The arity-preserving LanguageDef.Source LP signature is function-free. -/
 theorem arityDef_logic_functionFree :
     arityDefLPSig.isFunctionFree :=
   Empty.instIsEmpty
@@ -185,11 +185,11 @@ def extractDatalogClauses (program : LogicProgram) : List DatalogClause :=
 def extractRelationDecls (program : LogicProgram) : List LogicRelationDecl :=
   program.relationDeclarations
 
-/-- Arity-preserving LP program extracted from LanguageDef Datalog clauses. -/
+/-- Arity-preserving LP program extracted from LanguageDef.Source Datalog clauses. -/
 def langDefArityProgram (program : LogicProgram) : Program arityDefLPSig :=
   (extractDatalogClauses program).map datalogClauseToArityLPClause
 
-/-- Arity-preserving LP knowledge base for LanguageDef logic.  Facts are kept as
+/-- Arity-preserving LP knowledge base for LanguageDef.Source logic.  Facts are kept as
     empty-body clauses in `prog`, so `db` remains empty. -/
 def langDefArityKnowledgeBase (program : LogicProgram) :
     KnowledgeBase arityDefLPSig where
@@ -1552,7 +1552,7 @@ theorem logicDatalogRelationEnv_tuples_allNullaryConst
   rw [mem_logicDatalogRelationEnv_tuples_iff] at h
   exact datalogClosureTuples_allNullaryConst program (rel, tuple) h
 
-/-- Check if all Datalog clauses in a LanguageDef are safe. -/
+/-- Check if all Datalog clauses in a LanguageDef.Source are safe. -/
 def allClausesSafe (program : LogicProgram) : Bool :=
   (extractDatalogClauses program).all DatalogClause.isSafe
 
@@ -1563,8 +1563,8 @@ def unsafeVariableFactClause : DatalogClause :=
     head := { rel := "unsafeAny", args := [.var "X"] }
     body := [] }
 
-def unsafeVariableFactBase : LanguageDef :=
-  { LanguageDef.empty "UnsafeVariableFact" with
+def unsafeVariableFactBase : LanguageDef.Source :=
+  { LanguageDef.Source.empty "UnsafeVariableFact" with
     types := [TypeDecl.plain "Obj"] }
 
 def unsafeVariableFactProgram : LogicProgram :=
@@ -1614,7 +1614,7 @@ def allRelationsDeclared (program : LogicProgram) : Bool :=
 
 /-! ## Section 5: Semantic characterization
 
-The key theorem: typed Datalog rules in a LanguageDef have a unique
+The key theorem: typed Datalog rules in a LanguageDef.Source have a unique
 minimal model (the least Herbrand model), provided:
 - All clauses are safe (range-restricted)
 - All relations are declared
@@ -1626,11 +1626,11 @@ The LP.Core infrastructure provides:
 - `leastHerbrandModel_fixpoint`: the model IS a fixpoint of T_P
 - `leastHerbrandModel_least`: it's the SMALLEST model
 
-These theorems compose with the bridge to give LanguageDef logic
+These theorems compose with the bridge to give LanguageDef.Source logic
 rules a model-theoretic target. Executable closure equivalence is tracked
 separately above. -/
 
-/-- The semantic claim: any LanguageDef with well-formed typed Datalog rules
+/-- The semantic claim: any LanguageDef.Source with well-formed typed Datalog rules
     has a unique minimal model characterized by LP.Core's T_P fixpoint.
     This is inherited from LP.Semantics and requires no new proof work —
     the bridge maps DatalogClause to LP.Clause, and the LP theorems apply. -/

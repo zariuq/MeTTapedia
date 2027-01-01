@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Objects
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern TypeExpr)
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType)
 open OpenTypingSearch (Test)
@@ -120,7 +120,7 @@ def checkAt (h : Advice) (ts : List TypeExpr) (p : Pattern) (u : TypeExpr) :
   | none => .impossible (by rintro ⟨d,seen,_⟩; rw [found] at seen; contradiction)
   | some d => (find e d.2 p u h).via (by simp [Formable,found])
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 def typing (ts : List TypeExpr) (p : Pattern) (u : TypeExpr) :=
   HasType l .empty ts p u ∧ Formable e Γ domain ts p u

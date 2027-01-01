@@ -22,14 +22,14 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 def fields (head : String) (ps qs : List TermParam) : Except String (FieldIso ps qs) :=
   (inferFields ps qs).elim (.error s!"no unambiguous parameter-preserving field layout for {head}") .ok
 
-def marks {α : Type} (src dst : LanguageDef) (row : String × List α) : Except String (String × List α) := do
+def marks {α : Type} (src dst : LanguageDef.Source) (row : String × List α) : Except String (String × List α) := do
   let ps ← parameters src row.1
   let qs ← parameters dst row.1
   let f ← fields row.1 ps qs
   let moved ← (reorder f.slots row.2).elim (.error s!"field count does not match {row.1}") .ok
   return (row.1,moved)
 
-theorem marks_iff {α : Type} {src dst : LanguageDef} {h : String} {xs : List α} {out : String × List α} :
+theorem marks_iff {α : Type} {src dst : LanguageDef.Source} {h : String} {xs : List α} {out : String × List α} :
     marks src dst (h,xs) = .ok out ↔ ∃ (ps qs : List TermParam) (f : FieldIso ps qs),
       parameters src h = .ok ps ∧ parameters dst h = .ok qs ∧ inferFields ps qs = some f ∧
       out.1 = h ∧ xs.length = ps.length ∧ out.2.length = qs.length ∧
@@ -56,12 +56,12 @@ theorem marks_iff {α : Type} {src dst : LanguageDef} {h : String} {xs : List α
           simp [marks,a,b,fields,f,r,Option.elim,bind,Except.bind,pure,Except.pure,← eq]
           exact fun _ => eq_comm
 
-theorem marks_id {α : Type} {src : LanguageDef} {h : String} {ps : List TermParam} (xs : List α)
+theorem marks_id {α : Type} {src : LanguageDef.Source} {h : String} {ps : List TermParam} (xs : List α)
     (read : parameters src h = .ok ps) (arity : xs.length = ps.length) :
     marks src src (h,xs) = .ok (h,xs) :=
   marks_iff.mpr ⟨ps,ps,FieldIso.id ps,read,read,inferFields_id _,rfl,arity,arity,fun _ => rfl⟩
 
-theorem marks_comp {α : Type} {a b c : LanguageDef} {h k m : String} {xs ys zs : List α}
+theorem marks_comp {α : Type} {a b c : LanguageDef.Source} {h k m : String} {xs ys zs : List α}
     (first : marks a b (h,xs) = .ok (k,ys)) (second : marks b c (k,ys) = .ok (m,zs)) :
     marks a c (h,xs) = .ok (m,zs) := by
   obtain ⟨ps,qs,f,left,mid,one,rfl,n,_,forward⟩ := marks_iff.mp first
@@ -73,26 +73,26 @@ theorem marks_comp {α : Type} {a b c : LanguageDef} {h k m : String} {xs ys zs 
 
 /-- At every corresponding field, the independent reader on each side
 discovers exactly the same obligation to evaluate a child. -/
-theorem required_iff {src dst : LanguageDef} {h : String} {xs ys : List Bool} {a b : Order}
+theorem required_iff {src dst : LanguageDef.Source} {h : String} {xs ys : List Bool} {a b : Order}
     (moved : marks src dst (h,xs) = .ok (h,ys)) (left : ValueRow src (h,xs) a) (right : ValueRow dst (h,ys) b) :
     ∃ (ps qs : List TermParam) (f : FieldIso ps qs), parameters src h = .ok ps ∧ parameters dst h = .ok qs ∧
       inferFields ps qs = some f ∧ ∀ i : Fin ps.length, (f.slots i).val ∈ b.positions ↔ i.val ∈ a.positions := by
   obtain ⟨ps,qs,f,one,two,found,_,_,_,slots⟩ := marks_iff.mp moved
   exact ⟨ps,qs,f,one,two,found,fun i => by rw [value_required right,value_required left,slots i]⟩
 
-def checkNamed (src dst : LanguageDef) (row : String × List String) : Except String Unit := do
+def checkNamed (src dst : LanguageDef.Source) (row : String × List String) : Except String Unit := do
   let ps ← parameters src row.1
   let qs ← parameters dst row.1
   let _ ← fields row.1 ps qs
 
-def checked (target : String) (l : LanguageDef) (b : StrategyBlock) : Except String Unit := do
+def checked (target : String) (l : LanguageDef.Source) (b : StrategyBlock) : Except String Unit := do
   let code ← readCode target l b
   code.checkScope l
   code.checkOrders l
 
 /-- Return a printable, module-local strategy for a changed signature. The
 source and target guest rewrite tables are independently qualified on compilation. -/
-def transportBlock (source target : String) (src dst : LanguageDef) (block : StrategyBlock) : Except String StrategyBlock := do
+def transportBlock (source target : String) (src dst : LanguageDef.Source) (block : StrategyBlock) : Except String StrategyBlock := do
   checked source src block
   let values ← block.patterns.mapM (marks src dst)
   let body ← match block.directives with

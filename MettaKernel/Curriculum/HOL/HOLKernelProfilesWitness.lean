@@ -3,17 +3,16 @@ import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
 /-!
 # HOL Kernel Profile Witnesses
 
-These checks exercise the new HOL kernel profiles through the OSLF
-LanguageDef reducer.  They are deliberately narrow: the current pipeline
-consumes rewrite rules plus relation tuples induced from finite Datalog closure
-over `LanguageDef.logic`.  Proof-checker adequacy remains an open obligation
-recorded in the NTT claim tracker.
+The HOL4 and HOL Light profiles use root rewrites with side conditions
+from the admitted logic layer. The checks compare the resulting terms
+and test the supplied proof articles, including negative examples.
+Article consistency alone does not establish proof-checker adequacy.
 -/
 
 namespace Mettapedia.MettaKernel.Curriculum.HOLKernelProfilesWitness
 
 open Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
-open Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction
 
 #guard
     hol4LogicRelationEnv.tuples "isBool" [A] == [[A], [B], [AndAA]]
@@ -22,67 +21,67 @@ open Mettapedia.OSLF.MeTTaIL.Engine
     hol4NoLogicRelationEnv.tuples "isBool" [A] == []
 
 #guard
-    rewriteWithContextWithPremisesUsing hol4LogicRelationEnv hol4LcfKernel hol4DischWitness ==
+    rewriteStepWithPremisesUsing hol4LogicRelationEnv hol4LcfKernel hol4DischWitness ==
       [hol4DischResult]
 
 #guard
-    rewriteWithContextWithPremisesUsing hol4NoLogicRelationEnv hol4NoLogic hol4DischWitness ==
+    rewriteStepWithPremisesUsing hol4NoLogicRelationEnv hol4NoLogic hol4DischWitness ==
       []
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel hol4DischWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel hol4DischWitness ==
       []
 
 #guard
-    rewriteWithContextWithPremisesUsing hol4LogicRelationEnv hol4LcfKernel hol4MPWitness ==
+    rewriteStepWithPremisesUsing hol4LogicRelationEnv hol4LcfKernel hol4MPWitness ==
       [hol4MPResult]
 
 #guard
-    rewriteWithContextWithPremisesUsing hol4LogicRelationEnv hol4LcfKernel hol4BadMPWitness ==
+    rewriteStepWithPremisesUsing hol4LogicRelationEnv hol4LcfKernel hol4BadMPWitness ==
       []
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel hol4MPWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel hol4MPWitness ==
       []
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightReflWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightReflWitness ==
       [holLightReflResult]
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightBadEqMPWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightBadEqMPWitness ==
       []
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightAssumeAWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightAssumeAWitness ==
       [holLightAssumeAResult]
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightConjAAWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightConjAAWitness ==
       [holLightConjAAResult]
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightConjunct1AAWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightConjunct1AAWitness ==
       [holLightConjunct1AAResult]
 
 #guard
-    (rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
+    (rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
       holLightDischAACoreWitness).contains holLightDischAACoreResult
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightImpDefAAWitness ==
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel holLightImpDefAAWitness ==
       [holLightImpDefAAResult]
 
 #guard
-    (rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
+    (rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
       holLightSelfImpWitness).contains holLightSelfImpResult
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
       holLightPrimitiveDischShortcutWitness == []
 
 #guard
-    rewriteWithContextWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
+    rewriteStepWithPremisesUsing holLightLogicRelationEnv holLightEqKernel
       holLightBadSelfImpWitness == []
 
 #guard
@@ -108,7 +107,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
     checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 6
       holLightBadSelfImpArticle == false
 
-#guard Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.validate holLightEqKernel == []
-#guard Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.validate hol4LcfKernel == []
+#guard Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.validate holLightEqKernel == []
+#guard Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source.validate hol4LcfKernel == []
 
 end Mettapedia.MettaKernel.Curriculum.HOLKernelProfilesWitness

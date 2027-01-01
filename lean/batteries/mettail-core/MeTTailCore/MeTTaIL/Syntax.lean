@@ -193,7 +193,7 @@ end Pattern
 
 These produce JSON matching the Rust `PatternNode` / `PremiseNode` enums
 which use `#[serde(tag = "kind", rename_all = "snake_case")]`.
-The format is language-agnostic — any `LanguageDef` can use it. -/
+The format is language-agnostic — any `RuntimeGrammar` can use it. -/
 
 mutual
   @[expose] def Pattern.renderJson : Pattern → String
@@ -269,12 +269,14 @@ structure RewriteRule where
 derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.RewriteRule
 deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.RewriteRule
 
-structure LanguageDef where
+/-- The runtime grammar stores sort names and the rules used by this engine.
+A value alone supplies no evidence of binding or type checking. -/
+structure RuntimeGrammar where
   name : String
   types : List String
   terms : List GrammarRule
   equations : List Equation
   rewrites : List RewriteRule
-derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.LanguageDef
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.RuntimeGrammar
 
 end MeTTailCore.MeTTaIL.Syntax

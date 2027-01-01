@@ -28,7 +28,7 @@ open Mettapedia.OSLF.Binding.ResultSortedScopedFreeModel
 
 /-- A raw sort-context judgment admits some common authored endpoint sort.
 The selected sort remains explicit in the result-sorted source tree. -/
-def SomeEndpointsHaveType (language : LanguageDef)
+def SomeEndpointsHaveType (language : LanguageDef.Source)
     (free : FreeTypeContext)
     (judgment : SortIndexedScopedOperationalPresentation.Judgment) : Prop :=
   ∃ resultType,
@@ -40,7 +40,7 @@ typing, possibly at a different result sort from its parent. The proof
 recurses over complete trees; the parent shape alone does not certify the
 premise results. -/
 theorem eraseTree_allNodesHaveType
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (free : FreeTypeContext)
     (judgment : ResultSortedScopedOperationalPresentation.Judgment)
     (tree : (presentation relEnv language free).Derivation () judgment) :

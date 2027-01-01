@@ -36,7 +36,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- The authored module, elaborated: its computed data, checked against the elaboration by the kernel
 (`authored_loaded`), so that the executions below evaluate the rules and not the elaboration. -/
-def authored : LanguageDef := module_language_view% MicromathKernel.language.toOption
+def authored : LanguageDef.Source := module_language_view% MicromathKernel.language.toOption
 
 theorem authored_loaded : MicromathKernel.language.toOption = some authored := by decide +kernel
 def sub1 : RewriteRule := authored.rewrites[3]'(by decide)

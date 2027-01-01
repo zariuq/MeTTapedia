@@ -16,7 +16,7 @@ public import Mettapedia.OSLF.MeTTaIL.QuoteDropReflective
 @[expose] public section
 
 /-!
-# Rho `LanguageDef` semantic adequacy
+# Rho `LanguageDef.Source` semantic adequacy
 
 The strict-core rho calculus is authored once as `rhoCalc`.  This file checks
 the reflective COMM declaration and relates its compiled right-hand side to

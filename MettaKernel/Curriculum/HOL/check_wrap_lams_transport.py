@@ -131,7 +131,7 @@ def main():
     parser.add_argument("--cetta", type=Path, required=True, help="CeTTa binary to cross-check")
     parser.add_argument("--hol-light", type=Path, default=WORKSPACE / "repos/hol-light")
     parser.add_argument("--s2n", type=Path, default=WORKSPACE / "repos/s2n-bignum")
-    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE / "hyperon/cetta-megalodon-source-20261104",
+    parser.add_argument("--cetta-source", type=Path, default=WORKSPACE / "hyperon/lean-arena",
                         help="source for the primitive kernel linked to each Lean occurrence evaluator")
     parser.add_argument("--full-proof", type=Path, help="override the packaged full machine HOLR (raw or zstd)")
     parser.add_argument("--hol-max-depth", type=int, default=32768,

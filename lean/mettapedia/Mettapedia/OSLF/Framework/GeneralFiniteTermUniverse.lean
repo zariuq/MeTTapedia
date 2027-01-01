@@ -52,11 +52,11 @@ def fromPatterns (patterns : List Pattern) : Alphabet where
   freeNames := (patterns.flatMap Pattern.freeFvarNames).eraseDups
   arities := (patterns.flatMap arities).eraseDups
 
-def languagePatterns (language : LanguageDef) : List Pattern :=
+def languagePatterns (language : LanguageDef.Source) : List Pattern :=
   language.equations.flatMap (fun equation => [equation.left, equation.right]) ++
     language.rewrites.flatMap (fun rule => [rule.left, rule.right])
 
-def alphabet (language : LanguageDef) (source : Pattern) (providerTerms : List Pattern) : Alphabet :=
+def alphabet (language : LanguageDef.Source) (source : Pattern) (providerTerms : List Pattern) : Alphabet :=
   fromPatterns (source :: (languagePatterns language ++ providerTerms))
 
 def Supported (alphabet : Alphabet) (pattern : Pattern) : Prop :=
@@ -75,7 +75,7 @@ theorem supported_fromPatterns (patterns : List Pattern) (pattern : Pattern)
   · intro arity occurs
     exact List.mem_eraseDups.mpr (List.mem_flatMap.mpr ⟨pattern, member, occurs⟩)
 
-theorem source_supported (language : LanguageDef) (source : Pattern) (providerTerms : List Pattern) :
+theorem source_supported (language : LanguageDef.Source) (source : Pattern) (providerTerms : List Pattern) :
     Supported (alphabet language source providerTerms) source :=
   supported_fromPatterns _ source (by simp)
 
@@ -369,12 +369,12 @@ theorem scoped_indices (alphabet : Alphabet) (pattern : Pattern) (depth budget :
 /-- The final filter constructs the actual sorted finite carrier. Failed
 sorting contributes no term, and completeness uses the independent typing
 judgment and the earned checker theorem. -/
-def typedUniverse (alphabet : Alphabet) (indexBound budget : Nat) (language : LanguageDef)
+def typedUniverse (alphabet : Alphabet) (indexBound budget : Nat) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr) : List Pattern :=
   (terms alphabet indexBound budget).filter fun pattern =>
     decide (nodes pattern ≤ budget) && checkOpenPatternWellSorted language free bound expected pattern
 
-theorem typedUniverse_sound (alphabet : Alphabet) (indexBound budget : Nat) (language : LanguageDef)
+theorem typedUniverse_sound (alphabet : Alphabet) (indexBound budget : Nat) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern)
     (member : pattern ∈ typedUniverse alphabet indexBound budget language free bound expected) :
     nodes pattern ≤ budget ∧ OpenPatternWellSorted language free bound expected pattern := by
@@ -382,7 +382,7 @@ theorem typedUniverse_sound (alphabet : Alphabet) (indexBound budget : Nat) (lan
   simp only [Bool.and_eq_true, decide_eq_true_eq] at checks
   exact ⟨checks.1, checkOpenPatternWellSorted_sound checks.2⟩
 
-theorem typedUniverse_complete (alphabet : Alphabet) (indexBound budget : Nat) (language : LanguageDef)
+theorem typedUniverse_complete (alphabet : Alphabet) (indexBound budget : Nat) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern)
     (typed : OpenPatternWellSorted language free bound expected pattern)
     (small : nodes pattern ≤ budget) (support : Supported alphabet pattern)
@@ -392,13 +392,13 @@ theorem typedUniverse_complete (alphabet : Alphabet) (indexBound budget : Nat) (
   refine ⟨terms_complete alphabet indexBound pattern budget small support indices typed.2.1 typed.2.2.1, ?_⟩
   simp only [small, decide_true, checkOpenPatternWellSorted_complete typed, Bool.and_self]
 
-def sourceUniverse (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+def sourceUniverse (language : LanguageDef.Source) (free : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (providerTerms : List Pattern) : List Pattern :=
   let symbols := alphabet language source providerTerms
   typedUniverse symbols (bound.length + nodes source * (maximumArity symbols + 1))
     (nodes source) language free bound expected
 
-theorem sourceUniverse_contains_source (language : LanguageDef) (free : FreeTypeContext)
+theorem sourceUniverse_contains_source (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) (providerTerms : List Pattern)
     (typed : OpenPatternWellSorted language free bound expected source) :
     source ∈ sourceUniverse language free bound expected source providerTerms := by

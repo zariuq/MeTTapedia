@@ -46,7 +46,7 @@ open Mettapedia.GSLT.EnumerableSteps
 
 /-- **The GSLT of the fixed-input, one-pass reading**: patterns modulo its equations, and its reference steps between
 equivalent representatives. -/
-def theoryOf (relEnv : RelationEnv) (language : LanguageDef) : GSLT.{0} where
+def theoryOf (relEnv : RelationEnv) (language : LanguageDef.Source) : GSLT.{0} where
   Term := Pattern
   equations := Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.equivalentSetoid relEnv language
   rewrites := Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.StepModulo relEnv language
@@ -59,12 +59,12 @@ def theoryOf (relEnv : RelationEnv) (language : LanguageDef) : GSLT.{0} where
     exact ⟨redex, contractum, before, step, Relation.EqvGen.trans _ _ _ after same⟩
 
 /-- **A language without equations presents equality**, so its theory is a rewriting system. -/
-theorem equationFree {relEnv : RelationEnv} {language : LanguageDef} (free : language.isEquationFree = true) :
+theorem equationFree {relEnv : RelationEnv} {language : LanguageDef.Source} (free : language.isEquationFree = true) :
     Reducts.EquationFree ⟨theoryOf relEnv language⟩ := fun _ _ equivalent =>
   (equivalent_iff_eq_of_isEquationFree (relEnv := relEnv) free).mp equivalent
 
 /-- The steps of a language without equations are its reference steps. -/
-theorem stepModulo_iff_step {relEnv : RelationEnv} {language : LanguageDef} (free : language.isEquationFree = true)
+theorem stepModulo_iff_step {relEnv : RelationEnv} {language : LanguageDef.Source} (free : language.isEquationFree = true)
     {source target : Pattern} : OnePass.StepModulo relEnv language source target ↔ Fixed.Step relEnv language source target := by
   constructor
   · rintro ⟨redex, contractum, before, step, after⟩
@@ -74,7 +74,7 @@ theorem stepModulo_iff_step {relEnv : RelationEnv} {language : LanguageDef} (fre
   · exact fun step => ⟨source, target, Relation.EqvGen.refl _, step, Relation.EqvGen.refl _⟩
 
 /-- **A language without rules has no steps.** -/
-theorem stepFree {relEnv : RelationEnv} {language : LanguageDef} (noRules : language.rewrites = []) :
+theorem stepFree {relEnv : RelationEnv} {language : LanguageDef.Source} (noRules : language.rewrites = []) :
     StaticPart.StepFree ⟨theoryOf relEnv language⟩ := by
   rintro _ _ ⟨_, _, _, ⟨_, valid⟩, _⟩
   cases valid with
@@ -90,7 +90,7 @@ def asksStep : Premise → Bool
   | _ => false
 
 /-- No premise of any rule asks the step. -/
-def NoStepPremises (language : LanguageDef) : Prop :=
+def NoStepPremises (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, ∀ premise ∈ rule.premises, asksStep premise = false
 
 theorem questionsOf_eq_nil (sites : Pattern) :
@@ -108,7 +108,7 @@ theorem questionsOf_eq_nil (sites : Pattern) :
           rw [List.flatMap_eq_nil_iff]
           exact fun element _ => questionsOf_eq_nil (bodySites sites collection parameter) body _ asks
 
-theorem premisesAtUsing_irrelevant (relEnv : RelationEnv) (language : LanguageDef)
+theorem premisesAtUsing_irrelevant (relEnv : RelationEnv) (language : LanguageDef.Source)
     (recursive other : Pattern → List (Witness × Pattern)) (sites : Pattern) :
     ∀ (premises : List Premise) (bindings : Bindings), (∀ premise ∈ premises, asksStep premise = false) →
       premisesAtUsing relEnv language recursive sites bindings premises =
@@ -127,7 +127,7 @@ theorem premisesAtUsing_irrelevant (relEnv : RelationEnv) (language : LanguageDe
         (fun premise inside => quiet premise (List.mem_cons_of_mem _ inside))]
 
 /-- Without step premises, one rule layer lists every step. -/
-theorem stepsAt_succ_eq_one {relEnv : RelationEnv} {language : LanguageDef} (quiet : NoStepPremises language)
+theorem stepsAt_succ_eq_one {relEnv : RelationEnv} {language : LanguageDef.Source} (quiet : NoStepPremises language)
     (k : ℕ) (source : Pattern) : stepsAt relEnv language (k + 1) source = stepsAt relEnv language 1 source := by
   simp only [stepsAt]
   refine List.flatMap_congr fun index _ => ?_
@@ -142,7 +142,7 @@ theorem stepsAt_succ_eq_one {relEnv : RelationEnv} {language : LanguageDef} (qui
 
 /-- **A language whose premises never ask the step has computable successor lists.** -/
 theorem successors_of_noStepPremises (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) (quiet : NoStepPremises language) :
+    (language : LanguageDef.Source) (quiet : NoStepPremises language) :
     ComputableSuccessors (referenceTheory relEnv language) := by
   refine ⟨fun source => (stepsAt relEnv language 1 source).map Prod.snd,
     (CodeComputable.list_map ((stepsAt_computable relEnv language relations).comp
@@ -162,7 +162,7 @@ theorem successors_of_noStepPremises (relEnv : RelationEnv) (relations : CodeCom
 
 /-- **A language whose premises never ask the step has decidable steps.** -/
 theorem decidable_of_noStepPremises (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) (quiet : NoStepPremises language) : DecidableSteps (referenceTheory relEnv language) :=
+    (language : LanguageDef.Source) (quiet : NoStepPremises language) : DecidableSteps (referenceTheory relEnv language) :=
   (successors_of_noStepPremises relEnv relations language quiet).decidable
     Mettapedia.OSLF.MeTTaIL.PatternCode.patternCode_injective'
 
@@ -174,7 +174,7 @@ open Mettapedia.GSLT.LanguageDef.PartialRecursive (num)
 
 /-- **Some language has steps that are not decidable**: one that steps a numeral to the inputs on which
 the code it numbers halts. -/
-theorem undecidable_steps : ∃ language : LanguageDef, ¬ DecidableSteps (referenceTheory RelationEnv.empty language) := by
+theorem undecidable_steps : ∃ language : LanguageDef.Source, ¬ DecidableSteps (referenceTheory RelationEnv.empty language) := by
   have enumerable : REPred fun p : ℕ × ℕ => ((Denumerable.ofNat Code p.1).eval p.2).Dom :=
     (Code.eval_part.comp ((Computable.ofNat Code).comp Computable.fst) Computable.snd).dom_re
   obtain ⟨language, steps⟩ :=

@@ -45,13 +45,13 @@ open Mettapedia.GSLT.Readers.TokenProfile
 #module_file "../../../../../../metta/gslt/module/readers/metamath/MetamathSyntax.module"
 
 /-- The grammar the `.module` elaborates to. -/
-def grammar? : Option LanguageDef := MetamathSyntax.language.toOption
+def grammar? : Option LanguageDef.Source := MetamathSyntax.language.toOption
 
-def grammar : LanguageDef := grammar?.get (by decide +kernel)
+def grammar : LanguageDef.Source := grammar?.get (by decide +kernel)
 
 theorem grammar_elaborated : grammar? = some grammar := (Option.some_get _).symm
 
-def source : LanguageDef := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
+def source : LanguageDef.Source := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
 
 theorem grammar_types : grammar.types = source.types := by decide +kernel
 

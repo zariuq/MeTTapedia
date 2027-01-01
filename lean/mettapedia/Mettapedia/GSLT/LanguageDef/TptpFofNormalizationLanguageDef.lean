@@ -300,7 +300,7 @@ it does not redeclare either its source or target carrier. -/
 def terms : List GrammarRule :=
   TptpFofNnfLanguageDef.language.terms ++ normalizationTerms
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TPTPFOFNormalization"
   types := TptpFofNnfLanguageDef.language.types ++
     [("NormalizationResult" : TypeDecl)]
@@ -478,13 +478,13 @@ local macro "certify_normalization_row" : tactic =>
       sourceXor, sourceNor, sourceNand, sourceAll, sourceEx, targetVerum,
       targetFalsum, targetPositive, targetNegative, targetEqual,
       targetNotEqual, targetAnd, targetOr, targetAll, targetEx, a, v,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames, Pattern.isWellScoped,
       Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-      LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premiseFvarNames, LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead])
 
 private theorem constructorLabels_nodup :
@@ -764,7 +764,7 @@ local macro "validate_normalization_row" : tactic =>
     | exact evidenceNegativeRule_checked)
 
 theorem language_validate : language.validate = [] := by
-  refine LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites _ (by decide) (by decide) (by decide)
+  refine LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites _ (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) fun rewrite membership => ?_
   simp only [language_rewrites, rewrites, leafRules, unaryRules, binaryRules,
     evidenceRules,

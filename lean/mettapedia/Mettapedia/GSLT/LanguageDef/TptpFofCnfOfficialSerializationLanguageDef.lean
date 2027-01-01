@@ -837,9 +837,9 @@ def signatureExtension : CalculusLanguageExtension :=
 def signatureDefinition : CalculusLanguageDef :=
   signatureExtension.apply officialDefinition
 
-def signatureLanguage : LanguageDef := signatureDefinition.toLanguageDef
+def signatureLanguage : LanguageDef.Source := signatureDefinition.toSource
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   signatureLanguage with rewrites
 }
 
@@ -904,14 +904,14 @@ private theorem signatureLanguage_typeNames :
         (sourceAdditionalTypes ++ addedTypes).map (·.name) := by
   simp [signatureLanguage, signatureDefinition, signatureExtension,
     officialDefinition, ConstructorSignatureExtension.ofLists,
-    LanguageDef.typeNames]
+    LanguageDef.Source.typeNames]
 
 private theorem sourceTypeMonotone (name : String)
     (membership : name ∈
       TptpFofCnfAllocatedBatchLanguageDef.language.typeNames) :
     name ∈ signatureLanguage.typeNames := by
   rw [signatureLanguage_typeNames]
-  rw [LanguageDef.typeNames] at membership
+  rw [LanguageDef.Source.typeNames] at membership
   rcases List.mem_map.mp membership with
     ⟨declaration, declarationMembership, declarationName⟩
   subst name
@@ -1039,12 +1039,12 @@ private theorem localTermsValid (term : GrammarRule)
     apply usedTypeNamesPresent name
     exact decide_eq_true_eq.mp
       ((List.all_eq_true.mp typeCheck) name nameMembership)
-  simp only [LanguageDef.validateTerm, List.append_eq_nil_iff]
+  simp only [LanguageDef.Source.validateTerm, List.append_eq_nil_iff]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · simp [typeNamePresent term.category (by simp [termTypeNames])]
   · rw [List.flatMap_eq_nil_iff]
     intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name nameMembership
     apply typeNamePresent name
     simp only [termTypeNames, List.mem_cons]
@@ -1063,7 +1063,7 @@ private theorem addedTermsValid (term : GrammarRule)
   rcases membership with sourceMembership | localMembership
   · exact ConstructorSignatureExtension.validateTerm_mono
       TptpFofCnfAllocatedBatchLanguageDef.language signatureLanguage term
-      (LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+      (LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
         TptpFofCnfAllocatedBatchLanguageDef.language
         TptpFofCnfAllocatedBatchLanguageDef.language_validate
         term sourceMembership)
@@ -1088,7 +1088,7 @@ theorem signatureLanguage_validate : signatureLanguage.validate = [] := by
 
 private def rewritePatterns (rewrite : RewriteRule) : List Pattern :=
   [rewrite.left, rewrite.right] ++
-    rewrite.premises.flatMap LanguageDef.premisePatterns
+    rewrite.premises.flatMap LanguageDef.Source.premisePatterns
 
 private def rewriteConstructorRefs (rewrite : RewriteRule) :
     List (String × Nat) :=
@@ -1282,7 +1282,7 @@ private def supportTerm (signature : String × Nat) : GrammarRule := {
   evalPolicy? := none
 }
 
-private def supportLanguage : LanguageDef := {
+private def supportLanguage : LanguageDef.Source := {
   name := "TptpFofCnfOfficialSerializationSupportV1"
   types := usedTypeNames.map TypeDecl.plain
   terms := referencedConstructorSignatures.map supportTerm
@@ -1476,7 +1476,7 @@ private def batchSupportSignatures : List (String × Nat) := [
   ("tptp-cnf-official-serialization:output", 3)]
 
 private def supportLanguageFor (name : String)
-    (signatures : List (String × Nat)) : LanguageDef := {
+    (signatures : List (String × Nat)) : LanguageDef.Source := {
   name
   types := usedTypeNames.map TypeDecl.plain
   terms := signatures.map supportTerm
@@ -1484,31 +1484,31 @@ private def supportLanguageFor (name : String)
   rewrites := []
 }
 
-private def termSupportLanguage : LanguageDef :=
+private def termSupportLanguage : LanguageDef.Source :=
   supportLanguageFor "TptpFofCnfOfficialSerializationTermSupportV1"
     termSupportSignatures
 
-private def sequenceSupportLanguage : LanguageDef :=
+private def sequenceSupportLanguage : LanguageDef.Source :=
   supportLanguageFor "TptpFofCnfOfficialSerializationSequenceSupportV1"
     sequenceSupportSignatures
 
-private def termBuilderSupportLanguage : LanguageDef :=
+private def termBuilderSupportLanguage : LanguageDef.Source :=
   supportLanguageFor "TptpFofCnfOfficialSerializationTermBuilderSupportV1"
     termBuilderSupportSignatures
 
-private def literalSupportLanguage : LanguageDef :=
+private def literalSupportLanguage : LanguageDef.Source :=
   supportLanguageFor "TptpFofCnfOfficialSerializationLiteralSupportV1"
     literalSupportSignatures
 
-private def atomicSupportLanguage : LanguageDef :=
+private def atomicSupportLanguage : LanguageDef.Source :=
   supportLanguageFor "TptpFofCnfOfficialSerializationAtomicSupportV1"
     atomicSupportSignatures
 
-private def clauseSupportLanguage : LanguageDef :=
+private def clauseSupportLanguage : LanguageDef.Source :=
   supportLanguageFor "TptpFofCnfOfficialSerializationClauseSupportV1"
     clauseSupportSignatures
 
-private def batchSupportLanguage : LanguageDef :=
+private def batchSupportLanguage : LanguageDef.Source :=
   supportLanguageFor "TptpFofCnfOfficialSerializationBatchSupportV1"
     batchSupportSignatures
 
@@ -1606,14 +1606,14 @@ local macro "reduce_serialization_rows" : tactic =>
       truthAtomic, equalityAtomic, positiveLiteral, negativeLiteral,
       inequalityLiteral, oneDisjunction, moreDisjunction, cnfFormula,
       formulaRole, annotatedCnf, a, v,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames])
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames])
 
 set_option maxRecDepth 10000 in
 private theorem termVariableSupportCheck :
@@ -2063,7 +2063,7 @@ private theorem schemaNameAvoidsTarget (name : String)
   simp [classified] at outside
 
 private theorem certificateFromSupport
-    (support : LanguageDef) (rewrite : RewriteRule)
+    (support : LanguageDef.Source) (rewrite : RewriteRule)
     (membership : rewrite ∈ rewrites)
     (checked : RewriteValidationCertificate.check support rewrite = true)
     (supportTypes : support.typeNames = usedTypeNames)
@@ -2197,24 +2197,24 @@ private theorem rewritesValid (rewrite : RewriteRule)
           ((List.all_eq_true.mp batchSupportSignaturesCovered)
             signature signatureMembership')
   exact RewriteValidationCertificate.validateRewrite_eq_nil
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil signatureLanguage
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil signatureLanguage
       signatureLanguage_validate)
     targetCertificate
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.equationNames_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.equationNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
   · decide +kernel
   · intro term membership
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate term membership
   · intro equation membership
-    exact LanguageDef.validateEquation_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateEquation_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate equation membership
   · exact rewritesValid
 

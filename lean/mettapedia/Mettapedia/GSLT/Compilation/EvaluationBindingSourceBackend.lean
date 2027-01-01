@@ -20,7 +20,7 @@ open Syntax
 open Uniform.DeclaredRewriteRules (compileAt?)
 open ReferenceStep (readsByCapture)
 
-private theorem capture_of_uniform {l : LanguageDef} {supply clauses}
+private theorem capture_of_uniform {l : LanguageDef.Source} {supply clauses}
     (ok : Uniform.EquationRules.clausesOf l supply = .ok clauses) {r : RewriteRule}
     (member : r ∈ l.rewrites) (declared : r.bindings.isSome = true) : readsByCapture r = true := by
   obtain ⟨_,_,lowered,_,_⟩ := Uniform.EquationRules.clausesOf_eq ok

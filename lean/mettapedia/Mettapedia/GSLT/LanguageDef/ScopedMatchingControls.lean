@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.BoundPrefixProjectionControls
 # Integrated contextual slot matching controls
 
 These exercise the actual matcher, not only its recovered-body helper. The
-signature is derived from the authored occurrence-control LanguageDef.
+signature is derived from the authored occurrence-control LanguageDef.Source.
 -/
 
 @[expose] public section

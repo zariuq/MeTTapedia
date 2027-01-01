@@ -47,7 +47,7 @@ set_option maxRecDepth 32768
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.LeanExportToMegalodonView.Primitive
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.CoreReduction
 
-private theorem fixed {l : LanguageDef} {sigs : List LogicRelationDecl}
+private theorem fixed {l : LanguageDef.Source} {sigs : List LogicRelationDecl}
     (empty : l.equations = []) (relations : LanguageSortInference.inferLanguageSignatures l [] = .ok sigs)
     (sorted : l.rewrites.mapM (inferRuleSort l sigs) = .ok l.rewrites)
     (admitted : LogicExtension.LogicProgram.AdmissibleFor (sigs.map .relation) l = true)

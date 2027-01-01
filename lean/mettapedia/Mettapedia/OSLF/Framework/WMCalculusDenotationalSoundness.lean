@@ -1341,7 +1341,7 @@ theorem intervalRules_empty (x : WMIntervalSemantics) : intervalRules x = [] := 
   cases x <;> rfl
 theorem typingRules_empty (x : WMQueryTyping) : typingRules x = [] := by cases x <;> rfl
 
-/-- The 37 rules of the maximal vertex, in the order of its LanguageDef. -/
+/-- The 37 rules of the maximal vertex, in the order of its LanguageDef.Source. -/
 def maximalRuleList : List RewriteRule :=
   [ruleEvidenceAdd, ruleRevisionComm, ruleRevisionAssoc, ruleCombineComm, ruleCombineZero,
    ruleOverlapExtract, ruleForgetOutside, ruleForgetIdempotent,

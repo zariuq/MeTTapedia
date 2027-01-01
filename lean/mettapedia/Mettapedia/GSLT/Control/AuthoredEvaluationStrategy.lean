@@ -221,18 +221,18 @@ def ordinary : TermParam → Bool
   | _ => false
 
 /-- Sorting and binding constraints on a strict position in the source grammar. -/
-def OrdinarySlot (language : LanguageDef) (head : String) (index : Nat) : Prop :=
+def OrdinarySlot (language : LanguageDef.Source) (head : String) (index : Nat) : Prop :=
   ∃ g ∈ language.terms, g.label = head ∧ ∃ p ∈ g.params[index]?.toList, ordinary p = true
 
-instance (l : LanguageDef) (c : String) (i : Nat) : Decidable (OrdinarySlot l c i) := by
+instance (l : LanguageDef.Source) (c : String) (i : Nat) : Decidable (OrdinarySlot l c i) := by
   unfold OrdinarySlot; infer_instance
 
-def Declared (language : LanguageDef) (name : String) : Prop :=
+def Declared (language : LanguageDef.Source) (name : String) : Prop :=
   ∃ g ∈ language.terms, g.label = name
 
-instance (l : LanguageDef) (c : String) : Decidable (Declared l c) := by unfold Declared; infer_instance
+instance (l : LanguageDef.Source) (c : String) : Decidable (Declared l c) := by unfold Declared; infer_instance
 
-structure WellScoped (language : LanguageDef) (s : Spec) : Prop where
+structure WellScoped (language : LanguageDef.Source) (s : Spec) : Prop where
   valuesUnique : s.values.Nodup
   ordersUnique : (s.orders.map Order.head).Nodup
   knownValues : ∀ c ∈ s.values, Declared language c
@@ -250,25 +250,25 @@ inductive Issue where
   | invalidSlot (head : String) (position : Nat)
   deriving Repr, DecidableEq
 
-def rowIssues (l : LanguageDef) (s : Spec) (row : Order) : List Issue :=
+def rowIssues (l : LanguageDef.Source) (s : Spec) (row : Order) : List Issue :=
   (if Declared l row.head then [] else [.unknownStrict row.head]) ++
   (if row.head ∈ s.values then [.strictValue row.head] else []) ++
   (if row.positions.Nodup then [] else [.duplicatePosition row.head]) ++
   (row.positions.filter (fun i => !decide (OrdinarySlot l row.head i))).map (.invalidSlot row.head)
 
-def issues (l : LanguageDef) (s : Spec) : List Issue :=
+def issues (l : LanguageDef.Source) (s : Spec) : List Issue :=
   (if s.values.Nodup then [] else [.duplicateValue]) ++
   (if (s.orders.map Order.head).Nodup then [] else [.duplicateOrder]) ++
   (s.values.filter (fun c => !decide (Declared l c))).map Issue.unknownValue ++
   s.orders.flatMap (rowIssues l s)
 
-private theorem row_iff (l : LanguageDef) (s : Spec) (r : Order) :
+private theorem row_iff (l : LanguageDef.Source) (s : Spec) (r : Order) :
     rowIssues l s r = [] ↔ Declared l r.head ∧ r.head ∉ s.values ∧ r.positions.Nodup ∧
       ∀ i ∈ r.positions, OrdinarySlot l r.head i := by
   simp only [rowIssues,List.append_eq_nil_iff,List.map_eq_nil_iff,List.filter_eq_nil_iff,Bool.not_eq_true']
   split_ifs <;> simp_all
 
-theorem issues_iff (l : LanguageDef) (s : Spec) : issues l s = [] ↔ WellScoped l s := by
+theorem issues_iff (l : LanguageDef.Source) (s : Spec) : issues l s = [] ↔ WellScoped l s := by
   simp only [issues,List.append_eq_nil_iff,List.map_eq_nil_iff,List.flatMap_eq_nil_iff,row_iff,
     List.filter_eq_nil_iff,Bool.not_eq_true',decide_eq_false_iff_not,not_not]
   constructor
@@ -282,7 +282,7 @@ theorem issues_iff (l : LanguageDef) (s : Spec) : issues l s = [] ↔ WellScoped
     exact ⟨⟨⟨by simp [h.valuesUnique],by simp [h.ordersUnique]⟩,h.knownValues⟩,
       fun r hr => ⟨h.knownOrders r hr,h.disjoint r hr,h.distinct r hr,h.slots r hr⟩⟩
 
-theorem WellScoped.wellFormed {l : LanguageDef} {s : Spec} (h : WellScoped l s) :
+theorem WellScoped.wellFormed {l : LanguageDef.Source} {s : Spec} (h : WellScoped l s) :
     s.declaration.WellFormed := by
   constructor
   · intro c

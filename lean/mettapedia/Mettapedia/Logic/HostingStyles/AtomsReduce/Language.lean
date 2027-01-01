@@ -205,7 +205,7 @@ def spatialCongruences : List RewriteRule :=
 /-! ## The presentation -/
 
 /-- **The candidate in which atoms reduce.** -/
-def atomsReduce : LanguageDef :=
+def atomsReduce : LanguageDef.Source :=
   { name := "metta-prime-atoms-reduce"
     types := [MeTTaZero.atomType, MeTTaZero.spaceType, nameType]
     terms :=
@@ -261,10 +261,10 @@ theorem atomsReduce_rewrites_checked :
       lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, runSubjectRule,
       runRewrite, runAppFunctionRule, runAppArgumentRule, runPiDomainRule, runPiBodyRule,
       runLamDomainRule, runLamBodyRule, runPattern,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]

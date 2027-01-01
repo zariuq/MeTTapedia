@@ -77,11 +77,11 @@ def monoidOperations : QuotedTheory := moduleTheory! Theory MonoidOperations() {
 def monoid : QuotedTheory := assemble "Monoid" [carrier, monoidOperations]
 
 theorem carrier_declaration_and_export :
-    carrier.types = [TypeDecl.plain "Elem"] ∧ carrier.extension = ["Elem"] := by
+    carrier.base.types = [TypeDecl.plain "Elem"] ∧ carrier.extension = ["Elem"] := by
   exact ⟨rfl, rfl⟩
 
 theorem monoid_rows_exact :
-    monoid.terms = [
+    monoid.base.terms = [
       { label := "One", category := "Elem", params := [], syntaxPattern := [.terminal "1"] },
       { label := "Mult", category := "Elem",
         params := [.simple "x" (.base "Elem"), .simple "y" (.base "Elem")],
@@ -90,7 +90,7 @@ theorem monoid_rows_exact :
   rfl
 
 theorem monoid_equation_meaning_retained :
-    (monoid.equations[0]?).map (fun equation => (equation.left, equation.right)) =
+    (monoid.base.equations[0]?).map (fun equation => (equation.left, equation.right)) =
       some (.apply "Mult" [.apply "Mult" [.fvar "x", .fvar "y"], .fvar "z"],
         .apply "Mult" [.fvar "x", .apply "Mult" [.fvar "y", .fvar "z"]]) := by
   rfl
@@ -100,15 +100,15 @@ theorem monoid_is_admitted : (admit? monoid).isSome = true := by cbv
 theorem operation_fragment_needs_its_carrier :
     (admit? monoidOperations).isSome = false := by decide +kernel
 
-theorem monoid_consuming : ConsumingGrammar monoid.toLanguageDef :=
+theorem monoid_consuming : ConsumingGrammar monoid.base :=
   consumingGrammarB_sound (by decide)
 
 theorem monoid_complete_parse :
-    enumDerives monoid.toLanguageDef 5 "Elem" ["(", "1", "*", "1", ")"] =
+    enumDerives monoid.base 5 "Elem" ["(", "1", "*", "1", ")"] =
       [.apply "Mult" [.apply "One" [], .apply "One" []]] := by decide
 
 theorem monoid_missing_operand_rejected :
-    enumDerives monoid.toLanguageDef 4 "Elem" ["(", "1", "*", ")"] = [] := by decide
+    enumDerives monoid.base 4 "Elem" ["(", "1", "*", ")"] = [] := by decide
 
 def ambiguousUnit : QuotedTheory := moduleTheory! Theory AmbiguousUnit() {
   Types { Elem; }
@@ -119,22 +119,22 @@ def ambiguousUnit : QuotedTheory := moduleTheory! Theory AmbiguousUnit() {
 }
 
 theorem ambiguity_retains_both_constructor_trees :
-    enumDerives ambiguousUnit.toLanguageDef 1 "Elem" ["1"] =
+    enumDerives ambiguousUnit.base 1 "Elem" ["1"] =
       [.apply "One" [], .apply "OtherOne" []] := by decide
 
 def proseTokens : String ≃ String :=
   (Equiv.swap "1" "one").trans (Equiv.swap "*" "times")
 
 theorem prose_notation_same_parse :
-    Derives (changeNotation proseTokens monoid).toLanguageDef "Elem"
+    Derives (changeNotation proseTokens monoid).base "Elem"
       ["(", "one", "times", "one", ")"]
       (.apply "Mult" [.apply "One" [], .apply "One" []]) := by
-  have original : Derives monoid.toLanguageDef "Elem" ["(", "1", "*", "1", ")"]
+  have original : Derives monoid.base "Elem" ["(", "1", "*", "1", ")"]
       (.apply "Mult" [.apply "One" [], .apply "One" []]) :=
     ((mem_enumDerives_iff _ _ _ _ _).mp
       (by rw [monoid_complete_parse]; simp)).1
   change Derives (Parsing.GrammarPresentationTransport.mapLanguage proseTokens
-    monoid.toLanguageDef) "Elem" ["(", "one", "times", "one", ")"] _
+    monoid.base) "Elem" ["(", "one", "times", "one", ")"] _
   have tokenLaw : ["(", "1", "*", "1", ")"].map proseTokens =
       ["(", "one", "times", "one", ")"] := by decide +kernel
   rw [← tokenLaw]
@@ -142,10 +142,10 @@ theorem prose_notation_same_parse :
 
 /-! ## Visibility is independent data, with checked negative controls -/
 
-def privateCarrier : QuotedTheory := ofCore carrier.toLanguageDef []
+def privateCarrier : QuotedTheory := ofCore carrier.base []
 
 theorem visibility_not_determined_by_core :
-    privateCarrier.toLanguageDef = carrier.toLanguageDef ∧ privateCarrier ≠ carrier := by
+    privateCarrier.base = carrier.base ∧ privateCarrier ≠ carrier := by
   refine ⟨rfl, ?_⟩
   intro same
   have exported := congrArg exportedNames same
@@ -158,7 +158,7 @@ def inventedExport : QuotedTheory := moduleTheory! Theory InventedExport() {
 }
 
 theorem export_does_not_declare_a_sort :
-    inventedExport.typeNames = ["Elem"] ∧ exportsValid inventedExport = false := by decide
+    inventedExport.base.typeNames = ["Elem"] ∧ exportsValid inventedExport = false := by decide
 
 theorem invented_export_rejected : (admit? inventedExport).isSome = false := by decide +kernel
 
@@ -184,18 +184,18 @@ def rhoInteraction : QuotedTheory := moduleTheory! Theory RhoInteraction() {
 theorem rho_interaction_is_admitted : (admit? rhoInteraction).isSome = true := by cbv
 
 theorem rho_binder_parameter_retained :
-    (rhoInteraction.terms[2]?).map (·.params) =
+    (rhoInteraction.base.terms[2]?).map (·.params) =
       some [.simple "n" (.base "Name"),
         .abstractionWithBinder "x" "p" (.arrow (.base "Name") (.base "Proc"))] := rfl
 
 theorem rho_comm_left_retained :
-    (rhoInteraction.rewrites[0]?).map (·.left) =
+    (rhoInteraction.base.rewrites[0]?).map (·.left) =
       some (.apply "PPar" [.collection .hashBag
         [.apply "PInput" [.fvar "n", .lambda (some "x") (.fvar "p")],
          .apply "POutput" [.fvar "n", .fvar "q"]] (some "rest")]) := rfl
 
 theorem rho_comm_right_retained :
-    (rhoInteraction.rewrites[0]?).map (·.right) =
+    (rhoInteraction.base.rewrites[0]?).map (·.right) =
       some (.apply "PPar" [.collection .hashBag
         [Pattern.eval (.lambda (some "x") (.fvar "p"))
           (.apply "NQuote" [.fvar "q"])] (some "rest")]) := rfl
@@ -212,14 +212,14 @@ def nestedSubstitution : QuotedTheory := moduleTheory! Theory NestedSubstitution
 }
 
 theorem nested_substitution_scope_retained :
-    (nestedSubstitution.rewrites[0]?).map (·.right) =
+    (nestedSubstitution.base.rewrites[0]?).map (·.right) =
       some (Pattern.eval
         (.lambda (some "x")
           (Pattern.eval (.lambda (some "y") (.fvar "p")) (.fvar "q")))
         (.fvar "r")) := rfl
 
 theorem guard_substitution_scope_retained :
-    (nestedSubstitution.rewrites[1]?).map (·.premises) =
+    (nestedSubstitution.base.rewrites[1]?).map (·.premises) =
       some [.congruence
         (Pattern.eval (.lambda (some "x") (.fvar "p")) (.fvar "q")) (.fvar "t")] := rfl
 
@@ -230,7 +230,7 @@ def guardedCongruence : QuotedTheory := moduleTheory! Theory GuardedCongruence()
 }
 
 theorem guarded_premise_retained :
-    (guardedCongruence.rewrites[0]?).map (·.premises) =
+    (guardedCongruence.base.rewrites[0]?).map (·.premises) =
       some [.congruence (.fvar "S") (.fvar "T")] := rfl
 
 def restrictionEquation : QuotedTheory := moduleTheory! Theory RestrictionEquation() {
@@ -240,7 +240,7 @@ def restrictionEquation : QuotedTheory := moduleTheory! Theory RestrictionEquati
 }
 
 theorem freshness_guard_retained :
-    (restrictionEquation.equations[0]?).map (·.premises) =
+    (restrictionEquation.base.equations[0]?).map (·.premises) =
       some [.freshness ⟨"x", .fvar "Q"⟩] := rfl
 
 /-! ## Imported nullaries must be resolved in the assembled signature -/
@@ -250,11 +250,11 @@ def importedUnitEquation : QuotedTheory := moduleTheory! Theory ImportedUnitEqua
 }
 
 theorem imported_unit_initially_unresolved :
-    (importedUnitEquation.equations[0]?).map (·.left) =
+    (importedUnitEquation.base.equations[0]?).map (·.left) =
       some (.apply "Mult" [.fvar "x", .fvar "One"]) := rfl
 
 theorem imported_unit_resolved_after_assembly :
-    ((assemble "ImportedUnit" [carrier, monoidOperations, importedUnitEquation]).equations[3]?).map
+    ((assemble "ImportedUnit" [carrier, monoidOperations, importedUnitEquation]).base.equations[3]?).map
       (·.left) = some (.apply "Mult" [.fvar "x", .apply "One" []]) := rfl
 
 /-! ## Sentence authoring reuses the same payload and module composition -/
@@ -297,11 +297,11 @@ theorem operations_require_the_carrier :
     (admit? operations).isSome = false := by decide +kernel
 
 theorem english_authored_language_has_complete_parse :
-    enumDerives monoid.toLanguageDef 5 "Elem" ["(", "1", "*", "1", ")"] =
+    enumDerives monoid.base 5 "Elem" ["(", "1", "*", "1", ")"] =
       [.apply "Mult" [.apply "One" [], .apply "One" []]] := by decide
 
 theorem english_authored_language_rejects_missing_operand :
-    enumDerives monoid.toLanguageDef 4 "Elem" ["(", "1", "*", ")"] = [] := by decide
+    enumDerives monoid.base 4 "Elem" ["(", "1", "*", ")"] = [] := by decide
 
 theorem notation_change_commutes_with_english_composition (tokens : String ≃ String) :
     changeNotation tokens monoid =
@@ -317,7 +317,7 @@ theorem imported_constant_surfaces_agree :
     importedUnitEquation = UpstreamTheoryQuotationControls.importedUnitEquation := rfl
 
 theorem imported_constant_resolves_after_composition :
-    ((assemble "ImportedUnit" [carrier, operations, importedUnitEquation]).equations[3]?).map
+    ((assemble "ImportedUnit" [carrier, operations, importedUnitEquation]).base.equations[3]?).map
       (·.left) = some (.apply "Mult" [.fvar "x", .apply "One" []]) := rfl
 
 def inventedExport : QuotedTheory := englishTheory! Theory InventedExport {
@@ -326,7 +326,7 @@ def inventedExport : QuotedTheory := englishTheory! Theory InventedExport {
 }
 
 theorem exported_name_does_not_declare_its_sort :
-    inventedExport.typeNames = ["Elem"] ∧ exportsValid inventedExport = false := by decide
+    inventedExport.base.typeNames = ["Elem"] ∧ exportsValid inventedExport = false := by decide
 
 theorem invented_export_rejected : (admit? inventedExport).isSome = false := by decide +kernel
 
@@ -348,7 +348,7 @@ theorem binder_and_collection_surfaces_agree :
 theorem rho_interaction_is_admitted : (admit? rhoInteraction).isSome = true := by cbv
 
 theorem binder_parameter_cannot_be_erased :
-    (rhoInteraction.terms[2]?).map (·.params) ≠
+    (rhoInteraction.base.terms[2]?).map (·.params) ≠
       some [.simple "n" (.base "Name"), .simple "p" (.base "Proc")] := by decide
 
 def nestedSubstitution : QuotedTheory := englishTheory! Theory NestedSubstitution {
@@ -367,7 +367,7 @@ theorem guarded_equation_surfaces_agree :
     restrictionEquation = UpstreamTheoryQuotationControls.restrictionEquation := rfl
 
 theorem guard_cannot_be_erased :
-    (restrictionEquation.equations[0]?).map (·.premises) ≠ some [] := by decide
+    (restrictionEquation.base.equations[0]?).map (·.premises) ≠ some [] := by decide
 
 end English
 
@@ -379,7 +379,7 @@ def heReturn : QuotedTheory := moduleTheory! Theory HEReturnFragment() {
 }
 
 theorem he_return_matches_existing_source :
-    heReturn.terms[0]? =
+    heReturn.base.terms[0]? =
       Mettapedia.Languages.MeTTa.HE.LanguageDef.mettaHE.terms.find? (fun row => row.label == "Return") :=
   rfl
 
@@ -403,7 +403,7 @@ def mm0Formula : QuotedTheory := moduleTheory! Theory MM0FormulaFragment() {
 theorem mm0_formula_is_admitted : (admit? mm0Formula).isSome = true := by cbv
 
 theorem mm0_formula_matches_existing_source :
-    mm0Formula.terms = Mettapedia.Languages.MM0Lite.LanguageDef.mm0Lite.terms.take 4 := rfl
+    mm0Formula.base.terms = Mettapedia.Languages.MM0Lite.LanguageDef.mm0Lite.terms.take 4 := rfl
 
 theorem full_mm0_lite_core_reconstructs :
     NativeAuthoring.assembleRaw "MM0Lite"

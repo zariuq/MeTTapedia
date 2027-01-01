@@ -13,7 +13,7 @@ shared by profiles with different object formation and binding disciplines.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
@@ -48,7 +48,7 @@ def Rendering.uniform (m : Machine) (n : Layout) (sort : String) : Rendering m n
 
 /-- Local interface for the common path induction. Concrete modules prove
 these fields from finite schema and sort checks. -/
-structure Realization (m : Machine) (n : Layout) (target : LanguageDef) (sort : String)
+structure Realization (m : Machine) (n : Layout) (target : LanguageDef.Source) (sort : String)
     (env targetEnv : RelationEnv) (view : Rendering m n sort := .uniform m n sort) where
   Invariant : Node m → Prop
   scans : ∀ s, Invariant (.scanning s) → ∃ q, Local m env (.scanning s) q
@@ -63,7 +63,7 @@ private def settled (m : Machine) : Decomposition (Sig m) () → Option (Node m)
   | .blocked .. => none
 
 section
-variable {m : Machine} {layout : Layout} {l : LanguageDef} {sort : String} {env targetEnv : RelationEnv}
+variable {m : Machine} {layout : Layout} {l : LanguageDef.Source} {sort : String} {env targetEnv : RelationEnv}
 variable {view : Rendering m layout sort} (run : Realization m layout l sort env targetEnv view)
 include run
 

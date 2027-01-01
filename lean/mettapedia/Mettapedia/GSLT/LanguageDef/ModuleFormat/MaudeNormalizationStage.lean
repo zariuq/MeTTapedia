@@ -29,7 +29,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax Match ContextualStep
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-def language (prepared : Prepared) : LanguageDef :=
+def language (prepared : Prepared) : LanguageDef.Source :=
   {prepared.language with
     name := prepared.language.name ++ ":equations"
     equations := prepared.language.equations.drop prepared.source.equations.length

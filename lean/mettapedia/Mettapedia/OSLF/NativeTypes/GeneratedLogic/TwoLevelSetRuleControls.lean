@@ -31,7 +31,7 @@ def pickRule : RewriteRule :=
     premises := [], left := .collection .hashSet [.collection .hashSet [.fvar "x", .fvar "y"] (some "inner")] (some "rest"),
     right := .fvar "x", bindings := none }
 
-def picking : LanguageDef :=
+def picking : LanguageDef.Source :=
   { name := "SetReadings.Picking", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [], rewrites := [pickRule] }
 
 theorem picking_hereditary : HereditaryLanguage picking hfRule :=

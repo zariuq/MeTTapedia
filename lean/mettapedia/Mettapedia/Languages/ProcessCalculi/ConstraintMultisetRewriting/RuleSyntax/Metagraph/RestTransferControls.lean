@@ -17,7 +17,7 @@ open Mettapedia.OSLF.Binding Mettapedia.OSLF.Binding.PatternPresentation
 def A : TypeExpr := .base "A"
 def B : TypeExpr := .base "B"
 def free : FreeTypeContext := fun n => if n = "a" then some A else if n = "b" then some B else none
-def lang := LanguageDef.empty "binding collections"
+def lang := LanguageDef.Source.empty "binding collections"
 def host (domain elem : TypeExpr) (ps : List Pattern) : TypedRestFiring.Host :=
   ⟨[],.arrow domain (.collection .hashBag elem),.lambda none (.collection .hashBag ps none)⟩
 

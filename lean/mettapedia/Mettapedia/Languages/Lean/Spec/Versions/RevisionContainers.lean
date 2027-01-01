@@ -67,7 +67,7 @@ def stages (t : Theory) (headers : Theory) (eqL : List Equation)
     (s : DefinitionSafety) (prior : List Request) (fuel : Nat) (d : InductDecl) : Bool :=
   match Nested.stagedClaims (present t eqL s prior) (prior.map Request.d)
       (sortOf false t.guard t.visible eqL s fuel)
-      (fieldOracle false headers.guard headers.visible eqL s fuel) d with
+      (fieldOracle false headers.guard headers.visible eqL s fuel) d (decide (s = .unsafe)) with
   | .ok (xs,ys) =>
     xs.all (Check.checkClaim false t.guard t.visible eqL s fuel) &&
     ys.all (Check.checkClaim false headers.guard headers.visible eqL s fuel)
@@ -76,7 +76,7 @@ def stages (t : Theory) (headers : Theory) (eqL : List Equation)
 theorem stages_sound {headers : Theory}
     (laws : ∀ df ∈ eqL, t.equations df) (yes : stages t headers eqL s prior fuel d) :
     Nested.Staged (typedJ false t.guard t.visible t.equations s) (Available t s)
-      (typedJ false headers.guard headers.visible t.equations s) d := by
+      (typedJ false headers.guard headers.visible t.equations s) d (decide (s = .unsafe)) := by
   unfold stages at yes
   split at yes
   · rename_i xs ys issued

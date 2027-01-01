@@ -14,9 +14,9 @@ Executing that constructor is proved equal to the source action for every
 pattern, including open patterns, nested substitutions and multi-binders.
 
 Declarations remain exact authored data in a compositional coGSLT layer over the
-unchanged LanguageDef. Compilation is a separate, observation-preserving
+unchanged LanguageDef.Source. Compilation is a separate, observation-preserving
 realization: it is not the identity of declarations. This layer can compose
-with the existing export layer without adding primitive LanguageDef fields.
+with the existing export layer without adding primitive LanguageDef.Source fields.
 
 This is the resolved-pattern boundary. Resolving a source dotted path, tracking
 the target binder of a captured schema variable, and validating its sort against
@@ -203,8 +203,8 @@ def codec : ExactDeclarationCodec DeclarationSyntax Declaration where
 
 /-- The existing authored-document construction supplies the equations,
 empty document, concatenation and exact quotation laws. -/
-def namedLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef codec
+def namedLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source codec
 
 /-- Compile a declaration into the existing explicit-substitution syntax. -/
 def compileDeclaration (declaration : Declaration) : Pattern :=
@@ -241,7 +241,7 @@ theorem compileDeclaration_scoped {ambient : Nat} (declaration : Declaration)
 
 /-- Compilation retains declaration order and multiplicity. -/
 def realization : GSLT.Realization
-    (fun _ : LanguageDef => List Declaration)
+    (fun _ : LanguageDef.Source => List Declaration)
     (fun _ => List Pattern) (fun _ => List Pattern) where
   compile := fun _ declarations => declarations.map compileDeclaration
   observeSource := fun _ declarations => declarations.map observeDeclaration
@@ -255,7 +255,7 @@ def realization : GSLT.Realization
 
 /-- Visibility is retained as authored data; it does not execute a rewrite. -/
 def exportRealization : GSLT.Realization
-    (fun _ : LanguageDef => List String)
+    (fun _ : LanguageDef.Source => List String)
     (fun _ => List String) (fun _ => List String) :=
   GSLT.Realization.identity (fun _ exports => exports)
 
@@ -264,7 +264,7 @@ def combinedRealization :=
   namedLayer.productRealization UpstreamTheoryQuotation.exportLayer
     realization exportRealization
 
-theorem combined_realization_adequate (core : LanguageDef)
+theorem combined_realization_adequate (core : LanguageDef.Source)
     (declarations : List Declaration) (exports : List String) :
     combinedRealization.observeArtifact core
         (combinedRealization.compile core (declarations, exports)) =
@@ -273,17 +273,17 @@ theorem combined_realization_adequate (core : LanguageDef)
 
 /-- Compose the independently authored substitution and visibility fields
 over exactly the same core, using the established product construction. -/
-def withExports (core : LanguageDef) (declarations : List Declaration)
+def withExports (core : LanguageDef.Source) (declarations : List Declaration)
     (exports : List String) :
-    ExtendedLanguageDef (namedLayer.product UpstreamTheoryQuotation.exportLayer) :=
-  ExtendedLanguageDef.ofProduct core namedLayer UpstreamTheoryQuotation.exportLayer
+    LanguageDef (namedLayer.product UpstreamTheoryQuotation.exportLayer) :=
+  LanguageDef.ofProduct core namedLayer UpstreamTheoryQuotation.exportLayer
     declarations exports
 
-theorem withExports_core (core : LanguageDef) (declarations : List Declaration)
+theorem withExports_core (core : LanguageDef.Source) (declarations : List Declaration)
     (exports : List String) :
-    (withExports core declarations exports).toLanguageDef = core := rfl
+    (withExports core declarations exports).base = core := rfl
 
-theorem withExports_quote (core : LanguageDef) (declarations : List Declaration)
+theorem withExports_quote (core : LanguageDef.Source) (declarations : List Declaration)
     (exports : List String) :
     (namedLayer.product UpstreamTheoryQuotation.exportLayer).elaborate core
         (withExports core declarations exports).authoredSource =

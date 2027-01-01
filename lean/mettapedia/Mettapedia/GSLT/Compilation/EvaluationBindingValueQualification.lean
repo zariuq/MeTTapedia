@@ -40,7 +40,7 @@ private theorem domain_names {p : TermParam} (simple : BindingParameter p) {dom 
     | multiBinder | collection => contradiction
   | multiAbstractionNamed => contradiction
 
-theorem install_for (exit : ValueSorts.Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem install_for (exit : ValueSorts.Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) (types : target.types = (rowPresentation l s).types)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     {g : GrammarRule} (original : g ∈ l.terms) (user : g.label ≠ Pattern.evalHead) {p : TermParam} (field : g.params = [p])
@@ -52,7 +52,7 @@ theorem install_for (exit : ValueSorts.Exit) {l target : LanguageDef} (s : Spec)
   let n := layout l
   let grammar := canonicalGrammar target
   have ts := canonical_terms s terms params
-  have decl := LanguageDef.termCategory_mem_of_validate_eq_nil l valid g original
+  have decl := LanguageDef.Source.termCategory_mem_of_validate_eq_nil l valid g original
   have here : p ∈ g.params := field ▸ List.mem_cons_self
   have domainDeclared (v : String) (hv : v ∈ dom.baseNames) : v ∈ grammar.typeNames := by
     change v ∈ target.types.map TypeDecl.name
@@ -70,7 +70,7 @@ theorem install_for (exit : ValueSorts.Exit) {l target : LanguageDef} (s : Spec)
     evalHead retHead user readL readR readG rfl rfl field depth arrow root
     (ValueSorts.canonical_inferred_for exit s valid terms params original field arrow different label sigs) domainDeclared
 
-theorem install_value {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem install_value {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) (types : target.types = (rowPresentation l s).types)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p)
     {g : GrammarRule} (original : g ∈ l.terms) (user : g.label ≠ Pattern.evalHead) {p : TermParam} (field : g.params = [p])
@@ -85,7 +85,7 @@ theorem install_value {l target : LanguageDef} (s : Spec) (valid : l.validate = 
 sort from the reader and passes binding installation in any remaining
 table with the same generated signature. Its contraction returns the
 original anonymous body and continuation, including open ones. -/
-theorem qualified_emitted_value {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+theorem qualified_emitted_value {l : LanguageDef.Source} {s : Spec} (valid : l.validate = [])
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)
@@ -114,7 +114,7 @@ theorem qualified_emitted_value {l : LanguageDef} {s : Spec} (valid : l.validate
 
 /-- The nonvalue case has the same typed transport of the open body. The
 outer control state selects reduction instead of returning a value. -/
-theorem qualified_emitted_for (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+theorem qualified_emitted_for (exit : ValueSorts.Exit) {l : LanguageDef.Source} {s : Spec} (valid : l.validate = [])
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)

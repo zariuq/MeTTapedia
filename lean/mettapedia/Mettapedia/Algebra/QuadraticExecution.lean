@@ -68,7 +68,7 @@ def multiplyRule : RewriteRule := RewriteRule.mk (bindings := none) "MultiplyPai
   (request (fv "a") (fv "b") (pair (fv "x") (fv "y")) (pair (fv "z") (fv "w")))
   (productResult (fv "a") (fv "b") (fv "x") (fv "y") (fv "z") (fv "w"))
 
-def language : LanguageDef := { signature.toLanguageDef with «rewrites» := [squareRule, multiplyRule] }
+def language : LanguageDef.Source := { signature.base with «rewrites» := [squareRule, multiplyRule] }
 def quoted : QuotedTheory := ofCore language signature.extension
 
 theorem language_validates : language.validate = [] := by decide_cbv
@@ -191,7 +191,7 @@ theorem moduleText_read : ModuleFormat.readText? ModuleFormat.upstreamLimits mod
   ModuleFormat.readText_renderText _ _
 
 theorem quoted_admitted : admit? quoted = some quoted := by
-  have valid : quoted.validate.isEmpty = true := by
+  have valid : quoted.base.validate.isEmpty = true := by
     change language.validate.isEmpty = true
     rw [language_validates]; rfl
   have exports : exportsValid quoted = true := by decide_cbv

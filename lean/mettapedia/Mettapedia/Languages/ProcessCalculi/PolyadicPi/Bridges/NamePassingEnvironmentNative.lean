@@ -17,7 +17,7 @@ unfolding are static equations, not counted communications.
 
 This is an execution and native-predicate comparison. It does not reflect
 arbitrary target schedules, claim a call-by-need cache, identify the canonical
-LanguageDef static engine, or transport all dependent type formers.
+LanguageDef.Source static engine, or transport all dependent type formers.
 -/
 
 

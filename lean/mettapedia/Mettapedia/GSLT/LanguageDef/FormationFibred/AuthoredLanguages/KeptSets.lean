@@ -40,8 +40,8 @@ def setCongruence : RewriteRule where
   left := .collection .hashSet [.fvar "S"] (some "rest")
   right := .collection .hashSet [.fvar "T"] (some "rest")
 
-def keptSets : LanguageDef :=
-  { LanguageDef.empty "KeptSets" with
+def keptSets : LanguageDef.Source :=
+  { LanguageDef.Source.empty "KeptSets" with
     types := ["Item", "Items"], terms := [itemSet, item "a", item "b", item "c"],
     rewrites := [setCongruence] }
 

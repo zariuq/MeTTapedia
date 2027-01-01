@@ -29,7 +29,7 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeCapability
 open Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityTransport
 open Mettapedia.OSLF.Framework.WMCalculusReadingCategory
 
-abbrev wmLanguage : LanguageDef :=
+abbrev wmLanguage : LanguageDef.Source :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A lawful WM backend with an observationally coherent supported-query

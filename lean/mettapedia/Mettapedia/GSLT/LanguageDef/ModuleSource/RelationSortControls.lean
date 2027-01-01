@@ -121,7 +121,7 @@ def markingSort : TypeExpr := .base "Marking"
 def workflowSort : TypeExpr := .base "Workflow"
 
 /-- The refusal of an elaboration by the sorts of a relation argument, if it is one. -/
-def relationRefusal : Except Error LanguageDef → Option SortInferenceError
+def relationRefusal : Except Error LanguageDef.Source → Option SortInferenceError
   | .error (.relationSort reason) => some reason
   | _ => none
 
@@ -132,7 +132,7 @@ theorem keepsRelations_nil (typing : List LogicRelationDecl) : KeepsRelations (s
 /-! ## A query rule of the corpus, typed with its premise -/
 
 /-- `CollectionNestedOutputPetri`, elaborated. -/
-def outputPetri : LanguageDef := module_language_view% CollectionNestedOutputPetri.language.toOption
+def outputPetri : LanguageDef.Source := module_language_view% CollectionNestedOutputPetri.language.toOption
 
 theorem outputPetri_loaded : CollectionNestedOutputPetri.language.toOption = some outputPetri := by decide +kernel
 
@@ -174,7 +174,7 @@ theorem chooseA_untyped_without_signatures :
 /-! ## A variable sorted only through a relation -/
 
 /-- `SharedQuery`, elaborated. -/
-def shared : LanguageDef := module_language_view% SharedQuery.language.toOption
+def shared : LanguageDef.Source := module_language_view% SharedQuery.language.toOption
 
 theorem shared_loaded : SharedQuery.language.toOption = some shared := by decide +kernel
 
@@ -207,7 +207,7 @@ theorem twoSorts_refused :
   decide +kernel
 
 /-- `TwoSorts` as written. -/
-def twoSorts : LanguageDef := module_language_view% (writtenLanguage TwoSorts.library TwoSorts.module)
+def twoSorts : LanguageDef.Source := module_language_view% (writtenLanguage TwoSorts.library TwoSorts.module)
 
 theorem twoSorts_loaded : writtenLanguage TwoSorts.library TwoSorts.module = some twoSorts := by decide +kernel
 
@@ -221,7 +221,7 @@ theorem twoSorts_untyped (typing : List LogicRelationDecl) : ¬ LanguageTyping t
 /-! ## A declared signature, checked against usage -/
 
 /-- `SharedQuery` as written. -/
-def sharedWritten : LanguageDef := module_language_view% (writtenLanguage SharedQuery.library SharedQuery.module)
+def sharedWritten : LanguageDef.Source := module_language_view% (writtenLanguage SharedQuery.library SharedQuery.module)
 
 theorem sharedWritten_loaded :
     writtenLanguage SharedQuery.library SharedQuery.module = some sharedWritten := by decide +kernel
@@ -269,7 +269,7 @@ theorem declaredB_fix_untyped (context : List (String × TypeExpr)) (scope : Bin
 /-- **A module's own relation environment is sorted.** A module supplies no rows: its queries are answered by the
 empty environment and the built-in rows, which answer only `eq` at arity two. For signatures that do not declare
 `eq` there, that is a sorted evaluator. -/
-theorem moduleEnvironment_sorted {signatures : List LogicRelationDecl} (language : LanguageDef)
+theorem moduleEnvironment_sorted {signatures : List LogicRelationDecl} (language : LanguageDef.Source)
     (free : FreeTypeContext) (undeclared : relationArgTypes? signatures "eq" 2 = none) :
     SortedEvaluator signatures (engineBasePremises RelationEnv.empty) language free :=
   engineBasePremises_sorted (fun _ member => by simp [RelationEnv.empty] at member)

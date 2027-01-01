@@ -41,7 +41,7 @@ def bagRule : GrammarRule :=
     syntaxPattern := [] }
 
 /-- One sort, one nullary atom, one bare bag constructor over the sort. -/
-def bagLanguage : LanguageDef :=
+def bagLanguage : LanguageDef.Source :=
   { name := "BagCanary"
     types := [TypeDecl.plain "T"]
     terms := [atomARule, atomBRule, bagRule]
@@ -49,7 +49,7 @@ def bagLanguage : LanguageDef :=
     rewrites := [] }
 
 /-- The same presentation with an ordered vector in place of the bag. -/
-def vecLanguage : LanguageDef :=
+def vecLanguage : LanguageDef.Source :=
   { name := "VecCanary"
     types := [TypeDecl.plain "T"]
     terms :=

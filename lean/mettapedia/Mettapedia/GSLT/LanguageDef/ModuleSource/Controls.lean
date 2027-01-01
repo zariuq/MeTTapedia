@@ -63,32 +63,32 @@ Module QuotedTermSourceControl {
 #module_roundtrip ExplicitEmptySourceControl
 #module_roundtrip QuotedTermSourceControl
 
-def labels (result : Except Error LanguageDef) : List String :=
+def labels (result : Except Error LanguageDef.Source) : List String :=
   match result with
   | .ok language => language.terms.map fun rule => rule.label
   | .error _ => []
 
-def sorts (result : Except Error LanguageDef) : List String :=
+def sorts (result : Except Error LanguageDef.Source) : List String :=
   match result with
   | .ok language => language.types.map fun sort => sort.name
   | .error _ => []
 
-def counts (result : Except Error LanguageDef) : Nat × Nat :=
+def counts (result : Except Error LanguageDef.Source) : Nat × Nat :=
   match result with
   | .ok language => (language.equations.length, language.rewrites.length)
   | .error _ => (0, 0)
 
-def equationNamed (result : Except Error LanguageDef) (wanted : String) : Option (Pattern × Pattern) :=
+def equationNamed (result : Except Error LanguageDef.Source) (wanted : String) : Option (Pattern × Pattern) :=
   match result with
   | .ok language => (language.equations.find? fun row => row.name == wanted).map fun row => (row.left, row.right)
   | .error _ => none
 
-def algebraOf (result : Except Error LanguageDef) (label : String) : Option CollectionAlgebra :=
+def algebraOf (result : Except Error LanguageDef.Source) (label : String) : Option CollectionAlgebra :=
   match result with
   | .ok language => (language.terms.find? fun rule => rule.label == label).bind (·.algebra?)
   | .error _ => none
 
-def isCore (result : Except Error LanguageDef) : Bool :=
+def isCore (result : Except Error LanguageDef.Source) : Bool :=
   match result with
   | .ok language => match language.toCore with
     | .ok _ => true

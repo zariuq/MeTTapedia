@@ -12,7 +12,7 @@ import all Init.Data.UInt.Basic
 /-!
 # The loaded Erlang primitives module satisfies its closure structure
 
-`ErlangPrimitives.module`, loaded as a `LanguageDef`, steps by its own authored rules: its one-step relation
+`ErlangPrimitives.module`, loaded as a `LanguageDef.Source`, steps by its own authored rules: its one-step relation
 `ContextualStep.Step base language` is closed under every rule of `ErlangPrimitives.Rules`, the rules of
 `Radix16Arithmetic.Rules` included, for every base evaluator (`rules`), and so is the default one-step relation
 `langReduces language` (`rules_langReduces`). The answers proved from `Rules` alone (`integerAdd_answer`,
@@ -55,10 +55,10 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 /-! ## The loaded module -/
 
 /-- The language the loader produces from `ErlangPrimitives.module`. -/
-def language? : Option LanguageDef := ErlangPrimitivesAuthoring.Primitives.language.toOption
+def language? : Option LanguageDef.Source := ErlangPrimitivesAuthoring.Primitives.language.toOption
 
 /-- The loaded language, as a closed term. -/
-def language : LanguageDef := module_language_view% language?
+def language : LanguageDef.Source := module_language_view% language?
 
 /-! ## Its rules -/
 
@@ -1199,7 +1199,7 @@ set_option maxHeartbeats 40000000 in
 set_option maxRecDepth 16384 in
 /-- **A language authoring the module's rules and those of the arithmetic is closed under them**, read at the
 encoded terms, for every base evaluator. -/
-theorem rules_of_authors {lang : LanguageDef}
+theorem rules_of_authors {lang : LanguageDef.Source}
     (authors : ∀ shape ∈ Radix16Arithmetic.ruleShapes ++ ruleShapes, Authors lang shape)
     (base : BasePremiseEvaluator) : Rules (Step base lang) where
   toRules := Radix16Arithmetic.rules_of_authors (fun shape member => authors shape (List.mem_append_left _ member))

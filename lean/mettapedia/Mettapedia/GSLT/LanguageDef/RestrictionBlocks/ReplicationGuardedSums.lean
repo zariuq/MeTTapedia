@@ -156,7 +156,7 @@ theorem canonP_triple_ne_nil (block : ReplicationBlock) (label : String) (first 
   simp [Prenex.atom, Prenex.nil]
 
 /-- A typed object of a collection type in a base-sort context is a closed collection of that kind. -/
-theorem collection_none_of_typed {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem collection_none_of_typed {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     (context : BaseContext free bound) {argument : Pattern} {kind : CollType} {elementType : TypeExpr}
     (typed : HasType language free bound argument (.collection kind elementType))
     (object : isObjectPattern argument = true) :
@@ -174,7 +174,7 @@ theorem collection_none_of_typed {language : LanguageDef} {free : FreeTypeContex
 
 /-- A typed object term of a sort with no constructors (and distinct from the process sort) is a
 bound or free variable. -/
-theorem var_of_typed_no_ctor {language : LanguageDef} {block : Block} [sig : BlockSignature language block]
+theorem var_of_typed_no_ctor {language : LanguageDef.Source} {block : Block} [sig : BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {sort : String} {term : Pattern}
     (notProc : sort ≠ block.proc)
     (noCtor : ∀ rule ∈ language.terms, rule.category ≠ sort)
@@ -196,7 +196,7 @@ theorem var_of_typed_no_ctor {language : LanguageDef} {block : Block} [sig : Blo
       exact absurd sortIs notProc
 
 /-- A typed argument read canonically is equivalent to itself. -/
-theorem canonArgument_canonicalOf_equivalent {language : LanguageDef} {block : ReplicationBlock}
+theorem canonArgument_canonicalOf_equivalent {language : LanguageDef.Source} {block : ReplicationBlock}
     [ReplicationLanguage language block] {free : FreeTypeContext} {bound : List TypeExpr}
     (context : BaseContext free bound) {argument : Pattern} {sort : String}
     (typed : HasType language free bound argument (.base sort)) :
@@ -213,7 +213,7 @@ theorem canonArgument_canonicalOf_equivalent {language : LanguageDef} {block : R
 
 /-- Terms of a base sort whose canonical arguments match the canonical argument of `canonR` are
 equivalent. -/
-theorem continuation_equivalent {language : LanguageDef} {block : ReplicationBlock}
+theorem continuation_equivalent {language : LanguageDef.Source} {block : ReplicationBlock}
     [ReplicationLanguage language block] {free : FreeTypeContext} {bound : List TypeExpr}
     (context : BaseContext free bound) {sort : String} {shown original : Pattern}
     (shownTyped : HasType language free bound shown (.base sort))
@@ -228,7 +228,7 @@ theorem continuation_equivalent {language : LanguageDef} {block : ReplicationBlo
   exact .trans _ _ _ (.symm _ _ shownSide) (.trans _ _ _ originalSide (.symm _ _ toCanon.toEquationEquiv))
 
 /-- Terms whose `canonicalOf` readings match `canonicalOf (canonR _)` are equivalent. -/
-theorem canonicalOf_canonR_equivalent {language : LanguageDef} {block : ReplicationBlock}
+theorem canonicalOf_canonR_equivalent {language : LanguageDef.Source} {block : ReplicationBlock}
     [ReplicationLanguage language block] {free : FreeTypeContext} {bound : List TypeExpr}
     (context : BaseContext free bound) {sort : String} {shown original : Pattern}
     (shownTyped : HasType language free bound shown (.base sort))
@@ -243,7 +243,7 @@ theorem canonicalOf_canonR_equivalent {language : LanguageDef} {block : Replicat
 
 /-- Generic inversion of `recanon` when the result is an application of a non-restriction,
 non-multiset constructor label. -/
-theorem recanon_apply_inversion {language : LanguageDef} {block : ReplicationBlock}
+theorem recanon_apply_inversion {language : LanguageDef.Source} {block : ReplicationBlock}
     {free : FreeTypeContext} {bound : List TypeExpr} {shown : Pattern} {sort label : String}
     {outArgs : List Pattern}
     (typed : HasType language free bound shown (.base sort))
@@ -273,7 +273,7 @@ theorem recanon_apply_inversion {language : LanguageDef} {block : ReplicationBlo
   | subst _ _ => rw [recanon_subst] at read; cases read
   | multiLambda => cases typed
 
-theorem recanon_apply_inversion₁ {language : LanguageDef} {block : ReplicationBlock}
+theorem recanon_apply_inversion₁ {language : LanguageDef.Source} {block : ReplicationBlock}
     {free : FreeTypeContext} {bound : List TypeExpr} {shown : Pattern} {sort label : String}
     {r₁ : Pattern}
     (typed : HasType language free bound shown (.base sort))
@@ -286,7 +286,7 @@ theorem recanon_apply_inversion₁ {language : LanguageDef} {block : Replication
   simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
   exact ⟨a₁, rfl, mapped⟩
 
-theorem recanon_apply_inversion₂ {language : LanguageDef} {block : ReplicationBlock}
+theorem recanon_apply_inversion₂ {language : LanguageDef.Source} {block : ReplicationBlock}
     {free : FreeTypeContext} {bound : List TypeExpr} {shown : Pattern} {sort label : String}
     {r₁ r₂ : Pattern}
     (typed : HasType language free bound shown (.base sort))
@@ -300,7 +300,7 @@ theorem recanon_apply_inversion₂ {language : LanguageDef} {block : Replication
   simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
   exact ⟨a₁, a₂, rfl, mapped.1, mapped.2⟩
 
-theorem recanon_apply_inversion₃ {language : LanguageDef} {block : ReplicationBlock}
+theorem recanon_apply_inversion₃ {language : LanguageDef.Source} {block : ReplicationBlock}
     {free : FreeTypeContext} {bound : List TypeExpr} {shown : Pattern} {sort label : String}
     {r₁ r₂ r₃ : Pattern}
     (typed : HasType language free bound shown (.base sort))
@@ -318,7 +318,7 @@ theorem recanon_apply_inversion₃ {language : LanguageDef} {block : Replication
 
 /-! ## Single-binder instantiation and bag/step preservation helpers -/
 
-theorem hasType_instantiateBVar {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem hasType_instantiateBVar {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {argTy bodyTy : TypeExpr} {datum body : Pattern}
     (bodyTyped : HasType language free (argTy :: bound) body bodyTy)
     (datumTyped : HasType language free bound datum argTy) :
@@ -343,7 +343,7 @@ theorem isObject_instantiateBVar {datum body : Pattern}
 
 /-- Updating a typed object bag by replacing two elements at erased indices `i`, `j` with `a`, `b`
 preserves typing and objectness. -/
-theorem raw_cons2_bag_typed_object {language : LanguageDef} {block : Block} [BlockSignature language block]
+theorem raw_cons2_bag_typed_object {language : LanguageDef.Source} {block : Block} [BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {tail : Option String}
     {i j : Nat} {a b : Pattern}
     (typed : HasType language free bound (.collection .hashBag elements tail) (.base block.proc))
@@ -371,7 +371,7 @@ theorem raw_cons2_bag_typed_object {language : LanguageDef} {block : Block} [Blo
 
 /-- Equivalence of a bag obtained by replacing two elements at `i`, `j` with `a`, `b` against
 `a :: b :: rest` under a permutation of the remaining elements. -/
-theorem bagPerm_cons2_equiv {language : LanguageDef} {block : Block} [BlockSignature language block]
+theorem bagPerm_cons2_equiv {language : LanguageDef.Source} {block : Block} [BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {components rest : List Pattern} {i j : Nat} {a b : Pattern}
     (members : Members language block free bound components)
     (aTyped : HasType language free bound a (.base block.proc))
@@ -391,7 +391,7 @@ theorem bagPerm_cons2_equiv {language : LanguageDef} {block : Block} [BlockSigna
     ⟨free, bound, bag_typed (block := block) (rest := none) contractumMembers⟩ ((restPerm.cons _).cons _))
 
 /-- Equivalence of a bag obtained by replacing one element at `i` with `a` against `a :: rest`. -/
-theorem bagPerm_cons1_equiv {language : LanguageDef} {block : Block} [BlockSignature language block]
+theorem bagPerm_cons1_equiv {language : LanguageDef.Source} {block : Block} [BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {components rest : List Pattern} {i : Nat} {a : Pattern}
     (members : Members language block free bound components)
     (aTyped : HasType language free bound a (.base block.proc))
@@ -408,7 +408,7 @@ theorem bagPerm_cons1_equiv {language : LanguageDef} {block : Block} [BlockSigna
     ⟨free, bound, bag_typed (block := block) (rest := none) contractumMembers⟩ (restPerm.cons _))
 
 /-- Equivalence of a bag `res ++ (components.eraseIdx i).eraseIdx j` against `res ++ rest`. -/
-theorem bagPerm_append_erase2_equiv {language : LanguageDef} {block : Block} [BlockSignature language block]
+theorem bagPerm_append_erase2_equiv {language : LanguageDef.Source} {block : Block} [BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {components res rest : List Pattern} {i j : Nat}
     (members : Members language block free bound components)
     (resMembers : Members language block free bound res)
@@ -425,7 +425,7 @@ theorem bagPerm_append_erase2_equiv {language : LanguageDef} {block : Block} [Bl
     ⟨free, bound, bag_typed (block := block) (rest := none) contractumMembers⟩ (restPerm.append_left res))
 
 /-- Updating a typed object bag at one index preserves typing and objectness. -/
-theorem raw_par_typed_object {language : LanguageDef} {block : Block} [BlockSignature language block]
+theorem raw_par_typed_object {language : LanguageDef.Source} {block : Block} [BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {tail : Option String}
     {i : Nat} (hi : i < elements.length) {target : Pattern}
     (typed : HasType language free bound (.collection .hashBag elements tail) (.base block.proc))
@@ -447,7 +447,7 @@ theorem raw_par_typed_object {language : LanguageDef} {block : Block} [BlockSign
     · exact objects element (List.mem_of_mem_eraseIdx inRest)
 
 /-- Stepping under a restriction preserves typing and objectness. -/
-theorem raw_res_typed_object {language : LanguageDef} {block : Block} [sig : BlockSignature language block]
+theorem raw_res_typed_object {language : LanguageDef.Source} {block : Block} [sig : BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String} {source target : Pattern}
     (typed : HasType language free bound (.apply block.restrict [.lambda binder source]) (.base block.proc))
     (object : isObjectPattern (.apply block.restrict [.lambda binder source]) = true)
@@ -463,7 +463,7 @@ theorem raw_res_typed_object {language : LanguageDef} {block : Block} [sig : Blo
     by rw [isObject_restriction]; exact targetObject⟩
 
 /-- Lifting a `ReplicationStepAt` inside a parallel bag. -/
-theorem step_block_par {language : LanguageDef} {block : ReplicationBlock} [ReplicationLanguage language block]
+theorem step_block_par {language : LanguageDef.Source} {block : ReplicationBlock} [ReplicationLanguage language block]
     {RawStep : Pattern → Pattern → Prop} (reactions : ReplicationReactions language block RawStep)
     {free : FreeTypeContext} {bound : List TypeExpr} (context : BaseContext free bound)
     {elements : List Pattern} {tail : Option String} {i : Nat} (hi : i < elements.length) {target : Pattern}
@@ -484,7 +484,7 @@ theorem step_block_par {language : LanguageDef} {block : ReplicationBlock} [Repl
   exact ⟨count, redex, _, ReactsAt.inBag i hi (reactions.result_members redex) typed objects stepBlock⟩
 
 /-- Lifting a `ReplicationStepAt` under a restriction. -/
-theorem step_block_res {language : LanguageDef} {block : ReplicationBlock} [lang : ReplicationLanguage language block]
+theorem step_block_res {language : LanguageDef.Source} {block : ReplicationBlock} [lang : ReplicationLanguage language block]
     {RawStep : Pattern → Pattern → Prop} (reactions : ReplicationReactions language block RawStep)
     {free : FreeTypeContext} {bound : List TypeExpr} (context : BaseContext free bound)
     {binder : Option String} {source target : Pattern}
@@ -510,7 +510,7 @@ theorem step_block_res {language : LanguageDef} {block : ReplicationBlock} [lang
 /-- Specification of a guarded-sum constructor in a `ReplicationLanguage`: a unique named multiset
 `sumLabel` whose empty instance is inaction and whose summands are plain, atomic guards of sort
 `guardSort`. -/
-structure GuardedSumSpec (language : LanguageDef) (block : ReplicationBlock)
+structure GuardedSumSpec (language : LanguageDef.Source) (block : ReplicationBlock)
     [ReplicationLanguage language block] where
   sumLabel : String
   guardSort : String
@@ -530,7 +530,7 @@ structure GuardedSumSpec (language : LanguageDef) (block : ReplicationBlock)
 
 namespace GuardedSumSpec
 
-variable {language : LanguageDef} {block : ReplicationBlock} [lang : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} {block : ReplicationBlock} [lang : ReplicationLanguage language block]
 variable (spec : GuardedSumSpec language block)
 
 /-- A sum of guards built with `spec.sumLabel`. -/

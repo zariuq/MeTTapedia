@@ -231,7 +231,7 @@ def rewrites : List RewriteRule := [
   matchNil, matchCons
 ]
 
-def theory : LanguageDef where
+def theory : LanguageDef.Source where
   name := "RegexDerivatives"
   types := [{ name := "Scalar", carrier := .builtinString }, "Regex", "Word", "Bool"]
   terms := terms

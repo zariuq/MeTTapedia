@@ -27,10 +27,10 @@ open BindingSyntax (Operator ParameterScope ParameterScopes signatureOf variable
 open WellSorted (FreeTypeContext)
 open EquationSemantics (BinderScope)
 
-variable {l : LanguageDef} {s : TypeExpr} {Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {s : TypeExpr} {Γ : List TypeExpr}
 
 /-- A physical declaration position, even for equal printed signatures. -/
-abbrev Alias (l : LanguageDef) (r : GrammarRule) := {i : Fin l.terms.length // l.terms.get i = r}
+abbrev Alias (l : LanguageDef.Source) (r : GrammarRule) := {i : Fin l.terms.length // l.terms.get i = r}
 
 theorem alias_iff (r : GrammarRule) : Nonempty (Alias l r) ↔ r ∈ l.terms := by
   rw [List.mem_iff_get]
@@ -77,25 +77,25 @@ def fields : {t : TypeExpr} → (op : Operator l t) → Annotation op →
   | _,.multiLambda a b n,_ => [(List.replicate n a,b)]
   | _,.subst a b,_ => [([a],b),([],a)]
 
-abbrev objects (l : LanguageDef) : Signature where
+abbrev objects (l : LanguageDef.Source) : Signature where
   Srt := TypeExpr
   Op t := Σ op : Operator l t, Annotation op
   arity op := fields op.1 op.2
 
 abbrev Formal (f : FreeTypeContext) := {p : String × TypeExpr // f p.1 = some p.2}
 
-def slots (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) : Formal f → MetaArity (objects l) :=
+def slots (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope) : Formal f → MetaArity (objects l) :=
   fun x => (D x.val.1,x.val.2)
 
-abbrev schemas (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope) :=
+abbrev schemas (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope) :=
   signature (objects l) (slots l f D)
 
 variable {f : FreeTypeContext} {D : BinderScope}
 
-abbrev Object (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope)
+abbrev Object (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope)
     (Γ : List TypeExpr) (s : TypeExpr) := Term (schemas l f D) Γ s
 
-abbrev Arguments (l : LanguageDef) (f : FreeTypeContext) (D : BinderScope)
+abbrev Arguments (l : LanguageDef.Source) (f : FreeTypeContext) (D : BinderScope)
     (as : List (List TypeExpr × TypeExpr)) (Γ : List TypeExpr) := Args (schemas l f D) as Γ
 
 mutual

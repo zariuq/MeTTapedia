@@ -834,7 +834,7 @@ certified_flat_label_chunks constructors as constructorLabelOrder
   [constructor "tptp-cst:nil" sort_SyntaxTree []] ++ [constructor "tptp-cst:node" sort_SyntaxTree [parameter "label" sort_NodeLabel, parameter "payload" sort_SyntaxTree]] ++ [constructor "tptp-cst:none" sort_SyntaxTree []] ++ [constructor "tptp-cst:pair" sort_SyntaxTree [parameter "left" sort_SyntaxTree, parameter "right" sort_SyntaxTree]] ++ [constructor "tptp-cst:some" sort_SyntaxTree [parameter "value" sort_SyntaxTree]] ++ [constructor "tptp-cst:spanned-node" sort_SyntaxTree [parameter "label" sort_NodeLabel, parameter "start" sort_Integer, parameter "stop" sort_Integer, parameter "payload" sort_SyntaxTree]]
 ]
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   IndexedConstructorSignature.language
     "TptpOfficialSyntaxTreeV9200" types constructors
 

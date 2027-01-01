@@ -168,16 +168,6 @@ end LayerTransport
 
 /-! ## Compositional layers -/
 
-/-- Reindex a compositional layer along a map of cores.  This is the
-compositional companion of `ExtensionLayer.reindex`: the authored language
-and payload over a core are those over its image. -/
-def _root_.Mettapedia.GSLT.LanguageDef.ExtensionComposition.CompositionalLayer.reindex
-    {Base : Type uBase} {Core : Type uCore} (image : Core → Base)
-    (declarations : CompositionalLayer.{uBase, uFiber} Base) :
-    CompositionalLayer.{uCore, uFiber} Core where
-  Fiber := fun core => declarations.Fiber (image core)
-  system := fun core => declarations.system (image core)
-
 /-- A transport of a compositional layer that is also a homomorphism of the
 payload partial monoid forced by authored concatenation. -/
 structure CompositionalTransport {Core : Type uCore} [Category.{vCore} Core]
@@ -747,13 +737,13 @@ theorem languageHasConstructorArity_map {source target : ValidatedLanguageDef}
     obtain ⟨targetRule, targetMember, targetLabel, _, targetParams⟩ :=
       morphism.mapsTerms declaration member
     have unique := filter_label_eq_singleton
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil target.language target.valid)
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil target.language target.valid)
       targetMember (label := morphism.symbols.constructor head) (by rw [targetLabel, label])
     rw [unique]
     simpa [targetParams] using found
   · simp at found
 
-theorem fixedConstructorListsValid_eq_all (language : LanguageDef) (patterns : List Pattern) :
+theorem fixedConstructorListsValid_eq_all (language : LanguageDef.Source) (patterns : List Pattern) :
     fixedConstructorListsValid language patterns =
       patterns.all (fixedConstructorsValid language) := by
   induction patterns with
@@ -800,7 +790,7 @@ theorem fixedConstructorsValid_map {source target : ValidatedLanguageDef}
 /-! ### Admission along core morphisms and renamings -/
 
 /-- No constructor of a core carries a judgment head of a calculus. -/
-def HeadsFresh (language : LanguageDef) (calculus : ProofCalculus) : Prop :=
+def HeadsFresh (language : LanguageDef.Source) (calculus : ProofCalculus) : Prop :=
   ∀ judgment ∈ calculus.judgments, ∀ declaration ∈ language.terms,
     declaration.label ≠ judgment.head
 
@@ -808,7 +798,7 @@ def HeadsFresh (language : LanguageDef) (calculus : ProofCalculus) : Prop :=
 core when it keeps judgment heads apart and rule identifiers apart, keeps rule
 identifiers nonempty, and sends every judgment head to a nonempty, unreserved
 head that no constructor of the core carries. -/
-structure NamesValid (language : LanguageDef) (names : NamespaceMap)
+structure NamesValid (language : LanguageDef.Source) (names : NamespaceMap)
     (calculus : ProofCalculus) : Prop where
   headsApart : ∀ first ∈ calculus.judgments.map JudgmentDecl.head,
     ∀ second ∈ calculus.judgments.map JudgmentDecl.head,
@@ -823,14 +813,14 @@ structure NamesValid (language : LanguageDef) (names : NamespaceMap)
   fresh : HeadsFresh language (reindexProofCalculus (namespaceSymbols names) calculus)
 
 /-- Judgment lookup reads only the judgment rows. -/
-theorem lookupJudgment?_extend (first second : LanguageDef) (calculus : ProofCalculus)
+theorem lookupJudgment?_extend (first second : LanguageDef.Source) (calculus : ProofCalculus)
     (head : String) (arity : Nat) :
     (CalculusLanguageDef.extend first calculus).lookupJudgment? head arity =
       (CalculusLanguageDef.extend second calculus).lookupJudgment? head arity :=
   rfl
 
 /-- Core transport keeps every judgment lookup. -/
-theorem lookupJudgment?_reindex (first second : LanguageDef) (symbols : LanguageDefSymbolMap)
+theorem lookupJudgment?_reindex (first second : LanguageDef.Source) (symbols : LanguageDefSymbolMap)
     (calculus : ProofCalculus) (head : String) (arity : Nat) :
     (CalculusLanguageDef.extend first
         (reindexProofCalculus (coreSymbols symbols) calculus)).lookupJudgment? head arity =
@@ -840,7 +830,7 @@ theorem lookupJudgment?_reindex (first second : LanguageDef) (symbols : Language
 
 /-- A renaming that keeps judgment heads apart resolves the renamed head of
 every declared judgment exactly when the original head resolves. -/
-theorem lookupJudgment?_layer_isSome (first second : LanguageDef)
+theorem lookupJudgment?_layer_isSome (first second : LanguageDef.Source)
     (symbols : LanguageDefSymbolMap) (names : NamespaceMap) (calculus : ProofCalculus)
     (apart : ∀ first ∈ calculus.judgments.map JudgmentDecl.head,
       ∀ second ∈ calculus.judgments.map JudgmentDecl.head,
@@ -969,7 +959,7 @@ theorem admitted_layer_iff (names : NamespaceMap)
   obtain ⟨⟨⟨⟨⟨_, sourceLocal⟩, sourceIds⟩, ⟨⟨sourceNonempty, sourceUnique⟩, sourceHeads⟩⟩,
     sourceRules⟩, sourceConversion⟩ := admitted
   simp only [CalculusLanguageDef.extend_judgments, CalculusLanguageDef.extend_rules,
-    CalculusLanguageDef.extend_conversion, CalculusLanguageDef.extend_toLanguageDef] at *
+    CalculusLanguageDef.extend_conversion, CalculusLanguageDef.extend_toSource] at *
   constructor
   · rintro ⟨⟨⟨⟨⟨_, targetLocal⟩, targetIds⟩, ⟨⟨targetNonempty, targetUnique⟩, targetHeads⟩⟩,
       _⟩, _⟩
@@ -1054,20 +1044,20 @@ theorem admitted_layer_iff (names : NamespaceMap)
           exact sourceConversion.2
 
 /-- A calculus admitted over a core has heads fresh for that same core. -/
-theorem headsFresh_of_admitted {language : LanguageDef}
+theorem headsFresh_of_admitted {language : LanguageDef.Source}
     (admitted : (CalculusLanguageDef.extend language calculus).isValid = true) :
     HeadsFresh language calculus := by
   simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.judgmentSignatureValid,
     Bool.and_eq_true, List.all_eq_true, CalculusLanguageDef.judgmentHeads] at admitted
   intro judgment judgmentMember declaration declarationMember sameHead
   have avoided := admitted.1.1.2.2 judgment.head (List.mem_map_of_mem judgmentMember)
-  simp only [CalculusLanguageDef.extend_toLanguageDef, Bool.not_eq_true',
+  simp only [CalculusLanguageDef.extend_toSource, Bool.not_eq_true',
     List.any_eq_false, beq_iff_eq] at avoided
   exact avoided.1 declaration declarationMember sameHead
 
 /-- An admitted calculus has nonempty, unreserved judgment heads and nonempty
 rule identifiers. -/
-theorem names_legal_of_admitted {language : LanguageDef}
+theorem names_legal_of_admitted {language : LanguageDef.Source}
     (admitted : (CalculusLanguageDef.extend language calculus).isValid = true) :
     (∀ head ∈ calculus.judgments.map JudgmentDecl.head,
         head ≠ "" ∧ head ∉ [Pattern.zipHead, Pattern.mapHead, Pattern.evalHead]) ∧
@@ -1084,7 +1074,7 @@ theorem names_legal_of_admitted {language : LanguageDef}
     exact id_nonempty_of_isLocallyValid (locallyValid rule ruleMember)
 
 /-- Without a renaming, legality is freshness of the original heads. -/
-theorem namesValid_one_iff {language language' : LanguageDef}
+theorem namesValid_one_iff {language language' : LanguageDef.Source}
     (admitted : (CalculusLanguageDef.extend language' calculus).isValid = true) :
     NamesValid language 1 calculus ↔ HeadsFresh language calculus := by
   have unchanged : reindexProofCalculus (namespaceSymbols 1) calculus = calculus := by
@@ -1129,7 +1119,7 @@ section FibreJoin
 
 open ValidatedInferenceExtension
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 private theorem find?_append_left (first second : List RuleSchema) {id : RuleId}
     {rule : RuleSchema}
@@ -1288,7 +1278,7 @@ theorem append?_eq_mergeOf {first second : ProofCalculus}
 /-- **An admitted merge has disjoint names.**  Duplicate-freedom of the merged
 judgment heads and rule identifiers splits into disjointness of the two
 sides.  With at most one conversion root this is exactly `Compatible`. -/
-theorem compatible_of_mergeOf_admitted {language : LanguageDef}
+theorem compatible_of_mergeOf_admitted {language : LanguageDef.Source}
     {first second : ProofCalculus}
     (conversion : first.conversion = none ∨ second.conversion = none)
     (admitted : (CalculusLanguageDef.extend language (mergeOf first second)).isValid =
@@ -1567,7 +1557,7 @@ open InferenceNewJudgmentConservativity
 
 /-- Every rule of an admitted calculus concludes a judgment that the calculus
 declares. -/
-theorem conclusion_head_declared {language : LanguageDef} {calculus : ProofCalculus}
+theorem conclusion_head_declared {language : LanguageDef.Source} {calculus : ProofCalculus}
     (admitted : (CalculusLanguageDef.extend language calculus).isValid = true)
     {rule : RuleSchema} (member : rule ∈ calculus.rules) :
     ∃ head arguments, rule.conclusion = .apply head arguments ∧
@@ -1600,7 +1590,7 @@ theorem conclusion_head_declared {language : LanguageDef} {calculus : ProofCalcu
       simp [CalculusLanguageDef.judgmentSchemaValid] at concluded
 
 /-- Dropping a conversion root keeps admission. -/
-theorem admitted_without_conversion {language : LanguageDef} {calculus : ProofCalculus}
+theorem admitted_without_conversion {language : LanguageDef.Source} {calculus : ProofCalculus}
     (admitted : (CalculusLanguageDef.extend language calculus).isValid = true) :
     (CalculusLanguageDef.extend language { calculus with conversion := none }).isValid =
       true := by
@@ -1652,7 +1642,7 @@ private def increment (added : ProofCalculus) : CalculusLanguageExtension where
   newJudgments := added.judgments
   newRules := added.rules
 
-private theorem increment_disjoint {base added : ProofCalculus} {language : LanguageDef}
+private theorem increment_disjoint {base added : ProofCalculus} {language : LanguageDef.Source}
     (compatible : Compatible base added) :
     (increment added).disjointFrom (CalculusLanguageDef.extend language base) = true := by
   simp only [CalculusLanguageExtension.disjointFrom, increment, List.all_nil, Bool.true_and,
@@ -1665,7 +1655,7 @@ private theorem increment_disjoint {base added : ProofCalculus} {language : Lang
   · exact compatible.ruleIds existing.id (List.mem_map_of_mem existingMember)
       (sameId ▸ List.mem_map_of_mem member)
 
-private theorem increment_newJudgmentsOnly {language addedLanguage : LanguageDef}
+private theorem increment_newJudgmentsOnly {language addedLanguage : LanguageDef.Source}
     {base added : ProofCalculus} (compatible : Compatible base added)
     (addedAdmitted : (CalculusLanguageDef.extend addedLanguage added).isValid = true) :
     (increment added).policyHolds (CalculusLanguageDef.extend language base)
@@ -1815,7 +1805,7 @@ theorem conclusionHead_mapRuleSchema (symbols : LanguageDefSymbolMap) (rule : Ru
   cases rule.conclusion <;> rfl
 
 /-- An admitted calculus roots its conversion at a judgment it declares. -/
-theorem conversion_head_declared {language : LanguageDef} {calculus : ProofCalculus}
+theorem conversion_head_declared {language : LanguageDef.Source} {calculus : ProofCalculus}
     (admitted : (CalculusLanguageDef.extend language calculus).isValid = true)
     {declaration : ConversionDecl} (declared : calculus.conversion = some declaration) :
     declaration.judgmentHead ∈ calculus.judgments.map JudgmentDecl.head := by
@@ -1828,7 +1818,7 @@ theorem conversion_head_declared {language : LanguageDef} {calculus : ProofCalcu
 
 /-- Restricted to the heads of one admitted calculus, a merge keeps exactly
 that calculus' rows when the other calculus declares none of those heads. -/
-private theorem restrict_rows {language language' : LanguageDef} {kept dropped : ProofCalculus}
+private theorem restrict_rows {language language' : LanguageDef.Source} {kept dropped : ProofCalculus}
     (keptAdmitted : (CalculusLanguageDef.extend language kept).isValid = true)
     (droppedAdmitted : (CalculusLanguageDef.extend language' dropped).isValid = true)
     (apart : ∀ head ∈ dropped.judgments.map JudgmentDecl.head,

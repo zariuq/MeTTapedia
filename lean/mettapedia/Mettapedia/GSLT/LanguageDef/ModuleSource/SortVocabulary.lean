@@ -67,22 +67,22 @@ theorem extend_unrelated (more : List String) {x : String} (used : x ∈ uses) (
 def references (rules : List GrammarRule) :=
   rules.flatMap fun r => r.params.flatMap (fun p => p.typeExpr.baseNames)
 
-def inferred (lang : LanguageDef) : List TypeDecl :=
+def inferred (lang : LanguageDef.Source) : List TypeDecl :=
   additions lang.typeNames (lang.terms.map GrammarRule.category) [] (references lang.terms)
 
-def close (lang : LanguageDef) : LanguageDef :=
+def close (lang : LanguageDef.Source) : LanguageDef.Source :=
   {lang with «types» := lang.types ++ inferred lang}
 
-theorem argument {l : LanguageDef} {r : GrammarRule} (head : r ∈ l.terms)
+theorem argument {l : LanguageDef.Source} {r : GrammarRule} (head : r ∈ l.terms)
     {p : TermParam} (field : p ∈ r.params) {x : String} (used : x ∈ p.typeExpr.baseNames) :
     x ∈ (close l).typeNames ↔
       x ∈ l.typeNames ∨ x ∈ l.terms.map GrammarRule.category ∨ x ∈ tokenCategories := by
   have mention : x ∈ references l.terms :=
     List.mem_flatMap.mpr ⟨r,head,List.mem_flatMap.mpr ⟨p,field,used⟩⟩
-  simpa only [close,LanguageDef.typeNames,List.map_append,inferred,List.not_mem_nil,false_or] using
+  simpa only [close,LanguageDef.Source.typeNames,List.map_append,inferred,List.not_mem_nil,false_or] using
     available l.typeNames (l.terms.map GrammarRule.category) [] _ mention
 
-theorem close_iff (l : LanguageDef) (x : String) :
+theorem close_iff (l : LanguageDef.Source) (x : String) :
     x ∈ (close l).typeNames ↔
       x ∈ l.typeNames ∨ x ∈ l.terms.map GrammarRule.category ∨
         x ∈ references l.terms ∧ x ∈ tokenCategories := by
@@ -91,7 +91,7 @@ theorem close_iff (l : LanguageDef) (x : String) :
   change x ∈ l.typeNames ∨ _ ↔ _
   by_cases old : x ∈ l.typeNames <;> simp [old]
 
-theorem close_distinct (l : LanguageDef) (valid : l.typeNames.Nodup) :
+theorem close_distinct (l : LanguageDef.Source) (valid : l.typeNames.Nodup) :
     (close l).typeNames.Nodup := by
   change ((l.types ++ inferred l).map TypeDecl.name).Nodup
   rw [List.map_append,inferred,names]

@@ -7,7 +7,7 @@ public import Mettapedia.OSLF.Framework.ToposReduction
 /-!
 # Sharing a Language Presentation with its Presheaf Lambda Theory
 
-For a `LanguageDef`, the operational OSLF construction and the categorical
+For a `LanguageDef.Source`, the operational OSLF construction and the categorical
 presheaf construction start from the same authored presentation.  This module
 closes two precise compatibility seams between them:
 
@@ -46,7 +46,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 /-- Authored constructor paths are exactly the natural transformations between
 their representable presheaves. -/
 noncomputable def languageConstructorYonedaEquiv
-    (lang : LanguageDef) (s t : LangSort lang) :
+    (lang : LanguageDef.Source) (s t : LangSort lang) :
     (ConstructorObj.mk s ⟶ ConstructorObj.mk t) ≃
       (languageSortRepresentableObj lang s ⟶
         languageSortRepresentableObj lang t) :=
@@ -56,7 +56,7 @@ noncomputable def languageConstructorYonedaEquiv
 /-- The forward direction of `languageConstructorYonedaEquiv` is the ordinary
 Yoneda action on a constructor path. -/
 @[simp] theorem languageConstructorYonedaEquiv_apply
-    (lang : LanguageDef) {s t : LangSort lang}
+    (lang : LanguageDef.Source) {s t : LangSort lang}
     (f : ConstructorObj.mk s ⟶ ConstructorObj.mk t) :
     languageConstructorYonedaEquiv lang s t f = CategoryTheory.yoneda.map f :=
   rfl
@@ -64,7 +64,7 @@ Yoneda action on a constructor path. -/
 /-- The presheaf completion does not collapse two distinct authored
 constructor paths. -/
 theorem languageConstructorYoneda_map_eq_iff
-    (lang : LanguageDef) {s t : LangSort lang}
+    (lang : LanguageDef.Source) {s t : LangSort lang}
     (f g : ConstructorObj.mk s ⟶ ConstructorObj.mk t) :
     CategoryTheory.yoneda.map f = CategoryTheory.yoneda.map g ↔ f = g := by
   constructor
@@ -77,7 +77,7 @@ theorem languageConstructorYoneda_map_eq_iff
 /-- Every transformation between two representable language sorts comes from
 a unique authored constructor path. -/
 theorem languageConstructorYoneda_existsUnique_path
-    (lang : LanguageDef) {s t : LangSort lang}
+    (lang : LanguageDef.Source) {s t : LangSort lang}
     (α : languageSortRepresentableObj lang s ⟶
       languageSortRepresentableObj lang t) :
     ∃! f : ConstructorObj.mk s ⟶ ConstructorObj.mk t,
@@ -92,18 +92,18 @@ theorem languageConstructorYoneda_existsUnique_path
 
 /-! ## The shared internal reduction relation -/
 
-/-- The program object is the constant presheaf of `LanguageDef` patterns.
+/-- The program object is the constant presheaf of `LanguageDef.Source` patterns.
 
 This is the vertex object already used by `ToposReduction`; the definition is
 shared rather than reconstructed for the lambda-theory package. -/
-abbrev languageProgramObj (lang : LanguageDef) :
+abbrev languageProgramObj (lang : LanguageDef.Source) :
     (languagePresheafLambdaTheory lang).Obj :=
   patternConstPresheaf (C := ConstructorObj lang)
 
 /-- A pair of generalized program terms is related when every component pair
 belongs to the existing internal OSLF reduction subfunctor. -/
 def languagePointwiseReducesUsing
-    (relEnv : RelationEnv) (lang : LanguageDef)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {Γ : (languagePresheafLambdaTheory lang).Obj}
     (p q : Γ ⟶ languageProgramObj lang) : Prop :=
   ∀ (X : Opposite (ConstructorObj lang)) (x : Γ.obj X),
@@ -112,14 +112,14 @@ def languagePointwiseReducesUsing
       (reductionSubfunctorUsing
         (C := ConstructorObj lang) relEnv lang).obj X
 
-/-- The canonical full mWC lambda theory generated from a `LanguageDef` and a
+/-- The canonical full mWC lambda theory generated from a `LanguageDef.Source` and a
 premise relation environment.
 
 Its CCC, finite limits, and predicate fibration are the existing canonical
 presheaf construction.  Its distinguished program object and rewrite relation
 are the existing internal OSLF graph object and reduction subfunctor. -/
 noncomputable def languageOperationalLambdaTheoryUsing
-    (relEnv : RelationEnv) (lang : LanguageDef) : LambdaTheory where
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) : LambdaTheory where
   toLambdaTheoryWithEquality := languagePresheafLambdaTheory lang
   Pr := languageProgramObj lang
   rewriteRel := languagePointwiseReducesUsing relEnv lang
@@ -134,12 +134,12 @@ noncomputable def languageOperationalLambdaTheoryUsing
     exact hpq X (σ.app X x)
 
 /-- Default-environment full operational lambda theory for a language. -/
-noncomputable def languageOperationalLambdaTheory (lang : LanguageDef) : LambdaTheory :=
+noncomputable def languageOperationalLambdaTheory (lang : LanguageDef.Source) : LambdaTheory :=
   languageOperationalLambdaTheoryUsing RelationEnv.empty lang
 
 /-- A constant generalized program term in any presheaf context. -/
 def constantPatternTerm
-    (lang : LanguageDef)
+    (lang : LanguageDef.Source)
     (Γ : (languagePresheafLambdaTheory lang).Obj)
     (p : Pattern) : Γ ⟶ languageProgramObj lang where
   app _ := TypeCat.ofHom (fun _ => ULift.up p)
@@ -150,7 +150,7 @@ def constantPatternTerm
 /-- A constant program endomorphism.  Using the nonempty program object as its
 context lets the reflection theorem recover a component without assuming that
 every presheaf context is inhabited. -/
-def constantProgramEndomorphism (lang : LanguageDef) (p : Pattern) :
+def constantProgramEndomorphism (lang : LanguageDef.Source) (p : Pattern) :
     languageProgramObj lang ⟶ languageProgramObj lang :=
   constantPatternTerm lang (languageProgramObj lang) p
 
@@ -160,7 +160,7 @@ rewrite relation is precisely the original declarative one-step relation.
 An explicit sort witness makes the constructor category nonempty, which is
 necessary for the reflection direction out of a pointwise presheaf relation. -/
 theorem languageOperationalLambdaTheoryUsing_constant_rewrite_iff
-    (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (p q : Pattern) :
     (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel
         (constantProgramEndomorphism lang p)
@@ -182,7 +182,7 @@ theorem languageOperationalLambdaTheoryUsing_constant_rewrite_iff
 /-- The same shared support theorem stated directly against the existing
 internal reduction subfunctor. -/
 theorem languageOperationalLambdaTheoryUsing_constant_rewrite_iff_internal
-    (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (p q : Pattern) :
     (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel
         (constantProgramEndomorphism lang p)
@@ -202,7 +202,7 @@ theorem languageOperationalLambdaTheoryUsing_constant_rewrite_iff_internal
 /-- Every executable primitive step embeds into constant-term rewriting in the
 full operational lambda theory. -/
 theorem languageOperationalLambdaTheoryUsing_constant_rewrite_of_exec
-    (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (p q : Pattern) :
     langReducesExecUsing relEnv lang p q →
       (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel
@@ -218,7 +218,7 @@ theorem languageOperationalLambdaTheoryUsing_constant_rewrite_of_exec
 boundary: an equation change, one primitive engine step, and another equation
 change. -/
 theorem languageOperationalLambdaTheoryUsing_constant_rewrite_decomposes
-    (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (p q : Pattern)
     (semantic :
       (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel
@@ -236,7 +236,7 @@ theorem languageOperationalLambdaTheoryUsing_constant_rewrite_decomposes
 /-- The OSLF possibility modality agrees with existence of a related constant
 program term in the full operational lambda theory. -/
 theorem langDiamondUsing_iff_exists_operationalLambdaRewrite
-    (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (φ : Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationPredicate
       (langGSLTUsing relEnv lang)) (p : Pattern) :
     langDiamondUsing relEnv lang φ p ↔
@@ -262,7 +262,7 @@ theorem langDiamondUsing_iff_exists_operationalLambdaRewrite
 /-- The OSLF rely/box modality agrees with universal quantification over
 incoming related constant program terms in the full operational lambda theory. -/
 theorem langBoxUsing_iff_forall_operationalLambdaIncoming
-    (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (φ : Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationPredicate
       (langGSLTUsing relEnv lang)) (p : Pattern) :
     langBoxUsing relEnv lang φ p ↔
@@ -283,7 +283,7 @@ theorem langBoxUsing_iff_forall_operationalLambdaIncoming
 
 /-- Default-environment possibility agreement. -/
 theorem langDiamond_iff_exists_operationalLambdaRewrite
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (φ : Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationPredicate
       (langGSLT lang)) (p : Pattern) :
     langDiamond lang φ p ↔
@@ -298,7 +298,7 @@ theorem langDiamond_iff_exists_operationalLambdaRewrite
 
 /-- Default-environment rely/box agreement. -/
 theorem langBox_iff_forall_operationalLambdaIncoming
-    (lang : LanguageDef) (s : LangSort lang)
+    (lang : LanguageDef.Source) (s : LangSort lang)
     (φ : Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationPredicate
       (langGSLT lang)) (p : Pattern) :
     langBox lang φ p ↔
@@ -314,7 +314,7 @@ theorem langBox_iff_forall_operationalLambdaIncoming
 /-- Negative canary: a rejected raw step remains rejected by the full
 lambda-theory relation on constant terms. -/
 theorem languageOperationalLambdaTheoryUsing_constant_not_rewrite
-    (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (relEnv : RelationEnv) (lang : LanguageDef.Source) (s : LangSort lang)
     (p q : Pattern) (h : ¬ langSemanticReducesUsing relEnv lang p q) :
     ¬ (languageOperationalLambdaTheoryUsing relEnv lang).rewriteRel
         (constantProgramEndomorphism lang p)

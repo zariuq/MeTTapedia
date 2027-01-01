@@ -74,7 +74,7 @@ private theorem sites_binderFree {r : RewriteRule} {qs : List Call} (support : S
   · exact (shape support.left).2.2.2
   · exact (shape (support.inputs query inQueries pattern inArguments)).2.2.2
 
-theorem erase_rule (lang : LanguageDef) (facts : List Fact) (r : RewriteRule) (qs : List Call)
+theorem erase_rule (lang : LanguageDef.Source) (facts : List Fact) (r : RewriteRule) (qs : List Call)
     (support : Supported r qs) (ordinal : Nat) (s : Pattern) (fuel : Nat) :
     (alternatives facts r qs ordinal s).map Prod.snd =
       (matchRule r s).flatMap fun b =>
@@ -199,13 +199,13 @@ theorem replay_complete {facts : List Fact} (data : ∀ f ∈ facts, isDataList 
 
 /-- The first coordinate chooses a source rule. The remaining coordinates
 select its successive premise witnesses. -/
-def frontier (facts : List Fact) (lang : LanguageDef) (calls : Nat → List Call) (s : Pattern) :
+def frontier (facts : List Fact) (lang : LanguageDef.Source) (calls : Nat → List Call) (s : Pattern) :
     List (List Nat × Witness × Pattern) :=
   (List.range lang.rewrites.length).flatMap fun i => match lang.rewrites[i]? with
     | none => []
     | some r => (alternatives facts r (calls i) i s).map fun entry => (i :: entry.1,entry.2)
 
-theorem frontier_exact (facts : List Fact) (lang : LanguageDef) (calls : Nat → List Call)
+theorem frontier_exact (facts : List Fact) (lang : LanguageDef.Source) (calls : Nat → List Call)
     (accepted : ∀ i r, lang.rewrites[i]? = some r → Supported r (calls i)) (s : Pattern) (n : Nat) :
     (frontier facts lang calls s).map Prod.snd = stepsAt (provider facts) lang (n+1) s := by
   simp only [frontier,List.map_flatMap,stepsAt]
@@ -221,7 +221,7 @@ theorem frontier_exact (facts : List Fact) (lang : LanguageDef) (calls : Nat →
 edge tables in arbitrary enumeration order, including repeated identical
 physical copies. Clustering first by authored rule prevents table order from
 changing the relative order of answers from different rules. -/
-theorem materialized_steps (facts : List Fact) (lang : LanguageDef) (calls : Nat → List Call) (s : Pattern)
+theorem materialized_steps (facts : List Fact) (lang : LanguageDef.Source) (calls : Nat → List Call) (s : Pattern)
     (data : ∀ f ∈ facts, isDataList f.2 = true) (object : isData s = true) (n : Nat)
     (R : Relations) (origin : Expr) (table : Nat → List (List Nat × Pattern))
     (qualified : ∀ i r, lang.rewrites[i]? = some r →
@@ -247,12 +247,12 @@ open Mettapedia.GSLT.Control.FairOccurrenceEnumeration (prefixAnswers status)
 
 /-- Refocusing plugs each indexed contraction back into its original
 context. A source contraction is still a single observed round. -/
-def next (facts : List Fact) (lang : LanguageDef) (spec : Spec) (calls : Nat → List Call) (s : Pattern) :
+def next (facts : List Fact) (lang : LanguageDef.Source) (spec : Spec) (calls : Nat → List Call) (s : Pattern) :
     List (List Nat × Pattern) := match spec.declaration.decompose () s with
     | .redex ctx redex => (frontier facts lang calls redex.val).map fun entry => (entry.1,ctx.plug entry.2.2)
     | _ => []
 
-theorem next_exact (facts : List Fact) (lang : LanguageDef) (spec : Spec) (calls : Nat → List Call)
+theorem next_exact (facts : List Fact) (lang : LanguageDef.Source) (spec : Spec) (calls : Nat → List Call)
     (accepted : ∀ i r, lang.rewrites[i]? = some r → Supported r (calls i)) (s : Pattern) :
     (next facts lang spec calls s).map Prod.snd = sourceNext (provider facts) lang spec s := by
   cases h : spec.declaration.decompose () s with
@@ -276,12 +276,12 @@ theorem answers (facts : List Fact) (m : Machine) (calls : Nat → List Call)
 
 /-- The conservative open-provider boundary: no matching source contraction
 at this focus needs a query. An uninspected request cannot change this row. -/
-def Independent (lang : LanguageDef) (spec : Spec) (calls : Nat → List Call) (s : Pattern) : Prop :=
+def Independent (lang : LanguageDef.Source) (spec : Spec) (calls : Nat → List Call) (s : Pattern) : Prop :=
   match spec.declaration.decompose () s with
   | .redex _ p => ∀ i r, lang.rewrites[i]? = some r → calls i = [] ∨ matchPattern r.left p.val = []
   | _ => True
 
-private theorem next_independent (first second : List Fact) (lang : LanguageDef) (spec : Spec) (calls : Nat → List Call)
+private theorem next_independent (first second : List Fact) (lang : LanguageDef.Source) (spec : Spec) (calls : Nat → List Call)
     (accepted : ∀ i r, lang.rewrites[i]? = some r → Supported r (calls i)) (s : Pattern)
     (closed : Independent lang spec calls s) :
     sourceNext (provider first) lang spec s = sourceNext (provider second) lang spec s := by
@@ -300,7 +300,7 @@ private theorem next_independent (first second : List Fact) (lang : LanguageDef)
       · simp [empty,alternatives,derive]
       · simp [noMatch,alternatives]
 
-private theorem value_any_provider (first second : List Fact) (lang : LanguageDef) (spec : Spec) (s : Pattern) :
+private theorem value_any_provider (first second : List Fact) (lang : LanguageDef.Source) (spec : Spec) (s : Pattern) :
     (sourceReport (provider first) lang spec s).bind Report.value? = (sourceReport (provider second) lang spec s).bind Report.value? := by
   cases h : spec.declaration.decompose () s with
   | value | blocked => simp [sourceReport,h]
@@ -313,7 +313,7 @@ open Mettapedia.GSLT.Control.FairOccurrenceEnumeration (layer batch prefix_succ)
 /-- The publications up to and including the first potentially dependent
 frontier are the same in every completion. The next frontier can depend
 on the provider, so its publications cannot in general be issued yet. -/
-theorem open_prefix (first second : List Fact) (lang : LanguageDef) (spec : Spec) (calls : Nat → List Call)
+theorem open_prefix (first second : List Fact) (lang : LanguageDef.Source) (spec : Spec) (calls : Nat → List Call)
     (accepted : ∀ i r, lang.rewrites[i]? = some r → Supported r (calls i)) (roots : List Pattern) (n : Nat)
     (before : ∀ j < n, ∀ s ∈ layer (sourceNext (provider first) lang spec) j roots, Independent lang spec calls s) :
     layer (sourceNext (provider first) lang spec) n roots = layer (sourceNext (provider second) lang spec) n roots ∧

@@ -73,7 +73,7 @@ def name (hex : String) : Except String String := do
   let some result := String.fromUTF8? ⟨data.toArray⟩ | throw "bad UTF-8 external name"
   return result
 
-def term (language : LanguageDef) (raw : Pattern) (depth : Nat := 0) : Except String Pattern := do
+def term (language : LanguageDef.Source) (raw : Pattern) (depth : Nat := 0) : Except String Pattern := do
   match raw with
   | .bvar index_ => return .bvar index_
   | .apply "PcBinder" [body] => return .lambda none (← term language body (depth + 1))

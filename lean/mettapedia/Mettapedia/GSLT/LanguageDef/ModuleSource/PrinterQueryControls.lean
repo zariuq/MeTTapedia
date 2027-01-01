@@ -22,6 +22,7 @@ Module QueryRoundtrip {
     Terms {
       Zero . |- "zero" : Datum;
       Query . input:Datum |- "query" input : Datum;
+      "~>" . lhs:Datum, rhs:Datum |- "(" lhs "~>" rhs ")" : Datum;
     }
     Rewrites {
       QueryNamed . input:Datum, output:Datum | "ml-primitive"(input, output) |-
@@ -30,6 +31,7 @@ Module QueryRoundtrip {
         (Query input) ~> output;
       QueryPlain . input:Datum, output:Datum | ordinary(input, output) |-
         (Query input) ~> output;
+      Project . x:Datum, y:Datum | ordinary((x ~> y), y) |- (x ~> y) ~> x;
     }
   }
   theory Data()
@@ -37,6 +39,14 @@ Module QueryRoundtrip {
 
 #guard QueryRoundtrip.language.isOk
 #module_roundtrip QueryRoundtrip
+-- Only the outer arrow declares a move. Its input and the first
+-- argument of the premise are the same piece of guest syntax.
+#guard (do
+  let l ← QueryRoundtrip.language.toOption
+  let r ← l.rewrites.getLast?
+  let [.relationQuery _ [p,_]] := r.premises | none
+  return (r.left,p,r.right)) == some
+    (.apply "~>" [.fvar "x",.fvar "y"],.apply "~>" [.fvar "x",.fvar "y"],.fvar "x")
 #guard Printer.premise (.relationQuery "ml-primitive" [.fvar "input", .fvar "output"]) ==
   "\"ml-primitive\"(? \"input\", ? \"output\")"
 #guard Printer.premise (.relationQuery "ordinary" []) == "\"ordinary\"()"

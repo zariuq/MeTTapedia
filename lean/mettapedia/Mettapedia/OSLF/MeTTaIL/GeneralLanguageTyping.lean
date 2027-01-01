@@ -22,7 +22,7 @@ open Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 mutual
-theorem type_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem type_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType first free bound pattern type) : HasType second free bound pattern type :=
   match typed with
@@ -37,7 +37,7 @@ theorem type_transport {first second : LanguageDef} (same : first.terms = second
   | .collectionConstructor declared shape elements =>
       .collectionConstructor (same ▸ declared) shape (elements_transport same elements)
 
-theorem arguments_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem arguments_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (typed : ArgumentsHaveTypes first free bound arguments parameters) :
     ArgumentsHaveTypes second free bound arguments parameters :=
@@ -46,7 +46,7 @@ theorem arguments_transport {first second : LanguageDef} (same : first.terms = s
   | .cons representation parameterType head tail =>
       .cons representation parameterType (type_transport same head) (arguments_transport same tail)
 
-theorem elements_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem elements_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
     (typed : ElementsHaveType first free bound elements type) :
     ElementsHaveType second free bound elements type :=
@@ -55,7 +55,7 @@ theorem elements_transport {first second : LanguageDef} (same : first.terms = se
   | .cons head tail => .cons (type_transport same head) (elements_transport same tail)
 end
 
-theorem open_transport {first second : LanguageDef} (same : first.terms = second.terms)
+theorem open_transport {first second : LanguageDef.Source} (same : first.terms = second.terms)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : OpenPatternWellSorted first free bound type pattern) :
     OpenPatternWellSorted second free bound type pattern :=

@@ -129,7 +129,7 @@ theorem stepResults_fromDepth {Evidence : Type}
 /-- All executable canonical forms use the same context-indexed step
 interface. Non-step premises keep the existing ordered base evaluator. -/
 def premiseResults {Evidence : Type} (oracle : ContextOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (index : Nat)
     (premise : CanonicalPremise) (assignment : Assignment) :
@@ -153,7 +153,7 @@ def premiseResults {Evidence : Type} (oracle : ContextOracle Evidence)
 after depth erasure; even equal oracle values retain their list positions. -/
 theorem premiseResults_fromDepth {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (index : Nat) (premise : CanonicalPremise)
     (assignment : Assignment) :
@@ -176,7 +176,7 @@ theorem premiseResults_fromDepth {Evidence : Type}
 /-- Canonical ordered execution propagates the full ambient sort context to
 each step premise and retains one event per authored premise position. -/
 def runPremises {Evidence : Type} (oracle : ContextOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) :
     Nat → List CanonicalPremise → Assignment →
@@ -193,7 +193,7 @@ def runPremises {Evidence : Type} (oracle : ContextOracle Evidence)
 machine, including its intermediate assignments and event histories. -/
 theorem runPremises_fromDepth {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (index : Nat) (premises : List CanonicalPremise)
     (assignment : Assignment) :
@@ -216,7 +216,7 @@ theorem runPremises_fromDepth {Evidence : Type}
 /-- One checked canonical rule consumes a context-indexed recursive oracle.
 The runtime's existing matching and reduct construction are unchanged. -/
 def applyRule {Evidence : Type} (oracle : ContextOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
+    (relEnv : RelationEnv) (language : LanguageDef.Source)
     (rule : RewriteRule) (ambient : List TypeExpr)
     (term : Pattern) (premises : List CanonicalPremise) :
     List (RuleFiring Evidence) :=
@@ -234,7 +234,7 @@ def applyRule {Evidence : Type} (oracle : ContextOracle Evidence)
 on full firing records after sort erasure. -/
 theorem applyRule_fromDepth {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (ambient : List TypeExpr) (term : Pattern)
     (premises : List CanonicalPremise) :
     applyRule (fromDepth oracle) relEnv language rule ambient term premises =
@@ -258,7 +258,7 @@ theorem applyRule_fromDepth {Evidence : Type}
 rejected authored declaration is distinct from a rule with no firings. -/
 def applyCompiledRuleAt? {Evidence : Type}
     (oracle : ContextOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (ambient : List TypeExpr) (term : Pattern) :
     Option (List (RuleFiring Evidence)) := do
   let premises ← compileRulePremisesAt? language rule ambient
@@ -268,7 +268,7 @@ def applyCompiledRuleAt? {Evidence : Type}
 under the depth-erasing embedding, including all firing histories. -/
 theorem applyCompiledRuleAt?_fromDepth {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
+    (language : LanguageDef.Source) (rule : RewriteRule)
     (ambient : List TypeExpr) (term : Pattern) :
     applyCompiledRuleAt? (fromDepth oracle) relEnv language rule ambient term =
       CanonicalScopedRuleExecution.applyCompiledRuleAt? oracle relEnv
@@ -284,7 +284,7 @@ theorem applyCompiledRuleAt?_fromDepth {Evidence : Type}
 its context-indexed one-layer firings are interpreted. -/
 def applyCompiledLanguageAt? {Evidence : Type}
     (oracle : ContextOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (ambient : List TypeExpr)
+    (language : LanguageDef.Source) (ambient : List TypeExpr)
     (term : Pattern) : Option (List (Nat × RuleFiring Evidence)) := do
   let rules ← compileRuleListAt? language ambient language.rewrites.zipIdx
   pure (rules.flatMap fun (rule, index, premises) =>
@@ -296,7 +296,7 @@ the whole rule list, not merely one selected rule. Rule indices, oracle
 result indices, assignments, and premise histories all remain equal. -/
 theorem applyCompiledLanguageAt?_fromDepth {Evidence : Type}
     (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (ambient : List TypeExpr)
+    (language : LanguageDef.Source) (ambient : List TypeExpr)
     (term : Pattern) :
     applyCompiledLanguageAt? (fromDepth oracle) relEnv language ambient term =
       CanonicalScopedRuleExecution.applyCompiledLanguageAt? oracle relEnv

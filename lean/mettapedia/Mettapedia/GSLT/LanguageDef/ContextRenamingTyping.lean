@@ -59,7 +59,7 @@ theorem MatchesParameterRepresentation.renameAmbientBVarsAt
 mutual
   /-- A typed ambient map acts on open terms beneath arbitrary local binders. -/
   theorem HasType.renameAmbientBVarsAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target inner : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (typed : HasType language free (inner ++ source) pattern type)
       (rename : Nat → Nat) (preserves : PreservesBoundTypes source target rename) :
@@ -108,7 +108,7 @@ mutual
 
   /-- Parameter representation and ordered arguments survive ambient renaming. -/
   theorem ArgumentsHaveTypes.renameAmbientBVarsAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target inner : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
       (typed : ArgumentsHaveTypes language free (inner ++ source) arguments parameters)
@@ -124,7 +124,7 @@ mutual
 
   /-- Collection positions and multiplicities survive ambient renaming. -/
   theorem ElementsHaveType.renameAmbientBVarsAt
-      {language : LanguageDef} {free : FreeTypeContext}
+      {language : LanguageDef.Source} {free : FreeTypeContext}
       {source target inner : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr}
       (typed : ElementsHaveType language free (inner ++ source) elements elementType)
       (rename : Nat → Nat) (preserves : PreservesBoundTypes source target rename) :

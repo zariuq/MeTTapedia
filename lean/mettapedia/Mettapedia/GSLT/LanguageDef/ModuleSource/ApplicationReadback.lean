@@ -29,7 +29,7 @@ open RuleBinding (arguments? dependencies?)
 open DeclaredApplications (Read Uses applyAt)
 open SchemaReadback
 
-variable {l : LanguageDef} {r : RewriteRule} {b : RuleBindingSpec}
+variable {l : LanguageDef.Source} {r : RewriteRule} {b : RuleBindingSpec}
   {c : Convention} {locals : List String} {site : RulePatternSite}
 
 def supplied (locals : List String) (x : String) (args : Option (List Pattern)) : List Pattern :=

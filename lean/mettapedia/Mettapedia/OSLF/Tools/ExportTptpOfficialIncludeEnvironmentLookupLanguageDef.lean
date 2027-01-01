@@ -31,7 +31,7 @@ import all Init.Control.Except
 @[expose] public section
 
 /-!
-# Export the official TPTP include-environment lookup LanguageDef
+# Export the official TPTP include-environment lookup LanguageDef.Source
 
 This tool writes the validated premise-bearing document and parent-relative
 binding lookup language through the canonical five-field wire. Unsupported

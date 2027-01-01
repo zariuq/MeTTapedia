@@ -48,7 +48,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `Aliased.module`, read from its module source. -/
-def aliased : LanguageDef := module_language_view% AliasedAsWritten.language.toOption
+def aliased : LanguageDef.Source := module_language_view% AliasedAsWritten.language.toOption
 
 theorem aliased_loaded : AliasedAsWritten.language.toOption = some aliased := by decide +kernel
 

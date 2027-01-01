@@ -43,7 +43,7 @@ public section
 /-!
 # Authored regex scalars, prepared parser plans and complete forests
 
-The plan is computed from the actual regex `LanguageDef` and lexical profile.
+The plan is computed from the actual regex `LanguageDef.Source` and lexical profile.
 Its finite grounded chart is complete for the independent original-row scalar
 syntax, including lexical-class evidence, source spans and ordered CSTs.
 Packed membership alone is not admission: certificate replay excludes invented

@@ -49,7 +49,7 @@ theorem spell_append (literalScalars? : String → Option (List Nat)) (first sec
         cases spell literalScalars? second <;> simp [List.append_assoc]
 
 variable {literalScalars? : String → Option (List Nat)} {profile : ParserProfileLayer}
-  {language : LanguageDef} {input : List Nat}
+  {language : LanguageDef.Source} {input : List Nat}
 
 mutual
   /-- Forgetting spans recovers an actual derivation of the original rows;

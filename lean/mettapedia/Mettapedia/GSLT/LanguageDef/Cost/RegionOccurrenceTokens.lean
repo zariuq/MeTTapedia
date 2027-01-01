@@ -51,7 +51,7 @@ def lookup (size : Nat) (name : String) : Option (Fin size) :=
       subst selected
       rfl
 
-variable {language : LanguageDef} {reflection : ReflectionProfile}
+variable {language : LanguageDef.Source} {reflection : ReflectionProfile}
   {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
   {occurrences : List CostRegionOccurrence}
 

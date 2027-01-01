@@ -36,7 +36,7 @@ def unknown := {expand with images := [illFormed,cell,red,blue "Cool"]}
 
 def simple : TermParam := .simple "arg" (.arrow (.base "T") (.base "T"))
 
-def freeArrow (l : LanguageDef) : LanguageDef :=
+def freeArrow (l : LanguageDef.Source) : LanguageDef.Source :=
   {l with terms := l.terms.map fun r => if r.label = "Cell" then {r with params := [simple]} else r}
 
 def openState : ContextualReduction.Judgment where

@@ -41,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.LayeredDefinition (EqualAt)
 /-! ## The laws of a definition -/
 
 /-- **The equation `outer(inner(X)) = X`**, for a variable of the sort `sort`. -/
-structure Cancels (language : LanguageDef) (equation : Equation) (outer inner name sort : String) : Prop where
+structure Cancels (language : LanguageDef.Source) (equation : Equation) (outer inner name sort : String) : Prop where
   left : equation.left = .apply outer [.apply inner [.fvar name]]
   right : equation.right = .fvar name
   free : equation.premises = []
@@ -51,7 +51,7 @@ structure Cancels (language : LanguageDef) (equation : Equation) (outer inner na
 
 /-- **The laws of a definition**: each of its equations says that one constructor cancels another, and its only
 collection is the parallel composition of the sort `sort`. -/
-structure HasLaws (language : LanguageDef) (sort : String) (laws : Laws) : Prop where
+structure HasLaws (language : LanguageDef.Source) (sort : String) (laws : Laws) : Prop where
   parallel : Parallel language sort laws.unit
   labels : (language.terms.map (·.label)).Nodup
   plain : ∀ rule ∈ language.terms, (rule.category = sort ∧ rule.collectionRepresentation = .bare ∧
@@ -65,7 +65,7 @@ structure HasLaws (language : LanguageDef) (sort : String) (laws : Laws) : Prop 
 
 section Uses
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort : String} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort : String} {laws : Laws}
 
 theorem Use.fill {first second : Pattern} (use : Use laws first second) : ∀ context : OneHoleContext,
     Use laws (context.fill first) (context.fill second)
@@ -474,7 +474,7 @@ def lawlessForms (laws : Laws) (reactions : List ReactionShape) : Bool :=
 
 section Form
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort : String} {laws : Laws}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort : String} {laws : Laws}
   {reactions : List ReactionShape}
 
 /-- **The canonical form that the laws give is one for the transforms of the definition.** -/
@@ -514,7 +514,7 @@ end Form
 /-! ## Reading the laws from the definition -/
 
 /-- The constructors of an equation `outer(inner(X)) = X`. -/
-def cancelling? (L : LanguageDef) (e : Equation) : Option (String × String) :=
+def cancelling? (L : LanguageDef.Source) (e : Equation) : Option (String × String) :=
   match e.left, e.right, e.premises, e.typeContext with
   | .apply outer [.apply inner [.fvar name]], .fvar name', [], [(name'', .base own)] =>
       if name == name' && name == name'' && readsRaw e &&
@@ -523,7 +523,7 @@ def cancelling? (L : LanguageDef) (e : Equation) : Option (String × String) :=
   | _, _, _, _ => none
 
 /-- Every constructor other than the composition is of no collection. -/
-def onlyComposition (L : LanguageDef) (sort : String) : Bool :=
+def onlyComposition (L : LanguageDef.Source) (sort : String) : Bool :=
   L.terms.all fun rule => (rule.category == sort && rule.collectionRepresentation == .bare && match rule.params with
       | [.simple _ (.collection .hashBag (.base own))] => own == sort
       | _ => false) ||
@@ -532,7 +532,7 @@ def onlyComposition (L : LanguageDef) (sort : String) : Bool :=
 /-- **The laws of an accepted definition**, or nothing if some equation is of another form, if another constructor is of
 a collection, if a constructor both cancels and is cancelled, or if a form of a transform contains a constructor with a
 law. -/
-def canonicalLaws? (L : LanguageDef) (shape : Shape) : Option Laws :=
+def canonicalLaws? (L : LanguageDef.Source) (shape : Shape) : Option Laws :=
   match L.equations.mapM (cancelling? L) with
   | none => none
   | some pairs =>
@@ -543,7 +543,7 @@ def canonicalLaws? (L : LanguageDef) (shape : Shape) : Option Laws :=
 
 section Read
 
-variable {L : LanguageDef} {shape : Shape} {laws : Laws}
+variable {L : LanguageDef.Source} {shape : Shape} {laws : Laws}
 
 theorem cancels_of_cancelling {e : Equation} {outer inner : String} (read : cancelling? L e = some (outer, inner)) :
     ∃ name own, Cancels L e outer inner name own := by

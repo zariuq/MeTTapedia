@@ -30,7 +30,7 @@ mutual
   /-- A derivation that uses only allowed declarations is a derivation in
   every language that has those declarations. -/
   theorem HasTypeWithConstructors.toSublanguage
-      {language sublanguage : LanguageDef} {allowed : String → Prop}
+      {language sublanguage : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (kept : ∀ rule ∈ language.terms, allowed rule.label → rule ∈ sublanguage.terms)
       (typed : HasTypeWithConstructors language allowed free bound pattern type) :
@@ -50,7 +50,7 @@ mutual
           (elements.toSublanguage kept)
 
   theorem ArgumentsHaveTypesWithConstructors.toSublanguage
-      {language sublanguage : LanguageDef} {allowed : String → Prop}
+      {language sublanguage : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (kept : ∀ rule ∈ language.terms, allowed rule.label → rule ∈ sublanguage.terms)
@@ -64,7 +64,7 @@ mutual
           (arguments.toSublanguage kept)
 
   theorem ElementsHaveTypeWithConstructors.toSublanguage
-      {language sublanguage : LanguageDef} {allowed : String → Prop}
+      {language sublanguage : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (kept : ∀ rule ∈ language.terms, allowed rule.label → rule ∈ sublanguage.terms)
@@ -82,7 +82,7 @@ mutual
   declarations of another language is a derivation there that uses only
   allowed declarations. -/
   theorem HasType.ofSublanguage
-      {language sublanguage : LanguageDef} {allowed : String → Prop}
+      {language sublanguage : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
       (selected : ∀ rule ∈ sublanguage.terms, rule ∈ language.terms ∧ allowed rule.label)
       (typed : HasType sublanguage free bound pattern type) :
@@ -103,7 +103,7 @@ mutual
           (elements.ofSublanguage selected)
 
   theorem ArgumentsHaveTypes.ofSublanguage
-      {language sublanguage : LanguageDef} {allowed : String → Prop}
+      {language sublanguage : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern}
       {parameters : List TermParam}
       (selected : ∀ rule ∈ sublanguage.terms, rule ∈ language.terms ∧ allowed rule.label)
@@ -116,7 +116,7 @@ mutual
           (arguments.ofSublanguage selected)
 
   theorem ElementsHaveType.ofSublanguage
-      {language sublanguage : LanguageDef} {allowed : String → Prop}
+      {language sublanguage : LanguageDef.Source} {allowed : String → Prop}
       {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern}
       {elementType : TypeExpr}
       (selected : ∀ rule ∈ sublanguage.terms, rule ∈ language.terms ∧ allowed rule.label)
@@ -130,7 +130,7 @@ end
 
 /-- Typing in a sublanguage is typing by the kept declarations. -/
 theorem hasType_sublanguage_iff
-    {language sublanguage : LanguageDef} {allowed : String → Prop}
+    {language sublanguage : LanguageDef.Source} {allowed : String → Prop}
     (terms : ∀ rule, rule ∈ sublanguage.terms ↔ rule ∈ language.terms ∧ allowed rule.label)
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr} :
     HasType sublanguage free bound pattern type ↔

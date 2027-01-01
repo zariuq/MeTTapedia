@@ -24,13 +24,13 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax Match MatchSpec Engine ContextualStep ReflectiveCanonical ReflectiveSubstitution
 open ObserverReconstruction
 
-def Reads (base : BasePremiseEvaluator) (lang : LanguageDef)
+def Reads (base : BasePremiseEvaluator) (lang : LanguageDef.Source)
     (cut : CollType) (constructor : String) (index : ℕ) (p y : Pattern) : Prop :=
   ∃ args, Returns base lang cut constructor p args ∧
     Step base lang (.apply (getLabel constructor index)
       [.apply (argsLabel constructor) args]) y
 
-theorem read_iff {base : BasePremiseEvaluator} {lang : LanguageDef}
+theorem read_iff {base : BasePremiseEvaluator} {lang : LanguageDef.Source}
     {cut : CollType} {name : String} {arity index : ℕ}
     (openOk : Opening lang cut name arity)
     (getOk : Isolated lang (getLabel name index) (projectionRule name arity index))

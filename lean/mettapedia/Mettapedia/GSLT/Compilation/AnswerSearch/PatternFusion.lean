@@ -115,8 +115,7 @@ private theorem materialized (σ : Assignment) {a : Atom}
   · subst k
     simp only [Mettapedia.Logic.LP.Subst.comp,replace,↓reduceIte,hit]
     simp [encode]
-  · simp [Mettapedia.Logic.LP.Subst.comp,replace,same,encode,
-      Mettapedia.Logic.LP.Subst.applyTerm,Function.update_of_ne same]
+  · simp [Mettapedia.Logic.LP.Subst.comp,replace,same,encode]
 
 theorem fused (ok : Fusion x outer inner combined) (fresh : e.lookup x = none)
     (v : Atom) (σ : Assignment) :
@@ -134,5 +133,79 @@ theorem fused (ok : Fusion x outer inner combined) (fresh : e.lookup x = none)
   · rintro ⟨a,⟨same,hit⟩,inside⟩
     rw [materialized σ inside]
     exact ⟨same,hit⟩
+
+private theorem occurrence {b : Subst} {v : Atom} (hit : matchValue e outer v = some b)
+    (used : (false,x) ∈ (pattern false outer).freeVars) :
+    ∃ a, b.lookup x = some a := by
+  cases h : b.lookup x with
+  | some a => exact ⟨_,rfl⟩
+  | none =>
+    let fill (s : String) : Assignment := fun k => (b.lookup k.2).getD (.symbol s)
+    have same (s : String) :
+        (encode (fill s)).applyTerm (pattern false outer) = value v :=
+      matched_image (matchValue_sound hit) false _ (by
+        intro n a g
+        simp [fill,encode,g])
+    have clash := Mettapedia.Logic.LP.DirectionalMatching.images_equal_of_term_equal
+      ((same "a").trans (same "b").symm) (false,x) used
+    simp [encode,fill,h,value] at clash
+
+/-- Two actual matcher invocations and the combined one have the
+same set of solutions on all retained names. The temporary name is
+private, so it is read back only on the two-step side. -/
+theorem sequential (ok : Fusion x outer inner combined) (fresh : e.lookup x = none)
+    (v : Atom) (σ : Assignment) :
+    Fits e combined v σ ↔
+      ∃ mid a final, matchValue e outer v = some mid ∧ mid.lookup x = some a ∧
+        matchValue mid inner a = some final ∧ Agrees (Function.update σ (false,x) a) final := by
+  rw [fused ok fresh]
+  constructor
+  · rintro ⟨a,⟨mid,hit,g⟩,inside⟩
+    obtain ⟨u,h⟩ := occurrence hit ok.used
+    have eq : a = u := by simpa using g _ _ h
+    subst u
+    obtain ⟨final,second,agrees⟩ := (fits_iff mid inner a (Function.update σ (false,x) a)).mpr
+      ⟨g,(updated_inner ok σ a).trans inside⟩
+    exact ⟨mid,a,final,hit,h,second,agrees⟩
+  · rintro ⟨mid,a,final,hit,_,second,g⟩
+    obtain ⟨h,inside⟩ := (fits_iff ..).mp ⟨final,second,g⟩
+    exact ⟨a,⟨mid,hit,h⟩,(updated_inner ok σ a).symm.trans inside⟩
+
+namespace Controls
+
+def outerPair : Atom := .expression [.symbol "box",.var "slot",.var "y"]
+def repeated : Atom := .expression [.symbol "pair",.var "y",.var "y"]
+def merged : Atom := .expression [.symbol "box",repeated,.var "y"]
+
+theorem nonlinear : Fusion "slot" outerPair repeated merged := by
+  constructor
+  · simp [outerPair,pattern,patterns,cell,Mettapedia.Logic.LP.Term.freeVars,Fin.exists_fin_succ]
+  · simp [repeated,pattern,patterns,cell,nil_,Mettapedia.Logic.LP.Term.freeVars,Fin.exists_fin_succ]
+  · simp [outerPair,merged,pattern,patterns,replace,apply_cell,nil_,repeated]
+
+/-- Substituting a word as new syntax could accidentally select the
+list view. The shape premise in `Fusion` excludes this example. -/
+def before : Atom := .expression [.var "k",.var "head",.var "tail"]
+def after : Atom := .expression [.symbol "cons",.var "head",.var "tail"]
+def box : Atom := .expression [.symbol "box",.symbol "a",.symbol "b"]
+
+theorem changed_role :
+    (matchValue [] before box).bind (fun env =>
+      (env.lookup "k").bind fun word => matchValue env (.symbol "cons") word) = none ∧
+    matchValue [] after box =
+      some [("tail",.expression [.symbol "a",.symbol "b"]),("head",.symbol "box")] := by
+  have h : matchValue [] before box =
+      some [("tail",.symbol "b"),("head",.symbol "a"),("k",.symbol "box")] := by
+    simp [before,box,matchValue,matchValue.matchValues,
+      Mettapedia.Languages.ProcessCalculi.MORK.matchAtom,Subst.lookup,List.find?]
+  constructor
+  · rw [h]
+    change matchValue [("tail",.symbol "b"),("head",.symbol "a"),("k",.symbol "box")]
+      (.symbol "cons") (.symbol "box") = none
+    simp [matchValue,Mettapedia.Languages.ProcessCalculi.MORK.matchAtom]
+  · simp [after,box,matchValue,Mettapedia.Languages.ProcessCalculi.MORK.matchAtom,
+      Subst.lookup,List.find?]
+
+end Controls
 
 end Mettapedia.GSLT.Compilation.AnswerSearch.PatternFusion

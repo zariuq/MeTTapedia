@@ -17,7 +17,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem select_request_open (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem select_request_open (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (pool : List OCaml.MatchPattern) (clauses : List OCaml.Clause) (encodedClauses : Pattern)
     (argument : OCaml.Value) (captured : OCaml.Environment) (rest : OCaml.Continuation) (encodedRest : Pattern)
     (clauseResolved : clauseList? pool clauses = some encodedClauses)

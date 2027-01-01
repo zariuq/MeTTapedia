@@ -441,7 +441,7 @@ def rules : List RewriteRule :=
     callEnter, dataEnter, expressionEnter, collapseReturn, sequenceReturn,
     argumentReturn, bindingReturn, caseReturn, ifReturn, queryEnter, queryReturn]
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { OSLFCore.Bridge.GroundData.dataLanguage with name := "PeTTaConfigurations", rewrites := rules }
 
 theorem rule_count : rules.length = 41 := rfl
@@ -4009,7 +4009,7 @@ theorem frontier_eq_step (program : SpaceSemantics.Program)
   | some target =>
     simpa only [computed] using some_frontier_eq_step program source target names vacant covers computed
 
-/-- Exact one-step correspondence with the generated LanguageDef GSLT. -/
+/-- Exact one-step correspondence with the generated LanguageDef.Source GSLT. -/
 theorem generated_step_iff (program : SpaceSemantics.Program)
     (source : Eval.Configuration) (names : List String)
     (vacant : NamedSpaces.Store.EmptyTail source.state [])

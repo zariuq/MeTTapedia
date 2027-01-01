@@ -27,7 +27,7 @@ inductive Reading where
   | presentation
   | equational
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef) (mode : Reading)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source) (mode : Reading)
 
 def policy : InternalBoundaryPolicy :=
   match mode with

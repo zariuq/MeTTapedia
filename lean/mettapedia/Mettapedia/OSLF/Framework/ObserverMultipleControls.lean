@@ -27,7 +27,7 @@ open Substitution
 
 namespace Many
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {opened bags : List String} {arities : List ℕ}
 
 namespace Controls

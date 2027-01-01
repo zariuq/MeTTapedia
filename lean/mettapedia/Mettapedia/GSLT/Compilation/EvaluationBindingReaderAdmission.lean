@@ -27,17 +27,17 @@ open LanguageDef.ModuleSource
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private read_static_fields from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
 
-def readInstruction? (l : LanguageDef) (s : Spec) (r : RewriteRule) :=
+def readInstruction? (l : LanguageDef.Source) (s : Spec) (r : RewriteRule) :=
   Reader.readRule? (rowPresentation l s) (representRow (rowPresentation l s) r)
 
-theorem halt_read {l : LanguageDef} {s : Spec} (valid : l.validate = []) {sort : String} (decl : sort ∈ l.typeNames) :
+theorem halt_read {l : LanguageDef.Source} {s : Spec} (valid : l.validate = []) {sort : String} (decl : sort ∈ l.typeNames) :
     readInstruction? l s (haltRule (layout l) sort) = some (haltRule (layout l) sort) := by
   let r := haltRule (layout l) sort
   have sortPass := infer_represented_halt s valid rfl decl []
   have fixed : CheckedBindingRead.alreadySpecified r = true := by
     simp [CheckedBindingRead.alreadySpecified,r,haltRule,controlRule,value,RewriteRule.eraseBinderMetadata,
       Pattern.eraseBinderMetadata,Pattern.eraseBinderMetadataList,Match.binderFree,Match.binderFreeList]
-  have binding (grammar : LanguageDef) : CheckedBindingRead.rewrite [] grammar r = .ok r := by
+  have binding (grammar : LanguageDef.Source) : CheckedBindingRead.rewrite [] grammar r = .ok r := by
     have absent : r.bindings = none := rfl
     simp only [CheckedBindingRead.rewrite,CheckedBindingRead.declaration,fixed,ite_true,absent,
       CheckedBindingRead.valid,Option.all_none,bind,Except.bind,pure,Except.pure]
@@ -46,7 +46,7 @@ theorem halt_read {l : LanguageDef} {s : Spec} (valid : l.validate = []) {sort :
   rw [sortPass]
   exact congrArg Except.toOption (binding _)
 
-theorem rows_of_source {l : LanguageDef} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
+theorem rows_of_source {l : LanguageDef.Source} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     (scopes : ResolvedSource l) :
@@ -58,7 +58,7 @@ theorem rows_of_source {l : LanguageDef} {s : Spec} (valid : l.validate = []) (e
   have sigma := read_static_fields valid empty quiet params em stage
   have same : repr = withRows (rowPresentation l s) [] repr.rewrites := by
     cases repr
-    simp only [withRows,LanguageDef.mk.injEq] at *
+    simp only [withRows,LanguageDef.Source.mk.injEq] at *
     exact ⟨sigma.1,sigma.2,terms,eqs,trivial⟩
   have qr (r) (mem : r ∈ repr.rewrites) : r.premises = [] := by
     rw [inv,emitted] at mem
@@ -78,7 +78,7 @@ theorem rows_of_source {l : LanguageDef} {s : Spec} (valid : l.validate = []) (e
 instruction or a specific guest contraction. All top-level return rows
 are already covered. The criterion checks the original parameter lists
 and original rule ordinals. -/
-theorem by_source_component {l : LanguageDef} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
+theorem by_source_component {l : LanguageDef.Source} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     (scopes : ResolvedSource l) :

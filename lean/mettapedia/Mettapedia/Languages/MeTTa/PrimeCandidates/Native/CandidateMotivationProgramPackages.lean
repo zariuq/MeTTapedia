@@ -83,7 +83,7 @@ def rewriteRulesFrom :
 
 /-- The operational part of a rewrite rule.  Source-order labels retain
 occurrence provenance, but do not affect structural matching or syntactic
-substitution in the five-field core. -/
+substitution in the five-field presentation. -/
 structure RewriteRuleBody where
   typeContext : List (String × TypeExpr)
   premises : List Premise
@@ -132,7 +132,7 @@ theorem rewriteRulesFrom_premises_empty {start : Nat}
 
 /-- The five-field language generated from a supplied equation list. -/
 def sourceLanguageFrom
-    (equations : List (RuntimePattern × RuntimePattern)) : LanguageDef :=
+    (equations : List (RuntimePattern × RuntimePattern)) : LanguageDef.Source :=
   { name := "QuotedMeTTaRewriteCore"
     types := ["Pattern"]
     terms := []
@@ -142,7 +142,7 @@ def sourceLanguageFrom
 /-- Compile the supported authored equation core to the existing five-field
 language presentation.  Failure is explicit when a reusable declaration is
 outside the supported subset. -/
-def sourceLanguage? (source : SourceProgram) : Option LanguageDef := do
+def sourceLanguage? (source : SourceProgram) : Option LanguageDef.Source := do
   let rules ← rewriteDeclarations? (semanticDeclarations source)
   pure (sourceLanguageFrom rules)
 
@@ -259,14 +259,14 @@ theorem source_equation_swap_changes_provenance :
     sourceLanguageFrom [orderExampleFirst, orderExampleSecond] ≠
       sourceLanguageFrom [orderExampleSecond, orderExampleFirst] := by
   intro same
-  have rewritesEq := congrArg LanguageDef.rewrites same
+  have rewritesEq := congrArg LanguageDef.Source.rewrites same
   simp [sourceLanguageFrom, rewriteRulesFrom, orderExampleFirst,
     orderExampleSecond] at rewritesEq
 
 /-- Every successfully compiled source language uses exact syntactic
 equality; no authored equation is smuggled into the GSLT equivalence. -/
 theorem sourceLanguage?_equations_empty {source : SourceProgram}
-    {language : LanguageDef} (compiled : sourceLanguage? source = some language) :
+    {language : LanguageDef.Source} (compiled : sourceLanguage? source = some language) :
     language.equations = [] := by
   unfold sourceLanguage? at compiled
   cases equation : rewriteDeclarations? (semanticDeclarations source) with
@@ -279,7 +279,7 @@ theorem sourceLanguage?_equations_empty {source : SourceProgram}
 /-- The generated rewrite core has neither authored equations nor declared
 collection laws. -/
 theorem sourceLanguage?_isEquationFree {source : SourceProgram}
-    {language : LanguageDef} (compiled : sourceLanguage? source = some language) :
+    {language : LanguageDef.Source} (compiled : sourceLanguage? source = some language) :
     language.isEquationFree = true := by
   unfold sourceLanguage? at compiled
   cases equation : rewriteDeclarations? (semanticDeclarations source) with
@@ -297,7 +297,7 @@ structure LessonPair where
   dialect-specific observation commands are excluded. -/
   semanticDeclarationsAgree :
     semanticDeclarations petta = semanticDeclarations he
-  pettaLanguage : LanguageDef
+  pettaLanguage : LanguageDef.Source
   pettaCompiles : sourceLanguage? petta = some pettaLanguage
   heCompilesToSameLanguage : sourceLanguage? he = some pettaLanguage
 

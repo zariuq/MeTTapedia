@@ -45,7 +45,7 @@ structure Proposal (I J : Type) where
 
 namespace Proposal
 
-variable {L K : LanguageDef} {S : Sites L} {T : Sites K} {E F : RelationEnv}
+variable {L K : LanguageDef.Source} {S : Sites L} {T : Sites K} {E F : RelationEnv}
   (term : Pattern → Pattern) (law : SyntaxAction term)
 
 

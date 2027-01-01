@@ -8,10 +8,10 @@ public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 import all Init.Data.Repr
 
 /-!
-# Operational LanguageDef for the PeTTa mainline call-guard compiler
+# Operational LanguageDef.Source for the PeTTa mainline call-guard compiler
 
 This module gives the cold declaration compiler an ordinary five-field
-`LanguageDef`.  The presentation traverses declarations and argument types in
+`LanguageDef.Source`.  The presentation traverses declarations and argument types in
 authored order.  It constructs each `GuardPlan` one mode at a time and either
 retains the complete ordered family or declines the whole family.
 
@@ -22,7 +22,7 @@ a successor control state.  The state transition remains visible in the
 authored rewrite rules.
 
 The typed micro-machine is independent of the serialized presentation.  The
-bridge below relates executions of the `LanguageDef` on encoded states to that
+bridge below relates executions of the `LanguageDef.Source` on encoded states to that
 micro-machine, whose denotation is the existing ordered PeTTa compiler.
 -/
 
@@ -43,7 +43,7 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
 
 set_option autoImplicit false
 
-@[expose, reducible] def ctor (label category : String)
+@[reducible] def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label := label
@@ -54,72 +54,72 @@ set_option autoImplicit false
   evalPolicy? := policy
 }
 
-@[expose, reducible] protected def typed (entries : List (String × String)) :
+@[reducible] protected def typed (entries : List (String × String)) :
     List (String × TypeExpr) :=
   entries.map fun entry => (entry.1, .base entry.2)
 
-@[expose, reducible] def v (name : String) : Pattern := .fvar name
-@[expose, reducible] def a (label : String) (arguments : List Pattern := []) : Pattern :=
+@[reducible] def v (name : String) : Pattern := .fvar name
+@[reducible] def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
-@[expose, reducible] def query
+@[reducible] def query
     (relation : String) (arguments : List Pattern) : Premise :=
   .relationQuery relation arguments
 
 /-! ## Structural data encoding -/
 
-@[expose] def natZero : Pattern := a "petta-call-guard:nat-zero"
-@[expose] def natBitZero (value : Pattern) : Pattern :=
+def natZero : Pattern := a "petta-call-guard:nat-zero"
+def natBitZero (value : Pattern) : Pattern :=
   a "petta-call-guard:nat-bit-zero" [value]
-@[expose] def natBitOne (value : Pattern) : Pattern :=
+def natBitOne (value : Pattern) : Pattern :=
   a "petta-call-guard:nat-bit-one" [value]
 
 /-- Canonical little-endian binary naturals.  Identifiers and revisions occupy
 logarithmic rather than unary depth in the source presentation. -/
-@[expose] def encodeNat : Nat → Pattern :=
+def encodeNat : Nat → Pattern :=
   Nat.binaryRec' natZero fun bit _ _ encoded =>
     if bit then natBitOne encoded else natBitZero encoded
 
-@[expose] def charPattern (value : Pattern) : Pattern :=
+def charPattern (value : Pattern) : Pattern :=
   a "petta-call-guard:char" [value]
-@[expose] def charsNil : Pattern := a "petta-call-guard:chars-nil"
-@[expose] def charsCons (head tail : Pattern) : Pattern :=
+def charsNil : Pattern := a "petta-call-guard:chars-nil"
+def charsCons (head tail : Pattern) : Pattern :=
   a "petta-call-guard:chars-cons" [head, tail]
 
-@[expose] def encodeChars : List Char → Pattern
+def encodeChars : List Char → Pattern
   | [] => charsNil
   | head :: tail =>
       charsCons (charPattern (encodeNat head.toNat)) (encodeChars tail)
 
-@[expose] def namePattern (characters : Pattern) : Pattern :=
+def namePattern (characters : Pattern) : Pattern :=
   a "petta-call-guard:name" [characters]
 
-@[expose] def encodeName (name : String) : Pattern :=
+def encodeName (name : String) : Pattern :=
   namePattern (encodeChars name.toList)
 
-@[expose] def termVariable (name : Pattern) : Pattern :=
+def termVariable (name : Pattern) : Pattern :=
   a "petta-call-guard:term-variable" [name]
-@[expose] def termNumber (lexeme : Pattern) : Pattern :=
+def termNumber (lexeme : Pattern) : Pattern :=
   a "petta-call-guard:term-number" [lexeme]
-@[expose] def termString (value : Pattern) : Pattern :=
+def termString (value : Pattern) : Pattern :=
   a "petta-call-guard:term-string" [value]
-@[expose] def termAtom (name : Pattern) : Pattern :=
+def termAtom (name : Pattern) : Pattern :=
   a "petta-call-guard:term-atom" [name]
-@[expose] def termList (elements : Pattern) : Pattern :=
+def termList (elements : Pattern) : Pattern :=
   a "petta-call-guard:term-list" [elements]
-@[expose] def termsNil : Pattern := a "petta-call-guard:terms-nil"
-@[expose] def termsCons (head tail : Pattern) : Pattern :=
+def termsNil : Pattern := a "petta-call-guard:terms-nil"
+def termsCons (head tail : Pattern) : Pattern :=
   a "petta-call-guard:terms-cons" [head, tail]
 
 mutual
-  @[expose] def encodeTerm : Term → Pattern
+  def encodeTerm : Term → Pattern
     | .variable name => termVariable (encodeName name)
     | .number lexeme => termNumber (encodeName lexeme)
     | .string value => termString (encodeName value)
     | .atom name => termAtom (encodeName name)
     | .list elements => termList (encodeTerms elements)
 
-  @[expose] def encodeTerms : List Term → Pattern
+  def encodeTerms : List Term → Pattern
     | [] => termsNil
     | head :: tail => termsCons (encodeTerm head) (encodeTerms tail)
 end
@@ -193,35 +193,35 @@ end
     applyBindingsScoped lhs bindings depth (encodeTerm term) = encodeTerm term :=
   applyBindingsScoped_closedSkeleton (encodeTerm_closedSkeleton term) lhs bindings depth
 
-@[expose] def declarationPattern (occurrence function inputs output : Pattern) : Pattern :=
+def declarationPattern (occurrence function inputs output : Pattern) : Pattern :=
   a "petta-call-guard:declaration" [occurrence, function, inputs, output]
-@[expose] def declarationsNil : Pattern := a "petta-call-guard:declarations-nil"
-@[expose] def declarationsCons (head tail : Pattern) : Pattern :=
+def declarationsNil : Pattern := a "petta-call-guard:declarations-nil"
+def declarationsCons (head tail : Pattern) : Pattern :=
   a "petta-call-guard:declarations-cons" [head, tail]
 
-@[expose] def encodeDeclaration (declaration : ArrowDeclaration) : Pattern :=
+def encodeDeclaration (declaration : ArrowDeclaration) : Pattern :=
   declarationPattern (encodeNat declaration.occurrence)
     (encodeName declaration.function) (encodeTerms declaration.inputTypes)
     (encodeTerm declaration.outputType)
 
-@[expose] def encodeDeclarations : List ArrowDeclaration → Pattern
+def encodeDeclarations : List ArrowDeclaration → Pattern
   | [] => declarationsNil
   | head :: tail =>
       declarationsCons (encodeDeclaration head) (encodeDeclarations tail)
 
-@[expose] def ownerPattern (token : Pattern) : Pattern :=
+def ownerPattern (token : Pattern) : Pattern :=
   a "petta-call-guard:owner" [token]
-@[expose] def encodeOwner (owner : SpaceOwner) : Pattern := ownerPattern (encodeNat owner.token)
+def encodeOwner (owner : SpaceOwner) : Pattern := ownerPattern (encodeNat owner.token)
 
-@[expose] def rawArgMode : Pattern := a "petta-call-guard:arg-raw"
-@[expose] def uncheckedArgMode : Pattern := a "petta-call-guard:arg-unchecked"
-@[expose] def checkedArgMode (expected : Pattern) : Pattern :=
+def rawArgMode : Pattern := a "petta-call-guard:arg-raw"
+def uncheckedArgMode : Pattern := a "petta-call-guard:arg-unchecked"
+def checkedArgMode (expected : Pattern) : Pattern :=
   a "petta-call-guard:arg-checked" [expected]
-@[expose] def argModesNil : Pattern := a "petta-call-guard:arg-modes-nil"
-@[expose] def argModesSnoc (modes mode : Pattern) : Pattern :=
+def argModesNil : Pattern := a "petta-call-guard:arg-modes-nil"
+def argModesSnoc (modes mode : Pattern) : Pattern :=
   a "petta-call-guard:arg-modes-snoc" [modes, mode]
 
-@[expose] def encodeArgMode : ArgMode → Pattern
+def encodeArgMode : ArgMode → Pattern
   | .rawAtom => rawArgMode
   | .evalUnchecked => uncheckedArgMode
   | .evalSoftcutType expected => checkedArgMode (encodeTerm expected)
@@ -251,7 +251,7 @@ end
     applyBindingsScoped lhs bindings depth (encodeArgMode mode) = encodeArgMode mode :=
   applyBindingsScoped_closedSkeleton (encodeArgMode_closedSkeleton mode) lhs bindings depth
 
-@[expose] def encodeArgModes (modes : List ArgMode) : Pattern :=
+def encodeArgModes (modes : List ArgMode) : Pattern :=
   modes.foldl (fun encoded mode => argModesSnoc encoded (encodeArgMode mode))
     argModesNil
 
@@ -261,12 +261,12 @@ end
       argModesSnoc (encodeArgModes modes) (encodeArgMode mode) := by
   simp [encodeArgModes, List.foldl_append]
 
-@[expose] def uncheckedResultMode : Pattern :=
+def uncheckedResultMode : Pattern :=
   a "petta-call-guard:result-unchecked"
-@[expose] def checkedResultMode (expected : Pattern) : Pattern :=
+def checkedResultMode (expected : Pattern) : Pattern :=
   a "petta-call-guard:result-checked" [expected]
 
-@[expose] def encodeResultMode : ResultMode → Pattern
+def encodeResultMode : ResultMode → Pattern
   | .resultUnchecked => uncheckedResultMode
   | .resultSoftcutType expected => checkedResultMode (encodeTerm expected)
 
@@ -295,18 +295,18 @@ end
     applyBindingsScoped lhs bindings depth (encodeResultMode mode) = encodeResultMode mode :=
   applyBindingsScoped_closedSkeleton (encodeResultMode_closedSkeleton mode) lhs bindings depth
 
-@[expose] def planPattern (occurrence modes result declaration : Pattern) : Pattern :=
+def planPattern (occurrence modes result declaration : Pattern) : Pattern :=
   a "petta-call-guard:plan" [occurrence, modes, result, declaration]
-@[expose] def plansNil : Pattern := a "petta-call-guard:plans-nil"
-@[expose] def plansSnoc (plans plan : Pattern) : Pattern :=
+def plansNil : Pattern := a "petta-call-guard:plans-nil"
+def plansSnoc (plans plan : Pattern) : Pattern :=
   a "petta-call-guard:plans-snoc" [plans, plan]
 
-@[expose] def encodePlan (plan : GuardPlan) : Pattern :=
+def encodePlan (plan : GuardPlan) : Pattern :=
   planPattern (encodeNat plan.declarationOccurrence)
     (encodeArgModes plan.argumentModes) (encodeResultMode plan.resultMode)
     (encodeDeclaration plan.declaration)
 
-@[expose] def encodePlans (plans : List GuardPlan) : Pattern :=
+def encodePlans (plans : List GuardPlan) : Pattern :=
   plans.foldl (fun encoded plan => plansSnoc encoded (encodePlan plan)) plansNil
 
 @[simp] theorem encodePlans_append_singleton
@@ -315,18 +315,18 @@ end
       plansSnoc (encodePlans plans) (encodePlan plan) := by
   simp [encodePlans, List.foldl_append]
 
-@[expose] def familyPattern (owner revision head arity plans : Pattern) : Pattern :=
+def familyPattern (owner revision head arity plans : Pattern) : Pattern :=
   a "petta-call-guard:family" [owner, revision, head, arity, plans]
-@[expose] def compiledPattern (family : Pattern) : Pattern :=
+def compiledPattern (family : Pattern) : Pattern :=
   a "petta-call-guard:compiled" [family]
-@[expose] def outsideFragmentPattern : Pattern :=
+def outsideFragmentPattern : Pattern :=
   a "petta-call-guard:outside-fragment"
 
-@[expose] def encodeFamily (family : CompiledGuardFamily) : Pattern :=
+def encodeFamily (family : CompiledGuardFamily) : Pattern :=
   familyPattern (encodeOwner family.owner) (encodeNat family.revision)
     (encodeName family.head) (encodeNat family.arity) (encodePlans family.plans)
 
-@[expose] def encodeCompilationResult : CompilationResult → Pattern
+def encodeCompilationResult : CompilationResult → Pattern
   | .compiled family => compiledPattern (encodeFamily family)
   | .outsideFragment => outsideFragmentPattern
 
@@ -351,14 +351,14 @@ inductive CompileLanguageControl where
   | halted (result : CompilationResult)
 deriving DecidableEq, Repr
 
-@[expose] def compileLanguageStart (owned : OwnedSnapshot) (head : String) (arity : Nat) :
+def compileLanguageStart (owned : OwnedSnapshot) (head : String) (arity : Nat) :
     CompileLanguageControl :=
   .running owned.owner owned.snapshot.revision head arity
     owned.snapshot.declarations []
 
 /-- One small compiler transition.  No branch receives a completed plan from
 an environment: modes are compiled and accumulated locally. -/
-@[expose] def compileLanguageStep? : CompileLanguageControl → Option CompileLanguageControl
+def compileLanguageStep? : CompileLanguageControl → Option CompileLanguageControl
   | .halted _ => none
   | .running owner revision head arity [] accepted =>
       some (.halted (.compiled ⟨owner, revision, head, arity, accepted⟩))
@@ -389,7 +389,7 @@ an environment: modes are compiled and accumulated locally. -/
           some (.running owner revision head arity remaining
             (accepted ++ [plan]))
 
-@[expose] def compileLanguageGSLT : Mettapedia.GSLT.GSLT where
+def compileLanguageGSLT : Mettapedia.GSLT.GSLT where
   Term := CompileLanguageControl
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => compileLanguageStep? source = some target
@@ -402,26 +402,26 @@ an environment: modes are compiled and accumulated locally. -/
     subst target'
     exact step
 
-@[expose] def compileRunning (owner revision head arity remaining accepted : Pattern) :
+def compileRunning (owner revision head arity remaining accepted : Pattern) :
     Pattern :=
   a "petta-call-guard:compile-running"
     [owner, revision, head, arity, remaining, accepted]
 
-@[expose] def compileArguments (owner revision head arity declaration remaining
+def compileArguments (owner revision head arity declaration remaining
     inputCursor modes accepted : Pattern) : Pattern :=
   a "petta-call-guard:compile-arguments"
     [owner, revision, head, arity, declaration, remaining, inputCursor, modes,
       accepted]
 
-@[expose] def compileResult (owner revision head arity declaration remaining modes
+def compileResult (owner revision head arity declaration remaining modes
     accepted : Pattern) : Pattern :=
   a "petta-call-guard:compile-result"
     [owner, revision, head, arity, declaration, remaining, modes, accepted]
 
-@[expose] def compileHalted (result : Pattern) : Pattern :=
+def compileHalted (result : Pattern) : Pattern :=
   a "petta-call-guard:compile-halted" [result]
 
-@[expose] def encodeCompileLanguageControl : CompileLanguageControl → Pattern
+def encodeCompileLanguageControl : CompileLanguageControl → Pattern
   | .running owner revision head arity remaining accepted =>
       compileRunning (encodeOwner owner) (encodeNat revision) (encodeName head)
         (encodeNat arity) (encodeDeclarations remaining) (encodePlans accepted)
@@ -440,7 +440,7 @@ an environment: modes are compiled and accumulated locally. -/
 
 /-! ## Coherent narrow relation environment -/
 
-@[expose] def decodeNat? : Pattern → Option Nat
+def decodeNat? : Pattern → Option Nat
   | .apply "petta-call-guard:nat-zero" [] => some 0
   | .apply "petta-call-guard:nat-bit-zero" [value] =>
       (decodeNat? value).map (Nat.bit false)
@@ -448,12 +448,12 @@ an environment: modes are compiled and accumulated locally. -/
       (decodeNat? value).map (Nat.bit true)
   | _ => none
 
-@[expose] def decodeChar? : Pattern → Option Char
+def decodeChar? : Pattern → Option Char
   | .apply "petta-call-guard:char" [value] =>
       (decodeNat? value).map Char.ofNat
   | _ => none
 
-@[expose] def decodeChars? : Pattern → Option (List Char)
+def decodeChars? : Pattern → Option (List Char)
   | .apply "petta-call-guard:chars-nil" [] => some []
   | .apply "petta-call-guard:chars-cons" [head, tail] => do
       let decodedHead ← decodeChar? head
@@ -461,13 +461,13 @@ an environment: modes are compiled and accumulated locally. -/
       pure (decodedHead :: decodedTail)
   | _ => none
 
-@[expose] def decodeName? : Pattern → Option String
+def decodeName? : Pattern → Option String
   | .apply "petta-call-guard:name" [characters] =>
       (decodeChars? characters).map String.ofList
   | _ => none
 
 mutual
-  @[expose] def decodeTerm? : Pattern → Option Term
+  def decodeTerm? : Pattern → Option Term
     | .apply "petta-call-guard:term-variable" [name] =>
         (decodeName? name).map Term.variable
     | .apply "petta-call-guard:term-number" [lexeme] =>
@@ -480,7 +480,7 @@ mutual
         (decodeTerms? elements).map Term.list
     | _ => none
 
-  @[expose] def decodeTerms? : Pattern → Option (List Term)
+  def decodeTerms? : Pattern → Option (List Term)
     | .apply "petta-call-guard:terms-nil" [] => some []
     | .apply "petta-call-guard:terms-cons" [head, tail] => do
         let decodedHead ← decodeTerm? head
@@ -536,35 +536,35 @@ theorem encodeName_injective : Function.Injective encodeName := by
   have decoded := congrArg decodeName? equal
   simpa using decoded
 
-@[expose] def notEqualRelation : String := "PeTTaCallGuardNotEqual"
-@[expose] def arityMatchesRelation : String := "PeTTaCallGuardArityMatches"
-@[expose] def arityDiffersRelation : String := "PeTTaCallGuardArityDiffers"
-@[expose] def checkedInputRelation : String := "PeTTaCallGuardCheckedInput"
-@[expose] def openInputRelation : String := "PeTTaCallGuardOpenInput"
-@[expose] def checkedResultRelation : String := "PeTTaCallGuardCheckedResult"
-@[expose] def openResultRelation : String := "PeTTaCallGuardOpenResult"
+def notEqualRelation : String := "PeTTaCallGuardNotEqual"
+def arityMatchesRelation : String := "PeTTaCallGuardArityMatches"
+def arityDiffersRelation : String := "PeTTaCallGuardArityDiffers"
+def checkedInputRelation : String := "PeTTaCallGuardCheckedInput"
+def openInputRelation : String := "PeTTaCallGuardOpenInput"
+def checkedResultRelation : String := "PeTTaCallGuardCheckedResult"
+def openResultRelation : String := "PeTTaCallGuardOpenResult"
 
-@[expose] def argumentModeClass : Pattern → Option (Option ArgMode)
+def argumentModeClass : Pattern → Option (Option ArgMode)
   | pattern => (decodeTerm? pattern).map compileArgMode
 
-@[expose] def resultModeClass : Pattern → Option (Option ResultMode)
+def resultModeClass : Pattern → Option (Option ResultMode)
   | pattern => (decodeTerm? pattern).map compileResultMode
 
-@[expose] def isCheckedArgumentClass : Option (Option ArgMode) → Bool
+def isCheckedArgumentClass : Option (Option ArgMode) → Bool
   | some (some (.evalSoftcutType _)) => true
   | _ => false
 
-@[expose] def isCheckedResultClass : Option (Option ResultMode) → Bool
+def isCheckedResultClass : Option (Option ResultMode) → Bool
   | some (some (.resultSoftcutType _)) => true
   | _ => false
 
-@[expose] def rowWhen (condition : Bool) (arguments : List Pattern) :
+def rowWhen (condition : Bool) (arguments : List Pattern) :
     List (List Pattern) :=
   if condition then [arguments] else []
 
 /-- Canonical local predicates.  Each relation is a deterministic view of its
 arguments; supported and unsupported classifications cannot both be returned. -/
-@[expose] def relationEnv : RelationEnv where
+def relationEnv : RelationEnv where
   tuples relation arguments :=
     match relation, arguments with
     | relation, [left, right] =>
@@ -593,22 +593,22 @@ arguments; supported and unsupported classifications cannot both be returned. -/
 
 /-! ## Authored cold-compiler rewrite rules -/
 
-@[expose] protected def runningContext : List (String × TypeExpr) := MainlineCallGuardOperational.typed [
+protected def runningContext : List (String × TypeExpr) := MainlineCallGuardOperational.typed [
   ("owner", "CGOwner"), ("revision", "CGNat"), ("head", "CGName"),
   ("arity", "CGNat"), ("remaining", "CGDeclarations"),
   ("accepted", "CGPlans")]
 
-@[expose] protected def declarationContext : List (String × TypeExpr) :=
+protected def declarationContext : List (String × TypeExpr) :=
   MainlineCallGuardOperational.runningContext ++ MainlineCallGuardOperational.typed [
     ("occurrence", "CGNat"), ("declarationHead", "CGName"),
     ("inputs", "CGTerms"), ("output", "CGTerm")]
 
-@[expose] protected def argumentContext : List (String × TypeExpr) :=
+protected def argumentContext : List (String × TypeExpr) :=
   MainlineCallGuardOperational.declarationContext ++ MainlineCallGuardOperational.typed [
     ("inputCursor", "CGTerms"), ("modes", "CGArgModes"),
     ("expected", "CGTerm")]
 
-@[expose] def finishTransition : RewriteRule := {
+def finishTransition : RewriteRule := {
   name := "petta-call-guard-compile-finish"
   typeContext := MainlineCallGuardOperational.runningContext
   premises := []
@@ -619,7 +619,7 @@ arguments; supported and unsupported classifications cannot both be returned. -/
       (v "accepted")))
 }
 
-@[expose] def skipHeadTransition : RewriteRule := {
+def skipHeadTransition : RewriteRule := {
   name := "petta-call-guard-compile-skip-head"
   typeContext := MainlineCallGuardOperational.declarationContext
   premises := [query notEqualRelation [v "declarationHead", v "head"]]
@@ -649,7 +649,7 @@ the private context-building abbreviations used by the operational module. -/
       , ("output", .base "CGTerm") ] := by
   rfl
 
-@[expose] def skipArityTransition : RewriteRule := {
+def skipArityTransition : RewriteRule := {
   name := "petta-call-guard-compile-skip-arity"
   typeContext := MainlineCallGuardOperational.declarationContext
   premises := [query arityDiffersRelation [v "inputs", v "arity"]]
@@ -663,7 +663,7 @@ the private context-building abbreviations used by the operational module. -/
     (v "declarationHead") (v "arity") (v "remaining") (v "accepted")
 }
 
-@[expose] def beginDeclarationTransition : RewriteRule := {
+def beginDeclarationTransition : RewriteRule := {
   name := "petta-call-guard-compile-begin-declaration"
   typeContext := MainlineCallGuardOperational.declarationContext
   premises := [query arityMatchesRelation [v "inputs", v "arity"]]
@@ -680,7 +680,7 @@ the private context-building abbreviations used by the operational module. -/
     (v "remaining") (v "inputs") argModesNil (v "accepted")
 }
 
-@[expose] def argumentsFinishedTransition : RewriteRule := {
+def argumentsFinishedTransition : RewriteRule := {
   name := "petta-call-guard-compile-arguments-finished"
   typeContext := MainlineCallGuardOperational.argumentContext
   premises := []
@@ -696,7 +696,7 @@ the private context-building abbreviations used by the operational module. -/
     (v "remaining") (v "modes") (v "accepted")
 }
 
-@[expose] def inputStepTransition (name : String) (expected mode : Pattern)
+def inputStepTransition (name : String) (expected mode : Pattern)
     (premises : List Premise := []) : RewriteRule := {
   name := name
   typeContext := MainlineCallGuardOperational.argumentContext
@@ -715,24 +715,24 @@ the private context-building abbreviations used by the operational module. -/
     (argModesSnoc (v "modes") mode) (v "accepted")
 }
 
-@[expose] def rawInputTransition : RewriteRule :=
+def rawInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-raw"
     (encodeTerm atomType) rawArgMode
 
-@[expose] def undefinedInputTransition : RewriteRule :=
+def undefinedInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-undefined"
     (encodeTerm undefinedType) uncheckedArgMode
 
-@[expose] def holeInputTransition : RewriteRule :=
+def holeInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-hole"
     (encodeTerm holeType) uncheckedArgMode
 
-@[expose] def checkedInputTransition : RewriteRule :=
+def checkedInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-checked"
     (v "expected") (checkedArgMode (v "expected"))
     [query checkedInputRelation [v "expected"]]
 
-@[expose] def openInputTransition : RewriteRule := {
+def openInputTransition : RewriteRule := {
   name := "petta-call-guard-compile-input-open"
   typeContext := MainlineCallGuardOperational.argumentContext
   premises := [query openInputRelation [v "expected"]]
@@ -745,7 +745,7 @@ the private context-building abbreviations used by the operational module. -/
   right := compileHalted outsideFragmentPattern
 }
 
-@[expose] def resultStepTransition (name : String) (output resultMode : Pattern)
+def resultStepTransition (name : String) (output resultMode : Pattern)
     (premises : List Premise := []) : RewriteRule := {
   name := name
   typeContext := MainlineCallGuardOperational.argumentContext
@@ -763,24 +763,24 @@ the private context-building abbreviations used by the operational module. -/
           (v "inputs") output)))
 }
 
-@[expose] def undefinedResultTransition : RewriteRule :=
+def undefinedResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-undefined"
     (encodeTerm undefinedType) uncheckedResultMode
 
-@[expose] def holeResultTransition : RewriteRule :=
+def holeResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-hole"
     (encodeTerm holeType) uncheckedResultMode
 
-@[expose] def atomResultTransition : RewriteRule :=
+def atomResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-atom"
     (encodeTerm atomType) uncheckedResultMode
 
-@[expose] def checkedResultTransition : RewriteRule :=
+def checkedResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-checked"
     (v "output") (checkedResultMode (v "output"))
     [query checkedResultRelation [v "output"]]
 
-@[expose] def openResultTransition : RewriteRule := {
+def openResultTransition : RewriteRule := {
   name := "petta-call-guard-compile-result-open"
   typeContext := MainlineCallGuardOperational.argumentContext
   premises := [query openResultRelation [v "output"]]
@@ -792,7 +792,7 @@ the private context-building abbreviations used by the operational module. -/
   right := compileHalted outsideFragmentPattern
 }
 
-@[expose] def transitions : List RewriteRule := [
+def transitions : List RewriteRule := [
   finishTransition,
   skipHeadTransition,
   skipArityTransition,
@@ -809,7 +809,7 @@ the private context-building abbreviations used by the operational module. -/
   checkedResultTransition,
   openResultTransition]
 
-@[expose] def terms : List GrammarRule := [
+def terms : List GrammarRule := [
   ctor "petta-call-guard:nat-zero" "CGNat" [],
   ctor "petta-call-guard:nat-bit-zero" "CGNat" [("value", "CGNat")],
   ctor "petta-call-guard:nat-bit-one" "CGNat" [("value", "CGNat")],
@@ -874,7 +874,7 @@ the private context-building abbreviations used by the operational module. -/
 
 /-- The ordinary source presentation consumed by shared LanguageDef/OSLF
 transformations. -/
-@[expose] def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "PeTTaMainlineCallGuardOperational"
   types := [
     "CGNat", "CGChar", "CGChars", "CGName", "CGTerm", "CGTerms",
@@ -912,7 +912,7 @@ private theorem terms_constructorLabels_eq :
   simp [constructorLabels, constructorSignatures, List.map_map]
 
 private structure RewriteCertificate (rewrite : RewriteRule) : Prop where
-  premiseTypes : ∀ type ∈ rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs,
+  premiseTypes : ∀ type ∈ rewrite.premises.flatMap LanguageDef.Source.premiseStepTypeExprs,
     ∀ name ∈ type.baseNames, name ∈ language.typeNames
   contextTypes : ∀ entry ∈ rewrite.typeContext,
     ∀ name ∈ entry.2.baseNames, name ∈ language.typeNames
@@ -921,40 +921,40 @@ private structure RewriteCertificate (rewrite : RewriteRule) : Prop where
   rightDeclared : ∀ reference ∈ rewrite.right.constructorRefs,
     reference ∈ constructorSignatures
   premisesDeclared : ∀ pattern ∈
-      rewrite.premises.flatMap LanguageDef.premisePatterns,
+      rewrite.premises.flatMap LanguageDef.Source.premisePatterns,
     ∀ reference ∈ pattern.constructorRefs,
       reference ∈ constructorSignatures
   allPatternsScoped :
     (rewrite.left.isWellScoped && rewrite.right.isWellScoped &&
-      rewrite.premises.all LanguageDef.premiseLocallyScoped) = true
+      rewrite.premises.all LanguageDef.Source.premiseLocallyScoped) = true
   fvarsAvoidConstructors : ∀ name ∈
-      ((LanguageDef.patternFvarNames [] rewrite.left ++
-        LanguageDef.patternFvarNames [] rewrite.right ++
+      ((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+        LanguageDef.Source.patternFvarNames [] rewrite.right ++
         rewrite.premises.flatMap
-          (LanguageDef.premiseFvarNames [])).eraseDups),
+          (LanguageDef.Source.premiseFvarNames [])).eraseDups),
     name ∉ constructorLabels
   bindersAvoidConstructors : ∀ name ∈
-      ((LanguageDef.patternBinderNames rewrite.left ++
-        LanguageDef.patternBinderNames rewrite.right ++
-        (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-          LanguageDef.patternBinderNames ++
+      ((LanguageDef.Source.patternBinderNames rewrite.left ++
+        LanguageDef.Source.patternBinderNames rewrite.right ++
+        (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+          LanguageDef.Source.patternBinderNames ++
         rewrite.premises.flatMap
-          LanguageDef.premiseForAllParams).eraseDups),
+          LanguageDef.Source.premiseForAllParams).eraseDups),
     name ∉ constructorLabels
   contextAvoidsConstructors : ∀ entry ∈ rewrite.typeContext,
     entry.1 ∉ constructorLabels
   rightBound : ∀ name ∈
-      (LanguageDef.patternFvarNames [] rewrite.right).eraseDups,
-    name ∈ LanguageDef.patternFvarNames [] rewrite.left ++
+      (LanguageDef.Source.patternFvarNames [] rewrite.right).eraseDups,
+    name ∈ LanguageDef.Source.patternFvarNames [] rewrite.left ++
       rewrite.premises.flatMap
-        (LanguageDef.premiseProducedFvarNames [])
+        (LanguageDef.Source.premiseProducedFvarNames [])
 
 private theorem RewriteCertificate.patternsClean
     {rewrite : RewriteRule} (certificate : RewriteCertificate rewrite) :
-    LanguageDef.validateRulePatterns s!"rewrite {rewrite.name}"
+    LanguageDef.Source.validateRulePatterns s!"rewrite {rewrite.name}"
       constructorLabels rewrite.typeContext rewrite.premises
       rewrite.left rewrite.right = [] := by
-  unfold LanguageDef.validateRulePatterns
+  unfold LanguageDef.Source.validateRulePatterns
   simp only [certificate.allPatternsScoped, ite_true,
     List.append_eq_nil_iff, true_and]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
@@ -973,7 +973,7 @@ private theorem RewriteCertificate.patternsClean
     rfl
 
 private def premiseTypesCheck (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs).all fun type =>
+  (rewrite.premises.flatMap LanguageDef.Source.premiseStepTypeExprs).all fun type =>
     type.baseNames.all fun name => decide (name ∈ declaredTypeNames)
 
 private def contextTypesCheck (rewrite : RewriteRule) : Bool :=
@@ -1099,14 +1099,14 @@ rather than repeatedly normalizing every bit of a literal name. -/
   simp [natBitOne, a, Pattern.freeFvarNames]
 
 @[simp] private theorem binderNames_natBitZero (pattern : Pattern) :
-    LanguageDef.patternBinderNames (natBitZero pattern) =
-      LanguageDef.patternBinderNames pattern := by
-  simp [natBitZero, a, LanguageDef.patternBinderNames]
+    LanguageDef.Source.patternBinderNames (natBitZero pattern) =
+      LanguageDef.Source.patternBinderNames pattern := by
+  simp [natBitZero, a, LanguageDef.Source.patternBinderNames]
 
 @[simp] private theorem binderNames_natBitOne (pattern : Pattern) :
-    LanguageDef.patternBinderNames (natBitOne pattern) =
-      LanguageDef.patternBinderNames pattern := by
-  simp [natBitOne, a, LanguageDef.patternBinderNames]
+    LanguageDef.Source.patternBinderNames (natBitOne pattern) =
+      LanguageDef.Source.patternBinderNames pattern := by
+  simp [natBitOne, a, LanguageDef.Source.patternBinderNames]
 
 @[simp] private theorem wellScoped_natBitZero (depth : Nat)
     (pattern : Pattern) :
@@ -1156,13 +1156,13 @@ rather than repeatedly normalizing every bit of a literal name. -/
   simp [encodeTerm, termAtom, a, Pattern.freeFvarNames]
 
 @[simp] private theorem binderNames_encodeNat (value : Nat) :
-    LanguageDef.patternBinderNames (encodeNat value) = [] := by
+    LanguageDef.Source.patternBinderNames (encodeNat value) = [] := by
   induction value using Nat.binaryRec' with
-  | zero => simp [encodeNat, natZero, a, LanguageDef.patternBinderNames]
+  | zero => simp [encodeNat, natZero, a, LanguageDef.Source.patternBinderNames]
   | bit bit value canonical inductionHypothesis =>
       rw [encodeNat, Nat.binaryRec'_eq _ _ canonical]
       have child :
-          LanguageDef.patternBinderNames
+          LanguageDef.Source.patternBinderNames
             (Nat.binaryRec' (motive := fun _ => Pattern) natZero
               (fun bit _ _ encoded =>
                 if bit then natBitOne encoded else natBitZero encoded)
@@ -1174,20 +1174,20 @@ rather than repeatedly normalizing every bit of a literal name. -/
           binderNames_natBitZero, binderNames_natBitOne] using child
 
 @[simp] private theorem binderNames_encodeChars (characters : List Char) :
-    LanguageDef.patternBinderNames (encodeChars characters) = [] := by
+    LanguageDef.Source.patternBinderNames (encodeChars characters) = [] := by
   induction characters with
-  | nil => simp [encodeChars, charsNil, a, LanguageDef.patternBinderNames]
+  | nil => simp [encodeChars, charsNil, a, LanguageDef.Source.patternBinderNames]
   | cons head tail inductionHypothesis =>
       simp [encodeChars, charsCons, charPattern, a,
-        LanguageDef.patternBinderNames, inductionHypothesis]
+        LanguageDef.Source.patternBinderNames, inductionHypothesis]
 
 @[simp] private theorem binderNames_encodeName (name : String) :
-    LanguageDef.patternBinderNames (encodeName name) = [] := by
-  simp [encodeName, namePattern, a, LanguageDef.patternBinderNames]
+    LanguageDef.Source.patternBinderNames (encodeName name) = [] := by
+  simp [encodeName, namePattern, a, LanguageDef.Source.patternBinderNames]
 
 @[simp] private theorem binderNames_encodeAtom (name : String) :
-    LanguageDef.patternBinderNames (encodeTerm (.atom name)) = [] := by
-  simp [encodeTerm, termAtom, a, LanguageDef.patternBinderNames]
+    LanguageDef.Source.patternBinderNames (encodeTerm (.atom name)) = [] := by
+  simp [encodeTerm, termAtom, a, LanguageDef.Source.patternBinderNames]
 
 @[simp] private theorem wellScoped_encodeNat (depth value : Nat) :
     Pattern.isWellScopedAt depth (encodeNat value) = true := by
@@ -1229,36 +1229,36 @@ rather than repeatedly normalizing every bit of a literal name. -/
     Pattern.isWellScopedListAt]
 
 private def premisesDeclaredCheck (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premisePatterns).all
+  (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).all
     patternDeclaredCheck
 
 private def allPatternsScopedCheck (rewrite : RewriteRule) : Bool :=
   rewrite.left.isWellScoped && rewrite.right.isWellScoped &&
-    rewrite.premises.all LanguageDef.premiseLocallyScoped
+    rewrite.premises.all LanguageDef.Source.premiseLocallyScoped
 
 private def fvarsAvoidConstructorsCheck (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternFvarNames [] rewrite.left ++
-    LanguageDef.patternFvarNames [] rewrite.right ++
+  ((LanguageDef.Source.patternFvarNames [] rewrite.left ++
+    LanguageDef.Source.patternFvarNames [] rewrite.right ++
     rewrite.premises.flatMap
-      (LanguageDef.premiseFvarNames [])).eraseDups).all fun name =>
+      (LanguageDef.Source.premiseFvarNames [])).eraseDups).all fun name =>
     decide (name ∉ constructorLabels)
 
 private def bindersAvoidConstructorsCheck (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternBinderNames rewrite.left ++
-    LanguageDef.patternBinderNames rewrite.right ++
-    (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-      LanguageDef.patternBinderNames ++
+  ((LanguageDef.Source.patternBinderNames rewrite.left ++
+    LanguageDef.Source.patternBinderNames rewrite.right ++
+    (rewrite.premises.flatMap LanguageDef.Source.premisePatterns).flatMap
+      LanguageDef.Source.patternBinderNames ++
     rewrite.premises.flatMap
-      LanguageDef.premiseForAllParams).eraseDups).all fun name =>
+      LanguageDef.Source.premiseForAllParams).eraseDups).all fun name =>
     decide (name ∉ constructorLabels)
 
 private def contextAvoidsConstructorsCheck (rewrite : RewriteRule) : Bool :=
   rewrite.typeContext.all fun entry => decide (entry.1 ∉ constructorLabels)
 
 private def rightBoundCheck (rewrite : RewriteRule) : Bool :=
-  let supplied := LanguageDef.patternFvarNames [] rewrite.left ++
-    rewrite.premises.flatMap (LanguageDef.premiseProducedFvarNames [])
-  (LanguageDef.patternFvarNames [] rewrite.right).eraseDups.all fun name =>
+  let supplied := LanguageDef.Source.patternFvarNames [] rewrite.left ++
+    rewrite.premises.flatMap (LanguageDef.Source.premiseProducedFvarNames [])
+  (LanguageDef.Source.patternFvarNames [] rewrite.right).eraseDups.all fun name =>
     decide (name ∈ supplied)
 
 private def rewriteCertificateCheck (rewrite : RewriteRule) : Bool :=
@@ -1326,7 +1326,7 @@ private theorem rewriteCertificate_of_check
 
 local macro "certify_transition" rule:Lean.Parser.Tactic.simpLemma : tactic =>
   `(tactic| simp [rewriteCertificateCheck, contextTypesCheck, premiseTypesCheck,
-    LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, patternDeclaredCheck,
+    LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, patternDeclaredCheck,
     premisesDeclaredCheck, allPatternsScopedCheck,
     fvarsAvoidConstructorsCheck, bindersAvoidConstructorsCheck,
     contextAvoidsConstructorsCheck, rightBoundCheck, declaredTypeNames,
@@ -1340,9 +1340,9 @@ local macro "certify_transition" rule:Lean.Parser.Tactic.simpLemma : tactic =>
     compiledPattern, familyPattern, outsideFragmentPattern,
     atomType, undefinedType, holeType,
     a, v,
-    LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
     TypeExpr.baseNames, Pattern.freeFvarNames,
     Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
     Pattern.constructorRefs, Pattern.constructorRefsList,
@@ -1437,9 +1437,9 @@ local macro "certify_private_schema" rule:Lean.Parser.Tactic.simpLemma : tactic 
     compiledPattern, familyPattern, outsideFragmentPattern,
     atomType, undefinedType, holeType, MainlineCallGuardOperational.runningContext, MainlineCallGuardOperational.declarationContext,
     MainlineCallGuardOperational.argumentContext, MainlineCallGuardOperational.typed, query, a, v,
-    LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseForAllParams, Pattern.freeFvarNames]
+    LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+    LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+    LanguageDef.Source.premiseForAllParams, Pattern.freeFvarNames]
     <;> aesop)
 
 private theorem finishTransition_privateSchema :
@@ -1973,7 +1973,7 @@ private theorem unaryRelationQuery_self
   simpa [applyPremisesWithEnv] using queryResult
 
 /-- A non-relevant declaration really takes the authored skip transition in
-the generic `LanguageDef` semantics.  This proof constructs matcher and
+the generic `LanguageDef.Source` semantics.  This proof constructs matcher and
 premise evidence separately; it does not normalize the complete engine. -/
 theorem language_skipHead_step
     (owner : SpaceOwner) (revision : Nat) (head : String) (arity : Nat)
@@ -3435,7 +3435,7 @@ theorem language_compiledResult_step
 #print axioms language_compiledResult_step
 
 /-- Every transition computed by the independent cold micro-machine is an
-actual step of the ordinary authored `LanguageDef` on encoded states. -/
+actual step of the ordinary authored `LanguageDef.Source` on encoded states. -/
 theorem language_step_complete
     {source target : CompileLanguageControl}
     (step : compileLanguageStep? source = some target) :
@@ -3505,7 +3505,7 @@ theorem language_step_complete
 
 /-! ## Independent denotation and normalization of the typed micro-machine -/
 
-@[expose] def finishPlan (declaration : ArrowDeclaration) (modes : List ArgMode) :
+def finishPlan (declaration : ArrowDeclaration) (modes : List ArgMode) :
     Option GuardPlan := do
   let resultMode ← compileResultMode declaration.outputType
   pure {
@@ -3514,7 +3514,7 @@ theorem language_step_complete
     resultMode := resultMode
     declaration := declaration }
 
-@[expose] def compileArgumentTail (declaration : ArrowDeclaration) :
+def compileArgumentTail (declaration : ArrowDeclaration) :
     List Term → List ArgMode → Option GuardPlan
   | [], modes => finishPlan declaration modes
   | expected :: remaining, modes => do
@@ -3551,7 +3551,7 @@ theorem compileArgumentTail_start_exact (declaration : ArrowDeclaration) :
   | none => simp
   | some modes => simp
 
-@[expose] def CompileLanguageControl.denote :
+def CompileLanguageControl.denote :
     CompileLanguageControl → CompilationResult
   | .running owner revision head arity remaining accepted =>
       compileOrdered owner revision head arity accepted remaining
@@ -3631,12 +3631,12 @@ theorem compileLanguageStart_denote_exact (owned : OwnedSnapshot)
   simpa [compileStart, CompileControl.denote] using
     compileStart_denote_exact owned head arity
 
-@[expose] def declarationsWork : List ArrowDeclaration → Nat
+def declarationsWork : List ArrowDeclaration → Nat
   | [] => 1
   | declaration :: remaining =>
       declaration.inputTypes.length + 3 + declarationsWork remaining
 
-@[expose] def CompileLanguageControl.stepBound : CompileLanguageControl → Nat
+def CompileLanguageControl.stepBound : CompileLanguageControl → Nat
   | .running _ _ _ _ remaining _ => declarationsWork remaining
   | .arguments _ _ _ _ _ remaining inputCursor _ _ =>
       inputCursor.length + 2 + declarationsWork remaining

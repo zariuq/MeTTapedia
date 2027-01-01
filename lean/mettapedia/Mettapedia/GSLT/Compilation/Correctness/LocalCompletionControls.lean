@@ -22,7 +22,7 @@ open ResolvedEquations ResolvedEquations.Use
 
 /-- A base sort with no constructor must be supplied by the ambient
 context. Even an explicit substitution needs a typed replacement. -/
-theorem supplied_in_context {l : LanguageDef} {n : String} {Γ : List TypeExpr} {p : Pattern}
+theorem supplied_in_context {l : LanguageDef.Source} {n : String} {Γ : List TypeExpr} {p : Pattern}
     (empty : ∀ c ∈ l.terms, c.category ≠ n)
     (typed : HasType l .empty Γ p (.base n)) : TypeExpr.base n ∈ Γ := by
   cases typed with
@@ -55,7 +55,7 @@ def b := Pattern.apply "B" []
 def law : Equation :=
   ⟨"E",[("z",vacant)],[],a,b,some ⟨[("z",[])],[]⟩⟩
 
-def language := LanguageDef.ofCore "Unused" [.plain "T",.plain "Void"]
+def language := LanguageDef.Source.ofRows "Unused" [.plain "T",.plain "Void"]
   [constant "A",constant "B"] [law] []
 
 def reading := (TypedOccurrenceReader.read language []).toOption.get (by decide +kernel)
@@ -129,7 +129,7 @@ theorem under_binder (T : Setoid Pattern) : Occurs [obj,vacant] T := by simp [oc
 def step : RewriteRule :=
   ⟨"Step",[("z",vacant)],[],a,b,some ⟨[("z",[])],[]⟩⟩
 
-def system := LanguageDef.ofCore "Unused" [.plain "T",.plain "Void"]
+def system := LanguageDef.Source.ofRows "Unused" [.plain "T",.plain "Void"]
   [constant "A",constant "B"] [] [step]
 
 def reader := (TypedOccurrenceReader.read system []).toOption.get (by decide +kernel)

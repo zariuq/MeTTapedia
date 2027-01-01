@@ -50,7 +50,7 @@ def ConstructorSignature.ofGrammarRule
 def RuntimeInferenceLanguage.ofDefinition
     (definition : CalculusLanguageDef) : RuntimeInferenceLanguage :=
   { constructors :=
-      definition.toLanguageDef.terms.map ConstructorSignature.ofGrammarRule
+      definition.toSource.terms.map ConstructorSignature.ofGrammarRule
     judgments := definition.judgments
     rules := definition.rules
     conversion := definition.conversion }

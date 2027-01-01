@@ -5,6 +5,8 @@ public meta import Mettapedia.GSLT.Control.LocalStrategyRootRestriction
 public import Mettapedia.GSLT.Control.LocalStrategyDepth
 public meta import Mettapedia.GSLT.Control.LocalStrategyDepth
 public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
+public import Mettapedia.GSLT.Control.StrategyModule
+public meta import Mettapedia.GSLT.Control.StrategyModule
 public meta import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
 public import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
 public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
@@ -165,13 +167,19 @@ private def rawBranching := do
 private def suite := [freeA,idTm,redA,lam redA,app (.fvar "f") redA,neutralCase,abstractionCase,
     app (lam (lam (.bvar 1))) freeA,app (app idTm idTm) redB]
 
+-- Exercise the ordinary spelling and the checked core independently
+-- against the same seven reduction orders, including steps under Lam.
 private def comparison := do
+  let checked ← (Control.StrategyLayer.installModule Words.library Words.document
+    (some "calculus.Lambda")).toOption
   let checks ← SestoftAgreement.modes.mapM fun (reading : Reading) => do
     let m := reading.key
     let p ← (parsed m).toOption
+    let modes ← (Control.StrategyLayer.evaluation checked m).toOption
+    let q ← modes.withRootScan.toOption
     return suite.all fun t =>
       let expected := reference 40 reading t
-      expected.isSome && trace p m t 450 == expected
+      expected.isSome && trace p m t 450 == expected && trace q m t 450 == expected
   return checks.all id
 
 #guard comparison == some true

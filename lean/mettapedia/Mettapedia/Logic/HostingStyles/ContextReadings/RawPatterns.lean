@@ -65,7 +65,7 @@ def patternSyntax : HoleSyntax Pattern where
 mutual
   /-- **The static equivalence on patterns is a congruence for every pattern
   with holes**, a hole occurring any number of times. -/
-  theorem equationEquiv_fill_multi {base : BasePremiseEvaluator} {lang : LanguageDef} {ι : Type}
+  theorem equationEquiv_fill_multi {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {ι : Type}
       {first second : ι → Pattern}
       (related : ∀ index, EquationEquiv base lang (first index) (second index)) :
       ∀ context : MultiHoleContext ι,
@@ -90,7 +90,7 @@ mutual
         equationEquiv_collection_of_forall₂ kind rest (forall₂_fillList related elements)
 
   /-- The same along a list of patterns with holes. -/
-  theorem forall₂_fillList {base : BasePremiseEvaluator} {lang : LanguageDef} {ι : Type}
+  theorem forall₂_fillList {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {ι : Type}
       {first second : ι → Pattern}
       (related : ∀ index, EquationEquiv base lang (first index) (second index)) :
       ∀ contexts : List (MultiHoleContext ι),
@@ -103,24 +103,24 @@ end
 
 /-- **The cartesian theory of the patterns of a language**, by the existing
 construction: every pattern is a term, every pattern with holes a context. -/
-def rawPatternTheory (base : BasePremiseEvaluator) (lang : LanguageDef) : ContextTheory.{0} :=
+def rawPatternTheory (base : BasePremiseEvaluator) (lang : LanguageDef.Source) : ContextTheory.{0} :=
   patternSyntax.theory (equationSetoid base lang) (StepModuloEquations base lang)
     (fun context _ _ related => equationEquiv_fill_multi related context)
     (stepModuloEquations_resp_left base lang) (stepModuloEquations_resp_right base lang)
 
 /-- It discards: the pattern that is its first hole. -/
-theorem rawPatternTheory_discards (base : BasePremiseEvaluator) (lang : LanguageDef) :
+theorem rawPatternTheory_discards (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     (rawPatternTheory base lang).Discards () :=
   ⟨MultiHoleContext.hole false, fun _ => Relation.EqvGen.refl _⟩
 
 /-- It copies: a constructor applied to one hole twice. -/
-theorem rawPatternTheory_copies (base : BasePremiseEvaluator) (lang : LanguageDef) :
+theorem rawPatternTheory_copies (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     (rawPatternTheory base lang).Copies () :=
   ⟨MultiHoleContext.apply "pair" [.hole false, .hole true],
     MultiHoleContext.apply "pair" [.hole (), .hole ()], fun _ => Relation.EqvGen.refl _⟩
 
 /-- **Negative**: it has no linear size. -/
-theorem rawPatternTheory_not_linearSize (base : BasePremiseEvaluator) (lang : LanguageDef) :
+theorem rawPatternTheory_not_linearSize (base : BasePremiseEvaluator) (lang : LanguageDef.Source) :
     IsEmpty (rawPatternTheory base lang).LinearSize :=
   ⟨fun sized => sized.not_discards (interface := ()) (Pattern.bvar 0)
     (rawPatternTheory_discards base lang)⟩

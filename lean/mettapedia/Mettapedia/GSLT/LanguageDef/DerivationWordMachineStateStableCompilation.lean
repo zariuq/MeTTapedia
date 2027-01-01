@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFiniteExecution
 Some derivation services carry a finite control state that remains unchanged
 through a particular compiled program.  This module turns that semantic fact
 into the representation-closure obligation required by the authored
-derivation-word `LanguageDef`.
+derivation-word `LanguageDef.Source`.
 
 The hypothesis is program-local.  It does not claim that the service is
 globally stateless: a different program may contain instructions which move

@@ -309,7 +309,7 @@ abbrev IsClosed (pattern : Pattern) : Prop := pattern.isWellScopedAt 0 = true
 
 /-- **Terms a language's structure cannot tell apart**: the same pattern, or object terms equivalent
 modulo the equations, in a reading, that are both closed or both open. -/
-def Indistinct (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading) (first second : Pattern) :
+def Indistinct (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading) (first second : Pattern) :
     Prop :=
   first = second ∨
     (IsObject first ∧ IsObject second ∧ (IsClosed first ↔ IsClosed second) ∧
@@ -317,7 +317,7 @@ def Indistinct (relEnv : RelationEnv) (language : LanguageDef) (reading : Langua
 
 namespace Indistinct
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
 
 theorem equivalence : Equivalence (Indistinct relEnv language reading) where
   refl _ := Or.inl rfl
@@ -360,7 +360,7 @@ theorem of_states {first second : Pattern} (firstState : IsState first) (secondS
 end Indistinct
 
 /-- **A language's structure reads every term modulo its equations.** -/
-theorem referenceStructure_saturated (relEnv : RelationEnv) (language : LanguageDef)
+theorem referenceStructure_saturated (relEnv : RelationEnv) (language : LanguageDef.Source)
     (reading : LanguageReading := .syntax) :
     (referenceStructure relEnv language reading).Saturated (Indistinct relEnv language reading) := by
   have equivalence : Equivalence (ObjectEquivalent relEnv language reading) := ObjectEquivalent.equivalence
@@ -399,7 +399,7 @@ theorem referenceStructure_saturated (relEnv : RelationEnv) (language : Language
       equivalence.trans (equivalence.symm related.objectEquivalent) isRepresentative, inTuples⟩
 
 /-- **Formulas hold alike at terms the structure cannot tell apart.** -/
-theorem sat_respects_indistinct (relEnv : RelationEnv) (language : LanguageDef) (formula : Formula 0)
+theorem sat_respects_indistinct (relEnv : RelationEnv) (language : LanguageDef.Source) (formula : Formula 0)
     {reading : LanguageReading} {first second : Pattern} (related : Indistinct relEnv language reading first second) :
     (referenceStructure relEnv language reading).sat Env.closed formula first ↔
       (referenceStructure relEnv language reading).sat Env.closed formula second := by
@@ -409,7 +409,7 @@ theorem sat_respects_indistinct (relEnv : RelationEnv) (language : LanguageDef) 
 
 /-- **A closed generated formula is a native type of the language modulo its equations**: it holds alike
 at equivalent states. -/
-theorem sat_respects_equivalent (relEnv : RelationEnv) (language : LanguageDef) (formula : Formula 0)
+theorem sat_respects_equivalent (relEnv : RelationEnv) (language : LanguageDef.Source) (formula : Formula 0)
     {reading : LanguageReading} {first second : Pattern} (firstState : IsState first) (secondState : IsState second)
     (equivalent : ObjectEquivalent relEnv language reading first second) :
     (referenceStructure relEnv language reading).sat Env.closed formula first ↔

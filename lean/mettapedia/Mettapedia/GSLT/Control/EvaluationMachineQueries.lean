@@ -50,13 +50,13 @@ def Machine.sourceResult (m : Machine) (env : RelationEnv) (t : Pattern) :=
 /-- The ordered source semantics looks for a decomposition in the entire
 term, then plugs each independently enumerated reference witness's reduct
 into the source context. It takes no machine, code, or execution stack. -/
-def sourceNext (env : RelationEnv) (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) (spec : Spec) (t : Pattern) :
+def sourceNext (env : RelationEnv) (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) (spec : Spec) (t : Pattern) :
     List Pattern :=
   match spec.declaration.decompose () t with
   | .redex context r => ((Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepsAt env lang 1 r.val).map Prod.snd).map context.plug
   | _ => []
 
-def sourceReport (env : RelationEnv) (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) (spec : Spec) (t : Pattern) :
+def sourceReport (env : RelationEnv) (lang : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) (spec : Spec) (t : Pattern) :
     Option Report :=
   match spec.declaration.decompose () t with
   | .value v => some (.value v.val)

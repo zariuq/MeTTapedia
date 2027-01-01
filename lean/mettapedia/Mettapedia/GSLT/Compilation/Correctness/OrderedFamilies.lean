@@ -20,19 +20,19 @@ namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredStages.Derived.Ordered
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Engine (RelationEnv)
 
-variable {v : View} {f : Image} {E F : RelationEnv} {L K : LanguageDef} {s t : Frame}
+variable {v : View} {f : Image} {E F : RelationEnv} {L K : LanguageDef.Source} {s t : Frame}
     {bs mid z : Bindings} {p q : Premise} {w : Witness} {ps qs : List Premise}
     {ws : List Witness} {cs ds : List Call}
 
-def Pair (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv)
-    (K : LanguageDef) (s t : Frame) (bs z : Bindings) (p q : Premise) (w : Witness)
+def Pair (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv)
+    (K : LanguageDef.Source) (s t : Frame) (bs z : Bindings) (p q : Premise) (w : Witness)
     (cs : List Call) :=
   ∃ ms, one v E L s bs p w = some (ms,z) ∧
     one v F K t (Expansion.values f.plan.term bs) q (f.plan.proof w) =
       some (ms.map f.mark,Expansion.values f.plan.term z) ∧ calls ms = cs
 
-def Series (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv)
-    (K : LanguageDef) (s t : Frame) (bs z : Bindings) (ps qs : List Premise) (ws : List Witness)
+def Series (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv)
+    (K : LanguageDef.Source) (s t : Frame) (bs z : Bindings) (ps qs : List Premise) (ws : List Witness)
     (cs : List Call) :=
   ∃ ms, sequence v E L s bs ps ws = some (ms,z) ∧
     sequence v F K t (Expansion.values f.plan.term bs) qs (f.plan.proofs ws) =
@@ -91,8 +91,8 @@ theorem Pair.group {col x : String} {k : CollType} {xs : List Pattern}
   exact (group_iff ..).mpr ⟨_,_,_,by rw [lookup,found,Option.map_some,f.plan.natural.collectionAt],
     right,by rw [depth];rfl,rfl⟩
 
-def Whole (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv)
-    (K : LanguageDef) (a : Call) (cs : List Call) :=
+def Whole (v : View) (f : Image) (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv)
+    (K : LanguageDef.Source) (a : Call) (cs : List Call) :=
   ∃ ms, read v E L a = some ms ∧ read v F K (f.plan.send a) = some (ms.map f.mark) ∧
     calls ms = cs
 

@@ -117,7 +117,7 @@ def execute (installed : Installed) (ambient : List String) (sort : String)
   let session := (BindingPipeline.Installed.CertifiedExecution.begin installed.operational source).resume budget
   session.receipts.flatMap (checkReceipt installed)
 
-def generatedExecution (language : LanguageDef) (ambient : List String) (sort : String)
+def generatedExecution (language : LanguageDef.Source) (ambient : List String) (sort : String)
     (pattern : Pattern) (budget : Nat) : Option (List FrameReadout) := do
   let installed ← (Controls.generateLanguage language).toOption
   return execute installed ambient sort pattern budget
@@ -172,7 +172,7 @@ def renderFrame (frame : FrameReadout) : String :=
     "; native projection certificates=" ++ reprStr frame.nativeChecks ++
     "; ordered premises=" ++ toString frame.receipt.history.length
 
-def renderExecution (language : LanguageDef) (ambient : List String) (sort : String)
+def renderExecution (language : LanguageDef.Source) (ambient : List String) (sort : String)
     (pattern : Pattern) (budget : Nat) : String :=
   match generatedExecution language ambient sort pattern budget with
   | none => "Native installation refused: " ++ language.name

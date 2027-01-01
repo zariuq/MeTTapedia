@@ -33,7 +33,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -42,16 +42,16 @@ namespace Sorted
 
 abbrev Context := List TypeExpr × TypeExpr
 
-def At (source : LanguageDef) (free : FreeTypeContext) (i : Context) (p : Pattern) :=
+def At (source : LanguageDef.Source) (free : FreeTypeContext) (i : Context) (p : Pattern) :=
   HasType source free i.1 p i.2
 
-inductive BagType (source : LanguageDef) : TypeExpr → TypeExpr → Prop where
+inductive BagType (source : LanguageDef.Source) : TypeExpr → TypeExpr → Prop where
   | collection (e : TypeExpr) : BagType source (.collection .hashBag e) e
   | bare {r : GrammarRule} {key : String} {e : TypeExpr} (member : r ∈ source.terms)
       (arg : r.bareParams = [.simple key (.collection .hashBag e)]) :
     BagType source (.base r.category) e
 
-inductive Leaf (source : LanguageDef) (free : FreeTypeContext) : Context → Atom → Prop where
+inductive Leaf (source : LanguageDef.Source) (free : FreeTypeContext) : Context → Atom → Prop where
   | bound {Γ : List TypeExpr} {ty : TypeExpr} {n : ℕ} (decl : Γ[n]? = some ty) :
     Leaf source free (Γ,ty) (.bound n)
   | parameter {Γ : List TypeExpr} {ty : TypeExpr} {x : String} (decl : free x = some ty) :
@@ -59,7 +59,7 @@ inductive Leaf (source : LanguageDef) (free : FreeTypeContext) : Context → Ato
   | empty {Γ : List TypeExpr} {ty e : TypeExpr} {sort : String} (member : BagType source ty e) :
     Leaf source free (Γ,ty) (.emptyBag sort)
 
-inductive Ports (source : LanguageDef) : Context → Question Context → Prop where
+inductive Ports (source : LanguageDef.Source) : Context → Question Context → Prop where
   | constructor {r : GrammarRule} {Γ : List TypeExpr} {n : ℕ} {tys : Fin n → TypeExpr}
       (member : r ∈ source.terms) (ordinary : ¬ UsesBareCollection r)
       (arity : n = r.params.length)
@@ -74,10 +74,10 @@ inductive Ports (source : LanguageDef) : Context → Question Context → Prop w
   | peel {Γ : List TypeExpr} {ty e : TypeExpr} {sort : String} (member : BagType source ty e) :
     Ports source (Γ,ty) ⟨.peel sort,2,[(Γ,e),(Γ,ty)].get⟩
 
-def access (source : LanguageDef) (free : FreeTypeContext) : Access Context :=
+def access (source : LanguageDef.Source) (free : FreeTypeContext) : Access Context :=
   ⟨Leaf source free, Ports source⟩
 
-variable {source : LanguageDef} {free : FreeTypeContext} {Γ : List TypeExpr} {ty : TypeExpr}
+variable {source : LanguageDef.Source} {free : FreeTypeContext} {Γ : List TypeExpr} {ty : TypeExpr}
 
 theorem elements_iff : ElementsHaveType source free Γ xs ty ↔
     ∀ x ∈ xs, HasType source free Γ x ty := by
@@ -103,7 +103,7 @@ theorem bag_typed_iff : HasType source free Γ (bag xs) ty ↔
     | collection => exact .collection typed
     | bare member arg => exact .collectionConstructor member arg typed
 
-theorem charts (source : LanguageDef) (free : FreeTypeContext) :
+theorem charts (source : LanguageDef.Source) (free : FreeTypeContext) :
     Charts (At source free) (access source free) where
   atoms := by
     rintro ⟨Γ,ty⟩ p base lang a typed seen

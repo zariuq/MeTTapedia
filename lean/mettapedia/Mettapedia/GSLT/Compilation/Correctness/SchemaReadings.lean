@@ -42,12 +42,12 @@ theorem assigned_pattern (r : RewriteRule) (extra : Declarations) (site : RulePa
     RuleBinding.sitePattern? (assigned r extra) site = RuleBinding.sitePattern? r site := by
   cases site <;> rfl
 
-abbrev Position (l : LanguageDef) := Fin l.rewrites.length
+abbrev Position (l : LanguageDef.Source) := Fin l.rewrites.length
 
-def Fits (l : LanguageDef) (i : Position l) (extra : Declarations) : Prop :=
+def Fits (l : LanguageDef.Source) (i : Position l) (extra : Declarations) : Prop :=
   accepts l (.ofRule (CoreReduction.bindNamesRule (l.rewrites.get i))) extra
 
-structure Choice (l : LanguageDef) (relations : List LogicRelationDecl) (W : Evidence.{u}) where
+structure Choice (l : LanguageDef.Source) (relations : List LogicRelationDecl) (W : Evidence.{u}) where
   position : Position l
   extra : Declarations
   fits : Fits l position extra
@@ -56,10 +56,10 @@ structure Choice (l : LanguageDef) (relations : List LogicRelationDecl) (W : Evi
   output : TypeExpr
   schema : Schema W relations (assigned (l.rewrites.get position) extra) scope input output
 
-abbrev Source (l : LanguageDef) (relations : List LogicRelationDecl) := Choice l relations (Typed l)
-abbrev Compiled (l : LanguageDef) (relations : List LogicRelationDecl) := Choice l relations (Reading l)
+abbrev Source (l : LanguageDef.Source) (relations : List LogicRelationDecl) := Choice l relations (Typed l)
+abbrev Compiled (l : LanguageDef.Source) (relations : List LogicRelationDecl) := Choice l relations (Reading l)
 
-variable {l : LanguageDef} {relations : List LogicRelationDecl}
+variable {l : LanguageDef.Source} {relations : List LogicRelationDecl}
   {W : Evidence.{u}} {V : Evidence.{v}} {i : Position l} {extra : Declarations}
   {D : BinderScope} {a b : TypeExpr}
 
@@ -88,7 +88,7 @@ theorem read_left (x : Compiled l relations) (name : String) :
       (l.rewrites.get x.position).left.freeFvarNames.contains name :=
   x.schema.leftReads name
 
-def FormsAt (l : LanguageDef) (relations : List LogicRelationDecl) (i : Position l)
+def FormsAt (l : LanguageDef.Source) (relations : List LogicRelationDecl) (i : Position l)
     (extra : Declarations) (D : BinderScope) (a b : TypeExpr) : Prop :=
   Fits l i extra ∧ Nonempty (Schema (Typed l) relations (assigned (l.rewrites.get i) extra) D a b)
 
@@ -128,7 +128,7 @@ theorem distinct_inputs {extra' : Declarations} {D' : BinderScope} {a' b' : Type
   obtain ⟨y,yp,_,_,ya,_⟩ := reads second
   exact ⟨x,y,xp,yp,xa,ya,fun h => different (xa.symm.trans ((congrArg Choice.input h).trans ya))⟩
 
-def WellFormed (l : LanguageDef) (relations : List LogicRelationDecl) : Prop :=
+def WellFormed (l : LanguageDef.Source) (relations : List LogicRelationDecl) : Prop :=
   ∀ i : Position l, ∃ extra D a b, FormsAt l relations i extra D a b
 
 theorem source_iff : WellFormed l relations ↔

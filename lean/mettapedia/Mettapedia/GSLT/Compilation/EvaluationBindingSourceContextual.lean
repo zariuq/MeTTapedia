@@ -22,13 +22,13 @@ open Control.AuthoredEvaluation (Spec SourceStep)
 /-- Every designated strict operand is a simple parameter at a sort whose
 root contractions preserve typing. Binder operands can still appear among
 its siblings. -/
-def strictSortsCheck (l : LanguageDef) (spec : Spec) : Bool :=
+def strictSortsCheck (l : LanguageDef.Source) (spec : Spec) : Bool :=
   l.terms.all fun g => (spec.order g.label).all fun i =>
     match g.params[i]? with
     | some (.simple _ ty) => subjectReductionCheck l ty
     | _ => false
 
-private theorem slot_sorts {l : LanguageDef} {spec : Spec} (ok : strictSortsCheck l spec = true)
+private theorem slot_sorts {l : LanguageDef.Source} {spec : Spec} (ok : strictSortsCheck l spec = true)
     {g : GrammarRule} (member : g ∈ l.terms) {i : Nat} (strict : i ∈ spec.order g.label) :
     ∃ name ty, g.params[i]? = some (.simple name ty) ∧ subjectReductionCheck l ty = true := by
   have pick := List.all_eq_true.mp (List.all_eq_true.mp ok g member) i strict
@@ -36,7 +36,7 @@ private theorem slot_sorts {l : LanguageDef} {spec : Spec} (ok : strictSortsChec
   · exact ⟨_,_,‹g.params[i]? = _›,pick⟩
   · contradiction
 
-private theorem simple_focus {l : LanguageDef} {free : FreeTypeContext} {Γ : List TypeExpr}
+private theorem simple_focus {l : LanguageDef.Source} {free : FreeTypeContext} {Γ : List TypeExpr}
     (i : Nat) {xs : List Pattern} {ps : List TermParam} (args : ArgumentsHaveTypes l free Γ xs ps)
     (can : Pattern.hasCanonicalBinderMetadataList xs = true) (obj : isObjectPatternList xs = true)
     {name : String} {ty : TypeExpr} (param : ps[i]? = some (.simple name ty)) {x : Pattern}
@@ -72,7 +72,7 @@ private theorem simple_focus {l : LanguageDef} {free : FreeTypeContext} {Γ : Li
 
 /-- Root contractions and congruence at the selected source position preserve
 typing, including nested positions with distinct argument and result sorts. -/
-theorem evaluation_preserves {l : LanguageDef} {spec : Spec} (eqs : l.isEquationFree = true)
+theorem evaluation_preserves {l : LanguageDef.Source} {spec : Spec} (eqs : l.isEquationFree = true)
     (strict : strictSortsCheck l spec = true) (env : Engine.RelationEnv)
     {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (step : SourceStep env l spec s t) {ty : TypeExpr} (root : subjectReductionCheck l ty = true)
@@ -96,7 +96,7 @@ theorem evaluation_preserves {l : LanguageDef} {spec : Spec} (eqs : l.isEquation
 
 /-- Every intermediate endpoint of a finite authored evaluation remains a
 well-sorted object at its starting place. -/
-theorem evaluation_path_preserves {l : LanguageDef} {spec : Spec} (eqs : l.isEquationFree = true)
+theorem evaluation_path_preserves {l : LanguageDef.Source} {spec : Spec} (eqs : l.isEquationFree = true)
     (strict : strictSortsCheck l spec = true) {ty : TypeExpr} (root : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (input : OpenPatternWellSorted l free Γ ty s) (path : Relation.ReflTransGen (SourceStep env l spec) s t) :

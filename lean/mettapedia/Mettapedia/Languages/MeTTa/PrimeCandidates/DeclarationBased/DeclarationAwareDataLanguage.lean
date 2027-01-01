@@ -8,7 +8,7 @@ public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
 
 The exact Pattern codec for the intrinsic cumulative-tower candidate kernel uses only the fixed
 constructors declared here.  This turns its wire image into ordinary finite
-`LanguageDef` data and reserves `prime-has-type` as a judgment head rather
+`LanguageDef.Source` data and reserves `prime-has-type` as a judgment head rather
 than a term constructor.
 
 No typing rules are imposed in this module.  Later proof calculi extend this
@@ -83,16 +83,16 @@ def definition : CalculusLanguageDef :=
     judgments := [{ head := "prime-has-type", arity := 4 }]
     rules := [] }
 
-def language : LanguageDef := definition.toLanguageDef
+def language : LanguageDef.Source := definition.toSource
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly language <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly language <;>
     simp [language, definition, constructorArities, kernelDataType,
-      dataConstructor, LanguageDef.typeNames, TypeDecl.plain,
+      dataConstructor, LanguageDef.Source.typeNames, TypeDecl.plain,
       TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem definition_valid : definition.isValid = true := by
-  have validatedLanguage : definition.toLanguageDef.validate = [] := by
+  have validatedLanguage : definition.toSource.validate = [] := by
     simpa [definition, language] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validatedLanguage]

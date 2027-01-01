@@ -102,7 +102,7 @@ variable {n m : Nat}
 
 /-- This returns actual native syntax, never an alternative carrier grammar.
 No constructor supplies a fallback for an unknown base sort. -/
-def nativeType? (language : LanguageDef) : TypeExpr → Option (Tower.Tm 0)
+def nativeType? (language : LanguageDef.Source) : TypeExpr → Option (Tower.Tm 0)
   | .base name => (NativeSignature.findSort? language name).map
       (fun position => .const (AuthoredBindingDeclarations.sortDeclName language position))
   | .arrow domain codomain => do
@@ -112,7 +112,7 @@ def nativeType? (language : LanguageDef) : TypeExpr → Option (Tower.Tm 0)
   | .multiBinder domain => (nativeType? language domain).map NativeSequenceBindings.sequenceType
   | .collection _ element => (nativeType? language element).map Intrinsic.listApp
 
-theorem nativeType?_sound {language : LanguageDef} {source : TypeExpr} {native : Tower.Tm 0}
+theorem nativeType?_sound {language : LanguageDef.Source} {source : TypeExpr} {native : Tower.Tm 0}
     (read : nativeType? language source = some native) : DeclaredType language source := by
   induction source generalizing native with
   | base name =>
@@ -133,7 +133,7 @@ theorem nativeType?_sound {language : LanguageDef} {source : TypeExpr} {native :
       obtain ⟨value, found, _⟩ := Option.map_eq_some_iff.mp read
       exact .collection kind (ih found)
 
-theorem nativeType?_complete {language : LanguageDef} {source : TypeExpr}
+theorem nativeType?_complete {language : LanguageDef.Source} {source : TypeExpr}
     (formed : DeclaredType language source) : ∃ native, nativeType? language source = some native := by
   induction formed with
   | base position =>
@@ -150,32 +150,32 @@ theorem nativeType?_complete {language : LanguageDef} {source : TypeExpr}
       obtain ⟨element, read⟩ := ih
       exact ⟨Intrinsic.listApp element, by simp [nativeType?, read]⟩
 
-theorem nativeType?_exact (language : LanguageDef) (source : TypeExpr) :
+theorem nativeType?_exact (language : LanguageDef.Source) (source : TypeExpr) :
     (∃ native, nativeType? language source = some native) ↔ DeclaredType language source :=
   ⟨fun ⟨_, read⟩ => nativeType?_sound read, nativeType?_complete⟩
 
-def nativeType {language : LanguageDef} (source : DeclaredSort language) : Tower.Tm 0 :=
+def nativeType {language : LanguageDef.Source} (source : DeclaredSort language) : Tower.Tm 0 :=
   (nativeType? language source.val).get (by
     obtain ⟨value, read⟩ := nativeType?_complete source.property
     rw [read]
     rfl)
 
-theorem nativeType_read {language : LanguageDef} (source : DeclaredSort language) :
+theorem nativeType_read {language : LanguageDef.Source} (source : DeclaredSort language) :
     nativeType? language source.val = some (nativeType source) :=
   (Option.some_get _).symm
 
-@[simp] theorem nativeType_arrow {language : LanguageDef} (domain codomain : DeclaredSort language) :
+@[simp] theorem nativeType_arrow {language : LanguageDef.Source} (domain codomain : DeclaredSort language) :
     nativeType (DeclaredSort.arrow domain codomain) = closedArrow (nativeType domain) (nativeType codomain) := by
   have read := (nativeType_read (DeclaredSort.arrow domain codomain)).symm
   simpa [nativeType?, DeclaredSort.arrow, nativeType_read domain, nativeType_read codomain] using read
 
-@[simp] theorem nativeType_multiBinder {language : LanguageDef} (domain : DeclaredSort language) :
+@[simp] theorem nativeType_multiBinder {language : LanguageDef.Source} (domain : DeclaredSort language) :
     nativeType (DeclaredSort.multiBinder domain) = NativeSequenceBindings.sequenceType (nativeType domain) := by
   have read := (nativeType_read (DeclaredSort.multiBinder domain)).symm
   simpa only [DeclaredSort.multiBinder, nativeType?, nativeType_read domain,
     Option.map_some, Option.some.injEq] using read
 
-@[simp] theorem nativeType_collection {language : LanguageDef} (kind : CollType) (element : DeclaredSort language) :
+@[simp] theorem nativeType_collection {language : LanguageDef.Source} (kind : CollType) (element : DeclaredSort language) :
     nativeType (DeclaredSort.collection kind element) = Intrinsic.listApp (nativeType element) := by
   have read := (nativeType_read (DeclaredSort.collection kind element)).symm
   simpa only [DeclaredSort.collection, nativeType?, nativeType_read element,
@@ -392,23 +392,23 @@ indices; no natural-number eliminator is needed by this finite program. -/
 def naturalDeclarations : List (DeclName × Entry Tower.Head) :=
   NativeNaturalVectorFamilies.declarations.take 3
 
-def localDeclarations (language : LanguageDef) : List (DeclName × Entry Tower.Head) :=
+def localDeclarations (language : LanguageDef.Source) : List (DeclName × Entry Tower.Head) :=
   naturalDeclarations ++ AuthoredBindingDeclarations.sortDeclarations language
 
 /-- The original List/relator instance retains its actual root computation;
 the new authored sorts and numeral constructors remain opaque declarations. -/
-def signature (language : LanguageDef) : Signature Tower.Head where
+def signature (language : LanguageDef.Source) : Signature Tower.Head where
   entries := fun name =>
     ((FormationSensitiveNativeList.Instantiated.levelInstance Tower.zero).signature.entries name).orElse
       (fun _ => (Signature.ofList (localDeclarations language)).entries name)
   computation := (FormationSensitiveNativeList.Instantiated.levelInstance Tower.zero).signature.computation
 
-def rules (language : LanguageDef) : Rules Tower.Head := extendRules Tower.rules (signature language)
+def rules (language : LanguageDef.Source) : Rules Tower.Head := extendRules Tower.rules (signature language)
 
-abbrev Typing (language : LanguageDef) {n : Nat} :=
+abbrev Typing (language : LanguageDef.Source) {n : Nat} :=
   FormationSensitive.Typing (rules language) (n := n)
 
-theorem listExtension (language : LanguageDef) :
+theorem listExtension (language : LanguageDef.Source) :
     (FormationSensitiveNativeList.Instantiated.levelInstance Tower.zero).signature.Extends (signature language) where
   entries := by
     intro name entry found
@@ -431,7 +431,7 @@ private theorem natural_absent_numeric (namePrefix : DeclName) (number : Nat) :
     NativeNaturalVectorFamilies.natName, NativeNaturalVectorFamilies.zeroName,
     NativeNaturalVectorFamilies.succName, Signature.ofList, Signature.insert, Signature.empty]
 
-theorem sort_lookup (language : LanguageDef) (position : Fin language.types.length) :
+theorem sort_lookup (language : LanguageDef.Source) (position : Fin language.types.length) :
     (signature language).entries (AuthoredBindingDeclarations.sortDeclName language position) =
       some AuthoredBindingDeclarations.sortEntry := by
   simp only [signature, AuthoredBindingDeclarations.sortDeclName]
@@ -441,7 +441,7 @@ theorem sort_lookup (language : LanguageDef) (position : Fin language.types.leng
     (fun _ => AuthoredBindingDeclarations.sortEntry)
     (AuthoredBindingDeclarations.sortDeclName_injective language) position
 
-theorem naturals (language : LanguageDef) : NativeSequenceBindings.NaturalLookups (signature language) where
+theorem naturals (language : LanguageDef.Source) : NativeSequenceBindings.NaturalLookups (signature language) where
   natural := by
     simp [signature, Signature.typeOf?, localDeclarations, naturalDeclarations,
       FormationSensitiveNativeList.Instantiated.levelInstance,
@@ -473,40 +473,40 @@ theorem naturals (language : LanguageDef) : NativeSequenceBindings.NaturalLookup
       IntrinsicRelator.eliminateName, Intrinsic.listName, Intrinsic.nilName, Intrinsic.consName,
       Intrinsic.eliminateName, Intrinsic.identityEliminateName]
 
-theorem sort_formed (language : LanguageDef) (position : Fin language.types.length) :
+theorem sort_formed (language : LanguageDef.Source) (position : Fin language.types.length) :
     Typing language .nil (.const (AuthoredBindingDeclarations.sortDeclName language position)) (sortTm Tower.zero) := by
   exact FormationSensitive.Typing.const (R := rules language) (Γ := .nil)
     (by change (signature language).typeOf? _ = _; rw [Signature.typeOf?, sort_lookup]; rfl)
     (.headType (.sort Tower.zero)) (.sort (.succ Tower.zero))
 
-theorem listConstant_typed (language : LanguageDef) (context : Tower.Ctx n) :
+theorem listConstant_typed (language : LanguageDef.Source) (context : Tower.Ctx n) :
     Typing language context (.const Intrinsic.listName) (liftClosed (listTypeAt Tower.zero)) :=
   (FormationSensitiveNativeList.Instantiated.listConstant_typed Tower.zero context).monoSignature
     (listExtension language)
 
-theorem listApp_typed (language : LanguageDef) {context : Tower.Ctx n} {element : Tower.Tm n}
+theorem listApp_typed (language : LanguageDef.Source) {context : Tower.Ctx n} {element : Tower.Tm n}
     (formed : Typing language context element (sortTm Tower.zero)) :
     Typing language context (Intrinsic.listApp element) (sortTm Tower.zero) :=
   FormationSensitiveNativeList.Instantiated.listApp_of_constant Tower.zero
     (listConstant_typed language context) formed
 
-theorem nilConstant_typed (language : LanguageDef) (context : Tower.Ctx n) :
+theorem nilConstant_typed (language : LanguageDef.Source) (context : Tower.Ctx n) :
     Typing language context (.const Intrinsic.nilName) (liftClosed (nilTypeAt Tower.zero)) :=
   (FormationSensitiveNativeList.Instantiated.nilConstant_typed Tower.zero context).monoSignature
     (listExtension language)
 
-theorem consConstant_typed (language : LanguageDef) (context : Tower.Ctx n) :
+theorem consConstant_typed (language : LanguageDef.Source) (context : Tower.Ctx n) :
     Typing language context (.const Intrinsic.consName) (liftClosed (consTypeAt Tower.zero)) :=
   (FormationSensitiveNativeList.Instantiated.consConstant_typed Tower.zero context).monoSignature
     (listExtension language)
 
-theorem nilApp_typed (language : LanguageDef) {context : Tower.Ctx n} {element : Tower.Tm n}
+theorem nilApp_typed (language : LanguageDef.Source) {context : Tower.Ctx n} {element : Tower.Tm n}
     (formed : Typing language context element (sortTm Tower.zero)) :
     Typing language context (Intrinsic.nilApp element) (Intrinsic.listApp element) :=
   FormationSensitiveNativeList.Instantiated.nilApp_of_constant Tower.zero
     (nilConstant_typed language context) formed
 
-theorem consApp_typed (language : LanguageDef) {context : Tower.Ctx n}
+theorem consApp_typed (language : LanguageDef.Source) {context : Tower.Ctx n}
     {element head tail : Tower.Tm n} (formed : Typing language context element (sortTm Tower.zero))
     (headTyped : Typing language context head element)
     (tailTyped : Typing language context tail (Intrinsic.listApp element)) :
@@ -516,7 +516,7 @@ theorem consApp_typed (language : LanguageDef) {context : Tower.Ctx n}
 
 /-- The original native List encoder earns formation-sensitive typing for
 all its actual payload terms in the admitted context. -/
-theorem encode_typed (language : LanguageDef) {context : Tower.Ctx n}
+theorem encode_typed (language : LanguageDef.Source) {context : Tower.Ctx n}
     {element : Tower.Tm n} (formed : Typing language context element (sortTm Tower.zero))
     (values : List (Tower.Tm n)) (typed : ∀ value ∈ values, Typing language context value element) :
     Typing language context (IntrinsicNativeListMapComputation.encode element values)
@@ -528,7 +528,7 @@ theorem encode_typed (language : LanguageDef) {context : Tower.Ctx n}
         (ih (fun value member => typed value (List.mem_cons_of_mem head member)))
 
 /-- Every successful full type decoding earns actual refined formation. -/
-theorem type_formed {language : LanguageDef} {source : TypeExpr} {native : Tower.Tm 0}
+theorem type_formed {language : LanguageDef.Source} {source : TypeExpr} {native : Tower.Tm 0}
     (read : nativeType? language source = some native) :
     Typing language .nil native (sortTm Tower.zero) := by
   induction source generalizing native with
@@ -560,7 +560,7 @@ theorem type_formed {language : LanguageDef} {source : TypeExpr} {native : Tower
 
 /-- The common compiler's formation interface is earned from the actual
 full type decoder; it does not accept a supplied typing/adequacy callback. -/
-def formation (language : LanguageDef) :
+def formation (language : LanguageDef.Source) :
     ClosedOperators.Formation (S := sourceSignature language) (nativeType (language := language)) (rules language) where
   typeUniverse := .sort Tower.zero
   joined := .sort (.max Tower.zero Tower.zero)
@@ -578,7 +578,7 @@ namespace StructuralPrograms
 open Mettapedia.OSLF
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The operators below are the original full source operators with their
 original declared binding arities, reindexed by checked type formation. -/
@@ -810,7 +810,7 @@ universe u
 
 /-- The independently defined source multiple-binder valuation reads each
 position from the same natural index as the native prefix substitution. -/
-theorem sourcePrefix_position (language : LanguageDef) (base : String → Type u)
+theorem sourcePrefix_position (language : LanguageDef.Source) (base : String → Type u)
     (domain : TypeExpr) (count : Nat)
     (values : Nat → Mettapedia.GSLT.LanguageDef.BindingSyntax.Valuation.Value base domain)
     (position : Mettapedia.OSLF.Binding.Var
@@ -839,11 +839,11 @@ theorem sourcePrefix_position (language : LanguageDef) (base : String → Type u
 
 namespace FullHeaders
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- The parameter interpretation is exactly the original independent source
 operation, followed by checked complete type formation. -/
-def parameter? (language : LanguageDef) (parameter : TermParam) : Option (DeclaredSort language) :=
+def parameter? (language : LanguageDef.Source) (parameter : TermParam) : Option (DeclaredSort language) :=
   (Mettapedia.GSLT.LanguageDef.WellSorted.parameterType? parameter).bind (sort? language)
 
 theorem parameter_source {parameter : TermParam} {sorted : DeclaredSort language}
@@ -857,7 +857,7 @@ theorem parameter_source {parameter : TermParam} {sorted : DeclaredSort language
 
 /-- Finite headers retain each parameter occurrence and its original type;
 there is no generated alternative source constructor grammar. -/
-def header? (language : LanguageDef) (origin : Fin language.terms.length) : Option (Tower.Tm 0) := do
+def header? (language : LanguageDef.Source) (origin : Fin language.terms.length) : Option (Tower.Tm 0) := do
   let parameters ← NativeSignature.decodeList (parameter? language) language.terms[origin.val].params
   let result ← sort? language (.base language.terms[origin.val].category)
   pure (ClosedOperators.argumentsType (S := sourceSignature language)
@@ -865,7 +865,7 @@ def header? (language : LanguageDef) (origin : Fin language.terms.length) : Opti
 
 /-- Header admission refers only to the authored typing of parameter shapes
 and its finite sort declarations, independently of this native header decoder. -/
-def AdmittedHeader (language : LanguageDef) (origin : Fin language.terms.length) : Prop :=
+def AdmittedHeader (language : LanguageDef.Source) (origin : Fin language.terms.length) : Prop :=
   (∀ parameter ∈ language.terms[origin.val].params,
     ∃ source, Mettapedia.GSLT.LanguageDef.WellSorted.parameterType? parameter = some source ∧
       DeclaredType language source) ∧
@@ -901,7 +901,7 @@ theorem header_complete {origin : Fin language.terms.length}
   have resultRead := sort?_readback (⟨.base language.terms[origin.val].category, formed.2⟩ : DeclaredSort language)
   exact ⟨_, by simp only [header?, parameterRead, resultRead]; rfl⟩
 
-theorem header_exact (language : LanguageDef) (origin : Fin language.terms.length) :
+theorem header_exact (language : LanguageDef.Source) (origin : Fin language.terms.length) :
     (∃ native, header? language origin = some native) ↔ AdmittedHeader language origin :=
   ⟨fun ⟨_, accepted⟩ => header_sound accepted, header_complete⟩
 
@@ -923,7 +923,7 @@ theorem header_formed {origin : Fin language.terms.length} {native : Tower.Tm 0}
           exact same ▸ (Core.formation language).argumentsType_formed
             (parameters.map (fun sort => ([], sort))) (Core.type_formed (nativeType_read result))
 
-def headers? (language : LanguageDef) : Option (List (Tower.Tm 0)) :=
+def headers? (language : LanguageDef.Source) : Option (List (Tower.Tm 0)) :=
   NativeSignature.decodeList (header? language) (List.finRange language.terms.length)
 
 theorem headers_length {headers : List (Tower.Tm 0)} (read : headers? language = some headers) :
@@ -937,11 +937,11 @@ theorem headers_complete (formed : ∀ origin, AdmittedHeader language origin) :
 
 /-- A successful finite declaration compilation retains its literal source
 header decoder equation rather than a supplied adequacy assertion. -/
-structure Installation (language : LanguageDef) where
+structure Installation (language : LanguageDef.Source) where
   headers : List (Tower.Tm 0)
   decoded : headers? language = some headers
 
-def install? (language : LanguageDef) : Option (Installation language) :=
+def install? (language : LanguageDef.Source) : Option (Installation language) :=
   match read : headers? language with
   | none => none
   | some headers => some ⟨headers, read⟩
@@ -1126,7 +1126,7 @@ end Installation
 
 /-- Executable full installation has exactly the independently admitted
 finite family of original source constructor headers as its coverage. -/
-theorem install?_exact (language : LanguageDef) :
+theorem install?_exact (language : LanguageDef.Source) :
     (∃ installed, install? language = some installed) ↔
       ∀ origin, AdmittedHeader language origin :=
   ⟨fun ⟨installed, _⟩ => installed.source_admitted, install?_complete⟩
@@ -1320,7 +1320,7 @@ open Presentation Presentation.Declaration BindingSignatureEmbedding
 open Mettapedia.OSLF
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 namespace ConstructorPrograms
 
@@ -1881,7 +1881,7 @@ def packetType (element : Tower.Tm n) : Tower.Tm n :=
   simp only [packetType, Presentation.rename, natTm, Intrinsic.listApp, rename_comp]
   rfl
 
-theorem packetType_formed (language : LanguageDef) {context : Tower.Ctx n} {element : Tower.Tm n}
+theorem packetType_formed (language : LanguageDef.Source) {context : Tower.Ctx n} {element : Tower.Tm n}
     (formed : Core.Typing language context element (sortTm Tower.zero)) :
     Core.Typing language context (packetType element) (sortTm Tower.zero) := by
   have second := (Core.listApp_typed language formed).weaken (extension := natTm)
@@ -1890,7 +1890,7 @@ theorem packetType_formed (language : LanguageDef) {context : Tower.Ctx n} {elem
       intro valuation
       simp [Mettapedia.TypeTheory.UniverseLevel.LevelExpr.eval, Tower.zero, LevelTower.zero])
 
-theorem pack_typed (language : LanguageDef) {context : Tower.Ctx n} {element : Tower.Tm n}
+theorem pack_typed (language : LanguageDef.Source) {context : Tower.Ctx n} {element : Tower.Tm n}
     (formed : Core.Typing language context element (sortTm Tower.zero)) (kind : CollType)
     (values : List (Tower.Tm n))
     (typed : ∀ value ∈ values, Core.Typing language context value element) :
@@ -1937,25 +1937,25 @@ theorem index_injective : Function.Injective (index (n := n)) := by
 
 def indexed (source : TypeExpr) (payload : Tower.Tm n) : Tower.Tm n := .pair (index source) payload
 
-def sourcePack {language : LanguageDef} (kind : CollType) (element : DeclaredSort language)
+def sourcePack {language : LanguageDef.Source} (kind : CollType) (element : DeclaredSort language)
     (values : List (Tower.Tm n)) : Tower.Tm n :=
   indexed (.collection kind element.val) (pack kind (liftClosed (nativeType element)) values)
 
 /-- This native refinement carries and checks the entire original type index,
 including nested collection kinds, in addition to its actual collection shape. -/
-inductive At (language : LanguageDef) : TypeExpr → Tower.Tm n → Prop where
+inductive At (language : LanguageDef.Source) : TypeExpr → Tower.Tm n → Prop where
   | collection (kind : CollType) (element : DeclaredSort language) {payload : Tower.Tm n}
       (native : Classifies (liftClosed (nativeType element)) kind payload) :
       At language (.collection kind element.val) (indexed (.collection kind element.val) payload)
 
-def checkAt (language : LanguageDef) : TypeExpr → Tower.Tm n → Bool
+def checkAt (language : LanguageDef.Source) : TypeExpr → Tower.Tm n → Bool
   | source@(.collection kind body), .pair header payload =>
       match sort? language body with
       | some element => decide (header = index source) && check kind (liftClosed (nativeType element)) payload
       | none => false
   | _, _ => false
 
-theorem checkAt_exact (language : LanguageDef) (source : TypeExpr) (term : Tower.Tm n) :
+theorem checkAt_exact (language : LanguageDef.Source) (source : TypeExpr) (term : Tower.Tm n) :
     checkAt language source term = true ↔ At language source term := by
   constructor
   · intro accepted
@@ -1979,7 +1979,7 @@ theorem checkAt_exact (language : LanguageDef) (source : TypeExpr) (term : Tower
 
 /-- Source authority binds the full original type index to both actual
 native endpoints. Equality is still the independent native payload relation. -/
-inductive EquationAt (language : LanguageDef) : TypeExpr → Tower.Tm n → Tower.Tm n → Prop where
+inductive EquationAt (language : LanguageDef.Source) : TypeExpr → Tower.Tm n → Tower.Tm n → Prop where
   | collection (kind : CollType) (element : DeclaredSort language) {left right : Tower.Tm n}
       (leftKind : Classifies (liftClosed (nativeType element)) kind left)
       (rightKind : Classifies (liftClosed (nativeType element)) kind right)
@@ -1987,7 +1987,7 @@ inductive EquationAt (language : LanguageDef) : TypeExpr → Tower.Tm n → Towe
       EquationAt language (.collection kind element.val)
         (indexed (.collection kind element.val) left) (indexed (.collection kind element.val) right)
 
-def checkEquationAt (language : LanguageDef) : TypeExpr → Tower.Tm n → Tower.Tm n → Bool
+def checkEquationAt (language : LanguageDef.Source) : TypeExpr → Tower.Tm n → Tower.Tm n → Bool
   | source@(.collection kind body), .pair leftHeader left, .pair rightHeader right =>
       match sort? language body with
       | some element => decide (leftHeader = index source) && decide (rightHeader = index source) &&
@@ -1996,7 +1996,7 @@ def checkEquationAt (language : LanguageDef) : TypeExpr → Tower.Tm n → Tower
       | none => false
   | _, _, _ => false
 
-theorem checkEquationAt_exact (language : LanguageDef) (source : TypeExpr) (left right : Tower.Tm n) :
+theorem checkEquationAt_exact (language : LanguageDef.Source) (source : TypeExpr) (left right : Tower.Tm n) :
     checkEquationAt language source left right = true ↔ EquationAt language source left right := by
   constructor
   · intro accepted
@@ -2025,19 +2025,19 @@ theorem checkEquationAt_exact (language : LanguageDef) (source : TypeExpr) (left
           decide_true, check_exact, checkEquivalent_exact, true_and]
         exact ⟨⟨first, second⟩, same⟩
 
-@[simp] theorem checkAt_sourcePack (language : LanguageDef) (kind : CollType)
+@[simp] theorem checkAt_sourcePack (language : LanguageDef.Source) (kind : CollType)
     (element : DeclaredSort language) (values : List (Tower.Tm n)) :
     checkAt language (.collection kind element.val) (sourcePack kind element values) = true := by
   simp [checkAt, sourcePack, indexed, sort?_readback]
 
-@[simp] theorem checkEquationAt_sourcePack (language : LanguageDef) (kind : CollType)
+@[simp] theorem checkEquationAt_sourcePack (language : LanguageDef.Source) (kind : CollType)
     (element : DeclaredSort language) (left right : List (Tower.Tm n)) :
     checkEquationAt language (.collection kind element.val)
         (sourcePack kind element left) (sourcePack kind element right) =
       CollectionObservation.checkLists kind left right := by
   simp [checkEquationAt, sourcePack, indexed, checkEquivalent, sort?_readback]
 
-theorem wrong_type_refused {language : LanguageDef} {requested actual : TypeExpr}
+theorem wrong_type_refused {language : LanguageDef.Source} {requested actual : TypeExpr}
     (different : actual ≠ requested) (payload : Tower.Tm n) :
     checkAt language requested (indexed actual payload) = false := by
   have distinct : index (n := n) actual ≠ index requested := fun same => different (index_injective same)
@@ -2045,13 +2045,13 @@ theorem wrong_type_refused {language : LanguageDef} {requested actual : TypeExpr
   rename_i kind body
   cases sort? language body <;> simp [distinct]
 
-@[simp] theorem sourcePack_substitute {language : LanguageDef} (action : Sub Tower.Head n m)
+@[simp] theorem sourcePack_substitute {language : LanguageDef.Source} (action : Sub Tower.Head n m)
     (kind : CollType) (element : DeclaredSort language) (values : List (Tower.Tm n)) :
     Presentation.subst action (sourcePack kind element values) =
       sourcePack kind element (values.map (Presentation.subst action)) := by
   simp only [sourcePack, indexed, Presentation.subst, index_substitute, pack_substitute, subst_liftClosed]
 
-theorem at_substitute {language : LanguageDef} {source : TypeExpr} {term : Tower.Tm n}
+theorem at_substitute {language : LanguageDef.Source} {source : TypeExpr} {term : Tower.Tm n}
     (admitted : At language source term) (action : Sub Tower.Head n m) :
     At language source (Presentation.subst action term) := by
   cases admitted with
@@ -2060,7 +2060,7 @@ theorem at_substitute {language : LanguageDef} {source : TypeExpr} {term : Tower
       simp only [subst_liftClosed] at mapped
       simpa only [indexed, Presentation.subst, index_substitute] using At.collection kind element mapped
 
-theorem equationAt_substitute {language : LanguageDef} {source : TypeExpr} {left right : Tower.Tm n}
+theorem equationAt_substitute {language : LanguageDef.Source} {source : TypeExpr} {left right : Tower.Tm n}
     (same : EquationAt language source left right) (action : Sub Tower.Head n m) :
     EquationAt language source (Presentation.subst action left) (Presentation.subst action right) := by
   cases same with
@@ -2072,7 +2072,7 @@ theorem equationAt_substitute {language : LanguageDef} {source : TypeExpr} {left
       simpa only [indexed, Presentation.subst, index_substitute] using
         EquationAt.collection kind element firstMapped secondMapped mapped
 
-theorem sourcePack_injective {language : LanguageDef} {first second : CollType}
+theorem sourcePack_injective {language : LanguageDef.Source} {first second : CollType}
     {leftElement rightElement : DeclaredSort language} {left right : List (Tower.Tm n)}
     (same : sourcePack first leftElement left = sourcePack second rightElement right) :
     TypeExpr.collection first leftElement.val = TypeExpr.collection second rightElement.val ∧ left = right := by
@@ -2086,7 +2086,7 @@ theorem sourcePack_injective {language : LanguageDef} {first second : CollType}
   have paired : (first, left) = (first, right) := by simpa only [read_pack, Option.some.injEq] using decoded
   exact ⟨sourceSame, congrArg Prod.snd paired⟩
 
-theorem equationAt_reflects (language : LanguageDef) (kind : CollType)
+theorem equationAt_reflects (language : LanguageDef.Source) (kind : CollType)
     (element : DeclaredSort language) (left right : List (Tower.Tm n)) :
     EquationAt language (.collection kind element.val) (sourcePack kind element left) (sourcePack kind element right) ↔
       CollectionObservation.Related kind left right := by
@@ -2096,13 +2096,13 @@ theorem equationAt_reflects (language : LanguageDef) (kind : CollType)
 source type index, then discard the collection discriminator. -/
 def eraseSource (term : Tower.Tm n) : Tower.Tm n := .snd (.snd term)
 
-def eraseSourceCode {language : LanguageDef} (kind : CollType) (element : DeclaredSort language)
+def eraseSourceCode {language : LanguageDef.Source} (kind : CollType) (element : DeclaredSort language)
     (values : List (Tower.Tm n)) : StructuralConversionCode.Code Tower.Head (fun _ => Empty) n :=
   .trans (.single (.congSnd (.betaSigmaSnd (index (.collection kind element.val))
       (pack kind (liftClosed (nativeType element)) values))))
     (.single (eraseCode kind (liftClosed (nativeType element)) values))
 
-@[simp] theorem eraseSourceCode_read {language : LanguageDef} (kind : CollType)
+@[simp] theorem eraseSourceCode_read {language : LanguageDef.Source} (kind : CollType)
     (element : DeclaredSort language) (values : List (Tower.Tm n)) :
     (eraseSourceCode kind element values).check Eq (fun code : Empty => nomatch code)
       (eraseSource (sourcePack kind element values))
@@ -2120,7 +2120,7 @@ def introductionCode (kind : CollType) (source : TypeExpr) (payload : Tower.Tm n
     StructuralConversionCode.StepCode Tower.Head (fun _ => Empty) n :=
   .betaPi (.pair (index source) (.pair (tag kind) (.var 0))) payload
 
-@[simp] theorem introductionCode_read {language : LanguageDef} (kind : CollType)
+@[simp] theorem introductionCode_read {language : LanguageDef.Source} (kind : CollType)
     (element : DeclaredSort language) (values : List (Tower.Tm n)) :
     StructuralConversionCode.StepCode.check Eq (fun code : Empty => nomatch code)
       (introductionCode kind (.collection kind element.val)
@@ -2137,7 +2137,7 @@ namespace IndexedSignature
 
 /-- The native wire constants and the actual Nat/List/authored-sort constants
 have disjoint literal declaration names. -/
-private theorem core_disjoint (language : LanguageDef) {name : DeclName} {entry : Entry Tower.Head}
+private theorem core_disjoint (language : LanguageDef.Source) {name : DeclName} {entry : Entry Tower.Head}
     (known : (Core.signature language).entries name = some entry) :
     NativeWireData.signature.entries name = none := by
   by_cases h0 : name = Intrinsic.listName
@@ -2198,21 +2198,21 @@ private theorem core_disjoint (language : LanguageDef) {name : DeclName} {entry 
 
 /-- One opt-in declaration environment retains both original libraries and
 the original List computation. Neither signature replaces the other's entries. -/
-def signature (language : LanguageDef) : Signature Tower.Head where
+def signature (language : LanguageDef.Source) : Signature Tower.Head where
   entries name := ((Core.signature language).entries name).orElse
     (fun _ => NativeWireData.signature.entries name)
   computation := (Core.signature language).computation
 
-def rules (language : LanguageDef) : Rules Tower.Head := extendRules Tower.rules (signature language)
-abbrev Typing (language : LanguageDef) {n : Nat} := FormationSensitive.Typing (rules language) (n := n)
+def rules (language : LanguageDef.Source) : Rules Tower.Head := extendRules Tower.rules (signature language)
+abbrev Typing (language : LanguageDef.Source) {n : Nat} := FormationSensitive.Typing (rules language) (n := n)
 
-theorem coreExtension (language : LanguageDef) : (Core.signature language).Extends (signature language) where
+theorem coreExtension (language : LanguageDef.Source) : (Core.signature language).Extends (signature language) where
   entries := by
     intro name entry found
     simp only [signature, found, Option.orElse_some]
   computation := fun step => step
 
-theorem wireExtension (language : LanguageDef) : NativeWireData.signature.Extends (signature language) where
+theorem wireExtension (language : LanguageDef.Source) : NativeWireData.signature.Extends (signature language) where
   entries := by
     intro name entry found
     cases coreRead : (Core.signature language).entries name with
@@ -2225,7 +2225,7 @@ theorem wireExtension (language : LanguageDef) : NativeWireData.signature.Extend
     intro n left right impossible
     cases impossible
 
-theorem index_typed (language : LanguageDef) (source : TypeExpr) (context : Tower.Ctx n) :
+theorem index_typed (language : LanguageDef.Source) (source : TypeExpr) (context : Tower.Ctx n) :
     Typing language context (index source) NativeWireData.dataType :=
   (NativeWireData.encode_typing context _).monoSignature (wireExtension language)
 
@@ -2240,7 +2240,7 @@ def indexedType (element : Tower.Tm n) : Tower.Tm n :=
   simp only [rename_comp]
   rfl
 
-theorem indexedType_formed (language : LanguageDef) {context : Tower.Ctx n} {element : Tower.Tm n}
+theorem indexedType_formed (language : LanguageDef.Source) {context : Tower.Ctx n} {element : Tower.Tm n}
     (formed : Core.Typing language context element (sortTm Tower.zero)) :
     Typing language context (indexedType element) (sortTm Tower.zero) := by
   have first := (NativeWireData.dataType_formed context).monoSignature (wireExtension language)
@@ -2253,7 +2253,7 @@ theorem indexedType_formed (language : LanguageDef) {context : Tower.Ctx n} {ele
 
 /-- Native pairing programs can wrap any already typed List payload. The
 separate refinement checker still has to validate its literal List spine. -/
-theorem wrap_typed (language : LanguageDef) {context : Tower.Ctx n} {element payload : Tower.Tm n}
+theorem wrap_typed (language : LanguageDef.Source) {context : Tower.Ctx n} {element payload : Tower.Tm n}
     (source : TypeExpr) (kind : CollType)
     (formed : Core.Typing language context element (sortTm Tower.zero))
     (payloadTyped : Typing language context payload (Intrinsic.listApp element)) :
@@ -2276,7 +2276,7 @@ theorem wrap_typed (language : LanguageDef) {context : Tower.Ctx n} {element pay
       rw [inst0_rename_wk]
       exact packetTyped)
 
-theorem sourcePack_typed (language : LanguageDef) {context : Tower.Ctx n}
+theorem sourcePack_typed (language : LanguageDef.Source) {context : Tower.Ctx n}
     (kind : CollType) (element : DeclaredSort language) (values : List (Tower.Tm n))
     (typed : ∀ value ∈ values, Core.Typing language context value (liftClosed (nativeType element))) :
     Typing language context (sourcePack kind element values)
@@ -2287,7 +2287,7 @@ theorem sourcePack_typed (language : LanguageDef) {context : Tower.Ctx n}
     ((Core.encode_typed language formed values typed).monoSignature (coreExtension language))
 
 /-- The actual wrapping lambda has its independently formed native interface. -/
-theorem introduction_typed (language : LanguageDef) (kind : CollType) (element : DeclaredSort language) :
+theorem introduction_typed (language : LanguageDef.Source) (kind : CollType) (element : DeclaredSort language) :
     Typing language .nil (introduction kind (.collection kind element.val))
       (closedArrow (Intrinsic.listApp (nativeType element)) (indexedType (nativeType element))) := by
   let domain : Tower.Tm 0 := Intrinsic.listApp (nativeType element)
@@ -2312,7 +2312,7 @@ theorem introduction_typed (language : LanguageDef) (kind : CollType) (element :
   simpa only [introduction, indexed, liftClosed_closedArrow, liftClosed,
     indexedType_rename] using body
 
-theorem eraseSource_typed (language : LanguageDef) {context : Tower.Ctx n}
+theorem eraseSource_typed (language : LanguageDef.Source) {context : Tower.Ctx n}
     (kind : CollType) (element : DeclaredSort language) (values : List (Tower.Tm n))
     (typed : ∀ value ∈ values, Core.Typing language context value (liftClosed (nativeType element))) :
     Typing language context (eraseSource (sourcePack kind element values))
@@ -2342,7 +2342,7 @@ open NativeIndexedFamilies IntrinsicMaps
 open Mettapedia.OSLF
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 
-variable {language : LanguageDef} {n : Nat}
+variable {language : LanguageDef.Source} {n : Nat}
 
 /-- Even an empty collection obtains its element formation from the actual
 original constructor header, rather than guessing from its zero arguments. -/
@@ -2536,7 +2536,7 @@ open Presentation Presentation.Declaration BindingSignatureEmbedding
 open Mettapedia.OSLF
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem collection_element_formed (result : DeclaredSort language) (kind : CollType)
     (element : TypeExpr) (read : result.val = .collection kind element) :
@@ -2697,20 +2697,20 @@ open Mettapedia.GSLT.LanguageDef
 /-- The literal representation retains complete source operator descriptors,
 including internal source types and original authored rows. It is separate
 from the operational programs that deliberately erase some of this data. -/
-def names (scope : Lean.Name) (language : LanguageDef) : Names (BindingSyntax.signatureOf language) where
+def names (scope : Lean.Name) (language : LanguageDef.Source) : Names (BindingSyntax.signatureOf language) where
   sort := BindingSyntax.Wire.sortName scope
   operator := BindingSyntax.Wire.operatorName scope language
 
-def encode (scope : Lean.Name) (language : LanguageDef)
+def encode (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) : Tower.Tm context.length :=
   BindingSignatureEmbedding.encode (names scope language) source
 
-theorem operator_names_injective (scope : Lean.Name) (language : LanguageDef) {sort : TypeExpr} :
+theorem operator_names_injective (scope : Lean.Name) (language : LanguageDef.Source) {sort : TypeExpr} :
     Function.Injective ((names scope language).operator (sort := sort)) :=
   BindingSyntax.Wire.operatorName_injective scope language
 
-theorem encode_injective (scope : Lean.Name) (language : LanguageDef)
+theorem encode_injective (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr} :
     Function.Injective (encode scope language (context := context) (sort := sort)) :=
   fun first second same => BindingSignatureEmbedding.encode_injective_of_operator_names
@@ -2718,7 +2718,7 @@ theorem encode_injective (scope : Lean.Name) (language : LanguageDef)
 
 /-- Renaming acts on the actual native variables; operator descriptors do
 not hide any source body or binder. -/
-theorem encode_rename (scope : Lean.Name) (language : LanguageDef)
+theorem encode_rename (scope : Lean.Name) (language : LanguageDef.Source)
     {context target : List TypeExpr} {sort : TypeExpr}
     (action : Binding.Ren (BindingSyntax.signatureOf language) context target)
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) :
@@ -2726,7 +2726,7 @@ theorem encode_rename (scope : Lean.Name) (language : LanguageDef)
       encode scope language (Binding.rename action source) :=
   BindingSignatureEmbedding.encode_rename (names scope language) action source
 
-theorem encode_substitution (scope : Lean.Name) (language : LanguageDef)
+theorem encode_substitution (scope : Lean.Name) (language : LanguageDef.Source)
     {context target : List TypeExpr} {sort : TypeExpr}
     (action : Binding.Sub (BindingSyntax.signatureOf language) context target)
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) :
@@ -2737,7 +2737,7 @@ theorem encode_substitution (scope : Lean.Name) (language : LanguageDef)
 /-- This concerns a native profile with no declared computation roots.
 Source collection laws are supplied through their own explicit evidence;
 they are not silently installed as ambient native conversion rules. -/
-theorem conversion_iff_eq (scope : Lean.Name) (language : LanguageDef)
+theorem conversion_iff_eq (scope : Lean.Name) (language : LanguageDef.Source)
     (rules : Rules Tower.Head) (empty : rules.computation = RootComputation.empty)
     (symmetric : Std.Symm rules.headEq)
     {context : List TypeExpr} {sort : TypeExpr}
@@ -2747,7 +2747,7 @@ theorem conversion_iff_eq (scope : Lean.Name) (language : LanguageDef)
   BindingSignatureEmbedding.encode_conversion_iff_eq (names scope language)
     (fun {_} => operator_names_injective scope language) rules empty symmetric first second
 
-theorem encoded_checked_iff_eq (scope : Lean.Name) (language : LanguageDef)
+theorem encoded_checked_iff_eq (scope : Lean.Name) (language : LanguageDef.Source)
     (rules : Rules Tower.Head) [DecidableRel rules.headEq]
     (empty : rules.computation = RootComputation.empty) (symmetric : Std.Symm rules.headEq)
     {context : List TypeExpr} {sort : TypeExpr}
@@ -2764,7 +2764,7 @@ open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations
 
 /-- The actual source descriptors distinguish all sort and operator roles,
 including operators with different result sorts. -/
-theorem declarationName_injective (scope : Lean.Name) (language : LanguageDef) :
+theorem declarationName_injective (scope : Lean.Name) (language : LanguageDef.Source) :
     Function.Injective (BindingSignaturePackage.declarationName (names scope language)) := by
   intro first second same
   cases first with
@@ -2785,21 +2785,21 @@ theorem declarationName_injective (scope : Lean.Name) (language : LanguageDef) :
 
 /-- The inventory is computed from the actual source term and ambient
 context. Complete nested binding spines are retained by the shared package. -/
-def inventory {language : LanguageDef} {context : List TypeExpr} {sort : TypeExpr}
+def inventory {language : LanguageDef.Source} {context : List TypeExpr} {sort : TypeExpr}
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) :=
   BindingSignaturePackage.inventory source
 
-def signature (scope : Lean.Name) (language : LanguageDef)
+def signature (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) : Declaration.Signature Tower.Head :=
   BindingSignaturePackage.signature (names scope language) (inventory source)
 
-def rules (scope : Lean.Name) (language : LanguageDef)
+def rules (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) : Rules Tower.Head :=
   BindingSignaturePackage.rules (names scope language) (inventory source)
 
-theorem wellFormed (scope : Lean.Name) (language : LanguageDef)
+theorem wellFormed (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) :
     (signature scope language source).WellFormed Tower.rules :=
@@ -2809,7 +2809,7 @@ theorem wellFormed (scope : Lean.Name) (language : LanguageDef)
 /-- Every original scoped term earns a formed judgment in its computed
 finite declaration package. No lookup for unused or infinitely many source
 sorts is assumed, and no source type is replaced by an operational erasure. -/
-theorem formed_judgment (scope : Lean.Name) (language : LanguageDef)
+theorem formed_judgment (scope : Lean.Name) (language : LanguageDef.Source)
     {context : List TypeExpr} {sort : TypeExpr}
     (source : Binding.Term (BindingSyntax.signatureOf language) context sort) :
     FormationSensitive.Judgment (rules scope language source)

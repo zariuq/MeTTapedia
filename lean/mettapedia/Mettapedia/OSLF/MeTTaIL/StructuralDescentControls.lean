@@ -39,7 +39,7 @@ open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 protected def term : TypeExpr := .base "Term"
 
 /-- Generic extraction of explicit authored occurrence specifications. -/
-def authoredEnvironment (language : LanguageDef) : Environment where
+def authoredEnvironment (language : LanguageDef.Source) : Environment where
   language := language
   free := fun _ => none
   provider := {signatures := [], rows := []}

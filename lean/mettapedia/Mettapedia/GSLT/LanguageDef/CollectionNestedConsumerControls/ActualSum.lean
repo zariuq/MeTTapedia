@@ -26,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax GeneralPremise RuleBinding ScopedRuleMatchin
 open StructuralDescent.Scheduled
 
 /-- The full core, certified against the selected OrientedRho module. -/
-def language : LanguageDef := Mettapedia.Languages.ProcessCalculi.OrientedRho.CoreView.language
+def language : LanguageDef.Source := Mettapedia.Languages.ProcessCalculi.OrientedRho.CoreView.language
 
 theorem core_loaded : Mettapedia.Languages.ProcessCalculi.OrientedRho.core = some language :=
   Mettapedia.Languages.ProcessCalculi.OrientedRho.CoreView.core_loaded

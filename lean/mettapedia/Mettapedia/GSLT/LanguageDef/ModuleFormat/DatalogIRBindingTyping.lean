@@ -49,13 +49,13 @@ private theorem literal_bound (pools : Join.Pools) (environment : SourceEnvironm
     index < pools.literals.length := by
   simpa [Bindings.domain,List.mem_flatMap] using member
 
-private theorem value_encoded_open (language : LanguageDef) (pools : Join.Pools) (value : Value) (encoded : Pattern)
+private theorem value_encoded_open (language : LanguageDef.Source) (pools : Join.Pools) (value : Value) (encoded : Pattern)
     (formed : PhysicalInstances.value? pools value = some encoded) :
     OpenPatternWellSorted language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlValue") encoded := by
   obtain ⟨index,selected,rfl⟩ := Option.map_eq_some_iff.mp formed
   exact ReferenceTyping.value_open language pools index (List.idxOf?_eq_some_iff.mp selected).1
 
-private theorem role_value_typed (language : LanguageDef) (pools : Join.Pools) (environment : SourceEnvironment)
+private theorem role_value_typed (language : LanguageDef.Source) (pools : Join.Pools) (environment : SourceEnvironment)
     (chosen : List GroundFact) (role : Names.Role) (value : Pattern)
     (member : role ∈ Bindings.domain pools environment chosen)
     (formed : Bindings.values pools environment chosen role = some value) :
@@ -78,7 +78,7 @@ private theorem role_value_typed (language : LanguageDef) (pools : Join.Pools) (
     obtain ⟨fact,_,source,_,encoded⟩ := formed
     exact value_encoded_open language pools source value encoded
 
-theorem restricted_typed (language : LanguageDef) (pools : Join.Pools) (clause : Clause)
+theorem restricted_typed (language : LanguageDef.Source) (pools : Join.Pools) (clause : Clause)
     (environment : SourceEnvironment) (chosen : List GroundFact) :
     CapturesTyped language (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (BindingContext.context pools clause)
       (restrict (BindingContext.context pools clause) (Bindings.ofInstance pools environment chosen)) := by
@@ -135,7 +135,7 @@ theorem clause_anonymous (pools : Join.Pools) (clause : Clause) (environment : S
     restrict_lookup _ _ _ (by rw [BindingContext.anonymous_declared pools clause position index source atSource atArgument]; rfl)]
   exact read
 
-theorem clause_typed_extended (language : LanguageDef) (pools : Join.Pools) (clause : Clause)
+theorem clause_typed_extended (language : LanguageDef.Source) (pools : Join.Pools) (clause : Clause)
     (environment : SourceEnvironment) (chosen : List GroundFact) (extra : List (String × TypeExpr)) :
     CapturesTyped language (FreeTypeContext.ofList (Executable.freeTypes pools)) []
       (BindingContext.context pools clause ++ extra) (ofClause pools clause environment chosen) := by

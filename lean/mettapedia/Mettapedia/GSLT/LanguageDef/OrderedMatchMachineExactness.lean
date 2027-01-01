@@ -236,7 +236,7 @@ theorem encodeState_injective : Function.Injective encodeState := by
   have := congrArg decodeState? equal
   simpa using this
 
-variable (relations : RelationEnv) (source : LanguageDef)
+variable (relations : RelationEnv) (source : LanguageDef.Source)
 
 /-! ## The catalog on encoded arguments -/
 

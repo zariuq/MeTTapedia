@@ -35,7 +35,7 @@ def argument := Pattern.apply "Pair" [.bvar 0,.bvar 1]
 def inside := branch .source argument
 def outside := box .source argument
 
-def table : LanguageDef := { LanguageDef.empty "SplitRequests" with rewrites := book }
+def table : LanguageDef.Source := { LanguageDef.Source.empty "SplitRequests" with rewrites := book }
 
 set_option maxHeartbeats 2500000 in
 theorem accepted :

@@ -25,7 +25,7 @@ open Substitution
 
 namespace Mixed
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {cut : CollType}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {cut : CollType}
   {p q : Pattern} {xs ys : List Pattern}
 
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -47,7 +47,7 @@ inductive Fragment (widths : List ℕ) : Pattern → Prop where
 /-- Every ordinary declaration is opened at its exact arity, every one
 of its positions is retrievable, and each required elimination protocol
 has an isolated corresponding rule. -/
-structure Covers (source lang : LanguageDef) (cut : CollType) (widths : List ℕ) : Prop where
+structure Covers (source lang : LanguageDef.Source) (cut : CollType) (widths : List ℕ) : Prop where
   heads : ∀ r ∈ source.terms, ¬ UsesBareCollection r →
     Opening lang cut r.label r.params.length ∧
     ∀ i, i < r.params.length → Projectable lang r.label r.params.length i
@@ -55,7 +55,7 @@ structure Covers (source lang : LanguageDef) (cut : CollType) (widths : List ℕ
   many : ∀ n ∈ widths, ∃ f : Many.Field, Isolated lang (Many.label f n) (Many.application f n)
   bags : ∃ sort, Isolated lang (Bag.select sort) (Bag.rule sort)
 
-variable {source : LanguageDef} {widths : List ℕ} {free : FreeTypeContext}
+variable {source : LanguageDef.Source} {widths : List ℕ} {free : FreeTypeContext}
   {Γ : List TypeExpr} {ty : TypeExpr}
 
 theorem Covers.visible (cov : Covers source lang cut widths) (frag : Fragment widths p)

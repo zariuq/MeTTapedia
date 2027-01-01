@@ -67,8 +67,8 @@ theorem tollOf_sound {held : String} {r : RewriteRule} {price : Toll} (ok : toll
 
 /-- Ordinary monomorphic blocks of the chosen language. The judgment
 declarations are interpreted separately by a relation environment. -/
-def language (owner : String) (blocks : List Atom) : Decode LanguageDef := do
-  let mut result := LanguageDef.empty owner
+def language (owner : String) (blocks : List Atom) : Decode LanguageDef.Source := do
+  let mut result := LanguageDef.Source.empty owner
   let mut index := (owner,0)
   for raw in blocks do
     if (← node raw).1 ∈ ["BInferences","BJudgments"] then continue
@@ -84,7 +84,7 @@ def language (owner : String) (blocks : List Atom) : Decode LanguageDef := do
   return (SortVocabulary.close result).resolveNullaryPatterns
 
 structure Reading where
-  base : LanguageDef
+  base : LanguageDef.Source
   subject : String
   purse : Purse
   prices : List (String × Toll)

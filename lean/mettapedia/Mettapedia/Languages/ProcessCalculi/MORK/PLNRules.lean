@@ -21,7 +21,7 @@ by `decide`, confirming these rules fall within MORK's executable fragment.
 
 ## GSLT routing
 
-The `plnPremiseLanguageDef` packages these rules into a MeTTaIL `LanguageDef`
+The `plnPremiseLanguageDef` packages these rules into a MeTTaIL `LanguageDef.Source`
 that MORK can execute via `rewriteRuleToSourceExecRule`. When combined with
 the multi-premise bridge (`languageStep_implies_mork_fireSourceRule`),
 this gives concrete GSLT routing witnesses: PLN inference steps that MORK
@@ -40,7 +40,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
 protected abbrev ILP     := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 protected abbrev ILRRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-protected abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+protected abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 private abbrev ILPremise := Mettapedia.OSLF.MeTTaIL.Syntax.Premise
 
 /-! ## Concrete PLN inference rules -/

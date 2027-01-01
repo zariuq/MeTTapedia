@@ -876,7 +876,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 
 /-- **A bubble forgets the order and multiplicity of results.**  Declaring
 every rewrite row twice keeps the bubble and doubles every ordered result. -/
-theorem doubled_rows_same_bubble (language : LanguageDef) :
+theorem doubled_rows_same_bubble (language : LanguageDef.Source) :
     languageBubble { language with rewrites := language.rewrites ++ language.rewrites } =
         languageBubble language ∧
       ∀ term, rewriteStep language term ≠ [] →
@@ -895,7 +895,7 @@ theorem doubled_rows_same_bubble (language : LanguageDef) :
     exact nonempty (List.length_eq_zero_iff.mp (by omega))
 
 /-- One premise-free rewrite row, `a ↦ b`. -/
-def oneRow : LanguageDef where
+def oneRow : LanguageDef.Source where
   name := "oneRow"
   types := [TypeDecl.plain "S"]
   terms := [{ label := "a", category := "S", params := [], syntaxPattern := [] },

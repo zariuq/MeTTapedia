@@ -31,7 +31,7 @@ private theorem resolved {l all d r} (got : resolve l all d = .ok r) :
   repeat' first | (split at got) | (contradiction)
   all_goals cases got; simp [explain,List.map_map,Function.comp_def]
 
-private def read (l : LanguageDef) (all : List String) (d : Declaration) : Except String (String × Resolved) := do
+private def read (l : LanguageDef.Source) (all : List String) (d : Declaration) : Except String (String × Resolved) := do
   return (d.key,← resolve l all d)
 
 private theorem catalogue {l all} {ds : List Declaration} {rs : List (String × Resolved)} (success : ds.mapM (read l all) = .ok rs) :

@@ -144,7 +144,7 @@ theorem mem_decompositions (context : OneHoleContext) (focus : Pattern) :
     exact ⟨(inner, focus), ih, by simp⟩
 
 /-- A licensed site's binder context is the caller's, extended by the binders above its hole. -/
-theorem focusBound_length {language : LanguageDef} {free : FreeTypeContext}
+theorem focusBound_length {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : GeneralTypedSites.OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : GeneralTypedSites.SiteData}
     (licensed : Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence.Licensed language free permissions bound expected

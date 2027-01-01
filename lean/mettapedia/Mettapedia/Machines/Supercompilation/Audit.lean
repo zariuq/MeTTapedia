@@ -1,10 +1,13 @@
 module
 
 public import Mettapedia.Machines.Supercompilation.DrivingControls
+public import Mettapedia.Machines.Supercompilation.ScopedControls
+public import Mettapedia.Machines.Supercompilation.CaptureBasis
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolCaptures
 public import Mettapedia.ProbabilityTheory.BayesianNetworks.GradedFactorChain
 public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSpecializationControls
 
-/-! # Foundation audit for guarded driving and its two semantic clients -/
+/-! # Foundation audit for guarded driving and its semantic clients -/
 
 
 @[expose] public section
@@ -37,6 +40,25 @@ open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 #print axioms Controls.capture_still_checks_values
 #print axioms Controls.duplicate_effects_and_stale_order
 #print axioms Controls.once_uses_the_live_order
+#print axioms Scoped.compile_correct
+#print axioms Scoped.execution
+#print axioms Scoped.guarded_execution
+#print axioms Scoped.exact_discharge
+#print axioms Scoped.wait_resume
+#print axioms Scoped.absent
+#print axioms Scoped.interrupted_return
+#print axioms Scoped.Controls.stale_poll
+#print axioms Scoped.Controls.cancellation_after_wait
+#print axioms Scoped.Controls.retained_choice
+#print axioms Captures.supports_iff
+#print axioms Captures.minimum
+#print axioms Captures.Snapshot.marked_iff
+#print axioms Captures.Snapshot.basis_minimum
+#print axioms Captures.Snapshot.prune_cycle
+#print axioms Captures.current_footprints
+#print axioms Captures.alternatives
+#print axioms Mettapedia.GSLT.LanguageDef.ExecutableProtocol.Capture.check_iff
+#print axioms Mettapedia.GSLT.LanguageDef.ExecutableProtocol.Capture.Controls.nested_borrows
 #print axioms GradedFactorChain.contract_eq
 #print axioms GradedFactorChain.refresh_prepare
 #print axioms GradedFactorChain.refreshed_pathMass

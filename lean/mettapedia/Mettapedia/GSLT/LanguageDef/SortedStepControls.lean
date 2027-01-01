@@ -89,7 +89,7 @@ def keepRule : RewriteRule where
   left := .apply "f" [.collection .hashBag [.fvar "x"] (some "r")]
   right := .apply "k" [.collection .hashBag [.fvar "x"] (some "r")]
 
-def junkLanguage : LanguageDef where
+def junkLanguage : LanguageDef.Source where
   name := "SortedRewritingJunk"
   types := [{ name := "P" }]
   terms := [
@@ -207,7 +207,7 @@ def deepenRule : RewriteRule where
   left := .apply "L1" [.lambda none (.fvar "X")]
   right := .apply "L2" [.lambda none (.lambda none (.fvar "X"))]
 
-def binderLanguage : LanguageDef where
+def binderLanguage : LanguageDef.Source where
   name := "SortedRewritingBinders"
   types := [{ name := "T" }]
   terms := [
@@ -304,7 +304,7 @@ def bareDeepenRule : RewriteRule where
   left := .lambda none (.fvar "x")
   right := .lambda none (.lambda none (.fvar "x"))
 
-def bareDeepenLanguage : LanguageDef := { binderLanguage with rewrites := [bareDeepenRule] }
+def bareDeepenLanguage : LanguageDef.Source := { binderLanguage with rewrites := [bareDeepenRule] }
 
 /-- **Negative.**  As a rule the pair changes the type of the term (`A → B` to
 `A → C → B`), so it has no typing, and the depth-blind reduct `^x. ^y. y` of
@@ -342,7 +342,7 @@ def rebindRule : RewriteRule where
   left := .apply "CA" [.lambda none (.fvar "X")]
   right := .apply "CB" [.lambda none (.fvar "X")]
 
-def rebindLanguage : LanguageDef where
+def rebindLanguage : LanguageDef.Source where
   name := "SortedRewritingRebind"
   types := [{ name := "A" }, { name := "B" }, { name := "Z" }]
   terms := [
@@ -419,7 +419,7 @@ def commTyped : RewriteRule :=
   { rhoCommRewrite with
     typeContext := rhoCommRewrite.typeContext ++ [("rest", .collection .hashBag TypeExpr.proc)] }
 
-def rhoTyped : LanguageDef := { rhoCalc with rewrites := [commTyped] }
+def rhoTyped : LanguageDef.Source := { rhoCalc with rewrites := [commTyped] }
 
 def commScope : BinderScope := fun name => if name = "p" then [TypeExpr.name] else []
 
@@ -590,7 +590,7 @@ def boxRule : RewriteRule where
   left := .collection .hashBag [.fvar "x"] (some "r")
   right := .apply "Box" [.fvar "x"]
 
-def restoreLanguage : LanguageDef where
+def restoreLanguage : LanguageDef.Source where
   name := "SortedRewritingRestore"
   types := [{ name := "P" }]
   terms := [
@@ -755,7 +755,7 @@ def holdRule : GrammarRule :=
     syntaxPattern := [.terminal "Hold", .nonTerminal "ps", .nonTerminal "n"] }
 
 /-- `Bag` is the bare constructor of `P` from bags. -/
-def holdLanguage : LanguageDef where
+def holdLanguage : LanguageDef.Source where
   name := "SortedRewritingHold"
   types := [{ name := "P" }, { name := "Q" }]
   terms := [
@@ -917,7 +917,7 @@ def lamRule : GrammarRule :=
     params := [.abstraction "body" (.arrow elementSort elementSort)],
     syntaxPattern := [.terminal "Lam", .nonTerminal "body"] }
 
-def bodyLanguage : LanguageDef where
+def bodyLanguage : LanguageDef.Source where
   name := "SortedRewritingBody"
   types := [{ name := "P" }, { name := "Q" }]
   terms := [

@@ -24,7 +24,7 @@ rates, and OSLF rely need the witness, not the erased step.
 The symmetric property and the commutative collapse (Petri / rho soups)
 live in `MultiRewrite.Comm`.  They are not a second kernel GSLT.
 
-This module does not change `GSLT` and does not import LanguageDef.
+This module does not change `GSLT` and does not import LanguageDef.Source.
 -/
 
 @[expose] public section

@@ -34,7 +34,7 @@ theorem bucket_length (d : ValidatedCalculusLanguageDef) (head : String) :
   have valid := d.2
   simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,
     Bool.and_eq_true] at valid
-  have labels := LanguageDef.constructorLabels_nodup_of_validate_eq_nil _
+  have labels := LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _
     (List.isEmpty_iff.mp valid.1.1.1.1.1)
   have unique : ((runtime d).constructors.map ConstructorSignature.head).Nodup := by
     simpa [runtime, RuntimeInferenceLanguage.ofDefinition, ConstructorSignature.ofGrammarRule,
@@ -289,17 +289,17 @@ def addUnary (h : String) : CalculusLanguageExtension where
       params := [.simple "body" (.base "Expression")], syntaxPattern := [.nonTerminal "body"] }]
 
 theorem unary_valid (h : String) (free : h ∉ corpus.1.judgmentHeads) : ((addUnary h).apply corpus.1).isValid = true := by
-  have validated : ((addUnary h).apply corpus.1).toLanguageDef.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  have validated : ((addUnary h).apply corpus.1).toSource.validate = [] := by
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
       simp [addUnary, CalculusLanguageExtension.apply, corpus, corpusDefinition,
-        LanguageDef.empty, LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
+        LanguageDef.Source.empty, LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr,
         TypeExpr.baseNames, TermParam.bodyName]
   change h ∉ ["Fact", "Edge", "Path"] at free
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at free
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [validated]
   simp [free.1, free.2.1, free.2.2, addUnary, CalculusLanguageExtension.apply, corpus,
-    corpusDefinition, LanguageDef.empty,
+    corpusDefinition, LanguageDef.Source.empty,
     CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
     CalculusLanguageDef.ruleIds, CalculusLanguageDef.conversionDeclarationValid,
     factRule, edgeRule, stepRule, InferenceChecker.ruleId, judgmentDecl, judgmentFact,
@@ -324,7 +324,7 @@ theorem fact_initial :
     (runtime corpus).checkRaw (judgmentFact theoryData aData) factProof = true := by
   apply RuntimeInferenceLanguage.checkRaw_complete _ _ _ corpus_fact_accepts
   simp [RuntimeInferenceLanguage.ofDefinition, corpus, corpusDefinition,
-    LanguageDef.empty, factProof, theoryData, aData,
+    LanguageDef.Source.empty, factProof, theoryData, aData,
     proofPayloadsValid, proofPayloadListsValid, fixedConstructorListsValid, fixedConstructorsValid,
     RuntimeInferenceLanguage.constructorApplicationValid]
 

@@ -445,7 +445,7 @@ theorem encodeGrammarInput_injective :
 /-! ## Discriminating malformed-wire controls -/
 
 /-- The authored BNF empty constructors are applications, unlike the bare
-`LNil` symbol used by the separate LanguageDef list protocol. -/
+`LNil` symbol used by the separate LanguageDef.Source list protocol. -/
 theorem empty_constructors_are_applications :
     encodeTextChars [] = .application "bnf-v1:text-nil" [] ∧
     encodeElements [] = .application "bnf-v1:elements-nil" [] ∧

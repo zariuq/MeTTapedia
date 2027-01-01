@@ -28,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL
 open GeneralOccurrenceFrontier
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-def readoutLanguage : LanguageDef :=
+def readoutLanguage : LanguageDef.Source :=
   { GeneralEquationSeparators.unitLanguage with equations := [] }
 
 def readoutSnapshot : GeneralExecutionAdmission.Snapshot :=

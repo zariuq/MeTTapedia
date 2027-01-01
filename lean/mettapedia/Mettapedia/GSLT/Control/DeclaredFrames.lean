@@ -354,14 +354,14 @@ def elementRule (r : RewriteRule) (ct : CollType) : Bool :=
   | _, _, _ => false
 
 /-- The cuts of a collection type whose elements are frames, when it flattens: its unit. -/
-def cutUnit (lang : LanguageDef) (ct : CollType) : Option (Option String) :=
+def cutUnit (lang : LanguageDef.Source) (ct : CollType) : Option (Option String) :=
   if lang.rewrites.any (elementRule · ct) then
     ((Mettapedia.OSLF.MeTTaIL.CollectionLaws.declared lang).find? (·.kind = ct)).map (·.unit)
   else none
 
 /-- **The frames a language declares** by its congruence rules, and the cuts of its flattening
 collections. -/
-def declared (lang : LanguageDef) : FrameSet where
+def declared (lang : LanguageDef.Source) : FrameSet where
   argument _ c args i := frameIf (lang.rewrites.any (argumentRule · c args.length i))
   port _ c args i := (frameIf (lang.rewrites.any (portRule · c args.length i))).map fun _ _ => ()
   element _ ct _ _ _ := frameIf (lang.rewrites.any (elementRule · ct))

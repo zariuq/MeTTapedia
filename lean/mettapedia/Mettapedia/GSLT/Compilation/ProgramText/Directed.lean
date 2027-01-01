@@ -26,7 +26,7 @@ namespace Mettapedia.GSLT.Compilation.ProgramText.Directed
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
 open Mettapedia.OSLF.MeTTaIL.CoreReduction (Applications bindNames)
 open Mettapedia.OSLF.Binding (Term)
@@ -133,12 +133,12 @@ theorem source_iff {tree left right : Atom} {p q : Pattern} {showTerm : Display}
 
 /-- The declarations whose equations are exposed as directed readings.
 A proof of an equation alone does not insert a new atom in a space. -/
-structure Alias (base : BasePremiseEvaluator) (specification : LanguageDef) where
+structure Alias (base : BasePremiseEvaluator) (specification : LanguageDef.Source) where
   written : Pattern
   exposed : Pattern
   identifies : EquationEquiv base specification written exposed
 
-variable {base : BasePremiseEvaluator} {specification : LanguageDef}
+variable {base : BasePremiseEvaluator} {specification : LanguageDef.Source}
   (showTerm : Display) (aliases : Set (Alias base specification))
 
 /-- The actual closed atom, still written with its own constructor. -/

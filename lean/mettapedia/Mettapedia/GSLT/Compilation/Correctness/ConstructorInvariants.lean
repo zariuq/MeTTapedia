@@ -33,9 +33,9 @@ def closedRule (keys : List Key) (r : RewriteRule) : Bool :=
   | none => false
   | some a => if a ∈ keys then (head r.right).any (· ∈ keys) else true
 
-def closed (lang : LanguageDef) (keys : List Key) := lang.rewrites.all (closedRule keys)
+def closed (lang : LanguageDef.Source) (keys : List Key) := lang.rewrites.all (closedRule keys)
 
-variable (lang : LanguageDef) (env : Engine.RelationEnv) (policy : Reading)
+variable (lang : LanguageDef.Source) (env : Engine.RelationEnv) (policy : Reading)
   {keys : List Key}
 
 theorem one (ok : closed lang keys = true) {s t : Pattern}
@@ -124,7 +124,7 @@ theorem leaves_out_ready (env : Engine.RelationEnv) (policy : Reading)
   · exact ⟨("Start",1),by decide,rfl⟩
   · simp [inside,head,unary,allowed]
 
-def crossing : LanguageDef :=
+def crossing : LanguageDef.Source :=
   { growing with equations := [⟨"Exit",[("x",.base "Term")],[],
     unary "Ready" (.fvar "x"),unary "Start" (.fvar "x"),none⟩] }
 

@@ -31,7 +31,7 @@ open ClassAwareParserPackCorrespondence ClassAwareParserPackCertificate
 open ClassAwareParserPackEnumeration ClassAwareParserPackHeightPotential
 open ParserProfileSemantics PresentationExprSemantics
 open LanguageDefSyntaxCompiler (Binding CompiledRule compileRules?)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open LbnfDecode (packText packItems)
 
@@ -121,7 +121,7 @@ where
     | c :: cs => do return (← project action xs c) :: (← children cs)
 
 structure Grammar where
-  syntaxRules : LanguageDef
+  syntaxRules : LanguageDef.Source
   binding : Binding
   literal : String → Option (List Nat)
   profile : ParserProfileLayer

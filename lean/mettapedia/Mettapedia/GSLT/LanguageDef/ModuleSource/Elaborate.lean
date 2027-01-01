@@ -19,7 +19,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.SignatureInterpretation
 
 /-!
-# Elaborating `.module` into `LanguageDef`
+# Elaborating `.module` into `LanguageDef.Source`
 
 A theory value is an ordered fragment of `ModuleAlgebra.Presentation` entries. Each declaration
 carries its origin: the instance that introduced it and its name there. Applying a theory makes
@@ -1060,8 +1060,8 @@ def statedAlgebra (equations : List Equation) (rule : GrammarRule) : Option (Col
 /-- An inferred collection algebra requires a binary replacement origin,
 a unit for the empty fold, and one constructor of its kind. Other source
 equations remain explicit. Existing algebra declarations are retained. -/
-def extractAlgebra (language : LanguageDef) (binaryLabels : List String)
-    (current : LanguageDef) (rule : GrammarRule) : LanguageDef :=
+def extractAlgebra (language : LanguageDef.Source) (binaryLabels : List String)
+    (current : LanguageDef.Source) (rule : GrammarRule) : LanguageDef.Source :=
     if rule.algebra?.isSome || !uniqueCollectionKind language rule ||
         !binaryLabels.contains rule.label then current
     else match statedAlgebra current.equations rule with
@@ -1074,11 +1074,11 @@ def extractAlgebra (language : LanguageDef) (binaryLabels : List String)
           else current
       | none => current
 
-def declareAlgebras (language : LanguageDef) (binaryLabels : List String := []) : LanguageDef :=
+def declareAlgebras (language : LanguageDef.Source) (binaryLabels : List String := []) : LanguageDef.Source :=
   language.terms.foldl (extractAlgebra language binaryLabels) language
 
 /-- A value's declarations in order, before nullary names are resolved. -/
-def flattenRaw (name : String) (value : Value) : LanguageDef where
+def flattenRaw (name : String) (value : Value) : LanguageDef.Source where
   name := name
   types := value.entries.filterMap fun item => match item.body with
     | .sort declaration => some declaration | _ => none
@@ -1112,14 +1112,14 @@ def implicitSorts := SortVocabulary.inferred
 /-- **Declared representations are kept**: a constructor declared bare (`![bare]`) keeps its bare collections, where
 the shared-carrier protection would keep its label. The protection is for constructors whose representation a module
 does not state. -/
-def keepDeclaredBare (declared : List String) (language : LanguageDef) : LanguageDef :=
+def keepDeclaredBare (declared : List String) (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with terms := language.terms.map fun rule =>
       if declared.contains rule.label then { rule with collectionRepresentation := .bare } else rule }
 
 /-- The grammatical signature used to extract collection laws. Concrete
 token declarations contribute their carriers and precedence levels project
 to their declared base categories before comparing carrier representations. -/
-def presentationGrammar (name : String) (value : Value) : LanguageDef :=
+def presentationGrammar (name : String) (value : Value) : LanguageDef.Source :=
   let raw := flattenRaw name value
   if value.lexical.isEmpty then raw else
     let ds := value.lexical.map LexicalEntry.row
@@ -1130,7 +1130,7 @@ def presentationGrammar (name : String) (value : Value) : LanguageDef :=
 /-- Preserve each written constructor until the carrier choices have
 been read. Algebra extraction and implicit sorts are shared by the
 annotated and underlying presentations. -/
-def presented (name : String) (value : Value) : LanguageDef :=
+def presented (name : String) (value : Value) : LanguageDef.Source :=
   let binaryLabels := binaryCollectionLabels value
   let projected := presentationGrammar name value
   let language := declareAlgebras
@@ -1139,7 +1139,7 @@ def presented (name : String) (value : Value) : LanguageDef :=
   { language with «types» := language.types ++ implicitSorts language }
 
 /-- The core reading projects named collection constructors to literals. -/
-def flatten (name : String) (value : Value) : LanguageDef :=
+def flatten (name : String) (value : Value) : LanguageDef.Source :=
   Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage (presented name value)
 
 /-- Normalize a presentation with its constructors as the core declares them
@@ -1150,21 +1150,21 @@ slot eta-long, a metavariable filling one whole the body metavariable under the 
 (`CoreReduction.explicitSubstLanguage`), then every collection literal at the kind of the position it fills
 (`CollectionLiteralKinds.rekindLanguage`). Sort inference reads this language, and the core reads its grammar as it
 stands. -/
-def normalizeSyntax (language : LanguageDef) : LanguageDef :=
+def normalizeSyntax (language : LanguageDef.Source) : LanguageDef.Source :=
   CollectionLiteralKinds.rekindLanguage
     (Mettapedia.OSLF.MeTTaIL.CoreReduction.explicitSubstLanguage
       (Mettapedia.OSLF.MeTTaIL.CoreReduction.bindNamesLanguage
         (Mettapedia.OSLF.MeTTaIL.CoreReduction.etaLongLanguage
           (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar language))))
 
-def represent (name : String) (value : Value) : LanguageDef :=
+def represent (name : String) (value : Value) : LanguageDef.Source :=
   normalizeSyntax (flatten name value)
 
 /-- **One equation with the sorts of its variables**, inferred from their positions, its queries read at the
 relation signatures (`SchemaSortInference.inferEquationTypeContext`): a declared sort is kept and checked, an
 undeclared variable gets the sort its positions give it, and an equation whose variables have no unique sort is
 refused by its name. -/
-def inferEquationSort (language : LanguageDef) (signatures : List LogicRelationDecl) (equation : Equation) :
+def inferEquationSort (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (equation : Equation) :
     Except Error Equation :=
   match SchemaSortInference.inferEquationTypeContext language signatures equation with
   | .ok context => .ok { equation with typeContext := context }
@@ -1172,11 +1172,11 @@ def inferEquationSort (language : LanguageDef) (signatures : List LogicRelationD
 
 /-- **The sorts of the equations' variables**, inferred in the final grammar, each equation's by
 `inferEquationSort`. -/
-def inferEquationSorts (language : LanguageDef) (signatures : List LogicRelationDecl) : Except Error LanguageDef := do
+def inferEquationSorts (language : LanguageDef.Source) (signatures : List LogicRelationDecl) : Except Error LanguageDef.Source := do
   let equations ← language.equations.mapM (inferEquationSort language signatures)
   pure { language with equations }
 
-theorem mapM_inferEquationSort {language : LanguageDef} {signatures : List LogicRelationDecl} :
+theorem mapM_inferEquationSort {language : LanguageDef.Source} {signatures : List LogicRelationDecl} :
     ∀ {equations sorted : List Equation},
     equations.mapM (inferEquationSort language signatures) = .ok sorted →
       List.Forall₂ (fun equation sortedEquation => ∃ context,
@@ -1201,7 +1201,7 @@ theorem mapM_inferEquationSort {language : LanguageDef} {signatures : List Logic
 
 /-- **An elaborated equation carries its inferred context**: elaborating the sorts keeps the grammar and every
 equation, in order, each with the context inferred for it. -/
-theorem inferEquationSorts_spec {language sorted : LanguageDef} {signatures : List LogicRelationDecl}
+theorem inferEquationSorts_spec {language sorted : LanguageDef.Source} {signatures : List LogicRelationDecl}
     (computed : inferEquationSorts language signatures = .ok sorted) :
     sorted = { language with equations := sorted.equations } ∧
       List.Forall₂ (fun equation sortedEquation => ∃ context,
@@ -1220,7 +1220,7 @@ theorem inferEquationSorts_spec {language sorted : LanguageDef} {signatures : Li
 relation signatures (`SchemaSortInference.inferRuleTypeContext`): a declared sort is kept and checked, an undeclared
 variable gets the sort its positions give it, and a rule whose variables have no unique sort is refused by its
 name. -/
-def inferRuleSort (language : LanguageDef) (signatures : List LogicRelationDecl) (rule : RewriteRule) :
+def inferRuleSort (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (rule : RewriteRule) :
     Except Error RewriteRule :=
   match SchemaSortInference.inferRuleTypeContext language signatures rule with
   | .ok context => .ok { rule with typeContext := context }
@@ -1228,7 +1228,7 @@ def inferRuleSort (language : LanguageDef) (signatures : List LogicRelationDecl)
 
 /-- **The sorts of the rules' variables**, inferred in the final grammar, each rule's by
 `inferRuleSort`. -/
-def inferRuleSorts (language : LanguageDef) (signatures : List LogicRelationDecl) : Except Error LanguageDef := do
+def inferRuleSorts (language : LanguageDef.Source) (signatures : List LogicRelationDecl) : Except Error LanguageDef.Source := do
   let rewrites ← language.rewrites.mapM (inferRuleSort language signatures)
   pure { language with «rewrites» := rewrites }
 
@@ -1236,7 +1236,7 @@ def inferRuleSorts (language : LanguageDef) (signatures : List LogicRelationDecl
 its variables (`LanguageSortInference.inferLanguageSignatures`), then the sorts of the variables of every equation
 and rule, read with those signatures. The language carries the inferred contexts, and its logic layer the
 signatures, as an admissible logic program of it (`LogicExtension.layer`). -/
-def inferSorts (language : LanguageDef) : Except Error LogicExtension.layer.Total :=
+def inferSorts (language : LanguageDef.Source) : Except Error LogicExtension.layer.Total :=
   match LanguageSortInference.inferLanguageSignatures language [] with
   | .error reason => .error (.relationSort reason)
   | .ok signatures =>
@@ -1250,7 +1250,7 @@ def inferSorts (language : LanguageDef) : Except Error LogicExtension.layer.Tota
                 .ok ⟨sorted, ⟨signatures.map .relation, admitted⟩⟩
               else .error .relationsNotAdmitted
 
-theorem mapM_inferRuleSort {language : LanguageDef} {signatures : List LogicRelationDecl} :
+theorem mapM_inferRuleSort {language : LanguageDef.Source} {signatures : List LogicRelationDecl} :
     ∀ {rules sorted : List RewriteRule},
     rules.mapM (inferRuleSort language signatures) = .ok sorted →
       List.Forall₂ (fun rule sortedRule => ∃ context,
@@ -1275,7 +1275,7 @@ theorem mapM_inferRuleSort {language : LanguageDef} {signatures : List LogicRela
 
 /-- **An elaborated rule carries its inferred context**: elaborating the sorts keeps the grammar, the equations and
 every rule, in order, each with the context inferred for it. -/
-theorem inferRuleSorts_spec {language sorted : LanguageDef} {signatures : List LogicRelationDecl}
+theorem inferRuleSorts_spec {language sorted : LanguageDef.Source} {signatures : List LogicRelationDecl}
     (computed : inferRuleSorts language signatures = .ok sorted) :
     sorted = { language with «rewrites» := sorted.rewrites } ∧
       List.Forall₂ (fun rule sortedRule => ∃ context,
@@ -1292,7 +1292,7 @@ theorem inferRuleSorts_spec {language sorted : LanguageDef} {signatures : List L
 
 /-- **Inferring the sorts** infers the relation signatures, then the sorts of the equations' variables, then those
 of the rules', all read with the signatures, which the logic layer declares. -/
-theorem inferSorts_spec {language : LanguageDef} {total : LogicExtension.layer.Total}
+theorem inferSorts_spec {language : LanguageDef.Source} {total : LogicExtension.layer.Total}
     (computed : inferSorts language = .ok total) :
     ∃ signatures equationsSorted,
       LanguageSortInference.inferLanguageSignatures language [] = .ok signatures ∧
@@ -1323,11 +1323,11 @@ theorem inferSorts_spec {language : LanguageDef} {total : LogicExtension.layer.T
 recognized. A changed head can expose an abstraction slot. Read the
 result in the same grammar, then compare the argument addresses with
 the source when installing the declarations. -/
-def interpreted (source addressed : LanguageDef) : LanguageDef :=
+def interpreted (source addressed : LanguageDef.Source) : LanguageDef.Source :=
   if source = addressed then source
   else normalizeSyntax (Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage addressed)
 
-theorem interpreted_source (name : String) (value : Value) (addressed : LanguageDef) :
+theorem interpreted_source (name : String) (value : Value) (addressed : LanguageDef.Source) :
     ∃ basis, interpreted (represent name value) addressed =
       normalizeSyntax (Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage basis) := by
   unfold interpreted
@@ -1337,7 +1337,7 @@ theorem interpreted_source (name : String) (value : Value) (addressed : Language
 
 /-- All operator arguments come from their written sites. The sorted
 binder installation checks every source position against that reading. -/
-def readSource (source : LanguageDef) : Except Error LogicExtension.layer.Total :=
+def readSource (source : LanguageDef.Source) : Except Error LogicExtension.layer.Total :=
   match ContextualApplications.language source with
   | .error msg => .error (.application msg)
   | .ok addressed => do
@@ -1354,9 +1354,9 @@ def elaborateValue (name : String) (value : Value) : Except Error LogicExtension
   | some fault => .error (.binderArity fault)
   | none => readSource (represent name value)
 
-theorem readSource_ok {source : LanguageDef} {output : LogicExtension.layer.Total}
+theorem readSource_ok {source : LanguageDef.Source} {output : LogicExtension.layer.Total}
     (ok : readSource source = .ok output) :
-    ∃ (addressed : LanguageDef) (input : LogicExtension.layer.Total),
+    ∃ (addressed : LanguageDef.Source) (input : LogicExtension.layer.Total),
       ContextualApplications.language source = .ok addressed ∧
       inferSorts (interpreted source addressed) = .ok input ∧
       AppliedDeclarations.Installed input.2.1.relationDeclarations source input.1 output.1 ∧
@@ -1381,7 +1381,7 @@ theorem readSource_ok {source : LanguageDef} {output : LogicExtension.layer.Tota
 operator applications as in the direct higher-order interpreter. -/
 theorem elaborateValue_ok {name : String} {value : Value} {output : LogicExtension.layer.Total}
     (ok : elaborateValue name value = .ok output) :
-    ∃ (addressed : LanguageDef) (input : LogicExtension.layer.Total),
+    ∃ (addressed : LanguageDef.Source) (input : LogicExtension.layer.Total),
       ContextualApplications.language (represent name value) = .ok addressed ∧
       inferSorts (interpreted (represent name value) addressed) = .ok input ∧
       AppliedDeclarations.Installed input.2.1.relationDeclarations
@@ -1408,7 +1408,7 @@ inductive ApplicationPolicy where
 /-- A constructor introduces its result category. Use the same carrier
 choice as the module reader. An argument sort must be declared, introduced by a result or
 provided by a built-in token category. -/
-def interfaceSignature (formal : String) (required : Value) : LanguageDef :=
+def interfaceSignature (formal : String) (required : Value) : LanguageDef.Source :=
   let written := flattenRaw formal required
   {SortVocabulary.close written with «rewrites» := [], «equations» := []}
 
@@ -1501,14 +1501,14 @@ def withEntry {α : Type} (library : List (String × Module)) (module : Module)
   let (name, value) ← applyTheory library module path args policy
   read name value
 
-/-- **A module's `LanguageDef` with its logic layer**: its entry theory, elaborated (`elaborateValue`), and the
+/-- **A module's `LanguageDef.Source` with its logic layer**: its entry theory, elaborated (`elaborateValue`), and the
 signatures inferred for the relations its premises query, declared by the layer. -/
 def elaborateWithLogic (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) :
     Except Error LogicExtension.layer.Total :=
   withEntry library module elaborateValue policy
 
-/-- **A module's `LanguageDef`**: its entry theory, elaborated, without its logic layer. -/
-def elaborate (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef :=
+/-- **A module's `LanguageDef.Source`**: its entry theory, elaborated, without its logic layer. -/
+def elaborate (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef.Source :=
   (elaborateWithLogic library module policy).map Sigma.fst
 
 /-- **A module's operations**: those its entry theory declares in `Operations` blocks, which its language does not
@@ -1532,7 +1532,7 @@ def elaboratePriorities (library : List (String × Module)) (module : Module) (p
 
 /-- **The language of one theory of a module**, applied to no arguments: how a module that declares theories and no
 entry is read, as CeTTa's core modules are. -/
-def elaborateTheory (library : List (String × Module)) (module : Module) (path : Path) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef := do
+def elaborateTheory (library : List (String × Module)) (module : Module) (path : Path) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef.Source := do
   let (name, value) ← applyTheory library module path [] policy
   (elaborateValue name value).map Sigma.fst
 
@@ -1566,8 +1566,8 @@ def authoredNames (value : Value) : Value :=
       | .rewrite row => { item with body := .rewrite { row with name := showName item.origin ":rewrite" } }
       | _ => item }
 
-/-- **A module's `LanguageDef` under its authored names**: `elaborate`, named as the module writes it. -/
-def elaborateAuthored (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef := do
+/-- **A module's `LanguageDef.Source` under its authored names**: `elaborate`, named as the module writes it. -/
+def elaborateAuthored (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef.Source := do
   let some (path, args) := module.entry | throw .noEntry
   let (_, value) ← applyTheory library module path args policy
   (elaborateValue (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
@@ -1575,7 +1575,7 @@ def elaborateAuthored (library : List (String × Module)) (module : Module) (pol
 
 /-- **The language of one theory of a module under its authored names**: `elaborateTheory`, named as written. -/
 def elaborateTheoryAuthored (library : List (String × Module)) (module : Module) (path : Path) (policy : ApplicationPolicy := .nominal) :
-    Except Error LanguageDef := do
+    Except Error LanguageDef.Source := do
   let (_, value) ← applyTheory library module path [] policy
   (elaborateValue (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
     (authoredNames value)).map Sigma.fst

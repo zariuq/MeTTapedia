@@ -113,7 +113,7 @@ theorem encodeNat_object (number : Nat) :
 theorem literal_object (source : Pattern) : isObjectPattern (literal source) = true :=
   encodeNat_object (patternCode source)
 
-variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+variable {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
 
 theorem unit_typed (declared : costSignatureUnitConstructor ∈ language.terms) :
     HasSort language free bound unit costSignatureSortName := by

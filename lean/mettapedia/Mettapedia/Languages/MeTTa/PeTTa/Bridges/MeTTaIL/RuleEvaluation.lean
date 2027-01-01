@@ -24,11 +24,11 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.Engine
 
 /-- Load the authored equations without adding facts or extra reductions. -/
-def space (language : LanguageDef) : PeTTaSpace :=
+def space (language : LanguageDef.Source) : PeTTaSpace :=
   { facts := [], rules := language.rewrites }
 
 /-- Forward and backward correspondence for the actual minimal instruction. -/
-theorem evalInstruction_iff {language : LanguageDef} (plain : PlainRules language)
+theorem evalInstruction_iff {language : LanguageDef.Source} (plain : PlainRules language)
     (source target : Pattern) :
     MeTTaStep (space language) (.apply "eval" [source]) target ↔
       Step (engineBasePremises RelationEnv.empty) language source target := by
@@ -44,7 +44,7 @@ theorem evalInstruction_iff {language : LanguageDef} (plain : PlainRules languag
     exact .evalStep rule bindings source target member (plain rule member).1 matched result
 
 /-- An authored root reduction produces the same singleton equation answer. -/
-theorem equationAnswer_of_step {language : LanguageDef} (plain : PlainRules language)
+theorem equationAnswer_of_step {language : LanguageDef.Source} (plain : PlainRules language)
     {source target : Pattern}
     (authored : Step (engineBasePremises RelationEnv.empty) language source target) :
     PeTTaEval (space language) source [target] := by

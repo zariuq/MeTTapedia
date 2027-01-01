@@ -64,7 +64,7 @@ def read (lib : ModuleProgram.Library) (d : LanguageDef.ModuleSource.Document) (
 def Certificate.site {p mode head tbl} (s : Certificate p mode head tbl) : NativeRootFallback.Site p mode head :=
   s.lowering.site
 
-private theorem projected {l : LanguageDef} (admitted : EvaluationPremiseMachine.Admitted l) (rel : Engine.RelationEnv)
+private theorem projected {l : LanguageDef.Source} (admitted : EvaluationPremiseMachine.Admitted l) (rel : Engine.RelationEnv)
     (tag : RewriteRule → Option String) (s t : Pattern) :
     Fixed.Step rel l s t ↔ ∃ id, (id,t) ∈ scanEvents l tag s := by
   constructor
@@ -91,9 +91,9 @@ private theorem wrapped_linear {stage dest a b} (w : NativeRootFallback.Wrapped 
     subst y
     exact fun eq => w.freshLeft (eq ▸ hx)⟩
 
-def visible (source l : LanguageDef) (s : Pattern) := (scanEvents l (guestTag source) s).any (fun row => row.1.isSome)
+def visible (source l : LanguageDef.Source) (s : Pattern) := (scanEvents l (guestTag source) s).any (fun row => row.1.isSome)
 
-private theorem invisible {src target : LanguageDef} {s : Pattern} (ok : EvaluationPremiseMachine.Admitted target)
+private theorem invisible {src target : LanguageDef.Source} {s : Pattern} (ok : EvaluationPremiseMachine.Admitted target)
     (rel : Engine.RelationEnv) (quiet : guestEnabled src target s = false) : visible src target s = false := by
   apply List.any_eq_false.mpr
   rintro ⟨id,t⟩ m named
@@ -109,7 +109,7 @@ private theorem invisible {src target : LanguageDef} {s : Pattern} (ok : Evaluat
     exact (List.any_eq_false.mp quiet r (List.mem_of_getElem? found)) (Bool.and_eq_true_iff.mpr ⟨enabled,
       by cases h : matchRule r s <;> simp_all⟩)
 
-private theorem forget {src target : LanguageDef} {rel : Engine.RelationEnv} {n a b}
+private theorem forget {src target : LanguageDef.Source} {rel : Engine.RelationEnv} {n a b}
     (ok : EvaluationPremiseMachine.Admitted target) (path : ConstructorEquality.Probe.Forced src target rel n a b) :
     DeterministicSegments.Interval (Step rel target) (visible src target) n a b := by
   induction path with

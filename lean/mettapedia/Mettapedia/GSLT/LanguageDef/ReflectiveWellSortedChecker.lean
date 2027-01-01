@@ -34,13 +34,13 @@ theorem checkReflectiveScopeSafeAt_eq_true_iff
   simp [checkReflectiveScopeSafeAt, ReflectiveScopeSafeAt, List.all_eq_true]
 
 def checkOpenPatternWellSorted (profile : ReflectionProfile)
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern) : Bool :=
   WellSorted.checkOpenPatternWellSorted language free bound expected pattern &&
     checkReflectiveScopeSafeAt profile bound.length pattern
 
 theorem checkOpenPatternWellSorted_eq_true_iff
-    (profile : ReflectionProfile) (language : LanguageDef)
+    (profile : ReflectionProfile) (language : LanguageDef.Source)
     (free : FreeTypeContext) (bound : List TypeExpr)
     (expected : TypeExpr) (pattern : Pattern) :
     checkOpenPatternWellSorted profile language free bound expected pattern =

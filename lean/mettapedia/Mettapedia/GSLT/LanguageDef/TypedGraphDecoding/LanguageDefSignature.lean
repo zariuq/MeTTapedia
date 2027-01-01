@@ -4,10 +4,10 @@ public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
 public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 
 /-!
-# Typed-frontier signatures compiled from `LanguageDef`
+# Typed-frontier signatures compiled from `LanguageDef.Source`
 
 This module supplies the missing generic bridge from an authored
-`LanguageDef` to the sorted constructor signature consumed by top-down typed
+`LanguageDef.Source` to the sorted constructor signature consumed by top-down typed
 refinement.  A compiled head contains the source grammar rule, a proof that
 the rule occurs in that exact language definition, and the exact list of base
 sorts obtained from its parameters.  Consequently neither result sorts nor
@@ -45,8 +45,8 @@ def parameterBaseSorts? : List TermParam → Option (List String)
       pure (sort :: sorts)
 
 /-- One constructor head authenticated against an exact source
-`LanguageDef`. -/
-structure Head (source : LanguageDef) where
+`LanguageDef.Source`. -/
+structure Head (source : LanguageDef.Source) where
   rule : GrammarRule
   sourceMember : rule ∈ source.terms
   childSorts : List String
@@ -54,7 +54,7 @@ structure Head (source : LanguageDef) where
 
 /-- Compile one source rule.  Membership and base-sort extraction are both
 checked by the function that constructs the proof-bearing result. -/
-def compileHead? (source : LanguageDef) (rule : GrammarRule) :
+def compileHead? (source : LanguageDef.Source) (rule : GrammarRule) :
     Option (Head source) :=
   if sourceMember : rule ∈ source.terms then
     match childSortsExact : parameterBaseSorts? rule.params with
@@ -65,23 +65,23 @@ def compileHead? (source : LanguageDef) (rule : GrammarRule) :
 
 /-- The typed-frontier signature is a projection of the authenticated rule;
 it contains no independently authored sort or arity function. -/
-def signature (source : LanguageDef) : TypedFrontier.Signature where
+def signature (source : LanguageDef.Source) : TypedFrontier.Signature where
   SortType := String
   Head := Head source
   resultSort := fun head => head.rule.category
   childSorts := fun head => head.childSorts
 
-@[simp] theorem signature_resultSort (source : LanguageDef)
+@[simp] theorem signature_resultSort (source : LanguageDef.Source)
     (head : Head source) :
     (signature source).resultSort head = head.rule.category := rfl
 
-@[simp] theorem signature_childSorts (source : LanguageDef)
+@[simp] theorem signature_childSorts (source : LanguageDef.Source)
     (head : Head source) :
     (signature source).childSorts head = head.childSorts := rfl
 
 /-- Successful compilation exposes exactly the source rule and its extracted
 parameter sorts. -/
-theorem compileHead?_some_exact (source : LanguageDef)
+theorem compileHead?_some_exact (source : LanguageDef.Source)
     (rule : GrammarRule) (head : Head source)
     (compiled : compileHead? source rule = some head) :
     head.rule = rule ∧
@@ -98,7 +98,7 @@ theorem compileHead?_some_exact (source : LanguageDef)
 
 /-- A compiled head cannot be detached from the source language's rule
 inventory. -/
-theorem compiled_head_is_source_rule (source : LanguageDef)
+theorem compiled_head_is_source_rule (source : LanguageDef.Source)
     (rule : GrammarRule) (head : Head source)
     (_compiled : compileHead? source rule = some head) :
     head.rule ∈ source.terms := by
@@ -118,7 +118,7 @@ def rejectedArrowRule : GrammarRule := {
   syntaxPattern := []
 }
 
-def rejectedArrowLanguage : LanguageDef := {
+def rejectedArrowLanguage : LanguageDef.Source := {
   name := "RejectedArrowFixture"
   types := ["Term"]
   terms := [rejectedArrowRule]

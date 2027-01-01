@@ -5,7 +5,7 @@ public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
 /-!
 # Revision-bound structural wire for mainline PeTTa call guards
 
-The dynamic guard artifact is distinct from the five-field `LanguageDef` wire.
+The dynamic guard artifact is distinct from the five-field `LanguageDef.Source` wire.
 It carries the complete cache key and either an ordered compiled plan family or
 an explicit outside-fragment result.  Plans contain occurrence provenance and
 compiled modes, but never duplicate complete arrow declarations.

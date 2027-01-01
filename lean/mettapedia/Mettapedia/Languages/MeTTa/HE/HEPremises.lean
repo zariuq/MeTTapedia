@@ -6,7 +6,7 @@ public meta import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
 /-!
 # HE MeTTa Premises as PremiseProgram
 
-Defines the premise relations needed by `mettaHE : LanguageDef` rewrite rules.
+Defines the premise relations needed by `mettaHE : LanguageDef.Source` rewrite rules.
 These capture HE's evaluation dispatch decisions: metatype checking, function
 type applicability, equation query, grounded dispatch, etc.
 
@@ -640,7 +640,7 @@ def heAscentHints : List BackendHint :=
 
 /-- The complete premise program for HE MeTTa.
 
-This captures all premise-driven semantics needed by `mettaHE : LanguageDef`.
+This captures all premise-driven semantics needed by `mettaHE : LanguageDef.Source`.
 Backend renderers compile this to executable code (Ascent rules + Rust helpers). -/
 def mettaHEPremises : PremiseProgram where
   relations :=

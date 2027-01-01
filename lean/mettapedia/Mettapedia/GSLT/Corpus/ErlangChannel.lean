@@ -50,7 +50,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- `ErlangChannel.module`, read from its module source. -/
-def erlangChannel : LanguageDef := module_language_view% ErlangChannel.language.toOption
+def erlangChannel : LanguageDef.Source := module_language_view% ErlangChannel.language.toOption
 
 theorem erlangChannel_loaded : ErlangChannel.language.toOption = some erlangChannel := by kernel_reflexivity
 

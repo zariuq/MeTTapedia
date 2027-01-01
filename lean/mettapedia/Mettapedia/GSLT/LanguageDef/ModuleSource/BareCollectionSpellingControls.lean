@@ -90,18 +90,18 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! ## A rule that was dead and now fires -/
 
-def petri : LanguageDef := module_language_view% CollectionPetri.language.toOption
+def petri : LanguageDef.Source := module_language_view% CollectionPetri.language.toOption
 
 theorem petri_loaded : CollectionPetri.language.toOption = some petri := by decide +kernel
 
-def petriWritten : LanguageDef :=
+def petriWritten : LanguageDef.Source :=
   module_language_view% (writtenLanguage CollectionPetri.library CollectionPetri.module)
 
 theorem petriWritten_loaded :
     writtenLanguage CollectionPetri.library CollectionPetri.module = some petriWritten := by decide +kernel
 
 /-- The elaborated grammar with the rules as written, and their inferred sorts. -/
-def petriAsWritten : LanguageDef :=
+def petriAsWritten : LanguageDef.Source :=
   { petri with
     «rewrites» := petriWritten.rewrites.zipWith (fun written elaborated =>
       { written with typeContext := elaborated.typeContext }) petri.rewrites }
@@ -206,10 +206,10 @@ theorem petri_written_steps_kept {free : FreeTypeContext} {bound : List TypeExpr
 
 /-! ## An equation that was untyped and is now typed and compiled -/
 
-def join : LanguageDef := module_language_view% BinaryCollectionJoin.language.toOption
+def join : LanguageDef.Source := module_language_view% BinaryCollectionJoin.language.toOption
 
 set_option maxHeartbeats 4000000 in
-private def joinRows : LanguageDef := module_language_view%
+private def joinRows : LanguageDef.Source := module_language_view%
   ((withEntry BinaryCollectionJoin.library BinaryCollectionJoin.module CheckedViews.rows).toOption)
 
 theorem join_loaded : BinaryCollectionJoin.language.toOption = some join := by
@@ -218,7 +218,7 @@ theorem join_loaded : BinaryCollectionJoin.language.toOption = some join := by
   have sorted : CheckedViews.readOutput joinRows = some (join,[]) := by decide +kernel
   exact (CheckedViews.of_rows source sorted).1
 
-def joinWritten : LanguageDef :=
+def joinWritten : LanguageDef.Source :=
   module_language_view% (writtenLanguage BinaryCollectionJoin.library BinaryCollectionJoin.module)
 
 set_option maxHeartbeats 4000000 in
@@ -226,7 +226,7 @@ theorem joinWritten_loaded :
     writtenLanguage BinaryCollectionJoin.library BinaryCollectionJoin.module = some joinWritten := by decide +kernel
 
 /-- The elaborated equations with their sides as written, and their inferred sorts. -/
-def joinAsWritten : LanguageDef :=
+def joinAsWritten : LanguageDef.Source :=
   { join with «equations» := join.equations.map fun equation =>
       match joinWritten.equations.find? (·.name == equation.name) with
       | some written => { equation with premises := written.premises, left := written.left, right := written.right }
@@ -275,11 +275,11 @@ theorem join_separated : SpellingSeparated joinAsWritten := spellingSeparated_of
 
 /-! ## A genuine constructor application is kept -/
 
-def nested : LanguageDef := module_language_view% CollectionNestedOutputPetri.language.toOption
+def nested : LanguageDef.Source := module_language_view% CollectionNestedOutputPetri.language.toOption
 
 theorem nested_loaded : CollectionNestedOutputPetri.language.toOption = some nested := by decide +kernel
 
-def nestedWritten : LanguageDef :=
+def nestedWritten : LanguageDef.Source :=
   module_language_view% (writtenLanguage CollectionNestedOutputPetri.library CollectionNestedOutputPetri.module)
 
 theorem nestedWritten_loaded :

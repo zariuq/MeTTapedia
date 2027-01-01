@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.RestrictionBlocks
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 
 /-- **Restrictions added outside a block** are restrictions around the block read back. -/
@@ -34,7 +34,7 @@ namespace Reordered
 
 /-- **Reordered blocks are equivalent processes**: the restrictions are put in the other order by exchanging
 neighbours, and the components are then the same bag in another order. -/
-theorem equivalent {language : LanguageDef} {block : Block} [BlockSignature language block]
+theorem equivalent {language : LanguageDef.Source} {block : Block} [BlockSignature language block]
     {free : FreeTypeContext} {bound : List TypeExpr} {first second : Prenex}
     (reordered : Reordered first second)
     (members : Members language block free (List.replicate first.count (TypeExpr.base block.name) ++ bound)

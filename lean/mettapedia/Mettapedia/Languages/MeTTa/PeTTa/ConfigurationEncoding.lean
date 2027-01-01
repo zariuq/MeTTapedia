@@ -12,7 +12,7 @@ decoding reconstructs every allocated space and every finitely supported cell;
 it does not introduce a second evaluator or state carrier. A supplied support
 list and the empty unallocated tail justify exact reconstruction.
 
-This module supplies the configuration representation needed by a LanguageDef
+This module supplies the configuration representation needed by a LanguageDef.Source
 transition simulation. The representation theorem alone is not that simulation.
 -/
 

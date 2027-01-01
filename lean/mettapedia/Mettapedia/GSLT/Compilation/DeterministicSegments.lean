@@ -14,7 +14,7 @@ terminal observations, together with a bound on the number of rewrites.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DeterministicSegments
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open Correctness.ScopedSearch (steps completeAt step_iff_of_complete)
@@ -61,10 +61,10 @@ end Interval
 
 /-- Some returns a complete ordered occurrence table; none records a
 search bound at which some reachable request is still open. -/
-def successors (env : RelationEnv) (lang : LanguageDef) (proofDepth : Nat) (x : Pattern) : Option (List Pattern) :=
+def successors (env : RelationEnv) (lang : LanguageDef.Source) (proofDepth : Nat) (x : Pattern) : Option (List Pattern) :=
   if completeAt env lang proofDepth x then some ((steps env lang proofDepth x).map Prod.snd) else none
 
-theorem successors_exact {env : RelationEnv} {lang : LanguageDef} {proofDepth : Nat} {x : Pattern} {ys : List Pattern}
+theorem successors_exact {env : RelationEnv} {lang : LanguageDef.Source} {proofDepth : Nat} {x : Pattern} {ys : List Pattern}
     (checked : successors env lang proofDepth x = some ys) (y : Pattern) : Step env lang x y ↔ y ∈ ys := by
   unfold successors at checked
   split at checked

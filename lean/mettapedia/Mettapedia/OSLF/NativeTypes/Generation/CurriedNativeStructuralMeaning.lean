@@ -31,7 +31,7 @@ open NativeLocalTypeFormers ContextualLocalUniverses ContextualModelTelescopes
 open IntrinsicScopedConditionalPresheaf BindingFunctionArgumentComparison
 open Mettapedia.GSLT.LanguageDef.MultiSortedClone
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem structuralType_graph (installed : NativeSignature.Installation language)
     (constructor : installed.Constructor) :

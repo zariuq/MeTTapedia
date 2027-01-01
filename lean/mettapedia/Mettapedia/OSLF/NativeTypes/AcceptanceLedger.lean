@@ -190,7 +190,7 @@ syntax (name := witness) "#witness " str " in " ident ident+ : command
 #acceptance "D2 a binder-equation certificate control with its negative"
   Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquationsControls
 
-/-! ## D3. Every LanguageDef feature at the front door, each with positive and negative controls -/
+/-! ## D3. Every LanguageDef.Source feature at the front door, each with positive and negative controls -/
 
 #acceptance "D3 sorts and first-order constructors"
   Mettapedia.OSLF.NativeTypes.GeneratedLogic.ProtocolControls

@@ -23,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {canon : Pattern → Pattern}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {fuel : ℕ} {canon : Pattern → Pattern}
   {domain : Pattern → Bool} {presentations : Pattern → List Pattern}
 
 /-- **The parts decider**: for a behavioural formula with parts, the verdict of the parts region grown from the term,

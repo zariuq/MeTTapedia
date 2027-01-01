@@ -37,7 +37,7 @@ structure Gate where
 
 /-- A supplied witness is checked in this particular installed object
 program. For equations the inexpensive test recognizes reflexivity. -/
-def native (env : Engine.RelationEnv) (l : LanguageDef) (offers : List Witness) : Gate where
+def native (env : Engine.RelationEnv) (l : LanguageDef.Source) (offers : List Witness) : Gate where
   guards := {
     holds := fun r A B x y => x.isWellScopedAt 0 ∧ y.isWellScopedAt 0 ∧
       match r with

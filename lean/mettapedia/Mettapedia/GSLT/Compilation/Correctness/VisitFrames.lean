@@ -82,7 +82,7 @@ theorem lifts_iff : (âˆƒ h : Arrow (installed A) (installed B), h.symbols = f) â
 
 namespace Holes
 
-variable {l : LanguageDef} {i : Judgment} {t a d : TypeExpr} {c : String}
+variable {l : LanguageDef.Source} {i : Judgment} {t a d : TypeExpr} {c : String}
   {xs : List Pattern} {n : Nat} {k : CollType} {p : TermParam} {unit : Option String}
 
 theorem applied (ok : application l i t c xs n p) :

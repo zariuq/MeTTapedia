@@ -141,7 +141,7 @@ theorem historical (closed : EnvClosed E eqs)
     (ok : Single α (.legacy pg E eqs) ci) :
     ∃ d, Records ci d ∧ LeanDeclarations.Answers
       (LeanDeclarations.Earlier.premise true pg α fr E eqs) d := by
-  have check : ∀ {d : LeanDecl}, d.Checks α E eqs →
+  have check : ∀ {d : LeanDecl}, d.Checks true pg α fr E eqs →
       (∀ c ∈ d.claims, Spec.TypedDefEq true pg E eqs c.U c.safety c.Γ c.e c.e' c.A) →
       d.typeClaims = [] →
       LeanDeclarations.Answers (LeanDeclarations.Earlier.premise true pg α fr E eqs) d := by

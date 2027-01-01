@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
-theorem TypedAt.extendFree {language : LanguageDef}
+theorem TypedAt.extendFree {language : LanguageDef.Source}
     {source target : FreeTypeContext} {focus : Pattern}
     {context : OneHoleContext} {bound focusBound : List TypeExpr}
     {type result : TypeExpr}

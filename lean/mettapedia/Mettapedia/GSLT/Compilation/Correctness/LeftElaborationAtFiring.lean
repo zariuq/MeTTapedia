@@ -55,7 +55,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReificati
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification.ObjectRoundtrip
   (parameterBody?_wrapped parameterBodyOfScope parameterChildSuffix)
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-! ## The input walk, one step at a time -/
 
@@ -965,8 +965,8 @@ def restRule : RewriteRule :=
   { name := "unpack", typeContext := [("R", vectorSort)], premises := [],
     left := .collection .vec [] (some "R"), right := .fvar "R", bindings := some restSpec }
 
-def controlLanguage : LanguageDef :=
-  LanguageDef.ofCore "left-elaboration-controls" ["T", "U"] [boxDeclaration, zeroDeclaration] [] [boxRule, restRule]
+def controlLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "left-elaboration-controls" ["T", "U"] [boxDeclaration, zeroDeclaration] [] [boxRule, restRule]
 
 def boxIndex : Fin controlLanguage.rewrites.length := ⟨0, by decide⟩
 

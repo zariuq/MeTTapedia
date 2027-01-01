@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.GeneralPremise
 open Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.NullaryGuards Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardedSource
 
-def guardedTheory : LanguageDef :=
+def guardedTheory : LanguageDef.Source :=
   {Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables.Controls.theory with
     equations := [{Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables.Controls.equation with
       premises := [.relationQuery "enabled" []]}]}

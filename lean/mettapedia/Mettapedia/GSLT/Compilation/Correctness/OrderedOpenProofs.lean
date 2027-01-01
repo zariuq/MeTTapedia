@@ -24,7 +24,7 @@ open Conversion (Claim rules dataOf)
 
 def Call.claim (a : Call) := Claim.step a.start a.proof a.finish
 
-variable {E : Engine.RelationEnv} {L K : LanguageDef}
+variable {E : Engine.RelationEnv} {L K : LanguageDef.Source}
   {s : Frame} {bs t : Bindings} {p : Premise} {w : Witness}
   {ps : List Premise} {ws : List Witness} {a c : Call} {cs : List Call}
 

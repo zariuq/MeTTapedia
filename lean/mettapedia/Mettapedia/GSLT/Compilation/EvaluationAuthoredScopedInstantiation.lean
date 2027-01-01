@@ -19,7 +19,7 @@ open LanguageDef.BindingSyntax
 open ScopedElaboration.SchemaElaboration
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open EvaluationScopedSchemaTerms (toFamily toListSchema)
-variable {l : LanguageDef} {n : Fin l.rewrites.length} {ty : TypeExpr}
+variable {l : LanguageDef.Source} {n : Fin l.rewrites.length} {ty : TypeExpr}
 
 /-- On the runner's empty ambient context, the returned pattern is the
 readback of one assignment applied to the output schema. Applying the very

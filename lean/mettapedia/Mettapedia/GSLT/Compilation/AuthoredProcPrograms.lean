@@ -63,7 +63,7 @@ inductive Calculus where
 structure Presentation where
   library : ModuleProgram.Library
   source : Module
-  language : LanguageDef
+  language : LanguageDef.Source
   signatures : List LogicRelationDecl
 
 def presentation : Calculus → Presentation

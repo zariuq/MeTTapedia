@@ -26,7 +26,7 @@ open EquationClosure (Theory)
 open Mettapedia.GSLT.LanguageDef (NamedPresentation)
 open ScopedContexts (Reading Focused converted modulo compile)
 
-variable (env : RelationEnv) (l : LanguageDef) (m : Reading) (select : Nat → Bool)
+variable (env : RelationEnv) (l : LanguageDef.Source) (m : Reading) (select : Nat → Bool)
   {n : Nat}
 
 /-- A rule may request the declared equations, or compare the terms
@@ -99,7 +99,7 @@ theorem checked_firing (a : NamedPresentation) (s : Pattern) (w : Witness) (t : 
 variable {env} (service : Independent env)
 include service
 
-theorem lift_firing {a b : LanguageDef} (rules : a.rewrites.map rule = b.rewrites.map rule)
+theorem lift_firing {a b : LanguageDef.Source} (rules : a.rewrites.map rule = b.rewrites.map rule)
     {s u : Pattern} (same : s.AlphaEquiv u) {w : Witness} {t : Pattern}
     (valid : StepValid env a s w t (policy env l m)) :
     ∃ w' t', StepValid env b u w' t' (policy env l m) ∧ witness w = witness w' ∧ t.AlphaEquiv t' := by

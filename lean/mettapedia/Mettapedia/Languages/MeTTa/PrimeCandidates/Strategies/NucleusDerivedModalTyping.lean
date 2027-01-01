@@ -20,7 +20,7 @@ the exploratory candidate presentation `metta-prime-spec-probe` and records, as
 decidable theorems, exactly what that derivation yields today.
 
 Nothing here is authored typing.  Every statement is a readout of the
-LanguageDef, so changing the LanguageDef changes or breaks these theorems.
+LanguageDef.Source, so changing the LanguageDef.Source changes or breaks these theorems.
 
 What the readout establishes:
 
@@ -190,7 +190,7 @@ theorem no_rewrite_has_atom_head :
 /-! ## Backward pressure: what "quotation is a modality" forces on the presentation
 
 Nothing here decides the reduction sort.  The theorem states the constraint
-that a *derived* requirement transports back onto the LanguageDef: if
+that a *derived* requirement transports back onto the LanguageDef.Source: if
 quotation is to carry `◇` at all, the reduction sort must be the domain of
 `prime-quote`, i.e. atoms.  Within this fixed presentation, another designated reduction sort cannot
 classify this quotation crossing as quoting. -/
@@ -235,7 +235,7 @@ theorem nucleus_galois (env : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) :
 
 The probe leaves `Alternatives` empty.  The extension below adds the two
 constructors and two rewrites that nondeterminism needs, as a *separate*
-LanguageDef, so that the derivation can be read off without perturbing the
+LanguageDef.Source, so that the derivation can be read off without perturbing the
 modules that pin the probe today.  Promotion into the probe itself is a
 design decision (`Q-TT-001`/`Q-TT-002` of the research-spec draft).
 
@@ -279,7 +279,7 @@ def chooseRightRewrite : RewriteRule :=
     right := .fvar "right" }
 
 /-- The probe extended with nondeterministic choice and collection. -/
-def probeWithChoice : LanguageDef :=
+def probeWithChoice : LanguageDef.Source :=
   { language with
     name := "metta-prime-spec-probe-with-choice"
     terms := language.terms ++ [chooseConstructor, collectConstructor]

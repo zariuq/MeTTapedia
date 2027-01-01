@@ -193,6 +193,61 @@ theorem soundKey_iff_store_correct {key : X → K} {obs : X → O} :
     rw [← hkey, store_key] at this
     exact this
 
+/-- Return one observation per input and record the keys whose observations
+were computed. Only the first request for a missing key evaluates its body. -/
+def batch (key : X → K) (obs : X → O) (table : Table K O) : List X → List O × List K
+  | [] => ([], [])
+  | x :: xs =>
+    match table (key x) with
+    | some v =>
+      let tail := batch key obs table xs
+      (v :: tail.1, tail.2)
+    | none =>
+      let v := obs x
+      let tail := batch key obs (fun k => if k = key x then some v else table k) xs
+      (v :: tail.1, key x :: tail.2)
+
+theorem batch_observations {key : X → K} {obs : X → O} (sound : SoundKey key obs)
+    {table : Table K O} (valid : Coherent key obs table) (xs : List X) :
+    (batch key obs table xs).1 = xs.map obs := by
+  induction xs generalizing table with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [batch, List.map_cons]
+    cases h : table (key x) with
+    | some v => exact congrArg₂ List.cons (valid _ _ h x rfl).symm (ih valid)
+    | none => exact congrArg (List.cons (obs x)) (ih (coherent_store_of_soundKey sound valid x))
+
+/-- The order and multiplicity of all answers survive precisely when the
+key distinguishes everything that matters to the observation. -/
+theorem batch_iff {key : X → K} {obs : X → O} :
+    (∀ xs, (batch key obs Table.empty xs).1 = xs.map obs) ↔ SoundKey key obs := by
+  refine ⟨?_, fun sound => batch_observations sound (coherent_empty key obs)⟩
+  intro all x y same
+  have two := all [x, y]
+  simpa [batch, Table.empty, same] using two
+
+/-- Each absent key incurs exactly one computation if requested. This
+counts body evaluations, independently of the cost of checking keys. -/
+theorem batch_count (key : X → K) (obs : X → O) (table : Table K O) (xs : List X) (k : K) :
+    (batch key obs table xs).2.count k =
+      if table k = none ∧ k ∈ xs.map key then 1 else 0 := by
+  induction xs generalizing table with
+  | nil => simp [batch]
+  | cons x xs ih =>
+    rw [batch]
+    cases h : table (key x) with
+    | some v =>
+      change (batch key obs table xs).2.count k = _
+      rw [ih]
+      by_cases e : k = key x <;> simp [e, h]
+    | none =>
+      change (key x :: (batch key obs (store key obs table x) xs).2).count k = _
+      rw [List.count_cons, ih]
+      by_cases e : k = key x
+      · simp [e, h, store_key]
+      · simp [e, Ne.symm e, store_other key obs table x e]
+
 end Store
 
 /-! ## The law composes -/

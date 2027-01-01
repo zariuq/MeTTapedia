@@ -188,8 +188,8 @@ theorem word_model_does_not_erase_order :
 theorem word_model_does_not_erase_multiplicity :
     wordOperations "Op" [[0], [0]] ≠ wordOperations "Op" [[0]] := by decide
 
-def extractedWordLanguage : LanguageDef :=
-  SourceMonoidFold.language.toOption.getD (LanguageDef.empty "")
+def extractedWordLanguage : LanguageDef.Source :=
+  SourceMonoidFold.language.toOption.getD (LanguageDef.Source.empty "")
 
 def unitVector : Pattern := .collection .vec [.apply "One" []] none
 
@@ -202,7 +202,7 @@ open WellSorted
 /-- A unit value and a declared bare carrier give the same representation
 both an operation-carrier fibre and a vector-data fibre. -/
 theorem unit_vector_has_two_typing_fibres
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : GrammarRule} {parameter : String}
     (unitTyped : HasType language free bound (.apply "One" []) (.base rule.category))
     (declaredRule : rule ∈ language.terms)
@@ -217,7 +217,7 @@ theorem unit_vector_has_two_typing_fibres
 readout. Its declaration table, unit typing and carrier row are primitive
 inputs, rather than an assumed normalization or observation theorem. -/
 theorem untyped_unit_normalization_changes_vector_data
-    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {rule : GrammarRule} {parameter : String}
     (unitTyped : HasType language free bound (.apply "One" []) (.base rule.category))
     (declaredRule : rule ∈ language.terms)

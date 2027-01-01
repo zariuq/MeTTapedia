@@ -35,7 +35,7 @@ private theorem regroup (head : String) (ms : List (List Control.AuthoredEvaluat
 /-- After resolving the fields of a nonempty named sequence, expand its
 entire operator arity into visual patterns. Either surface yields the same
 source declaration, including any independent value-head or target error. -/
-theorem seq_focus_resolve (target : String) (l : LanguageDef) (name theoryName head : String)
+theorem seq_focus_resolve (target : String) (l : LanguageDef.Source) (name theoryName head : String)
     (vs : List (String × Nat)) (ps : List TermParam) (names : List String) (slots : List (Fin ps.length))
     (params : parameters l head = .ok ps) (once : names.Nodup) (used : names ≠ [])
     (read : names.mapM (field head ps) = .ok slots) :
@@ -65,7 +65,7 @@ theorem seq_focus_resolve (target : String) (l : LanguageDef) (name theoryName h
 machine on success. A premise about the success of the visual reader is
 unnecessary. -/
 theorem seq_focus_compile (lib : ModuleProgram.Library) (src : Module) (policy : ApplicationPolicy)
-    (l : LanguageDef) (guest : elaborate lib src policy = .ok l) (name theoryName head : String)
+    (l : LanguageDef.Source) (guest : elaborate lib src policy = .ok l) (name theoryName head : String)
     (vs : List (String × Nat)) (ps : List TermParam) (names : List String) (slots : List (Fin ps.length))
     (params : parameters l head = .ok ps) (once : names.Nodup) (used : names ≠ [])
     (read : names.mapM (field head ps) = .ok slots) :

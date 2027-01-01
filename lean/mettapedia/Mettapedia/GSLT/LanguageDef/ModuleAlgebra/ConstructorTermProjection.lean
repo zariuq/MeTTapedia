@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.Parsing.CanonicalGrammar
 public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
-# Constructor-tree projection through the authoritative LanguageDef
+# Constructor-tree projection through the authoritative LanguageDef.Source
 
 The existing canonical tree carrier is projected into the existing Pattern
 carrier using the actual core declarations. Constructor and result sort must
@@ -28,29 +28,29 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Parsing.CanonicalGrammar (CanonicalTerm)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-def matching (language : LanguageDef) (sort label : String) : List GrammarRule :=
+def matching (language : LanguageDef.Source) (sort label : String) : List GrammarRule :=
   language.terms.filter fun rule => rule.label == label && rule.category == sort
 
-def selectRule? (language : LanguageDef) (sort label : String) : Option GrammarRule :=
+def selectRule? (language : LanguageDef.Source) (sort label : String) : Option GrammarRule :=
   match matching language sort label with
   | [rule] => some rule
   | _ => none
 
-theorem selectRule_some_iff (language : LanguageDef) (sort label : String) (rule : GrammarRule) :
+theorem selectRule_some_iff (language : LanguageDef.Source) (sort label : String) (rule : GrammarRule) :
     selectRule? language sort label = some rule ↔ matching language sort label = [rule] := by
   unfold selectRule?
   cases matching language sort label with
   | nil => simp
   | cons first rest => cases rest <;> simp
 
-theorem matching_singleton (language : LanguageDef) (sort label : String) (rule : GrammarRule)
+theorem matching_singleton (language : LanguageDef.Source) (sort label : String) (rule : GrammarRule)
     (unique : matching language sort label = [rule]) :
     rule ∈ language.terms ∧ rule.label = label ∧ rule.category = sort := by
   have member : rule ∈ matching language sort label := by rw [unique]; simp
   simpa [matching] using member
 
 mutual
-  def project? (language : LanguageDef) (sort : String) : CanonicalTerm → Option Pattern
+  def project? (language : LanguageDef.Source) (sort : String) : CanonicalTerm → Option Pattern
     | .node label children => do
         let rule ← selectRule? language sort label
         let arguments ← projectArguments? language rule.params children
@@ -58,7 +58,7 @@ mutual
     | _ => none
   termination_by source => sizeOf source
 
-  def projectArguments? (language : LanguageDef) :
+  def projectArguments? (language : LanguageDef.Source) :
       List TermParam → List CanonicalTerm → Option (List Pattern)
     | [], [] => some []
     | .simple _ (.base sort) :: parameters, child :: children => do
@@ -69,14 +69,14 @@ mutual
 end
 
 mutual
-  inductive Projects (language : LanguageDef) : String → CanonicalTerm → Pattern → Prop
+  inductive Projects (language : LanguageDef.Source) : String → CanonicalTerm → Pattern → Prop
     | node {sort label : String} {rule : GrammarRule}
         {children : List CanonicalTerm} {arguments : List Pattern}
         (unique : matching language sort label = [rule])
         (slots : ProjectsArguments language rule.params children arguments) :
         Projects language sort (.node label children) (.apply label arguments)
 
-  inductive ProjectsArguments (language : LanguageDef) :
+  inductive ProjectsArguments (language : LanguageDef.Source) :
       List TermParam → List CanonicalTerm → List Pattern → Prop
     | nil : ProjectsArguments language [] [] []
     | cons {name sort : String} {parameters : List TermParam}
@@ -88,7 +88,7 @@ mutual
           (child :: children) (argument :: arguments)
 end
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem ProjectsArguments.notBare {rule : GrammarRule}
     {children : List CanonicalTerm} {arguments : List Pattern}
@@ -218,7 +218,7 @@ def successorRow : GrammarRule where
   category := "Nat"
   params := [.simple "child" (.base "Nat")]
   syntaxPattern := [.nonTerminal "child"]
-def naturals : LanguageDef where
+def naturals : LanguageDef.Source where
   name := "ProjectionNaturals"
   types := [TypeDecl.plain "Nat"]
   terms := [zeroRow, successorRow]

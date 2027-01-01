@@ -72,7 +72,7 @@ def knownSorts (signatures : List LogicRelationDecl) (learned : List (RelationAr
 
 /-- **What a query's arguments determine of their relation**, from the one at `index` on, under a context: the sort
 of each argument whose relation argument's sort is not known and whose root determines exactly one sort. -/
-def argumentEvidence (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr)
+def argumentEvidence (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr)
     (context : List (String × TypeExpr)) (relation : String) (arity : Nat) :
     Nat → List Pattern → List (RelationArgument × TypeExpr)
   | _, [] => []
@@ -84,7 +84,7 @@ def argumentEvidence (language : LanguageDef) (relationSorts : RelationArgument 
 /-- **What a premise determines of the sorts of relation arguments** under a context: what its query's arguments
 determine, and inside a universal premise over a collection the context sorts, what its body does with the parameter
 at the element sort. -/
-def premiseEvidence (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) :
+def premiseEvidence (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) :
     List (String × TypeExpr) → Premise → List (RelationArgument × TypeExpr)
   | context, .relationQuery relation arguments =>
       argumentEvidence language relationSorts context relation arguments.length 0 arguments
@@ -95,7 +95,7 @@ def premiseEvidence (language : LanguageDef) (relationSorts : RelationArgument �
   | _, _ => []
 
 /-- What the premises of a schema determine under the context of a reading. -/
-def schemaEvidence (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+def schemaEvidence (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (found : List Occurrence) : List (RelationArgument × TypeExpr) :=
   schema.premises.flatMap (premiseEvidence language relationSorts (readingContext schema found))
 
@@ -106,7 +106,7 @@ def consistent (schema : Schema) (found : List Occurrence) : Bool :=
 
 /-- **The partial readings of a schema** at its candidate sorts: its consistent readings, whose variables need not
 all have sorts yet. -/
-def partialReadings (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+def partialReadings (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (sorts : List TypeExpr) : List (List Occurrence) :=
   (sorts.flatMap fun type =>
       premisesReadings language relationSorts schema (pairOccurrences language schema.left schema.right type)
@@ -117,7 +117,7 @@ def partialReadings (language : LanguageDef) (relationSorts : RelationArgument �
 /-- Use the evidence common to all partial readings. A transition
 between different sorts may have no homogeneous reading. Its written
 argument types and the roots of its premises still constrain calls. -/
-def consensus (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+def consensus (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (sorts : List TypeExpr) : List (RelationArgument × TypeExpr) :=
   match partialReadings language relationSorts schema sorts with
   | [] => schema.premises.flatMap (premiseEvidence language relationSorts schema.typeContext)
@@ -130,7 +130,7 @@ def queries (schema : Schema) : Bool :=
 
 /-- What a list of schemas, each with its candidate sorts, determines in one round: what each schema that queries a
 relation determines; the others determine nothing. -/
-def roundEvidence (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr)
+def roundEvidence (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr)
     (schemas : List (Schema × List TypeExpr)) : List (RelationArgument × TypeExpr) :=
   (schemas.filter fun entry => queries entry.1).flatMap fun entry =>
     consensus language relationSorts entry.1 entry.2
@@ -154,7 +154,7 @@ def queriedArguments (schemas : List (Schema × List TypeExpr)) : List RelationA
 /-- **Learning the sorts of relation arguments**, at most `fuel` rounds, after the sorts `learned`: each round adds
 what the schemas determine under the sorts known so far, until every queried argument has a sort or a round adds
 nothing. Two sorts for one relation argument are refused. -/
-def learn (language : LanguageDef) (signatures : List LogicRelationDecl) (schemas : List (Schema × List TypeExpr)) :
+def learn (language : LanguageDef.Source) (signatures : List LogicRelationDecl) (schemas : List (Schema × List TypeExpr)) :
     Nat → List (RelationArgument × TypeExpr) → Except SortInferenceError (List (RelationArgument × TypeExpr))
   | 0, learned => .ok learned
   | fuel + 1, learned =>
@@ -183,7 +183,7 @@ def undeclared (signatures : List LogicRelationDecl) (call : String × Nat) : Bo
 
 /-- **The sort of one relation argument**, once learning has stopped: its known sort; otherwise refused as ambiguous
 when two partial readings give it two sorts, and as undetermined when none does. -/
-def argumentSort (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr)
+def argumentSort (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr)
     (schemas : List (Schema × List TypeExpr)) (argument : RelationArgument) : Except SortInferenceError TypeExpr :=
   match relationSorts argument with
   | some sort => .ok sort
@@ -197,20 +197,20 @@ def argumentSort (language : LanguageDef) (relationSorts : RelationArgument → 
       | [] => .error (.relationUndetermined argument)
 
 /-- **The signature of a queried relation at an arity**: the sorts of its arguments. -/
-def signatureOf (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr)
+def signatureOf (language : LanguageDef.Source) (relationSorts : RelationArgument → Option TypeExpr)
     (schemas : List (Schema × List TypeExpr)) (call : String × Nat) : Except SortInferenceError LogicRelationDecl :=
   ((List.range call.2).mapM fun index => argumentSort language relationSorts schemas ⟨call.1, call.2, index⟩).map
     fun argTypes => { name := call.1, argTypes }
 
 /-- **The signatures learned**: one for each relation and arity the schemas query and no signature declares. -/
-def learnedSignatures (language : LanguageDef) (signatures : List LogicRelationDecl)
+def learnedSignatures (language : LanguageDef.Source) (signatures : List LogicRelationDecl)
     (schemas : List (Schema × List TypeExpr)) (relationSorts : RelationArgument → Option TypeExpr) :
     Except SortInferenceError (List LogicRelationDecl) :=
   ((queriedRelations schemas).filter (undeclared signatures)).mapM (signatureOf language relationSorts schemas)
 
 /-- **The relation signatures of a list of schemas**, each with its candidate sorts: the declared signatures, then
 those learned for the relations the schemas query and none declares. -/
-def inferSignatures (language : LanguageDef) (signatures : List LogicRelationDecl)
+def inferSignatures (language : LanguageDef.Source) (signatures : List LogicRelationDecl)
     (schemas : List (Schema × List TypeExpr)) : Except SortInferenceError (List LogicRelationDecl) :=
   match learn language signatures schemas (argumentCount schemas) [] with
   | .error reason => .error reason
@@ -219,13 +219,13 @@ def inferSignatures (language : LanguageDef) (signatures : List LogicRelationDec
 
 /-- **The schemas of a language**: its equations at the sorts their sides' roots determine, and its rules at the
 sort their left side's root determines. -/
-def languageSchemas (language : LanguageDef) : List (Schema × List TypeExpr) :=
+def languageSchemas (language : LanguageDef.Source) : List (Schema × List TypeExpr) :=
   language.equations.map (fun equation => (Schema.ofEquation equation, candidates language equation)) ++
     language.rewrites.map fun rule => (Schema.ofRule rule, ruleCandidates language rule)
 
 /-- **The relation signatures of a language**, inferred from its equations and rules with the sorts of their
 variables. -/
-def inferLanguageSignatures (language : LanguageDef) (signatures : List LogicRelationDecl) :
+def inferLanguageSignatures (language : LanguageDef.Source) (signatures : List LogicRelationDecl) :
     Except SortInferenceError (List LogicRelationDecl) :=
   inferSignatures language signatures (languageSchemas language)
 
@@ -233,7 +233,7 @@ def inferLanguageSignatures (language : LanguageDef) (signatures : List LogicRel
 
 /-- **A typing of schemas** over relation signatures: each schema typed at one of its candidate sorts, over a context
 that keeps its declarations. -/
-def SchemasTyping (language : LanguageDef) (signatures : List LogicRelationDecl)
+def SchemasTyping (language : LanguageDef.Source) (signatures : List LogicRelationDecl)
     (schemas : List (Schema × List TypeExpr)) : Prop :=
   ∀ entry ∈ schemas, ∃ context type, type ∈ entry.2 ∧
     (∀ name ∈ entry.1.variables, ∀ sort,
@@ -243,7 +243,7 @@ def SchemasTyping (language : LanguageDef) (signatures : List LogicRelationDecl)
 /-- **A typing of a language** over relation signatures: each equation and each rule typed at one of its candidate
 sorts, over a context that keeps its declarations, with every premise typed in its scope, a rule's over the variables
 of its premises. -/
-structure LanguageTyping (language : LanguageDef) (signatures : List LogicRelationDecl) : Prop where
+structure LanguageTyping (language : LanguageDef.Source) (signatures : List LogicRelationDecl) : Prop where
   equations : ∀ equation ∈ language.equations, ∃ context scope type, type ∈ candidates language equation ∧
     (∀ name declared, FreeTypeContext.ofList equation.typeContext name = some declared →
       FreeTypeContext.ofList context name = some declared) ∧
@@ -260,7 +260,7 @@ structure LanguageTyping (language : LanguageDef) (signatures : List LogicRelati
 
 section Evidence
 
-variable {language : LanguageDef} {signatures : List LogicRelationDecl}
+variable {language : LanguageDef.Source} {signatures : List LogicRelationDecl}
   {relationSorts : RelationArgument → Option TypeExpr}
 
 /-- **Typed query arguments determine the typing's sorts**: each sort their evidence gives is the typing's at its
@@ -486,7 +486,7 @@ theorem conflict_spec {evidence : List (RelationArgument × TypeExpr)} {argument
 
 section Learning
 
-variable {language : LanguageDef} {signatures typing : List LogicRelationDecl}
+variable {language : LanguageDef.Source} {signatures typing : List LogicRelationDecl}
   {schemas : List (Schema × List TypeExpr)}
 
 /-- **Every learned sort is the typing's**, when the declared ones are kept. -/
@@ -564,7 +564,7 @@ end Learning
 /-! ## The inferred signatures -/
 
 /-- **A query's typing reads its signatures only at its relation and arity.** -/
-theorem premiseTyping_signatures {language : LanguageDef} {first second : List LogicRelationDecl}
+theorem premiseTyping_signatures {language : LanguageDef.Source} {first second : List LogicRelationDecl}
     {scope : BinderScope} :
     ∀ {context : List (String × TypeExpr)} {binders : List TypeExpr} {premise : Premise},
       PremiseTyping language first scope context binders premise →
@@ -585,7 +585,7 @@ theorem premiseTyping_signatures {language : LanguageDef} {first second : List L
         simpa [Premise.relationCalls] using member))
 
 /-- **A typed premise declares every relation it queries.** -/
-theorem relationCalls_declared {language : LanguageDef} {signatures : List LogicRelationDecl} {scope : BinderScope} :
+theorem relationCalls_declared {language : LanguageDef.Source} {signatures : List LogicRelationDecl} {scope : BinderScope} :
     ∀ {context : List (String × TypeExpr)} {binders : List TypeExpr} {premise : Premise},
       PremiseTyping language signatures scope context binders premise →
       ∀ call ∈ premise.relationCalls, ∃ argTypes, relationArgTypes? signatures call.1 call.2 = some argTypes := by
@@ -720,7 +720,7 @@ theorem relationArgTypes?_append_undeclared {signatures added : List LogicRelati
     simp [signatureKey, hit.1, hit.2]), List.nil_append]
 
 /-- **What an inferred signature is**: what `signatureOf` computes. -/
-theorem signatureOf_spec {language : LanguageDef} {relationSorts : RelationArgument → Option TypeExpr}
+theorem signatureOf_spec {language : LanguageDef.Source} {relationSorts : RelationArgument → Option TypeExpr}
     {schemas : List (Schema × List TypeExpr)} {call : String × Nat} {signature : LogicRelationDecl}
     (computed : signatureOf language relationSorts schemas call = .ok signature) :
     signatureKey signature = call ∧
@@ -749,7 +749,7 @@ theorem signatureOf_spec {language : LanguageDef} {relationSorts : RelationArgum
         · cases atIndex
 
 /-- An argument's sort is refused only as ambiguous or undetermined. -/
-theorem argumentSort_error {language : LanguageDef} {relationSorts : RelationArgument → Option TypeExpr}
+theorem argumentSort_error {language : LanguageDef.Source} {relationSorts : RelationArgument → Option TypeExpr}
     {schemas : List (Schema × List TypeExpr)} {argument : RelationArgument} {reason : SortInferenceError}
     (refused : argumentSort language relationSorts schemas argument = .error reason) :
     ∀ other first second, reason ≠ .relationIllSorted other first second := by
@@ -764,7 +764,7 @@ theorem argumentSort_error {language : LanguageDef} {relationSorts : RelationArg
 
 section Signatures
 
-variable {language : LanguageDef} {signatures : List LogicRelationDecl} {schemas : List (Schema × List TypeExpr)}
+variable {language : LanguageDef.Source} {signatures : List LogicRelationDecl} {schemas : List (Schema × List TypeExpr)}
 
 /-- **What the inferred signatures are**: the declared signatures and the learned ones, one for each queried relation
 and arity no signature declares, with the known sorts of its arguments; every queried relation and arity has one
@@ -910,13 +910,13 @@ end Signatures
 
 section Languages
 
-variable {language : LanguageDef} {signatures typing : List LogicRelationDecl}
+variable {language : LanguageDef.Source} {signatures typing : List LogicRelationDecl}
 
 /-- **A typing of a language is a typing of its schemas**, when no variable of a rule is a parameter of a universal
 premise. -/
 theorem schemasTyping_of_languageTyping (typed : LanguageTyping language typing)
     (quantified : ∀ rule ∈ language.rewrites, ∀ name ∈ (Schema.ofRule rule).variables,
-      name ∉ rule.premises.flatMap LanguageDef.premiseForAllParams) :
+      name ∉ rule.premises.flatMap LanguageDef.Source.premiseForAllParams) :
     SchemasTyping language typing (languageSchemas language) := by
   intro entry member
   rcases List.mem_append.mp member with fromEquations | fromRules
@@ -939,7 +939,7 @@ premise at the typing's binders, and the context agrees with the typing's on eve
 theorem inferLanguageSorts_sound (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
     (typed : LanguageTyping language typing)
     (quantified : ∀ rule ∈ language.rewrites, ∀ name ∈ (Schema.ofRule rule).variables,
-      name ∉ rule.premises.flatMap LanguageDef.premiseForAllParams)
+      name ∉ rule.premises.flatMap LanguageDef.Source.premiseForAllParams)
     (keepsDeclared : KeepsRelations (signatureSorts signatures) typing)
     (distinct : (signatures.map signatureKey).Nodup) {inferred : List LogicRelationDecl}
     (computed : inferLanguageSignatures language signatures = .ok inferred) :
@@ -1003,7 +1003,7 @@ theorem inferLanguageSignatures_untyped (valid : language.validate = [])
     (refused : inferLanguageSignatures language signatures = .error (.relationIllSorted argument first second))
     (keepsDeclared : KeepsRelations (signatureSorts signatures) typing)
     (quantified : ∀ rule ∈ language.rewrites, ∀ name ∈ (Schema.ofRule rule).variables,
-      name ∉ rule.premises.flatMap LanguageDef.premiseForAllParams) :
+      name ∉ rule.premises.flatMap LanguageDef.Source.premiseForAllParams) :
     ¬ LanguageTyping language typing :=
   fun typed => inferSignatures_untyped valid choice refused keepsDeclared
     (schemasTyping_of_languageTyping typed quantified)

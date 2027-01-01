@@ -18,7 +18,7 @@ open Syntax
 open Match (Bindings)
 open Engine (RelationEnv)
 
-variable {small large : LanguageDef} {env : RelationEnv}
+variable {small large : LanguageDef.Source} {env : RelationEnv}
 
 mutual
 theorem liftStepWitness (includeRows : small.rewrites ⊆ large.rewrites) :

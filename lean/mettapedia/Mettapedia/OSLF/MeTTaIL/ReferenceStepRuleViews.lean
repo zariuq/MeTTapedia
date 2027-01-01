@@ -15,7 +15,7 @@ namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 open Syntax Match Engine
 
-variable (environment : RelationEnv) (language : LanguageDef)
+variable (environment : RelationEnv) (language : LanguageDef.Source)
 
 namespace Inputs
 

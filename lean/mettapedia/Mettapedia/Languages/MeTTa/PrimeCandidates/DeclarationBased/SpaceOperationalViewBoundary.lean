@@ -37,7 +37,7 @@ universe uStore uObservation uReceipt
 /-- A narrow operational view over one store.  The record deliberately does
 not prescribe a final taxonomy of spaces; it separates residency, reduction,
 activation and observation as independently supplied coordinates. -/
-structure OperationalView (language : LanguageDef)
+structure OperationalView (language : LanguageDef.Source)
     (Store : Type uStore) (Observation : Type uObservation)
     (Receipt : Type uReceipt) where
   reduction : ReductionView language
@@ -47,7 +47,7 @@ structure OperationalView (language : LanguageDef)
 
 namespace OperationalView
 
-def CanFire {language : LanguageDef} {Store : Type uStore}
+def CanFire {language : LanguageDef.Source} {Store : Type uStore}
     {Observation : Type uObservation} {Receipt : Type uReceipt}
     (view : OperationalView language Store Observation Receipt)
     (store : Store) (occurrence : Pattern) : Prop :=
@@ -56,7 +56,7 @@ def CanFire {language : LanguageDef} {Store : Type uStore}
 /-- Two operational views expose the same resident occurrences and the same
 store observation.  Their transition handlers are intentionally absent from
 this relation. -/
-def SameVisibleSubstrate {language : LanguageDef} {Store : Type uStore}
+def SameVisibleSubstrate {language : LanguageDef.Source} {Store : Type uStore}
     {Observation : Type uObservation} {Receipt : Type uReceipt}
     (first second : OperationalView language Store Observation Receipt) : Prop :=
   (∀ store occurrence,
@@ -68,14 +68,14 @@ end OperationalView
 /-! ## Generic inert and rewrite-triggered views -/
 
 /-- A proof-carrying exact engine step. -/
-structure RewriteReceipt (language : LanguageDef) (environment : RelationEnv)
+structure RewriteReceipt (language : LanguageDef.Source) (environment : RelationEnv)
     (depth : Nat) where
   source : Pattern
   successors : List Pattern
   exact : successors =
     rewriteAt (engineBasePremises environment) language depth source
 
-def inertView (language : LanguageDef) (reduction : ReductionView language)
+def inertView (language : LanguageDef.Source) (reduction : ReductionView language)
     (environment : RelationEnv) (depth : Nat) :
     OperationalView language (List Pattern) (List Pattern)
       (RewriteReceipt language environment depth) where
@@ -86,7 +86,7 @@ def inertView (language : LanguageDef) (reduction : ReductionView language)
 
 /-- A one-cell triggered view.  Firing replaces the selected resident source
 with the exact nonempty successor occurrence list carried by its receipt. -/
-def rewriteTriggeredView (language : LanguageDef)
+def rewriteTriggeredView (language : LanguageDef.Source)
     (reduction : ReductionView language) (environment : RelationEnv)
     (depth : Nat) :
     OperationalView language (List Pattern) (List Pattern)
@@ -101,7 +101,7 @@ def rewriteTriggeredView (language : LanguageDef)
   observe := id
 
 theorem inert_and_triggered_same_visible_substrate
-    (language : LanguageDef) (reduction : ReductionView language)
+    (language : LanguageDef.Source) (reduction : ReductionView language)
     (environment : RelationEnv) (depth : Nat) :
     OperationalView.SameVisibleSubstrate
       (inertView language reduction environment depth)
@@ -113,7 +113,7 @@ theorem inert_and_triggered_same_visible_substrate
     rfl
 
 theorem inert_and_triggered_same_reduction
-    (language : LanguageDef) (reduction : ReductionView language)
+    (language : LanguageDef.Source) (reduction : ReductionView language)
     (environment : RelationEnv) (depth : Nat) :
     (inertView language reduction environment depth).reduction =
       (rewriteTriggeredView language reduction environment depth).reduction :=

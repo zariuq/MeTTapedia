@@ -56,11 +56,11 @@ set_option maxRecDepth 8192
 /-! ## Machines and their listings -/
 
 /-- **The unrestricted step of a language**: its root contraction inside every argument. -/
-abbrev unrestricted (lang : LanguageDef) (spec : Spec) : Pattern → Pattern → Prop :=
+abbrev unrestricted (lang : LanguageDef.Source) (spec : Spec) : Pattern → Pattern → Prop :=
   Framed FrameSet.arguments (Root RelationEnv.empty lang spec)
 
 /-- The machine of a declaration. -/
-def machine (lang : LanguageDef) (spec : Spec) (valid : lang.validate = [])
+def machine (lang : LanguageDef.Source) (spec : Spec) (valid : lang.validate = [])
     (scopeOk : issues lang spec = []) (equationFree : lang.isEquationFree = true)
     (quiet : recursive? lang = none) : Machine :=
   ⟨lang, spec, ⟨valid, (issues_iff ..).mp scopeOk, equationFree, (quiet_iff lang).mp quiet⟩⟩
@@ -106,7 +106,7 @@ def first : RewriteRule where
   right := .fvar "x"
 
 /-- Calls with a constant `A` and a looping `Loop`. -/
-def calls : LanguageDef where
+def calls : LanguageDef.Source where
   name := "Calls"
   types := ["Term"]
   terms := [{ label := "K", category := "Term",
@@ -221,7 +221,7 @@ def ifFalse : RewriteRule where
   right := .fvar "y"
 
 /-- Branching on Booleans, with a constant `A` and a looping `Loop`. -/
-def branches : LanguageDef where
+def branches : LanguageDef.Source where
   name := "Branches"
   types := ["Term"]
   terms := [{ label := "If", category := "Term",

@@ -31,7 +31,7 @@ local instance : DecidableEq Witness := witnessEq
 
 abbrev Table := Snapshot Pattern Answer
 
-def readEntry (language : LanguageDef) (before : Table) : JournalEntry → Except String (Entry Pattern Answer)
+def readEntry (language : LanguageDef.Source) (before : Table) : JournalEntry → Except String (Entry Pattern Answer)
   | .demand q => pure (.demand q)
   | .publish q reply => do
     let some found := ((CallTableReplay.scan (plan language) before.read q).replies.find?
@@ -39,7 +39,7 @@ def readEntry (language : LanguageDef) (before : Table) : JournalEntry → Excep
       | throw "publication has no source producer among the earlier replies"
     return .publish q found
 
-def readFrom (language : LanguageDef) (before : Table) :
+def readFrom (language : LanguageDef.Source) (before : Table) :
     List JournalEntry → Except String (List (Entry Pattern Answer) × Table)
   | [] => pure ([],before)
   | event :: later => do
@@ -49,7 +49,7 @@ def readFrom (language : LanguageDef) (before : Table) :
     let (steps,after) ← readFrom language next later
     return (entry :: steps,after)
 
-private theorem readFrom_replays {language : LanguageDef} {before after : Table} {events} {steps}
+private theorem readFrom_replays {language : LanguageDef.Source} {before after : Table} {events} {steps}
     (found : readFrom language before events = .ok (steps,after)) :
     CallTableReplay.replayFrom (plan language) before steps = some after := by
   induction events generalizing before steps with
@@ -72,7 +72,7 @@ private theorem readFrom_replays {language : LanguageDef} {before after : Table}
 
 /-- Read a journal against the independent authored root clauses. A budget
 cut still requires every published reply to have a checked producer. -/
-def verify (language : LanguageDef) (asked : Pattern) (journal : Journal) : Except String Table := do
+def verify (language : LanguageDef.Source) (asked : Pattern) (journal : Journal) : Except String Table := do
   unless asked.hasCanonicalBinderMetadata do throw "the constructor menu compares canonical inputs"
   unless asked = journal.subject do throw "journal answers a different subject"
   let (_,table) ← readFrom language .empty journal.entries
@@ -84,12 +84,12 @@ def verify (language : LanguageDef) (asked : Pattern) (journal : Journal) : Exce
       throw "closed journal omits a reachable request or reply"
   return table
 
-private theorem canonical {language : LanguageDef} {asked : Pattern} {journal : Journal} {table : Table}
+private theorem canonical {language : LanguageDef.Source} {asked : Pattern} {journal : Journal} {table : Table}
     (checked : verify language asked journal = .ok table) : asked.hasCanonicalBinderMetadata := by
   by_contra absent
   simp [verify,absent,bind,Except.bind] at checked
 
-private theorem verified {language : LanguageDef} {asked : Pattern} {journal : Journal} {table : Table}
+private theorem verified {language : LanguageDef.Source} {asked : Pattern} {journal : Journal} {table : Table}
     (checked : verify language asked journal = .ok table) :
     ∃ steps, CallTableReplay.replay (plan language) steps = some table ∧
       (table.read asked).mapM observeAnswer = some journal.replies ∧
@@ -116,13 +116,13 @@ private theorem verified {language : LanguageDef} {asked : Pattern} {journal : J
       · simp [verify, clean, replayed, replies, bind, Except.bind] at checked
   · simp [verify, clean, subject, bind, Except.bind] at checked
 
-theorem replies_readback {language : LanguageDef} {asked : Pattern} {journal : Journal} {table : Table}
+theorem replies_readback {language : LanguageDef.Source} {asked : Pattern} {journal : Journal} {table : Table}
     (checked : verify language asked journal = .ok table) :
     (table.read asked).mapM observeAnswer = some journal.replies := by
   obtain ⟨_,_,replies,_⟩ := verified checked
   exact replies
 
-theorem publish_sound {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem publish_sound {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {asked : Pattern} {journal : Journal} {table : Table} (checked : verify language asked journal = .ok table)
     {proof value} (published : (proof,value) ∈ table.read asked) (env : Engine.RelationEnv) :
     StepValid env language asked proof value := by
@@ -131,7 +131,7 @@ theorem publish_sound {language : LanguageDef} (source : ClosedPremises.Program 
   exact (PrivateCalls.Source.RootCalls.source_occurrence_iff_walk source asked value proof env (canonical checked)).mp
     ⟨trace, (Hosting.Premises.CallReturn.walk_iff _).mpr ran⟩
 
-theorem closed_exact {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem closed_exact {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {asked : Pattern} {journal : Journal} {table : Table} (checked : verify language asked journal = .ok table)
     (complete : journal.closed = true) (proof : Witness) (value : Pattern) (env : Engine.RelationEnv) :
     (proof,value) ∈ table.read asked ↔ StepValid env language asked proof value := by
@@ -142,7 +142,7 @@ theorem closed_exact {language : LanguageDef} (source : ClosedPremises.Program l
 
 /-- A replayed publication at a work cut has the same source authority as
 a publication in a completed query. -/
-theorem wire_sound {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem wire_sound {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {asked : Pattern} {journal : Journal} {table : Table} (checked : verify language asked journal = .ok table)
     {reply : WireAnswer} (published : reply ∈ journal.replies) (env : Engine.RelationEnv) :
     ∃ proof value, StepValid env language asked proof value ∧ observeAnswer (proof,value) = some reply := by
@@ -150,7 +150,7 @@ theorem wire_sound {language : LanguageDef} (source : ClosedPremises.Program lan
     (Mettapedia.Data.List.mem_option_mapM (replies_readback checked) reply).mp published
   exact ⟨proof, value, publish_sound source checked seen env, same⟩
 
-theorem wire_closed_exact {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem wire_closed_exact {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {asked : Pattern} {journal : Journal} {table : Table} (checked : verify language asked journal = .ok table)
     (complete : journal.closed = true) (reply : WireAnswer) (env : Engine.RelationEnv) :
     reply ∈ journal.replies ↔
@@ -160,7 +160,7 @@ theorem wire_closed_exact {language : LanguageDef} (source : ClosedPremises.Prog
   exact (Mettapedia.Data.List.mem_option_mapM (replies_readback checked) reply).mpr
     ⟨(proof,value), (closed_exact source checked complete proof value env).mpr valid, same⟩
 
-theorem closed_empty_iff {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem closed_empty_iff {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {asked : Pattern} {journal : Journal} {table : Table} (checked : verify language asked journal = .ok table)
     (complete : journal.closed = true) (env : Engine.RelationEnv) :
     journal.replies = [] ↔ ¬ ∃ proof value, StepValid env language asked proof value := by
@@ -193,12 +193,12 @@ theorem root_miss_exact (p : EvaluationLocalWords.Program) (source : ClosedPremi
 
 open Lean (Json)
 
-def verifyWire (language : LanguageDef) (asked : Pattern) (packet : Json) : Except String (Journal × Table) := do
+def verifyWire (language : LanguageDef.Source) (asked : Pattern) (packet : Json) : Except String (Journal × Table) := do
   let journal ← readWire language packet
   let checked ← verify language asked journal
   return (journal,checked)
 
-theorem checked_packet {language : LanguageDef} (source : ClosedPremises.Program language)
+theorem checked_packet {language : LanguageDef.Source} (source : ClosedPremises.Program language)
     {asked : Pattern} {wire : Json} {journal : Journal} {table : Table}
     (checked : verifyWire language asked wire = .ok (journal,table)) (env : Engine.RelationEnv) :
     (∀ reply ∈ journal.replies,

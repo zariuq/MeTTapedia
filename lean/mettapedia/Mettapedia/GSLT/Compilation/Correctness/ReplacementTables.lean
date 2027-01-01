@@ -112,7 +112,7 @@ theorem slot (n i : Nat) (x : String) (p : Pattern) {b : Bindings}
         exact ⟨[],by simp [agrees r named valid],by simp,.refl _⟩
     · contradiction
 
-variable {l k : Syntax.LanguageDef} {env other : RelationEnv}
+variable {l k : Syntax.LanguageDef.Source} {env other : RelationEnv}
 
 theorem builtin {f : Control.OperatorTemplates.Action} {rel input row}
     (answered : row ∈ builtinRelationTuples l rel input) :

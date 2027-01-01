@@ -208,7 +208,7 @@ theorem literal_sound (bound : Within parameters bs)
   simp [Guard.independent,checkFreshness,isFresh] at supplied ⊢
   exact outside_instance bound (fun t h => supplied ⟨x,t⟩ h) (fun _ => rfl) p ok
 
-theorem premise (env : Engine.RelationEnv) (lang : LanguageDef)
+theorem premise (env : Engine.RelationEnv) (lang : LanguageDef.Source)
     (bound : Within parameters bs) (supplied : Satisfies bs hs)
     {c : FreshnessCondition} (h : licensed parameters hs c) :
     bs ∈ Engine.premiseStepWithEnv env lang bs (.freshness c) := by

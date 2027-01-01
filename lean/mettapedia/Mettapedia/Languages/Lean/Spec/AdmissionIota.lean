@@ -102,7 +102,7 @@ theorem all_of_takeWhile_length {α : Type} (p : α → Bool) :
 
 section Block
 
-variable {decl : InductDecl}
+variable {decl : InductDecl} {marked : Bool}
 
 /-- A block without auxiliary type formers has no containers. -/
 theorem containerOf_none (hnest : decl.norig = decl.ntypes) (d : Nat) : decl.containerOf d = none := by
@@ -142,7 +142,7 @@ theorem blockLevelsOf_eq : blockLevelsOf decl.uvars decl.recUvars = decl.blockLe
 
 /-- A constructor of a block that passes the block check has the block's parameters. -/
 theorem ctor_params_length {J JT : Block.Judgment} {inEnv : InductDecl → Prop}
-    (hwf : Block.WF J inEnv JT decl) (hnest : decl.norig = decl.ntypes) {d : Nat}
+    (hwf : Block.WF J inEnv JT decl marked) (hnest : decl.norig = decl.ntypes) {d : Nat}
     {c : Constructor} (h : (d, c) ∈ decl.ctors) : c.params.length = decl.nparams := by
   have hc := hwf.2.2.2.2 (d, c) h
   unfold Block.CtorWF at hc
@@ -154,7 +154,7 @@ theorem ctor_params_length {J JT : Block.Judgment} {inEnv : InductDecl → Prop}
 `d`-th recursor, the record of a constructor `c` of the `d`-th type former and the rule the
 recursor's record holds for it, `iotaEqnOf` generates the computation rule of `c`. -/
 theorem iotaEqnOf_block {J JT : Block.Judgment} {inEnv : InductDecl → Prop} (isUnsafe : Bool)
-    (hwf : Block.WF J inEnv JT decl) (hnd : ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup)
+    (hwf : Block.WF J inEnv JT decl marked) (hnd : ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup)
     (hnest : decl.norig = decl.ntypes) {m d : Nat}
     {c : Constructor} (hm : decl.ctors[m]? = some (d, c)) :
     iotaEqnOf (recInfo decl isUnsafe d) (ctorInfo decl isUnsafe d c)
@@ -187,10 +187,10 @@ end Block
 
 section Env
 
-variable {E : Env} {decl : InductDecl} {isUnsafe : Bool} {J JT : Block.Judgment}
+variable {E : Env} {decl : InductDecl} {isUnsafe marked : Bool} {J JT : Block.Judgment}
   {inEnv : InductDecl → Prop}
 
-theorem iotaOf_of_rule (hwf : Block.WF J inEnv JT decl)
+theorem iotaOf_of_rule (hwf : Block.WF J inEnv JT decl marked)
     (hnd : ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup)
     (hnest : decl.norig = decl.ntypes) {d i m : Nat} {c : Constructor}
     (hm : decl.ctors[m]? = some (d, c))
@@ -218,7 +218,7 @@ theorem iotaOf_of_rule (hwf : Block.WF J inEnv JT decl)
   exact iotaEqnOf_block isUnsafe hwf hnd hnest hm
 
 /-- **Every rule the recursor's record holds generates a computation rule of the block.** -/
-theorem iotaOf_sound (hwf : Block.WF J inEnv JT decl)
+theorem iotaOf_sound (hwf : Block.WF J inEnv JT decl marked)
     (hnd : ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup)
     (hnest : decl.norig = decl.ntypes) {d i : Nat} {rule : RecRule}
     (hr : (recRules decl d)[i]? = some rule) :
@@ -240,7 +240,7 @@ theorem iotaOf_sound (hwf : Block.WF J inEnv JT decl)
   exact ⟨m, hlt, by rw [heq]⟩
 
 /-- **Every computation rule of the block is generated from the recursor's record.** -/
-theorem iotaOf_complete (hwf : Block.WF J inEnv JT decl)
+theorem iotaOf_complete (hwf : Block.WF J inEnv JT decl marked)
     (hnd : ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup)
     (hnest : decl.norig = decl.ntypes) {m d : Nat} {c : Constructor}
     (hm : decl.ctors[m]? = some (d, c)) :

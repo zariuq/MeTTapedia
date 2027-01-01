@@ -160,7 +160,7 @@ namespace Canary
 def carrierA : TypeDecl :=
   TypeDecl.plain "carrier-object-name-lookup:A"
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "carrier-object-name-lookup"
     types := [carrierA]
     terms := []
@@ -168,8 +168,8 @@ def sourceLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [sourceLanguage, LanguageDef.typeNames, carrierA, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [sourceLanguage, LanguageDef.Source.typeNames, carrierA, TypeDecl.plain]
 
 def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
@@ -184,7 +184,7 @@ def request : CarrierObjectClosure.Request source where
     subst object
     intro name nameMembership
     simpa [baseA, TypeExpr.baseNames, source, sourceLanguage,
-      LanguageDef.typeNames] using nameMembership
+      LanguageDef.Source.typeNames] using nameMembership
 
 /-- The retained carrier receives its exact slot-zero name. -/
 theorem retained_object_resolves :

@@ -22,7 +22,7 @@ open DeclaredInstantiation (assignment contextualValue? bindingArguments? lookup
 open Mettapedia.GSLT.LanguageDef WellSorted TypedSlots
 open ScopedPatterns ScopedPremiseCorrespondence ResultDependencies
 
-variable {l : LanguageDef} {f : FreeTypeContext} {A Γ : List TypeExpr}
+variable {l : LanguageDef.Source} {f : FreeTypeContext} {A Γ : List TypeExpr}
     {s : TypeExpr} {bs : Bindings} {r : RewriteRule} {b : RuleBindingSpec}
     {x : String} {path : List ℕ} {kind : Option CollType}
 
@@ -101,7 +101,7 @@ theorem Origin.result (h : Origin c r b bs x) (decl : r.bindings = some b)
     rw [done]
     exact (difference_none _ _).mpr rfl
 
-def Declared (l : LanguageDef) (f : FreeTypeContext) (A : List TypeExpr) (r : RewriteRule)
+def Declared (l : LanguageDef.Source) (f : FreeTypeContext) (A : List TypeExpr) (r : RewriteRule)
     (b : RuleBindingSpec) (bs : Bindings) : Test :=
   fun x path Γ s kind =>
     ∃ c : Cell l f A Γ s, Origin c r b bs x ∧

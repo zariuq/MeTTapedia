@@ -55,11 +55,11 @@ theorem mem_contextRules {profile : ReflectionProfile} {rule : GrammarRule} :
 
 /-- The signature extended by the context rules of a profile: a language of its
 own, distinct from the authored one. -/
-def extendLanguage (profile : ReflectionProfile) (language : LanguageDef) : LanguageDef :=
+def extendLanguage (profile : ReflectionProfile) (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with terms := profile.contextRules ++ language.terms }
 
 /-- What the authored signature types, the extension types the same way. -/
-theorem hasType_extendLanguage {profile : ReflectionProfile} {language : LanguageDef}
+theorem hasType_extendLanguage {profile : ReflectionProfile} {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free bound pattern type) :
     HasType (profile.extendLanguage language) free bound pattern type :=
@@ -69,7 +69,7 @@ theorem hasType_extendLanguage {profile : ReflectionProfile} {language : Languag
 name of the presentation's name sort when `v` is. -/
 theorem context_hasType {profile : ReflectionProfile} {presentation : ReflectivePresentationDecl}
     (member : presentation ∈ profile.presentations) {context : String}
-    (declared : presentation.quoteScope = .reaching (.closure context)) {language : LanguageDef}
+    (declared : presentation.quoteScope = .reaching (.closure context)) {language : LanguageDef.Source}
     {free : FreeTypeContext} {bound : List TypeExpr} {value : Pattern}
     (typed : HasType (profile.extendLanguage language) free bound value (.base presentation.nameSort)) :
     HasType (profile.extendLanguage language) free bound (.apply context [value])

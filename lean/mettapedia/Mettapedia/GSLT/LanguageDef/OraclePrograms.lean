@@ -22,7 +22,7 @@ open Mettapedia.GSLT.Dynamics.ResumptionAlgebra
 open OracleExtension OracleRealization OracleTraces
 
 universe u v w
-variable {L : LanguageDef} {lib : AdmittedLibrary L}
+variable {L : LanguageDef.Source} {lib : AdmittedLibrary L}
 
 structure Request (lib : AdmittedLibrary L) where
   op : Admitted lib

@@ -46,7 +46,7 @@ open KnuthSkilling.Heyting
 open KnuthSkilling.TotalityImprecision
 
 abbrev Pat := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-abbrev LangDef := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev LangDef := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source
 abbrev RelEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
 
 /-! ## Behavioral Equivalence Layer -/
@@ -446,7 +446,7 @@ theorem nativeType_heyting_probability_gate
       have hgap := gap_pos_of_not_em ν a hnot hdetect
       linarith
 
-/-! ### A concrete `LanguageDef → NTT → Heyting gap` witness -/
+/-! ### A concrete `LanguageDef.Source → NTT → Heyting gap` witness -/
 
 /-- Native predicates over the representable `Name` sort generated from the
 actual `rhoCalc` language presentation. -/
@@ -606,7 +606,7 @@ theorem rhoNameNativeFiber_not_boolean :
   exact rhoQuotePredicate_excludedMiddle_ne_top (hBoolean rhoQuotePredicate)
 
 /-- **Concrete OSLF dimensionality witness.**  The actual `rhoCalc`
-`LanguageDef`, passed through its presheaf native type theory, has a native
+`LanguageDef.Source`, passed through its presheaf native type theory, has a native
 predicate whose direct-support and not-refuted plausibility bounds are
 different.  Consequently no single point probability can equal both bounds.
 

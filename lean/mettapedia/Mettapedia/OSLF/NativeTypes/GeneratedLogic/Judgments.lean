@@ -47,22 +47,22 @@ structure Fibre (T : NativeStructure Pattern) (type : TypeExpr) where
 
 /-- **A sort whose constructors are all constants**, declared with no builtin carrier, whose atoms would be terms of
 it. -/
-def constantSort (language : LanguageDef) (sort : String) : Bool :=
+def constantSort (language : LanguageDef.Source) (sort : String) : Bool :=
   (language.types.all fun declaration => declaration.name != sort || !CarrierTyping.acceptsAtoms declaration.carrier) &&
     language.terms.all fun rule => rule.category != sort || rule.params.isEmpty
 
 /-- The constants of a sort. -/
-def constants (language : LanguageDef) (sort : String) : List Pattern :=
+def constants (language : LanguageDef.Source) (sort : String) : List Pattern :=
   (language.terms.filter fun rule => rule.category == sort).map fun rule => .apply rule.label []
 
-theorem params_of_constantSort {language : LanguageDef} {sort : String} (constant : constantSort language sort = true)
+theorem params_of_constantSort {language : LanguageDef.Source} {sort : String} (constant : constantSort language sort = true)
     {rule : GrammarRule} (member : rule ∈ language.terms) (category : rule.category = sort) : rule.params = [] := by
   have := List.all_eq_true.mp (Bool.and_eq_true _ _ |>.mp constant).2 rule member
   simp only [category, bne_self_eq_false, Bool.false_or, List.isEmpty_iff] at this
   exact this
 
 /-- A constant sort has no builtin atoms. -/
-theorem not_builtinAtom_of_constantSort {language : LanguageDef} {sort : String}
+theorem not_builtinAtom_of_constantSort {language : LanguageDef.Source} {sort : String}
     (constant : constantSort language sort = true) {atom : String} :
     ¬ Mettapedia.GSLT.LanguageDef.CarrierWellSorted.BuiltinAtomHasType language atom (.base sort) := by
   rintro ⟨declaration, member, same, accepts⟩
@@ -71,7 +71,7 @@ theorem not_builtinAtom_of_constantSort {language : LanguageDef} {sort : String}
   simp [named, CarrierTyping.acceptsAtoms_of_accepts accepts] at declared
 
 /-- **A closed typed term of a constant sort is one of its constants.** -/
-theorem mem_constants_of_carrierTyped {language : LanguageDef} {sort : String}
+theorem mem_constants_of_carrierTyped {language : LanguageDef.Source} {sort : String}
     (constant : constantSort language sort = true) {term : Pattern} (wellSorted : CarrierTyped language (.base sort) term) :
     term ∈ constants language sort := by
   obtain ⟨typed, -, object, -⟩ := wellSorted
@@ -94,7 +94,7 @@ theorem mem_constants_of_carrierTyped {language : LanguageDef} {sort : String}
     · cases bare
 
 /-- **The fibre of a constant sort** in an equation-free language. -/
-def constantFibre (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading) (sort : String)
+def constantFibre (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading) (sort : String)
     (constant : constantSort language sort = true) (free : language.isEquationFree = true) :
     Fibre (referenceStructure relEnv language reading) (.base sort) where
   values := constants language sort
@@ -119,7 +119,7 @@ def constantFibre (relEnv : RelationEnv) (language : LanguageDef) (reading : Lan
     exact HasType.constructor inTerms notBare (noParams ▸ ArgumentsHaveTypes.nil)
 
 /-- **The fibres of the constant sorts** of an equation-free language. -/
-def constantFibres (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading) :
+def constantFibres (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading) :
     (type : TypeExpr) → Option (Fibre (referenceStructure relEnv language reading) type)
   | .base sort => if h : constantSort language sort = true ∧ language.isEquationFree = true then
       some (constantFibre relEnv language reading sort h.1 h.2) else none
@@ -291,7 +291,7 @@ theorem valuation_of_checkValuation {context : Context} {values : List (String �
 
 section FrontDoor
 
-variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef) (fuel : ℕ)
+variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef.Source) (fuel : ℕ)
 
 /-- The structure the front door's verdicts are about: the language read as its canonical forms read it. -/
 abbrev FrontStructure (forms : Option (CanonicalForms relEnv language fuel)) : NativeStructure Pattern :=
@@ -440,12 +440,12 @@ theorem entails_iff_openHolds (type : TypeExpr) (premise conclusion : Formula 0)
 
 section Certificates
 
-variable {A : Type} [DecidableEq A] {relEnv : RelationEnv} {language : LanguageDef} {reading : LanguageReading}
+variable {A : Type} [DecidableEq A] {relEnv : RelationEnv} {language : LanguageDef.Source} {reading : LanguageReading}
 
 /-- **A certificate proves an entailment**: it is valid, it respects the equations, the rules are aligned, the premise is
 existential, the conclusion universal, and at every value of the certificate where the premise holds the conclusion
 holds. -/
-def entailsBy (certificate : Certificate A) (language : LanguageDef) (premise conclusion : Formula 0) : Bool :=
+def entailsBy (certificate : Certificate A) (language : LanguageDef.Source) (premise conclusion : Formula 0) : Bool :=
   certificate.contextualValid language && Certificate.equationsValid certificate language && aligned language && Mettapedia.OSLF.MeTTaIL.ReferenceStep.MatchProjection.checked language &&
     premise.existential && conclusion.universal &&
       (certificateStructure certificate).elements.all fun element =>
@@ -472,7 +472,7 @@ end Certificates
 
 section EntailmentFrontDoor
 
-variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef) (fuel : ℕ)
+variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef.Source) (fuel : ℕ)
 
 /-- **The front door for entailment at a type**: a certificate's proof, or the open judgment of a variable of the type
 at `dual φ ∨ ψ`, refuted at a separating value. -/
@@ -568,7 +568,7 @@ theorem not_inhabited_iff (type : TypeExpr) (formula : Formula 0) :
 
 section InhabitationFrontDoor
 
-variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef) (fuel : ℕ)
+variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef.Source) (fuel : ℕ)
 
 /-- The first candidate the front door proves is a closed value of the type, with the evidence a test gives it. -/
 def findValue (forms : Option (CanonicalForms relEnv language fuel)) (type : TypeExpr) (hint : Option CertificateCandidate)
@@ -711,7 +711,7 @@ theorem piHolds_iff {type : TypeExpr} (fibre : Fibre T type) (family : Pattern �
 
 section FamilyFrontDoor
 
-variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef) (fuel : ℕ)
+variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef.Source) (fuel : ℕ)
 
 /-- **The front door for Σ**: over a complete fibre, the disjunction of the family; otherwise a witness. -/
 def askSigma (forms : Option (CanonicalForms relEnv language fuel))

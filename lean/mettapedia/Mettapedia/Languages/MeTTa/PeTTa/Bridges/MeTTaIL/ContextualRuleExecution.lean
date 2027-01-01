@@ -137,12 +137,12 @@ theorem premises_projection_exists (premises : List Premise)
 projected away; this profile requires their existing empty/absent checks.
 Successful premise projection below additionally identifies the retained
 physical fields of every authored row. -/
-def languageAdmitted (language : LanguageDef) : Bool :=
+def languageAdmitted (language : LanguageDef.Source) : Bool :=
   language.isEquationFree &&
     (MeTTaILFirstOrderContextualExecution.languageAdmitted language &&
       language.rewrites.all fun rule => rule.premises.all premiseAdmitted)
 
-theorem language_admitted_iff (language : LanguageDef) : languageAdmitted language = true ↔
+theorem language_admitted_iff (language : LanguageDef.Source) : languageAdmitted language = true ↔
     language.isEquationFree = true ∧
     MeTTaILFirstOrderContextualExecution.languageAdmitted language = true ∧
     language.rewrites.all (fun rule => rule.premises.all premiseAdmitted) = true := by
@@ -458,20 +458,20 @@ private theorem append_bindings_return (caller : Subst) (state : State)
       (left.map bindingsTerm) (right.map bindingsTerm) (v "head") (v "tail")
       (by simpa only [resultsValue, encoded, canonical, MatchAutomataSourceExecution.listValue] using captured)
 
-abbrev languageWire (language : LanguageDef) (types terms : Term)
+abbrev languageWire (language : LanguageDef.Source) (types terms : Term)
     (contexts premises : RewriteRule → Term) : Term :=
   MatchAutomataExecution.matchingProjectionTerm language types terms (.symbol "LNil") contexts premises
 
-private abbrev recursiveStep (rows : List ProviderRow) (language : LanguageDef) (depth : Nat) : Pattern → List Pattern :=
+private abbrev recursiveStep (rows : List ProviderRow) (language : LanguageDef.Source) (depth : Nat) : Pattern → List Pattern :=
   Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.rewriteAt
     RuleInterpretation.syntactic (engineBasePremises (providerEnv rows)) language depth
 
-private abbrev executePremises (rows : List ProviderRow) (language : LanguageDef) (depth : Nat)
+private abbrev executePremises (rows : List ProviderRow) (language : LanguageDef.Source) (depth : Nat)
     (premises : List Premise) (seed : Bindings) : List Bindings :=
   premisesUsing (engineBasePremises (providerEnv rows)) language (recursiveStep rows language depth) premises seed
 
 private abbrev premiseEnvironment (helper : ContextHelper) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (depth : Nat) (premises : Term) (last : Atom) : Subst :=
   contextEnvironment helper (encoded (strategyTerm strategy))
     (encoded (languageWire language types terms contexts fields))
@@ -490,7 +490,7 @@ private theorem resultsAt_shape : (contextEquation .results).body =
     a "case" [v "results", .expression (resultsAtCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem resultsAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef)
+private theorem resultsAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (types terms : Term) (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat)
     (premises : List Premise) (wire : Term)
     (allSeeds : ∀ seed, FirstOrderBindings seed →
@@ -590,7 +590,7 @@ private theorem premisesAt_shape : (contextEquation .premises).body =
     a "case" [v "premises", .expression (premisesAtCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private abbrev reentryReturns (state : State) (strategy : Strategy) (language : LanguageDef)
+private abbrev reentryReturns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (types terms : Term) (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat) : Prop :=
   ∀ subject : PatternPlan, PureReturns program [] state
     (a "gslt:rule:language-contextual-reducts" [encoded (strategyTerm strategy),
@@ -598,7 +598,7 @@ private abbrev reentryReturns (state : State) (strategy : Strategy) (language : 
       number depth, patternValue subject.erase]) state
     (patternsValue (recursiveStep rows language depth subject.erase))
 
-private theorem recursive_step_firstOrder (rows : List ProviderRow) (language : LanguageDef)
+private theorem recursive_step_firstOrder (rows : List ProviderRow) (language : LanguageDef.Source)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (languageAdmitted : MeTTaILFirstOrderContextualExecution.languageAdmitted language = true)
     (depth : Nat) : ∀ source, isMatchCorrectAux source = true →
@@ -606,7 +606,7 @@ private theorem recursive_step_firstOrder (rows : List ProviderRow) (language : 
   MeTTaILFirstOrderContextualExecution.rewriteAt_firstOrder (providerEnv rows)
     (RuleTraceExecution.providerEnv_firstOrder rows providerAdmitted) language languageAdmitted depth
 
-private theorem premise_choices_firstOrder (rows : List ProviderRow) (language : LanguageDef)
+private theorem premise_choices_firstOrder (rows : List ProviderRow) (language : LanguageDef.Source)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (languageAdmitted : MeTTaILFirstOrderContextualExecution.languageAdmitted language = true)
     (depth : Nat) (premise : Premise) (admitted : premiseAdmitted premise = true)
@@ -624,7 +624,7 @@ private theorem premise_choices_firstOrder (rows : List ProviderRow) (language :
         exact ⟨checked.1, checked.2.1⟩
       exact parts.1)
 
-private theorem premisesAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef)
+private theorem premisesAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (types terms : Term) (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (languageAdmitted : MeTTaILFirstOrderContextualExecution.languageAdmitted language = true)
@@ -900,19 +900,19 @@ private theorem premisesAt_body_returns (state : State) (strategy : Strategy) (l
                       PureData.let_bindings_return computed state premisesAtContinue _ continued
 
 private abbrev ruleEnvironment (helper : ContextHelper) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (depth : Nat) (last : Atom) : Subst :=
   contextEnvironment helper (encoded (strategyTerm strategy))
     (encoded (languageWire language types terms contexts fields))
     (encoded (MatchAutomataExecution.rewriteRowsTerm contexts fields language.rewrites))
     (encoded (providerRowsTerm rows)) (number depth) last
 
-private abbrev executeRoot (rows : List ProviderRow) (language : LanguageDef) (depth : Nat)
+private abbrev executeRoot (rows : List ProviderRow) (language : LanguageDef.Source) (depth : Nat)
     (observations : List BoundMatch) : List Pattern :=
   MeTTaILMatchAutomataExecution.dispatchRoot (engineBasePremises (providerEnv rows))
     language (recursiveStep rows language depth) observations
 
-private theorem execute_root_cons (rows : List ProviderRow) (language : LanguageDef) (depth : Nat)
+private theorem execute_root_cons (rows : List ProviderRow) (language : LanguageDef.Source) (depth : Nat)
     (matched : BoundMatch) (observations : List BoundMatch) :
     executeRoot rows language depth (matched :: observations) =
       executeRoot rows language depth [matched] ++ executeRoot rows language depth observations := by
@@ -945,7 +945,7 @@ private theorem applyAt_shape : (contextEquation .applyMatch).body =
     a "case" [v "matched", .expression (applyAtCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem applyAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef)
+private theorem applyAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (types terms : Term) (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (languageAdmitted : MeTTaILFirstOrderContextualExecution.languageAdmitted language = true)
@@ -1085,7 +1085,7 @@ private theorem matchesAt_shape : (contextEquation .matches).body =
     a "case" [v "matches", .expression (matchesAtCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem matchesAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef)
+private theorem matchesAt_body_returns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (types terms : Term) (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (languageAdmitted : MeTTaILFirstOrderContextualExecution.languageAdmitted language = true)
@@ -1179,7 +1179,7 @@ private theorem languageMatches_shape : languageMatchesEquation.body =
     a "case" [v "strategy", .expression (languageMatchesCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem languageMatches_body_returns (state : State) (strategy : Strategy) (language : LanguageDef)
+private theorem languageMatches_body_returns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (types terms : Term) (contexts fields : RewriteRule → Term) (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language) :
     PureReturns program (languageMatchesEnvironment strategy
@@ -1235,7 +1235,7 @@ private theorem languageMatches_body_returns (state : State) (strategy : Strateg
 /-- The retained selector executes one of the two shared matchers. It does
 not grant any rewrite permission, and retains the matcher's full counters. -/
 theorem language_matches_captured_returns (caller : Subst) (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (patterns : List PatternPlan) (subject : PatternPlan)
     (admitted : erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language)
     (arguments : List Atom) (captured : arguments.map (applySubst caller) =
@@ -1261,7 +1261,7 @@ theorem language_matches_captured_returns (caller : Subst) (state : State) (stra
     simp [formals, languageMatchesEnvironment, SpaceSemantics.matchValue,
       SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem language_patterns_compiled (language : LanguageDef)
+private theorem language_patterns_compiled (language : LanguageDef.Source)
     (admitted : MeTTaILFirstOrderContextualExecution.languageAdmitted language = true) :
     ∃ patterns, erasePatterns patterns = MeTTaILSubtermMatchAutomata.languagePatterns language := by
   have supported : isMatchCorrectListAux (MeTTaILSubtermMatchAutomata.languagePatterns language) = true := by
@@ -1279,7 +1279,7 @@ private theorem language_patterns_compiled (language : LanguageDef)
 
 private def contextualEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:language-contextual-reducts")[0]'(by decide +kernel)
-private def contextualEnvironment (strategy : Strategy) (language : LanguageDef) (types terms : Term)
+private def contextualEnvironment (strategy : Strategy) (language : LanguageDef.Source) (types terms : Term)
     (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan) : Subst :=
   [("subject", patternValue subject.erase), ("depth", number depth), ("rows", encoded (providerRowsTerm rows)),
    ("language", encoded (languageWire language types terms contexts fields)), ("strategy", encoded (strategyTerm strategy))]
@@ -1303,7 +1303,7 @@ private theorem contextual_shape : contextualEquation.body =
   decide +kernel
 
 private theorem contextual_call (caller : Subst) (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan) (arguments : List Atom) (answer : Atom)
     (captured : arguments.map (applySubst caller) =
       [encoded (strategyTerm strategy), encoded (languageWire language types terms contexts fields),
@@ -1330,7 +1330,7 @@ private theorem contextual_call (caller : Subst) (state : State) (strategy : Str
     simp [formals, contextualEnvironment, SpaceSemantics.matchValue,
       SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
-private theorem contextual_body_returns (state : State) (strategy : Strategy) (language : LanguageDef)
+private theorem contextual_body_returns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (types terms : Term) (contexts fields : RewriteRule → Term) (rows : List ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : MeTTaILFirstOrderContextualExecution.languageAdmitted language = true)
@@ -1439,7 +1439,7 @@ private theorem contextual_body_returns (state : State) (strategy : Strategy) (l
 recursive re-entry is earned from source/provider syntax closure; no
 intermediate representation or execution callback is assumed. -/
 theorem language_contextual_captured_returns (caller : Subst) (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1457,14 +1457,14 @@ theorem language_contextual_captured_returns (caller : Subst) (state : State) (s
     (contextual_body_returns state strategy language types terms contexts fields rows providerAdmitted
       admissionFields.2.1 projected patterns patternsAdmitted depth subject)
 
-def languageQueryTerm (strategy : Strategy) (language : LanguageDef) (types terms : Term)
+def languageQueryTerm (strategy : Strategy) (language : LanguageDef.Source) (types terms : Term)
     (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan) : Term :=
   .application "gslt:rule:language-contextual-reducts"
     [strategyTerm strategy, languageWire language types terms contexts fields, providerRowsTerm rows,
      .natural depth, InferenceCettaWire.encodePattern subject.erase]
 
 theorem language_contextual_returns (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1481,12 +1481,12 @@ def strategyEntryHead : Strategy → String
   | .topDown => "gslt:rule:language-contextual-top-reducts"
 private def strategyEntryEquation (strategy : Strategy) : SpaceSemantics.Equation :=
   (equations (strategyEntryHead strategy))[0]'(by cases strategy <;> decide +kernel)
-private def strategyEntryEnvironment (language : LanguageDef) (types terms : Term)
+private def strategyEntryEnvironment (language : LanguageDef.Source) (types terms : Term)
     (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan) : Subst :=
   [("subject", patternValue subject.erase), ("depth", number depth), ("rows", encoded (providerRowsTerm rows)),
    ("language", encoded (languageWire language types terms contexts fields))]
 
-def languageStrategyQueryTerm (strategy : Strategy) (language : LanguageDef) (types terms : Term)
+def languageStrategyQueryTerm (strategy : Strategy) (language : LanguageDef.Source) (types terms : Term)
     (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan) : Term :=
   .application (strategyEntryHead strategy)
     [languageWire language types terms contexts fields, providerRowsTerm rows,
@@ -1495,7 +1495,7 @@ def languageStrategyQueryTerm (strategy : Strategy) (language : LanguageDef) (ty
 /-- The two retained convenience entries call the same contextual executor;
 their strategy choice changes shared matching, not rewrite authority. -/
 theorem language_strategy_captured_returns (caller : Subst) (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1536,7 +1536,7 @@ theorem language_strategy_captured_returns (caller : Subst) (state : State) (str
     exact inner
 
 theorem language_strategy_returns (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1552,7 +1552,7 @@ theorem language_strategy_returns (state : State) (strategy : Strategy)
 frontier, preserved store, and empty I/O. Target machine fuel is independent
 of the authored contextual evidence depth. -/
 theorem language_contextual_completed_iff (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1567,7 +1567,7 @@ theorem language_contextual_completed_iff (state : State) (strategy : Strategy)
       providerAdmitted admitted projected depth subject) after answers input output
 
 theorem language_contextual_derivation_iff (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1583,7 +1583,7 @@ theorem language_contextual_derivation_iff (state : State) (strategy : Strategy)
 
 /-- A reduct occurs in an actually completed contextual entry. This is an
 observation property over the existing PeTTa judgment, not another evaluator. -/
-def ObservesContextualReduct (state : State) (strategy : Strategy) (language : LanguageDef) (types terms : Term)
+def ObservesContextualReduct (state : State) (strategy : Strategy) (language : LanguageDef.Source) (types terms : Term)
     (contexts fields : RewriteRule → Term) (rows : List ProviderRow) (subject : PatternPlan) (target : Pattern) : Prop :=
   ∃ depth, ∃ reducts : List Pattern,
     DeclarativeSpec.Runs program
@@ -1594,7 +1594,7 @@ def ObservesContextualReduct (state : State) (strategy : Strategy) (language : L
 Authored recursive premises authorize contextual progress; matcher subterm
 positions alone never authorize a child replacement. -/
 theorem observes_contextual_iff_gslt_step (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1619,7 +1619,7 @@ theorem observes_contextual_iff_gslt_step (state : State) (strategy : Strategy)
 GSLT steps. The terminal frontier retains its occurrence list and complete
 effect store; evaluator budget remains distinct from premise depth. -/
 theorem common_machine_observes_contextual_iff_gslt_step (state : State) (strategy : Strategy)
-    (language : LanguageDef) (types terms : Term) (contexts fields : RewriteRule → Term)
+    (language : LanguageDef.Source) (types terms : Term) (contexts fields : RewriteRule → Term)
     (rows : List ProviderRow) (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (admitted : languageAdmitted language = true)
     (projected : ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (fields rule))
@@ -1662,19 +1662,19 @@ unreachable in each executable fixture. -/
 def premiseFields (rule : RewriteRule) : Term :=
   (premisesTerm? rule.premises).getD (.symbol "UnprojectedPremises")
 
-private theorem projected_fields (language : LanguageDef) (admitted : languageAdmitted language = true) :
+private theorem projected_fields (language : LanguageDef.Source) (admitted : languageAdmitted language = true) :
     ∀ rule ∈ language.rewrites, premisesTerm? rule.premises = some (premiseFields rule) := by
   intro rule member
   obtain ⟨wire, projected⟩ := premises_projection_exists rule.premises
     (List.all_eq_true.mp ((language_admitted_iff language).mp admitted).2.2 rule member)
   simp only [premiseFields, projected, Option.getD_some]
 
-def queryTerm (strategy : Strategy) (language : LanguageDef) (rows : List ProviderRow)
+def queryTerm (strategy : Strategy) (language : LanguageDef.Source) (rows : List ProviderRow)
     (depth : Nat) (subject : PatternPlan) : Term :=
   languageStrategyQueryTerm strategy language (.symbol "LNil") (.symbol "LNil")
     (fun _ => .symbol "LNil") premiseFields rows depth subject
 
-private theorem fixture_returns (state : State) (strategy : Strategy) (language : LanguageDef)
+private theorem fixture_returns (state : State) (strategy : Strategy) (language : LanguageDef.Source)
     (admitted : languageAdmitted language = true) (rows : List ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true) (depth : Nat) (subject : PatternPlan) :
     PureReturns program [] state (encoded (queryTerm strategy language rows depth subject)) state
@@ -1841,7 +1841,7 @@ theorem binder_endpoint_wire_refused : premiseTerm?
 /-- Determinism excludes an incorrect completed frontier, rather than merely
 checking one selected expected execution. -/
 theorem incorrect_observation_refused (state : State) (strategy : Strategy)
-    (language : LanguageDef) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan)
+    (language : LanguageDef.Source) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan)
     (admitted : languageAdmitted language = true)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (incorrect : List Pattern)
@@ -1860,7 +1860,7 @@ theorem incorrect_observation_refused (state : State) (strategy : Strategy)
 /-- A common-machine completion cannot publish a different frontier from the
 independently justified contextual execution. -/
 theorem common_machine_incorrect_observation_refused (state : State) (strategy : Strategy)
-    (language : LanguageDef) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan)
+    (language : LanguageDef.Source) (rows : List ProviderRow) (depth : Nat) (subject : PatternPlan)
     (admitted : languageAdmitted language = true)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (incorrect : List Pattern)

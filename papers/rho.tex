@@ -92,7 +92,7 @@ Our answer is architectural:
 \resizebox{0.98\linewidth}{!}{%
 \begin{tikzpicture}[node distance=7mm and 12mm,
   box/.style={draw, rounded corners, align=center, inner sep=5pt}]
-\node[box] (root) {authored rho \code{LanguageDef}\\syntax and primitive COMM};
+\node[box] (root) {authored rho \code{LanguageDef.Source}\\syntax and primitive COMM};
 \node[box, below left=of root] (pure) {derived pure GSLT\\established COMM agreement proved};
 \node[box, below right=of root] (ext) {named extensions\\each a delta over pure};
 \node[box, below=of pure] (cost) {cost construction\\instantiated from pure only};
@@ -103,7 +103,7 @@ Our answer is architectural:
 }
 \end{center}
 
-The authored \code{LanguageDef} is the intended source presentation for the
+The authored \code{LanguageDef.Source} is the intended source presentation for the
 strict syntax and primitive COMM rule.  The present Lean development proves
 that its compiled matcher, normalization, substitution, and supported COMM
 contracta agree with the independently established semantic development.  The
@@ -541,7 +541,7 @@ of structure and forgets none:
 \begin{tikzpicture}[node distance=4mm and 8mm,
   box/.style={draw, rounded corners, align=center, inner sep=5pt,
     font=\small}]
-\node[box] (ld) {\code{LanguageDef}\\one authored declaration:\\grammar, equations, rewrites};
+\node[box] (ld) {\code{LanguageDef.Source}\\one authored declaration:\\grammar, equations, rewrites};
 \node[box, right=of ld] (gslt) {GSLT\\the derived rewriting theory:\\terms, equations, steps};
 \node[box, right=of gslt] (igslt) {iGSLT\\$+$ one interacting sort,\\one interaction rewrite};
 \node[box, right=of igslt] (cigslt) {CIGSLT\\$+$ ordered cut, canonical\\section, retyping plan, laws};
@@ -549,7 +549,7 @@ of structure and forgets none:
 \draw[-{Stealth}] (gslt) -- (igslt) node[midway,above,font=\scriptsize]{select};
 \draw[-{Stealth}] (igslt) -- (cigslt) node[midway,above,font=\scriptsize]{continue};
 \draw[-{Stealth}] (cigslt.south) to[out=-150,in=-30]
-  node[midway,below,font=\scriptsize]{$\mathrm{Cost}$ (generate a new \code{LanguageDef})} (ld.south);
+  node[midway,below,font=\scriptsize]{$\mathrm{Cost}$ (generate a new \code{LanguageDef.Source})} (ld.south);
 \end{tikzpicture}
 }
 \end{center}
@@ -563,9 +563,9 @@ from the stage before it.
 
 \subsection{Continued interactive GSLTs}
 
-A \emph{generated syntactic labelled transition system} (GSLT) is the
-rewriting theory mechanically derived from one authored
-\code{LanguageDef}; an \emph{interactive} GSLT (iGSLT) additionally fixes
+A \emph{graph-structured lambda theory} (GSLT) in this construction is the
+rewriting theory derived from an authored
+\code{LanguageDef.Source}. An \emph{interactive} GSLT (iGSLT) additionally fixes
 a validated presentation with one distinguished interacting sort and one
 interaction rewrite.  A \emph{continued interactive GSLT} (\code{CIGSLT})
 equips an iGSLT with exactly the data Cost needs to fire again:
@@ -1018,7 +1018,7 @@ constructor into it:
 \begin{tikzpicture}[node distance=4mm and 8mm,
   box/.style={draw, rounded corners, align=center, inner sep=5pt,
     font=\small}]
-\node[box] (ld) {rho \code{LanguageDef}\\one authored declaration};
+\node[box] (ld) {rho \code{LanguageDef.Source}\\one authored declaration};
 \node[box, right=of ld] (fib) {native fiber at \code{Name}\\a complete
   \emph{Heyting} algebra\\(sieves over the term category)};
 \node[box, right=of fib] (q) {$Q$ := paths through\\\code{NQuote} :
@@ -1140,7 +1140,7 @@ Authored COMM compiler agreement with established semantics &
   \S\ref{sec:authored} & formalized \\
 Binder-safe initialization and preservation &
   \S\ref{sec:scoped-refinement} & formalized \\
-Funded-step erasure to the LanguageDef-derived pure GSLT &
+Funded-step erasure to the pure GSLT &
   \S\ref{sec:scoped-refinement} & formalized \\
 Runtime and declarative paths to derived pure paths, exact length &
   \S\ref{sec:scoped-refinement} & formalized \\

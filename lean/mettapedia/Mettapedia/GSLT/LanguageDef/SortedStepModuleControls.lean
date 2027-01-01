@@ -60,11 +60,11 @@ open Mettapedia.GSLT.LanguageDef.ModuleFormat (CHRKernel.language CHRKernel.rest
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- A presentation's grammar with those of its rules that carry the given names. -/
-def restrictTo (language : LanguageDef) (names : List String) : LanguageDef :=
+def restrictTo (language : LanguageDef.Source) (names : List String) : LanguageDef.Source :=
   { language with rewrites := language.rewrites.filter fun rule => names.contains rule.name }
 
 /-- A restriction keeps the grammar and takes its rules from the presentation. -/
-theorem restrictTo_authored (language : LanguageDef) (names : List String) :
+theorem restrictTo_authored (language : LanguageDef.Source) (names : List String) :
     (restrictTo language names).terms = language.terms ∧
       ∀ rule ∈ (restrictTo language names).rewrites, rule ∈ language.rewrites :=
   ⟨rfl, fun _ member => (List.mem_filter.mp member).1⟩
@@ -72,7 +72,7 @@ theorem restrictTo_authored (language : LanguageDef) (names : List String) :
 /-! ## CHR: the restored store, bound by a step premise -/
 
 /-- The authored CHR kernel's grammar with its two restoring rules, quoted. -/
-def chrRestoreLanguage : LanguageDef :=
+def chrRestoreLanguage : LanguageDef.Source :=
   module_language_view% (some (restrictTo CHRKernel.language ["RestoreNil", "RestoreCons"]))
 
 theorem chrRestoreLanguage_exact :
@@ -135,7 +135,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/module/gold/Python/Semantics.module"
 end PythonAuthoring
 
-def pythonLanguage : LanguageDef :=
+def pythonLanguage : LanguageDef.Source :=
   module_language_view% PythonAuthoring.PythonSemanticsGSLT.language.toOption
 
 theorem pythonLanguage_exact :
@@ -143,7 +143,7 @@ theorem pythonLanguage_exact :
   decide +kernel
 
 /-- The authored Python semantics' grammar with `StepEvalVar`, quoted. -/
-def evalVarLanguage : LanguageDef :=
+def evalVarLanguage : LanguageDef.Source :=
   module_language_view% (some (restrictTo pythonLanguage ["StepEvalVar"]))
 
 theorem evalVarLanguage_exact : restrictTo pythonLanguage ["StepEvalVar"] = evalVarLanguage := by
@@ -211,7 +211,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/module/gold/SouffleDatalog/GroundKernel.module"
 end SouffleAuthoring
 
-def souffleLanguage : LanguageDef :=
+def souffleLanguage : LanguageDef.Source :=
   module_language_view% SouffleAuthoring.GroundKernel.language.toOption
 
 theorem souffleLanguage_exact :
@@ -220,7 +220,7 @@ theorem souffleLanguage_exact :
 
 /-- The authored Soufflé ground kernel's grammar with `Membership` and
 `ApplyInstance`, quoted. -/
-def applyLanguage : LanguageDef :=
+def applyLanguage : LanguageDef.Source :=
   module_language_view% (some (restrictTo souffleLanguage ["Membership", "ApplyInstance"]))
 
 theorem applyLanguage_exact :

@@ -735,7 +735,7 @@ private theorem pattern_equal_returns (caller : Subst) (state : State) (actual c
       (by simpa only [left] using variable_returns program caller state one)
       (by simpa only [right] using variable_returns program caller state two)
 
-private theorem validate_body_returns (state : State) (language : LanguageDef)
+private theorem validate_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
     (subject : PatternPlan) (receipt : PositionedReceipt) :
@@ -837,7 +837,7 @@ private theorem validate_body_returns (state : State) (language : LanguageDef)
 
 /-- Actual source validation resolves the site, validates the complete atomic
 receipt, reconstructs the whole term and checks the claimed whole target. -/
-theorem validate_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem validate_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
     (subject : PatternPlan) (receipt : PositionedReceipt) (one two three four : Atom)
@@ -875,7 +875,7 @@ private theorem replay_shape : (equation .replay).body = a "case" [v "receipts",
     .expression (replayCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 /-- Check the original oriented receipt before accepting its reversed edge. -/
-private theorem validate_previous_body_returns (state : State) (language : LanguageDef)
+private theorem validate_previous_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
     (subject predecessor : PatternPlan) (receipt : PositionedReceipt) :
@@ -1015,7 +1015,7 @@ private theorem replay_body_returns_of_step {Event : Type}
                 Option.bind_some] using continued
 
 
-private theorem forward_validation_result (language : LanguageDef)
+private theorem forward_validation_result (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (rowsFirstOrder : FirstOrderRelations (providerEnv rows)) (plans : VariableEquationPlans)
     (subject : PatternPlan) (receipt : PositionedReceipt) :
@@ -1035,7 +1035,7 @@ private theorem forward_validation_result (language : LanguageDef)
           simp only [validateSignedReceipt?, checked, compiled, Option.bind_eq_bind, Option.bind_some,
             replayResultTerm, Option.map_some, erase_of_compilePattern? actual next compiled]
 
-private theorem forward_validation_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+private theorem forward_validation_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (rowsFirstOrder : FirstOrderRelations (providerEnv rows))
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1049,7 +1049,7 @@ private theorem forward_validation_captured_returns (caller : Subst) (state : St
   exact helper_call .validate caller state _ _ _ rfl captured
     (validate_body_returns state language rows contexts plans subject receipt)
 
-private theorem validate_signed_body_returns (state : State) (language : LanguageDef)
+private theorem validate_signed_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (rowsFirstOrder : FirstOrderRelations (providerEnv rows))
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1065,7 +1065,7 @@ private theorem validate_signed_body_returns (state : State) (language : Languag
   | inr previous => exact validate_previous_body_returns state language rows contexts plans subject previous.1 previous.2
 
 /-- Actual validation of either a forward receipt or a checked reversal. -/
-theorem validate_signed_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem validate_signed_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1079,7 +1079,7 @@ theorem validate_signed_captured_returns (caller : Subst) (state : State) (langu
     (validate_signed_body_returns state language rows (RuleTraceExecution.providerEnv_firstOrder rows admitted)
       contexts plans subject receipt)
 
-private theorem replay_signed_body_returns (state : State) (language : LanguageDef)
+private theorem replay_signed_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1095,7 +1095,7 @@ private theorem replay_signed_body_returns (state : State) (language : LanguageD
         validate_signed_captured_returns caller state language rows admitted contexts plans source receipt arguments captured)
       subject receipts
 
-theorem replay_signed_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem replay_signed_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1108,7 +1108,7 @@ theorem replay_signed_captured_returns (caller : Subst) (state : State) (languag
   helper_call .replay caller state _ _ _ rfl captured
     (replay_signed_body_returns state language rows admitted contexts plans subject receipts)
 
-private theorem replay_body_returns (state : State) (language : LanguageDef)
+private theorem replay_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (rowsFirstOrder : FirstOrderRelations (providerEnv rows))
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1127,7 +1127,7 @@ private theorem replay_body_returns (state : State) (language : LanguageDef)
 
 /-- Literal-provider admission earns representability of every intermediate
 subject. The actual source checks each receipt at its preceding endpoint. -/
-theorem replay_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem replay_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1152,7 +1152,7 @@ def replayQueryTerm (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term
   .application "gslt:equation-context:replay" [EquationExecution.equationsTerm contexts plans,
     providerRowsTerm rows, InferenceCettaWire.encodePattern subject.erase, positionedReceiptsTerm receipts]
 
-theorem validate_returns (state : State) (language : LanguageDef)
+theorem validate_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
     (subject : PatternPlan) (receipt : PositionedReceipt) :
@@ -1161,7 +1161,7 @@ theorem validate_returns (state : State) (language : LanguageDef)
         (validatePositionedReceipt? (providerEnv rows) language plans subject receipt))) :=
   validate_captured_returns [] state language rows contexts plans subject receipt _ _ _ _ (by simp)
 
-theorem replay_returns (state : State) (language : LanguageDef)
+theorem replay_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1171,7 +1171,7 @@ theorem replay_returns (state : State) (language : LanguageDef)
   replay_captured_returns [] state language rows admitted contexts plans subject receipts _ _ _ _ (by simp)
 
 /-- Completed validation has exact answers, store and input/output observations. -/
-theorem validate_completed_iff (state : State) (language : LanguageDef)
+theorem validate_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
     (subject : PatternPlan) (receipt : PositionedReceipt) (after : State) (answers input output : List Atom) :
@@ -1182,7 +1182,7 @@ theorem validate_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (validate_returns state language rows contexts plans subject receipt) after answers input output
 
-theorem validate_derivation_iff (state : State) (language : LanguageDef)
+theorem validate_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
     (subject : PatternPlan) (receipt : PositionedReceipt) (after : State) (answers input output : List Atom) :
@@ -1193,7 +1193,7 @@ theorem validate_derivation_iff (state : State) (language : LanguageDef)
   pure_returns_derivation_iff program [] state state _ _
     (validate_returns state language rows contexts plans subject receipt) after answers input output
 
-theorem replay_completed_iff (state : State) (language : LanguageDef)
+theorem replay_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1205,7 +1205,7 @@ theorem replay_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (replay_returns state language rows admitted contexts plans subject receipts) after answers input output
 
-theorem replay_derivation_iff (state : State) (language : LanguageDef)
+theorem replay_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1219,7 +1219,7 @@ theorem replay_derivation_iff (state : State) (language : LanguageDef)
 
 /-- The whole positioned receipt is accepted by completed source execution
 exactly when it belongs to the canonical physical-site equation frontier. -/
-theorem validates_positioned_receipt_iff (state : State) (language : LanguageDef)
+theorem validates_positioned_receipt_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
     (subject : PatternPlan) (receipt : PositionedReceipt) (target : Pattern) :
@@ -1237,7 +1237,7 @@ open Mettapedia.GSLT.Ultrainfinite
 
 /-- Source replay is exact for the existing finite route and its ordered
 physical receipt trace. Every intermediate subject is independently admitted. -/
-theorem replays_receipts_iff_route (state : State) (language : LanguageDef)
+theorem replays_receipts_iff_route (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1254,7 +1254,7 @@ theorem replays_receipts_iff_route (state : State) (language : LanguageDef)
   | some actual => simp [replayResultTerm, MatchAutomataBindingExecution.patternOptionTerm,
       InferenceCettaWire.encodePattern_injective.eq_iff, PatternPlan.erase_injective.eq_iff, eq_comm]
 
-theorem validates_canonical_context_step (state : State) (language : LanguageDef)
+theorem validates_canonical_context_step (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (compiled : EquationProgram language.equations)
@@ -1267,7 +1267,7 @@ theorem validates_canonical_context_step (state : State) (language : LanguageDef
     ((validatePositionedReceipt?_iff _ _ _ _ _ _).mpr
       ((validates_positioned_receipt_iff state language rows contexts (⟨compiled.plans, sourceViews⟩ : VariableEquationPlans) subject receipt target).mp accepted))
 
-theorem replays_canonical_equivalence (state : State) (language : LanguageDef)
+theorem replays_canonical_equivalence (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
@@ -1303,13 +1303,13 @@ theorem positionedReceiptsTerm_injective : Function.Injective positionedReceipts
 /-- Matching/execution projection with the original ordered authored equation
 rows. Administrative fields are retained as supplied; this is not a full
 language-wire parser or an admission of arbitrary metadata. -/
-def equationLanguageTerm (language : LanguageDef) (types terms : Term)
+def equationLanguageTerm (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : List RulePlan) : Term :=
   MatchAutomataExecution.matchingProjectionTerm language types terms
     (EquationExecution.equationsTerm equationContexts plans) contexts fields
 
-def directedViewTerm (language : LanguageDef) (types terms : Term)
+def directedViewTerm (language : LanguageDef.Source) (types terms : Term)
     (contexts fields : RewriteRule → Term) : Term :=
   MatchAutomataExecution.matchingProjectionTerm (directedView language) types terms
     (.symbol "LNil") contexts fields
@@ -1322,7 +1322,7 @@ private def viewCases : SpaceSemantics.Cases :=
 private theorem view_shape : (equation .directedView).body = a "case" [v "language",
     .expression (viewCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
-private theorem view_body_returns (state : State) (language : LanguageDef) (types terms eqs : Term)
+private theorem view_body_returns (state : State) (language : LanguageDef.Source) (types terms eqs : Term)
     (contexts fields : RewriteRule → Term) :
     PureReturns program (environment .directedView
       [encoded (MatchAutomataExecution.matchingProjectionTerm language types terms eqs contexts fields)]) state
@@ -1357,7 +1357,7 @@ private theorem view_body_returns (state : State) (language : LanguageDef) (type
 
 /-- The actual adapter preserves each supplied directed row verbatim, as well
 as supplied constructor and type metadata. It changes only the equation slot. -/
-theorem directed_view_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem directed_view_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (types terms eqs : Term) (contexts fields : RewriteRule → Term) (argument : Atom)
     (captured : applySubst caller argument =
       encoded (MatchAutomataExecution.matchingProjectionTerm language types terms eqs contexts fields)) :
@@ -1505,7 +1505,7 @@ private theorem after_body_returns_of_replay {Event : Type}
                         (lcons_template "target" "tail")
 
 
-private theorem after_body_returns (state : State) (language : LanguageDef)
+private theorem after_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1528,7 +1528,7 @@ private theorem after_body_returns (state : State) (language : LanguageDef)
 /-- Actual post-route filtering preserves ordered successful results and
 their multiplicity. First-order admission of each input is independently earned
 by the directed executor's existing closure theorem at the call site. -/
-theorem after_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem after_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1582,7 +1582,7 @@ private theorem witnessed_body_returns_of_replay {Event : Type}
     (kind : ContinuationKind)
     (eventTerm : Event → Term) (replay : PatternPlan → List Event → Option PatternPlan)
     (state : State) (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (language : LanguageDef) (types terms : Term)
+    (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1683,7 +1683,7 @@ private theorem witnessed_body_returns_of_replay {Event : Type}
 
 
 private theorem witnessed_body_returns (state : State) (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (language : LanguageDef) (types terms : Term)
+    (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1712,7 +1712,7 @@ private theorem witnessed_body_returns (state : State) (strategy : MeTTaILMatchA
 /-- Retained-source execution of the complete witnessed equation/direct-step
 composition. Equality certificates never create a directed rewrite permission. -/
 theorem witnessed_reducts_captured_returns (caller : Subst) (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1731,7 +1731,7 @@ theorem witnessed_reducts_captured_returns (caller : Subst) (state : State)
     (witnessed_body_returns state strategy language types terms equationContexts contexts fields plans rows
       providerAdmitted viewAdmitted projected depth subject before after)
 
-def witnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+def witnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : List RulePlan)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (depth : Nat)
@@ -1742,7 +1742,7 @@ def witnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy) (lang
       .natural depth, InferenceCettaWire.encodePattern subject.erase, positionedReceiptsTerm before, positionedReceiptsTerm after]
 
 theorem witnessed_reducts_returns (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1758,7 +1758,7 @@ theorem witnessed_reducts_returns (state : State)
       providerAdmitted viewAdmitted projected depth subject before after _ (by simp [applySubst, CettaWireAtom.encode])
 
 theorem witnessed_reducts_completed_iff (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1777,7 +1777,7 @@ theorem witnessed_reducts_completed_iff (state : State)
       providerAdmitted viewAdmitted projected depth subject before after) terminal answers input output
 
 theorem witnessed_reducts_derivation_iff (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1798,7 +1798,7 @@ theorem witnessed_reducts_derivation_iff (state : State)
 /-- A member of an actually completed witnessed frontier. The before and
 after certificates are inputs to that execution, with no equality oracle. -/
 def ObservesWitnessedReduct (state : State) (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (language : LanguageDef) (types terms : Term)
+    (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : List RulePlan)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject target : PatternPlan)
@@ -1812,7 +1812,7 @@ def ObservesWitnessedReduct (state : State) (strategy : MeTTaILMatchAutomataExec
 the actual original directed step between them. This does not claim that the
 forward receipts enumerate every symmetric canonical equation witness. -/
 theorem observes_witnessed_iff_routes (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1841,7 +1841,7 @@ theorem observes_witnessed_iff_routes (state : State)
       providerAdmitted viewAdmitted projected depth subject before after state _ [] []).mpr ⟨rfl, rfl, rfl, rfl⟩, member⟩
 
 theorem observes_witnessed_gslt_step (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -1896,7 +1896,7 @@ def signedReplayQueryTerm (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation �
   .application "gslt:equation-context:replay" [EquationExecution.equationsTerm contexts plans,
     providerRowsTerm rows, InferenceCettaWire.encodePattern subject.erase, signedReceiptsTerm receipts]
 
-theorem validate_signed_returns (state : State) (language : LanguageDef)
+theorem validate_signed_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1907,7 +1907,7 @@ theorem validate_signed_returns (state : State) (language : LanguageDef)
     validate_signed_captured_returns [] state language rows admitted contexts plans subject receipt _
       (by simp)
 
-theorem replay_signed_returns (state : State) (language : LanguageDef)
+theorem replay_signed_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1918,7 +1918,7 @@ theorem replay_signed_returns (state : State) (language : LanguageDef)
     replay_signed_captured_returns [] state language rows admitted contexts plans subject receipts _
       (by simp)
 
-theorem validate_signed_completed_iff (state : State) (language : LanguageDef)
+theorem validate_signed_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1929,7 +1929,7 @@ theorem validate_signed_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (validate_signed_returns state language rows admitted contexts plans subject receipt) terminal answers input output
 
-theorem validate_signed_derivation_iff (state : State) (language : LanguageDef)
+theorem validate_signed_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1940,7 +1940,7 @@ theorem validate_signed_derivation_iff (state : State) (language : LanguageDef)
   pure_returns_derivation_iff program [] state state _ _
     (validate_signed_returns state language rows admitted contexts plans subject receipt) terminal answers input output
 
-theorem replay_signed_completed_iff (state : State) (language : LanguageDef)
+theorem replay_signed_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1951,7 +1951,7 @@ theorem replay_signed_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (replay_signed_returns state language rows admitted contexts plans subject receipts) terminal answers input output
 
-theorem replay_signed_derivation_iff (state : State) (language : LanguageDef)
+theorem replay_signed_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1964,7 +1964,7 @@ theorem replay_signed_derivation_iff (state : State) (language : LanguageDef)
 
 /-- A reversed edge is accepted only after validation of its original receipt,
 including its context, branch ordinals, bindings and both claimed targets. -/
-theorem validates_signed_receipt_iff (state : State) (language : LanguageDef)
+theorem validates_signed_receipt_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1981,7 +1981,7 @@ theorem validates_signed_receipt_iff (state : State) (language : LanguageDef)
 
 /-- Preservation and reflection of the checked finite signed route and its
 ordered receipt trace, with actual admitted intermediate subjects. -/
-theorem replays_signed_receipts_iff_route (state : State) (language : LanguageDef)
+theorem replays_signed_receipts_iff_route (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -1998,7 +1998,7 @@ theorem replays_signed_receipts_iff_route (state : State) (language : LanguageDe
   | some actual => simp [replayResultTerm, MatchAutomataBindingExecution.patternOptionTerm,
       InferenceCettaWire.encodePattern_injective.eq_iff, PatternPlan.erase_injective.eq_iff, eq_comm]
 
-theorem replays_signed_canonical_equivalence (state : State) (language : LanguageDef)
+theorem replays_signed_canonical_equivalence (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
@@ -2010,7 +2010,7 @@ theorem replays_signed_canonical_equivalence (state : State) (language : Languag
   obtain ⟨route, _⟩ := (replays_signed_receipts_iff_route state language rows admitted contexts (⟨compiled.plans, sourceViews⟩ : VariableEquationPlans) subject target receipts).mp accepted
   exact checkedSignedRoute_equivalent compiled route
 
-theorem after_signed_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem after_signed_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (admitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : VariableEquationPlans)
@@ -2030,7 +2030,7 @@ theorem after_signed_results_captured_returns (caller : Subst) (state : State) (
       receipts results firstOrder arguments captured
 
 private theorem signed_witnessed_body_returns (state : State) (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (language : LanguageDef) (types terms : Term)
+    (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -2057,7 +2057,7 @@ private theorem signed_witnessed_body_returns (state : State) (strategy : MeTTaI
 /-- Retained-source execution of the complete witnessed equation/direct-step
 composition. Equality certificates never create a directed rewrite permission. -/
 theorem signed_witnessed_reducts_captured_returns (caller : Subst) (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -2076,7 +2076,7 @@ theorem signed_witnessed_reducts_captured_returns (caller : Subst) (state : Stat
     (signed_witnessed_body_returns state strategy language types terms equationContexts contexts fields plans rows
       providerAdmitted viewAdmitted projected depth subject before after)
 
-def signedWitnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+def signedWitnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : List RulePlan)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (depth : Nat)
@@ -2087,7 +2087,7 @@ def signedWitnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy)
       .natural depth, InferenceCettaWire.encodePattern subject.erase, signedReceiptsTerm before, signedReceiptsTerm after]
 
 theorem signed_witnessed_reducts_returns (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -2103,7 +2103,7 @@ theorem signed_witnessed_reducts_returns (state : State)
       providerAdmitted viewAdmitted projected depth subject before after _ (by simp [applySubst, CettaWireAtom.encode])
 
 theorem signed_witnessed_reducts_completed_iff (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -2122,7 +2122,7 @@ theorem signed_witnessed_reducts_completed_iff (state : State)
       providerAdmitted viewAdmitted projected depth subject before after) terminal answers input output
 
 theorem signed_witnessed_reducts_derivation_iff (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -2143,7 +2143,7 @@ theorem signed_witnessed_reducts_derivation_iff (state : State)
 /-- A member of an actually completed witnessed frontier. The before and
 after certificates are inputs to that execution, with no equality oracle. -/
 def ObservesSignedWitnessedReduct (state : State) (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (language : LanguageDef) (types terms : Term)
+    (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : List RulePlan)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject target : PatternPlan)
@@ -2158,7 +2158,7 @@ the original directed step between them. This is exact for admitted signed
 witnesses; unrestricted canonical equivalence also requires representable
 intermediate subjects and receipts. -/
 theorem observes_signed_witnessed_iff_routes (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -2187,7 +2187,7 @@ theorem observes_signed_witnessed_iff_routes (state : State)
       providerAdmitted viewAdmitted projected depth subject before after state _ [] []).mpr ⟨rfl, rfl, rfl, rfl⟩, member⟩
 
 theorem observes_signed_witnessed_gslt_step (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term)
     (contexts fields : RewriteRule → Term) (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -2294,7 +2294,7 @@ theorem two_step_path_equivalent (state : State) :
 
 def groundPlan (name left right : String) : RulePlan :=
   ⟨name, [], [], atom left, atom right⟩
-def moduloLanguage : LanguageDef :=
+def moduloLanguage : LanguageDef.Source :=
   { name := "modulo", types := [], terms := [],
     equations := [equationOfPlan (groundPlan "ab" "a" "b"), equationOfPlan (groundPlan "cd" "c" "d")],
     rewrites := [(groundPlan "bc" "b" "c").erase, (groundPlan "bc" "b" "c").erase] }
@@ -2316,7 +2316,7 @@ private theorem moduloProjected : ∀ rule ∈ moduloLanguage.rewrites,
   simp only [moduloLanguage, List.mem_cons, List.not_mem_nil, or_false, or_self] at member
   subst rule
   rfl
-private theorem moduloBeforeChecked (language : LanguageDef) :
+private theorem moduloBeforeChecked (language : LanguageDef.Source) :
     validatePositionedReceipt? (providerEnv []) language moduloCompiled.plans (atom "a") moduloBefore =
       some (atom "b").erase := by
   have atomic : validateReceipt? (providerEnv []) language (variableEquationPlans moduloCompiled.plans (by decide +kernel)) (atom "a").erase
@@ -2328,7 +2328,7 @@ private theorem moduloBeforeChecked (language : LanguageDef) :
   simp only [moduloBefore] at localRead
   simp [validatePositionedReceipt?, moduloBefore, MeTTaILSubtermMatchAutomata.selectSite?,
     localRead, guard, Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill]
-private theorem moduloAfterChecked (language : LanguageDef) :
+private theorem moduloAfterChecked (language : LanguageDef.Source) :
     validatePositionedReceipt? (providerEnv []) language moduloCompiled.plans (atom "c") moduloAfter =
       some (atom "d").erase := by
   have atomic : validateReceipt? (providerEnv []) language (variableEquationPlans moduloCompiled.plans (by decide +kernel)) (atom "c").erase
@@ -2340,12 +2340,12 @@ private theorem moduloAfterChecked (language : LanguageDef) :
   simp only [moduloAfter] at localRead
   simp [validatePositionedReceipt?, moduloAfter, MeTTaILSubtermMatchAutomata.selectSite?,
     localRead, guard, Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill]
-private theorem moduloBeforeReplayed (language : LanguageDef) :
+private theorem moduloBeforeReplayed (language : LanguageDef.Source) :
     replayContextPath? (providerEnv []) language moduloCompiled.plans (atom "a") [moduloBefore] =
       some (atom "b") := by
   simp only [replayContextPath?, moduloBeforeChecked, Option.bind_eq_bind, Option.bind_some,
     compilePattern?_erase]
-private theorem moduloAfterReplayed (language : LanguageDef) :
+private theorem moduloAfterReplayed (language : LanguageDef.Source) :
     replayContextPath? (providerEnv []) language moduloCompiled.plans (atom "c") [moduloAfter] =
       some (atom "d") := by
   simp only [replayContextPath?, moduloAfterChecked, Option.bind_eq_bind, Option.bind_some,
@@ -2398,7 +2398,7 @@ theorem equation_only_does_not_authorize_reduction (state : State) (strategy : M
         1 (atom "a") [moduloBefore] [])) state (patternsValue []) := by
   have admitted : ContextualRuleExecution.languageAdmitted (directedView { moduloLanguage with rewrites := [] }) = true := by
     decide +kernel
-  have projected : ∀ rule ∈ ({ moduloLanguage with rewrites := [] } : LanguageDef).rewrites,
+  have projected : ∀ rule ∈ ({ moduloLanguage with rewrites := [] } : LanguageDef.Source).rewrites,
       ContextualRuleExecution.premisesTerm? rule.premises = some (moduloFields rule) := by simp
   have actual : witnessedReducts strategy (providerEnv []) { moduloLanguage with rewrites := [] } (variableEquationPlans moduloCompiled.plans (by decide +kernel))
       1 (atom "a") [moduloBefore] [] = [] := by
@@ -2568,7 +2568,7 @@ open RelationPremiseExecution (providerEnv)
 
 /-- Actual retained replay validates each independently acquired canonical
 receipt. State and external input/output remain exactly those of the pure run. -/
-theorem acquired_signed_route_returns (state : State) (language : LanguageDef)
+theorem acquired_signed_route_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (compiled : EquationProgram language.equations)
@@ -2587,7 +2587,7 @@ theorem acquired_signed_route_returns (state : State) (language : LanguageDef)
   simpa only [replayed, replayResultTerm, MatchAutomataBindingExecution.patternOptionTerm, Option.map_some] using
     replay_signed_returns state language rows providerAdmitted contexts (⟨compiled.plans, sourceViews⟩ : VariableEquationPlans) subject receipts
 
-theorem acquired_signed_route_derivation_iff (state : State) (language : LanguageDef)
+theorem acquired_signed_route_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (compiled : EquationProgram language.equations)
@@ -2611,7 +2611,7 @@ theorem acquired_signed_route_derivation_iff (state : State) (language : Languag
 
 /-- Completed source execution preserves and reflects independently authored
 canonical routes with checked intermediate syntax admission. -/
-theorem replays_some_signed_receipts_iff_admitted_canonical_route (state : State) (language : LanguageDef)
+theorem replays_some_signed_receipts_iff_admitted_canonical_route (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (compiled : EquationProgram language.equations)
@@ -2638,7 +2638,7 @@ theorem replays_some_signed_receipts_iff_admitted_canonical_route (state : State
 equivalent to canonical finite witnesses whose actual vertices are admitted.
 The middle step is the language's directed judgment, not oriented equality. -/
 theorem observes_some_signed_witnessed_iff_admitted_canonical_routes (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term)
     (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -2828,7 +2828,7 @@ private def frontierMatchesCases : SpaceSemantics.Cases :=
 private theorem frontier_matches_shape : (equation .frontierMatches).body = a "case" [v "matches",
     .expression (frontierMatchesCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
-private theorem frontier_matches_body_returns (state : State) (language : LanguageDef)
+private theorem frontier_matches_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan)
     (foundMatches : List MeTTaILSubtermMatchAutomata.BoundMatch) :
@@ -2937,7 +2937,7 @@ private theorem frontier_matches_body_returns (state : State) (language : Langua
 
 /-- Authored contextual instances are enumerated from the actual retained
 matcher positions; every instance keeps its physical and query occurrence. -/
-theorem frontier_matches_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem frontier_matches_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan)
     (foundMatches : List MeTTaILSubtermMatchAutomata.BoundMatch) (one two three four : Atom)
@@ -2960,7 +2960,7 @@ private theorem frontier_shape : (equation .frontier).body = a "case"
     [a "gslt:automata:top" [frontierPattern, v "subject"],
       .expression (frontierCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
-private theorem frontier_body_returns (state : State) (language : LanguageDef)
+private theorem frontier_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) :
     PureReturns program (environment .frontier [encoded (EquationExecution.equationsTerm contexts plans), rowsValue rows,
@@ -3002,7 +3002,7 @@ private theorem frontier_body_returns (state : State) (language : LanguageDef)
 
 /-- The actual source entry reconstructs the canonical complete contextual
 frontier through the retained matcher and atomic instance compiler. -/
-theorem frontier_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem frontier_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (one two three : Atom)
     (captured : [one, two, three].map (applySubst caller) =
@@ -3117,7 +3117,7 @@ private theorem signed_previous_template : PureData.Template program (a "Some" [
   simp only [List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl <;> exact .captured _
 
-private theorem find_signed_body_returns (state : State) (language : LanguageDef)
+private theorem find_signed_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject target : PatternPlan) :
     PureReturns program (environment .findSigned [encoded (EquationExecution.equationsTerm contexts plans), rowsValue rows,
@@ -3215,7 +3215,7 @@ private theorem find_signed_body_returns (state : State) (language : LanguageDef
 
 /-- Native signed acquisition first seeks a forward occurrence, then validates
 an original oriented witness at the supplied predecessor before reversing it. -/
-theorem find_signed_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem find_signed_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject target : PatternPlan) (one two three four : Atom)
     (captured : [one, two, three, four].map (applySubst caller) =
@@ -3250,7 +3250,7 @@ private theorem acquire_result_template : PureData.Template program acquireResul
   subst argument
   exact lcons_template "receipt" "receipts"
 
-private theorem acquire_body_returns (state : State) (language : LanguageDef)
+private theorem acquire_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan) :
     PureReturns program (environment .acquirePath [encoded (EquationExecution.equationsTerm contexts plans), rowsValue rows,
@@ -3332,7 +3332,7 @@ private theorem acquire_body_returns (state : State) (language : LanguageDef)
 
 /-- Actual native endpoint-list acquisition agrees exactly with deterministic
 canonical receipt acquisition, including a refused adjacency. -/
-theorem acquire_path_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem acquire_path_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan)
     (one two three four : Atom)
@@ -3353,14 +3353,14 @@ def acquirePathQueryTerm (contexts : Equation → Term) (plans : List RulePlan)
     providerRowsTerm rows, InferenceCettaWire.encodePattern subject.erase,
     InferenceCettaWire.encodePatterns (erasePatterns endpoints)]
 
-theorem acquire_path_returns (state : State) (language : LanguageDef)
+theorem acquire_path_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan) :
     PureReturns program [] state (encoded (acquirePathQueryTerm contexts plans rows subject endpoints)) state
       (encoded (encodeOption signedReceiptsTerm (acquireSignedPath? (providerEnv rows) language plans subject endpoints))) :=
   acquire_path_captured_returns [] state language rows contexts plans subject endpoints _ _ _ _ (by simp)
 
-theorem acquire_path_completed_iff (state : State) (language : LanguageDef)
+theorem acquire_path_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan)
     (terminal : State) (answers input output : List Atom) :
@@ -3371,7 +3371,7 @@ theorem acquire_path_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (acquire_path_returns state language rows contexts plans subject endpoints) terminal answers input output
 
-theorem acquire_path_derivation_iff (state : State) (language : LanguageDef)
+theorem acquire_path_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan)
     (terminal : State) (answers input output : List Atom) :
@@ -3385,7 +3385,7 @@ theorem acquire_path_derivation_iff (state : State) (language : LanguageDef)
 
 /-- Success is exactly the acquired ordered receipt list, rather than merely
 a target that some unrelated equation witness could have produced. -/
-theorem acquire_path_observes_iff (state : State) (language : LanguageDef)
+theorem acquire_path_observes_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan)
     (receipts : List SignedReceipt) :
@@ -3410,7 +3410,7 @@ theorem acquire_path_observes_iff (state : State) (language : LanguageDef)
 
 /-- Actual native acquisition preserves and reflects the independent canonical
 finite route judgment with the supplied, ordered intermediate endpoints. -/
-theorem acquire_path_observes_iff_canonical_route (state : State) (language : LanguageDef)
+theorem acquire_path_observes_iff_canonical_route (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -3434,7 +3434,7 @@ theorem acquire_path_observes_iff_canonical_route (state : State) (language : La
 
 /-- A successful native acquisition has the original equation-equivalence
 meaning. Equality is never added to the directed rewrite permission list. -/
-theorem observed_acquisition_equivalent (state : State) (language : LanguageDef)
+theorem observed_acquisition_equivalent (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -3450,7 +3450,7 @@ theorem observed_acquisition_equivalent (state : State) (language : LanguageDef)
 
 /-- Every canonical finite route in the admitted profile is acquired by the
 actual native program from its endpoint list and replays to its stated target. -/
-theorem native_canonical_route_acquisition (state : State) (language : LanguageDef)
+theorem native_canonical_route_acquisition (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (contexts : Equation → Term) (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -3576,7 +3576,7 @@ private theorem acquired_replay_shape : (equation .acquiredReplay).body = a "cas
     [a "gslt:equation-context:acquire-path" [v "equations", v "rows", v "subject", v "endpoints"],
       .expression (acquiredReplayCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
-private theorem acquired_replay_body_returns (state : State) (language : LanguageDef)
+private theorem acquired_replay_body_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan) :
@@ -3615,7 +3615,7 @@ private theorem acquired_replay_body_returns (state : State) (language : Languag
 
 /-- The actual source acquires and then replays the same receipt list. Its
 refusal concerns that supplied endpoint trace, not global inequivalence. -/
-theorem acquired_replay_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem acquired_replay_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan)
@@ -3631,7 +3631,7 @@ theorem acquired_replay_captured_returns (caller : Subst) (state : State) (langu
 /-- The shared stable post-frontier source filter acquires a continuation at
 each actual result. Its representability premise is earned by the directed
 executor's closure theorem in the combined source proof. -/
-theorem acquired_after_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef)
+theorem acquired_after_results_captured_returns (caller : Subst) (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (endpoints : List PatternPlan) (results : List Pattern)
@@ -3651,7 +3651,7 @@ theorem acquired_after_results_captured_returns (caller : Subst) (state : State)
       endpoints results firstOrder arguments captured
 
 private theorem acquired_witnessed_body_returns (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -3678,7 +3678,7 @@ private theorem acquired_witnessed_body_returns (state : State)
 directed child firing. Every contractum is first-order by the proved executor,
 not by assuming the final endpoints represent all intermediate subjects. -/
 theorem acquired_witnessed_reducts_captured_returns (caller : Subst) (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -3702,7 +3702,7 @@ def acquiredReplayQueryTerm (contexts : Equation → Term) (plans : List RulePla
   .application "gslt:equation-context:acquired-replay" [EquationExecution.equationsTerm contexts plans,
     providerRowsTerm rows, endpointTerm subject, encodeList endpointTerm endpoints]
 
-theorem acquired_replay_returns (state : State) (language : LanguageDef)
+theorem acquired_replay_returns (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan) :
@@ -3711,7 +3711,7 @@ theorem acquired_replay_returns (state : State) (language : LanguageDef)
   simpa only [acquiredReplayQueryTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
     acquired_replay_captured_returns [] state language rows providerAdmitted contexts plans subject endpoints _ (by simp)
 
-theorem acquired_replay_completed_iff (state : State) (language : LanguageDef)
+theorem acquired_replay_completed_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan)
@@ -3722,7 +3722,7 @@ theorem acquired_replay_completed_iff (state : State) (language : LanguageDef)
   pure_returns_completed_iff program [] state state _ _
     (acquired_replay_returns state language rows providerAdmitted contexts plans subject endpoints) terminal answers input output
 
-theorem acquired_replay_derivation_iff (state : State) (language : LanguageDef)
+theorem acquired_replay_derivation_iff (state : State) (language : LanguageDef.Source)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
     (contexts : Equation → Term) (plans : VariableEquationPlans) (subject : PatternPlan) (endpoints : List PatternPlan)
@@ -3733,7 +3733,7 @@ theorem acquired_replay_derivation_iff (state : State) (language : LanguageDef)
   pure_returns_derivation_iff program [] state state _ _
     (acquired_replay_returns state language rows providerAdmitted contexts plans subject endpoints) terminal answers input output
 
-def acquiredWitnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+def acquiredWitnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term) (plans : List RulePlan)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (depth : Nat)
     (subject : PatternPlan) (before after : List PatternPlan) : Term :=
@@ -3743,7 +3743,7 @@ def acquiredWitnessedQueryTerm (strategy : MeTTaILMatchAutomataExecution.Strateg
       .natural depth, endpointTerm subject, encodeList endpointTerm before, encodeList endpointTerm after]
 
 theorem acquired_witnessed_reducts_returns (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -3758,7 +3758,7 @@ theorem acquired_witnessed_reducts_returns (state : State)
       providerAdmitted viewAdmitted projected depth subject before after _ (by simp [applySubst, CettaWireAtom.encode])
 
 theorem acquired_witnessed_reducts_completed_iff (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -3776,7 +3776,7 @@ theorem acquired_witnessed_reducts_completed_iff (state : State)
       providerAdmitted viewAdmitted projected depth subject before after) terminal answers input output
 
 theorem acquired_witnessed_reducts_derivation_iff (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term) (plans : VariableEquationPlans)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
     (providerAdmitted : RuleTraceExecution.providerFirstOrder rows = true)
@@ -3796,7 +3796,7 @@ theorem acquired_witnessed_reducts_derivation_iff (state : State)
 /-- Membership in a completed acquired frontier at some finite premise depth.
 The endpoint traces are actual inputs; this observation adds no equation oracle. -/
 def ObservesAcquiredWitnessedReduct (state : State) (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (language : LanguageDef) (types terms : Term) (equationContexts : Equation → Term)
+    (language : LanguageDef.Source) (types terms : Term) (equationContexts : Equation → Term)
     (contexts fields : RewriteRule → Term) (plans : List RulePlan)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) (subject target : PatternPlan)
     (before after : List PatternPlan) : Prop :=
@@ -3809,7 +3809,7 @@ def ObservesAcquiredWitnessedReduct (state : State) (strategy : MeTTaILMatchAuto
 symmetric routes with the supplied endpoint traces, around one original
 directed firing. All vertices of these finite routes are admitted plans. -/
 theorem observes_acquired_witnessed_iff_canonical_routes (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term)
     (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -3843,7 +3843,7 @@ theorem observes_acquired_witnessed_iff_canonical_routes (state : State)
         ⟨rfl, rfl, rfl, rfl⟩, member⟩
 
 theorem observes_acquired_witnessed_gslt_step (state : State)
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef) (types terms : Term)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (language : LanguageDef.Source) (types terms : Term)
     (equationContexts : Equation → Term) (contexts fields : RewriteRule → Term)
     (compiled : EquationProgram language.equations)
     (sourceViews : ∀ plan ∈ compiled.plans, plan.variablePremises?.isSome = true)
@@ -3929,7 +3929,7 @@ theorem acquired_equation_only_does_not_authorize_reduction (state : State)
     PureReturns program [] state (encoded (acquiredWitnessedQueryTerm strategy { moduloLanguage with rewrites := [] }
       (.symbol "RetainedTypes") (.symbol "RetainedTerms") moduloEqContexts moduloContexts moduloFields (variableEquationPlans moduloCompiled.plans (by decide +kernel)) []
       1 (fixtureAtom "a") [fixtureAtom "b"] [])) state (patternsValue []) := by
-  let noDirected : LanguageDef := { moduloLanguage with rewrites := [] }
+  let noDirected : LanguageDef.Source := { moduloLanguage with rewrites := [] }
   let equations : EquationProgram noDirected.equations := ⟨(variableEquationPlans moduloCompiled.plans (by decide +kernel)), rfl⟩
   have admitted : ContextualRuleExecution.languageAdmitted (directedView noDirected) = true := by decide +kernel
   have projected : ∀ rule ∈ noDirected.rewrites,

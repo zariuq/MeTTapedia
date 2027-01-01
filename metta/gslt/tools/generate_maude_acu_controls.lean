@@ -27,20 +27,20 @@ open Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
 open Mettapedia.GSLT.LanguageDef.ModuleFormat
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL
 
-def spec (language : LanguageDef) : CompleteEmission.Spec :=
+def spec (language : LanguageDef.Source) : CompleteEmission.Spec :=
   ⟨ACUBagCompilation.plan language, [], .base "Marking", .canonical⟩
 
 def wrapper : String := ACUBagCompilation.wrapperName operation.declaration
 def bag (parts : List Maude.Term) : Pattern := ACUBagPresentation.pack wrapper parts
-def committed (language : LanguageDef) (state : Pattern) :=
+def committed (language : LanguageDef.Source) (state : Pattern) :=
   Complete.Normalized.commit (spec language).plan (spec language).mode state
-def search (language : LanguageDef) :=
+def search (language : LanguageDef.Source) :=
   Complete.Normalized.search (spec language).plan (spec language).bound (spec language).expected (spec language).mode
-def begun (language : LanguageDef) (state : Pattern) :=
+def begun (language : LanguageDef.Source) (state : Pattern) :=
   Mettapedia.Machines.ResumableSearchRunner.Machine.begin (search language) (committed language state)
-def advanced (language : LanguageDef) (state : Pattern) :=
+def advanced (language : LanguageDef.Source) (state : Pattern) :=
   Mettapedia.Machines.ResumableSearchRunner.Machine.advance (search language) 10 3000 (begun language state)
-def explored (language : LanguageDef) (state : Pattern) (work : Nat) :=
+def explored (language : LanguageDef.Source) (state : Pattern) (work : Nat) :=
   Complete.Explore.explore (search language) (committed language state) work
 
 structure Control where
@@ -90,7 +90,7 @@ def queryResults (querySpec : CompleteEmission.Spec) (sources : List Pattern) : 
     | _ => throw "query returned a malformed result"
   pure results
 
-def controls (language : LanguageDef) (querySpec : CompleteEmission.Spec)
+def controls (language : LanguageDef.Source) (querySpec : CompleteEmission.Spec)
     (solutions : List Pattern) (splitTicks : Nat) (midController finalController : CettaWire.Term)
     (control : Control) : String :=
   let plan := (CompletePlanWire.planTerm (spec language).plan [] [] (.base "Marking")).render

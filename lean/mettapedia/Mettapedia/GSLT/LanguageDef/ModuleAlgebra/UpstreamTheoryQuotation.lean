@@ -2,8 +2,8 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
 public meta import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
-public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
-public meta import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.Authoring
+public meta import Mettapedia.GSLT.LanguageDef.Authoring
 public meta import Lean
 
 /-!
@@ -55,48 +55,47 @@ def exportCodec : ExactDeclarationCodec String String where
   decode_encode := fun _ => rfl
   encode_decode := fun _ => rfl
 
-def exportLayer : CompositionalLayer LanguageDef :=
-  CompositionalLayer.ofCodec LanguageDef exportCodec
+def exportLayer : CompositionalLayer LanguageDef.Source :=
+  CompositionalLayer.ofCodec LanguageDef.Source exportCodec
 
-abbrev QuotedTheory := ExtendedLanguageDef exportLayer
+abbrev QuotedTheory := LanguageDef exportLayer
 
-def ofCore (language : LanguageDef) (exports : List String) : QuotedTheory where
-  toLanguageDef := language
-  extension := exports
+def ofCore (language : LanguageDef.Source) (exports : List String) : QuotedTheory :=
+  ⟨language, exports⟩
 
 def exportedNames (theory : QuotedTheory) : List String := theory.extension
 
 /-- Simple exported names must name actual declared sorts. -/
 def exportsValid (theory : QuotedTheory) : Bool :=
-  theory.extension.all (fun exported => theory.typeNames.contains exported)
+  theory.extension.all (fun exported => theory.base.typeNames.contains exported)
 
 def admit? (theory : QuotedTheory) : Option QuotedTheory :=
-  if theory.validate.isEmpty && exportsValid theory then some theory else none
+  if theory.base.validate.isEmpty && exportsValid theory then some theory else none
 
 theorem admit_isSome_iff (theory : QuotedTheory) :
-    (admit? theory).isSome = true ↔ theory.validate.isEmpty = true ∧ exportsValid theory = true := by
+    (admit? theory).isSome = true ↔ theory.base.validate.isEmpty = true ∧ exportsValid theory = true := by
   simp [admit?, Bool.and_eq_true]
 
 /-- Independent fragments are assembled once; this is not the shared-origin
 join of complete inherited theories. Export order is retained. -/
 def assemble (langName : String) (fragments : List QuotedTheory) : QuotedTheory :=
-  ofCore (NativeAuthoring.assemble langName (fragments.map (·.toLanguageDef)))
+  ofCore (NativeAuthoring.assemble langName (fragments.map (·.base)))
     (fragments.flatMap exportedNames)
 
 theorem assemble_core (langName : String) (fragments : List QuotedTheory) :
-    (assemble langName fragments).toLanguageDef =
-      NativeAuthoring.assemble langName (fragments.map (·.toLanguageDef)) := rfl
+    (assemble langName fragments).base =
+      NativeAuthoring.assemble langName (fragments.map (·.base)) := rfl
 
 theorem assemble_exports (langName : String) (fragments : List QuotedTheory) :
     (assemble langName fragments).extension = fragments.flatMap exportedNames := rfl
 
 def changeNotation (tokens : String ≃ String) (theory : QuotedTheory) : QuotedTheory :=
-  ofCore (Parsing.GrammarPresentationTransport.mapLanguage tokens theory.toLanguageDef)
+  ofCore (Parsing.GrammarPresentationTransport.mapLanguage tokens theory.base)
     theory.extension
 
 @[simp] theorem changeNotation_core (tokens : String ≃ String) (theory : QuotedTheory) :
-    (changeNotation tokens theory).toLanguageDef =
-      Parsing.GrammarPresentationTransport.mapLanguage tokens theory.toLanguageDef := rfl
+    (changeNotation tokens theory).base =
+      Parsing.GrammarPresentationTransport.mapLanguage tokens theory.base := rfl
 
 @[simp] theorem changeNotation_exports (tokens : String ≃ String) (theory : QuotedTheory) :
     exportedNames (changeNotation tokens theory) = exportedNames theory := rfl
@@ -107,11 +106,11 @@ theorem changeNotation_assemble (tokens : String ≃ String) (langName : String)
       assemble langName (fragments.map (changeNotation tokens)) := by
   change ofCore
       (Parsing.GrammarPresentationTransport.mapLanguage tokens
-        (NativeAuthoring.assemble langName (fragments.map (·.toLanguageDef))))
+        (NativeAuthoring.assemble langName (fragments.map (·.base))))
       (fragments.flatMap exportedNames) =
     ofCore
       (NativeAuthoring.assemble langName
-        ((fragments.map (changeNotation tokens)).map (·.toLanguageDef)))
+        ((fragments.map (changeNotation tokens)).map (·.base)))
       ((fragments.map (changeNotation tokens)).flatMap exportedNames)
   apply congrArg₂ ofCore
   · rw [NativeAuthoring.mapLanguage_assemble]
@@ -120,7 +119,7 @@ theorem changeNotation_assemble (tokens : String ≃ String) (langName : String)
   · simp only [List.flatMap_map, changeNotation_exports]
 
 theorem export_quote_exact (theory : QuotedTheory) :
-    exportLayer.elaborate theory.toLanguageDef theory.authoredSource = some theory.extension :=
+    exportLayer.elaborate theory.base theory.authoredSource = some theory.extension :=
   theory.elaborate_authoredSource
 
 /-! ## Quotation syntax, reusing all existing term and binding macros -/

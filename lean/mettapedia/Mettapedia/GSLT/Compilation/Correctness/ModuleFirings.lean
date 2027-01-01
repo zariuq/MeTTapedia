@@ -66,13 +66,13 @@ theorem reading_iff (a : Annotated) (r : Reading a.language) :
 
 /-- A trace names a formation for each visit. For a module those
 formations also realize the constructors written at the source. -/
-def retains (e : Entry) {l : LanguageDef} (r : Reading l) (ids : List r.Selection) : Bool :=
+def retains (e : Entry) {l : LanguageDef.Source} (r : Reading l) (ids : List r.Selection) : Bool :=
   ids.all fun k => e.retainsAt l k.position.val k.annotations.collections
 
-def Respects (e : Entry) {l : LanguageDef} (r : Reading l) (ids : List r.Selection) : Prop :=
+def Respects (e : Entry) {l : LanguageDef.Source} (r : Reading l) (ids : List r.Selection) : Prop :=
   ∀ k ∈ ids, e.RespectsAt l k.position.val k.annotations.collections
 
-theorem retains_iff (e : Entry) {l : LanguageDef} (r : Reading l) (ids : List r.Selection) :
+theorem retains_iff (e : Entry) {l : LanguageDef.Source} (r : Reading l) (ids : List r.Selection) :
     e.retains r ids ↔ e.Respects r ids := by
   simp only [retains,Respects,List.all_eq_true,retainsAt_iff]
 

@@ -253,7 +253,7 @@ theorem fold_iff (rep : Represents M e kind) (b : Base) (i : I b)
 /-- To compare an authored grammar, it suffices to check its ordinary
 unquotiented reading. All permutation and duplicate laws then follow. -/
 def closedEquiv (rep : Represents M e kind) (b : Base) (i : I b)
-    {language : LanguageDef} {sort : String}
+    {language : LanguageDef.Source} {sort : String}
     (fragment : ∀ rule ∈ language.terms, FragmentRule rule)
     (labels : (language.terms.map (·.label)).Nodup) (bare : UniqueBare language)
     (objects : Public P field b i → ClosedObject language sort)

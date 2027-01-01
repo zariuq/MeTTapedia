@@ -100,7 +100,7 @@ theorem sharp_apart_iff {first second : Pattern} : sharp.Apart first second ↔ 
 
 section Language
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {signature : List (String × Nat)} {kind : CollType}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {signature : List (String × Nat)} {kind : CollType}
 
 /-- **The language derives disequality exactly where the sharp observer finds a distinction.** -/
 theorem derives_unequal_iff_sharp_apart (rules : ∀ rule ∈ disequalityRules signature, rule ∈ language.rewrites)
@@ -165,7 +165,7 @@ end Keyed
 
 section Language
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {signature : List (String × Nat)} {kind : CollType}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {signature : List (String × Nat)} {kind : CollType}
   {K : Type v} [DecidableEq K]
 
 /-- **An index keyed injectively misses exactly the non-members the language derives**, as a prefix trie of the

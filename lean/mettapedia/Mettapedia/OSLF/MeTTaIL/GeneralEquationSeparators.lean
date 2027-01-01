@@ -32,7 +32,7 @@ def unitEquation : Equation where
   right := .apply "Parallel" [.fvar "P", .apply "Zero" []]
   bindings := some {dependencies := [("P", [])]}
 
-def unitLanguage : LanguageDef where
+def unitLanguage : LanguageDef.Source where
   name := "UnitExpansion"
   types := [TypeDecl.plain "Proc"]
   terms := [

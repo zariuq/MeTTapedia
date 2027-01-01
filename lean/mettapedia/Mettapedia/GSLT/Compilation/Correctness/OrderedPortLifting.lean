@@ -96,9 +96,9 @@ def arguments (d : Nat) (outer : Surround) (left : List Pattern) : List Pattern 
       (arguments d outer (left ++ [next]) ts)
 end
 
-variable {E : RelationEnv} {L : LanguageDef}
+variable {E : RelationEnv} {L : LanguageDef.Source}
 
-def Supplied (E : RelationEnv) (L : LanguageDef) (ps : Uses) :=
+def Supplied (E : RelationEnv) (L : LanguageDef.Source) (ps : Uses) :=
   ∀ p ∈ ps, Proof.verify E L (.conv
     (Substitution.liftBVars 0 p.1 (σ p.2)) (Substitution.liftBVars 0 p.1 (τ p.2)))
     (proofs p.1 p.2)

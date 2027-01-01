@@ -62,7 +62,7 @@ def evaluateRule (operation relation : String) : RewriteRule := {
 
 /-- The operational exact-integer source language used by the first
 GSLT-to-GSLT compiler theorem. -/
-def exactArithmetic : LanguageDef := {
+def exactArithmetic : LanguageDef.Source := {
   name := "ExactArithmetic"
   types := [
     { name := "Integer", carrier := .builtinInt },

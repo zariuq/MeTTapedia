@@ -358,7 +358,7 @@ def contextualRewrite : RewriteRule where
     [.fvar "left", .fvar "focus", .fvar "right"]
   right := .fvar "focus"
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "contextual-modal-signature-source"
     types := [termType]
     terms := [ternaryTerm]
@@ -366,7 +366,7 @@ def sourceLanguage : LanguageDef :=
     rewrites := [contextualRewrite] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
   case hconstructors => decide
@@ -379,16 +379,16 @@ theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
     change List.Mem rewrite [contextualRewrite] at membership
     have equality := List.mem_singleton.mp membership
     subst rewrite
-    dsimp only [LanguageDef.validateRewrite, sourceLanguage, contextualRewrite]
+    dsimp only [LanguageDef.Source.validateRewrite, sourceLanguage, contextualRewrite]
     simp only [List.flatMap_nil]
     simp [
-      ternaryTerm, termType, LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      ternaryTerm, termType, LanguageDef.Source.validatePatternConstructors,
+      LanguageDef.Source.validateRulePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain]
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
+      Pattern.isWellScopedListAt, LanguageDef.Source.typeNames, TypeDecl.plain]
+    apply LanguageDef.Source.validateTypeExpr_eq_nil_of_baseNames
     intro name nameMembership
     simpa [TypeExpr.baseNames] using nameMembership
 

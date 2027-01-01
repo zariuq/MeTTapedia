@@ -32,7 +32,7 @@ def conjunctiveOnly : ConnectiveFragment :=
 
 /-- Every formed question of this chosen fragment holds at every state. The
 proof ranges over the independent formation derivation, not a hand formula list. -/
-theorem conjunctive_questions_hold {language : LanguageDef}
+theorem conjunctive_questions_hold {language : LanguageDef.Source}
     {atomSort : Nat → Option TypeExpr} {expected : TypeExpr} {formula : Formula}
     (formed : Formed language atomSort conjunctiveOnly expected formula)
     (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (bound : List TypeExpr)

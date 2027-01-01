@@ -191,7 +191,7 @@ def check_event(event, root, history, chunks, prefix, signature=None):
     expected = []
     if history:
         data = (
-            WORKSPACE / "hyperon/cetta-megalodon-source-20261104/native/hol_light/hol_std_data.inc"
+            WORKSPACE / "hyperon/lean-arena/native/hol_light/hol_std_data.inc"
         ).read_text()
         block = data.split("hol_std_axioms[3] = {", 1)[1].split("};", 1)[0]
         expected = [
@@ -543,7 +543,7 @@ def main():
     }
     parser.add_argument("--case", choices=cases, default="wrap-lams")
     parser.add_argument(
-        "--cetta", type=Path, default=WORKSPACE / "hyperon/cetta-megalodon-source-20261104/cetta"
+        "--cetta", type=Path, default=WORKSPACE / "hyperon/lean-arena/cetta"
     )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(

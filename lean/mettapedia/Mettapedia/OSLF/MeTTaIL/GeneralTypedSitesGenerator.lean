@@ -24,7 +24,7 @@ open _root_.Mettapedia.OSLF.MeTTaIL.Syntax DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
-def generate (language : LanguageDef) (free : FreeTypeContext)
+def generate (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) : List SiteData :=
   if permissions.enabled = true ∧ isObjectPattern source = true ∧
@@ -81,7 +81,7 @@ decreasing_by
 
 /-- Changing unused free-context entries preserves the complete ordered site
 list, including repeated authored typing alternatives and physical positions. -/
-theorem generate_congr_free (language : LanguageDef) (first second : FreeTypeContext)
+theorem generate_congr_free (language : LanguageDef.Source) (first second : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern)
     (agreement : ∀ name ∈ source.freeFvarNames, first name = second name) :
@@ -187,7 +187,7 @@ decreasing_by
 
 /-- A finite input snapshot containing all free names of the source produces
 exactly the original ordered occurrence list. -/
-theorem generate_snapshot (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_snapshot (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (footprint : List String)
     (covers : ∀ name ∈ source.freeFvarNames, name ∈ footprint) :
@@ -214,7 +214,7 @@ private theorem attached_position_mem {α : Type} {elements : List α} {element 
   rw [List.getElem?_attach]
   simp [selected]
 
-private theorem licensed_checked {language : LanguageDef} {free : FreeTypeContext}
+private theorem licensed_checked {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :
@@ -223,7 +223,7 @@ private theorem licensed_checked {language : LanguageDef} {free : FreeTypeContex
   ⟨licensed.enabled, licensed.source_object,
     checkHasType_complete_of_object licensed.source_typed licensed.source_object⟩
 
-theorem generate_sound (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_sound (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (site : SiteData)
     (member : site ∈ generate language free permissions bound expected source) :
@@ -348,12 +348,12 @@ decreasing_by
 
 -- Generate the recursive equations here so clients share the same declarations.
 attribute [local simp] generate in
-theorem generate_stopped (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_stopped (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) :
     generate language free .stopped bound expected source = [] := by
   simp [generate.eq_def, OperationalPermissions.stopped]
 
-theorem generate_rootOnly (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_rootOnly (language : LanguageDef.Source) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) :
     generate language free .rootOnly bound expected source =
       if isObjectPattern source = true ∧ checkHasType language free bound source expected = true
@@ -374,7 +374,7 @@ theorem generate_rootOnly (language : LanguageDef) (free : FreeTypeContext)
 
 /-- No typing determinism or caller-supplied completeness hypothesis is used.
 Every independently licensed typing descent is emitted by the algorithm. -/
-theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
+theorem generate_complete {language : LanguageDef.Source} {free : FreeTypeContext}
     {permissions : OperationalPermissions} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} {site : SiteData}
     (licensed : Licensed language free permissions bound expected source site) :
@@ -457,7 +457,7 @@ theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Exact grammar-driven occurrence coverage for arbitrary object-term size
 and binder depth, including every retained typing alternative. -/
-theorem generate_spec (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_spec (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr)
     (source : Pattern) (site : SiteData) :
     site ∈ generate language free permissions bound expected source ↔
@@ -467,7 +467,7 @@ theorem generate_spec (language : LanguageDef) (free : FreeTypeContext)
 /-- Coverage also holds against the previously defined typed zipper judgment,
 with exact binder sorts and focus type. The existential preserves every
 authored declaration alternative that justifies this typed occurrence. -/
-theorem generate_typedAt_iff (language : LanguageDef) (free : FreeTypeContext)
+theorem generate_typedAt_iff (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound focusBound : List TypeExpr)
     (expected focusType : TypeExpr) (focus : Pattern) (context : OneHoleContext) :
     (∃ site ∈ generate language free permissions bound expected (context.fill focus),
@@ -485,14 +485,14 @@ theorem generate_typedAt_iff (language : LanguageDef) (free : FreeTypeContext)
     obtain ⟨site, licensed, equalities⟩ := typedAt_licensed typed object permitted
     exact ⟨site, generate_complete licensed, equalities⟩
 
-def generatedPermissions (language : LanguageDef) (free : FreeTypeContext)
+def generatedPermissions (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) : List OneHoleContext :=
   (generate language free permissions bound expected source).map SiteData.context
 
 /-- The legacy typed execution interface is populated from the proved
 generator. Its finite context list is computed, rather than supplied by a caller. -/
-def asExecutionSite (language : LanguageDef) (free : FreeTypeContext)
+def asExecutionSite (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) (site : SiteData)
     (member : site ∈ generate language free permissions bound expected source) :
@@ -506,7 +506,7 @@ def asExecutionSite (language : LanguageDef) (free : FreeTypeContext)
   source_eq := (generate_sound language free permissions bound expected source site member).source_eq
   typed := (generate_sound language free permissions bound expected source site member).typedAt
 
-def executionSites (language : LanguageDef) (free : FreeTypeContext)
+def executionSites (language : LanguageDef.Source) (free : FreeTypeContext)
     (permissions : OperationalPermissions) (bound : List TypeExpr)
     (expected : TypeExpr) (source : Pattern) :
     List (TypedContextualEquationExecution.Site language free bound expected

@@ -57,7 +57,7 @@ open Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles
 subject**: it binds the answer variable, in front of the bindings, to each
 pattern of a list computed from the two, and changes nothing else. -/
 def AnswersRunBy (base : BasePremiseEvaluator) (answers : Pattern → Pattern → List Pattern) : Prop :=
-  ∀ (lang : LanguageDef) (bindings : Bindings),
+  ∀ (lang : LanguageDef.Source) (bindings : Bindings),
     base lang bindings runPremise =
       (answers (applyBindings bindings (.fvar "space"))
         (applyBindings bindings (.fvar "subject"))).map fun result => ("answer", result) :: bindings
@@ -107,7 +107,7 @@ theorem clearingEvaluator_not_answersRunBy (answers : Pattern → Pattern → Li
 /-! ## The steps of a run -/
 
 /-- **A run steps to the run of each answer**, in the same space. -/
-theorem step_of_answer {lang : LanguageDef} (rules : lang.rewrites = probeWithRun.rewrites)
+theorem step_of_answer {lang : LanguageDef.Source} (rules : lang.rewrites = probeWithRun.rewrites)
     {base : BasePremiseEvaluator} {answers : Pattern → Pattern → List Pattern}
     (byRun : AnswersRunBy base answers) {space subject result : Pattern}
     (found : result ∈ answers space subject) :
@@ -132,7 +132,7 @@ theorem step_of_answer {lang : LanguageDef} (rules : lang.rewrites = probeWithRu
 
 /-- **A step out of a pattern that contracts to a run is the step to the run
 of an answer**, in the same space. -/
-theorem answered_step_inv {lang : LanguageDef} (rules : lang.rewrites = probeWithRun.rewrites)
+theorem answered_step_inv {lang : LanguageDef.Source} (rules : lang.rewrites = probeWithRun.rewrites)
     {base : BasePremiseEvaluator} {answers : Pattern → Pattern → List Pattern}
     (byRun : AnswersRunBy base answers) {redex contractum : Pattern}
     (runHead : head? (contract redex) = some "prime-run")
@@ -154,7 +154,7 @@ theorem answered_step_inv {lang : LanguageDef} (rules : lang.rewrites = probeWit
 /-- **The evaluator of a function respects the static equivalence when the
 function reads the space and the subject up to it**: spaces and subjects with
 the same contractions get answers with the same contractions. -/
-theorem runEvaluator_respectsStatics {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem runEvaluator_respectsStatics {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) {answers : Pattern → Pattern → List Pattern}
     (reads : ∀ space subject otherSpace otherSubject, contract space = contract otherSpace →
       contract subject = contract otherSubject →
@@ -188,7 +188,7 @@ theorem runEvaluator_respectsStatics {lang : LanguageDef} (only : QuoteDropOnly 
     exact List.mem_map.mpr ⟨other, otherFound, rfl⟩
 
 /-- **Positive**: a function that contracts what it reads. -/
-theorem runEvaluator_contracting_respectsStatics {lang : LanguageDef} (only : QuoteDropOnly lang)
+theorem runEvaluator_contracting_respectsStatics {lang : LanguageDef.Source} (only : QuoteDropOnly lang)
     (rules : lang.rewrites = probeWithRun.rewrites) (inner : Pattern → Pattern → List Pattern) :
     RespectsStatics (runEvaluator fun space subject => inner (contract space) (contract subject))
       lang :=

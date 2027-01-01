@@ -58,7 +58,7 @@ def Point.wire {p : Program} (n : Layout) (k : Pattern) : Point p → Pattern
   | .input s t _ => .apply (n.eval s) [t,k]
   | .operands c => c.wire n k
 
-private theorem realize_from {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
+private theorem realize_from {p : Program} {n : Layout} {l : LanguageDef.Source} {guest target : Engine.RelationEnv}
     (ok : executionCheck p n l = true) (preserves : Preserves p guest) {job events v}
     (run : Evaluates (p.code.strategy p.language guest) job events v) :
     ∀ point : Point p, point.job = job → ∀ k,
@@ -129,7 +129,7 @@ private theorem realize_from {p : Program} {n : Layout} {l : LanguageDef} {guest
         rw [c.focused todo n k]
         exact childPath.trans (advance.reachable.trans tail)
 
-theorem evaluation_returns {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
+theorem evaluation_returns {p : Program} {n : Layout} {l : LanguageDef.Source} {guest target : Engine.RelationEnv}
     (ok : executionCheck p n l = true) (preserves : Preserves p guest) {sort t w v}
     (typed : Object p.language sort t) (run : Evaluates (p.code.strategy p.language guest) (.eval t) w v) (outer : Pattern) :
     Object p.language sort v ∧ Relation.ReflTransGen (Fixed.Step target l)

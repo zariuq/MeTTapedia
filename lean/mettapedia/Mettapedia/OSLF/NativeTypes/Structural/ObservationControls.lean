@@ -30,7 +30,7 @@ open Mettapedia.OSLF.NativeTypes.Generation
 open Mettapedia.OSLF.NativeTypes.Structural
 open GeneralOccurrenceFrontier
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "InertObservations"
   types := [TypeDecl.plain "Value"]
   terms := [

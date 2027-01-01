@@ -78,21 +78,22 @@ def presentations : List (String × Except String FileInput) :=
    ("TinyML", moduleInput TinyML.library TinyML.module none),
    ("Wrapped", moduleInput WrappedAsWritten.library WrappedAsWritten.module none)]
 
-def languageOf (input : FileInput) : LanguageDef :=
+def languageOf (input : FileInput) : LanguageDef.Source :=
   match input with
-  | .ordinary lang | .observation lang => lang
+  | .ordinary reading => reading.presentation
+  | .observation lang => lang
 
 /-- Rule name and the capture, premise, output-depth and matching tests. -/
 abbrev Failure := String × Bool × Bool × Bool × Bool
 
-def failures (lang : LanguageDef) : List Failure :=
+def failures (lang : LanguageDef.Source) : List Failure :=
   (lang.rewrites.filter (fun r => !ReferenceStep.ruleAligned r)).map fun r =>
     (r.name, ReferenceStep.readsByCapture r,
       r.premises.all (ReferenceStep.premiseAligned (ReferenceStep.captureSites r)),
       ReferenceStep.extraNotDeeper r.left (ReferenceStep.extraSites r) 0 r.right,
       ReferenceStep.leftByCapture r)
 
-theorem ordered_agreement (lang : LanguageDef) (empty : failures lang = [])
+theorem ordered_agreement (lang : LanguageDef.Source) (empty : failures lang = [])
     (base : ContextualStep.BasePremiseEvaluator) (fuel : ℕ) (subject : Pattern) :
     ScopedReduction.rewriteAt base lang fuel subject = ContextualStep.rewriteAt base lang fuel subject := by
   apply ScopedReduction.rewriteAt_eq_of_aligned
@@ -105,7 +106,7 @@ theorem ordered_agreement (lang : LanguageDef) (empty : failures lang = [])
     cases listed
   · rfl
 
-def coverage (read : LanguageDef → LanguageDef) :
+def coverage (read : LanguageDef.Source → LanguageDef.Source) :
     Except String (ℕ × ℕ × List (String × List Failure)) := do
   let files : List (String × ℕ × List Failure) ← presentations.mapM fun (file,loaded) => do
     let lang := read (languageOf (← loaded))

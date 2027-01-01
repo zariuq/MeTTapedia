@@ -17,9 +17,9 @@ open LanguageDef.WellSorted
 open LanguageDef.SortedRewriting
 open LanguageDef.SchemaSortInference
 open LanguageDef.EquationSortInference
-open LanguageDef (validateTypeExpr)
+open LanguageDef.Source (validateTypeExpr)
 
-private theorem argument_sorts (l : LanguageDef) (bs : List TypeExpr) (xs : List Pattern)
+private theorem argument_sorts (l : LanguageDef.Source) (bs : List TypeExpr) (xs : List Pattern)
     (children : ∀ x ∈ xs, ∀ t : TypeExpr, t.baseNames ⊆ l.typeNames →
       ∀ o ∈ occurrences l bs t x, o.sort.baseNames ⊆ l.typeNames) :
     ∀ ps, (∀ p ∈ ps, ∃ n ty, p = TermParam.simple n (.base ty) ∧ ty ∈ l.typeNames) →
@@ -37,7 +37,7 @@ private theorem argument_sorts (l : LanguageDef) (bs : List TypeExpr) (xs : List
       · exact children x List.mem_cons_self (.base ty) (by simpa [TypeExpr.baseNames] using h) o first
       · exact ih (fun y mem => children y (List.mem_cons_of_mem _ mem)) tail (fun p mem => psKnown p (List.mem_cons_of_mem _ mem)) o later
 
-private theorem occurrence_sorts (l : LanguageDef) (valid : l.validate = []) (base : BaseGrammar l)
+private theorem occurrence_sorts (l : LanguageDef.Source) (valid : l.validate = []) (base : BaseGrammar l)
     (bs : List TypeExpr) {p : Pattern} (ordinary : FirstOrder p) :
     ∀ t : TypeExpr, t.baseNames ⊆ l.typeNames → ∀ o ∈ occurrences l bs t p, o.sort.baseNames ⊆ l.typeNames := by
   induction ordinary with
@@ -52,18 +52,18 @@ private theorem occurrence_sorts (l : LanguageDef) (valid : l.validate = []) (ba
       apply argument_sorts l bs xs ih g.params _ o mem
       intro p inPs
       obtain ⟨n,ty,rfl⟩ := base g inside p inPs
-      exact ⟨n,ty,rfl,LanguageDef.termParam_baseName_mem_of_validate_eq_nil l valid g inside _ inPs ty (by simp [TermParam.typeExpr,TypeExpr.baseNames])⟩
+      exact ⟨n,ty,rfl,LanguageDef.Source.termParam_baseName_mem_of_validate_eq_nil l valid g inside _ inPs ty (by simp [TermParam.typeExpr,TypeExpr.baseNames])⟩
     · cases mem
 
-private theorem inferred_declared {l : LanguageDef} (valid : l.validate = []) (base : BaseGrammar l) {r : RewriteRule}
+private theorem inferred_declared {l : LanguageDef.Source} (valid : l.validate = []) (base : BaseGrammar l) {r : RewriteRule}
     (mem : r ∈ l.rewrites) (a : FirstOrder r.left) (b : FirstOrder r.right) (t : TypeExpr) (names : t.baseNames ⊆ l.typeNames) :
     ∀ e ∈ positionContext l t r, e.2.baseNames ⊆ l.typeNames := by
-  have old := LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil l valid r mem
-  simp only [LanguageDef.validateRewrite,List.append_eq_nil_iff] at old
+  have old := LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil l valid r mem
+  simp only [LanguageDef.Source.validateRewrite,List.append_eq_nil_iff] at old
   intro e member
   rcases List.mem_append.mp member with initial | added
   · have good := List.flatMap_eq_nil_iff.mp old.1.1.1.1.1 e initial
-    exact (LanguageDef.validateTypeExpr_eq_nil_iff ..).mp good
+    exact (LanguageDef.Source.validateTypeExpr_eq_nil_iff ..).mp good
   · obtain ⟨n,ty⟩ := e
     have lookup := ((FreeTypeContext.entriesOn_mem_iff _ _ n ty).mp added).2
     split at lookup
@@ -73,17 +73,17 @@ private theorem inferred_declared {l : LanguageDef} (valid : l.validate = []) (b
       · exact occurrence_sorts l valid base [] a t names o left
       · exact occurrence_sorts l valid base [] b t names o right
 
-private theorem changed_context {l : LanguageDef} (valid : l.validate = []) {r : RewriteRule}
+private theorem changed_context {l : LanguageDef.Source} (valid : l.validate = []) {r : RewriteRule}
     (mem : r ∈ l.rewrites) {ctx : List (String × TypeExpr)} (types : ∀ e ∈ ctx, e.2.baseNames ⊆ l.typeNames)
     (extendsNames : r.typeContext ⊆ ctx)
     (used : ∀ e ∈ ctx, e.1 ∈ r.left.freeFvarNames) :
-    LanguageDef.validateRewrite l {r with typeContext := ctx} = [] := by
-  have original := LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil l valid r mem
-  simp only [LanguageDef.validateRewrite,List.append_eq_nil_iff] at original ⊢
+    LanguageDef.Source.validateRewrite l {r with typeContext := ctx} = [] := by
+  have original := LanguageDef.Source.validateRewrite_eq_nil_of_validate_eq_nil l valid r mem
+  simp only [LanguageDef.Source.validateRewrite,List.append_eq_nil_iff] at original ⊢
   refine ⟨⟨⟨⟨⟨?_,original.1.1.1.1.2⟩,original.1.1.1.2⟩,original.1.1.2⟩,original.1.2⟩,?_⟩
-  · exact List.flatMap_eq_nil_iff.mpr (fun e inside => (LanguageDef.validateTypeExpr_eq_nil_iff ..).mpr (types e inside))
+  · exact List.flatMap_eq_nil_iff.mpr (fun e inside => (LanguageDef.Source.validateTypeExpr_eq_nil_iff ..).mpr (types e inside))
   · have wild := original.2
-    simp only [LanguageDef.validateRulePatterns,List.append_eq_nil_iff] at wild ⊢
+    simp only [LanguageDef.Source.validateRulePatterns,List.append_eq_nil_iff] at wild ⊢
     refine ⟨⟨⟨⟨wild.1.1.1.1,?_⟩,wild.1.1.2⟩,?_⟩,wild.2⟩
     · apply List.flatMap_eq_nil_iff.mpr
       intro x inside
@@ -99,21 +99,21 @@ private theorem changed_context {l : LanguageDef} (valid : l.validate = []) {r :
           rfl
     · apply List.filterMap_eq_nil_iff.mpr
       intro e inside
-      simp [LanguageDef.patternFvarNames,used e inside]
+      simp [LanguageDef.Source.patternFvarNames,used e inside]
 
 /-- Every variable sort added from the actual typed positions is already a
 declared sort. Completed variable declarations preserve validation. -/
-theorem valid_positions (l : LanguageDef) (valid : l.validate = []) (base : BaseGrammar l)
+theorem valid_positions (l : LanguageDef.Source) (valid : l.validate = []) (base : BaseGrammar l)
     (fo : FirstOrderRows l) (t : TypeExpr) (declared : t.baseNames ⊆ l.typeNames)
     (bound : ∀ r ∈ l.rewrites, (r.typeContext.map Prod.fst).Nodup ∧ r.typeContext.map Prod.fst ⊆ r.left.freeFvarNames ∧
       r.right.freeFvarNames ⊆ r.left.freeFvarNames) : (typeRows l (positionContext l t)).validate = [] := by
   let result := typeRows l (positionContext l t)
   have names : (result.rewrites.map RewriteRule.name) = l.rewrites.map RewriteRule.name := by simp [result,typeRows,List.map_map,Function.comp_def]
-  apply LanguageDef.validate_eq_nil_of_rows result (LanguageDef.typeNames_nodup_of_validate_eq_nil l valid)
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil l valid) (LanguageDef.equationNames_nodup_of_validate_eq_nil l valid)
-    (names ▸ LanguageDef.rewriteNames_nodup_of_validate_eq_nil l valid)
-  · exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil l valid
-  · exact LanguageDef.validateEquation_eq_nil_of_validate_eq_nil l valid
+  apply LanguageDef.Source.validate_eq_nil_of_rows result (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil l valid)
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil l valid) (LanguageDef.Source.equationNames_nodup_of_validate_eq_nil l valid)
+    (names ▸ LanguageDef.Source.rewriteNames_nodup_of_validate_eq_nil l valid)
+  · exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil l valid
+  · exact LanguageDef.Source.validateEquation_eq_nil_of_validate_eq_nil l valid
   · intro new_ added
     obtain ⟨r,mem,rfl⟩ := List.mem_map.mp added
     obtain ⟨d,a,b⟩ := fo r mem

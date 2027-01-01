@@ -91,7 +91,7 @@ theorem Resolves.in_scope {environment : Environment} {name sort : String} {inde
   | here => simp
   | there _ _ ih => simpa using Nat.succ_lt_succ ih
 
-theorem resolved_object (language : LanguageDef) (free : FreeTypeContext)
+theorem resolved_object (language : LanguageDef.Source) (free : FreeTypeContext)
     {environment : Environment} {name sort : String} {index : Nat}
     (resolved : resolve? environment name sort = some index) :
     OpenPatternWellSorted language free (boundTypes environment) (.base sort) (.bvar index) := by

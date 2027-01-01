@@ -28,7 +28,7 @@ abbrev Alphabet := List (String × Nat)
 
 namespace Alphabet
 
-def declared (l : Syntax.LanguageDef) : Alphabet := l.terms.map fun g => (g.label,g.params.length)
+def declared (l : Syntax.LanguageDef.Source) : Alphabet := l.terms.map fun g => (g.label,g.params.length)
 
 variable (sig : Alphabet)
 
@@ -175,7 +175,7 @@ theorem equal_iff (a : SyntaxAction f) (b : SyntaxAction g) :
   · intro all
     exact List.all_eq_true.mpr (fun _ m => beq_iff_eq.mpr (all _ (formal _ m)))
 
-variable {l : Syntax.LanguageDef} {F : FreeTypeContext}
+variable {l : Syntax.LanguageDef.Source} {F : FreeTypeContext}
 
 mutual
 theorem typed {Γ x t} (ok : HasType l F Γ x t) : admits (declared l) x := by

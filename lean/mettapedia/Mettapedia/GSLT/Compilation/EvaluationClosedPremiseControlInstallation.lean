@@ -187,7 +187,7 @@ open ControlTable (resumeNames)
 protected def frameNames (e : Entry) : List String :=
   if e.2.ports.isEmpty then [] else (e.1.label ++ "/cekFocus") :: resumeNames e.1.label 0 e.2.ports.length
 
-protected def terminalNames (l : LanguageDef) (e : Entry) : List String :=
+protected def terminalNames (l : LanguageDef.Source) (e : Entry) : List String :=
   let rules := (l.rewrites.filter (candidateAt e.1.label)).map RewriteRule.name
   match e.2.terminal with
   | .ordinary => rules
@@ -198,7 +198,7 @@ open ControlTable (frameNames terminalNames)
 
 /-- The source name inventory depends on rule ordinals, constructor words
 and visible source labels. It can be checked without generating clauses. -/
-def plannedNames (l : LanguageDef) (plans : List Entry) : List String :=
+def plannedNames (l : LanguageDef.Source) (plans : List Entry) : List String :=
   (rawNames l).map (GeneratedVariableNames.choose (l.rewrites.map RewriteRule.name) (rawNames l)) ++
   plans.flatMap frameNames ++ (activeSorts l plans).map (· ++ "/cekHalt") ++
   plans.flatMap (terminalNames l)
@@ -219,7 +219,7 @@ private theorem emitted_frame_names (e : Entry) :
   | cons p rest =>
     simp [Physical.emitFrameRows,Physical.emitEntry,Physical.emitTransfer,controlRule,emitted_resume_names]
 
-private theorem emitted_terminal_names {l : LanguageDef} (source : Program l) (e : Entry) :
+private theorem emitted_terminal_names {l : LanguageDef.Source} (source : Program l) (e : Entry) :
     (terminalRows source e.1 e.2).map RewriteRule.name = terminalNames l e := by
   have hitNames : ∀ stage, (emitRootHits source stage e.1.category e.1.label).map RewriteRule.name =
       (l.rewrites.filter (candidateAt e.1.label)).map RewriteRule.name := by
@@ -229,7 +229,7 @@ private theorem emitted_terminal_names {l : LanguageDef} (source : Program l) (e
   cases h : e.2.terminal <;>
     simp [terminalRows,terminalNames,h,hitNames,emitGuardedBlock,guardRow,emitValueRow,Physical.emitTransfer,controlRule]
 
-theorem emitted_names {l : LanguageDef} (source : Program l) (plans : List Entry) :
+theorem emitted_names {l : LanguageDef.Source} (source : Program l) (plans : List Entry) :
     ((emitRawRows l ++ enclosingRows source plans).map RewriteRule.name) = plannedNames l plans := by
   have ordinals : (l.rewrites.zipIdx.map (fun entry => "CekGuest/" ++ toString entry.2)) = rawNames l := by
     rw [rawNames,ConstructorEquality.numbered,List.range_eq_range',←List.zipIdx_map_snd 0 l.rewrites,List.map_map]
@@ -249,7 +249,7 @@ theorem emitted_names {l : LanguageDef} (source : Program l) (plans : List Entry
 
 /-- A source with a sorted arm for every original rule in order passes the
 source reader. These arm laws are independent of target emission. -/
-theorem source_check_complete {l : LanguageDef} (source : SourceTyping.Checked l) :
+theorem source_check_complete {l : LanguageDef.Source} (source : SourceTyping.Checked l) :
     SourceTyping.check l = .ok source := by
   obtain ⟨program,sorted⟩ := source
   have accepted : program.arms.find? (fun a => !SourceTyping.sortedArm l a) = none :=

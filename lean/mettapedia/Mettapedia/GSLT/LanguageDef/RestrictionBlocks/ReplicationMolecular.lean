@@ -121,7 +121,7 @@ theorem rotateIndex_copy (inner moved : Nat) :
 
 section Drop
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 include laws in
 /-- **A copy beside its replicated component is absorbed at any depth**: below `inner` restrictions of a block whose
@@ -231,7 +231,7 @@ unfolding's restrictions and names, are the unfolding's but for dropped componen
 components are among them, renamed; the block's replicated components stay, lifted, and are the only replicated
 ones; and every context holding them reads beside the dropped components, below any number of inner restrictions,
 as it reads without them. -/
-structure Compression (language : LanguageDef) (block : ReplicationBlock) (free : FreeTypeContext)
+structure Compression (language : LanguageDef.Source) (block : ReplicationBlock) (free : FreeTypeContext)
     (bound : List TypeExpr) (form unfolded : Prenex) (taken : List Pattern) (compressed : Prenex)
     (embed : Nat → Nat) (dropped taken' : List Pattern) : Prop where
   within : UnfoldsWithin block taken.length form compressed
@@ -259,7 +259,7 @@ structure Compression (language : LanguageDef) (block : ReplicationBlock) (free 
 
 /-- Components renamed by a renaming that keeps restrictions among restrictions and moves names outside past them
 stay typed. -/
-theorem members_rename_lifted {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem members_rename_lifted {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {inner source target : Nat} {embed : Nat → Nat} (inside : ∀ index < source, embed index < target)
     (outside : ∀ index, source ≤ index → embed index = index - source + target) {others : List Pattern}
     (members : Members language block.toBlock free
@@ -281,7 +281,7 @@ theorem members_rename_lifted {language : LanguageDef} {free : FreeTypeContext} 
 
 section Compress
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 
 include laws in
 /-- **An unfolding of a block whose replicated components copy molecules compresses to the copies holding taken
@@ -579,7 +579,7 @@ end Compress
 
 section Reactions
 
-variable {language : LanguageDef} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef.Source} [laws : ReplicationLanguage language block]
 variable {step : Pattern → Pattern → Prop}
 
 include laws in

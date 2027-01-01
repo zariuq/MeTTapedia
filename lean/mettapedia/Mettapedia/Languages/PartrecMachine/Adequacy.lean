@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.Meredith.GSLT
 # Adequacy of the authored partial-recursive machine
 
 `partrecMachine` is Mathlib's `Turing.ToPartrec` machine authored as a
-`LanguageDef`.  This module proves that reduction in the authored language
+`LanguageDef.Source`.  This module proves that reduction in the authored language
 computes exactly what Mathlib's machine computes.
 
 Mathlib's values, codes, continuations and configurations are encoded injectively
@@ -186,7 +186,7 @@ theorem reduces_iff_mem_rootReducts {term target : Pattern} :
 
 theorem partrecMachine_equationFree : partrecMachine.isEquationFree = true := by
   have same : partrecMachine.isEquationFree =
-      (LanguageDef.ofCore "" ["Nat", "Nats", "Code", "Cont", "Cfg"] terms [] []).isEquationFree := rfl
+      (LanguageDef.Source.ofRows "" ["Nat", "Nats", "Code", "Cont", "Cfg"] terms [] []).isEquationFree := rfl
   rw [same]
   decide +kernel
 

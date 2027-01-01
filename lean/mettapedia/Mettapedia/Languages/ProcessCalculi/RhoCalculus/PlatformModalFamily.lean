@@ -13,7 +13,7 @@ import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
 /-!
 # The generator, run on two whole presentations
 
-`GeneratedModalFamily` takes a `LanguageDef` to the family of every redex site
+`GeneratedModalFamily` takes a `LanguageDef.Source` to the family of every redex site
 it has, with each site's rely parameters, slot count, generated centre and
 modality computed from the site.  This module runs it, on the tree's authored
 rho and on the generated platform, and reports what it finds.
@@ -316,11 +316,11 @@ def evaluator : BasePremiseEvaluator := engineBasePremises RelationEnv.empty
 
 /-- The presentation, and the instrument set: the observer may open the output
 former. -/
-abbrev platform : LanguageDef := rhoPlatform [2]
+abbrev platform : LanguageDef.Source := rhoPlatform [2]
 
 abbrev opened : List String := [outLabel]
 
-abbrev instrumented : LanguageDef := observerExtension platform .hashBag opened
+abbrev instrumented : LanguageDef.Source := observerExtension platform .hashBag opened
 
 /-- Two terms headed by declared operations. -/
 def stopTerm : Pattern := .apply stopDeclaration.label []

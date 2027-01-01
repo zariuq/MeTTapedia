@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
 /-!
 # Scalar syntax before and after structural compilation
 
-The source judgment below reads the original `LanguageDef` syntax items,
+The source judgment below reads the original `LanguageDef.Source` syntax items,
 parameter declarations and lexical profile directly. Its terminals consume
 the actual scalar input; there is no pre-tokenized ledger. Structural row
 positions, terminal spans and ordered CST children survive compilation.
@@ -33,7 +33,7 @@ set_option autoImplicit true in
 mutual
   /-- Exact-span source syntax over authored rows, before parser atoms exist. -/
   inductive DerivesAt (literalScalars? : String → Option (List Nat))
-      (profile : ParserProfileLayer) (language : LanguageDef) (input : List Nat) :
+      (profile : ParserProfileLayer) (language : LanguageDef.Source) (input : List Nat) :
       String → Nat → Nat → CST → Type where
     | lexical (row : Fin profile.states.length)
         (lookup : input[start]? = some codepoint)
@@ -53,7 +53,7 @@ mutual
   /-- Authored terminals are resolved to scalar sequences. Authored parameter
   names are looked up in their own row, not in the emitted parser atoms. -/
   inductive ItemsDeriveAt (literalScalars? : String → Option (List Nat))
-      (profile : ParserProfileLayer) (language : LanguageDef) (input : List Nat) :
+      (profile : ParserProfileLayer) (language : LanguageDef.Source) (input : List Nat) :
       GrammarRule → List SyntaxItem → Nat → Nat → List CST → Type where
     | nil : ItemsDeriveAt literalScalars? profile language input rule [] cursor cursor []
     | terminal (decoded : literalScalars? token = some codepoints)
@@ -72,7 +72,7 @@ mutual
           (.nonTerminal parameter :: items) start stop (tree :: children)
 end
 
-variable {binding : Binding} {language : LanguageDef} {rules : List CompiledRule}
+variable {binding : Binding} {language : LanguageDef.Source} {rules : List CompiledRule}
   {literalScalars? : String → Option (List Nat)} {profile : ParserProfileLayer}
   {input : List Nat}
 

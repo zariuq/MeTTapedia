@@ -346,7 +346,7 @@ theorem reachable_state_encodable (program : OCaml.Program) (state : OCaml.Machi
   state?_exists (patterns program) state (machine_path_covered program _ state (initial_covered program) reachable)
 
 theorem reachable_state_open (program : OCaml.Program) (state : OCaml.MachineState)
-    (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) (terms : language.terms = baseLanguage.terms)
+    (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext)
     (reachable : OCaml.MachinePath program (OCaml.begin program) state) :
     ∃ encoded, state? (patterns program) state = some encoded ∧

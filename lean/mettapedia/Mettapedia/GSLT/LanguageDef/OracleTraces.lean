@@ -15,7 +15,7 @@ namespace Mettapedia.GSLT.LanguageDef.OracleTraces
 
 open Mettapedia.OSLF.MeTTaIL.Syntax OracleExtension OracleRealization
 
-variable {language : LanguageDef} {library : AdmittedLibrary language}
+variable {language : LanguageDef.Source} {library : AdmittedLibrary language}
 
 structure Receipt (library : AdmittedLibrary language) where
   declaration : Admitted library

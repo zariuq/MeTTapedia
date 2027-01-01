@@ -756,10 +756,10 @@ theorem applyBindingsForRuleUsing_empty_eq_applyBindings
   rw [applyBindingsForRuleUsing_empty]
   exact Match.applyRuleBindings_eq_applyBindings rule bindings aligned
 
-/-- Binding application for the five-field core.  Reflection-free operation
+/-- Binding application for the five-field presentation.  Reflection-free operation
 is definitionally ordinary syntactic substitution. -/
 def applyBindingsForRule
-    (_language : LanguageDef) (rule : RewriteRule)
+    (_language : LanguageDef.Source) (rule : RewriteRule)
     (bindings : Bindings) : Pattern :=
   applyBindingsForRuleUsing .empty rule bindings
 
@@ -801,7 +801,7 @@ theorem applyBindingsForRule_eq_syntactic_of_no_presentation
   exact substitutionPresentationForRule?_eq_none_of_no_rules empty rule
 
 @[simp] theorem applyBindingsForRule_eq_syntactic
-    (language : LanguageDef) (rule : RewriteRule) (bindings : Bindings) :
+    (language : LanguageDef.Source) (rule : RewriteRule) (bindings : Bindings) :
     applyBindingsForRule language rule bindings =
       Match.applyRuleBindings rule bindings := by
   simp [applyBindingsForRule, applyBindingsForRuleUsing,
@@ -811,7 +811,7 @@ theorem applyBindingsForRule_eq_syntactic_of_no_presentation
 /-- And on a rule that never moves a metavariable across a binder it is the
 plain applier, so a depth-aligned language is unaffected. -/
 theorem applyBindingsForRule_eq_applyBindings
-    (language : LanguageDef) (rule : RewriteRule) (bindings : Bindings)
+    (language : LanguageDef.Source) (rule : RewriteRule) (bindings : Bindings)
     (aligned : Match.ruleDepthAligned rule = true) :
     applyBindingsForRule language rule bindings =
       applyBindings bindings rule.right := by

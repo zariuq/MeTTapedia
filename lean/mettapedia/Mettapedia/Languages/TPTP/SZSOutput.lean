@@ -146,7 +146,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-- The finite authored event vocabulary, independent of the raw-line lexer. -/
-def language : LanguageDef := languageDef! {
+def language : LanguageDef.Source := languageDef! {
   name : "SZSOutputProtocolV1"
   types { ![str] as SZSWord ![str] as SZSText SZSEvent SZSLines SZSStatuses SZSBlocks SZSState }
   terms {

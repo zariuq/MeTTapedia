@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 # Occurrence-preserving JSON value wire projection
 
 The JSON value carrier used by external realizations is rendered from the
-authored Lean `LanguageDef`.  Object-member occurrence identity and source
+authored Lean `LanguageDef.Source`.  Object-member occurrence identity and source
 spans are therefore part of the supplied target presentation rather than an
 independently maintained C convention.
 -/
@@ -24,7 +24,7 @@ abbrev renderLanguage? :=
   Mettapedia.GSLT.LanguageDef.CanonicalWire.renderLanguage?
 
 /-- The occurrence-preserving JSON target lies in the canonical first-order
-wire profile consumed by external LanguageDef transformers. -/
+wire profile consumed by external LanguageDef.Source transformers. -/
 theorem wire_isSome :
     (renderLanguage? jsonValue).isSome := by
   decide +kernel
@@ -49,12 +49,12 @@ def memberWithoutSpan : GrammarRule := {
 
 /-- Negative control: removing the member source span is a semantic target
 mutation rather than a presentation-only rename. -/
-def jsonValueWithoutMemberSpan : LanguageDef := {
+def jsonValueWithoutMemberSpan : LanguageDef.Source := {
   jsonValue with
   terms := jsonValue.terms.set 6 memberWithoutSpan
 }
 
-def memberParameterCount? (language : LanguageDef) : Option Nat :=
+def memberParameterCount? (language : LanguageDef.Source) : Option Nat :=
   (language.terms.drop 6).head?.map fun rule => rule.params.length
 
 theorem removing_member_span_changes_target_shape :

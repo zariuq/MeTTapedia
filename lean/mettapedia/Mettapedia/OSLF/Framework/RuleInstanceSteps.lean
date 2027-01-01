@@ -32,7 +32,7 @@ open Mettapedia.GSLT.Compilation.Uniform.OrderedMatching (Settled)
 open Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances (BagSettled)
 
 /-- **Every instance of a plain rule is a step.** -/
-theorem step_of_instance {relEnv : RelationEnv} {lang : LanguageDef} (plain : PlainRules lang)
+theorem step_of_instance {relEnv : RelationEnv} {lang : LanguageDef.Source} (plain : PlainRules lang)
     {rule : RewriteRule} (member : rule ∈ lang.rewrites)
     (leftExact : isMatchCorrectAux rule.left = true)
     (rightExact : isMatchCorrectAux rule.right = true)

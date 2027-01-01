@@ -134,8 +134,8 @@ private def names : List (String × Nat) :=
 private def run (x : Pattern) := Pattern.apply "Run" [x,x]
 private def query (x : Pattern) := Pattern.apply "Read" [x]
 
-private def service (bound : Bool) : LanguageDef :=
-  LanguageDef.ofCore "Service" [] [] [] [
+private def service (bound : Bool) : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Service" [] [] [] [
     ⟨"Twice",[],[.congruence (query (.fvar "x")) (.fvar "y"),
       .congruence (query (.fvar "y")) (.fvar "z")],
       run (if bound then .fvar "x" else term "A"),.fvar "z",none⟩,

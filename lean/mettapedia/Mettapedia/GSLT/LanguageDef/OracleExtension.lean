@@ -66,11 +66,11 @@ def oracleCodec : ExactDeclarationCodec OracleSyntax OracleDecl where
 
 /-- Every base type mentioned by an oracle interface must be declared by the
 language over which the interface is attached. -/
-def TypeDeclaredBy (language : LanguageDef) (type : TypeExpr) : Bool :=
+def TypeDeclaredBy (language : LanguageDef.Source) (type : TypeExpr) : Bool :=
   type.baseNames.all fun name => name ∈ language.typeNames
 
 /-- Local admission for one oracle declaration. -/
-def OracleDecl.admissibleFor (language : LanguageDef)
+def OracleDecl.admissibleFor (language : LanguageDef.Source)
     (declaration : OracleDecl) : Bool :=
   !declaration.name.isEmpty &&
     declaration.argTypes.all (TypeDeclaredBy language) &&
@@ -78,13 +78,13 @@ def OracleDecl.admissibleFor (language : LanguageDef)
 
 /-- Admission for a library: names are unique and every typed interface is
 grounded in the base language's declared sorts. -/
-def LibraryAdmissible (language : LanguageDef)
+def LibraryAdmissible (language : LanguageDef.Source)
     (declarations : List OracleDecl) : Bool :=
   decide (declarations.map (fun declaration => declaration.name)).Nodup &&
     declarations.all (OracleDecl.admissibleFor language)
 
 /-- A library admitted over one exact five-field language. -/
-abbrev AdmittedLibrary (language : LanguageDef) :=
+abbrev AdmittedLibrary (language : LanguageDef.Source) :=
   { declarations : List OracleDecl //
     LibraryAdmissible language declarations = true }
 
@@ -96,7 +96,7 @@ def oracleAuthoringGSLT : DeclarationAuthoringGSLT OracleDecl :=
 def oracleDocumentGSLT : GSLT :=
   oracleAuthoringGSLT.authoring.theory
 
-def elaborateLibrary? (language : LanguageDef)
+def elaborateLibrary? (language : LanguageDef.Source)
     (source : DeclarationDocument OracleSyntax) :
     Option (AdmittedLibrary language) :=
   let declarations := oracleCodec.elaborate source
@@ -105,7 +105,7 @@ def elaborateLibrary? (language : LanguageDef)
   else
     none
 
-def quoteLibrary (language : LanguageDef)
+def quoteLibrary (language : LanguageDef.Source)
     (library : AdmittedLibrary language) :
     DeclarationDocument OracleSyntax :=
   oracleCodec.quote library.1
@@ -113,7 +113,7 @@ def quoteLibrary (language : LanguageDef)
 /-- Oracle interfaces form a coGSLT-authored dependent layer over the base
 language.  Invalid declarations fail at elaboration rather than being stored
 in the root language record. -/
-def layer : CoGSLTLayer LanguageDef where
+def layer : CoGSLTLayer LanguageDef.Source where
   Fiber := AdmittedLibrary
   sourceGSLT := fun _ => oracleDocumentGSLT
   elaborate := elaborateLibrary?
@@ -130,7 +130,7 @@ def layer : CoGSLTLayer LanguageDef where
     intro language source target impossible
     exact False.elim impossible
 
-@[simp] theorem erase_attach (language : LanguageDef)
+@[simp] theorem erase_attach (language : LanguageDef.Source)
     (library : AdmittedLibrary language) :
     layer.erase (layer.attach language library) = language :=
   rfl
@@ -140,15 +140,15 @@ def layer : CoGSLTLayer LanguageDef where
 /-- A backend operation implementing exactly one admitted oracle declaration.
 The operation type is backend-owned; the mathematical interface never stores
 host code, symbol addresses, or compiler directives. -/
-structure NativeRealization (language : LanguageDef)
+structure NativeRealization (language : LanguageDef.Source)
     (library : AdmittedLibrary language) (BackendOperation : Type*) where
   implementation :
     { declaration : OracleDecl // declaration ∈ library.1 } → BackendOperation
 
 /-! ## Positive and negative canaries -/
 
-def exampleLanguage : LanguageDef :=
-  { LanguageDef.empty "oracle-example" with
+def exampleLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "oracle-example" with
     types := [TypeDecl.plain "Term", TypeDecl.plain "Truth"] }
 
 def truthOracle : OracleDecl :=

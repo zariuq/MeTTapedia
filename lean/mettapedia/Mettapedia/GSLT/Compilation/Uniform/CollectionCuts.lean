@@ -24,7 +24,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
   (Take Cut Segment partOf restOf)
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.OSLF.MeTTaIL.CollectionLaws (splice)
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef CollType Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source CollType Pattern)
 
 /-- Source ordinals with a flag for retention. -/
 def positions : List Take → (first : Nat := 0) → List (Nat × Bool)
@@ -181,7 +181,7 @@ theorem segment_iff_part_and_rest {α : Type} {start len : Nat} (members : List 
     exact ⟨inside, by simpa [partLength inside] using apart, by omega⟩
 
 /-- Read the unit of the declared carrier at which the cut is to fire. -/
-def unitAt? (language : LanguageDef) (site : Index) (kind : CollType)
+def unitAt? (language : LanguageDef.Source) (site : Index) (kind : CollType)
     (frame : TypingFrame) : Option (Option String) :=
   match site.2 with
   | .base category =>
@@ -191,7 +191,7 @@ def unitAt? (language : LanguageDef) (site : Index) (kind : CollType)
           unitFormedAt language site unit && ownSortCarriers language category kind
   | _ => none
 
-theorem unitAt?_eq_some_iff {language : LanguageDef} {site : Index} {kind : CollType}
+theorem unitAt?_eq_some_iff {language : LanguageDef.Source} {site : Index} {kind : CollType}
     {frame : TypingFrame} {unit : Option String} :
     unitAt? language site kind frame = some unit ↔
       CollectionCarrier.Declares language.terms kind site.2 frame site.2 ∧
@@ -200,7 +200,7 @@ theorem unitAt?_eq_some_iff {language : LanguageDef} {site : Index} {kind : Coll
     simp [unitAt?, sort, CutCarrier, ← CollectionCarrier.elementType?_eq_some_iff,
       Option.filter_eq_some_iff, Bool.and_eq_true, beq_iff_eq, and_assoc, and_left_comm, and_comm]
 
-private theorem cut_unit_eq {language : LanguageDef} {site : Index} {kind : CollType}
+private theorem cut_unit_eq {language : LanguageDef.Source} {site : Index} {kind : CollType}
     {frame : TypingFrame} {unit actual : Option String}
     (read : unitAt? language site kind frame = some unit)
     (cut : CutCarrier language site kind frame actual) : actual = unit :=
@@ -208,7 +208,7 @@ private theorem cut_unit_eq {language : LanguageDef} {site : Index} {kind : Coll
 
 /-- A group at the decoded positions fires on their part and refills the same
 carrier beside the members that stay. -/
-theorem group_positions_iff {language : LanguageDef} {root : Index → Pattern → Pattern → Prop}
+theorem group_positions_iff {language : LanguageDef.Source} {root : Index → Pattern → Pattern → Prop}
     {site : Index} {kind : CollType} {members : List Pattern} {rest unit : Option String}
     {frame : TypingFrame} {codes : List Take} {selected : List (Nat × Bool)} {result : Pattern}
     (formed : CollectionVia language site kind members rest frame site.2)
@@ -232,7 +232,7 @@ theorem group_positions_iff {language : LanguageDef} {root : Index → Pattern �
 
 /-- A vector segment fires on its contiguous part and refills the carrier
 between the original prefix and suffix. -/
-theorem segment_step_iff {language : LanguageDef} {root : Index → Pattern → Pattern → Prop}
+theorem segment_step_iff {language : LanguageDef.Source} {root : Index → Pattern → Pattern → Prop}
     {site : Index} {members : List Pattern} {rest unit : Option String} {frame : TypingFrame}
     {start len : Nat} {result : Pattern}
     (formed : CollectionVia language site .vec members rest frame site.2)

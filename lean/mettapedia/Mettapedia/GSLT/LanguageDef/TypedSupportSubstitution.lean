@@ -53,7 +53,7 @@ def UsesOuterBoundList (patterns : List Pattern) (index : Nat) : Prop :=
 /-- Substitution images need typing only at the outer variable occurrences
 present in this pattern. The source context supplies each occurrence's sort. -/
 def SubstitutionTypedOnSupport
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (source target : List TypeExpr) (assignment : Nat → Pattern)
     (pattern : Pattern) : Prop :=
   ∀ index type, UsesOuterBound pattern index →
@@ -62,7 +62,7 @@ def SubstitutionTypedOnSupport
 
 /-- The same local typing condition for an ordered pattern spine. -/
 def SubstitutionTypedOnListSupport
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (source target : List TypeExpr) (assignment : Nat → Pattern)
     (patterns : List Pattern) : Prop :=
   ∀ index type, UsesOuterBoundList patterns index →
@@ -73,7 +73,7 @@ def SubstitutionTypedOnListSupport
 The newly bound variable is typed by the binder, and an old variable is
 needed only when the enclosing pattern actually uses it. -/
 theorem SubstitutionTypedOnSupport.underLambda
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {name : Option String} {body : Pattern} {domain : TypeExpr}
     (safe : SubstitutionTypedOnSupport language free source target
@@ -104,7 +104,7 @@ theorem SubstitutionTypedOnSupport.underLambda
 
 /-- The same support law for a homogeneous multi-binder. -/
 theorem SubstitutionTypedOnSupport.underMultiLambda
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {arity : Nat} {names : List String} {body : Pattern}
     {domain : TypeExpr}
@@ -144,7 +144,7 @@ theorem SubstitutionTypedOnSupport.underMultiLambda
     simpa [RawSub.lift, fresh] using shifted
 
 theorem SubstitutionTypedOnSupport.underSubstBody
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {body replacement : Pattern} {domain : TypeExpr}
     (safe : SubstitutionTypedOnSupport language free source target
@@ -159,7 +159,7 @@ theorem SubstitutionTypedOnSupport.underSubstBody
       exact safe index type (UsesOuterBound.substBody inner) lookup
 
 theorem SubstitutionTypedOnSupport.substReplacement
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {assignment : Nat → Pattern}
     {body replacement : Pattern}
     (safe : SubstitutionTypedOnSupport language free source target
@@ -174,7 +174,7 @@ mutual
 /-- Bound substitution preserves the authored sort when its images are typed
 on precisely the variable occurrences used by this pattern. -/
 theorem HasType.substituteBoundOnSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : HasType language free source pattern type)
     (assignment : Nat → Pattern)
@@ -231,7 +231,7 @@ theorem HasType.substituteBoundOnSupport
 /-- Ordered arguments preserve their authored parameter sorts under a
 support-sensitive bound substitution. -/
 theorem ArgumentsHaveTypes.substituteBoundOnSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {arguments : List Pattern}
     {parameters : List TermParam}
     (typed : ArgumentsHaveTypes language free source arguments parameters)
@@ -262,7 +262,7 @@ theorem ArgumentsHaveTypes.substituteBoundOnSupport
 
 /-- Collection elements retain their common declared sort. -/
 theorem ElementsHaveType.substituteBoundOnSupport
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr} {elements : List Pattern}
     {elementType : TypeExpr}
     (typed : ElementsHaveType language free source elements elementType)

@@ -67,7 +67,7 @@ theorem schematic {r : RewriteRule} (plain : r.bindings = none)
 #print axioms schematic
 
 /-- A root call with no address retains the very same frame for the next premise. -/
-theorem cons (environment : RelationEnv) (language : LanguageDef)
+theorem cons (environment : RelationEnv) (language : LanguageDef.Source)
     (sites : Pattern) (initial final : Bindings) (p : Premise) (ps : List Premise) :
     (∃ ws, PremisesValid environment language (frame sites) initial (p :: ps) ws final) ↔
       ∃ middle, (∃ w, PremiseValid environment language (frame sites) initial p w middle) ∧
@@ -87,7 +87,7 @@ theorem movement {sites : Pattern} (root : Rooted sites) {bs : Bindings} {s t : 
   have depth : o.depth = 0 := beq_iff_eq.mp (List.all_eq_true.mp atRoot o m)
   simp [frame,Frame.backward,atUse,depth,zero root,NewReplies.atOrigin]
 
-theorem call (environment : RelationEnv) (language : LanguageDef)
+theorem call (environment : RelationEnv) (language : LanguageDef.Source)
     (sites : Pattern) (initial final : Bindings) (source target : Pattern)
     (root : Rooted sites) (ok : Ready initial source target) :
     (∃ w, PremiseValid environment language (frame sites) initial
@@ -115,7 +115,7 @@ theorem call (environment : RelationEnv) (language : LanguageDef)
 
 #print axioms call
 
-theorem members {env : RelationEnv} {l : LanguageDef} {f : Frame}
+theorem members {env : RelationEnv} {l : LanguageDef.Source} {f : Frame}
     {bs : Bindings} {param : String} {body : Premise} {vs : List Pattern} {ws : List Witness} :
     ForAllValid env l f bs param body vs ws ↔
       List.Forall₂ (fun v w => ∃ out, PremiseValid env l f (bindParameter bs param v) body w out) vs ws := by
@@ -142,7 +142,7 @@ private theorem occurrence {α β : Type} {R : α → β → Prop} {xs : List α
     · exact ⟨_,h⟩
     · exact ih m
 
-theorem each {env : RelationEnv} {l : LanguageDef} {f : Frame}
+theorem each {env : RelationEnv} {l : LanguageDef.Source} {f : Frame}
     {bs out : Bindings} {xs param : String} {body : Premise}
     {k : CollType} {vs : List Pattern}
     (stored : bs.lookup xs = some (.collection k vs none)) :
@@ -176,7 +176,7 @@ theorem each {env : RelationEnv} {l : LanguageDef} {f : Frame}
     obtain ⟨ws,all⟩ := parts
     exact ⟨.forAll ws,.forAll stored all⟩
 
-theorem selected (env : RelationEnv) {l : LanguageDef} {r : RewriteRule} {index : Nat}
+theorem selected (env : RelationEnv) {l : LanguageDef.Source} {r : RewriteRule} {index : Nat}
     {s t : Pattern} {bs : Bindings} {xs param : String} {body : Premise} {k : CollType}
     {vs : List Pattern}
     (found : l.rewrites[index]? = some r)

@@ -28,23 +28,23 @@ namespace Mettapedia.GSLT.Compilation.SyntaxOnFrames
 
 open _root_.CategoryTheory
 open scoped _root_.CategoryTheory
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source TypeExpr)
 open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.LanguageDef.BindingSyntax (signatureOf Operator)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface (Frames)
 
 /-- Erase directed rules and authored equations. The grammar declarations,
 including binding and collection declarations, are retained. -/
-def syntaxPart (language : LanguageDef) : LanguageDef :=
+def syntaxPart (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with equations := [], rewrites := [] }
 
 /-- Terms are intrinsically sorted in the source grammar and context. -/
-abbrev Terms (language : LanguageDef) (Γ : List TypeExpr) :=
+abbrev Terms (language : LanguageDef.Source) (Γ : List TypeExpr) :=
   Σ sort, Term (signatureOf language) Γ sort
 
 /-- Ordinary typed substitution is a Transform frame action. Its equality
 is the intrinsic syntax equality of the chosen binding representation. -/
-def frames (language : LanguageDef) :
+def frames (language : LanguageDef.Source) :
     Frames (Terms language) (Sub (signatureOf language)) where
   E s t := s = t
   equivalence _ := ⟨Eq.refl, Eq.symm, Eq.trans⟩
@@ -58,7 +58,7 @@ def frames (language : LanguageDef) :
     cases same
     rfl
 
-variable {left middle right : LanguageDef}
+variable {left middle right : LanguageDef.Source}
 
 /-- Transport a constructor occurrence to a language with the same grammar. -/
 def copyOperator (same : left.terms = right.terms) :
@@ -82,7 +82,7 @@ def grammarMap (same : left.terms = right.terms) : SigMor (signatureOf left) (si
     rw [mapArities_id]
     cases op <;> rfl
 
-private theorem grammarMap_refl (language : LanguageDef) :
+private theorem grammarMap_refl (language : LanguageDef.Source) :
     grammarMap (left := language) (right := language) rfl = SigMor.ident _ := by
   unfold grammarMap SigMor.ident
   congr
@@ -100,7 +100,7 @@ def termMap (same : left.terms = right.terms) {Γ : List TypeExpr} {sort : TypeE
     (term : Term (signatureOf left) Γ sort) : Term (signatureOf right) Γ sort :=
   mapTerm (grammarMap same) (fun _ x => x) term
 
-theorem termMap_refl (language : LanguageDef) {Γ : List TypeExpr} {sort : TypeExpr}
+theorem termMap_refl (language : LanguageDef.Source) {Γ : List TypeExpr} {sort : TypeExpr}
     (term : Term (signatureOf language) Γ sort) :
     termMap (left := language) (right := language) rfl term = term := by
   unfold termMap
@@ -233,7 +233,7 @@ def contextsEquivalence (same : left.terms = right.terms) :
 
 /-- On the syntax-only language and on its operational extension, the same
 sort has canonically isomorphic term presheaves on the same contexts. -/
-def syntaxPartIso (language : LanguageDef) (sort : TypeExpr) :
+def syntaxPartIso (language : LanguageDef.Source) (sort : TypeExpr) :
     Syntactic.termPresheaf (signatureOf (syntaxPart language)) sort ≅
       (contextFunctor (left := syntaxPart language) (right := language) rfl).op ⋙
         Syntactic.termPresheaf (signatureOf language) sort :=

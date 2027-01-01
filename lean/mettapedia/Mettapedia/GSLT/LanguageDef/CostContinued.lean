@@ -791,7 +791,7 @@ theorem costStaticEquation_contactFree (source : WrappableIGSLT)
 
 /-- The exact funded interaction closes back into the ordered cut interface.
 The selected rewrite remains the singleton rewrite of the generated validated
-`LanguageDef`; no contraction callback is introduced. -/
+`LanguageDef.Source`; no contraction callback is introduced. -/
 def costInteractionCut (source : WrappableIGSLT) :
     InteractionCutPresentation source.costIGSLT where
   program := source.costProgramOperand

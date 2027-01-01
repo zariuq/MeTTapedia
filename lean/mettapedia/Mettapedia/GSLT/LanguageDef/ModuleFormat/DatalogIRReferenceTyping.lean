@@ -53,14 +53,14 @@ theorem value_lookup (pools : Join.Pools) (index : Nat) (inside : index < pools.
     · obtain ⟨_,_,rfl⟩ := List.mem_map.mp literal
       rfl
 
-theorem relation_open (language : LanguageDef) (pools : Join.Pools) (index : Nat)
+theorem relation_open (language : LanguageDef.Source) (pools : Join.Pools) (index : Nat)
     (inside : index < pools.relations.length) : OpenPatternWellSorted language
       (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlRelation") (Executable.relationRef index) := by
   refine ⟨.fvar ?_,rfl,rfl,rfl⟩
   rw [context_ofList_lookup]
   exact relation_lookup pools index inside
 
-theorem value_open (language : LanguageDef) (pools : Join.Pools) (index : Nat)
+theorem value_open (language : LanguageDef.Source) (pools : Join.Pools) (index : Nat)
     (inside : index < pools.literals.length) : OpenPatternWellSorted language
       (FreeTypeContext.ofList (Executable.freeTypes pools)) [] (.base "DlValue") (Executable.valueRef index) := by
   refine ⟨.fvar ?_,rfl,rfl,rfl⟩

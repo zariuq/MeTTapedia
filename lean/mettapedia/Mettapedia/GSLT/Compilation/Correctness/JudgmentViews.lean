@@ -19,12 +19,12 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.JudgmentViews
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern CollType)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern CollType)
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Judgments (Call Premise Inference)
 open CollectionViews (Walk candidates)
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 def views : Walk List where
   operation _ _ := [()]

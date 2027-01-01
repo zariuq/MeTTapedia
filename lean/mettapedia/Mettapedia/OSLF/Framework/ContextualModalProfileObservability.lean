@@ -47,7 +47,7 @@ theorem typing_grounded :
         source.language.typeNames := by
     simp [source, ContextualModalSignature.Canary.source,
       ContextualModalSignature.Canary.sourceLanguage,
-      ContextualModalSignature.Canary.termType, LanguageDef.typeNames]
+      ContextualModalSignature.Canary.termType, LanguageDef.Source.typeNames]
   simp [SelectedNativeTypeFoundation.requiredCarrierRoots,
     typing, ContextualModalSignature.Canary.middleTyping,
     DisplayedContextProfile.carrierTypes]
@@ -134,7 +134,7 @@ theorem generated_terms_nonempty :
 gate. -/
 theorem generated_language_valid :
     (ContextualModalSignatureCompiler.definition
-      allStar.foundation).toLanguageDef.validate = [] :=
+      allStar.foundation).toSource.validate = [] :=
   ContextualModalSignatureCompiler.definition_language_validate
     allStar.foundation
 

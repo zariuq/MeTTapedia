@@ -479,7 +479,7 @@ theorem WrapperForward.object {left right : Pattern} (forward : WrapperForward l
 
 /-- **A forward chain keeps the type of an object term** at a type without collections of a flattening
 kind. -/
-theorem WrapperForward.hasType {language : LanguageDef} {free : FreeTypeContext}
+theorem WrapperForward.hasType {language : LanguageDef.Source} {free : FreeTypeContext}
     (admission : WrappersTyped laws language) {left right : Pattern} (forward : WrapperForward laws left right)
     {bound : List TypeExpr} {type : TypeExpr} (object : isObjectPattern left = true) (noLaw : NoLawCollections laws type)
     (typed : HasType language free bound left type) : HasType language free bound right type := by

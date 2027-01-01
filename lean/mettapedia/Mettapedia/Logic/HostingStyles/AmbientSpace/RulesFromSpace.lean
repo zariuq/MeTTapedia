@@ -61,7 +61,7 @@ space**: the member at a space that stores no atom answers the premise of the
 root step with nothing. -/
 def FamilyRulesFromSpace (family : Pattern → BasePremiseEvaluator) : Prop :=
   ∀ space : Pattern, storedAtoms (contract space) = [] →
-    ∀ (lang : LanguageDef) (bindings : Bindings), family space lang bindings rootPremise = []
+    ∀ (lang : LanguageDef.Source) (bindings : Bindings), family space lang bindings rootPremise = []
 
 /-- **Positive**: the family that matches in its space. -/
 theorem ambientEvaluator_rulesFromSpace : FamilyRulesFromSpace ambientEvaluator :=
@@ -71,7 +71,7 @@ theorem ambientEvaluator_rulesFromSpace : FamilyRulesFromSpace ambientEvaluator 
 the run binds takes its rules from the space**, when the family does. -/
 theorem rulesFromSpace_of_family {evaluator : BasePremiseEvaluator}
     {family : Pattern → BasePremiseEvaluator}
-    (reads : ∀ (lang : LanguageDef) (bindings : Bindings),
+    (reads : ∀ (lang : LanguageDef.Source) (bindings : Bindings),
       evaluator lang bindings runPremise =
         family (applyBindings bindings (.fvar "space")) lang bindings rootPremise)
     (fromSpace : FamilyRulesFromSpace family) : RulesFromSpace evaluator :=

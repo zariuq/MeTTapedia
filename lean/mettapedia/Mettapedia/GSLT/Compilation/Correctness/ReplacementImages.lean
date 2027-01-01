@@ -25,7 +25,7 @@ open Control.OperatorTemplates (term)
 
 open LanguageDef.ModuleSource.ReplacementTransport (Signature TermLabelsCoherent raw_term_member)
 
-def admitted (l : Syntax.LanguageDef) := l.rewrites.all accepts && l.equations.all Program.eligible
+def admitted (l : Syntax.LanguageDef.Source) := l.rewrites.all accepts && l.equations.all Program.eligible
 
 theorem equation_member {name : String} {l : Value} {e : Equation} :
     e ∈ (flattenRaw name l).equations ↔ ∃ i ∈ l.entries, i.body = .equation e := by

@@ -107,11 +107,11 @@ def parallelRule : RewriteRule where
     [(costSourceSchemaName "S", []), (costSourceSchemaName "T", []),
       (costSourceSchemaName "rest", [])] }
 
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { communicationDecoration.costWholeLanguage with rewrites := [rule, parallelRule] }
 
-theorem rule_valid : LanguageDef.validateRewrite language rule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_premiseFree <;>
+theorem rule_valid : LanguageDef.Source.validateRewrite language rule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_premiseFree <;>
     first
     | rfl
     | decide +kernel
@@ -128,8 +128,8 @@ theorem rule_valid : LanguageDef.validateRewrite language rule = [] := by
         ContinuationDecorationProfile.costRetypedSourceContext,
         ContinuationDecorationProfile.contractumSymbols])
 
-theorem parallel_valid : LanguageDef.validateRewrite language parallelRule = [] := by
-  apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence
+theorem parallel_valid : LanguageDef.Source.validateRewrite language parallelRule = [] := by
+  apply LanguageDef.Source.validateRewrite_eq_nil_of_variableCongruence
     (source := costSourceSchemaName "S") (target := costSourceSchemaName "T") <;>
     first
     | rfl
@@ -138,19 +138,19 @@ theorem parallel_valid : LanguageDef.validateRewrite language parallelRule = [] 
         mapPatternListSchemaNames, language])
 
 theorem language_valid : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       communicationDecoration.costWholeLanguage FiniteWhole.language_valid
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       communicationDecoration.costWholeLanguage FiniteWhole.language_valid
-  · exact LanguageDef.equationNames_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.equationNames_nodup_of_validate_eq_nil
       communicationDecoration.costWholeLanguage FiniteWhole.language_valid
   · decide +kernel
   · intro term member
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil _
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil _
       FiniteWhole.language_valid term member
   · intro equation member
-    exact LanguageDef.validateEquation_eq_nil_of_validate_eq_nil _
+    exact LanguageDef.Source.validateEquation_eq_nil_of_validate_eq_nil _
       FiniteWhole.language_valid equation member
   · intro rewrite member
     have cases : rewrite = rule ∨ rewrite = parallelRule := by simpa [language] using member

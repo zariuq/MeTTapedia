@@ -31,7 +31,7 @@ def turn (x y : Pattern) (p : Proof) : ℕ → Proof
   | 0 => p
   | n+1 => .trans y p (.trans x p.reverse (turn x y p n))
 
-variable {env : RelationEnv} {lang : LanguageDef} {x y : Pattern} {p : Proof}
+variable {env : RelationEnv} {lang : LanguageDef.Source} {x y : Pattern} {p : Proof}
 
 theorem honest (ok : p.verify env lang (.conv x y)) (n : ℕ) :
     (turn x y p n).verify env lang (.conv x y) := by

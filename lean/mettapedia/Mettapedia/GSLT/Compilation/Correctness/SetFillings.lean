@@ -25,7 +25,7 @@ open DerivedContexts (OneHoleContext)
 
 section General
 
-variable {l : LanguageDef} {r : GrammarRule} {a : CollectionAlgebra}
+variable {l : LanguageDef.Source} {r : GrammarRule} {a : CollectionAlgebra}
   {Γ : List TypeExpr} {xs ys : List Pattern} {x : Pattern}
   (env : Engine.RelationEnv) (decl : AlgebraRule l r .hashSet a)
 

@@ -14,7 +14,7 @@ public import Mettapedia.Logic.GovernanceReasoning.Core
 ## Architecture
 
 ```
-PyashCore LanguageDef (operational engine)
+PyashCore LanguageDef.Source (operational engine)
     │
     │  av v v' := langSemanticReduces pyashCore v v' (semantic one-step)
     │  pv v v' := LangReducesStar pyashCore v v' (multi-step futures)

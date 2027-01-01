@@ -87,8 +87,8 @@ lemma temporalEventRule_premises_nil {r : RewriteRule}
 def activeRulesWithTemporal (v : ProbabilityVertex) : List RewriteRule :=
   activeRules v ++ temporalEventRules
 
-/-- Per-vertex LanguageDef including selector and temporal/event rewrites. -/
-def vertexTemporalLanguageDef (v : ProbabilityVertex) : LanguageDef where
+/-- Per-vertex LanguageDef.Source including selector and temporal/event rewrites. -/
+def vertexTemporalLanguageDef (v : ProbabilityVertex) : LanguageDef.Source where
   name := "PLNSelectorTemporalVertex"
   types := ["Proc", "Family", "Event", "Time"]
   terms := []

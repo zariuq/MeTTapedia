@@ -8,11 +8,13 @@ public import Mettapedia.Languages.Lean.Spec.Res
 
 `Block.blockClaims soE soT decl` computes the judgments a block's check rests on, as two lists of
 claims: those in the current environment and those in the environment extended by the block's
-type formers. The check's other conditions (levels in scope, the field levels against the block's,
-the block's names absent from indices and representatives of non-recursive fields) are decided on the way. A sort
-oracle (`SortOracle`) supplies the sort of each type a claim asks to be a type; a wrong oracle
-does not establish any claim. Constructor formation may also ask for a family-free
-representative of a field type. The kernel checks its typed equality to the field type.
+type formers. Uniform occurrences in the written constructors are checked before any field
+is reduced. Every field must respect the level bounds and all indices must be independent
+of the block. The ordinary check asks for a family-free representative of a nonrecursive
+field. Marked products may contain the family in their inputs. Their representative must
+still have a family-free terminal, and a missing exposure leaves the search open.
+A sort oracle (`SortOracle`) supplies levels for the generated claims. Both the original
+domain and the proposed representative require a typed comparison.
 
 The claims answer as a search does (`Check.Res`): the claims; a refusal, when a condition fails or
 the oracle refuses a type; otherwise, when the oracle ends a search without an answer, the end of
@@ -128,22 +130,22 @@ theorem argsClaims_sound {J : Judgment} {U : Nat} {Γ : List Expr} :
     exact ⟨hJ.1, argsClaims_sound hcs hJ.2⟩
   | [], _ :: _, _, h, _ | _ :: _, [], _, h, _ => by cases h
 
-/-- A nonrecursive field can have a type which still mentions the family.
-An alternative representative must be both free of the family and typed
-at the very same sort. None of the binder types in the recursor change. -/
+/-- An exposed ordinary field is checked at the original sort.
+A marked product can contain the family in its inputs. Every occurrence
+must be uniform and the terminal type must still be family-free. -/
 def fieldWitness (d : InductDecl) (Γ : List Expr) (dom type : Expr)
-    (level : VLevel) (a : Expr) : Option (List Claim) :=
-  if a.mentions d.typeNames then none
+    (level : VLevel) (a : Expr) (marked : Bool := false) : Option (List Claim) :=
+  if conflict marked d Γ.length dom type a then none
   else some [(d.uvars, Γ, type, dom, .sort level), (d.uvars, Γ, type, a, .sort level)]
 
-theorem fieldWitness_iff {d : InductDecl} {Γ : List Expr} {J : Judgment}
+theorem fieldWitness_iff {marked : Bool} {d : InductDecl} {Γ : List Expr} {J : Judgment}
     {dom type : Expr} {level : VLevel} (wf : level.WF d.uvars)
     (bound : d.resultLevel ≈ .zero ∨ level ≤ d.resultLevel) :
-    (∃ a cs, fieldWitness d Γ dom type level a = some cs ∧ J.AllAt cs) ↔
-      FieldWF J d Γ ⟨dom,type,level,.nonrecursive⟩ := by
+    (∃ a cs, fieldWitness d Γ dom type level a marked = some cs ∧ J.AllAt cs) ↔
+      FieldWF J d Γ ⟨dom,type,level,.nonrecursive⟩ marked := by
   constructor
   · rintro ⟨a,cs,h,holds⟩
-    cases absent : a.mentions d.typeNames with
+    cases absent : conflict marked d Γ.length dom type a with
     | true => simp [fieldWitness, absent] at h
     | false =>
       simp only [fieldWitness, absent, Bool.false_eq_true, ite_false, Option.some.injEq] at h
@@ -161,15 +163,18 @@ variable (so) (fo : FieldOracle)
 
 open Expr in
 /-- The claims of a field, in the context `Γ` of the parameters and the earlier fields. -/
-def fieldClaims (decl : InductDecl) (Γ : List Expr) (f : Field) : Res (List Claim) :=
+def fieldClaims (decl : InductDecl) (Γ : List Expr) (f : Field) (marked : Bool := false) : Res (List Claim) :=
   if f.level.WF decl.uvars ∧ (decl.resultLevel ≈ .zero ∨ f.level ≤ decl.resultLevel) then
     match f.kind with
     | .nonrecursive =>
-      (if f.type.mentions decl.typeNames then fo.expose decl.uvars Γ f.type
+      -- Absence of an exposure is insufficient to refute a marked field.
+      (if f.type.mentions decl.typeNames then
+          (fo.expose decl.uvars Γ f.type).orElse fun _ => if marked then .out else .no
         else Res.ok f.type).bind fun a =>
-          Res.ofOption (fieldWitness decl Γ f.dom f.type f.level a)
+          if marked && (terminal a).mentions decl.typeNames then .out
+          else Res.ofOption (fieldWitness decl Γ f.dom f.type f.level a marked)
     | .recursive xs j is =>
-      if j < decl.ntypes ∧ (∀ x ∈ xs, Expr.mentions decl.typeNames x = false) ∧
+      if j < decl.ntypes ∧ Inputs marked decl Γ.length f xs j is ∧
           (∀ e ∈ is, Expr.mentions decl.typeNames e = false) then
         (Res.zipWith (· ++ ·) (telClaims fo.levels decl.uvars Γ xs)
           (argsClaims decl.uvars (xs.reverse ++ Γ) is
@@ -182,10 +187,11 @@ def fieldClaims (decl : InductDecl) (Γ : List Expr) (f : Field) : Res (List Cla
   else .no
 
 /-- The claims of the fields of a constructor. -/
-def fieldsClaims (decl : InductDecl) : List Expr → List Field → Res (List Claim)
-  | _, [] => .ok []
-  | Γ, f :: fs =>
-    Res.zipWith (· ++ ·) (fieldClaims fo decl Γ f) (fieldsClaims decl (f.type :: Γ) fs)
+def fieldsClaims (decl : InductDecl) :
+    List Expr → List Field → optParam Bool false → Res (List Claim)
+  | _, [], _ => .ok []
+  | Γ, f :: fs, marked =>
+    Res.zipWith (· ++ ·) (fieldClaims fo decl Γ f marked) (fieldsClaims decl (f.type :: Γ) fs marked)
 
 open Expr in
 /-- The claims of a declared type former. -/
@@ -201,9 +207,10 @@ def typeClaims (decl : InductDecl) (t : InductiveType) : Res (List Claim) :=
 open Expr in
 /-- The claims of a constructor of the `d`-th type former, in the environment extended by the
 block's type formers. -/
-def ctorClaims (decl : InductDecl) (d : Nat) (c : Constructor) : Res (List Claim) :=
-  if (∀ e ∈ c.ret, Expr.mentions decl.typeNames e = false) ∧ decl.containerOf d = none then
-    Res.zipWith (· ++ ·) (fieldsClaims fo decl decl.params.reverse c.fields) <|
+def ctorClaims (decl : InductDecl) (d : Nat) (c : Constructor)
+    (marked : Bool := false) : Res (List Claim) :=
+  if ResultIndices marked decl d c ∧ decl.containerOf d = none then
+    Res.zipWith (· ++ ·) (fieldsClaims fo decl decl.params.reverse c.fields marked) <|
       Res.zipWith (· ++ ·)
         (argsClaims decl.uvars ((c.fields.map (·.type)).reverse ++ decl.params.reverse) c.ret
           (liftTel c.fields.length 0 (decl.indicesOf d))) <|
@@ -219,21 +226,30 @@ def allClaims {α : Type} (g : α → Res (List Claim)) : List α → Res (List 
 
 /-- **The claims of a block's check**: in the current environment (oracle `soE`) and in the
 environment extended by the block's type formers (oracle `soT`). -/
-def blockClaims (soE : SortOracle) (soT : FieldOracle) (decl : InductDecl) : Res (List Claim × List Claim) :=
-  if 0 < decl.norig ∧ decl.norig = decl.types.length then
+def blockClaims (soE : SortOracle) (soT : FieldOracle) (decl : InductDecl)
+    (marked : Bool := false) : Res (List Claim × List Claim) :=
+  if (0 < decl.norig ∧ RawUniform decl) ∧ decl.norig = decl.types.length then
     Res.zipWith Prod.mk
       (Res.zipWith (· ++ ·) (telClaims soE decl.uvars [] decl.params)
         (allClaims (typeClaims soE decl) decl.types))
-      (allClaims (fun dc : Nat × Constructor => ctorClaims soT decl dc.1 dc.2) decl.ctors)
+      (allClaims (fun dc : Nat × Constructor => ctorClaims soT decl dc.1 dc.2 marked) decl.ctors)
   else .no
 
 /-- A block whose claims are defined has no auxiliary type formers. -/
-theorem blockClaims_ordinary {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl}
-    {claims : List Claim × List Claim} (h : blockClaims soE soT decl = .ok claims) :
+theorem blockClaims_ordinary {marked : Bool} {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl}
+    {claims : List Claim × List Claim} (h : blockClaims soE soT decl marked = .ok claims) :
     decl.norig = decl.types.length := by
   unfold blockClaims at h
   split at h
   · next shape => exact shape.2
+  · cases h
+
+theorem blockClaims_uniform {marked : Bool} {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl}
+    {claims : List Claim × List Claim} (h : blockClaims soE soT decl marked = .ok claims) :
+    RawUniform decl := by
+  unfold blockClaims at h
+  split at h
+  · next shape => exact shape.1.2
   · cases h
 
 variable {so fo}
@@ -251,9 +267,9 @@ theorem allClaims_sound {α : Type} {g : α → Res (List Claim)} {J : Judgment}
     · exact ⟨c, hc, hJ.1⟩
     · exact allClaims_sound hcs hJ.2 y hy
 
-theorem fieldClaims_sound {J : Judgment} {decl : InductDecl} {Γ : List Expr} {f : Field}
-    {cs : List Claim} (h : fieldClaims fo decl Γ f = .ok cs) (hJ : J.AllAt cs) :
-    FieldWF J decl Γ f := by
+theorem fieldClaims_sound {marked : Bool} {J : Judgment} {decl : InductDecl} {Γ : List Expr} {f : Field}
+    {cs : List Claim} (h : fieldClaims fo decl Γ f marked = .ok cs) (hJ : J.AllAt cs) :
+    FieldWF J decl Γ f marked := by
   obtain ⟨dom, type, level, kind⟩ := f
   by_cases hc : level.WF decl.uvars ∧ (decl.resultLevel ≈ .zero ∨ level ≤ decl.resultLevel)
   · rw [fieldClaims, ite_eq_left hc] at h
@@ -261,9 +277,12 @@ theorem fieldClaims_sound {J : Judgment} {decl : InductDecl} {Γ : List Expr} {f
     | nonrecursive =>
       dsimp only at h
       obtain ⟨a, _, witness⟩ := Res.bind_eq_ok h
-      exact (fieldWitness_iff hc.1 hc.2).mp ⟨a, cs, Res.ofOption_eq_ok witness, hJ⟩
+      split at witness
+      · cases witness
+      · exact (fieldWitness_iff hc.1 hc.2).mp ⟨a, cs, Res.ofOption_eq_ok witness, hJ⟩
     | recursive xs j is =>
-      by_cases hr : j < decl.ntypes ∧ (∀ x ∈ xs, Expr.mentions decl.typeNames x = false) ∧
+      by_cases hr : j < decl.ntypes ∧
+          Inputs marked decl Γ.length ⟨dom,type,level,.recursive xs j is⟩ xs j is ∧
           (∀ e ∈ is, Expr.mentions decl.typeNames e = false)
       · dsimp only at h
         rw [ite_eq_left hr] at h
@@ -278,9 +297,9 @@ theorem fieldClaims_sound {J : Judgment} {decl : InductDecl} {Γ : List Expr} {f
   · rw [fieldClaims, ite_eq_right hc] at h
     cases h
 
-theorem fieldsClaims_sound {J : Judgment} {decl : InductDecl} :
+theorem fieldsClaims_sound {marked : Bool} {J : Judgment} {decl : InductDecl} :
     ∀ {Γ : List Expr} {fs : List Field} {cs : List Claim},
-    fieldsClaims fo decl Γ fs = .ok cs → J.AllAt cs → FieldsWF J decl Γ fs
+    fieldsClaims fo decl Γ fs marked = .ok cs → J.AllAt cs → FieldsWF J decl Γ fs marked
   | _, [], _, _, _ => trivial
   | Γ, f :: fs, cs, h, hJ => by
     simp only [fieldsClaims] at h
@@ -301,9 +320,9 @@ theorem typeClaims_sound {J : Judgment} {inEnv : InductDecl → Prop} {decl : In
     exact ⟨v, hJ.1⟩
   · cases h
 
-theorem ctorClaims_sound {J : Judgment} {decl : InductDecl} {d : Nat} {c : Constructor}
-    {cs : List Claim} (h : ctorClaims fo decl d c = .ok cs) (hJ : J.AllAt cs) :
-    CtorWF J decl d c := by
+theorem ctorClaims_sound {marked : Bool} {J : Judgment} {decl : InductDecl} {d : Nat} {c : Constructor}
+    {cs : List Claim} (h : ctorClaims fo decl d c marked = .ok cs) (hJ : J.AllAt cs) :
+    CtorWF J decl d c marked := by
   unfold ctorClaims at h
   split at h
   · next hc =>
@@ -319,10 +338,10 @@ theorem ctorClaims_sound {J : Judgment} {decl : InductDecl} {d : Nat} {c : Const
 
 /-- **The claims establish the check**: when a block's claims are defined and hold for `J` and
 `JT`, the block passes the check over `J` and `JT`. -/
-theorem blockClaims_wf {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl} {cs csT : List Claim}
-    (h : blockClaims soE soT decl = .ok (cs, csT)) {J JT : Judgment}
+theorem blockClaims_wf {marked : Bool} {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl} {cs csT : List Claim}
+    (h : blockClaims soE soT decl marked = .ok (cs, csT)) {J JT : Judgment}
     (hJ : J.AllAt cs) (hJT : JT.AllAt csT) (inEnv : InductDecl → Prop) :
-    WF J inEnv JT decl := by
+    WF J inEnv JT decl marked := by
   unfold blockClaims at h
   split at h
   · next hn =>
@@ -330,7 +349,7 @@ theorem blockClaims_wf {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl
     obtain ⟨cp, ct, hp, ht, rfl⟩ := Res.zipWith_eq_ok h₁
     cases h
     rw [Judgment.AllAt.append] at hJ
-    refine ⟨hn.1, ?_, telClaims_sound hp hJ.1, ?_, ?_⟩
+    refine ⟨hn.1.1, ?_, telClaims_sound hp hJ.1, ?_, ?_⟩
     · rw [hn.2, List.drop_length]
       exact fun _ h => nomatch h
     · intro t ht'
@@ -342,9 +361,9 @@ theorem blockClaims_wf {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl
   · cases h
 
 /-- **The block passes the check over its own claims.** -/
-theorem blockClaims_wf_ofList {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl} {cs csT : List Claim}
-    (h : blockClaims soE soT decl = .ok (cs, csT)) (inEnv : InductDecl → Prop) :
-    WF (Judgment.ofList cs) inEnv (Judgment.ofList csT) decl :=
+theorem blockClaims_wf_ofList {marked : Bool} {soE : SortOracle} {soT : FieldOracle} {decl : InductDecl} {cs csT : List Claim}
+    (h : blockClaims soE soT decl marked = .ok (cs, csT)) (inEnv : InductDecl → Prop) :
+    WF (Judgment.ofList cs) inEnv (Judgment.ofList csT) decl marked :=
   blockClaims_wf (J := Judgment.ofList cs) (JT := Judgment.ofList csT) h
     (fun ⟨_, _, _, _, _⟩ h => h) (fun ⟨_, _, _, _, _⟩ h => h) inEnv
 
@@ -375,8 +394,8 @@ theorem telDefEqClaims_le (h : SortOracle.Le so so') (U : Nat) :
 
 variable {fo' : FieldOracle}
 
-theorem fieldClaims_le (h : FieldOracle.Le fo fo') (decl : InductDecl) (Γ : List Expr)
-    (f : Field) : (fieldClaims fo decl Γ f).Le (fieldClaims fo' decl Γ f) := by
+theorem fieldClaims_le {marked : Bool} (h : FieldOracle.Le fo fo') (decl : InductDecl) (Γ : List Expr)
+    (f : Field) : (fieldClaims fo decl Γ f marked).Le (fieldClaims fo' decl Γ f marked) := by
   obtain ⟨dom, type, level, kind⟩ := f
   cases kind with
   | nonrecursive =>
@@ -384,7 +403,7 @@ theorem fieldClaims_le (h : FieldOracle.Le fo fo') (decl : InductDecl) (Γ : Lis
     split
     · apply Res.bind_le _ (fun _ => .refl _)
       split
-      · exact h.2 _ _ _
+      · exact Res.orElse_le (h.2 _ _ _) (.refl _)
       · exact .refl _
     · exact .refl _
   | recursive xs j is =>
@@ -395,8 +414,8 @@ theorem fieldClaims_le (h : FieldOracle.Le fo fo') (decl : InductDecl) (Γ : Lis
       · exact .refl _
     · exact .refl _
 
-theorem fieldsClaims_le (h : FieldOracle.Le fo fo') (decl : InductDecl) :
-    ∀ Γ fs, (fieldsClaims fo decl Γ fs).Le (fieldsClaims fo' decl Γ fs)
+theorem fieldsClaims_le {marked : Bool} (h : FieldOracle.Le fo fo') (decl : InductDecl) :
+    ∀ Γ fs, (fieldsClaims fo decl Γ fs marked).Le (fieldsClaims fo' decl Γ fs marked)
   | _, [] => .refl _
   | Γ, f :: fs => by
     simp only [fieldsClaims]
@@ -409,8 +428,8 @@ theorem typeClaims_le (h : SortOracle.Le so so') (decl : InductDecl) (t : Induct
   · exact Res.zipWith_le (h _ _ _) (telClaims_le h _ _ _)
   · exact .refl _
 
-theorem ctorClaims_le (h : FieldOracle.Le fo fo') (decl : InductDecl) (d : Nat)
-    (c : Constructor) : (ctorClaims fo decl d c).Le (ctorClaims fo' decl d c) := by
+theorem ctorClaims_le {marked : Bool} (h : FieldOracle.Le fo fo') (decl : InductDecl) (d : Nat)
+    (c : Constructor) : (ctorClaims fo decl d c marked).Le (ctorClaims fo' decl d c marked) := by
   unfold ctorClaims
   split
   · exact Res.zipWith_le (fieldsClaims_le h decl _ _) <| Res.zipWith_le (.refl _) <|
@@ -425,9 +444,9 @@ theorem allClaims_le {α : Type} {g g' : α → Res (List Claim)} (h : ∀ x, (g
 /-- **An oracle that answers more answers the claims more**: with oracles that answer at least
 as much, a block's claims answer as they do with the others, unless those end without an
 answer. -/
-theorem blockClaims_le {soE soE' : SortOracle} {soT soT' : FieldOracle} (hE : SortOracle.Le soE soE')
+theorem blockClaims_le {marked : Bool} {soE soE' : SortOracle} {soT soT' : FieldOracle} (hE : SortOracle.Le soE soE')
     (hT : FieldOracle.Le soT soT') (decl : InductDecl) :
-    (blockClaims soE soT decl).Le (blockClaims soE' soT' decl) := by
+    (blockClaims soE soT decl marked).Le (blockClaims soE' soT' decl marked) := by
   unfold blockClaims
   split
   · exact Res.zipWith_le

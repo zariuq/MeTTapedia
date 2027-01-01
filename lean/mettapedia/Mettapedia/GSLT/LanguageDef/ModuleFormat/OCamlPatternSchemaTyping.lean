@@ -19,7 +19,7 @@ open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-theorem values_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem values_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (free : FreeTypeContext) (bound : List TypeExpr) (items : List Pattern)
     (typed : ∀ item ∈ items, HasType language free bound item (.base "MlValue")) :
     HasType language free bound (values items) (.base "MlValues") := by
@@ -30,7 +30,7 @@ theorem values_schema_typed (language : LanguageDef) (terms : language.terms = b
         (by decide +kernel) (.cons (typed first List.mem_cons_self)
           (.cons (ih (fun item member => typed item (List.mem_cons_of_mem first member))) .nil))
 
-theorem pattern_schema_typed (language : LanguageDef) (terms : language.terms = baseLanguage.terms)
+theorem pattern_schema_typed (language : LanguageDef.Source) (terms : language.terms = baseLanguage.terms)
     (bound : List TypeExpr) (pattern : OCaml.MatchPattern) : ∀ start,
     HasType language captureContext bound (patternAt pattern start).term (.base "MlValue") ∧
       ∀ item ∈ (patternAt pattern start).bindings, HasType language captureContext bound item (.base "MlValue") := by

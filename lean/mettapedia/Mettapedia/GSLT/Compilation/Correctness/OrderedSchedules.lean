@@ -41,8 +41,8 @@ instance (r : Schedule) (c : Call) : Decidable (r.Fits c) := by
   unfold Fits
   infer_instance
 
-inductive Sends (v : View) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) : Schedule → Call → Prop
+inductive Sends (v : View) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) : Schedule → Call → Prop
   | node {r : Schedule} {c : Call} {i : Nat} {xs : List (List Mark)} :
       panels v E L c = some (i,xs) →
       (∀ d ∈ r.phases, panels v F K (d.send c) =
@@ -53,7 +53,7 @@ inductive Sends (v : View) (E : RelationEnv) (L : LanguageDef)
         Sends v E L F K (r.slot i n) a) →
       Sends v E L F K r c
 
-variable {v : View} {E F : RelationEnv} {L K : LanguageDef}
+variable {v : View} {E F : RelationEnv} {L K : LanguageDef.Source}
     {r : Schedule} {c a : Call} {i n : Nat} {d : Layout}
     {xs : List (List Mark)} {ms : List Mark}
 
@@ -114,7 +114,7 @@ theorem occurrence (h : Sends v E L F K r c) (seen : panels v E L c = some (i,xs
 
 end Sends
 
-def visit (v : View) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv) (K : LanguageDef) :
+def visit (v : View) (E : RelationEnv) (L : LanguageDef.Source) (F : RelationEnv) (K : LanguageDef.Source) :
     Nat → Schedule → Call → Bool
   | 0,_,_ => false
   | depth+1,r,c =>
@@ -126,8 +126,8 @@ def visit (v : View) (E : RelationEnv) (L : LanguageDef) (F : RelationEnv) (K : 
       xs.zipIdx.all (fun p => r.phases.any (fun d => d.keep i p.2)) &&
       xs.zipIdx.all (fun p => (calls p.1).all (visit v E L F K depth (r.slot i p.2)))
 
-def accepts (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef)
-    (F : RelationEnv) (K : LanguageDef) (c : Call) : Bool :=
+def accepts (v : View) (r : Schedule) (E : RelationEnv) (L : LanguageDef.Source)
+    (F : RelationEnv) (K : LanguageDef.Source) (c : Call) : Bool :=
   visit v E L F K (height c.proof) r c
 
 theorem verified {depth : Nat} (yes : visit v E L F K depth r c) : Sends v E L F K r c := by

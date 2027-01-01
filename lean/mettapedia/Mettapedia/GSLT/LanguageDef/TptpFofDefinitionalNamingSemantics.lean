@@ -483,7 +483,7 @@ termination_by sizeOf source
 
 /-! ## Linear accumulator realization -/
 
-/-- The state threaded by the authored naming LanguageDef.  Definition and
+/-- The state threaded by the authored naming LanguageDef.Source.  Definition and
 predicate rows are accumulated in reverse postorder, making every update a
 constant-time cons. -/
 structure AccumulatedOutput (depth : Nat) where

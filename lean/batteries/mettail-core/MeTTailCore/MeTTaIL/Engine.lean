@@ -20,7 +20,7 @@ open MeTTailCore.MeTTaIL.Syntax
 open MeTTailCore.MeTTaIL.Match
 open MeTTailCore.MeTTaIL.Substitution
 
-abbrev rewriteStepNoPremises (lang : LanguageDef) (term : Pattern) : List Pattern :=
+abbrev rewriteStepNoPremises (lang : RuntimeGrammar) (term : Pattern) : List Pattern :=
   rewriteStep lang term
 
 /-- Pluggable relation environment for relation-query premises. -/
@@ -36,14 +36,14 @@ end RelationEnv
 
 /-- Built-in relation tuples independent of recursive language reduction.
 Recursive reduction premises are represented by `Premise.congruence`. -/
-private def builtinRelationTuples (_lang : LanguageDef) (rel : String)
+private def builtinRelationTuples (_lang : RuntimeGrammar) (rel : String)
     (args : List Pattern) : List (List Pattern) :=
   match rel, args with
   | "eq", [lhs, rhs] =>
       [[lhs, lhs], [rhs, rhs]]
   | _, _ => []
 
-def relationQueryStep (relEnv : RelationEnv) (lang : LanguageDef)
+def relationQueryStep (relEnv : RelationEnv) (lang : RuntimeGrammar)
     (bindings : Bindings) (rel : String) (args : List Pattern) : List Bindings :=
   let argPats := args.map (applyBindings bindings)
   let tuples := builtinRelationTuples lang rel argPats ++ relEnv.tuples rel argPats
@@ -60,7 +60,7 @@ def resolveFreshVarName (bindings : Bindings) (x : String) : Option String :=
 
 /-- Evaluate one non-contextual premise under current bindings.  Congruence
 is rejected at this boundary and interpreted only by `ContextualStep`. -/
-@[expose] def premiseStepWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+@[expose] def premiseStepWithEnv (relEnv : RelationEnv) (lang : RuntimeGrammar)
     (bindings : Bindings) : Premise → List Bindings
   | .freshness condition =>
       let term := applyBindings bindings condition.term
@@ -72,11 +72,11 @@ is rejected at this boundary and interpreted only by `ContextualStep`. -/
   | .relationQuery rel args =>
       relationQueryStep relEnv lang bindings rel args
 
-abbrev premiseStep (lang : LanguageDef) (bindings : Bindings) : Premise → List Bindings :=
+abbrev premiseStep (lang : RuntimeGrammar) (bindings : Bindings) : Premise → List Bindings :=
   premiseStepWithEnv RelationEnv.empty lang bindings
 
 /-- Apply all root premises left-to-right. -/
-@[expose] def applyPremisesWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+@[expose] def applyPremisesWithEnv (relEnv : RelationEnv) (lang : RuntimeGrammar)
     (premises : List Premise) (seed : Bindings) : List Bindings :=
   premises.foldl
     (fun accumulated premise =>
@@ -84,44 +84,44 @@ abbrev premiseStep (lang : LanguageDef) (bindings : Bindings) : Premise → List
         premiseStepWithEnv relEnv lang bindings premise)
     [seed]
 
-abbrev applyPremises (lang : LanguageDef) (premises : List Premise)
+abbrev applyPremises (lang : RuntimeGrammar) (premises : List Premise)
     (seed : Bindings) : List Bindings :=
   applyPremisesWithEnv RelationEnv.empty lang premises seed
 
-@[expose] def premiseHoldsWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+@[expose] def premiseHoldsWithEnv (relEnv : RelationEnv) (lang : RuntimeGrammar)
     (bindings : Bindings) (premise : Premise) : Bool :=
   !(premiseStepWithEnv relEnv lang bindings premise).isEmpty
 
-@[expose] def premisesHoldWithEnv (relEnv : RelationEnv) (lang : LanguageDef)
+@[expose] def premisesHoldWithEnv (relEnv : RelationEnv) (lang : RuntimeGrammar)
     (bindings : Bindings) (premises : List Premise) : Bool :=
   !(applyPremisesWithEnv relEnv lang premises bindings).isEmpty
 
-abbrev premiseHolds (lang : LanguageDef) (bindings : Bindings)
+abbrev premiseHolds (lang : RuntimeGrammar) (bindings : Bindings)
     (premise : Premise) : Bool :=
   premiseHoldsWithEnv RelationEnv.empty lang bindings premise
 
-abbrev premisesHold (lang : LanguageDef) (bindings : Bindings)
+abbrev premisesHold (lang : RuntimeGrammar) (bindings : Bindings)
     (premises : List Premise) : Bool :=
   premisesHoldWithEnv RelationEnv.empty lang bindings premises
 
 /-- Apply one authored rule at the root. -/
-@[expose] def applyRuleWithPremisesUsing (relEnv : RelationEnv) (lang : LanguageDef)
+@[expose] def applyRuleWithPremisesUsing (relEnv : RelationEnv) (lang : RuntimeGrammar)
     (rule : RewriteRule) (term : Pattern) : List Pattern :=
   (matchPattern rule.left term).flatMap fun bindings =>
     (applyPremisesWithEnv relEnv lang rule.premises bindings).map fun finalBindings =>
       applyBindings finalBindings rule.right
 
-abbrev applyRuleWithPremises (lang : LanguageDef) (rule : RewriteRule)
+abbrev applyRuleWithPremises (lang : RuntimeGrammar) (rule : RewriteRule)
     (term : Pattern) : List Pattern :=
   applyRuleWithPremisesUsing RelationEnv.empty lang rule term
 
 /-- Premise-aware root rewrite step. -/
-@[expose] def rewriteStepWithPremisesUsing (relEnv : RelationEnv) (lang : LanguageDef)
+@[expose] def rewriteStepWithPremisesUsing (relEnv : RelationEnv) (lang : RuntimeGrammar)
     (term : Pattern) : List Pattern :=
   lang.rewrites.flatMap fun rule =>
     applyRuleWithPremisesUsing relEnv lang rule term
 
-abbrev rewriteStepWithPremises (lang : LanguageDef) (term : Pattern) : List Pattern :=
+abbrev rewriteStepWithPremises (lang : RuntimeGrammar) (term : Pattern) : List Pattern :=
   rewriteStepWithPremisesUsing RelationEnv.empty lang term
 
 end MeTTailCore.MeTTaIL.Engine

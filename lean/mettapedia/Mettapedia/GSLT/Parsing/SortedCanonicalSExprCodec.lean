@@ -845,7 +845,7 @@ theorem append_rejected_right (context : Context) (first second : Document)
   rw [elaborateDocument_append, rejected]
   cases elaborateDocument? context first <;> rfl
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef GrammarRule TermParam)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source GrammarRule TermParam)
 
 /-- The first-order structural fragment is explicit. A binder or higher type
 has no approximate constructor signature. -/
@@ -883,7 +883,7 @@ Lexical and canonical-list classifications are supplied independently. These
 are representation classifications, not a C lexical grammar or parse policy.
 A token/list overlap or undeclared sort is not admitted by the resulting schema.
 Any unsupported parameter fails extraction of the complete row collection. -/
-def schemaOfLanguage? (language : LanguageDef)
+def schemaOfLanguage? (language : LanguageDef.Source)
     (tokenShape? : String → Option TokenRepresentation)
     (listShape? : String → Option String)
     (acceptsToken : String → String → Bool) : Option Schema := do

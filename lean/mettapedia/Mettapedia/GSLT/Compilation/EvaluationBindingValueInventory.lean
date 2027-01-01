@@ -46,7 +46,7 @@ def Exit.applies (e : Exit) (s : Spec) (head : String) : Prop := match e with
 
 /-- A strategy admitted by the emitter cannot demand this operand: it
 would have to be both a simple base parameter and an abstraction slot. -/
-theorem order_empty {l : LanguageDef} {s : Spec} (base : BaseSlotsFor l s) {g : GrammarRule} (source : g ∈ l.terms)
+theorem order_empty {l : LanguageDef.Source} {s : Spec} (base : BaseSlotsFor l s) {g : GrammarRule} (source : g ∈ l.terms)
     {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1) : s.order g.label = [] := by
   apply List.eq_nil_iff_forall_not_mem.mpr
   intro i listed
@@ -65,7 +65,7 @@ def rawInputFor (exit : Exit) (n : Layout) (sort head : String) : RewriteRule :=
   controlRule (exit.label n head) [(continuation n,.base (n.kont sort))]
     (.apply (n.eval sort) [term,k]) (.apply (exit.target n sort) [term,k])
 
-private theorem selected_for (exit : Exit) {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
+private theorem selected_for (exit : Exit) {l : LanguageDef.Source} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (valid : l.validate = []) {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p])
     (depth : slotDepth p = 1) (selected : exit.applies s g.label) :
     (rawRows c).filter (fun q => (ControlShape.first ((layout l).eval g.category) g.label).admits q.left) =
@@ -80,7 +80,7 @@ private theorem selected_for (exit : Exit) {l : LanguageDef} {s : Spec} {c : Cod
     change g.label ∉ s.values at selected
     simp [controlRules,selected,slots,no,field,rawInputFor,Exit.target,Exit.label,operand,continuation,controlRule]
 
-private theorem represented_for (exit : Exit) {l : LanguageDef} (s : Spec) (valid : l.validate = []) {g : GrammarRule}
+private theorem represented_for (exit : Exit) {l : LanguageDef.Source} (s : Spec) (valid : l.validate = []) {g : GrammarRule}
     (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)
     (regular : g.label ≠ Pattern.evalHead) :
     let n := layout l
@@ -89,7 +89,7 @@ private theorem represented_for (exit : Exit) {l : LanguageDef} (s : Spec) (vali
   let sig := rowPresentation l s
   let r := rawInputFor exit n g.category g.label
   let seen := slotDepths sig 0 r.left
-  have decl := LanguageDef.termCategory_mem_of_validate_eq_nil l valid g source
+  have decl := LanguageDef.Source.termCategory_mem_of_validate_eq_nil l valid g source
   have distinct := DeclarationKeys.distinct_term_headers l s valid
   have guest : paramsOf sig g.label = [p] := (params_found distinct (original_member source)).trans field
   have fixed (h : String) (mem : h ∈ [n.eval g.category,exit.target n g.category]) :
@@ -111,7 +111,7 @@ private theorem represented_for (exit : Exit) {l : LanguageDef} (s : Spec) (vali
     explicitSubstRule,bindNamesRule,bindNames,explicitSubst,applicationOf,applicationSubst?,emittedFor,input,ValueDeclaration.side,r,
     rawInputFor,operand,continuation,regular,controlRule,n]
 
-theorem represented_member_for (exit : Exit) {l target : LanguageDef} {s : Spec} {c : Code}
+theorem represented_member_for (exit : Exit) {l target : LanguageDef.Source} {s : Spec} {c : Code}
     (em : emitFor l s false = .ok c)
     (inventory : target.rewrites = (rawRows c).map (representRow (rowPresentation l s)))
     (valid : l.validate = []) {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p])
@@ -124,7 +124,7 @@ theorem represented_member_for (exit : Exit) {l target : LanguageDef} {s : Spec}
 
 /-- Recover the actual represented input given the inventory returned by
 the binding-aware public module reader. -/
-theorem represented_member {l target : LanguageDef} {s : Spec} {c : Code}
+theorem represented_member {l target : LanguageDef.Source} {s : Spec} {c : Code}
     (em : emitFor l s false = .ok c)
     (inventory : target.rewrites = (rawRows c).map (representRow (rowPresentation l s)))
     (valid : l.validate = []) {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p])
@@ -132,7 +132,7 @@ theorem represented_member {l target : LanguageDef} {s : Spec} {c : Code}
     emittedInput (layout l) g.category g.label ∈ target.rewrites :=
   represented_member_for .value em inventory valid source field depth regular value
 
-theorem infer_emitted_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem infer_emitted_for (exit : Exit) {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule} (source : g ∈ l.terms)
     {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr} (arrow : parameterType? p = some (.arrow dom cod))
     (sigs : List LogicRelationDecl) :
@@ -144,7 +144,7 @@ theorem infer_emitted_for (exit : Exit) {l target : LanguageDef} (s : Spec) (val
     (exit.label n g.label) (.base (n.kont g.category)) sigs
   simpa only [n,emittedFor,sortedFor,Fin.val_zero,ite_true,eq_self] using sort
 
-theorem infer_emitted {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
+theorem infer_emitted {l target : LanguageDef.Source} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {g : GrammarRule} (source : g ∈ l.terms)
     {p : TermParam} (field : g.params = [p]) {dom cod : TypeExpr} (arrow : parameterType? p = some (.arrow dom cod))
     (sigs : List LogicRelationDecl) :
@@ -154,7 +154,7 @@ theorem infer_emitted {l target : LanguageDef} (s : Spec) (valid : l.validate = 
 
 /-- The actual public reader contains the pre-typed row and infers the
 body's result sort and the continuation type at that row's own grammar. -/
-theorem public_entry_sort (exit : Exit) {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+theorem public_entry_sort (exit : Exit) {l : LanguageDef.Source} {s : Spec} (valid : l.validate = [])
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)
@@ -170,7 +170,7 @@ theorem public_entry_sort (exit : Exit) {l : LanguageDef} {s : Spec} (valid : l.
 
 /-- The actual public reader contains the pre-typed row and infers the
 body's result sort and the continuation type at that row's own grammar. -/
-theorem public_value_sort {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+theorem public_value_sort {l : LanguageDef.Source} {s : Spec} (valid : l.validate = [])
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)

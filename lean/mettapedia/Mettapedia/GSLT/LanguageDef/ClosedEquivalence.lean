@@ -40,13 +40,13 @@ open WellSorted
 
 /-- One static-equation step whose two ends are closed terms of the sort. -/
 def closedEquationGenerator
-    (base : BasePremiseEvaluator) (language : LanguageDef) (sort : LangSort language)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) (sort : LangSort language)
     (left right : ClosedTerm language sort) : Prop :=
   EquationContextStep base language left.1 right.1
 
 /-- The static equivalence of a language on the closed terms of one sort. -/
 def closedEquationSetoid
-    (base : BasePremiseEvaluator) (language : LanguageDef) (sort : LangSort language) :
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) (sort : LangSort language) :
     Setoid (ClosedTerm language sort) where
   r := Relation.EqvGen (closedEquationGenerator base language sort)
   iseqv :=
@@ -65,7 +65,7 @@ theorem presentedEquationSetoid_eq_closedEquationSetoid
 
 section Tools
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source}
 
 /-- One step between closed terms relates them. -/
 theorem closedEquationSetoid_of_step {sort : LangSort language}

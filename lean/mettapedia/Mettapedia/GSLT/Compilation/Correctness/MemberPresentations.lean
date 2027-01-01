@@ -129,7 +129,7 @@ theorem View.order (a : View k xs ys) (b : View k xs zs) :
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open DerivedContexts (OneHoleContext)
 
-private theorem law {l m : LanguageDef} {s t : Pattern} (included : l.terms ⊆ m.terms)
+private theorem law {l m : LanguageDef.Source} {s t : Pattern} (included : l.terms ⊆ m.terms)
     (derived : DerivedInstance l s t) : DerivedInstance m s t := by
   have algebra {r k a} (h : AlgebraRule l r k a) : AlgebraRule m r k a := by
     refine ⟨included h.authored,h.declared,h.selfSorted,?_⟩
@@ -151,7 +151,7 @@ private theorem law {l m : LanguageDef} {s t : Pattern} (included : l.terms ⊆ 
 /-- A finite derivation using just structural equations is available
 also under arbitrary additional conditional equations. The declared
 grammar still licenses each collection operation at its actual site. -/
-theorem structural {l : LanguageDef} {env : Engine.RelationEnv} {s t : Pattern}
+theorem structural {l : LanguageDef.Source} {env : Engine.RelationEnv} {s t : Pattern}
     (c : OneHoleContext) (registered : SourceCollections l s) (same : Same s t) :
     Equivalent env l (c.fill s) (c.fill t) := by
   let bare := {l with equations := []}
@@ -173,14 +173,14 @@ theorem structural {l : LanguageDef} {env : Engine.RelationEnv} {s t : Pattern}
   | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
   | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
 
-theorem View.reference {l : LanguageDef} {env : Engine.RelationEnv} (v : View k xs ys)
+theorem View.reference {l : LanguageDef.Source} {env : Engine.RelationEnv} (v : View k xs ys)
     (c : OneHoleContext) (registered : SourceCollections l (carrier k xs).eraseBinderMetadata) :
     Equivalent env l (c.fill (carrier k xs).eraseBinderMetadata) (c.fill (carrier k ys).eraseBinderMetadata) :=
   structural c registered (by
     rw [Same, ← key_eq, ← key_eq]
     exact key_iff.mpr v.contents)
 
-theorem view_iff {l : LanguageDef} (env : Engine.RelationEnv) (plain : l.equations = [])
+theorem view_iff {l : LanguageDef.Source} (env : Engine.RelationEnv) (plain : l.equations = [])
     (intrinsic : l.hasAlgebraDeclarations = false)
     (registered : SourceCollections l (carrier k xs).eraseBinderMetadata) :
     View k xs ys ↔ Equivalent env l (carrier k xs).eraseBinderMetadata

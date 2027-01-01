@@ -10,7 +10,7 @@ The cold call-guard compiler is authored as fifteen ordered `RewriteRule`
 rows.  Structured lowering must inspect those rows rather than selecting code
 from their names.  This module gives each supported row a finite family tag,
 defines executable structural equality for complete rewrite rows, and admits a
-`LanguageDef` only when its rewrite inventory is exactly the authored ordered
+`LanguageDef.Source` only when its rewrite inventory is exactly the authored ordered
 inventory.
 
 The decoder is intentionally prior to StructuredC.  Its output is the finite,
@@ -204,12 +204,12 @@ theorem decodeInventory?_eq_some_iff
 language fields remain available to later target-typing proofs; this function
 has the deliberately narrow responsibility of admitting the cold control
 rows. -/
-def decodeLanguage? (source : LanguageDef) :
+def decodeLanguage? (source : LanguageDef.Source) :
     Option (List CompileTransitionFamily) :=
   decodeInventory? source.rewrites orderedFamilies
 
 theorem decodeLanguage?_eq_some_iff
-    (source : LanguageDef) (decoded : List CompileTransitionFamily) :
+    (source : LanguageDef.Source) (decoded : List CompileTransitionFamily) :
     decodeLanguage? source = some decoded ↔
       source.rewrites =
           orderedFamilies.map CompileTransitionFamily.rewrite ∧
@@ -229,7 +229,7 @@ theorem language_decodes_exactly :
 /-- Any admitted language has exactly the live ordered rewrite rows and no
 others. -/
 theorem decodeLanguage?_success_exact
-    {source : LanguageDef} {decoded : List CompileTransitionFamily}
+    {source : LanguageDef.Source} {decoded : List CompileTransitionFamily}
     (success : decodeLanguage? source = some decoded) :
     source.rewrites = transitions ∧ decoded = orderedFamilies := by
   rw [decodeLanguage?_eq_some_iff] at success
@@ -237,7 +237,7 @@ theorem decodeLanguage?_success_exact
 
 /-- Fail-closed rejection is exact: a language is rejected precisely when its
 rewrite rows differ from the complete authored inventory. -/
-theorem decodeLanguage?_eq_none_iff (source : LanguageDef) :
+theorem decodeLanguage?_eq_none_iff (source : LanguageDef.Source) :
     decodeLanguage? source = none ↔ source.rewrites ≠ transitions := by
   constructor
   · intro rejected rowsExact
@@ -255,7 +255,7 @@ theorem decodeLanguage?_eq_none_iff (source : LanguageDef) :
 /-- Successful decoding entails the complete fifteen-family coverage and
 excludes duplicate family tags. -/
 theorem decodeLanguage?_success_inventory
-    {source : LanguageDef} {decoded : List CompileTransitionFamily}
+    {source : LanguageDef.Source} {decoded : List CompileTransitionFamily}
     (success : decodeLanguage? source = some decoded) :
     decoded.length = 15 ∧ decoded.Nodup := by
   obtain ⟨_, rfl⟩ := decodeLanguage?_success_exact success

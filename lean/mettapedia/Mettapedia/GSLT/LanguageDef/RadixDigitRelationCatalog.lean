@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
 /-!
 # Primitive relation catalog for the radix-digit machine
 
-The reified radix-digit LanguageDef delegates bounded instruction work to
+The reified radix-digit LanguageDef.Source delegates bounded instruction work to
 `RadixDigitExecuteInstruction`.  This module gives that relation an explicit,
 executable mathematical graph and proves that it agrees with the independently
 authored closed radix-digit machine, including lookup-row and fault receipts.

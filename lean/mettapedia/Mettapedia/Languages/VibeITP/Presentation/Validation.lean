@@ -96,19 +96,19 @@ theorem theoryRules_foPackage (T : Theory) (allocated : Nat) :
 
 
 def KernelDataValid (p : Pattern) : Prop :=
-  fixedConstructorsValid kernelDefinition.toLanguageDef p = true
+  fixedConstructorsValid kernelDefinition.toSource p = true
 
 theorem kernelConstructorArity (head : String) (arity : Nat)
     (h : (head, arity) ∈ constructorArities) :
-    languageHasConstructorArity kernelDefinition.toLanguageDef head arity = true := by
+    languageHasConstructorArity kernelDefinition.toSource head arity = true := by
   have hall : constructorArities.all (fun entry =>
-      languageHasConstructorArity kernelDefinition.toLanguageDef entry.1 entry.2) = true := by
+      languageHasConstructorArity kernelDefinition.toSource entry.1 entry.2) = true := by
     decide +kernel
   exact (List.all_eq_true.mp hall) (head, arity) h
 
 theorem kernelDataList_valid : ∀ (ps : List Pattern),
     (∀ p ∈ ps, KernelDataValid p) →
-      fixedConstructorListsValid kernelDefinition.toLanguageDef ps = true
+      fixedConstructorListsValid kernelDefinition.toSource ps = true
   | [], _ => by simp [fixedConstructorListsValid]
   | p :: ps, h => by
       simp only [fixedConstructorListsValid, Bool.and_eq_true]

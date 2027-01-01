@@ -30,7 +30,7 @@ open LanguageDef (subtermsOf mem_subtermsOf_fill)
 open Uniform.TypedEquationsPiCalculus (piDeclaredCanonical)
 open Controls (restrict outside captured bag out)
 
-def candidates (L : LanguageDef) (permitted : Equation → Orientation → Bool) (s : Pattern) : List Pattern :=
+def candidates (L : LanguageDef.Source) (permitted : Equation → Orientation → Bool) (s : Pattern) : List Pattern :=
   L.equations.flatMap fun e =>
     [.forward,.reverse].flatMap fun dir =>
       let rule := orientedRule e dir
@@ -38,7 +38,7 @@ def candidates (L : LanguageDef) (permitted : Equation → Orientation → Bool)
         if permitted e dir then (matchPattern rule.left s).map (applyBindingsForRule L rule) else []
       else (matchRule rule s).filterMap (ruleReduct? rule)
 
-theorem sorted_instance_listed {L : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
+theorem sorted_instance_listed {L : LanguageDef.Source} {bound : List TypeExpr} {type : TypeExpr}
     {permitted : Equation → Orientation → Bool}
     (empty : ∀ e ∈ L.equations, e.premises = []) {s t : Pattern}
     (allowed : ∀ e ∈ L.equations, ∀ dir scope A,

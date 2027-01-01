@@ -53,10 +53,10 @@ def ruleAdmitted (rule : RewriteRule) : Bool :=
     (isMatchCorrectAux rule.right && rule.premises.all premiseAdmitted))
 
 /-- Complete source admission retains each authored rewrite occurrence. -/
-def languageAdmitted (language : LanguageDef) : Bool :=
+def languageAdmitted (language : LanguageDef.Source) : Bool :=
   language.rewrites.all ruleAdmitted
 
-theorem language_admitted_rule (language : LanguageDef)
+theorem language_admitted_rule (language : LanguageDef.Source)
     (admitted : languageAdmitted language = true) (rule : RewriteRule)
     (member : rule ∈ language.rewrites) : ruleAdmitted rule = true :=
   List.all_eq_true.mp admitted rule member
@@ -69,7 +69,7 @@ theorem rule_admitted_iff (rule : RewriteRule) : ruleAdmitted rule = true ↔
 
 /-- Every observed capture is first-order because it comes from an admitted
 authored LHS and an actual first-order subterm, at its original occurrence. -/
-theorem reference_bindings_firstOrder (language : LanguageDef)
+theorem reference_bindings_firstOrder (language : LanguageDef.Source)
     (admitted : languageAdmitted language = true) (subject : PatternPlan)
     (observed : MeTTaILSubtermMatchAutomata.BoundMatch)
     (member : observed ∈ MeTTaILSubtermMatchAutomata.reference
@@ -100,7 +100,7 @@ theorem ruleAdmitted_erase (plan : RulePlan) : ruleAdmitted plan.erase = true :=
 
 /-- An existing complete relation-only compilation earns source admission;
 this does not assume correctness of a separate contextual compiler. -/
-theorem RuleProgram.language_admitted (language : LanguageDef)
+theorem RuleProgram.language_admitted (language : LanguageDef.Source)
     (program : RuleProgram language.rewrites) : languageAdmitted language = true := by
   apply List.all_eq_true.mpr
   intro rule member
@@ -111,7 +111,7 @@ theorem RuleProgram.language_admitted (language : LanguageDef)
 /-- One canonical premise preserves admitted captures. The recursive closure
 hypothesis is discharged below by induction on canonical contextual fuel. -/
 theorem premiseStepUsing_bindings_firstOrder (relations : RelationEnv)
-    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef)
+    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern)
     (stepFirstOrder : ∀ source, isMatchCorrectAux source = true →
       ∀ target ∈ recursiveStep source, isMatchCorrectAux target = true)
@@ -163,7 +163,7 @@ theorem premiseStepUsing_bindings_firstOrder (relations : RelationEnv)
 /-- The actual ordered premise fold preserves the compiler image across
 every successful branch, including recursive relative-binding merges. -/
 theorem premisesUsing_bindings_firstOrder (relations : RelationEnv)
-    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef)
+    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern)
     (stepFirstOrder : ∀ source, isMatchCorrectAux source = true →
       ∀ target ∈ recursiveStep source, isMatchCorrectAux target = true)
@@ -187,7 +187,7 @@ theorem premisesUsing_bindings_firstOrder (relations : RelationEnv)
 /-- An admitted canonical rule maps admitted subjects to admitted reducts.
 The RHS binder-depth law is derived from the actual admitted source syntax. -/
 theorem applyRuleUsing_firstOrder (relations : RelationEnv)
-    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef)
+    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef.Source)
     (recursiveStep : Pattern → List Pattern)
     (stepFirstOrder : ∀ source, isMatchCorrectAux source = true →
       ∀ target ∈ recursiveStep source, isMatchCorrectAux target = true)
@@ -213,7 +213,7 @@ theorem applyRuleUsing_firstOrder (relations : RelationEnv)
 /-- Recursive support is earned at every depth from the complete admitted
 source and the actual relation table's first-order payload closure. -/
 theorem rewriteAt_firstOrder (relations : RelationEnv)
-    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef)
+    (relationsFirstOrder : FirstOrderRelations relations) (language : LanguageDef.Source)
     (admitted : languageAdmitted language = true) (fuel : Nat)
     (subject : Pattern) (subjectFirstOrder : isMatchCorrectAux subject = true)
     (target : Pattern)
@@ -234,7 +234,7 @@ theorem rewriteAt_firstOrder (relations : RelationEnv)
 through their canonical authorized contextual dispatch. -/
 theorem runAt_firstOrder (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (relations : RelationEnv) (relationsFirstOrder : FirstOrderRelations relations)
-    (language : LanguageDef) (admitted : languageAdmitted language = true)
+    (language : LanguageDef.Source) (admitted : languageAdmitted language = true)
     (fuel : Nat) (subject : PatternPlan) (target : Pattern)
     (member : target ∈ MeTTaILMatchAutomataExecution.runAt strategy
       (engineBasePremises relations) language fuel subject) : isMatchCorrectAux target = true := by
@@ -246,7 +246,7 @@ theorem runAt_firstOrder (strategy : MeTTaILMatchAutomataExecution.Strategy)
 compiler. No assumption about an intermediate target's representation is used. -/
 theorem runAt_target_compiles (strategy : MeTTaILMatchAutomataExecution.Strategy)
     (relations : RelationEnv) (relationsFirstOrder : FirstOrderRelations relations)
-    (language : LanguageDef) (admitted : languageAdmitted language = true)
+    (language : LanguageDef.Source) (admitted : languageAdmitted language = true)
     (fuel : Nat) (subject : PatternPlan) (target : Pattern)
     (member : target ∈ MeTTaILMatchAutomataExecution.runAt strategy
       (engineBasePremises relations) language fuel subject) :
@@ -263,7 +263,7 @@ theorem runAt_target_compiles (strategy : MeTTaILMatchAutomataExecution.Strategy
 /-- The actual contextual executor cannot promote a child match when every
 authored root row fails to match the supplied subject. -/
 theorem rewriteAt_eq_nil_of_no_root_match (base : BasePremiseEvaluator)
-    (language : LanguageDef) (fuel : Nat) (subject : Pattern)
+    (language : LanguageDef.Source) (fuel : Nat) (subject : Pattern)
     (noRoot : ∀ rule ∈ language.rewrites, matchPattern rule.left subject = []) :
     Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.rewriteAt
       RuleInterpretation.syntactic base language fuel subject = [] := by
@@ -276,7 +276,7 @@ theorem rewriteAt_eq_nil_of_no_root_match (base : BasePremiseEvaluator)
         RuleInterpretation.syntactic, noRoot rule member, List.flatMap_nil]
 
 theorem runAt_eq_nil_of_no_root_match (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (base : BasePremiseEvaluator) (language : LanguageDef) (fuel : Nat)
+    (base : BasePremiseEvaluator) (language : LanguageDef.Source) (fuel : Nat)
     (subject : PatternPlan)
     (noRoot : ∀ rule ∈ language.rewrites, matchPattern rule.left subject.erase = []) :
     MeTTaILMatchAutomataExecution.runAt strategy base language fuel subject = [] := by
@@ -303,25 +303,25 @@ def contextualRule : RewriteRule :=
     premises := [.congruence (.fvar "x") (.fvar "y")]
     left := box (.fvar "x"), right := box (.fvar "y") }
 
-def language : LanguageDef :=
-  { LanguageDef.empty "contextual-controls" with
+def language : LanguageDef.Source :=
+  { LanguageDef.Source.empty "contextual-controls" with
     rewrites := [firstRule, secondRule, firstRule, contextualRule] }
 
-def childOnlyLanguage : LanguageDef :=
+def childOnlyLanguage : LanguageDef.Source :=
   { language with rewrites := [firstRule, secondRule, firstRule] }
 
 def subject : PatternPlan := .application "Box" [.application "Start" []]
 
-def conflictingLanguage : LanguageDef :=
+def conflictingLanguage : LanguageDef.Source :=
   { language with rewrites := [firstRule, secondRule, firstRule,
     { contextualRule with premises := [.congruence (.fvar "x") (.fvar "x")] }] }
 
-def guardedLanguage : LanguageDef :=
+def guardedLanguage : LanguageDef.Source :=
   { language with rewrites := [firstRule, secondRule, firstRule,
     { contextualRule with premises := [.relationQuery "allow" [.fvar "x"],
       .congruence (.fvar "x") (.fvar "y")] }] }
 
-def scopedLanguage : LanguageDef :=
+def scopedLanguage : LanguageDef.Source :=
   { language with rewrites := [firstRule, secondRule, firstRule,
     { contextualRule with premises := [.scopedStep
       (ScopedStepPremise.root (.base "Term") (.fvar "x") (.fvar "y"))] }] }
@@ -408,10 +408,10 @@ def freshnessRule : RewriteRule :=
     premises := [.freshness { varName := "atom", term := .fvar "subject" }]
     left := .apply "Fresh" [.fvar "subject"], right := .apply "Accepted" [] }
 
-def freshnessLanguage : LanguageDef :=
-  { LanguageDef.empty "freshness-controls" with rewrites := [freshnessRule, freshnessRule] }
+def freshnessLanguage : LanguageDef.Source :=
+  { LanguageDef.Source.empty "freshness-controls" with rewrites := [freshnessRule, freshnessRule] }
 
-def resolvedFreshnessLanguage : LanguageDef :=
+def resolvedFreshnessLanguage : LanguageDef.Source :=
   { freshnessLanguage with rewrites := [{ freshnessRule with
     left := .apply "FreshName" [.fvar "atom", .fvar "subject"] }] }
 
@@ -453,7 +453,7 @@ theorem nonname_freshness_binding_refused (strategy : MeTTaILMatchAutomataExecut
   decide +kernel
 
 /-- A relation query can bind the name used by a later freshness guard. -/
-def nameGuardLanguage (queryFirst : Bool) : LanguageDef :=
+def nameGuardLanguage (queryFirst : Bool) : LanguageDef.Source :=
   { freshnessLanguage with rewrites := [{ freshnessRule with premises :=
       if queryFirst then
         [.relationQuery "name" [.fvar "atom"],

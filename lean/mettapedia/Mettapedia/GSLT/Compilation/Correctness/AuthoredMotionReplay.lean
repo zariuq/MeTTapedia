@@ -25,7 +25,7 @@ open RelationReads (Use)
 
 namespace Replay
 
-variable (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (env : Engine.RelationEnv) (lang : LanguageDef.Source)
   (conversions calls : Nat)
 
 /-- Repeated answers for the same representative need a single
@@ -75,7 +75,7 @@ end Replay
 
 namespace Program
 
-variable (P : Program) (host : LanguageDef) (env : Engine.RelationEnv)
+variable (P : Program) (host : LanguageDef.Source) (env : Engine.RelationEnv)
   (questions : List Use) (conversions calls : Nat)
 
 def prior (known : List P.Claim) : Search.Round P.Caller P.Claim :=

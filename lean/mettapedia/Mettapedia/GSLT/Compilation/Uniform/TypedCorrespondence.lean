@@ -120,7 +120,7 @@ mutual
 end
 
 /-- An object term of some type is data. -/
-theorem isData_of_wellSorted {language : LanguageDef} {free : FreeTypeContext}
+theorem isData_of_wellSorted {language : LanguageDef.Source} {free : FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} {pattern : Pattern}
     (object : OpenPatternWellSorted language free bound type pattern) : isData pattern = true :=
   isData_of_object object.2.2.1 object.2.1
@@ -160,7 +160,7 @@ private theorem collection_rests_declared {metaContext : MetaContext} {bound : L
             same ▸ ⟨bound, elementType, declared⟩⟩
 
 mutual
-  private theorem rests_declared {language : LanguageDef} {metaContext : MetaContext} :
+  private theorem rests_declared {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         ScopedHasType language metaContext bound pattern type →
         (∀ name ∈ vectorRests pattern, ∃ site elementType,
@@ -187,7 +187,7 @@ mutual
         obtain ⟨vectors, bags⟩ := rests_declared_elements elements
         exact collection_rests_declared vectors bags restTyped
 
-  private theorem rests_declared_arguments {language : LanguageDef} {metaContext : MetaContext} :
+  private theorem rests_declared_arguments {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
         ScopedArgumentsHaveTypes language metaContext bound arguments parameters →
         (∀ name ∈ vectorRestsList arguments, ∃ site elementType,
@@ -202,7 +202,7 @@ mutual
         exact ⟨fun name inside => inside.elim (headVectors name) (tailVectors name),
           fun pair inside => inside.elim (headBags pair) (tailBags pair)⟩
 
-  private theorem rests_declared_elements {language : LanguageDef} {metaContext : MetaContext} :
+  private theorem rests_declared_elements {language : LanguageDef.Source} {metaContext : MetaContext} :
       ∀ {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr},
         ScopedElementsHaveType language metaContext bound elements elementType →
         (∀ name ∈ vectorRestsList elements, ∃ site elementType,
@@ -221,7 +221,7 @@ end
 
 /-- **Every rest of a typed schema, with its kind, is declared at a collection of that kind**, at the binders of an
 occurrence. -/
-theorem kindedRests_declared {language : LanguageDef} {metaContext : MetaContext} {bound : List TypeExpr}
+theorem kindedRests_declared {language : LanguageDef.Source} {metaContext : MetaContext} {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : ScopedHasType language metaContext bound pattern type) :
     ∀ pair ∈ kindedRests pattern, ∃ site elementType,
       metaContext site pair.1 = some (.collection pair.2 elementType) := by
@@ -329,7 +329,7 @@ theorem kindedRests_restNames {pattern : Pattern} {pair : String × CollType} (i
 /-- **A sorted instance of a typed schema closes its splices**: at bindings that respect the type context its
 metavariable context reads and bind its rests to collection values, every rest is bound to a closed collection of
 its own kind. -/
-theorem bagSettled_of_sorted {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+theorem bagSettled_of_sorted {language : LanguageDef.Source} {free : FreeTypeContext} {bound : List TypeExpr}
     {metaContext : MetaContext} {typeContext : List (String × TypeExpr)} {pattern : Pattern}
     {scope : BinderScope} {type : TypeExpr} {bindings : Bindings}
     (typed : ScopedHasType language metaContext [] pattern type)
@@ -349,13 +349,13 @@ theorem bagSettled_of_sorted {language : LanguageDef} {free : FreeTypeContext} {
 
 /-- **A witness taken from an object term**: it is valid at an object term of a sort of `sorts` in a context of the
 family. -/
-def FromObject (relEnv : RelationEnv) (language : LanguageDef) (free : FreeTypeContext)
+def FromObject (relEnv : RelationEnv) (language : LanguageDef.Source) (free : FreeTypeContext)
     (contexts : Set (List TypeExpr)) (sorts : Set TypeExpr) (witness : Witness) : Prop :=
   ∃ bound type source target, bound ∈ contexts ∧ type ∈ sorts ∧ OpenPatternWellSorted language free bound type source ∧
     StepValid relEnv language source witness target
 
 /-- The witness of each element of a quantified premise holds the body at that element. -/
-theorem forAllValid_bodies_mem {relEnv : RelationEnv} {language : LanguageDef} {sites : Pattern}
+theorem forAllValid_bodies_mem {relEnv : RelationEnv} {language : LanguageDef.Source} {sites : Pattern}
     {bindings : Bindings} {parameter : String} {body : Premise} :
     ∀ {elements : List Pattern} {bodies : List Witness},
       ForAllValid relEnv language sites bindings parameter body elements bodies → ∀ witness ∈ bodies,
@@ -370,7 +370,7 @@ theorem forAllValid_bodies_mem {relEnv : RelationEnv} {language : LanguageDef} {
 
 section Witnesses
 
-variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef}
+variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef.Source}
   {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr}
 
 /-- **The steps a premise witness takes start at object terms**, when the bindings before the premise are sorted:
@@ -479,7 +479,7 @@ theorem premises_walk (valid : language.validate = []) (choice : CollectionChoic
     PremiseState language free ambient scope typeContext names rests initial →
     (∀ premise ∈ premises, premiseAligned sites premise = true) →
     PremisesValid relEnv language sites initial premises witnesses final →
-    PremiseState language free ambient scope typeContext (names ++ premises.flatMap (LanguageDef.premiseProducedFvarNames []))
+    PremiseState language free ambient scope typeContext (names ++ premises.flatMap (LanguageDef.Source.premiseProducedFvarNames []))
         (rests ++ premises.flatMap premiseRests) final ∧
       ∀ step, (∃ witness ∈ witnesses, StepWithin step witness) → FromObject relEnv language free contexts sorts step
   | [], _, _, _, _, _, _, _, _, state, _, passed => by
@@ -645,7 +645,7 @@ end Witnesses
 
 section Rows
 
-variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef}
+variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef.Source}
   {free : FreeTypeContext}
 
 /-- A row of object terms is data. -/
@@ -733,7 +733,7 @@ end Rows
 
 section Compiled
 
-variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef}
+variable {signatures : List LogicRelationDecl} {relEnv : RelationEnv} {language : LanguageDef.Source}
   {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr} {program : List Clause}
 
 /-- **Every reference step from data whose witness is taken from an object term of a sort of `sorts` is a derivation of

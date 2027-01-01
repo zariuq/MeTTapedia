@@ -21,10 +21,10 @@ open Mettapedia.GSLT.LanguageDef
 namespace SelectedNativeTypeFoundation
 
 /-- The ordinary language coordinate of the carrier foundation passes the
-structural `LanguageDef` validator independently of its inference rules. -/
+structural `LanguageDef.Source` validator independently of its inference rules. -/
 theorem definition_language_validate {source : ValidatedLanguageDef}
     (demand : Demand source) :
-    (definition demand).toLanguageDef.validate = [] := by
+    (definition demand).toSource.validate = [] := by
   exact CarrierUniverseSignature.language_validate
     (CarrierObjectLanguageDef.validatedCarrierSignature
       (CarrierObjectLanguageDef.Naming.indexed demand.carrierObjects))
@@ -57,7 +57,7 @@ def withoutCarrierTypes {source : ValidatedLanguageDef}
 @[simp]
 theorem withoutCarrierTypes_typeNames {source : ValidatedLanguageDef}
     (demand : Demand source) :
-    (withoutCarrierTypes demand).toLanguageDef.typeNames = [] := by
+    (withoutCarrierTypes demand).toSource.typeNames = [] := by
   rfl
 
 private theorem universeRule_mem {source : ValidatedLanguageDef}
@@ -74,7 +74,7 @@ rejected by the ordinary language validator. -/
 theorem withoutCarrierTypes_invalid {source : ValidatedLanguageDef}
     (demand : Demand source)
     (nonempty : demand.carrierObjects.objects ≠ []) :
-    (withoutCarrierTypes demand).toLanguageDef.validate ≠ [] := by
+    (withoutCarrierTypes demand).toSource.validate ≠ [] := by
   intro valid
   have namesNonempty : stableCarrierNames demand ≠ [] := by
     intro namesEmpty
@@ -84,8 +84,8 @@ theorem withoutCarrierTypes_invalid {source : ValidatedLanguageDef}
     exact nonempty lengths
   obtain ⟨carrier, carrierMembership⟩ :=
     List.exists_mem_of_ne_nil (stableCarrierNames demand) namesNonempty
-  have categoryMembership := LanguageDef.termCategory_mem_of_validate_eq_nil
-    (withoutCarrierTypes demand).toLanguageDef valid
+  have categoryMembership := LanguageDef.Source.termCategory_mem_of_validate_eq_nil
+    (withoutCarrierTypes demand).toSource valid
     (CarrierUniverseSignature.rule .star carrier)
     (by simpa [withoutCarrierTypes] using
       universeRule_mem demand carrierMembership)

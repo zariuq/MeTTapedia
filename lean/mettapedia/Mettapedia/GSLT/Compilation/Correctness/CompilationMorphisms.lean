@@ -295,7 +295,7 @@ congruence closure directly through `applyErased F`. -/
 theorem RealizesAction.congruence {src tgt : List (String × Nat)}
     {F : DerivedSigMor (aritySignature src) (aritySignature tgt)} {act : OperatorTemplates.Action}
     (hAct : RealizesAction F act) (hLin : OperatorTemplates.Linear act)
-    {env next : Engine.RelationEnv} {l k : LanguageDef} {paths : Routes}
+    {env next : Engine.RelationEnv} {l k : LanguageDef.Source} {paths : Routes}
     (hLaws : laws act paths l k) (hCarriers : Carriers act l k) {x y : Pattern}
     (hxWF : ArityWellFormed src x) (hyWF : ArityWellFormed src y)
     (eq : Equivalent env l x y) :

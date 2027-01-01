@@ -66,8 +66,8 @@ def congruenceRewrites : List RewriteRule := [
     premises := [.congruence (.fvar "x") (.fvar "y")],
     left := .apply "F" [.fvar "x"], right := .apply "F" [.fvar "y"] }]
 
-def congruenceLanguage : LanguageDef :=
-  LanguageDef.ofCore "UnderF" ["T"] congruenceTerms [] congruenceRewrites
+def congruenceLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "UnderF" ["T"] congruenceTerms [] congruenceRewrites
 
 /-- The profile refuses a step that descends through a premise. -/
 theorem congruence_refused : checkRootProfile congruenceLanguage (.base "T") = false := by
@@ -93,8 +93,8 @@ def bareRewrites : List RewriteRule := [
   { name := "AnyToA", typeContext := [("x", .base "T")], premises := [],
     left := .fvar "x", right := .apply "A" [] }]
 
-def bareLanguage : LanguageDef :=
-  LanguageDef.ofCore "Bare" ["T"] congruenceTerms [] bareRewrites
+def bareLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Bare" ["T"] congruenceTerms [] bareRewrites
 
 /-- A rule whose left side is a bare metavariable is refused. -/
 theorem bare_refused : checkFirstOrderProfile bareLanguage = false := by
@@ -110,8 +110,8 @@ def freshRewrites : List RewriteRule := [
     premises := [.freshness { varName := "z", term := .fvar "t" }],
     left := .apply "Forget" [.fvar "t"], right := .fvar "t" }]
 
-def freshLanguage : LanguageDef :=
-  LanguageDef.ofCore "Forget" ["T"] freshTerms [] freshRewrites
+def freshLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Forget" ["T"] freshTerms [] freshRewrites
 
 /-- A freshness premise with a first-order subject is admitted. -/
 theorem fresh_profile : checkFirstOrderProfile freshLanguage = true := by
@@ -149,8 +149,8 @@ def followRewrites : List RewriteRule := [
     premises := [.relationQuery "next" [.fvar "x", .fvar "y"]],
     left := .apply "Go" [.fvar "x"], right := .fvar "y" }]
 
-def followLanguage : LanguageDef :=
-  LanguageDef.ofCore "Follow" ["T"] followTerms [] followRewrites
+def followLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Follow" ["T"] followTerms [] followRewrites
 
 /-- The provided relation: `A` is followed by `B`, and `B` by `C`. The first
 position is an input and the second an output. -/
@@ -238,8 +238,8 @@ def eqRewrites : List RewriteRule := [
     premises := [.relationQuery "eq" [.fvar "x", .fvar "y"]],
     left := .apply "Go" [.fvar "x"], right := .fvar "y" }]
 
-def eqLanguage : LanguageDef :=
-  LanguageDef.ofCore "Same" ["T"] followTerms [] eqRewrites
+def eqLanguage : LanguageDef.Source :=
+  LanguageDef.Source.ofRows "Same" ["T"] followTerms [] eqRewrites
 
 def eqProvider : GeneralPremise.ProviderSnapshot :=
   ⟨[⟨"eq", [.base "T", .base "T"], [.input, .output]⟩], [⟨"eq", [.apply "A" [], .apply "B" []]⟩], []⟩

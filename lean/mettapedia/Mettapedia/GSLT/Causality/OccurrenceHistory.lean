@@ -34,7 +34,7 @@ Prime zoom is a lattice of erasures on one GSLT, not two evaluators.
    still keys on the erased term. The GSLT object and `η`/`π` morphisms
    are in `GSLT.Causality.HistoryCover`.
 
-No LanguageDef, no stored `(term, history)` GSLT, no runtime guard.
+No LanguageDef.Source, no stored `(term, history)` GSLT, no runtime guard.
 -/
 
 @[expose] public section

@@ -84,7 +84,7 @@ def boolSymbols : LanguageDefSymbolMap where
   rewrite := tag "B:"
 
 /-- Numerals: `zero` and `succ`. -/
-def natCore : LanguageDef where
+def natCore : LanguageDef.Source where
   name := "numerals"
   types := [TypeDecl.plain "Nat"]
   terms :=
@@ -95,7 +95,7 @@ def natCore : LanguageDef where
   rewrites := []
 
 /-- Booleans: `tt` and `ff`. -/
-def boolCore : LanguageDef where
+def boolCore : LanguageDef.Source where
   name := "booleans"
   types := [TypeDecl.plain "Bool"]
   terms :=
@@ -105,10 +105,10 @@ def boolCore : LanguageDef where
   rewrites := []
 
 theorem natCore_validate : natCore.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;> decide
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;> decide
 
 theorem boolCore_validate : boolCore.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;> decide
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;> decide
 
 def natValidated : ValidatedLanguageDef := ⟨natCore, natCore_validate⟩
 
@@ -116,7 +116,7 @@ def boolValidated : ValidatedLanguageDef := ⟨boolCore, boolCore_validate⟩
 
 theorem natBool_validate :
     (rawCoproduct "NatBool" natSymbols boolSymbols natCore boolCore).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     (unfold rawCoproduct renameLanguage natSymbols boolSymbols tag natCore boolCore
      decide +kernel)
 
@@ -134,18 +134,18 @@ theorem natBool : Compatibility "NatBool" natSymbols boolSymbols natValidated bo
       rewrite := nat_bool_disjoint }
   leftRewritesRooted := by intro rewrite member; cases member
   rightRewritesRooted := by intro rewrite member; cases member
-  typeNamesNodup := LanguageDef.typeNames_nodup_of_validate_eq_nil _ natBool_validate
+  typeNamesNodup := LanguageDef.Source.typeNames_nodup_of_validate_eq_nil _ natBool_validate
   constructorNamesNodup :=
-    LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ natBool_validate
-  equationNamesNodup := LanguageDef.equationNames_nodup_of_validate_eq_nil _ natBool_validate
-  rewriteNamesNodup := LanguageDef.rewriteNames_nodup_of_validate_eq_nil _ natBool_validate
+    LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil _ natBool_validate
+  equationNamesNodup := LanguageDef.Source.equationNames_nodup_of_validate_eq_nil _ natBool_validate
+  rewriteNamesNodup := LanguageDef.Source.rewriteNames_nodup_of_validate_eq_nil _ natBool_validate
   leftTermsStable := by
     intro term member
-    apply LanguageDef.validateTerm_eq_nil_of_validate_eq_nil _ natBool_validate
+    apply LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil _ natBool_validate
     exact List.mem_append_left _ (List.mem_map.mpr ⟨term, member, rfl⟩)
   rightTermsStable := by
     intro term member
-    apply LanguageDef.validateTerm_eq_nil_of_validate_eq_nil _ natBool_validate
+    apply LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil _ natBool_validate
     exact List.mem_append_right _ (List.mem_map.mpr ⟨term, member, rfl⟩)
   leftEquationsStable := by intro equation member; cases member
   rightEquationsStable := by intro equation member; cases member
@@ -497,7 +497,7 @@ theorem merging_renaming_refused :
 /-! ## The premise square -/
 
 /-- A core with one rule `a ↦ b` guarded by a relation-query premise. -/
-def gateCore : LanguageDef where
+def gateCore : LanguageDef.Source where
   name := "gate"
   types := [TypeDecl.plain "S"]
   terms :=

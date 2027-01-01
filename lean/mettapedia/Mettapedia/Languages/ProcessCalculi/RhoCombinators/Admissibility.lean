@@ -3,7 +3,7 @@
 
 The lane's deliverable is a condition on a presentation, not on this one
 calculus. This file states it in the presentation language the tree already
-has — `LanguageDef` plus a `ReflectivePresentationDecl`, which declares the
+has — `LanguageDef.Source` plus a `ReflectivePresentationDecl`, which declares the
 process sort, the name sort, the quote and drop constructors, and the quote/drop
 equation by name — and checks it against the authored rho presentation.
 
@@ -93,7 +93,7 @@ def positionallyAssemblable (rule : GrammarRule) : Bool :=
   rule.params.all assemblableParam
 
 /-- The shapes a name can quote: the constructors of the process sort. -/
-def reflectedShapes (processSort : String) (lang : LanguageDef) : List GrammarRule :=
+def reflectedShapes (processSort : String) (lang : LanguageDef.Source) : List GrammarRule :=
   lang.terms.filter fun rule => rule.category == processSort
 
 /-- The code constructor a shape requires: it reads one name per parameter and
@@ -102,12 +102,12 @@ def codeConstructorArity (rule : GrammarRule) : ℕ := rule.params.length + 1
 
 /-- The code-constructor family a presentation requires: one per reflected
 shape, indexed by the presentation's own constructors. -/
-def codeConstructorFamily (processSort : String) (lang : LanguageDef) :
+def codeConstructorFamily (processSort : String) (lang : LanguageDef.Source) :
     List (String × ℕ) :=
   (reflectedShapes processSort lang).map fun rule => (rule.label, codeConstructorArity rule)
 
 /-- One code constructor per reflected shape, no more and no fewer. -/
-theorem codeConstructorFamily_length (processSort : String) (lang : LanguageDef) :
+theorem codeConstructorFamily_length (processSort : String) (lang : LanguageDef.Source) :
     (codeConstructorFamily processSort lang).length =
       (reflectedShapes processSort lang).length :=
   List.length_map _
@@ -179,7 +179,7 @@ def ruleAssemblable (rule : RewriteRule) : Bool :=
 assemblable, and every rule is assemblable, so one fixed-arity code constructor
 per shape suffices and the compiled cost is the sum of the arities plus one. -/
 structure AdmitsNameFreeTarget (presentation : ReflectivePresentationDecl)
-    (lang : LanguageDef) : Prop where
+    (lang : LanguageDef.Source) : Prop where
   shapesAssemblable :
     (reflectedShapes presentation.processSort lang).all positionallyAssemblable = true
   rulesAssemblable : lang.rewrites.all ruleAssemblable = true

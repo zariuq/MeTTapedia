@@ -32,7 +32,7 @@ The matcher and premise derivation are exactly the canonical authored ones;
 the extra premise checks only the final schema substitution. -/
 inductive OpenSortedEquationInstanceAt
     (free : FreeTypeContext) (base : BasePremiseEvaluator)
-    (language : LanguageDef) : Nat → Pattern → Pattern → Prop where
+    (language : LanguageDef.Source) : Nat → Pattern → Pattern → Prop where
   | forward
       {fuel : Nat} {equation : Equation} {source target : Pattern}
       {initialBindings finalBindings : Bindings} :
@@ -58,13 +58,13 @@ inductive OpenSortedEquationInstanceAt
 
 def OpenSortedEquationInstance
     (free : FreeTypeContext) (base : BasePremiseEvaluator)
-    (language : LanguageDef) (source target : Pattern) : Prop :=
+    (language : LanguageDef.Source) (source target : Pattern) : Prop :=
   ∃ fuel, OpenSortedEquationInstanceAt free base language fuel source target
 
 /-- Explicit typing narrows the existing raw instance relation. -/
 theorem equationInstance_of_openSortedEquationInstance
     {free : FreeTypeContext} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {source target : Pattern}
+    {language : LanguageDef.Source} {source target : Pattern}
     (sorted : OpenSortedEquationInstance free base language source target) :
     EquationInstance base language source target := by
   obtain ⟨fuel, instance'⟩ := sorted
@@ -79,7 +79,7 @@ theorem equationInstance_of_openSortedEquationInstance
 equation theory; this is inclusion, not an identification of the relations. -/
 theorem equationEquiv_of_openSortedEquationInstance
     {free : FreeTypeContext} {base : BasePremiseEvaluator}
-    {language : LanguageDef} {source target : Pattern}
+    {language : LanguageDef.Source} {source target : Pattern}
     (sorted : OpenSortedEquationInstance free base language source target) :
     EquationEquiv base language source target :=
   equationInstance_equivalent

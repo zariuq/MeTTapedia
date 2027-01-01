@@ -53,7 +53,7 @@ theorem potentialChild_actual {parent child : RewriteRule} {parentSpec childSpec
   | bvar _ | fvar _ | lambda _ _ | multiLambda _ _ _ | subst _ _ | collection _ _ _ =>
       simp only [potentialChild]
 
-theorem actual_child_stratum {language : LanguageDef}
+theorem actual_child_stratum {language : LanguageDef.Source}
     (checked : checkStepStratification language = true)
     {parent child : RewriteRule} {parentSpec childSpec : RuleBindingSpec}
     {parentIndex childIndex ambient depth : Nat} {site : RulePatternSite} {path : List Nat}

@@ -26,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 
-variable {l : LanguageDef} {r : GrammarRule} {k : CollType} {a : CollectionAlgebra}
+variable {l : LanguageDef.Source} {r : GrammarRule} {k : CollType} {a : CollectionAlgebra}
 
 abbrev named (r : GrammarRule) := {r with collectionRepresentation := CollectionRepresentation.wrapped}
 
@@ -124,7 +124,7 @@ end
 
 /-- A bare label applied to an unknown whole collection cannot yet be
 omitted. A written literal, including one with a remainder, can. -/
-abbrev projects (l : LanguageDef) (x : Pattern) :=
+abbrev projects (l : LanguageDef.Source) (x : Pattern) :=
   appliesBare (bareLabels l) (unwrap (bareLabels l) x) = false
 
 mutual

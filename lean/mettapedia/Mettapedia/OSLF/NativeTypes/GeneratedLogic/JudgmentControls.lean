@@ -55,7 +55,7 @@ def showRule : RewriteRule :=
   { name := "Reveal", typeContext := [("s", .base "Side")], premises := [], left := showing (.fvar "s"),
     right := .fvar "s", bindings := none }
 
-def coins : LanguageDef :=
+def coins : LanguageDef.Source :=
   { name := "Coins", types := ["Side", "Coin", "Nat"],
     terms := [constantRule "H" "Side", constantRule "T" "Side", constantRule "Toss" "Coin",
       unaryRule "Show" "Coin" "s" "Side", constantRule "Z" "Nat", unaryRule "S" "Nat" "n" "Nat"],

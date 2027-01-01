@@ -104,8 +104,8 @@ structure CanonicalHOModule where
   rewrites : List RewriteRule := []
   deriving DecidableEq, Repr
 
-/-- Project a resolved canonical higher-order module to its core five-field `LanguageDef`. -/
-def CanonicalHOModule.toLanguageDef (m : CanonicalHOModule) : LanguageDef where
+/-- Project a resolved canonical higher-order module to its five-field `LanguageDef.Source`. -/
+def CanonicalHOModule.toSource (m : CanonicalHOModule) : LanguageDef.Source where
   name := m.theoryName
   types := m.types
   terms := m.terms

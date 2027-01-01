@@ -15,7 +15,7 @@ Both communication schemas are authored as intrinsic rewrite rules. The
 context-indexed operational relation below adds precisely parallel and
 restriction descent. The separate static relation includes unused-scope
 elimination, scope extrusion and binder exchange, and guarded replication.
-An exact identification with the canonical LanguageDef equation engine
+An exact identification with the canonical LanguageDef.Source equation engine
 remains separate from this scoped operational interpretation.
 -/
 

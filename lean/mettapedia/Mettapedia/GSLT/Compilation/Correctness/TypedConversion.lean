@@ -43,7 +43,7 @@ structure Operations (I : Type) where
   tests : I → List Port
   emit : I → Bindings → Option Pattern
 
-variable {l : LanguageDef} (env : RelationEnv) (S : Sites l)
+variable {l : LanguageDef.Source} (env : RelationEnv) (S : Sites l)
 
 def call (site : Frame) (depth : Nat) (scope : Option (List TypeExpr × TypeExpr))
     (s t : Pattern) : Port :=
@@ -52,7 +52,7 @@ def call (site : Frame) (depth : Nat) (scope : Option (List TypeExpr × TypeExpr
       Inputs.schematic.outputs site depth t value (Inputs.schematic.enter? before s after))
     (fun before => Inputs.schematic.resolve? before s)
 
-def premise (l : LanguageDef) (site : Frame) : Premise → Port
+def premise (l : LanguageDef.Source) (site : Frame) : Premise → Port
   | .freshness c =>
     .fresh (fun before => Guard.observe (some site) env l before (.freshness c))
   | .relationQuery name args =>
@@ -66,7 +66,7 @@ def premise (l : LanguageDef) (site : Frame) : Premise → Port
     .each ((captureDepth c 0 site.sites).getD 0) c x
       (premise l (Inputs.schematic.localSites site c x body) body)
 
-def premises (l : LanguageDef) (site : Frame) : List Premise → List Port
+def premises (l : LanguageDef.Source) (site : Frame) : List Premise → List Port
   | [] => []
   | p :: ps => premise env l site p :: premises l (Inputs.schematic.next site) ps
 
@@ -110,10 +110,10 @@ theorem test_exact (site : Frame) (p : Premise) :
       premise env l site p := by
   induction p generalizing site with
   | freshness c =>
-    simp only [test,RequestInputs.port,Inputs.scope,premise]
+    simp only [test,RequestInputs.port,Test.ofCall,Inputs.scope,premise]
     exact congrArg Port.fresh (funext (TypedFirings.fresh_exact env l site c))
   | relationQuery j args =>
-    simp only [test,RequestInputs.port,Inputs.scope,premise]
+    simp only [test,RequestInputs.port,Test.ofCall,Inputs.scope,premise]
     congr 1
     · funext bs
       exact ScopedPatterns.offer_exact (some site) bs args

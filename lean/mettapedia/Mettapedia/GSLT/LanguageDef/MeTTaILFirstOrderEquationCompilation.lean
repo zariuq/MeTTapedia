@@ -142,7 +142,7 @@ def traceBranches (next : Nat) (choices : List Bindings)
     (continuation branch.1).map fun trace => (branch.2 :: trace.1, trace.2)
 
 /-- The canonical premise fold with its completed-branch ordinals retained. -/
-def premiseTraces (relations : RelationEnv) (language : LanguageDef) :
+def premiseTraces (relations : RelationEnv) (language : LanguageDef.Source) :
     List PremisePlan → Bindings → List (List Nat × Bindings)
   | [], seed => [([], seed)]
   | plan :: plans, seed =>
@@ -161,7 +161,7 @@ theorem traceBranches_projection (next : Nat) (choices : List Bindings)
 
 /-- Removing only the provenance decoration recovers the existing canonical
 premise fold, with its complete authored order and multiplicity. -/
-theorem premiseTraces_projection (relations : RelationEnv) (language : LanguageDef)
+theorem premiseTraces_projection (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List PremisePlan) (seed : Bindings) :
     (premiseTraces relations language plans seed).map Prod.snd =
       runPremisePlans relations language plans seed := by
@@ -175,7 +175,7 @@ theorem premiseTraces_projection (relations : RelationEnv) (language : LanguageD
 
 /-- Replay checks every branch ordinal; missing, future or extra ordinals are
 refused. Branches refer to the completed canonical query list, not raw rows. -/
-def replayPremises? (relations : RelationEnv) (language : LanguageDef) :
+def replayPremises? (relations : RelationEnv) (language : LanguageDef.Source) :
     List PremisePlan → Bindings → List Nat → Option Bindings
   | [], seed, [] => some seed
   | plan :: plans, seed, choice :: choices => do
@@ -197,7 +197,7 @@ theorem mem_traceBranches_zero (choices : List Bindings)
     exact ⟨(next, choice), List.mk_mem_zipIdx_iff_getElem?.mpr found,
       (rest, result), continuationd, rfl⟩
 
-theorem replayPremises?_iff (relations : RelationEnv) (language : LanguageDef)
+theorem replayPremises?_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List PremisePlan) (seed : Bindings) (path : List Nat) (result : Bindings) :
     replayPremises? relations language plans seed path = some result ↔
       (path, result) ∈ premiseTraces relations language plans seed := by
@@ -225,7 +225,7 @@ deriving DecidableEq, Repr
 
 /-- Execute one equation orientation, decorating the canonical matching and
 premise results rather than replacing their semantics. -/
-def rowReceipts (relations : RelationEnv) (language : LanguageDef) (index : Nat)
+def rowReceipts (relations : RelationEnv) (language : LanguageDef.Source) (index : Nat)
     (orientation : EquationOrientation) (plan : RulePlan) (source : Pattern) : List Receipt :=
   let oriented := orientedPlan plan orientation
   (oriented.left.run source).flatMap fun initial =>
@@ -234,13 +234,13 @@ def rowReceipts (relations : RelationEnv) (language : LanguageDef) (index : Nat)
 
 /-- Search order is authored declaration order, forward then reverse, followed
 by canonical matching and each premise's authored alternative order. -/
-def rootReceipts (relations : RelationEnv) (language : LanguageDef)
+def rootReceipts (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : Pattern) : List Receipt :=
   plans.zipIdx.flatMap fun row =>
     rowReceipts relations language row.2 .forward row.1 source ++
       rowReceipts relations language row.2 .reverse row.1 source
 
-theorem mem_rowReceipts_iff (relations : RelationEnv) (language : LanguageDef) (index : Nat)
+theorem mem_rowReceipts_iff (relations : RelationEnv) (language : LanguageDef.Source) (index : Nat)
     (orientation : EquationOrientation) (plan : RulePlan) (source : Pattern) (receipt : Receipt) :
     receipt ∈ rowReceipts relations language index orientation plan source ↔
       receipt.equationIndex = index ∧ receipt.orientation = orientation ∧
@@ -253,7 +253,7 @@ theorem mem_rowReceipts_iff (relations : RelationEnv) (language : LanguageDef) (
     orientedPlan_premises]
   aesop
 
-theorem mem_rootReceipts_iff (relations : RelationEnv) (language : LanguageDef)
+theorem mem_rootReceipts_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : Pattern) (receipt : Receipt) :
     receipt ∈ rootReceipts relations language plans source ↔
       ∃ plan, plans[receipt.equationIndex]? = some plan ∧
@@ -277,7 +277,7 @@ theorem mem_rootReceipts_iff (relations : RelationEnv) (language : LanguageDef)
 
 /-- Validation within an already selected oriented row checks the canonical
 matching seed, every premise choice, completed bindings and actual target. -/
-def validateRowReceipt? (relations : RelationEnv) (language : LanguageDef)
+def validateRowReceipt? (relations : RelationEnv) (language : LanguageDef.Source)
     (plan : RulePlan) (source : Pattern) (initial : Bindings) (choices : List Nat)
     (completed : Bindings) (claimed : Pattern) : Option Pattern := do
   guard (initial ∈ plan.left.run source)
@@ -289,13 +289,13 @@ def validateRowReceipt? (relations : RelationEnv) (language : LanguageDef)
 
 /-- Validation checks the physical row and its explicit orientation before
 checking the whole canonical instance witness. -/
-def validateReceipt? (relations : RelationEnv) (language : LanguageDef)
+def validateReceipt? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : Pattern) (receipt : Receipt) : Option Pattern := do
   let plan ← plans[receipt.equationIndex]?
   validateRowReceipt? relations language (orientedPlan plan receipt.orientation) source
     receipt.initialBindings receipt.choices receipt.finalBindings receipt.target
 
-theorem validateReceipt?_iff (relations : RelationEnv) (language : LanguageDef)
+theorem validateReceipt?_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : Pattern) (receipt : Receipt) (target : Pattern) :
     validateReceipt? relations language plans source receipt = some target ↔
       receipt ∈ rootReceipts relations language plans source ∧ target = receipt.target := by
@@ -328,7 +328,7 @@ theorem validateReceipt?_iff (relations : RelationEnv) (language : LanguageDef)
 
 /-- Refusal is exactly absence from the witnessed frontier, not a conclusion
 that two terms are inequivalent. -/
-theorem validateReceipt?_eq_none_iff (relations : RelationEnv) (language : LanguageDef)
+theorem validateReceipt?_eq_none_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : Pattern) (receipt : Receipt) :
     validateReceipt? relations language plans source receipt = none ↔
       receipt ∉ rootReceipts relations language plans source := by
@@ -346,7 +346,7 @@ theorem validateReceipt?_eq_none_iff (relations : RelationEnv) (language : Langu
 
 /-- Erasure of the receipt search is the existing oriented first-order row
 executor. This theorem removes only the retained evidence fields. -/
-theorem rowReceipts_projection (relations : RelationEnv) (language : LanguageDef) (index : Nat)
+theorem rowReceipts_projection (relations : RelationEnv) (language : LanguageDef.Source) (index : Nat)
     (orientation : EquationOrientation) (plan : RulePlan) (source : Pattern) :
     (rowReceipts relations language index orientation plan source).map Receipt.target =
       (orientedPlan plan orientation).run relations language source := by
@@ -358,7 +358,7 @@ theorem rowReceipts_projection (relations : RelationEnv) (language : LanguageDef
     (premiseTraces_projection relations language (orientedPlan plan orientation).premises initial)
   simpa only [List.map_map, Function.comp_def] using projection
 
-private theorem traced_premises (relations : RelationEnv) (language : LanguageDef)
+private theorem traced_premises (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List PremisePlan) (initial final : Bindings) (choices : List Nat) (fuel : Nat)
     (traced : (choices, final) ∈ premiseTraces relations language plans initial) :
     PremisesAt (engineBasePremises relations) language fuel initial (erasePremisePlans plans) final := by
@@ -368,7 +368,7 @@ private theorem traced_premises (relations : RelationEnv) (language : LanguageDe
 
 /-- Every emitted receipt yields the existing proof-relevant authored instance.
 The physical occurrence stays in the receipt even for duplicate declarations. -/
-theorem receipt_witness {relations : RelationEnv} {language : LanguageDef}
+theorem receipt_witness {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source : Pattern) (receipt : Receipt)
     (produced : receipt ∈ rootReceipts relations language program.plans source) (fuel : Nat) :
     ∃ witness : DeclaredEquationInstanceWitness (engineBasePremises relations) language source receipt.target,
@@ -408,7 +408,7 @@ theorem EquationProgram.noncontextual_premises {source : List Equation}
   exact noncontextual_erasePremisePlans plan.premises
 
 /-- No emitted target invents an authored equation instance. -/
-theorem rootReceipts_sound {relations : RelationEnv} {language : LanguageDef}
+theorem rootReceipts_sound {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : Pattern)
     (produced : target ∈ (rootReceipts relations language program.plans source).map Receipt.target)
     (fuel : Nat) : EquationInstanceAt (engineBasePremises relations) language fuel source target := by
@@ -430,7 +430,7 @@ theorem rootReceipts_sound {relations : RelationEnv} {language : LanguageDef}
 
 /-- Every canonical authored instance has a receipt at an actual source-list
 occurrence, in the specified orientation and with all premise choices retained. -/
-theorem rootReceipts_complete {relations : RelationEnv} {language : LanguageDef}
+theorem rootReceipts_complete {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : Pattern) (fuel : Nat)
     (instanceAt : EquationInstanceAt (engineBasePremises relations) language fuel source target) :
     target ∈ (rootReceipts relations language program.plans source).map Receipt.target := by
@@ -488,14 +488,14 @@ theorem rootReceipts_complete {relations : RelationEnv} {language : LanguageDef}
 
 /-- Exact support of the canonical instance relation at every finite premise
 fuel. Order and multiplicity are retained by the stronger list-valued executor. -/
-theorem rootReceipts_iff_instanceAt {relations : RelationEnv} {language : LanguageDef}
+theorem rootReceipts_iff_instanceAt {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : Pattern) (fuel : Nat) :
     target ∈ (rootReceipts relations language program.plans source).map Receipt.target ↔
       EquationInstanceAt (engineBasePremises relations) language fuel source target :=
   ⟨fun accepted => rootReceipts_sound program source target accepted fuel,
     rootReceipts_complete program source target fuel⟩
 
-theorem rootReceipts_iff_instance {relations : RelationEnv} {language : LanguageDef}
+theorem rootReceipts_iff_instance {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : Pattern) :
     target ∈ (rootReceipts relations language program.plans source).map Receipt.target ↔
       EquationInstance (engineBasePremises relations) language source target := by
@@ -507,7 +507,7 @@ theorem rootReceipts_iff_instance {relations : RelationEnv} {language : Language
 
 /-- A validated atomic receipt plugs through the existing structural context.
 This is equational congruence, separate from an authored reduction context. -/
-theorem validated_context_step {relations : RelationEnv} {language : LanguageDef}
+theorem validated_context_step {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (context : OneHoleContext)
     (source target : Pattern) (receipt : Receipt)
     (checked : validateReceipt? relations language program.plans source receipt = some target) :
@@ -517,7 +517,7 @@ theorem validated_context_step {relations : RelationEnv} {language : LanguageDef
   obtain ⟨witness, _, _⟩ := receipt_witness program source receipt member 0
   exact .inContext context (Or.inl witness.erase)
 
-theorem validated_context_equivalent {relations : RelationEnv} {language : LanguageDef}
+theorem validated_context_equivalent {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (context : OneHoleContext)
     (source target : Pattern) (receipt : Receipt)
     (checked : validateReceipt? relations language program.plans source receipt = some target) :
@@ -534,7 +534,7 @@ deriving DecidableEq, Repr
 
 /-- Search authored equation instances in preorder, retaining declaration and
 premise occurrences inside each physical subterm position. -/
-def contextualReceipts (relations : RelationEnv) (language : LanguageDef)
+def contextualReceipts (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) : List PositionedReceipt :=
   (MeTTaILSubtermMatchAutomata.subterms source).flatMap fun site =>
     match MeTTaILSubtermMatchAutomata.selectSite? source site.1 with
@@ -554,7 +554,7 @@ def liftReceipts (position : SubtermMatching.Position) (source : PatternPlan)
 
 /-- Adapt the retained matcher's ordered positions to the authored equation
 frontier. Its binding payload is unchanged and does not authorize an equation. -/
-def frontierFromMatches (relations : RelationEnv) (language : LanguageDef)
+def frontierFromMatches (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan)
     (foundMatches : List MeTTaILSubtermMatchAutomata.BoundMatch) : List PositionedReceipt :=
   foundMatches.flatMap fun matched =>
@@ -575,7 +575,7 @@ theorem wildcard_reference (name : String) (subject : PatternPlan) :
 
 /-- The matcher-fed source frontier is the existing canonical contextual
 frontier, including duplicate authored and query occurrences. -/
-theorem frontierFromMatches_wildcard (relations : RelationEnv) (language : LanguageDef)
+theorem frontierFromMatches_wildcard (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (name : String) :
     frontierFromMatches relations language plans source
       (MeTTaILSubtermMatchAutomata.reference [.fvar name] source) =
@@ -588,7 +588,7 @@ theorem frontierFromMatches_wildcard (relations : RelationEnv) (language : Langu
   | none => rfl
   | some focused => simp only [liftReceipts, selected]
 
-theorem mem_contextualReceipts_iff (relations : RelationEnv) (language : LanguageDef)
+theorem mem_contextualReceipts_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (receipt : PositionedReceipt) :
     receipt ∈ contextualReceipts relations language plans source ↔
       ∃ context focus,
@@ -619,7 +619,7 @@ theorem mem_contextualReceipts_iff (relations : RelationEnv) (language : Languag
 
 /-- A contextual target is checked only after resolving the source site,
 validating its atomic receipt, and reconstructing the whole term. -/
-def validatePositionedReceipt? (relations : RelationEnv) (language : LanguageDef)
+def validatePositionedReceipt? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (receipt : PositionedReceipt) : Option Pattern := do
   let (context, focus) ← MeTTaILSubtermMatchAutomata.selectSite? source receipt.position
   let target ← validateReceipt? relations language plans focus.erase receipt.atomic
@@ -627,7 +627,7 @@ def validatePositionedReceipt? (relations : RelationEnv) (language : LanguageDef
   guard (reconstructed = receipt.target)
   pure reconstructed
 
-theorem validatePositionedReceipt?_iff (relations : RelationEnv) (language : LanguageDef)
+theorem validatePositionedReceipt?_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (receipt : PositionedReceipt) (target : Pattern) :
     validatePositionedReceipt? relations language plans source receipt = some target ↔
       receipt ∈ contextualReceipts relations language plans source ∧ target = receipt.target := by
@@ -647,7 +647,7 @@ theorem validatePositionedReceipt?_iff (relations : RelationEnv) (language : Lan
 
 /-- Successful positioned validation is one canonical authored equation step
 in its reconstructed context; rewrite-context permissions are not involved. -/
-theorem validated_positioned_step {relations : RelationEnv} {language : LanguageDef}
+theorem validated_positioned_step {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source : PatternPlan)
     (receipt : PositionedReceipt) (target : Pattern)
     (checked : validatePositionedReceipt? relations language program.plans source receipt = some target) :
@@ -662,7 +662,7 @@ theorem validated_positioned_step {relations : RelationEnv} {language : Language
 
 /-- The contextual search contains precisely the atomic frontier at each
 resolved site, retaining the site even when another site looks identical. -/
-theorem contextualReceipts_at_site (relations : RelationEnv) (language : LanguageDef)
+theorem contextualReceipts_at_site (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source focus : PatternPlan) (position : SubtermMatching.Position)
     (context : OneHoleContext)
     (selected : MeTTaILSubtermMatchAutomata.selectSite? source position = some (context, focus))
@@ -675,7 +675,7 @@ theorem contextualReceipts_at_site (relations : RelationEnv) (language : Languag
 
 /-- Literal provider admission ensures every atomic result remains compilable.
 The term compiler is checked independently of equation execution. -/
-theorem rootReceipt_firstOrder (relations : RelationEnv) (language : LanguageDef)
+theorem rootReceipt_firstOrder (relations : RelationEnv) (language : LanguageDef.Source)
     (providersFirstOrder : FirstOrderRelations relations) (plans : List RulePlan)
     (source : PatternPlan) (receipt : Receipt)
     (member : receipt ∈ rootReceipts relations language plans source.erase) :
@@ -688,7 +688,7 @@ theorem rootReceipt_firstOrder (relations : RelationEnv) (language : LanguageDef
   exact RulePlan.run_firstOrder relations language providersFirstOrder
     (orientedPlan plan receipt.orientation) source.erase (isMatchCorrect_erase source) receipt.target targetMember
 
-theorem validated_positioned_firstOrder (relations : RelationEnv) (language : LanguageDef)
+theorem validated_positioned_firstOrder (relations : RelationEnv) (language : LanguageDef.Source)
     (providersFirstOrder : FirstOrderRelations relations) (plans : List RulePlan)
     (source : PatternPlan) (receipt : PositionedReceipt) (target : Pattern)
     (checked : validatePositionedReceipt? relations language plans source receipt = some target) :
@@ -704,7 +704,7 @@ theorem validated_positioned_firstOrder (relations : RelationEnv) (language : La
 
 /-- Replay serialized contextual receipts against their actual preceding
 endpoint. Each intermediate pattern is admitted by the existing compiler. -/
-def replayContextPath? (relations : RelationEnv) (language : LanguageDef) (plans : List RulePlan)
+def replayContextPath? (relations : RelationEnv) (language : LanguageDef.Source) (plans : List RulePlan)
     (source : PatternPlan) : List PositionedReceipt → Option PatternPlan
   | [] => some source
   | receipt :: receipts => do
@@ -714,14 +714,14 @@ def replayContextPath? (relations : RelationEnv) (language : LanguageDef) (plans
 
 /-- Checked evidence decorating an edge of the existing finite-route carrier.
 The checker computes its evidence from the complete positioned receipt. -/
-structure CheckedPositionedReceipt (relations : RelationEnv) (language : LanguageDef)
+structure CheckedPositionedReceipt (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source target : PatternPlan) where
   receipt : PositionedReceipt
   checked : validatePositionedReceipt? relations language plans source receipt = some target.erase
 
 open Mettapedia.GSLT.Ultrainfinite
 
-theorem replayContextPath?_iff_route (relations : RelationEnv) (language : LanguageDef)
+theorem replayContextPath?_iff_route (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source target : PatternPlan) (receipts : List PositionedReceipt) :
     replayContextPath? relations language plans source receipts = some target ↔
       ∃ route : Route (CheckedPositionedReceipt relations language plans) source target,
@@ -763,7 +763,7 @@ theorem replayContextPath?_iff_route (relations : RelationEnv) (language : Langu
 
 /-- Finite receipt routes erase to the canonical authored contextual equation
 steps. This constructs independent equation evidence for every checked edge. -/
-def checkedRoute (relations : RelationEnv) (language : LanguageDef)
+def checkedRoute (relations : RelationEnv) (language : LanguageDef.Source)
     (program : EquationProgram language.equations) :
     {source target : PatternPlan} → Route (CheckedPositionedReceipt relations language program.plans) source target →
       Route (fun left right => PLift (EquationContextStep (engineBasePremises relations) language left right))
@@ -772,7 +772,7 @@ def checkedRoute (relations : RelationEnv) (language : LanguageDef)
   | source, _, .cons edge rest =>
       .cons ⟨validated_positioned_step program source edge.receipt _ edge.checked⟩ (checkedRoute relations language program rest)
 
-theorem checkedRoute_equivalent {relations : RelationEnv} {language : LanguageDef}
+theorem checkedRoute_equivalent {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) {source target : PatternPlan}
     (route : Route (CheckedPositionedReceipt relations language program.plans) source target) :
     EquationEquiv (engineBasePremises relations) language source.erase target.erase := by
@@ -781,7 +781,7 @@ theorem checkedRoute_equivalent {relations : RelationEnv} {language : LanguageDe
   | cons edge rest ih =>
       exact .trans _ _ _ (.rel _ _ (validated_positioned_step program _ edge.receipt _ edge.checked)) ih
 
-theorem replayContextPath?_sound {relations : RelationEnv} {language : LanguageDef}
+theorem replayContextPath?_sound {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : PatternPlan) (receipts : List PositionedReceipt)
     (accepted : replayContextPath? relations language program.plans source receipts = some target) :
     EquationEquiv (engineBasePremises relations) language source.erase target.erase := by
@@ -795,7 +795,7 @@ abbrev SignedReceipt := PositionedReceipt ⊕ (PatternPlan × PositionedReceipt)
 /-- Reversal checks the original oriented witness at its supplied predecessor
 and compares the computed whole target with the current endpoint. Matching the
 reversed pattern cannot replace this check when a source variable is discarded. -/
-def validateSignedReceipt? (relations : RelationEnv) (language : LanguageDef)
+def validateSignedReceipt? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) : SignedReceipt → Option PatternPlan
   | .inl receipt => do
       let target ← validatePositionedReceipt? relations language plans source receipt
@@ -805,7 +805,7 @@ def validateSignedReceipt? (relations : RelationEnv) (language : LanguageDef)
       guard (actual = source.erase)
       pure predecessor
 
-@[simp] theorem validateSignedReceipt?_forward_iff (relations : RelationEnv) (language : LanguageDef)
+@[simp] theorem validateSignedReceipt?_forward_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source target : PatternPlan) (receipt : PositionedReceipt) :
     validateSignedReceipt? relations language plans source (.inl receipt) = some target ↔
       validatePositionedReceipt? relations language plans source receipt = some target.erase := by
@@ -820,7 +820,7 @@ def validateSignedReceipt? (relations : RelationEnv) (language : LanguageDef)
       · intro same
         simpa only [same] using compilePattern?_erase target
 
-@[simp] theorem validateSignedReceipt?_previous_iff (relations : RelationEnv) (language : LanguageDef)
+@[simp] theorem validateSignedReceipt?_previous_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source target predecessor : PatternPlan) (receipt : PositionedReceipt) :
     validateSignedReceipt? relations language plans source (.inr (predecessor, receipt)) = some target ↔
       validatePositionedReceipt? relations language plans predecessor receipt = some source.erase ∧
@@ -834,21 +834,21 @@ def validateSignedReceipt? (relations : RelationEnv) (language : LanguageDef)
 
 /-- Replay uses the standard monadic fold. The validator earns every edge at
 its actual preceding endpoint, including every signed reversal. -/
-def replaySignedPath? (relations : RelationEnv) (language : LanguageDef) (plans : List RulePlan)
+def replaySignedPath? (relations : RelationEnv) (language : LanguageDef.Source) (plans : List RulePlan)
     (source : PatternPlan) (receipts : List SignedReceipt) : Option PatternPlan :=
   receipts.foldlM (init := source) (validateSignedReceipt? relations language plans)
 
-abbrev CheckedSignedReceipt (relations : RelationEnv) (language : LanguageDef)
+abbrev CheckedSignedReceipt (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) := Route.CheckedEvent (validateSignedReceipt? relations language plans)
 
-theorem replaySignedPath?_iff_route (relations : RelationEnv) (language : LanguageDef)
+theorem replaySignedPath?_iff_route (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source target : PatternPlan) (receipts : List SignedReceipt) :
     replaySignedPath? relations language plans source receipts = some target ↔
       ∃ route : Route (CheckedSignedReceipt relations language plans) source target,
         route.trace (fun edge => edge.val) = receipts :=
   Route.foldlM_iff_checked_route (validateSignedReceipt? relations language plans) source target receipts
 
-theorem validated_signed_equivalent {relations : RelationEnv} {language : LanguageDef}
+theorem validated_signed_equivalent {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : PatternPlan) (receipt : SignedReceipt)
     (checked : validateSignedReceipt? relations language program.plans source receipt = some target) :
     EquationEquiv (engineBasePremises relations) language source.erase target.erase := by
@@ -861,7 +861,7 @@ theorem validated_signed_equivalent {relations : RelationEnv} {language : Langua
         (validateSignedReceipt?_previous_iff relations language program.plans source target previous.1 previous.2).mp checked
       exact .symm _ _ (.rel _ _ (validated_positioned_step program previous.1 previous.2 source.erase originalChecked))
 
-theorem checkedSignedRoute_equivalent {relations : RelationEnv} {language : LanguageDef}
+theorem checkedSignedRoute_equivalent {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) {source target : PatternPlan}
     (route : Route (CheckedSignedReceipt relations language program.plans) source target) :
     EquationEquiv (engineBasePremises relations) language source.erase target.erase := by
@@ -870,14 +870,14 @@ theorem checkedSignedRoute_equivalent {relations : RelationEnv} {language : Lang
   | cons edge rest ih =>
       exact .trans _ _ _ (validated_signed_equivalent program _ _ edge.val edge.property) ih
 
-theorem replaySignedPath?_sound {relations : RelationEnv} {language : LanguageDef}
+theorem replaySignedPath?_sound {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : PatternPlan) (receipts : List SignedReceipt)
     (accepted : replaySignedPath? relations language program.plans source receipts = some target) :
     EquationEquiv (engineBasePremises relations) language source.erase target.erase := by
   obtain ⟨route, _⟩ := (replaySignedPath?_iff_route _ _ _ _ _ _).mp accepted
   exact checkedSignedRoute_equivalent program route
 
-theorem replaySignedPath?_ordinary (relations : RelationEnv) (language : LanguageDef)
+theorem replaySignedPath?_ordinary (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (receipts : List PositionedReceipt) :
     replaySignedPath? relations language plans source (receipts.map Sum.inl) =
       replayContextPath? relations language plans source receipts := by
@@ -893,7 +893,7 @@ theorem replaySignedPath?_ordinary (relations : RelationEnv) (language : Languag
           | some next =>
               simpa only [checked, compiled, Option.bind_eq_bind, Option.bind_some, replaySignedPath?] using ih next
 
-theorem replayContextPath?_fold (relations : RelationEnv) (language : LanguageDef)
+theorem replayContextPath?_fold (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (receipts : List PositionedReceipt) :
     receipts.foldlM (init := source)
         (fun subject receipt => validateSignedReceipt? relations language plans subject (.inl receipt)) =
@@ -916,33 +916,33 @@ theorem replayContextPath?_fold (relations : RelationEnv) (language : LanguageDe
 directed row, its binding annotations and its premise-carried permissions stay
 unchanged. Generated collection laws are not removed: clients must separately
 admit this view as equation free before using the equation-free executor. -/
-def directedView (language : LanguageDef) : LanguageDef :=
+def directedView (language : LanguageDef.Source) : LanguageDef.Source :=
   { language with equations := [] }
 
-@[simp] theorem directedView_name (language : LanguageDef) :
+@[simp] theorem directedView_name (language : LanguageDef.Source) :
     (directedView language).name = language.name := rfl
-@[simp] theorem directedView_types (language : LanguageDef) :
+@[simp] theorem directedView_types (language : LanguageDef.Source) :
     (directedView language).types = language.types := rfl
-@[simp] theorem directedView_terms (language : LanguageDef) :
+@[simp] theorem directedView_terms (language : LanguageDef.Source) :
     (directedView language).terms = language.terms := rfl
-@[simp] theorem directedView_equations (language : LanguageDef) :
+@[simp] theorem directedView_equations (language : LanguageDef.Source) :
     (directedView language).equations = [] := rfl
-@[simp] theorem directedView_rewrites (language : LanguageDef) :
+@[simp] theorem directedView_rewrites (language : LanguageDef.Source) :
     (directedView language).rewrites = language.rewrites := rfl
 
 /-- The projection cannot admit a bag, set or collection algebra by forgetting
 its declaration: all three inventories are preserved. -/
-theorem directedView_equation_free_iff (language : LanguageDef) :
+theorem directedView_equation_free_iff (language : LanguageDef.Source) :
     (directedView language).isEquationFree = true ↔
       language.usesCollection .hashBag = false ∧
       language.usesCollection .hashSet = false ∧
       language.hasAlgebraDeclarations = false := by
-  simp [directedView, LanguageDef.isEquationFree, LanguageDef.usesCollection,
-    LanguageDef.hasAlgebraDeclarations, and_assoc]
+  simp [directedView, LanguageDef.Source.isEquationFree, LanguageDef.Source.usesCollection,
+    LanguageDef.Source.hasAlgebraDeclarations, and_assoc]
 
 /-- Removing the separate authored equation list preserves and reflects the
 actual contextual derivation, including recursive premise depth. -/
-theorem directedView_stepAt_iff (relations : RelationEnv) (language : LanguageDef)
+theorem directedView_stepAt_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (fuel : Nat) (source target : Pattern) :
     StepAt (engineBasePremises relations) (directedView language) fuel source target ↔
       StepAt (engineBasePremises relations) language fuel source target := by
@@ -952,7 +952,7 @@ theorem directedView_stepAt_iff (relations : RelationEnv) (language : LanguageDe
   · exact StepAt.mono_rules (lang₁ := language) (lang₂ := directedView language)
       (fun _ member => member) evidence
 
-theorem directedView_step_iff (relations : RelationEnv) (language : LanguageDef)
+theorem directedView_step_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (source target : Pattern) :
     Step (engineBasePremises relations) (directedView language) source target ↔
       Step (engineBasePremises relations) language source target := by
@@ -994,11 +994,11 @@ theorem mem_afterPathResults_iff (finish : PatternPlan → Option PatternPlan)
 
 /-- Check the supplied post-route independently at each directed result. The
 filter retains original result order and duplicate successful derivations. -/
-def afterReceipts (relations : RelationEnv) (language : LanguageDef)
+def afterReceipts (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (receipts : List PositionedReceipt) (results : List Pattern) : List Pattern :=
   afterPathResults (fun subject => replayContextPath? relations language plans subject receipts) results
 
-theorem mem_afterReceipts_iff (relations : RelationEnv) (language : LanguageDef)
+theorem mem_afterReceipts_iff (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (receipts : List PositionedReceipt) (results : List Pattern)
     (target : PatternPlan) :
     target.erase ∈ afterReceipts relations language plans receipts results ↔
@@ -1009,7 +1009,7 @@ theorem mem_afterReceipts_iff (relations : RelationEnv) (language : LanguageDef)
 /-- The shared directed frontier between two checked endpoint continuations.
 Neither continuation adds an entry to the language's directed rewrite list. -/
 def witnessedFrontier (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef) (depth : Nat) (source : PatternPlan)
+    (relations : RelationEnv) (language : LanguageDef.Source) (depth : Nat) (source : PatternPlan)
     (before after : PatternPlan → Option PatternPlan) : List Pattern :=
   match before source with
   | none => []
@@ -1018,7 +1018,7 @@ def witnessedFrontier (strategy : MeTTaILMatchAutomataExecution.Strategy)
         (directedView language) depth redex)
 
 theorem witnessedFrontier_iff_executions (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (viewAdmitted : (directedView language).isEquationFree = true) (source target : PatternPlan)
     (before after : PatternPlan → Option PatternPlan) :
     (∃ depth, target.erase ∈ witnessedFrontier strategy relations language depth source before after) ↔
@@ -1051,7 +1051,7 @@ theorem witnessedFrontier_iff_executions (strategy : MeTTaILMatchAutomataExecuti
 routes. An empty result refuses this witness; it is not an inequivalence or
 irreducibility decision. The directed list comes from the shared executor. -/
 def witnessedReducts (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef) (plans : List RulePlan)
+    (relations : RelationEnv) (language : LanguageDef.Source) (plans : List RulePlan)
     (depth : Nat) (source : PatternPlan) (before after : List PositionedReceipt) : List Pattern :=
   witnessedFrontier strategy relations language depth source
     (fun subject => replayContextPath? relations language plans subject before)
@@ -1060,7 +1060,7 @@ def witnessedReducts (strategy : MeTTaILMatchAutomataExecution.Strategy)
 /-- Exact witness correspondence. The two equation routes retain their whole
 ordered certificate traces; the middle edge is the original directed step. -/
 theorem witnessedReducts_iff_routes (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (plans : List RulePlan) (source target : PatternPlan) (before after : List PositionedReceipt) :
     (∃ depth, target.erase ∈ witnessedReducts strategy relations language plans depth source before after) ↔
@@ -1077,7 +1077,7 @@ theorem witnessedReducts_iff_routes (strategy : MeTTaILMatchAutomataExecution.St
 /-- Every accepted witnessed frontier observation constructs a genuine step
 of the original GSLT modulo its original equations. -/
 theorem witnessedReducts_sound (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (compiled : EquationProgram language.equations) (depth : Nat)
     (source target : PatternPlan) (before after : List PositionedReceipt)
@@ -1089,19 +1089,19 @@ theorem witnessedReducts_sound (strategy : MeTTaILMatchAutomataExecution.Strateg
   exact ⟨redex.erase, contractum.erase, checkedRoute_equivalent compiled started,
     directed, checkedRoute_equivalent compiled finished⟩
 
-def afterSignedReceipts (relations : RelationEnv) (language : LanguageDef) (plans : List RulePlan)
+def afterSignedReceipts (relations : RelationEnv) (language : LanguageDef.Source) (plans : List RulePlan)
     (receipts : List SignedReceipt) (results : List Pattern) : List Pattern :=
   afterPathResults (fun subject => replaySignedPath? relations language plans subject receipts) results
 
 def signedWitnessedReducts (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef) (plans : List RulePlan)
+    (relations : RelationEnv) (language : LanguageDef.Source) (plans : List RulePlan)
     (depth : Nat) (source : PatternPlan) (before after : List SignedReceipt) : List Pattern :=
   witnessedFrontier strategy relations language depth source
     (fun subject => replaySignedPath? relations language plans subject before)
     (fun subject => replaySignedPath? relations language plans subject after)
 
 theorem signedWitnessedReducts_iff_routes (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (plans : List RulePlan) (source target : PatternPlan) (before after : List SignedReceipt) :
     (∃ depth, target.erase ∈ signedWitnessedReducts strategy relations language plans depth source before after) ↔
@@ -1116,7 +1116,7 @@ theorem signedWitnessedReducts_iff_routes (strategy : MeTTaILMatchAutomataExecut
   simp only [replaySignedPath?_iff_route]
 
 theorem signedWitnessedReducts_sound (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef)
+    (relations : RelationEnv) (language : LanguageDef.Source)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (compiled : EquationProgram language.equations) (depth : Nat)
     (source target : PatternPlan) (before after : List SignedReceipt)
@@ -1133,7 +1133,7 @@ namespace Controls
 def atom (name : String) : PatternPlan := .application name []
 def conditional : RulePlan :=
   ⟨"choose-out", [], [⟨"choose", [.metavariable "x", .metavariable "y"]⟩], .metavariable "x", .application "out" [.metavariable "y"]⟩
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "EquationOccurrences", types := [], terms := [], equations := [equationOfPlan conditional], rewrites := [] }
 def relations : RelationEnv :=
   ⟨fun name _ => if name = "choose" then
@@ -1275,7 +1275,7 @@ def discardConditional : RulePlan :=
 def discardPredecessor : PatternPlan := .application "drop" [atom "a", atom "b"]
 def discardRelations : RelationEnv :=
   ⟨fun name _ => if name = "allowed" then [[(atom "b").erase], [(atom "b").erase]] else []⟩
-def discardLanguage : LanguageDef :=
+def discardLanguage : LanguageDef.Source :=
   { name := "ConditionalDiscard", types := [], terms := [],
     equations := [equationOfPlan discardConditional], rewrites := [] }
 def discardCompiled : EquationProgram discardLanguage.equations := ⟨[discardConditional], rfl⟩
@@ -1441,7 +1441,7 @@ theorem selectSite?_of_fill (context : OneHoleContext) (focus : Pattern)
 
 /-- Every canonical contextual equation step from an admitted source occurs
 in the existing frontier when the language declares no derived laws. -/
-theorem contextualReceipts_complete {relations : RelationEnv} {language : LanguageDef}
+theorem contextualReceipts_complete {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source : PatternPlan) (target : Pattern)
@@ -1462,7 +1462,7 @@ theorem contextualReceipts_complete {relations : RelationEnv} {language : Langua
       · obtain ⟨noBags, noSets, noAlgebra⟩ := (directedView_equation_free_iff language).mp viewAdmitted
         exact False.elim (no_derivedInstance_of_no_derived_laws noBags noSets noAlgebra focus replacement derived)
 
-theorem contextualReceipts_iff_step {relations : RelationEnv} {language : LanguageDef}
+theorem contextualReceipts_iff_step {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source : PatternPlan) (target : Pattern) :
@@ -1477,20 +1477,20 @@ theorem contextualReceipts_iff_step {relations : RelationEnv} {language : Langua
 
 /-- Select the first existing contextual witness for this endpoint. This
 chooses a receipt from the ordered frontier; it never manufactures bindings. -/
-def findPositionedReceipt? (relations : RelationEnv) (language : LanguageDef)
+def findPositionedReceipt? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (target : Pattern) : Option PositionedReceipt :=
   (contextualReceipts relations language plans source).find? (fun receipt => receipt.target == target)
 
 /-- Forward acquisition has priority. The other branch checks an original
 receipt at the supplied predecessor before reversing that checked edge. -/
-def findSignedReceipt? (relations : RelationEnv) (language : LanguageDef)
+def findSignedReceipt? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source target : PatternPlan) : Option SignedReceipt :=
   match findPositionedReceipt? relations language plans source target.erase with
   | some receipt => some (.inl receipt)
   | none => (findPositionedReceipt? relations language plans target source.erase).map
       (fun receipt => .inr (target, receipt))
 
-theorem findPositionedReceipt?_sound (relations : RelationEnv) (language : LanguageDef)
+theorem findPositionedReceipt?_sound (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (target : Pattern) (receipt : PositionedReceipt)
     (found : findPositionedReceipt? relations language plans source target = some receipt) :
     validatePositionedReceipt? relations language plans source receipt = some target := by
@@ -1499,7 +1499,7 @@ theorem findPositionedReceipt?_sound (relations : RelationEnv) (language : Langu
     simpa only [beq_iff_eq] using List.find?_some found
   exact ⟨List.mem_of_find?_eq_some found, same.symm⟩
 
-theorem findPositionedReceipt?_isSome_iff {relations : RelationEnv} {language : LanguageDef}
+theorem findPositionedReceipt?_isSome_iff {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source : PatternPlan) (target : Pattern) :
@@ -1508,7 +1508,7 @@ theorem findPositionedReceipt?_isSome_iff {relations : RelationEnv} {language : 
   rw [← contextualReceipts_iff_step program viewAdmitted source target]
   simp only [findPositionedReceipt?, List.find?_isSome, beq_iff_eq, List.mem_map]
 
-theorem findSignedReceipt?_sound (relations : RelationEnv) (language : LanguageDef)
+theorem findSignedReceipt?_sound (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source target : PatternPlan) (receipt : SignedReceipt)
     (found : findSignedReceipt? relations language plans source target = some receipt) :
     validateSignedReceipt? relations language plans source receipt = some target := by
@@ -1527,7 +1527,7 @@ theorem findSignedReceipt?_sound (relations : RelationEnv) (language : LanguageD
           exact (validateSignedReceipt?_previous_iff _ _ _ _ _ _ _).mpr
             ⟨findPositionedReceipt?_sound _ _ _ _ _ _ previous, rfl⟩
 
-theorem findSignedReceipt?_isSome_iff {relations : RelationEnv} {language : LanguageDef}
+theorem findSignedReceipt?_isSome_iff {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source target : PatternPlan) :
@@ -1547,7 +1547,7 @@ theorem findSignedReceipt?_isSome_iff {relations : RelationEnv} {language : Lang
       simp only [findSignedReceipt?, forward, Option.isSome_map, Relation.SymmGen, unsupported, false_or]
       exact previousSupport
 
-theorem findSignedReceipt?_complete {relations : RelationEnv} {language : LanguageDef}
+theorem findSignedReceipt?_complete {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source target : PatternPlan)
@@ -1561,7 +1561,7 @@ theorem findSignedReceipt?_complete {relations : RelationEnv} {language : Langua
 
 /-- Acquire an ordered receipt for each supplied adjacent endpoint. Failure
 refuses that finite sequence; it does not claim global inequivalence. -/
-def acquireSignedPath? (relations : RelationEnv) (language : LanguageDef)
+def acquireSignedPath? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) : List PatternPlan → Option (List SignedReceipt)
   | [] => some []
   | target :: targets => do
@@ -1571,18 +1571,18 @@ def acquireSignedPath? (relations : RelationEnv) (language : LanguageDef)
 
 /-- Compile independent canonical path evidence through the same acquisition
 operation used by the native endpoint-list interface. -/
-def compileSignedRoute? (relations : RelationEnv) (language : LanguageDef)
+def compileSignedRoute? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) {source target : PatternPlan}
     (path : Route (fun left right => PLift (Relation.SymmGen
       (EquationContextStep (engineBasePremises relations) language) left.erase right.erase)) source target) :
     Option (List SignedReceipt) :=
   acquireSignedPath? relations language plans source (path.trace (fun {_source target} _ => target))
 
-@[simp] theorem compileSignedRoute?_refl (relations : RelationEnv) (language : LanguageDef)
+@[simp] theorem compileSignedRoute?_refl (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) :
     compileSignedRoute? relations language plans (.refl source) = some [] := rfl
 
-@[simp] theorem compileSignedRoute?_cons (relations : RelationEnv) (language : LanguageDef)
+@[simp] theorem compileSignedRoute?_cons (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) {source middle target : PatternPlan}
     (edge : PLift (Relation.SymmGen (EquationContextStep (engineBasePremises relations) language)
       source.erase middle.erase))
@@ -1594,7 +1594,7 @@ def compileSignedRoute? (relations : RelationEnv) (language : LanguageDef)
       pure (receipt :: receipts)) := rfl
 
 /-- Every acquired edge is replayed at its actual preceding endpoint. -/
-theorem acquireSignedPath?_replays (relations : RelationEnv) (language : LanguageDef)
+theorem acquireSignedPath?_replays (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (endpoints : List PatternPlan)
     (receipts : List SignedReceipt)
     (accepted : acquireSignedPath? relations language plans source endpoints = some receipts) :
@@ -1620,7 +1620,7 @@ theorem acquireSignedPath?_replays (relations : RelationEnv) (language : Languag
                 Option.bind_some, List.foldl_cons] using ih target remaining continued
 
 /-- Acquisition keeps exactly one receipt per demanded adjacency. -/
-theorem acquireSignedPath?_length (relations : RelationEnv) (language : LanguageDef)
+theorem acquireSignedPath?_length (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (endpoints : List PatternPlan)
     (receipts : List SignedReceipt)
     (accepted : acquireSignedPath? relations language plans source endpoints = some receipts) :
@@ -1642,7 +1642,7 @@ theorem acquireSignedPath?_length (relations : RelationEnv) (language : Language
               subst receipts
               simpa only [List.length_cons] using congrArg (· + 1) (ih target remaining continued)
 
-theorem compileSignedRoute?_complete {relations : RelationEnv} {language : LanguageDef}
+theorem compileSignedRoute?_complete {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     {source target : PatternPlan}
@@ -1659,7 +1659,7 @@ theorem compileSignedRoute?_complete {relations : RelationEnv} {language : Langu
       · simp only [compileSignedRoute?_cons, found, compiled, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
       · simpa only [replaySignedPath?, List.foldlM_cons, checked, Option.bind_eq_bind, Option.bind_some] using replayed
 
-theorem validated_signed_canonical_edge {relations : RelationEnv} {language : LanguageDef}
+theorem validated_signed_canonical_edge {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) (source target : PatternPlan) (receipt : SignedReceipt)
     (checked : validateSignedReceipt? relations language program.plans source receipt = some target) :
     Relation.SymmGen (EquationContextStep (engineBasePremises relations) language) source.erase target.erase := by
@@ -1671,7 +1671,7 @@ theorem validated_signed_canonical_edge {relations : RelationEnv} {language : La
       subst target
       exact Or.inr (validated_positioned_step program previous.1 previous.2 source.erase accepted)
 
-theorem checkedSignedRoute_has_canonicalRoute {relations : RelationEnv} {language : LanguageDef}
+theorem checkedSignedRoute_has_canonicalRoute {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations) {source target : PatternPlan}
     (route : Route (CheckedSignedReceipt relations language program.plans) source target) :
     Nonempty (Route (fun left right => PLift (Relation.SymmGen
@@ -1682,7 +1682,7 @@ theorem checkedSignedRoute_has_canonicalRoute {relations : RelationEnv} {languag
       obtain ⟨canonicalRest⟩ := ih
       exact ⟨.cons ⟨validated_signed_canonical_edge program source middle edge.val edge.property⟩ canonicalRest⟩
 
-theorem replaySignedPath?_exists_iff_canonical_route {relations : RelationEnv} {language : LanguageDef}
+theorem replaySignedPath?_exists_iff_canonical_route {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source target : PatternPlan) :
@@ -1741,7 +1741,7 @@ theorem canonicalRoute_has_planRoute (Step : Pattern → Pattern → Prop)
 
 /-- Canonical forward steps preserve this fragment because their actual
 frontier targets preserve it, including every returned premise binding. -/
-theorem canonical_context_step_firstOrder {relations : RelationEnv} {language : LanguageDef}
+theorem canonical_context_step_firstOrder {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (providersFirstOrder : FirstOrderRelations relations) (source : PatternPlan) (target : Pattern)
@@ -1754,7 +1754,7 @@ theorem canonical_context_step_firstOrder {relations : RelationEnv} {language : 
 
 /-- For forward routes, admission of the starting term earns admission of
 every intermediate term. This does not make a claim about reversed edges. -/
-theorem canonical_forward_route_firstOrder {relations : RelationEnv} {language : LanguageDef}
+theorem canonical_forward_route_firstOrder {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (providersFirstOrder : FirstOrderRelations relations) {source target : Pattern}
@@ -1777,7 +1777,7 @@ theorem canonical_forward_route_firstOrder {relations : RelationEnv} {language :
 
 /-- Canonical symmetric routes earn actual receipts when their intermediate
 vertices pass the independently computed fragment admission. -/
-theorem admitted_canonical_route_has_receipts {relations : RelationEnv} {language : LanguageDef}
+theorem admitted_canonical_route_has_receipts {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source target : PatternPlan)
@@ -1807,7 +1807,7 @@ theorem erasePatternRoute_firstOrder (Step : Pattern → Pattern → Prop) {sour
 
 /-- Receipt existence preserves and reflects independent canonical finite
 routes whose actual intermediate terms are all admitted. -/
-theorem replaySignedPath?_exists_iff_admitted_canonical_route {relations : RelationEnv} {language : LanguageDef}
+theorem replaySignedPath?_exists_iff_admitted_canonical_route {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source target : PatternPlan) :
@@ -1824,7 +1824,7 @@ theorem replaySignedPath?_exists_iff_admitted_canonical_route {relations : Relat
 
 /-- One acquired receipt is retained for every edge of the supplied route.
 Acquisition does not skip a failed edge or collapse repeated endpoints. -/
-theorem compileSignedRoute?_length (relations : RelationEnv) (language : LanguageDef)
+theorem compileSignedRoute?_length (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) {source target : PatternPlan}
     (path : Route (fun left right => PLift (Relation.SymmGen
       (EquationContextStep (engineBasePremises relations) language) left.erase right.erase)) source target)
@@ -1836,7 +1836,7 @@ theorem compileSignedRoute?_length (relations : RelationEnv) (language : Languag
 /-- Endpoint-list acquisition succeeds exactly when the original canonical
 symmetric step judgment has a finite route with these ordered endpoints.
 The supplied list bounds the search and retains every intermediate vertex. -/
-theorem acquireSignedPath?_isSome_iff_route {relations : RelationEnv} {language : LanguageDef}
+theorem acquireSignedPath?_isSome_iff_route {relations : RelationEnv} {language : LanguageDef.Source}
     (program : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source : PatternPlan) (endpoints : List PatternPlan) :
@@ -2014,14 +2014,14 @@ end RepresentabilityControls
 
 /-- Acquire one receipt per supplied endpoint and replay that same ordered
 receipt list. Both phases use the existing canonical equation operations. -/
-def acquireReplayPath? (relations : RelationEnv) (language : LanguageDef)
+def acquireReplayPath? (relations : RelationEnv) (language : LanguageDef.Source)
     (plans : List RulePlan) (source : PatternPlan) (endpoints : List PatternPlan) : Option PatternPlan := do
   let receipts ← acquireSignedPath? relations language plans source endpoints
   replaySignedPath? relations language plans source receipts
 
 /-- Exact finite endpoint traces for the computed acquisition/replay
 continuation. The right-hand route is the independent canonical judgment. -/
-theorem acquireReplayPath?_iff_canonical_route {relations : RelationEnv} {language : LanguageDef}
+theorem acquireReplayPath?_iff_canonical_route {relations : RelationEnv} {language : LanguageDef.Source}
     (compiled : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source target : PatternPlan) (endpoints : List PatternPlan) :
@@ -2057,14 +2057,14 @@ theorem acquireReplayPath?_iff_canonical_route {relations : RelationEnv} {langua
 
 /-- The same ordered post-frontier filter, now with a supplied endpoint list
 instead of preconstructed receipts. Duplicate directed results stay duplicate. -/
-def acquiredAfterResults (relations : RelationEnv) (language : LanguageDef) (plans : List RulePlan)
+def acquiredAfterResults (relations : RelationEnv) (language : LanguageDef.Source) (plans : List RulePlan)
     (endpoints : List PatternPlan) (results : List Pattern) : List Pattern :=
   afterPathResults (fun subject => acquireReplayPath? relations language plans subject endpoints) results
 
 /-- Actual directed execution between two acquired canonical continuations.
 Equality never changes the language's authored directed rows or permissions. -/
 def acquiredWitnessedReducts (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef) (plans : List RulePlan)
+    (relations : RelationEnv) (language : LanguageDef.Source) (plans : List RulePlan)
     (depth : Nat) (source : PatternPlan) (before after : List PatternPlan) : List Pattern :=
   witnessedFrontier strategy relations language depth source
     (fun subject => acquireReplayPath? relations language plans subject before)
@@ -2073,7 +2073,7 @@ def acquiredWitnessedReducts (strategy : MeTTaILMatchAutomataExecution.Strategy)
 /-- Preservation and reflection retain both exact endpoint-list traces and
 an original directed firing between their canonical equation routes. -/
 theorem acquiredWitnessedReducts_iff_canonical_routes
-    (strategy : MeTTaILMatchAutomataExecution.Strategy) (relations : RelationEnv) (language : LanguageDef)
+    (strategy : MeTTaILMatchAutomataExecution.Strategy) (relations : RelationEnv) (language : LanguageDef.Source)
     (compiled : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true)
     (source target : PatternPlan) (before after : List PatternPlan) :
@@ -2093,7 +2093,7 @@ theorem acquiredWitnessedReducts_iff_canonical_routes
 
 /-- A finite symmetric route of the original contextual equation judgment
 constructs its canonical least equivalence evidence. -/
-theorem canonicalRoute_equivalent {relations : RelationEnv} {language : LanguageDef}
+theorem canonicalRoute_equivalent {relations : RelationEnv} {language : LanguageDef.Source}
     {source target : PatternPlan}
     (path : Route (fun left right => PLift (Relation.SymmGen
       (EquationContextStep (engineBasePremises relations) language) left.erase right.erase)) source target) :
@@ -2109,7 +2109,7 @@ theorem canonicalRoute_equivalent {relations : RelationEnv} {language : Language
 /-- Every acquired frontier observation is a step of the original GSLT
 modulo its original equations. The middle relation is still directed. -/
 theorem acquiredWitnessedReducts_sound (strategy : MeTTaILMatchAutomataExecution.Strategy)
-    (relations : RelationEnv) (language : LanguageDef) (compiled : EquationProgram language.equations)
+    (relations : RelationEnv) (language : LanguageDef.Source) (compiled : EquationProgram language.equations)
     (viewAdmitted : (directedView language).isEquationFree = true) (depth : Nat)
     (source target : PatternPlan) (before after : List PatternPlan)
     (observed : target.erase ∈ acquiredWitnessedReducts strategy relations language compiled.plans depth

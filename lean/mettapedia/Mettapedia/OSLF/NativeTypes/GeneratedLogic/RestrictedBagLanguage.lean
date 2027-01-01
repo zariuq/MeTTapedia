@@ -42,7 +42,7 @@ def slot (b : Block) (r : GrammarRule) : Bool :=
     dom == b.name && out == b.proc && r.category == b.proc
   | _ => false
 
-def detect (language : LanguageDef) (bag : GrammarRule) (unit binder name : String) : Bool :=
+def detect (language : LanguageDef.Source) (bag : GrammarRule) (unit binder name : String) : Bool :=
   let b := signature bag unit binder name
   language.equations == blockLaws b &&
     bagTheoryCheck { language with «equations» := [] } bag (some unit) &&
@@ -54,7 +54,7 @@ def detect (language : LanguageDef) (bag : GrammarRule) (unit binder name : Stri
       (r.label != unit || r.category == b.proc) &&
       (r == bag || r.params.all parameter))
 
-variable {language : LanguageDef} {bag : GrammarRule} {unit binder name : String}
+variable {language : LanguageDef.Source} {bag : GrammarRule} {unit binder name : String}
 
 private theorem slot_shape {b : Block} {r : GrammarRule} (ok : slot b r) :
     r.category = b.proc ∧ ∃ x, r.params = [.abstraction x (.arrow (.base b.name) (.base b.proc))] := by
@@ -128,10 +128,10 @@ def reading (b : Block) : LanguageReading :=
 
 abbrev names (b : Block) : FreeTypeContext := EquationReading.nameContext (some b.name)
 
-def domain (language : LanguageDef) (b : Block) (t : Pattern) : Bool :=
+def domain (language : LanguageDef.Source) (b : Block) (t : Pattern) : Bool :=
   checkHasType language (names b) [] t (.base b.proc) && isObjectPattern t
 
-def normal (language : LanguageDef) (b : Block) (t : Pattern) : Pattern :=
+def normal (language : LanguageDef.Source) (b : Block) (t : Pattern) : Pattern :=
   if domain language b t then canon b t else t
 
 theorem context (b : Block) : BaseContext (names b) [] :=

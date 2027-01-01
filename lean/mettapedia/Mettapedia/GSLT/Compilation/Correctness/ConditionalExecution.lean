@@ -31,7 +31,7 @@ open EquationClosure (Theory Instance)
 open PathsModulo (Library)
 
 variable {size : Nat}
-variable (T : Theory) (image : Image size) (env : Engine.RelationEnv) (lang : LanguageDef)
+variable (T : Theory) (image : Image size) (env : Engine.RelationEnv) (lang : LanguageDef.Source)
 
 def finish (tests : List Test) (initial final : Bindings) : Prop :=
   CallConversion.Executes (CallFirings.Returns (CallConversion.compile T image))

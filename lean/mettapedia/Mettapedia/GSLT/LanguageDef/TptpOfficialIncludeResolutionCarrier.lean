@@ -48,7 +48,7 @@ import all Init.Control.Except
 The filesystem boundary loads and parses a finite family of TPTP sources.
 The pure include resolver consumes canonical source identities, content
 digests, official abstract-syntax trees, and parent-relative include bindings.
-This module gives that boundary an explicit `LanguageDef` carrier.
+This module gives that boundary an explicit `LanguageDef.Source` carrier.
 
 Shape decoding and typed admission are intentionally distinct.  Shape decoding
 round-trips every host `SourceEnvironment`.  Typed decoding additionally checks
@@ -120,14 +120,14 @@ protected def signatureExtension : CalculusLanguageExtension :=
 protected def signatureCalculusLanguage : CalculusLanguageDef :=
   TptpOfficialIncludeResolutionCarrier.signatureExtension.apply TptpOfficialIncludeResolutionCarrier.signatureBase
 
-def language : LanguageDef := TptpOfficialIncludeResolutionCarrier.signatureCalculusLanguage.toLanguageDef
+def language : LanguageDef.Source := TptpOfficialIncludeResolutionCarrier.signatureCalculusLanguage.toSource
 
 @[simp] theorem typeNames_exact :
     language.typeNames = TptpOfficialAbstractSyntax.language.typeNames ++
       addedTypes.map (·.name) := by
   simp [language, TptpOfficialIncludeResolutionCarrier.signatureCalculusLanguage, TptpOfficialIncludeResolutionCarrier.signatureExtension,
     TptpOfficialIncludeResolutionCarrier.signatureBase, ConstructorSignatureExtension.ofLists,
-    LanguageDef.typeNames]
+    LanguageDef.Source.typeNames]
 
 @[simp] theorem constructorSignatures_exact :
     RewriteValidationCertificate.constructorSignatures language =

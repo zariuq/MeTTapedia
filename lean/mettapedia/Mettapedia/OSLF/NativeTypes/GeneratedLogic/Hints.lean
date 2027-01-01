@@ -45,7 +45,7 @@ def paramSort : TermParam → TypeExpr
 
 /-- **The signature of a language**: its constructors with their numbers of arguments, then abstraction over one
 variable, over several, and the units and joins of its collection kinds, each when the language uses it. -/
-def signatureOf (language : LanguageDef) : Signature :=
+def signatureOf (language : LanguageDef.Source) : Signature :=
   let params := language.terms.flatMap (·.params)
   let operations := language.terms.map fun rule => Slot.operation rule.label rule.params.length
   let abstraction := if params.any (fun param => match param with | .abstractionNamed .. => true | _ => false)
@@ -61,7 +61,7 @@ def certificateGoals? (formula : Formula 0) : Option (List Pattern) :=
   (reachGoals? formula).orElse fun _ => reachGoals? formula.dual
 
 /-- The finder's cells over `Fin (size + 1)`, trying each junk value. -/
-def findAt (signature : Signature) (language : LanguageDef) (goals : List Pattern) (term : Pattern) (size : ℕ) :
+def findAt (signature : Signature) (language : LanguageDef.Source) (goals : List Pattern) (term : Pattern) (size : ℕ) :
     Option CertificateCandidate :=
   (List.finRange (size + 1)).findSome? fun junk =>
     (findCells (List.finRange (size + 1)) junk signature language [] goals term .contextual).map
@@ -69,14 +69,14 @@ def findAt (signature : Signature) (language : LanguageDef) (goals : List Patter
 
 /-- **A hint by search**: for a formula about goals, the finder's cells separating the term from them, over carriers
 of two values up to `bound + 1`. -/
-def findHint (signature : Signature) (language : LanguageDef) (formula : Formula 0) (term : Pattern) (bound : ℕ) :
+def findHint (signature : Signature) (language : LanguageDef.Source) (formula : Formula 0) (term : Pattern) (bound : ℕ) :
     Option CertificateCandidate := do
   let goals ← certificateGoals? formula
   (List.range bound).findSome? fun size => findAt signature language goals term (size + 1)
 
 /-- **Ask with a hint by search**: the signature from the language, and the finder's cells, over carriers up to
 `bound + 1` values, as the hint. -/
-def askFound (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef) (fuel : ℕ)
+def askFound (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef.Source) (fuel : ℕ)
     (formula : Formula 0) (term : Pattern) (bound rounds : ℕ)
     (forms : Option (CanonicalForms relEnv language fuel) := none) : Answer :=
   ask relEnv (signatureOf language) language fuel formula term
@@ -84,7 +84,7 @@ def askFound (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : L
 
 section Soundness
 
-variable {relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {language : LanguageDef} {fuel : ℕ}
+variable {relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {language : LanguageDef.Source} {fuel : ℕ}
   {formula : Formula 0} {term : Pattern} {bound rounds : ℕ} {forms : Option (CanonicalForms relEnv language fuel)}
   {evidence : Evidence}
 

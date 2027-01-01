@@ -22,7 +22,7 @@ open NativeRootFallback (Sh)
 open SymbolicTransfer (Certified)
 
 def state (h : String) (t k : Pattern) := Pattern.apply h [t,k]
-abbrev Forced (source l : LanguageDef) (rel : Engine.RelationEnv) :=
+abbrev Forced (source l : LanguageDef.Source) (rel : Engine.RelationEnv) :=
   DeterministicSegments.Interval (Step rel l) (SymbolicTransfer.guestEnabled source l)
 
 private theorem subst_state (b : Bindings) (h : String) (t k : Pattern) :
@@ -71,7 +71,7 @@ private theorem realize {l stage p sh k out} (cert : Certified l stage [p,.fvar 
   rw [subst_state] at eq
   simpa [state] using eq
 
-structure Skip (l : LanguageDef) (stage next : String) where
+structure Skip (l : LanguageDef.Source) (stage next : String) where
   pat : Pattern
   mask : Sh
   k : String
@@ -84,7 +84,7 @@ theorem Skip.step_iff {l stage next} (skip : Skip l stage next) {t} (matched : f
   obtain ⟨env,a,b⟩ := realize skip.transfer skip.parsed matched cont
   simpa only [←show state stage skip.pat (.fvar skip.k) = .apply stage _ from rfl,subst_state,a,b] using skip.transfer.step_iff env rel u
 
-structure Test (source target : LanguageDef) (sorts : List String) (head sort stage offer next : String)
+structure Test (source target : LanguageDef.Source) (sorts : List String) (head sort stage offer next : String)
     (r : RewriteRule) where
   pattern : Pattern
   mask : Sh
@@ -181,13 +181,13 @@ def payload (r : RewriteRule) : Except String (Pattern × String) := do
   let .apply _ [p,.fvar k] := r.left | throw s!"{r.name}: expected a subject and continuation"
   return (p,k)
 
-def typedContext (l : LanguageDef) (sort : String) (p : Pattern) (k : String) (row : RewriteRule) :=
+def typedContext (l : LanguageDef.Source) (sort : String) (p : Pattern) (k : String) (row : RewriteRule) :=
   let free := LanguageDef.WellSorted.FreeTypeContext.ofList row.typeContext
   decide ((row.typeContext.map Prod.fst).Perm (p.freeFvarNames ++ [k])) &&
     free k == some (.base (EvaluationStructuralValues.NativeTable.layout.kont sort)) &&
     LanguageDef.WellSorted.checkHasType l free [] p (.base sort)
 
-def readSkip (source target : LanguageDef) (sort stage next : String) (r : RewriteRule) :
+def readSkip (source target : LanguageDef.Source) (sort stage next : String) (r : RewriteRule) :
     Except String (Skip target stage next) := do
   let (p,k) ← payload r
   unless typedContext source sort p k r do throw s!"{r.name}: incorrect skip type context"
@@ -197,7 +197,7 @@ def readSkip (source target : LanguageDef) (sort stage next : String) (r : Rewri
   unless cert.row = r && r.name ∉ source.rewrites.map RewriteRule.name do throw s!"{r.name}: invalid skip identity"
   return ⟨p,sh,k,parsed,cert⟩
 
-def readTest (source target : LanguageDef) (sorts : List String) (head sort stage offer next : String)
+def readTest (source target : LanguageDef.Source) (sorts : List String) (head sort stage offer next : String)
     (arity : Nat) (r : RewriteRule) : Except String (Test source target sorts head sort stage offer next r) := do
   let rows := target.rewrites.filter (fun row => (EvaluationMachineLowering.Administration.ControlShape.first stage head).admits row.left)
   let some row := rows.find? (fun row => row.name == r.name ++ "/cekTest") | throw s!"{r.name}: missing shape test"

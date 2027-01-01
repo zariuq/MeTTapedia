@@ -27,7 +27,7 @@ open FormationChoices (proposals proposals_eventually)
 open LbnfDecode (Decode)
 open RequestFormation (inputs)
 
-variable (notationLanguage : LanguageDef) {l : LanguageDef} (R : TypedOccurrenceReader.Reading l)
+variable (notationLanguage : LanguageDef.Source) {l : LanguageDef.Source} (R : TypedOccurrenceReader.Reading l)
 
 structure Offer where
   position : Fin l.rewrites.length
@@ -88,7 +88,7 @@ def domain (r : GrammarRule) : Option (CollType × TypeExpr) :=
 /-- In a pair of literals neither side supplies a result category.
 Use the marked operations of that collection domain when present.
 The structural interpretation is independent of the operation. -/
-def preferred (base : LanguageDef) (scope : Option (List String)) (marked : List String) :
+def preferred (base : LanguageDef.Source) (scope : Option (List String)) (marked : List String) :
     Option String → Bool
   | none => true
   | some op =>
@@ -96,14 +96,14 @@ def preferred (base : LanguageDef) (scope : Option (List String)) (marked : List
       base.terms.any fun q => scope.all (·.contains q.label) &&
         marked.contains q.label && (domain q).isSome && domain q == domain r)
 
-def paired (base : LanguageDef) (scope : Option (List String)) (marked : List String)
+def paired (base : LanguageDef.Source) (scope : Option (List String)) (marked : List String)
     (lhs rhs left right : Pattern) : Bool :=
   match lhs, rhs with
   | .collection k .., .collection j .. =>
     k != j || (carrierHead left == carrierHead right && preferred base scope marked (carrierHead left))
   | _, _ => true
 
-def admitsLiteral (base : LanguageDef) (scope : Option (List String)) (k : CollType) : TypeExpr → Bool
+def admitsLiteral (base : LanguageDef.Source) (scope : Option (List String)) (k : CollType) : TypeExpr → Bool
   | .collection j _ => k == j
   | .base name => base.terms.any fun op =>
       scope.all (·.contains op.label) && op.category == name && CollectionViews.kind op == some k
@@ -112,7 +112,7 @@ def admitsLiteral (base : LanguageDef) (scope : Option (List String)) (k : CollT
 /-- A literal on one side checks against the sort provided by the
 other side when it admits this notation. Corresponding literals share
 the chosen operation. Explicit applications keep their own sorts. -/
-def endpointsFit (base : LanguageDef) (scope : Option (List String))
+def endpointsFit (base : LanguageDef.Source) (scope : Option (List String))
     (lhs rhs left right : Pattern) (input output : TypeExpr) : Bool :=
   match rhs with
   | .collection k .. =>
@@ -125,7 +125,7 @@ def endpointsFit (base : LanguageDef) (scope : Option (List String))
     | .collection k .. => !admitsLiteral base scope k output || input == output
     | _ => true
 
-def resultFits (base : LanguageDef) (scope : Option (List String)) (source row : RewriteRule) (f : TypedOccurrences.Formation) : Bool :=
+def resultFits (base : LanguageDef.Source) (scope : Option (List String)) (source row : RewriteRule) (f : TypedOccurrences.Formation) : Bool :=
   endpointsFit base scope source.left source.right row.left row.right f.input f.output
 
 def check (o : Offer notationLanguage R) : Decode R.code := do
@@ -262,7 +262,7 @@ theorem Visit.choices (v : Visit notationLanguage R) :
 
 /-- Each resolved instruction carries the actual declaration, the
 binding sites and the complete derivation of its formation. -/
-structure Reading (base : LanguageDef) (R : TypedOccurrenceReader.Reading l)
+structure Reading (base : LanguageDef.Source) (R : TypedOccurrenceReader.Reading l)
     (source : RewriteRule) (c : R.code) (cs : List (CollectionViews.Choice base)) : Prop where
   offered : cs ∈ CollectionViews.choices base (body source)
   checked : ContextualApplications.validOperands c.source

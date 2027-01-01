@@ -35,18 +35,18 @@ inductive Check where
 
 namespace Check
 
-def holds (language : LanguageDef) (b : Block) (n : ℕ) (ty : TypeExpr) (p : Pattern) : Check → Prop
+def holds (language : LanguageDef.Source) (b : Block) (n : ℕ) (ty : TypeExpr) (p : Pattern) : Check → Prop
   | .sorted free bound => HasType language free (locals b n bound) p ty
   | .object => isObjectPattern p = true
   | .omits i => ¬ FreeIn (i+n) p
 
-def args (language : LanguageDef) (b : Block) (n : ℕ) (params : List TermParam)
+def args (language : LanguageDef.Source) (b : Block) (n : ℕ) (params : List TermParam)
     (xs : List Pattern) : Check → Prop
   | .sorted free bound => ArgumentsHaveTypes language free (locals b n bound) xs params
   | .object => ∀ x ∈ xs, isObjectPattern x = true
   | .omits i => ∀ x ∈ xs, ¬ FreeIn (i+n) x
 
-variable {language : LanguageDef} {b : Block} {n k : ℕ} {ty : TypeExpr}
+variable {language : LanguageDef.Source} {b : Block} {n k : ℕ} {ty : TypeExpr}
     {param : TermParam} {params : List TermParam} {op : GrammarRule}
     {p : Pattern} {xs : List Pattern} {sort : String} {c : Check}
 

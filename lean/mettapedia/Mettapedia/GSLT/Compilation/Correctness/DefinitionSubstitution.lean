@@ -109,7 +109,7 @@ end
 
 /-- Substitution carries the very answer calculated by the emitted
 definition. The surrounding contexts can have different lengths. -/
-theorem application_substitutes (env : Engine.RelationEnv) (l : LanguageDef)
+theorem application_substitutes (env : Engine.RelationEnv) (l : LanguageDef.Source)
     {i : Nat} {e : Equation} {op : String} {params : List String}
     (decl : l.equations[i]? = some e)
     (left : e.left = .apply op (params.map Pattern.fvar))

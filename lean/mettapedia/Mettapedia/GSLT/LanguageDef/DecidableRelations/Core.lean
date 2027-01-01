@@ -176,12 +176,12 @@ theorem Decision.decide_eq_true_iff {α : Type u} {holds fails region : α → P
 def yes : Pattern := .apply "Yes" []
 
 /-- **A judgment of the language**: the language steps `judgment(arguments)` to `Yes`. -/
-def Derives (relEnv : RelationEnv) (language : LanguageDef) (judgment : String) (arguments : List Pattern) : Prop :=
+def Derives (relEnv : RelationEnv) (language : LanguageDef.Source) (judgment : String) (arguments : List Pattern) : Prop :=
   ∃ witness, Mettapedia.OSLF.MeTTaIL.ReferenceStep.StepValid relEnv language (.apply judgment arguments) witness yes
 
 /-- **A store's answer**: the relation environment, or a built-in relation, answers the query `relation(arguments)`
 from no bindings, as a rule's premise `relation(arguments)` is answered. -/
-def Answers (relEnv : RelationEnv) (language : LanguageDef) (relation : String) (arguments : List Pattern) : Prop :=
+def Answers (relEnv : RelationEnv) (language : LanguageDef.Source) (relation : String) (arguments : List Pattern) : Prop :=
   relationQueryStep relEnv language [] relation arguments ≠ []
 
 end Mettapedia.GSLT.LanguageDef.DecidableRelations

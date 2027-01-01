@@ -4,16 +4,81 @@ import "LeanComputation.module" as core
 -- proposition has another proof. These observations can only explain
 -- a refusal. They supply no evidence for typing, conversion or admission.
 Module LeanDiagnostics {
-  Theory Indices() {
-    core.Observations()
+  -- Check a suspended proof before computing both terms. The ordinary
+  -- checker supplies the criterion for this extra observation.
+  Theory ProofQuestions() {
+    core.ComparisonQuestions()
     Judgments {
+      waitingAgainst(Expr, Expr, Expr);
+    }
+  }
+
+  Theory ProofObservations() {
+    core.DirectObservations(ProofQuestions())
+    Inferences {
+      -- A closed term can still wait on an opaque proof. Look for an
+      -- obstruction at the supplied terms before trying to run a program.
+      WaitingLeft . A:Expr, x:Expr, y:Expr | waitingAgainst(A, x, y) |- comparedAt(A, x, y);
+      WaitingRight . A:Expr, x:Expr, y:Expr | waitingAgainst(A, y, x) |- comparedAt(A, x, y);
+    }
+  }
+
+  Theory Indices() {
+    core.ComputedObservations(ProofObservations())
+    Judgments {
+      sameEliminationSpine(Expr, Expr);
+      suspendedCase(Expr);
+      differentEliminations(Expr, Expr);
+      separateArgument(Expr, Expr);
+      separateMethod(Expr, Expr, Expr);
+      quotientData(Expr);
+      classDifference(Expr, Expr);
       rigidFamily(Expr);
       differentIndices(Expr, Expr);
       differentInstances(Head, Head);
       strictlyApart(Level, Level);
+      differentLevels(Level, Level);
+      exceedsLevel(Level -> Level, Level, Level, Level);
+      activateLevel(Level -> Level, Level, Level, Level, Level);
+      peakAbove(Level, Level, Level);
+      vanishesAt(Level, Level);
       differentTypes(Expr, Expr);
       badSubterm(Expr);
       dataHead(Expr);
+      localTypeHead(Expr) -> (Expr);
+      neutralType(Expr);
+      nonFunctionType(Expr);
+      fixedHead(Expr) -> (Expr);
+      fixedType(Expr);
+      pendingCase(Expr);
+      classConstructor(Expr) -> (Expr);
+      visibleResult(Expr);
+      laterDifference(Name, Place, Expr, Expr, Place, Expr);
+      requiredType(Expr) -> (Expr);
+      badMethod(Scheme);
+      methodMismatch(Expr, Expr, Expr);
+      libraryInstance(Policy, Scheme);
+      declaredName(Name);
+      excessLevel(Head);
+      wrongLevelCount(Head);
+      notSort(Expr);
+      notType(Expr);
+      explicitPermission(Elimination);
+      noProjection(Constructors);
+      missingProjection(Expr);
+      pastLastField(Place, Expr);
+      invalidField(Expr, Name, Place, Place);
+      impossibleCall(Expr);
+      misapplied(Scheme);
+      zeroPossible(Level);
+      excludesElimination(Elimination, Block);
+      excludesConstructors(Elimination, Expr, Constructors);
+      unforcedField(Expr, Expr);
+      absentIndex(Expr, Expr, Expr);
+      forbiddenBlock(Level, Elimination, Block);
+      forbiddenGroup(Level, Elimination, Constructors);
+      fieldLimit(Level, Elimination);
+      excessiveField(Level, Expr);
     }
     Inferences {
       -- A variable bound by a product, a postulate, or an inductive
@@ -42,21 +107,152 @@ Module LeanDiagnostics {
         [Expr] x /= y, rigidFamily(x), bareData(A),
         type(x, B), agree(B, A), type(y, C), agree(C, A), differentIndices(x, y)
         |- comparedAt(A, x, y);
+      -- A neutral call returning a record can still expose its argument.
+      -- Exhibit a path through first fields and function results to a
+      -- sort or ordinary data. Empty records and proof fields do not
+      -- provide this observation.
+      -- A parameter and a postulate have no defining equation. A change
+      -- in one of their arguments can be observed if the result itself
+      -- admits an observation. Keep universe instances in the head.
+      ParameterHead . f:Expr, T:Expr | declared(f, T) |- fixedHead(f, f);
+      PostulateHead . h:Head, T:Expr | says(h, (Says T (Assumed))) |- fixedHead((Const h), (Const h));
+      FixedApplication . f:Expr, a:Expr, g:Expr |
+        fixedHead(f, g) |- fixedHead("lean:app"(f, a), g);
+      VisibleFixedType . A:Expr, F:Expr, u:Level |
+        fixedHead(A, F), sorted(A, u), within("lean:succ"("lean:zero"), u) |- fixedType(A);
+      -- The argument of a function need not be known. A difference
+      -- in the neutral heads survives application to a fresh argument
+      -- if the result still has an observable, fixed type.
+      FixedCodomain . A:Expr, B:Expr -> Expr, u:Level |
+        sorted(A, u), fresh x:Expr with declared(x, A) in { fixedType(?B[x]) }
+        |- fixedType("lean:pi"(A, ^x.?B[x]));
+      VisibleParameter . A:Expr | fixedType(A) |- visibleResult(A);
+      VisibleData . A:Expr | bareData(A) |- visibleResult(A);
+      VisibleSort . A:Expr, u:Level, v:Level |
+        typehead(A, "lean:sort"(u), v) |- visibleResult(A);
+      VisibleFunction . A:Expr, D:Expr, B:Expr, u:Level |
+        typehead(A, "lean:pi"(D, ^x.B), u), visibleResult(B) |- visibleResult(A);
+      VisibleField . A:Expr, W:Expr, c:Name, k:Place, b:Expr, D:Expr, C:Expr -> Expr, u:Level |
+        typehead(A, W, u), within("lean:succ"("lean:zero"), u),
+        structure(W, c, k, (WithEta), b, "lean:pi"(D, ^x.?C[x])), visibleResult(D)
+        |- visibleResult(A);
+      VisibleInputs . x:Expr, y:Expr, F:Expr, G:Expr, A:Expr, B:Expr, C:Expr |
+        [Expr] x /= y, fixedHead(x, F), fixedHead(y, G), differentIndices(x, y),
+        type(x, B), agree(B, A), type(y, C), agree(C, A), visibleResult(A)
+        |- comparedAt(A, x, y);
       -- Unequal level syntax alone proves nothing. A strict bound
       -- separates the two actual instantiations of a rigid head.
       LowerLevel . u:Level, v:Level |
         lower(^x.x, "lean:succ"(u), v) |- strictlyApart(u, v);
       HigherLevel . u:Level, v:Level |
         lower(^x.x, "lean:succ"(v), u) |- strictlyApart(u, v);
+      -- A polymorphic declaration must check at every assignment.
+      -- A strict bound works at all assignments. One separating
+      -- assignment also suffices, even if the levels sometimes agree.
+      ApartEverywhere . u:Level, v:Level | strictlyApart(u, v) |- differentLevels(u, v);
+      ApartAtZero . u:Level | canBeData(u) |- differentLevels(u, "lean:zero");
+      ZeroApart . u:Level | canBeData(u) |- differentLevels("lean:zero", u);
+      IndependentParameters . u:Level, v:Level |
+        parameter(u), parameter(v), [Level] u /= v |- differentLevels(u, v);
+      ApartSuccessors . u:Level, v:Level |
+        differentLevels(u, v) |- differentLevels("lean:succ"(u), "lean:succ"(v));
+      -- To witness u > v, follow one contribution to u. Carry its
+      -- successors in s. P is a maximum of parameters required to be
+      -- positive, starting with zero. Each imax on the path either
+      -- contributes its right side or needs that side to be positive.
+      LargerAtAssignment . u:Level, v:Level |
+        [Level] u /= v, leveled(u), leveled(v), exceedsLevel(^x.x, u, v, "lean:zero")
+        |- differentLevels(u, v);
+      SmallerAtAssignment . u:Level, v:Level |
+        [Level] u /= v, leveled(u), leveled(v), exceedsLevel(^x.x, v, u, "lean:zero")
+        |- differentLevels(u, v);
+      ExceedsSuccessor . s:Level -> Level, u:Level, v:Level, P:Level |
+        exceedsLevel(^x.?s["lean:succ"(x)], u, v, P)
+        |- exceedsLevel(^x.?s[x], "lean:succ"(u), v, P);
+      ExceedsFirst . s:Level -> Level, a:Level, b:Level, v:Level, P:Level |
+        exceedsLevel(^x.?s[x], a, v, P) |- exceedsLevel(^x.?s[x], "lean:max"(a, b), v, P);
+      ExceedsSecond . s:Level -> Level, a:Level, b:Level, v:Level, P:Level |
+        exceedsLevel(^x.?s[x], b, v, P) |- exceedsLevel(^x.?s[x], "lean:max"(a, b), v, P);
+      ExceedsRight . s:Level -> Level, a:Level, b:Level, v:Level, P:Level |
+        exceedsLevel(^x.?s[x], b, v, P) |- exceedsLevel(^x.?s[x], "lean:imax"(a, b), v, P);
+      ExceedsLeft . s:Level -> Level, a:Level, b:Level, v:Level, P:Level |
+        activateLevel(^x.?s[x], a, b, v, P) |- exceedsLevel(^x.?s[x], "lean:imax"(a, b), v, P);
+      ActivateSuccessor . s:Level -> Level, a:Level, b:Level, v:Level, P:Level |
+        exceedsLevel(^x.?s[x], a, v, P) |- activateLevel(^x.?s[x], a, "lean:succ"(b), v, P);
+      ActivateFirst . s:Level -> Level, a:Level, b:Level, c:Level, v:Level, P:Level |
+        activateLevel(^x.?s[x], a, b, v, P) |- activateLevel(^x.?s[x], a, "lean:max"(b, c), v, P);
+      ActivateSecond . s:Level -> Level, a:Level, b:Level, c:Level, v:Level, P:Level |
+        activateLevel(^x.?s[x], a, c, v, P) |- activateLevel(^x.?s[x], a, "lean:max"(b, c), v, P);
+      ActivateLast . s:Level -> Level, a:Level, b:Level, c:Level, v:Level, P:Level |
+        activateLevel(^x.?s[x], a, c, v, P) |- activateLevel(^x.?s[x], a, "lean:imax"(b, c), v, P);
+      ActivateParameter . s:Level -> Level, a:Level, p:Level, v:Level, P:Level |
+        parameter(p), exceedsLevel(^x.?s[x], a, v, "lean:max"(p, P))
+        |- activateLevel(^x.?s[x], a, p, v, P);
+
+      -- Set the parameters of P to one and all others to zero.
+      -- A parameter at the base of the selected contribution can
+      -- instead be taken arbitrarily large. Include it in P so that
+      -- every comparison on the right uses the same active guards.
+      ExceedsFromZero . s:Level -> Level, v:Level, P:Level |
+        peakAbove(?s["lean:zero"], v, P) |- exceedsLevel(^x.?s[x], "lean:zero", v, P);
+      ExceedsFromFloor . s:Level -> Level, p:Level, v:Level, P:Level |
+        parameter(p), peakAbove(?s["lean:zero"], v, P) |- exceedsLevel(^x.?s[x], p, v, P);
+      ExceedsFromParameter . s:Level -> Level, p:Level, v:Level, P:Level |
+        parameter(p), peakAbove(?s[p], v, "lean:max"(p, P)) |- exceedsLevel(^x.?s[x], p, v, P);
+
+      -- Prove that a guard vanishes by checking every parameter
+      -- required by the chosen path, including the unbounded one.
+      VanishesZero . P:Level |- vanishesAt("lean:zero", P);
+      VanishesParameter . p:Level | parameter(p) |- vanishesAt(p, "lean:zero");
+      VanishesElsewhere . p:Level, q:Level, P:Level |
+        parameter(p), parameter(q), [Level] p /= q, vanishesAt(p, P)
+        |- vanishesAt(p, "lean:max"(q, P));
+      VanishesMaximum . a:Level, b:Level, P:Level |
+        vanishesAt(a, P), vanishesAt(b, P) |- vanishesAt("lean:max"(a, b), P);
+      VanishesLast . a:Level, b:Level, P:Level |
+        vanishesAt(b, P) |- vanishesAt("lean:imax"(a, b), P);
+
+      -- Compare a numeral or a shifted unbounded parameter with v.
+      -- Every active contribution to v must be smaller. A bare
+      -- unbounded parameter beats v only when v stays bounded, so
+      -- another successor of v still leaves a separating assignment.
+      PeakAboveZero . t:Level, v:Level, P:Level |
+        canBeData(t), vanishesAt(v, P) |- peakAbove(t, v, P);
+      PeakAboveParameter . p:Level, q:Level, P:Level |
+        parameter(p), parameter(q), [Level] p /= q |- peakAbove(p, q, P);
+      PeakAboveOne . t:Level, q:Level, P:Level |
+        canBeData(t), parameter(q) |- peakAbove("lean:succ"(t), q, P);
+      PeakAboveSuccessor . t:Level, v:Level, P:Level |
+        peakAbove(t, v, P) |- peakAbove("lean:succ"(t), "lean:succ"(v), P);
+      PeakUnbounded . p:Level, v:Level, P:Level |
+        parameter(p), peakAbove(p, v, P) |- peakAbove(p, "lean:succ"(v), P);
+      PeakAboveBoth . t:Level, a:Level, b:Level, P:Level |
+        peakAbove(t, a, P), peakAbove(t, b, P) |- peakAbove(t, "lean:max"(a, b), P);
+      PeakAboveActive . t:Level, a:Level, b:Level, P:Level |
+        peakAbove(t, "lean:max"(a, b), P) |- peakAbove(t, "lean:imax"(a, b), P);
       LevelHere . g:Head, h:Head, u:Level, v:Level |
-        strictlyApart(u, v) |- differentInstances((AtLevel g u), (AtLevel h v));
+        differentLevels(u, v) |- differentInstances((AtLevel g u), (AtLevel h v));
       LevelBefore . g:Head, h:Head, u:Level, v:Level |
         differentInstances(g, h) |- differentInstances((AtLevel g u), (AtLevel h v));
+      -- A postulate or opaque constant retains its universe arguments
+      -- even if none occur in its type. An unfolding may discard them.
+      -- The data comparison still requires a visible result.
+      FixedLevels . g:Head, h:Head, c:Name |
+        [Head] g /= h, named(g, c), named(h, c), differentInstances(g, h),
+        fixedHead((Const g), (Const g)), fixedHead((Const h), (Const h))
+        |- differentIndices((Const g), (Const h));
       MemberLevels . g:Head, h:Head, k:Place, c:Name |
         named(g, c), named(h, c), differentInstances(g, h)
         |- differentIndices((Const (Member g k)), (Const (Member h k)));
       SortLevels . u:Level, v:Level |
-        strictlyApart(u, v) |- distinctTypes("lean:sort"(u), "lean:sort"(v));
+        differentLevels(u, v) |- distinctTypes("lean:sort"(u), "lean:sort"(v));
+      -- DeclareQuotient requires the equality family to have literal
+      -- level zero. Even a level convertible to zero cannot replace it
+      -- in this primitive signature. First exhibit the published family.
+      WrongQuotientEqualityLevel . e:Head, u:Level, t:Edition, l:Level,
+          E:Elimination, r:Recursion, B:Block |
+        says((AtLevel e u), (Inductive l E r B)), [Level] l /= "lean:zero"
+        |- incompatible((Quotient e u t));
       -- Unequal prefixes can still give the same domain, as in the
       -- second argument of equality. Check both domains at this position.
       IndexAtMember . F:Expr, G:Expr, x:Expr, y:Expr, c:Name, k:Place,
@@ -65,6 +261,204 @@ Module LeanDiagnostics {
         type(F, "lean:pi"(A, ^a.?B[a])), type(G, "lean:pi"(C, ^a.?D[a])),
         agree(A, C), comparedAt(A, x, y)
         |- differentIndices("lean:app"(F, x), "lean:app"(G, y));
+
+      -- The older format reconstructs the strongest recursor from the
+      -- family. Failure to derive a stronger one is inconclusive. Give
+      -- the reason that excludes it, even for an unpublished candidate.
+      ZeroPossible . |- zeroPossible("lean:zero");
+      ZeroParameter . u:Level | parameter(u) |- zeroPossible(u);
+      ZeroMaximum . u:Level, v:Level |
+        zeroPossible(u), zeroPossible(v) |- zeroPossible("lean:max"(u, v));
+      ZeroImpredicative . u:Level, v:Level |
+        zeroPossible(v) |- zeroPossible("lean:imax"(u, v));
+      KNeedsProp . l:Level, E:Elimination, r:Recursion, B:Block |
+        canBeData(l) |- incompatible((Inductive l (WithK E) r B));
+      KNeedsSingleton . l:Level, E:Elimination, r:Recursion, B:Block |
+        excludesElimination((WithK E), B) |- incompatible((Inductive l (WithK E) r B));
+      EarlierSmallOnly . l:Level, r:Recursion, B:Block |
+        zeroPossible(l), excludesElimination((Inferred (Large)), B)
+        |- incompatible((Inductive l (Inferred (Large)) r B));
+      ExcludedUnderParameter . E:Elimination, A:Expr, B:Expr -> Block |
+        fresh p:Expr with declared(p, A) in { excludesElimination(E, ?B[p]) }
+        |- excludesElimination(E, (Parameter A ^p.?B[p]));
+      SeveralFamilies . E:Elimination, A:Expr, T:Expr -> Expr, B:Expr -> Expr -> Block |-
+        excludesElimination(E, (Former A ^J.(Former ?T[J] ^K.?B[J,K])));
+      NestedFamilies . E:Elimination, A:Expr, F:Expr -> Expr, T:Expr -> Expr, B:Expr -> Expr -> Block |-
+        excludesElimination(E, (Former A ^J.(Nested ?F[J] ?T[J] ^K.?B[J,K])));
+      OneFamily . E:Elimination, T:Expr, G:Expr -> Constructors |
+        fresh J:Expr with declared(J, T) in { excludesConstructors(E, J, ?G[J]) }
+        |- excludesElimination(E, (Former T ^J.(Where ?G[J])));
+      BehindStructure . E:Elimination, J:Expr, w:Eta, G:Constructors |
+        excludesConstructors(E, J, G) |- excludesConstructors(E, J, (Structure w G));
+      SeveralConstructors . E:Elimination, J:Expr, C:Expr, D:Expr, G:Constructors |-
+        excludesConstructors(E, J, (Constructor C (Constructor D G)));
+      KNeedsConstructor . E:Elimination, J:Expr |-
+        excludesConstructors((WithK E), J, (Complete (Done)));
+      KForbidsFields . E:Elimination, J:Expr, A:Expr, B:Expr -> Expr, G:Constructors |-
+        excludesConstructors((WithK E), J, (Constructor "lean:pi"(A, ^x.?B[x]) G));
+      -- AppliedType and AppliedIndex require the family itself at
+      -- the head of the constructor result, before zeta reduction.
+      KNeedsFamilyHead . E:Elimination, J:Expr, a:Expr, A:Expr, B:Expr -> Expr, G:Constructors |-
+        excludesConstructors((WithK E), J, (Constructor "lean:let"(a, A, ^x.?B[x]) G));
+      EarlierDataField . J:Expr, C:Expr, G:Constructors |
+        unforcedField(J, C) |- excludesConstructors((Inferred (Large)), J, (Constructor C G));
+      -- A nonproof field has to be a whole returned index. Occurring
+      -- inside an index does not determine it for this test.
+      UnforcedHere . J:Expr, A:Expr, B:Expr -> Expr, u:Level |
+        sorted(A, u), canBeData(u), fresh x:Expr in { absentIndex(J, x, ?B[x]) }
+        |- unforcedField(J, "lean:pi"(A, ^x.?B[x]));
+      UnforcedLater . J:Expr, A:Expr, B:Expr -> Expr |
+        fresh y:Expr with declared(y, A) in { unforcedField(J, ?B[y]) }
+        |- unforcedField(J, "lean:pi"(A, ^y.?B[y]));
+      IgnoreBinder . J:Expr, x:Expr, A:Expr, B:Expr -> Expr |
+        fresh y:Expr in { absentIndex(J, x, ?B[y]) }
+        |- absentIndex(J, x, "lean:pi"(A, ^y.?B[y]));
+      IgnoreIndex . J:Expr, x:Expr, F:Expr, i:Expr |
+        [Expr] x /= i, absentIndex(J, x, F) |- absentIndex(J, x, "lean:app"(F, i));
+      NoIndices . J:Expr, x:Expr |- absentIndex(J, x, J);
+
+      -- Explicit flags are permissions. A family that may be a
+      -- proposition needs a reason to eliminate into data. With K
+      -- that reason is checked separately above. Without K the
+      -- nonempty singleton must itself have structure eta.
+      DeclaredLargeOnly . l:Level, r:Recursion, B:Block |
+        zeroPossible(l), excludesElimination((Large), B)
+        |- incompatible((Inductive l (Large) r B));
+      LargeNeedsStructure . T:Expr, C:Expr -> Expr, G:Expr -> Constructors |-
+        excludesElimination((Large), (Former T ^J.(Where (Constructor ?C[J] ?G[J]))));
+      LargeNeedsEta . T:Expr, G:Expr -> Constructors |-
+        excludesElimination((Large), (Former T ^J.(Where (Structure (WithoutEta) ?G[J]))));
+
+      -- Impredicativity requires Prop for every level assignment.
+      ImpredicativeProp . l:Level, r:Recursion, B:Block |
+        canBeData(l) |- incompatible((Inductive l (Unbounded) r B));
+      InvalidBlock . l:Level, E:Elimination, r:Recursion, B:Block |
+        forbiddenBlock(l, E, B) |- incompatible((Inductive l E r B));
+      FeatureParameter . l:Level, E:Elimination, A:Expr, B:Expr -> Block |
+        fresh p:Expr with declared(p, A) in { forbiddenBlock(l, E, ?B[p]) }
+        |- forbiddenBlock(l, E, (Parameter A ^p.?B[p]));
+      FeatureFormer . l:Level, E:Elimination, T:Expr, B:Expr -> Block |
+        fresh J:Expr with declared(J, T) in { forbiddenBlock(l, E, ?B[J]) }
+        |- forbiddenBlock(l, E, (Former T ^J.?B[J]));
+      FeatureNested . l:Level, E:Elimination, F:Expr, T:Expr, B:Expr -> Block |
+        fresh J:Expr with declared(J, T) in { forbiddenBlock(l, E, ?B[J]) }
+        |- forbiddenBlock(l, E, (Nested F T ^J.?B[J]));
+      FeatureConstructors . l:Level, E:Elimination, G:Constructors |
+        forbiddenGroup(l, E, G) |- forbiddenBlock(l, E, (Where G));
+
+      -- All the members, including the copies, must end in the same
+      -- universe. CopyType also checks the actual parameters of F
+      -- even when a parameter is unused by every constructor.
+      FormerUniverse . l:Level, E:Elimination, T:Expr, B:Expr -> Block, k:Place, u:Level |
+        counted(T, k, u), [Level] l /= u, differentLevels(l, u)
+        |- forbiddenBlock(l, E, (Former T ^J.?B[J]));
+      CopyParameter . l:Level, E:Elimination, F:Expr, T:Expr, B:Expr -> Block |
+        badSubterm(F) |- forbiddenBlock(l, E, (Nested F T ^J.?B[J]));
+      CopyUniverse . l:Level, E:Elimination, F:Expr, T:Expr, B:Expr -> Block, k:Place, u:Level |
+        counted(T, k, u), [Level] l /= u, differentLevels(l, u)
+        |- forbiddenBlock(l, E, (Nested F T ^J.?B[J]));
+
+      -- CopiedStructure requires a bounded target too. Inspect the
+      -- instantiated source of the copy before the marker is erased.
+      CopiedUnboundedStructure . l:Level, F:Expr, T:Expr, B:Expr -> Block, h:Head,
+          k:Place, q:Head -> Expr, I:Block, G:Constructors, w:Eta, H:Constructors |
+        instance(F, h, k, ^d.?q[d], I), inside(h, (First), ^d.?q[d], I, G),
+        after(k, G, (Structure w H))
+        |- forbiddenBlock(l, (Unbounded), (Nested F T ^J.?B[J]));
+      UnboundedStructure . l:Level, w:Eta, G:Constructors |-
+        forbiddenGroup(l, (Unbounded), (Structure w G));
+      UnboundedStructureK . l:Level, w:Eta, G:Constructors |-
+        forbiddenGroup(l, (WithK (Unbounded)), (Structure w G));
+      FeatureStructure . l:Level, E:Elimination, w:Eta, G:Constructors |
+        forbiddenGroup(l, E, G) |- forbiddenGroup(l, E, (Structure w G));
+      FeatureComplete . l:Level, E:Elimination, G:Constructors |
+        forbiddenGroup(l, E, G) |- forbiddenGroup(l, E, (Complete G));
+      -- The conclusion of a constructor must be a family in this
+      -- block. A telescope ending in a sort cannot supply one.
+      ConstructorEndsInSort . l:Level, E:Elimination, C:Expr, G:Constructors, n:Place, u:Level |
+        counted(C, n, u) |- forbiddenGroup(l, E, (Constructor C G));
+      FeatureLater . l:Level, E:Elimination, C:Expr, G:Constructors |
+        forbiddenGroup(l, E, G) |- forbiddenGroup(l, E, (Constructor C G));
+      FeatureCopies . l:Level, E:Elimination, G:Constructors |
+        forbiddenGroup(l, E, G) |- forbiddenGroup(l, E, (Repeats G));
+      FeatureRepeated . l:Level, E:Elimination, b:Expr, C:Expr, G:Constructors |
+        forbiddenGroup(l, E, (Constructor C G)) |- forbiddenGroup(l, E, (Repeated b C G));
+      -- FieldsOver and FieldsEnd type the whole telescope while
+      -- copied families are still fresh. In particular an earlier
+      -- field of copied type cannot be passed as an index requiring
+      -- its expansion just because the two will agree after copying.
+      InvalidTelescope . l:Level, E:Elimination, C:Expr, G:Constructors |
+        badSubterm(C) |- forbiddenGroup(l, E, (Constructor C G));
+
+      -- EarlierField exempts exactly the families identically in Prop.
+      -- When this exception fails, the counterexample to the field
+      -- inequality need not be the assignment making the family data.
+      -- In the explicit language a bounded family always has a ceiling.
+      EarlierLimit . l:Level, E:Elimination |
+        inferred(E), canBeData(l) |- fieldLimit(l, E);
+      DeclaredLimit . l:Level, E:Elimination |
+        explicitPermission(E), bounded(E) |- fieldLimit(l, E);
+      FieldCeiling . l:Level, E:Elimination, C:Expr, G:Constructors |
+        fieldLimit(l, E), excessiveField(l, C) |- forbiddenGroup(l, E, (Constructor C G));
+      AboveCeiling . l:Level, A:Expr, B:Expr -> Expr, u:Level |
+        sorted(A, u), [Level] u /= l, leveled(u), leveled(l), exceedsLevel(^x.x, u, l, "lean:zero")
+        |- excessiveField(l, "lean:pi"(A, ^x.?B[x]));
+      LaterCeiling . l:Level, A:Expr, B:Expr -> Expr |
+        fresh x:Expr with declared(x, A) in { excessiveField(l, ?B[x]) }
+        |- excessiveField(l, "lean:pi"(A, ^x.?B[x]));
+
+      -- When both heads are already rigid, no reduction of their
+      -- arguments is needed to tell them apart.
+      WitnessHeads . T:Expr, t:Expr, U:Expr |
+        type(t, U), distinctTypes(T, U) |- clashes(T, t);
+      -- A variable may have a reducible type. Two convertible types
+      -- still inhabit the same sort, even when one unfolds to a product.
+      VariableSorts . A:Expr, x:Expr, T:Expr, u:Level, v:Level |
+        declared(x, T), [Expr] A /= T, sorted(A, u), sorted(T, v), differentLevels(u, v)
+        |- clashes(A, x);
+
+      -- A well-typed term must have well-typed subterms. Follow an
+      -- explicit telescope under this hypothesis, without first solving
+      -- every conversion in the surrounding proof. A required type is
+      -- conditional. It never supplies a typing or an equality.
+      RequiredConstant . h:Head, T:Expr |
+        type((Const h), T) |- requiredType((Const h), T);
+      RequiredSort . u:Level |- requiredType("lean:sort"(u), "lean:sort"("lean:succ"(u)));
+      RequiredProduct . A:Expr, B:Expr -> Expr, u:Level, v:Level, w:Level |
+        requiredType(A, "lean:sort"(u)),
+        fresh x:Expr with requiredType(x, A) in { requiredType(?B[x], "lean:sort"(v)) },
+        productlevel(u, v, w)
+        |- requiredType("lean:pi"(A, ^x.?B[x]), "lean:sort"(w));
+      RequiredApplication . f:Expr, a:Expr, A:Expr, B:Expr -> Expr |
+        requiredType(f, "lean:pi"(A, ^x.?B[x]))
+        |- requiredType("lean:app"(f, a), ?B[a]);
+      -- A sort or an inductive family cannot be a product. A function
+      -- argument must have the required domain up to conversion, so
+      -- its type and that domain must lie in the same universe.
+      RequiresFunction . f:Expr, a:Expr, T:Expr |
+        requiredType(f, T), dataHead(T) |- impossibleCall("lean:app"(f, a));
+      RequiresDomain . f:Expr, a:Expr, A:Expr, B:Expr -> Expr, T:Expr, u:Level, v:Level |
+        requiredType(f, "lean:pi"(A, ^x.?B[x])), requiredType(a, T), [Expr] T /= A,
+        requiredType(A, "lean:sort"(u)), requiredType(T, "lean:sort"(v)), differentLevels(u, v)
+        |- impossibleCall("lean:app"(f, a));
+      InOperator . f:Expr, a:Expr | impossibleCall(f) |- impossibleCall("lean:app"(f, a));
+      InParameter . f:Expr, a:Expr | impossibleCall(a) |- impossibleCall("lean:app"(f, a));
+      UnderLambda . A:Expr, b:Expr -> Expr |
+        fresh x:Expr with requiredType(x, A) in { impossibleCall(?b[x]) }
+        |- impossibleCall("lean:lam"(A, ^x.?b[x]));
+      UnderProduct . A:Expr, B:Expr -> Expr |
+        fresh x:Expr with requiredType(x, A) in { impossibleCall(?B[x]) }
+        |- impossibleCall("lean:pi"(A, ^x.?B[x]));
+      InAssignment . v:Expr, A:Expr, b:Expr -> Expr |
+        impossibleCall(v) |- impossibleCall("lean:let"(v, A, ^x.?b[x]));
+      UnderLet . v:Expr, A:Expr, b:Expr -> Expr |
+        fresh x:Expr with requiredType(x, A) in { impossibleCall(?b[x]) }
+        |- impossibleCall("lean:let"(v, A, ^x.?b[x]));
+      CallInType . T:Expr, V:Value | impossibleCall(T) |- misapplied((Says T V));
+      CallInProof . T:Expr, t:Expr | impossibleCall(t) |- misapplied((Says T (Proved t)));
+      CallInBody . T:Expr, t:Expr | impossibleCall(t) |- misapplied((Says T (Defined t)));
+      CallUnderLevels . S:Level -> Scheme |
+        fresh u:Level with parameter(u) in { misapplied(?S[u]) } |- misapplied((ForLevels ^u.?S[u]));
 
       WitnessIndices . T:Expr, t:Expr, U:Expr |
         type(t, U), differentTypes(T, U) |- clashes(T, t);
@@ -82,12 +476,28 @@ Module LeanDiagnostics {
       SeparateDomains . A:Expr, B:Expr -> Expr, C:Expr, D:Expr -> Expr |
         differentTypes(A, C)
         |- differentIndices("lean:pi"(A, ^x.?B[x]), "lean:pi"(C, ^x.?D[x]));
-      SeparateBodies . A:Expr, B:Expr -> Expr, D:Expr -> Expr, u:Level |
-        sorted(A, u), fresh x:Expr with declared(x, A) in { differentTypes(?B[x], ?D[x]) }
-        |- differentIndices("lean:pi"(A, ^x.?B[x]), "lean:pi"(A, ^x.?D[x]));
+      -- A recursor can write a method domain as a motive application
+      -- even when the method itself writes its reduced form.
+      SeparateBodies . A:Expr, B:Expr -> Expr, C:Expr, D:Expr -> Expr, u:Level |
+        convertible(A, C, u), fresh x:Expr with declared(x, A) in { differentTypes(?B[x], ?D[x]) }
+        |- differentIndices("lean:pi"(A, ^x.?B[x]), "lean:pi"(C, ^x.?D[x]));
       AppliedBodies . A:Expr, B:Expr -> Expr, f:Expr -> Expr, g:Expr -> Expr, u:Level |
         sorted(A, u), fresh x:Expr with declared(x, A) in { comparedAt(?B[x], ?f[x], ?g[x]) }
         |- comparedAt("lean:pi"(A, ^x.?B[x]), "lean:lam"(A, ^x.?f[x]), "lean:lam"(A, ^x.?g[x]));
+      -- Projected handles the first field. Walk the remaining constructor
+      -- telescope, instantiating each binder with its projection. A later
+      -- field may depend on earlier ones. Check its type on both sides.
+      LaterProjection . W:Expr, x:Expr, y:Expr, c:Name, k:Place, b:Expr, D:Expr, C:Expr -> Expr |
+        [Expr] x /= y, structure(W, c, k, (WithEta), b, "lean:pi"(D, ^z.?C[z])),
+        laterDifference(c, k, x, y, (Next (First)), ?C[(Field c k (First) x)])
+        |- comparedAt(W, x, y);
+      AtLaterField . c:Name, k:Place, x:Expr, y:Expr, n:Place, A:Expr, B:Expr, C:Expr -> Expr |
+        type((Field c k n x), A), type((Field c k n y), B), agree(A, B),
+        comparedAt(A, (Field c k n x), (Field c k n y))
+        |- laterDifference(c, k, x, y, n, "lean:pi"(A, ^z.?C[z]));
+      ThroughField . c:Name, k:Place, x:Expr, y:Expr, n:Place, A:Expr, C:Expr -> Expr |
+        laterDifference(c, k, x, y, (Next n), ?C[(Field c k n x)])
+        |- laterDifference(c, k, x, y, n, "lean:pi"(A, ^z.?C[z]));
       LambdaDomain . A:Expr, B:Expr -> Expr, C:Expr, b:Expr -> Expr |
         differentTypes(A, C) |- clashes("lean:pi"(A, ^x.?B[x]), "lean:lam"(C, ^x.?b[x]));
       -- Specializing both sides of a putative typing at a well-typed
@@ -97,19 +507,209 @@ Module LeanDiagnostics {
         clashes(?B["lean:lit"((Number h (Odd (Zero))))], ?b["lean:lit"((Number h (Odd (Zero))))])
         |- clashes("lean:pi"(A, ^x.?B[x]), "lean:lam"(A, ^x.?b[x]));
 
+      -- The actual recursor equation must agree with the method
+      -- applied to the constructor fields in their declared order.
+      WrongMethod . h:Head, k:Place, i:Place, l:Level, m:Level, E:Elimination, r:Recursion,
+          B:Block, L:Expr, R:Expr, f:Expr, T:Expr |
+        says(h, (Inductive l E r B)), into(E, m),
+        recursion(h, m, (First), r, ^d.(Const d), ^d.(Const (Recursor d m)), ^j.B, B,
+          (RuleOf (ConstructorOf (Member h k) i)), L, R, T),
+        methodMismatch(T, R, f) |- badMethod((Rule (ConstructorOf (Member h k) i) m f));
+      WrongMethodType . T:Expr, R:Expr, f:Expr | clashes(T, f) |- methodMismatch(T, R, f);
+      WrongMethodValue . T:Expr, R:Expr, f:Expr |
+        type(f, T), comparedAt(T, R, f) |- methodMismatch(T, R, f);
+      MethodAtType . S:Level -> Scheme |
+        badMethod(?S["lean:succ"("lean:zero")]) |- badMethod((ForLevels ^u.?S[u]));
+      MethodMismatch . S:Scheme | badMethod(S) |- incompatible(S);
+
+      -- Open the one universe of a polymorphic library interface.
+      -- The body has to match its policy at the fresh parameter.
+      AtLibraryLevel . p:Policy, S:Level -> Scheme |
+        fresh u:Level with parameter(u) in { admitted(p, ?S[u]) }
+        |- libraryInstance(p, (ForLevels ^u.?S[u]));
+      -- The issued table consists exactly of declarations already
+      -- published. It is independent of the search for conversions.
+      PublishedName . c:Name, S:Scheme | issued(c, S) |- declaredName(c);
+      MissingDeclaration . h:Head, c:Name |
+        named(h, c), not declaredName(c) |- badSubterm((Const h));
+      HiddenValue . T:Expr, t:Expr | clashes(T, t) |- incompatible((Says T (Hidden t)));
+      HiddenType . T:Expr, t:Expr | badSubterm(T) |- incompatible((Says T (Hidden t)));
+      AxiomType . T:Expr | badSubterm(T) |- incompatible((Says T (Assumed)));
+
+      -- Formation is independent of comparison with the witness.
+      -- A product, rigid family or stuck projection cannot expose
+      -- a universe as its weak head.
+      ProductNotSort . A:Expr, B:Expr -> Expr |- notSort("lean:pi"(A, ^x.?B[x]));
+      FamilyNotSort . A:Expr | rigidFamily(A) |- notSort(A);
+      EmptyData . G:Constructors |- unexpanded((Complete G));
+      NeutralNotSort . A:Expr | neutralType(A) |- notSort(A);
+      NoUniverse . t:Expr, T:Expr, W:Expr, u:Level |
+        type(t, T), typehead(T, W, u), notSort(W) |- notType(t);
+      BadDeclarationType . T:Expr, v:Value | notType(T) |- incompatible((Says T v));
+      NotProposition . T:Expr, t:Expr, u:Level |
+        sorted(T, u), canBeData(u) |- incompatible((Says T (Proved t)));
+      BadLambdaDomain . A:Expr, b:Expr -> Expr |
+        notType(A) |- badSubterm("lean:lam"(A, ^x.?b[x]));
+      BadProductDomain . A:Expr, B:Expr -> Expr |
+        notType(A) |- badSubterm("lean:pi"(A, ^x.?B[x]));
+      BadProductResult . A:Expr, B:Expr -> Expr, u:Level |
+        sorted(A, u), fresh x:Expr with declared(x, A) in { notType(?B[x]) }
+        |- badSubterm("lean:pi"(A, ^x.?B[x]));
+      BadLetDomain . A:Expr, t:Expr, b:Expr -> Expr |
+        notType(A) |- badSubterm("lean:let"(t, A, ^x.?b[x]));
+
+      -- A literal uses the monomorphic declaration at Type. A
+      -- reference to a constant must supply all its levels exactly once.
+      PolymorphicNumbers . h:Head, n:Digits, S:Level -> Scheme |
+        says(h, (ForLevels ^u.?S[u])) |- badSubterm("lean:lit"((Number h n)));
+      WrongNumberUniverse . h:Head, n:Digits, l:Level, E:Elimination, r:Recursion, B:Block |
+        says(h, (Inductive l E r B)), differentLevels(l, "lean:succ"("lean:zero"))
+        |- badSubterm("lean:lit"((Number h n)));
+      -- A member uses its block's universe arguments. A recursor's
+      -- motive level has already been separated from that list. Once
+      -- the block is complete, further levels remain excess. A missing
+      -- level, in contrast, can be supplied by the next application.
+      MissingLevel . h:Head, S:Level -> Scheme |
+        says(h, (ForLevels ^u.?S[u])) |- wrongLevelCount(h);
+      ExtraLevel . h:Head, T:Expr, v:Value, u:Level |
+        says(h, (Says T v)) |- excessLevel((AtLevel h u));
+      ExtraFamilyLevel . h:Head, l:Level, E:Elimination, r:Recursion, B:Block, u:Level |
+        says(h, (Inductive l E r B)) |- excessLevel((AtLevel h u));
+      ExtraClassLevel . h:Head, e:Head, l:Level, ed:Edition, u:Level |
+        says(h, (Quotient e l ed)) |- excessLevel((AtLevel h u));
+      FurtherLevel . h:Head, l:Level |
+        excessLevel(h) |- excessLevel((AtLevel h l));
+      PastLastLevel . h:Head | excessLevel(h) |- wrongLevelCount(h);
+      FamilyLevels . h:Head, k:Place |
+        wrongLevelCount(h) |- wrongLevelCount((Member h k));
+      ConstructorLevels . h:Head, k:Place |
+        wrongLevelCount(h) |- wrongLevelCount((ConstructorOf h k));
+      RecursorLevels . h:Head, l:Level |
+        wrongLevelCount(h) |- wrongLevelCount((Recursor h l));
+      InductionLevels . h:Head |
+        wrongLevelCount(h) |- wrongLevelCount((Induction h));
+      BadInstance . h:Head | wrongLevelCount(h) |- badSubterm((Const h));
+
+      -- The constructor supplied by a literal package must consume
+      -- the list and its validity witness, and return the stated type.
+      WrongTextConstructor . ed:Edition, h:Head, K:Expr, f:Expr, e:Expr, c:Expr, P:Expr -> Expr,
+          o:Expr, L:Expr |
+        type(e, L), clashes("lean:pi"(L, ^a."lean:pi"(?P[a], ^q.K)), o)
+        |- incompatible((Texts ed h K f e c ^l.?P[l] o));
+      WrongEncodingConstructor . b:Head, K:Expr, P:Expr -> Expr, o:Expr, h:Head,
+          B:Expr, f:Expr, e:Expr, c:Expr, Q:Expr -> Expr, m:Expr |
+        says(b, (Texts (FromFeatures) h B f e c ^l.?Q[l] m)),
+        clashes("lean:pi"(B, ^a."lean:pi"(?P[a], ^q.K)), o)
+        |- incompatible((Encoded b K ^a.?P[a] o));
+      -- A data projection can be exposed even when eta cannot
+      -- reconstruct the whole string. The literal then has a
+      -- different head from the explicit constructor.
+      EncodedHead . k:Head, s:Sequence, h:Head, K:Expr, P:Expr -> Expr,
+          o:Expr, c:Name, j:Place, b:Expr, C:Expr |
+        says(k, (Encoded h K ^a.?P[a] o)), structure(K, c, j, (WithoutEta), b, C)
+        |- bareLiteral("lean:lit"((Written k s)));
+
+      -- A projection has to name the actual member. In an export
+      -- with explicit permissions a plain constructor list does not
+      -- grant projections. Earlier records use a different rule.
+      ExplicitLarge . |- explicitPermission((Large));
+      ExplicitSmall . |- explicitPermission((Small));
+      ExplicitUnbounded . |- explicitPermission((Unbounded));
+      ExplicitK . E:Elimination | explicitPermission(E) |- explicitPermission((WithK E));
+      PlainConstructors . C:Expr, G:Constructors |- noProjection((Constructor C G));
+      NoConstructor . G:Constructors |- noProjection((Complete G));
+      NotMarked . W:Expr, h:Head, k:Place, q:Head -> Expr, l:Level, E:Elimination,
+          r:Recursion, B:Block, G:Constructors |
+        family(W, h, k, ^d.?q[d]), says(h, (Inductive l E r B)),
+        explicitPermission(E), familyCases(W, G), noProjection(G) |- missingProjection(W);
+      OtherStructure . W:Expr, c:Name, k:Place, n:Place, d:Name, j:Place |
+        typeConstant(W, d, j), [Name] c /= d |- invalidField(W, c, k, n);
+      OtherMember . W:Expr, c:Name, k:Place, n:Place, j:Place |
+        typeConstant(W, c, j), unlike(k, j) |- invalidField(W, c, k, n);
+      NoFields . W:Expr, c:Name, k:Place, n:Place |
+        missingProjection(W) |- invalidField(W, c, k, n);
+      EndOfFields . W:Expr, c:Name, k:Place, n:Place |
+        typeConstant(W, c, k) |- pastLastField(n, W);
+      SkipField . A:Expr, C:Expr -> Expr, n:Place |
+        fresh x:Expr in { pastLastField(n, ?C[x]) }
+        |- pastLastField((Next n), "lean:pi"(A, ^x.?C[x]));
+      FieldOutside . W:Expr, c:Name, k:Place, n:Place, w:Eta, b:Expr, C:Expr |
+        structure(W, c, k, w, b, C), pastLastField(n, C) |- invalidField(W, c, k, n);
+      ImpossibleProjection . x:Expr, T:Expr, W:Expr, u:Level, c:Name, k:Place, n:Place |
+        type(x, T), typehead(T, W, u), invalidField(W, c, k, n)
+        |- badSubterm((Field c k n x));
+
+      -- The record rules also exclude receivers whose types cannot
+      -- be records. A postulate at the head has no unfolding.
+      RigidResult . T:Expr, h:Head | fixedHead(T, (Const h)) |- neutralType(T);
+      NoNeutralFields . T:Expr | neutralType(T) |- missingProjection(T);
+      NoFunctionFields . A:Expr, B:Expr -> Expr |- missingProjection("lean:pi"(A, ^x.?B[x]));
+      NoSortFields . u:Level |- missingProjection("lean:sort"(u));
+      NoEmptyFields . W:Expr, G:Constructors |
+        familyCases(W, (Complete G)) |- missingProjection(W);
+      NoChoiceFields . W:Expr, C:Expr, D:Expr, G:Constructors |
+        familyCases(W, (Constructor C (Constructor D G))) |- missingProjection(W);
+      -- The old projection rule requires imax m l = max m l. The
+      -- receiver can have a type parameter or be a postulate.
+      OldFieldUniverse . x:Expr, S:Expr, W:Expr, u:Level, c:Name, k:Place, n:Place,
+          b:Expr, C:Expr, l:Level, A:Expr, m:Level |
+        type(x, S), typehead(S, W, u), earlierRecord(W, c, k, b, C, l),
+        part(c, k, x, n, (First), C, A), sorted(A, m),
+        differentLevels("lean:imax"(m, l), "lean:max"(m, l))
+        |- badSubterm((Field c k n x));
+      -- A projection used in a dependent field type must itself
+      -- make sense. The expected type cannot supply that permission.
+      BadProjectedDomain . x:Expr, S:Expr, W:Expr, u:Level, c:Name, k:Place, n:Place,
+          b:Expr, C:Expr, l:Level, A:Expr |
+        type(x, S), typehead(S, W, u), earlierRecord(W, c, k, b, C, l),
+        part(c, k, x, n, (First), C, A), badSubterm(A)
+        |- badSubterm((Field c k n x));
+
       -- The argument in a nested application has to fit even when
       -- evaluation erases it. A failure to infer anything is inconclusive.
       InWitness . T:Expr, t:Expr | badSubterm(t) |- clashes(T, t);
       InStatement . T:Expr, t:Expr | badSubterm(T) |- incompatible((Says T (Proved t)));
       InSignature . T:Expr, t:Expr | badSubterm(T) |- incompatible((Says T (Defined t)));
       InFunction . f:Expr, a:Expr | badSubterm(f) |- badSubterm("lean:app"(f, a));
+      -- Both children must be well formed independently of whether
+      -- the other child's type can be synthesized.
+      InOperand . f:Expr, a:Expr | badSubterm(a) |- badSubterm("lean:app"(f, a));
+      InReceiver . c:Name, k:Place, n:Place, e:Expr |
+        badSubterm(e) |- badSubterm((Field c k n e));
+      DirectArgument . f:Expr, a:Expr, A:Expr, B:Expr -> Expr |
+        type(f, "lean:pi"(A, ^x.?B[x])), clashes(A, a) |- badSubterm("lean:app"(f, a));
       InArgument . f:Expr, a:Expr, S:Expr, A:Expr, B:Expr -> Expr, u:Level |
         type(f, S), typehead(S, "lean:pi"(A, ^x.?B[x]), u), clashes(A, a)
         |- badSubterm("lean:app"(f, a));
+      DirectNonProduct . f:Expr, a:Expr, S:Expr |
+        type(f, S), nonFunctionType(S) |- badSubterm("lean:app"(f, a));
       NonProduct . f:Expr, a:Expr, S:Expr, W:Expr, u:Level |
-        type(f, S), typehead(S, W, u), dataHead(W) |- badSubterm("lean:app"(f, a));
+        type(f, S), typehead(S, W, u), nonFunctionType(W) |- badSubterm("lean:app"(f, a));
       MemberHead . W:Expr, c:Name, k:Place | typeConstant(W, c, k) |- dataHead(W);
       SortHead . u:Level |- dataHead("lean:sort"(u));
+      -- A declared variable has no defining equation. A let variable
+      -- is valued and must be unfolded before looking at its head.
+      LocalType . F:Expr, A:Expr | declared(F, A) |- localTypeHead(F, F);
+      LocalFamily . F:Expr, x:Expr, v:Expr |
+        localTypeHead(F, v) |- localTypeHead("lean:app"(F, x), v);
+      LocalResult . T:Expr, v:Expr | localTypeHead(T, v) |- neutralType(T);
+      -- projectionOf checks that the receiver is blocked. A projection
+      -- from a constructor may compute to a product.
+      ProjectedResult . T:Expr, c:Name | projectionOf(T, c) |- neutralType(T);
+      DataResult . T:Expr | dataHead(T) |- nonFunctionType(T);
+      NeutralResult . T:Expr | neutralType(T) |- nonFunctionType(T);
+      NeutralAndData . T:Expr, U:Expr |
+        neutralType(T), dataHead(U) |- distinctTypes(T, U);
+      DataAndNeutral . T:Expr, U:Expr |
+        dataHead(T), neutralType(U) |- distinctTypes(T, U);
+      -- Types headed by two different fixed declarations cannot
+      -- convert. Compare declaration names, since different written
+      -- universe arguments of one declaration can denote equal levels.
+      FixedTypeNames . T:Expr, U:Expr, h:Head, k:Head, c:Name, d:Name |
+        fixedHead(T, (Const h)), fixedHead(U, (Const k)), named(h, c), named(k, d), [Name] c /= d
+        |- distinctTypes(T, U);
+      DistinctLocals . T:Expr, U:Expr, v:Expr, w:Expr |
+        localTypeHead(T, v), localTypeHead(U, w), [Expr] v /= w |- distinctTypes(T, U);
       LambdaInput . A:Expr, b:Expr -> Expr | badSubterm(A) |- badSubterm("lean:lam"(A, ^x.?b[x]));
       ProductInput . A:Expr, B:Expr -> Expr | badSubterm(A) |- badSubterm("lean:pi"(A, ^x.?B[x]));
       LambdaOutput . A:Expr, b:Expr -> Expr, u:Level |
@@ -129,9 +729,9 @@ Module LeanDiagnostics {
         fresh x:Expr with valued(x, v, A) in { badSubterm(?b[x]) }
         |- badSubterm("lean:let"(v, A, ^x.?b[x]));
       ProductApart . A:Expr, B:Expr -> Expr, T:Expr |
-        dataHead(T) |- distinctTypes("lean:pi"(A, ^x.?B[x]), T);
+        nonFunctionType(T) |- distinctTypes("lean:pi"(A, ^x.?B[x]), T);
       ApartProduct . A:Expr, B:Expr -> Expr, T:Expr |
-        dataHead(T) |- distinctTypes(T, "lean:pi"(A, ^x.?B[x]));
+        nonFunctionType(T) |- distinctTypes(T, "lean:pi"(A, ^x.?B[x]));
       FamilyApart . u:Level, W:Expr, c:Name, k:Place |
         typeConstant(W, c, k) |- distinctTypes(W, "lean:sort"(u));
       ApartFamily . u:Level, W:Expr, c:Name, k:Place |
@@ -173,6 +773,14 @@ Module LeanDiagnostics {
         within("lean:succ"("lean:zero"), u), blockedOn(a)
         |- eliminatedOn("lean:app"("lean:app"("lean:app"("lean:app"("lean:app"("lean:app"(
              (Const (Recursor (Member h (First)) m)), A), R), B), f), p), a));
+      -- Compare a literal with an explicit constructor by exposing
+      -- precisely its outer constructor. Zero and the literal 0 coincide.
+      ConstructorAndLiteral . x:Expr, d:Head, h:Head, n:Digits, y:Expr, N:Expr |
+        maker(x, d), built("lean:lit"((Number h n)), y, N), contrast(x, y)
+        |- contrast(x, "lean:lit"((Number h n)));
+      LiteralAndConstructor . y:Expr, d:Head, h:Head, n:Digits, x:Expr, N:Expr |
+        maker(y, d), built("lean:lit"((Number h n)), x, N), contrast(x, y)
+        |- contrast("lean:lit"((Number h n)), y);
       FixedNumber . h:Head, n:Digits |- fixed("lean:lit"((Number h n)));
       -- A projection of a neutral receiver can itself head a call.
       -- Only a constructor or numeral on the opposite side separates
@@ -185,6 +793,160 @@ Module LeanDiagnostics {
         arrested(x) |- contrast(x, "lean:lit"((Number h n)));
       NumberArrested . y:Expr, h:Head, n:Digits |
         arrested(y) |- contrast("lean:lit"((Number h n)), y);
+
+      -- A projection with a blocked receiver stays neutral under
+      -- application. Distinguish the arguments at the domain of
+      -- that very projection, even for a reducible function type.
+      AtProjection . f:Expr, x:Expr, y:Expr, c:Name, T:Expr, A:Expr, B:Expr -> Expr, u:Level |
+        [Expr] x /= y, projectionOf(f, c),
+        type(f, T), typehead(T, "lean:pi"(A, ^a.?B[a]), u), comparedAt(A, x, y)
+        |- differentIndices("lean:app"(f, x), "lean:app"(f, y));
+      ProjectionCall . f:Expr, x:Expr, y:Expr, c:Name |
+        [Expr] x /= y, projectionOf(f, c),
+        differentIndices("lean:app"(f, x), "lean:app"(f, y))
+        |- differentEliminations("lean:app"(f, x), "lean:app"(f, y));
+      -- A neutral field and an application headed by a neutral
+      -- field have different spine lengths at a data observation.
+      FieldAfterApplication . c:Name, k:Place, i:Place, x:Expr, f:Expr, y:Expr |
+        blockedOn(x), projectionOf(f, c)
+        |- differentEliminations((Field c k i x), "lean:app"(f, y));
+      ApplicationBeforeField . c:Name, k:Place, i:Place, x:Expr, f:Expr, y:Expr |
+        blockedOn(x), projectionOf(f, c)
+        |- differentEliminations("lean:app"(f, y), (Field c k i x));
+
+      -- A projection from a variable or postulate cannot reduce to a
+      -- field value. Its two receivers can already disagree on
+      -- their types. Both must be data, never proofs.
+      NeutralReceivers . c:Name, k:Place, i:Place, x:Expr, y:Expr,
+          v:Expr, w:Expr, B:Expr, C:Expr, u:Level, l:Level, h:Expr, g:Expr |
+        [Expr] x /= y, head(x, v, B), head(y, w, C), [Expr] B /= C,
+        fixedHead(v, h), fixedHead(w, g),
+        sorted(B, u), within("lean:succ"("lean:zero"), u),
+        sorted(C, l), within("lean:succ"("lean:zero"), l),
+        differentTypes(B, C)
+        |- differentEliminations((Field c k i x), (Field c k i y));
+
+      -- Compare two predicates at the same fresh argument. A
+      -- proposition is a type. Its proofs remain irrelevant.
+      PredicateDifference . D:Expr, u:Level, v:Level, x:Expr, y:Expr |
+        [Expr] x /= y, sorted(D, u),
+        fresh a:Expr with declared(a, D) in {
+          differentTypes("lean:app"(x, a), "lean:app"(y, a)) }
+        |- comparedAt("lean:pi"(D, ^a."lean:sort"(v)), x, y);
+
+      -- A quotient in a data universe has no structure eta. Compare
+      -- representatives only after exposing the two introductions,
+      -- or compare the eliminations while both are blocked.
+      QuotientData . h:Head, e:Head, l:Level, ed:Edition, u:Level, A:Expr, R:Expr, T:Expr, v:Level |
+        typehead(T, "lean:app"("lean:app"((Const (Member h (First))), A), R), v),
+        says(h, (Quotient e l ed)), classSort(ed, l, u), within("lean:succ"("lean:zero"), u)
+        |- quotientData(T);
+      DifferentClasses . T:Expr, x:Expr, y:Expr, v:Expr, w:Expr, B:Expr, C:Expr |
+        [Expr] x /= y, quotientData(T),
+        head(x, v, B), agree(B, T), head(y, w, C), agree(C, T), classDifference(v, w)
+        |- comparedAt(T, x, y);
+      ClassCalls . x:Expr, y:Expr |
+        differentEliminations(x, y) |- classDifference(x, y);
+      ExposedClasses . c:Expr, x:Expr, y:Expr, A:Expr |
+        [Expr] x /= y, classConstructor(c, A), comparedAt(A, x, y)
+        |- classDifference("lean:app"(c, x), "lean:app"(c, y));
+
+      -- Two case splits that are still waiting compare even the
+      -- methods that a constructor would have discarded. Align
+      -- their spines at the same recursor and compare each argument
+      -- at a common domain. In particular a difference in the
+      -- representation of a proof cannot distinguish two methods.
+      SameEliminator . h:Head, u:Level |- sameEliminationSpine((Const (Recursor h u)), (Const (Recursor h u)));
+      SameDepth . f:Expr, g:Expr, x:Expr, y:Expr |
+        sameEliminationSpine(f, g) |- sameEliminationSpine("lean:app"(f, x), "lean:app"(g, y));
+      EarlierArgument . f:Expr, g:Expr, x:Expr, y:Expr |
+        [Expr] f /= g, separateArgument(f, g)
+        |- separateArgument("lean:app"(f, x), "lean:app"(g, y));
+      ThisArgument . f:Expr, g:Expr, x:Expr, y:Expr, F:Expr, G:Expr, A:Expr, B:Expr -> Expr,
+          D:Expr, E:Expr -> Expr, u:Level, v:Level |
+        [Expr] x /= y, type(f, F), typehead(F, "lean:pi"(A, ^a.?B[a]), u),
+        type(g, G), typehead(G, "lean:pi"(D, ^a.?E[a]), v), agree(A, D), separateMethod(A, x, y)
+        |- separateArgument("lean:app"(f, x), "lean:app"(g, y));
+      MethodValue . A:Expr, x:Expr, y:Expr | comparedAt(A, x, y) |- separateMethod(A, x, y);
+      UnderMethod . A:Expr, x:Expr, y:Expr, D:Expr, E:Expr -> Expr, u:Level |
+        [Expr] x /= y, typehead(A, "lean:pi"(D, ^a.?E[a]), u),
+        fresh a:Expr with declared(a, D) in {
+          separateMethod(?E[a], "lean:app"(x, a), "lean:app"(y, a)) }
+        |- separateMethod(A, x, y);
+      SuspendedOnData . e:Expr | eliminatedOn(e) |- suspendedCase(e);
+      SeparatedEliminations . x:Expr, y:Expr |
+        [Expr] x /= y, sameEliminationSpine(x, y), suspendedCase(x), suspendedCase(y), separateArgument(x, y)
+        |- differentEliminations(x, y);
+      -- The same observation through a field stays blocked. Only
+      -- the final observable data type can use it as a contrast.
+      ThroughBlockedField . c:Name, k:Place, i:Place, x:Expr, y:Expr,
+          v:Expr, w:Expr, B:Expr, C:Expr, u:Level |
+        [Expr] x /= y, head(x, v, B), head(y, w, C), agree(B, C),
+        sorted(B, u), within("lean:succ"("lean:zero"), u), differentEliminations(v, w)
+        |- differentEliminations((Field c k i x), (Field c k i y));
+      -- At an observable result, a call headed by a variable or
+      -- opaque name has a different neutral form from a case split
+      -- waiting for data, including after a common projection.
+      FixedOpaque . h:Head, T:Expr, v:Expr |
+        says(h, (Says T (Hidden v))) |- fixedHead((Const h), (Const h));
+      FamilyOpaque . h:Head, T:Expr, v:Expr |
+        says(h, (Says T (Hidden v))) |- rigidFamily((Const h));
+      WaitingCase . x:Expr | eliminatedOn(x) |- pendingCase(x);
+      WaitingSlot . x:Expr, c:Name | projectionOf(x, c) |- pendingCase(x);
+      FixedAndWaiting . x:Expr, y:Expr, f:Expr |
+        fixedHead(x, f), pendingCase(y) |- differentEliminations(x, y);
+      WaitingAndFixed . x:Expr, y:Expr, f:Expr |
+        pendingCase(x), fixedHead(y, f) |- differentEliminations(x, y);
+      NeutralArguments . x:Expr, y:Expr, f:Expr, g:Expr |
+        [Expr] x /= y, fixedHead(x, f), fixedHead(y, g), differentIndices(x, y)
+        |- differentEliminations(x, y);
+      VisibleDifference . x:Expr, y:Expr, A:Expr, B:Expr, C:Expr, v:Expr, w:Expr |
+        [Expr] x /= y, fixedType(A),
+        head(x, v, B), agree(B, A), head(y, w, C), agree(C, A),
+        differentEliminations(v, w) |- comparedAt(A, x, y);
+      -- The argument at a later position may have a common domain
+      -- even when the prefixes are written differently. Check that
+      -- the prefixes agree before using that domain.
+      AfterEqualInputs . f:Expr, g:Expr, x:Expr, y:Expr, h:Expr, k:Expr, T:Expr, A:Expr, B:Expr -> Expr, u:Level |
+        [Expr] f /= g, [Expr] x /= y, fixedHead(f, h), fixedHead(g, k),
+        neutral(f, g, T), typehead(T, "lean:pi"(A, ^a.?B[a]), u), comparedAt(A, x, y)
+        |- differentIndices("lean:app"(f, x), "lean:app"(g, y));
+      -- Two independent variables at an abstract type must agree at
+      -- every universe assignment. A single data instance separates
+      -- them. There is no intervening equality of arguments to test.
+      AbstractVariables . x:Expr, y:Expr, A:Expr, f:Expr, u:Level |
+        [Expr] x /= y, declared(x, A), declared(y, A), fixedHead(A, f),
+        sorted(A, u), canBeData(u) |- comparedAt(A, x, y);
+      DifferentLocalHeads . v:Expr, w:Expr, x:Expr, y:Expr, S:Expr, T:Expr |
+        fixedHead(v, x), fixedHead(w, y), [Expr] x /= y, declared(x, S), declared(y, T)
+        |- differentEliminations(v, w);
+      NamedAndLocal . v:Expr, w:Expr, h:Head, x:Expr, T:Expr |
+        fixedHead(v, (Const h)), fixedHead(w, x), declared(x, T) |- differentEliminations(v, w);
+      LocalAndNamed . v:Expr, w:Expr, h:Head, x:Expr, T:Expr |
+        fixedHead(v, x), declared(x, T), fixedHead(w, (Const h)) |- differentEliminations(v, w);
+
+      -- This compares constructor forms for conversion. Quot.sound
+      -- can prove equality without making these forms convertible.
+      -- A class in Prop has no observable representative.
+      DataClass . h:Head, e:Head, l:Level, ed:Edition, u:Level, A:Expr, R:Expr |
+        says(h, (Quotient e l ed)), classSort(ed, l, u), within("lean:succ"("lean:zero"), u)
+        |- classConstructor("lean:app"("lean:app"((Const (ConstructorOf (Member h (First)) (First))), A), R), A);
+      ClassRepresentatives . c:Expr, A:Expr, W:Expr, x:Expr, y:Expr, B:Expr, C:Expr |
+        [Expr] x /= y, classConstructor(c, A),
+        type("lean:app"(c, x), B), agree(B, W), type("lean:app"(c, y), C), agree(C, W), comparedAt(A, x, y)
+        |- comparedAt(W, "lean:app"(c, x), "lean:app"(c, y));
+      DifferentFixedNames . v:Expr, w:Expr, h:Head, k:Head, c:Name, d:Name |
+        fixedHead(v, (Const h)), fixedHead(w, (Const k)), named(h, c), named(k, d), [Name] c /= d
+        |- differentEliminations(v, w);
+      -- A visible result can distinguish functions. Give both
+      -- sides the same fresh argument. A later observation may
+      -- apply another argument or project a field.
+      AtFunctionInput . D:Expr, B:Expr -> Expr, x:Expr, y:Expr, u:Level |
+        [Expr] x /= y, sorted(D, u),
+        fresh a:Expr with declared(a, D) in {
+          comparedAt(?B[a], "lean:app"(x, a), "lean:app"(y, a)) }
+        |- comparedAt("lean:pi"(D, ^a.?B[a]), x, y);
+      MethodContrast . x:Expr, y:Expr | differentEliminations(x, y) |- contrast(x, y);
       -- Contrast is used only at a checked data type without eta.
       DifferentVariables . x:Expr, y:Expr, S:Expr, T:Expr |
         [Expr] x /= y, declared(x, S), declared(y, T) |- contrast(x, y);

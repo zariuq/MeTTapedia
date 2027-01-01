@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
 open Mettapedia.OSLF.Binding
 open Mettapedia.OSLF.Binding.WireCodec
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open LanguageDef.BindingSyntax (signatureOf)
 
@@ -41,14 +41,14 @@ private theorem word_roundtrip : ∀ w, wordAt (wordCode w) = w
       simp [Nat.add_mod,a.isLt]
     · simpa [Nat.mul_add_div (by decide : 0 < 5),Nat.div_eq_of_lt a.isLt] using word_roundtrip xs
 
-abbrev Decl (l : LanguageDef) := List (MetaArity (signatureOf l))
-abbrev H (l : LanguageDef) (M : Decl l) := CommonABT.Head (Family (signatureOf l) M)
+abbrev Decl (l : LanguageDef.Source) := List (MetaArity (signatureOf l))
+abbrev H (l : LanguageDef.Source) (M : Decl l) := CommonABT.Head (Family (signatureOf l) M)
 
-def pack {l : LanguageDef} {M : Decl l} : H l M → Presentation.Payloads.Head
+def pack {l : LanguageDef.Source} {M : Decl l} : H l M → Presentation.Payloads.Head
   | ⟨s,.inl head⟩ => .symbol (wordCode (Binary.encodeWith (LanguageDef.BindingSyntax.Wire.operatorCodec l) ⟨s,head⟩))
   | ⟨_,.inr (.mk j)⟩ => .hole j.val
 
-def unpack (l : LanguageDef) (M : Decl l) : Presentation.Payloads.Head → Option (H l M)
+def unpack (l : LanguageDef.Source) (M : Decl l) : Presentation.Payloads.Head → Option (H l M)
   | .symbol n => (Binary.decodeWith (LanguageDef.BindingSyntax.Wire.operatorCodec l) (wordAt n)).map
       (fun h => ⟨h.1,.inl h.2⟩)
   | .hole n => if h : n < M.length then some ⟨_,.inr (.mk ⟨n,h⟩)⟩ else none
@@ -62,7 +62,7 @@ def descriptorCodec : Codec Descriptor :=
   let ty := LanguageDef.BindingSyntax.Wire.typeCodec
   Codec.prod LanguageDef.BindingSyntax.Wire.Header.codec (Codec.prod (Codec.list (Codec.prod (Codec.list ty) ty)) (Codec.list Codec.nat))
 
-def descriptor (l : LanguageDef) (M : Decl l) (table : List Nat) : Descriptor :=
+def descriptor (l : LanguageDef.Source) (M : Decl l) (table : List Nat) : Descriptor :=
   (LanguageDef.BindingSyntax.Wire.Header.value l,M,table)
 
 def key (family : String) (data : Descriptor) : Mettapedia.GSLT.Parsing.ExactPresentation.Key :=
@@ -89,7 +89,7 @@ def expand (table : List Nat) : Presentation.Payloads.Head → Option Presentati
   | .hole i => some (.hole i)
   | .quotedRule _ => none
 
-theorem expand_short (l : LanguageDef) (M : Decl l) (table : List Nat) : ∀ h : H l M,
+theorem expand_short (l : LanguageDef.Source) (M : Decl l) (table : List Nat) : ∀ h : H l M,
     (expand table (short table (pack h))).bind (unpack l M) = some h
   | ⟨s,.inl h⟩ => by
     let n := wordCode (Binary.encodeWith (LanguageDef.BindingSyntax.Wire.operatorCodec l) ⟨s,h⟩)
@@ -99,7 +99,7 @@ theorem expand_short (l : LanguageDef) (M : Decl l) (table : List Nat) : ∀ h :
     · simp [used,expand,unpack,n,word_roundtrip,Binary.decodeWith_encodeWith]
   | ⟨_,.inr (.mk j)⟩ => by simp [short,pack,expand,unpack,j.isLt]
 
-@[inline] def headsWith (l : LanguageDef) (M : Decl l) (table : List Nat) :
+@[inline] def headsWith (l : LanguageDef.Source) (M : Decl l) (table : List Nat) :
     Presentation.Intrinsic.HeadPresentation (Family (signatureOf l) M) where
   key := key "language-binding-operator-table" (descriptor l M table)
   view := fun h => short table (pack h)
@@ -109,7 +109,7 @@ theorem expand_short (l : LanguageDef) (M : Decl l) (table : List Nat) : ∀ h :
 /-- Two documents use the same head dictionary exactly when their complete
 declaration headers, metavariable arities and ordered symbol tables agree.
 Changing only the rewrite rows does not change ordinary head decoding. -/
-theorem key_exact (l l' : LanguageDef) (M : Decl l) (N : Decl l') (a b : List Nat) :
+theorem key_exact (l l' : LanguageDef.Source) (M : Decl l) (N : Decl l') (a b : List Nat) :
     (headsWith l M a).key = (headsWith l' N b).key ↔
       LanguageDef.BindingSyntax.Wire.Header.value l = LanguageDef.BindingSyntax.Wire.Header.value l' ∧ M = N ∧ a = b := by
   change key _ (descriptor l M a) = key _ (descriptor l' N b) ↔ _
@@ -118,7 +118,7 @@ theorem key_exact (l l' : LanguageDef) (M : Decl l) (N : Decl l') (a b : List Na
 
 /-- Reserve compact codes for constructors with ordinary fields. A premise
 result can introduce one of these heads even when the initial store omits it. -/
-def simpleSymbols (l : LanguageDef) : List Nat := l.terms.attach.filterMap fun (g : {g : Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule // g ∈ l.terms}) => do
+def simpleSymbols (l : LanguageDef.Source) : List Nat := l.terms.attach.filterMap fun (g : {g : Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule // g ∈ l.terms}) => do
   if bare : LanguageDef.WellSorted.usesBareCollection? g.val = false then
     let ordinary : ¬ LanguageDef.WellSorted.UsesBareCollection g.val := fun used => by
       have yes := (LanguageDef.WellSorted.usesBareCollection?_eq_true_iff g.val).mpr used
@@ -129,20 +129,20 @@ def simpleSymbols (l : LanguageDef) : List Nat := l.terms.attach.filterMap fun (
   else none
 
 mutual
-def symbols {l : LanguageDef} {M : Decl l} : {Γ : Ctx (signatureOf l)} → {s : (signatureOf l).Srt} →
+def symbols {l : LanguageDef.Source} {M : Decl l} : {Γ : Ctx (signatureOf l)} → {s : (signatureOf l).Srt} →
     Term (Family (signatureOf l) M) Γ s → List Nat
   | _,_,.var _ => []
   | _,s,.op (.inl h) xs =>
     wordCode (Binary.encodeWith (LanguageDef.BindingSyntax.Wire.operatorCodec l) ⟨s,h⟩) :: argSymbols xs
   | _,_,.op (.inr (.mk _)) xs => argSymbols xs
-def argSymbols {l : LanguageDef} {M : Decl l} :
+def argSymbols {l : LanguageDef.Source} {M : Decl l} :
     {as : List (List (signatureOf l).Srt × (signatureOf l).Srt)} → {Γ : Ctx (signatureOf l)} →
     Args (Family (signatureOf l) M) as Γ → List Nat
   | _,_,.nil => []
   | _,_,.cons a as => symbols a ++ argSymbols as
 end
 
-theorem compact_symbol {l : LanguageDef} {M : Decl l} (t : List Nat) {s : (signatureOf l).Srt}
+theorem compact_symbol {l : LanguageDef.Source} {M : Decl l} (t : List Nat) {s : (signatureOf l).Srt}
     {Γ : Ctx (signatureOf l)} (h : (signatureOf l).Op s) (xs : Args (Family (signatureOf l) M) ((signatureOf l).arity h) Γ)
     (member : ∀ n ∈ symbols (Term.op (.inl h) xs), n ∈ t) :
     ∃ i < t.length, (headsWith l M t).view (sort := ()) ⟨s,.inl h⟩ = .symbol i := by

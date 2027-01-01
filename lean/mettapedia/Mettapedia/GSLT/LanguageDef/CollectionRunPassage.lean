@@ -27,7 +27,7 @@ open Syntax Match RuleBinding ReferenceStep OccurrenceDependencies
 open WellSorted
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList_eq_map)
 
-variable {l : LanguageDef} {f : FreeTypeContext}
+variable {l : LanguageDef.Source} {f : FreeTypeContext}
     {ds ambient origin use : List TypeExpr} {s : TypeExpr} {k : CollType}
     (a : Ports l f ds ambient origin) (b : Ports l f ds ambient use)
 

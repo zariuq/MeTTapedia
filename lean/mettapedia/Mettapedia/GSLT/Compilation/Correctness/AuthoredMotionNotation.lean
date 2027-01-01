@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredMotion.Notation
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source)
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open JudgmentTelescopes (Rule)
 open CollectionViews (Choice Walk)
@@ -48,7 +48,7 @@ end
 def arguments (r : Rule) : M (List Judgments.Premise × Judgments.Call) :=
   return (← r.premises.mapM (premise w),← call w r.conclusion)
 
-variable (l : LanguageDef)
+variable (l : LanguageDef.Source)
 
 abbrev ChoiceAt := Rule × List (Choice l)
 
@@ -98,7 +98,7 @@ theorem retained {r : Rule} {v : ChoiceAt l} (seen : v ∈ alternatives l r) :
 common signature so the resulting proof can be replayed there. -/
 variable (scope : Rule → List String)
 
-def localGrammar (r : Rule) : LanguageDef :=
+def localGrammar (r : Rule) : LanguageDef.Source :=
   {l with terms := l.terms.map (CollectionViews.display (scope r))}
 
 def recordPositions (r : Rule) (v : ChoiceAt (localGrammar l scope r)) : ChoiceAt l :=

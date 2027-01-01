@@ -187,14 +187,14 @@ def signatureExtension : CalculusLanguageExtension :=
 def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
-def signatureLanguage : LanguageDef :=
-  signatureCalculusLanguage.toLanguageDef
+def signatureLanguage : LanguageDef.Source :=
+  signatureCalculusLanguage.toSource
 
 def rewrites : List RewriteRule :=
     TptpFofClausificationBatchGenerationLanguageDef.language.rewrites ++
       projectionRules
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   signatureLanguage with
   name := "TptpOfficialFofBatchProjection"
   rewrites
@@ -265,7 +265,7 @@ theorem constructor_labels_disjoint :
 
 private theorem added_type_names_nodup :
     (batchAdditionalTypes.map (fun declaration => declaration.name)).Nodup := by
-  have sourceNodup := LanguageDef.typeNames_nodup_of_validate_eq_nil
+  have sourceNodup := LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
     TptpFofClausificationBatchGenerationLanguageDef.language
     TptpFofClausificationBatchGenerationLanguageDef.language_validate
   change (TptpFofClausificationBatchGenerationLanguageDef.language.types.map
@@ -452,7 +452,7 @@ private theorem batch_rewrites_valid (rewrite : RewriteRule)
     language.validateRewrite rewrite = [] := by
   change signatureLanguage.validateRewrite rewrite = []
   apply RewriteValidationCertificate.validateRewrite_eq_nil
-    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+    (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate)
   exact RewriteValidationCertificateExtension.Certificate.embed
     (TptpFofClausificationBatchGenerationLanguageDef.rewrite_certificate
@@ -559,14 +559,14 @@ local macro "projection_row_simp" : tactic =>
       TptpFofClausificationBatchGenerationLanguageDef.request,
       TptpFofClausificationBatchGenerationLanguageDef.a,
       encodePolarity_true, encodePolarity_false,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead] <;>
       first
       | exact required_projection_type_declared _ (by decide)
@@ -584,7 +584,7 @@ private theorem projection_contextTypes (entry : RolePolicyEntry)
 private theorem projection_premiseTypes (entry : RolePolicyEntry)
     (_entryMembership : entry ∈ rolePolicy) (withRefinement : Bool) :
     ∀ type ∈ (mkProjectionRule entry withRefinement).premises.flatMap
-        LanguageDef.premiseStepTypeExprs,
+        LanguageDef.Source.premiseStepTypeExprs,
       ∀ name ∈ type.baseNames, name ∈ language.typeNames := by
   cases withRefinement <;> projection_row_simp
 
@@ -605,7 +605,7 @@ private theorem projection_rightDeclared (entry : RolePolicyEntry)
 private theorem projection_premisesDeclared (entry : RolePolicyEntry)
     (_entryMembership : entry ∈ rolePolicy) (withRefinement : Bool) :
     ∀ pattern ∈ (mkProjectionRule entry withRefinement).premises.flatMap
-        LanguageDef.premisePatterns,
+        LanguageDef.Source.premisePatterns,
       ∀ reference ∈ pattern.constructorRefs,
         reference ∈ RewriteValidationCertificate.constructorSignatures language := by
   simp [projection_premises]
@@ -615,34 +615,34 @@ private theorem projection_allPatternsScoped (entry : RolePolicyEntry)
     ((mkProjectionRule entry withRefinement).left.isWellScoped &&
       (mkProjectionRule entry withRefinement).right.isWellScoped &&
       (mkProjectionRule entry withRefinement).premises.all
-        LanguageDef.premiseLocallyScoped) = true := by
+        LanguageDef.Source.premiseLocallyScoped) = true := by
   rcases entry with ⟨code, polarity⟩
   cases polarity <;> cases withRefinement <;> projection_row_simp
 
 set_option maxHeartbeats 800000 in
 private theorem projection_fvarsAvoidConstructors (entry : RolePolicyEntry)
     (entryMembership : entry ∈ rolePolicy) (withRefinement : Bool) :
-    ∀ name ∈ ((LanguageDef.patternFvarNames []
+    ∀ name ∈ ((LanguageDef.Source.patternFvarNames []
         (mkProjectionRule entry withRefinement).left ++
-      LanguageDef.patternFvarNames []
+      LanguageDef.Source.patternFvarNames []
         (mkProjectionRule entry withRefinement).right ++
       (mkProjectionRule entry withRefinement).premises.flatMap
-        (LanguageDef.premiseFvarNames [])).eraseDups),
+        (LanguageDef.Source.premiseFvarNames [])).eraseDups),
       name ∉ RewriteValidationCertificate.constructorLabels language := by
   rcases entry with ⟨code, polarity⟩
   cases polarity <;> cases withRefinement <;> projection_row_simp
 
 private theorem projection_bindersAvoidConstructors (entry : RolePolicyEntry)
     (entryMembership : entry ∈ rolePolicy) (withRefinement : Bool) :
-    ∀ name ∈ ((LanguageDef.patternBinderNames
+    ∀ name ∈ ((LanguageDef.Source.patternBinderNames
         (mkProjectionRule entry withRefinement).left ++
-      LanguageDef.patternBinderNames
+      LanguageDef.Source.patternBinderNames
         (mkProjectionRule entry withRefinement).right ++
       ((mkProjectionRule entry withRefinement).premises.flatMap
-        LanguageDef.premisePatterns).flatMap
-          LanguageDef.patternBinderNames ++
+        LanguageDef.Source.premisePatterns).flatMap
+          LanguageDef.Source.patternBinderNames ++
       (mkProjectionRule entry withRefinement).premises.flatMap
-        LanguageDef.premiseForAllParams).eraseDups),
+        LanguageDef.Source.premiseForAllParams).eraseDups),
       name ∉ RewriteValidationCertificate.constructorLabels language := by
   rcases entry with ⟨code, polarity⟩
   cases polarity <;> cases withRefinement <;> projection_row_simp
@@ -655,12 +655,12 @@ private theorem projection_contextAvoidsConstructors (entry : RolePolicyEntry)
 
 private theorem projection_rightBound (entry : RolePolicyEntry)
     (_entryMembership : entry ∈ rolePolicy) (withRefinement : Bool) :
-    ∀ name ∈ (LanguageDef.patternFvarNames []
+    ∀ name ∈ (LanguageDef.Source.patternFvarNames []
         (mkProjectionRule entry withRefinement).right).eraseDups,
-      name ∈ LanguageDef.patternFvarNames []
+      name ∈ LanguageDef.Source.patternFvarNames []
           (mkProjectionRule entry withRefinement).left ++
         (mkProjectionRule entry withRefinement).premises.flatMap
-          (LanguageDef.premiseProducedFvarNames []) := by
+          (LanguageDef.Source.premiseProducedFvarNames []) := by
   rcases entry with ⟨code, polarity⟩
   cases polarity <;> cases withRefinement <;> projection_row_simp
 
@@ -692,11 +692,11 @@ private theorem projection_rewrites_valid (rewrite : RewriteRule)
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at ruleMembership
   rcases ruleMembership with rfl | rfl
   · exact RewriteValidationCertificate.validateRewrite_eq_nil
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
         signatureLanguage signatureLanguage_validate)
       (projection_rule_certificate entry entryMembership false)
   · exact RewriteValidationCertificate.validateRewrite_eq_nil
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+      (LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
         signatureLanguage signatureLanguage_validate)
       (projection_rule_certificate entry entryMembership true)
 
@@ -709,19 +709,19 @@ private theorem rewrites_valid :
   · exact projection_rewrites_valid rewrite projectionMembership
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_rows
-  · exact LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply LanguageDef.Source.validate_eq_nil_of_rows
+  · exact LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.constructorLabels_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
-  · exact LanguageDef.equationNames_nodup_of_validate_eq_nil
+  · exact LanguageDef.Source.equationNames_nodup_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate
   · exact rewrite_names_nodup
   · intro term membership
-    exact LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateTerm_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate term membership
   · intro equation membership
-    exact LanguageDef.validateEquation_eq_nil_of_validate_eq_nil
+    exact LanguageDef.Source.validateEquation_eq_nil_of_validate_eq_nil
       signatureLanguage signatureLanguage_validate equation membership
   · exact rewrites_valid
 

@@ -723,7 +723,7 @@ abbrev Base.specValue (spec : RuleBindingSpec) : Atom := Base.encoded (Inference
 abbrev Base.ruleValue (rule : RewriteRule) : Atom := Base.encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
 abbrev Base.boundValue (bound : List TypeExpr) : Atom := Base.encoded (Base.typesTerm bound)
 abbrev Base.freeValue (free : List (String × TypeExpr)) : Atom := Base.encoded (DeclarationTyping.freeContextTerm free)
-abbrev Base.declarationsValue (language : LanguageDef) : Atom := Base.encoded (DeclarationTyping.declarationsTerm language.terms)
+abbrev Base.declarationsValue (language : LanguageDef.Source) : Atom := Base.encoded (DeclarationTyping.declarationsTerm language.terms)
 
 private def assignmentFinalChecks : Atom :=
   Base.a "if" [Base.a "==" [Base.v "actualDependencies", Base.v "dependencies"],
@@ -845,7 +845,7 @@ private theorem assignment_object_returns (caller : Subst) (state : State)
     (OpenAdmission.object_pattern_captured_returns caller state pattern (Base.v "body") captured)
 
 private theorem assignment_typed_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (pattern : Pattern) (expected : TypeExpr)
     (captured : [Base.v "declarations", Base.v "free", Base.v "bodyBound", Base.v "body", Base.v "expected"].map (applySubst caller) =
       [Base.declarationsValue language, Base.freeValue free, Base.boundValue bound, Base.patternValue pattern, Base.typeValue expected]) :
@@ -859,7 +859,7 @@ private theorem assignment_typed_returns (caller : Subst) (state : State)
 
 
 private theorem assignment_final_checks_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (value : ContextualValue) (dependencies : List TypeExpr) (expected : TypeExpr) (restCheck : Bool)
     (declarationsCaptured : applySubst caller (Base.v "declarations") = Base.declarationsValue language)
     (freeCaptured : applySubst caller (Base.v "free") = Base.freeValue free)
@@ -920,7 +920,7 @@ private theorem assignment_final_checks_returns (caller : Subst) (state : State)
               | true =>
                   simpa only [Bool.true_and, ↓reduceIte] using continued
 
-private def assignmentOriginalCaller (language : LanguageDef) (free : List (String × TypeExpr))
+private def assignmentOriginalCaller (language : LanguageDef.Source) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (rule : RewriteRule) (spec : RuleBindingSpec) (assignment : Assignment) : Subst :=
   environment .assignment [Base.declarationsValue language, Base.freeValue free, Base.boundValue bound,
     Base.ruleValue rule, Base.specValue spec, assignmentValue assignment]
@@ -939,7 +939,7 @@ def Base.assignmentRuleCaller (rule : RewriteRule) (caller : Subst) : Subst :=
 
 /-- The actual source folds every stored capture against its declared
 parameter and ambient contexts, object guard and authored declaration typing. -/
-theorem check_assignment_returns (state : State) (language : LanguageDef)
+theorem check_assignment_returns (state : State) (language : LanguageDef.Source)
     (free : List (String × TypeExpr)) (bound : List TypeExpr) (rule : RewriteRule)
     (spec : RuleBindingSpec) (assignment : Assignment) :
     PureReturns Base.runtime [] state
@@ -1111,7 +1111,7 @@ theorem check_assignment_returns (state : State) (language : LanguageDef)
 /-- Captured assignment values remain literal source data, including bodies
 with free-variable constructors and genuinely nonempty dependency contexts. -/
 theorem check_assignment_captured_returns (caller : Subst) (state : State)
-    (language : LanguageDef) (free : List (String × TypeExpr)) (bound : List TypeExpr)
+    (language : LanguageDef.Source) (free : List (String × TypeExpr)) (bound : List TypeExpr)
     (rule : RewriteRule) (spec : RuleBindingSpec) (assignment : Assignment)
     (one two three four five six : Atom)
     (captured : [one, two, three, four, five, six].map (applySubst caller) =

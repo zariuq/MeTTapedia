@@ -50,7 +50,7 @@ def wrapper : GrammarRule where
   params := [.simple "data" nestedType, .simple "algebra" proc]
   syntaxPattern := []
   collectionRepresentation := .wrapped
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "RoleAwareSource"
   types := [TypeDecl.plain "P"]
   terms := [zero, atomA, atomB, carrier, wrapper]
@@ -202,7 +202,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 def wrongUnit : GrammarRule := {zero with label := "Wrong", category := "Q"}
 def unlicensedCarrier : GrammarRule :=
   {carrier with algebra? := some {flatten := true, unit := some "Wrong"}}
-def unlicensedLanguage : LanguageDef :=
+def unlicensedLanguage : LanguageDef.Source :=
   {language with
     types := [TypeDecl.plain "P", TypeDecl.plain "Q"]
     terms := [atomA, atomB, wrongUnit, unlicensedCarrier]}
@@ -502,7 +502,7 @@ open WithAuthoredEquations.AlgebraFocus RoleAwareReadout
 def secondSort : TypeExpr := .base "Q"
 def firstDomain : TypeExpr := .arrow proc proc
 def selectedDomain : TypeExpr := .arrow secondSort secondSort
-def domainChoiceLanguage : LanguageDef :=
+def domainChoiceLanguage : LanguageDef.Source :=
   {language with types := [TypeDecl.plain "P", TypeDecl.plain "Q"]}
 def identityReplacement : Pattern := .lambda none (.bvar 0)
 def domainChoiceSource : Pattern := .subst a identityReplacement

@@ -29,7 +29,7 @@ set_option autoImplicit false
 retains the sorts and two-part contexts of every stored assignment value.
 The source instantiation and oracle-output typing assumptions are explicit. -/
 theorem stepResults_fvar_fullSpine_preserves_types {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient dependencies : List TypeExpr) (index : Nat)
     (source : Pattern) (name : String) (resultType : TypeExpr)

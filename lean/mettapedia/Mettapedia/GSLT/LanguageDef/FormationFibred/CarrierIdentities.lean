@@ -42,13 +42,13 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 
 /-- **A collection formed via its carrier**: the carrier the witness names declares the element
 type, and the members are formed there. -/
-def CollectionVia (language : LanguageDef) (s : Index) (kind : CollType) (elems : List Pattern)
+def CollectionVia (language : LanguageDef.Source) (s : Index) (kind : CollType) (elems : List Pattern)
     (rest : Option String) (frame : TypingFrame) (element : TypeExpr) : Prop :=
   CollectionCarrier.Declares language.terms kind s.2 frame element ∧
     (∀ x ∈ elems, Formed language (s.1, element) x) ∧ rest.isNone = true
 
 /-- **Formation of a collection is formation via a named carrier.** -/
-theorem formed_collection_iff {language : LanguageDef} {s : Index} {kind : CollType}
+theorem formed_collection_iff {language : LanguageDef.Source} {s : Index} {kind : CollType}
     {elems : List Pattern} {rest : Option String} :
     Formed language s (.collection kind elems rest) ↔
       ∃ frame element, CollectionVia language s kind elems rest frame element := by
@@ -85,18 +85,18 @@ theorem formed_collection_iff {language : LanguageDef} {s : Index} {kind : CollT
       exact ⟨restNone, objectList_iff.mpr fun x member => (members x member).2.2.1⟩
 
 /-- **The element sort read from the carrier.** -/
-def elementSortVia (language : LanguageDef) (s : Index) (kind : CollType) (frame : TypingFrame) :
+def elementSortVia (language : LanguageDef.Source) (s : Index) (kind : CollType) (frame : TypingFrame) :
     Option Index :=
   (CollectionCarrier.elementType? language.terms kind s.2 frame).map (s.1, ·)
 
-theorem elementSortVia_of_via {language : LanguageDef} {s : Index} {kind : CollType}
+theorem elementSortVia_of_via {language : LanguageDef.Source} {s : Index} {kind : CollType}
     {elems : List Pattern} {rest : Option String} {frame : TypingFrame} {element : TypeExpr}
     (via : CollectionVia language s kind elems rest frame element) :
     elementSortVia language s kind frame = some (s.1, element) := by
   simp [elementSortVia, CollectionCarrier.elementType?_eq_some_iff.mpr via.1]
 
 /-- **A member is formed at the carrier's element sort.** -/
-theorem member_formed_via {language : LanguageDef} {s : Index} {kind : CollType}
+theorem member_formed_via {language : LanguageDef.Source} {s : Index} {kind : CollType}
     {elems : List Pattern} {rest : Option String} {frame : TypingFrame} {element : TypeExpr}
     (via : CollectionVia language s kind elems rest frame element) {x : Pattern} (member : x ∈ elems) :
     Formed language (s.1, element) x :=
@@ -104,7 +104,7 @@ theorem member_formed_via {language : LanguageDef} {s : Index} {kind : CollType}
 
 /-- **Refilling a member** with a term formed at the carrier's element sort keeps the collection
 formed via the same carrier. -/
-theorem refill_via {language : LanguageDef} {s : Index} {kind : CollType} {elems : List Pattern}
+theorem refill_via {language : LanguageDef.Source} {s : Index} {kind : CollType} {elems : List Pattern}
     {rest : Option String} {frame : TypingFrame} {element : TypeExpr}
     (via : CollectionVia language s kind elems rest frame element) (i : Nat) {y : Pattern}
     (formed : Formed language (s.1, element) y) :
@@ -113,7 +113,7 @@ theorem refill_via {language : LanguageDef} {s : Index} {kind : CollType} {elems
 
 /-- **Determinism is the special case.** Where collection choice is deterministic, the guard's search
 at a base sort finds the element sort of every carrier that types the collection. -/
-theorem elementSort_eq_via {language : LanguageDef} (choice : CollectionChoiceDeterministic language)
+theorem elementSort_eq_via {language : LanguageDef.Source} (choice : CollectionChoiceDeterministic language)
     {s : Index} {kind : CollType} {elems : List Pattern} {rest : Option String} {frame : TypingFrame}
     {element : TypeExpr} (base : BaseSort s) (via : CollectionVia language s kind elems rest frame element) :
     elementSort language s kind = some (s.1, element) := by
@@ -137,7 +137,7 @@ theorem elementSort_eq_via {language : LanguageDef} (choice : CollectionChoiceDe
 
 /-- **An application formed via its declaration**: the constructor the witness names by its ordinal
 has the application's label and the occurrence's category, and types its arguments. -/
-def ApplicationVia (language : LanguageDef) (s : Index) (c : String) (args : List Pattern)
+def ApplicationVia (language : LanguageDef.Source) (s : Index) (c : String) (args : List Pattern)
     (declaration : Nat) (rule : GrammarRule) : Prop :=
   language.terms[declaration]? = some rule ∧ rule.label = c ∧ s.2 = .base rule.category ∧
     ¬ UsesBareCollection rule ∧ ArgumentsHaveTypes language s.1 [] args rule.params ∧
@@ -145,7 +145,7 @@ def ApplicationVia (language : LanguageDef) (s : Index) (c : String) (args : Lis
     Pattern.isWellScopedListAt 0 args = true
 
 /-- **Formation of an application is formation via a named declaration.** -/
-theorem formed_apply_iff {language : LanguageDef} {s : Index} {c : String} {args : List Pattern} :
+theorem formed_apply_iff {language : LanguageDef.Source} {s : Index} {c : String} {args : List Pattern} :
     Formed language s (.apply c args) ↔ ∃ declaration rule, ApplicationVia language s c args declaration rule := by
   constructor
   · rintro ⟨typed, canonical, object, inScope⟩
@@ -158,14 +158,14 @@ theorem formed_apply_iff {language : LanguageDef} {s : Index} {c : String} {args
     exact .constructor (List.mem_of_getElem? at') notBare arguments
 
 /-- **The argument sort read from the declaration.** -/
-def argumentSortVia (language : LanguageDef) (s : Index) (declaration i : Nat) : Option Index :=
+def argumentSortVia (language : LanguageDef.Source) (s : Index) (declaration i : Nat) : Option Index :=
   (language.terms[declaration]?).bind fun rule =>
     match rule.params[i]? with
     | some (.simple _ type) => some (s.1, type)
     | _ => none
 
 /-- **An argument is formed at the sort its declaration gives.** -/
-theorem argument_formed_via {language : LanguageDef} {s s' : Index} {c : String}
+theorem argument_formed_via {language : LanguageDef.Source} {s s' : Index} {c : String}
     {args : List Pattern} {declaration : Nat} {rule : GrammarRule} {i : Nat} {x : Pattern}
     (via : ApplicationVia language s c args declaration rule)
     (sort : argumentSortVia language s declaration i = some s') (at' : args[i]? = some x) :
@@ -186,7 +186,7 @@ theorem argument_formed_via {language : LanguageDef} {s s' : Index} {c : String}
 
 /-- **Determinism is the special case.** Where labels are deterministic, the guard's search finds the
 argument sort of the declaration that types the application. -/
-theorem argumentSort_eq_via {language : LanguageDef} (label : LabelDeterministic language)
+theorem argumentSort_eq_via {language : LanguageDef.Source} (label : LabelDeterministic language)
     {s : Index} {c : String} {args : List Pattern} {declaration : Nat} {rule : GrammarRule} (i : Nat)
     (via : ApplicationVia language s c args declaration rule) :
     argumentSort language s c i = argumentSortVia language s declaration i := by
@@ -201,7 +201,7 @@ theorem argumentSort_eq_via {language : LanguageDef} (label : LabelDeterministic
 
 /-- At a base sort, a collection's carrier is a bare constructor, and its element type is a base
 type. -/
-theorem carrier_base {language : LanguageDef} (check : declaredSortedCheck language = true)
+theorem carrier_base {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
     {s : Index} {kind : CollType} {elems : List Pattern} {rest : Option String}
     {carrier : TypingFrame} {element : TypeExpr} (base : BaseSort s)
     (via : CollectionVia language s kind elems rest carrier element) : BaseSort (s.1, element) := by
@@ -221,7 +221,7 @@ theorem carrier_base {language : LanguageDef} (check : declaredSortedCheck langu
       | _ => simp [isBase] at baseElement
   | _ => exact via.1.elim
 
-theorem cutUnit_of_declared {language : LanguageDef} {ct : CollType} {elems : List Pattern}
+theorem cutUnit_of_declared {language : LanguageDef.Source} {ct : CollType} {elems : List Pattern}
     {rest unit : Option String}
     (frame : (FrameSet.declared language).group () ct elems rest = some (unit, ())) :
     FrameSet.cutUnit language ct = some unit := by
@@ -231,7 +231,7 @@ theorem cutUnit_of_declared {language : LanguageDef} {ct : CollType} {elems : Li
 
 /-- **The members of a cut carrier have its own sort**, whatever carrier types it: every bare
 constructor of a kind with cuts has its own category for element type. -/
-theorem cut_members_formed {language : LanguageDef} (check : declaredSortedCheck language = true)
+theorem cut_members_formed {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
     {s : Index} {ct : CollType} {elems : List Pattern} {rest unit : Option String} (base : BaseSort s)
     (cutUnitSome : FrameSet.cutUnit language ct = some unit)
     (formed : Formed language s (.collection ct elems rest)) : ∀ e ∈ elems, Formed language s e := by
@@ -254,7 +254,7 @@ theorem cut_members_formed {language : LanguageDef} (check : declaredSortedCheck
   | _ => exact via.1.elim
 
 /-- **The part of a cut is formed at the carrier's sort.** -/
-theorem cut_part_formed {language : LanguageDef} (check : declaredSortedCheck language = true)
+theorem cut_part_formed {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
     {s : Index} {ct : CollType} {elems : List Pattern} {rest unit : Option String} (base : BaseSort s)
     (formed : Formed language s (.collection ct elems rest))
     (frame : (FrameSet.declared language).group () ct elems rest = some (unit, ()))
@@ -307,7 +307,7 @@ theorem cut_part_formed {language : LanguageDef} (check : declaredSortedCheck la
 
 /-- **A contractum merged back keeps the carrier formed**: its members, and the members that stay,
 have the carrier's sort. -/
-theorem cut_merge_formed {language : LanguageDef} (check : declaredSortedCheck language = true)
+theorem cut_merge_formed {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
     {s : Index} {ct : CollType} {elems : List Pattern} {rest unit : Option String} (base : BaseSort s)
     (formed : Formed language s (.collection ct elems rest))
     (frame : (FrameSet.declared language).group () ct elems rest = some (unit, ()))
@@ -346,7 +346,7 @@ is the declaration that types the source there. That is the declaration the chec
 identifies: the constructor at an application, and the collection's carrier at an element or a cut.
 Cuts and segments are reconstructed from the firing, and kept set members are explicit. So an
 addressed firing from a term formed at a base sort ends at a term formed at that sort. -/
-theorem framedAt_formed_carriers {language : LanguageDef} (check : declaredSortedCheck language = true)
+theorem framedAt_formed_carriers {language : LanguageDef.Source} (check : declaredSortedCheck language = true)
     {root : Pattern → Pattern → Prop}
     (rootFormed : ∀ {s : Index} {r r' : Pattern}, root r r' → Formed language s r → Formed language s r')
     {a b : Pattern} {p : Address} (step : FramedAt (FrameSet.declared language) root a p b) :

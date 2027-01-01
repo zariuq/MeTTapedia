@@ -827,7 +827,7 @@ mutual
 end
 
 /-- **A typed pattern's rests are declared at their kinds**, in a type context the metavariable context answers from. -/
-theorem declared_of_typed {language : LanguageDef} {metaContext : MetaContext} {context : List (String × TypeExpr)}
+theorem declared_of_typed {language : LanguageDef.Source} {metaContext : MetaContext} {context : List (String × TypeExpr)}
     (sound : ∀ binders name type, metaContext binders name = some type →
       FreeTypeContext.ofList context name = some type)
     {binders : List TypeExpr} {p : Pattern} {type : TypeExpr}
@@ -849,7 +849,7 @@ theorem kind_unique {context : List (String × TypeExpr)} {name : String} {first
 
 /-- **The patterns a premise reads carry no binder display names**: its query's arguments, its freshness term and its
 step's source, inside a quantified premise's body too, as those of a canonical presentation do
-(`LanguageDef.eraseBinderMetadata`). -/
+(`LanguageDef.Source.eraseBinderMetadata`). -/
 def premiseCanonical : Premise → Bool
   | .relationQuery _ arguments => Pattern.hasCanonicalBinderMetadataList arguments
   | .freshness condition => condition.term.hasCanonicalBinderMetadata
@@ -879,7 +879,7 @@ rests matched so far. -/
 def freshFlows : List String → List (String × CollType) → List Premise → Bool
   | _, _, [] => true
   | names, kinded, premise :: premises => freshReads names kinded premise &&
-      freshFlows (names ++ (LanguageDef.premiseProducedFvarNames []) premise) (kinded ++ premiseKindedRests premise) premises
+      freshFlows (names ++ (LanguageDef.Source.premiseProducedFvarNames []) premise) (kinded ++ premiseKindedRests premise) premises
 
 /-! ## The shapes a typing gives the compiler -/
 
@@ -931,15 +931,15 @@ theorem flows_cons {settled : List String} {bags : List (String × CollType)} {b
       | step endpoints => simp [Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepEndpoints] at endpoints
 
 theorem mem_nextBound_iff {bound namesS : List String} (same : ∀ x, x ∈ bound ↔ x ∈ namesS) (premise : Premise) :
-    ∀ x, x ∈ nextBound bound premise ↔ x ∈ namesS ++ (LanguageDef.premiseProducedFvarNames []) premise := by
+    ∀ x, x ∈ nextBound bound premise ↔ x ∈ namesS ++ (LanguageDef.Source.premiseProducedFvarNames []) premise := by
   intro x
   cases premise <;>
-    simp [nextBound, LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, same, names_eq_freeFvarNames,
+    simp [nextBound, LanguageDef.Source.premiseProducedFvarNames, LanguageDef.Source.patternFvarNames, same, names_eq_freeFvarNames,
       namesList_eq_flatMap]
 
 theorem mem_boundAfter_iff : ∀ {bound namesS : List String} (premises : List Premise),
     (∀ x, x ∈ bound ↔ x ∈ namesS) →
-      ∀ x, x ∈ boundAfter bound premises ↔ x ∈ namesS ++ premises.flatMap (LanguageDef.premiseProducedFvarNames [])
+      ∀ x, x ∈ boundAfter bound premises ↔ x ∈ namesS ++ premises.flatMap (LanguageDef.Source.premiseProducedFvarNames [])
   | _, _, [], same, x => by simpa [boundAfter] using same x
   | bound, namesS, premise :: premises, same, x => by
       rw [boundAfter, mem_boundAfter_iff premises (mem_nextBound_iff same premise) x]
@@ -950,7 +950,7 @@ theorem ofList_cons_ne {context : List (String × TypeExpr)} {parameter name : S
     FreeTypeContext.ofList ((parameter, element) :: context) name = FreeTypeContext.ofList context name := by
   simp [FreeTypeContext.ofList, Ne.symm differ]
 
-variable {language : LanguageDef} {signatures : List LogicRelationDecl} {scope : BinderScope}
+variable {language : LanguageDef.Source} {signatures : List LogicRelationDecl} {scope : BinderScope}
 
 /-- The rests a typed premise matches are declared at their kinds. -/
 theorem premiseKindedRests_declared {context : List (String × TypeExpr)} {binders : List TypeExpr}
@@ -1142,7 +1142,7 @@ theorem premises_flows : ∀ (premises : List Premise) {context : List (String �
         (shapes premise List.mem_cons_self)
         same known declared restsKinded settledOk
       obtain ⟨later, laterApart⟩ := premises_flows premises (context := context)
-        (namesS := namesS ++ (LanguageDef.premiseProducedFvarNames []) premise) (restsS := restsS ++ premiseRests premise)
+        (namesS := namesS ++ (LanguageDef.Source.premiseProducedFvarNames []) premise) (restsS := restsS ++ premiseRests premise)
         (kinded := kinded ++ premiseKindedRests premise) (settled := settled)
         (bags := bags ++ premiseKindedRests premise) (bound := nextBound bound premise)
         (fun other inside => typed other (List.mem_cons_of_mem _ inside)) flows.2 fresh.2
@@ -1259,7 +1259,7 @@ theorem captureCompatible_of_ruleTyping {rule : RewriteRule} {type : TypeExpr} (
 sides are typed over the variables of its instances and its premises over the variables of its premises, its instance
 variables are declared once and bound by its left side or a premise, its step premises read only what is bound
 before them, and each rest of its right side splices. -/
-structure RuleWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef) (rule : RewriteRule) :
+structure RuleWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (rule : RewriteRule) :
     Prop where
   sorted : ∃ scope type, MatchSorted signatures language FreeTypeContext.empty
     (collectionFreeContexts FreeTypeContext.empty) rule scope type
@@ -1267,7 +1267,7 @@ structure RuleWellFormed (signatures : List LogicRelationDecl) (language : Langu
 /-- **A well-formed equation**, against relation signatures: read by the ordinary matcher (`readsRaw`), each
 orientation of it that binds its variables matches sorted at each of its sorts, at the scope its sides give there
 (`TypedEquations.OrientationsMatchSorted`); read under its binding declaration, it declares distinct names. -/
-structure EquationWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef) (equation : Equation) :
+structure EquationWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef.Source) (equation : Equation) :
     Prop where
   sorted : readsRaw equation = true →
     TypedEquations.OrientationsMatchSorted signatures language (collectionFreeContexts FreeTypeContext.empty) equation
@@ -1275,7 +1275,7 @@ structure EquationWellFormed (signatures : List LogicRelationDecl) (language : L
 
 /-- **A well-formed presentation**, against relation signatures: it validates, and each of its rules and equations is
 well-formed. -/
-structure WellFormed (signatures : List LogicRelationDecl) (language : LanguageDef) : Prop where
+structure WellFormed (signatures : List LogicRelationDecl) (language : LanguageDef.Source) : Prop where
   valid : language.validate = []
   rules : ∀ rule ∈ language.rewrites, RuleWellFormed signatures language rule
   equations : ∀ equation ∈ language.equations, EquationWellFormed signatures language equation
@@ -1296,7 +1296,7 @@ the variables of its instances and typed at a sort its sides determine. Read by 
 patterns carry no binder display names, and the freshness tests of each orientation with clauses read only rests
 matched before them, with their kinds. Read under its binding declaration, the clauses under the declaration read each
 orientation with clauses (`EquationRules.orientationDeclaredReads`). -/
-structure EquationCompilable (language : LanguageDef) (equation : Equation) : Prop where
+structure EquationCompilable (language : LanguageDef.Source) (equation : Equation) : Prop where
   emitted : ∃ orientation, EquationRules.orientationEmitted language equation orientation = true
   canonical : readsRaw equation = true → ∀ premise ∈ equation.premises, premiseCanonical premise = true
   freshTests : readsRaw equation = true → ∀ orientation,
@@ -1308,7 +1308,7 @@ structure EquationCompilable (language : LanguageDef) (equation : Equation) : Pr
       EquationRules.orientationDeclaredReads equation orientation = true
 
 /-- **A presentation the compiler reads**: it reads each of its rules and equations. -/
-structure Compilable (language : LanguageDef) : Prop where
+structure Compilable (language : LanguageDef.Source) : Prop where
   rules : ∀ rule ∈ language.rewrites, RuleCompilable rule
   equations : ∀ equation ∈ language.equations, EquationCompilable language equation
 
@@ -1428,7 +1428,7 @@ theorem allEquationClauses_ok : ∀ {equations : List Equation},
 
 /-- **The compiler is total on the well-formed presentations it reads**: for every supply, the clauses of a
 well-formed, compilable presentation are computed, with no refusal. -/
-theorem clausesOf_total {language : LanguageDef} (wellFormed : WellFormed signatures language)
+theorem clausesOf_total {language : LanguageDef.Source} (wellFormed : WellFormed signatures language)
     (compilable : Compilable language) (supply : List String) :
     ∃ program, EquationRules.clausesOf language supply = .ok program := by
   obtain ⟨rules, rulesIs⟩ := ruleClauses_ok wellFormed.rules compilable.rules
@@ -1450,7 +1450,7 @@ theorem premiseCanonical_eraseBinderMetadata : ∀ premise : Premise,
 
 /-- **The compiler is total on the well-formed canonical presentations it reads**: the run of the clauses of a
 language whose canonical presentation is well-formed and compilable is computed, with no refusal. -/
-theorem compile_total {language : LanguageDef}
+theorem compile_total {language : LanguageDef.Source}
     (wellFormed : WellFormed signatures language.eraseBinderMetadata)
     (compilable : Compilable language.eraseBinderMetadata) (supply : List String) :
     ∃ rules, EquationRules.compile language supply = .ok rules := by

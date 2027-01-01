@@ -37,36 +37,36 @@ variable {D : Type*}
 
 /-- Rule enumeration follows the selected space order. The presentation of
 definitions is in dependency order, not the enumeration order of raw facts. -/
-def publish (o : Order) (l : LanguageDef) : Edit D → LanguageDef
+def publish (o : Order) (l : LanguageDef.Source) : Edit D → LanguageDef.Source
   | .datum _ => l
   | .rule r => { l with rewrites := o.insert r l.rewrites }
   | .equation e => { l with equations := l.equations ++ [e] }
 
-def literal (l : LanguageDef) (r : RewriteRule) : Bool :=
+def literal (l : LanguageDef.Source) (r : RewriteRule) : Bool :=
   r.typeContext.isEmpty && r.premises.isEmpty &&
     DecidableRelations.isFirstOrder r.left && DecidableRelations.isFirstOrder r.right &&
     l.typeNames.any fun sort =>
       WellSorted.checkHasType l WellSorted.FreeTypeContext.empty [] r.left (.base sort) &&
       WellSorted.checkHasType l WellSorted.FreeTypeContext.empty [] r.right (.base sort)
 
-def admitted (l : LanguageDef) : Bool :=
+def admitted (l : LanguageDef.Source) : Bool :=
   checkDefinitional l && l.rewrites.all (literal l)
 
-theorem rule_has_common_sort (l : LanguageDef) (r : RewriteRule) (ok : literal l r = true) :
+theorem rule_has_common_sort (l : LanguageDef.Source) (r : RewriteRule) (ok : literal l r = true) :
     ∃ sort ∈ l.typeNames, WellSorted.HasType l WellSorted.FreeTypeContext.empty [] r.left (.base sort) ∧
       WellSorted.HasType l WellSorted.FreeTypeContext.empty [] r.right (.base sort) := by
   simp only [literal, Bool.and_eq_true, List.any_eq_true] at ok
   obtain ⟨s, hs, lhs, rhs⟩ := ok.2
   exact ⟨s, hs, WellSorted.checkHasType_sound lhs, WellSorted.checkHasType_sound rhs⟩
 
-private theorem definitional_of_admitted {l : LanguageDef} (h : admitted l = true) :
+private theorem definitional_of_admitted {l : LanguageDef.Source} (h : admitted l = true) :
     checkDefinitional l = true := by
   simp only [admitted, Bool.and_eq_true] at h
   exact h.1
 
-abbrev Keys (l : LanguageDef) := Fin l.rewrites.length → Pattern
+abbrev Keys (l : LanguageDef.Source) := Fin l.rewrites.length → Pattern
 
-def build (l : LanguageDef) : Keys l :=
+def build (l : LanguageDef.Source) : Keys l :=
   fun i => expand (definitions l) (l.rewrites[i].left)
 
 def insertKey {T K : Type*} (o : Order) (rs : List T) (r : T)
@@ -91,20 +91,20 @@ private theorem insertKey_full {T K : Type*} (o : Order) (rs : List T) (r : T) (
         omega
       simp [insertKey, Order.insert, List.getElem_append_right, pos]
 
-private theorem definitions_extend (l : LanguageDef) (e : Equation) (d : Row)
+private theorem definitions_extend (l : LanguageDef.Source) (e : Equation) (d : Row)
     (valid : checkDefinitional l = true) (read : rowOf? e = some d) :
     definitions { l with equations := l.equations ++ [e] } = definitions l ++ [d] := by
   have paired := List.rel_append (checkDefinitional_sound valid).authored
     (List.Forall₂.cons (rowOf?_sound read) List.Forall₂.nil)
   exact congrArg (fun result : Option (List Row) => result.getD []) (rows?_complete paired)
 
-def posting (l : LanguageDef) (head : String) : List (Fin l.rewrites.length) :=
+def posting (l : LanguageDef.Source) (head : String) : List (Fin l.rewrites.length) :=
   (List.finRange l.rewrites.length).filter fun i => !checkAvoids head l.rewrites[i].left
 
 /-- The update algorithm. A datum does not touch the table. A new literal
 rule gets one new key. An admitted equation repairs just the constructor
 posting for its head; the reference computes that posting from syntax. -/
-def update? (o : Order) (l : LanguageDef) (keys : Keys l) :
+def update? (o : Order) (l : LanguageDef.Source) (keys : Keys l) :
     (event : Edit D) → Option (Keys (publish o l event))
   | .datum _ => some keys
   | .rule r =>
@@ -119,7 +119,7 @@ def update? (o : Order) (l : LanguageDef) (keys : Keys l) :
         (posting l d.head))
     else none
 
-theorem update_available_iff (o : Order) (l : LanguageDef) (valid : admitted l = true)
+theorem update_available_iff (o : Order) (l : LanguageDef.Source) (valid : admitted l = true)
     (keys : Keys l) (e : Edit D) :
     (update? o l keys e).isSome = true ↔ admitted (publish o l e) = true := by
   cases e with
@@ -134,7 +134,7 @@ theorem update_available_iff (o : Order) (l : LanguageDef) (valid : admitted l =
         e (by change e ∈ l.equations ++ [e]; simp)
       simp [update?, publish, rowOf?_complete defined, good]
 
-theorem update_exact (o : Order) (l : LanguageDef) (valid : admitted l = true)
+theorem update_exact (o : Order) (l : LanguageDef.Source) (valid : admitted l = true)
     (keys : Keys l) (was : keys = build l) (event : Edit D) {out : Keys (publish o l event)}
     (loaded : update? o l keys event = some out) :
     admitted (publish o l event) = true ∧ out = build (publish o l event) := by
@@ -163,17 +163,17 @@ theorem update_exact (o : Order) (l : LanguageDef) (valid : admitted l = true)
           (posting l d.head) (fun i touched => by simp [posting]; exact touched)
       · cases loaded
 
-def resulting (o : Order) (l : LanguageDef) (edits : List (Edit D)) : LanguageDef :=
+def resulting (o : Order) (l : LanguageDef.Source) (edits : List (Edit D)) : LanguageDef.Source :=
   edits.foldl (publish o) l
 
-def run? (o : Order) (l : LanguageDef) (keys : Keys l) :
+def run? (o : Order) (l : LanguageDef.Source) (keys : Keys l) :
     (edits : List (Edit D)) → Option (Keys (resulting o l edits))
   | [] => some keys
   | event :: rest => do
     let next ← update? o l keys event
     run? o (publish o l event) next rest
 
-theorem run_exact (o : Order) (l : LanguageDef) (valid : admitted l = true)
+theorem run_exact (o : Order) (l : LanguageDef.Source) (valid : admitted l = true)
     (keys : Keys l) (was : keys = build l) (edits : List (Edit D)) {out}
     (loaded : run? o l keys edits = some out) :
     admitted (resulting o l edits) = true ∧ out = build (resulting o l edits) := by
@@ -184,12 +184,12 @@ theorem run_exact (o : Order) (l : LanguageDef) (valid : admitted l = true)
     obtain ⟨supported, same⟩ := update_exact o l valid keys was e installed
     exact ih _ supported next same ran
 
-def answers (l : LanguageDef) (keys : Keys l) (q : Pattern) : List RewriteRule :=
+def answers (l : LanguageDef.Source) (keys : Keys l) (q : Pattern) : List RewriteRule :=
   Contracts.ScopedAliasDispatch.lookup (expand (definitions l) q)
     (List.ofFn fun i => (keys i, l.rewrites[i]))
 
 /-- Fresh construction of the keys implements ordered modulo-equation dispatch. -/
-theorem answers_build (base : BasePremiseEvaluator) (l : LanguageDef) (valid : admitted l = true)
+theorem answers_build (base : BasePremiseEvaluator) (l : LanguageDef.Source) (valid : admitted l = true)
     (q : Pattern) : answers l (build l) q =
       Contracts.ScopedAliasDispatch.moduloRead base l RewriteRule.left q l.rewrites := by
   have cert := checkDefinitional_sound (definitional_of_admitted valid)
@@ -203,7 +203,7 @@ theorem answers_build (base : BasePremiseEvaluator) (l : LanguageDef) (valid : a
 
 /-- Source comparison uses the authored equation relation, not equality of
 cached keys. This preserves the whole ordered word, even duplicate rules. -/
-theorem answers_after_edits (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef)
+theorem answers_after_edits (base : BasePremiseEvaluator) (o : Order) (l : LanguageDef.Source)
     (supported : admitted l = true) (edits : List (Edit D)) {out}
     (ran : run? o l (build l) edits = some out) (q : Pattern) :
     let next := resulting o l edits

@@ -87,11 +87,11 @@ theorem forward_typed_back : RuleTyping binderLanguage forwardRule deepenScope b
 /-! ## Positive: instances -/
 
 /-- A language whose one equation declares its capture convention at the scope `X ↦ [T]`. -/
-def declaredLanguage : LanguageDef :=
+def declaredLanguage : LanguageDef.Source :=
   { binderLanguage with equations := [captureDeclared deepenEquation deepenScope] }
 
 /-- A language holding the equation without its declaration. -/
-def undeclaredLanguage : LanguageDef := { binderLanguage with equations := [deepenEquation] }
+def undeclaredLanguage : LanguageDef.Source := { binderLanguage with equations := [deepenEquation] }
 
 /-- The declared equation is not read by the ordinary matcher, so its instances are read under the declaration. -/
 theorem captureDeclared_not_raw : readsRaw (captureDeclared deepenEquation deepenScope) = false := by
@@ -122,7 +122,7 @@ theorem declared_instance_captured :
 
 /-- **An instance of a language whose one equation is not read by the ordinary matcher is read under the equation's
 declaration**, through one of its orientations. -/
-theorem declared_of_single {evaluator : BasePremiseEvaluator} {language : LanguageDef} {bound : List TypeExpr}
+theorem declared_of_single {evaluator : BasePremiseEvaluator} {language : LanguageDef.Source} {bound : List TypeExpr}
     {type : TypeExpr} {fuel : Nat} {source target : Pattern} {equation : Equation}
     (single : language.equations = [equation]) (notRaw : readsRaw equation = false)
     (instance' : SortedEquationInstanceAt evaluator language bound type fuel source target) :
@@ -147,7 +147,7 @@ theorem declared_of_single {evaluator : BasePremiseEvaluator} {language : Langua
 def reverseReadDeclared : Equation :=
   { deepenEquation with bindings := some (captureBindingSpec (orientedRule deepenEquation .reverse) deepenScope) }
 
-def reverseReadLanguage : LanguageDef := { binderLanguage with equations := [reverseReadDeclared] }
+def reverseReadLanguage : LanguageDef.Source := { binderLanguage with equations := [reverseReadDeclared] }
 
 /-- The reverse orientation's matched side `L2 (^x. ^y. X)` does not match `L1 (^x. #0)`. -/
 theorem reverse_side_unmatched (equation : Equation) (right : equation.right = deepenEquation.right) :
@@ -177,7 +177,7 @@ theorem reverse_read_loses_instance (evaluator : BasePremiseEvaluator) (fuel : N
       cases matched
 
 /-- A language whose one equation declares its capture convention at the empty scope. -/
-def emptyScopeLanguage : LanguageDef :=
+def emptyScopeLanguage : LanguageDef.Source :=
   { binderLanguage with equations := [captureDeclared deepenEquation BinderScope.empty] }
 
 /-- **Negative control: a declaration at another scope loses the instance**, the declaration fixing the binders its
@@ -286,7 +286,7 @@ def sortU : TypeExpr := .base "U"
 def sortV : TypeExpr := .base "V"
 
 /-- `L` binds a `T` and then a `U` over a `V`, `K` binds two `T`s over a `V`, and `P` pairs two `V`s. -/
-def occurrenceLanguage : LanguageDef where
+def occurrenceLanguage : LanguageDef.Source where
   name := "DeclaredOccurrences"
   types := [{ name := "T" }, { name := "U" }, { name := "V" }]
   terms := [

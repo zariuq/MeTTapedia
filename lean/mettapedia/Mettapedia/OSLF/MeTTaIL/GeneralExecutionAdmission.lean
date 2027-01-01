@@ -29,7 +29,7 @@ open Syntax RuleBinding ScopedRuleMatching GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 structure Snapshot where
-  language : LanguageDef
+  language : LanguageDef.Source
   freeTypes : List (String × TypeExpr)
   provider : GeneralPremise.ProviderSnapshot
   deriving Repr
@@ -102,7 +102,7 @@ structure Plan where
   obligations : List Obligation
   deriving Repr
 
-def declaredType (language : LanguageDef) (type : TypeExpr) : Bool :=
+def declaredType (language : LanguageDef.Source) (type : TypeExpr) : Bool :=
   type.baseNames.all fun name => language.typeNames.contains name
 
 def checkFreeContext (snapshot : Snapshot) : Bool :=
@@ -110,15 +110,15 @@ def checkFreeContext (snapshot : Snapshot) : Bool :=
     snapshot.freeTypes.all fun entry => declaredType snapshot.language entry.2
 
 /-- Check dependency arguments before the matched closures can erase their use. -/
-def scopedPremisesChecked (language : LanguageDef) (rule : RewriteRule)
+def scopedPremisesChecked (language : LanguageDef.Source) (rule : RewriteRule)
     (binding : GeneralRuleBindingInference.BindingPlan) : Bool :=
   let elaborated := binding.elaborate rule
   GeneralPremise.SchemaTyping.scopedTelescopesChecked language
     (GeneralPremise.SchemaTyping.declaredDomains language elaborated) elaborated binding.spec
 
-theorem scopedPremisesChecked_of_noScopedStep (language : LanguageDef) (rule : RewriteRule)
+theorem scopedPremisesChecked_of_noScopedStep (language : LanguageDef.Source) (rule : RewriteRule)
     (binding : GeneralRuleBindingInference.BindingPlan)
-    (noScoped : rule.premises.flatMap LanguageDef.premiseStepTypeExprs = []) :
+    (noScoped : rule.premises.flatMap LanguageDef.Source.premiseStepTypeExprs = []) :
     scopedPremisesChecked language rule binding = true :=
   GeneralPremise.SchemaTyping.scopedTelescopesChecked_of_noScopedStep language _ _ _
     (by simpa only [GeneralRuleBindingInference.BindingPlan.elaborate] using noScoped)
@@ -196,7 +196,7 @@ def equations (snapshot : Snapshot) (permissions : Permissions) : List EquationP
     equationPlan? snapshot index equation direction
 
 /-- Child strata use the selected actual declarations, preserving their order. -/
-def executionLanguage (snapshot : Snapshot) (permissions : Permissions) : LanguageDef :=
+def executionLanguage (snapshot : Snapshot) (permissions : Permissions) : LanguageDef.Source :=
   { snapshot.language with rewrites := (rules snapshot permissions).map RulePlan.rule }
 
 /-- Matching inside sets is not yet modulo their repetition, so an admitted plan decomposes no set. In a

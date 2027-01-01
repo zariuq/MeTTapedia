@@ -38,7 +38,7 @@ open Mettapedia.GSLT.Compilation.Correctness.ScopedOccurrences (Subject byLevel)
 
 local instance : DecidableEq Witness := witnessEq
 
-variable {l : LanguageDef} {env : Engine.RelationEnv} (hints : List Pattern) (s : Subject l env)
+variable {l : LanguageDef.Source} {env : Engine.RelationEnv} (hints : List Pattern) (s : Subject l env)
 
 /-- The batches of the scoped step search: its witnessed steps at each level. -/
 def scopedBatch (k : Nat) : List (Witness × Pattern) :=

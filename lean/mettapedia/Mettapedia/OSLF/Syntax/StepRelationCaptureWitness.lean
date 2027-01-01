@@ -37,7 +37,7 @@ def wrapRule : RewriteRule where
   left := .apply "wrap" [.fvar "X"]
   right := .lambda (some "y") (.fvar "X")
 
-def wrapLang : LanguageDef where
+def wrapLang : LanguageDef.Source where
   name := "wrap"
   types := []
   terms := []
@@ -92,7 +92,7 @@ def dropRule : RewriteRule where
   left := .apply "wrap" [.fvar "X"]
   right := .apply "nil" []
 
-def dropLang : LanguageDef where
+def dropLang : LanguageDef.Source where
   name := "drop"
   types := []
   terms := []
@@ -124,7 +124,7 @@ def dupBinderRule : RewriteRule where
   left := .lambda (some "y") (.fvar "X")
   right := .lambda (some "y") (.lambda (some "y") (.fvar "X"))
 
-def dupLang : LanguageDef where
+def dupLang : LanguageDef.Source where
   name := "dup"
   types := []
   terms := []

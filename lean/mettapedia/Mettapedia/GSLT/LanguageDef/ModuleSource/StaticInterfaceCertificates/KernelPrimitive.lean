@@ -56,7 +56,7 @@ set_option maxRecDepth 32768
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.LeanExportToMegalodonView.Primitive
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private theorem program_of_view {name : String} {v : Value} {l : LanguageDef} {sigs : List LogicRelationDecl}
+private theorem program_of_view {name : String} {v : Value} {l : LanguageDef.Source} {sigs : List LogicRelationDecl}
     (h : (elaborateValue name v).toOption.map (fun x => (x.1,x.2.1.relationDeclarations)) = some (l,sigs)) :
     ∃ x, elaborateValue name v = .ok x ∧ x.1 = l ∧ x.2.1.relationDeclarations = sigs := by
   cases e : elaborateValue name v with

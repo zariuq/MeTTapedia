@@ -51,7 +51,7 @@ theorem rule_queries (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rul
     obtain ⟨left,right,_,_,same⟩ := BodyCompilation.guard_premise pools index guard raw formed
     exact ⟨Join.comparisonName guard.operator,[left,right],lowered.symm.trans same⟩
 
-theorem query_schema_typed (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem query_schema_typed (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? pools ordinal clause = some rule)
     (index : Nat) (relation : String) (arguments : List Pattern)
@@ -94,7 +94,7 @@ theorem query_schema_typed (language : LanguageDef) (terms : language.terms = Qu
             (by simp [Comparison.arguments]) _ rightFormed⟩
       | succ _ => cases atArgument
 
-theorem query_projection (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem query_projection (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? pools ordinal clause = some rule)
     (index : Nat) (relation : String) (arguments : List Pattern)
@@ -106,7 +106,7 @@ theorem query_projection (language : LanguageDef) (terms : language.terms = Quer
     (BindingContext.compiled_context_nodup pools ordinal clause rule compiled) shape
     (GeneralPremise.Static.query_argument_coherent rule index relation arguments selected argumentIndex code atArgument) typed
 
-theorem rule_static (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem rule_static (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (prepared : Executable.Prepared) (known : List Pattern) (ordinal : Nat) (clause : Clause)
     (source : ProgramGrounding.ClauseAt prepared.source ordinal clause) (rule : RewriteRule)
     (compiled : Query.compileClause? prepared.vocabulary ordinal clause = some rule) :

@@ -6,7 +6,7 @@ public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
 /-!
 # WM Calculus ↔ FOL Semantics OSLF Bridge
 
-This module connects the OSLF LanguageDef modal operators (◇, □, ◇ ⊣ □) to the
+This module connects the OSLF LanguageDef.Source modal operators (◇, □, ◇ ⊣ □) to the
 concrete `BinaryWorldModel (Multiset (PointedFOL L)) (FOLQuery L)` instance from
 first-order Tarskian semantics.
 
@@ -14,10 +14,10 @@ first-order Tarskian semantics.
 
 A `FOLValuation L` assigns concrete mathematical meaning (pointed FOL structures
 + first-order sentences) to the abstract string names in `WMTerm`. This makes
-the FOL BinaryWorldModel instance a *fiber* over the generic WM calculus LanguageDef.
+the FOL BinaryWorldModel instance a *fiber* over the generic WM calculus LanguageDef.Source.
 
 The bridge proves:
-- **BinaryEvidence-add correspondence**: the LanguageDef reduction
+- **BinaryEvidence-add correspondence**: the LanguageDef.Source reduction
   `Extract(Revise(W₁,W₂), q) → Combine(Extract(W₁,q), Extract(W₂,q))`
   is the syntactic shadow of `crispEvidence folSatisfies (W₁+W₂) φ = crispEvidence folSatisfies W₁ φ + crispEvidence folSatisfies W₂ φ`.
 - **Diamond interpretation**: ◇(isCombined) at decomposable terms means evidence
@@ -71,16 +71,16 @@ structure FOLValuation (L : Language.{u}) where
 
 /-! ## Section 2: BinaryEvidence-Add Correspondence
 
-The core bridge theorem: the LanguageDef reduction and the mathematical identity
+The core bridge theorem: the LanguageDef.Source reduction and the mathematical identity
 are the same fact expressed in two formalisms. -/
 
 /-- The syntactic evidence-add reduction and the semantic evidence additivity
-    are corresponding facts: one is a LanguageDef rewrite step, the other is
+    are corresponding facts: one is a LanguageDef.Source rewrite step, the other is
     the `crispEvidence_add` theorem.  Both express that evidence
     extraction distributes over state composition. -/
 theorem fol_evidence_add_correspondence {L : Language.{u}}
     (v : WMExtVertex) (val : FOLValuation L) (s₁ s₂ q : String) :
-    -- Presented semantic side: the LanguageDef reduction fires modulo equations
+    -- Presented semantic side: the LanguageDef.Source reduction fires modulo equations
     langSemanticReduces (wmExtVertexLanguageDef v)
       (pExtract (pRevise (.fvar s₁) (.fvar s₂)) (.fvar q))
       (pCombine (pExtract (.fvar s₁) (.fvar q)) (pExtract (.fvar s₂) (.fvar q))) ∧

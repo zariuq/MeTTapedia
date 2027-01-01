@@ -283,7 +283,7 @@ private theorem retainedSourceTypes_eq :
 table.  The instruction-list carrier and the two source control terms are
 replaced; semantic payloads are represented by explicit finite-arena
 references while all declared machine transitions remain shared. -/
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "DerivationWordMachine"
   types :=
     DerivationCheckMachineLanguageDef.language.types.filter retainedSourceType ++
@@ -652,7 +652,7 @@ set_option maxHeartbeats 30000000 in
 set_option maxRecDepth 100000 in
 private theorem rewrites_validate :
     ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
+      LanguageDef.Source.validateRewrite language rewrite = [] := by
   apply Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.validateRewrite_eq_nil_of_all (by decide)
   rw [Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.check_all_eq_checkByNameTraversal]
   apply List.all_eq_true.mpr

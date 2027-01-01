@@ -55,7 +55,7 @@ def Beside (rewrite : RewriteRule) (reaction : ReactionShape) : Prop :=
 
 /-- **The terms of the sort `sort` are bags of terms of another sort**, written as plain collections, and no equation is
 about the bags. -/
-structure Bags (language : LanguageDef) (sort member : String) : Prop where
+structure Bags (language : LanguageDef.Source) (sort member : String) : Prop where
   own : ∃ rule ∈ language.terms, rule.category = sort
   only : ∀ rule ∈ language.terms, rule.category = sort →
     ∃ name, rule.bareParams = [.simple name (.collection .hashBag (.base member))]
@@ -64,7 +64,7 @@ structure Bags (language : LanguageDef) (sort member : String) : Prop where
 
 /-- **A definition whose markings are spaces**: the terms of the sort `sort` are bags of terms of another sort, and
 every rewrite that can match a bag takes some members and puts in others. -/
-structure OwnMarkings (language : LanguageDef) (sort member : String) (reactions : List ReactionShape) : Prop
+structure OwnMarkings (language : LanguageDef.Source) (sort member : String) (reactions : List ReactionShape) : Prop
     extends Bags language sort member where
   read : ∀ rewrite ∈ language.rewrites, (∃ reaction ∈ reactions, Beside rewrite reaction) ∨
     ∃ label arguments, rewrite.left = .apply label arguments
@@ -77,7 +77,7 @@ def tokens : Pattern → List Pattern
 
 section Markings
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort member : String}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort member : String}
   {reactions : List ReactionShape}
 
 theorem Bags.bagged (own : Bags language sort member) : Bagged language sort member := by
@@ -244,7 +244,7 @@ end Markings
 
 /-- **If no equation is about the sorts of what is in a space, it is compared as written**: equal spaces are the same.
 `closed` and `outside` compute this from the definition. -/
-theorem same_iff_eq {base : BasePremiseEvaluator} {language : LanguageDef} {sorts : List String} {member : String}
+theorem same_iff_eq {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sorts : List String} {member : String}
     (shut : closed sorts language = true)
     (apart : ∀ equation ∈ language.equations, outside sorts language equation = true)
     (inside : member ∈ sorts) {first second : Multiset Pattern}
@@ -259,7 +259,7 @@ theorem same_iff_eq {base : BasePremiseEvaluator} {language : LanguageDef} {sort
 
 /-- **Then a marking goes to another in one step exactly when one transform takes its tokens, as they are written, to
 those of the other.** -/
-theorem marking_step_plain {base : BasePremiseEvaluator} {language : LanguageDef} {sort member : String}
+theorem marking_step_plain {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort member : String}
     {reactions : List ReactionShape} (own : OwnMarkings language sort member reactions) {sorts : List String}
     (shut : closed sorts language = true)
     (apart : ∀ equation ∈ language.equations, outside sorts language equation = true) (inside : member ∈ sorts)
@@ -279,7 +279,7 @@ theorem marking_step_plain {base : BasePremiseEvaluator} {language : LanguageDef
 
 /-- **The spaces of closed atoms of one sort**, with the firings of the transforms; atoms are compared up to the
 equations. -/
-def tokenTheory (base : BasePremiseEvaluator) (language : LanguageDef) (member : String)
+def tokenTheory (base : BasePremiseEvaluator) (language : LanguageDef.Source) (member : String)
     (reactions : List ReactionShape) : GSLT where
   Term := {space : Multiset Pattern // ∀ atom ∈ space, Closed language member atom}
   equations := ⟨fun first second => Same base language member first.1 second.1, ⟨fun _ => .refl _, .symm, .trans⟩⟩
@@ -294,7 +294,7 @@ def tokenTheory (base : BasePremiseEvaluator) (language : LanguageDef) (member :
 
 section Theory
 
-variable {base : BasePremiseEvaluator} {language : LanguageDef} {sort member : String} {reactions : List ReactionShape}
+variable {base : BasePremiseEvaluator} {language : LanguageDef.Source} {sort member : String} {reactions : List ReactionShape}
 
 /-- The space of a marking. -/
 def tokensOf (own : OwnMarkings language sort member reactions) (marking : (ownTheory base language sort).Term) :
@@ -349,7 +349,7 @@ def tokenReaction? (r : RewriteRule) : Option (Option ReactionShape) :=
 
 /-- **The transforms of a definition whose terms of one sort are bags of another**, or nothing if it has not this
 form. -/
-def markingShape? (L : LanguageDef) : Option MarkingShape :=
+def markingShape? (L : LanguageDef.Source) : Option MarkingShape :=
   match L.terms.filterMap plainBag? with
   | [(sort, member)] =>
       if member != sort && (L.terms.all fun g => g.category != sort || plainBag? g == some (sort, member)) &&
@@ -384,7 +384,7 @@ theorem beside_of_tokenReaction {r : RewriteRule} {reaction : ReactionShape}
   · cases read
 
 /-- **What `markingShape?` reads from a definition are the transforms of its markings.** -/
-theorem own_of_markingShape {L : LanguageDef} {shape : MarkingShape} (read : markingShape? L = some shape) :
+theorem own_of_markingShape {L : LanguageDef.Source} {shape : MarkingShape} (read : markingShape? L = some shape) :
     OwnMarkings L shape.sort shape.member shape.reactions := by
   unfold markingShape? at read
   split at read

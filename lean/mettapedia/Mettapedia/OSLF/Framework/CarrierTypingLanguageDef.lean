@@ -116,12 +116,12 @@ def definition (source : ValidatedLanguageDef) : CalculusLanguageDef :=
 @[simp]
 theorem length_judgments (source : ValidatedLanguageDef) :
     (judgments source).length = source.language.types.length := by
-  simp [judgments, LanguageDef.typeNames]
+  simp [judgments, LanguageDef.Source.typeNames]
 
 @[simp]
 theorem length_axioms (source : ValidatedLanguageDef) :
     (axioms source).length = source.language.types.length := by
-  simp [axioms, LanguageDef.typeNames]
+  simp [axioms, LanguageDef.Source.typeNames]
 
 theorem judgmentHeads (source : ValidatedLanguageDef) :
     (judgments source).map JudgmentDecl.head =
@@ -136,13 +136,13 @@ theorem ruleIds (source : ValidatedLanguageDef) :
 theorem judgmentHeads_nodup (source : ValidatedLanguageDef) :
     ((judgments source).map JudgmentDecl.head).Nodup := by
   rw [judgmentHeads]
-  exact (LanguageDef.typeNames_nodup_of_validate_eq_nil
+  exact (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
     source.language source.valid).map typingHead_injective
 
 theorem ruleIds_nodup (source : ValidatedLanguageDef) :
     ((axioms source).map RuleSchema.id).Nodup := by
   rw [ruleIds]
-  apply (LanguageDef.typeNames_nodup_of_validate_eq_nil
+  apply (LanguageDef.Source.typeNames_nodup_of_validate_eq_nil
     source.language source.valid).map
   intro first second equality
   exact axiomName_injective (congrArg RuleId.value equality)
@@ -175,7 +175,7 @@ theorem universeCode_has_arity_zero (source : ValidatedLanguageDef)
             CarrierUniverseSignature.label code carrier) =
         [CarrierUniverseSignature.rule code carrier] := by
     simpa [CarrierUniverseSignature.rule] using
-      LanguageDef.filter_terms_by_label_eq_singleton
+      LanguageDef.Source.filter_terms_by_label_eq_singleton
         (CarrierUniverseSignature.language source).terms
         (CarrierUniverseSignature.rule code carrier)
         (CarrierUniverseSignature.termLabels_nodup source)
@@ -274,7 +274,7 @@ theorem typingHead_ne_reserved (carrier : String) :
 inference gate for every validated source language. -/
 theorem definition_valid (source : ValidatedLanguageDef) :
     (definition source).isValid = true := by
-  have baseValid : (definition source).toLanguageDef.validate = [] := by
+  have baseValid : (definition source).toSource.validate = [] := by
     exact CarrierUniverseSignature.language_validate source
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [baseValid]
@@ -360,7 +360,7 @@ namespace Canary
 def carrier : TypeDecl :=
   TypeDecl.plain "carrier-typing-canary:Term"
 
-def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef.Source :=
   { name := "carrier-typing-canary"
     types := [carrier]
     terms := []
@@ -368,8 +368,8 @@ def sourceLanguage : LanguageDef :=
     rewrites := [] }
 
 theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [sourceLanguage, LanguageDef.typeNames, carrier, TypeDecl.plain]
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+    simp [sourceLanguage, LanguageDef.Source.typeNames, carrier, TypeDecl.plain]
 
 def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
@@ -384,7 +384,7 @@ theorem singleton_counts :
 theorem singleton_axiom_valid :
     RuleSchema.isValidIn (definition source) (universeAxiom carrier.name) = true := by
   apply universeAxiom_isValidIn (source := source)
-  simp [source, sourceLanguage, LanguageDef.typeNames]
+  simp [source, sourceLanguage, LanguageDef.Source.typeNames]
 
 /-- A foreign carrier name has no generated typing judgment. -/
 theorem foreign_carrier_lookup_fails :

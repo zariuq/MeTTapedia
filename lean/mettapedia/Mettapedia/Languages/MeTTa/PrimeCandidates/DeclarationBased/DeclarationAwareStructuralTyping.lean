@@ -132,7 +132,7 @@ def definition : CalculusLanguageDef :=
   { Data.definition with
     rules := [legacyGroundRule, sortRule, reflRule, piFormRule] }
 
-def language : LanguageDef := definition.toLanguageDef
+def language : LanguageDef.Source := definition.toSource
 
 theorem language_validate : language.validate = [] := by
   simpa [language, definition, Data.definition,
@@ -140,7 +140,7 @@ theorem language_validate : language.validate = [] := by
     DeclarationAwareDataLanguage.language_validate
 
 @[simp] theorem definition_language_eq_data :
-    definition.toLanguageDef = DeclarationAwareDataLanguage.language := by
+    definition.toSource = DeclarationAwareDataLanguage.language := by
   rfl
 
 private theorem legacyGroundRule_validV1 :
@@ -233,7 +233,7 @@ private theorem piFormRule_validIn :
     definition_language_eq_data]
 
 theorem definition_valid : definition.isValid = true := by
-  have validatedLanguage : definition.toLanguageDef.validate = [] := by
+  have validatedLanguage : definition.toSource.validate = [] := by
     simpa [definition, language] using language_validate
   have signatureValid : definition.judgmentSignatureValid = true := by
     have dataValid := DeclarationAwareDataLanguage.definition_valid
@@ -253,7 +253,7 @@ theorem definition_valid : definition.isValid = true := by
         true
     exact dataConversion
   have v1Valid : definition.hasValidLocalRules = true := by
-    have validEmpty : definition.toLanguageDef.validate.isEmpty = true :=
+    have validEmpty : definition.toSource.validate.isEmpty = true :=
       congrArg List.isEmpty validatedLanguage
     unfold CalculusLanguageDef.hasValidLocalRules
     rw [validEmpty]

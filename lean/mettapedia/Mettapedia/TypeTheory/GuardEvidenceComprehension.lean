@@ -166,7 +166,7 @@ open Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 support of an independently specified evidence fibre. Its returned bindings
 do not contain the selected witness. -/
 theorem pureGuard_mem_iff_support
-    {relEnv : RelationEnv} {language : LanguageDef}
+    {relEnv : RelationEnv} {language : LanguageDef.Source}
     {bindings result : Bindings} {relation : String}
     {names : List String} {values : List Pattern} {condition : Bool}
     {Evidence : Type uEvidence}

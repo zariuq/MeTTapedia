@@ -51,7 +51,7 @@ theorem vector_addresses_closed {pattern : Pattern} (shape : VectorFirstOrder pa
   rw [vector_address_names shape, closed]
 
 theorem vector_inspect_closed {pattern : Pattern} (shape : VectorFirstOrder pattern)
-    (closed : pattern.freeFvarNames = []) (language : LanguageDef) (context : List (String × TypeExpr))
+    (closed : pattern.freeFvarNames = []) (language : LanguageDef.Source) (context : List (String × TypeExpr))
     (site : RulePatternSite) (bound : List TypeExpr) (expected : TypeExpr) :
     inspect language context site bound expected pattern = some [] := by
   simp only [inspect, vector_addresses_closed shape closed, List.mapM_nil, pure]

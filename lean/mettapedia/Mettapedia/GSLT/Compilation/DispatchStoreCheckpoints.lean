@@ -43,7 +43,7 @@ and from there to its unique terminal publication.
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints
-open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef.Source Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open GuardedResolution.DispatchMachine (Mode)
@@ -58,7 +58,7 @@ open Mettapedia.GSLT.Compilation.DispatchSourceResolution (trial_exact)
 open Mettapedia.GSLT.Compilation.DispatchSourceResolution (guard_exact)
 
 abbrev authored := DispatchRunRefinement.Controls.EffectfulDispatch.module
-def language : LanguageDef := module_language_view% DispatchRunRefinement.Controls.EffectfulDispatch.language.toOption
+def language : LanguageDef.Source := module_language_view% DispatchRunRefinement.Controls.EffectfulDispatch.language.toOption
 def source (mode : Mode) : Source := ⟨language,RelationEnv.empty,{},mode⟩
 /-- The reified language used by the source proofs is exactly the ordinary
 elaboration of the authored file. -/
@@ -156,7 +156,7 @@ theorem merge_has_no_cover (coarse : Source) (view : Pattern → Pattern)
 
 def branchingModule := {authored with entry := some (["Branching"],[])}
 def loadedBranch := (LanguageDef.ModuleSource.elaborate [] branchingModule).toOption
-def branchingLanguage : LanguageDef := module_language_view% loadedBranch
+def branchingLanguage : LanguageDef.Source := module_language_view% loadedBranch
 def branch : Source := ⟨branchingLanguage,RelationEnv.empty,{},.speculative⟩
 
 theorem branch_reads : (LanguageDef.ModuleSource.elaborate [] branchingModule).toOption = some branch.language := by

@@ -36,7 +36,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open OrderedMatching
 open QueryPremises (Flows DataRows mem_premises_cons mem_query arguments_data)
 
-variable {relEnv : RelationEnv} {language : LanguageDef} {inputs : String → ℕ → Bool}
+variable {relEnv : RelationEnv} {language : LanguageDef.Source} {inputs : String → ℕ → Bool}
 
 private theorem data_after_premises (dataRows : DataRows relEnv language)
     {rests bound last : List String} {premises : List Premise}
@@ -98,8 +98,8 @@ def counterexampleRule : RewriteRule :=
     left := .apply "A" [.fvar "tail"]
     right := .collection .vec [] (some "tail") }
 
-def counterexample : LanguageDef :=
-  { LanguageDef.empty "unmatched-result-rest" with rewrites := [counterexampleRule] }
+def counterexample : LanguageDef.Source :=
+  { LanguageDef.Source.empty "unmatched-result-rest" with rewrites := [counterexampleRule] }
 
 def ordinaryArgument : Pattern := .apply "A" [.apply "unit" []]
 

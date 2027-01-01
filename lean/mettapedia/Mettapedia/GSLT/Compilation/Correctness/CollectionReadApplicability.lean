@@ -62,7 +62,7 @@ private theorem levels_iff (levels : Nat → List V) (read : V → H × H)
     obtain ⟨w,hw,rfl⟩ := List.mem_map.mp hb
     exact agree v (origin n v hv) w (origin n w hw)
 
-variable {base l : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {base l : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
 
 def rewriteHeads (v : ResolvedCollections.Visit base R) :=
   (carrierHead v.result.source.left,carrierHead v.result.source.right)
@@ -85,7 +85,7 @@ theorem law_paired (v : ResolvedEquations.Visit base R) {k xs ys a b}
   simp [ResolvedCollections.paired] at selected
   exact selected.1
 
-theorem rewrite_iff (base : LanguageDef) (R : TypedOccurrenceReader.Reading l)
+theorem rewrite_iff (base : LanguageDef.Source) (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.rewrites.length) {k xs ys a b}
     (left : (l.rewrites.get i).left = .collection k xs a)
     (right : (l.rewrites.get i).right = .collection k ys b) :
@@ -100,7 +100,7 @@ theorem rewrite_iff (base : LanguageDef) (R : TypedOccurrenceReader.Reading l)
   · rintro v rfl
     exact (v.literal_update left right).2
 
-theorem equation_iff (base : LanguageDef) (R : TypedOccurrenceReader.Reading l)
+theorem equation_iff (base : LanguageDef.Source) (R : TypedOccurrenceReader.Reading l)
     (i : Fin l.equations.length) {k xs ys a b}
     (left : (l.equations.get i).left = .collection k xs a)
     (right : (l.equations.get i).right = .collection k ys b) :

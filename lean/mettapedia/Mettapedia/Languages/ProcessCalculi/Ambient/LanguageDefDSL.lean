@@ -40,7 +40,7 @@ private def hasSubstring (needle haystack : String) : Bool :=
   haystack.contains needle
 
 /-- Direct Lean twin of the Rust Ambient `language!` definition. -/
-def ambientCore : LanguageDef :=
+def ambientCore : LanguageDef.Source :=
   languageDef! {
     name : "Ambient"
     types {
@@ -109,7 +109,7 @@ private def scopeExtrusionHasFreshnessAndRest : Bool :=
       fc.varName == "x" && fc.term == .collection .hashBag [] (some "rest")
   | _, _, _ => false
 
-#guard (LanguageDef.validate ambientCore).isEmpty
+#guard (LanguageDef.Source.validate ambientCore).isEmpty
 
 example : ambientCore.terms.length = 7 := rfl
 example : ambientCore.equations.length = 6 := rfl

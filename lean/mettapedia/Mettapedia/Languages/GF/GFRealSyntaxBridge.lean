@@ -9,13 +9,13 @@ public import Mettapedia.OSLF.MeTTaIL.Engine
 /-!
 # GF Real Syntax → OSLF Bridge
 
-Minimal authoritative bridge for the real GFCore → `LanguageDef` lane.
+Minimal authoritative bridge for the real GFCore → `LanguageDef.Source` lane.
 
 This file contains only the syntax-side material needed to map generated or
 checked GF artifacts into the MeTTaIL DSL:
 
 - `GFCore.CheckedExpr -> Pattern`
-- `GFCore.FunDecl / GrammarSig -> LanguageDef`
+- `GFCore.FunDecl / GrammarSig -> LanguageDef.Source`
 - the OSLF of the syntax presentation (`gfSyntaxLanguageDef`, `gfSyntaxOSLF`)
 - generic soundness lemmas for checked GF trees
 
@@ -50,7 +50,7 @@ decreasing_by
       simp only [Array.mk.sizeOf_spec] at h1 ⊢
       omega
 
-/-- Lower a GF declaration to a `LanguageDef` grammar rule. -/
+/-- Lower a GF declaration to a `LanguageDef.Source` grammar rule. -/
 def gfFunDeclToGrammarRule (d : FunDecl) : GrammarRule :=
   let indexed := d.argCats.toList.zip (List.range d.argCats.size)
   let params := indexed.map fun (cat, i) =>
@@ -62,51 +62,51 @@ def gfFunDeclToGrammarRule (d : FunDecl) : GrammarRule :=
   , params := params
   , syntaxPattern := synPat }
 
-/-- Kernel-reducible `LanguageDef` construction from a literal function list. -/
+/-- Kernel-reducible `LanguageDef.Source` construction from a literal function list. -/
 def gfFunsListToLanguageDef
     (grammarName : String)
     (funs : List (String × FunDecl))
     (extraTypes : List TypeDecl := [])
     (extraTerms : List GrammarRule := [])
     (rwRules : List RewriteRule := [])
-    (eqRules : List Equation := []) : LanguageDef :=
+    (eqRules : List Equation := []) : LanguageDef.Source :=
   let allCats := funs.foldl (init := ([] : List String)) fun acc (_, d) =>
     acc ++ d.argCats.toList ++ [d.resultCat]
   let termRules := funs.foldl (init := []) fun acc (_, d) =>
     gfFunDeclToGrammarRule d :: acc
-  LanguageDef.ofCore
+  LanguageDef.Source.ofRows
     grammarName
     ((allCats.eraseDups.map TypeDecl.plain) ++ extraTypes).eraseDups
     (termRules ++ extraTerms)
     eqRules
     rwRules
 
-/-- `LanguageDef` construction from a real GFCore `GrammarSig`. -/
+/-- `LanguageDef.Source` construction from a real GFCore `GrammarSig`. -/
 def gfSigToLanguageDef
     (sig : GrammarSig)
     (extraTypes : List TypeDecl := [])
     (extraTerms : List GrammarRule := [])
     (rwRules : List RewriteRule := [])
-    (eqRules : List Equation := []) : LanguageDef :=
+    (eqRules : List Equation := []) : LanguageDef.Source :=
   let allCats := sig.funs.fold (init := ([] : List String)) fun acc _ d =>
     acc ++ d.argCats.toList ++ [d.resultCat]
   let termRules := sig.funs.fold (init := []) fun acc _ d =>
     gfFunDeclToGrammarRule d :: acc
-  LanguageDef.ofCore
+  LanguageDef.Source.ofRows
     sig.grammar
     ((allCats.eraseDups.map TypeDecl.plain) ++ extraTypes).eraseDups
     (termRules ++ extraTerms)
     eqRules
     rwRules
 
-/-- Authoritative syntax-only `LanguageDef` from a literal GF function list. -/
+/-- Authoritative syntax-only `LanguageDef.Source` from a literal GF function list. -/
 def gfSyntaxLanguageDefFromList
     (grammarName : String)
-    (funs : List (String × FunDecl)) : LanguageDef :=
+    (funs : List (String × FunDecl)) : LanguageDef.Source :=
   gfFunsListToLanguageDef grammarName funs [] [] [] []
 
-/-- Authoritative syntax-only `LanguageDef` from a real `GrammarSig`. -/
-def gfSyntaxLanguageDef (sig : GrammarSig) : LanguageDef :=
+/-- Authoritative syntax-only `LanguageDef.Source` from a real `GrammarSig`. -/
+def gfSyntaxLanguageDef (sig : GrammarSig) : LanguageDef.Source :=
   gfSigToLanguageDef sig [] [] [] []
 
 /-- Syntax-only rewrite system induced by the real GF grammar. -/
@@ -129,7 +129,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-- If `checkLangUsing` reports `sat` on a checked GF tree, semantics hold. -/
 theorem gfCheckedExpr_checkSat_sound
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {I_check : AtomCheck} {I_sem : EquationAtomSem lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {node : CheckedExpr} {φ : OSLFFormula}
@@ -140,7 +140,7 @@ theorem gfCheckedExpr_checkSat_sound
 
 /-- A checked GF tree that reduces witnesses `◇`. -/
 theorem gfCheckedExpr_diamond_of_reduces
-    {lang : LanguageDef}
+    {lang : LanguageDef.Source}
     {φ : EquationPredicate (langGSLT lang)} {node : CheckedExpr} {q : Pattern}
     (hReduce : langReduces lang (gfCheckedExprToPattern node) q)
     (hφ : φ.1 q) :
@@ -151,7 +151,7 @@ theorem gfCheckedExpr_diamond_of_reduces
 /-- Membership in the bounded contextual compiler for a checked GF tree
 implies the least authored reduction relation. -/
 theorem gfCheckedExpr_mem_rewriteAt_implies_reduces
-    {lang : LanguageDef} {contextDepth : Nat}
+    {lang : LanguageDef.Source} {contextDepth : Nat}
     {node : CheckedExpr} {q : Pattern}
     (h : q ∈ rewriteAt (engineBasePremises RelationEnv.empty) lang contextDepth
       (gfCheckedExprToPattern node)) :
@@ -161,7 +161,7 @@ theorem gfCheckedExpr_mem_rewriteAt_implies_reduces
 
 /-- Practical checked-tree bridge from executable reduction to `◇`. -/
 theorem gfCheckedExpr_diamond_of_rewriteAt
-    {lang : LanguageDef} {contextDepth : Nat}
+    {lang : LanguageDef.Source} {contextDepth : Nat}
     {φ : EquationPredicate (langGSLT lang)} {node : CheckedExpr} {q : Pattern}
     (hExec : q ∈ rewriteAt (engineBasePremises RelationEnv.empty) lang contextDepth
       (gfCheckedExprToPattern node))

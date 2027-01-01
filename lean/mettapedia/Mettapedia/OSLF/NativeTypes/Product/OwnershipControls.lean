@@ -30,9 +30,10 @@ def world := moduleInput OwningHO.library OwningHO.module none
 def scope := moduleInput OwningScope.library OwningScope.module none
 
 def lexical (congruence : Bool := true) : Except String FileInput := do
-  let .ordinary l ← scope | throw "expected a rewrite language"
+  let .ordinary reading ← scope | throw "expected a rewrite language"
+  let l := reading.presentation
   let rows := l.rewrites.filter (fun r => congruence || r.premises.isEmpty)
-  return .ordinary { l with «equations» := [], «rewrites» := rows }
+  return .ordinary (← issueModule (.ok { l with «equations» := [], «rewrites» := rows }))
 
 def status (source : Except String FileInput) (subject formula : String)
     (settings : List String := []) (budget : ℕ := 8) : Option String := do

@@ -36,12 +36,12 @@ namespace RootObservation
 def context (r : RewriteRule) : FreeTypeContext := fun x => r.typeContext.lookup x
 
 /-- Only a unique declared endpoint sort qualifies. -/
-def endpoint (l : LanguageDef) (r : RewriteRule) (p : Pattern) : Option String :=
+def endpoint (l : LanguageDef.Source) (r : RewriteRule) (p : Pattern) : Option String :=
   match l.typeNames.filter (fun s => checkOpenPatternWellSorted l (context r) [] (.base s) p) with
   | [s] => some s
   | _ => none
 
-theorem endpoint_sound {l : LanguageDef} {r : RewriteRule} {p : Pattern} {s : String}
+theorem endpoint_sound {l : LanguageDef.Source} {r : RewriteRule} {p : Pattern} {s : String}
     (h : endpoint l r p = some s) :
     s ∈ l.typeNames ∧ OpenPatternWellSorted l (context r) [] (.base s) p := by
   unfold endpoint at h
@@ -53,14 +53,14 @@ theorem endpoint_sound {l : LanguageDef} {r : RewriteRule} {p : Pattern} {s : St
     exact ⟨(List.mem_filter.mp mem).1, checkOpenPatternWellSorted_sound (List.mem_filter.mp mem).2⟩
   · contradiction
 
-def endpoints (l : LanguageDef) (r : RewriteRule) : Option (String × String) :=
+def endpoints (l : LanguageDef.Source) (r : RewriteRule) : Option (String × String) :=
   if r.bindings.isNone && (r.typeContext.map Prod.fst).Nodup then
     match endpoint l r r.left, endpoint l r r.right with
     | some a, some b => some (a,b)
     | _, _ => none
   else none
 
-theorem endpoints_sound {l : LanguageDef} {r : RewriteRule} {a b : String}
+theorem endpoints_sound {l : LanguageDef.Source} {r : RewriteRule} {a b : String}
     (h : endpoints l r = some (a,b)) :
     OpenPatternWellSorted l (context r) [] (.base a) r.left ∧
     OpenPatternWellSorted l (context r) [] (.base b) r.right := by
@@ -72,12 +72,12 @@ theorem endpoints_sound {l : LanguageDef} {r : RewriteRule} {a b : String}
   exact ⟨(endpoint_sound hs).2, (endpoint_sound ht).2⟩
 
 /-- The extra reading must earn all its endpoint typings and actually cross sorts. -/
-def accepts (l : LanguageDef) : Bool :=
+def accepts (l : LanguageDef.Source) : Bool :=
   l.validate.isEmpty && (Mettapedia.GSLT.Compilation.RootRewritesOnTheStep.compile l).toOption.isSome &&
     l.rewrites.all (fun r => (endpoints l r).isSome) &&
     l.rewrites.any (fun r => (endpoints l r).any fun (a,b) => a != b)
 
-theorem accepts_typed {l : LanguageDef} (accepted : accepts l = true)
+theorem accepts_typed {l : LanguageDef.Source} (accepted : accepts l = true)
     {r : RewriteRule} (member : r ∈ l.rewrites) :
     ∃ a b : String, OpenPatternWellSorted l (context r) [] (.base a) r.left ∧
       OpenPatternWellSorted l (context r) [] (.base b) r.right := by
@@ -88,8 +88,8 @@ theorem accepts_typed {l : LanguageDef} (accepted : accepts l = true)
 end RootObservation
 
 inductive FileInput where
-  | ordinary (language : LanguageDef)
-  | observation (language : LanguageDef)
+  | ordinary (reading : ModuleReading)
+  | observation (language : LanguageDef.Source)
 
 /-- Use the same entry application, normalization and authored names as the module elaborator.
 The test for a typed root language is independent of the file name. -/
@@ -106,30 +106,46 @@ def moduleInput (library : List (String × Module)) (m : Module) (theory : Optio
   let source := represent name value
   if (BinderArity.first? (flattenRaw name value)).isNone && RootObservation.accepts source then
     return .observation source
-  return .ordinary (← readingOf ordinary)
+  return .ordinary (← issueModule ordinary)
 
 /-- A bad observation subject is a formation failure, separate from a negative answer. -/
-def FileInput.atSubject (input : FileInput) (p : Pattern) : Except String LanguageDef :=
+def FileInput.atSubject (input : FileInput) (p : Pattern) : Except String LanguageDef.Source :=
   match input with
-  | .ordinary l => .ok l
+  | .ordinary reading => .ok reading.presentation
   | .observation l =>
     if l.typeNames.any (fun s => checkCarrierTyped l (.base s) p) then .ok l
     else .error "the subject has no declared carrier in this root observation"
 
-theorem observation_subject {l : LanguageDef} {p : Pattern}
+theorem observation_subject {l : LanguageDef.Source} {p : Pattern}
     (h : (FileInput.observation l).atSubject p = .ok l) :
     ∃ s ∈ l.typeNames, CarrierTyped l (.base s) p := by
   simp [FileInput.atSubject, List.any_eq_true, checkCarrierTyped_eq_true_iff] at h
   exact h
 
+def FileInput.ruleNames : FileInput → List String
+  | .ordinary reading => reading.ruleNames
+  | .observation language => language.rewrites.map (·.name)
+
+theorem FileInput.ruleNames_exact {input : FileInput} {p : Pattern} {language : LanguageDef.Source}
+    (h : input.atSubject p = .ok language) :
+    input.ruleNames = language.rewrites.map (·.name) := by
+  cases input with
+  | ordinary reading =>
+    cases h
+    exact reading.ruleNames_exact
+  | observation l =>
+    simp only [atSubject] at h
+    split at h <;> cases h
+    rfl
+
 /-- Single questions and matrix rows share the choice of carrier and the subject check. -/
 def readQuestion (loaded : Except String FileInput) (formulaText termText : String)
-    (settingWords : List String) : Except String (LanguageDef × Settings × Formula 0 × Pattern) := do
+    (settingWords : List String) : Except String (LanguageDef.Source × Settings × Formula 0 × Pattern) := do
   let input ← loaded
   let settings ← Settings.read settingWords
   let term ← readPattern termText
   let language ← input.atSubject term
-  let formula ← readFormula (language.rewrites.map fun rule : RewriteRule => rule.name) formulaText
+  let formula ← readFormula input.ruleNames formulaText
   pure (language, settings, formula, term)
 
 /-- **The report** of the command-line front door. -/

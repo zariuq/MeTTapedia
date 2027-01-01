@@ -137,7 +137,7 @@ theorem selected_inventory {m : Machine} (covered : MixedSource m.language m.spe
   have inv := public_inventory covered em read
   have extra := congrArg (List.map RewriteRule.eraseBinderMetadata) inv
   have list : e.language.eraseBinderMetadata.rewrites.map operationalRow = (rawRows c).map (fun r => operationalRow (cooked m r)) := by
-    simpa only [LanguageDef.eraseBinderMetadata,List.map_map,Function.comp_def,operationalRow,cooked,RewriteRule.eraseBinderMetadata] using extra
+    simpa only [LanguageDef.Source.eraseBinderMetadata,List.map_map,Function.comp_def,operationalRow,cooked,RewriteRule.eraseBinderMetadata] using extra
   rw [←projected_filter,list]
   apply filter_cooked
   intro r inside

@@ -28,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
     EquationInstanceAt DeclaredInstanceAt declaredInstanceAt_iff_applyEquationAt
     declaredInstanceAt_of_applyEquationAt)
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+variable (relEnv : RelationEnv) (language : LanguageDef.Source)
 
 /-- **An equation both relations read alike**: one the ordinary matcher reads, aligned; or a declared one, its
 premises aligned at the closed captures. -/

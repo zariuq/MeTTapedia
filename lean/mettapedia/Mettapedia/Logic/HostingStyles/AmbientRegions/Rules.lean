@@ -46,7 +46,7 @@ open Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles
 open Mettapedia.Logic.HostingStyles.AtomsReduce
 open Mettapedia.Logic.HostingStyles.AmbientSpace
 
-variable {base : BasePremiseEvaluator} {lang : LanguageDef} {admits : Pattern → Bool}
+variable {base : BasePremiseEvaluator} {lang : LanguageDef.Source} {admits : Pattern → Bool}
   {ambientSpace : Pattern}
 
 /-! ## What matches a left side headed by a constructor -/

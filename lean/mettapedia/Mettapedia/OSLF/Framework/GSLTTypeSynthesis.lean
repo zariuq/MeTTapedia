@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.Syntax.ObservationClosure
 /-!
 # OSLF synthesis from an abstract GSLT
 
-The concrete `LanguageDef` synthesis builds its reduction span from the
+The concrete `LanguageDef.Source` synthesis builds its reduction span from the
 MeTTaIL reduction engine.  At the mathematical boundary, however, OSLF needs
 only the reduction relation of a GSLT.  This module records that direct route:
 every GSLT supplies a reduction span, hence the derived diamond/box adjunction.
@@ -71,7 +71,7 @@ theorem equalityGSLT_step (Term : Type uTheory)
 is a constant-fibre presentation: every sort retains the same authored term
 carrier, and the distinguished process sort carries the GSLT step relation.
 It is the common adapter used by both one-sorted GSLTs and string-sorted
-`LanguageDef` clients. -/
+`LanguageDef.Source` clients. -/
 def sortedGSLTRewriteSystem (theory : GSLT.{uTheory})
     (Sorts : Type uSort) (procSort : Sorts) : RewriteSystem where
   Sorts := Sorts

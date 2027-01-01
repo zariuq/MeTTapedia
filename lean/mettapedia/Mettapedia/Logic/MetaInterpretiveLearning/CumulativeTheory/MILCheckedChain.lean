@@ -46,7 +46,7 @@ def carol : Pattern := .apply "Carol" []
 def relates (source target : Pattern) : Pattern :=
   .apply "MIL.Rel" [source, target]
 
-def relationLanguage : LanguageDef :=
+def relationLanguage : LanguageDef.Source :=
   { name := "prime-mil-chain"
     types := [TypeDecl.plain "Entity"]
     terms :=
@@ -62,13 +62,13 @@ def baseDefinition : CalculusLanguageDef :=
 
 private theorem relationLanguage_validate :
     relationLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly relationLanguage <;>
-    simp [relationLanguage, entityConstructor, LanguageDef.typeNames,
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly relationLanguage <;>
+    simp [relationLanguage, entityConstructor, LanguageDef.Source.typeNames,
       TypeDecl.plain, TermParam.typeExpr]
 
 theorem baseDefinition_valid :
     baseDefinition.isValid = true := by
-  have hvalidate : baseDefinition.toLanguageDef.validate = [] := by
+  have hvalidate : baseDefinition.toSource.validate = [] := by
     simpa [baseDefinition] using relationLanguage_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]
@@ -121,7 +121,7 @@ theorem learned_policy :
 
 theorem learned_target_valid :
     (learnedDelta.apply base.1).isValid = true := by
-  have hvalidate : (learnedDelta.apply base.1).toLanguageDef.validate = [] := by
+  have hvalidate : (learnedDelta.apply base.1).toSource.validate = [] := by
     simpa [learnedDelta, CalculusLanguageExtension.apply, base,
       baseDefinition] using relationLanguage_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules

@@ -25,7 +25,7 @@ open EquationPremiseStability (derivedInstance_forward_of_same_grammar)
 
 /-- An unconditional raw schema has the same instances in any
 presentation that retains it, regardless of the directed rewrites. -/
-private theorem instance_transport {base₁ base₂ : BasePremiseEvaluator} {source target : LanguageDef}
+private theorem instance_transport {base₁ base₂ : BasePremiseEvaluator} {source target : LanguageDef.Source}
     {n : Nat} {p q : Pattern}
     (instanceAt : EquationInstanceAt base₁ source n p q)
     (sufficient : ∀ e ∈ source.equations, e ∈ target.equations)

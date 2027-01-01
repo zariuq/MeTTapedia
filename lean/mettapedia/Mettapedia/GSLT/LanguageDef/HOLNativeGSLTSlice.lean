@@ -268,14 +268,14 @@ def hol4Rewrites : List RewriteRule :=
         , hypRemoveEvidence P H HOLNativeGSLTSlice.HO ]))
       (ok "H4NativeOk" (theoremEvidence HOLNativeGSLTSlice.HO (impTerm P HOLNativeGSLTSlice.Q))) ]
 
-def holLightNativeSlice : LanguageDef :=
+def holLightNativeSlice : LanguageDef.Source :=
   { name := "HOLLightNativeGSLTSlice"
     types := commonTypes
     terms := commonDataTerms ++ sideProofTerms ++ holLightProofTerms
     equations := []
     rewrites := sideRewrites "HLNativeCheck" "HLNativeOk" ++ holLightRewrites }
 
-def hol4NativeSlice : LanguageDef :=
+def hol4NativeSlice : LanguageDef.Source :=
   { name := "HOL4NativeGSLTSlice"
     types := commonTypes
     terms := commonDataTerms ++ sideProofTerms ++ hol4ProofTerms
@@ -304,7 +304,7 @@ def hol4NativeDefinition? : Option CalculusLanguageDef :=
 
 /-- A failed extraction must remain invalid at the ordinary definition
 boundary; it must not silently turn into an admissible empty calculus. -/
-def invalidExtractionDefinition (language : LanguageDef) :
+def invalidExtractionDefinition (language : LanguageDef.Source) :
     CalculusLanguageDef :=
   CalculusLanguageDef.extend language
     { judgments := [{ head := "", arity := 0 }] }
@@ -489,7 +489,7 @@ theorem holLightNativeDefinition_valid :
   simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,
     Bool.and_eq_true]
   have hlanguage :
-      holLightNativeDefinition.toLanguageDef.validate.isEmpty = true := by
+      holLightNativeDefinition.toSource.validate.isEmpty = true := by
     change holLightNativeSlice.validate.isEmpty = true
     rw [holLightNativeSlice_validate]
     rfl
@@ -513,7 +513,7 @@ theorem hol4NativeDefinition_valid :
   simp only [CalculusLanguageDef.isValid, CalculusLanguageDef.hasValidLocalRules,
     Bool.and_eq_true]
   have hlanguage :
-      hol4NativeDefinition.toLanguageDef.validate.isEmpty = true := by
+      hol4NativeDefinition.toSource.validate.isEmpty = true := by
     change hol4NativeSlice.validate.isEmpty = true
     rw [hol4NativeSlice_validate]
     rfl
@@ -794,11 +794,11 @@ theorem hol4DischProof_exact_derivation :
 def holLightSelectedRuleIds : List String := ["HL_REFL", "HL_ASSUME", "HL_EQ_MP"]
 def hol4SelectedRuleIds : List String := ["H4_ASSUME", "H4_DISCH"]
 
-private def mainRuleIds (language : LanguageDef) : List String :=
+private def mainRuleIds (language : LanguageDef.Source) : List String :=
   language.rewrites.drop sideProofTerms.length |>.map (·.name)
 
-#guard LanguageDef.validate holLightNativeSlice == []
-#guard LanguageDef.validate hol4NativeSlice == []
+#guard LanguageDef.Source.validate holLightNativeSlice == []
+#guard LanguageDef.Source.validate hol4NativeSlice == []
 #guard holLightNativeSlice.rewrites.all (·.premises.isEmpty)
 #guard hol4NativeSlice.rewrites.all (·.premises.isEmpty)
 #guard mainRuleIds holLightNativeSlice == holLightSelectedRuleIds

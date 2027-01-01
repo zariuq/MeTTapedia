@@ -43,7 +43,7 @@ def referenceTerm? : Maude.Term → Option String
   | .app "max.max" [left, right] => do pure ("max(" ++ (← referenceTerm? left) ++ "," ++ (← referenceTerm? right) ++ ")")
   | _ => none
 
-def sourceModule (sourcePath packetPath : String) : IO (LanguageDef × Maude.Term) := do
+def sourceModule (sourcePath packetPath : String) : IO (LanguageDef.Source × Maude.Term) := do
   let input ← IO.FS.readFile sourcePath
   let .ok packets := Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics.readSource (← IO.FS.readFile packetPath)
     | throw (IO.userError "malformed retained parser packets")

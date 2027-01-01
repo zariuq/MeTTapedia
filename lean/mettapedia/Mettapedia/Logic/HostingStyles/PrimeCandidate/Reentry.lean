@@ -60,7 +60,7 @@ def reentryRewrite : RewriteRule :=
     right := .apply "zero-evaluate" [.fvar "space", .fvar "answer"] }
 
 /-- **The probe with evaluation by small steps.** -/
-def probeWithReentry : LanguageDef :=
+def probeWithReentry : LanguageDef.Source :=
   { language with
     name := "metta-prime-spec-probe-with-reentry"
     rewrites := language.rewrites ++ [reentryRewrite] }
@@ -117,10 +117,10 @@ theorem probeWithReentry_rewrites_checked :
       MeTTaZero.queryRequestPattern, MeTTaZero.queryAnswerPattern,
       MeTTaZero.evaluationRequestPattern, MeTTaZero.evaluationAnswerPattern,
       MeTTaZero.metavariable,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams, LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.constructorRefs, Pattern.constructorRefsList,
       Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt]

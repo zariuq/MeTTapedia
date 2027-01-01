@@ -16,7 +16,7 @@ The replay result carries a proof constructed by the evaluator. The proof is
 erased at execution; its construction is the soundness argument, rather than
 a condition a certificate producer is asked to supply.
 
-This is the intrinsically sorted/scoped replay layer. A raw `LanguageDef` wire
+This is the intrinsically sorted/scoped replay layer. A raw `LanguageDef.Source` wire
 parser and a HOL-emission refinement are separate obligations. In particular,
 no decision procedure for the existential equational theory is asserted.
 

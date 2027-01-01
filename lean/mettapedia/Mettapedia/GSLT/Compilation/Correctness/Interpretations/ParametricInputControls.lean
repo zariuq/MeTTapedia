@@ -98,7 +98,7 @@ sort of the value supplied for `x`. -/
 def termSort : TypeExpr := .base "Term"
 def name : TypeExpr := .base "Name"
 
-def grammar : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+def grammar : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source :=
   .mk "Under" [.plain "Name",.plain "Term"] [
     {label := "A",category := "Term",params := [],syntaxPattern := []},
     {label := "Var",category := "Term",params := [.simple "n" name],syntaxPattern := []},

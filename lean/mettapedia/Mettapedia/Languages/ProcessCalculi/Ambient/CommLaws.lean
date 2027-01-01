@@ -131,7 +131,7 @@ theorem comm_plain : PlainLaws ambientCommCalc where
         constructor <;> simp [pathEps, pathDot, capPrefix, notDeeper, notDeeperList, captureSitesOf,
           Mettapedia.OSLF.MeTTaIL.Match.captureDepth, Mettapedia.OSLF.MeTTaIL.Match.captureDepthList]
 
-theorem premises_transfer {base : BasePremiseEvaluator} {first second : LanguageDef} {fuel : Nat}
+theorem premises_transfer {base : BasePremiseEvaluator} {first second : LanguageDef.Source} {fuel : Nat}
     {initial final : Bindings} {premises : List Premise} (none : premises = [])
     (holds : PremisesAt base first fuel initial premises final) : PremisesAt base second fuel initial premises final := by
   subst none

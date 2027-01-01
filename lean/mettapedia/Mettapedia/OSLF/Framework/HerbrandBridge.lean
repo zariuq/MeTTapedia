@@ -529,31 +529,31 @@ theorem encodeRule_some {rule : RewriteRule} {encoded : Equation Labels} (read :
   · cases read
 
 /-- The Herbrand rules of a language. -/
-def encodeRules (language : LanguageDef) : List (Equation Labels) := language.rewrites.filterMap encodeRule
+def encodeRules (language : LanguageDef.Source) : List (Equation Labels) := language.rewrites.filterMap encodeRule
 
 /-- **The Herbrand profile**: every rule is first-order, and binds every metavariable of its right
 side on its left side. -/
-structure Profile (language : LanguageDef) : Prop where
+structure Profile (language : LanguageDef.Source) : Prop where
   encodable : ∀ rule ∈ language.rewrites, (encodeRule rule).isSome
   bound : ∀ rule ∈ language.rewrites, ∀ name ∈ freeVars rule.right, name ∈ freeVars rule.left
 
 /-- The profile, decided. -/
-def profileCheck (language : LanguageDef) : Bool :=
+def profileCheck (language : LanguageDef.Source) : Bool :=
   language.rewrites.all fun rule =>
     (encodeRule rule).isSome && (freeVars rule.right).all fun name => decide (name ∈ freeVars rule.left)
 
-theorem Profile.of_check {language : LanguageDef} (checked : profileCheck language = true) : Profile language where
+theorem Profile.of_check {language : LanguageDef.Source} (checked : profileCheck language = true) : Profile language where
   encodable rule member := (Bool.and_eq_true_iff.mp (List.all_eq_true.mp checked rule member)).1
   bound rule member name nameMember := of_decide_eq_true
     (List.all_eq_true.mp (Bool.and_eq_true_iff.mp (List.all_eq_true.mp checked rule member)).2 name nameMember)
 
 /-- The root steps of a language. -/
-def languageSpan (language : LanguageDef) : ReductionSpan Pattern where
+def languageSpan (language : LanguageDef.Source) : ReductionSpan Pattern where
   Edge := {pair : Pattern × Pattern // pair.2 ∈ rootReducts language pair.1}
   source edge := edge.1.1
   target edge := edge.1.2
 
-theorem languageSpan_diamond (language : LanguageDef) (set : Pattern → Prop) (state : Pattern) :
+theorem languageSpan_diamond (language : LanguageDef.Source) (set : Pattern → Prop) (state : Pattern) :
     derivedDiamond (languageSpan language) set state ↔ ∃ target ∈ rootReducts language state, set target := by
   constructor
   · rintro ⟨⟨⟨source, target⟩, member⟩, rfl, holds⟩
@@ -561,12 +561,12 @@ theorem languageSpan_diamond (language : LanguageDef) (set : Pattern → Prop) (
   · rintro ⟨target, member, holds⟩
     exact ⟨⟨(state, target), member⟩, rfl, holds⟩
 
-theorem mem_rootReducts {language : LanguageDef} {source target : Pattern} :
+theorem mem_rootReducts {language : LanguageDef.Source} {source target : Pattern} :
     target ∈ rootReducts language source ↔ ∃ rule ∈ language.rewrites, ∃ bindings ∈ matchPattern rule.left source,
       applyBindings bindings rule.right = target := by
   simp [rootReducts, List.mem_flatMap, List.mem_map]
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 /-- **A step of the language is a root step of its Herbrand rules.** -/
 theorem step_forward (profile : Profile language) {source target : Pattern} {encoded : Term Labels}
@@ -681,7 +681,7 @@ theorem reaches_iff (profile : Profile language) (goalsChecked : goalsCheck goal
 /-! ## Answers for MeTTaIL languages -/
 
 /-- **Read a backward search for a MeTTaIL language**, through its Herbrand rules. -/
-def answer (language : LanguageDef) (goals : List Pattern)
+def answer (language : LanguageDef.Source) (goals : List Pattern)
     (scheduler : Mettapedia.GSLT.Core.BranchingTemporal.Scheduler (Term Labels)) (fuel : ℕ) (state : Pattern) :
     Presentation.Answer :=
   match encode [] state with
@@ -717,11 +717,11 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (OpenPatternWellSorted)
 variable {type : TypeExpr}
 
 /-- The steps of the compiled root plan of a language, the semantics GSLT → MeTTa executes. -/
-abbrev compiled (language : LanguageDef) (type : TypeExpr) : Mettapedia.GSLT.GSLT :=
+abbrev compiled (language : LanguageDef.Source) (type : TypeExpr) : Mettapedia.GSLT.GSLT :=
   Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics.gslt (rootPlan language) [] type
 
 /-- The well-sorted states of the compiled plan. -/
-def Sorted (language : LanguageDef) (type : TypeExpr) (pattern : Pattern) : Prop :=
+def Sorted (language : LanguageDef.Source) (type : TypeExpr) (pattern : Pattern) : Prop :=
   OpenPatternWellSorted (rootPlan language).snapshot.language (rootPlan language).snapshot.free [] type pattern
 
 /-- Compiled steps keep well-sortedness. -/

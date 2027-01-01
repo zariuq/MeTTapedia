@@ -22,14 +22,14 @@ open Syntax
 open Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm
 
-structure Configuration (language : LanguageDef) where
+structure Configuration (language : LanguageDef.Source) where
   carrier : GrammarRule
   unit : String
   restrict : String
   name : String
   verified : Profile language carrier unit restrict name
 
-def certify (language : LanguageDef) (carrier : GrammarRule) (unit restrict name : String) :
+def certify (language : LanguageDef.Source) (carrier : GrammarRule) (unit restrict name : String) :
     Option (Configuration language) := do
   if laws : bagTheoryCheck language carrier (some unit) then
     if bare : carrier.collectionRepresentation = .bare then
@@ -47,7 +47,7 @@ def certify (language : LanguageDef) (carrier : GrammarRule) (unit restrict name
     else none
   else none
 
-def discover (language : LanguageDef) : Option (Configuration language) := do
+def discover (language : LanguageDef.Source) : Option (Configuration language) := do
   guard (language.equations.isEmpty && language.hasAlgebraDeclarations)
   language.terms.findSome? fun carrier => do
     let laws ← carrier.algebra?
@@ -57,7 +57,7 @@ def discover (language : LanguageDef) : Option (Configuration language) := do
       guard (r.category == carrier.category && out == carrier.category)
       certify language carrier unit r.label name
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 def answer (conf : Configuration language) (env : RelationEnv) (fuel : ℕ) (f : Formula 0)
     (source : Pattern) (budget : ℕ) : Answer :=

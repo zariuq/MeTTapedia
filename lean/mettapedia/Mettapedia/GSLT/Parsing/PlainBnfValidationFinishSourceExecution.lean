@@ -67,7 +67,7 @@ def admissionRows : List Rewrite :=
 def graphRows : List Rewrite := (graphSource.rewrites.drop 90).take 2
 def rows : List Rewrite := admissionRows ++ graphRows
 def rules : List RewriteRule := (rows.mapM lowerRule?).get (by rfl)
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredValidationFinish", types := [], terms := [], equations := [], rewrites := rules }
 
 theorem translation_exact : rows.mapM lowerRule? = some language.rewrites := rfl

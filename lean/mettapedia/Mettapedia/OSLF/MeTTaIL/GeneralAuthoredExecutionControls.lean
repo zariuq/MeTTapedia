@@ -46,7 +46,7 @@ def parent : RewriteRule where
     .forAll "L" "element" (.relationQuery "seen" [.fvar "element"]),
     .scopedStep ⟨[name], term, .apply "Successor" [.fvar "X"], .fvar "Y"⟩]
 
-def language : LanguageDef where
+def language : LanguageDef.Source where
   name := "compiled-structural-premises"
   types := ["Term", "Name"]
   terms := [

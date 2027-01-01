@@ -40,7 +40,7 @@ Its caller and request reader use the common dependent signature. -/
 structure Program where
   ordinary : Language
   schemes : List (Scheme ordinary.judgments)
-  notationLanguage : LanguageDef
+  notationLanguage : LanguageDef.Source
 
 namespace Program
 

@@ -20,7 +20,7 @@ open Mettapedia.Languages.Datalog
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralRuleBindingInference
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private theorem positive_schema (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+private theorem positive_schema (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (prepared : Executable.Prepared) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? prepared.vocabulary ordinal clause = some rule)
     (entry : Mettapedia.Languages.Datalog.Atom × Nat)
@@ -32,7 +32,7 @@ private theorem positive_schema (language : LanguageDef) (terms : language.terms
     (SchemaAdmission.body_atom_typed language terms prepared.vocabulary ordinal clause rule compiled _ _ _ located formed)
     (vector_object (InstanceMatching.atom_shape prepared.vocabulary entry.2 entry.1 code formed))
 
-theorem positive_flow (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem positive_flow (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (prepared : Executable.Prepared) (known : List Pattern) (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? prepared.vocabulary ordinal clause = some rule)
     (entries : List (Mettapedia.Languages.Datalog.Atom × Nat)) (codes : List Syntax.Premise)
@@ -67,7 +67,7 @@ theorem positive_flow (language : LanguageDef) (terms : language.terms = Query.b
           (CompilationFlow.atom_provides prepared.vocabulary entry.2 entry.1 code formed sourceName used)))
       · exact tail.2.2 fromTail
 
-private theorem guard_schema (language : LanguageDef) (prepared : Executable.Prepared) (ordinal : Nat)
+private theorem guard_schema (language : LanguageDef.Source) (prepared : Executable.Prepared) (ordinal : Nat)
     (clause : Clause) (rule : RewriteRule) (compiled : Query.compileClause? prepared.vocabulary ordinal clause = some rule)
     (guard : Comparison) (member : guard ∈ Comparisons.guards clause) (position : Nat) (left right : Pattern)
     (leftFormed : Join.argument? prepared.vocabulary position 0 guard.left = some left)
@@ -83,7 +83,7 @@ private theorem guard_schema (language : LanguageDef) (prepared : Executable.Pre
   exact ⟨GeneralPremise.SchemaTyping.checkSchemaType_complete_of_object leftTyped rfl,
     GeneralPremise.SchemaTyping.checkSchemaType_complete_of_object rightTyped rfl⟩
 
-theorem guard_flow (language : LanguageDef) (prepared : Executable.Prepared) (known : List Pattern)
+theorem guard_flow (language : LanguageDef.Source) (prepared : Executable.Prepared) (known : List Pattern)
     (ordinal : Nat) (clause : Clause) (rule : RewriteRule)
     (compiled : Query.compileClause? prepared.vocabulary ordinal clause = some rule)
     (entries : List (Comparison × Nat)) (codes : List Syntax.Premise)
@@ -125,7 +125,7 @@ theorem guard_flow (language : LanguageDef) (prepared : Executable.Prepared) (kn
     simp only [GeneralPremise.premisesFlow,headFlow,Bool.true_and]
     exact ⟨tail.1,fun _ member => tail.2 (List.mem_eraseDups.mpr member)⟩
 
-theorem clause_premises_admitted (language : LanguageDef) (terms : language.terms = Query.baseLanguage.terms)
+theorem clause_premises_admitted (language : LanguageDef.Source) (terms : language.terms = Query.baseLanguage.terms)
     (prepared : Executable.Prepared) (known : List Pattern) (ordinal : Nat) (clause : Clause)
     (source : ProgramGrounding.ClauseAt prepared.source ordinal clause) (rule : RewriteRule)
     (compiled : Query.compileClause? prepared.vocabulary ordinal clause = some rule) :

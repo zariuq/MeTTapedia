@@ -16,12 +16,12 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
 
 private theorem references_declared_of_validate
-    (language : LanguageDef) (role : String) (pattern : Pattern)
-    (clean : LanguageDef.validatePatternConstructors role language.terms pattern = []) :
+    (language : LanguageDef.Source) (role : String) (pattern : Pattern)
+    (clean : LanguageDef.Source.validatePatternConstructors role language.terms pattern = []) :
     ∀ reference ∈ pattern.constructorRefs, reference ∈ constructorSignatures language := by
   intro reference member
   rcases reference with ⟨label, arity⟩
-  unfold LanguageDef.validatePatternConstructors at clean
+  unfold LanguageDef.Source.validatePatternConstructors at clean
   have noErrors := List.flatMap_eq_nil_iff.mp clean _ member
   dsimp only at noErrors
   split at noErrors
@@ -39,18 +39,18 @@ private theorem references_declared_of_validate
   · contradiction
 
 /-- Successful validation supplies each structural premise of a rewrite certificate. -/
-theorem certificate_of_validate {language : LanguageDef} {rewrite : RewriteRule}
+theorem certificate_of_validate {language : LanguageDef.Source} {rewrite : RewriteRule}
     (clean : language.validateRewrite rewrite = []) : Certificate language rewrite := by
-  simp only [LanguageDef.validateRewrite, List.append_eq_nil_iff] at clean
+  simp only [LanguageDef.Source.validateRewrite, List.append_eq_nil_iff] at clean
   obtain ⟨⟨⟨⟨⟨contextTypes, premiseTypes⟩, leftConstructors⟩, rightConstructors⟩,
     premiseConstructors⟩, patterns⟩ := clean
   have checkedNames := patterns
-  simp only [LanguageDef.validateRulePatterns, List.append_eq_nil_iff] at checkedNames
+  simp only [LanguageDef.Source.validateRulePatterns, List.append_eq_nil_iff] at checkedNames
   obtain ⟨⟨⟨⟨scoping, _⟩, binderNames⟩, _⟩, _⟩ := checkedNames
   refine {
-    contextTypes := fun entry member => (LanguageDef.validateTypeExpr_eq_nil_iff _ _ _).mp
+    contextTypes := fun entry member => (LanguageDef.Source.validateTypeExpr_eq_nil_iff _ _ _).mp
       (List.flatMap_eq_nil_iff.mp contextTypes entry member)
-    premiseTypes := fun type member => (LanguageDef.validateTypeExpr_eq_nil_iff _ _ _).mp
+    premiseTypes := fun type member => (LanguageDef.Source.validateTypeExpr_eq_nil_iff _ _ _).mp
       (List.flatMap_eq_nil_iff.mp premiseTypes type member)
     leftDeclared := references_declared_of_validate _ _ _ leftConstructors
     rightDeclared := references_declared_of_validate _ _ _ rightConstructors
@@ -66,19 +66,19 @@ theorem certificate_of_validate {language : LanguageDef} {rewrite : RewriteRule}
     · assumption
     · contradiction
   · intro name member unbound collision
-    exact unbound ((LanguageDef.variable_iff_declared patterns collision).mp member)
+    exact unbound ((LanguageDef.Source.variable_iff_declared patterns collision).mp member)
   · intro name member collision
     have issue := List.flatMap_eq_nil_iff.mp binderNames name member
     change name ∈ language.terms.map (·.label) at collision
     simp only [List.contains_iff_mem, collision, ite_true, List.cons_ne_nil] at issue
   · intro entry member unused collision
-    exact unused ((LanguageDef.variable_iff_declared patterns collision).mpr
+    exact unused ((LanguageDef.Source.variable_iff_declared patterns collision).mpr
       (List.mem_map_of_mem (f := Prod.fst) member))
   · intro name member
-    exact LanguageDef.right_supplied patterns (List.mem_eraseDups.mp member)
+    exact LanguageDef.Source.right_supplied patterns (List.mem_eraseDups.mp member)
 
 /-- The structural certificate is exact on signatures with distinct labels. -/
-theorem certificate_iff {language : LanguageDef} {rewrite : RewriteRule}
+theorem certificate_iff {language : LanguageDef.Source} {rewrite : RewriteRule}
     (unique : (language.terms.map GrammarRule.label).Nodup) :
     Certificate language rewrite ↔ language.validateRewrite rewrite = [] :=
   ⟨validateRewrite_eq_nil unique,certificate_of_validate⟩
@@ -86,7 +86,7 @@ theorem certificate_iff {language : LanguageDef} {rewrite : RewriteRule}
 /-- Inherited rules retain their validation when the appended constructor
 declarations are fresh for the rule. -/
 theorem validateRewrite_of_append_signature
-    {source target : LanguageDef} {rewrite : RewriteRule}
+    {source target : LanguageDef.Source} {rewrite : RewriteRule}
     {addedTypes : List TypeDecl} {addedTerms : List GrammarRule}
     (clean : source.validateRewrite rewrite = [])
     (typesAppend : target.types = source.types ++ addedTypes)
@@ -98,7 +98,7 @@ theorem validateRewrite_of_append_signature
     addedTypes := addedTypes.map (·.name)
     addedSignatures := addedTerms.map fun term => (term.label, term.params.length)
     addedLabels := addedTerms.map (·.label)
-    typeNames := by simp only [LanguageDef.typeNames, typesAppend, List.map_append]
+    typeNames := by simp only [LanguageDef.Source.typeNames, typesAppend, List.map_append]
     signatures := by simp only [constructorSignatures, termsAppend, List.map_append]
     labels := by simp only [constructorLabels, termsAppend, List.map_append]
     avoidsSchema := fresh }
@@ -106,8 +106,8 @@ theorem validateRewrite_of_append_signature
     (RewriteValidationCertificateExtension.Certificate.extend
       (certificate_of_validate clean) extension)
 
-private def source : LanguageDef :=
-  { LanguageDef.empty "variables" with types := ["Atom"] }
+private def source : LanguageDef.Source :=
+  { LanguageDef.Source.empty "variables" with types := ["Atom"] }
 
 private def introduced (name : String) : GrammarRule :=
   { label := name, category := "Atom", params := [], syntaxPattern := [] }
@@ -115,19 +115,19 @@ private def introduced (name : String) : GrammarRule :=
 private def identity : RewriteRule :=
   ⟨"identity", [], [], .fvar "x", .fvar "x", none⟩
 
-private def extended (name : String) : LanguageDef :=
+private def extended (name : String) : LanguageDef.Source :=
   { source with terms := source.terms ++ [introduced name] }
 
 private theorem identity_valid : source.validateRewrite identity = [] :=
-  validateRewrite_eq_nil_of_check (by simp [source, LanguageDef.empty]) (by cbv)
+  validateRewrite_eq_nil_of_check (by simp [source, LanguageDef.Source.empty]) (by cbv)
 
 example : (extended "fresh").validateRewrite identity = [] := by
   apply validateRewrite_of_append_signature (source := source)
     (addedTypes := []) (addedTerms := [introduced "fresh"]) identity_valid rfl rfl
   · intro name member
     have equal : name = "x" := by
-      simpa [schemaNames, identity, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, Pattern.freeFvarNames] using member
+      simpa [schemaNames, identity, LanguageDef.Source.patternFvarNames,
+        LanguageDef.Source.patternBinderNames, Pattern.freeFvarNames] using member
     subst name
     decide
   · decide

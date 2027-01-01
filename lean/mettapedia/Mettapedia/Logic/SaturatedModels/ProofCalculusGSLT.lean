@@ -67,7 +67,7 @@ def eqPairRule : GrammarRule :=
                TermParam.simple "rhs" (.base "Term")],
     syntaxPattern := [] }
 
-def magmaTermLang : LanguageDef :=
+def magmaTermLang : LanguageDef.Source :=
   { name := "finite-bijectivity-magma-lang"
     types := [termType, ctxType, pairType]
     terms := [constARule, mulRule, lamRule, eqPairRule]
@@ -204,22 +204,22 @@ def rGoal477 : RuleSchema :=
     conclusion := jGoalNeq (.subst p477GF pA) (.subst (.bvar 0) pA) }
 
 def stamp477GSLT : CalculusLanguageDef where
-  toLanguageDef := magmaTermLang
+  toSource := magmaTermLang
   judgments := baseJudgments
   rules := baseRules ++ [rAx477Open, rGoal477]
 
 private theorem magmaTermLang_validate :
     magmaTermLang.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [magmaTermLang, termType, ctxType, pairType,
       constARule, mulRule, lamRule, eqPairRule,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr, TermParam.abstraction,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr, TermParam.abstraction,
       TypeExpr.baseNames]
 
 theorem stamp477GSLT_admitted : stamp477GSLT.isAdmitted = true := by
   unfold CalculusLanguageDef.isAdmitted CalculusLanguageDef.isValid
     CalculusLanguageDef.hasValidLocalRules
-  rw [show stamp477GSLT.toLanguageDef.validate = [] from magmaTermLang_validate]
+  rw [show stamp477GSLT.toSource.validate = [] from magmaTermLang_validate]
   simp [stamp477GSLT, magmaTermLang, baseJudgments, baseRules,
     constARule, mulRule, lamRule, eqPairRule,
     rCompVar, rCompConstA, rCompMul,
@@ -244,7 +244,7 @@ theorem stamp477GSLT_admitted : stamp477GSLT.isAdmitted = true := by
 def stamp477Validated : ValidatedCalculusLanguageDef :=
   stamp477GSLT.validated stamp477GSLT_admitted
 
-theorem stamp477GSLT_eqFree : stamp477GSLT.toLanguageDef.isEquationFree = true := rfl
+theorem stamp477GSLT_eqFree : stamp477GSLT.toSource.isEquationFree = true := rfl
 
 /-- The actual `GSLT` denoted by the validated `stamp477GSLT` proof calculus. -/
 def stamp477Theory : GSLT :=
@@ -802,7 +802,7 @@ def tripleRule : GrammarRule :=
                TermParam.simple "pair" (.base "Pair")],
     syntaxPattern := [] }
 
-def reg1GJTermLang : LanguageDef :=
+def reg1GJTermLang : LanguageDef.Source :=
   { name := "ordered-completion-gj-lang"
     types := [termType, ctxType, pairType, tripleType]
     terms := [constARule, mulRule, lamRule, eqPairRule, tripleRule]
@@ -820,22 +820,22 @@ def reg1GJRules : List RuleSchema :=
   [ rGJSplit, rGJReflGt, rGJStepLGt, rGJStepRGt, rGJEqSwapM, rOrdLexSwap, rReg1SymFwd, rReg1SymBwd ]
 
 def reg1GJGSLT : CalculusLanguageDef where
-  toLanguageDef := reg1GJTermLang
+  toSource := reg1GJTermLang
   judgments := reg1GJJudgments
   rules := reg1GJRules
 
 private theorem reg1GJTermLang_validate :
     reg1GJTermLang.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
     simp [reg1GJTermLang, termType, ctxType, pairType, tripleType,
       constARule, mulRule, lamRule, eqPairRule, tripleRule,
-      LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr, TermParam.abstraction,
+      LanguageDef.Source.typeNames, TypeDecl.plain, TermParam.typeExpr, TermParam.abstraction,
       TypeExpr.baseNames]
 
 theorem reg1GJGSLT_admitted : reg1GJGSLT.isAdmitted = true := by
   unfold CalculusLanguageDef.isAdmitted CalculusLanguageDef.isValid
     CalculusLanguageDef.hasValidLocalRules
-  rw [show reg1GJGSLT.toLanguageDef.validate = [] from reg1GJTermLang_validate]
+  rw [show reg1GJGSLT.toSource.validate = [] from reg1GJTermLang_validate]
   simp [reg1GJGSLT, reg1GJTermLang, reg1GJJudgments, reg1GJRules,
     constARule, mulRule, lamRule, eqPairRule, tripleRule,
     rGJSplit, rGJReflGt, rGJStepLGt, rGJStepRGt, rGJEqSwapM, rOrdLexSwap, rReg1SymFwd, rReg1SymBwd,
@@ -857,7 +857,7 @@ theorem reg1GJGSLT_admitted : reg1GJGSLT.isAdmitted = true := by
 def reg1GJValidated : ValidatedCalculusLanguageDef :=
   reg1GJGSLT.validated reg1GJGSLT_admitted
 
-theorem reg1GJGSLT_eqFree : reg1GJGSLT.toLanguageDef.isEquationFree = true := rfl
+theorem reg1GJGSLT_eqFree : reg1GJGSLT.toSource.isEquationFree = true := rfl
 
 def reg1GJTheory : GSLT :=
   reg1GJGSLT.toGSLTOfEquationFree reg1GJGSLT_admitted reg1GJGSLT_eqFree

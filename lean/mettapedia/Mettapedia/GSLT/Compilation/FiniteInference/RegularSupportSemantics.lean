@@ -121,7 +121,7 @@ open CompiledMoveObservations.Language (objectSystem row)
 /-- Two public compilations of the same query: an object run supplies a
 witness, while arithmetic gives its probability. Strict positivity is
 equivalent to the existence of such a physical witness. -/
-theorem compiled {env : RelationEnv} {authored canonical : LanguageDef} {type : TypeExpr} {supply : List String}
+theorem compiled {env : RelationEnv} {authored canonical : LanguageDef.Source} {type : TypeExpr} {supply : List String}
     (verified : CompiledGSLT.RunsAsSortedGSLT env authored canonical type supply)
     (bound : List TypeExpr) (legal : bound ∈ collectionFreeContexts FreeTypeContext.empty)
     (code : Fin n → ObjectTerm canonical bound type) (a : Table n) (K : Fin n → Prob (Fin n))

@@ -25,7 +25,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 
-variable {l : LanguageDef} {r : GrammarRule} {k : CollType} {a : CollectionAlgebra}
+variable {l : LanguageDef.Source} {r : GrammarRule} {k : CollType} {a : CollectionAlgebra}
   {Γ : List TypeExpr} {t : TypeExpr} {x y : Pattern} {xs : List Pattern}
 
 theorem algebra_iff : AlgebraRule (wrappedGrammar l) r k a ↔

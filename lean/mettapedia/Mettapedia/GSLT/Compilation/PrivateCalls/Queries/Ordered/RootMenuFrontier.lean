@@ -27,7 +27,7 @@ def headDeclaration (head : String) (entry : RewriteRule × Nat) : Option Nat :=
   | .apply label _ => if label == head then some entry.2 else none
   | _ => none
 
-def headDeclarations (l : LanguageDef) (head : String) : List Nat :=
+def headDeclarations (l : LanguageDef.Source) (head : String) : List Nat :=
   l.rewrites.zipIdx.filterMap (headDeclaration head)
 
 def declarationGroups : List (RewriteRule × Nat) → Std.HashMap String (List Nat)
@@ -60,10 +60,10 @@ def keepPremisedGroup (all active : Std.HashMap String (List Nat)) (source : Rew
   | _ => active
 
 /-- Menus without recursive premise work can use one complete call. -/
-def premisedGroups (l : LanguageDef) : Std.HashMap String (List Nat) :=
+def premisedGroups (l : LanguageDef.Source) : Std.HashMap String (List Nat) :=
   l.rewrites.foldl (keepPremisedGroup (declarationGroups l.rewrites.zipIdx)) {}
 
-theorem premisedGroups_read (l : LanguageDef) (head : String) :
+theorem premisedGroups_read (l : LanguageDef.Source) (head : String) :
     (premisedGroups l).getD head [] = [] ∨
       (premisedGroups l).getD head [] = headDeclarations l head := by
   let all := declarationGroups l.rewrites.zipIdx
@@ -106,7 +106,7 @@ theorem direct_hit {code : Table} {clause : Clause} {ordinal : Nat}
   apply List.mem_flatMap.mpr
   exact ⟨ordinal,List.mem_range.mpr inRange,by simpa [present] using witness⟩
 
-private theorem outside_head {l : LanguageDef} (qualified : ClosedPremises.Program l)
+private theorem outside_head {l : LanguageDef.Source} (qualified : ClosedPremises.Program l)
     {entry : RewriteRule × Nat} (present : entry ∈ l.rewrites.zipIdx) (head : String)
     (notOffered : headDeclaration head entry = none) (call : Pattern → Answers) (fields : List Pattern) :
     declaration (table l) call (.apply head fields) entry.2 = [] := by
@@ -126,7 +126,7 @@ private theorem outside_head {l : LanguageDef} (qualified : ClosedPremises.Progr
 
 /-- Selecting the active constructor's declarations retains the entire
 source menu in declaration order. -/
-theorem scan_by_head {l : LanguageDef} (qualified : ClosedPremises.Program l)
+theorem scan_by_head {l : LanguageDef.Source} (qualified : ClosedPremises.Program l)
     (call : Pattern → Answers) (head : String) (fields : List Pattern) :
     scan (table l) call (.apply head fields) =
       (headDeclarations l head).flatMap (declaration (table l) call (.apply head fields)) := by
@@ -155,7 +155,7 @@ theorem scan_split (code : Table) (call : Pattern → Answers) (subject : Patter
   rw [← List.flatMap_append,List.take_append_drop]
   rfl
 
-theorem closed_menu_split {l : LanguageDef} {subject : Pattern} {round : Nat}
+theorem closed_menu_split {l : LanguageDef.Source} {subject : Pattern} {round : Nat}
     (height : sourceHeight subject = round+1) (done_ : Nat) :
     run (table l) subject =
       ((List.range (table l).length).take done_).flatMap (declaration (table l) (runAt (table l) round) subject) ++

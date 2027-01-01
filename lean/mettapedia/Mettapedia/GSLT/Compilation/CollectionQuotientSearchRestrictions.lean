@@ -47,7 +47,7 @@ def converse (row : Equation) (source target : Pattern) : Prop :=
   ∃ context : OneHoleContext, context.fill row.right = source ∧ context.fill row.left = target
 
 /-- These replacements really are equation moves of the source language. -/
-theorem equation_step {language : LanguageDef} {nu unit : String}
+theorem equation_step {language : LanguageDef.Source} {nu unit : String}
     (present : restrictionNil nu unit ∈ language.equations) (base : BasePremiseEvaluator)
     {s t : Pattern} (move : converse (restrictionNil nu unit) s t) : EquationContextStep base language s t := by
   obtain ⟨c, rfl, rfl⟩ := move

@@ -16,7 +16,7 @@ by the generated finite-execution OSLF observation.
 This is a concrete connection in the ordinary Boolean-list Henkin model.
 It does not identify the abstract HOL sequence type with native List, supply
 native dependent inhabitants, or interpret all native terms. The GSLT here
-uses the native reduction relation, not the separate textual LanguageDef
+uses the native reduction relation, not the separate textual LanguageDef.Source
 interpreter. Observations assert finite reachability, not trace or cost
 equivalence.
 -/

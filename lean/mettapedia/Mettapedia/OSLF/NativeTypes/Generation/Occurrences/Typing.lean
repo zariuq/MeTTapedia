@@ -33,7 +33,7 @@ def ruleFree (rule : RewriteRule) : FreeTypeContext :=
 /-- Finite source carrier candidates read from the authored signature and
 rule context. The typed checker, rather than a label convention, determines
 which candidates actually type the source. -/
-def sourceCandidates (language : LanguageDef) (rule : RewriteRule) : List TypeExpr :=
+def sourceCandidates (language : LanguageDef.Source) (rule : RewriteRule) : List TypeExpr :=
   (language.types.map (fun type => TypeExpr.base type.name) ++
     rule.typeContext.map Prod.snd ++
     language.terms.flatMap (fun constructor => constructor.params.map TermParam.typeExpr)).eraseDups
@@ -62,14 +62,14 @@ def TypedSite.localSlots (site : TypedSite) : List TypedLocalSlot :=
   site.toSite.relyNames.map (fun name => .rely name (ruleFree site.rule name)) ++
     [.output site.sourceType]
 
-def typedGenerate (language : LanguageDef) : List TypedSite :=
+def typedGenerate (language : LanguageDef.Source) : List TypedSite :=
   language.rewrites.zipIdx.flatMap fun (rule, index) =>
     (sourceCandidates language rule).flatMap fun sourceType =>
       (Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.generate
         language (ruleFree rule) .all [] sourceType rule.left).map fun data =>
           ⟨index, rule, sourceType, data⟩
 
-theorem typedGenerate_spec (language : LanguageDef) (site : TypedSite) :
+theorem typedGenerate_spec (language : LanguageDef.Source) (site : TypedSite) :
     site ∈ typedGenerate language ↔
       (site.rule, site.declaration) ∈ language.rewrites.zipIdx ∧
       site.sourceType ∈ sourceCandidates language site.rule ∧
@@ -88,26 +88,26 @@ theorem typedGenerate_spec (language : LanguageDef) (site : TypedSite) :
     exact List.mem_map.mpr ⟨site.data,
       Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.generate_complete licensed, rfl⟩
 
-theorem typed_generated_is_structural {language : LanguageDef} {site : TypedSite}
+theorem typed_generated_is_structural {language : LanguageDef.Source} {site : TypedSite}
     (member : site ∈ typedGenerate language) : site.toSite ∈ generate language := by
   have licensed := (typedGenerate_spec _ _).mp member
   exact (generate_spec _ _).mpr ⟨licensed.1, licensed.2.2.selects⟩
 
-theorem typed_generated_focus_carrier {language : LanguageDef} {site : TypedSite}
+theorem typed_generated_focus_carrier {language : LanguageDef.Source} {site : TypedSite}
     (member : site ∈ typedGenerate language) :
     HasType language (ruleFree site.rule) site.data.focusBound site.data.focus site.carrier :=
   ((typedGenerate_spec _ _).mp member).2.2.focus_typed
 
-theorem typed_generated_source_type {language : LanguageDef} {site : TypedSite}
+theorem typed_generated_source_type {language : LanguageDef.Source} {site : TypedSite}
     (member : site ∈ typedGenerate language) :
     HasType language (ruleFree site.rule) [] site.rule.left site.sourceType :=
   ((typedGenerate_spec _ _).mp member).2.2.source_typed
 
-theorem typed_generated_address {language : LanguageDef} {site : TypedSite}
+theorem typed_generated_address {language : LanguageDef.Source} {site : TypedSite}
     (member : site ∈ typedGenerate language) : site.data.address = site.toSite.position :=
   ((typedGenerate_spec _ _).mp member).2.2.address_eq
 
-theorem typed_generated_binder_depth {language : LanguageDef} {site : TypedSite}
+theorem typed_generated_binder_depth {language : LanguageDef.Source} {site : TypedSite}
     (member : site ∈ typedGenerate language) :
     site.data.focusBound.length =
       Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress.binderCount site.data.context := by

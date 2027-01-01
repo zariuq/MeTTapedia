@@ -662,7 +662,7 @@ theorem sortParamHolds_iff_sublists {sort : TypeExpr} (fibre : DiscreteFibre T s
     rwa [same] at holds
 
 /-- **The discrete fibre of a constant sort** in an equation-free language. -/
-def constantDiscreteFibre (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading) (sort : String)
+def constantDiscreteFibre (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading) (sort : String)
     (constant : constantSort language sort = true) (free : language.isEquationFree = true) :
     DiscreteFibre (referenceStructure relEnv language reading) (.base sort) :=
   { constantFibre relEnv language reading sort constant free with
@@ -676,7 +676,7 @@ def constantDiscreteFibre (relEnv : RelationEnv) (language : LanguageDef) (readi
           (objectEquivalent_iff_eq_of_isEquationFree free).mpr rfl⟩ }
 
 /-- **The discrete fibres of the constant sorts** of an equation-free language. -/
-def constantDiscreteFibres (relEnv : RelationEnv) (language : LanguageDef) (reading : LanguageReading) :
+def constantDiscreteFibres (relEnv : RelationEnv) (language : LanguageDef.Source) (reading : LanguageReading) :
     (type : TypeExpr) → Option (DiscreteFibre (referenceStructure relEnv language reading) type)
   | .base sort => if h : constantSort language sort = true ∧ language.isEquationFree = true then
       some (constantDiscreteFibre relEnv language reading sort h.1 h.2) else none
@@ -686,7 +686,7 @@ end Discrete
 
 section Ask
 
-variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef) (fuel : ℕ)
+variable (relEnv : RelationEnv) (signature : Signature) (language : LanguageDef.Source) (fuel : ℕ)
   (forms : Option (CanonicalForms relEnv language fuel)) (hint : Option CertificateCandidate) (rounds : ℕ)
 
 /-- The front door's verdict on a refinement at a candidate valuation. -/

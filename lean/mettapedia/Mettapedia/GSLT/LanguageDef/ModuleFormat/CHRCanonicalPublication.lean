@@ -25,7 +25,7 @@ private theorem base_no_algebra : baseLanguage.terms.all (fun row => row.algebra
 private theorem base_no_equations : baseLanguage.equations = [] := by
   decide +kernel
 
-private theorem declared_nil (language : LanguageDef)
+private theorem declared_nil (language : LanguageDef.Source)
     (absent : ∀ row ∈ language.terms, row.algebra? = none) : CollectionLaws.declared language = [] := by
   unfold CollectionLaws.declared
   apply List.filterMap_eq_nil_iff.mpr

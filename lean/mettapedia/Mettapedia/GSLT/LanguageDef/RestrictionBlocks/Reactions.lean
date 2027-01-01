@@ -48,7 +48,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 
-variable {language : LanguageDef} {block : Block}
+variable {language : LanguageDef.Source} {block : Block}
 
 /-! ## Free variables of a substitution -/
 
@@ -183,7 +183,7 @@ theorem objects_of_decompose {pattern : Pattern} (object : isObjectPattern patte
 
 /-- **The reactions of a calculus with restriction**, for its step relation: redexes, each some components of a
 block that react, and what they leave. -/
-structure Reactions (language : LanguageDef) (block : Block) (step : Pattern → Pattern → Prop) where
+structure Reactions (language : LanguageDef.Source) (block : Block) (step : Pattern → Pattern → Prop) where
   /-- The redexes. -/
   Redex : Type
   /-- The components that react. -/
@@ -289,7 +289,7 @@ variable {step : Pattern → Pattern → Prop}
 /-- **A reaction at the front of a block**: `count` restrictions over the reacting components and the rest, which a
 source is equivalent to, while the target is equivalent to what the components leave beside the rest, under the same
 restrictions. -/
-structure ReactsAt (language : LanguageDef) (block : Block) (free : FreeTypeContext) (bound : List TypeExpr)
+structure ReactsAt (language : LanguageDef.Source) (block : Block) (free : FreeTypeContext) (bound : List TypeExpr)
     (source target : Pattern) (count : Nat) (parts result rest : List Pattern) : Prop where
   members : Members language block free (List.replicate count (TypeExpr.base block.name) ++ bound) (parts ++ rest)
   objects : ∀ element ∈ parts ++ rest, isObjectPattern element = true

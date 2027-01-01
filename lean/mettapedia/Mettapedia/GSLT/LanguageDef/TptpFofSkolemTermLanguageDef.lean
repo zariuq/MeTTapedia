@@ -12,7 +12,7 @@ public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 /-!
 # Authored term substrate for FOF Skolemization
 
-This LanguageDef implements the binder-sensitive term work required by
+This LanguageDef.Source implements the binder-sensitive term work required by
 Skolemization: one-binder shifting in the target signature, finite environment
 shifting and lookup, construction of the in-scope universal-variable vector,
 and translation of source terms into the disjoint Skolem signature.
@@ -268,7 +268,7 @@ theorem rewrite_count : rewrites.length = 15 := by decide
 @[simp] theorem rewrite14_exact : rewrites[14] = translateTermsConsRule := by
   rfl
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofSkolemTerm"
   types := TptpFofSkolemLanguageDef.language.types ++ [
     ("TptpFofSkolemTerm:Env" : TypeDecl),
@@ -375,14 +375,14 @@ local macro "certify_skolem_term_row" : tactic =>
       envShiftResult, variablesRequest, variablesResult, lookupRequest,
       lookupResult, translateTermRequest, translateTermResult,
       translateTermsRequest, translateTermsResult, a, v,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
+      LanguageDef.Source.premisePatterns, LanguageDef.Source.patternFvarNames,
+      LanguageDef.Source.patternBinderNames, Pattern.constructorRefs,
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
+      Pattern.isWellScopedListAt, LanguageDef.Source.premiseFvarNames,
+      LanguageDef.Source.premiseForAllParams,
+      LanguageDef.Source.premiseProducedFvarNames,
+      LanguageDef.Source.premiseStepTypeExprs, LanguageDef.Source.premiseLocallyScoped, TypeExpr.baseNames,
       Pattern.zipHead, Pattern.mapHead, Pattern.evalHead])
 
 private theorem constructorLabels_nodup :
@@ -421,7 +421,7 @@ private theorem rewrite14_checked :
     simp [translateTermsConsRule, mkRule, congruence,
       translateTermRequest, translateTermResult, translateTermsRequest,
       translateTermsResult, sourceTermsCons, targetTermsCons, a, v,
-      LanguageDef.patternFvarNames, LanguageDef.premiseFvarNames,
+      LanguageDef.Source.patternFvarNames, LanguageDef.Source.premiseFvarNames,
       Pattern.freeFvarNames]
     rw [← labelsEq, language_constructorLabels]
     simp [TptpFofSkolemLanguageDef.constructorLabels_exact]
@@ -434,8 +434,8 @@ private theorem rewrite14_checked :
     simp [translateTermsConsRule, mkRule, congruence,
       translateTermRequest, translateTermResult, translateTermsRequest,
       translateTermsResult, sourceTermsCons, targetTermsCons, a, v,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseForAllParams]
+      LanguageDef.Source.patternBinderNames, LanguageDef.Source.premisePatterns,
+      LanguageDef.Source.premiseForAllParams]
   have contextAvoidsConstructors :
       RewriteValidationCertificate.contextAvoidsConstructorsCheck language
           translateTermsConsRule = true := by
@@ -464,7 +464,7 @@ private theorem every_rewrite_checked (rewrite : RewriteRule)
   List.all_eq_true.mp rewrites_checked rewrite membership
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
+  apply LanguageDef.Source.validate_eq_nil_of_concreteSyntaxAndRewrites
   case hrewriteValid =>
     intro rewrite membership
     exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check

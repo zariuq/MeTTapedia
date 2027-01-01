@@ -32,7 +32,7 @@ def stopLabel : Stop → String
 
 def stopTerm (stop : Stop) : Pattern := .apply (stopLabel stop) []
 
-def grammar : LanguageDef := {
+def grammar : LanguageDef.Source := {
   name := "transport-chain"
   types := [TypeDecl.plain "Stop"]
   terms := ([.east, .hub, .west] : List Stop).map fun stop =>

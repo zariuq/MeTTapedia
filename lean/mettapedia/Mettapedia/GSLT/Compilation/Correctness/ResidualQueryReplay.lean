@@ -132,14 +132,14 @@ theorem test (sites : Frame) (p : Premise) (safe : avoids k p) :
   | congruence | scopedStep => exact h.child bs next prev tail _ _ _ _ _
   | relationQuery label args =>
     have plain : read? k label = none := safe (label,args.length) List.mem_cons_self
-    simp only [lower,port,plain,RequestInputs.port,Inputs.scope,perform,bodyAnswers,h.external _ plain]
+    simp only [lower,port,plain,RequestInputs.port,Test.ofCall,Inputs.scope,perform,bodyAnswers,h.external _ plain]
     apply List.flatMap_congr
     intro response _
     rcases response with (_ | related) | _ <;> first | rfl | exact tail _ _
   | freshness c =>
     obtain ⟨_,answered,checked⟩ :=
       h.internal (operand sites c.varName) (expression sites c.term) bs
-    simp only [lower,port,read_key,RequestInputs.port,Inputs.scope,← expression_correct,
+    simp only [lower,port,read_key,RequestInputs.port,Test.ofCall,Inputs.scope,← expression_correct,
       ScopedPatterns.nameOperand,perform,inspect,bodyAnswers]
     rw [show key k c.varName = key k (operand sites c.varName).name from rfl, answered,
       show (⟨c.varName,_⟩ : ScopedPatterns.Port) = operand sites c.varName from rfl, checked,
@@ -178,7 +178,7 @@ theorem start (r : RewriteRule) (i : Nat) (safe : ∀ p ∈ r.premises, avoids k
 end Replay
 
 
-theorem rule_at (env : Engine.RelationEnv) (l : LanguageDef) (i : Fin l.rewrites.length) :
+theorem rule_at (env : Engine.RelationEnv) (l : LanguageDef.Source) (i : Fin l.rewrites.length) :
     (translate env l).rules.get i = compile (width l) (l.rewrites.get i) := by
   simp [translate, Vector.get]
   rfl
@@ -186,7 +186,7 @@ theorem rule_at (env : Engine.RelationEnv) (l : LanguageDef) (i : Fin l.rewrites
 /-- Equality of ordered answers including the original rule witness.
 This compares two compiled images and does not assume that a bounded
 assignment search enumerates the whole declarative relation. -/
-theorem enumerate_exact (env : Engine.RelationEnv) (l : LanguageDef)
+theorem enumerate_exact (env : Engine.RelationEnv) (l : LanguageDef.Source)
     (depth : Nat) (s : Pattern) :
     enumerate (translate env l) depth (.inl (.step s)) =
       enumerate (RequestInputs.translate .schematic env l) depth (.inl (.step s)) := by

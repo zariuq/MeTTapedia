@@ -27,7 +27,7 @@ open Mettapedia.GSLT.Compilation.Uniform
 
 abbrev RefStep := Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step
 
-theorem no_equation_at {env : RelationEnv} {l : LanguageDef} {bound : List TypeExpr} {ty : TypeExpr}
+theorem no_equation_at {env : RelationEnv} {l : LanguageDef.Source} {bound : List TypeExpr} {ty : TypeExpr}
     (free : l.isEquationFree = true) {x y : Pattern} :
     ¬ SortedEquationContextStep (engineBasePremises env) l bound ty x y := by
   intro h
@@ -37,7 +37,7 @@ theorem no_equation_at {env : RelationEnv} {l : LanguageDef} {bound : List TypeE
     · cases old <;> simp_all [equations_eq_nil_of_isEquationFree free] <;> contradiction
     · exact False.elim (no_derivedInstance_of_isEquationFree free _ _ (derivedInstance_of_sorted law))
 
-private theorem eq_of_object_eq {env : RelationEnv} {l : LanguageDef} {bound : List TypeExpr} {ty : TypeExpr}
+private theorem eq_of_object_eq {env : RelationEnv} {l : LanguageDef.Source} {bound : List TypeExpr} {ty : TypeExpr}
     (free : l.isEquationFree = true) {s t : ObjectTerm l bound ty}
     (e : (objectEquations (engineBasePremises env) l bound ty).r s t) : s = t := by
   induction e with
@@ -46,7 +46,7 @@ private theorem eq_of_object_eq {env : RelationEnv} {l : LanguageDef} {bound : L
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ h g => exact h.trans g
 
-private theorem paths {env : RelationEnv} {l : LanguageDef} {bound : List TypeExpr} {ty : TypeExpr}
+private theorem paths {env : RelationEnv} {l : LanguageDef.Source} {bound : List TypeExpr} {ty : TypeExpr}
     (free : l.isEquationFree = true)
     (steps : ∀ {s t : Pattern}, OpenPatternWellSorted l FreeTypeContext.empty bound ty s →
       (RefStep env l s t ↔ SortedStep (engineBasePremises env) l FreeTypeContext.empty bound ty s t))

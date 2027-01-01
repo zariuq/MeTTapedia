@@ -32,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.NamedFreeContext
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.OpenReification
 
 /-- A successful constructor search, with its actual authored row retained. -/
-structure CompiledRow (language : LanguageDef) (equation : Equation)
+structure CompiledRow (language : LanguageDef.Source) (equation : Equation)
     (sort : TypeExpr) where
   premiseFree : equation.premises = []
   noBindingMetadata : equation.bindings = none
@@ -42,7 +42,7 @@ structure CompiledRow (language : LanguageDef) (equation : Equation)
   rightAccepted : reifyOpen? language equation.typeContext equation.right sort = some right
 
 /-- Reify both declared sides, without inventing a sort or ignoring premises. -/
-def compile? (language : LanguageDef) (equation : Equation) (sort : TypeExpr) :
+def compile? (language : LanguageDef.Source) (equation : Equation) (sort : TypeExpr) :
     Option (CompiledRow language equation sort) :=
   if premiseFree : equation.premises = [] then
     if noBindingMetadata : equation.bindings = none then
@@ -59,7 +59,7 @@ def compile? (language : LanguageDef) (equation : Equation) (sort : TypeExpr) :
 
 namespace CompiledRow
 
-variable {language : LanguageDef} {equation : Equation} {sort : TypeExpr}
+variable {language : LanguageDef.Source} {equation : Equation} {sort : TypeExpr}
 
 /-- The left side reads back with the original schema-variable names. -/
 theorem left_named (row : CompiledRow language equation sort) :
@@ -106,7 +106,7 @@ open Mettapedia.GSLT.LanguageDef.MultiSortedClone
 /-- The source arrows are actual intrinsic terms over the declaration-derived
 signature. Identities and composition are the existing variable/substitution
 operations, including substitution below declared binders. -/
-abbrev rawClone (language : LanguageDef) :=
+abbrev rawClone (language : LanguageDef.Source) :=
   (BindingCloneAlgebra.terms (signatureOf language)).substitution.toClone
 
 def leftArrow (row : CompiledRow language equation sort) :

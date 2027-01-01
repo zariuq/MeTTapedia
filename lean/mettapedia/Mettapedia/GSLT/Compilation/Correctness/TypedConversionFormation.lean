@@ -157,7 +157,7 @@ theorem sortedSequence {Γ locals before ports ds} (ws : List (Tree I))
 termination_by structural ws
 end
 
-theorem Law.sorted {notationLanguage l lang : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+theorem Law.sorted {notationLanguage l lang : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
     {v : Visit notationLanguage R} {side : Orientation} {Γ s t d env} {S : Sites lang}
     {gs : List (Tree S.Site)} (ok : Law.Source v side .all judge Γ s t d env S T gs) :
     Sorted judge Γ (Tree.replies gs) (Tree.obligations gs) := by

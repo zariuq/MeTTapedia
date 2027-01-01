@@ -12,7 +12,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- TinyML core smoke subset for Lean->Rust loop testing.
     This intentionally avoids higher-order/eval forms that current macro
     ingestion cannot yet reconstruct from generic export text. -/
-def tinyMLSmoke : LanguageDef := {
+def tinyMLSmoke : LanguageDef.Source := {
   name := "TinyMLSmoke",
   types := ["Expr", "Val"],
   terms := [

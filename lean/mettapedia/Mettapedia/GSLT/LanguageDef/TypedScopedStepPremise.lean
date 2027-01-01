@@ -25,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-- A premise is sorted by the exact authored grammar at both endpoints. -/
-def HasType (language : LanguageDef) (free : FreeTypeContext)
+def HasType (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (premise : ScopedStepPremise) : Prop :=
   WellSorted.HasType language free (premise.binders ++ ambient)
       premise.source premise.resultType ∧
@@ -33,7 +33,7 @@ def HasType (language : LanguageDef) (free : FreeTypeContext)
       premise.target premise.resultType
 
 /-- Admission checks each endpoint in the same local extension. -/
-def check (language : LanguageDef) (free : FreeTypeContext)
+def check (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (premise : ScopedStepPremise) : Bool :=
   WellSorted.checkHasType language free
       (premise.binders ++ ambient) premise.source premise.resultType &&
@@ -41,7 +41,7 @@ def check (language : LanguageDef) (free : FreeTypeContext)
       (premise.binders ++ ambient) premise.target premise.resultType
 
 /-- Successful executable admission supplies the exact two typed endpoints. -/
-theorem check_sound {language : LanguageDef} {free : FreeTypeContext}
+theorem check_sound {language : LanguageDef.Source} {free : FreeTypeContext}
     {ambient : List TypeExpr} {premise : ScopedStepPremise}
     (checked : check language free ambient premise = true) :
     HasType language free ambient premise := by
@@ -51,7 +51,7 @@ theorem check_sound {language : LanguageDef} {free : FreeTypeContext}
 
 /-- Sorted admission rules out local indices that escape the declared
 premise context. -/
-theorem HasType.isWellScopedAt {language : LanguageDef}
+theorem HasType.isWellScopedAt {language : LanguageDef.Source}
     {free : FreeTypeContext} {ambient : List TypeExpr}
     {premise : ScopedStepPremise}
     (typed : HasType language free ambient premise) :
@@ -64,7 +64,7 @@ theorem HasType.isWellScopedAt {language : LanguageDef}
 /-- A typed ambient de Bruijn substitution acts below every declared local
 binder while preserving both authored endpoint sorts. -/
 theorem HasType.mapBound
-    {language : LanguageDef} {free : FreeTypeContext}
+    {language : LanguageDef.Source} {free : FreeTypeContext}
     {source target : List TypeExpr}
     (assignment : WellSorted.TypedBoundAssignment language free source target)
     {premise : ScopedStepPremise}
@@ -88,7 +88,7 @@ theorem HasType.mapBound
 
 /-- The root constructor recovers the old two-endpoint typing obligation
 without introducing local binders. -/
-theorem root_hasType_iff (language : LanguageDef) (free : FreeTypeContext)
+theorem root_hasType_iff (language : LanguageDef.Source) (free : FreeTypeContext)
     (ambient : List TypeExpr) (resultType : TypeExpr)
     (source target : Pattern) :
     HasType language free ambient
@@ -110,7 +110,7 @@ def substituteFree
 
 /-- Both endpoints remain sorted under a typed schema substitution. -/
 theorem HasType.substituteFree
-    {language : LanguageDef} {source target : FreeTypeContext}
+    {language : LanguageDef.Source} {source target : FreeTypeContext}
     {ambient : List TypeExpr} {premise : ScopedStepPremise}
     (assignment : TypedAssignment language source target ambient)
     (typed : HasType language source ambient premise) :

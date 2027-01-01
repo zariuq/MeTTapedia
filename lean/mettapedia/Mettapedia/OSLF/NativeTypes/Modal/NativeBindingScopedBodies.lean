@@ -28,7 +28,7 @@ open CurriedBindingLanguage BindingSemanticAdmission
 open IntrinsicScopedConditionalPresheaf MultiBinderPresheaf
 open BindingSubstitutionAlgebra
 
-variable {language : LanguageDef}
+variable {language : LanguageDef.Source}
 
 theorem print_scoped_substitution {source target : List String}
     (substitution : Sub (signature language) source target) (scope : List String)

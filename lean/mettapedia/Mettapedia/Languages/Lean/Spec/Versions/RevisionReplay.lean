@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Languages.Lean.Spec.Versions.RevisionCheck
+public import Mettapedia.Languages.Lean.Spec.Versions.MarkedSearch
 
 /-!
 # Replay of a revised history in the common term fragment
@@ -113,7 +114,7 @@ theorem simultaneous_sound (laws : ∀ df ∈ eqL, t.equations df)
       obtain ⟨⟨⟨⟨⟨a,b⟩,c⟩,v⟩,_⟩,_⟩ := checked d m
       exact ⟨levelWF_of_B a,levelWF_of_B b,c,v⟩,
     fun d m => typed laws (checked d m).1.2,
-    fun d m => typed (fun df mem => grows.laws (laws df mem)) (checked d m).2⟩
+    fun d m => Marked.checked (fun df mem => grows.laws (laws df mem)) (checked d m).2⟩
 
 inductive Event
   | constant (ci : ConstInfo)

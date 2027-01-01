@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
 # Authored calculus extension
 
 `CalculusLanguageDef` is the canonical flat language object obtained by
-extending an ordinary `LanguageDef` with an authored proof calculus.  The
+extending an ordinary `LanguageDef.Source` with an authored proof calculus.  The
 operation is conservative on the object language by projection, but it is not
 semantically inert:
 
@@ -50,11 +50,11 @@ namespace CalculusAuthoringGSLT
 /-- Regard one calculus-authoring GSLT as a base-independent flat layer over
 exact five-field language definitions. -/
 def authoringLayer (system : CalculusAuthoringGSLT) :
-    FreeDocumentLayer LanguageDef :=
-  FreeDocumentLayer.constant LanguageDef system
+    FreeDocumentLayer LanguageDef.Source :=
+  FreeDocumentLayer.constant LanguageDef.Source system
 
 /-- Forget only the flat generator boundary at the ordinary coGSLT interface. -/
-def toLayer (system : CalculusAuthoringGSLT) : CoGSLTLayer LanguageDef :=
+def toLayer (system : CalculusAuthoringGSLT) : CoGSLTLayer LanguageDef.Source :=
   system.authoringLayer.toCoGSLTLayer
 
 end CalculusAuthoringGSLT
@@ -67,36 +67,36 @@ def canonicalCalculusAuthoringGSLT : CalculusAuthoringGSLT :=
 /-- Forgetting the canonical generator boundary yields exactly the general
 compositional extension interface. -/
 @[simp] theorem canonicalCalculusAuthoringGSLT_toCompositionalElaboration
-    (language : LanguageDef) :
+    (language : LanguageDef.Source) :
     canonicalCalculusAuthoringGSLT.toCompositionalElaboration =
       calculusLayer.system language :=
   rfl
 
-@[simp] theorem canonicalCalculusAuthoringGSLT_source (language : LanguageDef) :
+@[simp] theorem canonicalCalculusAuthoringGSLT_source (language : LanguageDef.Source) :
     canonicalCalculusAuthoringGSLT.toLayer.sourceGSLT language =
       calculusSyntaxGSLT :=
   rfl
 
 @[simp] theorem canonicalCalculusAuthoringGSLT_elaborate
-    (language : LanguageDef) (source : CalculusSyntax) :
+    (language : LanguageDef.Source) (source : CalculusSyntax) :
     canonicalCalculusAuthoringGSLT.toLayer.elaborate language source =
       elaborate source :=
   rfl
 
 @[simp] theorem canonicalCalculusAuthoringGSLT_quote
-    (language : LanguageDef) (calculus : ProofCalculus) :
+    (language : LanguageDef.Source) (calculus : ProofCalculus) :
     canonicalCalculusAuthoringGSLT.toLayer.quote language calculus = quote calculus :=
   rfl
 
 /-- Elaborate an authored calculus document and attach it to an unchanged
 five-field object-language definition. -/
-def elaborateDefinition? (language : LanguageDef) (source : CalculusSyntax) :
+def elaborateDefinition? (language : LanguageDef.Source) (source : CalculusSyntax) :
     Option CalculusLanguageDef :=
   (elaborate source).map (CalculusLanguageDef.extend language)
 
 /-- Canonical calculus syntax elaborates to the named conservative extension
 object. -/
-@[simp] theorem elaborateDefinition?_quote (language : LanguageDef)
+@[simp] theorem elaborateDefinition?_quote (language : LanguageDef.Source)
     (calculus : ProofCalculus) :
     elaborateDefinition? language (quote calculus) =
       some (CalculusLanguageDef.extend language calculus) := by
@@ -118,7 +118,7 @@ of the authored calculus GSLT. -/
 definition, including its unchanged five-field base. -/
 @[simp] theorem elaborateDefinition?_authoredSource
     (definition : CalculusLanguageDef) :
-    elaborateDefinition? definition.toLanguageDef (authoredSource definition) =
+    elaborateDefinition? definition.toSource (authoredSource definition) =
       some definition := by
   simp [elaborateDefinition?, authoredSource]
 
@@ -127,16 +127,16 @@ their calculus is the elaboration of a term of `calculusSyntaxGSLT`, while
 projection recovers the exact object language. -/
 theorem authored_grounding (definition : CalculusLanguageDef) :
     elaborate (authoredSource definition) = some definition.toCalculus ∧
-      CalculusLanguageDef.extend definition.toLanguageDef
+      CalculusLanguageDef.extend definition.toSource
           definition.toCalculus = definition :=
   ⟨elaborate_authoredSource definition, CalculusLanguageDef.extend_eta definition⟩
 
 /-- Successful elaboration cannot alter the object-language base. -/
 theorem erase_of_elaborateDefinition?_eq_some
-    {language : LanguageDef} {source : CalculusSyntax}
+    {language : LanguageDef.Source} {source : CalculusSyntax}
     {definition : CalculusLanguageDef}
     (elaborated : elaborateDefinition? language source = some definition) :
-    definition.toLanguageDef = language := by
+    definition.toSource = language := by
   unfold elaborateDefinition? at elaborated
   cases result : elaborate source with
   | none => simp [result] at elaborated
@@ -148,7 +148,7 @@ theorem erase_of_elaborateDefinition?_eq_some
 /-- Successful attachment contains exactly the calculus denoted by the
 authored document. -/
 theorem calculus_of_elaborateDefinition?_eq_some
-    {language : LanguageDef} {source : CalculusSyntax}
+    {language : LanguageDef.Source} {source : CalculusSyntax}
     {definition : CalculusLanguageDef}
     (elaborated : elaborateDefinition? language source = some definition) :
     elaborate source = some definition.toCalculus := by
@@ -163,13 +163,13 @@ theorem calculus_of_elaborateDefinition?_eq_some
 /-- Object-language observations lifted through erasure are definitionally
 conservative. -/
 theorem baseObservation_conservative {Observation : Type*}
-    (observe : LanguageDef → Observation) (definition : CalculusLanguageDef) :
-    observe (CalculusLanguageDef.extend definition.toLanguageDef
-      definition.toCalculus).toLanguageDef = observe definition.toLanguageDef :=
+    (observe : LanguageDef.Source → Observation) (definition : CalculusLanguageDef) :
+    observe (CalculusLanguageDef.extend definition.toSource
+      definition.toCalculus).toSource = observe definition.toSource :=
   rfl
 
 /-- Equated authored documents elaborate to the same conservative extension. -/
-theorem elaborateDefinition?_eq_of_equation (language : LanguageDef)
+theorem elaborateDefinition?_eq_of_equation (language : LanguageDef.Source)
     {source target : CalculusSyntax}
     (equivalent : calculusSyntaxGSLT.Equiv source target) :
     elaborateDefinition? language source =
@@ -179,7 +179,7 @@ theorem elaborateDefinition?_eq_of_equation (language : LanguageDef)
 
 /-- An authored syntax rewrite cannot change the conservative extension it
 denotes. -/
-theorem elaborateDefinition?_eq_of_rewrite (language : LanguageDef)
+theorem elaborateDefinition?_eq_of_rewrite (language : LanguageDef.Source)
     {source target : CalculusSyntax}
     (step : calculusSyntaxGSLT.Step source target) :
     elaborateDefinition? language source =
@@ -188,13 +188,13 @@ theorem elaborateDefinition?_eq_of_rewrite (language : LanguageDef)
   rw [elaborate_rewrite step]
 
 /-- Elaborate and then run the contextual admission check. -/
-def admit? (language : LanguageDef) (source : CalculusSyntax) :
+def admit? (language : LanguageDef.Source) (source : CalculusSyntax) :
     Option ValidatedCalculusLanguageDef := do
   let definition ← elaborateDefinition? language source
   definition.validate?
 
 /-- Admission is invariant under authored equations. -/
-theorem admit?_eq_of_equation (language : LanguageDef)
+theorem admit?_eq_of_equation (language : LanguageDef.Source)
     {source target : CalculusSyntax}
     (equivalent : calculusSyntaxGSLT.Equiv source target) :
     admit? language source = admit? language target := by
@@ -202,7 +202,7 @@ theorem admit?_eq_of_equation (language : LanguageDef)
   rw [elaborateDefinition?_eq_of_equation language equivalent]
 
 /-- Admission is invariant under authored syntax rewrites. -/
-theorem admit?_eq_of_rewrite (language : LanguageDef)
+theorem admit?_eq_of_rewrite (language : LanguageDef.Source)
     {source target : CalculusSyntax}
     (step : calculusSyntaxGSLT.Step source target) :
     admit? language source = admit? language target := by
@@ -211,10 +211,10 @@ theorem admit?_eq_of_rewrite (language : LanguageDef)
 
 /-- A successfully admitted authored definition still has the exact base with
 which admission began. -/
-theorem admitted_erase_eq {language : LanguageDef} {source : CalculusSyntax}
+theorem admitted_erase_eq {language : LanguageDef.Source} {source : CalculusSyntax}
     {checked : ValidatedCalculusLanguageDef}
     (admitted : admit? language source = some checked) :
-    checked.1.toLanguageDef = language := by
+    checked.1.toSource = language := by
   unfold admit? at admitted
   change (elaborateDefinition? language source).bind
       CalculusLanguageDef.validate? = some checked at admitted
@@ -228,7 +228,7 @@ theorem admitted_erase_eq {language : LanguageDef} {source : CalculusSyntax}
   · simp at validated
 
 /-- Successful admission also retains the exact elaborated calculus. -/
-theorem admitted_calculus_eq {language : LanguageDef}
+theorem admitted_calculus_eq {language : LanguageDef.Source}
     {source : CalculusSyntax} {checked : ValidatedCalculusLanguageDef}
     (admitted : admit? language source = some checked) :
     elaborate source = some checked.1.toCalculus := by
@@ -248,11 +248,11 @@ theorem admitted_calculus_eq {language : LanguageDef}
 calculus preserves its exact five-field base, retains exactly the calculus
 denoted by the source GSLT, and reduces derivability to reachability in the
 derived proof-search GSLT. -/
-theorem admitted_source_adequacy {language : LanguageDef}
+theorem admitted_source_adequacy {language : LanguageDef.Source}
     {source : CalculusSyntax} {checked : ValidatedCalculusLanguageDef}
     (admitted : admit? language source = some checked)
     (goals : GoalState) :
-    checked.1.toLanguageDef = language ∧
+    checked.1.toSource = language ∧
       elaborate source = some checked.1.toCalculus ∧
       (Nonempty (DerivationList checked goals) ↔
         (proofSearchGSLT checked).MultiStep goals []) :=
@@ -264,7 +264,7 @@ theorem admitted_source_adequacy {language : LanguageDef}
 /-- A proof calculus admitted over one exact five-field language definition.
 This is the contextual fibre of the existing `ValidatedCalculusLanguageDef`,
 not a second language representation. -/
-abbrev AdmittedCalculusAt (language : LanguageDef) :=
+abbrev AdmittedCalculusAt (language : LanguageDef.Source) :=
   { calculus : ProofCalculus //
     (CalculusLanguageDef.extend language calculus).isValid = true }
 
@@ -272,16 +272,16 @@ namespace AdmittedCalculusAt
 
 /-- Flatten one point of the admitted calculus fibre into the checked language
 object consumed by the generic inference checker. -/
-def checked (language : LanguageDef) (calculus : AdmittedCalculusAt language) :
+def checked (language : LanguageDef.Source) (calculus : AdmittedCalculusAt language) :
     ValidatedCalculusLanguageDef :=
   ⟨CalculusLanguageDef.extend language calculus.1, calculus.2⟩
 
-@[simp] theorem checked_language (language : LanguageDef)
+@[simp] theorem checked_language (language : LanguageDef.Source)
     (calculus : AdmittedCalculusAt language) :
-    (calculus.checked language).1.toLanguageDef = language :=
+    (calculus.checked language).1.toSource = language :=
   rfl
 
-@[simp] theorem checked_calculus (language : LanguageDef)
+@[simp] theorem checked_calculus (language : LanguageDef.Source)
     (calculus : AdmittedCalculusAt language) :
     (calculus.checked language).1.toCalculus = calculus.1 :=
   rfl
@@ -291,7 +291,7 @@ end AdmittedCalculusAt
 /-- Elaborate an authored calculus and retain it exactly when contextual
 admission succeeds.  The gate is the existing `CalculusLanguageDef.isValid`; this
 definition merely exposes its dependent fibre. -/
-def admitCalculus? (language : LanguageDef) (source : CalculusSyntax) :
+def admitCalculus? (language : LanguageDef.Source) (source : CalculusSyntax) :
     Option (AdmittedCalculusAt language) := do
   let calculus ← elaborate source
   if valid : (CalculusLanguageDef.extend language calculus).isValid = true then
@@ -299,7 +299,7 @@ def admitCalculus? (language : LanguageDef) (source : CalculusSyntax) :
   else
     none
 
-@[simp] theorem admitCalculus?_quote (language : LanguageDef)
+@[simp] theorem admitCalculus?_quote (language : LanguageDef.Source)
     (calculus : AdmittedCalculusAt language) :
     admitCalculus? language (quote calculus.1) = some calculus := by
   cases calculus with
@@ -309,7 +309,7 @@ def admitCalculus? (language : LanguageDef) (source : CalculusSyntax) :
 /-- The dependent admission layer and the established checker gate are the
 same computation.  Mapping a fibre point back to `ValidatedCalculusLanguageDef`
 recovers `admit?` exactly. -/
-theorem admit?_eq_map_admitCalculus? (language : LanguageDef)
+theorem admit?_eq_map_admitCalculus? (language : LanguageDef.Source)
     (source : CalculusSyntax) :
     admit? language source =
       (admitCalculus? language source).map
@@ -328,7 +328,7 @@ theorem admit?_eq_map_admitCalculus? (language : LanguageDef)
 /-- Contextual admission itself is a coGSLT layer.  Its authored terms are
 the same calculus-declaration terms; only the fibre is restricted to
 admitted payloads. -/
-def calculusAdmissionLayer : CoGSLTLayer LanguageDef where
+def calculusAdmissionLayer : CoGSLTLayer LanguageDef.Source where
   Fiber := AdmittedCalculusAt
   sourceGSLT := fun _ => calculusSyntaxGSLT
   elaborate := admitCalculus?
@@ -369,7 +369,7 @@ def proofSearchRealization :
 
 /-- The realization's certificate, pointwise: compiled proof search accepts
 exactly the derivable ordered goal lists. -/
-theorem proofSearchRealization_adequate (language : LanguageDef)
+theorem proofSearchRealization_adequate (language : LanguageDef.Source)
     (calculus : AdmittedCalculusAt language) (goals : GoalState) :
     proofSearchRealization.compile language calculus goals ↔
       Nonempty (DerivationList (calculus.checked language) goals) := by
@@ -378,8 +378,8 @@ theorem proofSearchRealization_adequate (language : LanguageDef)
 
 /-! ## Positive and negative canaries -/
 
-def canaryLanguage : LanguageDef :=
-  LanguageDef.empty "calculus-extension-canary"
+def canaryLanguage : LanguageDef.Source :=
+  LanguageDef.Source.empty "calculus-extension-canary"
 
 def canaryJudgment : JudgmentDecl := ⟨"Provable", 0⟩
 
@@ -397,13 +397,13 @@ private def canarySource : CalculusSyntax := quote canaryCalculus
 theorem canaryValid :
     (CalculusLanguageDef.extend canaryLanguage canaryCalculus).isValid = true := by
   have languageValid : canaryLanguage.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [canaryLanguage, LanguageDef.empty, LanguageDef.typeNames]
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [canaryLanguage, LanguageDef.Source.empty, LanguageDef.Source.typeNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp only [CalculusLanguageDef.extend]
   rw [languageValid]
   simp [canaryCalculus, canaryJudgment, canaryRule,
-    canaryLanguage, LanguageDef.empty,
+    canaryLanguage, LanguageDef.Source.empty,
     CalculusLanguageDef.ruleIds, CalculusLanguageDef.judgmentSignatureValid,
     CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.conversionDeclarationValid,
     CalculusLanguageDef.lookupJudgment?, RuleSchema.isValidIn,
@@ -466,12 +466,12 @@ def undeclaredCalculus : ProofCalculus :=
 private theorem undeclaredInvalid :
     (CalculusLanguageDef.extend canaryLanguage undeclaredCalculus).isValid = false := by
   have languageValid : canaryLanguage.validate = [] := by
-    apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-      simp [canaryLanguage, LanguageDef.empty, LanguageDef.typeNames]
+    apply LanguageDef.Source.validate_eq_nil_of_constructorOnly <;>
+      simp [canaryLanguage, LanguageDef.Source.empty, LanguageDef.Source.typeNames]
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp only [CalculusLanguageDef.extend]
   rw [languageValid]
-  simp [undeclaredCalculus, canaryRule, canaryLanguage, LanguageDef.empty,
+  simp [undeclaredCalculus, canaryRule, canaryLanguage, LanguageDef.Source.empty,
     CalculusLanguageDef.ruleIds, CalculusLanguageDef.judgmentSignatureValid,
     CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.lookupJudgment?,
     CalculusLanguageDef.judgmentSchemaValid, RuleSchema.isValidIn,

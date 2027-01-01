@@ -85,7 +85,7 @@ theorem quotientSort_class_exact (profile : Profile S) (system : EquationSystem 
 /-- Checking the original authored equation package earns the sort readout
 for all terms of its generated finite display signature, at every depth. -/
 theorem source_checked_display_sort
-    (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef)
+    (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.Source)
     (profile : Profile (Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.signature language))
     (checked : checkStableLanguage? language profile = some true)
     (valuation : Nat → HSort)

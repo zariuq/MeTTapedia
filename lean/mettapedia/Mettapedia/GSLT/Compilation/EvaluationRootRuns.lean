@@ -21,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)
 
 section Runs
-variable {m : Machine} {n : Layout} {target : LanguageDef} {sort : String}
+variable {m : Machine} {n : Layout} {target : LanguageDef.Source} {sort : String}
 variable (checked : check m n target sort = true) (guestEnv targetEnv : RelationEnv)
 variable {start : Pattern} (ground : Ground (alphabet m.language sort) start)
 

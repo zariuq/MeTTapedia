@@ -394,7 +394,7 @@ empty list is also a common suffix of that availability and is too small to
 justify the same dependency.  Greatestness, not just commonness, is therefore
 the sharp hypothesis of the rebasing theorem below. -/
 theorem fvarSafeAt_commonSuffix_not_enough
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {name : String} {type binder : TypeExpr}
     (lookup : free name = some type)
     (profile : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile)
@@ -1141,7 +1141,7 @@ theorem boundaryLeafSemanticSafeAt
 /-- Reindex a support-safe constructor spine along equality of its complete
 parameter profile.  The argument syntax and bound context do not move. -/
 private theorem reindexArgumentsSafeAtParameters
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {arguments : List Pattern}
     {firstParameters secondParameters : List TermParam}
     (parametersEquality : firstParameters = secondParameters)
@@ -1249,7 +1249,7 @@ type index changes.  The pattern, binder context, and support observation are
 held fixed; after eliminating the type equality, proof irrelevance accounts
 for the remaining choice of typing derivation. -/
 private theorem reflectiveSupportSafeAt_castType
-    {language : LanguageDef} {free : WellSorted.FreeTypeContext}
+    {language : LanguageDef.Source} {free : WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {pattern : Pattern}
     {sourceType targetType : TypeExpr}
     {sourceTyped : WellSorted.HasType language free bound pattern sourceType}

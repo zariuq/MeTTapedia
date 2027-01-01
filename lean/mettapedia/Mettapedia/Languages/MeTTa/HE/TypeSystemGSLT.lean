@@ -342,16 +342,16 @@ abbrev definition : CalculusLanguageDef :=
         consistentExact, consistentDynamicLeft, consistentDynamicRight,
         consistentTopRight ] }
 
-abbrev language : LanguageDef := definition.toLanguageDef
+abbrev language : LanguageDef.Source := definition.toSource
 abbrev calculus : InferenceExtension.ProofCalculus := definition.toCalculus
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly language <;>
-    simp [termType, termConstructor, LanguageDef.typeNames, TypeDecl.plain,
+  apply LanguageDef.Source.validate_eq_nil_of_constructorOnly language <;>
+    simp [termType, termConstructor, LanguageDef.Source.typeNames, TypeDecl.plain,
       TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem definition_valid : definition.isValid = true := by
-  have hvalidate : definition.toLanguageDef.validate = [] := by
+  have hvalidate : definition.toSource.validate = [] := by
     simpa [definition] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [hvalidate]

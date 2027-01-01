@@ -220,7 +220,7 @@ def lowerRule? (source : Rewrite) : Option RewriteRule := do
 
 def rows : List Rewrite := (graphSource.rewrites.drop 40).take 11
 def rules : List RewriteRule := (rows.mapM lowerRule?).get (by rfl)
-def language : LanguageDef :=
+def language : LanguageDef.Source :=
   { name := "PlainBnfAuthoredLexicalMatcherInhabitation",
     types := [], terms := [], equations := [], rewrites := rules }
 

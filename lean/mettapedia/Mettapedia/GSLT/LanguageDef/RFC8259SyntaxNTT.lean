@@ -59,7 +59,7 @@ open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nonterminal)
 /-- Complete in-memory RFC 8259 lossless syntax language.  Terminals and
 nonterminals are retained in authored order; lexical class meanings remain in
 the separate parser profile. -/
-def rfc8259Syntax : LanguageDef := {
+def rfc8259Syntax : LanguageDef.Source := {
   name := "RFC8259JsonSyntaxV1"
   types := [
     "JsonText", "JsonWs", "JsonWsChar", "JsonValue", "JsonObject",
@@ -1036,7 +1036,7 @@ theorem compiledSyntaxRules_action_shape
 /-- Negative control: deleting an authored production changes the compiler
 result.  The compiler cannot recognize the presentation by name and return a
 fixed RFC 8259 parser. -/
-def missingTextRuleMutation : LanguageDef :=
+def missingTextRuleMutation : LanguageDef.Source :=
   { rfc8259Syntax with terms := rfc8259Syntax.terms.drop 1 }
 
 theorem missing_text_rule_changes_compilation :

@@ -64,14 +64,14 @@ def IsCongruenceRow (rule : RewriteRule) (constructor : String)
       rule.right = .apply constructor ((before ++ target :: after).map .fvar)
 
 /-- A language whose rows are premise-free root rows or congruence rows. -/
-def RowPresented (language : LanguageDef) : Prop :=
+def RowPresented (language : LanguageDef.Source) : Prop :=
   ∀ rule ∈ language.rewrites, rule.premises = [] ∨
     ∃ constructor beforeCount afterCount,
       IsCongruenceRow rule constructor beforeCount afterCount
 
 /-- Contexts whose every frame is an argument position carrying a congruence
 row of the language. -/
-inductive RowContext (language : LanguageDef) : OneHoleContext → Prop where
+inductive RowContext (language : LanguageDef.Source) : OneHoleContext → Prop where
   | hole : RowContext language .hole
   | frame {constructor : String} {before after : List Pattern} {inner : OneHoleContext}
       (rule : RewriteRule) (member : rule ∈ language.rewrites)
@@ -79,7 +79,7 @@ inductive RowContext (language : LanguageDef) : OneHoleContext → Prop where
       RowContext language inner → RowContext language (.apply constructor before inner after)
 
 /-- Root steps of the language's bubble at the holes of row contexts. -/
-def RowStep (language : LanguageDef) (source target : Pattern) : Prop :=
+def RowStep (language : LanguageDef.Source) (source target : Pattern) : Prop :=
   ∃ context redex contractum, RowContext language context ∧
     languageBubble language redex contractum ∧
       context.fill redex = source ∧ context.fill contractum = target
@@ -98,7 +98,7 @@ private theorem applyRow {rule : RewriteRule} {constructor : String}
     {before after : List String} {source target : String}
     (left : rule.left = .apply constructor ((before ++ source :: after).map .fvar))
     (right : rule.right = .apply constructor ((before ++ target :: after).map .fvar))
-    (language : LanguageDef) (bindings : Bindings) :
+    (language : LanguageDef.Source) (bindings : Bindings) :
     applyBindingsForRule language rule bindings =
       .apply constructor (((before ++ target :: after).map .fvar).map
         (applyBindings bindings)) := by
@@ -176,7 +176,7 @@ private theorem applyRight {bindings : Bindings} {before after : List String}
 /-! ## The engine is the row closure of the bubble -/
 
 /-- A premise-free root step of the bubble is a step of the engine. -/
-private theorem step_of_bubble {base : BasePremiseEvaluator} {language : LanguageDef}
+private theorem step_of_bubble {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {redex contractum : Pattern} (bubble : languageBubble language redex contractum) :
     Step base language redex contractum := by
   simp only [languageBubble, rewriteStep, List.mem_flatMap] at bubble
@@ -193,7 +193,7 @@ private theorem step_of_bubble {base : BasePremiseEvaluator} {language : Languag
   · simp at applied
 
 /-- **Every row step is a step of the engine.** -/
-theorem step_of_rowStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem step_of_rowStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     {source target : Pattern} (stepped : RowStep language source target) :
     Step base language source target := by
   obtain ⟨context, redex, contractum, rowContext, bubble, rfl, rfl⟩ := stepped
@@ -240,7 +240,7 @@ theorem step_of_rowStep {base : BasePremiseEvaluator} {language : LanguageDef}
         exact (initialNames pair.1).mp (List.mem_map_of_mem pairMember)
 
 /-- **Every step of the engine of a row-presented language is a row step.** -/
-theorem rowStep_of_stepAt {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem rowStep_of_stepAt {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (presented : RowPresented language) :
     ∀ fuel source target, StepAt base language fuel source target →
       RowStep language source target := by
@@ -329,7 +329,7 @@ theorem rowStep_of_stepAt {base : BasePremiseEvaluator} {language : LanguageDef}
 
 /-- **The engine of a row-presented language is the row closure of its
 bubble.** -/
-theorem step_iff_rowStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem step_iff_rowStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (presented : RowPresented language) {source target : Pattern} :
     Step base language source target ↔ RowStep language source target :=
   ⟨fun ⟨fuel, stepped⟩ => rowStep_of_stepAt presented fuel source target stepped,
@@ -337,14 +337,14 @@ theorem step_iff_rowStep {base : BasePremiseEvaluator} {language : LanguageDef}
 
 /-- The engine's ordered results at some fuel are the row closure of the
 bubble. -/
-theorem rewriteAt_iff_rowStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem rewriteAt_iff_rowStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (presented : RowPresented language) {source target : Pattern} :
     (∃ fuel, target ∈ rewriteAt base language fuel source) ↔
       RowStep language source target :=
   exists_mem_rewriteAt_iff_step.trans (step_iff_rowStep presented)
 
 /-- Conversion of the engine is conversion of the row closure. -/
-theorem eqvGen_step_eq_rowStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem eqvGen_step_eq_rowStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (presented : RowPresented language) :
     EqvGen (Step base language) = EqvGen (RowStep language) := by
   have same : Step base language = RowStep language :=
@@ -355,7 +355,7 @@ theorem eqvGen_step_eq_rowStep {base : BasePremiseEvaluator} {language : Languag
 
 /-- Every application of the term carries congruence rows at every argument
 position; leaves are metavariables and bound variables. -/
-inductive RowCovered (language : LanguageDef) : Pattern → Prop where
+inductive RowCovered (language : LanguageDef.Source) : Pattern → Prop where
   | fvar (name : String) : RowCovered language (.fvar name)
   | bvar (index : Nat) : RowCovered language (.bvar index)
   | apply {constructor : String} {arguments : List Pattern}
@@ -366,7 +366,7 @@ inductive RowCovered (language : LanguageDef) : Pattern → Prop where
       RowCovered language (.apply constructor arguments)
 
 /-- Every context of a covered term is a row context. -/
-theorem rowContext_of_covered {language : LanguageDef} :
+theorem rowContext_of_covered {language : LanguageDef.Source} :
     ∀ (context : OneHoleContext) {pattern : Pattern},
       RowCovered language (context.fill pattern) → RowContext language context
   | .hole, _, _ => .hole
@@ -389,7 +389,7 @@ theorem rowContext_of_covered {language : LanguageDef} :
 a term whose every application carries congruence rows at every argument
 position, a step of the engine of a row-presented language is exactly a step
 of the bubble at some position. -/
-theorem step_iff_patternStep {base : BasePremiseEvaluator} {language : LanguageDef}
+theorem step_iff_patternStep {base : BasePremiseEvaluator} {language : LanguageDef.Source}
     (presented : RowPresented language) {source target : Pattern}
     (covered : RowCovered language source) :
     Step base language source target ↔
@@ -420,7 +420,7 @@ def rightRow : RewriteRule :=
     left := .apply "pair" [.fvar "z", .fvar "x"], right := .apply "pair" [.fvar "z", .fvar "y"] }
 
 /-- Constants `a`, `b` and pairs over one sort, with the given rows. -/
-def pairs (rows : List RewriteRule) : LanguageDef where
+def pairs (rows : List RewriteRule) : LanguageDef.Source where
   name := "pairs"
   types := [TypeDecl.plain "S"]
   terms := [{ label := "a", category := "S", params := [], syntaxPattern := [] },
@@ -431,7 +431,7 @@ def pairs (rows : List RewriteRule) : LanguageDef where
   rewrites := rows
 
 /-- Rows at both positions of a pair. -/
-abbrev pairLanguage : LanguageDef := pairs [rootRow, leftRow, rightRow]
+abbrev pairLanguage : LanguageDef.Source := pairs [rootRow, leftRow, rightRow]
 
 theorem leftRow_row : IsCongruenceRow leftRow "pair" 0 1 :=
   ⟨[], ["z"], "x", "y", rfl, rfl, by decide, by decide, rfl, rfl, rfl⟩
@@ -451,7 +451,7 @@ def aTerm : Pattern := .apply "a" []
 def bTerm : Pattern := .apply "b" []
 
 /-- Constants carry no argument positions. -/
-private theorem constant_covered (language : LanguageDef) (label : String) :
+private theorem constant_covered (language : LanguageDef.Source) (label : String) :
     RowCovered language (.apply label []) :=
   .apply (fun before inner after split => by simp at split)
     (fun argument member => by simp at member)

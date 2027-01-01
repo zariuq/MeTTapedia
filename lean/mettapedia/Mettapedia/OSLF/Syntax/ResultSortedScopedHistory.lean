@@ -33,7 +33,7 @@ open Mettapedia.OSLF.Binding.IndexedRulePolynomialMorphisms
 
 /-- Decode a sorted firing tree by forgetting its result sorts and binder
 sort names, then reading the retained authored rule and premise events. -/
-noncomputable def decodeSorted? (relEnv : RelationEnv) (lang : LanguageDef)
+noncomputable def decodeSorted? (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext)
     (judgment : ResultSortedScopedOperationalPresentation.Judgment)
     (tree : (presentation relEnv lang free).Derivation () judgment) :
@@ -42,7 +42,7 @@ noncomputable def decodeSorted? (relEnv : RelationEnv) (lang : LanguageDef)
     ((toDepthFreeModel relEnv lang).toFun () judgment.eraseResult
       ((toContextSortedFree relEnv lang free).toFun () judgment tree))
 
-private theorem decodeHistory_cast (relEnv : RelationEnv) (lang : LanguageDef)
+private theorem decodeHistory_cast (relEnv : RelationEnv) (lang : LanguageDef.Source)
     {i j : Mettapedia.OSLF.Binding.ScopedOperationalPresentation.Judgment}
     (same : i = j)
     (tree : (Mettapedia.OSLF.Binding.ScopedOperationalPresentation.presentation
@@ -54,7 +54,7 @@ private theorem decodeHistory_cast (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- The composite cartesian map from fully result-sorted constructors to
 the depth-indexed operational presentation. -/
-def eraseToDepthMap (relEnv : RelationEnv) (lang : LanguageDef)
+def eraseToDepthMap (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext) :
     Hom (presentation relEnv lang free).polynomial
       (Mettapedia.OSLF.Binding.ScopedOperationalPresentation.presentation
@@ -65,7 +65,7 @@ def eraseToDepthMap (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- The categorical free-model erasure agrees with recursive action of
 the composite polynomial map on the same complete firing tree. -/
-theorem decodeSorted_eq_mapFix (relEnv : RelationEnv) (lang : LanguageDef)
+theorem decodeSorted_eq_mapFix (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext)
     (judgment : ResultSortedScopedOperationalPresentation.Judgment)
     (tree : (presentation relEnv lang free).Derivation () judgment) :
@@ -78,7 +78,7 @@ theorem decodeSorted_eq_mapFix (relEnv : RelationEnv) (lang : LanguageDef)
 
 /-- A sorted constructor decodes by decoding each child in its exact
 transported premise position and applying the original raw rule decoder. -/
-theorem decodeSorted_roll (relEnv : RelationEnv) (lang : LanguageDef)
+theorem decodeSorted_roll (relEnv : RelationEnv) (lang : LanguageDef.Source)
     (free : FreeTypeContext)
     (judgment : ResultSortedScopedOperationalPresentation.Judgment)
     (shape : (presentation relEnv lang free).polynomial.Shape () judgment)

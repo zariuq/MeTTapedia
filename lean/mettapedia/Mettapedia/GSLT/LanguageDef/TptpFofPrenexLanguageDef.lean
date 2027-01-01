@@ -10,7 +10,7 @@ public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# Canonical prenex FOF LanguageDef
+# Canonical prenex FOF LanguageDef.Source
 
 This inert presentation is the target carrier for authored prenex
 normalization.  It separates a quantifier-free matrix sort from a prefix sort,
@@ -76,7 +76,7 @@ declare_base_sort_operators prenexTerms (a, ctor) [
   ex "tptp-fof-prenex:ex" "TptpFofPrenex:Form" [(body : "TptpFofPrenex:Form")]
 ]
 
-def language : LanguageDef := {
+def language : LanguageDef.Source := {
   name := "TptpFofPrenex"
   types := TptpFofNnfLanguageDef.language.types ++ [
     ("TptpFofPrenex:Matrix" : TypeDecl),

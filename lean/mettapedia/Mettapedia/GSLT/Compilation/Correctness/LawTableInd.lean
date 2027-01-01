@@ -29,7 +29,7 @@ open ResolvedEquations (Tables)
 
 namespace ResolvedEquations.Tables
 
-variable {l notationLanguage : LanguageDef} {R : TypedOccurrenceReader.Reading l}
+variable {l notationLanguage : LanguageDef.Source} {R : TypedOccurrenceReader.Reading l}
 
 scoped instance : SmallCategory (Tables notationLanguage R) where
   Hom := Reindex

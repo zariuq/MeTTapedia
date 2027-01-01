@@ -30,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 /-- The typing condition for root outputs can depend on the assignment
 available at this position in an ordered rule. -/
 def RootPremiseOutputAction
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (spec : RuleBindingSpec) (ambient : List TypeExpr)
     (relEnv : RelationEnv) (premise : Premise) : Prop :=
   ∀ initial root raw,
@@ -42,7 +42,7 @@ def RootPremiseOutputAction
 /-- A freshness premise uses the typed root adapter inside the actual
 ordered executor. It cannot silently change the context of a stored value. -/
 theorem freshness_typeAction {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (index : Nat) (condition : FreshnessCondition)
@@ -61,7 +61,7 @@ theorem freshness_typeAction {Evidence : Type}
 checks repeated values and retains both declared dependency and ambient
 contexts, so its action composes with binder-local steps. -/
 theorem relationQuery_typeAction {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (index : Nat) (relation : String)
@@ -81,7 +81,7 @@ theorem relationQuery_typeAction {Evidence : Type}
 The selected history is the executor's history, including both premise
 positions and the step evidence. -/
 theorem relationQuery_then_scopedStep_preserves_types {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (index : Nat) (relation : String)
@@ -115,7 +115,7 @@ collection its body is evaluated with the parameter bound, and its output is
 the projected root itself (`mem_forAllStep_iff`).  Under the same output
 condition as the other root premises it is an action on typed assignments. -/
 theorem forAll_typeAction {Evidence : Type}
-    (language : LanguageDef) (free : FreeTypeContext)
+    (language : LanguageDef.Source) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : List TypeExpr) (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (index : Nat) (collection parameter : String) (body : Premise)
